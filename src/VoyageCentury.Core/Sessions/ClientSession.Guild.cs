@@ -20,6 +20,7 @@ public sealed partial class ClientSession
     {
         GuildEntered = true;
         GuildDirectory.Enter(this);
+        if (Guild != null) GuildDirectory.RefreshLater(this, 3000);
     }
 
     public void LeaveWorldGuild()
@@ -53,7 +54,6 @@ public sealed partial class ClientSession
     {
         string name = guild != null && member != null ? guild.Name : "";
         Character.Guild = name;
-        if (name.Length == 0 && Properties.Text("ConsName").Length == 0) return;
         SetGuildProperty("ConsName", name, true);
         SetGuildProperty("ConsFlag", name.Length > 0 ? guild!.Flag : 0, true);
         SetGuildProperty("ConsDuty", member?.Duty ?? 0, false);

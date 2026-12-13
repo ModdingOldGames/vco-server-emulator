@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>OpenVCO.Protocol</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>Voyage Century Online beta 1.21 wire protocol: framing, credentials, packet readers/writers, message ids, packet builders and parsers. Engine-agnostic (Unity-safe).</Description>
+  </PropertyGroup>
+
+</Project>

@@ -4,12 +4,17 @@ namespace VoyageCentury.Core.Commands.Commands;
 
 public sealed class QuestLogCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["SeeRw_ListNum", "SeeMemoryNum", "SeeRw_List", "SeeMemory"];
+    public IEnumerable<string> Names => ["SeeRw_ListNum", "SeeMemoryNum", "SeeRw_List", "SeeMemory", "NewTaskOk"];
 
     public bool Execute(ClientSession session, string[] words)
     {
         switch (words[0])
         {
+            case "NewTaskOk":
+                // 0.70 Quest Guide OK: "NewTaskOk <mode> <group>" [RE] (ClientSession.QuestGuide070.cs).
+                if (words.Length < 3 || !int.TryParse(words[1], out int mode) || !int.TryParse(words[2], out int number)) return false;
+                session.GuideOk(mode, number);
+                return true;
             case "SeeRw_ListNum" or "SeeMemoryNum":
                 int id = 0;
                 if (words.Length > 2 || (words.Length == 2 && !int.TryParse(words[1], out id))) return false;
@@ -50,7 +55,8 @@ public sealed class PetCommands : ITextCommand
                 session.CommandPet(words[1]);
                 return true;
             default:
-                session.SystemMessage("Your pet has not learned any skills.");
+                // The 1.21 client has a PetSkill command but no pet skill table (no pet skill names or icons in its INIs).
+                session.SystemMessage("Pets have no special skills in this version: train your pet by fighting together and keep it fed.");
                 return true;
         }
     }

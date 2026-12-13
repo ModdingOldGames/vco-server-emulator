@@ -1,0 +1,142 @@
+namespace VoyageCentury.Core.Data;
+
+/// <summary>
+/// Player-versus-player rules (rules.json "Pvp"). The behaviour follows the official 2007 Voyage Century FAQ
+/// (voyagecenturyonline.com/faq.php, archived 2007): PK is forbidden in cities and ports and allowed elsewhere (Ctrl+click or
+/// the Attack shortcut); players below a certain level cannot be attacked; killing ordinary players raises notoriety, and
+/// notorious captains are taken by the guards and sent to prison; imprisonment is at least two hours for one kill and
+/// squared for several; a reward offered for a player lasts until he dies; items carried drop on death; pirates (wanted by a
+/// country) are arrested in ports but have their own city. The numbers marked [server rule] are not documented anywhere and
+/// were chosen here. See docs/pvp.md.
+/// </summary>
+public sealed class PvpRules
+{
+    /// <summary>Scene id suffixes where players can never attack each other outside a duel (1/11 city, 2/12 dock, 4-7 tavern,
+    /// prison, church, yard) [FAQ: "city, port and etc."].</summary>
+    public int[] SafeSuffixes { get; set; } = [1, 2, 4, 5, 6, 7, 11, 12];
+
+    /// <summary>Scene groups that are always safe (1900 prologue, 1999 test copy of Athens).</summary>
+    public int[] SafeGroups { get; set; } = [1900, 1999];
+
+    /// <summary>Players whose total skill level is below this cannot attack or be attacked [FAQ: "below certain level"; value: server rule].</summary>
+    public int ProtectedBelowLevel { get; set; } = 20;
+
+    /// <summary>Attacking a player needs the PK switch on (the client's "PK Switch" property and PK state icon).</summary>
+    public bool RequirePkSwitch { get; set; } = true;
+
+    /// <summary>Notoriety added for killing an ordinary (not notorious) player outside a duel [FAQ: notoriety increases].</summary>
+    public int NotorietyPerMurder { get; set; } = 1;
+
+    /// <summary>At this notoriety a captain is wanted by the country: a pirate [FAQ: "wanted by at least one country"; value: server rule].</summary>
+    public int PirateAtNotoriety { get; set; } = 3;
+
+
+    /// <summary>One point of notoriety fades after this many minutes online [server rule]; 0 = never.</summary>
+    public int NotorietyDecayMinutes { get; set; } = 120;
+
+    /// <summary>Prison minutes for one murder; several murders square it: minutes = this x notoriety^2 [FAQ: at least two hours, squared].</summary>
+    public int PrisonMinutesPerMurder { get; set; } = 120;
+
+    /// <summary>The prison scene (the client has one: 1024005 Athens Prison) and where the released prisoner walks out.</summary>
+    public int PrisonScene { get; set; } = 1024005;
+    public int ReleaseScene { get; set; } = 1024001;
+
+    /// <summary>Cities whose guards do not arrest pirates (pirates have their own city) [FAQ]; 1521 = Tortue.</summary>
+    public int[] PirateHavenGroups { get; set; } = [1521];
+
+    /// <summary>A player killed outside a duel drops one unequipped bag article to the killer [FAQ: items drop on death].</summary>
+    public bool DropArticleOnDeath { get; set; } = true;
+
+    /// <summary>Reputation share a killer of a pirate earns as a bounty hunter (percent of the pirate's reputation, at least 10) [server rule].</summary>
+    public int PirateHunterReputationPercent { get; set; } = 5;
+
+    /// <summary>Smallest reward a player can offer for another's head [server rule].</summary>
+    public int MinimumBounty { get; set; } = 1000;
+
+    /// <summary>Melee and shooting reach for attacks on players (units) [server rule].</summary>
+    public float MeleeReach { get; set; } = 3.5f;
+    public float ShootingReach { get; set; } = 14f;
+
+    /// <summary>Duels: request lifetime, fight time limit, distance at which the duel is forfeited [server rules]. Duels are
+    /// allowed in safe scenes too, never in the prison or the prologue; nobody dies (the loser keeps 1 HP).</summary>
+    public int DuelRequestSeconds { get; set; } = 30;
+    public int DuelSeconds { get; set; } = 180;
+    public float DuelLeash { get; set; } = 60f;
+
+    /// <summary>Sea: ram and grapple reach (units) and boarding rounds [server rules; the wiki: ram damage grows with speed].</summary>
+    public float RamReach { get; set; } = 18f;
+    public float GrappleReach { get; set; } = 25f;
+    public int BoardingRounds { get; set; } = 5;
+
+    /// <summary>Durability a ram loses per successful ram, as a percent of the hull damage it dealt (0.70: "durability drops after
+    /// each successful ram", 52pk; amount [estimate]: a level-1 ram of 650 lasts about 8 rams, a Neptune Ram over 100).</summary>
+    public int RamWearPercentOfDamage { get; set; } = 100;
+
+    /// <summary>Durability a grappling hook loses per boarding [estimate: a level-1 hook of 650 lasts 10 boardings].</summary>
+    public int HookWearPerBoarding { get; set; } = 65;
+
+    /// <summary>Ramming is a charge (ClientSession.SeaRam.cs): the ship sails at the target with this share of her cruise
+    /// speed, gathering way over RamAccelerationSeconds, and strikes when her track point is RamContactDistance from the
+    /// target's (bow against the side: about half a hull length plus half a beam; the 0.70 ship inis give RADIUS 6); a
+    /// target not reached within RamChargeSeconds slips away. After the blow she rebounds RamRecoilDistance over
+    /// RamRecoilSeconds and loses way. 0.70 sets the rammer's Bumping state (zhuangji effect model) and plays SpecialEffect
+    /// "bump" (sound 275) [client]; the charge itself and these numbers are [estimate]: "damage depends on the speed of your
+    /// ship" (2007 guide) means the ship has to sail into the enemy.</summary>
+    public int RamChargeSpeedPercent { get; set; } = 160;
+    public int RamTurnPercent { get; set; } = 200;
+    public float RamAccelerationSeconds { get; set; } = 0.8f;
+    public float RamContactDistance { get; set; } = 7f;
+    public float RamChargeSeconds { get; set; } = 10f;
+    public float RamRecoilDistance { get; set; } = 3f;
+    public float RamRecoilSeconds { get; set; } = 1.5f;
+
+    /// <summary>Grappling: the hooks fly (SpecialEffect "hook"), both ships stop and are hauled together until their track
+    /// points are BoardAlongsideDistance apart, over GrapplePullSeconds, and only then the boarding fight is fought [estimate:
+    /// no 0.70 number; the client shows the lines and the boarding].</summary>
+    public float GrapplePullSeconds { get; set; } = 2.5f;
+    public float BoardAlongsideDistance { get; set; } = 6f;
+
+    /// <summary>Server events (May 1st tasks). Enabled: offered in their window (May 1-7); AlwaysOn: offered all year.</summary>
+    public bool EventsEnabled { get; set; } = true;
+    public bool EventsAlwaysOn { get; set; }
+
+    /// <summary>Silver a guild pays to declare war on another guild.</summary>
+    // TODO(guild-war): the FAQ describes port sieges (barbette, defenders, guards) without numbers; declarations are not wired.
+    public int GuildWarDeclarationFee { get; set; } = 1_000_000;
+
+    public static readonly PvpRules Default = new();
+
+    /// <summary>True when the scene allows player attacks outside duels.</summary>
+    public bool OpenFor(int scene)
+        => scene / 1000 == 1000 || (!SafeSuffixes.Contains(scene % 1000) && !SafeGroups.Contains(scene / 1000) && scene != PrisonScene);
+
+    /// <summary>Guarded scenes: cities and docks whose guards arrest notorious captains (not the pirate havens).</summary>
+    public bool Guarded(int scene, bool pirate)
+        => scene % 1000 is 1 or 2 or 11 or 12 && !SafeGroups.Contains(scene / 1000) && !(pirate && PirateHavenGroups.Contains(scene / 1000));
+
+    public static int PrisonMinutes(PvpRules rules, int murders) => rules.PrisonMinutesPerMurder * Math.Max(1, murders) * Math.Max(1, murders);
+
+    /// <summary>Murders behind a notoriety (Red = 2 after the first kill, +1 per further kill; Pink = 1 is an attack only).</summary>
+    public static int Murders(PvpRules rules, int notoriety) => Math.Max(1, notoriety - rules.RedNotoriety + 1);
+
+    // Name colours, reputation on attack and kill (RESEARCH_REPORT_2007.md 6.1; 17173 zt2-1.htm and guide/48.htm, 2005 open
+    // beta, high). The 2007 English FAQ only says "notoriety increases"; the colour stages are the Chinese guide's.
+
+    /// <summary>Notoriety of a captain who attacked an ordinary (Blue) player: Pink name, cleared at a church priest.</summary>
+    public int PinkNotoriety { get; set; } = 1;
+
+    /// <summary>Notoriety after killing a Blue player (Red name, a murderer); a Red killer gains +1 per further Blue victim.</summary>
+    public int RedNotoriety { get; set; } = 2;
+
+    /// <summary>An attack on a Blue player of lower reputation costs this percent of the reputation difference.</summary>
+    public int AttackReputationPercent { get; set; } = 5;
+
+    /// <summary>A player killed by a player loses this percent of reputation to the system ...</summary>
+    public int KillReputationDestroyedPercent { get; set; } = 3;
+
+    /// <summary>... and then this percent of the rest to the killer.</summary>
+    public int KillReputationTransferPercent { get; set; } = 5;
+
+    /// <summary>Donation to a priest that clears a Pink name ("Confess") [server].</summary>
+    public int ConfessionFee { get; set; } = 1000;
+}

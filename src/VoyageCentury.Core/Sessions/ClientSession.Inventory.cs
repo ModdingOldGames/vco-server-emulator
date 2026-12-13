@@ -13,6 +13,8 @@ public sealed partial class ClientSession
     private readonly Dictionary<int, Dictionary<int, ShopEntry>> _shop = [];
     private bool _inventorySent;
     private bool _handViewOpen;
+    private int _handView = ViewId.BagItems;
+    private int _handSlot;
 
     private const int MostAtOnce = 99;
     private const int EquipmentType = 10;
@@ -54,6 +56,16 @@ public sealed partial class ClientSession
             bag["ShowPrice"] = cost.Value;
         }
         ItemCatalog.Extend(bag, item.Name);
+        // This copy's own DFG (the catalogue gives DFGMax as DFG, the state of a new one).
+        // A crafted copy's bonus shows on top of the catalogue value (the tooltip reads the same property).
+        if (item.Bonus != null)
+            foreach ((string stat, int points) in item.Bonus)
+                bag[stat] = ItemCatalog.Number(item.Name, stat) + points;
+        if ((item.Wear > 0 || item.MaxLoss > 0) && ItemCatalog.Number(item.Name, "DFGMax") > 0)
+        {
+            bag["DFG"] = Durability(item);
+            if (item.MaxLoss > 0) bag["DFGMax"] = MaxDurability(item);
+        }
         return bag;
     }
 
@@ -70,7 +82,7 @@ public sealed partial class ClientSession
 
     public int ShopPrice(string name)
     {
-        int price = Context.Data.PriceOf(name);
+        int price = TradeGoods(name) ? MarketBuyPrice(name) : Context.Data.PriceOf(name);
         if (TradeGoods(name) && EloquentFor(name)) price = Math.Max(1, price * (100 - Rule.Economy.TradeDiscountPercent) / 100);
         return price;
     }
@@ -79,18 +91,24 @@ public sealed partial class ClientSession
     {
         EconomyRules rules = Rule.Economy;
         int basePrice = Context.Data.PriceOf(name);
-        if (!TradeGoods(name) || _shop.Values.Any(shelf => shelf.Values.Any(entry => entry.Name == name)))
+        bool onShelf = _shop.Values.Any(shelf => shelf.Values.Any(entry => entry.Name == name));
+        if (!TradeGoods(name) || (onShelf && CurrentMarket == null))
             return Math.Max(1, basePrice * rules.SellBackPercent / 100);
-        long price = basePrice;
+        // Port market: local sell-back where the good is produced, a distance premium elsewhere (ClientSession.Gameplay.cs).
+        long price = CurrentMarket != null ? MarketSellPrice(name) : basePrice;
         if (EloquentFor(name)) price = price * (100 + rules.TradeBonusPercent) / 100;
         price = Math.Min(price, (long)basePrice * rules.TradePriceCapFactor);
         return (int)Math.Max(1, price * (100 - rules.TradeTaxPercent) / 100);
     }
 
-    public void SetHand(ItemStack? item)
+    /// <summary>Puts a copy of an article on the cursor (null empties it). <paramref name="fromView"/> / <paramref name="fromSlot"/>
+    /// name the bag slot it was picked from, so "HandTo a" wears that very article (WearHeld).</summary>
+    public void SetHand(ItemStack? item, int fromView = ViewId.BagItems, int fromSlot = 0)
     {
         if (Hand != null) Send(ViewPackets.RemoveItem(ViewId.Hand, 1), "(hand empty)");
         Hand = item;
+        _handView = fromView;
+        _handSlot = item == null ? 0 : fromSlot;
         if (item == null) return;
         if (!_handViewOpen)
         {
@@ -98,12 +116,27 @@ public sealed partial class ClientSession
             Send(ViewPackets.Create(ViewId.Hand, 1), "(hand view)");
         }
         PropertyBag inHand = ItemProperties(item, 1);
-        inHand["ItemSrcVID"] = ViewId.BagItems;
+        inHand["ItemSrcVID"] = fromView;
         Send(ViewPackets.AddItem(ViewId.Hand, 1, inHand), "(item in hand)");
+    }
+
+    /// <summary>
+    /// Provisions shelves (view 24) are served in the ordinary shop window: the beta opens "Sell/Buy" (DlgBuyGoods: equipment
+    /// 15, material 23, items 17) for those views but binds no window to 24, so a provisions-only shelf opened nothing. The
+    /// stock goes on the item tab and the other two tabs are sent empty so no stale shelf shows through.
+    /// </summary>
+    public static Dictionary<int, List<string>> ShopWindowStock(Dictionary<int, List<string>> stock)
+    {
+        if (!stock.TryGetValue(ViewId.Provision, out List<string>? provisions)) return stock;
+        var shelves = stock.Where(pair => pair.Key != ViewId.Provision).ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
+        foreach (int view in new[] { ViewId.ShopEquip, ViewId.ShopMaterial, ViewId.ShopItem }) shelves.TryAdd(view, []);
+        shelves[ViewId.ShopItem].AddRange(provisions.Where(name => !shelves[ViewId.ShopItem].Contains(name)));
+        return shelves;
     }
 
     public void OpenShop(Dictionary<int, List<string>> stock)
     {
+        stock = ShopWindowStock(stock);
         CloseShop();
         CloseWarehouse();
         SetHand(null);
@@ -135,8 +168,10 @@ public sealed partial class ClientSession
 
     private void SendGoodsInfo(Dictionary<int, ShopEntry> shelf)
     {
+        // One price per goods slot. The beta shows 0 as an empty Buy Price/Price, so every slot gets its price; goods above
+        // the trading skill are refused when bought ("Purchasing Skill Level insufficient ...", see MostBuyable).
         IEnumerable<string> marks = shelf.OrderBy(pair => pair.Key)
-            .Select(pair => MayTrade(pair.Value.Name) ? Context.Data.PriceOf(pair.Value.Name).ToString() : "0");
+            .Select(pair => Math.Max(1, Context.Data.PriceOf(pair.Value.Name)).ToString());
         Send(UiPackets.Custom($"GoodsInfo {Rule.Economy.TradeTaxPercent} {string.Join(' ', marks)}"), "(goods info)");
     }
 
@@ -185,12 +220,16 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>Bag tabs whose articles count as carried (worn gear does not): the item tab, the equipment and article tabs
+    /// (where gear from rewards, loot, mail and shops goes, see ReceiveGear) and the cabin.</summary>
+    private static readonly int[] CarriedViews = [ViewId.BagItems, ViewId.BagEquip, ViewId.BagArticle, ViewId.Cargo];
+
     public int Owned(string name)
-        => Items.Values.Concat(Cargo.Values).Where(stack => stack.Name == name).Sum(stack => stack.Amount);
+        => CarriedViews.SelectMany(view => OwnSlots(view)!.Values).Where(stack => stack.Name == name).Sum(stack => stack.Amount);
 
     public void TakeOwned(string name, int count, string note)
     {
-        foreach (int view in new[] { ViewId.BagItems, ViewId.Cargo })
+        foreach (int view in CarriedViews)
         {
             foreach (int slot in OwnSlots(view)!.Where(pair => pair.Value.Name == name).Select(pair => pair.Key).Order().ToList())
             {
@@ -202,11 +241,87 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>True for articles that go into an equipment slot (weapons, tools, clothes, hats): the equipment item type,
+    /// a gear kind or a WearProp.</summary>
+    public static bool Wearable(string name)
+        => ItemCatalog.Number(name, "ItemType") == EquipmentType || GearClass(name) != 0 || ItemCatalog.Text(name, "WearProp").Length > 0;
+
+    /// <summary>
+    /// 0.70 gear never stacks: each weapon, outfit, hat, tool or ring is its own article with its own durability, and new
+    /// copies go to the equipment tab, as the shop always did for ItemType 10 (one per slot). Rewards, loot, mail and trades
+    /// used to merge a second sword into "2 x" in the item tab, which then could not be worn ("Split the stack ..."), with no
+    /// way to split it.
+    /// </summary>
+    public static bool Unstackable(string name) => Wearable(name);
+
+    private static int FreeSlots(Dictionary<int, ItemStack> slots)
+        => Enumerable.Range(1, ViewId.BagSlots).Count(slot => !slots.ContainsKey(slot));
+
+    /// <summary>Single slots open for gear: the equipment tab, then the item tab.</summary>
+    private int GearRoom() => FreeSlots(Bags[ViewId.BagEquip]) + FreeSlots(Items);
+
+    /// <summary>Puts <paramref name="amount"/> copies of a gear article in the bag, one per slot: the equipment tab first, the
+    /// item tab when that is full. All or nothing: false (and nothing placed) when the copies do not all fit.</summary>
+    private bool ReceiveGear(string name, int photo, int amount, string note, ItemStack? quality = null)
+    {
+        if (amount < 1 || GearRoom() < amount) return false;
+        for (int i = 0; i < amount; i++)
+        {
+            int view = FreeSlot(Bags[ViewId.BagEquip], ViewId.BagSlots) != 0 ? ViewId.BagEquip : ViewId.BagItems;
+            Dictionary<int, ItemStack> slots = OwnSlots(view)!;
+            int slot = FreeSlot(slots, ViewId.BagSlots);
+            slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = 1 }, quality);
+            Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);
+            PriceOwnItem(view, slot);
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Saves from before gear stopped stacking can hold "2 x Pig Iron Cutlass" in one slot: on load every copy beyond the first
+    /// moves to a free slot of the equipment tab, then the item tab, else to the warehouse (as CompactBags does with overflow).
+    /// A stack on the doll keeps one worn copy.
+    /// </summary>
+    private void SplitGearStacks()
+    {
+        foreach (int view in new[] { ViewId.Equipped, ViewId.BagEquip, ViewId.BagArticle, ViewId.BagItems })
+        {
+            foreach (ItemStack stack in GearSlots(view).Values.Where(stack => stack.Amount > 1 && Unstackable(stack.Name)).ToList())
+            {
+                int extra = stack.Amount - 1;
+                stack.Amount = 1;
+                for (int i = 0; i < extra; i++)
+                {
+                    var copy = new ItemStack { Name = stack.Name, Photo = stack.Photo, Amount = 1, Cost = stack.Cost };
+                    Dictionary<int, ItemStack> target = FreeSlot(Bags[ViewId.BagEquip], ViewId.BagSlots) != 0 ? Bags[ViewId.BagEquip] : Items;
+                    int free = FreeSlot(target, ViewId.BagSlots);
+                    if (free != 0)
+                    {
+                        target[free] = copy;
+                        continue;
+                    }
+                    WarehouseStore(copy, anySlot: true);
+                    _overflowStored++;
+                }
+                Log.Info(Tag, $"{Name}: split a stack of {extra + 1} x {stack.Name} into single articles");
+            }
+        }
+    }
+
+    /// <summary>Right-click on gear: wears it (from the equipment tab, or from the article/item tabs where loot, mail, trades
+    /// and quest rewards put it) or takes it off (from the equipped view back to the equipment tab).</summary>
     public bool MoveGear(int view, int index)
     {
-        if (view is not (ViewId.BagEquip or ViewId.Equipped)) return false;
-        if (!Bags[view].TryGetValue(index, out ItemStack? item)) return false;
-        int target = view == ViewId.BagEquip ? ViewId.Equipped : ViewId.BagEquip;
+        if (view is not (ViewId.BagEquip or ViewId.Equipped or ViewId.BagItems or ViewId.BagArticle)) return false;
+        Dictionary<int, ItemStack> source = GearSlots(view);
+        if (!source.TryGetValue(index, out ItemStack? item)) return false;
+        if (view is ViewId.BagItems or ViewId.BagArticle && !Wearable(item.Name)) return false;
+        int target = view == ViewId.Equipped ? ViewId.BagEquip : ViewId.Equipped;
+        if (target == ViewId.Equipped && item.Amount > 1)
+        {
+            SystemMessage("Split the stack before wearing one.", SystemMessageKind.Prompt);
+            return true;
+        }
         int free;
         if (target == ViewId.Equipped)
         {
@@ -218,34 +333,72 @@ public sealed partial class ClientSession
         else
         {
             free = FreeSlot(Bags[target], ViewId.BagSlots);
+            if (free == 0 && FreeSlot(Items, ViewId.BagSlots) is int spare and > 0)
+            {
+                target = ViewId.BagItems;
+                free = spare;
+            }
         }
-        if (free == 0) return true;
-        Bags[view].Remove(index);
+        if (free == 0)
+        {
+            // Every ring / tool cell taken, or nowhere to put the article taken off: say so instead of doing nothing [server text].
+            SystemMessage(target == ViewId.Equipped ? "There is no free equipment slot for this article." : "Your bag is full.", SystemMessageKind.Prompt);
+            return true;
+        }
+        source.Remove(index);
         Send(ViewPackets.RemoveItem(view, index), "(move gear)");
-        if (Bags[target].Remove(free, out ItemStack? replaced))
+        if (GearSlots(target).Remove(free, out ItemStack? replaced))
         {
             Send(ViewPackets.RemoveItem(target, free), "(swap gear)");
-            Bags[view][index] = replaced;
+            source[index] = replaced;
             Send(ViewPackets.AddItem(view, index, ItemProperties(replaced, index)), "(swap gear)");
             RefreshDurability(view, index);
         }
-        Bags[target][free] = item;
+        GearSlots(target)[free] = item;
         Send(ViewPackets.AddItem(target, free, ItemProperties(item, free)), "(move gear)");
         RefreshDurability(target, free);
         RefreshAppearance();
         RefreshStats();
+        RefreshActionSet();
         Save();
         Log.Info(Tag, $"{Name} {(target == ViewId.Equipped ? "wears" : "takes off")} {item.Name}");
         return true;
     }
 
+    private Dictionary<int, ItemStack> GearSlots(int view) => view == ViewId.Equipped ? Bags[ViewId.Equipped] : OwnSlots(view)!;
+
+    /// <summary>"HandTo a": wear the article held on the cursor: the very copy picked up (its bag slot), so a worn spare is
+    /// not equipped in its place; only when that slot no longer holds it, the first copy with the name.</summary>
+    public bool WearHeld()
+    {
+        if (Hand == null) return false;
+        string name = Hand.Name;
+        (int fromView, int fromSlot) = (_handView, _handSlot);
+        SetHand(null);
+        if (fromSlot != 0 && OwnSlots(fromView) is { } picked && picked.TryGetValue(fromSlot, out ItemStack? held) && held.Name == name)
+            return MoveGear(fromView, fromSlot);
+        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.BagItems })
+        {
+            int slot = GearSlots(view).Where(pair => pair.Value.Name == name).Select(pair => pair.Key).DefaultIfEmpty(0).Min();
+            if (slot != 0) return MoveGear(view, slot);
+        }
+        return false;
+    }
+
     public bool MayWear(string name)
     {
+        // Male / female cuts (ItemSex: NeedSex from the English name) [server text; the 0.70 client has no such message].
+        if (ItemCatalog.NeedSex(name) is int sex && !ItemSex.Fits(sex, IsFemale))
+        {
+            SystemMessage(sex == ItemSex.Female ? "This article is for female characters only." : "This article is for male characters only.", SystemMessageKind.Prompt);
+            return false;
+        }
         string skill = ItemCatalog.Find(name) is { } properties && properties.TryGetValue("NeedSkill", out object? needed) ? needed as string ?? "" : "";
         int level = ItemCatalog.Number(name, "NeedSkillLevel");
         if (skill.Length > 0 && SkillLevel(skill) < Math.Max(1, level))
         {
-            SystemMessage($"Skill requirement not met: you need Level {Math.Max(1, level)} in the skill this article asks for.", SystemMessageKind.Prompt);
+            // Name the skill: "the skill this article asks for" left QA guessing SKILL_GUN / SKILL_MUSKET for the guns (SKILL_SHOT).
+            SystemMessage($"Skill requirement not met: you need {Context.Data.NameOf(skill)} Level {Math.Max(1, level)} ({skill}).", SystemMessageKind.Prompt);
             return false;
         }
         string any = ItemCatalog.Find(name) is { } other && other.TryGetValue("NeedAnySkill", out object? list) ? list as string ?? "" : "";
@@ -264,9 +417,12 @@ public sealed partial class ClientSession
         return true;
     }
 
+    /// <summary>Gear class, which picks the equipped slot: 1 the weapon hand (weapons, and gathering tools, which 0.70 holds
+    /// there: "Weapons or Tools Equipped Here", tooltip Other_00000326 [RE]), 2 clothes, 3 hat, 0 anything else.</summary>
     private static int GearClass(string name) => ItemCatalog.Number(name, "Kind") switch
     {
         >= 5 and <= 8 => 1,
+        _ when GatheringTool(name) || CraftTool(name) => 1,
         3 => 2,
         4 => 3,
         _ => 0,
@@ -281,9 +437,31 @@ public sealed partial class ClientSession
         return 0;
     }
 
+    /// <summary>Low-level, Secondary and High-Level Antidote: cure the poison debuffs (ZhongDu, blood poisoning).</summary>
+    private static readonly HashSet<string> Antidotes = ["IDName00003655", "IDName00004325", "IDName00003659"];
+
     public bool UseItem(int index)
     {
         if (!Items.TryGetValue(index, out ItemStack? item)) return false;
+        if (TryUseProtectingFlag(index, item)) return true;
+        if (TryLayMine(index, item)) return true;
+        if (TryUseBuffItem(index, item)) return true;
+        if (TryPlantSeed(index, item)) return true;
+        if (TryLearnDrawing(index, item)) return true;
+        if (TryViewTreasureMap(item)) return true;
+        if (TryUseTreasureItem(item)) return true;
+        if (Antidotes.Contains(item.Name) && !ItemCooling(item.Name))
+        {
+            int cured = Context.Data.Buffs.ByKey.Values.Where(b => b.Has("Poison")).Count(b => RemoveBuff(b.Key));
+            SystemMessage(cured > 0 ? "The antidote cures the poison." : "You are not poisoned.");
+            if (cured == 0) return true;
+            StartItemCooling(item.Name);
+            TakeFromBag(index, 1, "(antidote used)");
+            // Poisoning (US_TOXIC): the antidote goes on working a while (ClientSession.ProfessionStunts).
+            StartAntidoteWard();
+            Save();
+            return true;
+        }
         int heal = Context.Data.HealOf(item.Name);
         int refresh = Context.Data.SpOf(item.Name);
         if (heal > 0 && Hp >= MaxHp && (refresh <= 0 || Sp >= MaxSp))
@@ -296,17 +474,21 @@ public sealed partial class ClientSession
             SystemMessage("Your SP is already full.");
             return true;
         }
+        // Nothing to drink or eat: a right-click on a material, a quest article or a part keeps it (the 0.70 client says so
+        // and does nothing; the article used to be taken from the bag as if used up).
+        if (heal <= 0 && refresh <= 0)
+        {
+            SystemMessage("This article cannot be used directly.");
+            return true;
+        }
         if (ItemCooling(item.Name)) return true;
         if (Context.Data.InstantOf(item.Name))
         {
-            int before = Hp;
+            int before = Hp, spBefore = Sp;
             if (heal > 0) SetHp(Hp + heal);
             if (refresh > 0) SetSp(Sp + refresh);
-            if (Hp > before)
-            {
-                Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{Hp - before}", 0x00ff00), "(heal number)");
-                ToOthers(ChatPackets.FloatingText(ObjectId, $"+{Hp - before}", 0x00ff00), "(heal number)");
-            }
+            if (Hp > before) ShowHeal(Hp - before);
+            if (Sp > spBefore) ShowHeal(Sp - spBefore, sp: true);
         }
         else
         {
@@ -355,11 +537,10 @@ public sealed partial class ClientSession
         if (TradeGoods(name))
         {
             if (!Cargo.Values.Any(stack => stack.Name == name) && FreeSlot(Cargo, ViewId.CargoSlots) == 0) return 0;
-            int weight = ItemCatalog.Number(name, "Weight");
-            return weight <= 0 ? MostAtOnce : Math.Max(0, (ShipLoadMax - ShipLoad) / weight);
+            float weight = ItemCatalog.Weight(name);
+            return weight <= 0 ? MostAtOnce : Math.Max(0, (int)((ShipLoadMax - ShipLoad) / weight));
         }
-        if (ItemCatalog.Number(name, "ItemType") == EquipmentType)
-            return Enumerable.Range(1, ViewId.BagSlots).Count(slot => !Bags[ViewId.BagEquip].ContainsKey(slot));
+        if (Unstackable(name)) return GearRoom();
         return Items.Values.Any(stack => stack.Name == name) || FreeSlot(Items, ViewId.BagSlots) != 0 ? MostAtOnce : 0;
     }
 
@@ -383,16 +564,9 @@ public sealed partial class ClientSession
         {
             AddBought(ViewId.Cargo, ViewId.CargoSlots, entry, count, entry.Cost);
         }
-        else if (ItemCatalog.Number(entry.Name, "ItemType") == EquipmentType)
+        else if (Unstackable(entry.Name))
         {
-            Dictionary<int, ItemStack> gear = Bags[ViewId.BagEquip];
-            for (int i = 0; i < count; i++)
-            {
-                int slot = FreeSlot(gear, ViewId.BagSlots);
-                gear[slot] = new ItemStack { Name = entry.Name, Photo = entry.Photo, Amount = 1 };
-                Send(ViewPackets.AddItem(ViewId.BagEquip, slot, ItemProperties(gear[slot], slot)), "(bought gear)");
-                PriceOwnItem(ViewId.BagEquip, slot);
-            }
+            ReceiveGear(entry.Name, entry.Photo, count, "(bought gear)");
         }
         else
         {
@@ -400,6 +574,9 @@ public sealed partial class ClientSession
         }
         long price = (long)entry.Cost * count;
         SetMoney(Money - price);
+        SiegeDirectory.Of(Context).CollectTax(this, price);
+        ColonyDirectory.Of(Context).CollectTax(this, price);
+        MarketTraded(entry.Name, count, sold: false);
         RefreshLoad();
         Save();
         Log.Info(Tag, $"{Name} buys {count} x {entry.Name} for {price}");
@@ -456,6 +633,7 @@ public sealed partial class ClientSession
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
         TakeFrom(view, index, quantity, "(sold item)");
         SetMoney(Money + price);
+        MarketTraded(item.Name, quantity, sold: true);
         if (profit > 0) GainSkillExperience("SKILL_SPEECHCRAFT", profit * Rule.Skills.EloquenceExperiencePerProfit);
         RefreshLoad();
         Save();
@@ -516,6 +694,8 @@ public sealed partial class ClientSession
             Character.Bags.TryAdd(view, []);
         CompactBags();
         StowTradeGoods();
+        MigrateLegacyWear();
+        RehomeWornTools();
     }
 
     private void SendInventory()

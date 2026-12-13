@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace OpenVCO.Client.Hosting
+{
+    public sealed class ServerProcessOptions
+    {
+        /// <summary>Path of VoyageCentury.Server.exe (the self-contained publish output) or of VoyageCentury.Server.dll (run with dotnet).</summary>
+        public string ServerPath { get; set; } = "";
+
+        /// <summary>Folder with config/ and data/ (default: the server's own folder).</summary>
+        public string? Root { get; set; }
+
+        /// <summary>The original client install (the folder holding resource/).</summary>
+        public string? ClientPath { get; set; }
+
+        /// <summary>0 = ephemeral (the bound ports are read back from the server's "Ready" line).</summary>
+        public int ListPort { get; set; }
+        public int GamePort { get; set; }
+
+        /// <summary>Server-side bots; null keeps the config value.</summary>
+        public int? Bots { get; set; }
+
+        public string? ExtraArguments { get; set; }
+
+        public TimeSpan StartTimeout { get; set; } = TimeSpan.FromSeconds(30);
+    }
+
+    /// <summary>
+    /// Runs the emulator as a child process (the offline-play path for hosts that cannot load the net9 server in-process,
+    /// such as Unity's Mono runtime). Reads the "Ready list=N game=M" line to learn the bound ports.
+    /// </summary>
+    public sealed class ServerProcess : IDisposable
+    {
+        private static readonly Regex ReadyLine = new Regex(@"Ready list=(\d+) game=(\d+)", RegexOptions.Compiled);
+
+        private readonly Process _process;
+
+        private ServerProcess(Process process, int listPort, int gamePort)
+        {
+            _process = process;
+            ListPort = listPort;
+            GamePort = gamePort;
+        }
+
+        public int ListPort { get; }
+        public int GamePort { get; }
+        public bool HasExited => _process.HasExited;
+        public int ProcessId => _process.Id;
+
+        /// <summary>Server console output lines (raised on a thread-pool thread).</summary>
+        public event Action<string>? Output;
+
+        public static async Task<ServerProcess> StartAsync(ServerProcessOptions options, CancellationToken cancellationToken = default)
+        {
+            if (!File.Exists(options.ServerPath)) throw new FileNotFoundException("server executable not found", options.ServerPath);
+            var arguments = new List<string> { "--list-port", options.ListPort.ToString(), "--game-port", options.GamePort.ToString() };
+            if (options.Root != null) arguments.AddRange(new[] { "--root", Quote(options.Root) });
+            if (options.ClientPath != null) arguments.AddRange(new[] { "--client-path", Quote(options.ClientPath) });
+            if (options.Bots.HasValue) arguments.AddRange(new[] { "--bots", options.Bots.Value.ToString() });
+            if (!string.IsNullOrWhiteSpace(options.ExtraArguments)) arguments.Add(options.ExtraArguments!);
+
+            bool dll = options.ServerPath.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
+            var info = new ProcessStartInfo
+            {
+                FileName = dll ? "dotnet" : options.ServerPath,
+                Arguments = (dll ? Quote(options.ServerPath) + " " : "") + string.Join(" ", arguments),
+                WorkingDirectory = options.Root ?? Path.GetDirectoryName(Path.GetFullPath(options.ServerPath))!,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                RedirectStandardInput = true,
+                CreateNoWindow = true,
+            };
+            var process = new Process { StartInfo = info, EnableRaisingEvents = true };
+            var ready = new TaskCompletionSource<(int, int)>(TaskCreationOptions.RunContinuationsAsynchronously);
+            ServerProcess? server = null;
+            var early = new List<string>();
+            void OnLine(object sender, DataReceivedEventArgs e)
+            {
+                if (e.Data == null) return;
+                if (server != null) server.Output?.Invoke(e.Data);
+                else lock (early) early.Add(e.Data);
+                Match match = ReadyLine.Match(e.Data);
+                if (match.Success) ready.TrySetResult((int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value)));
+            }
+            process.OutputDataReceived += OnLine;
+            process.ErrorDataReceived += OnLine;
+            process.Exited += (_, __) => ready.TrySetException(new InvalidOperationException($"server exited with code {SafeExitCode(process)} before it was ready"));
+            process.Start();
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            using var timeout = new CancellationTokenSource(options.StartTimeout);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, cancellationToken);
+            using (linked.Token.Register(() => ready.TrySetException(new TimeoutException("server did not report ready in time"))))
+            {
+                try
+                {
+                    (int list, int game) = await ready.Task.ConfigureAwait(false);
+                    server = new ServerProcess(process, list, game);
+                    return server;
+                }
+                catch
+                {
+                    try
+                    {
+                        if (!process.HasExited) process.Kill();
+                    }
+                    catch (InvalidOperationException)
+                    {
+                    }
+                    string log;
+                    lock (early) log = string.Join(Environment.NewLine, early);
+                    throw new InvalidOperationException("server failed to start:" + Environment.NewLine + log);
+                }
+            }
+        }
+
+        /// <summary>Stops the server gracefully ("quit" on its console, which saves accounts); kills it after 5 s.</summary>
+        public void Stop()
+        {
+            try
+            {
+                if (_process.HasExited) return;
+                try
+                {
+                    _process.StandardInput.WriteLine("quit");
+                    _process.StandardInput.Flush();
+                }
+                catch (IOException)
+                {
+                }
+                if (!_process.WaitForExit(5000))
+                {
+                    _process.Kill();
+                    _process.WaitForExit(5000);
+                }
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
+        public void Dispose()
+        {
+            Stop();
+            _process.Dispose();
+        }
+
+        private static string Quote(string value) => "\"" + value.Replace("\"", "\\\"") + "\"";
+
+        private static int SafeExitCode(Process process)
+        {
+            try
+            {
+                return process.ExitCode;
+            }
+            catch (InvalidOperationException)
+            {
+                return -1;
+            }
+        }
+    }
+}

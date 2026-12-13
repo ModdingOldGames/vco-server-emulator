@@ -74,6 +74,10 @@ public sealed class Guild
     public List<string> Departments { get; set; } = [];
     public List<GuildDepartmentRequest> DepartmentRequests { get; set; } = [];
     public Dictionary<string, int> Relations { get; set; } = [];
+    /// <summary>End of each declared war (unix seconds) by enemy guild name; 0 or missing = no end.</summary>
+    public Dictionary<string, long> WarUntil { get; set; } = [];
+    /// <summary>Ports this guild holds after a won siege (SiegeDirectory).</summary>
+    public List<string> Ports { get; set; } = [];
 
     [JsonIgnore]
     public int MemberLimit => GuildDirectory.MembersPerLevel * Math.Max(1, Level);
@@ -165,6 +169,23 @@ public static class GuildDirectory
         if (guild != null) session.Send(Detail(guild), "(guild detail)");
     }
 
+    /// <summary>
+    /// ConsDetail again a moment later: the Guild page (dlgConsortia_Guild_Guild) registers its ConsDetail listener only once
+    /// it is bound to its window, which the beta does after it has seen the new ConsName; a detail sent with the founding
+    /// packets is dropped and the page stays blank [RE].
+    /// </summary>
+    public static void RefreshLater(ClientSession session, int milliseconds = 1500)
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(milliseconds);
+            lock (session.Context.World.Sync)
+            {
+                if (session.InWorld) Refresh(session);
+            }
+        });
+    }
+
     public static void Leave(ClientSession session)
     {
         ServerContext context = session.Context;
@@ -244,7 +265,21 @@ public static class GuildDirectory
         SendAll(session, guild);
         PublishRelations(context, guild);
         session.SystemMessage($"You founded the guild {guild.Name} for {CreationFee} silver coins.");
+        RefreshLater(session);
         Log.Info(session.Tag, $"{session.Name} founds the guild {guild.Name}");
+    }
+
+    /// <summary>
+    /// A guild founded without a session or an official's dialogue: the population's bots (docs/bots.md) found guilds offline
+    /// after paying the fee from their character. The founder must not belong to a guild and the name must be free.
+    /// </summary>
+    public static Guild? Found(ServerContext context, string name, GuildMember leader, string tenet, int fund)
+    {
+        if (!ValidName(name) || Find(context, name) != null || Of(context, leader.Name) != null) return null;
+        var guild = new Guild { Name = name, Tenet = Text(tenet, TenetLength), Fund = fund, Members = [leader] };
+        Guilds(context).Add(guild);
+        Save();
+        return guild;
     }
 
     public static void ShowAll(ClientSession session)
@@ -675,14 +710,133 @@ public static class GuildDirectory
                 else Relate(context, guild, other, GuildRelation.Hostile, GuildRelation.Hostile, "are now hostile");
                 break;
             case GuildRelationCommand.War:
-                if (state == GuildRelation.War) session.SystemMessage($"You are already at war with {other.Name}.");
-                else Relate(context, guild, other, GuildRelation.War, GuildRelation.War, "are now at war");
+                DeclareWar(session, guild, other);
                 break;
             default:
                 session.SystemMessage("Unknown diplomatic action.");
                 break;
         }
     }
+
+    // ---------------------------------------------------------------- guild wars (docs/pvp.md)
+
+    /// <summary>A war declaration: costs the guild fund the WarDeclareFee, lasts WarHours, allies must break the alliance first.</summary>
+    private static void DeclareWar(ClientSession session, Guild guild, Guild other)
+    {
+        ServerContext context = session.Context;
+        Data.SiegeRules rules = context.Data.Rules.Siege;
+        int state = guild.Relation(other);
+        if (state == GuildRelation.War && WarActive(guild, other))
+        {
+            session.SystemMessage($"You are already at war with {other.Name}.");
+            return;
+        }
+        if (state == GuildRelation.Alliance)
+        {
+            session.SystemMessage($"{other.Name} is your ally: end the alliance before declaring war.");
+            return;
+        }
+        if (guild.Fund < rules.WarDeclareFee)
+        {
+            session.SystemMessage($"Declaring war costs {rules.WarDeclareFee} silver from the guild fund; the fund holds {guild.Fund}.");
+            return;
+        }
+        guild.Fund -= rules.WarDeclareFee;
+        StartWar(context, guild, other, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + Math.Max(1, rules.WarHours) * 3600L,
+            $"are now at war (for {rules.WarHours} hours): their members may attack each other outside cities and ports");
+        Log.Info(session.Tag, $"{session.Name} declares war on {other.Name} for {guild.Name}");
+    }
+
+    /// <summary>Puts two guilds at war until the given time (a declaration, or a siege of a held port).</summary>
+    public static void StartWar(ServerContext context, Guild guild, Guild other, long until, string news)
+    {
+        guild.WarUntil[other.Name] = Math.Max(until, guild.WarUntil.GetValueOrDefault(other.Name));
+        other.WarUntil[guild.Name] = Math.Max(until, other.WarUntil.GetValueOrDefault(guild.Name));
+        Relate(context, guild, other, GuildRelation.War, GuildRelation.War, news);
+        Refresh(context, guild);
+        Refresh(context, other);
+    }
+
+    private static void Refresh(ServerContext context, Guild guild)
+    {
+        foreach (ClientSession member in Online(context, guild)) Refresh(member);
+    }
+
+    private static bool WarActive(Guild guild, Guild other)
+    {
+        if (guild.Relation(other) != GuildRelation.War) return false;
+        long until = guild.WarUntil.GetValueOrDefault(other.Name);
+        return until <= 0 || until > DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+
+    /// <summary>Whether the guilds of two players are at war (PK between them is allowed outside safe scenes).</summary>
+    public static bool AtWar(ServerContext context, string player, string other)
+    {
+        Guild? mine = Of(context, player);
+        Guild? theirs = mine == null ? null : Of(context, other);
+        return mine != null && theirs != null && mine != theirs && WarActive(mine, theirs);
+    }
+
+    /// <summary>Ends wars whose time ran out: the guilds stay hostile.</summary>
+    public static void ExpireWars(ServerContext context)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        foreach (Guild guild in Guilds(context).ToList())
+            foreach ((string name, long until) in guild.WarUntil.ToList())
+            {
+                if (until <= 0 || until > now) continue;
+                guild.WarUntil.Remove(name);
+                if (Find(context, name) is not { } other)
+                {
+                    Save();
+                    continue;
+                }
+                other.WarUntil.Remove(guild.Name);
+                if (guild.Relation(other) == GuildRelation.War)
+                    Relate(context, guild, other, GuildRelation.Hostile, GuildRelation.Hostile, "end their war and stay hostile");
+                else Save();
+            }
+    }
+
+    /// <summary>Pays silver into a guild fund (port tax) and saves.</summary>
+    public static void AddFund(Guild guild, int amount)
+    {
+        if (amount <= 0) return;
+        guild.Fund = (int)Math.Min(int.MaxValue, (long)guild.Fund + amount);
+        Save();
+    }
+
+    /// <summary>Takes silver from a guild fund (siege fee); false when the fund is short.</summary>
+    public static bool TakeFund(Guild guild, int amount)
+    {
+        if (amount < 0 || guild.Fund < amount) return false;
+        guild.Fund -= amount;
+        Save();
+        return true;
+    }
+
+    /// <summary>The guild holding a port, if any.</summary>
+    public static Guild? HolderOf(ServerContext context, string port)
+        => Guilds(context).FirstOrDefault(guild => guild.Ports.Any(held => Same(held, port)));
+
+    /// <summary>Gives a port to a guild (taking it from its previous holder) and saves.</summary>
+    public static void SetHolder(ServerContext context, string port, Guild guild)
+    {
+        foreach (Guild holder in Guilds(context)) holder.Ports.RemoveAll(held => Same(held, port));
+        guild.Ports.Add(port);
+        Save();
+        Refresh(context, guild);
+    }
+
+    public static IReadOnlyList<Guild> All(ServerContext context) => Guilds(context);
+
+    public static void SaveAll() => Save();
+
+    /// <summary>Whether a player holds at least the given duty in a guild; null when he has no guild.</summary>
+    public static Guild? GuildWithDuty(ClientSession session, int duty, string denied)
+        => Require(session, duty, denied, out Guild guild, out _) ? guild : null;
+
+    public static void Announce(ServerContext context, Guild guild, string text) => Tell(context, guild, text);
 
     public static void Chat(ClientSession session, ChatChannel channel, string text)
     {
@@ -715,7 +869,7 @@ public static class GuildDirectory
     private static List<Guild> Guilds(ServerContext context)
     {
         if (_guilds != null) return _guilds;
-        _path = context.Settings.Resolve("data\\guilds.json");
+        _path = context.Settings.Resolve(context.Settings.GuildsFile);
         _guilds = [];
         try
         {

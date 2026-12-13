@@ -1,16 +1,5 @@
 [
   {
-    "Name": "IDName00003637",
-    "Category": "SKILL_ALCHEMY",
-    "SkillLevel": 1,
-    "Photo": 190183,
-    "Amount": 1,
-    "Seconds": 3,
-    "Ingredients": [
-      { "Name": "NEW_004", "Amount": 2, "Level": 1 }
-    ]
-  },
-  {
     "Name": "IDName00003639",
     "Category": "SKILL_ALCHEMY",
     "SkillLevel": 32,
@@ -46,29 +35,6 @@
     ]
   },
   {
-    "Name": "IDName00000346",
-    "Category": "SKILL_FOUNDRY",
-    "SkillLevel": 1,
-    "Photo": 110101,
-    "Amount": 1,
-    "Seconds": 6,
-    "Ingredients": [
-      { "Name": "NEW_009", "Amount": 3, "Level": 1 },
-      { "Name": "NEW_007", "Amount": 1, "Level": 1 }
-    ]
-  },
-  {
-    "Name": "IDName00003835",
-    "Category": "SKILL_SEWING",
-    "SkillLevel": 1,
-    "Photo": 190212,
-    "Amount": 1,
-    "Seconds": 3,
-    "Ingredients": [
-      { "Name": "NEW_010", "Amount": 1, "Level": 1 }
-    ]
-  },
-  {
     "Name": "IDName00003858",
     "Category": "SKILL_SEWING",
     "SkillLevel": 1,
@@ -78,18 +44,6 @@
     "Ingredients": [
       { "Name": "NEW_010", "Amount": 2, "Level": 1 },
       { "Name": "IDName00003835", "Amount": 1, "Level": 1 }
-    ]
-  },
-  {
-    "Name": "IDName00003918",
-    "Category": "SKILL_SHIPBUILDING",
-    "SkillLevel": 1,
-    "Photo": 190160,
-    "Amount": 1,
-    "Seconds": 6,
-    "Ingredients": [
-      { "Name": "NEW_009", "Amount": 1, "Level": 1 },
-      { "Name": "NEW_010", "Amount": 1, "Level": 1 }
     ]
   }
 ]

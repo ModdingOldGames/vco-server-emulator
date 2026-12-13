@@ -37,6 +37,12 @@ public static class TeamDirectory
     public static void Invite(ClientSession inviter, string name)
     {
         ClientSession? target = inviter.Context.World.FindPlayer(name);
+        if (target == null && VoyageCentury.Core.Population.BotPopulation.Find(inviter.Context)?.RequestPromotion(name, inviter.Name) == true)
+        {
+            // An online population character without a session (abstract tier): it logs in and the invitation follows.
+            inviter.SystemMessage($"{name} will get your invitation in a moment.");
+            return;
+        }
         if (target == null || !target.InWorld)
         {
             inviter.SystemMessage($"{name} is not online.");
@@ -165,6 +171,32 @@ public static class TeamDirectory
         Remove(team, member, connected: true);
         member.SystemMessage("You were removed from the team.");
         Tell(team, $"{member.Name} was removed from the team.");
+    }
+
+    /// <summary>"ChangeCaptain &lt;name&gt;": the 0.70 team page's promote button [RE]; the leader hands the team over.</summary>
+    public static void ChangeLeader(ClientSession leader, string name)
+    {
+        Team? team = leader.Team;
+        if (team == null)
+        {
+            leader.SystemMessage("You are not in a team.");
+            return;
+        }
+        if (team.Leader != leader)
+        {
+            leader.SystemMessage("Only the team leader can hand over the lead.");
+            return;
+        }
+        ClientSession? member = team.Members.FirstOrDefault(other => other.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (member == null || member == leader)
+        {
+            leader.SystemMessage($"{name} is not in your team.");
+            return;
+        }
+        team.Members.Remove(member);
+        team.Members.Insert(0, member);
+        Publish(team);
+        Tell(team, $"{member.Name} is now the team leader.");
     }
 
     public static void SetOceanMode(ClientSession leader, int mode)

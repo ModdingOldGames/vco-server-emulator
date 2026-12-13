@@ -35,14 +35,23 @@ public sealed partial class ClientSession
 
     public int ShipDamage => Math.Max(0, ShipHullMax - ShipHull) + Math.Max(0, FleetSailMax - ShipSail);
 
-    public int ShipRepairCost => ShipServiceFree ? 0 : ShipDamage * Sea.Data.Rules.RepairPricePerPoint;
+    public int ShipRepairCost => ShipServiceFree ? 0 : ShipDamage * Sea.Data.Rules.RepairPricePerPoint + ShipArmWear * Yard.Rules.RepairPricePerPoint;
+
+    /// <summary>Hull, sail and the fitted ram / hook (their lost durability, ClientSession.SeaPvp.cs) the shipyard repairs.</summary>
+    private bool ShipNeedsRepair => ShipDamage > 0 || ShipArmWear > 0;
 
     public int SailorCost => ShipServiceFree ? 0 : Sea.Data.Rules.SailorPrice;
 
     public bool ReadyToSail()
     {
         EnsureShipState();
-        if (ShipHull > Sea.Data.Rules.SunkDurability) return true;
+        if (ShipHull > Sea.Data.Rules.SunkDurability)
+        {
+            // Never a silent refusal: sailing without provisions is allowed, and said.
+            if (BagCount(ProvisionItem) <= 0)
+                SystemMessage("You set sail without provisions: your crew will go hungry. A Docker sells provisions.", SystemMessageKind.Prompt);
+            return true;
+        }
         SystemMessage("Your ship is a wreck. You have to have it repaired at the shipyard before you can sail off.", SystemMessageKind.Prompt);
         return false;
     }
@@ -146,18 +155,39 @@ public sealed partial class ClientSession
                 ["Level"] = cannon.Grade,
                 ["ShotTime"] = (int)(cannon.ReloadSeconds * 1000),
                 ["FireAngle"] = cannon.FireAngle,
-                ["Flight"] = cannon.Range,
+                ["Flight"] = Sea.CannonReach(cannon),
             };
             ItemCatalog.Extend(item, cannon.Name);
             item["Cost"] = cannon.Price;
             item["ShowPrice"] = cannon.Price;
             Send(ViewPackets.AddItem(SeaPackets.YardEquipmentView, cannons.Count, SeaPackets.Known(item)), "(shipyard cannon)");
         }
+        foreach (string arm in ShipArmsSoldHere().Take(Math.Max(0, ViewId.ShopSlots - cannons.Count)))
+        {
+            cannons.Add(arm);
+            var item = new PropertyBag
+            {
+                ["Name"] = arm,
+                ["Index"] = cannons.Count,
+                ["Amount"] = 1,
+                ["Photo"] = Context.Data.PhotoOf(arm),
+                ["Kind"] = 0,
+                ["ItemType"] = SeaPackets.ItemTypeShipEquipment,
+                ["Cost"] = Context.Data.PriceOf(arm),
+            };
+            ItemCatalog.Extend(item, arm);
+            // The tooltip's "Unit Price" line reads ShowPrice (cannons carry it; rams and hooks showed none in audit 3).
+            item["ShowPrice"] = Context.Data.PriceOf(arm);
+            Send(ViewPackets.AddItem(SeaPackets.YardEquipmentView, cannons.Count, SeaPackets.Known(item)), "(shipyard ram or hook)");
+        }
 
         var shells = new List<string>();
         _yard[SeaPackets.YardAmmunitionView] = shells;
         Send(ViewPackets.Create(SeaPackets.YardAmmunitionView, ViewId.ShopSlots), "(shipyard ammunition)");
-        foreach (AmmunitionDefinition ammunition in data.Ammunition.Where(entry => entry.Sold).Take(ViewId.ShopSlots))
+        // Only balls the client can name. The original's balls are the seven IDName00000333-339 (shelleffect.ini shell types 1-4,
+        // 5-7 fire/smoke/tracer for throwers, 8 the hook); Shrapnel (IDName00013259, a later namelist run "Cannon / Mortar /
+        // Shrapnel / High-explosive projectile") has no ball of its own, so it is not sold (stacks already owned still fire).
+        foreach (AmmunitionDefinition ammunition in data.Ammunition.Where(entry => entry.Sold && Context.Data.Strings.ContainsKey(entry.Name)).Take(ViewId.ShopSlots))
         {
             shells.Add(ammunition.Name);
             int lot = Math.Max(1, ammunition.Lot);
@@ -175,6 +205,55 @@ public sealed partial class ClientSession
             item["ShowPrice"] = ammunition.Price * lot;
             Send(ViewPackets.AddItem(SeaPackets.YardAmmunitionView, shells.Count, SeaPackets.Known(item)), "(shipyard ammunition)");
         }
+
+        // The beta's shipyard window (DlgBuyShipGoods) binds its four tabs to views 18 (equipment, gridItems_Equip), 17 (item,
+        // gridItems_Tools), 20 (ammunition) and 22 (gridItems_Ship) [RE]; a tab whose view is missing or empty cannot be
+        // selected. 17 carries the ship parts (masts, helms: the rebuild materials) up to this yard's tier, 22 the ships.
+        var parts = new List<string>();
+        _yard[YardPartsView] = parts;
+        Send(ViewPackets.Create(YardPartsView, ViewId.ShopSlots), "(shipyard ship parts)");
+        foreach (string part in ShipPartsSoldHere().Take(ViewId.ShopSlots))
+        {
+            parts.Add(part);
+            int price = Context.Data.PriceOf(part);
+            var item = new PropertyBag
+            {
+                ["Name"] = part,
+                ["Index"] = parts.Count,
+                ["Amount"] = 1,
+                ["Photo"] = Context.Data.PhotoOf(part),
+                ["Kind"] = 0,
+                ["ItemType"] = SeaPackets.ItemTypeMaterial,
+            };
+            ItemCatalog.Extend(item, part);
+            item["Cost"] = price;
+            item["ShowPrice"] = price;
+            Send(ViewPackets.AddItem(YardPartsView, parts.Count, SeaPackets.Known(item)), "(shipyard ship part)");
+        }
+        ShowShipMarket();
+    }
+
+    /// <summary>The shipyard window's item tab (gridItems_Tools): view 17, as the shop window's item shelf.</summary>
+    public const int YardPartsView = ViewId.ShopItem;
+
+    /// <summary>
+    /// The item tab: sea mines of the yard's two top tiers first (Data/SeaWeapons.cs: five series; research sec2 sells level 1
+    /// in Athens / Alexandria and the higher levels further out) [server], the fishing nets (the shipyard boss sells them:
+    /// 17173 FAQ "Fishing Net from Shipyard Boss" [high], the Athens Shipyard Boss's Inferior Fishing Net [medium]; the Fishing
+    /// Net where the yard reaches tier 4, the High-level one from tier 8: mmorpg.com 2007 "L2 Venice/Genoa/Barcelona/Lisbon,
+    /// L3 higher towns" [low], the tier step [estimate]), then the ship parts (generated GoodsType "Ship Part": masts and
+    /// helms of levels 1-10) up to the yard's tier.
+    /// </summary>
+    private IEnumerable<string> ShipPartsSoldHere()
+    {
+        int maxTier = Math.Max(1, Gameplay.ShipyardOf(Scene)?.MaxTier ?? 10);
+        IEnumerable<string> mines = SeaWeapons.Mines.Values.Where(mine => mine.Level <= maxTier && mine.Level >= maxTier - 1 && Context.Data.Items.Goods.ContainsKey(mine.Key))
+            .OrderBy(mine => mine.Level).ThenBy(mine => mine.Key, StringComparer.Ordinal).Select(mine => mine.Key);
+        int[] netTier = [1, 4, 8];
+        IEnumerable<string> nets = FishingNets.Where((net, i) => maxTier >= netTier[i] && Context.Data.Items.Goods.ContainsKey(net));
+        return mines.Concat(nets).Concat(Context.Data.Items.Goods.Keys
+            .Where(name => ItemCatalog.Text(name, "GoodsType") == "Ship Part" && ItemCatalog.Number(name, "Level", 1) <= maxTier)
+            .OrderBy(name => ItemCatalog.Number(name, "Level", 1)).ThenBy(name => name, StringComparer.Ordinal));
     }
 
     public void CloseShipyard()
@@ -202,6 +281,16 @@ public sealed partial class ClientSession
             price = cannon.Price;
             most = 2 * FleetCannonsPerSide - (cannon.Name == Character.CannonName ? Character.CannonsLeft + Character.CannonsRight : 0);
         }
+        else if (view == SeaPackets.YardEquipmentView && IsShipArm(name))
+        {
+            price = Context.Data.PriceOf(name);
+            most = 1;
+        }
+        else if (view == YardPartsView)
+        {
+            price = Context.Data.PriceOf(name);
+            most = 99;
+        }
         if (price > 0) most = Math.Min(most, Money / price);
         if (price <= 0 || most < 1) return ShipyardBuy(view, index, 1);
         Send(UiPackets.Custom($"BuyInfo {view} {index} {price} {most}"), "(buy offer)");
@@ -225,6 +314,28 @@ public sealed partial class ClientSession
             SystemMessage($"{lot * quantity} rounds were loaded into the magazine ({Character.Ammunition![name]} aboard).");
             Save();
             Log.Info(Tag, $"{Name} buys {lot * quantity} x {name} for {cost}");
+            return true;
+        }
+
+        if (view == SeaPackets.YardEquipmentView && IsShipArm(name))
+        {
+            BuyShipArm(name);
+            return true;
+        }
+
+        if (view == YardPartsView)
+        {
+            int cost = Context.Data.PriceOf(name) * quantity;
+            if (!HasRoomFor(name))
+            {
+                SystemMessage("Your bag is full.");
+                return true;
+            }
+            if (!PayShipyard(cost)) return true;
+            ReceiveIntoBag(name, Context.Data.PhotoOf(name), quantity, "(ship part bought)");
+            RefreshLoad();
+            Save();
+            Log.Info(Tag, $"{Name} buys {quantity} x {name} for {cost}");
             return true;
         }
 
@@ -276,7 +387,7 @@ public sealed partial class ClientSession
     {
         EnsureShipState();
         int cost = ShipRepairCost;
-        if (ShipDamage <= 0)
+        if (!ShipNeedsRepair)
         {
             SystemMessage("Your ship does not need any repairs.");
             return;
@@ -288,7 +399,7 @@ public sealed partial class ClientSession
     {
         EnsureShipState();
         int cost = ShipRepairCost;
-        if (ShipDamage <= 0)
+        if (!ShipNeedsRepair)
         {
             SystemMessage("Your ship does not need any repairs.");
             return;
@@ -298,12 +409,32 @@ public sealed partial class ClientSession
             SystemMessage("The ship can only be repaired at a shipyard.");
             return;
         }
+        if (cost > Money && ShipHull <= Sea.Data.Rules.SunkDurability)
+        {
+            EmergencyRepair();
+            return;
+        }
         if (!PayShipyard(cost)) return;
         SetShipHull(ShipHullMax);
         SetShipSail(FleetSailMax);
+        RepairShipArms();
         SystemMessage(cost > 0 ? $"Your ship has been repaired for {cost} silver coins." : "Your ship has been repaired free of charge.");
         Save();
         Log.Info(Tag, $"{Name} repairs the ship for {cost}");
+    }
+
+    /// <summary>Patches a wreck for whatever silver the captain has (at least enough hull to sail home).</summary>
+    private void EmergencyRepair()
+    {
+        ShipRules rules = Sea.Data.Rules;
+        int target = Math.Max(rules.SunkDurability + 1, ShipHullMax * Math.Clamp(rules.EmergencyRepairPercent, 1, 100) / 100);
+        int paid = ShipServiceFree ? 0 : Math.Min(Money, Math.Max(0, target - ShipHull) * rules.RepairPricePerPoint);
+        if (paid > 0) SetMoney(Money - paid);
+        SetShipHull(Math.Max(ShipHull, target));
+        if (ShipSail < FleetSailMax / 4) SetShipSail(FleetSailMax / 4);
+        SystemMessage($"You cannot pay a full repair, so the shipyard patched the hull for {paid} silver coins. Have her properly repaired when you can.");
+        Save();
+        Log.Info(Tag, $"{Name} gets an emergency repair for {paid}");
     }
 
     public void AskHireSailors()

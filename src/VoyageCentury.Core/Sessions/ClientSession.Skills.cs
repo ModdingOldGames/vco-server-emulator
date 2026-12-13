@@ -49,25 +49,32 @@ public sealed partial class ClientSession
         new("SKILL_LEECHCRAFT", 10000, "", 4, true),
     ];
 
+    /// <summary>The Skill Tutor's lessons (price, prerequisite), read by the population simulation.</summary>
+    public static IReadOnlyList<SkillLesson> LessonCatalog => Lessons;
+
     private static readonly UniqueSkillDefinition[] UniqueSkillCatalog =
     [
-        new("US_SWORD1", "SKILL_SWORD", 1, "SKILL_SWORD", 0, 30, 30),
-        new("US_SWORD3", "SKILL_SWORD", 1, "SKILL_SWORD", 0, 30, 30),
-        new("US_SWORD4", "SKILL_SWORD", 1, "SKILL_SWORD", 0, 120, 100),
-        new("US_FALCHION1", "SKILL_FALCHION", 1, "SKILL_FALCHION", 0, 30, 30),
-        new("US_FALCHION3", "SKILL_FALCHION", 1, "SKILL_FALCHION", 0, 30, 30),
-        new("US_FALCHION4", "SKILL_FALCHION", 1, "SKILL_FALCHION", 0, 120, 100),
-        new("US_AXE1", "SKILL_AXE", 1, "SKILL_AXE", 0, 30, 30),
-        new("US_AXE3", "SKILL_AXE", 1, "SKILL_AXE", 0, 30, 30),
-        new("US_AXE4", "SKILL_AXE", 1, "SKILL_AXE", 0, 120, 100),
-        new("US_SHOT1", "SKILL_SHOT", 1, "SKILL_SHOT", 0, 30, 30),
-        new("US_SHOT3", "SKILL_SHOT", 1, "SKILL_SHOT", 0, 6, 10),
-        new("US_SHOT4", "SKILL_SHOT", 1, "SKILL_SHOT", 0, 120, 100),
-        new("US_ATTACK", "SKILL_NAVIGATE", 2, "", 0, 120, 30),
-        new("US_CHASE", "SKILL_NAVIGATE", 2, "", 0, 120, 30),
-        new("US_SPEEDUP", "SKILL_NAVIGATE", 6, "", 0, 120, 30),
-        new("US_BUMP", "SKILL_SEABATTLE", 2, "", 2, 20, 30),
-        new("US_HOOK", "SKILL_SEABATTLE", 2, "", 7, 20, 30),
+        // SP costs as the 0.70 English hover texts state them (Suspend.ini US_*: "Costs 100 SP", ultimates "Costs 200 SP",
+        // Sniping "consumes 30 points of SP") [client]; cooldowns are not in the client texts [server].
+        new("US_SWORD1", "SKILL_SWORD", 1, "SKILL_SWORD", 0, 30, 100),
+        new("US_SWORD3", "SKILL_SWORD", 1, "SKILL_SWORD", 0, 30, 100),
+        new("US_SWORD4", "SKILL_SWORD", 1, "SKILL_SWORD", 0, 120, 200),
+        new("US_FALCHION1", "SKILL_FALCHION", 1, "SKILL_FALCHION", 0, 30, 100),
+        new("US_FALCHION3", "SKILL_FALCHION", 1, "SKILL_FALCHION", 0, 30, 100),
+        new("US_FALCHION4", "SKILL_FALCHION", 1, "SKILL_FALCHION", 0, 120, 200),
+        new("US_AXE1", "SKILL_AXE", 1, "SKILL_AXE", 0, 30, 100),
+        new("US_AXE3", "SKILL_AXE", 1, "SKILL_AXE", 0, 30, 100),
+        new("US_AXE4", "SKILL_AXE", 1, "SKILL_AXE", 0, 120, 200),
+        new("US_SHOT1", "SKILL_SHOT", 1, "SKILL_SHOT", 0, 30, 100),
+        new("US_SHOT3", "SKILL_SHOT", 1, "SKILL_SHOT", 0, 6, 30),
+        new("US_SHOT4", "SKILL_SHOT", 1, "SKILL_SHOT", 0, 120, 200),
+        // Voyage stunts: 100 SP, 120 s cooldown in the English 2007 beta (research sec3_stunts [high]; CN 2005 had 30 SP).
+        new("US_ATTACK", "SKILL_NAVIGATE", 2, "", 0, 120, 100),
+        new("US_CHASE", "SKILL_NAVIGATE", 2, "", 0, 120, 100),
+        new("US_SPEEDUP", "SKILL_NAVIGATE", 6, "", 0, 120, 100),
+        // Ramming / Grappling: "Costs 100 SP." (0.70 Suspend.ini; research sec3_stunts EN 100 SP, CN 2005 10 SP) [client].
+        new("US_BUMP", "SKILL_SEABATTLE", 2, "", 2, 20, 100),
+        new("US_HOOK", "SKILL_SEABATTLE", 2, "", 7, 20, 100),
         new("US_PLANTING3", "SKILL_PLANTING", 1, "", 0, 10, 10),
         new("US_SEWING3", "SKILL_SEWING", 9, "", 0, 300, 200),
         new("US_SEWING4", "SKILL_SEWING", 9, "", 0, 10, 100),
@@ -112,7 +119,7 @@ public sealed partial class ClientSession
         new("US_EXCITE", "SKILL_LEECHCRAFT"),
     ];
 
-    private static readonly string[] LoadStunts = ["US_HAND1", "US_LUMBER1", "US_MINING1", "US_PLANTING1"];
+    internal static readonly string[] LoadStunts = ["US_HAND1", "US_LUMBER1", "US_MINING1", "US_PLANTING1"];
 
     private static readonly string[] MaxSpStunts =
     [
@@ -160,7 +167,13 @@ public sealed partial class ClientSession
         return Character.LearnedSkills.GetValueOrDefault(key);
     }
 
-    public int SkillCap(string key) => Character.AdvancedSkills.Contains(key) ? Rule.Skills.PhaseTwoCap : Rule.Skills.PhaseOneCap;
+    /// <summary>
+    /// Highest level of a skill: phase one 31, phase two 100 (2007 rules); the 0.70 client plays with the 2008 cap of 120
+    /// (patch 0.30 "Doom Treasure": skill cap 100 -> 120, research-070 secA [high]).
+    /// </summary>
+    public int SkillCap(string key) => Character.AdvancedSkills.Contains(key)
+        ? IsV070 ? Math.Max(Rule.Skills.PhaseTwoCap, Context.Data.Research070.Patches.SkillCap) : Rule.Skills.PhaseTwoCap
+        : Rule.Skills.PhaseOneCap;
 
     public int SkillExperienceMax(string key) => Rule.Skills.ExperienceToNext(Math.Max(1, SkillLevel(key)));
 
@@ -178,15 +191,46 @@ public sealed partial class ClientSession
         return Math.Max(0, Rule.Skills.StuntPoints(level) - spent);
     }
 
-    public void GainSkillExperience(string key, long amount)
+    /// <summary>Most extra experience buffs give together (two blessed pills do not make quadruple experience) [server].</summary>
+    public const int BuffMaxExpPercent = 100;
+
+    /// <summary>Work skills (gathering and crafting): their level-ups flash the profession button (FlashWorkButton).</summary>
+    private static readonly HashSet<string> WorkSkills =
+        ["SKILL_MINING", "SKILL_LUMBER", "SKILL_PLANTING", "SKILL_HALIEUTICS", "SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY", "SKILL_SHIPBUILDING"];
+
+    /// <summary>Experience earned since the last floater ("+N EXP" over the own head, flushed once a second).</summary>
+    private long _floatExperience;
+
+    /// <summary>Shows the experience earned this second as a floating "+N EXP" over the own head, in the font and motion
+    /// of the damage numbers (window 0x3fd). Steady trickles (sailing, practice buffs) pass floating: false.</summary>
+    private void FlushExperienceFloater()
+    {
+        if (_floatExperience <= 0) return;
+        long amount = _floatExperience;
+        _floatExperience = 0;
+        if (!IsBot) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{amount} EXP", 0xfdfd66), "(experience number)");
+    }
+
+    /// <summary>The level-up effect (SpecialEffect.ini uplevel0 on land, uplevel2 at sea; ships uplevel3 / uplevel5) over
+    /// this player for everyone around, with the client's skill-up sound coming from the [Upgrade] line.</summary>
+    private void ShowLevelUp(bool ship = false)
+    {
+        string effect = ship ? (AtSea ? "uplevel5" : "uplevel3") : AtSea ? "uplevel2" : "uplevel0";
+        Send(ChatPackets.Effect(ProtocolConstants.SelfObjectId, effect), "(level up)");
+        ToOthers(ChatPackets.Effect(ObjectId, effect), "(level up)");
+    }
+
+    public void GainSkillExperience(string key, long amount, bool floating = true)
     {
         int level = SkillLevel(key);
         if (amount <= 0 || level <= 0) return;
+        if (BuffEffect("ExpPercent") > 0) amount = amount * (100 + Math.Min(BuffMaxExpPercent, BuffEffect("ExpPercent"))) / 100;
         SkillRules rules = Rule.Skills;
         int cap = SkillCap(key);
         if (key == "SKILL_SEABATTLE") GainShipExperience(ShipAttribute.Fight, amount);
         if (key == "SKILL_SPEECHCRAFT") GainShipExperience(ShipAttribute.Load, amount * rules.StructureSharePercent / 100);
         if (level >= cap) return;
+        if (floating) _floatExperience += amount;
         long experience = Character.SkillExperience.GetValueOrDefault(key) + amount;
         bool raised = false;
         while (level < cap && experience >= rules.ExperienceToNext(level))
@@ -204,6 +248,9 @@ public sealed partial class ClientSession
             return;
         }
         SetSkillLevel(key, level);
+        FlushExperienceFloater();
+        ShowLevelUp();
+        Send(UiPackets.Custom(WorkSkills.Contains(key) ? "FlashWorkButton" : "FlashRoleButton"), "(skill up flash)");
         SystemMessage(level >= cap && cap == rules.PhaseOneCap
             ? $"Your skill reached level {level}. Visit a Skill Tutor to open its second phase."
             : $"Your skill reached level {level}.", SystemMessageKind.Upgrade);
@@ -217,6 +264,9 @@ public sealed partial class ClientSession
     public void MigrateSkills()
     {
         SkillRules rules = Rule.Skills;
+        // Runs before the saved scene is entered (BeginWorld): records saved at sea by older builds start in port.
+        MoveSavedSeaPositionAshore();
+        GrantStarterWeaponSkill();
         if (Character.RulesVersion < 1)
         {
             Character.RulesVersion = 1;
@@ -255,14 +305,22 @@ public sealed partial class ClientSession
 
     private int StuntLevelMax(string key) => UltimateStunts.Contains(key) ? Rule.Skills.UltimateStuntLevelMax : Rule.Skills.StuntLevelMax;
 
-    private int StuntSkillLevelFor(string key, int stuntLevel)
+    private int StuntSkillLevelFor(string key, int stuntLevel) => StuntSkillNeeded(Rule.Skills, key, stuntLevel);
+
+    /// <summary>Skill level a stunt level needs (LearnUniqueSkill's rule; also the population simulation's).</summary>
+    public static int StuntSkillNeeded(SkillRules rules, string key, int stuntLevel)
     {
-        SkillRules rules = Rule.Skills;
         int needed = rules.StuntSkillLevel(stuntLevel);
         if (UltimateStunts.Contains(key)) needed = Math.Max(needed, rules.UltimateStuntSkillLevel);
         if (LateStunts.Contains(key)) needed = Math.Max(needed, rules.LateStuntSkillLevel);
         return needed;
     }
+
+    /// <summary>Highest level of a stunt (ultimates 1) without a session.</summary>
+    public static int StuntLevelCap(SkillRules rules, string key) => UltimateStunts.Contains(key) ? rules.UltimateStuntLevelMax : rules.StuntLevelMax;
+
+    /// <summary>The skill a stunt belongs to ("" = unknown): its points are that skill's.</summary>
+    public static string StuntSkill(string key) => UniqueSkillCatalog.FirstOrDefault(definition => definition.Key == key)?.Skill ?? "";
 
     private int PromotionCost()
     {
@@ -282,15 +340,40 @@ public sealed partial class ClientSession
         SendTable(ProgressTables.SkillAdv, Character.AdvancedSkills.Select(key => new object[] { key, 1 }), clear);
         SendTable(ProgressTables.UniqueSkill, Character.UniqueSkills.Select(entry => new object[]
         {
-            entry.Key, entry.Level, 0, UniqueSkillCatalog.FirstOrDefault(definition => definition.Key == entry.Key)?.Skill ?? "",
+            entry.Key, entry.Level, CommandGrid(entry.Key), UniqueSkillCatalog.FirstOrDefault(definition => definition.Key == entry.Key)?.Skill ?? "",
         }), clear);
         string fighting = FightingSkill();
         if (Properties.Text("FightSkill") != fighting) SetKnownProperty("FightSkill", fighting);
+        // Vendition raises the booth's limits (ClientSession.ProfessionStunts).
+        RefreshStallLimits();
+    }
+
+    /// <summary>Command window grid of a special skill: the UniqueSkill table's Value column.</summary>
+    public const int GridHidden = 0;
+    public const int GridOnLand = 1;
+    public const int GridAtSea = 2;
+
+    /// <summary>
+    /// UniqueSkill "Value" column [RE, UILogic_Main dlgCommand]: the Command window rebuilds its "Enable special Skills"
+    /// grids from the UniqueSkill table; a row with Value 0 gets no icon, 1 goes to the On Land grid, any other value to the
+    /// At Sea grid. The icon's command is "UseUniqueSkill &lt;row&gt;" (the row index), its picture skilllphoto.ini[name].
+    /// Passive stunts (no cooldown) stay hidden; workshop stunts count as land ones.
+    /// </summary>
+    public static int CommandGrid(string key)
+    {
+        if (WorkStuntCatalog.Find(key) is { } work) return !work.Active ? GridHidden : work.Sea ? GridAtSea : GridOnLand;
+        UniqueSkillDefinition? definition = UniqueSkillCatalog.FirstOrDefault(candidate => candidate.Key == key);
+        if (definition is not { Active: true }) return GridHidden;
+        const int sea = UniqueSkillDefinition.Offshore | UniqueSkillDefinition.HighSea | UniqueSkillDefinition.Boarding;
+        return (definition.Scenes & sea) != 0 && (definition.Scenes & UniqueSkillDefinition.OnLand) == 0 ? GridAtSea : GridOnLand;
     }
 
     public void OpenSkillTutor()
     {
         SendTutorLists();
+        // The dialogue window stays above the Learn skills window, covering its Skill/Stunt/Title tabs and the upper icon rows
+        // (audit 3); close it first. TalkingTo is kept: special-skill lessons are capped by the tutor being talked to.
+        Send(ChatPackets.CloseMenu(), "(close the tutor dialogue)");
         Send(ChatPackets.Script(0, "ShowSkillTeacher"), "(skill tutor)");
     }
 
@@ -328,7 +411,22 @@ public sealed partial class ClientSession
             SystemMessage("You have not learned that special skill.");
             return;
         }
+        if (Stunned)
+        {
+            SystemMessage("You are stunned.");
+            return;
+        }
+        if (Silenced)
+        {
+            SystemMessage("You are silenced.");
+            return;
+        }
         UniqueSkillEntry entry = Character.UniqueSkills[row];
+        if (entry.Key.StartsWith("WORK_USKILL_", StringComparison.OrdinalIgnoreCase))
+        {
+            UseWorkStunt(entry);
+            return;
+        }
         UniqueSkillDefinition? definition = UniqueSkillCatalog.FirstOrDefault(candidate => candidate.Key == entry.Key);
         if (definition == null || Mover == null) return;
         if (!definition.Active)
@@ -373,6 +471,8 @@ public sealed partial class ClientSession
 
     private bool StuntSceneAllows(UniqueSkillDefinition definition)
     {
+        // Urgent Repair: only in a boarding fight (ClientSession.ProfessionStunts InBoardingFight).
+        if ((definition.Scenes & UniqueSkillDefinition.Boarding) != 0 && InBoardingFight) return true;
         int flag = SceneType switch
         {
             0 => UniqueSkillDefinition.OnLand,
@@ -387,7 +487,7 @@ public sealed partial class ClientSession
         if ((definition.Scenes & UniqueSkillDefinition.OnLand) != 0) return "That special skill can only be used on land.";
         if ((definition.Scenes & UniqueSkillDefinition.HighSea) != 0) return "That special skill can only be used at sea.";
         if ((definition.Scenes & UniqueSkillDefinition.Offshore) != 0) return "That special skill can only be used offshore, not on land or on the high sea.";
-        return "That special skill can only be used in a boarding battle.";
+        return "That special skill can only be used in a boarding fight, while grappling hooks hold the ships together.";
     }
 
     private bool StuntEquipmentFitted(UniqueSkillDefinition definition)
@@ -402,35 +502,40 @@ public sealed partial class ClientSession
         CombatRuleSet combat = Rule.Combat;
         switch (definition.Key)
         {
+            // Route passives (ClientSession.RouteStunts.cs): Enhanced Stab / Power Slash / Hack deepen the reduction, Enhanced
+            // Sniping and Rage of God add damage, Enhanced Sword Dance steadies and raises the dance's hits.
             case "US_SWORD1":
-                return StrikeStunt(level, "OnUSSword1", "Hit");
+                return StrikeStunt(level, "OnUSSword1", "Hit", weakenPercent: RoutePercent("WORK_USKILL_CS", 100), key: definition.Key);
             case "US_FALCHION1":
-                return StrikeStunt(level, "OnUSFalchion1", "DF");
+                return StrikeStunt(level, "OnUSFalchion1", "DF", weakenPercent: RoutePercent("WORK_USKILL_PJHK", 100), key: definition.Key);
             case "US_AXE1":
-                return StrikeStunt(level, "OnUSAxe1", "Dodge");
+                return StrikeStunt(level, "OnUSAxe1", "Dodge", weakenPercent: RoutePercent("WORK_USKILL_ZSPK", 100), key: definition.Key);
             case "US_SHOT1":
-                return StrikeStunt(level, "OnUSShot1", "");
+                // Wounding Shot holds the target (Enhanced Wounding Shot: longer, and a chance of paralysis).
+                return StrikeStunt(level, "OnUSShot1", "", after: WoundingShotHits, key: definition.Key);
             case "US_SHOT3":
-                return StrikeStunt(level, "", "", percent: 100 + combat.SnipingBonusPercentPerLevel * level);
+                return StrikeStunt(level, "", "", percent: RoutePercent("WORK_USKILL_JJ", 100 + combat.SnipingBonusPercentPerLevel * level), key: definition.Key);
             case "US_SWORD4":
-                return StrikeStunt(level, "", "", hits: combat.SwordDanceHits);
+                bool steady = WorkStuntLevel("WORK_USKILL_SJZW") > 0;
+                return StrikeStunt(level, "", "", hits: combat.SwordDanceHits, percent: steady ? 110 : 100, spread: steady ? 0.5 : 1, key: definition.Key);
             case "US_AXE4":
-                return StrikeStunt(level, "", "", percent: combat.RageOfGodPercent, ignoreDefence: true);
+                return StrikeStunt(level, "", "", percent: RouteFixedPercent("WORK_USKILL_TFZL", combat.RageOfGodPercent, 10), ignoreDefence: true, key: definition.Key);
             case "US_SWORD3":
-                StartState("IsUSSword3", combat.StuntSeconds);
-                return true;
+                return SelfStunt(definition.Key, "IsUSSword3", combat.StuntSeconds);
             case "US_FALCHION3":
-                StartState("IsUSFalchion3", combat.StuntSeconds);
-                return true;
+                return SelfStunt(definition.Key, "IsUSFalchion3", combat.StuntSeconds);
             case "US_FALCHION4":
-                StartState("IsUSFalchion4", combat.StuntSeconds);
-                return true;
+                return SelfStunt(definition.Key, "IsUSFalchion4", combat.StuntSeconds);
             case "US_AXE3":
-                StartState("IsUSAxe3", combat.StuntSeconds);
-                return true;
+                return SelfStunt(definition.Key, "IsUSAxe3", combat.StuntSeconds);
             case "US_SHOT4":
-                StartState("IsUSShot4", combat.HolyGunSeconds);
-                return true;
+                return SelfStunt(definition.Key, "IsUSShot4", combat.HolyGunSeconds);
+            case "US_FOUNDRY4":
+                return HammerStunt(level);
+            case "US_SHIPBUILDING3":
+                return CombatRepair(level);
+            case "US_SHIPBUILDING4":
+                return UrgentRepair(level);
             case "US_ATTACK":
                 StartSeaStance(SeaStanceGuard, 30 + 5 * level);
                 return true;
@@ -443,7 +548,7 @@ public sealed partial class ClientSession
                 StartSeaStance(SeaStancePursuit, 10 + 2 * level);
                 return true;
             case "US_SPEEDUP":
-                int sailLimit = Sea.Data.Rules.FullSpeedSailPercent;
+                int sailLimit = FullSpeedSailLimit(Sea.Data.Rules.FullSpeedSailPercent);
                 if (sailLimit > 0 && 100 * ShipSail >= FleetSailMax * sailLimit)
                 {
                     SystemMessage($"Full Speed can only be applied when Sail Durability is lower than {sailLimit}%.");
@@ -451,61 +556,197 @@ public sealed partial class ClientSession
                 }
                 StartSeaStance(SeaStanceFullSpeed, 10 + 2 * level);
                 return true;
+            case "US_BUMP":
+                return RamStunt(level);
+            case "US_HOOK":
+                return GrappleStunt(level);
             case "US_SEWING3":
                 return RapidRepair(3, itemView, itemIndex);
             case "US_FOUNDRY3":
                 return RapidRepair(0, itemView, itemIndex);
+            case "US_PLANTING3":
+                return HarvestingStunt(level);
+            case "US_SEWING4":
+                return SplitStunt(itemView, itemIndex);
+            case "US_ALCHEMY4":
+                return PoisonStunt(level);
             default:
                 SystemMessage("That special skill has no effect on this server yet.");
                 return false;
         }
     }
 
-    private bool StrikeStunt(int level, string targetState, string weakens, int hits = 1, int percent = 100, bool ignoreDefence = false)
+    /// <summary>
+    /// The stunt's own clip. ActGroup.ini codes 309-313 ([prior] 82-86) name skill<set>_1 .. skill<set>_5 in each weapon
+    /// ActionSet; mainman.ani / mainwoman.ani give every weapon one clip per stunt number: skill4_1 Stab (one blow, "asubs4_1"),
+    /// skill4_3 Launch Stab (no blow), skill4_4 Sword Dance (four "asubs4_4" blows), skill1_1 Thunder Hack, skill1_3 Defensive
+    /// Stance, skill1_4 Rage of God, skill5_1 Wounding Shot, skill5_3 Sniping (long aim, one shot), skill5_4 Kiss of Holy Gun
+    /// (no shot) [client]. The clip's .ani events carry the stunt's effect ("zskill4_4" -> sound.ini -> SpecialEffect.ini
+    /// sub_yyshine02) and sounds, so the client shows them with the clip. Was the plain attack (code 307) for every stunt.
+    /// </summary>
+    public int StuntAction(string key)
+    {
+        char last = key.Length > 0 ? key[^1] : '0';
+        if (last is >= '1' and <= '5')
+        {
+            int index = Context.Data.Actions.IndexOf((309 + last - '1').ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (index >= 0) return index;
+        }
+        return Context.Data.Actions.Attack;
+    }
+
+    /// <summary>A stance stunt on oneself (Launch Stab, Fury Slash, Soul of Sabre, Defensive Stance, Kiss of Holy Gun): its
+    /// state property (OBJSTATE.INI statelist icon) for the time, and its own clip.</summary>
+    private bool SelfStunt(string key, string state, int seconds)
+    {
+        StartState(state, seconds);
+        PlayAction(StuntAction(key), "(special skill)", faceAt: CombatTargetAt());
+        return true;
+    }
+
+    /// <summary>
+    /// Hammer (US_FOUNDRY4, Suspend.ini: "Select the target ... It will consume 100 SP. There will be some odds to make the
+    /// target coma for a short time") [client text]. The odds and the time are not in the client: 20 % + 5 % a level, 3 s
+    /// [server estimate]. Monsters: StunnedUntil keeps them from striking (land monsters have no buff rows). The player this one
+    /// is fighting (arena, duel, siege, PK; within SkillReach): the stun buff BF0553 that weapon procs use, the same odds and
+    /// time [server].
+    /// </summary>
+    private bool HammerStunt(int level)
     {
         MonsterDefinition? monster = SkillTarget();
         if (monster == null)
         {
+            if (HammerPlayer(level)) return true;
+            SystemMessage("There is no enemy within reach.");
+            return false;
+        }
+        MonsterState state = Context.World.Monster(monster, Copy);
+        Context.World.Provoke(monster, this);
+        PlayAction(Context.Data.Actions.Attack, "(hammer)", attack: true);
+        if (Random.Shared.Next(100) < 20 + 5 * level)
+        {
+            state.StunnedUntil = Environment.TickCount64 + 3000;
+            Send(ChatPackets.FloatingText(monster.Id, "Stunned", 0xffff00), "(hammer stun)");
+            SystemMessage("The hammer blow stuns your target.");
+        }
+        else Send(ChatPackets.FloatingText(monster.Id, "Miss", 0xffffff), "(hammer miss)");
+        return true;
+    }
+
+    private bool HammerPlayer(int level)
+    {
+        if (AutoAttackPlayer is not { InWorld: true } target || Mover == null || target.Mover == null || !MayAttackPlayer(target, out _)) return false;
+        (float x, float z) = Mover.Now();
+        (float tx, float tz) = target.Mover.Now();
+        if (MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z)) > SkillReach) return false;
+        PlayAction(Context.Data.Actions.Attack, "(hammer)", attack: true);
+        if (Random.Shared.Next(100) < 20 + 5 * level)
+        {
+            target.ApplyBuff("BF0553", 3, "hammer of " + Name);
+            Send(ChatPackets.FloatingText(target.ObjectId, "Stunned", 0xffff00), "(hammer stun)");
+            SystemMessage("The hammer blow stuns your target.");
+        }
+        else Send(ChatPackets.FloatingText(target.ObjectId, "Miss", 0xffffff), "(hammer miss)");
+        return true;
+    }
+
+    /// <summary>
+    /// Combat repairing (US_SHIPBUILDING3, Suspend.ini: "After using it, you can repair your ship while you are moving. The
+    /// higher special skill is, the better repair effect will be. It can only be used in offing") [client text]. Amount and
+    /// time are not in the client: 1 % of the hull a level every 2 s for 20 s [server estimate]; the repaired points rise as
+    /// green floaters over the ship.
+    /// </summary>
+    private bool CombatRepair(int level)
+    {
+        if (ShipHull >= ShipHullMax)
+        {
+            SystemMessage("Your ship needs no repair.");
+            return false;
+        }
+        int scene = Scene;
+        for (int tick = 1; tick <= 10; tick++)
+        {
+            Sea.Later(2 * tick, () =>
+            {
+                if (!InWorld || !AtSea || Scene != scene || SeaSunk || ShipHull >= ShipHullMax) return;
+                int before = ShipHull;
+                SetShipHull(ShipHull + Math.Max(1, ShipHullMax * level / 100));
+                if (ShipHull > before) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{ShipHull - before}", HealColour), "(combat repair)");
+            });
+        }
+        SystemMessage("Your carpenters repair the hull under way.");
+        return true;
+    }
+
+    private bool StrikeStunt(int level, string targetState, string weakens, int hits = 1, int percent = 100, bool ignoreDefence = false, int weakenPercent = 100, double spread = 1,
+        Action<MonsterDefinition, MonsterState>? after = null, string key = "")
+    {
+        MonsterDefinition? monster = SkillTarget();
+        if (monster == null)
+        {
+            if (StrikePlayerStunt(hits, percent, ignoreDefence, spread)) return true;
             SystemMessage("There is no enemy within reach.");
             return false;
         }
         CombatRuleSet combat = Rule.Combat;
-        MonsterState state = Context.World.Monster(monster);
+        MonsterState state = Context.World.Monster(monster, Copy);
         Context.World.Provoke(monster, this);
+        after?.Invoke(monster, state);
         if (weakens.Length > 0)
-            state.Weakened[weakens] = (combat.DebuffPercentPerLevel * level, Environment.TickCount64 + combat.StuntSeconds * 1000L);
+            state.Weakened[weakens] = (Math.Min(90, combat.DebuffPercentPerLevel * level * weakenPercent / 100), Environment.TickCount64 + combat.StuntSeconds * 1000L);
         if (targetState.Length > 0 && PropertyTable.Has(targetState))
         {
             byte[] marked = ScenePackets.ObjectProperties(monster.Id, new PropertyBag { [targetState] = 1 });
             byte[] cleared = ScenePackets.ObjectProperties(monster.Id, new PropertyBag { [targetState] = 0 });
-            foreach (ClientSession session in Context.World.InScene(Scene)) session.Send(marked, "(stunt state)");
-            int scene = Scene;
+            foreach (ClientSession session in Context.World.InScene(Scene, Copy)) session.Send(marked, "(stunt state)");
+            int scene = Scene, copy = Copy;
             Sea.Later(combat.StuntSeconds, () =>
             {
-                foreach (ClientSession session in Context.World.InScene(scene)) session.Send(cleared, "(stunt state ends)");
+                foreach (ClientSession session in Context.World.InScene(scene, copy)) session.Send(cleared, "(stunt state ends)");
             });
         }
-        PlayAction(Context.Data.Actions.Attack, "(special skill)", attack: true);
+        PlayAction(key.Length > 0 ? StuntAction(key) : Context.Data.Actions.Attack, "(special skill)", attack: true, faceAt: (state.X, state.Z));
         for (int hit = 0; hit < hits; hit++)
         {
-            int dealt = CombatRules.Damage(combat, Properties.Int("AT"), ignoreDefence ? 0 : MonsterDefence(monster, state), percent);
+            int dealt = CombatRules.Damage(combat, Properties.Int("AT"), ignoreDefence ? 0 : MonsterDefence(monster, state), percent, spread);
             if (!Wound(monster, state, dealt, 0xff8000)) break;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// A strike stunt on the player this one is fighting (arena opponent, duel partner, siege or war enemy, PK target, within
+    /// SkillReach): the stunt's damage as against a monster, the target's DF and damage reduction applying; the stunt's
+    /// debuffs and marks are monster-only on this server [server].
+    /// </summary>
+    private bool StrikePlayerStunt(int hits, int percent, bool ignoreDefence, double spread)
+    {
+        if (AutoAttackPlayer is not { InWorld: true } target || Mover == null || target.Mover == null || !MayAttackPlayer(target, out _)) return false;
+        (float x, float z) = Mover.Now();
+        (float tx, float tz) = target.Mover.Now();
+        if (MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z)) > SkillReach) return false;
+        CombatRuleSet combat = Rule.Combat;
+        PlayAction(Context.Data.Actions.Attack, "(special skill)", attack: true);
+        for (int hit = 0; hit < hits && target.Hp > 0; hit++)
+        {
+            int dealt = target.ReduceTaken(CombatRules.Damage(combat, Properties.Int("AT"), ignoreDefence ? 0 : target.Properties.Int("DF"), percent, spread));
+            if (dealt > 0) target.TakePlayerHit(this, dealt);
         }
         return true;
     }
 
     private bool RapidRepair(int kind, int itemView, int itemIndex)
     {
-        if (!Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn) || Character.Wear == null) return NothingToRepair();
+        if (!Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return NothingToRepair();
         List<KeyValuePair<int, ItemStack>> damaged = worn
-            .Where(pair => Character.Wear.ContainsKey(pair.Value.Name))
+            .Where(pair => pair.Value.Wear > 0 && ItemCatalog.Number(pair.Value.Name, "Unrepairable") == 0)
             .Where(pair => kind == 3 ? ItemCatalog.Number(pair.Value.Name, "Kind") == 3 : ItemCatalog.Number(pair.Value.Name, "Kind") is >= 5 and <= 8)
             .Where(pair => itemView != ViewId.Equipped || itemIndex == pair.Key)
             .ToList();
         if (damaged.Count == 0) return NothingToRepair();
         foreach ((int slot, ItemStack item) in damaged)
         {
-            Character.Wear.Remove(item.Name);
+            item.Wear = 0;
             RefreshDurability(ViewId.Equipped, slot);
         }
         SystemMessage("Your equipment is as good as new.");
@@ -546,11 +787,18 @@ public sealed partial class ClientSession
         if (list.Count > 0) Send(TablePackets.Rows(table, list), $"({table.Name})");
     }
 
-    private string FightingSkill()
+    /// <summary>
+    /// The weapon skill the hand in use trains and fights with: the worn weapon's kind; a gathering tool held in the weapon
+    /// hand (pickaxe, felling axe, hoe) swings as an axe and trains Axe-playing (IGG/52pk: tools "can be used as weapons and
+    /// give Axe-playing experience" [high]); bare hands otherwise.
+    /// </summary>
+    public string FightingSkill()
     {
         if (Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return BareHands;
         foreach (ItemStack item in worn.Values)
         {
+            // a fishing net is no weapon: bare hands [server]
+            if (GatheringTool(item.Name)) return FishingNet(item.Name) ? BareHands : "SKILL_AXE";
             switch (ItemCatalog.Number(item.Name, "Kind"))
             {
                 case 5:
@@ -577,7 +825,7 @@ public sealed partial class ClientSession
             if (unique.Length + entry.Length > TutorListLength) break;
             unique += entry;
         }
-        string titles = string.Concat(SkillTitles.Select(title => $" {title.Key} {title.Value} {Rule.Skills.TitlePrice}"));
+        string titles = string.Concat(SkillTitles.Select(title => $" {title.Key} {title.Value} {TitleFee().Fee}"));
         Send(ChatPackets.Script(0, "laSkill" + learn), "(tutor skills)");
         Send(ChatPackets.Script(0, "laAdvSkill" + promote), "(tutor promotions)");
         Send(ChatPackets.Script(0, "laUSkill" + unique), "(tutor special skills)");
@@ -643,13 +891,40 @@ public sealed partial class ClientSession
             return;
         }
         if (!Pay(lesson.Price)) return;
-        if (Context.Data.Creation.Skills.IndexOf(key) is >= 0 and int id) Character.Skills.Add(new SkillEntry { Id = id, Level = 1 });
-        else Character.LearnedSkills[key] = 1;
+        GrantSkill(key, 1);
+        TutorDone($"learns {key}");
+        if (Recipes.All.Any(recipe => recipe.Category == key)) ResendRecipes();
+    }
+
+    /// <summary>
+    /// Sets a skill to a level as a lesson would (the stunt and starter tool of a newly learned skill included), without price
+    /// or tutor. Used by the tutor and by the GM command /skill (QA: weapon cursors, gathering).
+    /// </summary>
+    public void GrantSkill(string key, int level)
+    {
+        bool learned = SkillLevel(key) <= 0;
+        int id = Context.Data.Creation.Skills.IndexOf(key);
+        SkillEntry? entry = id >= 0 ? Character.Skills.FirstOrDefault(skill => skill.Id == id) : null;
+        if (entry != null) entry.Level = level;
+        else if (id >= 0) Character.Skills.Add(new SkillEntry { Id = id, Level = level });
+        else Character.LearnedSkills[key] = level;
+        if (!learned) return;
         if (Rule.Skills.GrantedStunts.TryGetValue(key, out string? stunt) && UniqueSkillLevel(stunt) == 0)
             Character.UniqueSkills.Add(new UniqueSkillEntry { Key = stunt, Level = 1 });
-        if (Rule.Skills.GrantedTools.TryGetValue(key, out string? tool) && HasRoomFor(tool))
+        // The tutor hands over the basic tool only to a pupil who has none: a bought axe got the free one stacked onto it
+        // (one slot, Amount 2), which the client showed as one axe until the next login ("the axe duplicates").
+        if (Rule.Skills.GrantedTools.TryGetValue(key, out string? tool) && OwnedAnywhere(tool) == 0 && HasRoomFor(tool))
+        {
             ReceiveIntoBag(tool, Context.Data.PhotoOf(tool), 1, "(tutor's tool)");
-        TutorDone($"learns {key}");
+            SystemMessage($"The tutor gives you {WithArticle(ItemLabel(tool))} to start with.");
+        }
+        // ... and the drawing of the craft's first recipe (ru-forum 2007-07: "a sledgehammer and a recipe" [medium]).
+        if (Recipes.All.Where(recipe => recipe.Category == key && recipe.Drawing.Length > 0).OrderBy(recipe => recipe.SkillLevel).ThenBy(recipe => recipe.Name, StringComparer.Ordinal).FirstOrDefault() is { } first
+            && !Character.Drawings.Contains(first.Drawing) && OwnedAnywhere(first.Drawing) == 0 && HasRoomFor(first.Drawing))
+        {
+            ReceiveIntoBag(first.Drawing, Context.Data.PhotoOf(first.Drawing), 1, "(tutor's drawing)");
+            SystemMessage($"The tutor gives you {WithArticle(ItemLabel(first.Drawing))}: right-click it in your bag to learn it.");
+        }
     }
 
     private void PromoteSkill(string key)
@@ -761,14 +1036,30 @@ public sealed partial class ClientSession
             SystemMessage("There is no other higher-Level Title that you can apply now.");
             return;
         }
-        if (Money < Rule.Skills.TitlePrice)
+        (int milestone, int fee, int reputation) = TitleFee();
+        if (SkillLevel(key) < milestone)
+        {
+            SystemMessage($"A title needs the skill at Level {milestone}.");
+            return;
+        }
+        if (Money < fee)
         {
             SystemMessage("Not enough silver coins to upgrade the title.");
             return;
         }
-        SetMoney(Money - Rule.Skills.TitlePrice);
+        SetMoney(Money - fee);
         GrantTitle(title);
+        if (reputation > 0) GainReputation(reputation);
         SendTutorLists();
+    }
+
+    /// <summary>The first skill-title milestone (research: Lv 11, 3,500 silver, +35 reputation); TitlePrice when the table is empty.</summary>
+    private (int Level, int Fee, int Reputation) TitleFee()
+    {
+        SkillRules rules = Rule.Skills;
+        if (rules.TitleFees.Count == 0) return (1, rules.TitlePrice, 0);
+        (int level, int fee) = rules.TitleFees.First();
+        return (level, fee, rules.TitleReputation.GetValueOrDefault(level));
     }
 
     public void GrantTitle(string title)
@@ -793,7 +1084,7 @@ public sealed partial class ClientSession
     {
         (float x, float z) = Mover!.Now();
         List<MonsterDefinition> near = Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && !Context.World.Monster(monster).Dead)
+            .Where(monster => monster.Scene == Scene && !Context.World.Monster(monster, Copy).Dead)
             .Where(monster => Distance(monster, x, z) <= SkillReach)
             .ToList();
         return near.FirstOrDefault(monster => monster.Id == CombatTarget) ?? near.MinBy(monster => Distance(monster, x, z));
@@ -801,7 +1092,32 @@ public sealed partial class ClientSession
 
     private float Distance(MonsterDefinition monster, float x, float z)
     {
-        MonsterState state = Context.World.Monster(monster);
+        MonsterState state = Context.World.Monster(monster, Copy);
         return MathF.Sqrt((state.X - x) * (state.X - x) + (state.Z - z) * (state.Z - z));
     }
+
+    /// <summary>
+    /// New captains carry a starter weapon (items.json StarterEquipment: the Old Cutlass, a sword) that asks for its weapon
+    /// skill, but were born with bare hands only (InitialSkills), so the cutlass could not be worn and the first lesson cost
+    /// 7000 silver against 1000 in the purse. A character without any weapon skill gets the starter weapon's skill at
+    /// level 1. Idempotent: anyone who already has a weapon skill is left alone.
+    /// </summary>
+    private void GrantStarterWeaponSkill()
+    {
+        if (BattleSkills.Any(skill => skill != BareHands && SkillLevel(skill) > 0)) return;
+        foreach (ItemStack item in Context.Data.Items.StarterEquipment)
+        {
+            string skill = ItemCatalog.Find(item.Name) is { } properties && properties.TryGetValue("NeedSkill", out object? needed) ? needed as string ?? "" : "";
+            if (skill.Length == 0 || !BattleSkills.Contains(skill) || SkillLevel(skill) > 0) continue;
+            int level = Math.Max(1, ItemCatalog.Number(item.Name, "NeedSkillLevel"));
+            if (Context.Data.Creation.Skills.IndexOf(skill) is >= 0 and int id) Character.Skills.Add(new SkillEntry { Id = id, Level = level });
+            else Character.LearnedSkills[skill] = level;
+            Log.Info(Tag, $"{Name} gets {skill} {level} for the starter {item.Name}");
+            return;
+        }
+    }
+
+    /// <summary>"a Hammer", "an Inferior Hammer".</summary>
+    private static string WithArticle(string label) =>
+        (label.Length > 0 && "AEIOUaeiou".IndexOf(label[0]) >= 0 ? "an " : "a ") + label;
 }

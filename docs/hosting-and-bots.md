@@ -1,0 +1,212 @@
+# Hosting the server and running bots
+
+## Projects
+
+| Project | Target | Role |
+|---|---|---|
+| `src/OpenVCO.Protocol` | netstandard2.1, C# 9 | Wire protocol: framing, credential fields, reader/writer, ids, property schema, packet builders and parsers for both directions. Shared by everything below. See [protocol.md](protocol.md). |
+| `src/OpenVCO.Client` | netstandard2.1, C# 9 | Headless game client (Unity client and bots). |
+| `src/OpenVCO.Bots` | netstandard2.1, C# 9 | `IBotBrain`, `BotRunner`, `WanderBrain`, and the playerbot framework: perception, navigation, world atlas, utility-AI behaviours and personas (see [bots.md](bots.md)). |
+| `src/VoyageCentury.Core` | net9.0 | The emulator (world, sessions, handlers, data). `Hosting/EmbeddedServer` is its library entry point. |
+| `src/VoyageCentury.Server` | net9.0 exe | Console host around `EmbeddedServer`. |
+| `tests/OpenVCO.Protocol.Tests` | net9.0 xunit | Protocol unit tests incl. the C++ reference packet fixtures. |
+| `tests/OpenVCO.Integration.Tests` | net9.0 xunit | Embedded server + headless client + bots against the real client install. |
+
+The netstandard2.1 libraries have no UnityEngine references and use only APIs available in Unity's .NET Standard 2.1
+profile, so their DLLs can be copied into a Unity project's `Assets/Plugins`.
+
+## Running the server
+
+### Console exe (development)
+
+    start-server.bat                          (dotnet run, config/emulator.json)
+    dotnet run --project src/VoyageCentury.Server -- --client-path "C:\Games\Voyage Century Online\voyage"
+
+Options (all optional): `--root <dir>` (folder with config/ and data/), `--config <file>`, `--client-path <dir>`,
+`--bind <ip>`, `--list-port <n>`, `--game-port <n>` (0 = ephemeral), `--bots <n>` / `--no-bots` (BotDirector),
+`--playerbots <n>` / `--no-playerbots` and `--personas <a,b,..>` (in-process playerbots, see [bots.md](bots.md)),
+`--population <n>` / `--no-population` / `--full-bots <n>` (the living population of persistent bot characters, abstract + full tiers,
+see [bots.md](bots.md) "Population"),
+`--no-console`, `-v` (packets on the console). The environment variable `VCO_CLIENT_PATH` overrides `ClientPath`,
+`VCO_CONFIG` the config file. When ready the server prints `Ready list=<port> game=<port>`.
+
+### Self-contained exe (offline play, no .NET install)
+
+    dotnet publish src/VoyageCentury.Server -p:PublishProfile=win-x64
+
+produces `publish/win-x64/VoyageCentury.Server.exe` (single file, ~70 MB) with `config/emulator.json` and `data/game/`
+next to it. Accounts and logs are written next to the exe. Run it with `--client-path`.
+
+**Offline play (2026-12-05): the server is started on its own, then the player.** `Start-Server.cmd` / `Start-Server.ps1`
+(source `tools/server-scripts/`, copied into the publish folder and, by the Unity build, next to `OpenVCO2007.exe`) runs
+`VoyageCentury.Server.exe` (`Server\` next to the script, else beside it) in its console on 127.0.0.1 ports 3000/3001 with
+`--population 200 --full-bots 20 --bots 0` (playerbots: config; `-Population`, `-FullBots`, `-PlayerBots`, `-ClientPath`
+override). Client install: `-ClientPath`, else `ClientPath` of the player's openvco.json
+(`%USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client`), else the config. It refuses to start a second copy
+when 3000 is taken. "Ready" comes within seconds; the population warms up behind it (docs/bots.md). Stop: Ctrl+C, `quit`,
+closing the window (SIGHUP/SIGTERM handlers wait up to 4.5 s for the save) or `Stop-Server.cmd`, which sets the named
+event `OpenVCO.Server.Stop.<list port>` the server waits on (clean stop with saves, then waits for the exit).
+
+### In-process (library call)
+
+```csharp
+EmulatorSettings settings = EmulatorSettings.Load(root, configPath);   // or new EmulatorSettings { Root = root, ... }
+settings.ClientPath = clientInstall;
+settings.ListPort = 0; settings.GamePort = 0;                         // ephemeral
+await using EmbeddedServer server = await EmbeddedServer.StartAsync(settings, cancellationToken);
+// server.ListPort / server.GamePort / server.Context / server.Bots / server.OnlineCount
+await server.StopAsync();                                             // also on DisposeAsync; saves accounts
+```
+
+`EmbeddedServerOptions.ConfigureLogging = false` leaves the static log configuration to the host. Point
+`AccountsFile`, `GuildsFile`, `LegacyCharactersFile` and `Logging.File` at a scratch folder for throwaway servers (the
+integration tests do).
+
+### Which path Unity uses
+
+`VoyageCentury.Core` targets net9.0 (it uses current BCL APIs and C# 12). Unity 6's Mono scripting runtime cannot load
+net9 assemblies, so **in the Unity player the offline server is the spawned exe**:
+
+```csharp
+using var server = await ServerProcess.StartAsync(new ServerProcessOptions
+{
+    ServerPath = @"...\VoyageCentury.Server.exe",   // or the .dll (run through dotnet)
+    ClientPath = clientInstall,                      // ports default to 0 = ephemeral
+});
+var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "me", Password = "pw" });
+```
+
+`ServerProcess.Stop()` types `quit` on the server console (accounts are saved) and kills it after 5 s.
+`EmbeddedServer` is the in-process path for .NET 9 hosts: tests, tools, a dedicated-server wrapper, or a future
+CoreCLR-based Unity. Multi-targeting Core to netstandard2.1 would allow in-process hosting inside Unity; it is not done
+(see "Known gaps").
+
+## Headless client
+
+```csharp
+var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = 3000, Account = "anna", Password = "pw" });
+client.EntitySpawned += e => ...; client.ChatReceived += line => ...; client.StatsChanged += changes => ...;
+await client.ConnectAsync();                // list server -> game server, handshake
+var characters = await client.LoginAsync(); // throws LoginFailedException on refusal
+if (characters.Count == 0) { await client.RequestCreateInfoAsync(); await client.CreateCharacterAsync(new CharacterCreation { Name = "Anna" }); }
+await client.EnterWorldAsync(0);
+// every frame (Unity: Update on the main thread):
+client.Pump();
+client.MoveTo(x, z); client.Say("hi"); client.Interact(npc); client.Attack(monsterId); client.UseSkill(row); client.Command("3DWALK");
+```
+
+`JoinAsync()` does connect + login + create-if-empty + enter in one call. The socket is read on a background task that
+only queues messages; `Pump()` applies them to `World` (scene, self, players, NPCs, monsters, item views, tables,
+chat, dialogue) and raises the events on the calling thread. `PumpUntilAsync(condition, timeout)` is for tools/tests.
+
+## Bots: BotDirector and OpenVCO.Bots
+
+There are two kinds of bots. They can run at the same time.
+
+| | BotDirector (server side) | OpenVCO.Bots (client side) |
+|---|---|---|
+| Where | Inside the server process (`Sessions/BotDirector.cs`). | Any process: a tool, a test, Unity, or alongside the server. |
+| How it talks | Raw packets over a loopback TCP connection to the game port; skips login. | A full `GameClient`: list server, handshake, login, character, enter world - the same path as a player. |
+| Identity | Account name starting with `bot` (from data/game/bots.json); the server gives it a temporary, unsaved character. | Real accounts `<prefix>01`, `<prefix>02`, ... with saved characters. |
+| Behaviour | Fixed script: wander near spawn, chat lines from bots.json, visit shops, attack monsters, emotes, answer chat. | Pluggable `IBotBrain` with the client's world state: `WanderBrain`, or persona brains that grind, trade between ports, craft, gather, fight at sea, socialise and obey whispered commands ([bots.md](bots.md)). |
+| Control | `Bots.Enabled` / `Bots.Count` in config, `--bots N`, console command `bots <n>`. | In the server exe: `PlayerBots.Count` / `--playerbots N` (console `playerbots`); elsewhere `new BotRunner(options, i => PersonaBrain.Create(...)).RunAsync(count, ct)`. |
+| Purpose | Populate the world cheaply; keep working without the client libraries. | The "playerbot door": bots that see and act exactly like players, testable against the real protocol. |
+
+A third, layered on top: the **population** (`VoyageCentury.Core/Population`, `Population.Enabled` / `--population N`):
+hundreds of saved characters whose far-away majority is simulated on the server (abstract tier) and whose members near a
+real player are played by in-process OpenVCO.Bots clients (full tier). Console command `population [n]` lists them with
+the tick health. See [bots.md](bots.md) "Population".
+
+**Auto-provisioning** (server config `Bots.AutoProvision`, default true; `Bots.AccountPrefix`, default `ovbot`): when an
+account whose decoded name starts with the prefix logs in with no character, the server creates one named after the
+account, or `Bots.CharacterNames[account]` when set (first role, matching face/body, first city). Client bots therefore need no registration or creation step.
+(The emulator has no registration anyway - any login opens an account - so provisioning is about the character.)
+Keep the prefix different from `bot`, which BotDirector's temporary characters use on EnterWorld.
+
+```csharp
+var runner = new BotRunner(new BotRunnerOptions { ListPort = 3000, AccountPrefix = "ovbot" }, i => new WanderBrain());
+runner.Log += Console.WriteLine;
+await runner.RunAsync(count: 3, cancellationToken);      // each bot: JoinAsync, then Pump + brain.Tick every 100 ms
+// runner.Bots[i].Status / .Client.World / .MaxDistanceFromSpawn
+```
+
+A brain implements `void Tick(BotContext context)`; the context exposes `Client` (all actions and events), `World`,
+`Self`, `Position`, `Spawn`, `Time`, `DeltaTime`, `Random` and a `Memory` blackboard. Ticks run on the bot's own
+loop after `Pump()`, so brains need no locking.
+
+## Tests
+
+    dotnet test tests/OpenVCO.Protocol.Tests
+    dotnet test tests/OpenVCO.Integration.Tests      (needs the client install; skipped otherwise)
+
+The integration tests find the client via `VCO_CLIENT_PATH`, `../Voyage Century Online/voyage` or `../voyage`.
+They start `EmbeddedServer` on ephemeral ports with scratch account files, then: server list, login, character
+creation (and a refused bad name), enter world, inventory/tables/NPCs/monsters present, a second player sees the
+first's spawn, movement and chat, NPC dialogue; 3 WanderBrain bots for 10 s (moved, confirmed by the server, server
+still accepts logins, no errors logged, bot accounts provisioned); and the spawned-exe path via `ServerProcess`.
+
+## Known gaps
+
+- Core is net9.0 only; Unity hosts the server out of process.
+- The emulator keys accounts by the encrypted identity bytes and ignores passwords (see protocol.md section 4).
+- NPC versus monster is inferred from model ids on the client.
+- The client does not predict its own movement; it follows the server's 0x2a echo (fine on localhost).
+- The signed handshake modes are not implemented.
+
+## Land collision
+
+Every move is validated on the server (`ClientSession.Navigation.cs`), for players, playerbots and server-driven
+approaches (auto-attack, gathering, broadside steering, link clicks) alike:
+
+- **Masks** (`OpenVCO.Formats.Navigation.SceneNavigation.ForMovement`): at sea the scene's walk patch, which in sea scenes is
+  a flat water mesh at y = 0 (54 of 55 sea scenes, 34 triangles in Athens Offshore, 10,481 on the open ocean 1000001),
+  minus every cell that visible scene geometry above y = 0.2 (`NavGrid.LandAboveWater`) overlaps anywhere, not only at
+  the cell centre (the part of each triangle above the waterline is clipped out and tested against the whole cell; cells
+  are 1-12 m, and centre tests had left half-beach cells open, so a move to (330, 200) in Athens Offshore ran over the beach
+  near (316, 214)). So an open cell holds no land at all. The mesh cuts the coasts only
+  coarsely and leaves small islands and rocks in the water, which the original client showed ships sailing through
+  (original-client-reference.md section 41); on land the walk patch. Not bounded: sea scenes without a walk patch (1000004),
+  raised deck patches (prologue 1900002/1900124), walking on a sea-level patch (an island after coming ashore) and
+  PATH-only land scenes. The PATH grids are not used at sea: their `[Path]` frame does not line up with the water mesh
+  (at best 75 % agreement in 1024003, about 50 % on the ocean, in any orientation).
+- **A move** (`0x12`, or a native path `#` from the client's findpath option) that stays on open cells goes straight
+  through. "Stays on open cells" is exact: `LineOfSight`, `LineOfSightClear` and `ClipToOpen` walk every cell the
+  segment touches (a supercover walk, both side cells where it passes a corner) instead of sampling it every half cell,
+  which cut corners of closed cells and missed thin rocks on long legs. The manoeuvre chords (ShipManeuver) are checked
+  the same way. Otherwise it is routed with A* over the mask (8-neighbour, line-of-sight smoothed); each leg is one
+  `0x2a` placement and the next is sent when it ends. A click on land is snapped to the nearest open cell within 24 cells
+  (the ship stops at the coast); deeper inland, or when no route exists, the ship stops where the straight course meets the
+  coast. A start already off the mask (GM teleport) is not trapped.
+- **Sea clearance** (`NavGrid.SeaClearance`, 3 m; sea grids except the 1/22-scale world map): a ship is not a point, and
+  hulls of 4-12 m beam were drawn through low rocks that the cell-centre test leaves open (Unity report, 2026-12-05). Cells
+  within the clearance of land are kept open for moves (port marks and exits on the coast still work) but route planning
+  avoids them: a straight course is only taken when it stays clear (`LineOfSightClear`, the clearance waived near either
+  end), A* charges 6x for near-land cells and smooths with the clearance check, NPC wander goals and steering use it too.
+  Raised vertices of small rocks also close their own cells. Unity keeps the drawn hull within 2.5 m of the server track.
+  Test: SeaClearanceTests (Athens Offshore rocks: routes keep at least the clearance off each rock).
+- **Coast stand-off**: a goal moved off the land (a click on a beach or inland, snapped or clipped to the coast) is moved to the nearest point with open water all round within 4 m that the last leg still sees (`ClientSession.StandOff`, CoastStandOff [server]), so the drawn hull does not lie on the sand; unchanged in narrow channels.
+- **Sweep test** (SeaLandSweepTests): every sea scene with land, 40 seeded moves each (`VCO_SEA_SWEEP_MOVES` for more),
+  from the main water to water and to clicks anywhere, planned as the server plans them (`ClientSession.PlanRoute`) and
+  sailed as its manoeuvre (`ClientSession.PlanManoeuvre`); every leg and chord is sampled at <= 0.5 m against the land
+  triangles themselves (`NavGrid.LandTriangles`), not the grid. With 600 moves a scene: before the fix 326 of 35,400
+  moves on land (0.70, 59 scenes) and 304 of 30,600 (1.21, 51 scenes); after it 0 and 0.
+- **Links** whose centre is on land (ocean port marks lie up to 13 units inland, radius 6), or in water cut off from the
+  scene's main body of water (the largest 4-connected region of the mask: the Hamburg mark sits in a river pocket), are
+  widened by the distance to the nearest cell of the main water, and a click on such a point is sent to that cell, so a
+  ship stopped at the coast still enters the port. The once-a-second sea-exit check (`ClientSession.SeaExits.cs`
+  `InSeaExit`) uses the same widened reach (`SeaExitReach`) as moves; before, it used the plain radius and a ship that
+  stopped at the coast in front of a mark stayed outside. Tested for all 55 ocean port marks (22 with the centre on land):
+  `ServerCompletionTests`.
+- **Stranded ships**: a ship on land or in a pocket of water cut off from the main water (an arrival point, an old
+  position) is first sent to the nearest main-water cell and routed on from there; a route inside its own pocket is still
+  taken. Sea arrivals are put in the main water. An order that cannot move the ship at all is answered ("Land blocks the
+  way: there is no sea route to that point.") instead of being dropped silently. (Unity playthrough: from (300, -290) off
+  Lisbon the route ended in a dead end at (190.4, -248.7) and later orders started no leg.)
+- **Land arrivals** without a given position (`/go`, deaths, prison release) use the arrival point of a link into the
+  scene (the dock's "Go ashore" arrival first), moved onto the walk patch, instead of the walk patch centre, which can lie
+  under scenery (`/go 1011002` put the player under the Lisbon tree canopy at (-24.4, -12.3)).
+- Sea arrival points on land (several ocean
+  arrivals lie up to 25 units inland) are moved to the nearest water; NPC/pirate ship stations likewise (none are on land
+  today; they hold station and do not sail).
+- `World.Collision` (default true) switches it off for debugging.
+- Tests: `tests/OpenVCO.Integration.Tests/LandCollisionTests.cs`.

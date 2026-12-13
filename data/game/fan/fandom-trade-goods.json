@@ -1,0 +1,1413 @@
+{
+  "Source": {
+    "Title": "List of trade goods",
+    "Author": "Voyage Century Wiki contributors (CC BY-SA)",
+    "Url": "https://voyagecentury.fandom.com/wiki/List_of_trade_goods",
+    "Retrieved": "2026-12-04 via api.php?action=parse&prop=wikitext",
+    "Confidence": "low-medium: the wiki documents later versions (2009-2023); only cities that exist in the 1.21 client are used, and weights/levels may have been rebalanced",
+    "Note": "Facts only (name, weight, level, source cities)."
+  },
+  "Goods": [
+    {
+      "Name": "Apple",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Barcelona"
+      ]
+    },
+    {
+      "Name": "Almond",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Suez"
+      ]
+    },
+    {
+      "Name": "Aloe",
+      "Weight": 30,
+      "Level": 5,
+      "Cities": [
+        "Semarang",
+        "Tourane",
+        "San Diego"
+      ]
+    },
+    {
+      "Name": "Amber",
+      "Weight": 100,
+      "Level": 7,
+      "Cities": [
+        "Oslo",
+        "Accra"
+      ]
+    },
+    {
+      "Name": "Ambergris",
+      "Weight": 35,
+      "Level": 5,
+      "Cities": [
+        "Semarang",
+        "Tourane",
+        "Nagasaki",
+        "Magellan Supply Station"
+      ]
+    },
+    {
+      "Name": "Amethyst",
+      "Weight": 100,
+      "Level": 8,
+      "Cities": [
+        "Seoul"
+      ]
+    },
+    {
+      "Name": "Antler Decoration",
+      "Weight": 65,
+      "Level": 6,
+      "Cities": [
+        "Lisbon",
+        "Reykjavik"
+      ]
+    },
+    {
+      "Name": "Antiques",
+      "Weight": 50,
+      "Level": 4,
+      "Cities": [
+        "Alexandria",
+        "Barcelona",
+        "Hamburg",
+        "Edo"
+      ]
+    },
+    {
+      "Name": "Banana",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Athens"
+      ]
+    },
+    {
+      "Name": "Bear's Gallbladder",
+      "Weight": 40,
+      "Level": 6,
+      "Cities": [
+        "Hamburg"
+      ]
+    },
+    {
+      "Name": "Beef",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Tripoli",
+        "Bordeaux",
+        "London"
+      ]
+    },
+    {
+      "Name": "Beer",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Beirut",
+        "Cape Town",
+        "Sri Lanka",
+        "Magellan Supply Station",
+        "Cruz"
+      ]
+    },
+    {
+      "Name": "Brandy",
+      "Weight": 30,
+      "Level": 3,
+      "Cities": [
+        "Istanbul",
+        "Lisbon",
+        "Bordeaux",
+        "Madeira"
+      ]
+    },
+    {
+      "Name": "Bronzeware",
+      "Weight": 50,
+      "Level": 6,
+      "Cities": [
+        "Barcelona",
+        "Seville"
+      ]
+    },
+    {
+      "Name": "Cabinet",
+      "Weight": 75,
+      "Level": 3,
+      "Cities": [
+        "Amsterdam",
+        "Mogadishu",
+        "Muscat"
+      ]
+    },
+    {
+      "Name": "Canvas",
+      "Weight": 30,
+      "Level": 3,
+      "Cities": [
+        "Stockholm",
+        "Dakar",
+        "Nagasaki"
+      ]
+    },
+    {
+      "Name": "Carpet",
+      "Weight": 45,
+      "Level": 4,
+      "Cities": [
+        "Hamburg",
+        "Oslo",
+        "Madeira",
+        "Las Palmas"
+      ]
+    },
+    {
+      "Name": "Carvings",
+      "Weight": 60,
+      "Level": 4,
+      "Cities": [
+        "Tripoli",
+        "Stockholm"
+      ]
+    },
+    {
+      "Name": "Chest",
+      "Weight": 75,
+      "Level": 3,
+      "Cities": [
+        "Muscat",
+        "Tourane",
+        "Cruz"
+      ]
+    },
+    {
+      "Name": "Champagne",
+      "Weight": 20,
+      "Level": 3,
+      "Cities": [
+        "Bordeaux"
+      ]
+    },
+    {
+      "Name": "Chinese Medical Liquor",
+      "Weight": 35,
+      "Level": 7,
+      "Cities": [
+        "Zhigu"
+      ]
+    },
+    {
+      "Name": "Cinnamon",
+      "Weight": 20,
+      "Level": 3,
+      "Cities": [
+        "Madeira",
+        "Las Palmas",
+        "Luanda",
+        "Aden"
+      ]
+    },
+    {
+      "Name": "Cocoa",
+      "Weight": 120,
+      "Level": 10,
+      "Cities": [
+        "Salinas",
+        "Cruz"
+      ]
+    },
+    {
+      "Name": "Coffee",
+      "Weight": 20,
+      "Level": 4,
+      "Cities": [
+        "Luanda",
+        "Cape Town",
+        "Aden",
+        "San Diego"
+      ]
+    },
+    {
+      "Name": "Corn",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Cape Town",
+        "Mozambique",
+        "Salinas",
+        "San Francisco"
+      ]
+    },
+    {
+      "Name": "Cotton Fabric",
+      "Weight": 35,
+      "Level": 3,
+      "Cities": [
+        "Venice",
+        "Genoa",
+        "Algiers",
+        "Bombay"
+      ]
+    },
+    {
+      "Name": "Crystal",
+      "Weight": 110,
+      "Level": 9,
+      "Cities": [
+        "Nagasaki"
+      ]
+    },
+    {
+      "Name": "Date",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Beirut",
+        "Accra",
+        "Mogadishu"
+      ]
+    },
+    {
+      "Name": "Datura",
+      "Weight": 35,
+      "Level": 4,
+      "Cities": [
+        "Muscat",
+        "Basra"
+      ]
+    },
+    {
+      "Name": "Diamond",
+      "Weight": 125,
+      "Level": 8,
+      "Cities": [
+        "Muscat"
+      ]
+    },
+    {
+      "Name": "Dye",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Alexandria",
+        "Genoa",
+        "Mozambique",
+        "Salinas",
+        "Seward"
+      ]
+    },
+    {
+      "Name": "Emerald",
+      "Weight": 150,
+      "Level": 12,
+      "Cities": [
+        "San Diego"
+      ]
+    },
+    {
+      "Name": "Fish",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Istanbul",
+        "Dakar"
+      ]
+    },
+    {
+      "Name": "Fruit Jam",
+      "Weight": 20,
+      "Level": 3,
+      "Cities": [
+        "Reykjavik",
+        "Dakar",
+        "Salinas"
+      ]
+    },
+    {
+      "Name": "Glassware",
+      "Weight": 45,
+      "Level": 3,
+      "Cities": [
+        "Athens",
+        "Lisbon",
+        "Hamburg"
+      ]
+    },
+    {
+      "Name": "Ginseng",
+      "Weight": 30,
+      "Level": 6,
+      "Cities": [
+        "Seville"
+      ]
+    },
+    {
+      "Name": "Gold",
+      "Weight": 125,
+      "Level": 10,
+      "Cities": [
+        "Cape Town",
+        "San Francisco"
+      ]
+    },
+    {
+      "Name": "Goldware",
+      "Weight": 75,
+      "Level": 8,
+      "Cities": [
+        "Mogadishu",
+        "Salinas"
+      ]
+    },
+    {
+      "Name": "Grape",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Algiers"
+      ]
+    },
+    {
+      "Name": "Granulated Sugar",
+      "Weight": 20,
+      "Level": 2,
+      "Cities": [
+        "Beirut",
+        "Luanda"
+      ]
+    },
+    {
+      "Name": "Handicraft",
+      "Weight": 35,
+      "Level": 7,
+      "Cities": [
+        "Quanzhou",
+        "San Diego"
+      ]
+    },
+    {
+      "Name": "Hide",
+      "Weight": 35,
+      "Level": 5,
+      "Cities": [
+        "Oslo",
+        "Madeira",
+        "Dakar",
+        "Basra",
+        "Seward"
+      ]
+    },
+    {
+      "Name": "Honey",
+      "Weight": 20,
+      "Level": 2,
+      "Cities": [
+        "Istanbul",
+        "Mozambique",
+        "Malacca",
+        "Seward"
+      ]
+    },
+    {
+      "Name": "Ironware",
+      "Weight": 50,
+      "Level": 3,
+      "Cities": [
+        "Alexandria",
+        "London",
+        "Suez"
+      ]
+    },
+    {
+      "Name": "Isatis Root",
+      "Weight": 25,
+      "Level": 5,
+      "Cities": [
+        "Basra",
+        "Sri Lanka",
+        "Cruz"
+      ]
+    },
+    {
+      "Name": "Ivory",
+      "Weight": 60,
+      "Level": 7,
+      "Cities": [
+        "Bombay",
+        "Sri Lanka"
+      ]
+    },
+    {
+      "Name": "Ivory Carving",
+      "Weight": 65,
+      "Level": 6,
+      "Cities": [
+        "Algiers",
+        "Las Palmas"
+      ]
+    },
+    {
+      "Name": "Jadeite",
+      "Weight": 100,
+      "Level": 8,
+      "Cities": [
+        "Luanda"
+      ]
+    },
+    {
+      "Name": "Jewelry",
+      "Weight": 40,
+      "Level": 4,
+      "Cities": [
+        "Beirut",
+        "Genoa",
+        "Mozambique"
+      ]
+    },
+    {
+      "Name": "Kimchi",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Seoul"
+      ]
+    },
+    {
+      "Name": "Kimono",
+      "Weight": 40,
+      "Level": 4,
+      "Cities": [
+        "Nagasaki",
+        "Edo"
+      ]
+    },
+    {
+      "Name": "King Salmon",
+      "Weight": 130,
+      "Level": 10,
+      "Cities": [
+        "Magellan Supply Station"
+      ]
+    },
+    {
+      "Name": "Kite",
+      "Weight": 25,
+      "Level": 4,
+      "Cities": [
+        "Seoul",
+        "Zhigu"
+      ]
+    },
+    {
+      "Name": "Korean Dress",
+      "Weight": 40,
+      "Level": 5,
+      "Cities": [
+        "Seoul"
+      ]
+    },
+    {
+      "Name": "Korean Ginseng",
+      "Weight": 35,
+      "Level": 7,
+      "Cities": [
+        "Seoul"
+      ]
+    },
+    {
+      "Name": "Lacquered Work",
+      "Weight": 40,
+      "Level": 6,
+      "Cities": [
+        "Seoul"
+      ]
+    },
+    {
+      "Name": "Leather",
+      "Weight": 40,
+      "Level": 4,
+      "Cities": [
+        "Genoa",
+        "Muscat",
+        "Basra"
+      ]
+    },
+    {
+      "Name": "Lemon",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Accra",
+        "Mogadishu"
+      ]
+    },
+    {
+      "Name": "Lichee",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Sri Lanka",
+        "Malacca",
+        "Edo"
+      ]
+    },
+    {
+      "Name": "Linen",
+      "Weight": 35,
+      "Level": 2,
+      "Cities": [
+        "Athens",
+        "Tripoli",
+        "Bombay",
+        "Nagasaki"
+      ]
+    },
+    {
+      "Name": "Lizard Tail",
+      "Weight": 35,
+      "Level": 4,
+      "Cities": [
+        "Mozambique",
+        "Mogadishu"
+      ]
+    },
+    {
+      "Name": "Lobster",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Barcelona",
+        "Seville",
+        "Magellan Supply Station"
+      ]
+    },
+    {
+      "Name": "Longan",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Quanzhou"
+      ]
+    },
+    {
+      "Name": "Marble",
+      "Weight": 40,
+      "Level": 2,
+      "Cities": [
+        "Alexandria",
+        "Tripoli",
+        "Seville",
+        "Suez",
+        "Bombay",
+        "San Francisco"
+      ]
+    },
+    {
+      "Name": "Marijuana",
+      "Weight": 35,
+      "Level": 5,
+      "Cities": [
+        "Dakar",
+        "Malacca",
+        "Semarang",
+        "San Diego"
+      ]
+    },
+    {
+      "Name": "Mirror",
+      "Weight": 40,
+      "Level": 3,
+      "Cities": [
+        "Seville",
+        "Stockholm"
+      ]
+    },
+    {
+      "Name": "Mutton",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Alexandria",
+        "Suez"
+      ]
+    },
+    {
+      "Name": "Oil Painting",
+      "Weight": 30,
+      "Level": 4,
+      "Cities": [
+        "Athens",
+        "Algiers",
+        "Oslo"
+      ]
+    },
+    {
+      "Name": "Olive",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Istanbul",
+        "Aden"
+      ]
+    },
+    {
+      "Name": "Olive Oil",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Venice",
+        "Amsterdam",
+        "Basra",
+        "Bombay"
+      ]
+    },
+    {
+      "Name": "Orange",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Venice"
+      ]
+    },
+    {
+      "Name": "Pear",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Genoa",
+        "Nagasaki"
+      ]
+    },
+    {
+      "Name": "Pearl",
+      "Weight": 105,
+      "Level": 9,
+      "Cities": [
+        "Malacca"
+      ]
+    },
+    {
+      "Name": "Pepper",
+      "Weight": 20,
+      "Level": 3,
+      "Cities": [
+        "Accra",
+        "Cruz"
+      ]
+    },
+    {
+      "Name": "Pendant Lamp",
+      "Weight": 65,
+      "Level": 4,
+      "Cities": [
+        "Reykjavik"
+      ]
+    },
+    {
+      "Name": "Picea",
+      "Weight": 145,
+      "Level": 11,
+      "Cities": [
+        "Seward"
+      ]
+    },
+    {
+      "Name": "Pilose Antler",
+      "Weight": 50,
+      "Level": 6,
+      "Cities": [
+        "Amsterdam",
+        "Stockholm",
+        "Mozambique",
+        "Suez"
+      ]
+    },
+    {
+      "Name": "Pollen",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Semarang",
+        "Seward"
+      ]
+    },
+    {
+      "Name": "Porcelain",
+      "Weight": 45,
+      "Level": 3,
+      "Cities": [
+        "Beirut",
+        "Zhigu",
+        "Salinas"
+      ]
+    },
+    {
+      "Name": "Pork",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Venice",
+        "Tourane"
+      ]
+    },
+    {
+      "Name": "Pure White Lotus",
+      "Weight": 35,
+      "Level": 7,
+      "Cities": [
+        "Stockholm"
+      ]
+    },
+    {
+      "Name": "Reindeer Antlers",
+      "Weight": 145,
+      "Level": 11,
+      "Cities": [
+        "Seward"
+      ]
+    },
+    {
+      "Name": "Reishi",
+      "Weight": 25,
+      "Level": 6,
+      "Cities": [
+        "Edo"
+      ]
+    },
+    {
+      "Name": "Rice",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Muscat",
+        "Basra"
+      ]
+    },
+    {
+      "Name": "Rice Wine",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Edo"
+      ]
+    },
+    {
+      "Name": "Rose Oil",
+      "Weight": 30,
+      "Level": 4,
+      "Cities": [
+        "Amsterdam",
+        "Malacca"
+      ]
+    },
+    {
+      "Name": "Rum",
+      "Weight": 30,
+      "Level": 4,
+      "Cities": [
+        "Hamburg",
+        "Reykjavik",
+        "San Diego"
+      ]
+    },
+    {
+      "Name": "Salt",
+      "Weight": 20,
+      "Level": 2,
+      "Cities": [
+        "Athens",
+        "Hamburg",
+        "Cruz"
+      ]
+    },
+    {
+      "Name": "Saffron",
+      "Weight": 25,
+      "Level": 4,
+      "Cities": [
+        "Bordeaux"
+      ]
+    },
+    {
+      "Name": "Scorpion Venom",
+      "Weight": 35,
+      "Level": 4,
+      "Cities": [
+        "Accra",
+        "Luanda"
+      ]
+    },
+    {
+      "Name": "Sculpture",
+      "Weight": 75,
+      "Level": 6,
+      "Cities": [
+        "London"
+      ]
+    },
+    {
+      "Name": "Seafood",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Athens",
+        "Madeira",
+        "Magellan Supply Station"
+      ]
+    },
+    {
+      "Name": "Silk",
+      "Weight": 40,
+      "Level": 6,
+      "Cities": [
+        "Quanzhou"
+      ]
+    },
+    {
+      "Name": "Silk Fabric",
+      "Weight": 30,
+      "Level": 5,
+      "Cities": [
+        "Quanzhou",
+        "Zhigu"
+      ]
+    },
+    {
+      "Name": "Silver",
+      "Weight": 90,
+      "Level": 9,
+      "Cities": [
+        "Zhigu"
+      ]
+    },
+    {
+      "Name": "Silverware",
+      "Weight": 60,
+      "Level": 7,
+      "Cities": [
+        "Semarang",
+        "Tourane"
+      ]
+    },
+    {
+      "Name": "Snake Gall",
+      "Weight": 35,
+      "Level": 5,
+      "Cities": [
+        "Dakar",
+        "Accra"
+      ]
+    },
+    {
+      "Name": "Soybean",
+      "Weight": 25,
+      "Level": 2,
+      "Cities": [
+        "Algiers"
+      ]
+    },
+    {
+      "Name": "Spices",
+      "Weight": 20,
+      "Level": 4,
+      "Cities": [
+        "Mogadishu",
+        "Aden",
+        "Bombay",
+        "Sri Lanka",
+        "San Francisco"
+      ]
+    },
+    {
+      "Name": "Stone Carving",
+      "Weight": 110,
+      "Level": 9,
+      "Cities": [
+        "Quanzhou"
+      ]
+    },
+    {
+      "Name": "Sword Ornaments",
+      "Weight": 65,
+      "Level": 7,
+      "Cities": [
+        "London",
+        "Aden"
+      ]
+    },
+    {
+      "Name": "Tableware",
+      "Weight": 30,
+      "Level": 3,
+      "Cities": [
+        "London",
+        "Madeira"
+      ]
+    },
+    {
+      "Name": "Tea",
+      "Weight": 20,
+      "Level": 4,
+      "Cities": [
+        "Quanzhou"
+      ]
+    },
+    {
+      "Name": "Tobacco",
+      "Weight": 20,
+      "Level": 5,
+      "Cities": [
+        "Aden",
+        "Tourane",
+        "Magellan Supply Station",
+        "San Francisco"
+      ]
+    },
+    {
+      "Name": "Tomato",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Beirut",
+        "Malacca"
+      ]
+    },
+    {
+      "Name": "Tulip",
+      "Weight": 45,
+      "Level": 6,
+      "Cities": [
+        "Genoa",
+        "Bordeaux"
+      ]
+    },
+    {
+      "Name": "Vegetables",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Amsterdam",
+        "Edo"
+      ]
+    },
+    {
+      "Name": "Velvet",
+      "Weight": 30,
+      "Level": 5,
+      "Cities": [
+        "Algiers",
+        "Stockholm"
+      ]
+    },
+    {
+      "Name": "Violin",
+      "Weight": 35,
+      "Level": 4,
+      "Cities": [
+        "Istanbul",
+        "Reykjavik",
+        "Cape Town"
+      ]
+    },
+    {
+      "Name": "Vodka",
+      "Weight": 30,
+      "Level": 4,
+      "Cities": [
+        "Seville",
+        "Las Palmas",
+        "Luanda"
+      ]
+    },
+    {
+      "Name": "Watch",
+      "Weight": 40,
+      "Level": 3,
+      "Cities": [
+        "Venice",
+        "Lisbon",
+        "Bordeaux"
+      ]
+    },
+    {
+      "Name": "Western Medical Liquor",
+      "Weight": 35,
+      "Level": 5,
+      "Cities": [
+        "Reykjavik"
+      ]
+    },
+    {
+      "Name": "Whale Oil",
+      "Weight": 25,
+      "Level": 3,
+      "Cities": [
+        "Barcelona",
+        "Lisbon",
+        "Oslo",
+        "Las Palmas"
+      ]
+    },
+    {
+      "Name": "Wheat",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Alexandria",
+        "Las Palmas",
+        "Sri Lanka",
+        "Semarang"
+      ]
+    },
+    {
+      "Name": "Whiskey",
+      "Weight": 30,
+      "Level": 4,
+      "Cities": [
+        "Venice",
+        "Barcelona",
+        "London",
+        "San Francisco"
+      ]
+    },
+    {
+      "Name": "Wood Carving",
+      "Weight": 35,
+      "Level": 5,
+      "Cities": [
+        "Amsterdam"
+      ]
+    },
+    {
+      "Name": "Wool",
+      "Weight": 30,
+      "Level": 4,
+      "Cities": [
+        "Tripoli",
+        "Oslo",
+        "Cape Town",
+        "Suez"
+      ]
+    },
+    {
+      "Name": "Wool Fabric",
+      "Weight": 35,
+      "Level": 2,
+      "Cities": [
+        "Istanbul",
+        "Tripoli",
+        "Lisbon"
+      ]
+    },
+    {
+      "Name": "Yellow Wine",
+      "Weight": 25,
+      "Level": 4,
+      "Cities": [
+        "Zhigu"
+      ]
+    },
+    {
+      "Name": "Aboriginal Woodcarving",
+      "Weight": 125,
+      "Level": 9,
+      "Cities": [
+        "Colony #27"
+      ]
+    },
+    {
+      "Name": "Alabaster",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #8"
+      ]
+    },
+    {
+      "Name": "Australian lobster",
+      "Weight": 130,
+      "Level": 10,
+      "Cities": [
+        "Colony #27"
+      ]
+    },
+    {
+      "Name": "Balsam Pear",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #25"
+      ]
+    },
+    {
+      "Name": "Bread",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #21"
+      ]
+    },
+    {
+      "Name": "Camel",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #23"
+      ]
+    },
+    {
+      "Name": "Celestial Globe",
+      "Weight": 145,
+      "Level": 11,
+      "Cities": [
+        "Colony #32",
+        "Colony #33"
+      ]
+    },
+    {
+      "Name": "Coconut Fibre",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #24"
+      ]
+    },
+    {
+      "Name": "Conchostraca incense",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #27"
+      ]
+    },
+    {
+      "Name": "Drum",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #32"
+      ]
+    },
+    {
+      "Name": "Erguotou",
+      "Weight": 125,
+      "Level": 9,
+      "Cities": [
+        "Colony #32",
+        "Colony #33"
+      ]
+    },
+    {
+      "Name": "Helical algae",
+      "Weight": 160,
+      "Level": 12,
+      "Cities": [
+        "Colony #22"
+      ]
+    },
+    {
+      "Name": "Hot Pepper",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #2"
+      ]
+    },
+    {
+      "Name": "Jasmine",
+      "Weight": 160,
+      "Level": 12,
+      "Cities": [
+        "Colony #32",
+        "Colony #33"
+      ]
+    },
+    {
+      "Name": "Kaba",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #16"
+      ]
+    },
+    {
+      "Name": "Kangaroo Fur",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #26"
+      ]
+    },
+    {
+      "Name": "Kite",
+      "Weight": 35,
+      "Level": 2,
+      "Cities": [
+        "Colony #32"
+      ]
+    },
+    {
+      "Name": "Mandarin oil",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #15"
+      ]
+    },
+    {
+      "Name": "Maple sugar",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #3"
+      ]
+    },
+    {
+      "Name": "Mackerel Pike",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #33"
+      ]
+    },
+    {
+      "Name": "Milk",
+      "Weight": 35,
+      "Level": 2,
+      "Cities": [
+        "Colony #27"
+      ]
+    },
+    {
+      "Name": "Opal",
+      "Weight": 160,
+      "Level": 12,
+      "Cities": [
+        "Colony #27"
+      ]
+    },
+    {
+      "Name": "Papyrus",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #22"
+      ]
+    },
+    {
+      "Name": "Plantain",
+      "Weight": 130,
+      "Level": 10,
+      "Cities": [
+        "Colony #22"
+      ]
+    },
+    {
+      "Name": "Pu 'er Tea",
+      "Weight": 130,
+      "Level": 10,
+      "Cities": [
+        "Colony #32",
+        "Colony #33"
+      ]
+    },
+    {
+      "Name": "Rhinoceros Horn",
+      "Weight": 125,
+      "Level": 9,
+      "Cities": [
+        "Colony #22"
+      ]
+    },
+    {
+      "Name": "Rra Sedge",
+      "Weight": 145,
+      "Level": 11,
+      "Cities": [
+        "Colony #27"
+      ]
+    },
+    {
+      "Name": "Rye",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #5"
+      ]
+    },
+    {
+      "Name": "Salmon",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #13"
+      ]
+    },
+    {
+      "Name": "Shrimp",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #9"
+      ]
+    },
+    {
+      "Name": "Snake Venom",
+      "Weight": 145,
+      "Level": 11,
+      "Cities": [
+        "Colony #22"
+      ]
+    },
+    {
+      "Name": "Sugarcane",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #11"
+      ]
+    },
+    {
+      "Name": "Sushi",
+      "Weight": 35,
+      "Level": 2,
+      "Cities": [
+        "Colony #33"
+      ]
+    },
+    {
+      "Name": "The New Testament",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #17"
+      ]
+    },
+    {
+      "Name": "Turkey Meat",
+      "Weight": 25,
+      "Level": 1,
+      "Cities": [
+        "Colony #4"
+      ]
+    },
+    {
+      "Name": "Vension",
+      "Weight": 35,
+      "Level": 2,
+      "Cities": [
+        "Colony #22"
+      ]
+    }
+  ]
+}

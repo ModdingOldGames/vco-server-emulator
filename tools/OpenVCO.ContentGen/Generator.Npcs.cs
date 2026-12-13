@@ -1,0 +1,184 @@
+using System.Numerics;
+using System.Text.Json;
+
+namespace OpenVCO.ContentGen;
+
+public sealed partial class Generator
+{
+    private sealed record RoleDef(string Name, int Model, string[] Actions, string? Shop, string Greeting);
+
+    // Models: the hand-made Athens NPC of the same role (data/game/npcs.json); new roles reuse the closest Athens one.
+    private static readonly Dictionary<string, RoleDef> Roles = new()
+    {
+        ["Bank Clerk"] = new("Bank Clerk", 3201005, new[] { "Bank", "Bye" }, null, "Welcome to the bank of {0}. Your silver is safe with us."),
+        ["Warehouse Manager"] = new("Warehouse Manager", 3201032, new[] { "Warehouse", "Mail", "Collect", "Bye" }, null, "Goods left with me in {0} are kept safe, and parcels and letters pass through my hands."),
+        ["Bank Clerk & Warehouseman"] = new("Bank Clerk", 3201005, new[] { "Bank", "Warehouse", "Mail", "Collect", "Bye" }, null, "I keep both the strongroom and the warehouse of {0}."),
+        ["Skill Tutor"] = new("Skill Tutor", 3201074, new[] { "SkillTutor", "Bye" }, null, "Come to me to learn new skills and to open their next phase."),
+        ["Guild Manager"] = new("Guild Manager", 3201012, new[] { "Guild", "Bye" }, null, "Captains who sail under one banner register their guild with me."),
+        ["Blacksmith"] = new("Blacksmith", 3201063, new[] { "Trade", "Bye" }, "smithy", "Blades, guns and tools, forged here in {0}."),
+        ["Weapon Store"] = new("Weapon Store", 3201063, new[] { "Trade", "Bye" }, "smithy", "Weapons and tools for sale. Everything here was forged in {0}."),
+        ["Alchemist"] = new("Alchemist", 3201064, new[] { "Trade", "Bye" }, "alchemist", "Potions, dyes and vessels for every voyage."),
+        ["Items Store"] = new("Items Store", 3201064, new[] { "Trade", "Bye" }, "alchemist", "Potions, letter paper and craft tools. Take what you need."),
+        ["Tailor"] = new("Tailor", 3201002, new[] { "Trade", "Bye" }, "tailor", "Fine clothes and hats, cut and sewn in {0}."),
+        ["Trader"] = new("Trader", 3201022, new[] { "Trade", "Bye" }, "trader", "These are the goods {0} sells. Buy them low here and sell them high elsewhere."),
+        ["Black Market Merchant"] = new("Black Market Merchant", 3201022, new[] { "Trade", "Bye" }, "blackmarket", "Ask me no questions and I will ask you none."),
+        ["Official"] = new("Official", 3201017, new[] { "Nobility", "Bye" }, null, "Titles of nobility are granted by this office to captains of good reputation."),
+        ["Ares Warrior Alliance Master"] = new("Ares Warrior Alliance Master", 3201043, new[] { "Quests", "Bye" }, null, "The Ares Warrior Alliance has work for fighting captains in {0}."),
+        ["Adventurer Alliance Master"] = new("Adventurer Alliance Master", 3201014, new[] { "Quests", "Bye" }, null, "The Adventurer Alliance pays for every discovery made at sea."),
+        ["Master of Alliance"] = new("Master of Alliance", 3201071, new[] { "Quests", "Bye" }, null, "Craftsmen of {0} gather under the Master of Alliance."),
+        ["Merchant Guild Master"] = new("Merchant Guild Master", 3201046, new[] { "Quests", "Bye" }, null, "The Merchant Guild of {0} rewards honest trade."),
+        ["Docker"] = new("Docker", 3201016, new[] { "Sail", "Trade", "Bye" }, "docker", "I am the docker of {0}. Are you ready to set sail?"),
+        ["Shipyard Boss"] = new("Shipyard Boss", 3201020, new[] { "Trade", "Sail", "Bye" }, "shipyard", "Ships are built, repaired and refitted at the {0} shipyard."),
+        ["Priest"] = new("Priest", 3201013, Array.Empty<string>(), null, "May the sea be calm for you, traveller."),
+        ["Missionary"] = new("Missionary", 3201013, Array.Empty<string>(), null, "May the sea be calm for you, traveller."),
+        ["Tavern Keeper"] = new("Tavern Keeper", 3201047, new[] { "Trade", "Bye" }, "docker", "Food and drink for you and your crew. Sailors looking for a berth wait in here too."),
+    };
+
+    private sealed record HandNpc(int Id, int Scene, string Name, float X, float Z, SortedDictionary<int, List<string>>? Shop, List<(string Action, string Text)> Options)
+    {
+        public int Facing { get; init; } = -1;
+    }
+
+    private List<HandNpc> HandNpcs()
+    {
+        var list = new List<HandNpc>();
+        foreach (JsonElement npc in _handNpcs.EnumerateArray())
+        {
+            SortedDictionary<int, List<string>>? shop = null;
+            if (npc.TryGetProperty("Shop", out JsonElement s) && s.ValueKind == JsonValueKind.Object)
+            {
+                shop = new SortedDictionary<int, List<string>>();
+                foreach (JsonProperty view in s.EnumerateObject())
+                    shop[int.Parse(view.Name)] = view.Value.EnumerateArray().Select(v => v.GetString() ?? "").ToList();
+            }
+            var options = npc.TryGetProperty("Options", out JsonElement o)
+                ? o.EnumerateArray().Select(x => (x.GetProperty("Action").GetString() ?? "", x.GetProperty("Text").GetString() ?? "")).ToList()
+                : new List<(string, string)>();
+            list.Add(new HandNpc(npc.GetProperty("Id").GetInt32(), npc.GetProperty("Scene").GetInt32(), npc.GetProperty("Name").GetString() ?? "",
+                npc.GetProperty("X").GetSingle(), npc.GetProperty("Z").GetSingle(), shop, options)
+            {
+                Facing = npc.TryGetProperty("Facing", out JsonElement facing) ? facing.GetInt32() : -1,
+            });
+        }
+        return list;
+    }
+
+    private FanPort? FanPortOf(string place)
+        => _faq?.Ports.FirstOrDefault(p => FindPlace(p.Name) == place || FindPlace(Curated.PlaceAliases.GetValueOrDefault(Norm(p.Name), p.Name)) == place);
+
+    private void BuildNpcs()
+    {
+        List<HandNpc> hand = HandNpcs();
+        var optionText = new Dictionary<string, string>();
+        foreach (HandNpc npc in hand)
+            foreach ((string action, string text) in npc.Options)
+                if (action != "Trade") optionText.TryAdd(action, text);
+        string TradeText(RoleDef role)
+        {
+            string athens = role.Shop switch { "smithy" => "Blacksmith", "alchemist" => "Alchemist", "tailor" => "Tailor", "trader" or "blackmarket" => "Trader", "docker" => "Docker", "shipyard" => "Shipyard Boss", _ => "" };
+            return hand.FirstOrDefault(h => h.Name == athens)?.Options.FirstOrDefault(o => o.Action == "Trade").Text ?? "Let me see your goods";
+        }
+        HandNpc? Athens(string name) => hand.FirstOrDefault(n => n.Name == name);
+
+        int nextId = FirstNpcId;
+        var placed = new List<(SceneInfo Scene, Mark? Mark, string Role, Vector3 At, string Evidence)>();
+        foreach (SceneInfo scene in _scenes.Values.OrderBy(s => s.Id))
+            foreach (Mark mark in scene.Marks.Where(m => m.Kind == "npc" && m.Role != null))
+                placed.Add((scene, mark, mark.Role!, mark.Position, $"map mark '{mark.Text}' ({scene.Id}.ini mark{mark.Index})"));
+        // Tavern keepers: inside the tavern interior when the client has one, else at the tavern mark.
+        foreach (SceneInfo scene in _scenes.Values.OrderBy(s => s.Id))
+            foreach (Mark mark in scene.Marks.Where(m => m.Kind == "building" && m.Role == "tavern"))
+            {
+                if (mark.Target is int inside && _scenes.TryGetValue(inside, out SceneInfo? tavern))
+                {
+                    if (placed.Any(p => p.Scene.Id == tavern.Id && p.Role == "Tavern Keeper")) continue;
+                    placed.Add((tavern, null, "Tavern Keeper", tavern.Ground(tavern.SpawnX + 2f, tavern.SpawnZ + 2f, tavern.SpawnY), $"inferred: tavern interior {tavern.Id} (city mark '{mark.Text}')"));
+                }
+                else placed.Add((scene, mark, "Tavern Keeper", scene.Ground(mark.X + 2f, mark.Z, mark.Y), $"inferred: beside map mark '{mark.Text}'"));
+            }
+
+        foreach ((SceneInfo scene, Mark? mark, string roleName, Vector3 at, string evidence) in placed)
+        {
+            RoleDef role = Roles[roleName];
+            HandNpc? twin = hand.FirstOrDefault(h => h.Scene == scene.Id && (h.Name.Equals(role.Name, StringComparison.OrdinalIgnoreCase)
+                || Vector2.Distance(new(h.X, h.Z), new(at.X, at.Z)) <= 6f));
+            if (twin != null) continue;
+            string place = scene.Place == "Alexander" ? "Alexandria" : scene.Place;
+            var npc = new NpcOut
+            {
+                Id = nextId++,
+                Scene = scene.Id,
+                Model = role.Model,
+                Name = role.Name,
+                X = R2(at.X), Y = R2(at.Y), Z = R2(at.Z),
+                Greeting = string.Format(role.Greeting, place),
+                Role = roleName,
+                StuntCap = roleName == "Skill Tutor" ? Curated.TutorStuntCap(scene.Place) : 10,
+                Source = evidence + "; model of the Athens NPC with this role [medium]",
+            };
+            var actions = role.Actions.ToList();
+            if (role.Shop != null)
+            {
+                (SortedDictionary<int, List<string>>? shop, string source) = ShopFor(role, scene.Place, Athens);
+                if (shop != null && shop.Values.Any(v => v.Count > 0))
+                {
+                    npc.Shop = shop;
+                    npc.ShopSources = new Dictionary<string, string> { ["Stock"] = source };
+                }
+                else actions.Remove("Trade");
+            }
+            npc.Options = actions.Select(a => new OptionOut { Action = a, Text = a == "Trade" ? TradeText(role) : optionText.GetValueOrDefault(a, a) }).ToList();
+            _npcs.Add(npc);
+        }
+    }
+
+    private (SortedDictionary<int, List<string>>? Shop, string Source) ShopFor(RoleDef role, string place, Func<string, HandNpc?> athens)
+    {
+        FanPort? port = FanPortOf(place);
+        switch (role.Shop)
+        {
+            case "trader":
+                return _traderGoods.TryGetValue(place, out var goods)
+                    ? (new SortedDictionary<int, List<string>> { [21] = goods.Keys }, goods.Source)
+                    : (null, "no goods list for this port in the fan sources");
+            case "docker":
+            case "shipyard":
+            {
+                HandNpc? model = athens(role.Shop == "docker" ? "Docker" : "Shipyard Boss");
+                return (Copy(model?.Shop), $"copy of hand-made Athens {(role.Shop == "docker" ? "Docker" : "Shipyard Boss")} stock (FAQ: every shipyard sells the level-1 ship) [medium]");
+            }
+            case "blackmarket":
+            {
+                List<FanEntry>? entries = port?.Shops.FirstOrDefault(s => s.Key.Contains("Black Market", StringComparison.OrdinalIgnoreCase)).Value;
+                if (entries != null)
+                {
+                    var shop = ShopFrom(entries, out int unmatched);
+                    if (shop.Count > 0) return (shop, $"gamefaqs-vken85 Black Market list ({unmatched} unmatched) [medium]");
+                }
+                return _traderGoods.TryGetValue(place, out var g) ? (new SortedDictionary<int, List<string>> { [21] = g.Keys }, g.Source) : (null, "");
+            }
+            default:
+            {
+                string[] sections = role.Shop switch
+                {
+                    "smithy" => new[] { "Smithy", "Armed Peddlery" },
+                    "alchemist" => new[] { "Alchemist", "Item Store", "Liquid Medicine" },
+                    _ => new[] { "Tailor", "Loricae" },
+                };
+                List<FanEntry>? entries = port?.Shops.Where(s => sections.Any(name => s.Key.Contains(name, StringComparison.OrdinalIgnoreCase)))
+                    .SelectMany(s => s.Value).ToList();
+                if (entries is { Count: > 0 })
+                {
+                    var shop = ShopFrom(entries, out int unmatched);
+                    if (shop.Values.Sum(v => v.Count) > 0)
+                        return (shop, $"gamefaqs-vken85 {port!.Name} {string.Join("/", sections)} list: {shop.Values.Sum(v => v.Count)} matched, {unmatched} not in the server item catalogue [medium]");
+                }
+                string athensRole = role.Shop switch { "smithy" => "Blacksmith", "alchemist" => "Alchemist", _ => "Tailor" };
+                return (Copy(athens(athensRole)?.Shop), $"fallback: copy of hand-made Athens {athensRole} stock (no matching fan list) [low]");
+            }
+        }
+    }
+
+    private static SortedDictionary<int, List<string>>? Copy(SortedDictionary<int, List<string>>? shop)
+        => shop == null ? null : new SortedDictionary<int, List<string>>(shop.ToDictionary(p => p.Key, p => p.Value.ToList()));
+}

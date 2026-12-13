@@ -13,16 +13,27 @@ public static class ItemCatalog
 
     public static void Load(EmulatorSettings settings)
     {
-        lock (Gate) _items = Read(settings.Resolve("data\\game\\itemprops.json"));
+        lock (Gate) _items = ReadAll(settings);
     }
+
+    /// <summary>Every item the catalogue knows (tests, benchmarks).</summary>
+    public static IReadOnlyCollection<string> Names => Items().Keys;
 
     public static IReadOnlyDictionary<string, object>? Find(string itemName)
         => Items().TryGetValue(itemName, out Dictionary<string, object>? properties) ? properties : null;
+
+    /// <summary>Weight of one unit: a float, as the original's tooltips show it ("Weight 0.10" on a seed, the video reference).</summary>
+    public static float Weight(string itemName)
+        => Find(itemName) is { } properties && properties.TryGetValue("Weight", out object? value) && value is not string ? Convert.ToSingle(value) : 0f;
 
     public static int Number(string itemName, string property, int fallback = 0)
         => Find(itemName) is { } properties && properties.TryGetValue(property, out object? value) && value is not string
             ? Convert.ToInt32(value)
             : fallback;
+
+    /// <summary>The sex an article is cut for (<see cref="ItemSex.Male"/> / <see cref="ItemSex.Female"/>), null for both.</summary>
+    public static int? NeedSex(string itemName)
+        => Find(itemName) is { } properties && properties.TryGetValue("NeedSex", out object? value) && value is not string ? Convert.ToInt32(value) : null;
 
     public static string Text(string itemName, string property)
         => Find(itemName) is { } properties && properties.TryGetValue(property, out object? value) && value is string text ? text : "";
@@ -63,7 +74,7 @@ public static class ItemCatalog
             if (_items != null) return _items;
             try
             {
-                _items = Read(EmulatorSettings.Load().Resolve("data\\game\\itemprops.json"));
+                _items = ReadAll(EmulatorSettings.Load());
             }
             catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
             {
@@ -73,17 +84,65 @@ public static class ItemCatalog
         }
     }
 
-    private static Dictionary<string, Dictionary<string, object>> Read(string path)
+    /// <summary>Hand-made itemprops.json, plus generated item properties for keys it lacks; then the generated research
+    /// properties (items.json ItemPropsResearch) replace single properties of any item.</summary>
+    private static Dictionary<string, Dictionary<string, object>> ReadAll(EmulatorSettings settings)
     {
         var items = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
-        if (!File.Exists(path)) return items;
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions
+        string path = settings.Resolve("data\\game\\itemprops.json");
+        if (File.Exists(path))
         {
-            CommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true,
-        });
-        if (document.RootElement.ValueKind != JsonValueKind.Object) return items;
-        foreach (JsonProperty item in document.RootElement.EnumerateObject())
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions
+            {
+                CommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true,
+            });
+            Read(document.RootElement, items);
+        }
+        if (GeneratedContent.ItemProps(settings) is { } generated)
+        {
+            var extra = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+            Read(generated, extra);
+            foreach ((string key, Dictionary<string, object> properties) in extra) items.TryAdd(key, properties);
+        }
+        if (GeneratedContent.BuffItemProps(settings) is { } buffItems)
+        {
+            var extra = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+            Read(buffItems, extra);
+            foreach ((string key, Dictionary<string, object> properties) in extra) items.TryAdd(key, properties);
+        }
+        if (GeneratedContent.ItemPropsResearch(settings) is { } research)
+        {
+            var extra = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+            Read(research, extra);
+            foreach ((string key, Dictionary<string, object> properties) in extra)
+            {
+                if (!items.TryGetValue(key, out Dictionary<string, object>? target)) continue;
+                foreach ((string name, object value) in properties) target[name] = value;
+            }
+        }
+        // Sea mines and throwers: the namelist names them, no client table gives them a goods row (Data/SeaWeapons.cs).
+        SeaWeapons.Build(settings);
+        foreach ((string key, Dictionary<string, object> properties) in SeaWeapons.ItemProps()) items.TryAdd(key, properties);
+        AddNeedSex(items, GeneratedContent.Strings(settings));
+        return items;
+    }
+
+    /// <summary>NeedSex from the English name ("Male ...", "High-Level Female ...", see <see cref="ItemSex"/>), computed at load
+    /// so the generated item files stay as ContentGen writes them; a NeedSex in the data wins.</summary>
+    private static void AddNeedSex(Dictionary<string, Dictionary<string, object>> items, IReadOnlyDictionary<string, string> names)
+    {
+        foreach ((string key, Dictionary<string, object> properties) in items)
+        {
+            if (properties.ContainsKey("NeedSex") || !names.TryGetValue(key, out string? name)) continue;
+            if (ItemSex.Of(name) is int sex) properties["NeedSex"] = (long)sex;
+        }
+    }
+
+    private static void Read(JsonElement root, Dictionary<string, Dictionary<string, object>> items)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return;
+        foreach (JsonProperty item in root.EnumerateObject())
         {
             if (item.Value.ValueKind != JsonValueKind.Object) continue;
             var properties = new Dictionary<string, object>(StringComparer.Ordinal);
@@ -104,6 +163,5 @@ public static class ItemCatalog
             }
             items[item.Name] = properties;
         }
-        return items;
     }
 }

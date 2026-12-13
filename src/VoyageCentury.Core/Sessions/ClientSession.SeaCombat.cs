@@ -7,6 +7,11 @@ namespace VoyageCentury.Core.Sessions;
 
 public sealed partial class ClientSession
 {
+    /// <summary>This captain's cannon accuracy rating (CombatRules.CannonAccuracy, capped at the 0.70 cannon hit cap 250).</summary>
+    public int CannonAccuracy(ShipRules rules)
+        => CombatRules.CannonAccuracy(rules, UniqueSkillLevel("US_CANNON"), SeaStance == SeaStancePursuit ? rules.PursuitHitPenalty : 0,
+            BuffEffect("ShipHitPercent"), Context.Data.Research070.Patches.CannonHitCap);
+
     private const int SeaNoticeGap = 2500;
 
     private readonly long[] _seaReadyAt = new long[2];
@@ -38,6 +43,17 @@ public sealed partial class ClientSession
         ShipRules rules = data.Rules;
         if (Character.CannonsLeft < 0) Character.CannonsLeft = Math.Min(rules.StartCannonsPerSide, rules.CannonsPerSide);
         if (Character.CannonsRight < 0) Character.CannonsRight = Math.Min(rules.StartCannonsPerSide, rules.CannonsPerSide);
+        if (Character.ShipRulesVersion < 1)
+        {
+            // Sinking used to take every mounted cannon (rules.LoseCannonsOnSinking, now off as in the 2007 FAQ); a starter
+            // ship left with no guns at all by that rule gets its starting battery back once.
+            Character.ShipRulesVersion = 1;
+            if (!rules.LoseCannonsOnSinking && Character.CannonsLeft == 0 && Character.CannonsRight == 0
+                && (Character.Fleet == null || Character.ActiveShip == 0) && (Character.Fleet == null || Character.Fleet[0].Model == WorldSettings.ShipModel))
+            {
+                Character.CannonsLeft = Character.CannonsRight = Math.Min(rules.StartCannonsPerSide, rules.CannonsPerSide);
+            }
+        }
         if (Character.CannonName.Length == 0) Character.CannonName = data.DefaultCannon.Name;
         Character.Ammunition ??= new Dictionary<string, int> { [data.DefaultAmmunition.Name] = rules.StartAmmunition };
         if (!HasAmmunition(Character.AmmunitionLeft)) Character.AmmunitionLeft = FirstAmmunition();
@@ -76,9 +92,15 @@ public sealed partial class ClientSession
         EnsureShipState();
         SendShipViews();
         SeaSunk = false;
+        RecoverCrew();
+        if (Character.SeaProtectUntil != 0) RefreshSeaProtect();
         if (!AtSea) return;
 
         Sea.EnsureTicking();
+        SendGunArc();
+        Sea.EnsureAfloat(Scene);
+        Sea.EnsureWorldSpawns(Scene);
+        Sea.EnsureDrifters(Scene);
         foreach (SeaNpcState ship in Sea.InScene(Scene))
         {
             if (!ship.Gone) SendSeaNpc(ship);
@@ -92,6 +114,10 @@ public sealed partial class ClientSession
 
     public void LeaveSeaCombat()
     {
+        // The time spent in the scene being left is settled at its rate (port or sea) before the scene changes.
+        if (InWorld) RecoverCrew();
+        RememberPort();
+        _seaAutoFire = 0;
         Sea.Forget(this);
         SeaSunk = false;
         _seaReadyAt[0] = _seaReadyAt[1] = 0;
@@ -101,7 +127,7 @@ public sealed partial class ClientSession
     {
         SeaNpcDefinition definition = ship.Definition;
         string note = $"(sea npc {definition.Name})";
-        Send(ScenePackets.CreateObject(definition.Id, ObjectKind.SeaNpc, definition.Model), note);
+        Send(ScenePackets.CreateObject(definition.Id, OnOcean ? ObjectKind.OceanNpc : ObjectKind.SeaNpc, definition.Model), note);
         Send(ScenePackets.ObjectProperties(definition.Id, SeaPackets.Known(new PropertyBag
         {
             ["Name"] = definition.Name,
@@ -109,6 +135,7 @@ public sealed partial class ClientSession
             ["Model"] = definition.Model,
             ["ShipModel"] = definition.Model,
             ["Level"] = definition.Level,
+            ["SelectState"] = HostileSelectState,
             ["Dead"] = ship.Dead ? 1 : 0,
             ["RatioShipHP"] = ship.RatioHull,
             ["RatioSailHP"] = ship.RatioSail,
@@ -130,8 +157,11 @@ public sealed partial class ClientSession
             ["SailState"] = 0,
             ["MarineStrategy"] = 0,
             ["Bumping"] = 0,
+            // Guild task state (ship ini [Other_00000022] INCLUDEADJ HaveConsTask -> effect\<n>\5000010.ini halo, OBJSTATE.INI
+            // ConsTask icon): only ships on a guild task carry it, never NPC ships [RE].
+            ["HaveConsTask"] = 0,
         })), note);
-        Send(ScenePackets.PlaceObject(definition.Id, definition.X, 0f, definition.Z, orient: definition.Heading), note);
+        Send(ship.PlacePacket(), note);
         Send(ScenePackets.ShowObject(definition.Id), note);
     }
 
@@ -140,8 +170,102 @@ public sealed partial class ClientSession
         if (!AtSea || Mover == null) return false;
         SeaNpcState? ship = Sea.Find(objectId, Scene);
         if (ship == null) return false;
+        // The selection event with its function list: Force Attack (6) enables the At Sea icon and the Ctrl crosshair.
+        bool mayAttack = !ship.Dead && !ship.Gone && SiegeDirectory.Of(Context).MayAttack(this, ship, out _);
+        SendSelection(objectId, HostileFunctions(mayAttack), $"(select {ship.Definition.Name})");
+        if (OnOcean)
+        {
+            // World-map ships are fought offshore (SeaWorld.Ocean).
+            (float mx, float mz) = Mover.Now();
+            if (ship.Dead || ship.Gone) return true;
+            if (SeaDistance(mx, mz, ship.X, ship.Z) > Sea.Combat.OceanAggroRadius * 3f) SeaNotice($"The {ship.Definition.Name} is too far away to engage.");
+            else Sea.Engage(ship, this);
+            return true;
+        }
+        // Idempotent: the client's own auto fire clicks the target again and again. A click on the ship already under fire
+        // changes nothing (no extra broadside, no reset of the steering the player took over); the combat clock keeps firing.
+        if (objectId == _seaAutoFire && !ship.Dead && !ship.Gone) return true;
+        if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out string refusal))
+        {
+            SystemMessage(refusal, SystemMessageKind.Prompt);
+            return true;
+        }
         SeaTarget = objectId;
+        _seaAutoFire = objectId;
+        _seaAutoSteer = true;
+        _seaSteeredAt = 0;
+        // opening fire while pirates wait for their bribe answer joins battle with them (their box is resolved)
+        Sea.OnCaptainEngages(this);
         if (!ship.Dead && !ship.Gone && !SeaSunk) FireBroadside(ship);
+        return true;
+    }
+
+    // Sea auto fire. The beta sends one 0x08 when a hostile ship is clicked (Force Attack / "Turn on fire automatically"
+    // included) and leaves the rest to the server; with the target ahead or astern nothing happened in audit 3 ("The target
+    // is outside the firing arc"). The ship now keeps firing whenever a loaded battery bears and, until the player steers
+    // himself, turns to bring the nearer battery to bear, as the second audit saw the original do.
+    private int _seaAutoFire;
+    private bool _seaAutoSteer;
+    private long _seaSteeredAt;
+    private const long SeaSteerGap = 3000;
+
+    /// <summary>The Command window's "Turn on fire automatically" (AutoCannon): on = engage the selected ship (the last
+    /// 3DCO), off = stop firing.</summary>
+    public void SetSeaAutoFire(bool on)
+    {
+        if (!AtSea)
+        {
+            SystemMessage("This function can only be used at sea.");
+            return;
+        }
+        if (!on)
+        {
+            _seaAutoFire = 0;
+            SystemMessage("Close automatically fire", SystemMessageKind.Prompt);
+            return;
+        }
+        if (_selectionSent == 0 || Sea.Find(_selectionSent, Scene) == null)
+        {
+            SystemMessage("Please select an object first.", SystemMessageKind.Prompt);
+            return;
+        }
+        SystemMessage("Open automatically fire", SystemMessageKind.Prompt);
+        OnSeaObjectClicked(_selectionSent);
+    }
+
+    /// <summary>The ship the player keeps firing at (0 when none).</summary>
+    public int SeaAutoFireTarget => _seaAutoFire;
+
+    public void StopSeaAutoFire() => _seaAutoFire = 0;
+
+    /// <summary>A sailing order of the player's own: keep firing when a battery bears, but stop steering for him.</summary>
+    public void OnSeaSteered() => _seaAutoSteer = false;
+
+    /// <summary>Called by the world's combat clock while a sea target is set.</summary>
+    public void TickSeaAutoFire()
+    {
+        if (_seaAutoFire == 0) return;
+        if (!InWorld || !AtSea || SeaSunk || Mover == null || Sea.Find(_seaAutoFire, Scene) is not { Dead: false, Gone: false } ship)
+        {
+            _seaAutoFire = 0;
+            return;
+        }
+        (float x, float z) = Mover.Now();
+        if (SeaDistance(x, z, ship.X, ship.Z) > CannonRange(ShipCannon) * 3f)
+        {
+            _seaAutoFire = 0;
+            return;
+        }
+        FireBroadside(ship);
+    }
+
+    private bool SteerBatteryToBear(int side, float x, float z, float targetX, float targetZ)
+    {
+        if (!_seaAutoSteer) return false;
+        long now = SeaWorld.Now;
+        if (now - _seaSteeredAt < SeaSteerGap) return true;
+        _seaSteeredAt = now;
+        BringBatteryToBear(side, x, z, targetX, targetZ);
         return true;
     }
 
@@ -243,13 +367,16 @@ public sealed partial class ClientSession
         AmmunitionDefinition ammunition = Sea.Data.FindAmmunition(definition.Ammunition) ?? Sea.Data.DefaultAmmunition;
         ShipRules rules = Sea.Data.Rules;
         (float x, float z) = Mover.Now();
-        float distance = SeaDistance(definition.X, definition.Z, x, z);
-        if (distance > cannon.Range * 1.2f) return;
+        (float shipX, float shipZ) = ship.Position;
+        float distance = SeaDistance(shipX, shipZ, x, z);
+        if (distance > Sea.CannonReach(cannon) * 1.2f) return;
 
         MarkAttacked();
-        int side = BroadsideSide(definition.Heading, x - definition.X, z - definition.Z);
+        int side = BroadsideSide(ship.Heading, x - shipX, z - shipZ);
         int balls = Math.Max(1, definition.Cannons);
-        int hits = CombatRules.SeaHits(balls, definition.HitPercent);
+        // Smoke (accident) and a smoke thrower's cloud spoil her gunners' aim (SeaWorld.Weapons.cs).
+        int hits = CombatRules.SeaHits(balls, Math.Clamp(definition.HitPercent - ship.HitPenalty - BuffEffect("ShipDodgePercent"), 0, 100));
+        SeaDebuff(definition);
         VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, 0, 0);
         int hullPercent = SeaStance switch
         {
@@ -266,23 +393,16 @@ public sealed partial class ClientSession
         ToOthers(SeaPackets.Broadside(definition.Id, ObjectId, side, ammunition.ShellType, balls, x, z, scatter, cannon.BallSpeed, seed),
             $"({definition.Name} fires at {Name})");
 
-        Sea.Later(Math.Min(4.0, distance / Math.Max(1f, cannon.BallSpeed)), () =>
+        Sea.Later(Sea.FlightSeconds(cannon, distance), () =>
         {
             if (!InWorld || !AtSea || SeaSunk || Scene != definition.Scene) return;
             string text = hits > 0 ? $"-{hull}" : "Miss";
             float fraction = SeaPackets.HitChance(hits, balls);
-            Send(SeaPackets.Volley(ProtocolConstants.SelfObjectId, ammunition.ShellType, balls, fraction, definition.X, definition.Z, text), "(volley lands)");
-            ToOthers(SeaPackets.Volley(ObjectId, ammunition.ShellType, balls, fraction, definition.X, definition.Z, text), $"(volley lands on {Name})");
+            Send(SeaPackets.Volley(ProtocolConstants.SelfObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ, text), "(volley lands)");
+            ToOthers(SeaPackets.Volley(ObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ), $"(volley lands on {Name})");
             if (hits <= 0) return;
-            if (damage.Sail > 0 && ShipSail > 0) SetShipSail(ShipSail - damage.Sail);
-            int struck = Math.Min(damage.Sailors, Character.Sailors);
-            if (struck > 0) SetSailors(Character.Sailors - struck, Character.SailorsWounded + struck);
-            if (ShipHull - hull > 0 && Character.Sailors > 0)
-            {
-                if (hull > 0) SetShipHull(ShipHull - hull);
-                return;
-            }
-            LoseShip(definition.Name);
+            if (HarmShip(hull, damage.Sail, damage.Sailors, boarding: false)) LoseShip(definition.Name, definition.Id);
+            else SeaNpcAccidents(ammunition, definition);
         });
     }
 
@@ -292,11 +412,13 @@ public sealed partial class ClientSession
         SeaNpcDefinition definition = ship.Definition;
         ShipRules rules = Sea.Data.Rules;
         (float x, float z) = Mover!.Now();
-        float distance = SeaDistance(x, z, definition.X, definition.Z);
-        double relative = RelativeBearing(Mover.HeadingNow(), definition.X - x, definition.Z - z);
+        (float targetX, float targetZ) = ship.Position;
+        float distance = SeaDistance(x, z, targetX, targetZ);
+        double relative = RelativeBearing(Mover.HeadingNow(), targetX - x, targetZ - z);
         int side = relative >= 0 ? 1 : 0;
         long now = SeaWorld.Now;
         if (now < _seaReadyAt[side]) return;
+        if (!GunsManned()) return;
         if (FiringEndsFullSpeed()) return;
 
         CannonDefinition cannon = ShipCannon;
@@ -305,7 +427,15 @@ public sealed partial class ClientSession
         int stock = Character.Ammunition!.GetValueOrDefault(ammunitionName);
         if (cannons <= 0)
         {
-            SeaNotice($"You have no cannons on the {(side == 0 ? "port" : "starboard")} side.");
+            int other = side == 0 ? Character.CannonsRight : Character.CannonsLeft;
+            if (other <= 0)
+            {
+                SeaNotice("Your ship carries no cannons. The shipyard sells and mounts them.");
+                return;
+            }
+            // As the original does with Force Attack / auto fire: turn the ship so that the armed side faces the target.
+            BringBatteryToBear(1 - side, x, z, targetX, targetZ);
+            SeaNotice($"Your {(side == 0 ? "port" : "starboard")} battery is empty: turning to bring the {(side == 0 ? "starboard" : "port")} guns to bear.");
             return;
         }
         if (stock <= 0)
@@ -313,26 +443,33 @@ public sealed partial class ClientSession
             SeaNotice("You are out of cannonballs.");
             return;
         }
-        if (distance >= cannon.Range)
+        if (distance >= CannonRange(cannon))
         {
             SeaNotice("The target is out of range.");
             return;
         }
-        double offBeam = Math.Abs(side == 0 ? relative + 900.0 : relative - 900.0);
-        if (offBeam > cannon.FireAngle * 5.0 + FireArcSlackTenths)
+        if (!Sea.CannonPathClear(Scene, x, z, targetX, targetZ, cannon))
         {
-            SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "port" : "starboard")} battery.");
+            SeaNotice("Land is in the way of your guns.");
+            return;
+        }
+        if (!CombatRules.InFiringArc(relative, side, CannonFireAngle(cannon), rules.FireArcSlackDegrees))
+        {
+            if (SteerBatteryToBear(side, x, z, targetX, targetZ))
+                SeaNotice($"Turning to bring the {(side == 0 ? "port" : "starboard")} battery to bear.");
+            else
+                SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "port" : "starboard")} battery.");
             return;
         }
 
         AmmunitionDefinition ammunition = Sea.Data.FindAmmunition(ammunitionName) ?? Sea.Data.DefaultAmmunition;
         int balls = Math.Min(cannons, stock);
-        int chance = CombatRules.SeaHitPercent(rules, UniqueSkillLevel("US_CANNON"), SeaStance == SeaStancePursuit ? rules.PursuitHitPenalty : 0);
+        int chance = CombatRules.CannonHitPercent(CannonAccuracy(rules), 0);
         int hits = CombatRules.SeaHits(balls, chance);
         VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, definition.ArmourHull, definition.ArmourSail,
             SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100);
 
-        int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000);
+        int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000 * Math.Max(25, 100 + BuffEffect("CannonReloadPercent")) / 100);
         _seaReadyAt[side] = now + reload;
         Character.Ammunition![ammunitionName] = stock - balls;
         RefreshAmmunition(ammunitionName);
@@ -346,31 +483,52 @@ public sealed partial class ClientSession
         float scatter = rules.BroadsideScatter;
         int seed = Random.Shared.Next(1, 30000);
         Send(SeaPackets.Broadside(ProtocolConstants.SelfObjectId, definition.Id, side, ammunition.ShellType, balls,
-            definition.X, definition.Z, scatter, cannon.BallSpeed, seed), "(broadside)");
+            targetX, targetZ, scatter, cannon.BallSpeed, seed), "(broadside)");
         ToOthers(SeaPackets.Broadside(ObjectId, definition.Id, side, ammunition.ShellType, balls,
-            definition.X, definition.Z, scatter, cannon.BallSpeed, seed), $"({Name} fires a broadside)");
+            targetX, targetZ, scatter, cannon.BallSpeed, seed), $"({Name} fires a broadside)");
         Send(SeaPackets.CannonReload(side, reload), "(reload)");
         Sea.Provoke(ship, this);
         Log.Debug(Tag, $"{Name} fires {balls} x {ammunitionName} at {definition.Name}: {hits} hit(s), hull {damage.Hull}, sail {damage.Sail}, sailors {damage.Sailors}");
 
-        Sea.Later(Math.Min(4.0, distance / Math.Max(1f, cannon.BallSpeed)), () => LandBroadside(ship, ammunition.ShellType, balls, hits, damage, x, z));
+        float range = CannonRange(cannon);
+        Sea.Later(Sea.FlightSeconds(cannon, distance), () => LandBroadside(ship, ammunition, balls, hits, damage, x, z, range));
     }
 
-    private void LandBroadside(SeaNpcState ship, int shellType, int balls, int hits, VolleyDamage damage, float fromX, float fromZ)
+    private void LandBroadside(SeaNpcState ship, AmmunitionDefinition ammunition, int balls, int hits, VolleyDamage damage, float fromX, float fromZ, float range)
     {
         if (ship.Dead) return;
         SeaNpcDefinition definition = ship.Definition;
-        byte[] volley = SeaPackets.Volley(definition.Id, shellType, balls, SeaPackets.HitChance(hits, balls), fromX, fromZ,
+        byte[] volley = SeaPackets.Volley(definition.Id, ammunition.ShellType, balls, SeaPackets.HitChance(hits, balls), fromX, fromZ,
             hits > 0 ? $"-{damage.Hull}" : "Miss", 0xffff00);
+        byte[] plain = SeaPackets.Volley(definition.Id, ammunition.ShellType, balls, SeaPackets.HitChance(hits, balls), fromX, fromZ);
         List<ClientSession> watchers = Sea.Sailors(definition.Scene).ToList();
-        foreach (ClientSession session in watchers) session.Send(volley, "(broadside lands)");
+        // the number for the firing captain; the other ships see the balls land
+        foreach (ClientSession session in watchers) session.Send(session == this ? volley : plain, "(broadside lands)");
         if (hits <= 0) return;
 
-        int counted = Math.Min(damage.Hull, Math.Max(0, ship.Hull)) + Math.Min(damage.Sail, Math.Max(0, ship.Sail));
-        if (InWorld) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
-        ship.Hull -= damage.Hull;
-        ship.Sail = Math.Max(0, ship.Sail - damage.Sail);
-        ship.Sailors = Math.Max(0, ship.Sailors - damage.Sailors);
+        ProcsOnShip(ship);
+        ApplySeaNpcDamage(ship, damage.Hull, damage.Sail, damage.Sailors, watchers);
+        // Special ammunition accidents, Splash Attack and Potshot (ClientSession.SeaWeapons.cs).
+        if (!ship.Dead) AmmunitionAccidents(ammunition, ship, null);
+        if (!InWorld) return;
+        Splash(ship, damage, watchers);
+        PotshotVolleys(ship, damage, fromX, fromZ, range);
+    }
+
+    /// <summary>Damages a sea NPC (broadside, ram, boarding); sinks it and pays the salvage when its hull or crew is gone.</summary>
+    private void ApplySeaNpcDamage(SeaNpcState ship, int hull, int sail, int sailors, List<ClientSession>? watchers = null)
+    {
+        if (ship.Dead) return;
+        if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out _)) return;
+        SeaNpcDefinition definition = ship.Definition;
+        watchers ??= Sea.Sailors(definition.Scene).ToList();
+        int counted = Math.Min(hull, Math.Max(0, ship.Hull)) + Math.Min(sail, Math.Max(0, ship.Sail));
+        bool drifter = SeaWorld.IsDrifter(definition);
+        // wreckage teaches no sea battle
+        if (InWorld && !drifter) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
+        ship.Hull -= hull;
+        ship.Sail = Math.Max(0, ship.Sail - sail);
+        ship.Sailors = Math.Max(0, ship.Sailors - sailors);
         if (ship.Hull > 0 && ship.Sailors > 0)
         {
             byte[] state = ScenePackets.ObjectProperties(definition.Id, SeaPackets.Known(new PropertyBag
@@ -385,20 +543,30 @@ public sealed partial class ClientSession
         }
 
         Sea.Sink(ship);
+        if (drifter)
+        {
+            // no ship, no crew, no reputation: only what floats in it (ClientSession.Treasure)
+            if (InWorld) SalvageDrifter(ship);
+            return;
+        }
+        SiegeDirectory.Of(Context).OnShipSunk(this, ship);
         if (!InWorld) return;
         Character.ShipsSunk++;
         SetMoney(Money + definition.Gold);
         SystemMessage($"You sank the {definition.Name} and salvaged {definition.Gold} silver coins.");
+        SeaEvent(definition.Id, "Sank", definition.Gold, definition.Rank, definition.Level);
         GainReputation(definition.Reputation > 0 ? definition.Reputation : Rule.Economy.PirateReputationPerLevel * definition.Level);
         OnSeaNpcSunk(definition.Name);
+        GrantSeaSpoils(ship);
         Save();
         Log.Info(Tag, $"{Name} sank {definition.Name}");
     }
 
-    private void LoseShip(string sunkBy)
+    private void LoseShip(string sunkBy, int byShip = 0, bool captured = false)
     {
         ShipRules rules = Sea.Data.Rules;
         SeaSunk = true;
+        _seaAutoFire = 0;
         Sea.Forget(this);
         Character.ShipHull = Math.Clamp(rules.SunkDurability, 0, ShipHullMax);
         if (rules.LoseCannonsOnSinking)
@@ -410,26 +578,63 @@ public sealed partial class ClientSession
         var sinking = SeaPackets.Known(new PropertyBag { ["Dead"] = 1, ["RatioShipHP"] = 0 });
         Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, sinking), "(own ship sinks)");
         ToOthers(ScenePackets.ObjectProperties(ObjectId, sinking), $"({Name} sinks)");
-        SystemMessage($"Your ship was sunk by the {sunkBy}.", SystemMessageKind.System);
-        Log.Info(Tag, $"{Name} was sunk by {sunkBy}");
+        SystemMessage(captured ? $"Your crew is beaten: the {sunkBy} takes your ship and casts you adrift." : $"Your ship was sunk by the {sunkBy}.",
+            SystemMessageKind.System);
+        SeaEvent(byShip, "Lost", captured, sunkBy);
+        Log.Info(Tag, $"{Name} was {(captured ? "boarded and taken" : "sunk")} by {sunkBy}");
 
         int sunkIn = Scene;
+        _sunkIn = sunkIn;
         Sea.Later(4, () =>
         {
             if (!InWorld || !SeaSunk || Scene != sunkIn) return;
-            SeaSunk = false;
-            int port = Character.LastPort != 0 ? Character.LastPort : rules.PortScene;
-            if (!Context.Data.Scenes.Exists(port)) port = WorldSettings.StartScene;
-            ForceLand = false;
-            Travel(port);
-            SetShipHull(Character.ShipHull);
-            SetShipCannons(Character.CannonsLeft, Character.CannonsRight);
-            LoseReputation(rules.SinkReputationLossPercent);
-            SystemMessage(rules.LoseCannonsOnSinking
-                ? "You were brought back to the last port you visited. Your ship was saved but her durability dropped to 1 and her mounted cannons were lost. Have her repaired before you sail off."
-                : "You were brought back to the last port you visited. Your ship was saved but her durability dropped to 1. Have her repaired before you sail off.");
-            Save();
+            RespawnAfterSinking(sunkIn);
         });
+    }
+
+    private int _sunkIn;
+
+    /// <summary>GM /hull 0 at sea: the normal sinking (QA of the sinking screen).</summary>
+    public void SinkByGm() => LoseShip("storm");
+
+    /// <summary>
+    /// The 0.70 "Teleport Back" button (wn_3dwnd: shown while the own object's Dead property is set, the control.ini template
+    /// Other_00000550 at the minimap's right edge; its click word is taken to be GoHome, the string beside "Dead" in the
+    /// DLL [RE, click handler not located]): a sunk captain goes back to port at once instead of after the 4 s wait.
+    /// </summary>
+    public bool TeleportBackAfterSinking()
+    {
+        if (!InWorld || !SeaSunk || Scene != _sunkIn) return false;
+        RespawnAfterSinking(_sunkIn);
+        return true;
+    }
+
+    private void RespawnAfterSinking(int sunkIn)
+    {
+        ShipRules rules = Sea.Data.Rules;
+        SeaSunk = false;
+        // The last port the captain sailed from (remembered whichever way he went to sea), beside its Docker; else the
+        // port this sea belongs to (Position.PortLanding). Before, a captain who left by the dock link had no last port
+        // and woke up in rules.PortScene (Sardinia).
+        (int port, float[]? at) = PortLanding(sunkIn);
+        ForceLand = false;
+        if (at != null) GoTo(port, at[0], at[1], at[2]);
+        else Travel(port);
+        SetShipHull(Character.ShipHull);
+        SetShipCannons(Character.CannonsLeft, Character.CannonsRight);
+        int survivors = Math.Max(1, FleetSailorsMax * Math.Clamp(rules.SurvivorPercent, 1, 100) / 100);
+        if (Character.Sailors < survivors)
+        {
+            // Wounded men swim ashore first; a ship never comes back without a working crew.
+            int fromWounded = Math.Min(Character.SailorsWounded, survivors - Character.Sailors);
+            SetSailors(Math.Max(survivors, Character.Sailors + fromWounded), Character.SailorsWounded - fromWounded);
+        }
+        LoseReputation(rules.SinkReputationLossPercent);
+        SystemMessage(rules.LoseCannonsOnSinking
+            ? "You were brought back to the last port you visited. Your ship was saved but her durability dropped to 1 and her mounted cannons were lost. Have her repaired before you sail off."
+            : "You were brought back to the last port you visited. Your ship was saved but her durability dropped to 1. Have her repaired before you sail off.");
+        SeaEvent(0, "Respawn", Scene);
+        Save();
     }
 
     private void SendShipViews()
@@ -441,6 +646,7 @@ public sealed partial class ClientSession
         foreach (string name in Character.Ammunition!.Keys.ToList()) RefreshAmmunition(name);
         RefreshCannons(SeaPackets.LeftCannonSlot);
         RefreshCannons(SeaPackets.RightCannonSlot);
+        SendShipArms();
         SendShipDetails();
     }
 
@@ -514,7 +720,7 @@ public sealed partial class ClientSession
         ItemCatalog.Extend(item, cannon.Name);
         item["ShotTime"] = (int)(cannon.ReloadSeconds * 1000);
         item["FireAngle"] = cannon.FireAngle;
-        item["Flight"] = cannon.Range;
+        item["Flight"] = Sea.CannonReach(cannon);
         Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, slot, SeaPackets.Known(item)), "(cannons)");
     }
 
@@ -538,7 +744,16 @@ public sealed partial class ClientSession
     private static float SeaDistance(float fromX, float fromZ, float toX, float toZ)
         => MathF.Sqrt((toX - fromX) * (toX - fromX) + (toZ - fromZ) * (toZ - fromZ));
 
-    private const double FireArcSlackTenths = 10.0;
+    /// <summary>Steers the own ship onto a course that puts the target abeam on <paramref name="side"/> (0 port, 1 starboard).</summary>
+    private void BringBatteryToBear(int side, float x, float z, float targetX, float targetZ)
+    {
+        double bearing = Math.Atan2(targetX - x, targetZ - z);
+        // Starboard (side 1) is +90 degrees from the heading (headings grow clockwise, atan2(dx, dz)), so the course is the
+        // bearing minus 90 degrees for starboard and plus 90 for port.
+        double course = bearing + (side == 1 ? -Math.PI / 2 : Math.PI / 2);
+        const float Lead = 30f;
+        MoveTo(x + (float)Math.Sin(course) * Lead, z + (float)Math.Cos(course) * Lead);
+    }
 
     private static int BroadsideSide(int headingTenths, float dx, float dz) => RelativeBearing(headingTenths, dx, dz) >= 0 ? 1 : 0;
 

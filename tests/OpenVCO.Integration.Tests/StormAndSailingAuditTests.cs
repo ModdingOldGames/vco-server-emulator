@@ -1,0 +1,191 @@
+using OpenVCO.Client;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Hosting;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// Audit 2026-12-12 (docs/audit-discoveries-sea.md): storms on the high seas (gather ahead, catch, batter hull and sail,
+/// blow over), the sail-durability knee of the speed model, telescope grades, and ship manoeuvres to goals inside the
+/// turning circle (no endless orbit).
+/// </summary>
+[Collection("server")]
+public sealed class StormAndSailingAuditTests
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public StormAndSailingAuditTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private ServerContext Context => _fixture.Server!.Context;
+
+    private World World => Context.World;
+
+    private T OnServer<T>(Func<T> action)
+    {
+        lock (World.Sync) return action();
+    }
+
+    private static string Name(string account) => account[..1].ToUpperInvariant() + account[1..];
+
+    private async Task<(GameClient Client, List<string> Log)> JoinAsync(string account)
+    {
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
+        var log = new List<string>();
+        client.SystemMessageReceived += message => { lock (log) log.Add(message.Text); };
+        await client.JoinAsync(Name(account));
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        return (client, log);
+    }
+
+    private ClientSession Session(GameClient client)
+    {
+        string name = Name(client.Options.Account);
+        for (int tries = 0; ; tries++)
+        {
+            ClientSession? session = OnServer(() => World.Sessions.FirstOrDefault(s => s.Name == name && s.InWorld));
+            if (session != null) return session;
+            if (tries > 40) throw new InvalidOperationException($"no session for {name}");
+            Thread.Sleep(50);
+        }
+    }
+
+    private static bool Heard(List<string> log, string fragment)
+    {
+        lock (log) return log.Any(text => text.Contains(fragment, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData(3f, 1f, 150)]     // nearly dead ahead but inside the steerage circle
+    [InlineData(10f, 2f, 150)]
+    [InlineData(-6f, -4f, 150)]   // behind on the port quarter
+    [InlineData(0f, -10f, 150)]   // dead astern
+    [InlineData(2f, 0.5f, 600)]   // world-map rate of turn
+    public void A_goal_inside_the_turning_circle_is_reached_without_orbiting(float tx, float tz, int rate)
+    {
+        var settings = new ManeuverSettings { CruiseSpeed = 8f, TurnRate = rate };
+        List<ManeuverLeg> legs = ShipManeuver.Plan(0f, 0f, 0, new[] { (tx, tz) }, settings)!;
+        float seconds = legs.Sum(l => l.Seconds);
+        double swing = legs.Sum(l => Math.Abs(l.Turn) * l.Seconds / 10.0);
+        _output.WriteLine($"({tx}, {tz}) rate {rate}: {legs.Count} legs, {seconds:F1} s, swing {swing:F0} deg");
+        Assert.Equal(tx, legs[^1].ToX, 2);
+        Assert.Equal(tz, legs[^1].ToZ, 2);
+        Assert.True(swing < 400, $"the bow swung {swing:F0} degrees: she circled the goal");
+        Assert.True(seconds < 40f, $"{seconds:F1} s to a goal {MathF.Sqrt(tx * tx + tz * tz):F1} away");
+        // no give-up straight leg at the end (the planner's last resort)
+        Assert.False(legs[^1].Turn == 0 && legs[^1].Length > 5f);
+    }
+
+    [Fact]
+    public void Sail_damage_slows_the_ship_only_below_two_thirds()
+    {
+        var rules = new ShipRules();
+        float Speed(int sail) => CombatRules.ShipSpeed(rules, 10f, rules.ReferencePropulsion, 1f, sail, 300, 30, 30, 0, 100, 1f);
+        Assert.Equal(Speed(300), Speed(200), 3);     // 67 %: full speed
+        Assert.True(Speed(150) < Speed(200));        // 50 %: slower
+        Assert.True(Speed(0) < Speed(150));
+        Assert.True(Speed(0) >= rules.MinimumSpeed);
+    }
+
+    [Fact]
+    public async Task Telescopes_grade_the_search_by_their_name()
+    {
+        (GameClient client, _) = await JoinAsync("telescopeaudit");
+        using (client)
+        {
+            ClientSession session = Session(client);
+            OnServer(() =>
+            {
+                Assert.Equal(1, session.TelescopeLevel("IDName00004798"));
+                Assert.Equal(9, session.TelescopeLevel("IDName00004806"));
+                Assert.Equal(0, session.TelescopeLevel("IDName00000001"));
+                return 0;
+            });
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task A_storm_catches_the_ship_batters_hull_and_sail_and_blows_over()
+    {
+        (GameClient client, List<string> log) = await JoinAsync("stormaudit");
+        using (client)
+        {
+            ClientSession session = Session(client);
+            client.Say("/ship 1000001");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Self.MoveCount > 0, Wait), "not on the world map");
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+            (int hull0, int sail0) = OnServer(() => (session.ShipHull, session.ShipSail));
+
+            client.Say("/storm");
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "Dark clouds and lightning gather"), Wait), "no storm warning");
+            Assert.Equal(ClientSession.StormPhase.Gathering, OnServer(() => session.Storm));
+
+            client.Say("/storm now");
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "caught in a storm"), Wait), "not caught");
+            Assert.True(OnServer(() => session.InStorm));
+            int tick = OnServer(() => session.StormRule.TickSeconds);
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipHull < hull0 || session.ShipSail < sail0), TimeSpan.FromSeconds(tick + 4)),
+                "the storm did no damage");
+
+            client.Say("/storm off");
+            Assert.True(await client.PumpUntilAsync(() => !OnServer(() => session.InStorm), Wait), "the storm did not end");
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "storm off"), Wait), "no end message");
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task An_identifier_offers_and_pays_the_authentication_of_discovery_records()
+    {
+        (GameClient client, List<string> log) = await JoinAsync("authaudit");
+        using (client)
+        {
+            ClientSession session = Session(client);
+            client.Say("/go 1024001");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024001 && client.World.Self.MoveCount > 0, Wait), "not in Athens");
+            // the Adventurer Alliance Master of Athens (npcs.json 109, at 69, -49)
+            client.Say("/tp 68 -48");
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+            string record = OnServer(() => DiscoveryBook.For(session.Context.Settings).Items.First(pair => pair.Value == 2).Key);
+            Assert.True(OnServer(() => session.GiveItem(record, 1)));
+            int money0 = OnServer(() => session.Money);
+
+            client.Interact(109);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == ClientSession.AuthenticateDiscoveriesOption) == true, Wait),
+                "the identifier does not offer the authentication");
+            client.ChooseOption(109, ClientSession.AuthenticateDiscoveriesOption);
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "1 discovery record(s) authenticated"), Wait), "no authentication message with the record count");
+            Assert.Equal(money0 + 2000, OnServer(() => session.Money));
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task Leaving_the_world_map_in_a_storm_brings_the_coast_its_own_weather()
+    {
+        (GameClient client, _) = await JoinAsync("stormcoast");
+        using (client)
+        {
+            ClientSession session = Session(client);
+            client.Say("/ship 1000001");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Self.MoveCount > 0, Wait), "not on the world map");
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+            client.Say("/storm now");
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.InStorm) && client.World.SceneText("WeatherType") == "5", Wait), "no storm sky");
+            int fair = OnServer(() => session.Context.Settings.World.Weather);
+
+            // Sicily Beach (1508002), where the 2026-12-12 storm run came out washed white
+            client.Say("/go 1508002");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1508002, Wait), "did not reach Sicily Beach");
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(1500));
+            Assert.Equal(fair.ToString(System.Globalization.CultureInfo.InvariantCulture), client.World.SceneText("WeatherType"));
+            Assert.False(OnServer(() => session.InStorm));
+        }
+    }
+}

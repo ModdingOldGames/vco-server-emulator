@@ -1,0 +1,70 @@
+using VoyageCentury.Core.Sessions;
+
+namespace VoyageCentury.Core.Commands.Commands;
+
+/// <summary>
+/// The command words of the 0.70 Command window icons (resource/ini/window/fun.ini funN.command) that no other handler
+/// takes. Friend (fun2, enabled by 3DCO function 8) adds the selected player (0x16 of 0x10) to the friend list; AutoCannon
+/// (fun21) turns sea auto fire on the selection on or off; Resipiscence (fun31) is the priest's Confess. The rest belong to
+/// systems this server does not have (ground loot, message book, mentors, item mall, guild-war assistance, extortion of
+/// merchant ships, fencing stolen goods): they answer so that a click is never silent [server].
+/// </summary>
+public sealed class CommandWindowCommands : ITextCommand
+{
+    private static readonly Dictionary<string, string> Unavailable = new(StringComparer.Ordinal)
+    {
+        ["PickUp"] = "There is nothing here to pick up.",
+        ["recvleaveword"] = "Your message book is empty.",
+        ["OceanRob"] = "There is no merchant ship here to extort.",
+        ["disposal"] = "You carry no stolen goods.",
+        ["Division"] = "Masters and apprentices are not available on this server.",
+        ["Prentice"] = "Masters and apprentices are not available on this server.",
+        ["getteacher"] = "Masters and apprentices are not available on this server.",
+        ["Store"] = "The item mall is not available on this server.",
+        ["AskAssistWar"] = "Guild war assistance is not available on this server.",
+        ["ListAssist"] = "Guild war assistance is not available on this server.",
+        ["PortBrowser"] = "The port list is not available on this server.",
+        ["AutoPath"] = "Use Find NPC (Ctrl+J) to walk to a person.",
+        ["War"] = "There is no war to report.",
+        ["AutoAim"] = "Automatic aiming is not available on this server.",
+    };
+
+    public IEnumerable<string> Names => Unavailable.Keys.Concat(["Friend", "AutoCannon", "Resipiscence"]);
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        switch (words[0])
+        {
+            case "Friend":
+            {
+                ClientSession? target = session.CommandTargetPlayer();
+                if (target == null || target == session)
+                {
+                    session.SystemMessage("Select the player you want to make friends with first.");
+                    return true;
+                }
+                if (session.Character.Friends.Any(name => name.Equals(target.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    session.SystemMessage($"{target.Name} is already your friend.");
+                    return true;
+                }
+                session.Character.Friends.Add(target.Name);
+                VoyageCentury.Core.Population.BotPopulation.Find(session.Context)?.Befriend(target.Name);
+                session.Character.Blacklist.Remove(target.Name);
+                session.Save();
+                session.SendSocialTables();
+                session.SystemMessage($"{target.Name} is now on your friend list.");
+                session.RefreshSelectionFunctions();
+                return true;
+            }
+            case "AutoCannon":
+                session.SetSeaAutoFire(words.Length < 2 || words[1] != "0");
+                return true;
+            case "Resipiscence":
+                return new PvpCommands().Execute(session, ["Confess"]);
+            default:
+                session.SystemMessage(Unavailable[words[0]]);
+                return true;
+        }
+    }
+}

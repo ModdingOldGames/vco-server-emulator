@@ -11,6 +11,12 @@ public sealed class QuestProgress
     public int Id { get; set; }
     public int Count { get; set; }
     public string Date { get; set; } = "";
+    /// <summary>Kills per target of a quest with several (QuestDefinition.Targets), by target name.</summary>
+    public Dictionary<string, int>? Counts { get; set; }
+    /// <summary>Carrying quests (EconomyRules.PartialQuestDelivery): goods handed in so far.</summary>
+    public int Delivered { get; set; }
+    /// <summary>Completed entries: when (Unix seconds), for quests with a cooldown (daily / 8-hour quests); 0 = unknown.</summary>
+    public long At { get; set; }
 }
 
 public sealed class PetRecord
@@ -35,6 +41,8 @@ public sealed partial class CharacterRecord
     public int GamePoints { get; set; }
     public SortedSet<string> AdvancedSkills { get; set; } = [];
     public List<UniqueSkillEntry> UniqueSkills { get; set; } = [];
+    /// <summary>Drawings and recipe books learned (right-click in the bag): the recipes they teach show in the Compose window.</summary>
+    public SortedSet<string> Drawings { get; set; } = [];
     public List<QuestProgress> Quests { get; set; } = [];
     public List<QuestProgress> CompletedQuests { get; set; } = [];
     public PetRecord? Pet { get; set; }

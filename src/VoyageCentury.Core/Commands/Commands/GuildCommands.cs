@@ -75,6 +75,44 @@ public sealed class GuildCommands : ITextCommand
     private static string Rest(string[] words, int start) => string.Join(' ', words.Skip(start));
 }
 
+/// <summary>
+/// Guild wars and port sieges (docs/pvp.md). Server-defined words, as the beta's own guild-battle commands
+/// (ChangeConsWarState, BeforeConsBid) carry arguments nobody has traced: GuildWar &lt;guild&gt; (= ConsRelationCmd 3),
+/// SiegeDeclare &lt;port&gt;, SiegeInfo, SiegeStart &lt;port&gt; (GM: start a declared siege now). Slash aliases: /guildwar,
+/// /siege, /sieges, /siegestart.
+/// </summary>
+public sealed class SiegeCommands : ITextCommand
+{
+    public IEnumerable<string> Names => ["GuildWar", "SiegeDeclare", "SiegeInfo", "SiegeStart"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        string rest = string.Join(' ', words.Skip(1));
+        switch (words[0])
+        {
+            case "GuildWar" when rest.Length > 0:
+                GuildDirectory.Relate(session, GuildRelationCommand.War, rest);
+                return true;
+            case "SiegeDeclare" when rest.Length > 0:
+            {
+                // "SiegeDeclare <port> [bid]": a trailing number is the bid (war reserve) from the guild fund.
+                long bid = words.Length > 2 && long.TryParse(words[^1], out long amount) ? amount : 0;
+                string port = bid > 0 ? string.Join(' ', words.Skip(1).SkipLast(1)) : rest;
+                SiegeDirectory.Of(session.Context).Declare(session, port, bid);
+                return true;
+            }
+            case "SiegeInfo":
+                SiegeDirectory.Of(session.Context).Report(session);
+                return true;
+            case "SiegeStart" when rest.Length > 0:
+                SiegeDirectory.Of(session.Context).StartNow(session, rest);
+                return true;
+            default:
+                return false;
+        }
+    }
+}
+
 public sealed class GuildChatCommand : ITextCommand
 {
     public IEnumerable<string> Names => ["c6", "c7", "c8", "c9"];

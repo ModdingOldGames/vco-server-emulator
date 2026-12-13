@@ -26,7 +26,9 @@ public sealed class CommandRouter
         "StatueSetMessage", "TakeUp", "TeamInvite", "TeamObj", "TransferConsProffer", "Unlay", "UseTo",
         "UseToBoxItem", "UseUniqueSkill", "WarCitySetting",
         "ChangePetName", "NoviceToNext", "PetCmd", "PetSkill", "ShowRewardInfo", "RecvSM", "RepairShip", "RenameShip", "ChangeShip", "NextAmmo",
-        "ConsQuit", "ConsDismiss", "CloseConsApply", "ProcessConsApply", "ChangeConsWarState", "BeforeConsBid",
+        "ConsQuit", "ConsDismiss", "HandTo", "Chuck", "CloseConsApply", "ProcessConsApply", "ChangeConsWarState", "BeforeConsBid",
+        // the offshore window dlgExitOffing (UILogic_Main [RE])
+        "GoPort", "LeaveGroup",
     ];
 
     private readonly Dictionary<string, ITextCommand> _commands = [];
@@ -78,7 +80,19 @@ public sealed class CommandRouter
             .Add(new LeaveGroupCommand())
             .Add(new GuildCommands())
             .Add(new GuildChatCommand())
-            .Add(new FleetCommands());
+            .Add(new FleetCommands())
+            .Add(new EventCommands())
+            .Add(new PvpCommands())
+            .Add(new SiegeCommands())
+            .Add(new HandToCommand())
+            .Add(new DiscoveryCommands())
+            .Add(new SeaCommands())
+            .Add(new Content070Commands())
+            .Add(new V070QueryCommands())
+            .Add(new BuffTableCommand())
+            .Add(new Systems070Commands())
+            .Add(new CommandWindowCommands())
+            .Add(new MarketCommands());
 
     public bool Knows(string name) => ClientCommands.Contains(name);
 
@@ -89,5 +103,9 @@ public sealed class CommandRouter
     public bool Execute(ClientSession session, string[] words)
         => _commands.TryGetValue(words[0], out ITextCommand? command) && command.Execute(session, words);
 
-    public void Slash(ClientSession session, string[] words) => _slash.Execute(session, words, this);
+    public void Slash(ClientSession session, string[] words)
+    {
+        if (SeaCommands.Slash(session, words) || GmErrandCommands.Slash(session, words)) return;
+        _slash.Execute(session, words, this);
+    }
 }

@@ -21,15 +21,119 @@ public sealed class WorldSettings
     public float ShipSpeed { get; set; } = 14.0f;
     public int ShipModel { get; set; } = 2011001;
     public int StartMoney { get; set; } = 1000;
+    /// <summary>Respawn of land monsters without their own generated RespawnSeconds (hand-made or older data).</summary>
     public int RespawnSeconds { get; set; } = 30;
     public int Hour { get; set; } = 12;
     public int Weather { get; set; } = 3;
+
+    /// <summary>Land collision: moves are validated against the scene's walk patch (the water mesh at sea) and routed
+    /// around land (see ClientSession.Navigation). Off only for debugging.</summary>
+    public bool Collision { get; set; } = true;
+
+    /// <summary>Ships sail manoeuvres: the bow swings at the ship's rate of turn, she moves along her bow (arcs between the
+    /// legs of a route), gathers and loses way (ShipManeuver, docs/protocol.md "Ship movement"). Off: straight legs.</summary>
+    public bool ShipManoeuvres { get; set; } = true;
+
+    /// <summary>Seconds a ship takes from rest to (95% of) full speed: speed approaches the ordered speed exponentially
+    /// (per-axis inertia, docs/sea-and-sky.md "Ship inertia").</summary>
+    public float ShipAccelerationSeconds { get; set; } = 4f;
+
+    /// <summary>Seconds a ship's way takes to die away (to 5%) with the sails let fly; the braking distance is speed x this / 3.</summary>
+    public float ShipDecelerationSeconds { get; set; } = 3f;
+
+    /// <summary>Seconds the bow takes to reach (95% of) the rate of turn once the helm is put over.</summary>
+    public float ShipTurnAccelerationSeconds { get; set; } = 1.2f;
+
+    /// <summary>Seconds the bow's swing takes to die away once the helm is centred.</summary>
+    public float ShipTurnDecelerationSeconds { get; set; } = 0.9f;
+
+    /// <summary>Cannon balls fly a ballistic arc that land stops: a broadside whose arc meets the collision mesh of the
+    /// scene's visible geometry (islands, piers, forts) is not fired (SeaWorld.CannonPathClear).</summary>
+    public bool CannonLineOfSight { get; set; } = true;
+
+    /// <summary>Rate of turn multiplier on the world map (open ocean 1000xxx), which is drawn at about 1/22 of the port scale
+    /// with the same speeds: the port rate would sail circles many map miles wide.</summary>
+    public float OceanTurnScale { get; set; } = 6f;
+}
+
+/// <summary>
+/// The optional local-model voice for bot chat (docs/bots.md "Local model option"). OFF by default. Only an OpenAI-compatible
+/// chat endpoint on this machine is accepted (localhost, 127.0.0.1, ::1); anything else is refused at start with a log line.
+/// </summary>
+public sealed class LocalModelSettings
+{
+    public bool Enabled { get; set; }
+    /// <summary>OpenAI-compatible chat completions URL (Ollama: http://127.0.0.1:11434/v1/chat/completions; LM Studio: port 1234).</summary>
+    public string Endpoint { get; set; } = "http://127.0.0.1:11434/v1/chat/completions";
+    /// <summary>Model name as the local server knows it (e.g. "llama3.2:3b").</summary>
+    public string Model { get; set; } = "";
+    /// <summary>How long a bot waits for the model before it says its template line.</summary>
+    public int TimeoutMs { get; set; } = 2500;
+    public int MaxTokens { get; set; } = 40;
+    public double Temperature { get; set; } = 0.8;
+    /// <summary>Requests in flight at once; a bot that finds them all busy says its template line.</summary>
+    public int MaxConcurrent { get; set; } = 2;
 }
 
 public sealed class BotSettings
 {
+    /// <summary>Optional local-model voice for full bots' chat (off by default).</summary>
+    public LocalModelSettings LocalModel { get; set; } = new();
+
+    /// <summary>Server-side BotDirector bots (raw-packet bots inside the server process).</summary>
     public bool Enabled { get; set; }
     public int Count { get; set; } = 3;
+
+    /// <summary>
+    /// Headless-client bots (OpenVCO.Bots): an account whose name starts with <see cref="AccountPrefix"/> gets a ready
+    /// character on its first login, so bots need no manual registration or character creation.
+    /// </summary>
+    public bool AutoProvision { get; set; } = true;
+    public string AccountPrefix { get; set; } = "ovbot";
+
+    /// <summary>
+    /// Optional character names for provisioned bot accounts (account name -> character name, e.g. "ovbot01": "Marco").
+    /// Accounts without an entry get a character named after the account. The playerbot host fills this from its personas.
+    /// </summary>
+    public Dictionary<string, string> CharacterNames { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+/// <summary>
+/// Headless-client playerbots (OpenVCO.Bots personas) that the console host runs in-process over loopback
+/// (VoyageCentury.Server, option --playerbots N). Independent of the BotDirector (<see cref="BotSettings.Enabled"/>).
+/// </summary>
+public sealed class PlayerBotSettings
+{
+    /// <summary>Number of playerbots (0 = none). Accounts are Bots.AccountPrefix + FirstIndex.., auto-provisioned.</summary>
+    public int Count { get; set; }
+
+    /// <summary>Persona keys used in turn (grinder, trader, crafter, gatherer, socialite, pirate, adventurer); empty = all.</summary>
+    public List<string> Personas { get; set; } = [];
+
+    public int FirstIndex { get; set; } = 1;
+
+    /// <summary>Use the client install's walk patches and PATH grids for land navigation.</summary>
+    public bool Navigation { get; set; } = true;
+
+    /// <summary>Delay between bot logins in milliseconds.</summary>
+    public int StaggerMilliseconds { get; set; } = 400;
+
+    /// <summary>Write the bots' decisions to the log at Info (otherwise Debug).</summary>
+    public bool Verbose { get; set; }
+
+    /// <summary>Lets pirate-persona bots attack player ships at sea where the PK rules allow (off by default).</summary>
+    public bool AttackPlayers { get; set; }
+}
+
+/// <summary>Character packs (alternative player models the OpenVCO client loads from separate downloads, docs/models.md section 9).</summary>
+public sealed class CharacterModelSettings
+{
+    /// <summary>Pack ids female bots may wear (the ids of the packs' model.json). The server ships no pack, so the default is
+    /// empty: bots keep the native look.</summary>
+    public List<string> Bots { get; set; } = [];
+
+    /// <summary>Share of new female bots that wear one of &lt;see cref="Bots"/&gt; (0..1); the rest keep the native look.</summary>
+    public double BotShare { get; set; } = 0.5;
 }
 
 public sealed class EmulatorSettings
@@ -40,12 +144,48 @@ public sealed class EmulatorSettings
     public int ListPort { get; set; } = 3000;
     public int GamePort { get; set; } = 3001;
     public string ClientPath { get; set; } = "..\\voyage";
+
+    /// <summary>
+    /// Original client build the content is served for: "0.70" (Sept 2009, primary target) or "1.21" (2007 beta).
+    /// Empty or "auto" = detected from <see cref="ClientPath"/> (OpenVCO.Formats.ClientVersion), else 0.70. Selects
+    /// data/game/generated (0.70) or data/game/generated-121 (1.21).
+    /// </summary>
+    public string ClientVersion { get; set; } = "auto";
+
+    /// <summary>
+    /// Accept the Bounty Bay Online 1.9 client (Snail's commercial continuation, same engine) as a reference renderer:
+    /// its 0x16 login is routed like 0x00 and the session is marked &lt;see cref="ProtocolVersion.Bbo19"/&gt;. Off by default;
+    /// see docs/bbo-1.9.md for how far it gets and how to run it without it reaching Snail's servers.
+    /// </summary>
+    public bool AcceptBbo19 { get; set; }
+
+    /// <summary>The configured or detected client version ("0.70" or "1.21").</summary>
+    [JsonIgnore]
+    public string EffectiveClientVersion =>
+        OpenVCO.Formats.ClientVersion.Parse(ClientVersion)
+        ?? OpenVCO.Formats.ClientVersion.Detect(Root.Length > 0 ? Path.GetFullPath(Path.Combine(Root, ClientPath)) : ClientPath)
+        ?? OpenVCO.Formats.ClientVersion.Default;
+
     public LoggingSettings Logging { get; set; } = new();
     public WorldSettings World { get; set; } = new();
     public BotSettings Bots { get; set; } = new();
+    public PlayerBotSettings PlayerBots { get; set; } = new();
+    public SeaCombatSettings SeaCombat { get; set; } = new();
+    /// <summary>The living population of persistent bot characters (docs/bots.md "Population").</summary>
+    public VoyageCentury.Core.Population.PopulationSettings Population { get; set; } = new();
+    /// <summary>Character packs bots may wear (docs/models.md section 9).</summary>
+    public CharacterModelSettings CharacterModels { get; set; } = new();
+
+    /// <summary>Account store (relative to <see cref="Root"/> unless absolute).</summary>
+    public string AccountsFile { get; set; } = "data\\accounts.json";
+
+    /// <summary>Old tools/characters.json imported into the first account that logs in.</summary>
+    public string LegacyCharactersFile { get; set; } = "..\\tools\\characters.json";
+
+    public string GuildsFile { get; set; } = "data\\guilds.json";
 
     [JsonIgnore]
-    public string Root { get; private set; } = "";
+    public string Root { get; set; } = "";
 
     [JsonIgnore]
     public string ResourcePath => Path.GetFullPath(Path.Combine(Root, ClientPath, "resource"));
@@ -60,14 +200,22 @@ public sealed class EmulatorSettings
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static EmulatorSettings Load()
+    public static EmulatorSettings Load() => Load(null, null);
+
+    /// <summary>
+    /// Loads settings. root: folder holding config/ and data/ (default: searched upwards from the working and program
+    /// folders). configPath: JSON file (default: VCO_CONFIG, else root/config/emulator.json). VCO_CLIENT_PATH overrides ClientPath.
+    /// </summary>
+    public static EmulatorSettings Load(string? root, string? configPath)
     {
-        string root = FindRoot();
-        string path = Environment.GetEnvironmentVariable("VCO_CONFIG") ?? Path.Combine(root, "config", "emulator.json");
+        root ??= FindRoot();
+        string path = configPath ?? Environment.GetEnvironmentVariable("VCO_CONFIG") ?? Path.Combine(root, "config", "emulator.json");
         EmulatorSettings settings = File.Exists(path)
             ? JsonSerializer.Deserialize<EmulatorSettings>(File.ReadAllText(path), Json) ?? new EmulatorSettings()
             : new EmulatorSettings();
         settings.Root = root;
+        string? clientPath = Environment.GetEnvironmentVariable("VCO_CLIENT_PATH");
+        if (!string.IsNullOrWhiteSpace(clientPath)) settings.ClientPath = clientPath;
         return settings;
     }
 
@@ -83,4 +231,25 @@ public sealed class EmulatorSettings
         }
         return Directory.GetCurrentDirectory();
     }
+}
+
+/// <summary>NPC sea combat switches (tuning lives in data/game/seacombat.json; docs/sea-combat.md).</summary>
+public sealed class SeaCombatSettings
+{
+    /// <summary>NPC ships with an "Ai" sail: patrol, hunt, chase, manoeuvre, ram, board, flee, return home.</summary>
+    public bool Ai { get; set; } = true;
+
+    /// <summary>Random pirate encounters on the high seas and in offshore scenes.</summary>
+    public bool Encounters { get; set; } = true;
+
+    /// <summary>Sea instances (pirate waters with fleets, elites and a boss).</summary>
+    public bool Instances { get; set; } = true;
+
+    /// <summary>Captains below an instance's Sea Battle level are turned back at its edge.</summary>
+    public bool EnforceInstanceLevels { get; set; } = true;
+
+    /// <summary>Structured "SeaEvent" script lines (docs/protocol.md section 10) next to the English text lines, so a client
+    /// need not parse the text. The beta is assumed to drop script verbs it does not know (not verified by RE): switch off
+    /// if an original client misbehaves.</summary>
+    public bool Events { get; set; } = true;
 }

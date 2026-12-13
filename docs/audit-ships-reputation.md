@@ -1,0 +1,91 @@
+# Audit: ships (buying, docking, rebuilding) and reputation / noble titles
+
+Audit of OpenVCO against Voyage Century Online 0.70 (IGG, 2007-09), December 2026. The evidence is the 0.70 install's data
+files (resource/ini, resource/UI), the era web sources already used by data/game (IGG 2008-2009 guides, 17173 / Tristan
+2007, the sfvc and swichblade rebuild tables, woniu ship classes), and the research tables under data/research.
+Numbers that no source gives are marked **estimate**.
+
+## A. Ships
+
+### What 0.70 does
+
+| Topic | 0.70 behaviour | Evidence |
+| --- | --- | --- |
+| Shipyard sales | The shipwright sells the beginner ship only; better hulls come from rebuilding | UITEXT40, 2007 FAQ, IGG 2008 city pages |
+| Buy dialogue | dlgBuyShipAsk: price question, name (16 letters, UITEXT41), "Change the new ship to flagship?" (UITEXT42) | DlgBuyShipAsk.xml, formatstring [BuyShip] |
+| Selling a ship | There is no ship sale or trade-in in 0.70 (no NPC menu entry, no window, no formatstring) | npc_menu/*.ini, NpcMenuStr.ini |
+| Dock | The Docker (gnnpc001.ini -40001 "Dock", NpcTxt00000028) keeps the other ships; dlgDock shows "Current Ship" and the docked ships, "Take out Ship"; a ship is taken out in the port where she was left | DlgDock.xml, NpcTxt00000009, formatstring [shipplace] "X is located at Y" |
+| Rebuild | dlgShipRebuild: class radios Battle / Merchant / Adventure, 3D model (current / after), up to five ships, "Requirement for reconstruction", "Rebuild Effect" | DlgShipRebuild.xml |
+| Rebuild requirement | Silver, timber and metal of three levels, the mast and helm of the new level, Voyage (and Eloquence / Sea Battle) skill, and the ship attribute of the new ship's class: Structure (merchant), Maneuverability (adventure), Military Equipment (warship) | IGG aid=1073/1074 (2009), 17173 / Tristan 2007 |
+| Rebuild ports | Levels 1: Athens, Beirut, Alexander, Istanbul (and any yard for level 1); 2 Genoa; 3-4 Algiers; 5-6 Seville; 7-8 Hamburg, Tortue; 9 Muscat, Seoul, Tortue; 10 Beijing, Seoul, Zhigu, Tortue, Ulleung, Jejudo | sfvc table, swichblade levels by port, igg-site ship_rebuild |
+| Fleet size | Up to four ships | FleetRules.FleetMax (era guides) |
+| Figurehead | Separate window dlgShipDecorate (figurehead upgrade) | dlgShipDecorate.xml |
+
+### What OpenVCO did and what changed
+
+| # | Finding | Fix |
+| --- | --- | --- |
+| A1 | The shipyard sold every hull up to the port's tier at **estimated** prices. | ships.json Rules.SoldTiers = [0]: only the beginner ship is offered (ShipsSoldHere). The beginner ship costs 1000 (was 800). |
+| A2 | The rebuild check passed when **any** of the three ship attributes reached the level. | ClientSession.RebuildAttribute: the attribute of the target class is checked (Structure / Maneuverability / Military Equipment), and the refusal names it. |
+| A3 | Rebuild ports were missing Tortue, Zhigu, Ulleung and Jejudo, and "Alexandria" did not match the yard's place name "Alexander". | ships.json Rebuilds.Cities updated. |
+| A4 | Every bought ship was docked in "Athens" (FleetRules.Port), and a docked ship could be taken out in any port. | Bought ships and the old flagship are docked in this port (HerePort: the shipyard's place, else the market's). ChangeShip refuses a ship docked elsewhere: "X is located at Y". Ships of old saves without a port can be taken out anywhere. |
+| A5 | The Docker had no dock option; only the shipyard's fleet menu opened the dock. | Talk(): NPCs with the Sail action get "Dock" (FleetOption.DockerDock 246), which opens the dock with the 0.70 Docker text. |
+| A6 | The client had no dock window: view 19 fell into the shop window. | Client DockPanel (dlgDock.xml): current ship, two docked rows with scroll, location line, Take out Ship -> ChangeShip. |
+| A7 | The client had no rebuild window: ShowRebuildShip and view 28 reached nobody. | Client RebuildPanel (dlgShipRebuild.xml): class radios, 3D preview of current / new hull (ShipDoll with a model override), five ship slots, requirement list, effect line, Rebuild -> RebuildShip. The server now also sends RebuildShipNeed (one token per requirement, "+" met / "-" missing) and ShipModel on the view-28 items. |
+| A8 | The dye option sent ShowShipDye, a beta window no client opens. | The colour lists go to the shipyard dialogue (ShowDyeChoices); ClientSession.SendDyeTables switches the old script back on. |
+| A9 | Bots never rebuilt: the population still bought hulls the shipyards no longer sell, and the playing bots never touched a ship. | ShipRebuildRules holds the rebuild rules for both. The population's captains rebuild under them towards the class of their role (docs/bots.md "Ship"): ship attribute experience as a player's flagship, silver set aside, materials bought, crafted or gathered and kept, a voyage to a rebuild port. Playing bots have a Rebuild behaviour (the rebuild window, the supply list, the item tab). The supply list names the two materials as the 0.70 namelist does (Level 1 Timber, Pig Iron). BotShipRebuildTests. |
+
+### Checked and correct (code only)
+
+- Buying: the name is 1-16 Latin-1 letters, the price is paid at the shipyard and the siege tax is collected; the new ship
+  starts without cannons and with plain sail cloth.
+- Changing ships saves the old flagship's hull, sail, sail cloth, cannons and cannon kind, and loads the new one's; sailors
+  above the new ship's crew size are cut down.
+- The rebuild consumes silver, timber, metal and the mast and helm of the new level, and keeps the ship's name and
+  attribute experience.
+- Cannon and armour slots follow ships.json per class (CannonsPerSide; armour, two cannon, three assistant, figurehead
+  and ram cells on the Ship Property sheet).
+
+### Not fixed (open)
+
+- **Figurehead upgrade** (dlgShipDecorate): RebuildStatuary is still a stub.
+- **Pierage**: the dock view sends Pierage 0. 0.70 has the field, but no source gives a fee (**unknown**).
+- **ShipServiceCommands** still registers stub commands that FleetCommands overrides (dead code).
+- Rebuild silver per level and material counts come from the sfvc table; level 10's 45,000,000 silver is that table's
+  figure and has no second source.
+
+## B. Reputation and noble titles
+
+### How reputation is earned (server today)
+
+Quest rewards (task.ini reputation, ClientSession.Quests), discovery and treasure appraisal (ClientSession.Discovery),
+event turn-ins (ClientSession.Events) and PvP kills (3 % of the victim's reputation is destroyed, 5 % of the rest goes to
+the killer). Death costs Rule.Character.DeathReputationLossPercent. Amity comes from quest rewards.
+
+### Titles
+
+- Ranks 1-12 need 50 x R^4 reputation, 4 + 8R amity and a fee of 200 x R^4 silver (rules.json Nobility, the research
+  table sec3_nobility_ranks).
+- The city official grants the title of the city's faction: European, Japanese, Chinese, Korean or Pirate (FactionGroups).
+- The title goes to Character.Titles and is picked in the Society tab of the character window (TitleList table).
+
+| # | Finding | Fix |
+| --- | --- | --- |
+| B1 | The Japanese and Korean title ladders did not match the 0.70 namelist. | rules.json FactionTitles: Japanese Samurai ... Shogun, Tenno; Korean "Grand Guards" and "Bu Jiang". |
+| B2 | The official's texts were made up. | 0.70 NpcMenuStr: NpcTxt137 (no higher title), NpcTxt139 (not enough money), NpcTxt138 ("Congratulations on your new Title! You can select your new title from the Society tab on your character screen.", sent as an upgrade message). |
+
+### Not fixed (open)
+
+- **Amity is one number**, but 0.70 keeps amity per country. The title check uses the global value.
+- **Official NPCs**: 0.70 grants titles at six palace / court NPCs (ebooktask.ini); OpenVCO's generated Official stands
+  in about 40 cities.
+- **Title rewards**: no 0.70 source names a salary, item or access reward for a rank. The title is cosmetic plus the
+  reputation itself (**no reward implemented, none found**).
+- **Rank display**: the Society tab shows the rank number; the title name comes from the TitleList.
+
+## Tests
+
+tests/OpenVCO.Integration.Tests/ShipsReputationTests.cs covers the rebuild attribute per class, the 0.70 shipyard rules
+and title names, the beginner-only shipyard, docked ships staying in their port, and the official's 0.70 messages.
+ShipEquipmentTests (rebuild parts), Research2007Tests.Nobility_ranks and
+OriginalClientAuditTests.Shipyard_buy_window_backs_all_four_tabs still pass.

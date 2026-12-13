@@ -15,8 +15,44 @@ public sealed class MonsterState
     public float Z { get; set; }
     public bool Fled { get; set; }
     public ClientSession? Target { get; set; }
+
+    /// <summary>Where the monster faces (tenths of a degree, 0 = +Z, clockwise; the protocol's orient), -1 = as spawned (0).
+    /// Set when it turns to the one it fights (World.FaceTarget) or walks off (flees, returns).</summary>
+    public int Heading { get; set; } = -1;
     public long NextAttackAt { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
+
+    /// <summary>A stun proc: the monster does not strike until then (Environment.TickCount64).</summary>
+    public long StunnedUntil { get; set; }
+
+    /// <summary>Held by Wounding Shot: the monster cannot move (run off) until then (Environment.TickCount64).</summary>
+    public long HeldUntil { get; set; }
+
+    /// <summary>Boss tick (World.TickBosses): next add wave, next area attack, end of the running one (Environment.TickCount64).</summary>
+    public long NextWaveAt { get; set; }
+    public long NextAoeAt { get; set; }
+    public long AoeUntil { get; set; }
+    /// <summary>The storm being gathered: when it breaks (0 = none) and where it is centred.</summary>
+    public long AoeCastAt { get; set; }
+    public float AoeX { get; set; }
+    public float AoeZ { get; set; }
+    /// <summary>Next sleep of the boss's target (half a storm cycle after each storm).</summary>
+    public long NextSleepAt { get; set; }
+
+    /// <summary>Yellow-name owner: the player whose hit claimed the monster, until OwnedUntil (Environment.TickCount64); his
+    /// team shares the claim (World.ClaimedByOther).</summary>
+    public ClientSession? Owner { get; set; }
+    public long OwnedUntil { get; set; }
+
+    /// <summary>Counts deaths: a corpse removal or respawn scheduled for an older death does nothing.</summary>
+    public int Deaths { get; set; }
+
+    /// <summary>Kills that came back since the run began (RespawnLimit); Exhausted once the limit is used up.</summary>
+    public int Respawns { get; set; }
+    public bool Exhausted { get; set; }
+
+    /// <summary>The corpse of the last death is still on the ground (removed before the monster is raised again).</summary>
+    public bool CorpseShown { get; set; }
 
     public int WeakenedBy(string what)
         => Weakened.TryGetValue(what, out (int Percent, long Until) entry) && entry.Until > Environment.TickCount64 ? entry.Percent : 0;
@@ -41,18 +77,27 @@ public sealed class ServerContext
     public World World { get; }
 }
 
-public sealed class World
+public sealed partial class World
 {
     private readonly ServerContext _context;
     private readonly List<ClientSession> _sessions = [];
-    private readonly Dictionary<int, MonsterState> _monsters = [];
-    private int _nextObjectId = ProtocolConstants.FirstPlayerObjectId;
+    /// <summary>Monster states by (definition id, instance copy): copy 0 is the shared world, instance copies
+    /// (InstanceDirectory) get their own states, so each team fights its own population.</summary>
+    private readonly Dictionary<(int Id, int Copy), MonsterState> _monsters = [];
+    /// <summary>Players get object ids from here; ids below are content (hand-made NPCs and monsters &lt; 1000, generated
+    /// scene links 50000+, NPCs 20000+, monsters 100000+; see tools/OpenVCO.ContentGen).</summary>
+    public const int FirstSessionObjectId = 1_000_000;
+
+    private int _nextObjectId = FirstSessionObjectId;
     private long _tick;
     private int _hour = -1;
 
     public World(ServerContext context) => _context = context;
 
     public object Sync { get; } = new();
+
+    /// <summary>Port market pressure (supply and demand) shared by all players.</summary>
+    public MarketState Market { get; } = new();
 
     public IReadOnlyList<ClientSession> Sessions => _sessions;
 
@@ -67,44 +112,260 @@ public sealed class World
 
     public IEnumerable<ClientSession> InScene(int scene) => _sessions.Where(session => session.Scene == scene && session.InWorld).ToList();
 
-    public MonsterState Monster(MonsterDefinition definition)
+    /// <summary>Players in one copy of a scene (copy 0: the shared world).</summary>
+    public IEnumerable<ClientSession> InScene(int scene, int copy)
+        => _sessions.Where(session => session.Scene == scene && session.Copy == copy && session.InWorld).ToList();
+
+    public MonsterState Monster(MonsterDefinition definition, int copy = 0)
     {
-        if (!_monsters.TryGetValue(definition.Id, out MonsterState? state))
-            _monsters[definition.Id] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z };
+        if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? state))
+            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Dead = definition.SummonedBy.Length > 0 };
         return state;
     }
 
+    /// <summary>Forgets every monster state of an instance copy (the copy is reset or closed).</summary>
+    public void ForgetCopy(int copy)
+    {
+        if (copy == 0) return;
+        foreach ((int Id, int Copy) key in _monsters.Keys.Where(key => key.Copy == copy).ToList()) _monsters.Remove(key);
+        _rescues.Remove(copy);
+    }
+
+    /// <summary>Living monsters of one copy of a scene.</summary>
+    public int Alive(int scene, int copy)
+        => _context.Data.Monsters.Values.Count(m => m.Scene == scene && !Monster(m, copy).Dead);
+
     public void Provoke(MonsterDefinition definition, ClientSession attacker)
     {
-        MonsterState state = Monster(definition);
+        MonsterState state = Monster(definition, attacker.Copy);
         if (state.Dead || state.Fled) return;
         long now = Environment.TickCount64;
         if (state.Target == null) state.NextAttackAt = now + _context.Data.Rules.Combat.MonsterAttackMilliseconds / 2;
         state.Target ??= attacker;
+        if (now >= state.StunnedUntil) FaceTarget(definition, state, attacker.Copy);
+    }
+
+    /// <summary>Tenths of a degree a monster may be off the one it fights before it turns again [server]: small steps of a
+    /// player circling it are not sent every second.</summary>
+    public const int FaceToleranceTenths = 100;
+
+    /// <summary>Heading from (fromX, fromZ) to (x, z) in tenths of a degree (0 = +Z, clockwise), null on the same spot.</summary>
+    public static int? HeadingTo(float fromX, float fromZ, float x, float z)
+    {
+        float dx = x - fromX, dz = z - fromZ;
+        if (dx * dx + dz * dz <= 1e-6f) return null;
+        double tenths = Math.Atan2(dx, dz) * 1800.0 / Math.PI;
+        return (int)Math.Round(tenths < 0 ? tenths + 3600.0 : tenths) % 3600;
+    }
+
+    /// <summary>
+    /// The monster turns to face the player it fights: when it is provoked, and each tick while it holds him (so it keeps
+    /// facing a player who steps round it, and strikes towards him). The 0.70 client turns no one by itself on an attack clip
+    /// (GameProj DSceneMan::Network_Message hands 0x11/0x12 to the object, which only plays the clip): the heading comes from
+    /// the server, as a standing 0x2a placement, which the client swings to (OpenVCO: at 720 degrees a second). Sends nothing
+    /// when it already faces him within FaceToleranceTenths. True when it turned.
+    /// </summary>
+    public bool FaceTarget(MonsterDefinition definition, MonsterState state, int copy)
+    {
+        if (state.Dead || state.Target?.Mover is not { } mover) return false;
+        (float x, float z) = mover.Now();
+        if (HeadingTo(state.X, state.Z, x, z) is not { } heading) return false;
+        if (state.Heading >= 0)
+        {
+            int off = Math.Abs(heading - state.Heading) % 3600;
+            if (Math.Min(off, 3600 - off) < FaceToleranceTenths) return false;
+        }
+        state.Heading = heading;
+        byte[] turn = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, orient: heading);
+        foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(turn, "(monster turns)");
+        return true;
+    }
+
+    /// <summary>The heading a monster is shown with: towards the player it fights (a guardian or a boss's add that rises
+    /// with a target already faces him), else where it last turned.</summary>
+    public int HeadingOf(MonsterState state)
+    {
+        if (!state.Dead && state.Target?.Mover is { } mover)
+        {
+            (float x, float z) = mover.Now();
+            if (HeadingTo(state.X, state.Z, x, z) is { } heading) state.Heading = heading;
+        }
+        return Math.Max(0, state.Heading);
     }
 
     public GameTime Time => GameTime.Now(_context.Data.Rules.Clock);
 
-    public void ScheduleRespawn(MonsterDefinition definition)
+    /// <summary>Seconds before a killed open-world monster returns: its own generated timer (the gaps3 stopwatch rows, else tier
+    /// and level band), else the configured World.RespawnSeconds. The lower end of a range.</summary>
+    public int RespawnSeconds(MonsterDefinition definition)
+        => definition.RespawnSeconds > 0 ? definition.RespawnSeconds : _context.Settings.World.RespawnSeconds;
+
+    /// <summary>The respawn delay of one death: drawn between RespawnSeconds and RespawnMaxSeconds, then shortened by the players
+    /// in the scene (each beyond the first takes RespawnPercentPerExtraPlayer off, never below RespawnMinPercent).</summary>
+    public double RespawnDelaySeconds(MonsterDefinition definition, int players, Random? random = null)
     {
+        int low = RespawnSeconds(definition);
+        double seconds = definition.RespawnMaxSeconds > low ? low + (random ?? Random.Shared).NextDouble() * (definition.RespawnMaxSeconds - low) : low;
+        CombatRuleSet rules = _context.Data.Rules.Combat;
+        int percent = Math.Max(rules.RespawnMinPercent, 100 - rules.RespawnPercentPerExtraPlayer * Math.Max(0, players - 1));
+        return seconds * Math.Min(100, percent) / 100.0;
+    }
+
+    /// <summary>Seconds a corpse of this monster stays: its own CorpseSeconds, else the rule.</summary>
+    public int CorpseSeconds(MonsterDefinition definition)
+        => definition.CorpseSeconds > 0 ? definition.CorpseSeconds : Math.Max(0, _context.Data.Rules.Combat.CorpseSeconds);
+
+    /// <summary>
+    /// A monster died: its corpse stays CorpseSeconds (HP 0, Dead, the death clip and the die0 pose held), then it is removed;
+    /// an open-world monster returns after its respawn delay (instance copies keep their dead until the copy resets, except the
+    /// RespawnInCopies spots until their RespawnUntil monster falls; summoned adds never return; a RespawnLimit spot rests once
+    /// the limit is used up, until its scene has been empty for RespawnRunResetMinutes).
+    /// </summary>
+    public void ScheduleRespawn(MonsterDefinition definition, int copy = 0)
+    {
+        MonsterState state = Monster(definition, copy);
+        int death = ++state.Deaths;
+        int players = InScene(definition.Scene, copy).Count();
+        bool returns = definition.SummonedBy.Length == 0 && (copy == 0 || definition.RespawnInCopies) && !RespawnStopped(definition, copy);
+        if (returns && definition.RespawnLimit > 0 && state.Respawns >= definition.RespawnLimit)
+        {
+            state.Exhausted = true;
+            returns = false;
+        }
+        double delay = returns ? RespawnDelaySeconds(definition, players) : double.MaxValue;
+        int corpse = CorpseSeconds(definition);
+        double removeAt = Math.Min(corpse, delay);
+        if (removeAt <= 0) RemoveCorpse(definition, copy);
+        else
+        {
+            ShowCorpse(definition, copy);
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(removeAt));
+                lock (Sync)
+                    if (_monsters.TryGetValue((definition.Id, copy), out MonsterState? now) && now.Dead && now.Deaths == death) RemoveCorpse(definition, copy);
+            });
+        }
+        if (!returns) return;
         _ = Task.Run(async () =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(_context.Settings.World.RespawnSeconds));
+            await Task.Delay(TimeSpan.FromSeconds(delay));
             lock (Sync)
             {
-                MonsterState state = Monster(definition);
-                state.Hp = definition.Hp;
-                state.Dead = false;
-                state.Fled = false;
-                state.Target = null;
-                state.X = definition.X;
-                state.Z = definition.Z;
-                state.Weakened.Clear();
-                foreach (ClientSession session in InScene(definition.Scene))
-                    session.SendMonster(definition, "(monster returns)");
+                // The copy was reset or closed meanwhile, the spot was raised by something else, or its boss fell.
+                if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? now) || !now.Dead || now.Deaths != death) return;
+                if (copy != 0 && RespawnStopped(definition, copy)) return;
+                Respawn(definition, now, copy);
             }
             Log.Debug("World", $"{definition.Name} returned");
         });
+    }
+
+    /// <summary>True once the monster whose death stops this spot's returns (RespawnUntil: Harold VII) is dead in this copy.</summary>
+    private bool RespawnStopped(MonsterDefinition definition, int copy)
+        => definition.RespawnUntil.Length > 0 && _context.Data.Monsters.Values.Any(m => m.Scene == definition.Scene
+               && m.Name.Equals(definition.RespawnUntil, StringComparison.OrdinalIgnoreCase) && Monster(m, copy).Dead);
+
+    private void Respawn(MonsterDefinition definition, MonsterState state, int copy)
+    {
+        state.Hp = definition.Hp;
+        state.Dead = false;
+        state.Fled = false;
+        state.Target = null;
+        state.Owner = null;
+        state.OwnedUntil = 0;
+        state.X = definition.X;
+        state.Z = definition.Z;
+        state.Heading = -1;
+        state.Weakened.Clear();
+        state.Respawns++;
+        ClearCorpse(definition, copy);
+        foreach (ClientSession session in InScene(definition.Scene, copy))
+            session.SendMonster(definition, "(monster returns)");
+    }
+
+    /// <summary>Removes a corpse still on the ground before the monster is raised again (respawn, boss wave, event).</summary>
+    public void ClearCorpse(MonsterDefinition definition, int copy)
+    {
+        if (_monsters.TryGetValue((definition.Id, copy), out MonsterState? state) && state.CorpseShown) RemoveCorpse(definition, copy);
+    }
+
+    private void ShowCorpse(MonsterDefinition definition, int copy)
+    {
+        MonsterState state = Monster(definition, copy);
+        state.CorpseShown = true;
+        byte[] dead = ScenePackets.ObjectProperties(definition.Id, new PropertyBag { ["HP"] = 0, ["RatioHP"] = 0, ["Dead"] = 1 });
+        int deathClip = _context.Data.Actions.IndexOf("403"); // die0: the fall (0.70 .ani: crab 105-209)
+        foreach (ClientSession session in InScene(definition.Scene, copy))
+        {
+            session.Send(dead, "(corpse)");
+            if (deathClip >= 0) session.Send(ScenePackets.PlayAction(definition.Id, deathClip), "(death clip)");
+        }
+        // A 0x11 action plays once and the client returns to idle: the lying pose (death0, ActGroup code 101, the one-frame
+        // pose at the fall's last frame) is held through the action field of 0x2a PlaceObject once the clip is over, like the
+        // seated loop (ClientSession.HoldSitting).
+        int lying = _context.Data.Actions.IndexOf("101");
+        if (lying < 0) return;
+        int death = state.Deaths;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(CorpsePoseMilliseconds);
+            lock (Sync)
+            {
+                if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? now) || !now.Dead || now.Deaths != death) return;
+                byte[] pose = ScenePackets.PlaceObject(definition.Id, now.X, definition.Y, now.Z, action: lying, orient: Math.Max(0, now.Heading));
+                foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(pose, "(corpse pose)");
+            }
+        });
+    }
+
+    /// <summary>Length of the death clip before the lying pose is held [server].</summary>
+    public const int CorpsePoseMilliseconds = 1500;
+
+    private void RemoveCorpse(MonsterDefinition definition, int copy)
+    {
+        if (_monsters.TryGetValue((definition.Id, copy), out MonsterState? state)) state.CorpseShown = false;
+        foreach (ClientSession session in InScene(definition.Scene, copy))
+        {
+            session.Send(ScenePackets.RemoveObject(definition.Id), "(monster dies)");
+            session.ExpireSpoils(definition.Id, copy); // the spoils window's items of this corpse go with it
+        }
+    }
+
+    /// <summary>Spots whose RespawnLimit is used up return when their scene has had no players for RespawnRunResetMinutes.</summary>
+    private void TickExhausted()
+    {
+        long now = Environment.TickCount64;
+        var occupied = _sessions.Where(s => s.InWorld).Select(s => (s.Scene, s.Copy)).ToHashSet();
+        foreach ((int Scene, int Copy) key in occupied) _sceneSeen[key] = now;
+        long reset = _context.Data.Rules.Combat.RespawnRunResetMinutes * 60_000L;
+        foreach (((int id, int copy), MonsterState state) in _monsters)
+        {
+            if (!state.Exhausted || !_context.Data.Monsters.TryGetValue(id, out MonsterDefinition? definition)) continue;
+            if (now - _sceneSeen.GetValueOrDefault((definition.Scene, copy), 0) < reset) continue;
+            state.Exhausted = false;
+            if (state.Dead) Respawn(definition, state, copy);
+            state.Respawns = 0;
+        }
+    }
+
+    private readonly Dictionary<(int Scene, int Copy), long> _sceneSeen = [];
+
+    /// <summary>True when another player (not of the attacker's team) holds the yellow-name claim on this monster.</summary>
+    public bool ClaimedByOther(MonsterState state, ClientSession attacker)
+    {
+        ClientSession? owner = state.Owner;
+        if (owner == null || owner == attacker || Environment.TickCount64 >= state.OwnedUntil) return false;
+        if (!owner.InWorld || owner.Scene != attacker.Scene || owner.Copy != attacker.Copy) return false;
+        return attacker.Team == null || owner.Team != attacker.Team;
+    }
+
+    /// <summary>A hit by the claim holder (or a free hit) renews the claim for OwnershipSeconds.</summary>
+    public void Claim(MonsterState state, ClientSession attacker)
+    {
+        if (ClaimedByOther(state, attacker)) return;
+        state.Owner = attacker;
+        state.OwnedUntil = Environment.TickCount64 + _context.Data.Rules.Combat.OwnershipSeconds * 1000L;
     }
 
     public ClientSession? FindPlayer(string name)
@@ -126,6 +387,42 @@ public sealed class World
             {
             }
         }, cancellationToken);
+        _ = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(CombatTickMilliseconds));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(cancellationToken))
+                {
+                    lock (Sync) TickCombat();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }, cancellationToken);
+    }
+
+    /// <summary>Period of the land auto-attack clock (approach and swings at the weapon's pace).</summary>
+    public const int CombatTickMilliseconds = 250;
+
+    private void TickCombat()
+    {
+        foreach (ClientSession session in _sessions.ToList())
+        {
+            if (session.AutoAttackTarget == 0 && !session.Gathering && session.SeaAutoFireTarget == 0 && !session.FishingNetOut) continue;
+            try
+            {
+                session.TickAutoAttack();
+                session.TickAutoGather();
+                session.TickSeaAutoFire();
+                session.TickFishingNet();
+            }
+            catch (Exception exception)
+            {
+                Log.Error(session.Tag, exception);
+            }
+        }
     }
 
     private void Tick()
@@ -144,8 +441,41 @@ public sealed class World
         }
         TickClock();
         TickMonsters();
+        if (_tick % 5 == 0) TickExhausted();
+        try
+        {
+            TickBosses();
+            TickMayanRescue();
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Boss", exception);
+        }
+        try
+        {
+            SiegeDirectory.Of(_context).Tick();
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Siege", exception);
+        }
+        try
+        {
+            InstanceDirectory.Of(_context).Tick();
+            ArenaDirectory.Of(_context).Tick();
+            ColonyDirectory.Of(_context).Tick();
+            BoatRaceDirectory.Of(_context).Tick();
+            FarmDirectory.Of(_context).Tick();
+            FleetBattleDirectory.Of(_context).Tick();
+            EventDirectory.Of(_context).Tick();
+            if (_tick % 60 == 0) Systems070Directory.Of(_context).TickFleets();
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Instance", exception);
+        }
         if (_tick % Math.Max(1, _context.Data.Rules.Character.RegenerationSeconds) != 0) return;
-        foreach ((int id, MonsterState state) in _monsters)
+        foreach (((int id, int copy), MonsterState state) in _monsters)
         {
             MonsterDefinition definition = _context.Data.Monsters[id];
             if (state.Target is { } target && (!target.InWorld || target.Scene != definition.Scene)) state.Target = null;
@@ -156,8 +486,8 @@ public sealed class World
                 ["HP"] = state.Hp,
                 ["RatioHP"] = 100 * state.Hp / Math.Max(1, definition.Hp),
             });
-            foreach (ClientSession session in InScene(definition.Scene)) session.Send(update, "(monster recovers)");
-            if (state.Fled && state.Hp >= definition.Hp) Walk(definition, state, definition.X, definition.Z, fled: false);
+            foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(update, "(monster recovers)");
+            if (state.Fled && state.Hp >= definition.Hp) Walk(definition, state, definition.X, definition.Z, fled: false, copy);
         }
     }
 
@@ -175,31 +505,45 @@ public sealed class World
     {
         CombatRuleSet rules = _context.Data.Rules.Combat;
         long now = Environment.TickCount64;
-        foreach (IGrouping<int, ClientSession> scene in _sessions.Where(session => session.InWorld && !session.AtSea).GroupBy(session => session.Scene).ToList())
+        foreach (IGrouping<(int Scene, int Copy), ClientSession> scene in _sessions.Where(session => session.InWorld && !session.AtSea).GroupBy(session => (session.Scene, session.Copy)).ToList())
         {
             List<ClientSession> players = scene.Where(session => session.Hp > 0).ToList();
-            foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key))
+            int copy = scene.Key.Copy;
+            foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene))
             {
-                if (!definition.Aggressive && !_monsters.ContainsKey(definition.Id)) continue;
-                MonsterState state = Monster(definition);
+                if (!definition.Aggressive && !_monsters.ContainsKey((definition.Id, copy))) continue;
+                MonsterState state = Monster(definition, copy);
                 if (state.Dead) continue;
-                if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > rules.MonsterReach)) state.Target = null;
+                if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > rules.MonsterReach || !Reaches(definition, state, held))) state.Target = null;
                 if (state.Target == null && definition.Aggressive && !state.Fled)
                 {
-                    state.Target = players.Where(player => Apart(state, player) <= rules.AggroRadius).MinBy(player => Apart(state, player));
+                    List<ClientSession> near = players.Where(player => Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).ToList();
+                    state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player));
                     if (state.Target != null) state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
                 }
+                // AI target priority 血少 (2005 17173 table): in a fight the monster turns on the lowest-HP player in reach.
+                else if (state.Target != null && definition.TargetLowestHp && !state.Fled
+                         && players.Where(player => Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).MinBy(player => player.Hp) is { } weakest
+                         && weakest.Hp < state.Target.Hp)
+                    state.Target = weakest;
                 if (state.Target == null) continue;
-                if (definition.Flees && !state.Fled && 100 * state.Hp < definition.Hp * rules.FleeHpPercent)
+                if (definition.Flees && !state.Fled && now >= state.HeldUntil && 100 * state.Hp < definition.Hp * rules.FleeHpPercent)
                 {
                     (float x, float z) = state.Target.Mover!.Now();
                     float dx = state.X - x;
                     float dz = state.Z - z;
                     float length = MathF.Max(0.1f, MathF.Sqrt(dx * dx + dz * dz));
                     state.Target = null;
-                    Walk(definition, state, state.X + dx / length * rules.FleeDistance, state.Z + dz / length * rules.FleeDistance, fled: true);
+                    float fx = state.X + dx / length * rules.FleeDistance, fz = state.Z + dz / length * rules.FleeDistance;
+                    // never flee into a rock or a wall: stop at the last open ground on the way (the monsters' walk grid, which
+                    // also bounds the sea-level island scenes players walk unchecked)
+                    if (GroundOf(definition.Scene)?.Grid is { } grid && grid.IsWalkable(state.X, state.Z))
+                        (fx, fz) = grid.ClipToOpen(state.X, state.Z, fx, fz);
+                    Walk(definition, state, fx, fz, fled: true, copy);
                     continue;
                 }
+                // it keeps facing the one it fights (a stunned monster does not turn)
+                if (now >= state.StunnedUntil) FaceTarget(definition, state, copy);
                 if (now < state.NextAttackAt) continue;
                 state.NextAttackAt = now + Math.Max(500, rules.MonsterAttackMilliseconds);
                 try
@@ -214,13 +558,45 @@ public sealed class World
         }
     }
 
-    private void Walk(MonsterDefinition definition, MonsterState state, float x, float z, bool fled)
+    private void Walk(MonsterDefinition definition, MonsterState state, float x, float z, bool fled, int copy)
     {
-        byte[] move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, x, z, _context.Data.Rules.Combat.FleeSpeed);
-        foreach (ClientSession session in InScene(definition.Scene)) session.Send(move, fled ? "(monster flees)" : "(monster returns)");
+        if (HeadingTo(state.X, state.Z, x, z) is { } heading) state.Heading = heading;
+        int facing = Math.Max(0, state.Heading);
+        byte[] move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, x, z, _context.Data.Rules.Combat.FleeSpeed, orient: facing);
+        foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(move, fled ? "(monster flees)" : "(monster returns)");
         state.X = x;
         state.Z = z;
         state.Fled = fled;
+    }
+
+    /// <summary>The monsters' walk ground of a land scene (MonsterGround), null with collision off or without a walk patch.</summary>
+    private OpenVCO.Formats.Navigation.SpawnGround? GroundOf(int scene)
+        => _context.Settings.World.Collision ? MonsterGround.Of(_context.Settings, scene) : null;
+
+    /// <summary>Metres of detour round a small obstacle (a rock, a post) a monster still counts as reaching across.</summary>
+    public const float ReachDetour = 6f;
+
+    /// <summary>
+    /// Whether the monster can get at the player over the walk grid: a straight line on open ground, or a walk at most
+    /// <see cref="ReachDetour"/> longer round a rock. A player behind a wall, on a ledge or across a cliff is neither noticed
+    /// nor struck (monsters struck through walls and cliffs: placement audit, Dec 2026). True without ground data.
+    /// </summary>
+    public bool Reaches(MonsterDefinition definition, MonsterState state, ClientSession player)
+    {
+        if (player.Mover == null || GroundOf(definition.Scene) is not { } ground) return true;
+        (float x, float z) = player.Mover.Now();
+        return Reaches(ground, state.X, state.Z, x, z);
+    }
+
+    /// <summary><see cref="Reaches(MonsterDefinition, MonsterState, ClientSession)"/> between two points of a scene's ground.</summary>
+    public static bool Reaches(OpenVCO.Formats.Navigation.SpawnGround ground, float fromX, float fromZ, float toX, float toZ)
+    {
+        OpenVCO.Formats.Navigation.NavGrid grid = ground.Grid;
+        // a point off the grid (a GM teleport, a spot the grid does not know): no judgement
+        if (!grid.IsWalkable(fromX, fromZ) || !grid.IsWalkable(toX, toZ)) return true;
+        if (grid.LineOfSight(fromX, fromZ, toX, toZ)) return true;
+        float straight = MathF.Sqrt((fromX - toX) * (fromX - toX) + (fromZ - toZ) * (fromZ - toZ));
+        return ground.WalkDistance(fromX, fromZ, toX, toZ, straight + ReachDetour) is float walk && walk <= straight + ReachDetour;
     }
 
     private static float Apart(MonsterState state, ClientSession session)

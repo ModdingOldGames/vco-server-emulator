@@ -1,0 +1,111 @@
+{
+  "Note": "Written by tools/analysis/land_monster_hp_fit_gaps3.py --write; see docs/content-sources.md 'Gaps 3 import'. Do not edit by hand.",
+  "Model": "ln HP = sum of Terms (LnLevel1 = ln(level+1) with the level clamped to LevelMax, LnLevel1Sq/Cube its powers, LnAtk = ln Atk, LnDef1 = ln(Def+1)); bosses + MiniBoss; open-world land monsters the 2005 17173 table does not list",
+  "Chosen": "quadratic ln level",
+  "Terms": {
+    "Intercept": 3.11585,
+    "LnLevel1": -0.6705,
+    "LnLevel1Sq": 0.40381
+  },
+  "MiniBoss": 1.3489,
+  "AreaBoss": 2.0533,
+  "LevelMax": 120,
+  "LevelMaxNote": "fitted on levels 0-98; the curve rises monotonically from level 2 and is extrapolated to the 0.70 cap 120",
+  "BossFactor": 3.853,
+  "AreaBossFactor": 7.793,
+  "FitRange": {
+    "AttackMin": 1,
+    "AttackMax": 435,
+    "DefenceMin": 0,
+    "DefenceMax": 154
+  },
+  "Points": 136,
+  "RmseLn": 0.1775,
+  "MedianPercent": 9.4,
+  "MaxPercent": 125.5,
+  "LooRmseLn": 0.1904,
+  "LooMedianPercent": 9.5,
+  "LooMaxPercent": 158.6,
+  "Candidates": {
+    "log-linear atk+def": {
+      "RmseLn": 0.2468,
+      "LooRmseLn": 0.2664,
+      "LooMedianPercent": 19.9,
+      "LooMaxPercent": 149.7
+    },
+    "log-linear level": {
+      "RmseLn": 0.6512,
+      "LooRmseLn": 0.6824,
+      "LooMedianPercent": 45.2,
+      "LooMaxPercent": 268.7
+    },
+    "log-linear level+atk+def": {
+      "RmseLn": 0.2456,
+      "LooRmseLn": 0.2683,
+      "LooMedianPercent": 20.3,
+      "LooMaxPercent": 147.6
+    },
+    "quadratic ln level": {
+      "RmseLn": 0.1775,
+      "LooRmseLn": 0.1904,
+      "LooMedianPercent": 9.5,
+      "LooMaxPercent": 158.6
+    },
+    "atk+def+ln level squared": {
+      "RmseLn": 0.2237,
+      "LooRmseLn": 0.2488,
+      "LooMedianPercent": 13.8,
+      "LooMaxPercent": 119.4
+    },
+    "quadratic ln level+atk+def": {
+      "RmseLn": 0.1711,
+      "LooRmseLn": 0.2073,
+      "LooMedianPercent": 11.3,
+      "LooMaxPercent": 210.9
+    },
+    "cubic ln level": {
+      "RmseLn": 0.1736,
+      "LooRmseLn": 0.1926,
+      "LooMedianPercent": 9.9,
+      "LooMaxPercent": 147.7
+    }
+  },
+  "KillExp": {
+    "Normal": {
+      "0": 196,
+      "1": 330,
+      "10": 504,
+      "15": 1106,
+      "20": 1472,
+      "23": 2256,
+      "26": 2549,
+      "29": 2842,
+      "32": 3920,
+      "35": 4286,
+      "38": 4653,
+      "41": 6024,
+      "44": 6464,
+      "47": 6905,
+      "50": 7345,
+      "53": 9074,
+      "56": 9560,
+      "59": 10043,
+      "62": 12014,
+      "65": 12523,
+      "68": 13026,
+      "71": 15213,
+      "74": 15766,
+      "77": 16312,
+      "80": 16852,
+      "83": 19317,
+      "86": 19903,
+      "89": 20483,
+      "92": 23162,
+      "95": 23785,
+      "98": 24401
+    },
+    "MiniBossFactor": 5.0,
+    "AreaBossFactor": 7.5,
+    "Note": "normal-mob kill EXP per level of the 2005 17173 table; unlisted levels interpolate linearly, past the last level the last slope continues"
+  }
+}

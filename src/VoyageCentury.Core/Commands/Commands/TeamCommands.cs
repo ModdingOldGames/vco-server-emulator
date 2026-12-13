@@ -25,6 +25,12 @@ public sealed class TeamCommands : ITextCommand
             case TeamDirectory.RequestKind when words.Length == 2 && words[1] is "0" or "1":
                 TeamDirectory.Answer(session, words[1] == "1");
                 return true;
+            case TeamDirectory.RequestKind when words.Length == 1:
+                // the 0.70 Command window's Make Team icon (fun.ini fun0 "Team", enabled by 3DCO function 9) sends the bare
+                // word with the selected player at 0x16
+                if (session.CommandTargetPlayer() is { } target) TeamDirectory.Invite(session, target.Name);
+                else session.SystemMessage("Select the player you want to team up with first.");
+                return true;
             default:
                 return false;
         }

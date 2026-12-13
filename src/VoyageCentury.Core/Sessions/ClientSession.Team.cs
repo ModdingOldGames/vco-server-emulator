@@ -24,7 +24,8 @@ public sealed partial class ClientSession
 
     public bool TeamEnabled { get; private set; } = true;
 
-    public int Portrait => Properties.Int("Photo");
+    /// <summary>Portrait icon id (interface/icon/&lt;id&gt;.tga): the Photo property, the face id for players and bots.</summary>
+    public int Portrait => Properties.Int("Photo") is var photo and not 0 ? photo : Character.Face;
 
     public string ChatTitle => Character.Title.Length > 0 ? Character.Title : $"Lv{TotalSkillLevel}";
 
@@ -32,6 +33,8 @@ public sealed partial class ClientSession
     {
         SetSocialProperty("EnableTeam", TeamEnabled ? 1 : 0);
         NotifyFriends(online: true);
+        // A promoted population bot takes over its abstract body (HP, a ship at sea); docs/bots.md "Handover".
+        VoyageCentury.Core.Population.BotPopulation.Find(Context)?.OnSessionEntered(this);
     }
 
     public void LeaveWorldSocial()
@@ -175,6 +178,7 @@ public sealed partial class ClientSession
                 return;
             }
             names.Add(name);
+            if (!blacklist) Population.BotPopulation.Find(Context)?.Befriend(name);
             SystemMessage($"{name} was added to your {list}.");
         }
         else

@@ -8,13 +8,30 @@ namespace VoyageCentury.Core.Sessions;
 
 public sealed partial class ClientSession
 {
-    private static readonly string[] StatProperties = ["MaxHP", "MaxSP", "AT", "DF", "HitRatio", "DodgeRatio", "Level"];
+    private static readonly string[] StatProperties = ["MaxHP", "MaxSP", "AT", "DF", "HitRatio", "DodgeRatio", "Level",
+        // the 0.70 character sheet ([Role] RoleAttrib0-15 of interface_main.ini), appended to properties.json
+        "WorkLevel", "DoubleDamage", "DoubleDamage0_", "AddDamageScope", "AddDamageSco0_", "Ward", "SkillHap", "Physique", "Response", "Backbone"];
 
     private static readonly string[] StatStates = ["IsUSSword3", "IsUSFalchion3", "IsUSAxe3"];
 
     private long _nextAttackAt;
 
     private GameRules Rule => Context.Data.Rules;
+
+    /// <summary>
+    /// The ground height under (x, z) for the attacker position of a "3DA" wound: the client points the hit effect at that
+    /// point (0.70 GameProj wound handler: yaw and pitch from the victim's body to it), so it must be the height the
+    /// client stands the attacker at. Height only holds the scene's arrival height, which can be metres off once the
+    /// player has walked (Athens Port beach: 5 m against 0.4 m). Read from the scene's collision (SceneCollision, the same
+    /// GM collision the client walks on), the highest surface from 20 m above the hint down; the hint while the scene's
+    /// collision is still loading or has none.
+    /// </summary>
+    private float GroundAt(float x, float z, float hint)
+    {
+        var collision = OpenVCO.Formats.Scenes.SceneCollisionCache.GetIfReady(Context.Settings.ResourcePath, Scene);
+        if (collision == null || collision.IsEmpty) return hint;
+        return collision.HeightAt(x, z, hint + 20f, hint - 50f) ?? hint;
+    }
 
     public int TotalSkillLevel => SkillKeys().Sum(SkillLevel);
 
@@ -29,9 +46,77 @@ public sealed partial class ClientSession
     {
         if (!InWorld || Hp <= 0) return;
         CharacterRules rules = Rule.Character;
+        int resting = Resting ? RestRegenerationFactor : 1;
         if (Hp < MaxHp)
-            SetHp(Hp + Math.Max(1, (int)((long)MaxHp * rules.HpRegenerationPermille * (100 + 25 * UniqueSkillLevel("US_HAND3")) / 100000)));
-        if (Sp < MaxSp) SetSp(Sp + Math.Max(1, MaxSp * rules.SpRegenerationPermille / 1000));
+            SetHp(Hp + resting * Math.Max(1, (int)((long)MaxHp * rules.HpRegenerationPermille * (100 + 25 * UniqueSkillLevel("US_HAND3")) / 100000)) * (100 + BuffEffect("HpRegenPercent")) / 100);
+        if (Sp < MaxSp) SetSp(Sp + resting * Math.Max(1, MaxSp * rules.SpRegenerationPermille / 1000) * (100 + BuffEffect("SpRegenPercent")) / 100);
+    }
+
+    // ------------------------------------------------------------------ rest (On Land "Rest" icon)
+
+    /// <summary>Regeneration multiplier while sitting (server rule; the beta tooltip only says "accelerated").</summary>
+    public const int RestRegenerationFactor = 3;
+
+    /// <summary>The player sits (window/fun.ini fun12, command AskSit): HP and SP recover faster until he moves.</summary>
+    public bool Resting { get; private set; }
+
+    /// <summary>
+    /// AskSit toggles sitting. The tooltip: "the recovery of HP and SP are accelerated ... cannot be used in sea". The sit-down
+    /// animation is ActGroup.ini code 401 (sitdown), the seated loop code 105 (sitting), standing up plays code 001 [RE: ini].
+    /// </summary>
+    public void AskSit()
+    {
+        if (AtSea)
+        {
+            SystemMessage("This function cannot be used at sea.");
+            return;
+        }
+        if (Resting)
+        {
+            StopResting();
+            return;
+        }
+        if (Hp <= 0 || StallOpen) return;
+        StopAutoAttack();
+        StopAutoGather();
+        Resting = true;
+        int sit = Context.Data.Actions.IndexOf("401");
+        PlayAction(sit >= 0 ? sit : Math.Max(0, Context.Data.Actions.IndexOf("105")), "(sits down)");
+        // A 0x11 action is played once and the client returns to idle (audit 3: the player stood up again after ~1 s);
+        // the seated loop is held through the action field of 0x2a PlaceObject.
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(SitDownMilliseconds);
+            lock (Context.World.Sync) HoldSitting();
+        });
+    }
+
+    private const int SitDownMilliseconds = 1000;
+
+    private void HoldSitting()
+    {
+        if (!Resting || !InWorld || Mover == null) return;
+        int sitting = Context.Data.Actions.IndexOf("105");
+        if (sitting < 0) return;
+        (float x, float z) = Mover.Now();
+        int facing = Mover.HeadingNow();
+        Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, action: sitting, orient: facing), "(sitting)");
+        ToOthers(ScenePackets.PlaceObject(ObjectId, x, Height, z, action: sitting, orient: facing), $"({Name} sitting)");
+    }
+
+    /// <summary>Stands up (a move, an attack or a second AskSit).</summary>
+    public void StopResting()
+    {
+        if (!Resting) return;
+        Resting = false;
+        if (!InWorld || Mover == null) return;
+        // the seated hold (0x2a action 105) ends: the place again with the plain stance, then ActGroup 402 "standup"
+        // (standup0, standup1 ... by ActionSet), the counterpart of the 401 sitdown above
+        (float x, float z) = Mover.Now();
+        int facing = Mover.HeadingNow();
+        Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, action: 0, orient: facing), "(standing)");
+        ToOthers(ScenePackets.PlaceObject(ObjectId, x, Height, z, action: 0, orient: facing), $"({Name} standing)");
+        PlayAction(Context.Data.Actions.IndexOf("402") is >= 0 and int standUp ? standUp : Math.Max(0, Context.Data.Actions.IndexOf("001")), "(stands up)");
     }
 
     public void SetReputation(long reputation)
@@ -59,8 +144,8 @@ public sealed partial class ClientSession
     {
         if (Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return 0;
         return worn.Values
-            .Where(item => DurabilityMax(item.Name) <= 0 || Durability(item.Name) > 0)
-            .Sum(item => ItemCatalog.Number(item.Name, property));
+            .Where(item => DurabilityMax(item.Name) <= 0 || Durability(item) > 0)
+            .Sum(item => ItemCatalog.Number(item.Name, property) + (item.Bonus?.GetValueOrDefault(property) ?? 0));
     }
 
     private void ComputeStats()
@@ -73,11 +158,21 @@ public sealed partial class ClientSession
         MaxHp = body.BaseHp + body.HpPerBareHandedLevel * bare + WornSum("AddMaxHP");
         MaxSp = body.BaseSp + body.SpPerMedicineLevel * SkillLevel(Medicine) + body.SpPerSpiritStuntLevel * StuntLevels(MaxSpStunts)
             + WornSum("AddMaxSP");
+        // A chosen profession adds +10 HP / +5 SP per profession level (research secB, vc.woniu.com/5d [high]).
+        if (Context.Data.Research070.Profession(Character.WorkRoute) is { } profession)
+        {
+            int level = ProfessionPoints070Level;
+            MaxHp += profession.HpPerLevel * level;
+            MaxSp += profession.SpPerLevel * level;
+        }
 
         int attack = combat.BaseAttack + skill + WornSum("AddAT");
         if (StateActive("IsUSSword3")) attack = attack * (100 + combat.BuffPercentPerLevel * UniqueSkillLevel("US_SWORD3")) / 100;
 
         int stancePenalty = combat.DefencePercent.GetValueOrDefault(fight);
+        // Armor Knowledge: the gun stance's defence coefficient becomes at least 0.5 / 0.75 / 1.0.
+        if (fight == "SKILL_SHOT" && RouteValue("WORK_USKILL_FJZS") is > 0 and double coefficient)
+            stancePenalty = Math.Max(stancePenalty, (int)Math.Round(coefficient * 100) - 100);
         int percent = 100 + stancePenalty + combat.DefencePromotionPercentPerLevel * UniqueSkillLevel("US_HAND2");
         int flat = 0;
         if (StateActive("IsUSAxe3"))
@@ -88,18 +183,44 @@ public sealed partial class ClientSession
         int hit = combat.BaseHitRatio + skill + combat.HitBonus.GetValueOrDefault(fight) + WornSum("AddHitRatio");
         if (StateActive("IsUSFalchion3"))
         {
-            percent -= combat.DebuffPercentPerLevel * UniqueSkillLevel("US_FALCHION3");
+            // Enhanced Fury Slash halves the defence Fury Slash costs.
+            percent -= combat.DebuffPercentPerLevel * UniqueSkillLevel("US_FALCHION3") / (WorkStuntLevel("WORK_USKILL_KK") > 0 ? 2 : 1);
             hit += combat.BuffPercentPerLevel * UniqueSkillLevel("US_FALCHION3");
         }
         int defence = WornSum("AddDF") + (fight == BareHands ? bare / 2 : 0);
 
+        // Buffs (docs/buffs.md): flat points, then percentages.
+        MaxHp = Math.Max(1, (MaxHp + BuffEffect("MaxHP")) * (100 + BuffEffect("MaxHPPercent")) / 100);
+        MaxSp = Math.Max(1, (MaxSp + BuffEffect("MaxSP")) * (100 + BuffEffect("MaxSPPercent")) / 100);
+        attack = (attack + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100;
+        hit = (hit + BuffEffect("Hit")) * (100 + BuffEffect("HitPercent")) / 100;
+        int dodge = (bare + WornSum("AddDodgeRatio") + BuffEffect("Dodge")) * (100 + BuffEffect("DodgePercent")) / 100;
+        int defended = (defence * Math.Max(0, percent) / 100 + flat + BuffEffect("DF")) * (100 + BuffEffect("DFPercent")) / 100;
+
         Properties["MaxHP"] = MaxHp;
         Properties["MaxSP"] = MaxSp;
         Properties["AT"] = Math.Max(1, attack);
-        Properties["DF"] = Math.Max(0, defence * Math.Max(0, percent) / 100 + flat);
+        Properties["DF"] = Math.Max(0, defended);
         Properties["HitRatio"] = Math.Max(0, hit);
-        Properties["DodgeRatio"] = Math.Max(0, bare + WornSum("AddDodgeRatio"));
+        Properties["DodgeRatio"] = Math.Max(0, dodge);
         Properties["Level"] = TotalSkillLevel;
+
+        // 0.70 sheet rows [server: the client shows them, nothing defines them]: Level = total skill level; Shocking Strike =
+        // the sword's passive critical chance + critical buffs; Damage Bonus = damage buffs; Parry = the axe's passive block
+        // chance; Damage Reduction = the share a block takes off; Technique = weapon skill + its hit bonus; Physique =
+        // Bare-handed Fighting, Reaction = dodge, Willpower = Medicine.
+        int passive = combat.PassiveChancePercentPerLevel;
+        int ward = fight == "SKILL_AXE" ? passive * UniqueSkillLevel("US_AXE2") : 0;
+        Properties["WorkLevel"] = TotalSkillLevel;
+        Properties["DoubleDamage"] = Math.Max(0, (fight == "SKILL_SWORD" ? passive * UniqueSkillLevel("US_SWORD2") : 0) + BuffEffect("CritPercent"));
+        Properties["DoubleDamage0_"] = 0;
+        Properties["AddDamageScope"] = Math.Max(0, BuffEffect("DamagePercent"));
+        Properties["AddDamageSco0_"] = ward > 0 ? 100 - BlockTakenPercent() : 0;
+        Properties["Ward"] = ward + BuffEffect("Parry");
+        Properties["SkillHap"] = skill + combat.HitBonus.GetValueOrDefault(fight) + BuffEffect("Technique");
+        Properties["Physique"] = bare + BuffEffect("Physique");
+        Properties["Response"] = Math.Max(0, dodge) + BuffEffect("Reaction");
+        Properties["Backbone"] = SkillLevel(Medicine) + BuffEffect("Willpower");
     }
 
     private int MonsterDefence(MonsterDefinition monster, MonsterState state)
@@ -113,32 +234,44 @@ public sealed partial class ClientSession
 
     public void Attack(MonsterDefinition monster)
     {
-        MonsterState state = Context.World.Monster(monster);
+        MonsterState state = Context.World.Monster(monster, Copy);
         if (state.Dead || Mover == null || Hp <= 0) return;
         long now = Environment.TickCount64;
-        if (now < _nextAttackAt) return;
+        if (now < _nextAttackAt || Stunned) return;
         CombatRuleSet rules = Rule.Combat;
         string fight = FightingSkill();
-        _nextAttackAt = now + rules.AttackMilliseconds.GetValueOrDefault(fight);
+        _nextAttackAt = now + LaunchStabDelay(rules.AttackMilliseconds.GetValueOrDefault(fight) * 100 / Math.Max(25, 100 + BuffEffect("AttackSpeedPercent")));
         EndState("IsUSAxe3");
-        PlayAction(Context.Data.Actions.Attack, "(attack swing)", attack: true);
-        WearEquipment();
+        bool hits = StateActive("IsUSShot4") || CombatRules.Hits(rules, Properties.Int("HitRatio"), MonsterDodge(monster, state));
+        // Critical Stab (US_SWORD2, the sword's passive): its blow is the stunt clip skill4_2 (ActGroup.ini 310), whose
+        // .ani event zskill4_2 shows sub_yyshine04 (spec48 effect\yyshine04.drm) on s_body [approx: clip choice read from
+        // the data, the 0.70 roll site not decoded]. Was the plain swing, so the effect never showed.
+        bool criticalStab = hits && fight == "SKILL_SWORD" && !StateActive("IsUSSword3")
+            && CombatRules.Chance(PassiveChance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel("US_SWORD2")));
+        PlayAction(criticalStab ? StuntAction("US_SWORD2") : Context.Data.Actions.Attack, criticalStab ? "(critical stab)" : "(attack swing)", attack: true);
         Context.World.Provoke(monster, this);
 
-        if (!StateActive("IsUSShot4") && !CombatRules.Hits(rules, Properties.Int("HitRatio"), MonsterDodge(monster, state)))
+        if (!hits)
         {
             ShowMiss(monster.Id);
+            ComboMissed();
             return;
         }
-        int dealt = CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state));
+        WearWeapon();
+        // Combo Hit: the damage built up by the blows before (ClientSession.LandStunts.cs).
+        int dealt = CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state)) + ComboHit();
+        if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);
         uint colour = 0xffff00;
-        if (fight == "SKILL_SWORD" && !StateActive("IsUSSword3")
-            && CombatRules.Chance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel("US_SWORD2")))
+        if (criticalStab || RollCritical())
         {
-            dealt = Math.Max(1, dealt * rules.CriticalDamagePercent / 100);
+            // Enhanced Critical Stab: the sword passive's critical hits deal N % more.
+            int critical = criticalStab ? RoutePercent("WORK_USKILL_YHCS", rules.CriticalDamagePercent) : rules.CriticalDamagePercent;
+            dealt = Math.Max(1, dealt * critical / 100);
             colour = 0xff8000;
         }
+        dealt += ProcsOnMonster(monster, state, dealt);
         if (!Wound(monster, state, dealt, colour)) return;
+        PetAssist(monster, state);
 
         string second = fight switch
         {
@@ -146,13 +279,15 @@ public sealed partial class ClientSession
             "SKILL_SHOT" => "US_SHOT2",
             _ => "",
         };
-        if (second.Length == 0 || !CombatRules.Chance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel(second))) return;
-        Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), rules.SecondHitPercent), 0xff8000);
+        if (second.Length == 0 || (fight == "SKILL_SHOT" && HolyGunStopsRapidFire)) return;
+        if (!CombatRules.Chance(PassiveChance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel(second)))) return;
+        Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), SecondHitPercent(fight)), 0xff8000);
     }
 
     public void TakeMonsterHit(MonsterDefinition monster, MonsterState state)
     {
         if (Mover == null || Hp <= 0 || AtSea || Scene != monster.Scene) return;
+        if (Environment.TickCount64 < state.StunnedUntil) return;
         CombatRuleSet rules = Rule.Combat;
         MarkAttacked();
         byte[] swing = ScenePackets.PlayAction(monster.Id, Context.Data.Actions.Attack, attack: true);
@@ -161,60 +296,118 @@ public sealed partial class ClientSession
         if (!CombatRules.Hits(rules, MonsterHit(monster, state), Properties.Int("DodgeRatio")))
         {
             Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, "Miss", 0xffffff), "(miss)");
-            ToOthers(ChatPackets.FloatingText(ObjectId, "Miss", 0xffffff), "(miss)");
             return;
         }
-        int taken = CombatRules.Damage(rules, monster.Attack, Properties.Int("DF"));
-        if (FightingSkill() == "SKILL_AXE" && CombatRules.Chance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel("US_AXE2")))
-            taken = Math.Max(1, taken * rules.BlockDamagePercent / 100);
-        Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, "wound", state.X, monster.Y, state.Z), "(damage number)");
-        ToOthers(ChatPackets.FloatingText(ObjectId, $"-{taken}", 0xff0000, "wound", state.X, monster.Y, state.Z), "(damage number)");
+        int taken = CombatRules.Damage(rules, monster.Attack, Math.Max(0, Properties.Int("DF") - BossDefenceLoss));
+        // Execute (research: Patty kills a target below 4,000 HP with one blow).
+        if (Context.Data.Research070.Boss(monster.Boss) is { ExecuteBelowHp: > 0 } executor && Hp < executor.ExecuteBelowHp) taken = Math.Max(taken, Hp);
+        if (FightingSkill() == "SKILL_AXE" && CombatRules.Chance(PassiveChance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel("US_AXE2"))))
+            taken = Math.Max(1, taken * BlockTakenPercent() / 100);
+        taken = ReduceTaken(taken);
+        if (taken <= 0)
+        {
+            Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, "Absorb", 0xffffff), "(shield)");
+            return;
+        }
+        WakeOnDamage();
+        WearArmour();
+        Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, "wound", state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(damage number)");
+        ToOthers(ChatPackets.Effect(ObjectId, "wound", state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(wound)");
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
+            MonsterDebuff(monster);
+            // Soul of Sabre: the counter blow earns no experience, nor does a kill it makes (17173 2007-03-31 [high]).
             if (StateActive("IsUSFalchion4") && !state.Dead)
-                Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), rules.CounterDamagePercent), 0xff8000);
+                Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), rules.CounterDamagePercent), 0xff8000, experience: false);
             return;
         }
 
         state.Target = null;
-        LoseReputation(Rule.Character.DeathReputationLossPercent);
-        SetHp(MaxHp);
-        SystemMessage("You were knocked out and wake up in your home port.");
-        Log.Info(Tag, $"{Name} was knocked out by {monster.Name}");
-        Save();
-        ForceLand = false;
-        Travel(WorldSettings.StartScene);
+        KnockedOutBy(monster);
     }
 
     private void ShowMiss(int objectId)
     {
-        byte[] miss = ChatPackets.FloatingText(objectId, "Miss", 0xffffff);
-        Send(miss, "(miss)");
-        ToOthers(miss, "(miss)");
+        Send(ChatPackets.FloatingText(objectId, "Miss", 0xffffff), "(miss)");
     }
 
-    private void GainFightExperience(int points)
+    /// <summary>
+    /// Combat experience of one hit (data/game/research/RESEARCH_GAPS3.md Q3): floor(min(damage, HP left) / max HP x kill EXP),
+    /// which matches the floating Exp+N of the 2010-2011 videos to the integer (crab 4 dmg -> 39, 3 -> 29; red fox 24 -> 176;
+    /// goat 22 -> 264). A full solo kill so pays about twice the kill EXP. Monsters without a KillExp keep the old rule
+    /// damage x (level + 1) x CombatExperiencePerDamage.
+    /// </summary>
+    public static long HitExperience(MonsterDefinition monster, int damage, int hpLeft, int perDamage)
     {
-        if (points <= 0) return;
+        long dealt = Math.Min(Math.Max(0, damage), Math.Max(0, hpLeft));
+        return monster.KillExp > 0 ? dealt * monster.KillExp / Math.Max(1, monster.Hp) : dealt * (monster.Level + 1) * perDamage;
+    }
+
+    /// <summary>Fighting experience into the weapon skill; Bare-handed Fighting gains BareHandedSharePercent of it at the same
+    /// time (tristansguide ~1.6x [high]); a summoned pet adds half again on land (17173, Nov 2007 [high]).</summary>
+    private void GainFightExperience(long amount)
+    {
+        if (amount <= 0) return;
         SkillRules rules = Rule.Skills;
-        long amount = (long)points * rules.CombatExperiencePerDamage;
-        if (Team is { } team && team.Members.Any(member => member != this && member.Scene == Scene))
-            amount = amount * (100 + rules.PartyExperiencePercent) / 100;
+        if (Character.Pet is { Out: true } && !AtSea) amount = amount * (100 + Rule.Pets.ExperienceBonusPercent) / 100;
         string fight = FightingSkill();
         GainSkillExperience(fight, amount);
         if (fight != BareHands) GainSkillExperience(BareHands, amount * rules.BareHandedSharePercent / 100);
     }
 
-    private bool Wound(MonsterDefinition monster, MonsterState state, int dealt, uint colour)
+    /// <summary>The kill of a monster credited to this player: silver, kill EXP (teammates in the scene get PartyExperiencePercent
+    /// of it each, 17173 2005-07-23 [high]), spoils, quest and event kills.</summary>
+    private void CreditKill(MonsterDefinition monster, bool experience)
+    {
+        int gold = monster.GoldMax > monster.Gold ? Random.Shared.Next(monster.Gold, monster.GoldMax + 1) : monster.Gold;
+        if (gold > 0)
+        {
+            SetMoney(Money + gold);
+            SystemMessage($"You defeated the {monster.Name} and found {gold} silver coins.");
+        }
+        else
+        {
+            SystemMessage($"You defeated the {monster.Name}.");
+        }
+        if (experience && monster.KillExp > 0)
+        {
+            GainFightExperience(monster.KillExp);
+            if (Team is { } team)
+                foreach (ClientSession mate in team.Members.Where(m => m != this && m.InWorld && m.Scene == Scene && m.Copy == Copy).ToList())
+                    mate.GainFightExperience((long)monster.KillExp * Rule.Skills.PartyExperiencePercent / 100);
+        }
+        DiscoverCreature(monster);
+        // treasure map pieces come with the spoils (RollLoot, ClientSession.Treasure TreasurePieceLoot)
+        Save();
+        Log.Info(Tag, $"{Name} killed {monster.Name}");
+    }
+
+    private long _claimWarnedAt;
+
+    private void WarnClaimed(MonsterDefinition monster, MonsterState state)
+    {
+        long now = Environment.TickCount64;
+        if (now - _claimWarnedAt < 5000) return;
+        _claimWarnedAt = now;
+        SystemMessage($"The {monster.Name} is claimed by {state.Owner?.Name} (yellow name): no experience or spoils for you while it is.");
+    }
+
+    private bool Wound(MonsterDefinition monster, MonsterState state, int dealt, uint colour, bool experience = true)
     {
         if (state.Dead) return false;
-        GainFightExperience(Math.Min(dealt, Math.Max(0, state.Hp)) * (monster.Level + 1));
+        // Yellow name (17173 2007-03-14 [high]): the first attacker's claim holds until 20 s after his last hit; a hit on a
+        // claimed monster earns nothing, and the kill, its experience and its spoils go to the claim holder.
+        bool claimed = Context.World.ClaimedByOther(state, this);
+        if (claimed) WarnClaimed(monster, state);
+        else Context.World.Claim(state, this);
+        if (experience && !claimed) GainFightExperience(HitExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
         state.Hp -= dealt;
         List<ClientSession> everyone = [this, .. Others()];
         (float x, float z) = Mover!.Now();
-        byte[] number = ChatPackets.FloatingText(monster.Id, $"-{dealt}", colour, "wound", x, Height, z);
-        foreach (ClientSession session in everyone) session.Send(number, "(damage number)");
+        // the number goes to the attacker only; bystanders see the wound (the 0.70 client draws every number it is sent)
+        Send(ChatPackets.FloatingText(monster.Id, $"-{dealt}", colour, "wound", x, GroundAt(x, z, Height), z), "(damage number)");
+        ToOthers(ChatPackets.Effect(monster.Id, "wound", x, GroundAt(x, z, Height), z), "(wound)");
 
         if (state.Hp > 0)
         {
@@ -229,21 +422,15 @@ public sealed partial class ClientSession
 
         state.Dead = true;
         state.Target = null;
-        foreach (ClientSession session in everyone)
-            session.Send(ScenePackets.RemoveObject(monster.Id), "(monster dies)");
-        if (monster.Gold > 0)
-        {
-            SetMoney(Money + monster.Gold);
-            SystemMessage($"You defeated the {monster.Name} and found {monster.Gold} silver coins.");
-        }
-        else
-        {
-            SystemMessage($"You defeated the {monster.Name}.");
-        }
-        Save();
-        Log.Info(Tag, $"{Name} killed {monster.Name}");
-        Context.World.ScheduleRespawn(monster);
-        OnMonsterKilled(monster.Id);
+        ClientSession credited = claimed && state.Owner is { } owner ? owner : this;
+        if (credited != this) SystemMessage($"The {monster.Name} falls, but {credited.Name} claimed it first.");
+        credited.CreditKill(monster, experience || claimed);
+        // The corpse stays a while (World.ScheduleRespawn: research gaps3_respawn corpse fade), then the spot returns.
+        Context.World.ScheduleRespawn(monster, Copy);
+        if (monster.Boss.Length > 0) Context.World.BossDied(monster, Copy, this);
+        credited.LootCorpse(monster, Copy);
+        credited.OnMonsterKilled(monster.Id);
+        credited.OnEventMonsterKilled(monster);
         return false;
     }
 }

@@ -1,39 +1,13 @@
 namespace VoyageCentury.Core.Protocol.Packets;
 
-public enum ChatChannel
-{
-    Team = 1,
-    City = 2,
-    Public = 4,
-    Private = 5,
-    Guild = 6,
-    GuildNotice = 7,
-    Department = 8,
-    DepartmentNotice = 9,
-    Blessing = 10,
-}
-
-public enum LeaveGroupState
-{
-    Disabled = -1,
-    Hidden = 0,
-    Scene = 1,
-    CollectingField = 2,
-}
-
 public static class UiPackets
 {
-    public const char Blank = '\u0003';
-    public const char FieldSeparator = '\b';
+    public const char Blank = ScriptText.Blank;
+    public const char FieldSeparator = ScriptText.FieldSeparator;
 
-    public static string Token(string text)
-    {
-        string cleaned = Line(text).Trim().Replace(' ', Blank).Replace('\t', Blank);
-        return cleaned.Length == 0 ? "-" : cleaned;
-    }
+    public static string Token(string text) => ScriptText.Token(text);
 
-    public static string Line(string text)
-        => text.Replace("\r", "").Replace('\n', ' ').Replace(FieldSeparator, ' ');
+    public static string Line(string text) => ScriptText.Line(text);
 
     private static string Command(string command) => Line(command).Replace("%", "").Trim();
 
@@ -65,6 +39,11 @@ public static class UiPackets
         => Custom($"TopText {number} {Token(first)} {Token(second)}", objectId);
 
     public static byte[] PlaySound(string name) => Custom("PlaySound " + Token(name));
+
+    /// <summary>A discovery (0.70 wn_3dwnd message handler "Found" [RE, behaviour only]): "Found finding_animal 1" plays SE3010,
+    /// queues the category's blinking icon (control.ini Other_00000402_...) in the HUD notice row and keeps the finding_*.ini
+    /// entry for the card (dlgFinding) the icon opens.</summary>
+    public static byte[] Found(string catalogue, int section) => Custom($"Found {Token(catalogue)} {section}");
 
     public static byte[] CloseMenu() => Custom("CloseMenu");
 

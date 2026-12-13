@@ -74,12 +74,23 @@ public sealed class AnswerCommand : ITextCommand
     }
 }
 
+/// <summary>
+/// The 0.70 offshore window dlgExitOffing ("Please choose"): btnDock sends GoPort, btnHighSea sends LeaveGroup
+/// (UILogic_Main dlgExitOffing.cpp [RE]). In an offshore scene they take the exit to the dock or to the high seas
+/// (ClientSession.TakeShortWay); elsewhere LeaveGroup has nothing to leave (battle and coast groups are not modelled).
+/// </summary>
 public sealed class LeaveGroupCommand : ITextCommand
 {
-    public IEnumerable<string> Names => ["LeaveGroup"];
+    public IEnumerable<string> Names => ["LeaveGroup", "GoPort"];
 
     public bool Execute(ClientSession session, string[] words)
     {
+        if (session.TakeShortWay(toPort: words[0] == "GoPort")) return true;
+        if (words[0] == "GoPort")
+        {
+            session.SystemMessage("There is no dock to put in at from here.");
+            return true;
+        }
         session.Send(UiPackets.CanLeaveGroup(LeaveGroupState.Hidden), "(hide leave button)");
         session.SystemMessage("There is nothing to leave here.");
         return true;

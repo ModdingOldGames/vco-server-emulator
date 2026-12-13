@@ -1,0 +1,1863 @@
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Economy;
+using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Sessions;
+using OpenVCO.Bots.Personas;
+using OpenVCO.Bots.Behaviours;
+
+namespace VoyageCentury.Core.Population;
+
+/// <summary>
+/// The abstract activity timeline of a population bot: picks the next activity from its persona, level and wallet, accrues
+/// its outcome over (simulated) time and applies it to the bot's CharacterRecord. Outcomes come from the server's own
+/// rules as statistical approximations (docs/bots.md "Abstract simulation"): kill time from the monster's HP and the bot's
+/// attack, combat experience = per hit damage / max HP x kill EXP + the kill EXP (2 x kill EXP a kill; old rule without one), silver Gold..GoldMax, the monster's loot
+/// table; quest rewards as defined; gathering chance and work experience as TryGatherAt; recipes as MakingItem; trade runs at
+/// the market model's prices (bots move the market like players), sailing time from the world-map distance, Voyage and
+/// Eloquence experience by the session rules; the risk of dying or sinking from the fight odds.
+/// </summary>
+public sealed partial class ActivitySimulator
+{
+    public const string Grind = "Grind", Quest = "Quest", Gather = "Gather", Craft = "Craft", TradeBuy = "TradeBuy", Voyage = "Voyage",
+        TradeSell = "TradeSell", SeaHunt = "SeaHunt", Auction = "Auction", Arena = "Arena", Event = "Event", Idle = "Idle", Rest = "Rest",
+        Errand = "Errand", Offline = "Offline", Settle = "Settle", Unload = "Unload";
+
+    /// <summary>A bag past this share of the most a character carries running sends the bot to town to get rid of articles
+    /// (auction house, shop, warehouse) until it is down to <see cref="UnloadTo"/>.</summary>
+    public const float HeavyShare = 0.75f, UnloadTo = 0.5f;
+    /// <summary>Potions of one kind a bot keeps when it unloads (the surplus is sold).</summary>
+    public const int MedicineKept = 20;
+
+    private static readonly string[] GatherSkills = ["SKILL_MINING", "SKILL_LUMBER", "SKILL_PLANTING", "SKILL_HALIEUTICS"];
+    private static readonly string[] CraftSkills = ["SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY", "SKILL_SHIPBUILDING"];
+    private static readonly string[] GuildNames =
+    [
+        "Argonauts", "SeaWolves", "Windrose", "BlueAnchor", "GoldenFleece", "Mariners", "TideRiders", "NorthStar", "SaltBrothers",
+        "IronKeel", "Corsairs", "Navigators", "CrimsonSail", "Leviathan", "Meridian",
+    ];
+
+    private readonly ServerContext _context;
+    private readonly PopulationWorld _world;
+    private readonly PopulationSettings _settings;
+    private readonly RecordProgress _progress;
+    private readonly Dictionary<string, Persona> _personas = new(StringComparer.OrdinalIgnoreCase);
+
+    public ActivitySimulator(ServerContext context, PopulationWorld world, PopulationSettings settings, RecordProgress progress)
+    {
+        _context = context;
+        _world = world;
+        _settings = settings;
+        _progress = progress;
+        _v070 = context.Settings.EffectiveClientVersion == "0.70";
+    }
+
+    private readonly bool _v070;
+
+    private GameData Data => _context.Data;
+    private SkillRules Skills => Data.Rules.Skills;
+    public RecordProgress Progress => _progress;
+
+    /// <summary>
+    /// Quiet runs (ephemeral bots' head starts): nothing that outlives the character, no auction lots listed or bought, no
+    /// guilds, letters or world-event counters.
+    /// </summary>
+    public bool Quiet { get; set; }
+
+    private bool Market => _settings.Auctions && !Quiet;
+
+    /// <summary>Persistent characters online now (BotPopulation sets it each tick; logins and logouts keep it current).</summary>
+    public int OnlineCount { get; set; }
+
+    /// <summary>The online cap (PopulationSettings.MaxOnline) applies to logins from this simulated time on (head starts
+    /// and catch-ups in the past are not capped).</summary>
+    public long CapFrom { get; set; } = long.MaxValue;
+
+    public Persona PersonaOf(PopulationBot bot)
+    {
+        if (!_personas.TryGetValue(bot.Persona, out Persona? persona))
+        {
+            try { persona = PersonaCatalog.ByKey(bot.Persona); }
+            catch (ArgumentException) { persona = PersonaCatalog.Adventurer(); }
+            _personas[bot.Persona] = persona;
+        }
+        return persona;
+    }
+
+    // ------------------------------------------------------------------ presence
+
+    /// <summary>Logs the bot in or out by the presence curve (sessions of 45-240 minutes; checked every 15 minutes).</summary>
+    public void UpdatePresence(PopulationBot bot, long now, Random random, bool pinned)
+    {
+        if (pinned)
+        {
+            bot.Online = true;
+            return;
+        }
+        if (bot.Online && now >= bot.SessionEnd)
+        {
+            bot.Online = false;
+            if (!bot.Ephemeral) OnlineCount = Math.Max(0, OnlineCount - 1);
+            bot.NextPresenceCheck = now + 3600;
+            return;
+        }
+        if (bot.Online || now < bot.NextPresenceCheck) return;
+        bot.NextPresenceCheck = now + 900;
+        int hour = (DateTimeOffset.FromUnixTimeSeconds(now).ToLocalTime().Hour + bot.Shift + 24) % 24;
+        double[] curve = _settings.PresenceCurve.Length == 24 ? _settings.PresenceCurve : new PopulationSettings().PresenceCurve;
+        // Mean session 140 min, checks every 15 min while offline: this chance keeps the online share near the curve.
+        double share = Math.Clamp(curve[hour], 0, 0.95);
+        double chance = share / (1 - share) * 15.0 / 140.0;
+        if (random.NextDouble() >= chance) return;
+        // The server is "full": wait for a free slot (checked again in 15 minutes).
+        if (_settings.MaxOnline > 0 && now >= CapFrom && OnlineCount >= _settings.MaxOnline) return;
+        bot.Online = true;
+        if (!bot.Ephemeral) OnlineCount++;
+        bot.SessionEnd = now + random.Next(45, 241) * 60L;
+    }
+
+    // ------------------------------------------------------------------ run
+
+    /// <summary>Runs the bot's timeline from its clock to <paramref name="now"/> (abstract tier only).</summary>
+    public void Run(PopulationBot bot, CharacterRecord record, long now, Random random, bool pinned = false)
+    {
+        if (bot.Clock == 0) bot.Clock = now;
+        long t = bot.Clock;
+        for (int guard = 0; guard < 400 && t < now; guard++)
+        {
+            UpdatePresence(bot, t, random, pinned);
+            if (!bot.Online)
+            {
+                if (bot.Activity?.Kind != Offline)
+                {
+                    bot.Activity = Place(Offline, Location(bot, record, t), t, t + 3600);
+                    bot.Note("logs off", t);
+                }
+                Regenerate(bot, now - t);
+                t = Math.Min(now, Math.Max(t + 1, bot.NextPresenceCheck));
+                bot.Activity.End = t;
+                continue;
+            }
+            PopulationActivity activity = bot.Activity is { Kind: not Offline } running ? running : Decide(bot, record, t, random);
+            bot.Activity = activity;
+            long until = Math.Min(now, activity.End);
+            Accrue(bot, record, activity, t, until, random);
+            t = Math.Max(until, t + 1);
+            if (bot.Activity != activity) continue; // ended early (death, full bag)
+            if (t >= activity.End)
+            {
+                PopulationActivity? next = Finish(bot, record, activity, t, random);
+                bot.Activity = next;
+            }
+        }
+        bot.Clock = now;
+    }
+
+    private static PopulationActivity Place(string kind, (int Scene, float X, float Y, float Z) at, long start, long end)
+        => new() { Kind = kind, Scene = at.Scene, X = at.X, Y = at.Y, Z = at.Z, ToX = at.X, ToZ = at.Z, Start = start, End = end };
+
+    /// <summary>Where the bot is at time t: on a voyage leg, between its ends; otherwise at its activity's spot.</summary>
+    public (int Scene, float X, float Y, float Z) Location(PopulationBot bot, CharacterRecord record, long t)
+    {
+        if (bot.Activity is { } a && a.Scene != 0)
+        {
+            double p = a.Progress(t);
+            return (a.Scene, (float)(a.X + (a.ToX - a.X) * p), a.Y, (float)(a.Z + (a.ToZ - a.Z) * p));
+        }
+        float[] at = record.Position is { Length: 3 } saved ? saved : [_context.Settings.World.StartX, _context.Settings.World.StartY, _context.Settings.World.StartZ];
+        return (record.Scene != 0 ? record.Scene : _context.Settings.World.StartScene, at[0], at[1], at[2]);
+    }
+
+    /// <summary>A short activity where the bot is now (after a demotion: the bot carries on from the very spot it was left).</summary>
+    public PopulationActivity SettleHere(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        float[] at = record.Position is { Length: 3 } saved ? saved : [0, 0, 0];
+        var activity = Place(Settle, (record.Scene, at[0], at[1], at[2]), now, now + random.Next(60, 240));
+        return activity;
+    }
+
+    private void Regenerate(PopulationBot bot, long seconds)
+    {
+        if (seconds <= 0) return;
+        CharacterRules rules = Data.Rules.Character;
+        double perSecond = rules.HpRegenerationPermille / 1000.0 / Math.Max(1, rules.RegenerationSeconds);
+        bot.Hp = Math.Min(1, bot.Hp + perSecond * seconds);
+    }
+
+    // ------------------------------------------------------------------ choice
+
+    private double W(PopulationBot bot, string behaviour) => PersonaOf(bot).Weight(behaviour);
+
+    public int MaxMonsterLevel(CharacterRecord record) => Math.Max(0, _progress.TotalLevel(record) / 6);
+
+    public PopulationActivity Decide(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        var here = Location(bot, record, now);
+        if (bot.Hp < 0.5) return Place(Rest, CityOf(here.Scene, random), now, now + random.Next(180, 480));
+        if (IdleSpell(bot, now, random) is long idle) return Tagged(Place(Idle, CityOf(here.Scene, random), now, now + idle), _idleWhy);
+        if (now >= bot.NextErrand && now >= bot.NextErrandCheck && (ErrandDue(bot, record) || (bot.NextErrandCheck = now + 1800) < 0))
+        {
+            bot.NextErrand = now + 1800;
+            return Place(Errand, CityOf(here.Scene, random), now, now + random.Next(120, 300));
+        }
+        if (now >= bot.NextUnload && Heavy(record))
+            return Place(Unload, CityOf(here.Scene, random), now, now + random.Next(120, 300));
+        var options = new List<(string Kind, double Weight)>();
+        int maxLevel = MaxMonsterLevel(record);
+        if (_world.Grounds.Any(g => g.MinLevel <= maxLevel)) options.Add((Grind, W(bot, "Grind")));
+        options.Add((Quest, W(bot, "Quest") + 0.15));
+        if (GatherSkills.Any(skill => _progress.SkillLevel(record, skill) > 0)) options.Add((Gather, W(bot, "Gather")));
+        if (CraftableRecipe(record) != null || record.Money >= 500 && CraftSkills.Any(skill => _progress.SkillLevel(record, skill) > 0))
+            options.Add((Craft, W(bot, "Craft")));
+        if (_world.Ports.Count >= 2 && record.Money >= 300) options.Add((TradeBuy, W(bot, "Trade")));
+        options.Add((SeaHunt, W(bot, "Pirate")));
+        if (Market && Sellable(bot, record).Count() >= 3) options.Add((Auction, W(bot, "Stall") + 0.3 * W(bot, "SellLoot")));
+        if (_progress.TotalLevel(record) >= 20) options.Add((Arena, 0.06 * (W(bot, "Grind") + W(bot, "Pirate") + W(bot, "Socialize"))));
+        if (_settings.WorldEvents && !Quiet && EventSpots().Count > 0) options.Add((Event, 0.25));
+        AddPursuits(options, bot, record, now);
+        AddMarketDrive(options, bot, record, now, random);
+        // Idle spells come from the persona's idle budget (IdleSpell above); a small share is left to the roll for variety.
+        options.Add((Idle, 0.05));
+        // An activity that cannot be planned (no quest open, no route, nothing to gather) gives way to the next choice: a
+        // player who finds nothing to do here does something else, rather than standing about (that was a third of all
+        // online time before the idle budget, 2026-12-12).
+        for (int attempt = 0; attempt < 3 && options.Count > 0; attempt++)
+        {
+            double total = options.Sum(o => Math.Max(0, o.Weight));
+            double roll = random.NextDouble() * total;
+            string kind = Idle;
+            foreach ((string k, double weight) in options)
+            {
+                roll -= Math.Max(0, weight);
+                if (roll <= 0) { kind = k; break; }
+            }
+            if (kind == Idle) return Tagged(Place(Idle, CityOf(here.Scene, random), now, now + random.Next(300, 1200)), "roll");
+            PopulationActivity? activity = kind switch
+            {
+                Grind => PlanGrind(bot, record, now, random),
+                Quest => PlanQuest(bot, record, now, random),
+                Gather => PlanGather(bot, record, now, random),
+                Craft => PlanCraft(bot, record, now, random),
+                TradeBuy => PlanTrade(bot, record, here.Scene, now, random),
+                SeaHunt => PlanSeaHunt(bot, record, here.Scene, now, random),
+                Auction => Place(Auction, CityOf(here.Scene, random), now, now + random.Next(180, 420)),
+                Arena => Place(Arena, CityOf(here.Scene, random), now, now + random.Next(420, 900)),
+                Event => PlanEvent(now, random),
+                _ => PlanPursuit(kind, bot, record, here.Scene, now, random),
+            };
+            if (activity != null) return activity;
+            options.RemoveAll(o => o.Kind == kind);
+        }
+        return Tagged(Place(Idle, CityOf(here.Scene, random), now, now + random.Next(120, 420)), "nothing to do");
+    }
+
+    /// <summary>Why the last idle spell IdleSpell started (the Idle activity's Target, for reports).</summary>
+    private string _idleWhy = "";
+
+    /// <summary>The activity with its Target set (Idle: why the bot idles, for reports).</summary>
+    private static PopulationActivity Tagged(PopulationActivity activity, string target)
+    {
+        activity.Target = target;
+        return activity;
+    }
+
+    /// <summary>
+    /// Seconds of an idle spell in town to start now, or null (players are not efficient all the time; LoiterBehaviour is the
+    /// full tier's side): some bots stand about for 2-10 minutes right after logging in, some linger for the last minutes
+    /// before logging off, and otherwise a spell of 2-25 minutes (log-uniform) comes whenever the persona's budget is due:
+    /// <see cref="IdleBudget.Share"/> (Persona.Idleness x the bot's hour of the day, more in the evening) with the gap after
+    /// a spell drawn as <see cref="IdleBudget.WorkGap"/>, so idle spells are about that share of online time.
+    /// </summary>
+    private long? IdleSpell(PopulationBot bot, long now, Random random)
+    {
+        if (!_settings.IdleSpells) return null;
+        int hour = (DateTimeOffset.FromUnixTimeSeconds(now).ToLocalTime().Hour + bot.Shift + 24) % 24;
+        double share = IdleBudget.Share(PersonaOf(bot), hour);
+        if (share <= 0) return null;
+        long spell;
+        long left = bot.SessionEnd - now;
+        if (bot.Activity?.Kind == Offline && random.NextDouble() < Math.Min(0.4, share * 1.2)) (spell, _idleWhy) = (random.Next(120, 601), "logged in");
+        else if (left is > 120 and < 1200 && bot.NextIdle < bot.SessionEnd && random.NextDouble() < Math.Min(0.4, share * 1.2)) (spell, _idleWhy) = (left, "logging off");
+        else if (bot.NextIdle == 0)
+        {
+            bot.NextIdle = now + (long)Math.Min(IdleBudget.WorkGap(random, 600, share), 7 * 86400);
+            return null;
+        }
+        else if (now >= bot.NextIdle) (spell, _idleWhy) = ((long)(120 * Math.Pow(12.5, random.NextDouble())), "budget");
+        else return null;
+        bot.NextIdle = now + spell + (long)Math.Min(IdleBudget.WorkGap(random, spell, share), 7 * 86400);
+        return spell;
+    }
+
+    private (int Scene, float X, float Y, float Z) CityOf(int scene, Random random)
+    {
+        (int s, float x, float z) = _world.CitySpot(scene);
+        if (s == 0) return (_context.Settings.World.StartScene, _context.Settings.World.StartX, _context.Settings.World.StartY, _context.Settings.World.StartZ);
+        return (s, x + (float)(random.NextDouble() * 6 - 3), 0, z + (float)(random.NextDouble() * 6 - 3));
+    }
+
+    // ------------------------------------------------------------------ grinding
+
+    private (double KillSeconds, double DamagePerKill) Fight(CharacterRecord record, MonsterDefinition monster)
+    {
+        CombatRuleSet combat = Data.Rules.Combat;
+        string skill = _progress.FightSkill(record);
+        int level = Math.Max(1, _progress.SkillLevel(record, skill));
+        // ClientSession.ComputeStats: AT = BaseAttack + fighting skill level + the worn articles' AddAT.
+        double attack = combat.BaseAttack + level + _progress.WeaponAttack(record);
+        double hit = Math.Clamp(combat.BaseHitRatio + (combat.HitBonus.GetValueOrDefault(skill)) - monster.Dodge, combat.HitFloorPercent, 100) / 100.0;
+        // The server's damage formula (CombatRules.Raw: A^2 / (A + D + DefenceOffset)), at least 1 a blow as CombatRules.Damage.
+        double perHit = Math.Max(1, CombatRules.Raw(combat, (int)attack, monster.Defence)) * hit;
+        double swing = combat.AttackMilliseconds.GetValueOrDefault(skill, 1000) / 1000.0;
+        // The weapon's stunts take a little off each fight (StuntDamagePerKill).
+        double stunts = StuntDamagePerKill(record, skill, perHit / Math.Max(0.01, hit), monster.Hp / (perHit / swing), monster.Hp);
+        // + finding and walking up to the next one, looting, the odd pause: what separates a player's kill rate from DPS.
+        double killSeconds = (monster.Hp - stunts) / (perHit / swing) + KillOverheadSeconds;
+        int hand = Math.Max(1, _progress.SkillLevel(record, "SKILL_HAND"));
+        double defence = 8 + hand;
+        double taken = Math.Max(1, CombatRules.Raw(combat, monster.Attack, (int)defence)) * combat.MonsterHitBase / 100.0;
+        double damage = taken * (killSeconds - KillOverheadSeconds) / Math.Max(0.5, combat.MonsterAttackMilliseconds / 1000.0);
+        return (killSeconds, damage);
+    }
+
+    /// <summary>
+    /// Damage the weapon's stunts add to one kill (docs/bots.md "Special skills"): the SP a fighter regains over the kill
+    /// (fight and overhead, ClientSession.Regenerate: 5 % of the SP every 6 s) spent as the rotation spends it - Sniping
+    /// (30 SP, every 6 s at most) one blow + 10 % a level, else the strike stunt (100 SP) one blow that cannot miss
+    /// (docs/special-skills.md). At most a quarter of the monster's HP [estimate: modest on purpose, the stunts make a
+    /// grinder a little faster, not a different game].
+    /// </summary>
+    private double StuntDamagePerKill(CharacterRecord record, string skill, double blow, double fightSeconds, int monsterHp)
+    {
+        if (skill == "SKILL_HAND") return 0;
+        int Learned(string key) => record.UniqueSkills.FirstOrDefault(e => e.Key == key)?.Level ?? 0;
+        int sniping = skill == "SKILL_SHOT" ? Learned("US_SHOT3") : 0;
+        int strike = Learned("US_" + skill["SKILL_".Length..] + "1");
+        if (sniping == 0 && strike == 0) return 0;
+        CharacterRules body = Data.Rules.Character;
+        int maxSp = body.BaseSp + body.SpPerMedicineLevel * _progress.SkillLevel(record, "SKILL_LEECHCRAFT");
+        double cycle = fightSeconds + KillOverheadSeconds;
+        double sp = maxSp * body.SpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds) * cycle;
+        double damage = sniping > 0
+            ? Math.Min(sp / 30, cycle / 6) * blow * (100 + Data.Rules.Combat.SnipingBonusPercentPerLevel * sniping) / 100.0
+            : sp / 100 * blow;
+        return Math.Min(damage, monsterHp * 0.25);
+    }
+
+    /// <summary>Seconds a player spends per kill beyond the fight itself (search, walk, loot, pause). Calibrated on the Q3
+    /// benchmarks of data/game/research/gaps3_leveling: with the server's swing pace (fights of 1.5-14 s for an on-level
+    /// character, InstanceBalanceTests) 8 s puts the kills per hour of every solo band inside or next to the researched
+    /// 150-450 an hour (the research's own kill times, 2-30 s at a 1.5-2.0 s swing, leave 4-6 s) [estimate].</summary>
+    public const double KillOverheadSeconds = 8;
+
+    /// <summary>Kills an hour of a grinder whose fights last killSeconds.</summary>
+    public static double KillsPerHour(double killSeconds) => 3600 / (Math.Max(0, killSeconds) + KillOverheadSeconds);
+
+    /// <summary>Combat experience of one whole solo kill (ClientSession.HitExperience summed over the fight + the kill EXP):
+    /// twice the kill EXP; monsters without one keep the old damage x (level + 1) x CombatExperiencePerDamage rule.</summary>
+    public static long KillExperience(MonsterDefinition prey, SkillRules skills)
+        => prey.KillExp > 0 ? 2L * prey.KillExp : (long)prey.Hp * (prey.Level + 1) * skills.CombatExperiencePerDamage;
+
+    private int MaxHp(CharacterRecord record)
+        => Data.Rules.Character.BaseHp + Data.Rules.Character.HpPerBareHandedLevel * Math.Max(1, _progress.SkillLevel(record, "SKILL_HAND"));
+
+    private PopulationActivity? PlanGrind(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        int max = MaxMonsterLevel(record);
+        int home = Location(bot, record, now).Scene / 1000;
+        HuntingGround? ground = _world.Grounds.Where(g => g.MinLevel <= max)
+            .OrderByDescending(g => Math.Min(g.MaxLevel, max) - (g.Scene / 1000 == home ? 0 : 3) + random.NextDouble() * 2).FirstOrDefault();
+        if (ground == null) return null;
+        MonsterDefinition prey = ground.Monsters.Where(m => m.Level <= max).OrderByDescending(m => m.Level).ThenBy(_ => random.Next()).First();
+        (double killSeconds, _) = Fight(record, prey);
+        var activity = Place(Grind, (ground.Scene, ground.X + random.Next(-6, 7), prey.Y, ground.Z + random.Next(-6, 7)), now, now + random.Next(900, 2400));
+        activity.Target = prey.Id.ToString();
+        activity.Rate = _settings.Pacing / killSeconds;
+        return activity;
+    }
+
+    private void AccrueGrind(PopulationBot bot, CharacterRecord record, PopulationActivity a, long seconds, long at, Random random)
+    {
+        if (!Data.Monsters.TryGetValue(int.Parse(a.Target), out MonsterDefinition? prey)) return;
+        a.Carry += a.Rate * seconds;
+        (double _, double damage) = Fight(record, prey);
+        double hpShare = damage / Math.Max(1, MaxHp(record));
+        string skill = _progress.FightSkill(record);
+        while (a.Carry >= 1)
+        {
+            a.Carry -= 1;
+            if (!KillOne(bot, record, prey, hpShare, skill, at, random)) return;
+            a.Amount++;
+            if (at >= bot.NextUnload && Heavy(record)) { a.End = at; return; }
+            if (bot.Hp < 0.35)
+            {
+                a.End = at; // rest before the next fight
+                return;
+            }
+        }
+        Regenerate(bot, seconds / 3);
+    }
+
+    /// <summary>
+    /// One kill as a player's: the damage taken (a fight goes wrong now and then: the spread of the damage decides whether the
+    /// bot is knocked out), the fighting skill's experience (and the bare hands' share), the monster's silver and loot table,
+    /// and what a kill gives besides (treasure map pieces, the creature's discovery: OnLandKill). False when knocked out.
+    /// </summary>
+    private bool KillOne(PopulationBot bot, CharacterRecord record, MonsterDefinition prey, double hpShare, string skill, long at, Random random)
+    {
+        double taken = hpShare * (0.5 + random.NextDouble());
+        if (taken >= bot.Hp)
+        {
+            Die(bot, record, at, $"knocked out by a {prey.Name}");
+            return false;
+        }
+        bot.Hp -= taken;
+        bot.Kills++;
+        long experience = KillExperience(prey, Skills);
+        _progress.GainExperience(record, skill, experience);
+        if (skill != "SKILL_HAND") _progress.GainExperience(record, "SKILL_HAND", experience * Skills.BareHandedSharePercent / 100);
+        int gold = prey.GoldMax > prey.Gold ? random.Next(prey.Gold, prey.GoldMax + 1) : prey.Gold;
+        _progress.AddMoney(record, gold);
+        bot.SilverEarned += gold;
+        foreach (LootDrop drop in _world.Gameplay.LootFor(prey))
+            if (drop.Item.Length > 0 && random.Next(100) < drop.ChancePercent && !_progress.AddItem(record, drop.Item, Math.Max(1, drop.Amount)))
+                break;
+        OnLandKill(bot, record, prey, at, random);
+        return true;
+    }
+
+    private void Die(PopulationBot bot, CharacterRecord record, long at, string why)
+    {
+        bot.Deaths++;
+        bot.Hp = 0.2;
+        record.Reputation -= record.Reputation * Data.Rules.Character.DeathReputationLossPercent / 100;
+        bot.Note(why, at);
+        if (bot.Activity != null) bot.Activity.End = at;
+    }
+
+    // ------------------------------------------------------------------ quests
+
+    private bool Done(CharacterRecord record, int id) => record.CompletedQuests.Any(q => q.Id == id);
+
+    private bool Eligible(CharacterRecord record, QuestDefinition quest, long now)
+    {
+        QuestProgress? done = record.CompletedQuests.LastOrDefault(q => q.Id == quest.Id);
+        if (done != null && !quest.Repeatable && quest.CooldownHours <= 0) return false;
+        if (done != null && quest.CooldownHours > 0 && now - done.At < quest.CooldownHours * 3600L) return false;
+        if (quest.Prerequisites.Any(id => !Done(record, id))) return false;
+        if (quest.PrerequisiteAny.Count > 0 && !quest.PrerequisiteAny.Any(id => Done(record, id))) return false;
+        if (quest.Event.Length > 0 && !EventQuestOpen(quest, now)) return false;
+        foreach ((string skill, int level) in quest.MinSkills)
+            if (QuestSkillLevel(record, skill) < level) return false;
+        int highest = _progress.HighestLevel(record);
+        if (quest.MinLevel > 0 && highest < quest.MinLevel) return false;
+        if (quest.MaxLevel > 0 && highest > quest.MaxLevel) return false;
+        if (quest.Fee > record.Money) return false;
+        // Rewards far beyond the character's level belong to chains and conditions the data does not spell out (0.70 tasks
+        // paying millions): a player of this level would not be doing them yet.
+        if (quest.Gold > 20000L * Math.Max(1, highest)) return false;
+        return QuestDoable(record, quest);
+    }
+
+    private PopulationActivity? PlanQuest(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        int home = Location(bot, record, now).Scene / 1000;
+        var candidates = _world.Quests.Where(q => Eligible(record, q.Quest, now)).ToList();
+        if (candidates.Count == 0) return null;
+        // Mostly the story of this port (one of its three lowest ids, so bots do not all take them in the same order), now
+        // and then any quest the bot qualifies for.
+        var local = candidates.Where(c => c.Scene / 1000 == home).OrderBy(c => c.Quest.Id).Take(3).ToList();
+        var (quest, scene, x, z) = local.Count > 0 && random.NextDouble() < 0.6
+            ? local[random.Next(local.Count)]
+            : candidates[random.Next(candidates.Count)];
+        double minutes = quest.Kind switch
+        {
+            QuestKind.Talk => 3,
+            QuestKind.Visit => 8,
+            QuestKind.Deliver => 9,
+            QuestKind.Kill => 4 + QuestHuntMinutes(record, quest),
+            QuestKind.Bring => 4 + quest.Count * 0.5 + QuestHuntMinutes(record, quest),
+            _ => 5,
+        };
+        var activity = Place(Quest, (scene, x + random.Next(-3, 4), 0, z + random.Next(-3, 4)), now, now + (long)(minutes * 60 / Math.Max(0.1, _settings.Pacing)) + random.Next(30, 120));
+        activity.Target = quest.Id.ToString();
+        return activity;
+    }
+
+    private void FinishQuest(PopulationBot bot, CharacterRecord record, PopulationActivity a, long at, Random random)
+    {
+        QuestDefinition? quest = QuestBook.For(_context.Settings).Find(int.Parse(a.Target));
+        if (quest == null || !Eligible(record, quest, at)) return;
+        // the objective as a player does it (kills fought, quest articles hunted, articles bought): false = not done
+        if (!DoQuestObjective(bot, record, quest, at, random)) return;
+        if (quest.Fee > 0) _progress.AddMoney(record, -quest.Fee);
+        _progress.AddMoney(record, quest.Gold);
+        bot.SilverEarned += quest.Gold;
+        if (quest.Experience > 0 && quest.Skill.Length > 0) _progress.GainExperience(record, QuestSkill(record, quest.Skill), quest.Experience);
+        foreach ((string skill, int amount) in quest.SkillRewards) _progress.GainExperience(record, QuestSkill(record, skill), amount);
+        record.Reputation += quest.Reputation;
+        record.Amity += quest.Amity;
+        var chooser = new QuestRewards.Chooser(CharacterSex.IsFemale(record), Data.Research070.Profession(record.WorkRoute)?.Name ?? "", "",
+            skill => _progress.SkillLevel(record, skill), Data.NameOf);
+        foreach (QuestItem item in QuestRewards.Granted(quest, chooser)) _progress.AddItem(record, item.Name, Math.Max(1, item.Amount));
+        record.CompletedQuests.RemoveAll(done => done.Id == quest.Id);
+        record.CompletedQuests.Add(new QuestProgress { Id = quest.Id, Count = 1, At = at });
+        bot.QuestsDone++;
+        bot.Count("quest:" + (quest.Event.Length > 0 ? "Event" : quest.Category.Length > 0 ? quest.Category : quest.Kind.ToString()));
+        bot.Note($"completed quest {quest.Id} {quest.Name}", at);
+    }
+
+    private string QuestSkill(CharacterRecord record, string skill)
+        => skill != "PROFESSION" ? skill : _progress.SkillKeys(record).OrderByDescending(key => _progress.SkillLevel(record, key)).FirstOrDefault() ?? "SKILL_HAND";
+
+    // ------------------------------------------------------------------ gathering and crafting
+
+    private PopulationActivity? PlanGather(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        int home = Location(bot, record, now).Scene / 1000;
+        // the raw ore and logs of the timber and metal the next ship rebuild lacks, where the bot can process them itself
+        HashSet<string> forShip = ShipMaterialInputs(record);
+        // a fisher from before the nets (2026-12) buys the Inferior Fishing Net at a shipyard, as a player has to
+        if (_progress.SkillLevel(record, "SKILL_HALIEUTICS") > 0 && !ClientSession.FishingNets.Any(net => Owned(record, net))
+            && Data.PriceOf(ClientSession.FishingNets[0]) is > 0 and var netPrice && record.Money >= netPrice * 2 && _progress.FreeSlots(record) > 0)
+        {
+            _progress.AddMoney(record, -netPrice);
+            _progress.AddItem(record, ClientSession.FishingNets[0], 1);
+        }
+        ResourceNode? node = _world.Nodes.Where(n => _progress.SkillLevel(record, n.Skill) > 0 && (n.Tools.Count == 0 || n.Tools.Any(tool => Owned(record, tool))))
+            .OrderBy(n => (n.Scene / 1000 == home ? 0 : 1) + random.NextDouble() - (n.Yields.Any(y => forShip.Contains(y.Item)) ? 1.5 : 0)
+                          - (bot.MarketFocusKind == Gather && n.Yields.Any(y => y.Item == bot.MarketFocus) ? 3 : 0)).FirstOrDefault();
+        if (node == null || _progress.FreeSlots(record) <= 0 && node.Yields.All(y => _progress.Count(record, y.Item) == 0)) return null;
+        GatheringRules rules = _world.Gameplay.Gathering;
+        CharacterRules body = Data.Rules.Character;
+        double spPerSecond = 100.0 * body.SpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds);
+        double attemptSeconds = Math.Max(rules.CooldownMilliseconds / 1000.0, rules.SpCost / Math.Max(0.01, spPerSecond)) + 4;
+        var activity = Place(Gather, (node.Scene, node.X + random.Next(-4, 5), node.Y, node.Z + random.Next(-4, 5)), now, now + random.Next(900, 2100));
+        activity.Target = node.Id;
+        activity.Rate = _settings.Pacing / attemptSeconds;
+        return activity;
+    }
+
+    /// <summary>Highest material level the best tool owned for the node reaches (ClientSession.ToolLevelCap: Inferior 3,
+    /// plain 7, High-level any); no cap at a node without tools. A bot is taken to hold its best tool while it works.</summary>
+    private int ToolCap(CharacterRecord record, ResourceNode node)
+        => node.Tools.Count == 0 ? int.MaxValue
+            : node.Tools.Where(tool => Owned(record, tool)).Select(tool => ClientSession.ToolLevelCap(tool) is > 0 and var cap ? cap : int.MaxValue)
+                .DefaultIfEmpty(0).Max();
+
+    private bool Owned(CharacterRecord record, string item)
+        => _progress.Count(record, item) > 0 || (record.Bags?.Values.Any(bag => bag.Values.Any(stack => stack.Name == item)) ?? false);
+
+    private void AccrueGather(PopulationBot bot, CharacterRecord record, PopulationActivity a, long seconds, long at, Random random)
+    {
+        ResourceNode? node = _world.Nodes.FirstOrDefault(n => n.Id == a.Target);
+        if (node == null) return;
+        GatheringRules rules = _world.Gameplay.Gathering;
+        int toolCap = ToolCap(record, node);
+        // Ore Study / Lumber Study open the material levels, as for a player (ClientSession.GatherStudyLevel)
+        int study = ClientSession.StudyStunt(node.Skill) is { } studyKey ? Math.Max(1, record.UniqueSkills.FirstOrDefault(e => e.Key == studyKey)?.Level ?? 0) : int.MaxValue;
+        a.Carry += a.Rate * seconds;
+        while (a.Carry >= 1)
+        {
+            a.Carry -= 1;
+            int level = _progress.SkillLevel(record, node.Skill);
+            var reachable = node.Yields.Where(y => level >= 1 + (y.Level - 1) * rules.LevelsPerMaterialLevel && y.Level <= toolCap && y.Level <= study).ToList();
+            if (reachable.Count == 0) { a.End = at; return; }
+            int best = reachable.Max(y => y.Level);
+            int chance = Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - 1 - (best - 1) * rules.LevelsPerMaterialLevel));
+            NodeYield yield = (reachable.Count > 1 && random.Next(100) < 25 ? reachable.Where(y => y.Level < best).MaxBy(y => y.Level) : null)
+                ?? reachable.Where(y => y.Level == best).ElementAt(random.Next(reachable.Count(y => y.Level == best)));
+            if (random.Next(100) >= chance)
+            {
+                _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level) / 4);
+                continue;
+            }
+            if (!_progress.AddItem(record, yield.Item, 1)) { a.End = at; return; }
+            bot.Gathered++;
+            a.Amount++;
+            _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level));
+            // a player stops before the harvest makes them walk, and goes to store or sell it (Unload)
+            if (at >= bot.NextUnload && Heavy(record)) { a.End = at; return; }
+        }
+    }
+
+    // ------------------------------------------------------------------ crafting rules (the players' rules, ClientSession.Crafting)
+
+    private RecipeBook Book => RecipeBook.For(_context.Settings);
+
+    /// <summary>The drawing is learned (or the recipe needs none).</summary>
+    private bool KnowsRecipe(CharacterRecord record, RecipeDefinition recipe)
+        => !Book.Rules.DrawingsRequired || recipe.Drawing.Length == 0 || record.Drawings.Contains(recipe.Drawing);
+
+    /// <summary>A craft tool the record owns (worn or in the bag) that serves the recipe; "" when the craft needs none.</summary>
+    private string? OwnedTool(CharacterRecord record, RecipeDefinition recipe)
+    {
+        if (!Book.NeedsTool(recipe)) return "";
+        IEnumerable<ItemStack> worn = record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? w) ? w.Values : [];
+        return (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Concat(worn).Select(stack => stack.Name).FirstOrDefault(name => Book.ToolFits(name, recipe));
+    }
+
+    /// <summary>The cheapest shop tool that serves the recipe and that the record may hold (NeedSkillLevel).</summary>
+    private string? ShopTool(CharacterRecord record, RecipeDefinition recipe)
+        => RecipeBook.ToolsOf(recipe.Category).FirstOrDefault(tool => _world.ShopItems.Contains(tool) && Book.ToolFits(tool, recipe)
+            && _progress.SkillLevel(record, recipe.Category) >= ItemCatalog.Number(tool, "NeedSkillLevel"));
+
+    private int CraftStuntLevel(CharacterRecord record, RecipeDefinition recipe)
+        => Book.Rules.SuccessStunts.TryGetValue(recipe.Category, out string? stunt) ? record.UniqueSkills.FirstOrDefault(u => u.Key == stunt)?.Level ?? 0 : 0;
+
+    private RecipeDefinition? CraftableRecipe(CharacterRecord record, Random? random = null)
+    {
+        var can = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null
+                                            && r.Ingredients.All(i => _progress.Count(record, i.Name) >= i.Amount)).ToList();
+        if (can.Count == 0) return null;
+        // what the next ship rebuild still lacks (timber, metal, a mast or a helm) is made first
+        HashSet<string> forShip = ShipMaterialsMissing(record);
+        var wanted = can.Where(r => forShip.Contains(r.Name)).ToList();
+        if (wanted.Count > 0) return wanted[(random ?? Random.Shared).Next(wanted.Count)];
+        int top = can.Max(r => r.SkillLevel);
+        var best = can.Where(r => r.SkillLevel >= top - 5).ToList();
+        return best[(random ?? Random.Shared).Next(best.Count)];
+    }
+
+    /// <summary>Other sellers' auction lots of an article, cheapest first.</summary>
+    private List<AuctionLot> LotsOf(CharacterRecord record, string item)
+        => Market
+            ? Systems070Directory.Of(_context).Lots.Where(lot => lot.Item == item && lot.Amount > 0 && lot.Password.Length == 0
+                                                              && !lot.Seller.Equals(record.Name, StringComparison.OrdinalIgnoreCase)
+                                                              && Pricing.BotMayPay(item, lot.Price, Ledger.PriceOf(item)))
+                .OrderBy(lot => lot.Price).ToList()
+            : [];
+
+    /// <summary>
+    /// A recipe of a crafting skill the bot has whose missing materials it can buy - at a shop (pig iron, timber, cloth,
+    /// moulds) or from other characters' auction lots (rabbit hair, leather, jute: hunters' and gatherers' loot) - within a
+    /// third of its silver: one of the recipes near the top of its skill, at random, so crafters do not all make the same
+    /// thing. The materials are bought (silver out, lots paid to their sellers, articles into the bag) for a few batches.
+    /// </summary>
+    private RecipeDefinition? BuyMaterials(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        var lotStock = new Dictionary<string, List<AuctionLot>>();
+        List<AuctionLot> Lots(string item) => lotStock.TryGetValue(item, out var l) ? l : lotStock[item] = LotsOf(record, item);
+        int Have(string item) => _progress.Count(record, item);
+        bool Obtainable(RecipeIngredient i) => Have(i.Name) >= i.Amount || _world.ShopItems.Contains(i.Name) || Lots(i.Name).Sum(l => l.Amount) + Have(i.Name) >= i.Amount;
+        // the drawing and the tool can be bought too (shops: drawings beside their articles, tools at smiths, tailors, item stores)
+        var can = _world.Recipes.Where(r => CraftSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel)
+                                            && (KnowsRecipe(record, r) || _world.ShopItems.Contains(r.Drawing))
+                                            && (OwnedTool(record, r) != null || ShopTool(record, r) != null)
+                                            && r.Ingredients.All(Obtainable)).ToList();
+        if (can.Count == 0) return null;
+        int top = can.Max(r => r.SkillLevel);
+        var best = can.Where(r => r.SkillLevel >= top - 10).ToList();
+        RecipeDefinition recipe = FocusRecipe(bot, can) ?? best[random.Next(best.Count)];
+        // cost of n batches: shop articles at the shop price, the rest from the cheapest lots; null when the lots run short
+        long? Cost(int n)
+        {
+            long total = 0;
+            foreach (RecipeIngredient i in recipe.Ingredients)
+            {
+                int missing = Math.Max(0, i.Amount * n - Have(i.Name));
+                if (missing == 0) continue;
+                if (_world.ShopItems.Contains(i.Name)) { total += (long)Data.PriceOf(i.Name) * missing; continue; }
+                foreach (AuctionLot lot in Lots(i.Name))
+                {
+                    int take = Math.Min(missing, lot.Amount);
+                    total += lot.Price * take;
+                    missing -= take;
+                    if (missing == 0) break;
+                }
+                if (missing > 0) return null;
+            }
+            return total;
+        }
+        string? tool = OwnedTool(record, recipe) == null ? ShopTool(record, recipe) : null;
+        string? drawing = KnowsRecipe(record, recipe) ? null : recipe.Drawing;
+        long setup = (tool != null ? Data.PriceOf(tool) : 0L) + (drawing != null ? Data.PriceOf(drawing) : 0L);
+        int batches = random.Next(4, 11);
+        while (batches > 0 && (Cost(batches) is not { } c || c + setup > record.Money / 3)) batches--;
+        if (batches == 0) return null;
+        long cost = setup;
+        if (tool != null && !_progress.AddItem(record, tool, 1)) return null;
+        if (drawing != null) record.Drawings.Add(drawing); // bought and studied at once
+        Systems070Directory house = Systems070Directory.Of(_context);
+        foreach (RecipeIngredient i in recipe.Ingredients)
+        {
+            int missing = Math.Max(0, i.Amount * batches - Have(i.Name));
+            if (missing == 0) continue;
+            if (_world.ShopItems.Contains(i.Name))
+            {
+                if (!_progress.AddItem(record, i.Name, missing)) return null;
+                cost += (long)Data.PriceOf(i.Name) * missing;
+                continue;
+            }
+            foreach (AuctionLot lot in Lots(i.Name).ToList())
+            {
+                int take = Math.Min(missing, lot.Amount);
+                if (take <= 0) continue;
+                if (!_progress.AddItem(record, i.Name, take)) return null;
+                house.Sell(lot, take, save: false, buyer: record.Name, at: now);
+                house.PaySeller(lot, lot.Price * take, save: false);
+                cost += lot.Price * take;
+                missing -= take;
+                if (missing == 0) break;
+            }
+        }
+        _progress.AddMoney(record, -cost);
+        bot.Note($"bought materials for {batches} x {Data.NameOf(recipe.Name)} ({cost} silver)", now);
+        return recipe;
+    }
+
+    private PopulationActivity? PlanCraft(PopulationBot bot, CharacterRecord record, long now, Random random)
+    {
+        RecipeDefinition? recipe = FocusRecipe(bot, CraftableRecipes(record)) ?? CraftableRecipe(record, random) ?? BuyMaterials(bot, record, now, random);
+        if (recipe == null) return null;
+        int batches = recipe.Ingredients.Min(i => _progress.Count(record, i.Name) / Math.Max(1, i.Amount));
+        batches = Math.Clamp(batches, 1, 12);
+        var activity = Place(Craft, CityOf(Location(bot, record, now).Scene, random), now, now + (long)(batches * (recipe.Seconds + 6) / Math.Max(0.1, _settings.Pacing)) + 60);
+        activity.Target = recipe.Name;
+        activity.Amount = batches;
+        return activity;
+    }
+
+    private void FinishCraft(PopulationBot bot, CharacterRecord record, PopulationActivity a, long at, Random random)
+    {
+        RecipeBook book = RecipeBook.For(_context.Settings);
+        if (!book.ByName.TryGetValue(a.Target, out RecipeDefinition? recipe)) return;
+        for (int i = 0; i < a.Amount; i++)
+        {
+            if (!recipe.Ingredients.All(ing => _progress.Count(record, ing.Name) >= ing.Amount)) break;
+            if (!KnowsRecipe(record, recipe) || OwnedTool(record, recipe) == null) break;
+            int level = _progress.SkillLevel(record, recipe.Category);
+            bool success = random.Next(100) < book.Chance(recipe, level, CraftStuntLevel(record, recipe));
+            int loss = success ? 100 : book.FailureLossPercent(recipe);
+            foreach (RecipeIngredient ingredient in recipe.Ingredients)
+                _progress.RemoveItem(record, ingredient.Name, ingredient.Amount * loss / 100);
+            int experience = Skills.WorkExperienceAt(Math.Max(1, recipe.SkillLevel));
+            if (!success)
+            {
+                _progress.GainExperience(record, recipe.Category, experience / 4);
+                continue;
+            }
+            _progress.GainExperience(record, recipe.Category, experience);
+            // crafted gear rolls the players' "Fine work" bonus (ItemQuality.RollCraftBonus) and keeps it, one copy per slot
+            if (ItemQuality.BonusStat(recipe.Name).Length > 0
+                && ItemQuality.RollCraftBonus(book.Rules, recipe.Name, level, recipe.SkillLevel, random) is { } bonus)
+            {
+                bool stored = true;
+                for (int piece = 0; piece < Math.Max(1, recipe.Amount) && stored; piece++)
+                    stored = _progress.AddCopy(record, new ItemStack { Name = recipe.Name, Amount = 1, Bonus = new(bonus) });
+                if (!stored) break;
+            }
+            else if (!_progress.AddItem(record, recipe.Name, Math.Max(1, recipe.Amount))) break;
+            bot.Crafted++;
+            if (at >= bot.NextUnload && Heavy(record)) break;
+        }
+        bot.Note($"crafted {Data.NameOf(a.Target)}", at);
+        WearBestCarried(bot, record, at);
+    }
+
+    // ------------------------------------------------------------------ trade runs and sea
+
+    private int BuyPrice(TradePort port, string item)
+    {
+        MarketRules rules = _world.Gameplay.Market;
+        long price = port.Market.Produces.TryGetValue(item, out int local) && local > 0 ? local : Data.PriceOf(item);
+        return (int)Math.Max(1, price * _context.World.Market.FactorPermille(port.Market.Place, item, rules) / 1000);
+    }
+
+    private int SellPrice(TradePort port, string item)
+    {
+        MarketRules rules = _world.Gameplay.Market;
+        int basePrice = Data.PriceOf(item);
+        long price;
+        if (port.Market.Produces.TryGetValue(item, out int local)) price = (long)(local > 0 ? local : basePrice) * rules.SellBackPercent / 100;
+        else
+        {
+            float? distance = _world.Gameplay.DistanceFromProducer(item, port.Market);
+            int premium = distance == null ? rules.PremiumBasePercent
+                : Math.Min(rules.PremiumMaxPercent, rules.PremiumBasePercent + (int)(rules.PremiumPer1000Percent * distance.Value / 1000f));
+            price = (long)basePrice * (100 + premium) / 100;
+        }
+        price = price * _context.World.Market.FactorPermille(port.Market.Place, item, rules) / 1000;
+        return (int)Math.Max(1, price * (100 - Data.Rules.Economy.TradeTaxPercent) / 100);
+    }
+
+    private int CargoUnits(CharacterRecord record)
+    {
+        OwnedShip ship = _progress.ActiveShip(record, _context.Settings.World.ShipModel, _world.Yard.Rules.Port);
+        ShipDefinition? type = _world.Yard.Find(ship.Model);
+        return Math.Max(20, (type?.Load ?? 300) / 3);
+    }
+
+    private PopulationActivity? PlanTrade(PopulationBot bot, CharacterRecord record, int scene, long now, Random random)
+    {
+        TradePort? from = _world.PortNear(scene);
+        if (from == null) return null;
+        (TradePort To, string Item, int Buy, int Sell)? best = null;
+        double bestScore = 0;
+        foreach (TradePort to in _world.Ports)
+        {
+            if (to == from) continue;
+            float distance = _world.Distance(from, to);
+            if (distance > 3000) continue;
+            foreach (string item in from.Market.Produces.Keys)
+            {
+                int buy = BuyPrice(from, item), sell = SellPrice(to, item);
+                double score = (sell - buy) / (90 + distance / 10.0) * (0.8 + random.NextDouble() * 0.4);
+                if (score > bestScore) { bestScore = score; best = (to, item, buy, sell); }
+            }
+        }
+        if (best is not { } run) return null;
+        int units = (int)Math.Min(CargoUnits(record), record.Money * 0.8 / Math.Max(1, run.Buy));
+        if (units < 5) return null;
+        var activity = Place(TradeBuy, (from.Scene, from.X + random.Next(-3, 4), 0, from.Z + random.Next(-3, 4)), now, now + random.Next(120, 300));
+        activity.Target = run.Item;
+        activity.Amount = units;
+        activity.Value = run.Buy;
+        activity.ToScene = run.To.Scene;
+        _progress.AddMoney(record, -(long)units * run.Buy);
+        _context.World.Market.Add(from.Market.Place, run.Item, -units, _world.Gameplay.Market);
+        record.LastPort = from.Scene;
+        bot.Note($"buys {units} {Data.NameOf(run.Item)} in {from.Market.Place} for {run.To.Market.Place}", now);
+        return activity;
+    }
+
+    private PopulationActivity? StartVoyage(PopulationBot bot, CharacterRecord record, PopulationActivity buy, long now, Random random)
+    {
+        TradePort? from = _world.Ports.FirstOrDefault(p => p.Scene == buy.Scene) ?? _world.PortNear(buy.Scene);
+        TradePort? to = _world.Ports.FirstOrDefault(p => p.Scene == buy.ToScene);
+        if (from == null || to == null) return null;
+        PopulationActivity voyage = Sail(from, to, now);
+        voyage.Target = buy.Target;
+        voyage.Amount = buy.Amount;
+        voyage.Value = buy.Value;
+        bot.Voyages++;
+        return voyage;
+    }
+
+    /// <summary>A voyage leg between two market ports: sailing time from the world-map distance.</summary>
+    private PopulationActivity Sail(TradePort from, TradePort to, long now)
+    {
+        float distance = _world.Distance(from, to);
+        long seconds = (long)(150 + distance / Math.Max(1, _context.Settings.World.ShipSpeed) * 1.6);
+        bool sameMap = to.Market.Map == from.Market.Map;
+        return new PopulationActivity
+        {
+            Kind = Voyage, Scene = from.Market.Map, X = from.Market.X, Z = from.Market.Z, ToX = sameMap ? to.Market.X : from.Market.X,
+            ToZ = sameMap ? to.Market.Z : from.Market.Z, AtSea = true, Start = now, End = now + seconds, ToScene = to.Scene,
+        };
+    }
+
+    private void AccrueSea(PopulationBot bot, CharacterRecord record, PopulationActivity a, long seconds, long at, Random random)
+    {
+        // Voyage experience: VoyageExperience every VoyageExperienceSeconds at sea (ClientSession.GainVoyageExperience).
+        a.Carry += seconds * _settings.Pacing / Math.Max(1, Skills.VoyageExperienceSeconds);
+        int steps = (int)a.Carry;
+        a.Carry -= steps;
+        if (steps > 0)
+        {
+            _progress.GainExperience(record, "SKILL_NAVIGATE", (long)steps * Skills.VoyageExperience);
+            // ... and the ship's Maneuverability with it (ClientSession.GainVoyageExperience)
+            _progress.GainShipExperience(record, ShipAttribute.Move, (long)steps * Skills.ManeuverExperience);
+        }
+        if (a.Kind != SeaHunt) return;
+        // Hunting: each sunk ship is its hull in damage dealt (SeaBattleExperiencePerDamage), salvage silver, a risk of sinking.
+        int sea = Math.Max(1, _progress.SkillLevel(record, "SKILL_SEABATTLE"));
+        a.Value += seconds;
+        double perShip = 240 / Math.Max(0.1, _settings.Pacing);
+        while (a.Value >= perShip)
+        {
+            a.Value -= (long)perShip;
+            int hull = 300 + 60 * sea;
+            if (random.NextDouble() < 0.03 / Math.Sqrt(sea))
+            {
+                bot.Sinkings++;
+                bot.Note("sunk at sea", at);
+                _progress.AddMoney(record, -Math.Min(record.Money, 200L * sea));
+                a.End = at;
+                bot.Hp = 0.3;
+                return;
+            }
+            _progress.GainExperience(record, "SKILL_SEABATTLE", (long)hull * Skills.SeaBattleExperiencePerDamage);
+            int salvage = random.Next(40, 160) * sea;
+            _progress.AddMoney(record, salvage);
+            bot.SilverEarned += salvage;
+            record.ShipsSunk++;
+            a.Amount++;
+            OnShipSunk(bot, record, at, random);
+        }
+    }
+
+    private PopulationActivity? PlanSeaHunt(PopulationBot bot, CharacterRecord record, int scene, long now, Random random)
+    {
+        TradePort? port = _world.PortNear(scene);
+        if (port == null) return null;
+        double angle = random.NextDouble() * Math.PI * 2;
+        var activity = new PopulationActivity
+        {
+            Kind = SeaHunt, Scene = port.Market.Map, X = port.Market.X, Z = port.Market.Z,
+            ToX = port.Market.X + (float)Math.Cos(angle) * 120, ToZ = port.Market.Z + (float)Math.Sin(angle) * 120, AtSea = true,
+            Start = now, End = now + random.Next(1200, 2700), ToScene = port.Scene,
+        };
+        bot.Voyages++;
+        return activity;
+    }
+
+    private void FinishTradeSell(PopulationBot bot, CharacterRecord record, PopulationActivity a, long at)
+    {
+        TradePort? to = _world.Ports.FirstOrDefault(p => p.Scene == a.Scene);
+        if (to == null) return;
+        int price = SellPrice(to, a.Target);
+        long income = (long)price * a.Amount;
+        long profit = income - a.Value * a.Amount;
+        _progress.AddMoney(record, income);
+        _context.World.Market.Add(to.Market.Place, a.Target, a.Amount, _world.Gameplay.Market);
+        if (profit > 0) _progress.GainExperience(record, "SKILL_SPEECHCRAFT", profit * Skills.EloquenceExperiencePerProfit);
+        bot.TradeProfit += profit;
+        bot.SilverEarned += Math.Max(0, profit);
+        record.Amity += 1;
+        record.LastPort = to.Scene;
+        bot.Note($"sells {a.Amount} {Data.NameOf(a.Target)} in {to.Market.Place}: profit {profit}", at);
+    }
+
+    // ------------------------------------------------------------------ events
+
+    private List<(int Scene, float X, float Y, float Z)> EventSpots()
+    {
+        var spots = new List<(int, float, float, float)>();
+        try
+        {
+            foreach (GameEventDefinition definition in EventDirectory.Of(_context).Running)
+                foreach (EventNpc npc in definition.Npcs)
+                    if (npc.Id != 0 && Data.Npcs.TryGetValue(npc.Id, out NpcDefinition? placed))
+                        spots.Add((placed.Scene, placed.X, placed.Y, placed.Z));
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or KeyNotFoundException)
+        {
+        }
+        return spots;
+    }
+
+    private PopulationActivity? PlanEvent(long now, Random random)
+    {
+        List<(int Scene, float X, float Y, float Z)> spots = EventSpots();
+        if (spots.Count == 0) return null;
+        (int scene, float x, float y, float z) = spots[random.Next(spots.Count)];
+        return Place(Event, (scene, x + random.Next(-4, 5), y, z + random.Next(-4, 5)), now, now + random.Next(600, 1500));
+    }
+
+    // ------------------------------------------------------------------ accrual and endings
+
+    private void Accrue(PopulationBot bot, CharacterRecord record, PopulationActivity a, long from, long to, Random random)
+    {
+        long seconds = to - from;
+        if (seconds <= 0) return;
+        switch (a.Kind)
+        {
+            case Grind:
+                AccrueGrind(bot, record, a, seconds, to, random);
+                break;
+            case Gather:
+                AccrueGather(bot, record, a, seconds, to, random);
+                Regenerate(bot, seconds);
+                break;
+            case Voyage:
+            case SeaHunt:
+            case Explore:
+                AccrueSea(bot, record, a, seconds, to, random);
+                break;
+            default:
+                Regenerate(bot, seconds);
+                break;
+        }
+        if (!a.AtSea)
+        {
+            record.Scene = a.Scene;
+            (int _, float x, float y, float z) = Location(bot, record, to);
+            record.Position = [MathF.Round(x, 2), MathF.Round(y, 2), MathF.Round(z, 2)];
+        }
+    }
+
+    private PopulationActivity? Finish(PopulationBot bot, CharacterRecord record, PopulationActivity a, long at, Random random)
+    {
+        bot.Count(a.Kind);
+        switch (a.Kind)
+        {
+            case Grind:
+                if (a.Amount > 0) bot.Note($"hunted {a.Amount} x {(Data.Monsters.TryGetValue(int.Parse(a.Target), out MonsterDefinition? m) ? m.Name : a.Target)}", at);
+                return null;
+            case Quest:
+                FinishQuest(bot, record, a, at, random);
+                return null;
+            case Gather:
+                if (a.Amount > 0) bot.Note($"gathered {a.Amount}", at);
+                return null;
+            case Craft:
+                FinishCraft(bot, record, a, at, random);
+                return null;
+            case TradeBuy:
+                return StartVoyage(bot, record, a, at, random);
+            case Voyage:
+            {
+                // Pirates now and then: a gunner fights them off (experience), others pay or lose part of the cargo.
+                double risk = 0.08 / Math.Max(1, Math.Sqrt(_progress.SkillLevel(record, "SKILL_SEABATTLE")));
+                if (a.Amount > 0 && random.NextDouble() < risk)
+                {
+                    int lost = Math.Max(1, a.Amount / 4);
+                    a.Amount -= lost;
+                    bot.Note($"pirates took {lost} {Data.NameOf(a.Target)}", at);
+                }
+                TradePort? to = _world.Ports.FirstOrDefault(p => p.Scene == a.ToScene);
+                if (to == null) return null;
+                if (a.Target == RebuildTrip)
+                {
+                    // in the rebuild port: the errand rebuilds the flagship
+                    record.LastPort = to.Scene;
+                    return Place(Errand, (to.Scene, to.X + random.Next(-3, 4), 0, to.Z + random.Next(-3, 4)), at, at + random.Next(120, 300));
+                }
+                var sell = Place(TradeSell, (to.Scene, to.X + random.Next(-3, 4), 0, to.Z + random.Next(-3, 4)), at, at + random.Next(120, 300));
+                sell.Target = a.Target;
+                sell.Amount = a.Amount;
+                sell.Value = a.Value;
+                return sell;
+            }
+            case TradeSell:
+                FinishTradeSell(bot, record, a, at);
+                return null;
+            case SeaHunt:
+                if (a.Amount > 0) bot.Note($"sank {a.Amount} pirate ship(s)", at);
+                if (_world.Ports.FirstOrDefault(p => p.Scene == a.ToScene) is { } home) record.LastPort = home.Scene;
+                return null;
+            case Auction:
+                ListAtAuction(bot, record, at, random);
+                return null;
+            case Arena:
+                FightArena(bot, record, at, random);
+                return null;
+            case Event:
+                FinishEvent(bot, record, a, at, random);
+                return null;
+            case Errand:
+                return RunErrand(bot, record, at, random);
+            case Unload:
+                UnloadBag(bot, record, at, random);
+                return null;
+            default:
+                return FinishPursuit(bot, record, a, at, random);
+        }
+    }
+
+    // ------------------------------------------------------------------ auction, arena
+
+    private static readonly HashSet<string> Keep = ["IDName00004391", ClientSession.ProvisionItem];
+
+    private IEnumerable<ItemStack> Sellable(PopulationBot bot, CharacterRecord record)
+    {
+        HashSet<string> ship = ShipMaterialsKept(bot, record);
+        return (record.Items?.Values ?? Enumerable.Empty<ItemStack>())
+            .Where(stack => stack.Amount > 0 && !KeepsArticle(stack.Name) && !Pricing.IsProvision(stack.Name) && !ship.Contains(stack.Name) && !Skills.GrantedTools.ContainsValue(stack.Name) && Data.PriceOf(stack.Name) > 0
+                             && ItemCatalog.Text(stack.Name, "GoodsType") != "Medicine");
+    }
+
+    private void ListAtAuction(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        Systems070Directory house = Systems070Directory.Of(_context);
+        house.ExpireLots();
+        int mine = house.Lots.Count(lot => lot.Seller.Equals(record.Name, StringComparison.OrdinalIgnoreCase));
+        foreach (ItemStack stack in Sellable(bot, record).OrderByDescending(s => s.Name == bot.MarketFocus ? 1 : 0)
+                     .ThenByDescending(s => Data.PriceOf(s.Name) * s.Amount).Take(3).ToList())
+        {
+            if (mine >= Systems070Directory.LotsPerSeller) break;
+            // The market model (docs/market-prices.md): the bot's own asking price around the article's market price by its
+            // personality (MarketPriceRules.Ask), within the hard rules - never under what an NPC shop pays, never over the shop
+            // price + the convenience premium. The ledger undercuts the lot as it ages (MarketLedger.RepriceBotLots).
+            // a crafted bonus copy asks the plain ask times its value factor and keeps its bonus in the lot (ItemQuality)
+            bool distinct = ItemQuality.Distinct(stack);
+            long price = BotAsk(bot, record, stack.Name, distinct ? stack : null);
+            int amount = stack.Amount;
+            if (distinct) RemoveStack(record, stack);
+            else _progress.RemoveItem(record, stack.Name, amount);
+            house.List(record.Name, stack.Name, stack.Photo != 0 ? stack.Photo : Data.PhotoOf(stack.Name), amount, Math.Max(1, price), 24, listedAt: at, save: false,
+                copy: distinct ? stack : null);
+            bot.LotsListed++;
+            mine++;
+        }
+        bot.Note("listed articles at the auction house", at);
+    }
+
+    private bool Heavy(CharacterRecord record) => _progress.Load(record) >= _progress.LoadMax(record) * HeavyShare;
+
+
+    /// <summary>
+    /// A heavy bag in town: the most valuable articles go up at the auction house, crafting materials the bot can use go to
+    /// its warehouse, the rest is sold to a shop (sell-back price; what no shop buys is stored), heaviest first, until the
+    /// bag is down to <see cref="UnloadTo"/> of the load. Tools and provisions stay.
+    /// </summary>
+    private void UnloadBag(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        if (record.Items == null) return;
+        float before = _progress.Load(record), max = _progress.LoadMax(record);
+        int lots = bot.LotsListed;
+        if (Market) ListAtAuction(bot, record, at, random);
+        HashSet<string> materials = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) > 0)
+            .SelectMany(r => r.Ingredients).Select(i => i.Name).ToHashSet();
+        materials.UnionWith(ShipMaterialsKept(bot, record)); // kept for the next ship rebuild: stored, not sold
+        if (Market) ListMaterials(bot, record, materials, at);
+        lots = bot.LotsListed - lots;
+        long income = 0;
+        int sold = 0, stored = 0;
+        // potions and provisions: a player keeps a working supply and sells the surplus loot
+        foreach (ItemStack stack in record.Items.Values.Where(s => ItemCatalog.Text(s.Name, "GoodsType") == "Medicine" && s.Amount > MedicineKept).ToList())
+        {
+            int surplus = stack.Amount - MedicineKept;
+            stack.Amount = MedicineKept;
+            income += (long)Data.PriceOf(stack.Name) * Data.Rules.Economy.SellBackPercent / 100 * surplus;
+            sold++;
+        }
+        TradePort? market = _world.PortNear(record.Scene);
+        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => !KeepsArticle(pair.Value.Name) && !Skills.GrantedTools.ContainsValue(pair.Value.Name)
+                         && ItemCatalog.Text(pair.Value.Name, "GoodsType") != "Medicine")
+                     .OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
+        {
+            if (_progress.Load(record) <= max * UnloadTo) break;
+            if (RecordProgress.Weight(stack) <= 0) continue;
+            // trade goods (wool, antlers, ore sold by the load) go to the port market, articles to a shop at the sell-back price
+            bool goods = ItemCatalog.Number(stack.Name, "ItemType") == VoyageCentury.Core.Protocol.Packets.SeaPackets.ItemTypeGoods;
+            int price = goods && market != null ? SellPrice(market, stack.Name) : Data.PriceOf(stack.Name) * Data.Rules.Economy.SellBackPercent / 100;
+            if ((materials.Contains(stack.Name) || price <= 0) && _progress.Store(record, slot)) { stored++; continue; }
+            if (price <= 0) continue;
+            income += (long)price * stack.Amount;
+            record.Items.Remove(slot);
+            sold++;
+        }
+        if (income > 0) _progress.AddMoney(record, income);
+        float after = _progress.Load(record);
+        if (after >= max * HeavyShare) bot.NextUnload = at + 3600;
+        bot.Note($"unloaded the bag ({before:F0} -> {after:F0} of {max:F0}): {lots} lot(s), sold {sold} for {income}, stored {stored}", at);
+    }
+
+    /// <summary>
+    /// Craft materials no shop sells (rabbit hair, leather, jute...) that the bot does not use itself go up at the auction
+    /// house at a little over their base price, where crafters buy them, rather than to a shop.
+    /// </summary>
+    private void ListMaterials(PopulationBot bot, CharacterRecord record, HashSet<string> own, long at)
+    {
+        Systems070Directory house = Systems070Directory.Of(_context);
+        int mine = house.Lots.Count(lot => lot.Seller.Equals(record.Name, StringComparison.OrdinalIgnoreCase));
+        foreach (ItemStack stack in record.Items!.Values.Where(s => _world.CraftMaterials.Contains(s.Name) && !own.Contains(s.Name) && !Pricing.IsProvision(s.Name)).ToList())
+        {
+            if (mine >= Systems070Directory.LotsPerSeller) break;
+            long price = BotAsk(bot, record, stack.Name);
+            int amount = stack.Amount;
+            _progress.RemoveItem(record, stack.Name, amount);
+            house.List(record.Name, stack.Name, stack.Photo != 0 ? stack.Photo : Data.PhotoOf(stack.Name), amount, price, 24, listedAt: at, save: false);
+            bot.LotsListed++;
+            mine++;
+        }
+    }
+
+    // ------------------------------------------------------------------ errands: learning, shopping, ships, nobility, guild, mail
+
+    private IEnumerable<string> SkillPlan(PopulationBot bot)
+    {
+        switch (bot.Persona)
+        {
+            case "grinder": return ["SKILL_LEECHCRAFT", PlannedWeapon(bot)];
+            case "trader": return ["SKILL_SHIPBUILDING", bot.Skill];
+            case "gatherer": return [bot.Skill, bot.Craft, .. SideTrade(bot, 3)];
+            case "crafter": return [bot.Skill, bot.Craft, .. SideTrade(bot, 3)];
+            case "pirate": return ["SKILL_SHOT"];
+            case "adventurer": return [bot.Skill, "SKILL_LEECHCRAFT", PlannedWeapon(bot), .. SideTrade(bot, 4)];
+            default: return ["SKILL_LEECHCRAFT", PlannedWeapon(bot), bot.Skill, .. SideTrade(bot, 4)];
+        }
+    }
+
+    /// <summary>
+    /// The weapon a bot fights with, chosen once from its seed (players spread over all four): pirates shoot; everyone else
+    /// takes the sword, falchion, axe or gun.
+    /// </summary>
+    public static string PlannedWeapon(PopulationBot bot)
+        => bot.Persona == "pirate" ? "SKILL_SHOT" : WeaponSkills[(int)((uint)bot.Seed >> 3) % WeaponSkills.Length];
+
+    /// <summary>
+    /// A new character holds a weapon of its planned kind from the start, as a player who picks the gun or the axe at the
+    /// first skill master does: that skill at level 1 and the cheapest level-1 weapon of it, worn in place of the starter one.
+    /// </summary>
+    public void Arm(PopulationBot bot, CharacterRecord record, long now)
+    {
+        string skill = PlannedWeapon(bot);
+        if (_progress.FightSkill(record) == skill) return;
+        Weapon? first = _world.Weapons.Where(w => w.Skill == skill && w.Level <= 1).OrderBy(w => w.Price).FirstOrDefault();
+        if (first == null) return;
+        if (_progress.SkillLevel(record, skill) == 0) _progress.SetSkillLevel(record, skill, 1);
+        if (!_progress.AddItem(record, first.Item, 1)) return;
+        WearBestCarried(bot, record, now);
+    }
+
+    /// <summary>
+    /// A second trade, learned once the first plan is done (players pick up more than one): from the bot's seed, one bot in
+    /// <paramref name="oneIn"/> of the persona takes up tailoring (by way of planting, Sewing needs Planting 5), the next one
+    /// smithing, the next ship building; the rest none. Tailors are the only makers of armour above the shops' starter
+    /// clothes, so every world gets some.
+    /// </summary>
+    private static string[] SideTrade(PopulationBot bot, int oneIn)
+        => ((bot.Seed & 0x7fffffff) % (oneIn * 3)) switch
+        {
+            0 => ["SKILL_PLANTING", "SKILL_SEWING"],
+            1 when oneIn <= 3 => ["SKILL_MINING", "SKILL_FOUNDRY"],
+            2 when oneIn <= 3 => ["SKILL_LUMBER", "SKILL_SHIPBUILDING"],
+            _ => (bot.Seed & 0x7fffffff) % oneIn == 0 ? ["SKILL_PLANTING", "SKILL_SEWING"] : [],
+        };
+
+    private SkillLesson? NextLesson(PopulationBot bot, CharacterRecord record)
+    {
+        foreach (string key in SkillPlan(bot).Where(k => k.Length > 0))
+        {
+            if (_progress.SkillLevel(record, key) > 0) continue;
+            SkillLesson? lesson = _world.Lessons.FirstOrDefault(l => l.Key == key);
+            if (lesson == null) continue;
+            if (lesson.Requires.Length > 0 && _progress.SkillLevel(record, lesson.Requires) < lesson.RequiredLevel) continue;
+            if (lesson.AnyBattleSkill && !new[] { "SKILL_HAND", "SKILL_SWORD", "SKILL_FALCHION", "SKILL_AXE", "SKILL_SHOT" }.Any(s => _progress.SkillLevel(record, s) >= lesson.RequiredLevel)) continue;
+            return lesson;
+        }
+        return null;
+    }
+
+    private static readonly string[] WeaponSkills = ["SKILL_SWORD", "SKILL_FALCHION", "SKILL_AXE", "SKILL_SHOT"];
+
+    /// <summary>
+    /// The weapon skill a bot builds on: the first one of its persona's plan it has learned (grinders take up the falchion,
+    /// pirates the gun), else the skill of the weapon it holds, else its best one. A bot that learned a new weapon skill
+    /// switches to a weapon of it.
+    /// </summary>
+    private string MainWeaponSkill(PopulationBot bot, CharacterRecord record)
+    {
+        foreach (string key in SkillPlan(bot))
+            if (WeaponSkills.Contains(key) && _progress.SkillLevel(record, key) > 0) return key;
+        string worn = _progress.FightSkill(record);
+        if (WeaponSkills.Contains(worn)) return worn;
+        return WeaponSkills.Where(key => _progress.SkillLevel(record, key) > 0).OrderByDescending(key => _progress.SkillLevel(record, key)).FirstOrDefault() ?? "SKILL_SWORD";
+    }
+
+    /// <summary>A piece of gear on offer: a shop article (Lot null) or another seller's auction lot.</summary>
+    private sealed record GearOffer(string Item, long Price, int Stat, AuctionLot? Lot);
+
+    /// <summary>Auction lots of wearables other characters put up (crafters sell what they make), cheapest first.</summary>
+    private IEnumerable<AuctionLot> GearLots(CharacterRecord record)
+        => Market
+            ? Systems070Directory.Of(_context).Lots.Where(lot => lot.Amount > 0 && !lot.Seller.Equals(record.Name, StringComparison.OrdinalIgnoreCase)
+                                                              && RecordProgress.GearClass(lot.Item) != 0 && lot.Password.Length == 0
+                                                              && Pricing.BotMayPay(lot.Item, PlainPrice(lot), Ledger.PriceOf(lot.Item)))
+            : [];
+
+    /// <summary>A lot's price for one piece as a plain new copy would cost (a bonus copy's price over its value factor): the
+    /// premium cap binds the base part; the bonus has its own cap (ItemQuality.MaxBonusMarkup).</summary>
+    private long PlainPrice(AuctionLot lot)
+        => lot.HasQuality ? (long)Math.Round(lot.Price / Math.Max(0.01, Ledger.QualityFactor(lot.Copy(1)))) : lot.Price;
+
+    /// <summary>A bag copy's stat as worn: the catalogue value plus its crafted bonus.</summary>
+    private static int Worn(ItemStack stack, string stat) => ItemCatalog.Number(stack.Name, stat) + (stack.Bonus?.GetValueOrDefault(stat) ?? 0);
+
+    /// <summary>The lot's stat as worn: the catalogue value plus its crafted bonus.</summary>
+    private static int LotStat(AuctionLot lot, string stat) => ItemCatalog.Number(lot.Item, stat) + (lot.Bonus?.GetValueOrDefault(stat) ?? 0);
+
+    /// <summary>Takes one exact bag stack out (a bonus copy, not whichever stack of the article comes first).</summary>
+    private static void RemoveStack(CharacterRecord record, ItemStack stack)
+    {
+        if (record.Items == null) return;
+        int slot = record.Items.FirstOrDefault(pair => ReferenceEquals(pair.Value, stack)).Key;
+        if (slot != 0) record.Items.Remove(slot);
+    }
+
+    private bool MayWear(CharacterRecord record, string item)
+    {
+        string skill = ItemCatalog.Text(item, "NeedSkill");
+        return skill.Length == 0 || _progress.SkillLevel(record, skill) >= Math.Max(1, ItemCatalog.Number(item, "NeedSkillLevel"));
+    }
+
+    private static GearOffer? Pick(List<GearOffer> offers, Random? random)
+    {
+        if (offers.Count == 0) return null;
+        int best = offers.Max(o => o.Stat);
+        var top = offers.Where(o => o.Stat == best).ToList();
+        return top[(random ?? Random.Shared).Next(top.Count)];
+    }
+
+    /// <summary>A better weapon of the bot's main weapon skill, from a shop or the auction house, within 40 % of its silver.</summary>
+    private GearOffer? NextWeapon(PopulationBot bot, CharacterRecord record, Random? random = null)
+    {
+        string skill = MainWeaponSkill(bot, record);
+        int level = _progress.SkillLevel(record, skill);
+        int current = _progress.FightSkill(record) == skill ? _progress.WeaponAttack(record) : 0;
+        long budget = (long)(Purse(bot, record) * 0.4);
+        var offers = _world.Weapons.Where(w => w.Skill == skill && w.Level <= level && w.Attack > current && w.Price <= budget)
+            .Select(w => new GearOffer(w.Item, w.Price, w.Attack, null)).ToList();
+        offers.AddRange(GearLots(record).Where(lot => RecordProgress.GearClass(lot.Item) == 1 && ItemCatalog.Text(lot.Item, "NeedSkill") == skill
+                                                     && MayWear(record, lot.Item) && LotStat(lot, "AddAT") > current && lot.Price <= budget)
+            .Select(lot => new GearOffer(lot.Item, lot.Price, LotStat(lot, "AddAT"), lot)));
+        return Pick(offers, random);
+    }
+
+    /// <summary>
+    /// Better clothes or a better hat than the bot wears, from a shop or the auction house (what crafters made), among what
+    /// its skills allow and cut for its sex, within a quarter of its silver: the best defence it can afford, one of the best
+    /// at random (players do not all wear the same coat).
+    /// </summary>
+    private GearOffer? NextArmour(PopulationBot bot, CharacterRecord record, int gearClass, Random? random = null)
+    {
+        int current = _progress.WornDefence(record, gearClass);
+        bool female = CharacterSex.IsFemale(record);
+        long budget = (long)(Purse(bot, record) * 0.25);
+        var offers = _world.Armours.Where(a => a.GearClass == gearClass && a.Defence > current && a.Price <= budget && ForSex(a.Item, female)
+                                               && (a.Skill.Length == 0 || _progress.SkillLevel(record, a.Skill) >= a.Level))
+            .Select(a => new GearOffer(a.Item, a.Price, a.Defence, null)).ToList();
+        offers.AddRange(GearLots(record).Where(lot => RecordProgress.GearClass(lot.Item) == gearClass && ForSex(lot.Item, female) && MayWear(record, lot.Item)
+                                                     && LotStat(lot, "AddDF") > current && lot.Price <= budget)
+            .Select(lot => new GearOffer(lot.Item, lot.Price, LotStat(lot, "AddDF"), lot)));
+        return Pick(offers, random);
+    }
+
+    /// <summary>Puts on better gear the bag already holds (what the bot crafted or looted), class by class.</summary>
+    private void WearBestCarried(PopulationBot bot, CharacterRecord record, long at)
+    {
+        if (record.Items == null) return;
+        bool female = CharacterSex.IsFemale(record);
+        string main = MainWeaponSkill(bot, record);
+        foreach (int gearClass in new[] { 1, 2, 3 })
+        {
+            int current = gearClass == 1 ? (_progress.FightSkill(record) == main ? _progress.WeaponAttack(record) : 0) : _progress.WornDefence(record, gearClass);
+            string stat = gearClass == 1 ? "AddAT" : "AddDF";
+            var best = record.Items.Where(pair => pair.Value.Amount > 0 && RecordProgress.GearClass(pair.Value.Name) == gearClass && MayWear(record, pair.Value.Name)
+                                                  && (gearClass != 1 || ItemCatalog.Text(pair.Value.Name, "NeedSkill") == main)
+                                                  && (gearClass == 1 || ForSex(pair.Value.Name, female))
+                                                  && Worn(pair.Value, stat) > current)
+                .OrderByDescending(pair => Worn(pair.Value, stat)).FirstOrDefault();
+            if (best.Value == null) continue;
+            if (ItemQuality.Distinct(best.Value)) RemoveStack(record, best.Value);
+            else _progress.RemoveItem(record, best.Value.Name, 1);
+            SellOff(record, _progress.Wear(record, best.Value.Name, ItemQuality.Distinct(best.Value) ? best.Value : null));
+            bot.Note($"put on {Data.NameOf(best.Value.Name)}", at);
+        }
+    }
+
+    /// <summary>Pays for a piece of gear (an auction lot pays its seller) and wears it; what it replaces is sold.</summary>
+    private void BuyAndWear(PopulationBot bot, CharacterRecord record, GearOffer offer, long at)
+    {
+        _progress.AddMoney(record, -offer.Price);
+        ItemStack? copy = offer.Lot is { HasQuality: true } quality ? quality.Copy(1) : null;
+        if (offer.Lot is { } lot)
+        {
+            Systems070Directory house = Systems070Directory.Of(_context);
+            house.Sell(lot, 1, save: false, buyer: record.Name, at: at);
+            house.PaySeller(lot, offer.Price, save: false);
+        }
+        SellOff(record, _progress.Wear(record, offer.Item, copy));
+        bot.GearBought++;
+        bot.Note($"bought {Data.NameOf(offer.Item)}{(offer.Lot != null ? " at the auction house" : "")}", at);
+    }
+
+    /// <summary>Male / female variants of an outfit share their models; the name says whom the cut is for (ItemSex, the rule
+    /// ClientSession.MayWear applies to players).</summary>
+    private bool ForSex(string item, bool female) => ItemSex.Fits(ItemCatalog.NeedSex(item) ?? ItemSex.Of(Data.NameOf(item)), female);
+
+    private void SellOff(CharacterRecord record, IEnumerable<string> items)
+    {
+        foreach (string old in items) _progress.AddMoney(record, Data.PriceOf(old) * Data.Rules.Economy.SellBackPercent / 100);
+    }
+
+    // ------------------------------------------------------------------ ships: the shipyard's hulls, the flagship rebuilt level by level
+
+    /// <summary>Voyage target of a trip to a yard that rebuilds the flagship's next level.</summary>
+    public const string RebuildTrip = "RebuildTrip";
+
+    /// <summary>The flagship (a beginner ship when the record has no fleet yet, as ClientSession.EnsureFleet).</summary>
+    private OwnedShip Flagship(CharacterRecord record) => _progress.ActiveShip(record, _context.Settings.World.ShipModel, _world.Yard.Rules.Port);
+
+    private int FlagshipTier(CharacterRecord record) => _world.Yard.Find(Flagship(record).Model)?.Tier ?? 0;
+
+    /// <summary>
+    /// A new hull from a shipyard under the players' rule (ClientSession.ShipsSoldHere): only the levels of
+    /// FleetRules.SoldTiers are for sale (0.70: the beginner ship alone, so nobody buys his way past it), of the bot's class,
+    /// a ship it may command, within half its silver. Bigger ships come from rebuilding (<see cref="NextRebuild"/>).
+    /// </summary>
+    private ShipDefinition? NextShip(PopulationBot bot, CharacterRecord record)
+    {
+        int tier = FlagshipTier(record);
+        int kind = ShipClasses.ForPersona(bot.Persona, bot.Seed);
+        List<int> sold = _world.Yard.Rules.SoldTiers;
+        return _world.Ships.Where(s => s.Tier == tier + 1 && (sold.Count == 0 || sold.Contains(s.Tier)) && s.Kind == kind && s.Price <= record.Money * 0.5
+                                       && ShipRebuildRules.Refusal(s, key => _progress.SkillLevel(record, key), record.WorkRoute, Data).Length == 0)
+            .OrderBy(s => s.Price).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// The flagship's next rebuild: the ship of the bot's class (ShipClasses: traders merchant ships, sea fighters battle
+    /// ships, explorers adventure ships) one level up, as the yard offers it (ShipRebuildRules.Offers: a profession flagship
+    /// only to its profession, and that one first), with the level's rebuild step.
+    /// </summary>
+    private (ShipDefinition Target, RebuildStep Step)? NextRebuild(PopulationBot bot, CharacterRecord record)
+    {
+        int tier = FlagshipTier(record) + 1;
+        if (_world.Yard.FindRebuild(tier) is not { } step) return null;
+        int kind = ShipClasses.ForPersona(bot.Persona, bot.Seed);
+        ShipDefinition? target = ShipRebuildRules.Offers(_world.Yard, tier, record.WorkRoute).Where(s => s.Kind == kind)
+            .OrderByDescending(s => s.Profession).ThenBy(s => s.Model).FirstOrDefault();
+        return target == null ? null : (target, step);
+    }
+
+    /// <summary>What only skills and time at sea give (ClientSession.RebuildShip's first checks): the captain may command the
+    /// target (Voyage, Eloquence or Sea Battle, profession) and the flagship's attribute of the target's class has the step's level.</summary>
+    private bool QualifiedFor(CharacterRecord record, ShipDefinition target, RebuildStep step)
+        => ShipRebuildRules.Refusal(target, key => _progress.SkillLevel(record, key), record.WorkRoute, Data).Length == 0
+           && ShipRebuildRules.Attribute(Flagship(record), target.Kind).Level >= step.AttributeLevel;
+
+    private List<KeyValuePair<string, int>> RebuildMaterials(ShipDefinition target, RebuildStep step)
+        => ShipRebuildRules.Materials(_world.Yard.Rules, Data, step, target.Tier);
+
+    /// <summary>The materials of the flagship's next rebuild once the captain qualifies for it (timber, metal, mast, helm):
+    /// kept in the bag or the warehouse, never sold or listed. Before that they are sold like any article, so the
+    /// gatherers' timber and ore reach the captains who are ready.</summary>
+    private HashSet<string> ShipMaterialsKept(PopulationBot bot, CharacterRecord record)
+        => NextRebuild(bot, record) is { } next && QualifiedFor(record, next.Target, next.Step)
+            ? RebuildMaterials(next.Target, next.Step).Select(pair => pair.Key).ToHashSet()
+            : [];
+
+    /// <summary>
+    /// Diagnostics (GM console, reports): the flagship and what its next rebuild still waits for - skills, the class's
+    /// attribute, silver, materials no shop or lot offers, the port.
+    /// </summary>
+    public string ShipOutlook(PopulationBot bot, CharacterRecord record)
+    {
+        OwnedShip owned = Flagship(record);
+        ShipDefinition? type = _world.Yard.Find(owned.Model);
+        string now = $"{type?.Label ?? owned.Model.ToString()} (level {type?.Tier ?? 0}; structure {owned.LevelLoad}, maneuverability {owned.LevelMove}, military {owned.LevelFight})";
+        if (NextRebuild(bot, record) is not { } next) return now + ": no further rebuild of its class";
+        (ShipDefinition target, RebuildStep step) = next;
+        var waits = new List<string>();
+        string refusal = ShipRebuildRules.Refusal(target, key => _progress.SkillLevel(record, key), record.WorkRoute, Data);
+        if (refusal.Length > 0) waits.Add(refusal);
+        (int attribute, string name) = ShipRebuildRules.Attribute(owned, target.Kind);
+        if (attribute < step.AttributeLevel) waits.Add($"{name} {attribute}/{step.AttributeLevel}");
+        List<KeyValuePair<string, int>> materials = RebuildMaterials(target, step);
+        long? cost = BuyShipMaterials(record, materials, buy: false);
+        if (cost == null)
+            waits.Add("materials: " + string.Join(", ", materials.Where(m => _progress.Count(record, m.Key) < m.Value && ShopPrice(m.Key) == 0)
+                .Select(m => $"{m.Value - _progress.Count(record, m.Key)} x {Data.NameOf(m.Key)}")));
+        else if (record.Money < step.Silver + cost) waits.Add($"silver {record.Money}/{step.Silver + cost}");
+        return $"{now} -> {target.Label}: {(waits.Count == 0 ? "ready (" + string.Join("/", step.Cities) + ")" : string.Join("; ", waits))}";
+    }
+
+    /// <summary>The next rebuild's materials the bag still lacks (crafters and processors make these first).</summary>
+    private HashSet<string> ShipMaterialsMissing(CharacterRecord record)
+    {
+        int tier = FlagshipTier(record) + 1;
+        return _world.Yard.FindRebuild(tier) is { } step
+            ? ShipRebuildRules.Materials(_world.Yard.Rules, Data, step, tier).Where(pair => _progress.Count(record, pair.Key) < pair.Value).Select(pair => pair.Key).ToHashSet()
+            : [];
+    }
+
+    /// <summary>Ingredients of the recipes that make what the next rebuild still lacks, among the recipes the bot's skills
+    /// allow (a miner's ore for pure iron, a lumberjack's logs for timber).</summary>
+    private HashSet<string> ShipMaterialInputs(CharacterRecord record)
+    {
+        HashSet<string> missing = ShipMaterialsMissing(record);
+        return missing.Count == 0
+            ? []
+            : _world.Recipes.Where(r => missing.Contains(r.Name) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel))
+                .SelectMany(r => r.Ingredients).Select(i => i.Name).ToHashSet();
+    }
+
+    /// <summary>
+    /// Silver set aside for a rebuild the captain qualifies for: the yard's fee and the materials still to buy. Gear waits
+    /// while a ship is saved up for (the slow game); lessons do not (they are what a captain needs to command her).
+    /// </summary>
+    private long ShipReserve(PopulationBot bot, CharacterRecord record)
+    {
+        if (NextRebuild(bot, record) is not { } next || !QualifiedFor(record, next.Target, next.Step)) return 0;
+        return next.Step.Silver + (BuyShipMaterials(record, RebuildMaterials(next.Target, next.Step), buy: false) ?? 0);
+    }
+
+    /// <summary>Silver a bot spends on gear: what is not set aside for its ship.</summary>
+    private long Purse(PopulationBot bot, CharacterRecord record) => Math.Max(0, record.Money - ShipReserve(bot, record));
+
+    /// <summary>
+    /// The price a player pays at a shop for a rebuild material: the shipyard's supply list (FleetRules supplies: timber and
+    /// metal of level 1), an NPC shop's shelf, or a shipyard's item tab (masts and helms up to the yard's level,
+    /// ClientSession.ShipPartsSoldHere), the cheapest; 0 = no shop sells it.
+    /// </summary>
+    private int ShopPrice(string item)
+    {
+        int best = 0;
+        void Offer(int price)
+        {
+            if (price > 0 && (best == 0 || price < best)) best = price;
+        }
+        if (_world.Yard.FindSupply(item) is { } supply) Offer(supply.Price);
+        if (_world.ShopItems.Contains(item)) Offer(Data.PriceOf(item));
+        if (ShipRebuildRules.IsShipPart(item) && _world.Gameplay.Shipyards.Any(yard => ItemCatalog.Number(item, "Level", 1) <= Math.Max(1, yard.MaxTier)))
+            Offer(Data.PriceOf(item));
+        return best;
+    }
+
+    /// <summary>
+    /// What the missing materials of a rebuild cost (null = some cannot be had now): shop articles at the shop price, the
+    /// rest from other sellers' auction lots, cheapest first; what the bot gathered, processed or crafted itself is in the
+    /// bag already. Quiet runs (ephemeral head starts may not touch the auction house) buy the rest from "other players" at
+    /// 130 % of the base price, the middle of the population's own asking range at the auction house (ListAtAuction:
+    /// 110-150 %) [server choice]. With <paramref name="buy"/> the articles go into the bag, the lots' sellers are paid and
+    /// the silver is taken.
+    /// </summary>
+    private long? BuyShipMaterials(CharacterRecord record, List<KeyValuePair<string, int>> materials, bool buy)
+    {
+        var purchases = new List<(string Item, int Amount, long Cost, AuctionLot? Lot)>();
+        foreach ((string item, int count) in materials)
+        {
+            int missing = Math.Max(0, count - _progress.Count(record, item));
+            if (missing == 0) continue;
+            int shop = ShopPrice(item);
+            if (shop > 0)
+            {
+                purchases.Add((item, missing, (long)shop * missing, null));
+                continue;
+            }
+            foreach (AuctionLot lot in LotsOf(record, item))
+            {
+                int take = Math.Min(missing, lot.Amount);
+                if (take <= 0) continue;
+                purchases.Add((item, take, lot.Price * take, lot));
+                missing -= take;
+                if (missing == 0) break;
+            }
+            if (missing > 0 && Quiet && Data.PriceOf(item) > 0)
+            {
+                purchases.Add((item, missing, (long)Data.PriceOf(item) * 13 / 10 * missing, null));
+                missing = 0;
+            }
+            if (missing > 0) return null;
+        }
+        long total = purchases.Sum(p => p.Cost);
+        if (!buy) return total;
+        if (total > record.Money) return null;
+        Systems070Directory house = Systems070Directory.Of(_context);
+        foreach ((string item, int amount, long cost, AuctionLot? lot) in purchases)
+        {
+            if (!_progress.AddItem(record, item, amount)) return null;
+            _progress.AddMoney(record, -cost);
+            if (lot == null) continue;
+            house.Sell(lot, amount, save: false, buyer: record.Name);
+            house.PaySeller(lot, cost, save: false);
+        }
+        return total;
+    }
+
+    /// <summary>A rebuild the bot can pay for now (its fee and every material to be had), wherever it is.</summary>
+    private bool RebuildReady(PopulationBot bot, CharacterRecord record)
+        => NextRebuild(bot, record) is { } next && QualifiedFor(record, next.Target, next.Step)
+           && BuyShipMaterials(record, RebuildMaterials(next.Target, next.Step), buy: false) is { } cost && record.Money >= next.Step.Silver + cost;
+
+    /// <summary>
+    /// The flagship rebuilt one level under the rules of ClientSession.RebuildShip (ShipRebuildRules): the attribute of the
+    /// target's class at the step's level, Voyage and the second skill, the yard's silver, the timber, metal, mast and helm,
+    /// at a yard that rebuilds that level. Short of silver or of materials to be had: nothing (the bot saves, gathers and
+    /// crafts on). Ready in a port that cannot do it: returns the voyage to the nearest one that can; the bot rebuilds there.
+    /// The rebuilt ship keeps her name, attribute levels and experience, takes plain sail cloth and is fully repaired.
+    /// </summary>
+    private PopulationActivity? RebuildErrand(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        if (NextRebuild(bot, record) is not { } next || !QualifiedFor(record, next.Target, next.Step)) return null;
+        (ShipDefinition target, RebuildStep step) = next;
+        List<KeyValuePair<string, int>> materials = RebuildMaterials(target, step);
+        if (BuyShipMaterials(record, materials, buy: false) is not { } cost || record.Money < step.Silver + cost) return null;
+        FleetRules rules = _world.Yard.Rules;
+        string place = _world.Gameplay.ShipyardOf(record.Scene)?.Place ?? "";
+        if (!ShipRebuildRules.YardRebuilds(rules, step, place)) return RebuildVoyage(bot, record, step, target, at, random);
+        if (BuyShipMaterials(record, materials, buy: true) == null) return null;
+        if (materials.Any(pair => _progress.Count(record, pair.Key) < pair.Value) || record.Money < step.Silver) return null;
+        foreach ((string item, int count) in materials) _progress.RemoveItem(record, item, count);
+        _progress.AddMoney(record, -step.Silver);
+        OwnedShip owned = Flagship(record);
+        string was = _world.Yard.Find(owned.Model)?.Label ?? "ship";
+        owned.Model = target.Model;
+        owned.SailCloth = rules.PlainSailCloth;
+        owned.Hull = -1;
+        owned.Sail = -1;
+        record.SailCloth = rules.PlainSailCloth;
+        record.ShipHull = -1;
+        record.ShipSail = -1;
+        bot.ShipsRebuilt++;
+        bot.Note($"rebuilt the {was} into a {target.Label} (level {target.Tier}) in {place} for {step.Silver} silver", at);
+        return null;
+    }
+
+    /// <summary>
+    /// A voyage to the nearest market port whose shipyard rebuilds the step's level (by the world-map distance), ending in an
+    /// errand there; null when no such port is known.
+    /// </summary>
+    private PopulationActivity? RebuildVoyage(PopulationBot bot, CharacterRecord record, RebuildStep step, ShipDefinition target, long at, Random random)
+    {
+        FleetRules rules = _world.Yard.Rules;
+        TradePort? from = _world.PortNear(record.Scene);
+        if (from == null) return null;
+        TradePort? to = _world.Gameplay.Shipyards.Where(yard => ShipRebuildRules.YardRebuilds(rules, step, yard.Place))
+            .SelectMany(yard => _world.Ports.Where(port => yard.Groups.Contains(port.Scene / 1000)))
+            .OrderBy(port => _world.Distance(from, port)).ThenBy(port => port.Scene).FirstOrDefault();
+        if (to == null) return null;
+        if (to == from)
+        {
+            // the yard is in this port's town: walk over (unless the bot already stands in that town)
+            if (record.Scene / 1000 == to.Scene / 1000) return null;
+            return Place(Errand, (to.Scene, to.X + random.Next(-3, 4), 0, to.Z + random.Next(-3, 4)), at, at + random.Next(120, 300));
+        }
+        PopulationActivity voyage = Sail(from, to, at);
+        voyage.Target = RebuildTrip;
+        record.LastPort = from.Scene;
+        bot.Voyages++;
+        bot.Note($"sails for {to.Market.Place} to rebuild into a {target.Label}", at);
+        return voyage;
+    }
+
+    private bool ErrandDue(PopulationBot bot, CharacterRecord record)
+    {
+        if (record.Bank > 0 || record.Parcels.Count > 0) return true;
+        if (_settings.AnswerMail && !Quiet && record.Letters.Any(l => !l.Delivered)) return true;
+        if (NextLesson(bot, record) is { } lesson && lesson.Price <= record.Money * 0.6) return true;
+        if (NextWeapon(bot, record) != null || NextShip(bot, record) != null || RebuildReady(bot, record)) return true;
+        if (NextArmour(bot, record, 2) != null || NextArmour(bot, record, 3) != null) return true;
+        if (Promotable(record) != null) return true;
+        NobilityRules nobility = Data.Rules.Nobility;
+        if (record.Reputation >= nobility.Reputation(record.Rank + 1) && record.Money >= nobility.Fee(record.Rank + 1) * 1.5) return true;
+        return _settings.Guilds && !Quiet && record.Guild.Length == 0 && _progress.TotalLevel(record) >= 25;
+    }
+
+    private string? Promotable(CharacterRecord record)
+    {
+        if (record.AdvancedSkills.Count >= Skills.PromotedSkillLimit) return null;
+        int fee = record.AdvancedSkills.Count >= Skills.FreePromotions ? Skills.PaidPromotionFee : Skills.PromotionFee;
+        if (fee > record.Money) return null;
+        return _progress.SkillKeys(record).FirstOrDefault(key => !record.AdvancedSkills.Contains(key) && _progress.SkillLevel(record, key) >= Skills.PhaseOneCap);
+    }
+
+    private PopulationActivity? RunErrand(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        if (record.Bank > 0)
+        {
+            _progress.AddMoney(record, record.Bank);
+            record.Bank = 0;
+        }
+        foreach (ParcelEntry parcel in record.Parcels.ToList())
+            if (_progress.AddItem(record, parcel.Item.Name, Math.Max(1, parcel.Item.Amount))) record.Parcels.Remove(parcel);
+        if (NextLesson(bot, record) is { } lesson && lesson.Price <= record.Money * 0.6)
+        {
+            _progress.AddMoney(record, -lesson.Price);
+            _progress.Learn(record, lesson.Key);
+            bot.LessonsTaken++;
+            bot.Note($"learned {lesson.Key}", at);
+        }
+        if (Promotable(record) is { } promoted)
+        {
+            int fee = record.AdvancedSkills.Count >= Skills.FreePromotions ? Skills.PaidPromotionFee : Skills.PromotionFee;
+            _progress.AddMoney(record, -fee);
+            record.AdvancedSkills.Add(promoted);
+            bot.Note($"opened the second phase of {promoted}", at);
+        }
+        LearnStunts(record);
+        StockPotions(record);
+        WearBestCarried(bot, record, at);
+        // the ship first: a hull a shipyard sells, else the flagship rebuilt (or the voyage to a yard that can); gear is
+        // bought with what is not set aside for the ship
+        if (NextShip(bot, record) is { } ship)
+        {
+            _progress.AddMoney(record, -ship.Price);
+            record.Fleet ??= [];
+            if (record.Fleet.Count >= Math.Max(1, _world.Yard.Rules.FleetMax))
+            {
+                int drop = Enumerable.Range(0, record.Fleet.Count).First(i => i != record.ActiveShip);
+                record.Fleet.RemoveAt(drop);
+                if (record.ActiveShip > drop) record.ActiveShip--;
+            }
+            record.Fleet.Add(new OwnedShip { Model = ship.Model, Port = _world.Yard.Rules.Port });
+            record.ActiveShip = record.Fleet.Count - 1;
+            bot.ShipsBought++;
+            bot.Note($"bought a ship of level {ship.Tier}", at);
+        }
+        PopulationActivity? trip = RebuildErrand(bot, record, at, random);
+        if (NextWeapon(bot, record, random) is { } weapon) BuyAndWear(bot, record, weapon, at);
+        foreach (int gearClass in new[] { 2, 3 })
+            if (NextArmour(bot, record, gearClass, random) is { } armour) BuyAndWear(bot, record, armour, at);
+        NobilityRules nobility = Data.Rules.Nobility;
+        int next = record.Rank + 1;
+        if (next <= nobility.Titles.Count && record.Reputation >= nobility.Reputation(next) && record.Money >= nobility.Fee(next) * 1.5
+            && (!nobility.RequireAmity || record.Amity >= nobility.Amity(next)))
+        {
+            _progress.AddMoney(record, -nobility.Fee(next));
+            record.Rank = next;
+            bot.Note($"became a {nobility.Title(next)}", at);
+        }
+        // 0.70 development route (SelectWork): chosen once the character has found its feet, by persona [server choice].
+        if (record.WorkRoute == 0 && _progress.TotalLevel(record) >= 30 && _v070)
+        {
+            record.WorkRoute = bot.Persona switch
+            {
+                "grinder" => 1, "socialite" => 2, "pirate" => 3, "adventurer" => 4, _ => 5,
+            };
+            bot.Note($"follows the {ClientSession.WorkRoutes[record.WorkRoute]} route", at);
+        }
+        if (_settings.Guilds && !Quiet) GuildErrand(bot, record, at, random);
+        if (_settings.AnswerMail && !Quiet) AnswerLetters(bot, record, at);
+        return trip;
+    }
+
+    /// <summary>
+    /// Special skills as a player buys them from the Skill Tutor (ClientSession.LearnUniqueSkill's rules: a stunt point per
+    /// level of its skill, stunt level L at skill 6L - 5, the termination at 40 and level 1 only, the late crafting stunts at
+    /// 60, 300 silver x the next level), one level per stunt at each visit and only with twice the price in the purse (slow
+    /// game). Order: the weapon's strike, its stance, the termination, then the passive; Sea Battle's Ramming / Grappling and
+    /// gun passive, Navigation's Full Speed and Alert, Shipbuilding's Combat repairing, Foundry's Hammer, bare-hand passives.
+    /// </summary>
+    private void LearnStunts(CharacterRecord record)
+    {
+        string fight = _progress.FightSkill(record);
+        if (fight != "SKILL_HAND")
+        {
+            string weapon = fight["SKILL_".Length..];
+            RaiseStunts(record, fight, [$"US_{weapon}1", $"US_{weapon}3", $"US_{weapon}4", $"US_{weapon}2"]);
+        }
+        RaiseStunts(record, "SKILL_HAND", ["US_HAND2", "US_HAND3"]);
+        RaiseStunts(record, "SKILL_SEABATTLE", ["US_CANNON", "US_BUMP", "US_HOOK"]);
+        RaiseStunts(record, "SKILL_NAVIGATE", ["US_SPEEDUP", "US_ATTACK"]);
+        RaiseStunts(record, "SKILL_SHIPBUILDING", ["US_SHIPBUILDING3"]);
+        RaiseStunts(record, "SKILL_FOUNDRY", ["US_FOUNDRY4"]);
+        // Botany Study opens the seed levels (a level-L seed needs Botany Study L, docs/systems-070.md Planting)
+        RaiseStunts(record, "SKILL_PLANTING", ["US_PLANTING2"]);
+        // Ore Study / Lumber Study open the ore and log levels the same way (ClientSession.ProfessionStunts)
+        RaiseStunts(record, "SKILL_MINING", ["US_MINING2"]);
+        RaiseStunts(record, "SKILL_LUMBER", ["US_LUMBER2"]);
+        if (_progress.SkillLevel(record, "SKILL_LEECHCRAFT") > 0 && record.UniqueSkills.All(e => e.Key != "US_HEAL"))
+            record.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_HEAL", Level = 1 });
+    }
+
+    /// <summary>HP potions a fighter carries into its hunts, and SP potions once it uses special skills (docs/bots.md
+    /// "Special skills": the full tier's bots drink them; the abstract tier only carries them) [server choice].</summary>
+    public const int HpPotionsCarried = 5, SpPotionsCarried = 2;
+
+    /// <summary>Buys potions up to the carried numbers from what the shops sell, the best kind that costs at most a twentieth
+    /// of the purse for the lot (lasting ones: the instant kinds are for emergencies and dear).</summary>
+    private void StockPotions(CharacterRecord record)
+    {
+        string fight = _progress.FightSkill(record);
+        if (_progress.SkillLevel(record, fight) < 10) return;
+        Buy(g => g.Heal > 0 && !g.Instant, g => g.Heal, HpPotionsCarried);
+        if (fight != "SKILL_HAND" && record.UniqueSkills.Any(e => ClientSession.StuntSkill(e.Key) == fight))
+            Buy(g => g.Sp > 0, g => g.Sp, SpPotionsCarried);
+
+        void Buy(Func<GoodsDefinition, bool> kind, Func<GoodsDefinition, int> worth, int carried)
+        {
+            int have = record.Items?.Values.Where(s => Data.Items.Goods.TryGetValue(s.Name, out GoodsDefinition? g) && kind(g)).Sum(s => s.Amount) ?? 0;
+            int need = carried - have;
+            if (need <= 0) return;
+            KeyValuePair<string, GoodsDefinition> pick = Data.Items.Goods
+                .Where(g => kind(g.Value) && g.Value.Price > 0 && _world.ShopItems.Contains(g.Key) && (long)g.Value.Price * need * 20 <= record.Money)
+                .OrderByDescending(g => worth(g.Value)).FirstOrDefault();
+            if (pick.Key == null || !_progress.AddItem(record, pick.Key, need)) return;
+            _progress.AddMoney(record, -(long)pick.Value.Price * need);
+        }
+    }
+
+    private void RaiseStunts(CharacterRecord record, string skill, string[] keys)
+    {
+        int level = _progress.SkillLevel(record, skill);
+        if (level <= 0) return;
+        foreach (string key in keys)
+        {
+            if (ClientSession.StuntSkill(key) != skill) continue;
+            int spent = record.UniqueSkills.Where(e => ClientSession.StuntSkill(e.Key) == skill).Sum(e => e.Level);
+            if (Skills.StuntPoints(level) - spent <= 0) return;
+            UniqueSkillEntry? entry = record.UniqueSkills.FirstOrDefault(e => e.Key == key);
+            int next = (entry?.Level ?? 0) + 1;
+            if (next > ClientSession.StuntLevelCap(Skills, key) || level < ClientSession.StuntSkillNeeded(Skills, key, next)) continue;
+            long price = (long)Skills.StuntPrice * next;
+            if (record.Money < price * 2) return;
+            _progress.AddMoney(record, -price);
+            if (entry == null) record.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = 1 });
+            else entry.Level++;
+        }
+    }
+
+    private void GuildErrand(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        if (record.Guild.Length > 0)
+        {
+            Guild? own = GuildDirectory.Find(_context, record.Guild);
+            if (own == null) { record.Guild = ""; return; }
+            int gift = (int)Math.Min(5000, record.Money / 100);
+            if (gift >= 100)
+            {
+                _progress.AddMoney(record, -gift);
+                GuildDirectory.AddFund(own, gift);
+                if (own.Member(record.Name) is { } member)
+                {
+                    member.Contribution += gift / 100;
+                    member.SkillLevel = _progress.TotalLevel(record);
+                }
+                GuildDirectory.SaveAll();
+            }
+            return;
+        }
+        if (_progress.TotalLevel(record) < 25) return;
+        IReadOnlyList<Guild> guilds = GuildDirectory.All(_context);
+        bool founder = bot.Persona is "socialite" or "adventurer" or "trader";
+        int botGuilds = guilds.Count(g => g.Members.Count > 0 && g.Members.All(m => m.Name == record.Name || IsPopulation?.Invoke(m.Name) == true));
+        if (founder && record.Money >= GuildDirectory.CreationFee * 1.5 && botGuilds < Math.Max(1, _settings.Size / 20) && random.NextDouble() < 0.5)
+        {
+            string? name = GuildNames.OrderBy(_ => random.Next()).FirstOrDefault(n => GuildDirectory.Find(_context, n) == null);
+            if (name != null)
+            {
+                _progress.AddMoney(record, -GuildDirectory.CreationFee);
+                GuildDirectory.Found(_context, name, new GuildMember { Name = record.Name, Duty = GuildDuty.Leader, Contribution = GuildDirectory.FounderContribution, Photo = record.Face, SkillLevel = _progress.TotalLevel(record) },
+                    $"Founded by {record.Name}. All sailors welcome.", GuildDirectory.CreationFee);
+                record.Guild = name;
+                bot.Note($"founded the guild {name}", at);
+                return;
+            }
+        }
+        Guild? open = guilds.Where(g => !g.ApplyClosed && g.Members.Count < g.MemberLimit && g.Members.Count > 0).OrderBy(_ => random.Next()).FirstOrDefault();
+        if (open == null) return;
+        bool botGuild = open.Members.All(m => IsPopulation?.Invoke(m.Name) == true);
+        var me = new GuildMember { Name = record.Name, Duty = GuildDuty.Member, Photo = record.Face, SkillLevel = _progress.TotalLevel(record) };
+        if (botGuild)
+        {
+            open.Members.Add(me);
+            record.Guild = open.Name;
+            bot.Note($"joined the guild {open.Name}", at);
+        }
+        else if (open.Applicant(record.Name) == null && open.Applicants.Count < GuildDirectory.ApplicantLimit && random.NextDouble() < 0.3)
+        {
+            open.Applicants.Add(me);
+            bot.Note($"applied to the guild {open.Name}", at);
+        }
+        GuildDirectory.SaveAll();
+    }
+
+    /// <summary>Set by the population: whether a character name belongs to a population bot.</summary>
+    public Func<string, bool>? IsPopulation { get; set; }
+
+    private void AnswerLetters(PopulationBot bot, CharacterRecord record, long at)
+    {
+        foreach (LetterEntry letter in record.Letters.Where(l => !l.Delivered).ToList())
+        {
+            letter.Delivered = true;
+            if (IsPopulation?.Invoke(letter.Sender) == true) continue;
+            CharacterRecord? sender = MailDirectory.Find(_context, letter.Sender);
+            if (sender == null || sender.Letters.Count >= ClientSession.MostLetters) continue;
+            string doing = bot.Activity?.Kind ?? "sailing";
+            string text = $"Thanks for your letter! I'm busy with {doing.ToLowerInvariant()} these days. Fair winds, {record.Name}";
+            if (text.Length > LetterPaper.MaxLength) text = text[..LetterPaper.MaxLength];
+            sender.Letters.Add(new LetterEntry
+            {
+                Id = sender.NextLetterId++, Sender = record.Name, PaperType = LetterPaper.PaperType,
+                Date = DateTimeOffset.FromUnixTimeSeconds(at).ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), Content = text,
+            });
+            _context.World.FindPlayer(sender.Name)?.AnnounceLetters();
+            bot.LettersAnswered++;
+        }
+    }
+}

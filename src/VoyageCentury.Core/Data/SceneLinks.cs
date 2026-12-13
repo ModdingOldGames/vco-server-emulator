@@ -22,6 +22,10 @@ public sealed class SceneLink
     public float TargetY { get; set; }
     public float TargetZ { get; set; }
     public string Message { get; set; } = "";
+    /// <summary>Item key the traveller must carry to pass (the Key of the Pyramid); empty = none.</summary>
+    public string RequiredItem { get; set; } = "";
+    /// <summary>Silver charged on passing (the Goree Island dungeon, 100,000); 0 = free.</summary>
+    public int Fee { get; set; }
 
     public bool HasObject => Model > 0;
 
@@ -33,6 +37,8 @@ public sealed class SceneLink
 public sealed class SceneLinkData
 {
     public float UseRange { get; set; } = 6f;
+    /// <summary>Object model that marks walk-in exits on land (0.70 4000190 "大门", the gate: blue anchor and light ring); 0 = unmarked.</summary>
+    public int GateModel { get; set; } = 4000190;
     public List<SceneLink> Links { get; set; } = [];
 
     public IEnumerable<SceneLink> InScene(int scene) => Links.Where(link => link.Scene == scene);
@@ -70,7 +76,9 @@ public static class SceneLinks
                 _data = new SceneLinkData();
             }
             _data.Links = _data.Links.Where(link => link.Id > 0 && link.Scene > 0).DistinctBy(link => link.Id).ToList();
-            Log.Info("SceneLinks", $"{_data.Links.Count} scene link(s) loaded");
+            int hand = _data.Links.Count;
+            int generated = GeneratedContent.MergeLinks(settings, _data);
+            Log.Info("SceneLinks", $"{_data.Links.Count} scene link(s) loaded ({hand} hand-made, {generated} generated)");
             return _data;
         }
     }

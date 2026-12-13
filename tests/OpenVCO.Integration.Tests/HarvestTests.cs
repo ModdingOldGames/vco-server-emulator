@@ -1,0 +1,266 @@
+using OpenVCO.Bots.Autopilot;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Client;
+using OpenVCO.Client.World;
+using OpenVCO.Protocol;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// The harvest autopilot (OpenVCO.Bots.Autopilot.HarvestBehaviour): works a district, stores the harvest at the warehouse
+/// when the bag fills, replaces a worn-out tool from the warehouse, and goes back to work. The tool is worn in the weapon
+/// hand while working and loses GatheringRules.ToolWear DFG per attempt; at 0 it stops working (tools are unrepairable).
+/// </summary>
+[Collection("server")]
+public sealed class HarvestTests
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+    private const string ImpureMineral = "IDName00004591";
+    private const string InferiorPickaxe = "IDName00003397";
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public HarvestTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private static WorldAtlas Atlas => LazyAtlas.Value;
+    private static readonly Lazy<WorldAtlas> LazyAtlas = new(() => WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"),
+        OpenVCO.Formats.ClientVersion.GeneratedFolderName(OpenVCO.Formats.ClientVersion.Detect(TestEnvironment.ClientPath))));
+
+    private World World => _fixture.Server!.Context.World;
+
+    private void Say(string line)
+    {
+        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+    }
+
+    private T OnServer<T>(string name, Func<ClientSession, T> action)
+    {
+        lock (World.Sync) return action(World.Sessions.Single(s => s.Name == name));
+    }
+
+    [ClientInstallFact]
+    public async Task Harvest_fetches_tools_from_the_warehouse_wears_them_out_and_stores_the_ore()
+    {
+        const string name = "Itharvest";
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = "itharvest", Password = "secret" });
+        client.SystemMessageReceived += m => Say("[sys] " + m.Text);
+        await client.JoinAsync(name);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        GatheringRules rules = GameplayData.For(_fixture.Server.Settings).Gathering;
+        int wear = rules.ToolWear;
+        ResourceNode node = GameplayData.For(_fixture.Server.Settings).Nodes.First(n => n.Scene == 1024999 && n.Skill == "SKILL_MINING");
+        try
+        {
+            rules.ToolWear = 50;   // the Inferior Pickaxe (DFGMax 200) lasts 4 attempts
+            // learn Mining at the Athens tutor (the tutor's pickaxe goes into the bag), then level 10
+            client.Say("/money 100000");
+            client.Say("/go 1024001");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024001 && client.World.Self.MoveCount > 0, Wait), "not in the city");
+            var tutor = _fixture.Server.Context.Data.Npcs[100];
+            client.Say(FormattableString.Invariant($"/tp {tutor.X + 2f} {tutor.Z}"));
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(600));
+            client.Interact(tutor.Id);
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+            client.ChooseOption(tutor.Id, (int)DialogueAction.SkillTutor);
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+            client.Command("Skill 1 SKILL_MINING");
+            var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 3);
+            Assert.True(await client.PumpUntilAsync(() => pilot.Context.See.SkillLevel("SKILL_MINING") > 0 && pilot.Context.See.CountOf(InferiorPickaxe) > 0, Wait), "Mining not learned");
+            client.Say("/exp SKILL_MINING 60000");
+            client.Say("/heal");
+            // one spare pickaxe in the warehouse: the worn one wears out after 4 attempts and the loop fetches the spare
+            OnServer(name, s => { s.Character.Warehouse[1] = new ItemStack { Name = InferiorPickaxe, Amount = 1 }; return 0; });
+            client.ChooseOption(tutor.Id, DialogueAction.Bye);
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+
+            pilot.Profile.Harvest.FreeSlots = Math.Max(1, (client.World.View(ViewId.BagItems)?.Capacity ?? 18) - client.World.View(ViewId.BagItems)!.Items.Count - 2);
+            Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
+            DateTime deadline = DateTime.UtcNow.AddSeconds(420);
+            bool done = false;
+            while (DateTime.UtcNow < deadline)
+            {
+                client.Pump();
+                pilot.Tick();
+                if (client.World.Self.Int("SP") < 10) client.Say("/heal");
+                done = OnServer(name, s => s.Character.Warehouse.Values.Any(i => i.Name == ImpureMineral) && s.Character.Warehouse.Values.All(i => i.Name != InferiorPickaxe));
+                if (done && pilot.Harvest.Gathered > 0 && client.World.SceneId == node.Scene) break;
+                if (pilot.Mode != AutopilotMode.Harvest) break;
+                await Task.Delay(100);
+            }
+            Say($"harvest: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}, stored {pilot.Harvest.Stored}");
+            Assert.Equal(AutopilotMode.Harvest, pilot.Mode);
+            Assert.True(done, "the ore was not stored or the spare pickaxe not taken");
+            pilot.Stop();
+        }
+        finally
+        {
+            rules.ToolWear = wear;
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task Harvest_fishes_off_Athens_sails_in_to_store_the_catch_and_sails_out_again()
+    {
+        const string name = "Itfisher";
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = "itfisher", Password = "secret" });
+        client.SystemMessageReceived += m => Say("[sys] " + m.Text);
+        await client.JoinAsync(name);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        ResourceNode node = GameplayData.For(_fixture.Server.Settings).Nodes.First(n => n.Scene == 1024003 && n.Skill == "SKILL_HALIEUTICS");
+        // learn Fishing at the Athens tutor
+        client.Say("/money 100000");
+        client.Say("/go 1024001");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024001 && client.World.Self.MoveCount > 0, Wait), "not in the city");
+        var tutor = _fixture.Server.Context.Data.Npcs[100];
+        client.Say(FormattableString.Invariant($"/tp {tutor.X + 2f} {tutor.Z}"));
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(600));
+        client.Interact(tutor.Id);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        client.ChooseOption(tutor.Id, (int)DialogueAction.SkillTutor);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        client.Command("Skill 1 SKILL_HALIEUTICS");
+        var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 5);
+        Assert.True(await client.PumpUntilAsync(() => pilot.Context.See.SkillLevel("SKILL_HALIEUTICS") > 0, Wait), "Fishing not learned");
+        client.Say("/exp SKILL_HALIEUTICS 60000");
+        client.ChooseOption(tutor.Id, DialogueAction.Bye);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+
+        // store after a few fish (they stack in one slot): the loop sails out, fishes, sails in, stores, sails out again
+        pilot.Profile.Harvest.StoreAt = 3;
+        Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
+        var fish = node.Yields.Select(y => y.Item).ToHashSet();
+        bool stored = false, outAgain = false;
+        DateTime deadline = DateTime.UtcNow.AddSeconds(600);
+        while (DateTime.UtcNow < deadline)
+        {
+            client.Pump();
+            pilot.Tick();
+            if (!stored) stored = OnServer(name, s => s.Character.Warehouse.Values.Any(i => fish.Contains(i.Name)));
+            else if (client.World.SceneId == node.Scene) { outAgain = true; break; }
+            if (pilot.Mode != AutopilotMode.Harvest) break;
+            await Task.Delay(100);
+        }
+        Say($"harvest: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}, stored {pilot.Harvest.Stored}");
+        Assert.Equal(AutopilotMode.Harvest, pilot.Mode);
+        Assert.True(stored, "no fish in the warehouse");
+        Assert.True(outAgain, "did not sail out again");
+        pilot.Stop();
+    }
+
+    private static bool Heard(List<string> heard, string text) { lock (heard) return heard.Any(line => line.Contains(text, StringComparison.OrdinalIgnoreCase)); }
+
+    /// <summary>Learns a gathering skill at the Athens Skill Tutor (who hands out the tool into the bag) and levels it.</summary>
+    private async Task<GameClient> GathererAsync(string name, string skill, List<string> heard)
+    {
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = name.ToLowerInvariant(), Password = "secret" });
+        client.SystemMessageReceived += m => { lock (heard) heard.Add(m.Text); Say("[sys] " + m.Text); };
+        await client.JoinAsync(name);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        client.Say("/money 100000");
+        client.Say("/go 1024001");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024001 && client.World.Self.MoveCount > 0, Wait), "not in the city");
+        var tutor = _fixture.Server.Context.Data.Npcs[100];
+        client.Say(FormattableString.Invariant($"/tp {tutor.X + 2f} {tutor.Z}"));
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(600));
+        client.Interact(tutor.Id);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        client.ChooseOption(tutor.Id, (int)DialogueAction.SkillTutor);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        client.Command("Skill 1 " + skill);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(name, s => s.SkillLevel(skill)) > 0, Wait), skill + " not learned");
+        client.Say("/exp " + skill + " 60000");
+        client.Say("/heal");
+        client.ChooseOption(tutor.Id, DialogueAction.Bye);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        return client;
+    }
+
+    // User report: in Athens the trees could not be clicked to fell them, even with an axe in the bag, and the harvest
+    // script walked to the trees and stood there.
+    [ClientInstallFact]
+    public async Task Clicking_a_tree_with_the_axe_in_the_bag_says_to_equip_it_and_with_the_axe_worn_fells_it()
+    {
+        const string name = "Itlumberclick";
+        var heard = new List<string>();
+        using GameClient client = await GathererAsync(name, "SKILL_LUMBER", heard);
+        string axe = _fixture.Server!.Context.Data.Rules.Skills.GrantedTools["SKILL_LUMBER"];
+        client.Say("/go 1024999");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024999 && client.World.Self.MoveCount > 0, Wait), "not in the Athens wild");
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(800));
+        List<ResourceNode> nodes = GameplayData.For(_fixture.Server.Settings).Nodes.Where(n => n.Scene == 1024999 && n.Skill == "SKILL_LUMBER").ToList();
+        List<Entity> trees = client.World.Entities.Values.Where(e => e.Properties.TryGetValue("SelectState", out object? s) && Convert.ToInt32(s) == ClientSession.TreeSelectState).ToList();
+        Assert.NotEmpty(trees);
+        // the tree objects stand on the trunks of the scene's trees (tree.gm), inside the district
+        IReadOnlyList<System.Numerics.Vector3> trunks = _fixture.Server.Context.Data.Scenes.TreeTrunks(1024999);
+        Assert.NotEmpty(trunks);
+        Assert.All(trees, tree =>
+        {
+            Assert.Contains(nodes, n => MathF.Sqrt((tree.X - n.X) * (tree.X - n.X) + (tree.Z - n.Z) * (tree.Z - n.Z)) <= n.Reach);
+            Assert.Contains(trunks, t => MathF.Abs(t.X - tree.X) < 0.5f && MathF.Abs(t.Z - tree.Z) < 0.5f);
+        });
+        Entity target = trees.First();
+
+        // the axe only carried: the click is answered at once, the player does not walk off to stand at the tree
+        Assert.True(OnServer(name, s => s.Character.Bags.Values.Any(bag => bag.Values.Any(i => i.Name == axe))), "the tutor gave no axe");
+        Assert.NotEqual(1, client.World.Self.Int("ActionSet"));
+        client.Say(FormattableString.Invariant($"/tp {target.X + 8f} {target.Z}"));
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(600));
+        client.Interact(target.Id);
+        Assert.True(await client.PumpUntilAsync(() => Heard(heard, "Equip your"), TimeSpan.FromSeconds(3)), "a click with the axe in the bag was not answered");
+        Assert.False(OnServer(name, s => s.Gathering));
+
+        // worn in the weapon hand: the axe stance (ActionSet 1, the axe cursor over trees) and a click fells the tree
+        (int view, int slot) = new[] { ViewId.BagItems, ViewId.BagEquip, ViewId.BagArticle }
+            .SelectMany(v => client.World.View(v)?.Items.Where(p => p.Value.TryGetValue("Name", out object? n) && Equals(n, axe)).Select(p => (v, p.Key)) ?? [])
+            .First();
+        client.UseItem(view, slot);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("ActionSet") == 1, Wait), "a worn axe does not give the axe ActionSet");
+        client.Interact(target.Id);
+        Assert.True(await client.PumpUntilAsync(() => Heard(heard, "You receive 1 [") || Heard(heard, "found nothing"), TimeSpan.FromSeconds(20)), "clicking the tree with the axe worn did nothing");
+        float dx = client.World.Self.X - target.X, dz = client.World.Self.Z - target.Z;
+        Assert.True(MathF.Sqrt(dx * dx + dz * dz) < 4f, "the player did not walk to the tree");
+    }
+
+    [ClientInstallFact]
+    public Task Harvest_fells_wood_in_the_Athens_wild_with_the_axe_from_the_bag() => HarvestWoodAsync("Itlumberjack", 0);
+
+    [ClientInstallFact]
+    public Task Harvest_fells_wood_at_the_second_Athens_timber_district() => HarvestWoodAsync("Itlumberjack2", 1);
+
+    private async Task HarvestWoodAsync(string name, int district)
+    {
+        var heard = new List<string>();
+        using GameClient client = await GathererAsync(name, "SKILL_LUMBER", heard);
+        ResourceNode node = GameplayData.For(_fixture.Server!.Settings).Nodes.Where(n => n.Scene == 1024999 && n.Skill == "SKILL_LUMBER").OrderBy(n => n.Id, StringComparer.Ordinal).ElementAt(district);
+        var wood = node.Yields.Select(y => y.Item).ToHashSet();
+        var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 7);
+        Assert.True(await client.PumpUntilAsync(() => pilot.Context.See.SkillLevel("SKILL_LUMBER") > 0, Wait), "Timber felling not seen");
+        Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
+        DateTime deadline = DateTime.UtcNow.AddSeconds(150);
+        int felled = 0;
+        while (DateTime.UtcNow < deadline)
+        {
+            client.Pump();
+            pilot.Tick();
+            if (client.World.Self.Int("SP") < 10) client.Say("/heal");
+            felled = OnServer(name, s => s.Items.Values.Where(i => wood.Contains(i.Name)).Sum(i => i.Amount));
+            if (felled >= 2) break;
+            if (pilot.Mode != AutopilotMode.Harvest) break;
+            await Task.Delay(100);
+        }
+        Say($"harvest: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}; felled {felled}");
+        Assert.Equal(AutopilotMode.Harvest, pilot.Mode);
+        Assert.True(felled >= 2, "no wood felled: " + pilot.Status);
+        Assert.Equal(1, client.World.Self.Int("ActionSet"));
+        pilot.Stop();
+    }
+}

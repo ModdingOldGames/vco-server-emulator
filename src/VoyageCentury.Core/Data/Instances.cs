@@ -1,0 +1,76 @@
+using System.Text.Json;
+using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Logging;
+
+namespace VoyageCentury.Core.Data;
+
+/// <summary>
+/// A land instance (0.70): a chain of floor scenes of which every team gets its own copy (fandom "Instance": "generates a
+/// new copy of the location for each team of players that enters the area"). data/game/instances.json; scenes the client
+/// install lacks are ignored, so the file serves both clients. See docs/instances-colonies-arenas.md.
+/// </summary>
+public sealed class InstanceDefinition
+{
+    public string Key { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>Where the instance is entered from and where its players are put when the copy closes.</summary>
+    public int Entry { get; set; }
+    /// <summary>The floors in order (1F first). The links between them are the client's scene links.</summary>
+    public List<int> Floors { get; set; } = [];
+    /// <summary>Skill whose level gates entry (Hurricane Island: Bare-hand Fighting 91); empty = the profession level
+    /// (the highest skill level, the server's reading of the 0.70 "profession level").</summary>
+    public string Skill { get; set; } = "";
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; }
+    /// <summary>Item carried to enter from outside (the Swamp map); consumed when &lt;see cref="ConsumeEntryItem"/&gt;.</summary>
+    public string EntryItem { get; set; } = "";
+    public bool ConsumeEntryItem { get; set; }
+    /// <summary>Largest team allowed in (0 = any).</summary>
+    public int TeamMax { get; set; }
+    /// <summary>A copy closes this many minutes after it was opened (everyone inside is put out at &lt;see cref="Entry"/&gt;).</summary>
+    public int LifetimeMinutes { get; set; } = 120;
+    /// <summary>A copy nobody is in closes (resets) after this many minutes.</summary>
+    public int EmptyMinutes { get; set; } = 10;
+    /// <summary>Entries from outside per player and day (0 = unlimited).</summary>
+    public int DailyEntries { get; set; }
+    /// <summary>Floors that need a (kept) key item: scene id -&gt; item key (Hurricane 4F: Key to grave).</summary>
+    public Dictionary<int, string> FloorKeys { get; set; } = [];
+    public string Source { get; set; } = "";
+
+    public bool Has(int scene) => Floors.Contains(scene);
+}
+
+public sealed class InstanceData
+{
+    private static readonly object Gate = new();
+    private static readonly Dictionary<string, InstanceData> Loaded = [];
+
+    public List<InstanceDefinition> Instances { get; set; } = [];
+
+    public InstanceDefinition? Of(int scene) => Instances.FirstOrDefault(instance => instance.Has(scene));
+
+    public InstanceDefinition? Find(string key) => Instances.FirstOrDefault(instance => instance.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>data/game/instances.json, keeping only instances whose entry and floors exist in the client install.</summary>
+    public static InstanceData Load(EmulatorSettings settings, SceneFiles scenes)
+    {
+        string path = settings.Resolve("data\\game\\instances.json");
+        lock (Gate)
+        {
+            if (Loaded.TryGetValue(path + "|" + settings.ResourcePath, out InstanceData? data)) return data;
+            data = new InstanceData();
+            try
+            {
+                if (File.Exists(path)) data = JsonSerializer.Deserialize<InstanceData>(File.ReadAllText(path), EmulatorSettings.Json) ?? new InstanceData();
+            }
+            catch (Exception exception) when (exception is IOException or JsonException)
+            {
+                Log.Warn("Instances", $"Could not read {path}: {exception.Message}");
+            }
+            data.Instances = data.Instances.Where(instance => instance.Floors.Count > 0 && scenes.Exists(instance.Entry)
+                && instance.Floors.All(scenes.Exists)).ToList();
+            Log.Info("Instances", $"{data.Instances.Count} land instance(s)");
+            return Loaded[path + "|" + settings.ResourcePath] = data;
+        }
+    }
+}

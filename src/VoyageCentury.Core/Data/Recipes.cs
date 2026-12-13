@@ -20,6 +20,63 @@ public sealed class RecipeDefinition
     public int Seconds { get; set; } = 3;
     public int SkillLevel { get; set; } = 1;
     public List<RecipeIngredient> Ingredients { get; set; } = [];
+    /// <summary>The drawing (design drawing / recipe book item) a character must have learned before the recipe shows in its
+    /// Compose window and can be made ("" = none: material processing, or no drawing of the product in the 0.70 namelist).
+    /// vc.woniu.com cjwt (2008): "to compose an item you must first learn its drawing; plain drawings are sold by NPCs, high
+    /// ones come from quests and pirates" [medium].</summary>
+    public string Drawing { get; set; } = "";
+    /// <summary>Base success chance at the required skill level (0: always succeeds). Each skill level above adds
+    /// <see cref="RecipeRules.SuccessPerLevelPercent"/> up to <see cref="RecipeRules.MaxSuccessPercent"/>; a failed attempt uses half of each material.</summary>
+    public int SuccessPercent { get; set; }
+    public string Source { get; set; } = "";
+}
+
+/// <summary>The crafting success rule (generated recipes.json "Rules"; defaults: +5% a level, up to 100%).</summary>
+public sealed class RecipeRules
+{
+    public int SuccessPerLevelPercent { get; set; } = 5;
+    public int MaxSuccessPercent { get; set; } = 100;
+    public string Source { get; set; } = "";
+
+    /// <summary>SP one compose costs: smelting "costs 5 SP per smelt" (vc.woniu.com mining guide, igg 2008 Mining [high]); the
+    /// other crafts only say "compose consumes SP" (17173 / woniu cjwt [medium]), so they take the same 5 [estimate].</summary>
+    public int SpCost { get; set; } = 5;
+
+    /// <summary>Share of each material a failed compose destroys, per craft skill; others use &lt;see cref="FailureLossPercent"/&gt;.
+    /// Ship building: "failed ship-building compound: materials are lost" (vc.igg.com Production Skills 2009 [medium-high]).</summary>
+    public Dictionary<string, int> FailureLossPercentBySkill { get; set; } = new() { ["SKILL_SHIPBUILDING"] = 100 };
+
+    /// <summary>Share of each material a failed compose destroys when the skill has no entry above (half [estimate]; the 2007
+    /// sources only say an item "sometimes does not assemble").</summary>
+    public int FailureLossPercent { get; set; } = 50;
+
+    /// <summary>Passive stunts that raise a craft's success: Optimize refine (US_ALCHEMY2, "+1% alchemy success a level"
+    /// [client text]) and Optimized Manufacture (US_SHIPBUILDING2, "increase the success of ship building" [client text, 1 %
+    /// a level estimate]).</summary>
+    public Dictionary<string, string> SuccessStunts { get; set; } = new() { ["SKILL_ALCHEMY"] = "US_ALCHEMY2", ["SKILL_SHIPBUILDING"] = "US_SHIPBUILDING2" };
+    public int SuccessStuntPercentPerLevel { get; set; } = 1;
+
+    /// <summary>Skill levels per product level: a recipe of skill level L makes a level (L - 1) / 10 + 1 article, which the
+    /// tool tier must reach (Inferior 1-3, plain 4-7, High-level 8-10: vc.woniu.com tool series 2008 [medium]).</summary>
+    public int LevelsPerProductLevel { get; set; } = 10;
+
+    /// <summary>Learned drawings gate the recipes that have one (off: every recipe of a learned skill is known).</summary>
+    public bool DrawingsRequired { get; set; } = true;
+
+    /// <summary>DFG the worn craft tool loses per compose [estimate: tools carry durability (Inferior 250, Hammer 350,
+    /// High-level 500: wikihouse shop lists [medium]) and wear with use like the gathering tools].</summary>
+    public int ToolWearPerCompose { get; set; } = 1;
+
+    /// <summary>Crafts that need their tool worn in the weapon hand (an item whose CraftSkill names the skill): Foundry the
+    /// hammer, Sewing the sewing kit, Alchemy the vessel (vc.woniu.com tool series 2008 [medium]; RU forum 2007-07: "hammer in
+    /// hands, then press F" [medium]). Ship building, mining (smelting) and timber felling (processing) name no tool.</summary>
+    public List<string> ToolSkills { get; set; } = ["SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY"];
+
+    /// <summary>Crafted gear bonus: per this many skill levels above the recipe's, one more point may roll onto the article's
+    /// main stat (weapons AddAT, clothes and hats AddDF), up to &lt;see cref="BonusMax"/&gt; (ru-forum 2007-06/07: "the higher the
+    /// producer's level, the higher the bonuses", "+20 attack" seen [low-medium]; the step is an estimate).</summary>
+    public int BonusLevelsPerPoint { get; set; } = 3;
+    public int BonusMax { get; set; } = 20;
 }
 
 public sealed class RecipeBook
@@ -27,22 +84,158 @@ public sealed class RecipeBook
     private static readonly object Gate = new();
     private static RecipeBook? _current;
 
-    private RecipeBook(List<RecipeDefinition> recipes)
+    private RecipeBook(List<RecipeDefinition> recipes, RecipeRules? rules = null)
     {
+        Rules = rules ?? new RecipeRules();
         All = recipes;
         ByName = recipes.ToDictionary(recipe => recipe.Name);
     }
 
+    public RecipeRules Rules { get; }
+
+    /// <summary>Material families by level, lowest first (generated recipes.json "Families": metal, timber, cloth, ore, log,
+    /// crop...). makingitem.ini names each material "or other X of higher level"; the Compose window's "replace with high level
+    /// materials" box (UITEXT2081, cbxRecover: "MakingItem &lt;item&gt; 1" [RE]) lets those stand in.</summary>
+    public IReadOnlyDictionary<string, List<string>> Families { get; private set; } = new Dictionary<string, List<string>>();
+
+    private Dictionary<string, List<string>> _higher = new();
+
+    /// <summary>The materials of the same family and a higher level than this one, nearest first.</summary>
+    public IReadOnlyList<string> HigherMaterials(string name) => _higher.TryGetValue(name, out List<string>? list) ? list : [];
+
+    /// <summary>The product level of a recipe (1-10) that the craft tool's tier must reach.</summary>
+    public int ProductLevel(RecipeDefinition recipe) => Math.Clamp((Math.Max(1, recipe.SkillLevel) - 1) / Math.Max(1, Rules.LevelsPerProductLevel) + 1, 1, 10);
+
+    private void SetFamilies(Dictionary<string, List<string>>? families)
+    {
+        Families = families ?? new Dictionary<string, List<string>>();
+        _higher = new Dictionary<string, List<string>>();
+        foreach (List<string> family in Families.Values)
+            for (int i = 0; i < family.Count; i++)
+                _higher.TryAdd(family[i], family.Skip(i + 1).ToList());
+    }
+
+    /// <summary>Success chance in percent at a skill level: 100 for SuccessPercent 0, else SuccessPercent at the required
+    /// level plus Rules.SuccessPerLevelPercent a level above it, capped at Rules.MaxSuccessPercent.</summary>
+    public int Chance(RecipeDefinition recipe, int skillLevel)
+    {
+        if (recipe.SuccessPercent <= 0) return 100;
+        int above = Math.Max(0, skillLevel - recipe.SkillLevel);
+        return Math.Clamp(recipe.SuccessPercent + Rules.SuccessPerLevelPercent * above, 0, Math.Max(recipe.SuccessPercent, Rules.MaxSuccessPercent));
+    }
+
     public IReadOnlyList<RecipeDefinition> All { get; }
+
+    /// <summary>Drawing -> the base article of its family (generated recipes.json "Drawings").</summary>
+    public Dictionary<string, string> DrawingBases { get; private set; } = new();
+
+    /// <summary>Recipe success with the craft's success stunt (RecipeRules.SuccessStunts) at &lt;paramref name="stuntLevel"/&gt;.</summary>
+    public int Chance(RecipeDefinition recipe, int skillLevel, int stuntLevel)
+    {
+        int chance = Chance(recipe, skillLevel);
+        return chance >= 100 ? chance : Math.Clamp(chance + Rules.SuccessStuntPercentPerLevel * Math.Max(0, stuntLevel), 0, 100);
+    }
+
+    /// <summary>Share of each material a failed compose of this recipe destroys.</summary>
+    public int FailureLossPercent(RecipeDefinition recipe) => Rules.FailureLossPercentBySkill.GetValueOrDefault(recipe.Category, Rules.FailureLossPercent);
+
+    /// <summary>True when the recipe's craft needs its tool in hand (RecipeRules.ToolSkills).</summary>
+    /// Processing materials (cloth from fibre, metal from metal) needs none [estimate: the tool texts say "for composition / for
+    /// sewing", and the 2007 guides hold the hammer to make weapons].
+    public bool NeedsTool(RecipeDefinition recipe) => Rules.ToolSkills.Contains(recipe.Category) && ItemCatalog.Text(recipe.Name, "GoodsType") != "Material";
+
+    /// <summary>True when this craft tool serves the recipe: its CraftSkill is the recipe's and its tier reaches the product.</summary>
+    public bool ToolFits(string tool, RecipeDefinition recipe)
+        => ItemCatalog.Text(tool, "CraftSkill") == recipe.Category && ItemCatalog.Number(tool, "CraftLevelMax") is var cap && (cap == 0 || cap >= ProductLevel(recipe));
+
+    /// <summary>The craft tools of a skill (item properties CraftSkill), cheapest tier first.</summary>
+    public static IEnumerable<string> ToolsOf(string skill)
+        => ItemCatalog.Names.Where(name => ItemCatalog.Text(name, "CraftSkill") == skill).OrderBy(name => ItemCatalog.Number(name, "CraftLevelMax") is 0 ? int.MaxValue : ItemCatalog.Number(name, "CraftLevelMax"));
+
+    /// <summary>True for a drawing (or recipe book) some recipe needs.</summary>
+    public bool IsDrawing(string item) => item.Length > 0 && DrawingBases.ContainsKey(item);
+
+    /// <summary>The recipes a drawing teaches.</summary>
+    public IEnumerable<RecipeDefinition> TaughtBy(string drawing) => All.Where(recipe => recipe.Drawing == drawing);
+
+    private bool _drawingsPlaced;
+
+    /// <summary>
+    /// Drawings go on sale beside their family: every shop page that sells the base article (or one of the products) gets the
+    /// drawing too (wikihouse: the Athens Blacksmith sells "Cutlass / Infantry Falchion / Sax / Short Gun Drawing" beside those
+    /// weapons [medium]). A drawing no shop can carry (clothes and hats are sold nowhere in 0.70) gates nothing: its recipes are
+    /// known with the skill [server], so nothing becomes uncraftable. Returns (drawings on sale, drawings dropped).
+    /// </summary>
+    public (int Sold, int Dropped) PlaceDrawings(IEnumerable<NpcDefinition> npcs)
+    {
+        lock (Gate)
+        {
+            // Every load fills its own shop lists (a test host loads the data more than once); the drop decision is taken once.
+            bool first = !_drawingsPlaced;
+            _drawingsPlaced = true;
+            if (DrawingBases.Count == 0) return (0, 0);
+            var pages = npcs.Where(npc => npc.Shop != null).SelectMany(npc => npc.Shop!.Values).ToList();
+            int sold = 0, dropped = 0;
+            foreach ((string drawing, string baseItem) in DrawingBases.ToList())
+            {
+                var family = TaughtBy(drawing).Select(recipe => recipe.Name).Append(baseItem).ToHashSet();
+                bool any = false;
+                foreach (List<string> page in pages.Where(page => page.Any(family.Contains)))
+                {
+                    if (!page.Contains(drawing)) page.Add(drawing);
+                    any = true;
+                }
+                if (any) { sold++; continue; }
+                if (!first) continue;
+                dropped++;
+                DrawingBases.Remove(drawing);
+                foreach (RecipeDefinition recipe in TaughtBy(drawing).ToList()) recipe.Drawing = "";
+            }
+            return (sold, dropped);
+        }
+    }
 
     public IReadOnlyDictionary<string, RecipeDefinition> ByName { get; }
 
     public static RecipeBook For(EmulatorSettings settings)
     {
-        lock (Gate) return _current ??= Read(settings.Resolve("data\\game\\recipes.json"));
+        lock (Gate) return _current ??= Read(settings.Resolve("data\\game\\recipes.json"), Path.Combine(GeneratedContent.Folder(settings), "recipes.json"));
     }
 
-    private static RecipeBook Read(string path)
+    private sealed class GeneratedFile
+    {
+        public RecipeRules? Rules { get; set; }
+        public List<RecipeDefinition> Recipes { get; set; } = [];
+        public Dictionary<string, List<string>>? Families { get; set; }
+        public Dictionary<string, string>? Drawings { get; set; }
+    }
+
+    private static RecipeBook Read(string path, string generated)
+    {
+        RecipeBook hand = ReadHand(path);
+        if (!File.Exists(generated)) return hand;
+        try
+        {
+            var recipes = hand.All.ToList();
+            var names = recipes.Select(recipe => recipe.Name).ToHashSet();
+            int before = recipes.Count;
+            GeneratedFile? file = JsonSerializer.Deserialize<GeneratedFile>(File.ReadAllText(generated), EmulatorSettings.Json);
+            foreach (RecipeDefinition recipe in file?.Recipes ?? [])
+                if (recipe.Name.Length > 0 && names.Add(recipe.Name)) recipes.Add(recipe);
+            Log.Info("Recipes", $"{recipes.Count - before} generated recipe(s) merged");
+            var book = new RecipeBook(recipes, file?.Rules);
+            book.SetFamilies(file?.Families);
+            book.DrawingBases = file?.Drawings ?? new Dictionary<string, string>();
+            return book;
+        }
+        catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)
+        {
+            Log.Error("Recipes", $"Could not read {generated}: {exception.Message}");
+            return hand;
+        }
+    }
+
+    private static RecipeBook ReadHand(string path)
     {
         if (!File.Exists(path))
         {

@@ -1,0 +1,61 @@
+using VoyageCentury.Core.Protocol;
+using VoyageCentury.Core.Protocol.Packets;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>
+/// The fishing net on the ship (OpenVCO addition, not 0.70 behaviour). While the captain fishes at sea the ship property
+/// S/FishNet is 1, for the own ship and for every player who sees it; the OpenVCO client then hangs the round net
+/// MODELS/fishnet.gm over both sides into the water (ShipFishingNet). 0.70 always sends 0: its ship inis keep the net
+/// sections commented out and GameProj.dll never reads the value, so the 0.70 and BBO clients draw nothing for it.
+/// The net goes out with a fishing attempt (TryGatherAt on a SKILL_HALIEUTICS node at sea) and comes in when the ship is
+/// ordered to move, leaves the scene, the captain rests on land / stops working, the ship sinks or no attempt follows
+/// within <see cref="FishingNetIdleMilliseconds"/> (the harvest autopilot rests up to 120 s for SP between attempts).
+/// </summary>
+public sealed partial class ClientSession
+{
+    /// <summary>How long the net stays out after the last fishing attempt.</summary>
+    public const int FishingNetIdleMilliseconds = 150_000;
+
+    /// <summary>S/FishNet while the net is out (OpenVCO meaning; 0 = no net).</summary>
+    public const int FishingNetShown = 1;
+
+    private bool _fishingNetOut;
+    private long _fishingNetUntil;
+
+    /// <summary>The ship's net is out (S/FishNet = 1).</summary>
+    public bool FishingNetOut => _fishingNetOut;
+
+    /// <summary>A fishing attempt at sea: put the net out (or keep it out) for another idle period.</summary>
+    public void ShowFishingNet()
+    {
+        if (!InWorld || !AtSea) return;
+        _fishingNetUntil = Environment.TickCount64 + FishingNetIdleMilliseconds;
+        if (_fishingNetOut) return;
+        _fishingNetOut = true;
+        SendFishingNet();
+    }
+
+    /// <summary>Hauls the net in (no-op when it is not out).</summary>
+    public void HideFishingNet()
+    {
+        if (!_fishingNetOut) return;
+        _fishingNetOut = false;
+        if (InWorld && AtSea) SendFishingNet();
+    }
+
+    /// <summary>World combat clock: the net comes in after the idle period, off the sea or when the ship sinks.</summary>
+    public void TickFishingNet()
+    {
+        if (!_fishingNetOut) return;
+        if (!InWorld || !AtSea || ShipHull <= 0 || Environment.TickCount64 >= _fishingNetUntil) HideFishingNet();
+    }
+
+    private void SendFishingNet()
+    {
+        PropertyBag update = SeaPackets.Known(new PropertyBag { ["S/FishNet"] = _fishingNetOut ? FishingNetShown : 0 });
+        if (update.Count == 0) return;
+        Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, update), _fishingNetOut ? "(net out)" : "(net in)");
+        ToOthers(ScenePackets.ObjectProperties(ObjectId, update), $"({Name} net {(_fishingNetOut ? "out" : "in")})");
+    }
+}

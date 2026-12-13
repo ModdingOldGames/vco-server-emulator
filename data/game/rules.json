@@ -3,8 +3,8 @@
     "ExperienceFactor": 50,
     "PhaseOneCap": 31,
     "PhaseTwoCap": 100,
-    "PromotedSkillLimit": 8,
-    "FreePromotions": 7,
+    "PromotedSkillLimit": 7,
+    "FreePromotions": 6,
     "PromotionFee": 0,
     "PaidPromotionFee": 5000000,
     "BornPromoted": "SKILL_NAVIGATE",
@@ -18,10 +18,10 @@
     "UltimateStuntSkillLevel": 40,
     "LateStuntSkillLevel": 60,
     "StuntPrice": 300,
-    "TitlePrice": 500,
+    "TitlePrice": 3500,
     "DemotePoints": 500,
     "ForgetStuntPoints": 300,
-    "BareHandedSharePercent": 80,
+    "BareHandedSharePercent": 160,
     "CombatExperiencePerDamage": 10,
     "VoyageExperience": 500,
     "VoyageExperienceSeconds": 10,
@@ -30,7 +30,7 @@
     "MedicineExperiencePerPoint": 5,
     "ManeuverExperience": 5,
     "StructureSharePercent": 80,
-    "PartyExperiencePercent": 10,
+    "PartyExperiencePercent": 30,
     "WorkExperience": [
       792,
       1781,
@@ -57,7 +57,25 @@
     "GrantedTools": {
       "SKILL_MINING": "IDName00003397",
       "SKILL_LUMBER": "IDName00003400",
-      "SKILL_PLANTING": "IDName00003403"
+      "SKILL_PLANTING": "IDName00003403",
+      "SKILL_HALIEUTICS": "IDName00003395",
+      "SKILL_FOUNDRY": "IDName00003406",
+      "SKILL_SEWING": "IDName00003703",
+      "SKILL_ALCHEMY": "IDName00003685"
+    },
+    "TitleFees": {
+      "11": 3500,
+      "31": 60000,
+      "51": 280000,
+      "71": 840000,
+      "91": 1800500
+    },
+    "TitleReputation": {
+      "11": 35,
+      "31": 600,
+      "51": 2800,
+      "71": 8400,
+      "91": 18000
     }
   },
   "Character": {
@@ -66,7 +84,7 @@
     "BaseSp": 100,
     "SpPerMedicineLevel": 10,
     "SpPerSpiritStuntLevel": 5,
-    "BaseLoad": 100.0,
+    "BaseLoad": 100,
     "LoadPerPracticeStuntLevel": 5,
     "RunLoadPercent": 90,
     "RegenerationSeconds": 6,
@@ -74,13 +92,17 @@
     "SpRegenerationPermille": 50,
     "PotionPerSecond": 5,
     "PotionPerHealingLevel": 1,
-    "DeathReputationLossPercent": 1
+    "DeathReputationLossPercent": 3
   },
   "Combat": {
     "BaseAttack": 1,
     "BaseHitRatio": 80,
     "HitFloorPercent": 33,
     "DamageSpreadPercent": 10,
+    "DamageFormula": "Classic",
+    "DamageFloorPercent": 30,
+    "DefenceOffset": 9,
+    "DamagePercent": 100,
     "DefencePercent": {
       "SKILL_FALCHION": 20,
       "SKILL_AXE": -20,
@@ -112,11 +134,16 @@
     "HolyGunSeconds": 30,
     "DefensiveStanceDefencePerLevel": 2,
     "MonsterAttackMilliseconds": 2000,
-    "MonsterReach": 14.0,
-    "AggroRadius": 10.0,
+    "MonsterReach": 14,
+    "AggroRadius": 10,
     "FleeHpPercent": 25,
-    "FleeDistance": 25.0,
-    "FleeSpeed": 5.0,
+    "FleeDistance": 25,
+    "FleeSpeed": 5,
+    "CorpseSeconds": 20,
+    "OwnershipSeconds": 20,
+    "RespawnPercentPerExtraPlayer": 10,
+    "RespawnMinPercent": 50,
+    "RespawnRunResetMinutes": 10,
     "MonsterHitBase": 85,
     "MonsterDodgeBase": 5,
     "MonsterRatingPerTier": 9
@@ -145,7 +172,86 @@
       "Duke",
       "Arch-Duke",
       "Royal Highness"
-    ]
+    ],
+    "FactionTitles": {
+      "Japanese": [
+        "Samurai",
+        "Ninja",
+        "Rojin",
+        "Soldier",
+        "Ippan Heitai",
+        "Soldier Chief",
+        "Hatomoto",
+        "Tozama",
+        "Shinpan",
+        "Bu Jiang",
+        "Shogun",
+        "Tenno"
+      ],
+      "Chinese": [
+        "Scholar",
+        "Academician",
+        "Zhanshi",
+        "Doctor",
+        "Xiao Wei",
+        "Assistant Minister",
+        "Cavalier",
+        "Minister",
+        "Duwei",
+        "Tai Fu",
+        "General",
+        "Tai Shi"
+      ],
+      "Korean": [
+        "Discuss Political Affairs",
+        "Du Ti Tiao",
+        "Pan Shu",
+        "Zhi Shi",
+        "Can Pan",
+        "Shang Shan",
+        "Caretaker",
+        "Can Yi",
+        "Bie Jiang",
+        "Si Jian",
+        "Grand Guards",
+        "Bu Jiang"
+      ],
+      "Pirate": [
+        "Peg Leg",
+        "Iron Hand",
+        "Metal Tooth",
+        "Golden Eye",
+        "Jackal",
+        "Falcon",
+        "Flying Tiger",
+        "Skeleton",
+        "Devil",
+        "Hades",
+        "Great Pirate",
+        "Pirate King"
+      ]
+    },
+    "FactionGroups": {
+      "Japanese": [
+        1055,
+        1056
+      ],
+      "Chinese": [
+        1053,
+        1057,
+        1058
+      ],
+      "Korean": [
+        1054,
+        1059,
+        1060
+      ],
+      "Pirate": [
+        1504,
+        1505,
+        1521
+      ]
+    }
   },
   "Economy": {
     "SilverCap": 2100000000,
@@ -153,6 +259,8 @@
     "WarehouseLoad": 500,
     "WarehouseLoadPrice": 500,
     "WarehouseLoadLot": 10,
+    "SharedStorageSlots": 120,
+    "SharedStorageLoad": 50000,
     "TradeDiscountPercent": 10,
     "TradeBonusPercent": 10,
     "TradeTaxPercent": 1,
@@ -170,5 +278,34 @@
   "CityNames": {
     "1024001": "IDName00000306",
     "1024002": "IDName00000306"
+  },
+  "Pets": {
+    "SatiationPerMinute": 1,
+    "SatiationOnDismiss": 1,
+    "FullFrom": 70,
+    "HungryBelow": 50,
+    "FullGainMinutes": 30,
+    "HungryLossMinutes": 5,
+    "DeathLoyaltyLoss": 12,
+    "ExperienceBonusPercent": 50
+  },
+  "Sources": {
+    "Skills.ExperienceFactor": "XP(L->L+1) = 50(L+1)^3, research sec3_skill_xp_curve (17173 20071113145849479.shtml) [high]",
+    "Skills.PhaseOneCap/PhaseTwoCap": "31 / 100, research sec3_skills_and_promotions [high] (VKen85 notes 99 in Feb 2007)",
+    "Skills.PromotedSkillLimit/FreePromotions/PaidPromotionFee": "7 phase-2 skills incl. Voyage, the 7th costs 5,000,000 (EN 2007; 8 in CN Ch.2 Pt.2), research sec3_skills_and_promotions + Fandom Character skill [high]",
+    "Skills.TitleFees/TitleReputation": "Lv 11/31/51/71/91: 3,500/60,000/280,000/840,000/1,800,500 silver, +35/600/2,800/8,400/18,000 reputation, StrategyWiki Skills via research [high]",
+    "Skills.LevelsPerStuntPoint": "1 stunt point per 4 skill levels, Sina 197911 + 17173 guide/07 [high]",
+    "Skills lessons": "learn fees 5,000 (gathering), 1,200 alchemy, 18,000 sewing, 8,000 ship-building, 7,000 weapons, 10,000 shooting/medicine: client NpcMenuStr.ini, research gaps_q2 [high] (matches ClientSession.Skills.cs Lessons)",
+    "Character.BaseHp/HpPerBareHandedLevel": "HP 110 at creation = 100 + 10 (Bare-handed 1), Tristan Alexandria stats [high]",
+    "Character.DeathReputationLossPercent": "a death destroys 3% of reputation, 17173 zt2-1 [high]",
+    "Nobility": "Rep 50R^4, Amity 4+8R, fee 200R^4, 12 ranks, titles per faction: research sec3_nobility_ranks (Sina 1406224144 + Tristan) [high]; FactionGroups: which officials grant which titles [low]; Japanese and Korean names as the 0.70 client spells them (namelist IDName00006768-6803, ebooktask.ini EB030501 rank table: Samurai .. Shogun, Tenno; the 1.21 client still had Zu Qing Tou .. Xiu Lao) [high]",
+    "Pets": "official 2007 pet guide via VKen85 FAQ (Feb 2007) [high]; +50% land XP 17173 2007-11-22 [high]",
+    "Economy.WarehouseSlots/WarehouseLoad": "18 slots / 500 weight base, Sina 223460 + VKen85 [high]",
+    "Economy.TradeDiscountPercent/TradeBonusPercent/TradeTaxPercent": "10% / 10% / 1% base port tax, VKen85 Feb 2007 [medium]",
+    "Guild": "Any skill Lv 11 + 100,000 silver + 5-person party, Sina 215950 [high]",
+    "Clock.HourSeconds": "1 game hour = 1 real minute, 1 game day = 24 real minutes, research sec7 [high]",
+    "Research world 0.70": "data/game/research-070/rules_found.csv confirms Skills.PhaseOneCap/PhaseTwoCap, PromotedSkillLimit/FreePromotions/PaidPromotionFee, TitleFees, LevelsPerStuntPoint, Nobility and Character.DeathReputationLossPercent (rows #3-#12, StrategyWiki/17173/Fandom [high]); the crafting rule (60% at the recipe level, +10%/level, cap 95%, smelting always) went to generated recipes.json Rules [medium]; the rest is listed in generated research070.json World.Rules",
+    "Research v3 0.70": "data/game/research-070/v3/rules_found_v3.csv (17173 newbie guide, hhsj.17173.com/guide/14.htm [medium]) confirms Economy.WarehouseSlots/WarehouseLoad (18 / 500) and WarehouseLoadPrice (500 a load), Character.PotionPerSecond/PotionPerHealingLevel (5 / +1), Skills.PhaseOneCap/PhaseTwoCap, LevelsPerStuntPoint, Nobility (13 ranks = 12 titles + untitled), EloquenceExperiencePerProfit and Character.DeathReputationLossPercent; the bank row (120 slots / 50,000 weight) differs from Economy.SharedStorageSlots 240 (kept); log processing never fails went to generated recipes.json; the rest (extra warehouses, crop time, grapple retry, melee exit, prison rank loss, figurehead upgrades, stamina per smelt) has no server setting: generated research070.json WorldV3.Rules",
+    "Research v4 0.70": "data/game/research-070/v4/rules_found_v4.csv (IGG English news/guides/forum 2008-2009): the bank coffer, 120 slots / 50,000 load (IGG Newbie Guide vc.igg.com/getting ac=10 aid=112, Wayback 2008-06 [high]), settles the v3 conflict: Economy.SharedStorageSlots 240 -> 120 and new SharedStorageLoad 50000 (the banker's box is the coffer; the 240 figure was a server choice [server], beaten by a [high] source; existing contents above 120 slots or 50,000 loads are grandfathered: kept and taken out normally, only new stacks need room); confirms WarehouseSlots/WarehouseLoad/WarehouseLoadPrice, Character.PotionPerSecond/PotionPerHealingLevel, PvpRules notoriety (+1 attack / +2 kill), right-click equip, gathering tools stopping at 1, 3:1 smelting/lumber that never fails, logbook hand-in at an identifier; stall repairs by a craftsman who cannot make the article now cost maximum durability (ClientSession.RepairAtStall); Purified/Refined gear is Unrepairable (generated items.json); skill cap 120 (v0.30) vs PhaseTwoCap 100 stays a conflict; the rest is listed in generated research070.json WorldV4.Rules"
   }
 }

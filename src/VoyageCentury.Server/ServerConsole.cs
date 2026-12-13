@@ -14,13 +14,15 @@ public sealed class ServerConsole
     private readonly BotDirector _bots;
     private readonly CommandRouter _commands;
     private readonly CancellationTokenSource _stopping;
+    private readonly PlayerBotHost? _playerBots;
 
-    public ServerConsole(ServerContext context, BotDirector bots, CommandRouter commands, CancellationTokenSource stopping)
+    public ServerConsole(ServerContext context, BotDirector bots, CommandRouter commands, CancellationTokenSource stopping, PlayerBotHost? playerBots = null)
     {
         _context = context;
         _bots = bots;
         _commands = commands;
         _stopping = stopping;
+        _playerBots = playerBots;
     }
 
     public void Start()
@@ -62,7 +64,7 @@ public sealed class ServerConsole
         switch (words[0].ToLowerInvariant())
         {
             case "help":
-                Log.Info(Tag, "players | bots <count> | say <text> | missing | commands | packets on|off | save | quit");
+                Log.Info(Tag, "players | bots <count> | playerbots | population [n] | say <text> | missing | commands | packets on|off | save | quit");
                 break;
             case "players":
                 lock (_context.World.Sync)
@@ -79,6 +81,17 @@ public sealed class ServerConsole
                 _bots.SetCount(count, _stopping.Token);
                 Log.Info(Tag, $"{count} bot(s)");
                 break;
+            case "playerbots":
+                if (_playerBots == null) Log.Info(Tag, "No playerbots (start with --playerbots <n> or set PlayerBots.Count).");
+                else foreach (string description in _playerBots.Describe()) Log.Info(Tag, description);
+                break;
+            case "population":
+            {
+                VoyageCentury.Core.Population.BotPopulation? population = VoyageCentury.Core.Population.BotPopulation.Find(_context);
+                if (population == null) Log.Info(Tag, "No population (start with --population <n> or set Population.Enabled).");
+                else foreach (string description in population.Describe(words.Length > 1 && int.TryParse(words[1], out int most) ? most : 25)) Log.Info(Tag, description);
+                break;
+            }
             case "say" when words.Length > 1:
                 _context.World.Broadcast(ChatPackets.SystemMessage(line[(line.IndexOf(' ') + 1)..], SystemMessageKind.System), "(broadcast)");
                 break;
@@ -86,6 +99,12 @@ public sealed class ServerConsole
                 var missing = Log.MissingSummary();
                 Log.Info(Tag, missing.Count == 0 ? "Nothing unhandled so far." : $"{missing.Count} unhandled thing(s):");
                 foreach ((string what, int seen) in missing) Log.Info(Tag, $"  {seen,5} x {what}");
+                if (_playerBots != null)
+                {
+                    List<string> diagnostics = _playerBots.Diagnostics().ToList();
+                    Log.Info(Tag, diagnostics.Count == 0 ? "Playerbots: no client problems, no failed behaviours." : $"Playerbots: {diagnostics.Count} diagnostic line(s):");
+                    foreach (string diagnostic in diagnostics) Log.Info(Tag, "  " + diagnostic);
+                }
                 break;
             case "commands":
                 Log.Info(Tag, "Implemented: " + string.Join(' ', _commands.Implemented));
@@ -96,6 +115,7 @@ public sealed class ServerConsole
                 Log.Info(Tag, $"Packets to console: {(Log.PacketsToConsole ? "on" : "off")}");
                 break;
             case "save":
+                VoyageCentury.Core.Population.BotPopulation.Find(_context)?.Save();
                 _context.Accounts.Save();
                 Log.Info(Tag, "Saved.");
                 break;

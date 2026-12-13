@@ -3,4 +3,24 @@ obj/
 logs/
 data/accounts.json
 data/guilds.json
+data/population.json
+data/market.json
+data/systems070.json
+data/backup-*/
 .vs/
+publish/
+artifacts/
+
+# Extracted from the user's own client install by tools/build-content.* (never commit: proprietary-derived)
+data/game/generated/
+data/game/generated-*/
+# gap list the generator writes next to the item research (lists client item keys/names)
+data/game/research-070/items/missing_items_070_part2.csv
+
+# Local state
+.claude/
+EDITOR.LOCK
+EDITOR.QUEUE
+TestResults/
+gunframes/
+config/emulator.local.json

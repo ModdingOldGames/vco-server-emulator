@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VoyageCentury.Core\VoyageCentury.Core.csproj" />
+    <ProjectReference Include="..\OpenVCO.Bots\OpenVCO.Bots.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -11,5 +12,15 @@
     <Nullable>enable</Nullable>
     <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
+
+  <!-- A published server is standalone: config/ and data/game/ are copied next to the exe (publish only, so
+       'dotnet run' keeps using the repository root). Accounts and logs are then written next to the exe. -->
+  <ItemGroup>
+    <None Include="..\..\config\emulator.json" Link="config\emulator.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <None Include="..\..\data\game\*.json" Link="data\game\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <None Include="..\..\data\game\generated\*.json" Link="data\game\generated\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <!-- Start-Server.cmd / Stop-Server.cmd (+ .ps1): the offline server is started on its own, then the player -->
+    <None Include="..\..\tools\server-scripts\*.*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+  </ItemGroup>
 
 </Project>

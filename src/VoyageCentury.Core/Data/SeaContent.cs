@@ -1,0 +1,388 @@
+using System.Text.Json;
+using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Logging;
+
+namespace VoyageCentury.Core.Data;
+
+/// <summary>Movement and fighting rules of NPC ships that sail (seacombat.json "Ai"; numbers are [server] choices).</summary>
+public sealed class SeaAiRules
+{
+    /// <summary>Period of the AI clock: steering, firing, ramming, boarding.</summary>
+    public int TickMilliseconds { get; set; } = 500;
+    /// <summary>Patrolling ships sail at this share of their speed; chasing and fleeing ships at full speed.</summary>
+    public int PatrolSpeedPercent { get; set; } = 55;
+    /// <summary>Default aggro radius of an aggressive ship: base + per rank (sea units).</summary>
+    public float AggroRadiusBase { get; set; } = 70f;
+    public float AggroRadiusPerRank { get; set; } = 6f;
+    /// <summary>A chase breaks off when the ship is this far from its home (instance and patrol ships).</summary>
+    public float LeashRadius { get; set; } = 240f;
+    /// <summary>Patrol: wander within this radius of home, pausing between legs.</summary>
+    public float WanderRadius { get; set; } = 80f;
+    public int WanderPauseMinSeconds { get; set; } = 3;
+    public int WanderPauseMaxSeconds { get; set; } = 10;
+    /// <summary>Below this hull share the ship stops fighting and runs (bosses never run).</summary>
+    public int FleeHullPercent { get; set; } = 20;
+    /// <summary>Distance kept to the target while manoeuvring, as a share of the cannon range.</summary>
+    public int StandOffPercent { get; set; } = 60;
+    /// <summary>Seconds between two steering orders while chasing (a new order is sent sooner when the goal moved far).</summary>
+    public float SteerSeconds { get; set; } = 1.5f;
+    /// <summary>Back home after a broken-off chase, a ship is repaired to full after this many seconds.</summary>
+    public int RepairAtHomeSeconds { get; set; } = 20;
+    /// <summary>Turn rate of NPC ships (tenths of a degree per second; players' ships turn at 150-240).</summary>
+    public int TurnRate { get; set; } = 180;
+    public float RamReach { get; set; } = 12f;
+    public int RamSeconds { get; set; } = 20;
+    /// <summary>Ram damage: hull per rank level of the rammer x speed factor, recoil a tenth.</summary>
+    public int RamHullPerLevel { get; set; } = 3;
+    /// <summary>Ramming is a charge (SeaWorld.Ram.cs): from RamReach the rammer gathers way at RamChargeSpeedPercent of her
+    /// speed over RamAccelerationSeconds, strikes when her track point is RamContactDistance from the target's and breaks
+    /// off after RamChargeSeconds without contact [estimate, as PvpRules].</summary>
+    public int RamChargeSpeedPercent { get; set; } = 160;
+    public int RamTurnPercent { get; set; } = 200;
+    public float RamAccelerationSeconds { get; set; } = 0.8f;
+    public float RamContactDistance { get; set; } = 7f;
+    public float RamChargeSeconds { get; set; } = 10f;
+    public float BoardReach { get; set; } = 14f;
+    /// <summary>Boarders throw their hooks at BoardReach; both ships are hauled together to BoardAlongsideDistance over
+    /// GrapplePullSeconds before the crews fight [estimate, as PvpRules].</summary>
+    public float GrapplePullSeconds { get; set; } = 2.5f;
+    public float BoardAlongsideDistance { get; set; } = 6f;
+    public int BoardSeconds { get; set; } = 30;
+    public int BoardingRounds { get; set; } = 3;
+    /// <summary>Raiders board only with this many sailors per 100 of the target's healthy crew (130 = a third more) [server].</summary>
+    public int BoardCrewAdvantagePercent { get; set; } = 130;
+    /// <summary>... and only after this many seconds of fighting, unless the target's hull is already below BoardTargetHullPercent:
+    /// the guns soften a ship before the grapples fly (2007 boarding came after the broadsides) [server].</summary>
+    public int BoardAfterSeconds { get; set; } = 45;
+    public int BoardTargetHullPercent { get; set; } = 50;
+    /// <summary>Degrees added to half the cannon's FireAngle when an NPC ship checks its arc [server].</summary>
+    public float FireArcSlackDegrees { get; set; } = 3f;
+    /// <summary>Wanted players (notoriety at the pirate mark) are not attacked by pirate ships, only by navy ships.</summary>
+    public bool PiratesSpareWanted { get; set; } = true;
+}
+
+/// <summary>Random encounters at sea (seacombat.json "Encounters").</summary>
+public sealed class EncounterRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Chance (percent) per 100 units sailed, before the region's danger and the cargo factor.</summary>
+    public double ChancePercentPer100Units { get; set; } = 2.5;
+    /// <summary>Danger of waters outside every battlefield region (percent of the base chance).</summary>
+    public int OpenSeaDangerPercent { get; set; } = 40;
+    /// <summary>The 2007 task texts: "take goods to sail off, or pirates won't appear". Without trade goods aboard the chance
+    /// is cut to this share (0 = pirates only ever come for cargo).</summary>
+    public int WithoutCargoPercent { get; set; } = 20;
+    public int CooldownSeconds { get; set; } = 120;
+    /// <summary>Encounters only in these scene kinds: the high seas (1000001/1000003) and offshore scenes.</summary>
+    public List<int> OceanScenes { get; set; } = [1000001, 1000003];
+    public bool InOffshoreScenes { get; set; } = true;
+    public float SpawnDistance { get; set; } = 75f;
+    /// <summary>Encounter ships give up when their quarry is this far away (it escaped).</summary>
+    public float EscapeDistance { get; set; } = 320f;
+    /// <summary>Encounter ships left without a fight vanish after this long.</summary>
+    public int DespawnSeconds { get; set; } = 300;
+    /// <summary>IGG Newbie FAQ: "You can choose to bribe, or you can choose to attack."</summary>
+    public bool BribeEnabled { get; set; } = true;
+    public int BribeSilverPerLevel { get; set; } = 25;
+    public int AnswerSeconds { get; set; } = 20;
+    /// <summary>"If the pirate ship's level is low, you can threaten it": pirates this many levels below the captain's Sea
+    /// Battle level turn away on their own.</summary>
+    public int ThreatenLevelMargin { get; set; } = 20;
+    /// <summary>IGG "Fight in a Sea Battle": "When the battle begins, it will turn into the scene in offing" — a battle on the
+    /// high seas is fought in the offshore scene of the nearest port.</summary>
+    public bool PullIntoOffshore { get; set; } = true;
+    /// <summary>Wanted players (pirates) meet navy patrol ships instead of pirates.</summary>
+    public bool WantedMeetNavy { get; set; } = true;
+    /// <summary>Players under this total level are never ambushed (0 = off).</summary>
+    public int ProtectedBelowTotalLevel { get; set; }
+    /// <summary>Ship types that turn up in encounters: smugglers and raiders roam; "Armed Ships spawn only in the Sea
+    /// Battlefields and Adventure Island offshores, never on the high seas" (17173 zt2, research table sec2).</summary>
+    public List<string> EncounterKinds { get; set; } = ["Smuggling", "Raiding"];
+    /// <summary>The Negotiation stunt (US_NEGOTIATE, 交涉术) "reduces the silver bribe demanded by NPC pirate raiders":
+    /// percent off per stunt level, at most MaxNegotiationPercent [server numbers].</summary>
+    public int NegotiationPercentPerLevel { get; set; } = 5;
+    public int MaxNegotiationPercent { get; set; } = 50;
+    /// <summary>Fixed RNG seed for encounters (0 = random).</summary>
+    public int Seed { get; set; }
+    /// <summary>Without trade goods aboard the pirates are opportunists sized to the captain: rank at most his ship's level
+    /// (ships.json tier, 0 = starter ship) + this, from his Sea Battle level (1 + level / 12), and the region's lowest rank is
+    /// not enforced (the IGG FAQ ties the rank to the goods; with none aboard the rank is ours) [server].</summary>
+    public int NoCargoRankAboveShipTier { get; set; } = 1;
+    /// <summary>Encounters below this rank are a single ship; from it on 1-3 ships [server].</summary>
+    public int GroupsFromRank { get; set; } = 3;
+}
+
+/// <summary>One rank of the pirate ladder (client ship-captain names, IDName00005019-5031) with its ship's numbers.</summary>
+public sealed class PirateRank
+{
+    public int Rank { get; set; }
+    public string Name { get; set; } = "";
+    public string NameKey { get; set; } = "";
+    public int Level { get; set; } = 1;
+    public int Model { get; set; } = 2011001;
+    public int Hull { get; set; } = 400;
+    public int Sail { get; set; } = 300;
+    public int Sailors { get; set; } = 30;
+    public int Cannons { get; set; } = 2;
+    public string Cannon { get; set; } = "IDName00000579";
+    public string Ammunition { get; set; } = "IDName00000333";
+    public int HitPercent { get; set; } = 55;
+    public int ArmourHull { get; set; }
+    public int ArmourSail { get; set; }
+    public float Speed { get; set; } = 9f;
+    public int Gold { get; set; } = 150;
+    public int Reputation { get; set; } = 10;
+}
+
+/// <summary>Ship type of a pirate (client task names: Smuggling, Raiding, Armed Ship) as multipliers on its rank.</summary>
+public sealed class PirateKind
+{
+    public string Name { get; set; } = "";
+    public int HullPercent { get; set; } = 100;
+    public int CannonsPercent { get; set; } = 100;
+    public int SpeedPercent { get; set; } = 100;
+    public int GoldPercent { get; set; } = 100;
+    public int ArmourPercent { get; set; } = 100;
+    public bool Rams { get; set; }
+    public bool Boards { get; set; }
+    /// <summary>Salvage includes trade goods of the rank's level (smugglers carry cargo).</summary>
+    public bool Cargo { get; set; }
+    /// <summary>Relative weight when an encounter picks a kind.</summary>
+    public int Weight { get; set; } = 1;
+}
+
+/// <summary>Multipliers for elite ships and bosses.</summary>
+public sealed class ShipGrade
+{
+    public int HullPercent { get; set; } = 100;
+    public int CannonsPercent { get; set; } = 100;
+    public int SailorsPercent { get; set; } = 100;
+    public int GoldPercent { get; set; } = 100;
+    public int HitBonus { get; set; }
+    public int ExperiencePercent { get; set; } = 100;
+}
+
+/// <summary>A battlefield region (client names "Crete Battlefield" ... IDName00006060-6110): where its pirates appear and
+/// how strong they are.</summary>
+public sealed class SeaRegion
+{
+    public string Key { get; set; } = "";
+    /// <summary>Prefix of ship names ("Crete" -> "Crete Peg Leg Raiding Ship").</summary>
+    public string ShipPrefix { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string NameKey { get; set; } = "";
+    public int MinRank { get; set; } = 1;
+    public int MaxRank { get; set; } = 2;
+    public int DangerPercent { get; set; } = 100;
+    /// <summary>Ports (economy.json places) whose world-map marks and offshore scenes make up the region.</summary>
+    public List<string> Ports { get; set; } = [];
+    /// <summary>World-map radius around each anchor port.</summary>
+    public float Radius { get; set; } = 160f;
+    /// <summary>Offshore scene groups (scene / 1000) of islands without a port that belong to the region (Crete 1505).</summary>
+    public List<int> Groups { get; set; } = [];
+    public string Source { get; set; } = "";
+}
+
+public sealed class SeaInstanceFleet
+{
+    public int Rank { get; set; } = 1;
+    public string Kind { get; set; } = "Raiding";
+    public int Count { get; set; } = 3;
+    /// <summary>Name override (default: region prefix + rank + kind).</summary>
+    public string Name { get; set; } = "";
+    public bool Elite { get; set; }
+    public string Loot { get; set; } = "";
+    public int RespawnSeconds { get; set; } = 180;
+}
+
+public sealed class SeaInstanceBoss
+{
+    public string Name { get; set; } = "";
+    public int Rank { get; set; } = 4;
+    public string Kind { get; set; } = "Armed";
+    public int Model { get; set; }
+    public string Cannon { get; set; } = "";
+    public string Loot { get; set; } = "";
+    public int RespawnSeconds { get; set; } = 1200;
+    public string Source { get; set; } = "";
+}
+
+/// <summary>A sea instance: pirate waters with fleets, elites and a boss, hosted in a client 1.21 sea scene.</summary>
+public sealed class SeaInstance
+{
+    public string Key { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Scene { get; set; }
+    public string Region { get; set; } = "";
+    /// <summary>Ship name prefix (default: the region's).</summary>
+    public string ShipPrefix { get; set; } = "";
+    /// <summary>Zone centre; NaN = placed automatically (open main water far from every scene link).</summary>
+    public float X { get; set; } = float.NaN;
+    public float Z { get; set; } = float.NaN;
+    public float Radius { get; set; } = 90f;
+    public int MinSeaBattleLevel { get; set; }
+    public int RecommendedTeam { get; set; } = 1;
+    /// <summary>Every this many minutes the instance is restored (all ships afloat at home) once no player is inside.</summary>
+    public int ResetMinutes { get; set; } = 60;
+    public List<SeaInstanceFleet> Fleets { get; set; } = [];
+    public SeaInstanceBoss? Boss { get; set; }
+    public string Source { get; set; } = "";
+}
+
+/// <summary>
+/// NPC ships on the world map (seacombat.json "WorldSpawns", research table sec2_sea_npcs_and_bosses): battlefield armed
+/// ships and flagships, the 14 trade-goods-lured pirate bosses and the 6 patrolling sea world bosses. Touching one moves
+/// the fight to the nearest offshore scene (docs/sea-combat.md).
+/// </summary>
+public sealed class WorldShipSpawn
+{
+    public string Key { get; set; } = "";
+    /// <summary>Battlefield, Flagship, LuredBoss, WorldBoss.</summary>
+    public string Group { get; set; } = "";
+    /// <summary>Name override (default: prefix + rank + kind).</summary>
+    public string Name { get; set; } = "";
+    public string Prefix { get; set; } = "";
+    /// <summary>World map scene; 0 = the map of the nearest economy port to the first point.</summary>
+    public int Scene { get; set; }
+    /// <summary>One ship per point (x, z on the world map); a route's waypoints when RoutePorts is empty and Patrols.</summary>
+    public List<float[]> Points { get; set; } = [];
+    /// <summary>Rank per point (cycled).</summary>
+    public List<int> Ranks { get; set; } = [1];
+    public string Kind { get; set; } = "Armed";
+    public int Hull { get; set; }
+    public int Sail { get; set; }
+    public int Sailors { get; set; }
+    public bool Elite { get; set; }
+    public bool Boss { get; set; }
+    /// <summary>Only attacks captains carrying trade goods (the lured bosses).</summary>
+    public bool LuredByCargo { get; set; }
+    /// <summary>Hunts captains that come close (battlefields); false = only fights when attacked.</summary>
+    public bool Aggressive { get; set; } = true;
+    /// <summary>Patrol route through these ports (economy.json places), back and forth.</summary>
+    public List<string> RoutePorts { get; set; } = [];
+    public int RespawnSeconds { get; set; } = 120;
+    /// <summary>Respawn is drawn between RespawnSeconds and this (0 = fixed).</summary>
+    public int RespawnMaxSeconds { get; set; }
+    /// <summary>Minutes after server start before the first spawn (the world bosses' post-maintenance timers).</summary>
+    public int FirstSpawnMinutes { get; set; }
+    public string Cannon { get; set; } = "";
+    public int Model { get; set; }
+    public string Loot { get; set; } = "";
+    public string Source { get; set; } = "";
+    public string Confidence { get; set; } = "";
+}
+
+/// <summary>A drop of a sea loot table; Photo overrides the item's own icon (the beta's drawings have none).</summary>
+public sealed class SeaLootDrop
+{
+    public string Item { get; set; } = "";
+    public int Amount { get; set; } = 1;
+    public int ChancePercent { get; set; } = 100;
+    public int Photo { get; set; }
+}
+
+/// <summary>seacombat.json: NPC ship AI, encounters, the pirate ladder, battlefield regions, sea instances and loot.</summary>
+public sealed class SeaCombatData
+{
+    public SeaAiRules Ai { get; set; } = new();
+    public EncounterRules Encounters { get; set; } = new();
+    public List<PirateRank> Ranks { get; set; } = [];
+    public List<PirateKind> Kinds { get; set; } = [];
+    public ShipGrade Elite { get; set; } = new() { HullPercent = 200, CannonsPercent = 150, SailorsPercent = 150, GoldPercent = 300, HitBonus = 5, ExperiencePercent = 300 };
+    public ShipGrade Boss { get; set; } = new() { HullPercent = 600, CannonsPercent = 200, SailorsPercent = 300, GoldPercent = 1000, HitBonus = 10, ExperiencePercent = 1000 };
+    public List<SeaRegion> Regions { get; set; } = [];
+    /// <summary>Ship name prefix and rank range outside every region.</summary>
+    public string OpenSeaPrefix { get; set; } = "";
+    public List<SeaInstance> Instances { get; set; } = [];
+    public List<WorldShipSpawn> WorldSpawns { get; set; } = [];
+    /// <summary>World-map NPC ships: aggro and wander radius in world-map units (the map is about 1/20 of a sea scene).</summary>
+    public float OceanAggroRadius { get; set; } = 8f;
+    public float OceanWanderRadius { get; set; } = 4f;
+    /// <summary>Speed factor of NPC ships on the world map.</summary>
+    public int OceanSpeedPercent { get; set; } = 40;
+    /// <summary>A captain who escapes from a world-map ship's battle sees it back on the map after this long.</summary>
+    public int OceanReturnSeconds { get; set; } = 60;
+    /// <summary>Navy ships sent after wanted players (client names "Patrol Warship" IDName00005709).</summary>
+    public string NavyShipName { get; set; } = "Patrol Warship";
+    /// <summary>Cannons that only NPC bosses carry (and drop): added to seanpcs.json's list.</summary>
+    public List<CannonDefinition> Cannons { get; set; } = [];
+    /// <summary>Named loot tables (elites, bosses); every other ship gets its rank's salvage.</summary>
+    public Dictionary<string, List<SeaLootDrop>> Loot { get; set; } = [];
+    /// <summary>Chance (percent) that a sunk Raiding or Armed ship yields materials of its level (cloth).</summary>
+    public int MaterialPercent { get; set; } = 30;
+    /// <summary>Sea Battle experience for a sinking: the ship's hull x this / 100 (elite and boss grades multiply it).</summary>
+    public int SinkExperiencePercentOfHull { get; set; } = 50;
+    /// <summary>Protecting Flag items (SeaProtect buff, client Suspend.ini/suspend_goods.ini: "will not be robbed by NPC
+    /// pirates within N hours"): item name -> hours. While it lasts no encounter starts and no pirate hunter goes for the
+    /// captain (sea instances excepted: they are entered on purpose); navy ships still chase wanted captains.</summary>
+    public Dictionary<string, int> ProtectingFlags { get; set; } = [];
+
+    public PirateRank RankOf(int rank)
+    {
+        if (Ranks.Count == 0) return new PirateRank { Rank = 1, Name = "Peg Leg" };
+        return Ranks.FirstOrDefault(r => r.Rank == rank) ?? (rank < Ranks[0].Rank ? Ranks[0] : Ranks[^1]);
+    }
+
+    public PirateKind KindOf(string name)
+        => Kinds.FirstOrDefault(k => string.Equals(k.Name, name, StringComparison.OrdinalIgnoreCase)) ?? new PirateKind { Name = name };
+
+    public SeaRegion? RegionOf(string key) => Regions.FirstOrDefault(r => string.Equals(r.Key, key, StringComparison.OrdinalIgnoreCase));
+}
+
+public static class SeaContent
+{
+    /// <summary>Reads data/game/seacombat.json (a fresh copy per server: tests tune it at run time).</summary>
+    public static SeaCombatData Load(EmulatorSettings settings)
+    {
+        string path = settings.Resolve("data\\game\\seacombat.json");
+        if (!File.Exists(path)) return new SeaCombatData();
+        try
+        {
+            return JsonSerializer.Deserialize<SeaCombatData>(File.ReadAllText(path), EmulatorSettings.Json) ?? new SeaCombatData();
+        }
+        catch (Exception exception)
+        {
+            Log.Warn("Sea", $"seacombat.json unreadable: {exception.Message}");
+            return new SeaCombatData();
+        }
+    }
+
+    /// <summary>A pirate ship of a rank and kind, named the client's way: "{prefix} {rank} {kind} Ship".</summary>
+    public static SeaNpcDefinition Pirate(SeaCombatData data, int id, int scene, string prefix, int rank, string kind, float x, float z,
+        string name = "", ShipGrade? grade = null)
+    {
+        PirateRank r = data.RankOf(rank);
+        PirateKind k = data.KindOf(kind);
+        grade ??= new ShipGrade();
+        string shipName = name.Length > 0 ? name : $"{(prefix.Length > 0 ? prefix + " " : "")}{r.Name} {k.Name} Ship";
+        return new SeaNpcDefinition
+        {
+            Id = id,
+            Scene = scene,
+            Model = r.Model,
+            Name = shipName,
+            Level = r.Level,
+            Rank = r.Rank,
+            Kind = k.Name,
+            Hull = Math.Max(10, r.Hull * k.HullPercent / 100 * grade.HullPercent / 100),
+            Sail = Math.Max(10, r.Sail * grade.HullPercent / 100),
+            Sailors = Math.Max(5, r.Sailors * grade.SailorsPercent / 100),
+            Cannons = Math.Max(1, r.Cannons * k.CannonsPercent / 100 * grade.CannonsPercent / 100),
+            Cannon = r.Cannon,
+            Ammunition = r.Ammunition,
+            ArmourHull = r.ArmourHull * k.ArmourPercent / 100,
+            ArmourSail = r.ArmourSail * k.ArmourPercent / 100,
+            HitPercent = Math.Clamp(r.HitPercent + grade.HitBonus, 5, 100),
+            Gold = Math.Max(1, r.Gold * k.GoldPercent / 100 * grade.GoldPercent / 100),
+            Reputation = r.Reputation * Math.Max(1, grade.GoldPercent / 100),
+            Speed = r.Speed * k.SpeedPercent / 100f,
+            Rams = k.Rams,
+            Boards = k.Boards,
+            CarriesCargo = k.Cargo,
+            ExperiencePercent = grade.ExperiencePercent,
+            SailCloth = 2900000,
+            X = x,
+            Z = z,
+        };
+    }
+}

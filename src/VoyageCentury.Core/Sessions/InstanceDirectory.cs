@@ -1,0 +1,235 @@
+using System.Runtime.CompilerServices;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Protocol;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>One running copy of an instance (or of an arena / colony scene set): its own monster states (World keys them by
+/// copy), its own players (Others() and InScene filter by copy).</summary>
+public sealed class InstanceCopy
+{
+    public int Id { get; init; }
+    public InstanceDefinition Definition { get; init; } = new();
+    /// <summary>Team leader (or solo player) the copy belongs to; arenas and colonies use their own owner keys.</summary>
+    public string Owner { get; init; } = "";
+    public long OpenedAt { get; set; }
+    public long EmptySince { get; set; }
+    public bool Warned { get; set; }
+    /// <summary>Copies the directory does not time out (colonies, arena matches: their own directories close them).</summary>
+    public bool Managed { get; init; }
+}
+
+/// <summary>
+/// Land instances (data/game/instances.json): per-team copies, entry requirements (level, map item, team size, daily
+/// entries), floor keys, lifetime and reset. Copy ids also isolate arena matches and colonies (ArenaDirectory,
+/// ColonyDirectory). Rules and sources: docs/instances-colonies-arenas.md.
+/// </summary>
+public sealed class InstanceDirectory
+{
+    private static readonly ConditionalWeakTable<ServerContext, InstanceDirectory> Directories = new();
+    private readonly ServerContext _context;
+    private readonly Dictionary<int, InstanceCopy> _copies = [];
+    /// <summary>Copy chosen for a player by an admitted link (consumed by the next scene entry).</summary>
+    private readonly Dictionary<ClientSession, int> _pending = [];
+    private int _next;
+
+    private InstanceDirectory(ServerContext context) => _context = context;
+
+    public static InstanceDirectory Of(ServerContext context) => Directories.GetValue(context, key => new InstanceDirectory(key));
+
+    public InstanceData Data => InstanceData.Load(_context.Settings, _context.Data.Scenes);
+
+    public IReadOnlyCollection<InstanceCopy> Copies => _copies.Values;
+
+    public InstanceCopy? Copy(int id) => _copies.GetValueOrDefault(id);
+
+    private static long Now => Environment.TickCount64;
+
+    /// <summary>Opens a copy (instances, arena matches, colonies).</summary>
+    public InstanceCopy Open(InstanceDefinition definition, string owner, bool managed = false)
+    {
+        var copy = new InstanceCopy { Id = ++_next, Definition = definition, Owner = owner, OpenedAt = Now, EmptySince = Now, Managed = managed };
+        _copies[copy.Id] = copy;
+        Log.Info("Instance", $"copy {copy.Id} of {definition.Name} opened for {owner}");
+        return copy;
+    }
+
+    /// <summary>Closes a copy: players inside go to the definition's entry, its monsters are forgotten.</summary>
+    public void Close(InstanceCopy copy, string message)
+    {
+        if (!_copies.Remove(copy.Id)) return;
+        foreach (ClientSession session in _context.World.Sessions.Where(s => s.Copy == copy.Id && s.InWorld).ToList())
+        {
+            session.SystemMessage(message, SystemMessageKind.System);
+            session.ForceLand = false;
+            session.Travel(copy.Definition.Entry);
+        }
+        _context.World.ForgetCopy(copy.Id);
+        Log.Info("Instance", $"copy {copy.Id} of {copy.Definition.Name} closed");
+    }
+
+    public int Inside(InstanceCopy copy) => _context.World.Sessions.Count(s => s.Copy == copy.Id && s.InWorld);
+
+    private static string OwnerOf(ClientSession session) => session.Team?.Leader.Name ?? session.Name;
+
+    /// <summary>
+    /// Checks a link into an instance floor. Coming from outside: level, map item (consumed), team size and daily entries,
+    /// then the team's live copy or a new one. Moving between floors of the own copy: the floor key. Returns false (with the
+    /// reason told to the player) when refused.
+    /// </summary>
+    public bool Admit(ClientSession session, int target)
+    {
+        InstanceDefinition? definition = Data.Of(target);
+        if (definition == null) return true;
+        InstanceCopy? current = Copy(session.Copy);
+        string owner = OwnerOf(session);
+        InstanceCopy? party = current != null && current.Definition == definition ? current
+            : _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && c.Owner == owner);
+        int floor = definition.Floors.IndexOf(target);
+        if (party == null || party != current)
+        {
+            // Coming in from outside: the instance's own entry rules.
+            int level = definition.Skill.Length > 0 ? session.SkillLevel(definition.Skill) : session.ProfessionLevel;
+            string what = definition.Skill.Length > 0 ? SkillLabel(definition.Skill) : "profession";
+            if (definition.MinLevel > 0 && level < definition.MinLevel)
+                return Refuse(session, $"The {definition.Name} needs {what} level {definition.MinLevel} (you have {level}).");
+            if (definition.MaxLevel > 0 && level > definition.MaxLevel)
+                return Refuse(session, $"The {definition.Name} is for {what} levels up to {definition.MaxLevel}.");
+            if (definition.TeamMax > 0 && session.Team is { } team && team.Members.Count > definition.TeamMax)
+                return Refuse(session, $"At most {definition.TeamMax} players may enter the {definition.Name} together.");
+        }
+        if (floor > 0)
+        {
+            // Deeper floors: the party's copy must be open and the floor before must have lost its boss.
+            if (party == null) return Refuse(session, $"You can only enter the {definition.Name} on its first floor.");
+            int before = definition.Floors[floor - 1];
+            MonsterDefinition? boss = BossOf(before);
+            // The Mayan King waits in his tomb (dormant) until the 3F prisoner rescue is over: the way stays barred until then.
+            bool waiting = boss != null && boss.SummonedBy == World.RescueSummonKey && _context.World.Rescue(party.Id) is not { Done: true };
+            if (boss != null && (waiting || !_context.World.Monster(boss, party.Id).Dead))
+                return Refuse(session, $"The way on is barred: defeat the {boss.Name} first.");
+            if (definition.FloorKeys.TryGetValue(target, out string? key) && session.OwnedAnywhereOf(key) <= 0)
+                return Refuse(session, $"The way is locked: you need the {_context.Data.NameOf(key)}.");
+            _pending[session] = party.Id;
+            if (party != current) Welcome(session, party);
+            return true;
+        }
+        if (party == null)
+        {
+            if (definition.DailyEntries > 0 && session.InstanceEntriesToday(definition.Key) >= definition.DailyEntries)
+                return Refuse(session, $"You have opened the {definition.Name} {definition.DailyEntries} time(s) today. Come back tomorrow.");
+            if (definition.EntryItem.Length > 0 && session.OwnedAnywhereOf(definition.EntryItem) <= 0)
+                return Refuse(session, $"You need the {_context.Data.NameOf(definition.EntryItem)} to enter the {definition.Name}.");
+            party = Open(definition, owner);
+            if (definition.EntryItem.Length > 0 && definition.ConsumeEntryItem)
+            {
+                session.TakeOwnedAnywhere(definition.EntryItem, 1);
+                session.SystemMessage($"The {_context.Data.NameOf(definition.EntryItem)} is used up.");
+            }
+            session.CountInstanceEntry(definition.Key);
+        }
+        _pending[session] = party.Id;
+        if (party != current) Welcome(session, party);
+        return true;
+    }
+
+    private void Welcome(ClientSession session, InstanceCopy copy)
+    {
+        long left = copy.Definition.LifetimeMinutes * 60000L - (Now - copy.OpenedAt);
+        session.SystemMessage($"You enter the {copy.Definition.Name} (copy {copy.Id} of {copy.Owner}'s party; it closes in {Math.Max(1, left / 60000)} minutes).", SystemMessageKind.Prompt);
+    }
+
+    /// <summary>The boss of a floor: its strongest monster (most hit points) [server].</summary>
+    public MonsterDefinition? BossOf(int scene)
+        => _context.Data.Monsters.Values.Where(m => m.Scene == scene && m.Boss != World.ExecutionerMarker
+                && (m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey))
+            .OrderByDescending(m => m.Boss.Length > 0).ThenByDescending(m => m.Hp).ThenBy(m => m.Id).FirstOrDefault();
+
+    private static string SkillLabel(string skill) => skill switch
+    {
+        "SKILL_HAND" => "Bare-handed Fighting",
+        _ => skill.Replace("SKILL_", "").ToLowerInvariant(),
+    };
+
+    private static bool Refuse(ClientSession session, string text)
+    {
+        session.SystemMessage(text, SystemMessageKind.Prompt);
+        return false;
+    }
+
+    /// <summary>The copy a player is in after entering a scene: the admitted one, the current one for another floor of the same
+    /// instance, a personal copy for other ways in (GM /go), 0 outside instances.</summary>
+    public int CopyFor(ClientSession session, int scene)
+    {
+        if (_pending.Remove(session, out int pending) && _copies.TryGetValue(pending, out InstanceCopy? admitted)
+            && (admitted.Definition.Has(scene) || admitted.Managed)) return Touch(admitted);
+        if (Copy(session.Copy) is { } current && (current.Definition.Has(scene) || (current.Managed && current.Definition.Floors.Contains(scene))))
+            return Touch(current);
+        InstanceDefinition? definition = Data.Of(scene);
+        if (definition == null) return 0;
+        string owner = OwnerOf(session);
+        InstanceCopy copy = _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && c.Owner == owner) ?? Open(definition, owner);
+        return Touch(copy);
+    }
+
+    /// <summary>Puts a player into a managed copy (arena match, colony) with the next scene entry.</summary>
+    public void Send(ClientSession session, InstanceCopy copy) => _pending[session] = copy.Id;
+
+    private static int Touch(InstanceCopy copy)
+    {
+        copy.EmptySince = 0;
+        return copy.Id;
+    }
+
+    /// <summary>Where a character saved inside an instance floor comes back into the world: the instance's entry scene.</summary>
+    public int? LoginScene(int scene) => Data.Of(scene)?.Entry;
+
+    public void Tick()
+    {
+        long now = Now;
+        foreach (InstanceCopy copy in _copies.Values.Where(c => !c.Managed).ToList())
+        {
+            InstanceDefinition definition = copy.Definition;
+            int inside = Inside(copy);
+            if (inside == 0)
+            {
+                if (copy.EmptySince == 0) copy.EmptySince = now;
+                if (now - copy.EmptySince >= definition.EmptyMinutes * 60000L) Close(copy, "");
+                continue;
+            }
+            copy.EmptySince = 0;
+            long lifetime = definition.LifetimeMinutes * 60000L;
+            if (lifetime <= 0) continue;
+            if (!copy.Warned && now - copy.OpenedAt >= lifetime - 5 * 60000L)
+            {
+                copy.Warned = true;
+                foreach (ClientSession session in _context.World.Sessions.Where(s => s.Copy == copy.Id && s.InWorld))
+                    session.SystemMessage($"The {definition.Name} closes in 5 minutes.", SystemMessageKind.System);
+            }
+            if (now - copy.OpenedAt >= lifetime) Close(copy, $"Time is up: you leave the {definition.Name}.");
+        }
+        foreach (ClientSession gone in _pending.Keys.Where(s => !s.InWorld).ToList()) _pending.Remove(gone);
+    }
+
+    /// <summary>Test/GM helper: ages a copy (minutes since it opened).</summary>
+    public void Age(InstanceCopy copy, int minutes)
+    {
+        copy.OpenedAt -= minutes * 60000L;
+        if (copy.EmptySince != 0) copy.EmptySince -= minutes * 60000L;
+    }
+
+    /// <summary>Resets the copy of the player's party when nobody is inside (text command "Instance reset").</summary>
+    public string Reset(ClientSession session)
+    {
+        string owner = OwnerOf(session);
+        List<InstanceCopy> own = _copies.Values.Where(c => !c.Managed && c.Owner == owner).ToList();
+        if (own.Count == 0) return "Your party has no open instance.";
+        foreach (InstanceCopy copy in own)
+        {
+            if (Inside(copy) > 0) return $"Someone is still inside the {copy.Definition.Name}: it cannot be reset now.";
+            Close(copy, "");
+        }
+        return "Your party's instances are reset.";
+    }
+}

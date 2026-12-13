@@ -1,0 +1,1712 @@
+{
+  "Header": {
+    "Source": "RESEARCH_REPORT_QUEST_GIVERS.md (2026-12-09): 0.70 ebooktask.ini EB030403-07, namelist.idres NPC blocks, 2007-2008 guides (17173.com, vc.woniu.com, 52pk.com, fandom World Expedition, tristansguide). Scene ids re-resolved by city name where the report's id named another port.",
+    "Rows": 213
+  },
+  "Givers": [
+    {
+      "QuestId": 67,
+      "NpcKey": "hdnpc5110",
+      "Name": "Ingenious shipbuilder",
+      "Scene": 1012001,
+      "Confidence": "medium",
+      "Source": "0.70 client namelist.idres; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc5110"
+    },
+    {
+      "QuestId": 68,
+      "NpcKey": "hdnpc5110",
+      "Name": "Ingenious shipbuilder",
+      "Scene": 1012001,
+      "Confidence": "medium",
+      "Source": "0.70 client namelist.idres; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc5110"
+    },
+    {
+      "QuestId": 69,
+      "NpcKey": "hdnpc5110",
+      "Name": "Ingenious shipbuilder",
+      "Scene": 1012001,
+      "Confidence": "medium",
+      "Source": "0.70 client namelist.idres; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc5110"
+    },
+    {
+      "QuestId": 70,
+      "NpcKey": "hdnpc5110",
+      "Name": "Ingenious shipbuilder",
+      "Scene": 1012001,
+      "Confidence": "medium",
+      "Source": "0.70 client namelist.idres; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc5110"
+    },
+    {
+      "QuestId": 71,
+      "NpcKey": "hdnpc5110",
+      "Name": "Ingenious shipbuilder",
+      "Scene": 1012001,
+      "Confidence": "medium",
+      "Source": "0.70 client namelist.idres; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc5110"
+    },
+    {
+      "QuestId": 73,
+      "NpcKey": "npc01240",
+      "Name": "Tutali",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client + 52pk; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#npc01240"
+    },
+    {
+      "QuestId": 74,
+      "NpcKey": "NPC00139",
+      "Name": "Calens",
+      "Scene": 1001001,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC00139"
+    },
+    {
+      "QuestId": 75,
+      "NpcKey": "NPC04027",
+      "Name": "Deuter",
+      "Scene": 1040002,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC04027"
+    },
+    {
+      "QuestId": 76,
+      "NpcKey": "NPC05329",
+      "Name": "Xu Baiwan",
+      "Scene": 1053002,
+      "Confidence": "high",
+      "Source": "2007-2008 CN 52pk + 0.70 namelist; https://hhsj.52pk.com/"
+    },
+    {
+      "QuestId": 77,
+      "NpcKey": "NPC04225",
+      "Name": "Akqiya",
+      "Scene": 1042002,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC04225"
+    },
+    {
+      "QuestId": 78,
+      "NpcKey": "NPC52151",
+      "Name": "Jeweler",
+      "Scene": 1521001,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC52151"
+    },
+    {
+      "QuestId": 79,
+      "NpcKey": "hdnpc001",
+      "Name": "Power God",
+      "Scene": 1058001,
+      "Confidence": "high",
+      "Source": "2007 Spring Festival + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 80,
+      "NpcKey": "hdnpc002",
+      "Name": "Fortune God",
+      "Scene": 1057002,
+      "Confidence": "high",
+      "Source": "2007 Spring Festival + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 81,
+      "NpcKey": "hdnpc003",
+      "Name": "Luck God",
+      "Scene": 1053002,
+      "Confidence": "high",
+      "Source": "2007 Spring Festival + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 82,
+      "NpcKey": "hdnpc004",
+      "Name": "Nina",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client GM0034 + 17173; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc004"
+    },
+    {
+      "QuestId": 83,
+      "NpcKey": "hdnpc005",
+      "Name": "Alse",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client GM0035 + 17173; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc005"
+    },
+    {
+      "QuestId": 84,
+      "NpcKey": "hdnpc006",
+      "Name": "South Pacific Merchant",
+      "Scene": 1012002,
+      "Confidence": "medium",
+      "Source": "0.70 client GM0036-37; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc006"
+    },
+    {
+      "QuestId": 85,
+      "NpcKey": "hdnpc007",
+      "Name": "Chinese Merchant",
+      "Scene": 1012002,
+      "Confidence": "medium",
+      "Source": "0.70 client GM0036-37; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc007"
+    },
+    {
+      "QuestId": 86,
+      "NpcKey": "npc51001",
+      "Name": "Captain Migna",
+      "Scene": 1601002,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#npc51001"
+    },
+    {
+      "QuestId": 87,
+      "NpcKey": "npc51002",
+      "Name": "Tom",
+      "Scene": 1601002,
+      "Confidence": "high",
+      "Source": "0.70 client + Fandom; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#npc51002"
+    },
+    {
+      "QuestId": 88,
+      "NpcKey": "npc01241",
+      "Name": "Big craftsman Fran",
+      "Scene": 1012001,
+      "Confidence": "medium",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#npc01241"
+    },
+    {
+      "QuestId": 89,
+      "NpcKey": "hdnpc008",
+      "Name": "Official of Spring Festival's Ceremonies",
+      "Scene": 1058001,
+      "Confidence": "high",
+      "Source": "0.70 client GM0038; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#hdnpc008"
+    },
+    {
+      "QuestId": 90,
+      "NpcKey": "hdnpc009",
+      "Name": "Diplomatic official",
+      "Scene": 1050002,
+      "Confidence": "high",
+      "Source": "2007 CN 17173 + 0.70 namelist GM0039; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 91,
+      "NpcKey": "hdnpc009",
+      "Name": "Diplomatic official",
+      "Scene": 1050002,
+      "Confidence": "high",
+      "Source": "2007 CN 17173 + 0.70 namelist GM0039; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 92,
+      "NpcKey": "hdnpc010",
+      "Name": "Ardor tailor",
+      "Scene": 1012002,
+      "Confidence": "high",
+      "Source": "2007-03 CN 17173 + 0.70 GM0040; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 93,
+      "NpcKey": "hdnpc011",
+      "Name": "Greedy tailor",
+      "Scene": 1012002,
+      "Confidence": "high",
+      "Source": "2007-03 CN 17173 + 0.70 GM0041; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 94,
+      "NpcKey": "hdnpc011",
+      "Name": "Greedy tailor",
+      "Scene": 1012002,
+      "Confidence": "high",
+      "Source": "2007-03 CN 17173 + 0.70 GM0041; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 95,
+      "NpcKey": "NPC02437",
+      "Name": "Athens novice trainer -> Alexandria novice trainer",
+      "Scene": 1024001,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC02437"
+    },
+    {
+      "QuestId": 118,
+      "NpcKey": "npc60103",
+      "Name": "Claude",
+      "Scene": 1601022,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#npc60103"
+    },
+    {
+      "QuestId": 119,
+      "NpcKey": "npc60103",
+      "Name": "Claude",
+      "Scene": 1601022,
+      "Confidence": "high",
+      "Source": "0.70 client; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#npc60103"
+    },
+    {
+      "QuestId": 120,
+      "NpcKey": "NPC01243",
+      "Name": "Thomas",
+      "Scene": 1012002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 121,
+      "NpcKey": "NPC01244",
+      "Name": "Ross Schwimmer",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 122,
+      "NpcKey": "NPC04724",
+      "Name": "Hardy",
+      "Scene": 1047002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 123,
+      "NpcKey": "NPC52129",
+      "Name": "Muji",
+      "Scene": 1521001,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 124,
+      "NpcKey": "NPC04823",
+      "Name": "Lieutenant Hurley",
+      "Scene": 1048002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 125,
+      "NpcKey": "NPC04823",
+      "Name": "Lieutenant Hurley",
+      "Scene": 1048002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 126,
+      "NpcKey": "NPC04824",
+      "Name": "General William",
+      "Scene": 1048002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 127,
+      "NpcKey": "NPC00739",
+      "Name": "Joseph Book",
+      "Scene": 1007001,
+      "Confidence": "medium",
+      "Source": "0.70 namelist (Costume Day block); <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC00739"
+    },
+    {
+      "QuestId": 128,
+      "NpcKey": "NPC02438",
+      "Name": "Kratos",
+      "Scene": 1024002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 129,
+      "NpcKey": "NPC05331",
+      "Name": "Thoreau",
+      "Scene": 1053002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 130,
+      "NpcKey": "NPC01841",
+      "Name": "Capello",
+      "Scene": 1018002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 131,
+      "NpcKey": "NPC00140",
+      "Name": "Rick",
+      "Scene": 1001002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 132,
+      "NpcKey": "NPC00339",
+      "Name": "Muller",
+      "Scene": 1003002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 133,
+      "NpcKey": "NPC01639",
+      "Name": "Carlos",
+      "Scene": 1016002,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 134,
+      "NpcKey": "NPC01036",
+      "Name": "Fener",
+      "Scene": 1010001,
+      "Confidence": "high",
+      "Source": "2007-06 盛装狂欢节 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 135,
+      "NpcKey": "NPC50522",
+      "Name": "Mellace",
+      "Scene": 1505001,
+      "Confidence": "high",
+      "Source": "0.70 namelist; <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC50522"
+    },
+    {
+      "QuestId": 136,
+      "NpcKey": "NPC01140",
+      "Name": "Russell  or Lane Scholl",
+      "Scene": 1011001,
+      "Confidence": "medium",
+      "Source": "0.70 namelist (Costume Day block); <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC01140"
+    },
+    {
+      "QuestId": 137,
+      "NpcKey": "NPC52130",
+      "Name": "Mallika  or Lane Scholl",
+      "Scene": 1521001,
+      "Confidence": "medium",
+      "Source": "0.70 namelist (Costume Day block); <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC52130"
+    },
+    {
+      "QuestId": 138,
+      "NpcKey": "NPC52131",
+      "Name": "Culture Festival Envoy  or Larry",
+      "Scene": 1521001,
+      "Confidence": "medium",
+      "Source": "0.70 namelist (Costume Day block); <VCO-0.70-install>/voyage/resource/UI/lang/china/mapped/namelist.idres#NPC52131"
+    },
+    {
+      "QuestId": 139,
+      "NpcKey": "NPC00833",
+      "Name": "Old Story-teller",
+      "Scene": 1008001,
+      "Confidence": "high",
+      "Source": "2007-06 皇帝的新装 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 140,
+      "NpcKey": "NPC03239",
+      "Name": "Fate Guardian",
+      "Scene": 1032001,
+      "Confidence": "high",
+      "Source": "2007-06 皇帝的新装 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 141,
+      "NpcKey": "NPC01037",
+      "Name": "Glory Guardian",
+      "Scene": 1010001,
+      "Confidence": "high",
+      "Source": "2007-06 皇帝的新装 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 142,
+      "NpcKey": "NPC04126",
+      "Name": "Sufferings Guardian",
+      "Scene": 1041002,
+      "Confidence": "high",
+      "Source": "2007-06 皇帝的新装 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 143,
+      "NpcKey": "NPC05840",
+      "Name": "Eminence Guardian",
+      "Scene": 1058999,
+      "Confidence": "high",
+      "Source": "2007-06 皇帝的新装 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 144,
+      "NpcKey": "NPC00435",
+      "Name": "Faith Guardian",
+      "Scene": 1004001,
+      "Confidence": "high",
+      "Source": "2007-06 皇帝的新装 + 0.70 namelist; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 151,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 152,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 153,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 154,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 155,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 156,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 157,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 158,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 159,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 160,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 161,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 162,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 163,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 164,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 165,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 166,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 167,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 168,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 169,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 170,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 171,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 172,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 173,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1016002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 174,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1016002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 175,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 176,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 177,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1001001,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 178,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 179,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1040002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 180,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1041002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 181,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1042002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 182,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1049002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 183,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1050002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 184,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1052002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 185,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1051002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 186,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1048002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 188,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 189,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1026002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 190,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1024001,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 191,
+      "NpcKey": "hdnpc021",
+      "Name": "Traveling Explorer",
+      "Scene": 1022002,
+      "Confidence": "high",
+      "Source": "2018-08-17 Fandom + 0.70 namelist#hdnpc021; https://voyagecentury.fandom.com/wiki/World_Expedition"
+    },
+    {
+      "QuestId": 201,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 202,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 203,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 204,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 205,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 206,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 207,
+      "NpcKey": "NPC05740",
+      "Name": "Seville Combat Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 208,
+      "NpcKey": "NPC05741",
+      "Name": "Seville Trade Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 209,
+      "NpcKey": "NPC05741",
+      "Name": "Seville Trade Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 210,
+      "NpcKey": "NPC05742",
+      "Name": "Seville Logistics Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 211,
+      "NpcKey": "NPC05742",
+      "Name": "Seville Logistics Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 212,
+      "NpcKey": "NPC05742",
+      "Name": "Seville Logistics Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 213,
+      "NpcKey": "NPC05742",
+      "Name": "Seville Logistics Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 214,
+      "NpcKey": "NPC05742",
+      "Name": "Seville Logistics Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 215,
+      "NpcKey": "NPC05742",
+      "Name": "Seville Logistics Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 216,
+      "NpcKey": "NPC05743",
+      "Name": "Seville Production Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 217,
+      "NpcKey": "NPC05743",
+      "Name": "Seville Production Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 218,
+      "NpcKey": "NPC05743",
+      "Name": "Seville Production Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 219,
+      "NpcKey": "NPC05743",
+      "Name": "Seville Production Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 220,
+      "NpcKey": "NPC05743",
+      "Name": "Seville Production Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 221,
+      "NpcKey": "NPC05743",
+      "Name": "Seville Production Instructor",
+      "Scene": 1012001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030403"
+    },
+    {
+      "QuestId": 222,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 223,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 224,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 225,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 226,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 227,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 228,
+      "NpcKey": "NPC05744",
+      "Name": "London Combat Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 229,
+      "NpcKey": "NPC05745",
+      "Name": "London Trade Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 230,
+      "NpcKey": "NPC05746",
+      "Name": "London Logistics Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 231,
+      "NpcKey": "NPC05746",
+      "Name": "London Logistics Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 232,
+      "NpcKey": "NPC05746",
+      "Name": "London Logistics Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 233,
+      "NpcKey": "NPC05746",
+      "Name": "London Logistics Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 234,
+      "NpcKey": "NPC05746",
+      "Name": "London Logistics Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 235,
+      "NpcKey": "NPC05746",
+      "Name": "London Logistics Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 236,
+      "NpcKey": "NPC05747",
+      "Name": "London Production Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 237,
+      "NpcKey": "NPC05747",
+      "Name": "London Production Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 238,
+      "NpcKey": "NPC05747",
+      "Name": "London Production Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 239,
+      "NpcKey": "NPC05747",
+      "Name": "London Production Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 240,
+      "NpcKey": "NPC05747",
+      "Name": "London Production Instructor",
+      "Scene": 1007001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030404"
+    },
+    {
+      "QuestId": 241,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 242,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 243,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 244,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 245,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 246,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 247,
+      "NpcKey": "NPC05749",
+      "Name": "Dakar Trade Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 248,
+      "NpcKey": "NPC05749",
+      "Name": "Dakar Trade Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 249,
+      "NpcKey": "NPC05750",
+      "Name": "Dakar Logistics Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 250,
+      "NpcKey": "NPC05750",
+      "Name": "Dakar Logistics Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 251,
+      "NpcKey": "NPC05750",
+      "Name": "Dakar Logistics Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 252,
+      "NpcKey": "NPC05750",
+      "Name": "Dakar Logistics Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 253,
+      "NpcKey": "NPC05750",
+      "Name": "Dakar Logistics Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 254,
+      "NpcKey": "NPC05751",
+      "Name": "Dakar Production Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 255,
+      "NpcKey": "NPC05751",
+      "Name": "Dakar Production Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 256,
+      "NpcKey": "NPC05751",
+      "Name": "Dakar Production Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 257,
+      "NpcKey": "NPC05751",
+      "Name": "Dakar Production Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 258,
+      "NpcKey": "NPC05748",
+      "Name": "Dakar Combat Instructor",
+      "Scene": 1038002,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030405"
+    },
+    {
+      "QuestId": 401,
+      "NpcKey": "NPC04827",
+      "Name": "Madeira Combat Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 402,
+      "NpcKey": "NPC04828",
+      "Name": "Madeira Trade Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 403,
+      "NpcKey": "NPC04827",
+      "Name": "Madeira Combat Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 404,
+      "NpcKey": "NPC04827",
+      "Name": "Madeira Combat Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 405,
+      "NpcKey": "NPC04827",
+      "Name": "Madeira Combat Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 406,
+      "NpcKey": "NPC04827",
+      "Name": "Madeira Combat Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 407,
+      "NpcKey": "NPC04829",
+      "Name": "Madeira Logistics Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 408,
+      "NpcKey": "NPC04829",
+      "Name": "Madeira Logistics Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 409,
+      "NpcKey": "NPC04829",
+      "Name": "Madeira Logistics Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 410,
+      "NpcKey": "NPC04829",
+      "Name": "Madeira Logistics Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 411,
+      "NpcKey": "NPC04830",
+      "Name": "Madeira Production Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 412,
+      "NpcKey": "NPC04830",
+      "Name": "Madeira Production Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 413,
+      "NpcKey": "NPC04830",
+      "Name": "Madeira Production Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 414,
+      "NpcKey": "NPC04830",
+      "Name": "Madeira Production Instructor",
+      "Scene": 1036001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030406"
+    },
+    {
+      "QuestId": 415,
+      "NpcKey": "NPC05733",
+      "Name": "Las Palmas Combat Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 416,
+      "NpcKey": "NPC05734",
+      "Name": "Las Palmas Trade Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 417,
+      "NpcKey": "NPC05733",
+      "Name": "Las Palmas Combat Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 418,
+      "NpcKey": "NPC05733",
+      "Name": "Las Palmas Combat Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 419,
+      "NpcKey": "NPC05733",
+      "Name": "Las Palmas Combat Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 420,
+      "NpcKey": "NPC05733",
+      "Name": "Las Palmas Combat Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 421,
+      "NpcKey": "NPC05735",
+      "Name": "Las Palmas Logistics Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 422,
+      "NpcKey": "NPC05735",
+      "Name": "Las Palmas Logistics Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 423,
+      "NpcKey": "NPC05735",
+      "Name": "Las Palmas Logistics Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 424,
+      "NpcKey": "NPC05735",
+      "Name": "Las Palmas Logistics Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 425,
+      "NpcKey": "NPC05736",
+      "Name": "Las Palmas Production Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 426,
+      "NpcKey": "NPC05736",
+      "Name": "Las Palmas Production Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 427,
+      "NpcKey": "NPC05736",
+      "Name": "Las Palmas Production Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 428,
+      "NpcKey": "NPC05736",
+      "Name": "Las Palmas Production Instructor",
+      "Scene": 1037001,
+      "Confidence": "high",
+      "Source": "0.70 client ebooktask.ini + namelist.idres + tristansguide; <VCO-0.70-install>/voyage/resource/ini/window/ebooktask.ini#EB030407"
+    },
+    {
+      "QuestId": 429,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 430,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 431,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 432,
+      "NpcKey": "npc01146",
+      "Name": "Purified Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01146; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 433,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 434,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 435,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 436,
+      "NpcKey": "npc01147",
+      "Name": "Refined Warlock",
+      "Scene": 1011001,
+      "Confidence": "high",
+      "Source": "2008 CN vc.woniu.com + 0.70 namelist#npc01147; http://vc.woniu.com/"
+    },
+    {
+      "QuestId": 437,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 438,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 439,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 440,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 441,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 457,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 458,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 459,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 460,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 461,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 462,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 463,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 464,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 465,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 466,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 467,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 468,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 469,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 470,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 471,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 472,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 473,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 474,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    },
+    {
+      "QuestId": 484,
+      "NpcKey": "hdnpc016..018",
+      "Name": "Points Exchanger",
+      "Scene": 1024002,
+      "Confidence": "medium",
+      "Source": "2008-2009 CN 17173 + 0.70 namelist#hdnpc016; https://hhsj.17173.com/"
+    }
+  ]
+}

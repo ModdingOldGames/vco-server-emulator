@@ -1,0 +1,183 @@
+# PvP, sea battle, exploration and events (server rules)
+
+What the emulator enforces for player-versus-player fights, ship battles, exploration, story and event quests, and where
+each rule comes from. **[2007]** = documented by a 2007 source, **[client]** = read from the 1.21 client install,
+**[server]** = a number or detail chosen here because no source documents it. All numbers live in
+`data/game/rules.json` → `Pvp` (class `Data/PvpRules.cs`; defaults apply when the section is absent).
+
+Sources:
+- Official 2007 site, archived: `voyagecenturyonline.com/faq.php` (PK, prison, pirates), `battle.php` (sea battle kinds),
+  `basic_operation.php` (Ctrl+click force attack).
+- GameFAQs, VKen85, *Voyage Century FAQ v0.20* (2007): exploration with sailors, telescopes, authentication.
+- Voyage Century Wiki (fandom), *List of rams*, *Grapple*, *Ram* (later versions; names match the 1.21 namelist).
+- Client: `namelist.idres` (PK Switch, Ramming, Grappling, Jailer, prisons, discovery logbooks, May Day NPCs),
+  `ini/window/objstate.ini` (state icons PK, LandProtect, SeaProtect, Bumping, telescope), `wn_3dwnd.dll` strings
+  (`PKEnable`), `finding_*.ini` (discovery catalogue), `task.ini` (story steps), `Tasks.ini` (May 1st / Christmas).
+
+## Land PvP
+
+| Rule | Value | Source |
+|---|---|---|
+| PK switch: a captain must turn it on to attack players (`PKSwitch [0|1]`, `/pk`); property `PKEnable` drives the client's PK state icon | on/off | [client] property name and icon; requirement [server] |
+| An attack is a click on a player with the switch on, a Ctrl+click (non-zero option byte of 0x08 [assumption]) or any click in a duel | | [2007] "hold CTRL and left click" |
+| Forbidden scenes: cities, docks, taverns/prison/church/yard (suffix 1/2/4-7/11/12), prologue, test Athens | | [2007] "city, port and etc." |
+| Open scenes: suburbs, islands, instances, offshore waters, the high seas | | [2007] |
+| Newbie protection: total skill level below `ProtectedBelowLevel` cannot attack or be attacked (no state icon: `LandProtect`/`SeaProtect` are the client's timed item buffs - Protective Card, land monsters do not attack first; Protective Flag, NPC pirates do not rob - not the newbie shield [RESEARCH_GAPS_ANSWERS Q4, client OBJSTATE.INI/Suspend.ini]) | 20 | [2007] "below certain level"; value [server] |
+| Team members cannot attack each other | | [server] |
+| Reach melee / shooting | 3.5 / 14 units | [server] |
+| Attacking an ordinary (Blue, notoriety 0) player turns a Blue attacker **Pink** (notoriety 1); an attack on a Blue player of lower reputation costs 5 % of the reputation difference; attacks on Pink/Red players cost nothing. `Confess` next to a priest (1,000 silver [server]) clears a Pink name | 1 | [research 6.1: 17173 zt2-1, 2005 CN, high] |
+| Killing an ordinary player makes the killer **Red** (notoriety 2); a Red killer gains +1 per further Blue victim; killing Pink/Red players adds nothing | 2 / +1 | [research 6.1, high]; the 2007 English FAQ only says "notoriety increases" |
+| Reputation on a kill: 3 % of the victim's reputation is destroyed, then 5 % of the rest goes to the killer (replaces the knock-out loss and the old pirate-hunter reward) | 3 % / 5 % | [research 6.1, high] |
+| Victim: loses reputation like a knock-out, drops one unequipped bag article to the killer, wakes in the last port | | [2007] "the item on the character will drop"; one article, into the killer's bag [server] |
+| Killing a notorious player gives reputation (bounty hunter), no notoriety | 5 % of his reputation, min 10 | [server] |
+| Reward on a player's head (`OfferReward <name> <silver>`, `/bounty`), paid to whoever kills him, lasts until he dies | min 1000 | [2007] |
+| Notoriety fades one point per `NotorietyDecayMinutes` online | 120 min | [server] |
+| Pirate (wanted) at notoriety ≥ `PirateAtNotoriety` | 3 | [2007] "wanted by a country"; value [server] |
+
+### Guards and prison
+
+* Entering a guarded scene (city or dock) with notoriety > 0 gets the captain arrested: notoriety is cleared, PK is
+  switched off and he is taken to the prison (`PrisonScene` 1024005 *Athens Prison*, the only prison scene in the client;
+  the namelist names country prisons that have no scene) **[2007]** "notorious … attacked by NPC and put into prison".
+* Term = `PrisonMinutesPerMurder` × murders² minutes, murders = notoriety − 1 (Red 2 = one murder; a Pink name gets the
+  base 120) **[2007]** "at least two hours … squared", research 6.1 "2h × murders²".
+  The amity factor the FAQ mentions is not modelled.
+* While imprisoned links, sailing and GoHome are refused ("The iron door is locked"); when the term ends the guard lets
+  the prisoner out into Athens City. `/release` is the GM pardon. Nobody walks into the prison: no scene link leads
+  there (only the guards do), its Iron Door only leads out.
+* Pirates are not arrested in their haven (`PirateHavenGroups`: Tortue) **[2007]** "pirates have their own cities".
+
+### Duels
+
+`Duel <name>` (or whispering "duel" to a bot) sends a `ShowQBox` whose yes/no commands are `DuelAnswer 1` / `DuelAnswer 0`.
+Duels work on land in any scene except the prison and the prologue (also in cities), ignore protection and notoriety,
+last `DuelSeconds` (180), are forfeited beyond `DuelLeash` (60 units) and end when a fighter would drop to 0 HP — he keeps
+1 HP and the winner is announced. **[server]** (the client has *Duel*/*Knights' Duel* strings but no documented flow).
+
+## Sea battle
+
+* Broadsides at player ships use the same arc, range and reload rules as at sea NPCs; damage lands as hull, sail and
+  sailor losses; sinking a player is a kill (notoriety, bounty) and the victim's ship is recovered in his last port.
+* **Ramming** (special skill `US_BUMP`, offshore): needs a ram fitted; damage = ram force (`S/BumpPower`, wiki *List of
+  rams*: 20-40) × (1 + speed/4) × (1 + 10 % per skill level); 10 % recoil on the own hull; reach 18 units; the client's
+  `Bumping` state is set for 2 s. **[2007]** "damage depends on the speed of your ship"; formula [server].
+  The ram is a charge, not an instant hit (`ClientSession.SeaRam.cs`): "Ramming speed!", the helm is held and the ship
+  sails at the target at `RamChargeSpeedPercent` (160 %) of cruise (bow round first under 40 % sail while the target is more
+  than 40 degrees off the bow), turning at `RamTurnPercent` (200 %), gathering way in
+  `RamAccelerationSeconds` (0.8 s), re-aimed every 0.15 s, through the manoeuvre planner (sea mask and land as any route);
+  the blow lands when the hulls meet (`RamContactDistance`, 7 units), with the SpecialEffect `bump` on the rammed ship and
+  `Bumping` 1 on the rammer, then she sheers off `RamRecoilDistance` (3) and the helm is free after `RamRecoilSeconds`
+  (1.5 s). No contact in `RamChargeSeconds` (10 s), land in the way or the target gone: the ram misses. An order given
+  during the charge is sailed after it. Numbers [estimate]; damage still from cruise speed.
+* **Grappling** (`US_HOOK`, offshore): needs a grappling hook; reach 25 units (or the hook's `GrappleRange`); a boarding
+  of up to 5 rounds in which both crews lose sailors in proportion to their healthy crew and Sea Battle level; a crew
+  that drops to 0 is beaten (NPC sunk with salvage, player ship lost). **[2007]** "both sides will lose sailors"; numbers [server].
+  The hooks fly first (SpecialEffect `hook`, SeaEvent `Grapple`: the client strings rope lines between the rails), then
+  both ships are hauled together over `GrapplePullSeconds` (2.5 s), each covering half the gap to `BoardAlongsideDistance`
+  (6 units) on a straight pull that keeps her heading; the boarding fight resolves when they lie alongside [estimate].
+* Rams and hooks: 10 rams (wiki levels, forces, prices, ports) and 10 grappling hooks (namelist names, stats of the ram
+  of the same level [low]) are generated items (`GoodsType` Ram/Hook); shipyards sell the level-1 pair everywhere and the
+  rest in the wiki's ports; buying one at the shipyard fits it, right-clicking one in the bag fits it in port.
+* Sinking is recoverable **[2007]** "the ship will not disappear, but the ship durability will drop to 1": the ship keeps
+  her cannons (`LoseCannonsOnSinking` false), survivors man her (`SurvivorPercent` of the crew limit when no sailor is
+  left), and a captain who cannot pay the repair of a wreck gets it patched up to `EmergencyRepairPercent` (25 %) for
+  whatever silver he has.
+* The open ocean (scene group 1000) is sailed as sea even though its scene INIs carry no SEA flag, and PK is open there.
+
+## Exploration (telescope discoveries)
+
+* 1395 spots (`data/game/generated/discoveries.json`): every entry of `finding_animal/conch/nature/plant/relic.ini`
+  (id, name, grade) placed at sea near a port of the matching region band (conches in the port's offshore waters, the
+  rest on the high seas around the port's world-map mark) **[client]** catalogue, placement [server].
+* `Explore [sailors]` (`explore`, `/explore`) at sea: finds an undiscovered spot within 45 units whose grade ≤ 1 + the
+  level of the worn telescope; chance 40 % + 3 % per sailor + 2 % per Voyage level − 5 % per grade above 1; success gives
+  the "… Discovery Logbook" item (558 have one; the others give the discovery's own record) and Voyage experience; with no
+  spot near, the lookout points to the nearest one. Discoveries are recorded per character. **[2007]** FAQ; numbers [server].
+* `Authenticate` next to an identifier (tavern keepers, adventurer alliance masters, Pascal in Athens City) turns every
+  logbook in the bag into reputation (5 × grade²) and silver (50 × grade²). **[2007]** "For Athens, it is Pascal …
+  other ports mostly in the taverns".
+* Every discovery sends the 0.70 script line `Found finding_<category> <section>` (wn_3dwnd message handler: plays
+  SE3010 and queues the category's blinking notice icon, control.ini `Other_00000402_...`, in the HUD row
+  `[Other_00000454]`; a click opens the card `dlgFinding`) and a `task_finding` row (the finding's name key) for the
+  logbook's Discoveries tab; all rows are re-sent at login **[client]** RE, behaviour only.
+* Land creatures of `finding_animal.ini` (the Bellwether and others whose name matches a land monster) are recorded by the
+  first kill, with the same logbook item and Voyage experience **[server]** rule: the 0.70 trigger for land animals is not
+  known.
+
+## Story quests and events
+
+* 33 story quests (99 steps) from `task.ini` 401-546: each journal step that highlights a person becomes a Talk step to
+  that person in the highlighted place (else the story's home place); 77 story NPCs are generated in those cities; the
+  first step is given by a person of the home place. Fights and items the texts describe are not modelled (talk-only).
+* 6 May 1st tasks (`Tasks.ini`): multi-article Bring quests (`Requires`) for the namelist's May Day NPCs
+  (hdnpc5101-5111) in Venice, Hamburg, Lisbon, Stockholm, Edo...; offered May 1-7 (`EventsEnabled`, `EventsAlwaysOn`).
+  Skipped: the twelve "Stone of X" tasks, Symbol of Friendship (team task) and the Christmas elk hunt (no stones, no elks
+  in the 1.21 data).
+
+## Pets
+
+The client has pet properties (gorge, health, appetency, fealty, level, experience) but **no pet skill table**, so
+`PetSkill` answers that pets have no special skills. Server rules: an outside pet gets hungry every minute; a starving pet
+loses loyalty and health; `PetCmd Pet_Feed` feeds it meat or fish; a loyal (fealty ≥ 50), fed pet joins its owner's
+fights (25 % per swing); below fealty 30 it ignores attack orders. Pets gain experience from their owner's kills.
+
+## Guild wars and port sieges
+
+Rules in `rules.json` → `Siege` (class `Data/SiegeRules.cs`), code in `Sessions/GuildDirectory.cs` (wars) and
+`Sessions/SiegeDirectory.cs` (sieges), tests in `tests/OpenVCO.Integration.Tests/ServerCompletionTests.cs`. The 2007 FAQ
+describes the system without numbers; every number below is **[server]**.
+
+* **Client facts**: the siegeable ports are the 11 city keys of `ini/window/AttackCity.ini` **[client]** (Athens, Madeira,
+  Nagasaki, Cape Town, Malacca, Barcelona, London, Oslo, Aden, Zhigu, Seoul); the namelist has a `<Port> Barbette` for
+  every port (IDName00005594-5622, 6320-6355), "Barbette Cannon", "Barbette Ball", "Castle Defend Battle", "Siege Depot
+  ship", property names `BarbetteDFG` (durability of barbette) and `BarbetteNum`; the guild relation states (war,
+  alliance, hostility) are the client's. UILogic_Main has a `DlgAttackCity` dialog with texts AttackCity0/1; its data
+  source was not traced.
+* **War**: the leader or a vice leader declares war (`ConsRelationCmd 3 <guild>` from the guild window, or `GuildWar
+  <guild>`, `/guildwar`): `WarDeclareFee` 50,000 silver from the guild fund, lasts `WarHours` 72, then the guilds stay
+  hostile. Allies must end the alliance first. While at war, members of the two guilds may attack each other **without the
+  PK switch** wherever PvP is open (not in cities, docks, taverns: the safe-scene rules still hold; newbie protection still
+  holds). A war kill is no murder: no notoriety, no guards; a bounty on the victim still pays.
+* **Siege**: `SiegeDeclare <port> [bid]` (`/siege`) by the **leader** of a guild of level ≥ `SiegeMinGuildLevel` 5, a bid
+  (war reserve) of 10,000-2,000,000,000 silver from the guild fund (default `SiegeFee` 200,000) [RESEARCH_GAPS_ANSWERS Q5,
+  IGG archive, medium]; against a held port the guilds must be hostile or at war; one siege per guild at a time, not
+  twice on a port at once, not within `SiegeCooldownMinutes` 1440 of the last siege of the port [server]. The 2007 game
+  elected the attacker among several bids (Election, Preparing, Reconnoitering, Battling phases): here the first bid
+  wins. The whole server is told. If a guild holds the port, the two guilds are at war until the
+  siege ends. Sieges are fought on **Saturday** (`SiegeDay`, hour `SiegeHour` 20 [server], at least `SiegeDelayMinutes` 30
+  after the declaration) for **2 hours** (`SiegeMinutes` 120) [research 6.2: Sina 215950 / 17173 zt8, high]; GM
+  `SiegeStart <port>` / `/siegestart` starts a declared one at once. Then the port's
+  barbette (hull `BarbetteHull` 30,000, 300 crew, 12 cannons, 70 % hits; shown with a warship hull, model 2011013: the
+  client's barbette models objects/4000001-4000012 are scene objects) and `DefenderShips` 3 defenders (hull 4,500, 6
+  cannons) appear in the port's offshore scene between the sail-off arrival point and the go-ashore mark. They open fire on
+  besiegers within `DefenceRange` 120 units; only members of the besieging guild can damage them. Sinking the barbette
+  within the siege hands the port to the besieging guild (server-wide message, `CaptureReputation` 500 for the captain),
+  which plunders 50 % of the defending guild's fund while the defenders lose 30 % commerce and industry; otherwise the
+  holder (or the crown) keeps it and a defending guild claims the attackers' war reserve (the siege fee) [research 6.2,
+  high]. Defenders and the barbette are removed when the siege ends. Research 6.2 also describes a second, land stage
+  (if all defenders at sea fall, both sides fight on in the port with NPC city guards) and a one-week silver bidding for
+  the first owner of free ports: neither is implemented (the barbette decides; ports start with the crown).
+* **Holding a port**: `TaxPercent` 1 % of every shop and shipyard purchase in the port goes into the holder's guild fund,
+  credited hourly (carved out of the price; the buyer pays the same) [RESEARCH_GAPS_ANSWERS Q5: IGG archive and the
+  1.21 trade window's "Tax 1%", medium]. Holder privileges of the 2007 game (statue, title, expelling players, city PK
+  rules, curfew/martial law) are not implemented. Holdings are saved with the guilds (`Guild.Ports`); declared
+  sieges are not (a restart cancels them). `SiegeInfo` (`/sieges`) lists holders, tax and running sieges.
+
+## Gaps
+
+* The client's own PK/duel UI commands are not known (no RE of the send path): the server-defined words above are used,
+  and a Ctrl+click is assumed to send a non-zero option byte.
+* Sieges: the beta's own guild-battle words (`ChangeConsWarState`, `BeforeConsBid` - a bidding step?) and the
+  `DlgAttackCity` dialog are not wired; sieges use server words. No land battle in the city, no siege weapons, no
+  holder-set tax or holder privileges beyond the tax.
+* Prison time ignores amity; there is one prison for every country.
+
+## Player auto-attack (2026-12-05)
+A click on a player the rules let you fight (arena opponent, duel partner, guild war / siege enemy, PK with the switch on)
+starts the same auto-attack as on a monster (`ClientSession.StartPlayerAutoAttack`, `ClientSession.AutoAttack.cs`): 3DCO
+names the target, the server walks the attacker into reach (shooting / melee reach of the PvP rules) and swings at the
+weapon's pace until the target is down, leaves, the rules stop allowing it, or the attacker moves / talks / changes scene
+(3DCT). Before, every click gave at most one swing and a click out of reach only walked [server; the 2007 client sends one
+Interact per click as for monsters]. Bots fight arena matches (`ArenaFightBehaviour`: the opponent named by "Arena match: A
+against B!", or the last attacker / nearest player in team matches) and no longer flee from arena attacks.
+Test: Content070Tests.An_arena_match_is_penalty_free_pvp_in_its_own_copy (a click lands a strike).

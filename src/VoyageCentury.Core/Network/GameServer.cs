@@ -9,6 +9,7 @@ public sealed class GameServer
     private readonly string _name;
     private readonly IPEndPoint _endPoint;
     private readonly Func<GameConnection, CancellationToken, Task> _handleClient;
+    private TcpListener? _listener;
 
     public GameServer(string name, IPEndPoint endPoint, Func<GameConnection, CancellationToken, Task> handleClient)
     {
@@ -17,12 +18,23 @@ public sealed class GameServer
         _handleClient = handleClient;
     }
 
-    public async Task RunAsync(CancellationToken cancellationToken)
+    /// <summary>The bound port (differs from the configured one when it was 0, i.e. ephemeral).</summary>
+    public int Port => _listener != null ? ((IPEndPoint)_listener.LocalEndpoint).Port : _endPoint.Port;
+
+    /// <summary>Binds the listening socket; throws <see cref="SocketException"/> when the port is taken.</summary>
+    public void Start()
     {
+        if (_listener != null) return;
         var listener = new TcpListener(_endPoint) { ExclusiveAddressUse = true };
         listener.Start();
-        Log.Info(_name, $"Listening on {_endPoint}");
+        _listener = listener;
+        Log.Info(_name, $"Listening on {listener.LocalEndpoint}");
+    }
 
+    public async Task RunAsync(CancellationToken cancellationToken)
+    {
+        Start();
+        TcpListener listener = _listener!;
         try
         {
             while (!cancellationToken.IsCancellationRequested)
@@ -43,7 +55,7 @@ public sealed class GameServer
 
     private async Task ServeAsync(TcpClient client, CancellationToken cancellationToken)
     {
-        await using var connection = new GameConnection(client, _endPoint.Port);
+        await using var connection = new GameConnection(client, Port);
         Log.Debug(_name, $"Connected    {connection.Tag}");
         try
         {

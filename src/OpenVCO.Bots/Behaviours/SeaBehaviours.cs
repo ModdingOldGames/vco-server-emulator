@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Bots.Navigation;
+using OpenVCO.Client;
+using OpenVCO.Client.World;
+using OpenVCO.Protocol;
+
+namespace OpenVCO.Bots.Behaviours
+{
+    /// <summary>
+    /// Sails out to waters where sea NPCs (pirates) roam, brings a target abeam and fires broadsides (clicking a sea NPC fires
+    /// the battery on the side it is on, if it is in range and inside the firing arc). Breaks off and goes home to the
+    /// shipyard when the hull is low.
+    /// </summary>
+    public sealed class PirateBehaviour : ErrandBehaviour
+    {
+        private enum Stage { ToSea, Hunt, Home, Repair }
+
+        private Stage _stage;
+        private int _huntScene;
+        private int _homeScene;
+        private int _target;
+        private double _nextShot;
+        private double _nextSteer;
+        private float _range = 40f;
+        private int _circle = 1;
+        private double _noticeSeen;
+        private int _sailOffsBefore;
+        private readonly Dictionary<int, int> _lowestHull = new Dictionary<int, int>();
+        private double _repairAt;
+        private int _aimedAt;
+        private float _lastDistance;
+
+        public double RetreatBelow { get; set; } = 0.35;
+
+        public override double Score(BotContext c)
+        {
+            if (_stage == Stage.Hunt && c.See.AtSea) return 0.85;
+            if (_stage == Stage.Home || _stage == Stage.Repair) return 0.85;
+            if (c.See.AtSea) return 0.6;
+            return c.Atlas.SeaNpcs.Count > 0 ? 0.5 : 0;
+        }
+
+        public override void Start(BotContext c)
+        {
+            if (_stage == Stage.Home || _stage == Stage.Repair) return;
+            _stage = c.See.AtSea && c.See.SeaNpcs.Any() ? Stage.Hunt : Stage.ToSea;
+            if (_homeScene == 0 && !c.See.AtSea) _homeScene = c.See.SceneId;
+            _sailOffsBefore = c.Nav.SailOffs;
+            _huntScene = PickHuntScene(c);
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (c.Nav.SailOffs > _sailOffsBefore)
+            {
+                c.Stats.Voyages += c.Nav.SailOffs - _sailOffsBefore;
+                _sailOffsBefore = c.Nav.SailOffs;
+            }
+            switch (_stage)
+            {
+                case Stage.ToSea:
+                    if (_huntScene == 0) return BehaviourResult.Failed;
+                    if (c.See.SceneId == _huntScene && c.See.AtSea)
+                    {
+                        _stage = Stage.Hunt;
+                        c.Log($"at sea in {c.Atlas.NameOf(_huntScene)}, hunting");
+                        return BehaviourResult.Running;
+                    }
+                    if (c.See.ShipWrecked && !c.See.AtSea)
+                    {
+                        c.Log("the ship is a wreck, going to the shipyard first");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
+                    c.Nav.TravelTo(_huntScene);
+                    c.Nav.Update();
+                    return c.Nav.TravelStatus == NavStatus.Failed ? BehaviourResult.Failed : BehaviourResult.Running;
+
+                case Stage.Hunt:
+                    if (!c.See.AtSea) { _stage = Stage.ToSea; return BehaviourResult.Running; }
+                    if (c.See.ShipHullRatio < RetreatBelow)
+                    {
+                        c.Log($"hull at {c.See.ShipHullRatio:P0}, heading home for repairs");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
+                    return Hunt(c);
+
+                case Stage.Home:
+                {
+                    // breaking off at sea: Full Speed and Combat repairing on the way out (BotCombatSkills)
+                    if (c.See.AtSea) BotCombatSkills.Sea(c, new SeaPicture { Retreating = true });
+                    int home = _homeScene != 0 ? _homeScene : c.Atlas.Links.Where(l => l.Sail && l.TargetScene == c.See.SceneId).Select(l => l.Scene).FirstOrDefault();
+                    AtlasNpc? yard = c.Atlas.Npcs.FirstOrDefault(n => n.Scene == home && n.Shop.ContainsKey(ViewId.Shipyard))
+                        ?? c.Atlas.Npcs.FirstOrDefault(n => WorldAtlas.PortOf(n.Scene) == WorldAtlas.PortOf(home) && n.Shop.ContainsKey(ViewId.Shipyard));
+                    if (yard == null) return BehaviourResult.Failed;
+                    BeginErrand(yard);
+                    _stage = Stage.Repair;
+                    _repairAt = 0;
+                    return BehaviourResult.Running;
+                }
+
+                case Stage.Repair:
+                {
+                    if (_repairAt > 0)
+                    {
+                        if (c.Time - _repairAt < 2) return BehaviourResult.Running;
+                        c.Stats.Repairs++;
+                        CloseDialogue(c, ErrandNpc!.Id);
+                        EndErrand();
+                        _stage = Stage.ToSea;
+                        return BehaviourResult.Done;
+                    }
+                    BehaviourResult result = Errand(c, visit => visit.OptionContaining("Repair hull"));
+                    if (result == BehaviourResult.Failed) { _stage = Stage.ToSea; return result; }
+                    if (result == BehaviourResult.Done)
+                    {
+                        // The option only shows the fee (RepairShipInfo); RepairShip does the repair.
+                        c.Client.Command("RepairShip");
+                        _repairAt = c.Time;
+                    }
+                    return BehaviourResult.Running;
+                }
+            }
+            return BehaviourResult.Failed;
+        }
+
+        /// <summary>Sea Battle level of the bot (1 when the skill sheet is not known yet).</summary>
+        private static int SeaLevel(BotContext c) => Math.Max(1, c.See.SkillLevel("SKILL_SEABATTLE"));
+
+        /// <summary>
+        /// Where to hunt: the pirate waters of a sea instance the bot is strong enough for (the highest such, to farm its
+        /// fleets), else the nearest scene with NPC ships of a level it can take. Ties go to the shorter route.
+        /// </summary>
+        private int PickHuntScene(BotContext c)
+        {
+            int level = SeaLevel(c);
+            var grounds = c.Atlas.SeaGrounds
+                .Where(g => g.MinLevel <= level)
+                .Select(g => (scene: g.Scene, rank: g.MinLevel, route: c.Atlas.Route(c.See.SceneId, g.Scene)))
+                .Where(x => x.route != null)
+                .OrderByDescending(x => x.rank).ThenBy(x => x.route!.Count)
+                .Select(x => x.scene).ToList();
+            if (grounds.Count > 0) return grounds[0];
+            return c.Atlas.SeaNpcs
+                .Where(s => s.Level <= level + 12)
+                .Select(s => s.Scene).Distinct()
+                .Select(scene => (scene, route: c.Atlas.Route(c.See.SceneId, scene)))
+                .Where(x => x.route != null)
+                .OrderBy(x => x.route!.Count)
+                .Select(x => x.scene).FirstOrDefault();
+        }
+
+        /// <summary>A sea NPC worth attacking: afloat, not far above the bot's level, and a boss only on a sound hull.</summary>
+        private static bool Prey(BotContext c, Entity ship)
+        {
+            if (ship.Int("Dead") != 0) return false;
+            int level = ship.Int("Level");
+            if (level > SeaLevel(c) + 12) return false;
+            return level <= SeaLevel(c) + 5 || c.See.ShipHullRatio > 0.8;
+        }
+
+        private readonly Dictionary<int, double> _spared = new Dictionary<int, double>();
+        private bool _pkOn;
+        private double _refusalSeen = double.NegativeInfinity;
+
+        /// <summary>A player ship to attack: only for personas allowed to (host config PlayerBots.AttackPlayers, off by
+        /// default) and only where the server's PK rules allow; a refused attack spares that player for two minutes.</summary>
+        private Entity? PlayerPrey(BotContext c)
+        {
+            if (c.Persona?.AttacksPlayers != true || !c.See.AtSea) return null;
+            if (!_pkOn)
+            {
+                c.Client.Command("PKSwitch 1");
+                _pkOn = true;
+            }
+            return c.See.PlayerShips.Where(p => p.Int("Dead") == 0 && !(_spared.TryGetValue(p.Id, out double until) && c.Time < until))
+                .OrderBy(c.See.DistanceTo).FirstOrDefault(p => c.See.DistanceTo(p) < 250f);
+        }
+
+        private BehaviourResult Hunt(BotContext c)
+        {
+            if (c.See.PvpRefusedAt > _refusalSeen)
+            {
+                _refusalSeen = c.See.PvpRefusedAt;
+                if (_target != 0 && c.See.PlayerShips.Any(p => p.Id == _target))
+                {
+                    _spared[_target] = c.Time + 120;
+                    c.Log($"server refused the attack ({c.See.LastPvpRefusal}); sparing that ship");
+                    _target = 0;
+                }
+            }
+            Entity? target = _target != 0 ? c.World.Find(_target) : null;
+            if (target == null || !target.Visible || target.Int("Dead") != 0)
+            {
+                if (target != null && target.Int("Dead") != 0) c.Log($"{target.Name} is sinking");
+                target = PlayerPrey(c) ?? c.See.SeaNpcs.Where(s => Prey(c, s)).OrderBy(s => s.Int("Level")).ThenBy(c.See.DistanceTo).FirstOrDefault();
+                _target = target?.Id ?? 0;
+                if (target == null)
+                {
+                    // Nothing afloat here now: cruise a little and wait for a respawn.
+                    if (c.Nav.Update() != NavStatus.Moving)
+                    {
+                        (float x, float z) = c.See.Position;
+                        double angle = c.Random.NextDouble() * Math.PI * 2;
+                        c.Nav.GoTo(x + (float)Math.Cos(angle) * 40f, z + (float)Math.Sin(angle) * 40f, 4f);
+                    }
+                    return BehaviourResult.Running;
+                }
+                c.Log($"target {target.Name} (level {target.Int("Level")})");
+            }
+
+            int hull = target.Int("RatioShipHP", 100);
+            if (_lowestHull.TryGetValue(target.Id, out int lowest))
+            {
+                if (hull < lowest)
+                {
+                    c.Stats.SeaTargetsHit++;
+                    _lowestHull[target.Id] = hull;
+                }
+            }
+            else _lowestHull[target.Id] = hull;
+
+            if (c.See.LastSeaNoticeAt > _noticeSeen)
+            {
+                _noticeSeen = c.See.LastSeaNoticeAt;
+                if (c.See.LastSeaNotice.Contains("out of range")) _range = Math.Max(10f, _range * 0.8f);
+                if (c.See.LastSeaNotice.Contains("firing arc")) _nextSteer = 0;
+            }
+
+            float distance = c.See.DistanceTo(target);
+            (float x0, float z0) = c.See.Position;
+            (float tx, float tz) = target.PositionAt(GameClient.Now);
+            float dx = tx - x0, dz = tz - z0;
+            float length = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
+            // special skills and cannonballs for this target (ram, board a crippled ship, repair, pursuit, ammunition)
+            bool fleeing = distance > _range && distance > _lastDistance + 0.05f;
+            _lastDistance = distance;
+            BotCombatSkills.Sea(c, new SeaPicture
+            {
+                Target = target, Pvp = c.See.PlayerShips.Any(p => p.Id == target.Id), Range = _range, Aimed = _aimedAt == target.Id,
+                TargetFleeing = fleeing, Boarding = target.Int("RatioShipHP", 100) <= 40,
+            });
+            if (c.Time >= _nextSteer)
+            {
+                _nextSteer = c.Time + 2.5;
+                if (distance > _range * 0.8f)
+                {
+                    // Close in to a point on our side of the target, inside cannon range.
+                    float stand = _range * 0.55f;
+                    c.Nav.GoTo(tx - dx / length * stand, tz - dz / length * stand, 3f);
+                }
+                else
+                {
+                    // Sail across the line of sight so the target sits abeam.
+                    float px = -dz / length * _circle, pz = dx / length * _circle;
+                    c.Nav.GoTo(x0 + px * 30f, z0 + pz * 30f, 3f);
+                }
+            }
+            c.Nav.Update();
+
+            if (distance <= _range && c.Time >= _nextShot && Abeam(c, dx, dz))
+            {
+                c.Client.Interact(target);
+                _aimedAt = target.Id;
+                c.Stats.Broadsides++;
+                if (c.See.PlayerShips.Any(p => p.Id == target.Id)) c.Stats.PlayerAttacks++;
+                _nextShot = c.Time + 1.2;
+            }
+            else if (distance <= _range && c.Time >= _nextShot + 6)
+            {
+                // Long without a shot: try the other circling direction.
+                _circle = -_circle;
+                _nextShot = c.Time;
+            }
+            return BehaviourResult.Running;
+        }
+
+        /// <summary>True when the target is within ~35 degrees of either beam, judging our heading from our course.</summary>
+        private static bool Abeam(BotContext c, float dx, float dz)
+        {
+            Entity self = c.Self;
+            float hx = self.DestX - self.X, hz = self.DestZ - self.Z;
+            if (hx * hx + hz * hz < 0.01f) return true;
+            double heading = Math.Atan2(hx, hz) * 180 / Math.PI;
+            double bearing = Math.Atan2(dx, dz) * 180 / Math.PI;
+            double relative = ((bearing - heading) % 360 + 540) % 360 - 180;
+            return Math.Abs(Math.Abs(relative) - 90) < 35;
+        }
+
+        public override void Stop(BotContext c)
+        {
+            base.Stop(c);
+            if (_stage == Stage.Repair) _stage = Stage.Home;
+        }
+    }
+}

@@ -1,0 +1,208 @@
+using VoyageCentury.Core.Configuration;
+
+namespace VoyageCentury.Core.Data;
+
+/// <summary>A sea mine (bag article, laid at sea by using it): one of the five namelist series x ten levels.</summary>
+public sealed class MineDefinition
+{
+    public string Key { get; init; } = "";
+    public string Series { get; init; } = "";
+    public int Level { get; init; }
+    public int Damage { get; init; }
+    public float Radius { get; init; }
+    /// <summary>Seconds until a timed mine goes off (0 = a contact mine).</summary>
+    public int FuseSeconds { get; init; }
+    /// <summary>A contact mine goes off when a hostile ship comes within its radius (after arming).</summary>
+    public bool Contact { get; init; }
+    /// <summary>A sticky mine fastens to the nearest hostile ship within reach and goes with it.</summary>
+    public bool Sticky { get; init; }
+    public int Price { get; init; }
+}
+
+/// <summary>A thrower for the grappling slot (Greek Fire / Smoke Thrower series): used with the Grappling stunt.</summary>
+public sealed class ThrowerDefinition
+{
+    public string Key { get; init; } = "";
+    /// <summary>"Fire" (burns the target ship) or "Smoke" (lowers its cannon accuracy).</summary>
+    public string Kind { get; init; } = "";
+    public int Level { get; init; }
+    public float Range { get; init; }
+    /// <summary>Fire: hull burnt over <see cref="SeaWeapons.FireSeconds"/>; Smoke: hit rating taken off.</summary>
+    public int Amount { get; init; }
+    /// <summary>Smoke: seconds it lasts.</summary>
+    public int Seconds { get; init; }
+    public int Price { get; init; }
+    public int Durability { get; init; }
+}
+
+/// <summary>
+/// Sea mines and throwers (docs/sea-combat.md "Mines, throwers, special ammunition"). The client namelist names five mine
+/// series (Time, Mechanical, Sticky, Half-submerge, Cross Wave; ids IDName00004807-4856, ten levels each in id order) and the
+/// Greek Fire / Smoke Thrower series (IDName00003604-3623) but carries no stats for them (no goods row: they never reached
+/// items.json). Mine damage, blast radius and price per level from WikiHouse ShipItem/Mine (data/game/research-070/items/
+/// ship_equipment_tables.csv, IGG English 2007) [research high]: damage 41/67/98/148/195/281/435/636/914/1286, radius
+/// 92..168, price 420..3300; fuse 20 s (sticky 10 s), weight 10 (research_2007 sec2, 17173 ship/06, ship/08); fire thrower range
+/// 25 + 5 a level and about 33 / 68 / 120 / 195 / 290 / 405 / 535 / 680 / 835 / 1002 burn over 25 s; smoke thrower range
+/// 10 + 3 a level, -13 % accuracy + 3 a level for 20 s + 2 a level; thrower prices and durability as the hook (ram) of their
+/// level (hook durability 300 a level, WikiHouse) [research, medium]. The radius read as 1/4 of the research number in scene
+/// units, the contact mines' life and the series rules (Mechanical / Half-submerge = contact, Cross Wave = timed with a 25 %
+/// wider blast) are [server].
+/// </summary>
+public static class SeaWeapons
+{
+    public const string MineGoodsType = "Mine";
+    /// <summary>Icon of the first mine key (IDName00004807); the client's mine icons 190524-190573 follow the key order
+    /// (5 series x 10 levels) [estimate: no client table names them; 190101 is the cannonball].</summary>
+    public const int MinePhoto = 190524;
+    public const int FirstMineKey = 4807;
+    public const int ThrowerPhoto = 160101;
+    /// <summary>A fire thrower's burn lasts this long (research: "burn/25s").</summary>
+    public const int FireSeconds = 25;
+    /// <summary>Seconds a contact mine floats before it sinks harmlessly [server].</summary>
+    public const int ContactMineSeconds = 180;
+    /// <summary>A mine arms this long after it is laid (the layer sails clear) [server].</summary>
+    public const int ArmSeconds = 2;
+    /// <summary>Seconds between two mines laid by one ship; Rapidly Lay Mines takes 1 s a level off [server].</summary>
+    public const int LayIntervalSeconds = 5;
+
+    private static readonly string[] MineSeries = ["Time", "Mechanical", "Sticky", "Half-submerge", "Cross Wave"];
+    // WikiHouse ShipItem/Mine (IGG English, 2007-01-18) [research high]: per level, the same for every series.
+    private static readonly int[] MineDamage = [41, 67, 98, 148, 195, 281, 435, 636, 914, 1286];
+    private static readonly int[] MineBlast = [92, 101, 109, 118, 126, 134, 143, 151, 160, 168];
+    private static readonly int[] MinePrice = [420, 720, 990, 1260, 1500, 1830, 2130, 2430, 2880, 3300];
+    private static readonly int[] FireBurn = [33, 68, 120, 195, 290, 405, 535, 680, 835, 1002];
+    private static readonly int[] ArmPrice = [50, 400, 1500, 3500, 6800, 12000, 18000, 25000, 35000, 45000];
+    /// <summary>Grappling hook durability 300 a level (WikiHouse ShipItem/Grapple) [research high]; throwers share it.</summary>
+    private static readonly int[] ArmDurability = [300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000];
+
+    private static readonly object Gate = new();
+    private static string? _builtFor;
+    private static Dictionary<string, MineDefinition> _mines = new(StringComparer.Ordinal);
+    private static Dictionary<string, ThrowerDefinition> _throwers = new(StringComparer.Ordinal);
+
+    public static IReadOnlyDictionary<string, MineDefinition> Mines { get { Ensure(); return _mines; } }
+
+    public static IReadOnlyDictionary<string, ThrowerDefinition> Throwers { get { Ensure(); return _throwers; } }
+
+    public static MineDefinition? Mine(string key) => Mines.TryGetValue(key, out MineDefinition? mine) ? mine : null;
+
+    public static ThrowerDefinition? Thrower(string key) => Throwers.TryGetValue(key, out ThrowerDefinition? thrower) ? thrower : null;
+
+    private static void Ensure()
+    {
+        lock (Gate)
+        {
+            if (_builtFor != null) return;
+        }
+        try { Build(EmulatorSettings.Load()); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { lock (Gate) _builtFor = ""; }
+    }
+
+    /// <summary>Builds the catalogue from the client's namelist (generated strings.json of the configured client).</summary>
+    public static void Build(EmulatorSettings settings)
+    {
+        IReadOnlyDictionary<string, string> names = GeneratedContent.Strings(settings);
+        var mines = new Dictionary<string, MineDefinition>(StringComparer.Ordinal);
+        foreach (string series in MineSeries)
+        {
+            List<string> keys = names.Where(pair => pair.Key.StartsWith("IDName", StringComparison.Ordinal)
+                    && pair.Value.Trim().EndsWith(series + " Mine", StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Key).OrderBy(key => key, StringComparer.Ordinal).Take(10).ToList();
+            for (int i = 0; i < keys.Count; i++)
+            {
+                int level = i + 1;
+                bool contact = series is "Mechanical" or "Half-submerge";
+                mines[keys[i]] = new MineDefinition
+                {
+                    Key = keys[i],
+                    Series = series,
+                    Level = level,
+                    Damage = MineDamage[i],
+                    Radius = MineBlast[i] / 4f * (series == "Cross Wave" ? 1.25f : 1f),
+                    FuseSeconds = contact ? 0 : series == "Sticky" ? 10 : 20,
+                    Contact = contact,
+                    Sticky = series == "Sticky",
+                    Price = MinePrice[i],
+                };
+            }
+        }
+        var throwers = new Dictionary<string, ThrowerDefinition>(StringComparer.Ordinal);
+        foreach (string kind in new[] { "Fire", "Smoke" })
+        {
+            string suffix = kind == "Fire" ? "Greek Fire Thrower" : "Smoke Thrower";
+            List<string> keys = names.Where(pair => pair.Key.StartsWith("IDName", StringComparison.Ordinal)
+                    && pair.Value.Trim().EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Key).OrderBy(key => key, StringComparer.Ordinal).Take(10).ToList();
+            for (int i = 0; i < keys.Count; i++)
+            {
+                int level = i + 1;
+                throwers[keys[i]] = new ThrowerDefinition
+                {
+                    Key = keys[i],
+                    Kind = kind,
+                    Level = level,
+                    Range = kind == "Fire" ? 25 + 5 * (level - 1) : 10 + 3 * (level - 1),
+                    Amount = kind == "Fire" ? FireBurn[i] : 13 + 3 * (level - 1),
+                    Seconds = kind == "Fire" ? FireSeconds : 20 + 2 * (level - 1),
+                    Price = ArmPrice[i],
+                    Durability = ArmDurability[i],
+                };
+            }
+        }
+        lock (Gate)
+        {
+            _mines = mines;
+            _throwers = throwers;
+            _builtFor = settings.ResourcePath ?? "";
+        }
+    }
+
+    /// <summary>The mine icon of a key: 190524 + its offset from IDName00004807 (50 icons, 50 keys) [estimate].</summary>
+    public static int MineIcon(string key)
+        => int.TryParse(key.AsSpan("IDName".Length), out int number) && number - FirstMineKey is >= 0 and < 50 ? MinePhoto + number - FirstMineKey : MinePhoto;
+
+    /// <summary>Item properties of the mines and throwers (ItemCatalog merges them under hand-made and generated rows).</summary>
+    public static Dictionary<string, Dictionary<string, object>> ItemProps()
+    {
+        var props = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+        foreach (MineDefinition mine in Mines.Values)
+            props[mine.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["Photo"] = (long)MineIcon(mine.Key), ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = MineGoodsType, ["Weight"] = 10L,
+                ["Level"] = (long)mine.Level, ["NeedSkill"] = "SKILL_SEABATTLE", ["NeedSkillLevel"] = (long)mine.Level,
+                ["MineDamage"] = (long)mine.Damage, ["MineRadius"] = (long)Math.Round(mine.Radius),
+            };
+        foreach (ThrowerDefinition thrower in Throwers.Values)
+            props[thrower.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["Photo"] = (long)ThrowerPhoto, ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = "Hook", ["Weight"] = 20L,
+                ["Level"] = (long)thrower.Level, ["DFG"] = (long)thrower.Durability, ["DFGMax"] = (long)thrower.Durability,
+                ["ShipArmType"] = 5L, ["NeedSkill"] = "SKILL_SEABATTLE", ["NeedSkillLevel"] = (long)thrower.Level,
+                ["GrappleRange"] = (long)thrower.Range, ["Thrower"] = thrower.Kind,
+            };
+        return props;
+    }
+
+    /// <summary>
+    /// Goods rows (photo, price) and shelves: every shipyard boss that sells a level-L grappling hook (view 18) also sells the
+    /// fire and smoke throwers of that level; mines are sold on the shipyard's item tab by the yard's tier (ClientSession
+    /// ShipPartsSoldHere) [server].
+    /// </summary>
+    public static int Register(Dictionary<string, GoodsDefinition> goods, Dictionary<int, NpcDefinition> npcs)
+    {
+        int added = 0;
+        foreach (MineDefinition mine in Mines.Values)
+            if (goods.TryAdd(mine.Key, new GoodsDefinition { Photo = MineIcon(mine.Key), Price = mine.Price })) added++;
+        foreach (ThrowerDefinition thrower in Throwers.Values)
+            if (goods.TryAdd(thrower.Key, new GoodsDefinition { Photo = ThrowerPhoto, Price = thrower.Price })) added++;
+        foreach (NpcDefinition npc in npcs.Values)
+        {
+            if (npc.Shop == null || !npc.Shop.TryGetValue(18, out List<string>? shelf)) continue;
+            var hookLevels = shelf.Where(item => ItemCatalog.Text(item, "GoodsType") == "Hook" && ItemCatalog.Text(item, "Thrower").Length == 0)
+                .Select(item => ItemCatalog.Number(item, "Level", 1)).ToHashSet();
+            foreach (ThrowerDefinition thrower in Throwers.Values.Where(t => hookLevels.Contains(t.Level)).OrderBy(t => t.Level).ThenBy(t => t.Kind))
+                if (!shelf.Contains(thrower.Key)) shelf.Add(thrower.Key);
+        }
+        return added;
+    }
+}

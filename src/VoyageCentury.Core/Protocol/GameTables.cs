@@ -1,9 +1,5 @@
 namespace VoyageCentury.Core.Protocol;
 
-public sealed record TableColumn(string Name, PropertyType Type);
-
-public sealed record TableDefinition(byte Id, string Name, TableColumn[] Columns);
-
 public static class GameTables
 {
     public static readonly TableDefinition Skill = new(27, "Skill",
