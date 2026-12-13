@@ -24,7 +24,45 @@
     "Weather": 3
   },
   "Bots": {
-    "Enabled": true,
-    "Count": 3
+    "Enabled": false,
+    "Count": 3,
+    "AutoProvision": true,
+    "AccountPrefix": "ovbot",
+    "LocalModel": {
+      "Enabled": false,
+      "Endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+      "Model": "",
+      "TimeoutMs": 2500,
+      "MaxTokens": 40,
+      "Temperature": 0.8,
+      "MaxConcurrent": 2
+    }
+  },
+  "PlayerBots": {
+    "Count": 4,
+    "Personas": [ "socialite", "grinder", "trader", "pirate", "adventurer", "gatherer", "crafter" ],
+    "FirstIndex": 1,
+    "Navigation": true,
+    "StaggerMilliseconds": 400,
+    "Verbose": false,
+    "AttackPlayers": false
+  },
+  "Population": {
+    "Enabled": false,
+    "Size": 200,
+    "MaxFullBots": 20,
+    "Pacing": 0.6,
+    "DemoteGraceSeconds": 45,
+    "WorldEvents": true,
+    "Auctions": true,
+    "Guilds": true,
+    "ArenaBots": true,
+    "ArenaFillSeconds": 15
+  },
+  "SeaCombat": {
+    "Ai": true,
+    "Encounters": true,
+    "Instances": true,
+    "EnforceInstanceLevels": true
   }
 }

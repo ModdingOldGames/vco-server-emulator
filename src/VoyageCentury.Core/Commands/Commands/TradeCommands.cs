@@ -9,9 +9,10 @@ public sealed class ExchangeCommand : ITextCommand
     public bool Execute(ClientSession session, string[] words)
     {
         World world = session.Context.World;
+        int id = session.ExchangeTargetId != 0 ? session.ExchangeTargetId : session.SelectedPlayerId;
         ClientSession? target = words.Length > 1
             ? world.FindPlayer(words[1])
-            : world.Sessions.FirstOrDefault(other => other.ObjectId == session.ExchangeTargetId && other.InWorld);
+            : world.Sessions.FirstOrDefault(other => other.ObjectId == id && other.InWorld);
         session.RequestTrade(target);
         return true;
     }

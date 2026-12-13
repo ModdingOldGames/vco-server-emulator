@@ -1,0 +1,201 @@
+using OpenVCO.Formats.Navigation;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Protocol.Packets;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>
+/// NPC ships on the world map (research table sec2_sea_npcs_and_bosses, docs/sea-combat.md): the Sea Battlefields' armed
+/// ships and flagships, the 14 pirate bosses lured by trade goods and the 6 sea world bosses that patrol between ports.
+/// They sail the map like the captains' toy ships; when one catches a captain, or a captain clicks it, the fight moves to the
+/// offshore scene of the nearest port ("it will turn into the scene in offing") against a copy of the ship, and the ship
+/// leaves the map until its respawn (sunk) or until the captain got away.
+/// </summary>
+public sealed partial class SeaWorld
+{
+    private const int FirstWorldId = 940_000;
+    private readonly HashSet<int> _worldSpawnsBuilt = [];
+    private int _nextWorldId = FirstWorldId;
+
+    public static bool IsOceanScene(int scene) => scene / 1000 == 1000;
+
+    /// <summary>Creates the world-map ships of a world map the first time it is sailed (its sea mask is needed to put them on
+    /// water and is built then anyway).</summary>
+    public void EnsureWorldSpawns(int scene)
+    {
+        if (!IsOceanScene(scene) || !_context.Settings.SeaCombat.Ai || !_worldSpawnsBuilt.Add(scene)) return;
+        List<MarketPort> ports = GameplayData.For(_context.Settings).Ports;
+        long now = Now;
+        int count = 0;
+        foreach (WorldShipSpawn spawn in Combat.WorldSpawns)
+        {
+            if (spawn.Points.Count == 0 && spawn.RoutePorts.Count == 0) continue;
+            List<float[]> route = spawn.RoutePorts
+                .Select(place => ports.FirstOrDefault(p => string.Equals(p.Place, place, StringComparison.OrdinalIgnoreCase)))
+                .Where(port => port != null).Select(port => new[] { port!.X, port.Z }).ToList();
+            int map = spawn.Scene != 0 ? spawn.Scene : MapOf(ports, route.Count > 0 ? route[0] : spawn.Points[0]);
+            if (map != scene) continue;
+            bool patrols = route.Count > 1;
+            List<float[]> places = patrols ? [route[0]] : spawn.Points;
+            for (int i = 0; i < places.Count; i++)
+            {
+                (float x, float z) = (places[i][0], places[i][1]);
+                (x, z) = Afloat(scene, x, z);
+                int rank = spawn.Ranks.Count == 0 ? 1 : spawn.Ranks[i % spawn.Ranks.Count];
+                ShipGrade? grade = spawn.Boss ? Combat.Boss : spawn.Elite ? Combat.Elite : null;
+                SeaNpcDefinition ship = SeaContent.Pirate(Combat, _nextWorldId++, scene, spawn.Prefix, rank, spawn.Kind, x, z, spawn.Name, grade);
+                if (spawn.Hull > 0) ship.Hull = spawn.Hull;
+                if (spawn.Sail > 0) ship.Sail = spawn.Sail;
+                if (spawn.Sailors > 0) ship.Sailors = spawn.Sailors;
+                if (spawn.Model > 0) ship.Model = spawn.Model;
+                if (spawn.Cannon.Length > 0) ship.Cannon = spawn.Cannon;
+                ship.Ai = spawn.Aggressive ? "Hunter" : "Patrol";
+                ship.Boss = spawn.Boss;
+                ship.Elite = spawn.Elite;
+                ship.LuredByCargo = spawn.LuredByCargo;
+                ship.Loot = spawn.Loot;
+                ship.RespawnSeconds = Math.Max(10, spawn.RespawnSeconds);
+                ship.RespawnMaxSeconds = spawn.RespawnMaxSeconds;
+                ship.AggroRadius = Combat.OceanAggroRadius;
+                ship.WanderRadius = Combat.OceanWanderRadius;
+                ship.FleePercent = 0;
+                ship.Speed = Math.Max(1f, ship.Speed * Combat.OceanSpeedPercent / 100f);
+                if (patrols) ship.Route = route;
+                var state = new SeaNpcState(ship);
+                _ships[ship.Id] = state;
+                count++;
+                if (spawn.FirstSpawnMinutes > 0)
+                {
+                    // Not on the map before its first timer runs out (counted from server start).
+                    long due = _started + spawn.FirstSpawnMinutes * 60_000L;
+                    if (due > now)
+                    {
+                        state.Dead = state.Gone = true;
+                        Later((due - now) / 1000.0, () => ReturnToMap(state));
+                    }
+                }
+            }
+        }
+        Log.Info("Sea", $"world map {scene}: {count} NPC ships (battlefields, lured bosses, world bosses)");
+    }
+
+    private readonly long _started = Environment.TickCount64;
+
+    private static int MapOf(List<MarketPort> ports, float[] point)
+        => ports.Where(p => p.Map != 0).OrderBy(p => Distance(p.X, p.Z, point[0], point[1])).Select(p => p.Map).FirstOrDefault(1000001);
+
+    /// <summary>The fight with a world-map ship moves offshore: the captain is taken to the nearest port's offshore scene and a
+    /// copy of the ship comes for him there; the ship leaves the map meanwhile.</summary>
+    public bool Engage(SeaNpcState ship, ClientSession captain)
+    {
+        SeaNpcDefinition definition = ship.Definition;
+        if (ship.Dead || ship.Gone || ship.Engaged || !captain.OnOcean || captain.SeaSunk) return false;
+        string? place = captain.EnterSeaBattle();
+        if (place == null) return false;
+        ship.Engaged = true;
+        ship.Gone = true;
+        ship.Target = null;
+        foreach (ClientSession session in Sailors(definition.Scene))
+            session.Send(ScenePackets.RemoveObject(definition.Id), $"({definition.Name} engages)");
+        captain.SystemMessage($"The {definition.Name} engages you: the battle moves to the waters off {place}.", SystemMessageKind.System);
+
+        (float x, float z) = captain.Mover!.Now();
+        double angle = Random.NextDouble() * Math.PI * 2;
+        float sx = x + (float)Math.Sin(angle) * Combat.Encounters.SpawnDistance, sz = z + (float)Math.Cos(angle) * Combat.Encounters.SpawnDistance;
+        (sx, sz) = Afloat(captain.Scene, sx, sz);
+        SeaNpcDefinition copy = definition.Clone();
+        copy.Id = NextTransientId();
+        copy.Scene = captain.Scene;
+        copy.X = sx;
+        copy.Z = sz;
+        copy.Heading = (int)(Math.Atan2(x - sx, z - sz) * 1800.0 / Math.PI + 3600) % 3600;
+        copy.Ai = "Hunter";
+        copy.Transient = true;
+        copy.OriginId = definition.Id;
+        copy.RespawnSeconds = 0;
+        copy.Route = [];
+        copy.AggroRadius = Combat.Encounters.EscapeDistance;
+        copy.Speed = SeaContent.Pirate(Combat, 0, 0, "", Math.Max(1, definition.Rank), definition.Kind.Length > 0 ? definition.Kind : "Armed", 0, 0).Speed;
+        copy.LeashRadius = 0;
+        copy.WanderRadius = 0;
+        copy.FleePercent = definition.Boss ? 0 : -1;
+        SeaNpcState fighter = Spawn(copy);
+        fighter.Hull = Math.Max(1, ship.Hull);
+        fighter.Sailors = Math.Max(1, ship.Sailors);
+        fighter.Owner = captain;
+        fighter.Target = captain;
+        fighter.Mode = SeaNpcMode.Chase;
+        fighter.AggroUntil = Now + Data.Rules.AggroSeconds * 1000L;
+        fighter.NextShotAt = Now + 2500;
+        captain.SeaEvent(copy.Id, "Engaged", captain.Scene, place, definition.Level, definition.Name);
+        captain.MarkAttacked();
+        Log.Info("Sea", $"{captain.Name} engages world-map ship {definition.Name} ({definition.Id}); fought offshore in {captain.Scene} as {copy.Id}");
+        return true;
+    }
+
+    /// <summary>The battle copy of a world-map ship is gone: sunk -> the ship comes back after its respawn time; escaped ->
+    /// after OceanReturnSeconds.</summary>
+    private readonly HashSet<SeaNpcDefinition> _released = [];
+
+    private void ReleaseOrigin(SeaNpcDefinition copy, bool sunk)
+    {
+        if (!_released.Add(copy)) return;
+        if (!_ships.TryGetValue(copy.OriginId, out SeaNpcState? origin) || !origin.Engaged)
+        {
+            _released.Remove(copy);
+            return;
+        }
+        SeaNpcDefinition definition = origin.Definition;
+        int seconds = !sunk ? Combat.OceanReturnSeconds
+            : definition.RespawnMaxSeconds > definition.RespawnSeconds ? Random.Next(definition.RespawnSeconds, definition.RespawnMaxSeconds + 1)
+            : definition.RespawnSeconds;
+        origin.Dead = sunk;
+        Log.Debug("Sea", $"{definition.Name} back on the world map in {seconds} s ({(sunk ? "sunk" : "escaped")})");
+        Later(Math.Max(1, seconds), () =>
+        {
+            _released.Remove(copy);
+            origin.Engaged = false;
+            ReturnToMap(origin);
+        });
+    }
+
+    private void ReturnToMap(SeaNpcState ship)
+    {
+        if (!_ships.TryGetValue(ship.Definition.Id, out SeaNpcState? current) || current != ship) return;
+        Restore(ship);
+        ship.Path.Clear();
+        foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.SendSeaNpc(ship);
+    }
+
+    /// <summary>Patrol along a route of waypoints (world bosses between ports), back and forth, routed around land.</summary>
+    private bool FollowRoute(SeaNpcState ship, float x, float z, long now)
+    {
+        List<float[]> route = ship.Definition.Route;
+        if (route.Count < 2) return false;
+        if (ship.Moving) return true;
+        if (ship.Path.Count == 0)
+        {
+            float[] goal = route[ship.RouteIndex];
+            if (Distance(x, z, goal[0], goal[1]) < 6f)
+            {
+                if (ship.RouteIndex + ship.RouteStep is < 0 || ship.RouteIndex + ship.RouteStep >= route.Count) ship.RouteStep = -ship.RouteStep;
+                ship.RouteIndex += ship.RouteStep;
+                goal = route[ship.RouteIndex];
+            }
+            NavGrid? grid = GridOf(ship.Definition.Scene);
+            List<(float X, float Z)>? path = grid == null ? [(goal[0], goal[1])] : grid.FindPath(x, z, goal[0], goal[1], 400_000, 24);
+            if (path is not { Count: > 0 })
+            {
+                // No way there: try the next waypoint later.
+                ship.RouteIndex = (ship.RouteIndex + 1) % route.Count;
+                ship.NextDecisionAt = now + 5000;
+                return true;
+            }
+            foreach ((float X, float Z) point in path) ship.Path.Enqueue(point);
+        }
+        (float px, float pz) = ship.Path.Dequeue();
+        MoveShip(ship, px, pz, SpeedOf(ship.Definition));
+        return true;
+    }
+}

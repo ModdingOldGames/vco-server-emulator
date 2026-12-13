@@ -1,91 +1,126 @@
-using System.Net;
-using VoyageCentury.Core.Commands;
+using System.Globalization;
+using System.Net.Sockets;
 using VoyageCentury.Core.Configuration;
-using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Hosting;
 using VoyageCentury.Core.Logging;
-using VoyageCentury.Core.Network;
-using VoyageCentury.Core.Persistence;
-using VoyageCentury.Core.Protocol;
-using VoyageCentury.Core.Sessions;
-using VoyageCentury.Core.Sessions.Handlers;
 using VoyageCentury.Server;
 
-EmulatorSettings settings = EmulatorSettings.Load();
-Log.ConsoleLevel = settings.Logging.ConsoleLevel;
-Log.PacketsToConsole = settings.Logging.PacketsToConsole || args.Contains("-v");
-Log.Open(settings.Resolve(settings.Logging.File));
+// Command line (all optional):
+//   --root <dir>         folder with config/ and data/ (default: found by walking up from the working/program folder)
+//   --config <file>      settings JSON (default: VCO_CONFIG or <root>/config/emulator.json)
+//   --client-path <dir>  original client install (the folder that holds resource/)
+//   --bind <ip>  --list-port <n>  --game-port <n>  (0 = ephemeral; the bound ports are printed as "Ready list=.. game=..")
+//   --bots <n>           start n server-side BotDirector bots;  --no-bots
+//   --playerbots <n>     host n OpenVCO.Bots playerbots in-process (loopback clients with persona brains); --no-playerbots
+//   --personas <a,b,..>  persona keys for the playerbots, used in turn (grinder, trader, crafter, gatherer, socialite, pirate, adventurer)
+//   --population <n>     run the living population with n characters (abstract + full LOD bots, docs/bots.md); --no-population
+//   --full-bots <n>      most population bots played by in-process clients at once (Population.MaxFullBots)
+//   --population-sync    build the population before "Ready" (default: Ready at once, population warms up in the background)
+//   Stop: Ctrl+C, "quit" on the console, closing the window, or the named event OpenVCO.Server.Stop.<list port> (Stop-Server.cmd)
+//   --no-console         do not read commands from stdin (for hosts that spawn the exe)
+//   -v                   echo packets to the console
+string? Option(string name)
+{
+    int index = Array.IndexOf(args, name);
+    return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+}
 
-Log.Info("Server", "Voyage Century Online server emulator");
-Log.Info("Server", $"Root {settings.Root}");
+int? Number(string name) => Option(name) is { } text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : null;
 
-if (!Directory.Exists(settings.ResourcePath))
-    Log.Warn("Server", $"Client files not found at {settings.ResourcePath}: scene travel and emotes are limited. Set ClientPath in config\\emulator.json.");
-
-GameData data = GameData.Load(settings);
-var accounts = new AccountRepository(new JsonAccountBackend(
-    settings.Resolve("data\\accounts.json"),
-    settings.Resolve("..\\tools\\characters.json")));
-var context = new ServerContext(settings, data, accounts);
-CommandRouter commands = CommandRouter.CreateDefault();
-
-Log.Info("Server", $"{PropertyTable.Definitions.Count} properties, {data.Npcs.Count} NPCs, {data.Monsters.Count} monsters, " +
-                   $"{data.Scenes.SeaSceneCount} sea scenes, {data.Actions.Count} actions, {accounts.AccountCount} account(s)");
-
-MessageRouter listRouter = new MessageRouter()
-    .Add(new ServerListHandler())
-    .Add(new SilentHandler(ClientMsg.Hello));
-
-MessageRouter gameRouter = new MessageRouter()
-    .Add(new LoginHandshakeHandler())
-    .Add(new SilentHandler(ClientMsg.Hello))
-    .Add(new SilentHandler(ClientMsg.SceneLoaded))
-    .Add(new LoginHandler())
-    .Add(new CreateInfoHandler())
-    .Add(new CreateCharacterHandler())
-    .Add(new DeleteCharacterHandler())
-    .Add(new LeaveCharacterScreenHandler())
-    .Add(new EnterWorldHandler())
-    .Add(new MoveHandler())
-    .Add(new InteractHandler())
-    .Add(new DialogueOptionHandler())
-    .Add(new TextCommandHandler(ClientMsg.TextCommand, 0x02, commands))
-    .Add(new TextCommandHandler(ClientMsg.HashedCommand, 0x1e, commands, alwaysCommand: true))
-    .Add(new ServiceChatHandler())
-    .Add(new SilentHandler(ClientMsg.Unknown0A));
+EmulatorSettings settings = EmulatorSettings.Load(Option("--root"), Option("--config"));
+if (Option("--client-path") is { } clientPath) settings.ClientPath = clientPath;
+// The item catalogue (data/game/itemprops.json: WearProp, WearModel, Kind ...) loads lazily from the default root found by
+// walking up from the working folder; a server started with --root elsewhere had no catalogue: nothing was wearable from
+// the article / item tabs and worn weapons and tools showed no RightHand model.
+VoyageCentury.Core.Data.ItemCatalog.Load(settings);
+if (Option("--bind") is { } bindAddress) settings.BindAddress = bindAddress;
+if (Number("--list-port") is { } listPort) settings.ListPort = listPort;
+if (Number("--game-port") is { } gamePort) settings.GamePort = gamePort;
+if (Number("--bots") is { } botCount)
+{
+    settings.Bots.Enabled = botCount > 0;
+    settings.Bots.Count = botCount;
+}
+if (args.Contains("--no-bots")) settings.Bots.Enabled = false;
+if (Number("--playerbots") is { } playerBotCount) settings.PlayerBots.Count = Math.Max(0, playerBotCount);
+if (args.Contains("--no-playerbots")) settings.PlayerBots.Count = 0;
+if (Number("--population") is { } populationSize)
+{
+    settings.Population.Enabled = populationSize > 0;
+    settings.Population.Size = Math.Max(0, populationSize);
+}
+if (args.Contains("--no-population")) settings.Population.Enabled = false;
+if (Number("--full-bots") is { } fullBots) settings.Population.MaxFullBots = Math.Max(0, fullBots);
+if (Option("--personas") is { } personas) settings.PlayerBots.Personas = personas.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+Log.PacketsToConsole = args.Contains("-v");
 
 using var stopping = new CancellationTokenSource();
+using var saved = new ManualResetEventSlim();
 Console.CancelKeyPress += (_, eventArgs) =>
 {
     eventArgs.Cancel = true;
     stopping.Cancel();
 };
-
-IPAddress bind = IPAddress.Parse(settings.BindAddress);
-var servers = new[]
+// Closing the console window / logoff / shutdown (SIGHUP, SIGTERM on Windows): stop and save before the process goes
+// (Windows allows ~5 s after a close event).
+void OnSignal(System.Runtime.InteropServices.PosixSignalContext context)
 {
-    new GameServer("List", new IPEndPoint(bind, settings.ListPort),
-        (connection, token) => new ClientSession(connection, context).RunAsync(listRouter, token)),
-    new GameServer("Game", new IPEndPoint(bind, settings.GamePort),
-        (connection, token) => new ClientSession(connection, context).RunAsync(gameRouter, token)),
-};
+    context.Cancel = true;
+    stopping.Cancel();
+    saved.Wait(TimeSpan.FromSeconds(4.5));
+}
+using var hangUp = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGHUP, OnSignal);
+using var terminate = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGTERM, OnSignal);
 
-var bots = new BotDirector(context);
-var console = new ServerConsole(context, bots, commands, stopping);
-
+EmbeddedServer server;
 try
 {
-    List<Task> running = servers.Select(server => server.RunAsync(stopping.Token)).ToList();
-    if (settings.Bots.Enabled) bots.SetCount(settings.Bots.Count, stopping.Token);
-    context.World.StartTicking(stopping.Token);
-    console.Start();
-    await Task.WhenAll(running);
+    // Ready at once; the population warms up behind it (--population-sync: create it before Ready, as before)
+    server = await EmbeddedServer.StartAsync(settings, stopping.Token,
+        new EmbeddedServerOptions { PopulationInBackground = !args.Contains("--population-sync") });
 }
-catch (System.Net.Sockets.SocketException exception)
+catch (SocketException exception)
 {
     Log.Error("Server", $"Could not listen: {exception.Message} (is another copy of the server running?)");
     return 1;
 }
 
-accounts.Save();
-Log.Info("Server", "Stopped.");
+PlayerBotHost? playerBots = PlayerBotHost.Start(server, stopping.Token);
+
+// Stop-Server.cmd sets this named event (Windows): a clean stop with saves, like Ctrl+C or "quit".
+EventWaitHandle? stopEvent = null;
+if (OperatingSystem.IsWindows())
+{
+    try
+    {
+        stopEvent = new EventWaitHandle(false, EventResetMode.AutoReset, $"OpenVCO.Server.Stop.{server.ListPort}");
+        _ = Task.Run(() =>
+        {
+            if (WaitHandle.WaitAny([stopEvent, stopping.Token.WaitHandle]) == 0)
+            {
+                Log.Info("Server", "Stop requested (Stop-Server).");
+                stopping.Cancel();
+            }
+        });
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+    {
+        Log.Warn("Server", $"stop event unavailable: {exception.Message}");
+    }
+}
+
+if (!args.Contains("--no-console"))
+    new ServerConsole(server.Context, server.Bots, server.Commands, stopping, playerBots).Start();
+
+try
+{
+    await server.Completion;
+}
+finally
+{
+    if (playerBots != null) await playerBots.DisposeAsync();
+    await server.DisposeAsync();
+    stopEvent?.Dispose();
+    saved.Set();
+}
 return 0;

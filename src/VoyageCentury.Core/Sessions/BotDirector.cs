@@ -66,6 +66,34 @@ public sealed class BotDirector
         }
     }
 
+    /// <summary>
+    /// Whether a BotDirector bot may answer a line: only a human player's line, never a bot's (BotDirector bots and
+    /// playerbots answered each other's lines, and every answer was a new line to answer: "Hello there! You said: ..." loops)
+    /// and never an echo or a canned bot line.
+    /// </summary>
+    public static bool Echoable(ServerContext context, int speaker, string text)
+    {
+        if (speaker <= ProtocolConstants.FirstPlayerObjectId || text.Length == 0) return false;
+        if (text.Contains("You said:", StringComparison.OrdinalIgnoreCase) || text.StartsWith("Hello there", StringComparison.Ordinal)) return false;
+        if (text.Contains(EnterWorldHandler.BotPrefix, StringComparison.OrdinalIgnoreCase) || context.Data.Bots.Lines.Contains(text)) return false;
+        // No World.Sync here: a bot reads on its own thread while the server may hold the lock writing to the bot's socket.
+        IReadOnlyList<ClientSession> sessions = context.World.Sessions;
+        for (int i = 0; i < sessions.Count; i++)
+        {
+            ClientSession? session;
+            try
+            {
+                session = sessions[i];
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                break;
+            }
+            if (session?.ObjectId == speaker) return !session.IsBot && session.Persistent;
+        }
+        return false;
+    }
+
     private sealed class Bot
     {
         private readonly ServerContext _context;
@@ -175,14 +203,25 @@ public sealed class BotDirector
 
             uint speaker = BitConverter.ToUInt32(message, 2);
             string text = Encoding.Latin1.GetString(message, 6, message.Length - 6).Split('\0')[0];
-            if (speaker > ProtocolConstants.FirstPlayerObjectId
-                && !text.Contains(EnterWorldHandler.BotPrefix, StringComparison.OrdinalIgnoreCase)
-                && !text.StartsWith("Hello there", StringComparison.Ordinal)
-                && !_context.Data.Bots.Lines.Contains(text)
-                && Random.Shared.NextDouble() < 0.5)
+            if (ShouldEcho((int)speaker, text, Environment.TickCount64) && Random.Shared.NextDouble() < 0.5)
+                Interlocked.Exchange(ref _replyField, $"{EchoPrefix}{(text.Length > 30 ? text[..30] : text)}");
+        }
+
+        private const string EchoPrefix = "Hello there! You said: ";
+        private const long EchoGapMilliseconds = 30000;
+        private readonly Dictionary<int, long> _echoedAt = [];
+
+        /// <summary>Whether this bot answers a line it heard (<see cref="BotDirector.Echoable"/>), at most once per speaker
+        /// every 30 seconds.</summary>
+        private bool ShouldEcho(int speaker, string text, long now)
+        {
+            if (!Echoable(_context, speaker, text)) return false;
+            lock (_echoedAt)
             {
-                Interlocked.Exchange(ref _replyField, $"Hello there! You said: {(text.Length > 30 ? text[..30] : text)}");
+                if (_echoedAt.TryGetValue(speaker, out long last) && now - last < EchoGapMilliseconds) return false;
+                _echoedAt[speaker] = now;
             }
+            return true;
         }
 
         private Task CommandAsync(string text, CancellationToken cancellationToken)

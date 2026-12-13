@@ -47,6 +47,14 @@ public sealed class JsonAccountBackend : IAccountBackend
         File.Move(temporary, _path, overwrite: true);
     }
 
+    public void Backup(string tag)
+    {
+        if (!File.Exists(_path)) return;
+        string copy = $"{_path}.{tag}-{DateTime.Now:yyyyMMdd-HHmmss}.bak";
+        File.Copy(_path, copy, overwrite: true);
+        Log.Info("Accounts", $"Backed up the account file to {copy}");
+    }
+
     private static Dictionary<string, AccountRecord> ImportLegacy(string path)
     {
         var accounts = new Dictionary<string, AccountRecord>();

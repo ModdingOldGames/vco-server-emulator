@@ -31,10 +31,14 @@ public sealed class SelectCommand : ITextCommand
         (int view, int how, int index) = (values[0], values[1], values[2]);
         if (session.OnTradeSelect(view, how, index) || session.OnStallSelect(view, how, index)) return true;
         if (session.OnWarehouseSelect(view, how, index)) return true;
+        if (session.OnAuctionSelect(view, how, index)) return true;
+        if (session.OnSpoilsSelect(view, how, index)) return true;
 
         if (how == RightClick)
         {
+            if (session.FitShipArm(view, index)) return true;
             if (session.MoveGear(view, index)) return true;
+            if (session.TakeFromCabin(view, index)) return true;
             return view == ViewId.BagItems && session.UseItem(index);
         }
         if (how != LeftClick) return false;
@@ -48,7 +52,7 @@ public sealed class SelectCommand : ITextCommand
         if (session.AskToBuy(view, index)) return true;
         if (view == ViewId.BagItems && session.Items.TryGetValue(index, out ItemStack? item))
         {
-            session.SetHand(session.Hand == null ? item.Clone() : null);
+            session.SetHand(session.Hand == null ? item.Clone() : null, ViewId.BagItems, index);
             return true;
         }
         session.SetHand(null);
@@ -139,5 +143,23 @@ public sealed class ShortcutCommands : ITextCommand
             default:
                 return false;
         }
+    }
+}
+
+/// <summary>Cursor commands: HandTo a (wear the held article; i/A/I are not supported) and Chuck (drop the held article back).</summary>
+public sealed class HandToCommand : ITextCommand
+{
+    public IEnumerable<string> Names => ["HandTo", "Chuck"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        if (words[0] == "Chuck")
+        {
+            session.SetHand(null);
+            return true;
+        }
+        if (words.Length < 2 || words[1] != "a") return false;
+        if (!session.WearHeld()) session.SystemMessage("Pick up the article you want to wear first.");
+        return true;
     }
 }

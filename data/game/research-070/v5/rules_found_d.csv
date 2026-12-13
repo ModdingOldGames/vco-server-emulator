@@ -1,0 +1,6 @@
+topic,rule,value,unit,source_url,source_date_or_version,confidence,notes
+hp_display,Monster HP of 100000 or more is shown as 'X.XX Ten thousand' (Chinese wan units) in both the target frame and the overhead bar; smaller values are printed as plain current/max on the bar,,,https://www.youtube.com/watch?v=c9o0yuMlMpo,"video 2016",low,"useful for reading other footage"
+player_attack_interval,Low-level novice melee vs Bellwether: 6 hits from 100 to 0 HP between t=839.5 and 845.5,~1.0-1.5,seconds per hit,https://www.youtube.com/watch?v=Ym5sxrk2gUs&t=840,"video 2015, 1080p",low,"weapon not identified; hits observed at 840/841/842.5/843.5/844/845.5"
+player_damage_lowlevel,Damage per hit of the same novice vs Bellwether,15-19,HP per hit,https://www.youtube.com/watch?v=Ym5sxrk2gUs&t=840,"video 2015",low,"steps 100>81>62>46>30>15>0"
+miss_display,A miss shows floating 'Miss' text at the target,,,https://www.youtube.com/watch?v=Ym5sxrk2gUs&t=842,"video 2015",low,"counting Miss vs hits across longer fights would give hit rate; not done yet"
+boss_ttk,Lv159 falchion player kills Taskmaster Rowan (321400 HP) in about 12 s,~12,seconds,https://www.youtube.com/watch?v=c9o0yuMlMpo&t=58,"video 2016",low,"later-version gear; not 0.70"

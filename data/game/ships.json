@@ -38,7 +38,10 @@
     ],
     "WearChance": 0.25,
     "WearAlertPercent": 20,
-    "RepairPricePerPoint": 2
+    "RepairPricePerPoint": 2,
+    "SoldTiers": [
+      0
+    ]
   },
   "Classes": [
     {
@@ -491,7 +494,7 @@
       "Cities": [
         "Athens",
         "Beirut",
-        "Alexandria",
+        "Alexander",
         "Istanbul"
       ]
     },
@@ -604,7 +607,8 @@
       ],
       "AttributeLevel": 60,
       "Cities": [
-        "Hamburg"
+        "Hamburg",
+        "Tortue"
       ]
     },
     {
@@ -623,7 +627,8 @@
       ],
       "AttributeLevel": 70,
       "Cities": [
-        "Hamburg"
+        "Hamburg",
+        "Tortue"
       ]
     },
     {
@@ -643,7 +648,8 @@
       "AttributeLevel": 80,
       "Cities": [
         "Muscat",
-        "Seoul"
+        "Seoul",
+        "Tortue"
       ]
     },
     {
@@ -663,7 +669,11 @@
       "AttributeLevel": 90,
       "Cities": [
         "Beijing",
-        "Seoul"
+        "Seoul",
+        "Zhigu",
+        "Tortue",
+        "Ulleung",
+        "Jejudo"
       ]
     }
   ],
@@ -675,7 +685,7 @@
       "Photo": 200101,
       "Kind": 0,
       "Tier": 0,
-      "Price": 800,
+      "Price": 1000,
       "Sold": true,
       "MastFront": 2211101,
       "MastMiddle": 2211401,
@@ -963,13 +973,13 @@
     },
     {
       "Item": "IDName00003846",
-      "Label": "Ship timber",
+      "Label": "Level 1 Timber",
       "Photo": 190182,
       "Price": 60
     },
     {
       "Item": "IDName00003823",
-      "Label": "Ship fittings (metal)",
+      "Label": "Pig Iron",
       "Photo": 190150,
       "Price": 90
     }

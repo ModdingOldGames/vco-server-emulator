@@ -1,0 +1,303 @@
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol;
+using VoyageCentury.Core.Protocol.Packets;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>Monster loot, gathering at resource nodes and the port market prices (data: <see cref="GameplayData"/>).</summary>
+public sealed partial class ClientSession
+{
+    private long _nextGatherAt;
+
+    private GameplayData Gameplay => GameplayData.For(Context.Settings);
+
+    // ------------------------------------------------------------------ loot
+
+    /// <summary>Rolls the monster's loot table (each drop by its chance, scaled by DropChance).</summary>
+    public List<(string Item, int Amount)> RollLoot(MonsterDefinition monster)
+    {
+        var rolled = new List<(string, int)>();
+        foreach (LootDrop drop in Gameplay.LootFor(monster))
+        {
+            if (drop.Item.Length == 0 || !CombatRules.Chance(DropChance(Math.Clamp(drop.ChancePercent, 0, 100)))) continue;
+            int amount = drop.AmountMax > drop.Amount ? Random.Shared.Next(Math.Max(1, drop.Amount), drop.AmountMax + 1) : Math.Max(1, drop.Amount);
+            rolled.Add((drop.Item, amount));
+        }
+        // a treasure map piece now and then (ClientSession.Treasure)
+        rolled.AddRange(TreasurePieceLoot(monster));
+        return rolled;
+    }
+
+    /// <summary>Rolls the loot table; drops go straight into the bag (chests, playerbots; land kills of players go to the
+    /// spoils window, see LootCorpse; 2007 land drops were owner-protected).</summary>
+    public List<(string Item, int Amount)> DropLoot(MonsterDefinition monster)
+    {
+        var dropped = new List<(string, int)>();
+        foreach ((string item, int amount) in RollLoot(monster))
+        {
+            if (!ReceiveIntoBag(item, Context.Data.PhotoOf(item), amount, "(loot)"))
+            {
+                SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
+                break;
+            }
+            dropped.Add((item, amount));
+            AnnounceGain(item, amount);
+        }
+        if (dropped.Count > 0) Log.Info(Tag, $"{Name} loots {string.Join(", ", dropped.Select(d => $"{d.Item1} x{d.Item2}"))} from {monster.Name}");
+        return dropped;
+    }
+
+    /// <summary>
+    /// The item-gain notice: systeminfo.ini kind 5 "[Gain]" (pale yellow 253,253,102, sound SE3004, one of the [info] kinds
+    /// the 0.70 client also shows in its notice box at the bottom centre). One notice per article taken into the bag or
+    /// hold: kill spoils (window or auto loot), bag-direct drops, gathering, quest drops and rewards, sea salvage. The
+    /// wording "You receive 2 [Crab Pincers]." is the later IGG / BBO 1.9 line (no 0.70 server capture exists); the
+    /// client prefixes "[Gain]" and finds the item picture by the bracketed name.
+    /// </summary>
+    private void AnnounceGain(string item, int amount)
+        => SystemMessage($"You receive {Math.Max(1, amount)} [{ItemLabel(item)}].", SystemMessageKind.Gain);
+
+    // ------------------------------------------------------------------ gathering
+
+    /// <summary>The gathering node in reach in this scene (sea nodes cover the whole offshore scene), if any.</summary>
+    public ResourceNode? NodeInReach()
+    {
+        if (Mover == null) return null;
+        (float x, float z) = Mover.Now();
+        return Gameplay.Nodes.Where(node => node.Scene == Scene)
+            .Select(node => (node, distance: MathF.Sqrt((node.X - x) * (node.X - x) + (node.Z - z) * (node.Z - z))))
+            .Where(pair => pair.distance <= pair.node.Reach)
+            .OrderBy(pair => pair.distance).Select(pair => pair.node).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// The "Search" action (and the "Gather" alias): in a district with the skill and its tool, roll for the best
+    /// material the skill level allows. False when no node is in reach (the caller falls back to plain searching).
+    /// </summary>
+    public bool TryGather()
+    {
+        ResourceNode? node = NodeInReach();
+        if (node == null) return false;
+        // an agricultural district: harvest a ripe plant, sow a seed, else pick wild plants for seeds (ClientSession.Farming)
+        if (node.Skill == PlantingSkill && TryFarmStep(node)) return true;
+        TryGatherAt(node);
+        return true;
+    }
+
+    /// <summary>One gathering attempt at this node (skill, tool, cooldown, SP, yield); at an agricultural district the wild
+    /// plants give seeds (Crops070.WildIn), the clicked plant's own kind first.</summary>
+    public void TryGatherAt(ResourceNode node, GatherSpot? spot = null)
+    {
+        GatheringRules rules = Gameplay.Gathering;
+        int level = SkillLevel(node.Skill);
+        string skillName = Context.Data.Strings.GetValueOrDefault(node.Skill, node.Skill);
+        if (CannotGather(node) is { } why)
+        {
+            SystemMessage(why);
+            return;
+        }
+        ItemStack? tool = node.Tools.Count > 0 ? WornTool(node) : null;
+        long now = Environment.TickCount64;
+        if (now < _nextGatherAt) return;
+        _nextGatherAt = now + rules.CooldownMilliseconds;
+        if (Sp < rules.SpCost)
+        {
+            SystemMessage("You are too tired to work. Rest a little.");
+            return;
+        }
+        SetSp(Sp - rules.SpCost);
+        // the worker faces the clicked tree, rock or plant, not the way he last walked
+        if (spot != null) Mover?.Face(spot.X, spot.Z);
+        PlayAction(Context.Data.Actions.IndexOf(GatherActionCode(node.Skill)) is >= 0 and int work ? work : 0, "(work)");
+        if (tool != null) WearGatheringTool(tool, rules);
+        if (AtSea && node.Skill == "SKILL_HALIEUTICS") ShowFishingNet();
+
+        List<NodeYield> yields = node.Skill == PlantingSkill ? WildSeedYields(node, spot) : node.Yields;
+        List<NodeYield> reachable = yields.Where(y => level >= 1 + (y.Level - 1) * rules.LevelsPerMaterialLevel).ToList();
+        if (reachable.Count == 0)
+        {
+            SystemMessage($"Your {skillName} is too low for anything here.");
+            return;
+        }
+        // Ore Study / Lumber Study open the material levels: a level-L ore or log needs the study at L (ProfessionStunts).
+        int study = GatherStudyLevel(node.Skill);
+        if (study < int.MaxValue)
+        {
+            List<NodeYield> studied = reachable.Where(y => y.Level <= study).ToList();
+            if (studied.Count == 0)
+            {
+                string stunt = StudyStunt(node.Skill)!;
+                SystemMessage($"Your {Context.Data.Strings.GetValueOrDefault(stunt, stunt)} is too low for anything here: a Skill Tutor raises it.");
+                return;
+            }
+            reachable = studied;
+        }
+        int cap = tool != null ? ToolLevelCap(tool.Name) : 0;
+        if (cap > 0) reachable = reachable.Where(y => y.Level <= cap).ToList();
+        if (reachable.Count == 0)
+        {
+            SystemMessage($"Your {ItemLabel(tool!.Name)} is too poor for anything here: a better tool is needed.");
+            return;
+        }
+        int best = reachable.Max(y => y.Level);
+        int chance = Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - 1 - (best - 1) * rules.LevelsPerMaterialLevel));
+        // Mostly the best material the skill allows, sometimes one level lower.
+        NodeYield yield = reachable.Any(y => y.Level < best) && CombatRules.Chance(25) ? reachable.Where(y => y.Level < best).MaxBy(y => y.Level)! : reachable.First(y => y.Level == best);
+        if (!CombatRules.Chance(chance))
+        {
+            SystemMessage("You found nothing this time.");
+            GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level) / 4);
+            return;
+        }
+        if (!ReceiveIntoBag(yield.Item, Context.Data.PhotoOf(yield.Item), 1, "(gathered)"))
+        {
+            SystemMessage("Your bag is full.");
+            return;
+        }
+        AnnounceGain(yield.Item, 1);
+        OnEventGathered();
+        GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level));
+        RefreshLoad();
+        Save();
+        Log.Info(Tag, $"{Name} gathers {yield.Item} at {node.Id}");
+        return;
+    }
+
+    /// <summary>
+    /// The ActGroup.ini code a gathering stroke plays (resource/ini/ActGroup.ini, animation/main*.ani). Felling and mining are
+    /// 302 "gather": with the felling axe's ActionSet 1 that is gather1 (the chop, "t, 63, s_weapon" chips at the blade), with
+    /// the pick's ActionSet 3 gather3 (the pick stroke, "t, 129 / 62, s_weapon"). Planting with the hoe is 303 "plant" (plant3).
+    /// Picking up without a tool is 301 "pickup". Code 216 (wave0_1), sent before, waved a hand.
+    /// </summary>
+    public static string GatherActionCode(string skill) => skill switch
+    {
+        "SKILL_LUMBER" or "SKILL_MINING" => "302",
+        "SKILL_PLANTING" => "303",
+        _ => "301",
+    };
+
+    /// <summary>Why this node cannot be worked now for want of the skill or of a worn tool (null: it can).</summary>
+    public string? CannotGather(ResourceNode node)
+    {
+        if (SkillLevel(node.Skill) <= 0)
+            return $"You need the {Context.Data.Strings.GetValueOrDefault(node.Skill, node.Skill)} skill to work the {node.Name}. A Skill Tutor teaches it.";
+        return node.Tools.Count > 0 && WornTool(node) == null ? MissingToolMessage(node) : null;
+    }
+
+    /// <summary>Why the node cannot be worked for want of a tool: the worn one is worn out, one is carried but not worn, or none.</summary>
+    private string MissingToolMessage(ResourceNode node)
+    {
+        if (WornTools(node).FirstOrDefault().Value is { } spent)
+            return $"Your {ItemLabel(spent.Name)} is worn out. Tools cannot be repaired: buy a new one.";
+        if (node.Tools.FirstOrDefault(t => OwnedAnywhere(t) > 0) is { } carried)
+            return $"Equip your {ItemLabel(carried)} to work the {node.Name}: tools are worn in the weapon hand.";
+        return $"You need a {ItemLabel(node.Tools[0])} (or better) to work the {node.Name}.";
+    }
+
+    /// <summary>
+    /// Every attempt wears the worn tool by GatheringRules.ToolWear points of DFG. At 0 it stops working but stays where it
+    /// is: tools are unrepairable, so a new one has to be bought (IGG: "durability drops with use ... cannot be repaired"
+    /// [high]).
+    /// </summary>
+    private void WearGatheringTool(ItemStack tool, GatheringRules rules)
+    {
+        if (rules.ToolWear <= 0) return;
+        // the weapon hand, or the bag for a fishing net (WornTools)
+        foreach (int view in new[] { ViewId.Equipped, ViewId.BagItems, ViewId.BagEquip })
+        {
+            if (DurabilitySlots(view) is not { } bag) continue;
+            int slot = bag.FirstOrDefault(pair => ReferenceEquals(pair.Value, tool)).Key;
+            if (slot == 0) continue;
+            if (!WearDown(slot, tool, rules.ToolWear, view)) return;
+            break;
+        }
+        if (Durability(tool) == 0) Log.Info(Tag, $"{Name}'s {tool.Name} wore out");
+    }
+
+    private int OwnedAnywhere(string name)
+    {
+        int count = Items.Values.Where(item => item.Name == name).Sum(item => item.Amount);
+        foreach (int view in new[] { ViewId.BagEquip, ViewId.Equipped })
+            if (Bags.TryGetValue(view, out Dictionary<int, ItemStack>? slots))
+                count += slots.Values.Where(item => item.Name == name).Sum(item => item.Amount);
+        return count;
+    }
+
+    // ------------------------------------------------------------------ market
+
+    /// <summary>The port market of the current scene (null outside the generated market).</summary>
+    public MarketPort? CurrentMarket => Gameplay.PortOf(Scene);
+
+    private int AmityPercent()
+    {
+        MarketRules rules = Gameplay.Market;
+        return Math.Min(rules.AmityMaxPercent, Math.Max(0, Character.Amity) / 10 * rules.AmityPercentPer10);
+    }
+
+    /// <summary>What the local trader asks for a trade good: the local price, moved by recent purchases and amity.</summary>
+    public int MarketBuyPrice(string item)
+    {
+        int basePrice = Context.Data.PriceOf(item);
+        if (CurrentMarket is not { } port) return basePrice;
+        MarketRules rules = Gameplay.Market;
+        long price = port.Produces.TryGetValue(item, out int local) && local > 0 ? local : basePrice;
+        price = price * Context.World.Market.FactorPermille(port.Place, item, rules) / 1000;
+        price = price * (100 - AmityPercent()) / 100;
+        return (int)Math.Max(1, price);
+    }
+
+    /// <summary>
+    /// What the local trader pays for a trade good before eloquence and tax: a share of the local price where the good is
+    /// produced; elsewhere the base price plus a premium growing with the distance from the nearest producing port,
+    /// moved by recent sales and amity.
+    /// </summary>
+    public int MarketSellPrice(string item)
+    {
+        int basePrice = Context.Data.PriceOf(item);
+        if (CurrentMarket is not { } port) return basePrice;
+        MarketRules rules = Gameplay.Market;
+        long price;
+        if (port.Produces.TryGetValue(item, out int local))
+        {
+            price = (long)(local > 0 ? local : basePrice) * rules.SellBackPercent / 100;
+        }
+        else
+        {
+            float? distance = Gameplay.DistanceFromProducer(item, port);
+            int premium = distance == null
+                ? rules.PremiumBasePercent
+                : Math.Min(rules.PremiumMaxPercent, rules.PremiumBasePercent + (int)(rules.PremiumPer1000Percent * distance.Value / 1000f));
+            price = (long)basePrice * (100 + premium) / 100;
+        }
+        int factor = Context.World.Market.FactorPermille(port.Place, item, rules);
+        if (!port.Produces.ContainsKey(item) && Gameplay.TrendingGood(DateTime.UtcNow) == item)
+        {
+            // The fashionable good: a premium, and oversupply does not lower it.
+            price = price * (100 + rules.TrendBonusPercent) / 100;
+            factor = Math.Max(1000, factor);
+        }
+        price = price * factor / 1000;
+        price = price * (100 + AmityPercent()) / 100;
+        return (int)Math.Max(1, price);
+    }
+
+    private long _trendSeen = -1;
+
+    /// <summary>Announces a new fashion trend (red system line) to a captain in a port, once per trend window.</summary>
+    private void TickFashion(long tick)
+    {
+        if (tick % 60 != 0 || CurrentMarket == null) return;
+        long window = Gameplay.TrendWindow(DateTime.UtcNow);
+        if (window == _trendSeen || Gameplay.TrendingGood(DateTime.UtcNow) is not { } good) return;
+        _trendSeen = window;
+        SystemMessage($"Fashion news: {Context.Data.NameOf(good)} is all the rage. Traders who do not produce it pay {Gameplay.Market.TrendBonusPercent}% more.", SystemMessageKind.System);
+    }
+
+    private void MarketTraded(string item, int units, bool sold)
+    {
+        if (CurrentMarket is not { } port || !TradeGoods(item)) return;
+        Context.World.Market.Add(port.Place, item, sold ? units : -units, Gameplay.Market);
+    }
+}

@@ -1,0 +1,526 @@
+{
+  "Source": {
+    "Title": "Ship (class table) and the per-ship pages (Rebuild locations, Rebuild materials)",
+    "Author": "Voyage Century Wiki contributors (CC BY-SA)",
+    "Url": "https://voyagecentury.fandom.com/wiki/Ship",
+    "Retrieved": "2026-12-04 via api.php?action=query&prop=revisions&rvprop=content (one request per ship page)",
+    "Confidence": "low-medium: the wiki documents later versions (0.91+, Genoa removed as a rebuild port); levels 1-10 of the three classes match the 1.21 namelist ship names (IDName00004715-4747). The 2007 GameFAQs FAQ lists only the Light Double Mast Lateen Sail Ship in every shipyard",
+    "Note": "Facts only (name, class, level, rebuild ports, rebuild silver). Pages that are missing or carry no location list have an empty Locations list."
+  },
+  "Ships": [
+    {
+      "Name": "Light Armed Ship",
+      "Class": "Battle",
+      "Level": 1,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli"
+      ],
+      "RebuildSilver": 500,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Armed_Ship"
+    },
+    {
+      "Name": "Armed Patrol Ship",
+      "Class": "Battle",
+      "Level": 2,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers"
+      ],
+      "RebuildSilver": 10000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Armed_Patrol_Ship"
+    },
+    {
+      "Name": "Light Frigate Ship",
+      "Class": "Battle",
+      "Level": 3,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Lisbon"
+      ],
+      "RebuildSilver": 45000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Frigate_Ship"
+    },
+    {
+      "Name": "Light Escort Ship",
+      "Class": "Battle",
+      "Level": 4,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Lisbon"
+      ],
+      "RebuildSilver": 150000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Escort_Ship"
+    },
+    {
+      "Name": "Medium Armed Battleship",
+      "Class": "Battle",
+      "Level": 5,
+      "Locations": [
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Seville",
+        "Lisbon",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam"
+      ],
+      "RebuildSilver": 350000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Medium_Armed_Battleship"
+    },
+    {
+      "Name": "Heavy Escort Ship",
+      "Class": "Battle",
+      "Level": 6,
+      "Locations": [
+        "Algiers",
+        "Seville",
+        "Lisbon",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam"
+      ],
+      "RebuildSilver": 720000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Heavy_Escort_Ship"
+    },
+    {
+      "Name": "Destroyer",
+      "Class": "Battle",
+      "Level": 7,
+      "Locations": [
+        "Seville",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam",
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Dakar",
+        "Accra",
+        "Luanda",
+        "Cape Town",
+        "Mozambique",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Bombay",
+        "Sri Lanka",
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Nagasaki",
+        "Seoul",
+        "Zhigu",
+        "Edo",
+        "Tortue"
+      ],
+      "RebuildSilver": 1250000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Destroyer"
+    },
+    {
+      "Name": "Cruiser",
+      "Class": "Battle",
+      "Level": 8,
+      "Locations": [
+        "Seville",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam",
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Dakar",
+        "Accra",
+        "Luanda",
+        "Cape Town",
+        "Mozambique",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Bombay",
+        "Sri Lanka",
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Nagasaki",
+        "Seoul",
+        "Zhigu",
+        "Edo",
+        "Tortue"
+      ],
+      "RebuildSilver": 2000000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Cruiser"
+    },
+    {
+      "Name": "Zheng He Official Ship",
+      "Class": "Battle",
+      "Level": 9,
+      "Locations": [
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Dakar",
+        "Accra",
+        "Luanda",
+        "Cape Town",
+        "Mozambique",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Bombay",
+        "Sri Lanka",
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Nagasaki",
+        "Seoul",
+        "Zhigu",
+        "Edo"
+      ],
+      "RebuildSilver": 3000000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Zheng_He_Official_Ship"
+    },
+    {
+      "Name": "Armoured Battleship",
+      "Class": "Battle",
+      "Level": 10,
+      "Locations": [
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Dakar",
+        "Accra",
+        "Luanda",
+        "Cape Town",
+        "Mozambique",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Bombay",
+        "Sri Lanka",
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Nagasaki",
+        "Seoul",
+        "Zhigu",
+        "Edo"
+      ],
+      "RebuildSilver": 45000000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Armoured_Battleship"
+    },
+    {
+      "Name": "Light Freighter",
+      "Class": "Merchant",
+      "Level": 1,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli"
+      ],
+      "RebuildSilver": 500,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Freighter"
+    },
+    {
+      "Name": "Light Merchant Ship",
+      "Class": "Merchant",
+      "Level": 2,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers"
+      ],
+      "RebuildSilver": 10000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Merchant_Ship"
+    },
+    {
+      "Name": "Light Armed Galleon",
+      "Class": "Merchant",
+      "Level": 3,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Lisbon"
+      ],
+      "RebuildSilver": 45000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Armed_Galleon"
+    },
+    {
+      "Name": "Medium Freighter",
+      "Class": "Merchant",
+      "Level": 4,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Lisbon"
+      ],
+      "RebuildSilver": 150000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Medium_Freighter"
+    },
+    {
+      "Name": "Medium Trading Ship",
+      "Class": "Merchant",
+      "Level": 5,
+      "Locations": [],
+      "Page": "https://voyagecentury.fandom.com/wiki/Medium_Trading_Ship"
+    },
+    {
+      "Name": "Medium Armed Merchant Ship",
+      "Class": "Merchant",
+      "Level": 6,
+      "Locations": []
+    },
+    {
+      "Name": "Heavy Freighter",
+      "Class": "Merchant",
+      "Level": 7,
+      "Locations": []
+    },
+    {
+      "Name": "Heavy Trading Ship",
+      "Class": "Merchant",
+      "Level": 8,
+      "Locations": []
+    },
+    {
+      "Name": "Armed Trading Ship",
+      "Class": "Merchant",
+      "Level": 9,
+      "Locations": []
+    },
+    {
+      "Name": "Zheng He Treasure Ship",
+      "Class": "Merchant",
+      "Level": 10,
+      "Locations": [
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Dakar",
+        "Accra",
+        "Luanda",
+        "Cape Town",
+        "Mozambique",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Bombay",
+        "Sri Lanka",
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Nagasaki",
+        "Seoul",
+        "Zhigu",
+        "Edo"
+      ],
+      "RebuildSilver": 45000000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Zheng_He_Treasure_Ship"
+    },
+    {
+      "Name": "Light Raiding Ship",
+      "Class": "Adventure",
+      "Level": 1,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli"
+      ],
+      "RebuildSilver": 500,
+      "Page": "https://voyagecentury.fandom.com/wiki/Light_Raiding_Ship"
+    },
+    {
+      "Name": "Multi Mast Raiding Ship",
+      "Class": "Adventure",
+      "Level": 2,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers"
+      ],
+      "RebuildSilver": 10000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Multi_Mast_Raiding_Ship"
+    },
+    {
+      "Name": "Fast Raiding Ship",
+      "Class": "Adventure",
+      "Level": 3,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Lisbon"
+      ],
+      "RebuildSilver": 45000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Fast_Raiding_Ship"
+    },
+    {
+      "Name": "Lateen Raiding Ship",
+      "Class": "Adventure",
+      "Level": 4,
+      "Locations": [
+        "Athens",
+        "Beirut",
+        "Alexandria",
+        "Istanbul",
+        "Venice",
+        "Tripoli",
+        "Barcelona",
+        "Algiers",
+        "Lisbon"
+      ],
+      "RebuildSilver": 150000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Lateen_Raiding_Ship"
+    },
+    {
+      "Name": "Medium Raiding Ship",
+      "Class": "Adventure",
+      "Level": 5,
+      "Locations": []
+    },
+    {
+      "Name": "Medium Fast Raiding Ship",
+      "Class": "Adventure",
+      "Level": 6,
+      "Locations": []
+    },
+    {
+      "Name": "Armed Raiding Ship",
+      "Class": "Adventure",
+      "Level": 7,
+      "Locations": []
+    },
+    {
+      "Name": "Armed Fast Raiding Ship",
+      "Class": "Adventure",
+      "Level": 8,
+      "Locations": []
+    },
+    {
+      "Name": "Colossal Mediterranean Oar Sailboat",
+      "Class": "Adventure",
+      "Level": 9,
+      "Locations": []
+    },
+    {
+      "Name": "Colossal Korean Turtle Shaped Ship",
+      "Class": "Adventure",
+      "Level": 10,
+      "Locations": [
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Dakar",
+        "Accra",
+        "Luanda",
+        "Cape Town",
+        "Mozambique",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Bombay",
+        "Sri Lanka",
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Nagasaki",
+        "Seoul",
+        "Zhigu",
+        "Edo"
+      ],
+      "RebuildSilver": 45000000,
+      "Page": "https://voyagecentury.fandom.com/wiki/Colossal_Korean_Turtle_Shaped_Ship"
+    }
+  ]
+}

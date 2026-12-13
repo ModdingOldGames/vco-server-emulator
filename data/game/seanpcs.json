@@ -12,11 +12,11 @@
     "SinkSeconds": 30,
     "AggroSeconds": 30,
     "BroadsideScatter": 6.0,
-    "SupplyDaySeconds": 60,
+    "SupplyDaySeconds": 1440,
     "SailorsPerProvision": 10,
     "PursuitSpeedFactor": 1.25,
     "FullSpeedFactor": 1.5,
-    "SupplyTicksPerDay": 24,
+    "SupplyTicksPerDay": 1,
     "BaseHitPercent": 60,
     "HitPercentPerCannonFightLevel": 3,
     "GuardDamagePercent": 120,
@@ -24,7 +24,7 @@
     "PursuitHullTakenPercent": 120,
     "PursuitHitPenalty": 15,
     "FullSpeedSailPercent": 60,
-    "LoseCannonsOnSinking": true,
+    "LoseCannonsOnSinking": false,
     "SunkDurability": 1,
     "SinkReputationLossPercent": 1,
     "FreeServiceTier": 0,
@@ -35,12 +35,16 @@
     "NoSailSpeedFactor": 0.3,
     "NoCrewSpeedFactor": 0.3,
     "FullLoadSpeedFactor": 0.5,
-    "WreckedTurnFactor": 0.5,
+    "WreckedTurnFactor": 0.7,
+    "SailSlowdownPercent": 66,
+    "FullSpeedCrewPercent": 42,
     "TurnRatePerPoint": 30
   },
   "Ships": [
     {
       "Id": 901,
+      "Ai": "Patrol",
+      "WanderRadius": 25.0,
       "Scene": 1024003,
       "Model": 2011001,
       "Name": "Light Pirate Ship",
@@ -64,6 +68,8 @@
     },
     {
       "Id": 902,
+      "Ai": "Patrol",
+      "WanderRadius": 25.0,
       "Scene": 1024003,
       "Model": 2011001,
       "Name": "Pirate Ship",
@@ -107,7 +113,9 @@
       "Price": 10,
       "Lot": 10,
       "Photo": 190106,
-      "Sold": false
+      "Sold": true,
+      "Accidents": ["BF2053", "BF2056"],
+      "AccidentStunt": "WORK_USKILL_SXSJ"
     },
     {
       "Name": "IDName00000335",
@@ -118,7 +126,9 @@
       "Price": 10,
       "Lot": 10,
       "Photo": 190101,
-      "Sold": false
+      "Sold": true,
+      "Accidents": ["BF2052"],
+      "AccidentStunt": "WORK_USKILL_DMSJ"
     },
     {
       "Name": "IDName00000336",
@@ -129,7 +139,9 @@
       "Price": 10,
       "Lot": 10,
       "Photo": 190102,
-      "Sold": false
+      "Sold": true,
+      "Accidents": ["BF2054", "BF2055"],
+      "AccidentStunt": "WORK_USKILL_WGSJ"
     },
     {
       "Name": "IDName00000337",
@@ -140,7 +152,9 @@
       "Price": 20,
       "Lot": 10,
       "Photo": 190106,
-      "Sold": false
+      "Sold": true,
+      "Accidents": ["BF2053", "BF2056"],
+      "AccidentStunt": "WORK_USKILL_SXSJ"
     },
     {
       "Name": "IDName00000338",
@@ -151,7 +165,9 @@
       "Price": 20,
       "Lot": 10,
       "Photo": 190101,
-      "Sold": false
+      "Sold": true,
+      "Accidents": ["BF2052", "BF2051"],
+      "AccidentStunt": "WORK_USKILL_DMSJ"
     },
     {
       "Name": "IDName00000339",
@@ -162,6 +178,19 @@
       "Price": 20,
       "Lot": 10,
       "Photo": 190102,
+      "Sold": true,
+      "Accidents": ["BF2054", "BF2055"],
+      "AccidentStunt": "WORK_USKILL_WGSJ"
+    },
+    {
+      "Name": "IDName00013259",
+      "ShellType": 3,
+      "Hull": 0.4,
+      "Sailor": 0.12,
+      "Sail": 0.4,
+      "Price": 20,
+      "Lot": 10,
+      "Photo": 190101,
       "Sold": false
     }
   ],

@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using System.Linq;
+using OpenVCO.Bots.Perception;
+using OpenVCO.Protocol;
+
+namespace OpenVCO.Bots.Behaviours
+{
+    /// <summary>
+    /// The weapon hand of a bot. In 0.70 a gathering tool (pickaxe, timber felling axe, hoe) is worn in the weapon hand in
+    /// place of the weapon and gathering needs it worn, so a bot right-clicks its tool before it gathers (the server swaps
+    /// the weapon into the tool's bag slot) and right-clicks the weapon again before it fights.
+    /// </summary>
+    public static class Gear
+    {
+        private const string SwapAtKey = "gear-swap-at";
+        private const string WeaponKey = "gear-weapon";
+        private const string ToolsKey = "gear-tools";
+        /// <summary>Seconds between two swaps (the item views take a round trip to show the move).</summary>
+        private const double SwapPause = 1.5;
+        private const int RightClick = 2;
+
+        /// <summary>Not worn out: a weapon at 0 DFG and a gathering tool at 1 DFG no longer work (articles without DFGMax never
+        /// wear out).</summary>
+        public static bool Usable(ItemSlot slot)
+        {
+            int max = slot.Number("DFGMax");
+            return max <= 0 || slot.Number("DFG", max) > (IsWeapon(slot) ? 0 : 1);
+        }
+
+        public static bool IsWeapon(ItemSlot slot)
+        {
+            int kind = slot.Number("Kind");
+            return kind >= 5 && kind <= 8;
+        }
+
+        /// <summary>Every gathering tool a district asks for (the atlas nodes' tool lists).</summary>
+        public static bool IsTool(BotContext c, ItemSlot slot)
+        {
+            if (!(c.Memory.TryGetValue(ToolsKey, out object? value) && value is HashSet<string> tools))
+                c.Memory[ToolsKey] = tools = new HashSet<string>(c.Atlas.Nodes.SelectMany(node => node.Tools));
+            return tools.Contains(slot.Name);
+        }
+
+        /// <summary>The bag tabs gear can lie in: equipment, articles, items.</summary>
+        private static IEnumerable<ItemSlot> Carried(BotContext c)
+            => c.See.GearBag.Concat(c.See.Items(ViewId.BagArticle)).Concat(c.See.Bag);
+
+        /// <summary>One of these tools is worn or carried and not worn out (no tools needed: true).</summary>
+        public static bool HasTool(BotContext c, IList<string> tools)
+            => tools.Count == 0 || c.See.Worn.Concat(Carried(c)).Any(slot => tools.Contains(slot.Name) && Usable(slot));
+
+        /// <summary>
+        /// True when one of the tools is worn and usable. Otherwise right-clicks the best one carried (the later in the node's
+        /// list, Inferior first) so the server puts it in the weapon hand, remembers the weapon it replaces, and returns false.
+        /// </summary>
+        public static bool WearTool(BotContext c, IList<string> tools)
+        {
+            if (tools.Count == 0 || c.See.Worn.Any(slot => tools.Contains(slot.Name) && Usable(slot))) return true;
+            ItemSlot? best = Carried(c).Where(slot => tools.Contains(slot.Name) && Usable(slot)).OrderByDescending(slot => tools.IndexOf(slot.Name)).FirstOrDefault();
+            if (best == null || !MaySwap(c)) return false;
+            ItemSlot? weapon = c.See.Worn.FirstOrDefault(IsWeapon);
+            if (weapon != null) c.Memory[WeaponKey] = weapon.Name;
+            Swap(c, best);
+            return false;
+        }
+
+        /// <summary>
+        /// Before a fight: when a gathering tool is in the weapon hand, takes the weapon back (the one the tool replaced, else
+        /// the strongest carried). True when the hand already holds a weapon or nothing needs changing; the fight goes on
+        /// either way (a tool swings as an axe).
+        /// </summary>
+        public static bool WearWeapon(BotContext c)
+        {
+            if (!c.See.Worn.Any(slot => IsTool(c, slot))) return true;
+            string remembered = c.Memory.TryGetValue(WeaponKey, out object? name) ? name as string ?? "" : "";
+            ItemSlot? weapon = Carried(c).Where(slot => IsWeapon(slot) && Usable(slot))
+                .OrderByDescending(slot => slot.Name == remembered ? 1 : 0).ThenByDescending(slot => slot.Number("AddAT")).FirstOrDefault();
+            if (weapon == null) return true;
+            if (MaySwap(c)) Swap(c, weapon);
+            return false;
+        }
+
+        private static bool MaySwap(BotContext c)
+            => !(c.Memory.TryGetValue(SwapAtKey, out object? at) && at is double last && c.Time - last < SwapPause);
+
+        private static void Swap(BotContext c, ItemSlot slot)
+        {
+            c.Memory[SwapAtKey] = c.Time;
+            c.Client.Command(TextCommands.Select(slot.View, RightClick, slot.Index));
+        }
+    }
+}

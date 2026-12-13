@@ -1,0 +1,494 @@
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol;
+using VoyageCentury.Core.Protocol.Packets;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>
+/// Ship against ship: broadsides at player ships, ramming (special skill US_BUMP, needs a ram) and grappling/boarding
+/// (US_HOOK, needs a grappling hook). The official 2007 guide (voyagecenturyonline.com/battle.php): sea battle is cannon,
+/// grappling and ramming battle, each with its special skill; ramming damage depends on the ship's speed; in a boarding both
+/// sides lose sailors and a ship whose sailors are all down is beaten. Numbers are server rules (Data/PvpRules.cs).
+/// </summary>
+public sealed partial class ClientSession
+{
+    public const string RamGoodsType = "Ram";
+    public const string HookGoodsType = "Hook";
+    public const int RamArmType = 2;
+    public const int HookSlot = 6;
+    private const int RamItemSlot = 2;
+
+    // ---------------------------------------------------------------- fitting rams and hooks
+
+    /// <summary>
+    /// Right-click on a ram or grappling hook in a bag fits it to the ship (the one fitted before goes back to the bag); a
+    /// right-click on the fitted ram or hook in the ship equipment window (view 10, the ram cell and the first assistant cell)
+    /// takes it off again into the bag. 0.70 (IGG Ship Attribute page): the ship's equipment cells are ship armour, the two
+    /// cannons, three assistant cells (grappling iron, mine, kit), the figurehead and the ram; equipment is changed in port.
+    /// </summary>
+    public bool FitShipArm(int view, int index)
+    {
+        if (view == SeaPackets.ShipEquipmentView) return UnfitShipArm(index);
+        if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return false;
+        string type = ItemCatalog.Text(item.Name, "GoodsType");
+        if (type is not (RamGoodsType or HookGoodsType)) return FitSalvagedCannon(view, index, item);
+        if (AtSea)
+        {
+            SystemMessage("Ship equipment can only be fitted in port.");
+            return true;
+        }
+        if (ShipArmRefusal(item.Name, "fit") is { } refusal)
+        {
+            SystemMessage(refusal);
+            return true;
+        }
+        bool ram = type == RamGoodsType;
+        string previous = ram ? Character.ShipRam : Character.ShipHook;
+        if (previous.Length > 0 && ArmWear(ram) > 0 && CarriesCopy(previous))
+        {
+            SystemMessage($"Have the worn {Context.Data.NameOf(previous)} repaired at a shipyard before you take it off.");
+            return true;
+        }
+        int wear = item.Wear;
+        TakeFrom(view, index, 1, "(fitted to the ship)");
+        if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(ram));
+        if (ram) Character.ShipRam = item.Name;
+        else Character.ShipHook = item.Name;
+        SetArmWear(ram, wear);
+        ShowShipArm(ram ? RamItemSlot : HookSlot, item.Name, ram ? RamArmType : ShipArmHook);
+        SystemMessage($"The {Context.Data.NameOf(item.Name)} is fitted to your ship.");
+        Save();
+        return true;
+    }
+
+    public static bool IsShipArm(string name) => ItemCatalog.Text(name, "GoodsType") is RamGoodsType or HookGoodsType;
+
+    /// <summary>
+    /// Takes the ram (cell 2) or the grappling hook / thrower (cell 6) off the ship into the bag, in port only. Its wear goes
+    /// with it onto the copy in the bag, so fitting it again brings back the same durability. A worn one cannot join another
+    /// copy already carried (the stack would mend it): it has to be repaired first.
+    /// </summary>
+    public bool UnfitShipArm(int slot)
+    {
+        if (slot != RamItemSlot && slot != HookSlot) return false;
+        bool ram = slot == RamItemSlot;
+        string fitted = ram ? Character.ShipRam : Character.ShipHook;
+        if (fitted.Length == 0) return true;
+        if (AtSea)
+        {
+            SystemMessage("Ship equipment can only be taken off in port.");
+            return true;
+        }
+        if (!HasRoomFor(fitted))
+        {
+            SystemMessage("Your bag is full.");
+            return true;
+        }
+        if (ArmWear(ram) > 0 && CarriesCopy(fitted))
+        {
+            SystemMessage($"Have the worn {Context.Data.NameOf(fitted)} repaired at a shipyard before you take it off.");
+            return true;
+        }
+        int wear = ArmWear(ram);
+        if (ram) Character.ShipRam = "";
+        else Character.ShipHook = "";
+        SetArmWear(ram, 0);
+        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, slot), "(ship arm taken off)");
+        ReturnArmToBag(fitted, wear);
+        RefreshLoad();
+        SystemMessage($"The {Context.Data.NameOf(fitted)} was taken off your ship and put in your bag.");
+        Save();
+        Log.Info(Tag, $"{Name} takes {fitted} off the ship");
+        return true;
+    }
+
+    /// <summary>
+    /// Why a ram or hook cannot be fitted, or null. The requirement is the item's NeedSkill / NeedSkillLevel (generated:
+    /// Sea Battle at the item's level), falling back to Sea Battle at its Level. 0.70 also ties a level-N ram or hook to the
+    /// Ramming / Grappling stunt at level N (52pk): that is checked when the stunt is used (ShipArmStuntRefusal).
+    /// </summary>
+    private string? ShipArmRefusal(string name, string verb)
+    {
+        string skill = ItemCatalog.Text(name, "NeedSkill");
+        if (skill.Length == 0) skill = "SKILL_SEABATTLE";
+        int needed = ItemCatalog.Number(name, "NeedSkillLevel", ItemCatalog.Number(name, "Level", 1));
+        if (SkillLevel(skill) >= needed) return null;
+        return $"You need {ItemLabel(skill)} level {needed} to {verb} the {Context.Data.NameOf(name)}.";
+    }
+
+    /// <summary>
+    /// Why the fitted ram or hook cannot be used by the Ramming / Grappling stunt of <paramref name="stuntLevel"/>, or null:
+    /// a level-N ram or hook needs the stunt at level N (0.70, 52pk: "levels 1-10 need Ramming 1-10"), and a worn-out one
+    /// (durability 0) does nothing until a shipyard repairs it. The messages keep "no ram fitted" / "no grappling hook" so
+    /// the bots' sea autopilot stops asking for the stunt in this battle.
+    /// </summary>
+    private string? ShipArmStuntRefusal(string name, int stuntLevel, bool ram)
+    {
+        string label = Context.Data.NameOf(name);
+        int level = ItemCatalog.Number(name, "Level", 1);
+        if (stuntLevel < level)
+            return $"The {label} needs the {(ram ? "Ramming" : "Grappling")} stunt at level {level} (yours is level {stuntLevel}).";
+        if (DurabilityMax(name) > 0 && ArmDurability(name, ram) <= 0)
+            return ram
+                ? $"Your ship has no ram fitted that can still ram: the {label} is worn out. Have it repaired at a shipyard."
+                : $"Your ship has no grappling hook fitted that still holds: the {label} is worn out. Have it repaired at a shipyard.";
+        return null;
+    }
+
+    /// <summary>
+    /// Wears the fitted ram or hook by <paramref name="points"/> durability (0.70: a ram loses durability on each successful
+    /// ram, a hook on each boarding; amounts: PvpRules.RamWearPercentOfDamage / HookWearPerBoarding [estimate]). Items without
+    /// DFGMax never wear. At 20 % and at 0 the captain is warned, as for worn gear.
+    /// </summary>
+    private void WearShipArm(bool ram, int points)
+    {
+        string name = ram ? Character.ShipRam : Character.ShipHook;
+        int max = DurabilityMax(name);
+        if (name.Length == 0 || max <= 0 || points <= 0) return;
+        int before = ArmDurability(name, ram);
+        if (before <= 0) return;
+        int after = Math.Max(0, before - points);
+        SetArmWear(ram, max - after);
+        ShowShipArm(ram ? RamItemSlot : HookSlot, name, ram ? RamArmType : ShipArmHook);
+        int alert = max * Yard.Rules.WearAlertPercent / 100;
+        if (after == 0)
+            SystemMessage($"Your {Context.Data.NameOf(name)} is worn out. Have it repaired at a shipyard.", SystemMessageKind.Prompt);
+        else if (before > alert && after <= alert)
+            SystemMessage($"Your {Context.Data.NameOf(name)} is badly worn. Have it repaired at a shipyard soon.", SystemMessageKind.Prompt);
+    }
+
+    /// <summary>Durability points the fitted ram and hook have lost (the shipyard repairs them with the hull).</summary>
+    public int ShipArmWear
+        => (Character.ShipRam.Length > 0 && DurabilityMax(Character.ShipRam) > 0 ? DurabilityMax(Character.ShipRam) - ArmDurability(Character.ShipRam, true) : 0)
+           + (Character.ShipHook.Length > 0 && DurabilityMax(Character.ShipHook) > 0 ? DurabilityMax(Character.ShipHook) - ArmDurability(Character.ShipHook, false) : 0);
+
+    private int ArmWear(bool ram) => ram ? Character.ShipRamWear : Character.ShipHookWear;
+
+    /// <summary>DFG of the fitted ram (true) or hook (false).</summary>
+    public int ShipArmDurability(bool ram) => ArmDurability(ram ? Character.ShipRam : Character.ShipHook, ram);
+
+    private void SetArmWear(bool ram, int wear)
+    {
+        if (ram) Character.ShipRamWear = Math.Max(0, wear);
+        else Character.ShipHookWear = Math.Max(0, wear);
+    }
+
+    /// <summary>DFG of the fitted ram or hook (0 for one without durability).</summary>
+    private int ArmDurability(string name, bool ram)
+    {
+        int max = DurabilityMax(name);
+        return max <= 0 ? 0 : Math.Clamp(max - ArmWear(ram), 0, max);
+    }
+
+    private bool CarriesCopy(string name)
+        => Items.Values.Concat(Bags.Values.SelectMany(bag => bag.Values)).Any(stack => stack.Name == name);
+
+    /// <summary>An unfitted ram or hook back to the bag, keeping its wear on the copy (callers make sure none is carried yet
+    /// when it is worn, so the copy stands alone).</summary>
+    private void ReturnArmToBag(string name, int wear)
+    {
+        ReceiveIntoBag(name, Context.Data.PhotoOf(name), 1, "(unfitted from the ship)");
+        if (wear <= 0) return;
+        ItemStack? copy = Items.Values.Concat(Bags.Values.SelectMany(bag => bag.Values)).FirstOrDefault(stack => stack.Name == name && stack.Amount == 1);
+        if (copy != null) copy.Wear = wear;
+    }
+
+    /// <summary>Restores the fitted ram and hook to full durability (paid with the shipyard's hull repair).</summary>
+    private void RepairShipArms()
+    {
+        Character.ShipRamWear = 0;
+        Character.ShipHookWear = 0;
+        SendShipArms();
+    }
+
+    /// <summary>Rams and grappling hooks the shipyard boss being talked to sells (view 18 of his shop).</summary>
+    private IEnumerable<string> ShipArmsSoldHere()
+        => Context.Data.Npcs.TryGetValue(TalkingTo, out NpcDefinition? npc) && npc.Shop != null
+            ? npc.Shop.Values.SelectMany(list => list).Where(IsShipArm).Distinct()
+            : [];
+
+    /// <summary>The shipyard sells and fits a ram or hook in one go (the old one goes back to the bag).</summary>
+    private void BuyShipArm(string name)
+    {
+        if (ShipArmRefusal(name, "use") is { } refusal)
+        {
+            SystemMessage(refusal);
+            return;
+        }
+        if (!PayShipyard(Context.Data.PriceOf(name))) return;
+        bool ram = ItemCatalog.Text(name, "GoodsType") == RamGoodsType;
+        string previous = ram ? Character.ShipRam : Character.ShipHook;
+        // The new one is at full durability; the old one goes to the bag with its wear (repaired first if a copy is carried).
+        if (previous.Length > 0 && ArmWear(ram) > 0 && CarriesCopy(previous)) SetArmWear(ram, 0);
+        if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(ram));
+        if (ram) Character.ShipRam = name;
+        else Character.ShipHook = name;
+        SetArmWear(ram, 0);
+        ShowShipArm(ram ? RamItemSlot : HookSlot, name, ram ? RamArmType : ShipArmHook);
+        SystemMessage($"The shipyard fits the {Context.Data.NameOf(name)} to your ship.");
+        Save();
+        Log.Info(Tag, $"{Name} buys and fits {name}");
+    }
+
+    private void ShowShipArm(int slot, string name, int armType)
+    {
+        if (name.Length == 0) return;
+        var item = new PropertyBag
+        {
+            ["Name"] = name,
+            ["Index"] = slot,
+            ["Amount"] = 1,
+            ["Photo"] = Context.Data.PhotoOf(name),
+            ["Kind"] = 0,
+            ["ItemType"] = SeaPackets.ItemTypeShipEquipment,
+            ["ShipArmType"] = armType,
+        };
+        ItemCatalog.Extend(item, name);
+        int max = DurabilityMax(name);
+        if (max > 0)
+        {
+            int now = ArmDurability(name, slot == RamItemSlot);
+            item["DFG"] = now;
+            item["DFGMax"] = max;
+            item["DFGAlert"] = 100 * now <= max * Yard.Rules.WearAlertPercent ? 1 : 0;
+        }
+        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, slot, SeaPackets.Known(item)), "(ship arm)");
+    }
+
+    private void SendShipArms()
+    {
+        ShowShipArm(RamItemSlot, Character.ShipRam, RamArmType);
+        ShowShipArm(HookSlot, Character.ShipHook, ShipArmHook);
+    }
+
+    // ---------------------------------------------------------------- broadsides at players
+
+    private (float X, float Z)? SeaTargetPosition(int objectId, out SeaNpcState? npc, out ClientSession? player)
+    {
+        npc = Sea.Find(objectId, Scene);
+        player = null;
+        if (npc is { Dead: false, Gone: false }) return npc.Position;
+        npc = null;
+        player = Context.World.Sessions.FirstOrDefault(other => other.ObjectId == objectId && other.Scene == Scene && other.AtSea && other.InWorld && other != this);
+        if (player?.Mover == null || player.SeaSunk) return null;
+        return player.Mover.Now();
+    }
+
+    private void FirePlayerBroadside(ClientSession target)
+    {
+        EnsureShipState();
+        if (Mover == null || target.Mover == null || SeaSunk) return;
+        SeaTarget = target.ObjectId;
+        ShipRules rules = Sea.Data.Rules;
+        (float x, float z) = Mover.Now();
+        (float tx, float tz) = target.Mover.Now();
+        float distance = SeaDistance(x, z, tx, tz);
+        double relative = RelativeBearing(Mover.HeadingNow(), tx - x, tz - z);
+        int side = relative >= 0 ? 1 : 0;
+        long now = SeaWorld.Now;
+        if (now < _seaReadyAt[side] || !GunsManned() || FiringEndsFullSpeed()) return;
+        CannonDefinition cannon = ShipCannon;
+        int cannons = side == 0 ? Character.CannonsLeft : Character.CannonsRight;
+        string ammunitionName = side == 0 ? Character.AmmunitionLeft : Character.AmmunitionRight;
+        int stock = Character.Ammunition!.GetValueOrDefault(ammunitionName);
+        if (cannons <= 0)
+        {
+            if ((side == 0 ? Character.CannonsRight : Character.CannonsLeft) <= 0)
+            {
+                SeaNotice("Your ship carries no cannons. The shipyard sells and mounts them.");
+                return;
+            }
+            BringBatteryToBear(1 - side, x, z, tx, tz);
+            SeaNotice($"Your {(side == 0 ? "port" : "starboard")} battery is empty: turning to bring the {(side == 0 ? "starboard" : "port")} guns to bear.");
+            return;
+        }
+        if (stock <= 0) { SeaNotice("You are out of cannonballs."); return; }
+        if (distance >= CannonRange(cannon)) { SeaNotice("The target is out of range."); return; }
+        if (!Sea.CannonPathClear(Scene, x, z, tx, tz, cannon)) { SeaNotice("Land is in the way of your guns."); return; }
+        if (!CombatRules.InFiringArc(relative, side, CannonFireAngle(cannon), rules.FireArcSlackDegrees))
+        {
+            SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "port" : "starboard")} battery.");
+            return;
+        }
+        AmmunitionDefinition ammunition = Sea.Data.FindAmmunition(ammunitionName) ?? Sea.Data.DefaultAmmunition;
+        int balls = Math.Min(cannons, stock);
+        int chance = CombatRules.CannonHitPercent(CannonAccuracy(rules), target.BuffEffect("ShipDodgePercent"));
+        int hits = CombatRules.SeaHits(balls, chance);
+        VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, 0, 0, SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100);
+        int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000);
+        _seaReadyAt[side] = now + reload;
+        Character.Ammunition![ammunitionName] = stock - balls;
+        RefreshAmmunition(ammunitionName);
+        float scatter = rules.BroadsideScatter;
+        int seed = Random.Shared.Next(1, 30000);
+        Send(SeaPackets.Broadside(ProtocolConstants.SelfObjectId, target.ObjectId, side, ammunition.ShellType, balls, tx, tz, scatter, cannon.BallSpeed, seed), "(broadside)");
+        ToOthers(SeaPackets.Broadside(ObjectId, target.ObjectId, side, ammunition.ShellType, balls, tx, tz, scatter, cannon.BallSpeed, seed), $"({Name} fires a broadside)");
+        Send(SeaPackets.CannonReload(side, reload), "(reload)");
+        target.MarkAttacked();
+        target.NoticeSeaAttacker(this);
+        Log.Debug(Tag, $"{Name} fires {balls} x {ammunitionName} at {target.Name}: {hits} hit(s)");
+        int scene = Scene;
+        Sea.Later(Sea.FlightSeconds(cannon, distance), () =>
+        {
+            if (!target.InWorld || target.Scene != scene || !target.AtSea || target.SeaSunk) return;
+            int counted = Math.Min(damage.Hull, target.ShipHull) + Math.Min(damage.Sail, target.ShipSail);
+            if (InWorld && hits > 0) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
+            target.TakeShipDamage(this, ammunition.ShellType, balls, hits, damage.Hull, damage.Sail, damage.Sailors, x, z);
+            if (hits > 0 && target.InWorld && target.AtSea && !target.SeaSunk) AmmunitionAccidents(ammunition, null, target);
+        });
+    }
+
+    private void NoticeSeaAttacker(ClientSession attacker)
+    {
+        long now = Environment.TickCount64;
+        if (now - _pvpNoticeAt < 10000) return;
+        _pvpNoticeAt = now;
+        SystemMessage($"{attacker.Name} attacks your ship!", SystemMessageKind.System);
+    }
+
+    /// <summary>Damage from another player's ship; sinking counts as a kill by that player.</summary>
+    public void TakeShipDamage(ClientSession attacker, int shellType, int balls, int hits, int hull, int sail, int sailors, float fromX, float fromZ)
+    {
+        if (!AtSea || SeaSunk) return;
+        string text = hits > 0 ? $"-{hull}" : "Miss";
+        if (balls > 0)
+        {
+            float fraction = SeaPackets.HitChance(hits, balls);
+            Send(SeaPackets.Volley(ProtocolConstants.SelfObjectId, shellType, balls, fraction, fromX, fromZ, text), "(volley lands)");
+            ToOthersHit(SeaPackets.Volley(ObjectId, shellType, balls, fraction, fromX, fromZ, text), SeaPackets.Volley(ObjectId, shellType, balls, fraction, fromX, fromZ), attacker, $"(volley lands on {Name})");
+        }
+        if (hits <= 0) return;
+        ArenaDirectory.Of(Context).Damage(attacker, this, hull + sail + sailors);
+        if (!HarmShip(hull, sail, sailors, boarding: false)) return;
+        if (ArenaDirectory.Of(Context).KnockOut(attacker, this)) return;
+        attacker.OnPlayerKilled(this, atSea: true);
+        Character.PlayerDeaths++;
+        LoseShip($"ship of {attacker.Name}");
+    }
+
+    // ---------------------------------------------------------------- ramming and grappling
+
+    private bool RamStunt(int level)
+    {
+        if (Mover == null) return false;
+        if (SeaTargetPosition(SeaTarget, out SeaNpcState? npc, out ClientSession? player) is not { } at)
+        {
+            SystemMessage("Ramming needs a target: attack a ship first.");
+            return false;
+        }
+        if (player != null && !MayAttackPlayer(player, out string reason))
+        {
+            if (reason.Length > 0) SystemMessage(reason, SystemMessageKind.Prompt);
+            return false;
+        }
+        if (ShipArmStuntRefusal(Character.ShipRam, level, ram: true) is { } worn)
+        {
+            SystemMessage(worn);
+            return false;
+        }
+        (float x, float z) = Mover.Now();
+        float distance = SeaDistance(x, z, at.X, at.Z);
+        if (distance > Pvp.RamReach)
+        {
+            SystemMessage($"You are too far away to ram ({distance:F0} units; ramming reaches {Pvp.RamReach:F0}).");
+            return false;
+        }
+        if (HelmHeld)
+        {
+            SystemMessage("Your crew is still at the last manoeuvre.");
+            return false;
+        }
+        // the ship charges and strikes when the hulls meet (ClientSession.SeaRam.cs)
+        StartRamCharge(level, npc, player);
+        return true;
+    }
+
+    private bool GrappleStunt(int level)
+    {
+        if (Mover == null) return false;
+        // A Greek Fire / Smoke Thrower in the grappling slot throws instead of boarding (ClientSession.SeaWeapons.cs).
+        if (FittedThrower is { } thrower) return ThrowerStunt(thrower);
+        if (SeaTargetPosition(SeaTarget, out SeaNpcState? npc, out ClientSession? player) is not { } at)
+        {
+            SystemMessage("Grappling needs a target: attack a ship first.");
+            return false;
+        }
+        if (player != null && !MayAttackPlayer(player, out string reason))
+        {
+            if (reason.Length > 0) SystemMessage(reason, SystemMessageKind.Prompt);
+            return false;
+        }
+        if (ShipArmStuntRefusal(Character.ShipHook, level, ram: false) is { } worn)
+        {
+            SystemMessage(worn);
+            return false;
+        }
+        (float x, float z) = Mover.Now();
+        float distance = SeaDistance(x, z, at.X, at.Z);
+        // Lengthens Pothook (route passive): +N % reach.
+        float reach = Math.Max(Pvp.GrappleReach, ItemCatalog.Number(Character.ShipHook, "GrappleRange", 0)) * (100f + (float)RouteValue("WORK_USKILL_GGZY")) / 100f;
+        if (distance > reach)
+        {
+            SystemMessage($"The grappling hook cannot reach ({distance:F0} units; it reaches {reach:F0}).");
+            return false;
+        }
+        if (Character.Sailors <= 0)
+        {
+            SystemMessage("You have no healthy sailors to board with.");
+            return false;
+        }
+        if (HelmHeld)
+        {
+            SystemMessage("Your crew is still at the last manoeuvre.");
+            return false;
+        }
+        string enemy = npc != null ? npc.Definition.Name : player!.ShipName;
+        SystemMessage($"Grappling hooks fly: you board the {enemy}!", SystemMessageKind.System);
+        // the boarding fight in which Urgent Repair may be used, on both ships (ClientSession.ProfessionStunts)
+        MarkBoardingFight();
+        player?.MarkBoardingFight();
+        // the ships are hauled together first; the crews fight once they lie alongside (ClientSession.SeaRam.cs)
+        StartGrapple(level, npc, player, enemy);
+        return true;
+    }
+
+    /// <summary>The boarding fight once the grappled ships lie alongside: rounds in which both crews lose sailors.</summary>
+    private void Board(int level, SeaNpcState? npc, ClientSession? player, string enemy, float x, float z)
+    {
+        int mine = Character.Sailors, theirs = npc != null ? npc.Sailors : player!.Character.Sailors;
+        // Raid (+N % attack) and Tough Defense (-N % losses) of both captains [route passives].
+        double myPower = (100 + 5 * SkillLevel("SKILL_SEABATTLE") + 10 * level) * BoardingAttackPercent / 100.0;
+        double theirPower = npc != null ? 100 + 10 * npc.Definition.Level : (100 + 5 * player!.SkillLevel("SKILL_SEABATTLE")) * player.BoardingAttackPercent / 100.0;
+        int theirTaken = player?.BoardingTakenPercent ?? 100;
+        int lostMine = 0, lostTheirs = 0;
+        for (int round = 0; round < Math.Max(1, Pvp.BoardingRounds) && mine > 0 && theirs > 0; round++)
+        {
+            int hitThem = Math.Max(1, (int)Math.Round(mine * myPower / 100.0 * (0.15 + Random.Shared.NextDouble() * 0.15) * theirTaken / 100.0));
+            int hitMe = Math.Max(0, (int)Math.Round(theirs * theirPower / 100.0 * (0.10 + Random.Shared.NextDouble() * 0.15) * BoardingTakenPercent / 100.0));
+            hitThem = Math.Min(hitThem, theirs);
+            hitMe = Math.Min(hitMe, mine);
+            theirs -= hitThem;
+            mine -= hitMe;
+            lostTheirs += hitThem;
+            lostMine += hitMe;
+        }
+        if (lostMine > 0) SetSailors(Character.Sailors - lostMine, Character.SailorsWounded + lostMine);
+        WearShipArm(ram: false, Pvp.HookWearPerBoarding);
+        GainSkillExperience("SKILL_SEABATTLE", (long)(lostTheirs * 20 + 50) * Rule.Skills.SeaBattleExperiencePerDamage);
+        SystemMessage($"Boarding: {lostTheirs} of their sailors down, {lostMine} of yours wounded{(theirs <= 0 ? ". The enemy crew is beaten!" : "; the grapple breaks.")}");
+        Log.Info(Tag, $"{Name} boards {enemy}: they lose {lostTheirs}, we lose {lostMine}{(theirs <= 0 ? " (captured)" : "")}");
+        if (npc != null)
+        {
+            Sea.Provoke(npc, this);
+            ApplySeaNpcDamage(npc, theirs <= 0 ? npc.Hull : 0, 0, lostTheirs);
+        }
+        else
+        {
+            player!.MarkAttacked();
+            player.SystemMessage($"{Name} boards your ship! {lostTheirs} of your sailors are wounded.", SystemMessageKind.System);
+            player.TakeShipDamage(this, 0, 0, 1, theirs <= 0 ? player.ShipHull : 0, 0, lostTheirs, x, z);
+        }
+    }
+}

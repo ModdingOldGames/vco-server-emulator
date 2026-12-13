@@ -1,0 +1,31 @@
+{
+  "Note": "Written by tools/analysis/land_monster_hp_fit.py --write; see docs/content-sources.md 'Land monster HP fit'. Do not edit by hand.",
+  "Model": "HP = exp(Intercept + AttackExp*ln(min(Atk,AttackMax)) + DefenceExp*ln(min(Def,DefenceMax)+1)), not below 20+8Atk+4Def; bosses x BossFactor; 0.70 Stats070 monsters x Family070 instead",
+  "Intercept": 2.4221,
+  "AttackExp": 0.5429,
+  "DefenceExp": 0.6916,
+  "BossFactor": 2.192,
+  "Family070": {
+    "Normal": 8.612,
+    "Elite": 15.935,
+    "Boss": 29.488
+  },
+  "FitRange": {
+    "AttackMin": 45,
+    "AttackMax": 873,
+    "DefenceMin": 9,
+    "DefenceMax": 369
+  },
+  "Terms": {
+    "CaptainIntercept": 1.9992,
+    "BattlefieldOffset": 0.8457,
+    "WorldBossOffset": 1.2079
+  },
+  "Points": 22,
+  "RmseLn": 0.1126,
+  "MedianPercent": 7.1,
+  "MaxPercent": 27.0,
+  "LooRmseLn": 0.1764,
+  "LooMedianPercent": 9.5,
+  "LooMaxPercent": 67.7
+}

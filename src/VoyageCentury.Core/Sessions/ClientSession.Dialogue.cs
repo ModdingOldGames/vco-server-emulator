@@ -9,19 +9,52 @@ public sealed partial class ClientSession
 {
     private const int BankStep = 100;
 
+    /// <summary>
+    /// Closes the NPC menu the client has open: the CloseMenu script closes the dialogue window and the windows opened from it,
+    /// and the shop, warehouse and shipyard shelves are deleted (as the C++ reference does). Sent when another NPC is
+    /// talked to, on Goodbye and before every scene change, so no menu, shop or stale shelf survives into the next one.
+    /// </summary>
+    public void CloseMenu()
+    {
+        bool open = TalkingTo != 0 || ShopOpen || WarehouseOpen || ShipyardOpen;
+        TalkingTo = 0;
+        if (!open || !InWorld) return;
+        Send(ChatPackets.CloseMenu(), "(close menu)");
+        CloseShop();
+        CloseWarehouse();
+        CloseShipyard();
+    }
+
     public void Talk(NpcDefinition npc)
     {
+        if (!Events.Visible(npc)) return;
+        CloseMenu();
         if (npc.Shop?.ContainsKey(ViewId.Shipyard) == true && OpenShipyardMenu(npc.Id)) return;
         TalkingTo = npc.Id;
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, npc.Greeting) };
+        foreach (NpcOption extra in npc.Extra) entries.Add((DialogueEntry.Option, extra.Option, extra.Text));
+        // identifiers (tavern keepers, adventurer alliance masters) authenticate discovery records (ClientSession.Discovery)
+        if (IsIdentifier(npc)) entries.Add((DialogueEntry.Option, AuthenticateDiscoveriesOption, "Authenticate discovery records"));
+        // 0.70 Dockers keep the docked ships (gnnpc001.ini -40001 "Dock"); the shipyard's fleet menu opens the same dock
+        if (npc.Options.Any(option => option.Action == DialogueAction.Sail)) entries.Add((DialogueEntry.Option, FleetOption.DockerDock, "Dock"));
         if (npc.Options.Count == 0) entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         foreach (DialogueOption option in npc.Options)
+        {
+            // bankers (and warehouse keepers) also open the account's shared storage, offered before the farewell
+            if (option.Action == DialogueAction.Bye && npc.Options.Any(o => o.Action is DialogueAction.Bank or DialogueAction.Warehouse))
+                entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, "Shared storage (all your characters)"));
             entries.Add((DialogueEntry.Option, (int)option.Action, option.Text));
+        }
         Send(ChatPackets.NpcDialogue(npc.Id, entries), "(npc dialogue)");
     }
 
     public void ChooseOption(int target, DialogueAction action)
     {
+        if ((int)action == AuthenticateDiscoveriesOption)
+        {
+            if (Context.Data.Npcs.TryGetValue(target, out NpcDefinition? identifier) && IsIdentifier(identifier)) Authenticate();
+            return;
+        }
         if (HandleProgressOption(target, (int)action)) return;
         if (ChooseShipyardOption(target, (int)action)) return;
         if (HandleFleetOption(target, (int)action)) return;
@@ -37,6 +70,9 @@ public sealed partial class ClientSession
                 break;
             case DialogueAction.Warehouse:
                 OpenWarehouse(target);
+                break;
+            case DialogueAction.SharedStorage:
+                OpenWarehouse(target, shared: true);
                 break;
             case DialogueAction.WarehouseExpand:
                 ExpandWarehouse();
@@ -73,6 +109,9 @@ public sealed partial class ClientSession
             case DialogueAction.Sail:
                 SailOff();
                 break;
+            case DialogueAction.Bye:
+                CloseMenu();
+                break;
             default:
                 CloseShop();
                 CloseWarehouse();
@@ -81,22 +120,28 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>The faction whose titles this city's official grants (rules.json Nobility.FactionGroups, by scene group).</summary>
+    private string NobilityFaction()
+        => Rule.Nobility.FactionGroups.FirstOrDefault(pair => pair.Value.Contains(Scene / 1000)).Key ?? "European";
+
     public void ShowNobility(int target)
     {
         NobilityRules rules = Rule.Nobility;
         int next = Character.Rank + 1;
-        string held = Character.Rank > 0 && Character.Rank <= rules.Titles.Count ? rules.Titles[Character.Rank - 1] : "Commoner";
+        string faction = NobilityFaction();
+        string held = Character.Rank > 0 && Character.Rank <= rules.Titles.Count ? rules.Title(Character.Rank, faction) : "Commoner";
         var entries = new List<(DialogueEntry, int, string)>();
         if (next > rules.Titles.Count)
         {
-            entries.Add((DialogueEntry.Text, 0, $"You are a {held}. There is no higher title in the realm."));
+            // NpcMenuStr NpcTxt00000137 (0.70)
+            entries.Add((DialogueEntry.Text, 0, $"You are a {held}. There is no other higher-Level Title that you can apply for now."));
         }
         else
         {
             entries.Add((DialogueEntry.Text, 0, $"You are a {held} with {Character.Reputation} reputation and {Character.Amity} amity. "
-                + $"The title of {rules.Titles[next - 1]} asks for {rules.Reputation(next)} reputation"
+                + $"The title of {rules.Title(next, faction)} asks for {rules.Reputation(next)} reputation"
                 + (rules.RequireAmity ? $", {rules.Amity(next)} amity" : "") + $" and a fee of {rules.Fee(next)} silver coins."));
-            entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {rules.Titles[next - 1]}"));
+            entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {rules.Title(next, faction)}"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         Send(ChatPackets.NpcDialogue(target, entries), "(nobility dialogue)");
@@ -119,13 +164,16 @@ public sealed partial class ClientSession
         }
         if (Money < rules.Fee(next))
         {
-            SystemMessage($"The application costs {rules.Fee(next)} silver coins.");
+            // NpcMenuStr NpcTxt00000139 (0.70)
+            SystemMessage($"I cannot promote you if you don't have enough money to pay for the title application ({rules.Fee(next)} silver coins).");
             return;
         }
         SetMoney(Money - rules.Fee(next));
         Character.Rank = next;
         SetProperty("Rank", next, visibleToOthers: true);
-        GrantTitle(rules.Titles[next - 1]);
+        GrantTitle(rules.Title(next, NobilityFaction()));
+        // NpcMenuStr NpcTxt00000138 (0.70): where the new title is chosen
+        SystemMessage("Congratulations on your new Title! You can select your new title from the Society tab on your character screen.", SystemMessageKind.Upgrade);
         Save();
         Log.Info(Tag, $"{Name} is raised to noble rank {next}");
     }

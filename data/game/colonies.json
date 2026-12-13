@@ -1,0 +1,436 @@
+{
+  "$comment": "Guild colonies (0.70 City-Building System). Sources: IGG 'To Build the Port', 'Leveling Rules', 'City-Building System Rules' (vc.igg.com, Apr 2008, via web.archive.org 2012) [high]: quests 145-150 and the Cornerstone, guild level 5, one port per guild, 33 sites by area, the four styles, levels 1-10 with guild funds, timber/ore/gem/special-ore/cold-ingot/eaglewood amounts, cooling times and development indices. Item keys: the client's stuffmap.ini ConsResMetal/ConsResWood/ConsHighResMetal/CJ002185/CJ002186 (colony construction resources) and namelist (Sapphire/Olivine/Obsidian) [high]. [server]: style -> scene group and main index, stage scenes per level (StageLevels), site names, SilverPerIndexPoint (how indices grow is not documented).",
+  "GuildLevel": 5,
+  "Cornerstone": "propDJ3150",
+  "Quest": 150,
+  "SilverPerIndexPoint": 1000,
+  "StageLevels": [
+    0,
+    1,
+    4,
+    7
+  ],
+  "Styles": [
+    {
+      "Id": 1,
+      "Name": "Village",
+      "Index": "Collection",
+      "Scenes": [
+        1701001,
+        1701002,
+        1701003,
+        1701004
+      ],
+      "Description": "Looks forward to the fun and farmland and enjoying the beautiful natural scenery (IGG) [high]; scene group 1701 and Collection index [server]"
+    },
+    {
+      "Id": 2,
+      "Name": "Industrial Town",
+      "Index": "Industry",
+      "Scenes": [
+        1702001,
+        1702002,
+        1702003,
+        1702004
+      ],
+      "Description": "Industrial factories are everywhere (IGG) [high]; scene group 1702 [server]"
+    },
+    {
+      "Id": 3,
+      "Name": "Military Port",
+      "Index": "Military",
+      "Scenes": [
+        1703001,
+        1703002,
+        1703003,
+        1703004
+      ],
+      "Description": "Military Port (IGG) [high]; scene group 1703 [server]"
+    },
+    {
+      "Id": 4,
+      "Name": "Pirate City",
+      "Index": "Commerce",
+      "Scenes": [
+        1704001,
+        1704002,
+        1704003,
+        1704004
+      ],
+      "Description": "Freedom, and enjoying life. Drinking and dancing day and night (IGG) [high]; scene group 1704 (the island set, loading picture zming05) [server]"
+    }
+  ],
+  "Sites": [
+    {
+      "Id": 1,
+      "Area": "Black Sea",
+      "Name": "Black Sea colony site 1"
+    },
+    {
+      "Id": 2,
+      "Area": "Black Sea",
+      "Name": "Black Sea colony site 2"
+    },
+    {
+      "Id": 3,
+      "Area": "Black Sea",
+      "Name": "Black Sea colony site 3"
+    },
+    {
+      "Id": 4,
+      "Area": "Black Sea",
+      "Name": "Black Sea colony site 4"
+    },
+    {
+      "Id": 5,
+      "Area": "Black Sea",
+      "Name": "Black Sea colony site 5"
+    },
+    {
+      "Id": 6,
+      "Area": "Black Sea",
+      "Name": "Black Sea colony site 6"
+    },
+    {
+      "Id": 7,
+      "Area": "North Sea",
+      "Name": "North Sea colony site 1"
+    },
+    {
+      "Id": 8,
+      "Area": "North Sea",
+      "Name": "North Sea colony site 2"
+    },
+    {
+      "Id": 9,
+      "Area": "North Sea",
+      "Name": "North Sea colony site 3"
+    },
+    {
+      "Id": 10,
+      "Area": "North Atlantic",
+      "Name": "North Atlantic colony site 1"
+    },
+    {
+      "Id": 11,
+      "Area": "North Atlantic",
+      "Name": "North Atlantic colony site 2"
+    },
+    {
+      "Id": 12,
+      "Area": "North Atlantic",
+      "Name": "North Atlantic colony site 3"
+    },
+    {
+      "Id": 13,
+      "Area": "North Atlantic",
+      "Name": "North Atlantic colony site 4"
+    },
+    {
+      "Id": 14,
+      "Area": "North Atlantic",
+      "Name": "North Atlantic colony site 5"
+    },
+    {
+      "Id": 15,
+      "Area": "North Atlantic",
+      "Name": "North Atlantic colony site 6"
+    },
+    {
+      "Id": 16,
+      "Area": "South Atlantic",
+      "Name": "South Atlantic colony site 1"
+    },
+    {
+      "Id": 17,
+      "Area": "South Atlantic",
+      "Name": "South Atlantic colony site 2"
+    },
+    {
+      "Id": 18,
+      "Area": "South Atlantic",
+      "Name": "South Atlantic colony site 3"
+    },
+    {
+      "Id": 19,
+      "Area": "South Atlantic",
+      "Name": "South Atlantic colony site 4"
+    },
+    {
+      "Id": 20,
+      "Area": "South Atlantic",
+      "Name": "South Atlantic colony site 5"
+    },
+    {
+      "Id": 21,
+      "Area": "South Atlantic",
+      "Name": "South Atlantic colony site 6"
+    },
+    {
+      "Id": 22,
+      "Area": "East Atlantic",
+      "Name": "East Atlantic colony site 1"
+    },
+    {
+      "Id": 23,
+      "Area": "East Atlantic",
+      "Name": "East Atlantic colony site 2"
+    },
+    {
+      "Id": 24,
+      "Area": "Asia Pacific",
+      "Name": "Asia Pacific colony site 1"
+    },
+    {
+      "Id": 25,
+      "Area": "Asia Pacific",
+      "Name": "Asia Pacific colony site 2"
+    },
+    {
+      "Id": 26,
+      "Area": "Asia Pacific",
+      "Name": "Asia Pacific colony site 3"
+    },
+    {
+      "Id": 27,
+      "Area": "Asia Pacific",
+      "Name": "Asia Pacific colony site 4"
+    },
+    {
+      "Id": 28,
+      "Area": "India Pacific",
+      "Name": "India Pacific colony site 1"
+    },
+    {
+      "Id": 29,
+      "Area": "India Pacific",
+      "Name": "India Pacific colony site 2"
+    },
+    {
+      "Id": 30,
+      "Area": "India Pacific",
+      "Name": "India Pacific colony site 3"
+    },
+    {
+      "Id": 31,
+      "Area": "India Pacific",
+      "Name": "India Pacific colony site 4"
+    },
+    {
+      "Id": 32,
+      "Area": "Australia Pacific",
+      "Name": "Australia Pacific colony site 1"
+    },
+    {
+      "Id": 33,
+      "Area": "Australia Pacific",
+      "Name": "Australia Pacific colony site 2"
+    }
+  ],
+  "Levels": [
+    {
+      "Level": 1,
+      "Fund": 2000000,
+      "CoolingMinutes": 30,
+      "MainIndex": 10,
+      "OtherIndex": 2,
+      "Materials": {
+        "IDName00003846": 100,
+        "IDName00003823": 100,
+        "IDName00003847": 100,
+        "IDName00003824": 100,
+        "IDName00003848": 100,
+        "IDName00003825": 100,
+        "IDName_CJ002053": 10,
+        "IDName_CJ002054": 10,
+        "IDName_CJ002055": 10
+      }
+    },
+    {
+      "Level": 2,
+      "Fund": 4000000,
+      "CoolingMinutes": 120,
+      "MainIndex": 44,
+      "OtherIndex": 11,
+      "Materials": {
+        "IDName00003847": 200,
+        "IDName00003824": 200,
+        "IDName00003848": 200,
+        "IDName00003825": 200,
+        "IDName00003849": 200,
+        "IDName00003826": 200,
+        "IDName_CJ002053": 20,
+        "IDName_CJ002054": 20,
+        "IDName_CJ002055": 20,
+        "CJ002243": 10
+      }
+    },
+    {
+      "Level": 3,
+      "Fund": 8000000,
+      "CoolingMinutes": 480,
+      "MainIndex": 184,
+      "OtherIndex": 46,
+      "Materials": {
+        "IDName00003848": 300,
+        "IDName00003825": 300,
+        "IDName00003849": 300,
+        "IDName00003826": 300,
+        "IDName00003850": 300,
+        "IDName00003827": 300,
+        "IDName_CJ002053": 30,
+        "IDName_CJ002054": 30,
+        "IDName_CJ002055": 30,
+        "CJ002244": 15
+      }
+    },
+    {
+      "Level": 4,
+      "Fund": 16000000,
+      "CoolingMinutes": 4320,
+      "MainIndex": 748,
+      "OtherIndex": 187,
+      "Materials": {
+        "IDName00003849": 400,
+        "IDName00003826": 400,
+        "IDName00003850": 400,
+        "IDName00003827": 400,
+        "IDName00003851": 400,
+        "IDName00003828": 400,
+        "IDName_CJ002053": 40,
+        "IDName_CJ002054": 40,
+        "IDName_CJ002055": 40,
+        "CJ002244": 20,
+        "CJ002191": 50,
+        "CJ002201": 50
+      }
+    },
+    {
+      "Level": 5,
+      "Fund": 32000000,
+      "CoolingMinutes": 5400,
+      "MainIndex": 3008,
+      "OtherIndex": 752,
+      "Materials": {
+        "IDName00003850": 500,
+        "IDName00003827": 500,
+        "IDName00003851": 500,
+        "IDName00003828": 500,
+        "IDName00003852": 500,
+        "IDName00003830": 500,
+        "IDName_CJ002053": 50,
+        "IDName_CJ002054": 50,
+        "IDName_CJ002055": 50,
+        "CJ002245": 25,
+        "CJ002192": 100,
+        "CJ002202": 100
+      }
+    },
+    {
+      "Level": 6,
+      "Fund": 64000000,
+      "CoolingMinutes": 7200,
+      "MainIndex": 12052,
+      "OtherIndex": 3013,
+      "Materials": {
+        "IDName00003851": 600,
+        "IDName00003828": 600,
+        "IDName00003852": 600,
+        "IDName00003830": 600,
+        "IDName00003853": 600,
+        "IDName00003507": 600,
+        "IDName_CJ002053": 60,
+        "IDName_CJ002054": 60,
+        "IDName_CJ002055": 60,
+        "CJ002245": 30,
+        "CJ002193": 150,
+        "CJ002203": 150
+      }
+    },
+    {
+      "Level": 7,
+      "Fund": 128000000,
+      "CoolingMinutes": 9000,
+      "MainIndex": 38232,
+      "OtherIndex": 9058,
+      "Materials": {
+        "IDName00003852": 700,
+        "IDName00003830": 700,
+        "IDName00003853": 700,
+        "IDName00003507": 700,
+        "IDName00003854": 700,
+        "IDName00003831": 700,
+        "IDName_CJ002053": 70,
+        "IDName_CJ002054": 70,
+        "IDName_CJ002055": 70,
+        "CJ002246": 35,
+        "CJ002194": 200,
+        "CJ002204": 200
+      }
+    },
+    {
+      "Level": 8,
+      "Fund": 256000000,
+      "CoolingMinutes": 9600,
+      "MainIndex": 52150,
+      "OtherIndex": 13038,
+      "Materials": {
+        "IDName00003853": 800,
+        "IDName00003507": 800,
+        "IDName00003854": 800,
+        "IDName00003831": 800,
+        "IDName00003855": 800,
+        "IDName00003833": 800,
+        "IDName_CJ002053": 80,
+        "IDName_CJ002054": 80,
+        "IDName_CJ002055": 80,
+        "CJ002246": 40,
+        "CJ002195": 250,
+        "CJ002205": 250
+      }
+    },
+    {
+      "Level": 9,
+      "Fund": 512000000,
+      "CoolingMinutes": 10200,
+      "MainIndex": 57175,
+      "OtherIndex": 14294,
+      "Materials": {
+        "IDName00003854": 900,
+        "IDName00003831": 900,
+        "IDName00003855": 900,
+        "IDName00003833": 900,
+        "CJ001372": 900,
+        "CJ001172": 900,
+        "IDName_CJ002053": 90,
+        "IDName_CJ002054": 90,
+        "IDName_CJ002055": 90,
+        "CJ002247": 45,
+        "CJ002196": 300,
+        "CJ002206": 300
+      }
+    },
+    {
+      "Level": 10,
+      "Fund": 1024000000,
+      "CoolingMinutes": 10800,
+      "MainIndex": 61749,
+      "OtherIndex": 15437,
+      "Materials": {
+        "IDName00003855": 1000,
+        "IDName00003833": 1000,
+        "CJ001372": 1000,
+        "CJ001172": 1000,
+        "CJ001373": 1000,
+        "CJ001173": 1000,
+        "IDName_CJ002053": 100,
+        "IDName_CJ002054": 100,
+        "IDName_CJ002055": 100,
+        "CJ002247": 50,
+        "CJ002197": 300,
+        "CJ002207": 300
+      }
+    }
+  ],
+  "Source": "IGG City-Building System (2008) [high]; see $comment for [server] parts"
+}

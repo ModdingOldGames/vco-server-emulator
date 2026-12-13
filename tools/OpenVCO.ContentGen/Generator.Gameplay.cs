@@ -1,0 +1,543 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using OpenVCO.Formats.Ini;
+
+namespace OpenVCO.ContentGen;
+
+public sealed class IngredientOut
+{
+    public string Name { get; set; } = "";
+    public int Amount { get; set; } = 1;
+    public int Level { get; set; } = 1;
+}
+
+public sealed class RecipeOut
+{
+    public string Name { get; set; } = "";
+    public string Category { get; set; } = "";
+    public int Photo { get; set; }
+    public int Amount { get; set; } = 1;
+    public int Seconds { get; set; } = 3;
+    public int SkillLevel { get; set; } = 1;
+    public List<IngredientOut> Ingredients { get; set; } = new();
+    public int SuccessPercent { get; set; }
+    public string Source { get; set; } = "";
+    /// <summary>Drawing that must be learned first (Generator.Crafting070.cs); null = none.</summary>
+    public string? Drawing { get; set; }
+}
+
+public sealed class LootOut
+{
+    public string Item { get; set; } = "";
+    public int Amount { get; set; } = 1;
+    /// <summary>Upper end of the amount (17173 drop ranges "5-15"); absent = always Amount.</summary>
+    public int? AmountMax { get; set; }
+    public int ChancePercent { get; set; } = 100;
+}
+
+public sealed class YieldOut
+{
+    public string Item { get; set; } = "";
+    public int Level { get; set; } = 1;
+}
+
+public sealed class NodeOut
+{
+    public string Id { get; set; } = "";
+    public int Scene { get; set; }
+    public string Name { get; set; } = "";
+    public string Skill { get; set; } = "";
+    public List<string> Tools { get; set; } = new();
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+    public float Reach { get; set; } = 25f;
+    public List<YieldOut> Yields { get; set; } = new();
+    public string Source { get; set; } = "";
+}
+
+/// <summary>
+/// Gameplay content: materials, crafting recipes (makingitem.ini), monster loot, gathering nodes (map district marks),
+/// the port market, shipyards, skills and quests. See docs/content-sources.md for sources and confidence.
+/// </summary>
+public sealed partial class Generator
+{
+    private readonly Dictionary<string, string> _nameToKey = new();
+    private readonly Dictionary<string, int> _stuffPhotos = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<RecipeOut> _recipes = new();
+    private readonly SortedDictionary<string, List<LootOut>> _lootTables = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<int, string> _lootByModel = new();
+    private readonly List<NodeOut> _nodes = new();
+    private readonly Dictionary<string, string> _skillKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["alchemy"] = "SKILL_ALCHEMY", ["forging"] = "SKILL_FOUNDRY", ["foundry"] = "SKILL_FOUNDRY", ["sewing"] = "SKILL_SEWING",
+        ["mining"] = "SKILL_MINING", ["timber felling"] = "SKILL_LUMBER", ["ship building"] = "SKILL_SHIPBUILDING", ["shipbuilding"] = "SKILL_SHIPBUILDING",
+    };
+
+    private void BuildGameplay()
+    {
+        IndexItemNames();
+        BuildMaterials();
+        BuildRecipes();
+        BuildLoot();
+        BuildNodes();
+        BuildEconomy();
+        BuildShipyards();
+        BuildQuests();
+        BuildStory();
+        BuildDiscoveries();
+        AddShipArmsToShipyards();
+    }
+
+    // ---------------------------------------------------------------- items
+
+    private void IndexItemNames()
+    {
+        foreach ((string key, string name) in _client.Names.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        {
+            if (!key.StartsWith("IDName", StringComparison.OrdinalIgnoreCase) || name.Any(c => c > 0x7e)) continue;
+            string n = ItemNorm(name);
+            // Prefer a key the server already knows (several keys can share an English name).
+            if (!_nameToKey.TryGetValue(n, out string? old) || (!KnownItem(old) && KnownItem(key))) _nameToKey[n] = key;
+        }
+        if (_client.Exists("ini/window/stuff.ini"))
+            foreach (IniEntry entry in _client.Ini("ini/window/stuff.ini").Sections.SelectMany(s => s.Entries))
+            {
+                Match photo = Regex.Match(entry.Value ?? "", @"(\d{6})\.tga", RegexOptions.IgnoreCase);
+                if (photo.Success) _stuffPhotos[entry.Key.Trim()] = int.Parse(photo.Groups[1].Value);
+            }
+    }
+
+    private bool KnownItem(string key) => HandHasGoods(key) || HandHasProps(key) || _goods.ContainsKey(key);
+
+    private string? KeyOf(string name)
+    {
+        string n = ItemNorm(name);
+        if (_nameToKey.TryGetValue(n, out string? key)) return key;
+        if (n.EndsWith("s") && _nameToKey.TryGetValue(n[..^1], out key)) return key;
+        if (n.EndsWith("es") && _nameToKey.TryGetValue(n[..^2], out key)) return key;
+        if (_nameToKey.TryGetValue(n + "s", out key)) return key;
+        return null;
+    }
+
+    private int PhotoOfItem(string key)
+    {
+        if (_handGoods.TryGetProperty(key, out JsonElement goods) && goods.TryGetProperty("Photo", out JsonElement photo)) return photo.GetInt32();
+        if (_goods.TryGetValue(key, out GoodsOut? made)) return made.Photo;
+        return _stuffPhotos.GetValueOrDefault(key);
+    }
+
+    private int PriceOfItem(string key)
+    {
+        if (_handGoods.TryGetProperty(key, out JsonElement goods) && goods.TryGetProperty("Price", out JsonElement price)) return price.GetInt32();
+        return _goods.TryGetValue(key, out GoodsOut? made) ? made.Price : 0;
+    }
+
+    private string NameOf(string key) => _client.Name(key) ?? key;
+
+    /// <summary>Adds goods and item properties for an item the server does not know yet (hand-made data wins).</summary>
+    private void EnsureItem(string key, int photo, int price, string goodsType, int itemType, int level, string source, int kind = 0)
+    {
+        if (!HandHasGoods(key) && !_goods.ContainsKey(key))
+        {
+            _goods[key] = new GoodsOut { Photo = photo, Price = Math.Max(1, price) };
+            _goodsSources[key] = source;
+        }
+        if (!HandHasProps(key) && !_itemProps.ContainsKey(key))
+            _itemProps[key] = new Dictionary<string, object> { ["Kind"] = kind, ["ItemType"] = itemType, ["GoodsType"] = goodsType, ["Weight"] = 1, ["Level"] = Math.Max(1, level) };
+    }
+
+    private static readonly string[] OreNames = { "Impure Mineral", "Ore", "Iron Ore", "Impure Copper Ore", "Brass Ore", "Copper Ore", "Impure Silver Ore", "Silver Ore", "Gold Ore", "Violet Gold Ore", "Black Gold Ore" };
+    private readonly List<(string Key, int Level)> _ores = new();
+    private readonly List<(string Key, int Level)> _logs = new();
+    private readonly List<(string Key, int Level)> _crops = new();
+    private readonly List<(string Key, int Level)> _fish = new();
+    private readonly List<string> _moulds = new();
+
+    /// <summary>Raw materials (ores, logs, crops, fish) and the refined ones of stuffmap.ini, with derived photos and prices.</summary>
+    private void BuildMaterials()
+    {
+        IniFile? map = _client.Exists("ini/window/stuffmap.ini") ? _client.Ini("ini/window/stuffmap.ini") : null;
+        List<string> metals = map?.Sections.FirstOrDefault(s => s.Name == "ConsResMetal")?.Entries.Select(e => e.Value?.Trim() ?? "").Where(v => v.Length > 0).ToList() ?? new List<string>();
+        List<string> timbers = map?.Sections.FirstOrDefault(s => s.Name == "ConsResWood")?.Entries.Select(e => e.Value?.Trim() ?? "").Where(v => v.Length > 0).ToList() ?? new List<string>();
+        for (int i = 0; i < metals.Count; i++)
+            EnsureItem(metals[i], _stuffPhotos.GetValueOrDefault(metals[i]), 60 + 40 * i, "Material", 11, i + 1, $"stuffmap.ini ConsResMetal level {i + 1}; photo stuff.ini [high]; price 60+40*(L-1) [low]");
+        for (int i = 0; i < timbers.Count; i++)
+            EnsureItem(timbers[i], _stuffPhotos.GetValueOrDefault(timbers[i]), 50 + 35 * i, "Material", 11, i + 1, $"stuffmap.ini ConsResWood level {i + 1}; photo stuff.ini [high]; price 50+35*(L-1) [low]");
+        for (int i = 1; i <= 10; i++)
+            if (KeyOf($"Level {i} Cloth") is { } cloth)
+                EnsureItem(cloth, _stuffPhotos.GetValueOrDefault(cloth, 190101), 40 + 30 * (i - 1), "Material", 11, i, $"cloth level {i}; price 40+30*(L-1) [low]");
+
+        // Ores: the eleven names in client key order; photo of the metal of the same level [low].
+        for (int i = 0; i < OreNames.Length; i++)
+        {
+            if (KeyOf(OreNames[i]) is not { } ore) continue;
+            string metal = i < metals.Count ? metals[i] : metals.LastOrDefault() ?? "";
+            EnsureItem(ore, PhotoOfItem(metal), Math.Max(10, PriceOfItem(metal) / 3), "Material", 11, i + 1, $"ore level {i + 1} (namelist key order); photo of {NameOf(metal)} [low]; price 1/3 of the metal [low]");
+            _ores.Add((ore, i + 1));
+        }
+        for (int level = 1; level <= 10; level++)
+        {
+            if (KeyOf($"Level {level} log") is not { } log) continue;
+            string timber = level <= timbers.Count ? timbers[level - 1] : "";
+            EnsureItem(log, PhotoOfItem(timber), Math.Max(10, PriceOfItem(timber) / 3), "Material", 11, level, $"log level {level}; photo of {NameOf(timber)} [low]; price 1/3 of the timber [low]");
+            _logs.Add((log, level));
+        }
+
+        // Crops: Sage (the first alchemy crop) plus the plants of finding_plant.ini with their grade.
+        int cropPhoto = PhotoOfItem("IDName00002706");
+        if (KeyOf("Sage") is { } sage) _crops.Add((sage, 1));
+        if (_client.Exists("ini/window/finding_plant.ini"))
+            foreach (IniSection plant in _client.Ini("ini/window/finding_plant.ini").Sections)
+            {
+                string? key = plant.Get("name")?.Trim();
+                if (key == null || _client.Name(key) == null || _crops.Any(c => c.Key == key)) continue;
+                int grade = Math.Clamp(plant.GetInt("grade", 1), 1, 10);
+                _crops.Add((key, grade));
+            }
+        foreach ((string key, int level) in _crops)
+            EnsureItem(key, PhotoOfItem(key) is > 0 and int p ? p : cropPhoto, 20 + 25 * level, "Material", 11, level, $"crop (finding_plant.ini grade {level}) [medium]; photo of Olive when unknown [low]; price 20+25*L [low]");
+        // Special materials of the high recipes: cold iron (mining) and eaglewood (timber felling) in five grades, and moulds
+        // (sold by tailors). Grades -> yield levels 3/5/7/9/10 [low].
+        string[] gradeWords = { "Normal", "Secondary", "High-level", "Superior", "Rare" };
+        int[] gradeLevels = { 3, 5, 7, 9, 10 };
+        for (int g = 0; g < gradeWords.Length; g++)
+        {
+            if (KeyOf($"{gradeWords[g]} Cold Iron") is { } iron)
+            {
+                EnsureItem(iron, PhotoOfItem(metals.LastOrDefault() ?? ""), 400 + 300 * g, "Material", 11, gradeLevels[g], $"namelist '{gradeWords[g]} Cold Iron'; mining yield level {gradeLevels[g]} [low]; photo of the top metal [low]");
+                _ores.Add((iron, gradeLevels[g]));
+            }
+            if (KeyOf($"{gradeWords[g]} Eaglewood") is { } wood)
+            {
+                EnsureItem(wood, PhotoOfItem(timbers.LastOrDefault() ?? ""), 400 + 300 * g, "Material", 11, gradeLevels[g], $"namelist '{gradeWords[g]} Eaglewood'; timber felling yield level {gradeLevels[g]} [low]; photo of the top timber [low]");
+                _logs.Add((wood, gradeLevels[g]));
+            }
+        }
+        for (int i = 1; i <= 10; i++)
+            if (KeyOf($"Level {i} Mould") is { } mould)
+            {
+                EnsureItem(mould, 190101, 60 + 40 * i, "Material", 11, i, $"namelist 'Level {i} Mould' (makingitem.ini 'Cloth/Hat Model') [low]; sold by tailors [low]");
+                _moulds.Add(mould);
+            }
+        if (KeyOf("Superfine Mould") is { } superfine)
+        {
+            EnsureItem(superfine, 190101, 2000, "Material", 11, 10, "namelist 'Superfine Mould' [low]; sold by tailors [low]");
+            _moulds.Add(superfine);
+        }
+
+        string[] fishNames = { "Fish", "Sardine", "Tunny", "Ratfish", "Sea Snake", "Sea horse" };
+        for (int i = 0; i < fishNames.Length; i++)
+        {
+            if (KeyOf(fishNames[i]) is not { } fish) continue;
+            int level = Math.Max(1, i);
+            EnsureItem(fish, PhotoOfItem(fish) is > 0 and int p ? p : PhotoOfItem("IDName00003422"), 20 + 20 * level, "Material", 11, level, $"fish (May 1st task lists) level {level} [low]; photo of Fish [low]");
+            _fish.Add((fish, level));
+        }
+    }
+
+    // ---------------------------------------------------------------- recipes
+
+    private static readonly Dictionary<string, int> NumberWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["a"] = 1, ["one"] = 1, ["two"] = 2, ["three"] = 3, ["four"] = 4, ["five"] = 5, ["six"] = 6, ["seven"] = 7, ["eight"] = 8, ["nine"] = 9, ["ten"] = 10,
+        ["eleven"] = 11, ["twelve"] = 12, ["thirteen"] = 13, ["fourteen"] = 14, ["fifteen"] = 15, ["sixteen"] = 16, ["seventeen"] = 17, ["eighteen"] = 18,
+        ["nineteen"] = 19, ["twenty"] = 20, ["thirty"] = 30, ["forty"] = 40, ["fifty"] = 50,
+        ["sixty"] = 60, ["seventy"] = 70, ["eighty"] = 80, ["ninety"] = 90, ["hundred"] = 100,
+    };
+
+    private static int? ParseCount(string word)
+    {
+        if (int.TryParse(word, out int n)) return n;
+        int total = 0;
+        foreach (string part in word.ToLowerInvariant().Split('-'))
+        {
+            if (!NumberWords.TryGetValue(part, out int value)) return null;
+            total += value;
+        }
+        return total;
+    }
+
+    private static readonly Regex CountAndName = new(@"^(?<count>\d+|[A-Za-z]+(?:-[A-Za-z]+)?)\s+(?:(?:shares?|pieces?|bottles?|share)\s+)?(?:of\s*)?(?<name>.+)$", RegexOptions.IgnoreCase);
+
+    private static string MaterialPhrase(string text)
+    {
+        string t = text.Trim().TrimEnd('.', ',', ';').Trim();
+        t = Regex.Replace(t, @"Piecesof", "pieces of", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^(?:level (\d+) )?pieces of (level \d+ )?cloth$", "level $1$2 cloth", RegexOptions.IgnoreCase).Replace("level  ", "level ");
+        t = Regex.Replace(t, @"\s+or\s+(other|any|metal|above|higher).*$", "", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\s+or\s*$", "", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\s+or above$", "", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\bleve\b", "level", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\blevel(\d)", "level $1", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^(?:cloth\s+)?(level \d+ cloth)$", "$1", RegexOptions.IgnoreCase);
+        Match of = Regex.Match(t, @"^(?<thing>[A-Za-z ]+?)\s+of\s+level\s*(?<level>\d+)$", RegexOptions.IgnoreCase);
+        if (of.Success) t = $"Level {of.Groups["level"].Value} {of.Groups["thing"].Value}";
+        t = Regex.Replace(t, @"timberss", "timber", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^level (\d+) cloth of$", "level $1 cloth", RegexOptions.IgnoreCase);
+        // makingitem.ini names special materials differently from the namelist (inferred [low]): "Middling/High Grade/Classy
+        // Cold Iron|Eaglewood" = Secondary/High-level/Superior grades; "Level N/Superfine Cloth|Hat Model" = "Level N/Superfine Mould".
+        t = Regex.Replace(t, @"^Middling (Cold Iron|Eaglewood)$", "Secondary $1", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^High Grade (Cold Iron|Eaglewood)$", "High-level $1", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^Classy (Cold Iron|Eaglewood)$", "Superior $1", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^(Level \d+|Superfine) (Cloth|Hat) Model$", "$1 Mould", RegexOptions.IgnoreCase);
+        return t.Trim();
+    }
+
+    private static readonly Regex VariantPrefix = new(@"^(High-level|High-quality|Rapid-fire|Light|Broad|Refined|Fine|Accurate|Sturdy)\s+(.+)$", RegexOptions.IgnoreCase);
+
+    /// <summary>Makes a crafted item known: hand-made data, else a quality variant of a known base item (same photo and props).</summary>
+    private bool EnsureProduct(string key, string skill)
+    {
+        if (KnownItem(key)) return true;
+        string? name = _client.Name(key);
+        if (name == null) return false;
+        Match variant = VariantPrefix.Match(name);
+        if (!variant.Success || KeyOf(variant.Groups[2].Value) is not { } baseKey || !KnownItem(baseKey))
+        {
+            // Ship parts (masts, hulls, rudders...) are materials of the shipbuilding skill: generic item data.
+            Match part = Regex.Match(name, @"^Level\s*(\d+)\s+", RegexOptions.IgnoreCase);
+            if (skill != "SKILL_SHIPBUILDING" || !part.Success) return false;
+            int level = int.Parse(part.Groups[1].Value);
+            EnsureItem(key, 190101, 150 + 120 * (level - 1), "Ship Part", 11, level, $"shipbuilding product '{name}': generic photo [low], price 150+120*(L-1) [low]");
+            return true;
+        }
+        double factor = variant.Groups[1].Value.ToLowerInvariant() switch { "light" => 1.3, "broad" => 1.6, "refined" => 3.0, "accurate" or "rapid-fire" => 1.8, _ => 2.0 };
+        int price = (int)Math.Min(int.MaxValue / 4, PriceOfItem(baseKey) * factor);
+        if (!HandHasGoods(key) && !_goods.ContainsKey(key))
+        {
+            _goods[key] = new GoodsOut { Photo = PhotoOfItem(baseKey), Price = Math.Max(1, price) };
+            _goodsSources[key] = $"quality variant of {NameOf(baseKey)} ({baseKey}): same photo and props, price x{factor} [low]";
+        }
+        if (!HandHasProps(key) && !_itemProps.ContainsKey(key))
+        {
+            if (_handProps.TryGetProperty(baseKey, out JsonElement props))
+                _itemProps[key] = props.EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.Clone());
+            else if (_itemProps.TryGetValue(baseKey, out Dictionary<string, object>? made))
+                _itemProps[key] = new Dictionary<string, object>(made);
+        }
+        return true;
+    }
+
+    private void BuildRecipes()
+    {
+        int skipped = 0, unresolved = 0, recovered = 0;
+        var unknownMaterials = new SortedDictionary<string, int>();
+        foreach (IniSection section in _client.Ini("ini/window/makingitem.ini").Sections)
+        {
+            if (!section.Name.StartsWith("IDName", StringComparison.OrdinalIgnoreCase)) continue;
+            int count = section.GetInt("attribR_count", 0);
+            List<string> lines = Enumerable.Range(1, count).Select(i => Clean(section.Get("attribR" + i))).Where(s => s.Length > 0).ToList();
+            string? skillLine = lines.FirstOrDefault(l => Regex.IsMatch(l, @"skill", RegexOptions.IgnoreCase));
+            if (skillLine == null) { skipped++; continue; }
+            string? skill = _skillKeys.Where(pair => Regex.IsMatch(skillLine, Regex.Escape(pair.Key).Replace("\\ ", "\\s*"), RegexOptions.IgnoreCase)).Select(pair => pair.Value).FirstOrDefault();
+            Match level = Regex.Match(skillLine, @"(\d+)");
+            if (skill == null || !level.Success) { skipped++; if (skipped <= 6) _notes.Add($"recipe skipped (skill line): {section.Name} '{skillLine}'"); continue; }
+            string product = section.Name.Trim();
+            if (!EnsureProduct(product, skill)) { skipped++; if (skipped <= 12) _notes.Add($"recipe skipped (unknown product): {section.Name} '{_client.Name(section.Name)}'"); continue; }
+
+            var ingredients = new List<IngredientOut>();
+            bool ok = true;
+            foreach (string line in lines.Where(l => l != skillLine))
+            {
+                string body = Regex.Replace(line, @"^.*?consumption\s*:\s*", "", RegexOptions.IgnoreCase);
+                foreach (string segment in Regex.Split(body, @",|;|\band\b"))
+                {
+                    string s = segment.Trim();
+                    if (s.Length == 0) continue;
+                    Match m = CountAndName.Match(s);
+                    int amount = 1;
+                    string phrase = s;
+                    if (m.Success && ParseCount(m.Groups["count"].Value) is int n)
+                    {
+                        amount = n;
+                        phrase = m.Groups["name"].Value;
+                    }
+                    phrase = MaterialPhrase(phrase);
+                    string? key = KeyOf(phrase);
+                    if (key == null)
+                    {
+                        unknownMaterials[phrase] = unknownMaterials.GetValueOrDefault(phrase) + 1;
+                        ok = false;
+                        continue;
+                    }
+                    if (!KnownItem(key)) EnsureItem(key, 190101, 50, "Material", 11, 1, "recipe material without other data: generic photo and price [low]");
+                    IngredientOut? same = ingredients.FirstOrDefault(i => i.Name == key);
+                    if (same != null) same.Amount += amount;
+                    else ingredients.Add(new IngredientOut { Name = key, Amount = Math.Max(1, amount), Level = 1 });
+                }
+            }
+            // The English text words some materials unlike the namelist ("Iron Ore level 1", "Red Copper Ore", "Thyme"): the
+            // Chinese template of the same section names them exactly (mapped.ini) [high].
+            if ((!ok || ingredients.Count == 0) && ChineseIngredients(section.Name) is { Count: > 0 } chinese) { ingredients = chinese; ok = true; recovered++; }
+            if (!ok || ingredients.Count == 0) { unresolved++; continue; }
+            int required = Math.Max(1, int.Parse(level.Groups[1].Value));
+            _recipes.Add(new RecipeOut
+            {
+                Name = product,
+                Category = skill,
+                SkillLevel = required,
+                Photo = PhotoOfItem(product),
+                Amount = 1,
+                Seconds = 3 + required / 20,
+                Ingredients = ingredients,
+                SuccessPercent = 70,
+                Source = "makingitem.ini (skill, level, materials) [high]; success 70% +5%/level [low]",
+            });
+        }
+        _notes.Add($"recipes: {_recipes.Count} built ({recovered} with materials read from the Chinese template), {skipped} without a known skill or product, {unresolved} with unresolved materials");
+        foreach ((string phrase, int n) in unknownMaterials.OrderByDescending(p => p.Value).Take(15)) _notes.Add($"recipe material not resolved: '{phrase}' x{n}");
+    }
+
+    // ---------------------------------------------------------------- loot
+
+    /// <summary>Creature name keyword -> drop item names (client namelist), first is the signature drop. Curated [low].</summary>
+    private static readonly (string Keyword, string[] Drops)[] LootByKeyword =
+    {
+        ("crab", new[] { "Crab Pincers", "Crab Shell" }),
+        ("reindeer", new[] { "Pilose Antler", "Deerskin" }),
+        ("deer", new[] { "Deerskin", "Pilose Antler" }),
+        ("fox", new[] { "Worn Hide", "Small Hide" }),
+        ("wolf", new[] { "Wolf Skin", "Wolf Fang", "Wolf Hair" }),
+        ("jackal", new[] { "Jackal Fang", "Small Hide" }),
+        ("coyote", new[] { "Coyote Fang", "Small Hide" }),
+        ("hyena", new[] { "Wolf Fang", "Small Hide" }),
+        ("bear", new[] { "Bearskin", "Bear's Paw", "Bear's Gallbladder" }),
+        ("boar", new[] { "Boar Blood", "Tusk", "Meat" }),
+        ("pig", new[] { "Meat", "Boar Blood" }),
+        ("bat", new[] { "Bat Tooth", "Bat Wing" }),
+        ("bee", new[] { "Bee Sting" }),
+        ("scorpion", new[] { "Scorpion Tail", "Scorpion Venom" }),
+        ("snake", new[] { "Snake Venom", "Snake Gall" }),
+        ("viper", new[] { "Viper", "Snake Venom" }),
+        ("turtle", new[] { "Turtle Shell" }),
+        ("tortoise", new[] { "Turtle Shell" }),
+        ("shark", new[] { "Shark Tooth" }),
+        ("seal", new[] { "Sealskin" }),
+        ("cow", new[] { "Cowhide", "Meat" }),
+        ("bull", new[] { "Cowhide", "Meat" }),
+        ("buffalo", new[] { "Cowhide", "Meat" }),
+        ("sheep", new[] { "Meat", "Wool" }),
+        ("goat", new[] { "Meat", "Wool" }),
+        ("bellwether", new[] { "Meat", "Wool" }),
+        ("frog", new[] { "Frog Leg" }),
+        ("lizard", new[] { "Lizard Tongue", "Lizard Tail" }),
+        ("spider", new[] { "Cobweb" }),
+        ("tarantula", new[] { "Cobweb" }),
+        ("tiger", new[] { "Striped Tiger Hide", "Sharp Claw" }),
+        ("zebra", new[] { "Zebra Hide" }),
+        ("rhino", new[] { "Tusk", "Advanced Hide" }),
+        ("mummy", new[] { "Dry Mummy Bandage" }),
+        ("snail", new[] { "Red Snail" }),
+        ("monkey", new[] { "Small Hide" }),
+        ("elephant", new[] { "Tusk", "Advanced Hide" }),
+        ("crocodile", new[] { "Advanced Hide", "Sharp Claw" }),
+        ("lion", new[] { "Advanced Hide", "Sharp Claw" }),
+    };
+
+    private void BuildLoot()
+    {
+        int generic = PhotoOfItem("IDName00003468");
+        string? Drop(string name, int level)
+        {
+            string? key = KeyOf(name);
+            if (key == null) return null;
+            if (!KnownItem(key)) EnsureItem(key, generic > 0 ? generic : 190101, 15 + 12 * level, "Material", 11, Math.Max(1, level / 2 + 1), $"monster drop; photo of Hide [low]; price 15+12*L [low]");
+            return key;
+        }
+
+        // Tier tables: generic animal parts and a healing potion, by monster level.
+        string? meat = Drop("Meat", 0), small = Drop("Small Hide", 0), hide = Drop("Advanced Hide", 4);
+        string potion = "IDName00003637";
+        for (int tier = 0; tier <= 10; tier++)
+        {
+            var table = new List<LootOut>();
+            if (meat != null && tier <= 4) table.Add(new LootOut { Item = meat, ChancePercent = 30 });
+            if (small != null && tier <= 5) table.Add(new LootOut { Item = small, ChancePercent = 25 });
+            if (hide != null && tier >= 3) table.Add(new LootOut { Item = hide, ChancePercent = 20 });
+            if (KnownItem(potion)) table.Add(new LootOut { Item = potion, ChancePercent = 5 + tier });
+            _lootTables["tier" + tier] = table;
+        }
+
+        // Per creature model: signature drops from the creature's name.
+        foreach (CreatureOut creature in _creatures.Values)
+        {
+            string name = creature.Name.ToLowerInvariant();
+            (string Keyword, string[] Drops) match = LootByKeyword.FirstOrDefault(k => Regex.IsMatch(name, $@"\b{Regex.Escape(k.Keyword)}"));
+            if (match.Drops == null) continue;
+            int level = _monsters.Where(m => m.Model == creature.Model).Select(m => m.Level).DefaultIfEmpty(0).Min();
+            var table = new List<LootOut>();
+            // A drop named after the creature itself ("Wild Wolf Fang", "Killer Bee Sting") comes first.
+            string? own = _client.Names.Where(p => p.Key.StartsWith("IDName") && p.Value.StartsWith(creature.Name + " ", StringComparison.OrdinalIgnoreCase)
+                    && Regex.IsMatch(p.Value, @"(Fang|Sting|teeth|Tooth|leg|Bandage|tongue|cobweb|Hide|Shell)$", RegexOptions.IgnoreCase))
+                .Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();
+            for (int i = 0; i < match.Drops.Length; i++)
+                if (Drop(match.Drops[i], level) is { } key && table.All(t => t.Item != key))
+                    table.Add(new LootOut { Item = key, ChancePercent = table.Count == 0 ? 60 : 30 });
+            if (own != null && Drop(NameOf(own), level) is { } ownKey && table.All(t => t.Item != ownKey)) table.Add(new LootOut { Item = ownKey, ChancePercent = 30 });
+            if (table.Count == 0) continue;
+            string tableName = "model" + creature.Model;
+            _lootTables[tableName] = table;
+            _lootByModel[creature.Model] = tableName;
+        }
+        BuildResearchLoot(Drop);
+    }
+
+    // ---------------------------------------------------------------- gathering nodes
+
+    private List<string> ToolsFor(string pattern)
+        => Enumerable.Range(3397, 9).Select(i => $"IDName0000{i}").Where(k => Regex.IsMatch(NameOf(k), pattern, RegexOptions.IgnoreCase)).ToList();
+
+    private void BuildNodes()
+    {
+        List<string> picks = ToolsFor("pickaxe"), axes = ToolsFor("timber"), hoes = ToolsFor("hoe");
+        foreach (string tool in picks.Concat(axes).Concat(hoes))
+            EnsureItem(tool, PhotoOfItem(picks.Concat(axes).Concat(hoes).First(t => KnownItem(t) && NameOf(t).Split(' ').Last() == NameOf(tool).Split(' ').Last())), 400, "Tool", 10, 1, "gathering tool (namelist name); photo of the inferior tool [low]; price [low]", 2);
+        foreach (SceneInfo scene in _scenes.Values.OrderBy(s => s.Id))
+        {
+            int n = 0;
+            foreach (Mark mark in scene.Marks.Where(m => m.Kind == "area"))
+            {
+                (string skill, List<string> tools, List<(string Key, int Level)> yields) = mark.Role switch
+                {
+                    "mining district" => ("SKILL_MINING", picks, _ores),
+                    "timber felling district" => ("SKILL_LUMBER", axes, _logs),
+                    "agricultural district" => ("SKILL_PLANTING", hoes, _crops),
+                    _ => ("", new List<string>(), new List<(string, int)>()),
+                };
+                if (skill.Length == 0 || yields.Count == 0) continue;
+                var ground = scene.Ground(mark.X, mark.Z, mark.Y);
+                _nodes.Add(new NodeOut
+                {
+                    Id = $"{scene.Id}-{++n}",
+                    Scene = scene.Id,
+                    Name = mark.Text,
+                    Skill = skill,
+                    Tools = tools,
+                    X = mark.X,
+                    Y = ground.Y,
+                    Z = mark.Z,
+                    Reach = 25f,
+                    Yields = yields.Select(y => new YieldOut { Item = y.Key, Level = y.Level }).ToList(),
+                    Source = $"map mark '{mark.Text}' of {scene.Id} [high: place]; yields by level [low]; reach 25 [low]",
+                });
+            }
+            if (scene.Kind == "offshore" && _fish.Count > 0)
+                _nodes.Add(new NodeOut
+                {
+                    Id = $"{scene.Id}-fishing",
+                    Scene = scene.Id,
+                    Name = "fishing ground",
+                    Skill = "SKILL_HALIEUTICS",
+                    // the three 0.70 fishing nets (suspend_goods.ini "Necessity for fishing, unrepairable." [client];
+                    // tiers 1-3 / 4-7 / 8-10: vc.woniu.com 2008 [medium]); itemprops.json holds their props
+                    Tools = ["IDName00003395", "S/Fishnet", "IDName00003396"],
+                    X = scene.MapCenter.X,
+                    Z = scene.MapCenter.Y,
+                    Reach = 100000f,
+                    Yields = _fish.Select(y => new YieldOut { Item = y.Key, Level = y.Level }).ToList(),
+                    Source = $"offshore scene {scene.Id}: the whole scene is a fishing ground [low]",
+                });
+        }
+    }
+}

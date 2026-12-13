@@ -70,4 +70,24 @@ public static class SeaPackets
     public static byte[] ShowShipDye() => ChatPackets.Script(0, "ShowShipDye");
 
     public static string OneWord(string text) => UiPackets.Token(text);
+
+    /// <summary>Structured sea event for clients that should not parse the English lines (docs/protocol.md section 10, SeaEvent):
+    /// "SeaEvent &lt;kind&gt; &lt;arg&gt;..." with every argument a token; object = the NPC ship concerned (0 = none).</summary>
+    public static byte[] SeaEvent(int shipId, string kind, params object[] args)
+    {
+        var text = new System.Text.StringBuilder("SeaEvent ").Append(UiPackets.Token(kind));
+        foreach (object arg in args)
+        {
+            text.Append(' ');
+            text.Append(arg switch
+            {
+                float f => f.ToString("F1", CultureInfo.InvariantCulture),
+                double d => d.ToString("F1", CultureInfo.InvariantCulture),
+                bool b => b ? "1" : "0",
+                IFormattable n => n.ToString(null, CultureInfo.InvariantCulture),
+                _ => UiPackets.Token(arg?.ToString() ?? ""),
+            });
+        }
+        return ChatPackets.Script(shipId, text.ToString());
+    }
 }

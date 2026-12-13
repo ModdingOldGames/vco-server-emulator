@@ -28,7 +28,7 @@ public sealed partial class ClientSession
     public const int StallInfoLength = 64;
 
     private static readonly object ArticleNamesLock = new();
-    private static Dictionary<string, string>? _articleNames;
+    private static Dictionary<string, List<string>>? _articleNames;
 
     private readonly Dictionary<int, StallEntry> _stall = [];
     private bool _stallViewOpen;
@@ -106,7 +106,7 @@ public sealed partial class ClientSession
         if (slot == 0) return;
         var added = new StallEntry { BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Price = price };
         _stall[slot] = added;
-        Send(ViewPackets.AddItem(StallView, slot, StallProperties(added, slot)), "(stall item)");
+        Send(ViewPackets.AddItem(StallView, slot, StallProperties(added, slot, Economy.ItemQuality.Distinct(item) ? item : null)), "(stall item)");
     }
 
     public void CheckStallBuy(int index, string typed)
@@ -192,6 +192,7 @@ public sealed partial class ClientSession
             (float x, float z) = Mover.Now();
             MoveTo(x, z);
         }
+        _linkSerial++;   // forget the door the owner was walking to (ClientSession.Travel WatchArrival)
         info = info.Replace('\u0003', ' ').Trim();
         if (info.Length > StallInfoLength) info = info[..StallInfoLength];
         if (info.Length == 0) info = $"{Name}'s stall";
@@ -276,14 +277,15 @@ public sealed partial class ClientSession
             SystemMessage($"{owner.Name} cannot carry more money.");
             return;
         }
-        if (!HasRoomFor(entry.Name))
+        if (!HasRoomFor(entry.Name, amount))
         {
             SystemMessage("Your bag is full.");
             return;
         }
 
+        ItemStack sold = stock.Clone();
         owner.TakeFromBag(entry.BagSlot, amount, "(stall item sold)");
-        ReceiveIntoBag(entry.Name, entry.Photo, amount, "(bought from stall)");
+        ReceiveIntoBag(entry.Name, entry.Photo, amount, "(bought from stall)", sold);
         SetMoney(Money - (int)cost);
         owner.SetMoney(owner.Money + (int)cost);
         entry.Done += amount;
@@ -291,7 +293,54 @@ public sealed partial class ClientSession
         Save();
         owner.Save();
         owner.SystemMessage($"{Name} bought {amount} of your articles for {cost} gold.");
+        Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, owner.Name, Name, copy: sold);
         Log.Info(Tag, $"{Name} buys {amount} x {entry.Name} for {cost} from the stall of {owner.Name}");
+    }
+
+    /// <summary>The open stall's sale entries (slot, article, price, still for sale); empty when no stall is open.</summary>
+    public IReadOnlyList<(int Slot, string Item, int Price, int Remaining)> StallOffers
+        => StallOpen ? _stall.Where(pair => !pair.Value.Buying && pair.Value.Remaining > 0)
+            .Select(pair => (pair.Key, pair.Value.Name, pair.Value.Price, pair.Value.Remaining)).ToList() : [];
+
+    /// <summary>The bag copy a sale entry of the open stall sells, when it has a crafted bonus or wear (null: a plain copy).</summary>
+    public ItemStack? StallCopy(int slot)
+        => _stall.TryGetValue(slot, out StallEntry? entry) && !entry.Buying && Items.TryGetValue(entry.BagSlot, out ItemStack? stock) && stock.Name == entry.Name
+           && Economy.ItemQuality.Distinct(stock) ? stock : null;
+
+    /// <summary>The open stall's purchase entries (article, price, still wanted); empty when no stall is open (market offers).</summary>
+    public IReadOnlyList<(string Item, int Price, int Remaining)> StallWants
+        => StallOpen ? _stall.Values.Where(entry => entry.Buying && entry.Remaining > 0 && entry.Price > 0)
+            .Select(entry => (entry.Name, entry.Price, entry.Remaining)).ToList() : [];
+
+    /// <summary>
+    /// A buyer without a session (a population bot of the abstract tier, docs/bots.md) buys from this stall: the same checks,
+    /// transfer and sale notice as <see cref="BuyFromStall"/>; the article goes into the buyer's saved bag by
+    /// <paramref name="store"/> (false = no room). Returns the silver paid (0 = no sale).
+    /// </summary>
+    public int SellFromStallTo(Persistence.CharacterRecord buyer, int index, int amount, Func<string, int, int, bool> store)
+        => SellFromStallTo(buyer, index, amount, copy => store(copy.Name, copy.Photo, copy.Amount));
+
+    /// <summary>As above; &lt;paramref name="store"/&gt; gets the pieces bought as one bag stack, the copy's crafted bonus and wear included.</summary>
+    public int SellFromStallTo(Persistence.CharacterRecord buyer, int index, int amount, Func<ItemStack, bool> store)
+    {
+        if (!StallOpen || !_stall.TryGetValue(index, out StallEntry? entry) || entry.Buying || entry.Remaining <= 0) return 0;
+        amount = Math.Clamp(amount, 1, entry.Remaining);
+        if (!Items.TryGetValue(entry.BagSlot, out ItemStack? stock) || stock.Name != entry.Name || stock.Amount < amount) return 0;
+        long cost = (long)entry.Price * amount;
+        if (cost > buyer.Money || Money + cost > int.MaxValue) return 0;
+        ItemStack sold = stock.Clone();
+        sold.Amount = amount;
+        if (!store(sold)) return 0;
+        TakeFromBag(entry.BagSlot, amount, "(stall item sold)");
+        buyer.Money -= (int)cost;
+        SetMoney(Money + (int)cost);
+        entry.Done += amount;
+        StallProgress(index, entry);
+        Save();
+        SystemMessage($"{buyer.Name} bought {amount} of your articles for {cost} gold.");
+        Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, Name, buyer.Name, copy: sold);
+        Log.Info(Tag, $"{buyer.Name} (away) buys {amount} x {entry.Name} for {cost} from the stall of {Name}");
+        return (int)cost;
     }
 
     public void SellToStall(int view, int index, int amount)
@@ -313,7 +362,7 @@ public sealed partial class ClientSession
             return;
         }
         if (Money + cost > int.MaxValue) return;
-        if (!owner.HasRoomFor(item.Name))
+        if (!owner.HasRoomFor(item.Name, amount))
         {
             SystemMessage($"The bag of {owner.Name} is full.");
             return;
@@ -321,8 +370,9 @@ public sealed partial class ClientSession
 
         string name = item.Name;
         int photo = item.Photo;
+        ItemStack sold = item.Clone();
         TakeFromBag(index, amount, "(sold to stall)");
-        owner.ReceiveIntoBag(name, photo, amount, "(stall purchase)");
+        owner.ReceiveIntoBag(name, photo, amount, "(stall purchase)", sold);
         owner.SetMoney(owner.Money - (int)cost);
         SetMoney(Money + (int)cost);
         entry.Done += amount;
@@ -330,6 +380,7 @@ public sealed partial class ClientSession
         Save();
         owner.Save();
         owner.SystemMessage($"{Name} sold you {amount} articles for {cost} gold.");
+        Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.BuyStall, name, amount, entry.Price, Scene, Name, owner.Name, copy: sold);
         Log.Info(Tag, $"{Name} sells {amount} x {name} for {cost} to the stall of {owner.Name}");
     }
 
@@ -348,7 +399,7 @@ public sealed partial class ClientSession
         Send(ViewPackets.Create(ViewId.Booth, StallSlots), "(booth view)");
         Send(ViewPackets.Properties(ViewId.Booth, new PropertyBag { ["RepairPrice"] = owner.StallRepairPrice }), "(booth repair price)");
         foreach ((int slot, StallEntry entry) in owner._stall.OrderBy(pair => pair.Key))
-            Send(ViewPackets.AddItem(ViewId.Booth, slot, StallProperties(entry, slot)), "(booth item)");
+            Send(ViewPackets.AddItem(ViewId.Booth, slot, StallProperties(entry, slot, owner.StallCopy(slot))), "(booth item)");
         Log.Debug(Tag, $"{Name} looks at the stall of {owner.Name}");
     }
 
@@ -402,9 +453,9 @@ public sealed partial class ClientSession
         return 0;
     }
 
-    private static PropertyBag StallProperties(StallEntry entry, int slot)
+    private static PropertyBag StallProperties(StallEntry entry, int slot, ItemStack? copy = null)
     {
-        PropertyBag bag = ItemProperties(new ItemStack { Name = entry.Name, Photo = entry.Photo, Amount = entry.Amount }, slot, entry.Price);
+        PropertyBag bag = ItemProperties(WithQuality(new ItemStack { Name = entry.Name, Photo = entry.Photo, Amount = entry.Amount }, copy), slot, entry.Price);
         bag["AmountStall"] = entry.Done;
         bag["SelectState"] = entry.Buying ? StallBuyEntry : 0;
         return bag;
@@ -416,15 +467,16 @@ public sealed partial class ClientSession
         if (wanted.Length == 0) return null;
         string? direct = Context.Data.Items.Goods.Keys.FirstOrDefault(key => ArticleKey(key) == wanted);
         if (direct != null) return direct;
-        return ArticleNames().TryGetValue(wanted, out string? name) && Context.Data.Items.Goods.ContainsKey(name) ? name : null;
+        // Several keys share a display name (namelist.idres has two "Linen", for instance); take the first one that is an article.
+        return ArticleNames().TryGetValue(wanted, out List<string>? names) ? names.FirstOrDefault(Context.Data.Items.Goods.ContainsKey) : null;
     }
 
-    private Dictionary<string, string> ArticleNames()
+    private Dictionary<string, List<string>> ArticleNames()
     {
         lock (ArticleNamesLock)
         {
             if (_articleNames != null) return _articleNames;
-            var names = new Dictionary<string, string>();
+            var names = new Dictionary<string, List<string>>();
             string path = Path.Combine(Context.Settings.ResourcePath, "ui", "lang", "china", "mapped", "namelist.idres");
             if (File.Exists(path))
             {
@@ -434,7 +486,11 @@ public sealed partial class ClientSession
                     string line = raw.Trim();
                     if (line.StartsWith('[') && line.EndsWith(']')) section = line[1..^1];
                     else if (line.StartsWith("name=", StringComparison.OrdinalIgnoreCase) && section.Length > 0)
-                        names.TryAdd(ArticleKey(line[5..]), section);
+                    {
+                        string key = ArticleKey(line[5..]);
+                        if (!names.TryGetValue(key, out List<string>? sections)) names[key] = sections = [];
+                        sections.Add(section);
+                    }
                 }
             }
             return _articleNames = names;

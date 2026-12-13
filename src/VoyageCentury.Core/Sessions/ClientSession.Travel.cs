@@ -16,12 +16,15 @@ public sealed partial class ClientSession
 
     private int _linkSerial;
 
+    /// <summary>SelectState of door objects: the door cursor (window/MOUSE.INI state 5; no MouseShape.ini section).</summary>
+    public const int DoorSelectState = 5;
+
     private SceneLinkData Links => SceneLinks.Load(Context.Settings);
 
     public void SendSceneLinks()
     {
         _linkSerial++;
-        List<SceneLink> doors = Links.InScene(Scene).Where(link => link.HasObject).ToList();
+        List<SceneLink> doors = Links.InScene(Scene).Where(link => link.HasObject || ShowsGate(link)).ToList();
         if (doors.Count == 0) return;
         if (!DoorProperties.All(PropertyTable.Has))
         {
@@ -39,13 +42,32 @@ public sealed partial class ClientSession
                 ["Y"] = door.Y,
                 ["Z"] = door.Z,
                 ["Orient"] = door.Orient,
+                // MOUSE.INI state 5 (men1-3, a door swinging open): the original client shows that cursor over the object and
+                // sends one Interact on a click (live 0.70, audit 101); without SelectState the object is not pickable.
+                ["SelectState"] = DoorSelectState,
             };
             if (door.ModelId > 0 && PropertyTable.Has("ModelID")) properties["ModelID"] = door.ModelId;
-            Send(ScenePackets.CreateObject(door.Id, ObjectKind.Door, door.Model), $"(door {door.Name})");
+            Send(ScenePackets.CreateObject(door.Id, ObjectKind.Door, door.HasObject ? door.Model : Links.GateModel), $"(door {door.Name})");
             Send(ScenePackets.ObjectProperties(door.Id, properties), $"(door {door.Name} properties)");
+            // Placed as well: a client that builds the door before it reads X/Y/Z (0.70) would leave it at the origin.
+            Send(ScenePackets.PlaceObject(door.Id, door.X, door.Y, door.Z), $"(place door {door.Name})");
             Send(ScenePackets.ShowObject(door.Id), $"(show door {door.Name})");
         }
     }
+
+    /// <summary>
+    /// A walk-in exit on land (city gate, port gate, suburb road) is marked with the 0.70 gate object (4000190 "大门": the
+    /// blue anchor over a turning ring of light), so the way out can be seen, shows the door cursor and can be clicked; walking
+    /// into its circle still crosses as before. Exits that lead nowhere (a closed tavern) stay unmarked.
+    /// The exits of an offshore scene ("Go ashore", "To the high seas") carry the same gate on the water, so the harbour
+    /// mouth and the way out to the open sea can be seen from the ship; sailing into one opens the dlgExitOffing choice
+    /// (ClientSession.SeaExits.cs), a click on the gate sails there and takes it [server: 0.70 shows only the minimap's
+    /// "go ashore" mark]. The world maps keep their port marks unmarked here.
+    /// </summary>
+    private bool ShowsGate(SceneLink link)
+        => Links.GateModel > 0 && !link.Sail && link.Radius > 0f && link.TargetScene > 0
+           && (!AtSea && !Context.Data.Scenes.IsSea(link.Scene)
+               || AtSea && Context.Data.Scenes.IsSea(link.Scene) && !SeaWorld.IsOceanScene(link.Scene));
 
     public bool OnLinkClicked(int objectId)
     {
@@ -53,7 +75,7 @@ public sealed partial class ClientSession
         SceneLink? link = Links.Find(Scene, objectId);
         if (link == null) return false;
         (float x, float z) = Mover.Now();
-        if (link.DistanceTo(x, z) <= MathF.Max(Links.UseRange, link.Radius))
+        if (link.DistanceTo(x, z) <= LinkReach(link, Links.UseRange))
         {
             UseLink(link);
             return true;
@@ -69,8 +91,10 @@ public sealed partial class ClientSession
         _linkSerial++;
         if (Mover == null || (AtSea && SeaSunk)) return;
         (float fromX, float fromZ) = Mover.Now();
-        SceneLink? link = Links.WalkInto(Scene, fromX, fromZ, x, z);
-        if (link != null) WatchArrival(link);
+        ReleaseSeaExitsAt(x, z);
+        SceneLink? link = LinkEnteredBy(fromX, fromZ, x, z);
+        // offshore, a move into an exit opens the dlgExitOffing choice instead (ClientSession.SeaExits.cs)
+        if (link != null && !(AsksShortWay && !link.Sail)) WatchArrival(link);
     }
 
     public bool SailByLink()
@@ -94,11 +118,36 @@ public sealed partial class ClientSession
     private void UseLink(SceneLink link)
     {
         _linkSerial++;
+        // A stall keeps its owner in place: no door or exit while it is open (a click or an arrival watched before it opened).
+        if (StallOpen) return;
         if (SceneLocked()) return;
         if (link.TargetScene <= 0 || !Context.Data.Scenes.Exists(link.TargetScene))
         {
             SystemMessage(link.Message.Length > 0 ? link.Message : "This way is closed.");
             return;
+        }
+        if (link.RequiredItem.Length > 0 && OwnedAnywhere(link.RequiredItem) <= 0)
+        {
+            SystemMessage(link.Message.Length > 0 ? link.Message : $"You need the {Context.Data.NameOf(link.RequiredItem)} to pass.", SystemMessageKind.Prompt);
+            return;
+        }
+        // AUDIT 60: colony scenes are a guild's own copy; from outside they are only reached through the Colonial Minister
+        // ("Go to our colony" / Colony visit), which checks membership and the lock. GM /go stays free.
+        if (link.TargetScene / 1000 is >= 1701 and <= 1704 && Scene / 1000 is < 1701 or > 1704)
+        {
+            SystemMessage("Colonies are reached through a Colonial Minister (\"Go to our colony\").", SystemMessageKind.Prompt);
+            return;
+        }
+        if (!InstanceDirectory.Of(Context).Admit(this, link.TargetScene)) return;
+        if (link.Fee > 0)
+        {
+            if (Money < link.Fee)
+            {
+                SystemMessage(link.Message.Length > 0 ? link.Message : $"Passing costs {link.Fee} silver coins.", SystemMessageKind.Prompt);
+                return;
+            }
+            SetMoney(Money - link.Fee);
+            SystemMessage($"You pay {link.Fee} silver coins to pass.");
         }
         Log.Info(Tag, $"{Name} takes '{link.Name}' from scene {Scene} to scene {link.TargetScene}");
         GoTo(link.TargetScene, link.TargetX, link.TargetY, link.TargetZ);
@@ -107,7 +156,11 @@ public sealed partial class ClientSession
     private void GoTo(int scene, float x, float y, float z)
     {
         ForceLand = false;
-        Send(ScenePackets.LeaveScene(), "(leave scene)");
+        // A link's arrival point off the walk grid (inside rock: the 0.70 Hurricane floors) moves to the nearest walkable cell.
+        if (!Context.Data.Scenes.IsSea(scene) && MovementGridOf(scene, atSea: false) is { } walk && !walk.IsWalkable(x, z)
+            && walk.NearestWalkable(x, z, 40) is { } open)
+            (x, z) = open;
+        SendLeaveScene();
         EnterScene(scene, new Vector3(x, y, z));
     }
 
@@ -126,14 +179,15 @@ public sealed partial class ClientSession
                     if (serial != _linkSerial || Mover == null || Scene != scene) return;
                     try
                     {
-                        float reach = MathF.Max(link.Radius, ArrivalSlack);
+                        float reach = LinkReach(link, ArrivalSlack);
                         (float x, float z) = Mover.Now();
                         if (link.DistanceTo(x, z) <= reach)
                         {
                             UseLink(link);
                             return;
                         }
-                        if (link.DistanceTo(Mover.DestinationX, Mover.DestinationZ) > reach) return;
+                        (float endX, float endZ) = RouteEnd;
+                        if (link.DistanceTo(endX, endZ) > reach) return;
                         delay = TimeToDestination();
                     }
                     catch (Exception exception)

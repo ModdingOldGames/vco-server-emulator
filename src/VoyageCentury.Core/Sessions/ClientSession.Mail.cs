@@ -204,12 +204,12 @@ public sealed partial class ClientSession
             return;
         }
         if (message.Length > ParcelMessageLength) message = message[..ParcelMessageLength];
-        var sent = new ItemStack { Name = item.Name, Photo = item.Photo, Amount = amount };
+        var sent = new ItemStack { Name = item.Name, Photo = item.Photo, Amount = amount, Wear = item.Wear, MaxLoss = item.MaxLoss, Bonus = item.Bonus };
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
         MailTake(view, index, amount, "(item mailed)");
         target.Parcels.Add(new ParcelEntry { Sender = Name, Date = MailDate(), Message = message, View = view, Item = sent });
         Context.Accounts.Save();
-        Send(new PacketWriter(ServerMsg.MailAcknowledge).ToArray(), "(parcel accepted)");
+        Send(ServerPackets.MailAcknowledge(), "(parcel accepted)");
         SystemMessage($"Your parcel for {target.Name} is on its way.");
         ClientSession? online = Context.World.FindPlayer(target.Name);
         if (online != null)
@@ -306,6 +306,8 @@ public sealed partial class ClientSession
 
     private bool MailStore(int view, ItemStack item, string note)
     {
+        // parcels and warehouse withdrawals of gear: one article per slot, equipment tab first (ReceiveGear)
+        if (Unstackable(item.Name)) return ReceiveGear(item.Name, item.Photo, item.Amount, note, item);
         Dictionary<int, ItemStack> slots = MailBagOf(view)!;
         if (view == ViewId.BagItems)
         {

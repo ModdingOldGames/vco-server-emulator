@@ -1,0 +1,51 @@
+{
+  "$comment": "0.70 land instances: per-team copies of the floor scenes (fandom 'Instance'). Numbers marked [server] are our own.",
+  "Instances": [
+    {
+      "Key": "hurricane",
+      "Name": "Hurricane Island",
+      "Entry": 1601002,
+      "Floors": [
+        1601020,
+        1601021,
+        1601022,
+        1601023,
+        1601024,
+        1601025
+      ],
+      "Skill": "SKILL_HAND",
+      "MinLevel": 91,
+      "EntryItem": "Prop00017",
+      "ConsumeEntryItem": true,
+      "TeamMax": 5,
+      "LifetimeMinutes": 180,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {
+        "1601023": "Prop00018"
+      },
+      "Source": "fandom 'Hurricane Island Instance' (bare-hand level 91, map from Tom, party up to 5 per research sec1 and research-070 secC #0 [high]; the Swamp map costs 7,500,000 (12,500,000 in Jan 2008) and Tom on the beach sells it (research-070 secC #0 [high]); 4 Guardian's Hearts make the Key to grave (secC #3 [high]); the 3rd-floor quest gives a permanent key to the 4th floor [high]); client: scenes 1601020-1601025 = CJ601020 mine cave, CJ601021 lizard cave, CJ601022 Cliff valley, CJ601023 Ancient grave, CJ601024 Giant Ship, CJ601025 Secret Cave [high], Prop00017 'Swamp map', Prop00018 'Key to grave' [high]; floor order = CJ id order and fan floor bosses (Dante 4F) [medium]; lifetime 180 min (30 min a floor like the Mayan 120 min for 4; was 120, which a seeded full clear by a geared level-120 party overran: ~127 min, docs/instances-colonies-arenas.md 'Balance check after the HP refit'), empty reset 10 min, the map is used up when a party opens a copy, deeper floors open when the floor before has lost its boss [server]"
+    },
+    {
+      "Key": "maya",
+      "Name": "Mayan Instance",
+      "Entry": 1603003,
+      "Floors": [
+        1602101,
+        1602102,
+        1602103,
+        1602104
+      ],
+      "Skill": "",
+      "MinLevel": 120,
+      "EntryItem": "Prop00251",
+      "ConsumeEntryItem": true,
+      "TeamMax": 5,
+      "LifetimeMinutes": 120,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {},
+      "Source": "0.70 ebooktask.ini [EB040706] 'Maya': instance level high, entry profession level 120, team state [high]; fandom 'Mayan Instance' (Salinas, level 120, a map for 35 million from an NPC in Salinas suburb, three quest floors) [high]; scenes 1602101-1602104 Rain Forest Relic, Deep Forest, Lost World, Grave City (CJ602101-CJ602104, links from Salinas and to Cruz) [high]; ticket Prop00251 'Crystal Stone' (35,000,000 halved to 17,500,000 silver in Sep 2009 v0.70; sold by the Mayan Guide in Salinas) and 5-player team: research secC_instances_hurricane_mayan_070 #7 (namelist.idres + vc.woniu.com/hd/200909/yxtz.html) [high]; lifetime and reset [server]"
+    }
+  ]
+}

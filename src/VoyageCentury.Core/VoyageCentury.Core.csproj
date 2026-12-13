@@ -6,4 +6,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\OpenVCO.Protocol\OpenVCO.Protocol.csproj" />
+    <ProjectReference Include="..\OpenVCO.Formats\OpenVCO.Formats.csproj" />
+    <!-- The population's full bots (Population/FullBotHost) are OpenVCO.Bots persona brains on loopback headless clients. -->
+    <ProjectReference Include="..\OpenVCO.Client\OpenVCO.Client.csproj" />
+    <ProjectReference Include="..\OpenVCO.Bots\OpenVCO.Bots.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,836 @@
+{
+  "Note": "Hand-made: the 2008-2009 events of the 0.70 research (data/game/research-070 secH, research070.json Events) as the server runs them. Who/where/what/rewards follow the research row (cited per event); positions are beside an existing NPC of the scene; windows, counts and amounts marked [server] are the server's. GM: /event force <key> | clear | list. docs/content-sources.md \"0.70 research import\" -> Events.",
+  "Events": [
+    {
+      "Key": "fishing",
+      "Research": "Fishing Day",
+      "Title": "Fishing Day (Global Fishing Tour)",
+      "Months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "Weekdays": [
+        6,
+        0
+      ],
+      "Source": "research secH #0 [high]: monthly weekend tour, Contest Envoy at the month's port (Athens, Venice, London, Edo, Semarang), 100 Sturgeon = 15,000,000 silver (Oct 2008); the other months' species, the port rotation and once per month [server]",
+      "Npcs": [
+        {
+          "Key": "fishing-athens",
+          "Name": "Fishing Contest Envoy",
+          "Place": "Athens",
+          "Kind": "dock",
+          "Months": [
+            1,
+            6,
+            11
+          ],
+          "Greeting": "This month's catch is tuna: a hundred of them win the purse."
+        },
+        {
+          "Key": "fishing-venice",
+          "Name": "Fishing Contest Envoy",
+          "Place": "Venice",
+          "Kind": "dock",
+          "Months": [
+            2,
+            7,
+            12
+          ],
+          "Greeting": "This month's catch is cod: a hundred of them win the purse."
+        },
+        {
+          "Key": "fishing-london",
+          "Name": "Fishing Contest Envoy",
+          "Place": "London",
+          "Kind": "dock",
+          "Months": [
+            3,
+            8
+          ],
+          "Greeting": "This month's catch is salmon: a hundred of them win the purse."
+        },
+        {
+          "Key": "fishing-edo",
+          "Name": "Fishing Contest Envoy",
+          "Place": "Edo",
+          "Kind": "dock",
+          "Months": [
+            4,
+            9
+          ],
+          "Greeting": "This month's catch is cod: a hundred of them win the purse."
+        },
+        {
+          "Key": "fishing-semarang",
+          "Name": "Fishing Contest Envoy",
+          "Place": "Semarang",
+          "Kind": "dock",
+          "Months": [
+            5,
+            10
+          ],
+          "Greeting": "This month's catch is sturgeon: a hundred of them win the purse."
+        }
+      ],
+      "TurnIns": [
+        {
+          "Npc": "fishing-athens",
+          "Text": "Hand in 100 Tuna flesh",
+          "Needs": {
+            "CJ002228": 100
+          },
+          "Silver": 15000000,
+          "Once": "month"
+        },
+        {
+          "Npc": "fishing-venice",
+          "Text": "Hand in 100 Cod",
+          "Needs": {
+            "CJ002237": 100
+          },
+          "Silver": 15000000,
+          "Once": "month"
+        },
+        {
+          "Npc": "fishing-london",
+          "Text": "Hand in 100 Salmon flesh",
+          "Needs": {
+            "CJ002229": 100
+          },
+          "Silver": 15000000,
+          "Once": "month"
+        },
+        {
+          "Npc": "fishing-edo",
+          "Text": "Hand in 100 Cod",
+          "Needs": {
+            "CJ002237": 100
+          },
+          "Silver": 15000000,
+          "Once": "month"
+        },
+        {
+          "Npc": "fishing-semarang",
+          "Text": "Hand in 100 Sturgeon",
+          "Needs": {
+            "CJ002241": 100
+          },
+          "Silver": 15000000,
+          "Once": "month"
+        }
+      ]
+    },
+    {
+      "Key": "valentine",
+      "Research": "Valentine",
+      "Title": "Valentine's Day",
+      "Months": [
+        2
+      ],
+      "Days": [
+        7,
+        21
+      ],
+      "Source": "research secH #1 [high]: Mr. Romantic in Venice, duo quests, roses and chocolate, lover's rewards and fireworks; the window Feb 7-21, the 9 roses + 1 chocolate turn-in for a party of two and the prices [server]",
+      "Npcs": [
+        {
+          "Key": "valentine-romantic",
+          "Name": "Mr. Romantic",
+          "Place": "Venice",
+          "Kind": "city",
+          "Greeting": "Love is in the air! Bring your sweetheart, nine roses and a chocolate heart.",
+          "Shop": {
+            "IDName00004558": 500,
+            "IDName00004557": 1000
+          }
+        }
+      ],
+      "TurnIns": [
+        {
+          "Npc": "valentine-romantic",
+          "Text": "Present 9 Valentine's Roses and a Heart-shaped Chocolate (party of two)",
+          "Needs": {
+            "IDName00004558": 9,
+            "IDName00004557": 1
+          },
+          "Party": 2,
+          "Items": {
+            "IDName00004795": 5
+          },
+          "ItemsBySex": {
+            "Male": {
+              "IDName00004783": 1
+            },
+            "Female": {
+              "IDName00004784": 1
+            }
+          },
+          "Reputation": 500,
+          "Once": "event"
+        }
+      ]
+    },
+    {
+      "Key": "mooncake",
+      "Research": "Mooncake",
+      "Title": "Mid-Autumn Festival",
+      "Months": [
+        9,
+        10
+      ],
+      "Days": null,
+      "Source": "research secH #2 [high]: Mooncake Chef / Festival Envoys in 13 ports, ingredients gathered across the ports, client keys propDJ3200..3212 (Mooncake ingredients propDJ3212, Mooncakes propDJ3210), Rare Gold; one ingredient pack per envoy a day and the 10:1 / 5:1 exchanges [server]",
+      "Npcs": [
+        {
+          "Key": "mooncake-chef",
+          "Name": "Mooncake Chef",
+          "Place": "Quanzhou",
+          "Kind": "city",
+          "Greeting": "Ten packs of ingredients from the festival envoys make a box of mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-quanzhou",
+          "Name": "Festival Envoy",
+          "Place": "Quanzhou",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-zhigu",
+          "Name": "Festival Envoy",
+          "Place": "Zhigu",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-seoul",
+          "Name": "Festival Envoy",
+          "Place": "Seoul",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-nagasaki",
+          "Name": "Festival Envoy",
+          "Place": "Nagasaki",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-edo",
+          "Name": "Festival Envoy",
+          "Place": "Edo",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-malacca",
+          "Name": "Festival Envoy",
+          "Place": "Malacca",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-semarang",
+          "Name": "Festival Envoy",
+          "Place": "Semarang",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-sri-lanka",
+          "Name": "Festival Envoy",
+          "Place": "Sri Lanka",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-bombay",
+          "Name": "Festival Envoy",
+          "Place": "Bombay",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-aden",
+          "Name": "Festival Envoy",
+          "Place": "Aden",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-alexander",
+          "Name": "Festival Envoy",
+          "Place": "Alexander",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-venice",
+          "Name": "Festival Envoy",
+          "Place": "Venice",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        },
+        {
+          "Key": "mooncake-envoy-london",
+          "Name": "Festival Envoy",
+          "Place": "London",
+          "Kind": "dock",
+          "Greeting": "Every port adds its own flavour to the mooncakes."
+        }
+      ],
+      "TurnIns": [
+        {
+          "Npc": "mooncake-envoy-quanzhou",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-zhigu",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-seoul",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-nagasaki",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-edo",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-malacca",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-semarang",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-sri-lanka",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-bombay",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-aden",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-alexander",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-venice",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-envoy-london",
+          "Text": "Collect this port's mooncake ingredients",
+          "Needs": {},
+          "Items": {
+            "propDJ3212": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "mooncake-chef",
+          "Text": "Bake mooncakes (10 Mooncake ingredients)",
+          "Needs": {
+            "propDJ3212": 10
+          },
+          "Items": {
+            "propDJ3210": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mooncake-chef",
+          "Text": "Offer 5 Mooncakes to the moon",
+          "Needs": {
+            "propDJ3210": 5
+          },
+          "Items": {
+            "DJ007069": 1
+          },
+          "Silver": 1000000,
+          "Once": ""
+        }
+      ]
+    },
+    {
+      "Key": "regatta",
+      "Research": "Round-the-Island",
+      "Title": "Round-the-Island Regatta",
+      "Months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "Weekdays": [
+        0
+      ],
+      "Source": "research secH #3 [high]: Race Starter in Seville/Athens, harbour checkpoints in strict order without teleports, top finishers 5M-30M silver + DJ007103 Navigation Event Key; the Mediterranean loop Athens - Istanbul - Alexander - Tripoli - Venice - Athens, Sundays, the 30M/15M/5M places and the teleport rule (GoHome or a GM jump voids the run) [server]",
+      "Npcs": [
+        {
+          "Key": "regatta-starter",
+          "Name": "Race Starter",
+          "Place": "Athens",
+          "Kind": "dock",
+          "Greeting": "Sail the island loop: Istanbul, Alexander, Tripoli, Venice and back to me. No teleports!"
+        }
+      ],
+      "Race": {
+        "Npc": "regatta-starter",
+        "Checkpoints": [
+          "Istanbul",
+          "Alexander",
+          "Tripoli",
+          "Venice"
+        ],
+        "Prizes": [
+          30000000,
+          15000000,
+          5000000
+        ],
+        "Item": "DJ007103"
+      },
+      "TurnIns": []
+    },
+    {
+      "Key": "christmas",
+      "Research": "Christmas",
+      "Title": "Christmas Elk Hunt",
+      "Months": [
+        12
+      ],
+      "Days": null,
+      "Source": "research secH #4 [high]: Anna (sdnpc001), Colin (sdnpc002), Priest (sdnpc003), Cles Mance (sdnpc004); 6 named elks in the suburbs of Northern Europe and Mediterranean ports; elk hunt = 10,000,000 silver + 20,000 reputation + DJ007136 Christmas Sock Pocket + ZB005019 X'mas Magic Wand; meals propDJ3223/3226/3227, DJ007038-040; the elks' names, suburbs, stats and meal drops, the 2:1 meal exchanges and who stands where [server]",
+      "Npcs": [
+        {
+          "Key": "christmas-anna",
+          "Name": "Anna",
+          "NameKey": "sdnpc001",
+          "Place": "Oslo",
+          "Kind": "city",
+          "Greeting": "Six of Santa's elks ran away into the suburbs! Bring them home and Santa will be generous."
+        },
+        {
+          "Key": "christmas-colin",
+          "Name": "Colin",
+          "NameKey": "sdnpc002",
+          "Place": "Stockholm",
+          "Kind": "city",
+          "Greeting": "Two Christmas Meals buy you one of my cakes."
+        },
+        {
+          "Key": "christmas-priest",
+          "Name": "Priest",
+          "NameKey": "sdnpc003",
+          "Place": "Athens",
+          "Kind": "city",
+          "Greeting": "Pumpkin soup for the poor, pudding for the brave."
+        },
+        {
+          "Key": "christmas-cles",
+          "Name": "Cles Mance",
+          "NameKey": "sdnpc004",
+          "Place": "Venice",
+          "Kind": "city",
+          "Greeting": "Turkey pie! Two of them, and the gingerbread is yours."
+        }
+      ],
+      "Monsters": [
+        {
+          "Key": "elk-1",
+          "Name": "Dasher the Christmas Elk",
+          "Place": "Oslo",
+          "Level": 30,
+          "Model": 3300026
+        },
+        {
+          "Key": "elk-2",
+          "Name": "Dancer the Christmas Elk",
+          "Place": "Stockholm",
+          "Level": 30,
+          "Model": 3300026
+        },
+        {
+          "Key": "elk-3",
+          "Name": "Prancer the Christmas Elk",
+          "Place": "Hamburg",
+          "Level": 35,
+          "Model": 3300026
+        },
+        {
+          "Key": "elk-4",
+          "Name": "Vixen the Christmas Elk",
+          "Place": "London",
+          "Level": 35,
+          "Model": 3300026
+        },
+        {
+          "Key": "elk-5",
+          "Name": "Comet the Christmas Elk",
+          "Place": "Venice",
+          "Level": 40,
+          "Model": 3300026
+        },
+        {
+          "Key": "elk-6",
+          "Name": "Cupid the Christmas Elk",
+          "Place": "Athens",
+          "Level": 40,
+          "Model": 3300026
+        }
+      ],
+      "KillDrops": {
+        "propDJ3223": 1,
+        "propDJ3226": 1,
+        "propDJ3227": 1
+      },
+      "TurnIns": [
+        {
+          "Npc": "christmas-anna",
+          "Text": "Report the six elks found",
+          "Kills": [
+            "elk-1",
+            "elk-2",
+            "elk-3",
+            "elk-4",
+            "elk-5",
+            "elk-6"
+          ],
+          "Silver": 10000000,
+          "Reputation": 20000,
+          "Items": {
+            "DJ007136": 1,
+            "ZB005019": 1
+          },
+          "Once": "event"
+        },
+        {
+          "Npc": "christmas-colin",
+          "Text": "Exchange 2 Christmas Meals for a Christmas Cake",
+          "Needs": {
+            "propDJ3223": 2
+          },
+          "Items": {
+            "DJ007040": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "christmas-priest",
+          "Text": "Exchange 2 Pumpkin Soups for a Christmas Pudding",
+          "Needs": {
+            "propDJ3227": 2
+          },
+          "Items": {
+            "DJ007039": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "christmas-cles",
+          "Text": "Exchange 2 Turkey Pies for Gingerbread",
+          "Needs": {
+            "propDJ3226": 2
+          },
+          "Items": {
+            "DJ007038": 1
+          },
+          "Once": ""
+        }
+      ]
+    },
+    {
+      "Key": "mayday",
+      "Research": "May Day",
+      "Title": "May Day (Labour Day)",
+      "Months": [
+        5
+      ],
+      "Days": [
+        1,
+        7
+      ],
+      "Source": "research secH #5 [high]: Labour Envoy in Seville and Athens, gathering bonus drops, Small Dumplings propDJ3187 exchanged 10:1 in Seville for the Lv 55/65/75/85 vouchers propDJ3188..3191; the 10 % drop chance and the 10/20/30/40 dumpling prices of the vouchers [server]",
+      "GatherDrop": {
+        "Item": "propDJ3187",
+        "Percent": 10
+      },
+      "Npcs": [
+        {
+          "Key": "mayday-seville",
+          "Name": "Labour Envoy",
+          "Place": "Seville",
+          "Kind": "city",
+          "Greeting": "Every honest worker finds dumplings in May. Bring them to me."
+        },
+        {
+          "Key": "mayday-athens",
+          "Name": "Labour Envoy",
+          "Place": "Athens",
+          "Kind": "city",
+          "Greeting": "Every honest worker finds dumplings in May. Bring them to me."
+        }
+      ],
+      "TurnIns": [
+        {
+          "Npc": "mayday-seville",
+          "Text": "10 Small Dumplings for a Redeeming Voucher (Level 55)",
+          "Needs": {
+            "propDJ3187": 10
+          },
+          "Items": {
+            "PropDJ3188": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-seville",
+          "Text": "20 Small Dumplings for a Redeeming Voucher (Level 65)",
+          "Needs": {
+            "propDJ3187": 20
+          },
+          "Items": {
+            "PropDJ3189": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-seville",
+          "Text": "30 Small Dumplings for a Redeeming Voucher (Level 75)",
+          "Needs": {
+            "propDJ3187": 30
+          },
+          "Items": {
+            "PropDJ3190": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-seville",
+          "Text": "40 Small Dumplings for a Redeeming Voucher (Level 85)",
+          "Needs": {
+            "propDJ3187": 40
+          },
+          "Items": {
+            "PropDJ3191": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-athens",
+          "Text": "10 Small Dumplings for a Redeeming Voucher (Level 55)",
+          "Needs": {
+            "propDJ3187": 10
+          },
+          "Items": {
+            "PropDJ3188": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-athens",
+          "Text": "20 Small Dumplings for a Redeeming Voucher (Level 65)",
+          "Needs": {
+            "propDJ3187": 20
+          },
+          "Items": {
+            "PropDJ3189": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-athens",
+          "Text": "30 Small Dumplings for a Redeeming Voucher (Level 75)",
+          "Needs": {
+            "propDJ3187": 30
+          },
+          "Items": {
+            "PropDJ3190": 1
+          },
+          "Once": ""
+        },
+        {
+          "Npc": "mayday-athens",
+          "Text": "40 Small Dumplings for a Redeeming Voucher (Level 85)",
+          "Needs": {
+            "propDJ3187": 40
+          },
+          "Items": {
+            "PropDJ3191": 1
+          },
+          "Once": ""
+        }
+      ]
+    },
+    {
+      "Key": "olympics",
+      "Research": "Olympics",
+      "Title": "Olympic Escort",
+      "Months": [
+        8
+      ],
+      "Days": [
+        1,
+        24
+      ],
+      "Source": "research secH #6 [high]: Olympic Volunteer (aoyunhui) and Athens Olympic Backup (aoyunhuinpc001) in Athens, Beijing Olympic Receptionist (aoyunhuinpc002); escort PropDJ3198 to Beijing for DJ007104 Voyage Gold Medal, DJ007200..7203 Shortbreads, profession EXP and silver; one escort a day, the amounts and the window Aug 1-24 [server]",
+      "Npcs": [
+        {
+          "Key": "olympics-backup",
+          "Name": "Athens Olympic Backup",
+          "NameKey": "aoyunhuinpc001",
+          "Place": "Athens",
+          "Kind": "dock",
+          "Greeting": "An Olympic audience waits to be escorted to Beijing. Will you take them?"
+        },
+        {
+          "Key": "olympics-volunteer",
+          "Name": "Olympic Volunteer",
+          "NameKey": "aoyunhui",
+          "Place": "Athens",
+          "Kind": "city",
+          "Greeting": "Show me a Voyage Gold Medal and the Games will honour you."
+        },
+        {
+          "Key": "olympics-receptionist",
+          "Name": "Beijing Olympic Receptionist",
+          "NameKey": "aoyunhuinpc002",
+          "Place": "Beijing",
+          "Kind": "dock",
+          "Greeting": "Welcome to Beijing! Did you bring our audience safely?"
+        }
+      ],
+      "TurnIns": [
+        {
+          "Npc": "olympics-backup",
+          "Text": "Escort an Olympic audience to Beijing",
+          "Needs": {},
+          "Items": {
+            "PropDJ3198": 1
+          },
+          "Once": "day"
+        },
+        {
+          "Npc": "olympics-receptionist",
+          "Text": "Hand over the Olympic audience",
+          "Needs": {
+            "PropDJ3198": 1
+          },
+          "Items": {
+            "DJ007104": 1
+          },
+          "RandomItem": [
+            "DJ007200",
+            "DJ007201",
+            "DJ007202",
+            "DJ007203"
+          ],
+          "Silver": 500000,
+          "Once": ""
+        },
+        {
+          "Npc": "olympics-volunteer",
+          "Text": "Show a Voyage Gold Medal",
+          "Needs": {
+            "DJ007104": 1
+          },
+          "Experience": {
+            "SKILL_NAVIGATE": 50000
+          },
+          "Silver": 200000,
+          "Once": ""
+        }
+      ]
+    }
+  ]
+}

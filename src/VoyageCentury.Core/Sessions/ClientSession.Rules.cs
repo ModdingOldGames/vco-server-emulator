@@ -42,7 +42,11 @@ public sealed partial class ClientSession
     private int _voyageClock;
     private int _overflowStored;
     private bool _warehouseOpen;
-    private bool _suppliesWarned;
+    private bool _suppliesWarned, _suppliesLowWarned;
+    /// <summary>A meal came round at sea with no provisions aboard: the ship makes only MinimumSpeed and earns no voyage
+    /// experience until provisions are aboard again (52pk guide, research-070 v6/rules_found.csv row 41 and v5
+    /// rules_found_a/b row 41: "with no provisions the ship sails at minimum speed and gets no voyage experience").</summary>
+    public bool Starving { get; private set; }
     private bool _overflowAnnounced;
     private int _shipLoadSent = -1;
     private int _shipLoadMaxSent = -1;
@@ -61,15 +65,16 @@ public sealed partial class ClientSession
 
     public float SeaStanceSpeedFactor => SeaStance switch
     {
-        SeaStancePursuit => MathF.Max(1f, Sea.Data.Rules.PursuitSpeedFactor),
-        SeaStanceFullSpeed => MathF.Max(1f, Sea.Data.Rules.FullSpeedFactor),
+        // Strengthens Chase (+N %) and Speed Acceleration (+5 % a level) [route passives].
+        SeaStancePursuit => MathF.Max(1f, Sea.Data.Rules.PursuitSpeedFactor) * (100f + (float)RouteValue("WORK_USKILL_QHZJ")) / 100f,
+        SeaStanceFullSpeed => MathF.Max(1f, Sea.Data.Rules.FullSpeedFactor) * (100f + 5f * WorkStuntLevel("WORK_USKILL_QHQS")) / 100f,
         _ => 1f,
     };
 
     public int ShipLoadMax => FleetLoadMax + 20 * UniqueSkillLevel("US_HALIEUTICS2");
 
     public int ShipLoad => Character.Items == null ? 0
-        : Items.Values.Where(InHold).Sum(Weight) + (Bags.TryGetValue(ViewId.Cargo, out Dictionary<int, ItemStack>? cargo) ? cargo.Values.Sum(Weight) : 0);
+        : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + (Bags.TryGetValue(ViewId.Cargo, out Dictionary<int, ItemStack>? cargo) ? cargo.Values.Sum(Weight) : 0));
 
     public void SetSp(int sp)
     {
@@ -96,14 +101,38 @@ public sealed partial class ClientSession
         string fighting = FightingSkill();
         if (Properties.Text("FightSkill") != fighting) SetKnownProperty("FightSkill", fighting);
         RefreshLoad();
+        RefreshLevelQuests();
     }
 
-    public string CityName => Rule.CityNames.GetValueOrDefault(Scene, "");
+    public string CityName => Context.Data.CityKeyOf(Scene);
+
+    /// <summary>GM /weather overrides for this session's scene state (null = world value).</summary>
+    public int? WeatherOverride { get; set; }
+    public float? WindLevelOverride { get; set; }
+    public int? HourOverride { get; set; }
 
     public void SendSceneState(GameTime time)
     {
         if (!InWorld) return;
-        Send(ScenePackets.SceneState(time, WorldSettings.Weather, CityName), "(time, weather, wind)");
+        Send(SceneStatePacket(time), "(time, weather, wind)");
+    }
+
+    private byte[] SceneStatePacket(GameTime time)
+    {
+        if (HourOverride is int hour) time = time with { Hour = hour };
+        // a colony's scenes carry no map name in the client data: the colony's name from the server's records
+        if (ColonyDirectory.Of(Context).ColonyAt(this) is { } colony)
+        {
+            string name = ColonyDirectory.DisplayName(colony);
+            return ScenePackets.SceneState(time, WeatherOverride ?? WorldSettings.Weather, name, WindLevelOverride ?? 1f, sceneName: name);
+        }
+        // caught in a storm (ClientSession.Storm): the storm sky and a gale, unless a GM override says otherwise
+        // only on the world map: a ship that sails out of the storm into a coastal scene (Sicily Beach) gets that scene's
+        // own weather at once, not the storm's heavy cloud (the land fog of WeatherType 5 washed the beach out white)
+        bool storm = InStorm && OnOcean;
+        int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
+        float wind = WindLevelOverride ?? (storm ? StormRule.WindLevel : 1f);
+        return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: Context.Data.SceneNameKeyOf(Scene));
     }
 
     public void TickSecond(long tick)
@@ -113,14 +142,24 @@ public sealed partial class ClientSession
         foreach (string state in _stateUntil.Where(pair => pair.Value <= now).Select(pair => pair.Key).ToList()) EndState(state);
         if (SeaStance != 0 && now >= _seaStanceUntil) ClearSeaStance();
         PulsePotions();
+        TickBuffs();
         if (AtSea && !SeaSunk)
         {
             ConsumeSupplies();
             GainVoyageExperience();
         }
+        TickStorm();
+        TickSeaExits();
+        if (tick % AutosaveSeconds == 0) Save();
         RefreshSupplies();
         RefreshLoad();
+        RefreshActionSet();
         if (tick % Math.Max(1, Rule.Character.RegenerationSeconds) == 0) Regenerate();
+        FlushExperienceFloater();
+        TickPvp();
+        TickPet(tick);
+        TickFashion(tick);
+        RefreshSelectionFunctions();
     }
 
     public bool ChatAllowed(string channel, ref string text)
@@ -145,8 +184,12 @@ public sealed partial class ClientSession
 
     public void MarkAttacked() => _attackedAt = Environment.TickCount64;
 
+    /// <summary>When the player was last attacked (Environment.TickCount64; 0 = not since the scene was entered).</summary>
+    public long AttackedAt => _attackedAt;
+
     public bool SceneLocked()
     {
+        if (PrisonLocked()) return true;
         if (_attackedAt == 0) return false;
         long left = LeaveSceneLockSeconds * 1000L - (Environment.TickCount64 - _attackedAt);
         if (left <= 0) return false;
@@ -216,7 +259,8 @@ public sealed partial class ClientSession
         if (Properties.Int("SupplySum", -1) != sum) SetProperty("SupplySum", sum);
         if (Properties.Int("SupplyCost", -1) != cost) SetProperty("SupplyCost", cost);
         if (Properties.Int("SupplyDay", -1) != days) SetProperty("SupplyDay", days);
-        if (sum > 0) _suppliesWarned = false;
+        if (sum > 0) { _suppliesWarned = false; Starving = false; }
+        if (days >= 2) _suppliesLowWarned = false;
     }
 
     public int SupplyCost
@@ -228,24 +272,52 @@ public sealed partial class ClientSession
         }
     }
 
-    public void OpenWarehouse(int npc)
+    /// <summary>The open box is the account's shared storage rather than the character's warehouse.</summary>
+    private bool _sharedStore;
+
+    /// <summary>The account's shared storage: one box for every character of the account, at any banker.</summary>
+    public Dictionary<int, ItemStack> SharedStorage => Persistent && Account.Length > 0 ? Context.Accounts.SharedStorage(Account) : _localShared;
+    private readonly Dictionary<int, ItemStack> _localShared = [];
+
+    /// <summary>The box the warehouse view shows now.</summary>
+    private Dictionary<int, ItemStack> OpenStore => _sharedStore ? SharedStorage : Character.Warehouse;
+
+    private int OpenStoreSlots => _sharedStore ? Rule.Economy.SharedStorageSlots : WarehouseSlots;
+
+    public void OpenWarehouse(int npc, bool shared = false)
     {
         CloseShop();
+        if (_warehouseOpen && _sharedStore != shared) CloseWarehouse();
         if (!_warehouseOpen)
         {
             _warehouseOpen = true;
-            int capacity = Math.Max(WarehouseSlots, Character.Warehouse.Count == 0 ? 0 : Character.Warehouse.Keys.Max());
-            Send(ViewPackets.Create(ViewId.Warehouse, capacity), "(warehouse view)");
-            foreach ((int slot, ItemStack item) in Character.Warehouse.OrderBy(pair => pair.Key))
+            _sharedStore = shared;
+            Dictionary<int, ItemStack> store = OpenStore;
+            int capacity = Math.Max(OpenStoreSlots, store.Count == 0 ? 0 : store.Keys.Max());
+            Send(ViewPackets.Create(ViewId.Warehouse, capacity), shared ? "(shared storage view)" : "(warehouse view)");
+            foreach ((int slot, ItemStack item) in store.OrderBy(pair => pair.Key))
                 Send(ViewPackets.AddItem(ViewId.Warehouse, slot, ItemProperties(item, slot)), $"(warehouse item {item.Name})");
         }
         SendWarehouseLoad();
+        if (shared)
+        {
+            Send(ChatPackets.NpcDialogue(npc,
+            [
+                (DialogueEntry.Text, 0, $"Your shared storage: every one of your characters can open it at any banker. Click something in your bag "
+                    + $"to store it here, click something in the box to take it back. It holds {Rule.Economy.SharedStorageSlots} stacks{(Rule.Economy.SharedStorageLoad > 0 ? $" within {Rule.Economy.SharedStorageLoad:N0} loads" : ", with no weight limit")}."),
+                (DialogueEntry.Option, (int)DialogueAction.Warehouse, "Open my own warehouse instead"),
+                (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
+            ]), "(npc dialogue)");
+            Log.Info(Tag, $"{Name} opens the shared storage ({OpenStore.Count} stacks)");
+            return;
+        }
         Send(ChatPackets.NpcDialogue(npc,
         [
             (DialogueEntry.Text, 0, $"Click something in your bag to store it here. Click something in the warehouse to take it back. "
                 + $"It holds {WarehouseSlots} articles within {WarehouseLoadMax:F0} loads in total."),
             (DialogueEntry.Option, (int)DialogueAction.WarehouseExpand,
                 $"Buy {Rule.Economy.WarehouseLoadLot} more loads ({(long)Rule.Economy.WarehouseLoadPrice * Rule.Economy.WarehouseLoadLot} silver)"),
+            (DialogueEntry.Option, (int)DialogueAction.SharedStorage, "Shared storage (all your characters)"),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
         ]), "(npc dialogue)");
         Log.Info(Tag, $"{Name} opens the warehouse ({Character.Warehouse.Count} stacks)");
@@ -255,6 +327,7 @@ public sealed partial class ClientSession
     {
         if (!_warehouseOpen) return;
         _warehouseOpen = false;
+        _sharedStore = false;
         Send(ViewPackets.Delete(ViewId.Warehouse), "(close warehouse)");
     }
 
@@ -275,10 +348,11 @@ public sealed partial class ClientSession
 
     public void WarehouseTake(int index, int amount)
     {
-        if (!_warehouseOpen || !Character.Warehouse.TryGetValue(index, out ItemStack? stored) || amount <= 0) return;
+        Dictionary<int, ItemStack> store = OpenStore;
+        if (!_warehouseOpen || !store.TryGetValue(index, out ItemStack? stored) || amount <= 0) return;
         amount = Math.Min(amount, stored.Amount);
         int view = ItemCatalog.Number(stored.Name, "ItemType") == SeaPackets.ItemTypeEquipment ? ViewId.BagEquip : ViewId.BagItems;
-        if (!MailStore(view, new ItemStack { Name = stored.Name, Photo = stored.Photo, Amount = amount }, "(taken from warehouse)"))
+        if (!MailStore(view, new ItemStack { Name = stored.Name, Photo = stored.Photo, Amount = amount, Wear = stored.Wear, MaxLoss = stored.MaxLoss, Bonus = stored.Bonus }, "(taken from warehouse)"))
         {
             SystemMessage("Your bag is full.");
             return;
@@ -290,12 +364,12 @@ public sealed partial class ClientSession
         }
         else
         {
-            Character.Warehouse.Remove(index);
+            store.Remove(index);
             Send(ViewPackets.RemoveItem(ViewId.Warehouse, index), "(warehouse item)");
         }
         SendWarehouseLoad();
         Save();
-        Log.Info(Tag, $"{Name} takes {amount} x {stored.Name} from the warehouse");
+        Log.Info(Tag, $"{Name} takes {amount} x {stored.Name} from the {(_sharedStore ? "shared storage" : "warehouse")}");
     }
 
     public void ExpandWarehouse()
@@ -316,22 +390,25 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} enlarges the warehouse to {WarehouseLoadMax:F0} loads");
     }
 
-    public bool WarehouseStore(ItemStack item, bool anySlot = false)
+    /// <summary>Stores into the character's warehouse (mail overflow, bag compaction), or into the open box when
+    /// <paramref name="openBox"/> (a deposit: the warehouse or the shared storage).</summary>
+    public bool WarehouseStore(ItemStack item, bool anySlot = false, bool openBox = false)
     {
-        Dictionary<int, ItemStack> stored = Character.Warehouse;
+        Dictionary<int, ItemStack> stored = openBox ? OpenStore : Character.Warehouse;
+        bool shown = _warehouseOpen && ReferenceEquals(stored, OpenStore);
         bool stacks = ItemCatalog.Number(item.Name, "ItemType") != SeaPackets.ItemTypeEquipment;
         int slot = stacks ? stored.FirstOrDefault(pair => pair.Value.Name == item.Name).Key : 0;
         if (slot != 0)
         {
             stored[slot].Amount += item.Amount;
-            if (_warehouseOpen)
+            if (shown)
                 Send(ViewPackets.UpdateItem(ViewId.Warehouse, slot, new PropertyBag { ["Amount"] = stored[slot].Amount }), "(warehouse item)");
             return true;
         }
-        slot = FreeSlot(stored, anySlot ? int.MaxValue - 1 : WarehouseSlots);
+        slot = FreeSlot(stored, anySlot ? int.MaxValue - 1 : openBox ? OpenStoreSlots : WarehouseSlots);
         if (slot == 0) return false;
         stored[slot] = item;
-        if (_warehouseOpen) Send(ViewPackets.AddItem(ViewId.Warehouse, slot, ItemProperties(item, slot)), "(warehouse item)");
+        if (shown) Send(ViewPackets.AddItem(ViewId.Warehouse, slot, ItemProperties(item, slot)), "(warehouse item)");
         return true;
     }
 
@@ -349,39 +426,44 @@ public sealed partial class ClientSession
         ItemStack item = bag[index];
         amount = Math.Clamp(amount, 1, item.Amount);
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
-        float room = WarehouseLoadMax - Character.Warehouse.Values.Sum(Weight);
-        int unit = ItemCatalog.Number(item.Name, "Weight");
+        float room = OpenStoreLoadMax - OpenStore.Values.Sum(Weight);
+        float unit = ItemCatalog.Weight(item.Name);
         if (unit > 0 && unit * amount > room)
         {
             amount = (int)(room / unit);
             if (amount <= 0)
             {
-                SystemMessage($"Your warehouse cannot hold more than {WarehouseLoadMax:F0} loads.");
+                SystemMessage($"Your {(_sharedStore ? "shared storage" : "warehouse")} cannot hold more than {OpenStoreLoadMax:F0} loads.");
                 return;
             }
         }
-        if (!WarehouseStore(new ItemStack { Name = item.Name, Photo = item.Photo, Amount = amount }))
+        if (!WarehouseStore(new ItemStack { Name = item.Name, Photo = item.Photo, Amount = amount, Wear = item.Wear, MaxLoss = item.MaxLoss, Bonus = item.Bonus }, openBox: true))
         {
-            SystemMessage("Your warehouse is full.");
+            SystemMessage(_sharedStore ? "Your shared storage is full." : "Your warehouse is full.");
             return;
         }
         MailTake(view, index, amount, "(stored in warehouse)");
         SendWarehouseLoad();
         Save();
-        Log.Info(Tag, $"{Name} stores {amount} x {item.Name} in the warehouse");
+        Log.Info(Tag, $"{Name} stores {amount} x {item.Name} in the {(_sharedStore ? "shared storage" : "warehouse")}");
     }
 
     private void SendWarehouseLoad()
     {
-        SetKnownProperty("BoxLoad", (float)Character.Warehouse.Values.Sum(Weight));
-        SetKnownProperty("BoxMaxLoad", WarehouseLoadMax);
+        SetKnownProperty("BoxLoad", (float)OpenStore.Values.Sum(Weight));
+        SetKnownProperty("BoxMaxLoad", _sharedStore ? Math.Max(OpenStoreLoadMax == float.MaxValue ? OpenStore.Values.Sum(Weight) + 100000f : OpenStoreLoadMax, OpenStore.Values.Sum(Weight)) : WarehouseLoadMax);
     }
+
+    /// <summary>Load limit of the open box: the warehouse's, or the shared storage's (Economy.SharedStorageLoad; 0 = none).
+    /// A box already over it (contents stored before the limit) keeps everything; deposits wait until it is below.</summary>
+    private float OpenStoreLoadMax => !_sharedStore ? WarehouseLoadMax : Rule.Economy.SharedStorageLoad > 0 ? Rule.Economy.SharedStorageLoad : float.MaxValue;
 
     private void CompactBags()
     {
         var tabs = new List<Dictionary<int, ItemStack>> { Items, Bags[ViewId.BagEquip], Bags[ViewId.BagArticle] };
         foreach (Dictionary<int, ItemStack> tab in tabs) Compact(tab, ViewId.BagSlots, null);
         Compact(Bags[ViewId.Equipped], ViewId.EquippedSlots, Bags[ViewId.BagEquip]);
+        SplitGearStacks();
         if (_overflowStored > 0) Log.Info(Tag, $"{Name}: {_overflowStored} stack(s) did not fit the bag and were moved to the warehouse");
     }
 
@@ -445,10 +527,12 @@ public sealed partial class ClientSession
     {
         if (!AtSea)
         {
-            EndState("IsUSAxe3");
-            EndState("IsUSShot4");
+            // Enhanced Defensive Stance / Enhanced Kiss of the Holy Gun (route passives): the stance holds while moving.
+            if (WorkStuntLevel("WORK_USKILL_QLFS") <= 0) EndState("IsUSAxe3");
+            if (WorkStuntLevel("WORK_USKILL_SQZW") <= 0) EndState("IsUSShot4");
             return false;
         }
+        PotshotMoved();
         if (SeaStance is not (SeaStancePursuit or SeaStanceFullSpeed)) return false;
         int turned = Math.Abs(after - before) % 3600;
         if (Math.Min(turned, 3600 - turned) <= CourseChangeTenths) return false;
@@ -461,8 +545,21 @@ public sealed partial class ClientSession
     {
         if (slot == SeaPackets.LeftCannonSlot) return Character.CannonsLeft > 0 ? SeaPackets.CannonArmType : -1;
         if (slot == SeaPackets.RightCannonSlot) return Character.CannonsRight > 0 ? SeaPackets.CannonArmType : -1;
+        if (slot == RamItemSlot) return Character.ShipRam.Length > 0 ? RamArmType : -1;
+        if (slot == HookSlot) return Character.ShipHook.Length > 0 ? ShipArmHook : -1;
         return -1;
     }
+
+    /// <summary>
+    /// Colour of the rising heal number (3DA info "+N", colo): green, the same INTERFACE bitmap font and the same rise as the
+    /// damage numbers (the client draws every 3DA text alike). The original server's value is not in the 0.70 client files
+    /// (wn_3dwnd takes the colour from the message; red only when none is given); green follows the user's memory of the
+    /// 2007 game: green for HP, blue for SP (user, 2026-12-11) [estimate].
+    /// </summary>
+    internal const uint HealColour = 0x00ff00;
+
+    /// <summary>Colour of the rising SP number (potion / refresh pulses): blue (user's memory of the 2007 game) [estimate].</summary>
+    internal const uint SpColour = 0x3399ff;
 
     private void PulsePotions()
     {
@@ -477,6 +574,8 @@ public sealed partial class ClientSession
             int before = Hp;
             if (Hp > 0 && Hp < MaxHp) SetHp(Hp + amount);
             restored += Hp - before;
+            // Every pulse of a lasting potion shows its rising "+N" over the drinker (seen by him and the players around).
+            if (Hp > before) ShowHeal(Hp - before);
             if (_healPool <= 0 || Hp >= MaxHp || Hp <= 0)
             {
                 _healPool = 0;
@@ -490,6 +589,7 @@ public sealed partial class ClientSession
             int before = Sp;
             if (Sp < MaxSp) SetSp(Sp + amount);
             restored += Sp - before;
+            if (Sp > before) ShowHeal(Sp - before, sp: true);
             if (_spPool <= 0 || Sp >= MaxSp)
             {
                 _spPool = 0;
@@ -497,6 +597,15 @@ public sealed partial class ClientSession
             }
         }
         if (restored > 0) GainSkillExperience(Medicine, (long)restored * Rule.Skills.MedicineExperiencePerPoint);
+    }
+
+    /// <summary>The heal floater over this player (green HP, blue SP): to himself (object 1) and to everyone who sees him.</summary>
+    internal void ShowHeal(int amount, bool sp = false)
+    {
+        if (amount <= 0) return;
+        uint colour = sp ? SpColour : HealColour;
+        if (!IsBot) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{amount}", colour), "(heal number)");
+        ToOthers(ChatPackets.FloatingText(ObjectId, $"+{amount}", colour), "(heal number)");
     }
 
     private int LastingPotion(int amount) => amount * (100 + 10 * UniqueSkillLevel("US_ALCHEMY3")) / 100;
@@ -520,10 +629,29 @@ public sealed partial class ClientSession
         Send(ChatPackets.Script(0, $"ToolCooling {kind} {milliseconds}"), "(item cooldown)");
     }
 
+    /// <summary>Saves the character (and its position) this often, so a killed client or server loses little.</summary>
+    private const int AutosaveSeconds = 60;
+
+    /// <summary>
+    /// The crew eats SupplyCost provisions (one per 10 sailors) once per game day at sea (seanpcs.json SupplyDaySeconds =
+    /// 24 game hours of 60 s; the client's ship sheet shows "Remaining Days of Provisions" = sum / "Provisions Each Time
+    /// Consumption"). It used to eat that much every game hour: 30 provisions lasted half an hour and the remaining days
+    /// showed 0 below 24 provisions. Running out never stops the ship; the captain is told, once a day while it lasts.
+    /// </summary>
     private void ConsumeSupplies()
     {
         if (++_supplyClock < Math.Max(1, Sea.Data.Rules.SupplyDaySeconds)) return;
         _supplyClock = 0;
+        if (BagCount(ProvisionItem) <= 0)
+        {
+            bool first = !Starving;
+            Starving = true;
+            SystemMessage("Your crew has no provisions left and goes hungry: the ship makes only the slowest speed and the voyage teaches "
+                + "nothing. Buy provisions from a Docker in the next port.", SystemMessageKind.Prompt);
+            if (first) ReissueShipMove("crew starving");
+            Scurvy();
+            return;
+        }
         int owed = Math.Min(SupplyCost, BagCount(ProvisionItem));
         foreach (int slot in Items.Where(pair => pair.Value.Name == ProvisionItem).Select(pair => pair.Key).Order().ToList())
         {
@@ -532,7 +660,14 @@ public sealed partial class ClientSession
             TakeFromBag(slot, taken, "(provisions eaten)");
             owed -= taken;
         }
-        if (BagCount(ProvisionItem) > 0 || _suppliesWarned) return;
+        // the warning when the provisions last less than two days (vc.woniu.com 2008, research-070 woniu/rules_found.csv row 9)
+        int left = BagCount(ProvisionItem);
+        if (left > 0 && left < 2 * SupplyCost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay) && !_suppliesLowWarned)
+        {
+            _suppliesLowWarned = true;
+            SystemMessage("Your provisions will last less than two days at sea.", SystemMessageKind.Prompt);
+        }
+        if (left > 0 || _suppliesWarned) return;
         _suppliesWarned = true;
         SystemMessage("Your ship has run out of provisions. Buy more from a Docker.", SystemMessageKind.Prompt);
     }
@@ -542,13 +677,16 @@ public sealed partial class ClientSession
         (float x, float z) = Mover!.Now();
         if (MathF.Abs(x - Mover.DestinationX) < 0.01f && MathF.Abs(z - Mover.DestinationZ) < 0.01f) return;
         if (++_voyageClock < Math.Max(1, Rule.Skills.VoyageExperienceSeconds)) return;
+        if (Starving) { _voyageClock = 0; return; }
         _voyageClock = 0;
-        GainSkillExperience("SKILL_NAVIGATE", Rule.Skills.VoyageExperience);
+        // a storm makes the voyage count for more (StormRules.VoyageExperienceFactor)
+        int factor = InStorm ? Math.Max(1, StormRule.VoyageExperienceFactor) : 1;
+        GainSkillExperience("SKILL_NAVIGATE", (long)Rule.Skills.VoyageExperience * factor, floating: false);
         GainShipExperience(ShipAttribute.Move, Rule.Skills.ManeuverExperience);
     }
 
     private static bool InHold(ItemStack item)
         => item.Name == ProvisionItem || ItemCatalog.Number(item.Name, "ItemType") == SeaPackets.ItemTypeGoods;
 
-    private static int Weight(ItemStack item) => ItemCatalog.Number(item.Name, "Weight") * item.Amount;
+    private static float Weight(ItemStack item) => ItemCatalog.Weight(item.Name) * item.Amount;
 }

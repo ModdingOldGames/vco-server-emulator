@@ -1,0 +1,290 @@
+using OpenVCO.Bots;
+using OpenVCO.Bots.Behaviours;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Bots.Personas;
+using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Hosting;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Population;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// Bots progress their ships under the players' rules (ShipRebuildRules, ClientSession.RebuildShip): shipyards sell only the
+/// beginner ship, so the population's abstract captains and the playing bots rebuild the flagship level by level towards the
+/// class of their role (traders merchant ships, sea fighters battle ships, explorers adventure ships), paying the yard's silver
+/// and materials at a port that rebuilds the level, once the class's ship attribute (Structure / Military Equipment /
+/// Maneuverability) has the level the step asks for.
+/// </summary>
+[Collection("server")]
+public sealed class BotShipRebuildTests
+{
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public BotShipRebuildTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private void Say(string line)
+    {
+        try { _output.WriteLine(line); } catch (InvalidOperationException) { }
+    }
+
+    private static async Task<EmbeddedServer> StartPopulationAsync()
+    {
+        string work = Path.Combine(Path.GetTempPath(), "openvco-ships-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(work);
+        string root = TestEnvironment.RepositoryRoot;
+        EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.ClientPath = TestEnvironment.ClientPath!;
+        settings.ListPort = 0;
+        settings.GamePort = 0;
+        settings.Bots.Enabled = false;
+        settings.PlayerBots.Count = 0;
+        settings.SeaCombat.Encounters = false;
+        settings.AccountsFile = Path.Combine(work, "accounts.json");
+        settings.GuildsFile = Path.Combine(work, "guilds.json");
+        settings.LegacyCharactersFile = Path.Combine(work, "none.json");
+        settings.Logging.File = Path.Combine(work, "emulator.log");
+        settings.Population.Enabled = true;
+        settings.Population.Size = 3;
+        settings.Population.FullBots = false;
+        settings.Population.InitialAgeDaysMax = 0;
+        settings.Population.TickMilliseconds = 600_000;
+        settings.Population.MinBotsAroundPlayer = 0;
+        settings.Population.Seed = 5151;
+        settings.Population.Guilds = false;
+        return await EmbeddedServer.StartAsync(settings, default, new EmbeddedServerOptions { ConfigureLogging = false });
+    }
+
+    /// <summary>Makes a population bot a captain of <paramref name="persona"/> on <paramref name="model"/> with these skills
+    /// and silver and an empty bag, and has it run an errand in <paramref name="port"/> that ends in a minute.</summary>
+    private static (PopulationBot Bot, CharacterRecord Record) Captain(EmbeddedServer server, string persona, int model, int money, string port,
+        params (string Skill, int Level)[] skills)
+    {
+        BotPopulation population = server.Population!;
+        lock (server.Context.World.Sync)
+        {
+            PopulationBot bot = population.Bots[0];
+            CharacterRecord record = population.Record(bot)!;
+            bot.Persona = persona;
+            record.Fleet = [new OwnedShip { Model = model, Port = port }];
+            record.ActiveShip = 0;
+            record.Money = money;
+            record.Bank = 0;
+            record.Items?.Clear();
+            record.WorkRoute = 0;
+            foreach ((string skill, int level) in skills) population.Progress.SetSkillLevel(record, skill, level);
+            Errand(server, bot, port);
+            return (bot, record);
+        }
+    }
+
+    private static void Errand(EmbeddedServer server, PopulationBot bot, string port)
+    {
+        BotPopulation population = server.Population!;
+        lock (server.Context.World.Sync)
+        {
+            TradePort at = population.World.PortNamed(port) ?? throw new InvalidOperationException("no market port " + port);
+            long now = population.Now;
+            bot.Online = true;
+            bot.SessionEnd = now + 6 * 3600;
+            bot.NextPresenceCheck = now + 6 * 3600;
+            bot.Clock = now;
+            bot.Hp = 1;
+            bot.Activity = new PopulationActivity
+            {
+                Kind = ActivitySimulator.Errand, Scene = at.Scene, X = at.X, Z = at.Z, ToX = at.X, ToZ = at.Z, Start = now, End = now + 60,
+            };
+        }
+    }
+
+    private static ShipDefinition Ship(ShipCatalogData yard, int kind, int tier) => yard.FindAll(kind, tier).First(s => s.Profession == 0);
+
+    private static T Locked<T>(EmbeddedServer server, Func<T> read)
+    {
+        lock (server.Context.World.Sync) return read();
+    }
+
+    [ClientInstallFact]
+    public async Task A_trader_bot_rebuilds_its_beginner_ship_into_the_level_one_merchant_ship_and_pays_for_it()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "trader", server.Context.Settings.World.ShipModel, 2500, "Athens",
+            ("SKILL_NAVIGATE", 1));
+        population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
+        var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt, record.Money, History: bot.History.ToList()));
+        foreach (string line in after.History) Say(line);
+        Assert.Equal(1, after.ShipsRebuilt);
+        Assert.Equal(freighter.Model, after.Model);
+        Assert.Contains(after.History, line => line.Contains("rebuilt the") && line.Contains(freighter.Label));
+        // the yard's 500 silver plus two each of level 1 timber and pig iron and a level 1 mast and helm, bought in town
+        Assert.True(after.Money <= 2500 - 500 - 2 * 60 - 2 * 90, $"silver left {after.Money}");
+        // nothing left over: the materials went into the ship
+        Assert.True(Locked(server, () => ShipRebuildRules.Materials(yard.Rules, server.Context.Data, yard.FindRebuild(1)!, 1)
+            .All(m => population.Progress.Count(record, m.Key) == 0)));
+    }
+
+    [ClientInstallFact]
+    public async Task A_bot_rebuilds_only_when_the_ship_attribute_of_its_class_has_the_steps_level()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        RebuildStep two = yard.FindRebuild(2)!;
+        ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1), merchant = Ship(yard, ShipRebuildRules.Merchant, 2);
+        // a level 1 merchant ship whose Military Equipment is high but whose Structure is one short, in Genoa (level 2 yard)
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "trader", freighter.Model, 300_000, "Genoa",
+            ("SKILL_NAVIGATE", merchant.Voyage + 2), ("SKILL_SPEECHCRAFT", merchant.SecondSkill + 2), ("SKILL_SEABATTLE", 20));
+        lock (server.Context.World.Sync)
+        {
+            OwnedShip owned = record.Fleet![0];
+            owned.LevelFight = two.AttributeLevel + 1;
+            owned.LevelLoad = two.AttributeLevel - 1;
+        }
+        bool quiet = population.Simulator.Quiet;
+        population.Simulator.Quiet = true; // the level 2 timber and pure iron come from "other players" (no auction lots here)
+        try
+        {
+            population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
+            Assert.Equal(freighter.Model, Locked(server, () => record.Fleet![record.ActiveShip].Model));
+            Assert.Equal(0, bot.ShipsRebuilt);
+            // Structure comes with Eloquence experience (a share of it), as for a player's flagship
+            lock (server.Context.World.Sync)
+            {
+                OwnedShip owned = record.Fleet![record.ActiveShip];
+                int before = owned.LevelLoad;
+                population.Progress.GainShipExperience(record, ShipAttribute.Load, population.Progress.Rules.ExperienceToNext(before));
+                Assert.Equal(before + 1, owned.LevelLoad);
+                Assert.Equal(two.AttributeLevel + 1, owned.LevelFight);
+            }
+            Errand(server, bot, "Genoa");
+            population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
+        }
+        finally
+        {
+            population.Simulator.Quiet = quiet;
+        }
+        var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt, History: bot.History.ToList()));
+        foreach (string line in after.History) Say(line);
+        Assert.Equal(merchant.Model, after.Model);
+        Assert.Equal(1, after.ShipsRebuilt);
+    }
+
+    [ClientInstallFact]
+    public async Task A_sea_fighter_ready_in_a_port_that_cannot_rebuild_the_level_sails_to_one_that_can()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        RebuildStep two = yard.FindRebuild(2)!;
+        Assert.DoesNotContain("Athens", two.Cities);
+        ShipDefinition armed = Ship(yard, ShipRebuildRules.Battle, 1), patrol = Ship(yard, ShipRebuildRules.Battle, 2);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "pirate", armed.Model, 300_000, "Athens",
+            ("SKILL_NAVIGATE", patrol.Voyage + 2), ("SKILL_SEABATTLE", patrol.SecondSkill + 2));
+        lock (server.Context.World.Sync)
+        {
+            record.Fleet![0].LevelFight = two.AttributeLevel;
+            // everything the yard takes is in the bag already (gathered and processed, bought earlier)
+            foreach ((string item, int count) in ShipRebuildRules.Materials(yard.Rules, server.Context.Data, two, 2))
+                Assert.True(population.Progress.AddItem(record, item, count));
+        }
+        // the bot's notes keep the last 16 lines: collect them as the hours pass
+        var history = new List<string>();
+        for (int i = 0; i < 16 && Locked(server, () => bot.ShipsRebuilt) == 0; i++)
+        {
+            population.Advance(TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(1));
+            foreach (string line in Locked(server, () => bot.History.ToList()))
+                if (!history.Contains(line)) history.Add(line);
+        }
+        var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt));
+        foreach (string line in history) Say(line);
+        Assert.Contains(history, line => line.Contains("sails for Genoa"));
+        Assert.Equal(patrol.Model, after.Model);
+        Assert.Contains(history, line => line.Contains("rebuilt the") && line.Contains("in Genoa"));
+    }
+
+    [ClientInstallFact]
+    public async Task Bots_ship_classes_follow_their_role_and_ship_experience_follows_the_captains_work()
+    {
+        Assert.Equal(ShipClasses.Merchant, ShipClasses.ForPersona("trader", 1));
+        Assert.Equal(ShipClasses.Battle, ShipClasses.ForPersona("pirate", 1));
+        Assert.Equal(ShipClasses.Adventure, ShipClasses.ForPersona("adventurer", 1));
+        Assert.Equal(ShipRebuildRules.Merchant, ShipClasses.Merchant);
+        Assert.Equal(ShipRebuildRules.Battle, ShipClasses.Battle);
+        Assert.Equal(ShipRebuildRules.Adventure, ShipClasses.Adventure);
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        lock (server.Context.World.Sync)
+        {
+            CharacterRecord record = population.Record(population.Bots[1])!;
+            record.Fleet = null;
+            population.Progress.SetSkillLevel(record, "SKILL_SEABATTLE", 5);
+            population.Progress.GainExperience(record, "SKILL_SEABATTLE", population.Progress.Rules.ExperienceToNext(1) * 3);
+            OwnedShip owned = record.Fleet![record.ActiveShip];
+            Assert.Equal(server.Context.Settings.World.ShipModel, owned.Model);
+            Assert.True(owned.LevelFight > 1, "Sea Battle experience raises Military Equipment");
+            Assert.Equal(1, owned.LevelLoad);
+            // a beginner ship's attributes stop at the cap of its level
+            population.Progress.GainShipExperience(record, ShipAttribute.Move, long.MaxValue / 4);
+            Assert.Equal(ShipRebuildRules.AttributeCap(ShipCatalog.Load(server.Context.Settings).Rules, 0), owned.LevelMove);
+        }
+    }
+
+    private static readonly Lazy<WorldAtlas> LazyAtlas = new(() => WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"),
+        OpenVCO.Formats.ClientVersion.GeneratedFolderName(OpenVCO.Formats.ClientVersion.Detect(TestEnvironment.ClientPath))));
+
+    [ClientInstallFact]
+    public async Task A_playing_trader_bot_buys_the_materials_at_the_shipyard_and_rebuilds_into_a_merchant_ship()
+    {
+        EmbeddedServer server = _fixture.Server!;
+        Persona persona = PersonaCatalog.Trader();
+        foreach (string key in persona.Weights.Keys.ToList())
+            if (key is not ("Rebuild" or "Defend" or "Rest")) persona.Weights[key] = 0;
+        persona = persona.Clone("Rebuilda");
+        const string prefix = "ovbotrb";
+        server.Settings.Bots.CharacterNames[BotRunner.AccountName(prefix, 1)] = persona.CharacterName;
+        var runner = new BotRunner(new BotRunnerOptions
+        {
+            ListPort = server.ListPort, AccountPrefix = prefix, Seed = 61, ClientPath = TestEnvironment.ClientPath, Atlas = LazyAtlas.Value,
+        }, _ => PersonaBrain.Create(persona));
+        runner.Log += line => Say($"{DateTime.Now:HH:mm:ss.f} {line}");
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(180));
+        Task running = runner.RunAsync(1, stop.Token);
+        ClientSession? Session() { lock (server.Context.World.Sync) return server.Context.World.FindPlayer("Rebuilda"); }
+        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
+        while (Session() is not { InWorld: true } && DateTime.UtcNow < deadline) await Task.Delay(250);
+        ClientSession session = Session() ?? throw new InvalidOperationException("the bot did not log in");
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
+        lock (server.Context.World.Sync)
+        {
+            session.SetMoney(5000);
+            session.Character.Fleet = [new OwnedShip { Model = server.Context.Settings.World.ShipModel, Port = "Athens" }];
+            session.Character.ActiveShip = 0;
+        }
+        bool rebuilt = false;
+        deadline = DateTime.UtcNow.AddSeconds(150);
+        while (!rebuilt && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(500);
+            lock (server.Context.World.Sync) rebuilt = session.ActiveShipModel == freighter.Model;
+        }
+        stop.Cancel();
+        try { await running; } catch (OperationCanceledException) { }
+        Say("stats: " + runner.Bots[0].Stats);
+        Assert.True(rebuilt, "the bot did not rebuild its ship");
+        Assert.True(runner.Bots[0].Stats!.ShipsRebuilt >= 1);
+        Assert.True(runner.Bots[0].Stats!.ShipMaterialsBought >= 6, "the bot should have bought timber, pig iron, a mast and a helm");
+    }
+}

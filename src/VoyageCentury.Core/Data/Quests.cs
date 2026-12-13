@@ -1,59 +1,192 @@
 using System.Text.Json;
 using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Logging;
 
 namespace VoyageCentury.Core.Data;
 
+/// <summary>What a quest asks for. The journal record type of each kind is <see cref="QuestDefinition.RecordType"/>.</summary>
 public enum QuestKind
 {
+    /// <summary>Talk to <see cref="QuestDefinition.Target"/>.</summary>
     Talk = 0,
+    /// <summary>Defeat <see cref="QuestDefinition.Count"/> monsters or sea NPCs named <see cref="QuestDefinition.TargetName"/>, then return to the giver.</summary>
     Kill = 1,
+    /// <summary>Carry <see cref="QuestDefinition.Count"/> x <see cref="QuestDefinition.Item"/> to the target (bought, looted, gathered or crafted).</summary>
     Bring = 2,
+    /// <summary>Enter scene <see cref="QuestDefinition.Scene"/>, then return to the giver.</summary>
+    Visit = 3,
+    /// <summary>Carry the items the giver hands over (<see cref="QuestDefinition.GiveItems"/>) to the target.</summary>
+    Deliver = 4,
+    /// <summary>Hold at least <see cref="QuestDefinition.Count"/> silver coins when talking to the giver.</summary>
+    Earn = 5,
+    /// <summary>Raise <see cref="QuestDefinition.Skill"/> to level <see cref="QuestDefinition.Count"/>.</summary>
+    Skill = 6,
+    /// <summary>Hold the noble rank <see cref="QuestDefinition.Count"/> (1 = the first title).</summary>
+    Rank = 7,
+    /// <summary>Reach level &lt;see cref="QuestDefinition.Count"/&gt;: &lt;see cref="QuestDefinition.Skill"/&gt; "PROFESSION" (or empty) is the
+    /// profession level (the highest skill, as &lt;see cref="QuestDefinition.MinLevel"/&gt; reads it), "TOTAL" the sum of all skill
+    /// levels (0.70 "Character skill points shall reach 300"). Done as soon as the level is reached, also on acceptance.</summary>
+    Level = 8,
+}
+
+/// <summary>A quest article that drops while its Bring step is open (0.70 journal articles nobody sells or crafts).</summary>
+public sealed class QuestDrop
+{
+    public string Item { get; set; } = "";
+    /// <summary>Scenes whose monsters drop it; empty: any land monster.</summary>
+    public List<int> Scenes { get; set; } = [];
+    public int ChancePercent { get; set; }
+}
+
+public sealed class QuestItem
+{
+    public string Name { get; set; } = "";
+    public int Amount { get; set; } = 1;
+    /// <summary>One of the choice set of a <see cref="QuestDefinition.RewardChoice"/> quest (the rewards without it are always
+    /// given). When no reward of such a quest has it, every reward is an option.</summary>
+    public bool Choice { get; set; }
 }
 
 public sealed class QuestDefinition
 {
+    /// <summary>The client's task id: task.ini (titles, 6/7/8/9xxyy city tasks, novice and prologue tasks) or Tasks.ini [-id] (journal).</summary>
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public QuestKind Kind { get; set; }
+    /// <summary>Novice, Prologue, Ares, Merchant, Labour, Adventurer, Story, Event (informational; shown nowhere).</summary>
+    public string Category { get; set; } = "";
     public int Giver { get; set; }
     public int Target { get; set; }
     public string TargetName { get; set; } = "";
     public string Item { get; set; } = "";
+    /// <summary>Visit quests: the scene to reach.</summary>
+    public int Scene { get; set; }
     public int Count { get; set; } = 1;
     public int Gold { get; set; }
     public int Experience { get; set; }
+    /// <summary>The skill that earns <see cref="Experience"/> (Skill quests: the skill to raise).</summary>
     public string Skill { get; set; } = "";
     public int Reputation { get; set; }
     public int Amity { get; set; }
+    public List<QuestItem> RewardItems { get; set; } = [];
+    /// <summary>0.70 "Choose one of the following weapons" / "one of them" / "1 pig iron weapon for the corresponding
+    /// profession": the player gets one option, not every one (see <see cref="QuestRewards"/>).</summary>
+    public bool RewardChoice { get; set; }
+    /// <summary>Items handed over on acceptance (letters, parcels): Deliver quests take them back at the target.</summary>
+    public List<QuestItem> GiveItems { get; set; } = [];
+    /// <summary>All of these must be completed first.</summary>
+    public List<int> Prerequisites { get; set; } = [];
+    /// <summary>At least one of these must be completed first (empty: no condition).</summary>
+    public List<int> PrerequisiteAny { get; set; } = [];
+    /// <summary>Skill levels needed to accept, e.g. the merchant tasks' Purchasing (US_TRADE) level.</summary>
+    public Dictionary<string, int> MinSkills { get; set; } = [];
+    /// <summary>Quest received automatically when this one is completed (questlines).</summary>
+    public int Next { get; set; }
+    public bool Repeatable { get; set; }
+    /// <summary>Bring quests with several articles (event tasks): every one must be carried; progress counts the satisfied lines.</summary>
+    public List<QuestItem> Requires { get; set; } = [];
+    /// <summary>Event window "MM-DD..MM-DD" (e.g. May 1st tasks "05-01..05-07"); empty = always (see PvpRules.EventsEnabled).</summary>
+    public string Event { get; set; } = "";
+    /// <summary>Kill quests with several kinds ("kill the Dry Mummy, the Giant Arm Mummy and the Bewitch Mummy, 20 for each"):
+    /// each name with its amount; &lt;see cref="Count"/&gt; is their sum. Empty: the single &lt;see cref="TargetName"/&gt;.</summary>
+    public List<QuestItem> Targets { get; set; } = [];
+    /// <summary>Silver taken on completion ("Pay 25,000,000 silver coins"); Earn quests check it is carried.</summary>
+    public int Fee { get; set; }
+    /// <summary>Repeatable again this many hours after completion (0.70 daily quests 24, "once every 8 hours" 8); 0 = never
+    /// (unless &lt;see cref="Repeatable"/&gt;).</summary>
+    public int CooldownHours { get; set; }
+    /// <summary>Profession level window (0.70 "Requirements: Level 25-120 Profession"): the player's highest skill level
+    /// [server reading of "profession level"]; 0 = no bound.</summary>
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; }
+    /// <summary>Experience in further skills beside &lt;see cref="Experience"/&gt; (0.70 "Profession Exp 3,000,000 Navigation EXP
+    /// 3,000,000"). The skill "PROFESSION" means the character's profession: its highest skill [server reading].</summary>
+    public Dictionary<string, int> SkillRewards { get; set; } = [];
+    /// <summary>Articles that drop while this Bring step is open (see &lt;see cref="QuestDrop"/&gt;).</summary>
+    public List<QuestDrop> Drops { get; set; } = [];
+    /// <summary>Scene the player is taken to on acceptance (the prologue's last step sails to Athens).</summary>
+    public int TravelTo { get; set; }
     public string Offer { get; set; } = "Will you help me?";
     public string Done { get; set; } = "Thank you.";
+    /// <summary>Client text read at run time instead of <see cref="Offer"/>/<see cref="Done"/> when the install has it:
+    /// "NpcTxt00000015" (NpcMenuStr.ini), "task:1104" (task.ini), "tutorial:3" (newplayertask.ini). Several keys joined by '|' form one text.</summary>
+    public string OfferKey { get; set; } = "";
+    public string DoneKey { get; set; } = "";
+    /// <summary>Where the facts come from, with a confidence mark (see docs/content-sources.md).</summary>
+    public string Source { get; set; } = "";
 
-    public int ReturnTo => Kind == QuestKind.Kill ? Giver : Target;
+    public int ReturnTo => Kind switch
+    {
+        QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level => Giver,
+        _ => Target != 0 ? Target : Giver,
+    };
 
-    public int RecordType => Kind == QuestKind.Kill ? 1 : 2;
+    /// <summary>TaskRecord type: 1 counts kills and other progress, 2 counts carried items.</summary>
+    public int RecordType => Kind == QuestKind.Bring ? 2 : 1;
+
+    /// <summary>Kinds whose progress the journal records (Talk and Deliver have none).</summary>
+    public bool Recorded => Kind is not (QuestKind.Talk or QuestKind.Deliver);
 }
 
 public sealed class QuestBook
 {
     private static readonly object Gate = new();
-    private static QuestBook? _loaded;
+    private static readonly Dictionary<string, QuestBook> Loaded = [];
 
-    private QuestBook(List<QuestDefinition> quests) => Quests = quests;
+    private readonly Dictionary<int, QuestDefinition> _byId;
+
+    private QuestBook(List<QuestDefinition> quests)
+    {
+        Quests = quests;
+        _byId = quests.ToDictionary(quest => quest.Id);
+        ByGiver = quests.Where(quest => quest.Giver != 0).ToLookup(quest => quest.Giver);
+    }
 
     public IReadOnlyList<QuestDefinition> Quests { get; }
 
-    public QuestDefinition? Find(int id) => Quests.FirstOrDefault(quest => quest.Id == id);
+    public ILookup<int, QuestDefinition> ByGiver { get; }
+
+    public QuestDefinition? Find(int id) => _byId.GetValueOrDefault(id);
+
+    public int IndexOf(QuestDefinition quest)
+    {
+        for (int i = 0; i < Quests.Count; i++)
+            if (Quests[i].Id == quest.Id) return i;
+        return -1;
+    }
+
+    private sealed class GeneratedFile
+    {
+        public List<QuestDefinition> Quests { get; set; } = [];
+    }
 
     public static QuestBook For(EmulatorSettings settings)
     {
+        string path = settings.Resolve("data\\game\\quests.json");
         lock (Gate)
         {
-            if (_loaded != null) return _loaded;
-            string path = settings.Resolve("data\\game\\quests.json");
+            if (Loaded.TryGetValue(path, out QuestBook? book)) return book;
             List<QuestDefinition> quests = File.Exists(path)
                 ? JsonSerializer.Deserialize<List<QuestDefinition>>(File.ReadAllText(path), EmulatorSettings.Json) ?? []
                 : [];
-            return _loaded = new QuestBook(quests.Where(quest => quest.Id > 0).ToList());
+            quests = quests.Where(quest => quest.Id > 0).DistinctBy(quest => quest.Id).ToList();
+            int hand = quests.Count;
+            var ids = quests.Select(quest => quest.Id).ToHashSet();
+            string generated = Path.Combine(GeneratedContent.Folder(settings), "quests.json");
+            if (File.Exists(generated))
+            {
+                try
+                {
+                    foreach (QuestDefinition quest in JsonSerializer.Deserialize<GeneratedFile>(File.ReadAllText(generated), EmulatorSettings.Json)?.Quests ?? [])
+                        if (quest.Id > 0 && ids.Add(quest.Id)) quests.Add(quest);
+                }
+                catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)
+                {
+                    Log.Warn("Quests", $"Could not read {generated}: {exception.Message}");
+                }
+            }
+            Log.Info("Quests", $"{hand} hand-made + {quests.Count - hand} generated quest(s)");
+            return Loaded[path] = new QuestBook(quests);
         }
     }
 }

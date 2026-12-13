@@ -1,0 +1,386 @@
+using OpenVCO.Bots.Autopilot;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Client;
+using OpenVCO.Protocol;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// The player's autopilot (OpenVCO.Bots.Autopilot, driven by the Unity client): land auto farm, sea auto battle, trade
+/// routes with carrying quests, and the server's partial delivery of carrying quests.
+/// </summary>
+[Collection("server")]
+public sealed class AutopilotTests
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public AutopilotTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private static WorldAtlas Atlas => LazyAtlas.Value;
+    private static readonly Lazy<WorldAtlas> LazyAtlas = new(() => WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"),
+        OpenVCO.Formats.ClientVersion.GeneratedFolderName(OpenVCO.Formats.ClientVersion.Detect(TestEnvironment.ClientPath))));
+
+    private World World => _fixture.Server!.Context.World;
+
+    private void Say(string line)
+    {
+        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+    }
+
+    private async Task<GameClient> JoinAsync(string account)
+    {
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
+        client.SystemMessageReceived += message => Say("[sys] " + message.Text);
+        await client.JoinAsync(account);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        return client;
+    }
+
+    private static async Task GoAsync(GameClient client, int scene, bool ship = false)
+    {
+        client.Say((ship ? "/ship " : "/go ") + scene);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == scene && client.World.Self.MoveCount > 0, Wait), $"did not reach scene {scene}");
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(400));
+    }
+
+    private ClientSession Session(string name) => World.Sessions.Single(s => s.Name == name);
+
+    private PlayerAutopilot Autopilot(GameClient client) => new(client, Atlas, TestEnvironment.ClientPath, line => Say(line), seed: 7);
+
+    private static async Task<bool> DriveAsync(GameClient client, PlayerAutopilot pilot, Func<bool> until, TimeSpan timeout)
+    {
+        DateTime deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            client.Pump();
+            pilot.Tick();
+            if (until()) return true;
+            await Task.Delay(100);
+        }
+        return until();
+    }
+
+    [Fact]
+    public void Settings_round_trip_through_json()
+    {
+        var profile = new AutopilotProfile();
+        profile.Farm.Radius = 33.5f;
+        profile.Farm.Priority = TargetPriority.Weakest;
+        profile.Sea.Strategy = SeaStrategy.Kite;
+        profile.Rule(SupplyKind.Hp).Items.Add("IDName00000001");
+        var route = new TradeRoute { Name = "Wine run \"A\"", Rounds = 3, Bribe = BribePolicy.PayUpTo };
+        route.Stops.Add(new RouteStop { Port = 1024, Name = "Athens", Orders = { new RouteOrder { Kind = OrderKind.Buy, Goods = "IDName1", Amount = 40, PriceLimit = 90 } } });
+        route.Stops.Add(new RouteStop { Port = 1026, Name = "Istanbul", Orders = { new RouteOrder { Kind = OrderKind.DeliverQuest, QuestId = 70101 } } });
+        profile.Routes.Add(route);
+        profile.Prices.Add(new PriceNote { Port = 1024, Goods = "IDName1", Buy = 55, Sell = 80, At = 12345678901 });
+        string json = SettingsJson.Write(profile);
+        _output.WriteLine(json);
+        AutopilotProfile back = SettingsJson.Read<AutopilotProfile>(json);
+        Assert.Equal(33.5f, back.Farm.Radius);
+        Assert.Equal(TargetPriority.Weakest, back.Farm.Priority);
+        Assert.Equal(SeaStrategy.Kite, back.Sea.Strategy);
+        Assert.Equal("IDName00000001", back.Rule(SupplyKind.Hp).Items.Single());
+        Assert.Equal(8, back.Supplies.Count);
+        TradeRoute r = back.Routes.Single();
+        Assert.Equal("Wine run \"A\"", r.Name);
+        Assert.Equal(BribePolicy.PayUpTo, r.Bribe);
+        Assert.Equal(2, r.Stops.Count);
+        Assert.Equal(OrderKind.DeliverQuest, r.Stops[1].Orders.Single().Kind);
+        Assert.Equal(90, r.Stops[0].Orders.Single().PriceLimit);
+        Assert.Equal(12345678901, back.Prices.Single().At);
+        Assert.Empty(r.Check());
+        Assert.Contains("A route needs at least two stops.", new TradeRoute().Check());
+    }
+
+    /// <summary>A carrying quest (Bring of trade goods) whose giver is its hand-in NPC, and the nearest market of its goods.</summary>
+    private (QuestDefinition Quest, AtlasNpc Npc, AtlasNpc Market)? CarryingQuestAndMarket(ClientSession session)
+    {
+        var book = QuestBook.For(_fixture.Server!.Context.Settings);
+        var found = new List<(QuestDefinition, AtlasNpc, AtlasNpc, int)>();
+        foreach (QuestDefinition q in book.Quests.Where(session.CarryingQuest))
+        {
+            AtlasNpc? npc = Atlas.Npcs.FirstOrDefault(n => n.Id == q.ReturnTo);
+            if (npc == null || q.Giver != q.ReturnTo || q.Count < 30 || !session.QuestAvailable(q)) continue;
+            foreach (AtlasNpc market in Atlas.Shops(ViewId.TradeGoods).Where(m => m.Shop[ViewId.TradeGoods].Contains(q.Item) && !m.Name.Contains("Black Market")))
+            {
+                List<RouteStep>? route = Atlas.Route(npc.Scene, market.Scene);
+                // a plain voyage over the west chart (no battlefield or instance waters on the way)
+                if (route != null && route.All(step => Atlas.KindOf(step.Scene) is SceneKind.Offshore or SceneKind.City or SceneKind.Dock or SceneKind.Suburb or SceneKind.Interior || step.Scene == 1000001)
+                    && !route.Any(step => Atlas.SeaGrounds.Any(g => g.Scene == step.Scene)))
+                    found.Add((q, npc, market, route.Count));
+            }
+        }
+        if (found.Count == 0) return null;
+        var best = found.OrderBy(f => f.Item4).ThenBy(f => f.Item1.Count).First();
+        return (best.Item1, best.Item2, best.Item3);
+    }
+
+    [ClientInstallFact]
+    public async Task A_carrying_quest_is_handed_in_over_several_trips()
+    {
+        using GameClient client = await JoinAsync("itapcarry");
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itapcarry");
+            var book = QuestBook.For(_fixture.Server!.Context.Settings);
+            QuestDefinition? q = book.Quests.Where(s.CarryingQuest).Where(x => x.Count >= 20 && s.QuestAvailable(x)).OrderBy(x => x.Count).FirstOrDefault();
+            Assert.NotNull(q);
+            Say($"quest {q!.Id} {q.Name}: {q.Count} x {q.Item}, hand in to {q.ReturnTo}");
+            s.StartQuest(q);
+            Assert.True(s.GiveItem(q.Item, q.Count / 2), "could not load the first half");
+            int money = s.Money;
+            s.OnNpcTalked(q.ReturnTo);
+            QuestProgress p = s.Character.Quests.Single(x => x.Id == q.Id);
+            Assert.Equal(q.Count / 2, p.Delivered);
+            Assert.Equal(0, s.Owned(q.Item));
+            Assert.Equal(money, s.Money);
+            Assert.True(s.QuestActive(q.Id));
+            // the second trip: a few more than owed; only what is still owed is taken
+            Assert.True(s.GiveItem(q.Item, q.Count - q.Count / 2 + 3));
+            s.OnNpcTalked(q.ReturnTo);
+            Assert.False(s.QuestActive(q.Id));
+            Assert.True(s.QuestCompleted(q.Id));
+            Assert.Equal(3, s.Owned(q.Item));
+            Assert.Equal(money + q.Gold, s.Money);
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task Auto_farm_fights_monsters_around_the_spot_and_drinks_potions()
+    {
+        using GameClient client = await JoinAsync("itapfarm");
+        // the land scene with the weakest monsters that has a few of them
+        int scene = Atlas.Monsters.Where(m => !WorldAtlas.IsSeaKind(Atlas.KindOf(m.Scene)) && m.Level <= 3)
+            .GroupBy(m => m.Scene).Where(g => g.Count() >= 3).OrderBy(g => g.Min(m => m.Level)).Select(g => g.Key).First();
+        AtlasMonster spawn = Atlas.Monsters.Where(m => m.Scene == scene).OrderBy(m => m.Level).First();
+        Say($"farming in {Atlas.NameOf(scene)} ({scene}) near {spawn.Name} level {spawn.Level} at ({spawn.X:F0}, {spawn.Z:F0})");
+        await GoAsync(client, scene);
+        string heal;
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itapfarm");
+            heal = _fixture.Server!.Context.Data.Items.Goods.Where(g => g.Value.Heal > 0).OrderBy(g => g.Value.Heal).Select(g => g.Key)
+                .First(name => s.GiveItem(name, 5));
+            s.GainSkillExperience(s.FightingSkill(), 20000);
+            s.SetHp(s.MaxHp * 30 / 100);
+        }
+        using PlayerAutopilot pilot = Autopilot(client);
+        pilot.Profile.Farm.Radius = 80f;
+        pilot.Profile.Farm.LevelsAbove = 99;
+        pilot.Profile.Farm.Rest = false;
+        pilot.Profile.Farm.Flee = false;
+        pilot.Profile.Rule(SupplyKind.Hp).Items.Add(heal);
+        // walk to the monsters first, then farm from there
+        pilot.Context.Nav.GoTo(spawn.X, spawn.Z, 4f);
+        await DriveAsync(client, pilot, () => pilot.Context.Nav.Update() != OpenVCO.Bots.Navigation.NavStatus.Moving, TimeSpan.FromSeconds(60));
+        Assert.True(pilot.StartFarm(), pilot.LastEnd);
+        bool ok = await DriveAsync(client, pilot, () => pilot.Farm.Kills >= 2 || pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(150));
+        Say($"farm: {pilot.Farm.Kills} kills, status '{pilot.Status}', end '{pilot.LastEnd}', supplies used {pilot.Supplies.Used} ({pilot.Supplies.LastUsed})");
+        Assert.True(ok && pilot.Farm.Kills >= 2, $"only {pilot.Farm.Kills} kills: {pilot.Status} / {pilot.LastEnd}");
+        Assert.True(pilot.Supplies.Used >= 1, "no potion was used at 30 % HP");
+        pilot.Stop();
+        Assert.Equal(AutopilotMode.Off, pilot.Mode);
+    }
+
+    [ClientInstallFact]
+    public async Task Auto_farm_pauses_when_the_player_takes_the_wheel_and_resumes_at_its_spot()
+    {
+        using GameClient client = await JoinAsync("itapfarmpause");
+        int scene = Atlas.Monsters.Where(m => !WorldAtlas.IsSeaKind(Atlas.KindOf(m.Scene)) && m.Level <= 3)
+            .GroupBy(m => m.Scene).Where(g => g.Count() >= 3).OrderBy(g => g.Min(m => m.Level)).Select(g => g.Key).First();
+        AtlasMonster spawn = Atlas.Monsters.Where(m => m.Scene == scene).OrderBy(m => m.Level).First();
+        await GoAsync(client, scene);
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itapfarmpause");
+            s.GainSkillExperience(s.FightingSkill(), 20000);
+        }
+        using PlayerAutopilot pilot = Autopilot(client);
+        pilot.Profile.Farm.Radius = 40f;
+        pilot.Profile.Farm.LevelsAbove = 99;
+        pilot.Profile.Farm.Rest = false;
+        pilot.Profile.Farm.Flee = false;
+        Assert.False(pilot.Pause(), "nothing runs: nothing to pause");
+        pilot.Context.Nav.GoTo(spawn.X, spawn.Z, 4f);
+        await DriveAsync(client, pilot, () => pilot.Context.Nav.Update() != OpenVCO.Bots.Navigation.NavStatus.Moving, TimeSpan.FromSeconds(60));
+        Assert.True(pilot.StartFarm(), pilot.LastEnd);
+        (float X, float Z) anchor = pilot.Farm.Anchor;
+        bool fought = await DriveAsync(client, pilot, () => pilot.Farm.Kills >= 1 || pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(150));
+        Assert.True(fought && pilot.Farm.Kills >= 1, $"no kill before the pause: {pilot.Status} / {pilot.LastEnd}");
+        int kills = pilot.Farm.Kills;
+
+        // the player takes the wheel: the farm pauses, keeps its mode, spot and count, and does not tick
+        Assert.True(pilot.Pause("you took the wheel"));
+        Assert.False(pilot.Pause(), "paused twice");
+        Assert.True(pilot.Paused);
+        Assert.Equal(AutopilotMode.Farm, pilot.Mode);
+        Assert.Equal("you took the wheel", pilot.PauseReason);
+        string pausedStatus = pilot.Status;
+        // ... and walks off, away from the farming spot (the first way that leads more than 20 m off)
+        float far = 0;
+        foreach ((float dx, float dz) in new[] { (30f, 0f), (-30f, 0f), (0f, 30f), (0f, -30f), (22f, 22f), (-22f, -22f) })
+        {
+            pilot.Context.Nav.GoTo(anchor.X + dx, anchor.Z + dz, 3f);
+            await DriveAsync(client, pilot, () => pilot.Context.Nav.Update() != OpenVCO.Bots.Navigation.NavStatus.Moving, TimeSpan.FromSeconds(40));
+            far = pilot.Context.See.DistanceTo(anchor.X, anchor.Z);
+            if (far > 20f) break;
+        }
+        Say($"paused {far:F0} m from the spot, status '{pilot.Status}'");
+        Assert.True(far > 20f, $"could not walk away from the spot ({far:F0} m)");
+        Assert.True(pilot.Paused);
+        Assert.Equal(pausedStatus, pilot.Status);
+        Assert.Equal(anchor, pilot.Farm.Anchor);
+
+        // Play: back to the same spot, the kill count goes on from where it was
+        Assert.True(pilot.Resume());
+        Assert.False(pilot.Paused);
+        Assert.False(pilot.Resume(), "resumed twice");
+        var statuses = new HashSet<string>();
+        bool back = await DriveAsync(client, pilot, () =>
+        {
+            statuses.Add(pilot.Status);
+            return pilot.Context.See.DistanceTo(anchor.X, anchor.Z) < 15f || pilot.Farm.Kills > kills || pilot.Mode == AutopilotMode.Off;
+        }, TimeSpan.FromSeconds(90));
+        Say($"resumed: {pilot.Context.See.DistanceTo(anchor.X, anchor.Z):F0} m from the spot, statuses {string.Join(" | ", statuses)}");
+        Assert.True(back && pilot.Mode == AutopilotMode.Farm, $"did not go back to the spot: {pilot.Status} / {pilot.LastEnd}");
+        Assert.Equal(anchor, pilot.Farm.Anchor);
+        bool more = await DriveAsync(client, pilot, () => pilot.Farm.Kills > kills || pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(150));
+        Assert.True(more && pilot.Farm.Kills > kills, $"no kill after Play: {pilot.Farm.Kills} (was {kills}): {pilot.Status} / {pilot.LastEnd}");
+
+        // X while paused ends it for good
+        Assert.True(pilot.Pause());
+        pilot.Stop("Auto farm stopped");
+        Assert.False(pilot.Paused);
+        Assert.Equal(AutopilotMode.Off, pilot.Mode);
+        Assert.False(pilot.Resume());
+    }
+
+    [ClientInstallFact]
+    public async Task Sea_auto_battle_refuses_the_bribe_and_fights_the_pirates()
+    {
+        using GameClient client = await JoinAsync("itapsea");
+        client.Say("/money 100000");
+        await GoAsync(client, 1024003, ship: true);
+        lock (World.Sync) Session("itapsea").GainSkillExperience("SKILL_SEABATTLE", 50000);
+        using PlayerAutopilot pilot = Autopilot(client);
+        pilot.Profile.Sea.Bribe = BribePolicy.Fight;
+        pilot.Profile.Sea.Strategy = SeaStrategy.Broadside;
+        pilot.Profile.Sea.HuntRadius = 0; // only fight what attacks
+        pilot.Profile.Sea.RetreatHull = 5;
+        Assert.True(pilot.StartSeaBattle(), pilot.LastEnd);
+        await DriveAsync(client, pilot, () => false, TimeSpan.FromSeconds(1));
+        client.Say("/encounter");
+        bool fired = await DriveAsync(client, pilot, () => pilot.SeaBattle.Broadsides >= 3 || pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(120));
+        Say($"sea: {pilot.SeaBattle.Broadsides} broadsides, {pilot.SeaBattle.Sinkings} sunk, status '{pilot.Status}', end '{pilot.LastEnd}', last event {pilot.Watch.LastEvent}");
+        Assert.True(fired && pilot.SeaBattle.Broadsides >= 3, $"{pilot.SeaBattle.Broadsides} broadsides: {pilot.Status} / {pilot.LastEnd}");
+        Assert.Equal(0, pilot.Watch.BribeDemand);
+        pilot.Stop();
+    }
+
+    [ClientInstallFact]
+    public async Task Sea_auto_battle_with_the_boarding_strategy_closes_in_and_throws_the_grappling_hooks()
+    {
+        using GameClient client = await JoinAsync("itapboard");
+        int boarded = 0;
+        client.SystemMessageReceived += m => { if (m.Text.Contains("Grappling hooks fly", StringComparison.Ordinal) || m.Text.StartsWith("Boarding:", StringComparison.Ordinal)) boarded++; };
+        client.Say("/money 100000");
+        await GoAsync(client, 1024003, ship: true);
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itapboard");
+            s.GainSkillExperience("SKILL_SEABATTLE", 50000);
+            s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_HOOK", Level = 1 });
+            s.Character.ShipHook = "IDName00003584"; // a grappling hook (generated items.json GoodsType Hook)
+            s.SendSkillState();
+        }
+        using PlayerAutopilot pilot = Autopilot(client);
+        pilot.Profile.Sea.Bribe = BribePolicy.Fight;
+        pilot.Profile.Sea.Strategy = SeaStrategy.Boarding;
+        pilot.Profile.Sea.BoardMinCrew = 0;
+        pilot.Profile.Sea.HuntRadius = 0;
+        pilot.Profile.Sea.RetreatHull = 5;
+        pilot.Profile.Sea.RetreatSailors = 0;
+        Assert.True(pilot.StartSeaBattle(), pilot.LastEnd);
+        await DriveAsync(client, pilot, () => false, TimeSpan.FromSeconds(1));
+        client.Say("/encounter");
+        bool ok = await DriveAsync(client, pilot, () => boarded > 0 || pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(150));
+        Say($"sea: {pilot.SeaBattle.Boardings} grapples, {pilot.SeaBattle.Broadsides} broadsides, {boarded} boarding messages, status '{pilot.Status}', end '{pilot.LastEnd}'");
+        Assert.True(ok && boarded > 0, $"no boarding: {pilot.Status} / {pilot.LastEnd}");
+        pilot.Stop();
+    }
+
+    [ClientInstallFact]
+    public async Task A_quest_route_buys_and_delivers_a_carrying_quest_over_two_rounds()
+    {
+        using GameClient client = await JoinAsync("itapqroute");
+        client.Say("/money 200000");
+        (QuestDefinition Quest, AtlasNpc Npc, AtlasNpc Market)? found;
+        lock (World.Sync) found = CarryingQuestAndMarket(Session("itapqroute"));
+        Assert.True(found != null, "no carrying quest with a reachable market for its goods");
+        (QuestDefinition q, AtlasNpc npc, AtlasNpc market) = found!.Value;
+        Say($"quest {q.Id} {q.Name}: {q.Count} x {q.Item} at {npc} (market {market}, route {string.Join(" > ", Atlas.Route(npc.Scene, market.Scene)!.Select(s => s.Scene))})");
+        await GoAsync(client, npc.Scene);
+        using PlayerAutopilot pilot = Autopilot(client);
+        // round 1: take the quest here, buy 10 at the market; round 2: hand the 10 in here, buy 10 more there
+        var route = new TradeRoute { Name = "quest run", Rounds = 2, SilverReserve = 0, RepairBelow = 0, Bribe = BribePolicy.Pay };
+        route.Stops.Add(new RouteStop { Port = WorldAtlas.PortOf(npc.Scene), Name = "quest NPC", Orders =
+        {
+            new RouteOrder { Kind = OrderKind.DeliverQuest, QuestId = q.Id },
+            new RouteOrder { Kind = OrderKind.AcceptQuest, QuestId = q.Id },
+        } });
+        route.Stops.Add(new RouteStop { Port = WorldAtlas.PortOf(market.Scene), Name = "market", Orders = { new RouteOrder { Kind = OrderKind.BuyForQuest, QuestId = q.Id, Amount = 10 } } });
+        Assert.True(pilot.StartRoute(route), pilot.LastEnd);
+        bool done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(1500));
+        foreach (string line in pilot.Route.Journal) Say("journal: " + line);
+        Assert.True(done, $"route still running: {pilot.Status}");
+        Assert.StartsWith("Route done", pilot.LastEnd);
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itapqroute");
+            QuestProgress? p = s.Character.Quests.SingleOrDefault(x => x.Id == q.Id);
+            Assert.NotNull(p);
+            Assert.Equal(10, p!.Delivered);
+            Assert.Equal(10, s.Owned(q.Item));
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task A_trade_route_buys_in_Athens_sails_and_sells_in_Istanbul()
+    {
+        using GameClient client = await JoinAsync("itaproute");
+        client.Say("/money 100000");
+        await GoAsync(client, 1024001);
+        AtlasNpc athens = Atlas.Shops(ViewId.TradeGoods, 1024).First();
+        AtlasNpc istanbul = Atlas.Shops(ViewId.TradeGoods, 1026).First();
+        string goods = athens.Shop[ViewId.TradeGoods].First(g => !istanbul.Shop[ViewId.TradeGoods].Contains(g));
+        Say($"carrying {goods} from {athens} to {istanbul}");
+        using PlayerAutopilot pilot = Autopilot(client);
+        // 40 days for the crew: more than the 30 provisions a new character carries, so a stop restocks
+        pilot.Route.ProvisionDays = 40;
+        int provisionsBefore = pilot.Context.See.CountOf(TradeRouteBehaviour.ProvisionItem);
+        var route = new TradeRoute { Name = "Athens - Istanbul", Rounds = 1, Bribe = BribePolicy.Pay, SilverReserve = 1000 };
+        route.Stops.Add(new RouteStop { Port = 1024, Name = "Athens", Orders = { new RouteOrder { Kind = OrderKind.Buy, Goods = goods, Amount = 10 } } });
+        route.Stops.Add(new RouteStop { Port = 1026, Name = "Istanbul", Orders = { new RouteOrder { Kind = OrderKind.Sell, Goods = goods } } });
+        Assert.True(pilot.StartRoute(route), pilot.LastEnd);
+        bool done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(900));
+        foreach (string line in pilot.Route.Journal) Say("journal: " + line);
+        Assert.True(done, $"route still running: {pilot.Status} (scene {client.World.SceneId})");
+        Assert.StartsWith("Route done", pilot.LastEnd);
+        Assert.Contains(pilot.Route.Journal, line => line.StartsWith("sold ", StringComparison.Ordinal) && line.Contains(goods));
+        Assert.NotNull(pilot.Prices.Get(1024, goods));
+        Assert.True(pilot.Prices.Get(1026, goods)?.Sell > 0, "no sale price noted in Istanbul");
+        Assert.Contains(pilot.Route.Journal, line => line.StartsWith("bought ", StringComparison.Ordinal) && line.Contains("provisions"));
+        Assert.True(pilot.Context.See.CountOf(TradeRouteBehaviour.ProvisionItem) > provisionsBefore, "no provisions bought");
+    }
+}

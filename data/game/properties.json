@@ -505,7 +505,7 @@
   },
   {
     "Name": "Weight",
-    "Type": "U32"
+    "Type": "Float"
   },
   {
     "Name": "ItemSrcVID",
@@ -842,5 +842,40 @@
   {
     "Name": "CityName",
     "Type": "String"
-  }
+  },
+  { "Name": "PKEnable", "Type": "U8" },
+  { "Name": "LandProtect", "Type": "U8" },
+  { "Name": "SeaProtect", "Type": "U8" },
+  { "Name": "FleetOpen", "Type": "U8" },
+  { "Name": "PsSearchPage", "Type": "U8" },
+  { "Name": "FleetName", "Type": "String" },
+  { "Name": "TotalOnlineTime", "Type": "U32" },
+  { "Name": "WorkLevel", "Type": "U32" },
+  { "Name": "DoubleDamage", "Type": "U32" },
+  { "Name": "DoubleDamage0_", "Type": "U32" },
+  { "Name": "AddDamageScope", "Type": "U32" },
+  { "Name": "AddDamageSco0_", "Type": "U32" },
+  { "Name": "Ward", "Type": "U32" },
+  { "Name": "SkillHap", "Type": "U32" },
+  { "Name": "Physique", "Type": "U32" },
+  { "Name": "Response", "Type": "U32" },
+  { "Name": "Backbone", "Type": "U32" },
+  { "Name": "WorkType", "Type": "U32" },
+  { "Name": "SeaPoints", "Type": "U32" },
+  { "Name": "LandPoints", "Type": "U32" },
+  { "Name": "MakePoints", "Type": "U32" },
+  { "Name": "ADD_US_YLZS", "Type": "U8" },
+  { "Name": "ADD_US_YHCS", "Type": "U8" },
+  { "Name": "ADD_US_QD", "Type": "U8" },
+  { "Name": "ADD_US_JJ", "Type": "U8" },
+  { "Name": "ADD_US_XFZ", "Type": "U8" },
+  { "Name": "ADD_US_SSLK", "Type": "U8" },
+  { "Name": "dictate", "Type": "U32" },
+  { "Name": "AutoSkillLock", "Type": "U32" },
+  { "Name": "AutoSkillList", "Type": "String" },
+  { "Name": "StallPlayerName", "Type": "String" },
+  { "Name": "StallPlayerPosX", "Type": "U32" },
+  { "Name": "StallPlayerPosZ", "Type": "U32" },
+  { "Name": "StallPlayerScene", "Type": "U32" },
+  { "Name": "CharModel", "Type": "String" }
 ]

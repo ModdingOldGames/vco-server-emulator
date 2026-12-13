@@ -5,13 +5,11 @@ namespace VoyageCentury.Core.Data;
 
 public readonly record struct WornLook(int Body, int TexColor, int Hat, int CapColor, int LeftHand, int RightHand)
 {
-    private const int FemaleBodies = 3402;
-
     public static WornLook Of(CharacterRecord character)
     {
         var look = new WornLook(character.Body, 0, 0, 0, 0, 0);
         if (character.Bags == null || !character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return look;
-        bool female = character.Body / 1000 == FemaleBodies;
+        bool female = CharacterSex.IsFemale(character);
         foreach (ItemStack item in worn.OrderBy(pair => pair.Key).Select(pair => pair.Value))
         {
             int model = ItemCatalog.Number(item.Name, female ? "WearModelF" : "WearModel");

@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using OpenVCO.Protocol;
+
+namespace OpenVCO.Client.World
+{
+    public enum EntityCategory
+    {
+        Self,
+        Player,
+        /// <summary>Land NPC (people you talk to).</summary>
+        Npc,
+        /// <summary>
+        /// Land creature you fight. The protocol sends monsters with the same object kind as NPCs; the client tells them apart by
+        /// model family (33xxxxx creature models vs 32xxxxx people), see <see cref="Entity.IsMonsterModel"/>.
+        /// </summary>
+        Monster,
+        Ship,
+        Door,
+        Goods,
+        Other,
+    }
+
+    /// <summary>A scene object as the client knows it. Positions are on the ground plane (x, z) with height y.</summary>
+    public sealed class Entity
+    {
+        internal Entity(int id) => Id = id;
+
+        public int Id { get; }
+
+        public ObjectKind Kind { get; internal set; }
+
+        public int Model { get; internal set; }
+
+        public Dictionary<string, object> Properties { get; } = new Dictionary<string, object>();
+
+        public string Name => Text("Name");
+
+        public bool Visible { get; internal set; }
+
+        public EntityCategory Category
+        {
+            get
+            {
+                if (Id == ProtocolConstants.SelfObjectId) return EntityCategory.Self;
+                EntityCategory category = CategoryOf(Kind);
+                return category == EntityCategory.Npc && IsMonsterModel(Model) ? EntityCategory.Monster : category;
+            }
+        }
+
+        /// <summary>Heuristic: creature models are numbered 33xxxxx (people 32xxxxx, player roles 30xxxxx).</summary>
+        public static bool IsMonsterModel(int model) => model / 100000 == 33;
+
+        /// <summary>Position at <see cref="MoveStartTime"/>.</summary>
+        public float X { get; internal set; }
+        public float Y { get; internal set; }
+        public float Z { get; internal set; }
+
+        public float DestX { get; internal set; }
+        public float DestZ { get; internal set; }
+
+        /// <summary>Units per second (the wire carries speed * 100).</summary>
+        public float Speed { get; internal set; }
+
+        /// <summary>Heading in the client's u16 units.</summary>
+        public int Heading { get; internal set; }
+
+        /// <summary>Heading at &lt;see cref="MoveStartTime"/&gt; (the 0x2a's first heading; tenths of a degree).</summary>
+        public int Orient { get; internal set; }
+
+        /// <summary>Signed TURN of the last placement: tenths of a degree per second, negative when the bow swings to port;
+        /// 0 on a straight leg (the original client then keeps its last rate and rights the ship).</summary>
+        public int Turn { get; internal set; }
+
+        /// <summary>The last non-zero |TURN| (the original client's rate of turn, kept over straight legs).</summary>
+        public int TurnRate { get; internal set; }
+
+        /// <summary>Animation/action id sent with the last placement (14 run, 12 walk, 0 idle/sail).</summary>
+        public int Action { get; internal set; }
+
+        public double MoveStartTime { get; internal set; }
+
+        /// <summary>Number of placement updates received (spawn included).</summary>
+        public int MoveCount { get; internal set; }
+
+        public bool IsMoving(double now) => Speed > 0 && DistanceLeft(now) > 0.01f;
+
+        /// <summary>Extrapolated (x, z) at clock time now, assuming a straight line at constant speed.</summary>
+        public (float X, float Z) PositionAt(double now)
+        {
+            float dx = DestX - X, dz = DestZ - Z;
+            float distance = MathF.Sqrt(dx * dx + dz * dz);
+            if (distance < 1e-4f || Speed <= 0) return (Speed <= 0 ? X : DestX, Speed <= 0 ? Z : DestZ);
+            float travelled = (float)Math.Max(0, now - MoveStartTime) * Speed;
+            if (travelled >= distance) return (DestX, DestZ);
+            float t = travelled / distance;
+            return (X + dx * t, Z + dz * t);
+        }
+
+        public float DistanceLeft(double now)
+        {
+            (float x, float z) = PositionAt(now);
+            float dx = DestX - x, dz = DestZ - z;
+            return MathF.Sqrt(dx * dx + dz * dz);
+        }
+
+        public int Int(string name, int fallback = 0)
+            => Properties.TryGetValue(name, out object? value) ? Convert.ToInt32(value, CultureInfo.InvariantCulture) : fallback;
+
+        public string Text(string name, string fallback = "")
+            => Properties.TryGetValue(name, out object? value) ? Convert.ToString(value, CultureInfo.InvariantCulture) ?? fallback : fallback;
+
+        public override string ToString() => $"#{Id} {Category} '{Name}' model {Model} at ({X:F1}, {Z:F1})";
+
+        public static EntityCategory CategoryOf(ObjectKind kind)
+        {
+            switch (kind)
+            {
+                case ObjectKind.Self:
+                case ObjectKind.SeaSelf:
+                case ObjectKind.OceanSelf:
+                    return EntityCategory.Self;
+                case ObjectKind.Player:
+                    return EntityCategory.Player;
+                case ObjectKind.Npc:
+                    return EntityCategory.Npc;
+                case ObjectKind.SeaPlayer:
+                case ObjectKind.SeaNpc:
+                case ObjectKind.OceanPlayer:
+                case ObjectKind.OceanNpc:
+                    return EntityCategory.Ship;
+                case ObjectKind.Door:
+                    return EntityCategory.Door;
+                case ObjectKind.Goods:
+                    return EntityCategory.Goods;
+                default:
+                    return EntityCategory.Other;
+            }
+        }
+    }
+}

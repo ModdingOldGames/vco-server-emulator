@@ -1,0 +1,412 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Bots.Navigation;
+using OpenVCO.Formats.Navigation;
+using OpenVCO.Client;
+using OpenVCO.Client.World;
+
+namespace OpenVCO.Bots.Behaviours
+{
+    internal static class Fighting
+    {
+        public const float Reach = 1.8f;
+
+        /// <summary>Reach of a gun (the server lets a shot land from 12; a gunner keeps some way off, as players do).</summary>
+        public const float ShotReach = 9f;
+
+        /// <summary>The bot's own reach: shooting distance with a gun in hand (ActionSet 5 pistol, 6 long gun), else melee.</summary>
+        public static float ReachOf(BotContext c) => c.See.Self.Int("ActionSet") is 5 or 6 ? ShotReach : Reach;
+
+        /// <summary>Memory key: id of the monster the grinder is fighting (Defend leaves that fight to it).</summary>
+        public const string EngagedKey = "engaged-monster";
+
+        public static int Engaged(BotContext c) => c.Memory.TryGetValue(EngagedKey, out object? id) && id is int value ? value : 0;
+
+        /// <summary>Highest monster level the bot dares to fight: grows with the total skill level.</summary>
+        public static int MaxMonsterLevel(BotContext c) => Math.Max(0, c.See.TotalLevel / 6);
+
+        public static bool Fightable(BotContext c, Entity monster)
+            => monster.Visible && monster.Int("Level") <= MaxMonsterLevel(c) && monster.Int("HP", 1) > 0;
+
+        /// <summary>Walk into reach and swing (the server paces swings by weapon; extra clicks are ignored); in reach the
+        /// shared rotation adds special skills and potions (BotCombatSkills).</summary>
+        public static void Engage(BotContext c, Entity monster, ref double nextSwing)
+        {
+            Gear.WearWeapon(c);   // a gathering tool in hand: take the weapon back
+            FightPicture picture = BotCombatSkills.Pve(c, monster);
+            BotCombatSkills.Sustain(c, fighting: true, pvp: picture.Pvp, tough: picture.Tough);
+            float distance = c.See.DistanceTo(monster);
+            (float mx, float mz) = monster.PositionAt(GameClient.Now);
+            float reach = ReachOf(c);
+            if (distance > reach)
+            {
+                c.Nav.GoTo(mx, mz, reach * 0.8f);
+                c.Nav.Update();
+                return;
+            }
+            if (c.See.IsMoving) c.Client.Stop();
+            if (c.Time >= nextSwing)
+            {
+                c.Client.Attack(monster.Id);
+                nextSwing = c.Time + 0.9;
+                return; // the click selects the target on the server (SkillTarget) before a stunt follows
+            }
+            BotCombatSkills.Fight(c, picture);
+        }
+    }
+
+    /// <summary>Hunts level-appropriate monsters in this scene, or travels to a known hunting ground of this port.</summary>
+    public sealed class GrindBehaviour : Behaviour
+    {
+        private int _target;
+        private double _nextSwing;
+        private double _targetSince;
+        private int _killsAtStart;
+        private int _ground;
+
+        /// <summary>Kills per session before the brain reconsiders (rest, sell, repair).</summary>
+        public int KillsPerSession { get; set; } = 4;
+
+        public override double Score(BotContext c)
+        {
+            if (!c.See.OnLand || c.See.HpRatio < 0.5) return 0;
+            if (c.See.Monsters.Any(m => Fighting.Fightable(c, m))) return 0.65;
+            return HuntingGround(c) != 0 ? 0.45 : 0;
+        }
+
+        public override void Start(BotContext c)
+        {
+            _target = 0;
+            _killsAtStart = c.See.Kills;
+            _ground = 0;
+        }
+
+        /// <summary>A land scene of this port (reachable on foot) with fightable monsters, nearest first.</summary>
+        private int HuntingGround(BotContext c)
+        {
+            int max = Fighting.MaxMonsterLevel(c);
+            int port = WorldAtlas.PortOf(c.See.SceneId);
+            return c.Atlas.Monsters
+                .Where(m => m.Level <= max && WorldAtlas.PortOf(m.Scene) == port && m.Scene != c.See.SceneId && !WorldAtlas.IsSeaKind(c.Atlas.KindOf(m.Scene)))
+                .Select(m => m.Scene).Distinct()
+                .Select(scene => (scene, route: c.Atlas.Route(c.See.SceneId, scene, allowSea: false)))
+                .Where(x => x.route != null)
+                .OrderBy(x => x.route!.Count)
+                .Select(x => x.scene).FirstOrDefault();
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (c.See.Kills - _killsAtStart >= KillsPerSession) return BehaviourResult.Done;
+            if (c.See.HpRatio < 0.35) return BehaviourResult.Done;
+            Entity? target = _target != 0 ? c.World.Find(_target) : null;
+            if (target != null && (!target.Visible || target.Int("Dead") != 0)) target = null;
+            if (target == null && _target != 0)
+            {
+                c.Log($"target {_target} is gone (kills {c.See.Kills})");
+                _target = 0;
+            }
+            if (target == null)
+            {
+                Entity? attacker = c.See.Attacker;
+                target = attacker ?? c.See.Monsters.Where(m => Fighting.Fightable(c, m)).OrderBy(c.See.DistanceTo).FirstOrDefault();
+                if (target == null)
+                {
+                    if (_ground == 0) _ground = HuntingGround(c);
+                    if (_ground == 0) return BehaviourResult.Failed;
+                    c.Nav.TravelTo(_ground);
+                    c.Nav.Update();
+                    if (c.Nav.TravelStatus == NavStatus.Failed) return BehaviourResult.Failed;
+                    if (c.Nav.TravelStatus == NavStatus.Arrived) _ground = 0;
+                    return BehaviourResult.Running;
+                }
+                _target = target.Id;
+                _targetSince = c.Time;
+                c.Memory[Fighting.EngagedKey] = target.Id;
+                c.Stats.MonstersEngaged++;
+            }
+            if (c.Time - _targetSince > 45)
+            {
+                _target = 0;
+                return BehaviourResult.Running;
+            }
+            Fighting.Engage(c, target, ref _nextSwing);
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c)
+        {
+            c.Memory.Remove(Fighting.EngagedKey);
+            c.Nav.Stop();
+        }
+    }
+
+    /// <summary>Reacts to being attacked: fights back, or runs for it when badly hurt.</summary>
+    public sealed class DefendBehaviour : Behaviour
+    {
+        private int _attacker;
+        private double _nextSwing;
+        private bool _fleeing;
+
+        public override double Score(BotContext c)
+        {
+            if (!c.See.OnLand || !c.See.UnderAttack) return 0;
+            if (c.See.HpRatio < 0.25) return 1.0;
+            Entity? attacker = c.See.Attacker;
+            return attacker != null && attacker.Id == Fighting.Engaged(c) ? 0 : 0.95;
+        }
+
+        public override void Start(BotContext c)
+        {
+            Entity? attacker = c.See.Attacker;
+            _attacker = attacker?.Id ?? 0;
+            _fleeing = c.See.HpRatio < 0.25;
+            if (attacker != null) c.Log($"attacked by {attacker.Name}: {(_fleeing ? "fleeing" : "fighting back")}");
+            if (_fleeing && attacker != null)
+            {
+                (float x, float z) = c.See.Position;
+                (float ax, float az) = attacker.PositionAt(GameClient.Now);
+                float dx = x - ax, dz = z - az;
+                float length = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
+                c.Nav.GoTo(x + dx / length * 18f, z + dz / length * 18f, 1.5f);
+            }
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (_fleeing)
+            {
+                NavStatus status = c.Nav.Update();
+                return status == NavStatus.Moving ? BehaviourResult.Running : BehaviourResult.Done;
+            }
+            Entity? attacker = _attacker != 0 ? c.World.Find(_attacker) : null;
+            if (attacker == null || !attacker.Visible || attacker.Int("Dead") != 0) return BehaviourResult.Done;
+            if (c.See.HpRatio < 0.2) return BehaviourResult.Done;
+            Fighting.Engage(c, attacker, ref _nextSwing);
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c) => c.Nav.Stop();
+    }
+
+    /// <summary>
+    /// Holds its post and attacks the players named in the blackboard set <see cref="FoesKey"/> (the host fills it: colony
+    /// siege defenders against the besieging guild's members) once one comes within <see cref="Reach"/>; gives up the chase
+    /// at twice the reach. Weight "Guard" (0 for every built-in persona).
+    /// </summary>
+    public sealed class GuardBehaviour : Behaviour
+    {
+        public const string FoesKey = "guard.foes";
+
+        private int _foe;
+        private double _nextSwing;
+
+        public float Reach { get; set; } = 15f;
+
+        private Entity? Foe(BotContext c)
+        {
+            if (!c.Memory.TryGetValue(FoesKey, out object? value) || !(value is ICollection<string> foes) || foes.Count == 0) return null;
+            return c.See.Players.Where(p => p.Visible && foes.Contains(p.Name) && c.See.DistanceTo(p) < Reach).OrderBy(c.See.DistanceTo).FirstOrDefault();
+        }
+
+        public override double Score(BotContext c)
+        {
+            if (!c.See.OnLand || c.See.HpRatio < 0.25) return 0;
+            return _foe != 0 || Foe(c) != null ? 0.9 : 0;
+        }
+
+        public override void Start(BotContext c)
+        {
+            Entity? foe = Foe(c);
+            _foe = foe?.Id ?? 0;
+            if (foe != null) c.Log($"guards against {foe.Name}");
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            Entity? foe = _foe != 0 ? c.World.Find(_foe) : null;
+            if (foe == null || !foe.Visible || c.See.DistanceTo(foe) > Reach * 2 || c.See.HpRatio < 0.2)
+            {
+                _foe = 0;
+                return BehaviourResult.Done;
+            }
+            Fighting.Engage(c, foe, ref _nextSwing);
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c)
+        {
+            _foe = 0;
+            c.Nav.Stop();
+        }
+    }
+
+    /// <summary>Stands still to recover HP when hurt and safe (the server regenerates over time).</summary>
+    public sealed class RestBehaviour : Behaviour
+    {
+        private bool _resting;
+        private double _since;
+
+        public double StartBelow { get; set; } = 0.5;
+        public double StopAbove { get; set; } = 0.95;
+
+        public override double Score(BotContext c)
+        {
+            if (c.See.AtSea || c.See.UnderAttack) return 0;
+            if (_resting) return c.See.HpRatio < StopAbove ? 0.9 : 0;
+            return c.See.HpRatio < StartBelow ? 0.9 : 0;
+        }
+
+        public override void Start(BotContext c)
+        {
+            _resting = true;
+            _since = c.Time;
+            c.Nav.Stop();
+            c.Stats.Rests++;
+            c.Log($"resting at {c.See.Hp}/{c.See.MaxHp} HP");
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (c.See.HpRatio >= StopAbove || c.Time - _since > 180) return BehaviourResult.Done;
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c) => _resting = false;
+    }
+
+    /// <summary>Strolls around near where it is (the fallback when nothing else is worth doing).</summary>
+    public sealed class WanderBehaviour : Behaviour
+    {
+        private int _legs;
+
+        public float Radius { get; set; } = 10f;
+        public double Desire { get; set; } = 0.08;
+
+        public override double Score(BotContext c) => c.See.OnLand ? Desire : 0;
+
+        public override void Start(BotContext c)
+        {
+            _legs = 0;
+            Next(c);
+        }
+
+        private void Next(BotContext c)
+        {
+            (float x, float z) = c.See.Position;
+            double angle = c.Random.NextDouble() * Math.PI * 2;
+            double distance = Radius * (0.3 + 0.7 * c.Random.NextDouble());
+            float tx = x + (float)(Math.Cos(angle) * distance), tz = z + (float)(Math.Sin(angle) * distance);
+            NavGrid? grid = c.Nav.Grid;
+            (float X, float Z)? open = grid?.NearestWalkable(tx, tz, 6);
+            if (open != null) (tx, tz) = (open.Value.X, open.Value.Z);
+            c.Nav.GoTo(tx, tz, 1f);
+            _legs++;
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            NavStatus status = c.Nav.Update();
+            if (status == NavStatus.Moving) return BehaviourResult.Running;
+            if (_legs >= 3) return BehaviourResult.Done;
+            Next(c);
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c) => c.Nav.Stop();
+    }
+
+    /// <summary>Follows a player who asked for it (whisper "follow"), until told to stop or the player is lost.</summary>
+    public sealed class FollowBehaviour : Behaviour
+    {
+        private double _lastSeen;
+        private float _lastX, _lastZ;
+        private int _lastScene;
+        private AtlasLink? _chase;
+
+        public override double Score(BotContext c) => c.Orders.Follow != null ? 1.0 : 0;
+
+        public override void Start(BotContext c)
+        {
+            _lastSeen = c.Time;
+            _chase = null;
+        }
+
+        /// <summary>The exit the leader most likely took: the scene link nearest to where he was last seen (within reach).</summary>
+        private AtlasLink? ExitTaken(BotContext c)
+            => c.Atlas.LinksFrom(_lastScene).Where(l => !l.Sail)
+                .Select(l => (l, d: (float)Math.Sqrt((l.X - _lastX) * (l.X - _lastX) + (l.Z - _lastZ) * (l.Z - _lastZ))))
+                .Where(x => x.d <= Math.Max(8f, x.l.Radius + 6f)).OrderBy(x => x.d).Select(x => x.l).FirstOrDefault();
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (_chase != null && c.See.SceneId == _chase.TargetScene)
+            {
+                c.Stats.ScenesFollowed++;
+                _chase = null;
+                _lastSeen = c.Time;
+                _lastScene = c.See.SceneId;
+            }
+            string? name = c.Orders.Follow;
+            if (name == null) return BehaviourResult.Done;
+            Entity? leader = c.See.FindPlayer(name);
+            if (leader == null && _chase == null && _lastScene == c.See.SceneId && c.Time - _lastSeen < 10)
+            {
+                _chase = ExitTaken(c);
+                if (_chase != null) c.Log($"{name} left through '{_chase.Name}': following to {c.Atlas.NameOf(_chase.TargetScene)}");
+            }
+            if (leader == null && _chase != null)
+            {
+                if (c.See.SceneId == _chase.TargetScene)
+                {
+                    c.Stats.ScenesFollowed++;
+                    _chase = null;
+                    _lastSeen = c.Time;
+                    _lastScene = c.See.SceneId;
+                    return BehaviourResult.Running;
+                }
+                c.Nav.TravelTo(_chase.TargetScene);
+                c.Nav.Update();
+                if (c.Nav.TravelStatus == NavStatus.Failed) _chase = null;
+                return BehaviourResult.Running;
+            }
+            if (leader != null)
+            {
+                _chase = null;
+                (_lastX, _lastZ) = leader.PositionAt(GameClient.Now);
+                _lastScene = c.See.SceneId;
+            }
+            if (leader == null)
+            {
+                if (c.Time - _lastSeen > 15)
+                {
+                    c.Whisper(name, "I lost sight of you, so I stopped following.");
+                    c.Orders.Follow = null;
+                    return BehaviourResult.Done;
+                }
+                return BehaviourResult.Running;
+            }
+            _lastSeen = c.Time;
+            if (c.See.DistanceTo(leader) > 3.5f)
+            {
+                (float lx, float lz) = leader.PositionAt(GameClient.Now);
+                (float x, float z) = c.See.Position;
+                float dx = x - lx, dz = z - lz;
+                float length = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
+                c.Nav.GoTo(lx + dx / length * 2f, lz + dz / length * 2f, 1f);
+            }
+            c.Nav.Update();
+            Entity? attacker = c.See.Attacker;
+            if (attacker != null && c.See.HpRatio > 0.3)
+            {
+                Gear.WearWeapon(c);
+                c.Client.Attack(attacker.Id);
+            }
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c) => c.Nav.Stop();
+    }
+}

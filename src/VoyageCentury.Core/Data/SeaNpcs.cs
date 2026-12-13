@@ -26,6 +26,53 @@ public sealed class SeaNpcDefinition
     public float X { get; set; }
     public float Z { get; set; }
     public int Heading { get; set; }
+
+    // ---- sailing AI (docs/sea-combat.md). A ship without "Ai" holds its station and only answers fire (sieges, tests).
+
+    /// <summary>"" or "Station": holds its spot; "Patrol": wanders near home, fights when attacked; "Hunter": also attacks
+    /// players within its aggro radius.</summary>
+    public string Ai { get; set; } = "";
+    public int Rank { get; set; }
+    /// <summary>Smuggling, Raiding or Armed (client task names).</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>Full speed (sea units per second); 0 = 9.</summary>
+    public float Speed { get; set; }
+    /// <summary>Hunters notice players this close (0 = the rank's default).</summary>
+    public float AggroRadius { get; set; }
+    /// <summary>Chases break off this far from home (0 = the AI default).</summary>
+    public float LeashRadius { get; set; }
+    /// <summary>Patrol radius around home (0 = the AI default).</summary>
+    public float WanderRadius { get; set; }
+    /// <summary>Hull share below which the ship runs (-1 = the AI default, 0 = never).</summary>
+    public int FleePercent { get; set; } = -1;
+    public bool Rams { get; set; }
+    public bool Boards { get; set; }
+    public bool CarriesCargo { get; set; }
+    public bool Elite { get; set; }
+    public bool Boss { get; set; }
+    /// <summary>Named loot table in seacombat.json (empty: the rank's salvage).</summary>
+    public string Loot { get; set; } = "";
+    /// <summary>Sea instance key, when the ship belongs to one.</summary>
+    public string Instance { get; set; } = "";
+    /// <summary>Navy ship (attacks wanted players, spares pirates).</summary>
+    public bool Navy { get; set; }
+    /// <summary>Encounter ships: removed for good once sunk, escaped or idle.</summary>
+    public bool Transient { get; set; }
+    public int ExperiencePercent { get; set; } = 100;
+    /// <summary>Only attacks captains carrying trade goods (lured bosses).</summary>
+    public bool LuredByCargo { get; set; }
+    /// <summary>Patrol waypoints (x, z) sailed in turn instead of wandering.</summary>
+    public List<float[]> Route { get; set; } = [];
+    /// <summary>A battle copy: the world-map ship it stands for (hidden while the copy fights).</summary>
+    public int OriginId { get; set; }
+    /// <summary>World-map ship respawn drawn between RespawnSeconds and this.</summary>
+    public int RespawnMaxSeconds { get; set; }
+
+    public SeaNpcDefinition Clone() => (SeaNpcDefinition)MemberwiseClone();
+
+    public bool Sails => Ai.Length > 0 && !string.Equals(Ai, "Station", StringComparison.OrdinalIgnoreCase);
+
+    public bool Aggressive => string.Equals(Ai, "Hunter", StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed class AmmunitionDefinition
@@ -39,6 +86,13 @@ public sealed class AmmunitionDefinition
     public int Lot { get; set; } = 10;
     public int Photo { get; set; } = 190104;
     public bool Sold { get; set; }
+    /// <summary>Sea battle accidents a hit may cause (client buff keys: BF2052 Ignite, BF2051 Chaos, BF2053 Leak, BF2056
+    /// Smoke, BF2054 Damage Square Sail, BF2055 Damage Rudder; research sec2 + the route passive texts).</summary>
+    public List<string> Accidents { get; set; } = [];
+    /// <summary>The route passive that deepens them (Canister / Chain Canister / Armour Piercing Ball Knowledge).</summary>
+    public string AccidentStunt { get; set; } = "";
+    /// <summary>Chance a hitting volley causes them before the passive [server].</summary>
+    public int AccidentPercent { get; set; } = 10;
 }
 
 public sealed class CannonDefinition
@@ -51,6 +105,10 @@ public sealed class CannonDefinition
     public float FireAngle { get; set; } = 90f;
     public float ReloadSeconds { get; set; } = 5f;
     public float BallSpeed { get; set; } = 60f;
+    /// <summary>Gun elevation in degrees. 0 (every shipped cannon): the elevation is the one whose ballistic range is
+    /// <see cref="Range"/> at <see cref="BallSpeed"/>, so the range stays as designed; a positive value derives the range from
+    /// the speed and this elevation instead (Ballistics, docs/sea-and-sky.md "Ballistics").</summary>
+    public float Elevation { get; set; }
     public int Weight { get; set; } = 3;
     public int Price { get; set; } = 50;
     public int Photo { get; set; } = 160101;
@@ -79,8 +137,12 @@ public sealed class ShipRules
     public int SinkSeconds { get; set; } = 30;
     public int AggroSeconds { get; set; } = 30;
     public float BroadsideScatter { get; set; } = 6f;
-    public int SupplyDaySeconds { get; set; } = 60;
-    public int SupplyTicksPerDay { get; set; } = 24;
+    /// <summary>Height of the gun ports above the water (m): the ballistic range and flight time start there.</summary>
+    public float CannonHeight { get; set; } = 2.5f;
+    /// <summary>Seconds between two meals of the crew: one game day (24 game hours of rules.json Clock.HourSeconds = 60).</summary>
+    public int SupplyDaySeconds { get; set; } = 1440;
+    /// <summary>Meals per game day (the remaining days shown are provisions / (cost x this)).</summary>
+    public int SupplyTicksPerDay { get; set; } = 1;
     public int SailorsPerProvision { get; set; } = 10;
     public float PursuitSpeedFactor { get; set; } = 1.25f;
     public float FullSpeedFactor { get; set; } = 1.5f;
@@ -93,6 +155,12 @@ public sealed class ShipRules
     public int FullSpeedSailPercent { get; set; } = 60;
     public bool LoseCannonsOnSinking { get; set; } = true;
     public int SunkDurability { get; set; } = 1;
+    /// <summary>A captain who cannot pay the repair of a wreck gets it patched for what he has, up to this share of the hull
+    /// (2007 FAQ: a sunk ship is kept at durability 1 and must be repaired before sailing; the free patch keeps a broke
+    /// captain from being stranded [server rule]).</summary>
+    public int EmergencyRepairPercent { get; set; } = 25;
+    /// <summary>Share of the crew limit that swims ashore after a sinking when no healthy sailor is left [server rule].</summary>
+    public int SurvivorPercent { get; set; } = 25;
     public int SinkReputationLossPercent { get; set; } = 1;
     public int FreeServiceTier { get; set; }
     public float MinimumSpeed { get; set; } = 3f;
@@ -102,8 +170,78 @@ public sealed class ShipRules
     public float NoSailSpeedFactor { get; set; } = 0.3f;
     public float NoCrewSpeedFactor { get; set; } = 0.3f;
     public float FullLoadSpeedFactor { get; set; } = 0.5f;
-    public float WreckedTurnFactor { get; set; } = 0.5f;
+    public float WreckedTurnFactor { get; set; } = 0.7f;
+    /// <summary>Sail durability share (percent) below which the ship starts to slow down (see CombatRules.ShipSpeed).</summary>
+    public int SailSlowdownPercent { get; set; } = 66;
+    /// <summary>Share of the crew limit (percent, plus one sailor) that sails the ship at full speed.</summary>
+    public int FullSpeedCrewPercent { get; set; } = 42;
     public int TurnRatePerPoint { get; set; } = 30;
+
+    // ---- firing arcs and crew (docs/sea-combat.md "Crew, arcs and pacing")
+
+    /// <summary>Degrees added to half a cannon's FireAngle when the server checks a player's broadside: the client's turning
+    /// ship and the server's dead reckoning disagree by a few degrees while the ship turns [server].</summary>
+    public float FireArcSlackDegrees { get; set; } = 3f;
+    /// <summary>Wounded sailors recover every this many seconds (a game half-hour at Clock.HourSeconds 60) [server].</summary>
+    public int CrewRecoverySeconds { get; set; } = 30;
+    /// <summary>Share of the wounded (at least one sailor) that recovers per period at sea, out of combat [server].</summary>
+    public int CrewRecoveryPercentAtSea { get; set; } = 5;
+    /// <summary>The same in port (any land scene): ashore the wounded are tended [server].</summary>
+    public int CrewRecoveryPercentInPort { get; set; } = 25;
+    /// <summary>The captain's doctoring: percent added per level of the Medicine skill (SKILL_LEECHCRAFT, 医术) [server].</summary>
+    public int CrewRecoveryPercentPerDoctorLevel { get; set; } = 1;
+    /// <summary>No recovery at sea within this many seconds of being hit.</summary>
+    public int CrewRecoveryCalmSeconds { get; set; } = 20;
+    /// <summary>A ship whose healthy crew is all down cannot work her guns; she is lost only when her hull is gone or boarders
+    /// beat the last man (no "sunk by the next hit" with hull left).</summary>
+    public bool GunsNeedHealthyCrew { get; set; } = true;
+
+    /// <summary>Storms on the high seas (docs/audit-discoveries-sea.md "Storms").</summary>
+    public StormRules Storm { get; set; } = new();
+}
+
+/// <summary>
+/// Sea storms on the high seas (the world maps). Source: IGG "Sea Storm" guide (vc.igg.com getting aid=113, Wayback
+/// 2009-02-28; research-070 igg-site/rules_found.csv row 89, v4/rules_found_v4.csv row 23): dark clouds and lightning on
+/// the high seas, keep away; caught in it, hull and sail durability fall sharply, sailors may be wounded, the ship may
+/// sink, voyage experience rises a lot; dropping anchor (stopping) lowers the damage; sailing one way for a few minutes or
+/// staying in place a while escapes it. Every number here is a [server estimate]: the guide gives none.
+/// </summary>
+public sealed class StormRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>Chance per minute of sailing on a world map that a storm gathers ahead [server estimate].</summary>
+    public float ChancePercentPerMinute { get; set; } = 4f;
+    /// <summary>No new storm for this long after one ended (or after entering the high seas) [server estimate].</summary>
+    public int CalmSeconds { get; set; } = 600;
+    /// <summary>The storm gathers this far ahead of the ship (world-map units; a ship makes about 8 a second) [server estimate].</summary>
+    public float AheadDistance { get; set; } = 70f;
+    /// <summary>Within this distance of the storm's centre the ship is caught [server estimate].</summary>
+    public float Radius { get; set; } = 35f;
+    /// <summary>A gathering storm that catches nobody breaks up after this long [server estimate].</summary>
+    public int GatherSeconds { get; set; } = 90;
+    /// <summary>Damage period while caught.</summary>
+    public int TickSeconds { get; set; } = 5;
+    /// <summary>Hull and sail durability lost per period, percent of the maximum ("decrease largely") [server estimate].</summary>
+    public float HullPercentPerTick { get; set; } = 2f;
+    public float SailPercentPerTick { get; set; } = 3f;
+    /// <summary>Chance per period that a healthy sailor is wounded [server estimate].</summary>
+    public int WoundChancePercent { get; set; } = 35;
+    /// <summary>Damage taken at anchor (ship stopped), percent of the sailing damage ("will decrease") [server estimate].</summary>
+    public int AnchoredDamagePercent { get; set; } = 30;
+    /// <summary>Seconds of sailing on one course that bring the ship out ("a few minutes") [server estimate].</summary>
+    public int EscapeSailSeconds { get; set; } = 120;
+    /// <summary>Course changes within this many degrees still count as one direction [server estimate].</summary>
+    public int SteadyCourseDegrees { get; set; } = 30;
+    /// <summary>Seconds at anchor after which the storm has passed ("a period of time") [server estimate].</summary>
+    public int EscapeAnchorSeconds { get; set; } = 180;
+    /// <summary>Voyage experience factor in a storm: "double EXP under storms; four times Voyage EXP" (mmorpg.com forum,
+    /// May 2007, hearsay - research-070 forums-en/rules_found.csv row 34); the slower double is used.</summary>
+    public int VoyageExperienceFactor { get; set; } = 2;
+    /// <summary>The scene state sent while caught: WeatherType 5 (heavy cloud, the darkest sky set the 0.70 client knows) and a
+    /// gale WindLevel; OpenVCO's client draws rain, lightning and thunder for it.</summary>
+    public int WeatherType { get; set; } = 5;
+    public float WindLevel { get; set; } = 4f;
 }
 
 public sealed class SeaData

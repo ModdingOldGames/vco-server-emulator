@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text;
+using OpenVCO.Formats.Models;
 
 namespace VoyageCentury.Core.Data;
 
@@ -11,8 +12,10 @@ public sealed class SceneFiles
     private const int ObjectSize = 104;
 
     private readonly string _resourcePath;
+    private const int SeaBattleArena = 1602400;
     private readonly HashSet<int> _seaScenes = [];
     private readonly Dictionary<int, Vector3?> _spawnPoints = [];
+    private readonly Dictionary<int, IReadOnlyList<Vector3>> _treeTrunks = [];
 
     public SceneFiles(string resourcePath)
     {
@@ -25,6 +28,8 @@ public sealed class SceneFiles
             string header = File.ReadAllText(file, Encoding.Latin1).ToUpperInvariant().Split('[')[0];
             var words = header.Split('\n').Select(line => line.Trim()).ToHashSet();
             if (words.Contains("SEA") && !words.Contains("CITY")) _seaScenes.Add(scene);
+            // The 0.70 Sea Battle Arena (CJ602400) is flagged SEA CITY but is fought under sail.
+            else if (scene == SeaBattleArena && words.Contains("SEA")) _seaScenes.Add(scene);
         }
     }
 
@@ -32,7 +37,9 @@ public sealed class SceneFiles
 
     public bool Exists(int scene) => File.Exists(IniPath(scene));
 
-    public bool IsSea(int scene) => _seaScenes.Contains(scene);
+    /// <summary>Sea scenes: the client's SEA flag, plus the open ocean (group 1000: high seas, prologue battle sea), whose
+    /// scene INIs carry no SEA flag but are always sailed.</summary>
+    public bool IsSea(int scene) => _seaScenes.Contains(scene) || scene / 1000 == 1000;
 
     public Vector3 SpawnPoint(int scene)
     {
@@ -42,6 +49,72 @@ public sealed class SceneFiles
                 _spawnPoints[scene] = point = FindSpawnPoint(scene);
             return point ?? Vector3.Zero;
         }
+    }
+
+    /// <summary>
+    /// The trees of a scene as the foot of each trunk. The district scenes draw their trees as a few merged meshes (FILENAME
+    /// "tree", in 1032999 also "kanshu", "tree felling"), so a trunk is a connected piece of such a mesh that stands tall and
+    /// thin (3 m or more, at least twice as tall as wide, at most 3 m across); pieces whose feet lie within 2.5 m of each other
+    /// are one tree (a trunk and its branches), standing at the lowest foot. The gathering objects of a timber-felling
+    /// district stand on these trees, so the cursor finds them over the trees the player sees.
+    /// </summary>
+    public IReadOnlyList<Vector3> TreeTrunks(int scene)
+    {
+        lock (_treeTrunks)
+        {
+            if (!_treeTrunks.TryGetValue(scene, out IReadOnlyList<Vector3>? trunks))
+                _treeTrunks[scene] = trunks = FindTreeTrunks(scene);
+            return trunks;
+        }
+    }
+
+    private List<Vector3> FindTreeTrunks(int scene)
+    {
+        var pieces = new List<Vector3>();
+        foreach ((string name, string path) in Models(scene))
+        {
+            if (!name.Contains("tree", StringComparison.Ordinal) && !name.Contains("kanshu", StringComparison.Ordinal)) continue;
+            GmModel model;
+            try { model = GmModel.Load(path); }
+            catch (Exception exception) when (exception is IOException or FormatException or ArgumentException or IndexOutOfRangeException or UnauthorizedAccessException) { continue; }
+            foreach (GmObject part in model.Objects)
+            {
+                if (part.BufferIndex < 0 || part.BufferIndex >= model.Buffers.Length || part.VertexCount <= 0) continue;
+                Vector3[] positions = model.Buffers[part.BufferIndex].Positions;
+                if (part.FirstVertex + part.VertexCount > positions.Length) continue;
+                int[] root = Enumerable.Range(0, part.VertexCount).ToArray();
+                int Find(int at)
+                {
+                    while (root[at] != at) at = root[at] = root[root[at]];
+                    return at;
+                }
+                foreach ((int a, int b, int c) in model.ObjectTriangles(part))
+                {
+                    int ra = Find(a - part.FirstVertex), rb = Find(b - part.FirstVertex), rc = Find(c - part.FirstVertex);
+                    root[ra] = rb;
+                    root[rb] = rc;
+                }
+                foreach (IGrouping<int, int> piece in Enumerable.Range(0, part.VertexCount).GroupBy(Find))
+                {
+                    Vector3 min = new(float.MaxValue), max = new(float.MinValue);
+                    foreach (int i in piece)
+                    {
+                        min = Vector3.Min(min, positions[part.FirstVertex + i]);
+                        max = Vector3.Max(max, positions[part.FirstVertex + i]);
+                    }
+                    float height = max.Y - min.Y, width = MathF.Max(max.X - min.X, max.Z - min.Z);
+                    if (height >= 3f && width <= 3f && height >= 2f * width)
+                        pieces.Add(new Vector3((min.X + max.X) / 2f, min.Y, (min.Z + max.Z) / 2f));
+                }
+            }
+        }
+        var trees = new List<Vector3>();
+        foreach (Vector3 piece in pieces.OrderBy(p => p.Y))
+        {
+            if (trees.Any(tree => (tree.X - piece.X) * (tree.X - piece.X) + (tree.Z - piece.Z) * (tree.Z - piece.Z) < 2.5f * 2.5f)) continue;
+            trees.Add(piece);
+        }
+        return trees;
     }
 
     private string IniPath(int scene) => Path.Combine(_resourcePath, "ini", "scenes", scene + ".ini");

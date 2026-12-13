@@ -24,9 +24,15 @@ public sealed class SkillRules
     public int LateStuntSkillLevel { get; set; } = 60;
     public int StuntPrice { get; set; } = 300;
     public int TitlePrice { get; set; } = 500;
+    /// <summary>Skill title milestones (research sec3_skills_and_promotions, StrategyWiki "Skills", uniform across the 17
+    /// skills): skill level -> silver fee and the reputation the title brings. The server keeps one title per skill, applied
+    /// for at the first milestone; the higher milestones' title names are not reliable in the research table.</summary>
+    public SortedDictionary<int, int> TitleFees { get; set; } = new() { [11] = 3500, [31] = 60000, [51] = 280000, [71] = 840000, [91] = 1800500 };
+    public SortedDictionary<int, int> TitleReputation { get; set; } = new() { [11] = 35, [31] = 600, [51] = 2800, [71] = 8400, [91] = 18000 };
     public int DemotePoints { get; set; } = 500;
     public int ForgetStuntPoints { get; set; } = 300;
-    public int BareHandedSharePercent { get; set; } = 80;
+    /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience (tristansguide: ~1.6x [high]).</summary>
+    public int BareHandedSharePercent { get; set; } = 160;
     public int CombatExperiencePerDamage { get; set; } = 10;
     public int VoyageExperience { get; set; } = 500;
     public int VoyageExperienceSeconds { get; set; } = 10;
@@ -35,7 +41,8 @@ public sealed class SkillRules
     public int MedicineExperiencePerPoint { get; set; } = 5;
     public int ManeuverExperience { get; set; } = 5;
     public int StructureSharePercent { get; set; } = 80;
-    public int PartyExperiencePercent { get; set; } = 10;
+    /// <summary>Each teammate in the scene gets this share of a kill's EXP (17173 2005-07-23: +30 % a teammate [high]).</summary>
+    public int PartyExperiencePercent { get; set; } = 30;
     public List<int> WorkExperience { get; set; } = [792, 1781, 2854, 3929, 5004, 6052, 7017, 7921, 8789, 9618];
     public List<string> InitialSkills { get; set; } = ["SKILL_NAVIGATE", "SKILL_SEABATTLE", "SKILL_SPEECHCRAFT", "SKILL_HAND"];
     public Dictionary<string, string> GrantedStunts { get; set; } = new()
@@ -49,6 +56,13 @@ public sealed class SkillRules
         ["SKILL_MINING"] = "IDName00003397",
         ["SKILL_LUMBER"] = "IDName00003400",
         ["SKILL_PLANTING"] = "IDName00003403",
+        // 17173 FAQ: "learning Halieutics grants 1 free Poor Fishing Net" [high]
+        ["SKILL_HALIEUTICS"] = "IDName00003395",
+        // ru-forum 2007-07 craft guide: learning the weaponsmith skill "drops a sledgehammer and a recipe into the bag" [medium];
+        // the sewing kit and the vessel follow the same rule [estimate].
+        ["SKILL_FOUNDRY"] = "IDName00003406",
+        ["SKILL_SEWING"] = "IDName00003703",
+        ["SKILL_ALCHEMY"] = "IDName00003685",
     };
 
     public int ExperienceToNext(int level) => (int)Math.Min(int.MaxValue, (long)ExperienceFactor * (level + 1) * (level + 1) * (level + 1));
@@ -82,7 +96,8 @@ public sealed class CharacterRules
     public int SpRegenerationPermille { get; set; } = 50;
     public int PotionPerSecond { get; set; } = 5;
     public int PotionPerHealingLevel { get; set; } = 1;
-    public int DeathReputationLossPercent { get; set; } = 1;
+    /// <summary>A death destroys this share of the reputation (17173 zt2-1, 2005-2007: 3% [high]).</summary>
+    public int DeathReputationLossPercent { get; set; } = 3;
 }
 
 public sealed class CombatRuleSet
@@ -91,6 +106,27 @@ public sealed class CombatRuleSet
     public int BaseHitRatio { get; set; } = 80;
     public int HitFloorPercent { get; set; } = 33;
     public int DamageSpreadPercent { get; set; } = 10;
+    /// <summary>
+    /// Land damage formula: "Classic" = A^2 / (A + D + <see cref="DefenceOffset"/>), "Woniu2012" = 0.9 A^2 /
+    /// (A + 2 D), never below <see cref="DamageFloorPercent"/> of the attack (fitted to the vc.woniu.com 2012 damage calculator,
+    /// equipment_rules.csv combat_damage_formula [medium], a later rebalance, so not the default).
+    /// </summary>
+    public string DamageFormula { get; set; } = "Classic";
+    /// <summary>Woniu2012 floor: at least this share of 0.9 A (calculator output 30 %; its page text says 25 %) [low].</summary>
+    public int DamageFloorPercent { get; set; } = 30;
+    /// <summary>
+    /// Defence every land target has on top of its own, in the damage formula: A^2 / (A + D + DefenceOffset). 9 fits the hand
+    /// readings of Bounty Bay Online 1.9 against a Crab (Defence 0 in the 2005 data) for a level 1 character (A = BaseAttack 1
+    /// + skill 1 + AddAT): bare hands 1, Short Gun (AddAT 7) 4-5, Broad Axe (6) 4-5, Infantry Falchion (5) 2-3, Cutlass (4) 2,
+    /// where A^2 / (A + D) alone gives 2 / 9 / 8 / 7 / 6. It halves a beginner's blow and fades as attack and defence grow
+    /// (A 100 vs D 100: -4 %). BBO doubled the monsters' HP but kept the weapons, so the 0.70 blow is taken to be the BBO blow
+    /// and a 0.70 kill takes half as many blows as in BBO (docs/content-sources.md "Land damage calibration") [fit, low].
+    /// 0 = the formula as written (Woniu2012 reproduces the 2012 calculator only at 0).
+    /// </summary>
+    public int DefenceOffset { get; set; } = 9;
+    /// <summary>Share of the formula's value a land blow deals. The alternative BBO 1.9 fit is 50 with DefenceOffset 0: it fits
+    /// the Crab readings almost as well but halves every blow at every level (the level-120 instance balance breaks) [fit].</summary>
+    public int DamagePercent { get; set; } = 100;
     public Dictionary<string, int> DefencePercent { get; set; } = new()
     {
         ["SKILL_FALCHION"] = 20,
@@ -125,6 +161,15 @@ public sealed class CombatRuleSet
     public int HolyGunSeconds { get; set; } = 30;
     public int DefensiveStanceDefencePerLevel { get; set; } = 2;
     public int MonsterAttackMilliseconds { get; set; } = 2000;
+    /// <summary>How close the player must be to swing a melee weapon (units, centre to centre).</summary>
+    public float MeleeReach { get; set; } = 2.5f;
+    /// <summary>Reach per fighting skill when it differs from <see cref="MeleeReach"/> (guns).</summary>
+    public Dictionary<string, float> AttackReach { get; set; } = new()
+    {
+        ["SKILL_SHOT"] = 12f,
+    };
+    /// <summary>Auto-attack gives up on a target farther away than this.</summary>
+    public float ChaseLimit { get; set; } = 60f;
     public float MonsterReach { get; set; } = 14f;
     public float AggroRadius { get; set; } = 10f;
     public int FleeHpPercent { get; set; } = 25;
@@ -133,6 +178,19 @@ public sealed class CombatRuleSet
     public int MonsterHitBase { get; set; } = 85;
     public int MonsterDodgeBase { get; set; } = 5;
     public int MonsterRatingPerTier { get; set; } = 9;
+    /// <summary>Seconds a land corpse stays (monsters without their own CorpseSeconds); 0 = removed at once. The stopwatch
+    /// measured 17-23 s on beach crabs and 35-38 s on the Depressed Poet (research gaps3_respawn) [estimate for the rest].</summary>
+    public int CorpseSeconds { get; set; } = 20;
+    /// <summary>Damaged open-world land monsters belong to their attacker (yellow name: experience, kill credit and spoils) until
+    /// this many seconds after his last hit (research gaps3_respawn #8, 17173 2007-03-14 [high]).</summary>
+    public int OwnershipSeconds { get; set; } = 20;
+    /// <summary>Spawn ticks accelerate with the players in the scene (17173 2007-03-14 [high], no rate published): each player
+    /// beyond the first takes this share off the respawn, never below RespawnMinPercent [estimate].</summary>
+    public int RespawnPercentPerExtraPlayer { get; set; } = 10;
+    public int RespawnMinPercent { get; set; } = 50;
+    /// <summary>A spot whose RespawnLimit is used up (Pyramid mini-bosses: 3 kills a run) comes back once its scene has been
+    /// empty of players this long (a new run) [server].</summary>
+    public int RespawnRunResetMinutes { get; set; } = 10;
 }
 
 public sealed class ClockRules
@@ -153,6 +211,18 @@ public sealed class NobilityRules
     [
         "Warrior", "Hero", "Knight", "Chevalier", "Baronet", "Baron", "Viscount", "Count", "Marquis", "Duke", "Arch-Duke", "Royal Highness",
     ];
+    /// <summary>Titles of ranks 1-12 by faction (research sec3_nobility_ranks: European = Titles; Japanese, Chinese, Korean and
+    /// pirate titles in English renderings of the Chinese names).</summary>
+    public Dictionary<string, List<string>> FactionTitles { get; set; } = [];
+    /// <summary>Scene groups (scene id / 1000) whose official grants a faction's titles; other cities grant the European ones.</summary>
+    public Dictionary<string, List<int>> FactionGroups { get; set; } = [];
+
+    /// <summary>The title of a rank (1-12) in a faction ("European" or unknown: <see cref="Titles"/>).</summary>
+    public string Title(int rank, string faction = "European")
+    {
+        List<string> titles = FactionTitles.TryGetValue(faction, out List<string>? own) && own.Count > 0 ? own : Titles;
+        return rank >= 1 && rank <= titles.Count ? titles[rank - 1] : "";
+    }
 
     public long Reputation(int rank) => (long)ReputationFactor * rank * rank * rank * rank;
 
@@ -168,12 +238,24 @@ public sealed class EconomyRules
     public int WarehouseLoad { get; set; } = 500;
     public int WarehouseLoadPrice { get; set; } = 500;
     public int WarehouseLoadLot { get; set; } = 10;
+    /// <summary>Slots of the account's shared storage (every character of the account, at a banker): the bank coffer of IGG's
+    /// Newbie Guide (vc.igg.com/getting aid=112, 2008), 120 slots within 50,000 loads [high] (research v4 rules #10). Stacks a character already keeps above the
+    /// slot count or the load stay and can be taken out; only new stacks need a free slot and room.</summary>
+    public int SharedStorageSlots { get; set; } = 120;
+    /// <summary>Load the shared storage holds (0 = no limit).</summary>
+    public int SharedStorageLoad { get; set; } = 50000;
     public int TradeDiscountPercent { get; set; } = 10;
     public int TradeBonusPercent { get; set; } = 10;
     public int TradeTaxPercent { get; set; } = 1;
     public int TradePriceCapFactor { get; set; } = 20;
     public int SellBackPercent { get; set; } = 50;
     public int PirateReputationPerLevel { get; set; } = 10;
+    /// <summary>
+    /// [OpenVCO] Carrying quests: a Bring quest for trade goods (cargo) may be handed in over several trips. Each talk to
+    /// the quest's NPC takes the goods aboard and counts them (the journal shows what was delivered); the quest completes
+    /// when the total is reached. Merchant quests ask for up to 500 crates, more than any hold carries at once.
+    /// </summary>
+    public bool PartialQuestDelivery { get; set; } = true;
 }
 
 public sealed class GuildRules
@@ -185,6 +267,24 @@ public sealed class GuildRules
     public int MemberLimit { get; set; } = 20;
 }
 
+/// <summary>
+/// Pet needs (rules.json "Pets"). Research sec7_misc_chars_pets_chat_patches: VKen85's FAQ (Feb 2007) copying the official
+/// VCO pet guide [high]: satiation 0-100 drops 1 a minute while the pet is out and 1 on dismissal; at 70-100 it gains 1 health
+/// and 1 loyalty every 30 minutes; at 0-49 it loses 1 health and 1 loyalty every 5 minutes; at 0 loyalty it runs away for good;
+/// a summoned pet gives +50% land combat experience (17173, Nov 2007).
+/// </summary>
+public sealed class PetRules
+{
+    public int SatiationPerMinute { get; set; } = 1;
+    public int SatiationOnDismiss { get; set; } = 1;
+    public int FullFrom { get; set; } = 70;
+    public int HungryBelow { get; set; } = 50;
+    public int FullGainMinutes { get; set; } = 30;
+    public int HungryLossMinutes { get; set; } = 5;
+    public int DeathLoyaltyLoss { get; set; } = 12;
+    public int ExperienceBonusPercent { get; set; } = 50;
+}
+
 public sealed class GameRules
 {
     public SkillRules Skills { get; set; } = new();
@@ -194,7 +294,12 @@ public sealed class GameRules
     public NobilityRules Nobility { get; set; } = new();
     public EconomyRules Economy { get; set; } = new();
     public GuildRules Guild { get; set; } = new();
+    public PvpRules Pvp { get; set; } = new();
+    public SiegeRules Siege { get; set; } = new();
+    public PetRules Pets { get; set; } = new();
     public Dictionary<int, string> CityNames { get; set; } = [];
+    /// <summary>Where the values come from ("Section.Field" -> source and confidence); informational.</summary>
+    public Dictionary<string, string> Sources { get; set; } = [];
 
     public static GameRules Load(EmulatorSettings settings)
     {

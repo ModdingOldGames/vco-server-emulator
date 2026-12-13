@@ -39,6 +39,8 @@ public sealed class ShipDefinition
     public int Turning { get; set; } = 5;
     public int Voyage { get; set; }
     public int SecondSkill { get; set; }
+    /// <summary>Profession (0.70 skill route 1-5) a profession flagship needs (tier 12, research secG); 0 = anybody.</summary>
+    public int Profession { get; set; }
     public int MastFront { get; set; } = 2211101;
     public int MastMiddle { get; set; } = 2211401;
     public int MastBack { get; set; } = 2211101;
@@ -72,6 +74,9 @@ public sealed class RebuildStep
     public List<int> Metal { get; set; } = [];
     public int AttributeLevel { get; set; }
     public List<string> Cities { get; set; } = [];
+    /// <summary>Further materials by item key and count (0.70 tiers 11-12: level 12 colony timber and ore).</summary>
+    public Dictionary<string, int> Items { get; set; } = [];
+    public string Source { get; set; } = "";
 }
 
 public sealed class DyeDefinition
@@ -112,6 +117,29 @@ public sealed class FleetRules
     public double WearChance { get; set; } = 0.25;
     public int WearAlertPercent { get; set; } = 20;
     public int RepairPricePerPoint { get; set; } = 2;
+    /// <summary>Guns lose durability in use. 0.70 is pre-Atlantis: "originally guns did not lose durability; changed in the
+    /// Atlantis version" (Fandom Weapon, equipment_rules.csv gun_durability_pre_atlantis [medium]).</summary>
+    public bool GunsWear { get; set; }
+    /// <summary>A repair at an NPC smith takes this share (percent, at least 1 point) of the points mended off the copy's
+    /// DFGMax for good (Fandom Weapon/Hat/Clothes "repairing at the Blacksmith permanently decreases maximum durability"
+    /// [medium]; the amount is not documented [estimate]). 0 = repairs are free of loss. Stall (player) repairs lose nothing.</summary>
+    public int RepairMaxLossPercent { get; set; } = 5;
+    /// <summary>
+    /// Ship parts a rebuild consumes: rebuilding to level N takes this many "Level N Mast" and "Level N Helm" (generated
+    /// GoodsType "Ship Part"). In 0.70 masts and helms are not ship equipment (the IGG Ship Attribute page lists armour,
+    /// two cannons, three assistant slots, figurehead and ram); makingitem.ini crafts them with Ship Building and the
+    /// shipyard sells them on its item tab, and nothing else consumes them, so they are the rebuild components here
+    /// [estimate: one of each per rebuild]. 0 = rebuilds take no parts.
+    /// </summary>
+    public int RebuildShipParts { get; set; } = 1;
+    /// <summary>
+    /// Ship levels a shipyard sells as new hulls. 0.70 sells only the beginner ship: the client's purchase question is the
+    /// fixed text UITEXT40 "Do you want to buy Light Double Mast Lateen Sail Ship? 1000 coins each." (ui.idres), the 2007 FAQ
+    /// saw only the starter for sale and the IGG 2008 city pages list shipyards as selling equipment and rebuilding ships
+    /// [high]. Every bigger ship is the flagship rebuilt level by level (materials, silver, attribute level). Empty = every
+    /// ship with a price (the generated per-port catalogue: 2 x rebuild silver [server estimate]).
+    /// </summary>
+    public List<int> SoldTiers { get; set; } = [0];
 }
 
 public sealed class ShipCatalogData
@@ -130,6 +158,9 @@ public sealed class ShipCatalogData
     public ShipClass? FindClass(int kind, int tier) => Classes.FirstOrDefault(entry => entry.Tier == tier && (tier == 0 || entry.Kind == kind));
 
     public RebuildStep? FindRebuild(int tier) => Rebuilds.FirstOrDefault(step => step.Tier == tier);
+
+    /// <summary>Every ship of a class and tier (tier 12 has profession flagships beside the plain ones).</summary>
+    public IEnumerable<ShipDefinition> FindAll(int kind, int tier) => Ships.Where(ship => ship.Kind == kind && ship.Tier == tier);
 
     public DyeDefinition? FindDye(bool sail, string key)
         => Dyes.FirstOrDefault(dye => dye.Sail == sail && (dye.Key == key || dye.Value.ToString() == key
@@ -151,6 +182,31 @@ public static class ShipCatalog
     private static readonly object Gate = new();
     private static ShipCatalogData? _data;
 
+    /// <summary>
+    /// Adds the generated ship types (shipyards.json Ships: the three classes of levels 1-10) under the hand-made ships.json: a
+    /// hand-made ship keeps its fields, but one without a price takes the generated price and is sold.
+    /// </summary>
+    private static void MergeGenerated(ShipCatalogData data, EmulatorSettings settings)
+    {
+        foreach (RebuildStep step in GameplayData.For(settings).Rebuilds)
+            if (data.FindRebuild(step.Tier) == null) data.Rebuilds.Add(step);
+        foreach (ShipDefinition generated in GameplayData.For(settings).ShipTypes)
+        {
+            if (generated.Model == 0) continue;
+            if (data.Find(generated.Model) is { } hand)
+            {
+                if (hand.Price <= 0 && generated.Price > 0)
+                {
+                    hand.Price = generated.Price;
+                    hand.Sold = true;
+                }
+                continue;
+            }
+            generated.Sold = generated.Price > 0;
+            data.Ships.Add(generated);
+        }
+    }
+
     public static ShipCatalogData Load(EmulatorSettings settings)
     {
         lock (Gate)
@@ -167,6 +223,7 @@ public static class ShipCatalog
             {
                 _data = new ShipCatalogData();
             }
+            MergeGenerated(_data, settings);
             _data.Resolve();
             return _data;
         }

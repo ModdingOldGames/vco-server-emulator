@@ -1,0 +1,723 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using OpenVCO.Bots.Util;
+
+namespace OpenVCO.Bots.Knowledge
+{
+    /// <summary>Scene kinds as the content pipeline names them (see docs/content-sources.md).</summary>
+    public enum SceneKind
+    {
+        Unknown,
+        City,
+        Dock,
+        Offshore,
+        Suburb,
+        Island,
+        Interior,
+        Instance,
+        Ocean,
+    }
+
+    /// <summary>A walk-in exit or a sail link between two scenes.</summary>
+    public sealed class AtlasLink
+    {
+        public int Id { get; set; }
+        public int Scene { get; set; }
+        public string Name { get; set; } = "";
+        public float X { get; set; }
+        public float Z { get; set; }
+        public float Radius { get; set; }
+        /// <summary>Sail link: taken by asking the docker to sail off, not by walking into it.</summary>
+        public bool Sail { get; set; }
+        public int TargetScene { get; set; }
+        public float TargetX { get; set; }
+        public float TargetZ { get; set; }
+
+        public override string ToString() => $"{Name} ({Scene} -> {TargetScene})";
+    }
+
+    public sealed class AtlasNpc
+    {
+        public int Id { get; set; }
+        public int Scene { get; set; }
+        public string Name { get; set; } = "";
+        public float X { get; set; }
+        public float Z { get; set; }
+        /// <summary>Dialogue option names ("Trade", "Sail", "Bank", ...).</summary>
+        public HashSet<string> Options { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Shop shelves: view id -> item keys.</summary>
+        public Dictionary<int, List<string>> Shop { get; } = new Dictionary<int, List<string>>();
+
+        public bool Sells(string item) => Shop.Values.Any(list => list.Contains(item));
+
+        public override string ToString() => $"{Name} #{Id} in {Scene}";
+    }
+
+    public sealed class AtlasMonster
+    {
+        public int Id { get; set; }
+        public int Scene { get; set; }
+        public string Name { get; set; } = "";
+        public int Level { get; set; }
+        public int Hp { get; set; }
+        public int Attack { get; set; }
+        public bool Aggressive { get; set; }
+        public float X { get; set; }
+        public float Z { get; set; }
+    }
+
+    public sealed class AtlasSeaNpc
+    {
+        public int Id { get; set; }
+        public int Scene { get; set; }
+        public string Name { get; set; } = "";
+        public int Level { get; set; }
+        public float X { get; set; }
+        public float Z { get; set; }
+    }
+
+    /// <summary>A cannonball kind (seanpcs.json Ammunition): multipliers of a volley's damage to hull, sails and crew.</summary>
+    public sealed class AtlasAmmunition
+    {
+        public string Name { get; set; } = "";
+        public double Hull { get; set; }
+        public double Sail { get; set; }
+        public double Sailor { get; set; }
+    }
+
+    /// <summary>Pirate waters of a sea instance (seacombat.json Instances): where sea hunters farm fleets and bosses.</summary>
+    public sealed class AtlasSeaGround
+    {
+        public string Key { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Scene { get; set; }
+        /// <summary>Sea Battle level the server asks for at the edge of the waters.</summary>
+        public int MinLevel { get; set; }
+    }
+
+    /// <summary>A gathering district (mining, timber, agriculture) or fishing ground.</summary>
+    public sealed class AtlasNode
+    {
+        public string Id { get; set; } = "";
+        public int Scene { get; set; }
+        public string Name { get; set; } = "";
+        public string Skill { get; set; } = "";
+        /// <summary>Any one of these tools is needed (empty = none).</summary>
+        public List<string> Tools { get; } = new List<string>();
+        public float X { get; set; }
+        public float Z { get; set; }
+        public float Reach { get; set; } = 25f;
+        /// <summary>What it yields (item key, material level 1..): the harvest autopilot stores these.</summary>
+        public List<(string Item, int Level)> Yields { get; } = new List<(string, int)>();
+    }
+
+    /// <summary>A quest of the server's quest book (hand-made data/game/quests.json + generated), as far as bots need it.</summary>
+    public sealed class AtlasQuest
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Kind { get; set; } = "";
+        public string Category { get; set; } = "";
+        public int Giver { get; set; }
+        public int Target { get; set; }
+        public string TargetName { get; set; } = "";
+        public string Item { get; set; } = "";
+        public int Scene { get; set; }
+        public int Count { get; set; } = 1;
+        public List<int> Prerequisites { get; } = new List<int>();
+        public List<int> PrerequisiteAny { get; } = new List<int>();
+        public bool Gated { get; set; }
+        public int Next { get; set; }
+
+        /// <summary>Where the quest is handed in: the giver for Kill/Visit/Earn/Skill/Rank, else the target (the server's ReturnTo).</summary>
+        public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" ? Giver : Target != 0 ? Target : Giver;
+
+        public override string ToString() => $"{Id} {Name} ({Kind})";
+    }
+
+    /// <summary>A port's trade-goods market (economy.json): produced goods with their local buy price, world-map position.</summary>
+    public sealed class AtlasMarket
+    {
+        public string Place { get; set; } = "";
+        public List<int> Groups { get; } = new List<int>();
+        /// <summary>World map the position is on (1000001 west: Europe, Africa, Atlantic; 1000003 east: Asia, Pacific). On the
+        /// west map +X is west and -Z is north (London lies at larger X and smaller Z than Athens).</summary>
+        public int Map { get; set; }
+        public float X { get; set; }
+        public float Z { get; set; }
+        public Dictionary<string, int> Produces { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
+    }
+
+    public sealed class AtlasScene
+    {
+        public int Id { get; set; }
+        public SceneKind Kind { get; set; }
+        public string Name { get; set; } = "";
+        public string Place { get; set; } = "";
+        public float SpawnX { get; set; }
+        public float SpawnZ { get; set; }
+    }
+
+    /// <summary>One step of a route: be in Scene, then take Link (null on the last step).</summary>
+    public sealed class RouteStep
+    {
+        public RouteStep(int scene, AtlasLink? link)
+        {
+            Scene = scene;
+            Link = link;
+        }
+
+        public int Scene { get; }
+        public AtlasLink? Link { get; }
+
+        public override string ToString() => Link == null ? Scene.ToString() : $"{Scene} via {Link.Name}";
+    }
+
+    /// <summary>
+    /// What a seasoned player knows about the world beyond the current scene: the exits of every scene (the minimap marks),
+    /// which service NPC stands where, what the traders stock, where monsters of which level live and where pirates sail.
+    /// Loaded from the emulator's data/game folder (hand-made files win over data/game/generated, with the same merge rules
+    /// as the server), so bots plan with the same world the server runs. Read-only after loading; share one instance.
+    /// </summary>
+    public sealed class WorldAtlas
+    {
+        private const float SameSpot = 6f;
+        private const float SameLinkSpot = 4f;
+
+        private readonly Dictionary<int, List<AtlasLink>> _linksByScene = new Dictionary<int, List<AtlasLink>>();
+
+        public List<AtlasLink> Links { get; } = new List<AtlasLink>();
+        public List<AtlasNpc> Npcs { get; } = new List<AtlasNpc>();
+        public List<AtlasMonster> Monsters { get; } = new List<AtlasMonster>();
+        public List<AtlasSeaNpc> SeaNpcs { get; } = new List<AtlasSeaNpc>();
+        public List<AtlasSeaGround> SeaGrounds { get; } = new List<AtlasSeaGround>();
+        public List<AtlasNode> Nodes { get; } = new List<AtlasNode>();
+        public Dictionary<int, AtlasScene> Scenes { get; } = new Dictionary<int, AtlasScene>();
+        public Dictionary<int, AtlasQuest> Quests { get; } = new Dictionary<int, AtlasQuest>();
+        public float UseRange { get; private set; } = 6f;
+
+        /// <summary>Problems while loading (missing or unreadable files).</summary>
+        public List<string> Problems { get; } = new List<string>();
+
+        public static WorldAtlas Empty() => new WorldAtlas();
+
+        /// <summary>Loads from a data/game folder (the one holding npcs.json and generated/). generatedFolder: the ContentGen
+        /// set under it - "generated" (0.70 client) or "generated-121" (beta 1.21), see OpenVCO.Formats.ClientVersion.</summary>
+        public static WorldAtlas Load(string dataFolder, string generatedFolder = "generated")
+        {
+            var atlas = new WorldAtlas();
+            string generated = Path.Combine(dataFolder, generatedFolder);
+            if (!Directory.Exists(generated)) generated = Path.Combine(dataFolder, "generated");
+            atlas.LoadScenes(Path.Combine(generated, "scenes.json"));
+            atlas.LoadLinks(Path.Combine(dataFolder, "scenelinks.json"), Path.Combine(generated, "scenelinks.json"));
+            atlas.LoadNpcs(Path.Combine(dataFolder, "npcs.json"), Path.Combine(generated, "npcs.json"));
+            atlas.LoadMonsters(Path.Combine(dataFolder, "monsters.json"), Path.Combine(generated, "monsters.json"));
+            atlas.LoadSeaNpcs(Path.Combine(dataFolder, "seanpcs.json"));
+            atlas.LoadSeaGrounds(Path.Combine(dataFolder, "seacombat.json"));
+            atlas.LoadNodes(Path.Combine(generated, "resources.json"));
+            atlas.LoadStrings(Path.Combine(generated, "strings.json"));
+            atlas.LoadPrices(Path.Combine(dataFolder, "items.json"));
+            atlas.LoadPrices(Path.Combine(generated, "items.json"));
+            atlas.LoadMaterials(Path.Combine(generated, "resources.json"));
+            atlas.LoadQuests(Path.Combine(dataFolder, "quests.json"));
+            atlas.LoadQuests(Path.Combine(generated, "quests.json"));
+            atlas.LoadMarkets(Path.Combine(generated, "economy.json"));
+            atlas.AddLandings();
+            foreach (AtlasLink link in atlas.Links)
+            {
+                if (!atlas._linksByScene.TryGetValue(link.Scene, out List<AtlasLink>? list))
+                    atlas._linksByScene[link.Scene] = list = new List<AtlasLink>();
+                list.Add(link);
+            }
+            return atlas;
+        }
+
+        // ---- queries ----------------------------------------------------------------------------------------------------
+
+        public IReadOnlyList<AtlasLink> LinksFrom(int scene)
+            => _linksByScene.TryGetValue(scene, out List<AtlasLink>? list) ? (IReadOnlyList<AtlasLink>)list : Array.Empty<AtlasLink>();
+
+        public SceneKind KindOf(int scene)
+        {
+            if (Scenes.TryGetValue(scene, out AtlasScene? info) && info.Kind != SceneKind.Unknown) return info.Kind;
+            return GuessKind(scene);
+        }
+
+        /// <summary>Kind from the id pattern (xx001 city, xx002 dock, xx003 offshore, xx999 suburb, 1000xxx ocean).</summary>
+        public static SceneKind GuessKind(int scene)
+        {
+            if (scene / 1000 == 1000) return SceneKind.Ocean;
+            switch (scene % 1000)
+            {
+                case 1: return SceneKind.City;
+                case 2: return SceneKind.Dock;
+                case 3: return SceneKind.Offshore;
+                case 999: return SceneKind.Suburb;
+                case 4:
+                case 6:
+                case 7: return SceneKind.Interior;
+                default: return SceneKind.Unknown;
+            }
+        }
+
+        public static bool IsSeaKind(SceneKind kind) => kind == SceneKind.Offshore || kind == SceneKind.Ocean;
+
+        public string NameOf(int scene) => Scenes.TryGetValue(scene, out AtlasScene? info) && info.Name.Length > 0 ? info.Name : scene.ToString();
+
+        /// <summary>The port/place group of a scene (Athens = 1024).</summary>
+        public static int PortOf(int scene) => scene / 1000;
+
+        public IEnumerable<AtlasNpc> NpcsIn(int scene) => Npcs.Where(npc => npc.Scene == scene);
+
+        /// <summary>NPCs in a port group (any scene of it) offering an option.</summary>
+        public IEnumerable<AtlasNpc> NpcsOffering(string option, int? port = null)
+            => Npcs.Where(npc => npc.Options.Contains(option) && (port == null || PortOf(npc.Scene) == port.Value));
+
+        public IEnumerable<AtlasNpc> Shops(int shopView, int? port = null)
+            => Npcs.Where(npc => npc.Shop.ContainsKey(shopView) && npc.Shop[shopView].Count > 0 && (port == null || PortOf(npc.Scene) == port.Value));
+
+        /// <summary>
+        /// Shortest route (fewest links, then shortest walk) from one scene to another over walk-in exits and sail links.
+        /// Returns the steps including the final scene, or null when unreachable. Sail links are only used when allowed.
+        /// </summary>
+        public List<RouteStep>? Route(int from, int to, bool allowSea = true)
+        {
+            if (from == to) return new List<RouteStep> { new RouteStep(to, null) };
+            var previous = new Dictionary<int, AtlasLink>();
+            var queue = new Queue<int>();
+            queue.Enqueue(from);
+            var seen = new HashSet<int> { from };
+            while (queue.Count > 0)
+            {
+                int scene = queue.Dequeue();
+                foreach (AtlasLink link in LinksFrom(scene))
+                {
+                    if (link.TargetScene <= 0 || seen.Contains(link.TargetScene)) continue;
+                    if (!allowSea && (link.Sail || IsSeaKind(KindOf(link.TargetScene)))) continue;
+                    seen.Add(link.TargetScene);
+                    previous[link.TargetScene] = link;
+                    if (link.TargetScene == to) return Build(from, to, previous);
+                    queue.Enqueue(link.TargetScene);
+                }
+            }
+            return null;
+        }
+
+        private static List<RouteStep> Build(int from, int to, Dictionary<int, AtlasLink> previous)
+        {
+            var steps = new List<RouteStep> { new RouteStep(to, null) };
+            int scene = to;
+            while (scene != from)
+            {
+                AtlasLink link = previous[scene];
+                steps.Insert(0, new RouteStep(link.Scene, link));
+                scene = link.Scene;
+            }
+            return steps;
+        }
+
+        /// <summary>The walk-in "go ashore" link of an offshore scene, if the port has one.</summary>
+        public AtlasLink? AshoreLink(int offshoreScene)
+            => LinksFrom(offshoreScene).FirstOrDefault(link => !link.Sail && !IsSeaKind(KindOf(link.TargetScene)));
+
+        /// <summary>The ocean-side link that leads to a port's offshore scene.</summary>
+        public AtlasLink? OceanEntryTo(int port)
+            => Links.FirstOrDefault(link => KindOf(link.Scene) == SceneKind.Ocean && PortOf(link.TargetScene) == port);
+
+        // ---- loading ----------------------------------------------------------------------------------------------------
+
+        private object? Read(string path)
+        {
+            if (!File.Exists(path))
+            {
+                Problems.Add("missing " + path);
+                return null;
+            }
+            try
+            {
+                return MiniJson.Parse(File.ReadAllText(path));
+            }
+            catch (Exception exception) when (exception is IOException || exception is FormatException || exception is UnauthorizedAccessException)
+            {
+                Problems.Add($"{path}: {exception.Message}");
+                return null;
+            }
+        }
+
+        private static List<object?> Items(object? root, string key)
+        {
+            if (root is List<object?> list) return list;
+            return root is Dictionary<string, object?> obj ? MiniJson.AsList(obj.Get(key)) : new List<object?>();
+        }
+
+        private void LoadQuests(string path)
+        {
+            if (!File.Exists(path)) return;
+            foreach (object? item in Items(Read(path), "Quests"))
+            {
+                if (!(item is Dictionary<string, object?> q)) continue;
+                int id = q.Int("Id");
+                if (id <= 0 || Quests.ContainsKey(id)) continue;
+                var quest = new AtlasQuest
+                {
+                    Id = id, Name = q.Str("Name"), Kind = q.Str("Kind"), Category = q.Str("Category"), Giver = q.Int("Giver"), Target = q.Int("Target"),
+                    TargetName = q.Str("TargetName"), Item = q.Str("Item"), Scene = q.Int("Scene"), Count = Math.Max(1, q.Int("Count")), Next = q.Int("Next"),
+                };
+                foreach (object? p in MiniJson.AsList(q.Get("Prerequisites"))) if (p is double d) quest.Prerequisites.Add((int)d);
+                foreach (object? p in MiniJson.AsList(q.Get("PrerequisiteAny"))) if (p is double d) quest.PrerequisiteAny.Add((int)d);
+                quest.Gated = q.Str("Event").Length > 0 || MiniJson.AsList(q.Get("Requires")).Count > 0
+                    || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || q.Get("Repeatable") is true;
+                Quests[id] = quest;
+            }
+        }
+
+        private void LoadScenes(string path)
+        {
+            foreach (object? item in Items(Read(path), "Scenes"))
+            {
+                if (!(item is Dictionary<string, object?> s)) continue;
+                var scene = new AtlasScene
+                {
+                    Id = s.Int("Id"),
+                    Name = s.Str("Name"),
+                    Place = s.Str("Place"),
+                    SpawnX = (float)s.Num("SpawnX"),
+                    SpawnZ = (float)s.Num("SpawnZ"),
+                    Kind = Enum.TryParse(s.Str("Kind"), true, out SceneKind kind) ? kind : SceneKind.Unknown,
+                };
+                if (scene.Id > 0) Scenes[scene.Id] = scene;
+            }
+        }
+
+        private static AtlasLink ToLink(Dictionary<string, object?> l) => new AtlasLink
+        {
+            Id = l.Int("Id"),
+            Scene = l.Int("Scene"),
+            Name = l.Str("Name"),
+            X = (float)l.Num("X"),
+            Z = (float)l.Num("Z"),
+            Radius = (float)l.Num("Radius"),
+            Sail = l.Bool("Sail"),
+            TargetScene = l.Int("TargetScene"),
+            TargetX = (float)l.Num("TargetX"),
+            TargetZ = (float)l.Num("TargetZ"),
+        };
+
+        private void LoadLinks(string handPath, string generatedPath)
+        {
+            object? handRoot = Read(handPath);
+            if (handRoot is Dictionary<string, object?> handObject && handObject.Get("UseRange") is double range) UseRange = (float)range;
+            var ids = new HashSet<int>();
+            foreach (object? item in Items(handRoot, "Links"))
+            {
+                if (!(item is Dictionary<string, object?> l)) continue;
+                AtlasLink link = ToLink(l);
+                if (link.Id <= 0 || link.Scene <= 0 || !ids.Add(link.Id)) continue;
+                Links.Add(link);
+            }
+            var hand = Links.ToList();
+            var pairs = new HashSet<(int, int)>(hand.Select(link => (link.Scene, link.TargetScene)));
+            foreach (object? item in Items(Read(generatedPath), "Links"))
+            {
+                if (!(item is Dictionary<string, object?> l)) continue;
+                AtlasLink link = ToLink(l);
+                if (link.Id <= 0 || link.Scene <= 0 || ids.Contains(link.Id) || pairs.Contains((link.Scene, link.TargetScene))) continue;
+                if (hand.Any(h => h.Scene == link.Scene && Distance(h.X, h.Z, link.X, link.Z) <= SameLinkSpot)) continue;
+                Links.Add(link);
+                ids.Add(link.Id);
+            }
+        }
+
+        /// <summary>
+        /// Sailing back from an offshore scene without a walk-in "go ashore" exit lands at the docker that sailed off
+        /// (the server's sail-back rule; the client asks for it with /land). Model it as a virtual link with a negative id.
+        /// </summary>
+        private void AddLandings()
+        {
+            foreach (AtlasLink sail in Links.Where(link => link.Sail && link.TargetScene > 0).ToList())
+            {
+                int offshore = sail.TargetScene;
+                bool walkIn = Links.Any(link => link.Scene == offshore && !link.Sail && link.TargetScene > 0 && !IsSeaKind(KindOf(link.TargetScene)));
+                if (walkIn || Links.Any(link => link.Id == -sail.Id)) continue;
+                Links.Add(new AtlasLink
+                {
+                    Id = -sail.Id,
+                    Scene = offshore,
+                    Name = "Come ashore",
+                    X = sail.TargetX,
+                    Z = sail.TargetZ,
+                    Sail = true,
+                    TargetScene = sail.Scene,
+                    TargetX = sail.X,
+                    TargetZ = sail.Z,
+                });
+            }
+        }
+
+        private static AtlasNpc ToNpc(Dictionary<string, object?> n)
+        {
+            var npc = new AtlasNpc
+            {
+                Id = n.Int("Id"),
+                Scene = n.Int("Scene"),
+                Name = n.Str("Name"),
+                X = (float)n.Num("X"),
+                Z = (float)n.Num("Z"),
+            };
+            foreach (object? option in MiniJson.AsList(n.Get("Options")))
+                if (option is Dictionary<string, object?> o) npc.Options.Add(o.Str("Action"));
+            if (n.Get("Shop") is Dictionary<string, object?> shop)
+            {
+                foreach (KeyValuePair<string, object?> shelf in shop)
+                {
+                    if (!int.TryParse(shelf.Key, out int view)) continue;
+                    npc.Shop[view] = MiniJson.AsList(shelf.Value).Select(x => x as string ?? "").Where(x => x.Length > 0).ToList();
+                }
+            }
+            return npc;
+        }
+
+        private void LoadNpcs(string handPath, string generatedPath)
+        {
+            var ids = new HashSet<int>();
+            foreach (object? item in Items(Read(handPath), "Npcs"))
+                if (item is Dictionary<string, object?> n && ToNpc(n) is AtlasNpc npc && ids.Add(npc.Id)) Npcs.Add(npc);
+            var hand = Npcs.ToList();
+            foreach (object? item in Items(Read(generatedPath), "Npcs"))
+            {
+                if (!(item is Dictionary<string, object?> n)) continue;
+                AtlasNpc npc = ToNpc(n);
+                if (ids.Contains(npc.Id)) continue;
+                if (hand.Any(h => h.Scene == npc.Scene && (string.Equals(h.Name, npc.Name, StringComparison.OrdinalIgnoreCase)
+                    || Distance(h.X, h.Z, npc.X, npc.Z) <= SameSpot))) continue;
+                Npcs.Add(npc);
+                ids.Add(npc.Id);
+            }
+        }
+
+        private static AtlasMonster ToMonster(Dictionary<string, object?> m) => new AtlasMonster
+        {
+            Id = m.Int("Id"),
+            Scene = m.Int("Scene"),
+            Name = m.Str("Name"),
+            Level = m.Int("Level"),
+            Hp = m.Int("Hp"),
+            Attack = m.Int("Attack"),
+            Aggressive = m.Bool("Aggressive"),
+            X = (float)m.Num("X"),
+            Z = (float)m.Num("Z"),
+        };
+
+        private void LoadMonsters(string handPath, string generatedPath)
+        {
+            var ids = new HashSet<int>();
+            var models = new HashSet<(int, int)>();
+            foreach (object? item in Items(Read(handPath), "Monsters"))
+            {
+                if (!(item is Dictionary<string, object?> m)) continue;
+                AtlasMonster monster = ToMonster(m);
+                if (!ids.Add(monster.Id)) continue;
+                models.Add((monster.Scene, m.Int("Model")));
+                Monsters.Add(monster);
+            }
+            foreach (object? item in Items(Read(generatedPath), "Spawns"))
+            {
+                if (!(item is Dictionary<string, object?> m)) continue;
+                AtlasMonster monster = ToMonster(m);
+                if (ids.Contains(monster.Id) || models.Contains((monster.Scene, m.Int("Model")))) continue;
+                ids.Add(monster.Id);
+                Monsters.Add(monster);
+            }
+        }
+
+        private readonly Dictionary<string, List<string>> _keysByName = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Base price of an article (items.json Goods Price; hand-made first, then generated); 0 = unknown.</summary>
+        public int PriceOf(string item) => _prices.TryGetValue(item, out int price) ? price : 0;
+
+        private readonly Dictionary<string, int> _prices = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>HP an article heals (items.json Goods Heal; potions), 0 = none or unknown.</summary>
+        public int HealOf(string item) => _heals.TryGetValue(item, out int heal) ? heal : 0;
+
+        /// <summary>Potions and provisions: articles that restore HP or SP (items.json Goods Heal / Sp).</summary>
+        public bool Restores(string item) => _heals.ContainsKey(item) && _heals[item] > 0 || _sp.ContainsKey(item);
+
+        /// <summary>SP an article restores (items.json Goods Sp; SP potions), 0 = none or unknown.</summary>
+        public int SpOf(string item) => _sp.TryGetValue(item, out int sp) ? sp : 0;
+
+        /// <summary>A potion that works at once (items.json Goods Instant) rather than over a few seconds.</summary>
+        public bool IsInstant(string item) => _instant.Contains(item);
+
+        private readonly Dictionary<string, int> _sp = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly HashSet<string> _instant = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Cannonball kinds (seanpcs.json Ammunition): damage factors against hull, sails and crew.</summary>
+        public List<AtlasAmmunition> Ammunition { get; } = new List<AtlasAmmunition>();
+
+        /// <summary>A gathering yield (resources.json node yields): a crafting material.</summary>
+        public bool IsMaterial(string item) => _materials.Contains(item);
+
+        /// <summary>A good some port's trader sells (shelf 21, trade goods).</summary>
+        public bool IsTradeGood(string item) => Npcs.Any(npc => npc.Shop.TryGetValue(21, out List<string>? goods) && goods.Contains(item));
+
+        private readonly Dictionary<string, int> _heals = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly HashSet<string> _materials = new HashSet<string>(StringComparer.Ordinal);
+
+        private void LoadMaterials(string path)
+        {
+            if (!File.Exists(path)) return;
+            if (!(Read(path) is Dictionary<string, object?> root) || !(root.Get("Nodes") is List<object?> nodes)) return;
+            foreach (object? node in nodes)
+                if (node is Dictionary<string, object?> n && n.Get("Yields") is List<object?> yields)
+                    foreach (object? y in yields)
+                        if (y is Dictionary<string, object?> yield && yield.Get("Item") is string item) _materials.Add(item);
+        }
+
+        private void LoadPrices(string path)
+        {
+            if (!File.Exists(path)) return;
+            if (!(Read(path) is Dictionary<string, object?> root) || !(root.Get("Goods") is Dictionary<string, object?> goods)) return;
+            foreach (KeyValuePair<string, object?> pair in goods)
+            {
+                if (_prices.ContainsKey(pair.Key) || !(pair.Value is Dictionary<string, object?> good)) continue;
+                object? price = good.Get("Price");
+                if (price != null) _prices[pair.Key] = Convert.ToInt32(price, System.Globalization.CultureInfo.InvariantCulture);
+                if (good.Get("Heal") is object heal) _heals[pair.Key] = Convert.ToInt32(heal, System.Globalization.CultureInfo.InvariantCulture);
+                if (good.Get("Sp") is object sp && Convert.ToInt32(sp, System.Globalization.CultureInfo.InvariantCulture) > 0)
+                    _sp[pair.Key] = Convert.ToInt32(sp, System.Globalization.CultureInfo.InvariantCulture);
+                if (good.Get("Instant") is bool instant && instant) _instant.Add(pair.Key);
+            }
+        }
+
+        private void LoadStrings(string path)
+        {
+            if (!File.Exists(path)) return;
+            if (!(Read(path) is Dictionary<string, object?> root) || !(root.Get("Strings") is Dictionary<string, object?> strings)) return;
+            foreach (KeyValuePair<string, object?> pair in strings)
+            {
+                if (!(pair.Value is string text) || text.Length == 0) continue;
+                if (!_keysByName.TryGetValue(text.Trim(), out List<string>? keys)) _keysByName[text.Trim()] = keys = new List<string>();
+                keys.Add(pair.Key);
+                _nameByKey[pair.Key] = text.Trim();
+            }
+        }
+
+        private readonly Dictionary<string, string> _nameByKey = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>The display name of an item, NPC or skill key (strings.json); the key itself when unknown.</summary>
+        public string DisplayName(string key) => _nameByKey.TryGetValue(key, out string? name) && name.Length > 0 ? name : key;
+
+        /// <summary>Trade-goods markets of the ports (generated economy.json): where each good is produced and its local buy
+        /// price, and the port's place on the world map.</summary>
+        public List<AtlasMarket> Markets { get; } = new List<AtlasMarket>();
+
+        private void LoadMarkets(string path)
+        {
+            if (!File.Exists(path)) return;
+            foreach (object? item in Items(Read(path), "Ports"))
+            {
+                if (!(item is Dictionary<string, object?> p)) continue;
+                var market = new AtlasMarket { Place = p.Str("Place"), Map = p.Int("Map"), X = (float)p.Num("X"), Z = (float)p.Num("Z") };
+                foreach (object? g in MiniJson.AsList(p.Get("Groups"))) if (g is double d) market.Groups.Add((int)d);
+                if (p.Get("Produces") is Dictionary<string, object?> produces)
+                    foreach (KeyValuePair<string, object?> good in produces)
+                        if (good.Value is double price) market.Produces[good.Key] = (int)price;
+                if (market.Place.Length > 0) Markets.Add(market);
+            }
+        }
+
+        /// <summary>The market of a port group (Athens = 1024), null when the port has no trader.</summary>
+        public AtlasMarket? MarketOf(int port) => Markets.FirstOrDefault(m => m.Groups.Contains(port));
+
+        /// <summary>Every item key with this display name (several articles share a name: the namelist repeats them).</summary>
+        public IReadOnlyList<string> KeysNamed(string shown)
+            => _keysByName.TryGetValue(shown.Replace('\u0003', ' ').Trim(), out List<string>? keys) ? keys : (IReadOnlyList<string>)Array.Empty<string>();
+
+        /// <summary>
+        /// The item key behind a name the server shows (MIRes material labels: display text with 0x03 for spaces). Keys pass
+        /// through; among several keys with that name the one some shop sells wins.
+        /// </summary>
+        public string ItemKey(string shown)
+        {
+            if (shown.StartsWith("IDName", StringComparison.Ordinal) || shown.StartsWith("NEW_", StringComparison.Ordinal)) return shown;
+            string name = shown.Replace('\u0003', ' ').Trim();
+            if (!_keysByName.TryGetValue(name, out List<string>? keys) || keys.Count == 0) return shown;
+            return keys.FirstOrDefault(key => Npcs.Any(npc => npc.Sells(key))) ?? keys[0];
+        }
+
+        private void LoadNodes(string path)
+        {
+            if (!File.Exists(path)) return;
+            foreach (object? item in Items(Read(path), "Nodes"))
+            {
+                if (!(item is Dictionary<string, object?> n)) continue;
+                var node = new AtlasNode
+                {
+                    Id = n.Str("Id"),
+                    Scene = n.Int("Scene"),
+                    Name = n.Str("Name"),
+                    Skill = n.Str("Skill"),
+                    X = (float)n.Num("X"),
+                    Z = (float)n.Num("Z"),
+                    Reach = (float)n.Num("Reach", 25),
+                };
+                foreach (object? tool in MiniJson.AsList(n.Get("Tools"))) if (tool is string name) node.Tools.Add(name);
+                foreach (object? y in MiniJson.AsList(n.Get("Yields")))
+                    if (y is Dictionary<string, object?> yield && yield.Str("Item").Length > 0) node.Yields.Add((yield.Str("Item"), yield.Int("Level", 1)));
+                if (node.Skill == "SKILL_PLANTING")
+                {
+                    // an agricultural district: its wild plants give seeds, the plants sown from them the crops (Crops070)
+                    node.Yields.Clear();
+                    foreach (CropKind kind in Crops070.WildIn(node.Scene)) node.Yields.Add((kind.Crop, kind.Level));
+                }
+                if (node.Scene > 0 && node.Skill.Length > 0) Nodes.Add(node);
+            }
+        }
+
+        private void LoadSeaNpcs(string path)
+        {
+            object? root = Read(path);
+            foreach (object? item in Items(root, "Ammunition"))
+            {
+                if (!(item is Dictionary<string, object?> a) || a.Str("Name").Length == 0) continue;
+                Ammunition.Add(new AtlasAmmunition { Name = a.Str("Name"), Hull = a.Num("Hull"), Sail = a.Num("Sail"), Sailor = a.Num("Sailor") });
+            }
+            foreach (object? item in Items(root, "Ships"))
+            {
+                if (!(item is Dictionary<string, object?> s)) continue;
+                SeaNpcs.Add(new AtlasSeaNpc
+                {
+                    Id = s.Int("Id"),
+                    Scene = s.Int("Scene"),
+                    Name = s.Str("Name"),
+                    Level = s.Int("Level"),
+                    X = (float)s.Num("X"),
+                    Z = (float)s.Num("Z"),
+                });
+            }
+        }
+
+        private void LoadSeaGrounds(string path)
+        {
+            if (!File.Exists(path)) return;
+            foreach (object? item in Items(Read(path), "Instances"))
+            {
+                if (!(item is Dictionary<string, object?> s)) continue;
+                var ground = new AtlasSeaGround
+                {
+                    Key = s.Str("Key"),
+                    Name = s.Str("Name"),
+                    Scene = s.Int("Scene"),
+                    MinLevel = s.Int("MinSeaBattleLevel"),
+                };
+                if (ground.Scene > 0) SeaGrounds.Add(ground);
+            }
+        }
+
+        private static float Distance(float ax, float az, float bx, float bz)
+            => (float)Math.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
+    }
+}

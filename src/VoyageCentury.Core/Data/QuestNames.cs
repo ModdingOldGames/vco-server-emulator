@@ -1,0 +1,78 @@
+using System.Text.RegularExpressions;
+
+namespace VoyageCentury.Core.Data;
+
+/// <summary>
+/// Matching a journal's kill target against a killed monster's or sunk ship's name. The 0.70 journal texts use plurals and
+/// spellings that differ from the namelist's monster names ("Bullfrogs" / "Bull Frog", "Spearman Goblins" / "Goblin
+/// Spearman", "Bewitch Mummies" / "Bewitched Mummy", "Syren" / "Siren"); these are matched by normalised words, and a few
+/// names no monster carries are mapped to the closest one [server].
+/// </summary>
+public static class QuestNames
+{
+    /// <summary>Journal names with no monster of that name -> the monster that stands in [server].</summary>
+    public static readonly IReadOnlyDictionary<string, string> Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Ghost Shape Bats"] = "Ghost Bat",
+        ["Black Wing Bats"] = "Black Bat",
+        ["Syren"] = "Siren",
+        ["poisonous Stinging Bees"] = "Killer Bee",
+        ["Guarding Elftiger"] = "Guardian Elf Tiger",
+        ["Crete Peg Leg Ship Captain"] = "Crete Peg Leg",
+        ["Creten Iron Hand Ship Captain"] = "Crete Iron Fist",
+        ["Creten Golden Eye Ship"] = "Crete Golden Eye",
+        ["Armored Sea Serpent"] = "Armoured Sea Serpent",
+        ["Armored Sea Serpents"] = "Armoured Sea Serpent",
+        ["Guard Beast"] = "Guardian Beast",
+    };
+
+    public static bool Matches(string wanted, string name)
+    {
+        if (wanted.Length == 0 || name.Length == 0) return false;
+        if (Same(wanted, name)) return true;
+        if (Aliases.TryGetValue(wanted.Trim(), out string? alias) && Same(alias, name)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// The same creature by name (equal words, joined words, word order, or an alias), without the containment rule of
+    /// &lt;see cref="Matches"/&gt; that lets a ship class count longer ship names: "captain" is no "Mausoleum Guard Captain".
+    /// </summary>
+    public static bool SameCreature(string wanted, string name)
+    {
+        if (wanted.Length == 0 || name.Length == 0) return false;
+        if (SameWords(wanted, name)) return true;
+        return Aliases.TryGetValue(wanted.Trim(), out string? alias) && SameWords(alias, name);
+    }
+
+    private static bool SameWords(string wanted, string name)
+    {
+        if (wanted.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
+        string[] a = Words(wanted), b = Words(name);
+        if (a.Length == 0 || b.Length == 0) return false;
+        return string.Concat(a) == string.Concat(b) || a.Order().SequenceEqual(b.Order());
+    }
+
+    private static bool Same(string wanted, string name)
+    {
+        if (wanted.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
+        // Ship classes: "Falcon Armed Ship" counts any "... Falcon Armed Ship".
+        if (wanted.Length >= 6 && name.Contains(wanted, StringComparison.OrdinalIgnoreCase)) return true;
+        string[] a = Words(wanted), b = Words(name);
+        if (a.Length == 0 || b.Length == 0) return false;
+        if (string.Concat(a) == string.Concat(b)) return true;                          // bullfrog = bull frog
+        return a.Order().SequenceEqual(b.Order());                                       // spearman goblin = goblin spearman
+    }
+
+    private static string[] Words(string text)
+        => Regex.Split(text.ToLowerInvariant(), "[^a-z]+").Where(w => w.Length > 0).Select(Stem).ToArray();
+
+    private static string Stem(string word)
+    {
+        if (word.EndsWith("ies") && word.Length > 4) word = word[..^3] + "y";
+        else if (word.EndsWith("ses") || word.EndsWith("xes")) word = word[..^2];
+        else if (word.EndsWith('s') && !word.EndsWith("ss") && word.Length > 3) word = word[..^1];
+        if (word.EndsWith("ed") && word.Length > 5) word = word[..^2];
+        return word;
+    }
+}

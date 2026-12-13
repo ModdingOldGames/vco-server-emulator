@@ -1,0 +1,2151 @@
+{
+  "Source": {
+    "Title": "Merchant Tasks",
+    "Author": "Voyage Century Wiki contributors (CC BY-SA)",
+    "Url": "https://voyagecentury.fandom.com/wiki/Merchant_Tasks",
+    "Retrieved": "2026-12-04 via api.php?action=parse&prop=wikitext",
+    "Confidence": "low-medium: the task names, goods and order match the 1.21 client's task titles (task.ini 7xxyy) for the cities checked; reward amounts are from later versions (2009+)",
+    "Note": "Facts only (task name, purchasing level, goods, quantities, rewards). Page text not kept."
+  },
+  "Tasks": [
+    {
+      "City": "Athens",
+      "Index": 1,
+      "Name": "Barter Goods",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Banana",
+          "Quantity": 12,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 3500,
+      "Misc": "profession: 1,575 structure: 7,000"
+    },
+    {
+      "City": "Athens",
+      "Index": 2,
+      "Name": "Sell and Purchase",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Seafood",
+          "Quantity": 12,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 3000,
+      "Silver": 1200,
+      "Reputation": 10,
+      "Misc": "profession: 1,350 structure: 7,000"
+    },
+    {
+      "City": "Athens",
+      "Index": 3,
+      "Name": "Help Purchase",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Seafood",
+          "Quantity": 20,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 2000,
+      "Silver": 1400,
+      "Reputation": 10
+    },
+    {
+      "City": "Athens",
+      "Index": 4,
+      "Name": "Purchase Bananas",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Banana",
+          "Quantity": 20,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 3000,
+      "Silver": 1400,
+      "Reputation": 10
+    },
+    {
+      "City": "Athens",
+      "Index": 5,
+      "Name": "Purchase Tomatoes",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Tomato",
+          "Quantity": 12,
+          "City": "Beirut"
+        }
+      ],
+      "Eloquence": 20000,
+      "Silver": 20000,
+      "Reputation": 10
+    },
+    {
+      "City": "Athens",
+      "Index": 6,
+      "Name": "Purchase Oranges",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Orange",
+          "Quantity": 12,
+          "City": "Venice"
+        }
+      ],
+      "Eloquence": 30000,
+      "Silver": 30000,
+      "Reputation": 10
+    },
+    {
+      "City": "Athens",
+      "Index": 7,
+      "Name": "Merchant Prince's Whole Lamb Feast",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Mutton",
+          "Quantity": 25,
+          "City": "Alexandria"
+        }
+      ],
+      "Eloquence": 40000,
+      "Silver": 40000,
+      "Reputation": 10
+    },
+    {
+      "City": "Athens",
+      "Index": 8,
+      "Name": "Guzzling at beer festival",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Beer",
+          "Quantity": 100,
+          "City": "Beirut"
+        }
+      ],
+      "Eloquence": 100000,
+      "Silver": 150000,
+      "Reputation": 150,
+      "Misc": "Low-level recovery potion recipe"
+    },
+    {
+      "City": "Athens",
+      "Index": 9,
+      "Name": "Viscount's Residence",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Marble",
+          "Quantity": 75,
+          "City": "Alexandria"
+        },
+        {
+          "Name": "Dye",
+          "Quantity": 25,
+          "City": "Alexandria"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 250000,
+      "Reputation": 120
+    },
+    {
+      "City": "Venice",
+      "Index": 1,
+      "Name": "Beautifying Apples",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Apple",
+          "Quantity": 20,
+          "City": "Barcelona"
+        }
+      ],
+      "Eloquence": 100000,
+      "Silver": 100000,
+      "Reputation": 50,
+      "Amity": 4
+    },
+    {
+      "City": "Venice",
+      "Index": 2,
+      "Name": "Aristocrat's Beefsteak",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Beef",
+          "Quantity": 20,
+          "City": "Tripoli"
+        }
+      ],
+      "Eloquence": 50000,
+      "Silver": 50000,
+      "Reputation": 50,
+      "Amity": 4
+    },
+    {
+      "City": "Venice",
+      "Index": 3,
+      "Name": "Go to Algiers for Trade",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Olive Oil",
+          "Quantity": 20,
+          "City": "Venice"
+        },
+        {
+          "Name": "Grapes",
+          "Quantity": 60,
+          "City": "Algiers"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 100000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Venice",
+      "Index": 4,
+      "Name": "The Nicolas' Ball",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Tableware",
+          "Quantity": 55,
+          "City": "London"
+        },
+        {
+          "Name": "Brandy",
+          "Quantity": 30,
+          "City": "Istanbul"
+        },
+        {
+          "Name": "Champagne",
+          "Quantity": 50,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Mirror",
+          "Quantity": 25,
+          "City": "Seville"
+        }
+      ],
+      "Eloquence": 600000,
+      "Silver": 600000,
+      "Reputation": 300,
+      "Amity": 7
+    },
+    {
+      "City": "Genoa",
+      "Index": 1,
+      "Name": "Refreshing Orange Juice",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Orange",
+          "Quantity": 60,
+          "City": "Venice"
+        }
+      ],
+      "Eloquence": 100000,
+      "Silver": 100000,
+      "Reputation": 80,
+      "Amity": 4
+    },
+    {
+      "City": "Genoa",
+      "Index": 2,
+      "Name": "Order Glassware",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Glassware",
+          "Quantity": 75,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 200000,
+      "Silver": 150000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Genoa",
+      "Index": 3,
+      "Name": "Olive Oil and Watch",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Olive Oil",
+          "Quantity": 50,
+          "City": "Venice"
+        },
+        {
+          "Name": "Watch",
+          "Quantity": 50,
+          "City": "Venice"
+        }
+      ],
+      "Eloquence": 170000,
+      "Silver": 150000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Genoa",
+      "Index": 4,
+      "Name": "Tavern's order",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Vodka",
+          "Quantity": 60,
+          "City": "Sevile"
+        },
+        {
+          "Name": "Rum",
+          "Quantity": 60,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Brandy",
+          "Quantity": 60,
+          "City": "Istanbul"
+        },
+        {
+          "Name": "Beer",
+          "Quantity": 60,
+          "City": "Beirut"
+        }
+      ],
+      "Eloquence": 1400000,
+      "Silver": 800000,
+      "Reputation": 220,
+      "Amity": 7
+    },
+    {
+      "City": "Tripoli",
+      "Index": 1,
+      "Name": "Green olive",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Olive",
+          "Quantity": 100,
+          "City": "Istanbul"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 150000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Tripoli",
+      "Index": 2,
+      "Name": "Preserved beef production",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Salt",
+          "Quantity": 100,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 150000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Tripoli",
+      "Index": 3,
+      "Name": "Best selling Ironware",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Ironware",
+          "Quantity": 50,
+          "City": "Alexander"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 150000,
+      "Reputation": 120,
+      "Amity": 5
+    },
+    {
+      "City": "Tripoli",
+      "Index": 4,
+      "Name": "Golden route of Mediterranean",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Wool",
+          "Quantity": 8,
+          "City": "Tripoli"
+        },
+        {
+          "Name": "Carvings",
+          "Quantity": 5,
+          "City": "Tripoli"
+        },
+        {
+          "Name": "Antiques",
+          "Quantity": 10,
+          "City": "Alexander"
+        },
+        {
+          "Name": "Whiskey",
+          "Quantity": 18,
+          "City": "Venice"
+        },
+        {
+          "Name": "Violin",
+          "Quantity": 15,
+          "City": "Istanbul"
+        }
+      ],
+      "Eloquence": 300000,
+      "Silver": 30000,
+      "Reputation": 200,
+      "Amity": 5
+    },
+    {
+      "City": "Algiers",
+      "Index": 1,
+      "Name": "Purchase Marble",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Marble",
+          "Quantity": 50,
+          "City": "Alexander"
+        }
+      ],
+      "Eloquence": 250000,
+      "Silver": 120000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Algiers",
+      "Index": 2,
+      "Name": "Shipyard Orders",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Canvas",
+          "Quantity": 100,
+          "City": "Dakar"
+        }
+      ],
+      "Eloquence": 600000,
+      "Silver": 250000,
+      "Reputation": 220,
+      "Amity": 8,
+      "Misc": "Helmsman Hat Drawing"
+    },
+    {
+      "City": "Algiers",
+      "Index": 3,
+      "Name": "Clumsy Recruits",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Saffron",
+          "Quantity": 150,
+          "City": "Bordeaux"
+        }
+      ],
+      "Eloquence": 1500000,
+      "Silver": 600000,
+      "Reputation": 250,
+      "Amity": 6
+    },
+    {
+      "City": "Algiers",
+      "Index": 4,
+      "Name": "Drug?! Medicine?!",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Marijuana",
+          "Quantity": 333,
+          "City": "Dakar"
+        }
+      ],
+      "Eloquence": 6000000,
+      "Silver": 1400000,
+      "Reputation": 320,
+      "Amity": 7
+    },
+    {
+      "City": "Barcelona",
+      "Index": 1,
+      "Name": "Ladies Salt Bath",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Salt",
+          "Quantity": 50,
+          "City": "Athens"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 100000,
+      "Reputation": 100,
+      "Amity": 4
+    },
+    {
+      "City": "Barcelona",
+      "Index": 2,
+      "Name": "Special Flavour Cocktail",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Brandy",
+          "Quantity": 100,
+          "City": "Lisbon"
+        }
+      ],
+      "Eloquence": 450000,
+      "Silver": 250000,
+      "Reputation": 120,
+      "Amity": 4
+    },
+    {
+      "City": "Barcelona",
+      "Index": 3,
+      "Name": "Luminous Cups for Wonderfull Wine",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Glassware",
+          "Quantity": 100,
+          "City": "Lisbon"
+        }
+      ],
+      "Eloquence": 500000,
+      "Silver": 350000,
+      "Reputation": 150,
+      "Amity": 5
+    },
+    {
+      "City": "Barcelona",
+      "Index": 4,
+      "Name": "Secret Recipe for Strength and Bravery",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Pilose Antler",
+          "Quantity": 200,
+          "City": "Amsterdam"
+        }
+      ],
+      "Eloquence": 5000000,
+      "Silver": 2000000,
+      "Reputation": 300,
+      "Amity": 8
+    },
+    {
+      "City": "Seville",
+      "Index": 1,
+      "Name": "Purchase Beef",
+      "PurchasingLevel": 1,
+      "Goods": [
+        {
+          "Name": "Beef",
+          "Quantity": 50,
+          "City": "Bordeaux"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 100000,
+      "Reputation": 100,
+      "Amity": 4
+    },
+    {
+      "City": "Seville",
+      "Index": 2,
+      "Name": "Aristocrats' Treasure Porceilan",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Porcelain",
+          "Quantity": 75,
+          "City": "Beirut,"
+        }
+      ],
+      "Eloquence": 800000,
+      "Silver": 300000,
+      "Reputation": 180,
+      "Amity": 6
+    },
+    {
+      "City": "Seville",
+      "Index": 3,
+      "Name": "Warm Sweater",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Wool",
+          "Quantity": 250,
+          "City": "Tripoli"
+        }
+      ],
+      "Eloquence": 1000000,
+      "Silver": 500000,
+      "Reputation": 220,
+      "Amity": 5,
+      "Misc": "Secondary Laborer Uniform"
+    },
+    {
+      "City": "Seville",
+      "Index": 4,
+      "Name": "Popular Handicrafts",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Carvings",
+          "Quantity": 200,
+          "City": "Tripoli"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 800000,
+      "Reputation": 180,
+      "Amity": 6
+    },
+    {
+      "City": "Seville",
+      "Index": 5,
+      "Name": "Strong-scented Tulip",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Tulip",
+          "Quantity": 150,
+          "City": "Genoa"
+        },
+        {
+          "Name": "Spices",
+          "Quantity": 25,
+          "City": "Mogadishu"
+        }
+      ],
+      "Eloquence": 2000000,
+      "Silver": 1500000,
+      "Reputation": 300,
+      "Amity": 7
+    },
+    {
+      "City": "Reykjavik",
+      "Index": 1,
+      "Name": "The Shortage of Materials",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Salt",
+          "Quantity": 50,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Beef",
+          "Quantity": 50,
+          "City": "London"
+        }
+      ],
+      "Eloquence": 500000,
+      "Silver": 400000,
+      "Reputation": 130,
+      "Amity": 10
+    },
+    {
+      "City": "Reykjavik",
+      "Index": 2,
+      "Name": "Enjoy life",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Champagne",
+          "Quantity": 60,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Brandy",
+          "Quantity": 75,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Vegetables",
+          "Quantity": 90,
+          "City": "Amsterdam"
+        }
+      ],
+      "Eloquence": 900000,
+      "Silver": 750000,
+      "Reputation": 180,
+      "Amity": 10
+    },
+    {
+      "City": "Reykjavik",
+      "Index": 3,
+      "Name": "Old Castle Carpet",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Carpet",
+          "Quantity": 250,
+          "City": "Oslo"
+        }
+      ],
+      "Eloquence": 1500000,
+      "Silver": 1000000,
+      "Reputation": 180,
+      "Amity": 10
+    },
+    {
+      "City": "Reykjavik",
+      "Index": 4,
+      "Name": "Old Castle Repair",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Sculpture",
+          "Quantity": 150,
+          "City": "London"
+        },
+        {
+          "Name": "Wood Carving",
+          "Quantity": 80,
+          "City": "Amsterdam"
+        },
+        {
+          "Name": "Antiques",
+          "Quantity": 60,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Bronzeware",
+          "Quantity": 125,
+          "City": "Seville"
+        }
+      ],
+      "Eloquence": 12000000,
+      "Silver": 6000000,
+      "Reputation": 300,
+      "Amity": 10
+    },
+    {
+      "City": "Reykjavik",
+      "Index": 5,
+      "Name": "Sick Duke",
+      "PurchasingLevel": 7,
+      "Goods": [
+        {
+          "Name": "Bear's Gallbladder",
+          "Quantity": 150,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Pilose Antler",
+          "Quantity": 150,
+          "City": "Amsterdam"
+        },
+        {
+          "Name": "Ginseng",
+          "Quantity": 150,
+          "City": "Seville"
+        },
+        {
+          "Name": "Amber",
+          "Quantity": 150,
+          "City": "Oslo"
+        }
+      ],
+      "Eloquence": 20000000,
+      "Silver": 20000000,
+      "Reputation": 800,
+      "Amity": 10
+    },
+    {
+      "City": "Oslo",
+      "Index": 1,
+      "Name": "Woolen Cloth",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Wool Fabric",
+          "Quantity": 250,
+          "City": "Lisbon"
+        }
+      ],
+      "Eloquence": 800000,
+      "Silver": 500000,
+      "Reputation": 150,
+      "Amity": 5
+    },
+    {
+      "City": "Oslo",
+      "Index": 2,
+      "Name": "Sale of Watch",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Watch",
+          "Quantity": 200,
+          "City": "Bordeaux"
+        }
+      ],
+      "Eloquence": 600000,
+      "Silver": 600000,
+      "Reputation": 150,
+      "Amity": 5
+    },
+    {
+      "City": "Oslo",
+      "Index": 3,
+      "Name": "Barbarian Music Lover",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Violin",
+          "Quantity": 400,
+          "City": "Reykjavik"
+        }
+      ],
+      "Eloquence": 1950000,
+      "Silver": 1200000,
+      "Reputation": 220,
+      "Amity": 5
+    },
+    {
+      "City": "Oslo",
+      "Index": 4,
+      "Name": "Popular Pendant Lamp",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Pendant Lamp",
+          "Quantity": 400,
+          "City": "Reykjavik"
+        }
+      ],
+      "Eloquence": 2500000,
+      "Silver": 1200000,
+      "Reputation": 220,
+      "Amity": 5
+    },
+    {
+      "City": "Oslo",
+      "Index": 5,
+      "Name": "Honorable Scar",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Western Medical Liquor",
+          "Quantity": 250,
+          "City": "Reykajavik"
+        },
+        {
+          "Name": "Saffron",
+          "Quantity": 250,
+          "City": "Bordeaux"
+        }
+      ],
+      "Eloquence": 3500000,
+      "Silver": 2000000,
+      "Reputation": 350,
+      "Amity": 12,
+      "Misc": "secondary (SP) recovery potion drawing"
+    },
+    {
+      "City": "Stockholm",
+      "Index": 1,
+      "Name": "Tavern Centennial",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Champagne",
+          "Quantity": 75,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Brandy",
+          "Quantity": 75,
+          "City": "Bordeaux"
+        }
+      ],
+      "Eloquence": 300000,
+      "Silver": 300000
+    },
+    {
+      "City": "Stockholm",
+      "Index": 2,
+      "Name": "Hard-to-get Goods",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Watch",
+          "Quantity": 90,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Glassware",
+          "Quantity": 90,
+          "City": "Hamburg"
+        }
+      ],
+      "Eloquence": 500000,
+      "Silver": 450000
+    },
+    {
+      "City": "Stockholm",
+      "Index": 3,
+      "Name": "Drunkard's suggestion",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Vodka",
+          "Quantity": 200,
+          "City": "Seville"
+        }
+      ],
+      "Eloquence": 1200000,
+      "Silver": 800000
+    },
+    {
+      "City": "Stockholm",
+      "Index": 4,
+      "Name": "Tulip in Front of the Grave",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Tulip",
+          "Quantity": 300,
+          "City": "Bordeaux"
+        }
+      ],
+      "Eloquence": 3600000,
+      "Silver": 2000000
+    },
+    {
+      "City": "Hamburg",
+      "Index": 1,
+      "Name": "Sandwich Breakfast",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Fruit Jam",
+          "Quantity": 200,
+          "City": "Reykjavik"
+        }
+      ],
+      "Eloquence": 700000,
+      "Silver": 500000,
+      "Reputation": 150,
+      "Amity": 4
+    },
+    {
+      "City": "Hamburg",
+      "Index": 2,
+      "Name": "Vodka",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Vodka",
+          "Quantity": 250,
+          "City": "Seville"
+        }
+      ],
+      "Eloquence": 1000000,
+      "Silver": 700000,
+      "Reputation": 150,
+      "Amity": 5
+    },
+    {
+      "City": "Hamburg",
+      "Index": 3,
+      "Name": "Scorpion Poison Research",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Scorpion Venom",
+          "Quantity": 300,
+          "City": "Accra"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 1500000,
+      "Reputation": 300,
+      "Amity": 8
+    },
+    {
+      "City": "Hamburg",
+      "Index": 4,
+      "Name": "Antler above Fireplace",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Antler Decoration",
+          "Quantity": 500,
+          "City": "Lisbon"
+        }
+      ],
+      "Eloquence": 10000000,
+      "Silver": 5000000,
+      "Reputation": 300,
+      "Amity": 6
+    },
+    {
+      "City": "Amsterdam",
+      "Index": 1,
+      "Name": "Fruit Salad",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Apple",
+          "Quantity": 25,
+          "City": "Barcelona"
+        },
+        {
+          "Name": "Grape",
+          "Quantity": 25,
+          "City": "Algiers"
+        }
+      ],
+      "Eloquence": 100000,
+      "Silver": 100000,
+      "Reputation": 50,
+      "Amity": 4
+    },
+    {
+      "City": "Amsterdam",
+      "Index": 2,
+      "Name": "Amazing Kaleidoscopes",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Mirror",
+          "Quantity": 250,
+          "City": "Seville"
+        }
+      ],
+      "Eloquence": 1000000,
+      "Silver": 800000,
+      "Reputation": 120,
+      "Amity": 6
+    },
+    {
+      "City": "Amsterdam",
+      "Index": 3,
+      "Name": "Sweat-soaking Cotton Cloth",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Cotton Fabric",
+          "Quantity": 300,
+          "City": "Genoa"
+        }
+      ],
+      "Eloquence": 1500000,
+      "Silver": 1000000,
+      "Reputation": 120,
+      "Amity": 6
+    },
+    {
+      "City": "Amsterdam",
+      "Index": 4,
+      "Name": "Leather Bags and Jewelry",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Leather",
+          "Quantity": 200,
+          "City": "Genoa"
+        },
+        {
+          "Name": "Jewelry",
+          "Quantity": 200,
+          "City": "Genoa"
+        }
+      ],
+      "Eloquence": 2000000,
+      "Silver": 1500000,
+      "Reputation": 220,
+      "Amity": 6
+    },
+    {
+      "City": "Amsterdam",
+      "Index": 5,
+      "Name": "Strike Drug-dealer",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Marijuana",
+          "Quantity": 300,
+          "City": "Dakar"
+        },
+        {
+          "Name": "Tobacco",
+          "Quantity": 200,
+          "City": "Aden"
+        }
+      ],
+      "Eloquence": 6000000,
+      "Silver": 3000000,
+      "Reputation": 600,
+      "Amity": 10,
+      "Misc": "Secondary Antidote Drawing"
+    },
+    {
+      "City": "London",
+      "Index": 1,
+      "Name": "Woman and Mirror",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Mirror",
+          "Quantity": 150,
+          "City": "Stockholm"
+        }
+      ],
+      "Eloquence": 330000,
+      "Silver": 330000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "London",
+      "Index": 2,
+      "Name": "Palace Purchase",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Beer",
+          "Quantity": 150,
+          "City": "Beirut"
+        },
+        {
+          "Name": "Vodka",
+          "Quantity": 150,
+          "City": "Seville"
+        },
+        {
+          "Name": "Jewelry",
+          "Quantity": 150,
+          "City": "Genoa"
+        },
+        {
+          "Name": "Leather",
+          "Quantity": 150,
+          "City": "Genoa"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 1800000,
+      "Reputation": 300,
+      "Amity": 7,
+      "Misc": "Explorer Hat Drawing"
+    },
+    {
+      "City": "London",
+      "Index": 3,
+      "Name": "Drama Props",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Velvet",
+          "Quantity": 250,
+          "City": "Stockholm"
+        },
+        {
+          "Name": "Leather",
+          "Quantity": 250,
+          "City": "Genoa"
+        },
+        {
+          "Name": "Wool",
+          "Quantity": 250,
+          "City": "Oslo"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 2250000,
+      "Reputation": 300,
+      "Amity": 6
+    },
+    {
+      "City": "London",
+      "Index": 4,
+      "Name": "War preparations",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Ivory Carving",
+          "Quantity": 250,
+          "City": "Algiers"
+        },
+        {
+          "Name": "Spices",
+          "Quantity": 250,
+          "City": "Aden"
+        }
+      ],
+      "Eloquence": 8000000,
+      "Silver": 8000000,
+      "Reputation": 900,
+      "Amity": 14
+    },
+    {
+      "City": "Bordeaux",
+      "Index": 1,
+      "Name": "Spicy Barbecue",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Pepper",
+          "Quantity": 200,
+          "City": "Accra"
+        }
+      ],
+      "Eloquence": 540000,
+      "Silver": 480000,
+      "Reputation": 100,
+      "Amity": 5
+    },
+    {
+      "City": "Bordeaux",
+      "Index": 2,
+      "Name": "Refreshing Hot Drinks",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Coffee",
+          "Quantity": 350,
+          "City": "Luanda"
+        },
+        {
+          "Name": "Granulated Sugar",
+          "Quantity": 120,
+          "City": "Luanda"
+        }
+      ],
+      "Eloquence": 2000000,
+      "Silver": 1440000,
+      "Reputation": 220,
+      "Amity": 5
+    },
+    {
+      "City": "Bordeaux",
+      "Index": 3,
+      "Name": "Weird Witch",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Scorpion Venom",
+          "Quantity": 180,
+          "City": "Accra"
+        },
+        {
+          "Name": "Lizard Tail",
+          "Quantity": 180,
+          "City": "Mogadishu"
+        }
+      ],
+      "Eloquence": 1200000,
+      "Silver": 1000000,
+      "Reputation": 250,
+      "Amity": 6
+    },
+    {
+      "City": "Bordeaux",
+      "Index": 4,
+      "Name": "Drama Troupe Road Show",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Hide",
+          "Quantity": 150,
+          "City": "Madeira"
+        },
+        {
+          "Name": "Velvet",
+          "Quantity": 150,
+          "City": "Algiers"
+        },
+        {
+          "Name": "Leather",
+          "Quantity": 150,
+          "City": "Genoa"
+        }
+      ],
+      "Eloquence": 6400000,
+      "Silver": 4200000,
+      "Reputation": 600,
+      "Amity": 8
+    },
+    {
+      "City": "Lisbon",
+      "Index": 1,
+      "Name": "Full Preparation for War",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Ironware",
+          "Quantity": 150,
+          "City": "Alexandria"
+        }
+      ],
+      "Eloquence": 800000,
+      "Silver": 400000,
+      "Reputation": 120,
+      "Amity": 4
+    },
+    {
+      "City": "Lisbon",
+      "Index": 2,
+      "Name": "Store Materials",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Canvas",
+          "Quantity": 200,
+          "City": "Stockholm"
+        }
+      ],
+      "Eloquence": 1500000,
+      "Silver": 500000,
+      "Reputation": 120,
+      "Amity": 5
+    },
+    {
+      "City": "Lisbon",
+      "Index": 3,
+      "Name": "Oriental Brush Pen",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Wool",
+          "Quantity": 400,
+          "City": "Tripoli"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 1400000,
+      "Reputation": 180,
+      "Amity": 6
+    },
+    {
+      "City": "Lisbon",
+      "Index": 4,
+      "Name": "Diplomatic Gift",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Antiques",
+          "Quantity": 150,
+          "City": "Barcelona"
+        },
+        {
+          "Name": "Carvings",
+          "Quantity": 350,
+          "City": "Tripoli"
+        }
+      ],
+      "Eloquence": 10000000,
+      "Silver": 7000000,
+      "Reputation": 260,
+      "Amity": 6
+    },
+    {
+      "City": "Madeira",
+      "Index": 1,
+      "Name": "Improve Meals",
+      "PurchasingLevel": 2,
+      "Goods": [
+        {
+          "Name": "Beef",
+          "Quantity": 30,
+          "City": "Tripoli"
+        },
+        {
+          "Name": "Grape",
+          "Quantity": 30,
+          "City": "Algiers"
+        }
+      ],
+      "Eloquence": 150000,
+      "Silver": 150000,
+      "Reputation": 60
+    },
+    {
+      "City": "Madeira",
+      "Index": 2,
+      "Name": "Import Spice",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Spices",
+          "Quantity": 150,
+          "City": "Mogadishu"
+        }
+      ],
+      "Eloquence": 1200000,
+      "Silver": 1000000
+    },
+    {
+      "City": "Madeira",
+      "Index": 3,
+      "Name": "Popular Drink",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Coffee",
+          "Quantity": 150,
+          "City": "Luanda"
+        }
+      ],
+      "Eloquence": 1000000,
+      "Silver": 800000
+    },
+    {
+      "City": "Madeira",
+      "Index": 4,
+      "Name": "Addicting Tobacco",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Tobacco",
+          "Quantity": 300,
+          "City": "Aden"
+        }
+      ],
+      "Eloquence": 4500000,
+      "Silver": 3000000
+    },
+    {
+      "City": "Las Palmas",
+      "Index": 1,
+      "Name": "Sunbath",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Olive Oil",
+          "Quantity": 150,
+          "City": "Venice"
+        }
+      ],
+      "Eloquence": 450000,
+      "Silver": 450000
+    },
+    {
+      "City": "Las Palmas",
+      "Index": 2,
+      "Name": "Amorous Girl",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Rose Oil",
+          "Quantity": 100,
+          "City": "Amsterdam"
+        },
+        {
+          "Name": "Jewelry",
+          "Quantity": 100,
+          "City": "Geona"
+        }
+      ],
+      "Eloquence": 1800000,
+      "Silver": 1200000,
+      "Reputation": 200,
+      "Amity": 5
+    },
+    {
+      "City": "Las Palmas",
+      "Index": 3,
+      "Name": "Luxurious Villa",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Pendant Lamp",
+          "Quantity": 100,
+          "City": "Reykjavik"
+        },
+        {
+          "Name": "Oil Painting",
+          "Quantity": 100,
+          "City": "Algiers"
+        },
+        {
+          "Name": "Antiques",
+          "Quantity": 100,
+          "City": "Barcelona"
+        }
+      ],
+      "Eloquence": 1200000,
+      "Silver": 900000,
+      "Reputation": 200
+    },
+    {
+      "City": "Las Palmas",
+      "Index": 4,
+      "Name": "Folk Recipe",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Bear's Gallbladder",
+          "Quantity": 100,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Pilose Antler",
+          "Quantity": 100,
+          "City": "Amsterdam"
+        },
+        {
+          "Name": "Western Medical Liquor",
+          "Quantity": 100,
+          "City": "Reykjavik"
+        }
+      ],
+      "Eloquence": 4500000,
+      "Silver": 3000000,
+      "Reputation": 500,
+      "Amity": 9
+    },
+    {
+      "City": "Dakar",
+      "Index": 1,
+      "Name": "Transport Cabinets",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Cabinet",
+          "Quantity": 200,
+          "City": "Amsterdam"
+        }
+      ],
+      "Eloquence": 1500000,
+      "Silver": 1500000
+    },
+    {
+      "City": "Dakar",
+      "Index": 2,
+      "Name": "Homesick Sailor",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Rum",
+          "Quantity": 300,
+          "City": "Hamburg"
+        }
+      ],
+      "Eloquence": 1800000,
+      "Silver": 1500000
+    },
+    {
+      "City": "Dakar",
+      "Index": 3,
+      "Name": "Influenza",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Isatis Root",
+          "Quantity": 400,
+          "City": "Basra"
+        }
+      ],
+      "Eloquence": 6000000,
+      "Silver": 4000000
+    },
+    {
+      "City": "Accra",
+      "Index": 1,
+      "Name": "Anesthetics",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Datura",
+          "Quantity": 250,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 4000000,
+      "Silver": 2700000
+    },
+    {
+      "City": "Accra",
+      "Index": 2,
+      "Name": "Mr. Aise's Tobacco factory",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Ironware",
+          "Quantity": 150,
+          "City": "London"
+        },
+        {
+          "Name": "Tobacco",
+          "Quantity": 200,
+          "City": "Aden"
+        }
+      ],
+      "Eloquence": 8000000,
+      "Silver": 8000000
+    },
+    {
+      "City": "Accra",
+      "Index": 3,
+      "Name": "Black Slaves Wrestling",
+      "PurchasingLevel": 7,
+      "Goods": [
+        {
+          "Name": "Sword Ornaments",
+          "Quantity": 100,
+          "City": "London"
+        },
+        {
+          "Name": "Datura",
+          "Quantity": 200,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 10000000,
+      "Silver": 10000000
+    },
+    {
+      "City": "Luanda",
+      "Index": 1,
+      "Name": "Scarce Equals Precious",
+      "PurchasingLevel": 3,
+      "Goods": [
+        {
+          "Name": "Glassware",
+          "Quantity": 125,
+          "City": "Lisbon"
+        },
+        {
+          "Name": "Watch",
+          "Quantity": 125,
+          "City": "Lisbon"
+        }
+      ],
+      "Eloquence": 2000000,
+      "Silver": 2000000
+    },
+    {
+      "City": "Luanda",
+      "Index": 2,
+      "Name": "Aboriginal Recipe",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Saffron",
+          "Quantity": 250,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Datura",
+          "Quantity": 250,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 4000000,
+      "Silver": 4000000,
+      "Misc": "7 Medium Healing Potions Reward"
+    },
+    {
+      "City": "Luanda",
+      "Index": 3,
+      "Name": "Hometown Wine",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Rum",
+          "Quantity": 100,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Whiskey",
+          "Quantity": 100,
+          "City": "London"
+        },
+        {
+          "Name": "Rice Wine",
+          "Quantity": 100,
+          "City": "Edo"
+        },
+        {
+          "Name": "Yellow Wine",
+          "Quantity": 100,
+          "City": "Zhigu"
+        }
+      ],
+      "Eloquence": 5000000,
+      "Silver": 5000000
+    },
+    {
+      "City": "Cape Town",
+      "Index": 1,
+      "Name": "Euro-Asian Stopover",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Pendant Lamp",
+          "Quantity": 100,
+          "City": "Reykjavik"
+        },
+        {
+          "Name": "Oil Painting",
+          "Quantity": 100,
+          "City": "Aligers"
+        },
+        {
+          "Name": "Tea",
+          "Quantity": 100,
+          "City": "Quanzhou"
+        },
+        {
+          "Name": "Kimono",
+          "Quantity": 100,
+          "City": "Nagasaki"
+        }
+      ],
+      "Eloquence": 7500000,
+      "Silver": 6000000,
+      "Reputation": 300
+    },
+    {
+      "City": "Cape Town",
+      "Index": 2,
+      "Name": "Expand Plantation",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Ironware",
+          "Quantity": 350,
+          "City": "Suez"
+        }
+      ],
+      "Eloquence": 9000000,
+      "Silver": 8000000,
+      "Reputation": 450
+    },
+    {
+      "City": "Cape Town",
+      "Index": 3,
+      "Name": "Repair Base",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Canvas",
+          "Quantity": 200,
+          "City": "Dakar"
+        },
+        {
+          "Name": "Ironware",
+          "Quantity": 200,
+          "City": "Suez"
+        }
+      ],
+      "Eloquence": 8000000,
+      "Silver": 8000000
+    },
+    {
+      "City": "Malacca",
+      "Index": 1,
+      "Name": "Chinese Goods",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Porcelain",
+          "Quantity": 80,
+          "City": "Zhigu Quanzhou"
+        },
+        {
+          "Name": "Yellow Wine",
+          "Quantity": 120,
+          "City": "Zhigu Quanzhou"
+        },
+        {
+          "Name": "Silk Fabric",
+          "Quantity": 100,
+          "City": "Zhigu Quanzhou"
+        },
+        {
+          "Name": "Tea",
+          "Quantity": 100,
+          "City": "Zhigu Quanzhou"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 2500000,
+      "Reputation": 180
+    },
+    {
+      "City": "Malacca",
+      "Index": 2,
+      "Name": "Trader Communication",
+      "PurchasingLevel": 9,
+      "Goods": [
+        {
+          "Name": "Pearl",
+          "Quantity": 130,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Crystal",
+          "Quantity": 120,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 10000000,
+      "Silver": 8000000,
+      "Reputation": 430
+    },
+    {
+      "City": "Semerang",
+      "Index": 1,
+      "Name": "Goods Transportation",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Vegetables",
+          "Quantity": 100,
+          "City": "Edo"
+        },
+        {
+          "Name": "Yellow Wine",
+          "Quantity": 150,
+          "City": "Zhigu"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 1800000,
+      "Reputation": 220
+    },
+    {
+      "City": "Semerang",
+      "Index": 2,
+      "Name": "Purchase Medicine",
+      "PurchasingLevel": 7,
+      "Goods": [
+        {
+          "Name": "Saffron",
+          "Quantity": 200,
+          "City": "Bordeaux"
+        },
+        {
+          "Name": "Datura",
+          "Quantity": 150,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 9000000,
+      "Silver": 4500000,
+      "Reputation": 320
+    },
+    {
+      "City": "Semerang",
+      "Index": 3,
+      "Name": "Offerings to Imperial Court",
+      "PurchasingLevel": 10,
+      "Goods": [
+        {
+          "Name": "Gold",
+          "Quantity": 200,
+          "City": "Cape Town"
+        }
+      ],
+      "Eloquence": 25000000,
+      "Silver": 15000000,
+      "Reputation": 450,
+      "Misc": "First Mate Hat Design Drawing"
+    },
+    {
+      "City": "Tourane",
+      "Index": 1,
+      "Name": "Best Selling Cinnamon",
+      "PurchasingLevel": 3,
+      "Goods": [],
+      "Eloquence": 2800000,
+      "Silver": 1450000,
+      "Reputation": 130
+    },
+    {
+      "City": "Tourane",
+      "Index": 2,
+      "Name": "Rare Delicacy",
+      "PurchasingLevel": 4,
+      "Goods": [
+        {
+          "Name": "Pepper",
+          "Quantity": 300,
+          "City": "Accra"
+        },
+        {
+          "Name": "Spices",
+          "Quantity": 120,
+          "City": "Bombay"
+        }
+      ],
+      "Eloquence": 3000000,
+      "Silver": 1500000,
+      "Reputation": 150
+    },
+    {
+      "City": "Tourane",
+      "Index": 3,
+      "Name": "Medical Studies",
+      "PurchasingLevel": 8,
+      "Goods": [
+        {
+          "Name": "Pure White Lotus",
+          "Quantity": 200,
+          "City": "Cape Town"
+        },
+        {
+          "Name": "Saffron",
+          "Quantity": 100,
+          "City": "Cape Town"
+        },
+        {
+          "Name": "Reishi",
+          "Quantity": 100,
+          "City": "Cape Town"
+        }
+      ],
+      "Eloquence": 20000000,
+      "Silver": 10000000,
+      "Reputation": 400,
+      "Misc": "High Level Antidote Potion Drawing"
+    },
+    {
+      "City": "Quanzhou",
+      "Index": 1,
+      "Name": "Gao Jiaxi",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Carpet",
+          "Quantity": 150,
+          "City": "Las Palmas"
+        },
+        {
+          "Name": "Dye",
+          "Quantity": 100,
+          "City": "Mozambique"
+        }
+      ],
+      "Eloquence": 10000000,
+      "Silver": 5000000,
+      "Reputation": 250
+    },
+    {
+      "City": "Quanzhou",
+      "Index": 2,
+      "Name": "Raw material for medicine buy",
+      "PurchasingLevel": 7,
+      "Goods": [
+        {
+          "Name": "Reishi",
+          "Quantity": 100,
+          "City": "Edo"
+        },
+        {
+          "Name": "Pure White Lotus",
+          "Quantity": 100,
+          "City": "Stockholm"
+        },
+        {
+          "Name": "Pollen",
+          "Quantity": 100,
+          "City": "Semarang"
+        },
+        {
+          "Name": "Bear's Gallbladder",
+          "Quantity": 100,
+          "City": "Hamburg"
+        },
+        {
+          "Name": "Isatis Root",
+          "Quantity": 100,
+          "City": "Sri Lanka"
+        },
+        {
+          "Name": "Datura",
+          "Quantity": 100,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 20000000,
+      "Silver": 10000000,
+      "Reputation": 350
+    },
+    {
+      "City": "Quanzhou",
+      "Index": 3,
+      "Name": "Navy Expansion",
+      "PurchasingLevel": 8,
+      "Goods": [],
+      "Eloquence": 10000000,
+      "Silver": 15000000,
+      "Reputation": 900,
+      "Amity": 18,
+      "Misc": "First Mate Hat Design Drawing"
+    },
+    {
+      "City": "Seoul",
+      "Index": 1,
+      "Name": "Industry Revival",
+      "PurchasingLevel": 10,
+      "Goods": [
+        {
+          "Name": "Gold",
+          "Quantity": 125,
+          "City": "Cape Town"
+        },
+        {
+          "Name": "Pearl",
+          "Quantity": 105,
+          "City": "Malacca"
+        }
+      ],
+      "Eloquence": 18000000,
+      "Silver": 14000000,
+      "Reputation": 250,
+      "Amity": 7,
+      "Misc": "Deputy Captain Hat Drawing"
+    },
+    {
+      "City": "Seoul",
+      "Index": 2,
+      "Name": "Number Guessing Game",
+      "PurchasingLevel": 8,
+      "Goods": [],
+      "Eloquence": 2500000,
+      "Silver": 1000000,
+      "Reputation": 350,
+      "Amity": 7
+    },
+    {
+      "City": "Beijing",
+      "Index": 1,
+      "Name": "Discussing About Tea Ceremony",
+      "PurchasingLevel": 6,
+      "Goods": [
+        {
+          "Name": "Tea",
+          "Quantity": 40,
+          "City": "Quanzhou"
+        }
+      ],
+      "Eloquence": 5000000,
+      "Silver": 1000000,
+      "Reputation": 400,
+      "Amity": 10,
+      "Misc": "1 Rare Gold"
+    },
+    {
+      "City": "Beijing",
+      "Index": 2,
+      "Name": "Excorcism",
+      "PurchasingLevel": 8,
+      "Goods": [
+        {
+          "Name": "Ambergris",
+          "Quantity": 96,
+          "City": "Nagasaki"
+        },
+        {
+          "Name": "Pure White Lotus",
+          "Quantity": 63,
+          "City": "Stockholm"
+        },
+        {
+          "Name": "Diamond",
+          "Quantity": 36,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 12000000,
+      "Silver": 7500000,
+      "Reputation": 400,
+      "Amity": 10,
+      "Misc": "Loyalty Bead"
+    },
+    {
+      "City": "Beijing",
+      "Index": 3,
+      "Name": "The Greatest Merchant In The World(Bead Quest)",
+      "PurchasingLevel": 10,
+      "Goods": [],
+      "Eloquence": 99999999,
+      "Silver": 9999999,
+      "Reputation": 450,
+      "Amity": 15
+    },
+    {
+      "City": "Nagasaki",
+      "Index": 1,
+      "Name": "Order of Woad",
+      "PurchasingLevel": 5,
+      "Goods": [
+        {
+          "Name": "Isatis Root",
+          "Quantity": 300,
+          "City": "Sri Lanka"
+        }
+      ],
+      "Eloquence": 5000000,
+      "Silver": 3000000,
+      "Reputation": 120,
+      "Amity": 7
+    },
+    {
+      "City": "Nagasaki",
+      "Index": 2,
+      "Name": "Making Decorations",
+      "PurchasingLevel": 10,
+      "Goods": [
+        {
+          "Name": "Gold",
+          "Quantity": 80,
+          "City": "Cape Town"
+        },
+        {
+          "Name": "Ivory",
+          "Quantity": 90,
+          "City": "Sri Lanka"
+        },
+        {
+          "Name": "Pearl",
+          "Quantity": 70,
+          "City": "Malacca"
+        },
+        {
+          "Name": "Diamond",
+          "Quantity": 50,
+          "City": "Muscat"
+        }
+      ],
+      "Eloquence": 20000000,
+      "Silver": 14000000,
+      "Reputation": 300,
+      "Amity": 7
+    }
+  ]
+}

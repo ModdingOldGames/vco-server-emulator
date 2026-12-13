@@ -1,0 +1,38 @@
+[
+  {
+    "arena_system": "Roman Arena (罗马竞技场)",
+    "modes_and_signup_npc": "Land Free-For-All (FFA) PvP; enter via Roman Arena NPC / Gladiator Manager.",
+    "schedule_and_entry_cost": "Friday, Saturday, Sunday 20:00-22:00 server time.",
+    "match_rules_and_timers": "2-hour continuous FFA PvP session; no notoriety/red-name penalty or item drop on death inside arena.",
+    "scoring_brackets_and_tiebreakers": "Ranked by kills/points during window; tiebreaker = player with the LOWER sum of 6 land combat skill levels wins!",
+    "rewards_and_titles": "Title 'European War God' (欧洲战神) + silver/arena rewards.",
+    "source_url": "http://vc.woniu.com/jjzl/",
+    "source_date_or_version": "2007-2009 / CN & 0.70",
+    "confidence": "high",
+    "notes": "Classic weekend FFA arena retained in 0.70."
+  },
+  {
+    "arena_system": "Glory Arena (光荣竞技场 - Land & Sea Team/Solo)",
+    "modes_and_signup_npc": "1v1, 2v2, and 5v5 modes; 4 Registration/Manager NPCs at Athens Harbour (supports scOpenMatchLeaderWnd / csSetMatchLeader).",
+    "schedule_and_entry_cost": "Open twice per week (midweek & weekend evening windows); level-bracketed divisions.",
+    "match_rules_and_timers": "Instanced arena copies; Qualifier stage feeds into Top 16 single-elimination Cup Bracket (`ShowCupBracket`) played as Best-of-3.",
+    "scoring_brackets_and_tiebreakers": "Win grants Glory Arena points; losing deducts 0 points (no rating loss on defeat); Top 16 advance to knockout bracket.",
+    "rewards_and_titles": "Glory Points exchangeable for high-grade gems, arena titles, and special consumables/gear.",
+    "source_url": "http://vc.woniu.com/jjzl/grjjc.html",
+    "source_date_or_version": "2008-05 v0.42 -> v0.70",
+    "confidence": "high",
+    "notes": "Matches 0.70 Cup Bracket UI (`ShowCupBracket`) and MatchLeader packets."
+  },
+  {
+    "arena_system": "Honor Arena in Seville (荣誉竞技场 - New in Sep 2009 v0.70)",
+    "modes_and_signup_npc": "1v1 Land Battle Arena & 1v1 Sea Battle Arena; sign up in Seville Port.",
+    "schedule_and_entry_cost": "Requires Profession Level >= 100 + 5,000,000 silver registration fee. Land Battle: Thursday 19:00; Sea Battle: Sunday 14:00.",
+    "match_rules_and_timers": "Best-of-3 rounds per match: each round has 60 seconds invisible preparation phase (players invisible to opponent while buffing/positioning) followed by 5 minutes (300s) combat. Pets ARE allowed in Land Honor Arena.",
+    "scoring_brackets_and_tiebreakers": "Elimination tournament; if 5-minute round timer expires without a kill/sink (`GM0117` Land Battle draw / `GM0118` Sea Battle draw), winner is decided by HIGHEST TOTAL DAMAGE DEALT.",
+    "rewards_and_titles": "Poseidon Seals (波塞冬印章), Imperial Gold (帝国黄金), top PvP honor titles, and Lv 115-120 upgrade materials.",
+    "source_url": "http://vc.woniu.com/jjzl/ryjjc.html",
+    "source_date_or_version": "2009-09 v0.70",
+    "confidence": "high",
+    "notes": "Directly answers emulator's 'Arena in Seville [low]' rules! Draw strings GM0117/GM0118 confirmed in 0.70 namelist.idres."
+  }
+]

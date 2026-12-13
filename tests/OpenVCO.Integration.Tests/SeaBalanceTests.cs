@@ -1,0 +1,125 @@
+using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// Sea-combat balance (docs/sea-combat.md "Balance"): seeded duels of the balance model (SeaBattleSim, the server's own
+/// formulas) between a captain and the pirates an encounter gives him, and the firing-arc rule per cannon type.
+/// </summary>
+public sealed class SeaBalanceTests
+{
+    private readonly ITestOutputHelper _output;
+    private readonly EmulatorSettings _settings;
+    private readonly SeaData _sea;
+    private readonly SeaCombatData _combat;
+    private readonly ShipCatalogData _ships;
+
+    public SeaBalanceTests(ITestOutputHelper output)
+    {
+        _output = output;
+        string root = TestEnvironment.RepositoryRoot;
+        _settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        if (TestEnvironment.ClientPath != null) _settings.ClientPath = TestEnvironment.ClientPath;
+        _sea = SeaNpcs.Load(_settings);
+        _combat = SeaContent.Load(_settings);
+        _ships = ShipCatalog.Load(_settings);
+    }
+
+    private ShipClass Warship(int tier) => _ships.FindClass(0, tier) ?? throw new InvalidOperationException($"no warship class of tier {tier}");
+
+    private SeaNpcDefinition Pirate(int rank, string kind) => SeaContent.Pirate(_combat, 1, 0, "Crete", rank, kind, 0f, 0f);
+
+    private int WinPercent(SeaDuelCaptain captain, int rank, string kind, int seed, int duels = 200)
+        => 100 * SeaBattleSim.Wins(_sea, _combat, captain, () => Pirate(rank, kind), seed, duels) / duels;
+
+    [Fact]
+    public void A_fresh_captain_on_the_starter_ship_wins_early_encounters()
+    {
+        SeaDuelCaptain fresh = SeaDuelCaptain.OnClass(_sea, Warship(0), seaBattleLevel: 1);
+        // One seeded fight that a new captain wins outright.
+        SeaDuelResult first = SeaBattleSim.Duel(_sea, _combat, fresh, Pirate(1, "Raiding"), new Random(2007));
+        _output.WriteLine($"seed 2007: {first}");
+        Assert.True(first.Won, $"the starter ship lost its first encounter: {first}");
+        foreach (string kind in new[] { "Smuggling", "Raiding" })
+        {
+            int wins = WinPercent(fresh, 1, kind, 7);
+            _output.WriteLine($"starter ship vs Peg Leg {kind}: {wins} % won");
+            Assert.True(wins >= 70, $"a new captain wins only {wins} % against a Peg Leg {kind} Ship");
+        }
+    }
+
+    [Fact]
+    public void Difficulty_rises_with_rank_and_each_ship_level_handles_the_rank_it_meets()
+    {
+        SeaDuelCaptain fresh = SeaDuelCaptain.OnClass(_sea, Warship(0), seaBattleLevel: 1);
+        int previous = 101;
+        for (int rank = 1; rank <= 4; rank++)
+        {
+            int wins = WinPercent(fresh, rank, "Raiding", 11);
+            _output.WriteLine($"starter ship vs rank {rank} raider: {wins} %");
+            Assert.True(wins <= previous, $"rank {rank} is easier than rank {rank - 1} for the starter ship");
+            previous = wins;
+        }
+        Assert.True(previous < 20, "a rank-4 raider should be out of a starter ship's reach");
+
+        // Without cargo an encounter is at most one rank above the ship's level (NoCargoRankAboveShipTier): every warship
+        // level should hold its own against that rank.
+        for (int tier = 0; tier <= 9; tier++)
+        {
+            int rank = Math.Min(_combat.Ranks.Count, tier + _combat.Encounters.NoCargoRankAboveShipTier);
+            SeaDuelCaptain captain = SeaDuelCaptain.OnClass(_sea, Warship(tier), seaBattleLevel: Math.Max(1, tier * 10));
+            int raiding = WinPercent(captain, rank, "Raiding", 100 + tier, 100);
+            int smuggling = WinPercent(captain, rank, "Smuggling", 200 + tier, 100);
+            _output.WriteLine($"warship level {tier} vs rank {rank}: raider {raiding} %, smuggler {smuggling} %");
+            Assert.True(raiding >= 50, $"a level-{tier} warship wins only {raiding} % against the rank-{rank} raider it meets");
+            Assert.True(smuggling >= 50, $"a level-{tier} warship wins only {smuggling} % against the rank-{rank} smuggler it meets");
+        }
+    }
+
+    [Fact]
+    public void Raiders_board_only_after_the_guns_and_with_more_men()
+    {
+        SeaDuelCaptain fresh = SeaDuelCaptain.OnClass(_sea, Warship(0), seaBattleLevel: 1);
+        var random = new Random(5);
+        for (int i = 0; i < 100; i++)
+        {
+            SeaDuelResult result = SeaBattleSim.Duel(_sea, _combat, fresh, Pirate(1, "Raiding"), random);
+            Assert.NotEqual(SeaDuelOutcome.Captured, result.Outcome);
+        }
+        // A crew a third larger boards, but not in the first seconds of the fight.
+        SeaNpcDefinition crowded = Pirate(1, "Raiding");
+        crowded.Sailors = 60;
+        crowded.Hull = 100_000;
+        SeaDuelResult boarded = SeaBattleSim.Duel(_sea, _combat, fresh, crowded, new Random(9));
+        _output.WriteLine($"crowded raider: {boarded}");
+        Assert.True(boarded.Boardings > 0, "a raider with twice the crew never boarded");
+        Assert.True(boarded.Seconds >= _combat.Ai.BoardAfterSeconds || boarded.Outcome == SeaDuelOutcome.Lost,
+            $"boarded after {boarded.Seconds} s (rule: {_combat.Ai.BoardAfterSeconds} s)");
+    }
+
+    [Fact]
+    public void Firing_arcs_follow_the_cannon_type()
+    {
+        // Research sec2 (17173 ship/05): standard and rapid-fire 90, howitzer 60, buckshot 160 degrees (whole arc, on the beam).
+        foreach (CannonDefinition cannon in _sea.Cannons.Where(c => c.Grade <= 10))
+        {
+            float expected = (cannon.Model % 10) switch { 5 => 60f, 3 => 160f, _ => 90f };
+            Assert.True(cannon.FireAngle == expected, $"{cannon.Name} (model {cannon.Model}) has a {cannon.FireAngle} degree arc, research says {expected}");
+        }
+        // Square abeam to starboard (+90 degrees) bears; 44 degrees off the beam bears with a 90-degree cannon, 50 does not.
+        Assert.True(CombatRules.InFiringArc(900, 1, 90f, 0f));
+        Assert.True(CombatRules.InFiringArc(900 + 440, 1, 90f, 0f));
+        Assert.False(CombatRules.InFiringArc(900 + 500, 1, 90f, 3f));
+        Assert.True(CombatRules.InFiringArc(-900 - 440, 0, 90f, 0f));
+        // The client's auto fire fires between 45 and 135 degrees off the bow: the same window as a 90-degree cannon.
+        for (int bow = 46; bow <= 134; bow++) Assert.True(CombatRules.InFiringArc(bow * 10, 1, 90f, 0f), $"{bow} degrees off the bow");
+        // Howitzers are narrower, buckshot wider.
+        Assert.False(CombatRules.InFiringArc(900 + 400, 1, 60f, 3f));
+        Assert.True(CombatRules.InFiringArc(900 + 750, 1, 160f, 0f));
+        Assert.False(CombatRules.InFiringArc(-900, 1, 160f, 3f));
+    }
+}

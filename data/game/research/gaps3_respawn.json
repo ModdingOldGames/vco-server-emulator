@@ -1,0 +1,92 @@
+[
+  {
+    "monster_or_area": "Athens Port Beach — Crabs (1001001 dock beach)",
+    "respawn_seconds": "16-23",
+    "pack_size": "4-7",
+    "concurrent_count": "7-14+ Crabs (+ 1-2 Turtles)",
+    "source_url": "https://www.youtube.com/watch?v=nLVeZp9bP74",
+    "source_date_or_version": "2011-10-17 VCO EN (12:40-13:41) & hNf2IAMKqfU (6:25-7:25)",
+    "confidence": "high",
+    "notes": "Stopwatch: sand patch at (34.3,-0.9) cleared at 13:00-13:07 repopulated with 5+ live Crabs by 13:23 (16-23s); corpse fade = 17-23s; sustains 4 concurrent AFK players."
+  },
+  {
+    "monster_or_area": "Athens Port Beach — Sea Turtles (1001001 west beach)",
+    "respawn_seconds": ">36 (est. 35-60)",
+    "pack_size": "3-5",
+    "concurrent_count": "8-15 Turtles (+ 1-5 Crabs)",
+    "source_url": "https://www.youtube.com/watch?v=KtPhBqdjoRk",
+    "source_date_or_version": "2010-11-23 VCO EN (10:18-11:57)",
+    "confidence": "high",
+    "notes": "Up to 15 live Sea Turtles visible simultaneously at 11:26-11:57; killed slot did not repopulate within 36s camera window."
+  },
+  {
+    "monster_or_area": "Athens Suburb — Goats & Bellwethers (1001002)",
+    "respawn_seconds": ">30 (est. 35-60)",
+    "pack_size": "4-5",
+    "concurrent_count": "5-8 mixed herbivores per clearing",
+    "source_url": "https://www.youtube.com/watch?v=4cWAJBkOWPI",
+    "source_date_or_version": "2011-11-27 BBO DE (7:00-7:45) & C3XHBp-glMg (4:05-4:29)",
+    "confidence": "high",
+    "notes": "Over 30s stationary view (7:15-7:45), killed Goat loot bags persisted while 4 live Goats remained in clearing."
+  },
+  {
+    "monster_or_area": "Athens Suburb — Red Foxes, Pheasants, Hares, Hedgehogs",
+    "respawn_seconds": ">30 (est. 35-60)",
+    "pack_size": "3-4",
+    "concurrent_count": "6+ mixed small fauna per clearing",
+    "source_url": "https://www.youtube.com/watch?v=1xZQ79zudH0",
+    "source_date_or_version": "2011-07-19 BBO DE (1:01-1:50) & 4cWAJBkOWPI (3:40)",
+    "confidence": "medium",
+    "notes": "3 Red Foxes clustered at (203.5,-49.0); 6+ mixed mobs visible in starter clearing."
+  },
+  {
+    "monster_or_area": "Athens Suburb Parthenon — Depressed Poet (Lv 10 sub-boss)",
+    "respawn_seconds": "26-38",
+    "pack_size": "1",
+    "concurrent_count": "2-3 Poets on Parthenon plateau",
+    "source_url": "https://www.youtube.com/watch?v=nLVeZp9bP74",
+    "source_date_or_version": "2011-10-17 VCO EN (34:38-36:04)",
+    "confidence": "high",
+    "notes": "Stopwatch: Corpse B died 34:58, faded 35:33-35:36 (exact corpse fade = 35-38s); fresh Poet D spawned 35:14-35:18 (>=26-30s after Corpse A death, 16-20s after Poet B death)."
+  },
+  {
+    "monster_or_area": "Crete Maze 3F Minotaur & Santa Maria Sea Demon King",
+    "respawn_seconds": "fast (~60-180, continuous 5-man cycle)",
+    "pack_size": "4-6 guards + 1 boss",
+    "concurrent_count": "1 boss + 4-8 room skeletons/demons",
+    "source_url": "https://hhsj.17173.com/content/2005-7-23/n633_550118.html",
+    "source_date_or_version": "2005-07-23 (CN 17173 party grind guide)",
+    "confidence": "medium",
+    "notes": "Explicitly contrasted: Minotaur & Sea Demon King respawn fast enough to sustain a 5-player party non-stop, whereas Mallorca Dragon Lizard only sustains 1 solo player."
+  },
+  {
+    "monster_or_area": "Pirate Lair (海盗老巢 / Harold's Camp) Mini-Bosses & Pack",
+    "respawn_seconds": "60-600 (typically 300)",
+    "pack_size": "8-10 pirates around boss",
+    "concurrent_count": "5 mini-bosses + 1 Harold VII + 8-10 guards",
+    "source_url": "http://hhsj.17173.com/content/2008-09-21/1221990735.shtml",
+    "source_date_or_version": "2008-09-21 CN 17173 & 6ODojgQCUeI (2010-05-02)",
+    "confidence": "high",
+    "notes": "5 mini-bosses respawn every 1-10 min (usually 5 min = 300s) until main boss Harold VII is killed (Harold never respawns and stops mini-boss respawns)."
+  },
+  {
+    "monster_or_area": "Alexandria Pyramid (金字塔) Mini-Bosses & Lamp Guardian",
+    "respawn_seconds": "~3600 (max 3 respawns/run)",
+    "pack_size": "4-6 mummies/room",
+    "concurrent_count": "4 mini-bosses + 1 Lamp Guardian + mummy packs",
+    "source_url": "http://hhsj.17173.com/content/2008-09-21/1221990680.shtml",
+    "source_date_or_version": "2008-09-21 (CN 17173)",
+    "confidence": "high",
+    "notes": "Mini-bosses respawn ~1 hour after death (up to 3 kills); final Lamp Guardian never respawns."
+  },
+  {
+    "monster_or_area": "Dynamic Player-Density Respawn Scaling & 20s Tag Lock",
+    "respawn_seconds": "scales faster with player count; 20s tag lock",
+    "pack_size": "3-8",
+    "concurrent_count": "zone-dependent",
+    "source_url": "http://hhsj.17173.com/content/2007-03-14/1173853966.shtml",
+    "source_date_or_version": "2007-03-14 (CN 17173)",
+    "confidence": "high",
+    "notes": "More players farming a zone accelerates spawn ticks; damaged land mobs turn yellow (protected) for 20s after last hit."
+  }
+]

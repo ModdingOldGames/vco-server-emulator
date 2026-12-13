@@ -11,6 +11,8 @@ public sealed class TradeOffer
     public string Name { get; init; } = "";
     public int Photo { get; init; }
     public int Amount { get; set; }
+    /// <summary>The offered bag copy as it was put in (its crafted bonus and wear travel with it).</summary>
+    public ItemStack? Copy { get; init; }
 }
 
 public sealed partial class ClientSession
@@ -26,6 +28,20 @@ public sealed partial class ClientSession
     private bool _tradeOk;
 
     public int ExchangeTargetId { get; set; }
+
+    /// <summary>The player last clicked (selected), as acknowledged to the client with 3DCO.</summary>
+    public int SelectedPlayerId { get; private set; }
+
+    /// <summary>
+    /// A click on another player selects it: 3DCO on the own player names the selected object, which the beta turns into its
+    /// selection event (InterFace_Main 0x453); the Command window stores that object's id and sends it with the Interact-tab
+    /// commands (Exchange, Make Team, Make Friends) at 0x16 of 0x10 [RE]. Without it the Exchange icon sends target 0.
+    /// </summary>
+    public void SelectPlayer(ClientSession player)
+    {
+        SelectedPlayerId = player.ObjectId;
+        SendSelection(player.ObjectId, SelectionFunctionsFor(player), $"(select {player.Name})");
+    }
 
     public bool ExchangeEnabled { get; private set; } = true;
 
@@ -122,9 +138,9 @@ public sealed partial class ClientSession
                 SystemMessage("The trade window is full.");
                 return;
             }
-            var offer = new TradeOffer { BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount };
+            var offer = new TradeOffer { BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Copy = item.Clone() };
             _tradeOffer[slot] = offer;
-            PropertyBag shown = ItemProperties(new ItemStack { Name = offer.Name, Photo = offer.Photo, Amount = offer.Amount }, slot);
+            PropertyBag shown = ItemProperties(WithQuality(new ItemStack { Name = offer.Name, Photo = offer.Photo, Amount = offer.Amount }, offer.Copy), slot);
             Send(ViewPackets.AddItem(ViewId.TradeMine, slot, shown), "(trade offer)");
             partner.Send(ViewPackets.AddItem(ViewId.TradeTheirs, slot, shown), "(trade offer)");
         }
@@ -316,8 +332,8 @@ public sealed partial class ClientSession
 
         foreach (TradeOffer offer in mine) TakeFromBag(offer.BagSlot, offer.Amount, "(traded away)");
         foreach (TradeOffer offer in theirs) partner.TakeFromBag(offer.BagSlot, offer.Amount, "(traded away)");
-        foreach (TradeOffer offer in mine) partner.ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)");
-        foreach (TradeOffer offer in theirs) ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)");
+        foreach (TradeOffer offer in mine) partner.ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)", offer.Copy);
+        foreach (TradeOffer offer in theirs) ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)", offer.Copy);
         if (myMoney != theirMoney)
         {
             SetMoney(Money - myMoney + theirMoney);
@@ -349,8 +365,25 @@ public sealed partial class ClientSession
             if (held.Amount <= offer.Amount) bag.Remove(offer.BagSlot);
             else bag[offer.BagSlot] = (held.Name, held.Amount - offer.Amount);
         }
+        int gearRoom = FreeSlots(receiver.Bags[ViewId.BagEquip]);
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
+            if (Unstackable(offer.Name))
+            {
+                // gear arrives one copy per slot: the equipment tab first, then the item tab (ReceiveGear)
+                for (int copy = 0; copy < offer.Amount; copy++)
+                {
+                    if (gearRoom > 0)
+                    {
+                        gearRoom--;
+                        continue;
+                    }
+                    int slot = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(free => !bag.ContainsKey(free));
+                    if (slot == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
+                    bag[slot] = (offer.Name, 1);
+                }
+                continue;
+            }
             if (bag.Values.Any(held => held.Name == offer.Name)) continue;
             int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !bag.ContainsKey(slot));
             if (free == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
@@ -359,9 +392,14 @@ public sealed partial class ClientSession
         return null;
     }
 
-    private bool ReceiveIntoBag(string name, int photo, int amount, string note)
+    /// <summary>Puts articles from another character into the bag. &lt;paramref name="quality"/&gt;: the copy they came from, whose
+    /// crafted bonus and wear go with them (stalls, auction, trade: a crafted copy keeps its "Fine work" bonus); such a copy
+    /// never merges into a plain stack.</summary>
+    private bool ReceiveIntoBag(string name, int photo, int amount, string note, ItemStack? quality = null)
     {
-        int slot = Items.FirstOrDefault(pair => pair.Value.Name == name).Key;
+        if (!Economy.ItemQuality.Distinct(quality)) quality = null;
+        if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality);
+        int slot = quality != null ? 0 : Items.FirstOrDefault(pair => pair.Value.Name == name).Key;
         if (slot != 0)
         {
             Items[slot].Amount += amount;
@@ -370,13 +408,25 @@ public sealed partial class ClientSession
         }
         slot = FreeSlot(Items, ViewId.BagSlots);
         if (slot == 0) return false;
-        Items[slot] = new ItemStack { Name = name, Photo = photo, Amount = amount };
+        Items[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = amount }, quality);
         Send(ViewPackets.AddItem(ViewId.BagItems, slot, ItemProperties(Items[slot], slot)), note);
         return true;
     }
 
-    private bool HasRoomFor(string name)
-        => Items.Values.Any(item => item.Name == name) || FreeSlot(Items, ViewId.BagSlots) != 0;
+    /// <summary>&lt;paramref name="stack"/&gt; with the bonus and wear of &lt;paramref name="quality"/&gt; (null: unchanged).</summary>
+    private static ItemStack WithQuality(ItemStack stack, ItemStack? quality)
+    {
+        if (quality == null) return stack;
+        stack.Bonus = quality.Bonus == null ? null : new(quality.Bonus);
+        stack.Wear = quality.Wear;
+        stack.MaxLoss = quality.MaxLoss;
+        return stack;
+    }
+
+    /// <summary>True when <paramref name="amount"/> of the article fit the bag: a stack or a free item slot, for gear (which
+    /// never stacks) that many single slots.</summary>
+    private bool HasRoomFor(string name, int amount = 1)
+        => Unstackable(name) ? GearRoom() >= Math.Max(1, amount) : Items.Values.Any(item => item.Name == name) || FreeSlot(Items, ViewId.BagSlots) != 0;
 
     private bool WithinTradeRange(ClientSession other)
     {

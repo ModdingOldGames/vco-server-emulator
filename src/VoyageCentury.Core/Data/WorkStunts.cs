@@ -1,0 +1,143 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using VoyageCentury.Core.Configuration;
+
+namespace VoyageCentury.Core.Data;
+
+/// <summary>A 0.70 "work" stunt of the skill-development routes (WORK_USKILL_*: Suspend.ini hover texts) [client text, parsed].</summary>
+public sealed class WorkStunt
+{
+    public string Key { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Text { get; set; } = "";
+    public int MaxLevel { get; set; } = 5;
+    public bool Active { get; set; }
+    public bool Sea { get; set; }
+    /// <summary>A WORK_MAKE_* key (the route window's third page: crafting/gathering knowledge, MakePoints).</summary>
+    public bool Make { get; set; }
+    /// <summary>Point pool of the route window page the key belongs to: "Sea", "Land" or "Make" (docs/systems-070.md).</summary>
+    public string Pool => Make ? "Make" : Sea ? "Sea" : "Land";
+    public int SpCost { get; set; }
+    public int CooldownSeconds { get; set; }
+    public int DurationSeconds { get; set; }
+    /// <summary>Other work stunts (key, level) and skills (key, level) the tree asks for first.</summary>
+    public List<(string Key, int Level)> Requires { get; } = [];
+    /// <summary>Buff of the same title (Buffs.ini) the active stunt casts, if the client has one.</summary>
+    public string Buff { get; set; } = "";
+    /// <summary>A passive stunt (tree text "Skill type: Positive/Passive skills"): its effect holds while it is learned.</summary>
+    public bool Passive { get; set; }
+    /// <summary>The number each level's line of the tree text names ("Level 3:15% reduction" -> 15), index 0 = level 1.</summary>
+    public List<double> LevelValues { get; } = [];
+
+    /// <summary>The level's number (the last line's for higher levels; 0 when the tree text has none).</summary>
+    public double ValueAt(int level) => level <= 0 || LevelValues.Count == 0 ? 0 : LevelValues[Math.Min(level, LevelValues.Count) - 1];
+}
+
+/// <summary>
+/// The work stunt tree (0.70 skill development routes, dialog "SelectWork 1-5" + WORK_USKILL_* icons): read from the
+/// generated hover-text catalogue (catalog-tooltips.json "Other"): the WORK_USKILL_X text gives cost/cooldown/effect,
+/// WORK_USKILL_X1 the route data ("Requirement: Level 5 Powder Knowledge", "Highest level:5", "Skill type:active skill",
+/// "effect duration:30 seconds"). docs/systems-070.md.
+/// </summary>
+public static class WorkStuntCatalog
+{
+    private static readonly object Gate = new();
+    public static IReadOnlyDictionary<string, WorkStunt> Stunts { get; private set; } = new Dictionary<string, WorkStunt>();
+
+    public static WorkStunt? Find(string key) => Stunts.TryGetValue(key, out WorkStunt? stunt) ? stunt
+        : key.StartsWith("WORK_USKILL_", StringComparison.OrdinalIgnoreCase) && key.Length > 0 && char.IsDigit(key[^1])
+            && Stunts.TryGetValue(key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9'), out stunt) ? stunt : null;
+
+    private sealed class TipFile
+    {
+        public List<Tip> Other { get; set; } = [];
+    }
+
+    private sealed class Tip
+    {
+        public string Key { get; set; } = "";
+        public string Title { get; set; } = "";
+        public List<string> Lines { get; set; } = [];
+        public int? SpCost { get; set; }
+    }
+
+    public static void Load(EmulatorSettings settings, BuffCatalog buffs)
+    {
+        var stunts = new Dictionary<string, WorkStunt>(StringComparer.OrdinalIgnoreCase);
+        string path = Path.Combine(GeneratedContent.Folder(settings), "catalog-tooltips.json");
+        if (File.Exists(path))
+        {
+            try
+            {
+                var file = JsonSerializer.Deserialize<TipFile>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                List<Tip> tips = file?.Other.Where(t => t.Key.StartsWith("WORK_USKILL_", StringComparison.OrdinalIgnoreCase)).ToList() ?? [];
+                // The route windows name the tooltip variants (suspend="WORK_USKILL_PJGL3"); the key itself has no digit.
+                foreach (Tip tip in tips.Where(t => !char.IsDigit(t.Key[^1])))
+                    stunts[tip.Key] = Parse(tip, tips.FirstOrDefault(t => t.Key.Equals(tip.Key + "1", StringComparison.OrdinalIgnoreCase))
+                        ?? tips.FirstOrDefault(t => char.IsDigit(t.Key[^1]) && t.Key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Equals(tip.Key, StringComparison.OrdinalIgnoreCase)));
+                // WORK_MAKE_* (crafting and gathering knowledge): the tooltip holds the tree data itself ("Highest Level:1").
+                foreach (Tip make in file?.Other.Where(t => t.Key.StartsWith("WORK_MAKE_", StringComparison.OrdinalIgnoreCase)) ?? [])
+                {
+                    WorkStunt stunt = Parse(make, make);
+                    stunt.Make = true;
+                    stunt.Sea = false;
+                    stunt.Active = false;
+                    stunts[stunt.Key] = stunt;
+                }
+                // Tree-only entries (passives that have no own tooltip): "WORK_USKILL_HYZS1" -> WORK_USKILL_HYZS.
+                foreach (Tip tree in tips.Where(t => char.IsDigit(t.Key[^1])))
+                {
+                    string key = tree.Key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+                    if (!stunts.ContainsKey(key)) stunts[key] = Parse(new Tip { Key = key, Title = tree.Title }, tree);
+                }
+                var byTitle = stunts.Values.GroupBy(s => s.Title.ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First().Key);
+                foreach (WorkStunt stunt in stunts.Values)
+                {
+                    List<(string Key, int Level)> wanted = stunt.Requires.ToList();
+                    stunt.Requires.Clear();
+                    foreach ((string name, int level) in wanted)
+                        if (name.StartsWith("SKILL_", StringComparison.Ordinal)) stunt.Requires.Add((name, level));
+                        else if (byTitle.TryGetValue(name.ToLowerInvariant(), out string? key) && key != stunt.Key) stunt.Requires.Add((key, level));
+                    stunt.Buff = buffs.ByKey.Values.FirstOrDefault(b => !b.Debuff && b.Title.TrimEnd('.').Equals(stunt.Title, StringComparison.OrdinalIgnoreCase))?.Key ?? "";
+                }
+            }
+            catch (Exception exception) when (exception is IOException or JsonException) { }
+        }
+        lock (Gate) Stunts = stunts;
+    }
+
+    private static int Seconds(Match m) => m.Success ? int.Parse(m.Groups[1].Value) * (m.Groups[2].Value.StartsWith("min", StringComparison.OrdinalIgnoreCase) ? 60 : 1) : 0;
+
+    private static WorkStunt Parse(Tip tip, Tip? tree)
+    {
+        string text = string.Join(" ", tip.Lines);
+        string treeText = tree == null ? "" : string.Join(" / ", tree.Lines);
+        string all = text + " " + treeText;
+        var stunt = new WorkStunt { Key = tip.Key.ToUpperInvariant(), Title = tip.Title.Trim(), Text = text };
+        if (Regex.Match(treeText, @"Highest\s*level\s*:\s*(\d+)", RegexOptions.IgnoreCase) is { Success: true } max) stunt.MaxLevel = int.Parse(max.Groups[1].Value);
+        stunt.Active = Regex.IsMatch(treeText, @"type\s*:\s*active", RegexOptions.IgnoreCase) || (tree == null && Regex.IsMatch(text, @"cool\s*down", RegexOptions.IgnoreCase));
+        stunt.Passive = Regex.IsMatch(treeText, @"type\s*:\s*(?:positive|passive)", RegexOptions.IgnoreCase);
+        // "Level 1:5% reduction / Level 2:10% reduction" (or "1 point: Reduces cooldown by 2 sec").
+        foreach (Match level in Regex.Matches(treeText, @"(?:Level\s*(\d+)\s*:|(\d+)\s*points?\s*:)\s*([^/]*)", RegexOptions.IgnoreCase))
+        {
+            Match number = Regex.Match(level.Groups[3].Value, @"(\d+(?:\.\d+)?)");
+            if (number.Success) stunt.LevelValues.Add(double.Parse(number.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
+        }
+        if (Regex.Match(all, @"(?:SP\s*cost\s*:?\s*(\d+))|(?:costs?\s*(\d+)\s*SP)|(?:uses up\s*(\d+)\s*SP)|(?:(\d+)\s*SP\s*cost)", RegexOptions.IgnoreCase) is { Success: true } sp)
+            stunt.SpCost = int.Parse(sp.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value);
+        stunt.CooldownSeconds = Seconds(Regex.Match(all, @"cool\s*-?\s*down\s*(?:time)?\s*(?:of|:)?\s*(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
+        stunt.DurationSeconds = Seconds(Regex.Match(all, @"(?:duration\s*:?\s*|for\s*|over\s*|in\s*)(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
+        stunt.Sea = Regex.IsMatch(all, @"cannon|ship|sail|grappl|ramming|sea fight|sea battle|mine", RegexOptions.IgnoreCase);
+        if (Regex.Match(treeText, @"Requirement\s*:(.*?)(?:/|$)", RegexOptions.IgnoreCase) is { Success: true } requirement)
+        {
+            string need = requirement.Groups[1].Value;
+            foreach (Match m in Regex.Matches(need, @"(\d+)\s*(?:points\s*)?Sea\s*(?:fight|battle)\s*skill|Sea\s*(?:fight|battle)\s*skill\s*(\d+)", RegexOptions.IgnoreCase))
+                stunt.Requires.Add(("SKILL_SEABATTLE", int.Parse(m.Groups[1].Success && m.Groups[1].Value.Length > 0 ? m.Groups[1].Value : m.Groups[2].Value)));
+            foreach (Match m in Regex.Matches(need, @"Level\s*(\d+)\s+([A-Za-z' ]+?)(?=,|\?|\band\b|\d|\.|$)", RegexOptions.IgnoreCase))
+                stunt.Requires.Add((m.Groups[2].Value.Trim(), int.Parse(m.Groups[1].Value)));
+            foreach (Match m in Regex.Matches(need, @"([A-Za-z' ]+?)\s+level\s*(\d+)", RegexOptions.IgnoreCase))
+                if (!m.Groups[1].Value.Trim().Equals("null", StringComparison.OrdinalIgnoreCase)) stunt.Requires.Add((m.Groups[1].Value.Trim(), int.Parse(m.Groups[2].Value)));
+        }
+        return stunt;
+    }
+}

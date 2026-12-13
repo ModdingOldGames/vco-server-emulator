@@ -24,5 +24,10 @@ public sealed partial class CharacterRecord
 {
     public List<OwnedShip>? Fleet { get; set; }
     public int ActiveShip { get; set; }
+    /// <summary>
+    /// Old saves only: durability lost per item name (and the gathering tool use counter), from before wear was kept per copy
+    /// on <see cref="ItemStack.Wear"/>. Applied to the stacks that exist when the character next enters the world, then
+    /// cleared (ClientSession.MigrateLegacyWear).
+    /// </summary>
     public Dictionary<string, int>? Wear { get; set; }
 }

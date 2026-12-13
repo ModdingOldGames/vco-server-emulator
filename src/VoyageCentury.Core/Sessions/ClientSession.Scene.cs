@@ -1,4 +1,5 @@
 using System.Numerics;
+using OpenVCO.Formats.Navigation;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
@@ -12,12 +13,28 @@ public sealed partial class ClientSession
 {
     private static readonly string[] PublicProperties =
     [
-        "Name", "Model", "ActionSet", "CollideRadius", "Face", "BodyType", "Hair", "HairColor",
-        "TexColor", "Hat", "CapColor", "LeftHand", "RightHand", "HP", "MaxHP", "Level", "Title", "RatioHP", "RatioSP",
-        "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit",
+        "Name", "Model", "ActionSet", "CollideRadius", "Face", "Photo", "BodyType", "Hair", "HairColor",
+        "TexColor", "Hat", "CapColor", "LeftHand", "RightHand", "ArmToxicLevel", CharacterModels.Property, "HP", "MaxHP", "Level", "Title", "RatioHP", "RatioSP",
+        "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
     ];
 
     private static readonly string[] PrivateShipProperties = ["Money", "Load", "LoadMax", "VisualRange"];
+
+    /// <summary>
+    /// SelectState of an object decides the client's hover cursor and click (MouseShape.ini sections, wn_3dwnd [RE]): values
+    /// outside 1..32 make the object unpickable. 1 = hostile (attack cursor by the player's weapon ActionSet), 23 = talk (NPC
+    /// cursor), 21 = stall. The NPC dialogue portrait is interface/icon/&lt;Photo&gt;.tga (the NPC's model id).
+    /// </summary>
+    public const int HostileSelectState = 1;
+    public const int NpcSelectState = 23;
+
+    /// <summary>Ship rigging properties: the beta builds a ship's cannons and sails only from a 0x0d that carries all of
+    /// them [RE], so they are re-sent as one set once the ship is placed and visible.</summary>
+    private static readonly string[] RiggingProperties =
+    [
+        "S/ModelCannonL", "S/ModelCannonR", "S/NumCannonL", "S/NumCannonR", "S/SailTex", "S/Flag", "RatioSailHP", "S/RandSeed",
+        "S/MastFront", "S/MastMiddle", "S/MastBack", "S/Level",
+    ];
 
     private WorldSettings WorldSettings => Context.Settings.World;
 
@@ -27,6 +44,9 @@ public sealed partial class ClientSession
     {
         Character = character;
         Persistent = persistent;
+        // a rig or base body of the other sex than the head (older creation tables): corrected here, saved with the account
+        if (CharacterSex.Repair(character, Context.Data.Creation))
+            Log.Info(Tag, $"Appearance of '{character.Name}' made consistent: role {character.Role}, face {character.Face}, body {character.Body}");
         foreach (ShortcutEntry shortcut in character.Shortcuts.Values.Where(entry => entry.Kind == 1 && entry.Name.StartsWith("NEW_", StringComparison.Ordinal)))
             shortcut.Kind = ViewId.BagItems;
         if (character.Money < 0) character.Money = WorldSettings.StartMoney;
@@ -52,6 +72,8 @@ public sealed partial class ClientSession
             ["CollideRadius"] = 0.5f,
             ["IsRun"] = 1,
             ["Face"] = character.Face,
+            // Portrait: interface/icon/<Photo>.tga [RE: HUD self frame, team frames, Team table]; the face ids have their icon.
+            ["Photo"] = character.Face,
             ["BodyType"] = character.Body,
             ["Hair"] = character.Hair,
             ["HairColor"] = character.HairColor,
@@ -99,8 +121,18 @@ public sealed partial class ClientSession
             ["Orient"] = 0f,
         };
         if (character.Title.Length > 0) Properties["Title"] = character.Title;
+        // Guild properties exist from the start, empty for a captain without a guild: the 0.70 Command window reads the own
+        // ConsName as a string when it draws the At Sea row (UILogic_Main, the PortBrowser icon check) and took a garbage
+        // pointer when the property was missing - the client crashed opening the window at sea (live 0.70, AUDIT 102/107).
+        foreach ((string name, object empty) in new (string, object)[] { ("ConsName", ""), ("ConsFlag", 0), ("ConsDuty", 0), ("ConsDept", "") })
+        {
+            if (PropertyTable.Has(name)) Properties[name] = empty;
+        }
+        // character pack of the OpenVCO client (appended to properties.json; clients without the pack ignore it)
+        if (PropertyTable.Has(CharacterModels.Property)) Properties[CharacterModels.Property] = character.CharModel ?? "";
         RefreshAppearance();
 
+        LoadBuffs();
         ComputeStats();
         Hp = MaxHp;
         Sp = MaxSp;
@@ -110,39 +142,97 @@ public sealed partial class ClientSession
         if (PropertyTable.Has("FightSkill")) Properties["FightSkill"] = FightingSkill();
         if (PropertyTable.Has("BankMoney")) Properties["BankMoney"] = character.Bank;
 
+        ApplyPvpProperties();
         Send(LoginPackets.PropertyTableDefinition(), "(property table)");
         Send(LoginPackets.OwnProperties(Properties), "(own properties)");
-        foreach (TableDefinition table in GameTables.All.Concat(ProgressTables.All).Concat(MailTables.All).Concat(CraftingTables.All).Concat(FleetTables.All))
+        foreach (TableDefinition table in GameTables.All.Concat(ProgressTables.All).Concat(MailTables.All).Concat(CraftingTables.All).Concat(FleetTables.All).Concat(Feeds070Tables.All))
             Send(LoginPackets.TableCreate(table), $"({table.Name} table)");
 
         bool legacyScene = character.Scene / 1000 == 1001;
         int scene = character.Scene != 0 && !legacyScene && Context.Data.Scenes.Exists(character.Scene) ? character.Scene : WorldSettings.StartScene;
+        // Instance copies, arena matches and colonies do not outlive a session: come back at the instance's entry.
+        if (InstanceDirectory.Of(Context).LoginScene(scene) is int entry) scene = entry;
+        else if (scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
         Vector3? position = character.Position is { Length: 3 } saved && scene == character.Scene
             ? new Vector3(saved[0], saved[1], saved[2])
             : null;
         EnterScene(scene, position);
         EnterWorldSocial();
         EnterWorldGuild();
+        EventBuffs();
+        RefreshFleetProperties();
+        EnterWorldFeeds070();
         AnnounceOverflow();
         Log.Info(Tag, $"{Name} entered the world in scene {scene}{(persistent ? "" : " (not saved)")}");
     }
 
+    /// <summary>
+    /// Where a traveller without a given position (/go, GoHome to a scene, a link without a target point) appears on land:
+    /// the arrival point of a link into the scene (the dock's "Go ashore" arrival first, then links from the same place, then
+    /// any), moved onto the walk patch. The walk patch centre used before can lie under scenery (the Unity playthrough: /go
+    /// 1011002 put the player under the Lisbon tree canopy at (-24.4, -12.3)). Null when no link leads in.
+    /// </summary>
+    /// <summary>
+    /// A land arrival off the walk patch (AUDIT 60: /go 1602401 Land Battle Arena arrived at (0,0), the scene has no link in)
+    /// is moved to the nearest walkable cell, searching outwards from the grid's centre when the point is far outside.
+    /// </summary>
+    public Vector3 OnOpenGround(int scene, Vector3 at)
+    {
+        // The walk patch itself, even when it lies at water level (the Land Battle Arena's does, so it is no movement grid).
+        NavGrid? walk = MovementGridOf(scene, atSea: false);
+        if (walk == null && NavGridCache.Get(Context.Settings.ResourcePath, scene) is { OpenCells: > 0 } patch
+            && patch.Source.StartsWith("walk_patch", StringComparison.Ordinal)) walk = patch;
+        if (walk == null || walk.IsWalkable(at.X, at.Z)) return at;
+        if (walk.NearestWalkable(at.X, at.Z, 16) is { } near) return new Vector3(near.X, at.Y, near.Z);
+        (float cx, float cz) = walk.Center(walk.Width / 2, walk.Height / 2);
+        if (walk.NearestWalkable(cx, cz, Math.Max(walk.Width, walk.Height)) is { } open) return new Vector3(open.X, at.Y, open.Z);
+        return at;
+    }
+
+    private Vector3? LandArrival(int scene)
+    {
+        SceneLink? link = Links.Links
+            .Where(candidate => candidate.TargetScene == scene && !candidate.Sail && (candidate.TargetX != 0f || candidate.TargetZ != 0f))
+            .OrderBy(candidate => candidate.Scene / 1000 == scene / 1000 && candidate.Scene % 1000 == 3 ? 0 : candidate.Scene / 1000 == scene / 1000 ? 1 : 2)
+            .ThenBy(candidate => candidate.Id)
+            .FirstOrDefault();
+        if (link == null) return null;
+        float x = link.TargetX, z = link.TargetZ;
+        NavGrid? walk = MovementGridOf(scene, atSea: false);
+        if (walk != null && !walk.IsWalkable(x, z))
+        {
+            if (walk.NearestWalkable(x, z, 12) is not { } open) return null;
+            (x, z) = open;
+        }
+        return new Vector3(x, link.TargetY, z);
+    }
+
     public void EnterScene(int scene, Vector3? position = null)
     {
-        Vector3 at = position ?? (scene == WorldSettings.StartScene ? StartPosition : Context.Data.Scenes.SpawnPoint(scene));
+        Vector3 at = position ?? (scene == WorldSettings.StartScene ? StartPosition
+            : (Context.Data.Scenes.IsSea(scene) && !ForceLand ? null : LandArrival(scene)) ?? Context.Data.Scenes.SpawnPoint(scene));
+        if (position == null && !(Context.Data.Scenes.IsSea(scene) && !ForceLand)) at = OnOpenGround(scene, at);
+        // a bot arriving where players arrive, in a town a player is in, appears spread over the town (TownPlacement)
+        if (IsBot && !(Context.Data.Scenes.IsSea(scene) && !ForceLand) && Population.TownPlacement.Of(Context).BotArrival(this, scene, at) is { } spread) at = spread;
         _shop.Clear();
+        ClearSpoils();
         CloseShipyard();
         CloseFleetViews();
+        ForgetSelection();
+        if (InWorld) Sea.OnSceneChange(this, scene);
+        int previousScene = Scene;
         ResetSceneState();
         if (InWorld) LeaveScene();
 
         Scene = scene;
+        Copy = InstanceDirectory.Of(Context).CopyFor(this, scene);
         Send(ScenePackets.EnterScene(scene), $"(enter scene {scene})");
         AtSea = Context.Data.Scenes.IsSea(scene) && !ForceLand;
         if (AtSea)
         {
             at = new Vector3(at.X, 0f, at.Z);
-            Send(ScenePackets.CreateObject(ProtocolConstants.SelfObjectId, ObjectKind.SeaSelf, ActiveShipModel), "(spawn ship)");
+            (at.X, at.Z) = OntoWater(scene, at.X, at.Z);
+            Send(ScenePackets.CreateObject(ProtocolConstants.SelfObjectId, OnOcean ? ObjectKind.OceanSelf : ObjectKind.SeaSelf, ActiveShipModel), "(spawn ship)");
             Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, ShipProperties()), "(ship properties)");
         }
         else
@@ -152,18 +242,25 @@ public sealed partial class ClientSession
         }
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, at.X, at.Y, at.Z), "(place player)");
         Send(ScenePackets.ShowObject(ProtocolConstants.SelfObjectId), "(show player)");
-        Send(ScenePackets.SceneState(Context.World.Time, WorldSettings.Weather, CityName), "(time, weather, wind)");
+        if (AtSea) SendShipRigging();
+        Send(SceneStatePacket(Context.World.Time), "(time, weather, wind)");
 
-        Mover = new Mover(at.X, at.Z, AtSea ? ShipSpeed : WorldSettings.RunSpeed, 0, AtSea ? ShipTurnRate : 0);
+        BreakHelm();
+        ClearRoute();
+        Mover = new Mover(at.X, at.Z, AtSea ? ShipSpeed : LandRunSpeed, 0, AtSea ? ShipTurnRate : 0);
         Height = at.Y;
+        GroundAt(at.X, at.Z, at.Y); // starts loading the scene's collision for the hit effects' attacker height
 
         foreach (NpcDefinition npc in Context.Data.Npcs.Values.Where(npc => npc.Scene == scene))
-            SendNpc(npc);
+            ShowNpc(npc);
         foreach (MonsterDefinition monster in Context.Data.Monsters.Values.Where(monster => monster.Scene == scene))
         {
-            if (!Context.World.Monster(monster).Dead) SendMonster(monster, "(monster)");
+            if (!Context.World.Monster(monster, Copy).Dead) SendMonster(monster, "(monster)");
         }
         SendSceneLinks();
+        SendGatherSpots();
+        SendCrops();
+        OnEventSceneEntered(previousScene);
 
         if (!_inventorySent)
         {
@@ -172,8 +269,13 @@ public sealed partial class ClientSession
             SendShortcuts(clear: false);
             SendSocialTables(clear: false);
             SendInventory();
+            // The booth window (UILogic_Main dlgBooth) counts the stall entries of view 14 against StallSellMax/StallBuyMax
+            // before it lets an article into a slot; without view 14 its refresh bails out, both limits stay 0 and every
+            // article is refused with "upper limit of the selling amount" [RE]. So the view exists from the start.
+            EnsureStallView();
             SendDurability();
             SendProgress();
+            OfferGuideTask();
             SendMail();
             SendRecipes();
         }
@@ -190,9 +292,16 @@ public sealed partial class ClientSession
         SendSeaObjects();
         RefreshLoad();
         RefreshSupplies();
+        RefreshActionSet();
+        OnSceneVisited(scene);
+        CheckGuards(scene);
+        SendBuffs();
     }
 
-    public float ShipSpeed => CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed, ActiveShipType.Triangular + ActiveShipType.Square,
+    /// <summary>Running speed on land with buffs: a "point" of movement speed is 0.1 unit/s [server reading of the text].</summary>
+    public float LandRunSpeed => MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
+
+    public float ShipSpeed => Starving && AtSea ? Sea.Data.Rules.MinimumSpeed : CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed, ActiveShipType.Triangular + ActiveShipType.Square + BuffEffect("SailPower"),
         EffectiveSail, ShipSail, FleetSailMax, Character.Sailors, FleetSailorsMax, ShipLoad, ShipLoadMax, SeaStanceSpeedFactor);
 
     public int ShipTurnRate => CombatRules.TurnRate(Sea.Data.Rules, ActiveShipType.Turning, ShipHull, ShipHullMax);
@@ -201,6 +310,8 @@ public sealed partial class ClientSession
 
     public void LeaveScene()
     {
+        StopAutoAttack();
+        StopAutoGather();
         CancelTradeAndStall();
         LeaveSeaCombat();
         ToOthers(ScenePackets.RemoveObject(ObjectId), $"(player {Name} leaves)");
@@ -209,8 +320,39 @@ public sealed partial class ClientSession
 
     public void Travel(int scene)
     {
-        Send(ScenePackets.LeaveScene(), "(leave scene)");
+        SendLeaveScene();
         EnterScene(scene);
+    }
+
+    /// <summary>Travel to an explicit arrival point (see <see cref="OpenArrival"/>).</summary>
+    public void Travel(int scene, Vector3 at)
+    {
+        SendLeaveScene();
+        EnterScene(scene, at);
+    }
+
+    /// <summary>
+    /// Arrival on open walkable ground with headroom for scenes entered without a link arrival (colonies): the walk patch's
+    /// middle vertex (<see cref="SceneFiles.SpawnPoint"/>) lies under a hut roof in the colony scenes, where the follow
+    /// camera sat inside the roof (Unity) or a wall (original 0.70, audit 107/108). The nearest cell with 2 m of level
+    /// walkable ground around it and nothing within the camera's reach (6 m, down to 3 m) higher than 2.5 m above the feet
+    /// (OpenVCO.Formats OpenGroundMap) is taken instead; the old point when no cell qualifies.
+    /// </summary>
+    public Vector3 OpenArrival(int scene)
+    {
+        Vector3 start = OnOpenGround(scene, Context.Data.Scenes.SpawnPoint(scene));
+        NavGrid? walk = MovementGridOf(scene, atSea: false);
+        OpenGroundMap? map = OpenGroundCache.Get(Context.Settings.ResourcePath, scene);
+        if (map?.Find(start.X, start.Z, walkable: walk == null ? null : (x, z) => walk.IsWalkable(x, z)) is { } open) return open;
+        return start;
+    }
+
+    /// <summary>0x04 LeaveScene, after closing the NPC menu: once 0x04 is in, the beta drops everything but 0x03 EnterScene
+    /// until the next scene is loaded [RE], so a dialogue or shop left open would survive the scene change.</summary>
+    public void SendLeaveScene()
+    {
+        CloseMenu();
+        Send(ScenePackets.LeaveScene(), "(leave scene)");
     }
 
     public void SailOff()
@@ -239,7 +381,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         if (AtSea)
         {
-            other.Send(ScenePackets.CreateObject(ObjectId, ObjectKind.SeaPlayer, ActiveShipModel), $"(ship of {Name} appears)");
+            other.Send(ScenePackets.CreateObject(ObjectId, OnOcean ? ObjectKind.OceanPlayer : ObjectKind.SeaPlayer, ActiveShipModel), $"(ship of {Name} appears)");
             PropertyBag ship = ShipProperties();
             foreach (string name in PrivateShipProperties) ship.Remove(name);
             other.Send(ScenePackets.ObjectProperties(ObjectId, ship), $"(ship of {Name} props)");
@@ -249,26 +391,56 @@ public sealed partial class ClientSession
             other.Send(ScenePackets.CreateObject(ObjectId, ObjectKind.Player, Character.Role), $"(player {Name} appears)");
             other.Send(ScenePackets.ObjectProperties(ObjectId, PublicBag()), $"(player {Name} props)");
         }
+        // a seated player is placed seated (the 105 loop HoldSitting holds), not standing, for whoever arrives later
+        int stance = AtSea ? 0 : Resting && Context.Data.Actions.IndexOf("105") is >= 0 and int seated ? seated : ProtocolConstants.RunAction;
         other.Send(ScenePackets.PlaceObject(ObjectId, x, Height, z, Mover.DestinationX, Mover.DestinationZ, Mover.Speed,
-            AtSea ? 0 : ProtocolConstants.RunAction, Mover.HeadingNow(), Mover.Heading, Mover.TurnRate), $"(player {Name} position)");
+            stance, Mover.HeadingNow(), Mover.Heading, Mover.Turn), $"(player {Name} position)");
         other.Send(ScenePackets.ShowObject(ObjectId), $"(player {Name} visible)");
+        if (AtSea) other.Send(ScenePackets.ObjectProperties(ObjectId, ShipRigging()), $"(ship of {Name} rigging)");
     }
 
-    public void MoveTo(float x, float z)
+    /// <summary>Open ocean (scene group 1000): the beta has separate ocean classes for ships there (object kinds 0x68-0x6a).</summary>
+    public bool OnOcean => AtSea && Scene / 1000 == 1000;
+
+    /// <summary>The rigging set (cannons, sail cloth, flag, sail state, masts) of the own ship as one 0x0d.</summary>
+    public PropertyBag ShipRigging()
+    {
+        PropertyBag ship = ShipProperties();
+        var rigging = new PropertyBag();
+        foreach (string name in RiggingProperties)
+        {
+            if (ship.TryGetValue(name, out object? value)) rigging[name] = value;
+        }
+        return SeaPackets.Known(rigging);
+    }
+
+    /// <summary>Re-sends the own ship's rigging after it is placed and shown, and after the client reports the scene loaded:
+    /// the beta only rigs a ship (cannons, sail cloth) from a 0x0d that carries the whole set [RE].</summary>
+    public void SendShipRigging()
+    {
+        if (!AtSea) return;
+        Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, ShipRigging()), "(ship rigging)");
+    }
+
+    /// <summary>One straight leg of a move: sets the mover and tells the client and the others. Callers go through
+    /// <see cref="MoveTo"/>, which validates the move against the scene's land/water mask first.</summary>
+    private void MoveLeg(float x, float z, bool automatic = false)
     {
         if (Mover == null) return;
-        bool walking = Walking || Overloaded;
-        float speed = AtSea ? ShipSpeed : walking ? ProtocolConstants.WalkSpeed : WorldSettings.RunSpeed;
+        // bots always run, as fast as players: their simulated trading and gathering fills their bags past the run load,
+        // which made most of a town crowd walk (1.6 m/s) next to running players
+        bool walking = Walking || Overloaded && !IsBot;
+        float speed = AtSea ? ShipSpeed : walking ? ProtocolConstants.WalkSpeed : LandRunSpeed;
         int action = AtSea ? 0 : walking ? ProtocolConstants.WalkAction : ProtocolConstants.RunAction;
         int course = Mover.Heading;
         int previous = Mover.HeadingNow();
-        (float fromX, float fromZ) = Mover.MoveTo(x, z);
-        if (OnCourseChanged(course, Mover.Heading)) speed = ShipSpeed;
-        Mover.Speed = speed;
         Mover.TurnRate = AtSea ? ShipTurnRate : 0;
+        (float fromX, float fromZ) = Mover.MoveTo(x, z);
+        if (!automatic && OnCourseChanged(course, Mover.Heading)) speed = ShipSpeed;
+        Mover.Speed = speed;
         Log.Debug(Tag, $"MOVE ({fromX:F1}, {fromZ:F1}) -> ({x:F1}, {z:F1})");
         int heading = Mover.Heading;
-        int turn = Mover.TurnRate;
+        int turn = Mover.Turn;
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, fromX, Height, fromZ, x, z, speed, action, previous, heading, turn), "(move)");
         ToOthers(ScenePackets.PlaceObject(ObjectId, fromX, Height, fromZ, x, z, speed, action, previous, heading, turn), $"({Name} moves)");
     }
@@ -276,6 +448,10 @@ public sealed partial class ClientSession
     public void TeleportTo(float x, float z)
     {
         if (Mover == null) return;
+        BreakHelm();
+        ClearRoute();
+        // at sea a ship is never put down on land or past the scene's water (GM /tp, /bring, /devstate pos=, bots)
+        if (AtSea) (x, z) = OntoWater(Scene, x, z);
         int heading = Mover.HeadingNow();
         Mover = new Mover(x, z, Mover.Speed, heading, Mover.TurnRate);
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, orient: heading), "(teleport)");
@@ -302,21 +478,45 @@ public sealed partial class ClientSession
         float dx = x - nowX;
         float dz = z - nowZ;
         if (dx * dx + dz * dz > 60f * 60f) (x, z) = (nowX, nowZ);
+        // A stop reported by the client may not land it on the other side of a coast or wall: keep the server position then.
+        if (MovementGrid is { } grid && grid.IsWalkable(nowX, nowZ) && !grid.LineOfSight(nowX, nowZ, x, z)) (x, z) = (nowX, nowZ);
+        // nor on land at sea, wherever the server has her
+        else if (AtSea && MovementGrid is { IsWaterLevel: true } sea && !sea.IsWalkable(x, z)) (x, z) = (nowX, nowZ);
+        ClearRoute();
         int heading = Mover.HeadingNow();
         Mover = new Mover(x, z, Mover.Speed, heading, Mover.TurnRate);
         ToOthers(ScenePackets.PlaceObject(ObjectId, x, Height, z, orient: heading), $"({Name} stops)");
     }
 
-    public void PlayAction(int action, string note, bool attack = false)
+    /// <summary>Plays an action clip where the player stands. An attack (swing, shot, strike stunt) first turns him to
+    /// face what he strikes (faceAt, else the combat target, see <see cref="CombatTargetAt"/>): the placement sent before
+    /// the clip carries that heading, so a gun is fired and a blow struck at the target, not wherever he last walked.</summary>
+    public void PlayAction(int action, string note, bool attack = false, (float X, float Z)? faceAt = null)
     {
         if (Mover == null) return;
         (float x, float z) = Mover.Now();
+        ClearRoute();
         Mover.MoveTo(x, z);
+        if ((faceAt ?? (attack ? CombatTargetAt() : null)) is { } target) Mover.Face(target.X, target.Z);
         int facing = Mover.HeadingNow();
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, orient: facing), note);
         ToOthers(ScenePackets.PlaceObject(ObjectId, x, Height, z, orient: facing), note);
         Send(ScenePackets.PlayAction(ProtocolConstants.SelfObjectId, action, attack), note);
         ToOthers(ScenePackets.PlayAction(ObjectId, action, attack), note);
+    }
+
+    /// <summary>A timed action (0x30 TimedAction: the clip held for the given time), standing where the player is.</summary>
+    public void PlayTimedAction(int action, int milliseconds, string note)
+    {
+        if (Mover == null) return;
+        (float x, float z) = Mover.Now();
+        ClearRoute();
+        Mover.MoveTo(x, z);
+        int facing = Mover.HeadingNow();
+        Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, orient: facing), note);
+        ToOthers(ScenePackets.PlaceObject(ObjectId, x, Height, z, orient: facing), note);
+        Send(ScenePackets.TimedAction(ProtocolConstants.SelfObjectId, action, milliseconds), note);
+        ToOthers(ScenePackets.TimedAction(ObjectId, action, milliseconds), note);
     }
 
     public const float SailLowest = 0.3f;
@@ -340,15 +540,17 @@ public sealed partial class ClientSession
     public void ReissueShipMove(string what)
     {
         if (!AtSea || Mover == null) return;
+        // under way on a manoeuvre: sailed again from here at the new speed (she gathers or loses way)
+        if (ResumeManoeuvre()) return;
         float destinationX = Mover.DestinationX;
         float destinationZ = Mover.DestinationZ;
         float speed = ShipSpeed;
         int previous = Mover.HeadingNow();
+        Mover.TurnRate = ShipTurnRate;
         (float x, float z) = Mover.MoveTo(destinationX, destinationZ);
         Mover.Speed = speed;
-        Mover.TurnRate = ShipTurnRate;
         int heading = Mover.Heading;
-        int turn = Mover.TurnRate;
+        int turn = Mover.Turn;
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, destinationX, destinationZ, speed, 0, previous, heading, turn), $"({what})");
         ToOthers(ScenePackets.PlaceObject(ObjectId, x, Height, z, destinationX, destinationZ, speed, 0, previous, heading, turn), $"({Name} {what})");
     }
@@ -361,6 +563,21 @@ public sealed partial class ClientSession
             if (InWorld && !AtSea) SetProperty(name, value, visibleToOthers: true);
             else Properties[name] = value;
         }
+    }
+
+    /// <summary>/charmodel: the character pack OpenVCO clients draw this character with ("original" = the native look).</summary>
+    public void SetCharacterModel(string id)
+    {
+        string model = id.ToLowerInvariant() is "original" or "-" ? "" : id.ToLowerInvariant();
+        if (model.Length > 0 && !CharacterModels.ValidId(model))
+        {
+            SystemMessage("A model id is 1-32 letters, digits, '-' or '_'.");
+            return;
+        }
+        if (Character == null) return;
+        Character.CharModel = model;
+        if (PropertyTable.Has(CharacterModels.Property)) SetProperty(CharacterModels.Property, model, visibleToOthers: true);
+        Log.Info(Tag, $"{Name} model: {(model.Length > 0 ? model : "original")}");
     }
 
     public void SetProperty(string name, object value, bool visibleToOthers = false)
@@ -378,15 +595,18 @@ public sealed partial class ClientSession
         {
             ["Name"] = monster.Name,
             ["Model"] = monster.Model,
+            ["Photo"] = monster.Model,
+            ["SelectState"] = HostileSelectState,
             ["ActionSet"] = 0,
             ["CollideRadius"] = 0.5f,
-            ["HP"] = Context.World.Monster(monster).Hp,
+            ["HP"] = Context.World.Monster(monster, Copy).Hp,
             ["MaxHP"] = monster.Hp,
-            ["RatioHP"] = 100 * Context.World.Monster(monster).Hp / Math.Max(1, monster.Hp),
+            ["RatioHP"] = 100 * Context.World.Monster(monster, Copy).Hp / Math.Max(1, monster.Hp),
             ["RatioSP"] = 100,
             ["Level"] = monster.Level,
         }), note);
-        Send(ScenePackets.PlaceObject(monster.Id, Context.World.Monster(monster).X, monster.Y, Context.World.Monster(monster).Z), note);
+        MonsterState state = Context.World.Monster(monster, Copy);
+        Send(ScenePackets.PlaceObject(monster.Id, state.X, monster.Y, state.Z, orient: Context.World.HeadingOf(state)), note);
         Send(ScenePackets.ShowObject(monster.Id), note);
     }
 
@@ -397,6 +617,8 @@ public sealed partial class ClientSession
         {
             ["Name"] = npc.Name,
             ["Model"] = npc.Model,
+            ["Photo"] = npc.Model,
+            ["SelectState"] = NpcSelectState,
             ["ActionSet"] = 0,
             ["CollideRadius"] = 0.5f,
             ["HP"] = 100,
@@ -405,7 +627,7 @@ public sealed partial class ClientSession
             ["RatioSP"] = 100,
             ["Level"] = 1,
         }), $"(props {npc.Name})");
-        Send(ScenePackets.PlaceObject(npc.Id, npc.X, npc.Y, npc.Z), $"(place {npc.Name})");
+        Send(ScenePackets.PlaceObject(npc.Id, npc.X, npc.Y, npc.Z, orient: Math.Max(0, npc.Facing)), $"(place {npc.Name})");
         Send(ScenePackets.ShowObject(npc.Id), $"(show {npc.Name})");
     }
 
@@ -443,7 +665,7 @@ public sealed partial class ClientSession
             ["S/SailTex"] = Properties.Int("S/SailTex", 2900000),
             ["S/Flag"] = 0,
             ["S/RandSeed"] = 1,
-            ["S/FishNet"] = 0,
+            ["S/FishNet"] = FishingNetOut ? FishingNetShown : 0,
             ["S/ShipDamage"] = 0,
             ["S/Level"] = 0,
             ["S/MastFront"] = 2211101,

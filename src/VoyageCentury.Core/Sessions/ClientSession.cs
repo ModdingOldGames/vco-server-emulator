@@ -33,6 +33,9 @@ public sealed partial class ClientSession
 
     public bool Persistent { get; private set; }
 
+    /// <summary>A bot's session (BotDirector bots, provisioned playerbot accounts): bots never answer each other's chat.</summary>
+    public bool IsBot { get; set; }
+
     public string Name => Character.Name;
 
     public PropertyBag Properties { get; private set; } = [];
@@ -88,11 +91,21 @@ public sealed partial class ClientSession
     }
 
     public IEnumerable<ClientSession> Others()
-        => Context.World.Sessions.Where(other => other != this && other.Scene == Scene && other.InWorld).ToList();
+        => Context.World.Sessions.Where(other => other != this && other.Scene == Scene && other.Copy == Copy && other.InWorld).ToList();
+
+    /// <summary>Instance copy the player is in (InstanceDirectory); 0 = the shared world.</summary>
+    public int Copy { get; internal set; }
 
     public void ToOthers(byte[] body, string note)
     {
         foreach (ClientSession other in Others()) other.Send(body, note);
+    }
+
+    /// <summary>A hit on this session as the others see it: the attacker gets the number, bystanders only the effect
+    /// (damage numbers are shown to the players in the fight, not to everyone around).</summary>
+    public void ToOthersHit(byte[] number, byte[] plain, ClientSession? attacker, string note)
+    {
+        foreach (ClientSession other in Others()) other.Send(other == attacker ? number : plain, note);
     }
 
     public void SystemMessage(string text, SystemMessageKind kind = SystemMessageKind.Information)
@@ -100,7 +113,10 @@ public sealed partial class ClientSession
 
     public void Save()
     {
-        if (Persistent) Context.Accounts.Save();
+        if (!Persistent) return;
+        SnapshotPosition();
+        StoreBuffs();
+        Context.Accounts.Save();
     }
 
     private void Close()
@@ -109,10 +125,8 @@ public sealed partial class ClientSession
         {
             LeaveWorldSocial();
             LeaveWorldGuild();
+            SnapshotPosition();
             LeaveScene();
-            (float x, float z) = Mover!.Now();
-            Character.Position = [MathF.Round(x, 2), MathF.Round(Height, 2), MathF.Round(z, 2)];
-            Character.Scene = Scene;
             Save();
             Log.Info(Tag, $"{Name} left the world");
             Mover = null;

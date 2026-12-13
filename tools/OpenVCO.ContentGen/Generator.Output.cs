@@ -1,0 +1,152 @@
+using System.Text.RegularExpressions;
+using OpenVCO.Formats.Ini;
+
+namespace OpenVCO.ContentGen;
+
+public sealed partial class Generator
+{
+    private static GeneratedHeader Header(params string[] sources) => new() { Sources = sources.ToList() };
+
+    private void WriteAll()
+    {
+        Directory.CreateDirectory(_output);
+        string Out(string name) => Path.Combine(_output, name);
+
+        Json.Write(Out("scenes.json"), new
+        {
+            Header = Header("resource/ini/scenes/<id>.ini (flags, premodel list, walk_patch GM)", "resource/ini/window/map/<id>.ini (name, frame, marks)",
+                "resource/UI/lang/china/mapped/namelist.idres (English names)", "resource/ini/window/switchscene.ini [selectpic]"),
+            Scenes = _scenes.Values.OrderBy(s => s.Id),
+        });
+        Json.Write(Out("scenelinks.json"), new
+        {
+            Header = Header("map marks (exits, buildings, world-map ports)", "scene kinds", "Curated.cs exit tables", "see Evidence per link"),
+            UseRange = 6f,
+            Links = _links.OrderBy(l => l.Id),
+        });
+        Json.Write(Out("npcs.json"), new
+        {
+            Header = Header("map marks naming services", "hand-made data/game/npcs.json (models, option texts, Athens shops)", "data/game/fan/gamefaqs-vken85.json (shop lists)",
+                "data/game/fan/fandom-trade-goods.json (trader goods when the FAQ has none)"),
+            Npcs = _npcs.OrderBy(n => n.Id),
+        });
+        Json.Write(Out("monsters.json"), new
+        {
+            Header = Header("resource/ini/objects/33*.ini (creature models, names)", "scene INI premodel lists (spawn hints)", "data/game/fan/gamefaqs-vken85.json (enemies by port)",
+                "Curated.cs (names, models, instance populations, level bands)"),
+            Creatures = _creatures.Values,
+            Spawns = _monsters.OrderBy(m => m.Id),
+        });
+        // Buffs first: an article a journal step registered as a quest article but that carries a buff becomes the buff's consumable.
+        WriteBuffs(Out("buffs.json"));
+        Json.Write(Out("items.json"), new
+        {
+            Header = Header("resource/ini/window/buyview.ini (trade goods, bale icons)", "data/game/fan/gamefaqs-vken85.json (prices)", "data/game/fan/fandom-trade-goods.json (levels)"),
+            Goods = _goods,
+            ItemProps = _itemProps,
+            ItemPropsResearch = _researchProps,
+            Sources = _goodsSources,
+        });
+        Json.Write(Out("strings.json"), new
+        {
+            Header = Header("resource/UI/lang/china/mapped/namelist.idres", "server-only quest articles (Generator.Journal070Objectives.cs ServerArticles)"),
+            Strings = Merged(new SortedDictionary<string, string>(_client.Names, StringComparer.Ordinal), _extraStrings),
+        });
+        WriteCatalogs(Out);
+        WriteGameplay(Out);
+        WriteResearch070(Out);
+
+        var counts = new SortedDictionary<string, int>
+        {
+            ["Scenes"] = _scenes.Count,
+            ["ScenesByKind.city"] = _scenes.Values.Count(s => s.Kind == "city"),
+            ["ScenesByKind.dock"] = _scenes.Values.Count(s => s.Kind == "dock"),
+            ["ScenesByKind.offshore"] = _scenes.Values.Count(s => s.Kind == "offshore"),
+            ["ScenesByKind.suburb"] = _scenes.Values.Count(s => s.Kind == "suburb"),
+            ["ScenesByKind.island"] = _scenes.Values.Count(s => s.Kind == "island"),
+            ["ScenesByKind.interior"] = _scenes.Values.Count(s => s.Kind == "interior"),
+            ["ScenesByKind.instance"] = _scenes.Values.Count(s => s.Kind == "instance"),
+            ["ScenesByKind.ocean"] = _scenes.Values.Count(s => s.Kind == "ocean"),
+            ["Marks"] = _scenes.Values.Sum(s => s.Marks.Count),
+            ["Links"] = _links.Count,
+            ["Links.fallback"] = _links.Count(l => l.Evidence.StartsWith("fallback")),
+            ["Links.reverse"] = _links.Count(l => l.Evidence.StartsWith("reverse")),
+            ["Npcs"] = _npcs.Count,
+            ["Npcs.shops"] = _npcs.Count(n => n.Shop != null),
+            ["Creatures"] = _creatures.Count,
+            ["MonsterSpawns"] = _monsters.Count,
+            ["MonsterScenes"] = _monsters.Select(m => m.Scene).Distinct().Count(),
+            ["TradeGoods.new"] = _goods.Count,
+            ["ItemProps.new"] = _itemProps.Count,
+            ["Strings"] = _client.Names.Count,
+            ["Recipes"] = _recipes.Count,
+            ["LootTables"] = _lootTables.Count,
+            ["GatheringNodes"] = _nodes.Count,
+            ["MarketPorts"] = _ports.Count,
+            ["Shipyards"] = _yards.Count,
+            ["Quests"] = _quests.Count,
+        };
+        Json.Write(Out("summary.json"), new { Header = Header("this run"), Counts = counts, Notes = _notes });
+        foreach ((string key, int value) in counts) Console.WriteLine($"{key,-28} {value}");
+        Console.WriteLine($"{_notes.Count} note(s) in summary.json");
+    }
+
+    private void WriteCatalogs(Func<string, string> Out)
+    {
+        // Quests: journal entries (Tasks.ini) and task titles (task.ini).
+        var journal = new List<object>();
+        IniFile tasks = _client.Ini("ini/window/Tasks.ini");
+        foreach (IniSection section in tasks.Sections.Skip(1))
+        {
+            if (!int.TryParse(section.Name, out int id)) continue;
+            journal.Add(new { Id = id, Category = Clean(section.Get("Category")), Caption = Clean(section.Get("Caption")), Demand = Clean(section.Get("Context")), Summary = Clean(section.Get("Summary")) });
+        }
+        var titles = new SortedDictionary<int, string>();
+        string placeholder = "$" + "{";
+        foreach (IniEntry entry in _client.Ini("ini/window/task.ini").Global.Entries)
+            if (int.TryParse(entry.Key, out int id) && entry.Value is { Length: > 0 and < 90 } value && !value.Contains(placeholder)) titles[id] = Clean(value);
+        Json.Write(Out("catalog-quests.json"), new { Header = Header("resource/ini/window/Tasks.ini", "resource/ini/window/task.ini (short titles only)"), Journal = journal, Titles = titles });
+
+        // Recipes: makingitem.ini requirement lines per craftable item.
+        var recipes = new List<object>();
+        foreach (IniSection section in _client.Ini("ini/window/makingitem.ini").Sections)
+        {
+            if (!section.Name.StartsWith("IDName", StringComparison.OrdinalIgnoreCase)) continue;
+            int count = section.GetInt("attribR_count", 0);
+            var requirements = Enumerable.Range(1, count).Select(i => Clean(section.Get("attribR" + i))).Where(s => s.Length > 0).ToList();
+            recipes.Add(new { Item = section.Name, Name = _client.Name(section.Name), Requirements = requirements });
+        }
+        Json.Write(Out("catalog-recipes.json"), new { Header = Header("resource/ini/window/makingitem.ini"), Recipes = recipes });
+
+        // Skills: the skill window's list (keys) with English names where the string table has them.
+        var skills = new List<object>();
+        foreach (IniSection section in _client.Ini("ini/window/skill.ini").Sections)
+            foreach (IniEntry entry in section.Entries)
+                if (int.TryParse(entry.Key, out int slot) && entry.Value is { Length: > 0 } key)
+                    skills.Add(new { Group = section.Name, Slot = slot, Key = key.Trim(), Name = _client.Name(key) });
+        Json.Write(Out("catalog-skills.json"), new { Header = Header("resource/ini/window/skill.ini"), Skills = skills });
+
+        // Ships: hull models with size and speeds.
+        var ships = new List<object>();
+        foreach (IniSection section in _client.Ini("ini/shipinfo.ini").Sections.Skip(1))
+        {
+            if (!int.TryParse(section.Name, out int model)) continue;
+            string? nameKey = _client.Exists($"ini/objects/{model}.ini") ? _client.Ini($"ini/objects/{model}.ini").Global.Get("MODELNAME")?.Trim() : null;
+            ships.Add(new { Model = model, Name = _client.Name(nameKey), NameKey = nameKey, Size = section.GetFloat("ShipSize"), SpeedMax = section.GetFloat("speedmax"), FishNet = section.GetInt("FishNet") });
+        }
+        Json.Write(Out("catalog-ships.json"), new { Header = Header("resource/ini/shipinfo.ini", "resource/ini/objects/<model>.ini MODELNAME"), Ships = ships });
+
+        // Items: trade goods (bales).
+        var bales = _bales.Values.OrderBy(b => b.Key).Select(b => new { b.Key, Name = _client.Name(b.Key), BaleIcon = b.Icon, Photo = b.Icon - 10000, InServer = HandHasGoods(b.Key) }).ToList();
+        Json.Write(Out("catalog-items.json"), new { Header = Header("resource/ini/window/buyview.ini"), TradeGoods = bales });
+        WriteTooltips(Out("catalog-tooltips.json"));
+    }
+
+    private static SortedDictionary<string, string> Merged(SortedDictionary<string, string> names, IDictionary<string, string> extra)
+    {
+        foreach ((string key, string name) in extra) names.TryAdd(key, name);
+        return names;
+    }
+
+    private static string Clean(string? text) => Regex.Replace(ClientData.Text(text), @"\\1c\d+#", "").Trim();
+}

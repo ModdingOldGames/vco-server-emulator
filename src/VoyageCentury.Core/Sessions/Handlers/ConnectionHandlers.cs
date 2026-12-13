@@ -22,7 +22,17 @@ public sealed class LoginHandshakeHandler : IMessageHandler
     public ClientMsg Id => ClientMsg.HandshakeReply;
 
     public void Handle(ClientSession session, PacketReader reader)
-        => session.Send(LoginPackets.VerifyPicture(), "(verification picture)");
+    {
+        session.HandshakeReplied = true;
+        // 0.70 logs in before it answers the handshake and has no verification step: a picture sent after its
+        // character list leaves it on a black screen (docs/protocol.md "0.70 differences").
+        if (session.Account.Length > 0)
+        {
+            Log.Info(session.Tag, "Handshake reply after login (0.70 order): no verification picture");
+            return;
+        }
+        session.Send(LoginPackets.VerifyPicture(), "(verification picture)");
+    }
 }
 
 public sealed class SilentHandler : IMessageHandler

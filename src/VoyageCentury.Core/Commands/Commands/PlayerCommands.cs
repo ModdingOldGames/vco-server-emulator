@@ -12,7 +12,11 @@ public sealed class SocialCommands : ITextCommand
     {
         if (words.Length < 2) return false;
         SortedSet<string> names = words[0].Contains("Friend") ? session.Character.Friends : session.Character.Blacklist;
-        if (words[0].StartsWith("Add", StringComparison.Ordinal)) names.Add(words[1]);
+        if (words[0].StartsWith("Add", StringComparison.Ordinal))
+        {
+            names.Add(words[1]);
+            if (words[0] == "AddFriend") VoyageCentury.Core.Population.BotPopulation.Find(session.Context)?.Befriend(words[1]);
+        }
         else names.Remove(words[1]);
         session.Save();
         session.SendSocialTables();
@@ -51,10 +55,12 @@ public sealed class DoActionCommand : ITextCommand
 
     public bool Execute(ClientSession session, string[] words)
     {
-        if (words.Length != 2) return false;
-        int action = session.Context.Data.Actions.IndexOf(words[1]);
-        if (action >= 0) session.PlayAction(action, "(emote)");
-        Log.Debug(session.Tag, $"{session.Name} emote {words[1]}");
+        if (words.Length is not (2 or 3)) return false;
+        int action = session.Context.Data.Actions.Resolve(words[1]);
+        // "DoAction <code> <ms>" (QA, "/cmd DoAction 302 3000"): the timed form, 0x30 TimedAction
+        if (action >= 0 && words.Length == 3 && int.TryParse(words[2], out int milliseconds)) session.PlayTimedAction(action, milliseconds, "(timed emote)");
+        else if (action >= 0) session.PlayAction(action, "(emote)");
+        Log.Debug(session.Tag, $"{session.Name} emote {words[1]} (action {action})");
         return true;
     }
 }
@@ -165,7 +171,7 @@ public sealed class UnlayCommand : ITextCommand
     public IEnumerable<string> Names => ["Unlay"];
 
     public bool Execute(ClientSession session, string[] words)
-        => words.Length == 2 && int.TryParse(words[1], out int slot) && session.MoveGear(Protocol.ViewId.Equipped, slot);
+        => words.Length == 2 && int.TryParse(words[1], out int slot) && session.MoveGear(ViewId.Equipped, slot);
 }
 
 public sealed class ChannelChatCommand : ITextCommand
@@ -191,15 +197,15 @@ public sealed class ChannelChatCommand : ITextCommand
                 session.SystemMessage($"{words[1]} is not online.");
                 return true;
             }
-            receiver.SystemMessage($"[Whisper] {session.Name}: {whisper}", Protocol.SystemMessageKind.Prompt);
-            session.SystemMessage($"[Whisper to {receiver.Name}] {whisper}", Protocol.SystemMessageKind.Prompt);
+            receiver.SystemMessage($"[Whisper] {session.Name}: {whisper}", SystemMessageKind.Prompt);
+            session.SystemMessage($"[Whisper to {receiver.Name}] {whisper}", SystemMessageKind.Prompt);
             Log.Info(session.Tag, $"{session.Name} whispers to {receiver.Name}: {whisper}");
             return true;
         }
         string text = string.Join(' ', words.Skip(1));
         string line = $"[{Channels[words[0]]}] {session.Name}: {text}";
         foreach (ClientSession other in session.Context.World.Sessions.ToList())
-            other.SystemMessage(line, Protocol.SystemMessageKind.Prompt);
+            other.SystemMessage(line, SystemMessageKind.Prompt);
         Log.Info(session.Tag, $"{session.Name} on {words[0]}: {text}");
         return true;
     }
@@ -226,6 +232,8 @@ public sealed class MotionCommands : ITextCommand
                 session.StopAt(x, z);
                 return true;
             case "3DCS":
+                // The client's combat target (named by 3DCO) left the scene.
+                session.StopAutoAttack();
                 return true;
             default:
                 return false;
@@ -241,35 +249,51 @@ public sealed class TakeUpCommand : ITextCommand
     {
         if (words.Length != 4 || !int.TryParse(words[1], out int view) || !int.TryParse(words[2], out int index)
             || !int.TryParse(words[3], out int count)) return false;
-        if (view == Protocol.ViewId.Warehouse)
+        if (view == ViewId.Warehouse)
         {
             session.WarehouseTake(index, count);
             return true;
         }
-        if (view != Protocol.ViewId.BagItems || !session.Items.TryGetValue(index, out Persistence.ItemStack? item)) return true;
+        if (view != ViewId.BagItems || !session.Items.TryGetValue(index, out Persistence.ItemStack? item)) return true;
         Persistence.ItemStack taken = item.Clone();
         taken.Amount = Math.Clamp(count, 1, item.Amount);
-        session.SetHand(taken);
+        session.SetHand(taken, ViewId.BagItems, index);
         return true;
     }
 }
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["Search", "GoHome", "AutoDrive"];
+    public IEnumerable<string> Names => ["Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
 
     public bool Execute(ClientSession session, string[] words)
     {
         switch (words[0])
         {
+            case "Gather":
+                if (!session.TryGather()) session.SystemMessage("There is nothing to gather here. Look for a mining, timber-felling or agricultural district.");
+                return true;
             case "Search":
-                session.PlayAction(session.Context.Data.Actions.IndexOf("216") is >= 0 and int emote ? emote : 0, "(search)");
+            case "scan":
+                // "scan": the On Land magnifier (window fun.ini fun20 "Left-click to search for treasures"); the client has no
+                // handler of its own for it [RE]. Searching works the district the player stands in, else searches around.
+                if (session.TryGather()) return true;
+                // with a treasure map: the land Explore skill (ClientSession.Treasure)
+                if (session.TreasureExplore(always: false)) return true;
+                // ActGroup 315 "search" (search0, search9 ...), not 216 (wave0_1)
+                session.PlayAction(session.Context.Data.Actions.IndexOf("315") is >= 0 and int search ? search : 0, "(search)");
                 session.SystemMessage("You search the area but find nothing.");
                 return true;
             case "GoHome":
+                // 0.70 "Teleport Back" after a sinking: the respawn in the last port (not the start city).
+                if (session.TeleportBackAfterSinking()) return true;
                 if (session.SceneLocked()) return true;
                 session.ForceLand = false;
                 session.Travel(session.Context.Settings.World.StartScene);
+                return true;
+            case "AskSit":
+                // The On Land "Rest" icon (window/fun.ini fun12); audit 3 logged it as MISSING.
+                session.AskSit();
                 return true;
             case "AutoDrive":
                 session.SetProperty("AutoDrive", words.Length > 1 && words[1] == "1" ? 1 : 0);
@@ -286,6 +310,12 @@ public sealed class SlashCommands
     {
         switch (words[0])
         {
+            case "/prologue":
+                session.StartPrologue();
+                break;
+            case "/charmodel" when words.Length == 2:
+                session.SetCharacterModel(words[1]);
+                break;
             case "/talk" when words.Length == 2 && int.TryParse(words[1], out int npcId)
                 && session.Context.Data.Npcs.TryGetValue(npcId, out Data.NpcDefinition? npc):
                 session.OnNpcTalked(npc.Id);
@@ -293,12 +323,14 @@ public sealed class SlashCommands
                 break;
             case "/opt" when words.Length >= 2 && int.TryParse(words[1], out int option):
                 session.ChooseOption(words.Length > 2 && int.TryParse(words[2], out int optionTarget) ? optionTarget : session.TalkingTo,
-                    (Protocol.DialogueAction)option);
+                    (DialogueAction)option);
                 break;
-            case "/tp" when words.Length == 3
+            case "/tp" when words.Length is 3 or 4
                 && float.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float tpX)
                 && float.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float tpZ):
                 session.TeleportTo(tpX, tpZ);
+                // "/tp x z hold": a ship put down inside a sea exit stays (held like an arrival point) until it sails out.
+                if (words.Length == 4 && words[3] == "hold") session.HoldSeaExits();
                 break;
             case "/cmd" when words.Length >= 2:
                 if (!router.Execute(session, words[1..])) session.SystemMessage("not handled: " + string.Join(' ', words[1..]));
@@ -309,10 +341,12 @@ public sealed class SlashCommands
                 else
                 {
                     puppet.ExchangeTargetId = session.ObjectId;
-                    if (!router.Execute(puppet, words[2..]))
+                    // "/as Marco /buff AT1 600": a slash command runs as the puppet (QA: buffed second players, etc.)
+                    if (words[2].StartsWith('/') && words[2] != "/as") Execute(puppet, words[2..], router);
+                    else if (!router.Execute(puppet, words[2..]))
                     {
                         string line = string.Join(' ', words[2..]);
-                        puppet.Send(Protocol.Packets.ChatPackets.Chat(Protocol.ProtocolConstants.SelfObjectId, line), "(puppet chat)");
+                        puppet.Send(Protocol.Packets.ChatPackets.Chat(ProtocolConstants.SelfObjectId, line), "(puppet chat)");
                         puppet.ToOthers(Protocol.Packets.ChatPackets.Chat(puppet.ObjectId, line), "(puppet chat)");
                     }
                 }
@@ -332,18 +366,119 @@ public sealed class SlashCommands
                     session.SystemMessage($"no such scene {scene}");
                     return;
                 }
-                session.ForceLand = words[0] != "/ship";
+                // The 0.70 Sea Battle Arena has no ground to stand on: always arrive there with a ship.
+                session.ForceLand = words[0] != "/ship" && scene != ArenaDirectory.SeaArena;
                 session.Travel(scene);
                 break;
             case "/sail" or "/land":
                 session.SailOff();
                 break;
+            case "/pk":
+                session.SetPk(words.Length > 1 ? words[1] == "on" || words[1] == "1" : !session.PkEnabled);
+                break;
+            case "/duel" when words.Length == 2:
+                session.RequestDuel(words[1]);
+                break;
+            case "/bounty" when words.Length == 3 && int.TryParse(words[2], out int bounty):
+                session.OfferBounty(words[1], bounty);
+                break;
+            case "/pvp":
+                session.ReportPvpStatus();
+                break;
+            case "/guildwar" or "/siege" or "/sieges" or "/siegestart":
+            {
+                string verb = words[0] switch { "/guildwar" => "GuildWar", "/siege" => "SiegeDeclare", "/sieges" => "SiegeInfo", _ => "SiegeStart" };
+                if (!router.Execute(session, [verb, .. words[1..]])) session.SystemMessage("usage: /guildwar <guild>, /siege <port>, /sieges, /siegestart <port>");
+                break;
+            }
+            case "/notoriety" when words.Length == 2 && int.TryParse(words[1], out int notoriety) && notoriety >= 0:
+                session.Character.Notoriety = notoriety;
+                session.SetProperty("Notoriety", notoriety, visibleToOthers: true);
+                session.Save();
+                break;
+            case "/give" when words.Length >= 2:
+                session.GiveItem(words[1], words.Length > 2 && int.TryParse(words[2], out int giveAmount) ? giveAmount : 1);
+                break;
+            case "/release":
+                session.Release("A pardon arrives: you are free.");
+                break;
+            case "/explore":
+                session.Explore(words.Length > 1 && int.TryParse(words[1], out int sailors) ? sailors : 0);
+                break;
+            case "/authenticate":
+                session.Authenticate();
+                break;
             case "/where":
                 (float x, float z) = session.Mover!.Now();
                 session.SystemMessage($"scene {session.Scene} at {x:F1}, {z:F1}");
                 break;
+            case "/exp" when words.Length == 2 && int.TryParse(words[1], out int fightExperience) && fightExperience > 0:
+            {
+                // AUDIT 60: "/exp 60" printed the help. One number goes to the skill of the weapon in hand.
+                string skill = session.FightingSkill();
+                session.GainSkillExperience(skill, fightExperience);
+                session.SystemMessage($"+{fightExperience} experience to {skill} (level {session.SkillLevel(skill)}).");
+                break;
+            }
             case "/exp" when words.Length == 3 && int.TryParse(words[2], out int experience) && experience > 0:
-                session.GainSkillExperience(words[1], experience);
+            {
+                string skill = SkillKey(session, words[1]);
+                if (session.SkillLevel(skill) <= 0)
+                {
+                    session.SystemMessage($"no skill {skill} (use a key like SKILL_SWORD)");
+                    break;
+                }
+                session.GainSkillExperience(skill, experience);
+                session.SystemMessage($"+{experience} experience to {skill} (level {session.SkillLevel(skill)}).");
+                break;
+            }
+            case "/skill" when words.Length is 2 or 3:
+            {
+                // GM: learn / set a skill without tutor or price (QA: weapon stances and their cursors, gathering tools).
+                string skill = SkillKey(session, words[1]);
+                int skillLevel = words.Length == 3 && int.TryParse(words[2], out int parsedLevel) ? parsedLevel : Math.Max(1, session.SkillLevel(skill));
+                if (session.Context.Data.Creation.Skills.IndexOf(skill) < 0 && ClientSession.LessonCatalog.All(lesson => lesson.Key != skill))
+                {
+                    session.SystemMessage($"no skill {skill} (e.g. SKILL_SWORD, SKILL_SHOT, SKILL_MINING)");
+                    break;
+                }
+                // Past the phase-one cap the skill is promoted first (phase two, as the tutor's promotion), e.g. level 100 for
+                // the Honor Arena cups.
+                if (skillLevel > session.SkillCap(skill) && !session.Character.AdvancedSkills.Contains(skill)) session.Character.AdvancedSkills.Add(skill);
+                session.GrantSkill(skill, Math.Clamp(skillLevel, 1, Math.Max(1, session.SkillCap(skill))));
+                session.Save();
+                session.SendSkillState();
+                session.RefreshStats();
+                session.RefreshActionSet();
+                session.SystemMessage($"{skill} is now level {session.SkillLevel(skill)}.");
+                break;
+            }
+            case "/stunt" when words.Length is 2 or 3 && words[1].StartsWith("US_", StringComparison.OrdinalIgnoreCase):
+                // GM: learn a special skill (QA: Ramming / Grappling without the Sea Battle grind)
+                session.GmStunt(words[1].ToUpperInvariant(), words.Length == 3 && int.TryParse(words[2], out int stuntLevel) ? stuntLevel : 1);
+                break;
+            case "/shiparm" when words.Length == 2:
+                // GM: fit a ram or grappling hook (item id) at sea or in port, no shipyard (QA: ram charge, grapple)
+                session.GmFitShipArm(words[1]);
+                break;
+            case "/buff" when words.Length >= 2:
+                if (words[1] == "off" && words.Length == 3) session.SystemMessage(session.RemoveBuff(words[2]) ? $"{words[2]} removed" : $"no buff {words[2]}");
+                else if (words[1] == "list") session.SystemMessage("buffs: " + string.Join(", ", session.BuffKeys.Select(k => $"{k} {session.BuffSecondsLeft(k)}s")));
+                else if (!session.ApplyBuff(words[1], words.Length > 2 && int.TryParse(words[2], out int buffSeconds) ? buffSeconds : 0, "GM"))
+                    session.SystemMessage($"no buff {words[1]} (Buffs.ini key, e.g. AT1, BF0511, ZhongDu1)");
+                break;
+            case "/guildlevel" when words.Length == 2 && int.TryParse(words[1], out int guildLevel) && guildLevel is >= 1 and <= 10:
+                // GM: skip the guild grind (playthroughs: colony founding needs a level-5 guild)
+                if (session.Guild is not { } ownGuild) { session.SystemMessage("You are not in a guild."); break; }
+                ownGuild.Level = guildLevel;
+                GuildDirectory.RefreshLater(session, 100);
+                session.SystemMessage($"{ownGuild.Name} is now a level-{guildLevel} guild.");
+                break;
+            case "/questdone" when words.Length == 2 && int.TryParse(words[1], out int doneQuest):
+                // GM: mark a quest done (journal prerequisites such as the colony line 145-150)
+                if (!session.Character.CompletedQuests.Any(q => q.Id == doneQuest))
+                    session.Character.CompletedQuests.Add(new Persistence.QuestProgress { Id = doneQuest });
+                session.SystemMessage($"quest {doneQuest} marked done.");
                 break;
             case "/rep" when words.Length == 2 && int.TryParse(words[1], out int reputation) && reputation > 0:
                 session.GainReputation(reputation);
@@ -354,18 +489,108 @@ public sealed class SlashCommands
                 else session.SetProperty(words[1], value, visibleToOthers: true);
                 break;
             case "/script" when words.Length >= 2:
-                session.Send(Protocol.Packets.ChatPackets.Script(Protocol.ProtocolConstants.SelfObjectId,
+                session.Send(Protocol.Packets.ChatPackets.Script(ProtocolConstants.SelfObjectId,
                     string.Join(' ', words.Skip(1)).Replace("\\n", "\n")), "(script test)");
                 break;
-            case "/who":
-                session.SystemMessage("Online: " + string.Join(", ", session.Context.World.Sessions.Select(other => other.Name)));
+            case "/storm":
+                // GM: /storm (gather one ahead) | /storm now (caught at once) | /storm off
+                if (!session.OnOcean) { session.SystemMessage("Storms happen on the high seas (world map) only."); break; }
+                if (words.Length > 1 && words[1] == "off") session.EndStorm("storm off");
+                else if (words.Length > 1 && words[1] == "now") session.CatchInStorm();
+                else session.GatherStormAhead();
                 break;
+            case "/weather" when words.Length >= 2:
+                if (words[1] == "off")
+                {
+                    session.WeatherOverride = null;
+                    session.WindLevelOverride = null;
+                    session.HourOverride = null;
+                }
+                else
+                {
+                    if (int.TryParse(words[1], out int weatherType)) session.WeatherOverride = weatherType;
+                    if (words.Length > 2 && float.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float wind))
+                        session.WindLevelOverride = wind;
+                    if (words.Length > 3 && int.TryParse(words[3], out int weatherHour)) session.HourOverride = Math.Clamp(weatherHour, 0, 23);
+                }
+                session.SendSceneState(session.Context.World.Time);
+                session.SystemMessage($"weather {session.WeatherOverride?.ToString() ?? "world"}, wind {session.WindLevelOverride?.ToString(CultureInfo.InvariantCulture) ?? "1"}, hour {session.HourOverride?.ToString() ?? "clock"}");
+                break;
+            case "/who":
+            {
+                // Sessions, then the population's characters that are online without one (abstract tier, docs/bots.md).
+                List<string> online = session.Context.World.Sessions.Select(other => other.Name)
+                    .Concat(VoyageCentury.Core.Population.BotPopulation.Find(session.Context)?.OnlineAbstractNames() ?? []).Distinct().ToList();
+                session.SystemMessage("Online: " + string.Join(", ", online.Take(12)));
+                for (int shown = 12; shown < online.Count; shown += 12) session.SystemMessage(string.Join(", ", online.Skip(shown).Take(12)));
+                if (online.Count > 12) session.SystemMessage($"{online.Count} online.");
+                break;
+            }
             case "/heal":
+                // QA: full HP and SP (SP so special skills can be tried one after another)
                 session.SetHp(session.MaxHp);
+                session.SetSp(session.MaxSp);
+                break;
+            case "/growcrops":
+            {
+                // GM: move the own plants on (default: a third of the growing time, one growth stage)
+                int seconds = words.Length == 2 && int.TryParse(words[1], out int grow) ? grow : FarmDirectory.GrowSeconds / 3 + 1;
+                int moved = FarmDirectory.Of(session.Context).Advance(session.Name, seconds);
+                session.SystemMessage($"{moved} plant(s) grew {seconds} s.");
+                break;
+            }
+            case "/devstate" when words.Length >= 2:
+            {
+                var state = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string word in words.Skip(1))
+                {
+                    int eq = word.IndexOf('=');
+                    if (eq > 0) state[word[..eq]] = word[(eq + 1)..];
+                }
+                session.SystemMessage(session.DevState(state));
+                break;
+            }
+            case "/helm" when words.Length == 2 && (words[1] == "arcs" || words[1] == "straight"):
+                // QA: ship manoeuvres (arcs at the rate of turn, way gathered and lost) or the old straight legs
+                session.ShipManoeuvres = words[1] == "arcs";
+                session.SystemMessage($"Helm: {(session.ShipManoeuvres ? "manoeuvres (arcs)" : "straight legs")}, rate of turn {session.ManoeuvreSettings().TurnRate} (tenths/s), speed {session.ShipSpeed:F1}.");
+                break;
+            case "/event" when words.Length >= 2:
+            {
+                // GM: 2008-2009 events out of season: /event force <key>, /event off <key>, /event clear (calendar), /event list
+                EventDirectory events = EventDirectory.Of(session.Context);
+                string sub = words[1].ToLowerInvariant();
+                session.SystemMessage(sub switch
+                {
+                    "force" or "on" when words.Length >= 3 => events.Force(string.Join(' ', words.Skip(2)), true),
+                    "off" or "stop" when words.Length >= 3 => events.Force(string.Join(' ', words.Skip(2)), false),
+                    "clear" or "calendar" => events.Calendar(),
+                    _ => "events: " + string.Join(", ", session.Context.Data.Events.Events.Select(e => $"{e.Key}{(events.Active(e) ? " (on)" : "")}")) + "; /event force|off <key>, /event clear",
+                });
+                break;
+            }
+            case "/roman" when words.Length == 2:
+                // GM: the Roman Arena outside its Friday-Sunday 20:00-22:00 window
+                session.SystemMessage(words[1].Equals("close", StringComparison.OrdinalIgnoreCase) ? ArenaDirectory.Of(session.Context).CloseRoman() : ArenaDirectory.Of(session.Context).OpenRoman(true));
+                break;
+            case "/fleetbattle" when words.Length == 2:
+                // GM: the Oslo Fleet Contention now (start), its end (stop) or the standings (status)
+                session.SystemMessage(words[1].ToLowerInvariant() switch
+                {
+                    "start" => FleetBattleDirectory.Of(session.Context).Start(true),
+                    "stop" => FleetBattleDirectory.Of(session.Context).Stop(),
+                    _ => FleetBattleDirectory.Of(session.Context).Status(),
+                });
+                break;
+            case "/hull" when words.Length == 2 && int.TryParse(words[1], out int hullPoints):
+                // QA: the ship's hull; 0 at sea sinks her through the normal sinking path (Dead, flotsam, respawn)
+                if (hullPoints <= 0 && session.AtSea && !session.SeaSunk) session.SinkByGm();
+                else session.SetShipHull(Math.Clamp(hullPoints, 1, session.ShipHullMax));
                 break;
             case "/money" when words.Length == 2 && int.TryParse(words[1], out int amount) && amount >= 0:
                 session.SetMoney(amount);
                 session.Save();
+                session.SystemMessage($"Silver set to {amount}.");
                 break;
             case "/points" when words.Length == 2 && int.TryParse(words[1], out int points) && points >= 0:
                 session.Character.GamePoints = points;
@@ -373,8 +598,29 @@ public sealed class SlashCommands
                 session.SystemMessage($"Remaining Point: {points}");
                 break;
             default:
-                session.SystemMessage("commands: /go <scene id>, /ship <scene id>, /sail, /land, /where, /who, /talk <npc id>, /opt <n>, /tp <x> <z>, /cmd <command>, /as <player> <command>, /bring <player>, /script <text>, /prop <name> <value>, /heal, /exp <amount>, /money <amount>, /points <amount>");
+                session.SystemMessage("commands: /go <scene id>, /ship <scene id>, /sail, /land, /where, /who, /talk <npc id>, /opt <n>, /tp <x> <z>, /cmd <command>, /as <player> <command>, /bring <player>, /script <text>, /prop <name> <value>, /weather <type|off> [wind] [hour], /heal, /hull <n> (0 at sea sinks), /helm arcs|straight, /devstate scene= pos=x,z sea= hour= weather= level= money= repair=, /exp [skill] <amount>, /money <amount>, /points <amount>, /buff <key> [seconds] | off <key> | list, /guildlevel <n>, /questdone <id>");
                 break;
         }
+    }
+
+    /// <summary>Weapon words QA reaches for that are no skill key: every gun (Short Gun to the Long-barrel Gun, musket
+    /// model 4001350) asks for SKILL_SHOT (itemprops NeedSkill).</summary>
+    private static readonly Dictionary<string, string> SkillAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["GUN"] = "SKILL_SHOT", ["GUNS"] = "SKILL_SHOT", ["LONGGUN"] = "SKILL_SHOT", ["MUSKET"] = "SKILL_SHOT",
+        ["RIFLE"] = "SKILL_SHOT", ["SHOOT"] = "SKILL_SHOT", ["SHOOTING"] = "SKILL_SHOT", ["FIST"] = "SKILL_HAND",
+        ["BLADE"] = "SKILL_FALCHION", ["SABRE"] = "SKILL_FALCHION",
+    };
+
+    /// <summary>The skill key of a /skill or /exp argument: "SKILL_SHOT", "shot", an alias above ("gun", "SKILL_MUSKET")
+    /// or the skill's display name ("Shooting").</summary>
+    private static string SkillKey(ClientSession session, string word)
+    {
+        string bare = word.StartsWith("SKILL_", StringComparison.OrdinalIgnoreCase) ? word[6..] : word;
+        string key = "SKILL_" + bare.ToUpperInvariant();
+        if (session.Context.Data.Creation.Skills.Contains(key) || ClientSession.LessonCatalog.Any(lesson => lesson.Key == key)) return key;
+        if (SkillAliases.TryGetValue(bare, out string? alias)) return alias;
+        return session.Context.Data.Creation.Skills.FirstOrDefault(skill => skill.Length > 0
+            && string.Equals(session.Context.Data.NameOf(skill), bare.Replace('_', ' '), StringComparison.OrdinalIgnoreCase)) ?? key;
     }
 }

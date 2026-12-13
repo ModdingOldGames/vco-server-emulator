@@ -1,0 +1,101 @@
+[
+  {
+    "system_name": "Captain Fleets (舰队系统)",
+    "subfeature": "Creation, Size, Ranks & Upkeep",
+    "client_ui_or_keys": "AskFleetMemberInfo / AskFleetModifyBulletin; ranks: 0 Member, 1 Vice Captain, 2 Captain/Handover",
+    "rules_quotas_and_numbers": "Created inside a Guild for 100,000 silver (becomes initial Fleet Fund). Max 20 members per fleet; max 10 fleets per guild (1 fleet unlocked per 20 guild member cap). Daily maintenance: 10,000 silver deducted at 20:00 every day.",
+    "rewards_fees_and_edge_cases": "If Fleet Fund cannot pay the 10,000 silver daily fee for 3 consecutive days, the fleet automatically disbands! Fleet Glory & Fund tracked per fleet.",
+    "source_url": "http://vc.woniu.com/jjzl/jd.html",
+    "source_date_or_version": "2008-05 v0.42 -> v0.70",
+    "confidence": "high",
+    "notes": "Exact numbers from official Snail Games Fleet system page."
+  },
+  {
+    "system_name": "Captain Fleets (舰队系统)",
+    "subfeature": "Oslo Fleet Contention Battle (舰队争夺战)",
+    "client_ui_or_keys": "Oslo NPC registration",
+    "rules_quotas_and_numbers": "Map contains 20 strategic bases: Devil Bases score 1 point per tick; Hades Bases score 5 points per tick.",
+    "rewards_fees_and_edge_cases": "Rewards Fleet Glory, Fleet Fund silver, and personal EXP/boxes.",
+    "source_url": "http://vc.woniu.com/jjzl/jd.html",
+    "source_date_or_version": "2009 v0.56-0.70",
+    "confidence": "high",
+    "notes": "Explains how Fleet Glory & Fleet Fund are earned."
+  },
+  {
+    "system_name": "Merchant Alliances (五大商会联盟)",
+    "subfeature": "5 Regional Commercial Alliances",
+    "client_ui_or_keys": "Alliance reputation & trade quests",
+    "rules_quotas_and_numbers": "5 Alliances: Mediterranean, North Sea, West Africa, Indian Ocean, East Asia.",
+    "rewards_fees_and_edge_cases": "Grants regional trade privileges, tax perks, and daily silk/spice convoy quests (e.g. EB030903 Kabulari in Quanzhou: 100,000 silver -> 20 boxes Delicate Silk).",
+    "source_url": "http://vc.woniu.com/5d/5d.htm",
+    "source_date_or_version": "2008-05 v0.42 -> v0.70",
+    "confidence": "high",
+    "notes": "Paired with EB030903 daily trade quest in 0.70 ebooktask.ini."
+  },
+  {
+    "system_name": "Auction / Consignment & Stall Search",
+    "subfeature": "Consignment House (dlgLeaveExchange) & World Stall Search",
+    "client_ui_or_keys": "dlgLeaveExchange.xml; StallPlayerScene; item view 33",
+    "rules_quotas_and_numbers": "In CN v0.70 (2009-09-17 yxtz.html change #1), item Consignment/Auction NPC was REMOVED and replaced by remote Stall Search + direct stall purchase; Point-Card consignment capped at 750 points max; player stall silver cap = 2,100,000,000.",
+    "rewards_fees_and_edge_cases": "0.70 English client still ships dlgLeaveExchange.xml UI; pre-removal consignment listing fee % was server-side (not stored in client INI).",
+    "source_url": "http://vc.woniu.com/hd/200909/yxtz.html",
+    "source_date_or_version": "2009-09-17 / v0.70",
+    "confidence": "high",
+    "notes": "Key historical finding explaining why dlgLeaveExchange was deprecated right at 0.70."
+  },
+  {
+    "system_name": "Sailor Bar (水手吧)",
+    "subfeature": "Tavern Quiz & 8-Lane Boat Race",
+    "client_ui_or_keys": "csGuessWinShip <lane 0-7> <points>; SHIP_NAME_1..8; DJ007052 Treasures from the Heaven",
+    "rules_quotas_and_numbers": "Quiz: requires Level >= 20, daily question quota (20/day in emulator, resets daily). Boat Race: 8 named boats (`SHIP_NAME_1..8`: The Swiftness, The Bravery, The Hurricane, The Siren, The Poseidon, The Shark, The Nautilus, The Brilliance); bet selector `(index+1)*20` = 20, 40, 60, 80, 100, 120, 140, 160, 180, 200 tokens of DJ007052 (`Treasures from the Heaven` / `宝从天降`).",
+    "rewards_fees_and_edge_cases": "Boats accelerate/decelerate randomly during race; winning lane pays odds multiplier in `Treasures from the Heaven` boxes (opened with DJ007103 Navigation Event Key or exchanged at NPC).",
+    "source_url": "http://vc.woniu.com/jjzl/slz.html",
+    "source_date_or_version": "2008-2009 / v0.43-0.70",
+    "confidence": "high",
+    "notes": "Boat names SHIP_NAME_1..8 and DJ007052 verified in 0.70 namelist.idres & suspend_goods.ini."
+  },
+  {
+    "system_name": "One-Key Outfits (一键换装)",
+    "subfeature": "Saved Equipment Presets",
+    "client_ui_or_keys": "One-key outfit bar (slots 1-5)",
+    "rules_quotas_and_numbers": "Stores up to 5 named/numbered equipment configurations (land melee, land gun, sea battle,voyage/trade, gathering) and swaps all equipped pieces in Inventory with 1 click.",
+    "rewards_fees_and_edge_cases": "Items must remain in character's bag; cannot swap while stunned/dead or if weapon skill cooldown blocks unequip.",
+    "source_url": "http://vc.woniu.com/jjzl/",
+    "source_date_or_version": "2009 v0.56-0.70",
+    "confidence": "high",
+    "notes": "Standard 5-preset wardrobe saver in 0.70."
+  },
+  {
+    "system_name": "Celebrity Lists (名人榜 / Rankings)",
+    "subfeature": "7 Global Leaderboard Categories",
+    "client_ui_or_keys": "lblNameRole / lblPowerRole",
+    "rules_quotas_and_numbers": "7 Categories: Personal Wealth, Land Combat, Sea Combat, Adventure/Discovery, Production/Crafting, Guild Strength (by Level then Fund), and Colony Prosperity. Refreshes once daily at 00:00 server time.",
+    "rewards_fees_and_edge_cases": "Rank #1 player displayed in top showcase slot (`lblNameRole` / `lblPowerRole`); top ranks receive prestige titles.",
+    "source_url": "http://vc.woniu.com/jjzl/mrb.html",
+    "source_date_or_version": "2009 v0.56-0.70",
+    "confidence": "high",
+    "notes": "Matches 0.70 leaderboard UI structure."
+  },
+  {
+    "system_name": "Buff System (856 Buffs)",
+    "subfeature": "Durations, Persistence & Stacking Rules",
+    "client_ui_or_keys": "ini/window/Buffs.ini (856 entries) + Buffs_suspend.ini (855 entries, 352 with explicit text duration)",
+    "rules_quotas_and_numbers": "352 buffs state exact duration in client text (e.g. 5s, 10s, 15s, 20s, 30s, 60s, 15m, 30m, 1h, 24h, 72h, 168h). Item Mall cards specify whether timer ticks online-only (e.g. Double EXP) or real-time online+offline (e.g. DJ007039 Christmas Pudding 1h). Same-line buffs overwrite weaker/older rank or fail to apply; distinct categories (food + mall card + route aura + weapon skill) stack.",
+    "rewards_fees_and_edge_cases": "Full 856-row table exported in secF_buffs_856_070.csv/.json.",
+    "source_url": "file:///<VCO-0.70-install>/voyage/resource/ini/window/suspend/data/Buffs_suspend.ini",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high",
+    "notes": "Replaces generic 300s fallback for 352+ documented buffs!"
+  },
+  {
+    "system_name": "2nd-Gen Pets & Pet Gear (二代宠物)",
+    "subfeature": "Pet Commands, Breeding/Growth, 114 Skills & Pet Gear",
+    "client_ui_or_keys": "Pet_Follow (0), Pet_Attack (1), Pet_Defend (2); AutoSkillLock; newpetskill* (114), petactive* (13), petpackage* (10), petmedicine* (5)",
+    "rules_quotas_and_numbers": "Pets have HP, MaxHP, Stamina/Health (fed via pet whistles/medicine), Savvy/Growth, 3 stances (0 Follow, 1 Attack, 2 Defend), 1 auto-cast skill lock (`AutoSkillLock`), passive stat auras for master, active attack/buff skills (`newpetskill`), and equippable Pet Gear/Packages (`petpackage`). Allowed in Seville Land Honor Arena.",
+    "rewards_fees_and_edge_cases": "Full English 0.70 pet items & 114 skills exported in secF_item_mall_and_pets_070.csv/.json.",
+    "source_url": "file:///<VCO-0.70-install>/voyage/resource/ini/window/suspend/data/suspend_goods.ini",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high",
+    "notes": "Confirms emulator dictate 0/1/2 & AutoSkillLock and adds all 142 pet item/skill tooltips!"
+  }
+]

@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Bots.Perception;
+using OpenVCO.Bots.Personas;
+using OpenVCO.Client.World;
+using OpenVCO.Protocol;
+
+namespace OpenVCO.Bots.Behaviours
+{
+    /// <summary>
+    /// Rebuilds the flagship one level at a shipwright, as a player does in the rebuild window (the server applies the same
+    /// rules to everyone, ClientSession.RebuildShip): in a port with a shipyard, now and then, it opens "Rebuild my ship",
+    /// picks the offer of its class (<see cref="ShipClasses"/>: traders merchant ships, sea fighters battle ships, explorers
+    /// adventure ships; Memory[<see cref="ClassKey"/>] when the population chose it), reads the requirement lines
+    /// (RebuildShipNeed) and, when only materials are missing and its silver covers them and the fee, buys what the yard sells
+    /// (level 1 timber and metal from the supply list, masts and helms on the item tab) and rebuilds. Anything else missing
+    /// (Voyage or the class's ship attribute too low, silver short, materials no yard sells, another port's yard) waits for
+    /// the next look: the bot saves, sails and fights on.
+    /// </summary>
+    public sealed class ShipRebuildBehaviour : ErrandBehaviour
+    {
+        /// <summary>Memory key of the ship class (int, ShipClasses) the bot rebuilds towards.</summary>
+        public const string ClassKey = "Ship.Class";
+
+        // ClientSession FleetOption: the fleet menu's "Rebuild my ship", "Buy dyes and shipbuilding materials", first supply
+        private const int RebuildOption = 243, SuppliesOption = 245;
+        // ClientSession ShipyardOption.Buy: the shipyard window (cannons, the item tab with masts and helms, ammunition, ships)
+        private const int YardShopOption = 120;
+        /// <summary>The rebuild offers (SeaPackets.RebuildView).</summary>
+        public const int RebuildView = 28;
+
+        private enum Stage { Open, Query, Needs, Supplies, Parts, Rebuild, Result }
+
+        private readonly string _persona;
+        private Stage _stage;
+        private int _offer;
+        private double _sentAt, _nextLook = double.NegativeInfinity;
+        private int _rounds;
+        private readonly List<(string Name, string Key, int Count)> _shopping = new List<(string, string, int)>();
+
+        public ShipRebuildBehaviour(string persona = "") => _persona = persona;
+
+        /// <summary>Seconds between two looks at the rebuild window (a player checks now and then, not at every visit).</summary>
+        public double LookEvery { get; set; } = 1800;
+
+        /// <summary>Silver below which it does not bother (the first rebuild costs 500 plus its materials).</summary>
+        public int MinSilver { get; set; } = 500;
+
+        public override double Score(BotContext c)
+        {
+            if (!c.See.OnLand || c.Time < _nextLook || c.See.Money < MinSilver) return 0;
+            return Yard(c) != null ? 0.35 : 0;
+        }
+
+        public override void Start(BotContext c)
+        {
+            _nextLook = c.Time + LookEvery;
+            _stage = Stage.Open;
+            _rounds = 0;
+            _shopping.Clear();
+            AtlasNpc? yard = Yard(c);
+            if (yard != null) BeginErrand(yard);
+        }
+
+        /// <summary>The ship class this bot rebuilds towards.</summary>
+        public int ShipClass(BotContext c)
+            => c.Memory.TryGetValue(ClassKey, out object? value) && value is int kind ? kind : ShipClasses.ForPersona(_persona, StableSeed(c.Name));
+
+        private static int StableSeed(string name)
+        {
+            unchecked
+            {
+                int hash = (int)2166136261;
+                foreach (char ch in name) hash = (hash ^ ch) * 16777619;
+                return hash;
+            }
+        }
+
+        /// <summary>A shipwright in this port (the town and its dock).</summary>
+        private static AtlasNpc? Yard(BotContext c)
+        {
+            int port = WorldAtlas.PortOf(c.See.SceneId);
+            return NearestNpc(c, npc => npc.Shop.ContainsKey(ViewId.Shipyard) && WorldAtlas.PortOf(npc.Scene) == port);
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (ErrandNpc == null) return BehaviourResult.Failed;
+            switch (_stage)
+            {
+                case Stage.Open:
+                {
+                    BehaviourResult open = Errand(c, visit => RebuildOption, () => c.See.Items(RebuildView).Any());
+                    if (open != BehaviourResult.Done) return open == BehaviourResult.Failed ? Finish(c, "the yard has no rebuild for this ship here") : open;
+                    int kind = ShipClass(c);
+                    ItemSlot? offer = c.See.Items(RebuildView).FirstOrDefault(slot => slot.Number("ShipKind", -1) == kind);
+                    if (offer == null) return Finish(c, $"no {ShipClasses.Name(kind)} ship offered");
+                    _offer = offer.Index;
+                    _stage = Stage.Query;
+                    return BehaviourResult.Running;
+                }
+                case Stage.Query:
+                    _sentAt = c.Time;
+                    c.Client.Command("QueryRebuildShip 0 " + _offer.ToString(CultureInfo.InvariantCulture));
+                    _stage = Stage.Needs;
+                    return BehaviourResult.Running;
+                case Stage.Needs:
+                    if (c.See.RebuildNeedsAt < _sentAt) return c.Time - _sentAt > 6 ? Finish(c, "no answer from the shipwright") : BehaviourResult.Running;
+                    return Weigh(c);
+                case Stage.Supplies:
+                    return BuySupplies(c);
+                case Stage.Parts:
+                    return BuyParts(c);
+                case Stage.Rebuild:
+                    _sentAt = c.Time;
+                    c.Client.Command("RebuildShip 0 " + _offer.ToString(CultureInfo.InvariantCulture));
+                    _stage = Stage.Result;
+                    return BehaviourResult.Running;
+                default:
+                {
+                    if (c.See.RebuildResultAt < _sentAt) return c.Time - _sentAt > 6 ? Finish(c, "no rebuild answer") : BehaviourResult.Running;
+                    bool rebuilt = c.See.RebuildResult.IndexOf(" was rebuilt into ", StringComparison.Ordinal) >= 0;
+                    if (rebuilt) c.Stats.ShipsRebuilt++;
+                    return Finish(c, c.See.RebuildResult);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads the requirement lines: all met -> rebuild; only materials missing, the yard sells them and the silver covers
+        /// them and the fee -> buy them, then look again; anything else -> wait.
+        /// </summary>
+        private BehaviourResult Weigh(BotContext c)
+        {
+            List<string> missing = c.See.RebuildNeeds.Where(line => line.StartsWith("-", StringComparison.Ordinal)).Select(line => line.Substring(1)).ToList();
+            if (missing.Count == 0)
+            {
+                _stage = Stage.Rebuild;
+                return BehaviourResult.Running;
+            }
+            if (_rounds >= 2) return Finish(c, "still missing " + string.Join(", ", missing));
+            int fee = c.See.RebuildNeeds.Select(line => line.Substring(1)).Where(text => text.EndsWith(" silver coins", StringComparison.Ordinal))
+                .Select(text => int.TryParse(text.Split(' ')[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int silver) ? silver : 0).FirstOrDefault();
+            _shopping.Clear();
+            long cost = 0;
+            foreach (string text in missing)
+            {
+                // "2 x Level 1 Timber (0)": a material; anything else (skills, attribute, silver, port) is not for sale
+                int x = text.IndexOf(" x ", StringComparison.Ordinal);
+                int open = text.LastIndexOf(" (", StringComparison.Ordinal);
+                if (x <= 0 || open <= x
+                    || !int.TryParse(text.Substring(0, x), NumberStyles.Integer, CultureInfo.InvariantCulture, out int count)
+                    || !int.TryParse(text.Substring(open + 2).TrimEnd(')'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int have))
+                    return Finish(c, "waiting: " + text);
+                string name = text.Substring(x + 3, open - x - 3);
+                string key = c.Atlas.ItemKey(name);
+                int price = Math.Max(0, c.Atlas.PriceOf(key)); // unknown: the shelf tells (a yard that does not sell it ends the visit)
+                _shopping.Add((name, key, count - have));
+                cost += (long)price * (count - have);
+            }
+            if (c.See.Money < fee + cost) return Finish(c, $"saving for the rebuild ({fee} + about {cost} for materials)");
+            _rounds++;
+            _stage = Stage.Supplies;
+            _sentAt = 0;
+            return BehaviourResult.Running;
+        }
+
+        /// <summary>The supply list (timber and metal of level 1): one article a click, the list comes back after each.</summary>
+        private BehaviourResult BuySupplies(BotContext c)
+        {
+            NpcDialogueMessage? dialogue = c.World.Dialogue;
+            if (_sentAt <= 0)
+            {
+                c.Client.ChooseOption(ErrandNpc!.Id, SuppliesOption);
+                _sentAt = c.Time;
+                return BehaviourResult.Running;
+            }
+            if (c.Time - _sentAt < 0.6) return BehaviourResult.Running;
+            for (int i = 0; i < _shopping.Count; i++)
+            {
+                (string name, string key, int count) = _shopping[i];
+                if (count <= 0) continue;
+                if (dialogue == null || dialogue.ObjectId != ErrandNpc!.Id) break;
+                int option = 0;
+                foreach (DialogueLine line in dialogue.Entries)
+                    if (line.Type == DialogueEntry.Option && line.Text.StartsWith(name + " (", StringComparison.OrdinalIgnoreCase)) option = line.Number;
+                if (option <= 0) continue;
+                c.Client.ChooseOption(ErrandNpc.Id, option);
+                c.Stats.ShipMaterialsBought++;
+                _shopping[i] = (name, key, count - 1);
+                _sentAt = c.Time;
+                return BehaviourResult.Running;
+            }
+            _stage = Stage.Parts;
+            _sentAt = 0;
+            return BehaviourResult.Running;
+        }
+
+        /// <summary>Masts and helms (and anything else left) from the yard's item tab.</summary>
+        private BehaviourResult BuyParts(BotContext c)
+        {
+            if (_shopping.All(item => item.Count <= 0)) return Reopen(c);
+            if (_sentAt <= 0)
+            {
+                c.Client.ChooseOption(ErrandNpc!.Id, YardShopOption);
+                _sentAt = c.Time;
+                return BehaviourResult.Running;
+            }
+            // the item tab (masts, helms) is view 17, sent after the equipment shelf
+            if (!c.See.Items(ViewId.ShopItem).Any()) return c.Time - _sentAt > 6 ? Finish(c, "the shipyard's item tab did not open") : BehaviourResult.Running;
+            for (int i = 0; i < _shopping.Count; i++)
+            {
+                (string name, string key, int count) = _shopping[i];
+                if (count <= 0) continue;
+                // the shelf's article of that name (the namelist gives some names to several keys)
+                IReadOnlyList<string> keys = c.Atlas.KeysNamed(name);
+                ItemSlot? slot = Shopping.Shelves(c).FirstOrDefault(s => s.Name == key || keys.Contains(s.Name));
+                int bought = slot != null ? Shopping.Buy(c, slot.Name, count) : 0;
+                if (bought <= 0)
+                    return Finish(c, $"the yard does not sell {name} ({string.Join(", ", Shopping.ShelfViews.Where(v => c.World.View(v) != null).Select(v => $"view {v}: {c.See.Items(v).Count()}"))})");
+                c.Stats.ShipMaterialsBought += bought;
+                _shopping[i] = (name, key, count - bought);
+            }
+            return Reopen(c);
+        }
+
+        /// <summary>Materials bought: open the rebuild window again and read the requirements anew.</summary>
+        private BehaviourResult Reopen(BotContext c)
+        {
+            c.Client.ChooseOption(ErrandNpc!.Id, RebuildOption);
+            _stage = Stage.Query;
+            return BehaviourResult.Running;
+        }
+
+        /// <summary>Ends the visit (a look that finds nothing to do is not a failure: the next one comes after LookEvery).</summary>
+        private BehaviourResult Finish(BotContext c, string why)
+        {
+            c.Log("rebuild: " + why);
+            if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
+            EndErrand();
+            return BehaviourResult.Done;
+        }
+    }
+}

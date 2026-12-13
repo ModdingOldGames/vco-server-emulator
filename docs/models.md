@@ -1,0 +1,168 @@
+# Entity models: from a server Model id to drawn, animated GMs
+
+How the original 2007 client (beta 1.21) turns a scene object into geometry, and how OpenVCO reproduces it.
+Resolver: `src/OpenVCO.Formats/Actors/ActorResolver.cs` (netstandard2.1). Unity side: `ActorFactory`, `ActorAnimator`,
+`EntityView` in the client repo (`Assets/OpenVCO/Runtime/{Rendering,World}`). Tests: `tests/OpenVCO.Formats.Tests/ActorTests.cs`.
+File formats (GM, BON, AN, ANI) are in [formats.md](formats.md).
+
+Confidence: the rules below were worked out from the client's data, checked over every actor ini (survey at the end),
+and confirmed by rendering in Unity: correct bind pose, heads seated on the necks, standing/walking/running clips.
+They were not traced instruction by instruction in `GameProj.dll`/`Model.dll`. Rules marked *(guess)* are plausible but not proven.
+
+## 1. Which id
+
+* Every scene object carries the public property **`Model`** (`ObjectProperties`, see protocol.md). The headless client
+  stores it in `Entity.Model` (spawn) and `Entity.Properties["Model"]`. For the own character use the property, which the
+  server sets to the character's role.
+* The id names `resource/ini/objects/<id>.ini`. Families, by the first digits:
+
+| ids | what | example |
+|---|---|---|
+| 3001001 / 3001002 | player roles, male / female ("main" models, `MAIN = 1`) | assembled from appearance properties, below |
+| 3101xxx / 3102xxx | male / female faces with hair (included by players through `Face`) | 3101001 |
+| 3201xxx-3205xxx | people (NPCs): body GM + rigid head | 3201016 Docker, 3201020 Shipyard Boss |
+| 3300xxx, 332xxxx, 3324xxx | creatures and monsters | 3322802 crab, 3323001 turtle |
+| 3401xxx / 3402xxx | male / female clothes bodies (included through `BodyType`) | 3401001 |
+| 2011xxx | ships (`SHIP = 1`, static hull + masts/sails at labels) | 2011001 |
+| 4xxxxxx | props, weapons, hats (hats via `ini/objects/hat/<id>.ini`, weapons via `ini/objects/weapon/<toxic>/<id>.ini`) | |
+
+## 2. ini/objects/<id>.ini
+
+The generic INI reader applies (formats.md). The global section and the named sections are processed in file order.
+
+* A section with **`MODEL`** is one GM part:
+  * `MODEL` = path under `resource/MODELS` without extension (`object\3201001` -> `MODELS/object/3201001.GM`).
+  * `MODELTYPE`: **7** = skinned to the actor's skeleton; **8** = rigid, attached at the label named by `POINT`;
+    9 = placeholder with no geometry (`objects/0.ini`); 2 = ship mast/sail part (not handled yet).
+  * `MODVISIBLE = 0`: the part is loaded but not drawn. Main models use this to carry the skeleton and the socket labels
+    (`man.GM`, the player's skeleton carrier, has `s_cap`, `s_weapon`, `s_weapon2`, `s_head`, `s_body`, foot labels).
+  * `TEX1..TEX3`: texture folders under `resource/TEXTURES`, searched in order, then the GM's own folder.
+  * `ANIMATION` = .ani name in `resource/animation`, whose `animation = x.an` line names the keyframe file; `BONE` = .BON
+    name. The first part with a real `ANIMATION` defines the actor's skeleton. `ANIMATION = GLOBAL` (or empty) means "use the
+    actor's skeleton": every included face, body and creature sub-part does this.
+  * `TECHNIC` = render technique number (alpha test/blend; not mapped yet).
+* **`%d` substitution**. `MDADJUST` names an entity property whose value replaces `%d` in `MODEL`; `TPnADJUST` does the same
+  for `TEXn`. Several names are comma-separated and fill the `%d`s in order.
+  * `Hair` picks the head folder: `object\actor\head\%d\3101001` -> `head\0\3101001.GM`.
+  * `HairColor` picks the head texture folder, `TexColor` the clothes texture folder (`object\actor\body\%d\`), `CapColor` the hat's.
+  * A zero id in the file-name position (`[Cap] MODEL = object\%d`, `Hat = 0`) selects `object/0.gm`, a 0.4 m placeholder
+    plane, so it means "nothing worn"; OpenVCO skips it. *(guess: the client hides it the same way)*
+* A section with **`INCLUDE`** pulls in another object ini, formatted with the values of the `INCLUDEADJ` properties, e.g.
+  `[head] INCLUDEADJ = Face, INCLUDE = resource\ini\objects\%d.ini` or
+  `[RightWeapon] INCLUDEADJ = ArmToxicLevel,RightHand, INCLUDE = resource\ini\objects\weapon\%d\%d.ini, POINT = s_weapon`.
+  * When the last value (the item id) is 0, or a property is not set on the entity, the slot is empty.
+  * The include's `POINT` is inherited by included parts that have no `POINT` of their own (weapons and hats attach at
+    `s_weapon`, `s_weapon2`, `s_cap`).
+  * Includes under `ini\objects\effect\` (HealCondition, ToxicCondition, FightStrategy ...) and `SubModel = zt.ini` are status
+    effect sprites, not body geometry. OpenVCO skips them for now.
+
+## 3. Players: assembled from appearance properties
+
+The server sends these public properties for every player (and the character list carries the same values per slot,
+`CharacterSlotInfo`): `Model` (role), `Face`, `BodyType`, `Hair`, `HairColor`, `TexColor`, `Hat`, `CapColor`,
+`LeftHand`, `RightHand` (and `ArmToxicLevel`). Equipment changes them: a worn coat replaces `BodyType`/`TexColor`, a hat sets
+`Hat`/`CapColor`, and weapons set `LeftHand`/`RightHand` (server: `WornLook`).
+
+`3001001.ini` (male; 3001002 uses `woman`) resolves to:
+
+| part | from | GM | kind | textures |
+|---|---|---|---|---|
+| skeleton carrier | global, `ANIMATION = mainman`, `BONE = man` | `object/actor/main/man.GM` | skinned, hidden | |
+| face + hair | `[head]` -> `<Face>.ini` global, `MDADJUST = Hair` | `object/actor/head/<Hair>/<Face>.GM` | skinned (neck/head bones) | `head/<HairColor>/` |
+| head | `<Face>.ini [HeadT]` | `object/actor/head/<Hair>/<Face>15.GM` | rigid at `POINT = <Face>15` | `head/<HairColor>/` |
+| clothes body (with hands, legs, feet) | `[body]` -> `<BodyType>.ini` | `object/actor/body/<BodyType>.GM` | skinned | `body/<TexColor>/`, `hand/` |
+| hat | `[cap]` -> `hat/<Hat>.ini` | per hat | rigid at `s_cap` | |
+| weapons | `[LeftWeapon]`/`[RightWeapon]` -> `weapon/<ArmToxicLevel>/<id>.ini` | per weapon | rigid at `s_weapon2`/`s_weapon` | |
+
+The skeleton is `man.AN` (26 bones, 18,760 frames at 15 fps) with `man.BON`, clips from `mainman.ani`.
+NPC people use the same `man.AN` (or `fatman`, `poet` ... .ani over it) with their own per-model .BON.
+
+## 4. Attaching parts
+
+* **Skinned (7)**: vertex buffer type 4/5; bone A (byte 0) with `weight`, bone B (byte 1) with `1 - weight`, indices into
+  the actor skeleton. Vertices are in the bind pose (frame 0 of the .an, root at its BON offset), so
+  `skin = inverse(bindWorld[b]) * world(b, t)` (formats.md). In Unity: `mesh.bindposes[b]` = transpose of
+  `Skeleton.InverseBind[b]` (row-vector D3D -> column-vector Unity; same handedness, no mirroring).
+* **Rigid (8)**: `POINT` names a label on another part of the same actor:
+  * heads: the face GM carries a label `RigidBone/<Face>15` (bone 15 = Bip01 Head, identity matrix). NPC bodies carry
+    `RigidBone/<id>15` for their head, creatures `RigidBone/<id>12` and similar.
+  * sockets: `s_cap`, `s_weapon`, `s_weapon2`, `s_body`, ... on the hidden carrier / body GM.
+  The label matrix is in bind-pose model space and its bone index says which bone the part follows. The part's vertices are
+  moved by the label matrix and then follow that bone like a skinned vertex with weight 1:
+  `v * label.Matrix * inverse(bindWorld[bone]) * world(bone, t)`. For `RigidBone` labels the matrix is identity and the head
+  GM is already authored in model space (its bounding box sits at head height).
+* When a label is missing, OpenVCO attaches the part to the root bone (3 data bugs over all actors, below).
+
+## 5. Animation
+
+* Clip names in the .ani files: `standing0` (idle), `walking0`, `running0`, `bwalking0`, `turning0_l/_r`, `attacking0`,
+  `attack0_1..`, `wound0`, `death0`, `die0`, `talking0_n`, emotes (`wave0_1`, `salute0` ...), and character-select clips in
+  mainman/mainwoman.ani (`beginning0_1`, `beselect0_1`, `beingselect0_1`, `unselect0_1`). Creatures share the core names
+  (crab.ani: walking0, running0, standing0, injured0, wound0, dodge0, ward0, die0, death0, attacking0, attack0_1, turning0_l/r).
+* Movement clips are in place: the root track does not travel (walking0: root x/z constant over the clip), so position comes
+  from the server's movement and needs no root-motion removal.
+* The placement message's `Action` is 14 for running and 12 for walking (0 when idle or sailing). OpenVCO plays running0 /
+  walking0 while the entity is moving and standing0 otherwise, cross-fading over 0.2 s.
+* Heading on the wire is in tenths of a degree, 0 = +Z, clockwise towards +X (`atan2(dx, dz)`). Unity yaw = heading / 10.
+  Models face +Z in model space (toe and face labels have positive z).
+
+## 6. Survey (ActorTests.EveryActorResolvesConsistently, 2026-12-04)
+
+Over every `ini/objects/3xxxxxx.ini` with a skeleton, resolved with a default player appearance:
+645 actors, 711 drawn skinned parts, 539 drawn rigid parts. Every skeleton loads, and every skinned part's bone indices fit
+its skeleton. 3 rigid parts name a label that no part has (data bugs): 3205096 (`320509633`), 3205168 (`320516812`),
+3324109 (`324109_t01`).
+
+## 7. Client 0.70
+
+- 0.70 has 3,943 object INIs (1.21: 3,192). By family, creatures (33xxxxx) grow 149 -> 217, bodies/garments (34) 267 ->
+  403, heads (31) 28 -> 36 and ships (20) 52 -> 62. There are also new families 35xxxxx (10), 10xxxxx (5) and
+  70xxxxx (3). `EveryActorResolvesConsistently` passes on 0.70 too (`Client070Tests`).
+- Object INIs whose BON is missing: 4. Object INIs whose .ani is missing: 758 (`object skeleton pairs` in the survey).
+  These are the same kinds of gaps as in 1.21.
+- **Second action set**: `resource/animation_new/{man.an, woman.an, mainman.ani, mainwoman.ani}` (2009). It has the
+  same bones as `animation/man.AN` and is shorter (293 clips vs 768 in `mainman.ani`). `Animation.dll` uses it when
+  `system_set.ini [game] OldAction = 0` (the shipped value is 1). `ActorResolver` resolves .ani/.an through
+  `ResourceLocator.FindAnimation`. With `NewActions = true` the player skeleton comes from animation_new, while the
+  BON stays in `animation/`.
+- See [client-070-diff.md](client-070-diff.md) for the new creatures and ships.
+
+## 8. Who is female
+
+The player main models 3001001 (man rig) and 3001002 (woman rig) are used in both skin groups (creation.json, scenes/Login.ini
+Role0-3). The sex is in the appearance:
+
+* `Face` even = female head (3101002, 3102002, ...), odd = male head;
+* without a Face, `BodyType` even = female garment (items carry `WearModel` odd / `WearModelF` even, e.g. 3402033 /
+  3402034 officer uniform, 3402057 / 3402058 Royal Knight armour, 3402063 / 3402064 Ares armour).
+
+`CharacterSex` (VoyageCentury.Core/Data) applies these rules on the server and repairs rig / base body to match the head.
+(A bust-size mesh morph existed until 2026-12-08 and was removed: alternative female models are to be separate drop-in packs.)
+
+## 9. Character packs (alternative player models)
+
+Alternative player models are separate downloads, never part of the game or of this repo: a pack is a folder
+`<game>/Models/<pack>/` (or under the client's `CharacterPacksPath` in openvco.json) with `model.json`, a rigged
+glTF-Binary model and fits of the stock outfits. Nothing about a particular pack is in code; the client lists what is installed.
+
+- **Server**: `CharacterRecord.CharModel` holds the pack id ("" = the native look), sent as the public String property
+  `CharModel` (appended to properties.json; clients without the pack ignore it). `/charmodel <id>|original` sets it; the
+  OpenVCO client sends it on entering the world for the pack chosen at character creation. Bots: emulator.json
+  `CharacterModels.Bots` (allow-list of pack ids, default empty) and `CharacterModels.BotShare` (share of new female bots that
+  wear one, default 0.5), drawn once at bot creation (CharacterModels.ForBot).
+- **Client** (OpenVCO2007Client `CharacterPacks`, `PackAvatar`): the native actor is built as usual (skeleton, animation,
+  hat, weapons); the pack model replaces head, hair and body and follows the native skeleton (PlayerRigRetarget); the worn garment
+  is the pack's FIT1 fit of the stock part (sha256 of the stock model file in the header: fits are valid only for the game data
+  they were made from), the body under the cloth is cut by the outfit's EXP1 exposure data. No fit for the worn garment, a rig of
+  the other sex, a missing pack or the avatar cap (`MaxPackAvatars`) = the native look.
+- **model.json**: `format`, `id` (1-32 of a-z 0-9 - _), `name`, `sex`, `model`, `scale`, `outfitSkinGain` [r,g,b],
+  `slotJoints` (the 26 joints FIT1 bone indices 0..25 bind to), `costumeJoints` (extra joints file), `bodyMeshes` /
+  `exposureMeshes` (renderer name regexes), `locks` (creation rows the model brings: face, hairColor, hair), `dressedSkin`.
+  Folders: `Outfits/<outfit>/<part>.bytes` + `Exposed.bytes`, `SkinMasks/<outfit>-<texture>.png`, `SkinTones/<texture>.png`.
+
+## Open points
+
+* The exact client code path for INCLUDE/MDADJUST was not traced in Ghidra; the rules are data-derived.
+* Ships: `MODELTYPE 2` mast/sail parts with `S/...` adjust properties (`S/Level`, `S/MastFront`) are not resolved yet (milestone 5).
+* `TECHNIC` -> render state mapping (transparency, additive effects), and the status-effect includes.
+* Character-select clips (`beselect0_1` ...) and per-action clips (attack, death, talk) are not driven yet.

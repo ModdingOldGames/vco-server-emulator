@@ -1,0 +1,2477 @@
+{
+  "_comment": "NPC sea combat: AI, encounters, pirate ladder, battlefield regions, sea instances, loot. Hand-made; sources per entry and in docs/sea-combat.md. Numbers without a source are [server] choices. WorldSpawns: research_2007 sec2_sea_npcs_and_bosses (source_url per row in Source).",
+  "Ai": {
+    "TickMilliseconds": 500,
+    "PatrolSpeedPercent": 55,
+    "AggroRadiusBase": 70,
+    "AggroRadiusPerRank": 6,
+    "LeashRadius": 240,
+    "WanderRadius": 80,
+    "WanderPauseMinSeconds": 3,
+    "WanderPauseMaxSeconds": 10,
+    "FleeHullPercent": 20,
+    "StandOffPercent": 60,
+    "SteerSeconds": 1.5,
+    "RepairAtHomeSeconds": 20,
+    "TurnRate": 180,
+    "RamReach": 12,
+    "RamSeconds": 20,
+    "RamHullPerLevel": 3,
+    "BoardReach": 14,
+    "BoardSeconds": 30,
+    "BoardingRounds": 3,
+    "BoardCrewAdvantagePercent": 130,
+    "BoardAfterSeconds": 45,
+    "BoardTargetHullPercent": 50,
+    "FireArcSlackDegrees": 3,
+    "PiratesSpareWanted": true
+  },
+  "Encounters": {
+    "Enabled": true,
+    "ChancePercentPer100Units": 2.5,
+    "OpenSeaDangerPercent": 40,
+    "WithoutCargoPercent": 20,
+    "CooldownSeconds": 120,
+    "OceanScenes": [
+      1000001,
+      1000003
+    ],
+    "InOffshoreScenes": true,
+    "SpawnDistance": 75,
+    "EscapeDistance": 320,
+    "DespawnSeconds": 300,
+    "BribeEnabled": true,
+    "BribeSilverPerLevel": 25,
+    "AnswerSeconds": 20,
+    "ThreatenLevelMargin": 20,
+    "PullIntoOffshore": true,
+    "WantedMeetNavy": true,
+    "ProtectedBelowTotalLevel": 0,
+    "Seed": 0,
+    "EncounterKinds": [
+      "Smuggling",
+      "Raiding"
+    ],
+    "NegotiationPercentPerLevel": 5,
+    "MaxNegotiationPercent": 50,
+    "NoCargoRankAboveShipTier": 1,
+    "GroupsFromRank": 3
+  },
+  "Ranks": [
+    {
+      "Rank": 1,
+      "Name": "Peg Leg",
+      "NameKey": "IDName00005019",
+      "Level": 8,
+      "Model": 2011001,
+      "Hull": 380,
+      "Sail": 300,
+      "Sailors": 26,
+      "Cannons": 2,
+      "Cannon": "IDName00000579",
+      "Ammunition": "IDName00000333",
+      "HitPercent": 50,
+      "ArmourHull": 0,
+      "ArmourSail": 0,
+      "Speed": 9,
+      "Gold": 150,
+      "Reputation": 10
+    },
+    {
+      "Rank": 2,
+      "Name": "Iron Hand",
+      "NameKey": "IDName00005020",
+      "Level": 15,
+      "Model": 2011032,
+      "Hull": 1000,
+      "Sail": 390,
+      "Sailors": 32,
+      "Cannons": 5,
+      "Cannon": "IDName00000588",
+      "Ammunition": "IDName00000333",
+      "HitPercent": 57,
+      "ArmourHull": 4,
+      "ArmourSail": 3,
+      "Speed": 9.5,
+      "Gold": 450,
+      "Reputation": 20
+    },
+    {
+      "Rank": 3,
+      "Name": "Steel Tooth",
+      "NameKey": "IDName00005021",
+      "Level": 25,
+      "Model": 2011034,
+      "Hull": 1840,
+      "Sail": 610,
+      "Sailors": 44,
+      "Cannons": 10,
+      "Cannon": "IDName00000592",
+      "Ammunition": "IDName00000333",
+      "HitPercent": 59,
+      "ArmourHull": 8,
+      "ArmourSail": 6,
+      "Speed": 10,
+      "Gold": 870,
+      "Reputation": 30
+    },
+    {
+      "Rank": 4,
+      "Name": "Golden Eye",
+      "NameKey": "IDName00005022",
+      "Level": 35,
+      "Model": 2011028,
+      "Hull": 2700,
+      "Sail": 900,
+      "Sailors": 56,
+      "Cannons": 14,
+      "Cannon": "IDName00000596",
+      "Ammunition": "IDName00000334",
+      "HitPercent": 61,
+      "ArmourHull": 12,
+      "ArmourSail": 9,
+      "Speed": 10.5,
+      "Gold": 1380,
+      "Reputation": 40
+    },
+    {
+      "Rank": 5,
+      "Name": "Jackal",
+      "NameKey": "IDName00005023",
+      "Level": 45,
+      "Model": 2011029,
+      "Hull": 3660,
+      "Sail": 1320,
+      "Sailors": 76,
+      "Cannons": 18,
+      "Cannon": "IDName00000602",
+      "Ammunition": "IDName00000334",
+      "HitPercent": 63,
+      "ArmourHull": 16,
+      "ArmourSail": 12,
+      "Speed": 11,
+      "Gold": 1970,
+      "Reputation": 50
+    },
+    {
+      "Rank": 6,
+      "Name": "Falcon",
+      "NameKey": "IDName00005024",
+      "Level": 55,
+      "Model": 2011013,
+      "Hull": 4600,
+      "Sail": 1720,
+      "Sailors": 92,
+      "Cannons": 22,
+      "Cannon": "IDName00000605",
+      "Ammunition": "IDName00000334",
+      "HitPercent": 65,
+      "ArmourHull": 20,
+      "ArmourSail": 15,
+      "Speed": 11.5,
+      "Gold": 2640,
+      "Reputation": 60
+    },
+    {
+      "Rank": 7,
+      "Name": "Tiger",
+      "NameKey": "IDName00005025",
+      "Level": 65,
+      "Model": 2011005,
+      "Hull": 5720,
+      "Sail": 2460,
+      "Sailors": 116,
+      "Cannons": 27,
+      "Cannon": "IDName00000608",
+      "Ammunition": "IDName00000334",
+      "HitPercent": 67,
+      "ArmourHull": 24,
+      "ArmourSail": 18,
+      "Speed": 12,
+      "Gold": 3370,
+      "Reputation": 70
+    },
+    {
+      "Rank": 8,
+      "Name": "Skeleton",
+      "NameKey": "IDName00005026",
+      "Level": 75,
+      "Model": 2011036,
+      "Hull": 7160,
+      "Sail": 3780,
+      "Sailors": 136,
+      "Cannons": 31,
+      "Cannon": "IDName00000611",
+      "Ammunition": "IDName00000337",
+      "HitPercent": 69,
+      "ArmourHull": 28,
+      "ArmourSail": 21,
+      "Speed": 12.5,
+      "Gold": 4180,
+      "Reputation": 80
+    },
+    {
+      "Rank": 9,
+      "Name": "Devil",
+      "NameKey": "IDName00005027",
+      "Level": 85,
+      "Model": 2011010,
+      "Hull": 8820,
+      "Sail": 5520,
+      "Sailors": 160,
+      "Cannons": 34,
+      "Cannon": "IDName00000614",
+      "Ammunition": "IDName00000337",
+      "HitPercent": 71,
+      "ArmourHull": 32,
+      "ArmourSail": 24,
+      "Speed": 13,
+      "Gold": 5050,
+      "Reputation": 90
+    },
+    {
+      "Rank": 10,
+      "Name": "Hades",
+      "NameKey": "IDName00005028",
+      "Level": 95,
+      "Model": 2011009,
+      "Hull": 10800,
+      "Sail": 7980,
+      "Sailors": 192,
+      "Cannons": 39,
+      "Cannon": "IDName00000617",
+      "Ammunition": "IDName00000337",
+      "HitPercent": 73,
+      "ArmourHull": 36,
+      "ArmourSail": 27,
+      "Speed": 13.5,
+      "Gold": 5970,
+      "Reputation": 100
+    },
+    {
+      "Rank": 11,
+      "Name": "Scorpion",
+      "NameKey": "IDName00005029",
+      "Level": 100,
+      "Model": 2011016,
+      "Hull": 13320,
+      "Sail": 11100,
+      "Sailors": 264,
+      "Cannons": 43,
+      "Cannon": "IDName00000617",
+      "Ammunition": "IDName00000337",
+      "HitPercent": 75,
+      "ArmourHull": 40,
+      "ArmourSail": 30,
+      "Speed": 14,
+      "Gold": 6960,
+      "Reputation": 110
+    },
+    {
+      "Rank": 12,
+      "Name": "Terror",
+      "NameKey": "IDName00005030",
+      "Level": 110,
+      "Model": 2011016,
+      "Hull": 15320,
+      "Sail": 12760,
+      "Sailors": 304,
+      "Cannons": 50,
+      "Cannon": "IDName00000617",
+      "Ammunition": "IDName00000337",
+      "HitPercent": 77,
+      "ArmourHull": 44,
+      "ArmourSail": 33,
+      "Speed": 14.5,
+      "Gold": 7990,
+      "Reputation": 120
+    },
+    {
+      "Rank": 13,
+      "Name": "Nightmare",
+      "NameKey": "IDName00005031",
+      "Level": 120,
+      "Model": 2011016,
+      "Hull": 17620,
+      "Sail": 14680,
+      "Sailors": 349,
+      "Cannons": 57,
+      "Cannon": "IDName00000617",
+      "Ammunition": "IDName00000337",
+      "HitPercent": 79,
+      "ArmourHull": 48,
+      "ArmourSail": 36,
+      "Speed": 15,
+      "Gold": 9090,
+      "Reputation": 130
+    }
+  ],
+  "Kinds": [
+    {
+      "Name": "Smuggling",
+      "HullPercent": 80,
+      "CannonsPercent": 75,
+      "SpeedPercent": 110,
+      "GoldPercent": 130,
+      "ArmourPercent": 100,
+      "Rams": false,
+      "Boards": false,
+      "Cargo": true,
+      "Weight": 3
+    },
+    {
+      "Name": "Raiding",
+      "HullPercent": 100,
+      "CannonsPercent": 100,
+      "SpeedPercent": 115,
+      "GoldPercent": 100,
+      "ArmourPercent": 100,
+      "Rams": false,
+      "Boards": true,
+      "Cargo": false,
+      "Weight": 4
+    },
+    {
+      "Name": "Armed",
+      "HullPercent": 130,
+      "CannonsPercent": 125,
+      "SpeedPercent": 90,
+      "GoldPercent": 120,
+      "ArmourPercent": 150,
+      "Rams": true,
+      "Boards": false,
+      "Cargo": false,
+      "Weight": 3
+    }
+  ],
+  "Elite": {
+    "HullPercent": 200,
+    "CannonsPercent": 150,
+    "SailorsPercent": 150,
+    "GoldPercent": 300,
+    "HitBonus": 5,
+    "ExperiencePercent": 300
+  },
+  "Boss": {
+    "HullPercent": 500,
+    "CannonsPercent": 150,
+    "SailorsPercent": 250,
+    "GoldPercent": 1000,
+    "HitBonus": 10,
+    "ExperiencePercent": 1000
+  },
+  "Regions": [
+    {
+      "Key": "Crete",
+      "ShipPrefix": "Crete",
+      "Name": "Crete Battlefield",
+      "NameKey": "IDName00006069",
+      "MinRank": 1,
+      "MaxRank": 2,
+      "DangerPercent": 100,
+      "Ports": [
+        "Athens",
+        "Alexander"
+      ],
+      "Radius": 120,
+      "Groups": [
+        1505,
+        1506,
+        1507
+      ],
+      "Source": "client: name IDName00006069, tasks \"Crete Peg Leg Raiding/Armed/Smuggling Ship\", \"Crete Iron Hand ...\" [high]; ranks: woniu alliance quests sea battle 10-15 [fan, high]; anchor ports and danger [server]; research sec2: Crete Battlefield Low (Peg Leg / Iron Hand / Jackal) [Tristan + Fandom 2007, high]"
+    },
+    {
+      "Key": "Corsica",
+      "ShipPrefix": "Corsica",
+      "Name": "Corsica Battlefield",
+      "NameKey": "IDName00006060",
+      "MinRank": 1,
+      "MaxRank": 3,
+      "DangerPercent": 100,
+      "Ports": [
+        "Genoa",
+        "Barcelona",
+        "Venice"
+      ],
+      "Radius": 120,
+      "Groups": [
+        1504,
+        1501
+      ],
+      "Source": "client: name IDName00006060, tasks \"Corsica Peg Leg Raiding Ship\", \"Corsica Steel Tooth Armed Ship\" [high]; ranks: woniu 15-31 [fan, high]"
+    },
+    {
+      "Key": "Gibraltar",
+      "ShipPrefix": "Gibraltar",
+      "Name": "Gibraltar Battlefield",
+      "NameKey": "IDName00006102",
+      "MinRank": 3,
+      "MaxRank": 6,
+      "DangerPercent": 120,
+      "Ports": [
+        "Seville",
+        "Lisbon",
+        "Algiers"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006102, tasks \"Gibraltar Golden Eye/Jackal Raiding Ship\" [high]; ranks Steel Tooth-Falcon, sea battle 31-61 [fan woniu, high]"
+    },
+    {
+      "Key": "NorthSea",
+      "ShipPrefix": "North Sea",
+      "Name": "North Sea Battlefield",
+      "NameKey": "IDName00006100",
+      "MinRank": 4,
+      "MaxRank": 5,
+      "DangerPercent": 110,
+      "Ports": [
+        "Amsterdam",
+        "London",
+        "Hamburg"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006100, task 6070201 \"patrol around North Sea Battlefield with Level 5 Goods ... North Sea Jackal Armed/Raiding Ships\" [high]; ranks Golden Eye-Jackal 41-51 [fan, high]"
+    },
+    {
+      "Key": "Baltic",
+      "ShipPrefix": "Baltic Sea",
+      "Name": "Baltic Sea Battlefield",
+      "NameKey": "IDName00006110",
+      "MinRank": 9,
+      "MaxRank": 10,
+      "DangerPercent": 150,
+      "Ports": [
+        "Stockholm",
+        "Oslo"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006110 and \"Baltic Sea Pirate King\" [high]; ranks [server]; research sec2: Baltic Devil / Hades [17173 2007-03-14, high] (was [server] 4-6)"
+    },
+    {
+      "Key": "BlackSea",
+      "ShipPrefix": "Black Sea",
+      "Name": "Black Sea Battlefield",
+      "NameKey": "IDName00006109",
+      "MinRank": 9,
+      "MaxRank": 10,
+      "DangerPercent": 150,
+      "Ports": [
+        "Istanbul"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006109 and \"The Black Sea Pirate King\" [high]; ranks [server]; research sec2: Black Sea Battlefield High (Devil / Hades) [17173 2007-03-14, high] (was [server] 2-4)"
+    },
+    {
+      "Key": "Aden",
+      "ShipPrefix": "Aden Bay",
+      "Name": "Aden Bay Battlefield",
+      "NameKey": "IDName00006104",
+      "MinRank": 5,
+      "MaxRank": 6,
+      "DangerPercent": 130,
+      "Ports": [
+        "Aden",
+        "Mogadishu",
+        "Muscat",
+        "Suez"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006104, tasks \"Aden Bay Falcon/Jackal Armed Ship\", \"Gulf of Aden Golden Eye Armed Ship\" [high]; ranks Jackal-Falcon 51-61 [fan, high]"
+    },
+    {
+      "Key": "Cape",
+      "ShipPrefix": "Cape of Good Hope",
+      "Name": "Cape of Good Hope Battlefield",
+      "NameKey": "IDName00006103",
+      "MinRank": 6,
+      "MaxRank": 11,
+      "DangerPercent": 150,
+      "Ports": [
+        "Cape Town",
+        "Mozambique",
+        "Luanda"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006103, task \"Cape of Good Hope Scorpion Raiding Ship\" [high]; Scorpion at sea battle 61 [fan, medium]; lower ranks [server]"
+    },
+    {
+      "Key": "SouthSea",
+      "ShipPrefix": "South Sea",
+      "Name": "South China Sea Battlefield",
+      "NameKey": "IDName00006106",
+      "MinRank": 6,
+      "MaxRank": 7,
+      "DangerPercent": 130,
+      "Ports": [
+        "Malacca",
+        "Semarang",
+        "Tourane",
+        "Sri Lanka"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006106, \"South Seas Pirates\" IDName00006107 [high]; ranks Falcon-Flying Tiger 61-71 [fan, high]"
+    },
+    {
+      "Key": "Ryukyu",
+      "ShipPrefix": "Ryukyu",
+      "Name": "Ryukyu Battlefield",
+      "NameKey": "IDName00006108",
+      "MinRank": 7,
+      "MaxRank": 13,
+      "DangerPercent": 150,
+      "Ports": [
+        "Nagasaki",
+        "Quanzhou",
+        "Seoul",
+        "Edo",
+        "Zhigu"
+      ],
+      "Radius": 120,
+      "Groups": [],
+      "Source": "client: IDName00006108, task \"Ryukyu Tiger Armed Ship\" [high]; ranks Flying Tiger to Nightmare 71-91 [fan, high]"
+    }
+  ],
+  "OpenSeaPrefix": "",
+  "NavyShipName": "Patrol Warship",
+  "Instances": [
+    {
+      "Key": "crete-pirates",
+      "Name": "Cretan Pirates",
+      "Scene": 1505003,
+      "Region": "Crete",
+      "X": 113,
+      "Z": -522,
+      "Radius": 90,
+      "MinSeaBattleLevel": 15,
+      "RecommendedTeam": 3,
+      "ResetMinutes": 60,
+      "Fleets": [
+        {
+          "Rank": 1,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 120
+        },
+        {
+          "Rank": 2,
+          "Kind": "Armed",
+          "Count": 3,
+          "RespawnSeconds": 150
+        },
+        {
+          "Rank": 4,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 300,
+          "Name": "Edward's Fleet Golden Eye Ship"
+        },
+        {
+          "Rank": 3,
+          "Kind": "Armed",
+          "Count": 1,
+          "RespawnSeconds": 600,
+          "Elite": true,
+          "Name": "Iron Hand Pirate Crack Fleet Flagship",
+          "Loot": "elite-mediterranean"
+        }
+      ],
+      "Boss": {
+        "Name": "Iron Hand Edward's Flagship",
+        "Rank": 3,
+        "Kind": "Armed",
+        "Model": 2011029,
+        "Cannon": "IDName00000580",
+        "Loot": "boss-crete",
+        "RespawnSeconds": 1200,
+        "Source": "woniu instance list: Crete pirate instance, class level 15, team, boss Iron Hand Edward (铁手·爱德华) flagship, quest \"sink 3 Golden Eye-class ships of Edward's fleet\" [fan, high]"
+      },
+      "Source": "Crete Pirate Instance (克里特海盗副本, EN 2011): east of Crete in a pirate lair, sea battle 15, 3 waves [fan woniu/Engadget, high/medium]; hosted in Crete Offshore 1505003 (no instance scene in client 1.21) [server]"
+    },
+    {
+      "Key": "gibraltar-strait",
+      "Name": "Gibraltar Strait",
+      "Scene": 1012003,
+      "Region": "Gibraltar",
+      "ShipPrefix": "Ottoman",
+      "X": -303,
+      "Z": -305,
+      "Radius": 100,
+      "MinSeaBattleLevel": 40,
+      "RecommendedTeam": 3,
+      "ResetMinutes": 60,
+      "Fleets": [
+        {
+          "Rank": 4,
+          "Kind": "Armed",
+          "Count": 3,
+          "RespawnSeconds": 180
+        },
+        {
+          "Rank": 5,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 180,
+          "Name": "Ottoman Turkish Jackal Ship"
+        },
+        {
+          "Rank": 6,
+          "Kind": "Armed",
+          "Count": 2,
+          "RespawnSeconds": 600,
+          "Elite": true,
+          "Name": "Ottoman Flagship",
+          "Loot": "elite-gibraltar"
+        }
+      ],
+      "Boss": {
+        "Name": "Allah, Flagship of Bali Pasha",
+        "Rank": 6,
+        "Kind": "Armed",
+        "Model": 2011005,
+        "Cannon": "IDName00000580",
+        "Loot": "boss-gibraltar",
+        "RespawnSeconds": 1800,
+        "Source": "mmohuts 2011-08: two camps with shore cannons, 10 Ottoman ships, 3 flagships, 3 pirate groups, General Bali Basha on the \"Allah Ship\", enemies grapple [fan, high]; woniu: class 40, boss 真主号 of Bari Pasha [fan, high]"
+      },
+      "Source": "Gibraltar Strait instance (直布罗陀海峡副本): south of Seville's outer sea, class 40, team [fan woniu, high]; hosted in Seville Offshore 1012003 [server]"
+    },
+    {
+      "Key": "north-sea-pirates",
+      "Name": "North Sea Pirates",
+      "Scene": 1001003,
+      "Region": "NorthSea",
+      "X": 350,
+      "Z": -241,
+      "Radius": 100,
+      "MinSeaBattleLevel": 50,
+      "RecommendedTeam": 3,
+      "ResetMinutes": 60,
+      "Fleets": [
+        {
+          "Rank": 5,
+          "Kind": "Armed",
+          "Count": 3,
+          "RespawnSeconds": 180
+        },
+        {
+          "Rank": 5,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 180
+        },
+        {
+          "Rank": 6,
+          "Kind": "Raiding",
+          "Count": 1,
+          "RespawnSeconds": 600,
+          "Elite": true,
+          "Name": "The North Sea Pirate Flagship",
+          "Loot": "elite-north"
+        }
+      ],
+      "Boss": {
+        "Name": "Zeus, Flagship of Karl Emmanuel",
+        "Rank": 7,
+        "Kind": "Armed",
+        "Model": 2011036,
+        "Cannon": "IDName00000581",
+        "Loot": "boss-north-sea",
+        "RespawnSeconds": 1800,
+        "Source": "woniu: North Sea pirate instance, Skagerrak, class 50, boss 宙斯号 (Zeus) of Norwegian captain Karl Emmanuel [fan, high]"
+      },
+      "Source": "North Sea Pirates instance (北海海盗副本): Skagerrak area [fan woniu, high]; hosted in Oslo Offshore 1001003 (Oslo lies on the Skagerrak) [server]"
+    },
+    {
+      "Key": "maltese-coast",
+      "Name": "Maltese Coast",
+      "Scene": 1033003,
+      "Region": "Corsica",
+      "ShipPrefix": "Maltese",
+      "X": 194,
+      "Z": 670,
+      "Radius": 100,
+      "MinSeaBattleLevel": 60,
+      "RecommendedTeam": 4,
+      "ResetMinutes": 90,
+      "Fleets": [
+        {
+          "Rank": 6,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 240
+        },
+        {
+          "Rank": 6,
+          "Kind": "Armed",
+          "Count": 3,
+          "RespawnSeconds": 240
+        },
+        {
+          "Rank": 7,
+          "Kind": "Armed",
+          "Count": 1,
+          "RespawnSeconds": 900,
+          "Elite": true,
+          "Name": "Hassan's Flagship",
+          "Loot": "elite-malta"
+        }
+      ],
+      "Boss": {
+        "Name": "Flagship of Piali Pasha",
+        "Rank": 8,
+        "Kind": "Armed",
+        "Model": 2011010,
+        "Cannon": "IDName00000581",
+        "Loot": "boss-malta",
+        "RespawnSeconds": 2400,
+        "Source": "woniu: Malta outpost/defence, bosses Hassan's flagship and Piali Pasha's flagship [fan, high]"
+      },
+      "Source": "Maltese Coast (EN 2010-03-01, Atlantis) [fan Wikipedia, high]; hosted in Tripoli Offshore 1033003 (nearest port of the beta to Malta) [server]"
+    },
+    {
+      "Key": "english-channel",
+      "Name": "English Channel",
+      "Scene": 1007003,
+      "Region": "NorthSea",
+      "ShipPrefix": "Channel",
+      "X": 405,
+      "Z": 136,
+      "Radius": 100,
+      "MinSeaBattleLevel": 70,
+      "RecommendedTeam": 4,
+      "ResetMinutes": 90,
+      "Fleets": [
+        {
+          "Rank": 7,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 240
+        },
+        {
+          "Rank": 8,
+          "Kind": "Armed",
+          "Count": 3,
+          "RespawnSeconds": 240
+        },
+        {
+          "Rank": 8,
+          "Kind": "Raiding",
+          "Count": 1,
+          "RespawnSeconds": 900,
+          "Elite": true,
+          "Name": "Red Sail Roger Flagship",
+          "Loot": "elite-channel"
+        }
+      ],
+      "Boss": {
+        "Name": "Black Flag William Flagship",
+        "Rank": 9,
+        "Kind": "Armed",
+        "Model": 2011009,
+        "Cannon": "IDName00000582",
+        "Loot": "boss-channel",
+        "RespawnSeconds": 2400,
+        "Source": "client: \"Black Flag William Flagship\" IDName00005769, \"Red Sail Roger Flagship\" IDName00005774 [high]; their use as the Channel's elite and boss [server]"
+      },
+      "Source": "English Channel instance (EN 2011-06-27) [fan Wikipedia, high]; layout and boss unknown [server]; hosted in London Offshore 1007003 [server]"
+    },
+    {
+      "Key": "jiawu-bay",
+      "Name": "Jiawu Bay",
+      "Scene": 1054003,
+      "Region": "Ryukyu",
+      "X": 289,
+      "Z": 466,
+      "Radius": 100,
+      "MinSeaBattleLevel": 85,
+      "RecommendedTeam": 5,
+      "ResetMinutes": 120,
+      "Fleets": [
+        {
+          "Rank": 9,
+          "Kind": "Raiding",
+          "Count": 3,
+          "RespawnSeconds": 300
+        },
+        {
+          "Rank": 10,
+          "Kind": "Armed",
+          "Count": 3,
+          "RespawnSeconds": 300
+        },
+        {
+          "Rank": 11,
+          "Kind": "Armed",
+          "Count": 1,
+          "RespawnSeconds": 1200,
+          "Elite": true,
+          "Name": "The Ryukyu Islands Pirate Flagship",
+          "Loot": "elite-ryukyu"
+        }
+      ],
+      "Boss": {
+        "Name": "The Ryukyu Islands Pirate King",
+        "Rank": 12,
+        "Kind": "Armed",
+        "Model": 2011016,
+        "Cannon": "IDName00000582",
+        "Loot": "boss-jiawu",
+        "RespawnSeconds": 3600,
+        "Source": "client: \"The Ryukyu Islands Pirate King\" IDName00005053, \"The Ryukyu Islands Pirate Flagship\" IDName00005765 [high]; as Jiawu Bay's boss [server]"
+      },
+      "Source": "Jiawu Bay instance (EN 2018) [fan Wikipedia, high]; contents unknown [server]; hosted in Seoul Port 1054003 (Yellow Sea) [server]"
+    }
+  ],
+  "Cannons": [
+    {
+      "Name": "IDName00000580",
+      "Model": 2500005,
+      "Grade": 5,
+      "Attack": 16,
+      "Range": 195,
+      "FireAngle": 90,
+      "ReloadSeconds": 4,
+      "BallSpeed": 70,
+      "Weight": 3,
+      "Price": 0,
+      "Photo": 160101,
+      "Sold": false
+    },
+    {
+      "Name": "IDName00000581",
+      "Model": 2500005,
+      "Grade": 7,
+      "Attack": 19,
+      "Range": 195,
+      "FireAngle": 90,
+      "ReloadSeconds": 4,
+      "BallSpeed": 70,
+      "Weight": 3,
+      "Price": 0,
+      "Photo": 160101,
+      "Sold": false
+    },
+    {
+      "Name": "IDName00000582",
+      "Model": 2500005,
+      "Grade": 9,
+      "Attack": 22,
+      "Range": 210,
+      "FireAngle": 90,
+      "ReloadSeconds": 4,
+      "BallSpeed": 70,
+      "Weight": 3,
+      "Price": 0,
+      "Photo": 160101,
+      "Sold": false
+    }
+  ],
+  "Loot": {
+    "elite-mediterranean": [
+      {
+        "Item": "IDName00003505",
+        "Amount": 2,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001045",
+        "Amount": 1,
+        "ChancePercent": 25,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00003838",
+        "Amount": 2,
+        "ChancePercent": 50
+      }
+    ],
+    "elite-gibraltar": [
+      {
+        "Item": "IDName00003505",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001015",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00003840",
+        "Amount": 2,
+        "ChancePercent": 50
+      }
+    ],
+    "elite-north": [
+      {
+        "Item": "IDName00003505",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001046",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00003840",
+        "Amount": 2,
+        "ChancePercent": 50
+      }
+    ],
+    "elite-malta": [
+      {
+        "Item": "IDName00003470",
+        "Amount": 2,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001016",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00003841",
+        "Amount": 2,
+        "ChancePercent": 50
+      }
+    ],
+    "elite-channel": [
+      {
+        "Item": "IDName00003470",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001086",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00003842",
+        "Amount": 2,
+        "ChancePercent": 50
+      }
+    ],
+    "elite-ryukyu": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 2,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001087",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00003843",
+        "Amount": 2,
+        "ChancePercent": 50
+      }
+    ],
+    "boss-crete": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 2,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName00000580",
+        "Amount": 1,
+        "ChancePercent": 35
+      },
+      {
+        "Item": "IDName_XDJ001045",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001085",
+        "Amount": 1,
+        "ChancePercent": 40,
+        "Photo": 190101
+      }
+    ],
+    "boss-gibraltar": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName00000580",
+        "Amount": 1,
+        "ChancePercent": 50
+      },
+      {
+        "Item": "IDName_XDJ001015",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001046",
+        "Amount": 1,
+        "ChancePercent": 40,
+        "Photo": 190101
+      }
+    ],
+    "boss-north-sea": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 4,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName00000581",
+        "Amount": 1,
+        "ChancePercent": 35
+      },
+      {
+        "Item": "IDName_XDJ001086",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001016",
+        "Amount": 1,
+        "ChancePercent": 40,
+        "Photo": 190101
+      }
+    ],
+    "boss-malta": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 5,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName00000581",
+        "Amount": 1,
+        "ChancePercent": 50
+      },
+      {
+        "Item": "IDName_XDJ001017",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001047",
+        "Amount": 1,
+        "ChancePercent": 40,
+        "Photo": 190101
+      }
+    ],
+    "boss-channel": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 6,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName00000582",
+        "Amount": 1,
+        "ChancePercent": 35
+      },
+      {
+        "Item": "IDName_XDJ001087",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001048",
+        "Amount": 1,
+        "ChancePercent": 40,
+        "Photo": 190101
+      }
+    ],
+    "boss-jiawu": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 8,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName00000582",
+        "Amount": 1,
+        "ChancePercent": 50
+      },
+      {
+        "Item": "IDName_XDJ001088",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001018",
+        "Amount": 1,
+        "ChancePercent": 40,
+        "Photo": 190101
+      }
+    ],
+    "flagship": [
+      {
+        "Item": "IDName00003505",
+        "Amount": 2,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001045",
+        "Amount": 1,
+        "ChancePercent": 20,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000580",
+        "Amount": 1,
+        "ChancePercent": 10
+      }
+    ],
+    "lured-low": [
+      {
+        "Item": "IDName00003505",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001045",
+        "Amount": 1,
+        "ChancePercent": 50,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001015",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000580",
+        "Amount": 1,
+        "ChancePercent": 25
+      }
+    ],
+    "lured-mid": [
+      {
+        "Item": "IDName00003470",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001046",
+        "Amount": 1,
+        "ChancePercent": 50,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001086",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000581",
+        "Amount": 1,
+        "ChancePercent": 25
+      }
+    ],
+    "lured-high": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 4,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001048",
+        "Amount": 1,
+        "ChancePercent": 50,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001088",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000582",
+        "Amount": 1,
+        "ChancePercent": 30
+      }
+    ],
+    "world-boss": [
+      {
+        "Item": "IDName00003507",
+        "Amount": 10,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001048",
+        "Amount": 1,
+        "ChancePercent": 100,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001018",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001088",
+        "Amount": 1,
+        "ChancePercent": 60,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000582",
+        "Amount": 1,
+        "ChancePercent": 60
+      }
+    ]
+  },
+  "MaterialPercent": 30,
+  "SinkExperiencePercentOfHull": 50,
+  "ProtectingFlags": {
+    "IDName00013241": 5,
+    "IDName00013242": 216,
+    "IDName_DJ001531": 6,
+    "IDName_DJ001532": 12,
+    "IDName_DJ001533": 24,
+    "IDName_DJ001534": 48,
+    "IDName_DJ001535": 96,
+    "IDName_DJ001536": 5
+  },
+  "WorldSpawns": [
+    {
+      "Key": "crete-rings",
+      "Group": "Battlefield",
+      "Prefix": "Crete",
+      "Points": [
+        [
+          -249,
+          -220
+        ],
+        [
+          -262,
+          -220
+        ],
+        [
+          -246,
+          -202
+        ],
+        [
+          -263,
+          -202
+        ]
+      ],
+      "Ranks": [
+        1,
+        1,
+        2,
+        5
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Crete Battlefield (4 zones) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "crete-flagship",
+      "Group": "Flagship",
+      "Name": "Crete Pirate Flagship",
+      "Prefix": "Crete",
+      "Points": [
+        [
+          -255,
+          -211
+        ]
+      ],
+      "Ranks": [
+        4
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3600,
+      "RespawnMaxSeconds": 5400,
+      "Loot": "flagship",
+      "Source": "Crete Battlefield (4 zones) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "corsica-rings",
+      "Group": "Battlefield",
+      "Prefix": "Corsica",
+      "Points": [
+        [
+          21,
+          -336
+        ],
+        [
+          22,
+          -350
+        ],
+        [
+          8,
+          -354
+        ],
+        [
+          9,
+          -336
+        ]
+      ],
+      "Ranks": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Corsica Battlefield (4 zones) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "corsica-flagship",
+      "Group": "Flagship",
+      "Name": "Corsica Pirate Flagship",
+      "Prefix": "Corsica",
+      "Points": [
+        [
+          15,
+          -344
+        ]
+      ],
+      "Ranks": [
+        4
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3600,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Corsica Battlefield (4 zones) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "gibraltar-rings",
+      "Group": "Battlefield",
+      "Prefix": "Gibraltar",
+      "Points": [
+        [
+          276,
+          -223
+        ],
+        [
+          272,
+          -231
+        ],
+        [
+          261,
+          -219
+        ],
+        [
+          256,
+          -228
+        ]
+      ],
+      "Ranks": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Gibraltar Battlefield (4 zones), smuggler at Faial https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "gibraltar-flagship",
+      "Group": "Flagship",
+      "Name": "Gibraltar Pirate Flagship",
+      "Prefix": "Gibraltar",
+      "Points": [
+        [
+          266.3,
+          -225.2
+        ]
+      ],
+      "Ranks": [
+        6
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Gibraltar Battlefield (4 zones), smuggler at Faial https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "gibraltar-smuggler",
+      "Group": "Battlefield",
+      "Prefix": "Gibraltar",
+      "Points": [
+        [
+          552,
+          -238
+        ]
+      ],
+      "Ranks": [
+        5
+      ],
+      "Kind": "Smuggling",
+      "Aggressive": false,
+      "RespawnSeconds": 300,
+      "RespawnMaxSeconds": 600,
+      "Source": "Gibraltar Battlefield (4 zones), smuggler at Faial https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv) (smuggler point)",
+      "Confidence": "high (position); rank [server]"
+    },
+    {
+      "Key": "northsea-rings",
+      "Group": "Battlefield",
+      "Prefix": "North Sea",
+      "Points": [
+        [
+          23,
+          -653
+        ],
+        [
+          7,
+          -665
+        ],
+        [
+          23,
+          -678
+        ],
+        [
+          9,
+          -682
+        ]
+      ],
+      "Ranks": [
+        4,
+        5,
+        5,
+        6
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "North Sea Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "northsea-flagship",
+      "Group": "Flagship",
+      "Name": "The North Sea Pirate Flagship",
+      "Prefix": "North Sea",
+      "Points": [
+        [
+          15.5,
+          -669.5
+        ]
+      ],
+      "Ranks": [
+        7
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "North Sea Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "northsea-smuggler",
+      "Group": "Battlefield",
+      "Prefix": "North Sea",
+      "Points": [
+        [
+          -16,
+          -640
+        ]
+      ],
+      "Ranks": [
+        5
+      ],
+      "Kind": "Smuggling",
+      "Aggressive": false,
+      "RespawnSeconds": 300,
+      "RespawnMaxSeconds": 600,
+      "Source": "North Sea Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv) (smuggler point)",
+      "Confidence": "high (position); rank [server]"
+    },
+    {
+      "Key": "baltic-rings",
+      "Group": "Battlefield",
+      "Prefix": "Baltic Sea",
+      "Points": [
+        [
+          -128,
+          -670
+        ],
+        [
+          -128,
+          -683
+        ],
+        [
+          -145,
+          -685
+        ],
+        [
+          -143,
+          -689
+        ]
+      ],
+      "Ranks": [
+        9,
+        9,
+        10,
+        10
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Baltic Battlefield; the table gives z +670..+689, read as -670..-689 (Stockholm lies at z -730) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "baltic-flagship",
+      "Group": "Flagship",
+      "Name": "Baltic Sea Pirate Flagship",
+      "Prefix": "Baltic Sea",
+      "Points": [
+        [
+          -136,
+          -681.7
+        ]
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Baltic Battlefield; the table gives z +670..+689, read as -670..-689 (Stockholm lies at z -730) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "blacksea-rings",
+      "Group": "Battlefield",
+      "Prefix": "Black Sea",
+      "Points": [
+        [
+          -355,
+          -351
+        ],
+        [
+          -375,
+          -377
+        ],
+        [
+          -336,
+          -377
+        ]
+      ],
+      "Ranks": [
+        9,
+        10,
+        10
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Black Sea Battlefield; third point given as (-336, 377), read as -377 https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "blacksea-flagship",
+      "Group": "Flagship",
+      "Name": "The Black Sea Pirate Flagship",
+      "Prefix": "Black Sea",
+      "Points": [
+        [
+          -355.3,
+          -368.3
+        ]
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Black Sea Battlefield; third point given as (-336, 377), read as -377 https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "cape-rings",
+      "Group": "Battlefield",
+      "Prefix": "Cape of Good Hope",
+      "Points": [
+        [
+          -138,
+          956
+        ],
+        [
+          -128,
+          937
+        ]
+      ],
+      "Ranks": [
+        6,
+        7
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Cape Battlefield (Lv41-87 progression) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "cape-flagship",
+      "Group": "Flagship",
+      "Name": "Cape of Good Hope Pirate Flagship",
+      "Prefix": "Cape of Good Hope",
+      "Points": [
+        [
+          -133,
+          946.5
+        ]
+      ],
+      "Ranks": [
+        8
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Cape Battlefield (Lv41-87 progression) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "cape-smuggler",
+      "Group": "Battlefield",
+      "Prefix": "Cape of Good Hope",
+      "Points": [
+        [
+          -141,
+          945
+        ]
+      ],
+      "Ranks": [
+        6
+      ],
+      "Kind": "Smuggling",
+      "Aggressive": false,
+      "RespawnSeconds": 300,
+      "RespawnMaxSeconds": 600,
+      "Source": "Cape Battlefield (Lv41-87 progression) https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv) (smuggler point)",
+      "Confidence": "high (position); rank [server]"
+    },
+    {
+      "Key": "aden-rings",
+      "Group": "Battlefield",
+      "Prefix": "Aden Bay",
+      "Points": [
+        [
+          -553,
+          209
+        ],
+        [
+          -533,
+          210
+        ]
+      ],
+      "Ranks": [
+        5,
+        6
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Aden Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "aden-flagship",
+      "Group": "Flagship",
+      "Name": "The Gulf of Aden Pirate Flagship",
+      "Prefix": "Aden Bay",
+      "Points": [
+        [
+          -543,
+          209.5
+        ]
+      ],
+      "Ranks": [
+        7
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Aden Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "aden-smuggler",
+      "Group": "Battlefield",
+      "Prefix": "Aden Bay",
+      "Points": [
+        [
+          -557,
+          226
+        ]
+      ],
+      "Ranks": [
+        5
+      ],
+      "Kind": "Smuggling",
+      "Aggressive": false,
+      "RespawnSeconds": 300,
+      "RespawnMaxSeconds": 600,
+      "Source": "Aden Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv) (smuggler point)",
+      "Confidence": "high (position); rank [server]"
+    },
+    {
+      "Key": "nanyang-rings",
+      "Group": "Battlefield",
+      "Prefix": "South Sea",
+      "Points": [
+        [
+          -1765,
+          194
+        ],
+        [
+          -1786,
+          190
+        ]
+      ],
+      "Ranks": [
+        6,
+        7
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "South China Sea (Nanyang) Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "nanyang-flagship",
+      "Group": "Flagship",
+      "Name": "The South Sea Pirate Flagship",
+      "Prefix": "South Sea",
+      "Points": [
+        [
+          -1775.5,
+          192
+        ]
+      ],
+      "Ranks": [
+        8
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "South China Sea (Nanyang) Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "nanyang-smuggler",
+      "Group": "Battlefield",
+      "Prefix": "South Sea",
+      "Points": [
+        [
+          -1742,
+          149
+        ]
+      ],
+      "Ranks": [
+        6
+      ],
+      "Kind": "Smuggling",
+      "Aggressive": false,
+      "RespawnSeconds": 300,
+      "RespawnMaxSeconds": 600,
+      "Source": "South China Sea (Nanyang) Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv) (smuggler point)",
+      "Confidence": "high (position); rank [server]"
+    },
+    {
+      "Key": "ryukyu-rings",
+      "Group": "Battlefield",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1902,
+          -102
+        ],
+        [
+          -1917,
+          -125
+        ]
+      ],
+      "Ranks": [
+        8,
+        9
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 120,
+      "RespawnMaxSeconds": 240,
+      "Loot": "",
+      "Source": "Ryukyu Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (positions, ranks band); respawn [server]"
+    },
+    {
+      "Key": "ryukyu-flagship",
+      "Group": "Flagship",
+      "Name": "The Ryukyu Islands Pirate Flagship",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1909.5,
+          -113.5
+        ]
+      ],
+      "Ranks": [
+        9
+      ],
+      "Kind": "Armed",
+      "Elite": true,
+      "Aggressive": true,
+      "RespawnSeconds": 5400,
+      "RespawnMaxSeconds": 7200,
+      "Loot": "flagship",
+      "Source": "Ryukyu Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv); Group-3 battlefield flagships 1-5 h; respawn 90-120 min, flagships about every 2 h: http://hhsj.17173.com/content/2006-11-01/1162362285.shtml; Black Sea one at odd hours and one at even hours +30 min: http://hhsj.17173.com/content/2006-06-12/20060612151646166.shtml (research_2007/tables/gaps2_respawn.csv) [medium]",
+      "Confidence": "medium (timer band), [client] name"
+    },
+    {
+      "Key": "ryukyu-smuggler",
+      "Group": "Battlefield",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1936,
+          -73
+        ]
+      ],
+      "Ranks": [
+        8
+      ],
+      "Kind": "Smuggling",
+      "Aggressive": false,
+      "RespawnSeconds": 300,
+      "RespawnMaxSeconds": 600,
+      "Source": "Ryukyu Battlefield https://tristansguide.weebly.com/cities-info.html | http://hhsj.17173.com/content/2007-03-14/1173853966.shtml (research_2007/tables/sec2_sea_npcs_and_bosses.csv) (smuggler point)",
+      "Confidence": "high (position); rank [server]"
+    },
+    {
+      "Key": "lured-barbarossa-ii",
+      "Group": "LuredBoss",
+      "Name": "Barbarossa II",
+      "Points": [
+        [
+          -224.42,
+          -218.04
+        ]
+      ],
+      "Ranks": [
+        4
+      ],
+      "Kind": "Armed",
+      "Hull": 4615,
+      "Sail": 14957,
+      "Sailors": 417,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 1200,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000580",
+      "Loot": "lured-low",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Crete Pirate leader; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 20 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-emanuel-wynne",
+      "Group": "LuredBoss",
+      "Name": "Emanuel Wynne",
+      "Points": [
+        [
+          118.1,
+          -607.8
+        ]
+      ],
+      "Ranks": [
+        5
+      ],
+      "Kind": "Armed",
+      "Hull": 6433,
+      "Sail": 20422,
+      "Sailors": 525,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 1500,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000580",
+      "Loot": "lured-low",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Amsterdam-London; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 25 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-tom-estanbar-katharina",
+      "Group": "LuredBoss",
+      "Name": "Tom Estanbar Katharina",
+      "Points": [
+        [
+          316.4,
+          -181.7
+        ]
+      ],
+      "Ranks": [
+        6
+      ],
+      "Kind": "Armed",
+      "Hull": 9466,
+      "Sail": 29215,
+      "Sailors": 689,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 1800,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000581",
+      "Loot": "lured-mid",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Spanish privateer (2007: needs negative Spain amity; not modelled); https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 30 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-william-dampier",
+      "Group": "LuredBoss",
+      "Name": "William Dampier",
+      "Points": [
+        [
+          -1491.7,
+          396
+        ]
+      ],
+      "Ranks": [
+        6
+      ],
+      "Kind": "Armed",
+      "Hull": 9466,
+      "Sail": 29215,
+      "Sailors": 689,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 1800,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000581",
+      "Loot": "lured-mid",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Malacca-Semarang; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 30 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-ali-rajah",
+      "Group": "LuredBoss",
+      "Name": "Ali Rajah",
+      "Points": [
+        [
+          -1019.3,
+          349.2
+        ]
+      ],
+      "Ranks": [
+        7
+      ],
+      "Kind": "Armed",
+      "Hull": 14644,
+      "Sail": 43931,
+      "Sailors": 941,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 2100,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000581",
+      "Loot": "lured-mid",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Sri Lanka SW; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 35 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-klaus-stortebeker",
+      "Group": "LuredBoss",
+      "Name": "Klaus Stortebeker",
+      "Points": [
+        [
+          -27.7,
+          -647.2
+        ]
+      ],
+      "Ranks": [
+        7
+      ],
+      "Kind": "Armed",
+      "Hull": 14644,
+      "Sail": 43931,
+      "Sailors": 941,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 2100,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000581",
+      "Loot": "lured-mid",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Stockholm-Oslo; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 35 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-francis-drake",
+      "Group": "LuredBoss",
+      "Name": "Francis Drake",
+      "Points": [
+        [
+          269.3,
+          -396.8
+        ]
+      ],
+      "Ranks": [
+        8
+      ],
+      "Kind": "Armed",
+      "Hull": 21243,
+      "Sail": 62584,
+      "Sailors": 1207,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 2400,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000581",
+      "Loot": "lured-mid",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; English privateer (amity rule not modelled); https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 40 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-thomas-tew",
+      "Group": "LuredBoss",
+      "Name": "Thomas Tew",
+      "Points": [
+        [
+          -680,
+          175
+        ]
+      ],
+      "Ranks": [
+        8
+      ],
+      "Kind": "Armed",
+      "Hull": 21243,
+      "Sail": 64584,
+      "Sailors": 1207,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 2400,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000581",
+      "Loot": "lured-mid",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Aden Gulf; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 40 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-murayama-toan",
+      "Group": "LuredBoss",
+      "Name": "Murayama Toan",
+      "Points": [
+        [
+          -1799,
+          -58
+        ]
+      ],
+      "Ranks": [
+        9
+      ],
+      "Kind": "Armed",
+      "Hull": 29099,
+      "Sail": 84531,
+      "Sailors": 1450,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3000,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Loot": "lured-high",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Japanese privateer (amity rule not modelled); https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 50 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-hilton-laces",
+      "Group": "LuredBoss",
+      "Name": "Hilton Laces",
+      "Points": [
+        [
+          17.5,
+          -295.1
+        ]
+      ],
+      "Ranks": [
+        9
+      ],
+      "Kind": "Armed",
+      "Hull": 29099,
+      "Sail": 84531,
+      "Sailors": 1450,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3000,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Loot": "lured-high",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Leader of the Corsica pirates; rank 9 (Devil), sailors 1450, hull 29099, sail 84531: IGG forum boss guide t6824 (meteo 2007-01-05, recompiled by Feist 2007-05-29/06-13, https://web.archive.org/web/20090607234507/http://forum.vc.igg.com/viewthread.php?tid=6824; research-070/igg-forum/sea_bosses_found.csv) [medium-high], cannon and loot of its rank like Murayama Toan [estimate]; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 50 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-edward-teach-blackbeard",
+      "Group": "LuredBoss",
+      "Name": "Edward Teach (Blackbeard)",
+      "Points": [
+        [
+          484.2,
+          104.8
+        ]
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 37951,
+      "Sail": 109254,
+      "Sailors": 1450,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3300,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Loot": "lured-high",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Near Dakar; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 55 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-wang-zhi",
+      "Group": "LuredBoss",
+      "Name": "Wang Zhi",
+      "Points": [
+        [
+          -1618,
+          176.1
+        ]
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 37951,
+      "Sail": 109254,
+      "Sailors": 1450,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3300,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Loot": "lured-high",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; South of Tourane; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 55 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-tokisada-amakusa-shiro",
+      "Group": "LuredBoss",
+      "Name": "Tokisada Amakusa Shiro",
+      "Points": [
+        [
+          -1864.6,
+          -169.4
+        ]
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 37951,
+      "Sail": 109254,
+      "Sailors": 1405,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3300,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Loot": "lured-high",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Seoul-Nagasaki; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 55 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "lured-william-kidd",
+      "Group": "LuredBoss",
+      "Name": "William Kidd",
+      "Points": [
+        [
+          -417.2,
+          927.6
+        ]
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 37951,
+      "Sail": 109254,
+      "Sailors": 1450,
+      "Boss": true,
+      "LuredByCargo": true,
+      "Aggressive": true,
+      "RespawnSeconds": 3300,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Loot": "lured-high",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Near Cape Town; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 55 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Confidence": "medium (2005 roster + Fandom stats)"
+    },
+    {
+      "Key": "worldboss-ganj-i-sawai",
+      "Group": "WorldBoss",
+      "Name": "Ganj-i-Sawai",
+      "RoutePorts": [
+        "Suez",
+        "Aden",
+        "Bombay"
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 99750,
+      "Sail": 132900,
+      "Sailors": 2731,
+      "Boss": true,
+      "Aggressive": false,
+      "FirstSpawnMinutes": 630,
+      "RespawnSeconds": 24300,
+      "RespawnMaxSeconds": 49740,
+      "Cannon": "IDName00000582",
+      "Model": 2011016,
+      "Loot": "world-boss",
+      "Source": "Group 2 sea world boss, first spawn ~10h30m after maintenance; respawn variable 6h45m / 10h22m / 13h49m; http://hhsj.17173.com/content/2007-11-27/20071127145750739.shtml | https://voyagecentury.fandom.com/wiki/List_of_Pirate_Bosses (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (timers, routes, hull/sail/crew)"
+    },
+    {
+      "Key": "worldboss-gothenburg",
+      "Group": "WorldBoss",
+      "Name": "Gothenburg",
+      "RoutePorts": [
+        "Stockholm",
+        "Oslo",
+        "London",
+        "Bordeaux"
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 99750,
+      "Sail": 132900,
+      "Sailors": 2731,
+      "Boss": true,
+      "Aggressive": false,
+      "FirstSpawnMinutes": 630,
+      "RespawnSeconds": 24870,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Model": 2011016,
+      "Loot": "world-boss",
+      "Source": "Group 2 sea world boss, first ~10h30m; respawn 6h54m30s (anchor timer); http://hhsj.17173.com/content/2007-11-27/20071127145750739.shtml | https://voyagecentury.fandom.com/wiki/List_of_Pirate_Bosses (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (timers, routes, hull/sail/crew)"
+    },
+    {
+      "Key": "worldboss-john-hawkins",
+      "Group": "WorldBoss",
+      "Name": "John Hawkins",
+      "RoutePorts": [
+        "Luanda",
+        "Accra",
+        "Dakar",
+        "Madeira"
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 149625,
+      "Sail": 132900,
+      "Sailors": 5462,
+      "Boss": true,
+      "Aggressive": false,
+      "FirstSpawnMinutes": 890,
+      "RespawnSeconds": 32660,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Model": 2011016,
+      "Loot": "world-boss",
+      "Source": "Group 2 sea world boss, first +4h20m after Gothenburg; respawn 9h04m20s; http://hhsj.17173.com/content/2007-11-27/20071127145750739.shtml | https://voyagecentury.fandom.com/wiki/List_of_Pirate_Bosses (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (timers, routes, hull/sail/crew)"
+    },
+    {
+      "Key": "worldboss-bartholomew-roberts",
+      "Group": "WorldBoss",
+      "Name": "Bartholomew Roberts",
+      "RoutePorts": [
+        "Cape Town",
+        "Madeira",
+        "Lisbon",
+        "London"
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 124687,
+      "Sail": 132900,
+      "Sailors": 4779,
+      "Boss": true,
+      "Aggressive": false,
+      "FirstSpawnMinutes": 1008,
+      "RespawnSeconds": 36180,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Model": 2011016,
+      "Loot": "world-boss",
+      "Source": "Group 2 sea world boss, first +6h18m after Gothenburg; respawn 10h03m (Fandom 10h05m); http://hhsj.17173.com/content/2007-11-27/20071127145750739.shtml | https://voyagecentury.fandom.com/wiki/List_of_Pirate_Bosses (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (timers, routes, hull/sail/crew)"
+    },
+    {
+      "Key": "worldboss-charlie-will",
+      "Group": "WorldBoss",
+      "Name": "General Charlie Will",
+      "RoutePorts": [
+        "London",
+        "Tortue",
+        "London"
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 299250,
+      "Sail": 265800,
+      "Sailors": 10924,
+      "Boss": true,
+      "Aggressive": false,
+      "FirstSpawnMinutes": 1459,
+      "RespawnSeconds": 49740,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Model": 2011016,
+      "Loot": "world-boss",
+      "Source": "Group 2 sea world boss, first +13h49m after Gothenburg; respawn 13h49m (Fandom 13h45m); Tortuga final pirate mission; http://hhsj.17173.com/content/2007-11-27/20071127145750739.shtml | https://voyagecentury.fandom.com/wiki/List_of_Pirate_Bosses (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (timers, routes, hull/sail/crew)"
+    },
+    {
+      "Key": "worldboss-general-cruz",
+      "Group": "WorldBoss",
+      "Name": "General Cruz",
+      "RoutePorts": [
+        "Seville",
+        "Tortue",
+        "Seville"
+      ],
+      "Ranks": [
+        10
+      ],
+      "Kind": "Armed",
+      "Hull": 299250,
+      "Sail": 265800,
+      "Sailors": 10924,
+      "Boss": true,
+      "Aggressive": false,
+      "FirstSpawnMinutes": 2126,
+      "RespawnSeconds": 69600,
+      "RespawnMaxSeconds": 0,
+      "Cannon": "IDName00000582",
+      "Model": 2011016,
+      "Loot": "world-boss",
+      "Source": "Group 2 sea world boss, first +24h56m after Gothenburg; respawn 19h20m; http://hhsj.17173.com/content/2007-11-27/20071127145750739.shtml | https://voyagecentury.fandom.com/wiki/List_of_Pirate_Bosses (research_2007/tables/sec2_sea_npcs_and_bosses.csv)",
+      "Confidence": "high (timers, routes, hull/sail/crew)"
+    }
+  ],
+  "OceanAggroRadius": 8,
+  "OceanWanderRadius": 4,
+  "OceanSpeedPercent": 40,
+  "OceanReturnSeconds": 60
+}
