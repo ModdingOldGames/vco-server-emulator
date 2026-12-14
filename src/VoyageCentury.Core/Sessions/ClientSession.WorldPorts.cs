@@ -57,6 +57,14 @@ public sealed partial class ClientSession
         return index < ports.Count ? ports[index] : null;
     }
 
+    private static (float X, float Y, float Z) WorldPortBeacon(SceneLink link)
+        => link.WorldMapBeaconPosition switch
+        {
+            [float bx, float by, float bz] => (bx, by, bz),
+            [float bx, float bz] => (bx, 0f, bz),
+            _ => (link.X, 0f, link.Z),
+        };
+
     // Ring and city share the nearest reachable point at the pier. The city itself is on land.
     private (float X, float Z) WorldPortApproach(SceneLink link)
     {
@@ -86,25 +94,22 @@ public sealed partial class ClientSession
     /// <summary>Shows the anchor ring and the beacon of every port on this world map (called on entering a sea scene).</summary>
     public void SendWorldPortMarks()
     {
-        if (!OnOcean || Copy != 0 || !DoorProperties.All(PropertyTable.Has)) return;
+        if (!OnOcean || Copy != 0) return;
+        List<SceneLink> ports = WorldPortLinks();
+        PrepareCitySightings(ports);
+        if (!DoorProperties.All(PropertyTable.Has)) return;
         foreach (SceneLink link in Links.InScene(Scene).Where(link => !link.Sail && link.Radius > 0f && link.TargetScene > 0))
         {
             (float x, float z) = link.WorldMapRingPosition is [float rx, float rz] ? (rx, rz) : WorldPortApproach(link);
             SendPortMark(link.Id, link.Name, PortRingModel, x, 0f, z, DoorSelectState, 0f);
         }
 
-        List<SceneLink> ports = WorldPortLinks();
         for (int i = 0; i < ports.Count; i++)
         {
             SceneLink link = ports[i];
             if (link.Scene != Scene) continue;
             string place = link.Name.StartsWith("To ", StringComparison.Ordinal) ? link.Name[3..] : link.Name;
-            (float x, float y, float z) = link.WorldMapBeaconPosition switch
-            {
-                [float bx, float by, float bz] => (bx, by, bz),
-                [float bx, float bz] => (bx, 0f, bz),
-                _ => (link.X, 0f, link.Z),
-            };
+            var (x, y, z) = WorldPortBeacon(link);
             SendPortMark(FirstPortBeaconId + i, place, PortBeaconModel, x, y, z, PortBeaconSelectState, PortBeaconPickRadius);
         }
     }
@@ -194,6 +199,7 @@ public sealed partial class ClientSession
     /// for a world-map drifter breaks it up once alongside. A new order of the player's (any move) cancels both.</summary>
     private void TickWorldPorts()
     {
+        TickCitySightings();
         if (_worldExit == null && _salvageBound == 0) return;
         if (!OnOcean || SeaSunk || Mover == null)
         {

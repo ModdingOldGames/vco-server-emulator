@@ -14,9 +14,57 @@ public sealed partial class ClientSession
         Send(UiPackets.Found(d.Catalogue, d.Section), "(sighting)");
         SendTable(ProgressTables.TaskFinding, [FindingRow(d)], clear: false);
         GainSkillExperience("SKILL_NAVIGATE", DiscoveryBook.DiscoveryExperience(d.Grade));
-        string proof = d.Category == "animal" ? "Hunt it for proof." : "Use Explore here to collect proof.";
+        string proof = d.Category == "animal" ? "Hunt it for proof."
+            : AtSea ? "Go ashore and use Explore at the landmark to collect proof."
+            : "Use Explore here to collect proof.";
         SystemMessage($"Discovery! {d.Name}. {proof}");
         Save();
+    }
+
+    // The land coordinates of a city relic are the proof search site, often near the
+    // town entrance. Sight the structure from its chart beacon, not from that spot.
+    private const float CitySightRange = 8f; // estimated chart units
+    private readonly List<(DiscoveryDefinition Site, float X, float Z, bool Inside)> _citySights = [];
+
+    private bool IsCityLandmark(DiscoveryDefinition site) =>
+        site.Category == "relic" && site.Scene % 1000 == 1 &&
+        Gameplay.Ports.Any(p => p.Groups.Contains(site.Scene / 1000));
+
+    private void PrepareCitySightings(List<SceneLink> ports)
+    {
+        _citySights.Clear();
+        if (IsBot || Mover == null) return;
+        var (x, z) = Mover.Now();
+        var sites = Discoveries.LandSites;
+        foreach (var port in ports)
+        {
+            if (port.Scene != Scene) continue;
+            foreach (var site in sites[port.TargetScene / 1000 * 1000 + 1])
+            {
+                if (!IsCityLandmark(site) || Character.Discoveries.Contains(site.Id)) continue;
+                var (bx, _, bz) = WorldPortBeacon(port);
+                // Setting sail or reconnecting beside a city is not an approach.
+                _citySights.Add((site, bx, bz, SeaDistance(x, z, bx, bz) <= CitySightRange));
+            }
+        }
+    }
+
+    private void TickCitySightings()
+    {
+        if (_citySights.Count == 0 || !OnOcean || Copy != 0 || SeaSunk || Mover == null) return;
+        var (x, z) = Mover.Now();
+        for (int i = _citySights.Count - 1; i >= 0; i--)
+        {
+            var sight = _citySights[i];
+            bool inside = SeaDistance(x, z, sight.X, sight.Z) <= CitySightRange;
+            if (inside && !sight.Inside)
+            {
+                Sight(sight.Site);
+                _citySights.RemoveAt(i);
+            }
+            else if (!inside && sight.Inside)
+                _citySights[i] = (sight.Site, sight.X, sight.Z, false);
+        }
     }
 
     private void TickLandSurvey()
@@ -26,7 +74,7 @@ public sealed partial class ClientSession
             if (Discoveries.Creatures.TryGetValue(monster.Name, out var d)) Sight(d);
         var (x, z) = Mover.Now();
         foreach (var site in Discoveries.LandSites[Scene])
-            if (SeaDistance(x, z, site.X, site.Z) <= 6) Sight(site);
+            if (!IsCityLandmark(site) && SeaDistance(x, z, site.X, site.Z) <= 6) Sight(site);
     }
 
     public void DiscoverCreature(MonsterDefinition monster)
