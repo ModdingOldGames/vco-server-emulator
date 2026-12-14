@@ -314,7 +314,7 @@ public sealed partial class ClientSession
         SendWarehouseLoad();
         if (shared)
         {
-            Send(ChatPackets.NpcDialogue(npc,
+            Send(NpcMenuPacket(npc,
             [
                 (DialogueEntry.Text, 0, $"Your shared storage: every one of your characters can open it at any banker. Click something in your bag "
                     + $"to store it here, click something in the box to take it back. It holds {Rule.Economy.SharedStorageSlots} stacks{(Rule.Economy.SharedStorageLoad > 0 ? $" within {Rule.Economy.SharedStorageLoad:N0} loads" : ", with no weight limit")}."),
@@ -324,7 +324,7 @@ public sealed partial class ClientSession
             Log.Info(Tag, $"{Name} opens the shared storage ({OpenStore.Count} stacks)");
             return;
         }
-        Send(ChatPackets.NpcDialogue(npc,
+        Send(NpcMenuPacket(npc,
         [
             (DialogueEntry.Text, 0, $"Click something in your bag to store it here. Click something in the warehouse to take it back. "
                 + $"It holds {WarehouseSlots} articles within {WarehouseLoadMax:F0} loads in total."),

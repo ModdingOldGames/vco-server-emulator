@@ -68,7 +68,7 @@ public sealed partial class ClientSession
         }
         if (pages > 1) entries.Add((DialogueEntry.Option, ProofPage + (page + 1) % pages, "More findings..."));
         entries.Add((DialogueEntry.Option, ByeOption, "Goodbye"));
-        Send(ChatPackets.NpcDialogue(target, entries), "(select discovery proof)");
+        Send(NpcMenuPacket(target, entries), "(select discovery proof)");
         return true;
     }
 

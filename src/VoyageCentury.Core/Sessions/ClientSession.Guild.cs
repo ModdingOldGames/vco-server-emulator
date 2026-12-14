@@ -61,7 +61,7 @@ public sealed partial class ClientSession
     }
 
     public void GuildSay(int target, string text)
-        => Send(ChatPackets.NpcDialogue(target,
+        => Send(NpcMenuPacket(target,
         [
             (DialogueEntry.Text, 0, text),
             (DialogueEntry.Option, GuildMenuOption, "Back"),
@@ -88,7 +88,7 @@ public sealed partial class ClientSession
             entries.Add((DialogueEntry.Option, GuildJoinOption, "Join a guild"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
-        Send(ChatPackets.NpcDialogue(target, entries), "(guild dialogue)");
+        Send(NpcMenuPacket(target, entries), "(guild dialogue)");
     }
 
     private void SetGuildProperty(string name, object value, bool visibleToOthers)

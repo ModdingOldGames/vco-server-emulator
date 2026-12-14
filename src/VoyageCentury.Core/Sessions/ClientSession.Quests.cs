@@ -117,7 +117,7 @@ public sealed partial class ClientSession
         if (waiting.Count > 0) text += $" Still open: {string.Join(", ", waiting)}.";
         entries.Insert(0, (DialogueEntry.Text, 0, text));
         entries.Add((DialogueEntry.Option, ByeOption, "Goodbye"));
-        Send(ChatPackets.NpcDialogue(npc, entries), "(quest dialogue)");
+        Send(NpcMenuPacket(npc, entries), "(quest dialogue)");
     }
 
     /// <summary>A list entry: the title, with the level gate when there is one ("Mining Task (Lv 20+)").</summary>
@@ -132,7 +132,7 @@ public sealed partial class ClientSession
             SystemMessage("That task is not available.");
             return;
         }
-        string text = QuestText(quest.OfferKey, quest.Offer).Trim();
+        string text = QuestOffer(quest).Trim();
         if (text.Length == 0) text = QuestTitle(quest) + ".";
         text += $" Task: {QuestObjective(quest)}.";
         if (quest.MinLevel > 0 || quest.MaxLevel > 0)
@@ -141,7 +141,7 @@ public sealed partial class ClientSession
         if (quest.CooldownHours > 0) text += $" Can be repeated every {quest.CooldownHours} hours.";
         else if (quest.Repeatable) text += " Can be repeated.";
         int accept = FirstAcceptOption + QuestBook.IndexOf(quest);
-        Send(ChatPackets.NpcDialogue(npc,
+        Send(NpcMenuPacket(npc,
         [
             (DialogueEntry.Text, 0, text),
             (DialogueEntry.Option, accept, "Accept"),
@@ -150,6 +150,14 @@ public sealed partial class ClientSession
     }
 
     private string ItemName(string key) => Context.Data.NameOf(key);
+
+    private string QuestSkillName(string key) => key switch
+    {
+        "" or "PROFESSION" => "profession",
+        "SHIP_MOVE" => "ship Maneuverability",
+        "TOTAL" => "total skill",
+        _ => Context.Data.NameOf(key),
+    };
 
     /// <summary>"1,400" whatever the server's culture (a Polish host wrote "1 400").</summary>
     private static string Silver(long amount) => amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
@@ -175,14 +183,14 @@ public sealed partial class ClientSession
             QuestKind.Discovery => $"discover and authenticate {quest.TargetName}",
             QuestKind.Deliver => $"deliver {Join(quest.GiveItems.Select(i => ItemName(i.Name)))} to {who(quest.Target)}",
             QuestKind.Earn => $"have {Silver(quest.Count)} silver coins with you",
-            QuestKind.Skill => $"raise {quest.Skill} to level {quest.Count}",
+            QuestKind.Skill => $"raise {QuestSkillName(quest.Skill)} to level {quest.Count}",
             QuestKind.Rank => $"hold noble rank {quest.Count}",
             QuestKind.Level => quest.Skill == "TOTAL" ? $"reach a total skill level of {quest.Count}" : $"reach profession level {quest.Count}",
             _ => quest.Target != 0 && quest.Target != quest.Giver ? $"speak with {who(quest.Target)}" : "report back",
         };
         if (quest.Fee > 0 && quest.Kind != QuestKind.Earn) objective += $" and pay {Silver(quest.Fee)} silver coins";
         if (quest.ReturnTo != 0 && quest.ReturnTo != quest.Target && quest.Kind is not (QuestKind.Talk or QuestKind.Deliver)) objective += $", then return to {who(quest.ReturnTo)}";
-        return objective;
+        return DialogueText(objective);
     }
 
     /// <summary>The reward in words ("8,000 silver, 200,000 profession EXP, 1 Swamp map").</summary>
@@ -190,9 +198,9 @@ public sealed partial class ClientSession
     {
         var parts = new List<string>();
         if (quest.Gold > 0) parts.Add($"{Silver(quest.Gold)} silver");
-        if (quest.Experience > 0) parts.Add($"{Silver(quest.Experience)} {(quest.Skill is "" or "PROFESSION" ? "profession" : quest.Skill == "SHIP_MOVE" ? "ship Maneuverability" : quest.Skill)} EXP");
+        if (quest.Experience > 0) parts.Add($"{Silver(quest.Experience)} {QuestSkillName(quest.Skill)} EXP");
         foreach ((string skill, int amount) in quest.SkillRewards)
-            if (amount > 0) parts.Add($"{Silver(amount)} {(skill == "PROFESSION" ? "profession" : skill)} EXP");
+            if (amount > 0) parts.Add($"{Silver(amount)} {QuestSkillName(skill)} EXP");
         bool marked = quest.RewardItems.Any(item => item.Choice);
         List<QuestItem> options = quest.RewardChoice ? quest.RewardItems.Where(item => !marked || item.Choice).ToList() : [];
         foreach (QuestItem item in quest.RewardItems.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {ItemName(item.Name)}");
@@ -200,7 +208,7 @@ public sealed partial class ClientSession
         if (quest.Amity > 0) parts.Add($"{quest.Amity} amity");
         if (quest.RewardTitle.Length > 0) parts.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) parts.Add($"{quest.Reputation} reputation");
-        return Join(parts);
+        return DialogueText(Join(parts));
     }
 
     public void AcceptQuest(int npc, QuestDefinition quest)
@@ -212,9 +220,9 @@ public sealed partial class ClientSession
         }
         if (quest.MoveRequired > 0 && !RoomForAllianceItems(quest.GiveItems)) return;
         StartQuest(quest);
-        Send(ChatPackets.NpcDialogue(npc,
+        Send(NpcMenuPacket(npc,
         [
-            (DialogueEntry.Text, 0, QuestText(quest.OfferKey, quest.Offer)),
+            (DialogueEntry.Text, 0, QuestOffer(quest)),
             (DialogueEntry.Option, ByeOption, "Goodbye"),
         ]), "(quest dialogue)");
     }
@@ -555,15 +563,17 @@ public sealed partial class ClientSession
     /// <summary>The quest's name from the client's task.ini ("Athens#Collect Crab Pincers" shows as "Collect Crab Pincers"), else its own.</summary>
     public string QuestTitle(QuestDefinition quest)
     {
-        if (quest.Name.Length > 0) return quest.Name;
+        if (quest.Name.Length > 0) return DialogueText(quest.Name);
         string? title = ClientText.TaskTitle(quest.Id);
         if (title == null) return $"Task {quest.Id}";
         int hash = title.IndexOf('#');
-        return hash >= 0 ? title[(hash + 1)..].Trim() : title;
+        return DialogueText(hash >= 0 ? title[(hash + 1)..] : title);
     }
 
-    private string QuestText(string key, string fallback)
-        => ClientText.Resolve(key, Name, Properties.Text("CityName", "")) ?? fallback;
+    public string QuestOffer(QuestDefinition quest) => QuestText(quest.OfferKey, ClientText.Offer(quest));
+
+    public string QuestText(string key, string fallback)
+        => DialogueText(ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback);
 
     private void CompleteQuest(QuestDefinition quest, QuestProgress progress)
     {

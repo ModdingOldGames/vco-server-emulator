@@ -709,7 +709,7 @@ public sealed partial class ClientSession
     {
         PetSpecies? near = PetBook.Species.OrderBy(s => s.Scene / 1000 == Scene / 1000 ? 0 : 1).ThenBy(s => s.Tier).FirstOrDefault();
         string where = near == null ? "" : $" The nearest: a {near.Name} in {Context.Data.NameOf(Context.Data.SceneNameKeyOf(near.Scene))}, which wants {Context.Data.NameOf(near.Bait)}.";
-        Send(ChatPackets.NpcDialogue(npc,
+        Send(NpcMenuPacket(npc,
         [
             (DialogueEntry.Text, 0, "Pets are tamed, not given: buy the favourite food of the beast you want from a Pet Merchant (Seville, Athens, Cape Town, Zhigu), find a specially marked tamable animal, use the food on it and stand still until it is yours." + where),
             (DialogueEntry.Option, ByeOption, "Goodbye"),

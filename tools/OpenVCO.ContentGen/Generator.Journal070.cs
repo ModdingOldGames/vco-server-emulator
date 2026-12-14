@@ -67,14 +67,7 @@ public sealed partial class Generator
     private List<GoLink> GoLinks(string text)
         => GoToLink.Matches(text).Select(m => new GoLink(SceneOfKey(m.Groups[1].Value), m.Groups[2].Value, Colour.Replace(m.Groups[3].Value, "").Trim())).ToList();
 
-    private static string Plain(string text)
-    {
-        string plain = GoToLink.Replace(text, m => " " + m.Groups[3].Value + " ");
-        plain = ShowItemLink.Replace(plain, m => m.Groups[2].Value + (m.Groups[3].Success ? " " + m.Groups[3].Value : ""));
-        plain = Colour.Replace(plain, " ").Replace("\\n", " ").Replace("\\L", "").Replace("\\E", "").Replace("\\#", "");
-        plain = Regex.Replace(plain, @"\s+([,.;?!])", "$1");
-        return Regex.Replace(plain, @"\s+", " ").Trim();
-    }
+    private static string Plain(string text) => VoyageCentury.Core.Data.JournalMarkup.Plain(text);
 
     // ---------------------------------------------------------------- name resolution
 

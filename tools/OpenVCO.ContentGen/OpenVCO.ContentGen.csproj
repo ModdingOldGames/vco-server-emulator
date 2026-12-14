@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <!-- The server's journal-name matcher, so the generator accepts exactly the kill targets the server will count. -->
+    <Compile Include="..\..\src\VoyageCentury.Core\Data\JournalMarkup.cs" Link="Shared\JournalMarkup.cs" />
     <Compile Include="..\..\src\VoyageCentury.Core\Data\QuestNames.cs" Link="Shared\QuestNames.cs" />
     <Compile Include="..\..\src\VoyageCentury.Core\Data\SceneFiles.cs" Link="Shared\SceneFiles.cs" />
   </ItemGroup>

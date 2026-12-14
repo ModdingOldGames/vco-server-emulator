@@ -59,7 +59,7 @@ public sealed partial class ClientSession
                 reply = EventOption(entry.Event, entry.Npc, option);
                 break;
         }
-        Send(ChatPackets.NpcDialogue(target,
+        Send(NpcMenuPacket(target,
         [
             (DialogueEntry.Text, 0, reply),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),

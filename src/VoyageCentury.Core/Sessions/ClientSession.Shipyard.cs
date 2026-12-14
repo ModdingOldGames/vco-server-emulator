@@ -76,7 +76,7 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, ShipyardOption.SailOff, "Sail off"),
             (DialogueEntry.Option, ShipyardOption.Leave, "Goodbye"),
         };
-        Send(ChatPackets.NpcDialogue(npcId, entries), "(shipyard menu)");
+        Send(NpcMenuPacket(npcId, entries), "(shipyard menu)");
         return true;
     }
 
@@ -115,7 +115,7 @@ public sealed partial class ClientSession
                 break;
             case ShipyardOption.Leave:
                 CloseShipyard();
-                Send(ChatPackets.NpcDialogue(npcId, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(shipyard goodbye)");
+                Send(NpcMenuPacket(npcId, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(shipyard goodbye)");
                 break;
             case ShipyardOption.Menu:
                 OpenShipyardMenu(npcId);
@@ -553,11 +553,11 @@ public sealed partial class ClientSession
             entries.Add((DialogueEntry.Option, ShipyardOption.FirstSail + i, cloths[i].Name + mark));
         }
         entries.Add((DialogueEntry.Option, ShipyardOption.Menu, "Back"));
-        Send(ChatPackets.NpcDialogue(npcId, entries), "(sail cloths)");
+        Send(NpcMenuPacket(npcId, entries), "(sail cloths)");
     }
 
     private void ShipyardSay(int npcId, string text)
-        => Send(ChatPackets.NpcDialogue(npcId,
+        => Send(NpcMenuPacket(npcId,
         [
             (DialogueEntry.Text, 0, text),
             (DialogueEntry.Option, ShipyardOption.Menu, "Back"),

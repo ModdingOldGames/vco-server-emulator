@@ -248,7 +248,7 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, FleetOption.Supplies, "Buy dyes and shipbuilding materials"),
             (DialogueEntry.Option, ShipyardOption.Menu, "Back"),
         };
-        Send(ChatPackets.NpcDialogue(npcId, entries), "(fleet menu)");
+        Send(NpcMenuPacket(npcId, entries), "(fleet menu)");
         return true;
     }
 
@@ -273,7 +273,7 @@ public sealed partial class ClientSession
             case FleetOption.DockerDock:
                 OpenDock();
                 // NpcMenuStr NpcTxt00000009 (0.70 Docker)
-                Send(ChatPackets.NpcDialogue(target,
+                Send(NpcMenuPacket(target,
                 [
                     (DialogueEntry.Text, 0, "When you are at sea, you can only sail one ship at a time. You can leave your other ships here and we'll take good care of them. When you want to sail one of your other ships, come back here and we'll have her ready for you."),
                     (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
@@ -836,7 +836,7 @@ public sealed partial class ClientSession
                 $"{supplies[i].Label} ({supplies[i].Price} gold{(owned > 0 ? $", you have {owned}" : "")})"));
         }
         entries.Add((DialogueEntry.Option, FleetOption.Menu, "Back"));
-        Send(ChatPackets.NpcDialogue(npcId, entries), "(shipyard supplies)");
+        Send(NpcMenuPacket(npcId, entries), "(shipyard supplies)");
     }
 
     private void BuySupply(int index)
@@ -873,11 +873,11 @@ public sealed partial class ClientSession
                 $"{(dye.Sail ? "Sails" : "Hull")}: {dye.Label}{(current ? " (current)" : $" ({dye.Price} gold{need})")}"));
         }
         entries.Add((DialogueEntry.Option, FleetOption.Menu, "Back"));
-        Send(ChatPackets.NpcDialogue(npcId, entries), "(dye choices)");
+        Send(NpcMenuPacket(npcId, entries), "(dye choices)");
     }
 
     private void FleetSay(int npcId, string text)
-        => Send(ChatPackets.NpcDialogue(npcId,
+        => Send(NpcMenuPacket(npcId,
         [
             (DialogueEntry.Text, 0, text),
             (DialogueEntry.Option, FleetOption.Menu, "Back"),

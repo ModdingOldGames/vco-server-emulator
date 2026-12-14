@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
@@ -42,6 +43,69 @@ public sealed class Journal070Tests
             return session != null;
         }, Wait), "no session");
         return (client, session!);
+    }
+
+    [Client070InstallFact]
+    public async Task All_NPC_and_quest_text_uses_display_names_and_plain_captions()
+    {
+        var (client, session) = await JoinAsync("itprose");
+        using var joined = client;
+        var leaks = new List<string>();
+        var internalText = new System.Text.RegularExpressions.Regex(
+            @"\\(?:1c|[LE#n])|\$\{|\x03|AskGo\s*ToObj|ShowItem\b|\b(?:SKILL_\w+|US_\w+|SHIP_MOVE|IDName\w*\d+|NpcTxt\d+|CJ\d{6}|Other_\d+|UITEXT\d+|CtrlT\d+)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        void Check(string origin, string text)
+        {
+            var match = internalText.Match(text);
+            if (match.Success) leaks.Add($"{origin} {match.Value}");
+        }
+        lock (World.Sync)
+        {
+            foreach (var npc in Context.Data.Npcs.Values)
+            {
+                Check($"NPC {npc.Id}", npc.Name);
+                Check($"NPC {npc.Id}", session.DialogueText(npc.Greeting));
+                foreach (var label in npc.Options.Select(o => o.Text).Concat(npc.Extra.Select(o => o.Text)))
+                    Check($"NPC {npc.Id}", session.DialogueText(label));
+            }
+            foreach (var q in Book.Quests)
+            {
+                Check($"{q.Id} title", session.QuestListTitle(q));
+                Check($"{q.Id} offer", session.QuestOffer(q));
+                Check($"{q.Id} objective", session.QuestObjective(q));
+                Check($"{q.Id} reward", session.QuestReward(q));
+                Check($"{q.Id} completion", session.QuestText(q.DoneKey, q.Done));
+            }
+            _output.WriteLine($"Checked {Book.Quests.Count} quests and {Context.Data.Npcs.Count} NPCs");
+            Assert.True(leaks.Count == 0, string.Join(", ", leaks.Take(20)));
+            Assert.Equal("Voyage, Grappling and Captain_A", session.DialogueText("skill_navigate, US_HOOK and Captain_A"));
+            Assert.Contains("official Authenticator. We", session.QuestOffer(Book.Find(790)!));
+            Assert.Contains("Crete Battlefield", session.QuestOffer(Book.Find(804)!));
+            Assert.Contains("Hope Battlefield to destroy", session.QuestOffer(Book.Find(860)!));
+            Assert.Contains("Dakar Exchange's boss to buy", session.QuestOffer(Book.Find(866)!));
+            Assert.Contains("raise Grappling to level", session.QuestObjective(Book.Quests.First(q => q.Kind == QuestKind.Skill && q.Skill == "US_HOOK")));
+            var multiple = new QuestDefinition { SkillRewards = { ["SKILL_NAVIGATE"] = 500, ["SKILL_SEABATTLE"] = 1200 } };
+            Assert.Equal("500 Voyage EXP and 1,200 Sea Battle EXP", session.QuestReward(multiple));
+        }
+    }
+
+    [Client070InstallFact]
+    public async Task Caroline_offers_Voyage_experience_and_keeps_Adis_in_the_story()
+    {
+        var (client, session) = await JoinAsync("itcaroline");
+        using var joined = client;
+        var quest = Book.Find(5160200)!;
+        NpcDialogueMessage? page = null;
+        client.DialogueOpened += message => { if (message.ObjectId == quest.Giver) page = message; };
+        lock (World.Sync) session.ShowQuestDetails(quest.Giver, quest);
+        Assert.True(await client.PumpUntilAsync(() => page != null, Wait));
+        string story = page!.Entries[0].Text;
+        Assert.Contains("friend Adis for information.", story);
+        Assert.Contains("200 silver and 500 Voyage EXP.", story);
+        Assert.DoesNotContain("SKILL_", story);
+        Assert.DoesNotContain(@"\1c", story);
+        Assert.Contains(page.Entries, e => e.Text == "Accept" && e.Number == ClientSession.FirstAcceptOption + Book.IndexOf(quest));
+        Assert.Equal("SKILL_NAVIGATE", quest.Skill);
     }
 
     [Client070InstallFact]

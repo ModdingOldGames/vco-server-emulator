@@ -207,7 +207,7 @@ public sealed partial class ClientSession
         if (string.IsNullOrWhiteSpace(category)) category = "Other tasks";
         int kind = group > 0 ? GuideKind(group) : category.Contains("Daily", StringComparison.OrdinalIgnoreCase) || q.CooldownHours == 24
             ? GuideDaily : category is "Story" or "Main Quests" ? GuideMain : GuideBranch;
-        string description = QuestText(q.OfferKey, q.Offer).Trim();
+        string description = QuestOffer(q);
         if (description == $"Task {q.Id}" || description == "Will you help me?") description = "";
         bool ready = QuestSatisfied(q, p);
         int amount = q.Kind switch
@@ -243,11 +243,11 @@ public sealed partial class ClientSession
                 var match = matches.FirstOrDefault(n => n.Scene / 1000 == port) ?? (matches.Count() == 1 ? matches.First() : null);
                 if (match != null) contacts.Add(match);
             }
-        var steps = q.Targets.Select(t => $"{t.Name}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
+        var steps = q.Targets.Select(t => $"{DialogueText(t.Name)}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
             .Concat(q.Requires.Select(i => $"{ItemName(i.Name)}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
         return new
         {
-            q.Id, Title = QuestTitle(q), Category = category, Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
+            q.Id, Title = QuestTitle(q), Category = DialogueText(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
             Description = description, Objective = objective, Reward = QuestReward(q), q.MinLevel, p.Date, Steps = steps,
             Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
             Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
