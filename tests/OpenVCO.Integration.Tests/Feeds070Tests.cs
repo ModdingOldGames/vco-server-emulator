@@ -101,6 +101,48 @@ public sealed class Feeds070Tests
     // ---------------------------------------------------------------- 1) routes and work stunts
 
     [Client070InstallFact]
+    public void Every_profession_button_uses_the_point_pool_of_its_page()
+    {
+        var folder = Path.Combine(TestEnvironment.ClientPath!, "resource", "UI", "main", "dlg");
+        var windows = Directory.GetFiles(folder, "*SkillRoute.xml", new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive });
+        Assert.Equal(5, windows.Length);
+        var skills = new HashSet<string>();
+        foreach (var path in windows)
+        {
+            var xml = OpenVCO.Formats.Ui.UiXmlDocument.Load(path);
+            foreach (var button in xml.Root.Descendants().Where(n => n["name"]?.StartsWith("btnSkill_", StringComparison.Ordinal) == true))
+            {
+                var skill = WorkStuntCatalog.Find(button["suspend"]!);
+                Assert.NotNull(skill);
+                string pool = button.Parent!["name"] switch
+                {
+                    "SeaWnd" => "Sea", "LandWnd" => "Land", "ProduceWnd" => "Make",
+                    _ => throw new InvalidDataException($"Unknown profession page in {path}")
+                };
+                Assert.True(skill.Pool == pool, $"{skill.Key} is on {pool} but spends {skill.Pool}");
+                skills.Add(skill.Key);
+            }
+        }
+        Assert.Equal(124, skills.Count);
+    }
+
+    [Client070InstallFact]
+    public async Task A_new_officer_spends_the_first_land_point_only_once()
+    {
+        using GameClient client = await JoinAsync("firstpoint");
+        client.Command("SelectWork 1");
+        Assert.True(await GetAsync(client, "PopSelectWorkWnd"));
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 3); return 0; });
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("LandPoints") == 1, Wait));
+        Assert.Equal(0, client.World.Self.Int("SeaPoints"));
+        client.Command("WorkUSKill WORK_USKILL_JSJT 1");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("LandPoints") == 0 &&
+            client.World.Table("UniqueSkill")?.Rows.Any(r => Equals(r[0], "WORK_USKILL_JSJT") && Convert.ToInt32(r[1]) == 1) == true, Wait));
+        Assert.Contains("point", OnServer(client, s => s.RaiseWorkStunts([("WORK_USKILL_JSJT", 1)])));
+        Assert.Equal(1, OnServer(client, s => s.WorkStuntLevel("WORK_USKILL_JSJT")));
+    }
+
+    [Client070InstallFact]
     public async Task The_route_window_opens_spends_sea_points_and_shows_the_stunt_levels()
     {
         WorkStunt stunt = WorkStuntCatalog.Stunts.Values.First(s => s.Pool == "Sea" && s.Requires.Count == 0 && s.MaxLevel >= 2);

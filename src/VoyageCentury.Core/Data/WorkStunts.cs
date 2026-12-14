@@ -127,9 +127,15 @@ public static class WorkStuntCatalog
             stunt.SpCost = int.Parse(sp.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value);
         stunt.CooldownSeconds = Seconds(Regex.Match(all, @"cool\s*-?\s*down\s*(?:time)?\s*(?:of|:)?\s*(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
         stunt.DurationSeconds = Seconds(Regex.Match(all, @"(?:duration\s*:?\s*|for\s*|over\s*|in\s*)(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
-        // Profession 5 uses the sea pool even when the passive only mentions a kit.
-        stunt.Sea = tip.Key is "WORK_USKILL_EWZJ" or "WORK_USKILL_XLDS" or "WORK_USKILL_YLS" or "WORK_USKILL_JJDS"
-            || Regex.IsMatch(all, @"cannon|ship|sail|grappl|ramming|sea fight|sea battle|mine", RegexOptions.IgnoreCase);
+        // Union of SeaWnd in the five 0.70 dlg*SkillRoute.xml files. The server
+        // can run without the UI files. Tooltip wording misses e.g. Rapid Firing.
+        const string prefix = "WORK_USKILL_";
+        stunt.Sea = stunt.Key.StartsWith(prefix, StringComparison.Ordinal) && stunt.Key[prefix.Length..] is
+            "CJB" or "CTQH" or "DDYJ" or "DMSJ" or "EWZJ" or "FHF" or "FHW" or "FQH" or "GGZY" or "HB" or
+            "HYZS" or "JD" or "JIANSHOU" or "JJDS" or "JS" or "KSBL" or "LS" or "MZJ" or "PHJX" or "PJGL" or
+            "PS" or "QHJB" or "QHQS" or "QHSL" or "QHZJ" or "QLTZ" or "QMQH" or "QS" or "QX" or "SGZS" or
+            "SJJQ" or "SLYS" or "SMC" or "SS" or "SSQH" or "SXSJ" or "SXZJ" or "TB" or "TJ" or "WGSJ" or
+            "XLDS" or "XLH" or "XLPJ" or "XS" or "YJCL" or "YLS" or "ZHG" or "ZJZS" or "ZTXL" or "ZY";
         if (Regex.Match(treeText, @"Requirement\s*:(.*?)(?:/|$)", RegexOptions.IgnoreCase) is { Success: true } requirement)
         {
             string need = requirement.Groups[1].Value;
