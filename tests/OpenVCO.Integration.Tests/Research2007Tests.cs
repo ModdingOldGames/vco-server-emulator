@@ -238,7 +238,10 @@ public sealed class Research2007Tests
         Assert.Equal((0, 3, 0, 50), (crab.Level, crab.Attack, crab.Defence, crab.Hit));
         Assert.Equal((20, 22), (crab.Gold, crab.GoldMax));
         Assert.False(crab.Aggressive);
-        MonsterDefinition poet = Data.Monsters.Values.First(m => m.Name == "Depressed Poet");
+        MonsterDefinition poet = Assert.Single(Data.Monsters.Values, m => m.Scene == 1024999 && m.Name == "Depressed Poet");
+        QuestDefinition hunt = QuestBook.For(_fixture.Server!.Settings).Find(62409)!;
+        Assert.Equal(hunt.Target, poet.Id);
+        Assert.Equal(1, hunt.Count);
         Assert.Equal(10, poet.Level);
         Assert.True(poet.Aggressive);
         // Wolves flee at low HP (research: "aggressive (flees low HP)").
