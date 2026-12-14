@@ -51,13 +51,33 @@ public sealed class SceneFiles
         }
     }
 
-    /// <summary>
-    /// The trees of a scene as the foot of each trunk. The district scenes draw their trees as a few merged meshes (FILENAME
-    /// "tree", in 1032999 also "kanshu", "tree felling"), so a trunk is a connected piece of such a mesh that stands tall and
-    /// thin (3 m or more, at least twice as tall as wide, at most 3 m across); pieces whose feet lie within 2.5 m of each other
-    /// are one tree (a trunk and its branches), standing at the lowest foot. The gathering objects of a timber-felling
-    /// district stand on these trees, so the cursor finds them over the trees the player sees.
-    /// </summary>
+    // In 0.70 even tree.gm contains market stalls, lamps, stonework and fences.
+    // These are the diffuse materials used by trunks, palms, bamboo and whole
+    // tree billboards in the district maps. Mixed terrain has a narrower set.
+    private static bool IsTreePart(GmModel model, GmObject part, bool mixed)
+    {
+        if (!part.IsVisible || (uint)part.MaterialIndex >= model.Materials.Length) return false;
+        int texture = model.Materials[part.MaterialIndex].DiffuseTexture;
+        if ((uint)texture >= model.Textures.Length) return false;
+        string material = model.Textures[texture].ToLowerInvariant();
+        if (material is "yrd copy.bmp" or "shuc.bmp" or "treepi.bmp") return true;
+        if (mixed) return false;
+        return material is
+            // Bark on broadleaf and conifer meshes
+            "022.bmp" or "027.bmp" or "sg.bmp" or "ngw001.bmp" or "cwood_mo5cb.bmp" or
+            "n05o00036.bmp" or "n1ot012.bmp" or "newbeijingt02.bmp" or "shuc01.bmp" or
+            "tree.bmp" or "tree01.bmp" or "tree1.bmp" or "tree1_1.tga" or "treed.bmp" or
+            "treematmap5.bmp" or "treemttoo.bmp" or
+            // Palms, banana trees and bamboo
+            "reda.bmp" or "rdy.tga" or "rdy11.tga" or "shu001.tga" or "shu001(2).tga" or
+            "daye.tga" or "y2.tga" or "zhuzhi.tga" or
+            // Full trees rendered on crossed planes, including bare winter trees
+            "kglkw002.tga" or "kgw003.tga" or "knorw01.tga" or "tree3.tga" or "yz4.tga" or
+            "seatwotreeiu10.tga" or "seatwotreeiu12.tga";
+    }
+
+    /// <summary>Find tall, narrow connected pieces of tree materials and merge
+    /// branches within 2.5 m of the lowest foot into a single chopping target.</summary>
     public IReadOnlyList<Vector3> TreeTrunks(int scene)
     {
         lock (_treeTrunks)
@@ -83,13 +103,7 @@ public sealed class SceneFiles
             foreach (GmObject part in model.Objects)
             {
                 if (part.BufferIndex < 0 || part.BufferIndex >= model.Buffers.Length || part.VertexCount <= 0) continue;
-                if (mixed)
-                {
-                    if ((uint)part.MaterialIndex >= model.Materials.Length) continue;
-                    int texture = model.Materials[part.MaterialIndex].DiffuseTexture;
-                    if ((uint)texture >= model.Textures.Length ||
-                        model.Textures[texture].ToLowerInvariant() is not ("yrd copy.bmp" or "shuc.bmp" or "treepi.bmp")) continue;
-                }
+                if (!IsTreePart(model, part, mixed)) continue;
                 Vector3[] positions = model.Buffers[part.BufferIndex].Positions;
                 if (part.FirstVertex + part.VertexCount > positions.Length) continue;
                 int[] root = Enumerable.Range(0, part.VertexCount).ToArray();
@@ -113,8 +127,27 @@ public sealed class SceneFiles
                         max = Vector3.Max(max, positions[part.FirstVertex + i]);
                     }
                     float height = max.Y - min.Y, width = MathF.Max(max.X - min.X, max.Z - min.Z);
-                    if (height >= 3f && width <= 3f && height >= 2f * width)
+                    if (height < 3f || height < 2f * width) continue;
+                    if (width <= 3f)
+                    {
                         pieces.Add(new Vector3((min.X + max.X) / 2f, min.Y, (min.Z + max.Z) / 2f));
+                        continue;
+                    }
+                    // Tall trees in Sicily include branches wider than the trunk.
+                    // Measure the base itself so the target doesn't end up under a branch.
+                    if (height < 10f) continue;
+                    Vector3 low = new(float.MaxValue), high = new(float.MinValue);
+                    int count = 0;
+                    foreach (int i in piece)
+                    {
+                        var v = positions[part.FirstVertex + i];
+                        if (v.Y > min.Y + 1f) continue;
+                        low = Vector3.Min(low, v);
+                        high = Vector3.Max(high, v);
+                        count++;
+                    }
+                    if (count >= 3 && MathF.Max(high.X - low.X, high.Z - low.Z) is >= 0.2f and <= 3f)
+                        pieces.Add(new Vector3((low.X + high.X) / 2f, min.Y, (low.Z + high.Z) / 2f));
                 }
             }
         }

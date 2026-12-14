@@ -121,12 +121,11 @@ namespace OpenVCO.Bots.Knowledge
     /// <summary>A gathering district (mining, timber, agriculture) or fishing ground.</summary>
     public sealed class AtlasNode
     {
-        // Older resources.json files extended suburb timber to ordinary docks
-        // using the synthetic "<scene>-wood" ID. Keep real map marks, Beirut
-        // Dock, and island districts such as Crete (1505002).
-        public static bool IsLegacyPortTimber(int scene, string id, string skill)
-            => scene >= 1000000 && scene < 1500000 && scene % 1000 == 2 && scene != 1030002
-                && skill == "SKILL_LUMBER" && id == $"{scene}-wood";
+        // Old catalogues inferred timber from ordinary dock scenery and Venice
+        // City stalls. Keep explicit districts, Beirut Dock and island beaches.
+        public static bool IsObsoleteTimber(int scene, string id, string skill)
+            => skill == "SKILL_LUMBER" && id == $"{scene}-wood" &&
+                (scene == 1022001 || (scene >= 1000000 && scene < 1500000 && scene % 1000 == 2 && scene != 1030002));
 
         public string Id { get; set; } = "";
         public int Scene { get; set; }
@@ -693,7 +692,7 @@ namespace OpenVCO.Bots.Knowledge
                     Z = (float)n.Num("Z"),
                     Reach = (float)n.Num("Reach", 25),
                 };
-                if (AtlasNode.IsLegacyPortTimber(node.Scene, node.Id, node.Skill)) continue;
+                if (AtlasNode.IsObsoleteTimber(node.Scene, node.Id, node.Skill)) continue;
                 foreach (object? tool in MiniJson.AsList(n.Get("Tools"))) if (tool is string name) node.Tools.Add(name);
                 foreach (object? y in MiniJson.AsList(n.Get("Yields")))
                     if (y is Dictionary<string, object?> yield && yield.Str("Item").Length > 0) node.Yields.Add((yield.Str("Item"), yield.Int("Level", 1)));

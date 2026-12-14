@@ -213,6 +213,31 @@ public sealed class HarvestTests
         Assert.DoesNotContain(client.World.Entities.Values, e => e.Int("SelectState") == ClientSession.TreeSelectState);
     }
 
+    [Client070InstallFact]
+    public void Timber_targets_follow_trunks_instead_of_market_and_dock_posts()
+    {
+        var scenes = _fixture.Server!.Context.Data.Scenes;
+        var game = GameplayData.For(_fixture.Server.Settings);
+        var trees = ClientSession.BuildGatherSpots(game, scenes)
+            .Where(s => s.SelectState == ClientSession.TreeSelectState).ToArray();
+        bool Target(int scene, float x, float z) => trees.Any(s => s.Node.Scene == scene &&
+            Math.Abs(s.X - x) < 0.5f && Math.Abs(s.Z - z) < 0.5f);
+
+        // All eight awning supports around the Athens stalls, including the
+        // nearest one to the player at (49.7, -68.9). They share tree.gm.
+        foreach (var (x, z) in new[] { (51.93f, -69.67f), (48.71f, -72.91f), (54.62f, -72.39f),
+            (45.58f, -76.04f), (48.35f, -78.66f), (44.35f, -82.41f), (46.15f, -80.62f), (46.33f, -84.32f) })
+            Assert.False(Target(1024001, x, z), $"Athens stall at {x},{z}");
+        Assert.True(Target(1024001, 53.18f, -77.19f)); // actual tree behind the stalls
+        Assert.False(Target(1007001, 68.84f, -66.05f)); // London lamp
+        Assert.False(Target(1030002, 53.62f, -223.37f)); // Beirut dock supports
+        Assert.True(Target(1030002, 36.34f, -212.67f)); // Beirut palm
+        Assert.True(Target(1508001, -604.14f, 877.29f)); // Sicily, spread wider than the trunk
+        Assert.DoesNotContain(trees, s => s.Node.Scene == 1022001);
+        Assert.DoesNotContain(Atlas.Nodes, n => n.Scene == 1022001 && n.Skill == "SKILL_LUMBER");
+        Assert.Contains(trees, s => s.Node.Scene == 1022999); // Venice suburb
+    }
+
     // User report: in Athens the trees could not be clicked to fell them, even with an axe in the bag, and the harvest
     // script walked to the trees and stood there.
     [ClientInstallFact]
