@@ -271,7 +271,7 @@ public sealed class EquipmentWearTests
                 return 0;
             });
             Assert.Equal(40, OnServer(client, s => s.Bags[ViewId.Equipped][1].Wear));
-            Assert.False(OnServer(client, s => s.Items.Values.Any(i => high.Contains(i.Name))), "an Inferior Pickaxe reached a level above 3");
+            Assert.False(OnServer(client, s => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Any(i => high.Contains(i.Name))), "an Inferior Pickaxe reached a level above 3");
             Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 1) == 210, Wait), "the tool's DFG was not sent");   // DFGMax 250 (BBO live tooltip)
 
             // unrepairable
@@ -295,10 +295,10 @@ public sealed class EquipmentWearTests
                 return 0;
             });
             Assert.Equal(1, OnServer(client, s => ClientSession.Durability(s.Bags[ViewId.Equipped][1])));
-            int carried = OnServer(client, s => s.Items.Values.Sum(i => i.Amount));
+            int carried = OnServer(client, s => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Sum(i => i.Amount));
             OnServer(client, s => { s.TryGatherAt(node); return 0; });
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "buy a new one"), Wait), "no worn-out message");
-            Assert.Equal(carried, OnServer(client, s => s.Items.Values.Sum(i => i.Amount)));
+            Assert.Equal(carried, OnServer(client, s => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Sum(i => i.Amount)));
 
             // a High-level Pickaxe reaches the better ores (with Ore Study, which opens the ore levels: ProfessionStuntTests)
             OnServer(client, s =>
@@ -313,7 +313,7 @@ public sealed class EquipmentWearTests
                 return 0;
             });
             Assert.Equal(HighPickaxe, OnServer(client, s => s.Bags[ViewId.Equipped][1].Name));
-            Assert.True(OnServer(client, s => s.Items.Values.Any(i => high.Contains(i.Name))), "a High-level Pickaxe at Mining 80 found nothing above level 3");
+            Assert.True(OnServer(client, s => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Any(i => high.Contains(i.Name))), "a High-level Pickaxe at Mining 80 found nothing above level 3");
 
             // a felling axe gives the axe stance
             OnServer(client, s =>

@@ -800,9 +800,12 @@ public sealed partial class ClientSession
 
     public bool ThrowAway(int index, int view = ViewId.BagItems)
     {
-        if (!TryBagStack(view, index, out var item) || PetProtected(item)) return false;
-        OwnSlots(view)!.Remove(index);
-        Send(ViewPackets.RemoveItem(view, index), "(item thrown away)");
+        // The three character bag tabs can discard a whole slot. Worn gear and ship views cannot.
+        if (view is not (ViewId.BagEquip or ViewId.BagArticle or ViewId.BagItems)
+            || !OwnSlots(view)!.TryGetValue(index, out var item) || PetProtected(item)) return false;
+        if (_handView == view && _handSlot == index) SetHand(null);
+        TakeFrom(view, index, item.Amount, "(item thrown away)");
+        RefreshLoad();
         Save();
         Log.Info(Tag, $"{Name} throws away {item.Name}");
         return true;
