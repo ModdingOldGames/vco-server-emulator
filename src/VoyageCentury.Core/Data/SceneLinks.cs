@@ -62,6 +62,37 @@ public static class SceneLinks
     private static readonly object Gate = new();
     private static SceneLinkData? _data;
 
+    // 0.70 [estimated positions on the measured walk patches]. These map marks are
+    // outside the playable surface. Move both ends of a bad landing, keeping the
+    // arrival outside the return gate. Match the old coordinates to spare custom maps.
+    private static void CorrectLandExits(SceneLinkData data)
+    {
+        foreach (var link in data.Links)
+        {
+            switch (link.Scene, link.TargetScene)
+            {
+                case (1043002, 1043999) when link.X > 250: // Mogadishu port
+                    (link.X, link.Y, link.Z) = (0, 5.17f, -35);
+                    break;
+                case (1043999, 1043002) when link.TargetX > 250:
+                    (link.TargetX, link.TargetY, link.TargetZ) = (10, 5.25f, -35);
+                    break;
+                case (1051999, 1051002) when link.Z < -450: // Semarang suburb
+                    (link.X, link.Y, link.Z) = (-47.5f, 6.12f, -429);
+                    break;
+                case (1051002, 1051999) when link.TargetZ < -450:
+                    (link.TargetX, link.TargetY, link.TargetZ) = (-41, 6.12f, -428);
+                    break;
+                case (1030009, 1030999) when link.X > 22: // Beirut
+                    (link.X, link.Y, link.Z) = (17, 1.23f, -2);
+                    break;
+                case (1900125, 1024002) when link.Z < -215: // prologue
+                    (link.X, link.Y, link.Z) = (54, -19.08f, -201);
+                    break;
+            }
+        }
+    }
+
     public static SceneLinkData Load(EmulatorSettings settings)
     {
         lock (Gate)
@@ -82,6 +113,7 @@ public static class SceneLinks
             _data.Links = _data.Links.Where(link => link.Id > 0 && link.Scene > 0).DistinctBy(link => link.Id).ToList();
             int hand = _data.Links.Count;
             int generated = GeneratedContent.MergeLinks(settings, _data);
+            CorrectLandExits(_data);
             Log.Info("SceneLinks", $"{_data.Links.Count} scene link(s) loaded ({hand} hand-made, {generated} generated)");
             return _data;
         }

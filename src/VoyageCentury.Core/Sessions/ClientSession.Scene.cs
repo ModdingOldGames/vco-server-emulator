@@ -160,6 +160,11 @@ public sealed partial class ClientSession
         Vector3? position = character.Position is { Length: 3 } saved && scene == character.Scene
             ? new Vector3(saved[0], saved[1], saved[2])
             : null;
+        // Older links left characters far outside Mogadishu port or Semarang suburb.
+        // On login use the corrected landing only for saves off those walk patches.
+        if (scene is 1043002 or 1051999 && position is { } old &&
+            MovementGridOf(scene, atSea: false) is { } walk && walk.NearestWalkable(old.X, old.Z, 40) == null)
+            position = null;
         EnterScene(scene, position);
         EnterWorldSocial();
         EnterWorldGuild();

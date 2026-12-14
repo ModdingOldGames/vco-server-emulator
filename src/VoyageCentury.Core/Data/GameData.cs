@@ -252,6 +252,8 @@ public sealed class GameData
         int newNpcs = GeneratedContent.MergeNpcs(settings, npcs);
         int newMonsters = GeneratedContent.MergeMonsters(settings, monsters);
         ContentFixes.HurricaneIsland(monsters.Values, npcs.Values);
+        ContentFixes.IslandServices(SceneLinks.Load(settings), npcs.Values);
+        ContentFixes.CretePatrols(monsters.Values);
         int newGoods = GeneratedContent.MergeGoods(settings, items.Goods);
         // pets (docs/pets.md): the Pet Merchants, the pet goods and the tamable animals, before the placement fixes below
         PetCatalog.For(settings).Install(npcs, monsters, items);

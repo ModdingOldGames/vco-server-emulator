@@ -90,6 +90,130 @@ public sealed class SeaTransitionTests
         => SceneLinks.Load(context.Settings).Links.Select(link => link.Scene).Distinct()
             .Where(scene => context.Data.Scenes.IsSea(scene) && !SeaWorld.IsOceanScene(scene) && scene / 100000 != 19).Order();
 
+    [Client070InstallFact]
+    public void Escape_routes_from_every_scene()
+    {
+        var links = SceneLinks.Load(Context.Settings);
+        var scenes = GeneratedContent.SceneSummaries(Context.Settings);
+        var data = Context.Data;
+        Assert.NotEmpty(scenes);
+        var errors = new List<string>();
+        var paths = new Dictionary<int, List<int>>();
+        var instances = InstanceDirectory.Of(Context).Data;
+        // Check the merged links against the actual 0.70 walk patches, including every
+        // incoming landing. A sail-only link needs an accessible, permanent Docker.
+        foreach (var scene in scenes.Values)
+        {
+            int id = scene.Id;
+            paths[id] = [];
+            if (id is 1000001 or 1000003) continue;
+            var grid = data.Scenes.IsSea(id) ? null : SceneNavigation.ForMovement(Context.Settings.ResourcePath, id, false);
+            var arrivals = links.Links.Where(l => l.TargetScene == id).Select(l => (l.TargetX, l.TargetZ)).Distinct().ToList();
+            var spawn = data.Scenes.SpawnPoint(id);
+            arrivals.Add((spawn.X, spawn.Z));
+            bool Accessible(float x, float z, float reach)
+            {
+                if (grid == null) return true;
+                var end = grid.NearestWalkable(x, z, 16);
+                if (end is not { } goal) return false;
+                float dx = goal.X - x, dz = goal.Z - z;
+                if (dx * dx + dz * dz > reach * reach) return false;
+                return arrivals.All(at => grid.NearestWalkable(at.TargetX, at.TargetZ, 40) is { } start &&
+                    grid.FindPath(start.X, start.Z, x, z) != null);
+            }
+            // No fee, consumable or progression through a locked floor can be required to leave.
+            foreach (var l in links.InScene(id))
+            {
+                if (!data.Scenes.Exists(l.TargetScene) || l.Fee > 0 || l.RequiredItem.Length > 0) continue;
+                if (instances.Of(l.TargetScene) is { } target && target.Floors.IndexOf(l.TargetScene) >= target.Floors.IndexOf(id)) continue;
+                if (l.Sail)
+                {
+                    if (!data.Npcs.Values.Any(n => n.Scene == id && n.Name == "Docker" && n.Event.Length == 0 &&
+                        n.Options.Any(o => o.Action == DialogueAction.Sail) && Accessible(n.X, n.Z, 2))) continue;
+                }
+                else if ((!l.HasObject && l.Radius <= 0) || !Accessible(l.X, l.Z, links.UseRange)) continue;
+                paths[id].Add(l.TargetScene);
+            }
+        }
+        // Only the two navigable world maps count as destinations. Practice seas,
+        // disconnected loops and a walk back into the same dungeon do not.
+        var safe = new HashSet<int> { 1000001, 1000003 };
+        while (true)
+        {
+            int count = safe.Count;
+            foreach (var pair in paths)
+                if (pair.Value.Any(safe.Contains)) safe.Add(pair.Key);
+            if (count == safe.Count) break;
+        }
+        foreach (var id in scenes.Keys.Except(safe)) errors.Add($"{id} {scenes[id].Name} -> {string.Join(",",paths[id])}");
+        Assert.True(errors.Count == 0, string.Join(" / ", errors));
+    }
+
+    [Client070InstallFact]
+    public void Crete_pirates_are_reachable_from_the_beach_without_digging_for_treasure()
+    {
+        const int inland = 1505999;
+        var beach = SceneLinks.Load(Context.Settings).InScene(1505002).Single(l => l.TargetScene == inland);
+        var grid = SceneNavigation.ForLand(Context.Settings.ResourcePath, inland)!;
+        var active = Context.Data.Monsters.Values.Where(m => m.Scene == inland && m.SummonedBy.Length == 0
+            && m.Name.StartsWith("Pirate", StringComparison.Ordinal)).ToList();
+        Assert.Contains(active, m => m.X > 0 && m.Z > 0);
+        Assert.Contains(active, m => m.X > 0 && m.Z < 0);
+        Assert.Contains(active, m => m.Name == "Pirate King");
+        Assert.All(active, m => Assert.NotNull(grid.FindPath(beach.TargetX, beach.TargetZ, m.X, m.Z)));
+    }
+
+    [Client070InstallFact]
+    public async Task Mayan_retreat_does_not_require_a_boss_kill_but_returning_forward_does()
+    {
+        using var client = await JoinAsync("itmayaback");
+        client.Say("/go 1602103");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1602103 && client.World.Self.MoveCount > 0, Wait));
+        lock (Context.World.Sync)
+        {
+            var captain = Context.World.FindPlayer("Itmayaback")!;
+            var instances = InstanceDirectory.Of(Context);
+            Assert.True(instances.Admit(captain, 1602102));
+            int copy = captain.Copy;
+            captain.Travel(1602102);
+            Assert.Equal(copy, captain.Copy);
+            Assert.False(instances.Admit(captain, 1602103));
+        }
+    }
+
+    [Client070InstallFact]
+    public async Task Escape_Crete_by_both_Docker_routes()
+    {
+        using var client = await JoinAsync("itcretedock");
+        var docker = Context.Data.Npcs.Values.Single(n => n.Scene == 1505002 && n.Name == "Docker");
+        Assert.Contains(docker.Options, o => o.Action == DialogueAction.Quests);
+        Assert.Contains("IDName00004590", docker.Shop![ViewId.Provision]);
+        foreach (var (choice, scene) in new[] { (DialogueAction.SailOffshore, 1505003), (DialogueAction.SailHighSea, HighSeas) })
+        {
+            client.Say("/go 1505002");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1505002 && client.World.Entities.ContainsKey(docker.Id), Wait));
+            if (choice == DialogueAction.SailOffshore)
+            {
+                lock (Context.World.Sync)
+                {
+                    var captain = Context.World.FindPlayer("Itcretedock")!;
+                    captain.EnsureShipState();
+                    captain.SetShipHull(SeaWorld.Of(Context).Data.Rules.SunkDurability);
+                }
+                client.Interact(docker.Id);
+                Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == ShipyardOption.Repair) == true, Wait));
+                client.ChooseOption(docker.Id, ShipyardOption.Repair);
+                client.RepairShip();
+            }
+            client.Interact(docker.Id);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == (int)DialogueAction.Sail) == true, Wait));
+            client.ChooseOption(docker.Id, (int)DialogueAction.Sail);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == (int)choice) == true, Wait));
+            client.ChooseOption(docker.Id, (int)choice);
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == scene && client.World.Self.MoveCount > 0, Wait));
+        }
+    }
+
     [ClientInstallFact]
     public void Every_offshore_exit_can_be_sailed_into_on_the_main_water()
     {
