@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OpenVCO.Bots.Knowledge;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Logging;
 
@@ -163,6 +164,7 @@ public sealed class GameplayData
                 data.LootTables = resources.LootTables;
                 data.LootByModel = resources.LootByModel;
                 data.Nodes = resources.Nodes;
+                data.Nodes.RemoveAll(n => AtlasNode.IsLegacyPortTimber(n.Scene, n.Id, n.Skill));
                 data.Gathering = resources.Rules ?? new GatheringRules();
             }
             if (Read<EconomyFile>(folder, "economy.json") is { } economy)

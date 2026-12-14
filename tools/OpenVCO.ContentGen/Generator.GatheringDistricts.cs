@@ -27,15 +27,16 @@ public sealed partial class Generator
     private void ApplyGatheringDistricts()
     {
         var files = new SceneFiles(_client.Resources.ResourceRoot);
-        Add(1057002, 6, true, urban: true); // Zhigu, Beijing's dock
+        // Beirut Dock is documented separately. Decorative trees in other
+        // ports do not establish a timber district (e.g. the Athens quay).
+        Add(1030002, 1, true, urban: true);
         foreach (var (id, wood, ore) in Districts)
         {
             Add(id, wood, true);
             Add(id, ore, false);
             if (id == 1509011) Add(id, 5, false, stacks: true);
             if (id % 1000 != 999 || id >= 1500000) continue;
-            foreach (int town in new[] { id - 998, id - 997 })
-                Add(town, wood, true, urban: true);
+            Add(id - 998, wood, true, urban: true); // city only
         }
 
         void Add(int id, int first, bool timber, bool urban = false, bool stacks = false)
