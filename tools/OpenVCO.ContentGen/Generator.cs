@@ -104,6 +104,7 @@ public sealed partial class Generator
             ApplyGatheringDistricts();
             // Append the port officials after quest NPCs to preserve their assigned ids.
             AddPracticeFields070();
+            PlaceCityLeaders();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();

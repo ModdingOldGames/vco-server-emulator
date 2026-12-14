@@ -1340,6 +1340,12 @@ listed as a conflict in research070.json `ForumsEn`.
   - Emerald level 12 -> 8 and weight 150 -> 100 (the 2008 list over the later wiki). Its price was estimated from the level,
     so it is re-estimated by the same formula: 570 -> 390 [low].
   - Lisbon skill tutor stunt cap 10 (a default) -> 3.
+  - Aiolia, King of Athens, stands at (66.4, -60.1) on the steps facing the square. The coordinates come from the
+    [Zephyrus city leaders guide](https://zephyrus.forumotion.com/t31-e-m-p-i-r-e-s-c-i-t-i-e-s-l-e-a-d-e-r-s-g-u-i-d-e)
+    (2008-02-17, archived in `forums-en/npcs_found.csv`). The 0.70 walk surface supplies the height. Facing and model are estimates.
+    The [Athens NPC guide](https://www.online-station.net/pc-console-game/90700/) lists the ruler and Official separately.
+    The 2009 VCWiki Athens roster (NPC 4) ties Aiolia to Valuable Artwork, matching `IDName00005391` and the king in
+    `task.ini` step 5180250. The Official retains noble titles. No extra governor or quest actor is needed.
   - Token guessed rewards of Venice's spices 2/4 and 3/4 and Genghis Khan 1/4 -> 0. The 2008 walkthrough pays each stage at
     its last talk.
 - Confirmed:

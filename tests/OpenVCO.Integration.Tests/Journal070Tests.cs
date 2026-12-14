@@ -90,6 +90,22 @@ public sealed class Journal070Tests
     }
 
     [Client070InstallFact]
+    public void Aiolia_is_the_single_king_on_the_Athens_steps_and_keeps_Valuable_Artwork()
+    {
+        var city = Context.Data.Npcs.Values.Where(n => n.Scene == 1024001).ToList();
+        var king = Assert.Single(city, n => n.Name.Contains("King of Athens") || n.Name.Contains("Aiolia"));
+        Assert.Equal("Aiolia, King of Athens", king.Name);
+        Assert.Equal(29133, king.Id);
+        Assert.Equal((66.4f, -60.1f), (king.X, king.Z));
+        Assert.InRange(king.Y, 24.9f, 25.2f);
+        Assert.Equal(king.Id, Book.Find(518)!.Giver);
+        Assert.Equal(king.Id, Book.Find(5180250)!.Target);
+        Assert.Contains(king.Options, o => o.Action == DialogueAction.Quests);
+        var official = Assert.Single(city, n => n.Name == "Official");
+        Assert.Contains(official.Options, o => o.Action == DialogueAction.Nobility);
+    }
+
+    [Client070InstallFact]
     public async Task Caroline_offers_Voyage_experience_and_keeps_Adis_in_the_story()
     {
         var (client, session) = await JoinAsync("itcaroline");
