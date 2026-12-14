@@ -119,10 +119,12 @@ namespace OpenVCO.Protocol
         Prompt = 1,
         Information = 2,
         Upgrade = 3,
-        /// <summary>window/systeminfo.ini 5 / 7 "[Gain]": item obtained (pale yellow, notice box, SE3004).</summary>
+        /// <summary>window/systeminfo.ini 5 "[Gain]": item obtained (pale yellow, notice box, SE3004).</summary>
         Gain = 5,
         /// <summary>window/systeminfo.ini 6 / 8 "[Lose]": item lost (pale yellow, SE3005 for 6).</summary>
         Lose = 6,
+        /// <summary>Reborn uses the second [Gain] notice for silver credited from a sale (transaction sound SE3006).</summary>
+        SaleGain = 7,
         /// <summary>window/systeminfo.ini 53 "[Battle]" (red).</summary>
         Battle = 53,
     }

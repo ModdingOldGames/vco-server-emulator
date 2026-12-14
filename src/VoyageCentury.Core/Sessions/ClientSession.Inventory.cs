@@ -737,6 +737,20 @@ public sealed partial class ClientSession
         PriceOwnItem(view, slot);
     }
 
+    // Only a completed sale earns a receipt. Report the actual wallet change after
+    // the silver cap, not the asking price, profit or a client-side estimate.
+    private void CreditSale(long proceeds, int quantity, string? buyer = null)
+    {
+        int before = Money;
+        SetMoney(before + proceeds);
+        int received = Money - before;
+        if (received <= 0) return;
+        string amount = received.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+        string coins = received == 1 ? "silver coin" : "silver coins";
+        string sale = string.IsNullOrEmpty(buyer) ? "" : $" Sold {quantity} to {buyer}.";
+        SystemMessage($"+{amount} {coins}.{sale}", SystemMessageKind.SaleGain);
+    }
+
     public bool SellToShop(int shopView, int view, int index, int quantity)
     {
         if (!_shop.ContainsKey(shopView)) return false;
@@ -767,7 +781,7 @@ public sealed partial class ClientSession
         long profit = item.Cost > 0 && TradeGoods(item.Name) ? (long)(unit - item.Cost) * quantity : 0;
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
         TakeFrom(view, index, quantity, "(sold item)");
-        SetMoney(Money + price);
+        CreditSale(price, quantity);
         MarketTraded(item.Name, quantity, sold: true);
         if (profit > 0) GainSkillExperience("SKILL_SPEECHCRAFT", profit * Rule.Skills.EloquenceExperiencePerProfit);
         if (TradeGoods(item.Name)) RepriceMarket();

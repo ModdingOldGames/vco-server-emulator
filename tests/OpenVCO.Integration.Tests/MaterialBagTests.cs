@@ -29,6 +29,30 @@ public sealed class MaterialBagTests(ServerFixture fixture)
             .Sum(i => Convert.ToInt32(i["Amount"])) ?? 0;
 
     [Client070InstallFact]
+    public async Task Shop_receipt_only_reports_silver_credited_for_a_successful_sale()
+    {
+        using var c = await Join("itsalecoins");
+        var receipts = new List<string>();
+        c.SystemMessageReceived += m => { if (m.Kind == SystemMessageKind.SaleGain) receipts.Add(m.Text); };
+        lock (World.Sync)
+        {
+            var s = Session(c);
+            Assert.True(s.GiveItem(Shell, 3));
+            int slot = s.Bags[ViewId.BagArticle].First(x => x.Value.Name == Shell).Key;
+            s.OpenShop(new() { [ViewId.ShopMaterial] = [Shell] });
+            int cap = fixture.Server!.Context.Data.Rules.Economy.SilverCap;
+            s.SetMoney(cap - 1);
+            Assert.True(s.SellToShop(ViewId.ShopMaterial, ViewId.BagArticle, slot, 4));
+            Assert.Equal(3, s.Owned(Shell));
+            Assert.True(s.SellToShop(ViewId.ShopMaterial, ViewId.BagArticle, slot, 2));
+            Assert.Equal(cap, s.Money);
+            Assert.Equal(1, s.Owned(Shell));
+        }
+        Assert.True(await c.PumpUntilAsync(() => receipts.Count > 0, Wait));
+        Assert.Equal("+1 silver coin.", Assert.Single(receipts));
+    }
+
+    [Client070InstallFact]
     public async Task Spoils_stack_in_Article_even_with_Item_full_and_keep_the_same_numbered_Item_slot()
     {
         using var c = await Join("itbagloot");
