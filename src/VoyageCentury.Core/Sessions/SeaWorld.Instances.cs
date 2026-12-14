@@ -219,7 +219,7 @@ public sealed partial class SeaWorld
     {
         instance.LastReset = now == 0 ? Now : now;
         instance.Resets++;
-        List<ClientSession> sailors = Sailors(instance.Definition.Scene).ToList();
+        List<ClientSession> sailors = Sailors(instance.Definition.Scene, 0).ToList();
         foreach (int id in instance.Ships)
         {
             if (!_ships.TryGetValue(id, out SeaNpcState? ship)) continue;

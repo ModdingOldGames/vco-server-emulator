@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Logging;
 
 namespace VoyageCentury.Core.Configuration;
@@ -25,6 +26,8 @@ public sealed class WorldSettings
     public int RespawnSeconds { get; set; } = 30;
     public int Hour { get; set; } = 12;
     public int Weather { get; set; } = 3;
+    /// <summary>Reference duration for a high-seas expedition; crew size and discovery grade affect the wait.</summary>
+    public int SeaExpeditionBaseSeconds { get; set; } = 120;
 
     /// <summary>Land collision: moves are validated against the scene's walk patch (the water mesh at sea) and routed
     /// around land (see ClientSession.Navigation). Off only for debugging.</summary>
@@ -51,9 +54,11 @@ public sealed class WorldSettings
     /// scene's visible geometry (islands, piers, forts) is not fired (SeaWorld.CannonPathClear).</summary>
     public bool CannonLineOfSight { get; set; } = true;
 
-    /// <summary>Rate of turn multiplier on the world map (open ocean 1000xxx), which is drawn at about 1/22 of the port scale
-    /// with the same speeds: the port rate would sail circles many map miles wide.</summary>
-    public float OceanTurnScale { get; set; } = 6f;
+    /// <summary>High-seas display speed as a percentage of normal cruise speed for all ships. Keeps the original config key.</summary>
+    public float WorldMapPlayerSpeedPercent { get; set; } = WorldMapSpeed.DefaultCruisePercent;
+
+    public float WorldMapCoordinateSpeed(float cruiseSpeed)
+        => WorldMapSpeed.ToCoordinateSpeed(cruiseSpeed * MathF.Max(1f, WorldMapPlayerSpeedPercent) / 100f);
 }
 
 /// <summary>
@@ -247,6 +252,9 @@ public sealed class SeaCombatSettings
 
     /// <summary>Captains below an instance's Sea Battle level are turned back at its edge.</summary>
     public bool EnforceInstanceLevels { get; set; } = true;
+
+    /// <summary>Sea Battlefields as instanced sea areas (seacombat.json Battlefields, SeaWorld.Battlefields).</summary>
+    public bool Battlefields { get; set; } = true;
 
     /// <summary>Structured "SeaEvent" script lines (docs/protocol.md section 10) next to the English text lines, so a client
     /// need not parse the text. The beta is assumed to drop script verbs it does not know (not verified by RE): switch off

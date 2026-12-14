@@ -272,7 +272,7 @@ public sealed class EquipmentWearTests
             });
             Assert.Equal(40, OnServer(client, s => s.Bags[ViewId.Equipped][1].Wear));
             Assert.False(OnServer(client, s => s.Items.Values.Any(i => high.Contains(i.Name))), "an Inferior Pickaxe reached a level above 3");
-            Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 1) == 160, Wait), "the tool's DFG was not sent");
+            Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 1) == 210, Wait), "the tool's DFG was not sent");   // DFGMax 250 (BBO live tooltip)
 
             // unrepairable
             OnServer(client, s =>

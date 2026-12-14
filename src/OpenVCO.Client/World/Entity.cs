@@ -45,7 +45,8 @@ namespace OpenVCO.Client.World
             {
                 if (Id == ProtocolConstants.SelfObjectId) return EntityCategory.Self;
                 EntityCategory category = CategoryOf(Kind);
-                return category == EntityCategory.Npc && IsMonsterModel(Model) ? EntityCategory.Monster : category;
+                // a pet (PetLevel, docs/pets.md) wears a creature model but is nobody's prey: it stays an NPC
+                return category == EntityCategory.Npc && IsMonsterModel(Model) && !Properties.ContainsKey("PetLevel") ? EntityCategory.Monster : category;
             }
         }
 

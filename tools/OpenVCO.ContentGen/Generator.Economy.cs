@@ -141,7 +141,7 @@ public sealed partial class Generator
         {
             Header = Header("map marks (mining / timber felling / agricultural districts)", "offshore scenes (fishing grounds)", "namelist.idres (materials, drops)",
                 "finding_plant.ini (crop grades)", "Generator.Gameplay.cs LootByKeyword (curated drops)"),
-            Rules = new { LevelsPerMaterialLevel = 10, BaseChancePercent = 60, ChancePerLevelPercent = 4, MaxChancePercent = 95, CooldownMilliseconds = 2500, SpCost = 2 },
+            Rules = new { LevelsPerMaterialLevel = 10, BaseChancePercent = 60, ChancePerLevelPercent = 4, MaxChancePercent = 95, CooldownMilliseconds = 12000, SpCost = 2 },
             LootTables = _lootTables,
             LootByModel = _lootByModel,
             Nodes = _nodes,

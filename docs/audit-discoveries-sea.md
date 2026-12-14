@@ -10,31 +10,55 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
 
 ## 1. Discoveries
 
+- Discovery in **At Sea** opens the sailor-count prompt. Drag that action to any hotbar slot to use the slot's key.
+  The search continues after confirmation. The player's ship displays the 0.70 `5000008` `effect/wangYuanJing.gm` telescope with its
+  `wangYuanJing.tsx` animation while the party is away. Start with the ship stopped. The first valid move
+  or a change of scene recalls the party and removes the telescope. A stop in place leaves the party searching.
+  Exploration events appear as stacked green `[Prompt]` lines above the ship and stay in chat history.
+  The four-second display and fade timing are estimates from [the first search](https://www.youtube.com/watch?v=6pdUY3WLc24&t=9s).
+  An expedition can bring back provisions or clues, lose sailors, send wounded sailors back, or return empty-handed.
+  Grade and crew size affect the wait. Position affects the chance to find something. The duration, chances,
+  and casualties are estimates. Only the telescope appears on the ship. [Reference video](https://www.youtube.com/watch?v=6pdUY3WLc24&t=5s)
+  [Discoveries guide](https://tristansguide.weebly.com/discoveries.html)
+- Open-sea hints use the burst timing and sound 223 from the 0.70 `[finding]` effect (`[part16]`, `finding1-2`).
+  They render the 0.70 `star.tga` atlas as a flat patch of twinkling stars over the water [visual approximation].
+  The nearest eligible, unrecorded discovery can glint about once a minute when nearby. The interval, sight range
+  and city-sized display are estimates. Sail to the glint and use Explore to send crew. An equipped telescope
+  increases the eligible grade. [2007 GameFAQs guide](https://gamefaqs.gamespot.com/pc/936963-voyage-century/faqs/46352)
 - **[game]** Sea discovery with Explore near Athens (world map 1000001): "Discovery! Apollo Temple (grade 1, relic)", the
   [Upgrade] line, the info box, the blinking notice above the hotbar and "+200 EXP" (02-sea-discovery-found.png). Two of
   three tries came back empty-handed, as the chance rules intend.
 - **[game]** The notice opens the dlgFinding card: picture, "Apollo Temple Level1 Relic", intro (03-discovery-card.png).
   **[open]** the intro text wraps by character, mid-word.
-- **[code][fixed]** `Discover` recorded a find with a full bag and lost the record item. Now: "You found X, but your bag is
-  full..." and nothing is recorded (ClientSession.Discovery.cs).
-- **[code][fixed]** Authentication silver is now 1000 x grade per record (vc.woniu.com 2008, research-070 woniu
-  rules_found row 22: "about 1,000 for a low grade, over 10,000 for a high one"); reputation stays 5 x grade^2. Message:
-  "N discovery record(s) authenticated: S silver coins and R reputation."
-- **[code][fixed]** Telescopes: `TelescopeLevel` maps IDName00004798-4806 (Telescope, Pilot, Guerrilla, Look Over, High
-  Wind, Nightingale, Dawn, Dark Pupil, Starry Night) to levels 1-9, else an item named "...Telescope..." counts at its
-  Level; `DiscoveryGrade` uses it. **[open]** the telescope items are not in items.json (0.70 files carry the names only),
-  so in practice only grade 1 is reachable.
-- **[code][open]** sfvc rows 11-21 (Maneuverability and ship level needed per grade) and the Golden Compass +50 % are not
-  modelled. One grade-11 entry exists. Creature discoveries: only 17 monster names match a discovery, "Giant Lizard" /
-  "Giant lizard" collapse into one; the sources describe a 5 % discovery-item drop, not a first kill. Identifier NPCs
-  match by name and differ from sec5_authenticators.csv / treasures.json; Pascal's daytime-only rule is not enforced.
+- Sea finds add a physical logbook to the shared Article tab of Ship and Inventory. A full tab leaves the find
+  available to retry. The 2007 walkthrough puts the record in character items and
+  [Tristan's guide](https://tristansguide.weebly.com/discoveries.html) puts it aboard ship. Older character-bag
+  records move to Article on login if there is space. An identifier can accept either location.
+- The 32 named identifiers use the research directory in `sec5_authenticators.json`. Some tavern positions
+  and NPC models are estimates. Use **Findings Authentication** with Pascal in Athens City or Artes in Alexander City.
+  The discovery card shows authentication status. The [2007 walkthrough](https://www.4gamer.net/games/022/G002296/20070305164604/)
+  shows [the option](https://www.4gamer.net/news/image/2007.03/20070305164604_24big.jpg) and
+  [1,348 silver and 89 reputation for the grade 1 Africa elephant](https://www.4gamer.net/news/image/2007.03/20070305164604_23big.jpg).
+  Applying the same payout to other grade 1 discoveries, including Apollo Temple, and multiplying by grade are estimates.
+  The Adventurer Alliance quest reward is separate.
+- **[code]** The nine 0.70 telescopes (IDName00004798–4806) are equippable. `ebooktask.ini` EB030210 names drifter salvage
+  and Adventurer Alliance tasks. The period IGG task table pays Telescope for Keyhole Limpet, Colossus of Rhodes,
+  Ancient City of Aleppo and Snail after authentication, and Pilot for delivering Genoa's exploration log to London.
+  Tortue's Prop Merchant sells Nightingale, Dawn and Dark Pupil. [2008 IGG task table](https://web.archive.org/web/20081217231457/http://vc.igg.com/getting/index.php?ac=39)
+  [2007 Tortue shop list](https://gamefaqs.gamespot.com/pc/936963-voyage-century/faqs/46352)
+- Salvage odds and tier pools, prices, weight, the shared original spyglass icon (210705) and the Keyhole Limpet's
+  precise position off Alexandria are estimates. Old saves had no authentication flag. Finds recorded before this update
+  count as authenticated for the Alliance tasks. The whole-grade ship requirements follow the 0.70 handbook and
+  the [2008 discovery guide](https://web.archive.org/web/20100531052318/http://sfvc.forumbrasil.net/guias-tutoriais-f1/localizacao-das-adventure-quest-discovery-t12.htm).
+- **[code][open]** The Golden Compass +50 % is not modelled. One grade-11 entry exists. Creature discoveries: only 17 monster names match a discovery, "Giant Lizard" /
+  "Giant lizard" collapse into one; the sources describe a 5 % discovery-item drop, not a first kill. Pascal's daytime-only rule is not enforced.
   `[finding_info2]` "Unknown Level" is unused.
 - **[game]** Land creature (second pass): killing a Reindeer in the Athens Suburb (1024999) gives "Discovery! Reindeer
   (grade 1, animal). Take the Reindeer to an identifier...", the HUD notice icon, and the record in the bag
   (80-land-creature-found.png).
 - **[game][fixed] Authentication had no way in play**: no NPC menu offered it (only the `Authenticate` text command and GM
-  /authenticate). Identifiers now show "Authenticate discovery records" (option 690, ClientSession.Dialogue.cs). At the
-  Athens Adventurer Alliance Master: 2 records (Bellwether, Reindeer) -> +2000 silver, +10 reputation
+  /authenticate). Identifiers now show "Findings Authentication" (option 690, ClientSession.Dialogue.cs). The earlier test at the
+  Athens Adventurer Alliance Master used the old estimated rewards for Bellwether and Reindeer
   (81-identifier-menu.png, 82-authenticated.png). **[fixed]** the message said "0 discovery record(s)": it counted the
   stacks after taking them from the bag.
 
@@ -172,7 +196,17 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
 ## 7. Sailing on the open sea
 
 - **[game]** world map at about 8 units/s (Athens to Istanbul ~100 units), clock 720 real minutes a game month.
-- **[fixed]** Provisions out: `Starving` gives the minimum speed and no voyage EXP, with a message; a warning when they
+- **[fixed 2026-12-14]** [VKen85’s 2007 FAQ](https://gamefaqs.gamespot.com/pc/936963-voyage-century/faqs/46352)
+  covers training at anchor on the high seas and the moving-in-a-storm exception in its Maneuverability and
+  Experience sections. Check actual provisions each tick. The daily starvation flag can lag an empty hold.
+  Provisioned high-sea time earns Voyage for the character and Maneuverability for the active ship, including
+  at anchor. Other sea scenes retain the movement requirement. Sailing inside a storm can earn XP without supplies.
+- **[revised 2026-12-14]** [XP rates and sources](ship-experience.md) list the hull-specific Voyage values, the
+  estimated Maneuverability curve, and the unchanged trade and combat estimates. High-sea training ticks every
+  ten seconds for the character and the active ship, with the existing estimated storm multiplier while moving.
+  The short gold and cyan floaters show only the credited amount and `xp`. The fleet window retains the track names.
+  The starter hull is tier 0 even as attributes rise.
+- **[fixed]** Provisions out: `Starving` gives the minimum speed, with a warning when supplies
   last under 2 days (ClientSession.Rules.cs / Scene.cs). HUD provisions icon read "Provision"/"Victual", which the server
   never sends; it now shows while SupplyDay < 3 at sea, as the 0.70 role class does (HudScreen.cs).
 - **[fixed]** Speed model: sail durability slows only below 66 % (woniu rules row 4; v4 row 29); full speed with 42 % of
@@ -191,7 +225,7 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
 - **[code][open]** provisions are eaten far slower than v6 L71 says and the sail level does not change consumption;
   scurvy once a day only; wind is not modelled (always level 1); sail curve, turning loss and crew factor are fixed
   values; no oars, no square / triangular wind angle; Voyage skill has no speed effect; AddShipSpeed items unused;
-  exploring takes no sailor losses; months are a fixed 30 days.
+  months are a fixed 30 days.
 - Note: world-map clicks next to some coasts are snapped to the nearest open water of the navigation mask (e.g. a click at
   (-232, -265) near Athens goes to (-235, -256)); the ship stops there and the marker goes, as intended.
 

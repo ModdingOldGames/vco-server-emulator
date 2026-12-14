@@ -29,10 +29,10 @@ public sealed partial class ClientSession
     public const int PickUpSelectState = 12;
     /// <summary>The little marker object the beta preloads in every district scene (object\\4000065).</summary>
     public const int GatherMarkerModel = 4000065;
+    public const int StandingTreeModel = 4000236; // tree04, 6.35 m above ground, plus its hidden pick mesh
     /// <summary>Crop models preloaded in the agricultural districts (object\\40005xx, CJ* gathering textures).</summary>
     private static readonly int[] CropModels = [4000548, 4000550, 4000551, 4000552, 4000553];
     private const int SpotsPerNode = 4;
-    private const int TreesPerNode = 8;
     private const float GatherReach = 2.5f;
     /// <summary>
     /// Where the worker stands, from the gathering object's centre: at a tree the trunk (about 0.4 m in radius in the 0.70
@@ -70,10 +70,8 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// The gathering objects: a timber-felling district puts one on each of the nearest trees of the scene inside its reach
-    /// (SceneFiles.TreeTrunks), so the axe cursor shows over a tree and a click there fells it; the 0.70 user report was
-    /// "unable to click on the tree to cut it" while the objects stood in a ring around the district's middle, away from
-    /// the trees. Districts without trees found, and mining and agriculture, keep the ring of SpotsPerNode objects.
+    /// One target per actual trunk across the map, assigned to the nearest local
+    /// district even outside its search radius. Only maps without trunks need a fallback.
     /// </summary>
     public static List<GatherSpot> BuildGatherSpots(GameplayData gameplay, SceneFiles? scenes)
     {
@@ -89,12 +87,22 @@ public sealed partial class ClientSession
             };
             if (state == TreeSelectState && scenes != null)
             {
-                List<System.Numerics.Vector3> trees = scenes.TreeTrunks(node.Scene)
-                    .Select(tree => (tree, distance: MathF.Sqrt((tree.X - node.X) * (tree.X - node.X) + (tree.Z - node.Z) * (tree.Z - node.Z))))
-                    .Where(pair => pair.distance <= node.Reach).OrderBy(pair => pair.distance).Take(TreesPerNode).Select(pair => pair.tree).ToList();
-                foreach (System.Numerics.Vector3 tree in trees)
-                    spots.Add(new GatherSpot(id++, node, GatherMarkerModel, state, tree.X, tree.Y, tree.Z));
-                if (trees.Count > 0) continue;
+                var trees = scenes.TreeTrunks(node.Scene);
+                if (trees.Count > 0)
+                {
+                    var districts = gameplay.Nodes.Where(n => n.Scene == node.Scene && n.Skill == node.Skill).ToArray();
+                    if (node != districts[0]) continue;
+                    foreach (var tree in trees)
+                    {
+                        var nearest = districts.MinBy(n => (tree.X - n.X) * (tree.X - n.X) + (tree.Z - n.Z) * (tree.Z - n.Z))!;
+                        spots.Add(new GatherSpot(id++, nearest, GatherMarkerModel, state, tree.X, tree.Y, tree.Z));
+                    }
+                    // BBO 2026-12-14 06:35, player chopping beside the Athens exit.
+                    // This tree is absent from the baked 0.70 tree.gm. Place a real tree here.
+                    if (node.Scene == 1024999 && !trees.Any(t => Math.Abs(t.X - 262) < 3 && Math.Abs(t.Z + 118) < 3))
+                        spots.Add(new GatherSpot(id++, node, StandingTreeModel, state, 263f, 3.43f, -118.6f));
+                    continue;
+                }
             }
             float radius = Math.Min(6f, node.Reach / 3f);
             for (int i = 0; i < SpotsPerNode; i++)
@@ -103,7 +111,7 @@ public sealed partial class ClientSession
                 // an agricultural district's wild plants stand as the plants that grow there (Crops070.WildIn)
                 IReadOnlyList<OpenVCO.Bots.Knowledge.CropKind> wild = OpenVCO.Bots.Knowledge.Crops070.WildIn(node.Scene);
                 int model = node.Skill == PlantingSkill ? wild[i % wild.Count].Model
-                    : state == PickUpSelectState ? CropModels[i % CropModels.Length] : GatherMarkerModel;
+                    : state == PickUpSelectState ? CropModels[i % CropModels.Length] : state == TreeSelectState ? StandingTreeModel : GatherMarkerModel;
                 spots.Add(new GatherSpot(id++, node, model, state, node.X + radius * (float)Math.Cos(angle), node.Y, node.Z + radius * (float)Math.Sin(angle)));
             }
         }
@@ -213,7 +221,6 @@ public sealed partial class ClientSession
         }
         long now = Environment.TickCount64;
         if (now < _nextAutoGatherAt) return;
-        _nextAutoGatherAt = now + Math.Max(500, Gameplay.Gathering.CooldownMilliseconds);
         if (FarmDirectory.IsCropId(spot.Id))
         {
             // a planted crop (ClientSession.Farming): one harvest, then the plant is gone
@@ -225,6 +232,7 @@ public sealed partial class ClientSession
         bool able = SkillLevel(node.Skill) > 0 && (node.Tools.Count == 0 || WornTool(node) != null)
             && Sp >= Gameplay.Gathering.SpCost && FreeSlot(Items, ViewId.BagSlots) != 0;
         TryGatherAt(node, spot);
+        _nextAutoGatherAt = _nextGatherAt;
         if (!able) StopAutoGather();
     }
 

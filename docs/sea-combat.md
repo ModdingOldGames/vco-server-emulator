@@ -76,8 +76,8 @@ source URL and confidence):
   General Charlie Will, General Cruz; 17173 2007-11-27) [high]; first spawn counted from server start.
 * **Raider bribe** is reduced by the Eloquence stunt Negotiation (交涉术, US_NEGOTIATE; highest in fleet, 4:3:3 split in a
   3-ship fleet) [high]; the per-level percentage is ours [server]; the fleet split is not modelled.
-* NPC traffic classes (short/long-range trade ships, patrol ships chasing red-name players, escort frigates) [high]: only
-  the navy patrol for wanted captains is modelled (as an encounter).
+* NPC traffic classes (short/long-range trade ships, patrol ships chasing red-name players, escort frigates) [high]: modelled as ambient world-map traffic, see 4d; the navy patrol
+  for wanted captains is also modelled as an encounter.
 * Boarding in 2007: captain + 5 sailors a side on deck, won by killing the captain, breaking rudder/mast or cutting the
   hooks [high]; still resolved as crew rounds here (no deck scene in the beta).
 * Conflicts noted: the table's Baltic z values (+670..+689) and one Black Sea z (+377) contradict the port positions
@@ -202,6 +202,231 @@ the raider boarded the undefended deck and took the ship (AUDIT 102).
   `OriginId`) comes for him; the map ship disappears meanwhile. Copy sunk -> the map ship returns after its respawn
   (drawn between RespawnSeconds and RespawnMaxSeconds); captain escaped -> after `OceanReturnSeconds` (60).
 * Loot tables: `flagship`, `lured-low/mid/high`, `world-boss` (treasure goods, drawings, boss cannons).
+
+## 4b2. World-map ports and drifters (`ClientSession.WorldPorts.cs`, `SeaWorld.Drifters.cs`)
+
+What 0.70 has: both world-map scene inis (1000001-1000004) preload `object\4000284` ("公海城市", high-seas city: a hidden
+main model and a TECHNIC 11 MotiveFactor80 column, textures glooow / goool, motive 4000284) and `object\4000256`
+("锚特效", anchor effect: tagbig, a blue anchor over a glowing ring, TECHNIC 11); 1000001 and 1000003 also preload
+`object\4000276` ("货物", cargo: the crates-and-barrels wreck of 4000198 "沉船货物" at 1/22 scale, TECHNIC 10 Motive).
+* **Port marks.** ContentGen reads the 0.70 `ini/window/map2` world coordinates. They include Athens
+  `(-229, -267.80)`, Jejudo `(-1854.92, -180.36)`, Ulleung `(-1901.41, -258.48)`, and both ends of the Cape
+  of Good Hope and Magellan Strait passages. The chart and the [player guide](https://tristansguide.weebly.com/cities-info.html)
+  put Faial around (552, -226) and Santa Maria around (546, -251). The terrain label names are reversed.
+  The Birthplace and Practice waters passages use estimated positions.
+  * The anchor ring 4000256 is the world-map link itself and shows the door cursor. It sits off the pier or beach
+    [visual estimate from the 0.70 scene meshes]. Links without a fitted shoreline marker use the navigable approach.
+  * Ports with an offshore dock also have the beacon 4000284. It floats directly above the rendered town with clearance
+    from the buildings [visual estimate from the 0.70 scene meshes]. Where there is no town model it uses the chart
+    coordinate. Its anchor cursor identifies the option to sail to the navigable approach and dock directly.
+    Both orders require the hull to get within 0.85 chart units of the reachable water nearest the anchor.
+    They respect the scene lock and can be cancelled by steering elsewhere or stopping. Sailing across a marker
+    or stopping there leaves the player at sea.
+* **Departure.** A Docker's Set sail menu offers High Sea for the world-map departure and Offshore for local waters,
+  where those links exist. Both choices go through the ship readiness and scene lock checks. Departures from
+  the Docker or the offshore exit use the same harbour approach. The ship starts 1.65 chart units from the
+  ring toward open water when possible. Both distances are estimates. The 61 fitted rings have a reachable
+  approach within 3.5 units on the 0.70 navigation grid.
+* **Helm.** Player ships use straight legs with an immediate heading change on the world map. Routes still follow
+  navigable water. The [VCO footage at 2:41–2:51](https://www.youtube.com/watch?v=6pdUY3WLc24&t=161s) shows a
+  HUD speed of 13.2 and about 28.1 map units covered in ten seconds. The position rate is therefore approximately
+  0.2125 map units per second per HUD speed point. The footage shows a tier-9 Colossal Mediterranean Oar Sailboat with 136 square, 1 fore-and-aft
+  and 25 oar power at 48:41, and Voyage 110 at 49:38. `World.WorldMapPlayerSpeedPercent` defaults to 53.4 percent
+  of the ship's normal speed before that conversion. This fits the supplied BBO Beirut–Athens reference
+  (Armoured Battleship, 170 crew, Voyage 16, HUD 11.9–12.5, 82 seconds). The percent is a calibration estimate,
+  and the existing propulsion, sail setting, condition, crew and cargo rules still determine each ship's speed.
+* **Drifters on the world map.** Each world map floats `PerMap` of each drifter kind (16 Drifters, 5 Wreckage Drifters
+  [estimate]) along its sea lanes: each port to its two nearest neighbours on the same map, lanes over 700 units left
+  out (29 lanes on the west map, 25 on the east), at 20-80 % of the run and up to 20 units aside, on the main water with
+  open water around. They do not sail or fight and are not taken offshore like the NPC ships: a click (or Force Attack)
+  sails the ship alongside (4 world-map units) and the crew breaks the wreck up there, with the offshore yield
+  (`SalvageDrifter`). They come back on the same spot after 20-40 / 40-80 minutes. Model 4000276 on the world maps,
+  4000198 offshore (treasures.json `Rules.Drifters` `OceanModel` / `Model`).
+* Seen in game 2026-12-13 (Unity client, own server): the Athens and Lisbon beacons put the ship in at the pier of
+  Athens Port / Lisbon Port directly; a world-map Drifters wreck broke up alongside; the offshore drifters float as
+  4000198 (audit-shots/worldmap-drifters-dock/01-09).
+* Tests: `WorldMapPortsAndDriftersTests` (rings and beacons on the west map, the beacon refused right after an attack,
+  Athens and Lisbon beacons dock directly without entering the offshore scene, the ring still goes offshore; drifter
+  count, models, spread and a Wreckage Drifter broken up alongside on the world map).
+
+## 4c. Sea battlefields (`SeaWorld.Battlefields.cs`, seacombat.json `Battlefields`, `BattlefieldRules`)
+
+Research and evidence: docs/research-battlefields-070.md (section 7 has the 2026-12-13 update). The design is BBO-style:
+an entered sea area, decided by the user (2026-12-13), backed by the Chinese closed-test patch note "one scene per
+entrance".
+
+The table below lists each battlefield's entrances and ship ranks (rank 1 Peg Leg ... 10 Hades). Coordinates are
+world-map units [guide, low]; ranks are from the guide level bands [estimate].
+
+| Battlefield | Map | Entrances (x, z): rank | Flagship (rank) | Pirates (entry line) |
+|---|---|---|---|---|
+| Crete | 1000001 | (-249,-220):1, (-262,-220):1, (-246,-202):2, (-263,-202):5 | Crete Pirate Flagship (4) | Crete Pirates |
+| Corsica | 1000001 | (21,-336):1, (22,-350):2, (8,-354):3, (9,-336):3 | Corsica Pirate Flagship (4) | Corsica Pirates |
+| Gibraltar | 1000001 | (276,-223):3, (272,-231):4, (261,-219):5, (256,-228):6 | Gibraltar Pirate Flagship (6) | Gibraltar Pirates |
+| North Sea | 1000001 | (23,-653):4, (7,-665):5, (23,-678):5, (9,-682):6 | The North Sea Pirate Flagship (7) | North Sea Pirates |
+| Cape of Good Hope | 1000001 | (-138,956):6, (-127,953):6, (-136,946):7, (-128,937):7 | Cape of Good Hope Pirate Flagship (8) | Cape of Good Hope Pirates |
+| Aden Bay | 1000003 | (-553,209):5, (-550,221):5, (-540,201):6, (-533,210):6 | The Gulf of Aden Pirate Flagship (7) | Aden Pirates |
+| South China Sea | 1000003 | (-1765,194):6, (-1772,210):6, (-1788,202):7, (-1786,190):7 | The South Sea Pirate Flagship (8) | South Seas Pirates |
+| Ryukyu | 1000003 | (-1902,-102):8, (-1871,-102):8, (-1866,-137):9, (-1917,-125):9 | The Ryukyu Islands Pirate Flagship (9) | Ryukyu Pirates |
+| Black Sea | 1000001 | (-355,-351):9, (-375,-377):10, (-336,-377):10 | The Black Sea Pirate Flagship (10) | Black Sea Pirates |
+| Baltic Sea | 1000001 | (-128,-670):9, (-128,-683):9, (-145,-685):10, (-143,-689):10 | Baltic Sea Pirate Flagship (10) | Baltic Sea Pirates |
+
+The rules:
+
+* **Entrance.** Each entrance is a door object on its world map (ids 939000 + battlefield x 10 + entrance) with model
+  `MarkerModel` 4000256: the 0.70 world-map anchor ring (锚特效) of the ports, a glowing blue anchor on a blue ring.
+  BBO marks its battlefield entrances
+  the same way (user's BBO screenshot, 2026-12-13: "Cretan Pirates Instance" over the anchor at the Crete marker).
+  The label is `InstanceName` ("Cretan Pirates Instance" [BBO]), else "<Pirates> Instance" [estimate]. No BBO file is
+  needed.
+  * Guide points that fall on land move onto the nearest water (`EntranceAt`, up to 4 units).
+  * A captain goes in when his ship stops at the anchor (3 units) or his course ends in it. A ship sailing past is not
+    pulled in.
+  * Clicking an anchor sails the ship there.
+  * After leaving, the entrance is held until the ship has sailed out of it.
+* **Scene.** Every battlefield uses the 0.70 open-sea scene 1900001 (`HostScene`): a round open sea of about 50,000
+  units with one island in the middle. The scene state's `Name` (the minimap ribbon) is the battlefield's 0.70 name key
+  (`NameKey`, e.g. IDName00006069 "Crete Battlefield"), since 1900001 has no map name of its own. The fight lies around the fixed centre (2600, 1800), radius 220. Ships arrive 320
+  units south of the centre.
+  * There is one managed instance copy per entrance (`InstanceDirectory`, "battlefield-<key>-<n>"), shared by every
+    captain who comes through that entrance.
+  * A captain whose team mate is already inside goes into the team mate's copy.
+  * Sea NPCs, mines, AI, PvP and hits are separate per copy: `SeaNpcDefinition.Copy`, `Sailors(scene, copy)`,
+    `InScene(scene, copy)`.
+* **Pirates [estimate].** The battlefield's prefix plus the entrance rank: e.g. "Crete Peg Leg Armed Ship", the ships
+  that 0.70 quests send captains to sink there.
+  * Bands: 3 ships in the inner ring (0.12-0.35 R) and 3 in the middle ring (0.35-0.7 R) at the entrance's rank, and
+    2 in the outer ring (0.7-1.0 R) one rank lower. Enemies get denser toward the centre (the 2004 guide's wreck).
+  * A sunk ship comes back at its place after 90-180 s (`RespawnSeconds` / `RespawnMaxSeconds`), after the sink time.
+  * The flagship sails only in the copy of the battlefield's hardest entrance, with its own world-spawn respawn
+    (1-1.5 h).
+  * AI, aggro and loot are those of the world-map ships (`WorldShip`).
+  * While battlefields are on, the old world-map ring ships and flagships of the ten battlefields are not spawned
+    (`Replaces`). The smugglers stay on the map.
+* **Entry.** The chat line "Here is a beachhead of [Crete Pirates]. Be careful of battleship ambushes." [BBO chat log]
+  and `SeaEvent BattlefieldEnter`. With `SeaCombat.EnforceInstanceLevels`, a battlefield's `MinSeaBattleLevel`
+  (0 for all today) is checked.
+* **PvP.** The offshore rules apply (PK switch, protection); nothing battlefield-specific is known [client, absence].
+* **Leave.** The 0.70 HUD button Other_00000546 is driven by `CanLeaveGroup`:
+  * it shows with 1 inside a battlefield;
+  * it greys out with -1 while the ship has been attacked within `LeaveQuietSeconds` (30, per the Chinese patch note;
+    the 0.70 grey tooltip says 10);
+  * `LeaveGroup` takes the ship back to the world map where she entered.
+
+  A refused click says "You can't leave this scene until you have not been under attack for 30 seconds (N to go)."
+  Logging out inside a battlefield brings the captain back at his last port. The offshore Leave
+  (`ClientSession.OffshoreDock`) stays off in instance copies.
+* **Bots (OpenVCO.Bots).** `WorldAtlas` turns each entrance into a sea hunting ground, at the level of its rank less
+  five.
+  * `PirateBehaviour` sails to the anchor on the world map and stops there, hunts inside the battlefield, and asks
+    `LeaveGroup` every 5 s when it breaks off for repairs.
+* **Settings.** `SeaCombat.Battlefields` (on) and `BattlefieldRules.Enabled`. Off: the world-map rings of 4b come
+  back.
+* **Tests.** `BattlefieldTests`: data, entrances on water, the Crete copy with ships and respawn, the Leave rule, one
+  copy per entrance plus team pull-in, sailing past, bot atlas.
+
+## 4d. Ambient sea traffic (`SeaWorld.Traffic.cs`, `ClientSession.SeaTraffic.cs`, seacombat.json `Traffic`)
+
+Researched on 2026-12-13 for the user's BBO screenshot of a white-sailed lateen and a three-master sailing off a port, both
+attackable. Snail designed the high seas' NPCs as **traffic**, not as fixed spawns. The open-beta design notes (17173
+"航海世纪公测海盗揭密", hhsj.17173.com/zt/zt2.htm and zt2-1.htm, 2004, Wayback; Sina 2004-11-19 has the same text) say:
+
+* "By day large numbers of trade ships, patrol ships and escort frigates leave the national ports for the neighbouring
+  ports" and "at night large numbers of smugglers leave the pirate bases for the neighbouring ports".
+* The open-sea NPCs are the patrol ship, escort ship, short- and long-range trade ship, raider, smuggler and pirate boss,
+  "each with its own AI".
+
+The 0.70 client confirms the same picture:
+
+* **Names**: namelist 5632-5639, 5653-5662, 5754-5757 and 10004780-10004786.
+* **Notoriety and fleets**: Suspend.ini Other_000010503 says "When Notoriety is greater than 0, you will be attacked by
+  Guards NPC or Fleets of Maritime Cities; when Notoriety is 0, you will be attacked by Pirates NPC. Notoriety is gained by
+  PK-ing players, attacking Guard NPCs or City Fleets".
+* **Night smugglers in quests**: NewTask-13-814 ("they usually appear at night near the Strait of Gibraltar") and
+  NewTask-32-846.
+* **Pirates robbing merchants**: switchscene.ini infolib 6 ("Crete pirates rob the merchant ships passing Crete and attack
+  the national fleets").
+
+Woniu and IGG 2007-2009 repeat it: xszd_8 lists "passing merchant ships, patrolling warships and pirate ships", and hhcs_3,
+hhcs_9, hhcs_10, xszd_7 and IGG ac=157 aid=89/91/101 add the night smugglers, the Pearl/Diamond convoys, the prison and the
+forts.
+
+### Rules per class
+
+| Class | Names (rank = level of its captain) | Where and when | Count / map [estimate] | Attacks first? | Hold and drops |
+|---|---|---|---|---|---|
+| Short-range trade ship 短程贸易船 | Coral / Jade / Agate Trading Ship (5635-5637), ranks 3/4/5: the chief mates of level 3/4/5 [woniu npc_0_3, medium-high]. Models Light Double Mast Lateen 2011001 / Light Freighter 2011017 / Light Merchant Ship 2011019 [estimate] | Leaves a national port by day for one of its two nearest ports and vanishes there; 3 tiers [zt2 high]. Agate ships outside Las Palmas [Tristan medium] | 8 day / 3 night | Only captains with notoriety or negative amity with its nation, inside firing range ("all national NPCs attack red names and negative amity", zt2 [high]) | Goods of its origin port, up to rank x1; silver by rank; the captain's command-weapon drawing of its level (15 % [estimate]) |
+| Long-range trade ship 远程贸易船 (armed merchant convoy) | Pearl (rank 6) / Diamond (rank 10) Armed Merchant Ship (5638/5639); mates level 6-12 [woniu npc_0_4]. Models 2011006 / 2011013 [estimate] | Shuttles between a trade centre and its nation's capital; 2 tiers [zt2 high]. Every nation's convoys pass the Cape and Malacca, Pearl easy, Diamond hard [woniu hhcs_9, IGG aid=89 high]. Lanes Lisbon / London / Amsterdam / Seville - Cape Town, Quanzhou / Edo - Malacca [estimate] | 3 / 2 | As above ("escorts and armed merchantmen attack hostile ships", zt2) | Goods of its home port, up to rank x2; silver; drawing |
+| Patrol ship 巡逻船 | Freedom Patroling Ship (5632, rank 6), Glory Cruiser (5755, rank 10); Merchant Alliance ports: Chasten Patrolling Ship of 7-Sea Merchant Guild (5634, rank 10). Patrol captains level 6 and 10 [woniu npc_0_5]. Model Armed Patrol Ship 2011002 | National port to neighbouring port, carries nothing, fast [zt2 high]; "much less active at night" [zt2-1 high] | 5 / 2 | Chases (24 world-map units, 3x the firing reach [estimate]) captains with notoriety or negative amity with its nation | Silver; drawing (patrol captains drop navy uniform drawings [woniu]; no such items exist, so a command-weapon drawing of the level) |
+| Escort frigate 护卫舰 | Glory Frigate (5633, rank 10; frigate captain level 10 [woniu]). Model Light Frigate Ship 2011014 | National port to neighbouring port, no cargo [zt2 high] | 3 / 1 | Hostile captains inside its firing range [zt2 high] | Silver; drawing |
+| Smuggler 走私船 (black sails) | "<Faction> <Rank> Smuggling Ship" (task.ini names, Peg Leg..Hades), black sail dye 2920003 [client] | From the 8 pirate bases (Crete, Corsica, Gibraltar at Faial, North Sea, Cape, Aden, South Sea, Ryukyu; Tristan's smuggler coordinates) to a neighbouring port, **only at night**: 18:00-05:00 game time [Zephyrus forum medium; "not out in the day time", IGG aid=101 high]; those still at sea at dawn are gone | 0 / 6 | No (they replace the old static world-map smugglers of 4b) | Goods of the nearby ports, up to rank x1; silver; drawing (smuggler captains drop rank drawings [woniu npc_0_1]) |
+| Caribbean armed merchants | Pearl, Ruby, Sapphire, Gold, Diamond, Darkdiamond (ranks 6, 7, 8, 9, 10, 12) [names client; Gold = "L9 captains" Tristan] | Cruise near Tortuga (radius 90 [estimate]); Spanish ships [Tasks.ini -61] | 4 / 4 | As convoys | Goods; silver; drawing. The chief mate's Trade Voucher [client Tasks.ini -46] is not an item in the data yet |
+| Caribbean patrol | Arbitral Cruiser (10004786, rank 10) | Near Tortuga | 1 / 1 | As patrols | Silver |
+
+Not found anywhere: counts or density ("large numbers"), speeds (patrols "fast"), launch timers, exact lanes, the
+"importance" of each NPC, and ship models per class. These are `[estimate]` in seacombat.json. Importance is the rank,
+which gives Tristan's Agate +5.
+
+### What attacking them does
+
+| Act | Effect | Source |
+|---|---|---|
+| Clicking a ship to start the battle | Not an attack: nothing changes. The battle moves offshore as with every world-map ship (4b). A trade ship fights back and runs at 20 % hull | zt2-1 [high] |
+| Each attack that lands (broadside, ram, boarding round) on a nation's ship | Amity with its nation falls by the ship's importance, down to at most -100 | zt2-1 [high] |
+| Attacking a patrol or frigate (a city fleet) | Notoriety rises to Pink 1 | 0.70 Suspend.ini [client]; amount as attacking a player [estimate] |
+| Sinking a nation's ship | Amity with that nation is set to -1 if it was higher. Reputation rises by the importance. Amity with its enemy rises by the importance, up to 10x the importance. The enemy is the Caribbean Pirates (Tortuga) for a nation's ship, and the destination port's nation for a smuggler | zt2-1 [high]; BBO EBookInfo "Destroy White trading ships and navy ships to gain amity with pirates"; Tristan "Agate +5 Tortuga amity up to 50" [medium] |
+| Sinking a patrol or frigate | Notoriety +1, so attacking and sinking one makes a Red name, as a murder does | [estimate: the PvP kill increment] |
+| Attacking a smuggler | Amity with its pirate faction falls (Crete Pirates and so on) | zt2-1 [high] |
+| Notoriety above 0, or negative amity with the nation | That nation's patrols, frigates and armed merchants (and its trade ships, inside firing range) attack the captain | Suspend.ini [client]; zt2 [high] |
+| Entering a guarded city or dock of a nation the captain has negative amity with | Arrested: prison for the base term, 120 min. After the term the nation is friendly again (amity 0) | woniu xszd_7 / hhcs_10 [high]; term [server] |
+| Bounty | None for NPC ships: crime evidence and bounties exist only between players | zt2-1 [high, absence] |
+
+Not modelled:
+
+* the forts of cities firing on negative-amity captains (forts rest at night);
+* bribing the guards, and the docker refusing a wanted captain;
+* NPC-against-NPC battles (patrols against smugglers);
+* the figurehead salvage of a sinking;
+* the boarding-only drawing rule;
+* the Tortuga amity brackets as a rule on which tiers a pirate may raid (they are listed here only);
+* amity values at character creation (Ottoman 30 and so on).
+
+Amity is kept per nation in `CharacterRecord.NationAmity`; the single `Amity` used for nobility and trade discounts is not
+changed by the traffic. `Amity` (text command) and `/amity` list it.
+
+### Implementation
+
+* **Spawning.** Every `TickSeconds` (5) for each world map with a captain, each class is topped up to its day or night
+  count, at most one launch per class per `LaunchSeconds` (20), at most `MaxPerMap` (30) in all. Origins within
+  `NearCaptainsRadius` (260) of a captain are preferred, so the traffic sails where someone sees it [server]. Ship ids are
+  942000-945999. A ship's lane is an A* path on the world map's sea mask from its afloat origin to its afloat destination,
+  cached per lane. Ships sail straight legs at the pirate rank and kind's speed, adjusted by the class's `SpeedPercent`
+  and the shared world-map speed conversion, then vanish at the end. The Caribbean ships pick new water points inside
+  their area instead.
+* **Sails.** Merchants, patrols and other non-pirate NPC ships use pearl-white sailcloth. Pirates and pirate smugglers
+  use black sailcloth. An NPC ship keeps its colour if it moves to an offshore fight.
+* **Strength.** A tier's rank is its captain's level (woniu: trading chief mates Lv 3-5, patrol captains Lv 6 / 10,
+  the frigate captain Lv 10), not a rung of the pirate ladder. The ship takes the stats of the highest rung at or below
+  that level (rank 1, sea battle 8, for every tier up to level 14), scaled down by level / 8 below it, at least 40 %
+  [server]. Smugglers keep their pirate rung. A new captain on the starter ship wins 100 % of the seeded duels against an
+  Agate trading ship (SeaTrafficTests). Before this fix, a Coral trading ship had Golden Eye (rank 3) stats and sank a
+  level-5 starter ship in the 2026-12-13 in-game check.
+* **Hostility.** `TrafficHostileTo` is checked in `Acquire`. A hostile ship that reaches its captain engages: the fight
+  moves offshore against a copy, as in 4b. A copy sunk removes the map ship for good, and the flow sends others. If the
+  captain escaped, the ship sails on from where it was after `OceanReturnSeconds`.
+* **Night.** The game clock's hour, 1 game hour = 1 real minute. Tests and GMs use `/traffic hour <h|off>`.
+* **Bots** (`OpenVCO.Bots Knowledge/TrafficShips`). Bots tell the classes apart by name:
+  * navy ships are never prey;
+  * merchants are prey only for the pirate persona;
+  * `SeaEvadeBehaviour` runs from navy ships while the bot has notoriety.
+* **GM / QA.** `/traffic` lists the map's traffic. `/traffic launch <class> [port]` sends one ship now.
+* **Tests.** `SeaTrafficTests` covers:
+  * classes and client names;
+  * day traffic near Athens on water, with every lane leg sampled on the sea mask;
+  * night smugglers and their dawn sweep;
+  * patrols hunting only notorious captains or enemies of their nation;
+  * amity, notoriety, the pirates' amity and cargo from attacking and sinking a trade ship and a patrol;
+  * the guards' arrest for negative amity.
 
 ## 5. Sea instances (`SeaWorld.Instances.cs`, `Instances`)
 
@@ -359,7 +584,9 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
 ## 9. Gaps
 
 * Boarding as a deck scene / land duel with the enemy captain (2007) is not built; resolved as crew rounds.
-* Night-only smugglers, merchant/escort traffic and roaming patrol ships on the world map are not built.
+* Ambient traffic (4d): the smugglers' black sail (SailCloth 2920003) does not show on the world map. The Unity client
+  draws the ocean ship with white sails (in-game check 2026-12-13, audit-shots/sea-traffic/06).
+* Ambient traffic (4d): forts, guard bribes, NPC-against-NPC battles, figurehead salvage and the Tortuga raiding brackets are not modelled.
 * World bosses only appear 10-35 h after server start (2007 post-maintenance timers kept as data).
 * Privateer bosses' amity condition, the fleet bribe split 4:3:3 and Caribbean/Tortuga convoys are not modelled.
 * Party encounters (ransom split) and team checks at instance entry: per captain only.

@@ -1,0 +1,2750 @@
+{
+  "Header": {
+    "About": "OpenVCO pets (docs/pets.md). One ruleset: IGG English 2008 pet guide first, the 2007 IGG introduction/FAQ where it is silent, the 0.70 client for names, slots, items and skill numbers; everything else is labelled [estimate] or [server].",
+    "Sources": {
+      "client": "[client] Voyage Century Online 0.70 install (namelist.idres, suspend_goods.ini, Suspend.ini, dlgPet.xml, map2 markers)",
+      "igg2008": "[IGG 2008] IGG English pet guide (vc.igg.com index_getting.php?page_type=318, archived 2008-04-04) + IGG Pet Basics (mmorpg.com 2008-11-05)",
+      "igg2007": "[IGG 2007] IGG Introduction to Pet System 2007-01-23 / VKen85 GameFAQs FAQ 2007-02-08",
+      "snail2006": "[Snail 2006] hhsj.17173.com pet guide 2006-01-08 (only source with a capture time)"
+    }
+  },
+  "Rules": {
+    "CatchSeconds": 60,
+    "CatchRange": 10,
+    "CatchRespawnSeconds": 1800,
+    "CatchRespawnMaxSeconds": 3600,
+    "TamablesPerSpot": 3,
+    "SatiationPerMinute": 1,
+    "SatiationOnDismiss": 1,
+    "FoodSatiation": 1,
+    "FeedRange": 10,
+    "FullFrom": 70,
+    "HungryBelow": 50,
+    "FullLoyaltyMinutes": 30,
+    "HungryLoyaltyMinutes": 5,
+    "HealthLossMinutes": 15,
+    "StartGorge": 80,
+    "StartHealth": 100,
+    "StartFealty": 60,
+    "ObedientFealty": 30,
+    "LevelUpFealty": 10,
+    "MaxLevel": 100,
+    "ExperiencePerMinute": 1,
+    "ExperienceMultiplier": 12,
+    "ExperienceAdd": 6,
+    "BattleExperienceBase": 1000,
+    "BattleExperienceDivisor": 250,
+    "BattleExperienceMax": 5,
+    "DeathFealtyLoss": 12,
+    "DeathWaitSeconds": 300,
+    "HpRegenSeconds": 3,
+    "FullAttackPercent": 120,
+    "FullDefencePercent": 90,
+    "HungryAttackPercent": 80,
+    "HungryDefencePercent": 80,
+    "HpGrowthMin": 40,
+    "HpGrowthMax": 52,
+    "StatGrowthTenthsMin": 0,
+    "StatGrowthTenthsMax": 40,
+    "FollowRunBeyond": 5,
+    "FollowStopWithin": 1,
+    "ActiveRange": 10,
+    "AttackSeconds": 2,
+    "MaxBagSlots": 10,
+    "MaxPets": 0,
+    "AutoFeedBelow": 12,
+    "AutoHealthBelow": 64
+  },
+  "RuleSources": {
+    "CatchSeconds": "[Snail 2006] 60 s, the only capture time found",
+    "CatchRange": "[estimate] same 10 m as feeding [IGG 2008]",
+    "CatchRespawnSeconds": "[estimate] 30-60 min",
+    "TamablesPerSpot": "[estimate]",
+    "SatiationPerMinute": "[IGG 2008]",
+    "FoodSatiation": "[IGG 2008] pet food restores 1",
+    "SatiationOnDismiss": "[IGG 2007]",
+    "FeedRange": "[IGG 2008]",
+    "FullFrom": "[IGG 2008] 70-100 full",
+    "HungryBelow": "[IGG 2008] 0-49 hungry",
+    "FullLoyaltyMinutes": "[IGG 2007]",
+    "HungryLoyaltyMinutes": "[IGG 2007]",
+    "HealthLossMinutes": "[IGG 2008] 1 per 15 min",
+    "StartGorge": "[estimate]",
+    "StartHealth": "[estimate]",
+    "StartFealty": "[estimate]",
+    "ObedientFealty": "[estimate]",
+    "LevelUpFealty": "[IGG 2008]",
+    "MaxLevel": "[IGG 2008]",
+    "ExperiencePerMinute": "[IGG 2008]",
+    "ExperienceMultiplier": "[IGG 2008] next = level*12+6",
+    "BattleExperienceBase": "[IGG 2008] (monster exp + 1000)/250 - level, 0..5 per second of fighting",
+    "DeathFealtyLoss": "[IGG 2007] and [IGG 2008]",
+    "DeathWaitSeconds": "[IGG 2008] 5 min",
+    "HpRegenSeconds": "[IGG 2008] 1 HP per 3 s",
+    "FullAttackPercent": "[IGG 2008]",
+    "HpGrowthMin": "[estimate] around the 46 HP per level of IGG 2008",
+    "StatGrowthTenthsMax": "[estimate] 0-4 per level [IGG 2008]",
+    "FollowRunBeyond": "[IGG 2008]",
+    "ActiveRange": "[IGG 2008] / [client] 10 m",
+    "MaxBagSlots": "[client] 10",
+    "MaxPets": "[server] 0 = no limit beyond bag room",
+    "AutoFeedBelow": "[client] AutoRecover.ini AutoFeedPet warningline 12",
+    "AutoHealthBelow": "[client] AutoRecover.ini AutoHealthPet warningline 64"
+  },
+  "Species": [
+    {
+      "Key": "IDName_Pet0010",
+      "Name": "Hare",
+      "Family": "rabbit",
+      "Whistle": "IDName_call0010",
+      "Bait": "IDName_feed0050",
+      "EatsMeat": false,
+      "Model": 3321201,
+      "Scene": 1030999,
+      "X": -119.4,
+      "Y": 28.7,
+      "Z": -193.8,
+      "WildLevel": 0,
+      "WildHp": 20,
+      "WildAttack": 3,
+      "WildDefence": 0,
+      "WildHit": 50,
+      "WildDodge": 0,
+      "Tier": 1,
+      "CatchPercent": 80,
+      "BaseHp": 120,
+      "BaseAttack": 8,
+      "BaseDefence": 4,
+      "BaseHit": 80,
+      "BaseDodge": 10,
+      "Photo": 3321201
+    },
+    {
+      "Key": "IDName_Pet0020",
+      "Name": "Pheasant",
+      "Family": "bird",
+      "Whistle": "IDName_call0020",
+      "Bait": "IDName_feed0030",
+      "EatsMeat": false,
+      "Model": 3323901,
+      "Scene": 1032999,
+      "X": 22.5,
+      "Y": 7.2,
+      "Z": -178.8,
+      "WildLevel": 1,
+      "WildHp": 35,
+      "WildAttack": 5,
+      "WildDefence": 2,
+      "WildHit": 102,
+      "WildDodge": 1,
+      "Tier": 1,
+      "CatchPercent": 80,
+      "BaseHp": 120,
+      "BaseAttack": 8,
+      "BaseDefence": 4,
+      "BaseHit": 80,
+      "BaseDodge": 10,
+      "Photo": 3323901
+    },
+    {
+      "Key": "IDName_Pet0030",
+      "Name": "Red Fox",
+      "Family": "canine",
+      "Whistle": "IDName_call0030",
+      "Bait": "IDName_feed0040",
+      "EatsMeat": true,
+      "Model": 3320205,
+      "Scene": 1024999,
+      "X": 228,
+      "Y": 3.4,
+      "Z": -70,
+      "WildLevel": 1,
+      "WildHp": 45,
+      "WildAttack": 5,
+      "WildDefence": 2,
+      "WildHit": 70,
+      "WildDodge": 1,
+      "Tier": 1,
+      "CatchPercent": 80,
+      "BaseHp": 120,
+      "BaseAttack": 8,
+      "BaseDefence": 4,
+      "BaseHit": 80,
+      "BaseDodge": 10,
+      "Photo": 3320205
+    },
+    {
+      "Key": "IDName_Pet0040",
+      "Name": "Jackal",
+      "Family": "canine",
+      "Whistle": "IDName_call0040",
+      "Bait": "IDName_feed0040",
+      "EatsMeat": true,
+      "Model": 3300034,
+      "Scene": 1501001,
+      "X": -136.6,
+      "Y": 4,
+      "Z": -139.3,
+      "WildLevel": 15,
+      "WildHp": 90,
+      "WildAttack": 13,
+      "WildDefence": 3,
+      "WildHit": 110,
+      "WildDodge": 15,
+      "Tier": 2,
+      "CatchPercent": 70,
+      "BaseHp": 160,
+      "BaseAttack": 12,
+      "BaseDefence": 6,
+      "BaseHit": 90,
+      "BaseDodge": 14,
+      "Photo": 190841
+    },
+    {
+      "Key": "IDName_Pet0050",
+      "Name": "Gray Wolf",
+      "Family": "canine",
+      "Whistle": "IDName_call0050",
+      "Bait": "IDName_feed0040",
+      "EatsMeat": true,
+      "Model": 3300033,
+      "Scene": 1506001,
+      "X": -361.9,
+      "Y": 8,
+      "Z": -81.1,
+      "WildLevel": 15,
+      "WildHp": 90,
+      "WildAttack": 14,
+      "WildDefence": 3,
+      "WildHit": 115,
+      "WildDodge": 15,
+      "Tier": 2,
+      "CatchPercent": 70,
+      "BaseHp": 160,
+      "BaseAttack": 12,
+      "BaseDefence": 6,
+      "BaseHit": 90,
+      "BaseDodge": 14,
+      "Photo": 3300033
+    },
+    {
+      "Key": "IDName_Pet0060",
+      "Name": "Wild Wolf",
+      "Family": "canine",
+      "Whistle": "IDName_call0060",
+      "Bait": "IDName_feed0040",
+      "EatsMeat": true,
+      "Model": 3300028,
+      "Scene": 1507001,
+      "X": -82,
+      "Y": 9.1,
+      "Z": -192.5,
+      "WildLevel": 15,
+      "WildHp": 70,
+      "WildAttack": 14,
+      "WildDefence": 3,
+      "WildHit": 105,
+      "WildDodge": 15,
+      "Tier": 2,
+      "CatchPercent": 70,
+      "BaseHp": 160,
+      "BaseAttack": 12,
+      "BaseDefence": 6,
+      "BaseHit": 90,
+      "BaseDodge": 14,
+      "Photo": 3300028
+    },
+    {
+      "Key": "IDName_Pet0070",
+      "Name": "Wild Boar",
+      "Family": "pig",
+      "Whistle": "IDName_call0070",
+      "Bait": "IDName_feed0070",
+      "EatsMeat": true,
+      "Model": 3300027,
+      "Scene": 1508001,
+      "X": -264.4,
+      "Y": 15.8,
+      "Z": 1043.8,
+      "WildLevel": 20,
+      "WildHp": 100,
+      "WildAttack": 15,
+      "WildDefence": 4,
+      "WildHit": 130,
+      "WildDodge": 20,
+      "Tier": 2,
+      "CatchPercent": 70,
+      "BaseHp": 160,
+      "BaseAttack": 12,
+      "BaseDefence": 6,
+      "BaseHit": 90,
+      "BaseDodge": 14,
+      "Photo": 3300027
+    },
+    {
+      "Key": "IDName_Pet0080",
+      "Name": "Killer Bee",
+      "Family": "insect",
+      "Whistle": "IDName_call0080",
+      "Bait": "IDName_feed0010",
+      "EatsMeat": false,
+      "Model": 3323501,
+      "Scene": 1508008,
+      "X": -76.6,
+      "Y": 30.6,
+      "Z": -204.1,
+      "WildLevel": 20,
+      "WildHp": 110,
+      "WildAttack": 16,
+      "WildDefence": 4,
+      "WildHit": 135,
+      "WildDodge": 22,
+      "Tier": 2,
+      "CatchPercent": 70,
+      "BaseHp": 160,
+      "BaseAttack": 12,
+      "BaseDefence": 6,
+      "BaseHit": 90,
+      "BaseDodge": 14,
+      "Photo": 3323501
+    },
+    {
+      "Key": "IDName_Pet0090",
+      "Name": "Grizzly",
+      "Family": "bear",
+      "Whistle": "IDName_call0090",
+      "Bait": "IDName_feed0060",
+      "EatsMeat": true,
+      "Model": 3321301,
+      "Scene": 1508011,
+      "X": -141.3,
+      "Y": -32,
+      "Z": -4.1,
+      "WildLevel": 32,
+      "WildHp": 335,
+      "WildAttack": 26,
+      "WildDefence": 7,
+      "WildHit": 154,
+      "WildDodge": 34,
+      "Tier": 3,
+      "CatchPercent": 60,
+      "BaseHp": 200,
+      "BaseAttack": 16,
+      "BaseDefence": 8,
+      "BaseHit": 100,
+      "BaseDodge": 18,
+      "Photo": 3321301
+    },
+    {
+      "Key": "IDName_Pet0100",
+      "Name": "Brown Bear",
+      "Family": "bear",
+      "Whistle": "IDName_call0100",
+      "Bait": "IDName_feed0060",
+      "EatsMeat": true,
+      "Model": 3321301,
+      "Scene": 1004999,
+      "X": -219.5,
+      "Y": 0.4,
+      "Z": -401.6,
+      "WildLevel": 20,
+      "WildHp": 124,
+      "WildAttack": 20,
+      "WildDefence": 5,
+      "WildHit": 140,
+      "WildDodge": 22,
+      "Tier": 2,
+      "CatchPercent": 70,
+      "BaseHp": 160,
+      "BaseAttack": 12,
+      "BaseDefence": 6,
+      "BaseHit": 90,
+      "BaseDodge": 14,
+      "Photo": 3321301
+    },
+    {
+      "Key": "IDName_Pet0110",
+      "Name": "Black Bear",
+      "Family": "bear",
+      "Whistle": "IDName_call0110",
+      "Bait": "IDName_feed0060",
+      "EatsMeat": true,
+      "Model": 3321301,
+      "Scene": 1038020,
+      "X": -93.1,
+      "Y": 20.2,
+      "Z": -17.8,
+      "WildLevel": 40,
+      "WildHp": 500,
+      "WildAttack": 34,
+      "WildDefence": 9,
+      "WildHit": 170,
+      "WildDodge": 44,
+      "Tier": 3,
+      "CatchPercent": 60,
+      "BaseHp": 200,
+      "BaseAttack": 16,
+      "BaseDefence": 8,
+      "BaseHit": 100,
+      "BaseDodge": 18,
+      "Photo": 3321301
+    },
+    {
+      "Key": "IDName_Pet0130",
+      "Name": "Darkwing Bat",
+      "Family": "bat",
+      "Whistle": "IDName_call0130",
+      "Bait": "IDName_feed0080",
+      "EatsMeat": false,
+      "Model": 3323601,
+      "Scene": 1508018,
+      "X": -315.1,
+      "Y": 9.5,
+      "Z": 7.8,
+      "WildLevel": 38,
+      "WildHp": 440,
+      "WildAttack": 32,
+      "WildDefence": 9,
+      "WildHit": 162,
+      "WildDodge": 42,
+      "Tier": 3,
+      "CatchPercent": 60,
+      "BaseHp": 200,
+      "BaseAttack": 16,
+      "BaseDefence": 8,
+      "BaseHit": 100,
+      "BaseDodge": 18,
+      "Photo": 3323601
+    },
+    {
+      "Key": "IDName_Pet0140",
+      "Name": "Fox Bat",
+      "Family": "bat",
+      "Whistle": "IDName_call0140",
+      "Bait": "IDName_feed0080",
+      "EatsMeat": false,
+      "Model": 3323601,
+      "Scene": 1051999,
+      "X": -39.1,
+      "Y": 6.2,
+      "Z": -466.5,
+      "WildLevel": 41,
+      "WildHp": 610,
+      "WildAttack": 40,
+      "WildDefence": 11,
+      "WildHit": 170,
+      "WildDodge": 45,
+      "Tier": 3,
+      "CatchPercent": 60,
+      "BaseHp": 200,
+      "BaseAttack": 16,
+      "BaseDefence": 8,
+      "BaseHit": 100,
+      "BaseDodge": 18,
+      "Photo": 3323601
+    },
+    {
+      "Key": "IDName_Pet0150",
+      "Name": "Hard-shelled Tarantula",
+      "Family": "insect",
+      "Whistle": "IDName_call0150",
+      "Bait": "IDName_feed0010",
+      "EatsMeat": false,
+      "Model": 3322004,
+      "Scene": 1505006,
+      "X": -150.9,
+      "Y": 2.2,
+      "Z": -70.9,
+      "WildLevel": 50,
+      "WildHp": 830,
+      "WildAttack": 56,
+      "WildDefence": 16,
+      "WildHit": 129,
+      "WildDodge": 50,
+      "Tier": 4,
+      "CatchPercent": 50,
+      "BaseHp": 240,
+      "BaseAttack": 20,
+      "BaseDefence": 10,
+      "BaseHit": 110,
+      "BaseDodge": 22,
+      "Photo": 3322004
+    },
+    {
+      "Key": "IDName_Pet0160",
+      "Name": "Giant Tarantula",
+      "Family": "insect",
+      "Whistle": "IDName_call0160",
+      "Bait": "IDName_feed0010",
+      "EatsMeat": false,
+      "Model": 3322004,
+      "Scene": 1505006,
+      "X": -157.9,
+      "Y": 2.2,
+      "Z": -75.9,
+      "WildLevel": 50,
+      "WildHp": 830,
+      "WildAttack": 56,
+      "WildDefence": 16,
+      "WildHit": 129,
+      "WildDodge": 50,
+      "Tier": 4,
+      "CatchPercent": 50,
+      "BaseHp": 240,
+      "BaseAttack": 20,
+      "BaseDefence": 10,
+      "BaseHit": 110,
+      "BaseDodge": 22,
+      "Photo": 3322004
+    },
+    {
+      "Key": "IDName_Pet0170",
+      "Name": "Grained Tiger",
+      "Family": "cat",
+      "Whistle": "IDName_call0170",
+      "Bait": "IDName_feed0020",
+      "EatsMeat": true,
+      "Model": 3300035,
+      "Scene": 1503001,
+      "X": -78.9,
+      "Y": 6.5,
+      "Z": -304.9,
+      "WildLevel": 74,
+      "WildHp": 2645,
+      "WildAttack": 115,
+      "WildDefence": 31,
+      "WildHit": 225,
+      "WildDodge": 85,
+      "Tier": 5,
+      "CatchPercent": 40,
+      "BaseHp": 280,
+      "BaseAttack": 24,
+      "BaseDefence": 12,
+      "BaseHit": 120,
+      "BaseDodge": 26,
+      "Photo": 190841
+    },
+    {
+      "Key": "IDName_Pet0180",
+      "Name": "White Tiger",
+      "Family": "cat",
+      "Whistle": "IDName_call0180",
+      "Bait": "IDName_feed0020",
+      "EatsMeat": true,
+      "Model": 3300035,
+      "Scene": 1059999,
+      "X": -150,
+      "Y": 5,
+      "Z": 380,
+      "WildLevel": 74,
+      "WildHp": 2645,
+      "WildAttack": 115,
+      "WildDefence": 31,
+      "WildHit": 225,
+      "WildDodge": 85,
+      "Tier": 5,
+      "CatchPercent": 40,
+      "BaseHp": 280,
+      "BaseAttack": 24,
+      "BaseDefence": 12,
+      "BaseHit": 120,
+      "BaseDodge": 26,
+      "Photo": 190841
+    },
+    {
+      "Key": "IDName_Pet0190",
+      "Name": "Skewbald Tiger",
+      "Family": "cat",
+      "Whistle": "IDName_call0190",
+      "Bait": "IDName_feed0020",
+      "EatsMeat": true,
+      "Model": 3300035,
+      "Scene": 1058999,
+      "X": -316.8,
+      "Y": -12.2,
+      "Z": -227.6,
+      "WildLevel": 74,
+      "WildHp": 2645,
+      "WildAttack": 115,
+      "WildDefence": 31,
+      "WildHit": 225,
+      "WildDodge": 85,
+      "Tier": 5,
+      "CatchPercent": 40,
+      "BaseHp": 280,
+      "BaseAttack": 24,
+      "BaseDefence": 12,
+      "BaseHit": 120,
+      "BaseDodge": 26,
+      "Photo": 190841
+    }
+  ],
+  "SeaSpecies": [
+    { "Key": "SeaPet001", "Whistle": "Seawhistle001", "Sea": true, "Name": "7-Sea Shark", "Model": 3300011, "Photo": 3300011, "Tier": 1, "Bait": "IDName_feed0040", "EatsMeat": true, "BaseHp": 120 },
+    { "Key": "SeaPet002", "Whistle": "Seawhistle002", "Sea": true, "Name": "Lively Dolphin", "Model": 3300014, "Photo": 3300014, "Tier": 1, "Bait": "IDName_feed0040", "EatsMeat": true, "BaseHp": 120 }
+  ],
+  "Items": [
+    { "Key": "Seawhistle001", "Kind": "whistle", "Photo": 190843, "Sold": true, "Price": 50000, "Weight": 0.5, "Source": "[BBO PetPhoto.ini] shark, model equivalent 0.70. Merchant access, food, price and growth [estimate]" },
+    { "Key": "Seawhistle002", "Kind": "whistle", "Photo": 190844, "Sold": true, "Price": 50000, "Weight": 0.5, "Source": "[BBO PetPhoto.ini] dolphin, model equivalent 0.70. Merchant access, food, price and growth [estimate]" },
+    { "Key": "PetRosterSlot", "Kind": "rosterSlot", "Photo": 192300, "Price": 2000, "Weight": 0.1, "Source": "[BBO PetHelp] extra space. Item and price [estimate]" },
+    {
+      "Key": "IDName_feed0010",
+      "Kind": "food",
+      "Family": "insect",
+      "Photo": 192301,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0020",
+      "Kind": "food",
+      "Family": "cat",
+      "Photo": 192302,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0030",
+      "Kind": "food",
+      "Family": "bird",
+      "Photo": 192303,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0040",
+      "Kind": "food",
+      "Family": "canine",
+      "Photo": 192304,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0050",
+      "Kind": "food",
+      "Family": "rabbit",
+      "Photo": 192305,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0060",
+      "Kind": "food",
+      "Family": "bear",
+      "Photo": 192325,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0070",
+      "Kind": "food",
+      "Family": "pig",
+      "Photo": 192326,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_feed0080",
+      "Kind": "food",
+      "Family": "bat",
+      "Photo": 192329,
+      "Price": 10,
+      "Weight": 0.1,
+      "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
+    },
+    {
+      "Key": "IDName_call0010",
+      "Kind": "whistle",
+      "Family": "rabbit",
+      "Photo": 190841,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0020",
+      "Kind": "whistle",
+      "Family": "bird",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0030",
+      "Kind": "whistle",
+      "Family": "canine",
+      "Photo": 190843,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0040",
+      "Kind": "whistle",
+      "Family": "canine",
+      "Photo": 190841,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0050",
+      "Kind": "whistle",
+      "Family": "canine",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0060",
+      "Kind": "whistle",
+      "Family": "canine",
+      "Photo": 190843,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0070",
+      "Kind": "whistle",
+      "Family": "pig",
+      "Photo": 190841,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0080",
+      "Kind": "whistle",
+      "Family": "insect",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0090",
+      "Kind": "whistle",
+      "Family": "bear",
+      "Photo": 190843,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0100",
+      "Kind": "whistle",
+      "Family": "bear",
+      "Photo": 190841,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0110",
+      "Kind": "whistle",
+      "Family": "bear",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0130",
+      "Kind": "whistle",
+      "Family": "bat",
+      "Photo": 190843,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0140",
+      "Kind": "whistle",
+      "Family": "bat",
+      "Photo": 190841,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0150",
+      "Kind": "whistle",
+      "Family": "insect",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0160",
+      "Kind": "whistle",
+      "Family": "insect",
+      "Photo": 190843,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0170",
+      "Kind": "whistle",
+      "Family": "cat",
+      "Photo": 190841,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0180",
+      "Kind": "whistle",
+      "Family": "cat",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0190",
+      "Kind": "whistle",
+      "Family": "cat",
+      "Photo": 190843,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] namelist whistle; icon [server]"
+    },
+    {
+      "Key": "IDName_call0120",
+      "Kind": "whistle",
+      "Family": "bat",
+      "Photo": 190842,
+      "Price": 0,
+      "Weight": 0.5,
+      "Source": "[client] Ghost Bat whistle; no tame place in the client guide, so no Ghost Bat is tamable"
+    },
+    {
+      "Key": "IDName_Vet0010",
+      "Kind": "kit",
+      "Health": 10,
+      "Photo": 192114,
+      "Price": 300,
+      "Weight": 0.2,
+      "Source": "[client] use on a whistle; +10 health [IGG 2008]; price [estimate]"
+    },
+    {
+      "Key": "IDName_Vet0020",
+      "Kind": "kit",
+      "Health": 20,
+      "Photo": 192115,
+      "Price": 600,
+      "Weight": 0.2,
+      "Source": "[client] use on a whistle; +20 health [estimate]"
+    },
+    {
+      "Key": "IDName_Vet0030",
+      "Kind": "kit",
+      "Health": 30,
+      "Photo": 192116,
+      "Price": 900,
+      "Weight": 0.2,
+      "Source": "[client] use on a whistle; +30 health [estimate]"
+    },
+    {
+      "Key": "petmedicine001",
+      "Kind": "medicine",
+      "Health": 10,
+      "Photo": 191116,
+      "Price": 400,
+      "Weight": 0.1,
+      "Source": "[client] Junior Life Cream: Health +10; price [estimate]"
+    },
+    {
+      "Key": "petmedicine002",
+      "Kind": "medicine",
+      "Hp": 250,
+      "Photo": 191117,
+      "Price": 200,
+      "Weight": 0.1,
+      "Source": "[client] Minor Recovery Pill: HP +250; price [estimate]"
+    },
+    {
+      "Key": "petmedicine003",
+      "Kind": "medicine",
+      "Hp": 750,
+      "Photo": 191118,
+      "Price": 500,
+      "Weight": 0.1,
+      "Source": "[client] Medium Recovery Pill: HP +750; price [estimate]"
+    },
+    {
+      "Key": "petmedicine004",
+      "Kind": "medicine",
+      "Hp": 1250,
+      "Photo": 191119,
+      "Price": 800,
+      "Weight": 0.1,
+      "Source": "[client] Large Recovery Pill: HP +1,250; price [estimate]"
+    },
+    {
+      "Key": "petmedicine005",
+      "Kind": "medicine",
+      "Fealty": 5,
+      "Photo": 191120,
+      "Price": 1000,
+      "Weight": 0.1,
+      "Source": "[client] Low-level Beast Training Paste: fealty +5; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0010",
+      "Kind": "manual",
+      "Skill": "1*Pet_A",
+      "Photo": 192157,
+      "Price": 8000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0020",
+      "Kind": "manual",
+      "Skill": "1*Pet_D",
+      "Photo": 192157,
+      "Price": 8000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0030",
+      "Kind": "manual",
+      "Skill": "2*Hanhua&1",
+      "Photo": 192157,
+      "Price": 3000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0031",
+      "Kind": "manual",
+      "Skill": "2*Hanhua&2",
+      "Photo": 192157,
+      "Price": 9000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0032",
+      "Kind": "manual",
+      "Skill": "2*Hanhua&3",
+      "Photo": 192157,
+      "Price": 20000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0040",
+      "Kind": "manual",
+      "Skill": "3*tanbao&1",
+      "Photo": 192157,
+      "Price": 3000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0041",
+      "Kind": "manual",
+      "Skill": "3*tanbao&2",
+      "Photo": 192157,
+      "Price": 6000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0042",
+      "Kind": "manual",
+      "Skill": "3*tanbao&3",
+      "Photo": 192157,
+      "Price": 12000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0043",
+      "Kind": "manual",
+      "Skill": "3*tanbao&4",
+      "Photo": 192157,
+      "Price": 20000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0044",
+      "Kind": "manual",
+      "Skill": "3*tanbao&5",
+      "Photo": 192157,
+      "Price": 30000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "Pet_SB0050",
+      "Kind": "manual",
+      "Skill": "4*ganying",
+      "Photo": 192157,
+      "Price": 50000,
+      "Weight": 0.2,
+      "Source": "[client] Pet_SB skill book teaches the current pet; price [estimate]"
+    },
+    {
+      "Key": "petpackage001",
+      "Kind": "bagslot",
+      "Photo": 192300,
+      "Price": 2000,
+      "Weight": 0.5,
+      "Source": "[client] +1 pet bag slot per use, 10 at most, pet recalled first; price [estimate]"
+    },
+    {
+      "Key": "PetArm0301",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "Defence": 3
+      },
+      "Photo": 192280,
+      "Price": 500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0601",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "Defence": 4
+      },
+      "Photo": 192280,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0302",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "Defence": 6
+      },
+      "Photo": 192281,
+      "Price": 1000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0602",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "Defence": 7
+      },
+      "Photo": 192281,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0303",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "Defence": 9
+      },
+      "Photo": 192282,
+      "Price": 1500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0603",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "Defence": 11
+      },
+      "Photo": 192282,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0304",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "Defence": 12
+      },
+      "Photo": 192283,
+      "Price": 2000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0604",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "Defence": 14
+      },
+      "Photo": 192283,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0305",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "Defence": 15
+      },
+      "Photo": 192284,
+      "Price": 2500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0605",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "Defence": 18
+      },
+      "Photo": 192284,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0306",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Defence": 18
+      },
+      "Photo": 192285,
+      "Price": 3000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0606",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Defence": 22
+      },
+      "Photo": 192285,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0006",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Worn",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Defence": 14
+      },
+      "Photo": 192285,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0307",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Defence": 21
+      },
+      "Photo": 192286,
+      "Price": 3500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0607",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Defence": 25
+      },
+      "Photo": 192286,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0007",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Worn",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Defence": 17
+      },
+      "Photo": 192286,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0308",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Defence": 24
+      },
+      "Photo": 192287,
+      "Price": 4000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0608",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Defence": 29
+      },
+      "Photo": 192287,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0008",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Worn",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Defence": 19
+      },
+      "Photo": 192287,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0309",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Defence": 27
+      },
+      "Photo": 192288,
+      "Price": 4500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0609",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Defence": 32
+      },
+      "Photo": 192288,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0009",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Worn",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Defence": 22
+      },
+      "Photo": 192288,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0310",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Normal",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Defence": 30
+      },
+      "Photo": 192289,
+      "Price": 5000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0610",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Good",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Defence": 36
+      },
+      "Photo": 192289,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm0010",
+      "Kind": "equipment",
+      "Slot": 0,
+      "Grade": "Worn",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Defence": 24
+      },
+      "Photo": 192289,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip0); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2301",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "Attack": 3
+      },
+      "Photo": 192290,
+      "Price": 500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2601",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "Attack": 4
+      },
+      "Photo": 192290,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2302",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "Attack": 6
+      },
+      "Photo": 192291,
+      "Price": 1000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2602",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "Attack": 7
+      },
+      "Photo": 192291,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2303",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "Attack": 9
+      },
+      "Photo": 192292,
+      "Price": 1500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2603",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "Attack": 11
+      },
+      "Photo": 192292,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2304",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "Attack": 12
+      },
+      "Photo": 192293,
+      "Price": 2000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2604",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "Attack": 14
+      },
+      "Photo": 192293,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2305",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "Attack": 15
+      },
+      "Photo": 192294,
+      "Price": 2500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2605",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "Attack": 18
+      },
+      "Photo": 192294,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2306",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Attack": 18
+      },
+      "Photo": 192295,
+      "Price": 3000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2606",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Attack": 22
+      },
+      "Photo": 192295,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2307",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Attack": 21
+      },
+      "Photo": 192296,
+      "Price": 3500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2607",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Attack": 25
+      },
+      "Photo": 192296,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2308",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Attack": 24
+      },
+      "Photo": 192297,
+      "Price": 4000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2608",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Attack": 29
+      },
+      "Photo": 192297,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2309",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Attack": 27
+      },
+      "Photo": 192298,
+      "Price": 4500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2609",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Attack": 32
+      },
+      "Photo": 192298,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2310",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Normal",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Attack": 30
+      },
+      "Photo": 192299,
+      "Price": 5000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm2610",
+      "Kind": "equipment",
+      "Slot": 1,
+      "Grade": "Good",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Attack": 36
+      },
+      "Photo": 192299,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip1); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4301",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "MaxHp": 40
+      },
+      "Photo": 192350,
+      "Price": 500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4601",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "MaxHp": 48
+      },
+      "Photo": 192350,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4001",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "MaxHp": 32
+      },
+      "Photo": 192350,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4302",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "MaxHp": 80
+      },
+      "Photo": 192351,
+      "Price": 1000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4602",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "MaxHp": 96
+      },
+      "Photo": 192351,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4002",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "MaxHp": 64
+      },
+      "Photo": 192351,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4303",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "MaxHp": 120
+      },
+      "Photo": 192352,
+      "Price": 1500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4603",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "MaxHp": 144
+      },
+      "Photo": 192352,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4003",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "MaxHp": 96
+      },
+      "Photo": 192352,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4304",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "MaxHp": 160
+      },
+      "Photo": 192353,
+      "Price": 2000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4604",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "MaxHp": 192
+      },
+      "Photo": 192353,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4004",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "MaxHp": 128
+      },
+      "Photo": 192353,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4305",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "MaxHp": 200
+      },
+      "Photo": 192354,
+      "Price": 2500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4605",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "MaxHp": 240
+      },
+      "Photo": 192354,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4005",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "MaxHp": 160
+      },
+      "Photo": 192354,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4306",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "MaxHp": 240
+      },
+      "Photo": 192355,
+      "Price": 3000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4606",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "MaxHp": 288
+      },
+      "Photo": 192355,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4006",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "MaxHp": 192
+      },
+      "Photo": 192355,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4307",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "MaxHp": 280
+      },
+      "Photo": 192356,
+      "Price": 3500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4607",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "MaxHp": 336
+      },
+      "Photo": 192356,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4007",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "MaxHp": 224
+      },
+      "Photo": 192356,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4308",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "MaxHp": 320
+      },
+      "Photo": 192357,
+      "Price": 4000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4608",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "MaxHp": 384
+      },
+      "Photo": 192357,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4008",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "MaxHp": 256
+      },
+      "Photo": 192357,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4309",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Normal",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "MaxHp": 360
+      },
+      "Photo": 192358,
+      "Price": 4500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4609",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Good",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "MaxHp": 432
+      },
+      "Photo": 192358,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm4009",
+      "Kind": "equipment",
+      "Slot": 2,
+      "Grade": "Worn",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "MaxHp": 288
+      },
+      "Photo": 192358,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip2); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6301",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "Dodge": 2,
+        "Hit": 2
+      },
+      "Photo": 192360,
+      "Price": 500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6601",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 1,
+      "PetLevel": 0,
+      "Stats": {
+        "Dodge": 2,
+        "Hit": 2
+      },
+      "Photo": 192360,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6302",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "Dodge": 4,
+        "Hit": 4
+      },
+      "Photo": 192361,
+      "Price": 1000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6602",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 2,
+      "PetLevel": 10,
+      "Stats": {
+        "Dodge": 5,
+        "Hit": 5
+      },
+      "Photo": 192361,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6303",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "Dodge": 6,
+        "Hit": 6
+      },
+      "Photo": 192362,
+      "Price": 1500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6603",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 3,
+      "PetLevel": 20,
+      "Stats": {
+        "Dodge": 7,
+        "Hit": 7
+      },
+      "Photo": 192362,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6304",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "Dodge": 8,
+        "Hit": 8
+      },
+      "Photo": 192363,
+      "Price": 2000,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6604",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 4,
+      "PetLevel": 30,
+      "Stats": {
+        "Dodge": 10,
+        "Hit": 10
+      },
+      "Photo": 192363,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6305",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "Dodge": 10,
+        "Hit": 10
+      },
+      "Photo": 192364,
+      "Price": 2500,
+      "Weight": 0.5,
+      "Sold": true,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6605",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 5,
+      "PetLevel": 40,
+      "Stats": {
+        "Dodge": 12,
+        "Hit": 12
+      },
+      "Photo": 192364,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6306",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Dodge": 12,
+        "Hit": 12
+      },
+      "Photo": 192365,
+      "Price": 3000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6606",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Dodge": 14,
+        "Hit": 14
+      },
+      "Photo": 192365,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6006",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Worn",
+      "Tier": 6,
+      "PetLevel": 50,
+      "Stats": {
+        "Dodge": 10,
+        "Hit": 10
+      },
+      "Photo": 192365,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6307",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Dodge": 14,
+        "Hit": 14
+      },
+      "Photo": 192366,
+      "Price": 3500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6607",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Dodge": 17,
+        "Hit": 17
+      },
+      "Photo": 192366,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6007",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Worn",
+      "Tier": 7,
+      "PetLevel": 60,
+      "Stats": {
+        "Dodge": 11,
+        "Hit": 11
+      },
+      "Photo": 192366,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6308",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Dodge": 16,
+        "Hit": 16
+      },
+      "Photo": 192367,
+      "Price": 4000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6608",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Dodge": 19,
+        "Hit": 19
+      },
+      "Photo": 192367,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6008",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Worn",
+      "Tier": 8,
+      "PetLevel": 70,
+      "Stats": {
+        "Dodge": 13,
+        "Hit": 13
+      },
+      "Photo": 192367,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6309",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Dodge": 18,
+        "Hit": 18
+      },
+      "Photo": 192368,
+      "Price": 4500,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6609",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Dodge": 22,
+        "Hit": 22
+      },
+      "Photo": 192368,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6009",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Worn",
+      "Tier": 9,
+      "PetLevel": 80,
+      "Stats": {
+        "Dodge": 14,
+        "Hit": 14
+      },
+      "Photo": 192368,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6310",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Normal",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Dodge": 20,
+        "Hit": 20
+      },
+      "Photo": 192369,
+      "Price": 5000,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6610",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Good",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Dodge": 24,
+        "Hit": 24
+      },
+      "Photo": 192369,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    },
+    {
+      "Key": "PetArm6010",
+      "Kind": "equipment",
+      "Slot": 4,
+      "Grade": "Worn",
+      "Tier": 10,
+      "PetLevel": 90,
+      "Stats": {
+        "Dodge": 16,
+        "Hit": 16
+      },
+      "Photo": 192369,
+      "Price": 0,
+      "Weight": 0.5,
+      "Sold": false,
+      "Source": "[client] name and slot (dlgPet PetEquip4); stats, level and price [estimate]"
+    }
+  ],
+  "Skills": [
+    {
+      "Key": "1*Pet_A",
+      "Name": "Frenzy",
+      "Kind": "frenzy",
+      "Level": 1,
+      "Seconds": 1200,
+      "Cooldown": 1200,
+      "Range": 10,
+      "Source": "[client] Suspend.ini 1*Pet_A: attacks enemies within 10 m, lasts 20 min, 20 min cooldown"
+    },
+    {
+      "Key": "1*Pet_D",
+      "Name": "Alert",
+      "Kind": "alert",
+      "Level": 1,
+      "Seconds": 1200,
+      "Cooldown": 1200,
+      "Range": 10,
+      "Source": "[client] Suspend.ini 1*Pet_D: attacks enemies within 10 m that attack the owner, 20 min / 20 min"
+    },
+    {
+      "Key": "2*Hanhua&1",
+      "Name": "Yelling L1",
+      "Kind": "yelling",
+      "Level": 1,
+      "Items": 1,
+      "Seconds": 1200,
+      "Cooldown": 1200,
+      "Source": "[client] Suspend.ini 2*Hanhua&1: announces the first 1 item name(s) and the stall location every 20 min; 20 min / 20 min"
+    },
+    {
+      "Key": "2*Hanhua&2",
+      "Name": "Yelling L2",
+      "Kind": "yelling",
+      "Level": 2,
+      "Items": 3,
+      "Seconds": 1200,
+      "Cooldown": 1200,
+      "Source": "[client] Suspend.ini 2*Hanhua&2: announces the first 3 item name(s) and the stall location every 20 min; 20 min / 20 min"
+    },
+    {
+      "Key": "2*Hanhua&3",
+      "Name": "Yelling L3",
+      "Kind": "yelling",
+      "Level": 3,
+      "Items": 5,
+      "Seconds": 1200,
+      "Cooldown": 1200,
+      "Source": "[client] Suspend.ini 2*Hanhua&3: announces the first 5 item name(s) and the stall location every 20 min; 20 min / 20 min"
+    },
+    {
+      "Key": "3*tanbao&1",
+      "Name": "Treasure Hunting L1",
+      "Kind": "treasure",
+      "Level": 1,
+      "Percent": 30,
+      "Range": 10,
+      "Seconds": 0,
+      "Cooldown": 300,
+      "Source": "[client] Suspend.ini 3*tanbao&1: within 10 yards of a treasure centre, 30% to find it; 5 min cooldown"
+    },
+    {
+      "Key": "3*tanbao&2",
+      "Name": "Treasure Hunting L2",
+      "Kind": "treasure",
+      "Level": 2,
+      "Percent": 40,
+      "Range": 10,
+      "Seconds": 0,
+      "Cooldown": 300,
+      "Source": "[client] Suspend.ini 3*tanbao&2: within 10 yards of a treasure centre, 40% to find it; 5 min cooldown"
+    },
+    {
+      "Key": "3*tanbao&3",
+      "Name": "Treasure Hunting L3",
+      "Kind": "treasure",
+      "Level": 3,
+      "Percent": 50,
+      "Range": 10,
+      "Seconds": 0,
+      "Cooldown": 300,
+      "Source": "[client] Suspend.ini 3*tanbao&3: within 10 yards of a treasure centre, 50% to find it; 5 min cooldown"
+    },
+    {
+      "Key": "3*tanbao&4",
+      "Name": "Treasure Hunting L4",
+      "Kind": "treasure",
+      "Level": 4,
+      "Percent": 60,
+      "Range": 10,
+      "Seconds": 0,
+      "Cooldown": 300,
+      "Source": "[client] Suspend.ini 3*tanbao&4: within 10 yards of a treasure centre, 60% to find it; 5 min cooldown"
+    },
+    {
+      "Key": "3*tanbao&5",
+      "Name": "Treasure Hunting L5",
+      "Kind": "treasure",
+      "Level": 5,
+      "Percent": 70,
+      "Range": 10,
+      "Seconds": 0,
+      "Cooldown": 300,
+      "Source": "[client] Suspend.ini 3*tanbao&5: within 10 yards of a treasure centre, 70% to find it; 5 min cooldown"
+    },
+    {
+      "Key": "4*ganying",
+      "Name": "Sense",
+      "Kind": "sense",
+      "Level": 1,
+      "Seconds": 0,
+      "Cooldown": 43200,
+      "Source": "[client] Suspend.ini 4*ganying: enter a player name, teleported to them; 12 h cooldown"
+    }
+  ],
+  "Merchants": [
+    {
+      "Id": 160,
+      "Scene": 1012001,
+      "X": 15,
+      "Y": 4.5,
+      "Z": -76,
+      "Name": "Pet Merchant",
+      "City": "Seville"
+    },
+    {
+      "Id": 161,
+      "Scene": 1024001,
+      "X": 39,
+      "Y": 23.16,
+      "Z": -14,
+      "Name": "Pet Merchant",
+      "City": "Athens"
+    },
+    {
+      "Id": 162,
+      "Scene": 1041002,
+      "X": 7,
+      "Y": 9.55,
+      "Z": 12.01,
+      "Name": "Pet Merchant",
+      "City": "Cape Town"
+    },
+    {
+      "Id": 163,
+      "Scene": 1057002,
+      "X": 3.61,
+      "Y": 2.85,
+      "Z": 70,
+      "Name": "Pet Merchant",
+      "City": "Zhigu"
+    }
+  ],
+  "LeftOut": [
+    "Second-generation pets (Shadow Reaper, Hell Wolf, Ice Fairy, Flaming Urus; Newwhistle001-004, newpetskill*, NewFood0001, protection and common skills): IGG sold them in the item mall in 2009 (after 0.70), so they are not obtainable here.",
+    "Taming sticks (petactive003-010, 2x-20x pet EXP): item-mall EXP boosters, left out under the slow-journey rule.",
+    "Bloodlines (PetArm8001/8002): they only open common/exclusive skill slots, which only second-generation pets use.",
+    "Christmas elk (IDName_Pet0410-0460) and the dogs/cats IDName_Pet0520-0690: event or later pets, no tame place in 0.70."
+  ]
+}

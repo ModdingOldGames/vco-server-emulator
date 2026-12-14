@@ -38,6 +38,22 @@ namespace OpenVCO.Bots.Knowledge
         public override string ToString() => $"{Name} ({Scene} -> {TargetScene})";
     }
 
+    /// <summary>A tame place: a species of the client guide, where its marked animals live and the food that tames it.</summary>
+    public sealed class AtlasTameSpot
+    {
+        public string Species { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Scene { get; set; }
+        public float X { get; set; }
+        public float Z { get; set; }
+        public string Bait { get; set; } = "";
+        public string Whistle { get; set; } = "";
+        public int Tier { get; set; } = 1;
+        public bool EatsMeat { get; set; }
+
+        public override string ToString() => $"{Name} in {Scene}";
+    }
+
     public sealed class AtlasNpc
     {
         public int Id { get; set; }
@@ -95,6 +111,11 @@ namespace OpenVCO.Bots.Knowledge
         public int Scene { get; set; }
         /// <summary>Sea Battle level the server asks for at the edge of the waters.</summary>
         public int MinLevel { get; set; }
+        /// <summary>A sea battlefield (seacombat.json "Battlefields"): Scene is the battlefield's sea scene, reached only by
+        /// stopping in the entrance's anchor mark at (EntranceX, EntranceZ) on the world map EntranceMap; 0 for an instance.</summary>
+        public int EntranceMap { get; set; }
+        public float EntranceX { get; set; }
+        public float EntranceZ { get; set; }
     }
 
     /// <summary>A gathering district (mining, timber, agriculture) or fishing ground.</summary>
@@ -224,6 +245,7 @@ namespace OpenVCO.Bots.Knowledge
             atlas.LoadQuests(Path.Combine(dataFolder, "quests.json"));
             atlas.LoadQuests(Path.Combine(generated, "quests.json"));
             atlas.LoadMarkets(Path.Combine(generated, "economy.json"));
+            atlas.LoadPets(Path.Combine(dataFolder, "pets.json"));
             atlas.AddLandings();
             foreach (AtlasLink link in atlas.Links)
             {
@@ -677,6 +699,47 @@ namespace OpenVCO.Bots.Knowledge
             }
         }
 
+        // ---- pets (data/game/pets.json, docs/pets.md) ------------------------------------------------------------------
+
+        /// <summary>The tame places of the client guide (one per species) and their capture foods.</summary>
+        public List<AtlasTameSpot> TameSpots { get; } = new List<AtlasTameSpot>();
+
+        /// <summary>Pet goods by key: kind (food, kit, medicine, manual, bagslot, equipment, whistle) and the manual's skill.</summary>
+        public Dictionary<string, (string Kind, string Skill, int Price)> PetGoods { get; } = new Dictionary<string, (string, string, int)>();
+
+        /// <summary>The Pet Merchants the server installs (PetCatalog.Install): their shelf is the pet goods with a price.</summary>
+        private void LoadPets(string path)
+        {
+            if (!File.Exists(path)) return;
+            object? root = Read(path);
+            var stock = new List<string>();
+            foreach (object? item in Items(root, "Items"))
+            {
+                if (!(item is Dictionary<string, object?> i)) continue;
+                string key = i.Str("Key"), kind = i.Str("Kind").ToLowerInvariant();
+                PetGoods[key] = (kind, i.Str("Skill"), i.Int("Price"));
+                if (i.Int("Price") > 0 && kind != "whistle" && (kind != "equipment" || i.Bool("Sold"))) stock.Add(key);
+            }
+            if (stock.Count > 48) stock = stock.GetRange(0, 48);
+            foreach (object? item in Items(root, "Merchants"))
+            {
+                if (!(item is Dictionary<string, object?> m) || Npcs.Any(n => n.Id == m.Int("Id"))) continue;
+                var npc = new AtlasNpc { Id = m.Int("Id"), Scene = m.Int("Scene"), Name = m.Str("Name", "Pet Merchant"), X = (float)m.Num("X"), Z = (float)m.Num("Z") };
+                npc.Options.Add("Trade");
+                npc.Shop[17] = new List<string>(stock);
+                Npcs.Add(npc);
+            }
+            foreach (object? item in Items(root, "Species"))
+            {
+                if (!(item is Dictionary<string, object?> s)) continue;
+                TameSpots.Add(new AtlasTameSpot
+                {
+                    Species = s.Str("Key"), Name = s.Str("Name"), Scene = s.Int("Scene"), X = (float)s.Num("X"), Z = (float)s.Num("Z"),
+                    Bait = s.Str("Bait"), Whistle = s.Str("Whistle"), Tier = s.Int("Tier", 1), EatsMeat = s.Bool("EatsMeat"),
+                });
+            }
+        }
+
         private void LoadSeaNpcs(string path)
         {
             object? root = Read(path);
@@ -715,7 +778,39 @@ namespace OpenVCO.Bots.Knowledge
                 };
                 if (ground.Scene > 0) SeaGrounds.Add(ground);
             }
+            // sea battlefields: one ground per entrance, its level the level of the entrance's ship rank less five (the
+            // bots' Prey margin), entered by stopping in its anchor mark on the world map (SeaWorld.Battlefields)
+            object? root = Read(path);
+            var rankLevels = new Dictionary<int, int>();
+            foreach (object? item in Items(root, "Ranks"))
+                if (item is Dictionary<string, object?> r) rankLevels[r.Int("Rank")] = r.Int("Level");
+            int host = root is Dictionary<string, object?> top && top.TryGetValue("BattlefieldRules", out object? rules)
+                && rules is Dictionary<string, object?> ruleSet ? ruleSet.Int("HostScene", 1900001) : 1900001;
+            foreach (object? item in Items(root, "Battlefields"))
+            {
+                if (!(item is Dictionary<string, object?> b)) continue;
+                int map = b.Int("Map", 1000001);
+                int index = 0;
+                foreach (object? entrance in Items(b, "Entrances"))
+                {
+                    if (!(entrance is Dictionary<string, object?> e)) continue;
+                    int level = rankLevels.TryGetValue(e.Int("Rank"), out int l) ? l : 1;
+                    SeaGrounds.Add(new AtlasSeaGround
+                    {
+                        Key = b.Str("Key") + "#" + index++,
+                        Name = b.Str("Name"),
+                        Scene = b.Int("HostScene") > 0 ? b.Int("HostScene") : host,
+                        MinLevel = Math.Max(b.Int("MinSeaBattleLevel"), Math.Max(1, level - 5)),
+                        EntranceMap = map,
+                        EntranceX = (float)e.Num("X"),
+                        EntranceZ = (float)e.Num("Z"),
+                    });
+                }
+            }
         }
+
+        /// <summary>The sea scene of a battlefield (entered through a world-map anchor mark, left with the Leave button).</summary>
+        public bool IsBattlefieldScene(int scene) => SeaGrounds.Any(g => g.EntranceMap != 0 && g.Scene == scene);
 
         private static float Distance(float ax, float az, float bx, float bz)
             => (float)Math.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));

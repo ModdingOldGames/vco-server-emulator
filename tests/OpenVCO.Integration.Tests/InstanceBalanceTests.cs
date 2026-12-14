@@ -119,19 +119,30 @@ public sealed class InstanceBalanceTests
     /// <summary>A fighter built by the server: skills at the level, a profession route (level 120 only), the best gear it may wear.</summary>
     private SimFighter Build(ClientSession s, string role, int route, string weapon, int level, int? gearLevel = null)
     {
+        EquipFighter(s, route, weapon, level, gearLevel);
+        return Stats(s, role);
+    }
+
+    internal static void EquipFighter(ClientSession s, int route, string weapon, int level, int? gearLevel = null)
+    {
         int gear = gearLevel ?? level;
-        foreach (string skill in SkillsSet.Append(weapon)) Research070Helpers.SetSkill(Context, s, skill, level);
+        foreach (string skill in SkillsSet.Append(weapon)) Research070Helpers.SetSkill(s.Context, s, skill, level);
+        Research070Helpers.SetVocation(s.Context, s, level);
         if (route > 0) s.SelectWork(route);
         s.Character.Bags ??= [];
         var worn = new Dictionary<int, ItemStack>();
         int slot = 4;
-        int Skill(string n, string stat) => Context.Data.Buffs.ItemSkills.TryGetValue(n, out string? key) ? Context.Data.Buffs.Find(key)?.Effect(stat) ?? 0 : 0;
+        int Skill(string n, string stat) => s.Context.Data.Buffs.ItemSkills.TryGetValue(n, out string? key) ? s.Context.Data.Buffs.Find(key)?.Effect(stat) ?? 0 : 0;
         int Armour(string n) => ItemCatalog.Number(n, "AddMaxHP") + Skill(n, "MaxHP") + 4 * (ItemCatalog.Number(n, "AddDF") + Skill(n, "DF"));
         string arm = Best("RightHand", weapon, gear, n => (ItemCatalog.Number(n, "AddAT") + Skill(n, "AT")) * 4 + ItemCatalog.Number(n, "AddMaxHP") + Skill(n, "MaxHP"));
         foreach (string item in new[] { arm, Best("BodyType", null, gear, Armour), Best("Hat", null, gear, Armour) }.Where(i => i.Length > 0))
             worn[slot++] = new ItemStack { Name = item, Amount = 1 };
         s.Character.Bags[ViewId.Equipped] = worn;
         s.RefreshStats();
+    }
+
+    private SimFighter Stats(ClientSession s, string role)
+    {
         int attackMs = Context.Data.Rules.Combat.AttackMilliseconds.GetValueOrDefault(s.FightingSkill(), 700);
         return new SimFighter
         {
@@ -247,6 +258,7 @@ public sealed class InstanceBalanceTests
                 double total = 0;
                 foreach (int floor in instance.Floors)
                 {
+                    if (floor == InstanceDirectory.Vault) continue; // the pirates belong to a different copy
                     List<MonsterDefinition> all = data.Monsters.Values.Where(m => m.Scene == floor).OrderBy(m => m.Id).ToList();
                     // Everything that stands on the floor or rises from the rescue; summoned adds come with their boss.
                     List<MonsterDefinition> pulls = all.Where(m => m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey).ToList();

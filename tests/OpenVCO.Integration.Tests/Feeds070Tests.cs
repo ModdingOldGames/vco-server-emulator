@@ -117,7 +117,7 @@ public sealed class Feeds070Tests
         Assert.Equal("Sea Rover", ClientSession.WorkRoutes[3]);
 
         // Route points come from the profession level (research-070 secB): a Sea Rover gets his 5th sea point at level 30.
-        OnServer(client, s => { SetSkill(s, "SKILL_SEABATTLE", 30); s.RefreshWorkProperties(); return 0; });
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 30); return 0; });
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("SeaPoints") == 5, Wait), "SeaPoints not 5");
         client.Command($"WorkUSKill {stunt.Key} 2");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("SeaPoints") == 3, Wait), "points not spent");
@@ -137,19 +137,21 @@ public sealed class Feeds070Tests
         using GameClient client = await JoinAsync("feedpet");
         int pet = OnServer(client, s =>
         {
-            s.ShowPetMenu(0);
-            s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_BUMP", Level = 1 });
+            // a tamed Red Fox that knows Frenzy (docs/pets.md): the pet bar's slots hold pet skills while it is out
+            PetRecord fox = s.GivePet("IDName_Pet0030")!;
+            fox.Skills["1*Pet_A"] = "1*Pet_A";
+            s.SummonPet(fox);
             s.OpenPetWindow();
             return s.PetObjectId;
         });
         Assert.True(await GetAsync(client, m => m.Text == "scPetShow" && m.ObjectId == pet), "no scPetShow");
         Assert.True(await client.PumpUntilAsync(() => client.World.Find(pet)?.Int("AutoSkillLock") == 15, Wait), "pet AutoSkillLock");
-        client.Command("csAddAutoSkill US_BUMP 2");
+        client.Command("csAddAutoSkill 1*Pet_A 2");
         Assert.True(await GetAsync(client, "scSkillSet 1"), "no confirmation");
-        Assert.True(await GetAsync(client, "scSkillUpdate ,,US_BUMP,"), "no slot update");
-        Assert.True(await client.PumpUntilAsync(() => client.World.Find(pet)?.Text("AutoSkillList") == ",,US_BUMP,", Wait), "pet AutoSkillList");
+        Assert.True(await GetAsync(client, "scSkillUpdate ,,1*Pet_A,"), "no slot update");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Find(pet)?.Text("AutoSkillList") == ",,1*Pet_A,", Wait), "pet AutoSkillList");
         Forget(client);
-        client.Command("csAddAutoSkill US_BUMP 4");
+        client.Command("csAddAutoSkill 1*Pet_A 4");
         Assert.True(await GetAsync(client, "scSkillSet 0"), "slot 4 not refused");
         client.Command("PetCmd Pet_Defend");
         Assert.True(await client.PumpUntilAsync(() => client.World.Find(pet)?.Int("dictate") == ClientSession.PetDictateDefend, Wait), "dictate");
@@ -376,7 +378,7 @@ public sealed class Feeds070Tests
     {
         using GameClient client = await JoinAsync("feedquiz");
         // The quiz is for captains of level 20 and above (research-070 secF #4).
-        OnServer(client, s => { SetSkill(s, "SKILL_SEABATTLE", 20); return 0; });
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 20); return 0; });
         client.Command("csShowSailorBarWnd 1 0");
         Assert.True(await GetAsync(client, "scOpenQuizMatch 0"), "no difficulty screen");
         client.Command("csShowSailorBarWnd 0 1");

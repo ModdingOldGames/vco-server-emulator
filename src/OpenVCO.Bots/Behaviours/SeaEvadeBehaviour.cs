@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using OpenVCO.Client;
 using OpenVCO.Client.World;
+using OpenVCO.Bots.Knowledge;
 
 namespace OpenVCO.Bots.Behaviours
 {
@@ -25,14 +26,16 @@ namespace OpenVCO.Bots.Behaviours
             return Threat(c, Danger) != null ? 0.97 : 0;
         }
 
-        /// <summary>The nearest NPC ship within range that is too strong for the bot now.</summary>
+        /// <summary>The nearest NPC ship within range that is too strong for the bot now, or a navy ship (patrol, frigate) while
+        /// the bot has notoriety: they hunt notorious captains (server SeaWorld.Traffic).</summary>
         private static Entity? Threat(BotContext c, float within)
         {
             int level = Math.Max(1, c.See.SkillLevel("SKILL_SEABATTLE"));
             bool weak = c.See.ShipHullRatio < 0.45;
+            bool wanted = c.Self.Int("Notoriety") > 0;
             return c.See.SeaNpcs
                 .Where(s => s.Int("Dead") == 0 && c.See.DistanceTo(s) < within)
-                .Where(s => weak || s.Int("Level") > level + 15)
+                .Where(s => weak || s.Int("Level") > level + 15 || wanted && TrafficShips.RoleOf(s.Name) == TrafficShips.Role.Navy)
                 .OrderBy(c.See.DistanceTo)
                 .FirstOrDefault();
         }

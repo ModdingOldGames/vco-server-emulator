@@ -25,17 +25,35 @@ public sealed class SkillRules
     public int StuntPrice { get; set; } = 300;
     public int TitlePrice { get; set; } = 500;
     /// <summary>Skill title milestones (research sec3_skills_and_promotions, StrategyWiki "Skills", uniform across the 17
-    /// skills): skill level -> silver fee and the reputation the title brings. The server keeps one title per skill, applied
-    /// for at the first milestone; the higher milestones' title names are not reliable in the research table.</summary>
+    /// skills): skill level -> silver fee and the reputation the title brings. Each milestone has its own title per skill
+    /// (Data/SkillTitles.cs, the 0.70 client's title strings), applied for in order at the Skill Tutor's Title tab.</summary>
     public SortedDictionary<int, int> TitleFees { get; set; } = new() { [11] = 3500, [31] = 60000, [51] = 280000, [71] = 840000, [91] = 1800500 };
     public SortedDictionary<int, int> TitleReputation { get; set; } = new() { [11] = 35, [31] = 600, [51] = 2800, [71] = 8400, [91] = 18000 };
-    public int DemotePoints { get; set; } = 500;
-    public int ForgetStuntPoints { get; set; } = 300;
+    /// <summary>Demoting a phase-2 skill back to Level 31: 0.70 formatstring.ini [LetheSkill] "it will cost you 90 item mall
+    /// points" [client].</summary>
+    public int DemotePoints { get; set; } = 90;
+    /// <summary>Effacing a stunt (its points become free again): 0.70 formatstring.ini [LetheUSkill] "To efface [X] stunt costs
+    /// 90 item mall points" [client].</summary>
+    public int ForgetStuntPoints { get; set; } = 90;
     /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience (tristansguide: ~1.6x [high]).</summary>
     public int BareHandedSharePercent { get; set; } = 160;
     public int CombatExperiencePerDamage { get; set; } = 10;
     public int VoyageExperience { get; set; } = 500;
     public int VoyageExperienceSeconds { get; set; } = 10;
+    // Index 0 = tier 1. Rates, interpolation and era caveats are in docs/ship-experience.md.
+    public List<int> VoyageByTier { get; set; } = [1030, 2316, 3712, 5108, 6506, 7706, 8905, 10105, 11304, 12504];
+    public List<int> AdventureVoyageByTier { get; set; } = [3090, 6950, 11134, 15326, 19518, 23118, 26715, 30315, 33912, 37512];
+
+    public (int Voyage, int Maneuver) SailingTick(ShipDefinition? ship)
+    {
+        if (ship == null || ship.Tier <= 0) return (VoyageExperience, ManeuverExperience);
+        var rates = ship.Kind == ShipRebuildRules.Adventure ? AdventureVoyageByTier : VoyageByTier;
+        int tier = Math.Min(ship.Tier, rates.Count);
+        if (tier == 0) return (VoyageExperience, ManeuverExperience);
+        // Estimated passive ship training. The adventure bonus is documented for the captain only.
+        return (rates[tier - 1], ManeuverExperience * tier);
+    }
+
     public int SeaBattleExperiencePerDamage { get; set; } = 5;
     public int EloquenceExperiencePerProfit { get; set; } = 10;
     public int MedicineExperiencePerPoint { get; set; } = 5;
@@ -244,7 +262,11 @@ public sealed class EconomyRules
     public int SharedStorageSlots { get; set; } = 120;
     /// <summary>Load the shared storage holds (0 = no limit).</summary>
     public int SharedStorageLoad { get; set; } = 50000;
+    /// <summary>The trader's discount for an eloquent captain (0.70: numtostring.ini [DlgBuyBale] 7 "10% Discount").</summary>
     public int TradeDiscountPercent { get; set; } = 10;
+    /// <summary>[OpenVCO] Discount per trade good (item key -&gt; percent) instead of TradeDiscountPercent; empty by default,
+    /// as 0.70 only knows 10 %.</summary>
+    public Dictionary<string, int> TradeDiscountByGood { get; set; } = new(StringComparer.Ordinal);
     public int TradeBonusPercent { get; set; } = 10;
     public int TradeTaxPercent { get; set; } = 1;
     public int TradePriceCapFactor { get; set; } = 20;
@@ -273,18 +295,6 @@ public sealed class GuildRules
 /// and 1 loyalty every 30 minutes; at 0-49 it loses 1 health and 1 loyalty every 5 minutes; at 0 loyalty it runs away for good;
 /// a summoned pet gives +50% land combat experience (17173, Nov 2007).
 /// </summary>
-public sealed class PetRules
-{
-    public int SatiationPerMinute { get; set; } = 1;
-    public int SatiationOnDismiss { get; set; } = 1;
-    public int FullFrom { get; set; } = 70;
-    public int HungryBelow { get; set; } = 50;
-    public int FullGainMinutes { get; set; } = 30;
-    public int HungryLossMinutes { get; set; } = 5;
-    public int DeathLoyaltyLoss { get; set; } = 12;
-    public int ExperienceBonusPercent { get; set; } = 50;
-}
-
 public sealed class GameRules
 {
     public SkillRules Skills { get; set; } = new();
@@ -296,7 +306,8 @@ public sealed class GameRules
     public GuildRules Guild { get; set; } = new();
     public PvpRules Pvp { get; set; } = new();
     public SiegeRules Siege { get; set; } = new();
-    public PetRules Pets { get; set; } = new();
+    /// <summary>The vocation (profession) level and its experience (docs/systems-070.md "Vocation level").</summary>
+    public VocationRules Vocation { get; set; } = new();
     public Dictionary<int, string> CityNames { get; set; } = [];
     /// <summary>Where the values come from ("Section.Field" -> source and confidence); informational.</summary>
     public Dictionary<string, string> Sources { get; set; } = [];

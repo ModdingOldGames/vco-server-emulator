@@ -73,8 +73,8 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// The "Search" action (and the "Gather" alias): in a district with the skill and its tool, roll for the best
-    /// material the skill level allows. False when no node is in reach (the caller falls back to plain searching).
+    /// The "Search" action (and the "Gather" alias): in a district with the skill and its tool, roll for a local
+    /// material before testing the worker's skill. False when no node is in reach (the caller falls back to plain searching).
     /// </summary>
     public bool TryGather()
     {
@@ -92,7 +92,6 @@ public sealed partial class ClientSession
     {
         GatheringRules rules = Gameplay.Gathering;
         int level = SkillLevel(node.Skill);
-        string skillName = Context.Data.Strings.GetValueOrDefault(node.Skill, node.Skill);
         if (CannotGather(node) is { } why)
         {
             SystemMessage(why);
@@ -100,8 +99,13 @@ public sealed partial class ClientSession
         }
         ItemStack? tool = node.Tools.Count > 0 ? WornTool(node) : null;
         long now = Environment.TickCount64;
-        if (now < _nextGatherAt) return;
-        _nextGatherAt = now + rules.CooldownMilliseconds;
+        // A recast before the deadline can redeploy the net, never spend SP or roll early.
+        if (now < _nextGatherAt)
+        {
+            if (AtSea && node.Skill == "SKILL_HALIEUTICS" && Sp >= rules.SpCost) ShowFishingNet();
+            return;
+        }
+        _nextGatherAt = now + rules.Interval(node.Skill);
         if (Sp < rules.SpCost)
         {
             SystemMessage("You are too tired to work. Rest a little.");
@@ -115,39 +119,29 @@ public sealed partial class ClientSession
         if (AtSea && node.Skill == "SKILL_HALIEUTICS") ShowFishingNet();
 
         List<NodeYield> yields = node.Skill == PlantingSkill ? WildSeedYields(node, spot) : node.Yields;
-        List<NodeYield> reachable = yields.Where(y => level >= 1 + (y.Level - 1) * rules.LevelsPerMaterialLevel).ToList();
-        if (reachable.Count == 0)
-        {
-            SystemMessage($"Your {skillName} is too low for anything here.");
-            return;
-        }
-        // Ore Study / Lumber Study open the material levels: a level-L ore or log needs the study at L (ProfessionStunts).
+        if (yields.Count == 0) return;
+        int cap = tool != null && ToolLevelCap(tool.Name) is > 0 and int max ? max : int.MaxValue;
         int study = GatherStudyLevel(node.Skill);
-        if (study < int.MaxValue)
+        NodeYield yield;
+        if (node.Skill == PlantingSkill)
         {
-            List<NodeYield> studied = reachable.Where(y => y.Level <= study).ToList();
-            if (studied.Count == 0)
+            var seeds = yields.Where(y => rules.CanCollect(y.Level, level, study, cap)).ToList();
+            if (seeds.Count == 0) { SystemMessage("Your planting level or hoe is too low for these seeds."); return; }
+            var best = seeds.MaxBy(y => y.Level)!;
+            yield = CombatRules.Chance(25) ? seeds.Where(y => y.Level < best.Level).MaxBy(y => y.Level) ?? best : best;
+        }
+        else
+        {
+            yield = GatheringRules.Sample(yields, Random.Shared.NextDouble());
+            if (!rules.CanCollect(yield.Level, level, study, cap))
             {
-                string stunt = StudyStunt(node.Skill)!;
-                SystemMessage($"Your {Context.Data.Strings.GetValueOrDefault(stunt, stunt)} is too low for anything here: a Skill Tutor raises it.");
+                SystemMessage("Your collection level is too low, and you are unable to collect advanced resources.", SystemMessageKind.Prompt);
                 return;
             }
-            reachable = studied;
         }
-        int cap = tool != null ? ToolLevelCap(tool.Name) : 0;
-        if (cap > 0) reachable = reachable.Where(y => y.Level <= cap).ToList();
-        if (reachable.Count == 0)
+        if (!CombatRules.Chance(rules.Chance(level, yield.Level)))
         {
-            SystemMessage($"Your {ItemLabel(tool!.Name)} is too poor for anything here: a better tool is needed.");
-            return;
-        }
-        int best = reachable.Max(y => y.Level);
-        int chance = Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - 1 - (best - 1) * rules.LevelsPerMaterialLevel));
-        // Mostly the best material the skill allows, sometimes one level lower.
-        NodeYield yield = reachable.Any(y => y.Level < best) && CombatRules.Chance(25) ? reachable.Where(y => y.Level < best).MaxBy(y => y.Level)! : reachable.First(y => y.Level == best);
-        if (!CombatRules.Chance(chance))
-        {
-            SystemMessage("You found nothing this time.");
+            SystemMessage(node.Skill == PlantingSkill ? "You found nothing this time." : "Collection Failed", SystemMessageKind.Prompt);
             GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level) / 4);
             return;
         }
@@ -157,6 +151,8 @@ public sealed partial class ClientSession
             return;
         }
         AnnounceGain(yield.Item, 1);
+        if (AtSea && node.Skill == "SKILL_HALIEUTICS") NetShell();
+        if (node.Skill != PlantingSkill) RecordFieldwork(node.Scene, node.Skill);
         OnEventGathered();
         GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level));
         RefreshLoad();

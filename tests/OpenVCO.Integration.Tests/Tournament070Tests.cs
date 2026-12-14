@@ -111,6 +111,7 @@ public sealed class Tournament070Tests
             foreach (GameClient player in new[] { a, b, c })
             {
                 Research070Helpers.SetSkill(Context, Session(player), "SKILL_SWORD", 100);
+                Research070Helpers.SetVocation(Context, Session(player), 100);
                 Session(player).SetMoney(Session(player).Money + 5_000_000);
             }
         }

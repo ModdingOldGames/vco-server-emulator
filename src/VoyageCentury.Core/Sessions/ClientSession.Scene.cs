@@ -60,6 +60,8 @@ public sealed partial class ClientSession
         }
         EnsureInventory();
         MigrateSkills();
+        // records from before the vocation system count their vocation experience from their skills (once)
+        EnsureVocation();
 
         Hp = MaxHp = 100;
         Sp = MaxSp = 100;
@@ -152,7 +154,7 @@ public sealed partial class ClientSession
         int scene = character.Scene != 0 && !legacyScene && Context.Data.Scenes.Exists(character.Scene) ? character.Scene : WorldSettings.StartScene;
         // Instance copies, arena matches and colonies do not outlive a session: come back at the instance's entry.
         if (InstanceDirectory.Of(Context).LoginScene(scene) is int entry) scene = entry;
-        else if (scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
+        else if (scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704 || Sea.IsBattlefieldHost(scene)) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
         Vector3? position = character.Position is { Length: 3 } saved && scene == character.Scene
             ? new Vector3(saved[0], saved[1], saved[2])
             : null;
@@ -219,6 +221,11 @@ public sealed partial class ClientSession
         CloseShipyard();
         CloseFleetViews();
         ForgetSelection();
+        RecallDiscoveryParty("Your sailors abandon the search and return.");
+        var followers = !IsBot && InWorld && Team is { } team && team.Leader == this && (!AtSea || team.OceanMode == 0)
+            ? team.Members.Where(m => m.IsBot && !m.PartyHold && m.Hp > 0 && !m.SeaSunk && m.AutoAttackTarget == 0 && InPartyRange(m, AtSea ? 100 : 35)).ToArray()
+            : Array.Empty<ClientSession>();
+        _partyFocus = 0;
         if (InWorld) Sea.OnSceneChange(this, scene);
         int previousScene = Scene;
         ResetSceneState();
@@ -247,7 +254,7 @@ public sealed partial class ClientSession
 
         BreakHelm();
         ClearRoute();
-        Mover = new Mover(at.X, at.Z, AtSea ? ShipSpeed : LandRunSpeed, 0, AtSea ? ShipTurnRate : 0);
+        Mover = new Mover(at.X, at.Z, AtSea ? ShipSpeed : LandRunSpeed, 0, AtSea ? SteeringTurnRate : 0);
         Height = at.Y;
         GroundAt(at.X, at.Z, at.Y); // starts loading the scene's collision for the hit effects' attacker height
 
@@ -296,13 +303,27 @@ public sealed partial class ClientSession
         OnSceneVisited(scene);
         CheckGuards(scene);
         SendBuffs();
+        foreach (var follower in followers)
+            if (follower.Scene != Scene || follower.Copy != Copy || follower.AtSea != AtSea)
+                Population.BotPopulation.PlaceNear(follower, this);
     }
 
     /// <summary>Running speed on land with buffs: a "point" of movement speed is 0.1 unit/s [server reading of the text].</summary>
     public float LandRunSpeed => MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
 
-    public float ShipSpeed => Starving && AtSea ? Sea.Data.Rules.MinimumSpeed : CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed, ActiveShipType.Triangular + ActiveShipType.Square + BuffEffect("SailPower"),
-        EffectiveSail, ShipSail, FleetSailMax, Character.Sailors, FleetSailorsMax, ShipLoad, ShipLoadMax, SeaStanceSpeedFactor);
+    public float ShipSpeed
+    {
+        get
+        {
+            float speed = Starving && AtSea ? Sea.Data.Rules.MinimumSpeed
+                : CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed,
+                    ActiveShipType.Triangular + ActiveShipType.Square + BuffEffect("SailPower"),
+                    EffectiveSail, ShipSail, FleetSailMax, Character.Sailors, FleetSailorsMax, ShipLoad, ShipLoadMax, SeaStanceSpeedFactor);
+            return OnOcean ? WorldSettings.WorldMapCoordinateSpeed(speed) : speed;
+        }
+    }
+
+    private int SteeringTurnRate => OnOcean ? 0 : ShipTurnRate;
 
     public int ShipTurnRate => CombatRules.TurnRate(Sea.Data.Rules, ActiveShipType.Turning, ShipHull, ShipHullMax);
 
@@ -315,6 +336,8 @@ public sealed partial class ClientSession
         CancelTradeAndStall();
         LeaveSeaCombat();
         ToOthers(ScenePackets.RemoveObject(ObjectId), $"(player {Name} leaves)");
+        if (ActivePet != null) ToOthers(ScenePackets.RemoveObject(PetObjectId), "(pet leaves)");
+        InterruptCapture("The capture failed.");
         Context.World.Remove(this);
     }
 
@@ -397,6 +420,7 @@ public sealed partial class ClientSession
             stance, Mover.HeadingNow(), Mover.Heading, Mover.Turn), $"(player {Name} position)");
         other.Send(ScenePackets.ShowObject(ObjectId), $"(player {Name} visible)");
         if (AtSea) other.Send(ScenePackets.ObjectProperties(ObjectId, ShipRigging()), $"(ship of {Name} rigging)");
+        else ShowPetTo(other);
     }
 
     /// <summary>Open ocean (scene group 1000): the beta has separate ocean classes for ships there (object kinds 0x68-0x6a).</summary>
@@ -434,8 +458,9 @@ public sealed partial class ClientSession
         int action = AtSea ? 0 : walking ? ProtocolConstants.WalkAction : ProtocolConstants.RunAction;
         int course = Mover.Heading;
         int previous = Mover.HeadingNow();
-        Mover.TurnRate = AtSea ? ShipTurnRate : 0;
+        Mover.TurnRate = AtSea ? SteeringTurnRate : 0;
         (float fromX, float fromZ) = Mover.MoveTo(x, z);
+        if (OnOcean) previous = Mover.Heading;
         if (!automatic && OnCourseChanged(course, Mover.Heading)) speed = ShipSpeed;
         Mover.Speed = speed;
         Log.Debug(Tag, $"MOVE ({fromX:F1}, {fromZ:F1}) -> ({x:F1}, {z:F1})");
@@ -474,6 +499,7 @@ public sealed partial class ClientSession
     public void StopAt(float x, float z)
     {
         if (Mover == null) return;
+        if (OnOcean) _linkSerial++;
         (float nowX, float nowZ) = Mover.Now();
         float dx = x - nowX;
         float dz = z - nowZ;
@@ -546,8 +572,9 @@ public sealed partial class ClientSession
         float destinationZ = Mover.DestinationZ;
         float speed = ShipSpeed;
         int previous = Mover.HeadingNow();
-        Mover.TurnRate = ShipTurnRate;
+        Mover.TurnRate = SteeringTurnRate;
         (float x, float z) = Mover.MoveTo(destinationX, destinationZ);
+        if (OnOcean) previous = Mover.Heading;
         Mover.Speed = speed;
         int heading = Mover.Heading;
         int turn = Mover.Turn;

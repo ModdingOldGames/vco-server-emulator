@@ -233,11 +233,11 @@ properties are unsigned on the wire; the server writes negative values as their 
   only swings the bow towards the direction of travel at |turn| tenths of a degree per second (to the end heading in the
   last 0.3 units). It has no acceleration and no arcs, and a leg at an angle to the bow is sailed sideways. Ships heel by
   the sign of turn: up to 0.15 rad, outward of the turn, 0.1 rad/s to build and 0.2 rad/s to right.
-- So the server sails ship manoeuvres itself (`ShipManeuver`, config `World.ShipManoeuvres`, GM `/helm arcs|straight`)
+- Offshore the server sails ship manoeuvres itself (`ShipManeuver`, config `World.ShipManoeuvres`, GM `/helm arcs|straight`)
   and sends them as chains of short 0x2a chords: the bow swings at the ship's rate (ships.json Turning x
-  Rules.TurnRatePerPoint, worse with hull damage; NPCs SeaCombat.Ai.TurnRate; x `World.OceanTurnScale` (6) on the world
-  map, which is drawn at ~1/22 of the port scale), the ship always moves along the bow (radius = speed / rate), corners of
-  an A* route are taken as arcs that start before the corner, a goal inside the turning circle is taken at steerage way
+  Rules.TurnRatePerPoint, worse with hull damage; NPCs SeaCombat.Ai.TurnRate), the ship always moves along the bow
+  (radius = speed / rate), corners of an A* route are taken as arcs that start before the corner, a goal inside the
+  turning circle is taken at steerage way
   (25 % of the speed). Handling follows the engine's ship rules (docs/sea-and-sky.md "Ship inertia"): speed and rate of
   turn are two axes with inertia, each approaching its order exponentially (95 % of the way in
   `World.ShipAccelerationSeconds` (4) / `World.ShipTurnAccelerationSeconds` (1.2), dying away in
@@ -252,6 +252,8 @@ properties are unsigned on the wire; the server writes negative values as their 
   chords; the server's dead reckoning (`Mover`) is the same chain, so arrival, sea exits, link reach, collision and
   combat use the drawn track. Every chord is checked against the sea mask (line of sight); a plan that leaves it is
   retried with 2x and 4x the rate (tighter circles) and else sailed as the old straight legs.
+- On the world map, all ships sail straight legs with immediate heading changes. The shared conversion from normal
+  cruise to map units per second uses `World.WorldMapPlayerSpeedPercent` and `WorldMapSpeed`.
 
 ### Fishing net on the ship (`S/FishNet`, OpenVCO addition)
 
@@ -306,7 +308,7 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `DoAction` | `<actionName>` | Play emote/action by name (window/Action.ini names: `wave_1`, `salute`, ...) | impl: name -> ActGroup.ini [0] animation (`wave_1` -> `wave0_1`) -> code -> [prior] index, broadcast as 0x11 | handled |
 | `AskSit` | — | Toggle sit/stand (land only) | absent | handled |
 | `SetVisitedSea` | — | Mark ocean as visited | absent | handled |
-| `LeaveGroup` | — | Leave battle/coast via the "leave" button; 0.70: dlgExitOffing "Go to the Open Sea" (btnHighSea) [RE] | impl: in an offshore scene, with the ship inside one of its exits, takes the exit to the high seas (`ClientSession.TakeShortWay`); elsewhere stub (`CanLeaveGroup 0`, "nothing to leave") | handled (leave prologue battle / coast) |
+| `LeaveGroup` | — | Leave battle/coast via the "leave" button; 0.70: dlgExitOffing "Go to the Open Sea" (btnHighSea) [RE] | impl: in an offshore scene (from anywhere: the HUD Leave button, or the dlgExitOffing window) takes the exit to the high seas (`ClientSession.TakeShortWay`; refused with the reason while attacked within 30 s, in a boarding fight or in prison); elsewhere stub (`CanLeaveGroup 0`, "nothing to leave") | handled (leave prologue battle / coast) |
 | `GoPort` | — | 0.70 dlgExitOffing "Go to the Dock" (btnDock) [RE] | impl: in an offshore scene, with the ship inside one of its exits, takes the exit to the port's dock | absent |
 | `Search` | — | Search/gather resources at spot | impl (stub: emote + "find nothing") **[0x10-only]** | handled (`search_resources`); also `/gather`, `/recolectar` |
 | `#<path>` | binary waypoint list after `#` | Native path movement (not a word command) | followed, validated against the land mask | handled (`read_native_movement` → `move_to`) |
@@ -479,8 +481,15 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 |---|---|---|---|---|
 | `ChangePetName` | `<name>` | Rename pet | impl | handled |
 | `PetCmd` | `<order>` (`Pet_Attack`, `Pet_Follow`, ...) | Command pet | impl | handled |
-| `PetSkill` | `<x>` | Pet skill | impl (message: the 1.21 client has no pet skill table) | handled (stub msg) |
-| `PetCmd Pet_Feed` | — | Feed the pet meat or fish from the bag (server word) | impl **[0x10-only]** | absent |
+| `PetSkill` | `<key> [player]` | Use a learned pet skill (Sense takes a player name) | impl (docs/pets.md) | handled (stub msg) |
+| `PetCmd Pet_Feed` / `Pet_Defend` / `Pet_Stop` / `Pet_Info` / `Pet_Dismiss` | — | server words: feed from the bag, defend mode, stay, window data, recall | impl **[0x10-only]** | absent |
+| `UseTo` | `<view> <index>` + 0x10 target | use an item on an object: capture food on a tamable animal, food/medicine on the own pet | impl | absent |
+| `UseToBoxItem` | `<view> <index> <view> <index>` | use an item on an item (a kit on a whistle) | impl | absent |
+| `csForgetPetSkill` | `<key>` | forget a pet skill | impl | absent |
+| `PetUnequip` / `PetBagPut` / `PetBagTake` | `<cell>` / `<bag slot>` / `<pet slot>` | pet gear and pet bag (server words) | impl | absent |
+| `PetRecover` | `<feed> <health> <hp>` | dlgPetRecover thresholds (server word) | impl | absent |
+| `PetWindow` | — | open dlgPet and send the roster even when empty | impl | absent |
+| `PetRoster` | `list [id/land/sea]`, `add <bag slot> [key]` or `<action> <id> [arguments]` | OpenVCO roster. Actions include call, take, rename, recover, use, order, skill, forget, off, put and get. | impl | absent |
 
 ### PvP and exploration (server-defined words; the beta's own UI words for these are not established)
 
@@ -594,7 +603,7 @@ Paths: C# files are under `vco-server-emulator/src/VoyageCentury.Core/` (`Sessio
 | `CloseMenu` | `CloseMenu` | Close NPC menu/window | C#: `ClientSession.CloseMenu` (another NPC talked to, Goodbye, and before every 0x04 LeaveScene, with the shop/warehouse/shipyard views deleted). C++: `game/bank.cpp`, `game/dialogue.cpp`, `game/skill_tutor.cpp` |
 | `freeze` | `freeze <a> <b> <time>` | Freeze (meaning of a/b not established) | C#: `UiPackets.Freeze` defined only. C++: none |
 | `_freeze` | `_freeze <a> <b>` | Unfreeze | C#: `UiPackets.Unfreeze` defined only. C++: none |
-| `CanLeaveGroup` | `CanLeaveGroup <state>` (-1 disabled, 0 hidden, 1 scene, 2 collecting field) | Show/hide the "leave" button | C#: `Commands/Commands/SessionCommands.cs` (LeaveGroup → 0). C++: `game/travel.cpp` `refresh_exit` (0/1) |
+| `CanLeaveGroup` | `CanLeaveGroup <state>` (-1 disabled, 0 hidden, 1 scene, 2 collecting field) | Show/hide the "leave" button (0.70 control Other_00000546, draws 547/548, greyed 549) | C#: `ClientSession.OffshoreDock` (offshore scenes: 1, -1 while leaving is refused, 0 elsewhere; once per change and again in each scene), `Commands/Commands/SessionCommands.cs` (LeaveGroup → 0). Client: HudScreen btnLeaveGroup. C++: `game/travel.cpp` `refresh_exit` (0/1) |
 | `ShowShortWay` / `HideShortWay` | no arguments | 0.70: open / close dlgExitOffing ("Please choose": Go to the Dock → `GoPort`, Go to the Open Sea → `LeaveGroup`) [RE UILogic_Main dlgExitOffing.cpp] | C#: `ClientSession.SeaExits` (sent while a player's ship is inside an exit of an offshore scene; when the 0.70 server sent it is not recorded [estimate]). Client: ExitOffingPanel |
 
 ### Session / social
@@ -673,7 +682,8 @@ client never sends them. C#: `MarketCommands` (words), `MarketLedger.Script` (ch
 | Verb | Argument layout | Meaning | Emitted by |
 |---|---|---|---|
 | `BuyInfo` | `BuyInfo <view> <index> <price> <maxCount>` | Buy-quantity prompt after `Select` on a shop slot | C#: `ClientSession.Inventory.cs`, `ClientSession.Shipyard.cs`. C++: `game/inventory.cpp` |
-| `GoodsInfo` | `GoodsInfo <taxPercent> <price>...` (one per goods row, 0 = not allowed) | Trade-goods price marks (view 21) | C#: `ClientSession.Inventory.cs`. C++: `game/shops.cpp` |
+| `GoodsInfo` | `GoodsInfo <taxPercent> <price>...` (one per goods row, 0 = not allowed) | Trade-goods price marks (view 21): the goods' list price, the "Price" row (mark0-5); the "Buy Price" row is the shelf item's ShowPrice. Sent again after every purchase / sale at the market | C#: `ClientSession.Inventory.cs`. C++: `game/shops.cpp` |
+| `GoodsDiscount` | `GoodsDiscount <discount%>... / <saleBonus%>...` (one per goods slot, then one per cabin slot 1-6; 0 = none) | [OpenVCO] the green cell marks of the trade-goods window: "<n>% Discount" on a goods cell, numtostring.ini [DlgBuyBale] 8 on a cabin cell. The 0.70 client works them out itself (dlgBourse.c: 10 x Level < Eloquence + 5) | C#: `ClientSession.Inventory.cs` |
 | `BankMoneyInfo` | `BankMoneyInfo` | Refresh bank window (after the `BankMoney` property) | C#: none. C++: `game/bank.cpp` |
 | `MIRes` | `MIRes (<level> <amount> <name> <missing>)...` | Recipe materials (reply to `QMI`). **[RE]** UILogic_Main splits at plain spaces and puts the tokens verbatim into formatstring.ini `[compose_condition1]` `Need${0}Level${1}${2}(lack${3})` (`${0}` = amount, `${1}` = level, `${2}` = name, `${3}` = missing); no name lookup, so `<name>` is the material's display text with 0x03 for spaces (the C# server sends `\x03Linen`). | C#: `ClientSession.Crafting.cs`. C++: `game/crafting.cpp` |
 | `3DCO [f ...]` | object 1, second = target | **[RE]** DLandRole / DSeaRole (GameProj): names the combat/selected object (second object, looked up in the scene's object list); the **rest of the line** (`strtok(NULL, "")`) is a space-separated **function list** handed on with the selection event (InterFace_Main 0x453): 6 Force Attack, 7 Exchange, 8 Make Friends, 9 Make Team (UILogic_Main sets the Command window's function states from it; anything else is ignored). Without 6 the At Sea / On Land Force Attack icon stays disabled and left Ctrl shows no crosshair; with it the 0.70 client shows the red crosshair over the selected ship **[LIVE 2026-12-06]**. The client also remembers the object for `3DCS` and uses it as the target of Exchange / Make Team / Make Friends at 0x16 of 0x10 | C#: `ClientSession.SendSelection` (`ClientSession.Selection.cs`): monsters and NPC ships `6` (none when a siege rule forbids the attack); players `6` while `MayAttackPlayer` allows an attack, `7` unless either side keeps a stall or trades with somebody else, `8` unless already a friend, `9` unless he is in a team or ours is full / not ours to lead; NPCs and pets an empty `3DCO` (clears the states the last selection left; the NPC dialogue still opens, live 0.70); sent on the click (Interact), when an auto-attack starts and again every second while the selected player's list changes. See "Command window functions (0.70)" below |
@@ -701,10 +711,15 @@ client never sends them. C#: `MarketCommands` (words), `MarketLedger.Script` (ch
 | `ShowSkillTeacher` | `ShowSkillTeacher` | Open skill-tutor window | C#: `ClientSession.Skills.cs`. C++: `game/skill_tutor.cpp` (preceded by `CloseMenu`) |
 | `laSkill` | `laSkill( <key> <price>)*` (no space after the verb when the list is empty) | Learnable skills | C#: `ClientSession.Skills.cs`. C++: `game/skill_tutor.cpp` |
 | `laAdvSkill` | `laAdvSkill( <key> <cost>)*` | Promotable skills | same |
-| `laUSkill` | `laUSkill( <skill> <key> <level> <cost>)*` (≤ ~1000 chars) | Special skills | same |
-| `laTitle` | `laTitle( <key> <title> <price>)*` | Purchasable titles | same |
+| `laUSkill` | `laUSkill( <skill> <key> <level> <cost> <top level> <skill level for the next level>)*` (≤ ~1000 chars a packet; further packets `laUSkill+` append) | Special skills (Stunt tab) | same |
+| `laTitle` | `laTitle( <skill> <next title> <fee> <skill level>)*` (title a token: blanks as 0x03; `- 0 0` when the ladder is done) | Next title of each learned skill (Title tab; `Data/SkillTitles.cs`) | same |
 | `UpdateTaskState` | `UpdateTaskState <row> <amount>` | Quest progress notice | C#: `ClientSession.Quests.cs`. C++: `game/quests.cpp` |
 | `OpenPetWnd` | `OpenPetWnd`; object = pet object | Open pet window | C#: `ClientSession.Pets.cs`. C++: `game/pet_projection.cpp` |
+| `scPetRoster` | 0x08-separated capacity, selected ID, summoned ID and rows of `id,sea,photo,level,quality,name` | Roster snapshot, followed by selected pet details if present | C# `ClientSession.SendPetRoster` |
+| `scPetInfo` | fields split on 0x08: name, species, level, exp, next, hp, maxhp, satiation, health, loyalty, load, minutes, at, df, hit, dodge, 5 growths, state, bag slots, 3 recover thresholds, skills `key:name\|...`, gear `cell:item:photo\|...`, bag `slot:item:photo:amount\|...`, states, cooldowns, photo, pet ID, model, tier, sea flag, revealed flag | dlgPet data (server verb) | C#: `ClientSession.SendPetInfo` |
+| `scUseTarget` | `scUseTarget <view> <index> <photo>` | the item wants a target: cursor = item icon, the click sends `UseTo` (server verb) | C#: `ClientSession.PetTaming.cs` |
+| `scPetCatch` / `scPetCatchEnd` | `scPetCatch <seconds> <species>`; object = the animal | taming cast bar (server verbs) | same |
+| `scPetSense` | object = pet | ask the player name for Sense (server verb) | `ClientSession.PetSkills.cs` |
 
 ### Shipyard / fleet
 

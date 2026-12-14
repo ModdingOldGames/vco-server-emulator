@@ -50,6 +50,9 @@ public sealed class PopulationWorld
     public HashSet<string> ShopItems { get; } = [];
     /// <summary>Recipe ingredients no shop sells (loot and harvest): what the bots trade among themselves at the auction house.</summary>
     public HashSet<string> CraftMaterials { get; } = [];
+    /// <summary>What the gathering professions produce (ore, logs, smelted metal, timber, fish, plants): no NPC shop sells them
+    /// (OpenVCO design, docs/market-prices.md "Gatherables"), so gatherers list what they do not use at the auction house.</summary>
+    public HashSet<string> Gatherables { get; } = [];
     public List<ShipDefinition> Ships { get; } = [];
     public IReadOnlyList<SkillLesson> Lessons { get; private set; } = [];
     /// <summary>City spots (scene, x, z) by scene group: a Skill Tutor or any city NPC.</summary>
@@ -116,6 +119,7 @@ public sealed class PopulationWorld
                 foreach (string item in shelf)
                     sold.Add(item);
         world.ShopItems.UnionWith(sold);
+        world.Gatherables.UnionWith(Economy.MarketPricing.Gatherables(settings));
         world.CraftMaterials.UnionWith(world.Recipes.SelectMany(r => r.Ingredients).Select(i => i.Name).Where(i => !sold.Contains(i)));
         foreach (string item in sold)
         {

@@ -2470,8 +2470,761 @@
       "Confidence": "high (timers, routes, hull/sail/crew)"
     }
   ],
+  "BattlefieldRules": {
+    "_comment": "Sea Battlefields as instanced sea areas (SeaWorld.Battlefields, docs/sea-combat.md 4c). All numbers are [estimate] unless noted: no 2007-09 source gives counts or timers inside a battlefield.",
+    "Enabled": true,
+    "HostScene": 1900001,
+    "EntranceRadius": 3,
+    "Radius": 220,
+    "InnerShips": 3,
+    "MiddleShips": 3,
+    "OuterShips": 2,
+    "RespawnSeconds": 90,
+    "RespawnMaxSeconds": 180,
+    "CentreX": 2600,
+    "CentreZ": 1800,
+    "ArrivalDistance": 320,
+    "LeaveQuietSeconds": 30,
+    "EntryText": "Here is a beachhead of [{0}]. Be careful of battleship ambushes.",
+    "MarkerModel": 4000256
+  },
+  "Battlefields": [
+    {
+      "Key": "crete",
+      "Name": "Crete Battlefield",
+      "NameKey": "IDName00006069",
+      "Pirates": "Crete Pirates",
+      "InstanceName": "Cretan Pirates Instance",
+      "Prefix": "Crete",
+      "Map": 1000001,
+      "MarkX": -249.81,
+      "MarkZ": -219.81,
+      "Entrances": [
+        { "X": -249, "Z": -220, "Rank": 1 },
+        { "X": -262, "Z": -220, "Rank": 1 },
+        { "X": -246, "Z": -202, "Rank": 2 },
+        { "X": -263, "Z": -202, "Rank": 5 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "Crete Pirate Flagship",
+        "Rank": 4,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 3600,
+        "Source": "seacombat.json WorldSpawns crete-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 5400,
+      "Replaces": ["crete-rings", "crete-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000001.ini IDName00006069 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses); pirates' name: BBO chat log; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "corsica",
+      "Name": "Corsica Battlefield",
+      "NameKey": "IDName00006060",
+      "Pirates": "Corsica Pirates",
+      "Prefix": "Corsica",
+      "Map": 1000001,
+      "MarkX": 8.46,
+      "MarkZ": -354.43,
+      "Entrances": [
+        { "X": 21, "Z": -336, "Rank": 1 },
+        { "X": 22, "Z": -350, "Rank": 2 },
+        { "X": 8, "Z": -354, "Rank": 3 },
+        { "X": 9, "Z": -336, "Rank": 3 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "Corsica Pirate Flagship",
+        "Rank": 4,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 3600,
+        "Source": "seacombat.json WorldSpawns corsica-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["corsica-rings", "corsica-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000001.ini IDName00006060 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses); pirates' name: [estimate]; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "gibraltar",
+      "Name": "Gibraltar Battlefield",
+      "NameKey": "IDName00006102",
+      "Pirates": "Gibraltar Pirates",
+      "Prefix": "Gibraltar",
+      "Map": 1000001,
+      "MarkX": 257.28,
+      "MarkZ": -228.38,
+      "Entrances": [
+        { "X": 276, "Z": -223, "Rank": 3 },
+        { "X": 272, "Z": -231, "Rank": 4 },
+        { "X": 261, "Z": -219, "Rank": 5 },
+        { "X": 256, "Z": -228, "Rank": 6 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "Gibraltar Pirate Flagship",
+        "Rank": 6,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns gibraltar-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["gibraltar-rings", "gibraltar-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000001.ini IDName00006102 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses); pirates' name: [client] IDName00006092; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "northsea",
+      "Name": "North Sea Battlefield",
+      "NameKey": "IDName00006100",
+      "Pirates": "North Sea Pirates",
+      "Prefix": "North Sea",
+      "Map": 1000001,
+      "MarkX": 9.59,
+      "MarkZ": -681.92,
+      "Entrances": [
+        { "X": 23, "Z": -653, "Rank": 4 },
+        { "X": 7, "Z": -665, "Rank": 5 },
+        { "X": 23, "Z": -678, "Rank": 5 },
+        { "X": 9, "Z": -682, "Rank": 6 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "The North Sea Pirate Flagship",
+        "Rank": 7,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns northsea-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["northsea-rings", "northsea-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000001.ini IDName00006100 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses); pirates' name: [client] IDName00006101; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "cape",
+      "Name": "Cape of Good Hope Battlefield",
+      "NameKey": "IDName00006103",
+      "Pirates": "Cape of Good Hope Pirates",
+      "Prefix": "Cape of Good Hope",
+      "Map": 1000001,
+      "MarkX": -136.83,
+      "MarkZ": 946.59,
+      "Entrances": [
+        { "X": -138, "Z": 956, "Rank": 6 },
+        { "X": -127, "Z": 953, "Rank": 6 },
+        { "X": -136, "Z": 946, "Rank": 7 },
+        { "X": -128, "Z": 937, "Rank": 7 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "Cape of Good Hope Pirate Flagship",
+        "Rank": 8,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns cape-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["cape-rings", "cape-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000001.ini IDName00006103 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses), the two extra points ranked like their neighbours [estimate]; pirates' name: [estimate]; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "aden",
+      "Name": "Aden Bay Battlefield",
+      "NameKey": "IDName00006104",
+      "Pirates": "Aden Pirates",
+      "Prefix": "Aden Bay",
+      "Map": 1000003,
+      "MarkX": -552.59,
+      "MarkZ": 210.25,
+      "Entrances": [
+        { "X": -553, "Z": 209, "Rank": 5 },
+        { "X": -550, "Z": 221, "Rank": 5 },
+        { "X": -540, "Z": 201, "Rank": 6 },
+        { "X": -533, "Z": 210, "Rank": 6 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "The Gulf of Aden Pirate Flagship",
+        "Rank": 7,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns aden-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["aden-rings", "aden-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000003.ini IDName00006104 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses), the two extra points ranked like their neighbours [estimate]; pirates' name: [client] IDName00006105; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "southchinasea",
+      "Name": "South China Sea Battlefield",
+      "NameKey": "IDName00006106",
+      "Pirates": "South Seas Pirates",
+      "Prefix": "South Sea",
+      "Map": 1000003,
+      "MarkX": -1786.07,
+      "MarkZ": 190,
+      "Entrances": [
+        { "X": -1765, "Z": 194, "Rank": 6 },
+        { "X": -1772, "Z": 210, "Rank": 6 },
+        { "X": -1788, "Z": 202, "Rank": 7 },
+        { "X": -1786, "Z": 190, "Rank": 7 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "The South Sea Pirate Flagship",
+        "Rank": 8,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns nanyang-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["nanyang-rings", "nanyang-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000003.ini IDName00006106 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses), the two extra points ranked like their neighbours [estimate]; pirates' name: [client] IDName00006107; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "ryukyu",
+      "Name": "Ryukyu Battlefield",
+      "NameKey": "IDName00006108",
+      "Pirates": "Ryukyu Pirates",
+      "Prefix": "Ryukyu",
+      "Map": 1000003,
+      "MarkX": -1916.35,
+      "MarkZ": -125.22,
+      "Entrances": [
+        { "X": -1902, "Z": -102, "Rank": 8 },
+        { "X": -1871, "Z": -102, "Rank": 8 },
+        { "X": -1866, "Z": -137, "Rank": 9 },
+        { "X": -1917, "Z": -125, "Rank": 9 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "The Ryukyu Islands Pirate Flagship",
+        "Rank": 9,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns ryukyu-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["ryukyu-rings", "ryukyu-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv); name mark: 0.70 map2/1000003.ini IDName00006108 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses), the two extra points ranked like their neighbours [estimate]; pirates' name: [client] IDName00006099; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "blacksea",
+      "Name": "Black Sea Battlefield",
+      "NameKey": "IDName00006109",
+      "Pirates": "Black Sea Pirates",
+      "Prefix": "Black Sea",
+      "Map": 1000001,
+      "MarkX": -375.79,
+      "MarkZ": -377.3,
+      "Entrances": [
+        { "X": -355, "Z": -351, "Rank": 9 },
+        { "X": -375, "Z": -377, "Rank": 10 },
+        { "X": -336, "Z": -377, "Rank": 10 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "The Black Sea Pirate Flagship",
+        "Rank": 10,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns blacksea-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["blacksea-rings", "blacksea-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv; third point z read as -377); name mark: 0.70 map2/1000001.ini IDName00006109 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses); pirates' name: [estimate]; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    },
+    {
+      "Key": "baltic",
+      "Name": "Baltic Sea Battlefield",
+      "NameKey": "IDName00006110",
+      "Pirates": "Baltic Sea Pirates",
+      "Prefix": "Baltic Sea",
+      "Map": 1000001,
+      "MarkX": -144.97,
+      "MarkZ": -685.64,
+      "Entrances": [
+        { "X": -128, "Z": -670, "Rank": 9 },
+        { "X": -128, "Z": -683, "Rank": 9 },
+        { "X": -145, "Z": -685, "Rank": 10 },
+        { "X": -143, "Z": -689, "Rank": 10 }
+      ],
+      "Kind": "Armed",
+      "Flagship": {
+        "Name": "Baltic Sea Pirate Flagship",
+        "Rank": 10,
+        "Kind": "Armed",
+        "Loot": "flagship",
+        "RespawnSeconds": 5400,
+        "Source": "seacombat.json WorldSpawns baltic-flagship"
+      },
+      "FlagshipRespawnMaxSeconds": 7200,
+      "Replaces": ["baltic-rings", "baltic-flagship"],
+      "Source": "Entrances: player guide zone points (tristansguide cities-info, research-070/battlefield_guide_locations.csv; z read as negative, Stockholm lies at z -730); name mark: 0.70 map2/1000001.ini IDName00006110 [client]; ranks per entrance: the guide's ring bands (sec2_sea_npcs_and_bosses); pirates' name: [estimate]; instanced form: BBO 1.9 / 2004 closed-test notes (docs/research-battlefields-070.md)",
+      "Confidence": "entrances medium (guide), ranks medium, counts/timers estimate"
+    }
+  ],
+  "Traffic": {
+    "_comment": "Ambient NPC sea traffic on the world maps (SeaWorld.Traffic, docs/sea-combat.md 4d). Classes, lanes, day/night, hostility and amity rules: 17173 zt2/zt2-1 (Snail open-beta design notes 2004, Wayback) [high]; woniu 2j/xszd_8, hhcs_3, hhcs_9, hhcs_10, xszd_7 and IGG getting ac=157 aid=89/91/101 [high]; names: 0.70 namelist [client]; notoriety for attacking city fleets: 0.70 Suspend.ini Other_000010503 [client]; captain levels: woniu npc_0_1/0_3/0_4/0_5 (2008) [medium-high]; Tortuga tiers and Agate +5 amity: Tristan's guide [medium]. Counts, speeds, launch interval, models, importance = rank, cargo amounts and the drawing rate are [estimate].",
+    "Enabled": true,
+    "TickSeconds": 5,
+    "LaunchSeconds": 20,
+    "NearCaptainsRadius": 260,
+    "MaxPerMap": 30,
+    "NightFromHour": 18,
+    "NightUntilHour": 5,
+    "AmityFloor": -100,
+    "EnemyAmityTimes": 10,
+    "DrawingPercent": 15,
+    "PirateNation": "Caribbean Pirates",
+    "Source": "Nations: client prison names (namelist 5788-6034) + the alliance quests' amity rewards per city (research-070 igg-site/quests_found.csv, WikiHouse via extra_world_facts.csv) [medium]; Genoa (Merchant Alliance) and Hamburg (Holy Roman Empire) [estimate]",
+    "Nations": {
+      "Athens": "Greece",
+      "Istanbul": "Ottoman Empire",
+      "Alexander": "Ottoman Empire",
+      "Beirut": "Ottoman Empire",
+      "Algiers": "Ottoman Empire",
+      "Tripoli": "Tunisia",
+      "Venice": "Merchant Alliance",
+      "Genoa": "Merchant Alliance",
+      "Barcelona": "Spain",
+      "Seville": "Spain",
+      "Las Palmas": "Spain",
+      "Lisbon": "Portugal",
+      "Madeira": "Portugal",
+      "London": "England",
+      "Bordeaux": "France",
+      "Amsterdam": "Dutch Republic",
+      "Hamburg": "Holy Roman Empire",
+      "Oslo": "Norway",
+      "Stockholm": "Sweden",
+      "Nagasaki": "Japan",
+      "Edo": "Japan",
+      "Seoul": "Korea",
+      "Quanzhou": "Ming Empire",
+      "Zhigu": "Ming Empire"
+    },
+    "Classes": [
+      {
+        "Key": "trade",
+        "Role": "Trade",
+        "Kind": "Smuggling",
+        "Neighbours": 2,
+        "CountDay": 8,
+        "CountNight": 3,
+        "SpeedPercent": 100,
+        "Hostile": true,
+        "ChaseRadius": 0,
+        "CityFleet": false,
+        "Cargo": true,
+        "CargoPerRank": 1,
+        "Tiers": [
+          {
+            "Name": "Coral Trading Ship",
+            "NameKey": "IDName00005635",
+            "Rank": 3,
+            "Model": 2011001,
+            "Importance": 3,
+            "Weight": 1
+          },
+          {
+            "Name": "Jade Trading Ship",
+            "NameKey": "IDName00005636",
+            "Rank": 4,
+            "Model": 2011017,
+            "Importance": 4,
+            "Weight": 1
+          },
+          {
+            "Name": "Agate Trading Ship",
+            "NameKey": "IDName00005637",
+            "Rank": 5,
+            "Model": 2011019,
+            "Importance": 5,
+            "Weight": 1
+          }
+        ],
+        "Source": "Short-range trade ship 短程贸易船: leaves a national port by day with its port's goods, vanishes at the neighbouring port, 3 tiers (zt2 [high]); the three gem tiers Coral/Jade/Agate (namelist 5635-5637 [client], seen in BBO by the user) and chief mates of level 3/4/5 (woniu npc_0_3 [medium-high]); Agate ships outside Las Palmas (Tristan [medium]); models: the client's Light Double Mast Lateen / Light Freighter / Light Merchant Ship hulls [estimate]",
+        "Confidence": "behaviour high; tiers medium; counts/speed estimate"
+      },
+      {
+        "Key": "convoy",
+        "Role": "Convoy",
+        "Kind": "Armed",
+        "CountDay": 3,
+        "CountNight": 2,
+        "SpeedPercent": 90,
+        "Hostile": true,
+        "ChaseRadius": 0,
+        "CityFleet": false,
+        "Cargo": true,
+        "CargoPerRank": 2,
+        "Lanes": [
+          [
+            "Lisbon",
+            "Cape Town"
+          ],
+          [
+            "London",
+            "Cape Town"
+          ],
+          [
+            "Amsterdam",
+            "Cape Town"
+          ],
+          [
+            "Seville",
+            "Cape Town"
+          ],
+          [
+            "Quanzhou",
+            "Malacca"
+          ],
+          [
+            "Edo",
+            "Malacca"
+          ]
+        ],
+        "Tiers": [
+          {
+            "Name": "Pearl Armed Merchant Ship",
+            "NameKey": "IDName00005638",
+            "Rank": 6,
+            "Model": 2011006,
+            "Importance": 6,
+            "Weight": 3
+          },
+          {
+            "Name": "Diamond Armed Merchant Ship",
+            "NameKey": "IDName00005639",
+            "Rank": 10,
+            "Model": 2011013,
+            "Importance": 10,
+            "Weight": 1
+          }
+        ],
+        "Source": "Long-range trade ship 远程贸易船: shuttles between a trade centre and its nation's capital, 2 tiers (zt2 [high]); every nation's ocean convoys pass the Cape and Malacca, Pearl the easy prey, Diamond hard (woniu hhcs_9 / IGG aid=89 [high]); armed merchantmen attack hostile ships (zt2 [high]); armed merchant chief mates level 6-12 (woniu npc_0_4); which capitals sail to the Cape / Malacca [estimate]",
+        "Confidence": "behaviour high; lanes estimate"
+      },
+      {
+        "Key": "patrol",
+        "Role": "Patrol",
+        "Kind": "Armed",
+        "Neighbours": 2,
+        "CountDay": 5,
+        "CountNight": 2,
+        "SpeedPercent": 130,
+        "Hostile": true,
+        "ChaseRadius": 24,
+        "CityFleet": true,
+        "Cargo": false,
+        "Tiers": [
+          {
+            "Name": "Freedom Patroling Ship",
+            "NameKey": "IDName00005632",
+            "Rank": 6,
+            "Model": 2011002,
+            "Importance": 6,
+            "Weight": 3,
+            "Nations": [
+              "Greece",
+              "Ottoman Empire",
+              "Tunisia",
+              "Spain",
+              "Portugal",
+              "England",
+              "France",
+              "Dutch Republic",
+              "Holy Roman Empire",
+              "Norway",
+              "Sweden",
+              "Japan",
+              "Korea",
+              "Ming Empire"
+            ]
+          },
+          {
+            "Name": "Glory Cruiser",
+            "NameKey": "IDName00005755",
+            "Rank": 10,
+            "Model": 2011002,
+            "Importance": 10,
+            "Weight": 1,
+            "Nations": [
+              "Greece",
+              "Ottoman Empire",
+              "Tunisia",
+              "Spain",
+              "Portugal",
+              "England",
+              "France",
+              "Dutch Republic",
+              "Holy Roman Empire",
+              "Norway",
+              "Sweden",
+              "Japan",
+              "Korea",
+              "Ming Empire"
+            ]
+          },
+          {
+            "Name": "Chasten Patrolling Ship of 7-Sea Merchant Guild",
+            "NameKey": "IDName00005634",
+            "Rank": 10,
+            "Model": 2011002,
+            "Importance": 10,
+            "Weight": 1,
+            "Nations": [
+              "Merchant Alliance"
+            ]
+          }
+        ],
+        "Source": "Patrol ship 巡逻船: leaves a national port for the neighbouring port, carries nothing, fast, actively chases hostile NPCs and players on the open sea (zt2 [high]); much less active at night (zt2-1 [high]); patrol captains level 6 and 10 (woniu npc_0_5); names namelist 5632/5634/5755 [client]; the Merchant Alliance's Chasten ship and the night count [estimate]",
+        "Confidence": "behaviour high; names client; counts/speed estimate"
+      },
+      {
+        "Key": "escort",
+        "Role": "Escort",
+        "Kind": "Armed",
+        "Neighbours": 2,
+        "CountDay": 3,
+        "CountNight": 1,
+        "SpeedPercent": 110,
+        "Hostile": true,
+        "ChaseRadius": 0,
+        "CityFleet": true,
+        "Cargo": false,
+        "Tiers": [
+          {
+            "Name": "Glory Frigate",
+            "NameKey": "IDName00005633",
+            "Rank": 10,
+            "Model": 2011014,
+            "Importance": 10,
+            "Weight": 1
+          }
+        ],
+        "Source": "Escort frigate 护卫舰: leaves a national port for the neighbouring port, no cargo, engages hostile NPCs and players that come into firing range (zt2 [high]); frigate captain level 10 (woniu npc_0_5); Glory Frigates outside ports (research sec2 [unverified])",
+        "Confidence": "behaviour high; counts estimate"
+      },
+      {
+        "Key": "smuggler",
+        "Role": "Smuggler",
+        "Kind": "Smuggling",
+        "Neighbours": 2,
+        "CountDay": 0,
+        "CountNight": 6,
+        "SpeedPercent": 100,
+        "Hostile": false,
+        "CityFleet": false,
+        "Cargo": true,
+        "CargoPerRank": 1,
+        "SailCloth": 2920003,
+        "Bases": [
+          {
+            "Faction": "Crete Pirates",
+            "Prefix": "Crete",
+            "Map": 1000001,
+            "X": -249.8,
+            "Z": -219.8,
+            "MinRank": 1,
+            "MaxRank": 2,
+            "Source": "Crete pirate base (battlefield mark); ranks: Crete region"
+          },
+          {
+            "Faction": "Corsica Pirates",
+            "Prefix": "Corsica",
+            "Map": 1000001,
+            "X": 8.5,
+            "Z": -354.4,
+            "MinRank": 1,
+            "MaxRank": 3,
+            "Source": "Corsica pirate base (battlefield mark)"
+          },
+          {
+            "Faction": "Gibraltar Pirates",
+            "Prefix": "Gibraltar",
+            "Map": 1000001,
+            "X": 552,
+            "Z": -238,
+            "MinRank": 3,
+            "MaxRank": 6,
+            "Source": "Gibraltar Smuggler (552,-238), Tristan cities-info"
+          },
+          {
+            "Faction": "North Sea Pirates",
+            "Prefix": "North Sea",
+            "Map": 1000001,
+            "X": -16,
+            "Z": -640,
+            "MinRank": 4,
+            "MaxRank": 5,
+            "Source": "North Sea Smuggler (-16,-640), Tristan"
+          },
+          {
+            "Faction": "Cape of Good Hope Pirates",
+            "Prefix": "Cape of Good Hope",
+            "Map": 1000001,
+            "X": -141,
+            "Z": 945,
+            "MinRank": 6,
+            "MaxRank": 10,
+            "Source": "Cape Smuggler (-141,945), Tristan"
+          },
+          {
+            "Faction": "Aden Pirates",
+            "Prefix": "Aden Bay",
+            "Map": 1000003,
+            "X": -557,
+            "Z": 226,
+            "MinRank": 5,
+            "MaxRank": 6,
+            "Source": "Gulf of Aden Smuggler (-557,226), Tristan"
+          },
+          {
+            "Faction": "South Seas Pirates",
+            "Prefix": "South Sea",
+            "Map": 1000003,
+            "X": -1742,
+            "Z": 149,
+            "MinRank": 6,
+            "MaxRank": 7,
+            "Source": "Nanyang Smuggler (-1742,149), Tristan"
+          },
+          {
+            "Faction": "Ryukyu Pirates",
+            "Prefix": "Ryukyu",
+            "Map": 1000003,
+            "X": -1936,
+            "Z": -73,
+            "MinRank": 7,
+            "MaxRank": 10,
+            "Source": "Ryukyu Smuggler (-1936,-73), Tristan"
+          }
+        ],
+        "Source": "Smuggling ship 走私船: leaves a pirate faction's base at night for the neighbouring port with goods of the nearby cities, 10 tiers Peg Leg..Hades, 8 factions (zt2 [high]); not out by day (IGG ac=157 aid=101, woniu hhcs_3 [high]); 18:00-05:00 (Zephyrus forum [medium]); black sails (woniu hhcs_3 黑帆; client dye 2920003 Black sail); names 'Crete Peg Leg Smuggling Ship' (task.ini [client]); 0.70 night quests NewTask-13-814 / 32-846 [client]",
+        "Confidence": "behaviour high; counts estimate"
+      },
+      {
+        "Key": "caribbean",
+        "Role": "Convoy",
+        "Kind": "Armed",
+        "CountDay": 4,
+        "CountNight": 4,
+        "SpeedPercent": 90,
+        "Hostile": true,
+        "ChaseRadius": 0,
+        "CityFleet": false,
+        "Cargo": true,
+        "CargoPerRank": 2,
+        "Area": [
+          1353.7,
+          66.4,
+          90
+        ],
+        "AreaNation": "Spain",
+        "Tiers": [
+          {
+            "Name": "Pearl Armed Merchant Ship",
+            "NameKey": "IDName00005756",
+            "Rank": 6,
+            "Model": 2011006,
+            "Importance": 6,
+            "Weight": 2
+          },
+          {
+            "Name": "Ruby Level Armed Merchant ship",
+            "NameKey": "IDName_10004780",
+            "Rank": 7,
+            "Model": 2011006,
+            "Importance": 7,
+            "Weight": 2
+          },
+          {
+            "Name": "Sapphire Level Armed Merchant ship",
+            "NameKey": "IDName_10004781",
+            "Rank": 8,
+            "Model": 2011013,
+            "Importance": 8,
+            "Weight": 2
+          },
+          {
+            "Name": "Gold Level Armed Merchant ship",
+            "NameKey": "IDName_10004782",
+            "Rank": 9,
+            "Model": 2011013,
+            "Importance": 9,
+            "Weight": 2
+          },
+          {
+            "Name": "Diamond Armed Merchant Ship",
+            "NameKey": "IDName00005757",
+            "Rank": 10,
+            "Model": 2011013,
+            "Importance": 10,
+            "Weight": 1
+          },
+          {
+            "Name": "Darkdiamond Level Armed Merchant ship",
+            "NameKey": "IDName_10004783",
+            "Rank": 12,
+            "Model": 2011013,
+            "Importance": 12,
+            "Weight": 1
+          }
+        ],
+        "Source": "Spanish armed merchant ships around Tortuga (0.70 Tasks.ini [-61] [client]; BBO NewTask 378: 'Armed Merchant Ships that sail the seas in the vicinity of Tortuga'); Tortuga amity brackets Pearl/Ruby/Sapphire/Gold/Diamond/Darkdiamond (Tristan [medium]); levels 6..12 by the woniu armed-merchant mates and 'Gold L9 captains' (Tristan); area radius [estimate]",
+        "Confidence": "names client; tiers medium; area estimate"
+      },
+      {
+        "Key": "caribbean-patrol",
+        "Role": "Patrol",
+        "Kind": "Armed",
+        "CountDay": 1,
+        "CountNight": 1,
+        "SpeedPercent": 130,
+        "Hostile": true,
+        "ChaseRadius": 24,
+        "CityFleet": true,
+        "Cargo": false,
+        "Area": [
+          1353.7,
+          66.4,
+          90
+        ],
+        "AreaNation": "Spain",
+        "Tiers": [
+          {
+            "Name": "Arbitral Cruiser",
+            "NameKey": "IDName_10004786",
+            "Rank": 10,
+            "Model": 2011002,
+            "Importance": 10,
+            "Weight": 1
+          }
+        ],
+        "Source": "Arbitral Cruiser 仲裁级巡逻船 (namelist IDName_10004786 [client]); Patrol Cruisers among the Tortuga top tier (Tristan [medium]); patrol behaviour as zt2",
+        "Confidence": "name client; rest estimate"
+      }
+    ]
+  },
   "OceanAggroRadius": 8,
   "OceanWanderRadius": 4,
-  "OceanSpeedPercent": 40,
   "OceanReturnSeconds": 60
 }

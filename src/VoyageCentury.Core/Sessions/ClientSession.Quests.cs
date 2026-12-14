@@ -11,8 +11,6 @@ public sealed partial class ClientSession
     public const int SkillTutorOption = 7;
     public const int QuestsOption = 8;
     public const int PetOption = 9;
-    public const int PetCallOption = 90;
-    public const int PetWindowOption = 91;
     /// <summary>Quest n of the quest book is offered as dialogue option FirstQuestOption + n (options are 16-bit).</summary>
     public const int FirstQuestOption = 1000;
     /// <summary>"More tasks..." on a quest list: page n is option FirstQuestPageOption + n.</summary>
@@ -31,6 +29,7 @@ public sealed partial class ClientSession
 
     public bool HandleProgressOption(int target, int option)
     {
+        if (option == AbandonAlliance) return CancelAlliance(target);
         switch (option)
         {
             case SkillTutorOption:
@@ -40,14 +39,7 @@ public sealed partial class ClientSession
                 ShowQuests(target);
                 return true;
             case PetOption:
-                ShowPetMenu(target);
-                return true;
-            case PetCallOption:
-                TogglePet();
-                ShowPetMenu(target);
-                return true;
-            case PetWindowOption:
-                OpenPetWindow();
+                ShowPetHelp(target);
                 return true;
         }
         if (HandleContent070Option(target, option)) return true;
@@ -82,7 +74,9 @@ public sealed partial class ClientSession
         foreach (QuestProgress progress in Character.Quests)
         {
             QuestDefinition? quest = QuestBook.Find(progress.Id);
-            if (quest != null) progress.Count = Math.Max(progress.Count, StandingProgress(quest, progress));
+            if (quest == null) continue;
+            int standing = StandingProgress(quest, progress);
+            progress.Count = quest.Kind == QuestKind.Discovery ? standing : Math.Max(progress.Count, standing);
         }
         SendTable(ProgressTables.TaskAccepted, Character.Quests.Select(progress => new object[] { progress.Id, TaskAcceptedState(progress), progress.Date }), clear);
         SendTable(ProgressTables.TaskRecord, RecordedQuests().Select(pair => new object[]
@@ -112,6 +106,8 @@ public sealed partial class ClientSession
             if (option < FirstAcceptOption) entries.Add((DialogueEntry.Option, option, QuestListTitle(quest)));
         }
         if (pages > 1) entries.Add((DialogueEntry.Option, FirstQuestPageOption + (page + 1) % pages, $"More tasks... (page {page + 1} of {pages})"));
+        if (AllianceAssignment(npc) is { } current)
+            entries.Add((DialogueEntry.Option, AbandonAlliance, $"Abandon {QuestTitle(current)}"));
         List<string> waiting = Character.Quests
             .Select(progress => QuestBook.Find(progress.Id))
             .Where(quest => quest != null && (quest.Giver == npc || quest.ReturnTo == npc))
@@ -175,6 +171,8 @@ public sealed partial class ClientSession
             QuestKind.Bring when quest.Requires.Count > 0 => "bring " + Join(quest.Requires.Select(i => $"{Math.Max(1, i.Amount)} {ItemName(i.Name)}")),
             QuestKind.Bring => $"bring {quest.Count} {ItemName(quest.Item)}",
             QuestKind.Visit => $"travel to {(quest.TargetName.Length > 0 ? quest.TargetName : ItemName(Context.Data.SceneNameKeyOf(quest.Scene)))}",
+            QuestKind.Discovery when quest.MoveRequired > 0 => AllianceObjective(quest),
+            QuestKind.Discovery => $"discover and authenticate {quest.TargetName}",
             QuestKind.Deliver => $"deliver {Join(quest.GiveItems.Select(i => ItemName(i.Name)))} to {who(quest.Target)}",
             QuestKind.Earn => $"have {Silver(quest.Count)} silver coins with you",
             QuestKind.Skill => $"raise {quest.Skill} to level {quest.Count}",
@@ -192,13 +190,15 @@ public sealed partial class ClientSession
     {
         var parts = new List<string>();
         if (quest.Gold > 0) parts.Add($"{Silver(quest.Gold)} silver");
-        if (quest.Experience > 0) parts.Add($"{Silver(quest.Experience)} {(quest.Skill is "" or "PROFESSION" ? "profession" : quest.Skill)} EXP");
+        if (quest.Experience > 0) parts.Add($"{Silver(quest.Experience)} {(quest.Skill is "" or "PROFESSION" ? "profession" : quest.Skill == "SHIP_MOVE" ? "ship Maneuverability" : quest.Skill)} EXP");
         foreach ((string skill, int amount) in quest.SkillRewards)
             if (amount > 0) parts.Add($"{Silver(amount)} {(skill == "PROFESSION" ? "profession" : skill)} EXP");
         bool marked = quest.RewardItems.Any(item => item.Choice);
         List<QuestItem> options = quest.RewardChoice ? quest.RewardItems.Where(item => !marked || item.Choice).ToList() : [];
         foreach (QuestItem item in quest.RewardItems.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {ItemName(item.Name)}");
         if (options.Count > 0) parts.Add($"one of: {string.Join(" / ", options.Select(item => ItemName(item.Name)))}");
+        if (quest.Amity > 0) parts.Add($"{quest.Amity} amity");
+        if (quest.RewardTitle.Length > 0) parts.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) parts.Add($"{quest.Reputation} reputation");
         return Join(parts);
     }
@@ -210,6 +210,7 @@ public sealed partial class ClientSession
             SystemMessage("That task is not available.");
             return;
         }
+        if (quest.MoveRequired > 0 && !RoomForAllianceItems(quest.GiveItems)) return;
         StartQuest(quest);
         Send(ChatPackets.NpcDialogue(npc,
         [
@@ -257,8 +258,12 @@ public sealed partial class ClientSession
 
     public void OnMonsterKilled(int monsterId)
     {
-        PetGainExperience(10);
         Context.Data.Monsters.TryGetValue(monsterId, out MonsterDefinition? killed);
+        if (killed != null)
+        {
+            RecordFieldwork(killed.Scene, "wildlife");
+            AllianceKill(killed.Name);
+        }
         CountKill(monsterId, killed?.Name ?? "");
         if (killed != null) RollQuestDrops(killed);
     }
@@ -312,6 +317,7 @@ public sealed partial class ClientSession
     /// <summary>Visit quests: entering the scene counts.</summary>
     public void OnSceneVisited(int scene)
     {
+        RecordCityVisit(scene);
         var recorded = RecordedQuests().ToList();
         bool changed = false;
         for (int row = 0; row < recorded.Count; row++)
@@ -364,6 +370,7 @@ public sealed partial class ClientSession
 
     public void OnNpcTalked(int npcId)
     {
+        AdvanceAlliance(npcId);
         var recorded = RecordedQuests().ToList();
         for (int row = 0; row < recorded.Count; row++)
         {
@@ -434,28 +441,29 @@ public sealed partial class ClientSession
         return done == null || DateTimeOffset.UtcNow.ToUnixTimeSeconds() - done.At >= quest.CooldownHours * 3600L;
     }
 
-    /// <summary>"PROFESSION" (0.70 profession experience): the character's highest skill, the fighting skill on a tie.</summary>
-    private string QuestSkill(string skill)
+    /// <summary>"PROFESSION" (0.70 "Profession Exp") goes to the vocation; any other key to that skill.</summary>
+    private void GainQuestExperience(string skill, long amount)
     {
-        if (skill != "PROFESSION") return skill;
-        string fight = FightingSkill();
-        int best = SkillLevel(fight);
-        foreach (string key in SkillKeys())
-            if (SkillLevel(key) > best) (fight, best) = (key, SkillLevel(key));
-        return fight;
+        if (skill == "SHIP_MOVE") GainShipExperience(ShipAttribute.Move, amount);
+        else if (skill == "PROFESSION") GainVocationExperience(amount);
+        else GainSkillExperience(skill, amount);
     }
 
-    /// <summary>The 0.70 "profession level": the highest level among the character's skills [server reading].</summary>
-    public int ProfessionLevel => Character.Skills.Count == 0 ? 1 : SkillKeys().Select(SkillLevel).DefaultIfEmpty(1).Max();
+    /// <summary>The 0.70 "profession level": the vocation level (ClientSession.Vocation.cs; docs/systems-070.md).</summary>
+    public int ProfessionLevel => VocationLevel;
 
     /// <summary>Not taken, not done (unless repeatable), prerequisites done, skill minimums met.</summary>
     public bool QuestAvailable(QuestDefinition quest)
     {
         if (!QuestOpen(quest)) return false;
+        if (quest.MoveRequired > 0 && (ActiveShip.LevelMove < quest.MoveRequired ||
+            Character.Quests.Any(p => QuestBook.Find(p.Id)?.MoveRequired > 0) ||
+            (quest.AllianceGroup.Length > 0 && Character.CompletedQuests.Any(p =>
+                QuestBook.Find(p.Id)?.AllianceGroup == quest.AllianceGroup)))) return false;
         if (quest.Event.Length > 0 && !EventActive(quest.Event)) return false;
         if (quest.MinLevel > 0 && ProfessionLevel < quest.MinLevel) return false;
         if (quest.MaxLevel > 0 && ProfessionLevel > quest.MaxLevel) return false;
-        if (quest.Prerequisites.Any(id => !QuestCompleted(id))) return false;
+        if (quest.Prerequisites.Any(id => !QuestCompleted(id) && !(id == 93208 && QuestCompleted(93605)))) return false;
         if (quest.PrerequisiteAny.Count > 0 && !quest.PrerequisiteAny.Any(QuestCompleted)) return false;
         foreach ((string key, int level) in quest.MinSkills)
         {
@@ -484,6 +492,8 @@ public sealed partial class ClientSession
         QuestKind.Level => Math.Min(quest.Count, QuestLevel(quest)),
         QuestKind.Rank => Math.Min(quest.Count, Character.Rank),
         QuestKind.Visit when Scene == quest.Scene => quest.Count,
+        QuestKind.Discovery when quest.MoveRequired > 0 => AllianceProgress(quest, progress),
+        QuestKind.Discovery => AuthenticatedDiscoveries.Contains(quest.DiscoveryId) ? quest.Count : 0,
         _ => progress.Count,
     };
 
@@ -496,6 +506,7 @@ public sealed partial class ClientSession
         QuestKind.Talk => quest.Id != ProfessionQuestId || !IsV070 || Character.WorkRoute > 0,
         QuestKind.Bring when CarryingQuest(quest) => progress.Delivered + Owned(quest.Item) >= quest.Count,
         QuestKind.Deliver => quest.GiveItems.All(item => Owned(item.Name) >= Math.Max(1, item.Amount)),
+        QuestKind.Discovery => StandingProgress(quest, progress) >= quest.Count,
         _ => Math.Max(progress.Count, StandingProgress(quest, progress)) >= quest.Count,
     };
 
@@ -556,7 +567,15 @@ public sealed partial class ClientSession
 
     private void CompleteQuest(QuestDefinition quest, QuestProgress progress)
     {
-        if (quest.Kind == QuestKind.Bring && quest.Requires.Count > 0)
+        IReadOnlyList<QuestItem> rewards = QuestRewards.Granted(quest, RewardChooser());
+        if ((quest.MoveRequired > 0 || quest.Id == 127) && !RoomForAllianceItems(rewards)) return;
+        int telescopeSlots = rewards.Where(item => ItemCatalog.Text(item.Name, "GoodsType") == "Telescope").Sum(item => Math.Max(1, item.Amount));
+        if (telescopeSlots > 0 && GearRoom() < telescopeSlots)
+        {
+            SystemMessage("Free a bag slot for your telescope before turning in this task.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (quest.Kind is QuestKind.Bring or QuestKind.Discovery && quest.Requires.Count > 0)
             foreach (QuestItem item in quest.Requires) TakeOwned(item.Name, Math.Max(1, item.Amount), "(task item handed in)");
         else if (quest.Kind == QuestKind.Bring) TakeOwned(quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)");
         if (quest.Kind == QuestKind.Deliver)
@@ -579,16 +598,20 @@ public sealed partial class ClientSession
         SystemMessage($"Task completed: {QuestTitle(quest)}. You receive {quest.Gold} silver coins.", SystemMessageKind.Information);
         SetMoney(Money + quest.Gold);
         Log.Info(Tag, $"{Name} completes quest {quest.Id} ({quest.Name})");
-        if (quest.Experience > 0 && quest.Skill.Length > 0) GainSkillExperience(QuestSkill(quest.Skill), quest.Experience);
+        // "Profession Exp" (quest skill "PROFESSION") is vocation experience, the other skills' EXP is skill experience
+        if (quest.Experience > 0 && quest.Skill.Length > 0) GainQuestExperience(quest.Skill, quest.Experience);
         foreach ((string skill, int amount) in quest.SkillRewards)
-            if (amount > 0) GainSkillExperience(QuestSkill(skill), amount);
+            if (amount > 0) GainQuestExperience(skill, amount);
+        if (quest.RewardTitle.Length > 0) GrantTitle(quest.RewardTitle);
         if (quest.Reputation > 0) GainReputation(quest.Reputation);
         if (quest.Amity > 0)
         {
             Character.Amity += quest.Amity;
-            SystemMessage($"Your amity with {Properties.Text("CountryName", "this country")} rises by {quest.Amity}.");
+            string nation = NationOfScene(Context.Data.Npcs.TryGetValue(quest.Giver, out var giver) ? giver.Scene : Scene);
+            if (nation.Length > 0) ChangeNationAmity(nation, quest.Amity);
+            SystemMessage($"Your amity with {(nation.Length > 0 ? nation : Properties.Text("CountryName", "this country"))} rises by {quest.Amity}.");
         }
-        foreach (QuestItem reward in QuestRewards.Granted(quest, RewardChooser()))
+        foreach (QuestItem reward in rewards)
         {
             if (ReceiveIntoBag(reward.Name, Context.Data.PhotoOf(reward.Name), Math.Max(1, reward.Amount), "(task reward)"))
                 AnnounceGain(reward.Name, reward.Amount);

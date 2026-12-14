@@ -8,6 +8,7 @@ namespace VoyageCentury.Core.Sessions;
 public sealed partial class ClientSession
 {
     private const int BankStep = 100;
+    private int _sailChoiceNpc;
 
     /// <summary>
     /// Closes the NPC menu the client has open: the CloseMenu script closes the dialogue window and the windows opened from it,
@@ -18,6 +19,7 @@ public sealed partial class ClientSession
     {
         bool open = TalkingTo != 0 || ShopOpen || WarehouseOpen || ShipyardOpen;
         TalkingTo = 0;
+        _sailChoiceNpc = 0;
         if (!open || !InWorld) return;
         Send(ChatPackets.CloseMenu(), "(close menu)");
         CloseShop();
@@ -27,14 +29,20 @@ public sealed partial class ClientSession
 
     public void Talk(NpcDefinition npc)
     {
-        if (!Events.Visible(npc)) return;
+        if (!Events.Visible(npc) || IsHiddenVaultChest(npc)) return;
         CloseMenu();
         if (npc.Shop?.ContainsKey(ViewId.Shipyard) == true && OpenShipyardMenu(npc.Id)) return;
         TalkingTo = npc.Id;
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, npc.Greeting) };
+        if (IsLairEntrance(npc)) entries.Add((DialogueEntry.Option, PirateLairOption, "Enter the Pirate Lair (Bare-handed Fighting 98)"));
         foreach (NpcOption extra in npc.Extra) entries.Add((DialogueEntry.Option, extra.Option, extra.Text));
         // identifiers (tavern keepers, adventurer alliance masters) authenticate discovery records (ClientSession.Discovery)
-        if (IsIdentifier(npc)) entries.Add((DialogueEntry.Option, AuthenticateDiscoveriesOption, "Authenticate discovery records"));
+        if (IsIdentifier(npc) && npc.Extra.All(option => option.Option != AuthenticateDiscoveriesOption))
+            entries.Add((DialogueEntry.Option, AuthenticateDiscoveriesOption, "Findings Authentication"));
+        if (IsIdentifier(npc))
+            entries.Add((DialogueEntry.Option, SelectProof, "Choose individual proof"));
+        if (ExplorationAgent(npc))
+            entries.Add((DialogueEntry.Option, ExplorationRewards, "Exploration rewards"));
         // 0.70 Dockers keep the docked ships (gnnpc001.ini -40001 "Dock"); the shipyard's fleet menu opens the same dock
         if (npc.Options.Any(option => option.Action == DialogueAction.Sail)) entries.Add((DialogueEntry.Option, FleetOption.DockerDock, "Dock"));
         if (npc.Options.Count == 0) entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
@@ -43,7 +51,7 @@ public sealed partial class ClientSession
             // bankers (and warehouse keepers) also open the account's shared storage, offered before the farewell
             if (option.Action == DialogueAction.Bye && npc.Options.Any(o => o.Action is DialogueAction.Bank or DialogueAction.Warehouse))
                 entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, "Shared storage (all your characters)"));
-            entries.Add((DialogueEntry.Option, (int)option.Action, option.Text));
+            entries.Add((DialogueEntry.Option, (int)option.Action, option.Action == DialogueAction.Sail ? "Set sail" : option.Text));
         }
         Send(ChatPackets.NpcDialogue(npc.Id, entries), "(npc dialogue)");
     }
@@ -52,9 +60,11 @@ public sealed partial class ClientSession
     {
         if ((int)action == AuthenticateDiscoveriesOption)
         {
-            if (Context.Data.Npcs.TryGetValue(target, out NpcDefinition? identifier) && IsIdentifier(identifier)) Authenticate();
+            if (Context.Data.Npcs.TryGetValue(target, out NpcDefinition? identifier) && IsIdentifier(identifier)) Authenticate(target);
             return;
         }
+        if (HandleExplorationRewards(target, (int)action)) return;
+        if (HandleAppraisal(target, (int)action)) return;
         if (HandleProgressOption(target, (int)action)) return;
         if (ChooseShipyardOption(target, (int)action)) return;
         if (HandleFleetOption(target, (int)action)) return;
@@ -106,8 +116,22 @@ public sealed partial class ClientSession
                 Withdraw(BankStep);
                 ShowBank(target);
                 break;
-            case DialogueAction.Sail:
-                SailOff();
+            case DialogueAction.Sail when npc?.Scene == Scene && TalkingTo == target
+                && npc.Options.Any(option => option.Action == DialogueAction.Sail):
+                ShowSailChoices(target);
+                break;
+            case DialogueAction.SailHighSea:
+            case DialogueAction.SailOffshore:
+                if (TalkingTo == target && _sailChoiceNpc == target && !AtSea)
+                {
+                    _sailChoiceNpc = 0;
+                    if (action == DialogueAction.SailOffshore) SailOff();
+                    else if (HighSeaDeparture() is { } departure && !StallOpen && !SceneLocked() && ReadyToSail())
+                    {
+                        Character.LastPort = Scene;
+                        UseLink(departure);
+                    }
+                }
                 break;
             case DialogueAction.Bye:
                 CloseMenu();
@@ -118,6 +142,28 @@ public sealed partial class ClientSession
                 Send(ChatPackets.NpcDialogue(target, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(npc dialogue)");
                 break;
         }
+    }
+
+    private SceneLink? HighSeaDeparture()
+    {
+        int departureScene = Links.SailFrom(Scene)?.TargetScene ?? Scene;
+        return Links.InScene(departureScene).FirstOrDefault(link => !link.Sail
+            && SeaWorld.IsOceanScene(link.TargetScene) && Context.Data.Scenes.Exists(link.TargetScene));
+    }
+
+    private void ShowSailChoices(int npcId)
+    {
+        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, "Where would you like to sail?") };
+        if (HighSeaDeparture() != null) entries.Add((DialogueEntry.Option, (int)DialogueAction.SailHighSea, "High Sea"));
+        if (Links.SailFrom(Scene) != null) entries.Add((DialogueEntry.Option, (int)DialogueAction.SailOffshore, "Offshore"));
+        if (entries.Count == 1)
+        {
+            SailOff();
+            return;
+        }
+        entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Cancel"));
+        _sailChoiceNpc = npcId;
+        Send(ChatPackets.NpcDialogue(npcId, entries), "(sail destinations)");
     }
 
     /// <summary>The faction whose titles this city's official grants (rules.json Nobility.FactionGroups, by scene group).</summary>

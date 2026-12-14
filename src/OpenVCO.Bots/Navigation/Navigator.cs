@@ -392,6 +392,9 @@ namespace OpenVCO.Bots.Navigation
                 _hasGoal = false;
                 _log($"route {string.Join(" > ", route.Select(step => _see.Atlas.NameOf(step.Scene)))}; next: {_link}");
             }
+            // A high-seas leg can take many minutes. Only count the time since it last made way.
+            bool sailingToMark = _link!.Id > 0 && _see.AtSea && scene / 1000 == 1000;
+            if (sailingToMark && _linkStage != 0 && _see.IsMoving) _linkStartedAt = now;
             if (now - _linkStartedAt > 240)
             {
                 FailTravel($"gave up on {_link} after 240 s");
@@ -401,6 +404,15 @@ namespace OpenVCO.Bots.Navigation
             if (link.Id < 0) ComeAshore(link, now);
             else if (link.Sail && !_see.AtSea && _see.ShipWrecked) FailTravel(WreckFailure);
             else if (link.Sail && !_see.AtSea) SailOff(link, now);
+            else if (sailingToMark)
+            {
+                if (_linkStage == 0 || now - _issuedAt > 6 && !_see.IsMoving)
+                {
+                    _client.Interact(link.Id);
+                    _issuedAt = now;
+                    _linkStage = 1;
+                }
+            }
             else WalkInto(link, now);
         }
 
@@ -517,6 +529,7 @@ namespace OpenVCO.Bots.Navigation
                             FailTravel("the docker offers no way to sail");
                             return;
                         }
+                        _dialogueBefore = _see.LastDialogueAt;
                         _client.ChooseOption(_sailNpc, option);
                         SailOffs++;
                         _issuedAt = now;
@@ -526,6 +539,18 @@ namespace OpenVCO.Bots.Navigation
                     break;
                 }
                 case 3:
+                    if (_see.LastDialogueAt > _dialogueBefore && _see.World.Dialogue is { } choices
+                        && choices.ObjectId == _sailNpc)
+                    {
+                        _dialogueBefore = _see.LastDialogueAt;
+                        int destination = PortDirectory.IsHighSeas(link.TargetScene)
+                            ? (int)DialogueAction.SailHighSea : (int)DialogueAction.SailOffshore;
+                        if (choices.Entries.Any(line => line.Type == DialogueEntry.Option && line.Number == destination))
+                        {
+                            _client.ChooseOption(_sailNpc, destination);
+                            _issuedAt = now;
+                        }
+                    }
                     if (_see.ShipWrecked)
                     {
                         FailTravel(WreckFailure);

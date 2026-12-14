@@ -11,6 +11,12 @@ public sealed class DiscoveryOut
     public string Name { get; set; } = "";
     public int Grade { get; set; }
     public string Item { get; set; } = "";
+    public string? PreviousItem { get; set; }
+    public string? Route { get; set; }
+    public int? Silver { get; set; }
+    public int? Reputation { get; set; }
+    public string? PriceSource { get; set; }
+    public bool? PilotTier { get; set; }
     public int Scene { get; set; }
     public float X { get; set; }
     public float Z { get; set; }
@@ -30,6 +36,103 @@ public sealed partial class Generator
         { ("animal", 1_000_000), ("conch", 2_000_000), ("nature", 3_000_000), ("plant", 4_000_000), ("relic", 5_000_000) };
 
     private readonly List<DiscoveryOut> _discoveries = new();
+
+    // 2009 authenticator directory. Some 0.70 towns have no separate tavern scene.
+    private void AddDiscoveryIdentifiers()
+    {
+        if (_research == null) return;
+        foreach (ResearchRow row in _research.Authenticators)
+        {
+            string place = row.Text("city") switch
+            {
+                "Alexandre" => "Alexander",
+                "Beijing (Zhigu's Suburb)" => "Beijing",
+                "Tortuga" => "Tortue",
+                var city => city.Replace(" Port", ""),
+            };
+            var local = _scenes.Values.Where(s => s.Place.Equals(place, StringComparison.OrdinalIgnoreCase)).ToList();
+            bool tavern = row.Text("scene_location") == "Tavern";
+            string kind = row.Text("scene_location") is "Dock" or "Port" ? "dock" : "city";
+            var scene = local.FirstOrDefault(s => s.Kind == kind) ?? local.FirstOrDefault(s => s.Kind == "dock");
+            if (scene == null) throw new InvalidDataException($"No city or port for {place}");
+            string name = row.Text("npc_name");
+            var keeper = local.SelectMany(s => _npcs.Where(n => n.Scene == s.Id && n.Name == "Tavern Keeper")).FirstOrDefault();
+            if (tavern && keeper != null) scene = _scenes[keeper.Scene];
+            string[] xy = row.Text("coordinates").Split(',');
+            float x = float.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture);
+            float z = float.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture);
+            bool besideKeeper = tavern && scene.Kind != "interior";
+            if (besideKeeper)
+            {
+                x = (keeper?.X ?? scene.SpawnX) + 3f;
+                z = keeper?.Z ?? scene.SpawnZ;
+            }
+
+            NpcOut? npc = _npcs.FirstOrDefault(n => n.Scene == scene.Id && n.Name == name);
+            if (npc == null)
+            {
+                int id = _next070Npc++;
+                var spot = scene.Ground(x, z, scene.SpawnY);
+                npc = new NpcOut
+                {
+                    Id = id, Scene = scene.Id, Name = name, Model = Npc070Models[id % Npc070Models.Length],
+                    X = R2(spot.X), Y = R2(spot.Y), Z = R2(spot.Z), Role = "Identifier",
+                    Greeting = "I can authenticate the discoveries recorded in your logbooks for silver and reputation.",
+                    Options = [new OptionOut { Action = "Bye", Text = "Goodbye" }],
+                    Source = row.Cite() + (besideKeeper ? "; tavern in town, position estimated" : "; position from directory [high]") + "; model [estimate]",
+                };
+                _npcs.Add(npc);
+            }
+            (npc.Extra ??= []).Add(new ExtraOptionOut { Option = 690, Text = "Findings Authentication" });
+        }
+    }
+
+    private void FitTelescopeQuests()
+    {
+        var objectives = new (int Quest, int Finding, string Coast)[]
+        {
+            (92408, 2000005, "Alexandria"),
+            (92602, 5000077, "Athens"),
+            (93002, 5000006, "Beirut"),
+            (93202, 1000343, "Alexandria"),
+        };
+        foreach (var (questId, findingId, coast) in objectives)
+        {
+            QuestOut? quest = _quests.FirstOrDefault(q => q.Id == questId);
+            DiscoveryOut? finding = _discoveries.FirstOrDefault(d => d.Id == findingId);
+            if (quest == null || finding == null) continue;
+
+            if (findingId == 2000005)
+            {
+                finding.Scene = 1000001;
+                finding.X = -347.5f;
+                finding.Z = -156.5f;
+                finding.Source = "finding_conch.ini [5] [high: name, grade]; task.ini 9240801 places Keyhole Limpet off Alexandria [high: coast, coordinates estimated]";
+            }
+            quest.Kind = "Discovery";
+            quest.Scene = null;
+            quest.DiscoveryId = finding.Id;
+            quest.TargetName = finding.Name;
+            quest.Offer = $"Find {finding.Name} off {coast} and take its record to an identifier.";
+            quest.Done = "The alliance has verified your discovery.";
+            int proxy = quest.Source.IndexOf("; objective: visit ", StringComparison.Ordinal);
+            if (proxy >= 0)
+            {
+                int next = quest.Source.IndexOf("; rewards ", proxy, StringComparison.Ordinal);
+                quest.Source = next < 0 ? quest.Source[..proxy] : quest.Source.Remove(proxy, next - proxy);
+            }
+            quest.Source += $"; 0.70 task.ini {questId}01 [high: find and authenticate {finding.Name}]";
+        }
+
+        QuestOut? delivery = _quests.FirstOrDefault(q => q.Id == 91802);
+        NpcOut? london = _npcs.FirstOrDefault(n => n.Scene == 1007002 && n.Role == "Adventurer Alliance Master");
+        if (delivery != null && london != null)
+        {
+            delivery.Target = london.Id;
+            delivery.Offer = "Deliver the exploration log to the Adventurer Alliance Master in London.";
+            delivery.Source += "; 0.70 task.ini 9180201 [high: deliver to England's Adventurer Alliance Master]";
+        }
+    }
 
     private void BuildDiscoveries()
     {

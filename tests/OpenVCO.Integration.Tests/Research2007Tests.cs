@@ -111,9 +111,9 @@ public sealed class Research2007Tests
         lock (World.Sync)
         {
             ClientSession session = Session(client);
-            session.ShowPetMenu(0);
-            session.TogglePet();
-            var pet = session.Character.Pet!;
+            var pet = session.GivePet("IDName_Pet0030")!;
+            session.SummonPet(pet);
+            pet.Level = session.PetBook.Rules.MaxLevel;   // no level-up loyalty in between
             pet.Gorge = 80;
             pet.Fealty = 50;
             pet.Health = 50;
@@ -127,7 +127,8 @@ public sealed class Research2007Tests
             Assert.Equal(loyalty - 2, pet.Fealty);
             pet.Fealty = 1;
             session.PetMinutes(5);
-            Assert.Null(session.Character.Pet);   // runs away at 0 loyalty
+            Assert.Null(session.ActivePet);       // runs away at 0 loyalty, with its whistle
+            Assert.Empty(session.PetWhistles());
         }
     }
 

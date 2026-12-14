@@ -95,6 +95,13 @@ public sealed partial class ClientSession
 
     public int ShipAttributeCap => ShipRebuildRules.AttributeCap(Yard.Rules, ShipTier);
 
+    private static string ShipAttributeName(ShipAttribute attribute) => attribute switch
+    {
+        ShipAttribute.Move => "Maneuverability",
+        ShipAttribute.Fight => "Military Equipment",
+        _ => "Structure",
+    };
+
     public void GainShipExperience(ShipAttribute attribute, long amount)
     {
         if (amount <= 0 || Character.Fleet == null) return;
@@ -107,7 +114,8 @@ public sealed partial class ClientSession
         };
         int cap = ShipAttributeCap;
         if (Level() >= cap) return;
-        bool raised = ShipRebuildRules.GainExperience(owned, attribute, amount, cap, Rule.Skills);
+        bool raised = ShipRebuildRules.GainExperience(owned, attribute, amount, cap, Rule.Skills, out long credited);
+        if (!IsBot && credited > 0) _floatShip[attribute] = _floatShip.GetValueOrDefault(attribute) + credited;
         int level = Level();
         if (!raised)
         {
@@ -120,12 +128,8 @@ public sealed partial class ClientSession
             if (PropertyTable.Has(name)) Send(ViewPackets.UpdateItem(ViewId.Ship, 1, new PropertyBag { [name] = kept }), "(ship experience)");
             return;
         }
-        string label = attribute switch
-        {
-            ShipAttribute.Move => "Maneuverability",
-            ShipAttribute.Fight => "Weapon",
-            _ => "Structure",
-        };
+        string label = ShipAttributeName(attribute);
+        FlushExperienceFloater();
         ShowLevelUp(ship: true);
         SystemMessage($"Your ship's {label} reached level {level}.", SystemMessageKind.Upgrade);
         SendFleetShip();
@@ -167,6 +171,8 @@ public sealed partial class ClientSession
         OwnedShip owned = ActiveShip;
         ShipDefinition type = ActiveShipType;
         int sailMax = FleetSailMax;
+        int cap = ShipAttributeCap;
+        int Next(int level) => level >= cap ? 0 : Rule.Skills.ExperienceToNext(level);
         return SeaPackets.Known(new PropertyBag
         {
             ["Name"] = ShipName,
@@ -211,9 +217,9 @@ public sealed partial class ClientSession
             ["ExpMove"] = owned.ExpMove,
             ["ExpFight"] = owned.ExpFight,
             ["ExpLoad"] = owned.ExpLoad,
-            ["ExpMaxMove"] = Rule.Skills.ExperienceToNext(owned.LevelMove),
-            ["ExpMaxFight"] = Rule.Skills.ExperienceToNext(owned.LevelFight),
-            ["ExpMaxLoad"] = Rule.Skills.ExperienceToNext(owned.LevelLoad),
+            ["ExpMaxMove"] = Next(owned.LevelMove),
+            ["ExpMaxFight"] = Next(owned.LevelFight),
+            ["ExpMaxLoad"] = Next(owned.LevelLoad),
         });
     }
 
@@ -589,6 +595,7 @@ public sealed partial class ClientSession
             int have = BagCount(item);
             lines.Add($"{Mark(have >= count)}{count} x {Context.Data.NameOf(item)} ({have})");
         }
+        if (!Discoveries.CanRefitRaider(target, Character.Discoveries)) lines.Add("-Requires 100 grade 10 sea discoveries");
         if (!YardRebuilds(step)) lines.Add($"-Only at {string.Join(", ", step.Cities)}");
         return lines;
     }
@@ -617,6 +624,11 @@ public sealed partial class ClientSession
         if (!MayCommand(target, out string refusal))
         {
             RebuildResult(false, refusal);
+            return;
+        }
+        if (!Discoveries.CanRefitRaider(target, Character.Discoveries))
+        {
+            RebuildResult(false, "Record 100 grade 10 sea discoveries before rebuilding this raider.");
             return;
         }
         (int attribute, string attributeName) = RebuildAttribute(owned, target.Kind);

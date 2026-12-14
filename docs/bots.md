@@ -402,17 +402,35 @@ promotion at sea on the world map.
 * invitations: `SocialReflex.AcceptsParty` - personas that refuse parties never join; socialites and adventurers always do;
   the others join a captain whose total level is at least min(half of theirs, theirs - 40); a bot keeping a stall stays;
 * on joining, the leader becomes `Orders.PartyLeader` and the bot says the party commands on the team channel;
-* party chat (team channel, any member): `follow`, `stay`, `attack` (the leader's target or the monster nearest to the
+* party chat (team channel, leader only): `follow`, `stay`, `attack` (the leader's target or the monster nearest to the
   speaker), `assist`, `loot me|you|share`, `leave`, `status`, `help`; "all"/"bots"/the bot's name may come first;
-* follows in formation (slots fanned out behind the leader, wider at sea where ships keep 14 m), across scenes through the
+* holds a fixed place in a V behind the captain on foot. Team order assigns each place and the captain's heading
+  sets the direction. At sea the ships spread out 14 m astern. Summons use the same positions as following.
+* follows across scenes through the
   exit the leader took or to the scene the host reports (`BotContext.LocatePlayer`, set by the in-process population host),
   so teleports and instances do not lose it;
-* fights the leader's target (read from the scene's HP updates: the monster near the leader that just lost HP), an ordered
-  target, or whatever attacks it; class stunts (`CombatStunts`: the weapon's strike stunts from the UniqueSkill table, Heal
-  with Medicine) when SP allows;
-* falls back behind the leader under 30 % HP (and heals) until 60 %;
-* loot: the server gives the spoils to whoever lands the killing blow, so the rule is applied there: "loot me" (the leader
-  takes the loot) makes the bot stop swinging below 25 % of the monster's HP, "share" does so every other kill;
+* fights the captain's current opponent on land or at sea. Ship targets use the team object ID and normal
+  broadside steering, ammunition, range and reload rules. Free sailing switches off escort movement and automatic
+  entry into sea fights. A named `stay` order also disables the delayed summon for that member.
+* falls back when hurt. The first bot defaults to Medic, the second to Guard and later bots to Attack.
+  The leader can select a bot in Ctrl+X and click the role to cycle it. A guard draws nearby regular monsters off
+  allies, respecting bosses that choose the lowest HP. A medic buys small cabinets with its own silver in port.
+  When the character has chosen a profession, support training spends its existing route points through the same
+  prerequisite checks as manual training. A low-level companion can run out of supplies or SP.
+* Click a teammate's portrait to select them before casting. You can also use a targeted support skill and then
+  click a portrait within eight seconds, or use the skill again for yourself. Ctrl+X also offers basic cabinet aid.
+  HP/SP change to hull/sail at sea. An away member cannot be targeted across scenes or copies.
+* The leader chooses killer (default), leader, round robin or a selected member for each kill's silver and ordinary
+  drops. The team chat shortcuts are `loot you`, `loot me`, and `loot share` for the first three options.
+  The loot recipient must be alive and nearby in the same scene and copy, otherwise the killer receives it.
+  The selected human receives ordinary corpse loot in the spoils window. Nearby teammates also get quest credit.
+  The personal ship kill record and reputation stay with the ship that sank the enemy.
+* The skill keys and base descriptions come from the supplied 0.70 profession trees and Suspend.ini. Bot role
+  decisions, loot rotation, proximity (40 land / 120 sea), cast distances (15 / 60), the 20-second revival window,
+  one cabinet per cast, 150 HP per cabinet tier and half strength basic aid every 10 seconds are server rules.
+  Tests in PartyExpeditionTests use real invited bot sessions. The six-floor test stages the party at each boss
+  with isolated one-HP bosses for admission, kill and loot checks. A separate live test checks a guard
+  taking threat on a full-strength boss. InstanceBalanceTests and BossBalanceTests simulate geared parties.
 * progresses from the shared fights (the server's +10 % party experience) like any member.
 
 ### Stalls
@@ -514,13 +532,12 @@ studied, none of its code or text is used) shaped several parts:
 
 ### Known gaps (population)
 
-* The abstract tier does not model PvP, boss instances, colonies, sieges, pets or titles; nobility needs amity, which only
+* The abstract tier does not model PvP, boss instances, colonies, sieges or titles (pets: ownership and growth only, docs/pets.md); nobility needs amity, which only
   trade runs and quests give.
 * Abstract crafting uses only materials the bot gathered or looted (no buying of ingredients); crafted gear is sold, not worn.
 * Promotion is per scene, not per distance: a player in a big scene promotes the bots nearest to him first and leaves the rest
   abstract once `MaxFullBots` is reached.
-* A summoned party bot (the fallback) is placed next to its leader; inside an instance copy it joins the leader's copy without
-  the instance's entry checks.
+* Summon checks the destination's normal entry rules. A bot cannot bypass level checks or enter a managed arena this way.
 * Bot guild names come from a fixed list of 15.
 * Startup: the console server reports Ready at once (~2.5 s for the exe incl. data load) and warms the population up behind it
   (`EmbeddedServerOptions.PopulationInBackground`; `--population-sync` restores the old order): saved bots are caught up on
@@ -866,8 +883,8 @@ template line, and memory surviving a restart.
 - **What the bot does.** Each party bot addressed asks its host to place it next to the leader
   (`BotContext.SummonToLeader`).
 - **Placement** (`PlaceNear`, which the FollowSummonSeconds fallback now uses too):
-  - The bot goes into the leader's scene and instance copy, the same way as the fallback (`Copy` and `ForceLand` taken
-    from the leader).
+  - Followers enter via normal admission. The opening map is consumed once and bots can follow a captain who
+    unlocked the grave. Battlefield followers register their own entry and return route.
   - On land: a slot of its own 2.5 m from the leader, moved to the nearest walkable cell of the leader's walk grid.
   - At sea: 14 m from the leader's ship, on water. Each member gets its own angle.
 - **Already close** (same scene, within 12 m): the bot only answers ("I'm right here.").
@@ -1132,6 +1149,22 @@ The old test bots (`BotDirector`) send raw packets with temporary level-1 charac
 - **Thresholds** (blow estimate, 45 %/55 % HP lines) are estimates [estimate], not 0.70 data.
 - **Arena brain**: PvP kiting and the choice of healer target come from the arena agent's `PvpIntel`.
 
+## Pets (2026-12-13)
+
+Bots keep pets under the players' rules (docs/pets.md), through the same words a player's client sends.
+
+| Part | Full tier (`OpenVCO.Bots/Behaviours/PetBehaviours.cs`) | Abstract tier (`Population/ActivitySimulator.Pets.cs`) |
+|---|---|---|
+| Who | persona interest (`BotPets`): adventurer .7 (keeps 2), grinder .6 (2), socialite .5, gatherer .4, trader .35, crafter .3, pirate .2 (1 each); a persona's own "Pet" weight wins | same interest; on average one taming per 6 online hours at interest 1 [estimate] |
+| Taming | `PetTameBehaviour`: needs 2,000 silver; picks the nearest tame place of a tier up to 1 + total level / 20 (atlas `TameSpots` from pets.json); buys 40 capture foods (+ kits, skill books when rich) at the nearest Pet Merchant, travels there, walks within 6 m of a "Tamable ..." animal, right-clicks the food and sends `UseTo 3 <slot>` with the animal as target, stands still; on "breaks free" tries again (5 tries) | a species of the same tier, the foods paid, whistle with a new pet (`PetCatalog.Create`) into the bag |
+| Care | `PetCareReflex` every 3 s on land: calls the first whistle's pet, sets `PetRecover 40 64 0`, feeds below 50 satiation, a kit below 64 health, loyalty paste below 40 | the pet out while the bot is online: fed (one food a minute, paid) when it can afford 4x that, else hungry (-1 loyalty per 5 min) |
+| Growth | the server's (1 EXP a minute, fight EXP) | 1 EXP a minute, L x 12 + 6, +10 loyalty a level; HP follows the level |
+| Skills and modes | learns the books it carries (Alert, Frenzy, Yelling for stall keepers, Treasure Hunting for adventurers) and puts them on the pet bar (`csAddAutoSkill`); `PetCmd Pet_Defend` while grinding/defending/questing/digging, `Pet_Follow` otherwise | - |
+| Seen by players | pets follow their bots in towns and fight beside them; a promoted abstract bot brings its whistles and calls its pet | - |
+
+Pets are NPC-category entities for the bots (`Entity.Category`: a creature model with `PetLevel` is not a monster), so
+grinding bots never hunt other players' pets.
+
 ## Activity coverage (2026-12-12)
 
 Which bots do each thing a 0.70 player does, whether they do it through the player's rules, and the evidence. Bot kinds:
@@ -1184,7 +1217,10 @@ weight of the same name wins.
 | Duels | no | yes (\`DuelBehaviour\`) | - | - | BotQuestPvpTests |
 | Instances (Hurricane Island, Maya) | no | party bots follow a leader in | - | entry checks skipped for summoned party bots | gap |
 | Teaming with players | - | yes (\`PartyBehaviour\`, \`FollowBehaviour\`) | - | - | PopulationTests party bots |
-| Taming, healing others | no | no | - | - | not in the 0.70 server yet |
+| Taming a pet | yes: persona interest x online time, a species of its level's tier, the capture food paid at the Pet Merchant price, whistle with the pet in the bag (`ActivitySimulator.KeepPets`) | yes (`PetTameBehaviour`: buys the food at a Pet Merchant, walks to the tame place, uses the food on a "Tamable" animal, stands still, retries) | - | player's (docs/pets.md) | BotPetTests |
+| Keeping a pet (feeding, health, loyalty, growth) | yes: out while online, 1 EXP a minute, fed for silver or hungry and less loyal | yes (`PetCareReflex`: whistle, `PetRecover`, `PetCmd Pet_Feed`, kits, loyalty paste) | - | player's | BotPetTests |
+| Pet skills, modes in fights | no | yes: skill books bought and learned, put on the pet bar; Defend while fighting, Follow otherwise; Yelling for stall keepers, Treasure Hunting for adventurers | - | player's | `PetCareReflex` |
+| Healing others | no | no | - | - | not in the 0.70 server yet |
 
 ### What players see
 

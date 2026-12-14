@@ -24,7 +24,11 @@ public sealed partial class ClientSession
     public void SendSceneLinks()
     {
         _linkSerial++;
-        List<SceneLink> doors = Links.InScene(Scene).Where(link => link.HasObject || ShowsGate(link)).ToList();
+        // a battlefield copy shows none of its host scene's exits (it is left by the Leave button)
+        if (Sea.InBattlefield(this)) return;
+        SendDock();
+        List<SceneLink> doors = Links.InScene(Scene).Where(link => !(OnOcean && !link.Sail && link.Radius > 0f && link.TargetScene > 0)
+            && (link.HasObject || ShowsGate(link))).ToList();
         if (doors.Count == 0) return;
         if (!DoorProperties.All(PropertyTable.Has))
         {
@@ -56,13 +60,13 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// A walk-in exit on land (city gate, port gate, suburb road) is marked with the 0.70 gate object (4000190 "大门": the
+    /// A walk-in exit on land (city gate, port gate, suburb road) is marked with the 0.70 gate object (4000190 "å¤§é—¨": the
     /// blue anchor over a turning ring of light), so the way out can be seen, shows the door cursor and can be clicked; walking
     /// into its circle still crosses as before. Exits that lead nowhere (a closed tavern) stay unmarked.
     /// The exits of an offshore scene ("Go ashore", "To the high seas") carry the same gate on the water, so the harbour
     /// mouth and the way out to the open sea can be seen from the ship; sailing into one opens the dlgExitOffing choice
     /// (ClientSession.SeaExits.cs), a click on the gate sails there and takes it [server: 0.70 shows only the minimap's
-    /// "go ashore" mark]. The world maps keep their port marks unmarked here.
+    /// "go ashore" mark]. World-map markers are sent by SendWorldPortMarks.
     /// </summary>
     private bool ShowsGate(SceneLink link)
         => Links.GateModel > 0 && !link.Sail && link.Radius > 0f && link.TargetScene > 0
@@ -72,8 +76,14 @@ public sealed partial class ClientSession
     public bool OnLinkClicked(int objectId)
     {
         if (Mover == null) return false;
+        if (Sea.OnBattlefieldMarkClicked(this, objectId)) return true;
         SceneLink? link = Links.Find(Scene, objectId);
         if (link == null) return false;
+        if (OnOcean && !link.Sail && link.Radius > 0f && link.TargetScene > 0)
+        {
+            if (!SeaSunk && !StallOpen && Copy == 0) SailToWorldExit(link, dock: false);
+            return true;
+        }
         (float x, float z) = Mover.Now();
         if (link.DistanceTo(x, z) <= LinkReach(link, Links.UseRange))
         {
@@ -89,7 +99,7 @@ public sealed partial class ClientSession
     public void OnMoveRequested(float x, float z)
     {
         _linkSerial++;
-        if (Mover == null || (AtSea && SeaSunk)) return;
+        if (Mover == null || OnOcean || (AtSea && SeaSunk)) return;
         (float fromX, float fromZ) = Mover.Now();
         ReleaseSeaExitsAt(x, z);
         SceneLink? link = LinkEnteredBy(fromX, fromZ, x, z);
@@ -150,6 +160,13 @@ public sealed partial class ClientSession
             SystemMessage($"You pay {link.Fee} silver coins to pass.");
         }
         Log.Info(Tag, $"{Name} takes '{link.Name}' from scene {Scene} to scene {link.TargetScene}");
+        if (SeaWorld.IsOceanScene(link.TargetScene) && !SeaWorld.IsOceanScene(link.Scene)
+            && Links.InScene(link.TargetScene).FirstOrDefault(port => port.TargetScene == link.Scene && !port.Sail && port.Radius > 0) is { } origin)
+        {
+            var departure = WorldDeparture(origin);
+            GoTo(link.TargetScene, departure.X, link.TargetY, departure.Z);
+            return;
+        }
         GoTo(link.TargetScene, link.TargetX, link.TargetY, link.TargetZ);
     }
 

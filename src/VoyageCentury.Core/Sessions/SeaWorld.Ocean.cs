@@ -31,6 +31,10 @@ public sealed partial class SeaWorld
         foreach (WorldShipSpawn spawn in Combat.WorldSpawns)
         {
             if (spawn.Points.Count == 0 && spawn.RoutePorts.Count == 0) continue;
+            // battlefield ring ships and flagships sail inside the battlefield copies instead (SeaWorld.Battlefields)
+            if (ReplacedByBattlefield(spawn)) continue;
+            // the smugglers sail as night traffic from their bases instead (SeaWorld.Traffic)
+            if (ReplacedByTraffic(spawn)) continue;
             List<float[]> route = spawn.RoutePorts
                 .Select(place => ports.FirstOrDefault(p => string.Equals(p.Place, place, StringComparison.OrdinalIgnoreCase)))
                 .Where(port => port != null).Select(port => new[] { port!.X, port.Z }).ToList();
@@ -43,25 +47,7 @@ public sealed partial class SeaWorld
                 (float x, float z) = (places[i][0], places[i][1]);
                 (x, z) = Afloat(scene, x, z);
                 int rank = spawn.Ranks.Count == 0 ? 1 : spawn.Ranks[i % spawn.Ranks.Count];
-                ShipGrade? grade = spawn.Boss ? Combat.Boss : spawn.Elite ? Combat.Elite : null;
-                SeaNpcDefinition ship = SeaContent.Pirate(Combat, _nextWorldId++, scene, spawn.Prefix, rank, spawn.Kind, x, z, spawn.Name, grade);
-                if (spawn.Hull > 0) ship.Hull = spawn.Hull;
-                if (spawn.Sail > 0) ship.Sail = spawn.Sail;
-                if (spawn.Sailors > 0) ship.Sailors = spawn.Sailors;
-                if (spawn.Model > 0) ship.Model = spawn.Model;
-                if (spawn.Cannon.Length > 0) ship.Cannon = spawn.Cannon;
-                ship.Ai = spawn.Aggressive ? "Hunter" : "Patrol";
-                ship.Boss = spawn.Boss;
-                ship.Elite = spawn.Elite;
-                ship.LuredByCargo = spawn.LuredByCargo;
-                ship.Loot = spawn.Loot;
-                ship.RespawnSeconds = Math.Max(10, spawn.RespawnSeconds);
-                ship.RespawnMaxSeconds = spawn.RespawnMaxSeconds;
-                ship.AggroRadius = Combat.OceanAggroRadius;
-                ship.WanderRadius = Combat.OceanWanderRadius;
-                ship.FleePercent = 0;
-                ship.Speed = Math.Max(1f, ship.Speed * Combat.OceanSpeedPercent / 100f);
-                if (patrols) ship.Route = route;
+                SeaNpcDefinition ship = WorldShip(spawn, _nextWorldId++, scene, x, z, rank, patrols ? route : null);
                 var state = new SeaNpcState(ship);
                 _ships[ship.Id] = state;
                 count++;
@@ -82,6 +68,43 @@ public sealed partial class SeaWorld
 
     private readonly long _started = Environment.TickCount64;
 
+    /// <summary>One world-map ship of a spawn entry at (x, z).</summary>
+    private SeaNpcDefinition WorldShip(WorldShipSpawn spawn, int id, int scene, float x, float z, int rank, List<float[]>? route)
+    {
+        ShipGrade? grade = spawn.Boss ? Combat.Boss : spawn.Elite ? Combat.Elite : null;
+        SeaNpcDefinition ship = SeaContent.Pirate(Combat, id, scene, spawn.Prefix, rank, spawn.Kind, x, z, spawn.Name, grade);
+        if (spawn.Hull > 0) ship.Hull = spawn.Hull;
+        if (spawn.Sail > 0) ship.Sail = spawn.Sail;
+        if (spawn.Sailors > 0) ship.Sailors = spawn.Sailors;
+        if (spawn.Model > 0) ship.Model = spawn.Model;
+        if (spawn.Cannon.Length > 0) ship.Cannon = spawn.Cannon;
+        ship.Ai = spawn.Aggressive ? "Hunter" : "Patrol";
+        ship.Boss = spawn.Boss;
+        ship.Elite = spawn.Elite;
+        ship.LuredByCargo = spawn.LuredByCargo;
+        ship.Loot = spawn.Loot;
+        ship.RespawnSeconds = Math.Max(10, spawn.RespawnSeconds);
+        ship.RespawnMaxSeconds = spawn.RespawnMaxSeconds;
+        ship.AggroRadius = Combat.OceanAggroRadius;
+        ship.WanderRadius = Combat.OceanWanderRadius;
+        ship.FleePercent = 0;
+        if (route != null) ship.Route = route;
+        return ship;
+    }
+
+    /// <summary>GM / tests: puts the ship of one point of a world spawn on its map now, also one a battlefield replaces.</summary>
+    public SeaNpcState PlaceWorldShip(string key, int point = 0)
+    {
+        WorldShipSpawn spawn = Combat.WorldSpawns.First(s => string.Equals(s.Key, key, StringComparison.OrdinalIgnoreCase));
+        List<MarketPort> ports = GameplayData.For(_context.Settings).Ports;
+        float[] at = spawn.Points[Math.Clamp(point, 0, spawn.Points.Count - 1)];
+        int scene = spawn.Scene != 0 ? spawn.Scene : MapOf(ports, at);
+        (float x, float z) = Afloat(scene, at[0], at[1]);
+        int rank = spawn.Ranks.Count == 0 ? 1 : spawn.Ranks[point % spawn.Ranks.Count];
+        SeaNpcState state = Spawn(WorldShip(spawn, _nextWorldId++, scene, x, z, rank, null));
+        return state;
+    }
+
     private static int MapOf(List<MarketPort> ports, float[] point)
         => ports.Where(p => p.Map != 0).OrderBy(p => Distance(p.X, p.Z, point[0], point[1])).Select(p => p.Map).FirstOrDefault(1000001);
 
@@ -89,6 +112,7 @@ public sealed partial class SeaWorld
     /// copy of the ship comes for him there; the ship leaves the map meanwhile.</summary>
     public bool Engage(SeaNpcState ship, ClientSession captain)
     {
+        captain = captain.EscortCaptain ?? captain;
         SeaNpcDefinition definition = ship.Definition;
         if (ship.Dead || ship.Gone || ship.Engaged || !captain.OnOcean || captain.SeaSunk) return false;
         string? place = captain.EnterSeaBattle();
@@ -96,7 +120,7 @@ public sealed partial class SeaWorld
         ship.Engaged = true;
         ship.Gone = true;
         ship.Target = null;
-        foreach (ClientSession session in Sailors(definition.Scene))
+        foreach (ClientSession session in Sailors(definition))
             session.Send(ScenePackets.RemoveObject(definition.Id), $"({definition.Name} engages)");
         captain.SystemMessage($"The {definition.Name} engages you: the battle moves to the waters off {place}.", SystemMessageKind.System);
 
@@ -146,6 +170,11 @@ public sealed partial class SeaWorld
             _released.Remove(copy);
             return;
         }
+        if (IsTraffic(origin.Definition))
+        {
+            ReleaseTraffic(origin, copy, sunk);
+            return;
+        }
         SeaNpcDefinition definition = origin.Definition;
         int seconds = !sunk ? Combat.OceanReturnSeconds
             : definition.RespawnMaxSeconds > definition.RespawnSeconds ? Random.Next(definition.RespawnSeconds, definition.RespawnMaxSeconds + 1)
@@ -165,7 +194,7 @@ public sealed partial class SeaWorld
         if (!_ships.TryGetValue(ship.Definition.Id, out SeaNpcState? current) || current != ship) return;
         Restore(ship);
         ship.Path.Clear();
-        foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.SendSeaNpc(ship);
+        foreach (ClientSession session in Sailors(ship.Definition)) session.SendSeaNpc(ship);
     }
 
     /// <summary>Patrol along a route of waypoints (world bosses between ports), back and forth, routed around land.</summary>

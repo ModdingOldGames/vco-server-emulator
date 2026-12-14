@@ -182,12 +182,15 @@ public sealed class SeaCombatTests
         });
         try
         {
-            // Open ocean well away from every port mark (a mark sailed into would take the ship into port).
+            // Open ocean away from port safe zones. Sailing over a mark alone no longer sends the ship into port.
             (float fx, float fz, float tx, float tz) = OnServer(() => OpenOceanLeg(1000001, 180f));
             client.Say(FormattableString.Invariant($"/tp {fx} {fz}"));
             await Pump(client, 600);
             client.MoveTo(tx, tz);
-            Assert.True(await client.PumpUntilAsync(() => OnServer(() => Sea.PendingFor(session) != null), TimeSpan.FromSeconds(30)),
+            // Encounters roll once per 100 coordinates. Use the actual calibrated world-map
+            // speed rather than assuming a starter ship covers that distance in 30 seconds.
+            var travel = TimeSpan.FromSeconds(10 + 110 / OnServer(() => session.ShipSpeed));
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => Sea.PendingFor(session) != null), travel),
                 $"no encounter after sailing (chance {OnServer(() => Sea.EncounterChance(session)):F0} %, region {OnServer(() => Sea.RegionAt(session)?.Name)}, "
                 + $"at {OnServer(() => session.Mover!.Now())}, scene {session.Scene}, encounters {Sea.EncounterCount})");
             PendingEncounter pending = OnServer(() => Sea.PendingFor(session)!);
@@ -230,23 +233,37 @@ public sealed class SeaCombatTests
         SeaNpcState ring = OnServer(() =>
         {
             Sea.EnsureWorldSpawns(1000001);
-            return Sea.All.Where(s => s.Definition.Scene == 1000001 && s.Definition.Name.StartsWith("Crete", StringComparison.Ordinal) && !s.Definition.Elite)
-                .OrderBy(s => s.Definition.Rank).First();
+            // the ring ships sail inside the battlefield copies now (SeaWorld.Battlefields): one is put on the map for the test
+            return Sea.PlaceWorldShip("crete-rings", 0);
         });
-        Assert.Contains(OnServer(() => Sea.All.Where(s => s.Definition.Scene == 1000001).ToList()), s => s.Definition.Boss && s.Definition.LuredByCargo);
-        (float hx, float hz) = (ring.HomeX, ring.HomeZ);
-        _output.WriteLine($"{ring.Definition.Name} (rank {ring.Definition.Rank}) at ({hx:F0}, {hz:F0})");
-        client.Say(FormattableString.Invariant($"/tp {hx + 4f} {hz}"));
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(15)),
-            $"the battlefield ship never engaged (scene {client.World.SceneId}, mode {ring.Mode}, engaged {ring.Engaged})");
-        SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
-        Assert.Equal(ring.Definition.Id, copy.Definition.OriginId);
-        Assert.Equal(ring.Definition.Name, copy.Definition.Name);
-        Assert.True(ring.Engaged && ring.Gone, "the world-map ship stayed on the map");
-        // Sinking the copy keeps the map ship away until its respawn.
-        OnServer(() => { session.DamageSeaNpc(copy, copy.Hull + 1); return 0; });
-        Assert.True(copy.Dead);
-        Assert.True(ring.Engaged);
+        try
+        {
+            Assert.Contains(OnServer(() => Sea.All.Where(s => s.Definition.Scene == 1000001).ToList()), s => s.Definition.Boss && s.Definition.LuredByCargo);
+            Assert.True(await client.PumpUntilAsync(() =>
+                client.World.Find(ring.Definition.Id)?.Int("S/SailTex") == SeaNpcDefinition.PirateBlackSailCloth, Wait),
+                "the world-map pirate did not show black sails");
+            (float hx, float hz) = (ring.HomeX, ring.HomeZ);
+            _output.WriteLine($"{ring.Definition.Name} (rank {ring.Definition.Rank}) at ({hx:F0}, {hz:F0})");
+            client.Say(FormattableString.Invariant($"/tp {hx + 4f} {hz}"));
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(15)),
+                $"the battlefield ship never engaged (scene {client.World.SceneId}, mode {ring.Mode}, engaged {ring.Engaged})");
+            SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
+            Assert.Equal(ring.Definition.Id, copy.Definition.OriginId);
+            Assert.Equal(ring.Definition.Name, copy.Definition.Name);
+            Assert.True(ring.Engaged && ring.Gone, "the world-map ship stayed on the map");
+            Assert.True(await client.PumpUntilAsync(() =>
+                client.World.Find(copy.Definition.Id)?.Int("S/SailTex") == SeaNpcDefinition.PirateBlackSailCloth, Wait),
+                "the pirate's offshore copy did not show black sails");
+            // Sinking the copy keeps the map ship away until its respawn.
+            OnServer(() => { session.DamageSeaNpc(copy, copy.Hull + 1); return 0; });
+            Assert.True(copy.Dead);
+            Assert.True(ring.Engaged);
+        }
+        finally
+        {
+            // The ring ship would otherwise respawn on top of the next Crete marker test.
+            OnServer(() => { Sea.Despawn(ring.Definition.Id); return 0; });
+        }
     }
 
     [ClientInstallFact]

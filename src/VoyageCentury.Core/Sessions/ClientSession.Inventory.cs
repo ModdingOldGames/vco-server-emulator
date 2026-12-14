@@ -83,9 +83,29 @@ public sealed partial class ClientSession
     public int ShopPrice(string name)
     {
         int price = TradeGoods(name) ? MarketBuyPrice(name) : Context.Data.PriceOf(name);
-        if (TradeGoods(name) && EloquentFor(name)) price = Math.Max(1, price * (100 - Rule.Economy.TradeDiscountPercent) / 100);
+        int discount = DiscountPercent(name);
+        if (discount > 0) price = Math.Max(1, price * (100 - discount) / 100);
         return price;
     }
+
+    /// <summary>
+    /// The trader's discount on a trade good, in percent (0 = none). The 0.70 client's dlgBourse.c (UILogic_Main.dll
+    /// 0x1003ab60) grants it when 10 x the goods' Level &lt; Eloquence (SKILL_SPEECHCRAFT) + 5 and writes numtostring.ini
+    /// [DlgBuyBale] 7 "10% Discount" in green on the goods cell, so 0.70 knows only 10 % (EconomyRules.TradeDiscountPercent).
+    /// EconomyRules.TradeDiscountByGood may give single goods another size [OpenVCO; empty by default]. Sent per shelf slot
+    /// in GoodsDiscount.
+    /// </summary>
+    public int DiscountPercent(string name)
+    {
+        if (!TradeGoods(name) || !EloquentFor(name)) return 0;
+        EconomyRules rules = Rule.Economy;
+        int percent = rules.TradeDiscountByGood.TryGetValue(name, out int own) ? own : rules.TradeDiscountPercent;
+        return Math.Clamp(percent, 0, 90);
+    }
+
+    /// <summary>The trader's bonus on a trade good sold by an eloquent captain (same 0.70 test as the discount; the 0.70
+    /// client marks such cabin cells with numtostring.ini [DlgBuyBale] 8 in green).</summary>
+    public int SaleBonusPercent(string name) => TradeGoods(name) && EloquentFor(name) ? Rule.Economy.TradeBonusPercent : 0;
 
     public int SalePrice(string name)
     {
@@ -96,7 +116,7 @@ public sealed partial class ClientSession
             return Math.Max(1, basePrice * rules.SellBackPercent / 100);
         // Port market: local sell-back where the good is produced, a distance premium elsewhere (ClientSession.Gameplay.cs).
         long price = CurrentMarket != null ? MarketSellPrice(name) : basePrice;
-        if (EloquentFor(name)) price = price * (100 + rules.TradeBonusPercent) / 100;
+        price = price * (100 + SaleBonusPercent(name)) / 100;
         price = Math.Min(price, (long)basePrice * rules.TradePriceCapFactor);
         return (int)Math.Max(1, price * (100 - rules.TradeTaxPercent) / 100);
     }
@@ -144,7 +164,9 @@ public sealed partial class ClientSession
         foreach ((int view, List<string> goods) in stock)
         {
             bool bourse = view == ViewId.TradeGoods;
-            int capacity = bourse ? ViewId.CargoSlots : ViewId.ShopSlots;
+            // a shelf of more than 18 articles (BBO live: the Beirut smith's 24 materials) gets a larger view; the client's
+            // shop grid pages it with the template scrollbar (OpenVCO2007Client ShopPanel)
+            int capacity = bourse ? ViewId.CargoSlots : Math.Max(ViewId.ShopSlots, goods.Count);
             var shelf = new Dictionary<int, ShopEntry>();
             _shop[view] = shelf;
             Send(ViewPackets.Create(view, capacity), "(shop shelf)");
@@ -173,6 +195,31 @@ public sealed partial class ClientSession
         IEnumerable<string> marks = shelf.OrderBy(pair => pair.Key)
             .Select(pair => Math.Max(1, Context.Data.PriceOf(pair.Value.Name)).ToString());
         Send(UiPackets.Custom($"GoodsInfo {Rule.Economy.TradeTaxPercent} {string.Join(' ', marks)}"), "(goods info)");
+        // [OpenVCO] the discount per goods slot and the sale bonus per cabin slot, for the green cell marks (the 0.70 client
+        // works them out itself from Eloquence and the goods' Level; a separate command so GoodsInfo stays as it was)
+        IEnumerable<string> discounts = shelf.OrderBy(pair => pair.Key).Select(pair => DiscountPercent(pair.Value.Name).ToString());
+        IEnumerable<string> bonuses = Enumerable.Range(1, ViewId.CargoSlots)
+            .Select(slot => (Cargo.TryGetValue(slot, out ItemStack? stack) ? SaleBonusPercent(stack.Name) : 0).ToString());
+        Send(UiPackets.Custom($"GoodsDiscount {string.Join(' ', discounts)} / {string.Join(' ', bonuses)}"), "(goods discount)");
+    }
+
+    /// <summary>
+    /// After a purchase or a sale at the port market: the trader's prices move with the market pressure (and a profitable
+    /// sale may raise Eloquence past a discount level), so the shelf's prices, GoodsInfo / GoodsDiscount and the cabin's
+    /// sale prices are sent again.
+    /// </summary>
+    private void RepriceMarket()
+    {
+        if (!_shop.TryGetValue(ViewId.TradeGoods, out Dictionary<int, ShopEntry>? shelf)) return;
+        foreach ((int slot, ShopEntry entry) in shelf.OrderBy(pair => pair.Key).ToList())
+        {
+            int cost = ShopPrice(entry.Name);
+            if (cost == entry.Cost) continue;
+            shelf[slot] = entry with { Cost = cost };
+            Send(ViewPackets.UpdateItem(ViewId.TradeGoods, slot, new PropertyBag { ["Cost"] = cost, ["ShowPrice"] = cost }), "(market price)");
+        }
+        foreach (int slot in Cargo.Keys.Order().ToList()) PriceOwnItem(ViewId.Cargo, slot);
+        SendGoodsInfo(shelf);
     }
 
     private bool MayTrade(string name)
@@ -387,6 +434,11 @@ public sealed partial class ClientSession
 
     public bool MayWear(string name)
     {
+        if (name == ExpeditionRules.Compass && ActiveShip.LevelMove < 91)
+        {
+            SystemMessage("Golden Compasses require ship Maneuverability 91.", SystemMessageKind.Prompt);
+            return false;
+        }
         // Male / female cuts (ItemSex: NeedSex from the English name) [server text; the 0.70 client has no such message].
         if (ItemCatalog.NeedSex(name) is int sex && !ItemSex.Fits(sex, IsFemale))
         {
@@ -443,6 +495,10 @@ public sealed partial class ClientSession
     public bool UseItem(int index)
     {
         if (!Items.TryGetValue(index, out ItemStack? item)) return false;
+        // whistles, capture food, kits, pet medicine, pet skill books, pet bags and gear (ClientSession.PetTaming.cs)
+        if (ReadDiscoveryChart(item.Name)) return true;
+        if (UseCrewKit(index, item.Name)) return true;
+        if (TryUsePetItem(index, item)) return true;
         if (TryUseProtectingFlag(index, item)) return true;
         if (TryLayMine(index, item)) return true;
         if (TryUseBuffItem(index, item)) return true;
@@ -541,7 +597,7 @@ public sealed partial class ClientSession
             return weight <= 0 ? MostAtOnce : Math.Max(0, (int)((ShipLoadMax - ShipLoad) / weight));
         }
         if (Unstackable(name)) return GearRoom();
-        return Items.Values.Any(stack => stack.Name == name) || FreeSlot(Items, ViewId.BagSlots) != 0 ? MostAtOnce : 0;
+        return Items.Values.Any(stack => stack.Name == name && stack.Pet == null) || FreeSlot(Items, ViewId.BagSlots) != 0 ? MostAtOnce : 0;
     }
 
     public bool BuyFromShop(int view, int index, int count)
@@ -577,6 +633,7 @@ public sealed partial class ClientSession
         SiegeDirectory.Of(Context).CollectTax(this, price);
         ColonyDirectory.Of(Context).CollectTax(this, price);
         MarketTraded(entry.Name, count, sold: false);
+        if (TradeGoods(entry.Name)) RepriceMarket();
         RefreshLoad();
         Save();
         Log.Info(Tag, $"{Name} buys {count} x {entry.Name} for {price}");
@@ -586,7 +643,7 @@ public sealed partial class ClientSession
     private void AddBought(int view, int capacity, ShopEntry entry, int count, int cost)
     {
         Dictionary<int, ItemStack> slots = OwnSlots(view)!;
-        int slot = slots.FirstOrDefault(pair => pair.Value.Name == entry.Name).Key;
+        int slot = slots.FirstOrDefault(pair => pair.Value.Name == entry.Name && pair.Value.Pet == null).Key;
         if (slot == 0)
         {
             slot = FreeSlot(slots, capacity);
@@ -612,6 +669,7 @@ public sealed partial class ClientSession
             return true;
         }
         if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return true;
+        if (PetProtected(item)) return true;
         if (!Sellable(item.Name))
         {
             SystemMessage(TradeGoods(item.Name) ? "Trade goods are sold to a Trader." : "The Trader only deals in trade goods.", SystemMessageKind.Prompt);
@@ -635,14 +693,23 @@ public sealed partial class ClientSession
         SetMoney(Money + price);
         MarketTraded(item.Name, quantity, sold: true);
         if (profit > 0) GainSkillExperience("SKILL_SPEECHCRAFT", profit * Rule.Skills.EloquenceExperiencePerProfit);
+        if (TradeGoods(item.Name)) RepriceMarket();
         RefreshLoad();
         Save();
         Log.Info(Tag, $"{Name} sells {quantity} x {item.Name} for {price}");
         return true;
     }
 
+    private bool PetProtected(ItemStack? item)
+    {
+        if (item?.Pet is not { } pet || (pet.Bag.Count == 0 && pet != ActivePet)) return false;
+        SystemMessage("Empty the pet's bag and recall it before selling or discarding its whistle.");
+        return true;
+    }
+
     public bool ThrowAway(int index)
     {
+        if (PetProtected(Items.GetValueOrDefault(index))) return false;
         if (!Items.Remove(index, out ItemStack? item)) return false;
         Send(ViewPackets.RemoveItem(ViewId.BagItems, index), "(item thrown away)");
         Save();
@@ -693,6 +760,7 @@ public sealed partial class ClientSession
         foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.Cargo })
             Character.Bags.TryAdd(view, []);
         CompactBags();
+        MoveSeaLogbooksToShip();
         StowTradeGoods();
         MigrateLegacyWear();
         RehomeWornTools();

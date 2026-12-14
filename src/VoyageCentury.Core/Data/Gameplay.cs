@@ -43,7 +43,35 @@ public sealed class GatheringRules
     public int BaseChancePercent { get; set; } = 60;
     public int ChancePerLevelPercent { get; set; } = 4;
     public int MaxChancePercent { get; set; } = 95;
-    public int CooldownMilliseconds { get; set; } = 2500;
+    public int CooldownMilliseconds { get; set; } = 12000;
+    public int Interval(string skill) => skill == "SKILL_PLANTING" ? 2500 : CooldownMilliseconds;
+
+    public int Chance(int skill, int grade) => Math.Clamp(BaseChancePercent +
+        ChancePerLevelPercent * (skill - 1 - (grade - 1) * LevelsPerMaterialLevel), 0, MaxChancePercent);
+
+    public bool CanCollect(int grade, int skill, int study, int cap) =>
+        grade <= study && grade <= cap && skill >= 1 + (grade - 1) * LevelsPerMaterialLevel;
+
+    // The district is sampled independently of the worker. The period logging guide estimates
+    // a 60/30/10 split. Extend that to other three-grade tables, and use diminishing
+    // weights for the irregular offshore catch lists. See docs/gathering-070.md.
+    public static IEnumerable<(NodeYield Yield, double Probability)> Distribution(List<NodeYield> yields)
+    {
+        var grades = yields.GroupBy(y => y.Level).OrderBy(g => g.Key).ToList();
+        for (int i = 0; i < grades.Count; i++)
+        {
+            double share = grades.Count == 3 ? i switch { 0 => 0.6, 1 => 0.3, _ => 0.1 }
+                : Math.Pow(0.5, i + 1) / (1 - Math.Pow(0.5, grades.Count));
+            foreach (var y in grades[i]) yield return (y, share / grades[i].Count());
+        }
+    }
+
+    public static NodeYield Sample(List<NodeYield> yields, double draw)
+    {
+        foreach (var (yield, probability) in Distribution(yields))
+            if ((draw -= probability) < 0) return yield;
+        return yields[^1];
+    }
     public int SpCost { get; set; } = 2;
     /// <summary>DFG a worn gathering tool loses per attempt (0 = tools never wear); its DFGMax sets how many attempts it lasts
     /// (data/game/itemprops.json) [estimate].</summary>

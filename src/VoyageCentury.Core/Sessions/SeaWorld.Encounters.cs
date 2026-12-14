@@ -149,7 +149,7 @@ public sealed partial class SeaWorld
     public bool MayAmbush(ClientSession session, long now = 0)
     {
         if (now == 0) now = Now;
-        if (session.SeaSunk || _pending.ContainsKey(session) || EncounterShipsOf(session).Any()) return false;
+        if (session.SeaSunk || session.EscortCaptain != null || _pending.ContainsKey(session) || EncounterShipsOf(session).Any()) return false;
         if (_encounterQuiet.TryGetValue(session, out long quiet) && now < quiet) return false;
         int protectedBelow = Combat.Encounters.ProtectedBelowTotalLevel;
         if (protectedBelow > 0 && session.TotalSkillLevel < protectedBelow) return false;
@@ -299,6 +299,7 @@ public sealed partial class SeaWorld
     public void OnSceneLoaded(ClientSession session)
     {
         if (_closeAfterLoad.Remove(session, out var held)) session.Send(UiPackets.MessageBox(held.Line), "(bribe box resolved)");
+        ResendBattlefieldLeave(session);
     }
 
     private void StartFight(PendingEncounter pending, long now, string? closeLine = null)
@@ -332,6 +333,7 @@ public sealed partial class SeaWorld
             definition.Ai = "Hunter";
             definition.Transient = true;
             definition.Navy = pending.Navy;
+            if (definition.Navy) definition.SailCloth = SeaNpcDefinition.PearlWhiteSailCloth;
             definition.RespawnSeconds = 0;
             definition.AggroRadius = Combat.Encounters.EscapeDistance;
             definition.Heading = (int)(Math.Atan2(x - sx, z - sz) * 1800.0 / Math.PI + 3600) % 3600;

@@ -44,11 +44,25 @@ public sealed partial class ClientSession
         if (InWorld && AtSea) SendFishingNet();
     }
 
-    /// <summary>World combat clock: the net comes in after the idle period, off the sea or when the ship sinks.</summary>
+    /// <summary>The cast repeats on the same clock as a manual attempt. A move, a spent net,
+    /// leaving the fishing ground or running out of SP or space ends it.</summary>
     public void TickFishingNet()
     {
         if (!_fishingNetOut) return;
-        if (!InWorld || !AtSea || ShipHull <= 0 || Environment.TickCount64 >= _fishingNetUntil) HideFishingNet();
+        long now = Environment.TickCount64;
+        if (!InWorld || !AtSea || ShipHull <= 0 || now >= _fishingNetUntil)
+        {
+            HideFishingNet();
+            return;
+        }
+        if (now < _nextGatherAt) return;
+        if (NodeInReach() is not { Skill: "SKILL_HALIEUTICS" } ground || CannotGather(ground) != null ||
+            Sp < Gameplay.Gathering.SpCost || FreeSlot(Items, ViewId.BagSlots) == 0)
+        {
+            HideFishingNet();
+            return;
+        }
+        TryGatherAt(ground);
     }
 
     private void SendFishingNet()

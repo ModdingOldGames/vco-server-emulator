@@ -6,12 +6,8 @@ using VoyageCentury.Core.Protocol.Packets;
 namespace VoyageCentury.Core.Sessions;
 
 /// <summary>
-/// Sea exits fire while the ship is inside them. A walk-in link used to be taken only by a move whose end point lay inside
-/// it and whose start lay outside (Travel.cs); a ship that stopped inside the "To the high seas" circle, drifted into it
-/// or was already in it when its course changed stayed in the offshore scene. Once a second the ship's position is checked
-/// against the scene's walk-in links (sea scenes only; land keeps the walk-in rule). Links the ship was inside when it
-/// entered the scene are held until it has left them, so an arrival point inside an exit does not bounce it straight back.
-/// The check uses the same widened reach as moves (InSeaExit / LinkReach).
+/// World-map exits require a click on the corresponding marker. In other sea scenes, arriving inside an exit is
+/// checked once per second. An exit overlapping a spawn remains held until the ship leaves or steers into it.
 ///
 /// Offshore scenes (sea scenes off the world maps) ask instead of moving a player's ship: as in 0.70, a ship that comes
 /// into one of the scene's exits ("Go ashore", "To the high seas") opens the "Please choose" window (UILogic_Main
@@ -32,7 +28,9 @@ public sealed partial class ClientSession
 
     private void TickSeaExits()
     {
-        if (!AtSea || SeaSunk || Mover == null)
+        TickOffshore();
+        // a battlefield copy is left by its Leave button only: the host scene's own exits are closed there
+        if (!AtSea || SeaSunk || Mover == null || OnOcean || Sea.InBattlefield(this))
         {
             _seaExitScene = 0;
             ShowShortWay(false);
@@ -55,8 +53,7 @@ public sealed partial class ClientSession
             return;
         }
         // Only a ship that has stopped, or is bound for a point inside the exit, takes it: one merely sailing through a circle on
-        // its way elsewhere is not pulled in (soak: a trader bound for the Istanbul mark crossed the "Birthplace sea" circle
-        // and was bounced between the two ocean scenes every 2 s).
+        // its way elsewhere is not pulled in.
         (float endX, float endZ) = RouteEnd;
         bool stopped = RouteLegsLeft == 0 && MathF.Abs(x - Mover.DestinationX) < 0.05f && MathF.Abs(z - Mover.DestinationZ) < 0.05f;
         SceneLink? inside = exits.FirstOrDefault(link => !_seaExitsHeld.Contains(link.Id) && InSeaExit(link, x, z)
@@ -89,7 +86,8 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// "Go to the Dock" (GoPort) or "Go to the Open Sea" (LeaveGroup) from the dlgExitOffing window: takes the offshore scene's
-    /// exit to the port or to the high seas while the ship is inside one of the scene's exits. False when the ship is not in
+    /// exit to the port while the ship is inside one of the scene's exits, or to the high seas from anywhere in the scene (the
+    /// Leave button sends LeaveGroup too). False when the ship is not in
     /// an offshore scene (LeaveGroup then keeps its other meaning).
     /// </summary>
     public bool TakeShortWay(bool toPort)
@@ -99,7 +97,9 @@ public sealed partial class ClientSession
         if (exits.Count == 0) return false;
         if (SeaSunk) return true;
         (float x, float z) = Mover.Now();
-        if (!exits.Any(link => link.DistanceTo(x, z) <= SeaExitReach(Context, link) + ShortWaySlack))
+        // "Go to the Open Sea" also comes from the HUD's Leave button (CanLeaveGroup, ClientSession.OffshoreDock.cs), which
+        // leaves from anywhere in the scene; "Go to the Dock" only from inside an exit (the pier is clicked for that)
+        if (toPort && !exits.Any(link => link.DistanceTo(x, z) <= SeaExitReach(Context, link) + ShortWaySlack))
         {
             ShowShortWay(false);
             SystemMessage("Sail into the harbour mouth or out to the open-sea exit first.", SystemMessageKind.Prompt);
@@ -111,6 +111,7 @@ public sealed partial class ClientSession
             SystemMessage(toPort ? "There is no dock to put in at from these waters." : "There is no way out to the open sea from these waters.", SystemMessageKind.Prompt);
             return true;
         }
+        if (LeaveRefused(say: true)) return true;
         ShowShortWay(false);
         Log.Info(Tag, $"{Name} chooses '{(toPort ? "Go to the Dock" : "Go to the Open Sea")}' in scene {Scene}");
         UseLink(link);
@@ -118,9 +119,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// A course set into an exit the ship is held in (it arrived inside it) is a deliberate one: the hold ends, so the exit
-    /// fires (or, offshore, asks) once the ship is there. Before, a ship put on the world map by "Go to the Open Sea" lay
-    /// inside the Athens mark's reach, and sailing back onto the mark did nothing until it had sailed out and in again.
+    /// A course set into an exit the ship is held in releases the hold, so the exit fires or asks on arrival.
     /// </summary>
     private void ReleaseSeaExitsAt(float x, float z)
     {
@@ -133,8 +132,7 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// Whether a ship at (x, z) is inside a sea exit. Same reach as a move into the link (LinkReach): the radius, widened by
-    /// the distance to the nearest water for links whose centre lies on land (ocean port marks sit on the coast, up to 13
-    /// units inland), so a ship that stopped at the coast in front of a port mark enters the port on the next tick.
+    /// the distance to the nearest water for links whose centre lies on land.
     /// </summary>
     public bool InSeaExit(SceneLink link, float x, float z) => link.Radius > 0f && link.DistanceTo(x, z) <= SeaExitReach(Context, link);
 }

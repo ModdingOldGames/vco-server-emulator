@@ -39,8 +39,8 @@ public sealed partial class SeaWorld
 
     private static float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 
-    private static bool Fightable(ClientSession session, int scene)
-        => session.InWorld && session.AtSea && !session.SeaSunk && session.Scene == scene && session.Mover != null;
+    private static bool Fightable(ClientSession session, SeaNpcDefinition ship)
+        => session.InWorld && session.AtSea && !session.SeaSunk && session.Scene == ship.Scene && session.Copy == ship.Copy && session.Mover != null;
 
     private void AiTick(SeaNpcState ship, List<ClientSession> sailors, long now)
     {
@@ -50,7 +50,7 @@ public sealed partial class SeaWorld
         (float x, float z) = ship.Position;
 
         ClientSession? target = ship.Target;
-        if (target != null && (!Fightable(target, definition.Scene) || (!definition.Aggressive && now > ship.AggroUntil)))
+        if (target != null && (!Fightable(target, definition) || (!definition.Aggressive && now > ship.AggroUntil)))
             target = ship.Target = null;
 
         float fromHome = Distance(x, z, ship.HomeX, ship.HomeZ);
@@ -94,6 +94,13 @@ public sealed partial class SeaWorld
             return;
         }
         if (ship.Mode == SeaNpcMode.Flee || ship.Mode == SeaNpcMode.Chase) ship.Mode = SeaNpcMode.Return;
+        // ambient traffic sails its lane to the far port (SeaWorld.Traffic)
+        if (IsTraffic(definition) && !definition.Transient)
+        {
+            ship.Mode = SeaNpcMode.Patrol;
+            TrafficSail(ship, now);
+            return;
+        }
         if (definition.Route.Count < 2 && (ship.Mode == SeaNpcMode.Return || fromHome > WanderOf(definition) * 1.5f))
         {
             ReturnHome(ship, x, z, now);
@@ -107,19 +114,21 @@ public sealed partial class SeaWorld
     private ClientSession? Acquire(SeaNpcState ship, List<ClientSession> sailors, float x, float z)
     {
         SeaNpcDefinition definition = ship.Definition;
-        if (ship.Owner != null) return Fightable(ship.Owner, definition.Scene) ? ship.Owner : null;
+        if (ship.Owner != null) return Fightable(ship.Owner, definition) ? ship.Owner : null;
         float aggro = AggroRadiusOf(definition);
         int protectedBelow = Combat.Encounters.ProtectedBelowTotalLevel;
         ClientSession? best = null;
         float bestDistance = float.MaxValue;
         foreach (ClientSession session in sailors)
         {
-            if (!Fightable(session, definition.Scene)) continue;
-            if (definition.Navy ? !session.IsPirate : Combat.Ai.PiratesSpareWanted && session.IsPirate) continue;
+            if (!Fightable(session, definition)) continue;
+            // traffic: patrols, frigates and armed merchants only go for notorious captains and enemies of their nation
+            if (IsTraffic(definition)) { if (!TrafficHostileTo(definition, session)) continue; }
+            else if (definition.Navy ? !session.IsPirate : Combat.Ai.PiratesSpareWanted && session.IsPirate) continue;
             if (protectedBelow > 0 && session.TotalSkillLevel < protectedBelow) continue;
             if (definition.LuredByCargo && CargoLevel(session) <= 0) continue;
             // Protecting Flag: NPC pirates leave the captain alone (not the navy, not inside a sea instance he sailed into).
-            if (!definition.Navy && definition.Instance.Length == 0 && session.SeaProtected) continue;
+            if (!definition.Navy && !IsTraffic(definition) && definition.Instance.Length == 0 && session.SeaProtected) continue;
             // Instance ships go only for captains inside their waters (entered: told and level-checked first).
             if (definition.Instance.Length > 0 && !(_insideInstance.TryGetValue(session, out string? inside) && inside == definition.Instance)) continue;
             (float sx, float sz) = session.Mover!.Now();
@@ -270,7 +279,8 @@ public sealed partial class SeaWorld
             if (grid != null && (!grid.IsWalkable(gx, gz) || !grid.LineOfSightClear(x, z, gx, gz))) continue;
             float speed = SpeedOf(definition) * Math.Clamp(rules.PatrolSpeedPercent, 10, 100) / 100f;
             MoveShip(ship, gx, gz, speed);
-            float seconds = Distance(x, z, gx, gz) / Math.Max(0.5f, speed);
+            float patrolSpeed = IsOceanScene(definition.Scene) ? ship.Mover.Speed : Math.Max(0.5f, speed);
+            float seconds = Distance(x, z, gx, gz) / patrolSpeed;
             int pause = Random.Next(Math.Max(0, rules.WanderPauseMinSeconds), Math.Max(rules.WanderPauseMinSeconds, rules.WanderPauseMaxSeconds) + 1);
             ship.NextDecisionAt = now + (long)((seconds + pause) * 1000);
             return;
@@ -315,17 +325,16 @@ public sealed partial class SeaWorld
         MoveShip(ship, gx, gz, speed);
     }
 
-    /// <summary>A course to (gx, gz), shown to every sailor of the scene like a player's ship move: a manoeuvre (arcs at the
-    /// rate of turn, way gathered and lost, ShipManeuver) sent chord by chord, or one straight leg when manoeuvres are off
-    /// or no arc fits the sea mask.</summary>
+    /// <summary>A course to (gx, gz). World-map ships sail straight legs. Offshore, a manoeuvre is sent chord by chord
+    /// when enabled and when the arc fits the sea mask.</summary>
     private void MoveShip(SeaNpcState ship, float gx, float gz, float speed, Action<ManeuverSettings>? tune = null)
     {
         Mover mover = ship.Mover;
         // Damage Square Sail / Damage Rudder accidents slow her (SeaWorld.Weapons.cs).
         float cruise = Math.Max(0.5f, speed * ship.SpeedFactor);
-        int rate = Math.Clamp(Combat.Ai.TurnRate, 30, 1800);
-        if (ship.Definition.Scene / 1000 == 1000)
-            rate = Math.Clamp((int)MathF.Round(rate * MathF.Max(1f, _context.Settings.World.OceanTurnScale)), 30, 3600);
+        bool worldMap = IsOceanScene(ship.Definition.Scene);
+        if (worldMap) cruise = _context.Settings.World.WorldMapCoordinateSpeed(cruise);
+        int rate = worldMap ? 0 : Math.Clamp(Combat.Ai.TurnRate, 30, 1800);
         ship.Legs++;
         ship.Chords.Clear();
         int serial = ++ship.ChordSerial;
@@ -338,9 +347,9 @@ public sealed partial class SeaWorld
             mover = ship.Mover;
             serial = ship.ChordSerial;
             byte[] place = ship.PlacePacket();
-            foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.Send(place, $"({ship.Definition.Name} afloat)");
+            foreach (ClientSession session in Sailors(ship.Definition)) session.Send(place, $"({ship.Definition.Name} afloat)");
         }
-        if (_context.Settings.World.ShipManoeuvres)
+        if (!worldMap && _context.Settings.World.ShipManoeuvres)
         {
             (float x, float z) = mover.Now();
             var settings = new ManeuverSettings
@@ -375,14 +384,14 @@ public sealed partial class SeaWorld
         mover.MoveTo(gx, gz);
         mover.Speed = cruise;
         byte[] move = ship.PlacePacket();
-        foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.Send(move, $"({ship.Definition.Name} sails)");
+        foreach (ClientSession session in Sailors(ship.Definition)) session.Send(move, $"({ship.Definition.Name} sails)");
     }
 
     private void SailChord(SeaNpcState ship, ManeuverLeg chord, bool chained)
     {
         ship.Mover.Begin(chord, chained);
         byte[] move = ship.PlacePacket();
-        foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.Send(move, $"({ship.Definition.Name} sails)");
+        foreach (ClientSession session in Sailors(ship.Definition)) session.Send(move, $"({ship.Definition.Name} sails)");
     }
 
     /// <summary>Sends the queued chords of a ship's manoeuvre a moment before each previous one ends.</summary>
@@ -419,7 +428,7 @@ public sealed partial class SeaWorld
             ["RatioSailHP"] = ship.RatioSail,
             ["RatioSailorHP"] = ship.RatioSailors,
         }));
-        foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.Send(state, $"({ship.Definition.Name} state)");
+        foreach (ClientSession session in Sailors(ship.Definition)) session.Send(state, $"({ship.Definition.Name} state)");
     }
 
     /// <summary>Armed ships ram: hull damage by their level and speed, a tenth of it as recoil on themselves.</summary>
@@ -436,7 +445,7 @@ public sealed partial class SeaWorld
         NpcBumping(ship, 1);
         Later(2, () => { if (!ship.Dead && !ship.Gone) NpcBumping(ship, 0); });
         (float sx, float sz) = ship.Position;
-        ShipEffect(definition.Scene, target.ObjectId, target, "bump", sx, sz);
+        ShipEffect(definition, target.ObjectId, target, "bump", sx, sz);
         target.TakeSeaNpcBlow(ship, hull, 0, crew, $"The {definition.Name} rams your ship!");
         // Bounce off: open the distance again.
         (float x, float z) = ship.Position;

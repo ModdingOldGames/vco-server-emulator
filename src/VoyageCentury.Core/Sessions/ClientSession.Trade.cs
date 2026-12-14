@@ -39,6 +39,7 @@ public sealed partial class ClientSession
     /// </summary>
     public void SelectPlayer(ClientSession player)
     {
+        _failedPartySelection = false;
         SelectedPlayerId = player.ObjectId;
         SendSelection(player.ObjectId, SelectionFunctionsFor(player), $"(select {player.Name})");
     }
@@ -397,9 +398,11 @@ public sealed partial class ClientSession
     /// never merges into a plain stack.</summary>
     private bool ReceiveIntoBag(string name, int photo, int amount, string note, ItemStack? quality = null)
     {
+        // a whistle with its pet (docs/pets.md) takes its own slot and keeps the pet
+        if (quality?.Pet != null) return ReceiveWhistle(quality.Pet.Clone(), note);
         if (!Economy.ItemQuality.Distinct(quality)) quality = null;
         if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality);
-        int slot = quality != null ? 0 : Items.FirstOrDefault(pair => pair.Value.Name == name).Key;
+        int slot = quality != null ? 0 : Items.FirstOrDefault(pair => pair.Value.Name == name && pair.Value.Pet == null).Key;
         if (slot != 0)
         {
             Items[slot].Amount += amount;

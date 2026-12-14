@@ -795,6 +795,7 @@ public sealed partial class Generator
             Woniu = WoniuReport(),
             VcWiki = VcWikiReport(),
             Bbo = BboReport(),
+            BboLive = BboLiveReport(),
             Refit = RefitReport(),
         });
         _notes.Add($"0.70 research: {professions.Count} professions, {stunts.Count} stunt trees, {talents.Count} colony talents, {_r070Bosses.Count} bosses, {events.Count} events, {_r070Conflicts.Count} conflicts");

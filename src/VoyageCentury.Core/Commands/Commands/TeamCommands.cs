@@ -4,7 +4,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 
 public sealed class TeamCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["TeamInvite", "TeamObj", "KickOut", "FallOut", "ChangeTeamOceanMode", TeamDirectory.RequestKind];
+    public IEnumerable<string> Names => ["TeamLoot", "TeamRole", "TeamTarget", "TeamAid", "TeamInvite", "TeamObj", "KickOut", "FallOut", "ChangeTeamOceanMode", TeamDirectory.RequestKind];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -12,6 +12,18 @@ public sealed class TeamCommands : ITextCommand
         {
             case "TeamInvite" or "TeamObj" when words.Length == 2:
                 TeamDirectory.Invite(session, words[1]);
+                return true;
+            case "TeamLoot" when words.Length is 2 or 3 && int.TryParse(words[1], out int rule):
+                TeamDirectory.SetLoot(session, rule, words.Length == 3 ? words[2] : "");
+                return true;
+            case "TeamRole" when words.Length == 3:
+                TeamDirectory.SetRole(session, words[1], words[2]);
+                return true;
+            case "TeamTarget" when words.Length == 2 && int.TryParse(words[1], out int id):
+                session.SelectTeammate(id);
+                return true;
+            case "TeamAid" when words.Length == 2 && int.TryParse(words[1], out int patient):
+                session.PartyAid(patient);
                 return true;
             case "KickOut" when words.Length == 2:
                 TeamDirectory.Kick(session, words[1]);

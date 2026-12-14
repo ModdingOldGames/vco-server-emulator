@@ -104,7 +104,7 @@ public sealed partial class ClientSession
     /// hull (elite x3, boss x10), its named loot table (elites and bosses: boss cannons, drawings, treasure), trade goods of
     /// its level from smugglers, and now and then cloth of its level from raiders and armed ships.
     /// </summary>
-    private void GrantSeaSpoils(SeaNpcState ship)
+    private void GrantSeaSpoils(SeaNpcState ship, ClientSession recipient, List<ClientSession> party)
     {
         SeaNpcDefinition definition = ship.Definition;
         SeaWorld sea = Sea;
@@ -112,6 +112,19 @@ public sealed partial class ClientSession
         long experience = (long)definition.Hull * Math.Max(0, combat.SinkExperiencePercentOfHull) / 100 * Math.Max(0, definition.ExperiencePercent) / 100;
         if (definition.Rank > 0 && experience > 0) GainSkillExperience("SKILL_SEABATTLE", experience);
 
+        if (definition.Rank > 0 && experience > 0)
+            foreach (var mate in party.Where(m => m != this))
+                mate.GainSkillExperience("SKILL_SEABATTLE", experience * Rule.Skills.PartyExperiencePercent / 100);
+        recipient.ReceiveSeaSpoils(definition);
+        if (definition.Boss)
+            foreach (ClientSession session in Context.World.Sessions.Where(s => s.InWorld).ToList())
+                session.SystemMessage($"{Name} has sunk the {definition.Name}!", SystemMessageKind.System);
+    }
+
+    private void ReceiveSeaSpoils(SeaNpcDefinition definition)
+    {
+        SeaWorld sea = Sea;
+        SeaCombatData combat = sea.Combat;
         var spoils = new List<(string Item, int Amount, int Photo)>();
         if (definition.Loot.Length > 0 && combat.Loot.TryGetValue(definition.Loot, out List<SeaLootDrop>? table))
         {
@@ -129,7 +142,7 @@ public sealed partial class ClientSession
                 .OrderBy(name => name, StringComparer.Ordinal).ToList();
             if (goods.Count > 0) spoils.Add((goods[sea.Random.Next(goods.Count)], 1 + sea.Random.Next(3), 0));
         }
-        else if (definition.Rank > 0 && sea.Random.Next(100) < combat.MaterialPercent)
+        else if (definition.Rank > 0 && !SeaWorld.IsTraffic(definition) && sea.Random.Next(100) < combat.MaterialPercent)
         {
             spoils.Add(("IDName" + (3834 + level).ToString("00000000"), 1 + sea.Random.Next(2), 0));
         }
@@ -149,9 +162,6 @@ public sealed partial class ClientSession
             AnnounceGain(item, amount);
         }
         if (spoils.Count > 0) Log.Info(Tag, $"{Name} salvages {string.Join(", ", spoils.Select(s => $"{s.Item} x{s.Amount}"))} from {definition.Name}");
-        if (definition.Boss)
-            foreach (ClientSession session in Context.World.Sessions.Where(s => s.InWorld).ToList())
-                session.SystemMessage($"{Name} has sunk the {definition.Name}!", SystemMessageKind.System);
     }
 
     /// <summary>Salvaged trade goods go to the hold (cost 0: no trade profit is booked on them).</summary>

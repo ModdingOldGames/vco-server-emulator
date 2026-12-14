@@ -10,7 +10,7 @@ public sealed partial class ClientSession
 {
     private static readonly string[] StatProperties = ["MaxHP", "MaxSP", "AT", "DF", "HitRatio", "DodgeRatio", "Level",
         // the 0.70 character sheet ([Role] RoleAttrib0-15 of interface_main.ini), appended to properties.json
-        "WorkLevel", "DoubleDamage", "DoubleDamage0_", "AddDamageScope", "AddDamageSco0_", "Ward", "SkillHap", "Physique", "Response", "Backbone"];
+        "WorkLevel", "WorkExp", "WorkExpMax", "DoubleDamage", "DoubleDamage0_", "AddDamageScope", "AddDamageSco0_", "Ward", "SkillHap", "Physique", "Response", "Backbone"];
 
     private static readonly string[] StatStates = ["IsUSSword3", "IsUSFalchion3", "IsUSAxe3"];
 
@@ -211,7 +211,12 @@ public sealed partial class ClientSession
         // Bare-handed Fighting, Reaction = dodge, Willpower = Medicine.
         int passive = combat.PassiveChancePercentPerLevel;
         int ward = fight == "SKILL_AXE" ? passive * UniqueSkillLevel("US_AXE2") : 0;
-        Properties["WorkLevel"] = TotalSkillLevel;
+        // WorkLevel = the vocation level (0.70 HUD portrait number, sheet row "Level", the level over the head), WorkExp /
+        // WorkExpMax = the HUD bar track_mainskillload [client RE: wn_3dwnd 0x1015b187]; docs/research-vocation-070.md
+        (int workLevel, long workExp, long workNext) = VocationRule.Progress(VocationExperience);
+        Properties["WorkLevel"] = workLevel;
+        Properties["WorkExp"] = (int)Math.Min(int.MaxValue, workExp);
+        Properties["WorkExpMax"] = (int)Math.Min(int.MaxValue, workNext);
         Properties["DoubleDamage"] = Math.Max(0, (fight == "SKILL_SWORD" ? passive * UniqueSkillLevel("US_SWORD2") : 0) + BuffEffect("CritPercent"));
         Properties["DoubleDamage0_"] = 0;
         Properties["AddDamageScope"] = Math.Max(0, BuffEffect("DamagePercent"));
@@ -271,7 +276,7 @@ public sealed partial class ClientSession
         }
         dealt += ProcsOnMonster(monster, state, dealt);
         if (!Wound(monster, state, dealt, colour)) return;
-        PetAssist(monster, state);
+        PetJoinsOwner(monster);
 
         string second = fight switch
         {
@@ -286,6 +291,8 @@ public sealed partial class ClientSession
 
     public void TakeMonsterHit(MonsterDefinition monster, MonsterState state)
     {
+        // a monster the pet struck fights the pet (ClientSession.PetCombat.cs)
+        if (state.TargetsPet && PetTakesMonsterHit(monster, state)) return;
         if (Mover == null || Hp <= 0 || AtSea || Scene != monster.Scene) return;
         if (Environment.TickCount64 < state.StunnedUntil) return;
         CombatRuleSet rules = Rule.Combat;
@@ -345,26 +352,42 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Fighting experience into the weapon skill; Bare-handed Fighting gains BareHandedSharePercent of it at the same
-    /// time (tristansguide ~1.6x [high]); a summoned pet adds half again on land (17173, Nov 2007 [high]).</summary>
+    /// time (tristansguide ~1.6x [high]). A pet adds nothing here: under the IGG pet rules the pet earns its own EXP and the
+    /// owner gets the experience of the monsters it kills (docs/pets.md).</summary>
     private void GainFightExperience(long amount)
     {
         if (amount <= 0) return;
         SkillRules rules = Rule.Skills;
-        if (Character.Pet is { Out: true } && !AtSea) amount = amount * (100 + Rule.Pets.ExperienceBonusPercent) / 100;
         string fight = FightingSkill();
-        GainSkillExperience(fight, amount);
-        if (fight != BareHands) GainSkillExperience(BareHands, amount * rules.BareHandedSharePercent / 100);
+        // fighting experience does not count toward the vocation again: kills pay it directly (CreditKill)
+        _fightExperience = true;
+        try
+        {
+            GainSkillExperience(fight, amount);
+            if (fight != BareHands) GainSkillExperience(BareHands, amount * rules.BareHandedSharePercent / 100);
+        }
+        finally
+        {
+            _fightExperience = false;
+        }
     }
+
+    /// <summary>Set while fighting experience is paid (ShareSkillExperience skips it).</summary>
+    private bool _fightExperience;
+
+    /// <summary>Vocation experience of a kill (VocationRules.KillShare: 40 % of KillExp [BBO live]), with its line and floater.</summary>
+    public void GainKillVocation(MonsterDefinition monster, int percent = 100)
+        => GainVocationExperience(VocationRule.KillShare(monster.KillExp, FightingSkill(), Character.WorkRoute) * percent / 100);
 
     /// <summary>The kill of a monster credited to this player: silver, kill EXP (teammates in the scene get PartyExperiencePercent
     /// of it each, 17173 2005-07-23 [high]), spoils, quest and event kills.</summary>
-    private void CreditKill(MonsterDefinition monster, bool experience)
+    private void CreditKill(MonsterDefinition monster, bool experience, ClientSession recipient, List<ClientSession> party)
     {
         int gold = monster.GoldMax > monster.Gold ? Random.Shared.Next(monster.Gold, monster.GoldMax + 1) : monster.Gold;
         if (gold > 0)
         {
-            SetMoney(Money + gold);
-            SystemMessage($"You defeated the {monster.Name} and found {gold} silver coins.");
+            recipient.SetMoney(recipient.Money + gold);
+            recipient.SystemMessage($"You defeated the {monster.Name} and found {gold} silver coins.");
         }
         else
         {
@@ -373,11 +396,16 @@ public sealed partial class ClientSession
         if (experience && monster.KillExp > 0)
         {
             GainFightExperience(monster.KillExp);
-            if (Team is { } team)
-                foreach (ClientSession mate in team.Members.Where(m => m != this && m.InWorld && m.Scene == Scene && m.Copy == Copy).ToList())
+            GainKillVocation(monster);
+            if (party.Count > 1)
+                foreach (ClientSession mate in party.Where(m => m != this))
+                {
                     mate.GainFightExperience((long)monster.KillExp * Rule.Skills.PartyExperiencePercent / 100);
+                    // teammates get the same share of the kill's vocation experience as of its kill EXP [server]
+                    mate.GainKillVocation(monster, Rule.Skills.PartyExperiencePercent);
+                }
         }
-        DiscoverCreature(monster);
+        foreach (var mate in party) mate.DiscoverCreature(monster);
         // treasure map pieces come with the spoils (RollLoot, ClientSession.Treasure TreasurePieceLoot)
         Save();
         Log.Info(Tag, $"{Name} killed {monster.Name}");
@@ -424,13 +452,19 @@ public sealed partial class ClientSession
         state.Target = null;
         ClientSession credited = claimed && state.Owner is { } owner ? owner : this;
         if (credited != this) SystemMessage($"The {monster.Name} falls, but {credited.Name} claimed it first.");
-        credited.CreditKill(monster, experience || claimed);
+        var party = credited.PartyRecipients();
+        var recipient = credited.RewardRecipient(party);
+        credited.CreditKill(monster, experience || claimed, recipient, party);
         // The corpse stays a while (World.ScheduleRespawn: research gaps3_respawn corpse fade), then the spot returns.
         Context.World.ScheduleRespawn(monster, Copy);
         if (monster.Boss.Length > 0) Context.World.BossDied(monster, Copy, this);
-        credited.LootCorpse(monster, Copy);
-        credited.OnMonsterKilled(monster.Id);
-        credited.OnEventMonsterKilled(monster);
+        recipient.LootCorpse(monster, Copy);
+        if (recipient != credited) recipient.Save();
+        foreach (var mate in party)
+        {
+            mate.OnMonsterKilled(monster.Id);
+            mate.OnEventMonsterKilled(monster);
+        }
         return false;
     }
 }

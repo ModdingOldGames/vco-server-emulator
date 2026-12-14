@@ -228,8 +228,8 @@ a fan source of the same era or a match between client and fan data, **[low]** a
 ## Gathering, crafting, skills
 
 * `Search` (and `Gather`) next to a node: needs the skill and one of its tools (the tutor's *Inferior* tool or better),
-  costs 2 SP, 2.5 s cooldown, success 60% + 4% per level above the yield's requirement (max 95%), skill experience per
-  yield level. Without a node `Search` keeps its old message.
+  costs 2 SP. Mining, timber felling and fishing roll every 12 s. Planting stays at 2.5 s.
+  See [collection mechanics, sources and location grades](gathering-070.md). Without a node `Search` keeps its old message.
 * Crafting: recipe skill and level from makingitem.ini; success 70% at the required level +5% per level above [low]; a
   failure spoils half of each material. Mining and Timber Felling refine ore -> metal and logs -> timber (makingitem.ini).
 * Skill tutors: every city's tutor (generated from map marks) teaches the existing lesson list; the five newbie ports stop
@@ -241,7 +241,11 @@ a fan source of the same era or a match between client and fan data, **[low]** a
 Trade goods have a base price (median FAQ price). At each port:
 
 * **Buying** from the trader costs the local price (the FAQ's observation at that port, else the base), raised by recent
-  purchases there and lowered 1% per 10 amity (max 10%), then the Eloquence discount.
+  purchases there and lowered 1% per 10 amity (max 10%), then the Eloquence discount: 10% (EconomyRules.TradeDiscountPercent;
+  TradeDiscountByGood can set another size per good, empty by default) when 10 x the goods' Level < Eloquence + 5. Rule and
+  size are the 0.70 client's: UILogic_Main.dll dlgBourse.c (0x1003ab60) makes that test and writes numtostring.ini
+  [DlgBuyBale] 7 "10% Discount" in green on the goods cell (and [DlgBuyBale] 8 on a cabin cell of such goods, whose sale
+  gets the Eloquence bonus). After each purchase or sale the shelf, GoodsInfo / GoodsDiscount and the cabin prices are re-sent.
 * **Selling** where the good is produced pays 80% of the local price. Elsewhere the base price plus a premium of
   10% + 80% per 1000 world-map units from the nearest producing port (cross-map 1500 units, max 120%), lowered by recent
   sales there (2 permille per unit, max 40%, recovering 20 units per minute), +1% per 10 amity, then the Eloquence bonus and
@@ -1519,3 +1523,38 @@ Confirmed: the grappling-hook range 10 (L1-8, already set by the woniu step), 25
 instructor quests, 54 weapons, 14 rams/hooks. Conflicts kept: High-Level Knight Cutlass attack 10 vs 11, Lieutenant
 Command Falchion 40 vs 45, quest 254. Never applied: the 35-attack starter gun 新兵の銃 and the dragon battle falchions
 (later-era gear). Details: research070.json VcWiki; counts: summary.json "0.70 research vcwiki ...".
+
+## BBO live shop observations (`Generator.BboLive070`, 2026-12-13)
+
+`data/game/research-070/bbo-live/shops_observed.csv` holds what the user saw at NPC shops on the live Bounty Bay Online
+English server (city, npc role, tab, `;`-separated names). BBO is a later version, so a list is applied only to the NPC it
+was seen at, never copied to other cities. The pass runs last (after `BuildDrawings`): all rows of one city + role become
+that NPC's whole shop (Equipment 15, Material 23, Item 17; unlisted tabs empty). Names go through the 0.70 namelist
+(case-insensitive; BBO "Axe" = the timber-felling axe tiers); "Ore N tiers" = Pig Iron, Pure Iron, Bronze, Brass, Copper,
+Green Silver, Pure Silver (, Purple Gold, Black Gold), "Wood (timber) N tiers" = Level 1..N Timber, "Moulds Lv a-b" =
+Level a..b Mould, "Telescopes all tiers" = IDName00004798-4806. Only server articles (a goods record) are sold; 0.70 names
+without one and BBO-only names are listed in the NPC's `ShopSources.Stock` ("BBO live 2026-12-13 (user observation) ...
+[bbo-live, medium] (was: ...)") and in `research070.json` `BboLive` (per shop: tabs, not sold, added, removed).
+
+Applied so far: Beirut Blacksmith (17 equipment, 24 materials observed, of which only the 10 moulds stay on sale, see "Gatherables are bot-economy only" below; 4 drawings) and Beirut Alchemist (adds the High-level
+Vessel). Not sold: the nine telescopes (0.70 names, no item records), Sax Drawing (no Sax in 0.70), Crystal Vessel, Melting
+Activator, Timber Agglutinant (0.70 names, no server article), Small/Medium/Big Medicine Kit (BBO names; 0.70 has
+Low-level/Secondary/High-level Medic Kit, not server articles), No-weight Potion (0.70 item-mall pack DJ007129).
+
+A shop shelf with more than 18 articles is sent with a larger view (`ClientSession.OpenShop`); the client's grid pages it.
+
+Item stats from the BBO tooltip: Inferior Pickaxe Attack 1, Durability 250, Weight 5, Unit price 600, the same as the 2009
+Japanese wiki row (`vcwiki/items_found.csv` #90, until now a kept conflict). The hand-made `items.json` / `itemprops.json`
+entry (was price 80, durability 200, weight 1, no attack) now carries those values [bbo-live + vcwiki, medium]. The wiki
+gives the same numbers for the Inferior Timber-felling Axe and Inferior Hoe; they stay at 80 / 200 / 1 until a tooltip is
+seen.
+
+## Gatherables are bot-economy only (`Generator.BotEconomy070`, OpenVCO design 2026-12-13, not 0.70)
+
+Our design decision, not 0.70 data: after every other shop pass (hand-made stock, copied colony stock, GameFAQs lists, BBO
+live rows) the generator removes every gatherable from every NPC shop shelf except the port market (view 21): the yields of
+the gathering nodes and the products of the gathering skills' recipes (ore, logs, smelted metal, timber, fish, plants),
+trade goods (item type 14) excluded. Each NPC that lost articles gets `ShopSources.BotEconomy` ("removed ...: gatherables
+are bot-economy only (OpenVCO design 2026-12-13, not 0.70) [server]") and `summary.json` a "bot economy:" note. The hand-made
+Athens Blacksmith tab 23 dropped Pig Iron and Level 1 Timber at the source (its copies share the list). NPCs keep buying
+them; the bots supply them (docs/market-prices.md section 8).

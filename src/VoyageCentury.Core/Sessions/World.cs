@@ -16,6 +16,9 @@ public sealed class MonsterState
     public bool Fled { get; set; }
     public ClientSession? Target { get; set; }
 
+    /// <summary>The monster fights the pet of <see cref="Target"/> (the pet struck it first, docs/pets.md).</summary>
+    public bool TargetsPet { get; set; }
+
     /// <summary>Where the monster faces (tenths of a degree, 0 = +Z, clockwise; the protocol's orient), -1 = as spawned (0).
     /// Set when it turns to the one it fights (World.FaceTarget) or walks off (flees, returns).</summary>
     public int Heading { get; set; } = -1;
@@ -119,7 +122,8 @@ public sealed partial class World
     public MonsterState Monster(MonsterDefinition definition, int copy = 0)
     {
         if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? state))
-            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Dead = definition.SummonedBy.Length > 0 };
+            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Dead = definition.SummonedBy.Length > 0 ||
+                (definition.Scene == InstanceDirectory.Vault && InstanceDirectory.Of(_context).Copy(copy)?.Definition.Key == "hurricane") };
         return state;
     }
 
@@ -140,7 +144,11 @@ public sealed partial class World
         MonsterState state = Monster(definition, attacker.Copy);
         if (state.Dead || state.Fled) return;
         long now = Environment.TickCount64;
-        if (state.Target == null) state.NextAttackAt = now + _context.Data.Rules.Combat.MonsterAttackMilliseconds / 2;
+        if (state.Target == null)
+        {
+            state.NextAttackAt = now + _context.Data.Rules.Combat.MonsterAttackMilliseconds / 2;
+            state.TargetsPet = false;
+        }
         state.Target ??= attacker;
         if (now >= state.StunnedUntil) FaceTarget(definition, state, attacker.Copy);
     }
@@ -518,7 +526,7 @@ public sealed partial class World
                 if (state.Target == null && definition.Aggressive && !state.Fled)
                 {
                     List<ClientSession> near = players.Where(player => Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).ToList();
-                    state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player));
+                    state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player) * player.ThreatDistance);
                     if (state.Target != null) state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
                 }
                 // AI target priority 血少 (2005 17173 table): in a fight the monster turns on the lowest-HP player in reach.
@@ -526,7 +534,11 @@ public sealed partial class World
                          && players.Where(player => Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).MinBy(player => player.Hp) is { } weakest
                          && weakest.Hp < state.Target.Hp)
                     state.Target = weakest;
-                if (state.Target == null) continue;
+                if (state.Target == null)
+                {
+                    state.TargetsPet = false;
+                    continue;
+                }
                 if (definition.Flees && !state.Fled && now >= state.HeldUntil && 100 * state.Hp < definition.Hp * rules.FleeHpPercent)
                 {
                     (float x, float z) = state.Target.Mover!.Now();

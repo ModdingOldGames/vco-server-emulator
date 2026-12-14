@@ -19,7 +19,10 @@ public static class QuestNames
         ["poisonous Stinging Bees"] = "Killer Bee",
         ["Guarding Elftiger"] = "Guardian Elf Tiger",
         ["Crete Peg Leg Ship Captain"] = "Crete Peg Leg",
-        ["Creten Iron Hand Ship Captain"] = "Crete Iron Fist",
+        // Tasks.ini uses both Iron Fist and Iron Hand for the Crete rank 2 ships.
+        ["Cretan Peg Leg Armed Ship"] = "Crete Peg Leg Armed Ship",
+        ["Crete Iron Fist Armed Ship"] = "Crete Iron Hand Armed Ship",
+        ["Creten Iron Hand Ship Captain"] = "Crete Iron Hand",
         ["Creten Golden Eye Ship"] = "Crete Golden Eye",
         ["Armored Sea Serpent"] = "Armoured Sea Serpent",
         ["Armored Sea Serpents"] = "Armoured Sea Serpent",

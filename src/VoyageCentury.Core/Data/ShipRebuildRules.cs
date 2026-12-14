@@ -39,7 +39,11 @@ public static class ShipRebuildRules
     /// gained.
     /// </summary>
     public static bool GainExperience(OwnedShip owned, ShipAttribute attribute, long amount, int cap, SkillRules skills)
+        => GainExperience(owned, attribute, amount, cap, skills, out _);
+
+    public static bool GainExperience(OwnedShip owned, ShipAttribute attribute, long amount, int cap, SkillRules skills, out long credited)
     {
+        credited = 0;
         if (amount <= 0) return false;
         int level = attribute switch
         {
@@ -61,6 +65,7 @@ public static class ShipRebuildRules
             level++;
             raised = true;
         }
+        credited = level >= cap ? amount - experience : amount;
         if (level >= cap) experience = 0;
         int kept = (int)Math.Min(int.MaxValue, experience);
         switch (attribute)

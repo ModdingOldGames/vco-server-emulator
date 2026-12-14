@@ -21,6 +21,7 @@ public sealed partial class ClientSession
     public const int GraveKeyOption = 606;
     /// <summary>Hurricane 6F: open a treasure chest (research secC #6 [high]: the entrance chest is free and yields a key).</summary>
     public const int TreasureChestOption = 607;
+    public const int PirateLairOption = 608;
     public const int ColonyVisitOption = 610;
     public const int ColonyStatusOption = 611;
     public const int ColonyLevelOption = 612;
@@ -55,32 +56,42 @@ public sealed partial class ClientSession
         return $"Here is the {Context.Data.NameOf(keys.KeyItem)}: it opens the Ancient Grave.";
     }
 
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, HashSet<(int Copy, int Chest)>> OpenedChests = new();
+    private bool IsLairEntrance(NpcDefinition npc) => IsV070 && npc.Scene == 1601002 && npc.Name == "Hell Messenger";
+    private bool IsHiddenVaultChest(NpcDefinition npc) => npc.Scene == InstanceDirectory.Vault &&
+        InstanceDirectory.Of(Context).IsLair(Copy) && npc.Extra.Any(e => e.Option == TreasureChestOption);
 
-    /// <summary>
-    /// Hurricane 6F chests (research secC #6 [high]): five a copy; the one at the entrance opens without a key and holds a
-    /// second Key to Treasure Chest, each of the four platform chests takes a key, and an attempt can fail and still use the key
-    /// (ChestFailPercent [server]). A chest opens once per copy.
-    /// </summary>
+    /// <summary>Hurricane Island, 6F. The entrance chest starts the chain. The four numbered
+    /// chests must be opened in order. Progress belongs to the party copy, not the player.</summary>
     public string OpenTreasureChest(int chest)
     {
         KeyRule070 keys = Context.Data.Research070.Keys;
-        if (Scene != keys.ChestScene) return "There is no chest here.";
-        HashSet<(int Copy, int Chest)> opened = OpenedChests.GetValue(Context, _ => []);
-        if (opened.Contains((Copy, chest))) return "The chest is empty.";
-        bool entrance = Context.Data.Npcs.TryGetValue(chest, out NpcDefinition? npc) && npc.Name.Contains("entrance", StringComparison.OrdinalIgnoreCase);
-        if (entrance)
+        var copy = InstanceDirectory.Of(Context).Copy(Copy);
+        if (Scene != keys.ChestScene || copy?.Definition.Key != "hurricane" ||
+            !Context.Data.Npcs.TryGetValue(chest, out var npc) || npc.Scene != Scene ||
+            !npc.Extra.Any(e => e.Option == TreasureChestOption)) return "There is no chest here.";
+        var opened = copy.OpenedChests;
+        if (opened.Contains(chest)) return "The chest is empty.";
+        if (npc.Name == "Treasure Chest (entrance)")
         {
-            opened.Add((Copy, chest));
-            return GiveItem(keys.ChestKey, 1) ? $"The chest opens by itself: inside lies a {Context.Data.NameOf(keys.ChestKey)}." : "Your bag is full.";
+            if (!GiveItem(keys.ChestKey, 1)) return "Your bag is full.";
+            opened.Add(chest);
+            return $"The chest opens by itself. Take the {Context.Data.NameOf(keys.ChestKey)} to Treasure Chest 1. Open the others in order.";
         }
-        if (OwnedAnywhereOf(keys.ChestKey) <= 0) return $"The chest is locked: it needs a {Context.Data.NameOf(keys.ChestKey)}.";
-        TakeOwnedAnywhere(keys.ChestKey, 1);
-        if (Random.Shared.Next(100) < keys.ChestFailPercent) return "The lock jams and the key breaks. The chest stays shut.";
-        opened.Add((Copy, chest));
-        var loot = new MonsterDefinition { Name = "Treasure Chest", Loot = "hurricane-6f-chest", Scene = Scene };
-        List<(string Item, int Amount)> found = DropLoot(loot);
-        return found.Count == 0 ? "The chest opens: it is empty." : "The chest opens.";
+        if (opened.Count == 0 || OwnedAnywhereOf(keys.ChestKey) <= 0)
+            return $"The chest is locked. It needs a {Context.Data.NameOf(keys.ChestKey)}.";
+        if (npc.Name != $"Treasure Chest {opened.Count}")
+        {
+            TakeOwnedAnywhere(keys.ChestKey, 1);
+            return "The wrong lock breaks the key. The chest stays shut.";
+        }
+        opened.Add(chest);
+        // All links use the same inventory icon and name. Retain the key between locks so
+        // a full bag cannot strand the party when a chest replaces it with the next key.
+        bool last = opened.Count == keys.Chests;
+        if (last) TakeOwnedAnywhere(keys.ChestKey, 1);
+        DropLoot(new MonsterDefinition { Name = "Treasure Chest", Loot = "hurricane-6f-chest", Scene = Scene });
+        return last ? "You have opened the last treasure chest." :
+            $"You find treasure and the key to Treasure Chest {opened.Count}.";
     }
 
     /// <summary>After an arena match: full health, the ship repaired (nobody dies in the arena).</summary>
@@ -114,6 +125,13 @@ public sealed partial class ClientSession
             case GraveKeyOption:
                 reply = ExchangeGuardianHearts();
                 break;
+            case PirateLairOption:
+                if (TalkingTo != target || !Context.Data.Npcs.TryGetValue(target, out var messenger) ||
+                    Scene != messenger.Scene || !IsLairEntrance(messenger)) return true;
+                if (!InstanceDirectory.Of(Context).AdmitLair(this)) return true;
+                CloseMenu();
+                Travel(InstanceDirectory.Vault);
+                return true;
             case TreasureChestOption:
                 reply = OpenTreasureChest(target);
                 break;

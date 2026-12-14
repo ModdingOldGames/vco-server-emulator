@@ -389,6 +389,8 @@ public sealed partial class ClientSession
             if (scene != Pvp.PrisonScene) Sea.Later(0.5, () => { if (InWorld && Scene == scene && Imprisoned) GoToPrison(); });
             return;
         }
+        // an enemy of the port's nation (negative amity) is arrested too (ClientSession.SeaTraffic)
+        if (CheckNationGuards(scene)) return;
         if (Character.Notoriety <= 0 || !Pvp.Guarded(scene, IsPirate)) return;
         Sea.Later(1.0, () =>
         {

@@ -44,6 +44,37 @@ public sealed class RecordProgress
 
     public int HighestLevel(CharacterRecord record) => SkillKeys(record).Select(key => SkillLevel(record, key)).DefaultIfEmpty(0).Max();
 
+    public VocationRules Vocation => _data.Rules.Vocation;
+
+    /// <summary>The vocation experience of a record, counted from its skills the first time (ClientSession.EnsureVocation).</summary>
+    public long VocationExperience(CharacterRecord record)
+    {
+        if (record.VocationExp < 0)
+            record.VocationExp = Vocation.Migrated(SkillKeys(record).Select(key => (SkillLevel(record, key), (long)record.SkillExperience.GetValueOrDefault(key))), Rules);
+        return record.VocationExp;
+    }
+
+    /// <summary>The vocation (0.70 profession) level: quest, instance and arena gates (ClientSession.VocationLevel).</summary>
+    public int VocationLevel(CharacterRecord record) => Vocation.LevelOf(VocationExperience(record));
+
+    /// <summary>Adds vocation experience (ClientSession.GainVocationExperience without lines): levels gained.</summary>
+    public int GainVocation(CharacterRecord record, long amount)
+    {
+        if (amount <= 0) return 0;
+        int before = VocationLevel(record);
+        if (before >= Vocation.MaxLevel) return 0;
+        record.VocationExp = Math.Min(Vocation.TotalAt(Vocation.MaxLevel), record.VocationExp + amount);
+        return Vocation.LevelOf(record.VocationExp) - before;
+    }
+
+    /// <summary>Experience of a quest reward key: "PROFESSION" = vocation, any other = that skill.</summary>
+    public void GainQuestExperience(CharacterRecord record, string key, long amount)
+    {
+        if (key == "SHIP_MOVE") GainShipExperience(record, ShipAttribute.Move, amount);
+        else if (key == "PROFESSION") GainVocation(record, amount);
+        else GainExperience(record, key, amount);
+    }
+
     public void SetSkillLevel(CharacterRecord record, string key, int level)
     {
         int id = _data.Creation.Skills.IndexOf(key);
@@ -68,16 +99,19 @@ public sealed class RecordProgress
             : Rules.PhaseOneCap;
 
     /// <summary>Adds experience to a skill (the session's GainSkillExperience without packets): levels gained.</summary>
-    public int GainExperience(CharacterRecord record, string key, long amount)
+    public int GainExperience(CharacterRecord record, string key, long amount, bool vocationShare = true)
     {
         int level = SkillLevel(record, key);
         if (amount <= 0 || level <= 0) return 0;
+        VocationExperience(record);
         // the flagship learns with its captain (ClientSession.GainSkillExperience): Sea Battle -> Military Equipment,
         // a share of Eloquence -> Structure
         if (key == "SKILL_SEABATTLE") GainShipExperience(record, ShipAttribute.Fight, amount);
         if (key == "SKILL_SPEECHCRAFT") GainShipExperience(record, ShipAttribute.Load, amount * Rules.StructureSharePercent / 100);
         int cap = Cap(record, key);
         if (level >= cap) return 0;
+        // the vocation learns with the skill, as for a player (ClientSession.ShareSkillExperience)
+        if (vocationShare) GainVocation(record, Vocation.SkillShare(key, record.WorkRoute, amount));
         long experience = record.SkillExperience.GetValueOrDefault(key) + amount;
         int gained = 0;
         while (level < cap && experience >= Rules.ExperienceToNext(level))

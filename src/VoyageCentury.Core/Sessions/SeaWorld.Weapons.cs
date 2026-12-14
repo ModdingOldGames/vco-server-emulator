@@ -53,6 +53,8 @@ public sealed class SeaMine
 {
     public int Id { get; init; }
     public int Scene { get; init; }
+    /// <summary>Copy of the scene (sea battlefields); 0 = the scene itself.</summary>
+    public int Copy { get; init; }
     public float X { get; set; }
     public float Z { get; set; }
     public float Radius { get; init; }
@@ -81,21 +83,26 @@ public sealed partial class SeaWorld
 
     public IReadOnlyList<SeaMine> Mines => _mines;
 
-    public IEnumerable<SeaMine> MinesIn(int scene) => _mines.Where(mine => mine.Scene == scene);
+    public IEnumerable<SeaMine> MinesIn(int scene, int copy = 0) => _mines.Where(mine => mine.Scene == scene && mine.Copy == copy);
 
-    private void Tell(int scene, int objectId, string kind, params object[] args)
+    private void Tell(int scene, int copy, int objectId, string kind, params object[] args)
     {
-        foreach (ClientSession session in Sailors(scene)) session.SeaEvent(objectId, kind, args);
+        foreach (ClientSession session in Sailors(scene, copy)) session.SeaEvent(objectId, kind, args);
     }
 
     /// <summary>Lays a mine and tells the scene (SeaEvent MineLaid).</summary>
+    /// <summary>Lays a mine in a scene outside its copies.</summary>
     public SeaMine LayMine(int scene, float x, float z, MineDefinition kind, int damage, float radius, ClientSession? owner, SeaNpcState? npcOwner)
+        => LayMine(scene, 0, x, z, kind, damage, radius, owner, npcOwner);
+
+    public SeaMine LayMine(int scene, int copy, float x, float z, MineDefinition kind, int damage, float radius, ClientSession? owner, SeaNpcState? npcOwner)
     {
         long now = Now;
         var mine = new SeaMine
         {
             Id = _nextMineId++,
             Scene = scene,
+            Copy = copy,
             X = x,
             Z = z,
             Radius = radius,
@@ -116,7 +123,7 @@ public sealed partial class SeaWorld
         }
         _mines.Add(mine);
         EnsureTicking();
-        Tell(scene, 0, "MineLaid", mine.Id, x, z, radius, kind.Contact ? 0 : kind.FuseSeconds, kind.Series, npcOwner != null ? 1 : 0);
+        Tell(scene, copy, 0, "MineLaid", mine.Id, x, z, radius, kind.Contact ? 0 : kind.FuseSeconds, kind.Series, npcOwner != null ? 1 : 0);
         return mine;
     }
 
@@ -125,13 +132,13 @@ public sealed partial class SeaWorld
     {
         if (mine.Owner != null)
         {
-            foreach (SeaNpcState ship in InScene(mine.Scene).Where(s => !s.Dead && !s.Gone).ToList())
+            foreach (SeaNpcState ship in InScene(mine.Scene, mine.Copy).Where(s => !s.Dead && !s.Gone).ToList())
             {
                 (float sx, float sz) = ship.Position;
                 yield return (ship, null, Distance(mine.X, mine.Z, sx, sz));
             }
         }
-        foreach (ClientSession player in Sailors(mine.Scene))
+        foreach (ClientSession player in Sailors(mine.Scene, mine.Copy))
         {
             if (player == mine.Owner || player.SeaSunk || player.Mover == null) continue;
             if (mine.Owner != null && !mine.Owner.MayAttackPlayer(player, out _)) continue;
@@ -157,14 +164,14 @@ public sealed partial class SeaWorld
                 if (host.Dead || host.Gone) mine.StuckTo = null;
                 else (mine.X, mine.Z) = host.Position;
             }
-            else if (mine.StuckToPlayer is { Mover: not null } carrier && carrier.Scene == mine.Scene && carrier.AtSea)
+            else if (mine.StuckToPlayer is { Mover: not null } carrier && carrier.Scene == mine.Scene && carrier.Copy == mine.Copy && carrier.AtSea)
             {
                 (mine.X, mine.Z) = carrier.Mover.Now();
             }
             if (now >= mine.ExpireAt)
             {
                 _mines.Remove(mine);
-                Tell(mine.Scene, 0, "MineGone", mine.Id);
+                Tell(mine.Scene, mine.Copy, 0, "MineGone", mine.Id);
                 continue;
             }
             if (now < mine.ArmAt) continue;
@@ -191,7 +198,7 @@ public sealed partial class SeaWorld
     public void Explode(SeaMine mine)
     {
         _mines.Remove(mine);
-        Tell(mine.Scene, 0, "MineBlast", mine.Id, mine.X, mine.Z, mine.Radius);
+        Tell(mine.Scene, mine.Copy, 0, "MineBlast", mine.Id, mine.X, mine.Z, mine.Radius);
         foreach ((SeaNpcState? ship, ClientSession? player, float distance) in MineTargets(mine).ToList())
         {
             if (distance > mine.Radius) continue;
@@ -211,7 +218,7 @@ public sealed partial class SeaWorld
         MineDefinition? kind = SeaWeapons.Mines.Values.FirstOrDefault(m => m.Contact && m.Level == level);
         if (kind == null) return;
         (float x, float z) = ship.Position;
-        LayMine(definition.Scene, x, z, kind, kind.Damage, kind.Radius, null, ship);
+        LayMine(definition.Scene, definition.Copy, x, z, kind, kind.Damage, kind.Radius, null, ship);
         from.SeaAlert($"The {definition.Name} drops a mine in her wake!");
     }
 
@@ -233,7 +240,7 @@ public sealed partial class SeaWorld
                 Key = key, Stacks = Math.Clamp(stacks, 1, SeaAccident.MaxStacks), Until = now + seconds * 1000L, Amount = amount, By = by,
             };
         }
-        Tell(ship.Definition.Scene, ship.Definition.Id, "Accident", key, accident.Stacks, seconds);
+        Tell(ship.Definition.Scene, ship.Definition.Copy, ship.Definition.Id, "Accident", key, accident.Stacks, seconds);
     }
 
     private void TickAccidents(SeaNpcState ship, long now)
@@ -267,7 +274,7 @@ public sealed partial class SeaWorld
             by ??= accident.By;
         }
         if (hull + sail + sailors == 0) return;
-        if (by is { InWorld: true, AtSea: true } && by.Scene == ship.Definition.Scene)
+        if (by is { InWorld: true, AtSea: true } && by.Scene == ship.Definition.Scene && by.Copy == ship.Definition.Copy)
         {
             by.DamageSeaNpc(ship, hull, sail, sailors, $"-{hull}");
             return;
@@ -281,6 +288,6 @@ public sealed partial class SeaWorld
     }
 
     /// <summary>NPC ships within a radius of a point (a splash, a potshot), alive and in the scene.</summary>
-    public List<SeaNpcState> ShipsNear(int scene, float x, float z, float radius, SeaNpcState? except = null)
-        => InScene(scene).Where(s => s != except && !s.Dead && !s.Gone && Distance(x, z, s.X, s.Z) <= radius).ToList();
+    public List<SeaNpcState> ShipsNear(int scene, int copy, float x, float z, float radius, SeaNpcState? except = null)
+        => InScene(scene, copy).Where(s => s != except && !s.Dead && !s.Gone && Distance(x, z, s.X, s.Z) <= radius).ToList();
 }

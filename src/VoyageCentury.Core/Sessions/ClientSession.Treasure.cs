@@ -252,9 +252,10 @@ public sealed partial class ClientSession
         if (treasure.Discovery != 0 && Discoveries.ById.TryGetValue(treasure.Discovery, out DiscoveryDefinition? discovery))
         {
             // the treasure enters the logbook's Discoveries tab and shows its finding card
+            _ = AuthenticatedDiscoveries;
             Character.Discoveries.Add(discovery.Id);
             Send(UiPackets.Found(discovery.Catalogue, discovery.Section), "(treasure found)");
-            SendTable(ProgressTables.TaskFinding, [[discovery.Key]], clear: false);
+            SendTable(ProgressTables.TaskFinding, [FindingRow(discovery)], clear: false);
         }
         AnnounceGain(treasure.Key, 1);
         SystemMessage($"Treasure! You dig up the {Context.Data.NameOf(treasure.Key)} (level {treasure.Level} treasure)."
@@ -277,7 +278,7 @@ public sealed partial class ClientSession
         yield return (rules.PieceItems[Random.Shared.Next(rules.PieceItems.Count)], 1);
     }
 
-    /// <summary>A drifter broken up by this captain (SeaWorld.Drifters): its kind's pieces, by chance, into the bag.</summary>
+    /// <summary>A drifter broken up by this captain can yield pieces and a telescope.</summary>
     private void SalvageDrifter(SeaNpcState ship)
     {
         SeaNpcDefinition definition = ship.Definition;
@@ -285,10 +286,14 @@ public sealed partial class ClientSession
         TreasureRules rules = Treasures.Rules;
         SystemMessage($"You break up the {definition.Name}.");
         SeaEvent(definition.Id, "Sank", 0, 0, definition.Level);
+        bool recoveredTelescope = kind != null && RecoverDrifterTelescope(kind);
         if (kind == null || rules.PieceItems.Count == 0 || Random.Shared.Next(100) >= Math.Clamp(kind.PieceChancePercent, 0, 100))
         {
-            SystemMessage("Your sailors find nothing of use in the wreckage.");
-            Log.Info(Tag, $"{Name} breaks up {definition.Name} ({definition.Id}): nothing");
+            if (!recoveredTelescope)
+            {
+                SystemMessage("Your sailors find nothing of use in the wreckage.");
+                Log.Info(Tag, $"{Name} breaks up {definition.Name} ({definition.Id}): nothing");
+            }
             return;
         }
         string piece = rules.PieceItems[Random.Shared.Next(rules.PieceItems.Count)];
@@ -303,6 +308,24 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} breaks up {definition.Name} ({definition.Id}): {piece} x{amount}");
     }
 
+    private bool RecoverDrifterTelescope(TreasureDrifter kind)
+    {
+        int maxLevel = Math.Clamp(kind.TelescopeMaxLevel, 0, 9);
+        if (maxLevel == 0 || Random.Shared.Next(100) >= kind.TelescopeChancePercent) return false;
+        int level = Random.Shared.Next(1, maxLevel + 1);
+        string telescope = $"IDName{4797 + level:D8}";
+        if (!ReceiveIntoBag(telescope, Context.Data.PhotoOf(telescope), 1, "(drifter telescope)"))
+        {
+            SystemMessage("Your bag is full: the sailors leave the telescope in the water.", SystemMessageKind.Prompt);
+            return true;
+        }
+        AnnounceGain(telescope, 1);
+        SystemMessage($"Your sailors recover {Context.Data.NameOf(telescope)} from the wreckage.");
+        Save();
+        Log.Info(Tag, $"{Name} recovers {telescope} from {kind.Name}");
+        return true;
+    }
+
     /// <summary>A treasure map piece of a random kind, by chance (NPC ships) [estimate: the rate].</summary>
     private void MaybeDropTreasurePiece(double percent, string note)
     {
@@ -315,20 +338,46 @@ public sealed partial class ClientSession
 
     /// <summary>Explore at a flashing place at sea: one to three pieces, then the place rests (PieceSpotHours) for this
     /// captain. True when a place was in reach.</summary>
-    private bool TryExplorePieceSpot(float x, float z)
+    private const int PieceGlintBase = 8000000;
+    private readonly Dictionary<int, long> _pieceEcho = [];
+
+    private bool GlintPieceSpot(float x, float z, float best, long now)
+    {
+        var spot = Treasures.PieceSpots.Where(s => s.Scene == Scene && SeaDistance(x, z, s.X, s.Z) < best
+                && Character.TreasurePieceSpots.GetValueOrDefault(s.Id) <= DateTime.UtcNow)
+            .OrderBy(s => SeaDistance(x, z, s.X, s.Z)).FirstOrDefault();
+        if (spot == null) return false;
+        int id = PieceGlintBase + spot.Id;
+        // Two short bursts distinguish a temporary map fragment from a permanent finding.
+        bool echo = _pieceEcho.TryGetValue(id, out long due) && now >= due && now < due + 3000;
+        if (!echo && _discoveryGlintDue.GetValueOrDefault(id) > now) return true;
+        _discoveryGlintReadyAt = now + GlintBurstMs;
+        if (echo) _pieceEcho.Remove(id);
+        else
+        {
+            _pieceEcho[id] = now + GlintBurstMs;
+            _discoveryGlintDue[id] = now + Random.Shared.Next(45000, 75001);
+        }
+        Send(UiPackets.DiscoveryGlint(Scene, id, spot.X, spot.Z), "(map piece glint)");
+        return true;
+    }
+
+    private bool TryExplorePieceSpot(float x, float z, float radius = ExploreRadius)
     {
         TreasureBook book = Treasures;
         DateTime now = DateTime.UtcNow;
         TreasurePieceSpot? spot = book.PieceSpots
-            .Where(s => s.Scene == Scene && SeaDistance(x, z, s.X, s.Z) <= ExploreRadius)
+            .Where(s => s.Scene == Scene && SeaDistance(x, z, s.X, s.Z) <= radius)
             .Where(s => !Character.TreasurePieceSpots.TryGetValue(s.Id, out DateTime again) || again <= now)
             .OrderBy(s => SeaDistance(x, z, s.X, s.Z)).FirstOrDefault();
         if (spot == null || book.Rules.PieceItems.Count == 0) return false;
-        Character.TreasurePieceSpots[spot.Id] = now.AddHours(Math.Max(1, book.Rules.PieceSpotHours));
         string piece = book.Rules.PieceItems[Random.Shared.Next(book.Rules.PieceItems.Count)];
         int amount = 1 + Random.Shared.Next(3);
         if (HasRoomFor(piece, amount) && ReceiveIntoBag(piece, Context.Data.PhotoOf(piece), amount, "(flashing place)"))
         {
+            Character.TreasurePieceSpots[spot.Id] = now.AddHours(Math.Max(1, book.Rules.PieceSpotHours));
+            if (_discoveryGlintDue.Remove(PieceGlintBase + spot.Id))
+                Send(UiPackets.ClearDiscoveryGlint(PieceGlintBase + spot.Id), "(map piece recovered)");
             AnnounceGain(piece, amount);
             SystemMessage($"Your sailors search the flashing place and bring back {amount} {Context.Data.NameOf(piece)}.");
         }

@@ -69,6 +69,8 @@ public sealed class LinkOut
     public float Y { get; set; }
     public float Z { get; set; }
     public float Orient { get; set; }
+    public float[]? WorldMapRingPosition { get; set; }
+    public float[]? WorldMapBeaconPosition { get; set; }
     public float Radius { get; set; }
     public bool Sail { get; set; }
     public int TargetScene { get; set; }

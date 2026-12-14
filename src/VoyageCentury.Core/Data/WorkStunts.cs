@@ -127,7 +127,9 @@ public static class WorkStuntCatalog
             stunt.SpCost = int.Parse(sp.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value);
         stunt.CooldownSeconds = Seconds(Regex.Match(all, @"cool\s*-?\s*down\s*(?:time)?\s*(?:of|:)?\s*(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
         stunt.DurationSeconds = Seconds(Regex.Match(all, @"(?:duration\s*:?\s*|for\s*|over\s*|in\s*)(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
-        stunt.Sea = Regex.IsMatch(all, @"cannon|ship|sail|grappl|ramming|sea fight|sea battle|mine", RegexOptions.IgnoreCase);
+        // Profession 5 uses the sea pool even when the passive only mentions a kit.
+        stunt.Sea = tip.Key is "WORK_USKILL_EWZJ" or "WORK_USKILL_XLDS" or "WORK_USKILL_YLS" or "WORK_USKILL_JJDS"
+            || Regex.IsMatch(all, @"cannon|ship|sail|grappl|ramming|sea fight|sea battle|mine", RegexOptions.IgnoreCase);
         if (Regex.Match(treeText, @"Requirement\s*:(.*?)(?:/|$)", RegexOptions.IgnoreCase) is { Success: true } requirement)
         {
             string need = requirement.Groups[1].Value;

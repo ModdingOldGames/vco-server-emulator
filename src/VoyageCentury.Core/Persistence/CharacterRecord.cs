@@ -20,7 +20,10 @@ public sealed class ItemStack
     /// on top of the catalogue's values; null for an ordinary copy.</summary>
     public Dictionary<string, int>? Bonus { get; set; }
 
-    public ItemStack Clone() => new() { Name = Name, Photo = Photo, Amount = Amount, Cost = Cost, Wear = Wear, MaxLoss = MaxLoss, Bonus = Bonus == null ? null : new(Bonus) };
+    /// <summary>The pet a whistle holds (docs/pets.md): it travels with the whistle through trades, mail and storage.</summary>
+    public PetRecord? Pet { get; set; }
+
+    public ItemStack Clone() => new() { Name = Name, Photo = Photo, Amount = Amount, Cost = Cost, Wear = Wear, MaxLoss = MaxLoss, Bonus = Bonus == null ? null : new(Bonus), Pet = Pet?.Clone() };
 }
 
 public sealed class ShortcutEntry

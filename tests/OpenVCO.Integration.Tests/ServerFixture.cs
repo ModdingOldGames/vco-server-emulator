@@ -83,6 +83,7 @@ public sealed class ServerFixture : IAsyncLifetime
         settings.Bots.AutoProvision = true;
         // Random pirate encounters would pull test ships into battles at random; SeaCombatTests switch them on themselves.
         settings.SeaCombat.Encounters = false;
+        settings.World.SeaExpeditionBaseSeconds = 8;
         settings.AccountsFile = Path.Combine(WorkDirectory, "accounts.json");
         settings.GuildsFile = Path.Combine(WorkDirectory, "guilds.json");
         settings.LegacyCharactersFile = Path.Combine(WorkDirectory, "no-legacy-characters.json");

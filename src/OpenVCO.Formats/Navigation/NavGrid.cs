@@ -321,7 +321,9 @@ namespace OpenVCO.Formats.Navigation
             }
             minX -= 2; minZ -= 2; maxX += 2; maxZ += 2;
             float extent = Math.Max(maxX - minX, maxZ - minZ);
-            cellSize = Math.Max(cellSize, extent / 1024f);
+            // The narrow river mouths at Hamburg and Suez need finer cells than the open sea.
+            float maxDimension = sceneId is 1000001 or 1000003 ? 2048f : 1024f;
+            cellSize = Math.Max(cellSize, extent / maxDimension);
             int width = Math.Max(1, (int)Math.Ceiling((maxX - minX) / cellSize));
             int height = Math.Max(1, (int)Math.Ceiling((maxZ - minZ) / cellSize));
             var open = new bool[width * height];

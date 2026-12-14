@@ -877,5 +877,7 @@
   { "Name": "StallPlayerPosX", "Type": "U32" },
   { "Name": "StallPlayerPosZ", "Type": "U32" },
   { "Name": "StallPlayerScene", "Type": "U32" },
-  { "Name": "CharModel", "Type": "String" }
+  { "Name": "CharModel", "Type": "String" },
+  { "Name": "WorkExp", "Type": "U32" },
+  { "Name": "WorkExpMax", "Type": "U32" }
 ]

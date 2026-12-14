@@ -17,6 +17,18 @@ public sealed class Team
     public List<ClientSession> Members { get; } = [];
 
     public int OceanMode { get; set; }
+    public int LootMode { get; internal set; }
+    public int NextLoot { get; internal set; }
+    public ClientSession? Quartermaster { get; internal set; }
+    public Dictionary<ClientSession, string> Roles { get; } = [];
+
+    public string Role(ClientSession member)
+    {
+        if (Roles.TryGetValue(member, out string? role)) return role;
+        if (!member.IsBot) return "Player";
+        int slot = Members.Where(m => m.IsBot).ToList().IndexOf(member);
+        return slot switch { 0 => "Medic", 1 => "Guard", _ => "Attack" };
+    }
 
     public ClientSession Leader => Members[0];
 }
@@ -210,7 +222,39 @@ public static class TeamDirectory
             return;
         }
         team.OceanMode = mode;
-        foreach (ClientSession member in team.Members) member.SetProperty("TeamOceanMode", mode);
+        foreach (ClientSession member in team.Members)
+        {
+            member.SetProperty("TeamOceanMode", mode);
+            member.PublishPartyStatus();
+        }
+    }
+
+    public static void SetRole(ClientSession leader, string name, string role)
+    {
+        if (leader.Team is not { } team || team.Leader != leader || role is not ("Medic" or "Guard" or "Attack")) return;
+        var bot = team.Members.FirstOrDefault(m => m.IsBot && m.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (bot == null) return;
+        team.Roles[bot] = role;
+        bot.UpdatePartyRole();
+        Tell(team, $"{bot.Name} will serve as {role}.");
+        foreach (var m in team.Members) m.PublishPartyStatus();
+    }
+
+    public static void SetLoot(ClientSession leader, int mode, string name = "")
+    {
+        if (leader.Team is not { } team || team.Leader != leader || mode is < 0 or > 3)
+        {
+            leader.SystemMessage("Only the team leader can choose loot distribution.");
+            return;
+        }
+        var recipient = team.Members.FirstOrDefault(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (mode == 3 && recipient == null) return;
+        team.Quartermaster = mode == 3 ? recipient : null;
+        team.NextLoot = 0;
+        team.LootMode = mode;
+        string rule = mode switch { 0 => "killer", 1 => "leader", 2 => "round robin", _ => recipient!.Name };
+        Tell(team, $"Team loot goes to {rule}. Only nearby members can receive it.");
+        foreach (var m in team.Members) m.PublishPartyStatus();
     }
 
     public static void Chat(ClientSession from, string text)
@@ -219,6 +263,23 @@ public static class TeamDirectory
         if (team == null)
         {
             from.SystemMessage("You are not in a team.");
+            return;
+        }
+        var order = text.ToLowerInvariant().Trim();
+        var words = order.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > 1 && words[0] is "all" or "bots" or "party" or "everyone") order = string.Join(' ', words.Skip(1));
+        if (from == team.Leader)
+        {
+            foreach (var m in team.Members.Where(m => m.IsBot))
+            {
+                string command = words.Length > 1 && words[0].Equals(m.Name, StringComparison.OrdinalIgnoreCase) ? words[1] : order;
+                if (command is "stay" or "hold" or "wait") m.PartyHold = true;
+                if (command is "follow" or "come" or "assist" or "summon" or "tp") m.PartyHold = false;
+            }
+        }
+        if (order is "loot me" or "loot share" or "loot you" or "loot normal")
+        {
+            SetLoot(from, order switch { "loot me" => 1, "loot share" => 2, _ => 0 });
             return;
         }
         foreach (ClientSession member in team.Members) member.SendChannelChat(ChatChannel.Team, from, text);
@@ -259,6 +320,8 @@ public static class TeamDirectory
     private static void Part(ClientSession member)
     {
         member.Team = null;
+        member.PartyHold = false;
+        member.Send(UiPackets.Custom("PartyStatus 0 0 0"), "(clear team vitals)");
         member.SetProperty("TeamNum", 0, visibleToOthers: true);
         member.SetProperty("TeamOceanMode", 0);
         member.Send(TablePackets.Clear(GameTables.Team), "(clear Team)");
@@ -268,6 +331,13 @@ public static class TeamDirectory
     {
         ClientSession leader = team.Leader;
         team.Members.Remove(member);
+        member.PartyHold = false;
+        team.Roles.Remove(member);
+        if (team.Quartermaster == member)
+        {
+            team.Quartermaster = null;
+            team.LootMode = 0;
+        }
         if (connected) Part(member);
         else member.Team = null;
 
@@ -295,6 +365,7 @@ public static class TeamDirectory
         {
             member.Send(TablePackets.Clear(GameTables.Team), "(clear Team)");
             member.Send(TablePackets.Rows(GameTables.Team, rows), "(Team)");
+            member.PublishPartyStatus(force: true);
         }
     }
 

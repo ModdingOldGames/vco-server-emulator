@@ -26,6 +26,10 @@ public sealed partial class ClientSession
         public int Stacks { get; set; } = 1;
         public string Source { get; set; } = "";
         public int Age { get; set; }
+        public int HealingPerSecond { get; set; }
+        public Dictionary<string, int>? StuntEffects { get; set; }
+
+        public int Effect(string stat) => StuntEffects?.GetValueOrDefault(stat) ?? Definition.Effect(stat);
         /// <summary>Damage a "Shield" buff has absorbed so far.</summary>
         public int Absorbed { get; set; }
         /// <summary>Share of the buff's Shield amount it absorbs (Strengthens Defense raises the Guard stunt's).</summary>
@@ -49,7 +53,7 @@ public sealed partial class ClientSession
     public int BuffStacks(string key) => _buffs.TryGetValue(key, out ActiveBuff? buff) ? buff.Stacks : 0;
 
     /// <summary>Sum of one parsed effect over the active buffs (stacks multiply).</summary>
-    public int BuffEffect(string stat) => _buffs.Values.Sum(buff => buff.Definition.Effect(stat) * buff.Stacks) + RouteEffect(stat) + ItemSkillEffect(stat);
+    public int BuffEffect(string stat) => _buffs.Values.Sum(buff => buff.Effect(stat) * buff.Stacks) + RouteEffect(stat) + ItemSkillEffect(stat);
 
     /// <summary>
     /// Stat effects of the item skills of the worn equipment (0.70 suspend_goods.ini "Skill:" lines -> buffs.json ItemSkills;
@@ -113,7 +117,9 @@ public sealed partial class ClientSession
         {
             if (stat.StartsWith("Exp:", StringComparison.Ordinal))
             {
-                GainSkillExperience(stat[4..], amount);
+                // "Gives the user 300000 Profession Exp" (Maltese Glory): Exp:PROFESSION is vocation experience
+                if (stat == "Exp:PROFESSION") GainVocationExperience(amount);
+                else GainSkillExperience(stat[4..], amount);
                 continue;
             }
             // Route passives: First-aid Master (medic and sailor kits), Repair Master (repair kits), Medical Knowledge (healing stunts).
@@ -212,6 +218,8 @@ public sealed partial class ClientSession
                 continue;
             }
             buff.Age++;
+            if (buff.HealingPerSecond > 0 && buff.Age <= 15 && Hp > 0 && !AtSea)
+                RestorePartyHp(buff.HealingPerSecond);
             foreach (BuffTick tick in buff.Definition.Ticks)
                 if (tick.Every > 0 && buff.Age % tick.Every == 0) ApplyBuffAmount(tick.Stat, tick.Amount * buff.Stacks);
             // Ignite / Chaos / Leak (sea battle accidents) hurt the ship every second (ClientSession.SeaWeapons.cs).

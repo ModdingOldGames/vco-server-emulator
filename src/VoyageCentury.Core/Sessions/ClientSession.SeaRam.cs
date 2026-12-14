@@ -125,14 +125,14 @@ public sealed partial class ClientSession
     /// <summary>A SpecialEffect.ini section played on a ship for every sailor of the scene (3DA weff).</summary>
     private void ShipEffect(int shipId, ClientSession? shipOwner, string effect, float fromX, float fromZ)
     {
-        foreach (ClientSession sailor in Sea.Sailors(Scene))
+        foreach (ClientSession sailor in Sea.Sailors(Scene, Copy))
             sailor.Send(ChatPackets.Effect(sailor == shipOwner ? ProtocolConstants.SelfObjectId : shipId, effect, fromX, Height, fromZ), $"({effect})");
     }
 
     private (float X, float Z)? StuntTargetNow(SeaNpcState? npc, ClientSession? player, int scene)
     {
         if (npc != null) return npc.Dead || npc.Gone ? null : npc.Position;
-        if (player is not { InWorld: true, AtSea: true, SeaSunk: false, Mover: not null } || player.Scene != scene) return null;
+        if (player is not { InWorld: true, AtSea: true, SeaSunk: false, Mover: not null } || player.Scene != scene || player.Copy != Copy) return null;
         return player.Mover.Now();
     }
 
@@ -250,7 +250,7 @@ public sealed partial class ClientSession
             Sea.Provoke(npc, this);
             byte[] number = SeaPackets.Volley(npc.Definition.Id, 1, 1, 1f, x, z, $"-{hull}", 0xff8000);
             byte[] plain = SeaPackets.Volley(npc.Definition.Id, 1, 1, 1f, x, z);
-            foreach (ClientSession session in Sea.Sailors(Scene)) session.Send(session == this ? number : plain, "(ram lands)");
+            foreach (ClientSession session in Sea.Sailors(Scene, Copy)) session.Send(session == this ? number : plain, "(ram lands)");
             ApplySeaNpcDamage(npc, hull, 0, crew);
         }
         else

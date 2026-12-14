@@ -941,10 +941,11 @@ the repos (VCO/audit/ship-motion).
   draws a **curve** behind the toy ship, no sideways motion in any frame; the same at sea with the full-size hull.
 
 ### Consequences (server and Unity)
-- The server must sail the arcs itself and send them as short legs (chords) with the rate of turn and its sign
+- Offshore the server sails the arcs and sends them as short legs (chords) with the rate of turn and its sign
   (vco-server-emulator ShipManeuver: chords of at most 0.4 s / 10 degrees of swing, way gathered over 4 s and lost over
-  3 s, TURN sign = side the bow swings to; rate = ship Turning x 30 tenths/s, x World.OceanTurnScale 6 on the world map).
-- Unity draws the hull along its bow at the TURN rate and heels outward up to 8.6 degrees (ShipMotion).
+  3 s, TURN sign = side the bow swings to; player rate = ship Turning x 30 tenths/s).
+- Unity draws the offshore hull along its bow at the TURN rate and heels outward up to 8.6 degrees (ShipMotion).
+  The current world-map movement uses straight legs and immediate headings for all ships.
 
 ## Cursor audit (0.70, 2026-12-05 late; AUDIT 93-95, shots audit/screenshots/101-cursors)
 How the original picks the cursor (wn_3dwnd RE + live capture of the hardware cursor, pixel-exact against

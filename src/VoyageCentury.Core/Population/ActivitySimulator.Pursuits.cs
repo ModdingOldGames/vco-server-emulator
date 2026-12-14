@@ -256,13 +256,23 @@ public sealed partial class ActivitySimulator
 
     // ------------------------------------------------------------------ discoveries
 
-    /// <summary>ClientSession.DiscoveryGrade: 1 + the level of the telescope worn.</summary>
-    private int DiscoveryGrade(CharacterRecord record)
+    /// <summary>Uses the same telescope and ship requirements as ClientSession.DiscoveryGrade.</summary>
+    private int SurveyTelescope(CharacterRecord record)
     {
         int telescope = 0;
         if (record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn))
-            foreach (ItemStack item in worn.Values) telescope = Math.Max(telescope, ClientSession.TelescopeLevel(item.Name, Data.NameOf));
-        return 1 + telescope;
+            foreach (ItemStack item in worn.Values)
+                if (item.Name != ExpeditionRules.Compass || Flagship(record).LevelMove >= 91)
+                    telescope = Math.Max(telescope, ClientSession.TelescopeLevel(item.Name, Data.NameOf));
+        return telescope;
+    }
+
+    private int DiscoveryGrade(CharacterRecord record)
+    {
+        int telescope = SurveyTelescope(record);
+        if (_context.Settings.EffectiveClientVersion != "0.70" || telescope == 0) return 1 + telescope;
+        OwnedShip ship = Flagship(record);
+        return DiscoveryBook.HighestGrade(telescope, _world.Yard.Find(ship.Model)?.Tier ?? 1, ship.LevelMove);
     }
 
     /// <summary>ClientSession.Discover: the logbook (needs a free Article slot), the Navigation experience, the record.</summary>
@@ -270,7 +280,9 @@ public sealed partial class ActivitySimulator
     {
         string item = spot.Item.Length > 0 ? spot.Item : spot.Key;
         if (!_progress.AddItem(record, item, 1)) return;
+        record.AuthenticatedDiscoveries ??= new(record.Discoveries);
         record.Discoveries.Add(spot.Id);
+        if (spot.AtSea && FlagshipTier(record) >= DiscoveryBook.RequiredShipTier(spot.Grade)) _progress.GainShipExperience(record, ShipAttribute.Move, DiscoveryBook.DiscoveryExperience(spot.Grade));
         _progress.GainExperience(record, "SKILL_NAVIGATE", DiscoveryBook.DiscoveryExperience(spot.Grade));
         bot.Count("discovery");
         bot.Note($"discovered {spot.Name} (grade {spot.Grade})", at);
@@ -279,7 +291,7 @@ public sealed partial class ActivitySimulator
     /// <summary>
     /// A cruise out of the bot's port to a glitter on the world map it can see (grade up to its telescope's) or a flashing
     /// place whose pieces have grown back: the sail there (Voyage experience on the way, as every voyage) and a few tries of
-    /// the sailors (ClientSession.Explore: half the crew, DiscoveryBook.ExploreChancePercent).
+    /// the sailors (ClientSession.Explore, ExpeditionRules).
     /// </summary>
     private PopulationActivity? PlanExplore(CharacterRecord record, int scene, long now, Random random)
     {
@@ -288,14 +300,19 @@ public sealed partial class ActivitySimulator
         int map = port.Market.Map, grade = DiscoveryGrade(record);
         float Distance(float x, float z) => MathF.Sqrt((x - port.Market.X) * (x - port.Market.X) + (z - port.Market.Z) * (z - port.Market.Z));
         DateTime utc = DateTimeOffset.FromUnixTimeSeconds(now).UtcDateTime;
-        var targets = DiscoveryData.ByScene[map].Where(s => s.Grade <= grade && !record.Discoveries.Contains(s.Id))
+        bool pilot = FlagshipTier(record) >= 3 && Flagship(record).LevelMove >= 21 &&
+            record.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Any(i => ClientSession.TelescopeLevel(i.Name, Data.NameOf) >= 2) == true;
+        int telescope = SurveyTelescope(record), move = Flagship(record).LevelMove;
+        var targets = DiscoveryData.ByScene[map].Where(s => DiscoveryBook.CanSurvey(s, grade, pilot, telescope, move) && !record.Discoveries.Contains(s.Id))
             .Select(s => (Target: "d" + s.Id, s.X, s.Z))
             .Concat(TreasureData.PieceSpots.Where(p => p.Scene == map && (!record.TreasurePieceSpots.TryGetValue(p.Id, out DateTime again) || again <= utc))
                 .Select(p => (Target: "p" + p.Id, p.X, p.Z)))
             .OrderBy(t => Distance(t.X, t.Z)).Take(6).ToList();
         if (targets.Count == 0) return null;
         var (target, x, z) = targets[random.Next(targets.Count)];
-        long seconds = (long)(150 + Distance(x, z) / Math.Max(1, _context.Settings.World.ShipSpeed) * 1.6) + random.Next(60, 240);
+        int search = target[0] == 'd' ? ExpeditionRules.Seconds(_context.Settings.World.SeaExpeditionBaseSeconds,
+            DiscoveryData.ById[int.Parse(target.AsSpan(1))].Grade, record.Sailors / 2) : 6;
+        long seconds = SailingSeconds(record, Distance(x, z)) + search;
         return new PopulationActivity
         {
             Kind = Explore, Scene = map, X = port.Market.X, Z = port.Market.Z, ToX = x, ToZ = z, AtSea = true,
@@ -319,20 +336,71 @@ public sealed partial class ActivitySimulator
             return;
         }
         if (!DiscoveryData.ById.TryGetValue(id, out DiscoveryDefinition? spot) || record.Discoveries.Contains(id)) return;
+        var gear = record.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Select(v => v.Name).ToHashSet() ?? [];
+        int move = Flagship(record).LevelMove;
+        bool pilot = DiscoveryGrade(record) >= 2 && move >= 21 && FlagshipTier(record) >= 3 &&
+            gear.Any(key => ClientSession.TelescopeLevel(key, Data.NameOf) >= 2);
+        if (!spot.AtSea || !DiscoveryBook.CanSurvey(spot, DiscoveryGrade(record), pilot, SurveyTelescope(record), move) || record.Sailors < 1) return;
         int sailors = Math.Max(1, record.Sailors / 2);
-        int chance = DiscoveryBook.ExploreChancePercent(sailors, _progress.SkillLevel(record, "SKILL_NAVIGATE"), spot.Grade);
-        // a few sends of the sailors (each 3 s out and a 6 s wait) before the bot sails on
-        for (int attempt = 0; attempt < 3; attempt++)
-            if (random.Next(100) < chance)
+        bool clue = false, rescued = false, provisioned = false;
+        int protection = gear.Sum(key => ItemCatalog.Number(key, "ReduceSailorDamage"));
+        for (int step = 1; step < ExpeditionRules.Steps && sailors > 0; step++)
+        {
+            var incident = ExpeditionRules.Incident(spot.Grade, random.Next(1000));
+            switch (incident)
             {
-                Discover(bot, record, spot, at);
-                return;
+                case ExplorationEvent.Missing:
+                case ExplorationEvent.Injury:
+                case ExplorationEvent.Animals:
+                case ExplorationEvent.Fight:
+                    int affected = ExpeditionRules.Casualties(sailors, spot.Grade, protection, random.Next(1, 4));
+                    int lost = incident == ExplorationEvent.Missing ? affected :
+                        incident == ExplorationEvent.Fight ? (affected + 1) / 2 : 0;
+                    int healed = incident == ExplorationEvent.Fight ? (affected - lost) / 2 : 0;
+                    record.SailorsWounded += affected - lost - healed;
+                    record.Sailors -= affected - healed;
+                    sailors -= affected - healed;
+                    if (sailors == 0 && step < ExpeditionRules.Steps - 1) sailors = record.Sailors;
+                    break;
+                case ExplorationEvent.Provisions:
+                    if (!provisioned) _progress.AddItem(record, ClientSession.ProvisionItem, ExpeditionRules.Supplies(spot, 0));
+                    provisioned = true;
+                    break;
+                case ExplorationEvent.Fish:
+                    _progress.AddItem(record, ExpeditionRules.Fish, 1);
+                    break;
+                case ExplorationEvent.Recruits:
+                    int cap = _world.Yard.Find(Flagship(record).Model)?.Sailors ?? 0;
+                    int n = Math.Min(cap - record.Sailors - record.SailorsWounded, random.Next(1, spot.Grade + 2));
+                    if (n > 0) { record.Sailors += n; clue = true; }
+                    break;
+                case ExplorationEvent.Damage when spot.Grade >= 3:
+                    if (record.ShipHull > 0) record.ShipHull = Math.Max(1, record.ShipHull - spot.Grade);
+                    if (record.ShipSail > 0) record.ShipSail = Math.Max(1, record.ShipSail - spot.Grade);
+                    break;
+                case ExplorationEvent.Trail: clue = true; break;
+                case ExplorationEvent.Rescue: rescued = true; break;
             }
+        }
+        int chance = ExpeditionRules.Chance(spot.Grade, 0, clue, gear.Contains(ExpeditionRules.Compass) && move >= 91,
+            gear.Contains(ExpeditionRules.Ring), gear.Contains(ExpeditionRules.Necklace));
+        if (sailors == 0 || !rescued && random.Next(100) >= chance) return;
+        Discover(bot, record, spot, at);
+        if (rescued && record.Discoveries.Contains(id))
+        {
+            _progress.AddItem(record, ExpeditionRules.HighKit, ExpeditionRules.RescueKits);
+            _progress.AddItem(record, ExpeditionRules.RescueGift, 1);
+            _progress.AddMoney(record, ExpeditionRules.RescueSilver);
+        }
     }
+
+    private bool CanAppraise(CharacterRecord record, string key) =>
+        TreasureData.Art(key) != null || DiscoveryData.Pending(key, record.Discoveries,
+            record.AuthenticatedDiscoveries ??= new(record.Discoveries)) != null;
 
     /// <summary>Discovery records and art treasures in the bag, which an identifier authenticates.</summary>
     private IEnumerable<ItemStack> Appraisable(CharacterRecord record)
-        => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(s => s.Amount > 0 && (DiscoveryData.Items.ContainsKey(s.Name) || TreasureData.Art(s.Name) != null));
+        => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(s => s.Amount > 0 && CanAppraise(record, s.Name));
 
     private PopulationActivity? PlanAppraise(CharacterRecord record, int scene, long now, Random random)
     {
@@ -347,25 +415,34 @@ public sealed partial class ActivitySimulator
     {
         long silver = 0, reputation = 0;
         int records = 0;
-        foreach ((int slot, ItemStack stack) in record.Items!.Where(p => DiscoveryData.Items.ContainsKey(p.Value.Name) || TreasureData.Art(p.Value.Name) != null).ToList())
+        foreach ((int slot, ItemStack stack) in record.Items!.Where(p => CanAppraise(record, p.Value.Name)).ToList())
         {
+            var authenticated = record.AuthenticatedDiscoveries ??= new(record.Discoveries);
+            int units = 1;
             if (TreasureData.Art(stack.Name) is { } art)
             {
-                silver += (long)art.Silver * stack.Amount;
-                reputation += (long)art.Reputation * stack.Amount;
+                units = stack.Amount;
+                silver += (long)art.Silver * units;
+                reputation += (long)art.Reputation * units;
+                record.Discoveries.Add(art.Discovery);
+                authenticated.Add(art.Discovery);
             }
             else
             {
-                (int paid, int fame) = DiscoveryBook.AuthenticationWorth(DiscoveryData.Items[stack.Name]);
-                silver += (long)paid * stack.Amount;
-                reputation += (long)fame * stack.Amount;
+                var finding = DiscoveryData.Pending(stack.Name, record.Discoveries, authenticated);
+                if (finding == null) continue;
+                authenticated.Add(finding.Id);
+                var (paid, fame) = DiscoveryBook.AuthenticationWorth(finding);
+                silver += paid;
+                reputation += fame;
+                if (finding.Route == "sea" && FlagshipTier(record) >= DiscoveryBook.RequiredShipTier(finding.Grade)) _progress.GainShipExperience(record, ShipAttribute.Move, DiscoveryBook.AppraisalExperience(finding.Grade));
             }
-            records += stack.Amount;
-            record.Items.Remove(slot);
+            records += units;
+            if ((stack.Amount -= units) == 0) record.Items!.Remove(slot);
         }
         if (records == 0) return;
         _progress.AddMoney(record, silver);
-        record.Reputation += (int)Math.Min(int.MaxValue, reputation);
+        record.Reputation = (int)Math.Min(int.MaxValue, record.Reputation + reputation);
         bot.SilverEarned += silver;
         bot.Count("appraised", records);
         bot.Note($"had {records} discovery record(s) authenticated: {silver} silver, {reputation} reputation", at);
@@ -431,6 +508,11 @@ public sealed partial class ActivitySimulator
     private bool QuestDoable(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
     {
         QuestKind.Talk or QuestKind.Visit or QuestKind.Deliver => true,
+        QuestKind.Discovery when quest.RaiderTier > 0 => _world.Yard.Find(Flagship(record).Model)?.Kind == 2
+            && FlagshipTier(record) >= quest.RaiderTier,
+        QuestKind.Discovery => quest.Id != 95103 && quest.Findings.Count > 0 && quest.Requires.Count == 0
+            && quest.Findings.All(id => record.AuthenticatedDiscoveries?.Contains(id) == true)
+            && quest.Ports.All(record.Discoveries.Contains),
         QuestKind.Kill => KillTargets(record, quest) != null,
         QuestKind.Bring => BringItems(quest).All(need =>
         {
@@ -440,7 +522,7 @@ public sealed partial class ActivitySimulator
         }),
         QuestKind.Earn => record.Money >= quest.Count,
         QuestKind.Skill => QuestSkillLevel(record, quest.Skill) >= quest.Count,
-        QuestKind.Level => (quest.Skill == "TOTAL" ? _progress.TotalLevel(record) : _progress.HighestLevel(record)) >= quest.Count,
+        QuestKind.Level => (quest.Skill == "TOTAL" ? _progress.TotalLevel(record) : _progress.VocationLevel(record)) >= quest.Count,
         QuestKind.Rank => record.Rank >= quest.Count,
         _ => false,
     };

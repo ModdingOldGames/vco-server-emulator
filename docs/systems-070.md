@@ -19,7 +19,7 @@ Tests: `Systems070Tests.cs`, `Content070Tests` (colony), `BuffTests`.
   30 seconds"), `WORK_USKILL_X1` the tree data ("Requirement: Level 5 Powder Knowledge", "Highest level:5", "Skill
   type:active skill", "effect duration:30 seconds") [client text, parsed]. 0.70: about 120 stunts.
 * Learning costs **route points**: one point of the stunt's pool per level. The points come from the **profession level**
-  (the highest skill level, at most 120) by the profession's schedule (0.70 ebooktask [EB040901-905], research-070 secB
+  (the vocation level, section "Vocation level", at most 120) by the profession's schedule (0.70 ebooktask [EB040901-905], research-070 secB
   [high]; research070.json Professions): Royal Military Officer (1) 20 land / 35 sea / 5 make at level 120, Imperial
   Guardian (2) 35 / 20 / 5, Sea Rover (3), Hunter (4), Weapon Dealer (5) 28 / 28 / 5; e.g. land +1 at levels 3, 6, 9, 12,
   15, sea +1 at 18, 21, 24, 27, 30, make +1 at 21, 41, 61, 81, 101. No route chosen: no points. A chosen route also adds
@@ -30,6 +30,53 @@ Tests: `Systems070Tests.cs`, `Content070Tests` (colony), `BuffTests`.
   trailing digit: the windows name tooltip variants (suspend="WORK_USKILL_PJGL3"), the server strips the digit. Learned stunts are UniqueSkill rows: active ones get a Command-window icon (land or sea grid by
   their text) and `UseUniqueSkill <row>` uses them: SP, cooldown (`UniqueSkillReload`), and the **buff of the same title**
   (e.g. Fusillade -> BF0030, First Aid -> BF0311) for the stunt's duration. Stunts without a buff of their title only cost SP.
+
+## Vocation level (profession level with its own experience) (2026-12-13)
+
+The 0.70 "profession level" (BBO "Vocation", Chinese 职业等级 / 职业经验) is its own counter, not a skill. Code:
+`Sessions/ClientSession.Vocation.cs`, `Data/VocationRules.cs` (rules.json `Vocation`), `Population/RecordProgress.cs` (bots).
+Tests: `VocationTests`. Research: `docs/research-vocation-070.md`, `data/game/research-070/vocation_*.csv`.
+
+| Rule | Value | Label |
+|---|---|---|
+| Counter | `CharacterRecord.VocationExp` (all experience; -1 = not migrated); level read off the curve | [server] |
+| Client display | `WorkLevel` = HUD portrait number, character sheet "Level", the level over the head; `WorkExp` / `WorkExpMax` = HUD bar `track_mainskillload` (tooltip "Skill Exp:n/m", numtostring [CommonUse] 25) | [client RE: interface_main.ini, wn_3dwnd] |
+| "Level" property | stays the total skill level (other windows read it) | [server] |
+| Max level | 120 (Chinese Atlantis 2009-05 raised it to 150: later version) | [research: sina 2009-05-27, high] |
+| Curve | rules.json `Vocation.ExperienceToNext` (119 steps): 1->2 = 50, then cost(L->L+1) = 50·(L-1)³; total to 120 = 2,464,722,100 | **[estimate]**, see below |
+| Quest "Profession Exp" | quest key `PROFESSION` -> vocation EXP (before: the highest skill) | [client: NewTask.idres reward strings list Profession EXP next to Eloquence EXP] |
+| Monster kills | the killer gets `KillPercent` 40 % of the monster's KillExp (rounded down) with the gain line and floater; teammates in the scene get PartyExperiencePercent of that, as of kill EXP; `FavouredSkillBonusPercent` on top when the killing weapon's skill is one the profession is good at | [BBO live 2026-12-13: Caribbean Pirate with a gun (base rate), Pheasant 132/330, Hedgehog 77/196; 40 % gives 78 for the Hedgehog, the 1 off is unexplained]; party share [server]; favoured rate **[not measured yet]** |
+| Skill EXP share | every point a skill takes (not when capped, not fighting EXP: kills pay directly) also counts, `SkillSharePercent` 100; `FavouredSkillBonusPercent` 0 ("good at" skills listed per profession, bonus unknown) | **[estimate: BBO chat fit]**: ChatInfo1.txt lines 58-72, a 100,000 Eloquence quest reward alone took Vocation 11 -> 13 with no Vocation line; 40-80 % gives only 12, so the coordinator's 40 % suggestion was not taken for non-kill skill EXP |
+| Items | `Exp:PROFESSION` buff instants (Maltese Glory BF3061 "300000 Profession Exp") | [client Buffs_suspend.ini] |
+| Sailor bar quiz | `Vocation.QuizExperience` 200 per right answer (was Navigation EXP) | [client: RiddleQuizHelp "a certain Profession Exps"]; amount **[estimate]** |
+| HP / SP | +10 max HP / +5 max SP per level, once a profession is chosen | [IGG preview 2008-12-23 high; 2010 video] |
+| Route points | research070 Professions schedules by vocation level (see "Skill development routes") | [client ebooktask EB040901-905] |
+| Gates | quest MinLevel/MaxLevel and Level steps, instances, Honor Arena (100), quiz, route points: `ProfessionLevel` = vocation level | [client NewTask "Your profession level has reached level N"] |
+| Chat | direct grant: "[Upgrade] You have gained N Vocation experience." + floater "+N Vocation EXP"; per level: "Increases land battle by 1" (when the land pool rises), "Your Vocation level has been improved to N.", "[maximum HP]+10", "Upper limit of SP +5" (the last two with a profession) | BBO wording [BBO chat ChatInfo1.txt]; sea / production lines "Increases sea battle by 1" / "Increases production by 1" **[estimate wording]**; 0.70 itself says "Profession" |
+| Skill share | no chat line, no floater (the BBO log prints none for skill EXP) | [BBO chat] |
+| GM | `/vocation`, `/vocation <level>`, `/vocation exp <n>` | [server] |
+
+**Curve reasoning [estimate].** No source gives a per-level table (vocation_exp_table.csv is empty). The BBO chat log
+(six level-ups with known grants, ChatInfo1.txt) fits only cost(L->L+1) = 50·(L-1)³ with skill EXP counted at 1.0-1.5;
+taken literally that makes 1->2 free, so 1->2 is set to 50, which is also what the first profession quest 740 "The Birth of
+New Hero" pays (the 740-745 rewards are 50·n³: 50, 400, 1,350, 3,200, 6,250, 10,800 [client NewTask]). With it the 2010
+IGG video still fits (1,500 vocation EXP from level 1 -> level 4: level 4 starts at 500, level 5 at 1,850) and the BBO log
+still fits (start level 4). 50·L³ was rejected: it puts 1,500 EXP at level 3. BBO numbers were not raised or cut: the fit
+uses the log's own amounts, which match the 0.70 quest rewards (740-766 identical in 0.70 and BBO).
+
+**Level 30 conflict (route points).** EB040901 / 902 list an extra award "at level 30" on top of the every-3 list; counted
+literally the totals overshoot the stated 20/35/5 and 35/20/5. research070.json gives no extra award at 30, which matches
+the stated totals at 120 (tests: `Research070Tests`).
+
+**Migration [server rule].** A record from before this system (VocationExp -1) gets, once at login or when a bot record is
+first read: VocationExp = max(sum of its skills' total EXP × share, total to reach its highest skill level). So nobody's
+vocation level is below the old "profession level" (= highest skill) and no unlocked content gets locked.
+
+**Not reachable yet.** Treasure-finder's Drawing / Rare Literature / Lost Document (DJ007082-84, "Right click to gain
+professional experience", amounts unknown) and the Voyage Logbook are not in the server's item catalog; no amount was
+invented. Gathering, crafting, trading and voyage EXP reach the vocation only through the skill share; kills pay directly (above) and their skill EXP is not shared again.
+
+**Bots** follow the same rules (`RecordProgress.GainQuestExperience` / `GainExperience` share, kills `KillShare` without the share, `VocationLevel` gates).
 
 ## Pet bar auto skills
 
@@ -162,6 +209,7 @@ Client words: `SelectWork 1..5` (sets WorkType, answers PopSelectWorkWnd), `Work
 |---|---|
 | `scPetShow` | object id = the pet's object id (100000 + owner object id); sent with the pet's spawn (summon, scene entry) |
 | `scPetHide` | object id = the pet; on rest and when the pet runs away |
+| buttons | btnPetAttack / btnPetDefend / btnPetFollow send `PetCmd Pet_Attack` / `Pet_Defend` / `Pet_Follow`; a click on the photo sends `PetWindow` (dlgPet, docs/pets.md) |
 | pet properties | Photo (the pet model number [server, low]), HP, MaxHP, dictate (0 follow, 1 attack, 2 defend; set by PetCmd Pet_Follow / Pet_Attack / Pet_Defend), AutoSkillLock 15 (all four slots open [server]), AutoSkillList `a,b,c,d` |
 | `scSkillSet 1` / `scSkillSet 0` | confirms / cancels a csAddAutoSkill or csRemoveAutoSkill |
 | `scSkillUpdate a,b,c,d` | the four slot keys, empty = empty slot |

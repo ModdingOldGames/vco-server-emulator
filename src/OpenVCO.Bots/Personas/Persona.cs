@@ -87,31 +87,31 @@ namespace OpenVCO.Bots.Personas
             "Willem", "Chiara", "Nuno", "Astrid", "Lorenzo", "Mariana", "Pieter", "Elena", "Joao", "Freya", "Matteo", "Carmen",
         };
 
-        public static Persona Grinder() => new Persona { Key = "grinder", Chattiness = 0.2, GreetChance = 0.1, Idleness = 0.1 }
+        public static Persona Grinder() => new Persona { Key = "grinder", Chattiness = 0.2, GreetChance = 0.1, Idleness = 0.1 }.With("Pet", 0.6)
             .With("Grind", 1.0).With("Defend", 1.0).With("Rest", 1.0).With("Repair", 1.0).With("SellLoot", 0.9).With("Wander", 0.4).With("Socialize", 0.2).With("Quest", 0.4).With("Rebuild", 0.4)
             .Say("These crabs won't fight themselves.", "Need to sharpen my blade after this.");
 
-        public static Persona Trader() => new Persona { Key = "trader", Chattiness = 0.4, GreetChance = 0.25, Idleness = 0.15 }
+        public static Persona Trader() => new Persona { Key = "trader", Chattiness = 0.4, GreetChance = 0.25, Idleness = 0.15 }.With("Pet", 0.35)
             .With("Trade", 1.0).With("Defend", 1.0).With("Rest", 1.0).With("Repair", 0.6).With("SellLoot", 0.6).With("Wander", 0.2).With("Socialize", 0.2).With("Interior", 0.3).With("Stall", 0.75).With("Rebuild", 0.8)
             .Say("Buy low in one port, sell high in the next.", "Anyone know today's price of spice?");
 
-        public static Persona Crafter() => new Persona { Key = "crafter", Chattiness = 0.3, GreetChance = 0.15, Idleness = 0.17 }
+        public static Persona Crafter() => new Persona { Key = "crafter", Chattiness = 0.3, GreetChance = 0.15, Idleness = 0.17 }.With("Pet", 0.3)
             .With("Craft", 1.0).With("Gather", 0.6).With("Trade", 0.3).With("Grind", 0.3).With("SellLoot", 0.8).With("Defend", 1.0).With("Rest", 1.0).With("Repair", 0.6).With("Wander", 0.2).With("Socialize", 0.2).With("Rebuild", 0.4)
             .Say("A good tool is half the work.", "Looking for materials, if anyone has spare.");
 
-        public static Persona Gatherer() => new Persona { Key = "gatherer", Chattiness = 0.3, GreetChance = 0.15, Idleness = 0.17 }
+        public static Persona Gatherer() => new Persona { Key = "gatherer", Chattiness = 0.3, GreetChance = 0.15, Idleness = 0.17 }.With("Pet", 0.4)
             .With("Gather", 1.0).With("Craft", 0.5).With("Grind", 0.4).With("Trade", 0.3).With("SellLoot", 0.8).With("Defend", 1.0).With("Rest", 1.0).With("Wander", 0.3).With("Socialize", 0.2).With("Stall", 0.5).With("Rebuild", 0.4)
             .Say("The suburbs have the best finds.", "Keep your eyes on the ground and you'll get rich.");
 
-        public static Persona Socialite() => new Persona { Key = "socialite", Chattiness = 0.9, GreetChance = 0.7, Idleness = 0.35 }
+        public static Persona Socialite() => new Persona { Key = "socialite", Chattiness = 0.9, GreetChance = 0.7, Idleness = 0.35 }.With("Pet", 0.5)
             .With("Socialize", 1.0).With("Wander", 0.6).With("Grind", 0.3).With("Defend", 1.0).With("Rest", 1.0).With("SellLoot", 0.4).With("Interior", 1.0).With("Quest", 0.3).With("Rebuild", 0.3)
             .Say("Has anyone seen the sunset from the docks?", "I collect sailors' stories. Tell me one!", "The tavern is the heart of every port.");
 
-        public static Persona Pirate() => new Persona { Key = "pirate", Chattiness = 0.3, GreetChance = 0.05, Idleness = 0.1, InvitesPlayers = false }
+        public static Persona Pirate() => new Persona { Key = "pirate", Chattiness = 0.3, GreetChance = 0.05, Idleness = 0.1, InvitesPlayers = false }.With("Pet", 0.2)
             .With("Pirate", 1.0).With("Grind", 0.4).With("Quest", 0.3).With("Defend", 1.0).With("Rest", 1.0).With("Repair", 0.5).With("Socialize", 0.1).With("Rebuild", 0.8)
             .Say("Pirates off the coast again. My cannons are ready.", "Nothing like the smell of gunpowder at sea.");
 
-        public static Persona Adventurer() => new Persona { Key = "adventurer", Chattiness = 0.5, GreetChance = 0.3, Idleness = 0.18 }
+        public static Persona Adventurer() => new Persona { Key = "adventurer", Chattiness = 0.5, GreetChance = 0.3, Idleness = 0.18 }.With("Pet", 0.7)
             .With("Grind", 0.7).With("Trade", 0.5).With("Pirate", 0.4).With("Craft", 0.3).With("Gather", 0.3).With("Socialize", 0.4)
             .With("Defend", 1.0).With("Rest", 1.0).With("Repair", 0.8).With("SellLoot", 0.7).With("Wander", 0.3).With("Quest", 1.2).With("Interior", 0.5).With("Rebuild", 0.6)
             .Say("A bit of everything - that's the sailor's life.");
@@ -174,6 +174,7 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new SocialReflex());
             brain.Add(new AcknowledgeReflex());
             brain.Add(new EventReflex());
+            brain.Add(new PetCareReflex());
             brain.Add(new PartyBehaviour(), 1.0);
             brain.Add(new FollowBehaviour(), 1.0);
             brain.Add(new DefendBehaviour(), persona.Weight("Defend") > 0 ? persona.Weight("Defend") : 1.0);
@@ -208,6 +209,8 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new TreasureHuntBehaviour(), PursuitInterest.Of(persona, "Treasure"));
             brain.Add(new AppraiseBehaviour(), persona.Weights.TryGetValue("Appraise", out double appraise) ? appraise : 1.0);
             brain.Add(new FishBehaviour(), PursuitInterest.Of(persona, "Fish"));
+            // pets (docs/pets.md): tamed and kept under the players' rules; the score carries the persona's interest
+            brain.Add(new PetTameBehaviour(persona), 1.0);
             return new PersonaBrain(persona, brain);
         }
     }

@@ -17,6 +17,7 @@ public sealed class MarketPricing
     private static readonly ConditionalWeakTable<ServerContext, MarketPricing> All = new();
     private readonly ServerContext _context;
     private readonly HashSet<string> _shopItems = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _gatherables;
 
     private MarketPricing(ServerContext context)
     {
@@ -24,7 +25,30 @@ public sealed class MarketPricing
         foreach (NpcDefinition npc in context.Data.Npcs.Values.Where(npc => npc.Shop != null && npc.Event.Length == 0))
             foreach (List<string> shelf in npc.Shop!.Values)
                 _shopItems.UnionWith(shelf);
+        _gatherables = Gatherables(context.Settings);
     }
+
+    /// <summary>The gathering skills whose yields and recipe products are bot-economy only (docs/market-prices.md "Gatherables").</summary>
+    public static readonly string[] GatheringSkills = ["SKILL_MINING", "SKILL_LUMBER", "SKILL_PLANTING", "SKILL_HALIEUTICS"];
+
+    /// <summary>
+    /// The gatherables (OpenVCO design 2026-12-13, not 0.70): every yield of a gathering node and every product of a
+    /// gathering skill's recipe (smelted metal, timber), trade goods (item type 14, port cargo) excluded. No NPC shop sells
+    /// them (the content generator's final rule, Generator.BotEconomy070); the bots supply them.
+    /// </summary>
+    public static HashSet<string> Gatherables(VoyageCentury.Core.Configuration.EmulatorSettings settings)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        foreach (ResourceNode node in GameplayData.For(settings).Nodes)
+            foreach (NodeYield y in node.Yields) set.Add(y.Item);
+        foreach (RecipeDefinition recipe in RecipeBook.For(settings).All.Where(r => GatheringSkills.Contains(r.Category)))
+            set.Add(recipe.Name);
+        set.RemoveWhere(item => ItemCatalog.Number(item, "ItemType") == VoyageCentury.Core.Protocol.Packets.SeaPackets.ItemTypeGoods);
+        return set;
+    }
+
+    /// <summary>A gatherable: bot-economy only, priced under the gatherable cap (MarketPriceRules.GatherableCap).</summary>
+    public bool IsGatherable(string item) => _gatherables.Contains(item);
 
     public static MarketPricing Of(ServerContext context) => All.GetValue(context, key => new MarketPricing(key));
 
@@ -46,16 +70,19 @@ public sealed class MarketPricing
     public bool IsProvision(string item)
         => item == ClientSession.ProvisionItem || MarketPriceRules.IsProvisionType(ItemCatalog.Text(item, "GoodsType"));
 
-    /// <summary>The highest lawful bot price for the article (premium cap; long.MaxValue when no shop sells it).</summary>
-    public long Cap(string item) => MarketPriceRules.PremiumCap(NpcSell(item));
+    /// <summary>The highest lawful bot price for the article: the premium cap of a shop article, the gatherable cap (twice the
+    /// base price) of a gatherable no shop sells, else long.MaxValue.</summary>
+    public long Cap(string item)
+        => ShopSells(item) ? MarketPriceRules.PremiumCap(NpcSell(item))
+            : IsGatherable(item) ? MarketPriceRules.GatherableCap(Reference(item)) : long.MaxValue;
 
-    /// <summary>A bot's asking price made lawful (premium cap, NPC buy-back floor).</summary>
-    public long ClampAsk(string item, long ask) => MarketPriceRules.ClampAsk(ask, NpcBuyBack(item), NpcSell(item));
+    /// <summary>A bot's asking price made lawful (premium or gatherable cap, NPC buy-back floor; the floor wins).</summary>
+    public long ClampAsk(string item, long ask) => Math.Max(Math.Min(ask, Cap(item)), Math.Max(1, NpcBuyBack(item)));
 
     /// <summary>
     /// Whether a bot pays <paramref name="price"/> for one piece: never over the premium cap of a shop article; for an article
     /// no shop sells, never over twice the market price [estimate] (a bot is not fooled by an absurd lot).
     /// </summary>
     public bool BotMayPay(string item, long price, double marketPrice)
-        => MarketPriceRules.MayPay(price, NpcSell(item)) && (ShopSells(item) || price <= Math.Max(2 * marketPrice, Reference(item) * 1.25));
+        => price <= Cap(item) && (Cap(item) != long.MaxValue || price <= Math.Max(2 * marketPrice, Reference(item) * 1.25));
 }

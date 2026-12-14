@@ -167,8 +167,9 @@ public sealed class MarketPricesTests
         }
         Assert.True(pricing.BotMayPay(Olive, cap, npcSell * 3));
         Assert.False(pricing.BotMayPay(Olive, cap + 1, npcSell * 3));
-        // a pure supply/demand article has no cap, only the absurd-lot guard
-        Assert.Equal(long.MaxValue, pricing.Cap(Mullet));
+        // a gatherable no shop sells (bot-economy only, OpenVCO design): capped at twice its reference, floored at the buy-back
+        Assert.True(pricing.IsGatherable(Mullet));
+        Assert.Equal(2 * pricing.Reference(Mullet), pricing.Cap(Mullet));
         Assert.True(pricing.BotMayPay(Mullet, Context.Data.PriceOf(Mullet) * 2, Context.Data.PriceOf(Mullet) * 1.5));
     }
 

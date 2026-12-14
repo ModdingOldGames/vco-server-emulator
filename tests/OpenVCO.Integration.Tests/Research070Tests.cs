@@ -124,6 +124,7 @@ public sealed class Research070Tests
         (int before, int after, int sea, int land) = OnServer(client, s =>
         {
             Research070Helpers.SetSkill(Context, s, "SKILL_SEABATTLE", 120);
+            Research070Helpers.SetVocation(Context, s, 120);
             s.SelectWork(2);
             int guardianHp = s.MaxHp;
             s.SelectWork(1);
@@ -200,14 +201,45 @@ public sealed class Research070Tests
 
         client.Say("/go 1601025");
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1601025, Wait), "not on 6F");
-        int entrance = Context.Data.Npcs.Values.Single(n => n.Scene == 1601025 && n.Name == "Treasure Chest (entrance)").Id;
+        var chests = Context.Data.Npcs.Values.Where(n => n.Scene == 1601025 && n.Extra.Any(o => o.Option == 607)).ToArray();
+        Assert.Equal(5, chests.Length);
+        Assert.All(chests, chest => Assert.Equal(4000223, chest.Model));
+        Assert.Equal(4, chests.Count(chest => chest.Y > 19));
+        int entrance = chests.Single(n => n.Name == "Treasure Chest (entrance)").Id;
         int platform = Context.Data.Npcs.Values.First(n => n.Scene == 1601025 && n.Name == "Treasure Chest 1").Id;
         Assert.Contains("locked", OnServer(client, s => s.OpenTreasureChest(platform)));
         Assert.Contains("Key to Treasure Chest", OnServer(client, s => s.OpenTreasureChest(entrance)));
         Assert.Contains("empty", OnServer(client, s => s.OpenTreasureChest(entrance)));
         Assert.Equal(1, OnServer(client, s => s.OwnedAnywhereOf("Prop00021")));
-        OnServer(client, s => s.OpenTreasureChest(platform));
+        Assert.Contains("no chest", OnServer(client, s => s.OpenTreasureChest(-999)));
+        for (int i = 1; i <= 4; i++)
+        {
+            int id = Context.Data.Npcs.Values.Single(n => n.Scene == 1601025 && n.Name == $"Treasure Chest {i}").Id;
+            Assert.Contains(i == 4 ? "last treasure" : $"Chest {i + 1}", OnServer(client, s => s.OpenTreasureChest(id)));
+            Assert.Contains("empty", OnServer(client, s => s.OpenTreasureChest(id)));
+        }
         Assert.Equal(0, OnServer(client, s => s.OwnedAnywhereOf("Prop00021")));
+        OnServer(client, s =>
+        {
+            var dir = InstanceDirectory.Of(Context);
+            var boss = Context.Data.Monsters.Values.Single(m => m.Scene == 1601025 && m.Name == "Harold VII");
+            int vault = s.Copy;
+            Assert.True(Context.World.Monster(boss, vault).Dead);
+            s.Travel(1601002);
+            var messenger = Context.Data.Npcs.Values.Single(n => n.Scene == 1601002 && n.Name == "Hell Messenger");
+            s.Talk(messenger);
+            s.HandleContent070Option(messenger.Id, ClientSession.PirateLairOption);
+            Assert.Equal(1601002, s.Scene);
+            s.Character.LearnedSkills["SKILL_HAND"] = 100;
+            foreach (var skill in s.Character.Skills)
+                if (skill.Id == Context.Data.Creation.Skills.IndexOf("SKILL_HAND")) skill.Level = 100;
+            s.HandleContent070Option(messenger.Id, ClientSession.PirateLairOption);
+            Assert.True(dir.IsLair(s.Copy));
+            Assert.NotEqual(vault, s.Copy);
+            Assert.False(Context.World.Monster(boss, s.Copy).Dead);
+            Assert.Contains("no chest", s.OpenTreasureChest(entrance));
+            return true;
+        });
     }
 
     // ---------------------------------------------------------------- D) colonies

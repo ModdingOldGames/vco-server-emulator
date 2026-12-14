@@ -140,14 +140,8 @@ public sealed class Systems070Tests
         Assert.True(await HearAsync(client, "Cross Army"), "route not chosen");
         client.Command("WorkSkill " + stunt.Key);
         Assert.True(await HearAsync(client, "land point"), "learned without points");
-        lock (World.Sync)
-        {
-            ClientSession session = Session(client);
-            int id = Data.Creation.Skills.IndexOf("SKILL_HAND");
-            if (id >= 0 && session.Character.Skills.FirstOrDefault(s => s.Id == id) is { } hand) hand.Level = 20;
-            else if (id >= 0) session.Character.Skills.Add(new SkillEntry { Id = id, Level = 20 });
-            else session.Character.LearnedSkills["SKILL_HAND"] = 20;
-        }
+        // route points come with the vocation (profession) level (docs/systems-070.md "Vocation level")
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 20); return 0; });
         client.Command("WorkSkill " + stunt.Key);
         Assert.True(await HearAsync(client, "You learn " + stunt.Title), "not learned");
         Assert.Equal(1, OnServer(client, s => s.WorkStuntLevel(stunt.Key)));
@@ -218,7 +212,7 @@ public sealed class Systems070Tests
     public async Task The_sailor_bar_quiz_pays_for_a_right_answer()
     {
         using GameClient client = await JoinAsync("sysquiz");
-        OnServer(client, s => { Research070Helpers.SetSkill(Context, s, "SKILL_SEABATTLE", 20); return 0; });
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 20); return 0; });
         int money = OnServer(client, s => s.Money);
         string question = OnServer(client, s => s.QuizQuestion());
         _output.WriteLine(question);

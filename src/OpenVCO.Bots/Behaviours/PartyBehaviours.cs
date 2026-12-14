@@ -7,12 +7,13 @@ using OpenVCO.Bots.Navigation;
 using OpenVCO.Bots.Perception;
 using OpenVCO.Client;
 using OpenVCO.Client.World;
+using OpenVCO.Formats.Navigation;
 
 namespace OpenVCO.Bots.Behaviours
 {
     /// <summary>
     /// Party membership and party chat. When the bot is in a team led by someone else it becomes a party member
-    /// (<see cref="BotOrders.PartyLeader"/>) and obeys commands said on the team channel by any member: follow, stay,
+    /// (<see cref="BotOrders.PartyLeader"/>) and obeys commands from the leader on the team channel: follow, stay,
     /// attack, assist, loot me|you|share, leave, status, help. Runs before <see cref="SocialReflex"/>, which ignores team lines.
     /// </summary>
     public sealed class PartyReflex : IReflex
@@ -125,7 +126,7 @@ namespace OpenVCO.Bots.Behaviours
 
         private void OnPartyLine(BotContext c, HeardLine line)
         {
-            if (c.Orders.PartyLeader == null) return;
+            if (c.Orders.PartyLeader == null || !string.Equals(line.Speaker, c.Orders.PartyLeader, StringComparison.OrdinalIgnoreCase)) return;
             string[] words = line.Text.ToLowerInvariant().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0) return;
             string word = words[0].Trim('!', '?', '.', ',');
@@ -164,19 +165,6 @@ namespace OpenVCO.Bots.Behaviours
                     c.Orders.PartyStay = false;
                     c.TeamSay("I'll hit whatever you hit.");
                     break;
-                case "loot":
-                {
-                    string rule = words.Length > 1 ? words[words.Length - 1] : "";
-                    if (rule == "me" || rule == "you" || rule == "share")
-                    {
-                        // "loot me" from the leader means: the leader takes the loot (the bot leaves killing blows).
-                        c.Orders.PartyLoot = rule == "me" ? "you" : rule == "you" ? "me" : "share";
-                        c.TeamSay(c.Orders.PartyLoot == "you" ? "Your kills, your loot - I'll leave the last blow to you."
-                            : c.Orders.PartyLoot == "me" ? "Alright, I take what I kill." : "We share: every other kill.");
-                    }
-                    else c.TeamSay("Loot rules: loot me, loot you, loot share.");
-                    break;
-                }
                 case "leave":
                 case "dismiss":
                     c.TeamSay("Fair winds!");
@@ -261,6 +249,66 @@ namespace OpenVCO.Bots.Behaviours
             => (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
     }
 
+    /// <summary>Shared by walking, sailing and summons. The captain is row zero in the team table.</summary>
+    public static class PartyFormation
+    {
+        public static (float X, float Z) Slot(float x, float z, int heading, int index, bool atSea, bool retreat = false, NavGrid? grid = null)
+        {
+            if (grid == null || atSea || index < 1 || index > 4)
+                return Offset(x, z, heading, index, atSea, retreat);
+
+            // Compute earlier places in team order. Two blocked slots may otherwise resolve to
+            // the same open cell. Using live bot positions here would bring back moving targets.
+            Span<(float X, float Z)> places = stackalloc (float, float)[5];
+            places[0] = (x, z);
+            for (int i = 1; i <= index; i++)
+            {
+                var ideal = Offset(x, z, heading, i, false, retreat);
+                places[i] = OpenPlace(grid, ideal, places.Slice(0, i));
+            }
+            return places[index];
+        }
+
+        private static (float X, float Z) OpenPlace(NavGrid grid, (float X, float Z) ideal, ReadOnlySpan<(float X, float Z)> taken)
+        {
+            static bool Clear((float X, float Z) spot, ReadOnlySpan<(float X, float Z)> occupied)
+            {
+                foreach (var other in occupied)
+                    if (PartyReflex.Distance(spot, other) < 1.65f) return false;
+                return true;
+            }
+
+            if (grid.IsWalkable(ideal.X, ideal.Z) && Clear(ideal, taken)) return ideal;
+            var (cx, cz) = grid.Cell(ideal.X, ideal.Z);
+            var best = taken[0];
+            float nearest = float.MaxValue;
+            for (int dz = -6; dz <= 6; dz++)
+            for (int dx = -6; dx <= 6; dx++)
+            {
+                if (!grid.IsOpen(cx + dx, cz + dz)) continue;
+                var cell = grid.Center(cx + dx, cz + dz);
+                float distance = PartyReflex.Distance(ideal, cell);
+                if (distance >= nearest || !Clear(cell, taken)) continue;
+                if (!grid.LineOfSight(taken[0].X, taken[0].Z, cell.X, cell.Z)) continue;
+                best = cell;
+                nearest = distance;
+            }
+            return nearest < float.MaxValue ? best : grid.NearestWalkable(ideal.X, ideal.Z, 6) ?? taken[0];
+        }
+
+        private static (float X, float Z) Offset(float x, float z, int heading, int index, bool atSea, bool retreat)
+        {
+            // Heading is in tenths of a degree, clockwise from +Z. Never use a follower's
+            // own bearing as the reference frame: every step would rotate its destination.
+            double angle = heading * Math.PI / 1800.0;
+            float forwardX = (float)Math.Sin(angle), forwardZ = (float)Math.Cos(angle);
+            int rank = (index + 1) / 2;
+            float side = (index % 2 == 1 ? -1 : 1) * rank * (atSea ? 8.4f : 1.5f);
+            float back = atSea ? 14f : (retreat ? 6f : 2.5f) + (rank - 1) * 1.25f;
+            return (x - forwardX * back + forwardZ * side, z - forwardZ * back - forwardX * side);
+        }
+    }
+
     /// <summary>
     /// A party member's whole day: keeps its slot in the formation behind the leader (on foot or as a ship in line at sea),
     /// follows him across scenes (through the exit he took, or to the scene the host reports when he teleported or entered an
@@ -277,7 +325,7 @@ namespace OpenVCO.Bots.Behaviours
         private int _travelScene;
         private double _travelSince;
         private bool _retreating;
-        private int _killsSeen;
+        private bool _settled;
         private int _currentTarget;
         private int _scene;
 
@@ -289,9 +337,9 @@ namespace OpenVCO.Bots.Behaviours
         public override void Start(BotContext c)
         {
             _lastSeen = c.Time;
+            _settled = false;
             _chase = null;
             _travelScene = 0;
-            _killsSeen = c.See.Kills;
         }
 
         public override BehaviourResult Tick(BotContext c)
@@ -302,7 +350,12 @@ namespace OpenVCO.Bots.Behaviours
             if (_scene != 0 && _scene != c.See.SceneId) c.Stats.ScenesFollowed++;
             _scene = c.See.SceneId;
             PartyReflex.ObserveMonsters(c);
-            Entity? leader = c.See.FindPlayer(name);
+            Entity? leader = c.See.PartyCaptain() ?? c.See.FindPlayer(name);
+            if (c.Orders.PartyStay || c.See.AtSea && c.See.FreeSailing)
+            {
+                if (c.See.IsMoving) c.Nav.Stop();
+                return BehaviourResult.Running;
+            }
             if (leader == null) return FindLeader(c, name);
             _chase = null;
             _travelScene = 0;
@@ -321,10 +374,27 @@ namespace OpenVCO.Bots.Behaviours
             if (_retreating)
             {
                 BotCombatSkills.Sustain(c, fighting: true);
-                KeepSlot(c, leader, behind: 6f);
+                KeepSlot(c, leader, retreat: true);
                 return BehaviourResult.Running;
             }
 
+            if (c.See.AtSea && c.See.PartyFocus > 0 && c.World.Find(c.See.PartyFocus) is { Visible: true } ship &&
+                ship.Int("Dead") == 0 && ship.Int("RatioShipHP", 100) > 0)
+            {
+                if (_currentTarget != ship.Id || c.Time >= _nextSwing)
+                {
+                    if (_currentTarget != ship.Id)
+                    {
+                        c.Stats.PartyAssists++;
+                        c.Nav.Stop();
+                    }
+                    _currentTarget = ship.Id;
+                    _nextSwing = c.Time + 2;
+                    c.Client.Interact(ship.Id);
+                }
+                // The server steers the battery and fires at its own rate.
+                return BehaviourResult.Running;
+            }
             Entity? target = Target(c);
             if (target != null && c.See.OnLand)
             {
@@ -335,14 +405,12 @@ namespace OpenVCO.Bots.Behaviours
                     c.Stats.PartyAssists++;
                     c.Memory[Fighting.EngagedKey] = target.Id;
                 }
-                if (HoldBlow(c, target)) return BehaviourResult.Running;
                 Fighting.Engage(c, target, ref _nextSwing);
                 return BehaviourResult.Running;
             }
             _currentTarget = 0;
             if (c.Orders.PartyTarget != 0 && target == null) c.Orders.PartyTarget = 0;
-            if (c.Orders.PartyStay) return BehaviourResult.Running;
-            KeepSlot(c, leader, behind: c.See.AtSea ? 14f : 2.5f);
+            KeepSlot(c, leader);
             return BehaviourResult.Running;
         }
 
@@ -354,6 +422,9 @@ namespace OpenVCO.Bots.Behaviours
                 Entity? ordered = c.World.Find(c.Orders.PartyTarget);
                 if (ordered != null && ordered.Visible && ordered.Int("HP", 1) > 0) return ordered;
             }
+            if (c.See.PartyFocus > 0 && c.World.Find(c.See.PartyFocus) is { Visible: true } focus &&
+                c.See.Monsters.Any(m => m.Id == focus.Id) && focus.Int("HP", 1) > 0 && focus.Int("Dead") == 0)
+                return focus;
             if (_currentTarget != 0)
             {
                 Entity? current = c.World.Find(_currentTarget);
@@ -362,37 +433,40 @@ namespace OpenVCO.Bots.Behaviours
             return PartyReflex.LeaderTarget(c) ?? c.See.Attacker;
         }
 
-        /// <summary>Loot rule "you" (and every other kill under "share"): stop swinging at a monster that is nearly dead so the
-        /// leader lands the killing blow and takes the spoils.</summary>
-        private bool HoldBlow(BotContext c, Entity target)
-        {
-            if (c.See.Kills != _killsSeen) _killsSeen = c.See.Kills;
-            string rule = c.Orders.PartyLoot;
-            bool leaderTakes = rule == "you" || (rule == "share" && c.See.Kills % 2 == 1);
-            if (!leaderTakes) return false;
-            int hp = target.Int("HP", -1), ratio = target.Int("RatioHP", 100);
-            if (hp < 0 || ratio > 25) return false;
-            if (c.See.IsMoving) c.Client.Stop();
-            return true;
-        }
-
         /// <summary>Stand (or sail) in this bot's formation slot: behind the leader, offset by its place in the team.</summary>
-        private static void KeepSlot(BotContext c, Entity leader, float behind)
+        private void KeepSlot(BotContext c, Entity leader, bool retreat = false)
         {
-            (float lx, float lz) = leader.PositionAt(GameClient.Now);
-            IReadOnlyList<string> members = c.See.TeamMembers;
-            int index = Math.Max(1, members.ToList().FindIndex(m => string.Equals(m, c.See.Name, StringComparison.OrdinalIgnoreCase)));
-            // Heading of the leader: from his last move target, else from us to him.
-            (float x, float z) = c.See.Position;
-            float dx = x - lx, dz = z - lz;
-            float length = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
-            float ux = dx / length, uz = dz / length;
-            // Slots fan out left and right behind the leader: 1 left, 2 right, 3 further left ...
-            float side = (index % 2 == 1 ? -1 : 1) * (float)Math.Ceiling(index / 2.0) * behind * 0.6f;
-            float sx = lx + ux * behind + -uz * side, sz = lz + uz * behind + ux * side;
-            float apart = (float)Math.Sqrt((sx - x) * (sx - x) + (sz - z) * (sz - z));
-            if (apart > (c.See.AtSea ? 8f : 1.5f) && c.See.DistanceTo(leader) > behind * 0.7f) c.Nav.GoTo(sx, sz, c.See.AtSea ? 4f : 1f);
-            c.Nav.Update();
+            var members = c.See.TeamMembers;
+            int index = 1;
+            while (index < members.Count && !string.Equals(members[index], c.See.Name, StringComparison.OrdinalIgnoreCase)) index++;
+            if (index >= members.Count) return; // still waiting for the local team row
+            bool sea = c.See.AtSea;
+            var grid = c.Nav.Grid;
+            var slot = PartyFormation.Slot(_lastX, _lastZ, leader.Heading, index, sea, retreat, grid);
+            if (sea && grid != null && grid.NearestWalkable(slot.X, slot.Z, 6) is { } open) slot = open;
+
+            bool moving = leader.IsMoving(GameClient.Now);
+            float tolerance = sea ? 8f : moving ? 1.5f : _settled ? 0.9f : 0.6f;
+            if (PartyReflex.Distance(c.See.Position, slot) > tolerance)
+            {
+                _settled = false;
+                c.Nav.GoTo(slot.X, slot.Z, sea ? 4f : 0.4f);
+                c.Nav.Update();
+                return;
+            }
+
+            // Cancel a stale path (e.g. towards the last enemy) instead of running past our slot.
+            if (c.Nav.Goal != null || c.Nav.Travelling || c.See.IsMoving)
+            {
+                if (!moving) c.Nav.Stop();
+                else c.Nav.Update();
+                return;
+            }
+            if (_settled || moving || sea) return;
+            _settled = true;
+            // Facing on foot uses a short step. Try once so a blocked turn cannot restart a walk.
+            int delta = Math.Abs(c.See.Self.Heading - leader.Heading) % 3600;
+            if (Math.Min(delta, 3600 - delta) > 180) IdleSpots.Face(c, leader.Heading, 0.2f);
         }
 
         /// <summary>The leader is out of sight: follow him through the exit he took, or to the scene the host reports.</summary>

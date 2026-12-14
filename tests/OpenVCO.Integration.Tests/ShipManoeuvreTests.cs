@@ -1,6 +1,7 @@
 using OpenVCO.Client;
 using OpenVCO.Client.World;
 using OpenVCO.Formats.Navigation;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -235,19 +236,72 @@ public sealed class ShipManoeuvreTests
     }
 
     [Client070InstallFact]
-    public async Task The_world_map_turns_faster_and_straight_legs_stay_available()
+    public async Task Beirut_to_Athens_in_an_armoured_battleship_matches_the_measured_world_map_pace()
     {
-        (GameClient client, ClientSession s) = await JoinAsync("manoeuvre2");
+        (GameClient client, ClientSession session) = await JoinAsync("beirutspeed");
         using GameClient _ = client;
+        OnServer(() =>
+        {
+            session.ActiveShip.Model = 2011010;
+            session.SetShipHull(session.ShipHullMax);
+            session.SetShipSail(session.FleetSailMax);
+            session.SetSailors(170, 0);
+            session.SetSail(1f);
+            Assert.True(session.GiveItem(ClientSession.ProvisionItem, 100));
+            return 0;
+        });
+        await ShipAsync(client, 1030003);
+        client.Command("LeaveGroup");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Entities.ContainsKey(50260), Wait));
+        var start = client.World.Self.PositionAt(GameClient.Now);
+
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        client.Interact(50260); // Athens anchor ring
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.IsMoving(GameClient.Now), Wait));
+        float displaySpeed = WorldMapSpeed.ToDisplaySpeed(client.World.Self.Speed);
+        Assert.InRange(displaySpeed, 11.9f, 12.5f);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024003, TimeSpan.FromSeconds(110)),
+            $"still in scene {client.World.SceneId} at {client.World.Self.PositionAt(GameClient.Now)}");
+        _output.WriteLine(FormattableString.Invariant($"Beirut spawn {start}, HUD speed {displaySpeed:F1}, Athens Offshore after {timer.Elapsed.TotalSeconds:F1} s"));
+        Assert.InRange(timer.Elapsed.TotalSeconds, 74, 94);
+    }
+
+    [Client070InstallFact]
+    public Task The_world_map_reverses_immediately_and_uses_its_own_speed()
+        => AssertWorldMapMovement("manoeuvre2", isBot: false);
+
+    [Client070InstallFact]
+    public Task Player_bots_use_the_same_world_map_speed_and_steering()
+        => AssertWorldMapMovement(Context.Settings.Bots.AccountPrefix + "seamove", isBot: true);
+
+    private async Task AssertWorldMapMovement(string account, bool isBot)
+    {
+        (GameClient client, ClientSession s) = await JoinAsync(account);
+        using GameClient _ = client;
+        Assert.Equal(isBot, OnServer(() => s.IsBot));
         await ShipAsync(client, 1000001);
-        (int rate, int port) = OnServer(() => (s.ManoeuvreSettings().TurnRate, s.ShipTurnRate));
-        Assert.Equal(Math.Clamp((int)MathF.Round(port * Context.Settings.World.OceanTurnScale), 30, 3600), rate);
-        client.Say("/helm straight");
-        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(400));
-        Assert.False(OnServer(() => s.ShipManoeuvres));
-        client.Say("/helm arcs");
-        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(400));
+        NavGrid? grid = SceneNavigation.ForMovement(Context.Settings.ResourcePath, 1000001, atSea: true);
+        (float x, float z, int heading) = OnServer(() => { var (px, pz) = s.Mover!.Now(); return (px, pz, s.Mover.Heading); });
+        var ahead = OpenWater(grid, x, z, heading, 0f, 35f);
+        Assert.NotNull(ahead);
+        client.MoveTo(ahead!.Value.X, ahead.Value.Z);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1.5));
+        (x, z, heading) = OnServer(() => { var (px, pz) = s.Mover!.Now(); return (px, pz, s.Mover.Heading); });
+        var behind = OpenWater(grid, x, z, heading, 180f, 25f);
+        Assert.NotNull(behind);
+        float speed = OnServer(() => s.ShipSpeed);
+        int moves = client.World.Self.MoveCount;
+        client.MoveTo(behind!.Value.X, behind.Value.Z);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > moves, Wait));
+        Assert.False(OnServer(() => s.Mover!.Manoeuvring));
+        Assert.Equal(0, OnServer(() => s.Mover!.Turn));
+        Assert.Equal(OnServer(() => s.Mover!.Heading), OnServer(() => s.Mover!.HeadingNow()));
+        Assert.InRange(client.World.Self.Speed, speed - 0.01f, speed);
+
+        await ShipAsync(client, 1024003);
         Assert.True(OnServer(() => s.ShipManoeuvres));
+        float expectedDisplaySpeed = OnServer(() => s.ShipSpeed) * Context.Settings.World.WorldMapPlayerSpeedPercent / 100f;
+        Assert.Equal(expectedDisplaySpeed, WorldMapSpeed.ToDisplaySpeed(speed), 3);
     }
 
     [Client070InstallFact]
