@@ -164,7 +164,7 @@ public sealed class GameplayData
                 data.LootTables = resources.LootTables;
                 data.LootByModel = resources.LootByModel;
                 data.Nodes = resources.Nodes;
-                data.Nodes.RemoveAll(n => AtlasNode.IsLegacyPortTimber(n.Scene, n.Id, n.Skill));
+                data.Nodes.RemoveAll(n => AtlasNode.IsObsoleteTimber(n.Scene, n.Id, n.Skill));
                 data.Gathering = resources.Rules ?? new GatheringRules();
             }
             if (Read<EconomyFile>(folder, "economy.json") is { } economy)
