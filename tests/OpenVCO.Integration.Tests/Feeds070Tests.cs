@@ -101,6 +101,32 @@ public sealed class Feeds070Tests
     // ---------------------------------------------------------------- 1) routes and work stunts
 
     [Client070InstallFact]
+    public async Task Reopening_profession_routes_keeps_one_Stab_and_preserves_cast_indices()
+    {
+        using GameClient client = await JoinAsync("stabgrid");
+        string[] keys = ["US_SWORD2", "US_SWORD1", "US_BUMP"];
+        OnServer(client, s =>
+        {
+            s.Character.UniqueSkills.Clear();
+            foreach (string key in keys) s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = 1 });
+            s.Character.AdvancedSkills.Add("SKILL_SWORD");
+            s.SendSkillState();
+            return 0;
+        });
+        foreach (string command in new[] { "SelectWork 1", "SelectWork", "SelectWork" })
+        {
+            Forget(client);
+            client.Command(command);
+            Assert.True(await GetAsync(client, "PopSelectWorkWnd"));
+            var rows = client.World.Table("UniqueSkill")!.Rows;
+            Assert.Equal(keys, rows.Select(row => (string)row[0]));
+            Assert.Equal(new[] { ClientSession.GridHidden, ClientSession.GridOnLand, ClientSession.GridAtSea },
+                rows.Select(row => Convert.ToInt32(row[2])));
+            Assert.Single(client.World.Table("SkillAdv")!.Rows, row => Equals(row[0], "SKILL_SWORD"));
+        }
+    }
+
+    [Client070InstallFact]
     public void Every_profession_button_uses_the_point_pool_of_its_page()
     {
         var folder = Path.Combine(TestEnvironment.ClientPath!, "resource", "UI", "main", "dlg");
