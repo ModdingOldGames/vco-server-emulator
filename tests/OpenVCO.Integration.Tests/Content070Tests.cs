@@ -424,6 +424,28 @@ public sealed class Content070Tests
             $"Quanzhou tavern keeper faces {keeper.Facing / 10} degrees into a wall");
     }
 
+    [Client070InstallFact]
+    public void Athens_merchants_stand_behind_their_counters_in_reach_of_the_street()
+    {
+        var ground = OpenVCO.Formats.Navigation.StandingGround.Get(_fixture.Server!.Settings.ResourcePath, 1024001)!;
+        // Customer positions along the front of the two counters, measured in the 0.70 scene.
+        foreach (var (id, x, z) in new[] { (104, 49.97f, -70.17f), (105, 48.81f, -71.41f),
+            (106, 47.29f, -73f), (GameData.ApothecaryId, 45.81f, -74.42f) })
+        {
+            var vendor = Data.Npcs[id];
+            Assert.Equal(1024001, vendor.Scene);
+            Assert.Equal(OpenVCO.Formats.Navigation.StandingGround.Fault.None, ground.Check(vendor.X, vendor.Z));
+            Assert.Equal(OpenVCO.Formats.Navigation.StandingGround.Fault.None, ground.Check(x, z));
+            // The counters run diagonally. Their staffed side is +X, -Z from the street.
+            Assert.True(vendor.X > x + 1 && vendor.Z < z - 1, vendor.Name);
+            Assert.InRange(vendor.Facing, 2850, 3450);
+            float distance = MathF.Sqrt(MathF.Pow(vendor.X - x, 2) + MathF.Pow(vendor.Z - z, 2));
+            Assert.True(distance <= OpenVCO.Bots.Navigation.NpcFinder.TalkDistance, vendor.Name);
+        }
+        // Nearby hand-placed shops must not shadow the generated tavern in the NPC merge.
+        Assert.Contains(Data.Npcs.Values, n => n.Scene == 1024001 && n.Name == "Tavern Keeper");
+    }
+
     // ---------------------------------------------------------------- 4. arenas and colonies
 
     [Client070InstallFact]

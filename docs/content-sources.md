@@ -1340,6 +1340,9 @@ listed as a conflict in research070.json `ForumsEn`.
   - Emerald level 12 -> 8 and weight 150 -> 100 (the 2008 list over the later wiki). Its price was estimated from the level,
     so it is re-estimated by the same formula: 570 -> 390 [low].
   - Lisbon skill tutor stunt cap 10 (a default) -> 3.
+  - The Athens market positions are estimates from the two counters and awning posts in the 0.70 city scene
+    (1024001). The Blacksmith and Alchemist share one counter, the Tailor and server-added Apothecary the other.
+    All four face the street and can be approached within talking distance from the customer side.
   - Aiolia, King of Athens, stands at (66.4, -60.1) on the steps facing the square. The coordinates come from the
     [Zephyrus city leaders guide](https://zephyrus.forumotion.com/t31-e-m-p-i-r-e-s-c-i-t-i-e-s-l-e-a-d-e-r-s-g-u-i-d-e)
     (2008-02-17, archived in `forums-en/npcs_found.csv`). The 0.70 walk surface supplies the height. Facing and model are estimates.

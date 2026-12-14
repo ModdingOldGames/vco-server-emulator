@@ -205,12 +205,12 @@ public sealed class GameData
             Scene = 1024001,
             Model = 3201064,
             Name = "Apothecary",
-            // In front of the stall row beside the Blacksmith; (53, -73) stood off the walk patch, half inside the stall
-            // wall across from the blacksmith (user report 2026-12-12) [server].
-            X = 52.74f,
-            Y = 23.22f,
-            Z = -71.52f,
-            Facing = 112, // toward the open street (StandingGround.OpenFacing)
+            // Behind the second Athens counter with the Tailor, facing the street
+            // (0.70 market geometry, placement estimated like the three shops in npcs.json).
+            X = 47.5f,
+            Y = 23.28f,
+            Z = -76.11f,
+            Facing = 2950,
             Greeting = "Potions, spells and blessed pellets: each one keeps its effect on you for a while.",
             Options = [new DialogueOption { Action = DialogueAction.Trade, Text = "Trade" }, new DialogueOption { Action = DialogueAction.Bye, Text = "Bye" }],
             Shop = new Dictionary<int, List<string>> { [17] = stock },
