@@ -230,7 +230,8 @@ public sealed partial class ClientSession
         }
         ResourceNode node = spot.Node;
         bool able = SkillLevel(node.Skill) > 0 && (node.Tools.Count == 0 || WornTool(node) != null)
-            && Sp >= Gameplay.Gathering.SpCost && FreeSlot(Items, ViewId.BagSlots) != 0;
+            && Sp >= Gameplay.Gathering.SpCost && (node.Skill == PlantingSkill
+                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomFor(y.Item));
         TryGatherAt(node, spot);
         _nextAutoGatherAt = _nextGatherAt;
         if (!able) StopAutoGather();

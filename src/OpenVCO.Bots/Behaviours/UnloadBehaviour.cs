@@ -61,7 +61,7 @@ namespace OpenVCO.Bots.Behaviours
         private static List<ItemSlot> Spare(BotContext c)
         {
             HashSet<string> tools = Tools(c);
-            return c.See.Bag.Concat(c.See.GearBag)
+            return c.See.BagAndMaterials.Concat(c.See.GearBag)
                 .Where(slot => slot.Name.Length > 0 && !tools.Contains(slot.Name) && !c.Atlas.Restores(slot.Name)
                                && !OpenVCO.Bots.Knowledge.MarketPriceRules.IsProvisionType(slot.Text("GoodsType"))).ToList();
         }
@@ -75,7 +75,7 @@ namespace OpenVCO.Bots.Behaviours
             _consigned = "";
             _lots.Clear();
             HashSet<string> reserved = Reserved(c);
-            foreach (ItemSlot slot in Spare(c).Where(s => s.View == ViewId.BagItems && !reserved.Contains(s.Name))
+            foreach (ItemSlot slot in Spare(c).Where(s => (s.View == ViewId.BagItems || s.View == ViewId.BagArticle) && !reserved.Contains(s.Name))
                          .Select(s => (Slot: s, Value: (long)c.Atlas.PriceOf(s.Name) * s.Amount))
                          .Where(x => x.Value >= AuctionValue).OrderByDescending(x => x.Value).Take(MaxLots).Select(x => x.Slot))
                 _lots.Enqueue(slot.Name);
@@ -168,7 +168,7 @@ namespace OpenVCO.Bots.Behaviours
             while (_lots.Count > 0 && c.Time - _openedAt < 30)
             {
                 string item = _lots.Dequeue();
-                ItemSlot? slot = c.See.Bag.FirstOrDefault(s => s.Name == item);
+                ItemSlot? slot = c.See.BagAndMaterials.FirstOrDefault(s => s.Name == item);
                 if (slot == null) continue;
                 c.Client.Command("AskPostSellPut " + slot.View.ToString(CultureInfo.InvariantCulture) + " " + slot.Index.ToString(CultureInfo.InvariantCulture));
                 _consigned = item;
@@ -209,9 +209,9 @@ namespace OpenVCO.Bots.Behaviours
             if (c.Time < _next) return BehaviourResult.Running;
             _next = c.Time + 0.5;
             if (Share(c) <= UnloadTo || c.Time - _openedAt > 30) return Next(c, Stage.Store);
-            ItemSlot? stack = Spare(c).Where(s => s.View == ViewId.BagItems).OrderByDescending(Weight).FirstOrDefault();
+            ItemSlot? stack = Spare(c).Where(s => (s.View == ViewId.BagItems || s.View == ViewId.BagArticle)).OrderByDescending(Weight).FirstOrDefault();
             if (stack == null) return Next(c, Stage.Store);
-            c.Client.Command(TextCommands.Select(ViewId.BagItems, 0, stack.Index));
+            c.Client.Command(TextCommands.Select(stack.View, 0, stack.Index));
             _stored++;
             return BehaviourResult.Running;
         }

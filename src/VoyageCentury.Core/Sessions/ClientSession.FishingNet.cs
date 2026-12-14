@@ -57,7 +57,7 @@ public sealed partial class ClientSession
         }
         if (now < _nextGatherAt) return;
         if (NodeInReach() is not { Skill: "SKILL_HALIEUTICS" } ground || CannotGather(ground) != null ||
-            Sp < Gameplay.Gathering.SpCost || FreeSlot(Items, ViewId.BagSlots) == 0)
+            Sp < Gameplay.Gathering.SpCost || !ground.Yields.Any(y => HasRoomFor(y.Item)))
         {
             HideFishingNet();
             return;

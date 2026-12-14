@@ -94,7 +94,8 @@ public sealed class SharedStorageTests
         {
             int stored = s.SharedStorage.First(p => p.Value.Name == Mineral).Key;
             s.WarehouseTake(stored, 5);
-            Assert.Contains(s.Items.Values, i => i.Name == Mineral && i.Amount >= 5);
+            Assert.Contains(s.Bags[ViewId.BagArticle].Values, i => i.Name == Mineral && i.Amount >= 5);
+            Assert.DoesNotContain(s.Items.Values, i => i.Name == Mineral);
             Assert.DoesNotContain(s.SharedStorage.Values, i => i.Name == Mineral);
             return 0;
         });

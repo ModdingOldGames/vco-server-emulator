@@ -127,7 +127,7 @@ namespace OpenVCO.Bots.Autopilot
 
         private int BagSeeds(BotContext c) => c.See.Bag.Where(s => s.Name == _kind!.Seed).Sum(s => s.Amount);
         private int CabinSeeds(BotContext c) => c.See.Cargo.Where(s => s.Name == _kind!.Seed).Sum(s => s.Amount);
-        private int BagCrops(BotContext c) => c.See.Bag.Where(s => Crops070.IsCrop(s.Name)).Sum(s => s.Amount);
+        private int BagCrops(BotContext c) => c.See.BagAndMaterials.Where(s => Crops070.IsCrop(s.Name)).Sum(s => s.Amount);
 
         /// <summary>Best hoe carried or worn and not worn out: its seed-level cap (0 = any), or -1 when there is none.</summary>
         public static int BestHoeCap(BotContext c)
@@ -277,9 +277,10 @@ namespace OpenVCO.Bots.Autopilot
         /// loot. With a full bag it stays there (the crops are stored first).</summary>
         private bool TakeSpoils(BotContext c)
         {
-            if (c.World.View(FarmBehaviour.SpoilsView) is not { } spoils || spoils.Items.Count == 0 || c.See.BagFree <= 0) return false;
+            var ready = c.See.Items(FarmBehaviour.SpoilsView).Where(c.See.CanStackHarvest).ToList();
+            if (ready.Count == 0) return false;
             if (c.Time < _spoilsAt) return true;
-            foreach (int slot in spoils.Items.Keys.ToList()) c.Client.ClickItem(FarmBehaviour.SpoilsView, slot);
+            foreach (var drop in ready) c.Client.ClickItem(drop.View, drop.Index);
             _spoilsAt = c.Time + 1.5;
             Status = "Farming: taking the harvest";
             return true;
@@ -328,7 +329,7 @@ namespace OpenVCO.Bots.Autopilot
             if (crops > _cropsBefore) Harvested += crops - _cropsBefore;
             _cropsBefore = crops;
             if (!AtField(c, field.Reach)) { Set(c, Stage.ToField, "Farming: walking back to the " + FieldLabel(c)); return BehaviourResult.Running; }
-            if (crops > 0 && (c.See.BagFree <= _s.FreeSlots || _s.StoreAt > 0 && crops >= _s.StoreAt
+            if (crops > 0 && (c.See.ArticleFree <= _s.FreeSlots || _s.StoreAt > 0 && crops >= _s.StoreAt
                 || _s.LoadPercent > 0 && UnloadBehaviour.Share(c) * 100f >= _s.LoadPercent))
             {
                 if (BeginBox(c, seeds: false, hoe: false)) return BehaviourResult.Running;
@@ -444,11 +445,11 @@ namespace OpenVCO.Bots.Autopilot
             _next = c.Time + 0.5;
             if (c.Time - _boxOpenedAt > 30) return End(c, (_s.SharedStorage ? "The shared storage" : "The warehouse") + " is full");
             // hand in the crops (the seeds stay)
-            ItemSlot? crop = c.See.Bag.FirstOrDefault(s => Crops070.IsCrop(s.Name));
+            ItemSlot? crop = c.See.BagAndMaterials.FirstOrDefault(s => Crops070.IsCrop(s.Name));
             if (crop != null)
             {
                 Stored += crop.Amount;
-                c.Client.Command(TextCommands.Select(ViewId.BagItems, 0, crop.Index));
+                c.Client.Command(TextCommands.Select(crop.View, 0, crop.Index));
                 return BehaviourResult.Running;
             }
             if (_boxForSeeds && BagSeeds(c) == 0)

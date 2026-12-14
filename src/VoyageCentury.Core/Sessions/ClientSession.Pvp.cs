@@ -307,12 +307,13 @@ public sealed partial class ClientSession
 
     private void DropArticleTo(ClientSession killer)
     {
-        List<KeyValuePair<int, ItemStack>> loose = Items.Where(pair => !TradeGoods(pair.Value.Name)).OrderBy(pair => pair.Key).ToList();
+        var loose = PersonalTabs.SelectMany(view => OwnSlots(view)!.Where(pair => !TradeGoods(pair.Value.Name)
+            && (view == ViewId.BagItems || IsMaterial(pair.Value.Name))).Select(pair => (view, pair.Key, pair.Value))).ToList();
         if (loose.Count == 0) return;
-        (int slot, ItemStack item) = loose[Random.Shared.Next(loose.Count)];
+        (int view, int slot, ItemStack item) = loose[Random.Shared.Next(loose.Count)];
         if (!killer.HasRoomFor(item.Name, item.Amount)) return;
         int amount = item.Amount;
-        TakeFromBag(slot, amount, "(dropped on death)");
+        TakeFrom(view, slot, amount, "(dropped on death)");
         killer.ReceiveIntoBag(item.Name, item.Photo, amount, "(picked up from the fallen)");
         killer.AnnounceGain(item.Name, amount);
         SystemMessage($"You dropped {amount} {Context.Data.NameOf(item.Name)}.");

@@ -87,7 +87,7 @@ public sealed class CraftingAuditTests
     }
 
     private int Carried(ClientSession s, string item)
-        => s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Where(stack => stack.Name == item).Sum(stack => stack.Amount);
+        => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Concat(s.Bags[ViewId.BagEquip].Values).Where(stack => stack.Name == item).Sum(stack => stack.Amount);
 
     private static int SlotOf(GameClient client, int view, string item)
         => client.World.View(view)?.Items.FirstOrDefault(p => p.Value.TryGetValue("Name", out object? n) && Equals(n, item)).Key ?? 0;

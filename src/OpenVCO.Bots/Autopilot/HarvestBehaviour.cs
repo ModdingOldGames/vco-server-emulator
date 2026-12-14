@@ -108,12 +108,12 @@ namespace OpenVCO.Bots.Autopilot
         /// (seeds stay in the bag for the next sowing).</summary>
         private bool IsHarvest(string item) => _node != null && (_node.Yields.Any(y => y.Item == item) || _node.Skill == "SKILL_PLANTING" && Crops070.IsCrop(item));
 
-        private int HarvestInBag(BotContext c) => c.See.Bag.Where(slot => IsHarvest(slot.Name)).Sum(slot => slot.Amount);
+        private int HarvestInBag(BotContext c) => c.See.BagAndMaterials.Where(slot => IsHarvest(slot.Name)).Sum(slot => slot.Amount);
 
         /// <summary>Time to store: the bag is nearly full, the harvest carried reached StoreAt, or the load nears the run limit
         /// (the server makes a character past 90 % of its load walk, so the way to the warehouse would crawl).</summary>
         private bool Full(BotContext c, int harvest)
-            => c.See.BagFree <= _s.FreeSlots || _s.StoreAt > 0 && harvest >= _s.StoreAt
+            => c.See.ArticleFree <= _s.FreeSlots || _s.StoreAt > 0 && harvest >= _s.StoreAt
                || harvest > 0 && _s.LoadPercent > 0 && UnloadBehaviour.Share(c) * 100f >= _s.LoadPercent;
 
         private bool StorageOpen(BotContext c) => c.World.View(ViewId.Warehouse) != null;
@@ -153,11 +153,12 @@ namespace OpenVCO.Bots.Autopilot
                     _bagBefore = harvest;
                     if (Full(c, harvest)) { BeginStore(c); return BehaviourResult.Running; }
                     // a harvested plant's crops and seeds wait in the Pick Up window (spoils view 25): take them
-                    if (c.World.View(FarmBehaviour.SpoilsView) is { } spoils && spoils.Items.Count > 0 && c.See.BagFree > 0)
+                    var ready = c.See.Items(FarmBehaviour.SpoilsView).Where(c.See.CanStackHarvest).ToList();
+                    if (ready.Count > 0)
                     {
                         if (c.Time >= _next)
                         {
-                            foreach (int slot in spoils.Items.Keys.ToList()) c.Client.ClickItem(FarmBehaviour.SpoilsView, slot);
+                            foreach (var drop in ready) c.Client.ClickItem(drop.View, drop.Index);
                             _next = c.Time + 1.5;
                         }
                         return BehaviourResult.Running;
@@ -227,11 +228,11 @@ namespace OpenVCO.Bots.Autopilot
             if (!StorageOpen(c)) { Set(c, Stage.ToStore, ""); _storeOpenedAt = 0; return BehaviourResult.Running; }
             if (c.Time < _next) return BehaviourResult.Running;
             _next = c.Time + 0.4;
-            var stack = c.See.Bag.FirstOrDefault(slot => IsHarvest(slot.Name));
+            var stack = c.See.BagAndMaterials.FirstOrDefault(slot => IsHarvest(slot.Name));
             if (stack != null)
             {
                 if (c.Time - _storeOpenedAt > 30) return End(c, (_s.SharedStorage ? "The shared storage" : "The warehouse") + " is full");
-                c.Client.Command(TextCommands.Select(ViewId.BagItems, 0, stack.Index));
+                c.Client.Command(TextCommands.Select(stack.View, 0, stack.Index));
                 return BehaviourResult.Running;
             }
             Stored += _stored0;

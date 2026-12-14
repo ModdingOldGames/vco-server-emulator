@@ -40,7 +40,7 @@ public sealed partial class ClientSession
             SystemMessage("The ship's cabin is out of reach: go to the Docker of the port.", SystemMessageKind.Prompt);
             return true;
         }
-        if (!Items.Values.Any(item => item.Name == stack.Name && !Unstackable(stack.Name)) && FreeSlot(Items, ViewId.BagSlots) == 0)
+        if (!HasRoomFor(stack.Name, stack.Amount))
         {
             SystemMessage("Your bag is full.", SystemMessageKind.Prompt);
             return true;

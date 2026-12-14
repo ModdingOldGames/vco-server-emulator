@@ -53,7 +53,7 @@ public sealed class FarmingTests
     private int BagIndex(string name, Func<ItemStack, bool> what)
         => OnServer(name, s => s.Items.Where(pair => what(pair.Value)).Select(pair => pair.Key).DefaultIfEmpty(0).First());
 
-    private int Count(string name, Func<string, bool> what) => OnServer(name, s => s.Items.Values.Where(i => what(i.Name)).Sum(i => i.Amount));
+    private int Count(string name, Func<string, bool> what) => OnServer(name, s => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Where(i => what(i.Name)).Sum(i => i.Amount));
 
     private async Task<GameClient> Join(string name, string account, List<string> messages)
     {

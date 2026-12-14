@@ -165,17 +165,7 @@ public sealed partial class ClientSession
         RecipeRules rules = Recipes.Rules;
         bool success = CraftSucceeds(recipe);
         int loss = success ? 100 : Recipes.FailureLossPercent(recipe);
-        foreach ((string item, int amount) in plan)
-        {
-            int needed = amount * loss / 100;
-            foreach (int slot in Items.Where(pair => pair.Value.Name == item).Select(pair => pair.Key).Order().ToList())
-            {
-                if (needed <= 0) break;
-                int used = Math.Min(needed, Items[slot].Amount);
-                TakeFromBag(slot, used, "(crafting material)");
-                needed -= used;
-            }
-        }
+        foreach ((string item, int amount) in plan) TakeItems(item, amount * loss / 100, "(crafting material)");
         if (rules.SpCost > 0) SetSp(Sp - rules.SpCost);
         if (Recipes.NeedsTool(recipe) && WornCraftTool(recipe.Category) is { Tool: { } tool, Slot: var toolSlot })
             WearDown(toolSlot, tool, rules.ToolWearPerCompose);
@@ -271,7 +261,8 @@ public sealed partial class ClientSession
             SystemMessage("You do not have enough SP to compose.", SystemMessageKind.Prompt);
             return false;
         }
-        if (MaterialPlan(recipe, substitute) == null)
+        var plan = MaterialPlan(recipe, substitute);
+        if (plan == null)
         {
             RecipeIngredient missing = recipe.Ingredients.First(ingredient => CraftCarried(ingredient.Name) < ingredient.Amount);
             int lack = missing.Amount - CraftCarried(missing.Name);
@@ -279,10 +270,12 @@ public sealed partial class ClientSession
             SystemMessage($"There are not enough resources to compose [{ItemLabel(recipe.Name)}]: need [{ItemLabel(missing.Name)}] {missing.Amount}, but there is a lack of {lack}.");
             return false;
         }
-        bool room = Unstackable(recipe.Name)
-            ? GearRoom() > 0 || recipe.Ingredients.Any(ingredient => CraftCarried(ingredient.Name) == ingredient.Amount)
-            : Items.Count < ViewId.BagSlots || Items.Values.Any(item => item.Name == recipe.Name)
-                || recipe.Ingredients.Any(ingredient => CraftCarried(ingredient.Name) == ingredient.Amount);
+        // Only slots freed in the output tab can make room for this product.
+        int target = StackView(recipe.Name);
+        int freed = plan.Count(part => StackView(part.Item) == target && BagCount(part.Item) == part.Amount
+            && OwnSlots(target)!.Values.Any(stack => stack.Name == part.Item));
+        bool room = Unstackable(recipe.Name) ? GearRoom() + freed >= Math.Max(1, recipe.Amount)
+            : HasRoomFor(recipe.Name) || freed > 0;
         if (!room) SystemMessage("Your bag is full.");
         return room;
     }
@@ -323,7 +316,7 @@ public sealed partial class ClientSession
     /// </summary>
     public string ProductLabel(string name) => Context.Data.NameOf(name).Trim().Replace(' ', '\u0003');
 
-    private int CraftCarried(string name) => Items.Values.Where(item => item.Name == name).Sum(item => item.Amount);
+    private int CraftCarried(string name) => BagCount(name);
 
     private ItemStack CraftProduct(RecipeDefinition recipe) => new()
     {
@@ -333,34 +326,7 @@ public sealed partial class ClientSession
     };
 
     private void CraftStore(ItemStack product)
-    {
-        // Gear never stacks: the product goes to the equipment tab ("the product appears in the equipment bag", vc.woniu.com
-        // cjwt [medium]), else the item tab, one copy per slot, with its own bonus.
-        if (Unstackable(product.Name))
-        {
-            for (int i = 0; i < product.Amount; i++)
-            {
-                int view = FreeSlot(Bags[ViewId.BagEquip], ViewId.BagSlots) != 0 ? ViewId.BagEquip : ViewId.BagItems;
-                Dictionary<int, ItemStack> slots = OwnSlots(view)!;
-                int free = FreeSlot(slots, ViewId.BagSlots);
-                if (free == 0) return;
-                slots[free] = new ItemStack { Name = product.Name, Photo = product.Photo, Amount = 1, Bonus = product.Bonus };
-                Send(ViewPackets.AddItem(view, free, ItemProperties(slots[free], free)), "(crafted item)");
-            }
-            return;
-        }
-        foreach ((int used, ItemStack stack) in Items)
-        {
-            if (stack.Name != product.Name) continue;
-            stack.Amount += product.Amount;
-            Send(ViewPackets.UpdateItem(ViewId.BagItems, used, new PropertyBag { ["Amount"] = stack.Amount }), "(crafted item)");
-            return;
-        }
-        int slot = FreeSlot(Items, ViewId.BagSlots);
-        if (slot == 0) return;
-        Items[slot] = product;
-        Send(ViewPackets.AddItem(ViewId.BagItems, slot, ItemProperties(product, slot)), "(crafted item)");
-    }
+        => ReceiveIntoBag(product.Name, product.Photo, product.Amount, "(crafted item)", product);
 
     private void SendRecipeNeeds(RecipeDefinition recipe)
     {

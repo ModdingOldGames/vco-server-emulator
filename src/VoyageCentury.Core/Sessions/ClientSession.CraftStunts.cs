@@ -100,7 +100,7 @@ public sealed partial class ClientSession
             SystemMessage("That article cannot be split.", SystemMessageKind.Prompt);
             return false;
         }
-        if (FreeSlots(Items) < parts.Count(part => !Items.Values.Any(item => item.Name == part.Item)))
+        if (!RoomForStacks(parts.Select(part => part.Item)))
         {
             SystemMessage("Your bag is full.", SystemMessageKind.Prompt);
             return false;
@@ -149,8 +149,7 @@ public sealed partial class ClientSession
             SystemMessage("Poison needs a special poison (an alchemy poison) in your bag.", SystemMessageKind.Prompt);
             return false;
         }
-        int slot = Items.Where(pair => pair.Value.Name == poison).Select(pair => pair.Key).Min();
-        TakeFromBag(slot, 1, "(poison used)");
+        TakeItems(poison, 1, "(poison used)");
         PlayAction(StuntAction("US_ALCHEMY4"), "(poison)", attack: true);
         MonsterState targetState = Context.World.Monster(target, Copy);
         float cx = targetState.X, cz = targetState.Z;

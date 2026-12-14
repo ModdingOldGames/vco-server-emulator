@@ -70,8 +70,8 @@ public sealed class MarketPricesTests
         OnServer("mktseller", s =>
         {
             Assert.True(s.GiveItem(Mullet, 5));
-            int slot = s.Items.First(p => p.Value.Name == Mullet).Key;
-            s.StallSell(ViewId.BagItems, slot, 5, 61);
+            int slot = s.Bags[ViewId.BagArticle].First(p => p.Value.Name == Mullet).Key;
+            s.StallSell(ViewId.BagArticle, slot, 5, 61);
             s.CheckStallBuy(3, Context.Data.NameOf(Clove));
             s.StallBuy(3, 4, 33);
             s.SetMoney(10_000);
@@ -87,8 +87,8 @@ public sealed class MarketPricesTests
             int index = owner.StallOffers.First(o => o.Item == Mullet).Slot;
             s.BuyFromStall(index, 2);
             Assert.True(s.GiveItem(Clove, 3));
-            int clove = s.Items.First(p => p.Value.Name == Clove).Key;
-            s.SellToStall(ViewId.BagItems, clove, 3);
+            int clove = s.Bags[ViewId.BagArticle].First(p => p.Value.Name == Clove).Key;
+            s.SellToStall(ViewId.BagArticle, clove, 3);
             return 0;
         });
         // an auction sale

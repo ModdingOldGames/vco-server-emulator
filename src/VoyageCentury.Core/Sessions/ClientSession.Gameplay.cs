@@ -214,7 +214,7 @@ public sealed partial class ClientSession
 
     private int OwnedAnywhere(string name)
     {
-        int count = Items.Values.Where(item => item.Name == name).Sum(item => item.Amount);
+        int count = BagCount(name);
         foreach (int view in new[] { ViewId.BagEquip, ViewId.Equipped })
             if (Bags.TryGetValue(view, out Dictionary<int, ItemStack>? slots))
                 count += slots.Values.Where(item => item.Name == name).Sum(item => item.Amount);
