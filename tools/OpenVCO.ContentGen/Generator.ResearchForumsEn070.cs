@@ -288,8 +288,20 @@ public sealed partial class Generator
         }
     }
 
-    /// <summary>City leaders with in-city coordinates (Zephyrus "Empires, Cities, Leaders"): named NPCs of ours are confirmed by
-    /// name and port; positions are not moved (the coordinate system of the guide is the in-game city map, not ours).</summary>
+    // Apply proven positions after allocating estimated spots so moving the king
+    // doesn't reshuffle the Friendship ambassador and Traveling Explorer.
+    private readonly List<(NpcOut Npc, float X, float Z, int Facing)> _leaderPositions = new();
+
+    private void PlaceCityLeaders()
+    {
+        foreach (var (npc, x, z, facing) in _leaderPositions)
+        {
+            var at = _scenes[npc.Scene].Ground(x, z, npc.Y);
+            (npc.X, npc.Y, npc.Z, npc.Facing) = (R2(at.X), R2(at.Y), R2(at.Z), facing);
+        }
+    }
+
+    /// <summary>Confirm the Zephyrus leaders by name and port. Only use a position verified on the city map.</summary>
     private void EnLeaders(List<ResearchRow> rows)
     {
         var absent = new List<string>();
@@ -297,6 +309,21 @@ public sealed partial class Generator
         {
             string name = row.Text("npc_name");
             string? place = EnPlace(Regex.Replace(row.Text("port"), @"\s*/.*$", ""));
+            // The 2009 Athens roster identifies Aiolia as the king in Valuable Artwork.
+            // Keep the story actor and both quest links. The Official is a separate NPC.
+            if (place == "Athens" && name == NameOf("IDName00005391") &&
+                _npcs.FirstOrDefault(n => n.Scene == 1024001 && n.Role == "story" && n.Name == "King of Athens") is { } king &&
+                row.Text("coordinates").Split(',') is [var east, var north] &&
+                float.TryParse(east, CultureInfo.InvariantCulture, out float x) &&
+                float.TryParse(north, CultureInfo.InvariantCulture, out float z))
+            {
+                king.Name = $"{name}, King of Athens";
+                _leaderPositions.Add((king, x, z, 2700)); // west, down the steps
+                king.Greeting = $"Welcome, captain. I am {name}, King of Athens. What brings you to my court?";
+                king.Source = "0.70 task.ini 5180250 and IDName00005391, VCWiki Athens NPC 4 [high]; position: Zephyrus city leaders 2008-02-17, verified on the Athens steps [medium]; model and facing [estimate]";
+                EnApplied("traders");
+                continue;
+            }
             bool found = _npcs.Any(n => Norm(n.Name) == Norm(name) && (place == null || PlaceOfScene(n.Scene) == place));
             if (found) EnConfirmed("traders");
             else absent.Add($"{name} ({row.Text("port")} {row.Text("coordinates")})");
