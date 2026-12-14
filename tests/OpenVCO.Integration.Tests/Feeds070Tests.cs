@@ -135,10 +135,15 @@ public sealed class Feeds070Tests
         OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 3); return 0; });
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("LandPoints") == 1, Wait));
         Assert.Equal(0, client.World.Self.Int("SeaPoints"));
+        int upgrades = 0;
+        client.SystemMessageReceived += m => { if (m.Kind == SystemMessageKind.Upgrade) Interlocked.Increment(ref upgrades); };
         client.Command("WorkUSKill WORK_USKILL_JSJT 1");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("LandPoints") == 0 &&
             client.World.Table("UniqueSkill")?.Rows.Any(r => Equals(r[0], "WORK_USKILL_JSJT") && Convert.ToInt32(r[1]) == 1) == true, Wait));
-        Assert.Contains("point", OnServer(client, s => s.RaiseWorkStunts([("WORK_USKILL_JSJT", 1)])));
+        Assert.True(await HearAsync(client, "You learn Swordplay"));
+        client.Command("WorkUSKill WORK_USKILL_JSJT 1");
+        Assert.True(await HearAsync(client, "you have 0"));
+        Assert.Equal(1, upgrades);
         Assert.Equal(1, OnServer(client, s => s.WorkStuntLevel("WORK_USKILL_JSJT")));
     }
 

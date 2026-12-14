@@ -924,6 +924,15 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} {what}");
     }
 
+    // 0.70 systeminfo.ini maps [Upgrade] to the skill-up sound SE3009.
+    // Send it only for a completed lesson, never for a skill table refresh.
+    private void TutorUpgrade(string key, int level, bool promotion = false)
+    {
+        string name = Context.Data.NameOf(key);
+        if (name == key || string.IsNullOrWhiteSpace(name)) name = "the skill";
+        SystemMessage(promotion ? $"You promote {name} to phase 2." : $"You learn {name} level {level}.", SystemMessageKind.Upgrade);
+    }
+
     private void LearnSkill(string key)
     {
         SkillLesson? lesson = Lessons.FirstOrDefault(candidate => candidate.Key == key);
@@ -945,6 +954,7 @@ public sealed partial class ClientSession
         if (!Pay(lesson.Price)) return;
         GrantSkill(key, 1);
         TutorDone($"learns {key}");
+        TutorUpgrade(key, 1);
         if (Recipes.All.Any(recipe => recipe.Category == key)) ResendRecipes();
     }
 
@@ -1006,6 +1016,7 @@ public sealed partial class ClientSession
         if (!Pay(PromotionCost())) return;
         Character.AdvancedSkills.Add(key);
         TutorDone($"promotes {key}");
+        TutorUpgrade(key, level, promotion: true);
     }
 
     private void DemoteSkill(string key)
@@ -1060,6 +1071,7 @@ public sealed partial class ClientSession
         if (entry == null) Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = 1 });
         else entry.Level++;
         TutorDone($"raises {key} to {UniqueSkillLevel(key)}");
+        TutorUpgrade(key, UniqueSkillLevel(key));
     }
 
     private void ForgetUniqueSkill(string key)

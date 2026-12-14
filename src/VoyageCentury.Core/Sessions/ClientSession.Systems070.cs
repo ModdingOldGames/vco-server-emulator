@@ -110,7 +110,11 @@ public sealed partial class ClientSession
     /// (route chosen, known key, highest level, prerequisites, one point of the key's pool per level); then applied together.
     /// </summary>
     public string RaiseWorkStunts(IReadOnlyList<(string Key, int Levels)> raises)
+        => RaiseWorkStunts(raises, out _);
+
+    internal string RaiseWorkStunts(IReadOnlyList<(string Key, int Levels)> raises, out SystemMessageKind kind)
     {
+        kind = SystemMessageKind.Information;
         if (Character.WorkRoute == 0) return "Choose a development route first (SelectWork).";
         var wanted = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach ((string key, int levels) in raises)
@@ -150,6 +154,8 @@ public sealed partial class ClientSession
         RefreshWorkProperties();
         RefreshStats();
         Save();
+        // One upgrade sound per confirmed batch, even when buying several ranks.
+        kind = SystemMessageKind.Upgrade;
         return "You learn " + string.Join(", ", wanted.Keys.Select(key => $"{WorkStuntCatalog.Find(key)!.Title} level {WorkStuntLevel(key)}")) + ".";
     }
 
