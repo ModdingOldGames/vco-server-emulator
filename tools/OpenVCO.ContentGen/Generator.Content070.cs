@@ -243,6 +243,35 @@ public sealed partial class Generator
         return 0;
     }
 
+    private void AddPracticeFields070()
+    {
+        // Apply map2 positions after allocating guessed spots so unrelated NPCs keep theirs.
+        void Place(NpcOut npc, Vector3 point, string key)
+        {
+            Vector3 at = _scenes[npc.Scene].Ground(point.X, point.Z);
+            npc.X = R2(at.X);
+            npc.Y = R2(at.Y);
+            npc.Z = R2(at.Z);
+            npc.Source = npc.Source.Split("; position")[0] + $"; position: map2/{npc.Scene}.ini {key} [high]; model [low]";
+        }
+        const string arena = "IDName00004989";
+        foreach (var manager in _npcs.Where(n => n.Role == "arena"))
+            if (ReadWorldChart(manager.Scene).TryGetValue(NameOf(arena), out Vector3 office))
+                Place(manager, office, arena);
+
+        const string key = "IDName00005001";
+        if (!_scenes.ContainsKey(1602400)) return;
+        string name = NameOf(key);
+        foreach (var scene in _scenes.Values.Where(s => s.Kind == "dock").OrderBy(s => s.Id))
+        {
+            if (!ReadWorldChart(scene.Id).TryGetValue(name, out Vector3 door)) continue;
+            int id = Npc070(scene.Id, key, name, "practice", "0.70 Practice Field Administrator [high]; uses the existing sea arena queue [server]",
+                "Practise sea combat against another captain here without gaining notoriety. For land matches, visit the Arena Manager in Seville.",
+                new[] { OptArenaSea, OptArenaLeave }, new[] { "Sea battle practice (PvP)", "Leave the arena queue" }, quests: false);
+            if (_npcs.FirstOrDefault(n => n.Id == id) is { } admin) Place(admin, door, key);
+        }
+    }
+
     private void Build070Npcs()
     {
         const string hurricane = "0.70 namelist {0} '{1}' [high]; Hurricane Island texts (Tasks.ini [-86] Captain Migna, [-87] his sailor sells the swamp map, [-150] Hell Messenger's Trinket Map) and fandom 'Hurricane Island Instance' (Tom, the floor-3 quest NPC) [high]";
@@ -259,10 +288,10 @@ public sealed partial class Generator
         Npc070(1602101, null, "Mayan Priest", "maya", "fandom 'Mayan Instance' (quest NPCs inside: Evil Mage 1F, Evil Beast Trainer 1F) [high]; name [server]", "The Pontifex has been bewitched by the Magic Stone.");
         Npc070(1602102, null, "Mayan Villager", "maya", "fandom 'Mayan Instance' (quest NPC on 2F: the Clan Leader) [high]; name [server]", "Our clan leader prays to the Magic Stone.");
         Npc070(1602103, null, "Mayan Soldier", "maya", "fandom 'Mayan Instance' (quest NPC on 3F: the Mayan King) [high]; name [server]", "Our king builds his tomb while the enemy presses on.");
-        // The arena (GameFAQs VKen85 'Arena in Seville' heading [low]).
+        // Keep the existing manager name and id for events and bots. The 0.70 chart calls him Arena Administrator.
         int sevilleCity = CityScene(1012);
         if (sevilleCity != 0 && _scenes.ContainsKey(1602401))
-            Npc070(sevilleCity, null, "Arena Manager", "arena", "0.70 arena scenes 1602400/1602401 [high]; the arena is in Seville (GameFAQs VKen85 FAQ section 'Arena in Seville') [low]; name [server]",
+            Npc070(sevilleCity, "IDName00004989", "Arena Manager", "arena", "0.70 arena scenes 1602400/1602401 and Seville Arena Administrator [high]; name [server]",
                 "Fight without fear: nobody dies in the arena.", new[] { OptArenaLand, OptArenaSea, OptArenaLeave, OptArenaRanking },
                 new[] { "Land arena match", "Sea arena match", "Leave the arena queue", "Arena heroes" }, quests: false);
         foreach (string key in ColonialMinisterKeys)

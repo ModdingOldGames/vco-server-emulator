@@ -49,6 +49,19 @@ public sealed class CharacterSexTests
         Assert.Equal(3402033, WornLook.Of(Wearing(3001001, 3101001, 3401001)).Body);
     }
 
+    [Client070InstallFact]
+    public void European_casual_dress_changes_the_visible_body_until_removed()
+    {
+        foreach (var (item, face, expected) in new[] { ("IDName00000643", 3101001, 3401017), ("IDName00000644", 3101002, 3401018) })
+        {
+            var character = new CharacterRecord { Face = face, Body = face + 300000 };
+            Equip(character, item);
+            Assert.Equal(expected, WornLook.Of(character).Body);
+            character.Bags![ViewId.Equipped].Clear();
+            Assert.Equal(character.Body, WornLook.Of(character).Body);
+        }
+    }
+
     [ClientInstallFact]
     public void Creation_roles_faces_and_bodies_agree_on_sex()
     {
