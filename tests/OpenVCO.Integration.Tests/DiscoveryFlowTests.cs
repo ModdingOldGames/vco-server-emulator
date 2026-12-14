@@ -181,6 +181,67 @@ public sealed class DiscoveryFlowTests
     }
 
     [Client070InstallFact]
+    public async Task City_landmarks_are_sighted_on_approach_at_sea_and_searched_on_land()
+    {
+        using GameClient player = await JoinAsync("itcitysight", ProtocolVersion.V070);
+        var book = DiscoveryBook.For(_fixture.Server!.Settings);
+        var temple = book.ById[5000901];
+        var session = OnServer(c => c.World.FindPlayer("Itcitysight")!);
+        await GoAsync(player, temple.Scene);
+        await TeleportAsync(player, 54.2f, -43.5f);
+        player.Say("/talk 29127");
+        await Pump(player, 1300);
+        Assert.Equal(29127, OnServer(_ => session.TalkingTo));
+        Assert.False(Logged(player, temple.Key));
+        Assert.False(Scripted(player, "Found finding_relic 901"));
+
+        // An outbound spawn is already beside the beacon. Sail away and return.
+        Assert.True(OnServer(_ =>
+        {
+            session.ForceLand = false;
+            session.EnterScene(1000001, new(-229.01f, 0, -264.43f));
+            return session.OnOcean;
+        }));
+        await Pump(player, 1400);
+        Assert.Equal(1000001, player.World.SceneId);
+        Assert.False(Logged(player, temple.Key));
+        await TeleportAsync(player, -229.01f, -257f);
+        await Pump(player, 1100);
+        Assert.False(Logged(player, temple.Key));
+        player.MoveTo(-229.01f, -264.43f);
+        Assert.True(await player.PumpUntilAsync(() => Scripted(player, "Found finding_relic 901") &&
+            Logged(player, temple.Key) && Heard(player, "Go ashore"), Wait), "Missing Parthenon sighting on approach");
+        Assert.Equal(1000001, player.World.SceneId);
+        Assert.Equal(0, OnServer(_ => session.Owned(temple.Item)));
+
+        await GoAsync(player, temple.Scene);
+        await TeleportAsync(player, temple.X, temple.Z);
+        player.Command("Explore 10");
+        await Pump(player);
+        Assert.Equal(1, OnServer(_ => session.Owned(temple.Item)));
+
+        foreach (var (id, x, z) in new[] { (5000904, -320.2f, -325.24f), (5000909, 297.49f, -235.81f) })
+        {
+            var site = book.ById[id];
+            await GoAsync(player, site.Scene);
+            await TeleportAsync(player, site.X, site.Z);
+            await Pump(player, 1100);
+            Assert.False(Logged(player, site.Key));
+            await GoAsync(player, 1000001, ship: true);
+            await TeleportAsync(player, x, z);
+            Assert.True(await player.PumpUntilAsync(() => Logged(player, site.Key), Wait), site.Name);
+        }
+        await TeleportAsync(player, -229.01f, -264.43f);
+        await Pump(player, 1100);
+        lock (_scripts[player]) Assert.Single(_scripts[player], s => s.Trim() == "Found finding_relic 901");
+
+        var theatre = book.ById[5000902];
+        await GoAsync(player, theatre.Scene);
+        await TeleportAsync(player, theatre.X, theatre.Z);
+        Assert.True(await player.PumpUntilAsync(() => Logged(player, theatre.Key), Wait));
+    }
+
+    [Client070InstallFact]
     public async Task A_short_sail_interrupts_exploration_and_sends_the_last_prompt_before_removing_the_scope()
     {
         using GameClient player = await JoinAsync("itrecall", ProtocolVersion.V070);
