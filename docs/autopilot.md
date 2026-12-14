@@ -75,7 +75,10 @@ A route is a loop of stops (ports, id = scene / 1000). At each stop the captain 
    per visit).
 5. Buys trade goods (Buy: until N are aboard, 0 = fill the hold; optional highest price; never below the silver
    reserve).
-6. Restocks provisions at a Docker below `ProvisionDays` (default 3).
+6. Restocks provisions below `ProvisionDays` (default 3) at a Docker or another vendor selling them.
+   The route counts supplies in **Ship → Article** (Ctrl+Z). Provisions have a dedicated ship inventory
+   view (7), separate from the six trade goods slots. The crew eats them automatically at sea.
+   Older stacks move aboard at login. Update the server and client together so both recognize this view.
 7. Repairs the hull at the shipyard below RepairBelow %.
 
 Then it travels to the next stop over the atlas route: it walks to the NPC, asks the docker to sail, sails and lands.

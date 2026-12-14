@@ -218,34 +218,47 @@ public sealed class RecordProgress
     {
         record.Items ??= [];
         record.Bags ??= [];
-        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.Cargo })
+        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipArticle, ViewId.Cargo })
             record.Bags.TryAdd(view, []);
+        if (record.Items.Values.Any(s => s.Name == ClientSession.ProvisionItem)) ClientSession.StowProvisions(record);
     }
 
-    public int Count(CharacterRecord record, string item) => record.Items?.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount) ?? 0;
+    private Dictionary<int, ItemStack> ItemSlots(CharacterRecord record, string item)
+    {
+        EnsureBags(record);
+        return item == ClientSession.ProvisionItem ? record.Bags![ViewId.ShipArticle] : record.Items!;
+    }
+
+    public int Count(CharacterRecord record, string item)
+    {
+        int count = record.Items?.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount) ?? 0;
+        if (item == ClientSession.ProvisionItem && record.Bags?.GetValueOrDefault(ViewId.ShipArticle) is { } supply)
+            count += supply.Values.Where(s => s.Name == item).Sum(s => s.Amount);
+        return count;
+    }
 
     public int FreeSlots(CharacterRecord record) => ViewId.BagSlots - (record.Items?.Count ?? 0);
 
     /// <summary>Puts items in the bag (stacks onto the same article, else a free slot); false when the bag is full.</summary>
     public bool AddItem(CharacterRecord record, string item, int amount)
     {
-        EnsureBags(record);
-        ItemStack? stack = record.Items!.Values.FirstOrDefault(s => s.Name == item && !Economy.ItemQuality.Distinct(s));
+        var slots = ItemSlots(record, item);
+        ItemStack? stack = slots.Values.FirstOrDefault(s => s.Name == item && !Economy.ItemQuality.Distinct(s));
         if (stack != null)
         {
             stack.Amount += amount;
             return true;
         }
-        int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !record.Items.ContainsKey(slot));
+        int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !slots.ContainsKey(slot));
         if (free == 0) return false;
-        record.Items[free] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = amount };
+        slots[free] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = amount };
         return true;
     }
 
     /// <summary>Weight carried, as ClientSession.RefreshLoad counts it: the bag and every bag view but the ship's hold.</summary>
     public float Load(CharacterRecord record)
-        => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Sum(Weight)
-           + (record.Bags?.Where(pair => pair.Key != ViewId.Cargo).SelectMany(pair => pair.Value.Values) ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
+        => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(s => s.Name != ClientSession.ProvisionItem).Sum(Weight)
+           + (record.Bags?.Where(pair => pair.Key is not (ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values) ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
 
     /// <summary>Most a character carries and still runs (ClientSession.RefreshLoad): base load, the load stunts, worn AddMaxLoad.</summary>
     public float LoadMax(CharacterRecord record)
@@ -279,14 +292,14 @@ public sealed class RecordProgress
 
     public int RemoveItem(CharacterRecord record, string item, int amount)
     {
-        if (record.Items == null) return 0;
+        var slots = ItemSlots(record, item);
         int taken = 0;
-        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Name == item).OrderBy(pair => pair.Key).ToList())
+        foreach ((int slot, ItemStack stack) in slots.Where(pair => pair.Value.Name == item).OrderBy(pair => pair.Key).ToList())
         {
             int take = Math.Min(stack.Amount, amount - taken);
             stack.Amount -= take;
             taken += take;
-            if (stack.Amount <= 0) record.Items.Remove(slot);
+            if (stack.Amount <= 0) slots.Remove(slot);
             if (taken >= amount) break;
         }
         return taken;

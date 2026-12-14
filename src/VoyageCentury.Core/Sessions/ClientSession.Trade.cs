@@ -402,17 +402,21 @@ public sealed partial class ClientSession
         if (quality?.Pet != null) return ReceiveWhistle(quality.Pet.Clone(), note);
         if (!Economy.ItemQuality.Distinct(quality)) quality = null;
         if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality);
-        int slot = quality != null ? 0 : Items.FirstOrDefault(pair => pair.Value.Name == name && pair.Value.Pet == null).Key;
+        int view = name == ProvisionItem ? ViewId.ShipArticle : ViewId.BagItems;
+        var slots = OwnSlots(view)!;
+        int slot = quality != null ? 0 : slots.FirstOrDefault(pair => pair.Value.Name == name && pair.Value.Pet == null).Key;
         if (slot != 0)
         {
-            Items[slot].Amount += amount;
-            Send(ViewPackets.UpdateItem(ViewId.BagItems, slot, new PropertyBag { ["Amount"] = Items[slot].Amount }), note);
+            slots[slot].Amount += amount;
+            Send(ViewPackets.UpdateItem(view, slot, new PropertyBag { ["Amount"] = slots[slot].Amount }), note);
+            if (name == ProvisionItem) RefreshSupplies();
             return true;
         }
-        slot = FreeSlot(Items, ViewId.BagSlots);
+        slot = FreeSlot(slots, ViewId.BagSlots);
         if (slot == 0) return false;
-        Items[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = amount }, quality);
-        Send(ViewPackets.AddItem(ViewId.BagItems, slot, ItemProperties(Items[slot], slot)), note);
+        slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = amount }, quality);
+        Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);
+        if (name == ProvisionItem) RefreshSupplies();
         return true;
     }
 
@@ -429,7 +433,11 @@ public sealed partial class ClientSession
     /// <summary>True when <paramref name="amount"/> of the article fit the bag: a stack or a free item slot, for gear (which
     /// never stacks) that many single slots.</summary>
     private bool HasRoomFor(string name, int amount = 1)
-        => Unstackable(name) ? GearRoom() >= Math.Max(1, amount) : Items.Values.Any(item => item.Name == name) || FreeSlot(Items, ViewId.BagSlots) != 0;
+    {
+        if (Unstackable(name)) return GearRoom() >= Math.Max(1, amount);
+        var slots = name == ProvisionItem ? Bags[ViewId.ShipArticle] : Items;
+        return slots.Values.Any(item => item.Name == name) || FreeSlot(slots, ViewId.BagSlots) != 0;
+    }
 
     private bool WithinTradeRange(ClientSession other)
     {

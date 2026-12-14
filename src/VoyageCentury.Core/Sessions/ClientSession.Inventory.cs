@@ -33,7 +33,7 @@ public sealed partial class ClientSession
     private Dictionary<int, ItemStack>? OwnSlots(int view) => view switch
     {
         ViewId.BagItems => Items,
-        ViewId.BagEquip or ViewId.BagArticle or ViewId.Cargo => Bags[view],
+        ViewId.BagEquip or ViewId.BagArticle or ViewId.ShipArticle or ViewId.Cargo => Bags[view],
         _ => null,
     };
 
@@ -269,7 +269,32 @@ public sealed partial class ClientSession
 
     /// <summary>Bag tabs whose articles count as carried (worn gear does not): the item tab, the equipment and article tabs
     /// (where gear from rewards, loot, mail and shops goes, see ReceiveGear) and the cabin.</summary>
-    private static readonly int[] CarriedViews = [ViewId.BagItems, ViewId.BagEquip, ViewId.BagArticle, ViewId.Cargo];
+    private static readonly int[] CarriedViews = [ViewId.BagItems, ViewId.BagEquip, ViewId.BagArticle, ViewId.ShipArticle, ViewId.Cargo];
+
+    // Called before any inventory packets are sent. Old saves and the original starter
+    // list put provisions beside potions. Move the actual stack, preserving its quantity.
+    internal static void StowProvisions(CharacterRecord record)
+    {
+        var supply = record.Bags![ViewId.ShipArticle];
+        foreach (var source in new[] { record.Items!, record.Bags[ViewId.BagArticle], record.Bags[ViewId.Cargo] })
+        {
+            foreach (var (slot, item) in source.Where(p => p.Value.Name == ProvisionItem).ToList())
+            {
+                var stack = supply.Values.FirstOrDefault(s => s.Name == ProvisionItem && s.Amount <= int.MaxValue - item.Amount);
+                if (stack != null) stack.Amount += item.Amount;
+                else
+                {
+                    int target = FreeSlot(supply, ViewId.BagSlots);
+                    if (target == 0) continue;
+                    supply[target] = item;
+                }
+                source.Remove(slot);
+            }
+        }
+    }
+
+    private int ProvisionsAboard => Character.Bags?.GetValueOrDefault(ViewId.ShipArticle)?.Values
+        .Where(s => s.Name == ProvisionItem).Sum(s => s.Amount) ?? 0;
 
     public int Owned(string name)
         => CarriedViews.SelectMany(view => OwnSlots(view)!.Values).Where(stack => stack.Name == name).Sum(stack => stack.Amount);
@@ -495,6 +520,7 @@ public sealed partial class ClientSession
     public bool UseItem(int index)
     {
         if (!Items.TryGetValue(index, out ItemStack? item)) return false;
+        if (item.Name == ProvisionItem) return true;
         // whistles, capture food, kits, pet medicine, pet skill books, pet bags and gear (ClientSession.PetTaming.cs)
         if (ReadDiscoveryChart(item.Name)) return true;
         if (UseCrewKit(index, item.Name)) return true;
@@ -590,6 +616,7 @@ public sealed partial class ClientSession
 
     private int RoomFor(string name)
     {
+        if (name == ProvisionItem) return HasRoomFor(name) ? MostAtOnce : 0;
         if (TradeGoods(name))
         {
             if (!Cargo.Values.Any(stack => stack.Name == name) && FreeSlot(Cargo, ViewId.CargoSlots) == 0) return 0;
@@ -626,7 +653,8 @@ public sealed partial class ClientSession
         }
         else
         {
-            AddBought(ViewId.BagItems, ViewId.BagSlots, entry, count, 0);
+            AddBought(entry.Name == ProvisionItem ? ViewId.ShipArticle : ViewId.BagItems, ViewId.BagSlots, entry, count, 0);
+            if (entry.Name == ProvisionItem) RefreshSupplies();
         }
         long price = (long)entry.Cost * count;
         SetMoney(Money - price);
@@ -757,8 +785,9 @@ public sealed partial class ClientSession
             foreach (ItemStack item in Context.Data.Items.StarterEquipment)
                 Character.Bags[ViewId.BagEquip][Character.Bags[ViewId.BagEquip].Count + 1] = item.Clone();
         }
-        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.Cargo })
+        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipArticle, ViewId.Cargo })
             Character.Bags.TryAdd(view, []);
+        StowProvisions(Character);
         CompactBags();
         MoveSeaLogbooksToShip();
         StowTradeGoods();

@@ -303,6 +303,48 @@ public sealed class PlaythroughFixTests
             $"still in {client.World.SceneId} inside '{exit.Name}'");
     }
 
+    [ClientInstallFact]
+    public async Task A_daily_meal_uses_ship_provisions_and_reduces_ship_load()
+    {
+        using GameClient client = await JoinAsync("itmeal");
+        await GoAsync(client, 1024003, ship: true);
+        int expected = OnServer(s =>
+        {
+            int before = s.Owned(ClientSession.ProvisionItem);
+            int load = s.ShipLoad;
+            int meal = s.SupplyCost;
+            int day = SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyDaySeconds;
+            typeof(ClientSession).GetField("_supplyClock", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, day - 1);
+            s.TickSecond(1);
+            Assert.Equal(load - meal, s.ShipLoad);
+            Assert.Equal(before - meal, s.Properties.Int("SupplySum"));
+            Assert.DoesNotContain(s.Items.Values, i => i.Name == ClientSession.ProvisionItem);
+            return before - meal;
+        }, client);
+        Assert.True(await client.PumpUntilAsync(() =>
+            client.World.View(ViewId.ShipArticle)?.Items.Values.Any(i => Convert.ToInt32(i["Amount"]) == expected) == true, Wait));
+    }
+
+    [ClientInstallFact]
+    public void Legacy_provisions_are_merged_once_without_taking_a_goods_slot()
+    {
+        var progress = new VoyageCentury.Core.Population.RecordProgress(_fixture.Server!.Context.Data, true);
+        var record = new CharacterRecord { Items = [] };
+        progress.EnsureBags(record);
+        record.Items[3] = new ItemStack { Name = ClientSession.ProvisionItem, Amount = 30 };
+        record.Bags![ViewId.ShipArticle][1] = new ItemStack { Name = ClientSession.ProvisionItem, Amount = 10 };
+        for (int i = 1; i <= ViewId.CargoSlots; i++)
+            record.Bags[ViewId.Cargo][i] = new ItemStack { Name = "cargo", Amount = 1 };
+        progress.EnsureBags(record);
+        progress.EnsureBags(record);
+        Assert.Empty(record.Items);
+        Assert.Equal(40, Assert.Single(record.Bags[ViewId.ShipArticle]).Value.Amount);
+        Assert.Equal(ViewId.CargoSlots, record.Bags[ViewId.Cargo].Count);
+        Assert.Equal(0f, progress.Load(record));
+        Assert.Equal(3, progress.RemoveItem(record, ClientSession.ProvisionItem, 3));
+        Assert.Equal(37, progress.Count(record, ClientSession.ProvisionItem));
+    }
+
     // 8. Provisions last days, not hours, and sailing without them is said, not silently refused.
     [ClientInstallFact]
     public async Task Provisions_are_eaten_daily_and_sailing_without_them_is_announced()

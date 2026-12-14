@@ -244,7 +244,7 @@ namespace OpenVCO.Bots.Perception
         public IEnumerable<ItemSlot> Cargo => Items(ViewId.Cargo);
         /// <summary>Copies carried: item, equipment and article tabs (gear arrives in the equipment tab) and the cabin, as the
         /// server's ClientSession.Owned counts them.</summary>
-        public int CountOf(string item) => Bag.Concat(GearBag).Concat(Items(ViewId.BagArticle)).Concat(Cargo).Where(i => i.Name == item).Sum(i => i.Amount);
+        public int CountOf(string item) => Bag.Concat(GearBag).Concat(Items(ViewId.BagArticle)).Concat(Items(ViewId.ShipArticle)).Concat(Cargo).Where(i => i.Name == item).Sum(i => i.Amount);
         public int BagFree => Math.Max(0, (World.View(ViewId.BagItems)?.Capacity ?? ViewId.BagSlots) - Bag.Count());
 
         /// <summary>The goods-shelf views of the shop that is open now (empty when none).</summary>
