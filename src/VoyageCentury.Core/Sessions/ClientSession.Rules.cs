@@ -74,7 +74,8 @@ public sealed partial class ClientSession
     public int ShipLoadMax => FleetLoadMax + 20 * UniqueSkillLevel("US_HALIEUTICS2");
 
     public int ShipLoad => Character.Items == null ? 0
-        : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + (Bags.TryGetValue(ViewId.Cargo, out Dictionary<int, ItemStack>? cargo) ? cargo.Values.Sum(Weight) : 0));
+        : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + Bags.Where(pair => pair.Key is ViewId.ShipArticle or ViewId.Cargo)
+            .SelectMany(pair => pair.Value.Values).Sum(Weight));
 
     public void SetSp(int sp)
     {
@@ -249,7 +250,7 @@ public sealed partial class ClientSession
     {
         if (Character.Items == null || Character.Bags == null) return;
         float carried = Items.Values.Where(item => !InHold(item)).Sum(Weight)
-            + Bags.Where(pair => pair.Key != ViewId.Cargo).SelectMany(pair => pair.Value.Values).Sum(Weight);
+            + Bags.Where(pair => pair.Key is not (ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values).Sum(Weight);
         float most = Rule.Character.BaseLoad + Rule.Character.LoadPerPracticeStuntLevel * StuntLevels(LoadStunts) + WornSum("AddMaxLoad");
         if (Convert.ToSingle(Properties.GetValueOrDefault("Load", -1f)) != carried) SetProperty("Load", carried);
         if (Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", -1f)) != most) SetProperty("LoadMax", most);
@@ -265,7 +266,7 @@ public sealed partial class ClientSession
     public void RefreshSupplies()
     {
         if (Character.Items == null) return;
-        int sum = BagCount(ProvisionItem);
+        int sum = ProvisionsAboard;
         int cost = SupplyCost;
         int days = sum / (cost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay));
         if (Properties.Int("SupplySum", -1) != sum) SetProperty("SupplySum", sum);
@@ -654,7 +655,7 @@ public sealed partial class ClientSession
     {
         if (++_supplyClock < Math.Max(1, Sea.Data.Rules.SupplyDaySeconds)) return;
         _supplyClock = 0;
-        if (BagCount(ProvisionItem) <= 0)
+        if (ProvisionsAboard <= 0)
         {
             bool first = !Starving;
             Starving = true;
@@ -664,16 +665,9 @@ public sealed partial class ClientSession
             Scurvy();
             return;
         }
-        int owed = Math.Min(SupplyCost, BagCount(ProvisionItem));
-        foreach (int slot in Items.Where(pair => pair.Value.Name == ProvisionItem).Select(pair => pair.Key).Order().ToList())
-        {
-            if (owed <= 0) break;
-            int taken = Math.Min(owed, Items[slot].Amount);
-            TakeFromBag(slot, taken, "(provisions eaten)");
-            owed -= taken;
-        }
+        TakeOwned(ProvisionItem, Math.Min(SupplyCost, ProvisionsAboard), "(provisions eaten)");
         // the warning when the provisions last less than two days (vc.woniu.com 2008, research-070 woniu/rules_found.csv row 9)
-        int left = BagCount(ProvisionItem);
+        int left = ProvisionsAboard;
         if (left > 0 && left < 2 * SupplyCost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay) && !_suppliesLowWarned)
         {
             _suppliesLowWarned = true;
@@ -690,7 +684,7 @@ public sealed partial class ClientSession
         // ship can train at anchor on the high seas. The storm exception requires movement.
         bool moving = Mover!.SpeedNow > 0;
         bool sailingStorm = OnOcean && InStorm && moving;
-        if ((!OnOcean && !moving) || (!sailingStorm && BagCount(ProvisionItem) <= 0))
+        if ((!OnOcean && !moving) || (!sailingStorm && ProvisionsAboard <= 0))
         {
             _voyageClock = 0;
             return;

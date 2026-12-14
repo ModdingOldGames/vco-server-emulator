@@ -48,7 +48,7 @@ public sealed partial class ClientSession
         if (ShipHull > Sea.Data.Rules.SunkDurability)
         {
             // Never a silent refusal: sailing without provisions is allowed, and said.
-            if (BagCount(ProvisionItem) <= 0)
+            if (ProvisionsAboard <= 0)
                 SystemMessage("You set sail without provisions: your crew will go hungry. A Docker sells provisions.", SystemMessageKind.Prompt);
             return true;
         }

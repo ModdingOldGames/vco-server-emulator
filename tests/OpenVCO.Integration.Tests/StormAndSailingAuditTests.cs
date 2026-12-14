@@ -159,7 +159,7 @@ public sealed class StormAndSailingAuditTests
 
                 // No XP between running out and the next daily food check. Also resets any
                 // elapsed fraction of a period before the test takes the world lock.
-                session.Items.Clear();
+                session.Bags[ViewId.ShipArticle].Clear();
                 Tick(seconds);
                 Assert.Equal(0, Exp());
                 Assert.Equal(0, ship.ExpMove);
@@ -173,7 +173,7 @@ public sealed class StormAndSailingAuditTests
                 Assert.Equal(rules.VoyageExperience - rules.ExperienceToNext(1), Exp());
                 int before = Exp();
 
-                session.Items.Clear();
+                session.Bags[ViewId.ShipArticle].Clear();
                 session.CatchInStorm();
                 Tick(seconds);
                 Assert.Equal(before, Exp());

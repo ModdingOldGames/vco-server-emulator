@@ -98,7 +98,7 @@ public sealed class OriginalClientAuditTests
     }
 
     private static int Carried(GameClient client, string item)
-        => new[] { ViewId.BagItems, ViewId.Cargo }.Select(client.World.View).Where(v => v != null)
+        => new[] { ViewId.BagItems, ViewId.ShipArticle, ViewId.Cargo }.Select(client.World.View).Where(v => v != null)
             .SelectMany(v => v!.Items.Values).Where(i => i.TryGetValue("Name", out object? n) && Equals(n, item))
             .Sum(i => i.TryGetValue("Amount", out object? a) ? Convert.ToInt32(a) : 1);
 
@@ -199,6 +199,11 @@ public sealed class OriginalClientAuditTests
         using GameClient client = await JoinAsync("itaudprov");
         Assert.True(await client.PumpUntilAsync(() => Carried(client, Provisions) > 0, Wait), "a new character starts without provisions");
         int start = Carried(client, Provisions);
+        var supplies = client.World.View(ViewId.ShipArticle)!;
+        Assert.NotNull(supplies);
+        int supplySlot = supplies.Items.Single(p => Equals(p.Value["Name"], Provisions)).Key;
+        Assert.Equal(start, Convert.ToInt32(supplies.Items[supplySlot]["Amount"]));
+        client.UseItem(ViewId.ShipArticle, supplySlot);
 
         await GoAsync(client, 1024002);
         await TalkAsync(client, Docker);
@@ -210,6 +215,9 @@ public sealed class OriginalClientAuditTests
         int slot = client.World.View(ViewId.ShopItem)!.Items.First(pair => Equals(pair.Value["Name"], Provisions)).Key;
         client.Command($"Buy {ViewId.ShopItem} {slot} 10");
         Assert.True(await client.PumpUntilAsync(() => Carried(client, Provisions) >= start + 10, Wait), "provisions not bought");
+        Assert.Equal(start + 10, Convert.ToInt32(client.World.View(ViewId.ShipArticle)!.Items[supplySlot]["Amount"]));
+        foreach (int view in new[] { ViewId.BagItems, ViewId.BagArticle, ViewId.Cargo })
+            Assert.DoesNotContain(client.World.View(view)!.Items.Values, v => Equals(v["Name"], Provisions));
     }
 
     // 5. Starter ship sails: after the ship is placed and shown, one 0x0d carries the whole rigging set.

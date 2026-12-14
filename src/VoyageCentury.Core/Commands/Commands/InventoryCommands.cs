@@ -29,6 +29,8 @@ public sealed class SelectCommand : ITextCommand
     {
         if (!Arguments.Numbers(words, 3, out int[] values)) return false;
         (int view, int how, int index) = (values[0], values[1], values[2]);
+        // Ship provisions are passive. Ignore direct use from old shortcuts and clients.
+        if (view == ViewId.ShipArticle && how == RightClick) return true;
         if (session.OnTradeSelect(view, how, index) || session.OnStallSelect(view, how, index)) return true;
         if (session.OnWarehouseSelect(view, how, index)) return true;
         if (session.OnAuctionSelect(view, how, index)) return true;

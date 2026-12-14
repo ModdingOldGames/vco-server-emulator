@@ -196,6 +196,7 @@ namespace OpenVCO.Protocol
         public const int BagItems = 3;
         public const int Equipped = 4;
         public const int Hand = 5;
+        public const int ShipArticle = 7; // ship supplies, independent of the six trade cargo slots
         public const int Cargo = 8;
         public const int Ship = 11;
         public const int TradeMine = 12;
