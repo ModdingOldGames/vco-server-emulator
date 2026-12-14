@@ -283,12 +283,11 @@ public sealed partial class ClientSession
         owner.TakeFrom(entry.BagView, entry.BagSlot, amount, "(stall item sold)");
         ReceiveIntoBag(entry.Name, entry.Photo, amount, "(bought from stall)", sold);
         SetMoney(Money - (int)cost);
-        owner.SetMoney(owner.Money + (int)cost);
+        owner.CreditSale(cost, amount, Name);
         entry.Done += amount;
         owner.StallProgress(index, entry);
         Save();
         owner.Save();
-        owner.SystemMessage($"{Name} bought {amount} of your articles for {cost} gold.");
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, owner.Name, Name, copy: sold);
         Log.Info(Tag, $"{Name} buys {amount} x {entry.Name} for {cost} from the stall of {owner.Name}");
     }
@@ -329,11 +328,10 @@ public sealed partial class ClientSession
         if (!store(sold)) return 0;
         TakeFrom(entry.BagView, entry.BagSlot, amount, "(stall item sold)");
         buyer.Money -= (int)cost;
-        SetMoney(Money + (int)cost);
+        CreditSale(cost, amount, buyer.Name);
         entry.Done += amount;
         StallProgress(index, entry);
         Save();
-        SystemMessage($"{buyer.Name} bought {amount} of your articles for {cost} gold.");
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, Name, buyer.Name, copy: sold);
         Log.Info(Tag, $"{buyer.Name} (away) buys {amount} x {entry.Name} for {cost} from the stall of {Name}");
         return (int)cost;
@@ -370,12 +368,12 @@ public sealed partial class ClientSession
         TakeFrom(view, index, amount, "(sold to stall)");
         owner.ReceiveIntoBag(name, photo, amount, "(stall purchase)", sold);
         owner.SetMoney(owner.Money - (int)cost);
-        SetMoney(Money + (int)cost);
+        CreditSale(cost, amount, owner.Name);
         entry.Done += amount;
         owner.StallProgress(slot, entry);
         Save();
         owner.Save();
-        owner.SystemMessage($"{Name} sold you {amount} articles for {cost} gold.");
+        owner.SystemMessage($"{Name} sold you {amount} articles for {cost} silver.");
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.BuyStall, name, amount, entry.Price, Scene, Name, owner.Name, copy: sold);
         Log.Info(Tag, $"{Name} sells {amount} x {name} for {cost} to the stall of {owner.Name}");
     }

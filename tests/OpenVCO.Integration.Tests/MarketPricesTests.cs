@@ -64,6 +64,10 @@ public sealed class MarketPricesTests
     {
         using GameClient seller = await JoinAsync("mktseller");
         using GameClient buyer = await JoinAsync("mktbuyer");
+        var sellerGains = new List<string>();
+        var buyerGains = new List<string>();
+        seller.SystemMessageReceived += msg => { if (msg.Kind == SystemMessageKind.SaleGain) sellerGains.Add(msg.Text); };
+        buyer.SystemMessageReceived += msg => { if (msg.Kind == SystemMessageKind.SaleGain) buyerGains.Add(msg.Text); };
         MarketLedger ledger = MarketLedger.Of(Context);
         int before = ledger.Trades.Count;
         // the seller lists 5 Mullet at 61 and wants Clove at 33
@@ -91,6 +95,10 @@ public sealed class MarketPricesTests
             s.SellToStall(ViewId.BagArticle, clove, 3);
             return 0;
         });
+        Assert.True(await seller.PumpUntilAsync(() => sellerGains.Count > 0, Wait));
+        Assert.True(await buyer.PumpUntilAsync(() => buyerGains.Count > 0, Wait));
+        Assert.Equal("+122 silver coins. Sold 2 to mktbuyer.", Assert.Single(sellerGains));
+        Assert.Equal("+99 silver coins. Sold 3 to mktseller.", Assert.Single(buyerGains));
         // an auction sale
         Systems070Directory house = Systems070Directory.Of(Context);
         AuctionLot lot = OnServer("mktseller", _ => house.List("mktseller", Mullet, 0, 4, 70));
