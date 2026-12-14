@@ -29,6 +29,45 @@ public sealed class MaterialBagTests(ServerFixture fixture)
             .Sum(i => Convert.ToInt32(i["Amount"])) ?? 0;
 
     [Client070InstallFact]
+    public async Task Discard_removes_only_the_confirmed_bag_slot_and_clears_its_hand_copy()
+    {
+        const string axe = "IDName00003400";
+        using var c = await Join("itdiscard");
+        int slot;
+        lock (World.Sync)
+        {
+            var s = Session(c);
+            Assert.True(s.GiveItem(axe, 1));
+            var gear = s.Bags[ViewId.BagEquip];
+            slot = gear.Single(p => p.Value.Name == axe).Key;
+            s.SetHand(gear[slot], ViewId.BagEquip, slot);
+            Assert.True(s.GiveItem(Shell, 3));
+            Assert.True(s.GiveItem(Seed, 2));
+            Assert.False(s.ThrowAway(slot, ViewId.Equipped));
+            Assert.False(s.ThrowAway(slot, ViewId.Cargo));
+        }
+        Assert.True(await c.PumpUntilAsync(() => Amount(c, ViewId.BagItems, Seed) == 2, Wait));
+        Assert.Equal(1, Amount(c, ViewId.BagEquip, axe));
+        c.DiscardItem(ViewId.BagEquip, slot);
+        Assert.True(await c.PumpUntilAsync(() => Amount(c, ViewId.BagEquip, axe) == 0, Wait));
+        Assert.Equal(0, Amount(c, ViewId.Hand, axe));
+        Assert.Equal(3, Amount(c, ViewId.BagArticle, Shell));
+        Assert.Equal(2, Amount(c, ViewId.BagItems, Seed));
+        foreach (var (view, name) in new[] { (ViewId.BagArticle, Shell), (ViewId.BagItems, Seed) })
+        {
+            int index = c.World.View(view)!.Items.Single(p => Equals(p.Value["Name"], name)).Key;
+            c.DiscardItem(view, index);
+            Assert.True(await c.PumpUntilAsync(() => Amount(c, view, name) == 0, Wait));
+        }
+        lock (World.Sync)
+        {
+            var s = Session(c);
+            Assert.Null(s.Hand);
+            Assert.False(s.Bags[ViewId.BagEquip].ContainsKey(slot));
+        }
+    }
+
+    [Client070InstallFact]
     public async Task Shop_receipt_only_reports_silver_credited_for_a_successful_sale()
     {
         using var c = await Join("itsalecoins");
