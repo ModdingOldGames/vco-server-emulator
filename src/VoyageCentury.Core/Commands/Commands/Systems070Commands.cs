@@ -40,13 +40,14 @@ public sealed class Systems070Commands : ITextCommand
     {
         string[] args = words[1..];
         int Number(int i) => args.Length > i && int.TryParse(args[i], out int n) ? n : -1;
+        var kind = SystemMessageKind.Information;
         string reply = words[0] switch
         {
             "SelectWork" when args.Length == 0 => Open(session),
             "SelectWork" => session.SelectWork(Number(0)),
-            "WorkSkill" when args.Length > 0 => session.LearnWorkStunt(args[0]),
+            "WorkSkill" when args.Length > 0 => session.RaiseWorkStunts([(args[0], 1)], out kind),
             "WorkSkill" => Open(session) + session.WindowEcho(WorkList(session)),
-            "WorkUSKill" or "WorkUSkill" => session.RaiseWorkStunts(Pairs(args)),
+            "WorkUSKill" or "WorkUSkill" => session.RaiseWorkStunts(Pairs(args), out kind),
             "ChooseCityStyle" => session.ChooseColonyStyle(Number(0)),
             "SetCityName" => session.NameColony(string.Join(' ', args)),
             "SetDLMap" => session.SetDevRouteItem(Number(0)),
@@ -76,7 +77,7 @@ public sealed class Systems070Commands : ITextCommand
             _ when Auction.Contains(words[0]) => session.AuctionCommand(words[0], args),
             _ => "",
         };
-        if (reply.Length > 0) session.SystemMessage(reply);
+        if (reply.Length > 0) session.SystemMessage(reply, kind);
         return true;
     }
 

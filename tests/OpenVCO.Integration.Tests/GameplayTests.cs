@@ -314,6 +314,30 @@ public sealed class GameplayTests
         Assert.True(Heard(client, "You receive"), "no loot message");
     }
 
+    [Client070InstallFact]
+    public async Task Tutor_lessons_send_one_upgrade_sound_per_success_and_none_on_refusal()
+    {
+        using GameClient client = await JoinAsync("itswordlesson");
+        client.Say("/money 100000");
+        await GoAsync(client, 1024001);
+        var tutor = _fixture.Server!.Context.Data.Npcs[100];
+        await TeleportAsync(client, tutor.X + 2f, tutor.Z);
+        await TalkAsync(client, tutor.Id);
+        client.ChooseOption(tutor.Id, (int)DialogueAction.SkillTutor);
+        var upgrades = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        client.SystemMessageReceived += m => { if (m.Kind == SystemMessageKind.Upgrade) upgrades.Enqueue(m.Text); };
+        client.Command("Skill 1 SKILL_AXE");
+        Assert.True(await client.PumpUntilAsync(() => upgrades.Count >= 1, Wait));
+        Assert.Contains("Axe", Assert.Single(upgrades));
+        // New characters already know Sword-playing but have yet to learn Stab.
+        client.Command("Skill 3 US_SWORD1");
+        Assert.True(await client.PumpUntilAsync(() => upgrades.Count >= 2, Wait));
+        client.Command("Skill 1 SKILL_AXE");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "cannot learn that skill"), Wait));
+        Assert.Equal(2, upgrades.Count);
+        Assert.Contains("Stab", upgrades.Last());
+    }
+
     [ClientInstallFact]
     public async Task Captain_learns_mining_at_the_tutor_mines_ore_and_smelts_pig_iron()
     {
