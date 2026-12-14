@@ -567,7 +567,9 @@ calibrated separately.
   shares the claim. Others may hit it but earn nothing, and the kill (kill EXP, silver, spoils, quest and event credit) goes to the
   claim holder. The yellow name colour itself is not sent (no known property).
 * **Live counts** (ContentGen research plans): 10 crabs and 8 sea turtles on a generated dock beach (Athens hand-made: 10 crabs),
-  2 of each level-10 suburb mini-boss (Athens: 2 Depressed Poets), packs of 3-5 elsewhere (4).
+  2 of each generated level-10 suburb mini-boss, packs of 3-5 elsewhere (4). The shared Athens Suburb data keeps one
+  Depressed Poet (quest 62409 targets spawn 260) based on player recollection [estimate]. The later 2011 footage
+  (gaps3_respawn #4) shows multiple Poets. The quest requires one kill but does not establish a live count.
 
 ## Balance check (InstanceBalanceTests, 0.70)
 

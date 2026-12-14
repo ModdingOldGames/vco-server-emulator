@@ -62,8 +62,8 @@ public static class SpawnReport
         md.AppendLine("below " + combat.RespawnMinPercent + " %: spawn ticks speed up with the players, 17173 2007-03-14 [high], rate [estimate]), keeps the corpse");
         md.AppendLine("for its corpse time (rule default " + combat.CorpseSeconds + " s) and gives a damaged monster to its attacker for " + combat.OwnershipSeconds + " s after his");
         md.AppendLine("last hit (yellow name: experience, kill and spoils). Spots with a kill limit rest until their scene has been empty for");
-        md.AppendLine(combat.RespawnRunResetMinutes + " minutes. Live counts: crabs 10 and sea turtles 8 a dock beach, 2 of each level-10 suburb mini-boss");
-        md.AppendLine("(2-3 Depressed Poets), packs of 3-5 elsewhere.");
+        md.AppendLine(combat.RespawnRunResetMinutes + " minutes. Live counts: 10 crabs and 8 sea turtles per generated dock beach,");
+        md.AppendLine("one Depressed Poet in Athens Suburb [estimate], two of each other level-10 suburb mini-boss and packs of 3-5 elsewhere.");
         md.AppendLine();
         md.AppendLine("| Respawn | Corpse | Kill limit | Spawns | Monsters |");
         md.AppendLine("|---|---|---|---|---|");
