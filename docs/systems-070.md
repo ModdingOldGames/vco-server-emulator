@@ -24,8 +24,8 @@ Tests: `Systems070Tests.cs`, `Content070Tests` (colony), `BuffTests`.
   Guardian (2) 35 / 20 / 5, Sea Rover (3), Hunter (4), Weapon Dealer (5) 28 / 28 / 5; e.g. land +1 at levels 3, 6, 9, 12,
   15, sea +1 at 18, 21, 24, 27, 30, make +1 at 21, 41, 61, 81, 101. No route chosen: no points. A chosen route also adds
   +10 max HP / +5 max SP per profession level. Each pool minus the levels already spent in it. (Before the import:
-  skill level / 2 [server].) A stunt is a sea stunt when its text speaks of cannons/ships/sailing (WorkStunt.Sea, as before), WORK_MAKE_* keys
-  (15, "Metal Mine Knowledge"...) are the crafting pool. The route window's btnSure sends `WorkUSKill <KEY> <n> ...`;
+  skill level / 2 [server].) The five 0.70 dlg*SkillRoute.xml windows determine each pool. Across all professions
+  SeaWnd contains 50 distinct skills, LandWnd 59 and ProduceWnd 15 (WORK_MAKE_*). The route window's btnSure sends `WorkUSKill <KEY> <n> ...`;
   the text twin `WorkSkill <key>` raises one level through the same rule (silver is no longer taken). Keys have no
   trailing digit: the windows name tooltip variants (suspend="WORK_USKILL_PJGL3"), the server strips the digit. Learned stunts are UniqueSkill rows: active ones get a Command-window icon (land or sea grid by
   their text) and `UseUniqueSkill <row>` uses them: SP, cooldown (`UniqueSkillReload`), and the **buff of the same title**
