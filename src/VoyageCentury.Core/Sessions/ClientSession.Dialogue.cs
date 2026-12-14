@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Protocol;
@@ -27,6 +28,26 @@ public sealed partial class ClientSession
         CloseShipyard();
     }
 
+    private static readonly Regex DialogueKey = new(
+        @"\b(?:(?:SKILL|US)_[A-Z0-9_]+|IDName[A-Z_]*\d+|SHIP_MOVE)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    // Keep identifiers in quest state and protocol commands. Only translate
+    // display strings, including dynamically assembled NPC replies and options.
+    public string DialogueText(string text)
+    {
+        if (text.Contains('\\') || text.Contains('\u0003')) text = JournalMarkup.Plain(text);
+        return DialogueKey.Replace(text, match =>
+        {
+            string key = match.Value;
+            if (key.StartsWith("IDName", StringComparison.OrdinalIgnoreCase)) return Context.Data.NameOf(key);
+            return QuestSkillName(key.ToUpperInvariant());
+        });
+    }
+
+    private byte[] NpcMenuPacket(int npc, IEnumerable<(DialogueEntry Type, int Number, string Text)> entries)
+        => ChatPackets.NpcDialogue(npc, entries.Select(e => (e.Type, e.Number, DialogueText(e.Text))));
+
     public void Talk(NpcDefinition npc)
     {
         if (!Events.Visible(npc) || IsHiddenVaultChest(npc)) return;
@@ -53,7 +74,7 @@ public sealed partial class ClientSession
                 entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, "Shared storage (all your characters)"));
             entries.Add((DialogueEntry.Option, (int)option.Action, option.Action == DialogueAction.Sail ? "Set sail" : option.Text));
         }
-        Send(ChatPackets.NpcDialogue(npc.Id, entries), "(npc dialogue)");
+        Send(NpcMenuPacket(npc.Id, entries), "(npc dialogue)");
     }
 
     public void ChooseOption(int target, DialogueAction action)
@@ -97,7 +118,7 @@ public sealed partial class ClientSession
                 break;
             case DialogueAction.Trade when npc?.Shop != null:
                 OpenShop(npc.Shop);
-                Send(ChatPackets.NpcDialogue(target,
+                Send(NpcMenuPacket(target,
                 [
                     (DialogueEntry.Text, 0, npc.Shop.ContainsKey(ViewId.TradeGoods)
                         ? "Click my goods to buy them for your cabin. Click the goods in your cabin to sell them."
@@ -139,7 +160,7 @@ public sealed partial class ClientSession
             default:
                 CloseShop();
                 CloseWarehouse();
-                Send(ChatPackets.NpcDialogue(target, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(npc dialogue)");
+                Send(NpcMenuPacket(target, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(npc dialogue)");
                 break;
         }
     }
@@ -163,7 +184,7 @@ public sealed partial class ClientSession
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Cancel"));
         _sailChoiceNpc = npcId;
-        Send(ChatPackets.NpcDialogue(npcId, entries), "(sail destinations)");
+        Send(NpcMenuPacket(npcId, entries), "(sail destinations)");
     }
 
     /// <summary>The faction whose titles this city's official grants (rules.json Nobility.FactionGroups, by scene group).</summary>
@@ -190,7 +211,7 @@ public sealed partial class ClientSession
             entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {rules.Title(next, faction)}"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
-        Send(ChatPackets.NpcDialogue(target, entries), "(nobility dialogue)");
+        Send(NpcMenuPacket(target, entries), "(nobility dialogue)");
     }
 
     public void ApplyForNobility()
@@ -260,7 +281,7 @@ public sealed partial class ClientSession
     }
 
     private void ShowBank(int target)
-        => Send(ChatPackets.NpcDialogue(target,
+        => Send(NpcMenuPacket(target,
         [
             (DialogueEntry.Text, 0, $"You have {Character.Bank} gold in the bank and carry {Money}."),
             (DialogueEntry.Option, (int)DialogueAction.Deposit, $"Deposit {BankStep}"),

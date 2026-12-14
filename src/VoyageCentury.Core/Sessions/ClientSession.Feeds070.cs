@@ -160,7 +160,7 @@ public sealed partial class ClientSession
     }
 
     private void SendFeedsReply(int target, string reply)
-        => Send(ChatPackets.NpcDialogue(target,
+        => Send(NpcMenuPacket(target,
         [
             (DialogueEntry.Text, 0, reply),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),

@@ -175,7 +175,7 @@ public sealed partial class ClientSession
             default:
                 return false;
         }
-        Send(ChatPackets.NpcDialogue(target,
+        Send(NpcMenuPacket(target,
         [
             (DialogueEntry.Text, 0, reply),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),

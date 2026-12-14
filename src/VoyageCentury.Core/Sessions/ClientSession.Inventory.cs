@@ -524,7 +524,7 @@ public sealed partial class ClientSession
         if (skill.Length > 0 && SkillLevel(skill) < Math.Max(1, level))
         {
             // Name the skill: "the skill this article asks for" left QA guessing SKILL_GUN / SKILL_MUSKET for the guns (SKILL_SHOT).
-            SystemMessage($"Skill requirement not met: you need {Context.Data.NameOf(skill)} Level {Math.Max(1, level)} ({skill}).", SystemMessageKind.Prompt);
+            SystemMessage($"Skill requirement not met: you need {Context.Data.NameOf(skill)} Level {Math.Max(1, level)}.", SystemMessageKind.Prompt);
             return false;
         }
         string any = ItemCatalog.Find(name) is { } other && other.TryGetValue("NeedAnySkill", out object? list) ? list as string ?? "" : "";

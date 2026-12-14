@@ -121,7 +121,7 @@ public sealed partial class ClientSession
         choices.Insert(0, (DialogueEntry.Text, 0, choices.Count == 0 ? "You have no exploration rewards to collect."
             : "Select an exploration reward to collect."));
         choices.Add((DialogueEntry.Option, ByeOption, "Goodbye"));
-        Send(ChatPackets.NpcDialogue(target, choices), "(exploration rewards)");
+        Send(NpcMenuPacket(target, choices), "(exploration rewards)");
         return true;
     }
 

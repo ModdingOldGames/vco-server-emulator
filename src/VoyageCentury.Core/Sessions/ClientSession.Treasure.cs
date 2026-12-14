@@ -79,7 +79,7 @@ public sealed partial class ClientSession
         }
         else if (hunter) reply = CombineTreasurePieces(option - FirstTreasureCombineOption);
         else reply = AuthenticateTreasureMap();
-        Send(ChatPackets.NpcDialogue(target,
+        Send(NpcMenuPacket(target,
         [
             (DialogueEntry.Text, 0, reply),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
@@ -107,7 +107,7 @@ public sealed partial class ClientSession
         }
         if (entries.Count == 1) entries.Add((DialogueEntry.Text, 0, "You carry no kind of piece six times over."));
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
-        Send(ChatPackets.NpcDialogue(target, entries), "(treasure hunter)");
+        Send(NpcMenuPacket(target, entries), "(treasure hunter)");
     }
 
     /// <summary>Puts all pieces of one kind (at most 60) together into a treasure map.</summary>

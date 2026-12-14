@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using VoyageCentury.Core.Logging;
 
 namespace VoyageCentury.Core.Data;
@@ -16,6 +17,7 @@ public sealed class ClientText
     private readonly Dictionary<string, string> _npc = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, string> _task = [];
     private readonly Dictionary<int, string> _tutorial = [];
+    private readonly Dictionary<int, string> _guideStories = [];
     private readonly Dictionary<int, int> _guideGroupOfTask = [];
     private readonly Dictionary<int, string> _guideGroupName = [];
     private readonly Dictionary<int, List<int>> _guideTasks = [];
@@ -49,12 +51,21 @@ public sealed class ClientText
                 if (key.Equals("name", StringComparison.OrdinalIgnoreCase)) _guideGroupName.TryAdd(group, value);
                 continue;
             }
+            if (parts.Length == 4 && parts[3] == "T" && key.Equals("name", StringComparison.OrdinalIgnoreCase)
+                && value.Length > 0 && int.TryParse(parts[2], out int storyId))
+                _guideStories[storyId] = value;
             if (parts.Length != 3 || !int.TryParse(parts[2], out int task) || !_guideGroupOfTask.TryAdd(task, group)) continue;
             if (!_guideTasks.TryGetValue(group, out List<int>? tasks)) _guideTasks[group] = tasks = [];
             tasks.Add(task);
         }
         if (_npc.Count + _task.Count > 0) Log.Info("Content", $"client text: {_npc.Count} NPC lines, {_task.Count} task lines, {_tutorial.Count} tutorial steps");
     }
+
+    // Older catalogues lost the link delimiters in some translated quest offers.
+    // Read the original caption for those entries instead of guessing where a name ends.
+    public string Offer(QuestDefinition quest)
+        => quest.Offer.Contains("AskGo", StringComparison.OrdinalIgnoreCase)
+            ? _guideStories.GetValueOrDefault(quest.Id, quest.Name) : quest.Offer;
 
     public bool Has(string key) => Lookup(key) != null;
 
@@ -82,8 +93,8 @@ public sealed class ClientText
             if (text == null) return null;
             parts.Add(text);
         }
-        string joined = string.Join(" ", parts);
-        joined = System.Text.RegularExpressions.Regex.Replace(joined, @"\$\{\d+:(\w+)\}", match => match.Groups[1].Value switch
+        string joined = JournalMarkup.Plain(string.Join(" ", parts));
+        joined = Regex.Replace(joined, @"\$\{\d+:(\w+)\}", match => match.Groups[1].Value switch
         {
             "temp_s" or "temp_s1" => playerName,
             "CityName" => cityName,
