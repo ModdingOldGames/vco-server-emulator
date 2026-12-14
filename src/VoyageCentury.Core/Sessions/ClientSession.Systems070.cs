@@ -37,7 +37,10 @@ public sealed partial class ClientSession
     public void OpenWorkWindow()
     {
         RefreshWorkProperties();
-        SendSkillState(clear: false);
+        // TableRows appends. Unlike initial login, the profession window opens
+        // with SkillAdv and UniqueSkill already populated. Replace their rows so
+        // each UseUniqueSkill index still matches the saved skill list.
+        SendSkillState();
         Send(ChatPackets.Script(0, "PopSelectWorkWnd"), "(route window)");
     }
 
