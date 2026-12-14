@@ -56,6 +56,37 @@ public sealed class CommandWindowFunctionTests
         lock (scripts) return scripts.LastOrDefault(m => m.Command == "3DCO" && m.SecondObjectId == objectId)?.Text ?? "(none)";
     }
 
+    [Client070InstallFact]
+    public async Task Friend_profile_reports_the_portrait_rank_and_profession_of_the_selected_captain()
+    {
+        string tag = Guid.NewGuid().ToString("N")[..4];
+        var (viewer, scripts) = await JoinAsync("fva" + tag);
+        using var a = viewer;
+        var (friend, _) = await JoinAsync("fvb" + tag);
+        using var b = friend;
+        var captain = Session(b);
+        lock (Context.World.Sync)
+        {
+            captain.Character.Title = "Unrelated achievement";
+            captain.Character.WorkRoute = 1;
+        }
+        a.RequestPlayerInfo(captain.Name);
+        ScriptCommand? info = null;
+        Assert.True(await a.PumpUntilAsync(() =>
+        {
+            lock (scripts) info = scripts.Select(m => ScriptCommand.Parse(m.Text)).LastOrDefault(c => c.Verb == "UpdatePlayerInfo");
+            return info != null;
+        }, Wait));
+        Assert.Equal(captain.Name, info!.Word(0));
+        Assert.True(info.Int(1) > 0);
+        Assert.Equal(captain.Portrait, info.Int(1));
+        Assert.Equal("Commoner", info.Word(2));
+        Assert.Equal(captain.TotalSkillLevel, info.Int(3));
+        Assert.Equal("Greece", info.Word(4));
+        Assert.Equal("Royal Military Officer", info.Word(5));
+        Assert.Equal(captain.VocationLevel, info.Int(6));
+    }
+
     [ClientInstallFact]
     public async Task Player_functions_follow_friends_and_teams_and_the_icon_words_act_on_the_selection()
     {
