@@ -184,6 +184,35 @@ public sealed class HarvestTests
         return client;
     }
 
+    [Client070InstallFact]
+    public async Task Athens_port_has_no_timber_targets_or_harvest_destination()
+    {
+        var gameplay = GameplayData.For(_fixture.Server!.Settings);
+        var scenes = _fixture.Server.Context.Data.Scenes;
+        var spots = ClientSession.BuildGatherSpots(gameplay, scenes);
+        Assert.NotEmpty(scenes.TreeTrunks(1024002)); // scenery still exists
+        Assert.DoesNotContain(spots, s => s.Node.Scene == 1024002 && s.SelectState == ClientSession.TreeSelectState);
+        Assert.DoesNotContain(gameplay.Nodes, n => n.Scene == 1024002 && n.Skill == "SKILL_LUMBER");
+        Assert.DoesNotContain(Atlas.Nodes, n => n.Scene == 1024002 && n.Skill == "SKILL_LUMBER");
+        foreach (int scene in new[] { 1024999, 1024001, 1030002, 1505002 })
+        {
+            Assert.Contains(spots, s => s.Node.Scene == scene && s.SelectState == ClientSession.TreeSelectState);
+            Assert.Contains(Atlas.Nodes, n => n.Scene == scene && n.Skill == "SKILL_LUMBER");
+        }
+
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server.ListPort, Account = "itquay", Password = "secret" });
+        await client.JoinAsync("Itquay");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024002 && client.World.Self.MoveCount > 0, Wait));
+        client.Say("/tp 25.3 -18.2");
+        Assert.True(await client.PumpUntilAsync(() =>
+        {
+            var pos = client.World.Self.PositionAt(GameClient.Now);
+            return Math.Abs(pos.X - 25.3f) < 0.5f && Math.Abs(pos.Z + 18.2f) < 0.5f;
+        }, Wait));
+        Assert.Contains(client.World.Entities.Values, e => e.Category == EntityCategory.Npc);
+        Assert.DoesNotContain(client.World.Entities.Values, e => e.Int("SelectState") == ClientSession.TreeSelectState);
+    }
+
     // User report: in Athens the trees could not be clicked to fell them, even with an axe in the bag, and the harvest
     // script walked to the trees and stood there.
     [ClientInstallFact]
