@@ -200,9 +200,15 @@ public sealed partial class ClientSession
             Send(UiPackets.UpdatePlayerInfo(name, 0, "-", "-", "-"), $"(player info {name})");
             return;
         }
-        string rank = other.Character.Title.Length > 0 ? other.Character.Title : "-";
-        int skills = other.Character.Skills.Sum(skill => skill.Level);
-        Send(UiPackets.UpdatePlayerInfo(other.Name, other.Portrait, rank, skills.ToString(), other.Properties.Text("CountryName", "-")),
+        // The displayed title can be an unrelated achievement. Use the nobility rank
+        // and the title awarded at promotion, even after the captain changes ports.
+        var noble = Rule.Nobility;
+        int tier = other.Character.Rank;
+        string rank = tier <= 0 ? "Commoner" : other.Character.Titles.LastOrDefault(title =>
+            title == noble.Title(tier) || noble.FactionTitles.Keys.Any(f => title == noble.Title(tier, f))) ?? noble.Title(tier);
+        string profession = Context.Data.Research070.Profession(other.Character.WorkRoute)?.Name ?? "Unassigned";
+        Send(UiPackets.UpdatePlayerInfo(other.Name, other.Portrait, rank, other.TotalSkillLevel.ToString(),
+            other.Properties.Text("CountryName", "-"), profession, other.VocationLevel),
             $"(player info {other.Name})");
     }
 

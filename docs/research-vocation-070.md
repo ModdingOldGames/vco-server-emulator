@@ -233,6 +233,46 @@ Source: `data/game/research-070/RESEARCH_REPORT_VOCATION_BATTLEFIELDS.md`, `voca
 
 Implementation: docs/systems-070.md "Vocation level".
 
+## 6c. Profession outfits and the Athens tailor (0.70)
+
+**Tailor stock.** A [2007 Athens shop list](https://forum.donanimhaber.com/voyage-century-ehir-bilgileri-bs-tailor-shpbss-animals-trader-plants-falan-filan--12148819)
+reports starter clothes and hats plus three uniforms requiring level 11 in Sea Battle,
+Eloquence or Voyage respectively. These correspond to the battle, peddler and sailor
+lines in the reconstructed Athens Tailor shop (NPC 106 in `data/game/npcs.json`).
+This list predates the five professions. No evidence found for selling their sets at
+that shop in 0.70.
+
+**Quest rewards [high].** The [2009 IGG profession guide](https://www.mmorpg.com/voyage-century-online/news/profession-guide-2000068085)
+confirms gear rewards during the introductory profession chain. Separately, the
+0.70 `NewTask.idres` instance quest records list outfit options for both sexes
+across five lines. See the generated quest reward lists for 810, 820 and 841
+(ordinary clothes), 847 and 877 (superior clothes), and 848 and 878 (headgear).
+Reborn's [reward selection](../src/VoyageCentury.Core/Data/QuestRewards.cs)
+tries to match one piece by sex and profession, with a fallback if no name matches. The mapping below is inferred from names [medium].
+The original server's exact selection algorithm is unknown.
+
+| Profession | Examples of the outfit line |
+| --- | --- |
+| Royal Military Officer | Captain's Garment and Hat |
+| Imperial Guardian | Cavalry and plate armour |
+| Caribbean Pirate | Ship Captain's Uniform |
+| Treasure Hunter | Hide armour |
+| Armed Businessman | Gowns and gem armour |
+
+**Instance loot [high for the handbook, unverified as Reborn drops].** The 0.70
+client handbook in `resource/ini/window/ebooktask.ini` lists ordinary profession
+clothes and hats at the following locations. Levels describe the loot.
+
+| Handbook entry | Instance | Outfit levels | Other relevant drops |
+| --- | --- | --- | --- |
+| EB040701 | Mallorca Cave | Damaged range in source | |
+| EB040704 | Taj Mahal | 55–85 | Advanced clothing and hat design maps |
+| EB040705 | Imperial Mausoleum | 85–95 | |
+| EB040706 | Maya | 105+ | Advanced hat design maps |
+
+The handbook gives no drop rates or specific monster assignments. Design maps
+alone do not establish which recipes players could buy from a tailor.
+
 ## 7. Sources
 
 * 0.70 client: `voyage/resource/ini/window/{interface_main.ini, ebooktask.ini, numtostring.ini, Buffs.ini}`,
