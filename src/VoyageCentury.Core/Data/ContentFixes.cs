@@ -14,6 +14,43 @@ namespace VoyageCentury.Core.Data;
 /// </summary>
 public static class ContentFixes
 {
+    // In 0.70 Crete's only Docker comes from a task record, with no service mark.
+    // Keep his quest ID and tasks. A dock with a sail link must have a way to use it.
+    public static void IslandServices(SceneLinkData links, IEnumerable<NpcDefinition> npcs)
+    {
+        foreach (var npc in npcs.Where(n => n.Name == "Docker" && links.SailFrom(n.Scene) != null))
+        {
+            // The generated Crete task position is on a cliff above the landing.
+            // Stand beside the arrival point, facing passengers [estimate].
+            if (npc.Scene == 1505002 && npc.Id == 28056)
+                (npc.X, npc.Y, npc.Z, npc.Facing) = (77.5f, 8.24f, 8.25f, 1350);
+            if (npc.Options.Any(o => o.Action == DialogueAction.Sail)) continue;
+            npc.Options.Insert(0, new DialogueOption { Action = DialogueAction.Sail, Text = "Set sail" });
+            if (npc.Shop == null && !npc.Options.Any(o => o.Action == DialogueAction.Trade))
+            {
+                npc.Shop = new() { [ViewId.Provision] = ["IDName00004590"] };
+                npc.Options.Insert(1, new DialogueOption { Action = DialogueAction.Trade, Text = "Buy provisions" });
+            }
+        }
+    }
+
+    // Crete Inland [estimate]: move two pairs out of the western cluster to open ground
+    // along the eastern trails. Leave the dock, arrival area, treasure guards and king alone.
+    public static void CretePatrols(IEnumerable<MonsterDefinition> monsters)
+    {
+        var pirates = monsters.Where(m => m.Scene == 1505999 && m.SummonedBy.Length == 0).ToList();
+        PlacePair("Pirate Swordsman", new(87, 13.10f, 26), new(95, 13.23f, 30));
+        PlacePair("Pirate Saberer", new(125, 14.41f, -53), new(133, 14.41f, -55));
+
+        void PlacePair(string name, Vector3 first, Vector3 second)
+        {
+            var pack = pirates.Where(m => m.Name == name).OrderBy(m => m.Id).ToList();
+            if (pack.Count < 4) return;
+            (pack[0].X, pack[0].Y, pack[0].Z) = (first.X, first.Y, first.Z);
+            (pack[1].X, pack[1].Y, pack[1].Z) = (second.X, second.Y, second.Z);
+        }
+    }
+
     /// <summary>0.70 Giant Ship and vault. Checked against the walk patches and the visible
     /// decks and treasure platform. The client calls object 4000223 IDName00000578 (Treasure Chest).</summary>
     public static void HurricaneIsland(IEnumerable<MonsterDefinition> monsters, IEnumerable<NpcDefinition> npcs)

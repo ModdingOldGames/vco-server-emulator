@@ -65,7 +65,14 @@ public sealed partial class ClientSession
         if (ExplorationAgent(npc))
             entries.Add((DialogueEntry.Option, ExplorationRewards, "Exploration rewards"));
         // 0.70 Dockers keep the docked ships (gnnpc001.ini -40001 "Dock"); the shipyard's fleet menu opens the same dock
-        if (npc.Options.Any(option => option.Action == DialogueAction.Sail)) entries.Add((DialogueEntry.Option, FleetOption.DockerDock, "Dock"));
+        if (npc.Options.Any(option => option.Action == DialogueAction.Sail))
+        {
+            entries.Add((DialogueEntry.Option, FleetOption.DockerDock, "Dock"));
+            // A wreck can wash up at an island with no shipyard. Use the existing repair
+            // confirmation, prices and emergency patch for captains who cannot pay in full.
+            if (!AtSea && ShipHull <= Sea.Data.Rules.SunkDurability)
+                entries.Add((DialogueEntry.Option, ShipyardOption.Repair, "Repair wreck before sailing"));
+        }
         if (npc.Options.Count == 0) entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         foreach (DialogueOption option in npc.Options)
         {

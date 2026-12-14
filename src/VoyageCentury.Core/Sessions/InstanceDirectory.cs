@@ -120,6 +120,13 @@ public sealed class InstanceDirectory
             if (definition.TeamMax > 0 && session.Team is { } team && team.Members.Count > definition.TeamMax)
                 return Refuse(session, $"At most {definition.TeamMax} players may enter the {definition.Name} together.");
         }
+        // Retreat within this copy must still work after a boss reset
+        // or loss of the forward key. Entry from outside and advances stay gated.
+        if (current?.Definition == definition && definition.Floors.IndexOf(session.Scene) > floor)
+        {
+            _pending[session] = current.Id;
+            return true;
+        }
         if (floor > 0)
         {
             // Deeper floors: the party's copy must be open and the floor before must have lost its boss.
