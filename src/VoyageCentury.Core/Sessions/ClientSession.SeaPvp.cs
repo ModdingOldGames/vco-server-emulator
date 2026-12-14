@@ -365,7 +365,7 @@ public sealed partial class ClientSession
         if (ArenaDirectory.Of(Context).KnockOut(attacker, this)) return;
         attacker.OnPlayerKilled(this, atSea: true);
         Character.PlayerDeaths++;
-        LoseShip($"ship of {attacker.Name}");
+        LoseShip($"ship of {attacker.Name}", pvp: true);
     }
 
     // ---------------------------------------------------------------- ramming and grappling

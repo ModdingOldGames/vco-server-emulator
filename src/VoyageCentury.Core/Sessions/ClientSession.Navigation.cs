@@ -57,7 +57,7 @@ public sealed partial class ClientSession
 
     public void MoveTo(float x, float z)
     {
-        if (Mover == null) return;
+        if (Mover == null || AwaitingReturn) return;
         // a ram charge or a grapple holds the helm: the order is sailed once it is free (ClientSession.SeaRam.cs)
         if (HoldsOrder(x, z)) return;
         ClearRoute();

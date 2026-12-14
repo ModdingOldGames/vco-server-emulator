@@ -574,10 +574,13 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} sank {definition.Name}");
     }
 
-    private void LoseShip(string sunkBy, int byShip = 0, bool captured = false)
+    private void LoseShip(string sunkBy, int byShip = 0, bool captured = false, bool pvp = false)
     {
+        if (SeaSunk) return;
         ShipRules rules = Sea.Data.Rules;
         SeaSunk = true;
+        StopAtDefeat();
+        RecallDiscoveryParty("Your sailors abandon the search and return.");
         _seaAutoFire = 0;
         Sea.Forget(this);
         Character.ShipHull = Math.Clamp(rules.SunkDurability, 0, ShipHullMax);
@@ -586,7 +589,11 @@ public sealed partial class ClientSession
             Character.CannonsLeft = 0;
             Character.CannonsRight = 0;
         }
+        // Apply once on loss, even if the captain disconnects before returning.
+        if (!pvp) LoseReputation(rules.SinkReputationLossPercent); // PvP has its own reputation settlement.
         Save();
+        // Keep the salvage value in the save, but show zero in the ship view until recovered.
+        Send(ViewPackets.UpdateItem(ViewId.Ship, 1, SeaPackets.Known(new PropertyBag { ["S/HP"] = 0 })), "(wreck)");
         var sinking = SeaPackets.Known(new PropertyBag { ["Dead"] = 1, ["RatioShipHP"] = 0 });
         Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, sinking), "(own ship sinks)");
         ToOthers(ScenePackets.ObjectProperties(ObjectId, sinking), $"({Name} sinks)");
@@ -597,7 +604,8 @@ public sealed partial class ClientSession
 
         int sunkIn = Scene;
         _sunkIn = sunkIn;
-        Sea.Later(4, () =>
+        SystemMessage("Click Teleport Back beside the minimap to return to your last port.");
+        if (IsBot) Sea.Later(4, () =>
         {
             if (!InWorld || !SeaSunk || Scene != sunkIn) return;
             RespawnAfterSinking(sunkIn);
@@ -612,7 +620,7 @@ public sealed partial class ClientSession
     /// <summary>
     /// The 0.70 "Teleport Back" button (wn_3dwnd: shown while the own object's Dead property is set, the control.ini template
     /// Other_00000550 at the minimap's right edge; its click word is taken to be GoHome, the string beside "Dead" in the
-    /// DLL [RE, click handler not located]): a sunk captain goes back to port at once instead of after the 4 s wait.
+    /// DLL [RE, click handler not located]): a sunk captain chooses when to go back to port.
     /// </summary>
     public bool TeleportBackAfterSinking()
     {
@@ -641,7 +649,6 @@ public sealed partial class ClientSession
             int fromWounded = Math.Min(Character.SailorsWounded, survivors - Character.Sailors);
             SetSailors(Math.Max(survivors, Character.Sailors + fromWounded), Character.SailorsWounded - fromWounded);
         }
-        LoseReputation(rules.SinkReputationLossPercent);
         SystemMessage(rules.LoseCannonsOnSinking
             ? "You were brought back to the last port you visited. Your ship was saved but her durability dropped to 1 and her mounted cannons were lost. Have her repaired before you sail off."
             : "You were brought back to the last port you visited. Your ship was saved but her durability dropped to 1. Have her repaired before you sail off.");

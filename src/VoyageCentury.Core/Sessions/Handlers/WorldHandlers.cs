@@ -158,6 +158,10 @@ public sealed class TextCommandHandler : IMessageHandler
         // A channel prefix ("c4 ...", "c5 name ...") stays a command even when the 0.70 client joined it with 0x03.
         if (chatOnly && words[0].Length == 2 && words[0][0] == 'c' && char.IsAsciiDigit(words[0][1])) chatOnly = false;
 
+        if (session.AwaitingReturn && !chatOnly && words[0] is not ("GoHome" or "AskLogout" or "CancelLogout")
+            && (text.StartsWith('#') || text.StartsWith('/') || _alwaysCommand || _commands.Knows(words[0]))
+            && words[0] is not ("c4" or "c5" or "TeamChat" or "GuildChat")) return;
+
         if (text.StartsWith('/'))
         {
             Log.Info(session.Tag, $"{session.Name} slash command: {text}");

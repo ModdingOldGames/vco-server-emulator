@@ -296,13 +296,7 @@ public sealed partial class ClientSession
         if (Pvp.DropArticleOnDeath && !KeepsItemsOnDeath) DropArticleTo(killer);
         else if (KeepsItemsOnDeath) SystemMessage("Your Guardian Spell keeps your articles safe.");
         // Reputation: the killer's OnPlayerKilled already took 3 % + 5 % of the rest (research 6.1).
-        SetHp(MaxHp);
-        SystemMessage($"You were killed by {killer.Name} and wake up in port.", SystemMessageKind.System);
-        Log.Info(Tag, $"{Name} was killed by {killer.Name}");
-        Save();
-        ForceLand = false;
-        int port = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
-        Travel(port);
+        FallInPlace(killer.Name, byPlayer: true);
     }
 
     private void DropArticleTo(ClientSession killer)

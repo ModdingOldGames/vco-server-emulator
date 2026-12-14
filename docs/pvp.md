@@ -28,8 +28,8 @@ Sources:
 | Attacking an ordinary (Blue, notoriety 0) player turns a Blue attacker **Pink** (notoriety 1); an attack on a Blue player of lower reputation costs 5 % of the reputation difference; attacks on Pink/Red players cost nothing. `Confess` next to a priest (1,000 silver [server]) clears a Pink name | 1 | [research 6.1: 17173 zt2-1, 2005 CN, high] |
 | Killing an ordinary player makes the killer **Red** (notoriety 2); a Red killer gains +1 per further Blue victim; killing Pink/Red players adds nothing | 2 / +1 | [research 6.1, high]; the 2007 English FAQ only says "notoriety increases" |
 | Reputation on a kill: 3 % of the victim's reputation is destroyed, then 5 % of the rest goes to the killer (replaces the knock-out loss and the old pirate-hunter reward) | 3 % / 5 % | [research 6.1, high] |
-| Victim: loses reputation like a knock-out, drops one unequipped bag article to the killer, wakes in the last port | | [2007] "the item on the character will drop"; one article, into the killer's bag [server] |
-| Killing a notorious player gives reputation (bounty hunter), no notoriety | 5 % of his reputation, min 10 | [server] |
+| Land PvP victim can lose one eligible bag stack to the killer unless protected by Guardian Spell. Teleport Back returns the victim to the last port | | [2007] "the item on the character will drop"; one article, into the killer's bag [server] |
+| Killing a notorious player grants the ordinary reputation transfer without increasing notoriety | See transfer above | [server] |
 | Reward on a player's head (`OfferReward <name> <silver>`, `/bounty`), paid to whoever kills him, lasts until he dies | min 1000 | [2007] |
 | Notoriety fades one point per `NotorietyDecayMinutes` online | 120 min | [server] |
 | Pirate (wanted) at notoriety ≥ `PirateAtNotoriety` | 3 | [2007] "wanted by a country"; value [server] |
@@ -87,6 +87,25 @@ last `DuelSeconds` (180), are forfeited beyond `DuelLeash` (60 units) and end wh
   left), and a captain who cannot pay the repair of a wreck gets it patched up to `EmergencyRepairPercent` (25 %) for
   whatever silver he has.
 * The open ocean (scene group 1000) is sailed as sea even though its scene INIs carry no SEA flag, and PK is open there.
+
+## Defeat and return
+
+* Land monsters retain targets within 14 m. A normal hit requires arrival within 2.5 m and a clear
+  line on mapped walkable terrain. Chase speed (3.5 m/s) is a server estimate. Scripted area attacks
+  have separate rules.
+* The 0.70 handbook (resource/ini/window/ebooktask.ini, lines 974 and 1031–1037) sends a defeated
+  captain or wrecked ship to the last port visited. Reborn waits for the player to click Teleport Back
+  beside the minimap. Bots return automatically. Logging out while defeated saves the return destination.
+* [17173's rules](https://hhsj.17173.com/zt/zt2-1.htm) give a 3% reputation loss for death and a further
+  transfer of 5% of the remainder for PvP. Reborn applies this once on defeat, excluding guild wars. A non-PvP sinking retains
+  the separate 1% setting [server estimate]. There is no automatic XP, silver or cargo deduction.
+  [Snail's FAQ](https://vc.woniu.com/2j/faq.htm) describes goods recovered from NPC wrecks. It does
+  not establish how much cargo a player lost. Land PvP item drops are described above.
+* At port Reborn restores full HP after land death and leaves captain HP unchanged after sinking
+  [server estimates]. Ship durability returns to 1 [2007 FAQ quoted above]. In-place party resurrection
+  is separate. A qualified teammate nearby at PvE defeat has 20 seconds to revive the captain [server].
+  Reborn uses 20% of maximum HP from the 0.70 Suspend.ini skill tooltip. Handbook entry EB040456
+  instead lists 100 HP. Neither specifies the captain's HP on returning to port.
 
 ## Exploration (telescope discoveries)
 

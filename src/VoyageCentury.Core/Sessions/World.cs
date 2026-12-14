@@ -23,6 +23,8 @@ public sealed class MonsterState
     /// Set when it turns to the one it fights (World.FaceTarget) or walks off (flees, returns).</summary>
     public int Heading { get; set; } = -1;
     public long NextAttackAt { get; set; }
+    public long WalkingUntil { get; set; }
+    public bool Pursuing { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
 
     /// <summary>A stun proc: the monster does not strike until then (Environment.TickCount64).</summary>
@@ -175,7 +177,7 @@ public sealed partial class World
     /// </summary>
     public bool FaceTarget(MonsterDefinition definition, MonsterState state, int copy)
     {
-        if (state.Dead || state.Target?.Mover is not { } mover) return false;
+        if (state.Dead || Environment.TickCount64 < state.WalkingUntil || state.Target?.Mover is not { } mover) return false;
         (float x, float z) = mover.Now();
         if (HeadingTo(state.X, state.Z, x, z) is not { } heading) return false;
         if (state.Heading >= 0)
@@ -279,6 +281,8 @@ public sealed partial class World
         state.Hp = definition.Hp;
         state.Dead = false;
         state.Fled = false;
+        state.Pursuing = false;
+        state.WalkingUntil = 0;
         state.Target = null;
         state.Owner = null;
         state.OwnedUntil = 0;
@@ -521,7 +525,7 @@ public sealed partial class World
             {
                 if (!definition.Aggressive && !_monsters.ContainsKey((definition.Id, copy))) continue;
                 MonsterState state = Monster(definition, copy);
-                if (state.Dead) continue;
+                if (state.Dead || now < state.WalkingUntil) continue;
                 if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > rules.MonsterReach || !Reaches(definition, state, held))) state.Target = null;
                 if (state.Target == null && definition.Aggressive && !state.Fled)
                 {
@@ -537,6 +541,8 @@ public sealed partial class World
                 if (state.Target == null)
                 {
                     state.TargetsPet = false;
+                    if (state.Pursuing && !state.Fled && now >= state.StunnedUntil && now >= state.HeldUntil)
+                        StepTowards(definition, state, definition.X, definition.Z, copy, returning: true);
                     continue;
                 }
                 if (definition.Flees && !state.Fled && now >= state.HeldUntil && 100 * state.Hp < definition.Hp * rules.FleeHpPercent)
@@ -554,6 +560,17 @@ public sealed partial class World
                     Walk(definition, state, fx, fz, fled: true, copy);
                     continue;
                 }
+                // Aggro and pursuit distances are not melee reach. Close the gap before
+                // swinging and wait for the movement packet to finish on the client.
+                if (!CanStrike(definition, state, state.Target))
+                {
+                    if (now >= state.StunnedUntil && now >= state.HeldUntil)
+                    {
+                        var target = TargetPosition(state, state.Target);
+                        StepTowards(definition, state, target.X, target.Z, copy, returning: false);
+                    }
+                    continue;
+                }
                 // it keeps facing the one it fights (a stunned monster does not turn)
                 if (now >= state.StunnedUntil) FaceTarget(definition, state, copy);
                 if (now < state.NextAttackAt) continue;
@@ -568,6 +585,54 @@ public sealed partial class World
                 }
             }
         }
+    }
+
+    private static (float X, float Z) TargetPosition(MonsterState state, ClientSession player)
+        => state.TargetsPet && player.ActivePet != null ? player.PetPosition : player.Mover!.Now();
+
+    internal bool CanStrike(MonsterDefinition definition, MonsterState state, ClientSession player)
+    {
+        if (player.Mover == null || state.Dead || Environment.TickCount64 < state.WalkingUntil) return false;
+        var (x, z) = TargetPosition(state, player);
+        float dx = x - state.X, dz = z - state.Z;
+        float reach = _context.Data.Rules.Combat.MeleeReach;
+        if (dx * dx + dz * dz > reach * reach) return false;
+        var grid = GroundOf(definition.Scene)?.Grid;
+        return grid == null || !grid.IsWalkable(state.X, state.Z) || !grid.IsWalkable(x, z)
+            || grid.LineOfSight(state.X, state.Z, x, z);
+    }
+
+    // One unobstructed leg per monster tick. Stop short of the target instead of
+    // stacking on top of it. Follow the walk patch around obstacles on the way home too.
+    private void StepTowards(MonsterDefinition definition, MonsterState state, float x, float z, int copy, bool returning)
+    {
+        var rules = _context.Data.Rules.Combat;
+        float gap = returning ? 0f : rules.MeleeReach * 0.6f;
+        var grid = GroundOf(definition.Scene)?.Grid;
+        if (grid != null && grid.IsWalkable(state.X, state.Z) && grid.IsWalkable(x, z) && !grid.LineOfSight(state.X, state.Z, x, z))
+        {
+            var path = grid.FindPath(state.X, state.Z, x, z, maxExpanded: 2048);
+            if (path == null || path.Count == 0) return;
+            (x, z) = path[0];
+            gap = 0;
+        }
+        float dx = x - state.X, dz = z - state.Z;
+        float distance = MathF.Sqrt(dx * dx + dz * dz);
+        float speed = Math.Max(0.1f, rules.MonsterChaseSpeed);
+        float step = Math.Min(distance - gap, speed * 0.95f);
+        if (step <= 0.01f) { if (returning) state.Pursuing = false; return; }
+        float tx = state.X + dx * step / distance, tz = state.Z + dz * step / distance;
+        if (grid != null && grid.IsWalkable(state.X, state.Z) && !grid.LineOfSight(state.X, state.Z, tx, tz)) return;
+        int heading = HeadingTo(state.X, state.Z, tx, tz) ?? 0;
+        var move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, tx, tz, speed,
+            ProtocolConstants.RunAction, heading);
+        foreach (var session in InScene(definition.Scene, copy))
+            session.Send(move, returning ? "(monster returns)" : "(monster pursues)");
+        state.Heading = heading;
+        state.X = tx;
+        state.Z = tz;
+        state.WalkingUntil = Environment.TickCount64 + (long)Math.Ceiling(1000 * step / speed);
+        state.Pursuing = !returning || Math.Abs(tx - definition.X) + Math.Abs(tz - definition.Z) > 0.01f;
     }
 
     private void Walk(MonsterDefinition definition, MonsterState state, float x, float z, bool fled, int copy)

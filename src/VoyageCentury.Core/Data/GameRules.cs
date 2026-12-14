@@ -188,7 +188,10 @@ public sealed class CombatRuleSet
     };
     /// <summary>Auto-attack gives up on a target farther away than this.</summary>
     public float ChaseLimit { get; set; } = 60f;
+    /// <summary>Maximum distance to retain a target. Normal attacks use MeleeReach.</summary>
     public float MonsterReach { get; set; } = 14f;
+    /// <summary>Metres per second during a land pursuit [estimate].</summary>
+    public float MonsterChaseSpeed { get; set; } = 3.5f;
     public float AggroRadius { get; set; } = 10f;
     public int FleeHpPercent { get; set; } = 25;
     public float FleeDistance { get; set; } = 25f;

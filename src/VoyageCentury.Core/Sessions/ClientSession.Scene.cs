@@ -13,7 +13,7 @@ public sealed partial class ClientSession
 {
     private static readonly string[] PublicProperties =
     [
-        "Name", "Model", "ActionSet", "CollideRadius", "Face", "Photo", "BodyType", "Hair", "HairColor",
+        "Name", "Model", "ActionSet", "Dead", "CollideRadius", "Face", "Photo", "BodyType", "Hair", "HairColor",
         "TexColor", "Hat", "CapColor", "LeftHand", "RightHand", "ArmToxicLevel", CharacterModels.Property, "HP", "MaxHP", "Level", "Title", "RatioHP", "RatioSP",
         "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
     ];
@@ -63,6 +63,8 @@ public sealed partial class ClientSession
         // records from before the vocation system count their vocation experience from their skills (once)
         EnsureVocation();
 
+        Fallen = false;
+        _reviveDeadline = 0;
         Hp = MaxHp = 100;
         Sp = MaxSp = 100;
         Properties = new PropertyBag
@@ -706,6 +708,11 @@ public sealed partial class ClientSession
         };
         ApplySeaShip(ship);
         ApplyFleetShip(ship);
+        if (SeaSunk)
+        {
+            ship["Dead"] = 1;
+            ship["RatioShipHP"] = 0;
+        }
         return ship;
     }
 
