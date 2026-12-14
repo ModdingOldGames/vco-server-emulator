@@ -8,6 +8,7 @@
   "Logging": {
     "ConsoleLevel": "Info",
     "PacketsToConsole": false,
+    "FileEnabled": false,
     "File": "logs/emulator.log"
   },
   "World": {

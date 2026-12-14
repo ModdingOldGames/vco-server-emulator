@@ -14,18 +14,21 @@ public static class Log
 {
     private static readonly object Gate = new();
     private static readonly Dictionary<string, int> MissingSeen = [];
-    private static StreamWriter? _file;
+    private static volatile StreamWriter? _file;
 
     public static LogLevel ConsoleLevel { get; set; } = LogLevel.Info;
 
     public static bool PacketsToConsole { get; set; }
 
-    public static void Open(string path)
+    // A disabled configuration must also release any writer left by an earlier embedded server.
+    public static void Open(string? path)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         lock (Gate)
         {
             _file?.Dispose();
+            _file = null;
+            if (string.IsNullOrWhiteSpace(path)) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             _file = new StreamWriter(new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
         }
     }
@@ -42,6 +45,7 @@ public static class Log
 
     public static void Packet(string tag, string direction, ReadOnlySpan<byte> body, string note)
     {
+        if (_file == null && !PacketsToConsole) return; // Avoid building a hex dump for every bot packet.
         int id = body.Length >= 2 ? body[0] | body[1] << 8 : -1;
         string text = $"{direction} id=0x{id:x4} len={body.Length} {note}\n{HexDump(body)}";
         Write(LogLevel.Debug, tag, text, PacketsToConsole);
@@ -86,8 +90,9 @@ public static class Log
 
     private static void Write(LogLevel level, string tag, string message, bool? console)
     {
-        string line = $"{DateTime.Now:HH:mm:ss.fff} {level.ToString().ToUpperInvariant(),-5} {tag} {message}";
         bool toConsole = console ?? level >= ConsoleLevel;
+        if (!toConsole && _file == null) return;
+        string line = $"{DateTime.Now:HH:mm:ss.fff} {level.ToString().ToUpperInvariant(),-5} {tag} {message}";
         lock (Gate)
         {
             if (toConsole)

@@ -23,6 +23,15 @@ public sealed class ServerProcessTests
             .FirstOrDefault();
     }
 
+    [Fact]
+    public void File_logging_is_opt_in_for_new_and_shipped_settings()
+    {
+        string root = TestEnvironment.RepositoryRoot;
+        Assert.False(new VoyageCentury.Core.Configuration.LoggingSettings().FileEnabled);
+        var settings = VoyageCentury.Core.Configuration.EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        Assert.False(settings.Logging.FileEnabled);
+    }
+
     [ClientInstallFact]
     public async Task Spawned_server_reports_its_ports_serves_a_client_and_stops_gracefully()
     {
@@ -63,6 +72,8 @@ public sealed class ServerProcessTests
 
         server.Stop();
         Assert.True(server.HasExited);
+        // Older installations include a path but never explicitly requested a packet log.
+        Assert.False(File.Exists(Path.Combine(work, "emulator.log")));
         Assert.True(File.Exists(Path.Combine(work, "accounts.json")), "accounts were not saved on stop");
         Assert.Contains("ProcUser", await File.ReadAllTextAsync(Path.Combine(work, "accounts.json")));
     }

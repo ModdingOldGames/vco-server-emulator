@@ -125,7 +125,7 @@ public sealed class EmbeddedServer : IAsyncDisposable
         {
             Log.ConsoleLevel = settings.Logging.ConsoleLevel;
             Log.PacketsToConsole |= settings.Logging.PacketsToConsole;
-            Log.Open(settings.Resolve(settings.Logging.File));
+            Log.Open(settings.Logging.FileEnabled ? settings.Resolve(settings.Logging.File) : null);
         }
 
         Log.Info(Tag, "Voyage Century Online server emulator");
