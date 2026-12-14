@@ -427,6 +427,24 @@ public sealed class Content070Tests
     // ---------------------------------------------------------------- 4. arenas and colonies
 
     [Client070InstallFact]
+    public async Task Port_practice_administrators_offer_sea_matches_at_the_070_markers()
+    {
+        var admins = Data.Npcs.Values.Where(n => n.Name == "Practice Field Administrator").OrderBy(n => n.Scene).ToList();
+        Assert.Equal(new[] { 1007002, 1024002, 1041002, 1047002, 1057002 }, admins.Select(n => n.Scene));
+        Assert.All(admins, n => Assert.Contains(n.Extra, o => o.Option == ClientSession.ArenaSeaOption));
+        var port = admins.Single(n => n.Scene == 1024002);
+        Assert.Equal(65.90f, port.X);
+        Assert.Equal(-33.18f, port.Z);
+        using var player = await JoinAsync("itpractice");
+        await GoAsync(player, port.Scene);
+        OnServer(s => s.HandleContent070Option(port.Id, ClientSession.ArenaSeaOption), player);
+        Assert.True(await player.PumpUntilAsync(() => Heard(player, "wait for an opponent"), Wait));
+        OnServer(s => s.HandleContent070Option(port.Id, ClientSession.ArenaLeaveOption), player);
+        Assert.True(await player.PumpUntilAsync(() =>
+            player.World.Dialogue?.Entries.Any(line => line.Text.Contains("leave the arena queue")) == true, Wait));
+    }
+
+    [Client070InstallFact]
     public async Task An_arena_match_is_penalty_free_pvp_in_its_own_copy()
     {
         using GameClient a = await JoinAsync("itarena1");

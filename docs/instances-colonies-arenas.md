@@ -352,8 +352,10 @@ camera clear; Unity also gives colony scenes its camera collision (IsCamPatch mo
 ## 5. Arenas
 
 Land Battle Arena 1602401 and Sea Battle Arena 1602400 [client]. The arena is "a penalty-free PvP area" with daily
-matches and rewards (Baidu baike "Voyage Century") [fan medium]; the Arena Manager stands in Seville (GameFAQs VKen85
-section "Arena in Seville") [low]. Server rules [server]: 1-v-1 queues (land, sea); a match is its own copy of the arena
+matches and rewards (Baidu baike "Voyage Century") [fan medium]; the Arena Manager stands at the Arena Administrator mark in Seville
+(0.70 ini/window/map2/1012001.ini, IDName00004989). The Practice Field Administrators use the five port
+map2 marks for IDName00005001. Their models are estimates. Their sea practice dialogue uses the shared sea arena
+queue [server]. Separate port practice instances are unverified. Server rules [server]: 1-v-1 queues (land, sea); a match is its own copy of the arena
 scene, 5 minutes; opponents attack each other without the PK switch, notoriety or safe-scene rules; the blow that would
 kill (land) or sink (sea) wins instead; the winner gets 10 arena points and 10,000 silver, the loser 1 point; both are
 healed/repaired and sent back where they came from; "Arena heroes" lists the ranking. Team matches, named team leaders, the arena windows and **arena cups** (single-elimination

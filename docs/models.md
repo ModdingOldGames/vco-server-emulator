@@ -136,6 +136,10 @@ Role0-3). The sex is in the appearance:
 * without a Face, `BodyType` even = female garment (items carry `WearModel` odd / `WearModelF` even, e.g. 3402033 /
   3402034 officer uniform, 3402057 / 3402058 Royal Knight armour, 3402063 / 3402064 Ares armour).
 
+The European Casual Dress items IDName00000643 and IDName00000644 use the matched 0.70 vest and tunic
+models 3401017 and 3401018 [visual estimate]. The original inventory names and body meshes survive,
+but the original server assignment is unverified. Removing either garment restores the creation outfit.
+
 `CharacterSex` (VoyageCentury.Core/Data) applies these rules on the server and repairs rig / base body to match the head.
 (A bust-size mesh morph existed until 2026-12-08 and was removed: alternative female models are to be separate drop-in packs.)
 
