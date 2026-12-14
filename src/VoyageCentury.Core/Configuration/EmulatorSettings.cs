@@ -9,6 +9,8 @@ public sealed class LoggingSettings
 {
     public LogLevel ConsoleLevel { get; set; } = LogLevel.Info;
     public bool PacketsToConsole { get; set; }
+    /// <summary>Opt in to a diagnostic log including packet dumps. Older configs already contain a File path.</summary>
+    public bool FileEnabled { get; set; }
     public string File { get; set; } = "logs\\emulator.log";
 }
 

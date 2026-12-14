@@ -59,8 +59,13 @@ await server.StopAsync();                                             // also on
 ```
 
 `EmbeddedServerOptions.ConfigureLogging = false` leaves the static log configuration to the host. Point
-`AccountsFile`, `GuildsFile`, `LegacyCharactersFile` and `Logging.File` at a scratch folder for throwaway servers (the
-integration tests do).
+`AccountsFile`, `GuildsFile` and `LegacyCharactersFile` at a scratch folder for throwaway servers.
+
+File logging is off by default, including for older configurations that already specify `Logging.File`.
+To capture a diagnostic trace, set `Logging.FileEnabled` to `true` in `config/emulator.json` and restart the server.
+The server appends to `Logging.File` (default `logs/emulator.log`). This includes every packet and can grow quickly.
+Set `FileEnabled` back to `false` and restart after troubleshooting. Existing files are left untouched when disabled.
+Console output is controlled separately.
 
 ### Which path Unity uses
 

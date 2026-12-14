@@ -87,6 +87,7 @@ public sealed class ServerFixture : IAsyncLifetime
         settings.AccountsFile = Path.Combine(WorkDirectory, "accounts.json");
         settings.GuildsFile = Path.Combine(WorkDirectory, "guilds.json");
         settings.LegacyCharactersFile = Path.Combine(WorkDirectory, "no-legacy-characters.json");
+        settings.Logging.FileEnabled = true; // Protocol tests inspect the packet trace.
         settings.Logging.File = LogFile;
         settings.Logging.ConsoleLevel = LogLevel.Warn;
         // Arena matches of the older tests are single rounds without the Honor Arena's 60 s preparation; the 0.70 research

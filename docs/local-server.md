@@ -47,6 +47,7 @@ There is no single global XP multiplier. To adjust one activity, change its awar
 ## Troubleshooting and verification
 
 - Missing generated content means the generator needs the 0.70 folder containing resource/animation_new. Rerun it after upgrading the game data or generator. Never edit generated output as a permanent fix.
-- If the server exits before Ready, inspect logs/emulator.log, the port numbers, permissions and the path in config/emulator.json. When running from source, keep VCO_CLIENT_PATH set in the same terminal.
+- If the server exits before Ready, inspect the server console, port numbers, permissions and the path in `config/emulator.json`. When running from source, keep `VCO_CLIENT_PATH` set in the same terminal.
+- File logging is off by default. To troubleshoot, set `Logging.FileEnabled` to `true` in `config/emulator.json` and restart. The server appends packet traces to `logs/emulator.log`. They can grow quickly, so set the option back to `false` and restart when done. Disabling logging leaves existing files intact.
 - For a small integration check use `dotnet test tests/OpenVCO.Integration.Tests -c Release --filter "FullyQualifiedName~Hurricane|FullyQualifiedName~Pirate_Lair"` after building content. The tests read the local installation.
 - The [client release workflow](https://github.com/ModdingOldGames/voyage-century-reborn-client/tree/main/Installer) pins a server revision and regenerates the handbook from this same loader. Local tuning does not change the public wiki.
