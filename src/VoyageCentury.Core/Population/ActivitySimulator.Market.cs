@@ -132,22 +132,18 @@ public sealed partial class ActivitySimulator
         GatheringRules rules = _world.Gameplay.Gathering;
         CharacterRules body = Data.Rules.Character;
         double spPerSecond = 100.0 * body.SpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds);
-        double attemptsPerHour = 3600.0 * _settings.Pacing / (Math.Max(rules.CooldownMilliseconds / 1000.0, rules.SpCost / Math.Max(0.01, spPerSecond)) + 4);
         foreach (ResourceNode node in _world.Nodes)
         {
             int level = _progress.SkillLevel(record, node.Skill);
             if (level <= 0 || node.Tools.Count > 0 && !node.Tools.Any(tool => Owned(record, tool))) continue;
             int cap = ToolCap(record, node);
-            var reachable = node.Yields.Where(y => level >= 1 + (y.Level - 1) * rules.LevelsPerMaterialLevel && y.Level <= cap).ToList();
-            if (reachable.Count == 0) continue;
-            int top = reachable.Max(y => y.Level);
-            int chance = Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - 1 - (top - 1) * rules.LevelsPerMaterialLevel));
-            double perHour = attemptsPerHour * Math.Max(0, chance) / 100.0 * (node.Scene / 1000 == home ? 1 : 0.8);
-            var tops = reachable.Where(y => y.Level == top).ToList();
-            foreach (NodeYield y in tops)
+            int study = ClientSession.StudyStunt(node.Skill) is { } key ? Math.Max(1, record.UniqueSkills.FirstOrDefault(e => e.Key == key)?.Level ?? 0) : int.MaxValue;
+            double seconds = Math.Max(rules.Interval(node.Skill) / 1000.0, rules.SpCost / Math.Max(0.01, spPerSecond)) + (node.Skill == "SKILL_PLANTING" ? 4 : 0);
+            double attempts = 3600 * _settings.Pacing / seconds * (node.Scene / 1000 == home ? 1 : 0.8);
+            foreach (var (y, probability) in GatheringRules.Distribution(node.Yields))
             {
-                if (Pricing.IsProvision(y.Item)) continue;
-                double share = perHour / tops.Count;
+                if (!rules.CanCollect(y.Level, level, study, cap) || Pricing.IsProvision(y.Item) || MarketLedger.TradeGood(y.Item)) continue;
+                double share = attempts * probability * rules.Chance(level, y.Level) / 100.0;
                 found.Add(new MarketChance(Gather, y.Item, share * Ledger.PriceOf(y.Item) * cut, share * Pricing.Reference(y.Item)));
             }
         }
@@ -155,7 +151,7 @@ public sealed partial class ActivitySimulator
         foreach (RecipeDefinition recipe in _world.Recipes)
         {
             int level = _progress.SkillLevel(record, recipe.Category);
-            if (level <= 0 || level < recipe.SkillLevel || Pricing.IsProvision(recipe.Name)) continue;
+            if (level <= 0 || level < recipe.SkillLevel || Pricing.IsProvision(recipe.Name) || MarketLedger.TradeGood(recipe.Name)) continue;
             if (!KnowsRecipe(record, recipe) && !_world.ShopItems.Contains(recipe.Drawing)) continue;
             if (OwnedTool(record, recipe) == null && ShopTool(record, recipe) == null) continue;
             double success = book.Chance(recipe, level, CraftStuntLevel(record, recipe)) / 100.0;

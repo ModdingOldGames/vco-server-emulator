@@ -18,6 +18,7 @@ public sealed class InstanceCopy
     public bool Warned { get; set; }
     /// <summary>Copies the directory does not time out (colonies, arena matches: their own directories close them).</summary>
     public bool Managed { get; init; }
+    public HashSet<int> OpenedChests { get; } = [];
 }
 
 /// <summary>
@@ -73,6 +74,20 @@ public sealed class InstanceDirectory
 
     private static string OwnerOf(ClientSession session) => session.Team?.Leader.Name ?? session.Name;
 
+    public const int Vault = 1601025;
+    // 0.70 names the Pirate's Base Camp (CJ602004) but has no corresponding playable scene.
+    // Reuse the cave geometry in an independent instance with its own lifetime, entry and enemies.
+    private readonly InstanceDefinition _lair = new()
+    {
+        Key = "pirate-lair", Name = "Pirate Lair", Skill = "SKILL_HAND", MinLevel = 98,
+        TeamMax = 5, Entry = 1601002, Floors = [Vault]
+    };
+
+    public bool IsLair(int copy) => Copy(copy)?.Definition == _lair;
+
+    public bool AdmitLair(ClientSession session)
+        => session.Scene == _lair.Entry && Data.Of(Vault)?.Key == "hurricane" && Admit(session, Vault, _lair);
+
     /// <summary>
     /// Checks a link into an instance floor. Coming from outside: level, map item (consumed), team size and daily entries,
     /// then the team's live copy or a new one. Moving between floors of the own copy: the floor key. Returns false (with the
@@ -80,7 +95,13 @@ public sealed class InstanceDirectory
     /// </summary>
     public bool Admit(ClientSession session, int target)
     {
-        InstanceDefinition? definition = Data.Of(target);
+        var definition = target == Vault && session.IsBot && session.Team?.Leader is { } captain
+            && captain.Scene == Vault && IsLair(captain.Copy) ? _lair : Data.Of(target);
+        return Admit(session, target, definition);
+    }
+
+    private bool Admit(ClientSession session, int target, InstanceDefinition? definition)
+    {
         if (definition == null) return true;
         InstanceCopy? current = Copy(session.Copy);
         string owner = OwnerOf(session);
@@ -104,12 +125,20 @@ public sealed class InstanceDirectory
             // Deeper floors: the party's copy must be open and the floor before must have lost its boss.
             if (party == null) return Refuse(session, $"You can only enter the {definition.Name} on its first floor.");
             int before = definition.Floors[floor - 1];
+            // The Giant Ship has two bosses. Killing only the higher-HP one cannot open the vault.
+            if (target == Vault && definition.Key == "hurricane")
+                foreach (var guard in _context.Data.Monsters.Values.Where(m => m.Scene == before &&
+                    m.Boss is "hurricane-5f" or "hurricane-5f-catalina"))
+                    if (!_context.World.Monster(guard, party.Id).Dead)
+                        return Refuse(session, $"The way on is barred: defeat {guard.Name} first.");
             MonsterDefinition? boss = BossOf(before);
             // The Mayan King waits in his tomb (dormant) until the 3F prisoner rescue is over: the way stays barred until then.
             bool waiting = boss != null && boss.SummonedBy == World.RescueSummonKey && _context.World.Rescue(party.Id) is not { Done: true };
             if (boss != null && (waiting || !_context.World.Monster(boss, party.Id).Dead))
                 return Refuse(session, $"The way on is barred: defeat the {boss.Name} first.");
-            if (definition.FloorKeys.TryGetValue(target, out string? key) && session.OwnedAnywhereOf(key) <= 0)
+            if (definition.FloorKeys.TryGetValue(target, out string? key) && session.OwnedAnywhereOf(key) <= 0 &&
+                !(session.IsBot && session.Team?.Leader is { IsBot: false } captain && captain.Copy == party.Id
+                    && captain.Scene == target && captain.OwnedAnywhereOf(key) > 0))
                 return Refuse(session, $"The way is locked: you need the {_context.Data.NameOf(key)}.");
             _pending[session] = party.Id;
             if (party != current) Welcome(session, party);
@@ -142,7 +171,7 @@ public sealed class InstanceDirectory
 
     /// <summary>The boss of a floor: its strongest monster (most hit points) [server].</summary>
     public MonsterDefinition? BossOf(int scene)
-        => _context.Data.Monsters.Values.Where(m => m.Scene == scene && m.Boss != World.ExecutionerMarker
+        => scene == Vault ? null : _context.Data.Monsters.Values.Where(m => m.Scene == scene && m.Boss != World.ExecutionerMarker
                 && (m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey))
             .OrderByDescending(m => m.Boss.Length > 0).ThenByDescending(m => m.Hp).ThenBy(m => m.Id).FirstOrDefault();
 

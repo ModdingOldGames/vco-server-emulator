@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Client.World;
 using OpenVCO.Formats.Navigation;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
@@ -110,6 +111,33 @@ public sealed class SeaTransitionTests
     }
 
     [ClientInstallFact]
+    public async Task Athens_docker_offers_high_sea_and_offshore()
+    {
+        using GameClient client = await JoinAsync("itdockersail");
+        var docker = Context.Data.Npcs.Values.Single(npc => npc.Scene == AthensPort && npc.Name == "Docker"
+            && npc.Options.Any(option => option.Action == DialogueAction.Sail));
+        foreach (var (choice, scene) in new[] { (DialogueAction.SailOffshore, AthensOffshore), (DialogueAction.SailHighSea, HighSeas) })
+        {
+            client.Say("/go " + AthensPort);
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensPort && client.World.Entities.ContainsKey(docker.Id), Wait));
+            client.Interact(docker.Id);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == (int)DialogueAction.Sail) == true, Wait));
+            client.ChooseOption(docker.Id, (int)DialogueAction.Sail);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == (int)DialogueAction.SailHighSea) == true, Wait));
+            Assert.Contains(client.World.Dialogue!.Entries, line => line.Number == (int)DialogueAction.SailOffshore);
+            Assert.Equal(AthensPort, client.World.SceneId);
+            client.ChooseOption(docker.Id, (int)choice);
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == scene && client.World.Self.MoveCount > 0, Wait));
+            if (scene == HighSeas && SceneLinks.Load(Context.Settings).InScene(scene).Single(l => l.TargetScene == AthensOffshore)
+                .WorldMapRingPosition is [float rx, float rz])
+            {
+                var ship = client.World.Self;
+                Assert.InRange(MathF.Sqrt(MathF.Pow(ship.X - rx, 2) + MathF.Pow(ship.Z - rz, 2)), 1f, 2f);
+            }
+        }
+    }
+
+    [ClientInstallFact]
     public async Task Athens_offshore_asks_go_to_the_dock_or_the_open_sea_and_takes_the_choice()
     {
         SceneLink ashore = SceneLinks.Load(Context.Settings).InScene(AthensOffshore).First(link => !link.Sail && link.TargetScene == AthensPort);
@@ -157,7 +185,12 @@ public sealed class SeaTransitionTests
         // the world map's Athens mark brings the ship back into Athens Offshore
         SceneLink mark = SceneLinks.Load(Context.Settings).InScene(HighSeas).First(link => link.TargetScene == AthensOffshore);
         await Pump(client, 1300);
-        client.MoveTo(mark.X, mark.Z);
+        Entity actual = client.World.Entities[mark.Id];
+        client.MoveTo(actual.X, actual.Z);
+        Assert.True(await client.PumpUntilAsync(() => !client.World.Self.IsMoving(GameClient.Now), TimeSpan.FromSeconds(30)));
+        await Pump(client, 1700);
+        Assert.Equal(HighSeas, client.World.SceneId);
+        client.Interact(mark.Id);
         bool back = await client.PumpUntilAsync(() => client.World.SceneId == AthensOffshore && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(60));
         if (!back)
             lock (Context.World.Sync)
@@ -187,5 +220,72 @@ public sealed class SeaTransitionTests
         client.Interact(ashore.Id);
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensPort && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(90)),
             "a click on the Go ashore gate did not land at Athens Port");
+    }
+
+    /// <summary>Every offshore scene with a way ashore has a pier at its "MEN" dock door label, with main water in front.</summary>
+    [ClientInstallFact]
+    public void Every_offshore_scene_has_a_pier_at_its_dock_door()
+    {
+        var missing = new List<string>();
+        int piers = 0, labelled = 0;
+        foreach (int scene in OffshoreScenes(Context))
+        {
+            SceneLink? ashore = SceneLinks.Load(Context.Settings).InScene(scene)
+                .FirstOrDefault(link => !link.Sail && link.Radius > 0f && link.TargetScene > 0 && !Context.Data.Scenes.IsSea(link.TargetScene));
+            if (ashore == null) continue;
+            if (ClientSession.DockDoor(Context, scene) is not { } door) { missing.Add($"{scene}: no dock"); continue; }
+            piers++;
+            bool fromLabel = MathF.Abs(door.X - ashore.X) > 0.01f || MathF.Abs(door.Z - ashore.Z) > 0.01f;
+            if (fromLabel) labelled++;
+            NavGrid? grid = SceneNavigation.ForMovement(Context.Settings.ResourcePath, scene, atSea: true);
+            (float X, float Z)? water = grid is { IsWaterLevel: true } ? ClientSession.Afloat(grid, door.X, door.Z) : null;
+            float gap = water is { } w ? MathF.Sqrt((w.X - door.X) * (w.X - door.X) + (w.Z - door.Z) * (w.Z - door.Z)) : -1f;
+            _output.WriteLine($"{scene}: pier ({door.X:F1}, {door.Z:F1}) {(fromLabel ? "MEN label" : "Go ashore")}, water {gap:F1} away");
+            if (water == null || gap > 60f) missing.Add($"{scene}: no main water near the pier ({gap:F1})");
+        }
+        foreach (string line in missing) _output.WriteLine(line);
+        Assert.True(piers > 40, "too few offshore piers");
+        Assert.True(labelled > piers * 3 / 4, $"only {labelled} of {piers} piers found their MEN label");
+        Assert.Empty(missing);
+    }
+
+    [ClientInstallFact]
+    public async Task Athens_offshore_shows_the_leave_button_and_a_click_on_the_pier_puts_in_at_the_port()
+    {
+        using GameClient client = await JoinAsync("itseatrans3");
+        await ShipToAsync(client, AthensOffshore);
+        Assert.True(await client.PumpUntilAsync(() => Count(client, "CanLeaveGroup 1") > 0, Wait), "no Leave button offshore");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Entities.ContainsKey(ClientSession.DockObjectId), Wait), "no pier");
+        Assert.Equal(ClientSession.DockSelectState, client.World.Entities[ClientSession.DockObjectId].Int("SelectState"));
+
+        // attacked a moment ago: the button greys out and a click says why
+        await TeleportAsync(client, 310f, 320f);
+        lock (Context.World.Sync) Context.World.Sessions.First(s => s.Name == "Itseatrans3").MarkAttacked();
+        Assert.True(await client.PumpUntilAsync(() => Count(client, "CanLeaveGroup -1") > 0, Wait), "the Leave button is not disabled in combat");
+        client.Command("LeaveGroup");
+        await Pump(client, 800);
+        Assert.Equal(AthensOffshore, client.World.SceneId);
+        lock (Context.World.Sync) Context.World.Sessions.First(s => s.Name == "Itseatrans3").ResetSceneState();
+        Assert.True(await client.PumpUntilAsync(() => Count(client, "CanLeaveGroup 1") > 1, Wait), "the Leave button is not enabled again");
+
+        // the pier from open water: the ship sails there and lands at Athens Port
+        client.Interact(ClientSession.DockObjectId);
+        bool landed = await client.PumpUntilAsync(() => client.World.SceneId == AthensPort && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(90));
+        if (!landed)
+            lock (Context.World.Sync)
+            {
+                ClientSession s = Context.World.Sessions.First(x => x.Name == "Itseatrans3");
+                (float px, float pz) = s.Mover!.Now();
+                _output.WriteLine($"scene {s.Scene} at ({px:F1}, {pz:F1}), route end {s.RouteEnd}, pier {ClientSession.DockDoor(Context, AthensOffshore)}, attacked at {s.AttackedAt}");
+            }
+        Assert.True(landed, "a click on the pier did not land at Athens Port");
+        Assert.True(await client.PumpUntilAsync(() => Count(client, "CanLeaveGroup 0") > 0, Wait), "the Leave button is not hidden ashore");
+
+        // Leave from open water, away from every exit: straight to the high seas
+        await ShipToAsync(client, AthensOffshore);
+        await TeleportAsync(client, 310f, 320f);
+        client.Command("LeaveGroup");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == HighSeas && client.World.Self.MoveCount > 0, Wait), "Leave did not reach the high seas");
+        Assert.True(await client.PumpUntilAsync(() => Count(client, "CanLeaveGroup 0") > 0, Wait), "the Leave button is not hidden on the world map");
     }
 }

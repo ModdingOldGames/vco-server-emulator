@@ -15,7 +15,7 @@ namespace OpenVCO.Integration.Tests;
 /// (docs/bots.md "Friend-list bots stay online"). Each test runs its own server with a small population.
 /// </summary>
 [Collection("server")]
-public sealed class PartySummonTests
+public sealed partial class PartySummonTests
 {
     private readonly ITestOutputHelper _output;
 

@@ -47,7 +47,7 @@ public sealed partial class ClientSession
     /// (config World.ShipManoeuvres, GM /helm).</summary>
     public bool ShipManoeuvres
     {
-        get => _shipManoeuvres ?? WorldSettings.ShipManoeuvres;
+        get => !OnOcean && (_shipManoeuvres ?? WorldSettings.ShipManoeuvres);
         set => _shipManoeuvres = value;
     }
 
@@ -114,6 +114,10 @@ public sealed partial class ClientSession
             (float x, float z) = Mover.Now();
             legs.Add((x, z));
         }
+        // A click and a client-supplied path both arrive here after checking navigability.
+        // An empty route or a stop at the current position leaves the party searching.
+        if (_discoveryExpedition is { } party && legs.Any(leg => SeaDistance(leg.X, leg.Z, party.X, party.Z) > 0.001f))
+            RecallDiscoveryParty(SearchInterrupted);
         if (AtSea && ShipManoeuvres && StartManoeuvre(legs, automatic)) return;
         foreach ((float X, float Z) leg in legs.Skip(1)) _route.Enqueue(leg);
         MoveLeg(legs[0].X, legs[0].Z);
@@ -274,13 +278,12 @@ public sealed partial class ClientSession
         _chords.Clear();
     }
 
-    /// <summary>Handling of the own ship now: speed, rate of turn (x World.OceanTurnScale on the world map, where everything
-    /// is drawn at about 1/22 of the port scale), the way she has on.</summary>
+    /// <summary>Handling of the own ship during offshore manoeuvres.</summary>
     public ManeuverSettings ManoeuvreSettings()
         => new()
         {
             CruiseSpeed = ShipSpeed,
-            TurnRate = Math.Clamp((int)MathF.Round(ShipTurnRate * (OnOcean ? MathF.Max(1f, WorldSettings.OceanTurnScale) : 1f)), 30, 3600),
+            TurnRate = Math.Clamp(ShipTurnRate, 30, 3600),
             StartSpeed = Mover?.SpeedNow ?? 0f,
             StartTurn = Mover is { Manoeuvring: true } m && m.HeadingNow() != m.Heading ? m.Turn : 0,
             AccelerationSeconds = WorldSettings.ShipAccelerationSeconds,
@@ -549,8 +552,7 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// Reach of a walk-in link for a ship in the link's sea scene: the radius, widened like LinkReach when the centre lies on
-    /// land. Used by the once-a-second sea exit check (InSeaExit) and by moves alike, so a ship stopped at the coast in front
-    /// of an ocean port mark always enters the port.
+    /// land. Used by the offshore exit check so the prompt can open while the ship is still afloat.
     /// </summary>
     public static float SeaExitReach(ServerContext context, SceneLink link)
     {

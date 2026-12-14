@@ -264,12 +264,15 @@ public sealed class TakeUpCommand : ITextCommand
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
+    public IEnumerable<string> Names => ["VoyageLog", "Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
 
     public bool Execute(ClientSession session, string[] words)
     {
         switch (words[0])
         {
+            case "VoyageLog":
+                session.VoyageLog(words);
+                return true;
             case "Gather":
                 if (!session.TryGather()) session.SystemMessage("There is nothing to gather here. Look for a mining, timber-felling or agricultural district.");
                 return true;
@@ -412,6 +415,15 @@ public sealed class SlashCommands
                 (float x, float z) = session.Mover!.Now();
                 session.SystemMessage($"scene {session.Scene} at {x:F1}, {z:F1}");
                 break;
+            case "/vocation":
+            {
+                // "/vocation" shows it, "/vocation 30" sets the level, "/vocation exp 5000" grants experience (as a quest does)
+                if (words.Length == 3 && words[1] == "exp" && long.TryParse(words[2], out long vocationExperience)) session.GainVocationExperience(vocationExperience);
+                else if (words.Length == 2 && int.TryParse(words[1], out int vocationLevel)) session.SetVocationLevel(vocationLevel);
+                (int level, long into, long next) = session.Context.Data.Rules.Vocation.Progress(session.VocationExperience);
+                session.SystemMessage($"Vocation level {level}: {into}/{next} EXP ({session.VocationExperience} in all).");
+                break;
+            }
             case "/exp" when words.Length == 2 && int.TryParse(words[1], out int fightExperience) && fightExperience > 0:
             {
                 // AUDIT 60: "/exp 60" printed the help. One number goes to the skill of the weapon in hand.

@@ -136,7 +136,7 @@ public sealed partial class ClientSession
             SystemMessage("This place is planted.", SystemMessageKind.Prompt);
             return true;
         }
-        _nextGatherAt = now + rules.CooldownMilliseconds;
+        _nextGatherAt = now + rules.Interval(PlantingSkill);
         StopAutoGather();
         SetSp(Sp - SowSpCost);
         PlayAction(Context.Data.Actions.IndexOf(SowActionCode) is >= 0 and int sow ? sow : 0, "(sow)");

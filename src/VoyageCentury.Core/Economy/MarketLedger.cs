@@ -152,7 +152,17 @@ public sealed class MarketLedger
             Log.Error("Market", $"Load failed: {exception.Message}");
         }
         if (!Equals(_store.Items.Comparer, StringComparer.Ordinal)) _store.Items = new(_store.Items, StringComparer.Ordinal);
+        // trade goods have no player market (older ledgers recorded port trades of them)
+        foreach (string goods in _store.Items.Keys.Where(TradeGood).ToList()) _store.Items.Remove(goods);
+        _store.Trades.RemoveAll(trade => TradeGood(trade.Item));
+        _store.ExtraDemand = _store.ExtraDemand.Where(pair => !TradeGood(pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
     }
+
+    /// <summary>
+    /// Trade goods (item type 14, SeaPackets.ItemTypeGoods: the cargo bought from port traders) cannot change hands between
+    /// players, so the market leaves them out: no trades recorded, no offers, no search suggestions, no price line in tips.
+    /// </summary>
+    public static bool TradeGood(string item) => ItemCatalog.Number(item, "ItemType") == SeaPackets.ItemTypeGoods;
 
     public static MarketLedger Of(ServerContext context) => All.GetValue(context, key => new MarketLedger(key));
 
@@ -182,7 +192,7 @@ public sealed class MarketLedger
     /// </summary>
     public MarketTrade? Record(string kind, string item, int amount, long unit, int scene, string seller, string buyer, long at = 0, ItemStack? copy = null)
     {
-        if (amount <= 0 || unit <= 0 || item.Length == 0) return null;
+        if (amount <= 0 || unit <= 0 || item.Length == 0 || TradeGood(item)) return null;
         long now = at > 0 ? at : Clock();
         long paid = 0;
         string quality = "";
@@ -351,6 +361,7 @@ public sealed class MarketLedger
         items.UnionWith(recent.Keys);
         items.UnionWith(_store.ExtraDemand.Keys);
         if (Participants != null) items.UnionWith(Participants.Interests());
+        items.RemoveWhere(TradeGood);
         items.UnionWith(_store.Items.Where(p => Math.Abs(p.Value.Price - Pricing.Reference(p.Key)) > 0.5 || p.Value.Demand > 0).Select(p => p.Key));
         foreach (string item in items)
             Update(item, now, byItem.GetValueOrDefault(item) ?? [], recent.GetValueOrDefault(item) ?? []);
@@ -403,7 +414,7 @@ public sealed class MarketLedger
         }
     }
 
-    /// <summary>The market price kept between the NPC buy-back floor and, for shop articles, the premium cap.</summary>
+    /// <summary>The market price kept between the NPC buy-back floor and, for shop articles and gatherables, the cap.</summary>
     private double Lawful(string item, double price)
     {
         long cap = Pricing.Cap(item);
@@ -418,7 +429,7 @@ public sealed class MarketLedger
     /// </summary>
     public long BotAsk(string item, TraderKind kind, double roll, bool needsSilver, long ageSeconds = 0, ItemStack? copy = null)
     {
-        long ask = MarketPriceRules.Ask(PriceOf(item), kind, roll, needsSilver, ageSeconds, Pricing.NpcBuyBack(item), Pricing.NpcSell(item));
+        long ask = Pricing.ClampAsk(item, MarketPriceRules.Ask(PriceOf(item), kind, roll, needsSilver, ageSeconds, Pricing.NpcBuyBack(item), Pricing.NpcSell(item)));
         return ItemQuality.Distinct(copy) ? MarketPriceRules.WithQuality(ask, QualityFactor(copy!), Pricing.NpcBuyBack(item)) : ask;
     }
 
@@ -426,7 +437,7 @@ public sealed class MarketLedger
     /// copy's value factor.</summary>
     public long BotBid(string item, TraderKind kind, ItemStack? copy = null)
     {
-        long bid = MarketPriceRules.Bid(PriceOf(item), kind, Pricing.NpcSell(item));
+        long bid = Math.Min(MarketPriceRules.Bid(PriceOf(item), kind, Pricing.NpcSell(item)), Pricing.Cap(item));
         return ItemQuality.Distinct(copy) ? MarketPriceRules.WithQuality(bid, QualityFactor(copy!), 1) : bid;
     }
 
@@ -556,7 +567,7 @@ public sealed class MarketLedger
             string name = Data.NameOf(key);
             if (name == key || name.Length == 0 || name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0) continue;
             string type = ItemCatalog.Text(key, "GoodsType");
-            if (type is "Logbook" or "Task") continue;
+            if (type is "Logbook" or "Task" || TradeGood(key)) continue;
             if (!seen.Add(name)) continue;
             int rank = (name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 4) + (offered.Contains(key) || _store.Items.ContainsKey(key) ? 0 : 2);
             found.Add((key, name, rank));

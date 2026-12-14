@@ -15,6 +15,15 @@ public sealed class DiscoveryDefinition
     public int Grade { get; set; } = 1;
     /// <summary>Item handed over on discovery: the "... Discovery Logbook" of the namelist, else the discovery's own key.</summary>
     public string Item { get; set; } = "";
+    public string? PreviousItem { get; set; }
+    public string Route { get; set; } = "";
+    public int Silver { get; set; }
+    public int Reputation { get; set; }
+    public string PriceSource { get; set; } = "";
+    public bool PilotTier { get; set; }
+    public bool AtSea => Route is "sea" or "shell" or "";
+    public bool Accessible(int grade, bool pilot) =>
+        PilotTier ? pilot : Grade <= grade;
     public int Scene { get; set; }
     public float X { get; set; }
     public float Z { get; set; }
@@ -36,17 +45,38 @@ public sealed class DiscoveryBook
     private DiscoveryBook(List<DiscoveryDefinition> spots)
     {
         Spots = spots;
+        Cities = spots.Where(d => d.Route == "city").ToDictionary(d => d.Name, StringComparer.OrdinalIgnoreCase);
         ById = spots.ToDictionary(spot => spot.Id);
-        ByScene = spots.ToLookup(spot => spot.Scene);
+        LandSites = spots.Where(d => d.Route == "land" && d.Category != "animal").ToLookup(d => d.Scene);
+        ByScene = spots.Where(d => d.AtSea).ToLookup(spot => spot.Scene);
+        Proofs = spots.SelectMany(d => new[] { (Key: d.Item, Finding: d), (Key: d.PreviousItem, Finding: d) })
+            .Where(p => !string.IsNullOrEmpty(p.Key)).OrderBy(p => p.Key == p.Finding.Item ? 0 : 1)
+            .ToLookup(p => p.Key!, p => p.Finding);
         Items = spots.Where(spot => spot.Item.Length > 0).GroupBy(spot => spot.Item).ToDictionary(group => group.Key, group => group.Max(spot => spot.Grade));
-        Creatures = spots.Where(spot => spot.Category == "animal").GroupBy(spot => spot.Name, StringComparer.OrdinalIgnoreCase)
+        var creatures = spots.Where(spot => spot.Category == "animal" && spot.Route is "land" or "").GroupBy(spot => spot.Name, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.OrderBy(spot => spot.Id).First(), StringComparer.OrdinalIgnoreCase);
+        foreach (var (spawn, name) in new (string, string)[]
+        {
+            ("Bull Frog", "Bullfrog"), ("Bewitched Mummy", "Bewitch Mummy"), ("Frenzied Bear", "Frenzied Bears"),
+            ("Armoured Sea Serpent", "Armored Sea Serpent"), ("Great Sea Serpent", "Giant sea Serpent"),
+            ("Siren", "Syren"), ("Siren Queen", "Syren Queen"), ("Animated Buddha Guard", "Animated Buddhism Guard")
+        })
+            if (creatures.TryGetValue(name, out var d)) creatures[spawn] = d;
+        Creatures = creatures;
     }
 
+    public ILookup<string, DiscoveryDefinition> Proofs { get; }
+    public IReadOnlyDictionary<string, DiscoveryDefinition> Cities { get; }
     public IReadOnlyList<DiscoveryDefinition> Spots { get; }
+
+    // A previous release used catalogue names as proofs. Resolve aliases against known,
+    // pending discoveries only. Never let a shared key authenticate multiple finds at once.
+    public DiscoveryDefinition? Pending(string key, ISet<int> found, ISet<int> authenticated) =>
+        Proofs[key].FirstOrDefault(d => found.Contains(d.Id) && !authenticated.Contains(d.Id));
 
     public IReadOnlyDictionary<int, DiscoveryDefinition> ById { get; }
 
+    public ILookup<int, DiscoveryDefinition> LandSites { get; }
     public ILookup<int, DiscoveryDefinition> ByScene { get; }
 
     /// <summary>Discovery items (logbooks, shells...) and the grade they are worth at an identifier.</summary>
@@ -57,17 +87,40 @@ public sealed class DiscoveryBook
 
     // The rules of exploring and authenticating (ClientSession.Discovery), shared with the population bots.
 
-    /// <summary>The sailors' chance (percent) to bring back a discovery of this grade: 40 + 3 a sailor + 2 a Navigation level - 5
-    /// a grade above the first, 10-95 [server rule].</summary>
-    public static int ExploreChancePercent(int sailors, int navigation, int grade)
-        => Math.Max(10, Math.Min(95, 40 + sailors * 3 + 2 * navigation - 5 * (grade - 1)));
+    // 0.70 handbook EB030210 and the 2008 sfvc guide. The catalogue stores whole grades.
+    private static readonly int[] ManoeuvrabilityByGrade = [0, 0, 11, 24, 31, 41, 51, 61, 71, 81, 91];
+
+    // SFVC describes a smaller hull at grades six and seven as forfeiting ship XP.
+    public static bool CanSurvey(DiscoveryDefinition d, int grade, bool pilot, int telescope, int move) =>
+        d.Accessible(grade, pilot) || (d.Grade is 6 or 7 && telescope >= d.Grade - 1 && move >= RequiredManoeuvrability(d.Grade));
+
+    public static int HighestGrade(int telescope, int shipTier, int manoeuvrability)
+    {
+        int grade = Math.Clamp(telescope + 1, 1, 10);
+        while (grade > 1 && (shipTier < RequiredShipTier(grade) || manoeuvrability < RequiredManoeuvrability(grade)))
+            grade--;
+        return grade;
+    }
+
+    // 17173 field notes, 2008 (v6 rules rows 22–26). Counts discoveries, not a second payment.
+    public bool CanRefitRaider(ShipDefinition target, IEnumerable<int> found) =>
+        target.Tier != 11 || target.Kind != 2 || found.Count(id =>
+            ById.TryGetValue(id, out var d) && d.Route == "sea" && d.Grade == 10) >= 100;
+
+    public static int RequiredShipTier(int grade) => Math.Min(grade, 9);
+
+    public static int RequiredManoeuvrability(int grade) => ManoeuvrabilityByGrade[Math.Min(grade, 10)];
+
 
     /// <summary>Navigation experience for a discovery: 200 x grade^2 [server rule].</summary>
     public static long DiscoveryExperience(int grade) => 200L * grade * grade;
 
-    /// <summary>An identifier pays a discovery record: about 1,000 silver for a low grade, over 10,000 for a high one
-    /// (vc.woniu.com 2008, research-070 woniu/rules_found.csv row 22, medium) - 1,000 per grade [fitted]; reputation 5 x grade^2 [server].</summary>
-    public static (int Silver, int Reputation) AuthenticationWorth(int grade) => (1000 * grade, 5 * grade * grade);
+    // 52PK 2004 describes a separate Move gain. Estimate 25% of the discovery award.
+    public static long AppraisalExperience(int grade) => DiscoveryExperience(grade) / 4;
+
+    // Only the beta 1.21 catalogue lacks per-finding prices. Keep its old estimate.
+    public static (int Silver, int Reputation) AuthenticationWorth(DiscoveryDefinition finding) =>
+        finding.Silver > 0 ? (finding.Silver, finding.Reputation) : (1348 * finding.Grade, 89 * finding.Grade);
 
     private sealed class GeneratedFile
     {

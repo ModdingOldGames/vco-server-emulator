@@ -59,7 +59,7 @@ public static class ItemQuality
 
     /// <summary>The copy differs from a plain new one (a crafted bonus or wear).</summary>
     public static bool Distinct(ItemStack? copy)
-        => copy != null && (copy.Bonus is { Count: > 0 } && copy.Bonus.Values.Any(v => v != 0) || copy.Wear > 0 || copy.MaxLoss > 0);
+        => copy != null && (copy.Bonus is { Count: > 0 } && copy.Bonus.Values.Any(v => v != 0) || copy.Wear > 0 || copy.MaxLoss > 0 || copy.Pet != null);
 
     /// <summary>Value factor of the bonus alone (1 = none): the product of ((stat + bonus) / stat) ^ exponent, uncapped.</summary>
     public static double BonusFactor(string item, IReadOnlyDictionary<string, int>? bonus)

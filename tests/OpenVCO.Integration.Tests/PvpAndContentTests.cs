@@ -244,7 +244,7 @@ public sealed class PvpAndContentTests
     {
         using GameClient explorer = await JoinAsync("itexplorer");
         DiscoveryBook book = DiscoveryBook.For(_fixture.Server!.Settings);
-        DiscoveryDefinition spot = book.Spots.Where(s => s.Grade == 1 && s.Scene / 1000 == 1000).OrderBy(s => s.Id).First();
+        DiscoveryDefinition spot = book.ById[5000001];
         await GoAsync(explorer, spot.Scene, ship: true);
         await TeleportAsync(explorer, spot.X, spot.Z);
         DateTime deadline = DateTime.UtcNow.AddSeconds(60);
@@ -306,14 +306,18 @@ public sealed class PvpAndContentTests
         OnServer(_ =>
         {
             ClientSession session = Session("Itevents");
-            session.Character.Pet = new PetRecord { Out = true, Gorge = 10, Fealty = 40 };
+            PetRecord fox = session.GivePet("IDName_Pet0030")!;
+            session.SummonPet(fox);
+            fox.Gorge = 10;
+            fox.Fealty = 40;
             return session.GiveItem(meat, 2);
         });
         player.Command("PetCmd Pet_Feed");
         await Pump(player, 800);
-        Assert.True(OnServer(_ => Session("Itevents").Character.Pet!.Gorge) > 10, "the pet did not eat");
-        player.Command("PetSkill 1");
-        Assert.True(await HearAsync(player, "no special skills"));
+        // meat is food for the carnivores, +1 satiation a portion [IGG 2008]
+        Assert.Equal(12, OnServer(_ => Session("Itevents").ActivePet!.Gorge));
+        player.Command("PetSkill 1*Pet_A");
+        Assert.True(await HearAsync(player, "has not learned"));
     }
 
     [ClientInstallFact]

@@ -232,12 +232,12 @@ public sealed partial class SeaWorld
 
     public static long Now => Environment.TickCount64;
 
-    public IEnumerable<SeaNpcState> InScene(int scene) => _ships.Values.Where(ship => ship.Definition.Scene == scene);
+    public IEnumerable<SeaNpcState> InScene(int scene, int copy = 0) => _ships.Values.Where(ship => ship.Definition.Scene == scene && ship.Definition.Copy == copy);
 
     public IEnumerable<SeaNpcState> All => _ships.Values;
 
-    public SeaNpcState? Find(int objectId, int scene)
-        => _ships.TryGetValue(objectId, out SeaNpcState? ship) && ship.Definition.Scene == scene ? ship : null;
+    public SeaNpcState? Find(int objectId, int scene, int copy = 0)
+        => _ships.TryGetValue(objectId, out SeaNpcState? ship) && ship.Definition.Scene == scene && ship.Definition.Copy == copy ? ship : null;
 
     public CannonDefinition CannonOf(SeaNpcDefinition definition) => Data.FindCannon(definition.Cannon) ?? Data.DefaultCannon;
 
@@ -278,8 +278,14 @@ public sealed partial class SeaWorld
 
     public bool IsSeaNpc(int objectId) => _ships.ContainsKey(objectId);
 
-    public IEnumerable<ClientSession> Sailors(int scene)
-        => _context.World.Sessions.Where(session => session.Scene == scene && session.InWorld && session.AtSea).ToList();
+    /// <summary>Players at sea in a scene and copy (sea battlefields run in copies of their host scene; 0 = the scene itself).</summary>
+    public IEnumerable<ClientSession> Sailors(int scene, int copy)
+        => _context.World.Sessions.Where(session => session.Scene == scene && session.Copy == copy && session.InWorld && session.AtSea).ToList();
+
+    public IEnumerable<ClientSession> Sailors(SeaNpcDefinition ship) => Sailors(ship.Scene, ship.Copy);
+
+    /// <summary>Players at sea in a scene outside its copies.</summary>
+    public IEnumerable<ClientSession> Sailors(int scene) => Sailors(scene, 0);
 
     /// <summary>The boss cannons of seacombat.json join seanpcs.json's list once (the list is shared by every server).</summary>
     private void AddBossCannons()
@@ -362,7 +368,7 @@ public sealed partial class SeaWorld
         KeepAfloat(_context, definition);
         var ship = new SeaNpcState(definition);
         _ships[definition.Id] = ship;
-        foreach (ClientSession session in Sailors(definition.Scene)) session.SendSeaNpc(ship);
+        foreach (ClientSession session in Sailors(definition)) session.SendSeaNpc(ship);
         EnsureTicking();
         return ship;
     }
@@ -373,7 +379,7 @@ public sealed partial class SeaWorld
         if (!_ships.Remove(id, out SeaNpcState? ship)) return;
         ship.Gone = true;
         ship.Target = null;
-        foreach (ClientSession session in Sailors(ship.Definition.Scene))
+        foreach (ClientSession session in Sailors(ship.Definition))
             session.Send(ScenePackets.RemoveObject(id), $"({ship.Definition.Name} leaves)");
         if (ship.Definition.OriginId != 0) ReleaseOrigin(ship.Definition, sunk: false);
     }
@@ -394,7 +400,7 @@ public sealed partial class SeaWorld
             ["RatioShipHP"] = 0,
             ["RatioHP"] = 0,
         }));
-        foreach (ClientSession session in Sailors(definition.Scene))
+        foreach (ClientSession session in Sailors(definition))
         {
             session.Send(stop, $"({definition.Name} stops)");
             session.Send(sinking, $"({definition.Name} sinks)");
@@ -404,18 +410,20 @@ public sealed partial class SeaWorld
         {
             if (!ship.Dead) return; // restored meanwhile (instance reset)
             ship.Gone = true;
-            foreach (ClientSession session in Sailors(definition.Scene))
+            foreach (ClientSession session in Sailors(definition))
                 session.Send(ScenePackets.RemoveObject(definition.Id), $"({definition.Name} gone)");
             if (definition.Transient && _ships.TryGetValue(definition.Id, out SeaNpcState? current) && current == ship) _ships.Remove(definition.Id);
         });
         if (definition.OriginId != 0) ReleaseOrigin(definition, sunk: true);
         if (definition.RespawnSeconds <= 0 || definition.Transient) return;
-        Later(Math.Max(Data.Rules.SinkSeconds + 2, definition.RespawnSeconds), () =>
+        // drawn between RespawnSeconds and RespawnMaxSeconds when a range is given (battlefield pirates)
+        int respawn = definition.RespawnMaxSeconds > definition.RespawnSeconds ? Random.Next(definition.RespawnSeconds, definition.RespawnMaxSeconds + 1) : definition.RespawnSeconds;
+        Later(Math.Max(Data.Rules.SinkSeconds + 2, respawn), () =>
         {
             // A spawned ship removed meanwhile (siege over) does not come back.
             if (!_ships.TryGetValue(definition.Id, out SeaNpcState? current) || current != ship) return;
             Restore(ship);
-            foreach (ClientSession session in Sailors(definition.Scene)) session.SendSeaNpc(ship);
+            foreach (ClientSession session in Sailors(definition)) session.SendSeaNpc(ship);
             Log.Debug("Sea", $"{definition.Name} returned");
         });
     }
@@ -442,10 +450,14 @@ public sealed partial class SeaWorld
         long now = Now;
         _tick++;
         var sailors = _context.World.Sessions.Where(session => session.InWorld && session.AtSea).ToList();
-        var byScene = sailors.GroupBy(session => session.Scene).ToDictionary(group => group.Key, group => group.ToList());
+        var byScene = sailors.Where(session => session.Copy == 0).GroupBy(session => session.Scene).ToDictionary(group => group.Key, group => group.ToList());
+        // AI targets: by scene and copy (a battlefield copy sees only its own captains)
+        var bySea = sailors.GroupBy(session => (session.Scene, session.Copy)).ToDictionary(group => group.Key, group => group.ToList());
         // Instance entry first: "You enter X" must come before any shot of its ships (it used to run every 5 s after the AI,
         // so the entry line could follow the sinking).
         TickInstances(byScene, now);
+        TickBattlefields(sailors, now);
+        TickTraffic(byScene, now);
         if (_tick % 10 == 0)
         {
             foreach (ClientSession session in _context.World.Sessions.Where(s => s.InWorld).ToList()) session.SeaUpkeep();
@@ -461,14 +473,15 @@ public sealed partial class SeaWorld
                 continue;
             }
             if (!_context.Settings.SeaCombat.Ai) continue;
-            byScene.TryGetValue(ship.Definition.Scene, out List<ClientSession>? here);
+            bySea.TryGetValue((ship.Definition.Scene, ship.Definition.Copy), out List<ClientSession>? here);
             // Nobody to see or fight it: a ship waits where it is (a transient one still times out).
             if (here == null && !ship.Definition.Transient) continue;
             if (ship.Definition.Instance.Length > 0) EnsureAfloat(ship.Definition.Scene);
             if (ship.Engaged) continue;
             AiTick(ship, here ?? [], now);
         }
-        TickEncounters(sailors, now);
+        // random encounters only outside copies (a battlefield copy has its own endless pirates)
+        TickEncounters(sailors.Where(session => session.Copy == 0).ToList(), now);
         TickWeapons(byScene, now);
     }
 
@@ -477,7 +490,7 @@ public sealed partial class SeaWorld
     {
         if (ship.Target == null) return;
         ClientSession target = ship.Target;
-        if (now > ship.AggroUntil || !target.InWorld || !target.AtSea || target.Scene != ship.Definition.Scene || target.SeaSunk)
+        if (now > ship.AggroUntil || !target.InWorld || !target.AtSea || target.Scene != ship.Definition.Scene || target.Copy != ship.Definition.Copy || target.SeaSunk)
         {
             ship.Target = null;
             return;

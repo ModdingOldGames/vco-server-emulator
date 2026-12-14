@@ -101,7 +101,9 @@ public sealed partial class ClientSession
         Sea.EnsureAfloat(Scene);
         Sea.EnsureWorldSpawns(Scene);
         Sea.EnsureDrifters(Scene);
-        foreach (SeaNpcState ship in Sea.InScene(Scene))
+        Sea.SendBattlefieldMarks(this);
+        SendWorldPortMarks();
+        foreach (SeaNpcState ship in Sea.InScene(Scene, Copy))
         {
             if (!ship.Gone) SendSeaNpc(ship);
         }
@@ -168,7 +170,9 @@ public sealed partial class ClientSession
     public bool OnSeaObjectClicked(int objectId)
     {
         if (!AtSea || Mover == null) return false;
-        SeaNpcState? ship = Sea.Find(objectId, Scene);
+        // a world-map port beacon: put in at the dock directly (ClientSession.WorldPorts)
+        if (OnWorldPortBeaconClicked(objectId)) return true;
+        SeaNpcState? ship = Sea.Find(objectId, Scene, Copy);
         if (ship == null) return false;
         // The selection event with its function list: Force Attack (6) enables the At Sea icon and the Ctrl crosshair.
         bool mayAttack = !ship.Dead && !ship.Gone && SiegeDirectory.Of(Context).MayAttack(this, ship, out _);
@@ -178,6 +182,8 @@ public sealed partial class ClientSession
             // World-map ships are fought offshore (SeaWorld.Ocean).
             (float mx, float mz) = Mover.Now();
             if (ship.Dead || ship.Gone) return true;
+            // a drifter is broken up where it floats, not fought offshore (ClientSession.WorldPorts)
+            if (OnWorldDrifterClicked(ship)) return true;
             if (SeaDistance(mx, mz, ship.X, ship.Z) > Sea.Combat.OceanAggroRadius * 3f) SeaNotice($"The {ship.Definition.Name} is too far away to engage.");
             else Sea.Engage(ship, this);
             return true;
@@ -224,7 +230,7 @@ public sealed partial class ClientSession
             SystemMessage("Close automatically fire", SystemMessageKind.Prompt);
             return;
         }
-        if (_selectionSent == 0 || Sea.Find(_selectionSent, Scene) == null)
+        if (_selectionSent == 0 || Sea.Find(_selectionSent, Scene, Copy) == null)
         {
             SystemMessage("Please select an object first.", SystemMessageKind.Prompt);
             return;
@@ -245,7 +251,7 @@ public sealed partial class ClientSession
     public void TickSeaAutoFire()
     {
         if (_seaAutoFire == 0) return;
-        if (!InWorld || !AtSea || SeaSunk || Mover == null || Sea.Find(_seaAutoFire, Scene) is not { Dead: false, Gone: false } ship)
+        if (!InWorld || !AtSea || SeaSunk || Mover == null || Sea.Find(_seaAutoFire, Scene, Copy) is not { Dead: false, Gone: false } ship)
         {
             _seaAutoFire = 0;
             return;
@@ -395,7 +401,7 @@ public sealed partial class ClientSession
 
         Sea.Later(Sea.FlightSeconds(cannon, distance), () =>
         {
-            if (!InWorld || !AtSea || SeaSunk || Scene != definition.Scene) return;
+            if (!InWorld || !AtSea || SeaSunk || Scene != definition.Scene || Copy != definition.Copy) return;
             string text = hits > 0 ? $"-{hull}" : "Miss";
             float fraction = SeaPackets.HitChance(hits, balls);
             Send(SeaPackets.Volley(ProtocolConstants.SelfObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ, text), "(volley lands)");
@@ -501,7 +507,7 @@ public sealed partial class ClientSession
         byte[] volley = SeaPackets.Volley(definition.Id, ammunition.ShellType, balls, SeaPackets.HitChance(hits, balls), fromX, fromZ,
             hits > 0 ? $"-{damage.Hull}" : "Miss", 0xffff00);
         byte[] plain = SeaPackets.Volley(definition.Id, ammunition.ShellType, balls, SeaPackets.HitChance(hits, balls), fromX, fromZ);
-        List<ClientSession> watchers = Sea.Sailors(definition.Scene).ToList();
+        List<ClientSession> watchers = Sea.Sailors(definition).ToList();
         // the number for the firing captain; the other ships see the balls land
         foreach (ClientSession session in watchers) session.Send(session == this ? volley : plain, "(broadside lands)");
         if (hits <= 0) return;
@@ -521,7 +527,9 @@ public sealed partial class ClientSession
         if (ship.Dead) return;
         if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out _)) return;
         SeaNpcDefinition definition = ship.Definition;
-        watchers ??= Sea.Sailors(definition.Scene).ToList();
+        watchers ??= Sea.Sailors(definition).ToList();
+        // every attack on a nation's ship costs amity (and on a city fleet notoriety): ClientSession.SeaTraffic
+        if (InWorld && SeaWorld.IsTraffic(definition) && (hull > 0 || sail > 0 || sailors > 0)) OnTrafficAttacked(ship);
         int counted = Math.Min(hull, Math.Max(0, ship.Hull)) + Math.Min(sail, Math.Max(0, ship.Sail));
         bool drifter = SeaWorld.IsDrifter(definition);
         // wreckage teaches no sea battle
@@ -552,12 +560,16 @@ public sealed partial class ClientSession
         SiegeDirectory.Of(Context).OnShipSunk(this, ship);
         if (!InWorld) return;
         Character.ShipsSunk++;
-        SetMoney(Money + definition.Gold);
-        SystemMessage($"You sank the {definition.Name} and salvaged {definition.Gold} silver coins.");
+        var party = PartyRecipients();
+        var recipient = RewardRecipient(party);
+        recipient.SetMoney(recipient.Money + definition.Gold);
+        recipient.SystemMessage($"You sank the {definition.Name} and salvaged {definition.Gold} silver coins.");
         SeaEvent(definition.Id, "Sank", definition.Gold, definition.Rank, definition.Level);
         GainReputation(definition.Reputation > 0 ? definition.Reputation : Rule.Economy.PirateReputationPerLevel * definition.Level);
-        OnSeaNpcSunk(definition.Name);
-        GrantSeaSpoils(ship);
+        foreach (var mate in party) mate.OnSeaNpcSunk(definition.Name);
+        GrantSeaSpoils(ship, recipient, party);
+        if (recipient != this) recipient.Save();
+        if (SeaWorld.IsTraffic(definition)) OnTrafficSunk(ship);
         Save();
         Log.Info(Tag, $"{Name} sank {definition.Name}");
     }

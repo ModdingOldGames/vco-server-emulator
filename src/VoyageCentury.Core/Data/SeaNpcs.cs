@@ -5,8 +5,13 @@ namespace VoyageCentury.Core.Data;
 
 public sealed class SeaNpcDefinition
 {
+    public const int PearlWhiteSailCloth = 2920001;
+    public const int PirateBlackSailCloth = 2920003;
+
     public int Id { get; set; }
     public int Scene { get; set; }
+    /// <summary>Copy of the scene the ship sails in (sea battlefields run as copies of a host scene, SeaWorld.Battlefields); 0 = the scene itself.</summary>
+    public int Copy { get; set; }
     public int Model { get; set; } = 2011001;
     public string Name { get; set; } = "Pirate";
     public int Level { get; set; } = 1;
@@ -22,7 +27,7 @@ public sealed class SeaNpcDefinition
     public int Gold { get; set; } = 100;
     public int Reputation { get; set; }
     public int RespawnSeconds { get; set; } = 60;
-    public int SailCloth { get; set; } = 2900000;
+    public int SailCloth { get; set; } = PearlWhiteSailCloth;
     public float X { get; set; }
     public float Z { get; set; }
     public int Heading { get; set; }
@@ -67,6 +72,26 @@ public sealed class SeaNpcDefinition
     public int OriginId { get; set; }
     /// <summary>World-map ship respawn drawn between RespawnSeconds and this.</summary>
     public int RespawnMaxSeconds { get; set; }
+
+    // ---- ambient traffic on the world maps (SeaWorld.Traffic, seacombat.json Traffic)
+
+    /// <summary>Traffic class key ("" = not traffic).</summary>
+    public string Traffic { get; set; } = "";
+    /// <summary>Trade, Convoy, Patrol, Escort or Smuggler.</summary>
+    public string TrafficRole { get; set; } = "";
+    /// <summary>The nation (or pirate faction) whose ship it is: attacking it costs amity with it.</summary>
+    public string Nation { get; set; } = "";
+    /// <summary>The NPC's importance (zt2-1): amity per attack, reputation and enemy amity per kill.</summary>
+    public int Importance { get; set; }
+    /// <summary>A city fleet ship (patrol, frigate): attacking it earns notoriety.</summary>
+    public bool CityFleet { get; set; }
+    /// <summary>Goes for captains with notoriety or negative amity with its nation.</summary>
+    public bool TrafficHostile { get; set; }
+    /// <summary>Trade goods in the hold (item keys) and how many a sinking yields at most.</summary>
+    public List<string> CargoGoods { get; set; } = [];
+    public int CargoAmount { get; set; }
+    /// <summary>Where the ship is bound (port name) for messages and tests.</summary>
+    public string Destination { get; set; } = "";
 
     public SeaNpcDefinition Clone() => (SeaNpcDefinition)MemberwiseClone();
 

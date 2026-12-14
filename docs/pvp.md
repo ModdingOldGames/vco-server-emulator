@@ -41,7 +41,11 @@ Sources:
   the namelist names country prisons that have no scene) **[2007]** "notorious … attacked by NPC and put into prison".
 * Term = `PrisonMinutesPerMurder` × murders² minutes, murders = notoriety − 1 (Red 2 = one murder; a Pink name gets the
   base 120) **[2007]** "at least two hours … squared", research 6.1 "2h × murders²".
-  The amity factor the FAQ mentions is not modelled.
+  The amity factor the FAQ mentions is not modelled in the term.
+* **Nation amity** (`CharacterRecord.NationAmity`, docs/sea-combat.md 4d): attacking a nation's ships at sea lowers amity
+  with that nation; with negative amity and no notoriety, entering a guarded scene of that nation's port gets the captain
+  arrested the same way (base term), and the nation is friendly again (amity 0) **[2007]** woniu xszd_7 / hhcs_10.
+  Attacking a patrol or frigate (a city fleet) earns notoriety like PK (0.70 Suspend.ini Other_000010503).
 * While imprisoned links, sailing and GoHome are refused ("The iron door is locked"); when the term ends the guard lets
   the prisoner out into Athens City. `/release` is the GM pardon. Nobody walks into the prison: no scene link leads
   there (only the guards do), its Iron Door only leads out.
@@ -116,10 +120,9 @@ last `DuelSeconds` (180), are forfeited beyond `DuelLeash` (60 units) and end wh
 
 ## Pets
 
-The client has pet properties (gorge, health, appetency, fealty, level, experience) but **no pet skill table**, so
-`PetSkill` answers that pets have no special skills. Server rules: an outside pet gets hungry every minute; a starving pet
-loses loyalty and health; `PetCmd Pet_Feed` feeds it meat or fish; a loyal (fealty ≥ 50), fed pet joins its owner's
-fights (25 % per swing); below fealty 30 it ignores attack orders. Pets gain experience from their owner's kills.
+Rebuilt after the 0.70 client and the pet research: see docs/pets.md (taming, care, skills, equipment, sources). In PvP a
+pet attacks a player only where its owner may (`MayAttackPlayer`, [estimate]); monsters can target and kill pets; pets
+stay ashore.
 
 ## Guild wars and port sieges
 

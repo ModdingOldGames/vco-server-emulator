@@ -309,7 +309,7 @@ public sealed partial class ClientSession
         // parcels and warehouse withdrawals of gear: one article per slot, equipment tab first (ReceiveGear)
         if (Unstackable(item.Name)) return ReceiveGear(item.Name, item.Photo, item.Amount, note, item);
         Dictionary<int, ItemStack> slots = MailBagOf(view)!;
-        if (view == ViewId.BagItems)
+        if (view == ViewId.BagItems && item.Pet == null)
         {
             foreach ((int used, ItemStack stack) in slots)
             {

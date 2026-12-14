@@ -70,6 +70,7 @@ public sealed class BossBalanceTests
     {
         foreach (string skill in new[] { "SKILL_HAND", weapon, "SKILL_LEECHCRAFT", "SKILL_NAVIGATE", "SKILL_SEABATTLE" })
             Research070Helpers.SetSkill(Context, s, skill, 120);
+        Research070Helpers.SetVocation(Context, s, 120);
         s.SelectWork(route);
         s.Character.Bags ??= [];
         var worn = new Dictionary<int, ItemStack>();

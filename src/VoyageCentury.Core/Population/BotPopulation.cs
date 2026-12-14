@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Personas;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
@@ -849,7 +850,9 @@ public sealed class BotPopulation : IAsyncDisposable
     private void Summon(PopulationBot bot, ClientSession session, long tick)
     {
         ClientSession leader = session.Team!.Leader;
-        if (leader == session || leader.Scene == session.Scene && leader.Copy == session.Copy || leader.Mover == null)
+        if (leader == session || session.PartyHold || session.Hp <= 0 || session.SeaSunk || session.AutoAttackTarget != 0 ||
+            (session.Team.OceanMode == 1 && (leader.AtSea || session.AtSea)) ||
+            leader.Scene == session.Scene && leader.Copy == session.Copy && leader.AtSea == session.AtSea || leader.Mover == null)
         {
             bot.LeaderApartSince = 0;
             return;
@@ -863,8 +866,8 @@ public sealed class BotPopulation : IAsyncDisposable
 
     /// <summary>
     /// The party "summon" command (docs/bots.md "Party summon"): brings the full bot to its party leader now, into the leader's
-    /// scene and instance copy like the FollowSummonSeconds fallback, on walkable ground 2-3 m from the leader (a slot per
-    /// party member), or at sea 14 m from the leader's ship. Returns what happened: "placed", "near" (already within 12 m of
+    /// scene and instance copy like the FollowSummonSeconds fallback, on walkable ground behind the leader (a slot per
+    /// party member), or at sea 14 m aft of the leader's ship. Returns what happened: "placed", "near" (already within 12 m of
     /// the leader in the same scene), or why not ("not in a party", "gone").
     /// </summary>
     public string SummonToLeader(string botName)
@@ -880,7 +883,7 @@ public sealed class BotPopulation : IAsyncDisposable
                 (float bx, float bz) = session.Mover.Now();
                 if ((lx - bx) * (lx - bx) + (lz - bz) * (lz - bz) <= 12f * 12f) return "near";
             }
-            PlaceNear(session, leader);
+            if (!PlaceNear(session, leader)) return "cannot enter";
             if (Bot(botName) is { } bot) bot.LeaderApartSince = 0;
             Log.Info(Tag, $"{botName} is summoned to {leader.Name} in scene {leader.Scene}");
             return "placed";
@@ -888,27 +891,42 @@ public sealed class BotPopulation : IAsyncDisposable
     }
 
     /// <summary>Puts a party member next to its leader: same scene and copy, a slot of its own around the leader.</summary>
-    private static void PlaceNear(ClientSession session, ClientSession leader)
+    internal static bool PlaceNear(ClientSession session, ClientSession leader)
     {
-        int slot = Math.Max(0, leader.Team?.Members.IndexOf(session) ?? 1);
+        int slot = Math.Max(1, leader.Team?.Members.IndexOf(session) ?? 1);
         if (leader.Scene != session.Scene || leader.Copy != session.Copy || leader.AtSea != session.AtSea)
         {
-            session.ForceLand = !leader.AtSea;
-            session.Copy = leader.Copy;
-            session.Travel(leader.Scene);
+            var directory = InstanceDirectory.Of(session.Context);
+            var sea = SeaWorld.Of(session.Context);
+            if (session.Hp <= 0 || session.SeaSunk) return false;
+            if (sea.BattlefieldOf(session) != null)
+            {
+                sea.LeaveBattlefield(session);
+                if (sea.BattlefieldOf(session) != null) return false;
+            }
+            if (sea.BattlefieldOf(leader) is { } field)
+            {
+                if (!session.OnOcean || !sea.EnterBattlefield(session, field.Battlefield, field.Entrance)) return false;
+            }
+            else if (session.Scene != leader.Scene || session.Copy != leader.Copy || session.AtSea != leader.AtSea)
+            {
+                // Use normal admission. Manually copying an ID bypassed level, floor and arena rules.
+                if (directory.Copy(leader.Copy)?.Managed == true || directory.Copy(session.Copy)?.Managed == true) return false;
+                if (!directory.Admit(session, leader.Scene))
+                {
+                    leader.SystemMessage($"{session.Name} cannot enter this floor. Check entry requirements.");
+                    return false;
+                }
+                session.ForceLand = !leader.AtSea;
+                session.Travel(leader.Scene);
+            }
+            if (session.Copy != leader.Copy || session.Scene != leader.Scene || session.AtSea != leader.AtSea) return false;
         }
         (float x, float z) = leader.Mover!.Now();
-        double angle = slot * 2.1 + 0.6; // members spread around the leader
-        if (leader.AtSea)
-        {
-            // ships keep their distance; TeleportTo puts a ship on water
-            session.TeleportTo(x + (float)Math.Cos(angle) * 14f, z + (float)Math.Sin(angle) * 14f);
-            return;
-        }
-        float r = 2.5f;
-        (float X, float Z) spot = (x + (float)Math.Cos(angle) * r, z + (float)Math.Sin(angle) * r);
-        if (leader.MovementGrid is { } grid && grid.NearestWalkable(spot.X, spot.Z, 6) is { } walkable) spot = walkable;
+        var spot = PartyFormation.Slot(x, z, leader.Mover.Heading, slot, leader.AtSea,
+            grid: leader.AtSea ? null : leader.MovementGrid);
         session.TeleportTo(spot.X, spot.Z);
+        return true;
     }
 
     // ------------------------------------------------------------------ friend-list bots stay online

@@ -85,6 +85,8 @@ public sealed class LeaveGroupCommand : ITextCommand
 
     public bool Execute(ClientSession session, string[] words)
     {
+        // the Leave button of a sea battlefield (CanLeaveGroup 1 / -1, SeaWorld.Battlefields)
+        if (words[0] == "LeaveGroup" && session.LeaveBattlefield()) return true;
         if (session.TakeShortWay(toPort: words[0] == "GoPort")) return true;
         if (words[0] == "GoPort")
         {

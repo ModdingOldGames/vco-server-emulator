@@ -117,9 +117,10 @@ public sealed partial class Generator
                 Source = evidence + "; model of the Athens NPC with this role [medium]",
             };
             var actions = role.Actions.ToList();
+            bool telescopeSeller = scene.Id == 1521001 && string.Equals(mark?.Text, "Prop merchant", StringComparison.OrdinalIgnoreCase);
             if (role.Shop != null)
             {
-                (SortedDictionary<int, List<string>>? shop, string source) = ShopFor(role, scene.Place, Athens);
+                (SortedDictionary<int, List<string>>? shop, string source) = ShopFor(role, scene.Place, Athens, telescopeSeller);
                 if (shop != null && shop.Values.Any(v => v.Count > 0))
                 {
                     npc.Shop = shop;
@@ -127,12 +128,16 @@ public sealed partial class Generator
                 }
                 else actions.Remove("Trade");
             }
-            npc.Options = actions.Select(a => new OptionOut { Action = a, Text = a == "Trade" ? TradeText(role) : optionText.GetValueOrDefault(a, a) }).ToList();
+            npc.Options = actions.Select(a => new OptionOut
+            {
+                Action = a,
+                Text = a == "Trade" ? (telescopeSeller ? "Buy equipment and supplies" : TradeText(role)) : optionText.GetValueOrDefault(a, a),
+            }).ToList();
             _npcs.Add(npc);
         }
     }
 
-    private (SortedDictionary<int, List<string>>? Shop, string Source) ShopFor(RoleDef role, string place, Func<string, HandNpc?> athens)
+    private (SortedDictionary<int, List<string>>? Shop, string Source) ShopFor(RoleDef role, string place, Func<string, HandNpc?> athens, bool telescopeSeller)
     {
         FanPort? port = FanPortOf(place);
         switch (role.Shop)
@@ -169,9 +174,18 @@ public sealed partial class Generator
                     .SelectMany(s => s.Value).ToList();
                 if (entries is { Count: > 0 })
                 {
-                    var shop = ShopFrom(entries, out int unmatched);
+                    var telescopes = entries.Where(entry => _knownItems.TryGetValue(ItemNorm(entry.Name), out string? key)
+                        && _handProps.TryGetProperty(key, out var props) && props.TryGetProperty("GoodsType", out var type)
+                        && type.GetString() == "Telescope").ToList();
+                    var shop = ShopFrom(entries.Except(telescopes), out int unmatched);
+                    if (telescopeSeller && telescopes.Count > 0)
+                    {
+                        if (!shop.TryGetValue(15, out List<string>? equipment)) shop[15] = equipment = new List<string>();
+                        equipment.InsertRange(0, telescopes.Select(entry => _knownItems[ItemNorm(entry.Name)]));
+                    }
                     if (shop.Values.Sum(v => v.Count) > 0)
-                        return (shop, $"gamefaqs-vken85 {port!.Name} {string.Join("/", sections)} list: {shop.Values.Sum(v => v.Count)} matched, {unmatched} not in the server item catalogue [medium]");
+                        return (shop, $"gamefaqs-vken85 {port!.Name} {string.Join("/", sections)} list: {shop.Values.Sum(v => v.Count)} matched, {unmatched} not in the server item catalogue [medium]"
+                            + (telescopeSeller ? "; telescope stock from the Item Store / Pro Merchant list [medium]" : ""));
                 }
                 string athensRole = role.Shop switch { "smithy" => "Blacksmith", "alchemist" => "Alchemist", _ => "Tailor" };
                 return (Copy(athens(athensRole)?.Shop), $"fallback: copy of hand-made Athens {athensRole} stock (no matching fan list) [low]");

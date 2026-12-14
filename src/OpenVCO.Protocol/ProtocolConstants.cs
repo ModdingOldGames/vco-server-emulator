@@ -161,6 +161,8 @@ namespace OpenVCO.Protocol
         NobilityApply = 15,
         /// <summary>The account's shared storage at a banker (server feature).</summary>
         SharedStorage = 16,
+        SailHighSea = 17,
+        SailOffshore = 18,
         Guild = 200,
     }
 
@@ -212,6 +214,17 @@ namespace OpenVCO.Protocol
         public const int EquippedSlots = 8;
         public const int ShopSlots = 18;
         public const int CargoSlots = 6;
+    }
+
+    /// <summary>High-seas display speed and movement use different scales. The coordinate rate was measured from the
+    /// position HUD over ten seconds of VCO footage (28.05 units at a displayed 13.2).</summary>
+    public static class WorldMapSpeed
+    {
+        public const float CoordinateUnitsPerSpeedPoint = 0.2125f;
+        public const float DefaultCruisePercent = 53.4f;
+
+        public static float ToCoordinateSpeed(float displaySpeed) => displaySpeed * CoordinateUnitsPerSpeedPoint;
+        public static float ToDisplaySpeed(float coordinateSpeed) => coordinateSpeed / CoordinateUnitsPerSpeedPoint;
     }
 
     public static class ProtocolConstants

@@ -94,7 +94,7 @@ public sealed class JournalObjectivesTests
             Assert.True(s.QuestCompleted(suit.Id));
 
             // Already reached on acceptance: done at once.
-            SetSkill(s, Context, "SKILL_SPEECHCRAFT", 45);
+            Research070Helpers.SetVocation(Context, s, 45);
             Assert.True(s.QuestAvailable(literature));
             s.StartQuest(literature);
             Assert.Equal(literature.Count, s.Character.Quests.First(p => p.Id == literature.Id).Count);

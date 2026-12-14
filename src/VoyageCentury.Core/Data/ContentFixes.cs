@@ -14,6 +14,32 @@ namespace VoyageCentury.Core.Data;
 /// </summary>
 public static class ContentFixes
 {
+    /// <summary>0.70 Giant Ship and vault. Checked against the walk patches and the visible
+    /// decks and treasure platform. The client calls object 4000223 IDName00000578 (Treasure Chest).</summary>
+    public static void HurricaneIsland(IEnumerable<MonsterDefinition> monsters, IEnumerable<NpcDefinition> npcs)
+    {
+        // The generated bosses were next to each other on the log leading to the ship.
+        foreach (var m in monsters.Where(m => m.Scene == 1601024))
+        {
+            if (m.Boss == "hurricane-5f") (m.X, m.Y, m.Z) = (-240, 18.74f, 23);
+            else if (m.Boss == "hurricane-5f-catalina") (m.X, m.Y, m.Z) = (-213, 14.4f, 44);
+            else if (m.Name == "Manic Hound") (m.X, m.Y, m.Z) = (-215, 14.4f, 46);
+        }
+        foreach (var chest in npcs.Where(n => n.Scene == 1601025 && n.Extra.Any(o => o.Option == 607)))
+        {
+            chest.Model = 4000223;
+            (chest.X, chest.Y, chest.Z) = chest.Name switch
+            {
+                "Treasure Chest (entrance)" => (18f, 9.72f, -17f),
+                "Treasure Chest 1" => (-19f, 19.98f, -41f),
+                "Treasure Chest 2" => (-16f, 19.54f, -38f),
+                "Treasure Chest 3" => (-10f, 19.28f, -38f),
+                "Treasure Chest 4" => (-7f, 19.4f, -41f),
+                _ => (chest.X, chest.Y, chest.Z)
+            };
+        }
+    }
+
     /// <summary>One load-time placement repair: what moved (or was placed) where, and why.</summary>
     public sealed record PlacementFix(int Monster, string Name, int Scene, string Kind, float FromX, float FromZ, float ToX, float ToZ, int ToScene = 0);
 

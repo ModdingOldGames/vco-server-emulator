@@ -15,6 +15,10 @@ public sealed class SceneLink
     public float Y { get; set; }
     public float Z { get; set; }
     public float Orient { get; set; }
+    /// <summary>Optional visual ring X/Z at the rendered harbour.</summary>
+    public float[]? WorldMapRingPosition { get; set; }
+    /// <summary>Optional visual beacon X/Y/Z above the town. Older data can supply X/Z at sea level.</summary>
+    public float[]? WorldMapBeaconPosition { get; set; }
     public float Radius { get; set; }
     public bool Sail { get; set; }
     public int TargetScene { get; set; }

@@ -1,3 +1,4 @@
+using OpenVCO.Formats.Navigation;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
@@ -9,11 +10,9 @@ namespace VoyageCentury.Core.Sessions;
 /// <summary>
 /// Exploration (2007 GameFAQs FAQ, VKen85): glittering spots at sea are exploration points; the captain sends sailors to
 /// explore (command tab, number of sailors) and makes a discovery after a while. Without a telescope only grade 1
-/// discoveries are visible, each telescope level adds one grade. The logbook is authenticated by an identifier (Athens:
+/// discoveries are visible. A telescope, ship tier and Maneuverability determine the higher grades. The logbook is authenticated by an identifier (Athens:
 /// Pascal, elsewhere mostly in the taverns) for reputation and silver. Radius, timing, chances and rewards: server rules.
-/// Land creatures of the finding_animal catalogue (Bellwether, Wolf Lord, skeletons, golems ...) are recorded by their first
-/// kill [server rule: the IGG 2007 Monster illustration lists them by birth place, the BBO 1.9 client shows the card among
-/// the herd; the 0.70 trigger itself is not known]. Every discovery reaches the client as the 0.70 script line
+/// Land sightings and specimen collection use separate triggers (ClientSession.Survey). Every discovery reaches the client as the 0.70 script line
 /// "Found finding_&lt;category&gt; &lt;section&gt;" (HUD notice icon, dlgFinding card) and as a task_finding row (logbook
 /// Discoveries tab).
 /// </summary>
@@ -21,38 +20,101 @@ public sealed partial class ClientSession
 {
     public const float ExploreRadius = 45f;
     public const float IdentifierReach = 10f;
-    /// <summary>The identifiers' menu option "Authenticate discovery records" [server number]: the discovery logbook items
-    /// had no way to an identifier in play (only the Authenticate text command and GM /authenticate reached it).</summary>
+    /// <summary>Findings Authentication, the 2007 Artes dialogue [server option number].</summary>
     public const int AuthenticateDiscoveriesOption = 690;
-    private const int ExploreSeconds = 3;
     private const int ExploreCooldownMs = 6000;
+    // Sight range and repeat interval are estimates for the world-map view.
+    private const float GlintSightRange = 24f;
+    private const float GlintExploreRange = 8f;
+    private const int GlintBurstMs = 3500;
+    private const int GlintRepeatMs = 60_000;
 
     private long _exploreReadyAt;
+    private DiscoveryExpedition? _discoveryExpedition;
+    private long _discoveryGlintReadyAt;
+    private readonly Dictionary<int, long> _discoveryGlintDue = [];
+    private (int Id, float X, float Z)? _lastDiscoveryGlint;
 
     private DiscoveryBook Discoveries => DiscoveryBook.For(Context.Settings);
 
-    /// <summary>Highest discovery grade this captain can see: 1 + the level of the telescope worn.</summary>
-    public int DiscoveryGrade
+    // Older saves recorded the find but did not keep separate authentication state.
+    private SortedSet<int> AuthenticatedDiscoveries => Character.AuthenticatedDiscoveries ??= new(Character.Discoveries
+        .Where(id => !Discoveries.ById.TryGetValue(id, out var d) || d.Route == "city" ||
+            (Owned(d.Item) == 0 && (d.PreviousItem == null || Owned(d.PreviousItem) == 0))));
+
+    private bool MissingRecord(DiscoveryDefinition d) => d.AtSea && Character.Discoveries.Contains(d.Id)
+        && !AuthenticatedDiscoveries.Contains(d.Id) && Owned(d.Item) == 0 && (d.PreviousItem == null || Owned(d.PreviousItem) == 0);
+
+    private static (float X, float Z)? DiscoveryWater(DiscoveryDefinition spot, NavGrid? grid) =>
+        grid is { IsWaterLevel: true } ? Afloat(grid, spot.X, spot.Z) : (spot.X, spot.Z);
+
+    private void TickDiscoveryGlint(long now)
+    {
+        if (IsBot || !OnOcean || SeaSunk || Copy != 0 || Mover == null || _discoveryExpedition != null || now < _discoveryGlintReadyAt) return;
+        (float x, float z) = Mover.Now();
+        int grade = DiscoveryGrade;
+        bool pilot = PilotReady;
+        int telescope = EquippedTelescopeLevel, move = ActiveShip.LevelMove;
+        DiscoveryDefinition? closest = null;
+        (float X, float Z) point = default;
+        float best = GlintSightRange;
+        var grid = MovementGrid;
+        foreach (DiscoveryDefinition spot in Discoveries.ByScene[Scene])
+        {
+            if (!DiscoveryBook.CanSurvey(spot, grade, pilot, telescope, move) || Character.Discoveries.Contains(spot.Id)) continue;
+            float distance = SeaDistance(x, z, spot.X, spot.Z);
+            float gap = ShoreGap(spot.X, spot.Z);
+            if (distance > best + gap) continue;
+
+            // Some catalogue locations are inland. Show those from their reachable side of the coast.
+            var water = DiscoveryWater(spot, grid);
+            if (water is not { } position) continue;
+            distance = SeaDistance(x, z, position.X, position.Z);
+            if (distance >= best) continue;
+            closest = spot;
+            best = distance;
+            point = position;
+        }
+
+        if (GlintPieceSpot(x, z, best, now)) return;
+        if (closest == null || _discoveryGlintDue.GetValueOrDefault(closest.Id) > now) return;
+        _discoveryGlintReadyAt = now + GlintBurstMs;
+        _discoveryGlintDue[closest.Id] = now + GlintRepeatMs;
+        _lastDiscoveryGlint = (closest.Id, point.X, point.Z);
+        Send(UiPackets.DiscoveryGlint(Scene, closest.Id, point.X, point.Z), "(discovery glint)");
+    }
+
+    /// <summary>Highest discovery grade this captain, telescope and ship can see.</summary>
+    public int DiscoveryGrade => Context.Settings.EffectiveClientVersion == "0.70"
+        ? DiscoveryBook.HighestGrade(EquippedTelescopeLevel, ShipTier, ActiveShip.LevelMove)
+        : 1 + EquippedTelescopeLevel;
+
+    private bool PilotReady => EquippedTelescopeLevel >= 2 && ShipTier >= 3 && ActiveShip.LevelMove >= 21;
+    private int EquippedTelescopeLevel
     {
         get
         {
             int telescope = 0;
             if (Character.Bags != null && Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn))
                 foreach (ItemStack item in worn.Values)
+                {
+                    if (item.Name == ExpeditionRules.Compass && ActiveShip.LevelMove < 91) continue;
                     telescope = Math.Max(telescope, TelescopeLevel(item.Name));
-            return 1 + telescope;
+                }
+            return telescope;
         }
     }
 
     /// <summary>The nine telescope levels of the 0.70 namelist (IDName00004798-4806: Telescope, Pilot, Guerrilla, Look Over,
     /// High Wind, Nightingale, Dawn, Dark Pupil, Starry Night = telescope 1-9, sfvc forum guide 2008 rows 11-19). Only the first
     /// has "Telescope" in its name, so the level comes from the key; other items named "... Telescope" count by their Level.
-    /// The 0.70 files carry the names only (no item record), so the server has no telescope items yet (audit-discoveries-sea.md).</summary>
+    /// The item metadata and acquisition sources are recorded in docs/audit-discoveries-sea.md.</summary>
     public int TelescopeLevel(string item) => TelescopeLevel(item, Context.Data.NameOf);
 
     /// <summary>The telescope level of an article (see the instance overload), for callers without a session (population).</summary>
     public static int TelescopeLevel(string item, Func<string, string> nameOf)
     {
+        if (item == "IDName00004404") return 9; // Golden Compasses, Move 91
         if (item.StartsWith("IDName0000", StringComparison.Ordinal) && int.TryParse(item.AsSpan(10), out int number) && number is >= 4798 and <= 4806)
             return number - 4797;
         return nameOf(item).Contains("Telescope", StringComparison.OrdinalIgnoreCase) ? Math.Clamp(ItemCatalog.Number(item, "Level", 1), 1, 9) : 0;
@@ -64,14 +126,23 @@ public sealed partial class ClientSession
         if (Mover == null) return;
         if (!AtSea)
         {
-            // the land Explore skill: treasure maps (ClientSession.Treasure)
-            TreasureExplore(always: true);
+            var here = Mover.Now();
+            bool digging = TreasureMaps.Any(m => Treasures.Spots.TryGetValue(m.Spot, out var s) && s.Scene == Scene
+                && SeaDistance(here.Item1, here.Item2, s.X, s.Z) <= Treasures.Rules.DigRadius);
+            if (digging || !SurveyLand()) TreasureExplore(always: true);
             return;
         }
+        if (SeaSunk) return;
         long now = Environment.TickCount64;
-        if (now < _exploreReadyAt)
+        if (Mover.SpeedNow > 0f || RouteLegsLeft > 0)
         {
-            SystemMessage("Your sailors are still exploring.", SystemMessageKind.Prompt);
+            ExplorationPrompt("Stop your ship before exploring.");
+            return;
+        }
+        if (_discoveryExpedition != null && Reinforce(_discoveryExpedition, sailors)) return;
+        if (_discoveryExpedition != null || now < _exploreReadyAt)
+        {
+            ExplorationPrompt(_discoveryExpedition != null ? "Your sailors are still exploring." : "Wait a moment before exploring again.");
             return;
         }
         EnsureShipState();
@@ -84,125 +155,122 @@ public sealed partial class ClientSession
         sailors = Math.Clamp(sailors <= 0 ? Math.Max(1, crew / 2) : sailors, 1, crew);
         (float x, float z) = Mover.Now();
         int grade = DiscoveryGrade;
+        bool pilot = PilotReady;
+        int telescope = EquippedTelescopeLevel, move = ActiveShip.LevelMove;
         List<DiscoveryDefinition> near = Discoveries.ByScene[Scene]
-            .Where(spot => !Character.Discoveries.Contains(spot.Id) && SeaDistance(x, z, spot.X, spot.Z) <= ExploreRadius + ShoreGap(spot.X, spot.Z))
+            .Where(spot => SeaDistance(x, z, spot.X, spot.Z) <= ExploreRadius + ShoreGap(spot.X, spot.Z)
+                && (!Character.Discoveries.Contains(spot.Id) || MissingRecord(spot)))
             .OrderBy(spot => SeaDistance(x, z, spot.X, spot.Z) - ShoreGap(spot.X, spot.Z)).ToList();
         _exploreReadyAt = now + ExploreCooldownMs;
+        if (TryExplorePieceSpot(x, z, Math.Min(GlintExploreRange, near.Count == 0 ? ExploreRadius :
+            SeaDistance(x, z, near[0].X, near[0].Z)))) return;
         if (near.Count == 0)
         {
             if (TryExplorePieceSpot(x, z)) return;
-            DiscoveryDefinition? hint = Discoveries.ByScene[Scene].Where(spot => !Character.Discoveries.Contains(spot.Id) && spot.Grade <= grade)
+            DiscoveryDefinition? hint = Discoveries.ByScene[Scene].Where(spot => !Character.Discoveries.Contains(spot.Id) && DiscoveryBook.CanSurvey(spot, grade, pilot, telescope, move))
                 .OrderBy(spot => SeaDistance(x, z, spot.X, spot.Z)).FirstOrDefault();
-            SystemMessage(hint == null
+            StartDiscoveryExpedition(new DiscoveryDefinition { Scene = Scene, X = x, Z = z, Grade = 1 }, sailors, x, z, now);
+            ExplorationPrompt(hint == null
                 ? "Your sailors find nothing worth noting in these waters."
                 : $"Nothing here. Your lookout sees something glitter to the {Compass(hint.X - x, hint.Z - z)}, about {SeaDistance(x, z, hint.X, hint.Z):F0} units away.");
             return;
         }
-        DiscoveryDefinition? found = near.FirstOrDefault(spot => spot.Grade <= grade);
+        DiscoveryDefinition? found = null;
+        if (_lastDiscoveryGlint is { } glint && SeaDistance(x, z, glint.X, glint.Z) <= GlintExploreRange)
+            found = near.FirstOrDefault(spot => spot.Id == glint.Id && DiscoveryBook.CanSurvey(spot, grade, pilot, telescope, move));
+        found ??= near.FirstOrDefault(spot => DiscoveryBook.CanSurvey(spot, grade, pilot, telescope, move));
         if (found == null)
         {
-            SystemMessage($"Something glitters here, but it stays hidden: you need a telescope of level {near.Min(spot => spot.Grade) - 1} or better.");
-            return;
-        }
-        SystemMessage($"You send {sailors} sailor(s) to explore...");
-        int scene = Scene;
-        int chance = DiscoveryBook.ExploreChancePercent(sailors, SkillLevel("SKILL_NAVIGATE"), found.Grade);
-        Sea.Later(ExploreSeconds, () =>
-        {
-            if (!InWorld || Scene != scene || Character.Discoveries.Contains(found.Id)) return;
-            if (!CombatRules.Chance(chance))
+            int needed = near.Min(spot => spot.Grade);
+            if (near.Any(s => s.PilotTier))
             {
-                SystemMessage("Your sailors come back empty-handed. Try again.");
+                SystemMessage("This discovery needs Pilot, a tier 3 ship and Maneuverability 21.");
                 return;
             }
-            Discover(found);
-        });
+            if (needed > 10)
+                SystemMessage("Your sailors cannot identify anything in these waters.");
+            else if (EquippedTelescopeLevel < needed - 1)
+                SystemMessage($"Something glitters here, but it stays hidden: you need a telescope of level {needed - 1} or better.");
+            else
+                SystemMessage($"You need a level {DiscoveryBook.RequiredShipTier(needed)} ship with Maneuverability {DiscoveryBook.RequiredManoeuvrability(needed)} to discover what is here.");
+            return;
+        }
+        StartDiscoveryExpedition(found, sailors, x, z, now);
+    }
+
+    // Existing saves put sea logbooks in the character's item tab. Move the actual stack at login,
+    // before sending either view. A full Article tab leaves the original record usable in place.
+    private void MoveSeaLogbooksToShip()
+    {
+        if (Character.Discoveries.Count == 0) return;
+        var articles = Bags[ViewId.BagArticle];
+        foreach (var (slot, stack) in Items.ToArray())
+        {
+            if (ItemCatalog.Text(stack.Name, "GoodsType") != "Logbook" || !Discoveries.Proofs[stack.Name].Any(d => d.AtSea && Character.Discoveries.Contains(d.Id))) continue;
+            int destination = FreeSlot(articles, ViewId.BagSlots);
+            if (destination == 0) break;
+            articles[destination] = stack;
+            Items.Remove(slot);
+        }
+    }
+
+    private bool GiveDiscoveryRecord(string item)
+    {
+        int photo = Context.Data.PhotoOf(item);
+        if (!AtSea) return ReceiveIntoBag(item, photo, 1, "(discovery record)");
+        var articles = Bags[ViewId.BagArticle];
+        int slot = FreeSlot(articles, ViewId.BagSlots);
+        if (slot == 0) return false;
+        var record = new ItemStack { Name = item, Photo = photo, Amount = 1 };
+        articles[slot] = record;
+        Send(ViewPackets.AddItem(ViewId.BagArticle, slot, ItemProperties(record, slot)), "(ship discovery logbook)");
+        return true;
     }
 
     private void Discover(DiscoveryDefinition spot)
     {
         string item = spot.Item.Length > 0 ? spot.Item : spot.Key;
-        // A discovery needs a free Article slot for its record (research items/equipment_rules.csv row 42): with a full bag
-        // nothing is recorded and the spot can be explored again.
-        if (!HasRoomFor(item))
+        string inventory = AtSea ? "Ship > Article" : "your bag";
+        if (!GiveDiscoveryRecord(item))
         {
-            SystemMessage($"You found {spot.Name}, but your bag is full: free an Article slot to record the discovery.", SystemMessageKind.Prompt);
+            SystemMessage($"You found {spot.Name}. Free a slot in {inventory} and try again to record it.", SystemMessageKind.Prompt);
             return;
         }
-        Character.Discoveries.Add(spot.Id);
-        bool kept = ReceiveIntoBag(item, Context.Data.PhotoOf(item), 1, "(discovery logbook)");
+        _ = AuthenticatedDiscoveries;
+        if (!Character.Discoveries.Add(spot.Id))
+        {
+            SystemMessage($"You recovered the missing record for {spot.Name}.");
+            Save();
+            return;
+        }
+        if (_discoveryGlintDue.Remove(spot.Id))
+            Send(UiPackets.ClearDiscoveryGlint(spot.Id), "(discovery glint cleared)");
+        if (_lastDiscoveryGlint?.Id == spot.Id) _lastDiscoveryGlint = null;
         GainSkillExperience("SKILL_NAVIGATE", DiscoveryBook.DiscoveryExperience(spot.Grade));
+        if (AtSea && ShipTier >= DiscoveryBook.RequiredShipTier(spot.Grade)) GainShipExperience(ShipAttribute.Move, DiscoveryBook.DiscoveryExperience(spot.Grade));
         // "Found" plays soundlist.ini SE3010 ("found object") itself and queues the HUD notice icon
         Send(UiPackets.Found(spot.Catalogue, spot.Section), "(discovery)");
-        SendTable(ProgressTables.TaskFinding, [[spot.Key]], clear: false);
+        SendTable(ProgressTables.TaskFinding, [FindingRow(spot)], clear: false);
         SystemMessage($"Discovery! {spot.Name} (grade {spot.Grade}, {spot.Category})."
-            + (kept ? $" Take the {Context.Data.NameOf(item)} to an identifier (tavern keepers and adventurer alliance masters) to have it authenticated." : " Your bag is full: the logbook is lost."),
+            + $" {Context.Data.NameOf(item)} added to {inventory}. Take it to an identifier such as Pascal in Athens City. Choose Findings Authentication for silver and reputation.",
             SystemMessageKind.Upgrade);
         Save();
         Log.Info(Tag, $"{Name} discovers {spot.Name} ({spot.Id})");
     }
 
-    /// <summary>The first kill of a creature of the finding_animal catalogue records it (see the class summary).</summary>
-    public void DiscoverCreature(MonsterDefinition monster)
-    {
-        if (!Discoveries.Creatures.TryGetValue(monster.Name, out DiscoveryDefinition? spot) || Character.Discoveries.Contains(spot.Id)) return;
-        Discover(spot);
-    }
+    private object[] FindingRow(DiscoveryDefinition spot) => [spot.Key, AuthenticatedDiscoveries.Contains(spot.Id) ? 1 : 0];
 
-    /// <summary>The logbook's Discoveries tab: one task_finding row (the finding's name key) per discovery made.</summary>
+    /// <summary>The logbook's Discoveries tab: finding name key and identifier status.</summary>
     public void SendDiscoveries(bool clear = true)
     {
+        _ = AuthenticatedDiscoveries;
         IReadOnlyDictionary<int, DiscoveryDefinition> byId = Discoveries.ById;
-        SendTable(ProgressTables.TaskFinding, Character.Discoveries.Where(byId.ContainsKey).Select(id => new object[] { byId[id].Key }), clear);
-    }
-
-    /// <summary>Authenticates every discovery item in the bag at a nearby identifier: reputation and silver by grade.</summary>
-    public void Authenticate()
-    {
-        if (Mover == null) return;
-        (float x, float z) = Mover.Now();
-        bool identifier = Context.Data.Npcs.Values.Any(npc => npc.Scene == Scene && IsIdentifier(npc)
-            && MathF.Sqrt((npc.X - x) * (npc.X - x) + (npc.Z - z) * (npc.Z - z)) <= IdentifierReach);
-        if (!identifier)
-        {
-            SystemMessage("Find an identifier first: tavern keepers and adventurer alliance masters authenticate discoveries.");
-            return;
-        }
-        IReadOnlyDictionary<string, int> worth = Discoveries.Items;
-        List<KeyValuePair<int, ItemStack>> logbooks = Items.Where(pair => worth.ContainsKey(pair.Value.Name)).OrderBy(pair => pair.Key).ToList();
-        if (logbooks.Count == 0)
-        {
-            SystemMessage("You carry nothing to authenticate.");
-            return;
-        }
-        int reputation = 0, silver = 0;
-        // counted before the stacks are taken from the bag (counted after, the message said "0 discovery record(s)")
-        int records = logbooks.Sum(pair => pair.Value.Amount);
-        foreach ((int slot, ItemStack stack) in logbooks)
-        {
-            if (Treasures.Art(stack.Name) is { } treasure)
-            {
-                // dug-up treasures: the guide's Rep and Money (treasures.json)
-                reputation += treasure.Reputation * stack.Amount;
-                silver += treasure.Silver * stack.Amount;
-                TakeFromBag(slot, stack.Amount, "(authenticated)");
-                continue;
-            }
-            // DiscoveryBook.AuthenticationWorth: 1,000 silver a grade [fitted], 5 x grade^2 reputation [server]
-            (int paid, int fame) = DiscoveryBook.AuthenticationWorth(worth[stack.Name]);
-            reputation += fame * stack.Amount;
-            silver += paid * stack.Amount;
-            TakeFromBag(slot, stack.Amount, "(authenticated)");
-        }
-        SetMoney(Money + silver);
-        GainReputation(reputation);
-        SystemMessage($"{records} discovery record(s) authenticated: {silver} silver coins and {reputation} reputation.");
-        Save();
-        Log.Info(Tag, $"{Name} authenticates {logbooks.Count} discovery record(s) for {silver} silver and {reputation} reputation");
+        SendTable(ProgressTables.TaskFinding, Character.Discoveries.Where(byId.ContainsKey).Select(id => FindingRow(byId[id])), clear);
     }
 
     public static bool IsIdentifier(NpcDefinition npc)
-        => npc.Name is "Tavern Keeper" or "Adventurer Alliance Master" or "Identifier" or "Pascal";
+        => npc.Extra.Any(option => option.Option == AuthenticateDiscoveriesOption)
+            || npc.Name is "Tavern Keeper" or "Adventurer Alliance Master" or "Identifier" or "Pascal";
 
     private static string Compass(float dx, float dz)
     {

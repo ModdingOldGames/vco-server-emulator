@@ -45,6 +45,16 @@ public static class UiPackets
     /// entry for the card (dlgFinding) the icon opens.</summary>
     public static byte[] Found(string catalogue, int section) => Custom($"Found {Token(catalogue)} {section}");
 
+    public static byte[] DiscoveryGlint(int scene, int id, float x, float z)
+        => Custom(FormattableString.Invariant($"DiscoveryGlint {scene} {id} {x:F2} {z:F2}"));
+
+    public static byte[] ClearDiscoveryGlint(int id) => Custom($"DiscoveryGlintClear {id}");
+
+    public static byte[] BeginDiscoveryExpedition(int scene, float x, float z, float landX, float landZ, int seconds)
+        => Custom(FormattableString.Invariant($"DiscoveryExpedition {scene} {x:F2} {z:F2} {landX:F2} {landZ:F2} {seconds}"));
+
+    public static byte[] EndDiscoveryExpedition() => Custom("DiscoveryExpeditionEnd");
+
     public static byte[] CloseMenu() => Custom("CloseMenu");
 
     public static byte[] Freeze(int first, int second, int time) => Custom($"freeze {first} {second} {time}");

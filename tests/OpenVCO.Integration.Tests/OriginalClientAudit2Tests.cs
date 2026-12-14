@@ -402,14 +402,14 @@ public sealed class OriginalClientAudit2Tests
         Entity ore = ores.OrderBy(e => (e.X - node.X) * (e.X - node.X) + (e.Z - node.Z) * (e.Z - node.Z)).First();
         await TeleportAsync(client, ore.X + 8f, ore.Z);
         client.Interact(ore.Id);
-        Assert.True(await client.PumpUntilAsync(() => Carried(client, ImpureMineral) > 0 || Heard(client, "found nothing"), TimeSpan.FromSeconds(20)), "clicking the ore did nothing");
+        Assert.True(await client.PumpUntilAsync(() => Carried(client, ImpureMineral) > 0 || Heard(client, "Collection Failed") || Heard(client, "advanced resources"), TimeSpan.FromSeconds(20)), "clicking the ore did nothing");
         float dx = client.World.Self.X - ore.X, dz = client.World.Self.Z - ore.Z;
         Assert.True(MathF.Sqrt(dx * dx + dz * dz) < 4f, "the player did not walk to the ore");
         client.MoveTo(client.World.Self.X + 3f, client.World.Self.Z);
         await Pump(client, 500);
         Assert.False(Session(client).Gathering);
 
-        await Pump(client, 2600); // the gathering pace
+        await Pump(client, GameplayData.For(_fixture.Server!.Settings).Gathering.Interval(node.Skill) + 100);
         int before;
         lock (_notices[client]) before = _notices[client].Count;
         client.Command("scan");

@@ -335,27 +335,35 @@ public sealed class SeaCombatFixTests
         SeaNpcState ring = OnServer(() =>
         {
             Sea.EnsureWorldSpawns(1000001);
-            return Sea.All.Where(s => s.Definition.Scene == 1000001 && s.Definition.Name.StartsWith("Crete", StringComparison.Ordinal) && !s.Definition.Elite
-                && !s.Dead && !s.Gone && !s.Engaged).OrderBy(s => s.Definition.Rank).First();
+            // the ring ships sail inside the battlefield copies now (SeaWorld.Battlefields): one is put on the map for the test
+            return Sea.PlaceWorldShip("crete-rings", 0);
         });
-        client.Say(FormattableString.Invariant($"/tp {ring.HomeX + 4f} {ring.HomeZ}"));
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(15)),
-            $"the battlefield ship never engaged (scene {client.World.SceneId})");
-        int battle = client.World.SceneId;
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "waters off"), Wait), "no battle line");
-        string line = Log(client).First(text => text.Contains("waters off", StringComparison.Ordinal));
-        _output.WriteLine(line);
-        Assert.DoesNotContain("waters off To ", line);
-        Assert.DoesNotContain("Offshore", line);
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Engaged " + battle), Wait), "no SeaEvent Engaged");
+        try
+        {
+            client.Say(FormattableString.Invariant($"/tp {ring.HomeX + 4f} {ring.HomeZ}"));
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(15)),
+                $"the battlefield ship never engaged (scene {client.World.SceneId})");
+            int battle = client.World.SceneId;
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "waters off"), Wait), "no battle line");
+            string line = Log(client).First(text => text.Contains("waters off", StringComparison.Ordinal));
+            _output.WriteLine(line);
+            Assert.DoesNotContain("waters off To ", line);
+            Assert.DoesNotContain("Offshore", line);
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Engaged " + battle), Wait), "no SeaEvent Engaged");
 
-        SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
-        OnServer(() => { session.TakeSeaNpcBlow(copy, session.ShipHull + 1, 0, 0, "test broadside"); return 0; });
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId != battle, TimeSpan.FromSeconds(12)), "no respawn after the loss");
-        await Pump(client, 500);
-        _output.WriteLine($"respawned in {client.World.SceneId} (sailed from {home}, fought in {battle})");
-        Assert.Equal(home, client.World.SceneId);
-        Assert.True(Heard(client, "SeaEvent Respawn " + home), "no SeaEvent Respawn");
+            SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
+            OnServer(() => { session.TakeSeaNpcBlow(copy, session.ShipHull + 1, 0, 0, "test broadside"); return 0; });
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId != battle, TimeSpan.FromSeconds(12)), "no respawn after the loss");
+            await Pump(client, 500);
+            _output.WriteLine($"respawned in {client.World.SceneId} (sailed from {home}, fought in {battle})");
+            Assert.Equal(home, client.World.SceneId);
+            Assert.True(Heard(client, "SeaEvent Respawn " + home), "no SeaEvent Respawn");
+        }
+        finally
+        {
+            // The ring ship would otherwise respawn on top of the next Crete marker test.
+            OnServer(() => { Sea.Despawn(ring.Definition.Id); return 0; });
+        }
     }
 
     [ClientInstallFact]

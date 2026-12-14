@@ -19,6 +19,7 @@ public sealed partial class CharacterRecord
     public int NotorietyClock { get; set; }
     /// <summary>Discoveries made (discoveries.json ids), each found once.</summary>
     public SortedSet<int> Discoveries { get; set; } = [];
+    public SortedSet<int>? AuthenticatedDiscoveries { get; set; }
     /// <summary>Ram and grappling hook fitted to the ship (item keys; empty = none).</summary>
     public string ShipRam { get; set; } = "";
     public string ShipHook { get; set; } = "";

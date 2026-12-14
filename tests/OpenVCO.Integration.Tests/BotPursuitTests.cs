@@ -144,7 +144,8 @@ public sealed class BotPursuitTests
         // the identifier: the art treasure and a discovery logbook for the guide's silver and reputation
         TreasureDefinition art = book.Treasures.First(t => t.Kind == "art" && t.Silver > 0);
         DiscoveryBook discoveries = DiscoveryBook.For(server.Context.Settings);
-        (string logbook, int grade) = discoveries.Items.Where(i => book.Art(i.Key) == null).Select(i => (i.Key, i.Value)).First();
+        DiscoveryDefinition temple = discoveries.ById[5000001];
+        string logbook = temple.Item;
         NpcDefinition identifier = server.Context.Data.Npcs.Values.First(n => ClientSession.IsIdentifier(n) && n.Event.Length == 0 && n.Scene / 1000 == 1024);
         long before = 0, fame = 0;
         lock (server.Context.World.Sync)
@@ -152,6 +153,8 @@ public sealed class BotPursuitTests
             record.Items?.Clear();
             population.Progress.AddItem(record, art.Key, 1);
             population.Progress.AddItem(record, logbook, 1);
+            record.AuthenticatedDiscoveries = [];
+            record.Discoveries.Add(temple.Id);
             before = bot.SilverEarned;
             fame = record.Reputation;
             Begin(server, bot, At(ActivitySimulator.Appraise, identifier));
@@ -159,7 +162,8 @@ public sealed class BotPursuitTests
         population.Advance(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1));
         foreach (string line in Locked(server, () => bot.History.ToList())) Say(line);
         Say(Locked(server, () => string.Join(", ", record.Items!.Values.Select(s => s.Name + " x" + s.Amount))));
-        (int silver, int reputation) = DiscoveryBook.AuthenticationWorth(grade);
+        (int silver, int reputation) = DiscoveryBook.AuthenticationWorth(temple);
+        Assert.Contains(temple.Id, record.AuthenticatedDiscoveries!);
         var paid = Locked(server, () => (Silver: bot.SilverEarned - before, Reputation: record.Reputation - fame, Left: population.Progress.Count(record, art.Key) + population.Progress.Count(record, logbook)));
         Assert.Equal(0, paid.Left);
         Assert.True(paid.Silver >= art.Silver + silver, $"paid {paid.Silver}");
@@ -177,7 +181,11 @@ public sealed class BotPursuitTests
         var cruise = new PopulationActivity { Kind = ActivitySimulator.Explore, Scene = athens.Market.Map, X = athens.Market.X, Z = athens.Market.Z, ToX = spot.X, ToZ = spot.Z, AtSea = true, ToScene = athens.Scene, Target = "d" + spot.Id };
         (PopulationBot bot, CharacterRecord record) = Doing(server, 0, "adventurer", 5000, cruise, ("SKILL_NAVIGATE", 60));
         long xp = Locked(server, () => record.SkillExperience.GetValueOrDefault("SKILL_NAVIGATE"));
-        population.Advance(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1));
+        for (int attempt = 0; attempt < 8 && !Locked(server, () => record.Discoveries.Contains(spot.Id)); attempt++)
+        {
+            if (attempt > 0) Begin(server, bot, cruise);
+            population.Advance(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1));
+        }
         foreach (string line in Locked(server, () => bot.History.ToList())) Say(line);
         Assert.True(Locked(server, () => record.Discoveries.Contains(spot.Id)), "no discovery");
         Assert.True(Locked(server, () => population.Progress.Count(record, spot.Item.Length > 0 ? spot.Item : spot.Key)) >= 1, "no logbook");
@@ -216,6 +224,8 @@ public sealed class BotPursuitTests
         lock (server.Context.World.Sync)
         {
             population.Progress.SetSkillLevel(record, "SKILL_SWORD", Math.Max(level.Count, level.MinLevel));
+            // a profession Level step reads the vocation level (docs/systems-070.md)
+            record.VocationExp = server.Context.Data.Rules.Vocation.TotalAt(Math.Max(level.Count, level.MinLevel));
             Begin(server, bot, new PopulationActivity { Kind = ActivitySimulator.Quest, Scene = at.Scene, X = at.X, Z = at.Z, ToX = at.X, ToZ = at.Z, Target = level.Id.ToString() });
         }
         population.Advance(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1));

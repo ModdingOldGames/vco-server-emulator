@@ -73,13 +73,23 @@ public sealed class SceneFiles
         var pieces = new List<Vector3>();
         foreach ((string name, string path) in Models(scene))
         {
-            if (!name.Contains("tree", StringComparison.Ordinal) && !name.Contains("kanshu", StringComparison.Ordinal)) continue;
+            // Some maps keep the crown cards in tree.gm but bake the bark into the terrain
+            // (London, Oslo) or city.gm (Semarang). Only inspect known bark materials there.
+            bool mixed = name == "city" || name == scene.ToString();
+            if (!mixed && !name.Contains("tree", StringComparison.Ordinal) && !name.Contains("kanshu", StringComparison.Ordinal)) continue;
             GmModel model;
             try { model = GmModel.Load(path); }
             catch (Exception exception) when (exception is IOException or FormatException or ArgumentException or IndexOutOfRangeException or UnauthorizedAccessException) { continue; }
             foreach (GmObject part in model.Objects)
             {
                 if (part.BufferIndex < 0 || part.BufferIndex >= model.Buffers.Length || part.VertexCount <= 0) continue;
+                if (mixed)
+                {
+                    if ((uint)part.MaterialIndex >= model.Materials.Length) continue;
+                    int texture = model.Materials[part.MaterialIndex].DiffuseTexture;
+                    if ((uint)texture >= model.Textures.Length ||
+                        model.Textures[texture].ToLowerInvariant() is not ("yrd copy.bmp" or "shuc.bmp" or "treepi.bmp")) continue;
+                }
                 Vector3[] positions = model.Buffers[part.BufferIndex].Positions;
                 if (part.FirstVertex + part.VertexCount > positions.Length) continue;
                 int[] root = Enumerable.Range(0, part.VertexCount).ToArray();

@@ -50,7 +50,7 @@ public sealed partial class ClientSession
             else if (player != null)
             {
                 for (int i = 0; i < Math.Min(stacks, MaxBuffStacks); i++) player.ApplyBuff(key, SeaAccident.Seconds, "ammunition of " + Name, stack: true);
-                foreach (ClientSession sailor in Sea.Sailors(Scene))
+                foreach (ClientSession sailor in Sea.Sailors(Scene, Copy))
                     sailor.SeaEvent(sailor == player ? ProtocolConstants.SelfObjectId : player.ObjectId, "Accident", key, player.BuffStacks(key), SeaAccident.Seconds);
             }
         }
@@ -72,7 +72,7 @@ public sealed partial class ClientSession
         {
             LastAccidentTaken = key;
             ApplyBuff(key, SeaAccident.Seconds, ship.Name, stack: true);
-            foreach (ClientSession sailor in Sea.Sailors(Scene))
+            foreach (ClientSession sailor in Sea.Sailors(Scene, Copy))
                 sailor.SeaEvent(sailor == this ? ProtocolConstants.SelfObjectId : ObjectId, "Accident", key, BuffStacks(key), SeaAccident.Seconds);
         }
     }
@@ -100,7 +100,7 @@ public sealed partial class ClientSession
         if (radius <= 0 || damage.Hull + damage.Sail <= 0) return;
         (float x, float z) = target.Position;
         foreach (ClientSession session in watchers) session.SeaEvent(target.Definition.Id, "Splash", x, z, radius);
-        foreach (SeaNpcState other in Sea.ShipsNear(target.Definition.Scene, x, z, radius, target))
+        foreach (SeaNpcState other in Sea.ShipsNear(target.Definition.Scene, target.Definition.Copy, x, z, radius, target))
         {
             if (!SiegeDirectory.Of(Context).MayAttack(this, other, out _)) continue;
             Sea.Provoke(other, this);
@@ -147,7 +147,7 @@ public sealed partial class ClientSession
     {
         if (!PotshotActive || damage.Hull + damage.Sail <= 0) return;
         double percent = WorkStuntCatalog.Find("WORK_USKILL_LS")?.ValueAt(_potshotLevel) ?? 30;
-        foreach (SeaNpcState other in Sea.ShipsNear(Scene, x, z, range, target).OrderBy(s => SeaDistance(x, z, s.X, s.Z)).Take(PotshotTargets - 1))
+        foreach (SeaNpcState other in Sea.ShipsNear(Scene, Copy, x, z, range, target).OrderBy(s => SeaDistance(x, z, s.X, s.Z)).Take(PotshotTargets - 1))
         {
             if (!SiegeDirectory.Of(Context).MayAttack(this, other, out _)) continue;
             Sea.Provoke(other, this);
@@ -163,7 +163,7 @@ public sealed partial class ClientSession
     public void DamageSeaNpc(SeaNpcState ship, int hull, int sail, int sailors, string text, List<ClientSession>? watchers = null)
     {
         if (ship.Dead || hull + sail + sailors <= 0) return;
-        watchers ??= Sea.Sailors(ship.Definition.Scene).ToList();
+        watchers ??= Sea.Sailors(ship.Definition).ToList();
         (float x, float z) = ship.Position;
         byte[] number = SeaPackets.Volley(ship.Definition.Id, 1, 1, 1f, x, z, text, 0xff8000);
         byte[] plain = SeaPackets.Volley(ship.Definition.Id, 1, 1, 1f, x, z);
@@ -218,7 +218,7 @@ public sealed partial class ClientSession
         float mx = x - (float)Math.Sin(heading) * MineSternDistance, mz = z - (float)Math.Cos(heading) * MineSternDistance;
         TakeFromBag(index, 1, "(mine laid)");
         RefreshLoad();
-        SeaMine laid = Sea.LayMine(Scene, mx, mz, mine, MineDamage(mine), MineRadius(mine), this, null);
+        SeaMine laid = Sea.LayMine(Scene, Copy, mx, mz, mine, MineDamage(mine), MineRadius(mine), this, null);
         SystemMessage(mine.Contact
             ? $"You lay a {Context.Data.NameOf(item.Name)}: it goes off when an enemy ship comes near."
             : laid.StuckTo != null || laid.StuckToPlayer != null
@@ -289,7 +289,7 @@ public sealed partial class ClientSession
             return false;
         }
         int targetId = npc?.Definition.Id ?? player!.ObjectId;
-        foreach (ClientSession sailor in Sea.Sailors(Scene))
+        foreach (ClientSession sailor in Sea.Sailors(Scene, Copy))
             sailor.SeaEvent(sailor == player ? ProtocolConstants.SelfObjectId : targetId, "Thrower", thrower.Kind, x, z, thrower.Seconds,
                 sailor == this ? ProtocolConstants.SelfObjectId : ObjectId);
         string name = npc?.Definition.Name ?? player!.ShipName;

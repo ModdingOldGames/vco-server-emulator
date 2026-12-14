@@ -1,3 +1,4 @@
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 
 namespace VoyageCentury.Core.Commands.Commands;
@@ -8,7 +9,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// </summary>
 public sealed class SeaCommands : ITextCommand
 {
-    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances"];
+    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -17,6 +18,9 @@ public sealed class SeaCommands : ITextCommand
         {
             case SeaWorld.PirateAnswerCommand when words.Length >= 2:
                 sea.AnswerEncounter(session, words[1] == "1");
+                return true;
+            case "Amity":
+                session.ReportNationAmity();
                 return true;
             case "SeaInstances":
                 if (sea.Instances.Count == 0)
@@ -52,6 +56,12 @@ public sealed class SeaCommands : ITextCommand
             SeaWorld.Of(session.Context).AnswerEncounter(session, pay, fromBox: false);
             return true;
         }
+        if (words.Length > 0 && words[0].Equals("/amity", StringComparison.OrdinalIgnoreCase))
+        {
+            session.ReportNationAmity();
+            return true;
+        }
+        if (words.Length > 0 && words[0].Equals("/traffic", StringComparison.OrdinalIgnoreCase)) return Traffic(session, words);
         if (words.Length == 0 || words[0] != "/encounter") return false;
         SeaWorld sea = SeaWorld.Of(session.Context);
         if (!session.AtSea || session.SeaSunk) session.SystemMessage("/encounter: only afloat at sea.");
@@ -71,6 +81,42 @@ public sealed class SeaCommands : ITextCommand
             }
             sea.BeginEncounter(session, 0, kinds.Count > 0 ? kinds : null);
         }
+        return true;
+    }
+
+    /// <summary>
+    /// GM / QA "/traffic": the ambient traffic of this world map (SeaWorld.Traffic); "/traffic launch &lt;class&gt; [port]" sends
+    /// one ship of a class now (from that port when given); "/traffic hour &lt;0-23|off&gt;" pins the hour the traffic reads.
+    /// </summary>
+    private static bool Traffic(ClientSession session, string[] words)
+    {
+        SeaWorld sea = SeaWorld.Of(session.Context);
+        if (words.Length >= 3 && words[1].Equals("hour", StringComparison.OrdinalIgnoreCase))
+        {
+            sea.TrafficHourOverride = int.TryParse(words[2], out int hour) ? Math.Clamp(hour, 0, 23) : null;
+            session.SystemMessage($"/traffic: the traffic reads game hour {sea.TrafficHour} ({(sea.TrafficNight ? "night" : "day")}).");
+            return true;
+        }
+        if (!SeaWorld.IsOceanScene(session.Scene) || session.Mover == null)
+        {
+            session.SystemMessage("/traffic: only on the world map.");
+            return true;
+        }
+        if (words.Length >= 3 && words[1].Equals("launch", StringComparison.OrdinalIgnoreCase))
+        {
+            SeaTrafficClass? type = sea.TrafficRules.Classes.FirstOrDefault(c => c.Key.Equals(words[2], StringComparison.OrdinalIgnoreCase));
+            if (type == null)
+            {
+                session.SystemMessage($"/traffic: no class {words[2]} ({string.Join(", ", sea.TrafficRules.Classes.Select(c => c.Key))}).");
+                return true;
+            }
+            string? port = words.Length >= 4 ? string.Join(' ', words.Skip(3)) : null;
+            SeaNpcState? ship = sea.LaunchTraffic(type, session.Scene, [session.Mover.Now()], port);
+            session.SystemMessage(ship == null ? $"/traffic: no lane for {type.Key} here."
+                : $"/traffic: {ship.Definition.Name} of {ship.Definition.Nation} sails for {ship.Definition.Destination} (id {ship.Definition.Id}).");
+            return true;
+        }
+        session.SystemMessage(sea.TrafficReport(session.Scene));
         return true;
     }
 }

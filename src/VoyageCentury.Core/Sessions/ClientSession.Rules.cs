@@ -132,7 +132,7 @@ public sealed partial class ClientSession
         bool storm = InStorm && OnOcean;
         int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
         float wind = WindLevelOverride ?? (storm ? StormRule.WindLevel : 1f);
-        return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: Context.Data.SceneNameKeyOf(Scene));
+        return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene));
     }
 
     public void TickSecond(long tick)
@@ -148,7 +148,12 @@ public sealed partial class ClientSession
             ConsumeSupplies();
             GainVoyageExperience();
         }
+        else _voyageClock = 0;
         TickStorm();
+        TickWorldPorts();
+        TickDiscoveryExpedition(now);
+        if (AtSea) TickDiscoveryGlint(now);
+        else TickLandSurvey();
         TickSeaExits();
         if (tick % AutosaveSeconds == 0) Save();
         RefreshSupplies();
@@ -160,6 +165,8 @@ public sealed partial class ClientSession
         TickPet(tick);
         TickFashion(tick);
         RefreshSelectionFunctions();
+        PublishPartyStatus();
+        TickPartySupport();
     }
 
     public bool ChatAllowed(string channel, ref string text)
@@ -182,7 +189,12 @@ public sealed partial class ClientSession
         return true;
     }
 
-    public void MarkAttacked() => _attackedAt = Environment.TickCount64;
+    public void MarkAttacked()
+    {
+        _attackedAt = Environment.TickCount64;
+        // being hit breaks a pet capture [IGG 2007 FAQ]
+        InterruptCapture("You were attacked: the capture failed.");
+    }
 
     /// <summary>When the player was last attacked (Environment.TickCount64; 0 = not since the scene was entered).</summary>
     public long AttackedAt => _attackedAt;
@@ -396,7 +408,7 @@ public sealed partial class ClientSession
     {
         Dictionary<int, ItemStack> stored = openBox ? OpenStore : Character.Warehouse;
         bool shown = _warehouseOpen && ReferenceEquals(stored, OpenStore);
-        bool stacks = ItemCatalog.Number(item.Name, "ItemType") != SeaPackets.ItemTypeEquipment;
+        bool stacks = ItemCatalog.Number(item.Name, "ItemType") != SeaPackets.ItemTypeEquipment && item.Pet == null;
         int slot = stacks ? stored.FirstOrDefault(pair => pair.Value.Name == item.Name).Key : 0;
         if (slot != 0)
         {
@@ -674,15 +686,21 @@ public sealed partial class ClientSession
 
     private void GainVoyageExperience()
     {
-        (float x, float z) = Mover!.Now();
-        if (MathF.Abs(x - Mover.DestinationX) < 0.01f && MathF.Abs(z - Mover.DestinationZ) < 0.01f) return;
+        // VKen85's Jan 2007 FAQ (Maneuverability, Experience & Skills): a provisioned
+        // ship can train at anchor on the high seas. The storm exception requires movement.
+        bool moving = Mover!.SpeedNow > 0;
+        bool sailingStorm = OnOcean && InStorm && moving;
+        if ((!OnOcean && !moving) || (!sailingStorm && BagCount(ProvisionItem) <= 0))
+        {
+            _voyageClock = 0;
+            return;
+        }
         if (++_voyageClock < Math.Max(1, Rule.Skills.VoyageExperienceSeconds)) return;
-        if (Starving) { _voyageClock = 0; return; }
         _voyageClock = 0;
-        // a storm makes the voyage count for more (StormRules.VoyageExperienceFactor)
-        int factor = InStorm ? Math.Max(1, StormRule.VoyageExperienceFactor) : 1;
-        GainSkillExperience("SKILL_NAVIGATE", (long)Rule.Skills.VoyageExperience * factor, floating: false);
-        GainShipExperience(ShipAttribute.Move, Rule.Skills.ManeuverExperience);
+        int factor = sailingStorm ? Math.Max(1, StormRule.VoyageExperienceFactor) : 1;
+        var tick = Rule.Skills.SailingTick(OnOcean ? ActiveShipType : null);
+        GainSkillExperience("SKILL_NAVIGATE", (long)tick.Voyage * factor);
+        GainShipExperience(ShipAttribute.Move, (long)tick.Maneuver * factor);
     }
 
     private static bool InHold(ItemStack item)

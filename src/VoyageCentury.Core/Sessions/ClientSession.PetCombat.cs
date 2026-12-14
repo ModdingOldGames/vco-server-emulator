@@ -1,0 +1,260 @@
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol;
+using VoyageCentury.Core.Protocol.Packets;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>
+/// The pet beside its owner (docs/pets.md "Combat"): it follows (runs beyond 5 m, walks within 5 m, stops within 1 m
+/// [IGG 2008]); Attack sends it at the owner's target (a monster, or a player the owner may attack [IGG 2008]); Defend
+/// (passive) strikes whatever attacks the owner; Stay holds the spot and strikes enemies that come near [client Pet_Stop];
+/// the Frenzy and Alert states fight on their own within 10 m [client]. A monster it strikes turns on the pet; the kill,
+/// its experience and spoils go to the owner [IGG 2008]; the pet gains battle EXP. No pets at sea.
+/// </summary>
+public sealed partial class ClientSession
+{
+    private float _petX;
+    private float _petZ;
+    private bool _petStay;
+    private MonsterDefinition? _petTarget;
+    private ClientSession? _petPlayerTarget;
+    private long _petNextStrikeAt;
+    private long _petFoughtAt;
+
+    /// <summary>Where the pet stands now (for bots and tests).</summary>
+    public (float X, float Z) PetPosition => (_petX, _petZ);
+
+    public MonsterDefinition? PetTarget => _petTarget;
+
+    /// <summary>Pet_Attack: the owner's selected target, else the nearest monster within reach.</summary>
+    public void OrderPetAttack(PetRecord pet)
+    {
+        if (pet.Fealty < PetRule.ObedientFealty)
+        {
+            SystemMessage($"{pet.Name} ignores you. Feed it to win back its loyalty.");
+            return;
+        }
+        if (CombatTarget != 0 && Context.World.Sessions.FirstOrDefault(s => s.ObjectId == CombatTarget) is { } player)
+        {
+            if (!MayAttackPlayer(player, out string reason))
+            {
+                SystemMessage(reason.Length > 0 ? reason : $"{pet.Name} may not attack {player.Name}.");
+                return;
+            }
+            _petPlayerTarget = player;
+            _petTarget = null;
+            _petStay = false;
+            SetPetDictate(PetDictateAttack);
+            return;
+        }
+        MonsterDefinition? monster = Mover == null ? null : SkillTarget();
+        if (monster == null)
+        {
+            SystemMessage("There is no enemy within reach.");
+            return;
+        }
+        if (PetBook.ByTamable.ContainsKey(monster.Id) && CombatTarget != monster.Id)
+        {
+            SystemMessage("Select the enemy your pet should attack.");
+            return;
+        }
+        _petTarget = monster;
+        _petPlayerTarget = null;
+        _petStay = false;
+        SetPetDictate(PetDictateAttack);
+    }
+
+    /// <summary>Sends the pet at a monster (bots, tests): as Pet_Attack with that monster selected.</summary>
+    public bool SendPetAt(MonsterDefinition monster)
+    {
+        if (AtSea || ActivePet is not { } pet || pet.Fealty < PetRule.ObedientFealty) return false;
+        _petTarget = monster;
+        _petPlayerTarget = null;
+        _petStay = false;
+        SetPetDictate(PetDictateAttack);
+        return true;
+    }
+
+    private void TickPetCombat(PetRecord pet)
+    {
+        if (Mover == null) return;
+        long now = Environment.TickCount64;
+        (float ox, float oz) = Mover.Now();
+        if (_petTarget != null && (Context.World.Monster(_petTarget, Copy).Dead || _petTarget.Scene != Scene)) EndPetFight();
+        if (_petPlayerTarget != null && (_petPlayerTarget.Hp <= 0 || !MayAttackPlayer(_petPlayerTarget, out _))) EndPetFight();
+        if (_petTarget == null && _petPlayerTarget == null) _petTarget = PetAutoTarget(pet, ox, oz);
+        if (_petPlayerTarget is { Mover: not null } victim)
+        {
+            (float vx, float vz) = victim.Mover.Now();
+            if (StepPetTowards(pet, vx, vz, 1.5f) && now >= _petNextStrikeAt) PetStrikePlayer(pet, victim, now);
+            return;
+        }
+        if (_petTarget != null)
+        {
+            MonsterState state = Context.World.Monster(_petTarget, Copy);
+            // a pet that runs too far from its owner (30 m) comes back [estimate]
+            if ((state.X - ox) * (state.X - ox) + (state.Z - oz) * (state.Z - oz) > 900)
+            {
+                EndPetFight();
+                return;
+            }
+            if (StepPetTowards(pet, state.X, state.Z, 1.5f) && now >= _petNextStrikeAt) PetStrikeMonster(pet, _petTarget, state, now);
+            return;
+        }
+        if (_petStay) return;
+        FollowOwner(pet, ox, oz);
+    }
+
+    private void FollowOwner(PetRecord pet, float ox, float oz)
+    {
+        // follow: run beyond 5 m, walk within, stop at 1-2 m behind the owner [IGG 2008]
+        float dx = ox - _petX, dz = oz - _petZ;
+        float distance = MathF.Sqrt(dx * dx + dz * dz);
+        if (distance <= (AtSea ? 7f : Math.Max(PetRule.FollowStopWithin, 2f))) return;
+        if (distance > 40)
+        {
+            // left far behind (a door, a teleport): it catches up at once
+            _petX = ox + 1.5f;
+            _petZ = oz + 1.5f;
+            BroadcastPetMove(_petX, _petZ, _petX, _petZ, 0);
+            return;
+        }
+        float keep = (AtSea ? 6f : 1.5f) / distance;
+        StepPetTowards(pet, ox - dx * keep, oz - dz * keep, 0.2f);
+    }
+
+    /// <summary>Who the pet fights on its own: Stay (near the pet), Frenzy (within 10 m), Defend and Alert (an enemy that
+    /// fights the owner within 10 m) [client, IGG 2008]. Tamable animals and guards are never picked [IGG 2008].</summary>
+    private MonsterDefinition? PetAutoTarget(PetRecord pet, float ox, float oz)
+    {
+        float range = PetRule.ActiveRange;
+        bool frenzy = PetStateOn(pet, "1*Pet_A");
+        bool guard = Character.PetDictate == PetDictateDefend || PetStateOn(pet, "1*Pet_D");
+        if (!_petStay && !frenzy && !guard) return null;
+        (float cx, float cz) = _petStay ? (_petX, _petZ) : (ox, oz);
+        return Context.Data.Monsters.Values
+            .Where(m => m.Scene == Scene && !PetBook.ByTamable.ContainsKey(m.Id))
+            .Select(m => (Monster: m, State: Context.World.Monster(m, Copy)))
+            .Where(p => !p.State.Dead && !p.State.Fled)
+            .Where(p => (p.State.X - cx) * (p.State.X - cx) + (p.State.Z - cz) * (p.State.Z - cz) <= range * range)
+            .Where(p => (frenzy || _petStay) && (p.Monster.Aggressive || p.State.Target != null) || p.State.Target == this)
+            .OrderBy(p => (p.State.X - cx) * (p.State.X - cx) + (p.State.Z - cz) * (p.State.Z - cz))
+            .Select(p => p.Monster).FirstOrDefault();
+    }
+
+    private void EndPetFight()
+    {
+        _petTarget = null;
+        _petPlayerTarget = null;
+        if (Character.PetDictate == PetDictateAttack) SetPetDictate(PetDictateFollow);
+    }
+
+    /// <summary>Moves the pet up to one second's run toward (x, z), stopping <paramref name="within"/> short; true when it is
+    /// there.</summary>
+    private bool StepPetTowards(PetRecord pet, float x, float z, float within)
+    {
+        float dx = x - _petX, dz = z - _petZ;
+        float distance = MathF.Sqrt(dx * dx + dz * dz);
+        if (distance <= within + 0.05f) return true;
+        // run speed of the owner beyond 5 m, a walk within [IGG 2008], slowed by poor health [IGG 2008]
+        float speed = (distance > PetRule.FollowRunBeyond ? 6f : 3f) * PetSpeedPercent(pet) / 100f;
+        float step = MathF.Min(speed, distance - within);
+        float tx = _petX + dx / distance * step, tz = _petZ + dz / distance * step;
+        BroadcastPetMove(_petX, _petZ, tx, tz, speed);
+        _petX = tx;
+        _petZ = tz;
+        return distance - step <= within + 0.05f;
+    }
+
+    private void BroadcastPetMove(float fromX, float fromZ, float toX, float toZ, float speed)
+    {
+        int heading = World.HeadingTo(fromX, fromZ, toX, toZ) ?? 0;
+        byte[] move = speed > 0
+            ? ScenePackets.PlaceObject(PetObjectId, fromX, GroundAt(fromX, fromZ, Height), fromZ, toX, toZ, speed, ProtocolConstants.RunAction, heading)
+            : ScenePackets.PlaceObject(PetObjectId, toX, GroundAt(toX, toZ, Height), toZ, orient: heading);
+        Send(move, "(pet moves)");
+        ToOthers(move, "(pet moves)");
+    }
+
+    /// <summary>One strike every 2 s [estimate]: hit and damage by the pet's attributes against the monster's; the monster
+    /// turns on the pet when nobody holds it; battle EXP (monster EXP + 1000) / 250 - level, 0-5 [IGG 2008].</summary>
+    private void PetStrikeMonster(PetRecord pet, MonsterDefinition monster, MonsterState state, long now)
+    {
+        _petNextStrikeAt = now + PetRule.AttackSeconds * 1000L;
+        _petFoughtAt = now;
+        PetStatLine stats = PetStats(pet);
+        byte[] swing = ScenePackets.PlayAction(PetObjectId, Context.Data.Actions.Attack, attack: true);
+        Send(swing, "(pet attacks)");
+        ToOthers(swing, "(pet attacks)");
+        if (state.Target == null)
+        {
+            Context.World.Provoke(monster, this);
+            state.TargetsPet = true;
+        }
+        int battle = Math.Clamp((monster.KillExp + PetRule.BattleExperienceBase) / Math.Max(1, PetRule.BattleExperienceDivisor) - pet.Level, 0, PetRule.BattleExperienceMax);
+        PetGainExperience(battle * PetRule.AttackSeconds);
+        if (!CombatRules.Hits(Rule.Combat, stats.Hit, monster.Dodge))
+        {
+            Send(ChatPackets.FloatingText(monster.Id, "Miss", 0xffffff), "(pet miss)");
+            return;
+        }
+        int dealt = CombatRules.Damage(Rule.Combat, stats.Attack, MonsterDefence(monster, state));
+        if (!Wound(monster, state, dealt, 0x80ff80)) EndPetFight();
+    }
+
+    private void PetStrikePlayer(PetRecord pet, ClientSession victim, long now)
+    {
+        _petNextStrikeAt = now + PetRule.AttackSeconds * 1000L;
+        _petFoughtAt = now;
+        PetStatLine stats = PetStats(pet);
+        byte[] swing = ScenePackets.PlayAction(PetObjectId, Context.Data.Actions.Attack, attack: true);
+        Send(swing, "(pet attacks)");
+        ToOthers(swing, "(pet attacks)");
+        if (!CombatRules.Hits(Rule.Combat, stats.Hit, victim.Properties.Int("DodgeRatio"))) return;
+        int dealt = victim.ReduceTaken(CombatRules.Damage(Rule.Combat, stats.Attack, victim.Properties.Int("DF")));
+        if (dealt > 0) victim.TakePlayerHit(this, dealt);
+    }
+
+    /// <summary>A monster that holds the pet strikes it (World.TickMonsters through TakeMonsterHit); false when the pet is not
+    /// out any more (the monster turns on the owner).</summary>
+    private bool PetTakesMonsterHit(MonsterDefinition monster, MonsterState state)
+    {
+        PetRecord? pet = ActivePet;
+        if (pet == null || AtSea)
+        {
+            state.TargetsPet = false;
+            return false;
+        }
+        byte[] swing = ScenePackets.PlayAction(monster.Id, Context.Data.Actions.Attack, attack: true);
+        Send(swing, "(monster swings)");
+        ToOthers(swing, "(monster swings)");
+        PetStatLine stats = PetStats(pet);
+        if (!CombatRules.Hits(Rule.Combat, monster.Hit, stats.Dodge))
+        {
+            Send(ChatPackets.FloatingText(PetObjectId, "Miss", 0xffffff), "(pet dodges)");
+            return true;
+        }
+        int taken = CombatRules.Damage(Rule.Combat, monster.Attack, stats.Defence);
+        pet.Hp = Math.Max(0, pet.Hp - taken);
+        Send(ChatPackets.FloatingText(PetObjectId, $"-{taken}", 0xff0000), "(pet hurt)");
+        // the pet strikes back at whatever strikes it (passive strategy [IGG 2008])
+        if (_petTarget == null && _petPlayerTarget == null && !PetBook.ByTamable.ContainsKey(monster.Id)) _petTarget = monster;
+        if (pet.Hp <= 0)
+        {
+            state.TargetsPet = false;
+            state.Target = null;
+            PetDies(pet, $"killed by a {monster.Name}");
+            return true;
+        }
+        UpdatePet(new PropertyBag { ["HP"] = pet.Hp, ["RatioHP"] = 100 * pet.Hp / Math.Max(1, stats.MaxHp) }, everyone: true);
+        return true;
+    }
+
+    /// <summary>The owner strikes a monster: a guarding pet (Defend / Alert) joins in on that monster.</summary>
+    private void PetJoinsOwner(MonsterDefinition monster)
+    {
+        if (ActivePet is not { } pet || AtSea || _petTarget != null || _petPlayerTarget != null) return;
+        if (Character.PetDictate == PetDictateDefend || PetStateOn(pet, "1*Pet_D") || PetStateOn(pet, "1*Pet_A")) _petTarget = monster;
+    }
+}

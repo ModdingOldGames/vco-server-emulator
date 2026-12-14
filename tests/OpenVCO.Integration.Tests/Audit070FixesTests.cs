@@ -149,7 +149,7 @@ public sealed class Audit070FixesTests
     public async Task The_quiz_welcome_scroll_gets_the_daily_quota()
     {
         using GameClient client = await JoinAsync("fixquiz");
-        OnServer(client, s => { Research070Helpers.SetSkill(Context, s, "SKILL_SEABATTLE", 20); s.Character.QuizDay = ""; s.Character.QuizToday = 0; return 0; });
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 20); s.Character.QuizDay = ""; s.Character.QuizToday = 0; return 0; });
         Forget(client);
         client.Command("csShowSailorBarWnd 1 0");
         Assert.True(await GetAsync(client, "scQuizExp 0"), "no scQuizExp: the scroll says 0 questions");

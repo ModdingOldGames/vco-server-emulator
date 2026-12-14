@@ -27,6 +27,8 @@ public enum QuestKind
     /// profession level (the highest skill, as &lt;see cref="QuestDefinition.MinLevel"/&gt; reads it), "TOTAL" the sum of all skill
     /// levels (0.70 "Character skill points shall reach 300"). Done as soon as the level is reached, also on acceptance.</summary>
     Level = 8,
+    /// <summary>Find and authenticate the catalogue entry named by <see cref="QuestDefinition.DiscoveryId"/>.</summary>
+    Discovery = 9,
 }
 
 /// <summary>A quest article that drops while its Bring step is open (0.70 journal articles nobody sells or crafts).</summary>
@@ -61,6 +63,13 @@ public sealed class QuestDefinition
     public string Item { get; set; } = "";
     /// <summary>Visit quests: the scene to reach.</summary>
     public int Scene { get; set; }
+    public int DiscoveryId { get; set; }
+    public List<int> Findings { get; set; } = [];
+    public List<int> Ports { get; set; } = [];
+    public int MoveRequired { get; set; }
+    public int RaiderTier { get; set; }
+    public string AllianceGroup { get; set; } = "";
+    public string RewardTitle { get; set; } = "";
     public int Count { get; set; } = 1;
     public int Gold { get; set; }
     public int Experience { get; set; }

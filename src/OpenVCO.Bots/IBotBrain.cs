@@ -208,8 +208,5 @@ namespace OpenVCO.Bots
         public bool PartyStay { get; set; }
         /// <summary>Monster the leader told the party to attack (0 = pick the leader's target).</summary>
         public int PartyTarget { get; set; }
-        /// <summary>Party loot rule: "me" (the bot takes its kills), "you" (it leaves killing blows, and so the loot, to the
-        /// leader), "share" (every other kill).</summary>
-        public string PartyLoot { get; set; } = "share";
     }
 }

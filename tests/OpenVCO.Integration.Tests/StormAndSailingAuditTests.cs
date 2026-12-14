@@ -1,4 +1,6 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
+using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
 using VoyageCentury.Core.Sessions;
@@ -36,9 +38,9 @@ public sealed class StormAndSailingAuditTests
 
     private static string Name(string account) => account[..1].ToUpperInvariant() + account[1..];
 
-    private async Task<(GameClient Client, List<string> Log)> JoinAsync(string account)
+    private async Task<(GameClient Client, List<string> Log)> JoinAsync(string account, ProtocolVersion version = ProtocolVersion.Beta121)
     {
-        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret", ClientVersion = version });
         var log = new List<string>();
         client.SystemMessageReceived += message => { lock (log) log.Add(message.Text); };
         await client.JoinAsync(Name(account));
@@ -112,6 +114,132 @@ public sealed class StormAndSailingAuditTests
         }
     }
 
+    [Theory]
+    [InlineData(0, 0, 500, 5)]
+    [InlineData(1, 0, 1030, 5)]
+    [InlineData(1, 2, 3090, 5)]
+    [InlineData(3, 0, 3712, 15)]
+    [InlineData(3, 1, 3712, 15)]
+    [InlineData(3, 2, 11134, 15)]
+    [InlineData(6, 0, 7706, 30)]
+    [InlineData(10, 0, 12504, 50)]
+    [InlineData(10, 2, 37512, 50)]
+    public void High_sea_training_tracks_hull_and_keeps_captain_and_ship_separate(int tier, int kind, int voyage, int move)
+    {
+        var ship = new ShipDefinition { Tier = tier, Kind = kind };
+        var rules = new SkillRules();
+        Assert.Equal((voyage, move), rules.SailingTick(ship));
+        Assert.Equal((500, 5), rules.SailingTick(null));
+    }
+
+    [ClientInstallFact]
+    public async Task Provisioned_high_seas_train_voyage_and_the_active_ship_even_at_anchor()
+    {
+        (GameClient client, _) = await JoinAsync("itseaexp", ProtocolVersion.V070);
+        using (client)
+        {
+            var scripts = new List<string>();
+            client.ScriptReceived += m => { lock (scripts) scripts.Add(m.Text); };
+            var session = Session(client);
+            client.Say("/ship 1000001");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Self.MoveCount > 0, Wait));
+            var rules = Context.Data.Rules.Skills;
+            int seconds = rules.VoyageExperienceSeconds;
+            OnServer(() =>
+            {
+                var ship = session.ActiveShip;
+                var other = new OwnedShip();
+                session.Character.Fleet!.Add(other);
+                const string voyage = "SKILL_NAVIGATE";
+                int Exp() => session.Character.SkillExperience.GetValueOrDefault(voyage);
+                void Tick(int count)
+                {
+                    for (int i = 1; i <= count; i++) session.TickSecond(i);
+                }
+
+                // No XP between running out and the next daily food check. Also resets any
+                // elapsed fraction of a period before the test takes the world lock.
+                session.Items.Clear();
+                Tick(seconds);
+                Assert.Equal(0, Exp());
+                Assert.Equal(0, ship.ExpMove);
+                Assert.True(session.GiveItem(ClientSession.ProvisionItem, 30));
+                Assert.Equal(0, session.Mover!.SpeedNow);
+                Tick(seconds - 1);
+                Assert.Equal(0, ship.ExpMove);
+                Tick(1);
+                Assert.Equal(rules.ManeuverExperience, ship.ExpMove);
+                Assert.Equal(2, session.SkillLevel(voyage));
+                Assert.Equal(rules.VoyageExperience - rules.ExperienceToNext(1), Exp());
+                int before = Exp();
+
+                session.Items.Clear();
+                session.CatchInStorm();
+                Tick(seconds);
+                Assert.Equal(before, Exp());
+                session.Mover.MoveTo(session.Mover.DestinationX + 500, session.Mover.DestinationZ);
+                Tick(seconds);
+                int factor = session.StormRule.VoyageExperienceFactor;
+                Assert.Equal(before + factor * rules.VoyageExperience, Exp());
+                Assert.Equal((1 + factor) * rules.ManeuverExperience, ship.ExpMove);
+                Assert.Equal(0, other.ExpMove);
+                return 0;
+            });
+            Assert.True(await client.PumpUntilAsync(() => Heard(scripts, $"+{rules.VoyageExperience} xp")
+                && Heard(scripts, $"+{rules.ManeuverExperience} xp")
+                && Heard(scripts, "uplevel2"), Wait));
+            Assert.False(Heard(scripts, "Maneuverability EXP"));
+            Assert.False(Heard(scripts, "Voyage EXP"));
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task Ship_experience_carries_over_updates_the_fleet_view_and_stops_at_the_tier_cap()
+    {
+        (GameClient client, _) = await JoinAsync("itshipxp", ProtocolVersion.V070);
+        using (client)
+        {
+            var scripts = new List<string>();
+            client.ScriptReceived += m => { lock (scripts) scripts.Add(m.Text); };
+            var session = Session(client);
+            OnServer(() =>
+            {
+                var ship = session.ActiveShip;
+                session.GainSkillExperience("SKILL_SPEECHCRAFT", 600);
+                session.GainSkillExperience("SKILL_SEABATTLE", 660);
+                session.GainShipExperience(ShipAttribute.Move, 405);
+                session.GainShipExperience(ShipAttribute.Move, 5);
+                session.TickSecond(1);
+                Assert.Equal((2, 80), (ship.LevelLoad, ship.ExpLoad));
+                Assert.Equal((2, 260), (ship.LevelFight, ship.ExpFight));
+                Assert.Equal((2, 10), (ship.LevelMove, ship.ExpMove));
+                return 0;
+            });
+            int Value(string key) => client.World.Views.TryGetValue(ViewId.Ship, out var view)
+                && view.Items.TryGetValue(1, out var item) && item.TryGetValue(key, out var value) ? Convert.ToInt32(value) : -1;
+            Assert.True(await client.PumpUntilAsync(() => Value("ExpMove") == 10 && Heard(scripts, "+5 xp"), Wait));
+            Assert.Equal(80, Value("ExpLoad"));
+            Assert.Equal(260, Value("ExpFight"));
+            Assert.Equal(2, Value("LevelMove"));
+            Assert.Equal(Context.Data.Rules.Skills.ExperienceToNext(2), Value("ExpMaxLoad"));
+            Assert.True(Heard(scripts, "+480 xp"));
+            Assert.True(Heard(scripts, "+660 xp"));
+            Assert.True(Heard(scripts, "uplevel3"));
+            OnServer(() =>
+            {
+                session.GainShipExperience(ShipAttribute.Load, int.MaxValue);
+                session.GainShipExperience(ShipAttribute.Load, 42);
+                session.TickSecond(2);
+                return 0;
+            });
+            Assert.True(await client.PumpUntilAsync(() => Value("LevelLoad") == session.ShipAttributeCap, Wait));
+            Assert.Equal(0, Value("ExpLoad"));
+            Assert.Equal(0, Value("ExpMaxLoad"));
+            Assert.False(Heard(scripts, $"+{int.MaxValue} xp"));
+            Assert.False(Heard(scripts, "+42 xp"));
+        }
+    }
+
     [ClientInstallFact]
     public async Task A_storm_catches_the_ship_batters_hull_and_sail_and_blows_over()
     {
@@ -153,8 +281,13 @@ public sealed class StormAndSailingAuditTests
             // the Adventurer Alliance Master of Athens (npcs.json 109, at 69, -49)
             client.Say("/tp 68 -48");
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
-            string record = OnServer(() => DiscoveryBook.For(session.Context.Settings).Items.First(pair => pair.Value == 2).Key);
-            Assert.True(OnServer(() => session.GiveItem(record, 1)));
+            var finding = OnServer(() => DiscoveryBook.For(session.Context.Settings).ById[5000001]);
+            Assert.True(OnServer(() =>
+            {
+                session.Character.AuthenticatedDiscoveries = [];
+                session.Character.Discoveries.Add(finding.Id);
+                return session.GiveItem(finding.Item, 1);
+            }));
             int money0 = OnServer(() => session.Money);
 
             client.Interact(109);
@@ -162,7 +295,7 @@ public sealed class StormAndSailingAuditTests
                 "the identifier does not offer the authentication");
             client.ChooseOption(109, ClientSession.AuthenticateDiscoveriesOption);
             Assert.True(await client.PumpUntilAsync(() => Heard(log, "1 discovery record(s) authenticated"), Wait), "no authentication message with the record count");
-            Assert.Equal(money0 + 2000, OnServer(() => session.Money));
+            Assert.Equal(money0 + 1155, OnServer(() => session.Money));
         }
     }
 

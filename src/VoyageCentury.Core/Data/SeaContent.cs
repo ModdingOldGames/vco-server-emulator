@@ -272,6 +272,89 @@ public sealed class WorldShipSpawn
     public string Confidence { get; set; } = "";
 }
 
+/// <summary>A world-map entrance of a sea battlefield: the guide's zone point, entered by sailing into it. Each entrance
+/// leads into its own copy of the battlefield (a Chinese closed-test patch note, year not given: "the four entrances of a
+/// region no longer share one scene"), with pirates of its rank.</summary>
+public sealed class BattlefieldEntrance
+{
+    public float X { get; set; }
+    public float Z { get; set; }
+    /// <summary>Pirate rank of the copy behind this entrance (the guide's ring band).</summary>
+    public int Rank { get; set; } = 1;
+}
+
+/// <summary>
+/// A Sea Battlefield as an instanced sea area (seacombat.json "Battlefields", docs/sea-combat.md 4c): world-map entrances
+/// marked with the blue anchor, a copy of a host sea scene per entrance shared by every captain who sails in, endless pirates
+/// of the entrance's rank thicker towards the centre (the wreck), a flagship on a long timer, the Leave button.
+/// </summary>
+public sealed class SeaBattlefield
+{
+    public string Key { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>Client name key (IDName00006060-6110 "... Battlefield").</summary>
+    public string NameKey { get; set; } = "";
+    /// <summary>The pirates in the entry line "Here is a beachhead of [Crete Pirates]".</summary>
+    public string Pirates { get; set; } = "";
+    /// <summary>Name over the entrance marks (BBO: "Cretan Pirates Instance"); empty = "{Pirates} Instance".</summary>
+    public string InstanceName { get; set; } = "";
+    public string MarkName => InstanceName.Length > 0 ? InstanceName : $"{Pirates} Instance";
+    /// <summary>Ship name prefix ("Crete" -> "Crete Peg Leg Armed Ship").</summary>
+    public string Prefix { get; set; } = "";
+    /// <summary>World map of the entrances.</summary>
+    public int Map { get; set; } = 1000001;
+    /// <summary>The 0.70 map2 marker (wx, wz) of the battlefield's name: where the minimap and the world map label it.</summary>
+    public float MarkX { get; set; }
+    public float MarkZ { get; set; }
+    public List<BattlefieldEntrance> Entrances { get; set; } = [];
+    /// <summary>Sea scene that hosts the copies (0 = BattlefieldRules.HostScene).</summary>
+    public int HostScene { get; set; }
+    public string Kind { get; set; } = "Armed";
+    /// <summary>Flagship: in the copy of the hardest entrance (highest rank, first such).</summary>
+    public SeaInstanceBoss? Flagship { get; set; }
+    public int FlagshipRespawnMaxSeconds { get; set; }
+    /// <summary>World-map ship spawns (WorldSpawns keys) the battlefield replaces: its ring ships and flagship move inside.</summary>
+    public List<string> Replaces { get; set; } = [];
+    public int MinSeaBattleLevel { get; set; }
+    public string Source { get; set; } = "";
+    public string Confidence { get; set; } = "";
+}
+
+/// <summary>Rules shared by every battlefield (seacombat.json "BattlefieldRules"; numbers are [estimate] unless noted).</summary>
+public sealed class BattlefieldRules
+{
+    public bool Enabled { get; set; } = true;
+    /// <summary>0.70 sea scene that hosts the copies: the open-sea scene 1900001 (VIDICON huge, FOGTYPE sea, one round open sea).</summary>
+    public int HostScene { get; set; } = 1900001;
+    /// <summary>World-map reach of an entrance (world-map units, about 1/20 of a sea scene).</summary>
+    public float EntranceRadius { get; set; } = 3f;
+    /// <summary>Radius of the pirate waters in the host scene; ships are placed in three bands around the centre (the wreck).</summary>
+    public float Radius { get; set; } = 220f;
+    /// <summary>Ships per band (inner, middle, outer): the inner band is the smallest, so the pirates are thickest there
+    /// (2004 Crete guide: "the closer to the wreck, the more pirates").</summary>
+    public int InnerShips { get; set; } = 3;
+    public int MiddleShips { get; set; } = 3;
+    public int OuterShips { get; set; } = 2;
+    /// <summary>A sunk pirate comes back after a time drawn between these (endless spawning).</summary>
+    public int RespawnSeconds { get; set; } = 90;
+    public int RespawnMaxSeconds { get; set; } = 180;
+    /// <summary>Centre of the pirate waters in the host scene (null = found on the scene's water). 1900001 is one round open
+    /// sea 50 000 units across; the prologue ship starts at (2598, 1500) [client scene data].</summary>
+    public float? CentreX { get; set; }
+    public float? CentreZ { get; set; }
+    /// <summary>Captains arrive this far from the centre, on its south side, facing it.</summary>
+    public float ArrivalDistance { get; set; } = 320f;
+    /// <summary>The Leave button works after this many seconds without being attacked (Chinese closed-test patch note: 30 s;
+    /// the 0.70 button's grey tooltip Other_00001057 says 10 s).</summary>
+    public int LeaveQuietSeconds { get; set; } = 30;
+    /// <summary>The entry line (BBO chat log 2026-12-13; {0} = the battlefield's pirates).</summary>
+    public string EntryText { get; set; } = "Here is a beachhead of [{0}]. Be careful of battleship ambushes.";
+    /// <summary>World-map marker object: the 0.70 world-map anchor ring 4000256 (锚特效, the glowing blue anchor on a blue
+    /// ring that also marks the world-map ports), as BBO marks its battlefield entrances (user's BBO screenshot 2026-12-13:
+    /// "Cretan Pirates Instance" over that anchor at the Crete battlefield).</summary>
+    public int MarkerModel { get; set; } = 4000256;
+}
+
 /// <summary>A drop of a sea loot table; Photo overrides the item's own icon (the beta's drawings have none).</summary>
 public sealed class SeaLootDrop
 {
@@ -295,11 +378,14 @@ public sealed class SeaCombatData
     public string OpenSeaPrefix { get; set; } = "";
     public List<SeaInstance> Instances { get; set; } = [];
     public List<WorldShipSpawn> WorldSpawns { get; set; } = [];
+    /// <summary>Sea Battlefields as instanced sea areas (SeaWorld.Battlefields).</summary>
+    public List<SeaBattlefield> Battlefields { get; set; } = [];
+    public BattlefieldRules BattlefieldRules { get; set; } = new();
+    /// <summary>Ambient traffic on the world maps: trade ships, convoys, patrols, frigates, night smugglers (SeaWorld.Traffic).</summary>
+    public SeaTrafficRules Traffic { get; set; } = new();
     /// <summary>World-map NPC ships: aggro and wander radius in world-map units (the map is about 1/20 of a sea scene).</summary>
     public float OceanAggroRadius { get; set; } = 8f;
     public float OceanWanderRadius { get; set; } = 4f;
-    /// <summary>Speed factor of NPC ships on the world map.</summary>
-    public int OceanSpeedPercent { get; set; } = 40;
     /// <summary>A captain who escapes from a world-map ship's battle sees it back on the map after this long.</summary>
     public int OceanReturnSeconds { get; set; } = 60;
     /// <summary>Navy ships sent after wanted players (client names "Patrol Warship" IDName00005709).</summary>
@@ -380,7 +466,7 @@ public static class SeaContent
             Boards = k.Boards,
             CarriesCargo = k.Cargo,
             ExperiencePercent = grade.ExperiencePercent,
-            SailCloth = 2900000,
+            SailCloth = SeaNpcDefinition.PirateBlackSailCloth,
             X = x,
             Z = z,
         };

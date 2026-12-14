@@ -20,6 +20,14 @@ internal static class Research070Helpers
         else session.Character.LearnedSkills[key] = level;
     }
 
+    /// <summary>Sets the vocation (0.70 profession) level directly, without the level-up lines (gates, route points, HP).</summary>
+    public static void SetVocation(ServerContext context, ClientSession session, int level)
+    {
+        session.Character.VocationExp = context.Data.Rules.Vocation.TotalAt(level);
+        session.RefreshStats();
+        session.RefreshWorkProperties();
+    }
+
     /// <summary>Founds a guild for the session on the server (relaxed founding rules, restored afterwards).</summary>
     public static Guild FoundGuild(ServerContext context, ClientSession session, string name)
     {

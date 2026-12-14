@@ -98,11 +98,17 @@ public sealed partial class Generator
             RefitEstimates070();
             ApplyTreasureGuide2008();
             ApplyPlantingVideo2007();
+            FitTelescopeQuests();
+            AddDiscoveryIdentifiers();
+            ApplyDiscoveryDirectory();
+            ApplyGatheringDistricts();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();
         BuildRecipeFamilies();
         BuildDrawings();
+        if (Is070) ApplyBboLiveShops070();
+        ApplyBotEconomyGatherables();
         WriteAll();
     }
 

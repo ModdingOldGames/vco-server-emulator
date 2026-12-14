@@ -45,6 +45,8 @@ public sealed class SceneLoadedHandler : IMessageHandler
         // all), as learning a production skill already does.
         session.SendSkillState();
         session.ResendRecipes();
+        // the Leave button again once the scene is up: a CanLeaveGroup sent while the client was still loading was lost
+        session.ResendLeaveGroup();
         SeaWorld.Of(session.Context).OnSceneLoaded(session);
     }
 }
@@ -59,6 +61,7 @@ public sealed class InteractHandler : IMessageHandler
         int target = (int)reader.Seek(0x16).ReadUInt32();
         GameData data = session.Context.Data;
         if (session.OnSeaObjectClicked(target)) return;
+        if (session.OnDockClicked(target)) return;
         if (session.OnLinkClicked(target)) return;
 
         if (session.OnGatherSpotClicked(target)) return;

@@ -45,7 +45,8 @@ public static class ProgressTables
 
     public static readonly TableDefinition Memory = new(23, "Memory", SevenNumbers());
 
-    public static readonly TableDefinition TaskFinding = new(24, "task_finding", [new("Name", PropertyType.String)]);
+    public static readonly TableDefinition TaskFinding = new(24, "task_finding",
+        [new("Name", PropertyType.String), new("Authenticated", PropertyType.U32)]);
 
     public static readonly TableDefinition[] All =
         [SkillAdv, UniqueSkill, TaskAccepted, TaskCompleted, TaskRecord, RwList, Memory, TaskFinding];

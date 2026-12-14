@@ -139,7 +139,7 @@ public sealed partial class Generator
         }
         return type switch
         {
-            "Sword" or "Falchion" or "Axe" or "Gun" or "Tool" or "Clothes" or "Hat" => 15,
+            "Sword" or "Falchion" or "Axe" or "Gun" or "Tool" or "Clothes" or "Hat" or "Telescope" => 15,
             "Material" => 23,
             _ => kind == 2 ? 15 : 17,
         };

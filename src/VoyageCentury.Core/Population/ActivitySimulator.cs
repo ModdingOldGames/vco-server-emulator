@@ -150,6 +150,7 @@ public sealed partial class ActivitySimulator
                 bot.Activity = next;
             }
         }
+        KeepPets(bot, record, bot.Clock, now, random);
         bot.Clock = now;
     }
 
@@ -414,8 +415,10 @@ public sealed partial class ActivitySimulator
         bot.Hp -= taken;
         bot.Kills++;
         long experience = KillExperience(prey, Skills);
-        _progress.GainExperience(record, skill, experience);
-        if (skill != "SKILL_HAND") _progress.GainExperience(record, "SKILL_HAND", experience * Skills.BareHandedSharePercent / 100);
+        // kills pay vocation EXP directly (VocationRules.KillShare), their skill EXP does not count again (as for a player)
+        _progress.GainExperience(record, skill, experience, vocationShare: false);
+        if (skill != "SKILL_HAND") _progress.GainExperience(record, "SKILL_HAND", experience * Skills.BareHandedSharePercent / 100, vocationShare: false);
+        _progress.GainVocation(record, Data.Rules.Vocation.KillShare(prey.KillExp, skill, record.WorkRoute));
         int gold = prey.GoldMax > prey.Gold ? random.Next(prey.Gold, prey.GoldMax + 1) : prey.Gold;
         _progress.AddMoney(record, gold);
         bot.SilverEarned += gold;
@@ -441,6 +444,9 @@ public sealed partial class ActivitySimulator
 
     private bool Eligible(CharacterRecord record, QuestDefinition quest, long now)
     {
+        if (quest.MoveRequired > 0 && (Flagship(record).LevelMove < quest.MoveRequired
+            || (quest.AllianceGroup.Length > 0 && record.CompletedQuests.Any(p =>
+                QuestBook.For(_context.Settings).Find(p.Id)?.AllianceGroup == quest.AllianceGroup)))) return false;
         QuestProgress? done = record.CompletedQuests.LastOrDefault(q => q.Id == quest.Id);
         if (done != null && !quest.Repeatable && quest.CooldownHours <= 0) return false;
         if (done != null && quest.CooldownHours > 0 && now - done.At < quest.CooldownHours * 3600L) return false;
@@ -449,7 +455,8 @@ public sealed partial class ActivitySimulator
         if (quest.Event.Length > 0 && !EventQuestOpen(quest, now)) return false;
         foreach ((string skill, int level) in quest.MinSkills)
             if (QuestSkillLevel(record, skill) < level) return false;
-        int highest = _progress.HighestLevel(record);
+        // the quest level window reads the vocation (0.70 profession) level, as for a player
+        int highest = _progress.VocationLevel(record);
         if (quest.MinLevel > 0 && highest < quest.MinLevel) return false;
         if (quest.MaxLevel > 0 && highest > quest.MaxLevel) return false;
         if (quest.Fee > record.Money) return false;
@@ -493,8 +500,9 @@ public sealed partial class ActivitySimulator
         if (quest.Fee > 0) _progress.AddMoney(record, -quest.Fee);
         _progress.AddMoney(record, quest.Gold);
         bot.SilverEarned += quest.Gold;
-        if (quest.Experience > 0 && quest.Skill.Length > 0) _progress.GainExperience(record, QuestSkill(record, quest.Skill), quest.Experience);
-        foreach ((string skill, int amount) in quest.SkillRewards) _progress.GainExperience(record, QuestSkill(record, skill), amount);
+        // "Profession Exp" is vocation experience (the same rule as a player's, ClientSession.GainQuestExperience)
+        if (quest.Experience > 0 && quest.Skill.Length > 0) _progress.GainQuestExperience(record, quest.Skill, quest.Experience);
+        foreach ((string skill, int amount) in quest.SkillRewards) _progress.GainQuestExperience(record, skill, amount);
         record.Reputation += quest.Reputation;
         record.Amity += quest.Amity;
         var chooser = new QuestRewards.Chooser(CharacterSex.IsFemale(record), Data.Research070.Profession(record.WorkRoute)?.Name ?? "", "",
@@ -506,9 +514,6 @@ public sealed partial class ActivitySimulator
         bot.Count("quest:" + (quest.Event.Length > 0 ? "Event" : quest.Category.Length > 0 ? quest.Category : quest.Kind.ToString()));
         bot.Note($"completed quest {quest.Id} {quest.Name}", at);
     }
-
-    private string QuestSkill(CharacterRecord record, string skill)
-        => skill != "PROFESSION" ? skill : _progress.SkillKeys(record).OrderByDescending(key => _progress.SkillLevel(record, key)).FirstOrDefault() ?? "SKILL_HAND";
 
     // ------------------------------------------------------------------ gathering and crafting
 
@@ -524,6 +529,7 @@ public sealed partial class ActivitySimulator
             _progress.AddMoney(record, -netPrice);
             _progress.AddItem(record, ClientSession.FishingNets[0], 1);
         }
+        foreach (string skill in GatherSkills) UpgradeGatherTool(bot, record, skill, now);
         ResourceNode? node = _world.Nodes.Where(n => _progress.SkillLevel(record, n.Skill) > 0 && (n.Tools.Count == 0 || n.Tools.Any(tool => Owned(record, tool))))
             .OrderBy(n => (n.Scene / 1000 == home ? 0 : 1) + random.NextDouble() - (n.Yields.Any(y => forShip.Contains(y.Item)) ? 1.5 : 0)
                           - (bot.MarketFocusKind == Gather && n.Yields.Any(y => y.Item == bot.MarketFocus) ? 3 : 0)).FirstOrDefault();
@@ -531,11 +537,55 @@ public sealed partial class ActivitySimulator
         GatheringRules rules = _world.Gameplay.Gathering;
         CharacterRules body = Data.Rules.Character;
         double spPerSecond = 100.0 * body.SpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds);
-        double attemptSeconds = Math.Max(rules.CooldownMilliseconds / 1000.0, rules.SpCost / Math.Max(0.01, spPerSecond)) + 4;
+        double attemptSeconds = Math.Max(rules.Interval(node.Skill) / 1000.0, rules.SpCost / Math.Max(0.01, spPerSecond)) + (node.Skill == "SKILL_PLANTING" ? 4 : 0);
         var activity = Place(Gather, (node.Scene, node.X + random.Next(-4, 5), node.Y, node.Z + random.Next(-4, 5)), now, now + random.Next(900, 2100));
         activity.Target = node.Id;
         activity.Rate = _settings.Pacing / attemptSeconds;
         return activity;
+    }
+
+    /// <summary>
+    /// A gatherer whose skill has outgrown its tool (an Inferior tool stops at material level 3, a plain one at 7; a level-L
+    /// material needs the skill at 1 + 10 (L - 1)) buys the next tier a shop sells (Pickaxe 17,000, High-level 70,000 ...),
+    /// as a player does, when it has twice the price: without it no bot would ever gather the level 4+ ores, logs and fish
+    /// that the NPC shops no longer sell (gatherables are bot-economy only, docs/market-prices.md).
+    /// </summary>
+    private void UpgradeGatherTool(PopulationBot bot, CharacterRecord record, string skill, long now)
+    {
+        int level = _progress.SkillLevel(record, skill);
+        if (level <= 0) return;
+        _gatherTools ??= GatherSkills.ToDictionary(s => s, s => ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "GatherSkill") == s && _world.ShopItems.Contains(n)).ToList());
+        List<string> tools = _gatherTools[skill];
+        if (tools.Count == 0) return;
+        static int Cap(string tool) => ClientSession.ToolLevelCap(tool) is > 0 and var cap ? cap : int.MaxValue;
+        int owned = tools.Concat(ClientSession.FishingNets).Where(t => Owned(record, t)).Select(Cap).DefaultIfEmpty(0).Max();
+        int reach = 1 + (level - 1) / Math.Max(1, _world.Gameplay.Gathering.LevelsPerMaterialLevel);
+        if (owned >= reach) return;
+        string? next = tools.Where(t => Cap(t) > owned && ItemCatalog.Number(t, "NeedSkillLevel") <= level && Data.PriceOf(t) > 0)
+            .OrderBy(t => Cap(t)).FirstOrDefault();
+        if (next == null || record.Money < (long)Data.PriceOf(next) * 2 || _progress.FreeSlots(record) <= 0) return;
+        _progress.AddMoney(record, -Data.PriceOf(next));
+        _progress.AddItem(record, next, 1);
+        bot.Note($"bought a {Data.NameOf(next)} for {Data.PriceOf(next)} ({skill} {level})", now);
+    }
+
+    private Dictionary<string, List<string>>? _gatherTools;
+
+    /// <summary>
+    /// After a gathering run a miner smelts and a lumberjack saws about half of the raw ore / logs it carries that its skill
+    /// can process (the gathering skills' own recipes: Impure Mineral x3 -> Pig Iron, Level 1 log x3 -> Level 1 Timber, ...;
+    /// the players' rules, FinishCraft), so the market gets both the raw yield and the processed metal and timber that the NPC
+    /// smiths no longer sell (gatherables are bot-economy only, docs/market-prices.md) [server choice: the half].
+    /// </summary>
+    private void ProcessHarvest(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        foreach (RecipeDefinition recipe in _world.Recipes.Where(r => GatherSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel))
+                     .OrderByDescending(r => r.SkillLevel))
+        {
+            int batches = recipe.Ingredients.Min(i => _progress.Count(record, i.Name) / Math.Max(1, i.Amount));
+            if (batches <= 0) continue;
+            FinishCraft(bot, record, new PopulationActivity { Kind = Craft, Target = recipe.Name, Amount = (batches + 1) / 2 }, at, random);
+        }
     }
 
     /// <summary>Highest material level the best tool owned for the node reaches (ClientSession.ToolLevelCap: Inferior 3,
@@ -561,13 +611,10 @@ public sealed partial class ActivitySimulator
         {
             a.Carry -= 1;
             int level = _progress.SkillLevel(record, node.Skill);
-            var reachable = node.Yields.Where(y => level >= 1 + (y.Level - 1) * rules.LevelsPerMaterialLevel && y.Level <= toolCap && y.Level <= study).ToList();
-            if (reachable.Count == 0) { a.End = at; return; }
-            int best = reachable.Max(y => y.Level);
-            int chance = Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - 1 - (best - 1) * rules.LevelsPerMaterialLevel));
-            NodeYield yield = (reachable.Count > 1 && random.Next(100) < 25 ? reachable.Where(y => y.Level < best).MaxBy(y => y.Level) : null)
-                ?? reachable.Where(y => y.Level == best).ElementAt(random.Next(reachable.Count(y => y.Level == best)));
-            if (random.Next(100) >= chance)
+            if (!node.Yields.Any(y => rules.CanCollect(y.Level, level, study, toolCap))) { a.End = at; return; }
+            NodeYield yield = GatheringRules.Sample(node.Yields, random.NextDouble());
+            if (!rules.CanCollect(yield.Level, level, study, toolCap)) continue;
+            if (random.Next(100) >= rules.Chance(level, yield.Level))
             {
                 _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level) / 4);
                 continue;
@@ -826,7 +873,7 @@ public sealed partial class ActivitySimulator
         TradePort? from = _world.Ports.FirstOrDefault(p => p.Scene == buy.Scene) ?? _world.PortNear(buy.Scene);
         TradePort? to = _world.Ports.FirstOrDefault(p => p.Scene == buy.ToScene);
         if (from == null || to == null) return null;
-        PopulationActivity voyage = Sail(from, to, now);
+        PopulationActivity voyage = Sail(record, from, to, now);
         voyage.Target = buy.Target;
         voyage.Amount = buy.Amount;
         voyage.Value = buy.Value;
@@ -835,10 +882,10 @@ public sealed partial class ActivitySimulator
     }
 
     /// <summary>A voyage leg between two market ports: sailing time from the world-map distance.</summary>
-    private PopulationActivity Sail(TradePort from, TradePort to, long now)
+    private PopulationActivity Sail(CharacterRecord record, TradePort from, TradePort to, long now)
     {
         float distance = _world.Distance(from, to);
-        long seconds = (long)(150 + distance / Math.Max(1, _context.Settings.World.ShipSpeed) * 1.6);
+        long seconds = SailingSeconds(record, distance);
         bool sameMap = to.Market.Map == from.Market.Map;
         return new PopulationActivity
         {
@@ -847,17 +894,31 @@ public sealed partial class ActivitySimulator
         };
     }
 
+    private long SailingSeconds(CharacterRecord record, float distance)
+    {
+        OwnedShip ship = Flagship(record);
+        ShipRules rules = SeaNpcs.Load(_context.Settings).Rules;
+        ShipDefinition type = _world.Yard.Find(ship.Model) ?? new ShipDefinition { Sailors = rules.SailorsMax };
+        FleetRules fleet = _world.Yard.Rules;
+        int sailMax = type.Sail + fleet.ManeuverSail * (ship.LevelMove - 1) + fleet.WeaponSail * (ship.LevelFight - 1);
+        int sail = record.ShipSail < 0 ? sailMax : record.ShipSail;
+        // Offscreen estimates use normal stance, full sail orders and no cargo penalty.
+        float cruise = CombatRules.ShipSpeed(rules, _context.Settings.World.ShipSpeed, type.Triangular + type.Square,
+            1f, sail, sailMax, record.Sailors, Math.Max(1, type.Sailors), 0, type.Load, 1f);
+        return Math.Max(1L, (long)Math.Ceiling(distance / _context.Settings.World.WorldMapCoordinateSpeed(cruise)));
+    }
+
     private void AccrueSea(PopulationBot bot, CharacterRecord record, PopulationActivity a, long seconds, long at, Random random)
     {
-        // Voyage experience: VoyageExperience every VoyageExperienceSeconds at sea (ClientSession.GainVoyageExperience).
+        // Same per-hull training as ClientSession.GainVoyageExperience.
         a.Carry += seconds * _settings.Pacing / Math.Max(1, Skills.VoyageExperienceSeconds);
         int steps = (int)a.Carry;
         a.Carry -= steps;
         if (steps > 0)
         {
-            _progress.GainExperience(record, "SKILL_NAVIGATE", (long)steps * Skills.VoyageExperience);
-            // ... and the ship's Maneuverability with it (ClientSession.GainVoyageExperience)
-            _progress.GainShipExperience(record, ShipAttribute.Move, (long)steps * Skills.ManeuverExperience);
+            var tick = Skills.SailingTick(_world.Yard.Find(Flagship(record).Model));
+            _progress.GainExperience(record, "SKILL_NAVIGATE", (long)steps * tick.Voyage);
+            _progress.GainShipExperience(record, ShipAttribute.Move, (long)steps * tick.Maneuver);
         }
         if (a.Kind != SeaHunt) return;
         // Hunting: each sunk ship is its hull in damage dealt (SeaBattleExperiencePerDamage), salvage silver, a risk of sinking.
@@ -990,6 +1051,7 @@ public sealed partial class ActivitySimulator
                 return null;
             case Gather:
                 if (a.Amount > 0) bot.Note($"gathered {a.Amount}", at);
+                ProcessHarvest(bot, record, at, random);
                 return null;
             case Craft:
                 FinishCraft(bot, record, a, at, random);
@@ -1054,7 +1116,7 @@ public sealed partial class ActivitySimulator
     {
         HashSet<string> ship = ShipMaterialsKept(bot, record);
         return (record.Items?.Values ?? Enumerable.Empty<ItemStack>())
-            .Where(stack => stack.Amount > 0 && !KeepsArticle(stack.Name) && !Pricing.IsProvision(stack.Name) && !ship.Contains(stack.Name) && !Skills.GrantedTools.ContainsValue(stack.Name) && Data.PriceOf(stack.Name) > 0
+            .Where(stack => stack.Pet == null && stack.Amount > 0 && !KeepsArticle(stack.Name) && !Pricing.IsProvision(stack.Name) && !ship.Contains(stack.Name) && !Skills.GrantedTools.ContainsValue(stack.Name) && Data.PriceOf(stack.Name) > 0
                              && ItemCatalog.Text(stack.Name, "GoodsType") != "Medicine");
     }
 
@@ -1098,7 +1160,9 @@ public sealed partial class ActivitySimulator
         float before = _progress.Load(record), max = _progress.LoadMax(record);
         int lots = bot.LotsListed;
         if (Market) ListAtAuction(bot, record, at, random);
-        HashSet<string> materials = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) > 0)
+        // the raw ore and logs a gatherer processes are not kept back: it smelts / saws its share when it stops gathering
+        // (ProcessHarvest) and the rest goes up for sale like any other gatherable
+        HashSet<string> materials = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) > 0 && !GatherSkills.Contains(r.Category))
             .SelectMany(r => r.Ingredients).Select(i => i.Name).ToHashSet();
         materials.UnionWith(ShipMaterialsKept(bot, record)); // kept for the next ship rebuild: stored, not sold
         if (Market) ListMaterials(bot, record, materials, at);
@@ -1114,7 +1178,7 @@ public sealed partial class ActivitySimulator
             sold++;
         }
         TradePort? market = _world.PortNear(record.Scene);
-        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => !KeepsArticle(pair.Value.Name) && !Skills.GrantedTools.ContainsValue(pair.Value.Name)
+        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(pair.Value.Name) && !Skills.GrantedTools.ContainsValue(pair.Value.Name)
                          && ItemCatalog.Text(pair.Value.Name, "GoodsType") != "Medicine")
                      .OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
         {
@@ -1136,14 +1200,15 @@ public sealed partial class ActivitySimulator
     }
 
     /// <summary>
-    /// Craft materials no shop sells (rabbit hair, leather, jute...) that the bot does not use itself go up at the auction
-    /// house at a little over their base price, where crafters buy them, rather than to a shop.
+    /// Craft materials no shop sells (rabbit hair, leather, jute...) and the gatherables (ore, logs, pig iron, timber, fish,
+    /// plants: bot-economy only) that the bot does not use itself go up at the auction house around their market price, where
+    /// crafters and players buy them, rather than to a shop.
     /// </summary>
     private void ListMaterials(PopulationBot bot, CharacterRecord record, HashSet<string> own, long at)
     {
         Systems070Directory house = Systems070Directory.Of(_context);
         int mine = house.Lots.Count(lot => lot.Seller.Equals(record.Name, StringComparison.OrdinalIgnoreCase));
-        foreach (ItemStack stack in record.Items!.Values.Where(s => _world.CraftMaterials.Contains(s.Name) && !own.Contains(s.Name) && !Pricing.IsProvision(s.Name)).ToList())
+        foreach (ItemStack stack in record.Items!.Values.Where(s => (_world.CraftMaterials.Contains(s.Name) || _world.Gatherables.Contains(s.Name)) && !own.Contains(s.Name) && !Pricing.IsProvision(s.Name)).ToList())
         {
             if (mine >= Systems070Directory.LotsPerSeller) break;
             long price = BotAsk(bot, record, stack.Name);
@@ -1408,6 +1473,7 @@ public sealed partial class ActivitySimulator
     /// target (Voyage, Eloquence or Sea Battle, profession) and the flagship's attribute of the target's class has the step's level.</summary>
     private bool QualifiedFor(CharacterRecord record, ShipDefinition target, RebuildStep step)
         => ShipRebuildRules.Refusal(target, key => _progress.SkillLevel(record, key), record.WorkRoute, Data).Length == 0
+           && DiscoveryData.CanRefitRaider(target, record.Discoveries)
            && ShipRebuildRules.Attribute(Flagship(record), target.Kind).Level >= step.AttributeLevel;
 
     private List<KeyValuePair<string, int>> RebuildMaterials(ShipDefinition target, RebuildStep step)
@@ -1607,7 +1673,7 @@ public sealed partial class ActivitySimulator
             if (record.Scene / 1000 == to.Scene / 1000) return null;
             return Place(Errand, (to.Scene, to.X + random.Next(-3, 4), 0, to.Z + random.Next(-3, 4)), at, at + random.Next(120, 300));
         }
-        PopulationActivity voyage = Sail(from, to, at);
+        PopulationActivity voyage = Sail(record, from, to, at);
         voyage.Target = RebuildTrip;
         record.LastPort = from.Scene;
         bot.Voyages++;

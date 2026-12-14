@@ -267,11 +267,11 @@ public sealed partial class ClientSession
 
     private (float X, float Z)? SeaTargetPosition(int objectId, out SeaNpcState? npc, out ClientSession? player)
     {
-        npc = Sea.Find(objectId, Scene);
+        npc = Sea.Find(objectId, Scene, Copy);
         player = null;
         if (npc is { Dead: false, Gone: false }) return npc.Position;
         npc = null;
-        player = Context.World.Sessions.FirstOrDefault(other => other.ObjectId == objectId && other.Scene == Scene && other.AtSea && other.InWorld && other != this);
+        player = Context.World.Sessions.FirstOrDefault(other => other.ObjectId == objectId && other.Scene == Scene && other.Copy == Copy && other.AtSea && other.InWorld && other != this);
         if (player?.Mover == null || player.SeaSunk) return null;
         return player.Mover.Now();
     }
@@ -332,7 +332,7 @@ public sealed partial class ClientSession
         int scene = Scene;
         Sea.Later(Sea.FlightSeconds(cannon, distance), () =>
         {
-            if (!target.InWorld || target.Scene != scene || !target.AtSea || target.SeaSunk) return;
+            if (!target.InWorld || target.Scene != scene || target.Copy != Copy || !target.AtSea || target.SeaSunk) return;
             int counted = Math.Min(damage.Hull, target.ShipHull) + Math.Min(damage.Sail, target.ShipSail);
             if (InWorld && hits > 0) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
             target.TakeShipDamage(this, ammunition.ShellType, balls, hits, damage.Hull, damage.Sail, damage.Sailors, x, z);

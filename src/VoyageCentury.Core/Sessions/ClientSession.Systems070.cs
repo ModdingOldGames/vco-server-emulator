@@ -57,8 +57,8 @@ public sealed partial class ClientSession
 
     private static readonly string[] NonCraftSkills = ["SKILL_HAND", "SKILL_SWORD", "SKILL_FALCHION", "SKILL_AXE", "SKILL_SHOT", "SKILL_SEABATTLE", "SKILL_NAVIGATE", "SKILL_SPEECHCRAFT"];
 
-    /// <summary>Profession level of the route points and the profession HP/SP bonus: the highest skill level, at most the 0.70 cap (120).</summary>
-    public int ProfessionPoints070Level => Math.Min(Context.Data.Research070.Patches.SkillCap, ProfessionLevel);
+    /// <summary>Profession level of the route points and the profession HP/SP bonus: the vocation level (at most 120).</summary>
+    public int ProfessionPoints070Level => Math.Min(VocationRule.MaxLevel, VocationLevel);
 
     /// <summary>
     /// Route points of one pool, from the profession level alone (0.70 ebooktask [EB040901-905], research secB [high]): each
@@ -154,7 +154,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Uses an active work stunt from the Command window (UseUniqueSkill row): SP, cooldown, the buff of its title.</summary>
-    private void UseWorkStunt(UniqueSkillEntry entry)
+    private void UseWorkStunt(UniqueSkillEntry entry, ClientSession? patient = null)
     {
         WorkStunt? stunt = WorkStuntCatalog.Find(entry.Key);
         if (stunt == null) return;
@@ -183,17 +183,18 @@ public sealed partial class ClientSession
             SystemMessage(refusal);
             return;
         }
+        if (Hp <= 0 || !InWorld || (AtSea && SeaSunk)) return;
+        bool support = IsSupport(stunt.Key);
+        if (support && !CastSupport(stunt.Key, entry.Level, patient)) return;
         SetSp(Sp - stunt.SpCost);
         int cooldown = WorkStuntCooldown(stunt);
         _skillReady[entry.Key] = DateTime.UtcNow.AddSeconds(cooldown);
         Send(ChatPackets.Script(0, $"UniqueSkillReload {entry.Key} {cooldown * 1000}"), "(work stunt cooldown)");
-        if (stunt.Buff.Length > 0 && ApplyBuff(stunt.Buff, stunt.DurationSeconds > 0 ? stunt.DurationSeconds : 0, "work stunt " + entry.Key)
-            && stunt.Key.Equals("WORK_USKILL_SH", StringComparison.OrdinalIgnoreCase) && _buffs.TryGetValue(stunt.Buff, out ActiveBuff? guard))
+        if (!support)
         {
-            // Strengthens Defense: the Guard shield absorbs N % more.
-            guard.ShieldPercent = RoutePercent("WORK_USKILL_QHJB", 100);
+            if (stunt.Buff.Length > 0) ApplyBuff(stunt.Buff, stunt.DurationSeconds, "work stunt " + entry.Key);
+            PerformWorkStunt(stunt, entry.Level);
         }
-        PerformWorkStunt(stunt, entry.Level);
         SystemMessage($"{stunt.Title} (level {entry.Level}).");
         Log.Info(Tag, $"{Name} uses work stunt {entry.Key}");
     }
@@ -207,6 +208,8 @@ public sealed partial class ClientSession
     /// </summary>
     public string AddAutoSkill(string key, int slot)
     {
+        // with a pet out, its skills go into the pet bar's slots (ClientSession.PetSkills.cs)
+        if (TryAddPetAutoSkill(key, slot, out string petMessage)) return petMessage;
         string refusal = slot < 0 || slot >= AutoSkillSlots ? $"Auto skill slots are 0-{AutoSkillSlots - 1}."
             : (PetAutoSkillLock & (1 << slot)) == 0 ? "That auto skill slot is locked."
             : !Character.UniqueSkills.Any(e => e.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) ? "You have not learned that special skill." : "";
@@ -223,6 +226,7 @@ public sealed partial class ClientSession
 
     public string RemoveAutoSkill(int slot)
     {
+        if (TryRemovePetAutoSkill(slot, out string petMessage)) return petMessage;
         if (!Character.AutoSkills.Remove(slot))
         {
             Send(ChatPackets.Script(0, "scSkillSet 0"), "(auto skill refused)");
@@ -830,9 +834,8 @@ public sealed partial class ClientSession
     /// <summary>The open quiz question's right answer (tests, GM).</summary>
     public int? OpenQuizAnswer => _quiz?.Answer;
 
-    /// <summary>Silver and Voyage experience for a right answer [server].</summary>
+    /// <summary>Silver for a right answer [server]; the vocation experience is GameRules.Vocation.QuizExperience.</summary>
     public const int QuizSilver = 1000;
-    public const int QuizExperience = 200;
     /// <summary>Questions of one quiz run [RE: dlgSailorBar counts 20] and seconds per question [RE: scQuizText default 15].</summary>
     public const int QuizQuestions = 20;
     public const int QuizSeconds = 15;
@@ -973,7 +976,8 @@ public sealed partial class ClientSession
         {
             Character.QuizCorrect++;
             SetMoney(Money + QuizSilver);
-            GainSkillExperience("SKILL_NAVIGATE", QuizExperience);
+            // "a certain Profession Exps" per right answer (numtostring.ini RiddleQuizHelp [client]); amount [server estimate]
+            GainVocationExperience(VocationRule.QuizExperience);
             _quizRunGain += QuizSilver;
             reply = $"Right! The bartender pays {QuizSilver} silver coins ({Character.QuizCorrect}/{Character.QuizAnswered} right).";
         }

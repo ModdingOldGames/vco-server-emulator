@@ -5,6 +5,11 @@ public sealed partial class CharacterRecord
 {
     /// <summary>Skill development route chosen in the client's SelectWork dialog (1-5; 0 = none).</summary>
     public int WorkRoute { get; set; }
+    /// <summary>
+    /// Vocation (profession) experience in all, from which WorkLevel is read (GameRules.Vocation). -1 = not counted yet: a
+    /// record from before the vocation system gets it from its skills' experience on first use (VocationRules.Migrated).
+    /// </summary>
+    public long VocationExp { get; set; } = -1;
     /// <summary>Auto-play skill slots (csAddAutoSkill): slot -> stunt key.</summary>
     public Dictionary<int, string> AutoSkills { get; set; } = [];
     /// <summary>Captain fleet (player group) the character belongs to ("" = none).</summary>

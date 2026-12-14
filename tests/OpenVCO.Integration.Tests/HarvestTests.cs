@@ -60,7 +60,7 @@ public sealed class HarvestTests
         ResourceNode node = GameplayData.For(_fixture.Server.Settings).Nodes.First(n => n.Scene == 1024999 && n.Skill == "SKILL_MINING");
         try
         {
-            rules.ToolWear = 50;   // the Inferior Pickaxe (DFGMax 200) lasts 4 attempts
+            rules.ToolWear = 50;   // the Inferior Pickaxe (DFGMax 250) lasts 5 attempts
             // learn Mining at the Athens tutor (the tutor's pickaxe goes into the bag), then level 10
             client.Say("/money 100000");
             client.Say("/go 1024001");
@@ -77,7 +77,7 @@ public sealed class HarvestTests
             Assert.True(await client.PumpUntilAsync(() => pilot.Context.See.SkillLevel("SKILL_MINING") > 0 && pilot.Context.See.CountOf(InferiorPickaxe) > 0, Wait), "Mining not learned");
             client.Say("/exp SKILL_MINING 60000");
             client.Say("/heal");
-            // one spare pickaxe in the warehouse: the worn one wears out after 4 attempts and the loop fetches the spare
+            // one spare pickaxe in the warehouse: the worn one wears out after 5 attempts and the loop fetches the spare
             OnServer(name, s => { s.Character.Warehouse[1] = new ItemStack { Name = InferiorPickaxe, Amount = 1 }; return 0; });
             client.ChooseOption(tutor.Id, DialogueAction.Bye);
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
@@ -187,6 +187,39 @@ public sealed class HarvestTests
     // User report: in Athens the trees could not be clicked to fell them, even with an axe in the bag, and the harvest
     // script walked to the trees and stood there.
     [ClientInstallFact]
+    public void Districts_cover_the_scene_and_roll_before_skill_checks()
+    {
+        var gameplay = GameplayData.For(_fixture.Server!.Settings);
+        var scenes = _fixture.Server.Context.Data.Scenes;
+        var spots = ClientSession.BuildGatherSpots(gameplay, scenes);
+        Say($"Total objects {spots.Count}, Athens suburb {scenes.TreeTrunks(1024999).Count}, city {scenes.TreeTrunks(1024001).Count}");
+        Assert.True(spots[^1].Id < 930_000);
+        foreach (int scene in new[] { 1024999, 1024001, 1030002 })
+        {
+            var trunks = scenes.TreeTrunks(scene);
+            Assert.NotEmpty(trunks);
+            Assert.Equal(trunks.Count, spots.Count(s => s.Node.Scene == scene && s.SelectState == ClientSession.TreeSelectState && s.Model == ClientSession.GatherMarkerModel));
+        }
+        var rules = gameplay.Gathering;
+        foreach (var skill in new[] { "SKILL_MINING", "SKILL_LUMBER", "SKILL_HALIEUTICS" })
+        {
+            Assert.Equal(12000, rules.Interval(skill));
+            var yields = gameplay.Nodes.First(n => n.Skill == skill && n.Scene / 1000 == 1024).Yields;
+            Assert.Equal(1, GatheringRules.Sample(yields, 0).Level);
+            int advanced = GatheringRules.Sample(yields, 0.8).Level;
+            Assert.Equal(2, advanced);
+            Assert.Equal(yields.Max(y => y.Level), GatheringRules.Sample(yields, .95).Level);
+            var shares = GatheringRules.Distribution(yields).GroupBy(x => x.Yield.Level).Select(items => items.Sum(x => x.Probability));
+            Assert.Equal(new[] { .60, .30, .10 }, shares);
+            Assert.False(rules.CanCollect(advanced, 1, 1, 3));
+            Assert.False(rules.CanCollect(advanced, 15, 1, 3));
+            Assert.True(rules.CanCollect(advanced, 15, 2, 3));
+            Assert.Equal(1, GatheringRules.Distribution(yields).Sum(y => y.Probability), 8);
+        }
+        Assert.Contains(spots, t => t.Node.Scene == 1024999 && t.Model == ClientSession.StandingTreeModel && Math.Abs(t.X - 262.4f) < 5 && Math.Abs(t.Z + 117.8f) < 5);
+    }
+
+    [ClientInstallFact]
     public async Task Clicking_a_tree_with_the_axe_in_the_bag_says_to_equip_it_and_with_the_axe_worn_fells_it()
     {
         const string name = "Itlumberclick";
@@ -199,15 +232,16 @@ public sealed class HarvestTests
         List<ResourceNode> nodes = GameplayData.For(_fixture.Server.Settings).Nodes.Where(n => n.Scene == 1024999 && n.Skill == "SKILL_LUMBER").ToList();
         List<Entity> trees = client.World.Entities.Values.Where(e => e.Properties.TryGetValue("SelectState", out object? s) && Convert.ToInt32(s) == ClientSession.TreeSelectState).ToList();
         Assert.NotEmpty(trees);
-        // the tree objects stand on the trunks of the scene's trees (tree.gm), inside the district
+        // the tree objects stand on real trunks including those outside the original areas
         IReadOnlyList<System.Numerics.Vector3> trunks = _fixture.Server.Context.Data.Scenes.TreeTrunks(1024999);
         Assert.NotEmpty(trunks);
         Assert.All(trees, tree =>
         {
-            Assert.Contains(nodes, n => MathF.Sqrt((tree.X - n.X) * (tree.X - n.X) + (tree.Z - n.Z) * (tree.Z - n.Z)) <= n.Reach);
+            if (Math.Abs(tree.X - 263) < 1 && Math.Abs(tree.Z + 118.6f) < 1) return;
             Assert.Contains(trunks, t => MathF.Abs(t.X - tree.X) < 0.5f && MathF.Abs(t.Z - tree.Z) < 0.5f);
         });
-        Entity target = trees.First();
+        Assert.True(trees.Count > 16);
+        Entity target = trees.MinBy(t => Math.Abs(t.X - nodes[0].X) + Math.Abs(t.Z - nodes[0].Z))!;
 
         // the axe only carried: the click is answered at once, the player does not walk off to stand at the tree
         Assert.True(OnServer(name, s => s.Character.Bags.Values.Any(bag => bag.Values.Any(i => i.Name == axe))), "the tutor gave no axe");
@@ -225,7 +259,7 @@ public sealed class HarvestTests
         client.UseItem(view, slot);
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("ActionSet") == 1, Wait), "a worn axe does not give the axe ActionSet");
         client.Interact(target.Id);
-        Assert.True(await client.PumpUntilAsync(() => Heard(heard, "You receive 1 [") || Heard(heard, "found nothing"), TimeSpan.FromSeconds(20)), "clicking the tree with the axe worn did nothing");
+        Assert.True(await client.PumpUntilAsync(() => Heard(heard, "You receive 1 [") || Heard(heard, "Collection Failed") || Heard(heard, "advanced resources"), TimeSpan.FromSeconds(20)), "clicking the tree with the axe worn did nothing");
         float dx = client.World.Self.X - target.X, dz = client.World.Self.Z - target.Z;
         Assert.True(MathF.Sqrt(dx * dx + dz * dz) < 4f, "the player did not walk to the tree");
     }

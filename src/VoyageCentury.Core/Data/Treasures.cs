@@ -110,8 +110,8 @@ public sealed class TreasurePieceSpot
 }
 
 /// <summary>A kind of drifter at sea (0.70 namelist IDName00000324 "Drifters", IDName00000325 "Wreckage Drifters"): floating
-/// wreckage that holds its spot, never fights back and breaks up under fire or a boarding party, giving treasure map pieces.
-/// The places, numbers, hull and yields are [estimate]: no source gives them.</summary>
+/// wreckage that holds its spot, never fights back and breaks up under fire, a boarding party or (on the world map) a crew sent
+/// alongside, giving treasure map pieces. The places, numbers, hull and yields are [estimate]: no source gives them.</summary>
 public sealed class TreasureDrifter
 {
     public string Name { get; set; } = "";
@@ -119,7 +119,13 @@ public sealed class TreasureDrifter
     public int Hull { get; set; } = 150;
     /// <summary>How many float in each offshore scene.</summary>
     public int PerScene { get; set; } = 1;
+    /// <summary>Model on the world maps (their 1/22-scale twin of Model); 0 = Model.</summary>
+    public int OceanModel { get; set; }
+    /// <summary>How many float on each world map, along its sea lanes (SeaWorld.Drifters).</summary>
+    public int PerMap { get; set; }
     public int PieceChancePercent { get; set; } = 100;
+    public int TelescopeChancePercent { get; set; }
+    public int TelescopeMaxLevel { get; set; }
     public int PiecesMin { get; set; } = 1;
     public int PiecesMax { get; set; } = 1;
     public int RespawnSeconds { get; set; } = 1800;

@@ -96,10 +96,23 @@ public sealed partial class ClientSession
     /// <summary>Knocked out by a monster: reputation loss, full HP, home port.</summary>
     private void KnockedOutBy(MonsterDefinition monster)
     {
+        if (Team?.Members.Any(m => m != this && InPartyRange(m, 25) && m.Hp > 0 && m.WorkStuntLevel("WORK_USKILL_FH") > 0) == true)
+        {
+            StopAutoAttack();
+            SetHp(0);
+            _reviveDeadline = Environment.TickCount64 + 20000;
+            SystemMessage("A teammate has 20 seconds to revive you.");
+            return;
+        }
+        ReturnAfterDefeat(monster.Name);
+    }
+
+    private void ReturnAfterDefeat(string opponent)
+    {
         LoseReputation(Rule.Character.DeathReputationLossPercent);
         SetHp(MaxHp);
         SystemMessage("You were knocked out and wake up in your home port.");
-        Log.Info(Tag, $"{Name} was knocked out by {monster.Name}");
+        Log.Info(Tag, $"{Name} was knocked out by {opponent}");
         Save();
         ForceLand = false;
         Travel(WorldSettings.StartScene);

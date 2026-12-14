@@ -25,6 +25,13 @@ public sealed class QuestOut
     public string? TargetName { get; set; }
     public string? Item { get; set; }
     public int? Scene { get; set; }
+    public int? DiscoveryId { get; set; }
+    public List<int>? Findings { get; set; }
+    public List<int>? Ports { get; set; }
+    public int? MoveRequired { get; set; }
+    public int? RaiderTier { get; set; }
+    public string? AllianceGroup { get; set; }
+    public string? RewardTitle { get; set; }
     public int Count { get; set; } = 1;
     public int Gold { get; set; }
     public int Experience { get; set; }

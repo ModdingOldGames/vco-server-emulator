@@ -36,7 +36,7 @@ public sealed partial class SeaWorld
         {
             long at = Now;
             if (ship.Dead || ship.Gone || ship.ChargeUntil == 0 || ship.Target != target) { ship.ChargeUntil = 0; return; }
-            if (!Fightable(target, definition.Scene)) { ship.ChargeUntil = 0; return; }
+            if (!Fightable(target, definition)) { ship.ChargeUntil = 0; return; }
             (float x, float z) = ship.Position;
             (float tx, float tz) = target.Mover!.Now();
             float distance = Distance(x, z, tx, tz);
@@ -93,13 +93,13 @@ public sealed partial class SeaWorld
     private void NpcBumping(SeaNpcState ship, int value)
     {
         byte[] state = ScenePackets.ObjectProperties(ship.Definition.Id, SeaPackets.Known(new PropertyBag { ["Bumping"] = value }));
-        foreach (ClientSession session in Sailors(ship.Definition.Scene)) session.Send(state, $"({ship.Definition.Name} Bumping)");
+        foreach (ClientSession session in Sailors(ship.Definition)) session.Send(state, $"({ship.Definition.Name} Bumping)");
     }
 
     /// <summary>A SpecialEffect.ini section on a ship (NPC id, or a player's ship: SelfObjectId for its captain).</summary>
-    private void ShipEffect(int scene, int shipId, ClientSession? owner, string effect, float fromX, float fromZ)
+    private void ShipEffect(SeaNpcDefinition at, int shipId, ClientSession? owner, string effect, float fromX, float fromZ)
     {
-        foreach (ClientSession session in Sailors(scene))
+        foreach (ClientSession session in Sailors(at))
             session.Send(ChatPackets.Effect(session == owner ? ProtocolConstants.SelfObjectId : shipId, effect, fromX, 0f, fromZ), $"({effect})");
     }
 
@@ -142,7 +142,7 @@ public sealed partial class SeaWorld
         (float x, float z) = ship.Position;
         (float tx, float tz) = target.Mover!.Now();
         (var theirs, var mine) = ClientSession.HaulPoints(x, z, tx, tz, rules.BoardAlongsideDistance);
-        ShipEffect(definition.Scene, definition.Id, null, "hook", tx, tz);
+        ShipEffect(definition, definition.Id, null, "hook", tx, tz);
         target.SeaEvent(definition.Id, "Grapple", 0, pull + 4f);
         target.SystemMessage($"The {definition.Name} throws grappling hooks at your ship and hauls alongside!", SystemMessageKind.System);
         HaulAlongside(ship, theirs.X, theirs.Z, pull);
@@ -152,7 +152,7 @@ public sealed partial class SeaWorld
         {
             target.EndHaul(hold);
             ship.GrappleUntil = 0;
-            if (ship.Dead || ship.Gone || !Fightable(target, definition.Scene)) return;
+            if (ship.Dead || ship.Gone || !Fightable(target, definition)) return;
             Board(ship, target, Now);
         });
     }

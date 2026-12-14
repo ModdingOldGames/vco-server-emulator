@@ -29,6 +29,17 @@ namespace OpenVCO.Bots.Knowledge
         /// </summary>
         public const double ConveniencePremium = 0.20;
 
+        /// <summary>
+        /// [estimate] Gatherable premium: the most a bot asks or pays for a gatherable (ore, logs, smelted metal, timber, fish,
+        /// plants: no NPC shop sells them, OpenVCO design 2026-12-13) over its reference value: +100 %, so the cap is twice
+        /// the base price. With no merchant to fall back on, a shortage may push the price up to that and no further, so a
+        /// newbie smith is never priced out by a bot. The market price itself is held under it too.
+        /// </summary>
+        public const double GatherablePremium = 1.0;
+
+        /// <summary>The most a bot asks or pays for a gatherable of base price <paramref name="reference"/>.</summary>
+        public static long GatherableCap(long reference) => (long)Math.Floor(Math.Max(1, reference) * (1 + GatherablePremium));
+
         /// <summary>[estimate] Undercut per 6 hours a listing stays unsold, by personality (fraction of the market price).</summary>
         public const double MaxUndercut = 0.40;
 

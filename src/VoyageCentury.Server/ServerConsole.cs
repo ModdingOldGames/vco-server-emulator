@@ -64,7 +64,7 @@ public sealed class ServerConsole
         switch (words[0].ToLowerInvariant())
         {
             case "help":
-                Log.Info(Tag, "players | bots <count> | playerbots | population [n] | say <text> | missing | commands | packets on|off | save | quit");
+                Log.Info(Tag, "players | bots <count> | playerbots | population [n] | say <text> | givepet <player> <species> [level] | money <player> <silver> | goto <player> <scene> <x> <z> | missing | commands | packets on|off | save | quit");
                 break;
             case "players":
                 lock (_context.World.Sync)
@@ -92,6 +92,35 @@ public sealed class ServerConsole
                 else foreach (string description in population.Describe(words.Length > 1 && int.TryParse(words[1], out int most) ? most : 25)) Log.Info(Tag, description);
                 break;
             }
+            case "givepet" when words.Length >= 3:
+            case "money" when words.Length == 3:
+            case "goto" when words.Length == 5:
+                lock (_context.World.Sync)
+                {
+                    ClientSession? who = _context.World.FindPlayer(words[1]);
+                    if (who == null) { Log.Info(Tag, $"No player {words[1]} in the world."); break; }
+                    switch (words[0].ToLowerInvariant())
+                    {
+                        case "givepet":
+                        {
+                            // GM tool (docs/pets.md): the species by key or name (spaces as _), the whistle into the bag
+                            int level = words.Length > 3 && int.TryParse(words[^1], out int l) ? l : 1;
+                            string species = string.Join(' ', words[2..(words.Length > 3 && int.TryParse(words[^1], out _) ? ^1 : ^0)]).Replace('_', ' ');
+                            Log.Info(Tag, who.GivePet(species, level) is { } pet ? $"{who.Name} got a {pet.Name} (level {pet.Level})" : $"No species {species} or no bag room.");
+                            break;
+                        }
+                        case "money" when long.TryParse(words[2], out long silver):
+                            who.SetMoney(silver);
+                            Log.Info(Tag, $"{who.Name} has {silver} silver");
+                            break;
+                        case "goto" when int.TryParse(words[2], out int scene) && float.TryParse(words[3], System.Globalization.CultureInfo.InvariantCulture, out float gx) && float.TryParse(words[4], System.Globalization.CultureInfo.InvariantCulture, out float gz):
+                            if (scene == who.Scene) who.TeleportTo(gx, gz);
+                            else who.EnterScene(scene, new System.Numerics.Vector3(gx, 0, gz));
+                            Log.Info(Tag, $"{who.Name} to {scene} {gx},{gz}");
+                            break;
+                    }
+                }
+                break;
             case "say" when words.Length > 1:
                 _context.World.Broadcast(ChatPackets.SystemMessage(line[(line.IndexOf(' ') + 1)..], SystemMessageKind.System), "(broadcast)");
                 break;

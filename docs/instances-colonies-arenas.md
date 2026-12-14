@@ -19,7 +19,7 @@ both clients; scenes a client lacks are ignored) and `data/game/generated` (0.70
   (monster id, copy), `Others()`/`InScene(scene, copy)` only see the same copy, so two parties on the same floor
   never meet and each fights its own population. Monsters killed in a copy stay dead until it closes [server].
 * **Entering** (`InstanceDirectory.Admit`, called by every scene link): from outside, the instance's level rule
-  (`Skill` level, else the *profession level* = the character's highest skill [server reading]), team size, daily
+  (`Skill` level, else the *profession level* = the vocation level, docs/systems-070.md "Vocation level"), team size, daily
   entries and entry item are checked; the party's live copy (owner = team leader, or the player) is joined, else a new
   one is opened and the entry item is used up. Floors after the first need the party's copy and a dead boss on the floor
   before (the floor's strongest monster [server]); `FloorKeys` floors need a kept key item. GM `/go` into a floor opens
@@ -44,7 +44,7 @@ floor of each name block follows the CJ601020-025 order and the fan bosses: Rwan
 Lens' Eye (Lizard man Lens, lizard cave), the Cliff Valley Guardians whose hearts open the grave (3F), Dante (4F, "Dante's
 Treasure Chest") [medium]. The ebook's "Hurricane Island" monsters (crocodiles, Ancient Tyrannosaurus Rex) live on the
 beach outside the instance [client]. 279 monsters on 11 scenes; floor bosses: Taskmaster Rowan, Lizard man Lens,
-Barbarian chieftain Patty, Grave Robber Leader Dante, Peter Hoiin, Harold VII; Evil Mage Image, Mayan Clan Leader,
+Barbarian chieftain Patty, Grave Robber Leader Dante, Peter and Catalina Hoiin, Evil Mage Image, Mayan Clan Leader,
 Mayan King, Mayan Pontifex. Models: no 0.70 file links these names to models, so the unnamed 0.70 creature models were
 matched by size and id family (crocodiles 3324074/075 are long and low, the T-Rex 3324099 is 21 units long, lions
 3324096-098 grow in size) [low]. Levels inside the band (Hurricane 91-120, Maya 120-126), stats (anchored on the
@@ -68,13 +68,23 @@ research070.json `Bosses` (research-070 secC/secI; numbers [high] unless marked)
 | 2F 1601021 | Lizard man Lens (L105) | 310,000 | below 2/3 HP: 10 Sharp claw cave lizards every 30 s (pool of 10 beside him) |
 | 3F 1601022 | Barbarian chieftain Patty | formula | a blow on a target below 4,000 HP kills; 3 Barbarian Champions of 240,000 HP every 3 min; one Cliff Valley Guardian a copy |
 | 4F 1601023 | Grave Robber Leader Dante | formula | when he falls his skeleton rises (650,000 HP) and the party loses 1,000 defence for 30 s [duration server] |
-| 5F 1601024 | Peter / Catalina Hoiin + one Manic Hound | formula | - |
-| 6F 1601025 | five Treasure Chests | - | entrance chest free (holds a Key to Treasure Chest), 4 platform chests take a key, 25 % failure [server] (option 607) |
+| 5F 1601024 | Peter / Catalina Hoiin + one Manic Hound | formula | Defeat both captains on the ship to enter the vault. |
+| 6F 1601025 | five Treasure Chests | - | The free entrance chest starts a chain of four locked chests on the gold platform (option 607). |
 | Maya 1F 1602101 | Evil Mage Image | 790,000 | storm: 20,000 HP/s for 5 s within 12 m of where it began, every 60 s, after a 3 s announced warning; a stun in the warning breaks it [radius, warning, interval, interrupt: server] |
 | Maya 2F 1602102 | Mayan Clan Leader (L122) | 1,000,000 | the same storm (silences those it catches for 15 s) + a 40 s sleep on his target when each storm ends; he turns on the next player; damage wakes, Immune and Willpower resist [timing, retarget, resist: server] |
 | Maya 3F 1602103 | Mayan King + 2 bonus bosses | formula | dormant until the prisoner rescue ends (below) |
 | Maya 4F 1602104 | Mayan Pontifex (L126) | formula | spot (-16, 47) [high] |
 | 1602303 | Hydra (FightNpc04339) | formula | on the central platform, drops Belief000026 |
+
+The [Hurricane Island walkthrough](https://pedalada-rs.blogspot.com/2010/08/) describes a five-chest sequence.
+The entrance grants the key to chest 1. Opening the correct chest advances the key until chest 4 consumes it.
+Using it out of order loses the key. This follows the walkthrough where accounts differ on key loss.
+Chest model 4000223 comes from the 0.70 client. Positions are reconstructed from the visible decks and walkable cave floor.
+
+The [2008 Pirate Lair guide](https://hhsj.17173.com/content/2008-09-21/1221990735.shtml) places Harold VII
+and his five lieutenants in a separate encounter. Speak to the Hell Messenger on the beach at Bare-handed Fighting 98.
+The client names Pirate's Base Camp but lacks playable geometry for it, so a separate copy of the cave hosts this fight.
+Hurricane parties see only the vault and Pirate Lair parties cannot open its chests.
 
 Keys and tickets: the Swamp map (Prop00017, 7,500,000, sold by Tom on the beach) opens Hurricane Island; four Guardian's
 Hearts (one Guardian a copy) become the Key to grave at the floor-3 NPC (option 606); the Mayan instance takes a Crystal
@@ -147,7 +157,7 @@ stunts or potions, so every number is an upper bound):
 | Hurricane 3F | 37 | 25.7 min | 18.2 / 1.3 / 6.2 | 18 s | Patty 5:11 (0 executions) |
 | Hurricane 4F | 25 | 23.7 min | 17.9 / 1.6 / 4.2 | 19 s | Dante + skeleton 9:03 |
 | Hurricane 5F | 8 | 10.3 min | 7.5 / 1.4 / 1.3 | 21 s | Peter 4:48, Catalina 0:58 |
-| Hurricane 6F | 26 | 26.8 min | 17.6 / 4.8 / 4.3 | 22 s | (chests; Harold VII in the pulls) |
+| Hurricane 6F | 26 | 26.8 min | 17.6 / 4.8 / 4.3 | 22 s | (historical run before separating the Pirate Lair, now a treasure room) |
 | **Hurricane** | | **127 min of 180** | | | |
 | Maya 1F | 30 | 26.7 min | 18.4 / 3.3 / 5.0 | 24 s | Evil Mage Image 7:15 (7/7 storms stunned) |
 | Maya 2F | 27 | 27.7 min | 20.2 / 3.0 / 4.5 | 24 s | Clan Leader 9:08 (9/9 storms stunned, 0 sleeps) |
@@ -227,7 +237,7 @@ existed, all **597** run; journal id = quest id, so the client shows its own jou
   Kill 139, Level 32, Earn 14, Skill 2, Visit 1; `Generator.Journal070Objectives.cs`):
   * **Level objectives** (`QuestKind.Level`, 32 steps): a requirement that is only a level - "Reached Level 40", "Your
     class level reached level 55", "Your profession level has reached level 20", "Required Profession Level 28+" (the
-    profession level = highest skill, as MinLevel reads it; MinLevel stays) or "Character skill poins shall reach 300" /
+    profession level = the vocation level, as MinLevel reads it; MinLevel stays) or "Character skill poins shall reach 300" /
     "the number of your character's abilities should reach 1100" (`Skill` "TOTAL": all skill levels added, no acceptance
     gate) - is done as soon as the level is reached, also when it already is on acceptance; `RefreshStats` reports the
     progress ("...: done. Return for your reward."), the giver hands in. "Reached Level 63 and under Level 70" -> MaxLevel
@@ -277,7 +287,7 @@ existed, all **597** run; journal id = quest id, so the client shows its own jou
   (profession level); "once every 8 hours" -> `CooldownHours` 8, daily categories 24 [medium]; event categories get
   windows (Christmas 12-15..01-15, Valentine 02-07..02-21, Mid-Autumn 09-01..10-15, Fishing Day 07-01..07-14, April Fool
   04-01..04-03) [server]. Rewards: NewTask `-B` [high], ebook dailies [high], else 500 x level silver and 20000 x level
-  profession experience [low]. "Profession Exp" goes to the character's highest skill [server reading].
+  profession experience [low]. "Profession Exp" is vocation experience (docs/systems-070.md "Vocation level").
 * **Curated** [fan/client]: Hurricane Island -86 kill Taskmaster Rowan for Captain Migna (Lv2 Kiss of the Holy Gun
   manual), -87 Tom's Swamp map for 12,500,000 silver (Tasks.ini; the fandom's 7.5M is later), -118 four Guardian's
   Hearts for the Key to grave, -119 kill Dante (2 flawless diamonds), 90150 (server id) the Hell Messenger's Trinket Map

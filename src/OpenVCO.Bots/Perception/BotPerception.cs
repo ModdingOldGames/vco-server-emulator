@@ -156,7 +156,7 @@ namespace OpenVCO.Bots.Perception
             client.DialogueOpened += message => LastDialogueAt = _clock();
             client.EntityDespawned += OnDespawned;
             client.EntityUpdated += OnEntityUpdated;
-            client.SceneEntered += scene => { OnSceneEntered(scene); SceneEnteredAt = _clock(); ScenesEntered++; LastAttackedAt = double.NegativeInfinity; };
+            client.SceneEntered += scene => { PartyFocus = 0; OnSceneEntered(scene); SceneEnteredAt = _clock(); ScenesEntered++; LastAttackedAt = double.NegativeInfinity; };
             client.StatsChanged += OnStats;
         }
 
@@ -650,11 +650,25 @@ namespace OpenVCO.Bots.Perception
             }
         }
 
+        public int PartyFocus { get; private set; }
+        public bool FreeSailing { get; private set; }
+        public Entity? PartyCaptain()
+        {
+            var t = World.Table("Team");
+            if (t == null || t.Rows.Count == 0 || t.Rows[0].Length < 3) return null;
+            string key = Convert.ToString(t.Rows[0][2], CultureInfo.InvariantCulture) ?? "";
+            return int.TryParse(key.Split('.')[0], out int id) && World.Find(id) is { Visible: true } captain ? captain : null;
+        }
+
         private void OnScript(ScriptMessage message)
         {
             string text = message.Text;
             double now = _clock();
-            if (text.StartsWith("ShowQBox ", StringComparison.Ordinal))
+            if (text.StartsWith("PartyFocus ", StringComparison.Ordinal) && int.TryParse(text.Substring(11), out int focus))
+                PartyFocus = focus;
+            else if (text.StartsWith("PartyStatus ", StringComparison.Ordinal))
+                FreeSailing = text.Split(' ').ElementAtOrDefault(3) == "1";
+            else if (text.StartsWith("ShowQBox ", StringComparison.Ordinal))
             {
                 string[] parts = text.Substring(9).Split(ScriptText.FieldSeparator);
                 Question = new PendingQuestion(parts[0], parts.Length > 1 ? parts[1] : "", parts.Length > 2 ? parts[2] : "", now);

@@ -135,27 +135,6 @@ public sealed partial class ClientSession
         "US_HAND2", "US_HAND3", "US_HALIEUTICS2", "US_ALCHEMY3", "US_SEWING2", "US_FOUNDRY2",
     ];
 
-    private static readonly Dictionary<string, string> SkillTitles = new()
-    {
-        ["SKILL_NAVIGATE"] = "Navigator",
-        ["SKILL_SPEECHCRAFT"] = "Negotiator",
-        ["SKILL_SEABATTLE"] = "Gunner",
-        ["SKILL_HAND"] = "Brawler",
-        ["SKILL_FALCHION"] = "Corsair",
-        ["SKILL_AXE"] = "Axeman",
-        ["SKILL_SHOT"] = "Marksman",
-        ["SKILL_SWORD"] = "Swordsman",
-        ["SKILL_LEECHCRAFT"] = "Surgeon",
-        ["SKILL_MINING"] = "Miner",
-        ["SKILL_LUMBER"] = "Woodcutter",
-        ["SKILL_HALIEUTICS"] = "Fisherman",
-        ["SKILL_PLANTING"] = "Planter",
-        ["SKILL_FOUNDRY"] = "Blacksmith",
-        ["SKILL_ALCHEMY"] = "Alchemist",
-        ["SKILL_SEWING"] = "Tailor",
-        ["SKILL_SHIPBUILDING"] = "Shipbuilder",
-    };
-
     private readonly Dictionary<string, DateTime> _skillReady = [];
 
     public int CombatTarget { get; set; }
@@ -199,16 +178,24 @@ public sealed partial class ClientSession
         ["SKILL_MINING", "SKILL_LUMBER", "SKILL_PLANTING", "SKILL_HALIEUTICS", "SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY", "SKILL_SHIPBUILDING"];
 
     /// <summary>Experience earned since the last floater ("+N EXP" over the own head, flushed once a second).</summary>
-    private long _floatExperience;
+    private long _floatExperience, _floatVoyage;
+    private readonly Dictionary<ShipAttribute, long> _floatShip = new();
 
-    /// <summary>Shows the experience earned this second as a floating "+N EXP" over the own head, in the font and motion
-    /// of the damage numbers (window 0x3fd). Steady trickles (sailing, practice buffs) pass floating: false.</summary>
+    // Aggregate by track so a broadside or a batch sale produces only one line per attribute.
     private void FlushExperienceFloater()
     {
-        if (_floatExperience <= 0) return;
-        long amount = _floatExperience;
-        _floatExperience = 0;
-        if (!IsBot) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{amount} EXP", 0xfdfd66), "(experience number)");
+        FlushVocationFloater();
+        if (_floatExperience > 0) FloatExp(_floatExperience, "EXP", 0xfdfd66);
+        if (_floatVoyage > 0) FloatExp(_floatVoyage, "xp", 0xfdfd66);
+        foreach (long amount in _floatShip.Values)
+            FloatExp(amount, "xp", 0x80eaff);
+        _floatExperience = _floatVoyage = 0;
+        _floatShip.Clear();
+
+        void FloatExp(long amount, string unit, uint color)
+        {
+            if (!IsBot) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{amount} {unit}", color), "(experience number)");
+        }
     }
 
     /// <summary>The level-up effect (SpecialEffect.ini uplevel0 on land, uplevel2 at sea; ships uplevel3 / uplevel5) over
@@ -230,7 +217,6 @@ public sealed partial class ClientSession
         if (key == "SKILL_SEABATTLE") GainShipExperience(ShipAttribute.Fight, amount);
         if (key == "SKILL_SPEECHCRAFT") GainShipExperience(ShipAttribute.Load, amount * rules.StructureSharePercent / 100);
         if (level >= cap) return;
-        if (floating) _floatExperience += amount;
         long experience = Character.SkillExperience.GetValueOrDefault(key) + amount;
         bool raised = false;
         while (level < cap && experience >= rules.ExperienceToNext(level))
@@ -239,12 +225,17 @@ public sealed partial class ClientSession
             level++;
             raised = true;
         }
+        long credited = level >= cap ? amount - experience : amount;
+        if (floating && key == "SKILL_NAVIGATE") _floatVoyage += credited;
+        else if (floating) _floatExperience += credited;
         if (level >= cap) experience = 0;
         Character.SkillExperience[key] = (int)Math.Min(int.MaxValue, experience);
         if (!raised)
         {
             int row = SkillRowIndex(key);
             if (row >= 0) Send(TablePackets.UpdateCell(GameTables.Skill, row, 2, experience.ToString()), "(skill experience)");
+            // the vocation learns with the skill (BBO chat: skill EXP raises the Vocation level) [estimate share]
+            ShareSkillExperience(key, amount);
             return;
         }
         SetSkillLevel(key, level);
@@ -258,6 +249,8 @@ public sealed partial class ClientSession
         KeepTotalSkillCap(key);
         SendSkillState();
         RefreshStats();
+        // after the skill's own lines, as the BBO chat orders them: skill promotion, then the Vocation level
+        ShareSkillExperience(key, amount);
         Save();
     }
 
@@ -379,6 +372,14 @@ public sealed partial class ClientSession
 
     public bool TutorCommand(int kind, string name)
     {
+        if (kind is < 1 or > 6) return false;
+        // every Skill Tutor request (learn, promote, stunt learn / upgrade / efface, title, demote) needs a tutor at hand:
+        // the window stays open after walking away, and a crafted "Skill n key" must not teach from across the map
+        if (!NearSkillTutor())
+        {
+            SystemMessage("You are too far away from the skill tutor.");
+            return true;
+        }
         switch (kind)
         {
             case 1:
@@ -402,6 +403,21 @@ public sealed partial class ClientSession
             default:
                 return false;
         }
+    }
+
+    /// <summary>How close a skill tutor must stand for the Skill Tutor window's requests: the 10-unit NPC reach the
+    /// identifiers use (ClientSession.Discovery IdentifierReach) [estimate: the 0.70 server's range is not known].</summary>
+    public const float TutorReach = IdentifierReach;
+
+    /// <summary>A skill tutor (an NPC offering the SkillTutor option, its event running) stands in this scene within
+    /// TutorReach of the player.</summary>
+    public bool NearSkillTutor()
+    {
+        if (Mover == null || AtSea) return false;
+        (float x, float z) = Mover.Now();
+        return Context.Data.Npcs.Values.Any(npc => npc.Scene == Scene
+            && npc.Options.Any(option => option.Action == DialogueAction.SkillTutor) && Events.Visible(npc)
+            && (npc.X - x) * (npc.X - x) + (npc.Z - z) * (npc.Z - z) <= TutorReach * TutorReach);
     }
 
     public void UseUniqueSkill(int row, int itemView = 0, int itemIndex = 0)
@@ -540,7 +556,7 @@ public sealed partial class ClientSession
                 StartSeaStance(SeaStanceGuard, 30 + 5 * level);
                 return true;
             case "US_CHASE":
-                if (Sea.Find(SeaTarget, Scene) is not { Dead: false })
+                if (Sea.Find(SeaTarget, Scene, Copy) is not { Dead: false })
                 {
                     SystemMessage("Pursuit needs a target: attack a ship first.");
                     return false;
@@ -818,18 +834,54 @@ public sealed partial class ClientSession
     {
         string learn = string.Concat(Lessons.Where(lesson => SkillLevel(lesson.Key) <= 0).Select(lesson => $" {lesson.Key} {lesson.Price}"));
         string promote = string.Concat(SkillKeys().Where(key => !Character.AdvancedSkills.Contains(key)).Select(key => $" {key} {PromotionCost()}"));
-        string unique = "";
+        // Special skills: "<skill> <key> <level> <cost> <top level here> <skill level the next level needs>", in packets of at
+        // most TutorListLength characters: the first is laUSkill (it replaces the list), the rest laUSkill+ (appended).
+        int tutorCap = TutorStuntCap();
+        var unique = new List<string> { "" };
         foreach (UniqueSkillDefinition definition in UniqueSkillCatalog.Where(definition => SkillLevel(definition.Skill) > 0).OrderBy(TutorOrder))
         {
-            string entry = $" {definition.Skill} {definition.Key} {UniqueSkillLevel(definition.Key)} {UniqueSkillCost(definition.Key)}";
-            if (unique.Length + entry.Length > TutorListLength) break;
-            unique += entry;
+            int level = UniqueSkillLevel(definition.Key);
+            string entry = $" {definition.Skill} {definition.Key} {level} {UniqueSkillCost(definition.Key)} {Math.Min(StuntLevelMax(definition.Key), tutorCap)} {StuntSkillLevelFor(definition.Key, level + 1)}";
+            if (unique[^1].Length + entry.Length > TutorListLength) unique.Add("");
+            unique[^1] += entry;
         }
-        string titles = string.Concat(SkillTitles.Select(title => $" {title.Key} {title.Value} {TitleFee().Fee}"));
+        // Titles: "<skill> <next title> <fee> <skill level it needs>" for every learned skill; "-" when all are taken.
+        string titles = "";
+        foreach (string key in SkillTitles.Skills.Where(key => SkillLevel(key) > 0))
+        {
+            SkillTitleStep? next = NextSkillTitle(key);
+            titles += next is { } step
+                ? $" {key} {OpenVCO.Protocol.ScriptText.Token(step.Title)} {step.Fee} {step.Level}"
+                : $" {key} - 0 0";
+        }
         Send(ChatPackets.Script(0, "laSkill" + learn), "(tutor skills)");
         Send(ChatPackets.Script(0, "laAdvSkill" + promote), "(tutor promotions)");
-        Send(ChatPackets.Script(0, "laUSkill" + unique), "(tutor special skills)");
+        for (int i = 0; i < unique.Count; i++) Send(ChatPackets.Script(0, (i == 0 ? "laUSkill" : "laUSkill+") + unique[i]), "(tutor special skills)");
         Send(ChatPackets.Script(0, "laTitle" + titles), "(tutor titles)");
+    }
+
+    /// <summary>Highest special-skill level the tutor being talked to teaches (npcs.json StuntCap; any level elsewhere).</summary>
+    private int TutorStuntCap() => Context.Data.Npcs.TryGetValue(TalkingTo, out NpcDefinition? tutor) ? tutor.StuntCap : Rule.Skills.StuntLevelMax;
+
+    /// <summary>One rung of a skill's title ladder: the title, the skill level it needs, its fee and the reputation it brings.</summary>
+    public readonly record struct SkillTitleStep(string Title, int Level, int Fee, int Reputation);
+
+    /// <summary>
+    /// The next title of a skill's ladder (SkillTitles, milestones Rule.Skills.TitleFees): the lowest one not held yet, null when
+    /// the skill has none left. Titles are applied for in order, each at its milestone (Lv 11 Merchant, 3,500 silver).
+    /// </summary>
+    public SkillTitleStep? NextSkillTitle(string key)
+    {
+        SkillRules rules = Rule.Skills;
+        IReadOnlyList<string> ladder = SkillTitles.Of(key);
+        int tier = 0;
+        foreach ((int level, int fee) in rules.TitleFees)
+        {
+            if (tier >= ladder.Count) break;
+            string title = ladder[tier++];
+            if (!Character.Titles.Contains(title)) return new SkillTitleStep(title, level, fee, rules.TitleReputation.GetValueOrDefault(level));
+        }
+        return null;
     }
 
     private int UniqueSkillCost(string key) => Rule.Skills.StuntPrice * (UniqueSkillLevel(key) + 1);
@@ -981,8 +1033,7 @@ public sealed partial class ClientSession
         }
         UniqueSkillEntry? entry = Character.UniqueSkills.FirstOrDefault(candidate => candidate.Key == key);
         int next = (entry?.Level ?? 0) + 1;
-        int tutorCap = Context.Data.Npcs.TryGetValue(TalkingTo, out NpcDefinition? tutor) ? tutor.StuntCap : Rule.Skills.StuntLevelMax;
-        if (next > StuntLevelMax(key) || next > tutorCap)
+        if (next > StuntLevelMax(key) || next > TutorStuntCap())
         {
             SystemMessage("I have got no higher special skill to teach you now. You have to look for others.");
             return;
@@ -1026,40 +1077,30 @@ public sealed partial class ClientSession
 
     private void ApplyForTitle(string key)
     {
-        if (!SkillTitles.TryGetValue(key, out string? title) || SkillLevel(key) <= 0)
+        if (SkillLevel(key) <= 0 || SkillTitles.Of(key).Count == 0)
         {
             SystemMessage("No title available!");
             return;
         }
-        if (Character.Titles.Contains(title))
+        if (NextSkillTitle(key) is not { } step)
         {
             SystemMessage("There is no other higher-Level Title that you can apply now.");
             return;
         }
-        (int milestone, int fee, int reputation) = TitleFee();
-        if (SkillLevel(key) < milestone)
+        if (SkillLevel(key) < step.Level)
         {
-            SystemMessage($"A title needs the skill at Level {milestone}.");
+            SystemMessage($"The title [{step.Title}] needs the skill at Level {step.Level}.");
             return;
         }
-        if (Money < fee)
+        if (Money < step.Fee)
         {
             SystemMessage("Not enough silver coins to upgrade the title.");
             return;
         }
-        SetMoney(Money - fee);
-        GrantTitle(title);
-        if (reputation > 0) GainReputation(reputation);
+        SetMoney(Money - step.Fee);
+        GrantTitle(step.Title);
+        if (step.Reputation > 0) GainReputation(step.Reputation);
         SendTutorLists();
-    }
-
-    /// <summary>The first skill-title milestone (research: Lv 11, 3,500 silver, +35 reputation); TitlePrice when the table is empty.</summary>
-    private (int Level, int Fee, int Reputation) TitleFee()
-    {
-        SkillRules rules = Rule.Skills;
-        if (rules.TitleFees.Count == 0) return (1, rules.TitlePrice, 0);
-        (int level, int fee) = rules.TitleFees.First();
-        return (level, fee, rules.TitleReputation.GetValueOrDefault(level));
     }
 
     public void GrantTitle(string title)

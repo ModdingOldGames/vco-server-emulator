@@ -342,13 +342,13 @@ public sealed class SiegeDirectory
                 End(siege, null);
                 continue;
             }
-            List<ClientSession> besiegers = sea.Sailors(siege.Offshore)
+            List<ClientSession> besiegers = sea.Sailors(siege.Offshore, 0)
                 .Where(sailor => !sailor.SeaSunk && GuildDirectory.Of(_context, sailor.Name) is { } guild && GuildDirectory.Same(guild.Name, siege.Attacker))
                 .ToList();
             if (besiegers.Count == 0) continue;
             foreach (int id in siege.Ships)
             {
-                SeaNpcState? ship = sea.Find(id, siege.Offshore);
+                SeaNpcState? ship = sea.Find(id, siege.Offshore, 0);
                 if (ship == null || ship.Dead || ship.Target != null) continue;
                 ClientSession? nearest = besiegers.Where(sailor => sailor.Mover != null)
                     .Select(sailor => (sailor, distance: Distance(ship, sailor)))

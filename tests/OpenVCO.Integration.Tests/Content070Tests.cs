@@ -123,7 +123,7 @@ public sealed class Content070Tests
         Assert.Equal((91, "SKILL_HAND", "Prop00017"), (hurricane.MinLevel, hurricane.Skill, hurricane.EntryItem));
         Assert.NotNull(instances.Find("maya"));
         foreach ((int floor, string boss) in new[] { (1601020, "Taskmaster Rowan"), (1601021, "Lizard man Lens"), (1601022, "Barbarian chieftain Patty"),
-                     (1601023, "Grave Robber Leader Dante"), (1601024, "Peter. Hoiin"), (1601025, "Harold VII"), (1602101, "Evil Mage Image"),
+                     (1601023, "Grave Robber Leader Dante"), (1601024, "Peter. Hoiin"), (1602101, "Evil Mage Image"),
                      (1602102, "Mayan Clan Leader"), (1602103, "Mayan King"), (1602104, "Mayan Pontifex") })
         {
             List<MonsterDefinition> here = Data.Monsters.Values.Where(m => m.Scene == floor).ToList();
@@ -133,6 +133,10 @@ public sealed class Content070Tests
         }
         Assert.Contains(Data.Monsters.Values, m => m.Scene == 1601002 && m.Name == "Ancient Tyrannosaurus Rex");
         Assert.All(Data.Monsters.Values.Where(m => m.Scene / 1000 == 1601 && m.Scene != 1601002), m => Assert.InRange(m.Level, 91, 120));
+        Assert.Null(InstanceDirectory.Of(Context).BossOf(1601025));
+        var peter = Data.Monsters.Values.Single(m => m.Boss == "hurricane-5f");
+        var catalina = Data.Monsters.Values.Single(m => m.Boss == "hurricane-5f-catalina");
+        Assert.True(peter.Z > 15 && catalina.Z > 35 && catalina.X - peter.X > 20);
         // The island's people.
         foreach (string name in new[] { "Captain Migna", "Tom", "Hell Messenger", "Lance" })
             Assert.Contains(Data.Npcs.Values, n => n.Scene == 1601002 && n.Name == name);
@@ -297,6 +301,7 @@ public sealed class Content070Tests
         OnServer(s =>
         {
             SetSkill(s, "SKILL_HAND", 65);
+            Research070Helpers.SetVocation(_fixture.Server!.Context, s, 65);
             Assert.True(s.QuestAvailable(maze), "maze quest not available at level 65");
             s.StartQuest(maze);
             foreach (QuestItem target in maze.Targets)
@@ -332,19 +337,18 @@ public sealed class Content070Tests
             Assert.Equal(1, s.OwnedAnywhereOf("DJ003508"));
         }, client);
 
-        // A chain step starts the next one, and profession experience goes to the highest skill.
+        // A chain step starts the next one, and profession experience goes to the vocation (docs/systems-070.md).
         QuestDefinition first = book.Find(1051)!;
         OnServer(s =>
         {
             SetSkill(s, "SKILL_HAND", 20);
-            long before = s.Character.SkillExperience.GetValueOrDefault("SKILL_HAND");
-            int level = s.SkillLevel("SKILL_HAND");
+            long before = s.VocationExperience;
             s.StartQuest(first);
             for (int i = 0; i < first.Count; i++) s.OnSeaNpcSunk(first.TargetName);
             s.OnNpcTalked(first.Giver);
             Assert.True(s.QuestCompleted(first.Id), "1051 not completed");
             Assert.True(s.QuestActive(1052), "the next storyline step was not received");
-            Assert.True(s.SkillLevel("SKILL_HAND") > level || s.Character.SkillExperience.GetValueOrDefault("SKILL_HAND") > before, "no profession experience");
+            Assert.True(s.VocationExperience > before, "no profession experience");
         }, client);
     }
 

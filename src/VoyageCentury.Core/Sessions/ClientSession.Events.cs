@@ -16,7 +16,7 @@ public sealed partial class ClientSession
     /// <summary>Sends an NPC the player may see (event NPCs only while their event runs).</summary>
     public void ShowNpc(NpcDefinition npc)
     {
-        if (Events.Visible(npc)) SendNpc(npc);
+        if (Events.Visible(npc) && !IsHiddenVaultChest(npc)) SendNpc(npc);
     }
 
     /// <summary>Female look (CharacterSex: even Face, else even BodyType).</summary>

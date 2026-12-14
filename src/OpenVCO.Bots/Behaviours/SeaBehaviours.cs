@@ -20,6 +20,8 @@ namespace OpenVCO.Bots.Behaviours
 
         private Stage _stage;
         private int _huntScene;
+        private AtlasSeaGround? _battlefield;
+        private double _leaveAsked;
         private int _homeScene;
         private int _target;
         private double _nextShot;
@@ -66,7 +68,7 @@ namespace OpenVCO.Bots.Behaviours
                     if (c.See.SceneId == _huntScene && c.See.AtSea)
                     {
                         _stage = Stage.Hunt;
-                        c.Log($"at sea in {c.Atlas.NameOf(_huntScene)}, hunting");
+                        c.Log($"at sea in {(_battlefield != null ? _battlefield.Name : c.Atlas.NameOf(_huntScene))}, hunting");
                         return BehaviourResult.Running;
                     }
                     if (c.See.ShipWrecked && !c.See.AtSea)
@@ -75,7 +77,9 @@ namespace OpenVCO.Bots.Behaviours
                         _stage = Stage.Home;
                         return BehaviourResult.Running;
                     }
-                    c.Nav.TravelTo(_huntScene);
+                    // a battlefield: sail to its anchor mark on the world map and stop in it (the server takes the ship in)
+                    if (_battlefield != null) c.Nav.TravelTo(_battlefield.EntranceMap, _battlefield.EntranceX, _battlefield.EntranceZ);
+                    else c.Nav.TravelTo(_huntScene);
                     c.Nav.Update();
                     return c.Nav.TravelStatus == NavStatus.Failed ? BehaviourResult.Failed : BehaviourResult.Running;
 
@@ -93,6 +97,17 @@ namespace OpenVCO.Bots.Behaviours
                 {
                     // breaking off at sea: Full Speed and Combat repairing on the way out (BotCombatSkills)
                     if (c.See.AtSea) BotCombatSkills.Sea(c, new SeaPicture { Retreating = true });
+                    // in a battlefield the way out is the Leave button (LeaveGroup), refused until the ship has been left
+                    // alone for 30 seconds: ask every five seconds while sailing away from the fight
+                    if (c.Atlas.IsBattlefieldScene(c.See.SceneId))
+                    {
+                        if (c.Time - _leaveAsked >= 5)
+                        {
+                            _leaveAsked = c.Time;
+                            c.Client.Command("LeaveGroup");
+                        }
+                        return BehaviourResult.Running;
+                    }
                     int home = _homeScene != 0 ? _homeScene : c.Atlas.Links.Where(l => l.Sail && l.TargetScene == c.See.SceneId).Select(l => l.Scene).FirstOrDefault();
                     AtlasNpc? yard = c.Atlas.Npcs.FirstOrDefault(n => n.Scene == home && n.Shop.ContainsKey(ViewId.Shipyard))
                         ?? c.Atlas.Npcs.FirstOrDefault(n => WorldAtlas.PortOf(n.Scene) == WorldAtlas.PortOf(home) && n.Shop.ContainsKey(ViewId.Shipyard));
@@ -138,13 +153,20 @@ namespace OpenVCO.Bots.Behaviours
         private int PickHuntScene(BotContext c)
         {
             int level = SeaLevel(c);
+            _battlefield = null;
+            // a battlefield is reached through its world map (its own scene has no sea route)
             var grounds = c.Atlas.SeaGrounds
                 .Where(g => g.MinLevel <= level)
-                .Select(g => (scene: g.Scene, rank: g.MinLevel, route: c.Atlas.Route(c.See.SceneId, g.Scene)))
+                .Select(g => (ground: g, rank: g.MinLevel, route: c.See.SceneId == g.Scene ? new List<RouteStep>()
+                    : c.Atlas.Route(c.See.SceneId, g.EntranceMap != 0 ? g.EntranceMap : g.Scene)))
                 .Where(x => x.route != null)
                 .OrderByDescending(x => x.rank).ThenBy(x => x.route!.Count)
-                .Select(x => x.scene).ToList();
-            if (grounds.Count > 0) return grounds[0];
+                .Select(x => x.ground).ToList();
+            if (grounds.Count > 0)
+            {
+                if (grounds[0].EntranceMap != 0) _battlefield = grounds[0];
+                return grounds[0].Scene;
+            }
             return c.Atlas.SeaNpcs
                 .Where(s => s.Level <= level + 12)
                 .Select(s => s.Scene).Distinct()
@@ -154,10 +176,15 @@ namespace OpenVCO.Bots.Behaviours
                 .Select(x => x.scene).FirstOrDefault();
         }
 
-        /// <summary>A sea NPC worth attacking: afloat, not far above the bot's level, and a boss only on a sound hull.</summary>
+        /// <summary>A sea NPC worth attacking: afloat, not far above the bot's level, and a boss only on a sound hull. Ambient
+        /// traffic: a nation's navy is never prey (notoriety, amity, and every patrol after the bot); its merchants only for the
+        /// pirate persona, who raids them for their cargo (amity with their nation falls, the pirates' rises).</summary>
         private static bool Prey(BotContext c, Entity ship)
         {
             if (ship.Int("Dead") != 0) return false;
+            TrafficShips.Role role = TrafficShips.RoleOf(ship.Name);
+            if (role == TrafficShips.Role.Navy) return false;
+            if (role == TrafficShips.Role.Merchant && c.Persona?.Key != "pirate") return false;
             int level = ship.Int("Level");
             if (level > SeaLevel(c) + 12) return false;
             return level <= SeaLevel(c) + 5 || c.See.ShipHullRatio > 0.8;

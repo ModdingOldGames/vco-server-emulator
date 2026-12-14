@@ -1,0 +1,257 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol.Packets;
+
+namespace VoyageCentury.Core.Sessions;
+
+public sealed partial class ClientSession
+{
+    // Requested only by OpenVCO. Keep the 0.70 tables and guide codes intact.
+    private long _logTasksAt, _logRegionAt;
+    private string? _lastTasks, _lastRegion;
+
+    public void VoyageLog(string[] words)
+    {
+        if (!InWorld || words.Length < 2) return;
+        long now = Environment.TickCount64;
+        if (words[1] == "tasks" || words[1] == "refresh")
+        {
+            if (now < _logTasksAt) return;
+            _logTasksAt = now + 200;
+            var rows = Character.Quests.Select(p => QuestBook.Find(p.Id) is { } q ? JournalTask(q, p) : null)
+                .Where(q => q != null).ToArray();
+            string json = JsonSerializer.Serialize(new { Tasks = rows });
+            if (words[1] == "refresh" || json != _lastTasks) SendJournal("Tasks", json);
+            _lastTasks = json;
+            return;
+        }
+        if (words.Length < 3 || !int.TryParse(words[2], out int id)) return;
+        if (words[1] == "abandon")
+        {
+            if (QuestBook.Find(id) is not { } quest || !QuestActive(id)) return;
+            if (!CanAbandon(quest)) { SystemMessage("This task must be resolved with its issuer."); return; }
+            Character.Quests.RemoveAll(p => p.Id == id);
+            if (Properties.Int("SeeRw_ListNum", 0) == id) WatchTask("SeeRw_ListNum", 0);
+            Save();
+            SendQuestState();
+            SystemMessage($"Task abandoned: {QuestTitle(quest)}.");
+            return;
+        }
+        if (words[1] == "course")
+        {
+            if (!Discoveries.ById.TryGetValue(id, out var d) || !d.AtSea || d.Scene <= 0) return;
+            // Resolve lazily. Browsing the journal should not load every offshore
+            // walk grid. Inland catalogue points share the sparkle's landing.
+            var point = DiscoveryWater(d, MovementGridOf(d.Scene, true));
+            SendJournal("Course", JsonSerializer.Serialize(new
+            {
+                d.Id, d.Name, Scene = point.HasValue ? d.Scene : 0, X = point?.X ?? 0, Z = point?.Z ?? 0
+            }));
+            return;
+        }
+        if (words[1] is not ("region" or "claim" or "changes") || id < 0 || id >= Regions.Length) return;
+        if (now < _logRegionAt && words[1] != "claim") return;
+        _logRegionAt = now + 150;
+        var entries = FieldJournal(id);
+        int points = entries.Where(x => x.Amount >= x.Goal).Sum(x => x.Points);
+        // Older clients may still ask for a remote claim. Never pay out here.
+        if (words[1] == "claim") SystemMessage("Collect exploration rewards from a findings authenticator.");
+        var rewards = Milestones.Select(m => new { Goal = m.Goal, Label = m.Label,
+            Claimed = Character.ExplorationClaims.Contains($"{id}:{m.Goal}") }).ToArray();
+        var agents = Context.Data.Npcs.Values.Where(n => ExplorationAgent(n) && Events.Visible(n))
+            .Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z }).ToArray();
+        string region = JsonSerializer.Serialize(new { Regions, Index = id, Points = points, Entries = entries, Rewards = rewards, Agents = agents });
+        if (words[1] != "changes" || _lastRegion != region) SendJournal("Region", region);
+        _lastRegion = region;
+    }
+
+    private void SendJournal(string kind, string json)
+    {
+        // The script channel uses a legacy codepage. Keep each frame short, including for large catalogues.
+        string payload = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+        const int size = 3000;
+        for (int i = 0; i < payload.Length; i += size)
+        {
+            int length = Math.Min(size, payload.Length - i);
+            Send(UiPackets.Custom($"VoyageLog {kind} {i} {payload.Length} {payload.Substring(i, length)}"), "(voyage log)");
+        }
+    }
+
+    // Avoid reissuing free items, orphaning a story-only follow-up or bypassing alliance cancellation.
+    private static bool CanAbandon(QuestDefinition q) => q.Giver != 0 && q.GiveItems.Count == 0 &&
+        q.MoveRequired == 0 && q.TravelTo == 0 && q.Id != ProfessionQuestId;
+
+    // Cache homes, not live positions or the player's choice of route. A respawning
+    // creature still has a destination and moving changes which home is nearest.
+    private sealed record JournalSpot(int Scene, float X, float Z, int MinSeaBattle = 0, bool Encounter = false);
+    private sealed record JournalHunt(string Name, int Amount, int Goal, JournalSpot[] Spots);
+    private readonly Dictionary<(int Target, string Name), JournalSpot[]> _journalHomes = [];
+    private readonly Dictionary<string, JournalSpot[]> _journalWaters = [];
+
+    private JournalHunt[] JournalHunts(QuestDefinition q, QuestProgress p)
+    {
+        if (q.Kind != QuestKind.Kill) return [];
+        JournalHunt Hunt(string name, int count, int goal)
+        {
+            var key = (q.Targets.Count == 0 ? q.Target : 0, name);
+            if (!_journalHomes.TryGetValue(key, out var spots))
+            {
+                spots = JournalSpawns(q, name).Distinct().ToArray();
+                _journalHomes[key] = spots;
+            }
+            if (Context.Settings.SeaCombat.EnforceInstanceLevels && spots.Any(s => s.MinSeaBattle > 0))
+            {
+                int level = SkillLevel("SKILL_SEABATTLE");
+                spots = spots.Where(s => s.MinSeaBattle <= level).ToArray();
+            }
+            // A fixed instance can be level-locked even when encounters are available.
+            if (spots.Length == 0 && !_journalWaters.TryGetValue(name, out spots))
+                _journalWaters[name] = spots = EncounterWaters(name).Distinct().ToArray();
+            return new(name, count, Math.Max(1, goal), spots);
+        }
+        if (q.Targets.Count == 0) return [Hunt(q.TargetName, p.Count, q.Count)];
+        return q.Targets.Select(t => Hunt(t.Name, p.Counts?.GetValueOrDefault(t.Name) ?? 0, t.Amount)).ToArray();
+    }
+
+    // Random sea encounters have no permanent ship. Use the same port anchors
+    // and rank bands as SeaWorld.RegionAt, and identify these as search areas.
+    private IEnumerable<JournalSpot> EncounterWaters(string wanted)
+    {
+        var sea = SeaWorld.Of(Context);
+        var rules = sea.Combat.Encounters;
+        if (!Context.Settings.SeaCombat.Encounters || !rules.Enabled) yield break;
+        foreach (var region in sea.Combat.Regions)
+        {
+            bool Possible(PirateKind kind) => kind.Weight > 0 &&
+                (rules.EncounterKinds.Count == 0 || rules.EncounterKinds.Contains(kind.Name, StringComparer.OrdinalIgnoreCase)) &&
+                sea.Combat.Ranks.Any(r => r.Rank >= region.MinRank && r.Rank <= region.MaxRank &&
+                    NameMatches(wanted, $"{region.ShipPrefix} {r.Name} {kind.Name} Ship"));
+            if (!sea.Combat.Kinds.Any(Possible)) continue;
+            foreach (var port in GameplayData.For(Context.Settings).Ports)
+                if (rules.OceanScenes.Contains(port.Map) && region.Ports.Contains(port.Place, StringComparer.OrdinalIgnoreCase))
+                    yield return new(port.Map, port.X, port.Z, Encounter: true);
+        }
+    }
+
+    private IEnumerable<JournalSpot> JournalSpawns(QuestDefinition q, string wanted)
+    {
+        // CountKill uses a different match for individual parts of a multi-target task.
+        // Match each distinct spelling once, not once per monster in a herd.
+        var matches = new Dictionary<string, bool>();
+        bool Match(string name)
+        {
+            if (!matches.TryGetValue(name, out bool ok))
+                matches[name] = ok = q.Targets.Count == 0 ? QuestHunts(q, 0, name) : NameMatches(wanted, name);
+            return ok;
+        }
+        bool land = false;
+        foreach (var m in Context.Data.Monsters.Values)
+            if (m.Scene > 0 && m.Boss != World.ExecutionerMarker &&
+                ((q.Targets.Count == 0 && q.Target == m.Id) || Match(m.Name)))
+            {
+                land = true;
+                yield return new(m.Scene, m.X, m.Z);
+            }
+        // "Jackal" can also match "Jackal Smuggling Ship" by substring.
+        if (land) yield break;
+
+        var sea = SeaWorld.Of(Context);
+        foreach (var ship in sea.Data.Ships)
+            if (ship.Scene > 0 && ship.Copy == 0 && Match(ship.Name))
+                yield return new(ship.Scene, ship.X, ship.Z);
+
+        foreach (var instance in sea.Instances)
+            foreach (int id in instance.Ships)
+                if (sea.Find(id, instance.Definition.Scene) is { } state && Match(state.Definition.Name))
+                {
+                    var ship = state.Definition;
+                    yield return new(ship.Scene, ship.X, ship.Z, instance.Definition.MinSeaBattleLevel);
+                }
+
+        // Night traffic sails from a base to a random neighbouring port. Use
+        // the base even in daylight, when the ships themselves have despawned.
+        if (sea.TrafficEnabled)
+            foreach (var type in sea.Combat.Traffic.Classes.Where(c => c.Role == SeaWorld.RoleSmuggler && c.CountDay + c.CountNight > 0))
+                foreach (var home in type.Bases)
+                    for (int rank = Math.Max(1, home.MinRank); rank <= home.MaxRank; rank++)
+                        if (Match($"{home.Prefix} {sea.Combat.RankOf(rank).Name} Smuggling Ship".Trim()))
+                        {
+                            yield return new(home.Map, home.X, home.Z);
+                            break;
+                        }
+
+        // A battlefield copy is not a public scene. Guide the player to the
+        // correct entrance and leave entry to them, including the flagship ring.
+        if (!sea.BattlefieldsOn) yield break;
+        foreach (var field in sea.Combat.Battlefields)
+        {
+            var hardest = field.Entrances.MaxBy(e => e.Rank);
+            bool Pirate(int rank) => Match(SeaContent.Pirate(sea.Combat, 0, 0, field.Prefix, rank, field.Kind, 0, 0).Name);
+            for (int i = 0; i < field.Entrances.Count; i++)
+            {
+                var e = field.Entrances[i];
+                if (!(e == hardest && field.Flagship is { } flag && Match(flag.Name)) &&
+                    !Pirate(e.Rank) && !Pirate(Math.Max(1, e.Rank - 1))) continue;
+                var (x, z) = sea.EntranceAt(field, i);
+                yield return new(field.Map, x, z);
+            }
+        }
+    }
+
+    private object JournalTask(QuestDefinition q, QuestProgress p)
+    {
+        int group = ClientText.GuideGroup(q.Id);
+        string category = group > 0 ? ClientText.GuideGroupName(group) : q.Category;
+        if (string.IsNullOrWhiteSpace(category)) category = "Other tasks";
+        int kind = group > 0 ? GuideKind(group) : category.Contains("Daily", StringComparison.OrdinalIgnoreCase) || q.CooldownHours == 24
+            ? GuideDaily : category is "Story" or "Main Quests" ? GuideMain : GuideBranch;
+        string description = QuestText(q.OfferKey, q.Offer).Trim();
+        if (description == $"Task {q.Id}" || description == "Will you help me?") description = "";
+        bool ready = QuestSatisfied(q, p);
+        int amount = q.Kind switch
+        {
+            QuestKind.Bring when CarryingQuest(q) => Math.Min(q.Count, p.Delivered + Owned(q.Item)),
+            QuestKind.Talk or QuestKind.Deliver => ready ? q.Count : 0,
+            QuestKind.Kill or QuestKind.Visit => p.Count,
+            _ => StandingProgress(q, p)
+        };
+        if (q.Kind is QuestKind.Bring or QuestKind.Earn) ready &= amount >= q.Count;
+        var contacts = new List<NpcDefinition>();
+        foreach (int id in new[] { q.ReturnTo, q.Giver }.Distinct())
+            if (Context.Data.Npcs.TryGetValue(id, out var n)) contacts.Add(n);
+        string objective = QuestObjective(q);
+        var destination = contacts.FirstOrDefault(n => n.Id == q.ReturnTo);
+        if (destination != null)
+        {
+            if (q.Id == ProfessionQuestId && !ready) objective = $"Choose a profession (Ctrl+S), then speak with {destination.Name}";
+            else if (objective == "report back") objective = "Speak with " + destination.Name;
+            else if (!objective.Contains(destination.Name, StringComparison.OrdinalIgnoreCase))
+                objective += $", then speak with {destination.Name}";
+        }
+        objective = char.ToUpperInvariant(objective[0]) + objective[1..] + ".";
+        // Additional roles named in the prose (e.g. the Skill Tutor in 741).
+        // Prefer a literal target, then a role in the quest's own port, never a random namesake.
+        int port = (destination?.Scene ?? contacts.FirstOrDefault()?.Scene ?? Scene) / 1000;
+        if (description.Length > 0)
+            foreach (var matches in Context.Data.Npcs.Values.Where(n => n.Name.Length >= 4 &&
+                description.Contains(n.Name, StringComparison.Ordinal) &&
+                Regex.IsMatch(description, @"(?<!\w)" + Regex.Escape(n.Name) + @"(?!\w)")).GroupBy(n => n.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                if (contacts.Any(n => n.Name == matches.Key)) continue;
+                var match = matches.FirstOrDefault(n => n.Scene / 1000 == port) ?? (matches.Count() == 1 ? matches.First() : null);
+                if (match != null) contacts.Add(match);
+            }
+        var steps = q.Targets.Select(t => $"{t.Name}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
+            .Concat(q.Requires.Select(i => $"{ItemName(i.Name)}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
+        return new
+        {
+            q.Id, Title = QuestTitle(q), Category = category, Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
+            Description = description, Objective = objective, Reward = QuestReward(q), q.MinLevel, p.Date, Steps = steps,
+            Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
+            Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
+            Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z }).ToArray()
+        };
+    }
+}

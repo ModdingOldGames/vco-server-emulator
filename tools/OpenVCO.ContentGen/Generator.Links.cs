@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.Json;
+using OpenVCO.Formats.Ini;
 
 namespace OpenVCO.ContentGen;
 
@@ -241,44 +242,58 @@ public sealed partial class Generator
         }
 
         // 4. High seas: world-map port marks <-> offshore (or the dock when there is no offshore).
+        var westChart = ReadWorldChart(1000001);
+        var eastChart = ReadWorldChart(1000003);
         foreach ((string place, (SceneInfo ocean, Mark mark)) in _oceanMarks.OrderBy(p => p.Key))
         {
             SceneInfo? entry = OffshoreOf(place) ?? DockOf(place) ?? MainOf(place);
             if (entry == null) continue;
             mark.Target = entry.Id;
-            Vector3 portAt = new(mark.X, 0f, mark.Z);
+            var chart = ocean.Id == 1000001 ? westChart : eastChart;
+            Vector3? chartPoint = WorldChartPort(chart, place);
+            Vector3 portAt = chartPoint ?? new(mark.X, 0f, mark.Z);
+            string evidence = chartPoint != null ? $"0.70 world coordinates (map2/{ocean.Id}.ini), '{mark.Text}'"
+                : $"world map mark '{mark.Text}'";
             Vector3 offPort = SeaToward(ocean, portAt, 18f);
-            if (entry.Kind == "offshore")
+            bool offshore = entry.Kind == "offshore";
+            LinkOut? port;
+            if (offshore)
             {
                 (Vector3 exit, Vector3 inward) = SeaExit(entry);
-                AddLink(ocean, portAt, 6f, false, entry, inward, "To " + place, $"world map mark '{mark.Text}'");
+                port = AddLink(ocean, portAt, 6f, false, entry, inward, "To " + place, evidence);
                 AddLink(entry, exit, 20f, false, ocean, offPort, "To the high seas", "inferred: outer edge of the offshore map");
             }
             else
             {
                 Mark? sail = entry.Marks.FirstOrDefault(m => Norm(m.Text) == "sail off") ?? entry.Marks.FirstOrDefault(m => m.Role == "Docker");
                 Vector3 landing = sail != null ? Toward(entry, sail.Position, 4f) : entry.Spawn;
-                AddLink(ocean, portAt, 6f, false, entry, landing, "To " + place, $"world map mark '{mark.Text}'");
+                port = AddLink(ocean, portAt, 6f, false, entry, landing, "To " + place, evidence);
                 Vector3 departAt = sail != null && Norm(sail.Text) == "sail off" ? sail.Position : entry.Ground((sail?.X ?? entry.SpawnX) + 4f, sail?.Z ?? entry.SpawnZ, entry.SpawnY);
                 AddLink(entry, departAt, 3f, false, ocean, offPort, sail != null && Norm(sail.Text) == "sail off" ? sail.Text : "Set sail",
                     sail != null && Norm(sail.Text) == "sail off" ? $"map mark '{sail.Text}'" : "inferred: beside the docker (no offshore scene)");
             }
+            if (Is070 && port != null) Place070PortIndicators(port, place, offshore);
         }
         foreach ((string place, int oceanId, string near, float dx, float dz) in Curated.OceanNeighbours)
         {
             if (!_scenes.TryGetValue(oceanId, out SceneInfo? ocean) || !_oceanMarks.TryGetValue(near, out var anchor)) continue;
             SceneInfo? entry = OffshoreOf(place) ?? DockOf(place);
             if (entry == null) continue;
-            Vector3 at = new(anchor.Mark.X + dx, 0f, anchor.Mark.Z + dz);
+            Vector3? chartPoint = WorldChartPort(eastChart, place);
+            Vector3 at = chartPoint ?? new(anchor.Mark.X + dx, 0f, anchor.Mark.Z + dz);
+            string evidence = chartPoint != null ? $"0.70 world coordinates (map2/{oceanId}.ini), '{place}'"
+                : $"inferred: no world-map mark; placed near {near}";
             Mark? docker = entry.Marks.FirstOrDefault(m => m.Role == "Docker");
             Vector3 landing = docker != null ? Toward(entry, docker.Position, 4f) : entry.Spawn;
-            AddLink(ocean, at, 10f, false, entry, landing, "To " + place, $"inferred: no world-map mark; placed near {near}");
+            LinkOut? port = AddLink(ocean, at, 10f, false, entry, landing, "To " + place, evidence);
+            if (Is070 && port != null) Place070PortIndicators(port, place, entry.Kind == "offshore");
             Vector3 departAt = entry.Ground((docker?.X ?? entry.SpawnX) + 4f, docker?.Z ?? entry.SpawnZ, entry.SpawnY);
             AddLink(entry, departAt, 3f, false, ocean, SeaToward(ocean, at, 18f), "Set sail", "inferred: beside the docker (no offshore scene)");
         }
         foreach (var passage in Curated.OceanPassages)
         {
             if (!_scenes.TryGetValue(passage.From, out SceneInfo? from) || !_scenes.TryGetValue(passage.To, out SceneInfo? to)) continue;
+            if (from.Id == 1000001 && to.Id == 1000003 && AddChartPassage("Cape of Good Hope", passage.Name)) continue;
             Vector2 a = OceanAnchor(from, passage.Near) + new Vector2(passage.Dx, passage.Dz);
             Vector2 b = OceanAnchor(to, passage.ToNear) + new Vector2(passage.Tdx, passage.Tdz);
             AddLink(from, new Vector3(a.X, 0f, a.Y), 15f, false, to, new Vector3(b.X, 0f, b.Y), passage.Name, "inferred: no boundary data in the client");
@@ -346,11 +361,124 @@ public sealed partial class Generator
             if (door != null && !atSea) door.Model = FallbackDoorModel;
         }
         SynthesizeReverses(handPairs);
+        // Keep the existing link IDs stable when adding the second chart boundary.
+        AddChartPassage("Magellan Strait", "Through the Magellan Strait");
         _links.RemoveAll(HandMade);
+
+        bool AddChartPassage(string boundary, string name)
+        {
+            if (!westChart.TryGetValue($"Afro-Asian Outer Coast({boundary})", out Vector3 west)
+                || !eastChart.TryGetValue($"Atlantic Area({boundary})", out Vector3 east)
+                || !_scenes.TryGetValue(1000001, out SceneInfo? westOcean)
+                || !_scenes.TryGetValue(1000003, out SceneInfo? eastOcean)) return false;
+            const string evidence = "0.70 inter-chart passage (map2/1000001.ini and map2/1000003.ini)";
+            AddLink(westOcean, west, 15f, false, eastOcean, SeaToward(eastOcean, east, 18f), name, evidence);
+            AddLink(eastOcean, east, 15f, false, westOcean, SeaToward(westOcean, west, 18f), "Back: " + name, evidence);
+            return true;
+        }
     }
 
     /// <summary>A generated link this close to a hand-made one in the same scene is the same exit; the hand-made one wins.</summary>
     public const float SameLinkSpot = 4f;
+
+    // Visual estimates from the local 0.70 scene meshes. Rings sit off the rendered piers or beaches.
+    // Beacon heights follow the roofs directly under each effect, excluding distant hills and monuments.
+    private static void Place070PortIndicators(LinkOut port, string place, bool hasOffshore)
+    {
+        (float[]? Ring, float[]? Beacon) placement = place switch
+        {
+            "Accra" => ([201.00f, 312.84f], [202.87f, 1.50f, 309.49f]),
+            "Aden" => ([-561.60f, 190.21f], [-560.53f, 1.28f, 187.20f]),
+            "Alexander" => ([-355.52f, -151.20f], [-355.79f, 2.03f, -145.89f]),
+            "Algiers" => ([100.46f, -251.74f], [100.91f, 1.72f, -247.61f]),
+            "Amsterdam" => ([79.14f, -552.65f], [81.73f, 2.08f, -549.85f]),
+            "Athens" => ([-229.01f, -264.43f], [-228.17f, 1.40f, -268.49f]),
+            "Barcelona" => ([126.26f, -310.58f], [128.67f, 1.33f, -313.95f]),
+            "Basra" => ([-620.07f, -105.11f], [-618.79f, 1.30f, -108.04f]),
+            "Beirut" => ([-426.94f, -180.06f], [-428.72f, 1.49f, -175.38f]),
+            "Bombay" => ([-1007.16f, 101.13f], [-1009.55f, 1.66f, 98.08f]),
+            "Bordeaux" => ([201.74f, -409.90f], [197.87f, 1.34f, -411.20f]),
+            "Cape Town" => ([-198.40f, 992.31f], [-200.11f, 1.31f, 988.65f]),
+            "Corsica" => ([16.72f, -340.94f], null),
+            "Crete" => ([-253.75f, -218.52f], null),
+            "Cruz" => ([-4048.82f, 134.28f], [-4050.32f, 1.39f, 130.75f]),
+            "Cyprus" => ([-398.53f, -220.51f], null),
+            "Dakar" => ([454.20f, 175.12f], [451.26f, 1.30f, 175.47f]),
+            "Edo" => ([-2075.92f, -243.67f], [-2075.53f, 1.30f, -246.69f]),
+            "Faial" => ([551.01f, -225.01f], null),
+            "Genoa" => ([4.64f, -378.22f], [3.16f, 1.52f, -381.81f]),
+            "Hamburg" => ([-4.53f, -564.83f], [-9.80f, 2.13f, -562.40f]),
+            "Hurricane" => ([1075.26f, -481.92f], null),
+            "Istanbul" => ([-320.20f, -325.24f], [-317.17f, 1.73f, -328.90f]),
+            "Jejudo" => ([-1854.42f, -180.86f], null),
+            "Las Palmas" => ([419.89f, -74.03f], [416.89f, 1.30f, -70.79f]),
+            "Lemnos" => ([-263.87f, -301.47f], null),
+            "Lisbon" => ([330.46f, -264.71f], [326.28f, 1.43f, -265.83f]),
+            "London" => ([154.14f, -549.48f], [158.61f, 1.95f, -549.29f]),
+            "Luanda" => ([-50.34f, 588.46f], [-53.91f, 1.30f, 590.13f]),
+            "Madagascar" => ([-618.31f, 633.60f], null),
+            "Madeira" => ([466.21f, -155.76f], [466.74f, 1.30f, -151.23f]),
+            "Magellan Supply Station" => ([-4413.35f, 1365.48f], [-4416.72f, 1.30f, 1363.65f]),
+            "Malacca" => ([-1465.19f, 355.75f], [-1468.05f, 1.48f, 353.48f]),
+            "Mallorca" => ([124.24f, -288.13f], null),
+            "Mogadishu" => ([-653.33f, 258.88f], [-650.04f, 1.30f, 257.00f]),
+            "Mozambique" => ([-494.37f, 635.66f], [-490.77f, 1.43f, 634.85f]),
+            "Muscat" => ([-772.20f, 0.63f], [-772.63f, 1.27f, 3.80f]),
+            "Nagasaki" => ([-1904.16f, -183.71f], [-1906.25f, 1.08f, -185.87f]),
+            "Oslo" => ([-14.19f, -712.43f], [-14.34f, 1.46f, -716.43f]),
+            "Quanzhou" => ([-1748.04f, -30.21f], [-1744.70f, 1.30f, -32.45f]),
+            "Reykjavik" => ([482.96f, -831.57f], [479.24f, 1.25f, -830.00f]),
+            "Salinas" => ([-4279.69f, 402.78f], [-4282.52f, 1.39f, 405.38f]),
+            "San Diego" => ([-4448.00f, 828.65f], [-4450.89f, 1.30f, 828.61f]),
+            "San Francisco" => ([-3613.63f, -192.52f], [-3617.41f, 1.74f, -194.21f]),
+            "Santa Maria" => ([545.58f, -250.54f], null),
+            "Sardinia" => ([5.29f, -309.00f], null),
+            "Semarang" => ([-1664.70f, 509.52f], [-1668.10f, 1.30f, 512.69f]),
+            "Seoul" => ([-1846.53f, -257.16f], [-1848.06f, 1.33f, -260.59f]),
+            "Seville" => ([297.49f, -235.81f], [294.41f, 2.44f, -237.76f]),
+            "Seward" => ([-3094.60f, -744.98f], [-3097.76f, 1.40f, -747.54f]),
+            "Sicily" => ([-83.17f, -254.44f], null),
+            "Sri Lanka" => ([-1128.59f, 283.50f], [-1132.23f, 1.67f, 282.15f]),
+            "Stockholm" => ([-135.65f, -715.29f], [-132.93f, 1.30f, -716.97f]),
+            "Suez" => ([-362.51f, -98.78f], [-360.31f, 1.32f, -101.88f]),
+            "Taiwan" => ([-1751.50f, 22.40f], null),
+            "Thassos" => ([-249.72f, -307.40f], null),
+            "Tortue" => ([1355.80f, 67.36f], null),
+            "Tourane" => ([-1565.43f, 122.26f], [-1563.79f, 1.31f, 125.60f]),
+            "Tripoli" => ([-14.02f, -187.13f], [-14.24f, 1.78f, -183.09f]),
+            "Venice" => ([-43.93f, -391.43f], [-38.78f, 2.03f, -391.72f]),
+            "Zhigu" => ([-1724.74f, -272.68f], [-1721.46f, 1.30f, -275.12f]),
+            _ => (null, null),
+        };
+        port.WorldMapRingPosition = placement.Ring;
+        if (hasOffshore) port.WorldMapBeaconPosition = placement.Beacon;
+    }
+
+    // map2 stores world X/Z for the live chart. The older map ini stores icon positions, which can be displaced.
+    private Dictionary<string, Vector3> ReadWorldChart(int ocean)
+    {
+        Dictionary<string, Vector3> result = new(StringComparer.OrdinalIgnoreCase);
+        string file = $"ini/window/map2/{ocean}.ini";
+        if (!Is070 || !_client.Exists(file)) return result;
+        foreach (IniSection section in _client.Ini(file).Sections)
+        {
+            string? name = _client.Name(section.Get("name"));
+            if (name != null && section.GetFloat("wx") is float x && section.GetFloat("wz") is float z)
+                result.TryAdd(name, new Vector3(x, 0f, z));
+        }
+        return result;
+    }
+
+    private Vector3? WorldChartPort(Dictionary<string, Vector3> chart, string place)
+    {
+        foreach ((string name, Vector3 position) in chart)
+        {
+            string label = name.StartsWith("To ", StringComparison.OrdinalIgnoreCase) ? name[3..] : name;
+            if (label == "Limons Island Offshore") label = "Lemnos";
+            if (FindPlace(PlaceFromName(label)) == place) return position;
+        }
+        return null;
+    }
 
     private Vector3 SeaArrival(SceneInfo offshore) => SeaExit(offshore).Inward;
 

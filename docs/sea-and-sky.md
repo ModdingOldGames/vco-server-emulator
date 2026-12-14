@@ -67,6 +67,8 @@ when the game clock moves (the emulator's clock runs one game hour per real minu
   * OpenVCO: `SeaMap` + shader `OpenVCO/SeaMap` (motive frames as a texture array; the additive blend is done in gamma space
     against the URP opaque texture, since a linear-space add lifts the dark seabed by +25 red), SceneUnlit `_Gamma2x` for world-map
     scene models, the Sea.dll-style Ocean hidden on the world map (it keeps the 1/22 wave state for ship motion).
+    The world-map shader uses the rendered depth for the shoreline fade and refraction. On the eastern chart it blends
+    deeper water into chart-colour estimates to soften seams between seabed meshes and keeps the painted shallows visible.
 * World-map ships (`objects/6011NNN.ini`): hull 6011NNN.gm (sails = Plane17 with `object\sails\<S/SailTex>\ship.bmp`, flag
   `object\flags\<S/Flag>\5.tga`) at label `s`, reflection 6011NNNa.gm at label `x` (matrix rotates 180 deg about Z: an upside-down
   copy under the water, textures `object\sails\reflection\<S/SailTex>\` pre-darkened teal). Without S/SailTex the sails fall back to
@@ -193,6 +195,16 @@ These are Storm's sea-AI cannon rules (STORM_ENGINE_ANALYSIS.md 2.16), written f
   mark returns to the port. Sources: the window, its texture (interface/exitOffing.tga) and handlers are in 0.70 and BBO
   1.9; when the original server sent ShowShortWay is not recorded, so "inside an exit" is an estimate. Tests:
   SeaTransitionTests.
+* **Offshore Leave button and pier** (2026-12-13, ClientSession.OffshoreDock.cs): in every offshore scene the server
+  shows the 0.70 HUD "Leave" button (control Other_00000546, script `CanLeaveGroup 1`; greyed with `-1` while leaving is
+  refused: attacked within 30 s, a boarding fight, prison; `0` elsewhere). Its `LeaveGroup` takes the high-seas exit
+  from anywhere in the scene; a refused click says why in the chat. The scene's pier is an invisible pick object
+  (model 4000065) at its dock door, the label "MEN..." of group "npc" in the scene's main GM (Athens 1024003: MEN02403 at
+  (399.8, 257.7); 40 of the 42 offshore scenes with a way ashore have one; 1504003 and 1505003 fall back to their "Go ashore" exit), with the anchor
+  cursor (SelectState 6, MOUSE.INI m1/m2). A click sails the ship to the water in front of it and puts in at the port
+  (the "Go ashore" link). The 0.70 offshore GMs carry no jetty mesh; the original server placed pier objects (4000082
+  Athens, 4000329 Algiers, 4000396-4000491 named piers) whose placement is not recorded, so none is drawn [server
+  estimate]. Tests: SeaTransitionTests.
 * **Provisions** (seanpcs.json `SupplyDaySeconds` 1440, `SupplyTicksPerDay` 1): the crew eats `SupplyCost` (1 per 10
   sailors) once per game day (24 x 60 s), matching the client's "Remaining Days of Provisions" and "Provisions Each Time
   Consumption" (namelist IDName00000150 / 00006408). It ate that every game hour (30 provisions = 30 minutes, and the

@@ -90,9 +90,10 @@ public sealed class FishingNetTests
         Assert.True(await fisher.PumpUntilAsync(() => Net(fisher.World.Self) == 0, Wait), "net not hauled in after the idle period");
 
         lock (World.Sync) Fish(s);
-        // the gathering cooldown may hold the second attempt back
-        await fisher.PumpUntilAsync(() => false, TimeSpan.FromSeconds(3));
-        lock (World.Sync) if (!s.FishingNetOut) Fish(s);
+        // Redeploying early shows the net, but cannot spend a second point of wear.
+        int Wear() { lock (World.Sync) return s.WornTool(s.NodeInReach()!)!.Wear; }
+        Assert.Equal(1, Wear());
+        Assert.True(await fisher.PumpUntilAsync(() => Wear() == 2, TimeSpan.FromSeconds(14)), "a stationary net did not repeat");
         Assert.True(await fisher.PumpUntilAsync(() => Net(fisher.World.Self) == ClientSession.FishingNetShown, Wait), "own ship: no net the second time");
         fisher.Say("/go 1024001");
         Assert.True(await fisher.PumpUntilAsync(() => fisher.World.SceneId == 1024001, Wait), "not ashore");

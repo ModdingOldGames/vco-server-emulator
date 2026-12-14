@@ -53,6 +53,8 @@ tables (CSV/JSON with source URL and date per row); copies of the web pages them
 
 ## Running
 
+See [Local server setup, saves and XP tuning](docs/local-server.md) for Windows, Linux and macOS.
+
 Place this folder next to the client's `voyage` folder, or set `ClientPath` in `config/emulator.json`, then:
 
     start-server.bat

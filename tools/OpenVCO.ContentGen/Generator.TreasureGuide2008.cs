@@ -77,7 +77,7 @@ public sealed partial class Generator
 
     private static readonly TreasureGear[] TreasureGears =
     {
-        new("Golden compass", "IDName00004404", 1, 190, "91 maneuverability to equip - explore success +50%", "Madagascar cave", "Tiger,Caveman", Note: "equip rule and explore bonus not modelled"),
+        new("Golden compass", "IDName00004404", 1, 190, "91 maneuverability to equip - explore success +50%", "Madagascar cave", "Tiger,Caveman"),
         new("Pilot Suits Male", "IDName00000695", 1, 191, "48 seabattle", "Las Palmas", Skill: "SKILL_SEABATTLE", Need: 48),
         new("Pilot Suits Female", "IDName00000696", 1, 191, "48 seabattle", "Las Palmas", Skill: "SKILL_SEABATTLE", Need: 48),
         new("Guardian suit Male", "IDName00000707", 1, 192, "58 sea battle", "Istanbul docks", Skill: "SKILL_SEABATTLE", Need: 58),
@@ -200,7 +200,7 @@ public sealed partial class Generator
             string fix = "";
             // most rows pay Money = 20 x Rep; a row far off that is a typo of one of the two numbers
             if (money * 2 < rep * 20 && money * 10 > rep) { fix = $"; Money {money:N0} read as {rep * 20:N0} (20 x Rep, typo) [estimate]"; money = rep * 20; }
-            else if (money != rep * 20 && Math.Abs(money - rep * 20) <= rep * 20 / 50 && money % 20 == 0) { fix = $"; Rep {rep:N0} read as {money / 20:N0} (Money / 20, typo) [estimate]"; rep = money / 20; }
+            else if (key != "IDName00000883" && money != rep * 20 && Math.Abs(money - rep * 20) <= rep * 20 / 50 && money % 20 == 0) { fix = $"; Rep {rep:N0} read as {money / 20:N0} (Money / 20, typo) [estimate]"; rep = money / 20; }
             bool consistent = money == rep * 20 || row.Level == 4;
             if (treasures.TryGetValue(key, out TreasureOut? had))
             {
@@ -243,6 +243,13 @@ public sealed partial class Generator
                 Source = four ? $"not in the guide: finding_conch grade {d.Grade} like the guide's level-4 treasures; their uniform Rep 10,240 / Money 5,000,000 [estimate]"
                               : "not in the guide: level 2 and the median level-2 Rep, Money = 20 x Rep [estimate]",
             };
+        }
+
+        if (treasures.TryGetValue("IDName00000908", out var teapot))
+        {
+            teapot.Silver = 209200;
+            teapot.Reputation = 10460;
+            teapot.Source = "52PK, exploration/treasure-appraisals.csv #2000153 [regional]";
         }
 
         // ---- 2. weapon and equipment treasures: stats where ours were estimated, registration of the missing articles
@@ -387,17 +394,22 @@ public sealed partial class Generator
                 {
                     new
                     {
-                        Name = "IDName00000324", Model = 2011001, Hull = 120, PerScene = 3, PieceChancePercent = 40, PiecesMin = 1, PiecesMax = 1,
+                        Name = "IDName00000324", Model = 4000198, OceanModel = 4000276, Hull = 120, PerScene = 3, PerMap = 16, PieceChancePercent = 40, PiecesMin = 1, PiecesMax = 1,
+                        TelescopeChancePercent = 5, TelescopeMaxLevel = 2,
                         RespawnSeconds = 1200, RespawnMaxSeconds = 2400,
                         Source = $"0.70 namelist IDName00000324 'Drifters' [high: name]; a source of pieces ({GuideCite(13)}; RU forum t95 2007-04-04; FR wikibook 2009-02-11); "
-                            + "telescopes 'can be recovered from drifters' (0.70 ebooktask.ini, not modelled); number, hull, 40 % for one piece, 20-40 min return, the ship hull model [estimate]",
+                            + "telescopes 'can be recovered from drifters' (0.70 ebooktask.ini EB030210); 5% for a level 1-2 telescope, independent of pieces [estimate]; "
+                            + "model: the 0.70 cargo wreck object 4000198 offshore and its world-map twin 4000276 (preloaded by 1000001/1000003) [high: 0.70 files; their use for drifters: estimate]; "
+                            + "3 per offshore scene, 16 per world map along the sea lanes, hull, 40 % for one piece, 20-40 min return [estimate]",
                     },
                     new
                     {
-                        Name = "IDName00000325", Model = 2011032, Hull = 300, PerScene = 1, PieceChancePercent = 100, PiecesMin = 1, PiecesMax = 3,
+                        Name = "IDName00000325", Model = 4000198, OceanModel = 4000276, Hull = 300, PerScene = 1, PerMap = 5, PieceChancePercent = 100, PiecesMin = 1, PiecesMax = 3,
+                        TelescopeChancePercent = 10, TelescopeMaxLevel = 9,
                         RespawnSeconds = 2400, RespawnMaxSeconds = 4800,
                         Source = $"0.70 namelist IDName00000325 'Wreckage Drifters' [high: name]; {GuideCite(13)}: 'Drifters, especially Wreckage Drifters have TONS (Recommended)'; "
-                            + "number, hull, 1-3 pieces, 40-80 min return, the ship hull model [estimate]",
+                            + "0.70 ebooktask.ini EB030210: salvage can recover telescopes; 10% for a level 1-9 telescope, independent of pieces [estimate]; "
+                            + "model as Drifters (0.70 objects 4000198 / 4000276); 1 per offshore scene, 5 per world map along the sea lanes, hull, 1-3 pieces, 40-80 min return [estimate]",
                     },
                 },
                 PieceSpotHours = 24,
