@@ -50,6 +50,23 @@ public sealed class CharacterSexTests
     }
 
     [Client070InstallFact]
+    public void Both_rigs_distinguish_the_shop_cutlass_from_the_starter()
+    {
+        // 0.70 visual match (inferred): prop 210001 has a short crossguard, 210002 a knuckle bow.
+        foreach (int face in new[] { 3101001, 3101002 })
+        {
+            var character = new CharacterRecord { Face = face, Body = face + 300000 };
+            Equip(character, "IDName00000342"); // Old Cutlass
+            Assert.Equal(4000039, WornLook.Of(character).RightHand);
+            foreach (string key in new[] { "IDName00000347", "IDName00000344", "IDName00000345", "IDName00000346" })
+            {
+                Equip(character, key);
+                Assert.Equal(4000040, WornLook.Of(character).RightHand);
+            }
+        }
+    }
+
+    [Client070InstallFact]
     public void European_casual_dress_changes_the_visible_body_until_removed()
     {
         foreach (var (item, face, expected) in new[] { ("IDName00000643", 3101001, 3401017), ("IDName00000644", 3101002, 3401018) })
