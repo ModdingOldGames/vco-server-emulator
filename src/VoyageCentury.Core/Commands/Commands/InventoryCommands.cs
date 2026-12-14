@@ -52,9 +52,9 @@ public sealed class SelectCommand : ITextCommand
         }
 
         if (session.AskToBuy(view, index)) return true;
-        if (view == ViewId.BagItems && session.Items.TryGetValue(index, out ItemStack? item))
+        if (session.TryBagStack(view, index, out var item))
         {
-            session.SetHand(session.Hand == null ? item.Clone() : null, ViewId.BagItems, index);
+            session.SetHand(session.Hand == null ? item.Clone() : null, view, index);
             return true;
         }
         session.SetHand(null);
@@ -104,7 +104,7 @@ public sealed class RemoveItemCommand : ITextCommand
     public bool Execute(ClientSession session, string[] words)
     {
         if (!Arguments.Numbers(words, 2, out int[] values)) return false;
-        if (values[0] == ViewId.BagItems) session.ThrowAway(values[1]);
+        session.ThrowAway(values[1], values[0]);
         return true;
     }
 }

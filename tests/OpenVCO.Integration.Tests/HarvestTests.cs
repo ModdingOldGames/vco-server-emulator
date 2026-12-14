@@ -82,7 +82,7 @@ public sealed class HarvestTests
             client.ChooseOption(tutor.Id, DialogueAction.Bye);
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
 
-            pilot.Profile.Harvest.FreeSlots = Math.Max(1, (client.World.View(ViewId.BagItems)?.Capacity ?? 18) - client.World.View(ViewId.BagItems)!.Items.Count - 2);
+            pilot.Profile.Harvest.FreeSlots = Math.Max(1, (client.World.View(ViewId.BagArticle)?.Capacity ?? 18) - client.World.View(ViewId.BagArticle)!.Items.Count - 2);
             Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
             DateTime deadline = DateTime.UtcNow.AddSeconds(420);
             bool done = false;
@@ -286,7 +286,7 @@ public sealed class HarvestTests
             client.Pump();
             pilot.Tick();
             if (client.World.Self.Int("SP") < 10) client.Say("/heal");
-            felled = OnServer(name, s => s.Items.Values.Where(i => wood.Contains(i.Name)).Sum(i => i.Amount));
+            felled = OnServer(name, s => s.Bags[ViewId.BagArticle].Values.Where(i => wood.Contains(i.Name)).Sum(i => i.Amount));
             if (felled >= 2) break;
             if (pilot.Mode != AutopilotMode.Harvest) break;
             await Task.Delay(100);

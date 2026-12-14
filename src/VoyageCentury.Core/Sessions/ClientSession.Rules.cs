@@ -428,9 +428,10 @@ public sealed partial class ClientSession
     private void StoreHand()
     {
         ItemStack held = Hand!;
-        int slot = Items.FirstOrDefault(pair => pair.Value.Name == held.Name && pair.Value.Amount >= held.Amount).Key;
+        int view = _handView, slot = _handSlot;
         SetHand(null);
-        if (slot != 0) WarehouseDeposit(ViewId.BagItems, slot, held.Amount);
+        if (TryBagStack(view, slot, out var stock) && stock.Name == held.Name && stock.Amount >= held.Amount)
+            WarehouseDeposit(view, slot, held.Amount);
     }
 
     private void WarehouseDeposit(int view, int index, int amount)

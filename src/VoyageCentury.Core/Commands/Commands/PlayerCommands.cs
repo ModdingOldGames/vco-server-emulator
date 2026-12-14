@@ -254,10 +254,10 @@ public sealed class TakeUpCommand : ITextCommand
             session.WarehouseTake(index, count);
             return true;
         }
-        if (view != ViewId.BagItems || !session.Items.TryGetValue(index, out Persistence.ItemStack? item)) return true;
+        if (!session.TryBagStack(view, index, out var item)) return true;
         Persistence.ItemStack taken = item.Clone();
         taken.Amount = Math.Clamp(count, 1, item.Amount);
-        session.SetHand(taken, ViewId.BagItems, index);
+        session.SetHand(taken, view, index);
         return true;
     }
 }

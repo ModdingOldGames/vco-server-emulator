@@ -99,6 +99,7 @@ namespace OpenVCO.Bots.Perception
         public int Amount => Number("Amount", 1);
         /// <summary>Price the open shop pays for it (0 = not sellable here).</summary>
         public int ShowPrice => Number("ShowPrice");
+        public bool ArticleMaterial => Text("GoodsType") == "Material" && !Crops070.IsSeed(Name);
         public int Cost => Number("Cost");
 
         public int Number(string key, int fallback = 0)
@@ -239,6 +240,14 @@ namespace OpenVCO.Bots.Perception
         }
 
         public IEnumerable<ItemSlot> Bag => Items(ViewId.BagItems);
+        // Keep logbooks out of the ordinary goods bots sell or store.
+        public IEnumerable<ItemSlot> BagAndMaterials => Bag.Concat(Items(ViewId.BagArticle).Where(i => i.ArticleMaterial));
+        // Planting can yield both seeds (Item) and crops (Article) in one pickup window.
+        public bool CanStackHarvest(ItemSlot drop) => drop.ArticleMaterial
+            ? ArticleFree > 0 || Items(ViewId.BagArticle).Any(stack => stack.Name == drop.Name)
+            : BagFree > 0 || Bag.Any(stack => stack.Name == drop.Name);
+
+        public int ArticleFree => Math.Max(0, (World.View(ViewId.BagArticle)?.Capacity ?? ViewId.BagSlots) - Items(ViewId.BagArticle).Count());
         public IEnumerable<ItemSlot> GearBag => Items(ViewId.BagEquip);
         public IEnumerable<ItemSlot> Worn => Items(ViewId.Equipped);
         public IEnumerable<ItemSlot> Cargo => Items(ViewId.Cargo);

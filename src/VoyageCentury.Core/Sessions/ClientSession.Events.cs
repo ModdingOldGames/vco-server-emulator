@@ -112,7 +112,7 @@ public sealed partial class ClientSession
             string pick = turnIn.RandomItem[Random.Shared.Next(turnIn.RandomItem.Count)];
             gifts[pick] = gifts.GetValueOrDefault(pick) + 1;
         }
-        if (gifts.Keys.Count(item => !HasRoomFor(item)) > 0 || FreeSlot(Items, ViewId.BagSlots) == 0 && gifts.Count > 0) return "Your bag is full.";
+        if (!RoomForStacks(gifts.Keys.Where(key => !Unstackable(key)), gifts.Where(g => Unstackable(g.Key)).Sum(g => g.Value))) return "Your bag is full.";
 
         foreach ((string item, int count) in turnIn.Needs) TakeOwnedAnywhere(item, count);
         var said = new List<string>();

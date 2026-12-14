@@ -27,9 +27,7 @@ public sealed partial class ClientSession
     private bool RoomForAllianceItems(IEnumerable<QuestItem> items)
     {
         int gear = items.Where(i => Unstackable(i.Name)).Sum(i => Math.Max(1, i.Amount));
-        int plain = items.Where(i => !Unstackable(i.Name)).Select(i => i.Name).Distinct()
-            .Count(key => !Items.Values.Any(stack => stack.Name == key));
-        if (plain <= FreeSlots(Items) && plain + gear <= GearRoom()) return true;
+        if (RoomForStacks(items.Where(i => !Unstackable(i.Name)).Select(i => i.Name), gear)) return true;
         SystemMessage("Free bag space for all the Alliance items and try again.");
         return false;
     }

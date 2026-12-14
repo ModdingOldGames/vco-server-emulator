@@ -187,7 +187,7 @@ public sealed partial class ClientSession
             int minutes = Math.Max(1, (left + 59) / 60);
             return $"This {name} belongs to {crop.Owner}. Anyone may harvest it in about {minutes} minute{(minutes == 1 ? "" : "s")}.";
         }
-        if (IsBot && FreeSlot(Items, ViewId.BagSlots) == 0 && !Items.Values.Any(stack => stack.Name == crop.Kind.Crop)) return "Your bag is full.";
+        if (IsBot && !HasRoomFor(crop.Kind.Crop)) return "Your bag is full.";
         return null;
     }
 

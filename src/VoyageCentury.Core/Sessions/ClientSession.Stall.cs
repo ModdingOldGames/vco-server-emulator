@@ -9,6 +9,7 @@ namespace VoyageCentury.Core.Sessions;
 public sealed class StallEntry
 {
     public bool Buying { get; init; }
+    public int BagView { get; init; }
     public int BagSlot { get; init; }
     public string Name { get; init; } = "";
     public int Photo { get; init; }
@@ -58,7 +59,7 @@ public sealed partial class ClientSession
         if (view == StallView)
         {
             if (!_stall.TryGetValue(index, out StallEntry? listed) || listed.Buying) return;
-            if (!Items.TryGetValue(listed.BagSlot, out ItemStack? stock) || stock.Name != listed.Name)
+            if (!TryBagStack(listed.BagView, listed.BagSlot, out var stock) || stock.Name != listed.Name)
             {
                 RemoveStallEntry(index);
                 return;
@@ -75,19 +76,14 @@ public sealed partial class ClientSession
             return;
         }
 
-        if (view != ViewId.BagItems)
-        {
-            SystemMessage("Only articles from the Item tab can be put on sale.");
-            return;
-        }
-        if (!Items.TryGetValue(index, out ItemStack? item)) return;
+        if (!TryBagStack(view, index, out var item)) return;
         if (amount > item.Amount)
         {
             SystemMessage("You do not have this much amount!");
             return;
         }
 
-        int slot = _stall.FirstOrDefault(pair => !pair.Value.Buying && pair.Value.BagSlot == index).Key;
+        int slot = _stall.FirstOrDefault(pair => !pair.Value.Buying && pair.Value.BagView == view && pair.Value.BagSlot == index).Key;
         if (slot != 0)
         {
             StallEntry same = _stall[slot];
@@ -104,7 +100,7 @@ public sealed partial class ClientSession
         }
         slot = FreeStallSlot();
         if (slot == 0) return;
-        var added = new StallEntry { BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Price = price };
+        var added = new StallEntry { BagView = view, BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Price = price };
         _stall[slot] = added;
         Send(ViewPackets.AddItem(StallView, slot, StallProperties(added, slot, Economy.ItemQuality.Distinct(item) ? item : null)), "(stall item)");
     }
@@ -259,7 +255,7 @@ public sealed partial class ClientSession
             return;
         }
         amount = Math.Clamp(amount, 1, entry.Remaining);
-        if (!owner.Items.TryGetValue(entry.BagSlot, out ItemStack? stock) || stock.Name != entry.Name || stock.Amount < amount)
+        if (!owner.TryBagStack(entry.BagView, entry.BagSlot, out var stock) || stock.Name != entry.Name || stock.Amount < amount)
         {
             entry.Done = entry.Amount;
             owner.StallProgress(index, entry);
@@ -284,7 +280,7 @@ public sealed partial class ClientSession
         }
 
         ItemStack sold = stock.Clone();
-        owner.TakeFromBag(entry.BagSlot, amount, "(stall item sold)");
+        owner.TakeFrom(entry.BagView, entry.BagSlot, amount, "(stall item sold)");
         ReceiveIntoBag(entry.Name, entry.Photo, amount, "(bought from stall)", sold);
         SetMoney(Money - (int)cost);
         owner.SetMoney(owner.Money + (int)cost);
@@ -304,7 +300,7 @@ public sealed partial class ClientSession
 
     /// <summary>The bag copy a sale entry of the open stall sells, when it has a crafted bonus or wear (null: a plain copy).</summary>
     public ItemStack? StallCopy(int slot)
-        => _stall.TryGetValue(slot, out StallEntry? entry) && !entry.Buying && Items.TryGetValue(entry.BagSlot, out ItemStack? stock) && stock.Name == entry.Name
+        => _stall.TryGetValue(slot, out StallEntry? entry) && !entry.Buying && TryBagStack(entry.BagView, entry.BagSlot, out var stock) && stock.Name == entry.Name
            && Economy.ItemQuality.Distinct(stock) ? stock : null;
 
     /// <summary>The open stall's purchase entries (article, price, still wanted); empty when no stall is open (market offers).</summary>
@@ -325,13 +321,13 @@ public sealed partial class ClientSession
     {
         if (!StallOpen || !_stall.TryGetValue(index, out StallEntry? entry) || entry.Buying || entry.Remaining <= 0) return 0;
         amount = Math.Clamp(amount, 1, entry.Remaining);
-        if (!Items.TryGetValue(entry.BagSlot, out ItemStack? stock) || stock.Name != entry.Name || stock.Amount < amount) return 0;
+        if (!TryBagStack(entry.BagView, entry.BagSlot, out var stock) || stock.Name != entry.Name || stock.Amount < amount) return 0;
         long cost = (long)entry.Price * amount;
         if (cost > buyer.Money || Money + cost > int.MaxValue) return 0;
         ItemStack sold = stock.Clone();
         sold.Amount = amount;
         if (!store(sold)) return 0;
-        TakeFromBag(entry.BagSlot, amount, "(stall item sold)");
+        TakeFrom(entry.BagView, entry.BagSlot, amount, "(stall item sold)");
         buyer.Money -= (int)cost;
         SetMoney(Money + (int)cost);
         entry.Done += amount;
@@ -347,7 +343,7 @@ public sealed partial class ClientSession
     {
         ClientSession? owner = BoothOwner();
         if (owner == null) return;
-        if (view != ViewId.BagItems || !Items.TryGetValue(index, out ItemStack? item)) return;
+        if (!TryBagStack(view, index, out var item)) return;
         (int slot, StallEntry? entry) = owner._stall.FirstOrDefault(pair => pair.Value.Buying && pair.Value.Name == item.Name && pair.Value.Remaining > 0);
         if (entry == null)
         {
@@ -371,7 +367,7 @@ public sealed partial class ClientSession
         string name = item.Name;
         int photo = item.Photo;
         ItemStack sold = item.Clone();
-        TakeFromBag(index, amount, "(sold to stall)");
+        TakeFrom(view, index, amount, "(sold to stall)");
         owner.ReceiveIntoBag(name, photo, amount, "(stall purchase)", sold);
         owner.SetMoney(owner.Money - (int)cost);
         SetMoney(Money + (int)cost);
@@ -442,7 +438,7 @@ public sealed partial class ClientSession
     private bool StillValid(StallEntry entry)
         => entry.Buying
             ? entry.Price > 0 && entry.Amount > 0
-            : Items.TryGetValue(entry.BagSlot, out ItemStack? item) && item.Name == entry.Name && item.Amount >= entry.Remaining && entry.Remaining > 0;
+            : TryBagStack(entry.BagView, entry.BagSlot, out var item) && item.Name == entry.Name && item.Amount >= entry.Remaining && entry.Remaining > 0;
 
     private int FreeStallSlot()
     {

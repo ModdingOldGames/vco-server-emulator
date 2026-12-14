@@ -30,6 +30,55 @@ public sealed partial class ClientSession
 
     public Dictionary<int, ItemStack> Cargo => Bags[ViewId.Cargo];
 
+    // 0.70 namelist: Stuffs = Article Column, Tools = Item Column. The emulator
+    // also uses type 11 for ship parts, so use the catalogue class, not the number alone.
+    // task.ini tells players to use seeds from Item, even though several are also crafting materials.
+    private static bool IsMaterial(string name) => ItemCatalog.Text(name, "GoodsType") == "Material"
+        && !OpenVCO.Bots.Knowledge.Crops070.IsSeed(name);
+    private static int StackView(string name) => name == ProvisionItem ? ViewId.ShipArticle
+        : IsMaterial(name) ? ViewId.BagArticle : ViewId.BagItems;
+
+    public bool TryBagStack(int view, int slot, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ItemStack? item)
+    {
+        item = null;
+        return view is ViewId.BagItems or ViewId.BagArticle && OwnSlots(view)!.TryGetValue(slot, out item)
+            && (view == ViewId.BagItems || IsMaterial(item.Name));
+    }
+
+    private bool RoomForStacks(IEnumerable<string> names, int gear = 0)
+    {
+        foreach (var group in names.Distinct().GroupBy(StackView))
+        {
+            var slots = OwnSlots(group.Key)!;
+            int extra = group.Count(name => !slots.Values.Any(stack => stack.Name == name));
+            if (extra > FreeSlots(slots)) return false;
+            if (group.Key == ViewId.BagItems) gear += extra;
+        }
+        return gear <= GearRoom();
+    }
+
+    // Migrate old saves before the initial inventory packets. Preserve the whole
+    // stack (including its properties), and leave overflow where it is until space opens.
+    private void SortMaterials()
+    {
+        var articles = Bags[ViewId.BagArticle];
+        foreach (var (slot, item) in Items.OrderBy(pair => pair.Key).ToList())
+        {
+            if (!IsMaterial(item.Name) || item.Pet != null || Unstackable(item.Name)) continue;
+            var merge = Economy.ItemQuality.Distinct(item) ? null : articles.Values.FirstOrDefault(other =>
+                other.Name == item.Name && other.Pet == null && !Economy.ItemQuality.Distinct(other)
+                && other.Amount <= int.MaxValue - item.Amount);
+            if (merge != null) merge.Amount += item.Amount;
+            else
+            {
+                int free = FreeSlot(articles, ViewId.BagSlots);
+                if (free == 0) continue;
+                articles[free] = item;
+            }
+            Items.Remove(slot);
+        }
+    }
+
     private Dictionary<int, ItemStack>? OwnSlots(int view) => view switch
     {
         ViewId.BagItems => Items,
@@ -624,7 +673,7 @@ public sealed partial class ClientSession
             return weight <= 0 ? MostAtOnce : Math.Max(0, (int)((ShipLoadMax - ShipLoad) / weight));
         }
         if (Unstackable(name)) return GearRoom();
-        return Items.Values.Any(stack => stack.Name == name && stack.Pet == null) || FreeSlot(Items, ViewId.BagSlots) != 0 ? MostAtOnce : 0;
+        return HasRoomFor(name) ? MostAtOnce : 0;
     }
 
     public bool BuyFromShop(int view, int index, int count)
@@ -653,7 +702,7 @@ public sealed partial class ClientSession
         }
         else
         {
-            AddBought(entry.Name == ProvisionItem ? ViewId.ShipArticle : ViewId.BagItems, ViewId.BagSlots, entry, count, 0);
+            AddBought(StackView(entry.Name), ViewId.BagSlots, entry, count, 0);
             if (entry.Name == ProvisionItem) RefreshSupplies();
         }
         long price = (long)entry.Cost * count;
@@ -735,11 +784,11 @@ public sealed partial class ClientSession
         return true;
     }
 
-    public bool ThrowAway(int index)
+    public bool ThrowAway(int index, int view = ViewId.BagItems)
     {
-        if (PetProtected(Items.GetValueOrDefault(index))) return false;
-        if (!Items.Remove(index, out ItemStack? item)) return false;
-        Send(ViewPackets.RemoveItem(ViewId.BagItems, index), "(item thrown away)");
+        if (!TryBagStack(view, index, out var item) || PetProtected(item)) return false;
+        OwnSlots(view)!.Remove(index);
+        Send(ViewPackets.RemoveItem(view, index), "(item thrown away)");
         Save();
         Log.Info(Tag, $"{Name} throws away {item.Name}");
         return true;
@@ -790,6 +839,7 @@ public sealed partial class ClientSession
         StowProvisions(Character);
         CompactBags();
         MoveSeaLogbooksToShip();
+        SortMaterials();
         StowTradeGoods();
         MigrateLegacyWear();
         RehomeWornTools();

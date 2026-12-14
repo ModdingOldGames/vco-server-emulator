@@ -7,6 +7,7 @@ namespace VoyageCentury.Core.Sessions;
 
 public sealed class TradeOffer
 {
+    public int BagView { get; init; }
     public int BagSlot { get; init; }
     public string Name { get; init; } = "";
     public int Photo { get; init; }
@@ -106,14 +107,9 @@ public sealed partial class ClientSession
             SystemMessage("Untick Confirm before changing your offer.");
             return;
         }
-        if (view != ViewId.BagItems)
-        {
-            SystemMessage("Only articles from the Item tab can be traded.");
-            return;
-        }
-        if (!Items.TryGetValue(index, out ItemStack? item)) return;
+        if (!TryBagStack(view, index, out var item)) return;
 
-        int slot = _tradeOffer.FirstOrDefault(pair => pair.Value.BagSlot == index).Key;
+        int slot = _tradeOffer.FirstOrDefault(pair => pair.Value.BagView == view && pair.Value.BagSlot == index).Key;
         int offered = slot == 0 ? 0 : _tradeOffer[slot].Amount;
         int available = item.Amount - offered;
         if (amount <= 0) amount = available;
@@ -139,7 +135,7 @@ public sealed partial class ClientSession
                 SystemMessage("The trade window is full.");
                 return;
             }
-            var offer = new TradeOffer { BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Copy = item.Clone() };
+            var offer = new TradeOffer { BagView = view, BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Copy = item.Clone() };
             _tradeOffer[slot] = offer;
             PropertyBag shown = ItemProperties(WithQuality(new ItemStack { Name = offer.Name, Photo = offer.Photo, Amount = offer.Amount }, offer.Copy), slot);
             Send(ViewPackets.AddItem(ViewId.TradeMine, slot, shown), "(trade offer)");
@@ -331,8 +327,8 @@ public sealed partial class ClientSession
         EndTrade();
         partner.EndTrade();
 
-        foreach (TradeOffer offer in mine) TakeFromBag(offer.BagSlot, offer.Amount, "(traded away)");
-        foreach (TradeOffer offer in theirs) partner.TakeFromBag(offer.BagSlot, offer.Amount, "(traded away)");
+        foreach (TradeOffer offer in mine) TakeFrom(offer.BagView, offer.BagSlot, offer.Amount, "(traded away)");
+        foreach (TradeOffer offer in theirs) partner.TakeFrom(offer.BagView, offer.BagSlot, offer.Amount, "(traded away)");
         foreach (TradeOffer offer in mine) partner.ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)", offer.Copy);
         foreach (TradeOffer offer in theirs) ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)", offer.Copy);
         if (myMoney != theirMoney)
@@ -355,13 +351,15 @@ public sealed partial class ClientSession
         if ((long)receiver.Money - receiver._tradeMoney + _tradeMoney > int.MaxValue) return $"The trade failed: {receiver.Name} cannot carry that much money.";
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
-            if (offer.Amount <= 0 || !Items.TryGetValue(offer.BagSlot, out ItemStack? item) || item.Name != offer.Name || item.Amount < offer.Amount)
+            if (offer.Amount <= 0 || !TryBagStack(offer.BagView, offer.BagSlot, out var item) || item.Name != offer.Name || item.Amount < offer.Amount)
                 return $"The trade failed: {Name} no longer has the offered articles.";
         }
 
-        Dictionary<int, (string Name, int Amount)> bag = receiver.Items.ToDictionary(pair => pair.Key, pair => (pair.Value.Name, pair.Value.Amount));
+        var tabs = new[] { ViewId.BagItems, ViewId.BagArticle, ViewId.ShipArticle }.ToDictionary(view => view,
+            view => receiver.OwnSlots(view)!.ToDictionary(pair => pair.Key, pair => (pair.Value.Name, pair.Value.Amount)));
         foreach (TradeOffer offer in receiver._tradeOffer.Values)
         {
+            var bag = tabs[offer.BagView];
             if (!bag.TryGetValue(offer.BagSlot, out (string Name, int Amount) held)) continue;
             if (held.Amount <= offer.Amount) bag.Remove(offer.BagSlot);
             else bag[offer.BagSlot] = (held.Name, held.Amount - offer.Amount);
@@ -369,6 +367,7 @@ public sealed partial class ClientSession
         int gearRoom = FreeSlots(receiver.Bags[ViewId.BagEquip]);
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
+            var bag = tabs[StackView(offer.Name)];
             if (Unstackable(offer.Name))
             {
                 // gear arrives one copy per slot: the equipment tab first, then the item tab (ReceiveGear)
@@ -402,7 +401,7 @@ public sealed partial class ClientSession
         if (quality?.Pet != null) return ReceiveWhistle(quality.Pet.Clone(), note);
         if (!Economy.ItemQuality.Distinct(quality)) quality = null;
         if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality);
-        int view = name == ProvisionItem ? ViewId.ShipArticle : ViewId.BagItems;
+        int view = StackView(name);
         var slots = OwnSlots(view)!;
         int slot = quality != null ? 0 : slots.FirstOrDefault(pair => pair.Value.Name == name && pair.Value.Pet == null).Key;
         if (slot != 0)
@@ -435,7 +434,7 @@ public sealed partial class ClientSession
     private bool HasRoomFor(string name, int amount = 1)
     {
         if (Unstackable(name)) return GearRoom() >= Math.Max(1, amount);
-        var slots = name == ProvisionItem ? Bags[ViewId.ShipArticle] : Items;
+        var slots = OwnSlots(StackView(name))!;
         return slots.Values.Any(item => item.Name == name) || FreeSlot(slots, ViewId.BagSlots) != 0;
     }
 

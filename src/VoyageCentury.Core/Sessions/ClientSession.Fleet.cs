@@ -884,15 +884,20 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, ShipyardOption.Leave, "Goodbye"),
         ]), "(fleet dialogue)");
 
-    private int BagCount(string item) => Items.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount);
+    // Older inventories can still have materials in Item when Article was full at login.
+    private static readonly int[] PersonalTabs = [ViewId.BagArticle, ViewId.BagItems];
+
+    private int BagCount(string item) => PersonalTabs.Sum(view =>
+        OwnSlots(view)!.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount));
 
     private void TakeItems(string item, int count, string note)
     {
-        foreach ((int slot, ItemStack stack) in Items.Where(pair => pair.Value.Name == item).OrderBy(pair => pair.Key).ToList())
+        foreach (int view in PersonalTabs)
+        foreach ((int slot, ItemStack stack) in OwnSlots(view)!.Where(pair => pair.Value.Name == item).OrderBy(pair => pair.Key).ToList())
         {
             if (count <= 0) break;
             int taken = Math.Min(count, stack.Amount);
-            TakeFromBag(slot, taken, note);
+            TakeFrom(view, slot, taken, note);
             count -= taken;
         }
     }

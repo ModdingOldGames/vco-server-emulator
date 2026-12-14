@@ -628,7 +628,7 @@ namespace OpenVCO.Bots.Behaviours
                 case Stage.Sell:
                 {
                     string product = _recipe!.Name;
-                    if (!c.See.Bag.Any(slot => slot.Name == product)) return BehaviourResult.Done;
+                    if (!c.See.BagAndMaterials.Any(slot => slot.Name == product)) return BehaviourResult.Done;
                     if (ErrandNpc == null || c.See.SceneId != ErrandNpc.Scene || !Shopping.AnyShelfOpen(c))
                     {
                         if (ErrandNpc == null)
@@ -637,10 +637,10 @@ namespace OpenVCO.Bots.Behaviours
                             if (shop == null) return BehaviourResult.Done;
                             BeginErrand(shop);
                         }
-                        BehaviourResult result = Errand(c, TradeOption, () => c.See.Bag.Any(slot => slot.Name == product && slot.ShowPrice > 0));
+                        BehaviourResult result = Errand(c, TradeOption, () => c.See.BagAndMaterials.Any(slot => slot.Name == product && slot.ShowPrice > 0));
                         if (result != BehaviourResult.Done) return result == BehaviourResult.Failed ? BehaviourResult.Done : BehaviourResult.Running;
                     }
-                    foreach (ItemSlot slot in c.See.Bag.Where(slot => slot.Name == product && slot.ShowPrice > 0).ToList())
+                    foreach (ItemSlot slot in c.See.BagAndMaterials.Where(slot => slot.Name == product && slot.ShowPrice > 0).ToList())
                     {
                         Shopping.Sell(c, slot);
                         c.Log($"selling {slot.Amount} x {product} at {slot.ShowPrice}");
@@ -651,7 +651,7 @@ namespace OpenVCO.Bots.Behaviours
                 }
 
                 case Stage.Selling:
-                    if (!c.See.Bag.Any(slot => slot.Name == _recipe!.Name) || c.Time - _stageAt > 5)
+                    if (!c.See.BagAndMaterials.Any(slot => slot.Name == _recipe!.Name) || c.Time - _stageAt > 5)
                     {
                         if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
                         EndErrand();
@@ -713,7 +713,7 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>Keep this much silver after paying for a lesson.</summary>
         public int KeepSilver { get; set; } = 150;
 
-        public override double Score(BotContext c) => c.See.OnLand && c.See.BagFree > 2 ? 0.4 : 0;
+        public override double Score(BotContext c) => c.See.OnLand && c.See.ArticleFree > 2 ? 0.4 : 0;
 
         public override void Start(BotContext c)
         {
@@ -762,7 +762,7 @@ namespace OpenVCO.Bots.Behaviours
                     _stage = Stage.Search;
                     _suburb = c.Atlas.KindOf(c.See.SceneId) == SceneKind.Suburb ? c.See.SceneId
                         : c.Atlas.Scenes.Values.Where(s => s.Kind == SceneKind.Suburb && WorldAtlas.PortOf(s.Id) == WorldAtlas.PortOf(c.See.SceneId)).Select(s => s.Id).FirstOrDefault();
-                    _bagBefore = c.See.Bag.Sum(slot => slot.Amount);
+                    _bagBefore = c.See.BagAndMaterials.Sum(slot => slot.Amount);
                     return BehaviourResult.Running;
                 }
 
@@ -857,7 +857,7 @@ namespace OpenVCO.Bots.Behaviours
                     {
                         c.Nav.Stop();
                         _stage = Stage.Work;
-                        _bagBefore = c.See.Bag.Sum(slot => slot.Amount);
+                        _bagBefore = c.See.BagAndMaterials.Sum(slot => slot.Amount);
                         return BehaviourResult.Running;
                     }
                     c.Nav.TravelTo(node.Scene, node.X, node.Z);
@@ -870,14 +870,14 @@ namespace OpenVCO.Bots.Behaviours
                 case Stage.Work:
                 {
                     if (c.Time < _next) return BehaviourResult.Running;
-                    int bag = c.See.Bag.Sum(slot => slot.Amount);
+                    int bag = c.See.BagAndMaterials.Sum(slot => slot.Amount);
                     if (bag > _bagBefore)
                     {
                         c.Stats.Gathered += bag - _bagBefore;
                         c.Log($"gathered {bag - _bagBefore} item(s) at the {_node!.Name}");
                     }
                     _bagBefore = bag;
-                    if (_attempts >= AttemptsPerTrip || c.See.BagFree <= 1) return BehaviourResult.Done;
+                    if (_attempts >= AttemptsPerTrip || c.See.ArticleFree <= 1) return BehaviourResult.Done;
                     if (!HasTool(c, _node!)) { _stage = Stage.Tool; return BehaviourResult.Running; }
                     // gathering needs the tool in the weapon hand (it swaps the weapon out; Fighting takes it back)
                     if (!Gear.WearTool(c, _node!.Tools)) { _next = c.Time + 0.5; return BehaviourResult.Running; }
@@ -902,7 +902,7 @@ namespace OpenVCO.Bots.Behaviours
                     _attempts++;
                     c.Stats.Searches++;
                     _next = c.Time + 3;
-                    int bag = c.See.Bag.Sum(slot => slot.Amount);
+                    int bag = c.See.BagAndMaterials.Sum(slot => slot.Amount);
                     if (bag > _bagBefore) c.Stats.Gathered += bag - _bagBefore;
                     _bagBefore = bag;
                     if (_attempts >= 4) return BehaviourResult.Done;
@@ -955,18 +955,18 @@ namespace OpenVCO.Bots.Behaviours
             {
                 // The kit the bot owned when it first looked in its bag is never for sale.
                 if (c.World.View(ViewId.BagItems) == null) return new List<ItemSlot>();
-                foreach (ItemSlot slot in c.See.Bag) starter.Add(slot.Name);
+                foreach (ItemSlot slot in c.See.BagAndMaterials) starter.Add(slot.Name);
                 c.Memory[StarterKey + "-taken"] = true;
             }
             HashSet<string> reserved = Set(c, ReservedKey);
-            return c.See.Bag.Where(slot => !starter.Contains(slot.Name) && !reserved.Contains(slot.Name)).ToList();
+            return c.See.BagAndMaterials.Where(slot => !starter.Contains(slot.Name) && !reserved.Contains(slot.Name)).ToList();
         }
 
         public override double Score(BotContext c)
         {
             if (!c.See.OnLand) return 0;
             List<ItemSlot> sellable = Sellable(c);
-            return sellable.Count >= MinimumStacks || (sellable.Count > 0 && c.See.BagFree <= 2) ? 0.5 : 0;
+            return sellable.Count >= MinimumStacks || (sellable.Count > 0 && Math.Min(c.See.BagFree, c.See.ArticleFree) <= 2) ? 0.5 : 0;
         }
 
         public override void Start(BotContext c)
@@ -1213,7 +1213,7 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>What it may sell at a stall: never voyage provisions (MarketPriceRules, docs/market-prices.md).</summary>
         private static IEnumerable<ItemSlot> Wares(BotContext c)
-            => c.See.Bag.Where(i => i.Amount > 0 && i.Name.Length > 0 && !OpenVCO.Bots.Knowledge.MarketPriceRules.IsProvisionType(i.Text("GoodsType")));
+            => c.See.BagAndMaterials.Where(i => i.Amount > 0 && i.Name.Length > 0 && !OpenVCO.Bots.Knowledge.MarketPriceRules.IsProvisionType(i.Text("GoodsType")));
 
         /// <summary>
         /// The asking price made lawful (MarketPriceRules.ClampAsk): never under what an NPC shop pays (half the base price),

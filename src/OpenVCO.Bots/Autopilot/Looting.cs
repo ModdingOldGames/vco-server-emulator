@@ -48,7 +48,8 @@ namespace OpenVCO.Bots.Autopilot
             if (s.SafeMode)
             {
                 if (type == EquipmentType) noRoom = Free(c, ViewId.BagEquip) <= 2;
-                else if (type == GoodsType) noRoom = Free(c, ViewId.BagArticle) <= 4;
+                else if (item.ArticleMaterial) noRoom = Free(c, ViewId.BagArticle) <= 4;
+                else if (type == GoodsType || item.Text("GoodsType") == "Material") noRoom = Free(c, ViewId.BagItems) <= 4;
             }
             if (heavyLoad && noRoom) return BothWarning;
             if (heavyLoad) return LoadWarning;
