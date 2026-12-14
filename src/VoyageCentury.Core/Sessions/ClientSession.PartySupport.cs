@@ -94,8 +94,7 @@ public sealed partial class ClientSession
         if (key == "WORK_USKILL_FH")
         {
             if (target.Hp > 0 || target._reviveDeadline <= Environment.TickCount64) return refuse("Select a fallen teammate.");
-            target._reviveDeadline = 0;
-            target.SetHp(Math.Max(1, target.MaxHp / 5));
+            target.StandUp(Math.Max(1, target.MaxHp / 5));
             target.SystemMessage($"{Name} revived you.");
             return true;
         }

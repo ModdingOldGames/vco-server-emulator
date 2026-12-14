@@ -173,6 +173,7 @@ public sealed class SeaCombatFixTests
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "takes your ship"), Wait), "no capture message");
             // LoseShip sends the notice, then the SeaEvent script: the second packet may be read in a later pump.
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Lost 1"), Wait), "no SeaEvent Lost (captured)");
+            client.Command("GoHome Dead");
             // Back in port with a working crew.
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), TimeSpan.FromSeconds(12)), "no respawn");
             Assert.True(OnServer(() => session.Character.Sailors) >= 1, "came back without a healthy sailor");
@@ -255,7 +256,7 @@ public sealed class SeaCombatFixTests
     public async Task Teleport_Back_after_a_sinking_returns_to_port_at_once()
     {
         // 0.70 "Teleport Back" (shown while the own object is Dead) sends GoHome: the sunk captain respawns in the last port
-        // at once, with the sinking rules (hull, crew), not in the start city and not after the 4 s wait.
+        // at once, with the sinking rules (hull, crew).
         using GameClient client = await JoinAsync("teleportback");
         ClientSession session = Session(client);
         int home = OnServer(() => session.Scene);
@@ -307,6 +308,42 @@ public sealed class SeaCombatFixTests
     }
 
     [ClientInstallFact]
+    public async Task Melee_requires_contact_and_fallen_player_waits_for_the_last_port_button()
+    {
+        using var c = await JoinAsync("landdefeat");
+        var s = Session(c);
+        c.Say("/go 1024001");
+        Assert.True(await c.PumpUntilAsync(() => c.World.SceneId == 1024001, Wait));
+        lock (World.Sync)
+        {
+            s.Character.LastPort = 1024002;
+            s.SetReputation(1000);
+            var (x, z) = s.Mover!.Now();
+            var foe = new MonsterDefinition { Id = 990012, Scene = s.Scene, Name = "Test Elk", Attack = 10000, Hit = 5000 };
+            var state = new MonsterState { X = x + 8, Z = z, Hp = 100 };
+            for (int i = 0; i < 10; i++) s.TakeMonsterHit(foe, state);
+            Assert.Equal(s.MaxHp, s.Hp);
+            state.X = x;
+            for (int i = 0; i < 10 && s.Hp > 0; i++) s.TakeMonsterHit(foe, state);
+            Assert.Equal(0, s.Hp);
+            Assert.Equal(970, s.Character.Reputation);
+            s.MoveTo(x + 5, z);
+            Assert.Equal((x, z), s.Mover.Now());
+        }
+        Assert.True(await c.PumpUntilAsync(() => c.World.Self.Int("Dead") == 1, Wait));
+        Assert.Equal(0, c.World.Self.Int("HP"));
+        c.Command("AskSit");
+        await Pump(c, 1200);
+        Assert.Equal(1024001, c.World.SceneId);
+        Assert.False(OnServer(() => s.Resting));
+        c.Command("GoHome Dead");
+        Assert.True(await c.PumpUntilAsync(() => c.World.SceneId == 1024002 && c.World.Self.Int("HP") > 0, Wait));
+        Assert.Equal(0, c.World.Self.Int("Dead"));
+        Assert.Equal(s.MaxHp, s.Hp);
+        Assert.Equal(970, s.Character.Reputation);
+    }
+
+    [ClientInstallFact]
     public async Task Gm_hull_zero_at_sea_sinks_the_ship()
     {
         using GameClient client = await JoinAsync("gmhull");
@@ -317,7 +354,13 @@ public sealed class SeaCombatFixTests
         client.Say("/hull 0");
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "Your ship was sunk by the storm"), Wait), "/hull 0 did not sink the ship");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("Dead") == 1, Wait), "own object not Dead");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), TimeSpan.FromSeconds(12)), "no respawn");
+        await Pump(client, 4800);
+        Assert.True(OnServer(() => session.SeaSunk));
+        Assert.Equal(0, Convert.ToInt32(client.World.View(ViewId.Ship)!.Items[1]["S/HP"]));
+        client.Command("GoHome Dead");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), Wait), "no respawn");
+        Assert.Equal(1, OnServer(() => session.ShipHull));
+        Assert.Equal(1, Convert.ToInt32(client.World.View(ViewId.Ship)!.Items[1]["S/HP"]));
     }
 
     [ClientInstallFact]
@@ -353,7 +396,9 @@ public sealed class SeaCombatFixTests
 
             SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
             OnServer(() => { session.TakeSeaNpcBlow(copy, session.ShipHull + 1, 0, 0, "test broadside"); return 0; });
-            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId != battle, TimeSpan.FromSeconds(12)), "no respawn after the loss");
+            Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("Dead") == 1, Wait));
+            client.Command("GoHome Dead");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId != battle, Wait), "no respawn after the loss");
             await Pump(client, 500);
             _output.WriteLine($"respawned in {client.World.SceneId} (sailed from {home}, fought in {battle})");
             Assert.Equal(home, client.World.SceneId);

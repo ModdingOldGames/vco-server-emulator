@@ -25,6 +25,7 @@ public sealed class MessageRouter
 
         lock (session.Context.World.Sync)
         {
+            if (session.AwaitingReturn && id is ClientMsg.Move or ClientMsg.Interact or ClientMsg.DialogueOption) return;
             if (!_handlers.TryGetValue(id, out IMessageHandler? handler))
             {
                 Log.Missing(session.Tag, $"client message 0x{(int)id:x2}, {message.Length} bytes", message);

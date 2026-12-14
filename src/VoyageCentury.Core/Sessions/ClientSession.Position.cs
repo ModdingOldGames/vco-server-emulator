@@ -15,7 +15,8 @@ public sealed partial class ClientSession
     private void SnapshotPosition()
     {
         if (Mover == null || Scene == 0) return;
-        if (AtSea || Context.Data.Scenes.IsSea(Scene))
+        // Never resume at full HP among the monsters by logging out while fallen.
+        if (Fallen || AtSea || Context.Data.Scenes.IsSea(Scene))
         {
             (int port, float[]? at) = PortLanding();
             Character.Scene = port;

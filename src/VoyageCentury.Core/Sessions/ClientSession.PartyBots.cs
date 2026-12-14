@@ -13,11 +13,6 @@ public sealed partial class ClientSession
     private void TickPartySupport()
     {
         long now = Environment.TickCount64;
-        if (_reviveDeadline > 0 && now >= _reviveDeadline)
-        {
-            _reviveDeadline = 0;
-            if (Hp <= 0) ReturnAfterDefeat("a monster");
-        }
         if (Team is not { } team || Hp <= 0 || SeaSunk)
         {
             _sacrificeTicks = 0;

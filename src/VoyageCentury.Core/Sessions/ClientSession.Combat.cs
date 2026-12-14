@@ -291,10 +291,9 @@ public sealed partial class ClientSession
 
     public void TakeMonsterHit(MonsterDefinition monster, MonsterState state)
     {
-        // a monster the pet struck fights the pet (ClientSession.PetCombat.cs)
-        if (state.TargetsPet && PetTakesMonsterHit(monster, state)) return;
         if (Mover == null || Hp <= 0 || AtSea || Scene != monster.Scene) return;
-        if (Environment.TickCount64 < state.StunnedUntil) return;
+        if (Environment.TickCount64 < state.StunnedUntil || !Context.World.CanStrike(monster, state, this)) return;
+        if (state.TargetsPet && PetTakesMonsterHit(monster, state)) return;
         CombatRuleSet rules = Rule.Combat;
         MarkAttacked();
         byte[] swing = ScenePackets.PlayAction(monster.Id, Context.Data.Actions.Attack, attack: true);

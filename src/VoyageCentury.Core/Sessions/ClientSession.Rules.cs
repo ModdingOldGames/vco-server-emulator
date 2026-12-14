@@ -139,6 +139,11 @@ public sealed partial class ClientSession
     public void TickSecond(long tick)
     {
         if (!InWorld) return;
+        if (AwaitingReturn)
+        {
+            PublishPartyStatus();
+            return;
+        }
         long now = Environment.TickCount64;
         foreach (string state in _stateUntil.Where(pair => pair.Value <= now).Select(pair => pair.Key).ToList()) EndState(state);
         if (SeaStance != 0 && now >= _seaStanceUntil) ClearSeaStance();

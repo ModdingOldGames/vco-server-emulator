@@ -71,7 +71,7 @@ public sealed partial class ClientSession
         SystemMessage($"{boss.Name}'s curse takes {amount} defence from you for {seconds} seconds.", SystemMessageKind.System);
     }
 
-    /// <summary>A boss's area attack: damage that skips the hit roll; a knock-out sends the player home as any monster's would.</summary>
+    /// <summary>A boss's area attack: damage that skips the hit roll; a knock-out follows the normal land death rules.</summary>
     public void TakeBossDamage(MonsterDefinition boss, int amount)
     {
         if (Mover == null || Hp <= 0 || AtSea || Scene != boss.Scene) return;
@@ -93,28 +93,67 @@ public sealed partial class ClientSession
     public void OpenRescueChest()
         => DropLoot(new MonsterDefinition { Name = "Rescue Chest", Loot = "maya-3f-chest", Scene = Scene });
 
-    /// <summary>Knocked out by a monster: reputation loss, full HP, home port.</summary>
+    internal bool Fallen { get; private set; }
+    internal bool AwaitingReturn => Fallen || SeaSunk;
+
     private void KnockedOutBy(MonsterDefinition monster)
     {
-        if (Team?.Members.Any(m => m != this && InPartyRange(m, 25) && m.Hp > 0 && m.WorkStuntLevel("WORK_USKILL_FH") > 0) == true)
-        {
-            StopAutoAttack();
-            SetHp(0);
-            _reviveDeadline = Environment.TickCount64 + 20000;
-            SystemMessage("A teammate has 20 seconds to revive you.");
-            return;
-        }
-        ReturnAfterDefeat(monster.Name);
+        if (Fallen) return;
+        LoseReputation(Rule.Character.DeathReputationLossPercent);
+        FallInPlace(monster.Name, byPlayer: false);
     }
 
-    private void ReturnAfterDefeat(string opponent)
+    private void FallInPlace(string opponent, bool byPlayer)
     {
-        LoseReputation(Rule.Character.DeathReputationLossPercent);
-        SetHp(MaxHp);
-        SystemMessage("You were knocked out and wake up in your home port.");
-        Log.Info(Tag, $"{Name} was knocked out by {opponent}");
+        StopAutoAttack();
+        StopAutoGather();
+        CloseMenu();
+        CancelTradeAndStall();
+        if (Resting) StopResting();
+        StopAtDefeat();
+        Fallen = true;
+        SetHp(0);
+        SetProperty("Dead", 1, visibleToOthers: true);
+        bool help = !byPlayer && Team?.Members.Any(m => m != this && InPartyRange(m, 25) && m.Hp > 0 && m.WorkStuntLevel("WORK_USKILL_FH") > 0) == true;
+        _reviveDeadline = help ? Environment.TickCount64 + 20000 : 0;
+        string defeat = byPlayer ? $"You were killed by {opponent}." : $"You were knocked out by {opponent}.";
+        SystemMessage(defeat + (help ? " A teammate has 20 seconds to revive you." : "")
+            + " Click Teleport Back beside the minimap to return to your last port.");
+        Log.Info(Tag, $"{Name} fell to {opponent}");
         Save();
+        // Headless bots have no HUD. A player always chooses when to leave.
+        if (IsBot) Sea.Later(help ? 20 : 4, () =>
+        {
+            if (InWorld && Fallen) TeleportBackAfterDefeat();
+        });
+    }
+
+    private void StopAtDefeat()
+    {
+        ++_linkSerial; // cancel a pending zone transition as well as the current route
+        if (Mover == null) return;
+        var (x, z) = Mover.Now();
+        TeleportTo(x, z);
+    }
+
+    private void StandUp(int hp)
+    {
+        Fallen = false;
+        _reviveDeadline = 0;
+        SetHp(hp);
+        SetProperty("Dead", 0, visibleToOthers: true);
+    }
+
+    public bool TeleportBackAfterDefeat()
+    {
+        if (!InWorld || !Fallen) return false;
+        var (port, at) = PortLanding();
+        StandUp(MaxHp); // Port HP is unverified. Retain the existing full recovery.
         ForceLand = false;
-        Travel(WorldSettings.StartScene);
+        if (at != null) GoTo(port, at[0], at[1], at[2]);
+        else Travel(port);
+        SystemMessage("You wake up in the last port you visited.");
+        Save();
+        return true;
     }
 }

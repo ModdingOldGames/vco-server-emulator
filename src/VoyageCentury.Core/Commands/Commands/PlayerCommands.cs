@@ -289,7 +289,8 @@ public sealed class WorldActionCommands : ITextCommand
                 return true;
             case "GoHome":
                 // 0.70 "Teleport Back" after a sinking: the respawn in the last port (not the start city).
-                if (session.TeleportBackAfterSinking()) return true;
+                if (session.TeleportBackAfterDefeat() || session.TeleportBackAfterSinking()) return true;
+                if (words.Length > 1 && words[1] == "Dead") return true; // delayed click after a teammate's revival
                 if (session.SceneLocked()) return true;
                 session.ForceLand = false;
                 session.Travel(session.Context.Settings.World.StartScene);
