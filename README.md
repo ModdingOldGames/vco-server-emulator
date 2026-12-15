@@ -72,6 +72,21 @@ and start `voyage\Core.exe` (`play-local.bat` does both).
     dotnet test tests/OpenVCO.Formats.Tests        # needs a client install
     dotnet test tests/OpenVCO.Integration.Tests    # needs generated content and a client install
 
+## Cheats / admin commands
+
+The GM chat commands (`/money`, `/go`, `/skill`, ...) are off for everybody by default. To allow them, list the login
+names in `config/emulator.json` and restart the server:
+
+```json
+"Admin": {
+  "Accounts": [ "youraccount" ],
+  "AllAccountsAreAdmins": false
+}
+```
+
+`"AllAccountsAreAdmins": true` makes every account a GM (private single-player servers only). The full list of GM and
+player commands is in [docs/gm-commands.md](docs/gm-commands.md).
+
 ## Log file
 
 The server writes `logs/emulator.log` (Info and above, no packet dumps). It is renamed to `emulator.log.1` at 50 MB, so
@@ -87,6 +102,7 @@ from a library call (`EmbeddedServer.StartAsync`) or as a self-contained exe
 (`dotnet publish src/VoyageCentury.Server -p:PublishProfile=win-x64`). See:
 
 - [docs/protocol.md](docs/protocol.md) - the wire protocol and command catalogue
+- [docs/gm-commands.md](docs/gm-commands.md) - GM / admin commands and how to enable them
 - [docs/hosting-and-bots.md](docs/hosting-and-bots.md) - hosting options, the headless client, bots, tests
 - [docs/content-sources.md](docs/content-sources.md) - where every piece of content comes from
 - [docs/content-gap.md](docs/content-gap.md) - content the C++ reference server has that this emulator lacks

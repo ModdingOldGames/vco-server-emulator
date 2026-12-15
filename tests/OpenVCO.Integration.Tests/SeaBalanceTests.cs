@@ -23,6 +23,7 @@ public sealed class SeaBalanceTests
         _output = output;
         string root = TestEnvironment.RepositoryRoot;
         _settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        _settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
         if (TestEnvironment.ClientPath != null) _settings.ClientPath = TestEnvironment.ClientPath;
         _sea = SeaNpcs.Load(_settings);
         _combat = SeaContent.Load(_settings);

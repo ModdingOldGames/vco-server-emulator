@@ -36,6 +36,7 @@ public sealed class StormRulesTests
     {
         string root = TestEnvironment.RepositoryRoot;
         var settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
         SeaData sea = SeaNpcs.Load(settings);
         Assert.NotEmpty(sea.Cannons);
         float height = sea.Rules.CannonHeight;

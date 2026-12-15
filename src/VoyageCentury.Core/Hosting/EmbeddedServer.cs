@@ -136,6 +136,9 @@ public sealed class EmbeddedServer : IAsyncDisposable
         Log.Info(Tag, Log.FilePath != null
             ? $"Log file {Log.FilePath} (level {Log.FileLevel}{(Log.PacketsToFile ? ", packets" : "")}, {(Log.MaxFileBytes > 0 ? $"rotated at {Log.MaxFileBytes / (1024 * 1024)} MB" : "no size limit")})"
             : "No log file");
+        Log.Info(Tag, settings.Admin.AllAccountsAreAdmins ? "GM commands: every account (Admin.AllAccountsAreAdmins)"
+            : settings.Admin.Accounts.Count > 0 ? "GM commands: " + string.Join(", ", settings.Admin.Accounts)
+            : "GM commands: nobody (Admin.Accounts is empty)");
 
         if (!Directory.Exists(settings.ResourcePath))
             Log.Warn(Tag, $"Client files not found at {settings.ResourcePath}: scene travel and emotes are limited. Set ClientPath in config\\emulator.json.");

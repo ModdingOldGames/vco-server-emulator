@@ -18,6 +18,7 @@ public sealed class Gaps2Tests
     {
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
         if (TestEnvironment.ClientPath != null) settings.ClientPath = TestEnvironment.ClientPath;
         _combat = SeaContent.Load(settings);
     }

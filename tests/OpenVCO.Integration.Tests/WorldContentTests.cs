@@ -49,6 +49,7 @@ public sealed class WorldContentTests
     {
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
         settings.ClientPath = TestEnvironment.ClientPath!;
         return settings;
     }

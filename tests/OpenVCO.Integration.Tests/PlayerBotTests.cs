@@ -294,6 +294,7 @@ public sealed class PlayerBotTests
             GuildsFile = Path.Combine(work, "guilds.json"),
             LegacyCharactersFile = Path.Combine(work, "none.json"),
             Logging = new { ConsoleLevel = "Info", File = Path.Combine(work, "emulator.log") },
+            Admin = new { AllAccountsAreAdmins = true },
             Bots = new { Enabled = false },
         }));
         using var process = await OpenVCO.Client.Hosting.ServerProcess.StartAsync(new OpenVCO.Client.Hosting.ServerProcessOptions

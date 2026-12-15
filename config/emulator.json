@@ -13,6 +13,10 @@
     "PacketsToFile": false,
     "MaxFileMB": 50
   },
+  "Admin": {
+    "Accounts": [],
+    "AllAccountsAreAdmins": false
+  },
   "World": {
     "StartScene": 1024002,
     "StartX": 45.4,

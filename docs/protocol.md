@@ -560,7 +560,7 @@ See [pvp.md](pvp.md) for the rules.
 | `/loot` | — | Claim loot | absent | handled |
 | (other `/x`) | — | — | prints help line | gap report |
 
-C# has no permission check on any slash command. C++ restricts `/go /ship /tp /money /points /rep /exp /heal /script` to administrators or DevelopmentMode (`src/game/command_permissions.cpp`).
+C#: every slash command except the player ones (`/where /who /pk /duel /bounty /pvp /guildwar /siege /sieges /explore /authenticate /sail /land /bribe /amity /charmodel /cmd`) needs GM rights (`Admin` in config/emulator.json, CommandRouter, docs/gm-commands.md). C++ restricts `/go /ship /tp /money /points /rep /exp /heal /script` to administrators or DevelopmentMode (`src/game/command_permissions.cpp`).
 
 ### Reachability and consistency findings
 
