@@ -72,6 +72,13 @@ and start `voyage\Core.exe` (`play-local.bat` does both).
     dotnet test tests/OpenVCO.Formats.Tests        # needs a client install
     dotnet test tests/OpenVCO.Integration.Tests    # needs generated content and a client install
 
+## Log file
+
+The server writes `logs/emulator.log` (Info and above, no packet dumps). It is renamed to `emulator.log.1` at 50 MB, so
+at most about 100 MB is kept. `Logging` in `config/emulator.json`: `File` (`""` = no file), `FileLevel`
+(`Debug`/`Info`/`Warn`/`Error`), `PacketsToFile`, `MaxFileMB` (0 = no limit); see
+[docs/hosting-and-bots.md](docs/hosting-and-bots.md#log-file).
+
 ## OpenVCO libraries
 
 The protocol, a headless client and a bot framework are shared .NET Standard 2.1 libraries (`src/OpenVCO.*`), usable

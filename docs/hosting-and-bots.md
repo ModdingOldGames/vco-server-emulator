@@ -61,10 +61,32 @@ await server.StopAsync();                                             // also on
 `EmbeddedServerOptions.ConfigureLogging = false` leaves the static log configuration to the host. Point
 `AccountsFile`, `GuildsFile` and `LegacyCharactersFile` at a scratch folder for throwaway servers.
 
-File logging is off by default, including for older configurations that already specify `Logging.File`.
-To capture a diagnostic trace, set `Logging.FileEnabled` to `true` in `config/emulator.json` and restart the server.
-The server appends to `Logging.File` (default `logs/emulator.log`). This includes every packet and can grow quickly.
-Set `FileEnabled` back to `false` and restart after troubleshooting. Existing files are left untouched when disabled.
+### Log file
+
+`Logging` in `config/emulator.json` (defaults shown):
+
+```json
+"Logging": {
+  "ConsoleLevel": "Info",
+  "PacketsToConsole": false,
+  "File": "logs/emulator.log",
+  "FileLevel": "Info",
+  "PacketsToFile": false,
+  "MaxFileMB": 50
+}
+```
+
+- `File`: appended to, relative to the server folder unless absolute. `""`, `null` or `"NUL"` = no log file.
+- `FileLevel`: lines below it stay out of the file (`Debug`, `Info`, `Warn`, `Error`).
+- `PacketsToFile`: packet hex dumps in the file. Off by default: they were about 98% of a 135 MB log. Switch on (with
+  `MaxFileMB` 0 or large) only to capture a protocol trace, then off again. `PacketsToConsole` / the `-v` option /
+  the console's `packets on` do the same for the console.
+- `MaxFileMB`: when the file reaches this size it is renamed to `emulator.log.1` (replacing the previous one) and a new
+  file is started, also at start when the existing file is already larger. `0` = no limit.
+- If the file cannot be opened or written (read-only folder, disk full), the server warns on the console and runs on
+  without a file.
+- The older `"FileEnabled": false` still turns the file off; leave the key out otherwise.
+
 Console output is controlled separately.
 
 ### Which path Unity uses

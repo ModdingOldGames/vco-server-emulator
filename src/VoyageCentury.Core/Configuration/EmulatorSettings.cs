@@ -5,13 +5,30 @@ using VoyageCentury.Core.Logging;
 
 namespace VoyageCentury.Core.Configuration;
 
+/// <summary>Console and log file output (docs/hosting-and-bots.md "Log file").</summary>
 public sealed class LoggingSettings
 {
     public LogLevel ConsoleLevel { get; set; } = LogLevel.Info;
     public bool PacketsToConsole { get; set; }
-    /// <summary>Opt in to a diagnostic log including packet dumps. Older configs already contain a File path.</summary>
-    public bool FileEnabled { get; set; }
-    public string File { get; set; } = "logs\\emulator.log";
+
+    /// <summary>The log file (relative to the server folder unless absolute). Empty, null or "NUL" = no file.</summary>
+    public string? File { get; set; } = "logs\\emulator.log";
+
+    /// <summary>Lines below this level are not written to the file (Debug adds the bots' and systems' detail lines).</summary>
+    public LogLevel FileLevel { get; set; } = LogLevel.Info;
+
+    /// <summary>Packet hex dumps in the file (troubleshooting only: they are most of the volume).</summary>
+    public bool PacketsToFile { get; set; }
+
+    /// <summary>At this size the file is renamed to "&lt;File&gt;.1" (one old file kept) and a new one started. 0 = no limit.</summary>
+    public int MaxFileMB { get; set; } = 50;
+
+    /// <summary>Older switch from when the file was opt-in: false still turns the file off; leave it out otherwise.</summary>
+    public bool? FileEnabled { get; set; }
+
+    /// <summary>Whether a log file is wanted at all.</summary>
+    [JsonIgnore]
+    public bool FileOn => FileEnabled != false && !LogFile.IsNullDevice(File);
 }
 
 public sealed class WorldSettings

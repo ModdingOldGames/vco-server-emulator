@@ -125,11 +125,17 @@ public sealed class EmbeddedServer : IAsyncDisposable
         {
             Log.ConsoleLevel = settings.Logging.ConsoleLevel;
             Log.PacketsToConsole |= settings.Logging.PacketsToConsole;
-            Log.Open(settings.Logging.FileEnabled ? settings.Resolve(settings.Logging.File) : null);
+            Log.FileLevel = settings.Logging.FileLevel;
+            Log.PacketsToFile = settings.Logging.PacketsToFile;
+            Log.MaxFileBytes = Math.Max(0, settings.Logging.MaxFileMB) * 1024L * 1024L;
+            Log.Open(settings.Logging.FileOn ? settings.Resolve(settings.Logging.File!) : null);
         }
 
         Log.Info(Tag, "Voyage Century Online server emulator");
         Log.Info(Tag, $"Root {settings.Root}");
+        Log.Info(Tag, Log.FilePath != null
+            ? $"Log file {Log.FilePath} (level {Log.FileLevel}{(Log.PacketsToFile ? ", packets" : "")}, {(Log.MaxFileBytes > 0 ? $"rotated at {Log.MaxFileBytes / (1024 * 1024)} MB" : "no size limit")})"
+            : "No log file");
 
         if (!Directory.Exists(settings.ResourcePath))
             Log.Warn(Tag, $"Client files not found at {settings.ResourcePath}: scene travel and emotes are limited. Set ClientPath in config\\emulator.json.");
