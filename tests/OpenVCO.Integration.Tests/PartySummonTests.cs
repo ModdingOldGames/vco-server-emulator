@@ -32,6 +32,7 @@ public sealed partial class PartySummonTests
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
         settings.ClientPath = TestEnvironment.ClientPath!;
         settings.ListPort = 0;
         settings.GamePort = 0;

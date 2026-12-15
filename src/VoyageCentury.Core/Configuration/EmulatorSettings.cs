@@ -31,6 +31,22 @@ public sealed class LoggingSettings
     public bool FileOn => FileEnabled != false && !LogFile.IsNullDevice(File);
 }
 
+/// <summary>
+/// Who may use the GM / QA chat commands (/money, /go, /skill, ...; the list is CommandRouter.PlayerSlashCommands'
+/// complement, docs/gm-commands.md). Nobody by default; the server console stays available to whoever runs the server.
+/// </summary>
+public sealed class AdminSettings
+{
+    /// <summary>Login names (case-insensitive) allowed to use GM commands.</summary>
+    public List<string> Accounts { get; set; } = [];
+
+    /// <summary>Every account is a GM: for a private single-player or test server only.</summary>
+    public bool AllAccountsAreAdmins { get; set; }
+
+    public bool IsAdmin(string? account)
+        => AllAccountsAreAdmins || (!string.IsNullOrEmpty(account) && Accounts.Any(a => string.Equals(a?.Trim(), account, StringComparison.OrdinalIgnoreCase)));
+}
+
 public sealed class WorldSettings
 {
     public int StartScene { get; set; } = 1001001;
@@ -191,6 +207,8 @@ public sealed class EmulatorSettings
         ?? OpenVCO.Formats.ClientVersion.Default;
 
     public LoggingSettings Logging { get; set; } = new();
+    /// <summary>GM command rights (docs/gm-commands.md).</summary>
+    public AdminSettings Admin { get; set; } = new();
     public WorldSettings World { get; set; } = new();
     public BotSettings Bots { get; set; } = new();
     public PlayerBotSettings PlayerBots { get; set; } = new();

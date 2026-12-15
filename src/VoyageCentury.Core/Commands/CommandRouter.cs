@@ -31,6 +31,33 @@ public sealed class CommandRouter
         "GoPort", "LeaveGroup",
     ];
 
+    /// <summary>The refusal a player gets for a GM command.</summary>
+    public const string NotAllowed = "You are not allowed to use this command.";
+
+    /// <summary>
+    /// Slash commands every player may use: normal play (PvP, sieges, exploration, the pirates' bribe, leaving and
+    /// entering port), information (/where, /who), the client's own character-pack choice (/charmodel) and /cmd, which
+    /// only runs word commands a client may send anyway (the GM words among them are checked again in &lt;see cref="Execute"/&gt;).
+    /// Every other slash command is a GM / QA command (docs/gm-commands.md) and needs EmulatorSettings.Admin.
+    /// </summary>
+    public static readonly IReadOnlySet<string> PlayerSlashCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/guildwar", "/siege", "/sieges", "/explore", "/authenticate",
+        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/cmd",
+    };
+
+    /// <summary>Word commands (sent as text, or through /cmd) that are GM commands: SiegeStart starts a declared siege now,
+    /// "Arena cup start" starts a cup's sign-up now.</summary>
+    public static bool IsGmWordCommand(string[] words)
+        => words.Length > 0 && (words[0] == "SiegeStart"
+            || words[0] == "Arena" && words.Length > 2 && words[1].Equals("cup", StringComparison.OrdinalIgnoreCase)
+                && words.Skip(2).Any(w => w.Equals("start", StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>Whether a slash command needs GM rights.</summary>
+    public static bool IsGmSlashCommand(string word) => !PlayerSlashCommands.Contains(word);
+
+    public static bool IsAdmin(ClientSession session) => session.Context.Settings.Admin.IsAdmin(session.Account);
+
     private readonly Dictionary<string, ITextCommand> _commands = [];
     private readonly SlashCommands _slash = new();
 
@@ -101,11 +128,32 @@ public sealed class CommandRouter
     public IEnumerable<string> NotImplemented => ClientCommands.Where(name => !_commands.ContainsKey(name)).Order();
 
     public bool Execute(ClientSession session, string[] words)
-        => _commands.TryGetValue(words[0], out ITextCommand? command) && command.Execute(session, words);
+    {
+        if (!_commands.TryGetValue(words[0], out ITextCommand? command)) return false;
+        if (IsGmWordCommand(words) && !IsAdmin(session))
+        {
+            Refuse(session, string.Join(' ', words));
+            return true;
+        }
+        return command.Execute(session, words);
+    }
 
+    /// <summary>A chat line starting with "/": GM commands (all but &lt;see cref="PlayerSlashCommands"/&gt;) only for admins.</summary>
     public void Slash(ClientSession session, string[] words)
     {
+        if (words.Length == 0) return;
+        if (IsGmSlashCommand(words[0]) && !IsAdmin(session))
+        {
+            Refuse(session, string.Join(' ', words));
+            return;
+        }
         if (SeaCommands.Slash(session, words) || GmErrandCommands.Slash(session, words)) return;
         _slash.Execute(session, words, this);
+    }
+
+    private static void Refuse(ClientSession session, string line)
+    {
+        Logging.Log.Info(session.Tag, $"{session.Name} ({session.Account}) refused GM command: {line}");
+        session.SystemMessage(NotAllowed);
     }
 }

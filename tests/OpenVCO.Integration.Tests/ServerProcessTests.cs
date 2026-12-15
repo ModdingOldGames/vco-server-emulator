@@ -36,6 +36,9 @@ public sealed class ServerProcessTests
             Assert.False(logging.PacketsToFile);
             Assert.Equal(50, logging.MaxFileMB);
         }
+        // GM commands are closed in the shipped configuration.
+        Assert.False(settings.Admin.AllAccountsAreAdmins);
+        Assert.Empty(settings.Admin.Accounts);
     }
 
     [ClientInstallFact]

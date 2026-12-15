@@ -92,6 +92,8 @@ public sealed class ServerFixture : IAsyncLifetime
         settings.Logging.FileLevel = LogLevel.Debug;
         settings.Logging.PacketsToFile = true;
         settings.Logging.MaxFileMB = 0;
+        // The tests drive the server through the GM / QA commands (/money, /go, /skill, ...).
+        settings.Admin.AllAccountsAreAdmins = true;
         settings.Logging.ConsoleLevel = LogLevel.Warn;
         // Arena matches of the older tests are single rounds without the Honor Arena's 60 s preparation; the 0.70 research
         // tests (Research070Tests) switch both on themselves.

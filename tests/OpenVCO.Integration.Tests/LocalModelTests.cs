@@ -156,6 +156,7 @@ public sealed class LocalModelTests
         Assert.False(new LocalModelSettings().Enabled);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
         Assert.False(settings.Bots.LocalModel.Enabled);
         Assert.Null(LocalChatModel.Create(settings.Bots.LocalModel));
     }
@@ -362,6 +363,7 @@ public sealed class LocalModelTests
         {
             string root = TestEnvironment.RepositoryRoot;
             EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+            settings.Admin.AllAccountsAreAdmins = true; // GM / QA commands drive the test
             settings.ClientPath = TestEnvironment.ClientPath!;
             settings.ListPort = 0;
             settings.GamePort = 0;
