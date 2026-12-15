@@ -24,12 +24,18 @@ public sealed class ServerProcessTests
     }
 
     [Fact]
-    public void File_logging_is_opt_in_for_new_and_shipped_settings()
+    public void Log_file_defaults_keep_packet_dumps_out_and_cap_the_size_in_new_and_shipped_settings()
     {
         string root = TestEnvironment.RepositoryRoot;
-        Assert.False(new VoyageCentury.Core.Configuration.LoggingSettings().FileEnabled);
+        var defaults = new VoyageCentury.Core.Configuration.LoggingSettings();
         var settings = VoyageCentury.Core.Configuration.EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
-        Assert.False(settings.Logging.FileEnabled);
+        foreach (var logging in new[] { defaults, settings.Logging })
+        {
+            Assert.True(logging.FileOn);
+            Assert.Equal(VoyageCentury.Core.Logging.LogLevel.Info, logging.FileLevel);
+            Assert.False(logging.PacketsToFile);
+            Assert.Equal(50, logging.MaxFileMB);
+        }
     }
 
     [ClientInstallFact]
@@ -72,8 +78,10 @@ public sealed class ServerProcessTests
 
         server.Stop();
         Assert.True(server.HasExited);
-        // Older installations include a path but never explicitly requested a packet log.
-        Assert.False(File.Exists(Path.Combine(work, "emulator.log")));
+        // The file has the Info lines (Ready) but no packet dumps (PacketsToFile is off by default).
+        string log = await File.ReadAllTextAsync(Path.Combine(work, "emulator.log"));
+        Assert.Contains("Ready list=", log);
+        Assert.DoesNotContain(" id=0x", log);
         Assert.True(File.Exists(Path.Combine(work, "accounts.json")), "accounts were not saved on stop");
         Assert.Contains("ProcUser", await File.ReadAllTextAsync(Path.Combine(work, "accounts.json")));
     }

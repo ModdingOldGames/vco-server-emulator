@@ -8,8 +8,10 @@
   "Logging": {
     "ConsoleLevel": "Info",
     "PacketsToConsole": false,
-    "FileEnabled": false,
-    "File": "logs/emulator.log"
+    "File": "logs/emulator.log",
+    "FileLevel": "Info",
+    "PacketsToFile": false,
+    "MaxFileMB": 50
   },
   "World": {
     "StartScene": 1024002,
