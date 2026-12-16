@@ -5,7 +5,31 @@ by default **nobody** may use them: a player who types one gets "You are not all
 console (the window the server runs in, `help` lists its commands) is not affected: whoever runs the server can always
 use it.
 
-## Enabling them
+## Local game: the client's "Enable cheats" switch
+
+For single player there is nothing to edit: in the OpenVCO client, Control Panel (Ctrl+Q) > GAME FUNCTIONS > **Enable
+cheats (local game only)** > Yes, then Yes at the bottom of the page. While it is on, the server **this computer runs for
+offline play** lets the players on this computer use the GM commands, from their next command on (no restart). Off (the
+default): they are refused like everywhere else.
+
+How it works, and why it cannot give anyone GM rights on somebody else's server:
+
+- The client never sends the switch to a server. It saves `EnableCheats` in its openvco.json, and the local server is
+  *started* with `--local-cheats-file <that openvco.json>`: by the client when it starts the server itself (installed game,
+  openvco.json `AutoStartLocalServer`) and by `Start-Server.cmd` / `Start-Server.ps1` (player bundle, dev builds). The
+  server reads the file again whenever it changes; a missing or unreadable file means off.
+- Only the person who starts a server decides its command line, so a remote or public server never sees the switch.
+- Even with the switch on, only players connected **from this computer** (loopback: 127.0.0.1 / ::1) get GM rights, and no
+  bot. A host that binds to its LAN or public address and started with the switch still gives nobody else GM rights.
+- `--local-cheats` (no file) turns local cheats on for the whole run, for scripts. Neither option can be set in
+  `config/emulator.json` (both are ignored there), so a dedicated server's config cannot switch them on by accident.
+- The server logs the state at start ("GM commands: ...; local cheats off for players on this machine, following
+  EnableCheats in ...").
+
+A local server started by an older script or client (without `--local-cheats-file`) ignores the switch: restart it with the
+current `Start-Server.cmd`, or use the Admin block below.
+
+## Dedicated servers: the Admin block
 
 In `config/emulator.json` next to the server (for the player bundle: `Server/config/emulator.json`), restart after a change:
 
@@ -22,9 +46,13 @@ In `config/emulator.json` next to the server (for the player bundle: `Server/con
 
 The server logs who has GM rights at start ("GM commands: ...") and every refused GM command.
 
-The OpenVCO client does not turn GM commands on by itself, also not when it starts the local server for offline play
-(openvco.json `AutoStartLocalServer`): edit the server's config as above if you want cheats in single player. The
-client's Quick Start presets (`/devstate`) need GM rights too.
+The `Admin` block applies to every connection, local or not: use it for a server other people join, and the client switch
+above for your own offline game. The client's Quick Start presets (`/devstate`) need GM rights too: either way works.
+
+Updating keeps this file: the client's build (Editor/OpenVCOServerBundle) and the installer's update keep the player's
+`Server/config/emulator.json`, and the build adds only the settings it lacks from the new default
+(missing keys are added, nothing else is changed; `VoyageCentury.Server --merge-config <new default> <emulator.json>` does
+the same for scripts and installers).
 
 Tests and development hosts set `Admin.AllAccountsAreAdmins = true` (tests/OpenVCO.Integration.Tests: `ServerFixture`
 and the hosts that start their own server).

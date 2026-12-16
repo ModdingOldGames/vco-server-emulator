@@ -87,6 +87,11 @@ names in `config/emulator.json` and restart the server:
 `"AllAccountsAreAdmins": true` makes every account a GM (private single-player servers only). The full list of GM and
 player commands is in [docs/gm-commands.md](docs/gm-commands.md).
 
+Single player with the OpenVCO client: no config edit needed. Control Panel > GAME FUNCTIONS > "Enable cheats (local game
+only)" switches the GM commands on for the players on your own computer, on the server the client or `Start-Server.cmd`
+starts (`--local-cheats-file`, read live). It never reaches another server: see
+[docs/gm-commands.md](docs/gm-commands.md#local-game-the-clients-enable-cheats-switch).
+
 ## Log file
 
 The server writes `logs/emulator.log` (Info and above, no packet dumps). It is renamed to `emulator.log.1` at 50 MB, so

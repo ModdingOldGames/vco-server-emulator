@@ -25,6 +25,9 @@ public sealed partial class ClientSession
 
     public int Port => _connection.Port;
 
+    /// <summary>Connected from this machine (loopback): the local game's own player (local cheats, docs/gm-commands.md).</summary>
+    public bool FromThisMachine => GameConnection.IsLocal(_connection.RemoteAddress);
+
     public int ObjectId { get; }
 
     public string Account { get; set; } = "";

@@ -18,11 +18,33 @@ using VoyageCentury.Server;
 //   --population-sync    build the population before "Ready" (default: Ready at once, population warms up in the background)
 //   Stop: Ctrl+C, "quit" on the console, closing the window, or the named event OpenVCO.Server.Stop.<list port> (Stop-Server.cmd)
 //   --no-console         do not read commands from stdin (for hosts that spawn the exe)
+//   --local-cheats       GM commands for the players connected from this machine (not bots); docs/gm-commands.md
+//   --local-cheats-file <file>  the same, switched on and off live by "EnableCheats" in that JSON file (the client's openvco.json)
+//   --merge-config <defaults> <config>  add the settings <config> lacks from <defaults>, keep the rest, and exit
 //   -v                   echo packets to the console
 string? Option(string name)
 {
     int index = Array.IndexOf(args, name);
     return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+}
+
+if (Array.IndexOf(args, "--merge-config") is int merge and >= 0)
+{
+    if (merge + 2 >= args.Length)
+    {
+        Console.Error.WriteLine("usage: --merge-config <defaults.json> <emulator.json>");
+        return 2;
+    }
+    try
+    {
+        Console.WriteLine(ConfigMerge.MergeFiles(args[merge + 1], args[merge + 2]));
+        return 0;
+    }
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
+    {
+        Console.Error.WriteLine("merge-config failed: " + exception.Message);
+        return 1;
+    }
 }
 
 int? Number(string name) => Option(name) is { } text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : null;
@@ -34,6 +56,8 @@ if (Option("--client-path") is { } clientPath) settings.ClientPath = clientPath;
 // the article / item tabs and worn weapons and tools showed no RightHand model.
 VoyageCentury.Core.Data.ItemCatalog.Load(settings);
 if (Option("--bind") is { } bindAddress) settings.BindAddress = bindAddress;
+if (args.Contains("--local-cheats")) settings.Admin.LocalCheats = true;
+if (Option("--local-cheats-file") is { } cheatsFile) settings.Admin.LocalCheatsFile = Path.GetFullPath(cheatsFile);
 if (Number("--list-port") is { } listPort) settings.ListPort = listPort;
 if (Number("--game-port") is { } gamePort) settings.GamePort = gamePort;
 if (Number("--bots") is { } botCount)

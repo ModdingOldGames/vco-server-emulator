@@ -10,7 +10,11 @@
   with Stop-Server.cmd: the server saves accounts and the population before it exits.
 
   Client install (the folder that holds resource\): -ClientPath, else ClientPath of the player's openvco.json
-  (%USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client\openvco.json), else the server config's ClientPath.
+  (next to the player in an installed game, else %USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client\openvco.json),
+  else the server config's ClientPath.
+
+  Cheats: the server follows the player's Options switch "Enable cheats (local game only)" (EnableCheats in that
+  openvco.json, read live): while it is on, players on this computer may use the GM commands (docs/gm-commands.md).
 #>
 param(
     [string]$ClientPath = "",
@@ -28,8 +32,12 @@ if (-not (Test-Path $exe)) { $exe = Join-Path $PSScriptRoot "VoyageCentury.Serve
 if (-not (Test-Path $exe)) { Write-Host "VoyageCentury.Server.exe not found next to this script (or in Server\)." -ForegroundColor Red; exit 1 }
 $root = Split-Path $exe -Parent
 
-if (-not $ClientPath) {
+# the player's settings: next to the player in an installed game (installed.local), else the player's profile folder
+$json = Join-Path $PSScriptRoot "openvco.json"
+if (-not ((Test-Path (Join-Path $PSScriptRoot "installed.local")) -and (Test-Path $json))) {
     $json = Join-Path $env:USERPROFILE "AppData\LocalLow\DefaultCompany\OpenVCO2007Client\openvco.json"
+}
+if (-not $ClientPath) {
     if (Test-Path $json) {
         try { $ClientPath = (Get-Content $json -Raw | ConvertFrom-Json).ClientPath } catch { }
     }
@@ -48,6 +56,8 @@ try {
 $arguments = @("--bind", "127.0.0.1", "--list-port", "$ListPort", "--game-port", "$GamePort",
                "--population", "$Population", "--full-bots", "$FullBots", "--bots", "0")
 if ($PlayerBots -ge 0) { $arguments += @("--playerbots", "$PlayerBots") }
+# the Options switch "Enable cheats (local game only)": the server reads EnableCheats from the file (missing = off)
+$arguments += @("--local-cheats-file", $json)
 if ($ClientPath) {
     if (-not (Test-Path (Join-Path $ClientPath "resource"))) { Write-Host "No resource\ folder in $ClientPath (client install)." -ForegroundColor Red; exit 1 }
     $arguments += @("--client-path", $ClientPath)

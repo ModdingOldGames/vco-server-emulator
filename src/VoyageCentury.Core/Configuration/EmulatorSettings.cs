@@ -45,6 +45,73 @@ public sealed class AdminSettings
 
     public bool IsAdmin(string? account)
         => AllAccountsAreAdmins || (!string.IsNullOrEmpty(account) && Accounts.Any(a => string.Equals(a?.Trim(), account, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>GM rights of a session: an Admin account, or, with local cheats on, a player (not a bot) connected from this
+    /// machine.</summary>
+    public bool IsAdmin(string? account, bool localPlayer) => IsAdmin(account) || (localPlayer && LocalCheatsOn);
+
+    /// <summary>Local cheats (docs/gm-commands.md "Local game"): GM commands for the players connected from this machine
+    /// (loopback), whatever their account. Set by the command line only (--local-cheats), never by the config file, so a
+    /// server other people join is not switched on by accident; the client never sends it.</summary>
+    [JsonIgnore]
+    public bool LocalCheats { get; set; }
+
+    /// <summary>A JSON file whose top-level "EnableCheats" switches local cheats on and off while the server runs (the OpenVCO
+    /// client's openvco.json: Options, GAME FUNCTIONS, "Enable cheats (local game only)"); --local-cheats-file. Read again when
+    /// it changes; missing or unreadable = off.</summary>
+    [JsonIgnore]
+    public string? LocalCheatsFile { get; set; }
+
+    /// <summary>Whether local cheats are on now (<see cref="LocalCheats"/> or the switch in <see cref="LocalCheatsFile"/>).</summary>
+    [JsonIgnore]
+    public bool LocalCheatsOn => LocalCheats || ReadCheatSwitch();
+
+    private readonly object _switchGate = new();
+    private string? _switchPath;
+    private DateTime _switchStamp;
+    private long _switchLength = -1;
+    private bool _switchValue;
+
+    private bool ReadCheatSwitch()
+    {
+        string? path = LocalCheatsFile;
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        lock (_switchGate)
+        {
+            try
+            {
+                var info = new FileInfo(path);
+                if (!info.Exists) return _switchValue = false;
+                if (path == _switchPath && info.LastWriteTimeUtc == _switchStamp && info.Length == _switchLength) return _switchValue;
+                _switchPath = path;
+                _switchStamp = info.LastWriteTimeUtc;
+                _switchLength = info.Length;
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+                _switchValue = document.RootElement.ValueKind == JsonValueKind.Object
+                    && document.RootElement.TryGetProperty("EnableCheats", out JsonElement value) && value.ValueKind == JsonValueKind.True;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+            {
+                // half-written by the client: read it again on the next command
+                _switchLength = -1;
+                _switchValue = false;
+            }
+            return _switchValue;
+        }
+    }
+
+    /// <summary>The start-up line about who may use GM commands.</summary>
+    public string Describe()
+    {
+        string accounts = AllAccountsAreAdmins ? "every account (Admin.AllAccountsAreAdmins)"
+            : Accounts.Count > 0 ? string.Join(", ", Accounts)
+            : "no account (Admin.Accounts is empty)";
+        string local = LocalCheats ? "; local cheats on: players on this machine (--local-cheats)"
+            : !string.IsNullOrWhiteSpace(LocalCheatsFile) ? $"; local cheats {(LocalCheatsOn ? "on" : "off")} for players on this machine, following EnableCheats in {LocalCheatsFile}"
+            : "";
+        return "GM commands: " + accounts + local;
+    }
 }
 
 public sealed class WorldSettings
