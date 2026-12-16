@@ -879,5 +879,7 @@
   { "Name": "StallPlayerScene", "Type": "U32" },
   { "Name": "CharModel", "Type": "String" },
   { "Name": "WorkExp", "Type": "U32" },
-  { "Name": "WorkExpMax", "Type": "U32" }
+  { "Name": "WorkExpMax", "Type": "U32" },
+  { "Name": "OwnerId", "Type": "U32" },
+  { "Name": "PartnerId", "Type": "U32" }
 ]

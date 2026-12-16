@@ -447,17 +447,17 @@ public sealed partial class ClientSession
         if (definition == null || Mover == null) return;
         if (!definition.Active)
         {
-            SystemMessage("That special skill is passive: it works without being used.");
+            StuntRefusal("That special skill is passive: it works without being used.");
             return;
         }
         if (!StuntSceneAllows(definition))
         {
-            SystemMessage(StuntSceneRefusal(definition));
+            StuntRefusal(StuntSceneRefusal(definition));
             return;
         }
         if (definition.FightSkill.Length > 0 && FightingSkill() != definition.FightSkill)
         {
-            SystemMessage("You are not holding the weapon that special skill needs.");
+            StuntRefusal($"You are not holding the weapon that special skill needs ({Context.Data.NameOf(definition.FightSkill)}).");
             return;
         }
         if (!StuntEquipmentFitted(definition))
@@ -803,6 +803,20 @@ public sealed partial class ClientSession
         if (list.Count > 0) Send(TablePackets.Rows(table, list), $"({table.Name})");
     }
 
+    private string _lastRefusal = "";
+    private DateTime _lastRefusalAt;
+
+    /// <summary>A special skill refused: said once, not again for the same reason within 3 s (a held F key or repeated
+    /// clicks repeated the weapon refusal line after line; Soldier96 rc6 SKILL-01).</summary>
+    private void StuntRefusal(string text)
+    {
+        DateTime now = DateTime.UtcNow;
+        if (text == _lastRefusal && now - _lastRefusalAt < TimeSpan.FromSeconds(3)) return;
+        _lastRefusal = text;
+        _lastRefusalAt = now;
+        SystemMessage(text);
+    }
+
     /// <summary>
     /// The weapon skill the hand in use trains and fights with: the worn weapon's kind; a gathering tool held in the weapon
     /// hand (pickaxe, felling axe, hoe) swings as an axe and trains Axe-playing (IGG/52pk: tools "can be used as weapons and
@@ -855,6 +869,11 @@ public sealed partial class ClientSession
                 : $" {key} - 0 0";
         }
         Send(ChatPackets.Script(0, "laSkill" + learn), "(tutor skills)");
+        // What each lesson builds on, so the window can say why Learn is refused before asking (Soldier96 rc6 SKILL-04):
+        // "<skill> <required skill or * for any battle skill> <level>" for the lessons not learned yet that have one.
+        string needs = string.Concat(Lessons.Where(lesson => SkillLevel(lesson.Key) <= 0 && (lesson.AnyBattleSkill || lesson.Requires.Length > 0))
+            .Select(lesson => $" {lesson.Key} {(lesson.AnyBattleSkill ? "*" : lesson.Requires)} {lesson.RequiredLevel}"));
+        Send(ChatPackets.Script(0, "laSkillNeed" + needs), "(tutor lesson requirements)");
         Send(ChatPackets.Script(0, "laAdvSkill" + promote), "(tutor promotions)");
         for (int i = 0; i < unique.Count; i++) Send(ChatPackets.Script(0, (i == 0 ? "laUSkill" : "laUSkill+") + unique[i]), "(tutor special skills)");
         Send(ChatPackets.Script(0, "laTitle" + titles), "(tutor titles)");
@@ -948,7 +967,9 @@ public sealed partial class ClientSession
         }
         if (lesson.Requires.Length > 0 && SkillLevel(lesson.Requires) < lesson.RequiredLevel)
         {
-            SystemMessage($"You have not reached Level {lesson.RequiredLevel} in the skill this one builds on. Come and learn it when you meet the requirement.");
+            // name the skill it builds on: "Learn does nothing" was all the player saw (Soldier96 rc6 SKILL-04)
+            SystemMessage($"{Context.Data.NameOf(key)} builds on {Context.Data.NameOf(lesson.Requires)}: you have not reached Level {lesson.RequiredLevel} "
+                + $"in it (yours: {SkillLevel(lesson.Requires)}). Come and learn it when you meet the requirement.");
             return;
         }
         if (!Pay(lesson.Price)) return;

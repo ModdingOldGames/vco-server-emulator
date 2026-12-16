@@ -391,7 +391,8 @@ public sealed partial class ClientSession
         CloseShop();
         _browsing = owner;
         Send(ViewPackets.Create(ViewId.Booth, StallSlots), "(booth view)");
-        Send(ViewPackets.Properties(ViewId.Booth, new PropertyBag { ["RepairPrice"] = owner.StallRepairPrice }), "(booth repair price)");
+        // OwnerId: the stall owner's object id, so the window can close itself when the player walks away (UI-03)
+        Send(ViewPackets.Properties(ViewId.Booth, new PropertyBag { ["RepairPrice"] = owner.StallRepairPrice, ["OwnerId"] = owner.ObjectId }), "(booth repair price)");
         foreach ((int slot, StallEntry entry) in owner._stall.OrderBy(pair => pair.Key))
             Send(ViewPackets.AddItem(ViewId.Booth, slot, StallProperties(entry, slot, owner.StallCopy(slot))), "(booth item)");
         Log.Debug(Tag, $"{Name} looks at the stall of {owner.Name}");
