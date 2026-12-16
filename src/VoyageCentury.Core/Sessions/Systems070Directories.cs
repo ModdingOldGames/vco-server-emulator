@@ -344,10 +344,12 @@ public sealed class Systems070Directory
                 online.Send(Protocol.Packets.ChatPackets.Script(0, "HaveRecvItem"), "(parcel waiting)");
                 online.SystemMessage($"Auction house: your {_context.Data.NameOf(lot.Item)} did not sell and comes back by parcel.", SystemMessageKind.System);
             }
-            Log.Info("Systems070", $"auction lot {lot.Id} of {lot.Seller} expired");
+            // one line per lot only at Debug: a long downtime expires thousands of bot lots at startup
+            Log.Debug("Systems070", $"auction lot {lot.Id} of {lot.Seller} expired");
         }
         if (expired.Count > 0)
         {
+            Log.Info("Systems070", $"auction: {expired.Count} unsold lot(s) expired and went back to their sellers by parcel");
             Save();
             _context.Accounts.Save();
         }
