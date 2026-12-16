@@ -117,7 +117,7 @@ public sealed partial class ClientSession
             case InstanceInfoOption:
                 reply = string.Join(" ", InstanceDirectory.Of(Context).Data.Instances.Select(i =>
                     $"{i.Name}: {(i.Skill.Length > 0 ? "Bare-handed Fighting" : "profession")} level {i.MinLevel}{(i.MaxLevel > 0 ? "-" + i.MaxLevel : "+")}"
-                    + (i.EntryItem.Length > 0 ? $", {Context.Data.NameOf(i.EntryItem)}" : "") + (i.TeamMax > 0 ? $", up to {i.TeamMax} players" : "") + "."));
+                    + (i.EntryItem.Length > 0 ? $", {Context.Data.NameOf(i.EntryItem)}" : "") + (i.TeamRequired ? ", a team" : "") + (i.TeamMax > 0 ? $", up to {i.TeamMax} players" : "") + "."));
                 break;
             case InstanceResetOption:
                 reply = InstanceDirectory.Of(Context).Reset(this);
