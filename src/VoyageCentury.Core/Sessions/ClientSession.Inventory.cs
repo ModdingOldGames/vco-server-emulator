@@ -811,10 +811,51 @@ public sealed partial class ClientSession
         return true;
     }
 
+    /// <summary>Whether the Shortcut table the client holds is the sea bar (set when it is sent).</summary>
+    private bool _seaShortcutsShown;
+
+    /// <summary>
+    /// The shortcut bar the client shows, which AddShortcut / RemoveShortcut (row numbers of the client's table) act on:
+    /// the land bar, or the sea bar (CharacterRecord.SeaShortcuts) once the table was sent at sea.
+    /// </summary>
+    public Dictionary<int, ShortcutEntry> ShownShortcuts => _seaShortcutsShown ? SeaShortcuts() : Character.Shortcuts;
+
+    /// <summary>The sea bar; the first time at sea it is split off the single bar of older saves: special skills that work
+    /// only on land stay on the land bar, those that work only at sea move to the sea bar, everything else is on both.</summary>
+    private Dictionary<int, ShortcutEntry> SeaShortcuts()
+    {
+        if (Character.SeaShortcuts != null) return Character.SeaShortcuts;
+        var sea = new Dictionary<int, ShortcutEntry>();
+        foreach ((int slot, ShortcutEntry entry) in Character.Shortcuts.ToList())
+        {
+            int grid = CommandGrid(entry.Name);
+            if (grid == GridAtSea) Character.Shortcuts.Remove(slot);
+            if (grid != GridOnLand) sea[slot] = new ShortcutEntry { Kind = entry.Kind, Name = entry.Name };
+        }
+        Character.SeaShortcuts = sea;
+        return sea;
+    }
+
+    /// <summary>A special skill that works without being used (no command grid: UniqueSkillCatalog / WorkStuntCatalog
+    /// passives): the Command window hides it and the shortcut bar refuses it.</summary>
+    public static bool IsPassiveStunt(string key)
+        => (UniqueSkillCatalog.Any(definition => definition.Key == key) || WorkStuntCatalog.Find(key) != null) && CommandGrid(key) == GridHidden;
+
+    /// <summary>Drops passive special skills put on either bar before the bar refused them.</summary>
+    private void DropPassiveShortcuts()
+    {
+        foreach (Dictionary<int, ShortcutEntry>? bar in new[] { Character.Shortcuts, Character.SeaShortcuts })
+        {
+            if (bar == null) continue;
+            foreach (int slot in bar.Where(pair => IsPassiveStunt(pair.Value.Name)).Select(pair => pair.Key).ToList()) bar.Remove(slot);
+        }
+    }
+
     public void SendShortcuts(bool clear = true)
     {
         if (clear) Send(TablePackets.Clear(GameTables.Shortcut), "(clear shortcuts)");
-        List<object[]> rows = Character.Shortcuts
+        _seaShortcutsShown = AtSea;
+        List<object[]> rows = ShownShortcuts
             .OrderBy(pair => pair.Key)
             .Select(pair => new object[] { pair.Key, pair.Value.Kind, pair.Value.Name })
             .ToList();

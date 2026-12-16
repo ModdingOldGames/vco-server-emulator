@@ -173,6 +173,7 @@ public sealed partial class ClientSession
         RefreshSelectionFunctions();
         PublishPartyStatus();
         TickPartySupport();
+        TickWalkAway();
     }
 
     public bool ChatAllowed(string channel, ref string text)

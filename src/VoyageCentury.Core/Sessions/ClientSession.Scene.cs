@@ -49,6 +49,7 @@ public sealed partial class ClientSession
             Log.Info(Tag, $"Appearance of '{character.Name}' made consistent: role {character.Role}, face {character.Face}, body {character.Body}");
         foreach (ShortcutEntry shortcut in character.Shortcuts.Values.Where(entry => entry.Kind == 1 && entry.Name.StartsWith("NEW_", StringComparison.Ordinal)))
             shortcut.Kind = ViewId.BagItems;
+        DropPassiveShortcuts();
         if (character.Money < 0) character.Money = WorldSettings.StartMoney;
         if (character.Skills.Count == 0)
         {
@@ -293,6 +294,8 @@ public sealed partial class ClientSession
             SendMail();
             SendRecipes();
         }
+        // the land and sea bars swap as the player sails off or comes ashore (CharacterRecord.SeaShortcuts)
+        else if (AtSea != _seaShortcutsShown) SendShortcuts();
 
         Context.World.Add(this);
         foreach (ClientSession other in Others())

@@ -128,18 +128,27 @@ public sealed class ShortcutCommands : ITextCommand
             case "HandToShortcut" when words.Length == 2 && int.TryParse(words[1], out int slot):
                 if (session.Hand != null)
                 {
-                    session.Character.Shortcuts[slot] = new ShortcutEntry { Kind = ViewId.BagItems, Name = session.Hand.Name };
+                    session.ShownShortcuts[slot] = new ShortcutEntry { Kind = ViewId.BagItems, Name = session.Hand.Name };
                     session.SetHand(null);
                     session.SendShortcuts();
                 }
                 return true;
             case "AddShortcut" when words.Length >= 4 && int.TryParse(words[1], out int slot) && int.TryParse(words[2], out int kind):
-                session.Character.Shortcuts[slot] = new ShortcutEntry { Kind = kind, Name = string.Join(' ', words.Skip(3)) };
+            {
+                string name = string.Join(' ', words.Skip(3));
+                // a passive special skill works without being used: it has no place on the bar (Soldier96 rc6 SKILL-02)
+                if (ClientSession.IsPassiveStunt(name))
+                {
+                    session.SystemMessage("That special skill is passive: it works without being used, so it cannot go on the shortcut bar.");
+                    return true;
+                }
+                session.ShownShortcuts[slot] = new ShortcutEntry { Kind = kind, Name = name };
                 session.SendShortcuts();
                 return true;
+            }
             case "RemoveShortcut" when words.Length == 2 && int.TryParse(words[1], out int row):
-                List<int> keys = session.Character.Shortcuts.Keys.Order().ToList();
-                if (row >= 0 && row < keys.Count) session.Character.Shortcuts.Remove(keys[row]);
+                List<int> keys = session.ShownShortcuts.Keys.Order().ToList();
+                if (row >= 0 && row < keys.Count) session.ShownShortcuts.Remove(keys[row]);
                 session.SendShortcuts();
                 return true;
             default:

@@ -291,6 +291,8 @@ public sealed partial class ClientSession
         {
             ["IsReady"] = partner._tradeReady ? 1 : 0,
             ["Money"] = partner._tradeMoney,
+            // the partner's object id: the trade window closes itself when the two walk apart (UI-03)
+            ["PartnerId"] = partner.ObjectId,
         }), "(trade state theirs)");
     }
 
@@ -438,14 +440,32 @@ public sealed partial class ClientSession
         return slots.Values.Any(item => item.Name == name) || FreeSlot(slots, ViewId.BagSlots) != 0;
     }
 
-    private bool WithinTradeRange(ClientSession other)
+    private bool WithinTradeRange(ClientSession other) => Within(other, TradeRange);
+
+    private bool Within(ClientSession other, float range)
     {
         if (Mover == null || other.Mover == null) return false;
         (float x, float z) = Mover.Now();
         (float otherX, float otherZ) = other.Mover.Now();
         float dx = x - otherX;
         float dz = z - otherZ;
-        return dx * dx + dz * dz <= TradeRange * TradeRange;
+        return dx * dx + dz * dz <= range * range;
+    }
+
+    /// <summary>
+    /// How far a player may walk from another player's stall they browse, or from their trade partner, before the window
+    /// closes: 30 units, the reach at which the client closes an NPC's windows (NpcDialogPanel.InRange) [estimate: the 0.70
+    /// server's range is not known; Soldier96 rc6 UI-03: the stall window stayed open across the city].
+    /// </summary>
+    public const float WalkAwayRange = 30f;
+
+    /// <summary>Once a second: a browsed stall closes and a trade is cancelled when the two players are apart.</summary>
+    private void TickWalkAway()
+    {
+        if (_browsing is { } owner && (!owner.InWorld || owner.Scene != Scene || owner.Copy != Copy || !Within(owner, WalkAwayRange)))
+            CloseBooth();
+        if (_tradePartner is { } partner && (!partner.InWorld || partner.Scene != Scene || partner.Copy != Copy || !Within(partner, WalkAwayRange)))
+            CancelTrade("The trade was cancelled: you are too far apart.");
     }
 
     private int FreeTradeSlot()
