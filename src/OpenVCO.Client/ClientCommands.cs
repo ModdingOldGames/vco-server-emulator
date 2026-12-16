@@ -126,6 +126,9 @@ namespace OpenVCO.Client
 
         public static void RepairShip(this GameClient c) => c.Command("RepairShip");
 
+        /// <summary>A stack between the bag (views 1..3; 0 = wherever it belongs) and the ship's Equip / Article pages (6 / 7).</summary>
+        public static void MoveShipItem(this GameClient c, int fromView, int index, int toView) => c.Command("MoveShipItem " + I(fromView) + " " + I(index) + " " + I(toView));
+
         public static void RenameShip(this GameClient c, string name) => c.Command("RenameShip " + name);
 
         public static void BuyShip(this GameClient c, int index, bool flagship, string name) => c.Command("BuyShip " + I(index) + (flagship ? " 1 " : " 0 ") + name);

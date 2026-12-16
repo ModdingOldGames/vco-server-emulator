@@ -82,7 +82,7 @@ public sealed partial class ClientSession
     private Dictionary<int, ItemStack>? OwnSlots(int view) => view switch
     {
         ViewId.BagItems => Items,
-        ViewId.BagEquip or ViewId.BagArticle or ViewId.ShipArticle or ViewId.Cargo => Bags[view],
+        ViewId.BagEquip or ViewId.BagArticle or ViewId.ShipEquip or ViewId.ShipArticle or ViewId.Cargo => Bags[view],
         _ => null,
     };
 
@@ -318,7 +318,7 @@ public sealed partial class ClientSession
 
     /// <summary>Bag tabs whose articles count as carried (worn gear does not): the item tab, the equipment and article tabs
     /// (where gear from rewards, loot, mail and shops goes, see ReceiveGear) and the cabin.</summary>
-    private static readonly int[] CarriedViews = [ViewId.BagItems, ViewId.BagEquip, ViewId.BagArticle, ViewId.ShipArticle, ViewId.Cargo];
+    private static readonly int[] CarriedViews = [ViewId.BagItems, ViewId.BagEquip, ViewId.BagArticle, ViewId.ShipEquip, ViewId.ShipArticle, ViewId.Cargo];
 
     // Called before any inventory packets are sent. Old saves and the original starter
     // list put provisions beside potions. Move the actual stack, preserving its quantity.
@@ -665,7 +665,13 @@ public sealed partial class ClientSession
 
     private int RoomFor(string name)
     {
-        if (name == ProvisionItem) return HasRoomFor(name) ? MostAtOnce : 0;
+        // provisions are loaded aboard: they count toward the ship's load like the cargo (Soldier96 rc6 SHIP-04)
+        if (name == ProvisionItem)
+        {
+            if (!HasRoomFor(name)) return 0;
+            float each = ItemCatalog.Weight(name);
+            return each <= 0 ? MostAtOnce : (int)Math.Clamp((ShipLoadMax - ShipLoad) / each, 0, MostAtOnce);
+        }
         if (TradeGoods(name))
         {
             if (!Cargo.Values.Any(stack => stack.Name == name) && FreeSlot(Cargo, ViewId.CargoSlots) == 0) return 0;
@@ -892,7 +898,7 @@ public sealed partial class ClientSession
             foreach (ItemStack item in Context.Data.Items.StarterEquipment)
                 Character.Bags[ViewId.BagEquip][Character.Bags[ViewId.BagEquip].Count + 1] = item.Clone();
         }
-        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipArticle, ViewId.Cargo })
+        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipEquip, ViewId.ShipArticle, ViewId.Cargo })
             Character.Bags.TryAdd(view, []);
         StowProvisions(Character);
         CompactBags();
@@ -907,7 +913,8 @@ public sealed partial class ClientSession
     {
         foreach ((int view, Dictionary<int, ItemStack> slots) in Bags.OrderBy(pair => pair.Key))
         {
-            int capacity = view == ViewId.Equipped ? ViewId.EquippedSlots : view == ViewId.Cargo ? ViewId.CargoSlots : ViewId.BagSlots;
+            int capacity = view == ViewId.Equipped ? ViewId.EquippedSlots : view == ViewId.Cargo ? ViewId.CargoSlots
+                : view == ViewId.ShipEquip ? ViewId.ShipEquipSlots : ViewId.BagSlots;
             Send(ViewPackets.Create(view, capacity), $"(view {view})");
             foreach ((int slot, ItemStack item) in slots.OrderBy(pair => pair.Key))
                 Send(ViewPackets.AddItem(view, slot, ItemProperties(item, slot)), $"(view {view} item {item.Name})");
