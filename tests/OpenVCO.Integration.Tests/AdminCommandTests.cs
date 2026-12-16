@@ -8,6 +8,7 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>GM / QA slash commands only for Admin accounts (docs/gm-commands.md); player commands stay open.</summary>
+[Collection("gm rights")]
 public sealed class AdminCommandTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);

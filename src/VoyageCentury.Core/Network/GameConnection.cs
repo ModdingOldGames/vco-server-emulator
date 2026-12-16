@@ -18,10 +18,18 @@ public sealed class GameConnection : IAsyncDisposable
         _stream = client.GetStream();
         Port = port;
         var remote = (IPEndPoint)client.Client.RemoteEndPoint!;
+        RemoteAddress = remote.Address;
         Tag = $"[{port} {remote.Address}:{remote.Port}]";
     }
 
     public int Port { get; }
+
+    /// <summary>The peer's address (loopback for a client on this machine).</summary>
+    public IPAddress RemoteAddress { get; }
+
+    /// <summary>Whether an address is this machine's loopback (127.x, ::1, or 127.x mapped into IPv6).</summary>
+    public static bool IsLocal(IPAddress? address)
+        => address != null && IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
 
     public string Tag { get; }
 

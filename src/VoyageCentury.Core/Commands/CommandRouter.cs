@@ -56,7 +56,8 @@ public sealed class CommandRouter
     /// <summary>Whether a slash command needs GM rights.</summary>
     public static bool IsGmSlashCommand(string word) => !PlayerSlashCommands.Contains(word);
 
-    public static bool IsAdmin(ClientSession session) => session.Context.Settings.Admin.IsAdmin(session.Account);
+    public static bool IsAdmin(ClientSession session)
+        => session.Context.Settings.Admin.IsAdmin(session.Account, localPlayer: !session.IsBot && session.FromThisMachine);
 
     private readonly Dictionary<string, ITextCommand> _commands = [];
     private readonly SlashCommands _slash = new();

@@ -42,7 +42,10 @@ next to it. Accounts and logs are written next to the exe. Run it with `--client
 `VoyageCentury.Server.exe` (`Server\` next to the script, else beside it) in its console on 127.0.0.1 ports 3000/3001 with
 `--population 200 --full-bots 20 --bots 0` (playerbots: config; `-Population`, `-FullBots`, `-PlayerBots`, `-ClientPath`
 override). Client install: `-ClientPath`, else `ClientPath` of the player's openvco.json
-(`%USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client`), else the config. It refuses to start a second copy
+(next to the player in an installed game, else `%USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client`), else
+the config. The same openvco.json is passed as `--local-cheats-file`: its `EnableCheats` (the client's "Enable cheats
+(local game only)") gives the players on this computer the GM commands while it is on (docs/gm-commands.md). It
+refuses to start a second copy
 when 3000 is taken. "Ready" comes within seconds; the population warms up behind it (docs/bots.md). Stop: Ctrl+C, `quit`,
 closing the window (SIGHUP/SIGTERM handlers wait up to 4.5 s for the save) or `Stop-Server.cmd`, which sets the named
 event `OpenVCO.Server.Stop.<list port>` the server waits on (clean stop with saves, then waits for the exit).
