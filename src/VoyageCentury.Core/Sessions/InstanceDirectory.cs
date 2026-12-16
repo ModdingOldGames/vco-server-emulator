@@ -117,6 +117,8 @@ public sealed class InstanceDirectory
                 return Refuse(session, $"The {definition.Name} needs {what} level {definition.MinLevel} (you have {level}).");
             if (definition.MaxLevel > 0 && level > definition.MaxLevel)
                 return Refuse(session, $"The {definition.Name} is for {what} levels up to {definition.MaxLevel}.");
+            if (definition.TeamRequired && (session.Team is not { } party1 || party1.Members.Count < 2))
+                return Refuse(session, $"The {definition.Name} can only be entered by a team. Make a team first.");
             if (definition.TeamMax > 0 && session.Team is { } team && team.Members.Count > definition.TeamMax)
                 return Refuse(session, $"At most {definition.TeamMax} players may enter the {definition.Name} together.");
         }

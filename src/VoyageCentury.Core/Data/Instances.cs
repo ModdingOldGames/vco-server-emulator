@@ -27,6 +27,9 @@ public sealed class InstanceDefinition
     public bool ConsumeEntryItem { get; set; }
     /// <summary>Largest team allowed in (0 = any).</summary>
     public int TeamMax { get; set; }
+    /// <summary>Only a team (two or more, playerbots count) may enter from outside: the 0.70 Ebook's "Entry requirements: ...,
+    /// team state" (ebooktask.ini EB040701-EB040706).</summary>
+    public bool TeamRequired { get; set; }
     /// <summary>A copy closes this many minutes after it was opened (everyone inside is put out at &lt;see cref="Entry"/&gt;).</summary>
     public int LifetimeMinutes { get; set; } = 120;
     /// <summary>A copy nobody is in closes (resets) after this many minutes.</summary>
