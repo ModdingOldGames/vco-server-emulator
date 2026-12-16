@@ -130,13 +130,27 @@ public sealed class GameEventCatalog
                         => monsters.Values.Where(m => m.Scene == scene).All(m => (m.X - px) * (m.X - px) + (m.Z - pz) * (m.Z - pz) >= 2.25f), 30f) is { } open)
                     (x, y, z) = (open.X, open.Y, open.Z);
                 int id = nextMonster++;
-                int level = Math.Max(1, monster.Level);
-                monsters[id] = new MonsterDefinition
-                {
-                    Id = id, Scene = scene, Model = monster.Model, Name = monster.Name, Level = level, Hp = 60 * level, Attack = 2 * level, Defence = level / 2,
-                    Aggressive = false, Flees = true, Gold = 100 * level, GoldMax = 150 * level, SummonedBy = "event:" + definition.Key,
-                    X = x, Y = y, Z = z,
-                };
+                // An event creature fights as the 0.70 creature of its model does (the Christmas elk wears the Reindeer,
+                // 3300026: Lv 10, 35 HP, attack 10, passive; sec1_land_monsters #8). The old [server] Lv 30-40 elks (attack 80)
+                // knocked out a level 7 player in Athens Suburb (Soldier96, EVENT-02). An explicit Level keeps the formula.
+                MonsterDefinition? kind = monster.Level > 0 ? null : monsters.Values
+                    .Where(m => m.Model == monster.Model && m.SummonedBy.Length == 0 && m.Boss.Length == 0 && m.Level > 0)
+                    .OrderBy(m => m.Level).ThenBy(m => m.Id).FirstOrDefault();
+                int level = kind?.Level ?? Math.Max(1, monster.Level > 0 ? monster.Level : 10);
+                monsters[id] = kind != null
+                    ? new MonsterDefinition
+                    {
+                        Id = id, Scene = scene, Model = monster.Model, Name = monster.Name, Level = level, Hp = kind.Hp, Attack = kind.Attack,
+                        Defence = kind.Defence, Hit = kind.Hit, Dodge = kind.Dodge, KillExp = kind.KillExp, PoisonLevel = kind.PoisonLevel,
+                        Aggressive = false, Flees = true, Gold = kind.Gold, GoldMax = kind.GoldMax, SummonedBy = "event:" + definition.Key,
+                        X = x, Y = y, Z = z,
+                    }
+                    : new MonsterDefinition
+                    {
+                        Id = id, Scene = scene, Model = monster.Model, Name = monster.Name, Level = level, Hp = 60 * level, Attack = 2 * level, Defence = level / 2,
+                        Aggressive = false, Flees = true, Gold = 100 * level, GoldMax = 150 * level, SummonedBy = "event:" + definition.Key,
+                        X = x, Y = y, Z = z,
+                    };
                 monster.Id = id;
                 MonsterIds[id] = (definition, monster);
                 monsterCount++;
@@ -274,7 +288,8 @@ public sealed class EventMonster
     public string Key { get; set; } = "";
     public string Name { get; set; } = "";
     public string Place { get; set; } = "";
-    public int Level { get; set; } = 30;
+    /// <summary>0: the level and stats of the 0.70 creature wearing the same model (GameEvents.Load).</summary>
+    public int Level { get; set; }
     public int Model { get; set; } = 3300026;
     public int Id { get; set; }
 }
