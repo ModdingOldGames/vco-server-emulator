@@ -52,16 +52,21 @@ public sealed class CharacterSexTests
     [Client070InstallFact]
     public void Both_rigs_distinguish_the_shop_cutlass_from_the_starter()
     {
-        // 0.70 visual match (inferred): prop 210001 has a short crossguard, 210002 a knuckle bow.
+        // The Cutlass is 短剑 ("short sword") in Chinese VC; the 0.70 weapon inis label exactly two models so: 4000039, the
+        // broad short sword of the Old tier, and 4000041, the curved one. 4000040 (a thin rapier with a knuckle bow,
+        // "分模型") made the cutlasses look like rapiers (Soldier96, ART-02).
         foreach (int face in new[] { 3101001, 3101002 })
         {
             var character = new CharacterRecord { Face = face, Body = face + 300000 };
-            Equip(character, "IDName00000342"); // Old Cutlass
-            Assert.Equal(4000039, WornLook.Of(character).RightHand);
+            foreach (string key in new[] { "IDName00000342", "ZZB005085" }) // Old Cutlass, Novice Cutlass (Old)
+            {
+                Equip(character, key);
+                Assert.Equal(4000039, WornLook.Of(character).RightHand);
+            }
             foreach (string key in new[] { "IDName00000347", "IDName00000344", "IDName00000345", "IDName00000346" })
             {
                 Equip(character, key);
-                Assert.Equal(4000040, WornLook.Of(character).RightHand);
+                Assert.Equal(4000041, WornLook.Of(character).RightHand);
             }
         }
     }

@@ -314,11 +314,12 @@ public sealed partial class ClientSession
     /// Guns come in two 0.70 stances (resource/ini/ActGroup.ini, animation/mainman.ani; MouseShape.ini gives both the
     /// pistol cursor): set 5 is the pistol in the right hand (mainman.ani attack5_1 fires it one-handed with the arm out,
     /// mainwoman.ani attack5_1 aims it with both hands; muzzle event "t, 19, s_weapon"), set 6 shoulders it with the left
-    /// hand forward on the barrel (attack6_1). Every 0.70 gun model is a short pistol (object/4000160, 40013x0: 0.3-0.8
-    /// long) except object/4001350, a 1.33 long musket, which takes the shouldered stance [estimate: model length; the
-    /// original server tables are not available].
+    /// hand forward on the barrel (attack6_1). The 0.70 gun models are short pistols (object/4000160, 40013x0: 0.3-0.8
+    /// long) except the long muskets object/4001350 (1.33) and object/4000161 / 4000191 (1.21 / 1.34, labelled 长火枪
+    /// "long gun" in their 0.70 weapon ini, worn by the Long-barrel Gun family), which take the shouldered stance
+    /// [estimate: model length; the original server tables are not available].
     /// </summary>
-    public static readonly IReadOnlySet<int> LongGunModels = new HashSet<int> { 4001350 };
+    public static readonly IReadOnlySet<int> LongGunModels = new HashSet<int> { 4001350, 4000161, 4000191 };
 
     /// <summary>A worn gun whose model is a long gun (<see cref="LongGunModels"/>).</summary>
     public bool WornLongGun()
