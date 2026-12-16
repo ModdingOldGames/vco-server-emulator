@@ -198,6 +198,9 @@ namespace OpenVCO.Protocol
         public const int BagItems = 3;
         public const int Equipped = 4;
         public const int Hand = 5;
+        /// <summary>The ship's own Equipment page (Ship Property "Equip" tab, 0.70 dlgShipGoods grid_Arms): gear stowed aboard.
+        /// [inference: the unused id between Hand and the ship's Article page; Soldier96 rc6 SHIP-02]</summary>
+        public const int ShipEquip = 6;
         public const int ShipArticle = 7; // ship supplies, independent of the six trade cargo slots
         public const int Cargo = 8;
         public const int Ship = 11;
@@ -217,6 +220,8 @@ namespace OpenVCO.Protocol
         public const int EquippedSlots = 8;
         public const int ShopSlots = 18;
         public const int CargoSlots = 6;
+        /// <summary>The ship's Equipment page: the 9 x 4 page of 0.70 dlgShipGoods grid_Arms.</summary>
+        public const int ShipEquipSlots = 36;
     }
 
     /// <summary>High-seas display speed and movement use different scales. The coordinate rate was measured from the

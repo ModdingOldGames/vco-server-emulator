@@ -152,6 +152,12 @@ public sealed partial class ClientSession
             if (reason.Length > 0) SystemMessage(reason, SystemMessageKind.Prompt);
             return true;
         }
+        // world map: sail after the other captain; the attack begins (and counts) offshore once close (ClientSession.OceanPursuit)
+        if (OnOcean)
+        {
+            if (OceanPursuitPlayer != target) PursuePlayer(target);
+            return true;
+        }
         if (DuelPartner != target && !AtWarWith(target) && !arena) OnAttackInitiated(target);
         if (AtSea) FirePlayerBroadside(target);
         else StartPlayerAutoAttack(target);

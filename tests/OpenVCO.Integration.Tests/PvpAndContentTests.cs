@@ -186,6 +186,13 @@ public sealed class PvpAndContentTests
         Assert.True(OnServer(_ => Session("Itseahunter").AtSea), "the open ocean is not sailed as sea");
         await TeleportAsync(hunter, 100f, 100f);
         await TeleportAsync(prey, 130f, 100f);
+        // Soldier96 rc6 SEA-01: on the world map the attack sails after the other captain; the broadsides are fired offshore
+        Entity? mark = null;
+        Assert.True(await hunter.PumpUntilAsync(() => (mark = hunter.World.Entities.Values.FirstOrDefault(e => e.Kind is ObjectKind.SeaPlayer or ObjectKind.OceanPlayer)) != null, Wait), "no player ship on the map");
+        hunter.Interact(mark!.Id);
+        Assert.True(await hunter.PumpUntilAsync(() => hunter.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(30)), "the pursuit never caught the prey");
+        Assert.True(await prey.PumpUntilAsync(() => prey.World.SceneId == hunter.World.SceneId, Wait), "the prey was not taken offshore");
+        await Pump(hunter, 500);
         DateTime deadline = DateTime.UtcNow.AddSeconds(40);
         while (DateTime.UtcNow < deadline && !Heard(prey, "attacks your ship"))
         {

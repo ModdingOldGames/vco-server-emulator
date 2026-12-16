@@ -169,6 +169,12 @@ public sealed class ShipRules
     /// <summary>Meals per game day (the remaining days shown are provisions / (cost x this)).</summary>
     public int SupplyTicksPerDay { get; set; } = 1;
     public int SailorsPerProvision { get; set; } = 10;
+    /// <summary>Days of the crew's rations (SupplyCost a day) needed aboard to leave port [Soldier96 rc6 SHIP-04: "a minimum is
+    /// required to leave port", tester's memory]. Two days: the threshold of the low-provisions warning (vc.woniu.com 2008,
+    /// research-070 woniu/rules_found.csv row 9). Not the 52pk 2010 "sailors x 6" (v6/rules_found.csv row 71): that later
+    /// Chinese rule would keep every 0.70 starter (30 provisions, 10 sailors, one provision a day) in port, and the 2007
+    /// English guide (row 41) has ships sailing on, at the slowest speed, with none left. 0 = no minimum.</summary>
+    public int MinProvisionDays { get; set; } = 2;
     public float PursuitSpeedFactor { get; set; } = 1.25f;
     public float FullSpeedFactor { get; set; } = 1.5f;
     public int BaseHitPercent { get; set; } = 60;

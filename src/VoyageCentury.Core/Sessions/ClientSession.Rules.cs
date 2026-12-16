@@ -74,7 +74,7 @@ public sealed partial class ClientSession
     public int ShipLoadMax => FleetLoadMax + 20 * UniqueSkillLevel("US_HALIEUTICS2");
 
     public int ShipLoad => Character.Items == null ? 0
-        : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + Bags.Where(pair => pair.Key is ViewId.ShipArticle or ViewId.Cargo)
+        : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + Bags.Where(pair => IsShipHold(pair.Key))
             .SelectMany(pair => pair.Value.Values).Sum(Weight));
 
     public void SetSp(int sp)
@@ -256,7 +256,7 @@ public sealed partial class ClientSession
     {
         if (Character.Items == null || Character.Bags == null) return;
         float carried = Items.Values.Where(item => !InHold(item)).Sum(Weight)
-            + Bags.Where(pair => pair.Key is not (ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values).Sum(Weight);
+            + Bags.Where(pair => !IsShipHold(pair.Key)).SelectMany(pair => pair.Value.Values).Sum(Weight);
         float most = Rule.Character.BaseLoad + Rule.Character.LoadPerPracticeStuntLevel * StuntLevels(LoadStunts) + WornSum("AddMaxLoad");
         if (Convert.ToSingle(Properties.GetValueOrDefault("Load", -1f)) != carried) SetProperty("Load", carried);
         if (Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", -1f)) != most) SetProperty("LoadMax", most);

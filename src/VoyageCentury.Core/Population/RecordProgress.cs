@@ -258,7 +258,7 @@ public sealed class RecordProgress
     /// <summary>Weight carried, as ClientSession.RefreshLoad counts it: the bag and every bag view but the ship's hold.</summary>
     public float Load(CharacterRecord record)
         => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(s => s.Name != ClientSession.ProvisionItem).Sum(Weight)
-           + (record.Bags?.Where(pair => pair.Key is not (ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values) ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
+           + (record.Bags?.Where(pair => pair.Key is not (ViewId.ShipEquip or ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values) ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
 
     /// <summary>Most a character carries and still runs (ClientSession.RefreshLoad): base load, the load stunts, worn AddMaxLoad.</summary>
     public float LoadMax(CharacterRecord record)

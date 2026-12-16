@@ -60,15 +60,23 @@ public sealed partial class ClientSession
 
     /// <summary>Moves an encounter on the high seas into the offshore scene of the nearest port ("it will turn into the scene
     /// in offing"); returns the port's name, or null when there is none to go to.</summary>
-    public string? EnterSeaBattle()
+    public string? EnterSeaBattle() => NearestOffshoreLink() is { } link ? EnterSeaBattle(link) : null;
+
+    /// <summary>The world-map link to the offshore scene nearest the ship (null: none, or not on the world map).</summary>
+    public SceneLink? NearestOffshoreLink()
     {
         if (Mover == null || !OnOcean) return null;
         (float x, float z) = Mover.Now();
-        SceneLink? link = Links.InScene(Scene)
+        return Links.InScene(Scene)
             .Where(l => l.TargetScene > 0 && l.TargetScene / 1000 != 1000 && l.TargetScene % 1000 == 3 && Context.Data.Scenes.IsSea(l.TargetScene))
             .OrderBy(l => l.DistanceTo(x, z))
             .FirstOrDefault();
-        if (link == null) return null;
+    }
+
+    /// <summary>Moves the battle to the offshore scene behind <paramref name="link"/>; returns the port's name.</summary>
+    public string? EnterSeaBattle(SceneLink link)
+    {
+        if (Mover == null || !OnOcean) return null;
         Log.Info(Tag, $"{Name}: encounter battle moves from scene {Scene} to scene {link.TargetScene}");
         GoTo(link.TargetScene, link.TargetX, link.TargetY, link.TargetZ);
         return SeaPlaceName(link.TargetScene);

@@ -347,7 +347,7 @@ public sealed class PlaythroughFixTests
 
     // 8. Provisions last days, not hours, and sailing without them is said, not silently refused.
     [ClientInstallFact]
-    public async Task Provisions_are_eaten_daily_and_sailing_without_them_is_announced()
+    public async Task Provisions_are_eaten_daily_and_sailing_without_them_is_refused()
     {
         using GameClient client = await JoinAsync("itpfsupply");
         await Pump(client);
@@ -367,8 +367,9 @@ public sealed class PlaythroughFixTests
             return s.ReadyToSail();
         }, client);
         await Pump(client);
-        Assert.True(ready, "sailing without provisions was refused");
-        Assert.True(Heard(client, "without provisions"), "no message about the missing provisions");
+        // Soldier96 rc6 SHIP-04: two days' rations are needed to leave port (at sea the ship still sails on, slowest, when they run out)
+        Assert.False(ready, "sailing without provisions was allowed");
+        Assert.True(Heard(client, "Not enough provisions to set sail"), "no message about the missing provisions");
     }
 
     // 9. BotDirector bots answer human players only, never a bot (they echoed each other: "Hello there! You said: ...").

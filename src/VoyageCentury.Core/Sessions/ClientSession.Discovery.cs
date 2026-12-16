@@ -230,7 +230,8 @@ public sealed partial class ClientSession
     private void Discover(DiscoveryDefinition spot)
     {
         string item = spot.Item.Length > 0 ? spot.Item : spot.Key;
-        string inventory = AtSea ? "Ship > Article" : "your bag";
+        // sea logbooks go to the bag's Article tab (GiveDiscoveryRecord); the ship's own Article page holds its supplies
+        string inventory = AtSea ? "your bag's Article tab" : "your bag";
         if (!GiveDiscoveryRecord(item))
         {
             SystemMessage($"You found {spot.Name}. Free a slot in {inventory} and try again to record it.", SystemMessageKind.Prompt);

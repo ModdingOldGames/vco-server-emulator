@@ -386,6 +386,10 @@ public sealed class SeaCombatData
     /// <summary>World-map NPC ships: aggro and wander radius in world-map units (the map is about 1/20 of a sea scene).</summary>
     public float OceanAggroRadius { get; set; } = 8f;
     public float OceanWanderRadius { get; set; } = 4f;
+    /// <summary>A world-map target clicked for attack is pursued while within this radius (world-map units) and for at most
+    /// OceanPursuitSeconds; the battle starts within OceanAggroRadius [estimate; Soldier96 rc6 SEA-01].</summary>
+    public float OceanPursuitRadius { get; set; } = 120f;
+    public int OceanPursuitSeconds { get; set; } = 180;
     /// <summary>A captain who escapes from a world-map ship's battle sees it back on the map after this long.</summary>
     public int OceanReturnSeconds { get; set; } = 60;
     /// <summary>Navy ships sent after wanted players (client names "Patrol Warship" IDName00005709).</summary>

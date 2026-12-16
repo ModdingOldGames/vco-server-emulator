@@ -42,15 +42,25 @@ public sealed partial class ClientSession
 
     public int SailorCost => ShipServiceFree ? 0 : Sea.Data.Rules.SailorPrice;
 
+    /// <summary>Provisions the ship needs aboard to leave port: MinProvisionDays of the crew's rations.</summary>
+    public int ProvisionsToSail => Math.Max(0, Sea.Data.Rules.MinProvisionDays) * SupplyCost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay);
+
     public bool ReadyToSail()
     {
         EnsureShipState();
         if (ShipHull > Sea.Data.Rules.SunkDurability)
         {
-            // Never a silent refusal: sailing without provisions is allowed, and said.
-            if (ProvisionsAboard <= 0)
-                SystemMessage("You set sail without provisions: your crew will go hungry. A Docker sells provisions.", SystemMessageKind.Prompt);
-            return true;
+            int need = ProvisionsToSail;
+            if (ProvisionsAboard >= need) return true;
+            // server bots keep sailing their routes: the docker tops them up
+            if (IsBot)
+            {
+                ReceiveIntoBag(ProvisionItem, Context.Data.PhotoOf(ProvisionItem), need - ProvisionsAboard, "(bot provisions)");
+                return true;
+            }
+            SystemMessage($"Not enough provisions to set sail: your {Character.Sailors + Character.SailorsWounded} sailors need at least {need} "
+                + $"provisions aboard (two days' rations), you have {ProvisionsAboard}. A Docker sells provisions.", SystemMessageKind.Prompt);
+            return false;
         }
         SystemMessage("Your ship is a wreck. You have to have it repaired at the shipyard before you can sail off.", SystemMessageKind.Prompt);
         return false;

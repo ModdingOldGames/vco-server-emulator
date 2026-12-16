@@ -157,6 +157,19 @@ public sealed class ShortcutCommands : ITextCommand
     }
 }
 
+/// <summary>MoveShipItem &lt;fromView&gt; &lt;index&gt; &lt;toView&gt;: an article between the bag (views 1..3, 0 = wherever it belongs) and
+/// the ship's Equip / Article pages (views 6 / 7) - the Ship Property window's drag and right-click (Soldier96 rc6 SHIP-03).</summary>
+public sealed class MoveShipItemCommand : ITextCommand
+{
+    public IEnumerable<string> Names => ["MoveShipItem"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        if (!Arguments.Numbers(words, 3, out int[] values)) return false;
+        return session.MoveShipItem(values[0], values[1], values[2]);
+    }
+}
+
 /// <summary>Cursor commands: HandTo a (wear the held article; i/A/I are not supported) and Chuck (drop the held article back).</summary>
 public sealed class HandToCommand : ITextCommand
 {

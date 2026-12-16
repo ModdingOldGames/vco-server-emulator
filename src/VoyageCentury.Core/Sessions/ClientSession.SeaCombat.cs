@@ -184,8 +184,10 @@ public sealed partial class ClientSession
             if (ship.Dead || ship.Gone) return true;
             // a drifter is broken up where it floats, not fought offshore (ClientSession.WorldPorts)
             if (OnWorldDrifterClicked(ship)) return true;
-            if (SeaDistance(mx, mz, ship.X, ship.Z) > Sea.Combat.OceanAggroRadius * 3f) SeaNotice($"The {ship.Definition.Name} is too far away to engage.");
-            else Sea.Engage(ship, this);
+            // Soldier96 rc6 SEA-01: sail after it first; the fight moves offshore once the ships are close (ClientSession.OceanPursuit)
+            if (!mayAttack) return true;
+            if (SeaDistance(mx, mz, ship.X, ship.Z) <= Sea.Combat.OceanAggroRadius) Sea.Engage(ship, this);
+            else if (OceanPursuitShip != objectId) PursueShip(ship);
             return true;
         }
         // Idempotent: the client's own auto fire clicks the target again and again. A click on the ship already under fire
@@ -245,7 +247,11 @@ public sealed partial class ClientSession
     public void StopSeaAutoFire() => _seaAutoFire = 0;
 
     /// <summary>A sailing order of the player's own: keep firing when a battery bears, but stop steering for him.</summary>
-    public void OnSeaSteered() => _seaAutoSteer = false;
+    public void OnSeaSteered()
+    {
+        _seaAutoSteer = false;
+        StopOceanPursuit();
+    }
 
     /// <summary>Called by the world's combat clock while a sea target is set.</summary>
     public void TickSeaAutoFire()
