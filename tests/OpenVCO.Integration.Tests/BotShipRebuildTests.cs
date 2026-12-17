@@ -141,8 +141,11 @@ public sealed class BotShipRebuildTests
         BotPopulation population = server.Population!;
         ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
         ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
+        // The gathering skills that make a ship's timber and metal (50e7b56) are learned already: an errand pays for its lessons
+        // before the rebuild and lessons are not held back for the ship (ActivitySimulator), so a trader without Mining spent
+        // 1,300 of its 2,500 silver on the lesson and was 100 short of the rebuild (c87ffa0 diagnosis).
         (PopulationBot bot, CharacterRecord record) = Captain(server, "trader", server.Context.Settings.World.ShipModel, 2500, "Athens",
-            ("SKILL_NAVIGATE", 1));
+            ("SKILL_NAVIGATE", 1), ("SKILL_MINING", 1), ("SKILL_LUMBER", 1));
         // nobody sells timber or metal at the auction house yet: 2,500 silver do not cover the yard's prices, the bot saves
         population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
         Assert.Equal(0, Locked(server, () => bot.ShipsRebuilt));
