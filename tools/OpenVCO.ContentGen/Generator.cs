@@ -116,6 +116,7 @@ public sealed partial class Generator
         KeepMonstersOnGround();
         BuildRecipeFamilies();
         BuildDrawings();
+        RetryCraftRecipes();
         if (Is070)
         {
             ApplyBboLiveShops070();

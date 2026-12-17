@@ -127,5 +127,6 @@ public sealed partial class Generator
             EnsureItem(drawing, 140802, price, "Drawing", 15, 1, $"drawing of {NameOf(baseKey)} ({baseKey}): paper icon [estimate], price 1.5x the base article [estimate]");
         }
         _notes.Add($"drawings: {matched} recipe(s) need one of {_drawingBases.Count} drawing(s); {open} craft recipe(s) without a drawing in the namelist");
+        if (Is070) ApplyDrawingSources070();
     }
 }

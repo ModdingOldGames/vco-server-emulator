@@ -135,6 +135,8 @@ public sealed partial class Generator
             Rules = _recipeRules,
             Families = _recipeFamilies,
             Drawings = _drawingBases,
+            DrawingSources = _drawingSources,
+            DrawingDrops = _drawingDrops,
             Recipes = _recipes.OrderBy(r => r.Category, StringComparer.Ordinal).ThenBy(r => r.SkillLevel).ThenBy(r => r.Name, StringComparer.Ordinal),
         });
         Json.Write(Out("resources.json"), new

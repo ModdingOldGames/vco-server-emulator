@@ -645,6 +645,9 @@ public sealed partial class ActivitySimulator
 
     private RecipeBook Book => RecipeBook.For(_context.Settings);
 
+    /// <summary>Chance a look for work turns up a drawing that only quests and pirates give (recipes.json DrawingSources) [estimate].</summary>
+    public const int FoundDrawingPercent = 3;
+
     /// <summary>The drawing is learned (or the recipe needs none).</summary>
     private bool KnowsRecipe(CharacterRecord record, RecipeDefinition recipe)
         => !Book.Rules.DrawingsRequired || recipe.Drawing.Length == 0 || record.Drawings.Contains(recipe.Drawing);
@@ -700,9 +703,14 @@ public sealed partial class ActivitySimulator
         List<AuctionLot> Lots(string item) => lotStock.TryGetValue(item, out var l) ? l : lotStock[item] = LotsOf(record, item);
         int Have(string item) => _progress.Count(record, item);
         bool Obtainable(RecipeIngredient i) => Have(i.Name) >= i.Amount || _world.ShopItems.Contains(i.Name) || Lots(i.Name).Sum(l => l.Amount) + Have(i.Name) >= i.Amount;
-        // the drawing and the tool can be bought too (shops: drawings beside their articles, tools at smiths, tailors, item stores)
+        // the drawing and the tool can be bought too (shops: drawings beside their articles, tools at smiths, tailors, item stores);
+        // a drawing no shop sells (quest rewards, pirate spoils: recipes.json DrawingSources) turns up now and then, standing in
+        // for the quests and sea fights the simulation does not play out [estimate: FoundDrawingPercent a look]
+        var found = new Dictionary<string, bool>(StringComparer.Ordinal);
+        bool Found(string drawing) => found.TryGetValue(drawing, out bool f) ? f
+            : found[drawing] = Book.DrawingSources.ContainsKey(drawing) && random.Next(100) < FoundDrawingPercent;
         var can = _world.Recipes.Where(r => CraftSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel)
-                                            && (KnowsRecipe(record, r) || _world.ShopItems.Contains(r.Drawing))
+                                            && (KnowsRecipe(record, r) || _world.ShopItems.Contains(r.Drawing) || Found(r.Drawing))
                                             && (OwnedTool(record, r) != null || ShopTool(record, r) != null)
                                             && r.Ingredients.All(Obtainable)).ToList();
         if (can.Count == 0) return null;
@@ -731,13 +739,13 @@ public sealed partial class ActivitySimulator
         }
         string? tool = OwnedTool(record, recipe) == null ? ShopTool(record, recipe) : null;
         string? drawing = KnowsRecipe(record, recipe) ? null : recipe.Drawing;
-        long setup = (tool != null ? Data.PriceOf(tool) : 0L) + (drawing != null ? Data.PriceOf(drawing) : 0L);
+        long setup = (tool != null ? Data.PriceOf(tool) : 0L) + (drawing != null && _world.ShopItems.Contains(drawing) ? Data.PriceOf(drawing) : 0L);
         int batches = random.Next(4, 11);
         while (batches > 0 && (Cost(batches) is not { } c || c + setup > record.Money / 3)) batches--;
         if (batches == 0) return null;
         long cost = setup;
         if (tool != null && !_progress.AddItem(record, tool, 1)) return null;
-        if (drawing != null) record.Drawings.Add(drawing); // bought and studied at once
+        if (drawing != null) record.Drawings.Add(drawing); // bought (or found) and studied at once
         Systems070Directory house = Systems070Directory.Of(_context);
         foreach (RecipeIngredient i in recipe.Ingredients)
         {

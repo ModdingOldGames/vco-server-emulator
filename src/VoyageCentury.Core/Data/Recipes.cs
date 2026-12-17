@@ -31,6 +31,17 @@ public sealed class RecipeDefinition
     public string Source { get; set; } = "";
 }
 
+/// <summary>A drawing drop of sea targets (generated recipes.json "DrawingDrops", Generator.DrawingSources070): one drawing of
+/// the list at ChancePercent a sinking.</summary>
+public sealed class DrawingDrop
+{
+    /// <summary>"rank:N": pirate ships of rank N of the pirate ladder (not traffic); "ship:&lt;name&gt;": a named boss or flagship.</summary>
+    public string Target { get; set; } = "";
+    public List<string> Drawings { get; set; } = [];
+    public int ChancePercent { get; set; }
+    public string Source { get; set; } = "";
+}
+
 /// <summary>The crafting success rule (generated recipes.json "Rules"; defaults: +5% a level, up to 100%).</summary>
 public sealed class RecipeRules
 {
@@ -129,6 +140,30 @@ public sealed class RecipeBook
     /// <summary>Drawing -> the base article of its family (generated recipes.json "Drawings").</summary>
     public Dictionary<string, string> DrawingBases { get; private set; } = new();
 
+    /// <summary>Drawing -> where it comes from besides the shops: "quest 63304", "sea rank:3", "sea ship:Barbarossa II"
+    /// (generated recipes.json "DrawingSources", data/game/research-070/items/drawing_sources_070.csv).</summary>
+    public Dictionary<string, List<string>> DrawingSources { get; private set; } = new();
+
+    /// <summary>Sea drawing drops (generated recipes.json "DrawingDrops").</summary>
+    public List<DrawingDrop> DrawingDrops { get; private set; } = [];
+
+    /// <summary>
+    /// The drawing a sunk ship yields, if any: each drop of its name ("ship:") or, for a pirate of the ladder that is no traffic,
+    /// of its rank ("rank:") rolls its chance once and gives one drawing of its list (a drawing still gating recipes). Woniu
+    /// captain pages (c)2008 and the 52pk 2007 boss table name the drawings; the rates are estimates on the slow side.
+    /// </summary>
+    public string? RollSeaDrawing(string shipName, int rank, bool traffic, Random random)
+    {
+        foreach (DrawingDrop drop in DrawingDrops)
+        {
+            bool mine = drop.Target == "ship:" + shipName || !traffic && rank > 0 && drop.Target == "rank:" + rank;
+            if (!mine || random.Next(100) >= Math.Clamp(drop.ChancePercent, 0, 100)) continue;
+            List<string> live = drop.Drawings.Where(IsDrawing).ToList();
+            if (live.Count > 0) return live[random.Next(live.Count)];
+        }
+        return null;
+    }
+
     /// <summary>Recipe success with the craft's success stunt (RecipeRules.SuccessStunts) at &lt;paramref name="stuntLevel"/&gt;.</summary>
     public int Chance(RecipeDefinition recipe, int skillLevel, int stuntLevel)
     {
@@ -163,10 +198,12 @@ public sealed class RecipeBook
     /// <summary>
     /// Drawings go on sale beside their family: every shop page that sells the base article (or one of the products) gets the
     /// drawing too (wikihouse: the Athens Blacksmith sells "Cutlass / Infantry Falchion / Sax / Short Gun Drawing" beside those
-    /// weapons [medium]). A drawing no shop can carry (clothes and hats are sold nowhere in 0.70) gates nothing: its recipes are
-    /// known with the skill [server], so nothing becomes uncraftable. Returns (drawings on sale, drawings dropped).
+    /// weapons [medium]). A drawing no shop carries keeps gating its recipes when it can be had elsewhere (<paramref
+    /// name="elsewhere"/>: a quest reward, a monster or sea loot table, a pirate drop: "high drawings come from quests and
+    /// pirates", vc.woniu.com cjwt [medium]); one that can be had nowhere gates nothing: its recipes are known with the skill
+    /// [server], so nothing becomes uncraftable. Returns (drawings on sale, drawings dropped).
     /// </summary>
-    public (int Sold, int Dropped) PlaceDrawings(IEnumerable<NpcDefinition> npcs)
+    public (int Sold, int Dropped) PlaceDrawings(IEnumerable<NpcDefinition> npcs, ISet<string>? elsewhere = null)
     {
         lock (Gate)
         {
@@ -186,13 +223,28 @@ public sealed class RecipeBook
                     any = true;
                 }
                 if (any) { sold++; continue; }
-                if (!first) continue;
+                if (!first || elsewhere?.Contains(drawing) == true || DrawingSources.ContainsKey(drawing)) continue;
                 dropped++;
                 DrawingBases.Remove(drawing);
                 foreach (RecipeDefinition recipe in TaughtBy(drawing).ToList()) recipe.Drawing = "";
             }
             return (sold, dropped);
         }
+    }
+
+    /// <summary>Articles a player can get without a shop: quest rewards, monster loot tables, the sea's named loot tables and the
+    /// trade captains' command-weapon drawings (SeaWorld.CaptainDrawing: IDName_XDJ001009-1048).</summary>
+    public static HashSet<string> ObtainableElsewhere(EmulatorSettings settings)
+    {
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        foreach (QuestDefinition quest in QuestBook.For(settings).Quests)
+            foreach (QuestItem item in quest.RewardItems) set.Add(item.Name);
+        foreach (List<LootDrop> table in GameplayData.For(settings).LootTables.Values)
+            foreach (LootDrop drop in table) set.Add(drop.Item);
+        foreach (List<SeaLootDrop> table in SeaContent.Load(settings).Loot.Values)
+            foreach (SeaLootDrop drop in table) set.Add(drop.Item);
+        for (int n = 1009; n <= 1048; n++) set.Add($"IDName_XDJ00{n}");
+        return set;
     }
 
     public IReadOnlyDictionary<string, RecipeDefinition> ByName { get; }
@@ -208,6 +260,8 @@ public sealed class RecipeBook
         public List<RecipeDefinition> Recipes { get; set; } = [];
         public Dictionary<string, List<string>>? Families { get; set; }
         public Dictionary<string, string>? Drawings { get; set; }
+        public Dictionary<string, List<string>>? DrawingSources { get; set; }
+        public List<DrawingDrop>? DrawingDrops { get; set; }
     }
 
     private static RecipeBook Read(string path, string generated)
@@ -221,11 +275,20 @@ public sealed class RecipeBook
             int before = recipes.Count;
             GeneratedFile? file = JsonSerializer.Deserialize<GeneratedFile>(File.ReadAllText(generated), EmulatorSettings.Json);
             foreach (RecipeDefinition recipe in file?.Recipes ?? [])
-                if (recipe.Name.Length > 0 && names.Add(recipe.Name)) recipes.Add(recipe);
+            {
+                if (recipe.Name.Length == 0) continue;
+                if (names.Add(recipe.Name)) { recipes.Add(recipe); continue; }
+                // The hand-made list predates the generator: its few placeholders (beta potions as materials, the sewing kit as
+                // a sail's material) give way to the client's own makingitem.ini recipe of the same article.
+                if (recipe.Source.StartsWith("makingitem.ini", StringComparison.Ordinal))
+                    recipes[recipes.FindIndex(r => r.Name == recipe.Name)] = recipe;
+            }
             Log.Info("Recipes", $"{recipes.Count - before} generated recipe(s) merged");
             var book = new RecipeBook(recipes, file?.Rules);
             book.SetFamilies(file?.Families);
             book.DrawingBases = file?.Drawings ?? new Dictionary<string, string>();
+            book.DrawingSources = file?.DrawingSources ?? new Dictionary<string, List<string>>();
+            book.DrawingDrops = file?.DrawingDrops ?? [];
             return book;
         }
         catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)

@@ -368,6 +368,8 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>Recipes queried per crafting skill when choosing what to make.</summary>
         public int RecipesPerSkill { get; set; } = 6;
+
+        private readonly HashSet<string> _studied = new(StringComparer.Ordinal);
         public int BatchSize { get; set; } = 2;
 
         public override double Score(BotContext c)
@@ -385,9 +387,13 @@ namespace OpenVCO.Bots.Behaviours
             _stage = Stage.Learn;
             _recipe = null;
             _made = 0;
-            // Drawings in the bag (the tutor's, bought ones) are studied first: their recipes join the MakingItem table.
-            foreach (ItemSlot drawing in c.See.Bag.Where(slot => slot.Text("GoodsType") == "Drawing").ToList())
-                c.Client.UseItem(drawing.View, drawing.Index);
+            // Drawings in the bag (the tutor's, bought ones, quest rewards, pirate spoils) are studied first: their recipes join the
+            // MakingItem table. Each name once: a known drawing is refused and stays in the bag (it can be sold or given away).
+            // (the client types a few quest drawings "Task": the poison and incitantia recipes, the Ares and merchant hat drawings)
+            foreach (ItemSlot drawing in c.See.Bag.Where(slot => slot.Text("GoodsType") == "Drawing"
+                         || slot.Text("GoodsType") == "Task" && c.Atlas.DisplayName(slot.Text("Name")) is var label
+                         && (label.EndsWith(" Drawing", StringComparison.Ordinal) || label.EndsWith(" Recipe", StringComparison.Ordinal))).ToList())
+                if (_studied.Add(drawing.Text("Name"))) c.Client.UseItem(drawing.View, drawing.Index);
             int rows = c.World.Table("MakingItem")?.Rows.Count ?? 0;
             if (rows != _tableRows && _toQuery.Count == 0) _recipes.Clear(); // the table grew (a drawing learned): read it again
             _tableRows = rows;

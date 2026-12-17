@@ -278,7 +278,7 @@ public sealed class GameData
         BuffCatalog buffs = BuffCatalog.Load(settings);
         CashShopPolicy cashShop = CashShopPolicy.Load(settings);
         AddApothecary(npcs, buffs, items, cashShop);
-        (int drawingsSold, int drawingsDropped) = RecipeBook.For(settings).PlaceDrawings(npcs.Values);
+        (int drawingsSold, int drawingsDropped) = RecipeBook.For(settings).PlaceDrawings(npcs.Values, RecipeBook.ObtainableElsewhere(settings));
         if (drawingsSold + drawingsDropped > 0)
             Log.Info("Content", $"{drawingsSold} drawing(s) on sale beside their articles, {drawingsDropped} sold nowhere (their recipes need no drawing)");
         GameEventCatalog events = GameEventCatalog.Load(settings);
