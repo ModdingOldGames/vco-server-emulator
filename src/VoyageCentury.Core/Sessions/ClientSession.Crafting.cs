@@ -79,7 +79,8 @@ public sealed partial class ClientSession
         string skill = taught.Select(recipe => recipe.Category).FirstOrDefault() ?? "";
         if (Character.Drawings.Contains(item.Name))
         {
-            SystemMessage("You have already learned this drawing.", SystemMessageKind.Prompt);
+            // Refused before anything is taken: the drawing stays in the bag (one learn per character).
+            SystemMessage($"You already know the {ItemLabel(item.Name)}.", SystemMessageKind.Prompt);
             return true;
         }
         if (skill.Length > 0 && SkillLevel(skill) <= 0)
