@@ -159,6 +159,30 @@ public sealed class TownLifeTests
     }
 
     [ClientInstallFact]
+    public void Table_seats_stand_up_away_from_the_table_and_low_tables_seat_on_the_floor()
+    {
+        // a sitter at a table gets up behind his bench or chair, not onto the table side
+        var atTable = SeatBoard.Of(Context).Seats(IstanbulTavern).Where(s => s.AtTable && s.Kind != "floor").ToList();
+        Assert.NotEmpty(atTable);
+        var wrong = atTable.Where(s =>
+        {
+            float a = s.Heading / 10f * MathF.PI / 180f;
+            return (s.StandX - s.X) * MathF.Sin(a) + (s.StandZ - s.Z) * MathF.Cos(a) > 0.05f;
+        }).ToList();
+        Assert.True(wrong.Count * 10 <= atTable.Count, $"{wrong.Count} of {atTable.Count} table seats stand up on the table side: {string.Join(", ", wrong.Take(5))}");
+
+        // the Edo tavern's low tables: places on the floor around them, facing the table
+        var floor = SeatBoard.Of(Context).Seats(1056004).Where(s => s.Kind == "floor").ToList();
+        Assert.True(floor.Count >= 6, $"only {floor.Count} floor places in the Edo tavern");
+        Assert.All(floor, s => Assert.True(s.AtTable && s.Rise == 0f, s.ToString()));
+
+        // the Athens Tavern (a stand-in on the Genoa room, SceneStandIns) has the Genoa room's seats; it is a tavern once the
+        // loaded generated set has the room (regenerated content: its keeper stands in it)
+        Assert.True(SeatBoard.Of(Context).Seats(1024004).Count >= 20, "no seats in the Athens Tavern");
+        if (Context.Data.Npcs.Values.Any(n => n.Scene == 1024004)) Assert.Equal("tavern", TownLife.PlaceOf(Context, 1024004, false));
+    }
+
+    [ClientInstallFact]
     public async Task Tavern_seats_hold_one_sitter_and_free_up_when_he_stands()
     {
         using GameClient first = await JoinAsync("townseata");
