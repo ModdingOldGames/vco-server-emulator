@@ -155,7 +155,16 @@ model's own icon. Editor check: section 8.
 
 ## 8. Editor check
 
-See the screenshots listed at the end of the report (`<workspace>\audit-shots\npc-models\`).
+Editor play mode on our own server (regenerated data), 2026-12-17. I talked to 11 NPCs in Athens, Istanbul and Beijing,
+and each time the dialogue portrait, the target-frame portrait and the 3D model on screen were the same person:
+
+- Athens: Tailor 3201012, Bank Clerk 3201063, Blacksmith 3201005, Ares Warrior Alliance Master 3205125.
+- Istanbul: Warehouse Manager 3202027, Guild Manager 3202038, Official 3202017, Blacksmith 3202014.
+- Beijing: Weapon Store 3205021, Warehouse Manager 3205019, Ares Warrior Alliance Master 3205133.
+
+Screenshots are in `<workspace>\audit-shots\npc-models\` (not in git). One thing showed up that is not
+a model problem: the Istanbul Warehouse Manager stands on a balcony above the street (Y 7.5), which is where the
+standing-ground pass put it.
 
 ## Open items
 
