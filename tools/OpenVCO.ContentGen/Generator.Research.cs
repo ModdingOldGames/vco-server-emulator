@@ -115,9 +115,14 @@ public sealed partial class Generator
         ["Caveman Chieftain"] = ("Caveman Chieftain", 3324089, "unnamed family 3324088 [low]"),
         ["Siren"] = ("Siren", 3324029, "unnamed 'apparition' family [low]"), ["Siren Queen"] = ("Siren Queen", 3324035, "unnamed 'apparition' family [low]"),
         ["Phantom"] = ("Phantom", 3324038, "unnamed 'apparition' family [low]"), ["Phantom Lord"] = ("Phantom Lord", 3324038, "unnamed 'apparition' family [low]"),
-        ["Animated Wood Buddha"] = ("Animated Wood Buddha", 3324070, "unnamed 3 m family 3324070 [low]"), ["Animated Stone Buddha"] = ("Animated Stone Buddha", 3324071, "unnamed 3 m family 3324070 [low]"),
-        ["Animated Bronze Buddha"] = ("Animated Bronze Buddha", 3324072, "unnamed 3 m family 3324070 [low]"), ["Animated Buddha Guard"] = ("Animated Buddha Guard", 3324069, "unnamed family 3324067 [low]"),
-        ["Animated Golden Buddha"] = ("Animated Golden Buddha", 3324072, "unnamed 3 m family 3324070 [low]"),
+        // The animated Buddhas are the client's multi-armed statue family (ini/objects ANIMATION siva..siva4: 3205057, 3205112-3205114,
+        // 3205169; the statue of the finding_animal.ini portraits 152089-152093), told apart by the material of their skin
+        // texture. 3324067-3324072 (ANIMATION 3324067 / 3324070) are the ostrich and kangaroo models.
+        ["Animated Wood Buddha"] = ("Animated Wood Buddha", 3205169, "0.70 statue model 3205169 (siva3), wood-grain skin [medium]"),
+        ["Animated Stone Buddha"] = ("Animated Stone Buddha", 3205112, "0.70 statue model 3205112 (siva1), grey stone skin [medium]"),
+        ["Animated Bronze Buddha"] = ("Animated Bronze Buddha", 3205113, "0.70 statue model 3205113 (siva2), copper skin [medium]"),
+        ["Animated Buddha Guard"] = ("Animated Buddha Guard", 3205057, "0.70 statue model 3205057 (siva), the variant left: dull gold with jewels [low]"),
+        ["Animated Golden Buddha"] = ("Animated Golden Buddha", 3205114, "0.70 statue model 3205114 (siva4), bright gold skin, the tallest (HEIGHT 5) for the big boss [medium]"),
         ["(Helmet one) Barbarian"] = ("Helmeted Barbarian", 3324111, "unnamed family 3324111 [low]"), ["Barbarian"] = ("Barbarian", 3324112, "unnamed family 3324111 [low]"),
         ["(Black face one) Barbarian"] = ("Black-faced Barbarian", 3324113, "unnamed family 3324111 [low]"), ["Barbarian Champion"] = ("Barbarian Champion", 3324114, "unnamed family 3324111 [low]"),
         ["Mountain Samurai"] = ("Mountain Samurai", 3324031, "curated model [low]"), ["Forest Samurai"] = ("Forest Samurai", 3324106, "unnamed family 3324106 [low]"),
