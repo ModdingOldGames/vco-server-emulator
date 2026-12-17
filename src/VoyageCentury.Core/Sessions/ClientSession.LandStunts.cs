@@ -100,12 +100,15 @@ public sealed partial class ClientSession
             .ToList();
     }
 
-    /// <summary>Tornado Slash: every enemy within reach takes 70 / 80 / 90 % (tree text), +3 / 6 / 9 % with a sword (Proficiency).</summary>
+    /// <summary>Tornado Slash: every enemy within reach takes 70 / 80 / 90 % (tree text), +3 / 6 / 9 % with a falchion
+    /// (Proficiency: the 0.70 text says "sword", BBO's text and live tooltip say "falchion", the same correction BBO made to
+    /// Falchion Skill, whose 0.70 text also says "sword"; both are the falchion route's [bbo-1.9 client + BBO live, decision
+    /// in docs/research/bbo-wiki-crossref-skills.md]).</summary>
     public int TornadoPercent(int level)
     {
         if (HasBuff(UnionSpiritBuff)) level++;
         double percent = WorkStuntCatalog.Find("WORK_USKILL_XFZ")?.ValueAt(level) ?? 70;
-        if (FightingSkill() == "SKILL_SWORD") percent += RouteValue("WORK_USKILL_CZ");
+        if (FightingSkill() == "SKILL_FALCHION") percent += RouteValue("WORK_USKILL_CZ");
         return (int)Math.Round(percent);
     }
 
@@ -130,12 +133,22 @@ public sealed partial class ClientSession
 
     /// <summary>Wounding Shot: the target cannot move (run) for 3 s + 2.5 s a level of Enhanced Wounding Shot, which also gives
     /// a level-% chance of paralysis (no strikes for ParalysisSeconds) [tree text; base hold server].</summary>
-    public double WoundingHold => WoundingHoldSeconds + 2.5 * WorkStuntLevel("WORK_USKILL_SESHANG");
+    public double WoundingHold => WoundingHoldFor(1, WorkStuntLevel("WORK_USKILL_SESHANG"));
 
-    public void WoundingShotHits(MonsterDefinition monster, MonsterState state)
+    /// <summary>Wounding Shot's level adds 0.2 s a level above 1 [estimate, docs/research/bbo-wiki-crossref-skills.md: the 0.70
+    /// and BBO texts say "1 level improvement will enhance the skill's effect" and name no number; before, its level did
+    /// nothing], so level 10 holds 4.8 s; Enhanced Wounding Shot adds 2.5 s a level on top.</summary>
+    public const double WoundingHoldSecondsPerLevel = 0.2;
+
+    public static double WoundingHoldFor(int stuntLevel, int enhanced)
+        => WoundingHoldSeconds + WoundingHoldSecondsPerLevel * Math.Max(0, stuntLevel - 1) + 2.5 * Math.Max(0, enhanced);
+
+    public void WoundingShotHits(MonsterDefinition monster, MonsterState state) => WoundingShotHits(monster, state, 1);
+
+    public void WoundingShotHits(MonsterDefinition monster, MonsterState state, int stuntLevel)
     {
         long now = Environment.TickCount64;
-        state.HeldUntil = Math.Max(state.HeldUntil, now + (long)(WoundingHold * 1000));
+        state.HeldUntil = Math.Max(state.HeldUntil, now + (long)(WoundingHoldFor(stuntLevel, WorkStuntLevel("WORK_USKILL_SESHANG")) * 1000));
         int paralysis = WorkStuntLevel("WORK_USKILL_SESHANG");
         if (paralysis > 0 && CombatRules.Chance(paralysis))
         {

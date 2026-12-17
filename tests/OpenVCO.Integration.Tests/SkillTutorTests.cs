@@ -69,6 +69,69 @@ public sealed class SkillTutorTests
         Assert.Equal(90, rules.DemotePoints);
     }
 
+    [Fact]
+    public void Every_lesson_costs_the_bbo_tutor_fee_and_keeps_its_070_fee()
+    {
+        // BBO live Skill Tutor "Learnning [Fishing] costs [1000] silvers" + the user's decision: 1,000 for every new skill.
+        Assert.Equal(1000, ClientSession.LessonPrice);
+        Assert.Equal(13, ClientSession.LessonCatalog.Count);
+        Assert.All(ClientSession.LessonCatalog, lesson => Assert.Equal(1000, lesson.Price));
+        Assert.All(ClientSession.LessonCatalog, lesson => Assert.True(lesson.Price070 >= 1200, lesson.Key));
+        Assert.Equal(18000, ClientSession.LessonCatalog.Single(lesson => lesson.Key == "SKILL_SEWING").Price070);
+    }
+
+    [Fact]
+    public void Every_special_skill_level_says_what_it_does()
+    {
+        var inputs = new StuntEffects.Inputs(new GameRules(), new ShipRules(), new EncounterRules(), 1);
+        List<StuntEffects.Info> all = StuntEffects.All(inputs).ToList();
+        Assert.Equal(ClientSession.UniqueSkills.Count, all.Count);
+        foreach (StuntEffects.Info info in all)
+        {
+            Assert.Equal(info.MaxLevel, info.Levels.Count);
+            Assert.All(info.Levels, line => Assert.False(string.IsNullOrWhiteSpace(line), info.Key));
+        }
+        // the numbers are the mechanics' own: Stab's hit debuff 2 % a level, Block 3 % a level, Alert 30 s + 5 s a level
+        Assert.Equal("one ordinary blow; the target's hit rate -6% for 20 s", StuntEffects.Effect("US_SWORD1", 3, inputs));
+        Assert.StartsWith("9% chance to block", StuntEffects.Effect("US_AXE2", 3, inputs));
+        Assert.StartsWith("for 40 s:", StuntEffects.Effect("US_ATTACK", 2, inputs));
+        Assert.Equal(1, all.Single(info => info.Key == "US_SWORD4").MaxLevel);
+        // Wounding Shot's level now lengthens the hold (0.2 s a level above 1)
+        Assert.Equal(4.8, ClientSession.WoundingHoldFor(10, 0), 3);
+        Assert.Equal(3.0, ClientSession.WoundingHoldFor(1, 0), 3);
+    }
+
+    [ClientInstallFact]
+    public async Task Tutor_charges_1000_for_a_lesson_and_sends_every_stunt_level()
+    {
+        (GameClient client, List<string> scripts) = await JoinAsync("tutorlesson");
+        using GameClient _ = client;
+        OnServer(client, s =>
+        {
+            StandAtTutor(s);
+            s.SetMoney(5000);
+            s.OpenSkillTutor();
+            return 0;
+        });
+        // a new captain has the sword (starter cutlass): every other lesson is on the list at 1,000
+        string learn = await NextList(client, scripts, "laSkill", text => text.Contains("SKILL_FALCHION"));
+        Assert.Contains("SKILL_SEWING 1000", learn);
+        OnServer(client, s => s.TutorCommand(1, "SKILL_FALCHION"));
+        Assert.True(await client.PumpUntilAsync(() => OnServer(client, s => s.SkillLevel("SKILL_FALCHION")) > 0, Wait), "Falchion not learned");
+        Assert.Equal(4000, OnServer(client, s => s.Money));
+        ScriptCommand? cmd = null;
+        Assert.True(await client.PumpUntilAsync(() =>
+        {
+            lock (scripts) cmd = scripts.Select(ScriptCommand.Parse).FirstOrDefault(c => c.Verb == "usEffect" && c.Words.Length > 0 && c.Words[0] == "US_FALCHION1");
+            return cmd != null;
+        }, Wait), "no usEffect for Power Slash");
+        Assert.Equal("US_FALCHION1", cmd!.Words[0]);
+        Assert.Equal("SKILL_FALCHION", cmd.Words[1]);
+        Assert.Equal("100", cmd.Words[2]);
+        Assert.Equal(7 + 10, cmd.Words.Length);
+        Assert.Contains("defence -2%", ScriptText.Untoken(cmd.Words[7]));
+    }
+
     [ClientInstallFact]
     public async Task Title_tab_offers_the_next_title_of_the_ladder_and_applying_pays_for_it()
     {

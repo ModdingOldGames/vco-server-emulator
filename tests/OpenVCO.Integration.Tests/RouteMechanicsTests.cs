@@ -435,9 +435,9 @@ public sealed class RouteMechanicsTests
             Assert.Equal(70, s.TornadoPercent(1));
             Assert.Equal(90, s.TornadoPercent(3));
             Learn(s, "WORK_USKILL_CZ", 3);
-            Assert.Equal(s.FightingSkill() == "SKILL_SWORD" ? 79 : 70, s.TornadoPercent(1));
+            Assert.Equal(s.FightingSkill() == "SKILL_FALCHION" ? 79 : 70, s.TornadoPercent(1));
             Assert.True(s.ApplyBuff(ClientSession.UnionSpiritBuff, 60));
-            Assert.Equal(s.FightingSkill() == "SKILL_SWORD" ? 89 : 80, s.TornadoPercent(1));
+            Assert.Equal(s.FightingSkill() == "SKILL_FALCHION" ? 89 : 80, s.TornadoPercent(1));
 
             List<MonsterDefinition> three = Context.Data.Monsters.Values.Where(m => m.Scene == scene).Take(3).ToList();
             (float x, float z) = s.Mover!.Now();

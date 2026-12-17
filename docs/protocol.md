@@ -710,6 +710,7 @@ client never sends them. C#: `MarketCommands` (words), `MarketLedger.Script` (ch
 |---|---|---|---|
 | `ShowSkillTeacher` | `ShowSkillTeacher` | Open skill-tutor window | C#: `ClientSession.Skills.cs`. C++: `game/skill_tutor.cpp` (preceded by `CloseMenu`) |
 | `laSkill` | `laSkill( <key> <price>)*` (no space after the verb when the list is empty) | Learnable skills | C#: `ClientSession.Skills.cs`. C++: `game/skill_tutor.cpp` |
+| `usEffect` | `usEffect <key> <skill> <SP> <cooldown s> <top level> <skill level per stunt level, csv> <silver per stunt level, csv> <effect of level 1> ... <effect of the top level>` (effects as tokens) | What every level of a special skill does (StuntEffects), once a session per stunt of a learned skill; the client's stunt tooltips show it | C#: `ClientSession.Skills.cs` SendStuntEffects (OpenVCO addition) |
 | `laAdvSkill` | `laAdvSkill( <key> <cost>)*` | Promotable skills | same |
 | `laUSkill` | `laUSkill( <skill> <key> <level> <cost> <top level> <skill level for the next level>)*` (≤ ~1000 chars a packet; further packets `laUSkill+` append) | Special skills (Stunt tab) | same |
 | `laTitle` | `laTitle( <skill> <next title> <fee> <skill level>)*` (title a token: blanks as 0x03; `- 0 0` when the ladder is done) | Next title of each learned skill (Title tab; `Data/SkillTitles.cs`) | same |
