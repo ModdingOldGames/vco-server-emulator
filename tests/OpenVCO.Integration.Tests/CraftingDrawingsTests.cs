@@ -1,6 +1,8 @@
+using OpenVCO.Bots.Knowledge;
 using OpenVCO.Client;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
 using Xunit;
 using Xunit.Abstractions;
@@ -123,5 +125,121 @@ public sealed class CraftingDrawingsTests
         Assert.True(await again.PumpUntilAsync(() => Heard(again, "You already know"), Wait));
         lock (World.Sync) Assert.Equal(1, ServerAmount(Find(account)!, drawing));
         again.Dispose();
+    }
+
+    /// <summary>What a player can get without crafting: shops, gathering nodes, starter kit, quest rewards, land and sea loot, the
+    /// trade captains' drawings and the sea drawing drops; then whatever a recipe makes from those (its drawing had too).</summary>
+    private HashSet<string> Obtainable()
+    {
+        var have = RecipeBook.ObtainableElsewhere(_fixture.Server!.Settings);
+        foreach (ItemStack stack in Data.Items.StarterItems.Concat(Data.Items.StarterEquipment)) have.Add(stack.Name);
+        foreach (NpcDefinition npc in Data.Npcs.Values.Where(n => n.Shop != null))
+            foreach (List<string> page in npc.Shop!.Values) have.UnionWith(page);
+        foreach (ResourceNode node in GameplayData.For(_fixture.Server!.Settings).Nodes)
+            foreach (NodeYield y in node.Yields) have.Add(y.Item);
+        foreach (DrawingDrop drop in Book.DrawingDrops) have.UnionWith(drop.Drawings);
+        // planting: wild plants of the agricultural districts give seeds, a sown seed gives its crop
+        foreach (CropKind kind in Crops070.All)
+            if (have.Contains(kind.Seed) || Crops070.WildScenesOf(kind.Seed).Any()) have.UnionWith([kind.Seed, kind.Crop]);
+        for (bool changed = true; changed;)
+        {
+            changed = false;
+            foreach (RecipeDefinition r in Book.All)
+                if (!have.Contains(r.Name) && r.Ingredients.All(i => have.Contains(i.Name)) && (r.Drawing.Length == 0 || have.Contains(r.Drawing)))
+                    changed |= have.Add(r.Name);
+        }
+        return have;
+    }
+
+    [Client070InstallFact] // generated 0.70 recipes
+    public void Every_recipe_makes_an_article_with_item_data_from_materials_a_player_can_get()
+    {
+        var have = Obtainable();
+        var noData = Book.All.Where(r => ItemCatalog.Find(r.Name) == null && !Data.Items.Goods.ContainsKey(r.Name)
+                                         || Data.PriceOf(r.Name) <= 0 && ItemCatalog.Text(r.Name, "GoodsType").Length == 0).Select(r => r.Name).ToList();
+        Assert.True(noData.Count == 0, "recipe products without item data: " + string.Join(", ", noData.Take(20)));
+        // The 0.70 dragon gear upgrades a refined weapon and a legendary one: refining is not in the server yet and the legendaries
+        // drop from nothing we spawn, so those few recipes show in the Compose window but cannot be made (docs/audit-crafting.md).
+        bool Dragon(RecipeDefinition r) => Data.NameOf(r.Name).Contains(" Dragon ", StringComparison.Ordinal);
+        var waiting = Book.All.Where(r => Dragon(r) && r.Ingredients.Any(i => !have.Contains(i.Name))).ToList();
+        Assert.True(waiting.Count <= 11, $"{waiting.Count} dragon gear recipes wait for refined or legendary weapons");
+        var stuck = Book.All.Where(r => !Dragon(r)).SelectMany(r => r.Ingredients.Where(i => !have.Contains(i.Name)).Select(i => $"{Data.NameOf(r.Name)} <- {i.Name} ({Data.NameOf(i.Name)})")).ToList();
+        _output.WriteLine($"{Book.All.Count} recipes, {have.Count} obtainable articles, {stuck.Count} unobtainable material(s), {waiting.Count} dragon recipe(s) waiting");
+        Assert.True(stuck.Count == 0, "materials nobody can get: " + string.Join("; ", stuck.Take(30)));
+        var unlearnable = Book.All.Where(r => r.Drawing.Length > 0 && Book.IsDrawing(r.Drawing) && !have.Contains(r.Drawing)).Select(r => $"{Data.NameOf(r.Name)} needs {Data.NameOf(r.Drawing)}").ToList();
+        Assert.True(unlearnable.Count == 0, "gated recipes whose drawing nobody can get: " + string.Join("; ", unlearnable.Take(30)));
+        // the second pass (data/game/research-070/items/crafting_products_070.csv) enabled the products it had numbers for
+        foreach (string product in new[] { "IDName00003639", "IDName00003753", "IDName00000694", "IDName_XZB003003" })
+            Assert.Contains(Book.All, r => r.Name == product);
+    }
+
+    [Client070InstallFact] // generated 0.70 quests and recipes
+    public async Task Quest_drawing_rewards_are_drawing_articles_that_are_granted_on_completion()
+    {
+        var chooser = new QuestRewards.Chooser(false, "", "", _ => 0, Data.NameOf);
+        QuestBook quests = QuestBook.For(_fixture.Server!.Settings);
+        var rewarding = quests.Quests.Where(q => q.RewardItems.Any(i => Book.IsDrawing(i.Name))).ToList();
+        _output.WriteLine($"{rewarding.Count} quests give a drawing");
+        Assert.True(rewarding.Count >= 60, $"only {rewarding.Count} quests give a drawing");
+        foreach (QuestDefinition q in rewarding)
+            foreach (QuestItem item in q.RewardItems.Where(i => Book.IsDrawing(i.Name)))
+            {
+                // "Drawing", or "Task" for a few quest drawings of the client (Ares Helmet Drawing, Low-level Poison Recipe)
+                Assert.Contains(ItemCatalog.Text(item.Name, "GoodsType"), new[] { "Drawing", "Task" });
+                Assert.True(QuestRewards.Granted(q, chooser).Any(g => g.Name == item.Name), $"quest {q.Id} lists {item.Name} but does not grant it");
+            }
+        // one in play: a hunt quest done and reported, the drawing reaches the bag
+        QuestDefinition quest = rewarding.Where(q => q.Kind == QuestKind.Kill && q.ReturnTo != 0 && !q.RewardChoice && q.Fee == 0 && q.Requires.Count == 0)
+            .OrderBy(q => q.Id).First();
+        string drawing = quest.RewardItems.First(i => Book.IsDrawing(i.Name)).Name;
+        _output.WriteLine($"quest {quest.Id} {quest.Name}: {drawing} ({Data.NameOf(drawing)})");
+        const string account = "itdrawquest";
+        GameClient client = await JoinAsync(account);
+        lock (World.Sync)
+        {
+            ClientSession s = Find(account)!;
+            s.Character.Quests.Add(new QuestProgress { Id = quest.Id, Count = Math.Max(1, quest.Count) });
+            s.OnNpcTalked(quest.ReturnTo);
+            Assert.Contains(s.Character.CompletedQuests, p => p.Id == quest.Id);
+            Assert.Equal(1, ServerAmount(s, drawing));
+        }
+        Assert.True(await client.PumpUntilAsync(() => SlotOf(client, ViewId.BagItems, drawing) != 0, Wait), "the reward drawing did not reach the bag");
+        client.Dispose();
+    }
+
+    private sealed class Always(int value) : Random
+    {
+        public override int Next(int maxValue) => Math.Min(value, maxValue - 1);
+    }
+
+    [Client070InstallFact] // generated 0.70 recipes
+    public void Pirate_captains_and_sea_bosses_drop_their_sourced_drawings()
+    {
+        SeaCombatData sea = SeaContent.Load(_fixture.Server!.Settings);
+        var spawnNames = sea.WorldSpawns.Select(s => s.Name).Where(n => n.Length > 0).ToHashSet();
+        Assert.True(Book.DrawingDrops.Count >= 20, $"only {Book.DrawingDrops.Count} sea drawing drops");
+        foreach (DrawingDrop drop in Book.DrawingDrops)
+        {
+            Assert.InRange(drop.ChancePercent, 1, 10); // no source gives a rate: estimates on the slow side
+            Assert.Contains("[estimate]", drop.Source);
+            Assert.All(drop.Drawings, d => Assert.True(Book.IsDrawing(d), $"{drop.Target}: {d} is no drawing article"));
+            if (drop.Target.StartsWith("ship:", StringComparison.Ordinal))
+            {
+                string ship = drop.Target[5..];
+                Assert.True(spawnNames.Contains(ship) || SeaNpcs.Load(_fixture.Server!.Settings).Ships.Any(s => s.Name == ship), $"no sea ship named {ship}");
+                Assert.NotNull(Book.RollSeaDrawing(ship, 0, false, new Always(0)));
+                Assert.Null(Book.RollSeaDrawing(ship, 0, false, new Always(99)));
+            }
+            else
+            {
+                int rank = int.Parse(drop.Target[5..]);
+                Assert.InRange(rank, 1, 13);
+                Assert.NotNull(Book.RollSeaDrawing("Pirate", rank, false, new Always(0)));
+                Assert.Null(Book.RollSeaDrawing("Merchant", rank, true, new Always(0))); // traffic keeps its own command-weapon drawing
+            }
+        }
+        // sourced: woniu captain pages give the low captains' drawings, the 52pk table Barbarossa's
+        Assert.Contains(Book.DrawingDrops, d => d.Target == "rank:1");
+        Assert.Contains(Book.DrawingDrops, d => d.Target == "ship:Barbarossa II");
     }
 }

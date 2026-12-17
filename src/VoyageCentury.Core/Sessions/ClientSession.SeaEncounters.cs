@@ -156,6 +156,9 @@ public sealed partial class ClientSession
                 spoils.Add((drop.Item, Math.Max(1, drop.Amount), drop.Photo));
             }
         }
+        // drawings of pirate captains and sea bosses (recipes.json DrawingDrops: woniu captain pages, 52pk boss table) [rates estimated]
+        if (Recipes.RollSeaDrawing(definition.Name, definition.Rank, SeaWorld.IsTraffic(definition), sea.Random) is { } drawing)
+            spoils.Add((drawing, 1, 0));
         int level = Math.Clamp(definition.Rank, 1, 10);
         if (definition.Rank > 0 && definition.CarriesCargo)
         {

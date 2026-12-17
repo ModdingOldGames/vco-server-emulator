@@ -219,7 +219,11 @@ public sealed class CraftingAuditTests
         List<RecipeDefinition> gated = Book.All.Where(r => r.Drawing.Length > 0).ToList();
         _output.WriteLine($"{gated.Count} recipe(s) need one of {gated.Select(r => r.Drawing).Distinct().Count()} drawing(s)");
         Assert.NotEmpty(gated);
-        Assert.All(gated, recipe => Assert.Contains(recipe.Drawing, sold));
+        // sold beside its articles, or (high drawings) a quest reward, loot or a pirate's drop (RecipeBook.PlaceDrawings)
+        var elsewhere = RecipeBook.ObtainableElsewhere(_fixture.Server!.Settings);
+        elsewhere.UnionWith(Book.DrawingDrops.SelectMany(d => d.Drawings));
+        Assert.All(gated, recipe => Assert.True(sold.Contains(recipe.Drawing) || elsewhere.Contains(recipe.Drawing), $"{recipe.Drawing} can be had nowhere"));
+        _output.WriteLine($"{gated.Select(r => r.Drawing).Distinct().Count(d => !sold.Contains(d))} drawing(s) only from quests, loot or pirates");
         // the craft tools are on sale too (fan shop lists: "Hammer", "Sewing Kit", "Vessel" and their tiers)
         foreach (string tool in new[] { "IDName00003408", "IDName00003409", "IDName00003705", "IDName00003707", "IDName00003687", "IDName00003689" })
             Assert.Contains(tool, sold);

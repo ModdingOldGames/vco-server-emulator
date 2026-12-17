@@ -269,6 +269,11 @@ public sealed partial class Generator
         t = Regex.Replace(t, @"\s+or\s+(other|any|metal|above|higher).*$", "", RegexOptions.IgnoreCase);
         t = Regex.Replace(t, @"\s+or\s*$", "", RegexOptions.IgnoreCase);
         t = Regex.Replace(t, @"\s+or above$", "", RegexOptions.IgnoreCase);
+        // typos of the English makingitem.ini: "Level 6 pieces of Cloth", "Brass of", "level 5 Timber of", "lelvel 4 Timeber"
+        t = Regex.Replace(t, @"^level (\d+) pieces of cloth$", "level $1 cloth", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\s+of$", "", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\blelvel\b", "level", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"\bTimeber\b", "Timber", RegexOptions.IgnoreCase);
         t = Regex.Replace(t, @"\bleve\b", "level", RegexOptions.IgnoreCase);
         t = Regex.Replace(t, @"\blevel(\d)", "level $1", RegexOptions.IgnoreCase);
         t = Regex.Replace(t, @"^(?:cloth\s+)?(level \d+ cloth)$", "$1", RegexOptions.IgnoreCase);
@@ -321,6 +326,12 @@ public sealed partial class Generator
         return true;
     }
 
+    /// <summary>makingitem.ini sections no recipe was built from in the first pass (product or a material unknown then): the
+    /// crafting pass (Generator.CraftingProducts070.cs) tries them again once every item source has run.</summary>
+    private readonly List<IniSection> _recipesLeftOut = new();
+
+    private enum RecipeBuild { Built, NoSkill, UnknownProduct, Unresolved }
+
     private void BuildRecipes()
     {
         int skipped = 0, unresolved = 0, recovered = 0;
@@ -328,67 +339,96 @@ public sealed partial class Generator
         foreach (IniSection section in _client.Ini("ini/window/makingitem.ini").Sections)
         {
             if (!section.Name.StartsWith("IDName", StringComparison.OrdinalIgnoreCase)) continue;
-            int count = section.GetInt("attribR_count", 0);
-            List<string> lines = Enumerable.Range(1, count).Select(i => Clean(section.Get("attribR" + i))).Where(s => s.Length > 0).ToList();
-            string? skillLine = lines.FirstOrDefault(l => Regex.IsMatch(l, @"skill", RegexOptions.IgnoreCase));
-            if (skillLine == null) { skipped++; continue; }
-            string? skill = _skillKeys.Where(pair => Regex.IsMatch(skillLine, Regex.Escape(pair.Key).Replace("\\ ", "\\s*"), RegexOptions.IgnoreCase)).Select(pair => pair.Value).FirstOrDefault();
-            Match level = Regex.Match(skillLine, @"(\d+)");
-            if (skill == null || !level.Success) { skipped++; if (skipped <= 6) _notes.Add($"recipe skipped (skill line): {section.Name} '{skillLine}'"); continue; }
-            string product = section.Name.Trim();
-            if (!EnsureProduct(product, skill)) { skipped++; if (skipped <= 12) _notes.Add($"recipe skipped (unknown product): {section.Name} '{_client.Name(section.Name)}'"); continue; }
-
-            var ingredients = new List<IngredientOut>();
-            bool ok = true;
-            foreach (string line in lines.Where(l => l != skillLine))
-            {
-                string body = Regex.Replace(line, @"^.*?consumption\s*:\s*", "", RegexOptions.IgnoreCase);
-                foreach (string segment in Regex.Split(body, @",|;|\band\b"))
-                {
-                    string s = segment.Trim();
-                    if (s.Length == 0) continue;
-                    Match m = CountAndName.Match(s);
-                    int amount = 1;
-                    string phrase = s;
-                    if (m.Success && ParseCount(m.Groups["count"].Value) is int n)
-                    {
-                        amount = n;
-                        phrase = m.Groups["name"].Value;
-                    }
-                    phrase = MaterialPhrase(phrase);
-                    string? key = KeyOf(phrase);
-                    if (key == null)
-                    {
-                        unknownMaterials[phrase] = unknownMaterials.GetValueOrDefault(phrase) + 1;
-                        ok = false;
-                        continue;
-                    }
-                    if (!KnownItem(key)) EnsureItem(key, 190101, 50, "Material", 11, 1, "recipe material without other data: generic photo and price [low]");
-                    IngredientOut? same = ingredients.FirstOrDefault(i => i.Name == key);
-                    if (same != null) same.Amount += amount;
-                    else ingredients.Add(new IngredientOut { Name = key, Amount = Math.Max(1, amount), Level = 1 });
-                }
-            }
-            // The English text words some materials unlike the namelist ("Iron Ore level 1", "Red Copper Ore", "Thyme"): the
-            // Chinese template of the same section names them exactly (mapped.ini) [high].
-            if ((!ok || ingredients.Count == 0) && ChineseIngredients(section.Name) is { Count: > 0 } chinese) { ingredients = chinese; ok = true; recovered++; }
-            if (!ok || ingredients.Count == 0) { unresolved++; continue; }
-            int required = Math.Max(1, int.Parse(level.Groups[1].Value));
-            _recipes.Add(new RecipeOut
-            {
-                Name = product,
-                Category = skill,
-                SkillLevel = required,
-                Photo = PhotoOfItem(product),
-                Amount = 1,
-                Seconds = 3 + required / 20,
-                Ingredients = ingredients,
-                SuccessPercent = 70,
-                Source = "makingitem.ini (skill, level, materials) [high]; success 70% +5%/level [low]",
-            });
+            RecipeBuild built = TryBuildRecipe(section, null, null, unknownMaterials, ref recovered, out string why);
+            if (built == RecipeBuild.Built) continue;
+            _recipesLeftOut.Add(section);
+            if (built == RecipeBuild.Unresolved) { unresolved++; continue; }
+            skipped++;
+            if (built == RecipeBuild.NoSkill ? skipped <= 6 : skipped <= 12) _notes.Add(why);
         }
         _notes.Add($"recipes: {_recipes.Count} built ({recovered} with materials read from the Chinese template), {skipped} without a known skill or product, {unresolved} with unresolved materials");
         foreach ((string phrase, int n) in unknownMaterials.OrderByDescending(p => p.Value).Take(15)) _notes.Add($"recipe material not resolved: '{phrase}' x{n}");
+    }
+
+    /// <summary>
+    /// One makingitem.ini section into a recipe. <paramref name="product"/> replaces the section key as the article made (a
+    /// section whose namelist key is a mislabelled twin of a known article: Generator.CraftingProducts070.cs); <paramref
+    /// name="aliases"/> resolves material phrases the namelist words differently.
+    /// </summary>
+    private RecipeBuild TryBuildRecipe(IniSection section, string? product, IReadOnlyDictionary<string, string>? aliases,
+        SortedDictionary<string, int> unknownMaterials, ref int recovered, out string why)
+    {
+        why = "";
+        int count = section.GetInt("attribR_count", 0);
+        List<string> lines = Enumerable.Range(1, count).Select(i => Clean(section.Get("attribR" + i))).Where(s => s.Length > 0).ToList();
+        string? skillLine = lines.FirstOrDefault(l => Regex.IsMatch(l, @"skill", RegexOptions.IgnoreCase));
+        if (skillLine == null) { why = $"recipe skipped (no skill line): {section.Name}"; return RecipeBuild.NoSkill; }
+        string? skill = _skillKeys.Where(pair => Regex.IsMatch(skillLine, Regex.Escape(pair.Key).Replace("\\ ", "\\s*"), RegexOptions.IgnoreCase)).Select(pair => pair.Value).FirstOrDefault();
+        Match level = Regex.Match(skillLine, @"(\d+)");
+        if (skill == null || !level.Success) { why = $"recipe skipped (skill line): {section.Name} '{skillLine}'"; return RecipeBuild.NoSkill; }
+        product ??= section.Name.Trim();
+        if (!EnsureProduct(product, skill)) { why = $"recipe skipped (unknown product): {section.Name} '{_client.Name(section.Name)}'"; return RecipeBuild.UnknownProduct; }
+
+        var ingredients = new List<IngredientOut>();
+        bool ok = true;
+        foreach (string line in lines.Where(l => l != skillLine))
+        {
+            string body = Regex.Replace(line, @"^.*?consumption\s*:\s*", "", RegexOptions.IgnoreCase);
+            // "One hundred and thirty shares of ..." is one count, not two materials split at "and"
+            body = Regex.Replace(body, @"\b(?<h>one|two|three|four|five)\s+hundred(?:\s+and\s+(?<t>[a-z]+(?:-[a-z]+)?))?", m =>
+                (100 * ParseCount(m.Groups["h"].Value)!.Value + (m.Groups["t"].Success ? ParseCount(m.Groups["t"].Value) ?? 0 : 0)).ToString(), RegexOptions.IgnoreCase);
+            foreach (string segment in Regex.Split(body, @",|;|\band\b"))
+            {
+                string s = segment.Trim();
+                if (s.Length == 0) continue;
+                Match m = CountAndName.Match(s);
+                int amount = 1;
+                string phrase = s;
+                if (m.Success && ParseCount(m.Groups["count"].Value) is int n)
+                {
+                    amount = n;
+                    phrase = m.Groups["name"].Value;
+                }
+                string raw = phrase.Trim().TrimEnd('.', ',', ';').Trim();
+                phrase = MaterialPhrase(phrase);
+                string? key = aliases != null && (aliases.TryGetValue(raw, out string? a) || aliases.TryGetValue(phrase, out a)) ? a : KeyOf(phrase);
+                if (key == null)
+                {
+                    unknownMaterials[phrase] = unknownMaterials.GetValueOrDefault(phrase) + 1;
+                    ok = false;
+                    continue;
+                }
+                if (!KnownItem(key))
+                {
+                    // the second pass takes only materials that are real articles by then (no generic stand-in for a quest weapon)
+                    if (aliases != null) { unknownMaterials[phrase] = unknownMaterials.GetValueOrDefault(phrase) + 1; ok = false; continue; }
+                    EnsureItem(key, 190101, 50, "Material", 11, 1, "recipe material without other data: generic photo and price [low]");
+                }
+                IngredientOut? same = ingredients.FirstOrDefault(i => i.Name == key);
+                if (same != null) same.Amount += amount;
+                else ingredients.Add(new IngredientOut { Name = key, Amount = Math.Max(1, amount), Level = 1 });
+            }
+        }
+        // The English text words some materials unlike the namelist ("Iron Ore level 1", "Red Copper Ore", "Thyme"): the
+        // Chinese template of the same section names them exactly (mapped.ini) [high].
+        if ((!ok || ingredients.Count == 0) && ChineseIngredients(section.Name) is { Count: > 0 } chinese) { ingredients = chinese; ok = true; recovered++; }
+        if (!ok || ingredients.Count == 0) { why = $"recipe materials not resolved: {section.Name} '{_client.Name(section.Name)}'"; return RecipeBuild.Unresolved; }
+        int required = Math.Max(1, int.Parse(level.Groups[1].Value));
+        _recipes.Add(new RecipeOut
+        {
+            Name = product,
+            Category = skill,
+            SkillLevel = required,
+            Photo = PhotoOfItem(product),
+            Amount = 1,
+            Seconds = 3 + required / 20,
+            Ingredients = ingredients,
+            SuccessPercent = 70,
+            Source = product == section.Name.Trim()
+                ? "makingitem.ini (skill, level, materials) [high]; success 70% +5%/level [low]"
+                : $"makingitem.ini [{section.Name}] (skill, level, materials) [high], makes {product} (Generator.CraftingProducts070); success 70% +5%/level [low]",
+        });
+        return RecipeBuild.Built;
     }
 
     // ---------------------------------------------------------------- loot

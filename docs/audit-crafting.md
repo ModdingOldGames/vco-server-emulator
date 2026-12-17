@@ -92,12 +92,22 @@ Not seen in play mode (tests only): ship building, failure loss, SP refusal, the
 
 ## 6. Open
 
-- 249 makingitem.ini sections stay out because the product has no item data (e.g. High-Level / Accurate / Rapid-fire Shock
-  Fire Gun and Flintlock Gun, the casual garments, Secondary Healing Potion, Low-Level Recovery Potion); 39 more name
-  materials neither text resolves (quest weapons as materials, "Level 6 pieces of Cloth").
+- Left-out makingitem.ini sections: a second recipe pass (Generator.CraftingProducts070, data/game/research-070/items/
+  crafting_products_070.csv, one row per section with its source and confidence) builds 50 more recipes (582 in all; 44
+  new product articles: quality gun variants, High-Level outfits, casual garments, Full Dress / Wedding Gown, cannons,
+  sails / hawsers / anchors, Secondary Healing Potion, Level 5 Cloth). 130 stay out, each with its reason in summary.json
+  ("recipes still out"): Cold Iron of Deep Sea / Eaglewood and the level-N shells have no article (Wildwolf..Aeneas line,
+  intensified and labour suits), refined and quest weapons as materials (dragon gear), the Level 7 clothing pattern
+  (captain uniforms), Special Effect potions (siege prizes, timed buffs), 13 ship fittings left to the ship-equipment work.
+  "Level 6 pieces of Cloth" and the misspelt materials now resolve. 11 dragon recipes that the client lists are built but
+  wait for refined and legendary weapons (no refining yet). Details: docs/research/bbo-wiki-crossref-crafting.md.
 - The tools' own handbooks (Container / Sewing Kit / Hammer Handbook, namelist) are not recipes in makingitem.ini.
-- Drawings from quests and pirates (woniu: "high drawings come from quests and pirates") are not wired: the quests that
-  name them as rewards still show "has no server item"; such recipes are known with the skill (gap 7).
+- Drawings from quests and pirates are wired (data/game/research-070/items/drawing_sources_070.csv,
+  Generator.DrawingSources070): 68 quest rewards added (97 quests now give a drawing), sea drawing drops for the 13 captain
+  ranks and 30 named bosses / flagships / fleet leaders (recipes.json DrawingDrops, rolled in ReceiveSeaSpoils; rates are
+  estimates: 2 % a captain, 10 % a boss). A drawing no shop sells keeps gating its recipes when a quest, loot table or
+  pirate gives it; only drawings with no source at all leave their recipes ungated (Level 1-10 Mast / Helm, rams, 23
+  sewing drawings such as the Level 1-10 Sail and Hawser ones).
 - Bonus on other stats (hit, dodge), and a bonus that grows with how often one item was made (ru-forum "the more I made the
   same weapon the more +"), are not modelled.
 - Fixed since: copies sold through stalls, auctions and player trades (and gear from parcels and the warehouse) keep their
