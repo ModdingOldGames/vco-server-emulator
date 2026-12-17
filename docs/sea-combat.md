@@ -299,6 +299,27 @@ from the user's client at runtime; no BBO asset is used.
 - **Default placement:** both go on the sea shortcut bar once per character (`CharacterRecord.SeaTogglesOnBar`): F11 / F12 of
   page 1, or the first free cell. A player who removes them keeps them removed.
 
+### 4b5. Reference video check (2008 sea battle)
+
+Reference only: YouTube "Voyage Century - Sea Battle" (uploaded 2008-03-19, 100 s; a starter smuggling ship fighting the
+"Crete Peg Leg Smuggling Ship" off Crete, English client of the 0.70 era). Nothing from it is in git; side-by-side shots are
+in the local QA folder.
+
+- **Reload, starter ship:** measured at 4 frames/s (resolution +-0.25 s) from the hit floaters: the enemy's volleys at
+  about 20.0 / 25.0 / 30.25 / 35.25 s and the player's hits at about 22.0 / 27.25 / 37.5 s (one miss between) give
+  **about 5.0-5.25 s per battery**. Ours: the grade-1 cannon IDName00000579 reloads in **5.0 s** (seanpcs.json, the
+  2008 Chinese data ShotTime 5000, "confirmed" in content-sources.md). They agree: kept at 5.0 s. The chat also shows the
+  0.70 refusal "[Prompt] Left cannons are reloading and can not fire yet!" when a reloading side is ordered to fire.
+- **Target marker:** the selected ship carries the gold fleur-de-lis over its mast (control.ini top.tga marker, which the
+  client already draws). The video also shows a thin pale double ellipse on the water around the selected enemy. No 0.70
+  file was found that names it (searched objects, specialeffect*.ini, the DLL strings; the nearest art is
+  TEXTURES/quan1.tga, used by effect/DefenceCondition.gm). Not added: it may be the 0.70 engine's own selection ring
+  drawn from a texture we have not identified [open].
+- **Name and bars:** hovering shows the ship name with three bars under it (hull red, sail grey, crew teal) like our
+  NpcShip plate; the selected target also shows in the top-centre target frame (portrait, name, three bars).
+- **Damage floaters:** three numbers side by side over the hit ship, "-15 -15 -0" (hull, sail, crew), pale tan serif
+  digits; "Exp+26" in yellow over the own ship. Ours uses the same bitmap digits and order (WorldLabels floaters).
+
 ## 4c. Sea battlefields (`SeaWorld.Battlefields.cs`, seacombat.json `Battlefields`, `BattlefieldRules`)
 
 Research and evidence: docs/research-battlefields-070.md (section 7 has the 2026-12-13 update). The design is BBO-style:
