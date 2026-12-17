@@ -42,9 +42,9 @@ public sealed class ThrowerDefinition
 /// items.json). Mine damage, blast radius and price per level from WikiHouse ShipItem/Mine (data/game/research-070/items/
 /// ship_equipment_tables.csv, IGG English 2007) [research high]: damage 41/67/98/148/195/281/435/636/914/1286, radius
 /// 92..168, price 420..3300; fuse 20 s (sticky 10 s), weight 10 (research_2007 sec2, 17173 ship/06, ship/08); fire thrower range
-/// 25 + 5 a level and about 33 / 68 / 120 / 195 / 290 / 405 / 535 / 680 / 835 / 1002 burn over 25 s; smoke thrower range
-/// 10 + 3 a level, -13 % accuracy + 3 a level for 20 s + 2 a level; thrower prices and durability as the hook (ram) of their
-/// level (hook durability 300 a level, WikiHouse) [research, medium]. The radius read as 1/4 of the research number in scene
+/// 25 + 5 a level and 35 / 51 / 75 / 108 / 153 / 219 / 339 / 495 / 714 / 1002 burn a second over 25 s; smoke thrower range
+/// 10 + 3 a level, -13 % accuracy - 3 a level for 20..40 s; weight 50; thrower prices and durability as the hook of their
+/// level (hook durability 300 a level, WikiHouse) [research high; BBO-Wiki live mine prices identical]. The radius read as 1/4 of the research number in scene
 /// units, the contact mines' life and the series rules (Mechanical / Half-submerge = contact, Cross Wave = timed with a 25 %
 /// wider blast) are [server].
 /// </summary>
@@ -70,7 +70,13 @@ public static class SeaWeapons
     private static readonly int[] MineDamage = [41, 67, 98, 148, 195, 281, 435, 636, 914, 1286];
     private static readonly int[] MineBlast = [92, 101, 109, 118, 126, 134, 143, 151, 160, 168];
     private static readonly int[] MinePrice = [420, 720, 990, 1260, 1500, 1830, 2130, 2430, 2880, 3300];
-    private static readonly int[] FireBurn = [33, 68, 120, 195, 290, 405, 535, 680, 835, 1002];
+    /// <summary>Greek Fire Thrower burn a second over 25 s: WikiHouse ShipItem/Grappling (IGG English, 2007) [research high]
+    /// (52pk gives 33 for level 1). Was 33/68/120/195/290/405/535/680/835/1002 [research medium]: docs/research/bbo-wiki-crossref-ships.md.</summary>
+    private static readonly int[] FireBurn = [35, 51, 75, 108, 153, 219, 339, 495, 714, 1002];
+    /// <summary>Smoke Thrower effect seconds (WikiHouse: 20 + 2 a level, then 37 and 40 at levels 9 and 10) [research high].</summary>
+    private static readonly int[] SmokeSeconds = [20, 22, 24, 26, 28, 30, 32, 34, 37, 40];
+    /// <summary>Weight of a grappling-slot thrower (WikiHouse: 50, like the hooks) [research high].</summary>
+    private const int ThrowerWeight = 50;
     private static readonly int[] ArmPrice = [50, 400, 1500, 3500, 6800, 12000, 18000, 25000, 35000, 45000];
     /// <summary>Grappling hook durability 300 a level (WikiHouse ShipItem/Grapple) [research high]; throwers share it.</summary>
     private static readonly int[] ArmDurability = [300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000];
@@ -143,7 +149,7 @@ public static class SeaWeapons
                     Level = level,
                     Range = kind == "Fire" ? 25 + 5 * (level - 1) : 10 + 3 * (level - 1),
                     Amount = kind == "Fire" ? FireBurn[i] : 13 + 3 * (level - 1),
-                    Seconds = kind == "Fire" ? FireSeconds : 20 + 2 * (level - 1),
+                    Seconds = kind == "Fire" ? FireSeconds : SmokeSeconds[i],
                     Price = ArmPrice[i],
                     Durability = ArmDurability[i],
                 };
@@ -175,7 +181,7 @@ public static class SeaWeapons
         foreach (ThrowerDefinition thrower in Throwers.Values)
             props[thrower.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
             {
-                ["Photo"] = (long)ThrowerPhoto, ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = "Hook", ["Weight"] = 20L,
+                ["Photo"] = (long)ThrowerPhoto, ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = "Hook", ["Weight"] = (long)ThrowerWeight,
                 ["Level"] = (long)thrower.Level, ["DFG"] = (long)thrower.Durability, ["DFGMax"] = (long)thrower.Durability,
                 ["ShipArmType"] = 5L, ["NeedSkill"] = "SKILL_SEABATTLE", ["NeedSkillLevel"] = (long)thrower.Level,
                 ["GrappleRange"] = (long)thrower.Range, ["Thrower"] = thrower.Kind,

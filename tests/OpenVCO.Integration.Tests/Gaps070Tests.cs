@@ -93,7 +93,8 @@ public sealed class Gaps070Tests
             Assert.True(ship.Hull > yard.Find(ship.Kind, 10)!.Hull, $"{model} hull {ship.Hull} not above tier 10");
             _output.WriteLine($"{model} {ship.Label} tier {ship.Tier} class {ship.Kind}: hull {ship.Hull}, sail {ship.Sail}, crew {ship.Sailors}, cannons {ship.Cannons}, Voyage {ship.Voyage}, profession {ship.Profession}, {ship.Price}");
         }
-        Assert.Equal((840, 54, 110), (yard.Find(2011068)!.Sailors, yard.Find(2011068)!.Cannons, yard.Find(2011068)!.Voyage));
+        // CM0418 is the 0.70 namelist's merchant Guardian Multi Mast Vessel: BBO rebuild-tooltip totals (bbo-wiki-crossref-ships.md).
+        Assert.Equal((300, 54, 115), (yard.Find(2011068)!.Sailors, yard.Find(2011068)!.Cannons, yard.Find(2011068)!.Voyage));
         Assert.Equal((850, 48), (yard.Find(2011069)!.Sailors, yard.Find(2011069)!.Cannons));
         Assert.Contains("San Francisco", yard.FindRebuild(11)!.Cities);
         Assert.Equal(2, yard.FindRebuild(12)!.Items.Count);

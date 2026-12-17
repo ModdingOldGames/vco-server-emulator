@@ -53,6 +53,7 @@ public sealed class ShipOut
     public int? Load { get; set; }
     public int? Triangular { get; set; }
     public int? Square { get; set; }
+    public int? Oar { get; set; }
     public int? Turning { get; set; }
     public int? Voyage { get; set; }
     public int? SecondSkill { get; set; }
