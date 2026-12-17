@@ -91,7 +91,8 @@ public sealed class HotbarAndWindowsTests
         // a passive stunt is refused with a reason; land bar: a land stunt and a function
         client.Command("AddShortcut 0 18 US_SWORD2");
         client.Command("AddShortcut 1 18 US_SWORD1");
-        client.Command("AddShortcut 2 101 IDName00006824");
+        // Team (fun.ini fun0 ".All"): a function for both bars (rest, fun12, is land-only since the bars split by fun.ini)
+        client.Command("AddShortcut 2 101 IDName00006520");
         client.Command("AddShortcut 3 18 US_ATTACK");
         Assert.True(await client.PumpUntilAsync(() => ShortcutNames(client).Count == 3, Wait), string.Join(",", ShortcutNames(client)));
         Assert.DoesNotContain("US_SWORD2", ShortcutNames(client));
@@ -102,7 +103,7 @@ public sealed class HotbarAndWindowsTests
         Assert.True(await client.PumpUntilAsync(() => ShortcutNames(client).Count == 2 && !ShortcutNames(client).Contains("US_SWORD1"), Wait),
             string.Join(",", ShortcutNames(client)));
         Assert.Contains("US_ATTACK", ShortcutNames(client));
-        Assert.Contains("IDName00006824", ShortcutNames(client));
+        Assert.Contains("IDName00006520", ShortcutNames(client));
         // a change at sea stays on the sea bar
         client.Command("RemoveShortcut 0"); // row 0 = slot 2, the function
         Assert.True(await client.PumpUntilAsync(() => ShortcutNames(client).Count == 1, Wait));
@@ -110,7 +111,7 @@ public sealed class HotbarAndWindowsTests
         // ashore again: the land bar as it was, minus the sea-only stunt
         OnServer("hotbarsea", s => { s.EnterScene(AthensSuburb); return 0; });
         Assert.True(await client.PumpUntilAsync(() => ShortcutNames(client).Contains("US_SWORD1"), Wait), string.Join(",", ShortcutNames(client)));
-        Assert.Equal(["US_SWORD1", "IDName00006824"], ShortcutNames(client).Order().Reverse().ToList());
+        Assert.Equal(["US_SWORD1", "IDName00006520"], ShortcutNames(client).Order().Reverse().ToList());
         OnServer("hotbarsea", s =>
         {
             Assert.Equal(["US_ATTACK"], s.Character.SeaShortcuts!.Values.Select(e => e.Name).ToList());

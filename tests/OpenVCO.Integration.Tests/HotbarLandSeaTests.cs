@@ -1,0 +1,251 @@
+using OpenVCO.Client;
+using OpenVCO.Client.World;
+using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// The F1-F12 bar's separate land and sea layouts (user request 2026-12-17, ClientSession.Hotbar) and a player bug report
+/// (2026-12-17: "Shortcuts are not populated automatically with the defaults ... When I go to the sea it also stays with my
+/// land shortcuts ... sometimes I click the up or down arrow ... it won't move"): defaults on new bars, the swap in every kind
+/// of sea scene, a page per bar, newly learned stunts placed once on their bar, the split of older saves, persistence.
+/// </summary>
+[Collection("server")]
+public sealed class HotbarLandSeaTests
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+    private const int AthensSuburb = 1024999;
+    private const int AthensOffshore = 1024003;
+    private const int HighSeas = 1000001;
+    private const int Command = ClientSession.CommandShortcutKind;
+    private const int Skill = ClientSession.SkillShortcutKind;
+    private readonly ServerFixture _fixture;
+
+    public HotbarLandSeaTests(ServerFixture fixture) => _fixture = fixture;
+
+    private World World => _fixture.Server!.Context.World;
+
+    private async Task<GameClient> JoinAsync(string account)
+    {
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
+        await client.JoinAsync(account);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && Find(account) != null, Wait), "not in the world");
+        return client;
+    }
+
+    private ClientSession? Find(string account)
+    {
+        lock (World.Sync) return World.Sessions.LastOrDefault(s => s.InWorld && s.Name.Equals(account, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private T OnServer<T>(string account, Func<ClientSession, T> action)
+    {
+        lock (World.Sync) return action(Find(account)!);
+    }
+
+    /// <summary>The client's Shortcut table as cell -> name.</summary>
+    private static Dictionary<int, string> Bar(GameClient client)
+    {
+        ClientTable? table = client.World.Table("Shortcut");
+        if (table == null) return [];
+        int index = table.ColumnIndex("Index"), name = table.ColumnIndex("Name");
+        return table.Rows.ToDictionary(row => Convert.ToInt32(row[index]), row => Convert.ToString(row[name]) ?? "");
+    }
+
+    private static int Page(GameClient client) => client.World.Self.Properties.TryGetValue("ShortcutPage", out object? page) ? Convert.ToInt32(page) : -1;
+
+    private static string Show(GameClient client) => string.Join(",", Bar(client).OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value)) + " page " + Page(client);
+
+    [Fact]
+    public void Each_shortcut_has_its_bar_by_the_070_data()
+    {
+        // stunts by their 0.70 scenes
+        Assert.Equal((true, false), ClientSession.StuntPlaces("US_SWORD1"));
+        Assert.Equal((false, true), ClientSession.StuntPlaces("US_ATTACK"));
+        Assert.Equal((false, true), ClientSession.StuntPlaces("US_SPEEDUP"));
+        Assert.Equal((true, false), ClientSession.StuntPlaces("US_FOUNDRY3")); // workshop + land
+        Assert.Equal((false, false), ClientSession.StuntPlaces("US_SWORD2")); // passive
+        // Command window functions by fun.ini (.Sea / .All / neither)
+        Assert.Equal((false, true), ClientSession.ShortcutPlaces(Command, ClientSession.SeaAttackFunction));
+        Assert.Equal((false, true), ClientSession.ShortcutPlaces(Command, ClientSession.AutoCannonFunction));
+        Assert.Equal((true, false), ClientSession.ShortcutPlaces(Command, ClientSession.LandAttackFunction));
+        Assert.Equal((true, false), ClientSession.ShortcutPlaces(Command, ClientSession.RestFunction));
+        Assert.Equal((true, true), ClientSession.ShortcutPlaces(Command, ClientSession.PickUpFunction));
+        Assert.Equal((true, true), ClientSession.ShortcutPlaces(Command, "IDName00006520"));
+        // emotes ashore, items everywhere
+        Assert.Equal((true, false), ClientSession.ShortcutPlaces(ClientSession.EmoteShortcutKind, "Wave"));
+        Assert.Equal((true, true), ClientSession.ShortcutPlaces(3, "IDName00006828"));
+    }
+
+    [Fact]
+    public void The_two_bars_and_their_pages_survive_a_save_and_load()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "openvco-hotbar-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var record = new CharacterRecord { Name = "Persist", ShortcutPage = 2, SeaShortcutPage = 3, HotbarVersion = 1 };
+            record.Shortcuts[13] = new ShortcutEntry { Kind = Skill, Name = "US_SWORD1" };
+            record.SeaShortcuts = new() { [0] = new ShortcutEntry { Kind = Command, Name = ClientSession.SeaAttackFunction } };
+            record.ShortcutsOffered.Add("S:US_ATTACK");
+            var backend = new JsonAccountBackend(path);
+            backend.Save(new() { ["persist"] = new AccountRecord { Characters = [record] } });
+            CharacterRecord loaded = backend.Load()["persist"].Characters[0];
+            Assert.Equal("US_SWORD1", loaded.Shortcuts[13].Name);
+            Assert.Equal(ClientSession.SeaAttackFunction, loaded.SeaShortcuts![0].Name);
+            Assert.Equal((2, 3, 1), (loaded.ShortcutPage, loaded.SeaShortcutPage, loaded.HotbarVersion));
+            Assert.Contains("S:US_ATTACK", loaded.ShortcutsOffered);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task A_new_character_gets_default_land_and_sea_bars_that_swap_in_every_sea_scene_with_a_page_each()
+    {
+        using GameClient client = await JoinAsync("hbdefaults");
+        OnServer("hbdefaults", s => { s.EnterScene(AthensSuburb); return 0; });
+        // ashore: F1 attack, F2 rest
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(0) == ClientSession.LandAttackFunction, Wait), Show(client));
+        Assert.Equal(ClientSession.RestFunction, Bar(client)[1]);
+        Assert.Equal(0, Page(client));
+        client.SetShortcutPage(2);
+        Assert.True(await client.PumpUntilAsync(() => Page(client) == 2, Wait), Show(client));
+
+        // offshore, the high seas: the sea bar (F1 sea attack, F11 Auto fire, F12 Pick Up) on its own page 0
+        foreach (int scene in new[] { AthensOffshore, HighSeas })
+        {
+            OnServer("hbdefaults", s => { s.ForceLand = false; s.EnterScene(scene); return 0; });
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == scene && Bar(client).GetValueOrDefault(0) == ClientSession.SeaAttackFunction, Wait),
+                scene + ": " + Show(client));
+            Assert.Equal(ClientSession.AutoCannonFunction, Bar(client)[10]);
+            Assert.Equal(ClientSession.PickUpFunction, Bar(client)[11]);
+            Assert.DoesNotContain(ClientSession.LandAttackFunction, Bar(client).Values);
+            Assert.True(await client.PumpUntilAsync(() => Page(client) is 0 or 3, Wait), Show(client));
+            client.SetShortcutPage(3);
+            Assert.True(await client.PumpUntilAsync(() => Page(client) == 3, Wait), Show(client));
+        }
+        // the sea pages turn through all four, both ways
+        foreach (int page in new[] { 0, 1, 2, 3, 2, 1, 0 })
+        {
+            client.SetShortcutPage(page);
+            Assert.True(await client.PumpUntilAsync(() => Page(client) == page, Wait), Show(client));
+        }
+        Assert.Equal(-1, OnServer("hbdefaults", s => { s.SetShortcutPage(4); return s.Character.SeaShortcutPage == 4 ? 4 : -1; }));
+
+        // ashore again: the land bar on the land page it was left on
+        OnServer("hbdefaults", s => { s.EnterScene(AthensSuburb); return 0; });
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(0) == ClientSession.LandAttackFunction && Page(client) == 2, Wait), Show(client));
+        OnServer("hbdefaults", s =>
+        {
+            Assert.Equal((2, 0), (s.Character.ShortcutPage, s.Character.SeaShortcutPage));
+            Assert.Equal(1, s.Character.HotbarVersion);
+            return 0;
+        });
+    }
+
+    [ClientInstallFact]
+    public async Task Learned_stunts_go_to_the_first_free_cell_of_their_own_bar_once_and_removals_stick()
+    {
+        using GameClient client = await JoinAsync("hblearn");
+        OnServer("hblearn", s =>
+        {
+            s.EnterScene(AthensSuburb);
+            s.GrantSkill("SKILL_SWORD", 30);
+            s.GrantSkill("SKILL_NAVIGATE", 30);
+            return 0;
+        });
+        // a land stunt: the land bar's first free cell (F3, after the two defaults), not the sea bar
+        OnServer("hblearn", s => { s.GmStunt("US_SWORD1", 1); return 0; });
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(2) == "US_SWORD1", Wait), Show(client));
+        // a sea stunt learned ashore goes to the sea bar only; a passive goes nowhere
+        OnServer("hblearn", s => { s.GmStunt("US_ATTACK", 1); s.GmStunt("US_SWORD2", 1); return 0; });
+        OnServer("hblearn", s =>
+        {
+            Assert.DoesNotContain(s.Character.Shortcuts.Values, e => e.Name is "US_ATTACK" or "US_SWORD2");
+            Assert.Equal("US_ATTACK", s.Character.SeaShortcuts![1].Name); // F1 sea attack, then the first free cell
+            Assert.DoesNotContain(s.Character.SeaShortcuts.Values, e => e.Name is "US_SWORD1" or "US_SWORD2");
+            return 0;
+        });
+
+        // removed by the player: a level-up does not put it back
+        client.Command("RemoveShortcut 2"); // rows: 0 attack, 1 rest, 2 US_SWORD1
+        Assert.True(await client.PumpUntilAsync(() => !Bar(client).ContainsValue("US_SWORD1"), Wait), Show(client));
+        OnServer("hblearn", s => { s.GmStunt("US_SWORD1", 2); return 0; });
+        await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(0.5));
+        Assert.DoesNotContain("US_SWORD1", Bar(client).Values);
+
+        // never over another shortcut: page 1 full of the player's own, the next stunt goes to page 2 (cell 12)
+        OnServer("hblearn", s =>
+        {
+            for (int cell = 0; cell < 12; cell++)
+                if (!s.Character.Shortcuts.ContainsKey(cell)) s.Character.Shortcuts[cell] = new ShortcutEntry { Kind = 3, Name = "IDName00000001" };
+            s.GmStunt("US_SWORD3", 1);
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(12) == "US_SWORD3", Wait), Show(client));
+        Assert.Equal(ClientSession.LandAttackFunction, Bar(client)[0]);
+
+        // at sea the sea stunt is there, the land ones are not
+        OnServer("hblearn", s => { s.ForceLand = false; s.EnterScene(AthensOffshore); return 0; });
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(1) == "US_ATTACK", Wait), Show(client));
+        Assert.DoesNotContain("US_SWORD3", Bar(client).Values);
+        // editing the sea bar leaves the land bar alone
+        client.Command("AddShortcut 5 101 IDName00006826");
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(5) == "IDName00006826", Wait), Show(client));
+        OnServer("hblearn", s =>
+        {
+            Assert.DoesNotContain(s.Character.Shortcuts.Values, e => e.Name == "IDName00006826");
+            Assert.Equal("US_SWORD3", s.Character.Shortcuts[12].Name);
+            return 0;
+        });
+    }
+
+    [ClientInstallFact]
+    public async Task An_older_single_bar_is_split_into_land_and_sea_bars_once()
+    {
+        using GameClient client = await JoinAsync("hbmigrate");
+        OnServer("hbmigrate", s =>
+        {
+            CharacterRecord c = s.Character;
+            c.HotbarVersion = 0;
+            c.SeaTogglesOnBar = false;
+            c.ShortcutsOffered.Clear();
+            c.SeaShortcuts = null;
+            c.Shortcuts.Clear();
+            c.Shortcuts[0] = new ShortcutEntry { Kind = Skill, Name = "US_SWORD1" };
+            c.Shortcuts[1] = new ShortcutEntry { Kind = Skill, Name = "US_ATTACK" };
+            c.Shortcuts[2] = new ShortcutEntry { Kind = 3, Name = "IDName00000001" };
+            c.Shortcuts[3] = new ShortcutEntry { Kind = Command, Name = "IDName00006520" };
+            c.Shortcuts[4] = new ShortcutEntry { Kind = Command, Name = ClientSession.RestFunction };
+            c.Shortcuts[5] = new ShortcutEntry { Kind = ClientSession.EmoteShortcutKind, Name = "Wave" };
+            c.UniqueSkills.RemoveAll(u => u.Key is "US_SWORD3" or "US_CHASE");
+            c.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_SWORD3", Level = 1 }); // learned, not on the bar: maybe removed
+            c.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_CHASE", Level = 1 }); // a sea stunt for the new sea bar
+            s.EnsureHotbars();
+            Assert.Equal(1, c.HotbarVersion);
+            // land: everything but the sea-only stunt; no defaults on a bar the player had set up; US_SWORD3 not put back
+            Assert.Equal(["0=US_SWORD1", "2=IDName00000001", "3=IDName00006520", "4=" + ClientSession.RestFunction, "5=Wave"],
+                c.Shortcuts.OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value.Name).ToList());
+            // sea: the sea stunt kept in its cell, the shared entries copied, the sea defaults and the learned sea stunt added
+            Dictionary<int, ShortcutEntry> sea = c.SeaShortcuts!;
+            Assert.Equal("US_ATTACK", sea[1].Name);
+            Assert.Equal("IDName00000001", sea[2].Name);
+            Assert.Equal("IDName00006520", sea[3].Name);
+            Assert.Equal(ClientSession.SeaAttackFunction, sea[0].Name);
+            Assert.Equal(ClientSession.AutoCannonFunction, sea[10].Name);
+            Assert.Equal(ClientSession.PickUpFunction, sea[11].Name);
+            Assert.Contains(sea.Values, e => e.Name == "US_CHASE");
+            Assert.DoesNotContain(sea.Values, e => e.Name is "US_SWORD1" or "Wave" or ClientSession.RestFunction);
+            // once only
+            c.Shortcuts.Remove(0);
+            s.EnsureHotbars();
+            Assert.False(c.Shortcuts.ContainsKey(0));
+            return 0;
+        });
+    }
+}

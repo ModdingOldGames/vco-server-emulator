@@ -353,6 +353,8 @@ public sealed partial class ClientSession
         // Vendition raises the booth's limits (ClientSession.ProfessionStunts).
         RefreshStallLimits();
         SendStuntEffects();
+        // a newly learned active stunt goes onto its bar (ClientSession.Hotbar)
+        if (!IsBot && _inventorySent && PlaceLearnedStunts()) SendShortcuts();
     }
 
     private readonly HashSet<string> _stuntEffectsSent = [];

@@ -1,0 +1,208 @@
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
+
+namespace VoyageCentury.Core.Sessions;
+
+/// <summary>
+/// The F1-F12 bar's land and sea layouts (user request and player bug report 2026-12-17).
+/// <para>0.70 client [RE, UILogic_Main / wn_3dwnd C3DToolsBar]: one "Shortcut" table (Index, Kind, Name), one "ShortcutPage"
+/// property and the commands "AddShortcut %d %d %s", "RemoveShortcut %d", "HandToShortcut %d", "ShortcutPage %d"; the client
+/// has no land/sea notion of its own, so a land and a sea layout can only be the server sending the other table. BBO
+/// (local client screenshots, Bounty Bay Online(ENG)/ScreenShot) shows exactly that: ashore F1 is the land attack (fun16
+/// l_attack.tga) on page 0, at sea F1 is the sea attack (fun15 s_attack.tga) on page 2 (once page 1) for the same character,
+/// with other cells, so each bar keeps its own cells and its own page.</para>
+/// <list type="bullet">
+/// <item>Two layouts per character (CharacterRecord.Shortcuts / SeaShortcuts, four pages of 12 each) and two pages
+/// (ShortcutPage / SeaShortcutPage); the shown one swaps when the player sails off or comes ashore (EnterScene).</item>
+/// <item>Defaults on an empty bar, once per character: land F1 attack, F2 rest; sea F1 attack, F11 Auto fire, F12 Pick Up
+/// (BBO screenshots for F1; the 2007 beta starting profile of vco-game-server creation.json for rest and the sea functions;
+/// Auto fire / Pick Up from b947cae).</item>
+/// <item>A newly learned active stunt goes to the first free cell of its bar (land, sea, or both by the 0.70 scenes of the
+/// stunt), never over another shortcut, the next page when a page is full; passives never; each once only, so a shortcut
+/// the player removed is not put back (CharacterRecord.ShortcutsOffered).</item>
+/// </list>
+/// </summary>
+public sealed partial class ClientSession
+{
+    /// <summary>Cells of one bar: four pages of F1-F12.</summary>
+    public const int HotbarCells = 48;
+    public const int EmoteShortcutKind = 100;
+
+    public const string LandAttackFunction = "IDName00006817";
+    public const string SeaAttackFunction = "IDName00006825";
+    public const string RestFunction = "IDName00006824";
+
+    private static readonly (int Slot, int Kind, string Name)[] LandDefaults =
+    [
+        (0, CommandShortcutKind, LandAttackFunction),
+        (1, CommandShortcutKind, RestFunction),
+    ];
+
+    private static readonly (int Slot, int Kind, string Name)[] SeaDefaults =
+    [
+        (0, CommandShortcutKind, SeaAttackFunction),
+        (10, CommandShortcutKind, AutoCannonFunction),
+        (11, CommandShortcutKind, PickUpFunction),
+    ];
+
+    /// <summary>0.70 window/fun.ini functions marked ".Sea" (the At Sea page only).</summary>
+    private static readonly HashSet<string> SeaOnlyFunctions =
+        ["IDName00006826", "IDName00006827", SeaAttackFunction, "IDName00006828", AutoCannonFunction, "OceanRob", "disposal", "AutoAim"];
+
+    /// <summary>0.70 window/fun.ini functions with neither ".All" nor ".Sea" (the On Land page only).</summary>
+    private static readonly HashSet<string> LandOnlyFunctions =
+    [
+        "SKILL_FOUNDRY", "SKILL_SHIPBUILDING", "SKILL_ALCHEMY", "SKILL_SEWING", "SKILL_MINING", "SKILL_LUMBER",
+        RestFunction, "IDName00006823", LandAttackFunction, "scan", "PortBrowser", "AutoRecover", "AutoCollect", "Blog", "War",
+    ];
+
+    /// <summary>Where a special skill works: the 0.70 UniqueSkill scenes (on land; offshore, high seas, boarding) or the work
+    /// stunt's side; passives (no cooldown) on neither bar.</summary>
+    public static (bool Land, bool Sea) StuntPlaces(string key)
+    {
+        if (WorkStuntCatalog.Find(key) is { } work) return !work.Active ? (false, false) : (!work.Sea, work.Sea);
+        UniqueSkillDefinition? definition = UniqueSkillCatalog.FirstOrDefault(candidate => candidate.Key == key);
+        if (definition is not { Active: true }) return (false, false);
+        const int sea = UniqueSkillDefinition.Offshore | UniqueSkillDefinition.HighSea | UniqueSkillDefinition.Boarding;
+        bool land = (definition.Scenes & UniqueSkillDefinition.OnLand) != 0, atSea = (definition.Scenes & sea) != 0;
+        // a stunt without scenes in the data counts as a land one (its Command window grid)
+        return !land && !atSea ? (true, false) : (land, atSea);
+    }
+
+    private static bool IsStunt(string key) => UniqueSkillCatalog.Any(definition => definition.Key == key) || WorkStuntCatalog.Find(key) != null;
+
+    /// <summary>Which bar a shortcut belongs on: stunts by their scenes, Command window functions by fun.ini, emotes ashore
+    /// only, items, pets and everything else on both.</summary>
+    public static (bool Land, bool Sea) ShortcutPlaces(int kind, string name)
+    {
+        if (IsStunt(name)) return StuntPlaces(name);
+        if (kind == CommandShortcutKind)
+            return SeaOnlyFunctions.Contains(name) ? (false, true) : LandOnlyFunctions.Contains(name) ? (true, false) : (true, true);
+        if (kind == EmoteShortcutKind) return (true, false);
+        return (true, true);
+    }
+
+    private static string OfferTag(bool sea, string name) => (sea ? "S:" : "L:") + name;
+
+    /// <summary>Puts a shortcut in its wanted cell if free, else the first free cell (page by page); never over another and
+    /// never twice. False when it is there already or the bar is full.</summary>
+    private static bool PlaceShortcut(Dictionary<int, ShortcutEntry> bar, int kind, string name, int wanted = -1)
+    {
+        if (bar.Values.Any(entry => entry.Name == name && entry.Kind == kind)) return false;
+        int slot = wanted >= 0 && wanted < HotbarCells && !bar.ContainsKey(wanted)
+            ? wanted
+            : Enumerable.Range(0, HotbarCells).FirstOrDefault(cell => !bar.ContainsKey(cell), -1);
+        if (slot < 0) return false;
+        bar[slot] = new ShortcutEntry { Kind = kind, Name = name };
+        return true;
+    }
+
+    /// <summary>
+    /// Brings an older save to two bars (once, at login): entries for one side only move to that side's bar, those for both
+    /// are kept ashore and copied to sea; an empty land bar and the new sea bar get their default actions, and learned active
+    /// stunts go onto a bar that was empty or new. On a bar the player had set up the learned stunts count as offered
+    /// already: a stunt he took off before is not put back.
+    /// </summary>
+    public void EnsureHotbars()
+    {
+        CharacterRecord c = Character;
+        if (c.HotbarVersion >= 1)
+        {
+            c.SeaShortcuts ??= [];
+            return;
+        }
+        bool landFresh = c.Shortcuts.Count == 0;
+        bool seaFresh = c.SeaShortcuts == null || c.SeaShortcuts.Count == 0;
+        if (c.SeaShortcuts == null) SplitSeaBar();
+        Dictionary<int, ShortcutEntry> sea = c.SeaShortcuts!;
+        foreach ((bool atSea, bool fresh, Dictionary<int, ShortcutEntry> bar, (int Slot, int Kind, string Name)[] defaults)
+                 in new[] { (false, landFresh, c.Shortcuts, LandDefaults), (true, seaFresh, sea, SeaDefaults) })
+        {
+            foreach ((int slot, int kind, string name) in defaults)
+            {
+                // Auto fire / Pick Up were put on the sea bar once already (b947cae) when SeaTogglesOnBar is set
+                bool toggle = atSea && (name == AutoCannonFunction || name == PickUpFunction);
+                if (fresh && !(toggle && c.SeaTogglesOnBar)) PlaceShortcut(bar, kind, name, slot);
+                c.ShortcutsOffered.Add(OfferTag(atSea, name));
+            }
+            foreach (ShortcutEntry entry in bar.Values) c.ShortcutsOffered.Add(OfferTag(atSea, entry.Name));
+            if (!fresh)
+            {
+                foreach (UniqueSkillEntry stunt in c.UniqueSkills) c.ShortcutsOffered.Add(OfferTag(atSea, stunt.Key));
+            }
+        }
+        c.SeaTogglesOnBar = true;
+        PlaceLearnedStunts();
+        c.HotbarVersion = 1;
+    }
+
+    /// <summary>The sea bar split off the single bar of an older save: one-side entries move, both-side entries are copied.</summary>
+    private void SplitSeaBar()
+    {
+        var sea = new Dictionary<int, ShortcutEntry>();
+        foreach ((int slot, ShortcutEntry entry) in Character.Shortcuts.ToList())
+        {
+            (bool land, bool atSea) = ShortcutPlaces(entry.Kind, entry.Name);
+            if (!atSea) continue;
+            sea[slot] = new ShortcutEntry { Kind = entry.Kind, Name = entry.Name };
+            if (!land) Character.Shortcuts.Remove(slot);
+        }
+        Character.SeaShortcuts = sea;
+    }
+
+    /// <summary>Learned active stunts not yet offered go to the first free cell of their bar(s); true when a bar changed.</summary>
+    public bool PlaceLearnedStunts()
+    {
+        CharacterRecord c = Character;
+        if (c.SeaShortcuts == null) return false;
+        bool changed = false;
+        foreach (UniqueSkillEntry stunt in c.UniqueSkills.ToList())
+        {
+            if (stunt.Level <= 0) continue;
+            (bool land, bool sea) = StuntPlaces(stunt.Key);
+            foreach ((bool atSea, Dictionary<int, ShortcutEntry> bar) in new[] { (false, c.Shortcuts), (true, c.SeaShortcuts) })
+            {
+                if (!(atSea ? sea : land) || !c.ShortcutsOffered.Add(OfferTag(atSea, stunt.Key))) continue;
+                if (PlaceShortcut(bar, SkillShortcutKind, stunt.Key))
+                {
+                    changed = true;
+                    Log.Info(Tag, $"{Name}: {stunt.Key} put on the {(atSea ? "sea" : "land")} bar");
+                }
+            }
+        }
+        return changed;
+    }
+
+    /// <summary>The client's special-skill shortcut kind (UiData.SkillKind).</summary>
+    public const int SkillShortcutKind = 18;
+
+    /// <summary>The page of the bar the client shows.</summary>
+    public int ShownShortcutPage
+    {
+        get => _seaShortcutsShown ? Character.SeaShortcutPage : Character.ShortcutPage;
+        set
+        {
+            if (_seaShortcutsShown) Character.SeaShortcutPage = value;
+            else Character.ShortcutPage = value;
+        }
+    }
+
+    /// <summary>"AddShortcut" / "HandToShortcut": a shortcut the player placed counts as offered on that bar.</summary>
+    public void SetShortcut(int slot, int kind, string name)
+    {
+        if (slot < 0 || slot >= HotbarCells) return;
+        ShownShortcuts[slot] = new ShortcutEntry { Kind = kind, Name = name };
+        Character.ShortcutsOffered.Add(OfferTag(_seaShortcutsShown, name));
+        SendShortcuts();
+    }
+
+    /// <summary>"ShortcutPage &amp;lt;0-3&amp;gt;": the page of the bar shown now.</summary>
+    public void SetShortcutPage(int page)
+    {
+        if (page < 0 || page >= HotbarCells / 12) return;
+        ShownShortcutPage = page;
+        SetProperty("ShortcutPage", page);
+        Save();
+    }
+}

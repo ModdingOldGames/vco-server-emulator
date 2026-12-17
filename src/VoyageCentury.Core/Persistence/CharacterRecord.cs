@@ -70,8 +70,8 @@ public sealed partial class CharacterRecord
     public Dictionary<int, ShortcutEntry> Shortcuts { get; set; } = [];
     /// <summary>
     /// The F1-F12 bar used while the player is at sea (offshore, sea battles, the high seas): its own layout, swapped in
-    /// when the player sails off and out again ashore (ClientSession.ShownShortcuts). null until the first time at sea,
-    /// when it is seeded from the single bar older saves have. Source: tester's memory of the original (Soldier96, rc6
+    /// when the player sails off and out again ashore (ClientSession.ShownShortcuts). null only in older saves, which
+    /// ClientSession.EnsureHotbars splits at login (CharacterRecord.HotbarVersion). Source: tester's memory of the original (Soldier96, rc6
     /// feedback 2026-12-15: "if u go into sea battle, the skill tab should switch to the sea mode skills").
     /// </summary>
     public Dictionary<int, ShortcutEntry>? SeaShortcuts { get; set; }

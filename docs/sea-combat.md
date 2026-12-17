@@ -297,7 +297,8 @@ from the user's client at runtime; no BBO asset is used.
 - The server tells the client the state with the script `SeaToggles <autofire> <pickup>` (0/1) for the bar and Command window
   icons.
 - **Default placement:** both go on the sea shortcut bar once per character (`CharacterRecord.SeaTogglesOnBar`): F11 / F12 of
-  page 1, or the first free cell. A player who removes them keeps them removed.
+  page 1, or the first free cell. A player who removes them keeps them removed. Since the land/sea bar split they are two of
+  the sea bar's defaults (with the sea attack on F1): `ClientSession.Hotbar`, docs/protocol.md "Shortcut bar".
 
 ### 4b5. Reference video check (2008 sea battle)
 

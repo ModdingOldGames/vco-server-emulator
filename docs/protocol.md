@@ -352,6 +352,24 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `ItemPwdLogin` | ? | (inferred) unlock item/bag password | listed-not-impl | absent |
 | `ItemPwdSet` | ? | (inferred) set item/bag password | listed-not-impl | absent |
 
+#### Shortcut bar: land and sea layouts (`ClientSession.Hotbar`)
+
+The 0.70 client has one Shortcut table (`Index` 0-47 = page * 12 + F-key, `Kind`, `Name`) and one `ShortcutPage`
+property; it knows no land or sea bar [RE: UILogic_Main / wn_3dwnd C3DToolsBar strings]. The server keeps two layouts per
+character (`Shortcuts`, `SeaShortcuts`) and two pages (`ShortcutPage`, `SeaShortcutPage`) and sends the one for where
+the player is: on every scene change between land and any sea scene (offshore, High Seas, battle and salvage copies) it
+clears and refills the Shortcut table and sets `ShortcutPage` to that bar's page. `AddShortcut`, `RemoveShortcut`,
+`HandToShortcut` and `ShortcutPage` act on the bar shown. BBO does the same (local client screenshots: page 0 ashore with the
+land attack on F1, page 2 at sea with the sea attack on F1).
+
+- Defaults, once per character on an empty bar: land F1 attack (`IDName00006817`), F2 rest (`IDName00006824`); sea F1
+  attack (`IDName00006825`), F11 Auto fire, F12 Pick Up. Kind 101 = a Command window function.
+- A newly learned active stunt goes to the first free cell of its bar (by its 0.70 scenes: land, sea or both; work stunts by
+  their side), the next page when one is full, never over another shortcut; passives never. Each goes once
+  (`ShortcutsOffered`), so one the player removed stays off.
+- Older saves (`HotbarVersion` 0) are split once at login: one-side entries (stunts by scenes, functions by fun.ini
+  `.Sea` / `.All` / neither, emotes ashore) move to their bar, items and both-side functions are on both.
+
 ### Bank / money
 
 | Command | Arguments | Meaning | C# emulator | C++ ref |

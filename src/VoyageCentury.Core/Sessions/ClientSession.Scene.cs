@@ -52,6 +52,7 @@ public sealed partial class ClientSession
         foreach (ShortcutEntry shortcut in character.Shortcuts.Values.Where(entry => entry.Kind == 1 && entry.Name.StartsWith("NEW_", StringComparison.Ordinal)))
             shortcut.Kind = ViewId.BagItems;
         DropPassiveShortcuts();
+        EnsureHotbars();
         if (character.Money < 0) character.Money = WorldSettings.StartMoney;
         if (character.Skills.Count == 0)
         {
