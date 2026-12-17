@@ -404,6 +404,19 @@ public sealed partial class ClientSession
            && quest.Item.Length > 0 && ItemCatalog.Number(quest.Item, "ItemType") == SeaPackets.ItemTypeGoods;
 
     /// <summary>
+    /// A Bring quest that asks for more unstackable articles than the bag holds at once (0.70 85702 "Capability Test": 10 each
+    /// of three Kryss, 30 weapons against an 18-slot bag). The 0.70 journal only says "make" them; how its server took them
+    /// is not known, so they are handed in over several visits like the carrying quests (EconomyRules.PartialQuestDelivery),
+    /// counted per article in QuestProgress.Counts [server: makes the quest completable].
+    /// </summary>
+    public bool OversizeQuest(QuestDefinition quest)
+        => Rule.Economy.PartialQuestDelivery && quest.Kind == QuestKind.Bring && quest.Requires.Count > 0
+           && quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagSlots;
+
+    /// <summary>Articles of an oversize quest (OversizeQuest) already handed in.</summary>
+    private static int Handed(QuestProgress? progress, string item) => progress?.Counts?.GetValueOrDefault(item) ?? 0;
+
+    /// <summary>
     /// Talking to the NPC of a carrying quest without the whole amount hands in what is aboard (the rest of the quest stays
     /// open); with enough aboard the quest completes as before (CompleteQuest takes only what is still owed).
     /// </summary>
@@ -414,7 +427,29 @@ public sealed partial class ClientSession
         for (int row = 0; row < recorded.Count; row++)
         {
             (QuestDefinition quest, QuestProgress progress) = recorded[row];
-            if (quest.ReturnTo != npcId || !CarryingQuest(quest) || QuestSatisfied(quest, progress)) continue;
+            if (quest.ReturnTo != npcId || QuestSatisfied(quest, progress)) continue;
+            if (OversizeQuest(quest))
+            {
+                var parts = new List<string>();
+                foreach (QuestItem item in quest.Requires)
+                {
+                    int still = Math.Max(1, item.Amount) - Handed(progress, item.Name), held = Owned(item.Name);
+                    if (still <= 0 || held <= 0) continue;
+                    int part = Math.Min(still, held);
+                    TakeOwned(item.Name, part, "(task item handed in)");
+                    progress.Counts ??= [];
+                    progress.Counts[item.Name] = Handed(progress, item.Name) + part;
+                    parts.Add($"{part} x {ItemLabel(item.Name)} ({progress.Counts[item.Name]}/{Math.Max(1, item.Amount)})");
+                }
+                if (parts.Count == 0) continue;
+                progress.Count = Carried(quest, progress);
+                ReportProgress(row, progress.Count);
+                SystemMessage($"{QuestTitle(quest)}: you hand over {string.Join(", ", parts)}.", SystemMessageKind.Prompt);
+                Log.Info(Tag, $"{Name} hands in part of quest {quest.Id}: {string.Join(", ", parts)}");
+                changed = true;
+                continue;
+            }
+            if (!CarryingQuest(quest)) continue;
             int owed = quest.Count - progress.Delivered, aboard = Owned(quest.Item);
             if (owed <= 0 || aboard <= 0) continue;
             int handed = Math.Min(owed, aboard);
@@ -494,7 +529,7 @@ public sealed partial class ClientSession
     private int StandingProgress(QuestDefinition quest, QuestProgress progress) => quest.Kind switch
     {
         QuestKind.Bring when CarryingQuest(quest) => Math.Min(quest.Count, progress.Delivered),
-        QuestKind.Bring => Carried(quest),
+        QuestKind.Bring => Carried(quest, progress),
         QuestKind.Earn => (int)Math.Min(quest.Count, Money),
         QuestKind.Skill => Math.Min(quest.Count, quest.Skill.StartsWith("US_", StringComparison.Ordinal) ? UniqueSkillLevel(quest.Skill) : SkillLevel(quest.Skill)),
         QuestKind.Level => Math.Min(quest.Count, QuestLevel(quest)),
@@ -526,9 +561,9 @@ public sealed partial class ClientSession
         _ => quest.TargetName,
     };
 
-    private int Carried(QuestDefinition quest)
+    private int Carried(QuestDefinition quest, QuestProgress? progress = null)
         => quest.Requires.Count > 0
-            ? quest.Requires.Count(item => Owned(item.Name) >= Math.Max(1, item.Amount))
+            ? quest.Requires.Count(item => Owned(item.Name) + (OversizeQuest(quest) ? Handed(progress, item.Name) : 0) >= Math.Max(1, item.Amount))
             : Math.Min(quest.Count, Owned(quest.Item));
 
     /// <summary>True inside an event window "MM-DD..MM-DD" (wrapping the new year), when events are enabled.</summary>
@@ -586,7 +621,8 @@ public sealed partial class ClientSession
             return;
         }
         if (quest.Kind is QuestKind.Bring or QuestKind.Discovery && quest.Requires.Count > 0)
-            foreach (QuestItem item in quest.Requires) TakeOwned(item.Name, Math.Max(1, item.Amount), "(task item handed in)");
+            foreach (QuestItem item in quest.Requires)
+                TakeOwned(item.Name, Math.Max(0, Math.Max(1, item.Amount) - (OversizeQuest(quest) ? Handed(progress, item.Name) : 0)), "(task item handed in)");
         else if (quest.Kind == QuestKind.Bring) TakeOwned(quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)");
         if (quest.Kind == QuestKind.Deliver)
             foreach (QuestItem item in quest.GiveItems)
