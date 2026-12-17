@@ -82,6 +82,8 @@ public sealed class LinkOut
     public string? RequiredItem { get; set; }
     /// <summary>Silver charged to pass (e.g. the Goree Island dungeon).</summary>
     public int? Fee { get; set; }
+    /// <summary>Land instance this portal opens a team copy of (data/game/instances.json key, 0.70 "old copy" portals).</summary>
+    public string? Instance { get; set; }
     public string Evidence { get; set; } = "";
 }
 

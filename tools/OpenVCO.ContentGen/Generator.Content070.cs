@@ -197,6 +197,9 @@ public sealed partial class Generator
     /// mark for the key when the map has one (0.70 person marks), else on free ground near the spawn.</summary>
     private int Npc070(int sceneId, string? key, string name, string role, string source, string greeting = "", int[]? extra = null, string[]? extraText = null, bool quests = true)
     {
+        // the instance quest givers stand beside their instance's portal (Generator.InstancePortals070, INST-01)
+        var giverSpot = role == "daily" ? InstanceGiverSpot(name) : null;
+        if (giverSpot is { } spot) sceneId = spot.Scene;
         if (!_scenes.TryGetValue(sceneId, out SceneInfo? scene)) return 0;
         string wanted = Norm(name);
         var existing = AllNpcs().Where(n => n.Scene == sceneId && Norm(n.Name) == wanted).OrderBy(n => n.Id).Select(n => n.Id).FirstOrDefault();
@@ -211,12 +214,12 @@ public sealed partial class Generator
         }
         int id = _next070Npc++;
         Mark? mark = key == null ? null : scene.Marks.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
-        Vector3 at = mark != null ? scene.Ground(mark.X, mark.Z, mark.Y) : FreeSpot(scene, id);
+        Vector3 at = giverSpot is { } beside ? beside.At : mark != null ? scene.Ground(mark.X, mark.Z, mark.Y) : FreeSpot(scene, id);
         var npc = new NpcOut
         {
             Id = id, Scene = sceneId, Model = Npc070Models[id % Npc070Models.Length], Name = name, X = R2(at.X), Y = R2(at.Y), Z = R2(at.Z),
             Greeting = greeting.Length > 0 ? greeting : $"Greetings, captain. I am {name}.", Role = role,
-            Source = source + (mark != null ? $"; position: map mark {key} [high]" : "; position near the scene spawn [low]") + "; model [low]",
+            Source = source + (giverSpot is { } pinned ? "; position: " + pinned.Source : mark != null ? $"; position: map mark {key} [high]" : "; position near the scene spawn [low]") + "; model [low]",
         };
         if (quests) npc.Options.Add(new OptionOut { Action = "Quests", Text = "Tasks" });
         npc.Options.Add(new OptionOut { Action = "Bye", Text = "Goodbye" });

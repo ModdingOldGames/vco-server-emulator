@@ -118,7 +118,8 @@ public sealed class ShortcutCommands : ITextCommand
         switch (words[0])
         {
             case "ShortcutPage":
-                if (words.Length == 2 && int.TryParse(words[1], out int page))
+                // the 0.70 bar has four pages (0..3), empty ones included (Soldier96 rc8 SKILL-06)
+                if (words.Length == 2 && int.TryParse(words[1], out int page) && page >= 0 && page < 4)
                 {
                     session.Character.ShortcutPage = page;
                     session.SetProperty("ShortcutPage", page);

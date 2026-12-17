@@ -16,6 +16,8 @@ public sealed partial class ClientSession
         "Name", "Model", "ActionSet", "Dead", "CollideRadius", "Face", "Photo", "BodyType", "Hair", "HairColor",
         "TexColor", "Hat", "CapColor", "LeftHand", "RightHand", "ArmToxicLevel", CharacterModels.Property, "HP", "MaxHP", "Level", "Title", "RatioHP", "RatioSP",
         "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
+        // profession (route 1-5) and vocation level: shown when the mouse is over a player or playerbot (Soldier96 rc8 BOTS-01)
+        "WorkType", "WorkLevel",
     ];
 
     private static readonly string[] PrivateShipProperties = ["Money", "Load", "LoadMax", "VisualRange"];
@@ -109,6 +111,7 @@ public sealed partial class ClientSession
             ["EnableExchange"] = 1,
             ["SelectState"] = 0,
             ["ShortcutPage"] = character.ShortcutPage,
+            ["WorkType"] = character.WorkRoute,
             ["StallBuyMax"] = 4,
             ["StallSellMax"] = 4,
             ["RatioHP"] = 100,

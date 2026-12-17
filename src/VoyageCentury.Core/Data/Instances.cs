@@ -38,6 +38,10 @@ public sealed class InstanceDefinition
     public int DailyEntries { get; set; }
     /// <summary>Floors that need a (kept) key item: scene id -&gt; item key (Hurricane 4F: Key to grave).</summary>
     public Dictionary<int, string> FloorKeys { get; set; } = [];
+    /// <summary>The floors are also shared open-world scenes (the 2007 dungeons the 0.70 client copies as "old copy"
+    /// instances: namelist oldcopy0001-0013): only a portal link naming this instance (<see cref="SceneLink.Instance"/>)
+    /// opens a team copy with the entry rules; every other way in leads into the shared scene (Soldier96 rc8 INST-01).</summary>
+    public bool SharedFloors { get; set; }
     public string Source { get; set; } = "";
 
     public bool Has(int scene) => Floors.Contains(scene);

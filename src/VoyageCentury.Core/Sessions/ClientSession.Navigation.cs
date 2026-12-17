@@ -256,8 +256,10 @@ public sealed partial class ClientSession
                                 MoveLeg(nx, nz, automatic: true);
                                 if (_route.Count == 0) return;
                             }
-                            delay = TimeToDestination();
-                            if (delay > TimeSpan.FromSeconds(1)) delay = TimeSpan.FromSeconds(1);
+                            // the next leg goes out as this one ends, not 0.15 s later (TimeToDestination's arrival pad): the
+                            // walker stood still at every corner of a route for that long (Soldier96 rc8 MOVE-01, measured in
+                            // MovementLatencyTests: 150 ms a corner before, a few ms after)
+                            delay = LegTimeLeft();
                         }
                     }
                     catch (Exception exception)
@@ -269,6 +271,16 @@ public sealed partial class ClientSession
                 await Task.Delay(delay);
             }
         });
+    }
+
+    /// <summary>Time until the mover reaches the end of its leg: at least 2 ms (the wake-up after the end), at most 1 s.</summary>
+    private TimeSpan LegTimeLeft()
+    {
+        if (Mover == null) return TimeSpan.FromMilliseconds(200);
+        (float x, float z) = Mover.Now();
+        float dx = Mover.DestinationX - x, dz = Mover.DestinationZ - z;
+        float seconds = MathF.Sqrt(dx * dx + dz * dz) / MathF.Max(0.5f, Mover.Speed);
+        return TimeSpan.FromSeconds(Math.Clamp(seconds, 0.002f, 1f));
     }
 
     private void ClearRoute()

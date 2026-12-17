@@ -93,11 +93,22 @@ public sealed class InstanceDirectory
     /// then the team's live copy or a new one. Moving between floors of the own copy: the floor key. Returns false (with the
     /// reason told to the player) when refused.
     /// </summary>
-    public bool Admit(ClientSession session, int target)
+    public bool Admit(ClientSession session, int target, string portal = "")
     {
         var definition = target == Vault && session.IsBot && session.Team?.Leader is { } captain
             && captain.Scene == Vault && IsLair(captain.Copy) ? _lair : Data.Of(target);
+        if (definition is { SharedFloors: true } && !InCopyOf(session, definition, portal)) return true;
         return Admit(session, target, definition);
+    }
+
+    /// <summary>A way into a floor that is also an open-world scene leads into the team copy only through the instance's
+    /// portal, from inside the copy (floor to floor) or after the team leader (a playerbot following him in).</summary>
+    private bool InCopyOf(ClientSession session, InstanceDefinition definition, string portal)
+    {
+        if (portal.Equals(definition.Key, StringComparison.OrdinalIgnoreCase)) return true;
+        if (Copy(session.Copy)?.Definition == definition) return true;
+        return session.Team?.Leader is { } leader && leader != session && Copy(leader.Copy)?.Definition == definition
+            && Copy(leader.Copy)!.Owner == OwnerOf(session);
     }
 
     private bool Admit(ClientSession session, int target, InstanceDefinition? definition)
@@ -205,7 +216,7 @@ public sealed class InstanceDirectory
         if (Copy(session.Copy) is { } current && (current.Definition.Has(scene) || (current.Managed && current.Definition.Floors.Contains(scene))))
             return Touch(current);
         InstanceDefinition? definition = Data.Of(scene);
-        if (definition == null) return 0;
+        if (definition == null || definition.SharedFloors) return 0;
         string owner = OwnerOf(session);
         InstanceCopy copy = _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && c.Owner == owner) ?? Open(definition, owner);
         return Touch(copy);
@@ -221,7 +232,7 @@ public sealed class InstanceDirectory
     }
 
     /// <summary>Where a character saved inside an instance floor comes back into the world: the instance's entry scene.</summary>
-    public int? LoginScene(int scene) => Data.Of(scene)?.Entry;
+    public int? LoginScene(int scene) => Data.Of(scene) is { SharedFloors: false } definition ? definition.Entry : null;
 
     public void Tick()
     {
