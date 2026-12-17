@@ -108,6 +108,13 @@ catch (SocketException exception)
     Log.Error("Server", $"Could not listen: {exception.Message} (is another copy of the server running?)");
     return 1;
 }
+catch (InvalidOperationException exception) when (exception.Message.StartsWith("No scene files", StringComparison.Ordinal))
+{
+    // wrong client path (EmbeddedServerOptions.RequireClientScenes): already logged as an error; stop instead of serving a
+    // world without scenes and with every quest hidden
+    Console.Error.WriteLine(exception.Message);
+    return 2;
+}
 
 PlayerBotHost? playerBots = PlayerBotHost.Start(server, stopping.Token);
 

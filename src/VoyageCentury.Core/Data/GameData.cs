@@ -317,6 +317,14 @@ public sealed class GameData
         };
         // Quests nobody can complete in this world (QuestCompletability) are not offered.
         QuestBook book = QuestBook.For(settings);
+        if (sceneFiles.SceneCount == 0)
+        {
+            // A wrong client path loads no scene: every giver would stand in a scene that "does not exist" and the check
+            // below would hide the whole quest book. Hide nothing; the host decides whether to refuse to start
+            // (EmbeddedServer.StartAsync, RequireClientScenes; the handbook export always refuses).
+            Log.Error("Quests", $"No scene files under {settings.ResourcePath}\\ini\\scenes: the client path is wrong; quest completability not checked");
+            return data;
+        }
         QuestCompletability completability = QuestCompletability.Check(settings, data, book);
         book.Hide(completability.Problems);
         if (completability.Problems.Count > 0)
