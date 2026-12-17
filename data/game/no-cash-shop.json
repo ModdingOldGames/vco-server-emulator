@@ -1,0 +1,239 @@
+{
+  "Note": "Hand-made. OpenVCO design rule (AGENTS.md 'No timed items, no cash shop, no pay-to-win'): no article that expires after a set time and no item-mall / cash-shop article may be obtainable. The definitions stay (old saves and the client's tooltips still know them); the server takes every key listed here off every NPC shelf (the Apothecary included), the starter kits and any other list GameData builds, and the tests check that no quest, loot table, treasure, event or recipe grants one (NoCashShopTests). Add a key only with its evidence; docs/research/bbo-wiki-crossref-items.md lists what was removed and why.",
+  "Items": [
+    {
+      "Key": "DJ003164",
+      "Name": "Great blessed pellet",
+      "Kind": "item mall; timed booster",
+      "Effect": "168 h of double EXP (and no drop on death), time runs offline too",
+      "Evidence": "IGG forum GM post tid 24362 (2008-01-29, MYL05): 'item mall/auction item' [high] (research-070/igg-forum/rules_found.csv)"
+    },
+    {
+      "Key": "DJ003165",
+      "Name": "Blessed pill",
+      "Kind": "item mall; timed booster",
+      "Effect": "double EXP for 6 h",
+      "Evidence": "same family as the Great blessed pellet (IGG GM post 2008-01) [medium]; Zephyrus forum 2008-02 'Double-XP scroll ... item mall' [medium]"
+    },
+    {
+      "Key": "DJ003166",
+      "Name": "Small Blessed pellet",
+      "Kind": "item mall; timed booster",
+      "Effect": "12 h double EXP, no drop on death; 'the valid time will be deducted whether you are online or not'",
+      "Evidence": "client tooltip (BBO-Wiki csv/items.csv); family of the Great blessed pellet [medium]"
+    },
+    {
+      "Key": "DJ003167",
+      "Name": "Blessed pellet",
+      "Kind": "item mall; timed booster",
+      "Effect": "24 h double EXP",
+      "Evidence": "family of the Great blessed pellet (IGG GM post 2008-01) [medium]"
+    },
+    {
+      "Key": "DJ003197",
+      "Name": "Wish Roller",
+      "Kind": "item mall; booster",
+      "Effect": "double drop rate until logout",
+      "Evidence": "item-mall booster family (Buffs.ini text); no in-game source in any 0.70 or period table [medium]"
+    },
+    {
+      "Key": "DJ003198",
+      "Name": "Prayer Roller",
+      "Kind": "item mall; booster",
+      "Effect": "double EXP until logout",
+      "Evidence": "item-mall booster family (Buffs.ini text); no in-game source in any 0.70 or period table [medium]"
+    },
+    {
+      "Key": "DJ003156",
+      "Name": "Guardian spell (1 hour)",
+      "Kind": "item mall; timed",
+      "Effect": "no item loss on death for one real hour",
+      "Evidence": "client tooltip 'the valid time is one hour' (BBO-Wiki csv/items.csv); item-mall protection [medium]"
+    },
+    {
+      "Key": "DJ003157",
+      "Name": "Guardian spell (2 hours)",
+      "Kind": "item mall; timed",
+      "Effect": "no item loss on death for two real hours",
+      "Evidence": "as Guardian spell (1 hour) [medium]"
+    },
+    {
+      "Key": "DJ003158",
+      "Name": "Guardian spell (4 hours)",
+      "Kind": "item mall; timed",
+      "Effect": "no item loss on death for four real hours",
+      "Evidence": "as Guardian spell (1 hour) [medium]"
+    },
+    {
+      "Key": "DJ003602",
+      "Name": "Phase 3 Automatic skill practice scroll of voyage (for 3 hours)",
+      "Kind": "item mall; timed booster",
+      "Effect": "skill EXP every 10 s while idle, offline too",
+      "Evidence": "IGG item mall 2009 'Training Aids' (vc.igg.com/mall/item.php?item_type=8, Wayback 2009): the Phase 3 automatic practice scrolls at 27 points [high]"
+    },
+    {
+      "Key": "DJ003603",
+      "Name": "Phase 3 Automatic skill practice scroll of trade (for 3 hours)",
+      "Kind": "item mall; timed booster",
+      "Effect": "as above",
+      "Evidence": "IGG item mall 2009 Training Aids [high]"
+    },
+    {
+      "Key": "DJ003604",
+      "Name": "Phase 3 Automatic skill practice scroll of sea battle (for 3 hours)",
+      "Kind": "item mall; timed booster",
+      "Effect": "as above",
+      "Evidence": "IGG item mall 2009 Training Aids [high]"
+    },
+    {
+      "Key": "DJ003605",
+      "Name": "Phase 3 Automatic skill practice scroll of medicine (for 3 hours)",
+      "Kind": "item mall; timed booster",
+      "Effect": "as above",
+      "Evidence": "IGG item mall 2009 Training Aids [high]"
+    },
+    {
+      "Key": "DJ003606",
+      "Name": "Phase 3 Automatic skill practice scroll of bare-handed fighting (for 3 hours)",
+      "Kind": "item mall; timed booster",
+      "Effect": "as above",
+      "Evidence": "IGG item mall 2009 Training Aids [high]"
+    },
+    {
+      "Key": "DJ003622",
+      "Name": "Phase 3 Automatic skill practice scroll of medicine (for 6 hours)",
+      "Kind": "item mall; timed booster",
+      "Effect": "as above",
+      "Evidence": "IGG item mall 2009 Training Aids, 27 points (same name) [high]"
+    },
+    {
+      "Key": "petpackage001",
+      "Name": "Pet enlargement Bag",
+      "Kind": "item mall",
+      "Effect": "+1 pet bag slot per use",
+      "Evidence": "IGG item mall 2009 'Pets' tab, 15 points (research-070/pet_items.csv, Wayback 2009-09-17) [high]"
+    },
+    {
+      "Key": "DJ006677",
+      "Name": "Dodge Stone (Old)",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 'Refining' tab sells the gem packages (Attack/Defense/Accuracy/Dodge Package, Compound Stones, Crystal Bags); BBO tooltip of the stones: 'Can be obtained from Item Mall and Logistics Exchange' [medium]"
+    },
+    {
+      "Key": "DJ006685",
+      "Name": "Attack Power Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006686",
+      "Name": "Defense Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006687",
+      "Name": "Accuracy Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "BBO tooltip DJ006687 'Can be obtained from Item Mall and Logistics Exchange' (BBO-Wiki item-guide effects.csv) [medium]"
+    },
+    {
+      "Key": "DJ006688",
+      "Name": "Dodge Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006689",
+      "Name": "Health Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006691",
+      "Name": "Damage Bonus Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006692",
+      "Name": "Damage Reduction Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006693",
+      "Name": "Critical Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "as Dodge Stone (Old) [medium]"
+    },
+    {
+      "Key": "DJ006694",
+      "Name": "Anti-Critical Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 Refining tab 'Anti-Critical Crystal Bag' [medium]"
+    },
+    {
+      "Key": "DJ006695",
+      "Name": "Parry Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 Refining tab 'Parry Crystal Bag', 'Compound Stone (Parry)' [medium]"
+    },
+    {
+      "Key": "DJ006696",
+      "Name": "Technique Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 Refining tab 'Technique Crystal Bag' [medium]"
+    },
+    {
+      "Key": "DJ006697",
+      "Name": "Physique Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 Refining tab 'Physique Crystal Bag' [medium]"
+    },
+    {
+      "Key": "DJ006698",
+      "Name": "Reaction Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 Refining tab 'Reaction Crystal Bag', 'Compound Stone (Reaction)' [medium]"
+    },
+    {
+      "Key": "DJ006699",
+      "Name": "Willpower Stone",
+      "Kind": "item mall",
+      "Effect": "socket gem",
+      "Evidence": "IGG item mall 2009 Refining tab 'Willpower Crystal Bag', 'Compound Stone (Willpower)' [medium]"
+    }
+  ],
+  "KeptOnPurpose": [
+    {
+      "Key": "DJ003005 DJ003006 DJ003007",
+      "Name": "Rose Rain, Cherry Blossom Rain, Snowflake",
+      "Why": "cosmetic weather effects; no source shows them in the 0.70-era mall, none gives an advantage. Not sold anywhere either way (only the Apothecary listed buff articles)."
+    },
+    {
+      "Key": "DJ003159-DJ003163, DJ003653-DJ003670",
+      "Name": "strengthening medicines, infantry/naval battle kits",
+      "Why": "battle consumables with no item-mall evidence (the 2009 mall pages list none of them); stay on the Apothecary shelf for silver."
+    },
+    {
+      "Key": "IDName_feed0010-0080, IDName_Vet0010-0030",
+      "Name": "capture foods, pet first-aid kits",
+      "Why": "IGG also sold them in the mall, but they are the core taming/care consumables and the 0.70 'second-generation pet trader' sells pet food, items and skill manuals (moddb 0.70 client page, 2009-09) [medium]; Pet Merchants keep them."
+    }
+  ]
+}

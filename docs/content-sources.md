@@ -1529,7 +1529,7 @@ The step runs after the other research passes and before the refit. Applied (est
   lumbering, mining, planting, foundry, sewing, shipbuilding, alchemy rows). Item-only rewards (seeds, pets, boxes,
   drawings), the doubtful "reputation 7,000" combat rows 226/227/245 and the sea-battle rows are listed.
 - 25 crafted weapon quality variants (Broad/Light/High-Level) that were copies of the base weapon take the wiki's
-  attack, skill level and hit; durability is listed (another scale than our DFG).
+  attack, skill level and hit; durability is listed on the same scale as our DFG (Sword 750, Falchion 1260; used by `Generator.GearBboWiki070`).
 - 6 gathering tools' [low] price 400 -> 17,000 (skill 31) / 70,000 (skill 61); inferior tools hand-made 80 vs wiki 600 kept.
 Confirmed: the grappling-hook range 10 (L1-8, already set by the woniu step), 253 alliance quests (city, silver and EXP equal; a [low] reward is tagged as confirmed), 8 combat
 instructor quests, 54 weapons, 14 rams/hooks. Conflicts kept: High-Level Knight Cutlass attack 10 vs 11, Lieutenant
@@ -1581,6 +1581,20 @@ Tailor (data/game/npcs.json) got the same additions by hand. `Generator.ServiceP
 town-map building icon to their 0.70 map2 world pin when 5-40 m off (five NPCs). Rebuild silver of ship tiers 11 and 12 is
 the survey's 50,000,000 (`Generator.Ships070` Silver070; was a server guess). Full cross-reference and decisions:
 docs/research/bbo-wiki-crossref-merchants-world.md.
+
+## Gear durability, weight and quest-gear stats from BBO-Wiki (`Generator.GearBboWiki070`, 2026-12-17)
+
+`data/game/research-070/items/gear_bbo_wiki_070.csv` (built by `tools/research/bbo_wiki_gear.py` from the BBO-Wiki
+notebook and the 2009 wiki rows) sets DFG/DFGMax and Weight of 704 worn articles that still had the placeholders
+(DFGMax 100, weight 3 / 2 / 1): 2009 wiki 79, BBO tooltip 249 / 245, class model [estimate] 312 / 346. Quest jewellery seen
+in BBO takes the BBO stats and level (24 articles, no 0.70 source); quest weapons/outfits are only capped at BBO (17
+values). Model and tables: [gear-progression.md](gear-progression.md); decisions: [research/bbo-wiki-crossref-items.md](research/bbo-wiki-crossref-items.md).
+
+## No timed items, no cash shop (`data/game/no-cash-shop.json`, `CashShopPolicy`, 2026-12-17)
+
+OpenVCO design rule, not 0.70: 31 item-mall / timed articles (double-EXP pellets and rollers, guardian spells, automatic
+practice scrolls, socket gems, the pet enlargement bag) are taken off every shelf and starter kit at load; each has its
+evidence in the file. `NoCashShopTests` checks no expiry and no grant path.
 
 ## Gear durability, weight and quest-gear stats from BBO-Wiki (`Generator.GearBboWiki070`, 2026-12-17)
 

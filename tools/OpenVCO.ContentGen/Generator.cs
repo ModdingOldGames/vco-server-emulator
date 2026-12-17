@@ -100,6 +100,7 @@ public sealed partial class Generator
             CalibrateLoneBboStoryChains070();
             ApplyTreasureGuide2008();
             ApplyPlantingVideo2007();
+            ApplyGearBboWiki070();
             FitTelescopeQuests();
             AddDiscoveryIdentifiers();
             ApplyDiscoveryDirectory();
