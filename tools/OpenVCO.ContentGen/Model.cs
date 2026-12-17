@@ -187,4 +187,6 @@ public sealed class GoodsOut
     public int Photo { get; set; }
     public int Price { get; set; }
     public int Heal { get; set; }
+    /// <summary>What an NPC shop charges when it differs from Price (gatherables at the BBO live price, Generator.BotEconomy070); null = Price.</summary>
+    public int? ShopPrice { get; set; }
 }

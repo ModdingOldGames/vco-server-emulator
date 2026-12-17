@@ -10,9 +10,10 @@ using Xunit.Abstractions;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// Gatherables are bot-economy only (OpenVCO design 2026-12-13, docs/market-prices.md "Gatherables"): no NPC shop sells what
-/// the gathering professions produce (ore, logs, smelted metal, timber, fish, plants; trade goods at the port markets aside),
-/// and the bot population supplies it at the auction house within the floor and the gatherable cap.
+/// Gatherables (OpenVCO design, docs/market-prices.md "Gatherables"): the bot population supplies what the gathering
+/// professions produce (ore, logs, smelted metal, timber, fish, plants; trade goods at the port markets aside) at the auction
+/// house within the floor and the gatherable cap; since 2026-12-17 the merchants that sold some of them (the smiths' smelted
+/// metal and timber) sell them again at the BBO live NPC price, far over the cap, so the bots always undercut the merchant.
 /// </summary>
 [Collection("server")]
 public sealed class GatherableSupplyTests
@@ -32,7 +33,7 @@ public sealed class GatherableSupplyTests
     }
 
     [ClientInstallFact]
-    public void No_npc_shop_sells_a_gatherable_and_every_gatherable_has_a_producer()
+    public void Merchants_sell_gatherables_above_the_bot_cap_and_every_gatherable_has_a_producer()
     {
         ServerContext context = _fixture.Server!.Context;
         HashSet<string> gatherables = MarketPricing.Gatherables(context.Settings);
@@ -42,12 +43,23 @@ public sealed class GatherableSupplyTests
         Assert.Contains("IDName00003846", gatherables); // Level 1 Timber (processed by Lumber)
         Assert.Contains("IDName00003523", gatherables); // Sardine (fishing)
         Assert.DoesNotContain("IDName_CJ002141", gatherables); // Level 1 Mould stays a shop article
-        var offending = context.Data.Npcs.Values.Where(npc => npc.Shop != null)
-            .SelectMany(npc => npc.Shop!.Where(shelf => shelf.Key != OpenVCO.Protocol.ViewId.TradeGoods)
-                .SelectMany(shelf => shelf.Value.Where(gatherables.Contains).Select(item => $"{npc.Name} {npc.Scene} view {shelf.Key}: {context.Data.NameOf(item)}")))
+        MarketPricing pricing = MarketPricing.Of(context);
+        var onShelves = context.Data.Npcs.Values.Where(npc => npc.Shop != null && npc.Event.Length == 0)
+            .SelectMany(npc => npc.Shop!.Where(shelf => shelf.Key != OpenVCO.Protocol.ViewId.TradeGoods).SelectMany(shelf => shelf.Value))
+            .Where(gatherables.Contains).ToHashSet();
+        // the smiths' ladders are back: Pig Iron .. Pure Silver and Level 1-7 Timber (0.70 / BBO smith stock)
+        foreach (string item in new[] { "IDName00003823", "IDName00003824", "IDName00003825", "IDName00003830", "IDName00003846", "IDName00003852" })
+            Assert.True(onShelves.Contains(item), $"no merchant sells {context.Data.NameOf(item)}");
+        Assert.Equal(2000, context.Data.ShopPriceOf("IDName00003823")); // Pig Iron: BBO live smith price
+        Assert.Equal(90, context.Data.PriceOf("IDName00003823"));       // 0.70 base price: buy-back and market reference
+        // every gatherable a merchant sells: buy-back < bot cap (twice the base) < merchant price
+        var wrong = onShelves.Where(item => !(pricing.NpcBuyBack(item) < pricing.Cap(item) && pricing.Cap(item) < pricing.NpcSell(item)))
+            .Select(item => $"{context.Data.NameOf(item)} (buy-back {pricing.NpcBuyBack(item)}, cap {pricing.Cap(item)}, merchant {pricing.NpcSell(item)})")
             .ToList();
-        Assert.True(offending.Count == 0, "NPC shops sell gatherables: " + string.Join("; ", offending.Take(20)));
-        Assert.True(MarketPricing.Of(context).Cap("IDName00003823") == 2L * context.Data.PriceOf("IDName00003823"), "the gatherable cap is not twice the base price");
+        Assert.True(wrong.Count == 0, "gatherables the bots cannot undercut the merchant on: " + string.Join("; ", wrong.Take(20)));
+        Assert.True(pricing.Cap("IDName00003823") == 2L * context.Data.PriceOf("IDName00003823"), "the gatherable cap is not twice the base price");
+        // the abstract bots do not count the merchant's gatherables as cheap shop articles
+        Assert.DoesNotContain("IDName00003823", PopulationWorld.Build(context).ShopItems);
 
         // a producer the bots can reach: a gathering node in a scene the world links to, or a gathering recipe whose inputs are produced
         PopulationWorld world = PopulationWorld.Build(context);

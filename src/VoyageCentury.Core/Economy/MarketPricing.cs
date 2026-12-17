@@ -32,9 +32,10 @@ public sealed class MarketPricing
     public static readonly string[] GatheringSkills = ["SKILL_MINING", "SKILL_LUMBER", "SKILL_PLANTING", "SKILL_HALIEUTICS"];
 
     /// <summary>
-    /// The gatherables (OpenVCO design 2026-12-13, not 0.70): every yield of a gathering node and every product of a
-    /// gathering skill's recipe (smelted metal, timber), trade goods (item type 14, port cargo) excluded. No NPC shop sells
-    /// them (the content generator's final rule, Generator.BotEconomy070); the bots supply them.
+    /// The gatherables (OpenVCO design, not 0.70): every yield of a gathering node and every product of a gathering skill's
+    /// recipe (smelted metal, timber), trade goods (item type 14, port cargo) excluded. The bots supply them; the merchants
+    /// that sold them in 0.70 / BBO sell them again (2026-12-17) at the BBO live NPC price (GoodsDefinition.ShopPrice), far
+    /// over the bots' gatherable cap (Generator.BotEconomy070).
     /// </summary>
     public static HashSet<string> Gatherables(VoyageCentury.Core.Configuration.EmulatorSettings settings)
     {
@@ -47,7 +48,7 @@ public sealed class MarketPricing
         return set;
     }
 
-    /// <summary>A gatherable: bot-economy only, priced under the gatherable cap (MarketPriceRules.GatherableCap).</summary>
+    /// <summary>A gatherable: bots price it under the gatherable cap and under the merchant (MarketPriceRules.GatherableCap).</summary>
     public bool IsGatherable(string item) => _gatherables.Contains(item);
 
     public static MarketPricing Of(ServerContext context) => All.GetValue(context, key => new MarketPricing(key));
@@ -57,8 +58,9 @@ public sealed class MarketPricing
     /// <summary>Some NPC shop (not an event NPC) has the article on a shelf.</summary>
     public bool ShopSells(string item) => _shopItems.Contains(item);
 
-    /// <summary>What an NPC shop sells the article for (0 = no NPC shop sells it).</summary>
-    public long NpcSell(string item) => ShopSells(item) ? Math.Max(1, Data.PriceOf(item)) : 0;
+    /// <summary>What an NPC shop sells the article for (0 = no NPC shop sells it): its shop price (a gatherable's BBO live NPC
+    /// price, else the base price).</summary>
+    public long NpcSell(string item) => ShopSells(item) ? Math.Max(1, Data.ShopPriceOf(item)) : 0;
 
     /// <summary>What an NPC shop pays for the article (the sell-back price; trade goods at a port market may pay more).</summary>
     public long NpcBuyBack(string item) => Math.Max(1, (long)Data.PriceOf(item) * Data.Rules.Economy.SellBackPercent / 100);
@@ -70,11 +72,12 @@ public sealed class MarketPricing
     public bool IsProvision(string item)
         => item == ClientSession.ProvisionItem || MarketPriceRules.IsProvisionType(ItemCatalog.Text(item, "GoodsType"));
 
-    /// <summary>The highest lawful bot price for the article: the premium cap of a shop article, the gatherable cap (twice the
-    /// base price) of a gatherable no shop sells, else long.MaxValue.</summary>
+    /// <summary>The highest lawful bot price for the article: for a gatherable the gatherable cap (twice the base price), and
+    /// below the merchant's price when a merchant sells it (MarketPriceRules.UnderNpc: the bots undercut the merchant); for
+    /// another shop article the premium cap; else long.MaxValue.</summary>
     public long Cap(string item)
-        => ShopSells(item) ? MarketPriceRules.PremiumCap(NpcSell(item))
-            : IsGatherable(item) ? MarketPriceRules.GatherableCap(Reference(item)) : long.MaxValue;
+        => IsGatherable(item) ? MarketPriceRules.GatherableCap(Reference(item), NpcSell(item))
+            : ShopSells(item) ? MarketPriceRules.PremiumCap(NpcSell(item)) : long.MaxValue;
 
     /// <summary>A bot's asking price made lawful (premium or gatherable cap, NPC buy-back floor; the floor wins).</summary>
     public long ClampAsk(string item, long ask) => Math.Max(Math.Min(ask, Cap(item)), Math.Max(1, NpcBuyBack(item)));

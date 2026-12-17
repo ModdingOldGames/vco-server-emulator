@@ -46,12 +46,15 @@ public sealed class PopulationWorld
     public List<RecipeDefinition> Recipes { get; } = [];
     public List<Weapon> Weapons { get; } = [];
     public List<Armour> Armours { get; } = [];
-    /// <summary>Articles some NPC shop sells (Bring quests for them can be bought; others must be found or made).</summary>
+    /// <summary>Articles some NPC shop sells at its base price (Bring quests for them can be bought; others must be found or
+    /// made). Gatherables are left out even where a merchant sells them: the merchant charges the BBO live price, 20-50 x the
+    /// base (GoodsDefinition.ShopPrice), so the abstract bots buy them from the gatherers at the auction house.</summary>
     public HashSet<string> ShopItems { get; } = [];
     /// <summary>Recipe ingredients no shop sells (loot and harvest): what the bots trade among themselves at the auction house.</summary>
     public HashSet<string> CraftMaterials { get; } = [];
-    /// <summary>What the gathering professions produce (ore, logs, smelted metal, timber, fish, plants): no NPC shop sells them
-    /// (OpenVCO design, docs/market-prices.md "Gatherables"), so gatherers list what they do not use at the auction house.</summary>
+    /// <summary>What the gathering professions produce (ore, logs, smelted metal, timber, fish, plants): the bots supply them
+    /// (OpenVCO design, docs/market-prices.md "Gatherables"), so gatherers list what they do not use at the auction house,
+    /// under the merchants' far higher price where a merchant sells them.</summary>
     public HashSet<string> Gatherables { get; } = [];
     public List<ShipDefinition> Ships { get; } = [];
     public IReadOnlyList<SkillLesson> Lessons { get; private set; } = [];
@@ -118,8 +121,9 @@ public sealed class PopulationWorld
             foreach (List<string> shelf in npc.Shop!.Values)
                 foreach (string item in shelf)
                     sold.Add(item);
-        world.ShopItems.UnionWith(sold);
         world.Gatherables.UnionWith(Economy.MarketPricing.Gatherables(settings));
+        sold.ExceptWith(world.Gatherables);
+        world.ShopItems.UnionWith(sold);
         world.CraftMaterials.UnionWith(world.Recipes.SelectMany(r => r.Ingredients).Select(i => i.Name).Where(i => !sold.Contains(i)));
         foreach (string item in sold)
         {
