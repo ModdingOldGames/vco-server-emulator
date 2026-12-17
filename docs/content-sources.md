@@ -199,8 +199,9 @@ a fan source of the same era or a match between client and fan data, **[low]** a
   previous one). Objectives from the title [low]: a local monster's drop named in the title -> bring 5; a local monster or a
   hunting word -> kill 6 (1 for a boss); pirate/smuggler/sea words -> sink 3+ pirate ships; letter/escort/goods words ->
   deliver a parcel to the same alliance in the nearest port; legends/expeditions/discoveries -> visit a suburb, island or
-  instance; merchant tasks -> bring goods (wiki facts, else a good of a near port); labour tasks -> bring a product of the
-  skill. Rewards scale with the region band [low]; the wiki's merchant rewards (later versions, up to millions) are capped
+  instance; merchant tasks -> bring goods (wiki facts, else a good of a near port); labour tasks -> the 0.70 journal step's
+  articles and counts with the IGG/sfvc/vcwiki rewards and the producing skill's EXP (research-070/labour_quests_070.csv,
+  Generator.Labour070.cs; docs/research/bbo-wiki-crossref-quests.md section 7). Rewards scale with the region band [low]; the wiki's merchant rewards (later versions, up to millions) are capped
   to twice the goods' value.
 * Kinds: Talk, Kill (monsters and sea NPCs by name), Bring (bag + cargo), Visit, Deliver, Earn, Skill, Rank; prerequisites,
   skill minimums (merchant tasks: Purchasing), reward items, follow-ups (`Next`), `TravelTo`. Quest options are

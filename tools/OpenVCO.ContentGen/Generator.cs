@@ -98,6 +98,7 @@ public sealed partial class Generator
             ApplyBbo070();
             RefitEstimates070();
             CalibrateLoneBboStoryChains070();
+            RebuildLabourQuests070();
             ApplyTreasureGuide2008();
             ApplyPlantingVideo2007();
             ApplyGearBboWiki070();

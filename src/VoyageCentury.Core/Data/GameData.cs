@@ -292,7 +292,7 @@ public sealed class GameData
         GameRules rules = GameRules.Load(settings);
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
         foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
-        return new GameData
+        var data = new GameData
         {
             Creation = Read<CreationData>(folder, "creation.json"),
             Items = items,
@@ -311,6 +311,13 @@ public sealed class GameData
             CityKeys = cityKeys,
             SceneNameKeys = GeneratedContent.SceneNameKeys(settings),
         };
+        // Quests nobody can complete in this world (QuestCompletability) are not offered.
+        QuestBook book = QuestBook.For(settings);
+        QuestCompletability completability = QuestCompletability.Check(settings, data, book);
+        book.Hide(completability.Problems);
+        if (completability.Problems.Count > 0)
+            Log.Info("Quests", $"{book.Hidden.Count} of {book.Quests.Count} quest(s) not offered: they cannot be completed in this world (QuestCompletability)");
+        return data;
     }
 
     /// <summary>

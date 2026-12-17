@@ -449,6 +449,7 @@ public sealed partial class ActivitySimulator
 
     private bool Eligible(CharacterRecord record, QuestDefinition quest, long now)
     {
+        if (QuestBook.For(_context.Settings).IsHidden(quest.Id)) return false;
         if (quest.MoveRequired > 0 && (Flagship(record).LevelMove < quest.MoveRequired
             || (quest.AllianceGroup.Length > 0 && record.CompletedQuests.Any(p =>
                 QuestBook.For(_context.Settings).Find(p.Id)?.AllianceGroup == quest.AllianceGroup)))) return false;

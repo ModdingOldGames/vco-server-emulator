@@ -157,6 +157,23 @@ public sealed class QuestBook
 
     public QuestDefinition? Find(int id) => _byId.GetValueOrDefault(id);
 
+    /// <summary>Quests that cannot be completed in the loaded world (QuestCompletability), with the reasons: never offered.</summary>
+    public IReadOnlyDictionary<int, string> Hidden => _hidden;
+
+    private readonly Dictionary<int, string> _hidden = [];
+
+    public bool IsHidden(int id) => _hidden.ContainsKey(id);
+
+    public void Hide(IEnumerable<QuestProblem> problems)
+    {
+        lock (_hidden)
+        {
+            _hidden.Clear();
+            foreach (IGrouping<int, QuestProblem> quest in problems.GroupBy(p => p.Quest))
+                _hidden[quest.Key] = string.Join("; ", quest.Select(p => p.Reason));
+        }
+    }
+
     public int IndexOf(QuestDefinition quest)
     {
         for (int i = 0; i < Quests.Count; i++)

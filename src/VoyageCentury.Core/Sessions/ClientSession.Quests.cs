@@ -463,7 +463,7 @@ public sealed partial class ClientSession
     /// <summary>Not taken, not done (unless repeatable), prerequisites done, skill minimums met.</summary>
     public bool QuestAvailable(QuestDefinition quest)
     {
-        if (!QuestOpen(quest)) return false;
+        if (!QuestOpen(quest) || QuestBook.IsHidden(quest.Id)) return false;
         if (quest.MoveRequired > 0 && (ActiveShip.LevelMove < quest.MoveRequired ||
             Character.Quests.Any(p => QuestBook.Find(p.Id)?.MoveRequired > 0) ||
             (quest.AllianceGroup.Length > 0 && Character.CompletedQuests.Any(p =>
