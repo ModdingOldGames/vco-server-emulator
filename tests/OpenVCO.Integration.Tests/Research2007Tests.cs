@@ -143,7 +143,8 @@ public sealed class Research2007Tests
         Assert.Equal(15000, quest.Gold);
         Assert.Equal(40000, quest.Experience);
         Assert.Equal("SKILL_SEABATTLE", quest.Skill);
-        Assert.True(QuestBook.For(_fixture.Server!.Settings).Quests.Count(q => q.Source.StartsWith("research sec5", StringComparison.Ordinal)) >= 300);
+        // 263 since b1e842a: the 75 Labourers' Guild rows now come from research-070/labour_quests_070.csv (0.70 task.ini + IGG 2009)
+        Assert.True(QuestBook.For(_fixture.Server!.Settings).Quests.Count(q => q.Source.StartsWith("research sec5", StringComparison.Ordinal)) >= 250);
 
         using GameClient client = await JoinAsync("itrsquest");
         (int money, int experience, bool done) = OnServer(session =>

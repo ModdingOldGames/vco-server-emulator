@@ -83,7 +83,9 @@ public sealed class ShipStatsCrossrefTests
         foreach (CannonDefinition cannon in sea.Cannons)
         {
             Assert.InRange(cannon.Grade, 1, 10);
-            Assert.True(cannon.Attack > 0 && cannon.Range > 0 && cannon.ReloadSeconds > 0 && cannon.Weight > 0 && cannon.Price > 0, cannon.Name);
+            // The pirate-boss cannons of seacombat.json (never sold, price 0) join this shared list once a server has started
+            // (SeaWorld.AddBossCannons), so the price is checked for the cannons a shop sells.
+            Assert.True(cannon.Attack > 0 && cannon.Range > 0 && cannon.ReloadSeconds > 0 && cannon.Weight > 0 && (cannon.Price > 0 || !cannon.Sold), cannon.Name);
             Assert.Contains(cannon.FireAngle, new[] { 45f, 60f, 90f, 160f });
         }
         // WikiHouse ShipItem/Cannon (IGG English, 2007): Remote / Dispersion / Dartling = the namelist's crafted

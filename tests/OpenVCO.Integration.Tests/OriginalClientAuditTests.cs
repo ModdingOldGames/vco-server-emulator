@@ -377,6 +377,8 @@ public sealed class OriginalClientAuditTests
         Assert.StartsWith("IDName", client.World.SceneText("CityName"));
         ClearRaw(client);
         await GoAsync(client, 1000001, ship: true);
+        // the scene state can follow the arrival by more than GoAsync's 300 ms under load: wait for it
+        await client.PumpUntilAsync(() => client.World.SceneText("CityName") == "", Wait);
         Assert.Equal("", client.World.SceneText("CityName"));
     }
 
