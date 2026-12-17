@@ -245,6 +245,9 @@ public sealed class Audit070FixesTests
             && unchecked((int)Convert.ToInt64(watched, System.Globalization.CultureInfo.InvariantCulture)) == -740, Wait), "guide row did not track the task");
         // A task the guide does not know keeps the plain state 1.
         Assert.Equal(1, OnServer(client, s => s.TaskAcceptedState(new QuestProgress { Id = 44 })));
+        // The novice steps 1001-1006 and the prologue 1101-1109 share ids with the client's group 100 storyline: not the guide's.
+        Assert.Equal(1, OnServer(client, s => s.TaskAcceptedState(new QuestProgress { Id = 1001 })));
+        Assert.Equal(1, OnServer(client, s => s.TaskAcceptedState(new QuestProgress { Id = 1101 })));
         // "Choose Profession": open until a development route is chosen (Ctrl+S sends SelectWork), then done.
         Assert.StartsWith("1", AcceptedCode(client));
         client.Command("SelectWork 1");
