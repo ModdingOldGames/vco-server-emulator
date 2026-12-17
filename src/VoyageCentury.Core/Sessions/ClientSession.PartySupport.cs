@@ -133,7 +133,8 @@ public sealed partial class ClientSession
                 target._reducedThreatUntil = Environment.TickCount64 + 900000;
                 break;
             case "WORK_USKILL_ZHG":
-                target.PartyBuff("BF2017", 900, new() { ["SeaDebuffResistPercent"] = 2 * level });
+                // Commander: 20 / 40 / 60 % (0.70 route tree WORK_USKILL_ZHG1 "Level 1:20%"); it was 2 a level (sea stunts audit 2026-12-17)
+                target.PartyBuff("BF2017", 900, new() { ["SeaDebuffResistPercent"] = CommanderResistPerLevel * level });
                 break;
             case "WORK_USKILL_SSQH":
                 target.PartyBuff("BF2012", 900, new() { ["SailorsTakenPercent"] = -3 * level });

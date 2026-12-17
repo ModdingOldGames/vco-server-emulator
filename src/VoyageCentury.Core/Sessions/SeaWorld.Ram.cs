@@ -143,6 +143,14 @@ public sealed partial class SeaWorld
         (float tx, float tz) = target.Mover!.Now();
         (var theirs, var mine) = ClientSession.HaulPoints(x, z, tx, tz, rules.BoardAlongsideDistance);
         ShipEffect(definition, definition.Id, null, "hook", tx, tz);
+        // Protective Netting (route stunt FHW) may throw the hooks off (ClientSession.SeaRouteStunts.cs)
+        if (target.GrappleResist > 0 && Random.Next(100) < target.GrappleResist)
+        {
+            target.SystemMessage($"The {definition.Name}'s grappling hooks slip off your netting.", SystemMessageKind.Prompt);
+            return;
+        }
+        // the boarding fight in which Urgent Repair may be used starts when the hooks fly, as for the player's own grapple
+        target.MarkBoardingFight();
         target.SeaEvent(definition.Id, "Grapple", 0, pull + 4f);
         target.SystemMessage($"The {definition.Name} throws grappling hooks at your ship and hauls alongside!", SystemMessageKind.System);
         HaulAlongside(ship, theirs.X, theirs.Z, pull);

@@ -167,6 +167,11 @@ namespace OpenVCO.Bots.Behaviours
             new StuntInfo("US_ATTACK", StuntRole.Guard, 100, 120, sea: true, offshoreOnly: true, seconds: 30),
             new StuntInfo("US_CHASE", StuntRole.Pursuit, 100, 120, sea: true, offshoreOnly: true, seconds: 10),
             new StuntInfo("US_SPEEDUP", StuntRole.Sprint, 100, 120, sea: true, offshoreOnly: true, seconds: 10),
+            // sea route actives (0.70 route trees; server ClientSession.SeaRouteStunts.cs, sea stunts audit 2026-12-17)
+            new StuntInfo("WORK_USKILL_TB", StuntRole.Guard, 300, 600, sea: true, seconds: 15),
+            new StuntInfo("WORK_USKILL_JD", StuntRole.Guard, 100, 180, sea: true, seconds: 30),
+            new StuntInfo("WORK_USKILL_PS", StuntRole.Guard, 100, 180, sea: true, seconds: 30),
+            new StuntInfo("WORK_USKILL_XLPJ", StuntRole.Guard, 300, 600, sea: true),
         };
 
         /// <summary>The stunts the bots know how to use (docs/special-skills.md; the ones still without an effect are left out).</summary>
@@ -625,12 +630,19 @@ namespace OpenVCO.Bots.Behaviours
             // Urgent Repair while the ships are grappled (server: 30 s after the hooks fly), before the hull goes under
             if (c.Time - s.BoardedAt < BoardingFightSeconds - 2 && own < 0.6 && Ready(c, "US_SHIPBUILDING4")) return Use(c, "US_SHIPBUILDING4", $"boarding fight, hull {own:P0}");
             if (inBattle && own < 0.5 && Ready(c, "US_SHIPBUILDING3")) return Use(c, "US_SHIPBUILDING3", $"hull {own:P0}");
+            // Iron Wall (dodge, ram and mine damage taken) when the hull is low, Maneuverability (dodge) when it is going
+            if (inBattle && own < 0.5 && Ready(c, "WORK_USKILL_TB")) return Use(c, "WORK_USKILL_TB", $"iron wall, hull {own:P0}");
+            if (inBattle && own < 0.7 && Ready(c, "WORK_USKILL_JD")) return Use(c, "WORK_USKILL_JD", $"manoeuvre, hull {own:P0}");
             if (p.Retreating)
                 return Ready(c, "US_SPEEDUP") && Use(c, "US_SPEEDUP", "running");
             if (t == null || t.Int("Dead") != 0) return false;
             float distance = c.See.DistanceTo(t);
             double theirs = t.Int("RatioShipHP", 100) / 100.0;
+            // Long Shot (+25 range) for a target just out of reach
+            if (distance > p.Range && distance < p.Range + 25f && Ready(c, "WORK_USKILL_PS")) return Use(c, "WORK_USKILL_PS", "long shot");
             if (!p.Aimed) return false; // the server rams / grapples / pursues its sea target: fire at it first
+            // Reserving Cannon Hit: the next broadside does 200 / 300 % against a sound target in range
+            if (distance <= p.Range && theirs > 0.3 && Ready(c, "WORK_USKILL_XLPJ")) return Use(c, "WORK_USKILL_XLPJ", "reserve a broadside");
             // ramming costs the rammer a tenth of the blow (server recoil): against a player only from the sounder hull, against an
             // NPC ship whenever the bot's own hull is sound
             bool favourable = own > 0.4 && (own >= theirs + 0.1 || !p.Pvp && own >= 0.6);

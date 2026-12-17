@@ -180,6 +180,8 @@ public sealed partial class ClientSession
     /// <summary>Active work stunts whose effect is more than their buff.</summary>
     private void PerformWorkStunt(WorkStunt stunt, int level)
     {
+        // the sea stunts' buff numbers by level, Emergency Solution, Reserving Cannon Hit (ClientSession.SeaRouteStunts.cs)
+        if (stunt.Sea) PerformSeaWorkStunt(stunt, level);
         switch (stunt.Key)
         {
             case "WORK_USKILL_LS":

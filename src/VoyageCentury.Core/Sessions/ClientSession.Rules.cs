@@ -231,6 +231,7 @@ public sealed partial class ClientSession
 
     public void StartSeaStance(int stance, int seconds)
     {
+        StopPursuitChase();
         SeaStance = stance;
         _seaStanceUntil = Environment.TickCount64 + seconds * 1000L;
         SendSeaStance();
@@ -240,6 +241,7 @@ public sealed partial class ClientSession
     public void ClearSeaStance(bool reissue = true)
     {
         if (SeaStance == 0) return;
+        StopPursuitChase();
         SeaStance = 0;
         _seaStanceUntil = 0;
         if (!InWorld || !AtSea) return;

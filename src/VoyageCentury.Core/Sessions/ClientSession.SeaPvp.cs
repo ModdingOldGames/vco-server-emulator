@@ -324,9 +324,11 @@ public sealed partial class ClientSession
         int balls = Math.Min(cannons, stock);
         int chance = CombatRules.CannonHitPercent(CannonAccuracy(rules), target.BuffEffect("ShipDodgePercent"));
         int hits = CombatRules.SeaHits(balls, chance);
+        // Reserving Cannon Hit spends itself on this broadside (ClientSession.SeaRouteStunts.cs)
         VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, target.ArmourHullReduction, target.ArmourSailReduction,
-            SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100);
-        int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000);
+            (SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100) * SpendReservedVolley() / 100);
+        // Loading Training and Fusillade shorten the reload in PvP as against NPC ships (ClientSession.SeaCombat.cs)
+        int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000 * Math.Max(25, 100 + BuffEffect("CannonReloadPercent")) / 100);
         _seaReadyAt[side] = now + reload;
         Character.Ammunition![ammunitionName] = stock - balls;
         RefreshAmmunition(ammunitionName);
@@ -437,8 +439,8 @@ public sealed partial class ClientSession
         }
         (float x, float z) = Mover.Now();
         float distance = SeaDistance(x, z, at.X, at.Z);
-        // Lengthens Pothook (route passive): +N % reach.
-        float reach = Math.Max(Pvp.GrappleReach, ItemCatalog.Number(Character.ShipHook, "GrappleRange", 0)) * (100f + (float)RouteValue("WORK_USKILL_GGZY")) / 100f;
+        // Lengthens Pothook (route passive) and Powerful Cast (active, ClientSession.SeaRouteStunts.cs): +N % reach.
+        float reach = Math.Max(Pvp.GrappleReach, ItemCatalog.Number(Character.ShipHook, "GrappleRange", 0)) * (100f + (float)RouteValue("WORK_USKILL_GGZY") + GrappleReachPercent) / 100f;
         if (distance > reach)
         {
             SystemMessage($"The grappling hook cannot reach ({distance:F0} units; it reaches {reach:F0}).");
@@ -455,6 +457,13 @@ public sealed partial class ClientSession
             return false;
         }
         string enemy = npc != null ? npc.Definition.Name : player!.ShipName;
+        // the success roll (US_HOOK "determines ... their success rate"): Protective Netting on the enemy against Powerful Cast
+        if (!CombatRules.Chance(GrappleSuccessPercent(player?.GrappleResist ?? 0)))
+        {
+            SystemMessage($"Your grappling hooks slip off the {enemy}'s netting.", SystemMessageKind.Prompt);
+            player?.SystemMessage($"The {ShipName}'s grappling hooks slip off your netting.", SystemMessageKind.Prompt);
+            return true;
+        }
         SystemMessage($"Grappling hooks fly: you board the {enemy}!", SystemMessageKind.System);
         // the boarding fight in which Urgent Repair may be used, on both ships (ClientSession.ProfessionStunts)
         MarkBoardingFight();

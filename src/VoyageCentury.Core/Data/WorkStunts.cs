@@ -90,15 +90,20 @@ public static class WorkStuntCatalog
                     string key = tree.Key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
                     if (!stunts.ContainsKey(key)) stunts[key] = Parse(new Tip { Key = key, Title = tree.Title }, tree);
                 }
-                var byTitle = stunts.Values.GroupBy(s => s.Title.ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First().Key);
+                var byTitle = stunts.Values.GroupBy(s => TitleKey(s.Title)).ToDictionary(g => g.Key, g => g.First().Key);
+                foreach ((string alias, string key) in RequirementAliases)
+                    if (stunts.ContainsKey(key)) byTitle.TryAdd(alias, key);
                 foreach (WorkStunt stunt in stunts.Values)
                 {
                     List<(string Key, int Level)> wanted = stunt.Requires.ToList();
                     stunt.Requires.Clear();
                     foreach ((string name, int level) in wanted)
                         if (name.StartsWith("SKILL_", StringComparison.Ordinal)) stunt.Requires.Add((name, level));
-                        else if (byTitle.TryGetValue(name.ToLowerInvariant(), out string? key) && key != stunt.Key) stunt.Requires.Add((key, level));
-                    stunt.Buff = buffs.ByKey.Values.FirstOrDefault(b => !b.Debuff && b.Title.TrimEnd('.').Equals(stunt.Title, StringComparison.OrdinalIgnoreCase))?.Key ?? "";
+                        else if (byTitle.TryGetValue(TitleKey(name), out string? key) && key != stunt.Key) stunt.Requires.Add((key, level));
+                    stunt.Buff = StuntBuffs.TryGetValue(stunt.Key, out string? fixedBuff) && buffs.ByKey.ContainsKey(fixedBuff) ? fixedBuff
+                        : buffs.ByKey.Values.FirstOrDefault(b => !b.Debuff && TitleKey(b.Title.TrimEnd('.')) == TitleKey(stunt.Title))?.Key ?? "";
+                    if (PeriodDurations.TryGetValue(stunt.Key, out int seconds)) stunt.DurationSeconds = seconds;
+                    if (LevelValueFixes.TryGetValue(stunt.Key, out double[]? values)) { stunt.LevelValues.Clear(); stunt.LevelValues.AddRange(values); }
                 }
             }
             catch (Exception exception) when (exception is IOException or JsonException) { }
@@ -113,6 +118,42 @@ public static class WorkStuntCatalog
     /// 3 s made a 70-90 % area attack the strongest land attack by far (docs/research/bbo-wiki-crossref-skills.md).
     /// </summary>
     private static readonly Dictionary<string, int> PeriodCooldowns = new(StringComparer.OrdinalIgnoreCase) { ["WORK_USKILL_XFZ"] = 30 };
+
+    /// <summary>A title compared case- and space-blind ("Chain Canister Ball  Knowledge" in the tree has two spaces).</summary>
+    private static string TitleKey(string title) => Regex.Replace(title.Trim(), @"\s+", " ").ToLowerInvariant();
+
+    /// <summary>
+    /// Buffs a stunt casts where the title match picks the wrong one: Fusillade (SS) has the client buff BF2003 "Reduces time
+    /// for set the cannonball by 10%", but the article buff BF0030 "Fusillade" (+15 cannon hit) comes first in Buffs.ini
+    /// (sea stunts audit 2026-12-17).
+    /// </summary>
+    private static readonly Dictionary<string, string> StuntBuffs = new(StringComparer.OrdinalIgnoreCase) { ["WORK_USKILL_SS"] = "BF2003" };
+
+    /// <summary>
+    /// Durations where the 0.70 texts disagree. Iron Wall (TB): hover text "in 15 minutes", route tree "Duration:15sec", with a
+    /// 10-minute cooldown and 300 SP; 15 minutes made it permanent (every sea battle under +15 dodge), so the tree's 15 s
+    /// [0.70 tree; sea stunts audit 2026-12-17].
+    /// </summary>
+    private static readonly Dictionary<string, int> PeriodDurations = new(StringComparer.OrdinalIgnoreCase) { ["WORK_USKILL_TB"] = 15 };
+
+    /// <summary>
+    /// Level lines the 0.70 tree text gets wrong: Chain Canister Ball Knowledge's "Level 2" line repeats level 1 (10 %), its
+    /// siblings (Canister / Armour Piercing Ball Knowledge) go 10, 20, 30, 40, 50 [0.70 pattern; estimate for level 2].
+    /// </summary>
+    private static readonly Dictionary<string, double[]> LevelValueFixes = new(StringComparer.OrdinalIgnoreCase) { ["WORK_USKILL_WGSJ"] = [10, 20, 30, 40, 50] };
+
+    /// <summary>
+    /// Requirement names in the 0.70 trees that are not a stunt's title: "Sailor Enhancement" = Strengthen Sailor (SSQH, Strengthen
+    /// All needs it at 5), "Strengthen Defense" = Strengthens Defense (QHJB, Aim), "Armor Piercing Ball Knowledge" = Armour
+    /// Piercing Ball Knowledge (SXSJ, Reserving Cannon Hit). Self-references ("Ship's Hull Enhancement" in its own tree) drop.
+    /// </summary>
+    private static readonly (string Alias, string Key)[] RequirementAliases =
+    [
+        ("sailor enhancement", "WORK_USKILL_SSQH"),
+        ("ship's hull enhancement", "WORK_USKILL_CTQH"),
+        ("strengthen defense", "WORK_USKILL_QHJB"),
+        ("armor piercing ball knowledge", "WORK_USKILL_SXSJ"),
+    ];
 
     private static int Seconds(Match m) => m.Success ? int.Parse(m.Groups[1].Value) * (m.Groups[2].Value.StartsWith("min", StringComparison.OrdinalIgnoreCase) ? 60 : 1) : 0;
 

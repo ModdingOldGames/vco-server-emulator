@@ -84,14 +84,16 @@ public sealed partial class ClientSession
         _ => Rule.Combat.SecondHitPercent,
     };
 
-    /// <summary>Own cannon range with Trajectory Research.</summary>
-    public float CannonRange(CannonDefinition cannon) => Sea.CannonReach(cannon) + (float)RouteValue("WORK_USKILL_DDYJ");
+    /// <summary>Own cannon range with Trajectory Research and Long Shot (ClientSession.SeaRouteStunts.cs).</summary>
+    public float CannonRange(CannonDefinition cannon) => Sea.CannonReach(cannon) + (float)RouteValue("WORK_USKILL_DDYJ") + Math.Max(0, BuffEffect(CannonRangeStat));
 
     /// <summary>Own firing arc with Cannon Frame Improvement.</summary>
     public float CannonFireAngle(CannonDefinition cannon) => cannon.FireAngle + (float)RouteValue("WORK_USKILL_PJGL");
 
-    /// <summary>Ram damage this ship takes, after Underwater Armor.</summary>
-    public int RamTaken(int hull) => hull <= 0 ? hull : Math.Max(1, (int)Math.Round(hull * Math.Max(0, 100 - RouteValue("WORK_USKILL_SXZJ")) / 100.0));
+    /// <summary>Ram damage this ship takes, after Underwater Armor and Iron Wall (-15 % a level while it runs: 0.70 BF2007
+    /// "Reduces both mine damage and ramming damage by 15%", tree 15..75).</summary>
+    public int RamTaken(int hull) => hull <= 0 ? hull
+        : Math.Max(1, (int)Math.Round(hull * Math.Max(0, 100 - RouteValue("WORK_USKILL_SXZJ") - IronWallPercentPerLevel * IronWallLevel) / 100.0));
 
     /// <summary>Raid: the attack of this captain's sailors in a boarding fight (percent).</summary>
     public int BoardingAttackPercent => RoutePercent("WORK_USKILL_TJ", 100);
