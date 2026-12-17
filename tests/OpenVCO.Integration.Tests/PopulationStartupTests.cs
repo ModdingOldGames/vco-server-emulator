@@ -63,7 +63,8 @@ public sealed class PopulationStartupTests
             // the server answers while the world warms up
             Assert.True(server.ListPort > 0 && server.GamePort > 0);
             using (var probe = new System.Net.Sockets.TcpClient()) await probe.ConnectAsync("127.0.0.1", server.GamePort);
-            Task finished = await Task.WhenAny(population.WarmUp, Task.Delay(TimeSpan.FromMinutes(3)));
+            // 200 bots with up to 21 days of head start take 2-3 minutes alone; under parallel test load 3 minutes ran out (rc8)
+            Task finished = await Task.WhenAny(population.WarmUp, Task.Delay(TimeSpan.FromMinutes(6)));
             Assert.Same(population.WarmUp, finished);
             _output.WriteLine($"warm after {watch.ElapsedMilliseconds} ms");
             Assert.Equal(200, population.Bots.Count);
@@ -81,7 +82,7 @@ public sealed class PopulationStartupTests
         {
             Assert.True(watch.ElapsedMilliseconds < 5000, $"restart Ready took {watch.ElapsedMilliseconds} ms");
             BotPopulation loaded = again.Population!;
-            await loaded.WarmUp.WaitAsync(TimeSpan.FromMinutes(2));
+            await loaded.WarmUp.WaitAsync(TimeSpan.FromMinutes(4));
             Assert.Equal(200, loaded.Bots.Count);
             _output.WriteLine($"restart warm after {watch.ElapsedMilliseconds} ms");
             lock (again.Context.World.Sync)

@@ -726,7 +726,8 @@ public sealed class PopulationTests
         foreach (PopulationBot bot in population.Bots) Pin(server, bot, world.StartScene, world.StartX + 5, world.StartZ + 5);
         using GameClient player = await JoinAsync(server, "popstall", "Merchant");
         var notices = new List<string>();
-        player.SystemMessageReceived += message => { if (message.Text.Contains("bought")) notices.Add(message.Text); };
+        // the sale receipt "+800 silver coins. Sold 4 to <buyer>." (59aaa15; it was "<buyer> bought 4 of your articles")
+        player.SystemMessageReceived += message => { if (message.Text.Contains(" Sold ")) notices.Add(message.Text); };
         const string fair = "IDName00003637", dear = "IDName00013050"; // potions: base 200 and 300 silver
         int fairPrice = server.Context.Data.PriceOf(fair), dearPrice = server.Context.Data.PriceOf(dear) * 3;
         lock (server.Context.World.Sync)
