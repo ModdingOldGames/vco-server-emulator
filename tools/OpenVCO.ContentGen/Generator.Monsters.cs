@@ -43,9 +43,13 @@ public sealed partial class Generator
             }
             _creatures[model] = creature;
         }
-        // Research monsters drawn with a model outside the 33* creature inis (the animated Buddhas' 32* statues): their size
-        // too, for the spawn clearance here and on the server (GeneratedContent.CreatureHeights).
-        foreach ((string name, int model, _) in ResearchCreatures.Values)
+        // Monsters drawn with a model outside the 33* creature inis (the 32* mummies, skeletons, statues, goblins ... of the
+        // research and the 0.70 instance populations): their size too, for the spawn clearance here and on the server
+        // (GeneratedContent.CreatureHeights).
+        var extra = ResearchCreatures.Values.Select(c => (c.Name, c.Model)).ToList();
+        foreach ((_, _, Spawn070[] spawns) in Populations070)
+            foreach (Spawn070 spawn in spawns) extra.Add((_client.Name(spawn.Key) ?? spawn.Key, spawn.Model));
+        foreach ((string name, int model) in extra)
         {
             if (model == 0 || _creatures.ContainsKey(model) || _client.Resources.Find($"ini/objects/{model}.ini") is not string file) continue;
             IniSection global = IniFile.Parse(ClientData.Clean(File.ReadAllBytes(file)), null, true).Global;
@@ -53,7 +57,7 @@ public sealed partial class Generator
             {
                 Model = model,
                 Name = name,
-                NameSource = "research monster drawn with this model (Generator.Research.cs ResearchCreatures)",
+                NameSource = "monster drawn with this model (Generator.Research.cs ResearchCreatures, Generator.Content070.cs Populations070)",
                 Animation = global.Get("ANIMATION")?.Trim(),
                 Height = global.GetFloat("HEIGHT"),
                 Radius = global.GetFloat("RADIUS"),

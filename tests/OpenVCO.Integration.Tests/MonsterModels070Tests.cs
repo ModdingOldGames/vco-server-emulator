@@ -49,6 +49,36 @@ public sealed class MonsterModels070Tests
     }
 
     [Client070InstallFact]
+    public void Monsters_wear_the_model_of_their_species()
+    {
+        // client evidence: the model's icon, its ANIMATION name or its client name (see Generator.Research.cs / Content070.cs)
+        var expected = new Dictionary<string, int>
+        {
+            ["Minotaur"] = 3204007,           // ANIMATION minuo
+            ["Anubis"] = 3204002,             // ANIMATION ANBS
+            ["Skeletal Archer"] = 3205137,    // ANIMATION bonearcher
+            ["Yellow Stone Golem"] = 3205073, // ANIMATION rockguai1 (was an ostrich)
+            ["Green Stone Golem"] = 3205074,  // ANIMATION rockguai3 (was an ostrich)
+            ["Jungle Goblin"] = 3205118,      // ANIMATION conglin = 丛林 (was a white lion)
+            ["Rhinoceros"] = 3205095,
+            ["Zebra"] = 3205096,
+            ["Gorilla"] = 3205098,            // client name 黑猩猩
+            ["Siren"] = 3205084,              // ANIMATION syren
+            ["Phantom"] = 3205101,            // client name 幽灵
+            ["Lizard man Lens"] = 3324091,    // lizard-man icon (was a lion)
+            ["Forest Cobra"] = 3324229,       // cobra icon
+            ["Mammoth"] = 3321501,            // elephant
+        };
+        var spawns = Spawns();
+        foreach ((string name, int model) in expected)
+        {
+            var found = spawns.Where(s => s.Name == name).ToList();
+            Assert.True(found.Count > 0, $"no spawn named {name}");
+            Assert.All(found, s => Assert.True(s.Model == model, $"{s.Id} {name}: model {s.Model}, expected {model}"));
+        }
+    }
+
+    [Client070InstallFact]
     public void Every_spawn_model_resolves_to_drawable_parts()
     {
         var resolver = new ActorResolver(new ResourceLocator(TestEnvironment.ClientPath!));
