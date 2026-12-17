@@ -92,6 +92,10 @@ public sealed partial class Generator
                 if (mark.Target is int inside && _scenes.TryGetValue(inside, out SceneInfo? tavern))
                 {
                     if (placed.Any(p => p.Scene.Id == tavern.Id && p.Role == "Tavern Keeper")) continue;
+                    // the 0.70 map2 chart pins the keeper ("Tavern Boss", IDName00004882) behind the counter [high]
+                    if (ReadWorldChart(tavern.Id) is var chart && (chart.TryGetValue("Tavern Boss", out Vector3 boss) || chart.TryGetValue("Pirate barkeeper", out boss)))
+                        placed.Add((tavern, null, "Tavern Keeper", tavern.Ground(boss.X, boss.Z, tavern.SpawnY), $"inferred: tavern interior {tavern.Id} (city mark '{mark.Text}'); position: 0.70 world pin map2/{tavern.Id}.ini 'Tavern Boss' [high]"));
+                    else
                     placed.Add((tavern, null, "Tavern Keeper", tavern.Ground(tavern.SpawnX + 2f, tavern.SpawnZ + 2f, tavern.SpawnY), $"inferred: tavern interior {tavern.Id} (city mark '{mark.Text}')"));
                 }
                 else placed.Add((scene, mark, "Tavern Keeper", scene.Ground(mark.X + 2f, mark.Z, mark.Y), $"inferred: beside map mark '{mark.Text}'"));

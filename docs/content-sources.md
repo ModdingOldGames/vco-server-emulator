@@ -1610,3 +1610,37 @@ values). Model and tables: [gear-progression.md](gear-progression.md); decisions
 OpenVCO design rule, not 0.70: 31 item-mall / timed articles (double-EXP pellets and rollers, guardian spells, automatic
 practice scrolls, socket gems, the pet enlargement bag) are taken off every shelf and starter kit at load; each has its
 evidence in the file. `NoCashShopTests` checks no expiry and no grant path.
+
+# Stand-in taverns and churches (our addition, 2026-12-17)
+
+0.70 ships the minimap files of 41 tavern and church interiors (`ini/window/map/<id>.ini`, `map2/<id>.ini`) and the town
+doors that lead to them, but not their scene, models or walk grid (`ini/scenes/<id>.ini`, `MODELS/scene`, `PATH`). BBO 1.9
+lacks them too, yet the BBO live survey (BBO-Wiki, 2026-12-15) walked into the Athens Tavern: its room is the Genoa tavern,
+and the exit pin of `map2/1024004.ini` ("To Athens City" -8.04, -19.68) is Genoa's door. Each missing room is built from a
+0.70 interior whose exit pins it shares or which fits the culture (`src/OpenVCO.Formats/Scenes/SceneStandIns.cs`); it keeps
+its own scene id, name, minimap pins and NPCs. No BBO assets are used.
+
+| Template (0.70) | Stand-ins |
+| --- | --- |
+| Genoa Tavern 1018004 | Oslo 1001004, Hamburg 1003004, Reykjavik 1004004, London 1007004, Amsterdam 1008004, Bordeaux 1010004, Lisbon 1011004, Seville 1012004, Barcelona 1016004, Venice 1022004, **Athens 1024004**, Stockholm 1035004, Madeira 1036004, Las Palmas 1037004 |
+| Istanbul Tavern 1026004 | Beirut 1030004, Alexandria 1032004, Tripoli 1033004, Algiers 1034004, Aden 1044004, Suez 1045004, Muscat 1046004, Basra 1047004 |
+| Crete Tavern 1505004 | Dakar 1038004, Accra 1039004, Luanda 1040004, Cape Town 1041004, Mozambique 1042004, Mogadishu 1043004, Corsica 1504004, Tortue 1521004 |
+| Tourane Tavern 1052004 | Bombay 1048004, Sri Lanka 1049004, Malacca 1050004, Semarang 1051004 |
+| Beijing Tavern 1058004 | Quanzhou 1053004, Zhigu 1057004 |
+| Edo Tavern 1056004 | Nagasaki 1055004 |
+| Athens Church 1024006 | London 1007006, Barcelona 1016006, Venice 1022006 (the last two have no 0.70 map data at all) |
+| Istanbul Church 1026006 | Beirut Mosque 1030006 |
+
+- **Generator** (`Generator.cs` ReadScenes, `Generator.StandIns070.cs`): a stand-in takes the template's scene file; its
+  own minimap square is stale (Athens: a 20 m room at -8.4, -15.8), so the square is the template's and each mark stands at the
+  map2 pin of the same name, else at the template's mark; minimaps without marks (Hamburg, London) get their exit pins as
+  doors. Every map2 pin that is not an exit becomes a guest at its pin [high: place] (Athens: Wendora, Helen; greetings from
+  the BBO survey where recorded, else [estimate]); the Tavern Keeper stands at "Tavern Boss" / "Pirate barkeeper" [high].
+  The treasure authenticators Adatol, Cathelin and Pamafes moved into the Seville, Cape Town and Athens taverns (their 0.70
+  pins). Regenerating shifts generated NPC ids from 28059 by one (Mila, a Lisbon tavern quest NPC, now has a room).
+- **Server**: `ResourceLocator.FindScene`, `NavGrid.LoadPath` and `SceneFiles.IniPath` fall back to the template, so walk
+  grids, seats (`SeatFinder`), town life and bots treat the room as any tavern. The hand-made Athens door (link 706) opens;
+  a hand-made door into a stand-in that the loaded generated set lacks (the beta 1.21 set) stays closed with a message
+  (`SceneLinks.CloseUnbuiltStandIns`).
+- **Client**: the scene builder loads the room through the same `FindScene`; the minimap shows the template's picture and
+  square (`VcoUiSprites.MapSceneOf`).

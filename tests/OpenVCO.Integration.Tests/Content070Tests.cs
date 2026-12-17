@@ -415,13 +415,21 @@ public sealed class Content070Tests
         _output.WriteLine($"{checkedCount} town NPCs checked, {bad.Count} misplaced: {string.Join("; ", bad.Take(30))}");
         Assert.True(checkedCount > 800, $"only {checkedCount} town NPCs on walk grids");
         Assert.Empty(bad);
-        // the reported one: Pamafes, the Athens treasure-map authenticator, stands clear of the stall
-        NpcDefinition pamafes = Data.Npcs.Values.First(n => n.Scene == 1024001 && n.Name == "Pamafes");
-        Assert.Equal(OpenVCO.Formats.Navigation.StandingGround.Fault.None, grounds[1024001]!.Check(pamafes.X, pamafes.Z));
-        // and the Quanzhou Port tavern keeper looks into the room, not at the wall
-        NpcDefinition keeper = Data.Npcs.Values.First(n => n.Scene == 1053002 && n.Name == "Tavern Keeper");
-        Assert.True(grounds[1053002]!.ClearAhead(keeper.X, keeper.Z, keeper.Facing, keeper.Y) >= OpenVCO.Formats.Navigation.StandingGround.FacingClear,
-            $"Quanzhou tavern keeper faces {keeper.Facing / 10} degrees into a wall");
+        // the reported one: Pamafes, the Athens treasure-map authenticator, stood half inside a street stall; he is in the
+        // Athens Tavern now (his 0.70 world pin map2/1024004.ini; the room is a stand-in, SceneStandIns) on open floor
+        NpcDefinition pamafes = Data.Npcs.Values.First(n => n.Name == "Pamafes");
+        Assert.Equal(1024004, pamafes.Scene);
+        var tavern = OpenVCO.Formats.Navigation.StandingGround.Get(settings.ResourcePath, 1024004);
+        Assert.NotNull(tavern);
+        Assert.Equal(OpenVCO.Formats.Navigation.StandingGround.Fault.None, tavern!.Check(pamafes.X, pamafes.Z));
+        // and the Quanzhou tavern keeper (in the port until the stand-in tavern 1053004 gave him his room) looks into the
+        // room, not at the wall
+        NpcDefinition keeper = Data.Npcs.Values.First(n => n.Scene / 1000 == 1053 && n.Name == "Tavern Keeper");
+        var keeperGround = grounds.GetValueOrDefault(keeper.Scene) ?? OpenVCO.Formats.Navigation.StandingGround.Get(settings.ResourcePath, keeper.Scene);
+        // (the Beijing room 1053004 is built from has no 0.70 walk grid: nothing to check there)
+        if (keeperGround != null)
+            Assert.True(keeperGround.ClearAhead(keeper.X, keeper.Z, keeper.Facing, keeper.Y) >= OpenVCO.Formats.Navigation.StandingGround.FacingClear,
+                $"Quanzhou tavern keeper faces {keeper.Facing / 10} degrees into a wall");
     }
 
     [Client070InstallFact]
@@ -442,8 +450,9 @@ public sealed class Content070Tests
             float distance = MathF.Sqrt(MathF.Pow(vendor.X - x, 2) + MathF.Pow(vendor.Z - z, 2));
             Assert.True(distance <= OpenVCO.Bots.Navigation.NpcFinder.TalkDistance, vendor.Name);
         }
-        // Nearby hand-placed shops must not shadow the generated tavern in the NPC merge.
-        Assert.Contains(Data.Npcs.Values, n => n.Scene == 1024001 && n.Name == "Tavern Keeper");
+        // Nearby hand-placed shops must not shadow the generated tavern in the NPC merge (the keeper stands in the Athens
+        // Tavern since it opened, at the 0.70 pin "Tavern Boss" of map2/1024004.ini).
+        Assert.Contains(Data.Npcs.Values, n => n.Scene == 1024004 && n.Name == "Tavern Keeper");
     }
 
     // ---------------------------------------------------------------- 4. arenas and colonies

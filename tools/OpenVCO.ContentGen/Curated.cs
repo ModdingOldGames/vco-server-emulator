@@ -13,6 +13,8 @@ public static class Curated
         [1000002] = "Birthplace Sea",              // map mark "Birthplace"
         [1000003] = "High Seas (East)",            // world map marks: Indian Ocean/Asia ports; switchscene.ini picture launch.bmp
         [1000004] = "High Seas (practice)",
+        // stand-in (SceneStandIns): Beirut's city map calls the building a mosque
+        [1030006] = "Beirut Mosque",
         [1521001] = "Tortue City",                 // map name says "Athens City" (copy); marks are the pirate city's (FAQ "Tortue City")
         [1024005] = "Athens Prison",               // switchscene.ini [selectpic] coop.bmp, mark "Prison Iron Door"
         [1999001] = "Algiers City (test copy)",    // scene INI duplicates 1034001

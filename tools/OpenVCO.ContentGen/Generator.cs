@@ -112,6 +112,8 @@ public sealed partial class Generator
             AddPracticeFields070();
             PlaceCityLeaders();
             PlaceServiceNpcsAtWorldPins070();
+            // last of the NPC passes: the stand-in taverns' guests get new ids after every other NPC
+            PlaceStandInGuests070();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();
@@ -189,9 +191,16 @@ public sealed partial class Generator
     private void ReadScenes()
     {
         IniFile? pictures = _client.Exists("ini/window/switchscene.ini") ? _client.Ini("ini/window/switchscene.ini") : null;
+        // the scene inis, then the taverns and churches 0.70 names without one, built from their template's ini
+        // (OpenVCO.Formats.Scenes.SceneStandIns: same room, own id, name, minimap and NPC pins) [our addition]
+        var sceneFiles = new List<(int Id, string File)>();
         foreach (string file in _client.Files("ini/scenes", "*.ini"))
+            if (int.TryParse(Path.GetFileNameWithoutExtension(file), out int fileId)) sceneFiles.Add((fileId, file));
+        foreach ((int standIn, int template) in OpenVCO.Formats.Scenes.SceneStandIns.Templates)
+            if (sceneFiles.All(s => s.Id != standIn) && sceneFiles.FirstOrDefault(s => s.Id == template) is { File: not null } t)
+                sceneFiles.Add((standIn, t.File));
+        foreach ((int id, string file) in sceneFiles)
         {
-            if (!int.TryParse(Path.GetFileNameWithoutExtension(file), out int id)) continue;
             SceneDefinition definition = SceneDefinition.Parse(IniFile.Parse(ClientData.Clean(File.ReadAllBytes(file)), null, true), id);
             var scene = new SceneInfo
             {
@@ -237,11 +246,15 @@ public sealed partial class Generator
             }
 
             string mapPath = $"ini/window/map/{id}.ini";
+            // a stand-in without its own minimap (the Barcelona and Venice churches) takes the template's marks
+            bool ownMap = _client.Exists(mapPath);
+            if (!ownMap) mapPath = $"ini/window/map/{OpenVCO.Formats.Scenes.SceneStandIns.FilesOf(id)}.ini";
             if (_client.Exists(mapPath))
             {
                 IniSection map = _client.Ini(mapPath).Global;
-                scene.NameKey = map.Get("name")?.Trim();
-                scene.Name = _client.Name(scene.NameKey) ?? "";
+                // (a borrowed minimap names the template: the stand-in keeps its default "<place> Tavern / Church")
+                scene.NameKey = ownMap ? map.Get("name")?.Trim() : null;
+                scene.Name = ownMap ? _client.Name(scene.NameKey) ?? "" : "";
                 float cx = F(map, "centerx"), cz = F(map, "centerz"), w = F(map, "width");
                 if (!float.IsNaN(cx)) scene.MapCenterX = cx;
                 if (!float.IsNaN(cz)) scene.MapCenterZ = cz;
@@ -254,6 +267,7 @@ public sealed partial class Generator
                     if (float.IsNaN(x) || float.IsNaN(z)) continue;
                     scene.Marks.Add(new Mark { Index = i, Key = key, Text = MarkText(key), X = x, Z = z });
                 }
+                if (OpenVCO.Formats.Scenes.SceneStandIns.IsStandIn(id) && ownMap) StandInMapFromTemplate(scene, id);
             }
             if (Curated.SceneNames.TryGetValue(id, out string? fixedName)) scene.Name = fixedName;
 

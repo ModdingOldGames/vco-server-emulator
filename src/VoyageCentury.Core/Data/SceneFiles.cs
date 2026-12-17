@@ -160,7 +160,13 @@ public sealed class SceneFiles
         return trees;
     }
 
-    private string IniPath(int scene) => Path.Combine(_resourcePath, "ini", "scenes", scene + ".ini");
+    /// <summary>The scene ini; a stand-in tavern or church (OpenVCO.Formats.Scenes.SceneStandIns) is built from its template's.</summary>
+    private string IniPath(int scene)
+    {
+        string own = Path.Combine(_resourcePath, "ini", "scenes", scene + ".ini");
+        int template = OpenVCO.Formats.Scenes.SceneStandIns.FilesOf(scene);
+        return template == scene || File.Exists(own) ? own : Path.Combine(_resourcePath, "ini", "scenes", template + ".ini");
+    }
 
     private Dictionary<string, string> Models(int scene)
     {
