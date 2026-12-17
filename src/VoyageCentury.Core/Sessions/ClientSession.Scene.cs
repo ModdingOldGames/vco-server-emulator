@@ -666,7 +666,7 @@ public sealed partial class ClientSession
         {
             ["Name"] = npc.Name,
             ["Model"] = npc.Model,
-            ["Photo"] = npc.Model,
+            ["Photo"] = npc.Photo != 0 ? npc.Photo : npc.Model,
             ["SelectState"] = NpcSelectState,
             ["ActionSet"] = 0,
             ["CollideRadius"] = 0.5f,

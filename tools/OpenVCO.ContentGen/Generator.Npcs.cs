@@ -7,31 +7,33 @@ public sealed partial class Generator
 {
     private sealed record RoleDef(string Name, int Model, string[] Actions, string? Shop, string Greeting);
 
-    // Models: the hand-made Athens NPC of the same role (data/game/npcs.json); new roles reuse the closest Athens one.
+    // Models: the portrait the Athens NPC of the same role shows in the BBO-Wiki survey (data/game/npcs.json; the 0.70 scene
+    // preload lists of Athens, its church and the shared tavern interior 1018004 name each of them, except the Black Market
+    // Merchant). ApplyNpcPortraitModels070 then sets each NPC from its own portrait.
     private static readonly Dictionary<string, RoleDef> Roles = new()
     {
-        ["Bank Clerk"] = new("Bank Clerk", 3201005, new[] { "Bank", "Bye" }, null, "Welcome to the bank of {0}. Your silver is safe with us."),
-        ["Warehouse Manager"] = new("Warehouse Manager", 3201032, new[] { "Warehouse", "Mail", "Collect", "Bye" }, null, "Goods left with me in {0} are kept safe, and parcels and letters pass through my hands."),
-        ["Bank Clerk & Warehouseman"] = new("Bank Clerk", 3201005, new[] { "Bank", "Warehouse", "Mail", "Collect", "Bye" }, null, "I keep both the strongroom and the warehouse of {0}."),
+        ["Bank Clerk"] = new("Bank Clerk", 3201063, new[] { "Bank", "Bye" }, null, "Welcome to the bank of {0}. Your silver is safe with us."),
+        ["Warehouse Manager"] = new("Warehouse Manager", 3201013, new[] { "Warehouse", "Mail", "Collect", "Bye" }, null, "Goods left with me in {0} are kept safe, and parcels and letters pass through my hands."),
+        ["Bank Clerk & Warehouseman"] = new("Bank Clerk", 3201063, new[] { "Bank", "Warehouse", "Mail", "Collect", "Bye" }, null, "I keep both the strongroom and the warehouse of {0}."),
         ["Skill Tutor"] = new("Skill Tutor", 3201074, new[] { "SkillTutor", "Bye" }, null, "Come to me to learn new skills and to open their next phase."),
-        ["Guild Manager"] = new("Guild Manager", 3201012, new[] { "Guild", "Bye" }, null, "Captains who sail under one banner register their guild with me."),
-        ["Blacksmith"] = new("Blacksmith", 3201063, new[] { "Trade", "Bye" }, "smithy", "Blades, guns and tools, forged here in {0}."),
-        ["Weapon Store"] = new("Weapon Store", 3201063, new[] { "Trade", "Bye" }, "smithy", "Weapons and tools for sale. Everything here was forged in {0}."),
-        ["Alchemist"] = new("Alchemist", 3201064, new[] { "Trade", "Bye" }, "alchemist", "Potions, dyes and vessels for every voyage."),
-        ["Items Store"] = new("Items Store", 3201064, new[] { "Trade", "Bye" }, "alchemist", "Potions, letter paper and craft tools. Take what you need."),
-        ["Tailor"] = new("Tailor", 3201002, new[] { "Trade", "Bye" }, "tailor", "Fine clothes and hats, cut and sewn in {0}."),
-        ["Trader"] = new("Trader", 3201022, new[] { "Trade", "Bye" }, "trader", "These are the goods {0} sells. Buy them low here and sell them high elsewhere."),
+        ["Guild Manager"] = new("Guild Manager", 3201071, new[] { "Guild", "Bye" }, null, "Captains who sail under one banner register their guild with me."),
+        ["Blacksmith"] = new("Blacksmith", 3201005, new[] { "Trade", "Bye" }, "smithy", "Blades, guns and tools, forged here in {0}."),
+        ["Weapon Store"] = new("Weapon Store", 3201005, new[] { "Trade", "Bye" }, "smithy", "Weapons and tools for sale. Everything here was forged in {0}."),
+        ["Alchemist"] = new("Alchemist", 3201110, new[] { "Trade", "Bye" }, "alchemist", "Potions, dyes and vessels for every voyage."),
+        ["Items Store"] = new("Items Store", 3201012, new[] { "Trade", "Bye" }, "alchemist", "Potions, letter paper and craft tools. Take what you need."),
+        ["Tailor"] = new("Tailor", 3201012, new[] { "Trade", "Bye" }, "tailor", "Fine clothes and hats, cut and sewn in {0}."),
+        ["Trader"] = new("Trader", 3201064, new[] { "Trade", "Bye" }, "trader", "These are the goods {0} sells. Buy them low here and sell them high elsewhere."),
         ["Black Market Merchant"] = new("Black Market Merchant", 3201022, new[] { "Trade", "Bye" }, "blackmarket", "Ask me no questions and I will ask you none."),
-        ["Official"] = new("Official", 3201017, new[] { "Nobility", "Bye" }, null, "Titles of nobility are granted by this office to captains of good reputation."),
-        ["Ares Warrior Alliance Master"] = new("Ares Warrior Alliance Master", 3201043, new[] { "Quests", "Bye" }, null, "The Ares Warrior Alliance has work for fighting captains in {0}."),
-        ["Adventurer Alliance Master"] = new("Adventurer Alliance Master", 3201014, new[] { "Quests", "Bye" }, null, "The Adventurer Alliance pays for every discovery made at sea."),
-        ["Master of Alliance"] = new("Master of Alliance", 3201071, new[] { "Quests", "Bye" }, null, "Craftsmen of {0} gather under the Master of Alliance."),
-        ["Merchant Guild Master"] = new("Merchant Guild Master", 3201046, new[] { "Quests", "Bye" }, null, "The Merchant Guild of {0} rewards honest trade."),
+        ["Official"] = new("Official", 3201071, new[] { "Nobility", "Bye" }, null, "Titles of nobility are granted by this office to captains of good reputation."),
+        ["Ares Warrior Alliance Master"] = new("Ares Warrior Alliance Master", 3205125, new[] { "Quests", "Bye" }, null, "The Ares Warrior Alliance has work for fighting captains in {0}."),
+        ["Adventurer Alliance Master"] = new("Adventurer Alliance Master", 3205127, new[] { "Quests", "Bye" }, null, "The Adventurer Alliance pays for every discovery made at sea."),
+        ["Master of Alliance"] = new("Master of Alliance", 3205126, new[] { "Quests", "Bye" }, null, "Craftsmen of {0} gather under the Master of Alliance."),
+        ["Merchant Guild Master"] = new("Merchant Guild Master", 3205136, new[] { "Quests", "Bye" }, null, "The Merchant Guild of {0} rewards honest trade."),
         ["Docker"] = new("Docker", 3201016, new[] { "Sail", "Trade", "Bye" }, "docker", "I am the docker of {0}. Are you ready to set sail?"),
         ["Shipyard Boss"] = new("Shipyard Boss", 3201020, new[] { "Trade", "Sail", "Bye" }, "shipyard", "Ships are built, repaired and refitted at the {0} shipyard."),
-        ["Priest"] = new("Priest", 3201013, Array.Empty<string>(), null, "May the sea be calm for you, traveller."),
-        ["Missionary"] = new("Missionary", 3201013, Array.Empty<string>(), null, "May the sea be calm for you, traveller."),
-        ["Tavern Keeper"] = new("Tavern Keeper", 3201047, new[] { "Trade", "Bye" }, "docker", "Food and drink for you and your crew. Sailors looking for a berth wait in here too."),
+        ["Priest"] = new("Priest", 3201048, Array.Empty<string>(), null, "May the sea be calm for you, traveller."),
+        ["Missionary"] = new("Missionary", 3201048, Array.Empty<string>(), null, "May the sea be calm for you, traveller."),
+        ["Tavern Keeper"] = new("Tavern Keeper", 3201065, new[] { "Trade", "Bye" }, "docker", "Food and drink for you and your crew. Sailors looking for a berth wait in here too."),
     };
 
     private sealed record HandNpc(int Id, int Scene, string Name, float X, float Z, SortedDictionary<int, List<string>>? Shop, List<(string Action, string Text)> Options)

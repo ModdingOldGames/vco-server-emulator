@@ -105,6 +105,8 @@ public sealed class NpcOut
     public int Id { get; set; }
     public int Scene { get; set; }
     public int Model { get; set; }
+    /// <summary>Dialogue portrait (interface/icon/&lt;Photo&gt;.tga) when the model has no icon of its own; null = the model id.</summary>
+    public int? Photo { get; set; }
     public string Name { get; set; } = "";
     public float X { get; set; }
     public float Y { get; set; }

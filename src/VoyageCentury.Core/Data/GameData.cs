@@ -84,6 +84,9 @@ public sealed class NpcDefinition
     public int Id { get; set; }
     public int Scene { get; set; }
     public int Model { get; set; }
+    /// <summary>Dialogue portrait id (interface/icon/&lt;Photo&gt;.tga); 0 = the model id, which has its own icon for almost every
+    /// person. Set by the generator for models that reuse another id's look (NpcPortraits).</summary>
+    public int Photo { get; set; }
     public string Name { get; set; } = "";
     public float X { get; set; }
     public float Y { get; set; }
@@ -210,7 +213,8 @@ public sealed class GameData
         {
             Id = ApothecaryId,
             Scene = 1024001,
-            Model = 3201064,
+            // the look of the Athens Alchemist (BBO-Wiki dialogue portrait 3201110; docs/research/bbo-wiki-crossref-npc-models.md)
+            Model = 3201110,
             Name = "Apothecary",
             // Behind the second Athens counter with the Tailor, facing the street
             // (0.70 market geometry, placement estimated like the three shops in npcs.json).

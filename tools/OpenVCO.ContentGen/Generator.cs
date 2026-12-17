@@ -114,6 +114,7 @@ public sealed partial class Generator
             PlaceServiceNpcsAtWorldPins070();
             // last of the NPC passes: the stand-in taverns' guests get new ids after every other NPC
             PlaceStandInGuests070();
+            ApplyNpcPortraitModels070();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();
