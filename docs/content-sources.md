@@ -1586,22 +1586,8 @@ docs/research/bbo-wiki-crossref-merchants-world.md.
 ## Gear durability, weight and quest-gear stats from BBO-Wiki (`Generator.GearBboWiki070`, 2026-12-17)
 
 `data/game/research-070/items/gear_bbo_wiki_070.csv` (built by `tools/research/bbo_wiki_gear.py` from the BBO-Wiki
-notebook and the 2009 wiki rows) sets DFG/DFGMax and Weight of 704 worn articles that still had the placeholders
-(DFGMax 100, weight 3 / 2 / 1): 2009 wiki 79, BBO tooltip 249 / 245, class model [estimate] 312 / 346. Quest jewellery seen
-in BBO takes the BBO stats and level (24 articles, no 0.70 source); quest weapons/outfits are only capped at BBO (17
-values). Model and tables: [gear-progression.md](gear-progression.md); decisions: [research/bbo-wiki-crossref-items.md](research/bbo-wiki-crossref-items.md).
-
-## No timed items, no cash shop (`data/game/no-cash-shop.json`, `CashShopPolicy`, 2026-12-17)
-
-OpenVCO design rule, not 0.70: 31 item-mall / timed articles (double-EXP pellets and rollers, guardian spells, automatic
-practice scrolls, socket gems, the pet enlargement bag) are taken off every shelf and starter kit at load; each has its
-evidence in the file. `NoCashShopTests` checks no expiry and no grant path.
-
-## Gear durability, weight and quest-gear stats from BBO-Wiki (`Generator.GearBboWiki070`, 2026-12-17)
-
-`data/game/research-070/items/gear_bbo_wiki_070.csv` (built by `tools/research/bbo_wiki_gear.py` from the BBO-Wiki
-notebook and the 2009 wiki rows) sets DFG/DFGMax and Weight of 704 worn articles that still had the placeholders
-(DFGMax 100, weight 3 / 2 / 1): 2009 wiki 79, BBO tooltip 249 / 245, class model [estimate] 312 / 346. Quest jewellery seen
+notebook and the 2009 wiki rows) sets DFG/DFGMax and Weight of 727 worn articles that still had the placeholders
+(DFGMax 100, weight 3 / 2 / 1): 2009 wiki 79, BBO tooltip 249 / 245, class model [estimate] 327 / 364. Quest jewellery seen
 in BBO takes the BBO stats and level (24 articles, no 0.70 source); quest weapons/outfits are only capped at BBO (17
 values). Model and tables: [gear-progression.md](gear-progression.md); decisions: [research/bbo-wiki-crossref-items.md](research/bbo-wiki-crossref-items.md).
 
