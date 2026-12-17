@@ -32,5 +32,8 @@ public sealed partial class CharacterRecord
     /// there. Null outside open-sea battles.</summary>
     public float[]? SeaBattleReturn { get; set; }
     /// <summary>SHIP-08: seconds at sea since the crew's last meal (ClientSession.ConsumeSupplies), kept over a relog.</summary>
+    /// <summary>Auto fire and Pick Up were put on the sea bar once (ClientSession.SeaToggles).</summary>
+    public bool SeaTogglesOnBar { get; set; }
+
     public int SupplyClock { get; set; }
 }

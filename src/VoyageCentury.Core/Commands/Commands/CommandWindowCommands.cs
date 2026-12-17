@@ -5,15 +5,14 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// <summary>
 /// The command words of the 0.70 Command window icons (resource/ini/window/fun.ini funN.command) that no other handler
 /// takes. Friend (fun2, enabled by 3DCO function 8) adds the selected player (0x16 of 0x10) to the friend list; AutoCannon
-/// (fun21) turns sea auto fire on the selection on or off; Resipiscence (fun31) is the priest's Confess. The rest belong to
-/// systems this server does not have (ground loot, message book, mentors, item mall, guild-war assistance, extortion of
+/// (fun21) and PickUp (fun18) are the sea toggles (ClientSession.SeaToggles); Resipiscence (fun31) is the priest's Confess. The rest belong to
+/// systems this server does not have (message book, mentors, item mall, guild-war assistance, extortion of
 /// merchant ships, fencing stolen goods): they answer so that a click is never silent [server].
 /// </summary>
 public sealed class CommandWindowCommands : ITextCommand
 {
     private static readonly Dictionary<string, string> Unavailable = new(StringComparer.Ordinal)
     {
-        ["PickUp"] = "There is nothing here to pick up.",
         ["recvleaveword"] = "Your message book is empty.",
         ["OceanRob"] = "There is no merchant ship here to extort.",
         ["disposal"] = "You carry no stolen goods.",
@@ -29,7 +28,7 @@ public sealed class CommandWindowCommands : ITextCommand
         ["AutoAim"] = "Automatic aiming is not available on this server.",
     };
 
-    public IEnumerable<string> Names => Unavailable.Keys.Concat(["Friend", "AutoCannon", "Resipiscence"]);
+    public IEnumerable<string> Names => Unavailable.Keys.Concat(["Friend", "AutoCannon", "Resipiscence", "PickUp"]);
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -58,7 +57,11 @@ public sealed class CommandWindowCommands : ITextCommand
                 return true;
             }
             case "AutoCannon":
-                session.SetSeaAutoFire(words.Length < 2 || words[1] != "0");
+                // the toggle (ClientSession.SeaToggles): "AutoCannon" alone flips it, "AutoCannon 1|0" sets it
+                session.SetAutoBattery(words.Length < 2 ? !session.AutoBattery : words[1] != "0");
+                return true;
+            case "PickUp":
+                session.TogglePickUp();
                 return true;
             case "Resipiscence":
                 return new PvpCommands().Execute(session, ["Confess"]);

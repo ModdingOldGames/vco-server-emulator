@@ -836,7 +836,11 @@ public sealed partial class ClientSession
     /// only on land stay on the land bar, those that work only at sea move to the sea bar, everything else is on both.</summary>
     private Dictionary<int, ShortcutEntry> SeaShortcuts()
     {
-        if (Character.SeaShortcuts != null) return Character.SeaShortcuts;
+        if (Character.SeaShortcuts != null)
+        {
+            AddSeaToggleShortcuts(Character.SeaShortcuts);
+            return Character.SeaShortcuts;
+        }
         var sea = new Dictionary<int, ShortcutEntry>();
         foreach ((int slot, ShortcutEntry entry) in Character.Shortcuts.ToList())
         {
@@ -844,6 +848,7 @@ public sealed partial class ClientSession
             if (grid == GridAtSea) Character.Shortcuts.Remove(slot);
             if (grid != GridOnLand) sea[slot] = new ShortcutEntry { Kind = entry.Kind, Name = entry.Name };
         }
+        AddSeaToggleShortcuts(sea);
         Character.SeaShortcuts = sea;
         return sea;
     }
