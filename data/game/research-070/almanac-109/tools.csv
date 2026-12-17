@@ -1,0 +1,88 @@
+row,edition,name,level,level_n,city,silver,silver_n,type_for_exe,type_for_exe_en,requirements
+1,1.09,Inferior Sewing Kit,1,1,"Athens, Alexander, Istanbul, Beirut, Tripolis, Venice, Genoa, Algiers, Barcelona",600,600,Ausrüstung,Equipment,Sewing 1
+2,1.09,Sewing Kit,4,4,"Algiers, Barcelona, Seville, Lisbon, London, Bordeaux, Amsterdam, Hamburg, Oslo, Stockholm, Reykjavik, Zighu, Beijing, Seoul, Dakar, Accra, Luanda, Cape Town, Mogadishu, Mosambique, Aden, Muscat, Suez, Basra, Bombay, Nagasaki, Edo, Semerang, Melacca, Sri Lanka, Tourane, Quanzhou, Las Palmas, Madeira, Algiers, Genoa, Tripolis, Venice",17.000,17000,Ausrüstung,Equipment,Sewing 1
+3,1.09,High-level Sewing Kit,7,7,"Seville, Zighu, Beijing, Seoul, Nagasaki, Edo, Semerang, Melacca, Sri Lanka, Tourane, Quanzhou, Bombay, Basra, Suez, Muscat, Aden, Mogadishu, Mosambique, Cape Town, Accra, Luanda, Dakar, Madeira, Las Palmas, London, Reykjavik, Hamburg, Oslo, Stockholm, Bordeaux, Amsterdam, Lisbon, Tortue",70.000,70000,Ausrüstung,Equipment,Sewing 1
+4,1.09,Quality Sewing Kit,11,11,"Seville, Beijing",100.000,100000,Ausrüstung,Equipment,Sewing 1
+5,1.09,Weaving Tool,1,1,"Seville, Beijing",20000,20000,Ausrüstung,Equipment,
+6,1.09,Inferior Fishingnet,1,1,"Athens, Alexander, Istanbul, Beirut",600,600,Schiffswerft,,Fishing 1
+7,1.09,Fishingnet,4,4,"Seville, Las Palmas, Madeira, Lisbon, Algiers, Barcelona, London, Stockholm, Oslo, Hamburg, Reykjavik, Zighu, Tourane, Semerang, Muscat, Mogadishu, Mosambique, Cape Town, Accra, Luanda, Bombay, Suez, Basra, Sri Lanka, Melacca, Dakar, Amsterdam, Genoa, Aden, Bordeaux, Venice, Tripolis, Jejudo, Ulleung, Quanzhou, Crete",17.000,17000,Schiffswerft,,Fishing 31
+8,1.09,High-level Fishingnet,7,7,"Nagasaki, Edo, Seoul, Tortue",70.000,70000,Schiffswerft,,Fishing 61
+9,1.09,Quality Fishingnet,11,11,"Seville, Zighu",100.000,100000,Schiffswerft,,Fishing 101
+10,1.09,Fresh Fruit,1,1,"Athens, Seville, Muscat, Seoul, Algiers, Alexander, Hamburg, Tortue",2500,2500,Ausrüstung,Equipment,
+11,1.09,Fresh Vegetable,1,1,"Athens, Seville, Muscat, Seoul, Algiers, Alexander, Hamburg, Tortue",2500,2500,Ausrüstung,Equipment,
+12,1.09,Fresh Meat,1,1,"Athens, Seville, Muscat, Seoul, Hamburg, Tortue",2500,2500,Ausrüstung,Equipment,
+13,1.09,Red Dye,1,1,"Algiers, Athens, Hamburg, Seville, Zighu, Quanzhou, Seoul",5000,5000,Ausrüstung,Equipment,
+14,1.09,Yellow Dye,1,1,"Algiers, Hamburg, Seville, Zighu, Quanzhou, Seoul, Alexander, Tortue",5000,5000,Ausrüstung,Equipment,
+15,1.09,Blue Dye,1,1,"Algiers, Beirut, Istanbul, Hamburg, Seville, Zighu, Quanzhou, Seoul",5000,5000,Ausrüstung,Equipment,
+16,1.09,Green Dye,1,1,"Algiers, Hamburg, Seville, Zighu, Quanzhou, Seoul",5000,5000,Ausrüstung,Equipment,
+17,1.09,Black Dye,1,1,"Algiers, Hamburg, Seville, Zighu, Quanzhou, Seoul, Tortue",5000,5000,Ausrüstung,Equipment,
+18,1.09,White Dye,1,1,"Algiers, Hamburg, Seville, Zighu, Quanzhou, Seoul, Tortue",5000,5000,Ausrüstung,Equipment,
+19,1.09,Paint,1,1,"Algiers, Hamburg, Seville, Zighu, Quanzhou, Seoul, Tortue",5000,5000,Ausrüstung,Equipment,
+20,1.09,Inferior Pickaxe,1,1,"Athens, Beirut, Istanbul, Alexander, Venice, Genoa, Tripolis, Algiers, Barcelona",600,600,Waffenschmied,,Mining 1
+21,1.09,Pickaxe,4,4,"Algiers, Venice, Genoa, Tripolis, Seville, Barcelona, Lisbon, London, Stockholm, Oslo, Hamburg, Amsterdam, Bordeaux, Reykjavik, Las Palmas, Madeira, Dakar, Accra, Luanda, Cape Town, Mosambique, Mogadishu, Aden, Suez, Muscat, Basra, Bombay, Sri Lanka, Melacca, Semerang, Tourane, Quanzhou, Zighu, Beijing, Seoul, Nagasaki, Edo",17000,17000,Waffenschmied,,Mining 31
+22,1.09,High-level Pickaxe,7,7,"Zighu, Seville, Beijing, Seoul, Nagasaki, Edo, Melacca, Semerang, Quanzhou, Tourane, Sri Lanka, Bombay, Aden, Mogadishu, Mosambique, Basra, Suez, Muscat, Cape Town, Accra, Luanda, Dakar, Las Palmas, Madeira, Lisbon, London, Bordeaux, Stockholm, Oslo, Amsterdam, Hamburg, Reykjavik, Tortue",70000,70000,Waffenschmied,,Mining 61
+23,1.09,Quality Pickaxe,11,11,"Seville, Beijing",100000,100000,Waffenschmied,,Mining 101
+24,1.09,Inferior Vessel,1,1,"Athens, Beirut, Alexander, Istanbul, Seville, Venice, Tripolis, Genoa, Algiers, Barcelona, Las Palmas, Madeira, Lisbon",600,600,Ausrüstung,Equipment,Alchemy 1
+25,1.09,Vessel,4,4,"Seville, Las Palmas, Madeira, London, Stockholm, Hamburg, Amsterdam, Oslo, Reykjavik, Bordeaux, Dakar, Accra, Luanda, Cape Town, Mosambique, Mogadishu, Aden, Suez, Basra, Muscat, Bombay, Sri Lanka, Lisbon, Melacca, Tourane, Semerang, Quanzhou, Zighu, Beijing, Seoul, Nagasaki, Edo, Barcelona, Algiers, Genoa, Venice, Tripolis, Alexander, Beirut, Istanbul, Athens",17000,17000,Ausrüstung,Equipment,Alchemy 31
+26,1.09,High-level Vessel,7,7,"Zighu, Beijing, Seoul, Nagasaki, Edo, Melacca, Semerang, Quanzhou, Tourane, Sri Lanka, Bombay, Basra, Suez, Muscat, Aden, Mogadishu, Mosambique, Cape Town, Luanda, Accra, Dakar, Reykjavik, Oslo, Stockholm, Hamburg, Amsterdam, London, Bordeaux, Tortue",70000,70000,Ausrüstung,Equipment,Alchemy 61
+27,1.09,Quality Vessel,11,11,Beijing,100000,100000,Ausrüstung,Equipment,Alchemy 101
+28,1.09,Inferior Hoe,1,1,"Athens, Beirut, Alexander, Istanbul, Tripolis, Genoa, Venice, Algiers, Barcelona",600,600,Waffenschmied,,Planting 1
+29,1.09,Hoe,4,4,"Seville, Las Palmas, Madeira, London, Stockholm, Hamburg, Amsterdam, Oslo, Reykjavik, Bordeaux, Dakar, Accra, Luanda, Kaptstadt, Mosambique, Mogadishu, Aden, Suez, Basra, Muscat, Bombay, Sri Lanka, Lisbon, Melacca, Tourane, Semerang, Quanzhou, Beijing, ZighuSeoul, Nagasaki, Edo, Barcelona, Algiers, Genoa, Cape Town, Tripolis, Venice",17000,17000,Waffenschmied,,Planting 31
+30,1.09,High-level Hoe,7,7,"Seville, Zighu, Beijing, Seoul, Nagasaki, Edo, Melacca, Semerang, Quanzhou, Tourane, Sri Lanka, Bombay, Aden, Mogadishu, Mosambique, Basra, Suez, Muscat, Cape Town, Accra, Luanda, Dakar, Las Palmas, Madeira, Lisbon, London, Bordeaux, Stockholm, Oslo, Amsterdam, Hamburg, Reykjavik, Tortue",70000,70000,Waffenschmied,,Planting 61
+31,1.09,Quality Hoe,11,11,"Seville, Beijing",100000,100000,Waffenschmied,,Planting 101
+32,1.09,Inferior Timber Felling Axe,1,1,"Athens, Beirut, Alexander, Istanbul, Tripolis, Venice, Genoa, Algiers, Barcelona",600,600,Waffenschmied,,Timber Felling 1
+33,1.09,Timber Felling Axe,4,4,"Seville, Las Palmas, Madeira, London, Stockholm, Hamburg, Amsterdam, Oslo, Reykjavik, Bordeaux, Dakar, Accra, Luanda, Kaptstadt, Mosambique, Mogadishu, Aden, Suez, Basra, Muscat, Bombay, Sri Lanka, Lisbon, Melacca, Tourane, Semerang, Quanzhou, Beijing, Zighu, Seoul, Nagasaki, Edo, Algiers, Barcelona, Genoa, Cape Town, Venice, Tripolis",17000,17000,Waffenschmied,,Timber Felling 31
+34,1.09,High-level Timber Felling Axe,7,7,"Seville, Zighu, Beijing, Edo, Seoul, Nagasaki, Melacca, Semerang, Quanzhou, Tourane, Sri Lanka, Bombay, Aden, Mogadishu, Mosambique, Basra, Suez, Muscat, Cape Town, Dakar, Accra, Luanda, Las Palmas, Madeira, Lisbon, London, Bordeaux, Stockholm, Oslo, Amsterdam, Hamburg, Reykjavik, Tortue",70000,70000,Waffenschmied,,Timber Felling 61
+35,1.09,Quality Timber Felling Axe,11,11,"Seville, Beijing",10000,10000,Waffenschmied,,Timber Felling 101
+36,1.09,Inferior Hammer,1,1,"Athens, Beirut, Alexander, Istanbul, Tripolis, Genoa, Venice, Algiers, Barcelona",600,600,Waffenschmied,,Foundry or Ship-building 1
+37,1.09,Hammer,4,4,"Seville, Las Palmas, Madeira, London, Stockholm, Hamburg, Amsterdam, Oslo, Reykjavik, Bordeaux, Dakar, Accra, Luanda, Kaptstadt, Mosambique, Mogadishu, Aden, Suez, Basra, Muscat, Bombay, Sri Lanka, Lisbon, Melacca, Tourane, Semerang, Quanzhou, Beijing, Zighu, Seoul, Nagasaki, Edo, Barcelona, Algiers, Genoa, Tripolis, Venice, Cape Town",17000,17000,Waffenschmied,,Foundry or Ship-building 31
+38,1.09,High-level Hammer,7,7,"Seville, Zighu, Beijing, Seoul, Nagasaki, Edo, , Melacca, Semerang, Quanzhou, Tourane, Sri Lanka, Bombay, Aden, Mogadishu, Mosambique, Basra, Suez, Muscat, Cape Town, Accra, Luanda, Dakar, Las Palmas, Madeira, Lisbon, London, Bordeaux, Stockholm, Oslo, Amsterdam, Hamburg, Reykjavik, Tortue",70000,70000,Waffenschmied,,Foundry or Ship-building 61
+39,1.09,Quality Hammer,11,11,"Beijing, Seville",100000,100000,Waffenschmied,,Foundry or Ship-building 101
+40,1.09,Melting Activator,1,1,Beijing,5000,5000,Ausrüstung,Equipment,
+41,1.09,Timber Agglutinant,1,1,Beijing,5000,5000,Ausrüstung,Equipment,
+42,1.09,Crystal Vessel,1,1,"Beijing, Reykjavik, Istanbul",300000,300000,Ausrüstung,Equipment,
+43,1.09,Ship Armor,1,1,"Athens, Alexander, Beirut, Istanbul",1300,1300,Schiffswerft,,Ship Level 1
+44,1.09,Light Ship Armor,2,2,Athens,12500,12500,Schiffswerft,,Ship Level 2
+45,1.09,Enhanced Ship Armor,3,3,Algiers,51000,51000,Schiffswerft,,Ship Level 3
+46,1.09,Thickened Ship Armor,4,4,Algiers,127000,127000,Schiffswerft,,Ship Level 4
+47,1.09,Reinforced Ship Armor,5,5,Seville,245000,245000,Schiffswerft,,Ship Level 5
+48,1.09,Iron Ship Armor,6,6,Seville,400000,400000,Schiffswerft,,Ship Level 6
+49,1.09,Alloy Ship Armor,7,7,"Hamburg, Tortue",585000,585000,Schiffswerft,,Ship Level 7
+50,1.09,Heavy Ship Armor,8,8,"Hamburg, Tortue",800000,800000,Schiffswerft,,Ship Level 8
+51,1.09,Steel Ship Armor,9,9,"Muscat, Tortue",1000000,1000000,Schiffswerft,,Ship Level 9
+52,1.09,Golden Ship Armor,10,10,"Zighu, Tortue",1200000,1200000,Schiffswerft,,Ship Level 10
+53,1.09,Grappling Hook,1,1,"Athens, Alexander, Beirut, Istanbul",50,50,Schiffswerft,,Grappling Skill Level 1
+54,1.09,Iron Grappling Hook,2,2,Athens,400,400,Schiffswerft,,Grappling Skill Level 2
+55,1.09,Alloy Grappling Hook,3,3,Algiers,1500,1500,Schiffswerft,,Grappling Skill Level 3
+56,1.09,Spear Grappling Hook,4,4,Algiers,3500,3500,Schiffswerft,,Grappling Skill Level 4
+57,1.09,Crossbow Grappling Hook,5,5,Seville,6800,6800,Schiffswerft,,Grappling Skill Level 5
+58,1.09,Heavy Crossbow Grappling Hook,6,6,Seville,12000,12000,Schiffswerft,,Grappling Skill Level 6
+59,1.09,Ballista Grappling Hook,7,7,"Hamburg, Tortue",18000,18000,Schiffswerft,,Grappling Skill Level 7
+60,1.09,Lightning Spike Grappling Hook,8,8,"Hamburg, Tortue",25000,25000,Schiffswerft,,Grappling Skill Level 8
+61,1.09,Lightning Shark Grappling Hook,9,9,"Muscat, Tortue",35000,35000,Schiffswerft,,Grappling Skill Level 9
+62,1.09,Lightning Falcon Grappling Hook,10,10,"Zighu, Tortue",45000,45000,Schiffswerft,,Grappling Skill Level 10
+63,1.09,Ram,1,1,"Athens, Alexander, Beirut, Istanbul",50,50,Schiffswerft,,Ramming Skill 1
+64,1.09,Wood Ram,2,2,Athens,400,400,Schiffswerft,,Ramming Skill 2
+65,1.09,Iron Ram,3,3,Algiers,1500,1500,Schiffswerft,,Ramming Skill 3
+66,1.09,Alloy Ram,4,4,Algiers,3000,3000,Schiffswerft,,Ramming Skill 4
+67,1.09,Swordfish Ram,5,5,Seville,6800,6800,Schiffswerft,,Ramming Skill 5
+68,1.09,Whale Ram,6,6,Seville,12000,12000,Schiffswerft,,Ramming Skill 6
+69,1.09,Titan Ram,7,7,"Hamburg, Tortue",18000,18000,Schiffswerft,,Ramming Skill 7
+70,1.09,Thunder Ram,8,8,"Hamburg, Tortue",25000,25000,Schiffswerft,,Ramming Skill 8
+71,1.09,Monstrous Ram,9,9,"Muscat, Tortue",35000,35000,Schiffswerft,,Ramming Skill 9
+72,1.09,Neptune Ram,10,10,"Zighu, Tortue",45000,45000,Schiffswerft,,Ramming Skill 10
+73,1.09,Cannon,1,1,"Athens, Alexander, Beirut, Istanbul",50,50,Schiffswerft,,Cannon Fight Skill 1
+74,1.09,Light Cannon,2,2,Athens,400,400,Schiffswerft,,Cannon Fight Skill 2
+75,1.09,Light Howitzer,2,2,Athens,400,400,Schiffswerft,,Cannon Fight Skill 2
+76,1.09,Light Quick Firer,2,2,Athens,400,400,Schiffswerft,,Cannon Fight Skill 2
+77,1.09,Medium Cannon,3,3,Algiers,1500,1500,Schiffswerft,,Cannon Fight Skill 3
+78,1.09,Medium Buckshot Cannon,3,3,Algiers,1500,1500,Schiffswerft,,Cannon Fight Skill 3
+79,1.09,Heavy Cannon,4,4,Algiers,3500,3500,Schiffswerft,,Cannon Fight Skill 4
+80,1.09,Thunder Cannon,5,5,Algiers,6800,6800,Schiffswerft,,Cannon Fight Skill 5
+81,1.09,Lightning Cannon,6,6,Algiers,12000,12000,Schiffswerft,,Cannon Fight Skill 6
+82,1.09,Victory Howitzer,7,7,Tortue,18000,18000,Schiffswerft,,Cannon Fight Skill 7
+83,1.09,Victory Quick Firer,7,7,Tortue,18000,18000,Schiffswerft,,Cannon Fight Skill 7
+84,1.09,Victory Cannon,7,7,"Hamburg, Tortue",18000,18000,Schiffswerft,,Cannon Fight Skill 7
+85,1.09,Hurricane Cannon,8,8,"Hamburg, Tortue",25000,25000,Schiffswerft,,Cannon Fight Skill 8
+86,1.09,Annihilator Cannon,9,9,"Muscat, Tortue",35000,35000,Schiffswerft,,Cannon Fight Skill 9
+87,1.09,Dictator Cannon,10,10,"Zighu, Tortue",45000,45000,Schiffswerft,,Cannon Fight Skill 10

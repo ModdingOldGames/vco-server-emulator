@@ -1,0 +1,59 @@
+{
+ "colonies": {
+  "new": 32,
+  "unmatched": 1
+ },
+ "discoveries": {
+  "confirmed": 1672,
+  "conflict": 145,
+  "unmatched": 192,
+  "replace": 1
+ },
+ "goods": {
+  "confirmed": 234,
+  "unmatched": 17,
+  "conflict": 18
+ },
+ "items": {
+  "confirmed": 1618,
+  "unmatched": 441,
+  "conflict": 123,
+  "replace": 103
+ },
+ "monsters": {
+  "confirmed": 644,
+  "conflict": 120,
+  "noted": 8,
+  "unmatched": 15,
+  "replace": 1
+ },
+ "npcs": {
+  "confirmed": 193,
+  "unmatched": 354
+ },
+ "pets": {
+  "confirmed": 46,
+  "noted": 57,
+  "conflict": 11
+ },
+ "quests": {
+  "confirmed": 483,
+  "unmatched": 681,
+  "conflict": 17,
+  "replace": 1
+ },
+ "sea_bosses": {
+  "confirmed": 49,
+  "conflict": 17,
+  "noted": 70,
+  "unmatched": 6
+ },
+ "tables": {
+  "confirmed": 218
+ },
+ "treasures": {
+  "confirmed": 205,
+  "unmatched": 10,
+  "conflict": 35
+ }
+}

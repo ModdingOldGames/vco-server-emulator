@@ -1,0 +1,114 @@
+row,edition,questname,city,npc,requirements,reward,description,add_info
+1,1.09,Gather Crab Pincers,Athens,Combat Instructor,,"25.000 Exp. Bare-handed Fighting, 25.000 Exp. Weaponskill (you Choose)",Kill Crabs on the Beach of Athens Port and collect 5x Crab Pincers,
+2,1.09,Slay Goat,Athens,Combat Instructor,"Completed ""Gather Crab Pincers""","75.000 Exp. Bare-handed Fighting, 75.000 Exp. Weapon Skill (you Choose)",Go to Athens Suburb and kill 5x Goat and 1x Bellwether,
+3,1.09,Punish Depressed Poet,Athens,Combat Instructor,"Completed ""Slay Goat""",Go to Parthenon in southeast of Suburb and kill Depressed Poet,80.000 Exp. Weapon Skill (you choose),
+4,1.09,To Train in Crete Battlefield,Athens,Combat Instructor,Completed Depressed Poet,"20.000 Silver Coins, Title: Aegean Eagle",Get 20.000 Silver,Kill Pirates in Crete Battlefield till you reach Seabattle Skill Level 11
+5,1.09,Trade in Alexander and Beirut,Athens,Trade Instructor,,"Eloquence Exp. 60.000, 10.000 Silver Coins",Purchase 5x Wheat in Alexander and 5x Date in Beirut,
+6,1.09,Purchase Lobster,Athens,Trade Instructor,"Completed ""Trade in Alexander and Beirut""","150.000 Exloquence Exp., 50.000 Silver",Purchase 15x Lobster in Seville,
+7,1.09,Dredging Quest 1,Athens,Dredging Instructor,Fishing Level 4,"Fishing Exp. 20.000, 5.000 Silver",Fish 10x Tunny and 4x Sardine,
+8,1.09,Dredging Quest 2,Athens,Dredging Instructor,"Completed ""Dredging Quest 1""",190.000 Exp. Fishing,Fish 25x Tunny and 10x Sardine,
+9,1.09,Dig Impure Mineral,Athens,Mining Instructor,,,Collect 30x Impure Mineral,
+10,1.09,Abstract Pig Iron,Athens,Mining Instructor,"Completed ""Dig Impure Mineral""","20.000 Mining Exp., 3.000 Silver",Collect 10x Pig Iron,
+11,1.09,Pure Iron Quest,Athens,Mining Instructor,"Completed ""Abstract Pig Iron""",150.000 Mining Exp.,Collect 10x Pure Iron,
+12,1.09,Level 1 Log Quest,Athens,Timber-felling Instructor,,,Collect 30x Level 1 Log,
+13,1.09,Manufacture Timber,Athens,Timber-felling Instructor,"Completed ""Level 1 Log Quest""","20.000 Timber-felling Exp., 3.000 Silver",Collect 10x Level1 Log,
+14,1.09,Level 2 Timber Quest,Athens,Timber-felling Instructor,"Completed ""Manufacture Timber"", Timber-felling Skill Level 8",150.000 Timber-felling Exp.,Collect 10x Timber Level 2,
+15,1.09,Planting Linen,Athens,Planting Instructor,,,Talk to NPC,
+16,1.09,Gather Catnip Seed,Athens,Planting Instructor,"Completed ""Planting Linen""","150.000 Planting Exp., 10.000 Silver",Collect 8x Catnip Seed in Suburb,
+17,1.09,Practice Level 6 Shipbuilding,Athens,Ship-building Instructor,,"15x Pig Iron, 15x Timber Level 1",Talk to NPC,
+18,1.09,Practice Level 11 Shipbuilding,Athens,Ship-building Instructor,"Completed ""Practice Level 6 Shipbuilding""",27x Pig Iron OR 27x Timber Level 1,Talk to NPC,
+19,1.09,End Quest (Ship-building),Athens,Ship-building Instructor,"Completed ""Practice Level 11 Shipbuilding"", Shipbuilding Level 11",50.000 Exp. Ship-building,Talk to NPC,
+20,1.09,Practice Level 6 Foundry,Athens,Foundry Instructor,,"6x Pig Iron, 6x Timber Level 6",Talk to NPC,
+21,1.09,Practice Level 11 Foundry,Athens,Foundry Instructor,"Completed ""Practice Level 6 Foundry""",24x Pig Iron OR 24x Timber Level 1,Talk to NPC,
+22,1.09,End Quest (Foundry),Athens,Foundry Instructor,"Completed ""Practice Level 11 Foundry"", Foundry Level 11",50.000 Exp. Foundry,Talk to NPC,
+23,1.09,Prectice Level 6 Sewing,Athens,Sewing Instructor,,50x Linen,Talk to NPC,
+24,1.09,Practice Level 11 Sewing,Athens,Sewing Instructor,"Completed ""Practice Level 6 Sewing""",40x Level 1 Cloth,Talk to NPC,
+25,1.09,End Quest (Sewing),Athens,Sewing Instructor,"Completed ""Practice Level 11 Sewing"", Sewing Level 11",50.000 Exp. Sewing,Talk to NPC,
+26,1.09,Practice Level 6 Alchemy,Athens,Alchemy Instructor,,36x Catnip,Talk to NPC,
+27,1.09,Practice Level 11 Alchemy,Athens,Alchemy Instructor,"Completed ""Practice Level 6 Alchemy""",200.000 Exp. Alchemy,Give 20.000 Silver Coins to NPC,
+28,1.09,Threat from Wolves on Iberian Peninsula (Falchion),Seville,Combat Instructor,Falchion Level between 11 and 21,"400.000 Exp. Falchion-playing, 80.000 Exp. Bare-handed Fighting, 50 Reputation","Slay 5 Wild Wolve, Jackal and Coyote",
+29,1.09,Threat from Wolves on Iberian Peninsula (Sword),Seville,Combat Instructor,Sword Level between 11 and 21,"400.000 Exp. Sword-playing, 80.000 Exp. Bare-handed Fighting, 50 Reputation","Slay 5 Wild Wolve, Jackal and Coyote",
+30,1.09,Threat from Wolves on Iberian Peninsula (Axe),Seville,Combat Instructor,Axe Level between 11 and 21,"400.000 Exp. Axe-playing, 80.000 Exp. Bare-handed Fighting, 50 Reputation","Slay 5 Wild Wolve, Jackal and Coyote",
+31,1.09,Threat from Wolves on Iberian Peninsula (Gun),Seville,Combat Instructor,Gun Level between 11 and 21,"400.000 Exp. Shooting, 80.000 Exp. Bare-handed Fighting, 50 Reputation","Slay 5 Wild Wolve, Jackal and Coyote",
+32,1.09,Kill the Wolf Leader First,Seville,Combat Instructor,Any Combat Skill Level 11,"Courage Badge, Infantry Lieutenant Cap, 4.300 Reputation",Kill 5x Wolf Lord,Unrepeatable
+33,1.09,Gibraltar Battlefield,Seville,Combat Instructor,Seabattle Level between 11 and 21,"30x Heavy Buckshot Cannon, 50.000 Silver",Sink 5 Golden Eye Armed Ships,Unrepeatable
+34,1.09,Continious Suppression,Seville,Combat Instructor,Seabattle between 11 and 21,500.000 Seabattle Exp.,Sink 5x Stell Tooth and 5x Golden Eye Armed Ships,Repeatable
+35,1.09,Knack of Purchase,Seville,Trade Instructor,Eloquence between 10 and 16,"80.000 Eloquence Exp., 5.000 Silver",Deliver 20x Wool Fabric,Repeatable
+36,1.09,Trade Caravan,Seville,Trade Instructor,Eloquence between 15 and 21,"250.000 Eloquence Exp., 20.000 Silver",Deliver 18x Porcelain,Repeatable
+37,1.09,Bronze needed in Ship-building,Seville,Logistics Instructor,Mining between 10 and 21,"100.000 Silver, 200.000 Mining Exp.",Deliver 60x Impure Copper Ore,Repeatable
+38,1.09,Timber needed in Ship-building,Seville,Logistics Instructor,Timber-felling between 10 and 21,"100.000 Silver, 200.000 Exp. Timber-felling",Deliver 60x Level 3 Log,Repeatable
+39,1.09,Cod Supplier,Seville,Logistics Instructor,Fishing betweens 10 and 21,"2x Copper Safe Box, 150.000 Exp. Fishing",Deliver 30x Cod,Repeatable
+40,1.09,Plant Rosemary,Seville,Logistics Instructor,Planting between 10 and 21,100x Rosemary Seed,Deliver 30x Catnip,Unrepeatable
+41,1.09,Bunny,Seville,Logistics Instructor,Planting level 20,Rabbit Whistle,Deliver 100x Rosemary,Unrepeatable
+42,1.09,Purchase Rosemary,Seville,Logistics Instructor,Planting between 10 and 21,"250.000 Exp Planting, 20.000 Silver",Deliver 50x Rosemary,Repeatable
+43,1.09,Gather Materials needed for Alchemy,Seville,Production Instructor,Alchemy between 10 and 21,"100.000 Alchemy Exp., Low-level Recovery, Incitantia and Antidote Potion Recipe",Deliver 30x Mystic Fruit and 30x Rosemary,Unrepeatable
+44,1.09,Antidote,Seville,Production Instructor,Alchemy between 10 and 21,"250.000 Alchemy Exp., 50.000 Silver",Deliver 10x Low-level Antidote,Repeatable
+45,1.09,Navy Sailor Uniform,Seville,Production Instructor,Sewing between 10 and 21,"Infantry Lieutenant Uniform Drawing, 2x Silver Safe, 1.500.000 Sewing Exp., 150.000 Silver",Deliver 12x European Male Sail-controller Uniform,Repeatable
+46,1.09,Foundry Kukri,Seville,Production Instructor,Foundry between 10 and 21,"150.000 Silver, Lieutenant Falchion, Gun, Sword Axe Drawing, 1.500.000 Exp. Foundry",Deliver 6x Broad Kukri,Repeatable
+47,1.09,Dolphin Figurehead Drawing,Seville,Production Instructor,Ship-building between 10 and 21,Fire Dolphin Figurehead Drawing,Spend 5000 Silver,Unrepeatable
+48,1.09,Manufacture Dolphin Figurehead,Seville,Production Instructor,Ship-building between 10 and 21,"100.000 Silver, Water, Fire, Wind Seahorse Figurehead Drawing, 1.500.000 Exp. Ship-building",Deliver 3x Fire Dolphin Figurehead (with 5 Times failing in Upgrade),Unrepeatable
+49,1.09,Sicily Frog (Falchion),London,Combat Instructor,Falchion-playing between 20 and 31,"2.000.000 Falchion-playing Exp., 400.000 Bare-handed Fighting Exp.",Slay 8x Toad Bullfrog and 8x Poisonous Frog,Repeatable
+50,1.09,Sicily Frog (Sword),London,Combat Instructor,Sword-playing between 20 and 31,"2.000.000 Sword-playing Exp., 400.000 Bare-handed Fighting Exp.",Slay 8x Toad Bullfrog and 8x Poisonous Frog,Repeatable
+51,1.09,Sicily Frog (Axe),London,Combat Instructor,Axe-playing between 20 and 31,"2.000.000 Axe-playing Exp., 400.000 Bare-handed Fighting Exp.",Slay 8x Toad Bullfrog and 8x Poisonous Frog,Repeatable
+52,1.09,Sicily Frog (Gun),London,Combat Instructor,Shooting between 20 and 31,"2.000.000 Shooting Exp., 400.000 Bare-handed Fighting Exp.",Slay 8x Toad Bullfrog and 8x Poisonous Frog,Repeatable
+53,1.09,Sicily Killer Bee,London,Combat Instructor,Any Combat Skill Level 20,"Lieutenant Command Weapon (Choose), 7.000 Reputation",Slay 15x Killer Bee,Unrepeatable
+54,1.09,Sicily Wild Boar,London,Combat Instructor,Any Combat Skill Level 20,"Infantry Captain Uniform Drawing, Medal of Courage, 7.000 Reputation",Slay 15x Wild Boar,Unrepeatable
+55,1.09,Trouble of North European Trade Route,London,Combat Instructor,Seabattle between 20 and 31,"6x Thunder Buckshot Cannon, 1.500.000 Seabattle Exp.",Sink 8x Golden Eye- and 8x Jackal Armed Ship in North Sea Battlefield,Repeatable
+56,1.09,Popular Goods,London,Trade Instructor,Eloquence between 20 and 31,"Business Spy Card, 1.500.000 Eloquence Exp., 80.000 Silver",Deliver 20x Scorpion Venom,Repeatable
+57,1.09,Finished Bronze,London,Logistics Instructor,Mining between 20 and 31,"1.500.000 Mining Exp., 6x Treasure Map Pieces",Deliver 50x Bronze,Repeatable
+58,1.09,Manufacture Timber,London,Logistics Instructor,Timber-felling between 20 and 31,"1.500.000 Timber-felling Exp., 6x Treasure Map Pieces",Deliver 50x Timber Level 3,Repeatable
+59,1.09,London Cod,London,Logistics Instructor,Fishing between 20 and 31,"1x Silver Safe, 1.000.000 Fishing Exp.",Deliver 90x Cod,Repeatable
+60,1.09,It still smells nice from far away (1),London,Logistics Instructor,Planting between 20 and 31,100x Thymus Vulgaris Seed,Deliver 50x Rosemary,Unrepeatable
+61,1.09,It still smells nice from far away (2),London,Logistics Instructor,Planting between 20 and 31,"Level 31 Hoe, Phantom Change Charm, 6x Treasure Map Pieces",Deliver 100x Thymus vulgaris,Unrepeatable
+62,1.09,Purchase Thymus Vulgaris,London,Logistics Instructor,Planting between 20 and 31,"1.500.000 Planting Exp., 50.000 Silver",Deliver 50x Thymus Vulgaris,Repeatable
+63,1.09,Incitantia,London,Production Instructor,Alchemy between 20 and 31,"1x Silver Safe, 800.000 Alchemy Exp., Secondary Healing Potion Recipe",Deliver 20x Low-level Incitantia,Unrepeatable
+64,1.09,Purchase Incitantia,London,Production Instructor,"Completed ""Incitantia Mission"", Alchemy Level 31","1x Silver Safe, 800.000 Exp.",Deliver 30x Low-level Incitantia,Repeatable
+65,1.09,Army Uniform,London,Production Instructor,Sewing between 20 and 31,"3x Silver Safe, 2.000.000 Sewing Exp.",Deliver 5x Male Infantry Lieutenant Uniform,Repeatable
+66,1.09,Decorative Western Sword,London,Production Instructor,Foundry between 20 and 31,"3x Silver Safe, 2.000.000 Foundry Exp",Deliver 5x Broad Western Sword,Repeatable
+67,1.09,Coquilhatville Sailboat,London,Production Instructor,Ship-building between 20 and 31,"3x Silver Safe, 2.000.000 Exp. Ship-building",Deliver 5x Water Seahorse Figurehead (That kind with 5 possible Upgrade Failure Numbers),Repeatable
+68,1.09,Fight against Bears (Falchion),Dakar,Combat Instructor,Falchion-playing between 30 and 41,"3.000.000 Falchion-playing Exp., 600.000 Barehanded-fighting, 50 Reputation","Kill 10x Grizzly, 10x Brown and 10x Black Bear",Repeatable
+69,1.09,Fight against Bears (Sword),Dakar,Combat Instructor,Sword-playing between 30 and 41,"3.000.000 Sword-playing Exp., 600.000 Barehanded-fighting, 50 Reputation","Kill 10x Grizzly, 10x Brown and 10x Black Bear",Repeatable
+70,1.09,Fight against Bears (Axe),Dakar,Combat Instructor,Axe-playing between 30 and 41,"3.000.000 Axe-playing Exp., 600.000 Barehanded-fighting, 50 Reputation","Kill 10x Grizzly, 10x Brown and 10x Black Bear",Repeatable
+71,1.09,Fight against Bears (Gun),Dakar,Combat Instructor,Shooting between 30 and 41,"3.000.000 Shooting Exp., 600.000 Barehanded-fighting, 50 Reputation","Kill 10x Grizzly, 10x Brown and 10x Black Bear",Repeatable
+72,1.09,Hematophagus Bats,Dakar,Combat Instructor,Any Combat Skill Level 30,"Infantry Major Weapon (Choose), 2x Silver Safe, Infantry Captain Hat, 8.000 Reputation","Kill 10x Black-, 10x Ghost and 10x Fox Bat",Unrepeatable
+73,1.09,Strike Smugglers,Dakar,Combat Instructor,Seabattle between 30 and 41,"1.800.000 Seabattle Exp., 7.000 Reputation",Sink 3x Cape of Good Hope Jackal Armed Ships,Unrepeatable
+74,1.09,Pirate in Cape of Good Hope,Dakar,Combat Instructor,Seabattle between 30 and 41,"3x Lightning Buckshot Cannon, 1.800.000 Seabattle Exp.",Sink Cape of Good Hope Battlefield Jackal Military Equipment Ships and 10x Falcons,Repeatable
+75,1.09,Compressing Provision,Dakar,Trade Instructor,Eloquence between 30 and 41,"1x Compressed Provision Box, 1.800.000 Eloquence Exp.","Deliver 5x Mariuhana, 5x Wheat and 5x Mirror",Unrepeatable
+76,1.09,Oceanic Trade,Dakar,Trade Instructor,Eloquence between 30 and 41,"1.500.000 Eloquence Exp., 30.000 Silver",Deliver 24x Stramonium,Repeatable
+77,1.09,African Miner,Dakar,Logistics Instructor,Mining between 30 and 41,"2.000.000 Mining Exp, 6x Treasure Map Pieces",Deliver 80x Brass,Repeatable
+78,1.09,Galeric Sailboat,Dakar,Logistics Instructor,Timber-felling between 30 and 41,"2.000.000 Timber-felling Exp., 6x Treasure Map Pieces",Deliver 80x Timber Level 4,Repeatable
+79,1.09,African Electric Ray,Dakar,Logistics Instructor,Fishing between 30 and 41,"1x Silver Safe, 1.800.000 Fishing Exp.",Deliver 20x Electric Ray,Repeatable
+80,1.09,African Farmer,Dakar,Logistics Instructor,Planting between 30 and 41,100x Seed of Holy Light Weed,Deliver 100x Thymus Vulgaris,Unrepeatable
+81,1.09,Purchase Holy light Leaves,Dakar,Logistics Instructor,Planting between 30 and 41,"1.500.000 Planting Exp., 80.000 Silver",Deliver 50x Holy light Leaves,Repeatable
+82,1.09,African Witch Doctor,Dakar,Production Instructor,Alchemy between 30 and 41,"1x Silver Safe, 1.500.000 Alchemy Exp.",Deliver 20x Secondary Healing Potion,Repeatable
+83,1.09,Adventuring Equipment,Dakar,Production Instructor,Sewing between 30 and 41,"2x Silver Safe, 4.000.000 Sewing Exp",Deliver 6x High-level Male Explorer Uniform,Repeatable
+84,1.09,Adventurers Weapon,Dakar,Production Instructor,Foundry between 30 and 41,"2x Silver Safe, 4.000.000 Alchemy Exp.",Deliver 5x Rapid-fire Long Barrel Gun,Repeatable
+85,1.09,Water Lion,Dakar,Production Instructor,Ship-building between 30 and 41,"2x Silver Safe, 4.000.000 Ship-building Exp.",Deliver 5x Water Lion Figurehead (The kind with 5 Times possible Upgrade Failure Numbers),Repeatable
+86,1.09,Jackals Doomsday,Madeira,Combat Instructor,Seabattle between 40 and 51,"4.000.000 Seabattle Exp., Combat Supporting Box (Increases Cannon Damage and Cannon Defense by 10 for 1h)",Destroy 50x Jackal and 30x Golden Eye Armed Ship in North Sea Battlefield,Repeatable
+87,1.09,The Anneal to Advance (Falchion),Madeira,Combat Instructor,Falchion-playing between 40 and 51,"4.000.000 Falchion-playing Exp., Combat Supporting Box (Increases Attack and Defense Power by 30 for 1h)",Kill 50x Ghost Bat and 30 Black Bat,Repeatable
+88,1.09,The Anneal to Advance (Sword),Madeira,Combat Instructor,Sword-playing between 40 and 51,"4.000.000 Sword-playing Exp., Combat Supporting Box (Increases Attack and Defense Power by 30 for 1h)",Kill 50x Ghost Bat and 30 Black Bat,Repeatable
+89,1.09,The Anneal to Advance (Axe),Madeira,Combat Instructor,Axe-playing between 40 and 51,"4.000.000 Axe-playing Exp., Combat Supporting Box (Increases Attack and Defense Power by 30 for 1h)",Kill 50x Ghost Bat and 30 Black Bat,Repeatable
+90,1.09,The Anneal to Advance (Gun),Madeira,Combat Instructor,Shooting between 40 and 51,"4.000.000 Shooting Exp., Combat Supporting Box (Increases Attack and Defense Power by 30 for 1h)",Kill 50x Ghost Bat and 30 Black Bat,Repeatable
+91,1.09,The Scar of War,Madeira,Trade Instructor,Eloquence between 40 and 51,"4.000.000 Eloquence Exp., Combat Supporting Box (Accelerated Square Sail by 20 for 1h) OR Labor Toolbox","Deliver 5x Oil, 5x Mariuana, 5x Ambergis",Repeatable
+92,1.09,Luxurious Villa,Madeira,Logistics Instructor,Timber-felling between 40 and 51,"4.000.000 Timber-felling Exp, Labor Toolbox (SP Regeneration incresed by 100% for 1h)",Deliver 100x Timber Level 5,Repeatable
+93,1.09,Constantly Strive to become stronger,Madeira,Logistics Instructor,Mining between 40 and 51,"4.000.000 Mining Exp, Labor Toolbox (SP Regeneration incresed by 100% for 1h)",Deliver 100x Copper,Repeatable
+94,1.09,Lack of Medicine,Madeira,Logistics Instructor,Planting between 40 and 51,"4.000.000 Planting Exp, Labor Toolbox (SP Regeneration incresed by 100% for 1h)","Deliver 50x Coffee, 50x Bewitching Weed, 100x Sisal Hemp",Reapeatable
+95,1.09,To supply Fish,Madeira,Logistics Instructor,Fishing between 40 and 51,"4.000.000 Fishing Exp., Voyagers Blessing (Gives you 1.000 Voyage Exp. per 10 Sec. for 1h)",Deliver 80x Mackerel,Repeatable
+96,1.09,Superior Weapon,Madeira,Production Instructor,Foundry between 40 and 51,"4.000.000 Foundry Exp, Energy Restoration by 100% for 1h","Deliver 2x Lieutenant Commander Command Sword, 2x Lieutenant Commander Command Falchion",Repeatable
+97,1.09,Beluga in War,Madeira,Production Instructor,Ship-builing between 40 and 51,"4.000.000 Ship-building Exp, Energy Rstoration 100% for 1h",Deliver 2x Fire Beluga Figurehead,Repeatable
+98,1.09,The Storage of Ammo,Madeira,Production Instructor,Sewing between 40 and 51,"4.000.000 Sewing Exp., Energy Restoration by 100% for 1h",Deliver 2x Male Infantry Lieutenant Commander Uniform and 2x Female Infantry Lieutenant Commander Uniform,Repeatable
+99,1.09,Coninuous War,Madeira,Production Instructor,Alchemy between 40 and 51,"4.000.000 Alchemy Exp, Energy Restoration by 100% for 1h","Deliver 50x Secondary Healing Potion, 10x Secondary Recovery Potion and 5x Low-level Incitantia",Repeatable
+100,1.09,Falcon in War,Las Palmas,Combat Instructor,Seabattle between 50 and 61,"5.000.000 Seabattle Exp, Senior Combat Support Box (Increases Cannon Damage and Defense by 15 for 1h)","Sink 60x Falcon-, and 40x Jackal Armed Ship fo Cape of Good Hope Battlefield",Repeatable
+101,1.09,The Peak of Advancement (Falchion),Las Palmas,Combat Instructor,Falchion-playing between 50 and 61,"5.000.000 Falchion-playing Exp., Senior Combat Support Box (Increases Attack and Defense Power by 30, Accuracy and Dodge by 15 for 1h)",Slay 60x Single Arm- and 40x Dry Skeleton from Crete Labyrinth,Repeatable
+102,1.09,The Peak of Advancement (Sword),Las Palmas,Combat Instructor,Sword-playing between 50 and 61,"5.000.000 Sword-playing Exp., Senior Combat Support Box (Increases Attack and Defense Power by 30, Accuracy and Dodge by 15 for 1h)",Slay 60x Single Arm- and 40x Dry Skeleton from Crete Labyrinth,Repeatable
+103,1.09,The Peak of Advancement (Axe),Las Palmas,Combat Instructor,Axe-playing between 50 and 61,"5.000.000 Axe-playing Exp., Senior Combat Support Box (Increases Attack and Defense Power by 30, Accuracy and Dodge by 15 for 1h)",Slay 60x Single Arm- and 40x Dry Skeleton from Crete Labyrinth,Repeatable
+104,1.09,The Peak of Advancement (Gun),Las Palmas,Combat Instructor,Shooting between 50 and 61,"5.000.000 Shooting Exp., Senior Combat Support Box (Increases Attack and Defense Power by 30, Accuracy and Dodge by 15 for 1h)",Slay 60x Single Arm- and 40x Dry Skeleton from Crete Labyrinth,Repeatable
+105,1.09,Commercial Overlord's Dream,Las Plamas,Trade Instructor,Eloquence between 50 and 61,"5.000.000 Eloquence Exp., Senior Combat Support Box (Increases Square Sail by 25 for 1 h)","Deliver 8x Rose Oil, 8x Mariuhana, 6x Datura",Repeatable
+106,1.09,Lack of Timber,Las Palmas,Logistics Instructor,Timber-felling between 50 and 61,"5.000.000 Timber-felling Exp., Energy Restoration by 100% for 1h",Deliver 150x Timber Level 6,Repeatable
+107,1.09,Flames of War,Las Palmas,Logistics Instructor,Mining between 50 and 61,"5.000.000 Mining Exp., Energy Restoration by 100% for 1h",Deliver 150 Green Silver,Repeatable
+108,1.09,Support Front Line,Las Palmas,Logistics Instructor,Planting between 50 and 61,"5.000.000 Planting Exp., Energy Restoration by 100% for 1h","Deliver 50x Holy light Leaves, 50x Chamomile, 50x Sisal Hemp",Repeatable
+109,1.09,Abundant Marine Products,Las Palmas,Logistics Instructor,Fishing between 50 and 61,"5.000.000 Planting  Exp., Voyage Blessing (Gives you 1000 Voyage Exp all 10 Sec. for 1h)",Deliver 100x Electric Ray,Repeatable
+110,1.09,Import Weapons,Las Palmas,Production Instructor,Foundry between 50 and 61,"5.000.000 Foundry Exp., SP Restoration by 100% for 1h",Deliver 4x Infantry Lieutenant Colonel Command Gun,Repeatable
+111,1.09,Falcon in Flames of War,Las Palmas,Production Instructor,Ship-building between 50 and 61,"5.000.000 Ship-building Exp., SP Restoration by 100% for 1h",Deliver 3x Fire Falcon Figurehead,Repeatable
+112,1.09,Cloth Shop Appeal,Las Palmas,Production Instructor,Sewing between 50 and 61,"5.000.000 Sewing Exp., SP Restoration by 100% for 1h",Deliver 2x Male Infantry Lieutenant Colonel Uniform and 2x Female Infantry Lieutenant Colonel Uniform,Repeatable
+113,1.09,Drugstores Urgent Needs,Las Palmas,Production Instructor,Alchemy between 50 and 61,"5.000.000 Alchemy Exp., SP Restoration by 100% for 1h","Deliver 60x Secondary Healing Potion, 30x Secondary Recovery Potion, 30x Secondary Incitantia",Repeatable
