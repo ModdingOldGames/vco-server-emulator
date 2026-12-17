@@ -1,0 +1,241 @@
+using OpenVCO.Bots.Knowledge;
+using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Persistence;
+
+namespace VoyageCentury.Core.Data;
+
+/// <summary>Why a quest cannot be completed (one line per failed condition).</summary>
+public sealed record QuestProblem(int Quest, string Name, string Category, string Reason);
+
+/// <summary>
+/// Completability of every quest against the loaded world (OpenVCO server check, docs/research/bbo-wiki-crossref-quests.md section 8): the giver and
+/// the turn-in NPC exist in a scene the world reaches (scene links, sea), the requirements can be met (skill and level gates under
+/// the caps, prerequisites that exist, are completable and form no cycle, the event exists), the targets exist (monsters or sea
+/// NPCs of that name somewhere reachable, visit scenes that exist) and every article asked for can be had: sold, gathered,
+/// looted, crafted from obtainable materials, dropped by the quest itself or handed out by another completable quest (a fixpoint
+/// over quests and articles). Reward articles must be known items. Quests that fail are not offered (QuestBook.Hidden).
+/// </summary>
+public sealed class QuestCompletability
+{
+    public List<QuestProblem> Problems { get; } = [];
+    public HashSet<int> Completable { get; } = [];
+    public HashSet<string> Obtainable { get; } = new(StringComparer.Ordinal);
+    /// <summary>How each obtainable article is first had (shop, gather, loot, craft, quest N, start).</summary>
+    public Dictionary<string, string> SourceOf { get; } = new(StringComparer.Ordinal);
+    public HashSet<int> ReachableScenes { get; } = [];
+
+    /// <summary>The prologue's first task, started by ClientSession.StartPrologue.</summary>
+    private const int PrologueFirst = 24100;
+
+    public IEnumerable<int> Failing => Problems.Select(p => p.Quest).Distinct();
+
+    public static QuestCompletability Check(EmulatorSettings settings, GameData data, QuestBook book)
+    {
+        var check = new QuestCompletability();
+        check.Run(settings, data, book);
+        return check;
+    }
+
+    private bool Reachable(GameData data, int scene) => scene > 0 && (ReachableScenes.Contains(scene) || data.Scenes.IsSea(scene));
+
+    private void Have(string item, string how)
+    {
+        if (item.Length > 0 && Obtainable.Add(item)) SourceOf[item] = how;
+    }
+
+    private static bool KnownItem(GameData data, string item)
+        => item.Length > 0 && (ItemCatalog.Find(item) != null || data.Items.Goods.ContainsKey(item));
+
+    private void Run(EmulatorSettings settings, GameData data, QuestBook book)
+    {
+        foreach (SceneLink link in SceneLinks.Load(settings).Links)
+        {
+            if (data.Scenes.Exists(link.Scene)) ReachableScenes.Add(link.Scene);
+            if (data.Scenes.Exists(link.TargetScene)) ReachableScenes.Add(link.TargetScene);
+        }
+        GameplayData gameplay = GameplayData.For(settings);
+        RecipeBook recipes = RecipeBook.For(settings);
+        List<string> sea = SeaNpcs.Load(settings).Ships.Select(s => s.Name).Concat(SeaShipNames(settings)).Distinct().ToList();
+        // instance and dungeon scenes are entered by passport or NPC, not by a link: a monster spawned in a scene file counts,
+        // summoned ones too (the Mayan King rises after the 3F rescue)
+        var landMonsters = data.Monsters.Values.Where(m => m.Hp > 0 && data.Scenes.Exists(m.Scene)).ToList();
+
+        foreach (ItemStack stack in data.Items.StarterItems.Concat(data.Items.StarterEquipment)) Have(stack.Name, "start");
+        foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Shop != null))
+            foreach (List<string> page in npc.Shop!.Values)
+                foreach (string item in page) Have(item, npc.Event.Length > 0 ? $"event shop ({npc.Event})" : "shop");
+        foreach (ResourceNode node in gameplay.Nodes.Where(n => Reachable(data, n.Scene)))
+        {
+            foreach (NodeYield y in node.Yields) Have(y.Item, $"gather {node.Skill}");
+            // agricultural districts: the wild plants give their seeds (ClientSession.Farming WildSeedYields)
+            if (node.Skill == Crops070.Skill)
+                foreach (CropKind kind in Crops070.WildIn(node.Scene)) Have(kind.Seed, $"wild seed {node.Scene}");
+        }
+        bool fields = gameplay.Nodes.Any(n => n.Skill == Crops070.Skill && Reachable(data, n.Scene));
+        foreach (MonsterDefinition monster in landMonsters)
+            foreach (LootDrop drop in gameplay.LootFor(monster).Where(d => d.ChancePercent > 0)) Have(drop.Item, $"loot {monster.Name}");
+
+        var quests = book.Quests.ToList();
+        var byId = quests.ToDictionary(q => q.Id);
+        var staticFail = new Dictionary<int, List<string>>();
+        void Fail(QuestDefinition q, string why)
+        {
+            if (!staticFail.TryGetValue(q.Id, out List<string>? list)) staticFail[q.Id] = list = [];
+            list.Add(why);
+        }
+        var chained = quests.Where(q => q.Next != 0).Select(q => q.Next).ToHashSet();
+        ClientText text = ClientText.For(settings.ResourcePath);
+        int skillCap = Math.Max(120, data.Research070.Patches.SkillCap);
+        foreach (QuestDefinition q in quests)
+        {
+            if (q.Giver != 0)
+            {
+                if (!data.Npcs.TryGetValue(q.Giver, out NpcDefinition? giver)) Fail(q, $"giver NPC {q.Giver} does not exist");
+                else if (!Reachable(data, giver.Scene) && !data.Scenes.Exists(giver.Scene)) Fail(q, $"giver {giver.Name} stands in scene {giver.Scene}, which does not exist");
+            }
+            else if (!chained.Contains(q.Id) && q.Id != PrologueFirst && !(text.GuideGroup(q.Id) > 0 && (q.Source.Contains("NewTask", StringComparison.Ordinal) || q.Source.Contains("Tasks.ini", StringComparison.Ordinal))))
+                Fail(q, "no giver, and neither a quest (Next), the prologue nor the 0.70 quest guide starts it");
+            if (q.Kind is QuestKind.Talk or QuestKind.Deliver || q.Kind == QuestKind.Bring && q.Target != 0)
+            {
+                int target = q.Target != 0 ? q.Target : q.Giver;
+                if (target != 0 && !data.Npcs.ContainsKey(target)) Fail(q, $"turn-in NPC {target} does not exist");
+            }
+            if (q.Kind == QuestKind.Kill)
+            {
+                var wanted = q.Targets.Count > 0 ? q.Targets.Select(t => t.Name).ToList()
+                    : [data.Monsters.TryGetValue(q.Target, out MonsterDefinition? byId2) ? byId2.Name : q.TargetName];
+                foreach (string name in wanted)
+                {
+                    bool eventMonster = q.Event.Length > 0 && data.Events.Find(q.Event)?.Monsters.Any(m => QuestNames.Matches(name, m.Name)) == true;
+                    if (name.Length == 0) Fail(q, "kill target has no name");
+                    else if (!eventMonster && !landMonsters.Any(m => QuestNames.Matches(name, m.Name)) && !sea.Any(s => QuestNames.Matches(name, s)))
+                        Fail(q, $"no monster or sea NPC named '{name}' is spawned");
+                }
+            }
+            if (q.Kind == QuestKind.Visit && !data.Scenes.Exists(q.Scene) && !data.Scenes.IsSea(q.Scene)) Fail(q, $"visit scene {q.Scene} does not exist");
+            if (q.Kind == QuestKind.Deliver)
+                foreach (QuestItem item in q.GiveItems.Where(i => !KnownItem(data, i.Name))) Fail(q, $"delivered article {item.Name} is not an item");
+            if (q.Kind == QuestKind.Skill && q.Count > skillCap) Fail(q, $"skill level {q.Count} is over the cap {skillCap}");
+            foreach ((string skill, int level) in q.MinSkills.Where(s => s.Value > skillCap)) Fail(q, $"needs {skill} {level}, over the cap {skillCap}");
+            if (q.MinLevel > 0 && q.MaxLevel > 0 && q.MinLevel > q.MaxLevel) Fail(q, $"level window {q.MinLevel}-{q.MaxLevel} is empty");
+            if (q.Event.Length > 0 && data.Events.Find(q.Event) == null && !EventWindow(q.Event)) Fail(q, $"event window '{q.Event}' is neither an event nor MM-DD..MM-DD");
+            foreach (int pre in q.Prerequisites.Where(p => !byId.ContainsKey(p) && !(p == 93208))) Fail(q, $"prerequisite {pre} does not exist");
+            if (q.PrerequisiteAny.Count > 0 && !q.PrerequisiteAny.Any(byId.ContainsKey)) Fail(q, "none of its alternative prerequisites exists");
+            foreach (QuestItem item in q.RewardItems.Concat(q.GiveItems).Where(i => !KnownItem(data, i.Name))) Fail(q, $"reward or handed article {item.Name} is not an item");
+        }
+        // prerequisite cycles
+        var state = new Dictionary<int, int>();
+        bool Cycle(int id)
+        {
+            if (state.TryGetValue(id, out int s)) return s == 1;
+            state[id] = 1;
+            bool found = byId.TryGetValue(id, out QuestDefinition? q) && q.Prerequisites.Any(Cycle);
+            state[id] = 2;
+            return found;
+        }
+        foreach (QuestDefinition q in quests) { state.Clear(); if (byId[q.Id].Prerequisites.Any(p => { state.Clear(); state[q.Id] = 1; return Cycle(p); })) Fail(q, "its prerequisites form a cycle"); }
+
+        // fixpoint: crafted articles and quest hand-outs widen what can be had; completable quests widen the hand-outs
+        IEnumerable<(string Item, int Amount)> Needs(QuestDefinition q) => q.Kind != QuestKind.Bring ? []
+            : q.Requires.Count > 0 ? q.Requires.Select(i => (i.Name, i.Amount)) : [(q.Item, q.Count)];
+        bool changed = true;
+        while (changed)
+        {
+            changed = false;
+            // a seed one holds is sown in a district and harvested (ClientSession.Farming): the crop and more seeds
+            foreach (CropKind kind in Crops070.All)
+                if (fields && Obtainable.Contains(kind.Seed) && !Obtainable.Contains(kind.Crop)) { Have(kind.Crop, $"planting {kind.Seed}"); changed = true; }
+            foreach (RecipeDefinition recipe in recipes.All)
+            {
+                if (Obtainable.Contains(recipe.Name) || recipe.Ingredients.Count == 0) continue;
+                if (!recipe.Ingredients.All(i => Obtainable.Contains(i.Name))) continue;
+                // A drawing still gating after RecipeBook.PlaceDrawings is sold or can be had elsewhere (quest, loot, pirate drop):
+                // PlaceDrawings lifts the gate of a drawing that can be had nowhere.
+                if (!string.IsNullOrEmpty(recipe.Drawing) && !Obtainable.Contains(recipe.Drawing) && !recipes.IsDrawing(recipe.Drawing)) continue;
+                Have(recipe.Name, $"craft {recipe.Category} {recipe.SkillLevel}");
+                changed = true;
+            }
+            foreach (QuestDefinition q in quests)
+            {
+                if (Completable.Contains(q.Id) || staticFail.ContainsKey(q.Id)) continue;
+                if (!q.Prerequisites.All(p => Completable.Contains(p) || p == 93208)) continue;
+                if (q.PrerequisiteAny.Count > 0 && !q.PrerequisiteAny.Any(Completable.Contains)) continue;
+                bool items = Needs(q).All(n => Obtainable.Contains(n.Item) || QuestDrops(q, n.Item, landMonsters));
+                if (!items) continue;
+                Completable.Add(q.Id);
+                foreach (QuestItem item in q.RewardItems.Concat(q.GiveItems)) Have(item.Name, $"quest {q.Id}");
+                changed = true;
+            }
+        }
+        foreach (QuestDefinition q in quests)
+        {
+            if (staticFail.TryGetValue(q.Id, out List<string>? why))
+            {
+                foreach (string w in why) Problems.Add(new QuestProblem(q.Id, q.Name, q.Category, w));
+                continue;
+            }
+            if (Completable.Contains(q.Id)) continue;
+            var missingPre = q.Prerequisites.Where(p => !Completable.Contains(p) && p != 93208).ToList();
+            var missingItems = Needs(q).Where(n => !Obtainable.Contains(n.Item) && !QuestDrops(q, n.Item, landMonsters)).Select(n => n.Item).ToList();
+            if (missingItems.Count > 0) Problems.Add(new QuestProblem(q.Id, q.Name, q.Category, "cannot obtain " + string.Join(", ", missingItems.Select(data.NameOf))));
+            if (missingPre.Count > 0) Problems.Add(new QuestProblem(q.Id, q.Name, q.Category, "prerequisite not completable: " + string.Join(", ", missingPre)));
+            if (q.PrerequisiteAny.Count > 0 && !q.PrerequisiteAny.Any(Completable.Contains)) Problems.Add(new QuestProblem(q.Id, q.Name, q.Category, "no alternative prerequisite is completable"));
+        }
+    }
+
+    /// <summary>
+    /// Names the sea can field (seacombat.json): region pirates "{prefix} {rank} {kind} Ship" over each region's rank band
+    /// (encounters, SeaContent.Pirate), world spawns and battlefield entrances (prefix x ranks x kind), and every named
+    /// fleet, flagship and boss of the world spawns, battlefields and sea instances.
+    /// </summary>
+    public static IEnumerable<string> SeaShipNames(EmulatorSettings settings)
+    {
+        SeaCombatData data = SeaContent.Load(settings);
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        string Ship(string prefix, int rank, string kind) => $"{(prefix.Length > 0 ? prefix + " " : "")}{data.RankOf(rank).Name} {kind} Ship";
+        var kinds = data.Kinds.Select(k => k.Name).ToList();
+        foreach (SeaRegion region in data.Regions)
+            for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
+                foreach (string kind in kinds) names.Add(Ship(region.ShipPrefix, rank, kind));
+        string path = settings.Resolve("data\\game\\seacombat.json");
+        if (File.Exists(path))
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+            void Walk(System.Text.Json.JsonElement e, string prefix)
+            {
+                if (e.ValueKind == System.Text.Json.JsonValueKind.Array) { foreach (var item in e.EnumerateArray()) Walk(item, prefix); return; }
+                if (e.ValueKind != System.Text.Json.JsonValueKind.Object) return;
+                string Str(string key) => e.TryGetProperty(key, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : "";
+                string p = Str("ShipPrefix") is { Length: > 0 } sp ? sp : Str("Prefix") is { Length: > 0 } pp ? pp : prefix;
+                if (Str("Region") is { Length: > 0 } reg && data.RegionOf(reg) is { } r && Str("ShipPrefix").Length == 0) p = r.ShipPrefix;
+                string kind = Str("Kind");
+                if (Str("Name") is { Length: > 0 } n && (kind.Length > 0 || e.TryGetProperty("Rank", out _))) names.Add(n);
+                if (kind.Length > 0)
+                {
+                    if (e.TryGetProperty("Rank", out var rk) && rk.ValueKind == System.Text.Json.JsonValueKind.Number) names.Add(Ship(p, rk.GetInt32(), kind));
+                    if (e.TryGetProperty("Ranks", out var rks) && rks.ValueKind == System.Text.Json.JsonValueKind.Array)
+                        foreach (var x in rks.EnumerateArray()) if (x.ValueKind == System.Text.Json.JsonValueKind.Number) names.Add(Ship(p, x.GetInt32(), kind));
+                }
+                foreach (var prop in e.EnumerateObject())
+                {
+                    if (prop.Name == "Entrances" && kind.Length > 0)
+                        foreach (var ent in prop.Value.EnumerateArray()) if (ent.TryGetProperty("Rank", out var er)) names.Add(Ship(p, er.GetInt32(), kind));
+                    if (prop.Value.ValueKind is System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array) Walk(prop.Value, p);
+                }
+            }
+            foreach (string section in new[] { "Instances", "WorldSpawns", "Battlefields" })
+                if (doc.RootElement.TryGetProperty(section, out var list)) Walk(list, "");
+        }
+        return names;
+    }
+
+    /// <summary>A quest event window "MM-DD..MM-DD" (ClientSession.EventWindowOpen) with real days.</summary>
+    private static bool EventWindow(string window)
+    {
+        string[] parts = window.Split("..");
+        return parts.Length == 2 && parts.All(p => DateTime.TryParseExact("2000-" + p.Trim(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _));
+    }
+
+    private static bool QuestDrops(QuestDefinition q, string item, List<MonsterDefinition> monsters)
+        => q.Drops.Any(d => d.Item == item && d.ChancePercent > 0 && (d.Scenes.Count == 0 || monsters.Any(m => d.Scenes.Contains(m.Scene))));
+}

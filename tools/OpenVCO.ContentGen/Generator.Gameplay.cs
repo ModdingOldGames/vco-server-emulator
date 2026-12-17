@@ -275,6 +275,7 @@ public sealed partial class Generator
         Match of = Regex.Match(t, @"^(?<thing>[A-Za-z ]+?)\s+of\s+level\s*(?<level>\d+)$", RegexOptions.IgnoreCase);
         if (of.Success) t = $"Level {of.Groups["level"].Value} {of.Groups["thing"].Value}";
         t = Regex.Replace(t, @"timberss", "timber", RegexOptions.IgnoreCase);
+        t = Regex.Replace(t, @"^Mysterious Fruit$", "Mystic Fruit", RegexOptions.IgnoreCase); // makingitem.ini wording of the namelist's Mystic Fruit
         t = Regex.Replace(t, @"^level (\d+) cloth of$", "level $1 cloth", RegexOptions.IgnoreCase);
         // makingitem.ini names special materials differently from the namelist (inferred [low]): "Middling/High Grade/Classy
         // Cold Iron|Eaglewood" = Secondary/High-level/Superior grades; "Level N/Superfine Cloth|Hat Model" = "Level N/Superfine Mould".
@@ -298,7 +299,7 @@ public sealed partial class Generator
         {
             // Ship parts (masts, hulls, rudders...) are materials of the shipbuilding skill: generic item data.
             Match part = Regex.Match(name, @"^Level\s*(\d+)\s+", RegexOptions.IgnoreCase);
-            if (skill != "SKILL_SHIPBUILDING" || !part.Success) return false;
+            if (skill != "SKILL_SHIPBUILDING" || !part.Success) return EnsureLabourProduct(key, name, skill);
             int level = int.Parse(part.Groups[1].Value);
             EnsureItem(key, 190101, 150 + 120 * (level - 1), "Ship Part", 11, level, $"shipbuilding product '{name}': generic photo [low], price 150+120*(L-1) [low]");
             return true;

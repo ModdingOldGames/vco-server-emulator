@@ -176,20 +176,24 @@ namespace OpenVCO.Bots.Knowledge
         /// <summary>
         /// Wild plants of each agricultural district (suburb scene): StrategyWiki lists Athens (Linen, Catnip, Jute),
         /// Alexandria (Langdu, Catnip, Jute), Istanbul (Mystic Fruit, Rosemary, Thyme), Reykjavik (Pure White Lotus) and
-        /// Semarang (American Ginseng, Reishi, Bloodthirsty Flower) [high]; the other districts [estimate, by region].
+        /// Semarang (American Ginseng, Reishi, Bloodthirsty Flower) [high]; the other districts [estimate, by region]. Three seeds the
+        /// Labourers' Guild tasks need and no source places (data/game/research-070/labour_quests_070.csv) grow wild where their plant
+        /// is native [estimate]: Affine Cudweed in Alexandria (Beirut's novice planting task; Beirut has no fields), Graceful Jessamine
+        /// in Beijing (Secondary Poison), Crinum Lily in Semarang (High-level Poison, the Semarang task; fr.wikibooks 2008 names the
+        /// Congo dungeon, which has no fields).
         /// </summary>
         private static readonly Dictionary<int, string[]> Wild = new Dictionary<int, string[]>
         {
             [1024999] = new[] { "IDName00004413", "IDName00004425", "IDName00004414" },
-            [1032999] = new[] { "IDName00004423", "IDName00004425", "IDName00004414" },
+            [1032999] = new[] { "IDName00004423", "IDName00004425", "IDName00004414", "IDName00004422" },
             [1026999] = new[] { "IDName00004424", "IDName00004426", "IDName00004430" },
             [1004999] = new[] { "IDName00004441" },
-            [1051999] = new[] { "IDName00004438", "IDName00004440", "IDName00004442" },
+            [1051999] = new[] { "IDName00004438", "IDName00004440", "IDName00004442", "IDName00004439" },
             [1001999] = new[] { "IDName00004413", "IDName00004416" },
             [1003999] = new[] { "IDName00004433", "IDName00004437" },
             [1007999] = new[] { "IDName00004413", "IDName00004418" },
             [1043999] = new[] { "IDName00004418", "IDName00004420" },
-            [1058999] = new[] { "IDName00004421", "IDName00004432", "IDName00004440" },
+            [1058999] = new[] { "IDName00004421", "IDName00004432", "IDName00004440", "IDName00004431" },
         };
 
         /// <summary>The wild plants of an agricultural district (Linen where nothing is known).</summary>
