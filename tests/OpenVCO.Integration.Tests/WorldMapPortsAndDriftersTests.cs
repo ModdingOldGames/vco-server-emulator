@@ -282,7 +282,19 @@ public sealed class WorldMapPortsAndDriftersTests
         {
             lock (Context.World.Sync) wreckage.TelescopeChancePercent = 100;
             client.Interact(target.Definition.Id);
-            Assert.True(await client.PumpUntilAsync(() => HeardSince(client, from, "Your sailors recover"), TimeSpan.FromSeconds(60)), "no telescope recovered from the wreckage");
+            // WRECK-01 (Soldier96 rc8): alongside, the ship enters a salvage scene where each find floats as a crate
+            Assert.True(await client.PumpUntilAsync(() => HeardSince(client, from, "its cargo is strewn over the water"), TimeSpan.FromSeconds(60)), "no salvage scene");
+            Assert.Equal(sea.OpenSeaHost, client.World.SceneId);
+            List<SeaNpcState> crates;
+            lock (Context.World.Sync) crates = sea.All.Where(ship => SeaWorld.IsSalvageCrate(ship.Definition) && ship.Definition.Copy == Session(client).Copy && !ship.Gone).ToList();
+            Assert.True(crates.Count >= 2, $"{crates.Count} crate(s): a telescope and at least one piece were expected");
+            foreach (SeaNpcState crate in crates)
+            {
+                await TeleportAsync(client, crate.X, crate.Z);
+                client.Interact(crate.Definition.Id);
+                Assert.True(await client.PumpUntilAsync(() => crate.Gone, Wait), "a crate was not fished out");
+            }
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == HighSeas, TimeSpan.FromSeconds(SeaWorld.ClearSeconds + 15)), "not back on the High Seas");
         }
         finally
         {

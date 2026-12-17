@@ -457,6 +457,7 @@ public sealed partial class SeaWorld
         // so the entry line could follow the sinking).
         TickInstances(byScene, now);
         TickBattlefields(sailors, now);
+        TickOpenSea(sailors, now);
         TickTraffic(byScene, now);
         if (_tick % 10 == 0)
         {

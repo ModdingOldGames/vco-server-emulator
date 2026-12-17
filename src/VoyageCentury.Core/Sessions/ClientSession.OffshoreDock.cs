@@ -189,7 +189,7 @@ public sealed partial class ClientSession
     private void RefreshLeaveGroup()
     {
         // a sea battlefield drives the button itself (SeaWorld.Battlefields: shown, greyed under attack)
-        if (Sea.InBattlefield(this))
+        if (InSeaCopyBattle)
         {
             _leaveGroupSent = LeaveGroupState.Hidden;
             return;

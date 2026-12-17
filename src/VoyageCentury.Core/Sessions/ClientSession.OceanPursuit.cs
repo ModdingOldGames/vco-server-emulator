@@ -137,15 +137,18 @@ public sealed partial class ClientSession
             if (reason.Length > 0) SystemMessage(reason, SystemMessageKind.Prompt);
             return;
         }
-        SceneLink? link = NearestOffshoreLink();
-        if (link == null) return;
+        // SEA-03: both captains go into one open-sea battle copy (else the nearest port's offshore scene)
+        OpenSeaBattle? battle = Sea.OpenSeaBattlesOn ? Sea.OpenSeaBattleFor(this) : null;
+        SceneLink? link = battle == null ? NearestOffshoreLink() : null;
+        if (battle == null && link == null) return;
         if (DuelPartner != target && !AtWarWith(target)) OnAttackInitiated(target);
         target.StopOceanPursuit();
-        string? place = EnterSeaBattle(link);
+        string? place = battle != null ? (Sea.EnterOpenSeaBattle(this, battle, 0) ? OpenSeaPlace : null) : EnterSeaBattle(link!);
         if (place == null) return;
-        target.EnterSeaBattle(link);
-        SystemMessage($"You catch up with {target.Name}: the battle moves to the waters off {place}.", SystemMessageKind.System);
-        target.SystemMessage($"{Name} catches up with you: the battle moves to the waters off {place}.", SystemMessageKind.System);
+        if (battle != null) Sea.EnterOpenSeaBattle(target, battle, 1);
+        else target.EnterSeaBattle(link!);
+        SystemMessage($"You catch up with {target.Name}: {BattleMovedText(place)}.", SystemMessageKind.System);
+        target.SystemMessage($"{Name} catches up with you: {BattleMovedText(place)}.", SystemMessageKind.System);
         target.MarkAttacked();
         MarkAttacked();
         Log.Info(Tag, $"{Name} engages {target.Name} on the world map; fought offshore in {Scene}");

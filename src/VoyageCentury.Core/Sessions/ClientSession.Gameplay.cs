@@ -188,7 +188,9 @@ public sealed partial class ClientSession
         if (WornTools(node).FirstOrDefault().Value is { } spent)
             return $"Your {ItemLabel(spent.Name)} is worn out. Tools cannot be repaired: buy a new one.";
         if (node.Tools.FirstOrDefault(t => OwnedAnywhere(t) > 0) is { } carried)
-            return $"Equip your {ItemLabel(carried)} to work the {node.Name}: tools are worn in the weapon hand.";
+            return FishingNet(carried)
+                ? $"Fit your {ItemLabel(carried)} to your ship in port to work the {node.Name}."
+                : $"Equip your {ItemLabel(carried)} to work the {node.Name}: tools are worn in the weapon hand.";
         return $"You need a {ItemLabel(node.Tools[0])} (or better) to work the {node.Name}.";
     }
 
@@ -200,6 +202,11 @@ public sealed partial class ClientSession
     private void WearGatheringTool(ItemStack tool, GatheringRules rules)
     {
         if (rules.ToolWear <= 0) return;
+        if (ReferenceEquals(tool, Character.ShipNet))
+        {
+            WearShipNet(tool, rules.ToolWear);
+            return;
+        }
         // the weapon hand, or the bag for a fishing net (WornTools)
         foreach (int view in new[] { ViewId.Equipped, ViewId.BagItems, ViewId.BagEquip })
         {

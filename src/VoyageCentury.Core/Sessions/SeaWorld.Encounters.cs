@@ -310,7 +310,8 @@ public sealed partial class SeaWorld
         if (!session.InWorld || !session.AtSea || session.SeaSunk || session.Mover == null) return;
         if (session.OnOcean && Combat.Encounters.PullIntoOffshore && session.EnterSeaBattle() is { } place)
         {
-            session.SystemMessage($"The battle moves to the waters off {place}.", SystemMessageKind.System);
+            string moved = ClientSession.BattleMovedText(place);
+            session.SystemMessage($"{char.ToUpperInvariant(moved[0])}{moved[1..]}.", SystemMessageKind.System);
             session.SeaEvent(0, "BattleMoved", session.Scene, place);
         }
         SpawnEncounter(session, pending, now);
@@ -332,6 +333,7 @@ public sealed partial class SeaWorld
                     pending.Kinds.Count > 0 ? pending.Kinds[i % pending.Kinds.Count] : pending.Kind, sx, sz);
             definition.Ai = "Hunter";
             definition.Transient = true;
+            definition.Copy = session.Copy;
             definition.Navy = pending.Navy;
             if (definition.Navy) definition.SailCloth = SeaNpcDefinition.PearlWhiteSailCloth;
             definition.RespawnSeconds = 0;

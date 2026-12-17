@@ -276,13 +276,19 @@ public sealed partial class ClientSession
     public ItemStack? WornTool(ResourceNode node) => WornTools(node).FirstOrDefault(pair => DurabilityMax(pair.Value.Name) <= 0 || Durability(pair.Value) > WearFloor(pair.Value.Name)).Value;
 
     private IEnumerable<KeyValuePair<int, ItemStack>> WornTools(ResourceNode node)
-        => NetViews(node).SelectMany(view => DurabilitySlots(view) is { } bag ? bag.Where(pair => node.Tools.Contains(pair.Value.Name)) : [])
+        => FittedNet(node).Concat(NetViews(node).SelectMany(view => DurabilitySlots(view) is { } bag ? bag.Where(pair => node.Tools.Contains(pair.Value.Name)) : []))
             .OrderByDescending(pair => ToolLevelCap(pair.Value.Name) is 0 ? int.MaxValue : ToolLevelCap(pair.Value.Name)).ToList();
 
     /// <summary>
     /// Where a node's tool counts: the weapon hand, except that a fishing net works from the bag too (suspend_goods.ini
     /// "Necessity for fishing" [client]; the net is cast from the ship, no hand-held tool) [server].
     /// </summary>
+    /// <summary>The net fitted to the ship (SHIP-06) when the node is fished with it (key 0: not a bag slot).</summary>
+    private IEnumerable<KeyValuePair<int, ItemStack>> FittedNet(ResourceNode node)
+        => node.Skill == "SKILL_HALIEUTICS" && Character.ShipNet is { } net && node.Tools.Contains(net.Name)
+            ? [new KeyValuePair<int, ItemStack>(0, net)]
+            : [];
+
     private static int[] NetViews(ResourceNode node)
         => node.Skill == "SKILL_HALIEUTICS" ? [ViewId.Equipped, ViewId.BagItems, ViewId.BagEquip] : [ViewId.Equipped];
 

@@ -25,7 +25,7 @@ public sealed partial class ClientSession
     {
         _linkSerial++;
         // a battlefield copy shows none of its host scene's exits (it is left by the Leave button)
-        if (Sea.InBattlefield(this)) return;
+        if (InSeaCopyBattle) return;
         SendDock();
         List<SceneLink> doors = Links.InScene(Scene).Where(link => !(OnOcean && !link.Sail && link.Radius > 0f && link.TargetScene > 0)
             && (link.HasObject || ShowsGate(link))).ToList();

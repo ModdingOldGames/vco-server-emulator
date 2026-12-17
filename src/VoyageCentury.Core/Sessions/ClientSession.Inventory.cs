@@ -508,6 +508,12 @@ public sealed partial class ClientSession
 
     public bool MayWear(string name)
     {
+        // SHIP-06: ship equipment (nets, rams, hooks) goes into the ship's cells, never onto the paperdoll
+        if (IsShipEquipment(name))
+        {
+            SystemMessage("This is ship equipment: fit it to your ship in port (right-click it, or drop it on the Ship Property cells).", SystemMessageKind.Prompt);
+            return false;
+        }
         if (name == ExpeditionRules.Compass && ActiveShip.LevelMove < 91)
         {
             SystemMessage("Golden Compasses require ship Maneuverability 91.", SystemMessageKind.Prompt);
@@ -906,6 +912,7 @@ public sealed partial class ClientSession
         SortMaterials();
         StowTradeGoods();
         MigrateLegacyWear();
+        RehomeWornNets();
         RehomeWornTools();
     }
 

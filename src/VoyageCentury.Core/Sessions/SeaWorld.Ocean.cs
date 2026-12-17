@@ -122,7 +122,7 @@ public sealed partial class SeaWorld
         ship.Target = null;
         foreach (ClientSession session in Sailors(definition))
             session.Send(ScenePackets.RemoveObject(definition.Id), $"({definition.Name} engages)");
-        captain.SystemMessage($"The {definition.Name} engages you: the battle moves to the waters off {place}.", SystemMessageKind.System);
+        captain.SystemMessage($"The {definition.Name} engages you: {ClientSession.BattleMovedText(place)}.", SystemMessageKind.System);
 
         (float x, float z) = captain.Mover!.Now();
         double angle = Random.NextDouble() * Math.PI * 2;
@@ -131,6 +131,7 @@ public sealed partial class SeaWorld
         SeaNpcDefinition copy = definition.Clone();
         copy.Id = NextTransientId();
         copy.Scene = captain.Scene;
+        copy.Copy = captain.Copy;
         copy.X = sx;
         copy.Z = sz;
         copy.Heading = (int)(Math.Atan2(x - sx, z - sz) * 1800.0 / Math.PI + 3600) % 3600;

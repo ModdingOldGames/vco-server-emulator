@@ -91,6 +91,11 @@ public sealed class EncounterRules
     /// <summary>IGG "Fight in a Sea Battle": "When the battle begins, it will turn into the scene in offing" — a battle on the
     /// high seas is fought in the offshore scene of the nearest port.</summary>
     public bool PullIntoOffshore { get; set; } = true;
+    /// <summary>SEA-03: a battle begun on the High Seas is fought in its own copy of the open-sea scene
+    /// (<see cref="OpenSeaScene"/>) with only the engaged ships, not in the nearest port's offshore scene [server].</summary>
+    public bool OpenSeaBattles { get; set; } = true;
+    /// <summary>The 0.70 open-sea scene the battle copies use (1900001, also the Sea Battlefields' host).</summary>
+    public int OpenSeaScene { get; set; } = 1900001;
     /// <summary>Wanted players (pirates) meet navy patrol ships instead of pirates.</summary>
     public bool WantedMeetNavy { get; set; } = true;
     /// <summary>Players under this total level are never ambushed (0 = off).</summary>

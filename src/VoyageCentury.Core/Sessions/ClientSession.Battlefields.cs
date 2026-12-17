@@ -69,8 +69,12 @@ public sealed partial class ClientSession
     /// (IDName00006069 "Crete Battlefield", the client resolves it like a map name key), else the plain name. Null elsewhere.</summary>
     public string? BattlefieldSceneName => Sea.BattlefieldOf(this) is { } copy
         ? copy.Battlefield.NameKey.Length > 0 ? copy.Battlefield.NameKey : copy.Battlefield.Name
+        : Sea.InOpenSeaBattle(this) && Sea.OpenSeaExitOf(this) is { } back ? Context.Data.SceneNameKeyOf(back.Map) is { Length: > 0 } key ? key : "High Seas"
         : null;
 
     /// <summary>The Leave button's LeaveGroup in a battlefield (false elsewhere).</summary>
-    public bool LeaveBattlefield() => Sea.LeaveBattlefield(this);
+    public bool LeaveBattlefield() => Sea.LeaveBattlefield(this) || Sea.LeaveOpenSeaBattle(this);
+
+    /// <summary>In a sea copy left only by its Leave button: a battlefield or an open-sea battle (SEA-03).</summary>
+    public bool InSeaCopyBattle => Sea.InBattlefield(this) || Sea.InOpenSeaBattle(this);
 }

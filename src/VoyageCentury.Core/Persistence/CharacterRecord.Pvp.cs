@@ -26,4 +26,11 @@ public sealed partial class CharacterRecord
     /// <summary>Durability points the fitted ram / hook has lost (its DFG is DFGMax - wear; 0 = as new).</summary>
     public int ShipRamWear { get; set; }
     public int ShipHookWear { get; set; }
+    /// <summary>The fishing net fitted to the ship's net cell (SHIP-06; its own wear kept on the copy); null = none.</summary>
+    public ItemStack? ShipNet { get; set; }
+    /// <summary>SEA-03: the world map and spot (map, x, z) an open-sea battle began at; a relog inside the battle comes back
+    /// there. Null outside open-sea battles.</summary>
+    public float[]? SeaBattleReturn { get; set; }
+    /// <summary>SHIP-08: seconds at sea since the crew's last meal (ClientSession.ConsumeSupplies), kept over a relog.</summary>
+    public int SupplyClock { get; set; }
 }

@@ -205,8 +205,10 @@ These are Storm's sea-AI cannon rules (STORM_ENGINE_ANALYSIS.md 2.16), written f
   (the "Go ashore" link). The 0.70 offshore GMs carry no jetty mesh; the original server placed pier objects (4000082
   Athens, 4000329 Algiers, 4000396-4000491 named piers) whose placement is not recorded, so none is drawn [server
   estimate]. Tests: SeaTransitionTests.
-* **Provisions** (seanpcs.json `SupplyDaySeconds` 1440, `SupplyTicksPerDay` 1): the crew eats `SupplyCost` (1 per 10
-  sailors) once per game day (24 x 60 s), matching the client's "Remaining Days of Provisions" and "Provisions Each Time
+* **Provisions** (seanpcs.json `SupplyDaySeconds` 1440, `SupplyTicksPerDay` 6 [estimate]): the crew eats `SupplyCost` (1 per 10
+  sailors) six times a game day, a meal every 4 real minutes (Soldier96 rc8 SHIP-08: one meal per 24 real minutes looked
+  like no consumption at all). The meal clock is kept in the save (`SupplyClock`), and the hungry-crew message comes once
+  a game day. Before that it ate once per game day (24 x 60 s), matching the client's "Remaining Days of Provisions" and "Provisions Each Time
   Consumption" (namelist IDName00000150 / 00006408). It ate that every game hour (30 provisions = 30 minutes, and the
   remaining days read 0 below 24). Sailing is never refused for provisions: setting sail without them, and every game
   day at sea without them, prints a system message.
