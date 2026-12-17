@@ -1,0 +1,273 @@
+{
+  "Note": "OpenVCO addition (docs/city-life.md): what ambient townsfolk say when a player talks to them. Hand-written, era-appropriate (16th-17th century), no modern references; short (one speech bubble). Cultures by city name (Cities). {player} = the asker's name. Gossip about real bots and players is built in code (TownGossip) from their histories, not here.",
+  "Cities": {
+    "north": [
+      "Oslo",
+      "Hamburg",
+      "Reykjavik",
+      "Stockholm",
+      "London",
+      "Amsterdam"
+    ],
+    "atlantic": [
+      "Lisbon",
+      "Seville",
+      "Bordeaux",
+      "Madeira",
+      "Las Palmas"
+    ],
+    "mediterranean": [
+      "Barcelona",
+      "Genoa",
+      "Venice",
+      "Athens"
+    ],
+    "ottoman": [
+      "Istanbul",
+      "Beirut"
+    ],
+    "maghreb": [
+      "Alexander",
+      "Alexandria",
+      "Tripoli",
+      "Algiers",
+      "Suez"
+    ],
+    "africa": [
+      "Dakar",
+      "Accra",
+      "Luanda",
+      "Cape Town",
+      "Mozambique",
+      "Mogadishu"
+    ],
+    "arabia": [
+      "Aden",
+      "Muscat",
+      "Basra"
+    ],
+    "india": [
+      "Bombay",
+      "Sri Lanka"
+    ],
+    "southeast": [
+      "Malacca",
+      "Semarang",
+      "Tourane"
+    ],
+    "china": [
+      "Quanzhou",
+      "Zhigu",
+      "Beijing"
+    ],
+    "korea": [
+      "Seoul",
+      "Jejudo",
+      "Ulleung"
+    ],
+    "japan": [
+      "Nagasaki",
+      "Edo"
+    ]
+  },
+  "Common": [
+    "Fair winds today. The fishing boats went out before dawn.",
+    "Mind your purse near the quay, friend.",
+    "My brother signed on with a merchant ship. Not a letter in a year.",
+    "Bread costs more every week, and the loaves get smaller.",
+    "The harbour master counts every barrel twice.",
+    "They say the sea past the cape swallows ships whole.",
+    "A gull stole my breakfast. Right out of my hand!",
+    "If you're buying, buy early. The good stock goes by noon.",
+    "Storm clouds in the west. My knee never lies.",
+    "Another day, another load. My back is older than I am.",
+    "You've the look of a sailor. Salt in the beard, sun in the eyes.",
+    "The bells rang late this morning. Nobody knows why.",
+    "Don't drink the water by the tannery.",
+    "A ship came in with torn sails. Pirates, I'd wager.",
+    "I once saw a whale from the harbour wall. Big as a church.",
+    "Honest work, honest pay. Well, honest work anyway.",
+    "Keep to the lit streets after dark.",
+    "The tide turns soon. Ships will be leaving.",
+    "Good day to you, {player}.",
+    "Ah, {player}! Back from the sea again?"
+  ],
+  "Dock": [
+    "Mind the ropes, captain. They bite.",
+    "Forty barrels to move before sunset, and only two of us.",
+    "The shipwright's been hammering since first light.",
+    "Tar, rope and canvas. That's all a port smells of.",
+    "That galleon rides low. Heavy cargo, or a leak.",
+    "Need hands for your crew? Half this quay would sign on.",
+    "Watch your footing, the planks are wet.",
+    "Sailors come ashore with full purses and leave with empty ones.",
+    "The fish come in, the fish go out. Same as every day.",
+    "A sound hull is worth more than a fast one, my father said."
+  ],
+  "Tavern": [
+    "Another round! The night is young.",
+    "The innkeeper waters the wine. Don't tell him I said so.",
+    "Sit, sit! Tell us where you've sailed.",
+    "I've heard better songs from a seagull.",
+    "This stew has seen better days. So have I.",
+    "Every sailor here swears he's seen a sea serpent.",
+    "Drink up. Tomorrow we sail, or we don't.",
+    "One more cup and I'll tell you about the time I fought a kraken.",
+    "Keep your voice down. Half the room are smugglers.",
+    "Captain, you look like a man with stories. Sit a while.",
+    "The dice are cold tonight. Cold!",
+    "My ship sails at dawn. My head will sail later."
+  ],
+  "Night": [
+    "Shouldn't you be abed, captain?",
+    "The watch passes every hour. Keep your blade sheathed.",
+    "Quiet night. Too quiet.",
+    "Stars are bright tonight. Good for sailing."
+  ],
+  "Cultures": {
+    "north": [
+      "Cold enough to freeze the ale in the cask.",
+      "Herring and rye, herring and rye. A man could weep.",
+      "The fjord ice broke early this year. A good sign.",
+      "Timber from the north builds the best masts, everyone knows.",
+      "The Hansa merchants count their coin like misers.",
+      "Fog again. You could cut it with a cutlass.",
+      "My grandfather sailed to Iceland in an open boat. Mad old man.",
+      "The furriers say it'll be a long winter.",
+      "The cod run was thin this year.",
+      "Wool, salt fish and amber. That's the trade here."
+    ],
+    "atlantic": [
+      "The ships to the Indies leave when the trade wind blows.",
+      "Sugar from Madeira, wine from Bordeaux, gold from who knows where.",
+      "The Atlantic is no lake, captain. Respect her.",
+      "Port wine sweetens any bargain.",
+      "The navigators' school takes only the brightest boys.",
+      "Cork, salt and olive oil. We grow rich slowly.",
+      "Ships come back from the south with parrots and fever.",
+      "The cathedral bells ring for every ship that returns.",
+      "Sardines on the coals! Nothing better.",
+      "The caravels are small, but they go where galleons won't."
+    ],
+    "mediterranean": [
+      "The olives were good this year. The wine better.",
+      "The Venetians and Genoese still quarrel over everything.",
+      "Glass, silk and spice. The world passes through here.",
+      "Old stones, these. Older than any kingdom.",
+      "A merchant here learns three tongues before he learns to shave.",
+      "The galleys row out at dawn. Poor devils at the oars.",
+      "Marble, wine and figs. What more does a man need?",
+      "The sea is calm here, but corsairs are not.",
+      "The philosophers argued all night in the square again.",
+      "Lemons from the hills, fish from the bay. Simple, good."
+    ],
+    "ottoman": [
+      "The bazaar opens with the call to prayer.",
+      "Coffee, friend? It sharpens the mind.",
+      "Silk from the east, wool from the west. All meet here.",
+      "The Sultan's ships rule these straits.",
+      "Haggle, always haggle. Only a fool pays the first price.",
+      "Carpets, spices, copper pots. Look, look, no harm in looking.",
+      "The cedar of the mountains builds fine ships.",
+      "The caravans from the east arrived yesterday. Busy days.",
+      "The hammam will wash the salt out of your bones.",
+      "Two seas meet here, and every trader on them."
+    ],
+    "maghreb": [
+      "The river floods, the fields grow. So it has always been.",
+      "Dates, cotton and grain. The desert gives little, the river much.",
+      "The great lighthouse stood here once. Higher than any tower.",
+      "Corsairs ride these waters. Fly your colours proudly.",
+      "The caravans bring salt and gold from beyond the sands.",
+      "Sand in the bread, sand in the bed. Such is the desert.",
+      "The old tombs hide treasure, they say. And curses.",
+      "Mint tea, friend? The heat is cruel today.",
+      "From here a camel train takes forty days to the south.",
+      "The scholars' library burned long ago. A great loss."
+    ],
+    "africa": [
+      "Ivory and gold came down the river this week.",
+      "The rains will come soon. The air tells me.",
+      "Foreign ships come for gold and leave with fevers.",
+      "The drums from the village carried all night.",
+      "The forest is thick upriver. Beasts you've never dreamed of.",
+      "Kola nuts and palm oil, the best you'll find.",
+      "The cape winds turn ships around like toys.",
+      "Our chief trades only with captains he trusts.",
+      "The fishermen came back heavy today. Good omen.",
+      "Elephants? Yes, inland. Big as a ship's boat."
+    ],
+    "arabia": [
+      "Frankincense and myrrh, worth their weight in silver.",
+      "The monsoon decides when ships sail. Not the captains.",
+      "Pearls from the gulf, the finest in the world.",
+      "Coffee was born in these hills. Try some.",
+      "Dhows have sailed to India since before the old kings.",
+      "Dates and dried fish. A sailor's feast.",
+      "The heat at noon could cook an egg on the deck.",
+      "The two rivers meet near here. Old, old country.",
+      "Horses from the desert, swift as the wind.",
+      "Fair trade and fair winds, by God's will."
+    ],
+    "india": [
+      "Pepper, cinnamon, cloves. The smell alone makes men rich.",
+      "The monsoon is coming. Tie down everything.",
+      "Cotton cloth from our looms dresses half the world.",
+      "The temple festival is tonight. Lamps on every step.",
+      "Elephants carry the timber to the shipyard here.",
+      "Tea from the hills, gems from the rivers.",
+      "Foreign traders come and go. The river stays.",
+      "Spices fetch ten times their price in Europe, they tell me.",
+      "Mind the cows in the street. They have right of way.",
+      "Rubies, sapphires, pearls. Bring silver, captain."
+    ],
+    "southeast": [
+      "Whoever holds the strait holds the spice trade.",
+      "Nutmeg and cloves from the islands. Worth a fortune.",
+      "The rain comes every afternoon, like an old friend.",
+      "Junks, dhows, caravels. Every ship of the world anchors here.",
+      "Rice, fish and chili. Food for a king.",
+      "The tigers in the jungle are bolder than the pirates.",
+      "The sultan's tax collector is always hungry.",
+      "Sandalwood and camphor, smell that!",
+      "Monkeys stole a sack of rice from the quay again.",
+      "The river boats bring rubber and rattan."
+    ],
+    "china": [
+      "Silk, tea and porcelain. The world wants all three.",
+      "The magistrate's seal is needed for everything.",
+      "The junks sail when the monsoon turns.",
+      "Respect your elders and your ancestors, captain.",
+      "Fine porcelain, thin as an eggshell. Careful!",
+      "The great canal carries grain to the capital.",
+      "Rice wine warms a sailor's heart.",
+      "The emperor's officials inspect every cargo.",
+      "Jade from the west, silk from the south.",
+      "Tea from the mountains. One cup and you'll stay."
+    ],
+    "korea": [
+      "Ginseng from the mountains, worth more than silver.",
+      "The kimchi jars are full for winter.",
+      "Our turtle ships are the terror of raiders.",
+      "The scholars study for the examinations day and night.",
+      "Paper from our mulberry is the finest anywhere.",
+      "The islanders dive for abalone in the cold sea.",
+      "Mind your manners and bow to your elders.",
+      "Fishing nets need mending again. Always mending.",
+      "The wind off the sea is sharp today.",
+      "Rice harvest was good. The village will feast."
+    ],
+    "japan": [
+      "The samurai of the lord pass by. Bow, and step aside.",
+      "Sake warms the belly on cold nights.",
+      "The cherry trees bloom soon. Everyone will go to see.",
+      "Foreign ships may trade only where the shogun allows.",
+      "Silver from our mines buys silk from China.",
+      "The swordsmith works day and night. Fine steel.",
+      "Rice is wealth here. A lord counts his lands in rice.",
+      "Fish at dawn, fish at dusk. The sea feeds us.",
+      "The temple bell rings at dusk. Peaceful.",
+      "The typhoons come in late summer. Ships stay home."
+    ]
+  }
+}

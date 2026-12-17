@@ -121,7 +121,8 @@ public sealed class CommandRouter
             .Add(new BuffTableCommand())
             .Add(new Systems070Commands())
             .Add(new CommandWindowCommands())
-            .Add(new MarketCommands());
+            .Add(new MarketCommands())
+            .Add(new TownLifeCommands());
 
     public bool Knows(string name) => ClientCommands.Contains(name);
 
