@@ -10,7 +10,7 @@ public sealed partial class ClientSession
     /// <summary>This captain's cannon accuracy rating (CombatRules.CannonAccuracy, capped at the 0.70 cannon hit cap 250).</summary>
     public int CannonAccuracy(ShipRules rules)
         => CombatRules.CannonAccuracy(rules, UniqueSkillLevel("US_CANNON"), SeaStance == SeaStancePursuit ? rules.PursuitHitPenalty : 0,
-            BuffEffect("ShipHitPercent"), Context.Data.Research070.Patches.CannonHitCap);
+            BuffEffect("ShipHitPercent") + TracerHitBonus, Context.Data.Research070.Patches.CannonHitCap);
 
     private const int SeaNoticeGap = 2500;
 

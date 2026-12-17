@@ -23,11 +23,13 @@ public sealed class MineDefinition
 public sealed class ThrowerDefinition
 {
     public string Key { get; init; } = "";
-    /// <summary>"Fire" (burns the target ship) or "Smoke" (lowers its cannon accuracy).</summary>
+    /// <summary>"Fire" (burns the target ship), "Smoke" (lowers its cannon accuracy), "Slow" (a Mechanical Hook: the target
+    /// loses speed) or "Tracer" (a Tracer Thrower marks the target: the thrower's own cannons hit better).</summary>
     public string Kind { get; init; } = "";
     public int Level { get; init; }
     public float Range { get; init; }
-    /// <summary>Fire: hull burnt over <see cref="SeaWeapons.FireSeconds"/>; Smoke: hit rating taken off.</summary>
+    /// <summary>Fire: hull burnt over <see cref="SeaWeapons.FireSeconds"/>; Smoke: hit rating taken off; Slow: speed taken
+    /// off (percent); Tracer: own cannon hit rate added (percent).</summary>
     public int Amount { get; init; }
     /// <summary>Smoke: seconds it lasts.</summary>
     public int Seconds { get; init; }
@@ -75,6 +77,16 @@ public static class SeaWeapons
     private static readonly int[] FireBurn = [35, 51, 75, 108, 153, 219, 339, 495, 714, 1002];
     /// <summary>Smoke Thrower effect seconds (WikiHouse: 20 + 2 a level, then 37 and 40 at levels 9 and 10) [research high].</summary>
     private static readonly int[] SmokeSeconds = [20, 22, 24, 26, 28, 30, 32, 34, 37, 40];
+    /// <summary>Tracer Thrower: own cannon hit rate +10..18, 20 % for 20..34, 37, 40 s (WikiHouse ShipItem/Grappling, IGG
+    /// English 2007-02-16) [research high].</summary>
+    private static readonly int[] TracerPercent = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20];
+    private static readonly int[] TracerSeconds = [20, 22, 24, 26, 28, 30, 32, 34, 37, 40];
+    /// <summary>Mechanical Hook: "slows target" (WikiHouse: about 6 s, level 1 observed 4 s) [research high for the effect];
+    /// 4 s at level 1 to 6 s at level 10 and half the speed [estimate: no source gives the amount].</summary>
+    public const int MechanicalSlowPercent = 50;
+    private static readonly int[] MechanicalSeconds = [4, 4, 4, 5, 5, 5, 5, 6, 6, 6];
+    private static readonly (string Kind, string Suffix)[] ThrowerSeries =
+        [("Fire", "Greek Fire Thrower"), ("Smoke", "Smoke Thrower"), ("Slow", "Mechanical Hook"), ("Tracer", "Tracer Thrower")];
     /// <summary>Weight of a grappling-slot thrower (WikiHouse: 50, like the hooks) [research high].</summary>
     private const int ThrowerWeight = 50;
     private static readonly int[] ArmPrice = [50, 400, 1500, 3500, 6800, 12000, 18000, 25000, 35000, 45000];
@@ -133,9 +145,8 @@ public static class SeaWeapons
             }
         }
         var throwers = new Dictionary<string, ThrowerDefinition>(StringComparer.Ordinal);
-        foreach (string kind in new[] { "Fire", "Smoke" })
+        foreach ((string kind, string suffix) in ThrowerSeries)
         {
-            string suffix = kind == "Fire" ? "Greek Fire Thrower" : "Smoke Thrower";
             List<string> keys = names.Where(pair => pair.Key.StartsWith("IDName", StringComparison.Ordinal)
                     && pair.Value.Trim().EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
                 .Select(pair => pair.Key).OrderBy(key => key, StringComparer.Ordinal).Take(10).ToList();
@@ -147,9 +158,10 @@ public static class SeaWeapons
                     Key = keys[i],
                     Kind = kind,
                     Level = level,
+                    // fire 25 + 5 a level; smoke, mechanical hook and tracer 10 + 3 a level (WikiHouse) [research high]
                     Range = kind == "Fire" ? 25 + 5 * (level - 1) : 10 + 3 * (level - 1),
-                    Amount = kind == "Fire" ? FireBurn[i] : 13 + 3 * (level - 1),
-                    Seconds = kind == "Fire" ? FireSeconds : SmokeSeconds[i],
+                    Amount = kind switch { "Fire" => FireBurn[i], "Slow" => MechanicalSlowPercent, "Tracer" => TracerPercent[i], _ => 13 + 3 * (level - 1) },
+                    Seconds = kind switch { "Fire" => FireSeconds, "Slow" => MechanicalSeconds[i], "Tracer" => TracerSeconds[i], _ => SmokeSeconds[i] },
                     Price = ArmPrice[i],
                     Durability = ArmDurability[i],
                 };
@@ -175,7 +187,7 @@ public static class SeaWeapons
             props[mine.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
             {
                 ["Photo"] = (long)MineIcon(mine.Key), ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = MineGoodsType, ["Weight"] = 10L,
-                ["Level"] = (long)mine.Level, ["NeedSkill"] = "SKILL_SEABATTLE", ["NeedSkillLevel"] = (long)mine.Level,
+                ["Level"] = (long)mine.Level, ["NeedShipLevel"] = (long)mine.Level,
                 ["MineDamage"] = (long)mine.Damage, ["MineRadius"] = (long)Math.Round(mine.Radius),
             };
         foreach (ThrowerDefinition thrower in Throwers.Values)

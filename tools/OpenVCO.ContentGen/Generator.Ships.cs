@@ -71,6 +71,7 @@ public sealed class RebuildOut
     public List<int> Metal { get; set; } = new();
     public Dictionary<string, int> Items { get; set; } = new();
     public int AttributeLevel { get; set; }
+    public int SecondaryAttributeLevel { get; set; }
     public List<string> Cities { get; set; } = new();
     public string Source { get; set; } = "";
 }

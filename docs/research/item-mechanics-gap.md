@@ -151,6 +151,39 @@ The work splits into the stat table, the items and recipes, and the mechanics.
 Tests: `tests/OpenVCO.Integration.Tests/ShipFittingTests.cs` covers the tables, figurehead fit/unfit and maxima, resists,
 armour volley/ram reduction, wear and repair bill, and the arc bonus sent to the client.
 
+## Follow-up from the ship-stats cross-reference (docs/research/bbo-wiki-crossref-ships.md section 3)
+
+The ship-stats agent put data in place for six mechanics and flagged one price. Each is resolved as follows.
+
+- **Figurehead price.**
+  - The 52pk "value" column is ten times the shop price: BBO sells the Fire Dolphin for 3,784 where 52pk lists 37,836, and
+    the stats are identical.
+  - The table now stores value / 10: Swordfish 404, Dolphin 3,784 ... Neptune 361,023. Level 2 is [bbo-live]; the other
+    levels are scaled the same way [estimate].
+- **Mechanical Hook series** (IDName00003594-3603). These are WikiHouse ShipItem/Grappling 2007 items [research high],
+  fitted in the grappling slot.
+  - Range is 10 + 3 a level. On an NPC ship the catch is the "Hooked" accident on SpeedFactor; on a player ship it is
+    `TakeHook` and `HookedSpeedFactor` in `ShipSpeed`.
+  - The slow lasts 4 s at level 1 to 6 s at level 10 (WikiHouse: "about 6 s, level 1 observed 4 s").
+  - The slow takes off 50 % of the speed [estimate: no source gives the amount].
+- **Tracer Thrower series** (IDName00003624-3633), WikiHouse [research high]. Range is 10 + 3 a level. A thrown tracer
+  marks the target, and the thrower's own cannon accuracy rises by 10..18 / 20 % for 20..40 s (`TracerHitBonus` in
+  `CannonAccuracy`).
+- **Cannon Fight N.** This was already enforced when buying at the shipyard and when fitting from the bag
+  (`FitSalvagedCannon`).
+- **Mines as merchant-ship equipment.** WikiHouse lists each mine as needing a "Level N Merchant ship" [research high].
+  - Laying a mine now needs a merchant ship (Kind 1) whose level is at least the mine's level. This replaces the former
+    Sea Battle level rule [server].
+  - The class-less novice boat may lay level-1 mines [server].
+  - The tooltip shows NeedShipLevel.
+- **Telescope.**
+  - The plain Telescope (IDName00004798) helps surveys only on a level-2 ship with Maneuverability 11 [bbo-live].
+  - The other telescopes need their NeedShipLevel.
+- **Tier-12 rebuild.** The other two attributes must also reach 61 (`RebuildStep.SecondaryAttributeLevel`, set by
+  Generator.Ships070; tier 12 falls back to 61) [bbo-live]. The rebuild window lists the line.
+- **Not built: the quality balls' "Damage Radius 10M" splash.** It is only a BBO tooltip, with no rule for how much of the
+  damage neighbouring ships take.
+
 ## Deferred (0.70, but not built)
 
 - **Figurehead experience and reconstruction** (ShipExp, RebuildStatuary, "Possible upgrade failure number 5"). 0.70 gives

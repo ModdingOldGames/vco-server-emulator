@@ -130,7 +130,7 @@ public sealed partial class Generator
         });
         _rebuilds.Add(new RebuildOut
         {
-            Tier = 12, Silver = Silver070[12], Count = 250, Timber = new() { 10 }, Metal = new() { 10 }, AttributeLevel = 100,
+            Tier = 12, Silver = Silver070[12], Count = 250, Timber = new() { 10 }, Metal = new() { 10 }, AttributeLevel = 100, SecondaryAttributeLevel = 61,
             Items = new() { ["CJ002252"] = 40, ["CJ002247"] = 40 }, Cities = NewWorldYards.Where(p => FindPlace(p) != null).ToList(),
             Source = "research secG #13: Lv 12 flagships use Lv 12 colony timber + Titaniumgold [high]; silver 50,000,000 and attribute level 100 (BBO tier-12 fitting requirement: main attribute 100, the other two 61): BBO-Wiki live survey rebuild previews [bbo-live, medium]; amounts [server]",
         });

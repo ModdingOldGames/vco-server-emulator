@@ -89,6 +89,20 @@ public sealed partial class ClientSession
         ? DiscoveryBook.HighestGrade(EquippedTelescopeLevel, ShipTier, ActiveShip.LevelMove)
         : 1 + EquippedTelescopeLevel;
 
+    /// <summary>The plain Telescope (IDName00004798): BBO blacksmith tooltip "ship level 2, Maneuverability 11" [bbo-live];
+    /// other telescopes: their NeedShipLevel. Null when this ship can use it.</summary>
+    public string? TelescopeRefusal(string name)
+    {
+        int level = ItemCatalog.Number(name, "NeedShipLevel");
+        if (level > 0 && Math.Max(1, ShipTier) < level) return $"The {Context.Data.NameOf(name)} needs a ship of level {level}.";
+        if (name == PlainTelescope && ActiveShip.LevelMove < PlainTelescopeManeuverability)
+            return $"The {Context.Data.NameOf(name)} needs a ship with Maneuverability {PlainTelescopeManeuverability}.";
+        return null;
+    }
+
+    public const string PlainTelescope = "IDName00004798";
+    public const int PlainTelescopeManeuverability = 11;
+
     private bool PilotReady => EquippedTelescopeLevel >= 2 && ShipTier >= 3 && ActiveShip.LevelMove >= 21;
     private int EquippedTelescopeLevel
     {
@@ -99,6 +113,7 @@ public sealed partial class ClientSession
                 foreach (ItemStack item in worn.Values)
                 {
                     if (item.Name == ExpeditionRules.Compass && ActiveShip.LevelMove < 91) continue;
+                    if (TelescopeRefusal(item.Name) != null) continue;
                     telescope = Math.Max(telescope, TelescopeLevel(item.Name));
                 }
             return telescope;

@@ -30,6 +30,18 @@ public static class ShipRebuildRules
         _ => (owned.LevelFight, "Military Equipment"),
     };
 
+    /// <summary>The two attributes other than <see cref="Attribute"/> (their lowest level and names).</summary>
+    public static (int Level, string Names) OtherAttributes(OwnedShip owned, int kind) => kind switch
+    {
+        Merchant => (Math.Min(owned.LevelMove, owned.LevelFight), "Maneuverability and Military Equipment"),
+        Adventure => (Math.Min(owned.LevelLoad, owned.LevelFight), "Structure and Military Equipment"),
+        _ => (Math.Min(owned.LevelMove, owned.LevelLoad), "Maneuverability and Structure"),
+    };
+
+    /// <summary>The other two attributes' level a rebuild step asks for: the step's own, else 61 for tier 12 (BBO live
+    /// tooltip; data generated before the field existed) [bbo-live].</summary>
+    public static int SecondaryLevel(RebuildStep step) => step.SecondaryAttributeLevel > 0 ? step.SecondaryAttributeLevel : step.Tier == 12 ? 61 : 0;
+
     /// <summary>Highest attribute level a ship of <paramref name="tier"/> reaches (AttributeLevelsPerTier a level, + 1).</summary>
     public static int AttributeCap(FleetRules rules, int tier) => rules.AttributeLevelsPerTier * Math.Max(1, tier) + 1;
 

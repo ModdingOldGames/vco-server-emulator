@@ -190,6 +190,14 @@ public sealed partial class ClientSession
         return Math.Max(0, (int)Math.Round(damage * Math.Max(0, percent) / 100.0));
     }
 
+    /// <summary>Why this ship cannot lay the mine (null: it can): a merchant ship (ShipDefinition.Kind 1) of the mine's level.</summary>
+    public string? MineRefusal(MineDefinition mine)
+    {
+        if (ShipTier == 0) return mine.Level <= 1 ? null : $"The {Context.Data.NameOf(mine.Key)} needs a level-{mine.Level} merchant ship.";
+        if (ActiveShipType.Kind != 1) return $"Mines are merchant-ship equipment: the {Context.Data.NameOf(mine.Key)} needs a level-{mine.Level} merchant ship.";
+        return ShipTier < mine.Level ? $"The {Context.Data.NameOf(mine.Key)} needs a level-{mine.Level} merchant ship." : null;
+    }
+
     /// <summary>Using a mine from the bag at sea lays it astern (sea battle waters only, one every MineLayInterval seconds).</summary>
     private bool TryLayMine(int index, ItemStack item)
     {
@@ -200,9 +208,11 @@ public sealed partial class ClientSession
             return true;
         }
         if (SeaSunk) return true;
-        if (SkillLevel("SKILL_SEABATTLE") < mine.Level)
+        // WikiHouse ShipItem/Mine (2007): "Level N Merchant ship" - mines are merchant-ship equipment [research high]; the
+        // class-less novice boat (tier 0) may lay the level-1 mines [server].
+        if (MineRefusal(mine) is { } refusal)
         {
-            SystemMessage($"You need Sea Battle level {mine.Level} to lay the {Context.Data.NameOf(item.Name)}.");
+            SystemMessage(refusal);
             return true;
         }
         long now = Environment.TickCount64;
@@ -263,6 +273,25 @@ public sealed partial class ClientSession
 
     public ThrowerDefinition? FittedThrower => SeaWeapons.Thrower(Character.ShipHook);
 
+    private long _hookedUntil, _tracerUntil;
+    private int _hookedPercent, _tracerPercent;
+
+    /// <summary>Speed share a Mechanical Hook's catch leaves this ship (1 when free).</summary>
+    public float HookedSpeedFactor => Environment.TickCount64 < _hookedUntil ? (100 - _hookedPercent) / 100f : 1f;
+
+    /// <summary>Cannon accuracy a Tracer Thrower's mark adds to this captain's guns (0 when none runs).</summary>
+    public int TracerHitBonus => Environment.TickCount64 < _tracerUntil ? _tracerPercent : 0;
+
+    /// <summary>A Mechanical Hook catches this ship: it loses the percent of its speed for the seconds.</summary>
+    public void TakeHook(ClientSession by, int percent, int seconds)
+    {
+        _hookedPercent = Math.Clamp(percent, 0, 90);
+        _hookedUntil = Environment.TickCount64 + seconds * 1000L;
+        SystemMessage($"A mechanical hook of the {by.ShipName} catches your ship: she is slowed for {seconds} s.", SystemMessageKind.Prompt);
+        if (AtSea) ReissueShipMove("mechanical hook");
+        Sea.Later(seconds, () => { if (InWorld && AtSea) ReissueShipMove("mechanical hook off"); });
+    }
+
     /// <summary>Greek Fire: the fire thrower's burn +N %; spread over its 25 seconds, at least 1 hull a second.</summary>
     public int FireBurnPerSecond(ThrowerDefinition thrower)
         => Math.Max(1, (int)Math.Round(thrower.Amount * (100 + RouteValue("WORK_USKILL_XLH")) / 100.0 / Math.Max(1, thrower.Seconds)));
@@ -311,6 +340,30 @@ public sealed partial class ClientSession
                 for (int second = 1; second <= thrower.Seconds; second++)
                     Sea.Later(second, () => { if (victim.InWorld && victim.AtSea && !victim.SeaSunk) victim.TakeShipDamage(burner, 0, 0, 1, burnt, 0, 0, x, z); });
             }
+        }
+        else if (thrower.Kind == "Slow")
+        {
+            SystemMessage($"Your mechanical hook catches the {name}: she is slowed for {thrower.Seconds} s.");
+            if (npc != null)
+            {
+                Sea.Provoke(npc, this);
+                Sea.AddAccident(npc, SeaAccident.Hooked, 1, thrower.Seconds, this, thrower.Amount);
+            }
+            else
+            {
+                player!.MarkAttacked();
+                player.NoticeSeaAttacker(this);
+                player.TakeHook(this, thrower.Amount, thrower.Seconds);
+            }
+        }
+        else if (thrower.Kind == "Tracer")
+        {
+            // the tracer marks the target: this captain's own guns hit better for a while (WikiHouse "own cannon hit rate")
+            _tracerPercent = thrower.Amount;
+            _tracerUntil = Environment.TickCount64 + thrower.Seconds * 1000L;
+            SystemMessage($"A tracer marks the {name}: your cannons hit {thrower.Amount} % better for {thrower.Seconds} s.");
+            if (npc != null) Sea.Provoke(npc, this);
+            else player!.MarkAttacked();
         }
         else
         {

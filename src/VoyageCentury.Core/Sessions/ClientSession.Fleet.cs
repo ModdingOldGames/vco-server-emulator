@@ -593,6 +593,11 @@ public sealed partial class ClientSession
             lines.Add($"{Mark(SkillLevel(target.SecondSkillKey) >= target.SecondSkill)}{(target.Kind == 1 ? "Eloquence" : "Sea Battle")} Level {target.SecondSkill}");
         (int attribute, string attributeName) = RebuildAttribute(ActiveShip, target.Kind);
         lines.Add($"{Mark(attribute >= step.AttributeLevel)}Ship {attributeName} Level {step.AttributeLevel} (now {attribute})");
+        if (ShipRebuildRules.SecondaryLevel(step) is > 0 and int secondary)
+        {
+            (int others, string otherNames) = ShipRebuildRules.OtherAttributes(ActiveShip, target.Kind);
+            lines.Add($"{Mark(others >= secondary)}Ship {otherNames} Level {secondary} (now {others})");
+        }
         lines.Add($"{Mark(Money >= step.Silver)}{step.Silver} silver coins");
         FleetRules rules = Yard.Rules;
         IEnumerable<KeyValuePair<string, int>> materials = ShipRebuildRules.Materials(rules, Context.Data, step, target.Tier);
@@ -641,6 +646,12 @@ public sealed partial class ClientSession
         if (attribute < step.AttributeLevel)
         {
             RebuildResult(false, $"Your ship's {attributeName} level must reach {step.AttributeLevel} before she can be rebuilt into a {target.Label}.");
+            return;
+        }
+        if (ShipRebuildRules.SecondaryLevel(step) is > 0 and int secondaryLevel
+            && ShipRebuildRules.OtherAttributes(owned, target.Kind) is var (otherLevel, otherNames) && otherLevel < secondaryLevel)
+        {
+            RebuildResult(false, $"Your ship's {otherNames} levels must reach {secondaryLevel} before she can be rebuilt into a {target.Label}.");
             return;
         }
         if (Money < step.Silver)

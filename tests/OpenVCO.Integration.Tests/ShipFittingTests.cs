@@ -158,4 +158,57 @@ public sealed class ShipFittingTests
         Assert.True(captain.World.Views.TryGetValue(SeaPackets.ShipEquipmentView, out var view)
             && view.Items.Values.Any(item => item.TryGetValue("FireAngle_f", out object? plus) && Convert.ToSingle(plus) == 6f), "no Plus Firing Angle on the cannon");
     }
+    [Fact]
+    public void Figurehead_price_is_the_52pk_value_over_ten()
+    {
+        // BBO live: Fire Dolphin Figurehead "Unit Price 3,784"; 52pk value column 37,836 (stats identical).
+        Assert.Equal(3784, ShipFittingTables.Figurehead(FireDolphin)!.Price);
+        Assert.Equal(404, ShipFittingTables.Figurehead(FireSwordfish)!.Price);
+    }
+
+    [Fact]
+    public void Mechanical_hooks_and_tracer_throwers_are_grappling_slot_throwers()
+    {
+        ThrowerDefinition hook = SeaWeapons.Thrower("IDName00003594")!;
+        Assert.Equal(("Slow", 1, 10f, SeaWeapons.MechanicalSlowPercent, 4), (hook.Kind, hook.Level, hook.Range, hook.Amount, hook.Seconds));
+        Assert.Equal(37f, SeaWeapons.Thrower("IDName00003603")!.Range);
+        ThrowerDefinition tracer = SeaWeapons.Thrower("IDName00003624")!;
+        Assert.Equal(("Tracer", 10, 20), (tracer.Kind, tracer.Amount, tracer.Seconds));
+        ThrowerDefinition falcon = SeaWeapons.Thrower("IDName00003633")!;
+        Assert.Equal((20, 40, 45000), (falcon.Amount, falcon.Seconds, falcon.Price));
+        Assert.Equal("Hook", ItemCatalog.Text("IDName00003594", "GoodsType"));
+        Assert.Equal("Tracer", ItemCatalog.Text("IDName00003624", "Thrower"));
+    }
+
+    [Fact]
+    public void Tier_twelve_rebuild_needs_the_other_two_attributes_at_61()
+    {
+        var step = new RebuildStep { Tier = 12, AttributeLevel = 100 };
+        Assert.Equal(61, ShipRebuildRules.SecondaryLevel(step));
+        Assert.Equal(0, ShipRebuildRules.SecondaryLevel(new RebuildStep { Tier = 10 }));
+        var owned = new OwnedShip { LevelLoad = 100, LevelMove = 61, LevelFight = 40 };
+        Assert.Equal(40, ShipRebuildRules.OtherAttributes(owned, ShipRebuildRules.Merchant).Level);
+    }
+
+    [Client070InstallFact]
+    public async Task Hook_tracer_mine_and_telescope_requirements_work_on_a_player_ship()
+    {
+        using GameClient captain = await JoinAsync("itthrowers");
+        await Pump(captain, 400);
+        ClientSession s = Session("Itthrowers");
+        OnServer(_ =>
+        {
+            // the novice boat lays level-1 mines only; mines above need a merchant ship of their level
+            Assert.Null(s.MineRefusal(SeaWeapons.Mine("IDName00004807")!));
+            Assert.Contains("merchant ship", s.MineRefusal(SeaWeapons.Mine("IDName00004808")!));
+            // the plain Telescope: ship level 2 and Maneuverability 11
+            Assert.NotNull(s.TelescopeRefusal(ClientSession.PlainTelescope));
+            // tracer and hook effects
+            Assert.Equal(0, s.TracerHitBonus);
+            Assert.Equal(1f, s.HookedSpeedFactor);
+            s.TakeHook(s, 50, 5);
+            Assert.Equal(0.5f, s.HookedSpeedFactor);
+            return 0;
+        });
+    }
 }
