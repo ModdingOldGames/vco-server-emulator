@@ -137,7 +137,8 @@ public sealed class RouteMechanicsTests
         // Greek Fire, Smoke, Mechanical Hook and Tracer Thrower series, ten levels each (WikiHouse ShipItem/Grappling).
         Assert.Equal(40, SeaWeapons.Throwers.Count);
         ThrowerDefinition fire1 = SeaWeapons.Thrower("IDName00003604")!;
-        Assert.Equal(("Fire", 25f, 33), (fire1.Kind, fire1.Range, fire1.Amount));
+        // WikiHouse ShipItem/Grappling: 35 burn a second at level 1 (a4ae270; 52pk's 33 is the older figure)
+        Assert.Equal(("Fire", 25f, 35), (fire1.Kind, fire1.Range, fire1.Amount));
         Assert.Equal(1002, SeaWeapons.Thrower("IDName00003613")!.Amount);
         Assert.Equal("Mine", ItemCatalog.Text("IDName00004807", "GoodsType"));
         Assert.Equal("Hook", ItemCatalog.Text("IDName00003604", "GoodsType"));

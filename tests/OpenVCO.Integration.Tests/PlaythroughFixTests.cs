@@ -360,8 +360,10 @@ public sealed class PlaythroughFixTests
             return (s.Properties.Int("SupplySum"), s.Properties.Int("SupplyCost"), s.Properties.Int("SupplyDay"));
         }, client);
         _output.WriteLine($"provisions {sum}, {cost}/day, {days} days");
-        Assert.Equal(sum / cost, days);
-        Assert.True(days >= 10, $"{sum} provisions last only {days} day(s)");
+        // c31b9d9 (Soldier96 rc8 SHIP-08): the crew eats SupplyTicksPerDay meals a game day [estimate 6], each SupplyCost.
+        int meals = SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyTicksPerDay;
+        Assert.Equal(sum / (cost * Math.Max(1, meals)), days);
+        Assert.True(days >= 5, $"{sum} provisions last only {days} day(s)");
 
         bool ready = OnServer(s =>
         {

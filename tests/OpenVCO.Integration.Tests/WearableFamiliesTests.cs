@@ -96,7 +96,8 @@ public sealed class WearableFamiliesTests
     [Client070InstallFact]
     public async Task Every_wearable_family_equips_with_its_skill_by_right_click()
     {
-        string[] wearables = ItemCatalog.Names.Where(ClientSession.Wearable).ToArray();
+        // Fishing nets and ship arms are fitted to the ship, never worn (c31b9d9, Soldier96 rc8 SHIP-06): ShipEquipmentTests.
+        string[] wearables = ItemCatalog.Names.Where(ClientSession.Wearable).Where(name => !ClientSession.IsShipEquipment(name)).ToArray();
         Assert.NotEmpty(wearables);
         Article[] articles = wearables.Select(Describe).OrderBy(a => a.Skill).ThenBy(a => a.Level).ThenBy(a => a.AnySkill).ThenBy(a => a.AnyLevel).ThenBy(a => a.Name, StringComparer.Ordinal).ToArray();
 
@@ -123,6 +124,8 @@ public sealed class WearableFamiliesTests
             {
                 session.Character.Face = article.Sex == ItemSex.Female ? FemaleFace : MaleFace;
                 session.Character.Rank = Math.Max(session.Character.Rank, article.Rank);
+                // Golden Compasses need ship Maneuverability 91 (33e5c08, ClientSession.MayWear)
+                if (article.Name == ExpeditionRules.Compass) session.ActiveShip.LevelMove = Math.Max(session.ActiveShip.LevelMove, 91);
                 if (!session.GiveItem(article.Name, 1)) return (0, 0);
                 foreach (int v in new[] { ViewId.BagEquip, ViewId.BagItems, ViewId.BagArticle })
                 {

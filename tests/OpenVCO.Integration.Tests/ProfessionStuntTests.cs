@@ -147,10 +147,13 @@ public sealed class ProfessionStuntTests
                 s.MoveGear(view, bag.First(p => p.Value.Name == node.Tools.Last()).Key);
                 Assert.Equal(1, s.GatherStudyLevel("SKILL_MINING"));
                 for (int i = 0; i < 60; i++) s.TryGatherAt(node);
-                Assert.False(s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Any(i => above.Contains(i.Name)), "ore above level 1 without Ore Study");
+                // ores are Materials: they land in the Article tab since 1e56372
+                IEnumerable<ItemStack> Carried() => s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Concat(s.Bags[ViewId.BagArticle].Values);
+                Assert.True(Carried().Any(i => !above.Contains(i.Name) && node.Yields.Any(y => y.Item == i.Name)), "no level-1 ore mined");
+                Assert.False(Carried().Any(i => above.Contains(i.Name)), "ore above level 1 without Ore Study");
                 Learn(s, "US_MINING2", 10);
                 for (int i = 0; i < 120; i++) s.TryGatherAt(node);
-                Assert.True(s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Any(i => above.Contains(i.Name)), "Ore Study 10 found no better ore");
+                Assert.True(Carried().Any(i => above.Contains(i.Name)), "Ore Study 10 found no better ore");
                 return 0;
             });
             Assert.Equal("US_LUMBER2", ClientSession.StudyStunt("SKILL_LUMBER"));
@@ -251,12 +254,14 @@ public sealed class ProfessionStuntTests
             _output.WriteLine("no Incitantia buff in this client's data: Blood Rage not checked");
             return;
         }
+        // the Incitantia buff only: the seasonal event buffs (ClientSession.Buffs EventBuffSeconds, e.g. VIP003 from 15 Dec) also run
+        string incitantia = Data.Buffs.ForItem("IDName00003661")!.Key;
         int seconds = OnServer(client, s =>
         {
             Learn(s, "US_EXCITE", 2);
             Assert.True(s.GiveItem("IDName00003661", 1));
             s.UseItem(s.Items.First(p => p.Value.Name == "IDName00003661").Key);
-            return s.BuffKeys.Select(s.BuffSecondsLeft).DefaultIfEmpty(0).Max();
+            return s.BuffSecondsLeft(incitantia);
         });
         _output.WriteLine($"Incitantia with Blood Rage 2: {seconds} s");
         Assert.InRange(seconds, 78, 80);

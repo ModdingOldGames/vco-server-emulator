@@ -26,10 +26,15 @@ public sealed class Research070V3Tests
     public void Guessed_quest_rewards_take_the_task_guide_values_and_sourced_ones_stay()
     {
         Dictionary<int, JsonElement> quests = Quests();
-        // Adventurer: "Maneuver" experience is Voyage.
+        // Adventurer: "Maneuver" experience is ship Maneuverability (SHIP_MOVE), paid from the alliance payment rows since
+        // 33e5c08 (Restore ... Adventurer Alliance progression), which replaced the v3 guess (SKILL_NAVIGATE).
         JsonElement expedition = quests[92401];
-        Assert.Equal((6000, 1870, 70, "SKILL_NAVIGATE"), (Int(expedition, "Gold"), Int(expedition, "Experience"), Int(expedition, "Reputation"), Text(expedition, "Skill")));
-        Assert.Contains("quests_found_v3", Text(expedition, "Source"));
+        Assert.Equal((6000, 1870, 70, "SHIP_MOVE"), (Int(expedition, "Gold"), Int(expedition, "Experience"), Int(expedition, "Reputation"), Text(expedition, "Skill")));
+        Assert.Contains("exploration/alliance.csv", Text(expedition, "Source"));
+        // A story quest still takes the Task Guide values (v3 #350).
+        JsonElement galileo = quests[505];
+        Assert.Equal((50000, 1000, 80, "SKILL_SPEECHCRAFT"), (Int(galileo, "Gold"), Int(galileo, "Experience"), Int(galileo, "Reputation"), Text(galileo, "Skill")));
+        Assert.Contains("quests_found_v3", Text(galileo, "Source"));
         // Merchant 72401 pays eloquence and 10 baskets of Dates, no silver.
         JsonElement barter = quests[72401];
         Assert.Equal(0, Int(barter, "Gold"));
