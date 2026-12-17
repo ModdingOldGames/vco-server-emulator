@@ -76,7 +76,9 @@ the server did not know get medicine item properties, the healing potion icon (1
 Curated mappings for articles the server already sold [server, by meaning]: Rage/Defence/Speedup Liquid Medicine (NEW_004-006)
 -> AT1/DF1/Dodge1, Taibao pills (NEW_007/008) -> MaxHP1 / HuiChunShu1 (Rejuvenation), Low/Secondary/High Incitantia ->
 BF0514 "Incitants Potion" for 60/120/180 s. The **Apothecary** (server NPC 131, Athens city, next to the Alchemist) sells
-the DJ buff articles; in the original most came from the item mall.
+the DJ buff articles; in the original many came from the item mall. Those (blessed pellets, Wish/Prayer Rollers, guardian
+spells, automatic practice scrolls, socket gems) are never sold or granted: `data/game/no-cash-shop.json` lists them with
+their evidence and `CashShopPolicy` takes them off every shelf (AGENTS.md "No timed items, no cash shop, no pay-to-win").
 
 ## 3. Rules [server unless marked]
 

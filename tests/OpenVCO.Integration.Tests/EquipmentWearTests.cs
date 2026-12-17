@@ -22,9 +22,12 @@ namespace OpenVCO.Integration.Tests;
 public sealed class EquipmentWearTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
-    private const string Sword = "IDName00000342";          // Old Cutlass: DFGMax 100
-    private const string Clothes = "IDName00000643";        // DFGMax 100
-    private const string Hat = "IDName_XZB001091";          // DFGMax 100
+    private const string Sword = "IDName00000342";          // Old Cutlass
+    private const string Clothes = "IDName00000643";
+    private const string Hat = "IDName_XZB001091";
+
+    /// <summary>A new copy's DFGMax (Generator.GearBboWiki070: 2009 wiki / BBO / class model; 100 before it).</summary>
+    private static int Max(string item) => ItemCatalog.Number(item, "DFGMax");
     private const string InferiorPickaxe = "IDName00003397";
     private const string HighPickaxe = "IDName00003399";
     private const string InferiorAxe = "IDName00003400";
@@ -130,10 +133,10 @@ public sealed class EquipmentWearTests
             loose = FreeSlot(record.Items!);
             record.Items![loose] = new ItemStack { Name = Sword, Amount = 1, Wear = 50 };
         });
-        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 1) == 70 && ClientDfg(client, ViewId.BagItems, loose) == 50, Wait),
+        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 1) == Max(Sword) - 30 && ClientDfg(client, ViewId.BagItems, loose) == Max(Sword) - 50, Wait),
             $"worn DFG not shown: worn {ClientDfg(client, ViewId.Equipped, 1)}, item tab {ClientDfg(client, ViewId.BagItems, loose)}");
-        Assert.Equal(100, ClientDfg(client, ViewId.BagEquip, spare));
-        Assert.Equal((70, 100, 50), OnServer(client, s => (ClientSession.Durability(s.Bags[ViewId.Equipped][1]),
+        Assert.Equal(Max(Sword), ClientDfg(client, ViewId.BagEquip, spare));
+        Assert.Equal((Max(Sword) - 30, Max(Sword), Max(Sword) - 50), OnServer(client, s => (ClientSession.Durability(s.Bags[ViewId.Equipped][1]),
             ClientSession.Durability(s.Bags[ViewId.BagEquip][spare]), ClientSession.Durability(s.Items[loose]))));
 
         // the weapon in hand wears; the spare copy does not
@@ -158,10 +161,10 @@ public sealed class EquipmentWearTests
             s.RepairItem(0, ViewId.BagItems, loose);
             return 0;
         });
-        // an NPC repair takes RepairMaxLossPercent (5 %) of the 50 points mended off this copy's DFGMax for good: 100 -> 98
-        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.BagItems, loose) == 98, Wait), "the item-tab copy was not repaired");
+        // an NPC repair takes RepairMaxLossPercent (5 %) of the 50 points mended off this copy's DFGMax for good: max -> max - 2
+        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.BagItems, loose) == Max(Sword) - 2, Wait), "the item-tab copy was not repaired");
         Assert.Equal((0, 2, 31, 0), OnServer(client, s => (s.Items[loose].Wear, s.Items[loose].MaxLoss, s.Bags[ViewId.Equipped][1].Wear, s.Bags[ViewId.Equipped][1].MaxLoss)));
-        Assert.Equal(98, OnServer(client, s => ClientSession.MaxDurability(s.Items[loose])));
+        Assert.Equal(Max(Sword) - 2, OnServer(client, s => ClientSession.MaxDurability(s.Items[loose])));
         Assert.True(Heard(client, "repaired"), "no repair message");
     }
 
@@ -191,7 +194,7 @@ public sealed class EquipmentWearTests
         Assert.Empty(ring);
         Assert.True(axeInBag, "the second tool did not go back to the bag");
         Assert.Equal(10, pickWear);            // the old use count is the tool's wear now
-        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.BagItems, loose) == 60, Wait), "migrated wear not shown");
+        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.BagItems, loose) == Max(Sword) - 40, Wait), "migrated wear not shown");
     }
 
     // S7: the weapon wears on hits dealt, the clothes and the hat on hits taken.
@@ -226,7 +229,7 @@ public sealed class EquipmentWearTests
         {
             yard.Rules.WearChance = chance;
         }
-        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 2) == 99, Wait), "the clothes' DFG was not sent");
+        Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.Equipped, 2) == Max(Clothes) - 1, Wait), "the clothes' DFG was not sent");
     }
 
     // S9: tools are worn in the weapon hand (swapping the weapon out), the ActionSet follows them, gathering needs one worn,

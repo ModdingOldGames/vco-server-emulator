@@ -179,6 +179,8 @@ public sealed class GameData
     public Research070Rules Research070 { get; private init; } = new();
     /// <summary>Buffs and debuffs (generated buffs.json from the client's Buffs.ini; docs/buffs.md).</summary>
     public BuffCatalog Buffs { get; private init; } = new();
+    /// <summary>Item-mall and timed articles no player may obtain (hand-made no-cash-shop.json; CashShopPolicy).</summary>
+    public CashShopPolicy CashShop { get; private init; } = new();
     /// <summary>The 2008-2009 events (hand-made events.json; EventDirectory runs them).</summary>
     public GameEventCatalog Events { get; private init; } = new();
     /// <summary>English names of client string keys (generated strings.json from namelist.idres).</summary>
@@ -193,13 +195,15 @@ public sealed class GameData
 
     /// <summary>
     /// The Athens Apothecary sells the articles whose effect is a buff (buffs.json Items: strengthening medicines, guardian
-    /// spells, blessed pellets, spells, practice scrolls...). In the original game most came from the item mall; the NPC, its
-    /// spot and the silver prices are [server].
+    /// spells, battle kits...). In the original game many came from the item mall: those (blessed pellets, guardian spells,
+    /// practice scrolls, socket gems; data/game/no-cash-shop.json) are never sold. The NPC, its spot and the silver prices are
+    /// [server].
     /// </summary>
-    private static void AddApothecary(Dictionary<int, NpcDefinition> npcs, BuffCatalog buffs, ItemData items)
+    private static void AddApothecary(Dictionary<int, NpcDefinition> npcs, BuffCatalog buffs, ItemData items, CashShopPolicy cashShop)
     {
         if (npcs.ContainsKey(ApothecaryId)) return;
-        List<string> stock = buffs.ByItem.Keys.Where(key => key.StartsWith("DJ", StringComparison.Ordinal) && items.Goods.ContainsKey(key))
+        // no item-mall or timed articles (blessed pellets, guardian spells, practice scrolls, socket gems: no-cash-shop.json)
+        List<string> stock = buffs.ByItem.Keys.Where(key => key.StartsWith("DJ", StringComparison.Ordinal) && items.Goods.ContainsKey(key) && !cashShop.IsBlocked(key))
             .Order(StringComparer.Ordinal).Take(48).ToList();
         if (stock.Count == 0) return;
         npcs[ApothecaryId] = new NpcDefinition
@@ -214,7 +218,7 @@ public sealed class GameData
             Y = 23.28f,
             Z = -76.11f,
             Facing = 2950,
-            Greeting = "Potions, spells and blessed pellets: each one keeps its effect on you for a while.",
+            Greeting = "Potions, spells and battle kits: each one keeps its effect on you for a while.",
             Options = [new DialogueOption { Action = DialogueAction.Trade, Text = "Trade" }, new DialogueOption { Action = DialogueAction.Bye, Text = "Bye" }],
             Shop = new Dictionary<int, List<string>> { [17] = stock },
         };
@@ -272,7 +276,8 @@ public sealed class GameData
         if (spread + filled + snapped + townless > 0)
             Log.Info("Content", $"{spread} stacked monsters spread out, {filled} placed in empty instances, {snapped} moved off blocked ground or set onto it, {townless} moved out of towns ({snapWatch.ElapsedMilliseconds} ms)");
         BuffCatalog buffs = BuffCatalog.Load(settings);
-        AddApothecary(npcs, buffs, items);
+        CashShopPolicy cashShop = CashShopPolicy.Load(settings);
+        AddApothecary(npcs, buffs, items, cashShop);
         (int drawingsSold, int drawingsDropped) = RecipeBook.For(settings).PlaceDrawings(npcs.Values);
         if (drawingsSold + drawingsDropped > 0)
             Log.Info("Content", $"{drawingsSold} drawing(s) on sale beside their articles, {drawingsDropped} sold nowhere (their recipes need no drawing)");
@@ -281,6 +286,7 @@ public sealed class GameData
         SeaWeapons.Build(settings);
         SeaWeapons.Register(items.Goods, npcs);
         AddWindowOptions(npcs);
+        cashShop.Strip(npcs.Values, items);
         WorkStuntCatalog.Load(settings, buffs);
         GameRules rules = GameRules.Load(settings);
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
@@ -298,6 +304,7 @@ public sealed class GameData
             Rules = rules,
             Research070 = Research070Rules.Load(settings),
             Buffs = buffs,
+            CashShop = cashShop,
             Events = events,
             Strings = GeneratedContent.Strings(settings),
             CityKeys = cityKeys,
