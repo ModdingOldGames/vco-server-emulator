@@ -565,7 +565,12 @@ namespace OpenVCO.Bots.Knowledge
         /// <summary>Base price of an article (items.json Goods Price; hand-made first, then generated); 0 = unknown.</summary>
         public int PriceOf(string item) => _prices.TryGetValue(item, out int price) ? price : 0;
 
+        /// <summary>What an NPC shop (and the shipyard's supply list) charges for an article: items.json Goods ShopPrice when
+        /// set (gatherables at the BBO live price, docs/market-prices.md section 8), else the base price; 0 = unknown.</summary>
+        public int ShopPriceOf(string item) => _shopPrices.TryGetValue(item, out int price) ? price : PriceOf(item);
+
         private readonly Dictionary<string, int> _prices = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<string, int> _shopPrices = new Dictionary<string, int>(StringComparer.Ordinal);
 
         /// <summary>HP an article heals (items.json Goods Heal; potions), 0 = none or unknown.</summary>
         public int HealOf(string item) => _heals.TryGetValue(item, out int heal) ? heal : 0;
@@ -610,7 +615,11 @@ namespace OpenVCO.Bots.Knowledge
             if (!(Read(path) is Dictionary<string, object?> root) || !(root.Get("Goods") is Dictionary<string, object?> goods)) return;
             foreach (KeyValuePair<string, object?> pair in goods)
             {
-                if (_prices.ContainsKey(pair.Key) || !(pair.Value is Dictionary<string, object?> good)) continue;
+                if (!(pair.Value is Dictionary<string, object?> good)) continue;
+                if (!_shopPrices.ContainsKey(pair.Key) && good.Get("ShopPrice") is object shopPrice
+                    && Convert.ToInt32(shopPrice, System.Globalization.CultureInfo.InvariantCulture) is int shop && shop > 0)
+                    _shopPrices[pair.Key] = shop;
+                if (_prices.ContainsKey(pair.Key)) continue;
                 object? price = good.Get("Price");
                 if (price != null) _prices[pair.Key] = Convert.ToInt32(price, System.Globalization.CultureInfo.InvariantCulture);
                 if (good.Get("Heal") is object heal) _heals[pair.Key] = Convert.ToInt32(heal, System.Globalization.CultureInfo.InvariantCulture);

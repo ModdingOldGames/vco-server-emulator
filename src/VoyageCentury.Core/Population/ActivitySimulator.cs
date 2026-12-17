@@ -1547,8 +1547,8 @@ public sealed partial class ActivitySimulator
 
     /// <summary>
     /// The price a player pays at a shop for a rebuild material: the shipyard's supply list (FleetRules supplies: timber and
-    /// metal of level 1), an NPC shop's shelf, or a shipyard's item tab (masts and helms up to the yard's level,
-    /// ClientSession.ShipPartsSoldHere), the cheapest; 0 = no shop sells it.
+    /// metal of level 1, at the smith's BBO price), an NPC shop's shelf (GameData.ShopPriceOf), or a shipyard's item tab
+    /// (masts and helms up to the yard's level, ClientSession.ShipPartsSoldHere), the cheapest; 0 = no shop sells it.
     /// </summary>
     private int ShopPrice(string item)
     {
@@ -1558,18 +1558,19 @@ public sealed partial class ActivitySimulator
             if (price > 0 && (best == 0 || price < best)) best = price;
         }
         if (_world.Yard.FindSupply(item) is { } supply) Offer(supply.Price);
-        if (_world.ShopItems.Contains(item)) Offer(Data.PriceOf(item));
+        if (_world.ShopItems.Contains(item)) Offer(Data.ShopPriceOf(item));
         if (ShipRebuildRules.IsShipPart(item) && _world.Gameplay.Shipyards.Any(yard => ItemCatalog.Number(item, "Level", 1) <= Math.Max(1, yard.MaxTier)))
-            Offer(Data.PriceOf(item));
+            Offer(Data.ShopPriceOf(item));
         return best;
     }
 
     /// <summary>
-    /// What the missing materials of a rebuild cost (null = some cannot be had now): shop articles at the shop price, the
-    /// rest from other sellers' auction lots, cheapest first; what the bot gathered, processed or crafted itself is in the
-    /// bag already. Quiet runs (ephemeral head starts may not touch the auction house) buy the rest from "other players" at
-    /// 130 % of the base price, the middle of the population's own asking range at the auction house (ListAtAuction:
-    /// 110-150 %) [server choice]. With <paramref name="buy"/> the articles go into the bag, the lots' sellers are paid and
+    /// What the missing materials of a rebuild cost (null = some cannot be had now): other sellers' auction lots cheaper than
+    /// the shop first, cheapest first (the gatherers undercut the smith's and the yard's BBO price of timber and metal by far,
+    /// docs/market-prices.md section 8), then the shop at the shop price; what the bot gathered, processed
+    /// or crafted itself is in the bag already. Quiet runs (ephemeral head starts may not touch the auction house) buy from
+    /// "other players" at 130 % of the base price, the middle of the population's own asking range at the auction house
+    /// (ListAtAuction: 110-150 %) [server choice], when that is cheaper than the shop. With <paramref name="buy"/> the articles go into the bag, the lots' sellers are paid and
     /// the silver is taken.
     /// </summary>
     private long? BuyShipMaterials(CharacterRecord record, List<KeyValuePair<string, int>> materials, bool buy)
@@ -1580,22 +1581,24 @@ public sealed partial class ActivitySimulator
             int missing = Math.Max(0, count - _progress.Count(record, item));
             if (missing == 0) continue;
             int shop = ShopPrice(item);
-            if (shop > 0)
-            {
-                purchases.Add((item, missing, (long)shop * missing, null));
-                continue;
-            }
             foreach (AuctionLot lot in LotsOf(record, item))
             {
+                if (shop > 0 && lot.Price >= shop) break; // the lots are cheapest first: the shop is no dearer from here on
                 int take = Math.Min(missing, lot.Amount);
                 if (take <= 0) continue;
                 purchases.Add((item, take, lot.Price * take, lot));
                 missing -= take;
                 if (missing == 0) break;
             }
-            if (missing > 0 && Quiet && Data.PriceOf(item) > 0)
+            long others = (long)Data.PriceOf(item) * 13 / 10;
+            if (missing > 0 && Quiet && others > 0 && (shop == 0 || others < shop))
             {
-                purchases.Add((item, missing, (long)Data.PriceOf(item) * 13 / 10 * missing, null));
+                purchases.Add((item, missing, others * missing, null));
+                missing = 0;
+            }
+            if (missing > 0 && shop > 0)
+            {
+                purchases.Add((item, missing, (long)shop * missing, null));
                 missing = 0;
             }
             if (missing > 0) return null;

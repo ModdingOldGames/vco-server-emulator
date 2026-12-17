@@ -83,8 +83,15 @@ apart from the 0.70 base price (new `ShopPrice` in items.json Goods; server `Gam
 
 Source of the merchant prices: shop_survey.csv, every surveyed smith (18-23 readings each, all identical). Pig Iron and
 Level 1 Timber are hand-made goods: their ShopPrice is in data/game/items.json. The Shipyard Boss's "shipbuilding materials"
-menu (data/game/ships.json Supplies) keeps its own 60 / 90 so a new captain can still afford the level 1 rebuild (2 Pig Iron +
-2 Level 1 Timber + 500 silver; at 2,000 each it would cost 8,500, and BotShipRebuildTests fail): an open design point. Level 4 Cloth is a sewing product that is also a fishing
+menu (data/game/ships.json Supplies) charges the same 2,000 (user decision 2026-12-17: the yard matches the smith). The
+first rebuild bought entirely at the yard now costs 500 + 2 x 2,000 + 2 x 2,000 + Level 1 Mast and Helm 150 each = 8,800
+silver (was 1,100); with the timber and metal bought from gatherers at the auction house (about 100-180 each) it stays
+about 1,100-1,500. Bots buy auction lots cheaper than the yard first (`ActivitySimulator.BuyShipMaterials`), gather and
+process what the next rebuild lacks, and save the rest (`ShipReserve`); playing bots weigh the yard's real price
+(`WorldAtlas.ShopPriceOf`). Pace (PopulationTests.Long_run_progression_report, 96 bots, 30 simulated days): 98 rebuilds,
+94 bots on a level 1 ship and 2 on level 2, against 97 (95 / 1) with the old 60 / 90 yard prices: the first rebuild
+comes as before, since the bots' silver (median about 15,000-33,000 on day 1) covers it and gatherers supply cheaper
+timber and metal. Level 2 waits in both runs for 10 Level 2 Timber + 10 Pure Iron (no shop sells them, few lots). Level 4 Cloth is a sewing product that is also a fishing
 salvage yield: it keeps its 0.70 price like the rest of the cloth ladder.
 
 Bot pricing checked: `MarketPricing.Cap` for a gatherable is min(2 x base, merchant price - 1), so bots ask, bid and the
@@ -99,7 +106,7 @@ The surveyed trader panels (about 45 ports) list the same goods as our gamefaqs-
 
 | Port | Ours (GameFAQs 2007) | BBO | Decision |
 |---|---|---|---|
-| Amsterdam | Canvas, Mirror, Carvings, Velvet, Pilose Antler, Pure White Lotus | Cabinet, Olive Oil, Rose Oil, Vegetables, Wood Carving, Pilose Antler | kept (period source); BBO shows Amsterdam and Stockholm **swapped**: review |
+| Amsterdam | Canvas, Mirror, Carvings, Velvet, Pilose Antler, Pure White Lotus | Cabinet, Olive Oil, Rose Oil, Vegetables, Wood Carving, Pilose Antler | kept (period source, user decision 2026-12-17); BBO shows Amsterdam and Stockholm **swapped** |
 | Stockholm | Vegetables, Olive Oil, Cabinet, Rose Oil, Wood Carving, Pilose Antler | Canvas, Carvings, Mirror, Pure White Lotus, Velvet, Pilose Antler | same |
 | Beirut | Date, Granulated Sugar, Beer, Porcelain | + Jewelry, Tomato | kept (BBO addition) |
 | Genoa | Pear, Dye, Cotton Fabric, Leather, Tulip | + Jewelry | kept |
@@ -131,7 +138,7 @@ Rebuild silver per tier (rebuild_survey.csv, all ports agree):
 | Tier | Ours | BBO live | Decision |
 |---:|---:|---:|---|
 | 1-9 | 500, 10,000, 45,000, 150,000, 350,000, 720,000, 1,250,000, 2,000,000, 3,000,000 | same | unchanged (2007 guides = BBO) |
-| 10 | 45,000,000 | 4,500,000 | **kept**: the 2007 sources disagree (Tristan 4,500,000; VKen85 / Fandom 45,000,000) and AGENTS.md says take the harder value; BBO supports 4,500,000 (pattern 3M -> 4.5M -> 50M). **User decision needed.** |
+| 10 | 45,000,000 | 4,500,000 | **kept** (user decision 2026-12-17): the 2007 sources disagree (Tristan 4,500,000; VKen85 / Fandom 45,000,000) and AGENTS.md says take the harder value; BBO supports 4,500,000 (pattern 3M -> 4.5M -> 50M).  |
 | 11 | 60,000,000 [server guess] | 50,000,000 | **changed to 50,000,000** [bbo-live] |
 | 12 | 90,000,000 [server guess] | 50,000,000 | **changed to 50,000,000** [bbo-live] |
 
@@ -148,7 +155,6 @@ too little to check spawns or HP (BBO HP is 2 x 0.70 anyway). No changes.
 
 ## Open items
 
-- Tier 10 rebuild silver (4.5M vs 45M) and the Amsterdam / Stockholm trade-goods swap: user decision.
 - NPC models: photo review per role.
 - Ship stats per tier from the rebuild tooltips vs ships.json Classes.
 - Pet Merchant (BBO: 222 articles, mostly pets and pet food not in 0.70 as server articles).
