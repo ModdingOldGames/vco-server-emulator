@@ -195,8 +195,10 @@ public sealed class AutoNavigateTests
             // Only the player's Resume sails on.
             Assert.True(pilot.Resume(), pilot.Reason);
             Assert.Equal(VoyageState.Sailing, pilot.State);
-            Assert.True(await DriveAsync(client, pilot.Update, () => nav.MovesIssued > moves || pilot.State != VoyageState.Sailing, TimeSpan.FromSeconds(10)),
-                "Resume issued no move");
+            // On the high seas the navigator sails to the next port mark by clicking it (the server sails the ship there,
+            // d71d216), which issues no MoveTo: the ship getting under way again is the sign that Resume sailed on.
+            Assert.True(await DriveAsync(client, pilot.Update, () => nav.MovesIssued > moves || see.IsMoving || pilot.State != VoyageState.Sailing, TimeSpan.FromSeconds(10)),
+                "Resume did not get the ship under way");
             Say($"after resume: {pilot.State} {pilot.StopKind} {pilot.Reason}");
             if (bribe) Assert.Equal(VoyageState.Sailing, pilot.State);
             pilot.Cancel();

@@ -340,6 +340,9 @@ public sealed class Gaps070Tests
             s.TeleportTo(state.X + rule.AoeRadius + 1, state.Z);
             state.Target = s;
             state.NextAttackAt = Environment.TickCount64 + 60_000;
+            // Held in place: since 4aad9fc a monster closes to melee contact before it swings, which walked the boss into
+            // storm range of its target before the warning (the storm is centred where the boss stands then).
+            state.HeldUntil = Environment.TickCount64 + 60_000;
             state.NextAoeAt = Environment.TickCount64;
             state.AoeCastAt = 0;
             return s.Hp;
@@ -376,6 +379,11 @@ public sealed class Gaps070Tests
         Assert.True(immune, "Immune did not resist the sleep");
         Assert.True(slept, "no sleep");
         Assert.True(woke, "damage did not wake the sleeper");
-        OnServer(client, s => { World.Monster(mage, copy).Target = null; });
+        OnServer(client, s =>
+        {
+            MonsterState state = World.Monster(mage, copy);
+            state.Target = null;
+            state.HeldUntil = 0;
+        });
     }
 }

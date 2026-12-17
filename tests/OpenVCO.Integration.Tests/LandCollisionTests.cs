@@ -199,8 +199,10 @@ public sealed class LandCollisionTests
         sx = grid.NearestWalkable(sx, sz, 10)!.Value.X;
         sz = grid.NearestWalkable(sx, sz, 10)!.Value.Z;
         await TeleportAsync(client, sx, sz);
-        client.MoveTo(athens.X, athens.Z);
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Offshore, TimeSpan.FromSeconds(30)), "the ship stopped at the coast and never entered Athens");
+        // World-map exits are taken by a click on the port mark (d71d216): the server sails the ship to the coast in front of
+        // the mark and puts it into the port; a plain move onto the mark only sails there.
+        client.Interact(athens.Id);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Offshore, TimeSpan.FromSeconds(60)), "the ship stopped at the coast and never entered Athens");
     }
 
     [ClientInstallFact]
