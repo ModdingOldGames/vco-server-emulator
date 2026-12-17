@@ -476,8 +476,9 @@ public sealed class SlashCommands
                 session.SystemMessage($"{skill} is now level {session.SkillLevel(skill)}.");
                 break;
             }
-            case "/stunt" when words.Length is 2 or 3 && words[1].StartsWith("US_", StringComparison.OrdinalIgnoreCase):
-                // GM: learn a special skill (QA: Ramming / Grappling without the Sea Battle grind)
+            case "/stunt" when words.Length is 2 or 3 && (words[1].StartsWith("US_", StringComparison.OrdinalIgnoreCase) || words[1].StartsWith("WORK_USKILL_", StringComparison.OrdinalIgnoreCase)):
+                // GM: learn a special skill or a route stunt (QA: Ramming / Grappling without the Sea Battle grind; the firing arc
+                // bonus of Cannon Frame Improvement, WORK_USKILL_PJGL)
                 session.GmStunt(words[1].ToUpperInvariant(), words.Length == 3 && int.TryParse(words[2], out int stuntLevel) ? stuntLevel : 1);
                 break;
             case "/shiparm" when words.Length == 2:

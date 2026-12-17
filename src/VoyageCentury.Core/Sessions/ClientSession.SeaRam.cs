@@ -367,6 +367,7 @@ public sealed partial class ClientSession
         else Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = Math.Max(1, level) });
         Save();
         SendSkillState();
+        RefreshCannonArcs();
         SystemMessage($"{key} is now level {Math.Max(1, level)}.");
     }
 
