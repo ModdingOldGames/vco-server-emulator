@@ -62,10 +62,26 @@ estimates (no pin of that name).
   Kukri 50,000 -> 4,000,000, Purchase Thymus 50,000 -> 1,500,000, Trade Caravan 20,000 -> 250,000). Quest EXP in BBO is
   about 6x 0.70 (AGENTS.md). Decision: no BBO-Wiki reward is applied. The existing calibrated BBO 1.9 pass
   (`Generator.Bbo070`) is unchanged.
-* For review: that pass changed three quests. 624 Defeat Clan Leader and 625 Defeat Maya King went down (45,000,000 ->
-  6,000,000 / 10,000,000 Profession EXP). **5440600 Comprehensive war of Europe (3/5) went up from 1,500 to 2,500,000 Voyage
-  EXP** (the Story category calibrated as "match" on 8 pairs). That is within the range of the sourced storyline rewards,
-  but it is a 1,666x raise on one step. Left as is, flagged.
+* That pass changed three quests. 624 Defeat Clan Leader and 625 Defeat Maya King went down (45,000,000 ->
+  6,000,000 / 10,000,000 Profession EXP); they are single quests and stay. **5440600 Comprehensive war of Europe (3/5)** went
+  up from 1,500 to 2,500,000 Voyage EXP while its four sibling steps kept our guesses. User decision (2026-12-17): drop that
+  lone value and set the whole chain from the sourced story rewards (`Generator.StoryRewards070.cs`, runs after the BBO and
+  refit passes). It is the only story chain with a lone BBO step (the other two BBO quests are not in chains).
+
+  | Step | Before (Voyage EXP) | After: Voyage + Sea Battle EXP [estimate] | Silver / reputation (unchanged) |
+  |---|---:|---:|---|
+  | 544 (1/5) | 1,500 [low] | 50,000 + 50,000, level gate 23 | 400 / 0 [low] |
+  | 5440550 (2/5) | 1,500 [low] | 50,000 + 50,000 | 400 / 0 [low] |
+  | 5440600 (3/5) | 2,500,000 [BBO 1.9] | 50,000 + 50,000 | 400 / 0 [low] |
+  | 5440800 (4/5) | 1,500 [low] | 50,000 + 50,000 | 400 / 0 [low] |
+  | 5440900 (5/5) | 0 | 150,000 + 150,000 | 500,000 / 200 (17173 mission DB) |
+
+  Calibration: the median of the largest EXP reward of the 17 sourced middle steps (50,000) and of the 21 sourced closing
+  steps (150,000) of the multi-step task.ini storylines (17173 / IGG period tables), rounded to 5,000. Voyage and Sea Battle
+  EXP are paired as the BBO texts pair them for this chain (BBO: 2,500,000 + 2,500,000 on step 3, 1,000,000 + 1,000,000 on
+  step 5). Level gate: the lowest level whose 25 kills' EXP (the quest board's reward model) reaches 50,000. The chain total
+  falls from 2,504,500 to 700,000 EXP, which fits the slow-journey direction. The 17173 row for step 5 lists no EXP, so
+  that EXP is also an estimate.
 * 367 of our quest ids carry a different task in BBO's `Tasks.ini` (529-536 are Christmas cooking tasks in BBO, storyline
   steps in 0.70). Our names come from the 0.70 files, so nothing changed. This is a warning for any id-based BBO import.
 
