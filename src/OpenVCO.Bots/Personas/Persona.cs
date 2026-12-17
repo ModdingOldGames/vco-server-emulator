@@ -205,6 +205,8 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new HangAroundBehaviour(), persona.Weight("HangAround"));
             // idle spells in town on every persona (the budget is Persona.Idleness); a GM errand sets "Loiter" to 0
             brain.Add(new LoiterBehaviour(), persona.Weights.TryGetValue("Loiter", out double loiter) ? loiter : 1.0);
+            // an evening at the tavern table (docs/city-life.md); a GM errand sets "Tavern" to 0
+            brain.Add(new TavernBehaviour(), persona.Weights.TryGetValue("Tavern", out double tavern) ? tavern : 1.0);
             // pursuits by role (PursuitInterest): treasure maps dug up, discoveries authenticated, fishing grounds worked
             brain.Add(new TreasureHuntBehaviour(), PursuitInterest.Of(persona, "Treasure"));
             brain.Add(new AppraiseBehaviour(), persona.Weights.TryGetValue("Appraise", out double appraise) ? appraise : 1.0);

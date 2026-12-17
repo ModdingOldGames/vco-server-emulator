@@ -109,6 +109,7 @@ public sealed partial class ClientSession
     {
         if (!Resting) return;
         Resting = false;
+        LeaveSeat();
         if (!InWorld || Mover == null) return;
         // the seated hold (0x2a action 105) ends: the place again with the plain stance, then ActGroup 402 "standup"
         // (standup0, standup1 ... by ActionSet), the counterpart of the 401 sitdown above

@@ -60,6 +60,21 @@ try
             return UiCommands.Tree(locator, positional[0], options);
         case "ui-list":
             return UiCommands.List(locator, options);
+        case "seats":
+            Require(1);
+            foreach (string id in positional)
+            {
+                if (options.ContainsKey("surfaces"))
+                {
+                    foreach (var s in OpenVCO.Formats.Navigation.SeatFinder.Surfaces(System.IO.Path.Combine(client, "resource"), int.Parse(id)))
+                        if (float.IsNaN(s.Rise) || s.Rise > 0.05f && s.Rise < 1.3f) Console.WriteLine($"  ({s.X:F2}, {s.Z:F2}) y {s.Y:F2} rise {s.Rise:F2} {s.Length:F2} x {s.Depth:F2}");
+                    continue;
+                }
+                var seats = OpenVCO.Formats.Navigation.SeatFinder.Find(System.IO.Path.Combine(client, "resource"), int.Parse(id));
+                Console.WriteLine($"{id}: {seats.Count} seats");
+                foreach (var seat in seats) Console.WriteLine($"  {seat} rise {seat.Rise:F2} table {seat.AtTable} stand ({seat.StandX:F2}, {seat.StandZ:F2})");
+            }
+            break;
         case "tx2png-batch":
             Require(1);
             return TxToPngBatch(positional[0], options);
@@ -86,6 +101,7 @@ void PrintUsage()
     Console.WriteLine("""
         OpenVCO.Dump - inspect Voyage Century Online client resources
           tx2png <in.tx | folder> <out.png | folder> [--level N] [--face N]
+          seats <sceneId>...                     seats SeatFinder finds in the scenes' geometry (docs/city-life.md)
           tx2png-batch <list.tsv> [--force]      one "in.tx<TAB>outBase" per line: writes outBase.png (opaque RGB) and,
                                                  when the texture has alpha, outBase.alpha.png (grey); one JSON line each
           gm2gltf <in.GM> <out.glb> [--tex folder;folder] [--col file.COL] [--object objectIniId] [--anim name.ani] [--bone name] [--clips N]

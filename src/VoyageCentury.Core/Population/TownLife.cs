@@ -1,0 +1,193 @@
+using System.Globalization;
+using System.Text.Json;
+using VoyageCentury.Core.Economy;
+using VoyageCentury.Core.Sessions;
+
+namespace VoyageCentury.Core.Population;
+
+/// <summary>
+/// What the ambient townsfolk of a port say (OpenVCO addition, not in 0.70; docs/city-life.md). The client draws the crowd
+/// itself (a cosmetic simulation, like the 0.70 login harbour's [NPCn] walkers) and asks the server once per scene for
+/// lines: "TownLife Gossip" answers "TownGossip &lt;culture&gt; &lt;place&gt; &lt;count&gt; (&lt;kind&gt; &lt;tok line&gt;)...". Kinds: "gossip" (about real
+/// bots and players: their histories, trades, discoveries, sunk ships), "you" (the asker's own deeds), "market" (recent
+/// trades in this port), and the hand-written "common", "dock", "tavern", "night" and "culture" lines of
+/// data/game/town-chatter.json.
+/// </summary>
+public static class TownLife
+{
+    public sealed class Chatter
+    {
+        public Dictionary<string, List<string>> Cities { get; set; } = [];
+        public List<string> Common { get; set; } = [];
+        public List<string> Dock { get; set; } = [];
+        public List<string> Tavern { get; set; } = [];
+        public List<string> Night { get; set; } = [];
+        public Dictionary<string, List<string>> Cultures { get; set; } = [];
+    }
+
+    /// <summary>At most this many gossip lines about bots and players per answer.</summary>
+    public const int MostGossip = 8;
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, Chatter> Loaded = new();
+
+    public static Chatter ChatterOf(ServerContext context) => Loaded.GetValue(context, c => Load(c.Settings.Resolve(Path.Combine("data", "game", "town-chatter.json"))));
+
+    public static Chatter Load(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                return JsonSerializer.Deserialize<Chatter>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }) ?? new Chatter();
+        }
+        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
+        return new Chatter();
+    }
+
+    /// <summary>English city name of a scene ("Athens"), or "".</summary>
+    public static string CityOf(ServerContext context, int scene)
+    {
+        string key = context.Data.CityKeyOf(scene);
+        if (key.Length > 0) return context.Data.NameOf(key);
+        // a block the city table leaves out (Beijing 1058xxx): the name of its city scene
+        if (scene < 1000000 || scene >= 2000000) return "";
+        string named = context.Data.SceneNameKeyOf(scene / 1000 * 1000 + 1);
+        return named.Length == 0 ? "" : context.Data.NameOf(named);
+    }
+
+    /// <summary>The culture key (town-chatter.json Cities) of a scene's city: "north", "ottoman", "japan"...; "" for none.</summary>
+    public static string CultureOf(ServerContext context, int scene)
+    {
+        string city = CityOf(context, scene);
+        if (city.Length == 0) return "";
+        foreach ((string culture, List<string> cities) in ChatterOf(context).Cities)
+            if (cities.Any(c => city.StartsWith(c, StringComparison.OrdinalIgnoreCase))) return culture;
+        return "";
+    }
+
+    /// <summary>What kind of place a scene is for the crowd: "city", "dock", "suburb", "tavern", "interior" or "sea".</summary>
+    public static string PlaceOf(ServerContext context, int scene, bool atSea)
+    {
+        if (atSea) return "sea";
+        if (scene < 1000000 || scene >= 2000000) return "sea";
+        switch (scene % 1000)
+        {
+            case 1: return "city";
+            case 2: return "dock";
+            case 3: return "suburb";
+        }
+        string key = context.Data.SceneNameKeyOf(scene);
+        string name = key.Length > 0 ? context.Data.NameOf(key) : "";
+        if (name.Contains("Tavern", StringComparison.OrdinalIgnoreCase)) return "tavern";
+        // the Asian and Ottoman taverns (Istanbul 1026004, Edo 1056004 ...) are named after their city: a Tavern Keeper makes one
+        return context.Data.Npcs.Values.Any(npc => npc.Scene == scene && npc.Event.Length == 0
+            && npc.Name.Equals("Tavern Keeper", StringComparison.OrdinalIgnoreCase)) ? "tavern" : "interior";
+    }
+
+    /// <summary>The lines for a player standing in a scene (kind, text), gossip first.</summary>
+    public static List<(string Kind, string Text)> Lines(ClientSession asker, Random? random = null)
+    {
+        ServerContext context = asker.Context;
+        random ??= new Random(HashCode.Combine(asker.Name, DateTime.UtcNow.Ticks));
+        var lines = new List<(string, string)>();
+        int scene = asker.Scene;
+        string city = CityOf(context, scene);
+        string culture = CultureOf(context, scene);
+        lines.AddRange(Gossip(context, asker.Name, city, random).Select(t => ("gossip", t)));
+        lines.AddRange(Deeds(asker, random).Select(t => ("you", t)));
+        lines.AddRange(Market(context, scene, random).Select(t => ("market", t)));
+        Chatter chatter = ChatterOf(context);
+        string Fill(string s) => s.Replace("{player}", asker.Name, StringComparison.Ordinal);
+        lines.AddRange(chatter.Common.Select(s => ("common", Fill(s))));
+        lines.AddRange(chatter.Dock.Select(s => ("dock", Fill(s))));
+        lines.AddRange(chatter.Tavern.Select(s => ("tavern", Fill(s))));
+        lines.AddRange(chatter.Night.Select(s => ("night", Fill(s))));
+        if (culture.Length > 0 && chatter.Cultures.TryGetValue(culture, out List<string>? own)) lines.AddRange(own.Select(s => ("culture", Fill(s))));
+        return lines;
+    }
+
+    private static readonly string[] HeardOpeners = ["They say ", "I heard ", "Word on the quay: ", "Folk say ", "A sailor told me "];
+
+    /// <summary>Lines about bots (from their histories, BotStories) and other players online, those of this city first.</summary>
+    public static List<string> Gossip(ServerContext context, string asker, string city, Random random)
+    {
+        var lines = new List<string>();
+        BotPopulation? population = BotPopulation.Find(context);
+        if (population != null)
+        {
+            List<PopulationBot> bots;
+            lock (context.World.Sync) bots = population.Bots.Where(b => !b.Ephemeral && b.History.Count > 0).ToList();
+            lines.AddRange(FromBots(bots, city, random));
+        }
+        // other players: someone who sank ships or made discoveries
+        List<ClientSession> online;
+        lock (context.World.Sync) online = context.World.Sessions.Where(s => s.InWorld && !s.IsBot && !s.Name.Equals(asker, StringComparison.OrdinalIgnoreCase)).ToList();
+        foreach (ClientSession other in online.OrderBy(_ => random.Next()).Take(2))
+        {
+            string? line = other.Character.ShipsSunk > 0 ? $"{other.Name} has sunk {other.Character.ShipsSunk} ships, they say. Keep clear of that one."
+                : other.Character.Discoveries.Count > 0 ? $"{other.Name} has found {other.Character.Discoveries.Count} wonders of the world. A true explorer."
+                : null;
+            if (line != null) lines.Add(line);
+        }
+        return lines;
+    }
+
+    /// <summary>Hearsay about bots from their histories (BotStories), bots of this city first; at most MostGossip - 2 lines.</summary>
+    public static List<string> FromBots(IEnumerable<PopulationBot> bots, string city, Random random)
+    {
+        var lines = new List<string>();
+        IEnumerable<PopulationBot> order = bots.OrderBy(b => city.Length > 0 && b.HomePort.Equals(city, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .ThenBy(_ => random.Next());
+        foreach (PopulationBot bot in order)
+        {
+            List<string> stories;
+            try { stories = BotStories.From(bot); }
+            catch (Exception e) when (e is FormatException or OverflowException or ArgumentException) { continue; }
+            if (stories.Count == 0) continue;
+            string story = stories[random.Next(stories.Count)];
+            int bar = story.IndexOf('|');
+            string text = bar >= 0 ? story[(bar + 1)..] : story;
+            lines.Add(Third(bot.Name, text, random));
+            if (lines.Count >= MostGossip - 2) break;
+        }
+        return lines;
+    }
+
+    /// <summary>A first-person story turned into hearsay: "sold 40 silk in Venice" -&gt; "They say Aldo sold 40 silk in Venice."</summary>
+    public static string Third(string name, string story, Random random)
+    {
+        string text = story.Trim().TrimEnd('.');
+        text = text.Replace(" my ", " his ", StringComparison.Ordinal).Replace("lost my ", "lost his ", StringComparison.Ordinal);
+        if (text.StartsWith("got ", StringComparison.Ordinal)) text = text[4..];
+        string opener = HeardOpeners[random.Next(HeardOpeners.Length)];
+        return opener + name + " " + text + ".";
+    }
+
+    /// <summary>The asker's own deeds as the town sees them.</summary>
+    public static List<string> Deeds(ClientSession asker, Random random)
+    {
+        var lines = new List<string>();
+        var c = asker.Character;
+        if (c.ShipsSunk > 0) lines.Add($"You're {asker.Name}, who sank {c.ShipsSunk} ships? The whole quay talks of it.");
+        if (c.Discoveries.Count > 0) lines.Add($"{asker.Name} the explorer! {c.Discoveries.Count} discoveries, they say.");
+        if (c.Reputation >= 1000) lines.Add($"Your name is known here, {asker.Name}. Good things, mostly.");
+        else if (c.Reputation < 50) lines.Add("New in port? Keep your wits about you.");
+        return lines;
+    }
+
+    /// <summary>Recent trades in this port's scene group (stalls, buy stalls).</summary>
+    public static List<string> Market(ServerContext context, int scene, Random random)
+    {
+        var lines = new List<string>();
+        MarketLedger ledger = MarketLedger.Of(context);
+        long since = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 3 * 86400;
+        List<MarketTrade> trades;
+        lock (context.World.Sync) trades = ledger.Trades.Where(t => t.At >= since && t.Scene / 1000 == scene / 1000 && t.Unit > 0).ToList();
+        foreach (MarketTrade t in trades.OrderBy(_ => random.Next()).Take(2))
+        {
+            string item = context.Data.NameOf(t.Item);
+            if (item.StartsWith("IDName", StringComparison.Ordinal)) continue;
+            lines.Add($"{t.Buyer} paid {t.Unit.ToString(CultureInfo.InvariantCulture)} silver a piece for {item} here.");
+        }
+        return lines;
+    }
+}
