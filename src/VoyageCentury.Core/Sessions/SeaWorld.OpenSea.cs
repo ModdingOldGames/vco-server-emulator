@@ -138,7 +138,14 @@ public sealed partial class SeaWorld
                 CloseOpenSeaBattle(battle);
                 continue;
             }
-            bool enemies = EnemiesLeft(battle) || inside.Count(s => !s.SeaSunk) > 1;
+            // party escorts whose captain has left (sunk and brought home, or sailed out) follow him out
+            foreach (ClientSession stray in inside.Where(s => s.IsBot && s.Team?.Leader is { } lead && lead != s && !inside.Contains(lead) && !s.SeaSunk).ToList())
+            {
+                LeaveOpenSeaBattle(stray, clear: true);
+                inside.Remove(stray);
+            }
+            // another captain left afloat is an enemy; the captain's own party escorts are not
+            bool enemies = EnemiesLeft(battle) || inside.Where(s => !s.SeaSunk).Select(s => s.Team?.Leader ?? s).Distinct().Count() > 1;
             if (enemies)
             {
                 battle.ClearSince = 0;

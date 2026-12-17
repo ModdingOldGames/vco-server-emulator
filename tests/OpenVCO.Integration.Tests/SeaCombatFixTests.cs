@@ -374,7 +374,8 @@ public sealed class SeaCombatFixTests
         await ShipAsync(client, 1000001);
         Assert.Equal(home, OnServer(() => session.Character.LastPort));
 
-        // A Crete battlefield ring ship engages: the fight moves to an offshore scene far from home.
+        // A Crete battlefield ring ship engages: the fight moves to an open-sea battle copy far from home (SEA-03, c31b9d9:
+        // a fight begun on the High Seas gets its own copy of the 0.70 open-sea scene 1900001, no longer the nearest offshore scene).
         SeaNpcState ring = OnServer(() =>
         {
             Sea.EnsureWorldSpawns(1000001);
@@ -384,13 +385,14 @@ public sealed class SeaCombatFixTests
         try
         {
             client.Say(FormattableString.Invariant($"/tp {ring.HomeX + 4f} {ring.HomeZ}"));
-            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(15)),
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Sea.OpenSeaHost, TimeSpan.FromSeconds(15)),
                 $"the battlefield ship never engaged (scene {client.World.SceneId})");
             int battle = client.World.SceneId;
-            Assert.True(await client.PumpUntilAsync(() => Heard(client, "waters off"), Wait), "no battle line");
-            string line = Log(client).First(text => text.Contains("waters off", StringComparison.Ordinal));
+            Assert.NotEqual(0, OnServer(() => session.Copy));
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "fought on the open sea"), Wait), "no battle line");
+            string line = Log(client).First(text => text.Contains("fought on the open sea", StringComparison.Ordinal));
             _output.WriteLine(line);
-            Assert.DoesNotContain("waters off To ", line);
+            Assert.DoesNotContain("waters off", line);
             Assert.DoesNotContain("Offshore", line);
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Engaged " + battle), Wait), "no SeaEvent Engaged");
 
