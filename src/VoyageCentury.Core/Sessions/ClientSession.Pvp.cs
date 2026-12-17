@@ -73,7 +73,7 @@ public sealed partial class ClientSession
         string prison = Imprisoned ? $", in prison for {(PrisonSecondsLeft + 59) / 60} more minute(s)" : "";
         SystemMessage($"PK {(PkEnabled ? "on" : "off")}, notoriety {Notoriety}{(IsPirate ? " (wanted: pirate)" : "")}, player kills {Character.PlayerKills}, "
             + $"deaths {Character.PlayerDeaths}, reward on your head {Character.Bounty}{prison}{(Protected ? ", protected (low level)" : "")}. "
-            + $"PK here: {(Pvp.OpenFor(Scene) ? "allowed" : "forbidden")}.");
+            + $"PK here: {(PkOpenHere ? "allowed" : "forbidden")}.");
     }
 
     public void OfferBounty(string name, int amount)
@@ -109,6 +109,11 @@ public sealed partial class ClientSession
 
     // ---------------------------------------------------------------- may I attack?
 
+    /// <summary>PK is allowed in this scene: outside cities and ports, and in the open-sea copy of 1900001 that a fight begun on
+    /// the High Seas moves into (SeaWorld.OpenSea, Soldier96 rc8 SEA-03); the 1900 group is otherwise the safe Sea Battlefields
+    /// host (PvpRules.SafeGroups).</summary>
+    public bool PkOpenHere => Pvp.OpenFor(Scene) || Sea.InOpenSeaBattle(this);
+
     /// <summary>Checks the PvP rules for an attack on another player; the reason goes to the attacker when refused.</summary>
     public bool MayAttackPlayer(ClientSession target, out string reason)
     {
@@ -122,7 +127,7 @@ public sealed partial class ClientSession
         // Guild war: members of warring guilds may attack each other without the PK switch (still not in safe scenes).
         bool war = AtWarWith(target);
         if (Pvp.RequirePkSwitch && !PkEnabled && !war) return Refuse(out reason, "Turn on your PK switch to attack players.");
-        if (!Pvp.OpenFor(Scene)) return Refuse(out reason, "PK is forbidden here. You can only attack players outside cities and ports.");
+        if (!PkOpenHere) return Refuse(out reason, "PK is forbidden here. You can only attack players outside cities and ports.");
         if (Protected) return Refuse(out reason, $"You are below total skill level {Pvp.ProtectedBelowLevel} and protected: you cannot attack players.");
         if (target.Protected) return Refuse(out reason, $"{target.Name} is below total skill level {Pvp.ProtectedBelowLevel} and protected.");
         if (Team != null && target.Team == Team) return Refuse(out reason, "You cannot attack a member of your team.");
