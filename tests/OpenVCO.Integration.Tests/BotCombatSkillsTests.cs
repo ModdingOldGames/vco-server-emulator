@@ -273,7 +273,8 @@ public sealed class BotCombatSkillsTests
             s.Character.ShipRam = Ram;
             s.AddAmmunition(ArmourPiercing, 100);
         }
-        Learn("itsksea", ("US_BUMP", 1), ("US_SHIPBUILDING3", 5));
+        // level 10: 0.5 % of the hull a level every 2 s for 20 s mends 50 % (45 % -> 95 %, as level 5 did at 1 % a level)
+        Learn("itsksea", ("US_BUMP", 1), ("US_SHIPBUILDING3", 10));
         await GoAsync(client, 1024003, ship: true);
         lock (World.Sync)
         {
