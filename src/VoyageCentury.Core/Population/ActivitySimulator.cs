@@ -595,8 +595,11 @@ public sealed partial class ActivitySimulator
         {
             int batches = recipe.Ingredients.Min(i => _progress.Count(record, i.Name) / Math.Max(1, i.Amount));
             if (batches <= 0) continue;
-            // what the next ship rebuild lacks is processed in full (the captain's own timber and metal)
-            int amount = forShip.Contains(recipe.Name) ? batches : (batches + 1) / 2;
+            // what the next ship rebuild lacks is processed first (the captain's own timber and metal), only as much as it
+            // lacks; the rest is shared like any harvest (half processed, half sold raw), so a captain's own sawing does
+            // not keep every log off the market (MarketPricesTests price spike)
+            int own = forShip.Contains(recipe.Name) ? Math.Min(batches, (ShipMaterialShort(record, recipe.Name) + Math.Max(1, recipe.Amount) - 1) / Math.Max(1, recipe.Amount)) : 0;
+            int amount = own + (batches - own + 1) / 2;
             FinishCraft(bot, record, new PopulationActivity { Kind = Craft, Target = recipe.Name, Amount = amount }, at, random);
         }
     }
@@ -1603,6 +1606,15 @@ public sealed partial class ActivitySimulator
         return _world.Yard.FindRebuild(tier) is { } step
             ? ShipRebuildRules.Materials(_world.Yard.Rules, Data, step, tier).Where(pair => Held(record, pair.Key) < pair.Value).Select(pair => pair.Key).ToHashSet()
             : [];
+    }
+
+    /// <summary>How many of an article the next rebuild still lacks (0 when it has them or no rebuild is next).</summary>
+    private int ShipMaterialShort(CharacterRecord record, string item)
+    {
+        int tier = FlagshipTier(record) + 1;
+        if (_world.Yard.FindRebuild(tier) is not { } step) return 0;
+        int need = ShipRebuildRules.Materials(_world.Yard.Rules, Data, step, tier).Where(pair => pair.Key == item).Sum(pair => pair.Value);
+        return Math.Max(0, need - Held(record, item));
     }
 
     /// <summary>Ingredients of the recipes that make what the next rebuild still lacks, among the recipes the bot's skills
