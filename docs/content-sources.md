@@ -285,7 +285,8 @@ themselves refused automated fetches):
   bought Timber-felling Axe got the free one stacked onto it, Amount 2, which the client showed as one until relog).
 
 Start 1,000 + Messenger 3,000 + Langer 500 + Crab Pincers 8,000 = 12,500 silver: the first weapon (7,000) or gathering
-(5,000) lesson is affordable from the newbie quests. Lesson prices are unchanged.
+(5,000) lesson is affordable from the newbie quests. Lesson prices are unchanged. (Since 2026-12-17 every lesson costs 1,000,
+the BBO live tutor's fee, by the user's decision: docs/research/bbo-wiki-crossref-skills.md.)
 
 ## NPC sea combat (`data/game/seacombat.json`, 2026-12-04)
 
@@ -327,7 +328,7 @@ client sets (`data/game/generated` = 0.70, `data/game/generated-121` = beta 1.21
 | Skill titles | 500 silver | first milestone Lv 11: 3,500 silver, +35 reputation; the Lv 31/51/71/91 fees (60,000 / 280,000 / 840,000 / 1,800,500, +600/2,800/8,400/18,000 rep) are in rules.json `TitleFees` | high |
 | Stunts | Voyage stunts 30 SP | 100 SP, 120 s (EN 2007) | high |
 | Tutor stunt caps | newbie ports 3, others 10 | 3 newbie ports, 5 Tripoli/Venice/Genoa/Barcelona/Algiers, 7 Seville/London/Hamburg/Oslo/Stockholm/Reykjavik/Madeira/Las Palmas, 8 Aden/Quanzhou, 9 Nagasaki/Edo, 10 Seoul/Zhigu/Beijing (others 10 [low]) | high |
-| Lesson fees | - | unchanged, confirmed by the client's NpcMenuStr.ini (gaps_q2) | high |
+| Lesson fees | - | confirmed by the client's NpcMenuStr.ini (gaps_q2); since 2026-12-17 every lesson costs 1,000 (BBO live tutor + user decision, docs/research/bbo-wiki-crossref-skills.md) | high (0.70 fees) / bbo live (1,000) |
 | Nobility | European titles | formulas confirmed (50R^4, 4+8R, 200R^4); Japanese, Chinese, Korean and pirate titles granted by the officials of those cities (`FactionGroups` [low]) | high |
 | Death | -1% reputation | -3% (17173 zt2-1) | high |
 | Pets | hunger -1/min, starving loses loyalty | satiation -1/min out and -1 on dismissal; 70-100: +1 health/loyalty per 30 min; 0-49: -1 per 5 min; loyalty 0: runs away; summoned pet +50% land combat XP | high |

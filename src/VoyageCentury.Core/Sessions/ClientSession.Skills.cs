@@ -18,7 +18,9 @@ public sealed record UniqueSkillDefinition(string Key, string Skill, int Scenes 
     public bool Active => CooldownSeconds > 0;
 }
 
-public sealed record SkillLesson(string Key, int Price, string Requires = "", int RequiredLevel = 0, bool AnyBattleSkill = false);
+/// <summary>A Skill Tutor lesson: its price, what it builds on and the 0.70 client's fee for it (NpcMenuStr.ini, kept for the
+/// record; docs/research/bbo-wiki-crossref-skills.md).</summary>
+public sealed record SkillLesson(string Key, int Price, string Requires = "", int RequiredLevel = 0, bool AnyBattleSkill = false, int Price070 = 0);
 
 public sealed partial class ClientSession
 {
@@ -32,21 +34,29 @@ public sealed partial class ClientSession
 
     private static readonly string[] BattleSkills = ["SKILL_HAND", "SKILL_SWORD", "SKILL_FALCHION", "SKILL_AXE", "SKILL_SHOT"];
 
+    /// <summary>
+    /// What learning any new skill costs: 1,000 silver, the BBO live Skill Tutor's fee ("Learnning [Fishing] costs [1000]
+    /// silvers", BBO-Wiki observation #389, 2026-12-15) and the user's decision (2026-12-17) to take it for every lesson, so
+    /// that players and bots can afford many skills. The 0.70 fees (1,200-18,000, client NpcMenuStr.ini) stay in Price070.
+    /// Promotions, special skills and titles keep their own prices (docs/research/bbo-wiki-crossref-skills.md).
+    /// </summary>
+    public const int LessonPrice = 1000;
+
     private static readonly SkillLesson[] Lessons =
     [
-        new("SKILL_MINING", 5000),
-        new("SKILL_LUMBER", 5000),
-        new("SKILL_PLANTING", 5000),
-        new("SKILL_HALIEUTICS", 5000),
-        new("SKILL_FOUNDRY", 5000, "SKILL_MINING", 5),
-        new("SKILL_ALCHEMY", 1200, "SKILL_PLANTING", 3),
-        new("SKILL_SEWING", 18000, "SKILL_PLANTING", 5),
-        new("SKILL_SHIPBUILDING", 8000),
-        new("SKILL_FALCHION", 7000),
-        new("SKILL_SWORD", 7000),
-        new("SKILL_AXE", 7000),
-        new("SKILL_SHOT", 10000),
-        new("SKILL_LEECHCRAFT", 10000, "", 4, true),
+        new("SKILL_MINING", LessonPrice, Price070: 5000),
+        new("SKILL_LUMBER", LessonPrice, Price070: 5000),
+        new("SKILL_PLANTING", LessonPrice, Price070: 5000),
+        new("SKILL_HALIEUTICS", LessonPrice, Price070: 5000),
+        new("SKILL_FOUNDRY", LessonPrice, "SKILL_MINING", 5, Price070: 5000),
+        new("SKILL_ALCHEMY", LessonPrice, "SKILL_PLANTING", 3, Price070: 1200),
+        new("SKILL_SEWING", LessonPrice, "SKILL_PLANTING", 5, Price070: 18000),
+        new("SKILL_SHIPBUILDING", LessonPrice, Price070: 8000),
+        new("SKILL_FALCHION", LessonPrice, Price070: 7000),
+        new("SKILL_SWORD", LessonPrice, Price070: 7000),
+        new("SKILL_AXE", LessonPrice, Price070: 7000),
+        new("SKILL_SHOT", LessonPrice, Price070: 10000),
+        new("SKILL_LEECHCRAFT", LessonPrice, "", 4, true, Price070: 10000),
     ];
 
     /// <summary>The Skill Tutor's lessons (price, prerequisite), read by the population simulation.</summary>
@@ -118,6 +128,9 @@ public sealed partial class ClientSession
         new("US_TOXIC", "SKILL_LEECHCRAFT"),
         new("US_EXCITE", "SKILL_LEECHCRAFT"),
     ];
+
+    /// <summary>Every special skill the server knows (key, skill, scenes, weapon, cooldown, SP), for StuntEffects and the handbook.</summary>
+    public static IReadOnlyList<UniqueSkillDefinition> UniqueSkills => UniqueSkillCatalog;
 
     internal static readonly string[] LoadStunts = ["US_HAND1", "US_LUMBER1", "US_MINING1", "US_PLANTING1"];
 
@@ -339,6 +352,33 @@ public sealed partial class ClientSession
         if (Properties.Text("FightSkill") != fighting) SetKnownProperty("FightSkill", fighting);
         // Vendition raises the booth's limits (ClientSession.ProfessionStunts).
         RefreshStallLimits();
+        SendStuntEffects();
+    }
+
+    private readonly HashSet<string> _stuntEffectsSent = [];
+
+    /// <summary>The stunt effect lines (StuntEffects) the tooltips show, for the inputs this server runs with.</summary>
+    public StuntEffects.Inputs StuntEffectInputs
+        => new(Rule, Sea.Data.Rules, Sea.Combat.Encounters, Recipes.Rules.SuccessStuntPercentPerLevel);
+
+    /// <summary>
+    /// What each level of a special skill does (Soldier96 rc6 SKILL-03 follow-up): once a session for every stunt of a learned
+    /// skill, "usEffect &lt;key&gt; &lt;skill&gt; &lt;SP&gt; &lt;cooldown s&gt; &lt;top level&gt; &lt;skill level per stunt level, comma-separated&gt; &lt;silver per
+    /// stunt level, comma-separated&gt; &lt;effect of level 1&gt; ... &lt;effect of the top level&gt;" (effects as ScriptText tokens). The
+    /// Skill Tutor, skills window, Command window and shortcut bar show them under the 0.70 hover text.
+    /// </summary>
+    private void SendStuntEffects()
+    {
+        StuntEffects.Inputs inputs = StuntEffectInputs;
+        foreach (UniqueSkillDefinition definition in UniqueSkillCatalog.Where(d => !_stuntEffectsSent.Contains(d.Key) && SkillLevel(d.Skill) > 0))
+        {
+            if (StuntEffects.For(definition.Key, inputs) is not { } info) continue;
+            _stuntEffectsSent.Add(definition.Key);
+            string needs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => StuntSkillLevelFor(definition.Key, level)));
+            string costs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => Rule.Skills.StuntPrice * level));
+            string effects = string.Concat(info.Levels.Select(line => " " + OpenVCO.Protocol.ScriptText.Token(line)));
+            Send(ChatPackets.Script(0, $"usEffect {definition.Key} {definition.Skill} {info.SpCost} {info.CooldownSeconds} {info.MaxLevel} {needs} {costs}{effects}"), "(stunt effects)");
+        }
     }
 
     /// <summary>Command window grid of a special skill: the UniqueSkill table's Value column.</summary>
@@ -528,7 +568,7 @@ public sealed partial class ClientSession
                 return StrikeStunt(level, "OnUSAxe1", "Dodge", weakenPercent: RoutePercent("WORK_USKILL_ZSPK", 100), key: definition.Key);
             case "US_SHOT1":
                 // Wounding Shot holds the target (Enhanced Wounding Shot: longer, and a chance of paralysis).
-                return StrikeStunt(level, "OnUSShot1", "", after: WoundingShotHits, key: definition.Key);
+                return StrikeStunt(level, "OnUSShot1", "", after: (monster, state) => WoundingShotHits(monster, state, level), key: definition.Key);
             case "US_SHOT3":
                 return StrikeStunt(level, "", "", percent: RoutePercent("WORK_USKILL_JJ", 100 + combat.SnipingBonusPercentPerLevel * level), key: definition.Key);
             case "US_SWORD4":
@@ -669,9 +709,13 @@ public sealed partial class ClientSession
     /// <summary>
     /// Combat repairing (US_SHIPBUILDING3, Suspend.ini: "After using it, you can repair your ship while you are moving. The
     /// higher special skill is, the better repair effect will be. It can only be used in offing") [client text]. Amount and
-    /// time are not in the client: 1 % of the hull a level every 2 s for 20 s [server estimate]; the repaired points rise as
-    /// green floaters over the ship.
+    /// time are not in the client: 0.5 % of the hull a level every 2 s for 20 s [server estimate], so 50 % in all at level 10,
+    /// as much as Urgent Repair's sourced level 1 (5 % a second for 10 s) — it was 1 % a level, which made level 10 a full
+    /// repair under way, more than the late boarding stunt (docs/research/bbo-wiki-crossref-skills.md "Balance changes").
+    /// The repaired points rise as green floaters over the ship.
     /// </summary>
+    public const int CombatRepairPermillePerLevel = 5;
+
     private bool CombatRepair(int level)
     {
         if (ShipHull >= ShipHullMax)
@@ -686,7 +730,7 @@ public sealed partial class ClientSession
             {
                 if (!InWorld || !AtSea || Scene != scene || SeaSunk || ShipHull >= ShipHullMax) return;
                 int before = ShipHull;
-                SetShipHull(ShipHull + Math.Max(1, ShipHullMax * level / 100));
+                SetShipHull(ShipHull + Math.Max(1, ShipHullMax * level * CombatRepairPermillePerLevel / 1000));
                 if (ShipHull > before) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{ShipHull - before}", HealColour), "(combat repair)");
             });
         }

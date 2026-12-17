@@ -257,13 +257,14 @@ Headless server, 7 playerbots (grinder, trader, crafter, gatherer, socialite, pi
 | Behaviour exceptions | 0 | 4 x "Quest threw: no errand" (resumed quest after an interruption) - fixed after the run |
 | Quests completed by bots | 0 | 4 (the adventurer: Docker task 44, novice line 1000-1002) |
 
-Fresh bots cannot gather or craft until they afford a 5000-silver lesson; that is server economy, not a protocol error.
+Fresh bots cannot gather or craft until they afford a lesson (1,000 silver for every skill since 2026-12-17: BBO live
+tutor fee + user decision, docs/research/bbo-wiki-crossref-skills.md); that is server economy, not a protocol error.
 
 ## Known gaps
 
 * Bots never fight back against players outside duels (they evade); only pirates with AttackPlayers start PvP, at sea.
 * Crafting needs a learned craft, and the tutor teaches a craft only after its gathering skill reached a level, which in
-  turn costs a lesson (5000 silver for mining/lumber/planting). A fresh crafter therefore earns money first (trade, grind)
+  turn costs a lesson (1,000 silver, as every lesson). A fresh crafter therefore earns money first (trade, grind)
   and gathers before it can craft; the test uses a character that already learned Foundry.
 * Gathering uses the server's `Gather` command and generated districts; it depends on the server content for yields.
 * The trader's profit depends on the server's market prices; a loop can lose a little money.

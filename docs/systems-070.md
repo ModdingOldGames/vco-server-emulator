@@ -467,7 +467,7 @@ The 0.70 trade skill for growing plants is **Planting** (SKILL_PLANTING, "Plante
 FarmDirectory.cs; data: OpenVCO.Bots/Knowledge/Crops070.cs (seed, crop, level, model, wild seeds by suburb, with sources).
 
 What the original says [high unless marked]:
-- Learn it at a Skill Tutor (5000 silver). The tutor hands over an Inferior Hoe (IDName00003403, "Necessity for planting,
+- Learn it at a Skill Tutor (5000 silver in 0.70; 1,000 on this server, the BBO fee: docs/research/bbo-wiki-crossref-skills.md). The tutor hands over an Inferior Hoe (IDName00003403, "Necessity for planting,
   unrepairable"; tiers 3403/3404/3405 cap the crop level like the other tools).
 - task.ini 8240301 / 8320301: wear the hoe, collect seeds from the wild plants in the suburb, open the item bag "in the
   region where you find jackstraws" and right-click a seed to sow it. "You won't be able to grow crops if your skill level

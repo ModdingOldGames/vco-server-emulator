@@ -200,7 +200,9 @@ public sealed class PlaythroughFixTests
         int earned = _fixture.Server.Settings.World.StartMoney + quests.Find(24101)!.Gold + quests.Find(1002)!.Gold + quests.Find(62401)!.Gold;
         Assert.Equal(8000, quests.Find(62401)!.Gold);
         Assert.Equal(3000, quests.Find(24101)!.Gold);
-        Assert.True(earned >= 7000, $"novice income {earned} does not pay a 7000-silver weapon lesson");
+        // every lesson costs ClientSession.LessonPrice (1,000, the BBO tutor's fee); the 0.70 weapon fee was 7,000
+        Assert.True(earned >= 7000, $"novice income {earned} would not pay a 7000-silver (0.70) weapon lesson");
+        Assert.True(earned >= ClientSession.LessonPrice, $"novice income {earned} does not pay a lesson");
     }
 
     // 5. Logging out at sea starts the next login in the last port, beside the Docker; every save records the position.

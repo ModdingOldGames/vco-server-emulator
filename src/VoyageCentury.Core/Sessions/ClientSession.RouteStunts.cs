@@ -55,7 +55,7 @@ public sealed partial class ClientSession
         ["WORK_USKILL_XJ"] = "Swift: a miss keeps Combo Hit's build-up with 50 % chance",
         ["WORK_USKILL_QLFS"] = "Enhanced Defensive Stance: Defensive Stance (US_AXE3) holds while moving",
         ["WORK_USKILL_WS"] = "Courage: Morale pays 3 / 4 / 5 HP of damage per SP (2 without)",
-        ["WORK_USKILL_CZ"] = "Proficiency: Tornado Slash (WORK_USKILL_XFZ) +N % with a sword",
+        ["WORK_USKILL_CZ"] = "Proficiency: Tornado Slash (WORK_USKILL_XFZ) +N % with a falchion",
         ["WORK_USKILL_SESHANG"] = "Enhanced Wounding Shot: the hold +2.5 s a level and a level-% chance of paralysis",
         ["WORK_USKILL_SQZW"] = "Enhanced Kiss of the Holy Gun: the Holy Gun state holds while moving and Rapid Fire's second hit stays",
     };
