@@ -33,9 +33,39 @@ both clients; scenes a client lacks are ignored) and `data/game/generated` (0.70
 | Hurricane Island | beach 1601002 | 1601020 mine cave, 1601021 lizard cave, 1601022 Cliff valley, 1601023 Ancient grave (needs Prop00018 *Key to grave*), 1601024 Giant Ship, 1601025 Secret Cave | Bare-handed Fighting 91, Prop00017 *Swamp map* (used up), party <= 5, 180 min (was 120; see "Balance check after the HP refit"), reset after 10 min empty | fandom "Hurricane Island Instance" [high]; research sec1 (91-120, party 5) [high]; CJ601020-025 names [client]; lifetime/reset [server] |
 | Mayan Instance | Salinas 1603003 | 1602101 Rain Forest Relic, 1602102 Deep Forest, 1602103 Lost World, 1602104 Grave City | profession 120, team 6 | ebooktask [EB040706] (level 120, team) [client]; fandom "Mayan Instance" (35M map in Salinas suburb, three quest floors) [high]; the map item is not identified in the client, so entry is free [deviation] |
 
-The 0.70 e-book's other "new instances" (Mallorca cave, Cretan labyrinth, Madagascar cave, Taj Mahal, Imperial
-Mausoleum, [EB040701-705]) are the 2007 dungeon floors, which stay shared open-world scenes (populated by the research
-import); their daily quests run there.
+### The 0.70 "old copy" instances (Soldier96 rc8 INST-01, 2026-12-17)
+
+The 0.70 e-book's other "new instances" ([EB040701]-[EB040705]: Mallorca, Cretan Labyrinth, Madagascar, Taj Mahal,
+Imperial Mausoleum) reuse the 2007 dungeon floors. The 0.70 client calls them "old copies" (namelist oldcopy0001-0030).
+Its world chart (ini/window/map2/<scene>.ini) pins a portal for each one, with the instance's daily-quest NPC on the same
+spot. The old open entrance (the "Cavern" doors on Mallorca Inland, "Double-axed Labyrinth Entrance", "Enter Imperial
+Mausoleum", "Madagascar Cave", "Taj Mahal") stays on the chart as well [high]. The server therefore keeps both:
+
+* **The portal** (generator `Generator.InstancePortals070.cs`) is a door object (model 4000190) at the pin. Its link carries
+  `Instance` = the instance key, and only through it does `Admit` open the party's copy, with the entry rules:
+  profession level and "team state" per the e-book [high], party <= 5 [server, as Hurricane], 120-minute lifetime and
+  10-minute empty reset [server estimate, as the Mayan instance].
+* **The old entrance**, and every other way in, leads into the shared open-world floor, as before
+  (`InstanceDefinition.SharedFloors`). Floor-to-floor links inside a copy stay in the copy. A playerbot following its
+  leader goes into the leader's copy.
+* **The quest giver** of the instance's daily "Slay ..." quest ([EB030902]) stands 3 m from the portal pin [pin high,
+  offset server]. Sandy, Samaris, Paul, Larry and Juice were "near the scene spawn" [low] before. Sandy is on Mallorca
+  Beach: the e-book text says "Mallorca Inland", but the map pin and NewTask.idres say "Mallorca Beach".
+* The generated entrances without a map mark, "Madagascar Cave" and "Taj Mahal", moved to their own 0.70 pins
+  (IDName00006055, IDName00003336). Before, they stood near the spawn, or on top of the portal.
+
+| Instance | Portal (scene, pin) | First floor | Rule [EB0407xx] | Quest giver |
+|---|---|---|---|---|
+| Mallorca Instance | Mallorca Beach 1508012 (-28.0, -9.9), oldcopy0001 | 1508018 Mallorca Caves | profession 1-81, team | Sandy (oldcopy0030) |
+| Cretan Labyrinth Instance | Crete Inland 1505999 (-104.65, 29.82), oldcopy0002 | 1505005-007 Labyrinth floors | 1-81, team | Samaris (oldcopy0017) |
+| Madagascar Instance | Madagascar 1503001 (57.44, -230.78), oldcopy0004 | 1503018 Madagascar Cave | 50-111, team | Paul (oldcopy0019) |
+| Taj Mahal Instance | Bombay Suburb 1048999 (-318.49, -174.99), oldcopy0005 | 1048020 Inside Taj Mahal | 50-111, team | Larry (NPC04855, same pin) |
+| Imperial Mausoleum | Beijing Suburb 1058999 (-332.03, 189.47), oldcopy0012 | 1058020-021 Mausoleum floors | 80-120, team | Juice (oldcopy0020) |
+
+**Genoa and the later instances.** The 0.70 client has two Genoa scenes, "Genoa Cave" 1018008 and "Genoa Instance 9"
+1018009. No 0.70 portal, e-book page or quest leads into either of them, so they stay unlinked. The Genoa *naval*
+instances and the Seoul and Hurricane runs in Soldier's reference videos are later content (see section 2): the 0.70
+client has no scenes for the sea instances. Mallorca is a 0.70 instance (see the table).
 
 ### Populations
 

@@ -148,7 +148,7 @@ public sealed partial class ClientSession
             SystemMessage("Colonies are reached through a Colonial Minister (\"Go to our colony\").", SystemMessageKind.Prompt);
             return;
         }
-        if (!InstanceDirectory.Of(Context).Admit(this, link.TargetScene)) return;
+        if (!InstanceDirectory.Of(Context).Admit(this, link.TargetScene, link.Instance)) return;
         if (link.Fee > 0)
         {
             if (Money < link.Fee)

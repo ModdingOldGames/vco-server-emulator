@@ -92,7 +92,8 @@ public sealed partial class ClientSession
     {
         void Put(string name, object value)
         {
-            if (PropertyTable.Has(name) && !Equals(Properties.TryGetValue(name, out object? old) ? old : null, value)) SetProperty(name, value);
+            if (PropertyTable.Has(name) && !Equals(Properties.TryGetValue(name, out object? old) ? old : null, value))
+                SetProperty(name, value, visibleToOthers: name == "WorkType");
         }
         Put("WorkType", Character.WorkRoute);
         Put("SeaPoints", WorkPoints("Sea"));

@@ -30,6 +30,9 @@ public sealed class SceneLink
     public string RequiredItem { get; set; } = "";
     /// <summary>Silver charged on passing (the Goree Island dungeon, 100,000); 0 = free.</summary>
     public int Fee { get; set; }
+    /// <summary>Key of the land instance this portal opens a team copy of (0.70 "Go to the Mallorca Instance" next to the
+    /// instance's quest NPC); empty = an ordinary link (into the shared scene when the instance has SharedFloors).</summary>
+    public string Instance { get; set; } = "";
 
     public bool HasObject => Model > 0;
 

@@ -87,4 +87,68 @@ public sealed class InstanceEntryTests
             }
         }
     }
+
+    /// <summary>Soldier96 rc8 INST-01: the 0.70 "old copy" instances (ebooktask [EB040701]-[EB040705]) are entered through the
+    /// portal beside their quest NPC (map2 world pins oldcopy*), with the entry rules; the old open entrance still leads into
+    /// the shared dungeon.</summary>
+    [Client070InstallFact]
+    public async Task Old_copy_instances_open_through_their_portal_with_the_entry_rules()
+    {
+        using GameClient a = await JoinAsync("itcreteportala");
+        using GameClient b = await JoinAsync("itcreteportalb");
+        PropertyInfo teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;
+        var instances = InstanceDirectory.Of(Context);
+        SceneLinkData links = SceneLinks.Load(Context.Settings);
+        foreach ((string key, string giver) in new[] { ("mallorca", "Sandy"), ("crete", "Samaris"), ("madagascar", "Paul"), ("tajmahal", "Larry"), ("mausoleum", "Juice") })
+        {
+            InstanceDefinition definition = instances.Data.Find(key)!;
+            Assert.True(definition.SharedFloors && definition.TeamRequired, key);
+            SceneLink portal = Assert.Single(links.Links, l => l.Instance == key);
+            Assert.Equal(definition.Floors[0], portal.TargetScene);
+            Assert.True(portal.HasObject, key + " portal has no door object");
+            NpcDefinition npc = Assert.Single(Context.Data.Npcs.Values, n => n.Name == giver && n.Scene == portal.Scene);
+            Assert.True(portal.DistanceTo(npc.X, npc.Z) < 8f, $"{giver} stands {portal.DistanceTo(npc.X, npc.Z):0} m from the {key} portal");
+        }
+        InstanceDefinition crete = instances.Data.Find("crete")!;
+        ClientSession leader, mate;
+        lock (Context.World.Sync)
+        {
+            leader = Session(a);
+            mate = Session(b);
+            leader.SetVocationLevel(20);
+            // the old open entrance (no portal): the shared dungeon, no team needed
+            Assert.True(instances.Admit(leader, crete.Floors[0]));
+            Assert.Equal(0, instances.CopyFor(leader, crete.Floors[0]));
+            // the portal: entry rules (team state)
+            Assert.False(instances.Admit(leader, crete.Floors[0], "crete"), "a lone player entered the Crete instance");
+            Assert.Equal(0, leader.InstanceEntriesToday(crete.Key));
+        }
+        try
+        {
+            lock (Context.World.Sync)
+            {
+                var team = new Team(992, leader);
+                team.Members.Add(mate);
+                teamProperty.SetValue(leader, team);
+                teamProperty.SetValue(mate, team);
+                leader.SetVocationLevel(crete.MaxLevel + 1);
+                Assert.False(instances.Admit(leader, crete.Floors[0], "crete"), "over the level window");
+                leader.SetVocationLevel(20);
+                Assert.True(instances.Admit(leader, crete.Floors[0], "crete"), "a team was refused");
+                Assert.Equal(1, leader.InstanceEntriesToday(crete.Key));
+                leader.Travel(crete.Floors[0]);
+            }
+            Assert.True(await a.PumpUntilAsync(() => { lock (Context.World.Sync) return leader.Copy != 0; }, Wait), "not in a copy");
+        }
+        finally
+        {
+            lock (Context.World.Sync)
+            {
+                if (leader.Copy != 0) instances.Age(instances.Copy(leader.Copy)!, crete.LifetimeMinutes + 10);
+                instances.Tick();
+                teamProperty.SetValue(leader, null);
+                teamProperty.SetValue(mate, null);
+            }
+        }
+    }
 }

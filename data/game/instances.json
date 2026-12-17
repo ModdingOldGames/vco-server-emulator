@@ -47,6 +47,114 @@
       "DailyEntries": 0,
       "FloorKeys": {},
       "Source": "0.70 ebooktask.ini [EB040706] 'Maya': instance level high, entry profession level 120, team state [high]; fandom 'Mayan Instance' (Salinas, level 120, a map for 35 million from an NPC in Salinas suburb, three quest floors) [high]; scenes 1602101-1602104 Rain Forest Relic, Deep Forest, Lost World, Grave City (CJ602101-CJ602104, links from Salinas and to Cruz) [high]; ticket Prop00251 'Crystal Stone' (35,000,000 halved to 17,500,000 silver in Sep 2009 v0.70; sold by the Mayan Guide in Salinas) and 5-player team: research secC_instances_hurricane_mayan_070 #7 (namelist.idres + vc.woniu.com/hd/200909/yxtz.html) [high]; lifetime and reset [server]"
+    },
+    {
+      "Key": "mallorca",
+      "Name": "Mallorca Instance",
+      "Entry": 1508012,
+      "Floors": [
+        1508018
+      ],
+      "Skill": "",
+      "MinLevel": 1,
+      "MaxLevel": 81,
+      "EntryItem": "",
+      "ConsumeEntryItem": false,
+      "TeamMax": 5,
+      "TeamRequired": true,
+      "LifetimeMinutes": 120,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {},
+      "SharedFloors": true,
+      "Source": "0.70 ebooktask.ini [EB040701] 'InstanceLevel ... EntryRequirements: ProfessionLevel 1-81, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]"
+    },
+    {
+      "Key": "crete",
+      "Name": "Cretan Labyrinth Instance",
+      "Entry": 1505999,
+      "Floors": [
+        1505005,
+        1505006,
+        1505007
+      ],
+      "Skill": "",
+      "MinLevel": 1,
+      "MaxLevel": 81,
+      "EntryItem": "",
+      "ConsumeEntryItem": false,
+      "TeamMax": 5,
+      "TeamRequired": true,
+      "LifetimeMinutes": 120,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {},
+      "SharedFloors": true,
+      "Source": "0.70 ebooktask.ini [EB040702] 'InstanceLevel ... EntryRequirements: ProfessionLevel 1-81, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]"
+    },
+    {
+      "Key": "madagascar",
+      "Name": "Madagascar Instance",
+      "Entry": 1503001,
+      "Floors": [
+        1503018
+      ],
+      "Skill": "",
+      "MinLevel": 50,
+      "MaxLevel": 111,
+      "EntryItem": "",
+      "ConsumeEntryItem": false,
+      "TeamMax": 5,
+      "TeamRequired": true,
+      "LifetimeMinutes": 120,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {},
+      "SharedFloors": true,
+      "Source": "0.70 ebooktask.ini [EB040703] 'InstanceLevel ... EntryRequirements: ProfessionLevel 50-111, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]"
+    },
+    {
+      "Key": "tajmahal",
+      "Name": "Taj Mahal Instance",
+      "Entry": 1048999,
+      "Floors": [
+        1048020
+      ],
+      "Skill": "",
+      "MinLevel": 50,
+      "MaxLevel": 111,
+      "EntryItem": "",
+      "ConsumeEntryItem": false,
+      "TeamMax": 5,
+      "TeamRequired": true,
+      "LifetimeMinutes": 120,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {},
+      "SharedFloors": true,
+      "Source": "0.70 ebooktask.ini [EB040704] 'InstanceLevel ... EntryRequirements: ProfessionLevel 50-111, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]"
+    },
+    {
+      "Key": "mausoleum",
+      "Name": "Imperial Mausoleum",
+      "Entry": 1058999,
+      "Floors": [
+        1058020,
+        1058021
+      ],
+      "Skill": "",
+      "MinLevel": 80,
+      "MaxLevel": 120,
+      "EntryItem": "",
+      "ConsumeEntryItem": false,
+      "TeamMax": 5,
+      "TeamRequired": true,
+      "LifetimeMinutes": 120,
+      "EmptyMinutes": 10,
+      "DailyEntries": 0,
+      "FloorKeys": {},
+      "SharedFloors": true,
+      "Source": "0.70 ebooktask.ini [EB040705] 'InstanceLevel ... EntryRequirements: ProfessionLevel 80-120, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]"
     }
   ]
 }
