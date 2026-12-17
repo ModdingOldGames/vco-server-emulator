@@ -25,7 +25,7 @@ BBO tooltip OCR noise in durability ("7501" = 750/750, "6301630" = 630/630) is c
 | Shop attack | 0.70 itemprops | equal in 35/44 (rest: name collisions, e.g. two "Flintlock"s 152 / 10) | 2009 wiki equal | keep ours | 0 changed |
 | Shop defence | 0.70 | equal in 104/108 | | keep ours | 0 |
 | Load bonus | 0.70 | equal 16/16 | | keep | 0 |
-| Shop price | 0.70 | equal in 155/167; telescopes differ (ours 1,000-81,000, BBO 300-73,100) | | keep; telescope prices are the merchants domain | 0 |
+| Shop price | 0.70 | equal in 155/167; telescopes differed (ours 1,000-81,000, BBO 300-73,100) | | telescopes now at the BBO prices (0.70 has none; High Wind estimated), bbo-wiki-crossref-ships.md 2.5 | 8 |
 | Durability (DFGMax, DFG) | placeholder 100 | sword 750, falchion 1260, axe/gun 630, outfits 1260/1890, hats 1260, quest 5000/1500 | 2009 wiki same numbers | 2009 wiki (79), else BBO tooltip (249), else class model [estimate] (327) | 655 |
 | Weight | placeholder 3 / 2 / 1 | weapons 20, outfits 10, hats 2, quest outfit 15, quest hat 5, jewellery 1 | 2009 wiki weapons 20.00 | 2009 wiki (79), BBO (245), class model [estimate] (364) | 688 |
 | Quest weapon / outfit stats (ZZB) | 0.70-scale estimates | boosted at low level (Lv 1 AT 26 vs 0.70 shop 2-8) | none | BBO only as an upper bound | 17 lowered |
