@@ -37,6 +37,10 @@ public sealed partial class ClientSession
 
     public CannonDefinition ShipCannon => Sea.Data.FindCannon(Character.CannonName) ?? Sea.Data.DefaultCannon;
 
+    /// <summary>The guns of one side (0 larboard, 1 starboard): each side is one stack of one type (ClientSession.ShipCannons).</summary>
+    public CannonDefinition SideCannon(int side)
+        => side == 1 && Character.CannonNameRight.Length > 0 ? Sea.Data.FindCannon(Character.CannonNameRight) ?? ShipCannon : ShipCannon;
+
     public void EnsureShipState()
     {
         SeaData data = Sea.Data;
@@ -73,7 +77,7 @@ public sealed partial class ClientSession
             ["S/Name"] = ShipName,
             ["S/SailTex"] = Character.SailCloth,
             ["S/ModelCannonL"] = cannon.Model,
-            ["S/ModelCannonR"] = cannon.Model,
+            ["S/ModelCannonR"] = SideCannon(1).Model,
             ["S/NumCannonL"] = Character.CannonsLeft,
             ["S/NumCannonR"] = Character.CannonsRight,
             ["RatioShipHP"] = 100 * ShipHull / Math.Max(1, ShipHullMax),
@@ -437,7 +441,7 @@ public sealed partial class ClientSession
         if (!GunsManned()) return;
         if (FiringEndsFullSpeed()) return;
 
-        CannonDefinition cannon = ShipCannon;
+        CannonDefinition cannon = SideCannon(side);
         int cannons = side == 0 ? Character.CannonsLeft : Character.CannonsRight;
         string ammunitionName = side == 0 ? Character.AmmunitionLeft : Character.AmmunitionRight;
         int stock = Character.Ammunition!.GetValueOrDefault(ammunitionName);
@@ -730,14 +734,15 @@ public sealed partial class ClientSession
         if (!_cannonSlotsShown.Add(slot))
         {
             var update = new PropertyBag { ["Amount"] = count };
-            float angle = CannonFireAngle(ShipCannon) - ShipCannon.FireAngle, reach = CannonRange(ShipCannon) - Sea.CannonReach(ShipCannon);
+            CannonDefinition guns = SideCannon(slot == SeaPackets.LeftCannonSlot ? 0 : 1);
+            float angle = CannonFireAngle(guns) - guns.FireAngle, reach = CannonRange(guns) - Sea.CannonReach(guns);
             if (angle > 0) update["FireAngle_f"] = angle;
             if (reach > 0) update["Flight_f"] = reach;
             Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, slot, SeaPackets.Known(update)), "(cannons)");
-            SendCannonBonus(ShipCannon);
+            SendCannonBonus(guns);
             return;
         }
-        CannonDefinition cannon = ShipCannon;
+        CannonDefinition cannon = SideCannon(slot == SeaPackets.LeftCannonSlot ? 0 : 1);
         var item = new PropertyBag
         {
             ["Name"] = cannon.Name,

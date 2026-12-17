@@ -207,40 +207,4 @@ public sealed partial class ClientSession
         Send(ViewPackets.AddItem(ViewId.Cargo, slot, ItemProperties(stack, slot)), "(salvaged cargo)");
         return true;
     }
-
-    /// <summary>Right-click on a salvaged cannon in a bag, in port: the ship's guns are re-cast to that type (the gun ports
-    /// keep their number; an unarmed ship gets one a side). The same checks as buying at a shipyard.</summary>
-    private bool FitSalvagedCannon(int view, int index, ItemStack item)
-    {
-        if (Sea.Data.FindCannon(item.Name) is not { } cannon) return false;
-        if (AtSea)
-        {
-            SystemMessage("Cannons can only be fitted in port.");
-            return true;
-        }
-        if (cannon.Grade > Math.Max(1, UniqueSkillLevel("US_CANNON")))
-        {
-            SystemMessage($"That cannon needs Cannon Fight Level {cannon.Grade}.");
-            return true;
-        }
-        if (cannon.Grade > Math.Max(1, ShipTier))
-        {
-            SystemMessage($"That cannon can only be installed on a ship of level {cannon.Grade}.");
-            return true;
-        }
-        EnsureShipState();
-        TakeFrom(view, index, 1, "(cannons fitted)");
-        Character.CannonName = cannon.Name;
-        int left = Math.Max(1, Character.CannonsLeft), right = Math.Max(1, Character.CannonsRight);
-        _cannonSlotsShown.Clear();
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, SeaPackets.LeftCannonSlot), "(cannons re-cast)");
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, SeaPackets.RightCannonSlot), "(cannons re-cast)");
-        SetShipCannons(left, right);
-        SendShipDetails();
-        SystemMessage($"Your guns are re-cast as {Context.Data.NameOf(cannon.Name)}: {Character.CannonsLeft} to port, {Character.CannonsRight} to starboard.");
-        SendGunArc();
-        Save();
-        Log.Info(Tag, $"{Name} fits salvaged {cannon.Name}");
-        return true;
-    }
 }

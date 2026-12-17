@@ -97,6 +97,8 @@ public sealed partial class ClientSession
         for (int side = 0; side < 2; side++)
         {
             if (now < _seaReadyAt[side] || (side == 0 ? Character.CannonsLeft : Character.CannonsRight) <= 0) continue;
+            cannon = SideCannon(side);
+            range = CannonRange(cannon);
             SeaNpcState? target = enemies.FirstOrDefault(ship =>
             {
                 (float tx, float tz) = ship.Position;

@@ -812,6 +812,7 @@ public sealed partial class ClientSession
         old.CannonsLeft = Math.Max(0, Character.CannonsLeft);
         old.CannonsRight = Math.Max(0, Character.CannonsRight);
         old.CannonName = Character.CannonName;
+        old.CannonNameRight = Character.CannonNameRight;
 
         Character.ActiveShip = index;
         OwnedShip now = fleet[index];
@@ -823,6 +824,7 @@ public sealed partial class ClientSession
         Character.CannonsLeft = Math.Clamp(now.CannonsLeft, 0, ports);
         Character.CannonsRight = Math.Clamp(now.CannonsRight, 0, ports);
         if (now.CannonName.Length > 0) Character.CannonName = now.CannonName;
+        Character.CannonNameRight = now.CannonNameRight;
         Properties["S/SailTex"] = Character.SailCloth;
         if (Character.Sailors + Character.SailorsWounded > FleetSailorsMax)
         {
