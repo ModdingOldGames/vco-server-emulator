@@ -881,5 +881,9 @@
   { "Name": "WorkExp", "Type": "U32" },
   { "Name": "WorkExpMax", "Type": "U32" },
   { "Name": "OwnerId", "Type": "U32" },
-  { "Name": "PartnerId", "Type": "U32" }
+  { "Name": "PartnerId", "Type": "U32" },
+  { "Name": "NeedSex", "Type": "U8" },
+  { "Name": "NeedRank", "Type": "U32" },
+  { "Name": "NeedAnySkill", "Type": "String" },
+  { "Name": "NeedAnySkillLevel", "Type": "U32" }
 ]
