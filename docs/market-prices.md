@@ -206,7 +206,10 @@ bots can still undercut the merchant profitably.** NPCs still **buy** all gather
   unit price (`Generator.BotEconomy070`, `research-070/bbo-live/shop_survey.csv`): Pig Iron 2,000 (base 90), Pure Iron
   4,000, Bronze 6,000, Brass 8,000, Copper 10,000, Green Silver 12,000, Pure Silver 14,000, Level n Timber 2,000 x n (base
   60 .. 260) [bbo-live]. Pig Iron and Level 1 Timber are hand-made goods: their ShopPrice is in `data/game/items.json`; the Shipyard
-  Boss's shipbuilding-materials menu (`ships.json` Supplies) keeps 60 / 90 so the level 1 rebuild stays affordable. A gatherable a merchant
+  Boss's shipbuilding-materials menu (`ships.json` Supplies) charges the same 2,000 (the first ship rebuild bought
+  entirely at the yard: 8,800 silver; with gatherers' timber and metal from the auction house about 1,100-1,500). Bots
+  building a ship buy auction lots cheaper than the yard first, gather and process what the rebuild lacks, and save for
+  the rest (`ActivitySimulator.BuyShipMaterials`, `ShipReserve`; playing bots `WorldAtlas.ShopPriceOf`). A gatherable a merchant
   sells without a survey price would get an estimate (max(25 x base, 2,000 x level)) [estimate]; none does today. Level 4
   Cloth (a sewing product that is also a fishing salvage yield) keeps its 0.70 price like the rest of the cloth ladder.
 - **Shops**: whatever the 0.70 / period lists and the BBO observations put on a shelf stays there

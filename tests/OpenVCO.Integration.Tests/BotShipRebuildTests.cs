@@ -114,8 +114,28 @@ public sealed class BotShipRebuildTests
         lock (server.Context.World.Sync) return read();
     }
 
+    private const string PigIron = "IDName00003823", Timber1 = "IDName00003846";
+
+    /// <summary>The yard's level 1 timber and metal cost what the smith charges (the BBO live price, docs/market-prices.md
+    /// section 8): the first rebuild at the yard alone is 500 silver + 2 x 2,000 + 2 x 2,000 + a mast and a helm.</summary>
     [ClientInstallFact]
-    public async Task A_trader_bot_rebuilds_its_beginner_ship_into_the_level_one_merchant_ship_and_pays_for_it()
+    public async Task The_yards_timber_and_metal_cost_what_the_smith_charges()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        foreach (string item in new[] { PigIron, Timber1 })
+        {
+            Assert.Equal(server.Context.Data.ShopPriceOf(item), yard.FindSupply(item)!.Price);
+            Assert.Equal(2000, yard.FindSupply(item)!.Price);
+        }
+        long first = yard.FindRebuild(1)!.Silver + ShipRebuildRules.Materials(yard.Rules, server.Context.Data, yard.FindRebuild(1)!, 1)
+            .Sum(m => (long)(yard.FindSupply(m.Key)?.Price ?? server.Context.Data.ShopPriceOf(m.Key)) * m.Value);
+        Say($"first rebuild bought entirely at the yard: {first} silver");
+        Assert.InRange(first, 8500, 10_000);
+    }
+
+    [ClientInstallFact]
+    public async Task A_trader_bot_buys_its_timber_and_metal_from_the_gatherers_and_rebuilds_into_the_level_one_merchant_ship()
     {
         await using EmbeddedServer server = await StartPopulationAsync();
         BotPopulation population = server.Population!;
@@ -123,17 +143,50 @@ public sealed class BotShipRebuildTests
         ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
         (PopulationBot bot, CharacterRecord record) = Captain(server, "trader", server.Context.Settings.World.ShipModel, 2500, "Athens",
             ("SKILL_NAVIGATE", 1));
+        // nobody sells timber or metal at the auction house yet: 2,500 silver do not cover the yard's prices, the bot saves
+        population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
+        Assert.Equal(0, Locked(server, () => bot.ShipsRebuilt));
+        Assert.Equal(0, Locked(server, () => population.Progress.Count(record, PigIron) + population.Progress.Count(record, Timber1)));
+        // gatherers list Pig Iron and Level 1 Timber well under the merchant (within the bot cap, twice the base price)
+        Systems070Directory house = Systems070Directory.Of(server.Context);
+        AuctionLot iron, timber;
+        lock (server.Context.World.Sync)
+        {
+            record.Money = 2500; // (lessons may have taken some of it meanwhile)
+            iron = house.List("SomeMiner", PigIron, server.Context.Data.PhotoOf(PigIron), 5, 150, listedAt: population.Now, save: false);
+            timber = house.List("SomeLogger", Timber1, server.Context.Data.PhotoOf(Timber1), 5, 100, listedAt: population.Now, save: false);
+        }
+        Errand(server, bot, "Athens");
         population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
         var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt, record.Money, History: bot.History.ToList()));
         foreach (string line in after.History) Say(line);
         Assert.Equal(1, after.ShipsRebuilt);
         Assert.Equal(freighter.Model, after.Model);
         Assert.Contains(after.History, line => line.Contains("rebuilt the") && line.Contains(freighter.Label));
-        // the yard's 500 silver plus two each of level 1 timber and pig iron and a level 1 mast and helm, bought in town
-        Assert.True(after.Money <= 2500 - 500 - 2 * 60 - 2 * 90, $"silver left {after.Money}");
+        // two of each from the lots (not the yard's 2,000), the yard's 500 silver and a level 1 mast and helm
+        Assert.Equal(3, Locked(server, () => iron.Amount));
+        Assert.Equal(3, Locked(server, () => timber.Amount));
+        Assert.True(after.Money <= 2500 - 500 - 2 * 150 - 2 * 100, $"silver left {after.Money}");
+        Assert.True(after.Money >= 2500 - 500 - 2 * 150 - 2 * 100 - 2 * 2000, $"silver left {after.Money}: paid the yard for the parts?");
         // nothing left over: the materials went into the ship
         Assert.True(Locked(server, () => ShipRebuildRules.Materials(yard.Rules, server.Context.Data, yard.FindRebuild(1)!, 1)
             .All(m => population.Progress.Count(record, m.Key) == 0)));
+    }
+
+    [ClientInstallFact]
+    public async Task A_trader_bot_with_no_gatherers_about_saves_up_and_pays_the_yards_price()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "trader", server.Context.Settings.World.ShipModel, 12_000, "Athens",
+            ("SKILL_NAVIGATE", 1));
+        population.Advance(TimeSpan.FromMinutes(3), TimeSpan.FromMinutes(1));
+        var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt, record.Money));
+        Assert.Equal(1, after.ShipsRebuilt);
+        Assert.Equal(freighter.Model, after.Model);
+        Assert.True(after.Money <= 12_000 - 500 - 4 * 2000, $"silver left {after.Money}");
     }
 
     [ClientInstallFact]
@@ -270,7 +323,7 @@ public sealed class BotShipRebuildTests
         ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
         lock (server.Context.World.Sync)
         {
-            session.SetMoney(5000);
+            session.SetMoney(12_000); // 500 silver + 2 x 2,000 timber + 2 x 2,000 pig iron + mast and helm at the yard
             session.Character.Fleet = [new OwnedShip { Model = server.Context.Settings.World.ShipModel, Port = "Athens" }];
             session.Character.ActiveShip = 0;
         }
@@ -281,11 +334,14 @@ public sealed class BotShipRebuildTests
             await Task.Delay(500);
             lock (server.Context.World.Sync) rebuilt = session.ActiveShipModel == freighter.Model;
         }
+        // the server rebuilds before the bot reads the answer: give it a moment to count the rebuild
+        for (int i = 0; rebuilt && i < 40 && (runner.Bots[0].Stats?.ShipsRebuilt ?? 0) == 0; i++) await Task.Delay(250);
         stop.Cancel();
         try { await running; } catch (OperationCanceledException) { }
         Say("stats: " + runner.Bots[0].Stats);
         Assert.True(rebuilt, "the bot did not rebuild its ship");
         Assert.True(runner.Bots[0].Stats!.ShipsRebuilt >= 1);
         Assert.True(runner.Bots[0].Stats!.ShipMaterialsBought >= 6, "the bot should have bought timber, pig iron, a mast and a helm");
+        lock (server.Context.World.Sync) Assert.True(session.Money <= 12_000 - 500 - 4 * 2000, $"silver left {session.Money}: the yard's timber and metal cost 2,000 each");
     }
 }

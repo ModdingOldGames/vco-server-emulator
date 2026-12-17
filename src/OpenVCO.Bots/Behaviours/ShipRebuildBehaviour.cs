@@ -16,7 +16,9 @@ namespace OpenVCO.Bots.Behaviours
     /// picks the offer of its class (<see cref="ShipClasses"/>: traders merchant ships, sea fighters battle ships, explorers
     /// adventure ships; Memory[<see cref="ClassKey"/>] when the population chose it), reads the requirement lines
     /// (RebuildShipNeed) and, when only materials are missing and its silver covers them and the fee, buys what the yard sells
-    /// (level 1 timber and metal from the supply list, masts and helms on the item tab) and rebuilds. Anything else missing
+    /// (level 1 timber and metal from the supply list at the smith's BBO price, masts and helms on the item tab) and rebuilds.
+    /// The yard's timber and metal are dear (Pig Iron 2,000 against a 90 base): materials in the bag (gathered, or bought
+    /// from players) count, and until then the bot saves. Anything else missing
     /// (Voyage or the class's ship attribute too low, silver short, materials no yard sells, another port's yard) waits for
     /// the next look: the bot saves, sails and fights on.
     /// </summary>
@@ -157,7 +159,9 @@ namespace OpenVCO.Bots.Behaviours
                     return Finish(c, "waiting: " + text);
                 string name = text.Substring(x + 3, open - x - 3);
                 string key = c.Atlas.ItemKey(name);
-                int price = Math.Max(0, c.Atlas.PriceOf(key)); // unknown: the shelf tells (a yard that does not sell it ends the visit)
+                // what the yard charges (timber and metal at the smith's BBO price, far over the gatherers' auction lots: a
+                // player-like bot that gathered or bought them cheaper has them in the bag already); unknown: the shelf tells
+                int price = Math.Max(0, c.Atlas.ShopPriceOf(key));
                 _shopping.Add((name, key, count - have));
                 cost += (long)price * (count - have);
             }
