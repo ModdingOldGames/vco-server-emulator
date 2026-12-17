@@ -770,8 +770,10 @@ namespace OpenVCO.Formats.Navigation
 
         private static (PathGrid, float, float, float, float)? LoadPath(ResourceLocator locator, int sceneId)
         {
-            string? file = locator.Find("PATH/" + sceneId + ".path");
-            string? map = locator.Find("ini/window/map/" + sceneId + ".ini");
+            // a stand-in tavern / church walks on its template's grid, framed by the template's map
+            int files = locator.Find("PATH/" + sceneId + ".path") == null ? Scenes.SceneStandIns.FilesOf(sceneId) : sceneId;
+            string? file = locator.Find("PATH/" + files + ".path");
+            string? map = locator.Find("ini/window/map/" + files + ".ini");
             if (file == null || map == null) return null;
             try
             {

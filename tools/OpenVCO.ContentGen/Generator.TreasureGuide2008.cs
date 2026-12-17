@@ -289,11 +289,11 @@ public sealed partial class Generator
             OptTreasureHunter, "Put together treasure map pieces", $"{GuideCite(23)}: 'Go to Barcelona treasure hunter NPC, he will put together these map pieces'");
         foreach ((int scene, string key, (float X, float Z)? at, int line, string extra) in new (int, string, (float, float)?, int, string)[]
         {
-            (1012001, "IDName00005333", null, 72, "0.70 Seville tavern map2 mark (22.9, -24.9); the tavern is no scene here: beside the tavern keeper"),
+            (1012004, "IDName00005333", (22.9f, -24.9f), 72, "position: 0.70 Seville tavern map2 mark (22.9, -24.9) [high]; the tavern is a stand-in scene on the Genoa Tavern room (SceneStandIns) [our addition]"),
             (1001001, "IDName00005224", (-26.82f, 98.90f), 73, "position: 0.70 Oslo map mark (-26.82, 98.90), the guide's (-27.7, 98.8) [high]"),
-            (1041002, "IDName00005493", null, 74, "0.70 Cape Town tavern map2 mark (-40.3, -0.7); the tavern is no scene here: beside the tavern keeper"),
+            (1041004, "IDName00005493", (-40.3f, -0.7f), 74, "position: 0.70 Cape Town tavern map2 mark (-40.3, -0.7) [high]; the tavern is a stand-in scene on the Crete Tavern room (SceneStandIns) [our addition]"),
             (1058004, "IDName00005581", (28.5f, 0.0f), 75, "position: 0.70 Beijing tavern map2 mark (28.5, 0.0) [high]"),
-            (1024001, "IDName00005389", null, 71, "the guide's 'Palma (Athens tavern)' read as Pamafes of the 0.70 Athens tavern map2 [low]; the tavern is no scene here: beside the tavern keeper"),
+            (1024004, "IDName00005389", (24.12f, -2.65f), 71, "the guide's 'Palma (Athens tavern)' read as Pamafes of the 0.70 Athens tavern map2 [low]; position: map2/1024004.ini (24.12, -2.65) [high]; BBO live survey 2026-12-15 found Pamafes in the Athens Tavern with 'Authenticate treasure map'"),
         })
         {
             int id = TreasureNpc(scene, key, at, "treasure-map-authenticator",

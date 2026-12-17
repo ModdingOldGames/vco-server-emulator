@@ -202,7 +202,9 @@ public sealed partial class Generator
         if (giverSpot is { } spot) sceneId = spot.Scene;
         if (!_scenes.TryGetValue(sceneId, out SceneInfo? scene)) return 0;
         string wanted = Norm(name);
-        var existing = AllNpcs().Where(n => n.Scene == sceneId && Norm(n.Name) == wanted).OrderBy(n => n.Id).Select(n => n.Id).FirstOrDefault();
+        // the charts' "Tavern Boss" is the scene's Tavern Keeper (one NPC behind the counter, not two)
+        var existing = AllNpcs().Where(n => n.Scene == sceneId && (Norm(n.Name) == wanted || wanted == "tavern boss" && Norm(n.Name) == "tavern keeper"))
+            .OrderBy(n => n.Id).Select(n => n.Id).FirstOrDefault();
         if (existing != 0)
         {
             NpcOut? made = _npcs.FirstOrDefault(n => n.Id == existing);

@@ -96,6 +96,22 @@ public static class SceneLinks
         }
     }
 
+    /// <summary>
+    /// A hand-made door into a stand-in room (OpenVCO.Formats.Scenes.SceneStandIns: the Athens Tavern is the Genoa room, our
+    /// addition) whose generated set has no such room (generated-121 of the beta 1.21 client, or a set made before the
+    /// stand-ins) stays closed with a message: without the room's way out the player would be stuck inside.
+    /// </summary>
+    private static void CloseUnbuiltStandIns(SceneLinkData data)
+    {
+        foreach (SceneLink link in data.Links)
+        {
+            if (!OpenVCO.Formats.Scenes.SceneStandIns.IsStandIn(link.TargetScene) || link.Sail) continue;
+            if (data.Links.Any(other => other.Scene == link.TargetScene && other.TargetScene > 0)) continue;
+            link.Message = $"The {(string.IsNullOrWhiteSpace(link.Name) ? "door" : link.Name.ToLowerInvariant())} is closed.";
+            link.TargetScene = 0;
+        }
+    }
+
     public static SceneLinkData Load(EmulatorSettings settings)
     {
         lock (Gate)
@@ -116,6 +132,7 @@ public static class SceneLinks
             _data.Links = _data.Links.Where(link => link.Id > 0 && link.Scene > 0).DistinctBy(link => link.Id).ToList();
             int hand = _data.Links.Count;
             int generated = GeneratedContent.MergeLinks(settings, _data);
+            CloseUnbuiltStandIns(_data);
             CorrectLandExits(_data);
             Log.Info("SceneLinks", $"{_data.Links.Count} scene link(s) loaded ({hand} hand-made, {generated} generated)");
             return _data;

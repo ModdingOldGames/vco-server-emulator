@@ -101,7 +101,9 @@ namespace OpenVCO.Formats
             return null;
         }
 
-        public string? FindScene(int sceneId) => Find("ini/scenes/" + sceneId + ".ini");
+        /// <summary>The scene ini; a stand-in tavern or church without its own (Scenes.SceneStandIns) gets its template's.</summary>
+        public string? FindScene(int sceneId) => Find("ini/scenes/" + sceneId + ".ini")
+            ?? (Scenes.SceneStandIns.IsStandIn(sceneId) ? Find("ini/scenes/" + Scenes.SceneStandIns.FilesOf(sceneId) + ".ini") : null);
 
         /// <summary>
         /// Resolves a scene model. Most live at MODELPATH/FILENAME.GM; time-of-day variants (light, sound1, night,
