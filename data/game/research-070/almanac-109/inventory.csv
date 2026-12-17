@@ -1,0 +1,69 @@
+file,edition,file_date,declared_rows,parsed_rows,fields,language,content,csv
+Abenteuerbundquests.data,1.09,2009-03-18,181,181,9,en,"Adventure Alliance quests: city, requirement, silver, reward, reputation, task",quests_adventure.csv
+Abilityquest.data,1.09,2009-03-18,113,113,7,en,"skill (ability) quests: city, NPC, requirement, reward, description",quests_ability.csv
+Alchemie.data,1.09,2009-03-18,28,28,10,en,"alchemy recipes: level, craft EXP, materials, effect, recipe source",alchemy.csv
+AllgemeinQuests.data,1.09,2009-03-18,81,81,10,en,"general/story quests: city, starting NPC, EXP, reputation, silver, title, route",quests_general.csv
+Angelliste.data,1.09,2008-10-24,7,7,,de,"fishing rod recipes (German): fishing level, snails and materials",fishing_rods.csv
+Anstrichfarben.data,1.09,2009-01-02,7,7,2,en,dyes and paint: cities,dyes.csv
+CityItems.data,1.09,2009-02-01,99,99,6,en,"guild city shop articles: commerce requirement, amount, price, guild rank, cities",city_items.csv
+Colonyindex.data,1.09,2008-12-22,10,10,14,en,colony index materials per level,colony_index.csv
+Colonyupgrade.data,1.09,2008-12-12,10,10,13,en,"colony upgrade per level: time, indexes, guild funds, gems, timber, metal",colony_upgrade.csv
+Database.data,1.09,2009-03-18,1,,,-,Almanac internal: which file the guild editor writes,
+Entdeckungen.data,1.09,2009-01-31,1101,1101,6,en,"discoveries: nearest port, name, type, level, X/Y",discoveries.csv
+Enterhaken.data,1.09,2009-01-02,55,55,9,en+de,"grappling hooks: level, supplier, price, durability, distance, requirement, smoke time",hooks.csv
+ErzHolz.data,1.09,2009-01-02,24,24,5,en,"ores and timber: level, cities by yield (lowest, medium, highest)",ores_timber.csv
+Exp.data,1.09,2008-11-12,120,119,,en,skill EXP per level (1-120) with stunt points and unlocked sub-skills,skill_exp.csv
+Exp2.data,1.09,2008-07-25,18,99,,-,"second EXP table (100 levels: 12n+6 per level, cumulative)",exp2.csv
+Fische.data,1.09,2009-01-02,22,22,3,en,"fish: level, where to fish",fish.csv
+Formen.data,1.09,2009-01-02,22,22,,en,"moulds and clothing patterns: seller, price",moulds.csv
+Galionsfiguren.data,1.09,2009-01-02,55,55,29,en,"figureheads: level, bonuses (hull, sail, load, sailors, cannon, fire/smoke/storm resistance), materials, drawing source, craft EXP",figureheads.csv
+Gegner.data,1.09,2009-01-26,146,146,14,en,"land monsters: kind, place, level, kill EXP, drops, attack/defence/accuracy/dodge, map X/Y, authentication object",monsters.csv
+Gilden.data,1.09,2009-03-18,110,110,,en,"player guilds of 2009 (player names: not copied, counted only)",
+Guides.data,1.09,2009-03-18,4,4,12,en,"long player guides (headline, category, source only; text not copied)",guides.csv
+Gutachter.data,1.09,2009-01-02,35,35,2,en,treasure/discovery appraisers (identifiers) per city with where they stand,appraisers.csv
+Handelsquests.data,1.09,2009-03-18,165,165,28,en,"Merchant Guild quests: city, eloquence requirement, EXP, silver, reputation, reward, goods",quests_merchant.csv
+Handwerksquests.data,1.09,2009-03-18,173,173,18,en,"Labour (craft) Guild quests: city, requirement, silver, reputation, reward, title, materials",quests_labour.csv
+Haustiere.data,1.09,2009-01-04,32,32,7,en,"tameable animals: place, tame food, use distance, catch time, catch chance, item-mall price",pets.csv
+Herrscher.data,1.09,2009-01-02,56,56,4,en,city rulers by kingdom with map coordinates,rulers.csv
+Hochseebosse.data,1.09,2009-01-02,9,9,7,en,"high-sea bosses: route, look, spawn time, reinforcements, reward, requirement",high_sea_bosses.csv
+Hochseefischerei.data,1.09,2008-07-11,13,13,,-,deep-sea fishing shoals: level and world map X/Y,deep_sea_fishing.csv
+Items.data,1.09,2009-01-02,87,87,6,en+de,"tools and shop articles: level, cities, silver, type, requirement",tools.csv
+Jagdobjekte.data,1.09,2009-01-02,10,10,4,en,"hunting materials: level, dropped by, cities",hunting_items.csv
+Kalt-ParaBretter.data,1.09,2009-01-02,14,14,2,en,cold ingot / paradise board compounds: materials,ingots.csv
+Kanonen.data,1.09,2009-01-26,24,24,15,en,"crafted cannons: level, attack, range, angle, load time, materials, drawing source, craft EXP",cannons.csv
+Kolonieanforderungen.data,1.09,2009-01-02,117,117,5,en,"what a colony level unlocks: character article, colony level, NPC, points, technology",colony_requirements.csv
+Kolonien.data,1.09,2009-03-18,33,33,7,en,"colonies: Almanac map X/Y, game X/Y, colony goods, region",colonies.csv
+Kriegsbundquests.data,1.09,2009-01-26,122,122,9,en,"Ares (war) Alliance quests: city, land/sea requirement, reward, reputation, silver, special reward, task",quests_ares.csv
+MimInstall.data,1.05,2008-08-15,36,,,-,Almanac installer state,
+NamedPiraten.data,1.09,2008-07-10,2,2,,de,"two named pirates (older copy of Piratenbosse rows, German drops)",named_pirates.csv
+Personen.data,1.09,2009-01-02,491,491,2,en,NPC names with their city (and city part),npcs.csv
+Pflanzen.data,1.09,2009-01-02,30,30,4,en,"plants: level, type, use",plants.csv
+Pimpsteine.data,1.09,2009-01-02,50,50,3,en,"refining gems: effect, supplier or item-mall price",gems.csv
+Piratenbosse.data,1.09,2009-01-02,20,20,18,en,"named pirate bosses at sea: X/Y, HP, attack/defence/accuracy/dodge, hull/sail/sailors, drops, respawn, world map X/Y",pirate_bosses.csv
+Rammsporn.data,1.09,2009-01-02,13,13,7,en,"rams: supplier, level, price, force, durability, requirement",rams.csv
+Refining.data,1.09,2009-01-02,24,24,16,en,"purified (refined) weapons: base, treasures, silver, NPC, requirement, stats",refining.csv
+Schaetze.data,1.09,2009-03-18,92,90,5,en,"art treasures: level, silver, reputation, where found",treasures.csv
+Schatzfundorte.data,1.09,2008-11-15,1,1,,en,one treasure dig spot with coordinates,treasure_spots.csv
+Schatzsachen.data,1.09,2009-03-18,60,60,5,en,"treasure equipment/articles: level, requirement, use, where found",treasure_items.csv
+Schiffspanzer.data,1.09,2009-01-02,38,38,27,en,"ship armour: level, requirement, durability, damage reductions, materials, drawing source, craft EXP",ship_armour.csv
+Schiffumbau.data,1.09,2009-01-02,36,36,16,en,"ship rebuild: where, price, requirements, materials, cannons/hull/sail/load",ship_rebuild.csv
+Schmied.data,1.09,2009-03-18,128,128,25,en+de,"blacksmith weapons: type, level, foundry level, requirement, attack, accuracy, HP, SP, specials, drawing source, prices, materials, craft EXP",weapons.csv
+Schmuck.data,1.09,2009-03-18,182,182,13,en+de,"jewellery: level, drop source, type, attack/defence/dodge/accuracy/HP/SP, special, durability, requirement",jewellery.csv
+Schnecken.data,1.09,2009-01-02,35,35,4,en,"snails/shells: level, found on land, found fishing",snails.csv
+Schneider.data,1.09,2009-03-18,192,192,25,en+de,"tailor outfits and hats: level, sewing level, requirement, defence, dodge, HP, SP, specials, where, prices, materials, craft EXP",outfits.csv
+Shorttips.data,1.09,2009-03-18,29,29,2,en,short game tips (mechanics),tips.csv
+Skizzen.data,1.09,2008-05-14,0,,,-,empty,
+SkizzenKleidung.data,1.09,2009-01-02,32,32,5,en,"outfit drawings: skill requirement, name, level, city, price",drawings_outfits.csv
+SkizzenWaffen.data,1.09,2009-01-02,40,40,5,en,"weapon drawings: skill requirement, name, level, city, price",drawings_weapons.csv
+Spezialfaehigkeiten.data,1.09,2009-01-03,17,17,9,en,special (production) skills: four stunts each with descriptions,special_skills.csv
+Spezialquests.data,1.09,2009-03-18,56,53,7,en,"special quests: city, NPC, requirement, reward, description",quests_special.csv
+Staedte.data,1.09,2009-02-03,61,61,19,en,"cities: kingdom, 6 trade goods, plants, mobs, specials, world map X/Y, identifier, services, fishing, planting area",cities.csv
+Staedtekarten.data,1.09,2009-01-02,121,121,,en,map names with an index (the Almanac's map picture group),city_maps.csv
+Tamefood.data,1.09,2009-01-02,26,26,6,en,"tame food per animal: distance, catch time, chance, item-mall price",tame_food.csv
+Titel.data,1.09,2009-01-02,13,13,8,en,"noble titles per nationality: reputation, amity, silver",titles.csv
+TitelFertigkeiten.data,1.09,2009-01-02,17,17,6,en,skill titles at levels 11/31/51/71/91,skill_titles.csv
+Updatevco.data,1.09,2008-12-26,105,,,-,Almanac updater state (version 1.05 -> 1.09),
+Updatevorschau.data,1.05,2008-09-23,6,,,de,Almanac update preview text,
+Version.data,1.09,2009-03-18,Version 1.09,,,-,Almanac version: 'Version 1.09',
+Waren.data,1.09,2009-03-18,143,143,4,en,"trade goods: level, weight, kind",goods.csv
+BossCalculator.xls,1.05/1.09 (same file),2008-10-10,,5,,en+de,"pirate-boss spawn calculator: weekly first spawn and the cycle of 5 bosses, plus boss guides (by Melquito, Flauschi, GameSpy; text not copied)",boss_respawn.csv

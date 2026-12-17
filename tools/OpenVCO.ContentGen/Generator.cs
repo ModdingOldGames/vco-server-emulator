@@ -107,6 +107,7 @@ public sealed partial class Generator
             AddDiscoveryIdentifiers();
             ApplyDiscoveryDirectory();
             ApplyGatheringDistricts();
+            ApplyAlmanac109();
             PlaceQuestNpcsAtWorldPins070();
             // Append the port officials after quest NPCs to preserve their assigned ids.
             AddPracticeFields070();
