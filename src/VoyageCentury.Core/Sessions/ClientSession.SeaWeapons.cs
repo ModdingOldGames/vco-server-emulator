@@ -32,7 +32,7 @@ public sealed partial class ClientSession
     /// level x 10, "abnormality ratio +10 %..+50 %"), stacks = the passive level (Minor .. Severe), at least one.
     /// </summary>
     public int AccidentChance(AmmunitionDefinition ammunition)
-        => ammunition.Accidents.Count == 0 ? 0 : Math.Clamp(ammunition.AccidentPercent + (int)RouteValue(ammunition.AccidentStunt), 0, 100);
+        => ammunition.Accidents.Count == 0 ? 0 : Math.Clamp(ammunition.AccidentPercent + (int)RouteValue(ammunition.AccidentStunt) + Math.Max(0, BuffEffect(AccidentStat)), 0, 100);
 
     public int AccidentStacks(AmmunitionDefinition ammunition) => Math.Max(1, WorkStuntLevel(ammunition.AccidentStunt));
 
@@ -184,9 +184,7 @@ public sealed partial class ClientSession
     /// <summary>Mine damage this ship takes: Waterproof Cabin -N %, Iron Wall -15 % a stunt level while it runs.</summary>
     public int MineTaken(int damage)
     {
-        double percent = 100 - RouteValue("WORK_USKILL_SMC");
-        if (WorkStuntCatalog.Find("WORK_USKILL_TB") is { } wall && wall.Buff.Length > 0 && HasBuff(wall.Buff))
-            percent -= IronWallPercentPerLevel * Math.Max(1, WorkStuntLevel("WORK_USKILL_TB"));
+        double percent = 100 - RouteValue("WORK_USKILL_SMC") - IronWallPercentPerLevel * IronWallLevel;
         return Math.Max(0, (int)Math.Round(damage * Math.Max(0, percent) / 100.0));
     }
 

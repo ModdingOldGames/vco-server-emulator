@@ -602,6 +602,8 @@ public sealed partial class ClientSession
                     return false;
                 }
                 StartSeaStance(SeaStancePursuit, 10 + 2 * level);
+                // "Select the target you want to chase, and then your ship will chase it automatically" (0.70 US_CHASE)
+                StartPursuitChase();
                 return true;
             case "US_SPEEDUP":
                 int sailLimit = FullSpeedSailLimit(Sea.Data.Rules.FullSpeedSailPercent);
@@ -718,7 +720,7 @@ public sealed partial class ClientSession
 
     private bool CombatRepair(int level)
     {
-        if (ShipHull >= ShipHullMax)
+        if (ShipHull >= ShipHullMax && ShipSail >= FleetSailMax)
         {
             SystemMessage("Your ship needs no repair.");
             return false;
@@ -728,13 +730,15 @@ public sealed partial class ClientSession
         {
             Sea.Later(2 * tick, () =>
             {
-                if (!InWorld || !AtSea || Scene != scene || SeaSunk || ShipHull >= ShipHullMax) return;
+                if (!InWorld || !AtSea || Scene != scene || SeaSunk) return;
                 int before = ShipHull;
-                SetShipHull(ShipHull + Math.Max(1, ShipHullMax * level * CombatRepairPermillePerLevel / 1000));
+                if (ShipHull < ShipHullMax) SetShipHull(ShipHull + Math.Max(1, ShipHullMax * level * CombatRepairPermillePerLevel / 1000));
                 if (ShipHull > before) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{ShipHull - before}", HealColour), "(combat repair)");
+                // hull and sail (research 2005-07 sec3_stunts "Allows hull/sail repair offshore while moving" [high]; same rate [estimate])
+                if (ShipSail < FleetSailMax) SetShipSail(Math.Min(FleetSailMax, ShipSail + Math.Max(1, FleetSailMax * level * CombatRepairPermillePerLevel / 1000)));
             });
         }
-        SystemMessage("Your carpenters repair the hull under way.");
+        SystemMessage("Your carpenters repair the hull under way and mend the sails.");
         return true;
     }
 

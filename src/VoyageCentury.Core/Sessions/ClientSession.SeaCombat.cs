@@ -482,8 +482,9 @@ public sealed partial class ClientSession
         int balls = Math.Min(cannons, stock);
         int chance = CombatRules.CannonHitPercent(CannonAccuracy(rules), 0);
         int hits = CombatRules.SeaHits(balls, chance);
+        // Reserving Cannon Hit spends itself on this broadside (ClientSession.SeaRouteStunts.cs)
         VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, definition.ArmourHull, definition.ArmourSail,
-            SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100);
+            (SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100) * SpendReservedVolley() / 100);
 
         int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000 * Math.Max(25, 100 + BuffEffect("CannonReloadPercent")) / 100);
         _seaReadyAt[side] = now + reload;
