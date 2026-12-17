@@ -25,6 +25,7 @@ public sealed class SceneFiles
         foreach (string file in Directory.EnumerateFiles(folder, "*.ini"))
         {
             if (!int.TryParse(Path.GetFileNameWithoutExtension(file), out int scene)) continue;
+            SceneCount++;
             string header = File.ReadAllText(file, Encoding.Latin1).ToUpperInvariant().Split('[')[0];
             var words = header.Split('\n').Select(line => line.Trim()).ToHashSet();
             if (words.Contains("SEA") && !words.Contains("CITY")) _seaScenes.Add(scene);
@@ -34,6 +35,12 @@ public sealed class SceneFiles
     }
 
     public int SeaSceneCount => _seaScenes.Count;
+
+    /// <summary>Scene INIs found in the client install (resource/ini/scenes). 0 means the client path is wrong: then no
+    /// scene "exists", every quest looks uncompletable and the world has no scene travel.</summary>
+    public int SceneCount { get; }
+
+    public string ResourcePath => _resourcePath;
 
     public bool Exists(int scene) => File.Exists(IniPath(scene));
 

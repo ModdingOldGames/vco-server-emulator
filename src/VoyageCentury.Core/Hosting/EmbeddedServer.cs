@@ -28,6 +28,12 @@ public sealed class EmbeddedServerOptions
     /// the synchronous start.
     /// </summary>
     public bool PopulationInBackground { get; set; }
+
+    /// <summary>
+    /// Refuse to start when the client install gives no scene files (a wrong ClientPath / VCO_CLIENT_PATH): such a world has
+    /// no scene travel and no quest could be checked. On by default; a host that knowingly runs without the client turns it off.
+    /// </summary>
+    public bool RequireClientScenes { get; set; } = true;
 }
 
 /// <summary>
@@ -142,6 +148,13 @@ public sealed class EmbeddedServer : IAsyncDisposable
             Log.Warn(Tag, $"Client files not found at {settings.ResourcePath}: scene travel and emotes are limited. Set ClientPath in config\\emulator.json.");
 
         GameData data = GameData.Load(settings);
+        if (data.Scenes.SceneCount == 0 && options.RequireClientScenes)
+        {
+            string message = $"No scene files were found under {Path.Combine(settings.ResourcePath, "ini", "scenes")}. " +
+                             "The client path is wrong: set ClientPath in config\\emulator.json (or --client-path) to the 0.70 \"voyage\" folder.";
+            Log.Error(Tag, message);
+            throw new InvalidOperationException(message);
+        }
         var accounts = new AccountRepository(new JsonAccountBackend(
             settings.Resolve(settings.AccountsFile),
             settings.Resolve(settings.LegacyCharactersFile)));
