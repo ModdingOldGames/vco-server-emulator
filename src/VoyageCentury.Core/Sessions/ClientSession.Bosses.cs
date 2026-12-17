@@ -118,7 +118,7 @@ public sealed partial class ClientSession
         _reviveDeadline = help ? Environment.TickCount64 + 20000 : 0;
         string defeat = byPlayer ? $"You were killed by {opponent}." : $"You were knocked out by {opponent}.";
         SystemMessage(defeat + (help ? " A teammate has 20 seconds to revive you." : "")
-            + " Click Teleport Back beside the minimap to return to your last port.");
+            + " Click Return to Homeland beside the minimap to go back to your last port.");
         Log.Info(Tag, $"{Name} fell to {opponent}");
         Save();
         // Headless bots have no HUD. A player always chooses when to leave.
