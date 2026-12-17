@@ -244,6 +244,92 @@ public sealed class Soldier96SeaTests
     }
 
     [ClientInstallFact]
+    public async Task AUTOFIRE_the_toggle_needs_no_selection_and_fires_each_battery_at_an_enemy_in_its_own_arc()
+    {
+        using GameClient captain = await JoinAsync("s96autofire");
+        captain.Say("/exp SKILL_HAND 6000000");
+        await Pump(captain, 600);
+        await GoAsync(captain, 1024003, ship: true);
+        // the sea bar carries Auto fire and Pick Up by default
+        Assert.True(OnServer(_ => Session("S96autofire").ShownShortcuts.Values.Any(e => e.Kind == ClientSession.CommandShortcutKind && e.Name == ClientSession.AutoCannonFunction)),
+            "Auto fire is not on the sea bar");
+        Assert.True(OnServer(_ => Session("S96autofire").ShownShortcuts.Values.Any(e => e.Kind == ClientSession.CommandShortcutKind && e.Name == ClientSession.PickUpFunction)),
+            "Pick Up is not on the sea bar");
+
+        captain.Command("AutoCannon 1");
+        Assert.True(await ScriptAsync(captain, "SeaToggles 1 0"), "the client does not see the toggle on");
+        // no "select an object first": it switches on at once (the "Open automatically fire" prompt goes to the screen centre)
+        Assert.True(OnServer(_ => Session("S96autofire").AutoBattery), "the toggle asked for a selection");
+
+        // one enemy on each beam, both hunting the captain: each battery fires at its own ship
+        MethodInfo bearing = typeof(ClientSession).GetMethod("RelativeBearing", BindingFlags.NonPublic | BindingFlags.Static)!;
+        List<SeaNpcState> enemies = OnServer(context =>
+        {
+            ClientSession s = Session("S96autofire");
+            SeaWorld sea = SeaWorld.Of(context);
+            (float x, float z) = s.Mover!.Now();
+            int heading = s.Mover.HeadingNow();
+            float Best(double want) => Enumerable.Range(0, 360).Select(d => (float)(d * Math.PI / 180))
+                .OrderBy(a => Math.Abs((double)bearing.Invoke(null, [heading, MathF.Sin(a), MathF.Cos(a)])! - want)).First();
+            var list = new List<SeaNpcState>();
+            int id = 991_000;
+            foreach (double want in new[] { -900.0, 900.0 })
+            {
+                float a = Best(want);
+                SeaNpcDefinition d = SeaContent.Pirate(sea.Combat, id++, s.Scene, "Test", 1, "Raiding", x + MathF.Sin(a) * 25f, z + MathF.Cos(a) * 25f);
+                d.Ai = "";
+                d.RespawnSeconds = 0;
+                d.Boards = false;
+                d.FleePercent = 0;
+                SeaNpcState ship = sea.Spawn(d);
+                ship.Target = s;
+                list.Add(ship);
+            }
+            return list;
+        });
+        try
+        {
+            int[] before = enemies.Select(e => e.Hull).ToArray();
+            OnServer(_ => { Session("S96autofire").TickAutoBatteries(); return 0; });
+            int[] after = enemies.Select(e => e.Hull).ToArray();
+            _output.WriteLine($"hulls {string.Join(",", before)} -> {string.Join(",", after)}");
+            long[] ready = OnServer(_ => (long[])typeof(ClientSession).GetField("_seaReadyAt", Hidden)!.GetValue(Session("S96autofire"))!);
+            Assert.All(ready, r => Assert.True(r > SeaWorld.Now, "a battery did not fire (no reload started)"));
+        }
+        finally
+        {
+            OnServer(context => { foreach (SeaNpcState e in enemies) SeaWorld.Of(context).Despawn(e.Definition.Id); return 0; });
+        }
+
+        captain.Command("AutoCannon 0");
+        Assert.True(await ScriptAsync(captain, "SeaToggles 0 0"), "the toggle did not switch off");
+        Assert.False(OnServer(_ => Session("S96autofire").AutoBattery));
+    }
+
+    [ClientInstallFact]
+    public async Task PICKUP_the_toggle_fishes_out_the_salvage_crates_by_itself()
+    {
+        using GameClient captain = await JoinAsync("s96autopick");
+        await GoAsync(captain, 1000001, ship: true);
+        const string piece = "IDName00004590";
+        List<int> crates = OnServer(_ =>
+        {
+            ClientSession s = Session("S96autopick");
+            SeaWorld sea = SeaWorld.Of(_);
+            OpenSeaBattle salvage = sea.OpenSeaBattleFor(s, salvage: true);
+            Assert.True(sea.EnterOpenSeaBattle(s, salvage));
+            return Enumerable.Range(0, 3).Select(i => sea.SpawnSalvageCrate(salvage, piece, i, 3).Definition.Id).ToList();
+        });
+        int host = OnServer(_ => SeaWorld.Of(_).OpenSeaHost);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.SceneId == host, Wait), "not in the salvage scene");
+        int before = OnServer(_ => Owned(Session("S96autopick"), piece));
+        captain.Command("PickUp");
+        Assert.True(await ScriptAsync(captain, "SeaToggles 0 1"), "Pick Up is not a toggle");
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.SceneId == 1000001, TimeSpan.FromSeconds(90)), "the crates were not all fished out");
+        Assert.Equal(before + 3, OnServer(_ => Owned(Session("S96autopick"), piece)));
+    }
+
+    [ClientInstallFact]
     public void WORLD01_the_world_map_has_no_passages_to_the_newbie_birthplace_or_practice_seas()
     {
         List<SceneLink> wrong = SceneLinks.Load(_fixture.Server!.Settings).Links

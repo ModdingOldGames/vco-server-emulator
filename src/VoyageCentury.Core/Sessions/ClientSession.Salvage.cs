@@ -84,6 +84,7 @@ public sealed partial class ClientSession
     /// <summary>Once a second: a ship bound for a crate fishes it out once alongside; a new order cancels.</summary>
     private void TickSalvage()
     {
+        TickAutoPickUp();
         if (_crateBound == 0) return;
         SeaNpcState? crate = Sea.Find(_crateBound, Scene, Copy);
         if (_crateBoundSerial != _linkSerial || crate == null || crate.Dead || crate.Gone || Mover == null || SeaSunk)

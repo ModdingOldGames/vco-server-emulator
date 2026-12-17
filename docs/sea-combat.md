@@ -274,6 +274,31 @@ offing"). [server: 0.70's own choice of battle scene is not in the client files;
 when that ends or the scene changes (`ClientSession.BattleMusic`). The client plays the scene ini's SOUNDATTACK track
 (world maps 1040_1, most offshore scenes 1024_1, others 1012_1, 1900001 1042_1) while it is on, SOUNDPEACE otherwise.
 
+
+## 4b4. Sea toggles on the shortcut bar: Auto fire and Pick Up (`ClientSession.SeaToggles.cs`)
+
+Both are 0.70 Command window functions (resource/ini/window/fun.ini), so their icons and names are the 0.70 ones, loaded
+from the user's client at runtime; no BBO asset is used.
+
+- **Auto fire** = fun21 `AutoCannon`, Sea only, two icons: `interface\function\AutoCannon.tga` (off) and
+  `AutoCannonClose.tga` (on), tooltips Suspend `AutoCannon` / `AutoCannonClose`. "AutoCannon 1|0" (or bare "AutoCannon",
+  which flips it) switches it; no selection is needed any more. While on, every combat tick each battery fires by itself when
+  it is reloaded and an enemy ship is inside that side's arc and range with clear water between: the port guns may fire at one
+  ship and the starboard guns at another. Enemies are the ship the captain attacked, ships hunting him, and his encounter's
+  ships; peaceful traffic and drifters are never chosen. The selected target, if any, is fired on first. Ashore the toggle
+  switches itself off. The auto battle script's client auto fire (`WorldController.SetAutoFire`) still works as before and
+  goes through the same per-side reload clock, so a battery never fires twice; turning the toggle off stops both.
+  [server: how the 0.70 server chose targets is not in the client files]
+- **Pick Up** = fun18 `PickUp` (name `Other_00000957`, `interface\function\collect.tga`, "retrieves the lost Characters or
+  the Articles surrounding the Ships"). Made a toggle [OpenVCO]: while on, the ship sails to the nearest floating
+  "Goods in Wreck" crate of a salvage scene (4a WRECK-01) and fishes it out, crate after crate; switching it on also fishes out
+  every crate within reach. 0.70 has one icon only, so the "on" state is drawn tinted green. Sunk enemy ships still put their
+  spoils straight into the bag / hold (nothing floats), and the land "Auto loot" option is not touched.
+- The server tells the client the state with the script `SeaToggles <autofire> <pickup>` (0/1) for the bar and Command window
+  icons.
+- **Default placement:** both go on the sea shortcut bar once per character (`CharacterRecord.SeaTogglesOnBar`): F11 / F12 of
+  page 1, or the first free cell. A player who removes them keeps them removed.
+
 ## 4c. Sea battlefields (`SeaWorld.Battlefields.cs`, seacombat.json `Battlefields`, `BattlefieldRules`)
 
 Research and evidence: docs/research-battlefields-070.md (section 7 has the 2026-12-13 update). The design is BBO-style:
