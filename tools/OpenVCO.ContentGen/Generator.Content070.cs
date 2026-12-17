@@ -28,7 +28,8 @@ public sealed partial class Generator
     /// Taskmaster Rowan, Lens's eye from the lizard cave's Lizard man Lens, Cliff Valley Guardian hearts on 3F, Dante on
     /// 4F) [medium]; the swamp crocodiles and the Tyrannosaurus are the ebook's "Hurricane Island" monsters [high]. Maya:
     /// ebooktask [EB040706] monster list and the fan floor bosses (Evil Mage 1F, Clan Leader 2F, Mayan King 3F) [high];
-    /// the Pontifex in Grave City [medium]. Models: the unnamed 0.70 creature models by size and id family [low]. Levels
+    /// the Pontifex in Grave City [medium]. Models: the 0.70 creature models whose icon shows the species (lizards, lions, vultures, raptors, horned dinosaurs, gorillas,
+    /// hounds; Maya snakes, spiders, puma, mammoth = the elephant) [medium], the rest by size and id family [low]. Levels
     /// within the instance band (Hurricane 91-120 research sec1, Maya 120), counts and stats [server].
     /// </summary>
     private static readonly (int Scene, string Where, Spawn070[] Spawns)[] Populations070 =
@@ -47,17 +48,17 @@ public sealed partial class Generator
         }),
         (1601021, "Hurricane 2F lizard cave", new Spawn070[]
         {
-            new("IDNAME_FightNpc04031", 3324076, 95, 5), new("IDNAME_FightNpc04032", 3324077, 96, 5), new("IDNAME_FightNpc04033", 3324078, 96, 4),
-            new("IDNAME_FightNpc04034", 3324079, 97, 4), new("IDNAME_FightNpc04035", 3324080, 98, 4), new("IDNAME_FightNpc04036", 3324081, 99, 1, 1),
-            new("IDNAME_FightNpc04039", 3324082, 100, 1, 2, "hurricane-2f"),
+            new("IDNAME_FightNpc04031", 3205155, 95, 5), new("IDNAME_FightNpc04032", 3205157, 96, 5), new("IDNAME_FightNpc04033", 3205158, 96, 4),
+            new("IDNAME_FightNpc04034", 3324090, 97, 4), new("IDNAME_FightNpc04035", 3322401, 98, 4), new("IDNAME_FightNpc04036", 3205156, 99, 1, 1),
+            new("IDNAME_FightNpc04039", 3324091, 100, 1, 2, "hurricane-2f"),
         }),
         (1601022, "Hurricane 3F Cliff valley", new Spawn070[]
         {
-            new("IDNAME_FightNpc04051", 3324096, 100, 4), new("IDNAME_FightNpc04052", 3324097, 100, 4), new("IDNAME_FightNpc04058", 3324091, 101, 4),
-            new("IDNAME_FightNpc04060", 3324070, 101, 4), new("IDNAME_FightNpc04062", 3324093, 102, 3), new("IDNAME_FightNpc04059", 3324100, 102, 2),
+            new("IDNAME_FightNpc04051", 3324080, 100, 4), new("IDNAME_FightNpc04052", 3324081, 100, 4), new("IDNAME_FightNpc04058", 3324088, 101, 4),
+            new("IDNAME_FightNpc04060", 3324094, 101, 4), new("IDNAME_FightNpc04062", 3324097, 102, 3), new("IDNAME_FightNpc04059", 3324089, 102, 2),
             new("IDNAME_FightNpc04073", 3324045, 102, 4), new("IDNAME_FightNpc04074", 3324046, 102, 3), new("IDNAME_FightNpc04075", 3324024, 103, 3),
             new("IDNAME_FightNpc04054", 3324067, 103, 6, 0, "hurricane-guardian"),
-            new("IDNAME_FightNpc04053", 3324098, 104, 1, 1), new("IDNAME_FightNpc04071", 3324101, 104, 1, 1), new("IDNAME_FightNpc04072", 3324116, 105, 1, 1),
+            new("IDNAME_FightNpc04053", 3324082, 104, 1, 1), new("IDNAME_FightNpc04071", 3205122, 104, 1, 1), new("IDNAME_FightNpc04072", 3324100, 105, 1, 1),
             new("IDNAME_FightNpc04070", 3324095, 105, 1, 1), new("IDNAME_FightNpc04076", 3324047, 105, 1, 2, "hurricane-3f"),
         }),
         (1601023, "Hurricane 4F Ancient grave", new Spawn070[]
@@ -69,7 +70,7 @@ public sealed partial class Generator
         }),
         (1601024, "Hurricane 5F Giant Ship", new Spawn070[]
         {
-            new("IDNAME_FightNpc04086", 3324088, 110, 6), new("IDNAME_FightNpc04089", 3324013, 112, 4), new("IDNAME_FightNpc04088", 3324027, 114, 1, 1),
+            new("IDNAME_FightNpc04086", 3324102, 110, 6), new("IDNAME_FightNpc04089", 3324013, 112, 4), new("IDNAME_FightNpc04088", 3324027, 114, 1, 1),
             new("IDNAME_FightNpc04087", 3324117, 115, 1, 2, "hurricane-5f"),
         }),
         (1601025, "Hurricane 6F Secret Cave", new Spawn070[]
@@ -82,15 +83,15 @@ public sealed partial class Generator
         }),
         (1602101, "Maya 1F Rain Forest Relic", new Spawn070[]
         {
-            new("FightNpc04276", 3324286, 120, 4), new("FightNpc04277", 3324292, 120, 4), new("FightNpc04278", 3324293, 120, 4), new("FightNpc04279", 3324287, 121, 3),
-            new("FightNpc04280", 3324285, 120, 4), new("FightNpc04281", 3324288, 121, 4), new("FightNpc04275", 3324288, 122, 1, 1),
+            new("FightNpc04276", 3324228, 120, 4), new("FightNpc04277", 3324230, 120, 4), new("FightNpc04278", 3324229, 120, 4), new("FightNpc04279", 3324231, 121, 3),
+            new("FightNpc04280", 3324232, 120, 4), new("FightNpc04281", 3324233, 121, 4), new("FightNpc04275", 3324233, 122, 1, 1),
             new("FightNpc04325", 3324289, 122, 1, 1, "maya-trainer"), new("FightNpc04274", 3324290, 123, 1, 2, "maya-1f"),
         }),
         (1602102, "Maya 2F Deep Forest", new Spawn070[]
         {
-            new("FightNpc04270", 3324217, 121, 4), new("FightNpc04314", 3324218, 121, 4), new("FightNpc04329", 3324288, 121, 3), new("FightNpc04327", 3324096, 122, 3),
-            new("FightNpc04328", 3324097, 122, 3), new("FightNpc04330", 3324291, 122, 2), new("FightNpc04331", 3324285, 121, 3), new("FightNpc04332", 3324285, 121, 3),
-            new("FightNpc04288", 3324285, 123, 1, 1), new("FightNpc04333", 3324219, 124, 1, 2, "maya-2f"),
+            new("FightNpc04270", 3324217, 121, 4), new("FightNpc04314", 3324218, 121, 4), new("FightNpc04329", 3324233, 121, 3), new("FightNpc04327", 3324080, 122, 3),
+            new("FightNpc04328", 3324081, 122, 3), new("FightNpc04330", 3321501, 122, 2), new("FightNpc04331", 3324232, 121, 3), new("FightNpc04332", 3324232, 121, 3),
+            new("FightNpc04288", 3324236, 123, 1, 1), new("FightNpc04333", 3324219, 124, 1, 2, "maya-2f"),
         }),
         (1602103, "Maya 3F Lost World", new Spawn070[]
         {
