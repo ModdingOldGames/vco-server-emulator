@@ -27,6 +27,11 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>Memory key of the ship class (int, ShipClasses) the bot rebuilds towards.</summary>
         public const string ClassKey = "Ship.Class";
 
+        /// <summary>Memory key of the next rebuild's timber and metal the bot makes itself (Dictionary item key -> count still
+        /// missing): set when the yard does not sell them or the silver does not cover them; GatherBehaviour learns and trains
+        /// the gathering skill and gathers the raw ore and logs, CraftBehaviour smelts and saws them.</summary>
+        public const string NeedsKey = "Ship.Needs";
+
         // ClientSession FleetOption: the fleet menu's "Rebuild my ship", "Buy dyes and shipbuilding materials", first supply
         private const int RebuildOption = 243, SuppliesOption = 245;
         // ClientSession ShipyardOption.Buy: the shipyard window (cannons, the item tab with masts and helms, ammunition, ships)
@@ -140,6 +145,7 @@ namespace OpenVCO.Bots.Behaviours
             List<string> missing = c.See.RebuildNeeds.Where(line => line.StartsWith("-", StringComparison.Ordinal)).Select(line => line.Substring(1)).ToList();
             if (missing.Count == 0)
             {
+                c.Memory.Remove(NeedsKey);
                 _stage = Stage.Rebuild;
                 return BehaviourResult.Running;
             }
@@ -165,7 +171,12 @@ namespace OpenVCO.Bots.Behaviours
                 _shopping.Add((name, key, count - have));
                 cost += (long)price * (count - have);
             }
-            if (c.See.Money < fee + cost) return Finish(c, $"saving for the rebuild ({fee} + about {cost} for materials)");
+            if (c.See.Money < fee + cost)
+            {
+                // short of silver: what the gathering skills make, the bot gathers and processes itself meanwhile
+                return Finish(c, NoteNeeds(c) ? $"gathering for the rebuild ({fee} + about {cost} for materials at the yard)"
+                    : $"saving for the rebuild ({fee} + about {cost} for materials)");
+            }
             _rounds++;
             _stage = Stage.Supplies;
             _sentAt = 0;
@@ -224,12 +235,43 @@ namespace OpenVCO.Bots.Behaviours
                 ItemSlot? slot = Shopping.Shelves(c).FirstOrDefault(s => s.Name == key || keys.Contains(s.Name));
                 int bought = slot != null ? Shopping.Buy(c, slot.Name, count) : 0;
                 if (bought <= 0)
-                    return Finish(c, $"the yard does not sell {name} ({string.Join(", ", Shopping.ShelfViews.Where(v => c.World.View(v) != null).Select(v => $"view {v}: {c.See.Items(v).Count()}"))})");
+                    return NoteNeeds(c) ? Finish(c, $"the yard does not sell {name}: gathering it") : Finish(c, $"the yard does not sell {name} ({string.Join(", ", Shopping.ShelfViews.Where(v => c.World.View(v) != null).Select(v => $"view {v}: {c.See.Items(v).Count()}"))})");
                 c.Stats.ShipMaterialsBought += bought;
                 _shopping[i] = (name, key, count - bought);
             }
             return Reopen(c);
         }
+
+        /// <summary>
+        /// Notes the missing timber and metal a gathering skill makes (WorldAtlas.ProcessOf) as the bot's own work
+        /// (<see cref="NeedsKey"/>) and reserves them and their raw ore and logs against selling. True when there is any.
+        /// </summary>
+        private bool NoteNeeds(BotContext c)
+        {
+            var needs = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach ((string name, string key, int count) in _shopping)
+                if (count > 0 && c.Atlas.ProcessOf(key) != null) needs[key] = count + c.See.CountOf(key); // the total the rebuild takes
+            if (needs.Count == 0) return false;
+            c.Memory[NeedsKey] = needs;
+            if (!(c.Memory.TryGetValue(SellLootBehaviour.ReservedKey, out object? value) && value is HashSet<string> reserved))
+                c.Memory[SellLootBehaviour.ReservedKey] = reserved = new HashSet<string>();
+            foreach (string key in needs.Keys)
+            {
+                reserved.Add(key);
+                foreach ((string input, int _) in c.Atlas.ProcessOf(key)!.Inputs) reserved.Add(input);
+            }
+            return true;
+        }
+
+        /// <summary>The noted ship materials (<see cref="NeedsKey"/>) the bag does not hold enough of yet: item key -> total.</summary>
+        public static Dictionary<string, int> OpenNeeds(BotContext c)
+            => c.Memory.TryGetValue(NeedsKey, out object? value) && value is Dictionary<string, int> needs
+                ? needs.Where(pair => c.See.CountOf(pair.Key) < pair.Value).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
+                : new Dictionary<string, int>(StringComparer.Ordinal);
+
+        /// <summary>The gathering skills that make the open ship needs (Lumber, Mining).</summary>
+        public static HashSet<string> NeedSkills(BotContext c)
+            => new HashSet<string>(OpenNeeds(c).Keys.Select(key => c.Atlas.ProcessOf(key)?.Skill ?? "").Where(skill => skill.Length > 0));
 
         /// <summary>Materials bought: open the rebuild window again and read the requirements anew.</summary>
         private BehaviourResult Reopen(BotContext c)

@@ -140,6 +140,14 @@ namespace OpenVCO.Bots.Knowledge
         public List<(string Item, int Level)> Yields { get; } = new List<(string, int)>();
     }
 
+    /// <summary>A gathering skill's own recipe (WorldAtlas.ProcessOf): Mining smelts ore, Lumber saws logs.</summary>
+    public sealed class AtlasProcess
+    {
+        public string Skill { get; set; } = "";
+        public int Level { get; set; } = 1;
+        public List<(string Item, int Amount)> Inputs { get; } = new List<(string, int)>();
+    }
+
     /// <summary>A quest of the server's quest book (hand-made data/game/quests.json + generated), as far as bots need it.</summary>
     public sealed class AtlasQuest
     {
@@ -248,6 +256,7 @@ namespace OpenVCO.Bots.Knowledge
             atlas.LoadPrices(Path.Combine(dataFolder, "items.json"));
             atlas.LoadPrices(Path.Combine(generated, "items.json"));
             atlas.LoadMaterials(Path.Combine(generated, "resources.json"));
+            atlas.LoadProcessing(Path.Combine(generated, "recipes.json"));
             atlas.LoadQuests(Path.Combine(dataFolder, "quests.json"));
             atlas.LoadQuests(Path.Combine(generated, "quests.json"));
             atlas.LoadMarkets(Path.Combine(generated, "economy.json"));
@@ -598,6 +607,32 @@ namespace OpenVCO.Bots.Knowledge
 
         private readonly Dictionary<string, int> _heals = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<string> _materials = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>How a gathering skill makes an article itself (the 0.70 recipes of Mining and Lumber: ore smelted into
+        /// metal, logs sawn into timber): the skill, its level and the raw inputs; null = not a gatherer's product.</summary>
+        public AtlasProcess? ProcessOf(string item) => _processing.TryGetValue(item, out AtlasProcess? process) ? process : null;
+
+        private readonly Dictionary<string, AtlasProcess> _processing = new Dictionary<string, AtlasProcess>(StringComparer.Ordinal);
+
+        private void LoadProcessing(string path)
+        {
+            if (!File.Exists(path) || !(Read(path) is Dictionary<string, object?> root) || !(root.Get("Recipes") is List<object?> recipes)) return;
+            foreach (object? entry in recipes)
+            {
+                if (!(entry is Dictionary<string, object?> recipe) || !(recipe.Get("Name") is string name) || !(recipe.Get("Category") is string skill)) continue;
+                if (skill != "SKILL_MINING" && skill != "SKILL_LUMBER" || _processing.ContainsKey(name)) continue;
+                var process = new AtlasProcess
+                {
+                    Skill = skill,
+                    Level = recipe.Get("SkillLevel") is object level ? Convert.ToInt32(level, System.Globalization.CultureInfo.InvariantCulture) : 1,
+                };
+                if (recipe.Get("Ingredients") is List<object?> ingredients)
+                    foreach (object? i in ingredients)
+                        if (i is Dictionary<string, object?> ingredient && ingredient.Get("Name") is string input)
+                            process.Inputs.Add((input, ingredient.Get("Amount") is object amount ? Convert.ToInt32(amount, System.Globalization.CultureInfo.InvariantCulture) : 1));
+                _processing[name] = process;
+            }
+        }
 
         private void LoadMaterials(string path)
         {
