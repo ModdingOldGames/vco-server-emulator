@@ -71,10 +71,16 @@ public sealed class WorldContentTests
         // way in: nobody walks into them (docs/content-sources.md, "Scenes entered by the server").
         // 0.70 adds player colonies (1701xxx-1704xxx), the arenas, the ceremony church and two unnamed instances.
         static bool ServerEntered(int scene) => scene >= 1900000 || scene == 1999001 || scene == 1024005
-            || scene / 1000 is >= 1701 and <= 1704 || scene is 1602400 or 1602401 or 1099006 or 1602201 or 1602303;
+            || scene / 1000 is >= 1701 and <= 1704 || scene is 1602400 or 1602401 or 1099006 or 1602201 or 1602303
+            // the prologue's Birthplace Sea and the practice high seas: the server puts players there (ContentGen fallback
+            // "way out of a scene the server enters by script")
+            || scene is 1000002 or 1000004;
         Assert.Empty(links.Where(link => ServerEntered(link.TargetScene)).Select(link => $"{link.Id}: {link.Scene}->{link.TargetScene}"));
 
+        // an instance portal (rc8, 0.70 world pins) leads into the old-copy instance, whose own 0.70 exit can come out
+        // elsewhere on the island (Mallorca Instance -> Mallorca Inland): a way out is enough
         bool Back(SceneLink link) => link.Sail || ServerEntered(link.Scene)
+            || (link.Instance.Length > 0 && links.Any(other => other.Scene == link.TargetScene))
             || links.Any(other => other.Scene == link.TargetScene && other.TargetScene == link.Scene)
             || links.Any(other => other.Sail && other.Scene == link.TargetScene && other.TargetScene == link.Scene);
         var oneWay = links.Where(link => !Back(link)).Select(link => $"{link.Id}: {link.Scene}->{link.TargetScene}").ToList();

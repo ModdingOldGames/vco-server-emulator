@@ -75,6 +75,8 @@ public sealed class HotbarAndWindowsTests
         {
             s.Character.Shortcuts.Clear();
             s.Character.SeaShortcuts = null;
+            // Auto fire and Pick Up are put on a new sea bar once (b947cae "Sea toggles"); this test counts its own entries
+            s.Character.SeaTogglesOnBar = true;
             s.GrantSkill("SKILL_SWORD", 30);
             s.GrantSkill("SKILL_NAVIGATE", 30);
             s.Character.UniqueSkills.Clear();

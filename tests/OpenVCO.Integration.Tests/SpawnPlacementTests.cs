@@ -45,7 +45,8 @@ public sealed class SpawnPlacementTests
             {
                 monsters++;
                 if (grid != null && !grid.IsWalkable(m.X, m.Z)) problems.Add($"{scene.Key} {m.Name} ({m.Id}) off the walk grid at ({m.X:F1}, {m.Z:F1})");
-                if (ContentFixes.InTown(town, m.X, m.Z) is { } spot) problems.Add($"{scene.Key} {m.Name} ({m.Id}) at ({m.X:F1}, {m.Z:F1}) in town: {spot.What}");
+                // treasure guardians only rise around their dig spot when it is dug, wherever it lies (ContentFixes.KeepPacksOut)
+                if (!m.SummonedBy.StartsWith("treasure:", StringComparison.Ordinal) && ContentFixes.InTown(town, m.X, m.Z) is { } spot) problems.Add($"{scene.Key} {m.Name} ({m.Id}) at ({m.X:F1}, {m.Z:F1}) in town: {spot.What}");
             }
         }
         _output.WriteLine($"{monsters} land monsters in {checkedScenes} scenes with a walk grid; {data.PlacementFixes.Count} load-time repairs");

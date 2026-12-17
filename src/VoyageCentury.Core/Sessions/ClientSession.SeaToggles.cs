@@ -112,6 +112,13 @@ public sealed partial class ClientSession
     /// <summary>"PickUp": toggles auto pick-up and fishes out every crate within reach now.</summary>
     public void TogglePickUp()
     {
+        // ashore the 0.70 fun18 icon would pick up ground loot, which this server does not have: answer instead of
+        // switching a sea toggle on while walking (CommandWindowFunctionTests)
+        if (!AtSea && !_autoPickUp)
+        {
+            SystemMessage("There is nothing here to pick up.");
+            return;
+        }
         _autoPickUp = !_autoPickUp;
         SendSeaToggles();
         SystemMessage(_autoPickUp ? "Auto pick-up on: your crew fishes out floating goods by itself." : "Auto pick-up off.", SystemMessageKind.Prompt);
