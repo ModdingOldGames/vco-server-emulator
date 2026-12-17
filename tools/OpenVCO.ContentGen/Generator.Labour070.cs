@@ -133,7 +133,7 @@ public sealed partial class Generator
     /// <summary>
     /// Generic Labour task articles (EnsureLabourArticle) whose other-sex twin is made later (crafted products): "High-Level
     /// Female Warrior Armor" takes the picture and price of "High-Level Male Warrior Armor" [estimate], so no article keeps the
-    /// 190101 cannonball placeholder (Content070Tests). Runs after the crafting passes.
+    /// 190101 cannonball placeholder (Content070Tests). Runs after the crafting passes, then sweeps the remaining placeholders.
     /// </summary>
     private void FillLabourTwinArticles()
     {
@@ -150,6 +150,10 @@ public sealed partial class Generator
             filled++;
         }
         if (filled > 0) _notes.Add($"labour articles: {filled} take the picture and price of their other-sex twin");
+        // articles made by the passes after ApplyItemResearch070 (discovery logbooks, trophies of later monsters ...) get the
+        // icon of their type as well, so no article keeps the 190101 cannonball placeholder
+        int late = SweepPlaceholderPhotos();
+        if (late > 0) _notes.Add($"placeholder photos: {late} late articles take the icon of their type");
     }
 
     /// <summary>Quest articles the item data lacks (passports, drawings, the Exquisite Gift): generic task articles [low].</summary>
