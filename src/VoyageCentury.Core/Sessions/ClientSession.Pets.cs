@@ -380,11 +380,12 @@ public sealed partial class ClientSession
     /// <summary>Meat (namelist IDName00004621), a monster drop.</summary>
     public const string MeatItem = "IDName00004621";
 
-    /// <summary>Feeds the out pet one piece of food from the bag slot: +1 satiation [IGG 2008].</summary>
-    public bool FeedPetFrom(int slot, bool quiet = false)
+    /// <summary>Feeds the out pet one piece of food from the bag slot (item tab, or the Article tab where Meat, a Material,
+    /// is kept since 1e56372): +1 satiation [IGG 2008].</summary>
+    public bool FeedPetFrom(int slot, bool quiet = false, int view = ViewId.BagItems)
     {
         PetRecord? pet = ActivePet;
-        if (pet == null || !Items.TryGetValue(slot, out ItemStack? food)) return false;
+        if (pet == null || OwnSlots(view) is not { } bag || !bag.TryGetValue(slot, out ItemStack? food)) return false;
         if (!PetEats(pet, food.Name))
         {
             if (!quiet) SystemMessage($"{pet.Name} will not eat that.");
@@ -395,7 +396,7 @@ public sealed partial class ClientSession
             if (!quiet) SystemMessage($"{pet.Name} is full.");
             return false;
         }
-        TakeFromBag(slot, 1, "(pet food)");
+        TakeFrom(view, slot, 1, "(pet food)");
         pet.Gorge = Math.Min(100, pet.Gorge + PetRule.FoodSatiation);
         Save();
         UpdatePet(new PropertyBag { ["gorge"] = pet.Gorge });
@@ -414,8 +415,11 @@ public sealed partial class ClientSession
         int eaten = 0;
         while (pet.Gorge < Math.Min(100, upTo))
         {
-            int slot = Items.Where(pair => PetEats(pet, pair.Value.Name)).Select(pair => pair.Key).DefaultIfEmpty(0).Min();
-            if (slot == 0 || !FeedPetFrom(slot, quiet: true)) break;
+            // the pet's bait in the item tab, then Meat (a Material) in the Article tab
+            (int view, int slot) = new[] { ViewId.BagItems, ViewId.BagArticle }
+                .Select(v => (View: v, Slot: OwnSlots(v) is { } bag ? bag.Where(pair => PetEats(pet, pair.Value.Name)).Select(pair => pair.Key).DefaultIfEmpty(0).Min() : 0))
+                .FirstOrDefault(found => found.Slot != 0);
+            if (slot == 0 || !FeedPetFrom(slot, quiet: true, view)) break;
             eaten++;
         }
         if (eaten == 0) SystemMessage(pet.Gorge >= 100 ? $"{pet.Name} is full." : $"You have nothing {pet.Name} would eat ({FoodNames(pet)}).");

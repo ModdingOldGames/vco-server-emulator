@@ -309,7 +309,10 @@ public sealed class PvpAndContentTests
         Assert.True(OnServer(_ => Session("Itevents").EventActive(FormattableString.Invariant($"{DateTime.Now.Month:00}-01..{DateTime.Now.Month:00}-28"))));
         Assert.NotEmpty(mayDay.Requires);
 
-        string meat = OnServer(context => context.Data.Strings.First(pair => pair.Value == "Meat" && context.Data.Items.Goods.ContainsKey(pair.Key)).Key);
+        // the pet food is the Meat drop IDName00004621 (ClientSession.MeatItem); other articles share the name "Meat"
+        string meat = ClientSession.MeatItem;
+        _output.WriteLine("articles named Meat: " + OnServer(context => string.Join(", ", context.Data.Strings.Where(pair => pair.Value == "Meat" && context.Data.Items.Goods.ContainsKey(pair.Key)).Select(pair => pair.Key))));
+        Assert.Equal("Meat", OnServer(context => context.Data.NameOf(meat)));
         OnServer(_ =>
         {
             ClientSession session = Session("Itevents");
@@ -405,7 +408,8 @@ public sealed class PvpAndContentTests
         // up with a treasure map (treasures.json). Every other discovery lies at sea.
         TreasureBook treasures = TreasureBook.For(settings);
         bool DugUp(DiscoveryDefinition spot) => spot.Scene == 0 && treasures.ByKey.TryGetValue(spot.Key, out TreasureDefinition? t) && t.Discovery == spot.Id;
-        Assert.All(discoveries.Spots.Where(spot => !DugUp(spot)), spot => Assert.True(_fixture.Server.Context.Data.Scenes.IsSea(spot.Scene), $"discovery {spot.Id} not at sea"));
+        // Land-route finds (Route "land", 33e5c08: e.g. the suburb plant sites 4000901-4000912) may lie ashore.
+        Assert.All(discoveries.Spots.Where(spot => !DugUp(spot) && spot.AtSea), spot => Assert.True(_fixture.Server.Context.Data.Scenes.IsSea(spot.Scene), $"discovery {spot.Id} not at sea"));
         Assert.InRange(discoveries.Spots.Count(DugUp), 80, 120);
         QuestBook quests = QuestBook.For(settings);
         Assert.True(quests.Quests.Count(q => q.Category == "Story") >= 60);
