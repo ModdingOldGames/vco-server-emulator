@@ -113,6 +113,7 @@ public sealed partial class Generator
         BuildDrawings();
         if (Is070) ApplyBboLiveShops070();
         ApplyBotEconomyGatherables();
+        ApplyWearableAppearance070();
         WriteAll();
     }
 
