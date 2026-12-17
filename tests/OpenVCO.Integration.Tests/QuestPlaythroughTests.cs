@@ -1,0 +1,155 @@
+using System.Reflection;
+using OpenVCO.Client;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// A scripted playthrough of every offered quest (QuestBook less quest-hidden.csv) through a logged-in player's own quest code:
+/// prerequisites marked done, level and skill gates met, the quest taken from its giver (AcceptQuest; StartQuest for
+/// follow-ups and guide tasks), its objective done the way ClientSession counts it (OnMonsterKilled for land monsters,
+/// OnSeaNpcSunk for ships, the articles put in the bag, OnSceneVisited, the money, skill, level or rank reached), then
+/// handed in by talking to its return NPC (OnNpcTalked). A quest passes when it lands in CompletedQuests and pays its silver.
+/// Skipped and reported: an event window that is closed today, alliance escorts (MoveRequired), discoveries. Reports pass /
+/// fail per category; fails on any failure. docs/research/bbo-wiki-crossref-quests.md section 8.
+/// </summary>
+[Collection("server")]
+public sealed class QuestPlaythroughTests
+{
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public QuestPlaythroughTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private void Say(string line)
+    {
+        try { _output.WriteLine(line); } catch (InvalidOperationException) { }
+    }
+
+    private static readonly MethodInfo ReceiveIntoBag = typeof(ClientSession).GetMethod("ReceiveIntoBag", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    [ClientInstallFact]
+    [Trait("Category", "Slow")]
+    public async Task Every_offered_quest_plays_through_the_session()
+    {
+        var server = _fixture.Server!;
+        ServerContext context = server.Context;
+        var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "playthrough", Password = "pw" });
+        await client.JoinAsync("Playthrough");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
+
+        QuestBook book = QuestBook.For(context.Settings);
+        var results = new List<(QuestDefinition Quest, string Outcome)>();
+        lock (context.World.Sync)
+        {
+            ClientSession s = context.World.FindPlayer("Playthrough")!;
+            foreach (QuestDefinition quest in book.Quests.Where(q => !book.IsHidden(q.Id)).OrderBy(q => q.Id))
+            {
+                string outcome;
+                try { outcome = Play(context, s, quest); }
+                catch (Exception e) { outcome = "fail: " + e.GetType().Name + " " + e.Message; }
+                results.Add((quest, outcome));
+            }
+        }
+        client.Dispose();
+
+        foreach (var category in results.GroupBy(r => r.Quest.Category).OrderBy(g => g.Key))
+            Say($"{category.Key}: {category.Count()} played, {category.Count(r => r.Outcome == "pass")} pass, "
+                + $"{category.Count(r => r.Outcome.StartsWith("fail", StringComparison.Ordinal))} fail, {category.Count(r => r.Outcome.StartsWith("skip", StringComparison.Ordinal))} skipped");
+        foreach (var r in results.Where(r => r.Outcome != "pass").OrderBy(r => r.Quest.Category).ThenBy(r => r.Quest.Id))
+            Say($"  {r.Quest.Id} [{r.Quest.Category}] {r.Quest.Name} ({r.Quest.Kind}): {r.Outcome}");
+        var failed = results.Where(r => r.Outcome.StartsWith("fail", StringComparison.Ordinal)).ToList();
+        Say($"{results.Count} quests played: {results.Count(r => r.Outcome == "pass")} pass, {failed.Count} fail, {results.Count(r => r.Outcome.StartsWith("skip", StringComparison.Ordinal))} skipped");
+        Assert.True(failed.Count == 0, $"{failed.Count} quest(s) fail the playthrough: " + string.Join("; ", failed.Take(30).Select(r => $"{r.Quest.Id} {r.Outcome}")));
+    }
+
+    private static bool Unstackable(ClientSession s, string item)
+        => (bool)(typeof(ClientSession).GetMethod("Unstackable", BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, [typeof(string)])?.Invoke(s, [item]) ?? false);
+
+    private string Play(ServerContext context, ClientSession s, QuestDefinition quest)
+    {
+        if (quest.MoveRequired > 0) return "skip: alliance escort";
+        if (quest.Kind == QuestKind.Discovery) return "skip: discovery";
+        if (quest.Event.Length > 0 && !s.EventActive(quest.Event) && context.Data.Events.Find(quest.Event) == null) return "skip: event window closed";
+        CharacterRecord c = s.Character;
+        c.Quests.Clear();
+        c.CompletedQuests.Clear();
+        // an empty bag, article bag and hold for each quest (rewards and leftovers of the last one gone)
+        foreach (int view in new[] { OpenVCO.Protocol.ViewId.BagArticle, OpenVCO.Protocol.ViewId.BagItems, OpenVCO.Protocol.ViewId.ShipArticle, OpenVCO.Protocol.ViewId.Cargo })
+            c.Bags?.GetValueOrDefault(view)?.Clear();
+        (typeof(ClientSession).GetProperty("Items", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(s) as Dictionary<int, ItemStack>)?.Clear();
+        foreach (int pre in quest.Prerequisites.Concat(quest.PrerequisiteAny.Take(1)))
+            c.CompletedQuests.Add(new QuestProgress { Id = pre, Date = "2007-01-01" });
+        Research070Helpers.SetVocation(context, s, Math.Max(1, quest.MinLevel));
+        foreach ((string key, int level) in quest.MinSkills)
+            if (!key.StartsWith("US_", StringComparison.Ordinal)) Research070Helpers.SetSkill(context, s, key, level);
+            else if (c.UniqueSkills.FirstOrDefault(u => u.Key == key) is { } unique) unique.Level = Math.Max(unique.Level, level);
+            else c.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = level });
+        c.WorkRoute = Math.Max(1, c.WorkRoute);
+        s.SetMoney(Math.Max(quest.Fee, 0) + 1_000);
+        // the bag holds ViewId.BagSlots stacks; weapons and gear take a slot each (85702 asks 10 x three Kryss: 30 slots)
+        int slots = quest.Kind != QuestKind.Bring ? 0 : (quest.Requires.Count > 0 ? quest.Requires.Select(i => (i.Name, Math.Max(1, i.Amount))) : [(quest.Item, quest.Count)])
+            .Sum(n => Unstackable(s, n.Item1) ? n.Item2 : 1);
+        if (slots > OpenVCO.Protocol.ViewId.BagSlots) return $"skip: needs {slots} bag slots at once (bag {OpenVCO.Protocol.ViewId.BagSlots})";
+        if (!s.QuestAvailable(quest))
+            return quest.Event.Length > 0 ? "skip: event closed today" : "fail: not offered after its gates were met";
+        if (quest.Giver != 0) s.AcceptQuest(quest.Giver, quest);
+        else s.StartQuest(quest);
+        if (!s.QuestActive(quest.Id)) return "fail: not accepted";
+        var given = new List<(string Item, int Amount)>();
+        void Give(string item, int amount)
+        {
+            if (amount <= 0) return;
+            if (!(bool)ReceiveIntoBag.Invoke(s, [item, context.Data.PhotoOf(item), amount, "(playthrough)", null])!) throw new InvalidOperationException("bag full for " + item);
+            given.Add((item, amount));
+        }
+        switch (quest.Kind)
+        {
+            case QuestKind.Kill:
+                var targets = quest.Targets.Count > 0 ? quest.Targets.Select(t => (t.Name, Math.Max(1, t.Amount))).ToList()
+                    : [(context.Data.Monsters.TryGetValue(quest.Target, out MonsterDefinition? m) ? m.Name : quest.TargetName, quest.Count)];
+                foreach ((string name, int count) in targets)
+                {
+                    MonsterDefinition? land = quest.Target != 0 && quest.Targets.Count == 0 ? context.Data.Monsters.GetValueOrDefault(quest.Target)
+                        : context.Data.Monsters.Values.Where(mon => QuestNames.Matches(name, mon.Name)).OrderBy(mon => mon.Id).FirstOrDefault();
+                    for (int i = 0; i < count; i++)
+                        if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
+                }
+                break;
+            case QuestKind.Bring:
+                if (quest.Requires.Count > 0) foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
+                else Give(quest.Item, quest.Count - s.Owned(quest.Item));
+                break;
+            case QuestKind.Visit:
+                s.OnSceneVisited(quest.Scene);
+                break;
+            case QuestKind.Earn:
+                s.SetMoney(quest.Count + Math.Max(quest.Fee, 0));
+                break;
+            case QuestKind.Skill:
+                Research070Helpers.SetSkill(context, s, quest.Skill, quest.Count);
+                break;
+            case QuestKind.Level:
+                if (quest.Skill == "TOTAL") return "skip: total level";
+                Research070Helpers.SetVocation(context, s, quest.Count);
+                break;
+            case QuestKind.Rank:
+                c.Rank = quest.Count;
+                break;
+        }
+        long before = s.Money;
+        s.OnNpcTalked(quest.ReturnTo);
+        foreach ((string item, int amount) in given) if (s.Owned(item) > 0) s.TakeOwned(item, s.Owned(item), "(playthrough)");
+        if (!s.QuestCompleted(quest.Id)) return $"fail: not handed in at NPC {quest.ReturnTo}";
+        if (quest.Gold > 0 && s.Money < before + quest.Gold - Math.Max(quest.Fee, 0)) return $"fail: paid {s.Money - before} of {quest.Gold} silver";
+        return "pass";
+    }
+}

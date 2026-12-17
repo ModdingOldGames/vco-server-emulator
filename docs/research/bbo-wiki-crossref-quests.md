@@ -371,6 +371,170 @@ them (1.10-1.15 patch sets, Instance Daily, May 1st), 23 fail only because a pre
   the Beijing drawings.
 * Two kill targets are never spawned: "Slave ship" and "Nanyang Skeleton Armed Ship".
 
+### NPC reachability and the scripted playthrough
+
+* `QuestNpcReachabilityTests` (trait `Category=Slow`) checks every quest giver and turn-in NPC on the scene's walk grid
+  (NavGridCache). Each one must stand on an open cell, or within 3 cells of one, and be reachable by path from the scene's
+  spawn point. Result: 405 NPCs checked, 0 unreachable.
+* `QuestPlaythroughTests` (trait `Category=Slow`) plays every offered quest through a logged-in player's own quest code.
+  It marks prerequisites done and meets the gates, takes the quest from its giver, and does the objective the way
+  ClientSession counts it: kills and sinkings, articles in the bag, the scene entered, money, skill, level or rank. It then
+  hands the quest in at the return NPC and checks that the quest completes and pays its silver.
+* Result: 1252 played, 960 pass, 0 fail, 292 skipped. The skipped ones:
+  * 196 Adventurer alliance escorts (MoveRequired);
+  * 90 event quests whose window is closed today;
+  * 5 "total level" steps;
+  * 85702 "Capability Test", which asks for 10 each of three Kryss, 30 unstackable weapons against an 18-slot bag. That is
+    still rough: the hand-in is all at once.
+* The handbook (client checkout `Wiki/Export/Program.cs`) leaves the hidden quests out. The seven hand-made server quests
+  without a category now carry one (44, 15, 62401, 62405, 62409: Ares; 13: Labour; 72404: Merchant), so they no longer
+  fall into the patch-set section.
+
+## 9. Ares and Merchant city tasks: objectives from the 0.70 journal
+
+The Ares Warrior Alliance (6xxyy) and Merchant Guild (7xxyy) city tasks whose objective the generator's title rule guessed
+("objective kept from the title rule": 87 Ares, 147 Merchant) were read against their own 0.70 journal step (task.ini
+`<id>01`). Where the step names every target or good with a count, the objective now comes from it
+(`data/game/research-070/city_task_objectives_070.csv`, pass `Generator.CityTaskObjectives070.cs`, run after the Labour pass):
+
+* Ares: the pirate ships to sink, in the sea-combat naming `{region} {rank} {kind} Ship`. The journal misspells some regions:
+  Gribratal = Gibraltar, Ryuku Islands = Ryukyu, Nanyang = South Sea, and Corsica "Iron Fist" = the Iron Hand rank. Also land
+  kills with "N for each" (61201 Sicilian Bee: 5 Queen Bees, 5 Killer Bees, 5 Poison Stingers).
+* Merchant: every good and count of the order. Goods sold on the way are left out ("sell 20 baskets of Wheat ... then buy 12
+  baskets of Olives" asks for the Olives).
+* Only steps whose every number the parse accounted for are used. Rewards are unchanged: the research passes set them.
+* Five tasks keep their title-rule objective because the journal asks for something the 0.70 data cannot supply: 73703
+  (Painting), 73704 (Tuna), 73803 (Secondary Antidote), 74501 (Painting) and 75602 (Tuna, Cod).
+* 74702 and 74703 are offered again. Their journal step asks for Ambergris, Cinnamon, Catnip and Recovery Leaf, not the
+  unsourced "Conchostraca incense".
+
+Still rough: 56 Ares and 61 Merchant tasks keep the title rule. Their step is a Deliver or Visit errand, names no count, or
+names goods that are not 0.70 items (Cordial, Fell, Sweat-proof Cotton Cloth, Chinaware).
+
+A multi-article Bring quest counts one per article carried (`ClientSession.Carried`), so its Count is the number of
+articles. The Labour pass had set it to the sum of the amounts, which made its multi-article tasks impossible to hand in.
+That is fixed, and QuestCompletability now flags any Count above the articles or kills.
+
+| Id | Category | Title | Before (title rule) | After (journal) |
+|---|---|---|---|---|
+| 60301 | Ares | Going to Africa | Deliver  x1 | Kill: 5 North Sea Golden Eye Armed Ship |
+| 60401 | Ares | Iceland Warrior | Kill Viking Swordsman x6 | Kill: 10 North Sea Golden Eye Armed Ship |
+| 60702 | Ares | Worry of The Queen | Visit London Suburb x1 | Kill: 5 North Sea Jackal Armed Ship, 5 North Sea Jackal Raiding Ship |
+| 60801 | Ares | Task of the Port | Visit Amsterdam Offshore x1 | Kill: 5 North Sea Golden Eye Armed Ship |
+| 61102 | Ares | Allure Pirates | Kill Pirate Ship x3 | Kill: 1 Gibraltar Steel Tooth Armed Ship |
+| 61201 | Ares | Sicilian Bee | Visit Seville Suburb x1 | Kill: 5 Queen Bee, 5 Killer Bee, 5 Poison Stinger |
+| 61601 | Ares | Iron Hand Pirates | Kill Pirate Ship x3 | Kill: 5 Corsica Iron Hand Armed Ship |
+| 61803 | Ares | Corsica Steel Tooth Armored Ship | Kill Pirate Ship x4 | Kill: 1 Corsica Steel Tooth Armed Ship |
+| 62202 | Ares | Crete Peg Leg Raiding Ship | Kill Pirate Ship x3 | Kill: 10 Crete Peg Leg Raiding Ship |
+| 62406 | Ares | Sea Battle Training | Kill Light Pirate Ship x5 | Kill: 1 Crete Peg Leg Armed Ship |
+| 62605 | Ares | Eliminate Pirates | Kill Light Pirate Ship x4 | Kill: 1 Crete Peg Leg Raiding Ship |
+| 62607 | Ares | Show Strength | Kill Reindeer x6 | Kill: 5 Crete Peg Leg Armed Ship |
+| 63202 | Ares | Crete Peg Leg Smuggling Ship | Kill Light Pirate Ship x3 | Kill: 5 Crete Peg Leg Smuggling Ship |
+| 63205 | Ares | About Pirate | Kill Light Pirate Ship x4 | Kill: 1 Crete Peg Leg Raiding Ship |
+| 63206 | Ares | Help Alliance | Deliver  x1 | Kill: 5 Crete Peg Leg Armed Ship |
+| 63302 | Ares | Corsica Peg Leg Raiding Ship | Kill Light Pirate Ship x3 | Kill: 10 Corsica Peg Leg Raiding Ship |
+| 63303 | Ares | Iron Hand Armed Ship | Kill Light Pirate Ship x4 | Kill: 5 Corsica Iron Hand Raiding Ship |
+| 63402 | Ares | Corsica Peg Leg Raiding Ship | Kill Pirate Ship x3 | Kill: 10 Corsica Peg Leg Raiding Ship |
+| 63403 | Ares | Iron Hand Armed Ship | Kill Pirate Ship x4 | Kill: 5 Corsica Iron Hand Armed Ship |
+| 63502 | Ares | North Sea Golden Eye | Kill Pirate Ship x3 | Kill: 5 North Sea Golden Eye Armed Ship |
+| 63601 | Ares | Gibraltar Jackal Raiding Ship | Kill Pirate Ship x3 | Kill: 5 Gibraltar Jackal Raiding Ship |
+| 63702 | Ares | Jackal Pirates | Kill Jackal x6 | Kill: 10 Gibraltar Jackal Raiding Ship |
+| 63802 | Ares | Falcon Pirates | Kill Pirate Ship x3 | Kill: 5 Gibraltar Falcon Raiding Ship |
+| 64401 | Ares | Trouble of Aden | Visit Aden Port x1 | Kill: 10 Aden Bay Falcon Armed Ship |
+| 64501 | Ares | Red Sea Guardian | Visit Suez Port x1 | Kill: 10 Aden Bay Jackal Armed Ship, 10 Aden Bay Jackal Raiding Ship |
+| 65201 | Ares | Sink Nanyang Falcon Raiding Ships | Kill Pirate Ship x3 | Kill: 10 South Sea Falcon Raiding Ship |
+| 65302 | Ares | Fight with Japanese Pirates | Kill Pirate Ship x3 | Kill: 5 Ryukyu Skeleton Armed Ship, 5 Ryukyu Skeleton Raiding Ship |
+| 65401 | Ares | Unite against Japanese Pirates | Kill Pirate Ship x3 | Kill: 10 Ryukyu Skeleton Armed Ship, 10 Ryukyu Skeleton Raiding Ship |
+| 65701 | Ares | Defend the Port | Visit Zhigu Port x1 | Kill: 5 Ryukyu Tiger Smuggling Ship, 5 Ryukyu Tiger Armed Ship |
+| 65702 | Ares | Join the Navy | Kill Pirate Ship x3 | Kill: 5 Ryukyu Skeleton Raiding Ship, 5 Ryukyu Skeleton Smuggling Ship |
+| 65802 | Ares | Help Neighboring Country | Visit Imperial Mausoleum Level 2 x1 | Kill: 10 Ryukyu Nightmare Raiding Ship |
+| 70101 | Merchant | Wool Fabric | Bring Wool Fabric x250 | Bring: 250 Wool Fabric |
+| 70102 | Merchant | Sales of Clock and Watches | Bring Watch x200 | Bring: 200 Watch |
+| 70103 | Merchant | Savages Fond of Music | Bring Violin x400 | Bring: 400 Violin |
+| 70104 | Merchant | Best Seller Pendent Lamp | Bring Pendant Lamp x400 | Bring: 400 Pendant Lamp |
+| 70301 | Merchant | Sandwich Breakfast | Bring Fruit Jam x200 | Bring: 200 Fruit Jam |
+| 70302 | Merchant | Vodka against Cold | Bring Vodka x250 | Bring: 250 Vodka |
+| 70304 | Merchant | Pilose Antlers on the Fireplace | Bring Antler Decoration x500 | Bring: 500 Pilose Antler |
+| 70403 | Merchant | Carpet in Ancient Castle | Bring Carpet x250 | Bring: 250 Carpet |
+| 70404 | Merchant | Ancient Fort Renovation | Bring Sculpture x150 | Bring: 150 Sculpture, 80 Wood Carving, 60 Antiques, 125 Bronze |
+| 70701 | Merchant | Women and Mirrors | Bring Mirror x150 | Bring: 150 Mirror |
+| 70702 | Merchant | Court Purchase | Bring Beer x150 | Bring: 150 Beer, 150 Vodka, 150 Jewelry, 150 Leather |
+| 70703 | Merchant | Drama Items | Bring Velvet x250 | Bring: 250 Velvet, 250 Leather, 250 Wool |
+| 70704 | Merchant | War Preparations | Bring Ivory Carving x250 | Bring: 250 Level 3 Timber, 250 Bronze, 250 Ivory, 250 Spices |
+| 70801 | Merchant | Fruit Salad | Bring Apple x25 | Bring: 25 Apple, 25 Grape |
+| 70802 | Merchant | Amazing Kaleidoscopes | Bring Mirror x250 | Bring: 250 Mirror |
+| 70804 | Merchant | Purses and Jewelries | Bring Leather x200 | Bring: 200 Leather, 200 Jewelry |
+| 70805 | Merchant | Fighting Drug Trafficking | Bring Marijuana x300 | Bring: 300 Marijuana, 200 Tobacco |
+| 71002 | Merchant | Refreshing Hot Drinks | Bring Coffee x350 | Bring: 350 Coffee, 150 Granulated Sugar |
+| 71101 | Merchant | Preparing for War | Bring Ironware x150 | Bring: 150 Ironware |
+| 71102 | Merchant | Reserving Goods | Bring Canvas x200 | Bring: 200 Canvas |
+| 71103 | Merchant | Oriental Brush Pens | Bring Wool x400 | Bring: 400 Wool |
+| 71104 | Merchant | Diplomatic Present | Bring Antiques x150 | Bring: 150 Antiques, 350 Carvings |
+| 71203 | Merchant | Warm Sweaters | Bring Wool x250 | Bring: 250 Wool |
+| 71204 | Merchant | Popular Handicrafts | Bring Carvings x200 | Bring: 200 Carvings |
+| 71205 | Merchant | Fragrant Tulips | Bring Tulip x150 | Bring: 150 Tulip, 25 Spices |
+| 71601 | Merchant | Ladies' Salt-bath | Bring Salt x50 | Bring: 50 Salt |
+| 71602 | Merchant | Mixed Wine of Special Taste | Bring Brandy x100 | Bring: 100 Brandy |
+| 71603 | Merchant | Splendid Wineglass | Bring Glassware x100 | Bring: 100 Glassware |
+| 71604 | Merchant | Strengthening Recipe | Bring Pilose Antler x200 | Bring: 200 Pilose Antler |
+| 71802 | Merchant | Purchased Glassware | Bring Glassware x75 | Bring: 75 Glassware |
+| 71803 | Merchant | Olive Oil and Watches | Bring Olive Oil x50 | Bring: 50 Olive Oil, 50 Watch |
+| 71804 | Merchant | The Order from the Tavern | Bring Vodka x60 | Bring: 60 Vodka, 60 Rum, 60 Brandy, 60 Beer |
+| 72201 | Merchant | Beautifying Apples | Bring Apple x20 | Bring: 20 Apple |
+| 72202 | Merchant | Noble Beef Steaks | Bring Beef x20 | Bring: 20 Beef |
+| 72204 | Merchant | Trading to Algiers | Bring Tableware x55 | Bring: 60 Grape |
+| 72205 | Merchant | Ball of the Nicolas | Bring Antiques x35 | Bring: 55 Tableware, 25 Mirror, 30 Brandy, 50 Champagne |
+| 72602 | Merchant | Purchase Fish | Bring Fish x20 | Bring: 20 Fish |
+| 72603 | Merchant | Buying and Selling | Bring Mutton x25 | Bring: 12 Olive |
+| 72605 | Merchant | Exchanging and Bartering | Bring Date x35 | Bring: 20 Olive, 10 Tomato |
+| 72606 | Merchant | Purchase Wheat | Bring Wheat x40 | Bring: 12 Wheat |
+| 72607 | Merchant | Transact in Venice | Bring Banana x45 | Bring: 12 Pork |
+| 72608 | Merchant | The Sympathetic Doctor | Bring Porcelain x50 | Bring: 75 Wheat, 50 Soybean |
+| 72609 | Merchant | The Sacrifices | Bring Mutton x55 | Bring: 40 Mutton, 40 Beef, 40 Grape |
+| 72610 | Merchant | Transact in Venice | Bring Linen x60 | Bring: 12 Orange |
+| 73004 | Merchant | Help Delivering | Bring Marble x30 | Bring: 10 Wheat |
+| 73005 | Merchant | Purchase Dates | Bring Date x35 | Bring: 20 Date |
+| 73007 | Merchant | Purchase Bananas | Bring Banana x45 | Bring: 12 Banana |
+| 73009 | Merchant | Purchase Foods | Bring Salt x55 | Bring: 35 Fish, 35 Mutton, 30 Beef |
+| 73302 | Merchant | Salted Beef Making | Bring Salt x100 | Bring: 100 Salt |
+| 73303 | Merchant | Ironware Sells Well | Bring Ironware x50 | Bring: 50 Ironware |
+| 73304 | Merchant | Mediterranean Golden Lines | Bring Wool x8 | Bring: 8 Wool, 5 Carvings |
+| 73402 | Merchant | Order from Shipyard | Bring Canvas x100 | Bring: 100 Canvas |
+| 73403 | Merchant | Pitiful Recruits | Bring Saffron x150 | Bring: 150 Saffron |
+| 73501 | Merchant | Tavern Centennial | Bring Champagne x75 | Bring: 75 Champagne, 75 Brandy |
+| 73502 | Merchant | Short-demanded Goods | Bring Watch x90 | Bring: 90 Watch, 90 Glassware |
+| 73503 | Merchant | Alcoholic's Advice | Bring Vodka x200 | Bring: 200 Vodka |
+| 73504 | Merchant | Tulip in Graveyard | Bring Tulip x300 | Bring: 300 Tulip |
+| 73601 | Merchant | Better Dishes | Bring Beef x30 | Bring: 30 Beef, 30 Grape |
+| 73602 | Merchant | Spice Purchase | Bring Spices x150 | Bring: 150 Spices |
+| 73603 | Merchant | Popular Drinks | Bring Coffee x150 | Bring: 150 Coffee |
+| 73604 | Merchant | Addicting Tobacco | Bring Tobacco x300 | Bring: 300 Tobacco |
+| 73701 | Merchant | Sun Bath | Bring Olive Oil x150 | Bring: 150 Olive Oil |
+| 73702 | Merchant | Amorous Maidens | Bring Rose Oil x100 | Bring: 100 Rose Oil, 100 Jewelry |
+| 73802 | Merchant | Homesick Sailors | Bring Rum x300 | Bring: 300 Rum |
+| 73902 | Merchant | Mr. Ether's Cigarette Factory | Bring Ironware x150 | Bring: 150 Ironware, 200 Tobacco, 20 Secondary Recovery Potion |
+| 73903 | Merchant | Nigger Wrestling | Bring Sword Ornaments x100 | Bring: 100 Sword Ornaments, 200 Datura, 40 Secondary Incitantia, 4 Broad Poleax |
+| 74201 | Merchant | Master's Assignment | Bring Lemon x15 | Bring: 200 Tea |
+| 74203 | Merchant | Aboriginals' Handicraft | Bring Handicraft x25 | Bring: 200 Amber, 200 Ivory, 200 Leather |
+| 74301 | Merchant | Drunkard's Bet | Bring Coffee x15 | Bring: 150 Yellow Wine, 150 Rice Wine |
+| 74401 | Merchant | Purchasing Goods | Bring Lemon x15 | Bring: 180 Lichee, 180 Tea |
+| 74503 | Merchant | Performance Art?! | Bring Datura x25 | Bring: 20 Dry Skeleton Head, 20 Scorpion Tail, 20 Pure Silver, 200 Ivory |
+| 74601 | Merchant | Consignment Bill from Semarang | Bring Isatis Root x15 | Bring: 80 Rice, 80 Cabinet, 80 Chest |
+| 74602 | Merchant | Tea and Coffee | Bring Coffee x20 | Bring: 100 Coffee, 100 Tea |
+| 74603 | Merchant | Delicate Veils | Bring Spices x25 | Bring: 400 Silk Fabric |
+| 74702 | Merchant | Exorcism Incense | Bring Conchostraca incense x20 | Bring: 120 Ambergris, 100 Cinnamon, 40 Catnip, 20 Recovery Leaf |
+| 74703 | Merchant | Love Ordeal | Bring Cinnamon x25 | Bring: 2 Diamond |
+| 74801 | Merchant | Fast Days | Bring Isatis Root x15 | Bring: 150 Vegetables, 100 Apple |
+| 74901 | Merchant | Treasure Hunter | Bring Olive Oil x15 | Bring: 200 Ironware |
+| 75002 | Merchant | Trading Exchange | Bring Pearl x130 | Bring: 130 Pearl, 100 Level 5 Cloth, 120 Crystal, 35 Secondary Recovery Potion |
+| 75101 | Merchant | Transporting | Bring Tomato x15 | Bring: 100 Vegetables, 150 Yellow Wine, 30 Level 4 Cloth |
+| 75201 | Merchant | Cinnamon | Bring Cinnamon x15 | Bring: 250 Cinnamon |
+| 75202 | Merchant | Exotic Cuisine | Bring Pepper x300 | Bring: 300 Pepper, 120 Spices |
+| 75301 | Merchant | Gaojia Opera | Bring Carpet x150 | Bring: 150 Carpet, 100 Dye, 50 Level 4 Timber, 50 Copper |
+| 75401 | Merchant | Industry Revival | Bring Gold x125 | Bring: 100 Gold, 100 Pearl, 60 Level 7 Timber, 100 Pure White Lotus |
+| 75502 | Merchant | Ornament Production | Bring Gold x80 | Bring: 80 Gold, 90 Ivory, 70 Pearl, 50 Diamond |
+| 75801 | Merchant | Tea Ceremony | Bring Tea x40 | Bring: 40 Tea |
+
 ## Handbook
 
 The Captain's Handbook quest section now shows these values with a source marker each (0.70 / BBO / Guide / Est.); see the

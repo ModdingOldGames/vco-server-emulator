@@ -62,7 +62,7 @@ public sealed class QuestCompletabilityTests
         QuestBook book = QuestBook.For(context.Settings);
         RecipeBook recipes = RecipeBook.For(context.Settings);
         GameplayData gameplay = GameplayData.For(context.Settings);
-        var labour = book.Quests.Where(q => q.Category == "Labour").ToList();
+        var labour = book.Quests.Where(q => q.Category == "Labour" && q.Id >= 80000).ToList();   // the guild's 8xxyy tasks, not the hand-made tutorials
         Assert.True(labour.Count >= 170, $"only {labour.Count} Labour quests");
         Assert.DoesNotContain(labour, q => q.Offer.Contains("The workshops need", StringComparison.Ordinal));
         HashSet<string> Producers(string item)

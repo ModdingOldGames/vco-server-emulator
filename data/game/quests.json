@@ -2,6 +2,7 @@
   {
     "Id": 44,
     "Name": "Report to the Ares Warrior Alliance",
+    "Category": "Ares",
     "Kind": "Talk",
     "Giver": 120,
     "Target": 110,
@@ -16,6 +17,7 @@
   {
     "Id": 62401,
     "Name": "Collect Crab Pincers",
+    "Category": "Ares",
     "Kind": "Kill",
     "Giver": 110,
     "Target": 200,
@@ -32,6 +34,7 @@
   {
     "Id": 15,
     "Name": "Task of Hides",
+    "Category": "Ares",
     "Kind": "Kill",
     "Giver": 110,
     "Target": 220,
@@ -48,6 +51,7 @@
   {
     "Id": 62405,
     "Name": "Find Pilose Antler",
+    "Category": "Ares",
     "Kind": "Kill",
     "Giver": 110,
     "Target": 250,
@@ -64,6 +68,7 @@
   {
     "Id": 62409,
     "Name": "Kill Depressed Poet",
+    "Category": "Ares",
     "Kind": "Kill",
     "Giver": 110,
     "Target": 260,
@@ -80,6 +85,7 @@
   {
     "Id": 13,
     "Name": "Mining Task II: Pig Iron",
+    "Category": "Labour",
     "Kind": "Bring",
     "Giver": 111,
     "Target": 111,
@@ -97,6 +103,7 @@
   {
     "Id": 72404,
     "Name": "Purchase Bananas",
+    "Category": "Merchant",
     "Kind": "Bring",
     "Giver": 112,
     "Target": 112,

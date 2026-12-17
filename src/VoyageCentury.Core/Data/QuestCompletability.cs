@@ -122,6 +122,9 @@ public sealed class QuestCompletability
             foreach (int pre in q.Prerequisites.Where(p => !byId.ContainsKey(p) && !(p == 93208))) Fail(q, $"prerequisite {pre} does not exist");
             if (q.PrerequisiteAny.Count > 0 && !q.PrerequisiteAny.Any(byId.ContainsKey)) Fail(q, "none of its alternative prerequisites exists");
             foreach (QuestItem item in q.RewardItems.Concat(q.GiveItems).Where(i => !KnownItem(data, i.Name))) Fail(q, $"reward or handed article {item.Name} is not an item");
+            // ClientSession counts a Bring quest with Requires one per article carried, a Kill quest with Targets one per kill
+            if (q.Kind == QuestKind.Bring && q.Requires.Count > 0 && q.Count > q.Requires.Count) Fail(q, $"count {q.Count} exceeds its {q.Requires.Count} required articles");
+            if (q.Kind == QuestKind.Kill && q.Targets.Count > 0 && q.Count > q.Targets.Sum(t => Math.Max(1, t.Amount))) Fail(q, $"count {q.Count} exceeds its targets' kills");
         }
         // prerequisite cycles
         var state = new Dictionary<int, int>();

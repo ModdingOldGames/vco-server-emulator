@@ -85,7 +85,7 @@ public sealed partial class Generator
                 quest.Target = giver;
                 quest.Item = requires[0].Name;
                 quest.TargetName = requires[0].Name;
-                quest.Count = requires.Count == 1 ? requires[0].Amount : requires.Sum(i => i.Amount);
+                quest.Count = requires.Count == 1 ? requires[0].Amount : requires.Count;   // with Requires: one per article carried (ClientSession.Carried)
                 if (requires.Count > 1) quest.Requires = requires;
                 quest.Offer = "Bring me " + string.Join(", ", requires.Select(i => $"{i.Amount} {NameOf(i.Name)}")) + ".";
             }
