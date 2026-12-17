@@ -126,6 +126,7 @@ public sealed partial class Generator
             ApplyBboLiveShops070();
             ApplyBboSurveyShops070();
         }
+        FillLabourTwinArticles();
         ApplyBotEconomyGatherables();
         ApplyWearableAppearance070();
         WriteAll();

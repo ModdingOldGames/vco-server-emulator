@@ -21,6 +21,17 @@ public sealed partial class Generator
 
     private static readonly Regex SourcedPosition = new(@"(^|; )map mark '|position[^;]*\[high\]", RegexOptions.Compiled);
 
+    /// <summary>
+    /// Sourced NPCs whose pin is off the walk patch beside a raised walkway, where the nearest open ground (the rule below) is
+    /// the walkway and not the street: the street-level spot next to the pin, read from the scene's walk patch.
+    /// </summary>
+    private static readonly Dictionary<(int Scene, string Name), (float X, float Z, string Why)> StreetSpots = new()
+    {
+        // Istanbul City map mark 1026001.ini mark1 (13, 62) is off the walk patch; the nearest open cell (14, 62) is the 2 m wide
+        // walkway at 7.5 m above the 4.5 m street (rc8 report: the Warehouse Manager stood on a balcony above the street)
+        [(1026001, "Warehouse Manager")] = (17f, 62f, "is off the walk patch next to a raised walkway (7.5 m) above the street (4.5 m)"),
+    };
+
     private void KeepNpcsOnOpenGround()
     {
         string resources = _client.Resources.ResourceRoot;
@@ -45,7 +56,38 @@ public sealed partial class Generator
             foreach (NpcOut npc in scene.OrderBy(n => n.Id))
             {
                 // the server drops a generated NPC that shares a hand-made one's name or spot: nothing to place
-                if (handHere.Any(h => h.Name.Equals(npc.Name, StringComparison.OrdinalIgnoreCase) || Flat(h.X, h.Z, npc.X, npc.Z) <= 6f)) continue;
+                if (handHere.Any(h => h.Name.Equals(npc.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                if (handHere.FirstOrDefault(h => Flat(h.X, h.Z, npc.X, npc.Z) <= 6f) is { } near)
+                {
+                    // a quest NPC on the spot of a hand-made NPC of another name would be dropped as its twin and its quests
+                    // lose their giver (0.70 Traveling Explorer 28151, quests 189/190, pinned 4.9 m from the Athens Trader
+                    // after the rc8 service pins): stand it just clear of the hand-made one instead
+                    if (npc.Role != "quest") continue;
+                    bool Clear(float x, float z) => handHere.All(h => Flat(h.X, h.Z, x, z) > HandClearance)
+                        && scene.All(o => ReferenceEquals(o, npc) || Flat(o.X, o.Z, x, z) >= NpcSpacing);
+                    if (ground.Nearest(npc.X, npc.Z, Clear) is not { } clear)
+                    {
+                        _notes.Add($"quest NPC {npc.Id} {npc.Name} ({scene.Key}) shares the spot of hand-made {near.Id} {near.Name} and has no free spot: the server drops it");
+                        continue;
+                    }
+                    npc.Source += $"; the position ({npc.X:0.##}, {npc.Z:0.##}) was within 6 m of hand-made NPC {near.Id} {near.Name}: moved {Flat(npc.X, npc.Z, clear.X, clear.Z):0.0} m so the server keeps it [server]";
+                    npc.X = clear.X;
+                    npc.Z = clear.Z;
+                    if (ground.FloorAt(clear.X, clear.Z) is float floor) npc.Y = MathF.Round(floor, 2);
+                    moved++;
+                    continue;
+                }
+                if (StreetSpots.TryGetValue((scene.Key, npc.Name), out (float X, float Z, string Why) street)
+                    && ground.Check(street.X, street.Z) == StandingGround.Fault.None)
+                {
+                    npc.Source += $"; the position ({npc.X:0.##}, {npc.Z:0.##}) {street.Why}: moved to ({street.X:0.##}, {street.Z:0.##}) at street level [server, 0.70 walk patch]";
+                    npc.X = street.X;
+                    npc.Z = street.Z;
+                    if (ground.FloorAt(street.X, street.Z) is float floor) npc.Y = MathF.Round(floor, 2);
+                    moved++;
+                    movedSourced++;
+                    continue;
+                }
                 StandingGround.Fault fault = ground.Check(npc.X, npc.Z, npc.Y);
                 bool sourced = SourcedPosition.IsMatch(npc.Source);
                 if (fault == StandingGround.Fault.None || (sourced && fault == StandingGround.Fault.Tight)) continue;
