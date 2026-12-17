@@ -35,8 +35,12 @@ public sealed partial class Generator
 
     private static readonly string[] NewWorldYards = { "Seward", "San Francisco", "San Diego" };
 
-    /// <summary>Rebuild silver of tiers 11 and 12 [server: the research gives none; tier 10 costs 45,000,000].</summary>
-    private static readonly Dictionary<int, int> Silver070 = new() { [11] = 60_000_000, [12] = 90_000_000 };
+    /// <summary>Rebuild silver of tiers 11 and 12: 50,000,000 each, the BBO-Wiki live survey's Shipyard Boss rebuild previews
+    /// (research-070/bbo-live/rebuild_survey.csv: Minglun Double Mast Gunboat, Armored Multi Mast Raiding Ship, Ocean Multi Mast
+    /// Trade Ship, Royal Multi Mast Armor Ship, Guardian Multi Mast Vessel, Multi Mast Ghost Ship all quote 50,000,000) [bbo-live,
+    /// medium]. The 0.70 research gives none (was 60,000,000 / 90,000,000 [server]); BBO quotes tiers 1-9 exactly as the 2007
+    /// guides (500 ... 3,000,000), so its rebuild silver looks unchanged from 0.70.</summary>
+    private static readonly Dictionary<int, int> Silver070 = new() { [11] = 50_000_000, [12] = 50_000_000 };
 
     private void AddResearchShips070(JsonElement hand)
     {
@@ -104,13 +108,13 @@ public sealed partial class Generator
         {
             Tier = 11, Silver = Silver070[11], Count = 220, Timber = new() { 9, 10 }, Metal = new() { 9, 10 }, AttributeLevel = 100,
             Items = new() { ["CJ002248"] = 20, ["CJ002243"] = 20 }, Cities = NewWorldYards.Where(p => FindPlace(p) != null).ToList(),
-            Source = "research secG: New World shipyards rebuild Lv 11-12 ships with colony / New World timber and metal [high]; amounts, silver and the level 12 colony materials Norland Timber / Truesilver Ore chosen [server]",
+            Source = "research secG: New World shipyards rebuild Lv 11-12 ships with colony / New World timber and metal [high]; silver 50,000,000: BBO-Wiki live survey rebuild previews [bbo-live, medium]; amounts and the level 12 colony materials Norland Timber / Truesilver Ore chosen [server]",
         });
         _rebuilds.Add(new RebuildOut
         {
             Tier = 12, Silver = Silver070[12], Count = 250, Timber = new() { 10 }, Metal = new() { 10 }, AttributeLevel = 110,
             Items = new() { ["CJ002252"] = 40, ["CJ002247"] = 40 }, Cities = NewWorldYards.Where(p => FindPlace(p) != null).ToList(),
-            Source = "research secG #13: Lv 12 flagships use Lv 12 colony timber + Titaniumgold [high]; amounts and silver [server]",
+            Source = "research secG #13: Lv 12 flagships use Lv 12 colony timber + Titaniumgold [high]; silver 50,000,000: BBO-Wiki live survey rebuild previews [bbo-live, medium]; amounts [server]",
         });
         _notes.Add($"0.70 ships tiers 11-12: {added} hulls, 2 rebuild steps");
     }

@@ -31,14 +31,20 @@ namespace OpenVCO.Bots.Knowledge
 
         /// <summary>
         /// [estimate] Gatherable premium: the most a bot asks or pays for a gatherable (ore, logs, smelted metal, timber, fish,
-        /// plants: no NPC shop sells them, OpenVCO design 2026-12-13) over its reference value: +100 %, so the cap is twice
-        /// the base price. With no merchant to fall back on, a shortage may push the price up to that and no further, so a
-        /// newbie smith is never priced out by a bot. The market price itself is held under it too.
+        /// plants) over its reference value (the 0.70 base price): +100 %, so the cap is twice the base price. A shortage may
+        /// push the price up to that and no further, so a newbie smith is never priced out by a bot. The market price itself
+        /// is held under it too. The merchants that sell gatherables (2026-12-17) charge the BBO live NPC price, 20-50 x the
+        /// base, so the cap also keeps every bot well under the merchant.
         /// </summary>
         public const double GatherablePremium = 1.0;
 
-        /// <summary>The most a bot asks or pays for a gatherable of base price <paramref name="reference"/>.</summary>
-        public static long GatherableCap(long reference) => (long)Math.Floor(Math.Max(1, reference) * (1 + GatherablePremium));
+        /// <summary>The most a bot asks or pays for a gatherable of base price <paramref name="reference"/>: twice the base, and
+        /// at least one silver under the merchant's price <paramref name="npcSell"/> when a merchant sells it (0 = none).</summary>
+        public static long GatherableCap(long reference, long npcSell = 0)
+        {
+            long cap = (long)Math.Floor(Math.Max(1, reference) * (1 + GatherablePremium));
+            return npcSell > 1 ? Math.Min(cap, npcSell - 1) : cap;
+        }
 
         /// <summary>[estimate] Undercut per 6 hours a listing stays unsold, by personality (fraction of the market price).</summary>
         public const double MaxUndercut = 0.40;

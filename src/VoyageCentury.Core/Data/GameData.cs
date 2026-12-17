@@ -61,6 +61,9 @@ public sealed class GoodsDefinition
     public int Heal { get; set; }
     public int Sp { get; set; }
     public bool Instant { get; set; }
+    /// <summary>What an NPC shop charges when it differs from Price (0 = Price): gatherables sell at the BBO live NPC price
+    /// while Price, the 0.70 base, stays the buy-back base and the market reference (docs/market-prices.md "Gatherables").</summary>
+    public int ShopPrice { get; set; }
 }
 
 public sealed class ItemData
@@ -319,6 +322,9 @@ public sealed class GameData
     public int PhotoOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? goods.Photo : 0;
 
     public int PriceOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? goods.Price : 10;
+
+    /// <summary>What an NPC shop charges for the article: its ShopPrice when set, else its base price.</summary>
+    public int ShopPriceOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? (goods.ShopPrice > 0 ? goods.ShopPrice : goods.Price) : 10;
 
     public int HealOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? goods.Heal : 0;
 

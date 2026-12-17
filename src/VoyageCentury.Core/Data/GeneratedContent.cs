@@ -107,6 +107,7 @@ public static class GeneratedContent
         int added = 0;
         foreach ((string key, GoodsDefinition definition) in Read<ItemFile>(settings, "items.json")?.Goods ?? [])
             if (goods.TryAdd(key, definition)) added++;
+            else if (definition.ShopPrice > 0 && goods[key].ShopPrice == 0) goods[key].ShopPrice = definition.ShopPrice; // NPC price of a hand-made article
         // Articles that exist for their buff (buffs.json ItemProps): a potion icon and a price [server: the client has neither].
         if (BuffItemProps(settings) is { ValueKind: JsonValueKind.Object } buffItems)
             foreach (JsonProperty item in buffItems.EnumerateObject())

@@ -107,12 +107,17 @@ public sealed partial class Generator
             // Append the port officials after quest NPCs to preserve their assigned ids.
             AddPracticeFields070();
             PlaceCityLeaders();
+            PlaceServiceNpcsAtWorldPins070();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();
         BuildRecipeFamilies();
         BuildDrawings();
-        if (Is070) ApplyBboLiveShops070();
+        if (Is070)
+        {
+            ApplyBboLiveShops070();
+            ApplyBboSurveyShops070();
+        }
         ApplyBotEconomyGatherables();
         ApplyWearableAppearance070();
         WriteAll();

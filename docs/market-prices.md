@@ -191,42 +191,40 @@ What it shows:
 - In the separate demand test (stub population) 300 Violets wanted with none offered lift the price from 45 to 135 in two
   days; 400 Cloves on offer with nobody wanting them bring it from 45 to 22 (its floor) within a day.
 
-## 8. Gatherables: bot-economy only (OpenVCO design decision 2026-12-13, not 0.70)
+## 8. Gatherables: bots supply them, merchants sell them dear (OpenVCO design, revised 2026-12-17)
 
-In 0.70 the smiths sold ore and timber (Pig Iron, Level 1 Timber, the Beirut smith's 7 ores and 7 timbers seen live in BBO).
-OpenVCO departs from that on purpose: **no NPC shop sells what the gathering professions produce**; the bot population
-supplies it through the auction house. NPCs still **buy** all of it at the usual buy-back price.
+In 0.70 the smiths sold ore and timber (Pig Iron, Level 1 Timber; the BBO live survey shows every smith selling Pig Iron ..
+Pure Silver and Level 1-7 Timber). From 2026-12-13 to 2026-12-17 OpenVCO took them off every shelf (bot economy only). The
+user changed his mind: **the merchants that sold them sell them again, at the high BBO live NPC price, so the gathering
+bots can still undercut the merchant profitably.** NPCs still **buy** all gatherables at the usual buy-back price.
 
 - **Gatherable** (`MarketPricing.Gatherables`): every yield of a gathering node (`resources.json`: ore, logs, fish, plants,
   salvage) plus every product of a gathering skill's own recipe (Mining smelts Pig Iron .. Black Gold, Lumber saws Level
-  1-10 Timber). Excluded: trade goods (item type 14: Fish, Olive, Coffee, Gold, Tulip, Ginseng, ... port cargo, still at the
-  port markets) and monster drops. 0.70 data: 595 articles.
-- **Shops**: the content generator's last pass (`Generator.BotEconomy070`, `ApplyBotEconomyGatherables`) strips them from
-  every shop shelf except the port market (view 21) and notes it in the NPC's `ShopSources.BotEconomy`, so a new observed
-  shop row cannot add them back. The hand-made Athens Blacksmith (and the colony smiths / Weapon Store copied from it) no
-  longer lists Pig Iron and Level 1 Timber. Removed in 0.70 data: Beirut Blacksmith's Pig Iron, Pure Iron, Bronze, Brass,
-  Copper, Green Silver, Pure Silver and Level 1-7 Timber; Pig Iron and Level 1 Timber at the Athens smith, Weapon Store and
-  the 9 colony smiths. Moulds, tools and drawings stay.
-- **Price band**: floor = the NPC buy-back (50 % of the base price, as for everything); cap = **2 x the base price**
-  (`MarketPriceRules.GatherablePremium` = 1.0 [estimate]). Bot asks, bot bids, what a bot pays and the market price itself
-  stay inside it, so a shortage lifts the price (the market drive then pulls gatherers to it, section 5) but never prices a
-  newbie smith out. Why 2x: with no merchant fallback the +20 % shop premium would leave no room for a shortage signal;
-  three times would make the first Pig Iron dearer than the Inferior Pickaxe it is meant to feed.
-- **Supply** (`ActivitySimulator`): gatherers list what they do not use themselves (`ListMaterials`, now for gatherables
-  too); after each gathering run a miner smelts and a lumberjack saws about half of the raw ore / logs its skill can
-  process (`ProcessHarvest`, the players' recipe rules) so both the raw yield and Pig Iron / Timber reach the market; a
-  gatherer whose skill has outgrown its tool buys the next tier a shop sells (`UpgradeGatherTool`, Pickaxe 17,000 etc.),
-  without which no bot would ever reach level 4+ material.
-- **Check** (`GatherableSupplyTests`, 2026-12-13): no NPC shop outside the port markets stocks a gatherable; all 595 have a
-  producer reachable by the bots (a node in a linked scene, or a gathering recipe whose inputs are produced). A 10-day run
-  of 48 bots (each with one gathering skill at levels 1-60 and its tool) listed 41-43 gatherables: Impure Mineral, Ore, Iron
-  Ore, Level 1-3 logs, Pig Iron, Pure Iron, Bronze, Brass, Copper, Level 1-2 Timber, level 1-3 fish, most level 1-2
-  plants; 0 lots outside floor / cap. Market prices: Impure Mineral 24 (base 30), Pig Iron 107-118 (base 90, cap 180), Level
-  1 log 10 (base 20), Level 1 Timber 66-79 (base 60, cap 120). Higher tiers (ore / log level 4+, plants level 3+) need
-  gatherers of skill 31+ with the plain tool; the population reaches them only as it ages, so early in a server's life the
-  high tiers are scarce (by design: slow 2007 journey).
-- **Quests**: none becomes impossible (everything is gatherable or smeltable, and on the market). Quests whose Pig Iron /
-  timber could be shop-bought before and now come from gathering or the auction house: Athens 13 "Mining Task II: Pig Iron"
-  (20) and 14 (Pure Iron 20); daily 628 / 629 "Building Athens" (Level 1 Timber 10, Pig Iron 10), 821, 822; events 33, 35,
-  539-552; 1.15 quests 230, 231, 249, 250, 407, 408, 421, 422; the "Labour" quests 80101-85802 (Bronze, Brass, Pure Iron, Pig
-  Iron, Level 1-4 Timber, 20 each). No tutorial text tells the player to buy ore or timber at a smith.
+  1-10 Timber). Excluded: trade goods (item type 14, port cargo) and monster drops. 0.70 data: 595 articles.
+- **Two prices per article.** `Price` (items.json Goods) stays the 0.70 base: the NPC buy-back (50 %) and the market's
+  reference. `ShopPrice` (new, `GameData.ShopPriceOf`) is what a merchant charges when it differs: the BBO live survey's
+  unit price (`Generator.BotEconomy070`, `research-070/bbo-live/shop_survey.csv`): Pig Iron 2,000 (base 90), Pure Iron
+  4,000, Bronze 6,000, Brass 8,000, Copper 10,000, Green Silver 12,000, Pure Silver 14,000, Level n Timber 2,000 x n (base
+  60 .. 260) [bbo-live]. Pig Iron and Level 1 Timber are hand-made goods: their ShopPrice is in `data/game/items.json`; the Shipyard
+  Boss's shipbuilding-materials menu (`ships.json` Supplies) keeps 60 / 90 so the level 1 rebuild stays affordable. A gatherable a merchant
+  sells without a survey price would get an estimate (max(25 x base, 2,000 x level)) [estimate]; none does today. Level 4
+  Cloth (a sewing product that is also a fishing salvage yield) keeps its 0.70 price like the rest of the cloth ladder.
+- **Shops**: whatever the 0.70 / period lists and the BBO observations put on a shelf stays there
+  (`ShopSources.Gatherables` names the gatherables an NPC sells). The hand-made Athens Blacksmith (and the Weapon Store and
+  colony smiths copied from it) sells Pig Iron .. Pure Silver and Level 1-7 Timber again.
+- **Price band** for the bots: floor = the NPC buy-back (50 % of the base price); cap = min(**2 x the base price**,
+  merchant price - 1) (`MarketPriceRules.GatherableCap`, premium 1.0 [estimate]). Bot asks, bot bids, what a bot pays and
+  the market price itself stay inside it, so the bots always undercut the merchant by a wide margin (Pig Iron: floor 45,
+  cap 180, merchant 2,000) and a shortage lifts the price (the market drive pulls gatherers to it, section 5) without
+  pricing a newbie smith out.
+- **Abstract bots** never buy a gatherable from the merchant: `PopulationWorld.ShopItems` leaves gatherables out (at 20-50 x
+  the market price no trader would), so crafting bots buy from the gatherers' auction lots as before.
+- **Supply** (`ActivitySimulator`): gatherers list what they do not use themselves (`ListMaterials`); after each gathering
+  run a miner smelts and a lumberjack saws about half of the raw ore / logs its skill can process (`ProcessHarvest`) so both
+  the raw yield and Pig Iron / Timber reach the market; a gatherer whose skill has outgrown its tool buys the next tier a
+  shop sells (`UpgradeGatherTool`).
+- **Check** (`GatherableSupplyTests`): the smiths' ladders are on sale; for every gatherable a merchant sells, buy-back <
+  bot cap < merchant price; every gatherable has a producer the bots can reach; a 10-day run of 48 bots lists the low tiers
+  (Impure Mineral, Pig Iron, Level 1 log, Level 1 Timber, level 1 fish and plants) with no lot outside floor / cap.
+- **Quests**: the Athens labour / daily quests that ask for Pig Iron and timber can again be bought from the smith (dear)
+  or from the gatherers (cheap).

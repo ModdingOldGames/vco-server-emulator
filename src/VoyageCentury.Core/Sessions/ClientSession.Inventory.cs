@@ -131,7 +131,7 @@ public sealed partial class ClientSession
 
     public int ShopPrice(string name)
     {
-        int price = TradeGoods(name) ? MarketBuyPrice(name) : Context.Data.PriceOf(name);
+        int price = TradeGoods(name) ? MarketBuyPrice(name) : Context.Data.ShopPriceOf(name);
         int discount = DiscountPercent(name);
         if (discount > 0) price = Math.Max(1, price * (100 - discount) / 100);
         return price;

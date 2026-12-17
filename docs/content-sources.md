@@ -1547,7 +1547,7 @@ Level a..b Mould, "Telescopes all tiers" = IDName00004798-4806. Only server arti
 without one and BBO-only names are listed in the NPC's `ShopSources.Stock` ("BBO live 2026-12-13 (user observation) ...
 [bbo-live, medium] (was: ...)") and in `research070.json` `BboLive` (per shop: tabs, not sold, added, removed).
 
-Applied so far: Beirut Blacksmith (17 equipment, 24 materials observed, of which only the 10 moulds stay on sale, see "Gatherables are bot-economy only" below; 4 drawings) and Beirut Alchemist (adds the High-level
+Applied so far: Beirut Blacksmith (17 equipment, 24 materials: 7 metals, 7 timbers at the BBO live price (see "Gatherables at the merchants" below) and 10 moulds; 4 drawings) and Beirut Alchemist (adds the High-level
 Vessel). Not sold: the nine telescopes (0.70 names, no item records), Sax Drawing (no Sax in 0.70), Crystal Vessel, Melting
 Activator, Timber Agglutinant (0.70 names, no server article), Small/Medium/Big Medicine Kit (BBO names; 0.70 has
 Low-level/Secondary/High-level Medic Kit, not server articles), No-weight Potion (0.70 item-mall pack DJ007129).
@@ -1560,12 +1560,37 @@ entry (was price 80, durability 200, weight 1, no attack) now carries those valu
 gives the same numbers for the Inferior Timber-felling Axe and Inferior Hoe; they stay at 80 / 200 / 1 until a tooltip is
 seen.
 
-## Gatherables are bot-economy only (`Generator.BotEconomy070`, OpenVCO design 2026-12-13, not 0.70)
+## Gatherables at the merchants (`Generator.BotEconomy070`, OpenVCO design revised 2026-12-17, not 0.70)
 
-Our design decision, not 0.70 data: after every other shop pass (hand-made stock, copied colony stock, GameFAQs lists, BBO
-live rows) the generator removes every gatherable from every NPC shop shelf except the port market (view 21): the yields of
-the gathering nodes and the products of the gathering skills' recipes (ore, logs, smelted metal, timber, fish, plants),
-trade goods (item type 14) excluded. Each NPC that lost articles gets `ShopSources.BotEconomy` ("removed ...: gatherables
-are bot-economy only (OpenVCO design 2026-12-13, not 0.70) [server]") and `summary.json` a "bot economy:" note. The hand-made
-Athens Blacksmith tab 23 dropped Pig Iron and Level 1 Timber at the source (its copies share the list). NPCs keep buying
-them; the bots supply them (docs/market-prices.md section 8).
+From 2026-12-13 to 2026-12-17 this pass stripped every gatherable from every NPC shop. Now (user decision) it no longer
+removes anything: the merchants that sold gatherables (0.70 / period lists, the BBO observations: every smith's Pig Iron ..
+Pure Silver and Level 1-7 Timber) sell them, at the BBO live NPC price written to the article's `ShopPrice` in
+generated items.json (hand-made Pig Iron and Level 1 Timber: data/game/items.json). The base `Price` stays the 0.70 value
+(buy-back and market reference). Each NPC that sells gatherables gets `ShopSources.Gatherables`; `summary.json`
+"gatherables:" lists every priced article and its source. Bot pricing: docs/market-prices.md section 8.
+
+## BBO-Wiki live world survey (`Generator.BboSurvey070`, `Generator.ServicePins070`, 2026-12-17)
+
+`tools/analysis/bbo_wiki_survey.py` condenses the read-only BBO-Wiki notebook's world survey (BBO English live server,
+2026-12-15..17) into `research-070/bbo-live/` shop_survey.csv, market_survey.csv, rebuild_survey.csv and
+figurehead_survey.csv. `Generator.BboSurvey070` (after `Generator.BboLive070`) adds to each surveyed NPC shop the 0.70
+server articles the survey shows there and that NPC lacks, and never removes anything; source `ShopSources.BboSurvey`,
+details (added, not seen, not taken) in research070.json `BboSurvey`. The hand-made Athens Blacksmith, Alchemist and
+Tailor (data/game/npcs.json) got the same additions by hand. `Generator.ServicePins070` moves service NPCs placed at a
+town-map building icon to their 0.70 map2 world pin when 5-40 m off (five NPCs). Rebuild silver of ship tiers 11 and 12 is
+the survey's 50,000,000 (`Generator.Ships070` Silver070; was a server guess). Full cross-reference and decisions:
+docs/research/bbo-wiki-crossref-merchants-world.md.
+
+## Gear durability, weight and quest-gear stats from BBO-Wiki (`Generator.GearBboWiki070`, 2026-12-17)
+
+`data/game/research-070/items/gear_bbo_wiki_070.csv` (built by `tools/research/bbo_wiki_gear.py` from the BBO-Wiki
+notebook and the 2009 wiki rows) sets DFG/DFGMax and Weight of 704 worn articles that still had the placeholders
+(DFGMax 100, weight 3 / 2 / 1): 2009 wiki 79, BBO tooltip 249 / 245, class model [estimate] 312 / 346. Quest jewellery seen
+in BBO takes the BBO stats and level (24 articles, no 0.70 source); quest weapons/outfits are only capped at BBO (17
+values). Model and tables: [gear-progression.md](gear-progression.md); decisions: [research/bbo-wiki-crossref-items.md](research/bbo-wiki-crossref-items.md).
+
+## No timed items, no cash shop (`data/game/no-cash-shop.json`, `CashShopPolicy`, 2026-12-17)
+
+OpenVCO design rule, not 0.70: 31 item-mall / timed articles (double-EXP pellets and rollers, guardian spells, automatic
+practice scrolls, socket gems, the pet enlargement bag) are taken off every shelf and starter kit at load; each has its
+evidence in the file. `NoCashShopTests` checks no expiry and no grant path.
