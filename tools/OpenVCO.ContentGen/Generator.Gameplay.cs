@@ -78,6 +78,7 @@ public sealed partial class Generator
     {
         IndexItemNames();
         BuildMaterials();
+        BuildShipFittingItems();
         BuildRecipes();
         BuildLoot();
         BuildNodes();

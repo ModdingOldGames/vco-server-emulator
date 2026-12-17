@@ -1,0 +1,161 @@
+using OpenVCO.Client;
+using OpenVCO.Protocol;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol.Packets;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// 0.70 figureheads and ship armour (Data/ShipFittingTables.cs, Sessions/ClientSession.ShipFittings.cs): fitted in port into
+/// the Ship Property cells 3 / 1, they raise the ship's maxima and take damage off volleys, rams, burning, smoke and storms.
+/// </summary>
+[Collection("server")]
+public sealed class ShipFittingTests
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+    private const string FireSwordfish = "IDName00003992";
+    private const string FireDolphin = "IDName00003994";
+    private const string ShipArmour = "IDName00004052";
+    private const string RamProof = "IDName00004192";
+
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public ShipFittingTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private async Task<GameClient> JoinAsync(string account)
+    {
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
+        await client.JoinAsync(account[..1].ToUpperInvariant() + account[1..]);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        return client;
+    }
+
+    private static async Task Pump(GameClient client, int ms = 400) => await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(ms));
+
+    private T OnServer<T>(Func<ServerContext, T> action)
+    {
+        ServerContext context = _fixture.Server!.Context;
+        lock (context.World.Sync) return action(context);
+    }
+
+    private ClientSession Session(string name) => OnServer(context => context.World.FindPlayer(name)!);
+
+    private static int BagSlot(ClientSession session, string item)
+        => session.Items.Where(pair => pair.Value.Name == item).Select(pair => pair.Key).FirstOrDefault();
+
+    [Fact]
+    public void Tables_carry_the_0_70_numbers_and_tooltip_properties()
+    {
+        Assert.Equal(30, ShipFittingTables.Figureheads.Length);
+        Assert.Equal(40, ShipFittingTables.Armours.Length);
+        FigureheadRow dolphin = ShipFittingTables.Figurehead(FireDolphin)!;
+        // BBO live Fire Dolphin tooltip = 52pk: hull 80, sail 90, sailors 7, cannons 2, resists 8 / 12 / 10.
+        Assert.Equal((80, 90, 7, 2, 8, 12, 10), (dolphin.Hull, dolphin.Sail, dolphin.Sailors, dolphin.Cannons, dolphin.BurnResist, dolphin.SmokeResist, dolphin.StormResist));
+        ShipArmourRow golden = ShipFittingTables.Armours.Single(a => a.Family == 0 && a.Level == 10);
+        Assert.Equal((193, 154, 30500), (golden.Hull, golden.Sail, golden.Durability));
+        Assert.Equal("IDName00004070", ShipFittingTables.ArmourKey(golden));
+        Dictionary<string, Dictionary<string, object>> props = ShipFittingTables.ItemProps();
+        Assert.Equal(80L, props[FireDolphin]["AddShipMaxHP"]);
+        Assert.Equal(10L, props[FireDolphin]["Stormproof"]);
+        Assert.Equal(20L, props[RamProof]["DDBump"]);
+        Assert.Equal(2L, props[FireDolphin]["NeedShipLevel"]);
+        // The figurehead icons follow the animal (level), not the element.
+        Assert.Equal(ShipFittingTables.FigureheadPhoto(dolphin), ShipFittingTables.FigureheadPhoto(ShipFittingTables.Figurehead("IDName00004014")!));
+    }
+
+    [Client070InstallFact]
+    public async Task Figurehead_raises_the_ship_maxima_in_port_and_comes_off_into_the_bag()
+    {
+        using GameClient captain = await JoinAsync("itfigurehead");
+        captain.Say($"/give {FireSwordfish} 1");
+        captain.Say($"/give {FireDolphin} 1");
+        await Pump(captain, 800);
+        ClientSession s = Session("Itfigurehead");
+        (int hull, int sail, int load, int sailors, int ports) = OnServer(_ => (s.FleetHullMax, s.FleetSailMax, s.FleetLoadMax, s.FleetSailorsMax, s.FleetCannonsPerSide));
+        Assert.Equal(1, OnServer(_ => Math.Max(1, s.ShipTier)));
+        Assert.Equal(FireSwordfish, OnServer(context => context.Data.Items.Goods.ContainsKey(FireSwordfish) ? FireSwordfish : ""));
+
+        // The level-2 Dolphin needs a level-2 ship.
+        OnServer(_ => s.FitShipArm(ViewId.BagItems, BagSlot(s, FireDolphin)));
+        Assert.Null(OnServer(_ => s.Character.ShipFigurehead));
+
+        OnServer(_ => s.FitShipArm(ViewId.BagItems, BagSlot(s, FireSwordfish)));
+        Assert.Equal(FireSwordfish, OnServer(_ => s.Character.ShipFigurehead?.Name));
+        Assert.Equal(0, OnServer(_ => BagSlot(s, FireSwordfish)));
+        // Fire Swordfish: hull +19, sail +44, sailors +2, cannons +2 (one a side), burn 7 / smoke 10 / storm 7 %.
+        Assert.Equal((hull + 19, sail + 44, load, sailors + 2, ports + 1), OnServer(_ => (s.FleetHullMax, s.FleetSailMax, s.FleetLoadMax, s.FleetSailorsMax, s.FleetCannonsPerSide)));
+        Assert.Equal((7, 10, 7), OnServer(_ => (s.BurnResistPercent, s.SmokeResistPercent, s.StormResistPercent)));
+        Assert.Equal(93, OnServer(_ => s.BurnTaken(100)));
+        Assert.Equal(3, OnServer(_ => s.SmokeStacksTaken(3)));
+        Assert.Equal(9, OnServer(_ => s.SmokeStacksTaken(10)));
+
+        // The Ship Property window shows it in the STATUARY cell with its 0.70 tooltip properties.
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Views.TryGetValue(SeaPackets.ShipEquipmentView, out var v)
+            && v.Items.TryGetValue(ClientSession.FigureheadSlot, out var item) && item.TryGetValue("AddShipMaxHP", out object? hp) && Convert.ToInt32(hp) == 19, Wait),
+            "no figurehead in the ship equipment view");
+
+        OnServer(_ => s.FitShipArm(SeaPackets.ShipEquipmentView, ClientSession.FigureheadSlot));
+        Assert.Null(OnServer(_ => s.Character.ShipFigurehead));
+        Assert.NotEqual(0, OnServer(_ => BagSlot(s, FireSwordfish)));
+        Assert.Equal((hull, sail, sailors, ports), OnServer(_ => (s.FleetHullMax, s.FleetSailMax, s.FleetSailorsMax, s.FleetCannonsPerSide)));
+    }
+
+    [Client070InstallFact]
+    public async Task Armour_takes_its_reduction_off_volleys_and_rams_wears_and_is_repaired_with_the_hull()
+    {
+        using GameClient captain = await JoinAsync("itshiparmour");
+        captain.Say($"/give {ShipArmour} 1");
+        await Pump(captain, 800);
+        ClientSession s = Session("Itshiparmour");
+        OnServer(_ => s.FitShipArm(ViewId.BagItems, BagSlot(s, ShipArmour)));
+        Assert.Equal(ShipArmour, OnServer(_ => s.Character.ShipArmour?.Name));
+        Assert.Equal((6, 5, 0), OnServer(_ => (s.ArmourHullReduction, s.ArmourSailReduction, s.ArmourRamReduction)));
+
+        AmmunitionDefinition ball = OnServer(context => SeaWorld.Of(context).Data.Ammunition.First(a => a.Hull > 0));
+        VolleyDamage bare = CombatRules.Volley(4, 60, ball, 0, 0);
+        VolleyDamage armoured = CombatRules.Volley(4, 60, ball, 6, 5);
+        Assert.True(armoured.Hull < bare.Hull, $"armour took nothing off: {armoured.Hull} vs {bare.Hull}");
+
+        // One durability point a ball; a broken armour protects no more until repaired.
+        int max = OnServer(_ => ClientSession.MaxDurability(s.Character.ShipArmour!));
+        Assert.Equal(1385, max);
+        OnServer(_ => { s.WearArmour(5); return 0; });
+        Assert.Equal(max - 5, OnServer(_ => ClientSession.Durability(s.Character.ShipArmour!)));
+        OnServer(_ => { s.WearArmour(max); return 0; });
+        Assert.Equal((0, 0), OnServer(_ => (s.ArmourHullReduction, s.ArmourSailReduction)));
+        Assert.True(OnServer(_ => s.ShipArmWear) >= max, "the shipyard repair bill does not count the armour");
+
+        // Ram Proof: DDBump comes off every ram.
+        OnServer(_ => { s.Character.ShipArmour = new ItemStack { Name = RamProof, Amount = 1 }; return 0; });
+        Assert.Equal(80, OnServer(_ => s.ArmourRamTaken(100)));
+        Assert.Equal(1, OnServer(_ => s.ArmourRamTaken(10)));
+    }
+
+    [Client070InstallFact]
+    public async Task Route_stunt_arc_bonus_is_sent_for_the_sea_arcs_and_the_cannon_tooltip()
+    {
+        using GameClient captain = await JoinAsync("itarcbonus");
+        await Pump(captain, 400);
+        ClientSession s = Session("Itarcbonus");
+        OnServer(_ =>
+        {
+            s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "WORK_USKILL_PJGL", Level = 2 });
+            s.Character.CannonsLeft = Math.Max(1, s.Character.CannonsLeft);
+            s.RefreshCannonArcs();
+            return 0;
+        });
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Self.Properties.TryGetValue("AddFireAngle", out object? angle) && Convert.ToSingle(angle) == 6f, Wait),
+            "AddFireAngle never reached the client");
+        Assert.True(captain.World.Views.TryGetValue(SeaPackets.ShipEquipmentView, out var view)
+            && view.Items.Values.Any(item => item.TryGetValue("FireAngle_f", out object? plus) && Convert.ToSingle(plus) == 6f), "no Plus Firing Angle on the cannon");
+    }
+}

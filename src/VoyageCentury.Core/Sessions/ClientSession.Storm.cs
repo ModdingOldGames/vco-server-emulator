@@ -136,6 +136,8 @@ public sealed partial class ClientSession
         StormRules rules = StormRule;
         EnsureShipState();
         float share = anchored ? rules.AnchoredDamagePercent / 100f : 1f;
+        // the figurehead's "Withstand storm damage" (Stormproof) keeps its percent of the battering off hull and sails
+        share *= (100 - StormResistPercent) / 100f;
         int hullLoss = Math.Max(1, (int)MathF.Round(ShipHullMax * rules.HullPercentPerTick / 100f * share));
         int sailLoss = Math.Max(1, (int)MathF.Round(FleetSailMax * rules.SailPercentPerTick / 100f * share));
         SetShipSail(ShipSail - sailLoss);
