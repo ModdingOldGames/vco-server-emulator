@@ -83,15 +83,18 @@ public sealed partial class ClientSession
 
     public int ShipTier => ActiveShipType.Tier;
 
-    public int FleetHullMax => ActiveShipType.Hull + Yard.Rules.WeaponHull * (ActiveShip.LevelFight - 1) + Yard.Rules.StructureHull * (ActiveShip.LevelLoad - 1);
+    public int FleetHullMax => ActiveShipType.Hull + Yard.Rules.WeaponHull * (ActiveShip.LevelFight - 1) + Yard.Rules.StructureHull * (ActiveShip.LevelLoad - 1)
+        + (FittedFigurehead?.Hull ?? 0);
 
-    public int FleetSailMax => ActiveShipType.Sail + Yard.Rules.ManeuverSail * (ActiveShip.LevelMove - 1) + Yard.Rules.WeaponSail * (ActiveShip.LevelFight - 1);
+    public int FleetSailMax => ActiveShipType.Sail + Yard.Rules.ManeuverSail * (ActiveShip.LevelMove - 1) + Yard.Rules.WeaponSail * (ActiveShip.LevelFight - 1)
+        + (FittedFigurehead?.Sail ?? 0);
 
-    public int FleetLoadMax => ActiveShipType.Load + Yard.Rules.StructureLoad * (ActiveShip.LevelLoad - 1);
+    public int FleetLoadMax => ActiveShipType.Load + Yard.Rules.StructureLoad * (ActiveShip.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0);
 
-    public int FleetSailorsMax => Math.Max(1, ActiveShipType.Sailors);
+    public int FleetSailorsMax => Math.Max(1, ActiveShipType.Sailors) + (FittedFigurehead?.Sailors ?? 0);
 
-    public int FleetCannonsPerSide => ActiveShipType.CannonsPerSide;
+    /// <summary>Gun ports a side: the ship type's, plus half of the figurehead's "Cannons +N" (ClientSession.ShipFittings.cs).</summary>
+    public int FleetCannonsPerSide => ActiveShipType.CannonsPerSide + FigureheadCannonsPerSide;
 
     public int ShipAttributeCap => ShipRebuildRules.AttributeCap(Yard.Rules, ShipTier);
 
@@ -163,6 +166,7 @@ public sealed partial class ClientSession
             ["S/MastBack"] = type.MastBack,
         };
         foreach ((string name, object value) in SeaPackets.Known(values)) ship[name] = value;
+        ApplyShipFittingLooks(ship);
     }
 
     public PropertyBag FleetShipDetails()

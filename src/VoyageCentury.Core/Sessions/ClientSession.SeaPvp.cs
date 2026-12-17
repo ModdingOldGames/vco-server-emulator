@@ -33,6 +33,7 @@ public sealed partial class ClientSession
         if (view == SeaPackets.ShipEquipmentView) return UnfitShipArm(index);
         if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return false;
         if (FishingNet(item.Name)) return FitShipNet(view, index, item);
+        if (IsShipFitting(item.Name)) return FitShipFitting(view, index, item);
         string type = ItemCatalog.Text(item.Name, "GoodsType");
         if (type is not (RamGoodsType or HookGoodsType)) return FitSalvagedCannon(view, index, item);
         if (AtSea)
@@ -74,6 +75,7 @@ public sealed partial class ClientSession
     public bool UnfitShipArm(int slot)
     {
         if (slot == NetSlot) return UnfitShipNet();
+        if (slot is ArmourSlot or FigureheadSlot) return UnfitShipFitting(slot);
         if (slot != RamItemSlot && slot != HookSlot) return false;
         bool ram = slot == RamItemSlot;
         string fitted = ram ? Character.ShipRam : Character.ShipHook;
@@ -164,7 +166,8 @@ public sealed partial class ClientSession
     /// <summary>Durability points the fitted ram and hook have lost (the shipyard repairs them with the hull).</summary>
     public int ShipArmWear
         => (Character.ShipRam.Length > 0 && DurabilityMax(Character.ShipRam) > 0 ? DurabilityMax(Character.ShipRam) - ArmDurability(Character.ShipRam, true) : 0)
-           + (Character.ShipHook.Length > 0 && DurabilityMax(Character.ShipHook) > 0 ? DurabilityMax(Character.ShipHook) - ArmDurability(Character.ShipHook, false) : 0);
+           + (Character.ShipHook.Length > 0 && DurabilityMax(Character.ShipHook) > 0 ? DurabilityMax(Character.ShipHook) - ArmDurability(Character.ShipHook, false) : 0)
+           + ShipArmourWear;
 
     private int ArmWear(bool ram) => ram ? Character.ShipRamWear : Character.ShipHookWear;
 
@@ -202,6 +205,7 @@ public sealed partial class ClientSession
     {
         Character.ShipRamWear = 0;
         Character.ShipHookWear = 0;
+        RepairShipArmour();
         SendShipArms();
     }
 
@@ -264,6 +268,7 @@ public sealed partial class ClientSession
         ShowShipArm(RamItemSlot, Character.ShipRam, RamArmType);
         ShowShipArm(HookSlot, Character.ShipHook, ShipArmHook);
         ShowShipNet();
+        SendShipFittings();
     }
 
     // ---------------------------------------------------------------- broadsides at players
@@ -319,7 +324,8 @@ public sealed partial class ClientSession
         int balls = Math.Min(cannons, stock);
         int chance = CombatRules.CannonHitPercent(CannonAccuracy(rules), target.BuffEffect("ShipDodgePercent"));
         int hits = CombatRules.SeaHits(balls, chance);
-        VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, 0, 0, SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100);
+        VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, target.ArmourHullReduction, target.ArmourSailReduction,
+            SeaStance == SeaStanceGuard ? rules.GuardDamagePercent : 100);
         int reload = (int)(Math.Max(0.5f, cannon.ReloadSeconds) * 1000);
         _seaReadyAt[side] = now + reload;
         Character.Ammunition![ammunitionName] = stock - balls;
@@ -339,6 +345,7 @@ public sealed partial class ClientSession
             int counted = Math.Min(damage.Hull, target.ShipHull) + Math.Min(damage.Sail, target.ShipSail);
             if (InWorld && hits > 0) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
             target.TakeShipDamage(this, ammunition.ShellType, balls, hits, damage.Hull, damage.Sail, damage.Sailors, x, z);
+            target.WearArmour(hits);
             if (hits > 0 && target.InWorld && target.AtSea && !target.SeaSunk) AmmunitionAccidents(ammunition, null, target);
         });
     }

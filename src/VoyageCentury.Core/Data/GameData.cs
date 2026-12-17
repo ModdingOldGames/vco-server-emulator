@@ -285,6 +285,7 @@ public sealed class GameData
         events.Install(settings, npcs, monsters, items);
         SeaWeapons.Build(settings);
         SeaWeapons.Register(items.Goods, npcs);
+        ShipFittings.Register(items.Goods);
         AddWindowOptions(npcs);
         cashShop.Strip(npcs.Values, items);
         WorkStuntCatalog.Load(settings, buffs);

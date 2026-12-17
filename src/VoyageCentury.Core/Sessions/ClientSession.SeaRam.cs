@@ -257,7 +257,7 @@ public sealed partial class ClientSession
         {
             player!.MarkAttacked();
             player.NoticeSeaAttacker(this);
-            player.TakeShipDamage(this, 1, 1, 1, player.RamTaken(hull), 0, crew, x, z);
+            player.TakeShipDamage(this, 1, 1, 1, player.ArmourRamTaken(player.RamTaken(hull)), 0, crew, x, z);
         }
         if (serial != _helmSerial || Mover == null) return;
         // the blow takes her way off: she sheers off from the target's side and coasts to a stop

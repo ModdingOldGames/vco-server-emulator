@@ -124,6 +124,8 @@ public static class ItemCatalog
         // Sea mines and throwers: the namelist names them, no client table gives them a goods row (Data/SeaWeapons.cs).
         SeaWeapons.Build(settings);
         foreach ((string key, Dictionary<string, object> properties) in SeaWeapons.ItemProps()) items.TryAdd(key, properties);
+        // Figureheads and ship armour: the 0.70 tooltip properties from Data/ShipFittingTables.cs win over older research rows.
+        ShipFittings.Merge(items);
         // pet goods (data/game/pets.json): whistles, capture foods, kits, medicines, manuals, pet gear
         foreach ((string key, Dictionary<string, object> properties) in PetCatalog.For(settings).ItemProps()) items.TryAdd(key, properties);
         AddNeedSex(items, GeneratedContent.Strings(settings));

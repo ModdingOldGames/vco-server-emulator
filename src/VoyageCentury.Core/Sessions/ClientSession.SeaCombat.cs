@@ -391,7 +391,8 @@ public sealed partial class ClientSession
         // Smoke (accident) and a smoke thrower's cloud spoil her gunners' aim (SeaWorld.Weapons.cs).
         int hits = CombatRules.SeaHits(balls, Math.Clamp(definition.HitPercent - ship.HitPenalty - BuffEffect("ShipDodgePercent"), 0, 100));
         SeaDebuff(definition);
-        VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, 0, 0);
+        // The ship armour (ClientSession.ShipFittings.cs) takes its reduction off, like an NPC ship's own armour.
+        VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, ArmourHullReduction, ArmourSailReduction);
         int hullPercent = SeaStance switch
         {
             SeaStanceGuard => rules.GuardHullTakenPercent,
@@ -415,6 +416,7 @@ public sealed partial class ClientSession
             Send(SeaPackets.Volley(ProtocolConstants.SelfObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ, text), "(volley lands)");
             ToOthers(SeaPackets.Volley(ObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ), $"(volley lands on {Name})");
             if (hits <= 0) return;
+            WearArmour(hits);
             if (HarmShip(hull, damage.Sail, damage.Sailors, boarding: false)) LoseShip(definition.Name, definition.Id);
             else SeaNpcAccidents(ammunition, definition);
         });
@@ -726,7 +728,12 @@ public sealed partial class ClientSession
         }
         if (!_cannonSlotsShown.Add(slot))
         {
-            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, slot, new PropertyBag { ["Amount"] = count }), "(cannons)");
+            var update = new PropertyBag { ["Amount"] = count };
+            float angle = CannonFireAngle(ShipCannon) - ShipCannon.FireAngle, reach = CannonRange(ShipCannon) - Sea.CannonReach(ShipCannon);
+            if (angle > 0) update["FireAngle_f"] = angle;
+            if (reach > 0) update["Flight_f"] = reach;
+            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, slot, SeaPackets.Known(update)), "(cannons)");
+            SendCannonBonus(ShipCannon);
             return;
         }
         CannonDefinition cannon = ShipCannon;
@@ -748,7 +755,32 @@ public sealed partial class ClientSession
         item["ShotTime"] = (int)(cannon.ReloadSeconds * 1000);
         item["FireAngle"] = cannon.FireAngle;
         item["Flight"] = Sea.CannonReach(cannon);
+        // 0.70 suspend_goods.ini "Plus Firing Angle ${FireAngle_f}" / "Plus Firing Range ${Flight_f}": the route stunts'
+        // Cannon Frame Improvement / Trajectory Research bonus (CannonFireAngle / CannonRange) on the cannon's tooltip.
+        float angleBonus = CannonFireAngle(cannon) - cannon.FireAngle, rangeBonus = CannonRange(cannon) - Sea.CannonReach(cannon);
+        if (angleBonus > 0) item["FireAngle_f"] = angleBonus;
+        if (rangeBonus > 0) item["Flight_f"] = rangeBonus;
         Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, slot, SeaPackets.Known(item)), "(cannons)");
+        SendCannonBonus(cannon);
+    }
+
+    /// <summary>Re-sends both broadsides with the current route stunt bonus (after a stunt is learned or levelled).</summary>
+    public void RefreshCannonArcs()
+    {
+        RefreshCannons(SeaPackets.LeftCannonSlot);
+        RefreshCannons(SeaPackets.RightCannonSlot);
+    }
+
+    /// <summary>The firing arc and range bonus on the player (0.70 UILogic_Main reads AddFireAngle / AddCannonFlight beside
+    /// the gun's FireAngle / Flight for the minimap fans; the OpenVCO HUD and sea arcs do the same).</summary>
+    private void SendCannonBonus(CannonDefinition cannon)
+    {
+        var bonus = SeaPackets.Known(new PropertyBag
+        {
+            ["AddFireAngle"] = CannonFireAngle(cannon) - cannon.FireAngle,
+            ["AddCannonFlight"] = CannonRange(cannon) - Sea.CannonReach(cannon),
+        });
+        if (bonus.Count > 0) Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, bonus), "(cannon arc bonus)");
     }
 
     private bool HasAmmunition(string name)

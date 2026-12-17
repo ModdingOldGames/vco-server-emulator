@@ -172,7 +172,7 @@ public sealed partial class ClientSession
             item["ShowPrice"] = cannon.Price;
             Send(ViewPackets.AddItem(SeaPackets.YardEquipmentView, cannons.Count, SeaPackets.Known(item)), "(shipyard cannon)");
         }
-        foreach (string arm in ShipArmsSoldHere().Take(Math.Max(0, ViewId.ShopSlots - cannons.Count)))
+        foreach (string arm in ShipArmsSoldHere().Concat(ShipArmourSoldHere()).Take(Math.Max(0, ViewId.ShopSlots - cannons.Count)))
         {
             cannons.Add(arm);
             var item = new PropertyBag
@@ -291,7 +291,7 @@ public sealed partial class ClientSession
             price = cannon.Price;
             most = 2 * FleetCannonsPerSide - (cannon.Name == Character.CannonName ? Character.CannonsLeft + Character.CannonsRight : 0);
         }
-        else if (view == SeaPackets.YardEquipmentView && IsShipArm(name))
+        else if (view == SeaPackets.YardEquipmentView && (IsShipArm(name) || IsShipFitting(name)))
         {
             price = Context.Data.PriceOf(name);
             most = 1;
@@ -330,6 +330,12 @@ public sealed partial class ClientSession
         if (view == SeaPackets.YardEquipmentView && IsShipArm(name))
         {
             BuyShipArm(name);
+            return true;
+        }
+
+        if (view == SeaPackets.YardEquipmentView && IsShipFitting(name))
+        {
+            BuyShipFitting(name);
             return true;
         }
 

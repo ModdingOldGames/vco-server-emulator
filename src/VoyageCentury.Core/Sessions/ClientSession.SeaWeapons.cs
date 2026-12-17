@@ -307,8 +307,9 @@ public sealed partial class ClientSession
                 player!.MarkAttacked();
                 player.NoticeSeaAttacker(this);
                 ClientSession burner = this, victim = player;
+                int burnt = victim.BurnTaken(perSecond);
                 for (int second = 1; second <= thrower.Seconds; second++)
-                    Sea.Later(second, () => { if (victim.InWorld && victim.AtSea && !victim.SeaSunk) victim.TakeShipDamage(burner, 0, 0, 1, perSecond, 0, 0, x, z); });
+                    Sea.Later(second, () => { if (victim.InWorld && victim.AtSea && !victim.SeaSunk) victim.TakeShipDamage(burner, 0, 0, 1, burnt, 0, 0, x, z); });
             }
         }
         else
@@ -322,7 +323,7 @@ public sealed partial class ClientSession
             else
             {
                 player!.MarkAttacked();
-                for (int i = 0; i < MaxBuffStacks; i++) player.ApplyBuff(SeaAccident.Smoke, thrower.Seconds, "smoke thrower of " + Name, stack: true);
+                for (int i = 0; i < player.SmokeStacksTaken(MaxBuffStacks); i++) player.ApplyBuff(SeaAccident.Smoke, thrower.Seconds, "smoke thrower of " + Name, stack: true);
             }
         }
         GainSkillExperience("SKILL_SEABATTLE", (long)(thrower.Amount + 20) * Rule.Skills.SeaBattleExperiencePerDamage);
