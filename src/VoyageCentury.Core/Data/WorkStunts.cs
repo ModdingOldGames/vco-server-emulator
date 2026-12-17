@@ -106,6 +106,14 @@ public static class WorkStuntCatalog
         lock (Gate) Stunts = stunts;
     }
 
+    /// <summary>
+    /// Cooldowns a period source settles where the 0.70 client contradicts itself. Tornado Slash: hover text "3 minutes",
+    /// route tree "Cooldown:3 sec" (also CN woniu and BBO); the English 0.70-era IGG e-book (EB040432, 2009-02, research-070
+    /// igg-site/route_skills_found.csv [medium-high]) gives 30 s, which its Reform passive (-5 s a level) presupposes.
+    /// 3 s made a 70-90 % area attack the strongest land attack by far (docs/research/bbo-wiki-crossref-skills.md).
+    /// </summary>
+    private static readonly Dictionary<string, int> PeriodCooldowns = new(StringComparer.OrdinalIgnoreCase) { ["WORK_USKILL_XFZ"] = 30 };
+
     private static int Seconds(Match m) => m.Success ? int.Parse(m.Groups[1].Value) * (m.Groups[2].Value.StartsWith("min", StringComparison.OrdinalIgnoreCase) ? 60 : 1) : 0;
 
     private static WorkStunt Parse(Tip tip, Tip? tree)
@@ -126,6 +134,7 @@ public static class WorkStuntCatalog
         if (Regex.Match(all, @"(?:SP\s*cost\s*:?\s*(\d+))|(?:costs?\s*(\d+)\s*SP)|(?:uses up\s*(\d+)\s*SP)|(?:(\d+)\s*SP\s*cost)", RegexOptions.IgnoreCase) is { Success: true } sp)
             stunt.SpCost = int.Parse(sp.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value);
         stunt.CooldownSeconds = Seconds(Regex.Match(all, @"cool\s*-?\s*down\s*(?:time)?\s*(?:of|:)?\s*(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
+        if (PeriodCooldowns.TryGetValue(stunt.Key, out int period)) stunt.CooldownSeconds = period;
         stunt.DurationSeconds = Seconds(Regex.Match(all, @"(?:duration\s*:?\s*|for\s*|over\s*|in\s*)(\d+)\s*(min|sec)", RegexOptions.IgnoreCase));
         // Union of SeaWnd in the five 0.70 dlg*SkillRoute.xml files. The server
         // can run without the UI files. Tooltip wording misses e.g. Rapid Firing.

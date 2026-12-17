@@ -151,11 +151,13 @@ Rage of God, Kiss of Holy Gun) one level at skill 40; the late craft stunts (Spl
 
 ## 4. Development-route stunts (WORK_USKILL_*, WORK_MAKE_*)
 
-288 of the 306 route / skill sections are identical in 0.70 and BBO. The 18 that differ, and the decisions:
+288 of the 306 route / skill sections are identical in 0.70 and BBO. The 18 that differ, plus the two places where 0.70's
+own hover and route-tree texts disagree, and the decisions:
 
 | Key (route) | 0.70 text | BBO 1.9 text (and live hover) | Decision |
 |---|---|---|---|
-| WORK_USKILL_XFZ Tornado Slash | 200 SP, **3 minutes** cooldown | 200 SP, **3 seconds** cooldown (live #485 "Cooldown:3 sec") | **Keep 0.70 (180 s).** A 3-second area attack at 70-90 % is BBO power creep; our WorkStuntCatalog already reads the 0.70 text. |
+| WORK_USKILL_XFZ Tornado Slash | hover: 200 SP, **3 minutes** cooldown; route tree (XFZ3): "Cooldown:3 sec" | hover and tree **3 seconds** (live #485 "Cooldown:3 sec") | **30 s (period source).** 0.70 contradicts itself; CN woniu and BBO say 3 s. The English 0.70-era IGG e-book (EB040432, archived 2009-02, `research-070/igg-site/route_skills_found.csv` [medium-high]) gives **30 s**, and its Reform passive (-5 s a level) only makes sense with 30 s. The server ran 3 s (WorkStuntCatalog read the tree): a 3-second 70-90 % area attack was the strongest land attack by far. Now 30 s (`WorkStuntCatalog.PeriodCooldowns`); Reform is not in the 0.70 client, so not added. |
+| WORK_USKILL_QTZL Group Healing | hover "15 seconds cool down"; tree (QTZL5) "Cooldown:10 seconds" | same as 0.70 | **10 s kept** (the tree, and the IGG e-book's Group Heal 10 s). |
 | WORK_USKILL_FH Revival Skill | 300 SP, **15 minutes** cooldown | 300 SP, **5 minutes** | **Keep 0.70 (900 s).** Slower, harder 2007 value (AGENTS.md). |
 | WORK_USKILL_TJ2 Raid | needs Level 5 Medical Room, 1 Sea Battle point | needs Level 1 Medical Room, 5 Sea Battle points | **Keep 0.70.** Different gate, same effect (10/20/30 %). |
 | WORK_USKILL_LS3 Potshot (route 3 variant) | needs Level 3 Canister Ball Knowledge, 20 Sea Battle points | needs Level 5 Chain Canister Ball Knowledge, 15 points (live #444) | **Keep 0.70.** The route-1 variant (LS1) is the same in both. |
@@ -208,9 +210,11 @@ stance numbers (confirmed by the BBO live skill hovers) set the balance; the per
    second for 10 s) instead of beating the late boarding stunt.
 4. **Proficiency** (falchion route) raises Tornado Slash with a **falchion**, not a sword (BBO's correction of a 0.70
    translation slip, as for Falchion Skill).
-5. **Kept against BBO**: Tornado Slash cooldown 3 minutes (BBO 3 s), Revival Skill 15 minutes (BBO 5 min), Raid and Potshot
+5. **Tornado Slash cools down in 30 s** (was 3 s): 0.70's hover (3 min) and tree (3 s) disagree; the 0.70-era IGG
+   e-book's 30 s settles it [medium-high]. 3 s made it the strongest land attack by far.
+6. **Kept against BBO**: Revival Skill 15 minutes (BBO 5 min), Raid and Potshot
    requirements as 0.70, Powerful Cast / Enhanced Water Mines capped at level 3 (BBO lists 4-5), no BBO-only stunts.
-6. **Tooltips** show every level's effect, SP and cooldown of every special skill (Skill Tutor, skills window, Command
+7. **Tooltips** show every level's effect, SP and cooldown of every special skill (Skill Tutor, skills window, Command
    window, shortcut bar) and the handbook lists them (Skills & Stunts).
 
 ## Open

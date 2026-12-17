@@ -432,6 +432,8 @@ public sealed class RouteMechanicsTests
         OnServer(() =>
         {
             Learn(s, "WORK_USKILL_XFZ", 1);
+            // 0.70's hover (3 minutes) and route tree (3 sec) disagree: the 0.70-era IGG e-book's 30 s
+            Assert.Equal(30, WorkStuntCatalog.Find("WORK_USKILL_XFZ")!.CooldownSeconds);
             Assert.Equal(70, s.TornadoPercent(1));
             Assert.Equal(90, s.TornadoPercent(3));
             Learn(s, "WORK_USKILL_CZ", 3);
