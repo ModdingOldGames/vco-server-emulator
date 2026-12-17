@@ -907,6 +907,7 @@ public sealed partial class ClientSession
         foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipEquip, ViewId.ShipArticle, ViewId.Cargo })
             Character.Bags.TryAdd(view, []);
         StowProvisions(Character);
+        DropUnknownArticles();
         CompactBags();
         MoveSeaLogbooksToShip();
         SortMaterials();

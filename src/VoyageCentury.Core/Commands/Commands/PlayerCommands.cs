@@ -401,8 +401,18 @@ public sealed class SlashCommands
                 session.Save();
                 break;
             case "/give" when words.Length >= 2:
-                session.GiveItem(words[1], words.Length > 2 && int.TryParse(words[2], out int giveAmount) ? giveAmount : 1);
+            {
+                // Soldier96 rc8 UI-04: "/give ship" made a bag article of the unknown key "ship" (no name, no icon: a plain
+                // gold circle). Only real articles are given: an item key, or an article's name ("/give Old Cutlass 2").
+                bool counted = words.Length > 2 && int.TryParse(words[^1], out _);
+                int giveAmount = counted ? int.Parse(words[^1]) : 1;
+                string asked = string.Join(' ', words[1..(counted ? ^1 : ^0)]);
+                string? key = session.Context.Data.Items.Goods.ContainsKey(asked) || VoyageCentury.Core.Data.ItemCatalog.Find(asked) != null ? asked
+                    : session.Context.Data.Items.Goods.Keys.FirstOrDefault(k => session.Context.Data.NameOf(k).Equals(asked, StringComparison.OrdinalIgnoreCase));
+                if (key == null) session.SystemMessage($"No article is called '{asked}'. Use an item key or the article's name.");
+                else if (!session.GiveItem(key, giveAmount)) session.SystemMessage("Your bag has no room for it.");
                 break;
+            }
             case "/release":
                 session.Release("A pardon arrives: you are free.");
                 break;
