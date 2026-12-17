@@ -97,6 +97,7 @@ public sealed partial class Generator
             ApplyResearchVcWiki070();
             ApplyBbo070();
             RefitEstimates070();
+            CalibrateLoneBboStoryChains070();
             ApplyTreasureGuide2008();
             ApplyPlantingVideo2007();
             FitTelescopeQuests();
