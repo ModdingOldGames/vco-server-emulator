@@ -49,10 +49,13 @@ public sealed partial class Generator
     private void AssignRespawn()
     {
         // Per-party instance floors (hand-made instances.json, InstanceDirectory); the 2007 open-world dungeons are not copies.
+        // SharedFloors instances (the 0.70 "old copy" portals, Soldier96 rc8 INST-01) keep their floors as the shared dungeon
+        // for every other entrance, so those floors respawn as usual (World.cs: a copy only respawns RespawnInCopies spots).
         var copies = new HashSet<int>();
         if (File.Exists(Path.Combine(_gameFolder, "instances.json")))
             foreach (JsonElement instance in ReadJson("instances.json").GetProperty("Instances").EnumerateArray())
-                foreach (JsonElement floor in instance.GetProperty("Floors").EnumerateArray())
+                if (!(instance.TryGetProperty("SharedFloors", out JsonElement shared) && shared.ValueKind == JsonValueKind.True))
+                    foreach (JsonElement floor in instance.GetProperty("Floors").EnumerateArray())
                     copies.Add(floor.GetInt32());
         List<ResearchRow> rows = _research?.Gaps3Respawn ?? new List<ResearchRow>();
         string Cite(int row) => row < rows.Count ? rows[row].Cite() : "research gaps3_respawn (missing)";
