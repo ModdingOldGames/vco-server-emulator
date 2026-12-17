@@ -98,7 +98,8 @@ public sealed class QuestPlaythroughTests
         // the bag holds ViewId.BagSlots stacks; weapons and gear take a slot each (85702 asks 10 x three Kryss: 30 slots)
         int slots = quest.Kind != QuestKind.Bring ? 0 : (quest.Requires.Count > 0 ? quest.Requires.Select(i => (i.Name, Math.Max(1, i.Amount))) : [(quest.Item, quest.Count)])
             .Sum(n => Unstackable(s, n.Item1) ? n.Item2 : 1);
-        if (slots > OpenVCO.Protocol.ViewId.BagSlots) return $"skip: needs {slots} bag slots at once (bag {OpenVCO.Protocol.ViewId.BagSlots})";
+        // more than the bag holds at once (85702): handed in over several visits (ClientSession.OversizeQuest)
+        if (slots > OpenVCO.Protocol.ViewId.BagSlots && !s.OversizeQuest(quest)) return $"skip: needs {slots} bag slots at once (bag {OpenVCO.Protocol.ViewId.BagSlots})";
         if (!s.QuestAvailable(quest))
             return quest.Event.Length > 0 ? "skip: event closed today" : "fail: not offered after its gates were met";
         if (quest.Giver != 0) s.AcceptQuest(quest.Giver, quest);
@@ -124,6 +125,8 @@ public sealed class QuestPlaythroughTests
                         if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
                 }
                 break;
+            case QuestKind.Bring when s.OversizeQuest(quest):
+                return PlayInTrips(context, s, quest);
             case QuestKind.Bring:
                 if (quest.Requires.Count > 0) foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
                 else Give(quest.Item, quest.Count - s.Owned(quest.Item));
@@ -149,6 +152,25 @@ public sealed class QuestPlaythroughTests
         s.OnNpcTalked(quest.ReturnTo);
         foreach ((string item, int amount) in given) if (s.Owned(item) > 0) s.TakeOwned(item, s.Owned(item), "(playthrough)");
         if (!s.QuestCompleted(quest.Id)) return $"fail: not handed in at NPC {quest.ReturnTo}";
+        if (quest.Gold > 0 && s.Money < before + quest.Gold - Math.Max(quest.Fee, 0)) return $"fail: paid {s.Money - before} of {quest.Gold} silver";
+        return "pass";
+    }
+
+    /// <summary>An oversize Bring quest: fill the bag, talk to the NPC, repeat until everything is handed in.</summary>
+    private static string PlayInTrips(ServerContext context, ClientSession s, QuestDefinition quest)
+    {
+        var owed = quest.Requires.ToDictionary(item => item.Name, item => Math.Max(1, item.Amount));
+        long before = s.Money;
+        int trips = 0;
+        while (!s.QuestCompleted(quest.Id) && trips++ < 10)
+        {
+            foreach (QuestItem item in quest.Requires)
+                while (owed[item.Name] > 0 && (bool)ReceiveIntoBag.Invoke(s, [item.Name, context.Data.PhotoOf(item.Name), 1, "(playthrough)", null])!)
+                    owed[item.Name]--;
+            s.OnNpcTalked(quest.ReturnTo);
+        }
+        if (!s.QuestCompleted(quest.Id)) return $"fail: not handed in at NPC {quest.ReturnTo} after {trips - 1} trips";
+        if (trips < 2) return "fail: an oversize quest was handed in at once";
         if (quest.Gold > 0 && s.Money < before + quest.Gold - Math.Max(quest.Fee, 0)) return $"fail: paid {s.Money - before} of {quest.Gold} silver";
         return "pass";
     }
