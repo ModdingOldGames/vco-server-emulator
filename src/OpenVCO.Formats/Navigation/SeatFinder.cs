@@ -17,7 +17,8 @@ namespace OpenVCO.Formats.Navigation
         public float Z { get; set; }
         /// <summary>Facing of the sitter, tenths of a degree (the protocol's orient: 0 = +Z, atan2(dx, dz)).</summary>
         public int Heading { get; set; }
-        /// <summary>"bench", "chair", "stool" (a seat with no table or back found), or "authored".</summary>
+        /// <summary>"bench", "chair", "stool" (a seat with no table or back found), "floor" (a place on the floor at a low table:
+        /// Edo, floor seating), or "authored".</summary>
         public string Kind { get; set; } = "";
         /// <summary>Height of the seat top above the floor in front of it (m).</summary>
         public float Rise { get; set; }
@@ -43,6 +44,8 @@ namespace OpenVCO.Formats.Navigation
     {
         public const float MinRise = 0.33f, MaxRise = 0.72f, MinDepth = 0.22f, MaxDepth = 0.7f, MaxLength = 3.2f, BenchPitch = 0.6f;
         public const float TableMin = 0.62f, TableMax = 1.1f;
+        /// <summary>A low table (floor seating): both sides at least this (m), 0.3-0.56 m high; floor places this far from its edge.</summary>
+        private const float LowTableSide = 0.55f, FloorGap = 0.42f;
 
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, int), Lazy<List<SeatPlace>>> Cache =
             new System.Collections.Concurrent.ConcurrentDictionary<(string, int), Lazy<List<SeatPlace>>>();
@@ -89,6 +92,7 @@ namespace OpenVCO.Formats.Navigation
             SceneDefinition scene = SceneDefinition.Load(sceneFile);
             var seats = new List<Patch>();
             var tables = new List<Patch>();
+            var lowTables = new List<(Patch Table, float Floor)>();
             foreach (SceneModelEntry entry in scene.Models)
             {
                 if (ReferenceEquals(entry, scene.WalkPatch) || !entry.Visible) continue;
@@ -107,12 +111,17 @@ namespace OpenVCO.Formats.Navigation
                     float? floor = FloorBelow(ground, patch);
                     if (floor == null) continue;
                     float rise = patch.MaxY - floor.Value;
-                    if (patch.Depth >= MinDepth && patch.Depth <= MaxDepth && patch.Length <= MaxLength && rise >= MinRise && rise <= MaxRise)
+                    if (patch.Depth >= LowTableSide && patch.Length >= LowTableSide && patch.Length <= 1.6f && rise >= 0.3f && rise <= 0.56f)
+                        lowTables.Add((patch, floor.Value));
+                    else if (patch.Depth >= MinDepth && patch.Depth <= MaxDepth && patch.Length <= MaxLength && rise >= MinRise && rise <= MaxRise)
                         seats.Add(patch);
                     else if (rise >= TableMin && rise <= TableMax && patch.Depth >= 0.4f && patch.Length <= 6f) tables.Add(patch);
                 }
             }
             foreach (Patch patch in seats) Place(ground, patch, tables, result);
+            // floor seating (Edo, Seoul): places on the floor round low tables, in a scene with (next to) no chairs or benches
+            foreach ((Patch table, float floor) in lowTables)
+                if (result.Count(s => s.Kind != "floor") < 4) PlaceFloor(ground, table, floor, result);
             // merge near duplicates (two-sided planks, overlapping models)
             var kept = new List<SeatPlace>();
             foreach (SeatPlace s in result.OrderBy(s => s.AtTable ? 0 : 1))
@@ -196,14 +205,14 @@ namespace OpenVCO.Formats.Navigation
                     }
                 }
                 Vector2? stand = null;
-                foreach (Vector2 dir in face != null ? new[] { face.Value } : new[] { side, -side, axis, -axis })
+                // at a table the sitter gets up on the open side, away from the table (the floor in front is under its top)
+                foreach (Vector2 dir in face == null ? new[] { side, -side, axis, -axis } : atTable ? new[] { -face.Value } : new[] { face.Value })
                 {
                     if (face == null && count > 1 && Math.Abs(Vector2.Dot(dir, axis)) > 0.5f) continue;
                     for (float d = 0.55f; d <= 1.0f && stand == null; d += 0.15f)
                     {
                         Vector2 s = at + dir * (d + p.Depth * 0.5f);
                         if (!ground.Grid.IsWalkable(s.X, s.Y)) continue;
-                        // at a table the sitter stands up beside it: the floor just in front may be under the table top
                         stand = s;
                         face ??= dir;
                     }
@@ -211,8 +220,8 @@ namespace OpenVCO.Formats.Navigation
                 }
                 if (stand == null && face != null && atTable)
                 {
-                    // at a table: get up sideways along the bench
-                    foreach (Vector2 dir in new[] { axis, -axis, -face.Value })
+                    // at a table with no room behind: get up sideways along the bench, else towards the table
+                    foreach (Vector2 dir in new[] { axis, -axis, face.Value })
                     {
                         for (float d = 0.5f; d <= 1.6f && stand == null; d += 0.2f)
                         {
@@ -233,6 +242,41 @@ namespace OpenVCO.Formats.Navigation
                     Rise = (float)Math.Round(p.MaxY - floor, 2),
                     StandX = (float)Math.Round(stand.Value.X, 2), StandZ = (float)Math.Round(stand.Value.Y, 2),
                     AtTable = atTable,
+                });
+            }
+        }
+
+        /// <summary>Floor places on each open side of a low table (a Japanese or Korean tavern: patrons sit on the floor), facing it,
+        /// with a stand point further out.</summary>
+        private static void PlaceFloor(StandingGround ground, Patch t, float floor, List<SeatPlace> into)
+        {
+            float hx = (t.MaxX - t.MinX) * 0.5f, hz = (t.MaxZ - t.MinZ) * 0.5f;
+            var centre = new Vector2((t.MinX + t.MaxX) * 0.5f, (t.MinZ + t.MaxZ) * 0.5f);
+            foreach ((Vector2 dir, float half, float along) in new[] { (Vector2.UnitX, hx, hz), (-Vector2.UnitX, hx, hz), (Vector2.UnitY, hz, hx), (-Vector2.UnitY, hz, hx) })
+            // a long side seats one per 0.9 m (up to three), spread along it
+            for (int k = 0, n = Math.Max(1, Math.Min(3, (int)Math.Floor((2f * along + 0.2f) / 0.9f))); k < n; k++)
+            {
+                Vector2 side = new Vector2(-dir.Y, dir.X);
+                Vector2 at = centre + dir * (half + FloorGap) + side * ((k - (n - 1) * 0.5f) * (2f * along / n));
+                // the floor must be there (a tatami platform may lie off the movement grid: the sitter is set down, not walked)
+                float? y = ground.FloorAt(at.X, at.Y);
+                if (y == null || Math.Abs(y.Value - floor) > 0.15f) continue;
+                Vector2? stand = null;
+                for (float d = 0.5f; d <= 2.0f && stand == null; d += 0.25f)
+                {
+                    Vector2 s = at + dir * d;
+                    if (ground.Grid.IsWalkable(s.X, s.Y)) stand = s;
+                }
+                if (stand == null) continue;
+                double deg = Math.Atan2(-dir.X, -dir.Y) * 180 / Math.PI;
+                into.Add(new SeatPlace
+                {
+                    X = (float)Math.Round(at.X, 2), Z = (float)Math.Round(at.Y, 2), Y = (float)Math.Round(y.Value, 2),
+                    Heading = ((int)Math.Round(deg * 10) % 3600 + 3600) % 3600,
+                    Kind = "floor",
+                    Rise = 0f,
+                    StandX = (float)Math.Round(stand.Value.X, 2), StandZ = (float)Math.Round(stand.Value.Y, 2),
+                    AtTable = true,
                 });
             }
         }
