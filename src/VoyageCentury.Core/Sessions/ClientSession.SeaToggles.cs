@@ -147,19 +147,4 @@ public sealed partial class ClientSession
             .OrderBy(s => SeaDistance(x, z, s.X, s.Z)).FirstOrDefault();
         if (crate != null) OnSalvageCrateClicked(crate);
     }
-
-    /// <summary>Puts Auto fire and Pick Up on the sea bar once per character (F11 / F12 of page 1, else the first free cells).</summary>
-    private void AddSeaToggleShortcuts(Dictionary<int, ShortcutEntry> sea)
-    {
-        if (Character.SeaTogglesOnBar) return;
-        Character.SeaTogglesOnBar = true;
-        int[] wanted = [10, 11];
-        string[] functions = [AutoCannonFunction, PickUpFunction];
-        for (int i = 0; i < functions.Length; i++)
-        {
-            if (sea.Values.Any(entry => entry.Kind == CommandShortcutKind && entry.Name == functions[i])) continue;
-            int slot = !sea.ContainsKey(wanted[i]) ? wanted[i] : Enumerable.Range(0, 48).FirstOrDefault(s => !sea.ContainsKey(s), -1);
-            if (slot >= 0) sea[slot] = new ShortcutEntry { Kind = CommandShortcutKind, Name = functions[i] };
-        }
-    }
 }
