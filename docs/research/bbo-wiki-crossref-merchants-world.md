@@ -142,8 +142,8 @@ service NPCs placed at the building icon of the town map: they now stand at thei
 3 m. The 201 unmatched visits are BBO-only NPCs (event and exchange NPCs, Point Card / voucher NPCs: cash-shop, not
 imported) or zones 0.70 does not have (Bordeaux/Amsterdam Port, taverns the survey named differently).
 
-Models: the survey has photos only (no model ids); our service NPCs use the model of the Athens NPC with the same role
-[medium]. Not changed; a photo review per role is left open.
+Models: the survey's dialogue screenshots show each NPC's portrait, which is its model id. Done in
+[bbo-wiki-crossref-npc-models.md](bbo-wiki-crossref-npc-models.md).
 
 ## 5. Ship rebuilds and figureheads
 
@@ -169,6 +169,6 @@ too little to check spawns or HP (BBO HP is 2 x 0.70 anyway). No changes.
 
 ## Open items
 
-- NPC models: photo review per role.
+- NPC models: done in bbo-wiki-crossref-npc-models.md (portraits as model keys).
 - Ship stats per tier from the rebuild tooltips vs ships.json Classes: done in bbo-wiki-crossref-ships.md.
 - Pet Merchant (BBO: 222 articles, mostly pets and pet food not in 0.70 as server articles).

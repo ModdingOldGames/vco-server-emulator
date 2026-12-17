@@ -333,7 +333,9 @@ public sealed class PetMerchant
 {
     public int Id { get; set; }
     public int Scene { get; set; }
-    public int Model { get; set; } = 3201013;
+    /// <summary>The hooded figure the Pet Merchants of Athens and Cape Town show in the BBO-Wiki survey (dialogue portrait
+    /// 3201110; docs/research/bbo-wiki-crossref-npc-models.md) [medium; Seville and Zhigu: same NPC, not surveyed].</summary>
+    public int Model { get; set; } = 3201110;
     public string Name { get; set; } = "Pet Merchant";
     public string City { get; set; } = "";
     public float X { get; set; }
