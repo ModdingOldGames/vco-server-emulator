@@ -1654,10 +1654,11 @@ public sealed partial class ActivitySimulator
     /// docs/market-prices.md section 8), then the shop at the shop price; what the bot gathered, processed
     /// or crafted itself is in the bag already. Quiet runs (ephemeral head starts may not touch the auction house) buy from
     /// "other players" at 130 % of the base price, the middle of the population's own asking range at the auction house
-    /// (ListAtAuction: 110-150 %) [server choice], when that is cheaper than the shop. With <paramref name="buy"/> the articles go into the bag, the lots' sellers are paid and
-    /// the silver is taken.
+    /// (ListAtAuction: 110-150 %) [server choice], when that is cheaper than the shop. With <paramref name="buy"/> the lots'
+    /// sellers are paid, the silver is taken and the articles bought are counted in <paramref name="bought"/>: they go
+    /// straight into the rebuild at the yard (RebuildErrand), not through the bag, so a full bag does not stop the rebuild.
     /// </summary>
-    private long? BuyShipMaterials(CharacterRecord record, List<KeyValuePair<string, int>> materials, bool buy)
+    private long? BuyShipMaterials(CharacterRecord record, List<KeyValuePair<string, int>> materials, bool buy, Dictionary<string, int>? bought = null)
     {
         var purchases = new List<(string Item, int Amount, long Cost, AuctionLot? Lot)>();
         foreach ((string item, int count) in materials)
@@ -1693,7 +1694,8 @@ public sealed partial class ActivitySimulator
         Systems070Directory house = Systems070Directory.Of(_context);
         foreach ((string item, int amount, long cost, AuctionLot? lot) in purchases)
         {
-            if (!_progress.AddItem(record, item, amount)) return null;
+            if (bought != null) bought[item] = bought.GetValueOrDefault(item) + amount;
+            else if (!_progress.AddItem(record, item, amount)) return null;
             _progress.AddMoney(record, -cost);
             if (lot == null) continue;
             house.Sell(lot, amount, save: false, buyer: record.Name);
@@ -1723,9 +1725,12 @@ public sealed partial class ActivitySimulator
         FleetRules rules = _world.Yard.Rules;
         string place = _world.Gameplay.ShipyardOf(record.Scene)?.Place ?? "";
         if (!ShipRebuildRules.YardRebuilds(rules, step, place)) return RebuildVoyage(bot, record, step, target, at, random);
-        if (BuyShipMaterials(record, materials, buy: true) == null) return null;
-        if (materials.Any(pair => Held(record, pair.Key) < pair.Value) || record.Money < step.Silver) return null;
-        foreach ((string item, int count) in materials) TakeHeld(record, item, count);
+        // what is bought here goes into the ship at once (a captain with a full bag still rebuilds: in the 30-day run of
+        // 2026-12-17 every captain "ready" at the end had a full bag and sailed to the yard again and again)
+        var bought = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (BuyShipMaterials(record, materials, buy: true, bought) == null) return null;
+        if (materials.Any(pair => Held(record, pair.Key) + bought.GetValueOrDefault(pair.Key) < pair.Value) || record.Money < step.Silver) return null;
+        foreach ((string item, int count) in materials) TakeHeld(record, item, Math.Max(0, count - bought.GetValueOrDefault(item)));
         _progress.AddMoney(record, -step.Silver);
         OwnedShip owned = Flagship(record);
         string was = _world.Yard.Find(owned.Model)?.Label ?? "ship";

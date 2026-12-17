@@ -58,7 +58,11 @@ namespace OpenVCO.Bots.Behaviours
 
         public override double Score(BotContext c)
         {
-            if (!c.See.OnLand || c.Time < _nextLook || c.See.Money < MinSilver) return 0;
+            if (!c.See.OnLand) return 0;
+            // a look under way keeps its score (Start already set the next look): otherwise anything else the bot wants
+            // interrupts the walk to the shipwright, and the yard is never reached unless the bot stands beside it
+            if (ErrandNpc != null) return 0.35;
+            if (c.Time < _nextLook || c.See.Money < MinSilver) return 0;
             return Yard(c) != null ? 0.35 : 0;
         }
 
