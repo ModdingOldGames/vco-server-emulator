@@ -22,6 +22,8 @@ public sealed class SeaAccident
     public const string Fire = "Fire";
     /// <summary>A smoke thrower's cloud (Amount = hit rating taken off).</summary>
     public const string SmokeCloud = "SmokeCloud";
+    /// <summary>A Mechanical Hook's catch (Amount = speed percent taken off).</summary>
+    public const string Hooked = "Hooked";
 
     /// <summary>Most stacks of one accident on a ship [server].</summary>
     public const int MaxStacks = 5;

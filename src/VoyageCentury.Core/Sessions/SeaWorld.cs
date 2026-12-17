@@ -67,7 +67,8 @@ public sealed class SeaNpcState
         => Accidents.TryGetValue(key, out SeaAccident? accident) && accident.Until > Environment.TickCount64 ? accident.Stacks : 0;
 
     /// <summary>Speed share left by Damage Square Sail (-3 % a stack) and Damage Rudder (-2 % a stack) [server], at least 40 %.</summary>
-    public float SpeedFactor => MathF.Max(0.4f, 1f - 0.03f * AccidentStacks(SeaAccident.SquareSail) - 0.02f * AccidentStacks(SeaAccident.Rudder));
+    public float SpeedFactor => MathF.Max(0.4f, 1f - 0.03f * AccidentStacks(SeaAccident.SquareSail) - 0.02f * AccidentStacks(SeaAccident.Rudder))
+        * (Accidents.TryGetValue(SeaAccident.Hooked, out SeaAccident? hook) && hook.Until > Environment.TickCount64 ? (100 - hook.Amount) / 100f : 1f);
 
     /// <summary>Cannon hit rating lost to Smoke (-2 a stack, the buff text) and a smoke thrower's cloud (its percent).</summary>
     public int HitPenalty => 2 * AccidentStacks(SeaAccident.Smoke)

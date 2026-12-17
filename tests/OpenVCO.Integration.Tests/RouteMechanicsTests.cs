@@ -134,7 +134,8 @@ public sealed class RouteMechanicsTests
         Assert.Equal(("Cross Wave", 10, 1286), (neptune.Series, neptune.Level, neptune.Damage));
         Assert.True(SeaWeapons.Mine("IDName00004817")!.Contact);
         Assert.Equal(10, SeaWeapons.Mine("IDName00004827")!.FuseSeconds);
-        Assert.Equal(20, SeaWeapons.Throwers.Count);
+        // Greek Fire, Smoke, Mechanical Hook and Tracer Thrower series, ten levels each (WikiHouse ShipItem/Grappling).
+        Assert.Equal(40, SeaWeapons.Throwers.Count);
         ThrowerDefinition fire1 = SeaWeapons.Thrower("IDName00003604")!;
         Assert.Equal(("Fire", 25f, 33), (fire1.Kind, fire1.Range, fire1.Amount));
         Assert.Equal(1002, SeaWeapons.Thrower("IDName00003613")!.Amount);

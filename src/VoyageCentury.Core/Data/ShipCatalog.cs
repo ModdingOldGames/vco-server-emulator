@@ -86,6 +86,9 @@ public sealed class RebuildStep
     public List<int> Timber { get; set; } = [];
     public List<int> Metal { get; set; } = [];
     public int AttributeLevel { get; set; }
+    /// <summary>Level the two other ship attributes need (BBO live tier-12 rebuild: main attribute 100, the other two 61) [bbo-live];
+    /// 0 = none.</summary>
+    public int SecondaryAttributeLevel { get; set; }
     public List<string> Cities { get; set; } = [];
     /// <summary>Further materials by item key and count (0.70 tiers 11-12: level 12 colony timber and ore).</summary>
     public Dictionary<string, int> Items { get; set; } = [];

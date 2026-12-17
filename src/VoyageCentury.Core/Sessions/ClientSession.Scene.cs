@@ -340,6 +340,7 @@ public sealed partial class ClientSession
                 : CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed,
                     ActiveShipType.Triangular + ActiveShipType.Square + ActiveShipType.Oar + BuffEffect("SailPower"),
                     EffectiveSail, ShipSail, FleetSailMax, Character.Sailors, FleetSailorsMax, ShipLoad, ShipLoadMax, SeaStanceSpeedFactor);
+            speed *= HookedSpeedFactor;
             return OnOcean ? WorldSettings.WorldMapCoordinateSpeed(speed) : speed;
         }
     }

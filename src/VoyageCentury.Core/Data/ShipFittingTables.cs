@@ -1,6 +1,8 @@
 namespace VoyageCentury.Core.Data;
 
-/// <summary>A 0.70 figurehead (Suspend.ini Other_000010511: "By installing Figurehead, you can improve the Ship Attributes").</summary>
+/// <summary>A 0.70 figurehead (Suspend.ini Other_000010511: "By installing Figurehead, you can improve the Ship Attributes").
+/// Price: the 52pk "value" column / 10 (BBO live: Fire Dolphin sells for 3,784 where 52pk lists 37,836; the stats match)
+/// [bbo-live for level 2; the other levels scaled alike, estimate].</summary>
 public sealed record FigureheadRow(string Element, int Level, int Weight, int Cannons, int Load, int Hull, int Sail, int Sailors,
     int BurnResist, int SmokeResist, int StormResist, int UpgradeExp, int Price);
 
@@ -30,36 +32,36 @@ public static class ShipFittingTables
 
     public static readonly FigureheadRow[] Figureheads =
     [
-        new("Fire", 1, 20, 2, 0, 19, 44, 2, 7, 10, 7, 75537, 4042),  // Swordfish
-        new("Fire", 2, 40, 2, 0, 80, 90, 7, 8, 12, 10, 147212, 37836),  // Dolphin
-        new("Fire", 3, 60, 4, 0, 155, 147, 12, 10, 14, 14, 220511, 152613),  // Sea Horse
-        new("Fire", 4, 80, 6, 18, 276, 237, 19, 11, 16, 18, 293872, 381922),  // Lion
-        new("Fire", 5, 100, 6, 34, 388, 321, 24, 13, 18, 21, 367257, 738063),  // Beluga
-        new("Fire", 6, 120, 8, 63, 594, 476, 34, 14, 20, 23, 437271, 1206430),  // Falcon
-        new("Fire", 7, 140, 10, 112, 963, 752, 50, 17, 24, 27, 500916, 1758979),  // Mermaid
-        new("Fire", 8, 155, 14, 166, 1446, 1115, 68, 20, 28, 30, 561720, 2376347),  // Angel
-        new("Fire", 9, 175, 18, 231, 2115, 1616, 88, 22, 32, 35, 620238, 2997753),  // Titan
-        new("Fire", 10, 195, 22, 270, 3005, 2284, 93, 25, 36, 38, 676596, 3610227),  // Neptune
-        new("Wind", 1, 20, 0, 0, 2, 52, 5, 10, 7, 10, 75537, 4042),  // Swordfish
-        new("Wind", 2, 40, 0, 0, 53, 103, 11, 12, 8, 15, 147212, 37836),  // Dolphin
-        new("Wind", 3, 60, 2, 0, 116, 166, 18, 14, 10, 20, 220511, 152613),  // Sea Horse
-        new("Wind", 4, 80, 2, 14, 217, 267, 27, 16, 11, 25, 293872, 381922),  // Lion
-        new("Wind", 5, 100, 4, 30, 310, 360, 34, 18, 13, 30, 367257, 738063),  // Beluga
-        new("Wind", 6, 120, 4, 60, 482, 532, 47, 20, 14, 33, 437271, 1206430),  // Falcon
-        new("Wind", 7, 140, 8, 108, 789, 839, 68, 24, 17, 38, 500916, 1758979),  // Mermaid
-        new("Wind", 8, 155, 8, 162, 1192, 1242, 92, 28, 20, 43, 561720, 2376347),  // Angel
-        new("Wind", 9, 175, 12, 225, 1749, 1799, 119, 32, 22, 50, 620238, 2997753),  // Titan
-        new("Wind", 10, 195, 16, 250, 2491, 2541, 126, 36, 25, 55, 676596, 3610227),  // Neptune
-        new("Water", 1, 20, 0, 51, 68, 19, 0, 5, 5, 5, 75537, 4042),  // Swordfish
-        new("Water", 2, 40, 0, 123, 160, 50, 2, 6, 6, 8, 147212, 37836),  // Dolphin
-        new("Water", 3, 60, 0, 188, 273, 88, 5, 7, 7, 10, 220511, 152613),  // Sea Horse
-        new("Water", 4, 80, 2, 247, 454, 148, 9, 8, 8, 13, 293872, 381922),  // Lion
-        new("Water", 5, 100, 2, 296, 622, 204, 12, 9, 9, 15, 367257, 738063),  // Beluga
-        new("Water", 6, 120, 2, 340, 931, 307, 18, 10, 10, 17, 437271, 1206430),  // Falcon
-        new("Water", 7, 140, 2, 378, 1484, 491, 28, 12, 12, 19, 500916, 1758979),  // Mermaid
-        new("Water", 8, 155, 4, 409, 2209, 733, 38, 14, 14, 22, 561720, 2376347),  // Angel
-        new("Water", 9, 175, 6, 432, 3212, 1067, 50, 16, 16, 25, 620238, 2997753),  // Titan
-        new("Water", 10, 195, 8, 463, 4548, 1513, 54, 18, 18, 28, 676596, 3610227),  // Neptune
+        new("Fire", 1, 20, 2, 0, 19, 44, 2, 7, 10, 7, 75537, 404),  // Swordfish
+        new("Fire", 2, 40, 2, 0, 80, 90, 7, 8, 12, 10, 147212, 3784),  // Dolphin
+        new("Fire", 3, 60, 4, 0, 155, 147, 12, 10, 14, 14, 220511, 15261),  // Sea Horse
+        new("Fire", 4, 80, 6, 18, 276, 237, 19, 11, 16, 18, 293872, 38192),  // Lion
+        new("Fire", 5, 100, 6, 34, 388, 321, 24, 13, 18, 21, 367257, 73806),  // Beluga
+        new("Fire", 6, 120, 8, 63, 594, 476, 34, 14, 20, 23, 437271, 120643),  // Falcon
+        new("Fire", 7, 140, 10, 112, 963, 752, 50, 17, 24, 27, 500916, 175898),  // Mermaid
+        new("Fire", 8, 155, 14, 166, 1446, 1115, 68, 20, 28, 30, 561720, 237635),  // Angel
+        new("Fire", 9, 175, 18, 231, 2115, 1616, 88, 22, 32, 35, 620238, 299775),  // Titan
+        new("Fire", 10, 195, 22, 270, 3005, 2284, 93, 25, 36, 38, 676596, 361023),  // Neptune
+        new("Wind", 1, 20, 0, 0, 2, 52, 5, 10, 7, 10, 75537, 404),  // Swordfish
+        new("Wind", 2, 40, 0, 0, 53, 103, 11, 12, 8, 15, 147212, 3784),  // Dolphin
+        new("Wind", 3, 60, 2, 0, 116, 166, 18, 14, 10, 20, 220511, 15261),  // Sea Horse
+        new("Wind", 4, 80, 2, 14, 217, 267, 27, 16, 11, 25, 293872, 38192),  // Lion
+        new("Wind", 5, 100, 4, 30, 310, 360, 34, 18, 13, 30, 367257, 73806),  // Beluga
+        new("Wind", 6, 120, 4, 60, 482, 532, 47, 20, 14, 33, 437271, 120643),  // Falcon
+        new("Wind", 7, 140, 8, 108, 789, 839, 68, 24, 17, 38, 500916, 175898),  // Mermaid
+        new("Wind", 8, 155, 8, 162, 1192, 1242, 92, 28, 20, 43, 561720, 237635),  // Angel
+        new("Wind", 9, 175, 12, 225, 1749, 1799, 119, 32, 22, 50, 620238, 299775),  // Titan
+        new("Wind", 10, 195, 16, 250, 2491, 2541, 126, 36, 25, 55, 676596, 361023),  // Neptune
+        new("Water", 1, 20, 0, 51, 68, 19, 0, 5, 5, 5, 75537, 404),  // Swordfish
+        new("Water", 2, 40, 0, 123, 160, 50, 2, 6, 6, 8, 147212, 3784),  // Dolphin
+        new("Water", 3, 60, 0, 188, 273, 88, 5, 7, 7, 10, 220511, 15261),  // Sea Horse
+        new("Water", 4, 80, 2, 247, 454, 148, 9, 8, 8, 13, 293872, 38192),  // Lion
+        new("Water", 5, 100, 2, 296, 622, 204, 12, 9, 9, 15, 367257, 73806),  // Beluga
+        new("Water", 6, 120, 2, 340, 931, 307, 18, 10, 10, 17, 437271, 120643),  // Falcon
+        new("Water", 7, 140, 2, 378, 1484, 491, 28, 12, 12, 19, 500916, 175898),  // Mermaid
+        new("Water", 8, 155, 4, 409, 2209, 733, 38, 14, 14, 22, 561720, 237635),  // Angel
+        new("Water", 9, 175, 6, 432, 3212, 1067, 50, 16, 16, 25, 620238, 299775),  // Titan
+        new("Water", 10, 195, 8, 463, 4548, 1513, 54, 18, 18, 28, 676596, 361023),  // Neptune
     ];
 
     public static readonly ShipArmourRow[] Armours =
