@@ -125,6 +125,9 @@ as Remote Cannon / Dispersion shots / Dartling Cannon; BBO sells them under the 
 attack 11 load 9,000 ms weight 5; Light..Thunder Buckshot 12..15 load 6,000; Dartling 5..9 load 3,000; usage requirement
 Cannon Fight = level) match WikiHouse level for level. Only IDName_XZB003002 existed, as a "quality variant of Cannon"
 copy (attack 10, range 150, arc 90, 5 s, weight 3, level 1 [low]): wrong. Now (seanpcs.json + itemprops.json + items.json):
+The long Cannon series fires a faster ball (BallSpeed 64..91, 60 x sqrt(range / 195) [server]): at the yards' 60 a range of
+350-450 lies beyond the ballistic reach (about 369 from the gun port) and 325 needs a 30 degree lob, so each level keeps the
+15-16 degree flat aim of the 195-range yard guns (Ballistics, StormRulesTests).
 
 | Series | Attack | Range | Arc | Reload | Weight | Model [estimate] |
 |---|---|---|---:|---:|---:|---|
