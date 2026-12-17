@@ -899,6 +899,12 @@ public sealed class BotPopulation : IAsyncDisposable
             var directory = InstanceDirectory.Of(session.Context);
             var sea = SeaWorld.Of(session.Context);
             if (session.Hp <= 0 || session.SeaSunk) return false;
+            // SEA-03 (c31b9d9): an escort left in an open-sea battle its captain is no longer in sails back out first
+            if (sea.OpenSeaBattleOf(session) is { } own && sea.OpenSeaBattleOf(leader) != own)
+            {
+                sea.LeaveOpenSeaBattle(session, clear: true);
+                if (sea.InOpenSeaBattle(session)) return false;
+            }
             if (sea.BattlefieldOf(session) != null)
             {
                 sea.LeaveBattlefield(session);
@@ -907,6 +913,12 @@ public sealed class BotPopulation : IAsyncDisposable
             if (sea.BattlefieldOf(leader) is { } field)
             {
                 if (!session.OnOcean || !sea.EnterBattlefield(session, field.Battlefield, field.Entrance)) return false;
+            }
+            else if (sea.OpenSeaBattleOf(leader) is { } openSea)
+            {
+                // SEA-03: the party's escorts sail into their captain's open-sea battle copy with him (it is a managed copy,
+                // which the admission below refuses), as they followed him into the offshore scene before
+                if (!session.OnOcean || !sea.EnterOpenSeaBattle(session, openSea)) return false;
             }
             else if (session.Scene != leader.Scene || session.Copy != leader.Copy || session.AtSea != leader.AtSea)
             {
