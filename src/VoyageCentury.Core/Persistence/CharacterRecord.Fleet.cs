@@ -17,6 +17,7 @@ public sealed class OwnedShip
     public int CannonsLeft { get; set; }
     public int CannonsRight { get; set; }
     public string CannonName { get; set; } = "";
+    public string CannonNameRight { get; set; } = "";
     public string Port { get; set; } = "";
 }
 

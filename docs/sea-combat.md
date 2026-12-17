@@ -535,9 +535,14 @@ between berth and high seas are not caught.
 * Elites and bosses roll their named table: treasure goods (Chest, Goldware, Gold: 100 %), **drawings** (the client's
   Captain/Admiral Gun, Command Sword and Navy uniform Drawing names, icon 190101; no 1.21 recipe uses them yet) and
   **BOSS Class One/Two/Three Cannons** (35-50 %). A boss sinking is announced to everyone online.
-* Salvaged cannons: right-click in a bag **in port** re-casts the ship's guns to that type (gun ports keep their
-  number) with the shipyard's checks (Cannon Fight level = grade, ship tier). Boss cannons [server]: grade 5/7/9,
-  attack 16/19/22, range 195/195/210, reload 4 s.
+* Cannons as articles (`ClientSession.ShipCannons.cs`; salvaged, crafted or taken off): each side of the Ship Property
+  window holds one stack of one type (0.70 S/NumCannonL/R, S/ModelCannonL/R; the sides may differ, each side fires its
+  own type). Right-click a stack in a bag or on the ship's pages **in port**: it fills larboard up to the gun ports,
+  then starboard (100 on 75 a side = 75 + 25), the rest stays; a side of another type is skipped ("each side holds one
+  type of cannon"). The shipyard's checks apply (Cannon Fight level = grade, ship tier). Right-click (or drag off) a
+  side's cell in port: its whole stack goes to the bag, or the ship's hold when the bag has no slot or cannot carry the
+  weight; refused when neither can. Buying another type at the shipyard takes the old guns off into the bag / hold
+  (they used to vanish). Boss cannons [server]: grade 5/7/9, attack 16/19/22, range 195/195/210, reload 4 s.
 
 ## 6b. Crew, arcs, losses and protection (`ClientSession.SeaCrew.cs`, seanpcs.json `Rules`)
 

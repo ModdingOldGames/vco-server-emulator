@@ -162,7 +162,7 @@ public sealed partial class ClientSession
     /// <summary>Firing arc and range of the own guns, for clients that steer the auto fire (SeaEvent Arc).</summary>
     private void SendGunArc()
     {
-        CannonDefinition cannon = ShipCannon;
+        CannonDefinition cannon = SideCannon(Character.CannonsLeft <= 0 && Character.CannonsRight > 0 ? 1 : 0);
         SeaEvent(0, "Arc", CannonFireAngle(cannon), CannonRange(cannon), Sea.Data.Rules.FireArcSlackDegrees);
     }
 }

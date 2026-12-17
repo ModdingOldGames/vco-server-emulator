@@ -10,6 +10,9 @@ public sealed partial class CharacterRecord
     public int CannonsLeft { get; set; } = -1;
     public int CannonsRight { get; set; } = -1;
     public string CannonName { get; set; } = "";
+    /// <summary>Type of the starboard guns when it differs from <see cref="CannonName"/> (the larboard type); "" = the same.
+    /// 0.70 keeps one cannon stack per side (S/ModelCannonL / S/ModelCannonR, two Ship Property cells).</summary>
+    public string CannonNameRight { get; set; } = "";
     public string AmmunitionLeft { get; set; } = "";
     public string AmmunitionRight { get; set; } = "";
     public Dictionary<string, int>? Ammunition { get; set; }

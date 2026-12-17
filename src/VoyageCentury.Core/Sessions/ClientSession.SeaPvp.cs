@@ -35,7 +35,7 @@ public sealed partial class ClientSession
         if (FishingNet(item.Name)) return FitShipNet(view, index, item);
         if (IsShipFitting(item.Name)) return FitShipFitting(view, index, item);
         string type = ItemCatalog.Text(item.Name, "GoodsType");
-        if (type is not (RamGoodsType or HookGoodsType)) return FitSalvagedCannon(view, index, item);
+        if (type is not (RamGoodsType or HookGoodsType)) return FitCannons(view, index, item);
         if (AtSea)
         {
             SystemMessage("Ship equipment can only be fitted in port.");
@@ -76,6 +76,7 @@ public sealed partial class ClientSession
     {
         if (slot == NetSlot) return UnfitShipNet();
         if (slot is ArmourSlot or FigureheadSlot) return UnfitShipFitting(slot);
+        if (slot is SeaPackets.LeftCannonSlot or SeaPackets.RightCannonSlot) return UnfitCannons(slot);
         if (slot != RamItemSlot && slot != HookSlot) return false;
         bool ram = slot == RamItemSlot;
         string fitted = ram ? Character.ShipRam : Character.ShipHook;
@@ -297,7 +298,7 @@ public sealed partial class ClientSession
         int side = relative >= 0 ? 1 : 0;
         long now = SeaWorld.Now;
         if (now < _seaReadyAt[side] || !GunsManned() || FiringEndsFullSpeed()) return;
-        CannonDefinition cannon = ShipCannon;
+        CannonDefinition cannon = SideCannon(side);
         int cannons = side == 0 ? Character.CannonsLeft : Character.CannonsRight;
         string ammunitionName = side == 0 ? Character.AmmunitionLeft : Character.AmmunitionRight;
         int stock = Character.Ammunition!.GetValueOrDefault(ammunitionName);

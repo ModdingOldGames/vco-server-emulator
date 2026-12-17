@@ -289,7 +289,7 @@ public sealed partial class ClientSession
             && cannon.Grade <= Math.Max(1, UniqueSkillLevel("US_CANNON")) && cannon.Grade <= Math.Max(1, ShipTier))
         {
             price = cannon.Price;
-            most = 2 * FleetCannonsPerSide - (cannon.Name == Character.CannonName ? Character.CannonsLeft + Character.CannonsRight : 0);
+            most = CannonRoomFor(cannon);
         }
         else if (view == SeaPackets.YardEquipmentView && (IsShipArm(name) || IsShipFitting(name)))
         {
@@ -367,12 +367,8 @@ public sealed partial class ClientSession
                 SystemMessage($"That cannon can only be installed on a ship of level {cannon.Grade}.");
                 return true;
             }
-            if (cannon.Name != Character.CannonName && Character.CannonsLeft + Character.CannonsRight > 0)
-            {
-                Character.CannonsLeft = 0;
-                Character.CannonsRight = 0;
-                SystemMessage("Your old cannons were taken off to make room for the new type.");
-            }
+            // guns of another type come off into the bag or the hold (they used to vanish)
+            if (!ClearOtherCannonTypes(cannon)) return true;
             int most = FleetCannonsPerSide;
             int mounted = 0;
             for (int i = 0; i < quantity; i++)
@@ -389,7 +385,7 @@ public sealed partial class ClientSession
                 mounted++;
             }
             if (mounted == 0) return true;
-            Character.CannonName = cannon.Name;
+            SetCannonTypes(cannon.Name, cannon.Name);
             SetShipCannons(Character.CannonsLeft, Character.CannonsRight);
             SendShipDetails();
             SystemMessage($"{mounted} cannon(s) mounted: {Character.CannonsLeft} to port, {Character.CannonsRight} to starboard.");
