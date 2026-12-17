@@ -183,18 +183,24 @@ public sealed partial class Generator
         string plain = Colour.Replace(text, "");
         foreach ((string pattern, string skill) in new[]
                  {
-                     ("Profession", "PROFESSION"), ("Navigation", "SKILL_NAVIGATE"), ("Eloquence", "SKILL_SPEECHCRAFT"), ("Sea ?Battle|Sea fight", "SKILL_SEABATTLE"),
+                     ("Professi?on", "PROFESSION"), ("Navigation", "SKILL_NAVIGATE"), ("Eloquence", "SKILL_SPEECHCRAFT"), ("Sea ?Battle|Sea fight", "SKILL_SEABATTLE"),
                  })
         {
-            Match m = Regex.Match(plain, @"(?:(?:" + pattern + @")\s*E[Xx][Pp]\.?\s*:?\s*([\d,.]+\s*(?:million)?))|(?:([\d,.]+\s*(?:million)?)\s*(?:" + pattern + @")\s*E[Xx][Pp])", RegexOptions.IgnoreCase);
+            // "Skill Exp N" first: with one regex for both orders the leftmost match won, so "Money 2000 Eloquence Exp 20000"
+            // (750) read 2000 Eloquence EXP and "Profession Exp 500000 Eloquence Exp 100000" (828) 500,000 (BBO-Wiki crossref,
+            // docs/research/bbo-wiki-crossref-quests.md). "Professon" is the 0.70 text's own typo (824).
+            Match m = Regex.Match(plain, @"(?:" + pattern + @")\s*E[Xx][Pp]\.?\s*:?\s*([\d,.]+\s*(?:million)?)", RegexOptions.IgnoreCase);
+            if (!m.Success) m = Regex.Match(plain, @"([\d,.]+\s*(?:million)?)\s*(?:" + pattern + @")\s*E[Xx][Pp]", RegexOptions.IgnoreCase);
             if (!m.Success) continue;
-            int amount = Amount(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+            int amount = Amount(m.Groups[1].Value);
             if (amount <= 0) continue;
             if (quest.Experience == 0) { quest.Experience = amount; quest.Skill = skill; }
             else (quest.SkillRewards ??= new SortedDictionary<string, int>())[skill] = amount;
         }
-        Match money = Regex.Match(plain, @"(?:Money|Silver(?: Coins?)?)\s*:?\s*([\d,]+)|([\d,]+)\s*(?:million\s*)?Silver Coins?", RegexOptions.IgnoreCase);
-        if (money.Success) quest.Gold = Math.Max(quest.Gold, Amount(money.Groups[1].Success ? money.Groups[1].Value : money.Value));
+        // "Money N" / "Silver Coin: N" first, then "N Silver Coins" ("Professon Exp 400000 Silver Coin 100000" is 100,000 silver).
+        Match money = Regex.Match(plain, @"(?:Money|Silver(?: Coins?)?)\s*:?\s*([\d,]+)", RegexOptions.IgnoreCase);
+        if (!money.Success) money = Regex.Match(plain, @"([\d,]+\s*(?:million\s*)?)Silver Coins?", RegexOptions.IgnoreCase);
+        if (money.Success) quest.Gold = Math.Max(quest.Gold, Amount(money.Groups[1].Value));
         foreach (Match item in ShowItemLink.Matches(text))
         {
             string key = item.Groups[1].Value.Trim();

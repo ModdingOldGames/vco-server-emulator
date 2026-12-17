@@ -45,10 +45,25 @@ public sealed partial class ClientSession
         return GuideBranch;
     }
 
+    /// <summary>
+    /// The guide group of a quest of the book, 0 when the client's [NewTask-g-id] with that id is another task: the server's
+    /// Athens novice steps 1001-1006 and the prologue 1101-1109 share their ids with the 0.70 NewTask.idres group 100
+    /// "Quest Storyline" (1001-1205, guide text only: no Tasks.ini or task.ini entry), so the guide would show "The Birth of New
+    /// Hero" or "Stranger" for them (BBO-Wiki crossref, docs/research/bbo-wiki-crossref-quests.md). A quest is the guide's
+    /// when the book built it from the 0.70 journal or NewTask.idres (its Source names them) [server].
+    /// </summary>
+    public int GuideGroupOf(int id)
+    {
+        int group = ClientText.GuideGroup(id);
+        if (group <= 0) return 0;
+        QuestDefinition? quest = QuestBook.Find(id);
+        return quest == null || quest.Source.Contains("NewTask", StringComparison.Ordinal) || quest.Source.Contains("Tasks.ini", StringComparison.Ordinal) ? group : 0;
+    }
+
     /// <summary>The State column of a Task_Accepted row: the guide code on 0.70 for tasks the guide knows, else 1.</summary>
     public int TaskAcceptedState(QuestProgress progress)
     {
-        int group = IsV070 ? ClientText.GuideGroup(progress.Id) : 0;
+        int group = IsV070 ? GuideGroupOf(progress.Id) : 0;
         if (group <= 0) return 1;
         QuestDefinition? quest = QuestBook.Find(progress.Id);
         int state = quest != null && QuestSatisfied(quest, progress) ? GuideDone : GuideOpen;
@@ -77,8 +92,8 @@ public sealed partial class ClientSession
         if (mode == 1)
         {
             int offer = _guideOffer;
-            QuestDefinition? quest = offer != 0 && (number == offer || number == ClientText.GuideGroup(offer)) ? QuestBook.Find(offer) : null;
-            quest ??= QuestBook.Find(number) is { } named && ClientText.GuideGroup(named.Id) > 0 && QuestAvailable(named) ? named : null;
+            QuestDefinition? quest = offer != 0 && (number == offer || number == GuideGroupOf(offer)) ? QuestBook.Find(offer) : null;
+            quest ??= QuestBook.Find(number) is { } named && GuideGroupOf(named.Id) > 0 && QuestAvailable(named) ? named : null;
             if (quest == null || !QuestAvailable(quest))
             {
                 SystemMessage("That task is not available.");
@@ -90,7 +105,7 @@ public sealed partial class ClientSession
             return;
         }
         QuestProgress? open = Character.Quests.FirstOrDefault(progress => progress.Id == number)
-            ?? Character.Quests.FirstOrDefault(progress => ClientText.GuideGroup(progress.Id) == number);
+            ?? Character.Quests.FirstOrDefault(progress => GuideGroupOf(progress.Id) == number);
         if (open != null) WatchTask("SeeRw_ListNum", -open.Id);
     }
 }

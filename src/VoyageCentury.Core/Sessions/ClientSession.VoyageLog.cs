@@ -202,7 +202,7 @@ public sealed partial class ClientSession
 
     private object JournalTask(QuestDefinition q, QuestProgress p)
     {
-        int group = ClientText.GuideGroup(q.Id);
+        int group = GuideGroupOf(q.Id);
         string category = group > 0 ? ClientText.GuideGroupName(group) : q.Category;
         if (string.IsNullOrWhiteSpace(category)) category = "Other tasks";
         int kind = group > 0 ? GuideKind(group) : category.Contains("Daily", StringComparison.OrdinalIgnoreCase) || q.CooldownHours == 24
