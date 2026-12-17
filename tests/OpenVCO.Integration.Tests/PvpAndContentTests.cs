@@ -255,7 +255,9 @@ public sealed class PvpAndContentTests
         await GoAsync(explorer, spot.Scene, ship: true);
         await TeleportAsync(explorer, spot.X, spot.Z);
         DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (DateTime.UtcNow < deadline && !Heard(explorer, "Discovery!"))
+        // a city landmark can be sighted first on the approach (ce08b85: "Discovery! Parthenon. Go ashore ..."): explore on
+        // until the spot itself is found
+        while (DateTime.UtcNow < deadline && !OnServer(_ => Session("Itexplorer").Character.Discoveries.Contains(spot.Id)))
         {
             explorer.Command("Explore 20");
             await Pump(explorer, 6500);
