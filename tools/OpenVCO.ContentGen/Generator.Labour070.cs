@@ -128,11 +128,36 @@ public sealed partial class Generator
 
     private static bool IsLabourId(int id) => id is >= 80100 and < 90000 && id % 100 is > 0 and < 20 || id is >= 8_010_000 and < 9_000_000;
 
+    private readonly HashSet<string> _labourGeneric = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Generic Labour task articles (EnsureLabourArticle) whose other-sex twin is made later (crafted products): "High-Level
+    /// Female Warrior Armor" takes the picture and price of "High-Level Male Warrior Armor" [estimate], so no article keeps the
+    /// 190101 cannonball placeholder (Content070Tests). Runs after the crafting passes.
+    /// </summary>
+    private void FillLabourTwinArticles()
+    {
+        int filled = 0;
+        foreach (string key in _labourGeneric)
+        {
+            if (!_goods.TryGetValue(key, out GoodsOut? goods) || goods.Photo != 190101 || _client.Name(key) is not { } name) continue;
+            string twinName = name.Contains("Female", StringComparison.Ordinal) ? name.Replace("Female", "Male", StringComparison.Ordinal)
+                : System.Text.RegularExpressions.Regex.Replace(name, @"\bMale\b", "Female");
+            if (twinName == name || KeyOf(twinName) is not { } twin || twin == key || !_goods.TryGetValue(twin, out GoodsOut? other) || other.Photo == 190101) continue;
+            goods.Photo = other.Photo;
+            goods.Price = other.Price;
+            _goodsSources[key] = $"Labour quest article '{name}' (namelist) [high: name]; photo and price of '{twinName}' ({twin}) [estimate]";
+            filled++;
+        }
+        if (filled > 0) _notes.Add($"labour articles: {filled} take the picture and price of their other-sex twin");
+    }
+
     /// <summary>Quest articles the item data lacks (passports, drawings, the Exquisite Gift): generic task articles [low].</summary>
     private void EnsureLabourArticle(string key)
     {
         if (KnownItem(key) || _client.Name(key) is not { } name) return;
         bool drawing = DrawingWords.IsMatch(name);
+        if (!drawing) _labourGeneric.Add(key);
         EnsureItem(key, drawing ? 140802 : 190101, drawing ? 1000 : 1, drawing ? "Drawing" : "Task", drawing ? 11 : 13, 1,
             $"Labour quest article '{name}' (namelist) [high: name]; generic {(drawing ? "drawing" : "task")} photo and price [low]");
     }

@@ -32,8 +32,10 @@ public sealed partial class Generator
             costume.RewardItems = [];
             foreach (string key in new[] { "HZ000051", "HZ000052" })
             {
-                EnsureItem(key, 190101, 10000, "Badge", 10, 4,
-                    "Costume Day, 0.70 namelist Great Adventurer Charm [variant, badge slot and protection estimated]", 9);
+                // icon: the 0.70 charm picture of the Crete Skeletal Clothes Charm (EspRes000198, 190162); the 0.70 data names
+                // no icon for these two and 190101 is the cannonball placeholder [estimate]
+                EnsureItem(key, 190162, 10000, "Badge", 10, 4,
+                    "Costume Day, 0.70 namelist Great Adventurer Charm [variant, badge slot and protection estimated; charm icon 190162 estimated]", 9);
                 _itemProps[key]["WearProp"] = "Badge";
                 _itemProps[key]["ReduceSailorDamage"] = 10;
                 costume.RewardItems.Add(new QuestItemOut { Name = key });
