@@ -615,7 +615,7 @@ public sealed partial class ClientSession
 
         int sunkIn = Scene;
         _sunkIn = sunkIn;
-        SystemMessage("Click Teleport Back beside the minimap to return to your last port.");
+        SystemMessage("Click Return to Homeland beside the minimap to go back to your last port.");
         if (IsBot) Sea.Later(4, () =>
         {
             if (!InWorld || !SeaSunk || Scene != sunkIn) return;
