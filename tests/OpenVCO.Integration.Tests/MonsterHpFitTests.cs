@@ -58,7 +58,10 @@ public sealed class MonsterHpFitTests
     private static HashSet<int> InstanceFloors()
     {
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "instances.json")));
-        return document.RootElement.GetProperty("Instances").EnumerateArray().SelectMany(i => i.GetProperty("Floors").EnumerateArray().Select(f => f.GetInt32())).ToHashSet();
+        // SharedFloors instances (c6f9cf8, INST-01) open a copy only through their portal; their floors stay shared dungeons that respawn.
+        return document.RootElement.GetProperty("Instances").EnumerateArray()
+            .Where(i => !(i.TryGetProperty("SharedFloors", out JsonElement shared) && shared.ValueKind == JsonValueKind.True))
+            .SelectMany(i => i.GetProperty("Floors").EnumerateArray().Select(f => f.GetInt32())).ToHashSet();
     }
 
     [Fact]
