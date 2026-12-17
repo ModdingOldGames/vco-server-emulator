@@ -338,7 +338,7 @@ public sealed partial class ClientSession
         {
             float speed = Starving && AtSea ? Sea.Data.Rules.MinimumSpeed
                 : CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed,
-                    ActiveShipType.Triangular + ActiveShipType.Square + BuffEffect("SailPower"),
+                    ActiveShipType.Triangular + ActiveShipType.Square + ActiveShipType.Oar + BuffEffect("SailPower"),
                     EffectiveSail, ShipSail, FleetSailMax, Character.Sailors, FleetSailorsMax, ShipLoad, ShipLoadMax, SeaStanceSpeedFactor);
             return OnOcean ? WorldSettings.WorldMapCoordinateSpeed(speed) : speed;
         }

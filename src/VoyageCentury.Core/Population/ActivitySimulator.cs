@@ -915,7 +915,7 @@ public sealed partial class ActivitySimulator
         int sailMax = type.Sail + fleet.ManeuverSail * (ship.LevelMove - 1) + fleet.WeaponSail * (ship.LevelFight - 1);
         int sail = record.ShipSail < 0 ? sailMax : record.ShipSail;
         // Offscreen estimates use normal stance, full sail orders and no cargo penalty.
-        float cruise = CombatRules.ShipSpeed(rules, _context.Settings.World.ShipSpeed, type.Triangular + type.Square,
+        float cruise = CombatRules.ShipSpeed(rules, _context.Settings.World.ShipSpeed, type.Triangular + type.Square + type.Oar,
             1f, sail, sailMax, record.Sailors, Math.Max(1, type.Sailors), 0, type.Load, 1f);
         return Math.Max(1L, (long)Math.Ceiling(distance / _context.Settings.World.WorldMapCoordinateSpeed(cruise)));
     }

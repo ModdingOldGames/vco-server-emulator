@@ -170,5 +170,5 @@ too little to check spawns or HP (BBO HP is 2 x 0.70 anyway). No changes.
 ## Open items
 
 - NPC models: photo review per role.
-- Ship stats per tier from the rebuild tooltips vs ships.json Classes.
+- Ship stats per tier from the rebuild tooltips vs ships.json Classes: done in bbo-wiki-crossref-ships.md.
 - Pet Merchant (BBO: 222 articles, mostly pets and pet food not in 0.70 as server articles).

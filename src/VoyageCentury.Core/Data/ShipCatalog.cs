@@ -12,8 +12,14 @@ public sealed class ShipClass
     public int Sail { get; set; } = 300;
     public int Sailors { get; set; } = 30;
     public int Load { get; set; } = 300;
+    /// <summary>Square-sail drive (17173 横帆推进力, BBO "Sail Dynamic"; the client's S/SailDrive "SquareSailPropulsion"). The
+    /// JSON name is historical: it holds the square-sail value, not the triangular (lateen) one.</summary>
     public int Triangular { get; set; } = 60;
+    /// <summary>Fore-and-aft (lateen) sail drive (17173 纵帆推进力, BBO "Sail Lugsail"; the client's S/Sail1Drive
+    /// "Fore-and-AftSailPropulsion").</summary>
     public int Square { get; set; }
+    /// <summary>Oar drive (17173 浆推进力, BBO "Propeller Dynamic"; the client's S/OarDrive "OarPower"): the oar-sail ships.</summary>
+    public int Oar { get; set; }
     public int Turning { get; set; } = 5;
     public int Voyage { get; set; }
     public int SecondSkill { get; set; }
@@ -34,8 +40,14 @@ public sealed class ShipDefinition
     public int Sail { get; set; } = 300;
     public int Sailors { get; set; } = 30;
     public int Load { get; set; } = 300;
+    /// <summary>Square-sail drive (17173 横帆推进力, BBO "Sail Dynamic"; the client's S/SailDrive "SquareSailPropulsion"). The
+    /// JSON name is historical: it holds the square-sail value, not the triangular (lateen) one.</summary>
     public int Triangular { get; set; } = 60;
+    /// <summary>Fore-and-aft (lateen) sail drive (17173 纵帆推进力, BBO "Sail Lugsail"; the client's S/Sail1Drive
+    /// "Fore-and-AftSailPropulsion").</summary>
     public int Square { get; set; }
+    /// <summary>Oar drive (17173 浆推进力, BBO "Propeller Dynamic"; the client's S/OarDrive "OarPower"): the oar-sail ships.</summary>
+    public int Oar { get; set; }
     public int Turning { get; set; } = 5;
     public int Voyage { get; set; }
     public int SecondSkill { get; set; }
@@ -59,6 +71,7 @@ public sealed class ShipDefinition
         Load = stats.Load;
         Triangular = stats.Triangular;
         Square = stats.Square;
+        Oar = stats.Oar;
         Turning = stats.Turning;
         Voyage = stats.Voyage;
         SecondSkill = stats.SecondSkill;

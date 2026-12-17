@@ -596,7 +596,8 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
 * **Mines** (Data/SeaWeapons.cs): the five namelist series x 10 levels (IDName00004807-4856) - Time (timed, 20 s),
   Mechanical and Half-submerge (contact: go off when a hostile ship comes within the radius, float 180 s [server]), Sticky
   (fastens to the nearest hostile ship within twice its radius, 10 s), Cross Wave (timed, radius x 1.25 [server]). Damage
-  41..1286, radius 92..168 read as 23..42 scene units [server: 1/4], price 420 + 320 a level, weight 10, Sea Battle level
+  41..1286, radius 92..168 read as 23..42 scene units [server: 1/4], price 420/720/990/1260/1500/1830/2130/2430/2880/3300
+  (WikiHouse; the BBO-Wiki live yards quote the same), weight 10, Sea Battle level
   = mine level. Sold on the shipyard item tab (view 17), the yard's two top tiers. Used from the bag in offshore waters:
   laid 6 units astern, armed after 2 s, one every 5 s [server] (Rapidly Lay Mines -1/2/3 s); Enhanced Water Mines +50 /
   100 / 150 % damage, Shock Wave +10 / 30 / 50 % radius. A player's mine hits NPC ships and players he may attack (PvP
@@ -604,9 +605,9 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   their level every 15 s [server], so mine defence matters: Waterproof Cabin -5..25 %, Iron Wall (work stunt TB) -15 % a
   level while its buff runs. Explosion Delay (work stunt SLYS, buff BF2016 "Mine Delay", 60 s): the layer's timed mines
   wait 60 s more, once.
-* **Throwers** (grappling slot, ShipArmType 5): Greek Fire Thrower series IDName00003604-3613 (range 25 + 5 a level, burn
-  33..1002 over 25 s) and Smoke Thrower series IDName00003614-3623 (range 10 + 3 a level, -13..-40 % accuracy for 20..38
-  s); prices / durability as the hook of the level; sold beside the hooks of the same level. The Grappling stunt (US_HOOK)
+* **Throwers** (grappling slot, ShipArmType 5, weight 50): Greek Fire Thrower series IDName00003604-3613 (range 25 + 5 a
+  level, burn 35..1002 a second over 25 s, WikiHouse) and Smoke Thrower series IDName00003614-3623 (range 10 + 3 a level,
+  -13..-40 % accuracy for 20..40 s); prices / durability as the hook of the level; sold beside the hooks of the same level. The Grappling stunt (US_HOOK)
   with a thrower fitted throws instead of boarding: fire burns the hull every second (**Greek Fire** +5..25 %); smoke
   takes its percent off an NPC ship's hit chance (players: 3 stacks of Smoke). The Tracer Thrower series is not served.
 * **SeaEvent** kinds for clients (docs/protocol.md): `MineLaid`, `MineBlast`, `MineGone`, `Accident`, `Splash`,
