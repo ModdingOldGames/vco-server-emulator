@@ -393,8 +393,13 @@ public sealed class ServerCompletionTests
         Assert.Empty(failures);
     }
 
+    /// <summary>
+    /// World-map exits require a click on their marker (d71d216, 2026-12-13, ClientSession.SeaExits: the once-a-second sea
+    /// exit check skips the world maps). So a ship stopped at the coast in front of a port mark stays on the map until the
+    /// mark is clicked, and the click from that stop enters the port.
+    /// </summary>
     [ClientInstallFact]
-    public async Task Sea_exit_tick_enters_the_port_from_the_coast_stop_of_every_ocean_port_mark()
+    public async Task Ocean_port_mark_is_entered_by_its_click_from_the_coast_stop_not_by_the_sea_exit_tick()
     {
         using GameClient client = await JoinAsync("itseaexits");
         var failures = new List<string>();
@@ -405,13 +410,20 @@ public sealed class ServerCompletionTests
             if (grid == null || CoastStop(grid, link) is not { } stop) continue;
             tried++;
             if (client.World.SceneId != link.Scene) await GoAsync(client, link.Scene, ship: true);
-            // The first tick after a scene change holds the exits the ship is inside (arrival points): let it pass first.
             await Pump(client, 1300);
-            // The once-a-second check (not a move): teleport to where the ship stops and wait for the next tick.
+            // The once-a-second check (not a move) must not take the mark: teleport to where the ship stops and let a tick pass.
             await TeleportAsync(client, stop.X, stop.Z);
-            if (!await client.PumpUntilAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(4)))
+            if (await client.PumpUntilAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(1.5)))
             {
-                failures.Add($"{link.Name} ({link.Id}) in {link.Scene}: stayed at ({stop.X:F1}, {stop.Z:F1}), {link.DistanceTo(stop.X, stop.Z):F1} from the mark");
+                failures.Add($"{link.Name} ({link.Id}) in {link.Scene}: the sea exit tick took the mark without a click (now in {client.World.SceneId})");
+                await GoAsync(client, link.Scene, ship: true);
+                continue;
+            }
+            // A click on the mark (its anchor ring has the link's id) sails to the approach and enters the port.
+            client.Interact(link.Id);
+            if (!await client.PumpUntilAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(30)))
+            {
+                failures.Add($"{link.Name} ({link.Id}) in {link.Scene}: the click from ({stop.X:F1}, {stop.Z:F1}), {link.DistanceTo(stop.X, stop.Z):F1} from the mark, did not enter the port");
                 continue;
             }
             if (client.World.SceneId != link.TargetScene)

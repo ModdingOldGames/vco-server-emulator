@@ -250,13 +250,17 @@ public sealed class ShipManoeuvreTests
             Assert.True(session.GiveItem(ClientSession.ProvisionItem, 100));
             return 0;
         });
+        // the Athens anchor ring is the "To Athens" link of the High Seas: looked up by name, since a regenerated
+        // scenelinks.json renumbers the links (3e04516's stand-in taverns moved Athens from 50260 to 50337)
+        int athensRing = SceneLinks.Load(Context.Settings).Links.Single(link => link.Scene == 1000001 && link.Name == "To Athens").Id;
         await ShipAsync(client, 1030003);
         client.Command("LeaveGroup");
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Entities.ContainsKey(50260), Wait));
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Entities.ContainsKey(athensRing), Wait),
+            $"not on the High Seas with the Athens ring {athensRing} (scene {client.World.SceneId})");
         var start = client.World.Self.PositionAt(GameClient.Now);
 
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        client.Interact(50260); // Athens anchor ring
+        client.Interact(athensRing);
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.IsMoving(GameClient.Now), Wait));
         float displaySpeed = WorldMapSpeed.ToDisplaySpeed(client.World.Self.Speed);
         Assert.InRange(displaySpeed, 11.9f, 12.5f);
