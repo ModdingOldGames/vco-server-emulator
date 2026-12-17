@@ -10,12 +10,12 @@ Machine-readable tables (rebuilt by `python -I tools/research/bbo_wiki_gear.py -
 
 - `data/game/research-070/items/gear_bbo_wiki_crossref.csv`: every compared value (1,598 rows: key, property, ours, BBO
   consensus, 2009 wiki, BBO source);
-- `data/game/research-070/items/gear_bbo_wiki_070.csv`: the 1,465 values ContentGen applies (old, new, source,
+- `data/game/research-070/items/gear_bbo_wiki_070.csv`: the 1,498 values ContentGen applies (old, new, source,
   confidence, decision).
 
 ## Coverage
 
-704 worn articles (weapons, outfits, hats, rings, necklaces, badges); 273 with BBO evidence, 82 with a 2009 wiki row.
+727 worn articles (weapons, outfits, hats, rings, necklaces, badges); 273 with BBO evidence, 82 with a 2009 wiki row.
 BBO tooltip OCR noise in durability ("7501" = 750/750, "6301630" = 630/630) is cleaned against the known durability set.
 
 ## Findings and decisions
@@ -26,8 +26,8 @@ BBO tooltip OCR noise in durability ("7501" = 750/750, "6301630" = 630/630) is c
 | Shop defence | 0.70 | equal in 104/108 | | keep ours | 0 |
 | Load bonus | 0.70 | equal 16/16 | | keep | 0 |
 | Shop price | 0.70 | equal in 155/167; telescopes differ (ours 1,000-81,000, BBO 300-73,100) | | keep; telescope prices are the merchants domain | 0 |
-| Durability (DFGMax, DFG) | placeholder 100 | sword 750, falchion 1260, axe/gun 630, outfits 1260/1890, hats 1260, quest 5000/1500 | 2009 wiki same numbers | 2009 wiki (79), else BBO tooltip (249), else class model [estimate] (312) | 640 |
-| Weight | placeholder 3 / 2 / 1 | weapons 20, outfits 10, hats 2, quest outfit 15, quest hat 5, jewellery 1 | 2009 wiki weapons 20.00 | 2009 wiki (79), BBO (245), class model [estimate] (346) | 670 |
+| Durability (DFGMax, DFG) | placeholder 100 | sword 750, falchion 1260, axe/gun 630, outfits 1260/1890, hats 1260, quest 5000/1500 | 2009 wiki same numbers | 2009 wiki (79), else BBO tooltip (249), else class model [estimate] (327) | 655 |
+| Weight | placeholder 3 / 2 / 1 | weapons 20, outfits 10, hats 2, quest outfit 15, quest hat 5, jewellery 1 | 2009 wiki weapons 20.00 | 2009 wiki (79), BBO (245), class model [estimate] (364) | 688 |
 | Quest weapon / outfit stats (ZZB) | 0.70-scale estimates | boosted at low level (Lv 1 AT 26 vs 0.70 shop 2-8) | none | BBO only as an upper bound | 17 lowered |
 | Quest jewellery (EspRes001xxx, 24 seen) | forum-2010-based estimates | BBO previews | none | adopt BBO stats and level [medium] | 138 values |
 | Quest jewellery, 32 unseen | forum 2010 | none | none | keep | 0 |
