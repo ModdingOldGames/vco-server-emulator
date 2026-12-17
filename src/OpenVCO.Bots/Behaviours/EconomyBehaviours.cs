@@ -545,7 +545,13 @@ namespace OpenVCO.Bots.Behaviours
                     {
                         int want = toolMissing ? 1 : missing.Value.Amount * BatchSize - c.See.CountOf(missing.Value.Item);
                         int asked = Shopping.Buy(c, missing.Value.Item, Math.Max(missing.Value.Amount, want));
-                        if (asked == 0) return BehaviourResult.Failed;
+                        if (asked == 0)
+                        {
+                            // too dear for the purse (the smith's Pig Iron and Timber cost 2,000 since ef44d6b): another recipe
+                            c.Log($"cannot afford {missing.Value.Item} for {recipe.Name}");
+                            recipe.Unusable = true;
+                            return BehaviourResult.Failed;
+                        }
                         _stage = Stage.Buying;
                         _stageAt = c.Time;
                     }
@@ -567,8 +573,18 @@ namespace OpenVCO.Bots.Behaviours
                             else if (c.Time - _stageAt > 3 && !Shopping.AnyShelfOpen(c)) _stage = Stage.Procure;
                             else if (c.Time - _stageAt > 3)
                             {
+                                int asked = 0;
                                 foreach ((string item, int amount) in _recipe.Needs.Where(n => c.See.CountOf(n.Item) < n.Amount))
-                                    Shopping.Buy(c, item, amount - c.See.CountOf(item));
+                                    asked += Shopping.Buy(c, item, amount - c.See.CountOf(item));
+                                if (asked == 0)
+                                {
+                                    // nothing affordable on the shelf: asking again every 2 s kept the bot at the counter for good
+                                    // (the timer below was reset by each retry)
+                                    c.Log($"cannot afford the materials of {_recipe.Name}");
+                                    _recipe.Unusable = true;
+                                    EndErrand();
+                                    return BehaviourResult.Failed;
+                                }
                                 _stageAt = c.Time - 1;
                             }
                             return BehaviourResult.Running;

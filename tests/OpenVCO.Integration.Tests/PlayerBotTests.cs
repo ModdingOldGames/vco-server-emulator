@@ -148,13 +148,18 @@ public sealed class PlayerBotTests
         personas[4].Weights["Grind"] = 0;
         personas[4].Weights["Trade"] = 0;
         // A crafter that already learned Foundry (lessons need a gathering skill first), and a gatherer with savings for a lesson.
+        // Its own Pig Iron too: since ef44d6b the smith sells Pig Iron at the BBO price (2,000 silver), more than the crafter's 1,000,
+        // and this crafter neither gathers nor trades, so without metal of its own it could make nothing.
         await PrepareCharacterAsync("ovbotit03", "Craftor", session =>
         {
             session.Character.LearnedSkills["SKILL_FOUNDRY"] = 1;
+            Assert.True(session.GiveItem("IDName00003823", 6), "no Pig Iron");
         });
         await PrepareCharacterAsync("ovbotit05", "Gatherix", session => session.SetMoney(7000));
         BotRunner runner = Runner("ovbotit", personas, 7);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(200));
+        // The trader's loop crosses the high seas from Athens to Istanbul and back to a counter: at the world-map speed of d71d216
+        // (WorldMapCoordinateSpeed) that alone takes about 4.5 minutes, so the budget is 400 s (it was 200).
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(400));
         Task running = runner.RunAsync(personas.Count, stop.Token);
         Assert.True(await WaitAsync(() => runner.Bots.Count == personas.Count && runner.Bots.All(b => b.Status == BotStatus.Running), TimeSpan.FromSeconds(20)),
             "bots did not enter the world: " + string.Join(", ", runner.Bots.Select(b => $"{b.Name}={b.Status} {b.Error?.Message}")));
@@ -168,7 +173,7 @@ public sealed class PlayerBotTests
         // With gathering districts in the content the gatherer must learn a gathering skill and work one; without them it searches.
         bool districts = Atlas.Nodes.Any(node => node.Scene / 1000 == 1024 && node.Scene % 1000 != 3);
         bool Gatherer() => Stats(4).Searches >= 3 && (!districts || gathering.Any(skill => runner.Bots[4].Context!.See.SkillLevel(skill) > 0));
-        await WaitAsync(() => Grinder() && Trader() && Crafter() && Pirate() && Gatherer() && Stats(4).Gathered > 0, TimeSpan.FromSeconds(190));
+        await WaitAsync(() => Grinder() && Trader() && Crafter() && Pirate() && Gatherer() && Stats(4).Gathered > 0, TimeSpan.FromSeconds(390));
         stop.Cancel();
         try { await running; } catch (OperationCanceledException) { }
 
