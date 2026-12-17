@@ -828,29 +828,15 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// The shortcut bar the client shows, which AddShortcut / RemoveShortcut (row numbers of the client's table) act on:
-    /// the land bar, or the sea bar (CharacterRecord.SeaShortcuts) once the table was sent at sea.
+    /// the land bar, or the sea bar (CharacterRecord.SeaShortcuts) once the table was sent at sea (ClientSession.Hotbar).
     /// </summary>
     public Dictionary<int, ShortcutEntry> ShownShortcuts => _seaShortcutsShown ? SeaShortcuts() : Character.Shortcuts;
 
-    /// <summary>The sea bar; the first time at sea it is split off the single bar of older saves: special skills that work
-    /// only on land stay on the land bar, those that work only at sea move to the sea bar, everything else is on both.</summary>
+    /// <summary>The sea bar; a save without one (EnsureHotbars not run, or reset by a test) gets it split off the land bar.</summary>
     private Dictionary<int, ShortcutEntry> SeaShortcuts()
     {
-        if (Character.SeaShortcuts != null)
-        {
-            AddSeaToggleShortcuts(Character.SeaShortcuts);
-            return Character.SeaShortcuts;
-        }
-        var sea = new Dictionary<int, ShortcutEntry>();
-        foreach ((int slot, ShortcutEntry entry) in Character.Shortcuts.ToList())
-        {
-            int grid = CommandGrid(entry.Name);
-            if (grid == GridAtSea) Character.Shortcuts.Remove(slot);
-            if (grid != GridOnLand) sea[slot] = new ShortcutEntry { Kind = entry.Kind, Name = entry.Name };
-        }
-        AddSeaToggleShortcuts(sea);
-        Character.SeaShortcuts = sea;
-        return sea;
+        if (Character.SeaShortcuts == null) SplitSeaBar();
+        return Character.SeaShortcuts!;
     }
 
     /// <summary>A special skill that works without being used (no command grid: UniqueSkillCatalog / WorkStuntCatalog
@@ -877,6 +863,9 @@ public sealed partial class ClientSession
             .Select(pair => new object[] { pair.Key, pair.Value.Kind, pair.Value.Name })
             .ToList();
         if (rows.Count > 0) Send(TablePackets.Rows(GameTables.Shortcut, rows), "(shortcuts)");
+        // each bar keeps its own page: the land page ashore, the sea page at sea
+        int page = ShownShortcutPage;
+        if (!Properties.TryGetValue("ShortcutPage", out object? shown) || Convert.ToInt32(shown) != page) SetProperty("ShortcutPage", page);
         if (clear) Save();
     }
 

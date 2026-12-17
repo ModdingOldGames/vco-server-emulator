@@ -119,19 +119,15 @@ public sealed class ShortcutCommands : ITextCommand
         {
             case "ShortcutPage":
                 // the 0.70 bar has four pages (0..3), empty ones included (Soldier96 rc8 SKILL-06)
-                if (words.Length == 2 && int.TryParse(words[1], out int page) && page >= 0 && page < 4)
-                {
-                    session.Character.ShortcutPage = page;
-                    session.SetProperty("ShortcutPage", page);
-                    session.Save();
-                }
+                // each of the land and sea bars keeps its own page (ClientSession.Hotbar)
+                if (words.Length == 2 && int.TryParse(words[1], out int page)) session.SetShortcutPage(page);
                 return true;
             case "HandToShortcut" when words.Length == 2 && int.TryParse(words[1], out int slot):
                 if (session.Hand != null)
                 {
-                    session.ShownShortcuts[slot] = new ShortcutEntry { Kind = ViewId.BagItems, Name = session.Hand.Name };
+                    string held = session.Hand.Name;
                     session.SetHand(null);
-                    session.SendShortcuts();
+                    session.SetShortcut(slot, ViewId.BagItems, held);
                 }
                 return true;
             case "AddShortcut" when words.Length >= 4 && int.TryParse(words[1], out int slot) && int.TryParse(words[2], out int kind):
@@ -143,8 +139,7 @@ public sealed class ShortcutCommands : ITextCommand
                     session.SystemMessage("That special skill is passive: it works without being used, so it cannot go on the shortcut bar.");
                     return true;
                 }
-                session.ShownShortcuts[slot] = new ShortcutEntry { Kind = kind, Name = name };
-                session.SendShortcuts();
+                session.SetShortcut(slot, kind, name);
                 return true;
             }
             case "RemoveShortcut" when words.Length == 2 && int.TryParse(words[1], out int row):
