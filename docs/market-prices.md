@@ -209,7 +209,9 @@ bots can still undercut the merchant profitably.** NPCs still **buy** all gather
   Boss's shipbuilding-materials menu (`ships.json` Supplies) charges the same 2,000 (the first ship rebuild bought
   entirely at the yard: 8,800 silver; with gatherers' timber and metal from the auction house about 1,100-1,500). Bots
   building a ship buy auction lots cheaper than the yard first, gather and process what the rebuild lacks, and save for
-  the rest (`ActivitySimulator.BuyShipMaterials`, `ShipReserve`; playing bots `WorldAtlas.ShopPriceOf`). A gatherable a merchant
+  the rest (`ActivitySimulator.BuyShipMaterials`, `ShipReserve`; playing bots `WorldAtlas.ShopPriceOf`). Timber and metal
+  no one sells (Level 2 Timber, Pure Iron, ...) a captain makes himself: he learns Lumber / Mining, trains them and saws
+  and smelts his own logs and ore (`ActivitySimulator.ShipSkillsWanted`; playing bots `ShipRebuildBehaviour.NeedsKey`). A gatherable a merchant
   sells without a survey price would get an estimate (max(25 x base, 2,000 x level)) [estimate]; none does today. Level 4
   Cloth (a sewing product that is also a fishing salvage yield) keeps its 0.70 price like the rest of the cloth ladder.
 - **Shops**: whatever the 0.70 / period lists and the BBO observations put on a shelf stays there

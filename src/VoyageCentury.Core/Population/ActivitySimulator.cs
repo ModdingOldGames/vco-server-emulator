@@ -207,7 +207,12 @@ public sealed partial class ActivitySimulator
         int maxLevel = MaxMonsterLevel(record);
         if (_world.Grounds.Any(g => g.MinLevel <= maxLevel)) options.Add((Grind, W(bot, "Grind")));
         options.Add((Quest, W(bot, "Quest") + 0.15));
-        if (GatherSkills.Any(skill => _progress.SkillLevel(record, skill) > 0)) options.Add((Gather, W(bot, "Gather")));
+        if (GatherSkills.Any(skill => _progress.SkillLevel(record, skill) > 0))
+        {
+            // a captain making his own ship timber and metal spends a good part of his time at the logging and mining districts
+            HashSet<string> forShip = ShipSkillsWanted(bot, record);
+            options.Add((Gather, W(bot, "Gather") + (forShip.Any(skill => _progress.SkillLevel(record, skill) > 0) ? ShipGatherWeight : 0)));
+        }
         if (CraftableRecipe(record) != null || record.Money >= 500 && CraftSkills.Any(skill => _progress.SkillLevel(record, skill) > 0))
             options.Add((Craft, W(bot, "Craft")));
         if (_world.Ports.Count >= 2 && record.Money >= 300) options.Add((TradeBuy, W(bot, "Trade")));
@@ -522,6 +527,8 @@ public sealed partial class ActivitySimulator
         int home = Location(bot, record, now).Scene / 1000;
         // the raw ore and logs of the timber and metal the next ship rebuild lacks, where the bot can process them itself
         HashSet<string> forShip = ShipMaterialInputs(record);
+        // the skills that make the rest of it (trained up at whatever node the skill can work)
+        HashSet<string> shipSkills = ShipSkillsWanted(bot, record);
         // a fisher from before the nets (2026-12) buys the Inferior Fishing Net at a shipyard, as a player has to
         if (_progress.SkillLevel(record, "SKILL_HALIEUTICS") > 0 && !ClientSession.FishingNets.Any(net => Owned(record, net))
             && Data.PriceOf(ClientSession.FishingNets[0]) is > 0 and var netPrice && record.Money >= netPrice * 2 && _progress.FreeSlots(record) > 0)
@@ -532,6 +539,7 @@ public sealed partial class ActivitySimulator
         foreach (string skill in GatherSkills) UpgradeGatherTool(bot, record, skill, now);
         ResourceNode? node = _world.Nodes.Where(n => _progress.SkillLevel(record, n.Skill) > 0 && (n.Tools.Count == 0 || n.Tools.Any(tool => Owned(record, tool))))
             .OrderBy(n => (n.Scene / 1000 == home ? 0 : 1) + random.NextDouble() - (n.Yields.Any(y => forShip.Contains(y.Item)) ? 1.5 : 0)
+                          - (shipSkills.Contains(n.Skill) ? 1.0 : 0)
                           - (bot.MarketFocusKind == Gather && n.Yields.Any(y => y.Item == bot.MarketFocus) ? 3 : 0)).FirstOrDefault();
         if (node == null || _progress.FreeSlots(record) <= 0 && node.Yields.All(y => _progress.Count(record, y.Item) == 0)) return null;
         GatheringRules rules = _world.Gameplay.Gathering;
@@ -579,12 +587,16 @@ public sealed partial class ActivitySimulator
     /// </summary>
     private void ProcessHarvest(PopulationBot bot, CharacterRecord record, long at, Random random)
     {
+        FetchShipMaterials(bot, record);
+        HashSet<string> forShip = ShipMaterialsMissing(record);
         foreach (RecipeDefinition recipe in _world.Recipes.Where(r => GatherSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel))
-                     .OrderByDescending(r => r.SkillLevel))
+                     .OrderByDescending(r => forShip.Contains(r.Name) ? 1 : 0).ThenByDescending(r => r.SkillLevel))
         {
             int batches = recipe.Ingredients.Min(i => _progress.Count(record, i.Name) / Math.Max(1, i.Amount));
             if (batches <= 0) continue;
-            FinishCraft(bot, record, new PopulationActivity { Kind = Craft, Target = recipe.Name, Amount = (batches + 1) / 2 }, at, random);
+            // what the next ship rebuild lacks is processed in full (the captain's own timber and metal)
+            int amount = forShip.Contains(recipe.Name) ? batches : (batches + 1) / 2;
+            FinishCraft(bot, record, new PopulationActivity { Kind = Craft, Target = recipe.Name, Amount = amount }, at, random);
         }
     }
 
@@ -1275,7 +1287,8 @@ public sealed partial class ActivitySimulator
 
     private SkillLesson? NextLesson(PopulationBot bot, CharacterRecord record)
     {
-        foreach (string key in SkillPlan(bot).Where(k => k.Length > 0))
+        // the persona's plan, then the gathering skills that make the next ship rebuild's timber and metal (ShipSkillsWanted)
+        foreach (string key in SkillPlan(bot).Concat(ShipSkillsWanted(bot, record)).Where(k => k.Length > 0))
         {
             if (_progress.SkillLevel(record, key) > 0) continue;
             SkillLesson? lesson = _world.Lessons.FirstOrDefault(l => l.Key == key);
@@ -1483,9 +1496,71 @@ public sealed partial class ActivitySimulator
     /// kept in the bag or the warehouse, never sold or listed. Before that they are sold like any article, so the
     /// gatherers' timber and ore reach the captains who are ready.</summary>
     private HashSet<string> ShipMaterialsKept(PopulationBot bot, CharacterRecord record)
-        => NextRebuild(bot, record) is { } next && QualifiedFor(record, next.Target, next.Step)
-            ? RebuildMaterials(next.Target, next.Step).Select(pair => pair.Key).ToHashSet()
-            : [];
+    {
+        if (NextRebuild(bot, record) is not { } next || !QualifiedFor(record, next.Target, next.Step)) return [];
+        HashSet<string> kept = RebuildMaterials(next.Target, next.Step).Select(pair => pair.Key).ToHashSet();
+        // and the raw ore and logs a captain who gathers for it processes himself (any level of the skill: he trains on)
+        HashSet<string> missing = ShipMaterialsMissing(record);
+        kept.UnionWith(_world.Recipes.Where(r => missing.Contains(r.Name) && GatherSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) > 0)
+            .SelectMany(r => r.Ingredients).Select(i => i.Name));
+        return kept;
+    }
+
+    /// <summary>The ship materials and their raw ore and logs (ShipMaterialsKept) that an unload stored in the warehouse come
+    /// back into the bag (when there is room), to be processed and built into the ship.</summary>
+    private void FetchShipMaterials(PopulationBot bot, CharacterRecord record)
+    {
+        if (record.Warehouse is not { Count: > 0 } warehouse) return;
+        HashSet<string> kept = ShipMaterialsKept(bot, record);
+        if (kept.Count == 0) return;
+        foreach ((int slot, ItemStack stack) in warehouse.Where(pair => kept.Contains(pair.Value.Name)).ToList())
+            if (_progress.FreeSlots(record) > 0 && _progress.AddItem(record, stack.Name, stack.Amount)) warehouse.Remove(slot);
+    }
+
+    /// <summary>In the bag or stored in the warehouse (FetchShipMaterials brings it back for the rebuild).</summary>
+    private int Held(CharacterRecord record, string item)
+        => _progress.Count(record, item) + (record.Warehouse?.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount) ?? 0);
+
+    /// <summary>Takes <paramref name="count"/> from the bag, the rest from the warehouse (the yard is in port, as is the
+    /// warehouse keeper).</summary>
+    private void TakeHeld(CharacterRecord record, string item, int count)
+    {
+        int fromBag = Math.Min(count, _progress.Count(record, item));
+        if (fromBag > 0) _progress.RemoveItem(record, item, fromBag);
+        count -= fromBag;
+        if (count <= 0 || record.Warehouse == null) return;
+        foreach ((int slot, ItemStack stack) in record.Warehouse.Where(pair => pair.Value.Name == item).ToList())
+        {
+            int take = Math.Min(count, stack.Amount);
+            stack.Amount -= take;
+            count -= take;
+            if (stack.Amount <= 0) record.Warehouse.Remove(slot);
+            if (count <= 0) break;
+        }
+    }
+
+    /// <summary>Extra Gather weight (on top of the persona's) of a captain gathering his own ship timber and metal [server choice].</summary>
+    private const double ShipGatherWeight = 1.5;
+
+    /// <summary>
+    /// The gathering skills (Lumber: logs sawn into timber; Mining: ore smelted into metal, the 0.70 recipes of those skills)
+    /// a captain takes up and trains to make his next rebuild's timber and metal himself, rather than buy them: the rebuild is
+    /// otherwise within reach (skills, the class's ship attribute), the materials cannot be had now (no shop, no lots) or cost
+    /// more silver than he has, and he is one who would rather work for them (gatherers and crafters always, two in three
+    /// of the others, by seed: some prefer to save and wait for the market) [server choice]. Buying wins whenever the silver
+    /// covers it (the errand buys at once). The skill levels the materials need (Level 2 Timber: Lumber 11 and level 2 logs;
+    /// Pure Iron: Mining 11 and level 3 ore, Mining 21 to dig) come with the gathering itself, so it takes days, not hours.
+    /// </summary>
+    private HashSet<string> ShipSkillsWanted(PopulationBot bot, CharacterRecord record)
+    {
+        if (NextRebuild(bot, record) is not { } next || !QualifiedFor(record, next.Target, next.Step)) return [];
+        bool willing = bot.Persona is "gatherer" or "crafter" || (bot.Seed & 0x7fffffff) % 3 != 0;
+        if (!willing) return [];
+        List<KeyValuePair<string, int>> materials = RebuildMaterials(next.Target, next.Step);
+        if (BuyShipMaterials(record, materials, buy: false) is { } cost && record.Money >= next.Step.Silver + cost) return [];
+        HashSet<string> missing = materials.Where(pair => Held(record, pair.Key) < pair.Value).Select(pair => pair.Key).ToHashSet();
+        return _world.Recipes.Where(r => missing.Contains(r.Name) && GatherSkills.Contains(r.Category)).Select(r => r.Category).ToHashSet();
+    }
 
     /// <summary>
     /// Diagnostics (GM console, reports): the flagship and what its next rebuild still waits for - skills, the class's
@@ -1506,8 +1581,8 @@ public sealed partial class ActivitySimulator
         List<KeyValuePair<string, int>> materials = RebuildMaterials(target, step);
         long? cost = BuyShipMaterials(record, materials, buy: false);
         if (cost == null)
-            waits.Add("materials: " + string.Join(", ", materials.Where(m => _progress.Count(record, m.Key) < m.Value && ShopPrice(m.Key) == 0)
-                .Select(m => $"{m.Value - _progress.Count(record, m.Key)} x {Data.NameOf(m.Key)}")));
+            waits.Add("materials: " + string.Join(", ", materials.Where(m => Held(record, m.Key) < m.Value && ShopPrice(m.Key) == 0)
+                .Select(m => $"{m.Value - Held(record, m.Key)} x {Data.NameOf(m.Key)}")));
         else if (record.Money < step.Silver + cost) waits.Add($"silver {record.Money}/{step.Silver + cost}");
         return $"{now} -> {target.Label}: {(waits.Count == 0 ? "ready (" + string.Join("/", step.Cities) + ")" : string.Join("; ", waits))}";
     }
@@ -1517,7 +1592,7 @@ public sealed partial class ActivitySimulator
     {
         int tier = FlagshipTier(record) + 1;
         return _world.Yard.FindRebuild(tier) is { } step
-            ? ShipRebuildRules.Materials(_world.Yard.Rules, Data, step, tier).Where(pair => _progress.Count(record, pair.Key) < pair.Value).Select(pair => pair.Key).ToHashSet()
+            ? ShipRebuildRules.Materials(_world.Yard.Rules, Data, step, tier).Where(pair => Held(record, pair.Key) < pair.Value).Select(pair => pair.Key).ToHashSet()
             : [];
     }
 
@@ -1578,7 +1653,7 @@ public sealed partial class ActivitySimulator
         var purchases = new List<(string Item, int Amount, long Cost, AuctionLot? Lot)>();
         foreach ((string item, int count) in materials)
         {
-            int missing = Math.Max(0, count - _progress.Count(record, item));
+            int missing = Math.Max(0, count - Held(record, item));
             if (missing == 0) continue;
             int shop = ShopPrice(item);
             foreach (AuctionLot lot in LotsOf(record, item))
@@ -1640,8 +1715,8 @@ public sealed partial class ActivitySimulator
         string place = _world.Gameplay.ShipyardOf(record.Scene)?.Place ?? "";
         if (!ShipRebuildRules.YardRebuilds(rules, step, place)) return RebuildVoyage(bot, record, step, target, at, random);
         if (BuyShipMaterials(record, materials, buy: true) == null) return null;
-        if (materials.Any(pair => _progress.Count(record, pair.Key) < pair.Value) || record.Money < step.Silver) return null;
-        foreach ((string item, int count) in materials) _progress.RemoveItem(record, item, count);
+        if (materials.Any(pair => Held(record, pair.Key) < pair.Value) || record.Money < step.Silver) return null;
+        foreach ((string item, int count) in materials) TakeHeld(record, item, count);
         _progress.AddMoney(record, -step.Silver);
         OwnedShip owned = Flagship(record);
         string was = _world.Yard.Find(owned.Model)?.Label ?? "ship";
@@ -1748,6 +1823,7 @@ public sealed partial class ActivitySimulator
             bot.ShipsBought++;
             bot.Note($"bought a ship of level {ship.Tier}", at);
         }
+        FetchShipMaterials(bot, record);
         PopulationActivity? trip = RebuildErrand(bot, record, at, random);
         if (NextWeapon(bot, record, random) is { } weapon) BuyAndWear(bot, record, weapon, at);
         foreach (int gearClass in new[] { 2, 3 })

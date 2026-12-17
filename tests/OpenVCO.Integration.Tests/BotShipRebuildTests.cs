@@ -235,6 +235,55 @@ public sealed class BotShipRebuildTests
         Assert.Equal(1, after.ShipsRebuilt);
     }
 
+    /// <summary>
+    /// Level 2 takes 10 Level 2 Timber and 10 Pure Iron, which no shop sells: a trader with neither skill and nobody selling
+    /// them learns Lumber and Mining, trains them at the districts (Level 2 Timber: Lumber 11 and level 2 logs; Pure Iron:
+    /// Mining 11 and level 3 ore, which takes Mining 21 to dig), saws and smelts the raw logs and ore himself and rebuilds:
+    /// weeks of play, not an afternoon.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task A_trader_with_no_materials_for_sale_learns_lumber_and_mining_and_makes_his_level_two_materials_himself()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        RebuildStep two = yard.FindRebuild(2)!;
+        ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1), merchant = Ship(yard, ShipRebuildRules.Merchant, 2);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "trader", freighter.Model, 300_000, "Genoa",
+            ("SKILL_NAVIGATE", merchant.Voyage + 2), ("SKILL_SPEECHCRAFT", merchant.SecondSkill + 2));
+        lock (server.Context.World.Sync)
+        {
+            bot.Seed = 1; // one who would rather work for his materials than wait (ShipSkillsWanted: 2 in 3 traders)
+            record.Fleet![0].LevelLoad = two.AttributeLevel + 1;
+            Assert.Equal(0, population.Progress.SkillLevel(record, "SKILL_LUMBER"));
+            Assert.Equal(0, population.Progress.SkillLevel(record, "SKILL_MINING"));
+        }
+        var history = new List<string>();
+        int day = 0;
+        for (; day < 120 && Locked(server, () => bot.ShipsRebuilt) == 0; day++)
+        {
+            population.Advance(TimeSpan.FromDays(1), TimeSpan.FromMinutes(10));
+            lock (server.Context.World.Sync)
+            {
+                record.Fleet![record.ActiveShip].LevelLoad = Math.Max(record.Fleet[record.ActiveShip].LevelLoad, two.AttributeLevel + 1);
+                foreach (string line in bot.History) if (!history.Contains(line)) history.Add(line);
+            }
+        }
+        var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt,
+            Lumber: population.Progress.SkillLevel(record, "SKILL_LUMBER"), Mining: population.Progress.SkillLevel(record, "SKILL_MINING")));
+        foreach (string line in history.Where(l => l.Contains("learned") || l.Contains("rebuilt") || l.Contains("bought a"))) Say(line);
+        Say($"day {day}: Lumber {after.Lumber}, Mining {after.Mining}, rebuilt {after.ShipsRebuilt}; " + Locked(server, () => population.Simulator.ShipOutlook(bot, record)));
+        Say(Locked(server, () => $"gathered {bot.Gathered}, crafted {bot.Crafted}; bag/warehouse: " + string.Join(", ",
+            new[] { "IDName00004602", "IDName00004604", "IDName00004591", "IDName00004592", "IDName00004593", "IDName00003847", "IDName00003824" }
+                .Select(k => $"{server.Context.Data.NameOf(k)} {population.Progress.Count(record, k)}/{record.Warehouse?.Values.Where(s => s.Name == k).Sum(s => s.Amount) ?? 0}"))
+            + "; stunts " + string.Join(" ", record.UniqueSkills.Select(u => u.Key + ":" + u.Level))));
+        Assert.True(after.Lumber >= 11 && after.Mining >= 11, $"Lumber {after.Lumber}, Mining {after.Mining}");
+        Assert.Equal(merchant.Model, after.Model);
+        Assert.Equal(1, after.ShipsRebuilt);
+        // the slow game: days of work, not an afternoon
+        Assert.True(day >= 7, $"rebuilt on day {day}");
+    }
+
     [ClientInstallFact]
     public async Task A_sea_fighter_ready_in_a_port_that_cannot_rebuild_the_level_sails_to_one_that_can()
     {

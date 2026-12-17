@@ -91,7 +91,21 @@ process what the next rebuild lacks, and save the rest (`ShipReserve`); playing 
 (`WorldAtlas.ShopPriceOf`). Pace (PopulationTests.Long_run_progression_report, 96 bots, 30 simulated days): 98 rebuilds,
 94 bots on a level 1 ship and 2 on level 2, against 97 (95 / 1) with the old 60 / 90 yard prices: the first rebuild
 comes as before, since the bots' silver (median about 15,000-33,000 on day 1) covers it and gatherers supply cheaper
-timber and metal. Level 2 waits in both runs for 10 Level 2 Timber + 10 Pure Iron (no shop sells them, few lots). Level 4 Cloth is a sewing product that is also a fishing
+timber and metal. Level 2 waited in both runs for 10 Level 2 Timber + 10 Pure Iron (no shop sells them, few lots).
+
+Self-made ship materials (user decision 2026-12-17: "they can all learn the skill and gather the materials themselves"):
+a captain whose next rebuild is in reach except for timber and metal he cannot buy now (no shop, no lots, or more silver
+than he has) learns Lumber and/or Mining, trains them at the districts, saws and smelts the logs and ore himself and
+rebuilds (`ActivitySimulator.ShipSkillsWanted`, gather weight +1.5 [server choice]; gatherers and crafters always, two in
+three of the others by seed; buying wins whenever the silver covers it). Materials stored in the warehouse count and are
+taken at the yard. Level 2 takes Lumber 11 (level 2 logs) and Mining 21 (level 3 ore for Pure Iron): about two to four
+weeks of play for a trader who has neither skill (BotShipRebuildTests: rebuilt on day 16 in one run). Playing bots do the
+same: `ShipRebuildBehaviour` notes the missing timber / metal (`Ship.Needs`), `GatherBehaviour` learns the skill and
+works the districts, `CraftBehaviour` smelts / saws from the bag and keeps the product.
+
+30-day run (96 bots), ship levels at day 30: before 94 x level 1, 2 x level 2; after 92 x level 1, 4 x level 2, with 7
+more ready to rebuild in Genoa and 25 lacking only Pure Iron (Mining 21 is the long pole). No bot reached level 3 in 30
+days in either run (level 3 also needs Structure / Military 20 and Level 3 Timber + Bronze). Level 4 Cloth is a sewing product that is also a fishing
 salvage yield: it keeps its 0.70 price like the rest of the cloth ladder.
 
 Bot pricing checked: `MarketPricing.Cap` for a gatherable is min(2 x base, merchant price - 1), so bots ask, bid and the

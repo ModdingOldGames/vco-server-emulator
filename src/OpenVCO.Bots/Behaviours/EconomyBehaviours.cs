@@ -374,6 +374,9 @@ namespace OpenVCO.Bots.Behaviours
         {
             if (!c.See.OnLand) return 0;
             if (_stage != Stage.Learn && _recipe != null) return 0.7;
+            // the ship's own timber and metal: smelt / saw as soon as the raw ore or logs are in the bag
+            if (ShipRebuildBehaviour.OpenNeeds(c).Keys.Any(key => c.Atlas.ProcessOf(key) is { } p && c.See.SkillLevel(p.Skill) >= p.Level
+                                                              && p.Inputs.All(i => c.See.CountOf(i.Item) >= i.Amount))) return 0.75;
             return c.See.Money >= MinimumMoney ? 0.55 : 0;
         }
 
@@ -403,7 +406,9 @@ namespace OpenVCO.Bots.Behaviours
                     _recipes[recipe] = new Recipe { Name = recipe, Category = category };
                     known.Add(_recipes[recipe]);
                 }
-                // Ask about skills the bot has first, then a few recipes of every other craft (it can learn one at a tutor).
+                // The ship's own timber and metal first (ShipRebuildBehaviour.NeedsKey), then the skills the bot has, then a few
+                // recipes of every other craft (it can learn one at a tutor).
+                foreach (string need in ShipRebuildBehaviour.OpenNeeds(c).Keys.Where(_recipes.ContainsKey)) _toQuery.Enqueue(need);
                 foreach (Recipe recipe in known.OrderBy(r => skills.TryGetValue(r.Category, out int level) && level > 0 ? 0 : 1))
                 {
                     perSkill.TryGetValue(recipe.Category, out int queued);
@@ -422,7 +427,7 @@ namespace OpenVCO.Bots.Behaviours
         }
 
         private bool Feasible(BotContext c, Recipe recipe)
-            => !recipe.Unusable && recipe.Needs.Count > 0 && recipe.Needs.All(need => ShopFor(c, need.Item) != null)
+            => !recipe.Unusable && recipe.Needs.Count > 0 && recipe.Needs.All(need => ShopFor(c, need.Item) != null || c.See.CountOf(need.Item) >= need.Amount)
                && (ToolsFor(recipe) is not { } tools || Gear.HasTool(c, tools) || tools.Any(tool => ShopFor(c, tool) != null));
 
         public override BehaviourResult Tick(BotContext c)
@@ -434,7 +439,9 @@ namespace OpenVCO.Bots.Behaviours
                     List<Recipe> feasible = _recipes.Values.Where(r => Feasible(c, r) && !_unlearnable.Contains(r.Category)).ToList();
                     List<Recipe> skilled = feasible.Where(r => r.Category.Length == 0 || c.See.SkillLevel(r.Category) > 0).ToList();
                     bool enough = _toQuery.Count == 0 || skilled.Count > 0 || feasible.Count >= 2;
-                    _recipe = !enough ? null : skilled.Count > 0 ? skilled[c.Random.Next(skilled.Count)] : feasible.FirstOrDefault();
+                    Dictionary<string, int> ship = ShipRebuildBehaviour.OpenNeeds(c);
+                    Recipe? forShip = skilled.FirstOrDefault(r => ship.ContainsKey(r.Name) && c.See.SkillLevel(r.Category) >= (c.Atlas.ProcessOf(r.Name)?.Level ?? 1));
+                    _recipe = forShip ?? (!enough ? null : skilled.Count > 0 ? skilled[c.Random.Next(skilled.Count)] : feasible.FirstOrDefault());
                     if (_recipe != null)
                     {
                         c.Log($"crafting {_recipe.Name} ({_recipe.Category}) from {string.Join(", ", _recipe.Needs.Select(n => n.Amount + " " + n.Item))}");
@@ -521,6 +528,8 @@ namespace OpenVCO.Bots.Behaviours
                     if (ErrandNpc == null || !ErrandNpc.Sells(missing.Value.Item))
                     {
                         AtlasNpc? shop = ShopFor(c, missing.Value.Item);
+                        // the ship's timber and metal come from the bot's own ore and logs: out of them is not unusable
+                        if (shop == null && c.Atlas.ProcessOf(recipe.Name) != null) return _made > 0 ? BehaviourResult.Done : BehaviourResult.Failed;
                         if (shop == null) { recipe.Unusable = true; return BehaviourResult.Failed; }
                         BeginErrand(shop);
                     }
@@ -629,6 +638,8 @@ namespace OpenVCO.Bots.Behaviours
                 {
                     string product = _recipe!.Name;
                     if (!c.See.BagAndMaterials.Any(slot => slot.Name == product)) return BehaviourResult.Done;
+                    if (c.Memory.TryGetValue(ShipRebuildBehaviour.NeedsKey, out object? kept) && kept is Dictionary<string, int> forTheShip && forTheShip.ContainsKey(product))
+                        return BehaviourResult.Done; // kept for the ship rebuild
                     if (ErrandNpc == null || c.See.SceneId != ErrandNpc.Scene || !Shopping.AnyShelfOpen(c))
                     {
                         if (ErrandNpc == null)
@@ -713,7 +724,8 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>Keep this much silver after paying for a lesson.</summary>
         public int KeepSilver { get; set; } = 150;
 
-        public override double Score(BotContext c) => c.See.OnLand && c.See.ArticleFree > 2 ? 0.4 : 0;
+        public override double Score(BotContext c)
+            => !c.See.OnLand || c.See.ArticleFree <= 2 ? 0 : ShipRebuildBehaviour.NeedSkills(c).Count > 0 ? 0.6 : 0.4;
 
         public override void Start(BotContext c)
         {
@@ -739,6 +751,33 @@ namespace OpenVCO.Bots.Behaviours
                 case Stage.Pick:
                 {
                     List<AtlasNode> districts = Districts(c).ToList();
+                    // the ship's own timber and metal (ShipRebuildBehaviour.NeedsKey): the districts of the skill that makes them,
+                    // the ones yielding the raw ore / logs first; the skill learned first if need be (it trains with the work)
+                    HashSet<string> shipSkills = ShipRebuildBehaviour.NeedSkills(c);
+                    if (shipSkills.Count > 0)
+                    {
+                        HashSet<string> inputs = new HashSet<string>(ShipRebuildBehaviour.OpenNeeds(c).Keys
+                            .SelectMany(key => c.Atlas.ProcessOf(key)?.Inputs.Select(i => i.Item) ?? Enumerable.Empty<string>()));
+                        List<AtlasNode> forShip = districts.Where(n => shipSkills.Contains(n.Skill)).ToList();
+                        AtlasNode? known = forShip.Where(n => c.See.SkillLevel(n.Skill) > 0)
+                            .OrderBy(n => n.Yields.Any(y => inputs.Contains(y.Item)) ? 0 : 1).ThenBy(n => HasTool(c, n) ? 0 : 1).FirstOrDefault();
+                        if (known != null)
+                        {
+                            _node = known;
+                            _stage = HasTool(c, known) ? Stage.ToNode : Stage.Tool;
+                            c.Log($"gathering for the ship at the {known.Name} of {c.Atlas.NameOf(known.Scene)}");
+                            return BehaviourResult.Running;
+                        }
+                        AtlasNode? learn = forShip.Where(n => !_unlearnable.Contains(n.Skill))
+                            .FirstOrDefault(n => !c.See.LessonPrices.TryGetValue(n.Skill, out int price) || c.See.Money >= price + KeepSilver);
+                        if (learn != null)
+                        {
+                            _node = learn;
+                            _stage = Stage.Learn;
+                            _lessonAt = 0;
+                            return BehaviourResult.Running;
+                        }
+                    }
                     _node = districts.Where(n => c.See.SkillLevel(n.Skill) > 0).OrderBy(n => HasTool(c, n) ? 0 : 1).FirstOrDefault();
                     if (_node != null)
                     {
