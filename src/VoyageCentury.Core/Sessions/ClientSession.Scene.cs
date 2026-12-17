@@ -159,11 +159,19 @@ public sealed partial class ClientSession
         bool legacyScene = character.Scene / 1000 == 1001;
         int scene = character.Scene != 0 && !legacyScene && Context.Data.Scenes.Exists(character.Scene) ? character.Scene : WorldSettings.StartScene;
         // Instance copies, arena matches and colonies do not outlive a session: come back at the instance's entry.
-        if (InstanceDirectory.Of(Context).LoginScene(scene) is int entry) scene = entry;
+        Vector3? battleExit = null;
+        // SEA-03: a relog inside an open-sea battle comes back on the High Seas where that battle began
+        if (scene == Sea.OpenSeaHost && character.SeaBattleReturn is { Length: 3 } back && Context.Data.Scenes.Exists((int)back[0]))
+        {
+            scene = (int)back[0];
+            battleExit = new Vector3(back[1], 0f, back[2]);
+            character.SeaBattleReturn = null;
+        }
+        else if (InstanceDirectory.Of(Context).LoginScene(scene) is int entry) scene = entry;
         else if (scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704 || Sea.IsBattlefieldHost(scene)) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
-        Vector3? position = character.Position is { Length: 3 } saved && scene == character.Scene
+        Vector3? position = battleExit ?? (character.Position is { Length: 3 } saved && scene == character.Scene
             ? new Vector3(saved[0], saved[1], saved[2])
-            : null;
+            : null);
         // Older links left characters far outside Mogadishu port or Semarang suburb.
         // On login use the corrected landing only for saves off those walk patches.
         if (scene is 1043002 or 1051999 && position is { } old &&

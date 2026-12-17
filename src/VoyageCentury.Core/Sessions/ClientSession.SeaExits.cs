@@ -30,7 +30,7 @@ public sealed partial class ClientSession
     {
         TickOffshore();
         // a battlefield copy is left by its Leave button only: the host scene's own exits are closed there
-        if (!AtSea || SeaSunk || Mover == null || OnOcean || Sea.InBattlefield(this))
+        if (!AtSea || SeaSunk || Mover == null || OnOcean || InSeaCopyBattle)
         {
             _seaExitScene = 0;
             ShowShortWay(false);

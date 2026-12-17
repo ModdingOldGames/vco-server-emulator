@@ -198,14 +198,18 @@ public sealed class SeaCombatTests
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "Pirates!"), Wait), "the captain was not told");
 
             client.Command(SeaWorld.PirateAnswerCommand + " 0");
-            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, Wait),
-                $"the battle did not move offshore (scene {client.World.SceneId})");
+            // SEA-03 (Soldier96 rc8): on the High Seas the battle moves into an open-sea copy of its own
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Sea.OpenSeaHost, Wait),
+                $"the battle did not move to the open sea (scene {client.World.SceneId})");
             int scene = client.World.SceneId;
+            int copyId = OnServer(() => session.Copy);
+            Assert.NotEqual(0, copyId);
             List<SeaNpcState> pirates = OnServer(() => Sea.EncounterShipsOf(session).ToList());
             Assert.Equal(pending.Count, pirates.Count);
             Assert.All(pirates, ship =>
             {
                 Assert.Equal(scene, ship.Definition.Scene);
+                Assert.Equal(copyId, ship.Definition.Copy);
                 Assert.Same(session, ship.Target);
                 Assert.True(ship.Definition.Transient);
             });
@@ -245,7 +249,7 @@ public sealed class SeaCombatTests
             (float hx, float hz) = (ring.HomeX, ring.HomeZ);
             _output.WriteLine($"{ring.Definition.Name} (rank {ring.Definition.Rank}) at ({hx:F0}, {hz:F0})");
             client.Say(FormattableString.Invariant($"/tp {hx + 4f} {hz}"));
-            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(15)),
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Sea.OpenSeaHost, TimeSpan.FromSeconds(15)),
                 $"the battlefield ship never engaged (scene {client.World.SceneId}, mode {ring.Mode}, engaged {ring.Engaged})");
             SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
             Assert.Equal(ring.Definition.Id, copy.Definition.OriginId);

@@ -32,6 +32,7 @@ public sealed partial class ClientSession
     {
         if (view == SeaPackets.ShipEquipmentView) return UnfitShipArm(index);
         if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return false;
+        if (FishingNet(item.Name)) return FitShipNet(view, index, item);
         string type = ItemCatalog.Text(item.Name, "GoodsType");
         if (type is not (RamGoodsType or HookGoodsType)) return FitSalvagedCannon(view, index, item);
         if (AtSea)
@@ -72,6 +73,7 @@ public sealed partial class ClientSession
     /// </summary>
     public bool UnfitShipArm(int slot)
     {
+        if (slot == NetSlot) return UnfitShipNet();
         if (slot != RamItemSlot && slot != HookSlot) return false;
         bool ram = slot == RamItemSlot;
         string fitted = ram ? Character.ShipRam : Character.ShipHook;
@@ -261,6 +263,7 @@ public sealed partial class ClientSession
     {
         ShowShipArm(RamItemSlot, Character.ShipRam, RamArmType);
         ShowShipArm(HookSlot, Character.ShipHook, ShipArmHook);
+        ShowShipNet();
     }
 
     // ---------------------------------------------------------------- broadsides at players

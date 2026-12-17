@@ -191,6 +191,8 @@ public sealed partial class ClientSession
     {
         _salvageBound = 0;
         if (ship.Dead || ship.Gone) return;
+        // WRECK-01: a wreck that holds anything is salvaged crate by crate in its own scene (ClientSession.Salvage)
+        if (InWorld && EnterSalvage(ship)) return;
         Sea.Sink(ship);
         if (InWorld) SalvageDrifter(ship);
     }

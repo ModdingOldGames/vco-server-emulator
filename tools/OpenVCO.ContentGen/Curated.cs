@@ -54,7 +54,9 @@ public static class Curated
 
     /// <summary>Scenes the server puts players into (no walk-in entrance is generated): 1024005 Athens Prison (the guards
     /// imprison murderers there, PvP rules; switchscene.ini coop.bmp).</summary>
-    public static readonly HashSet<int> EnteredByServer = new() { 1024005 };
+    // 1000002 / 1000004 (WORLD-01): the newbie Birthplace Sea and the practice sea are entered by the tutorial, not from the
+    // world map, so no invented entrance rings the West High Seas spawn.
+    public static readonly HashSet<int> EnteredByServer = new() { 1024005, 1000002, 1000004 };
 
     /// <summary>Exits whose text names no scene (instances, caves, island inland paths). Key: (scene, normalized text).</summary>
     public static readonly Dictionary<(int Scene, string Text), int> ExitText = new()
@@ -116,8 +118,10 @@ public static class Curated
     public static readonly (int From, string Near, float Dx, float Dz, int To, string ToNear, float Tdx, float Tdz, string Name)[] OceanPassages =
     {
         (1000001, "Cape Town", 0f, 120f, 1000003, "Mozambique", -60f, 80f, "Round the Cape of Good Hope"),
-        (1000001, "Athens", 50f, 30f, 1000002, "Birthplace", 30f, 0f, "Birthplace sea"),
-        (1000001, "Athens", 30f, 60f, 1000004, "", 0f, 0f, "Practice waters"),
+        // WORLD-01 (Soldier96 rc8): no "Birthplace sea" / "Practice waters" passages off Athens. 1000002 is the 0.70 newbie
+        // tutorial's own high-seas scene (newplayertask.ini [11], map 1000002.ini mark IDName00006144 "Birthplace") and
+        // 1000004 a practice map; no 0.70 file links either to the West High Seas, and the passages put the tutorial
+        // harbour (a walled town) on the Athens-Mallorca route. Kept as scenes for a future prologue.
     };
 
     /// <summary>Role of an NPC map mark (normalized text) -> service definition.</summary>

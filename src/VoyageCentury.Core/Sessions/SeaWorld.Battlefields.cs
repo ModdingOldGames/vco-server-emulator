@@ -103,7 +103,7 @@ public sealed partial class SeaWorld
                 else session.CheckBattlefieldCourse();
                 continue;
             }
-            if (BattlefieldOf(session) == null)
+            if (BattlefieldOf(session) == null && !InOpenSeaBattle(session))
             {
                 if (_leaveButton.Remove(session)) session.Send(UiPackets.CanLeaveGroup(LeaveGroupState.Hidden), "(leave button hidden)");
                 continue;
@@ -116,7 +116,7 @@ public sealed partial class SeaWorld
     /// battlefield is lost, as offshore: ClientSession.ResendLeaveGroup).</summary>
     public void ResendBattlefieldLeave(ClientSession session)
     {
-        if (!_leaveButton.Remove(session) || !InBattlefield(session)) return;
+        if (!_leaveButton.Remove(session) || !(InBattlefield(session) || InOpenSeaBattle(session))) return;
         RefreshLeaveButton(session, Now);
     }
 

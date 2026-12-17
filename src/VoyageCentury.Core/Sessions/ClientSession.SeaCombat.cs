@@ -177,6 +177,8 @@ public sealed partial class ClientSession
         // The selection event with its function list: Force Attack (6) enables the At Sea icon and the Ctrl crosshair.
         bool mayAttack = !ship.Dead && !ship.Gone && SiegeDirectory.Of(Context).MayAttack(this, ship, out _);
         SendSelection(objectId, HostileFunctions(mayAttack), $"(select {ship.Definition.Name})");
+        // a floating crate of a salvage scene is fished out, not shot at (ClientSession.Salvage)
+        if (OnSalvageCrateClicked(ship)) return true;
         if (OnOcean)
         {
             // World-map ships are fought offshore (SeaWorld.Ocean).

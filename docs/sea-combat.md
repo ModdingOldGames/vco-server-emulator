@@ -213,7 +213,9 @@ main model and a TECHNIC 11 MotiveFactor80 column, textures glooow / goool, moti
   `(-229, -267.80)`, Jejudo `(-1854.92, -180.36)`, Ulleung `(-1901.41, -258.48)`, and both ends of the Cape
   of Good Hope and Magellan Strait passages. The chart and the [player guide](https://tristansguide.weebly.com/cities-info.html)
   put Faial around (552, -226) and Santa Maria around (546, -251). The terrain label names are reversed.
-  The Birthplace and Practice waters passages use estimated positions.
+  The Birthplace and Practice waters passages were removed (Soldier96 rc8 WORLD-01): 1000002 "Birthplace Sea" and
+  1000004 are the 0.70 newbie tutorial seas (newplayertask.ini [11], map/1000002.ini mark IDName00006144 "Birthplace"),
+  reached only from the prologue, never from the main world map; the generator had invented passages off Athens.
   * The anchor ring 4000256 is the world-map link itself and shows the door cursor. It sits off the pier or beach
     [visual estimate from the 0.70 scene meshes]. Links without a fitted shoreline marker use the navigable approach.
   * Ports with an offshore dock also have the beacon 4000284. It floats directly above the rendered town with clearance
@@ -239,8 +241,14 @@ main model and a TECHNIC 11 MotiveFactor80 column, textures glooow / goool, moti
   [estimate]) along its sea lanes: each port to its two nearest neighbours on the same map, lanes over 700 units left
   out (29 lanes on the west map, 25 on the east), at 20-80 % of the run and up to 20 units aside, on the main water with
   open water around. They do not sail or fight and are not taken offshore like the NPC ships: a click (or Force Attack)
-  sails the ship alongside (4 world-map units) and the crew breaks the wreck up there, with the offshore yield
-  (`SalvageDrifter`). They come back on the same spot after 20-40 / 40-80 minutes. Model 4000276 on the world maps,
+  sails the ship alongside (4 world-map units). Since Soldier96 rc8 WRECK-01 a wreck that holds anything takes the ship
+  into a salvage scene (`ClientSession.Salvage`): her own copy of the open-sea scene 1900001 (as the open-sea battles,
+  4b3), where each find floats as its own 0.70 "Goods in Wreck" crate (objects/4000198.ini [IDName00004942]); a click sails
+  to a crate and the crew fishes it out within 18 units [estimate], one at a time (0.70 fun18 Pick Up "retrieves ... the
+  Articles surrounding the Ships"). When the last crate is in, the ship sails on from the world-map spot after
+  `ClearSeconds`; Leave does it at once. No 0.70 sound ini has a salvage cue: the scene change starts 1900001's own
+  SOUNDPEACE track 1042_1 [estimate that this is the music the tester remembers]. An empty wreck still breaks up where it
+  floats ("Your sailors find nothing of use in the wreckage."). They come back on the same spot after 20-40 / 40-80 minutes. Model 4000276 on the world maps,
   4000198 offshore (treasures.json `Rules.Drifters` `OceanModel` / `Model`).
 * Seen in game 2026-12-13 (Unity client, own server): the Athens and Lisbon beacons put the ship in at the pier of
   Athens Port / Lisbon Port directly; a world-map Drifters wreck broke up alongside; the offshore drifters float as
@@ -248,6 +256,23 @@ main model and a TECHNIC 11 MotiveFactor80 column, textures glooow / goool, moti
 * Tests: `WorldMapPortsAndDriftersTests` (rings and beacons on the west map, the beacon refused right after an attack,
   Athens and Lisbon beacons dock directly without entering the offshore scene, the ring still goes offshore; drifter
   count, models, spread and a Wreckage Drifter broken up alongside on the world map).
+
+## 4b3. Open-sea battles (`SeaWorld.OpenSea.cs`, seacombat.json `Encounters.OpenSeaBattles` / `OpenSeaScene`)
+
+Soldier96 rc8 SEA-03: a fight begun on the High Seas (an encounter, a world-map NPC ship engaged, or two captains at
+war) used to move into the offshore scene of the nearest port, with its coast and every other ship there. Now each such
+fight gets its own managed copy (InstanceDirectory) of the 0.70 open-sea scene 1900001 (the battlefields' host scene),
+holding only the engaged ships. Ships meet at the scene's open-water centre (`BattlefieldCentre`); two captains start on
+opposite sides. The return spot is kept (also in the save, `CharacterRecord.SeaBattleReturn`, so a relog inside comes
+back to it). Leave (CanLeaveGroup / LeaveGroup) works once the ship has not been attacked for `LeaveQuietSeconds`; when no
+enemy ship is left the ship sails on by herself after `ClearSeconds` (5 s [estimate]) with "The waters are clear: you
+sail on.". Empty copies close after 10 s. Fights begun offshore stay offshore (IGG "it will turn into the scene in
+offing"). [server: 0.70's own choice of battle scene is not in the client files; tester's report and user decision]
+
+**Battle music** (AUDIO-02): the server sends the script `BattleMusic 1` when the captain's ship is in a fight
+(attacked within `LeaveSceneLockSeconds`, or an NPC ship of the same scene/copy has her as target) and `BattleMusic 0`
+when that ends or the scene changes (`ClientSession.BattleMusic`). The client plays the scene ini's SOUNDATTACK track
+(world maps 1040_1, most offshore scenes 1024_1, others 1012_1, 1900001 1042_1) while it is on, SOUNDPEACE otherwise.
 
 ## 4c. Sea battlefields (`SeaWorld.Battlefields.cs`, seacombat.json `Battlefields`, `BattlefieldRules`)
 

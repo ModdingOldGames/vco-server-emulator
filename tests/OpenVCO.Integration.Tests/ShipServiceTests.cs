@@ -217,10 +217,12 @@ public sealed class ShipServiceTests
             Assert.Equal(1000001, client.World.SceneId);
             Assert.Equal(ring.Definition.Id, OnServer(() => session.OceanPursuitShip));
             Assert.True(Heard(client, "Pursuing the"), "no pursuit notice");
-            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId % 1000 == 3 && client.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(30)),
+            // SEA-03 (Soldier96 rc8): the battle is fought in an open-sea copy of its own, not the nearest offshore scene
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == sea.OpenSeaHost, TimeSpan.FromSeconds(30)),
                 $"never engaged (scene {client.World.SceneId}, pursuing {OnServer(() => session.OceanPursuitShip)})");
             Assert.True(ring.Engaged);
-            Assert.True(await client.PumpUntilAsync(() => Heard(client, "waters off"), Wait), string.Join(" | ", Log(client)));
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "the open sea"), Wait), string.Join(" | ", Log(client)));
+            Assert.True(OnServer(() => sea.InOpenSeaBattle(session)), "not in an open-sea battle copy");
         }
         finally
         {
@@ -286,9 +288,12 @@ public sealed class ShipServiceTests
         await Pump(hunter, 300);
         Assert.Equal(1000001, hunter.World.SceneId);
         Assert.Same(preySession, OnServer(() => hunterSession.OceanPursuitPlayer));
-        Assert.True(await hunter.PumpUntilAsync(() => hunter.World.SceneId % 1000 == 3 && hunter.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(30)),
+        // SEA-03: both captains go into one open-sea battle copy
+        int host = SeaWorld.Of(Context).OpenSeaHost;
+        Assert.True(await hunter.PumpUntilAsync(() => hunter.World.SceneId == host, TimeSpan.FromSeconds(30)),
             $"never engaged (scene {hunter.World.SceneId})");
         Assert.True(await prey.PumpUntilAsync(() => prey.World.SceneId == hunter.World.SceneId, Wait), "the prey was not taken to the same battle");
+        Assert.Equal(OnServer(() => hunterSession.Copy), OnServer(() => preySession.Copy));
         Assert.True(await prey.PumpUntilAsync(() => Heard(prey, "catches up with you"), Wait), string.Join(" | ", Log(prey).TakeLast(6)));
     }
 }

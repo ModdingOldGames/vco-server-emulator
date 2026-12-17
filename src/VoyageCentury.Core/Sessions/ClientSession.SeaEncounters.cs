@@ -60,7 +60,21 @@ public sealed partial class ClientSession
 
     /// <summary>Moves an encounter on the high seas into the offshore scene of the nearest port ("it will turn into the scene
     /// in offing"); returns the port's name, or null when there is none to go to.</summary>
-    public string? EnterSeaBattle() => NearestOffshoreLink() is { } link ? EnterSeaBattle(link) : null;
+    /// <remarks>SEA-03: on the High Seas the battle goes into its own open-sea copy instead (SeaWorld.OpenSea); the place is
+    /// then <see cref="OpenSeaPlace"/>.</remarks>
+    public string? EnterSeaBattle()
+    {
+        if (OnOcean && Sea.OpenSeaBattlesOn && Mover != null)
+            return Sea.EnterOpenSeaBattle(this, Sea.OpenSeaBattleFor(this)) ? OpenSeaPlace : null;
+        return NearestOffshoreLink() is { } link ? EnterSeaBattle(link) : null;
+    }
+
+    /// <summary>The "place" an open-sea battle reports (SeaEvent Engaged / BattleMoved).</summary>
+    public const string OpenSeaPlace = "the open sea";
+
+    /// <summary>"the battle moves to the waters off Crete" or, on the open sea, "the battle is fought on the open sea".</summary>
+    public static string BattleMovedText(string place)
+        => place == OpenSeaPlace ? "the battle is fought on the open sea" : $"the battle moves to the waters off {place}";
 
     /// <summary>The world-map link to the offshore scene nearest the ship (null: none, or not on the world map).</summary>
     public SceneLink? NearestOffshoreLink()

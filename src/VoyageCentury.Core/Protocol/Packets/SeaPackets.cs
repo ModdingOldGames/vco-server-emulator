@@ -55,6 +55,9 @@ public static class SeaPackets
         return ChatPackets.Script(victimId, script);
     }
 
+    /// <summary>AUDIO-02: the client plays the scene's battle track (0.70 SOUNDATTACK) while on, its peace track otherwise.</summary>
+    public static byte[] BattleMusic(bool on) => ChatPackets.Script(0, on ? "BattleMusic 1" : "BattleMusic 0");
+
     public static byte[] CannonReload(int side, int milliseconds)
         => ChatPackets.Script(0, $"CannonReload {(side == 0 ? "L" : "R")} {milliseconds}");
 

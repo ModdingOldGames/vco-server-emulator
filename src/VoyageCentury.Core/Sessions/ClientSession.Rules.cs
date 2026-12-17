@@ -39,6 +39,7 @@ public sealed partial class ClientSession
     private int _healPool;
     private int _spPool;
     private int _supplyClock;
+    private int _starvingMeals;
     private int _voyageClock;
     private int _overflowStored;
     private bool _warehouseOpen;
@@ -139,6 +140,7 @@ public sealed partial class ClientSession
     public void TickSecond(long tick)
     {
         if (!InWorld) return;
+        TickBattleMusic();
         if (AwaitingReturn)
         {
             PublishPartyStatus();
@@ -157,6 +159,7 @@ public sealed partial class ClientSession
         else _voyageClock = 0;
         TickStorm();
         TickWorldPorts();
+        TickSalvage();
         TickDiscoveryExpedition(now);
         if (AtSea) TickDiscoveryGlint(now);
         else TickLandSurvey();
@@ -660,12 +663,27 @@ public sealed partial class ClientSession
     /// </summary>
     private void ConsumeSupplies()
     {
-        if (++_supplyClock < Math.Max(1, Sea.Data.Rules.SupplyDaySeconds)) return;
+        // SHIP-08 (Soldier96 rc8: "the provisions are not consumed while going into high seas"): the crew eats
+        // SupplyTicksPerDay meals a game day, each SupplyCost (one provision per SailorsPerProvision sailors), so the count
+        // drops every few minutes at sea instead of once in 24 real minutes; the clock is kept in the save, so a relog does
+        // not skip a meal.
+        int ticks = Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay);
+        int interval = Math.Max(1, Sea.Data.Rules.SupplyDaySeconds / ticks);
+        _supplyClock = Math.Max(_supplyClock, Character.SupplyClock);
+        Character.SupplyClock = ++_supplyClock;
+        if (_supplyClock < interval) return;
         _supplyClock = 0;
+        Character.SupplyClock = 0;
         if (ProvisionsAboard <= 0)
         {
             bool first = !Starving;
             Starving = true;
+            // told once a game day while it lasts, not at every meal
+            if (!first && ++_starvingMeals % ticks != 0)
+            {
+                Scurvy();
+                return;
+            }
             SystemMessage("Your crew has no provisions left and goes hungry: the ship makes only the slowest speed and the voyage teaches "
                 + "nothing. Buy provisions from a Docker in the next port.", SystemMessageKind.Prompt);
             if (first) ReissueShipMove("crew starving");

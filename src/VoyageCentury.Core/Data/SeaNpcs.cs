@@ -166,7 +166,9 @@ public sealed class ShipRules
     public float CannonHeight { get; set; } = 2.5f;
     /// <summary>Seconds between two meals of the crew: one game day (24 game hours of rules.json Clock.HourSeconds = 60).</summary>
     public int SupplyDaySeconds { get; set; } = 1440;
-    /// <summary>Meals per game day (the remaining days shown are provisions / (cost x this)).</summary>
+    /// <summary>Meals per game day (the remaining days shown are provisions / (cost x this)). seanpcs.json sets 6 (a meal
+    /// every 4 game hours = 4 real minutes; SHIP-08) [estimate: 0.70 names "Provisions Each Time Consumption" but no
+    /// interval; the 52pk 2010 player measure (v6/rules_found.csv row 71) is far faster and later-era].</summary>
     public int SupplyTicksPerDay { get; set; } = 1;
     public int SailorsPerProvision { get; set; } = 10;
     /// <summary>Days of the crew's rations (SupplyCost a day) needed aboard to leave port [Soldier96 rc6 SHIP-04: "a minimum is
