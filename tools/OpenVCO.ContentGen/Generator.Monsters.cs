@@ -43,6 +43,22 @@ public sealed partial class Generator
             }
             _creatures[model] = creature;
         }
+        // Research monsters drawn with a model outside the 33* creature inis (the animated Buddhas' 32* statues): their size
+        // too, for the spawn clearance here and on the server (GeneratedContent.CreatureHeights).
+        foreach ((string name, int model, _) in ResearchCreatures.Values)
+        {
+            if (model == 0 || _creatures.ContainsKey(model) || _client.Resources.Find($"ini/objects/{model}.ini") is not string file) continue;
+            IniSection global = IniFile.Parse(ClientData.Clean(File.ReadAllBytes(file)), null, true).Global;
+            _creatures[model] = new CreatureOut
+            {
+                Model = model,
+                Name = name,
+                NameSource = "research monster drawn with this model (Generator.Research.cs ResearchCreatures)",
+                Animation = global.Get("ANIMATION")?.Trim(),
+                Height = global.GetFloat("HEIGHT"),
+                Radius = global.GetFloat("RADIUS"),
+            };
+        }
     }
 
     /// <summary>Live count of a research monster in its scene (gaps3_respawn, RESEARCH_GAPS3.md Q2): beach crabs 7-14+ and sea
