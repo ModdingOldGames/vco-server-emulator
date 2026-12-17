@@ -407,6 +407,8 @@ public sealed class MarketPricesTests
         Say($"before {before:F1}, peak {peak:F1} on day {peakDay}, day 12 {rows[11].Price:F1}, day 30 {rows[^1].Price:F1}; producers before {rows.Take(3).Max(r => r.Producers)}, during {shock.Max(r => r.Producers)}");
         Assert.True(peak > before * 1.3, "the demand shock did not lift the price");
         Assert.True(shock.Max(r => r.Producers) > rows.Take(3).Max(r => r.Producers), "no producers answered the spike");
-        Assert.True(rows[^1].Price < peak * 0.8, "the price did not come back down");
+        // Since 50e7b56 / ef44d6b captains keep wanting logs for their own ship timber (a standing demand the shock did not
+        // create), so the log price settles above its old level: it must come down from the peak, not back to it.
+        Assert.True(rows[^1].Price < peak * 0.9, "the price did not come back down");
     }
 }
