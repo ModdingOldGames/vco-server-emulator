@@ -62,6 +62,14 @@ Era priority: 0.70 client > 2007-09 sources > BBO. [estimate] marks numbers no s
 | First-aid Master, Repair Master (JJDS, XLDS) | passives: medic and repair kits | yes | - | 0.70 trees |
 | Strengthens Defense (QHJB) | passive in the sea tree, raises the land Guard shield | yes (as written) | - | 0.70 tree l.6801 |
 
+## Play-mode check (2026-12-17, editor on a local server)
+
+Iron Wall, Long Shot, Maneuverability, Protective Netting and Powerful Cast were cast at sea in Athens Offshore. Their 0.70
+icons BF2007, BF2002, BF2010, BF2009 and BF2008 showed in the buff bar. Iron Wall wore off after 15 s ("Iron Wall has worn off"),
+and the others counted down from 30 s. Combat repairing printed "Your carpenters repair the hull under way and mend the
+sails." and the hull rose. Screenshot: `audit-shots/sea-stunts/play-mode-buffbar-ironwall-longshot-maneuverability-netting-cast.png`
+(outside the repository).
+
 ## Left open
 
 - Damage Control, Emergency Solution and Cannon Attack Technique have different highest levels and requirements on each route
