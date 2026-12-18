@@ -107,7 +107,10 @@ public sealed class SeaBalanceTests
     {
         // Research sec2 (17173 ship/05): standard and rapid-fire 90, howitzer 60, buckshot 160 degrees (whole arc, on the beam);
         // the crafted long-range Cannon series (model 2500004; WikiHouse "Remote Cannon") 45.
-        foreach (CannonDefinition cannon in _sea.Cannons.Where(c => c.Grade <= 10))
+        // Boss-only cannons (seacombat.json Cannons) are not in that table; a SeaWorld started earlier in this test process
+        // adds them to the shared SeaNpcs data, so they are left out here.
+        var bossOnly = _combat.Cannons.Select(c => c.Name).ToHashSet();
+        foreach (CannonDefinition cannon in _sea.Cannons.Where(c => c.Grade <= 10 && !bossOnly.Contains(c.Name)))
         {
             float expected = (cannon.Model % 10) switch { 5 => 60f, 3 => 160f, 4 => 45f, _ => 90f };
             Assert.True(cannon.FireAngle == expected, $"{cannon.Name} (model {cannon.Model}) has a {cannon.FireAngle} degree arc, research says {expected}");
