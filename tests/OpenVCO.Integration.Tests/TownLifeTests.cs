@@ -159,6 +159,19 @@ public sealed class TownLifeTests
     }
 
     [ClientInstallFact]
+    public void Generated_towns_and_taverns_keep_their_ambient_roles_even_without_a_keeper_or_standard_suffix()
+    {
+        foreach (var scene in VoyageCentury.Core.Data.GeneratedContent.SceneSummaries(Context.Settings).Values)
+        {
+            if (scene.Kind == "interior" && scene.Name.Contains("Tavern", StringComparison.OrdinalIgnoreCase))
+                Assert.Equal("tavern", TownLife.PlaceOf(Context, scene.Id, false));
+            if (scene.Kind is "dock" or "city")
+                Assert.Equal(scene.Kind, TownLife.PlaceOf(Context, scene.Id, false));
+        }
+        Assert.Equal("sea", TownLife.PlaceOf(Context, Athens, true));
+    }
+
+    [ClientInstallFact]
     public void Table_seats_stand_up_away_from_the_table_and_low_tables_seat_on_the_floor()
     {
         // a sitter at a table gets up behind his bench or chair, not onto the table side

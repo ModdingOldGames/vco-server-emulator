@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Economy;
 using VoyageCentury.Core.Sessions;
 
@@ -64,11 +65,29 @@ public static class TownLife
         return "";
     }
 
+    // A city's map number is not a reliable class. Salinas ends in 003
+    // and Las Palmas has a named tavern with seats but no keeper mark.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, Dictionary<int, string>> Places = new();
+
+    private static Dictionary<int, string> TownPlaces(ServerContext context)
+    {
+        var result = new Dictionary<int, string>();
+        foreach (var scene in GeneratedContent.SceneSummaries(context.Settings).Values)
+        {
+            if (scene.Kind == "interior" && scene.Name.Contains("Tavern", StringComparison.OrdinalIgnoreCase))
+                result[scene.Id] = "tavern";
+            else if (scene.Kind == "city" || scene.Kind == "dock")
+                result[scene.Id] = scene.Kind;
+        }
+        return result;
+    }
+
     /// <summary>What kind of place a scene is for the crowd: "city", "dock", "suburb", "tavern", "interior" or "sea".</summary>
     public static string PlaceOf(ServerContext context, int scene, bool atSea)
     {
         if (atSea) return "sea";
         if (scene < 1000000 || scene >= 2000000) return "sea";
+        if (Places.GetValue(context, TownPlaces).TryGetValue(scene, out var place)) return place;
         switch (scene % 1000)
         {
             case 1: return "city";
