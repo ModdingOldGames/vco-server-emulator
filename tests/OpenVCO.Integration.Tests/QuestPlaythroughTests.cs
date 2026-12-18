@@ -126,7 +126,7 @@ public sealed class QuestPlaythroughTests
                         if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
                 }
                 break;
-            case QuestKind.Bring when s.OversizeQuest(quest):
+            case QuestKind.Bring when s.OversizeQuest(quest) || s.CarryingQuest(quest):
                 return PlayInTrips(context, s, quest);
             case QuestKind.Bring:
                 if (quest.Requires.Count > 0) foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
@@ -160,18 +160,32 @@ public sealed class QuestPlaythroughTests
     /// <summary>An oversize Bring quest: fill the bag, talk to the NPC, repeat until everything is handed in.</summary>
     private static string PlayInTrips(ServerContext context, ClientSession s, QuestDefinition quest)
     {
-        var owed = quest.Requires.ToDictionary(item => item.Name, item => Math.Max(1, item.Amount));
+        // goods and provisions ride in the ship's hold, which never passes Loading Capacity (SHIP-10): a big order takes many
+        // trips on a small ship; an order of unstackable articles past the bag's slots at least two
+        List<QuestItem> wanted = quest.Requires.Count > 0 ? quest.Requires : [new QuestItem { Name = quest.Item, Amount = quest.Count }];
+        var owed = wanted.ToDictionary(item => item.Name, item => Math.Max(1, item.Amount));
+        bool slotBound = quest.Requires.Sum(item => Unstackable(s, item.Name) ? Math.Max(1, item.Amount) : 1) > OpenVCO.Protocol.ViewId.BagSlots;
         long before = s.Money;
         int trips = 0;
-        while (!s.QuestCompleted(quest.Id) && trips++ < 10)
+        while (!s.QuestCompleted(quest.Id) && trips++ < 2000)
         {
-            foreach (QuestItem item in quest.Requires)
-                while (owed[item.Name] > 0 && (bool)ReceiveIntoBag.Invoke(s, [item.Name, context.Data.PhotoOf(item.Name), 1, "(playthrough)", null])!)
-                    owed[item.Name]--;
+            int taken = 0;
+            foreach (QuestItem item in wanted)
+            {
+                // a trip's worth at once (the hold's room), then one by one to fill it up
+                int room = Math.Max(1, (int)((s.ShipLoadMax - s.ShipLoad) / Math.Max(0.01f, ItemCatalog.Weight(item.Name))));
+                int lot = Math.Min(owed[item.Name], room);
+                while (lot > 0 && owed[item.Name] > 0)
+                {
+                    if ((bool)ReceiveIntoBag.Invoke(s, [item.Name, context.Data.PhotoOf(item.Name), lot, "(playthrough)", null])!) { owed[item.Name] -= lot; taken += lot; }
+                    else lot = lot > 1 ? lot / 2 : 0;
+                }
+            }
+            if (taken == 0 && owed.Values.Any(left => left > 0)) return $"fail: nothing more fits aboard after {trips - 1} trips";
             s.OnNpcTalked(quest.ReturnTo);
         }
         if (!s.QuestCompleted(quest.Id)) return $"fail: not handed in at NPC {quest.ReturnTo} after {trips - 1} trips";
-        if (trips < 2) return "fail: an oversize quest was handed in at once";
+        if (slotBound && trips < 2) return "fail: an oversize quest was handed in at once";
         if (quest.Gold > 0 && s.Money < before + quest.Gold - Math.Max(quest.Fee, 0)) return $"fail: paid {s.Money - before} of {quest.Gold} silver";
         return "pass";
     }

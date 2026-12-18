@@ -31,6 +31,19 @@ public sealed partial class ClientSession
     /// Equip page), never into the character's bag (Soldier96 2026-12-18 SHIP-09: the Ship Armour went to the bag). False when
     /// the ship cannot carry it or the page is full (said).
     /// </summary>
+    private bool _holdUncapped;
+
+    /// <summary>
+    /// A task article or reward the quest itself hands over: not refused for the hold's Loading Capacity (the capacity check
+    /// is for what the player buys or picks up, SHIP-10), so no quest stalls on a small ship [server: keeps quests completable].
+    /// </summary>
+    private bool ReceiveUncapped(string name, int photo, int amount, string note)
+    {
+        _holdUncapped = true;
+        try { return ReceiveIntoBag(name, photo, amount, note); }
+        finally { _holdUncapped = false; }
+    }
+
     private bool StowOnShip(ItemStack stack, string note)
     {
         if (HoldRefusal(stack.Name, stack.Amount, always: true) is { } full)
@@ -55,7 +68,7 @@ public sealed partial class ClientSession
     /// </summary>
     public string? HoldRefusal(string name, int amount, bool always = false)
     {
-        if (!always && !InHold(new ItemStack { Name = name })) return null;
+        if (!always && (_holdUncapped || !InHold(new ItemStack { Name = name }))) return null;
         float weight = ItemCatalog.Weight(name) * Math.Max(0, amount);
         if (weight <= 0 || ShipLoad + weight <= ShipLoadMax) return null;
         return $"Your ship cannot carry {amount} x {ItemLabel(name)}: load {ShipLoad}/{ShipLoadMax}.";

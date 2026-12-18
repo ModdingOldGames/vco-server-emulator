@@ -244,7 +244,7 @@ public sealed partial class ClientSession
         Character.Quests.Add(progress);
         Send(UiPackets.Custom("NewTaskFlash"), "(task accepted)");   // the Logbook button flashes for a new task
         foreach (QuestItem item in quest.GiveItems)
-            if (!ReceiveIntoBag(item.Name, Context.Data.PhotoOf(item.Name), Math.Max(1, item.Amount), "(task item)"))
+            if (!ReceiveUncapped(item.Name, Context.Data.PhotoOf(item.Name), Math.Max(1, item.Amount), "(task item)"))
                 SystemMessage("Your bag is full: make room and ask again for the task item.");
         progress.Count = StandingProgress(quest, progress);
         Save();
@@ -323,7 +323,7 @@ public sealed partial class ClientSession
                     ? quest.Requires.Where(item => item.Name == drop.Item).Select(item => Math.Max(1, item.Amount)).DefaultIfEmpty(0).Max()
                     : quest.Item == drop.Item ? quest.Count : 0;
                 if (Owned(drop.Item) >= wanted || !CombatRules.Chance(Math.Clamp(drop.ChancePercent, 0, 100))) continue;
-                if (!ReceiveIntoBag(drop.Item, Context.Data.PhotoOf(drop.Item), 1, "(task article)")) continue;
+                if (!ReceiveUncapped(drop.Item, Context.Data.PhotoOf(drop.Item), 1, "(task article)")) continue;
                 AnnounceGain(drop.Item, 1);
                 progress.Count = StandingProgress(quest, progress);
             }
@@ -408,10 +408,14 @@ public sealed partial class ClientSession
         }
     }
 
-    /// <summary>A Bring quest for trade goods that can be handed in over several trips (EconomyRules.PartialQuestDelivery).</summary>
+    /// <summary>
+    /// A Bring quest for trade goods or provisions that can be handed in over several trips (EconomyRules.PartialQuestDelivery).
+    /// They ride in the ship's hold, which never passes Loading Capacity (SHIP-10): 0.70 asks up to 1,000 Provisions (751) or
+    /// 200 x 100-weight goods (74203), more than any hold carries at once, so they are handed in trip by trip.
+    /// </summary>
     public bool CarryingQuest(QuestDefinition quest)
         => Rule.Economy.PartialQuestDelivery && quest.Kind == QuestKind.Bring && quest.Requires.Count == 0 && quest.Count > 1
-           && quest.Item.Length > 0 && ItemCatalog.Number(quest.Item, "ItemType") == SeaPackets.ItemTypeGoods;
+           && quest.Item.Length > 0 && InHold(new ItemStack { Name = quest.Item });
 
     /// <summary>
     /// A Bring quest that asks for more unstackable articles than the bag holds at once (0.70 85702 "Capability Test": 10 each
@@ -421,7 +425,9 @@ public sealed partial class ClientSession
     /// </summary>
     public bool OversizeQuest(QuestDefinition quest)
         => Rule.Economy.PartialQuestDelivery && quest.Kind == QuestKind.Bring && quest.Requires.Count > 0
-           && quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagSlots;
+           && (quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagSlots
+               // goods and provisions ride in the hold (Loading Capacity): handed in trip by trip like the carrying quests
+               || quest.Requires.Any(item => Math.Max(1, item.Amount) > 1 && InHold(new ItemStack { Name = item.Name })));
 
     /// <summary>Articles of an oversize quest (OversizeQuest) already handed in.</summary>
     private static int Handed(QuestProgress? progress, string item) => progress?.Counts?.GetValueOrDefault(item) ?? 0;
@@ -669,7 +675,7 @@ public sealed partial class ClientSession
         }
         foreach (QuestItem reward in rewards)
         {
-            if (ReceiveIntoBag(reward.Name, Context.Data.PhotoOf(reward.Name), Math.Max(1, reward.Amount), "(task reward)"))
+            if (ReceiveUncapped(reward.Name, Context.Data.PhotoOf(reward.Name), Math.Max(1, reward.Amount), "(task reward)"))
                 AnnounceGain(reward.Name, reward.Amount);
             else
                 SystemMessage("Your bag is full: a task reward was lost.", SystemMessageKind.Prompt);
