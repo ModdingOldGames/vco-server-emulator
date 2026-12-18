@@ -165,11 +165,32 @@ existing direct preview assignments remain intact.
    - Two notable fixes:
      - 4000208 had been worn by about 60 articles and 4000209 by about 58, across many sword and falchion families;
      - the Cutlass (icon 210001) now wears the broad straight blade 4000039. 4000041, the second ini that carries the
-       copied label [短剑], is a curved scimitar, so it goes to the Damascus Scimitar (icon 210015). The Sabre keeps its
-       labelled 4000209. `WeaponModelTests` follows this, and also the quest sword row and the Musket family of the
-       Refined Smoothbore (滑膛枪);
+       copied label [短剑], has a broad curved blade. The Sabre keeps its labelled 4000209. `WeaponModelTests` follows
+       this, and also the quest sword row and the Musket family of the Refined Smoothbore (滑膛枪);
+     - Damascus Scimitar and Espandon Sword (follow-up after the in-game check). The first pass gave the curved 4000041 to
+       the Damascus Scimitar, but its icon 210015 shows a slim straight sword. All 78 long thin 0.70 hand meshes were
+       rendered and the hilt end was cropped at the icon's framing (45-65 % of the length, 45°). The crops were then scored
+       against the icon for shape and colour. 210015 matches 4000047 (short red grip, short straight cross guard, slim
+       straight blade): 0.65 at 50 %, against 0.54 for 4000209, whose knuckle bow the icon lacks. The match is plain on
+       the contact sheet too, so confidence is high. The Espandon Sword's icon 210009 (long red grip, long cross guard
+       with knobbed ends, broad blade under the guard) ranks 4000041 first. The curve of that blade lies outside the
+       icon frame. So the two families swap: the Damascus Scimitar wears 4000047 and the Espandon Sword wears 4000041
+       (medium confidence). Every sword and falchion mesh is still worn by exactly one family. The command and dragon
+       swords that wear these icons follow them (Captain Command Sword 4000041, Golden Dragon Sacred Sword 4000047);
      - guns were shifted by one: Breech-loading, Musket, Harquebus, Revolver and Flintlock Gun wore their neighbour's
        mesh, and the Musket mesh 4000191 was unused.
+   - **Gun stance (`gun_hold`).** The server shoulders a long gun (ActionSet 6) and fires a pistol from the right hand
+     (5). It used to keep a list of three long-gun models, so the reassigned long guns fell out of it. Hunter's Long
+     Spear (4003085), for example, was held like a pistol. The script now gives every gun the stance of its family:
+     - the Long-barrel Gun, Breech-loading Gun and Musket families (1.21-1.34 m) are long guns;
+     - quest gun row 7 (line 5211: Hunter's Long Spear, Repeating Long Spear..., 4003082..91, 1.19-1.50 m, icons 191847..)
+       holds long guns, and row 6 (line 5169, including the "Copper/Dark/Death/Glazed Spear" names, 4003072..81,
+       0.30-0.52 m, icons 191837..) holds pistols;
+     - the named rifles of icons 191412..191414 (4002416..18, 1.38-1.41 m) are long guns.
+
+     A gun whose model belongs to none of these stops the script. The generator writes LongGun (1/0), and
+     `ClientSession.WornLongGun` reads it. `WeaponModelTests` checks every gun's LongGun against the length of the mesh
+     its weapon ini names.
 4. **Icon series.**
    - Named weapons: 191403..191414 ↔ 4002407..4002418, and 191461..191464 ↔ 4002538...
    - Gathering tools: 140510..140710 (step 10) ↔ 4001010..4001210. Hammers, vessels and sewing kits had been worn as the

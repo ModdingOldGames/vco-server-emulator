@@ -134,7 +134,7 @@ public sealed class PlaythroughFixTests
             return session.Properties.Int("ActionSet", 0);
         }, client);
         Assert.Equal(5, set);
-        // the long musket model (object/4001350) takes the shouldered long-gun stance, ActGroup.ini [6]
+        // a long gun (the Long-barrel Gun family, LongGun 1) takes the shouldered long-gun stance, ActGroup.ini [6]
         client.Say("/skill shot 40");
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_SHOT is now level 40"), Wait), "no /skill answer");
         Assert.True(OnServer(session => session.GiveItem("IDName00003551", 1), client), "long gun not given");

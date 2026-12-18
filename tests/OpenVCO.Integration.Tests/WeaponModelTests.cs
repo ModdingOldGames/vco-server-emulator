@@ -1,4 +1,6 @@
+using OpenVCO.Formats.Models;
 using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Sessions;
 using Xunit;
 
 namespace OpenVCO.Integration.Tests;
@@ -45,7 +47,9 @@ public sealed class WeaponModelTests
     [Theory]
     [InlineData("IDName00000342", 4000039)] // Old Cutlass: 短剑, broad blade (icon 210001)
     [InlineData("ZZB005085", 4003032)]      // Novice Cutlass (Old), "The Birth of New Hero": tier 1 of the quest sword row object/xinwuqi 4003032 (icon 191797; item-model audit)
-    [InlineData("IDName00000347", 4000039)] // Cutlass: 短剑, the broad straight blade its icon 210001 draws (4000041, the copied 短剑 label, is the curved Damascus scimitar)
+    [InlineData("IDName00000347", 4000039)] // Cutlass: 短剑, the broad straight blade its icon 210001 draws (4000041, the copied 短剑 label, is the curved blade of the Espandon Sword)
+    [InlineData("IDName00000367", 4000041)] // Espandon Sword: icon 210009 draws the long red grip, knobbed cross guard and broad blade of 4000041
+    [InlineData("IDName00000423", 4000047)] // Damascus Scimitar: icon 210015 draws the slim straight blade, short red grip and cross guard of 4000047
     [InlineData("IDName00000351", 4000043)] // Knight Cutlass: 骑士短剑
     [InlineData("IDName00000394", 4000048)] // Infantry Falchion: 步兵刀
     [InlineData("IDName00000398", 4001320)] // Kukri: 反曲刀
@@ -65,6 +69,57 @@ public sealed class WeaponModelTests
     {
         Assert.Equal(model, ItemCatalog.Number(item, "WearModel"));
         Assert.Equal(model, ItemCatalog.Number(item, "WearModelF"));
+    }
+
+    /// <summary>The quest "Spear" guns of line 5169 are pistols (icons 191837.., models 4003072..: 0.30-0.52 m); Hunter's
+    /// Long Spear and its line 5211 are rifles (191847.., 4003082..: 1.19-1.50 m), like the Long-barrel Gun, Breech-loading
+    /// Gun and Musket families, the command guns that wear their models and the named rifles 4002416 / 4002417.</summary>
+    [Theory]
+    [InlineData("ZZB005228", true)]         // Hunter's Long Spear (Ordinary): 4003085
+    [InlineData("ZZB005229", true)]         // Repeating Long Spear (Ordinary): 4003086
+    [InlineData("IDName00003554", true)]    // Long-barrel Gun: 4000161
+    [InlineData("IDName00003558", true)]    // Breech-loading Gun: 4001350
+    [InlineData("IDName00003562", true)]    // Musket: 4000191
+    [InlineData("IDName00003579", true)]    // Refined Smoothbore: Musket family
+    [InlineData("IDName_XZB000049", true)]  // Lieutenant Gun: wears the Long-barrel Gun
+    [InlineData("IDName_XZB000066", true)]  // Ancient Fire Gun: named rifle 4002416
+    [InlineData("ZZB005185", false)]        // Copper Spear (Ordinary): quest pistol 4003074
+    [InlineData("ZZB005203", false)]        // Dark Spear (Superior): quest pistol 4003078
+    [InlineData("IDName00003542", false)]   // Short Gun
+    [InlineData("IDName00003570", false)]   // Flintlock (火石枪): pistol 4001370
+    public void Guns_take_the_stance_of_their_family(string item, bool longGun)
+    {
+        Assert.Equal(8, ItemCatalog.Number(item, "Kind"));
+        Assert.Equal(longGun, ClientSession.LongGun(item));
+    }
+
+    /// <summary>Every gun's LongGun agrees with its model: the long guns are 1.19-1.50 m long, the pistols 0.30-0.78 m
+    /// (the length of the mesh its weapon ini names). A gun moved to another model without its family keeps the stance
+    /// the family gives it, so this catches a mapping that would fall out of step.</summary>
+    [Client070InstallFact]
+    public void Every_gun_is_held_by_the_stance_its_model_length_shows()
+    {
+        string resource = Path.Combine(TestEnvironment.ClientPath!, "resource");
+        var wrong = new List<string>();
+        int guns = 0;
+        foreach (string item in ItemCatalog.Names.Where(n => ItemCatalog.Number(n, "Kind") == 8 && ItemCatalog.Number(n, "WearModel") > 0))
+        {
+            foreach (int model in new[] { ItemCatalog.Number(item, "WearModel"), ItemCatalog.Number(item, "WearModelF") }.Where(m => m > 0).Distinct())
+            {
+                string ini = Path.Combine(resource, "ini", "objects", "weapon", "0", model + ".ini");
+                string mesh = File.ReadAllLines(ini).Select(l => l.Split('=', 2)).Where(p => p.Length == 2 && p[0].Trim() == "MODEL")
+                    .Select(p => p[1].Trim()).Last(m => !m.EndsWith("4999999", StringComparison.Ordinal));
+                string dir = Path.Combine(resource, "MODELS", Path.GetDirectoryName(mesh.Replace('\\', Path.DirectorySeparatorChar))!);
+                string gm = Directory.GetFiles(dir).First(f => string.Equals(Path.GetFileName(f), Path.GetFileName(mesh.Replace('\\', '/')) + ".gm", StringComparison.OrdinalIgnoreCase));
+                var size = GmModel.Load(gm).BoundsSize;
+                float length = Math.Max(size.X, Math.Max(size.Y, size.Z));
+                if ((length > 0.9f) != ClientSession.LongGun(item))
+                    wrong.Add($"{item}: model {model} is {length:F2} m long, LongGun {ItemCatalog.Number(item, "LongGun")}");
+            }
+            guns++;
+        }
+        Assert.True(guns >= 70, $"only {guns} guns");
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
     [Fact]
