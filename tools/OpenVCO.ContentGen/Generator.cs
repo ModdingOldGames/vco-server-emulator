@@ -130,6 +130,7 @@ public sealed partial class Generator
         FillLabourTwinArticles();
         ApplyBotEconomyGatherables();
         ApplyWearableAppearance070();
+        ApplyItemModelAudit070();
         WriteAll();
     }
 
