@@ -198,6 +198,14 @@ Running with per-test timings:
 
     VCO_CLIENT_PATH=".../voyage" dotnet test tests/OpenVCO.Integration.Tests --logger "trx;LogFileName=it.trx" --logger "console;verbosity=normal"
 
+Running everything in parallel shards (separate processes, so no shared statics; about 20 minutes with 4 shards on a
+24-thread machine instead of over an hour serially):
+
+    VCO_CLIENT_PATH=".../voyage" tools/test-shards.sh -n 4 [-t earlier-run.trx] [-o TestResults/shards]
+
+`-t` balances the shards on the durations of an earlier TRX. The shards write shard<i>.log/.trx (plus protocol and
+formats) to the output folder; the exit code is 0 only when every shard passed.
+
 ## Known gaps
 
 - Core is net9.0 only; Unity hosts the server out of process.
