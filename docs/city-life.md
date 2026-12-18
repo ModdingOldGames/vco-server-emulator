@@ -7,9 +7,12 @@ following: the crowd, the townsfolk's lines, seats on furniture and bots visitin
 
 ## What there is
 
-- **Townsfolk.** Cities (`10XX001`), docks (`10XX002`) and tavern interiors (Genoa 1018004, Istanbul 1026004,
-  Tourane 1052004, Seoul 1054004, Edo 1056004, Beijing 1058004) get a crowd. In European ports the Tavern Keeper stands
-  in the city scene, so a few patrons gather round him there.
+- **Townsfolk.** Cities, working docks and taverns get a crowd. The server checks the
+  generated scene kind and the tavern name before falling back to the scene number
+  and Tavern Keeper marks. This covers the Pacific supply ports and the Las Palmas
+  room that lacks a keeper. Patrons also gather around outdoor keepers.
+  Athens City has a daytime budget of ten ambient people, including up to two
+  carriers. This leaves service NPCs and connected players alone.
 - **Lines.** Click a townsperson and they turn to you with a short speech bubble, styled like the NPC and player
   bubbles. There is no dialogue window. A line is one of:
   - gossip about real bots, from their histories, and about players online (ships sunk, discoveries);
@@ -83,12 +86,16 @@ of `mainman.ani`, `mainwoman.ani` and every NPC .ani on those rigs is seated thr
 bent, feet on the floor, back upright, a slow idle). `sitting0`, the AskSit pose, is a floor pose on every rig: hips
 0.12 m, one leg out, one knee up. No other 0.70 clip sits on a chair.
 
-- Players, bots and residents share the same chair motion in `TownSeating.cs`. On receipt
-  of 401 the actor turns from the approach, shifts weight and lowers the hips. The
-  105 hold keeps the pose. 402 or movement starts the rise. The normal server seat
-  claim, recovery and movement rules still apply. The model samples `standing0` and
-  `sitting7` with `ActorAnimator.Overlay` after animation. The legs bend to bring the
-  boots to floor height. The hands stay free throughout the transition.
+- Players, bots and residents share the chair motion in `TownSeating.cs`. On receipt
+  of 401 the actor turns from the approach and lowers the hips. The 105 hold keeps
+  the pose. 402 or movement starts the rise. Seat claims and recovery stay on the
+  server. The client blends `standing0` with `sitting7` after animation.
+- On benches the client chooses a walkable side, favouring the end with no neighbour.
+  The feet step in sequence, the hips land to one side and the person shifts weight
+  to scoot into place. A bench against a table has a different approach from the
+  aisle. `FitFurniture` measures projections such as the lower step
+  on the stone bench near the Athens shipyard. The knee and ankle targets allow
+  clearance for that edge. The default bench motion takes 1.76 seconds.
 - Floor places (Edo): `sitdown0` into `sitting0`, the 0.70 floor pose.
 - **Hips onto the seat.** The rig's hips (bone 0) are measured in the sitting pose, and the model is placed so they land at
   the seat point plus `SeatFit[kind]` (forward, up). The defaults are bench and chair (-0.04, 0.10), stool (0, 0.10) and
@@ -113,7 +120,7 @@ the strings of every object model name. Nothing else is a barrel, mug, tankard o
 
 ### Porters
 
-Porters (dock scenes) carry the 0.70 goods bale (`objects/4000299`) in front of the body with both hands. Before rc8
+Porters in cities and on the docks carry the 0.70 goods bale (`objects/4000299`) in front of the body with both hands. Before rc8
 they wore it on the head. `TownLife.Carry` runs after the animator (`TownLifeLate`, execution order 100):
 
 - The arms are reset to the standing0 pose, so they don't swing with the walk. Then a two-bone IK (with an elbow pole)
@@ -122,11 +129,13 @@ they wore it on the head. `TownLife.Carry` runs after the animator (`TownLifeLat
   standing pose (palms face the thighs). Over the first three carried frames the skinned hand is baked and its distance
   to the load box measured; the palm depth is then adjusted to 2 mm contact. Measured on male 3201081, female 3201004
   and Edo 3205009: 0.002 m on both hands over the whole walk cycle and at idle (QA `gap`).
-- The load hangs from the shoulders bone, so it bobs with the walk. The spine leans 6 degrees and the porter walks at
-  0.8 of its pace.
+- The load hangs from the shoulders bone, so it bobs with the walk. A bale needs a slight lean. For a cask
+  the pelvis and spine share about 22 degrees of forward lean. The head lifts
+  and the legs keep the walking clip.
 
 The scene meshes still identify existing cargo by their texture names. The client
-looks for two separate, reachable strips on the quay near these props or the Docker.
+looks for two separate, reachable strips near these props or the Docker. Inland,
+the warehouse or trader is the first choice, to keep loads away from shop counters.
 `GateRoutes.cs` floods the walk grid from the city exit on a worker thread. This also
 provides a route for long journeys that exceed the normal search budget.
 
@@ -138,19 +147,33 @@ leaving the city carries a warehouse load and sets it down at dispatch. A return
 starts at arrivals. To represent the next ship, exports can replenish empty import
 spots after 45 seconds with both positions off camera. While visible, an exhausted
 pile stays exhausted. There is no player inventory, item creation on pickup, or
-collision with the player.
+collision with the player. In small ports with no town exit, workers shuttle loads
+between two stacks. When all the loads have arrived and no one is carrying one,
+the two stacks swap roles.
 
 ### Dock occupations
 
 `TownTrades.cs` assigns a saw or hammer to a job. In Athens a worker strikes the
-existing ship frame beside the palms. Other yards use a supported timber, also used
-for sawing. Workers pause to inspect their work. A dock with reachable open water
-can send one angler out of the city with a pole. After fishing the angler takes the
-pole home. Another trip waits at least 70 seconds.
+existing ship frame beside the palms. Other yards have a trestle with an upright
+rib. Each hammer worker sets a fixed nail at eye height, steadies the timber below
+it and swings through the elbow and wrist. The saw travels through the same kerf
+in a horizontal plank while the free hand braces it. On docks with a fishing spot
+the angler carries a pole on one shoulder and moves both hands onto the grip for
+fishing. The angler walks home or rests ashore if the port has no gate.
 
 ### Meals, books and service NPCs
 
-`TownProps.cs` builds small shared meshes at runtime. `TownTables.cs` checks the
+`TownHands.cs` measures grip and face positions in the bind pose, including
+models with separate beard or scarf meshes. The hands follow the work or meal
+motion. After solving the arms, each tool follows the actual hand.
+
+`TownProps.cs` and `TownTableware.cs` build shared meshes for dishes, tools
+and cargo. `TownMaterials.cs` reads wood, iron, cloth and other surfaces from
+the local 0.70 install and combines them with an original food texture sheet
+(`Resources/TavernSurfaces.png`, made with ImageGen) in a single mipmapped
+atlas. The props follow the same lighting changes as actors.
+
+`TownTables.cs` checks the
 table surface under the centre and rim of each plate, including low dining tables.
 It skips existing tabletop clutter and leaves some places clear. The menu repeats
 for each visit to the same room. Patrons favour a served place when choosing a seat.
@@ -276,7 +299,7 @@ views' hips onto the seat (see "Sitting").
 
 | Knob | Default | What |
 |---|---|---|
-| CityCount / DockCount / TavernCount / TavernCornerCount | 20 / 16 / 12 / 5 | townsfolk by day |
+| CityCount / DockCount / TavernCount / TavernCornerCount | 20 / 16 / 12 / 5 | townsfolk by day, Athens City capped at 10 |
 | NightFactor | 0.4 | share left at night (21-5 h). Taverns get 3 more at night. |
 | HardCap | 26 | never more in a scene |
 | SpawnMin / SpawnMax / DespawnRange / ShowRange | 12 / 45 / 75 / 65 m | out-of-view spawning ring. Models fade over the last 6 m. On-duty workers use at least 105 m. |
@@ -367,11 +390,13 @@ sample measurements. Crowd avoidance can still trigger corrections in a tight sp
 Check an active gate in both directions. Watch for sudden turns or a load remaining
 after its carrier has faded.
 
-The `harbour` check passed in all 38 generated port and dock scenes. All 16 stands
-in each scene were reachable from the chosen exit, and every scene had 16 distinct
-loads with no colliders. There were workstations in 36 ports and a suitable fishing
-spot in 25. This check covers scene setup and connectivity. It does not time every
-possible crossing.
+In a local player, the survey found two connected cargo areas and 16 distinct
+loads without colliders in all 25 city maps and 48 working dock maps. The repeat
+check included every city after moving cargo closer to warehouses and reserving
+space for porters. The survey confirmed a porter in each scene across the runs.
+It checks setup and reachability. It does not time every possible crossing.
+All 45 tavern maps, including Seoul Tavern Yard, loaded patrons, service and
+performers. This covers population, not every seating position or costume.
 
 The Athens bench check captured a seated player turning, lowering onto the seat, planting
 both feet and rising on a move command. The Athens tavern check covered eating, reading
@@ -403,6 +428,7 @@ Local comparison frames live under `audit-shots/city-life/harbour/` outside the 
 - one sitter per seat in the Istanbul tavern: the second is refused, a seat out of reach is refused, standing up frees
   the seat and puts the sitter on the stand point;
 - four bots in the Istanbul tavern in the evening: exactly three sit, on three different seats, and stories are told;
+- generated docks, cities and named taverns, including rooms without a keeper mark, and the at-sea override;
 - taverns named after their city (Istanbul, Beijing) are taverns of that city's culture;
 - table seats stand up away from the table; Edo has at least 6 floor places, all at a table; the Athens Tavern has seats
   and is a tavern.
