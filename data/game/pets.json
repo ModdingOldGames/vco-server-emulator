@@ -591,7 +591,7 @@
       "Key": "IDName_feed0010",
       "Kind": "food",
       "Family": "insect",
-      "Photo": 192301,
+      "Photo": 191250,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -600,7 +600,7 @@
       "Key": "IDName_feed0020",
       "Kind": "food",
       "Family": "cat",
-      "Photo": 192302,
+      "Photo": 191251,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -609,7 +609,7 @@
       "Key": "IDName_feed0030",
       "Kind": "food",
       "Family": "bird",
-      "Photo": 192303,
+      "Photo": 191252,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -618,7 +618,7 @@
       "Key": "IDName_feed0040",
       "Kind": "food",
       "Family": "canine",
-      "Photo": 192304,
+      "Photo": 191253,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -627,7 +627,7 @@
       "Key": "IDName_feed0050",
       "Kind": "food",
       "Family": "rabbit",
-      "Photo": 192305,
+      "Photo": 191254,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -636,7 +636,7 @@
       "Key": "IDName_feed0060",
       "Kind": "food",
       "Family": "bear",
-      "Photo": 192325,
+      "Photo": 191255,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -645,7 +645,7 @@
       "Key": "IDName_feed0070",
       "Kind": "food",
       "Family": "pig",
-      "Photo": 192326,
+      "Photo": 191256,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -654,7 +654,7 @@
       "Key": "IDName_feed0080",
       "Kind": "food",
       "Family": "bat",
-      "Photo": 192329,
+      "Photo": 191264,
       "Price": 10,
       "Weight": 0.1,
       "Source": "[client] name \"The food in <family>'s favor\"; capture item [IGG 2007]; price [estimate]"
@@ -834,34 +834,34 @@
       "Key": "IDName_Vet0010",
       "Kind": "kit",
       "Health": 10,
-      "Photo": 192114,
+      "Photo": 192440,
       "Price": 300,
       "Weight": 0.2,
-      "Source": "[client] use on a whistle; +10 health [IGG 2008]; price [estimate]"
+      "Source": "[client] use on a whistle; +10 health [IGG 2008]; price [estimate]; icon 192440, the small of the three 0.70 first-aid boxes 192440-192442 (was the grain sack 192114, ICON-01) [estimate: no shop picture of the kit, BBO sells no pet first aid kit]"
     },
     {
       "Key": "IDName_Vet0020",
       "Kind": "kit",
       "Health": 20,
-      "Photo": 192115,
+      "Photo": 192441,
       "Price": 600,
       "Weight": 0.2,
-      "Source": "[client] use on a whistle; +20 health [estimate]"
+      "Source": "[client] use on a whistle; +20 health [estimate]; icon 192441, the middle of the three 0.70 first-aid boxes 192440-192442 (was the grain sack 192115, ICON-01) [estimate: no shop picture of the kit, BBO sells no pet first aid kit]"
     },
     {
       "Key": "IDName_Vet0030",
       "Kind": "kit",
       "Health": 30,
-      "Photo": 192116,
+      "Photo": 192442,
       "Price": 900,
       "Weight": 0.2,
-      "Source": "[client] use on a whistle; +30 health [estimate]"
+      "Source": "[client] use on a whistle; +30 health [estimate]; icon 192442, the large of the three 0.70 first-aid boxes 192440-192442 (was the grain sack 192116, ICON-01) [estimate: no shop picture of the kit, BBO sells no pet first aid kit]"
     },
     {
       "Key": "petmedicine001",
       "Kind": "medicine",
       "Health": 10,
-      "Photo": 191116,
+      "Photo": 192440,
       "Price": 400,
       "Weight": 0.1,
       "Source": "[client] Junior Life Cream: Health +10; price [estimate]"
@@ -870,7 +870,7 @@
       "Key": "petmedicine002",
       "Kind": "medicine",
       "Hp": 250,
-      "Photo": 191117,
+      "Photo": 192441,
       "Price": 200,
       "Weight": 0.1,
       "Source": "[client] Minor Recovery Pill: HP +250; price [estimate]"
@@ -879,7 +879,7 @@
       "Key": "petmedicine003",
       "Kind": "medicine",
       "Hp": 750,
-      "Photo": 191118,
+      "Photo": 192441,
       "Price": 500,
       "Weight": 0.1,
       "Source": "[client] Medium Recovery Pill: HP +750; price [estimate]"
@@ -888,7 +888,7 @@
       "Key": "petmedicine004",
       "Kind": "medicine",
       "Hp": 1250,
-      "Photo": 191119,
+      "Photo": 192442,
       "Price": 800,
       "Weight": 0.1,
       "Source": "[client] Large Recovery Pill: HP +1,250; price [estimate]"
@@ -897,7 +897,7 @@
       "Key": "petmedicine005",
       "Kind": "medicine",
       "Fealty": 5,
-      "Photo": 191120,
+      "Photo": 192440,
       "Price": 1000,
       "Weight": 0.1,
       "Source": "[client] Low-level Beast Training Paste: fealty +5; price [estimate]"
