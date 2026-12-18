@@ -73,6 +73,8 @@ public sealed partial class ClientSession
             if (!AtSea && ShipHull <= Sea.Data.Rules.SunkDurability)
                 entries.Add((DialogueEntry.Option, ShipyardOption.Repair, "Repair wreck before sailing"));
         }
+        // a task giver whose menu lacks the option still offers his tasks (the quest marks name him: ClientSession.QuestMarks)
+        if (NeedsQuestsOption(npc)) entries.Add((DialogueEntry.Option, QuestsOption, "Do you have work for me?"));
         if (npc.Options.Count == 0) entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         foreach (DialogueOption option in npc.Options)
         {

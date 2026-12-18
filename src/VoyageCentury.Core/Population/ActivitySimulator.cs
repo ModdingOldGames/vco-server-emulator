@@ -456,8 +456,8 @@ public sealed partial class ActivitySimulator
         QuestProgress? done = record.CompletedQuests.LastOrDefault(q => q.Id == quest.Id);
         if (done != null && !quest.Repeatable && quest.CooldownHours <= 0) return false;
         if (done != null && quest.CooldownHours > 0 && now - done.At < quest.CooldownHours * 3600L) return false;
-        if (quest.Prerequisites.Any(id => !Done(record, id))) return false;
-        if (quest.PrerequisiteAny.Count > 0 && !quest.PrerequisiteAny.Any(id => Done(record, id))) return false;
+        // its place in the chain, as for a player (QuestBook.StepReached)
+        if (!QuestBook.For(_context.Settings).StepReached(quest, id => Done(record, id))) return false;
         if (quest.Event.Length > 0 && !EventQuestOpen(quest, now)) return false;
         foreach ((string skill, int level) in quest.MinSkills)
             if (QuestSkillLevel(record, skill) < level) return false;

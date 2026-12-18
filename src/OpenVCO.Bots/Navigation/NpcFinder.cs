@@ -42,11 +42,81 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>An accepted journal quest is handed in to / targets this NPC (its name is in <see cref="JournalQuest"/>).</summary>
         public bool InJournal { get; set; }
         public string JournalQuest { get; set; } = "";
-        /// <summary>The NPC gives a quest the player has not taken or finished and whose prerequisites are done.</summary>
+        /// <summary>The NPC offers this player a task now (the server's Quest_Offers table, the dialogue's own rule).</summary>
         public bool QuestAvailable { get; set; }
         public string AvailableQuest { get; set; } = "";
+        /// <summary>An accepted task is ready to hand in to this NPC (Quest_Offers state 2).</summary>
+        public bool QuestReady { get; set; }
+        public string ReadyQuest { get; set; } = "";
 
         public override string ToString() => $"{Name} #{Id} ({Service}) in {SceneName} {Distance:F0} m";
+    }
+
+    /// <summary>One row of the server's Quest_Offers table: an NPC with a task for this player.</summary>
+    public sealed class QuestMark
+    {
+        public int Npc { get; set; }
+        public int Quest { get; set; }
+        /// <summary><see cref="QuestMarks.Available"/> or <see cref="QuestMarks.Ready"/>.</summary>
+        public int State { get; set; }
+        public string Name { get; set; } = "";
+    }
+
+    /// <summary>
+    /// The quest marks the server sends (Quest_Offers, VoyageCentury.Core ClientSession.QuestMarks): the NPCs whose dialogue
+    /// offers this player a task now, and those an accepted task is ready to hand in to. The client never works this out
+    /// from its own quest data: the server's rule (level, skills, chain step, repeat timer, events ...) is the only one.
+    /// </summary>
+    public static class QuestMarks
+    {
+        public const string Table = "Quest_Offers";
+        public const int Available = 1;
+        public const int Ready = 2;
+
+        /// <summary>The marks, or null when the server sends no such table (an older server: then nothing is marked).</summary>
+        public static List<QuestMark>? From(ClientTable? table)
+        {
+            if (table == null) return null;
+            var marks = new List<QuestMark>();
+            foreach (object[] row in table.Rows)
+            {
+                if (row == null || row.Length < 3 || row[0] == null || row[1] == null || row[2] == null) continue;
+                try
+                {
+                    marks.Add(new QuestMark
+                    {
+                        Npc = Convert.ToInt32(row[0], CultureInfo.InvariantCulture),
+                        Quest = Convert.ToInt32(row[1], CultureInfo.InvariantCulture),
+                        State = Convert.ToInt32(row[2], CultureInfo.InvariantCulture),
+                        Name = row.Length > 3 ? Convert.ToString(row[3], CultureInfo.InvariantCulture) ?? "" : "",
+                    });
+                }
+                catch (FormatException) { }
+                catch (InvalidCastException) { }
+                catch (OverflowException) { }
+            }
+            return marks;
+        }
+
+        public static List<QuestMark>? From(GameClient client) => From(client.World.Table(Table));
+
+        /// <summary>Changes whenever the table does (a cheap check for a window that shows the marks).</summary>
+        public static int Signature(ClientTable? table)
+        {
+            if (table == null) return -1;
+            unchecked
+            {
+                int hash = table.Rows.Count;
+                foreach (object[] row in table.Rows)
+                    if (row != null && row.Length >= 3)
+                        hash = hash * 31 + (row[0]?.GetHashCode() ?? 0) * 7 + (row[1]?.GetHashCode() ?? 0) * 3 + (row[2]?.GetHashCode() ?? 0);
+                return hash;
+            }
+        }
+
+        /// <summary>The ids of the tasks offered now (state Available); null without the table.</summary>
+        public static HashSet<int>? Offered(GameClient client)
+            => From(client)?.Where(mark => mark.State == Available).Select(mark => mark.Quest).ToHashSet();
     }
 
     /// <summary>
@@ -121,12 +191,12 @@ namespace OpenVCO.Bots.Navigation
 
         /// <summary>
         /// Every NPC of the city group of <paramref name="scene"/>, sorted by group, then this scene first, then distance.
-        /// accepted / completed: the journal (Task_Accepted / Task_Completed quest ids).
+        /// accepted: the journal (Task_Accepted quest ids). marks: the server's quest marks (<see cref="QuestMarks"/>);
+        /// without them no NPC is marked as having a task (the client's quest data cannot tell what the dialogue offers).
         /// </summary>
-        public static List<NpcListing> Build(WorldAtlas atlas, int scene, float x, float z, ICollection<int>? accepted = null, ICollection<int>? completed = null)
+        public static List<NpcListing> Build(WorldAtlas atlas, int scene, float x, float z, ICollection<int>? accepted = null, IReadOnlyList<QuestMark>? marks = null)
         {
             accepted ??= Array.Empty<int>();
-            completed ??= Array.Empty<int>();
             var scenes = new HashSet<int>(GroupScenes(atlas, scene));
             var journal = new Dictionary<int, string>();
             foreach (int id in accepted)
@@ -136,13 +206,14 @@ namespace OpenVCO.Bots.Navigation
                 foreach (int npc in new[] { q.ReturnTo, q.Target })
                     if (npc != 0 && !journal.ContainsKey(npc)) journal[npc] = q.Name;
             }
+            // what the server's dialogue offers (first task of each NPC, in the server's order) and what is ready to hand in
             var offers = new Dictionary<int, string>();
-            foreach (AtlasQuest q in atlas.Quests.Values.OrderBy(q => q.Id))
+            var ready = new Dictionary<int, string>();
+            foreach (QuestMark mark in marks ?? (IReadOnlyList<QuestMark>)Array.Empty<QuestMark>())
             {
-                if (q.Giver == 0 || offers.ContainsKey(q.Giver) || q.Gated || accepted.Contains(q.Id) || completed.Contains(q.Id)) continue;
-                if (q.Prerequisites.Any(p => !completed.Contains(p))) continue;
-                if (q.PrerequisiteAny.Count > 0 && !q.PrerequisiteAny.Any(completed.Contains)) continue;
-                offers[q.Giver] = q.Name;
+                Dictionary<int, string>? into = mark.State == QuestMarks.Available ? offers : mark.State == QuestMarks.Ready ? ready : null;
+                if (into == null || into.ContainsKey(mark.Npc)) continue;
+                into[mark.Npc] = mark.Name.Length > 0 ? mark.Name : atlas.Quests.TryGetValue(mark.Quest, out AtlasQuest? q) ? q.Name : "a task";
             }
             var list = new List<NpcListing>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -161,6 +232,7 @@ namespace OpenVCO.Bots.Navigation
                 };
                 if (journal.TryGetValue(npc.Id, out string? jq)) { listing.InJournal = true; listing.JournalQuest = jq; }
                 if (offers.TryGetValue(npc.Id, out string? aq)) { listing.QuestAvailable = true; listing.AvailableQuest = aq; }
+                if (ready.TryGetValue(npc.Id, out string? rq)) { listing.QuestReady = true; listing.ReadyQuest = rq; }
                 if (listing.Service.Length == 0) listing.Service = listing.QuestAvailable ? "Quests" : "";
                 list.Add(listing);
             }

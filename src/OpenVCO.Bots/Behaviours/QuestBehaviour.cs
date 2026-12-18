@@ -86,10 +86,14 @@ namespace OpenVCO.Bots.Behaviours
         private IEnumerable<AtlasQuest> Candidates(BotContext c)
         {
             HashSet<int> accepted = Accepted(c), completed = Completed(c);
+            // the server's quest marks say what the givers offer this bot now (the players' rule); an older server sends
+            // none, then the atlas' prerequisites guess
+            HashSet<int>? offered = QuestMarks.Offered(c.Client);
             int port = WorldAtlas.PortOf(c.See.SceneId);
             return c.Atlas.Quests.Values
                 .Where(q => !accepted.Contains(q.Id) && !completed.Contains(q.Id))
-                .Where(q => q.Prerequisites.All(completed.Contains) && (q.PrerequisiteAny.Count == 0 || q.PrerequisiteAny.Any(completed.Contains)))
+                .Where(q => offered != null ? offered.Contains(q.Id)
+                    : q.Prerequisites.All(completed.Contains) && (q.PrerequisiteAny.Count == 0 || q.PrerequisiteAny.Any(completed.Contains)))
                 .Where(q => Npc(c, q.Giver) is { } giver && WorldAtlas.PortOf(giver.Scene) == port)
                 .Where(q => Doable(c, q, accepted: false))
                 .OrderBy(q => Array.IndexOf(Kinds, q.Kind)).ThenBy(q => q.Category == "Story" ? 1 : 0).ThenBy(q => q.Id);

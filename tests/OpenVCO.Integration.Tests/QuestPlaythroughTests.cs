@@ -10,7 +10,7 @@ namespace OpenVCO.Integration.Tests;
 
 /// <summary>
 /// A scripted playthrough of every offered quest (QuestBook less quest-hidden.csv) through a logged-in player's own quest code:
-/// prerequisites marked done, level and skill gates met, the quest taken from its giver (AcceptQuest; StartQuest for
+/// prerequisites (and the chain step before it) marked done, level and skill gates met, the quest taken from its giver (AcceptQuest; StartQuest for
 /// follow-ups and guide tasks), its objective done the way ClientSession counts it (OnMonsterKilled for land monsters,
 /// OnSeaNpcSunk for ships, the articles put in the bag, OnSceneVisited, the money, skill, level or rank reached), then
 /// handed in by talking to its return NPC (OnNpcTalked). A quest passes when it lands in CompletedQuests and pays its silver.
@@ -86,7 +86,8 @@ public sealed class QuestPlaythroughTests
         foreach (int view in new[] { OpenVCO.Protocol.ViewId.BagArticle, OpenVCO.Protocol.ViewId.BagItems, OpenVCO.Protocol.ViewId.ShipArticle, OpenVCO.Protocol.ViewId.Cargo })
             c.Bags?.GetValueOrDefault(view)?.Clear();
         (typeof(ClientSession).GetProperty("Items", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(s) as Dictionary<int, ItemStack>)?.Clear();
-        foreach (int pre in quest.Prerequisites.Concat(quest.PrerequisiteAny.Take(1)))
+        // the steps before it: its prerequisites, one alternative, the chain step it follows (QuestBook.StepReached)
+        foreach (int pre in quest.Prerequisites.Concat(quest.PrerequisiteAny.Take(1)).Concat(QuestBook.For(context.Settings).Predecessors[quest.Id].Take(1)))
             c.CompletedQuests.Add(new QuestProgress { Id = pre, Date = "2007-01-01" });
         Research070Helpers.SetVocation(context, s, Math.Max(1, quest.MinLevel));
         foreach ((string key, int level) in quest.MinSkills)

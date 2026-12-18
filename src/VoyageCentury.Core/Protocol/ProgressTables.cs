@@ -48,8 +48,21 @@ public static class ProgressTables
     public static readonly TableDefinition TaskFinding = new(24, "task_finding",
         [new("Name", PropertyType.String), new("Authenticated", PropertyType.U32)]);
 
+    /// <summary>
+    /// OpenVCO: the NPCs with a task for this player (ClientSession.QuestMarks): State 1 = the NPC offers the task now
+    /// (ClientSession.QuestAvailable, the dialogue's own rule), 2 = an accepted task is ready to hand in to him. Find NPC
+    /// marks these NPCs instead of guessing from its own data; the original client ignores the table.
+    /// </summary>
+    public static readonly TableDefinition QuestOffers = new(40, "Quest_Offers",
+    [
+        new("Npc", PropertyType.U32),
+        new("Quest", PropertyType.U32),
+        new("State", PropertyType.U32),
+        new("Name", PropertyType.String),
+    ]);
+
     public static readonly TableDefinition[] All =
-        [SkillAdv, UniqueSkill, TaskAccepted, TaskCompleted, TaskRecord, RwList, Memory, TaskFinding];
+        [SkillAdv, UniqueSkill, TaskAccepted, TaskCompleted, TaskRecord, RwList, Memory, TaskFinding, QuestOffers];
 
     private static TableColumn[] SevenNumbers() =>
     [
