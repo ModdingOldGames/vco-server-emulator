@@ -123,7 +123,7 @@ public sealed partial class ClientSession
             return true;
         }
         GatheringRules rules = Gameplay.Gathering;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now < _nextGatherAt) return true;
         if (Sp < SowSpCost)
         {

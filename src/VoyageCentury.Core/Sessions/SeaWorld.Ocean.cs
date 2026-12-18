@@ -66,7 +66,7 @@ public sealed partial class SeaWorld
         Log.Info("Sea", $"world map {scene}: {count} NPC ships (battlefields, lured bosses, world bosses)");
     }
 
-    private readonly long _started = Environment.TickCount64;
+    private readonly long _started = GameClock.TickCount64;
 
     /// <summary>One world-map ship of a spawn entry at (x, z).</summary>
     private SeaNpcDefinition WorldShip(WorldShipSpawn spawn, int id, int scene, float x, float z, int rank, List<float[]>? route)

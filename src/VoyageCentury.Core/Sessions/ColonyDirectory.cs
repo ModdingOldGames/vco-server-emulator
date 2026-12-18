@@ -92,7 +92,7 @@ public sealed class ColonyDirectory
 
     public ColonyRecord? Find(string name) => _store.Colonies.FirstOrDefault(c => GuildDirectory.Same(c.Name, name) || GuildDirectory.Same(c.Guild, name));
 
-    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    private static long Now => GameClock.UnixSeconds;
 
     private void Save()
     {
@@ -461,7 +461,7 @@ public sealed class ColonyDirectory
         colony.Besieger = guild.Name;
         // Sieges are fought in the weekend window (research secD #5 [high]: "scheduled weekend siege window, typically
         // 2 hours"; days and hour Research.Colony.SiegeDays / SiegeHour [server: the hour]).
-        (long starts, long ends) = SiegeWindow(DateTime.Now);
+        (long starts, long ends) = SiegeWindow(GameClock.Now);
         colony.SiegeStarts = starts;
         colony.SiegeEnds = ends;
         colony.SiegeAttackerKills = colony.SiegeDefenderKills = 0;

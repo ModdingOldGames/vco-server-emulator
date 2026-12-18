@@ -45,7 +45,7 @@ public sealed class InstanceDirectory
 
     public InstanceCopy? Copy(int id) => _copies.GetValueOrDefault(id);
 
-    private static long Now => Environment.TickCount64;
+    private static long Now => GameClock.TickCount64;
 
     /// <summary>Opens a copy (instances, arena matches, colonies).</summary>
     public InstanceCopy Open(InstanceDefinition definition, string owner, bool managed = false)

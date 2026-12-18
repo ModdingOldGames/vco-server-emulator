@@ -145,7 +145,7 @@ public sealed partial class ArenaDirectory
 
     private void TickRoman()
     {
-        DateTime now = DateTime.Now;
+        DateTime now = GameClock.Now;
         if (_roman == null)
         {
             if (RomanWindow(now) && Available(false)) OpenRoman(false);
@@ -162,7 +162,7 @@ public sealed partial class ArenaDirectory
     {
         GloryArenaRule glory = _context.Data.Research070.Arenas.Glory;
         if (glory.Days.Count == 0) return Now + CupSignupSeconds;
-        DateTime now = from ?? DateTime.Now;
+        DateTime now = from ?? GameClock.Now;
         DateTime best = DateTime.MaxValue;
         foreach (int day in glory.Days.Where(d => d is >= 0 and <= 6))
         {

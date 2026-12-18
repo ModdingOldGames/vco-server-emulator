@@ -25,7 +25,7 @@ public sealed partial class ClientSession
         get
         {
             if (!InWorld || !AtSea || OnOcean || SeaSunk || AwaitingReturn || Mover == null) return false;
-            if (_attackedAt != 0 && Environment.TickCount64 - _attackedAt < LeaveSceneLockSeconds * 1000L) return true;
+            if (_attackedAt != 0 && GameClock.TickCount64 - _attackedAt < LeaveSceneLockSeconds * 1000L) return true;
             return Sea.InScene(Scene, Copy).Any(ship => !ship.Dead && !ship.Gone && ship.Target == this);
         }
     }

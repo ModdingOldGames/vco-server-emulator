@@ -45,7 +45,7 @@ public sealed class EventDirectory
     private readonly Dictionary<string, List<string>> _finishers = [];
 
     public bool Active(GameEventDefinition definition)
-        => _forced.Contains(definition.Key) || (!_off.Contains(definition.Key) && definition.Scheduled(DateTime.Now));
+        => _forced.Contains(definition.Key) || (!_off.Contains(definition.Key) && definition.Scheduled(GameClock.Now));
 
     public bool Active(string key) => Catalog.Find(key) is { } definition && Active(definition);
 
@@ -58,7 +58,7 @@ public sealed class EventDirectory
         if (npc.Event.Length == 0) return true;
         if (Catalog.Find(npc.Event) is not { } definition || !Active(definition)) return false;
         if (!Catalog.NpcIds.TryGetValue(npc.Id, out var entry) || entry.Npc.Months.Count == 0 || _forced.Contains(definition.Key)) return true;
-        return entry.Npc.Months.Contains(DateTime.Now.Month);
+        return entry.Npc.Months.Contains(GameClock.Now.Month);
     }
 
     /// <summary>GM: runs an event now whatever the calendar says ("force"), or stops it ("off"), or back to the calendar.</summary>
@@ -96,7 +96,7 @@ public sealed class EventDirectory
 
     public void Tick()
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now < _nextCheck) return;
         _nextCheck = now + 5000;
         Refresh();
@@ -161,15 +161,15 @@ public sealed class EventDirectory
         foreach (ClientSession session in _context.World.InScene(monster.Scene, 0)) session.SendMonster(monster, "(event monster)");
     }
 
-    public void MonsterKilled(MonsterDefinition monster) => _killedAt[monster.Id] = Environment.TickCount64;
+    public void MonsterKilled(MonsterDefinition monster) => _killedAt[monster.Id] = GameClock.TickCount64;
 
     // ---------------------------------------------------------------- regatta
 
-    public static string RaceDay => DateTime.Now.ToString("yyyy-MM-dd");
+    public static string RaceDay => GameClock.Now.ToString("yyyy-MM-dd");
 
     public RaceRun? RaceOf(string player) => _races.GetValueOrDefault(player);
 
-    public RaceRun StartRace(string player) => _races[player] = new RaceRun { StartedAt = Environment.TickCount64 };
+    public RaceRun StartRace(string player) => _races[player] = new RaceRun { StartedAt = GameClock.TickCount64 };
 
     public void EndRace(string player) => _races.Remove(player);
 

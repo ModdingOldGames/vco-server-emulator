@@ -259,7 +259,7 @@ public sealed partial class ClientSession
                 return;
             }
         }
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now < _nextAutoGatherAt) return;
         if (FarmDirectory.IsCropId(spot.Id))
         {

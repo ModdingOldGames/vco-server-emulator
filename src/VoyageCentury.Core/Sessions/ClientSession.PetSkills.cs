@@ -21,9 +21,9 @@ public sealed partial class ClientSession
     public const int PetEquipBlood = 3;
     public const int PetEquipFeet = 4;
 
-    private bool PetStateOn(PetRecord pet, string family) => pet.StateUntil.TryGetValue(family, out long until) && until > DateTime.UtcNow.Ticks;
+    private bool PetStateOn(PetRecord pet, string family) => pet.StateUntil.TryGetValue(family, out long until) && until > GameClock.UtcNow.Ticks;
 
-    private bool PetSkillReady(PetRecord pet, string family) => !pet.ReadyAt.TryGetValue(family, out long ready) || ready <= DateTime.UtcNow.Ticks;
+    private bool PetSkillReady(PetRecord pet, string family) => !pet.ReadyAt.TryGetValue(family, out long ready) || ready <= GameClock.UtcNow.Ticks;
 
     /// <summary>A Pet_SB manual teaches the pet at your side its skill (a higher level replaces the lower one) [client].</summary>
     public bool LearnPetSkill(int index, PetItem manual)
@@ -93,7 +93,7 @@ public sealed partial class ClientSession
         }
         if (!PetSkillReady(pet, family))
         {
-            if (!auto) SystemMessage($"{skill.Name} is cooling down ({(int)Math.Ceiling(TimeSpan.FromTicks(pet.ReadyAt[family] - DateTime.UtcNow.Ticks).TotalMinutes)} min).");
+            if (!auto) SystemMessage($"{skill.Name} is cooling down ({(int)Math.Ceiling(TimeSpan.FromTicks(pet.ReadyAt[family] - GameClock.UtcNow.Ticks).TotalMinutes)} min).");
             return false;
         }
         if (pet.Fealty < PetRule.ObedientFealty)
@@ -110,7 +110,7 @@ public sealed partial class ClientSession
             _ => false,
         };
         if (!used) return false;
-        pet.ReadyAt[family] = DateTime.UtcNow.AddSeconds(skill.Seconds + skill.Cooldown).Ticks;
+        pet.ReadyAt[family] = GameClock.UtcNow.AddSeconds(skill.Seconds + skill.Cooldown).Ticks;
         Save();
         if (!auto) SendPetInfo(pet);
         return true;
@@ -120,7 +120,7 @@ public sealed partial class ClientSession
     private bool StartPetState(PetRecord pet, PetSkillDefinition skill, string family)
     {
         foreach (string other in new[] { "1*Pet_A", "1*Pet_D" }.Where(f => f != family)) pet.StateUntil.Remove(other);
-        pet.StateUntil[family] = DateTime.UtcNow.AddSeconds(skill.Seconds).Ticks;
+        pet.StateUntil[family] = GameClock.UtcNow.AddSeconds(skill.Seconds).Ticks;
         SystemMessage(skill.Kind == "frenzy" ? $"{pet.Name} is enraged: it attacks enemies within 10 m for 20 minutes."
             : $"{pet.Name} is alert: it attacks enemies within 10 m who attack you, for 20 minutes.");
         return true;
@@ -135,7 +135,7 @@ public sealed partial class ClientSession
             if (!auto) SystemMessage("Yelling only works while your stall is open.");
             return false;
         }
-        pet.StateUntil[family] = DateTime.UtcNow.AddSeconds(skill.Seconds).Ticks;
+        pet.StateUntil[family] = GameClock.UtcNow.AddSeconds(skill.Seconds).Ticks;
         _petNextYellAt = 0;
         PetYellNow(pet, skill);
         return true;
@@ -151,7 +151,7 @@ public sealed partial class ClientSession
         string text = $"{pet.Name} ({Name}'s stall at {x:0},{z:0}): {string.Join(", ", wares)}!";
         foreach (ClientSession other in Context.World.InScene(Scene).Where(s => s.Copy == Copy))
             other.Send(UiPackets.ChannelChat(ChatChannel.City, pet.Name, "", text), "(pet yelling)");
-        _petNextYellAt = Environment.TickCount64 + Math.Max(60, skill.Seconds) * 1000L;
+        _petNextYellAt = GameClock.TickCount64 + Math.Max(60, skill.Seconds) * 1000L;
         Log.Info(Tag, $"{Name}'s pet yells: {text}");
     }
 
@@ -251,14 +251,14 @@ public sealed partial class ClientSession
     /// <summary>Each second: states run out, the yelling repeats, the auto slots release their skills when ready.</summary>
     private void TickPetSkills(PetRecord pet)
     {
-        long now = DateTime.UtcNow.Ticks;
+        long now = GameClock.UtcNow.Ticks;
         foreach (string family in pet.StateUntil.Where(p => p.Value <= now).Select(p => p.Key).ToList())
         {
             pet.StateUntil.Remove(family);
             SystemMessage($"{pet.Name}'s {PetBook.SkillsByKey.GetValueOrDefault(pet.Skills.GetValueOrDefault(family, family))?.Name ?? "state"} wears off.");
         }
         if (pet.Skills.TryGetValue("2*Hanhua", out string? yell) && PetStateOn(pet, "2*Hanhua") && StallOpen && _petNextYellAt > 0
-            && Environment.TickCount64 >= _petNextYellAt && PetBook.SkillsByKey.TryGetValue(yell, out PetSkillDefinition? yelling))
+            && GameClock.TickCount64 >= _petNextYellAt && PetBook.SkillsByKey.TryGetValue(yell, out PetSkillDefinition? yelling))
             PetYellNow(pet, yelling);
         if (!pet.AutoRelease || Hp <= 0) return;
         foreach ((int _, string key) in pet.AutoSkills.OrderBy(p => p.Key))

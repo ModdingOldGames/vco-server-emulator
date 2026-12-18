@@ -169,7 +169,7 @@ public sealed class AccountRepository
         int delay;
         lock (_gate)
         {
-            long now = Environment.TickCount64;
+            long now = GameClock.TickCount64;
             long interval = (long)MinSaveInterval.TotalMilliseconds;
             if (interval <= 0 || now - _lastWrite >= interval)
             {
@@ -206,7 +206,7 @@ public sealed class AccountRepository
         {
             _pending = false;
             SaveLocked();
-            _lastWrite = Environment.TickCount64;
+            _lastWrite = GameClock.TickCount64;
         }
     }
 

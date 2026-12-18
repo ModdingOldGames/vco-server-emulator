@@ -29,13 +29,13 @@ public sealed class MonsterState
     public long NextWanderAt { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
 
-    /// <summary>A stun proc: the monster does not strike until then (Environment.TickCount64).</summary>
+    /// <summary>A stun proc: the monster does not strike until then (GameClock.TickCount64).</summary>
     public long StunnedUntil { get; set; }
 
-    /// <summary>Held by Wounding Shot: the monster cannot move (run off) until then (Environment.TickCount64).</summary>
+    /// <summary>Held by Wounding Shot: the monster cannot move (run off) until then (GameClock.TickCount64).</summary>
     public long HeldUntil { get; set; }
 
-    /// <summary>Boss tick (World.TickBosses): next add wave, next area attack, end of the running one (Environment.TickCount64).</summary>
+    /// <summary>Boss tick (World.TickBosses): next add wave, next area attack, end of the running one (GameClock.TickCount64).</summary>
     public long NextWaveAt { get; set; }
     public long NextAoeAt { get; set; }
     public long AoeUntil { get; set; }
@@ -46,7 +46,7 @@ public sealed class MonsterState
     /// <summary>Next sleep of the boss's target (half a storm cycle after each storm).</summary>
     public long NextSleepAt { get; set; }
 
-    /// <summary>Yellow-name owner: the player whose hit claimed the monster, until OwnedUntil (Environment.TickCount64); his
+    /// <summary>Yellow-name owner: the player whose hit claimed the monster, until OwnedUntil (GameClock.TickCount64); his
     /// team shares the claim (World.ClaimedByOther).</summary>
     public ClientSession? Owner { get; set; }
     public long OwnedUntil { get; set; }
@@ -62,7 +62,7 @@ public sealed class MonsterState
     public bool CorpseShown { get; set; }
 
     public int WeakenedBy(string what)
-        => Weakened.TryGetValue(what, out (int Percent, long Until) entry) && entry.Until > Environment.TickCount64 ? entry.Percent : 0;
+        => Weakened.TryGetValue(what, out (int Percent, long Until) entry) && entry.Until > GameClock.TickCount64 ? entry.Percent : 0;
 }
 
 public sealed class ServerContext
@@ -147,7 +147,7 @@ public sealed partial class World
     {
         MonsterState state = Monster(definition, attacker.Copy);
         if (state.Dead || state.Fled) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (state.Target == null)
         {
             state.NextAttackAt = now + _context.Data.Rules.Combat.MonsterAttackMilliseconds / 2;
@@ -179,7 +179,7 @@ public sealed partial class World
     /// </summary>
     public bool FaceTarget(MonsterDefinition definition, MonsterState state, int copy)
     {
-        if (state.Dead || Environment.TickCount64 < state.WalkingUntil || state.Target?.Mover is not { } mover) return false;
+        if (state.Dead || GameClock.TickCount64 < state.WalkingUntil || state.Target?.Mover is not { } mover) return false;
         (float x, float z) = mover.Now();
         if (HeadingTo(state.X, state.Z, x, z) is not { } heading) return false;
         if (state.Heading >= 0)
@@ -253,7 +253,7 @@ public sealed partial class World
             ShowCorpse(definition, copy);
             _ = Task.Run(async () =>
             {
-                await Task.Delay(TimeSpan.FromSeconds(removeAt));
+                await GameClock.Delay(TimeSpan.FromSeconds(removeAt));
                 lock (Sync)
                     if (_monsters.TryGetValue((definition.Id, copy), out MonsterState? now) && now.Dead && now.Deaths == death) RemoveCorpse(definition, copy);
             });
@@ -261,7 +261,7 @@ public sealed partial class World
         if (!returns) return;
         _ = Task.Run(async () =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(delay));
+            await GameClock.Delay(TimeSpan.FromSeconds(delay));
             lock (Sync)
             {
                 // The copy was reset or closed meanwhile, the spot was raised by something else, or its boss fell.
@@ -323,7 +323,7 @@ public sealed partial class World
         int death = state.Deaths;
         _ = Task.Run(async () =>
         {
-            await Task.Delay(CorpsePoseMilliseconds);
+            await GameClock.Delay(CorpsePoseMilliseconds);
             lock (Sync)
             {
                 if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? now) || !now.Dead || now.Deaths != death) return;
@@ -349,7 +349,7 @@ public sealed partial class World
     /// <summary>Spots whose RespawnLimit is used up return when their scene has had no players for RespawnRunResetMinutes.</summary>
     private void TickExhausted()
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         var occupied = _sessions.Where(s => s.InWorld).Select(s => (s.Scene, s.Copy)).ToHashSet();
         foreach ((int Scene, int Copy) key in occupied) _sceneSeen[key] = now;
         long reset = _context.Data.Rules.Combat.RespawnRunResetMinutes * 60_000L;
@@ -369,7 +369,7 @@ public sealed partial class World
     public bool ClaimedByOther(MonsterState state, ClientSession attacker)
     {
         ClientSession? owner = state.Owner;
-        if (owner == null || owner == attacker || Environment.TickCount64 >= state.OwnedUntil) return false;
+        if (owner == null || owner == attacker || GameClock.TickCount64 >= state.OwnedUntil) return false;
         if (!owner.InWorld || owner.Scene != attacker.Scene || owner.Copy != attacker.Copy) return false;
         return attacker.Team == null || owner.Team != attacker.Team;
     }
@@ -379,7 +379,7 @@ public sealed partial class World
     {
         if (ClaimedByOther(state, attacker)) return;
         state.Owner = attacker;
-        state.OwnedUntil = Environment.TickCount64 + _context.Data.Rules.Combat.OwnershipSeconds * 1000L;
+        state.OwnedUntil = GameClock.TickCount64 + _context.Data.Rules.Combat.OwnershipSeconds * 1000L;
     }
 
     public ClientSession? FindPlayer(string name)
@@ -389,7 +389,7 @@ public sealed partial class World
     {
         _ = Task.Run(async () =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), VoyageCentury.Core.Hosting.GameTimeProvider.Instance);
             try
             {
                 while (await timer.WaitForNextTickAsync(cancellationToken))
@@ -403,7 +403,7 @@ public sealed partial class World
         }, cancellationToken);
         _ = Task.Run(async () =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(CombatTickMilliseconds));
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(CombatTickMilliseconds), VoyageCentury.Core.Hosting.GameTimeProvider.Instance);
             try
             {
                 while (await timer.WaitForNextTickAsync(cancellationToken))
@@ -520,7 +520,7 @@ public sealed partial class World
     private void TickMonsters()
     {
         CombatRuleSet rules = _context.Data.Rules.Combat;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         foreach (IGrouping<(int Scene, int Copy), ClientSession> scene in _sessions.Where(session => session.InWorld && !session.AtSea).GroupBy(session => (session.Scene, session.Copy)).ToList())
         {
             List<ClientSession> players = scene.Where(session => session.Hp > 0).ToList();
@@ -597,7 +597,7 @@ public sealed partial class World
 
     internal bool CanStrike(MonsterDefinition definition, MonsterState state, ClientSession player)
     {
-        if (player.Mover == null || state.Dead || Environment.TickCount64 < state.WalkingUntil) return false;
+        if (player.Mover == null || state.Dead || GameClock.TickCount64 < state.WalkingUntil) return false;
         var (x, z) = TargetPosition(state, player);
         float dx = x - state.X, dz = z - state.Z;
         float reach = _context.Data.Rules.Combat.MeleeReach;
@@ -636,7 +636,7 @@ public sealed partial class World
         state.Heading = heading;
         state.X = tx;
         state.Z = tz;
-        state.WalkingUntil = Environment.TickCount64 + (long)Math.Ceiling(1000 * step / speed);
+        state.WalkingUntil = GameClock.TickCount64 + (long)Math.Ceiling(1000 * step / speed);
         state.Pursuing = !returning || Math.Abs(tx - definition.X) + Math.Abs(tz - definition.Z) > 0.01f;
     }
 

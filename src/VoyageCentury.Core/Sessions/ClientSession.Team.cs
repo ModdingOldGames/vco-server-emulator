@@ -61,7 +61,7 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} asks to log out");
         _ = Task.Run(async () =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(LogoutSeconds));
+            await GameClock.Delay(TimeSpan.FromSeconds(LogoutSeconds));
             lock (Context.World.Sync)
             {
                 if (!_loggingOut || serial != _logoutSerial || _closed) return;

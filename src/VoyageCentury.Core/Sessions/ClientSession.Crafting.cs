@@ -144,7 +144,7 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} starts making {recipe.Name}{(substitute ? " (higher materials allowed)" : "")}");
         _ = Task.Run(async () =>
         {
-            await Task.Delay(milliseconds);
+            await GameClock.Delay(milliseconds);
             lock (Context.World.Sync) FinishCraft(recipe);
         });
     }

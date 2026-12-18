@@ -24,9 +24,9 @@ public sealed partial class ClientSession
 
     private static string PeriodKey(string once) => once switch
     {
-        "day" => DateTime.Now.ToString("yyyy-MM-dd"),
-        "month" => DateTime.Now.ToString("yyyy-MM"),
-        "event" => DateTime.Now.ToString("yyyy"),
+        "day" => GameClock.Now.ToString("yyyy-MM-dd"),
+        "month" => GameClock.Now.ToString("yyyy-MM"),
+        "event" => GameClock.Now.ToString("yyyy"),
         _ => "",
     };
 
@@ -97,7 +97,7 @@ public sealed partial class ClientSession
             return $"Come back with your party of {turnIn.Party}.";
         foreach ((string item, int count) in turnIn.Needs)
             if (OwnedAnywhereOf(item) < count) return $"Bring me {count} {Context.Data.NameOf(item)} (you have {OwnedAnywhereOf(item)}).";
-        string year = DateTime.Now.ToString("yyyy");
+        string year = GameClock.Now.ToString("yyyy");
         List<string> missing = turnIn.Kills.Where(k => Character.EventProgress.GetValueOrDefault($"kill:{definition.Key}:{k}") != year).ToList();
         if (missing.Count > 0)
         {
@@ -136,8 +136,8 @@ public sealed partial class ClientSession
     {
         if (!Context.Data.Events.MonsterIds.TryGetValue(monster.Id, out var entry)) return;
         Events.MonsterKilled(monster);
-        Character.EventProgress[$"kill:{entry.Event.Key}:{entry.Monster.Key}"] = DateTime.Now.ToString("yyyy");
-        int found = entry.Event.Monsters.Count(m => Character.EventProgress.GetValueOrDefault($"kill:{entry.Event.Key}:{m.Key}") == DateTime.Now.ToString("yyyy"));
+        Character.EventProgress[$"kill:{entry.Event.Key}:{entry.Monster.Key}"] = GameClock.Now.ToString("yyyy");
+        int found = entry.Event.Monsters.Count(m => Character.EventProgress.GetValueOrDefault($"kill:{entry.Event.Key}:{m.Key}") == GameClock.Now.ToString("yyyy"));
         SystemMessage($"You found {monster.Name} ({found} of {entry.Event.Monsters.Count}).", SystemMessageKind.System);
         if (entry.Event.KillDrops.Count > 0)
         {

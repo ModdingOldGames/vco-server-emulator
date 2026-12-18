@@ -51,7 +51,7 @@ public sealed partial class ArenaDirectory
         /// <summary>Fighters knocked out of a team match (sent home; their side fights on).</summary>
         public HashSet<ClientSession> Out { get; } = [];
         public long EndsAt { get; set; }
-        /// <summary>No blows count before this (Environment.TickCount64): the round's preparation.</summary>
+        /// <summary>No blows count before this (GameClock.TickCount64): the round's preparation.</summary>
         public long FightFrom { get; set; }
         public bool Over { get; set; }
         /// <summary>Damage each side has dealt the other in the round (time-out: the higher total wins the round).</summary>
@@ -110,7 +110,7 @@ public sealed partial class ArenaDirectory
 
     /// <summary>True when the two face each other in a running match (PvP allowed without the PK switch or notoriety).</summary>
     public bool Opponents(ClientSession a, ClientSession b)
-        => RomanOpponents(a, b) || MatchOf(a) is { } match && match.OtherSide(a)!.Contains(b) && match.Standing(a) && match.Standing(b) && Environment.TickCount64 >= match.FightFrom;
+        => RomanOpponents(a, b) || MatchOf(a) is { } match && match.OtherSide(a)!.Contains(b) && match.Standing(a) && match.Standing(b) && GameClock.TickCount64 >= match.FightFrom;
 
     /// <summary>Counts damage between opponents (the time-out tiebreak: highest total damage, research secE #2 [high]).</summary>
     public void Damage(ClientSession attacker, ClientSession victim, int amount)
@@ -215,7 +215,7 @@ public sealed partial class ArenaDirectory
         int scene = sea ? SeaArena : LandArena;
         var definition = new InstanceDefinition { Key = sea ? "arena-sea" : "arena-land", Name = sea ? "Sea Battle Arena" : "Land Battle Arena", Entry = 1024002, Floors = [scene] };
         InstanceCopy copy = InstanceDirectory.Of(_context).Open(definition, "arena", managed: true);
-        long start = Environment.TickCount64;
+        long start = GameClock.TickCount64;
         var match = new ArenaMatch
         {
             Copy = copy, Sea = sea, FirstSide = firstSide, SecondSide = secondSide, FightFrom = start + PrepSeconds * 1000L,
@@ -269,7 +269,7 @@ public sealed partial class ArenaDirectory
         }
         match.Round++;
         match.DamageA = match.DamageB = 0;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         match.FightFrom = now + PrepSeconds * 1000L;
         match.EndsAt = match.FightFrom + MatchSeconds * 1000L;
         foreach (ClientSession fighter in match.Fighters.Where(f => f.InWorld && f.Copy == match.Copy.Id))
@@ -349,7 +349,7 @@ public sealed partial class ArenaDirectory
         TickCups();
         TickRoman();
         TickBots();
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         foreach (ArenaMatch match in _matches.ToList())
         {
             if (match.Team)

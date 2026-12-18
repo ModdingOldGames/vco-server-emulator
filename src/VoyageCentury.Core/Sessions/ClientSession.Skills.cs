@@ -511,9 +511,9 @@ public sealed partial class ClientSession
                 : "Your ship has no grappling hook fitted.");
             return;
         }
-        if (_skillReady.TryGetValue(entry.Key, out DateTime ready) && ready > DateTime.UtcNow)
+        if (_skillReady.TryGetValue(entry.Key, out DateTime ready) && ready > GameClock.UtcNow)
         {
-            SystemMessage($"That special skill is ready again in {Math.Ceiling((ready - DateTime.UtcNow).TotalSeconds)} seconds.");
+            SystemMessage($"That special skill is ready again in {Math.Ceiling((ready - GameClock.UtcNow).TotalSeconds)} seconds.");
             return;
         }
         if (Sp < definition.SpCost)
@@ -524,7 +524,7 @@ public sealed partial class ClientSession
         if (!PerformStunt(definition, entry.Level, itemView, itemIndex)) return;
 
         SetSp(Sp - definition.SpCost);
-        _skillReady[entry.Key] = DateTime.UtcNow.AddSeconds(definition.CooldownSeconds);
+        _skillReady[entry.Key] = GameClock.UtcNow.AddSeconds(definition.CooldownSeconds);
         Send(ChatPackets.Script(0, $"UniqueSkillReload {entry.Key} {definition.CooldownSeconds * 1000}"), "(special skill cooldown)");
         Log.Info(Tag, $"{Name} uses {entry.Key} (level {entry.Level})");
     }
@@ -687,7 +687,7 @@ public sealed partial class ClientSession
         PlayAction(Context.Data.Actions.Attack, "(hammer)", attack: true);
         if (Random.Shared.Next(100) < 20 + 5 * level)
         {
-            state.StunnedUntil = Environment.TickCount64 + 3000;
+            state.StunnedUntil = GameClock.TickCount64 + 3000;
             Send(ChatPackets.FloatingText(monster.Id, "Stunned", 0xffff00), "(hammer stun)");
             SystemMessage("The hammer blow stuns your target.");
         }
@@ -761,7 +761,7 @@ public sealed partial class ClientSession
         Context.World.Provoke(monster, this);
         after?.Invoke(monster, state);
         if (weakens.Length > 0)
-            state.Weakened[weakens] = (Math.Min(90, combat.DebuffPercentPerLevel * level * weakenPercent / 100), Environment.TickCount64 + combat.StuntSeconds * 1000L);
+            state.Weakened[weakens] = (Math.Min(90, combat.DebuffPercentPerLevel * level * weakenPercent / 100), GameClock.TickCount64 + combat.StuntSeconds * 1000L);
         if (targetState.Length > 0 && PropertyTable.Has(targetState))
         {
             byte[] marked = ScenePackets.ObjectProperties(monster.Id, new PropertyBag { [targetState] = 1 });
@@ -862,7 +862,7 @@ public sealed partial class ClientSession
     /// clicks repeated the weapon refusal line after line; Soldier96 rc6 SKILL-01).</summary>
     private void StuntRefusal(string text)
     {
-        DateTime now = DateTime.UtcNow;
+        DateTime now = GameClock.UtcNow;
         if (text == _lastRefusal && now - _lastRefusalAt < TimeSpan.FromSeconds(3)) return;
         _lastRefusal = text;
         _lastRefusalAt = now;

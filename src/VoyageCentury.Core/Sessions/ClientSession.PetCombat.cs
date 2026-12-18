@@ -79,7 +79,7 @@ public sealed partial class ClientSession
     private void TickPetCombat(PetRecord pet)
     {
         if (Mover == null) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         (float ox, float oz) = Mover.Now();
         if (_petTarget != null && (Context.World.Monster(_petTarget, Copy).Dead || _petTarget.Scene != Scene)) EndPetFight();
         if (_petPlayerTarget != null && (_petPlayerTarget.Hp <= 0 || !MayAttackPlayer(_petPlayerTarget, out _))) EndPetFight();

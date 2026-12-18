@@ -106,7 +106,7 @@ public static class TownLife
     public static List<(string Kind, string Text)> Lines(ClientSession asker, Random? random = null)
     {
         ServerContext context = asker.Context;
-        random ??= new Random(HashCode.Combine(asker.Name, DateTime.UtcNow.Ticks));
+        random ??= new Random(HashCode.Combine(asker.Name, GameClock.UtcNow.Ticks));
         var lines = new List<(string, string)>();
         int scene = asker.Scene;
         string city = CityOf(context, scene);
@@ -198,7 +198,7 @@ public static class TownLife
     {
         var lines = new List<string>();
         MarketLedger ledger = MarketLedger.Of(context);
-        long since = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 3 * 86400;
+        long since = GameClock.UnixSeconds - 3 * 86400;
         List<MarketTrade> trades;
         lock (context.World.Sync) trades = ledger.Trades.Where(t => t.At >= since && t.Scene / 1000 == scene / 1000 && t.Unit > 0).ToList();
         foreach (MarketTrade t in trades.OrderBy(_ => random.Next()).Take(2))

@@ -32,7 +32,7 @@ public sealed partial class ClientSession
 
     public void TakeOwnedAnywhere(string name, int count) => TakeOwned(name, count, "(handed over)");
 
-    private static string TodayKey => DateTime.Now.ToString("yyyy-MM-dd");
+    private static string TodayKey => GameClock.Now.ToString("yyyy-MM-dd");
 
     public int InstanceEntriesToday(string key)
         => Character.InstanceRuns.TryGetValue(key, out string? value) && value.StartsWith(TodayKey + ":", StringComparison.Ordinal)

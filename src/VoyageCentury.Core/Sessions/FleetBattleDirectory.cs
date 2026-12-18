@@ -56,7 +56,7 @@ public sealed class FleetBattleDirectory
 
     private Systems070Directory Fleets => Systems070Directory.Of(_context);
 
-    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    private static long Now => GameClock.UnixSeconds;
 
     public bool InWindow(DateTime now)
     {
@@ -165,7 +165,7 @@ public sealed class FleetBattleDirectory
 
     public void Tick()
     {
-        DateTime now = DateTime.Now;
+        DateTime now = GameClock.Now;
         if (Current == null)
         {
             if (InWindow(now) && _registered.Count >= 2) Start(false);

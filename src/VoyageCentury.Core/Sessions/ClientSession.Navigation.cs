@@ -68,7 +68,7 @@ public sealed partial class ClientSession
         {
             // Never a silent no-op: the order went nowhere because land is in the way (once in 3 s: an automatic walker
             // asking again must not fill the chat).
-            long now = Environment.TickCount64;
+            long now = GameClock.TickCount64;
             if (now - _unreachableNoticeAt > 3000)
             {
                 _unreachableNoticeAt = now;
@@ -284,7 +284,7 @@ public sealed partial class ClientSession
                         return;
                     }
                 }
-                await Task.Delay(delay);
+                await GameClock.Delay(delay);
             }
         });
     }

@@ -109,7 +109,7 @@ public sealed partial class ClientSession
         }
     }
 
-    public bool PotshotActive => _potshotUntil > Environment.TickCount64;
+    public bool PotshotActive => _potshotUntil > GameClock.TickCount64;
 
     /// <summary>The ship is under way (its mover has not reached the last ordered point).</summary>
     public bool ShipMoving
@@ -131,7 +131,7 @@ public sealed partial class ClientSession
     private void StartPotshot(WorkStunt stunt, int level)
     {
         _potshotLevel = level;
-        _potshotUntil = Environment.TickCount64 + Math.Max(1, stunt.DurationSeconds > 0 ? stunt.DurationSeconds : 20) * 1000L;
+        _potshotUntil = GameClock.TickCount64 + Math.Max(1, stunt.DurationSeconds > 0 ? stunt.DurationSeconds : 20) * 1000L;
     }
 
     /// <summary>A move ends Potshot unless Aim is learned.</summary>
@@ -213,7 +213,7 @@ public sealed partial class ClientSession
             SystemMessage(refusal);
             return true;
         }
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now < _mineReadyAt)
         {
             SystemMessage($"The crew is still readying the next mine ({Math.Ceiling((_mineReadyAt - now) / 1000.0)} s).", SystemMessageKind.Prompt);
@@ -276,16 +276,16 @@ public sealed partial class ClientSession
     private int _hookedPercent, _tracerPercent;
 
     /// <summary>Speed share a Mechanical Hook's catch leaves this ship (1 when free).</summary>
-    public float HookedSpeedFactor => Environment.TickCount64 < _hookedUntil ? (100 - _hookedPercent) / 100f : 1f;
+    public float HookedSpeedFactor => GameClock.TickCount64 < _hookedUntil ? (100 - _hookedPercent) / 100f : 1f;
 
     /// <summary>Cannon accuracy a Tracer Thrower's mark adds to this captain's guns (0 when none runs).</summary>
-    public int TracerHitBonus => Environment.TickCount64 < _tracerUntil ? _tracerPercent : 0;
+    public int TracerHitBonus => GameClock.TickCount64 < _tracerUntil ? _tracerPercent : 0;
 
     /// <summary>A Mechanical Hook catches this ship: it loses the percent of its speed for the seconds.</summary>
     public void TakeHook(ClientSession by, int percent, int seconds)
     {
         _hookedPercent = Math.Clamp(percent, 0, 90);
-        _hookedUntil = Environment.TickCount64 + seconds * 1000L;
+        _hookedUntil = GameClock.TickCount64 + seconds * 1000L;
         SystemMessage($"A mechanical hook of the {by.ShipName} catches your ship: she is slowed for {seconds} s.", SystemMessageKind.Prompt);
         if (AtSea) ReissueShipMove("mechanical hook");
         Sea.Later(seconds, () => { if (InWorld && AtSea) ReissueShipMove("mechanical hook off"); });
@@ -359,7 +359,7 @@ public sealed partial class ClientSession
         {
             // the tracer marks the target: this captain's own guns hit better for a while (WikiHouse "own cannon hit rate")
             _tracerPercent = thrower.Amount;
-            _tracerUntil = Environment.TickCount64 + thrower.Seconds * 1000L;
+            _tracerUntil = GameClock.TickCount64 + thrower.Seconds * 1000L;
             SystemMessage($"A tracer marks the {name}: your cannons hit {thrower.Amount} % better for {thrower.Seconds} s.");
             if (npc != null) Sea.Provoke(npc, this);
             else player!.MarkAttacked();

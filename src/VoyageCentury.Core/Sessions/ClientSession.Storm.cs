@@ -34,7 +34,7 @@ public sealed partial class ClientSession
             if (Storm != StormPhase.None) EndStorm(null);
             return;
         }
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         (float x, float z) = Mover.Now();
         bool moving = MathF.Abs(x - Mover.DestinationX) >= 0.01f || MathF.Abs(z - Mover.DestinationZ) >= 0.01f;
         switch (Storm)
@@ -112,7 +112,7 @@ public sealed partial class ClientSession
         Storm = StormPhase.Gathering;
         _stormX = x;
         _stormZ = z;
-        _stormGatherUntil = Environment.TickCount64 + rules.GatherSeconds * 1000L;
+        _stormGatherUntil = GameClock.TickCount64 + rules.GatherSeconds * 1000L;
         SystemMessage($"Dark clouds and lightning gather to the {Compass(x - sx, z - sz)}! Keep away from the storm, or it will engulf your ship.",
             SystemMessageKind.Prompt);
         Log.Info(Tag, $"{Name}: storm gathers at ({x:F0}, {z:F0}) in {Scene}");
@@ -124,7 +124,7 @@ public sealed partial class ClientSession
         Storm = StormPhase.Caught;
         _stormSteadySeconds = _stormStillSeconds = 0;
         _stormCourse = -1;
-        _stormNextTick = Environment.TickCount64 + Math.Max(1, StormRule.TickSeconds) * 1000L;
+        _stormNextTick = GameClock.TickCount64 + Math.Max(1, StormRule.TickSeconds) * 1000L;
         SendSceneState(Context.World.Time);
         SystemMessage("Your ship is caught in a storm! Hull and sails are battered and sailors may be hurt. Drop anchor to ride it out, "
             + "or hold one course for a few minutes to escape.", SystemMessageKind.System);
@@ -149,7 +149,7 @@ public sealed partial class ClientSession
         if (ShipHull - hullLoss <= 0)
         {
             Storm = StormPhase.None;
-            _stormCalmUntil = Environment.TickCount64 + rules.CalmSeconds * 1000L;
+            _stormCalmUntil = GameClock.TickCount64 + rules.CalmSeconds * 1000L;
             LoseShip("storm");
             return;
         }
@@ -161,7 +161,7 @@ public sealed partial class ClientSession
     {
         bool caught = Storm == StormPhase.Caught;
         Storm = StormPhase.None;
-        _stormCalmUntil = Environment.TickCount64 + StormRule.CalmSeconds * 1000L;
+        _stormCalmUntil = GameClock.TickCount64 + StormRule.CalmSeconds * 1000L;
         if (caught && InWorld) SendSceneState(Context.World.Time);
         if (message != null) SystemMessage(message, SystemMessageKind.Prompt);
     }

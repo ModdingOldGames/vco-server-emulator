@@ -15,7 +15,7 @@ public sealed partial class ClientSession
     public void VoyageLog(string[] words)
     {
         if (!InWorld || words.Length < 2) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (words[1] == "tasks" || words[1] == "refresh")
         {
             if (now < _logTasksAt) return;

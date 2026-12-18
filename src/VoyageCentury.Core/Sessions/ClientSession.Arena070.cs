@@ -238,7 +238,7 @@ public sealed partial class ClientSession
         // The lists are refreshed once a day at 00:00 (research secF #6, vc.woniu.com/jjzl/mrb.html [high]): ranks 1-10 come
         // from the day's snapshot (taken by the first asker of the day), the asker's own line stays live [server].
         List<(string Name, long Value)> live = list;
-        DateTime day = DateTime.Now.AddHours(-Context.Data.Research070.Rankings.RefreshHour).Date;
+        DateTime day = GameClock.Now.AddHours(-Context.Data.Research070.Rankings.RefreshHour).Date;
         Dictionary<string, (DateTime Day, List<(string Name, long Value)> List)> snapshots = CelebritySnapshots.GetValue(Context, _ => new());
         lock (snapshots)
         {

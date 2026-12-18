@@ -173,7 +173,7 @@ public sealed partial class ClientSession
             return true;
         }
         if (say) return SceneLocked();
-        return Imprisoned || _attackedAt != 0 && Environment.TickCount64 - _attackedAt < LeaveSceneLockSeconds * 1000L;
+        return Imprisoned || _attackedAt != 0 && GameClock.TickCount64 - _attackedAt < LeaveSceneLockSeconds * 1000L;
     }
 
     /// <summary>Sends the Leave button's state again (the client reported its scene loaded: a script that came in while it was

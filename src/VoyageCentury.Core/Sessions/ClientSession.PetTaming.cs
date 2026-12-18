@@ -156,7 +156,7 @@ public sealed partial class ClientSession
         {
             Monster = monster,
             Species = species,
-            EndsAt = Environment.TickCount64 + PetRule.CatchSeconds * 1000L,
+            EndsAt = GameClock.TickCount64 + PetRule.CatchSeconds * 1000L,
             X = x,
             Z = z,
         };
@@ -211,7 +211,7 @@ public sealed partial class ClientSession
             InterruptCapture($"The {capture.Species.Name} is gone: the capture failed.");
             return;
         }
-        if (Environment.TickCount64 < capture.EndsAt) return;
+        if (GameClock.TickCount64 < capture.EndsAt) return;
         EndCapture(capture);
         int roll = CaptureRoll?.Invoke() ?? Random.Shared.Next(100);
         if (roll >= capture.Species.CatchPercent)

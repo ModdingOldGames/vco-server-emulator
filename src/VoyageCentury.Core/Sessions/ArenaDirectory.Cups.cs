@@ -90,7 +90,7 @@ public sealed partial class ArenaDirectory
         HonorArenaRule honor = _context.Data.Research070.Arenas.Honor;
         int day = sea ? honor.SeaDay : honor.LandDay, hour = sea ? honor.SeaHour : honor.LandHour;
         if (day is < 0 or > 6 || hour is < 0 or > 23) return Now + CupSignupSeconds;
-        DateTime now = from ?? DateTime.Now;
+        DateTime now = from ?? GameClock.Now;
         DateTime next = now.Date.AddDays(((day - (int)now.DayOfWeek) + 7) % 7).AddHours(hour);
         if (next <= now) next = next.AddDays(7);
         return new DateTimeOffset(next).ToUnixTimeSeconds();
@@ -112,7 +112,7 @@ public sealed partial class ArenaDirectory
 
     public ArenaCup? Cup(int id) => Store.Cups.FirstOrDefault(c => c.Id == id);
 
-    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    private static long Now => GameClock.UnixSeconds;
 
     /// <summary>The label a team leader enters under: the team a guild leader named him to lead, else "&lt;name&gt;'s party".</summary>
     public string TeamLabel(ClientSession leader)

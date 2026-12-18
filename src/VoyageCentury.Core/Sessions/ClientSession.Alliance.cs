@@ -83,7 +83,7 @@ public sealed partial class ClientSession
         (950601, 2) => "Return to Ohitte in Alexandria.",
         (950601, 3) => "Investigate the poison with the Sicily master.",
         (950601, 4) => "Authenticate Poisonous Frog and report to the Sicily master.",
-        (950601, 5) => $"Return to the Sicily master in {Math.Max(0, p.At - DateTimeOffset.UtcNow.ToUnixTimeSeconds())} seconds.",
+        (950601, 5) => $"Return to the Sicily master in {Math.Max(0, p.At - GameClock.UnixSeconds)} seconds.",
         (950601, 6) => "Bring ten Poisonous frog legs to the Cyprus master.",
         (950901, 1) => "Visit the Santa Maria Adventurer Alliance Master.",
         (950901, 2) => "Defeat a Minotaur on the third floor of Crete Maze.",
@@ -115,7 +115,7 @@ public sealed partial class ClientSession
         foreach (var p in Character.Quests)
         {
             if (QuestBook.Find(p.Id) is not { MoveRequired: > 0 } q) continue;
-            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            long now = GameClock.UnixSeconds;
             bool advance = (p.Id, p.AllianceStep, npc) switch
             {
                 (95103, 0, 20553) => true,

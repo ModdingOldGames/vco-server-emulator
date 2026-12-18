@@ -33,7 +33,7 @@ public sealed partial class ArenaDirectory
         public int Wanted { get; init; }
         public List<string> Names { get; } = [];
         public int Failed { get; set; }
-        public long Since { get; } = Environment.TickCount64;
+        public long Since { get; } = GameClock.TickCount64;
         public Action<List<ClientSession>> Ready { get; init; } = _ => { };
         public bool Fired { get; set; }
     }
@@ -149,7 +149,7 @@ public sealed partial class ArenaDirectory
     private void TickBots()
     {
         if (BotPopulation.Find(_context) is not { } population) return;
-        long tick = Environment.TickCount64;
+        long tick = GameClock.TickCount64;
         foreach (BotFill fill in _fills.ToList())
         {
             if (fill.Fired)
@@ -485,7 +485,7 @@ public sealed partial class ArenaDirectory
                 ClientSession? me = _context.World.FindPlayer(self);
                 if (me is not { InWorld: true }) return null;
                 ArenaDirectory arenas = Of(_context);
-                long now = Environment.TickCount64;
+                long now = GameClock.TickCount64;
                 if (arenas.MatchOf(me) is { } match && match.Standing(me))
                 {
                     List<ClientSession> own = match.SideOf(me)!.Where(match.Standing).ToList();
@@ -520,7 +520,7 @@ public sealed partial class ArenaDirectory
                     List<ClientSession> own = inside.Where(s => s != me && GuildDirectory.Same(colonies.SideOf(s) ?? "", side)).ToList();
                     List<ClientSession> other = inside.Where(s => GuildDirectory.Same(colonies.SideOf(s) ?? "", foeSide)).ToList();
                     var heart = _context.Data.Scenes.SpawnPoint(me.Scene);
-                    long unix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    long unix = GameClock.UnixSeconds;
                     var picture = new PvpPicture
                     {
                         Mode = attacking ? PvpMode.SiegeAttack : PvpMode.SiegeDefend,

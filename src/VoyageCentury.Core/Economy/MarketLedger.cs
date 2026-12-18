@@ -167,7 +167,7 @@ public sealed class MarketLedger
     public static MarketLedger Of(ServerContext context) => All.GetValue(context, key => new MarketLedger(key));
 
     /// <summary>Unix seconds now: real time, or the population's simulation clock (BotPopulation sets it).</summary>
-    public Func<long> Clock { get; set; } = () => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    public Func<long> Clock { get; set; } = () => GameClock.UnixSeconds;
 
     public IMarketParticipants? Participants { get; set; }
 

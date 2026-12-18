@@ -429,7 +429,7 @@ public sealed partial class SeaWorld
                     }
                     delay = TimeSpan.FromSeconds(Math.Clamp(left - 0.1f, 0.02f, 1f));
                 }
-                await Task.Delay(delay);
+                await GameClock.Delay(delay);
             }
         });
     }

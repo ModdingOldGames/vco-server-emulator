@@ -45,14 +45,14 @@ public sealed partial class ClientSession
     {
         var patient = Team?.Members.FirstOrDefault(m => m.ObjectId == id);
         if (patient == null || !InPartyRange(patient, AidRange) || AtSea || Hp <= 0 || Stunned || Silenced ||
-            patient.Hp <= 0 || patient.Hp >= patient.MaxHp || Environment.TickCount64 < _aidReady)
+            patient.Hp <= 0 || patient.Hp >= patient.MaxHp || GameClock.TickCount64 < _aidReady)
         {
             SystemMessage("Aid requires an injured teammate within 15 m on land and has a 10 second cooldown.");
             return;
         }
         int strength = CabinetStrength();
         if (strength == 0) { NeedCabinet(); return; }
-        _aidReady = Environment.TickCount64 + 10000;
+        _aidReady = GameClock.TickCount64 + 10000;
         patient.RestorePartyHp(UseCabinet(strength) / 2);
         patient.SystemMessage($"{Name} dressed your wounds.");
         Save();
@@ -93,7 +93,7 @@ public sealed partial class ClientSession
             return refuse("Select a teammate in range in the same area.");
         if (key == "WORK_USKILL_FH")
         {
-            if (target.Hp > 0 || target._reviveDeadline <= Environment.TickCount64) return refuse("Select a fallen teammate.");
+            if (target.Hp > 0 || target._reviveDeadline <= GameClock.TickCount64) return refuse("Select a fallen teammate.");
             target.StandUp(Math.Max(1, target.MaxHp / 5));
             target.SystemMessage($"{Name} revived you.");
             return true;
@@ -130,7 +130,7 @@ public sealed partial class ClientSession
                 break;
             case "WORK_USKILL_MH":
                 // Confusion's English buff name also matches a sleep debuff. Never apply that to allies.
-                target._reducedThreatUntil = Environment.TickCount64 + 900000;
+                target._reducedThreatUntil = GameClock.TickCount64 + 900000;
                 break;
             case "WORK_USKILL_ZHG":
                 // Commander: 20 / 40 / 60 % (0.70 route tree WORK_USKILL_ZHG1 "Level 1:20%"); it was 2 a level (sea stunts audit 2026-12-17)

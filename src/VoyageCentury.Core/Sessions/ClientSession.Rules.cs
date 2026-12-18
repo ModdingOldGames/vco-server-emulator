@@ -147,7 +147,7 @@ public sealed partial class ClientSession
             PublishPartyStatus();
             return;
         }
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         foreach (string state in _stateUntil.Where(pair => pair.Value <= now).Select(pair => pair.Key).ToList()) EndState(state);
         if (SeaStance != 0 && now >= _seaStanceUntil) ClearSeaStance();
         PulsePotions();
@@ -189,7 +189,7 @@ public sealed partial class ClientSession
             SystemMessage($"You can only enter {ChatLength} letters in the Chat Text Box, so your message was shortened.", SystemMessageKind.Prompt);
         }
         if (!ChatIntervals.TryGetValue(channel, out (string Label, int Milliseconds) rule)) return true;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (_chatAt.TryGetValue(channel, out long last) && now - last < rule.Milliseconds - ChatSlackMilliseconds)
         {
             long wait = (rule.Milliseconds - (now - last) + 999) / 1000;
@@ -203,19 +203,19 @@ public sealed partial class ClientSession
 
     public void MarkAttacked()
     {
-        _attackedAt = Environment.TickCount64;
+        _attackedAt = GameClock.TickCount64;
         // being hit breaks a pet capture [IGG 2007 FAQ]
         InterruptCapture("You were attacked: the capture failed.");
     }
 
-    /// <summary>When the player was last attacked (Environment.TickCount64; 0 = not since the scene was entered).</summary>
+    /// <summary>When the player was last attacked (GameClock.TickCount64; 0 = not since the scene was entered).</summary>
     public long AttackedAt => _attackedAt;
 
     public bool SceneLocked()
     {
         if (PrisonLocked()) return true;
         if (_attackedAt == 0) return false;
-        long left = LeaveSceneLockSeconds * 1000L - (Environment.TickCount64 - _attackedAt);
+        long left = LeaveSceneLockSeconds * 1000L - (GameClock.TickCount64 - _attackedAt);
         if (left <= 0) return false;
         SystemMessage($"You are allowed to leave if you can keep {LeaveSceneLockSeconds} seconds without being attacked "
             + $"({(left + 999) / 1000} to go).", SystemMessageKind.Prompt);
@@ -235,7 +235,7 @@ public sealed partial class ClientSession
     {
         StopPursuitChase();
         SeaStance = stance;
-        _seaStanceUntil = Environment.TickCount64 + seconds * 1000L;
+        _seaStanceUntil = GameClock.TickCount64 + seconds * 1000L;
         SendSeaStance();
         ReissueShipMove("sea stance");
     }
@@ -527,12 +527,12 @@ public sealed partial class ClientSession
 
     private void StartState(string name, int seconds)
     {
-        _stateUntil[name] = Environment.TickCount64 + seconds * 1000L;
+        _stateUntil[name] = GameClock.TickCount64 + seconds * 1000L;
         SetKnownProperty(name, 1);
         if (StatStates.Contains(name)) RefreshStats();
     }
 
-    private bool StateActive(string name) => _stateUntil.TryGetValue(name, out long until) && until > Environment.TickCount64;
+    private bool StateActive(string name) => _stateUntil.TryGetValue(name, out long until) && until > GameClock.TickCount64;
 
     private void EndState(string name)
     {
@@ -641,7 +641,7 @@ public sealed partial class ClientSession
     {
         int kind = ItemCatalog.Number(name, "CoolingKind");
         if (kind <= 0 || !_coolingUntil.TryGetValue(kind, out long until)) return false;
-        long left = until - Environment.TickCount64;
+        long left = until - GameClock.TickCount64;
         if (left <= 0) return false;
         SystemMessage($"That article is cooling down: {(left + 999) / 1000} seconds to go.", SystemMessageKind.Prompt);
         return true;
@@ -652,7 +652,7 @@ public sealed partial class ClientSession
         int kind = ItemCatalog.Number(name, "CoolingKind");
         int milliseconds = ItemCatalog.Number(name, "CoolTime");
         if (kind <= 0 || milliseconds <= 0) return;
-        _coolingUntil[kind] = Environment.TickCount64 + milliseconds;
+        _coolingUntil[kind] = GameClock.TickCount64 + milliseconds;
         Send(ChatPackets.Script(0, $"ToolCooling {kind} {milliseconds}"), "(item cooldown)");
     }
 

@@ -389,7 +389,7 @@ public readonly record struct GameTime(int Year, int Month, int Day, int Hour)
             System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out DateTime parsed)
             ? parsed
             : new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        long hours = Math.Max(0, (long)((DateTime.UtcNow - epoch).TotalSeconds / Math.Max(1, rules.HourSeconds)));
+        long hours = Math.Max(0, (long)((GameClock.UtcNow - epoch).TotalSeconds / Math.Max(1, rules.HourSeconds)));
         long days = hours / 24;
         long months = days / 30;
         return new GameTime(rules.StartYear + (int)(months / 12), (int)(months % 12) + 1, (int)(days % 30) + 1, (int)(hours % 24));

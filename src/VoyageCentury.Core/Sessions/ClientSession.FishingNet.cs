@@ -30,7 +30,7 @@ public sealed partial class ClientSession
     public void ShowFishingNet()
     {
         if (!InWorld || !AtSea) return;
-        _fishingNetUntil = Environment.TickCount64 + FishingNetIdleMilliseconds;
+        _fishingNetUntil = GameClock.TickCount64 + FishingNetIdleMilliseconds;
         if (_fishingNetOut) return;
         _fishingNetOut = true;
         SendFishingNet();
@@ -49,7 +49,7 @@ public sealed partial class ClientSession
     public void TickFishingNet()
     {
         if (!_fishingNetOut) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (!InWorld || !AtSea || ShipHull <= 0 || now >= _fishingNetUntil)
         {
             HideFishingNet();

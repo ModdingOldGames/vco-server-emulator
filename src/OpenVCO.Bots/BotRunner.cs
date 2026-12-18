@@ -160,7 +160,7 @@ namespace OpenVCO.Bots
             string botName = "";
             try
             {
-                if (delay > TimeSpan.Zero) await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+                if (delay > TimeSpan.Zero) await OpenVCO.Protocol.GameClock.Delay(delay, cancellationToken).ConfigureAwait(false);
                 await client.JoinAsync(bot.Name, cancellationToken).ConfigureAwait(false);
                 await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, _options.ResponseTimeout, cancellationToken).ConfigureAwait(false);
                 // Inventory, skills and tables follow the placement; let them arrive before the brain looks.
@@ -203,7 +203,7 @@ namespace OpenVCO.Bots
                     (float x, float z) = client.World.Self.PositionAt(now);
                     float dx = x - context.Spawn.X, dz = z - context.Spawn.Z;
                     bot.MaxDistanceFromSpawn = Math.Max(bot.MaxDistanceFromSpawn, (float)Math.Sqrt(dx * dx + dz * dz));
-                    await Task.Delay(_options.TickInterval, cancellationToken).ConfigureAwait(false);
+                    await OpenVCO.Protocol.GameClock.Delay(_options.TickInterval, cancellationToken).ConfigureAwait(false);
                 }
                 client.Pump();
                 bot.Status = cancellationToken.IsCancellationRequested ? BotStatus.Stopped : BotStatus.Failed;

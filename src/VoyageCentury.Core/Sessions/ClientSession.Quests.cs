@@ -491,7 +491,7 @@ public sealed partial class ClientSession
     {
         if (quest.CooldownHours <= 0) return false;
         QuestProgress? done = Character.CompletedQuests.FirstOrDefault(progress => progress.Id == quest.Id);
-        return done == null || DateTimeOffset.UtcNow.ToUnixTimeSeconds() - done.At >= quest.CooldownHours * 3600L;
+        return done == null || GameClock.UnixSeconds - done.At >= quest.CooldownHours * 3600L;
     }
 
     /// <summary>"PROFESSION" (0.70 "Profession Exp") goes to the vocation; any other key to that skill.</summary>
@@ -579,7 +579,7 @@ public sealed partial class ClientSession
             : Math.Min(quest.Count, Owned(quest.Item));
 
     /// <summary>True inside an event window "MM-DD..MM-DD" (wrapping the new year), when events are enabled.</summary>
-    public bool EventActive(string window) => EventWindowOpen(Rule.Pvp, window, DateTime.Now);
+    public bool EventActive(string window) => EventWindowOpen(Rule.Pvp, window, GameClock.Now);
 
     /// <summary>The event-window rule of &lt;see cref="EventActive"/&gt; at a given local time (the population's simulated clock).</summary>
     public static bool EventWindowOpen(PvpRules rules, string window, DateTime now)
@@ -646,7 +646,7 @@ public sealed partial class ClientSession
         }
         Character.Quests.Remove(progress);
         Character.CompletedQuests.RemoveAll(done => done.Id == quest.Id);
-        Character.CompletedQuests.Add(new QuestProgress { Id = quest.Id, Count = quest.Count, Date = Today(), At = DateTimeOffset.UtcNow.ToUnixTimeSeconds() });
+        Character.CompletedQuests.Add(new QuestProgress { Id = quest.Id, Count = quest.Count, Date = Today(), At = GameClock.UnixSeconds });
         if (Properties.Int("SeeRw_ListNum") == -quest.Id) SetKnownProperty("SeeRw_ListNum", 0);
         SendQuestState();
         SystemMessage(QuestText(quest.DoneKey, quest.Done));
@@ -686,7 +686,7 @@ public sealed partial class ClientSession
 
     private static string Today()
     {
-        DateTime now = DateTime.Now;
+        DateTime now = GameClock.Now;
         return $"{now.Year}-{now.Month}-{now.Day}";
     }
 }

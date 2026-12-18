@@ -127,7 +127,7 @@ public sealed partial class ClientSession
         if (site == null && Scene % 1000 == 2 && LocalShell() is { } shell && !Character.Discoveries.Contains(shell.Id))
             site = shell;
         if (site == null) return false;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (_exploreReadyAt > now || Sp < 1)
         {
             SystemMessage("Rest a moment before searching again.");

@@ -94,7 +94,7 @@ public sealed class BotPopulation : IAsyncDisposable
     public PopulationSettings Settings => _settings;
 
     /// <summary>The simulation clock (unix seconds): real time plus what tests advanced.</summary>
-    public long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds() + Interlocked.Read(ref _offset);
+    public long Now => GameClock.UnixSeconds + Interlocked.Read(ref _offset);
 
     public IReadOnlyList<PopulationBot> Bots => _store.Bots;
 
@@ -261,8 +261,8 @@ public sealed class BotPopulation : IAsyncDisposable
         CancellationToken token = _stopping.Token;
         _loops.Add(Task.Run(async () =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(Math.Max(100, _settings.TickMilliseconds)));
-            long lastSave = Environment.TickCount64;
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(Math.Max(100, _settings.TickMilliseconds)), VoyageCentury.Core.Hosting.GameTimeProvider.Instance);
+            long lastSave = GameClock.TickCount64;
             try
             {
                 while (await timer.WaitForNextTickAsync(token))
@@ -270,9 +270,9 @@ public sealed class BotPopulation : IAsyncDisposable
                     try
                     {
                         Tick();
-                        if (Environment.TickCount64 - lastSave >= _settings.SaveSeconds * 1000L)
+                        if (GameClock.TickCount64 - lastSave >= _settings.SaveSeconds * 1000L)
                         {
-                            lastSave = Environment.TickCount64;
+                            lastSave = GameClock.TickCount64;
                             Save();
                         }
                     }
@@ -543,7 +543,7 @@ public sealed class BotPopulation : IAsyncDisposable
 
     private void Lod(long now, List<Action> actions)
     {
-        long tick = Environment.TickCount64;
+        long tick = GameClock.TickCount64;
         List<ClientSession> sessions = _context.World.Sessions.Where(s => s.InWorld).ToList();
         List<ClientSession> real = sessions.Where(IsReal).ToList();
         var watchedScenes = real.Select(s => s.Scene).ToHashSet();
@@ -748,7 +748,7 @@ public sealed class BotPopulation : IAsyncDisposable
         List<(float X, float Z)> taken = Occupied(scene).Where(t => Math.Abs(t.X - x) > 0.01f || Math.Abs(t.Z - z) > 0.01f).ToList();
         bool crowded = taken.Any(t => (t.X - x) * (t.X - x) + (t.Z - z) * (t.Z - z) < TownPlacement.Spacing * TownPlacement.Spacing / 4);
         if (!crowded && !towns.NearArrival(scene, x, z, watchers)) return (x, y, z);
-        var random = new Random(bot.Seed ^ (int)Environment.TickCount64);
+        var random = new Random(bot.Seed ^ (int)GameClock.TickCount64);
         if (towns.Spot(scene, watchers, taken, random) is not { } spot) return (x, y, z);
         bot.Note($"arrives in town at ({spot.X:F0}, {spot.Z:F0}) rather than at ({x:F0}, {z:F0})", Now);
         return (spot.X, spot.Y, spot.Z);
@@ -951,10 +951,10 @@ public sealed class BotPopulation : IAsyncDisposable
     /// <summary>Whether the bot is kept online for a friend now (tests, diagnostics).</summary>
     public bool KeptForFriend(string botName)
     {
-        lock (_context.World.Sync) return _friendKept.TryGetValue(botName, out long until) && Environment.TickCount64 < until;
+        lock (_context.World.Sync) return _friendKept.TryGetValue(botName, out long until) && GameClock.TickCount64 < until;
     }
 
-    private bool FriendKept(PopulationBot bot) => _friendKept.TryGetValue(bot.Name, out long until) && Environment.TickCount64 < until;
+    private bool FriendKept(PopulationBot bot) => _friendKept.TryGetValue(bot.Name, out long until) && GameClock.TickCount64 < until;
 
     /// <summary>Collects the bots on the friend lists of the real players online (under the world lock).</summary>
     private void UpdateFriendKept(long now)
@@ -965,7 +965,7 @@ public sealed class BotPopulation : IAsyncDisposable
             _friendKept.Clear();
             return;
         }
-        long tick = Environment.TickCount64;
+        long tick = GameClock.TickCount64;
         foreach (ClientSession player in _context.World.Sessions.Where(IsReal))
             foreach (string name in player.Character.Friends)
                 if (Bot(name) is { Ephemeral: false } bot && _befriendedNow.Count < Math.Max(0, _settings.MaxFriendBots) && _befriendedNow.Add(bot.Name))
@@ -1065,7 +1065,7 @@ public sealed class BotPopulation : IAsyncDisposable
                 int scene = player.Scene;
                 List<(float X, float Z)> watchers = _context.World.Sessions.Where(s => IsReal(s) && s.Scene == scene && s.Mover != null).Select(s => s.Mover!.Now()).ToList();
                 if (CrowdArrival(scene, grid, watchers, player.Mover.Now(), player.Height, random) is not { } arrival) return;
-                long now = Now, tick = Environment.TickCount64;
+                long now = Now, tick = GameClock.TickCount64;
                 bot.Clock = now;
                 bot.Hp = 1;
                 bot.Online = true;
@@ -1203,7 +1203,7 @@ public sealed class BotPopulation : IAsyncDisposable
             {
                 if (Host == null || order.Place() is not { } at) return;
                 order.Kit?.Invoke(bot, record);
-                long now = Now, tick = Environment.TickCount64;
+                long now = Now, tick = GameClock.TickCount64;
                 bot.Clock = now;
                 bot.Hp = 1;
                 bot.Online = true;
@@ -1318,7 +1318,7 @@ public sealed class BotPopulation : IAsyncDisposable
         if (bot == null) return;
         session.IsBot = true;
         bot.Tier = BotTier.Full;
-        bot.TierSince = Environment.TickCount64;
+        bot.TierSince = GameClock.TickCount64;
         bot.LastWatched = bot.TierSince;
         bot.Promotions++;
         if (bot.Hp < 0.999) session.SetHp(Math.Max(1, (int)Math.Round(bot.Hp * session.MaxHp)));
@@ -1349,7 +1349,7 @@ public sealed class BotPopulation : IAsyncDisposable
     {
         var names = new List<string>();
         if (Host == null) return names;
-        long tick = Environment.TickCount64, now = Now;
+        long tick = GameClock.TickCount64, now = Now;
         var actions = new List<Action>();
         foreach (PopulationBot bot in _store.Bots.Where(b => b.Tier == BotTier.Abstract && pick(b) && Record(b) != null).Take(Math.Max(0, count)).ToList())
         {
@@ -1378,7 +1378,7 @@ public sealed class BotPopulation : IAsyncDisposable
     {
         PopulationBot? bot = Bot(name);
         if (bot == null || !bot.Online || Host == null) return false;
-        long tick = Environment.TickCount64;
+        long tick = GameClock.TickCount64;
         bot.KeepFullUntil = tick + 180_000;
         bot.PendingInviter = inviter;
         if (bot.Tier is BotTier.Full or BotTier.Promoting) return true;

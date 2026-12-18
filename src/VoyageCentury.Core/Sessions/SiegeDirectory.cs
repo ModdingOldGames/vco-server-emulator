@@ -46,7 +46,7 @@ public sealed class SiegeDirectory
 
     private SiegeRules Rules => _context.Data.Rules.Siege;
 
-    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    private static long Now => GameClock.UnixSeconds;
 
     public IReadOnlyList<PortSiege> Sieges => _sieges;
 

@@ -178,7 +178,7 @@ public static class GuildDirectory
     {
         _ = Task.Run(async () =>
         {
-            await Task.Delay(milliseconds);
+            await GameClock.Delay(milliseconds);
             lock (session.Context.World.Sync)
             {
                 if (session.InWorld) Refresh(session);
@@ -742,7 +742,7 @@ public static class GuildDirectory
             return;
         }
         guild.Fund -= rules.WarDeclareFee;
-        StartWar(context, guild, other, DateTimeOffset.UtcNow.ToUnixTimeSeconds() + Math.Max(1, rules.WarHours) * 3600L,
+        StartWar(context, guild, other, GameClock.UnixSeconds + Math.Max(1, rules.WarHours) * 3600L,
             $"are now at war (for {rules.WarHours} hours): their members may attack each other outside cities and ports");
         Log.Info(session.Tag, $"{session.Name} declares war on {other.Name} for {guild.Name}");
     }
@@ -766,7 +766,7 @@ public static class GuildDirectory
     {
         if (guild.Relation(other) != GuildRelation.War) return false;
         long until = guild.WarUntil.GetValueOrDefault(other.Name);
-        return until <= 0 || until > DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return until <= 0 || until > GameClock.UnixSeconds;
     }
 
     /// <summary>Whether the guilds of two players are at war (PK between them is allowed outside safe scenes).</summary>
@@ -780,7 +780,7 @@ public static class GuildDirectory
     /// <summary>Ends wars whose time ran out: the guilds stay hostile.</summary>
     public static void ExpireWars(ServerContext context)
     {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         foreach (Guild guild in Guilds(context).ToList())
             foreach ((string name, long until) in guild.WarUntil.ToList())
             {

@@ -94,7 +94,7 @@ public static class TeamDirectory
         }
 
         target.TeamInviter = inviter;
-        target.TeamInvitedAt = Environment.TickCount64;
+        target.TeamInvitedAt = GameClock.TickCount64;
         string text = $"{inviter.Name} invites you to join a team.";
         if (UseRequestIcon && target.Scene == inviter.Scene)
             target.Send(UiPackets.ShowRequest(inviter.ObjectId, text, RequestKind), $"(team request from {inviter.Name})");
@@ -308,7 +308,7 @@ public static class TeamDirectory
     {
         ClientSession? inviter = invitee.TeamInviter;
         if (inviter == null || !inviter.InWorld) return null;
-        return Environment.TickCount64 - invitee.TeamInvitedAt > InviteSeconds * 1000L ? null : inviter;
+        return GameClock.TickCount64 - invitee.TeamInvitedAt > InviteSeconds * 1000L ? null : inviter;
     }
 
     private static void Join(ClientSession member, Team team)

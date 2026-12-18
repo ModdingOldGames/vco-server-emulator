@@ -148,7 +148,7 @@ public sealed partial class ClientSession
             return;
         }
         if (SeaSunk) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (Mover.SpeedNow > 0f || RouteLegsLeft > 0)
         {
             ExplorationPrompt("Stop your ship before exploring.");

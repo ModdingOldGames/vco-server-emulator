@@ -168,7 +168,7 @@ public sealed partial class ClientSession
         {
             for (int tick = 0; tick < ticks; tick++)
             {
-                await Task.Delay(PoisonTickMilliseconds);
+                await GameClock.Delay(PoisonTickMilliseconds);
                 lock (Context.World.Sync)
                 {
                     if (_closed || !InWorld) return;

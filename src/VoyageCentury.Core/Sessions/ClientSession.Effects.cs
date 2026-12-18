@@ -125,11 +125,11 @@ public sealed partial class ClientSession
                     {
                         string key = stat switch { "DF" or "DFPercent" => "DF", "Hit" => "Hit", "AT" or "DamagePercent" => "AT", _ => stat };
                         int percent = stat.EndsWith("Percent", StringComparison.Ordinal) ? amount : Math.Min(90, amount * 100 / Math.Max(1, key == "DF" ? monster.Defence : key == "AT" ? monster.Attack : 100));
-                        state.Weakened[key] = (Math.Clamp(percent, 1, 90), Environment.TickCount64 + Math.Max(1, proc.Seconds) * 1000L);
+                        state.Weakened[key] = (Math.Clamp(percent, 1, 90), GameClock.TickCount64 + Math.Max(1, proc.Seconds) * 1000L);
                     }
                     break;
                 case "Stun":
-                    state.StunnedUntil = Environment.TickCount64 + Math.Max(1, proc.Seconds) * 1000L;
+                    state.StunnedUntil = GameClock.TickCount64 + Math.Max(1, proc.Seconds) * 1000L;
                     break;
             }
         }
@@ -185,7 +185,7 @@ public sealed partial class ClientSession
         {
             if (!CombatRules.Chance(proc.Chance)) continue;
             LastProc = proc.Kind + ":" + buff;
-            if (proc.Kind == "Immobile") ship.HeldUntil = Environment.TickCount64 + Math.Max(1, proc.Seconds) * 1000L;
+            if (proc.Kind == "Immobile") ship.HeldUntil = GameClock.TickCount64 + Math.Max(1, proc.Seconds) * 1000L;
         }
     }
 
