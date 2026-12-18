@@ -76,9 +76,16 @@ the necessary joint chain keeps its base animation.
 | shipwrights | standing0, with arms guided to a hammer or saw at a fixed workstation |
 | stall keepers | akimbo0, comeon, indicate0_f, wave0 |
 | guards | patrol to distinct watch posts and stand watch |
-| tavern | hand-to-mouth sip, hehe0, furniture and floor poses, sway0_1/sway0_2/stretch/comeon (dancers), talking + comeon/wave0 (singer), pickup0/clean0_1 (barmaid) |
+| tavern | hand-to-mouth sip, hehe0, furniture and floor poses, regional eight-count steps (dancers), talking + comeon/wave0 (singer), pickup0/clean0_1 (barmaid) |
 
 ### Sitting
+
+`TownDance.cs` uses each tavern's culture to select a routine. Thirteen original
+figures cover the twelve named regions and the island fallback. A shared clock
+keeps the steps in time. Planted feet, knee bend, hip travel, a counter-turn of
+the shoulders and wrist paths vary with the figure. Talking interrupts a dancer.
+On models without weapon attachments, both arm chains must match the civilian
+skeleton before the pose can take over.
 
 A scan of all 1,021 files in `resource/animation` (hips height of every clip against `standing0`) found one upright
 seated clip on the player skeletons: **`sitting7`** of `man.an` / `woman.an`, frames 10472-10579 / 8358-8478. ActionSet 7
@@ -95,7 +102,11 @@ bent, feet on the floor, back upright, a slow idle). `sitting0`, the AskSit pose
   to scoot into place. A bench against a table has a different approach from the
   aisle. `FitFurniture` measures projections such as the lower step
   on the stone bench near the Athens shipyard. The knee and ankle targets allow
-  clearance for that edge. The default bench motion takes 1.76 seconds.
+  clearance for that edge. Sitting takes 1.76 seconds. Standing takes 1.54 seconds.
+  The sitter plants both boots, braces with the hands, shifts weight forward and
+  steps clear of the end. The server holds the first walking leg until that step
+  finishes. A new destination replaces the old one during the wait. Changing
+  scenes or sitting again invalidates the pending walk.
 - Floor places (Edo): `sitdown0` into `sitting0`, the 0.70 floor pose.
 - **Hips onto the seat.** The rig's hips (bone 0) are measured in the sitting pose, and the model is placed so they land at
   the seat point plus `SeatFit[kind]` (forward, up). The defaults are bench and chair (-0.04, 0.10), stool (0, 0.10) and
@@ -132,6 +143,12 @@ they wore it on the head. `TownLife.Carry` runs after the animator (`TownLifeLat
 - The load hangs from the shoulders bone, so it bobs with the walk. A bale needs a slight lean. For a cask
   the pelvis and spine share about 22 degrees of forward lean. The head lifts
   and the legs keep the walking clip.
+
+The client measures vertical wall and pier faces in the scene meshes. It chooses
+a nearby face at floor height and runs both rows of each stack parallel to it.
+The grid axis is the fallback on open ground. Each storage position and its
+porter approach must clear the height and walkability checks. Individual boxes,
+bales and barrels keep the same orientation as the row.
 
 The scene meshes still identify existing cargo by their texture names. The client
 looks for two separate, reachable strips near these props or the Docker. Inland,
@@ -397,6 +414,11 @@ space for porters. The survey confirmed a porter in each scene across the runs.
 It checks setup and reachability. It does not time every possible crossing.
 All 45 tavern maps, including Seoul Tavern Yard, loaded patrons, service and
 performers. This covers population, not every seating position or costume.
+
+The RC8 rerun covered 45 tavern scenes including Seoul Tavern Yard. All had a
+working dancer rig, including Quanzhou model 3207107. All 73 surveyed city and
+port scenes created two rows of four spaces at each of two accessible stacks.
+The bench movement integration test checks the hold and a second destination.
 
 The Athens bench check captured a seated player turning, lowering onto the seat, planting
 both feet and rising on a move command. The Athens tavern check covered eating, reading

@@ -14,6 +14,14 @@ public sealed partial class ClientSession
 
     private SeatPlace? _seat;
 
+    // Keep the first walking leg at the stand point while the sitter pushes
+    // off the bench and steps into the aisle. Replacing the mover (teleport,
+    // sitting again, etc.) makes the wait irrelevant.
+    private Mover? _risingFromBench;
+    private long _benchReadyAt;
+    private long RiseRemaining => _risingFromBench == Mover && Mover != null
+        ? Math.Max(0, _benchReadyAt - Environment.TickCount64) : 0;
+
     /// <summary>Sits down on seat &lt;paramref name="index"/&gt; of the scene: the rest of AskSit (faster HP / SP recovery), placed
     /// on the seat facing its way. Returns null, or why not.</summary>
     public string? SitOnSeat(int index)
@@ -57,5 +65,10 @@ public sealed partial class ClientSession
         SeatIndex = -1;
         if (Mover == null || AtSea) return;
         Mover = new Mover(seat.StandX, seat.StandZ, Mover.Speed, Mover.HeadingNow(), Mover.TurnRate);
+        if (seat.Kind == "bench")
+        {
+            _risingFromBench = Mover;
+            _benchReadyAt = Environment.TickCount64 + 1540;
+        }
     }
 }

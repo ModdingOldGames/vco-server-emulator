@@ -243,6 +243,35 @@ public sealed class TownLifeTests
     }
 
     [ClientInstallFact]
+    public async Task Bench_exit_holds_the_first_step_and_follows_the_latest_click()
+    {
+        const int port = 1024002;
+        const string account = "benchrise";
+        using GameClient player = await JoinAsync(account);
+        var bench = SeatBoard.Of(Context).Seats(port).First(s => s.Kind == "bench");
+        OnServer(account, s =>
+        {
+            s.EnterScene(port, new System.Numerics.Vector3(bench.StandX, 0, bench.StandZ));
+            return 0;
+        });
+        await player.PumpUntilAsync(() => player.World.SceneId == port, Wait);
+        player.Command($"TownLife Sit {bench.Index}");
+        Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => s.Resting); }, Wait));
+        player.MoveTo(18, -56);
+        Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => !s.Resting); }, Wait));
+        player.MoveTo(26, -57);
+        await Task.Delay(750);
+        var pos = OnServer(account, s => s.Mover!.Now());
+        Assert.InRange(MathF.Abs(pos.X - bench.StandX) + MathF.Abs(pos.Z - bench.StandZ), 0, .04f);
+        Assert.True(await WaitAsync(() =>
+        {
+            player.Pump();
+            var p = OnServer(account, s => s.Mover!.Now());
+            return MathF.Abs(p.X - 26) + MathF.Abs(p.Z + 57) < .6f;
+        }, Wait), "the latest destination was lost");
+    }
+
+    [ClientInstallFact]
     public async Task Bots_sit_at_the_tavern_tables_at_most_the_cap_and_talk()
     {
         var server = _fixture.Server!;
