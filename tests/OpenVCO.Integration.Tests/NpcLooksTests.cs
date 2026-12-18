@@ -47,6 +47,16 @@ public sealed class NpcLooksTests
         }
     }
 
+    [Client070InstallFact]
+    public void Aiolia_stands_on_the_landing_above_the_athens_steps()
+    {
+        // REP-01: at the guide's map point (66.4, -60.1) he stood half off the lowest step (24.99 m over a 24.6 m tread)
+        var king = _fixture.Server!.Context.Data.Npcs[29133];
+        Assert.StartsWith("Aiolia", king.Name);
+        Assert.InRange(king.Y, 25.0f, 25.2f);
+        Assert.InRange(king.X, 66.9f, 67.4f);
+    }
+
     [Fact]
     public void The_christmas_priest_wears_the_priests_robe()
     {
