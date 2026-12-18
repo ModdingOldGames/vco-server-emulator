@@ -204,13 +204,13 @@ public sealed class ShipManoeuvreTests
         }
         client.EntityMoved += Moved;
         client.MoveTo(behind!.Value.X, behind.Value.Z);
-        var started = DateTime.UtcNow;
+        var started = GameClock.UtcNow;
         Assert.True(await client.PumpUntilAsync(() => OnServer(() =>
         {
             (float px, float pz) = s.Mover!.Now();
             return s.RouteLegsLeft == 0 && MathF.Abs(px - s.Mover.DestinationX) < 0.01f && MathF.Abs(pz - s.Mover.DestinationZ) < 0.01f;
         }), TimeSpan.FromSeconds(60)), "never arrived");
-        double seconds = (DateTime.UtcNow - started).TotalSeconds;
+        double seconds = (GameClock.UtcNow - started).TotalSeconds;
         client.EntityMoved -= Moved;
         _output.WriteLine($"{seen.Count} legs in {seconds:F1} s from ({x:F1}, {z:F1}) hdg {heading / 10f:F0} to ({behind.Value.X:F1}, {behind.Value.Z:F1})");
         foreach (var leg in seen.Take(12)) _output.WriteLine($"  ({leg.X:F1}, {leg.Z:F1}) -> ({leg.DestX:F1}, {leg.DestZ:F1}) bow {leg.Orient / 10f:F0}->{leg.Heading / 10f:F0} turn {leg.Turn} speed {leg.Speed:F1}");
@@ -259,15 +259,17 @@ public sealed class ShipManoeuvreTests
             $"not on the High Seas with the Athens ring {athensRing} (scene {client.World.SceneId})");
         var start = client.World.Self.PositionAt(GameClient.Now);
 
-        var timer = System.Diagnostics.Stopwatch.StartNew();
+        // the pace is measured in game time; the voyage itself runs on a fast game clock
+        double started = GameClock.Seconds;
         client.Interact(athensRing);
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.IsMoving(GameClient.Now), Wait));
         float displaySpeed = WorldMapSpeed.ToDisplaySpeed(client.World.Self.Speed);
         Assert.InRange(displaySpeed, 11.9f, 12.5f);
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024003, TimeSpan.FromSeconds(110)),
+        Assert.True(await client.PumpUntilUnderWayAsync(() => client.World.SceneId == 1024003, TimeSpan.FromSeconds(110)),
             $"still in scene {client.World.SceneId} at {client.World.Self.PositionAt(GameClient.Now)}");
-        _output.WriteLine(FormattableString.Invariant($"Beirut spawn {start}, HUD speed {displaySpeed:F1}, Athens Offshore after {timer.Elapsed.TotalSeconds:F1} s"));
-        Assert.InRange(timer.Elapsed.TotalSeconds, 74, 94);
+        double took = GameClock.Seconds - started;
+        _output.WriteLine(FormattableString.Invariant($"Beirut spawn {start}, HUD speed {displaySpeed:F1}, Athens Offshore after {took:F1} s"));
+        Assert.InRange(took, 74, 94);
     }
 
     [Client070InstallFact]

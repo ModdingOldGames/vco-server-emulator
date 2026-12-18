@@ -161,7 +161,7 @@ public sealed class BotChatTests
         }
         finally
         {
-            ChatBoard.Clock = () => DateTime.UtcNow;
+            ChatBoard.Clock = () => GameClock.UtcNow;
             ChatBoard.Reset();
         }
     }
@@ -188,7 +188,7 @@ public sealed class BotChatTests
         }
         finally
         {
-            Acquaintances.Clock = () => DateTime.UtcNow;
+            Acquaintances.Clock = () => GameClock.UtcNow;
             Acquaintances.Reset();
         }
     }
@@ -197,7 +197,7 @@ public sealed class BotChatTests
     public void Abstract_history_becomes_first_person_stories()
     {
         var bot = new PopulationBot { Name = "Storya", TradeProfit = 5400, Kills = 120 };
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         bot.Note("sells 20 Silk in Venice: profit 840", now);
         bot.Note("hunted 12 x Crab", now);
         bot.Note("crafted Short Sword", now);
@@ -225,11 +225,11 @@ public sealed class BotChatTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             if (condition()) return true;
-            await Task.Delay(100);
+            await GameClock.Delay(100);
         }
         return condition();
     }
@@ -251,7 +251,7 @@ public sealed class BotChatTests
         var names = new[] { "Chatta", "Chattb", "Chattc" };
         var runner = new BotRunner(new BotRunnerOptions { ListPort = server.ListPort, ClientPath = TestEnvironment.ClientPath, Atlas = Atlas, Seed = 53 }, _ => new WanderBrain());
         string logFile = Path.Combine(_fixture.WorkDirectory, "chat-bots.log");
-        runner.Log += line => { lock (runner) File.AppendAllText(logFile, $"{DateTime.Now:HH:mm:ss.f} {line}{Environment.NewLine}"); };
+        runner.Log += line => { lock (runner) File.AppendAllText(logFile, $"{GameClock.Now:HH:mm:ss.f} {line}{Environment.NewLine}"); };
         _output.WriteLine("bot log: " + logFile);
         using var stop = new CancellationTokenSource();
         var loops = new List<Task>();
@@ -270,8 +270,8 @@ public sealed class BotChatTests
         using var human = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "chatasker", Password = "x" });
         var said = new ConcurrentQueue<(DateTime At, string Speaker, string Text)>();
         var actions = new ConcurrentQueue<(DateTime At, int Id, int Action)>();
-        human.ChatReceived += line => { if (line.Kind == ChatKind.Say && names.Contains(line.Speaker)) said.Enqueue((DateTime.UtcNow, line.Speaker, line.Text)); };
-        human.ActionPlayed += a => actions.Enqueue((DateTime.UtcNow, a.ObjectId, a.Action));
+        human.ChatReceived += line => { if (line.Kind == ChatKind.Say && names.Contains(line.Speaker)) said.Enqueue((GameClock.UtcNow, line.Speaker, line.Text)); };
+        human.ActionPlayed += a => actions.Enqueue((GameClock.UtcNow, a.ObjectId, a.Action));
         await human.JoinAsync("Asker");
         try
         {
@@ -287,7 +287,7 @@ public sealed class BotChatTests
                 _output.WriteLine($"{p.Name} at {Math.Sqrt(Math.Pow(p.X - human.World.Self.X, 2) + Math.Pow(p.Z - human.World.Self.Z, 2)):F1} m");
 
             // "hi": one bot answers, within 10 s
-            DateTime asked = DateTime.UtcNow;
+            DateTime asked = GameClock.UtcNow;
             human.Say("hi");
             Assert.True(await WaitAsync(() => said.Any(s => s.At >= asked), TimeSpan.FromSeconds(10)), "nobody answered hi");
             await WaitAsync(() => false, TimeSpan.FromSeconds(4));
@@ -298,7 +298,7 @@ public sealed class BotChatTests
             // "where can i buy X": the shop of this port that sells it
             int scene = human.World.SceneId;
             (string key, string name, AtlasNpc shop) = ShopItemIn(WorldAtlas.PortOf(scene));
-            asked = DateTime.UtcNow;
+            asked = GameClock.UtcNow;
             human.Say($"where can i buy {name.ToLowerInvariant()}?");
             Assert.True(await WaitAsync(() => said.Any(s => s.At >= asked), TimeSpan.FromSeconds(12)), "nobody answered the shop question");
             var answer = said.First(s => s.At >= asked);
@@ -308,13 +308,13 @@ public sealed class BotChatTests
             // a wave: a bot waves back
             int waveIndex = server.Context.Data.Actions.Resolve(Emotes070.Wave);
             int[] botIds = human.World.Players.Where(p => names.Contains(p.Name)).Select(p => p.Id).ToArray();
-            DateTime waved = DateTime.UtcNow;
+            DateTime waved = GameClock.UtcNow;
             human.DoAction(Emotes070.Wave);
             Assert.True(await WaitAsync(() => actions.Any(a => a.At >= waved && botIds.Contains(a.Id) && a.Action == waveIndex), TimeSpan.FromSeconds(8)), "nobody waved back");
 
             // flooding: 10 questions in 25 s; the bots stay within the area limit
             await WaitAsync(() => false, TimeSpan.FromSeconds(2));
-            DateTime flood = DateTime.UtcNow;
+            DateTime flood = GameClock.UtcNow;
             string[] questions = { "anyone know where to level?", "wanna pt?", "how r u", "where is venice", "what lvl r u", "nice clothes", "any quests here?",
                 "where can i buy rope?", "how much is silk", "ne1 trade?" };
             foreach (string q in questions)

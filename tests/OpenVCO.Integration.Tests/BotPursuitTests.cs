@@ -3,6 +3,7 @@ using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Personas;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
@@ -298,17 +299,17 @@ public sealed class BotPursuitTests
         {
             ListPort = server.ListPort, AccountPrefix = prefix, Seed = 5, ClientPath = TestEnvironment.ClientPath, Atlas = LazyAtlas.Value,
         }, _ => PersonaBrain.Create(persona));
-        runner.Log += line => Say($"{DateTime.Now:HH:mm:ss.f} {line}");
+        runner.Log += line => Say($"{GameClock.Now:HH:mm:ss.f} {line}");
         return runner;
     }
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             if (condition()) return true;
-            await Task.Delay(250);
+            await GameClock.Delay(250);
         }
         return condition();
     }
@@ -332,8 +333,10 @@ public sealed class BotPursuitTests
         TreasureSpot spot = book.Spots.Values.Where(s => !s.Guarded && s.Scene == 1024999 && book.Art(s.Treasure) != null).OrderBy(s => s.Id).First();
         Persona persona = Only(PersonaCatalog.Adventurer(), "Digger", "Treasure", "Appraise");
         BotRunner runner = Runner(server, "ovbotdig", persona);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(460));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(460));
         Task running = runner.RunAsync(1, stop.Token);
+        // the bot's game minutes (walks, voyages, work) on a game clock four times faster
+        using IDisposable faster = GameClock.Faster(4);
         Assert.True(await WaitAsync(() => Session(server, "Digger") is { InWorld: true }, TimeSpan.FromSeconds(40)), "the bot did not log in");
         lock (server.Context.World.Sync)
         {
@@ -355,8 +358,10 @@ public sealed class BotPursuitTests
         await using EmbeddedServer server = await StartAsync(_ => { }, population: false);
         Persona persona = Only(PersonaCatalog.Gatherer(), "Netter", "Fish");
         BotRunner runner = Runner(server, "ovbotnet", persona);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(200));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(200));
         Task running = runner.RunAsync(1, stop.Token);
+        // the bot's game minutes (walks, voyages, work) on a game clock four times faster
+        using IDisposable faster = GameClock.Faster(4);
         Assert.True(await WaitAsync(() => Session(server, "Netter") is { InWorld: true }, TimeSpan.FromSeconds(40)), "the bot did not log in");
         lock (server.Context.World.Sync)
         {

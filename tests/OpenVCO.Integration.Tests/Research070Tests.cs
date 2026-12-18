@@ -266,7 +266,7 @@ public sealed class Research070Tests
     public void D_colonies_vanish_by_the_two_48_hour_rules()
     {
         ColonyDirectory colonies = ColonyDirectory.Of(Context);
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         var late = new ColonyRecord { Guild = "r70late", Name = "Late Isle", Level = 0, FoundedAt = now - 49 * 3600, LevelledAt = now - 49 * 3600 };
         var broke = new ColonyRecord { Guild = "r70broke", Name = "Broke Isle", Level = 2, Fund = 0, FoundedAt = now - 60 * 3600, LevelledAt = now - 50 * 3600 };
         var rich = new ColonyRecord { Guild = "r70rich", Name = "Rich Isle", Level = 1, Fund = 1_000_000, FoundedAt = now - 10 * 3600, LevelledAt = now - 3 * 3600 - 60 };
@@ -328,7 +328,7 @@ public sealed class Research070Tests
             {
                 ArenaDirectory.ArenaMatch match = arenas.MatchOf(Session(a))!;
                 long fightFrom = match.FightFrom;
-                match.FightFrom = Environment.TickCount64 + 60_000;
+                match.FightFrom = GameClock.TickCount64 + 60_000;
                 Assert.False(arenas.Opponents(Session(a), Session(b)), "blows count during the preparation");
                 match.FightFrom = fightFrom;
                 arenas.Damage(Session(a), Session(b), 500);

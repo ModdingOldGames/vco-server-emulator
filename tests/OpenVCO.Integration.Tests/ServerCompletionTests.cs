@@ -203,8 +203,8 @@ public sealed class ServerCompletionTests
                 return $"scenes {sa.Scene}/{sb.Scene}, inworld {sb.InWorld}, hp {sb.Hp}, sunk {sb.SeaSunk}, atsea {sa.AtSea}/{sb.AtSea}; ";
             });
             Assert.True(OnServer(context => Session(a).MayAttackPlayer(Session(b), out string why)), "no PK between warring guilds: " + refusal);
-            DateTime deadline = DateTime.UtcNow.AddSeconds(40);
-            while (DateTime.UtcNow < deadline && !Heard(b, "attacks your ship"))
+            DateTime deadline = GameClock.UtcNow.AddSeconds(40);
+            while (GameClock.UtcNow < deadline && !Heard(b, "attacks your ship"))
             {
                 // Bring a battery to bear: sail across the enemy's bow and click his ship.
                 a.MoveTo(a.World.Self.X, a.World.Self.Z + 40f);
@@ -252,8 +252,8 @@ public sealed class ServerCompletionTests
                     if (SeaWorld.Of(context).Find(id, 1024003) is { } guard) SeaWorld.Of(context).Sink(guard);
                 return 0;
             });
-            DateTime until = DateTime.UtcNow.AddSeconds(60);
-            while (DateTime.UtcNow < until && !Heard(a, "Athens has fallen"))
+            DateTime until = GameClock.UtcNow.AddSeconds(60);
+            while (GameClock.UtcNow < until && !Heard(a, "Athens has fallen"))
             {
                 if (a.World.SceneId != 1024003) await GoAsync(a, 1024003, ship: true);
                 // The barbette and its defenders fire back: keep the besieger afloat and alongside, bring a battery to bear.
@@ -410,10 +410,13 @@ public sealed class ServerCompletionTests
             if (grid == null || CoastStop(grid, link) is not { } stop) continue;
             tried++;
             if (client.World.SceneId != link.Scene) await GoAsync(client, link.Scene, ship: true);
-            await Pump(client, 1300);
+            // game time, run fast: nothing is asked of the server meanwhile
+            using (GameClock.Faster(5)) await client.PumpForAsync(TimeSpan.FromMilliseconds(1300));
             // The once-a-second check (not a move) must not take the mark: teleport to where the ship stops and let a tick pass.
             await TeleportAsync(client, stop.X, stop.Z);
-            if (await client.PumpUntilAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(1.5)))
+            bool taken;
+            using (GameClock.Faster(5)) taken = await client.PumpUntilAsync(() => client.World.SceneId != link.Scene, GameClock.ToReal(TimeSpan.FromSeconds(1.5)));
+            if (taken)
             {
                 failures.Add($"{link.Name} ({link.Id}) in {link.Scene}: the sea exit tick took the mark without a click (now in {client.World.SceneId})");
                 await GoAsync(client, link.Scene, ship: true);
@@ -421,7 +424,7 @@ public sealed class ServerCompletionTests
             }
             // A click on the mark (its anchor ring has the link's id) sails to the approach and enters the port.
             client.Interact(link.Id);
-            if (!await client.PumpUntilAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(30)))
+            if (!await client.PumpUntilUnderWayAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(30)))
             {
                 failures.Add($"{link.Name} ({link.Id}) in {link.Scene}: the click from ({stop.X:F1}, {stop.Z:F1}), {link.DistanceTo(stop.X, stop.Z):F1} from the mark, did not enter the port");
                 continue;
@@ -440,11 +443,14 @@ public sealed class ServerCompletionTests
     private async Task<List<(float X, float Z)>> TrackAsync(GameClient client, TimeSpan limit)
     {
         var samples = new List<(float X, float Z)>();
-        DateTime end = DateTime.UtcNow + limit;
+        // game time: the ship's minute of sailing on a faster clock, sampled every 150 game ms as before
+        using var gear = ClockGear.WhileMoving(client);
+        DateTime end = GameClock.UtcNow + limit;
         int still = 0;
-        while (DateTime.UtcNow < end && still < 6)
+        while (GameClock.UtcNow < end && still < 6)
         {
-            await Pump(client, 150);
+            gear.Shift();
+            await client.PumpForAsync(TimeSpan.FromMilliseconds(150));
             lock (World.Sync)
             {
                 if (client.World.SceneId != 1000001) break;

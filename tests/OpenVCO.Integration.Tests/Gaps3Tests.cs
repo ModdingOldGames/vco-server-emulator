@@ -290,9 +290,9 @@ public sealed class Gaps3Tests
             // After the claim lapses anybody may take it; teammates share it from the start.
             Revive(crab);
             Wound(sa, crab, state, 1);
-            state.OwnedUntil = Environment.TickCount64 - 1;
+            state.OwnedUntil = GameClock.TickCount64 - 1;
             Assert.False(World.ClaimedByOther(state, sb));
-            state.OwnedUntil = Environment.TickCount64 + 20_000;
+            state.OwnedUntil = GameClock.TickCount64 + 20_000;
             var team = new Team(990, sa);
             team.Members.Add(sb);
             PropertyInfo teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;

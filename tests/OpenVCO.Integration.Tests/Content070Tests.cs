@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
@@ -603,7 +604,7 @@ public sealed class Content070Tests
             {
                 fund = colony.Fund;
                 colony.Besieger = "Raiders";
-                colony.SiegeEnds = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1;
+                colony.SiegeEnds = GameClock.UnixSeconds - 1;
                 colony.SiegeAttackerKills = 3;
                 colony.SiegeDefenderKills = 1;
                 colonies.Tick();

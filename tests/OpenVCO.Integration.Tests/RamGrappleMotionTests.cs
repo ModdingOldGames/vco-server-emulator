@@ -121,7 +121,7 @@ public sealed class RamGrappleMotionTests
             SeaNpcState ship = SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!;
             (float x, float z) = ship.Position;
             // hove to: no patrol leg while the test runs (the AI does not steer a held ship)
-            ship.HeldUntil = Environment.TickCount64 + 60_000;
+            ship.HeldUntil = GameClock.TickCount64 + 60_000;
             ship.Chords.Clear();
             ship.Mover.MoveTo(x, z);
             return (x, z);

@@ -131,7 +131,7 @@ public sealed class WorldMapPortsAndDriftersTests
         client.Interact(beacon);
         await Pump(client, 650);
         Assert.Equal(HighSeas, client.World.SceneId);
-        bool docked = await client.PumpUntilAsync(() => { seen.Add(client.World.SceneId); return client.World.SceneId == AthensPort && client.World.Self.MoveCount > 0; }, TimeSpan.FromSeconds(90));
+        bool docked = await client.PumpUntilUnderWayAsync(() => { seen.Add(client.World.SceneId); return client.World.SceneId == AthensPort && client.World.Self.MoveCount > 0; }, TimeSpan.FromSeconds(90));
         Assert.True(docked, $"the Athens beacon did not put in at Athens Port (scenes seen: {string.Join(", ", seen)})");
         Assert.DoesNotContain(AthensOffshore, seen);
         Assert.False(Session(client).AtSea);
@@ -142,7 +142,7 @@ public sealed class WorldMapPortsAndDriftersTests
         client.Interact(athens.Id);
         await Pump(client, 650);
         Assert.Equal(HighSeas, client.World.SceneId);
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensOffshore && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(90)),
+        Assert.True(await client.PumpUntilUnderWayAsync(() => client.World.SceneId == AthensOffshore && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(90)),
             "the Athens ring did not lead into Athens Offshore");
 
         // a second port: Lisbon's beacon puts in at Lisbon's dock
@@ -154,7 +154,7 @@ public sealed class WorldMapPortsAndDriftersTests
         (float lx, float lz) = WaterAround(HighSeas, lisbon.X, lisbon.Z, 40f);
         await TeleportAsync(client, lx, lz);
         client.Interact(BeaconOf(client, lisbon));
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == lisbonAshore!.TargetScene && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(90)),
+        Assert.True(await client.PumpUntilUnderWayAsync(() => client.World.SceneId == lisbonAshore!.TargetScene && client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(90)),
             $"the Lisbon beacon did not put in at {lisbonAshore!.TargetScene}");
     }
 

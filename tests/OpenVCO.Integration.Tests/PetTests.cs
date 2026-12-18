@@ -285,7 +285,7 @@ public sealed class PetTests
             Assert.Null(s.ActivePet);
             Assert.Equal(fealty - 12, pet.Fealty);
             Assert.False(s.SummonPet(pet));
-            pet.DeadUntil = DateTime.UtcNow.AddSeconds(-1).Ticks;
+            pet.DeadUntil = GameClock.UtcNow.AddSeconds(-1).Ticks;
             Assert.True(s.SummonPet(pet));
             Assert.Equal(s.PetStats(pet).MaxHp, pet.Hp);
             return 0;

@@ -2,6 +2,7 @@ using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
 using OpenVCO.Bots.Perception;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Sessions;
 using Xunit;
 using Xunit.Abstractions;
@@ -34,7 +35,7 @@ public sealed class AutoNavigateTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private async Task<GameClient> JoinAsync(string account)
@@ -54,15 +55,18 @@ public sealed class AutoNavigateTests
     }
 
     /// <summary>Pumps the client and ticks the pilot (10 Hz, as a frame loop would) until the condition holds.</summary>
-    private static async Task<bool> DriveAsync(GameClient client, Action tick, Func<bool> until, TimeSpan timeout)
+    /// <summary>Ticks every 100 ms of game time until the condition holds or the game-time timeout passes; with a gear the
+    /// game clock runs fast while the ship is under way.</summary>
+    private static async Task<bool> DriveAsync(GameClient client, Action tick, Func<bool> until, TimeSpan timeout, ClockGear? gear = null)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        long deadline = GameClock.TickCount64 + (long)timeout.TotalMilliseconds;
+        while (GameClock.TickCount64 < deadline)
         {
             client.Pump();
             tick();
             if (until()) return true;
-            await Task.Delay(100);
+            gear?.Shift();
+            await GameClock.Delay(100);
         }
         return until();
     }
@@ -81,9 +85,11 @@ public sealed class AutoNavigateTests
     {
         await GoAsync(client, 1024003, ship: true);
         nav.TravelTo(1000001);
-        Assert.True(await DriveAsync(client, () => nav.Update(), () => client.World.SceneId == 1000001, TimeSpan.FromSeconds(120)),
+        using ClockGear gear = ClockGear.WhileMoving(client);
+        Assert.True(await DriveAsync(client, () => nav.Update(), () => client.World.SceneId == 1000001, TimeSpan.FromSeconds(120), gear),
             $"did not reach the high seas from Athens offshore (scene {client.World.SceneId}, {nav.LastFailure})");
         nav.Stop();
+        gear.Dispose();
         await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
     }
 
@@ -125,8 +131,10 @@ public sealed class AutoNavigateTests
             client.SceneEntered += scene => visited.Add(scene);
             Assert.True(pilot.Start(istanbul), pilot.Reason);
             Assert.Equal(VoyageState.Sailing, pilot.State);
-            Assert.True(await DriveAsync(client, pilot.Update, () => pilot.State != VoyageState.Sailing, TimeSpan.FromSeconds(420)),
-                $"still sailing after 420 s in scene {client.World.SceneId}");
+            bool stopped;
+            using (ClockGear gear = ClockGear.WhileMoving(client))
+                stopped = await DriveAsync(client, pilot.Update, () => pilot.State != VoyageState.Sailing, TimeSpan.FromSeconds(420), gear);
+            Assert.True(stopped, $"still sailing after 420 s in scene {client.World.SceneId}");
             Assert.True(pilot.State == VoyageState.Arrived, $"{pilot.State} {pilot.StopKind}: {pilot.Reason} (scene {client.World.SceneId})");
             Assert.Equal(1026002, client.World.SceneId);
             Assert.False(see.AtSea);

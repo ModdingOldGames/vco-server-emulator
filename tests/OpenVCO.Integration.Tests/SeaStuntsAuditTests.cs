@@ -197,7 +197,8 @@ public sealed class SeaStuntsAuditTests
         });
         Assert.True(await client.PumpUntilAsync(() => OnServer(() => !s.HasBuff(SeaAccident.Ignite) && !s.HasBuff(SeaAccident.Leak)), TimeSpan.FromSeconds(6)),
             "Emergency Solution left the accidents");
-        Assert.True(Heard(log, "accident(s) on your ship dealt with"));
+        // the notice is a packet of its own: it can reach the client a pump after the buffs are gone on the server (rc8 flake)
+        Assert.True(await client.PumpUntilAsync(() => Heard(log, "accident(s) on your ship dealt with"), TimeSpan.FromSeconds(2)));
         OnServer(() =>
         {
             Assert.Equal(100, s.ReservedVolleyPercent);

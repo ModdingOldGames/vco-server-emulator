@@ -177,8 +177,8 @@ public sealed class HeadlessClientTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             if (condition()) return true;
             await Task.Delay(50);

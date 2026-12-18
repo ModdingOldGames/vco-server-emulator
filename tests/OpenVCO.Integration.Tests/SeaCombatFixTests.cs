@@ -113,7 +113,7 @@ public sealed class SeaCombatFixTests
     {
         using GameClient client = await JoinAsync("crewheal");
         ClientSession session = Session(client);
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         int period = Sea.Data.Rules.CrewRecoverySeconds;
         (int healthy, int wounded) = OnServer(() =>
         {
@@ -202,8 +202,8 @@ public sealed class SeaCombatFixTests
                 pirate.Definition.Ai = "Hunter";
                 pirate.Definition.FleePercent = 0;
                 pirate.Target = session;
-                pirate.FightingSince = Environment.TickCount64 - 120_000;
-                pirate.AggroUntil = Environment.TickCount64 + 120_000;
+                pirate.FightingSince = GameClock.TickCount64 - 120_000;
+                pirate.AggroUntil = GameClock.TickCount64 + 120_000;
                 pirate.Mode = SeaNpcMode.Chase;
                 return 0;
             });
@@ -236,8 +236,8 @@ public sealed class SeaCombatFixTests
                 pirate.Definition.Ai = "Hunter";
                 pirate.Definition.FleePercent = 0;
                 pirate.Target = session;
-                pirate.FightingSince = Environment.TickCount64 - 120_000;
-                pirate.AggroUntil = Environment.TickCount64 + 120_000;
+                pirate.FightingSince = GameClock.TickCount64 - 120_000;
+                pirate.AggroUntil = GameClock.TickCount64 + 120_000;
                 pirate.Mode = SeaNpcMode.Chase;
                 return 0;
             });
@@ -272,11 +272,11 @@ public sealed class SeaCombatFixTests
             });
             Assert.True(sunk, "the ship did not sink");
             Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("Dead") == 1, Wait), "own object not Dead (no Teleport Back)");
-            var started = DateTime.UtcNow;
+            var started = GameClock.UtcNow;
             client.Command("GoHome");
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), TimeSpan.FromSeconds(3)), "GoHome did not bring the captain back");
-            Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(3.5), "the respawn waited for the 4 s timer");
-            _output.WriteLine($"back after {(DateTime.UtcNow - started).TotalMilliseconds:0} ms");
+            Assert.True(GameClock.UtcNow - started < TimeSpan.FromSeconds(3.5), "the respawn waited for the 4 s timer");
+            _output.WriteLine($"back after {(GameClock.UtcNow - started).TotalMilliseconds:0} ms");
             Assert.False(OnServer(() => session.SeaSunk));
             Assert.Equal(home, OnServer(() => session.Scene));
             Assert.True(OnServer(() => session.Character.Sailors) >= 1, "came back without a healthy sailor");

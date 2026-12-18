@@ -77,7 +77,7 @@ public sealed class BotSocialTests
         }
         finally
         {
-            SocialBoard.Clock = () => DateTime.UtcNow;
+            SocialBoard.Clock = () => GameClock.UtcNow;
             SocialBoard.Reset();
         }
     }
@@ -124,11 +124,11 @@ public sealed class BotSocialTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             if (condition()) return true;
-            await Task.Delay(200);
+            await GameClock.Delay(200);
         }
         return condition();
     }
@@ -153,7 +153,7 @@ public sealed class BotSocialTests
         var modes = new[] { LoiterBehaviour.Mode.Sit, LoiterBehaviour.Mode.Sit, LoiterBehaviour.Mode.Chat, LoiterBehaviour.Mode.Chat };
         var runner = new BotRunner(new BotRunnerOptions { ListPort = server.ListPort, ClientPath = TestEnvironment.ClientPath, Atlas = Atlas, Seed = 41 }, _ => new WanderBrain());
         string logFile = Path.Combine(_fixture.WorkDirectory, "social-bots.log");
-        runner.Log += line => { lock (runner) File.AppendAllText(logFile, $"{DateTime.Now:HH:mm:ss.f} {line}{Environment.NewLine}"); };
+        runner.Log += line => { lock (runner) File.AppendAllText(logFile, $"{GameClock.Now:HH:mm:ss.f} {line}{Environment.NewLine}"); };
         _output.WriteLine("bot log: " + logFile);
         using var stop = new CancellationTokenSource();
         var brains = new List<PersonaBrain>();
@@ -165,7 +165,7 @@ public sealed class BotSocialTests
         await watcher.JoinAsync("Watcher");
         await watcher.PumpUntilAsync(() => watcher.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10));
         var seen = new ConcurrentQueue<(DateTime At, int Id, int Action)>();
-        watcher.ActionPlayed += a => seen.Enqueue((DateTime.UtcNow, a.ObjectId, a.Action));
+        watcher.ActionPlayed += a => seen.Enqueue((GameClock.UtcNow, a.ObjectId, a.Action));
         // stand off to the side so the bots' arrival is not "walking up"
         (float wx, float wz) = (watcher.World.Self.X, watcher.World.Self.Z);
         NavGrid? grid = NavGridCache.Get(TestEnvironment.ClientPath, watcher.World.SceneId);
@@ -236,7 +236,7 @@ public sealed class BotSocialTests
             // the watcher walks up to the talkers: one of them greets it (wave, bow or nod)
             var greeting = Emotes070.Greeting.Select(e => server.Context.Data.Actions.Resolve(e)).ToHashSet();
             int before = seen.Count(s => talkerIds.Contains(s.Id) && greeting.Contains(s.Action));
-            DateTime walkUp = DateTime.UtcNow;
+            DateTime walkUp = GameClock.UtcNow;
             (float tx, float tz) = talk[0];
             watcher.MoveTo(tx + 3.5f, tz);
             Assert.True(await WaitAsync(() => seen.Count(s => talkerIds.Contains(s.Id) && greeting.Contains(s.Action) && s.At >= walkUp) > 0, TimeSpan.FromSeconds(20)),

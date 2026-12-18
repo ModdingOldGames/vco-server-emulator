@@ -77,8 +77,8 @@ public sealed class TownLifeTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
     {
-        DateTime end = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < end)
+        DateTime end = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < end)
         {
             if (condition()) return true;
             await Task.Delay(200);
@@ -89,7 +89,7 @@ public sealed class TownLifeTests
     [Fact]
     public void Bot_histories_become_hearsay_home_port_first()
     {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         var local = new PopulationBot { Name = "Aldo", HomePort = "Athens" };
         local.Note("sells 20 Silk in Venice: profit 840", now);
         var stranger = new PopulationBot { Name = "Bruno", HomePort = "Lisbon" };
@@ -319,7 +319,7 @@ public sealed class TownLifeTests
         {
             stop.Cancel();
             try { await Task.WhenAll(loops); } catch (OperationCanceledException) { }
-            TavernBehaviour.Clock = () => DateTime.Now;
+            TavernBehaviour.Clock = () => GameClock.Now;
             TavernBoard.Reset();
         }
     }

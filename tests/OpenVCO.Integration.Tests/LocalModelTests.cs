@@ -244,8 +244,8 @@ public sealed class LocalModelTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             if (condition()) return true;
             await Task.Delay(100);
@@ -276,7 +276,7 @@ public sealed class LocalModelTests
 
         using var human = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "modelasker", Password = "x" });
         var said = new ConcurrentQueue<(DateTime At, string Text)>();
-        human.ChatReceived += line => { if (line.Kind == ChatKind.Say && line.Speaker == "Modela") said.Enqueue((DateTime.UtcNow, line.Text)); };
+        human.ChatReceived += line => { if (line.Kind == ChatKind.Say && line.Speaker == "Modela") said.Enqueue((GameClock.UtcNow, line.Text)); };
         await human.JoinAsync("ModelAsker");
         try
         {
@@ -290,7 +290,7 @@ public sealed class LocalModelTests
             async Task<string?> AskAsync(string text)
             {
                 await WaitAsync(() => false, TimeSpan.FromSeconds(5)); // the bot's own line gap
-                DateTime asked = DateTime.UtcNow;
+                DateTime asked = GameClock.UtcNow;
                 human.Say(text);
                 await WaitAsync(() => said.Any(s => s.At >= asked), TimeSpan.FromSeconds(12));
                 await WaitAsync(() => false, TimeSpan.FromSeconds(1));
@@ -394,7 +394,7 @@ public sealed class LocalModelTests
             Acquaintances.Remember("NotAPopulationBot", "Ike", "", "", 1, false);
             // an old one: pruned at save
             Func<DateTime> clock = Acquaintances.Clock;
-            Acquaintances.Clock = () => DateTime.UtcNow.AddDays(-10);
+            Acquaintances.Clock = () => GameClock.UtcNow.AddDays(-10);
             Acquaintances.Remember(botName, "Old", "", "", 1, false);
             Acquaintances.Clock = clock;
             population.Save();

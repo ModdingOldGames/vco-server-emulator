@@ -2,6 +2,7 @@ using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
 using OpenVCO.Bots.Perception;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -36,7 +37,7 @@ public sealed class FindNpcTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private async Task<GameClient> JoinAsync(string account)
@@ -57,8 +58,8 @@ public sealed class FindNpcTests
 
     private static async Task<bool> DriveAsync(GameClient client, Action tick, Func<bool> until, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             client.Pump();
             tick();

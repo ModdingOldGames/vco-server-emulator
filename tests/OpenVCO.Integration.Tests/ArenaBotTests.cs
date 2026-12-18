@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
@@ -76,8 +77,8 @@ public sealed class ArenaBotTests
         if (Environment.GetEnvironmentVariable("VCO_POP_LOG") == "1") { Log.ConsoleLevel = LogLevel.Error; Log.Open(Path.Combine(work, "emulator.log")); settings.PlayerBots.Verbose = true; }
         EmbeddedServer server = await EmbeddedServer.StartAsync(settings, default, new EmbeddedServerOptions { ConfigureLogging = false });
         BotPopulation population = server.Population!;
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (population.Host == null && DateTime.UtcNow < deadline) await Task.Delay(100);
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        while (population.Host == null && GameClock.UtcNow < deadline) await Task.Delay(100);
         Assert.NotNull(population.Host);
         lock (server.Context.World.Sync)
             foreach (PopulationBot other in population.Bots) { other.Online = false; other.SessionEnd = 0; other.NextPresenceCheck = population.Now + 86400; }
@@ -86,12 +87,12 @@ public sealed class ArenaBotTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout, params GameClient[] pump)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             foreach (GameClient client in pump) client.Pump();
             if (condition()) return true;
-            await Task.Delay(100);
+            await GameClock.Delay(100);
         }
         foreach (GameClient client in pump) client.Pump();
         return condition();
@@ -210,7 +211,7 @@ public sealed class ArenaBotTests
         ArenaDirectory.ArenaMatch match = await MatchAsync(run, "Gladius", client, TimeSpan.FromSeconds(120));
         string bot = run.Locked(() => match.OtherSide(run.Session("Gladius"))![0].Name);
         // the preparation: nobody lands a blow before FightFrom (the bot stands and tops up instead of attacking)
-        Assert.True(await WaitAsync(() => run.Locked(() => Environment.TickCount64 >= match.FightFrom), TimeSpan.FromSeconds(10), client));
+        Assert.True(await WaitAsync(() => run.Locked(() => GameClock.TickCount64 >= match.FightFrom), TimeSpan.FromSeconds(10), client));
         Assert.Equal(0, run.Locked(() => match.DamageA + match.DamageB));
         // a weakened player: the bot should finish him
         run.Locked(() => { ClientSession me = run.Session("Gladius"); me.SetHp(Math.Max(1, me.MaxHp / 4)); return 0; });
@@ -320,7 +321,7 @@ public sealed class ArenaBotTests
             client.Say("/cmd Arena cup land");
             Assert.True(await WaitAsync(() => Heard(heard, "is entered for the land arena cup"), TimeSpan.FromSeconds(10), client), "not entered");
             ArenaCup cup = run.Locked(() => run.Arenas.OpenCup(0)!);
-            run.Locked(() => cup.StartsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3);
+            run.Locked(() => cup.StartsAt = GameClock.UnixSeconds + 3);
             Assert.True(await WaitAsync(() => run.Locked(() => cup.Entrants.Count >= 4), TimeSpan.FromSeconds(150), client), "the cup was not filled");
             List<string> bots = PvpBots(run);
             Say($"entrants: {string.Join(", ", run.Locked(() => cup.Entrants.Select(e => e.Label).ToList()))}");
@@ -351,7 +352,7 @@ public sealed class ArenaBotTests
         client.Say("/cmd Arena cup team land");
         Assert.True(await WaitAsync(() => Heard(heard, "is entered for the team land arena cup"), TimeSpan.FromSeconds(150), client), "the team was not entered");
         ArenaCup cup = run.Locked(() => run.Arenas.OpenCup(2)!);
-        run.Locked(() => cup.StartsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3);
+        run.Locked(() => cup.StartsAt = GameClock.UnixSeconds + 3);
         Assert.True(await WaitAsync(() => run.Locked(() => cup.Entrants.Count >= 4), TimeSpan.FromSeconds(150), client), "the team cup was not filled");
         List<string> bots = PvpBots(run);
         Say($"entrants: {string.Join(", ", run.Locked(() => cup.Entrants.Select(e => e.Label).ToList()))}");
@@ -392,9 +393,9 @@ public sealed class ArenaBotTests
         long nextSnapshot = 0;
         Assert.True(await WaitAsync(() => run.Locked(() =>
             {
-                if (Environment.TickCount64 >= nextSnapshot)
+                if (GameClock.TickCount64 >= nextSnapshot)
                 {
-                    nextSnapshot = Environment.TickCount64 + 15000;
+                    nextSnapshot = GameClock.TickCount64 + 15000;
                     Say(string.Join("; ", run.Context.World.Sessions.Where(s => run.Arenas.InRoman(s)).Select(s =>
                     {
                         ClientSession? t = s.AutoAttackPlayer;

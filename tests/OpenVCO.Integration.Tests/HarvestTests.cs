@@ -39,7 +39,7 @@ public sealed class HarvestTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private T OnServer<T>(string name, Func<ClientSession, T> action)
@@ -84,18 +84,22 @@ public sealed class HarvestTests
 
             pilot.Profile.Harvest.FreeSlots = Math.Max(1, (client.World.View(ViewId.BagArticle)?.Capacity ?? 18) - client.World.View(ViewId.BagArticle)!.Items.Count - 2);
             Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
-            DateTime deadline = DateTime.UtcNow.AddSeconds(420);
+            DateTime deadline = GameClock.UtcNow.AddSeconds(420);
             bool done = false;
-            while (DateTime.UtcNow < deadline)
+            // walks and gathering on a fast game clock
+            using ClockGear gear = ClockGear.WhileMoving(client, also: () => OnServer(name, s => s.Gathering));
+            while (GameClock.UtcNow < deadline)
             {
+                gear.Shift();
                 client.Pump();
                 pilot.Tick();
                 if (client.World.Self.Int("SP") < 10) client.Say("/heal");
                 done = OnServer(name, s => s.Character.Warehouse.Values.Any(i => i.Name == ImpureMineral) && s.Character.Warehouse.Values.All(i => i.Name != InferiorPickaxe));
                 if (done && pilot.Harvest.Gathered > 0 && client.World.SceneId == node.Scene) break;
                 if (pilot.Mode != AutopilotMode.Harvest) break;
-                await Task.Delay(100);
+                await GameClock.Delay(100);
             }
+            gear.Dispose();
             Say($"harvest: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}, stored {pilot.Harvest.Stored}");
             Assert.Equal(AutopilotMode.Harvest, pilot.Mode);
             Assert.True(done, "the ore was not stored or the spare pickaxe not taken");
@@ -139,16 +143,20 @@ public sealed class HarvestTests
         Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
         var fish = node.Yields.Select(y => y.Item).ToHashSet();
         bool stored = false, outAgain = false;
-        DateTime deadline = DateTime.UtcNow.AddSeconds(600);
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow.AddSeconds(600);
+        // sailing and fishing on a fast game clock
+        using ClockGear gear = ClockGear.WhileMoving(client, also: () => OnServer(name, s => s.Gathering || s.FishingNetOut));
+        while (GameClock.UtcNow < deadline)
         {
+            gear.Shift();
             client.Pump();
             pilot.Tick();
             if (!stored) stored = OnServer(name, s => s.Character.Warehouse.Values.Any(i => fish.Contains(i.Name)));
             else if (client.World.SceneId == node.Scene) { outAgain = true; break; }
             if (pilot.Mode != AutopilotMode.Harvest) break;
-            await Task.Delay(100);
+            await GameClock.Delay(100);
         }
+        gear.Dispose();
         Say($"harvest: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}, stored {pilot.Harvest.Stored}");
         Assert.Equal(AutopilotMode.Harvest, pilot.Mode);
         Assert.True(stored, "no fish in the warehouse");
@@ -333,18 +341,21 @@ public sealed class HarvestTests
         var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 7);
         Assert.True(await client.PumpUntilAsync(() => pilot.Context.See.SkillLevel("SKILL_LUMBER") > 0, Wait), "Timber felling not seen");
         Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(150);
+        DateTime deadline = GameClock.UtcNow.AddSeconds(150);
         int felled = 0;
-        while (DateTime.UtcNow < deadline)
+        using ClockGear gear = ClockGear.WhileMoving(client, also: () => OnServer(name, s => s.Gathering));
+        while (GameClock.UtcNow < deadline)
         {
+            gear.Shift();
             client.Pump();
             pilot.Tick();
             if (client.World.Self.Int("SP") < 10) client.Say("/heal");
             felled = OnServer(name, s => s.Bags[ViewId.BagArticle].Values.Where(i => wood.Contains(i.Name)).Sum(i => i.Amount));
             if (felled >= 2) break;
             if (pilot.Mode != AutopilotMode.Harvest) break;
-            await Task.Delay(100);
+            await GameClock.Delay(100);
         }
+        gear.Dispose();
         Say($"harvest: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}; felled {felled}");
         Assert.Equal(AutopilotMode.Harvest, pilot.Mode);
         Assert.True(felled >= 2, "no wood felled: " + pilot.Status);

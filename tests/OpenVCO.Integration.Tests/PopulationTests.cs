@@ -57,8 +57,8 @@ public sealed class PopulationTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout, GameClient? pump = null)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             pump?.Pump();
             if (condition()) return true;
@@ -826,17 +826,17 @@ public sealed class PopulationTests
         for (int i = 0; i < 3; i++) players.Add(await JoinAsync(server, "soakplayer" + i, "Soaker" + (char)('A' + i)));
         players[1].Say("/go 1024001");
         int[] scenes = [server.Settings.World.StartScene, 1024001, server.Settings.World.StartScene];
-        DateTime end = DateTime.UtcNow.AddMinutes(minutes);
-        DateTime nextPin = DateTime.MinValue, nextReport = DateTime.UtcNow.AddMinutes(1);
+        DateTime end = GameClock.UtcNow.AddMinutes(minutes);
+        DateTime nextPin = DateTime.MinValue, nextReport = GameClock.UtcNow.AddMinutes(1);
         int maxFull = 0, errors = 0;
         var random = new Random(5);
-        while (DateTime.UtcNow < end)
+        while (GameClock.UtcNow < end)
         {
             foreach (GameClient player in players) player.Pump();
-            if (DateTime.UtcNow >= nextPin)
+            if (GameClock.UtcNow >= nextPin)
             {
                 // Keep about ten bots around the players (others come and go on their own).
-                nextPin = DateTime.UtcNow.AddMinutes(4);
+                nextPin = GameClock.UtcNow.AddMinutes(4);
                 List<PopulationBot> idle = Locked(server, () => population.Bots.Where(b => b.Tier == BotTier.Abstract).OrderBy(_ => random.Next()).Take(10).ToList());
                 for (int i = 0; i < idle.Count; i++)
                 {
@@ -847,10 +847,10 @@ public sealed class PopulationTests
             }
             int full = Locked(server, () => population.Bots.Count(b => b.Tier == BotTier.Full));
             maxFull = Math.Max(maxFull, full);
-            if (DateTime.UtcNow >= nextReport)
+            if (GameClock.UtcNow >= nextReport)
             {
-                nextReport = DateTime.UtcNow.AddMinutes(1);
-                Say($"{DateTime.Now:HH:mm:ss} full {full}, online {population.OnlineCount}, sessions {server.OnlineCount}; {population.Health.Describe()}");
+                nextReport = GameClock.UtcNow.AddMinutes(1);
+                Say($"{GameClock.Now:HH:mm:ss} full {full}, online {population.OnlineCount}, sessions {server.OnlineCount}; {population.Health.Describe()}");
             }
             await Task.Delay(100);
         }

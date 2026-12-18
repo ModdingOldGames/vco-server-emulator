@@ -105,8 +105,8 @@ public sealed class DiscoveryFlowTests
         hunter.Say("/exp SKILL_HAND 3000000");
         // Istanbul Suburb: the Bellwether herd (research region "Athens / Beirut / Istanbul / Alexandria Suburbs")
         await GoAsync(hunter, 1026999);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(90);
-        while (DateTime.UtcNow < deadline && !Scripted(hunter, "Found finding_animal 1"))
+        DateTime deadline = GameClock.UtcNow.AddSeconds(90);
+        while (GameClock.UtcNow < deadline && !Scripted(hunter, "Found finding_animal 1"))
         {
             Entity? sheep = hunter.World.Monsters.Where(m => m.Name == "Bellwether" && m.Int("Dead") == 0).OrderBy(m => m.Id).FirstOrDefault();
             if (sheep == null)
@@ -156,8 +156,8 @@ public sealed class DiscoveryFlowTests
         await GoAsync(explorer, spot.Scene, ship: true);
         await TeleportAsync(explorer, spot.X, spot.Z);
         Assert.False(Logged(explorer, spot.Key));
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (DateTime.UtcNow < deadline && !Scripted(explorer, found))
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        while (GameClock.UtcNow < deadline && !Scripted(explorer, found))
         {
             explorer.Command("Explore 20");
             await explorer.PumpUntilAsync(() => Scripted(explorer, found), TimeSpan.FromMilliseconds(6500));
@@ -290,8 +290,8 @@ public sealed class DiscoveryFlowTests
         var pascal = identifiers.Single(n => n.Name == "Pascal" && n.Scene == 1024001);
         await GoAsync(player, temple.Scene, ship: true);
         await TeleportAsync(player, -229.01f, -264.43f);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(65);
-        while (!Logged(player, temple.Key) && DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow.AddSeconds(65);
+        while (!Logged(player, temple.Key) && GameClock.UtcNow < deadline)
         {
             player.Command("Explore 10");
             await player.PumpUntilAsync(() => Logged(player, temple.Key), TimeSpan.FromSeconds(7));

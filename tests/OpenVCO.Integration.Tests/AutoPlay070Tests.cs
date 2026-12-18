@@ -36,7 +36,7 @@ public sealed class AutoPlay070Tests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private async Task<GameClient> JoinAsync(string account)
@@ -54,8 +54,8 @@ public sealed class AutoPlay070Tests
 
     private static async Task<bool> DriveAsync(GameClient client, PlayerAutopilot pilot, Func<bool> until, TimeSpan timeout, Action? each = null)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             client.Pump();
             pilot.Tick();
@@ -188,9 +188,9 @@ public sealed class AutoPlay070Tests
         other.Items.Add(strong);
         other.CooldownSeconds = 2;
         before = pilot.Supplies.Used;
-        DateTime start = DateTime.UtcNow;
+        DateTime start = GameClock.UtcNow;
         Assert.True(await DriveAsync(client, pilot, () => pilot.Supplies.Used >= before + 2, TimeSpan.FromSeconds(10)), "Other was not used on its interval");
-        Assert.True(DateTime.UtcNow - start >= TimeSpan.FromSeconds(1.5), "Other did not wait for its interval");
+        Assert.True(GameClock.UtcNow - start >= TimeSpan.FromSeconds(1.5), "Other did not wait for its interval");
         Assert.Contains("Other", pilot.Supplies.LastUsed);
 
         // the master switch off: nothing more

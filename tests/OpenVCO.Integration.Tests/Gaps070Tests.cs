@@ -282,7 +282,7 @@ public sealed class Gaps070Tests
             (long before, int reputation) = OnServer(client, s => ((long)s.Money, s.Character.Reputation));
             string reward = OnServer(client, s =>
             {
-                foreach (EventMonster elk in christmas.Monsters) s.Character.EventProgress[$"kill:christmas:{elk.Key}"] = DateTime.Now.ToString("yyyy");
+                foreach (EventMonster elk in christmas.Monsters) s.Character.EventProgress[$"kill:christmas:{elk.Key}"] = GameClock.Now.ToString("yyyy");
                 return s.TurnIn(christmas, turnIn);
             });
             Assert.Contains("10000000 silver", reward);
@@ -314,7 +314,7 @@ public sealed class Gaps070Tests
 
             // Out of season nothing shows; the calendar decides again after "clear".
             lock (World.Sync) events.Calendar();
-            Assert.Equal(DateTime.Now.Month == 12, events.Active("christmas"));
+            Assert.Equal(GameClock.Now.Month == 12, events.Active("christmas"));
         }
         finally
         {
@@ -339,11 +339,11 @@ public sealed class Gaps070Tests
             // Between the storm's radius (12 m) and the boss's reach (14 m): still its target, out of the storm; no blows for a minute.
             s.TeleportTo(state.X + rule.AoeRadius + 1, state.Z);
             state.Target = s;
-            state.NextAttackAt = Environment.TickCount64 + 60_000;
+            state.NextAttackAt = GameClock.TickCount64 + 60_000;
             // Held in place: since 4aad9fc a monster closes to melee contact before it swings, which walked the boss into
             // storm range of its target before the warning (the storm is centred where the boss stands then).
-            state.HeldUntil = Environment.TickCount64 + 60_000;
-            state.NextAoeAt = Environment.TickCount64;
+            state.HeldUntil = GameClock.TickCount64 + 60_000;
+            state.NextAoeAt = GameClock.TickCount64;
             state.AoeCastAt = 0;
             return s.Hp;
         });
@@ -358,11 +358,11 @@ public sealed class Gaps070Tests
             MonsterState state = World.Monster(mage, copy);
             state.AoeUntil = 0;
             state.Target = s;
-            state.NextAttackAt = Environment.TickCount64 + 60_000;
-            state.NextAoeAt = Environment.TickCount64;
+            state.NextAttackAt = GameClock.TickCount64 + 60_000;
+            state.NextAoeAt = GameClock.TickCount64;
         });
         Assert.True(await HearAsync(client, "gathers power"), "no second warning");
-        OnServer(client, s => { World.Monster(mage, copy).StunnedUntil = Environment.TickCount64 + 5000; });
+        OnServer(client, s => { World.Monster(mage, copy).StunnedUntil = GameClock.TickCount64 + 5000; });
         Assert.True(await HearAsync(client, "storm breaks up"), "stun did not interrupt");
 
         // Sleep: Immune resists it, damage wakes the sleeper.

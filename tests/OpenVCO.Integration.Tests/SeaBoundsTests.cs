@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using OpenVCO.Formats.Navigation;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
@@ -67,9 +68,9 @@ public sealed class SeaBoundsTests
     private async Task<List<(float X, float Z)>> TrackAsync(GameClient client, Func<(float X, float Z, bool Busy)> where, TimeSpan limit)
     {
         var samples = new List<(float X, float Z)>();
-        DateTime end = DateTime.UtcNow + limit;
+        DateTime end = GameClock.UtcNow + limit;
         int still = 0;
-        while (DateTime.UtcNow < end && still < 6)
+        while (GameClock.UtcNow < end && still < 6)
         {
             await Pump(client, 150);
             lock (World.Sync)
@@ -281,14 +282,14 @@ public sealed class SeaBoundsTests
             ClientSession me = Session(client);
             pirate.Target = me;
             pirate.Mode = SeaNpcMode.Chase;
-            pirate.AggroUntil = Environment.TickCount64 + 120_000;
-            pirate.NextShotAt = Environment.TickCount64 + 120_000; // sail, do not shoot: this test is about the course
+            pirate.AggroUntil = GameClock.TickCount64 + 120_000;
+            pirate.NextShotAt = GameClock.TickCount64 + 120_000; // sail, do not shoot: this test is about the course
         }
         try
         {
             var track = new List<(float X, float Z)>();
-            DateTime end = DateTime.UtcNow + TimeSpan.FromSeconds(25);
-            while (DateTime.UtcNow < end)
+            DateTime end = GameClock.UtcNow + TimeSpan.FromSeconds(25);
+            while (GameClock.UtcNow < end)
             {
                 await Pump(client, 200);
                 lock (World.Sync) track.Add(pirate.Position);

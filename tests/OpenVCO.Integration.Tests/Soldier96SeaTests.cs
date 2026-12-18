@@ -188,7 +188,7 @@ public sealed class Soldier96SeaTests
         OnServer(_ =>
         {
             ClientSession s = Session("S96music");
-            attacked.SetValue(s, Environment.TickCount64);
+            attacked.SetValue(s, GameClock.TickCount64);
             s.TickBattleMusic();
             return 0;
         });

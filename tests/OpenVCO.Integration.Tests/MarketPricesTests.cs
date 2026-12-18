@@ -200,7 +200,7 @@ public sealed class MarketPricesTests
         Func<long> clock = ledger.Clock;
         IMarketParticipants? participants = ledger.Participants;
         var stub = new StubParticipants();
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         var lots = new List<AuctionLot>();
         try
         {
