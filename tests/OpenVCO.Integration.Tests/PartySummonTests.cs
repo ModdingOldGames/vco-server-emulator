@@ -54,8 +54,8 @@ public sealed partial class PartySummonTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout, GameClient? pump = null)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             pump?.Pump();
             if (condition()) return true;
@@ -132,7 +132,7 @@ public sealed partial class PartySummonTests
         Pin(server, bot, 1024001, city.X + 2, city.Z + 2);
         using GameClient player = await JoinAsync(server, "summoner", "Summoner");
         var team = new List<(DateTime At, string Text)>();
-        player.ChatReceived += line => { if (line.Kind == ChatKind.Channel && line.Channel == (int)ChatChannel.Team && line.Speaker == bot.Name) lock (team) team.Add((DateTime.UtcNow, line.Text)); };
+        player.ChatReceived += line => { if (line.Kind == ChatKind.Channel && line.Channel == (int)ChatChannel.Team && line.Speaker == bot.Name) lock (team) team.Add((GameClock.UtcNow, line.Text)); };
         int home = player.World.SceneId;
         Assert.NotEqual(1024001, home);
 
@@ -143,7 +143,7 @@ public sealed partial class PartySummonTests
         Say($"{bot.Name} joined in scene {Locked(server, () => server.Context.World.FindPlayer(bot.Name)?.Scene)}");
 
         // "all summon": placed next to the leader
-        DateTime asked = DateTime.UtcNow;
+        DateTime asked = GameClock.UtcNow;
         player.SayOn(ChatChannel.Team, "all summon");
         Assert.True(await WaitAsync(() => Apart(server, bot.Name, "Summoner") <= 5, TimeSpan.FromSeconds(10), player), $"{bot.Name} was not summoned (apart {Apart(server, bot.Name, "Summoner"):F1})");
         Assert.True(await WaitAsync(() => { lock (team) return team.Any(t => t.At >= asked); }, TimeSpan.FromSeconds(5), player), "no answer in team chat");
@@ -151,7 +151,7 @@ public sealed partial class PartySummonTests
         Assert.Equal(1, population.Host!.Handle(bot.Name)?.Stats?.Summoned);
 
         // asked again when close: an answer, no teleport
-        asked = DateTime.UtcNow;
+        asked = GameClock.UtcNow;
         player.SayOn(ChatChannel.Team, bot.Name + " summon");
         Assert.True(await WaitAsync(() => { lock (team) return team.Any(t => t.At >= asked); }, TimeSpan.FromSeconds(5), player), "no answer when close");
         lock (team) Say("close: " + team.Last().Text);
@@ -188,7 +188,7 @@ public sealed partial class PartySummonTests
         // the leader leaves at once and summons: the bot finishes the fight first, then comes
         player.Say("/go " + home);
         Assert.True(await WaitAsync(() => player.World.SceneId == home, TimeSpan.FromSeconds(15), player));
-        asked = DateTime.UtcNow;
+        asked = GameClock.UtcNow;
         player.SayOn(ChatChannel.Team, "all summon");
         Assert.True(await WaitAsync(() => { lock (team) return team.Any(t => t.At >= asked); }, TimeSpan.FromSeconds(6), player), "no answer to the summon in a fight");
         string first;

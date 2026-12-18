@@ -35,7 +35,7 @@ public sealed class AutopilotTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private async Task<GameClient> JoinAsync(string account)
@@ -58,18 +58,24 @@ public sealed class AutopilotTests
 
     private PlayerAutopilot Autopilot(GameClient client) => new(client, Atlas, TestEnvironment.ClientPath, line => Say(line), seed: 7);
 
-    private static async Task<bool> DriveAsync(GameClient client, PlayerAutopilot pilot, Func<bool> until, TimeSpan timeout)
+    /// <summary>Ticks the autopilot every 100 ms of game time until the condition holds or the game-time timeout passes (a
+    /// test that speeds up the GameClock drives it as many times faster in real time).</summary>
+    private static async Task<bool> DriveAsync(GameClient client, PlayerAutopilot pilot, Func<bool> until, TimeSpan timeout, ClockGear? gear = null)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        long deadline = GameClock.TickCount64 + (long)timeout.TotalMilliseconds;
+        while (GameClock.TickCount64 < deadline)
         {
             client.Pump();
             pilot.Tick();
             if (until()) return true;
-            await Task.Delay(100);
+            gear?.Shift();
+            await GameClock.Delay(100);
         }
         return until();
     }
+
+    /// <summary>A fast clock while the autopilot's character or ship is under way.</summary>
+    private static ClockGear Cruise(PlayerAutopilot pilot, double fast = 20) => new(fast, () => pilot.Context.See.IsMoving);
 
     [Fact]
     public void Settings_round_trip_through_json()
@@ -341,8 +347,10 @@ public sealed class AutopilotTests
         } });
         route.Stops.Add(new RouteStop { Port = WorldAtlas.PortOf(market.Scene), Name = "market", Orders = { new RouteOrder { Kind = OrderKind.BuyForQuest, QuestId = q.Id, Amount = 10 } } });
         Assert.True(pilot.StartRoute(route), pilot.LastEnd);
-        // four world-map legs of 5-8 min each since the high-seas pace of d71d216 (about 35 min for both rounds)
-        bool done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(3000));
+        // four world-map legs of 5-8 min each since the high-seas pace of d71d216 (about 35 min of game time for both rounds),
+        // sailed on a game clock running 20 times faster
+        bool done;
+        using (ClockGear gear = Cruise(pilot)) done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(3000), gear);
         foreach (string line in pilot.Route.Journal) Say("journal: " + line);
         Assert.True(done, $"route still running: {pilot.Status}");
         Assert.StartsWith("Route done", pilot.LastEnd);
@@ -374,7 +382,8 @@ public sealed class AutopilotTests
         route.Stops.Add(new RouteStop { Port = 1024, Name = "Athens", Orders = { new RouteOrder { Kind = OrderKind.Buy, Goods = goods, Amount = 10 } } });
         route.Stops.Add(new RouteStop { Port = 1026, Name = "Istanbul", Orders = { new RouteOrder { Kind = OrderKind.Sell, Goods = goods } } });
         Assert.True(pilot.StartRoute(route), pilot.LastEnd);
-        bool done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(900));
+        bool done;
+        using (ClockGear gear = Cruise(pilot)) done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(900), gear);
         foreach (string line in pilot.Route.Journal) Say("journal: " + line);
         Assert.True(done, $"route still running: {pilot.Status} (scene {client.World.SceneId})");
         Assert.StartsWith("Route done", pilot.LastEnd);

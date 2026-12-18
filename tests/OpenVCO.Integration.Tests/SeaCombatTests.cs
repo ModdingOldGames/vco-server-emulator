@@ -190,7 +190,7 @@ public sealed class SeaCombatTests
             // Encounters roll once per 100 coordinates. Use the actual calibrated world-map
             // speed rather than assuming a starter ship covers that distance in 30 seconds.
             var travel = TimeSpan.FromSeconds(10 + 110 / OnServer(() => session.ShipSpeed));
-            Assert.True(await client.PumpUntilAsync(() => OnServer(() => Sea.PendingFor(session) != null), travel),
+            Assert.True(await client.PumpUntilUnderWayAsync(() => OnServer(() => Sea.PendingFor(session) != null), travel),
                 $"no encounter after sailing (chance {OnServer(() => Sea.EncounterChance(session)):F0} %, region {OnServer(() => Sea.RegionAt(session)?.Name)}, "
                 + $"at {OnServer(() => session.Mover!.Now())}, scene {session.Scene}, encounters {Sea.EncounterCount})");
             PendingEncounter pending = OnServer(() => Sea.PendingFor(session)!);

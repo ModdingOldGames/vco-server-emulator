@@ -106,8 +106,8 @@ public sealed class PvpAndContentTests
         // The suburb is open: fight to the death.
         await GoAsync(killer, 1024999);
         await GoAsync(victim, 1024999);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(90);
-        while (DateTime.UtcNow < deadline && !Heard(victim, "You were killed by"))
+        DateTime deadline = GameClock.UtcNow.AddSeconds(90);
+        while (GameClock.UtcNow < deadline && !Heard(victim, "You were killed by"))
         {
             Entity? prey = killer.World.Players.FirstOrDefault(p => p.Name == "Itpvictim");
             if (prey == null) { await Pump(killer, 300); continue; }
@@ -154,8 +154,8 @@ public sealed class PvpAndContentTests
         Assert.True(await b.PumpUntilAsync(() => { lock (_scripts[b]) return _scripts[b].Any(s => s.StartsWith("ShowQBox") && s.Contains("DuelAnswer 1")); }, Wait), "no duel request box");
         b.Command("DuelAnswer 1");
         Assert.True(await HearAsync(a, "duel between"), "duel did not begin");
-        DateTime deadline = DateTime.UtcNow.AddSeconds(90);
-        while (DateTime.UtcNow < deadline && !Heard(a, "wins the duel"))
+        DateTime deadline = GameClock.UtcNow.AddSeconds(90);
+        while (GameClock.UtcNow < deadline && !Heard(a, "wins the duel"))
         {
             Entity? other = a.World.Players.FirstOrDefault(p => p.Name == "Itduelb");
             if (other != null)
@@ -194,8 +194,8 @@ public sealed class PvpAndContentTests
         Assert.True(await hunter.PumpUntilAsync(() => hunter.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(60)), "the pursuit never caught the prey");
         Assert.True(await prey.PumpUntilAsync(() => prey.World.SceneId == hunter.World.SceneId, Wait), "the prey was not taken offshore");
         await Pump(hunter, 500);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(40);
-        while (DateTime.UtcNow < deadline && !Heard(prey, "attacks your ship"))
+        DateTime deadline = GameClock.UtcNow.AddSeconds(40);
+        while (GameClock.UtcNow < deadline && !Heard(prey, "attacks your ship"))
         {
             (float x, float z) = (hunter.World.Self.X, hunter.World.Self.Z);
             hunter.MoveTo(x, z + 60f);
@@ -255,10 +255,10 @@ public sealed class PvpAndContentTests
         DiscoveryDefinition spot = book.ById[5000001];
         await GoAsync(explorer, spot.Scene, ship: true);
         await TeleportAsync(explorer, spot.X, spot.Z);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
         // a city landmark can be sighted first on the approach (ce08b85: "Discovery! Parthenon. Go ashore ..."): explore on
         // until the spot itself is found
-        while (DateTime.UtcNow < deadline && !OnServer(_ => Session("Itexplorer").Character.Discoveries.Contains(spot.Id)))
+        while (GameClock.UtcNow < deadline && !OnServer(_ => Session("Itexplorer").Character.Discoveries.Contains(spot.Id)))
         {
             explorer.Command("Explore 20");
             await Pump(explorer, 6500);
@@ -307,9 +307,9 @@ public sealed class PvpAndContentTests
         using GameClient player = await JoinAsync("itevents");
         QuestDefinition mayDay = QuestBook.For(_fixture.Server!.Settings).Quests.First(q => q.Category == "Event");
         Assert.Equal("05-01..05-07", mayDay.Event);
-        bool inMay = DateTime.Now.Month == 5 && DateTime.Now.Day <= 7;
+        bool inMay = GameClock.Now.Month == 5 && GameClock.Now.Day <= 7;
         Assert.Equal(inMay, OnServer(_ => Session("Itevents").QuestAvailable(mayDay)));
-        Assert.True(OnServer(_ => Session("Itevents").EventActive(FormattableString.Invariant($"{DateTime.Now.Month:00}-01..{DateTime.Now.Month:00}-28"))));
+        Assert.True(OnServer(_ => Session("Itevents").EventActive(FormattableString.Invariant($"{GameClock.Now.Month:00}-01..{GameClock.Now.Month:00}-28"))));
         Assert.NotEmpty(mayDay.Requires);
 
         // the pet food is the Meat drop IDName00004621 (ClientSession.MeatItem); other articles share the name "Meat"

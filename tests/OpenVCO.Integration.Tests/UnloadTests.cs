@@ -36,7 +36,7 @@ public sealed class UnloadTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private T OnServer<T>(string name, Func<ClientSession, T> action)
@@ -89,8 +89,8 @@ public sealed class UnloadTests
         int money = again.World.Self.Int("Money");
         unload.Start(c);
         BehaviourResult result = BehaviourResult.Running;
-        DateTime deadline = DateTime.UtcNow.AddSeconds(240);
-        while (DateTime.UtcNow < deadline && result == BehaviourResult.Running)
+        DateTime deadline = GameClock.UtcNow.AddSeconds(240);
+        while (GameClock.UtcNow < deadline && result == BehaviourResult.Running)
         {
             again.Pump();
             pilot.Tick();

@@ -42,7 +42,7 @@ public sealed class FarmingTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private T OnServer<T>(string name, Func<ClientSession, T> action)
@@ -127,8 +127,8 @@ public sealed class FarmingTests
         Assert.NotNull(plant);
         Assert.Contains(plant!.Model, Crops070.WildIn(1024999).Select(k => k.Model));
         client.Interact(plant.Id);
-        DateTime until = DateTime.UtcNow.AddSeconds(90);
-        while (Count(name, Crops070.IsSeed) < seeds && DateTime.UtcNow < until)
+        DateTime until = GameClock.UtcNow.AddSeconds(90);
+        while (Count(name, Crops070.IsSeed) < seeds && GameClock.UtcNow < until)
         {
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
             if (OnServer(name, s => s.Sp) < 10) client.Say("/heal");
@@ -212,8 +212,8 @@ public sealed class FarmingTests
             // sowing costs 5 SP and gives the experience
             (int level, int exp) sowBefore = OnServer(name, s => (s.SkillLevel(Planting), s.Character.SkillExperience.GetValueOrDefault(Planting)));
             Entity? crop = null;
-            DateTime until = DateTime.UtcNow.AddSeconds(60);
-            while (crop == null && DateTime.UtcNow < until)
+            DateTime until = GameClock.UtcNow.AddSeconds(60);
+            while (crop == null && GameClock.UtcNow < until)
             {
                 if (Count(name, Crops070.IsSeed) == 0) await GatherSeeds(client, name, 1);
                 int seeds = Count(name, Crops070.IsSeed);
@@ -288,8 +288,8 @@ public sealed class FarmingTests
             FarmDirectory.ProtectSeconds = 1;
             FarmDirectory.WitherSeconds = 2;
             Entity? second = null;
-            until = DateTime.UtcNow.AddSeconds(60);
-            while (second == null && DateTime.UtcNow < until)
+            until = GameClock.UtcNow.AddSeconds(60);
+            while (second == null && GameClock.UtcNow < until)
             {
                 if (Count(name, Crops070.IsSeed) == 0) await GatherSeeds(client, name, 1);
                 client.Command(TextCommands.Select(ViewId.BagItems, 2, BagIndex(name, i => Crops070.IsSeed(i.Name))));
@@ -322,18 +322,21 @@ public sealed class FarmingTests
             var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 5);
             Assert.Contains(Atlas.Nodes.First(n => n.Id == field.Id).Yields, y => Crops070.IsCrop(y.Item));
             Assert.True(pilot.StartHarvest(field.Id), pilot.LastEnd);
-            DateTime deadline = DateTime.UtcNow.AddSeconds(180);
+            DateTime deadline = GameClock.UtcNow.AddSeconds(180);
             bool sowed = false, harvested = false;
-            while (DateTime.UtcNow < deadline && !harvested)
+            using ClockGear gear = ClockGear.WhileMoving(client, also: () => pilot.Status.StartsWith("Farming: waiting", StringComparison.Ordinal));
+            while (GameClock.UtcNow < deadline && !harvested)
             {
+                gear.Shift();
                 client.Pump();
                 pilot.Tick();
                 if (OnServer(name, s => s.Sp) < 10) client.Say("/heal");
                 sowed |= FarmDirectory.Of(_fixture.Server.Context).OwnedBy(name).Count > 0;
                 harvested = Count(name, Crops070.IsCrop) > 0;
                 if (pilot.Mode != AutopilotMode.Harvest) break;
-                await Task.Delay(100);
+                await GameClock.Delay(100);
             }
+            gear.Dispose();
             Say($"farm: {pilot.Status} / {pilot.LastEnd}; gathered {pilot.Harvest.Gathered}");
             pilot.Stop();
             Assert.True(sowed, "the script sowed nothing");
@@ -392,10 +395,13 @@ public sealed class FarmingTests
             pilot.Profile.Harvest.PickWildPlants = false;
             Assert.True(pilot.StartPlanting(linenSeed, field.Id), pilot.LastEnd);
             var statuses = new List<string>();
-            DateTime deadline = DateTime.UtcNow.AddSeconds(720);   // walking to the city's warehouse / docker and back takes minutes
+            DateTime deadline = GameClock.UtcNow.AddSeconds(720);   // walking to the city's warehouse / docker and back takes minutes
             int fetched = 0, harvests = 0, sownAfterHarvest = 0, lastOwned = 0;
-            while (DateTime.UtcNow < deadline && sownAfterHarvest == 0)
+            // the walks and the wait for the crops run on a fast game clock
+            using ClockGear gear = ClockGear.WhileMoving(client, also: () => pilot.Status.StartsWith("Farming: waiting", StringComparison.Ordinal));
+            while (GameClock.UtcNow < deadline && sownAfterHarvest == 0)
             {
+                gear.Shift();
                 client.Pump();
                 pilot.Tick();
                 if (statuses.Count == 0 || statuses[^1] != pilot.Status) { statuses.Add(pilot.Status); Say("status: " + pilot.Status); }
@@ -406,8 +412,9 @@ public sealed class FarmingTests
                 if (harvests > 0 && owned > lastOwned && pilot.Planting.Sown > 2) sownAfterHarvest = 1;
                 lastOwned = owned;
                 if (pilot.Mode != AutopilotMode.Harvest) break;
-                await Task.Delay(100);
+                await GameClock.Delay(100);
             }
+            gear.Dispose();
             Say($"farm: {pilot.Status} / {pilot.LastEnd}; sown {pilot.Planting.Sown}, harvested {pilot.Planting.Harvested}");
             pilot.Stop();
             Assert.True(fetched > 0, "the seeds were not fetched");

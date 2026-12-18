@@ -191,8 +191,8 @@ public sealed class GameplayTests
     private static async Task<int> KillCrabsUntilAsync(GameClient client, Func<bool> done)
     {
         int kills = 0;
-        DateTime deadline = DateTime.UtcNow.AddSeconds(90);
-        while (DateTime.UtcNow < deadline && !done())
+        DateTime deadline = GameClock.UtcNow.AddSeconds(90);
+        while (GameClock.UtcNow < deadline && !done())
         {
             // A killed crab stays a while as a corpse (Dead = 1, research gaps3_respawn) before it is removed.
             bool Gone(int id) => client.World.Find(id) is not { } e || e.Int("Dead") != 0;
@@ -365,8 +365,8 @@ public sealed class GameplayTests
         ResourceNode node = GameplayData.For(_fixture.Server.Settings).Nodes.First(n => n.Scene == 1024999 && n.Skill == "SKILL_MINING");
         await GoAsync(client, 1024999);
         await TeleportAsync(client, node.X + 2f, node.Z);
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (Carried(client, ImpureMineral) < 3 && DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        while (Carried(client, ImpureMineral) < 3 && GameClock.UtcNow < deadline)
         {
             client.Command("Search");
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(2700));

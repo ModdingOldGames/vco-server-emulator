@@ -43,7 +43,7 @@ public sealed class BotCombatSkillsTests
 
     private void Say(string line)
     {
-        try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
+        try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { }
     }
 
     private async Task<(GameClient Client, List<string> Messages, List<string> Scripts)> JoinAsync(string account)
@@ -90,8 +90,8 @@ public sealed class BotCombatSkillsTests
             ClientSession s = Session(name);
             if (s.FightingSkill() != "SKILL_SWORD") Assert.True(s.GiveItem(Cutlass, 1), "no cutlass");
         }
-        DateTime deadline = DateTime.UtcNow + Wait;
-        while (DateTime.UtcNow < deadline && client.World.Self.Int("ActionSet") != 4)
+        DateTime deadline = GameClock.UtcNow + Wait;
+        while (GameClock.UtcNow < deadline && client.World.Self.Int("ActionSet") != 4)
         {
             var slot = client.World.Views.Values.SelectMany(v => v.Items.Select(i => (View: v.Id, Index: i.Key, Item: i.Value)))
                 .FirstOrDefault(x => x.View != ViewId.Equipped && Convert.ToString(x.Item.TryGetValue("Name", out object? n) ? n : "") == Cutlass);
@@ -119,8 +119,8 @@ public sealed class BotCombatSkillsTests
     /// <summary>Pumps the clients and ticks the pilots' clocks, then runs one step of each bot's behaviour.</summary>
     private static async Task<bool> DriveAsync(IReadOnlyList<(GameClient Client, PlayerAutopilot Pilot)> bots, Action step, Func<bool> until, TimeSpan timeout)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             foreach ((GameClient client, PlayerAutopilot pilot) in bots)
             {
@@ -129,7 +129,7 @@ public sealed class BotCombatSkillsTests
             }
             step();
             if (until()) return true;
-            await Task.Delay(100);
+            await GameClock.Delay(100);
         }
         return until();
     }

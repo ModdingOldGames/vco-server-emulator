@@ -175,6 +175,29 @@ creation (and a refused bad name), enter world, inventory/tables/NPCs/monsters p
 first's spawn, movement and chat, NPC dialogue; 3 WanderBrain bots for 10 s (moved, confirmed by the server, server
 still accepts logins, no errors logged, bot accounts provisioned); and the spawned-exe path via `ServerProcess`.
 
+### Game clock (fast simulation tests)
+
+All game time goes through `OpenVCO.Protocol.GameClock`: the server's ticks, timers and `PeriodicTimer`s (via
+`GameTimeProvider`), movement, cooldowns, buffs, crops, the population sim, the headless `GameClient.Now` and the bots.
+In production nothing changes it, so it passes the system clock through (speed 1, no offset).
+
+Tests that wait out game minutes (voyages, autopilot routes, farming, gathering, bot routines) run it faster:
+
+- `ClockGear.WhileMoving(client)` / `new ClockGear(20, () => pilot.Context.See.IsMoving)`: 20x while the character is
+  under way, real time whenever it stops to talk, trade or change scene (a global 20x makes a 6 s dialogue timeout
+  0.3 real seconds, which JIT and latency then miss). Call `gear.Shift()` in the drive loop.
+- `client.PumpUntilUnderWayAsync(cond, gameTimeout)`: a pump with a game-time deadline and that gear.
+- `GameWait.UntilAsync`, `GameWait.Timeout` (a CancellationTokenSource on game time), `client.PumpForAsync(gameSpan)`.
+- `GameClock.Faster(4)` for whole bot runs whose requests tolerate it (`BotRunner` ticks on `GameClock.Delay`).
+
+Deadlines of what a test waits *for* in game time move to the game clock; upper bounds that only guard against a hang
+stay real (`PumpUntilAsync`). The integration tests share one `[Collection("server")]` and run one after another, so the
+static clock never has two owners; a test that changes the speed restores it (the gears are `IDisposable`).
+
+Running with per-test timings:
+
+    VCO_CLIENT_PATH=".../voyage" dotnet test tests/OpenVCO.Integration.Tests --logger "trx;LogFileName=it.trx" --logger "console;verbosity=normal"
+
 ## Known gaps
 
 - Core is net9.0 only; Unity hosts the server out of process.

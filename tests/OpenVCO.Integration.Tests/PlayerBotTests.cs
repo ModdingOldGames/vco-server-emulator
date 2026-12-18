@@ -46,7 +46,7 @@ public sealed class PlayerBotTests
         _output.WriteLine("bot log: " + logFile);
         runner.Log += line =>
         {
-            string stamped = $"{DateTime.Now:HH:mm:ss.f} {line}";
+            string stamped = $"{GameClock.Now:HH:mm:ss.f} {line}";
             lock (runner) File.AppendAllText(logFile, stamped + Environment.NewLine);
             try { _output.WriteLine(stamped); } catch (InvalidOperationException) { }
         };
@@ -73,16 +73,8 @@ public sealed class PlayerBotTests
         Assert.True(await WaitAsync(() => { lock (server.Context.World.Sync) return server.Context.World.Sessions.All(s => s.Name != name); }, TimeSpan.FromSeconds(10)));
     }
 
-    private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)
-    {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
-        {
-            if (condition()) return true;
-            await Task.Delay(250);
-        }
-        return condition();
-    }
+    /// <summary>Polls until the condition holds or a span of game time passes.</summary>
+    private static Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout) => GameWait.UntilAsync(condition, timeout);
 
     [ClientInstallFact]
     public void Atlas_knows_the_way_from_Athens_City_to_another_port_by_sea()
@@ -159,10 +151,12 @@ public sealed class PlayerBotTests
         BotRunner runner = Runner("ovbotit", personas, 7);
         // The trader's loop crosses the high seas from Athens to Istanbul and back to a counter: at the world-map speed of d71d216
         // (WorldMapCoordinateSpeed) that alone takes about 4.5 minutes, so the budget is 400 s (it was 200).
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(400));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(400));
         Task running = runner.RunAsync(personas.Count, stop.Token);
         Assert.True(await WaitAsync(() => runner.Bots.Count == personas.Count && runner.Bots.All(b => b.Status == BotStatus.Running), TimeSpan.FromSeconds(20)),
             "bots did not enter the world: " + string.Join(", ", runner.Bots.Select(b => $"{b.Name}={b.Status} {b.Error?.Message}")));
+        // the bots' game minutes (voyages, walks, work) on a game clock four times faster
+        using IDisposable faster = GameClock.Faster(4);
         BotStats Stats(int i) => runner.Bots[i].Stats!;
 
         bool Grinder() => Stats(0).Kills >= 1 && Stats(0).ExperienceGained > 0 && Stats(0).GoldLooted > 0;
@@ -313,8 +307,8 @@ public sealed class PlayerBotTests
         await client.JoinAsync("PbWatcher");
         string online = "";
         client.SystemMessageReceived += message => { if (message.Text.StartsWith("Online:", StringComparison.Ordinal)) online = message.Text; };
-        DateTime deadline = DateTime.UtcNow.AddSeconds(25);
-        while (DateTime.UtcNow < deadline && !(online.Contains("Marco") && online.Contains("Helena")))
+        DateTime deadline = GameClock.UtcNow.AddSeconds(25);
+        while (GameClock.UtcNow < deadline && !(online.Contains("Marco") && online.Contains("Helena")))
         {
             client.Command("/who");
             await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1));
@@ -338,7 +332,7 @@ public sealed class PlayerBotTests
         Persona persona = PersonaCatalog.Socialite().Clone("Tradebot");
         foreach (string key in persona.Weights.Keys.ToList()) persona.Weights[key] = 0;
         BotRunner runner = Runner("ovbottr", new[] { persona }, 21);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(150));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(150));
         Task running = runner.RunAsync(1, stop.Token);
 
         using var human = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "ittrader2", Password = "pw" });
@@ -351,8 +345,8 @@ public sealed class PlayerBotTests
 
         human.Command("Exchange Tradebot");
         Assert.True(await human.PumpUntilAsync(() => human.World.View(ViewId.TradeMine) != null, TimeSpan.FromSeconds(10)), "the bot did not accept the trade request");
-        // The player takes longer than a minute before offering anything.
-        await human.PumpUntilAsync(() => false, TimeSpan.FromSeconds(62));
+        // The player takes longer than a minute (of game time, run fast: nobody acts meanwhile) before offering anything.
+        using (GameClock.Faster(20)) await human.PumpForAsync(TimeSpan.FromSeconds(62));
         Assert.NotNull(human.World.View(ViewId.TradeMine));
         int slot = human.World.View(ViewId.BagItems)!.Items.Keys.First();
         human.Command($"SetExchange {ViewId.BagItems} {slot} 1");

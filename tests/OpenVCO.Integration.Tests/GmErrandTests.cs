@@ -1,6 +1,7 @@
 using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Personas;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
@@ -242,8 +243,8 @@ public sealed class GmErrandTests
         settings.Population.InitialAgeDaysMax = 3;
         await using EmbeddedServer server = await EmbeddedServer.StartAsync(settings, default, new EmbeddedServerOptions { ConfigureLogging = false });
         BotPopulation population = server.Population!;
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (population.Host == null && DateTime.UtcNow < deadline) await Task.Delay(100);
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        while (population.Host == null && GameClock.UtcNow < deadline) await Task.Delay(100);
         Assert.NotNull(population.Host);
         using GameClient gm = await JoinAsync("stallgm", server.ListPort);
         // Athens Port (the live check: brains left the quay to grind before the server opened the stalls itself)

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using OpenVCO.Client.World;
 using OpenVCO.Formats.Navigation;
 using VoyageCentury.Core.Sessions;
@@ -93,8 +94,8 @@ public sealed class MovementLatencyTests
         int legs = 0;
         double arrival = double.NaN;
         client.MoveTo(goal.Value.X, goal.Value.Z);
-        var end = DateTime.UtcNow + TimeSpan.FromSeconds(60);
-        while (DateTime.UtcNow < end)
+        var end = GameClock.UtcNow + TimeSpan.FromSeconds(60);
+        while (GameClock.UtcNow < end)
         {
             int count = self.MoveCount;
             double left = double.IsNaN(arrival) ? 0 : Math.Max(0, arrival - GameClient.Now);

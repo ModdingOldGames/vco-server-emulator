@@ -74,9 +74,9 @@ public sealed class LandCollisionTests
     private async Task<List<(float X, float Z)>> TrackAsync(GameClient client, TimeSpan limit)
     {
         var samples = new List<(float X, float Z)>();
-        DateTime end = DateTime.UtcNow + limit;
+        DateTime end = GameClock.UtcNow + limit;
         int still = 0;
-        while (DateTime.UtcNow < end && still < 6)
+        while (GameClock.UtcNow < end && still < 6)
         {
             await Pump(client, 150);
             lock (World.Sync)

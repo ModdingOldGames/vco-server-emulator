@@ -59,8 +59,8 @@ public sealed class EquipRulesTests
     {
         string name = client.Options.Account;
         client.Dispose();
-        var until = DateTime.UtcNow + Wait;
-        while (DateTime.UtcNow < until)
+        var until = GameClock.UtcNow + Wait;
+        while (GameClock.UtcNow < until)
         {
             lock (World.Sync)
                 if (!World.Sessions.Any(s => s.Name == name)) return;

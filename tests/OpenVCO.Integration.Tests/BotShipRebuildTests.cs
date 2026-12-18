@@ -1,3 +1,4 @@
+using OpenVCO.Protocol;
 using OpenVCO.Bots;
 using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Knowledge;
@@ -364,12 +365,12 @@ public sealed class BotShipRebuildTests
         {
             ListPort = server.ListPort, AccountPrefix = prefix, Seed = 61, ClientPath = TestEnvironment.ClientPath, Atlas = LazyAtlas.Value,
         }, _ => PersonaBrain.Create(persona));
-        runner.Log += line => Say($"{DateTime.Now:HH:mm:ss.f} {line}");
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(180));
+        runner.Log += line => Say($"{GameClock.Now:HH:mm:ss.f} {line}");
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(180));
         Task running = runner.RunAsync(1, stop.Token);
         ClientSession? Session() { lock (server.Context.World.Sync) return server.Context.World.FindPlayer("Rebuilda"); }
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (Session() is not { InWorld: true } && DateTime.UtcNow < deadline) await Task.Delay(250);
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        while (Session() is not { InWorld: true } && GameClock.UtcNow < deadline) await Task.Delay(250);
         ClientSession session = Session() ?? throw new InvalidOperationException("the bot did not log in");
         ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
         ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
@@ -380,8 +381,8 @@ public sealed class BotShipRebuildTests
             session.Character.ActiveShip = 0;
         }
         bool rebuilt = false;
-        deadline = DateTime.UtcNow.AddSeconds(150);
-        while (!rebuilt && DateTime.UtcNow < deadline)
+        deadline = GameClock.UtcNow.AddSeconds(150);
+        while (!rebuilt && GameClock.UtcNow < deadline)
         {
             await Task.Delay(500);
             lock (server.Context.World.Sync) rebuilt = session.ActiveShipModel == freighter.Model;

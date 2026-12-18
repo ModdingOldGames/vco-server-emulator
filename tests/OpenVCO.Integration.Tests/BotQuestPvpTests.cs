@@ -34,7 +34,7 @@ public sealed class BotQuestPvpTests
         {
             ListPort = server.ListPort, AccountPrefix = prefix, Seed = seed, ClientPath = TestEnvironment.ClientPath, Atlas = LazyAtlas.Value,
         }, _ => PersonaBrain.Create(persona));
-        runner.Log += line => { try { _output.WriteLine($"{DateTime.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { } };
+        runner.Log += line => { try { _output.WriteLine($"{GameClock.Now:HH:mm:ss.f} {line}"); } catch (InvalidOperationException) { } };
         return runner;
     }
 
@@ -52,12 +52,12 @@ public sealed class BotQuestPvpTests
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout, GameClient? pump = null)
     {
-        DateTime deadline = DateTime.UtcNow + timeout;
-        while (DateTime.UtcNow < deadline)
+        DateTime deadline = GameClock.UtcNow + timeout;
+        while (GameClock.UtcNow < deadline)
         {
             if (condition()) return true;
-            if (pump != null) await pump.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(250));
-            else await Task.Delay(250);
+            if (pump != null) await pump.PumpForAsync(TimeSpan.FromMilliseconds(250));
+            else await GameClock.Delay(250);
         }
         return condition();
     }
@@ -90,8 +90,10 @@ public sealed class BotQuestPvpTests
     {
         Persona persona = Only(PersonaCatalog.Adventurer(), "Questa", "Quest");
         BotRunner runner = Runner("ovbotqu", persona, 21);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(200));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(200));
         Task running = runner.RunAsync(1, stop.Token);
+        // the bot's game minutes (walks, voyages, work) on a game clock four times faster
+        using IDisposable faster = GameClock.Faster(4);
         bool done = await WaitAsync(() => runner.Bots.Count > 0 && runner.Bots[0].Stats?.QuestsCompleted >= 1, TimeSpan.FromSeconds(190));
         await StopAsync(stop, running);
         _output.WriteLine("questa: " + runner.Bots[0].Stats);
@@ -105,7 +107,7 @@ public sealed class BotQuestPvpTests
         Persona persona = Only(PersonaCatalog.Socialite(), "Duella", "Socialize");
         persona.Weights["Socialize"] = 0.1;
         BotRunner runner = Runner("ovbotdu", persona, 31);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(200));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(200));
         Task running = runner.RunAsync(1, stop.Token);
         (GameClient human, List<string> messages, _) = await HumanAsync("itduelist", "Duelist");
         using GameClient _human = human;
@@ -159,8 +161,10 @@ public sealed class BotQuestPvpTests
             var server = _fixture.Server!;
             server.Settings.Bots.CharacterNames[BotRunner.AccountName(prefix, 1)] = name;
             BotRunner runner = Runner(prefix, persona, 41);
-            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(150));
+            using var stop = GameWait.Timeout(TimeSpan.FromSeconds(150));
             Task running = runner.RunAsync(1, stop.Token);
+            // the bot's game minutes (walks, voyages, work) on a game clock four times faster
+            using IDisposable faster = GameClock.Faster(4);
             await WaitAsync(() => Session(name) != null, TimeSpan.FromSeconds(20), human);
             lock (server.Context.World.Sync) Session(name)!.GainSkillExperience("SKILL_HAND", 6_000_000);
             lock (messages) messages.Clear();

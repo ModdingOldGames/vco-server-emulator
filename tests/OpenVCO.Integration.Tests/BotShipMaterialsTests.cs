@@ -1,3 +1,4 @@
+using OpenVCO.Protocol;
 using OpenVCO.Bots;
 using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Knowledge;
@@ -72,13 +73,15 @@ public sealed class BotShipMaterialsTests
         runner.Log += line =>
         {
             lock (log) log.Add(line);
-            Say($"{DateTime.Now:HH:mm:ss.f} {line}");
+            Say($"{GameClock.Now:HH:mm:ss.f} {line}");
         };
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(420));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(420));
         Task running = runner.RunAsync(1, stop.Token);
+        // the bot's game minutes (walks, voyages, work) on a game clock four times faster
+        using IDisposable faster = GameClock.Faster(4);
         ClientSession? Session() { lock (server.Context.World.Sync) return server.Context.World.FindPlayer("Shipmaker"); }
-        DateTime deadline = DateTime.UtcNow.AddSeconds(60);
-        while (Session() is not { InWorld: true } && DateTime.UtcNow < deadline) await Task.Delay(250);
+        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        while (Session() is not { InWorld: true } && GameClock.UtcNow < deadline) await GameClock.Delay(250);
         ClientSession session = Session() ?? throw new InvalidOperationException("the bot did not log in");
         ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
         lock (server.Context.World.Sync)
@@ -93,10 +96,21 @@ public sealed class BotShipMaterialsTests
         }
         bool Made() { lock (server.Context.World.Sync) return Held(session.Character, PigIron) >= 1 || Held(session.Character, Timber1) >= 1; }
         bool noted = false;
-        deadline = DateTime.UtcNow.AddSeconds(330);
-        while (!Made() && DateTime.UtcNow < deadline)
+        // Wait for what the assertions below check: pig iron or timber made after the bot noted the ship's needs. (Stopping
+        // at the first pig iron raced the bot's own crafting against its first look at the yard: a smelt for its craft
+        // before that look ended the wait too early, the rc8 gate's failure.)
+        bool MadeForTheShip()
         {
-            await Task.Delay(1000);
+            lock (log)
+            {
+                int noteAt = log.FindIndex(l => l.Contains("rebuild: gathering for the rebuild"));
+                return noteAt >= 0 && log.Skip(noteAt).Any(l => l.Contains("made Pig Iron") || l.Contains("made Level 1 Timber"));
+            }
+        }
+        deadline = GameClock.UtcNow.AddSeconds(330);
+        while (!(Made() && noted && MadeForTheShip()) && GameClock.UtcNow < deadline)
+        {
+            await GameClock.Delay(1000);
             noted |= runner.Bots[0].Context?.Memory.ContainsKey(ShipRebuildBehaviour.NeedsKey) == true;
         }
         var after = Locked(server, () => (Mining: session.SkillLevel("SKILL_MINING"), Lumber: session.SkillLevel("SKILL_LUMBER"),

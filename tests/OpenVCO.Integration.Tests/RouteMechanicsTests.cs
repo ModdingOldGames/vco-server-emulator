@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using OpenVCO.Formats.Navigation;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
@@ -309,7 +310,7 @@ public sealed class RouteMechanicsTests
                 Assert.True(s.ApplyBuff(SeaWorld.MineDelayBuff, 60));
                 (float x, float z) = s.Mover!.Now();
                 SeaMine late = Sea.LayMine(s.Scene, x + 200f, z, SeaWeapons.Mine("IDName00004827")!, 10, 5f, s, null);
-                late.ExplodeAt = Environment.TickCount64;
+                late.ExplodeAt = GameClock.TickCount64;
             });
             await Pump(client, 3500);
             Assert.Contains(OnServer(() => Sea.MinesIn(s.Scene).ToList()), m => m.Owner == s && m.Delayed);
@@ -465,7 +466,7 @@ public sealed class RouteMechanicsTests
             Learn(s, "WORK_USKILL_SESHANG", 4);
             Assert.Equal(13.0, s.WoundingHold);
             s.WoundingShotHits(target, held);
-            Assert.True(held.HeldUntil >= Environment.TickCount64 + 12_500, "the hold is too short");
+            Assert.True(held.HeldUntil >= GameClock.TickCount64 + 12_500, "the hold is too short");
             int paralysed = 0;
             for (int i = 0; i < 2000; i++)
             {
