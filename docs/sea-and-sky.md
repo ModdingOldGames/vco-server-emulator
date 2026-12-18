@@ -14,6 +14,30 @@ when the game clock moves (the emulator's clock runs one game hour per real minu
   weather folder. The emulator default `World.Weather = 3` is therefore "sunny". OpenVCO treats anything outside 3..5 as sunny.
 * **Hour** selects the section `[HH:00]` of the weather file and the baked light set (below).
 
+## Holiday snow [server]
+
+Neither the 2007 Weather.dll nor any WeatherType has snow. In 0.70 snow was the Snowflake state: the article DJ003007
+("White snowflakes are made keep flying in local scene for 60 minutes") gives the buff VIP003 (Buffs.ini: no effect rows,
+so cosmetic, no slow), drawn through zt.ini `[SnowflakeID]` -> `effect/3/5000032.ini` -> `object\wySnow` particles round
+the player.
+
+OpenVCO makes it a place: **while the Christmas event runs (EventDirectory: the December calendar, or GM
+`/event force christmas` / `/event off christmas`), it snows in Athens Port (1024002) and nowhere else**
+(`ClientSession.HolidaySnow`).
+
+* The scene state carries `SceneSnow` (U8, appended to `properties.json`): 1 in Athens Port while the event runs, else 0.
+  It is sent with every scene state, so leaving the port turns the snow off. When the event starts or ends, the players
+  in Athens Port get a new scene state at once. Instance copies of the scene get no snow.
+* A player in the snow who lacks the Snowflake (VIP003) gets it for 3600 s, once a second if it is missing. It is never
+  reset while it runs: the 0.70 data names no refresh rule. It runs its full time after the player leaves. It is no
+  longer given at login. GM `/buff VIP003` still works.
+* The Unity client draws the wySnow particles round the player only while `SceneSnow` is 1 and the scene is not indoors
+  (`BuffFx` in BuffBar.cs). The Snowflake buff row shows its icon and time and draws no snow of its own. Rose rain
+  (VIP001) and cherry blossom (VIP004) still draw their petals round the player.
+* Bots: no bot behaviour chases the Christmas event or the Snowflake, so none is redirected.
+* Test: `HolidaySnowTests`. It covers Athens Port, City, Suburb, Tavern and Offshore, London Dock and the world map,
+  with the event on and off.
+
 ## Weather files **[data]**
 
 * Scene header: `WEATHER`, `SEA`, `CITY`, `ISLAND` flags, `FOGTYPE=city|land|sea`, optional `WEATHERDIR=resource\ini\weather\<region>\`

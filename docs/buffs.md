@@ -170,7 +170,7 @@ Code: `Sessions/ClientSession.Effects.cs`, `Data/WorkStunts.cs` (`Passive`, `Lev
 | land monsters (a landed blow) | snakes, spiders, scorpions, widows, toads...: Poisoned (ZhongDu1) 15 %; crabs, turtles, frogs, slime...: Slow down (HuanMan1) 15 %; instance/floor bosses (Leader, King, Chieftain, Dante, Harold, Minotaur, T-Rex...): Ripping / wounded / Armor Broken / Vertigo blow (3 s) 10 % [server: the client names these debuffs, not their casters] |
 | sea | ships of rank 6+ hitting you: Billow attack (hull) or Cyclone attack (sail) Lv1-3 by rank, 10 %, 60 s |
 | food | a crew with no provisions left catches scurvy: Blood poisoning Lv1 (2 sailors wounded / 30 s, 10 min) |
-| events | on login: Snowflake (Dec 15 - Jan 15), Rose rain (Feb 7-21), Cherry blossom rain (Mar 20 - Apr 30), 1 h, cosmetic |
+| events | on login: Rose rain (Feb 7-21), Cherry blossom rain (Mar 20 - Apr 30), 1 h, cosmetic. Snowflake (VIP003): only by standing in the Athens Port snow (1024002) while the Christmas event runs (calendar or `/event force christmas`), 1 h, given when missing and not reset while it runs; it keeps its icon and time after the player leaves, and draws no snow of its own (`ClientSession.HolidaySnow`, docs/sea-and-sky.md "Holiday snow") |
 | GM | `/buff <key> [seconds]`, `/buff off <key>`, `/buff list` |
 
 ## 5. Gaps
