@@ -438,6 +438,7 @@ public sealed class BotPopulation : IAsyncDisposable
             Scene = world.StartScene,
             Position = [world.StartX, world.StartY, world.StartZ],
         };
+        Nations.EnsureStart(record, data.Rules.Nobility);
         record.CharModel = CharacterModels.ForBot(_context.Settings.CharacterModels, CharacterSex.IsFemale(record), _random);
         for (int i = 0; i < creation.Skills.Count; i++)
             if (data.Rules.Skills.InitialSkills.Contains(creation.Skills[i])) record.Skills.Add(new SkillEntry { Id = i, Level = 1 });

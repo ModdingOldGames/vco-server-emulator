@@ -120,7 +120,7 @@ public sealed partial class ClientSession
                 ShowNobility(target);
                 break;
             case DialogueAction.NobilityApply:
-                ApplyForNobility();
+                ApplyForNobility(target);
                 ShowNobility(target);
                 break;
             case DialogueAction.Trade when npc?.Shop != null:
@@ -194,46 +194,87 @@ public sealed partial class ClientSession
         Send(NpcMenuPacket(npcId, entries), "(sail destinations)");
     }
 
-    /// <summary>The faction whose titles this city's official grants (rules.json Nobility.FactionGroups, by scene group).</summary>
-    private string NobilityFaction()
-        => Rule.Nobility.FactionGroups.FirstOrDefault(pair => pair.Value.Contains(Scene / 1000)).Key ?? "European";
+    /// <summary>The court a ruler NPC holds (rules.json Nobility.Courts), null for any other NPC.</summary>
+    public NobleCourt? CourtOf(int npc) => Context.Data.Courts.TryGetValue(npc, out NobleCourt? court) ? court : null;
 
+    /// <summary>The noble title this captain holds now: the one granted at his rank (any ladder), else the European name.</summary>
+    public string NobleTitle(string ladder = "European")
+    {
+        NobilityRules rules = Rule.Nobility;
+        int rank = Character.Rank;
+        if (rank <= 0) return rules.RankName(0, ladder);
+        var titles = rules.TitlesOfRank(rank).ToHashSet(StringComparer.Ordinal);
+        return Character.Titles.LastOrDefault(titles.Contains) ?? rules.Title(rank, ladder);
+    }
+
+    /// <summary>
+    /// The title dialogue (gnnpc003 301 "Which title would you like to apply for?"). Only the rulers grant titles
+    /// (docs/titles-reputation.md); any other NPC with the option (the city Officials) names the rulers of its nation.
+    /// </summary>
     public void ShowNobility(int target)
     {
         NobilityRules rules = Rule.Nobility;
-        int next = Character.Rank + 1;
-        string faction = NobilityFaction();
-        string held = Character.Rank > 0 && Character.Rank <= rules.Titles.Count ? rules.Title(Character.Rank, faction) : "Commoner";
+        NobleCourt? court = CourtOf(target);
         var entries = new List<(DialogueEntry, int, string)>();
-        if (next > rules.Titles.Count)
+        if (court == null)
+        {
+            entries.Add((DialogueEntry.Text, 0, CourtDirections()));
+            entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
+            Send(NpcMenuPacket(target, entries), "(nobility directions)");
+            return;
+        }
+        string ladder = rules.Ladder(court.Nation);
+        string held = NobleTitle(ladder);
+        int next = Character.Rank + 1;
+        if (next > rules.MaxRank)
         {
             // NpcMenuStr NpcTxt00000137 (0.70)
             entries.Add((DialogueEntry.Text, 0, $"You are a {held}. There is no other higher-Level Title that you can apply for now."));
         }
         else
         {
-            entries.Add((DialogueEntry.Text, 0, $"You are a {held} with {Character.Reputation} reputation and {Character.Amity} amity. "
-                + $"The title of {rules.Title(next, faction)} asks for {rules.Reputation(next)} reputation"
-                + (rules.RequireAmity ? $", {rules.Amity(next)} amity" : "") + $" and a fee of {rules.Fee(next)} silver coins."));
-            entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {rules.Title(next, faction)}"));
+            string title = rules.Title(next, ladder);
+            entries.Add((DialogueEntry.Text, 0, $"You are a {held} with {Character.Reputation} reputation and {NationAmity(court.Nation)} amity with {court.Nation}. "
+                + $"The title of {title} asks for {rules.Reputation(next)} reputation"
+                + (rules.RequireAmity ? $", {rules.Amity(next)} amity with {court.Nation}" : "") + $" and a fee of {rules.Fee(next)} silver coins."));
+            entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {title}"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         Send(NpcMenuPacket(target, entries), "(nobility dialogue)");
     }
 
-    public void ApplyForNobility()
+    /// <summary>Where this city's nation grants titles [server text; the 0.70 hint is NpcTxt1642/1643 "go to the Governor General Hussein"].</summary>
+    private string CourtDirections()
+    {
+        string nation = NationOfScene(Scene);
+        List<NobleCourt> courts = Rule.Nobility.Courts.Where(court => court.Nation == nation).ToList();
+        if (courts.Count == 0) courts = Rule.Nobility.Courts.Where(court => court.Nation == Rule.Nobility.HomeNation).ToList();
+        string where = string.Join(" or ", courts.Select(court => $"{court.Name} in {court.City}"));
+        return courts.Count == 0 ? "Titles of nobility are granted by the rulers of the nations."
+            : $"Titles of nobility are granted by the rulers of the nations, not by this office. Apply to {where}; your amity with {courts[0].Nation} decides.";
+    }
+
+    /// <summary>Applies for the next title at a ruler (target: the ruler's NPC id): reputation, amity with the ruler's nation, fee.</summary>
+    public void ApplyForNobility(int target)
     {
         NobilityRules rules = Rule.Nobility;
+        NobleCourt? court = CourtOf(target);
+        if (court == null)
+        {
+            SystemMessage(CourtDirections());
+            return;
+        }
         int next = Character.Rank + 1;
-        if (next > rules.Titles.Count) return;
+        if (next > rules.MaxRank) return;
         if (Character.Reputation < rules.Reputation(next))
         {
             SystemMessage($"Your reputation is too low: {rules.Reputation(next)} is needed.");
             return;
         }
-        if (rules.RequireAmity && Character.Amity < rules.Amity(next))
+        int amity = NationAmity(court.Nation);
+        if (rules.RequireAmity && amity < rules.Amity(next))
         {
-            SystemMessage($"Your amity with this country is too low: {rules.Amity(next)} is needed.");
+            SystemMessage($"Your amity with {court.Nation} is too low: {rules.Amity(next)} is needed, you have {amity}.");
             return;
         }
         if (Money < rules.Fee(next))
@@ -242,14 +283,15 @@ public sealed partial class ClientSession
             SystemMessage($"I cannot promote you if you don't have enough money to pay for the title application ({rules.Fee(next)} silver coins).");
             return;
         }
+        string title = rules.Title(next, rules.Ladder(court.Nation));
         SetMoney(Money - rules.Fee(next));
         Character.Rank = next;
         SetProperty("Rank", next, visibleToOthers: true);
-        GrantTitle(rules.Title(next, NobilityFaction()));
+        GrantTitle(title);
         // NpcMenuStr NpcTxt00000138 (0.70): where the new title is chosen
         SystemMessage("Congratulations on your new Title! You can select your new title from the Society tab on your character screen.", SystemMessageKind.Upgrade);
         Save();
-        Log.Info(Tag, $"{Name} is raised to noble rank {next}");
+        Log.Info(Tag, $"{Name} is raised to noble rank {next} ({title}) by {court.Name} of {court.Nation}");
     }
 
     public void Deposit(int amount)

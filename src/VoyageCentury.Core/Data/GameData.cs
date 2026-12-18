@@ -192,6 +192,8 @@ public sealed class GameData
     public IReadOnlyDictionary<int, string> CityKeys { get; private init; } = new Dictionary<int, string>();
     /// <summary>Map name key per scene (generated scenes.json NameKey).</summary>
     public IReadOnlyDictionary<int, string> SceneNameKeys { get; private init; } = new Dictionary<int, string>();
+    /// <summary>The rulers who grant titles, by NPC id (rules.json Nobility.Courts; AddNobleCourts).</summary>
+    public IReadOnlyDictionary<int, NobleCourt> Courts { get; private init; } = new Dictionary<int, NobleCourt>();
 
     /// <summary>NPC id of the Athens Apothecary (server-made: the item mall that sold these articles is not served).</summary>
     public const int ApothecaryId = 131;
@@ -251,6 +253,47 @@ public sealed class GameData
         }
     }
 
+    /// <summary>
+    /// The rulers who grant titles (rules.json Nobility.Courts; docs/titles-reputation.md): in 0.70 the title option (-45081)
+    /// is on the menus of the kings, governors, judges and the pirate leader, not on the city officials. A ruler already in
+    /// the NPC list gets the option; a missing one is placed at the 0.70 map pin. The option text is the pirate leader's
+    /// "Apply for a title" (NPC50503).
+    /// </summary>
+    private static Dictionary<int, NobleCourt> AddNobleCourts(Dictionary<int, NpcDefinition> npcs, NobilityRules rules)
+    {
+        var courts = new Dictionary<int, NobleCourt>();
+        foreach (NobleCourt court in rules.Courts)
+        {
+            NpcDefinition? npc = null;
+            if (court.Npc > 0 && npcs.TryGetValue(court.Npc, out NpcDefinition? known) && known.Scene == court.Scene) npc = known;
+            else if (court.Npc > 0) Log.Warn("Content", $"Court of {court.Nation}: NPC {court.Npc} is not in scene {court.Scene}; {court.Name} is not placed");
+            else if (npcs.ContainsKey(court.Id)) Log.Warn("Content", $"Court of {court.Nation}: NPC id {court.Id} is taken; {court.Name} is not placed");
+            else
+            {
+                npc = npcs[court.Id] = new NpcDefinition
+                {
+                    Id = court.Id,
+                    Scene = court.Scene,
+                    Model = court.Model,
+                    Name = court.Name,
+                    X = court.X,
+                    Y = court.Y,
+                    Z = court.Z,
+                    Greeting = $"Captains of good reputation who are friends of {court.Nation} may apply here for a title.",
+                    Options = [new DialogueOption { Action = DialogueAction.Bye, Text = "Goodbye" }],
+                };
+            }
+            if (npc == null) continue;
+            if (npc.Options.All(option => option.Action != DialogueAction.Nobility))
+            {
+                int bye = npc.Options.FindIndex(option => option.Action == DialogueAction.Bye);
+                npc.Options.Insert(bye < 0 ? npc.Options.Count : bye, new DialogueOption { Action = DialogueAction.Nobility, Text = "Apply for a title" });
+            }
+            courts[npc.Id] = court;
+        }
+        return courts;
+    }
+
     public static GameData Load(EmulatorSettings settings)
     {
         string folder = settings.Resolve("data\\game");
@@ -296,8 +339,10 @@ public sealed class GameData
         GameRules rules = GameRules.Load(settings);
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
         foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
+        Dictionary<int, NobleCourt> courts = AddNobleCourts(npcs, rules.Nobility);
         var data = new GameData
         {
+            Courts = courts,
             Creation = Read<CreationData>(folder, "creation.json"),
             Items = items,
             Npcs = npcs,

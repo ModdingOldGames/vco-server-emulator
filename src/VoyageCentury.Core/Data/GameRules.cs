@@ -235,8 +235,32 @@ public sealed class NobilityRules
     /// <summary>Titles of ranks 1-12 by faction (research sec3_nobility_ranks: European = Titles; Japanese, Chinese, Korean and
     /// pirate titles in English renderings of the Chinese names).</summary>
     public Dictionary<string, List<string>> FactionTitles { get; set; } = [];
-    /// <summary>Scene groups (scene id / 1000) whose official grants a faction's titles; other cities grant the European ones.</summary>
-    public Dictionary<string, List<int>> FactionGroups { get; set; } = [];
+    /// <summary>The ladder each nation's court grants (Japan: Japanese, Korea: Korean, Ming Empire: Chinese, Crete Pirates: Pirate);
+    /// every other nation grants the European titles (docs/titles-reputation.md).</summary>
+    public Dictionary<string, string> NationLadders { get; set; } = [];
+    /// <summary>Name of rank 0 by ladder (0.70 ebooktask.ini EB030501: Commoner; the pirates' "Wanderers").</summary>
+    public Dictionary<string, string> RankZero { get; set; } = [];
+    /// <summary>Amity a new character starts with per nation (research sec7, Tristan + Sina 2005 [high]).</summary>
+    public Dictionary<string, int> StartingAmity { get; set; } = [];
+    /// <summary>Nation of every character (CountryName; nationality is not modelled): the old single amity moves here.</summary>
+    public string HomeNation { get; set; } = "Greece";
+    /// <summary>Nations of scene groups that are no market port (Beijing, Jejudo, Ulleung): NationOfScene falls back to these.</summary>
+    public Dictionary<int, string> GroupNations { get; set; } = [];
+    /// <summary>The rulers who grant titles, one court per row (docs/titles-reputation.md).</summary>
+    public List<NobleCourt> Courts { get; set; } = [];
+
+    /// <summary>The ladder a nation's court grants ("European" when not listed).</summary>
+    public string Ladder(string nation) => NationLadders.TryGetValue(nation, out string? ladder) ? ladder : "European";
+
+    /// <summary>Name of a rank in a ladder, rank 0 included ("Commoner").</summary>
+    public string RankName(int rank, string ladder = "European")
+        => rank <= 0 ? (RankZero.TryGetValue(ladder, out string? name) ? name : "Commoner") : Title(rank, ladder);
+
+    /// <summary>Every noble title of a rank, in every ladder.</summary>
+    public IEnumerable<string> TitlesOfRank(int rank) => new[] { Title(rank) }.Concat(FactionTitles.Keys.Select(ladder => Title(rank, ladder))).Where(title => title.Length > 0).Distinct();
+
+    /// <summary>The highest rank the ladders have (12: 0.70 ebooktask.ini lists levels 0-12).</summary>
+    public int MaxRank => Titles.Count;
 
     /// <summary>The title of a rank (1-12) in a faction ("European" or unknown: <see cref="Titles"/>).</summary>
     public string Title(int rank, string faction = "European")
@@ -250,6 +274,28 @@ public sealed class NobilityRules
     public int Amity(int rank) => AmityStep * rank + AmityBase;
 
     public long Fee(int rank) => (long)FeeFactor * rank * rank * rank * rank;
+}
+
+/// <summary>
+/// A ruler who grants titles (rules.json Nobility.Courts): an existing NPC (<see cref="Npc"/>) gets the title option, or the
+/// server places one (<see cref="Id"/>, <see cref="Model"/>) at the 0.70 map pin.
+/// </summary>
+public sealed class NobleCourt
+{
+    public string Nation { get; set; } = "";
+    public string City { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Scene { get; set; }
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+    /// <summary>Existing NPC that is this ruler (0: the server adds one with <see cref="Id"/>).</summary>
+    public int Npc { get; set; }
+    public int Id { get; set; }
+    public int Model { get; set; }
+    public string Source { get; set; } = "";
+    /// <summary>The NPC id serving this court once installed.</summary>
+    public int NpcId => Npc > 0 ? Npc : Id;
 }
 
 public sealed class EconomyRules

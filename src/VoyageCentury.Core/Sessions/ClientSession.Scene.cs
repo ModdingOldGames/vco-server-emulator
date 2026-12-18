@@ -66,6 +66,9 @@ public sealed partial class ClientSession
         MigrateSkills();
         // records from before the vocation system count their vocation experience from their skills (once)
         EnsureVocation();
+        // per-nation amity: starting amity, and the old single amity moved to the home nation (once; docs/titles-reputation.md)
+        if (Nations.EnsureStart(character, Context.Data.Rules.Nobility))
+            Log.Info(Tag, $"Amity of '{character.Name}' set up per nation: {string.Join(", ", character.NationAmity.Select(pair => $"{pair.Key} {pair.Value}"))}");
 
         Fallen = false;
         _reviveDeadline = 0;

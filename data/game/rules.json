@@ -233,27 +233,293 @@
         "Pirate King"
       ]
     },
-    "FactionGroups": {
-      "Japanese": [
-        1055,
-        1056
-      ],
-      "Chinese": [
-        1053,
-        1057,
-        1058
-      ],
-      "Korean": [
-        1054,
-        1059,
-        1060
-      ],
-      "Pirate": [
-        1504,
-        1505,
-        1521
-      ]
-    }
+    "NationLadders": {
+      "Japan": "Japanese",
+      "Korea": "Korean",
+      "Ming Empire": "Chinese",
+      "Crete Pirates": "Pirate"
+    },
+    "RankZero": {
+      "European": "Commoner",
+      "Japanese": "Commoner",
+      "Chinese": "Commoner",
+      "Korean": "Commoner",
+      "Pirate": "Wanderers"
+    },
+    "StartingAmity": {
+      "Ottoman Empire": 30,
+      "Merchant Alliance": 20,
+      "Spain": 20,
+      "Greece": 20,
+      "Tunisia": 20,
+      "Crete Pirates": -100
+    },
+    "HomeNation": "Greece",
+    "GroupNations": {
+      "1058": "Ming Empire",
+      "1059": "Korea",
+      "1060": "Korea"
+    },
+    "Courts": [
+      {
+        "Nation": "Greece",
+        "City": "Athens",
+        "Name": "Aiolia, King of Athens",
+        "Scene": 1024001,
+        "X": 66.4,
+        "Y": 25.1,
+        "Z": -60.1,
+        "Npc": 29133,
+        "Source": "0.70 npc_menu npc02431.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Aiolia, King of Athens rules Athens [medium]; spot: 0.70 map2 world pin (66.4, -60.1) [client, high]; the existing NPC 29133 gets the option [server]"
+      },
+      {
+        "Nation": "Ottoman Empire",
+        "City": "Istanbul",
+        "Name": "Prince Toulson",
+        "Scene": 1026001,
+        "X": 33.33,
+        "Y": 5.31,
+        "Z": 46.08,
+        "Id": 958001,
+        "Model": 3201022,
+        "Source": "0.70 npc_menu NPC02617.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Prince Toulson rules Istanbul [medium]; spot: 0.70 map2 world pin (33.33, 46.08) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Ottoman Empire",
+        "City": "Beirut",
+        "Name": "Rustam",
+        "Scene": 1030001,
+        "X": 22.88,
+        "Y": 27.42,
+        "Z": 7.91,
+        "Npc": 29126,
+        "Source": "0.70 npc_menu npc03031.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Rustam rules Beirut [medium]; spot: 0.70 map2 world pin (22.88, 7.91) [client, high]; the existing NPC 29126 gets the option [server]"
+      },
+      {
+        "Nation": "Ottoman Empire",
+        "City": "Alexandria",
+        "Name": "Hussein",
+        "Scene": 1032001,
+        "X": 57.09,
+        "Y": 5.33,
+        "Z": 70.85,
+        "Npc": 28064,
+        "Source": "0.70 npc_menu npc03231.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Hussein rules Alexandria [medium]; spot: 0.70 map2 world pin (57.09, 70.85) [client, high]; the existing NPC 28064 gets the option [server]"
+      },
+      {
+        "Nation": "Ottoman Empire",
+        "City": "Algiers",
+        "Name": "Sanuya",
+        "Scene": 1034001,
+        "X": 78.13,
+        "Y": 30.05,
+        "Z": 20,
+        "Id": 958002,
+        "Model": 3201022,
+        "Source": "0.70 npc_menu NPC03417.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Sanuya rules Algiers [medium]; spot: 0.70 map2 world pin (78.13, 20) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Tunisia",
+        "City": "Tripoli",
+        "Name": "Mandin",
+        "Scene": 1033001,
+        "X": 17.24,
+        "Y": 12.26,
+        "Z": 45.06,
+        "Id": 958003,
+        "Model": 3201022,
+        "Source": "0.70 npc_menu npc03331.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Mandin rules Tripoli [medium]; spot: 0.70 map2 world pin (17.24, 45.06) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Merchant Alliance",
+        "City": "Genoa",
+        "Name": "Festa",
+        "Scene": 1018001,
+        "X": 27.41,
+        "Y": 3.91,
+        "Z": 8.52,
+        "Npc": 29102,
+        "Source": "0.70 npc_menu npc01831.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Festa rules Genoa [medium]; spot: 0.70 map2 world pin (27.41, 8.52) [client, high]; the existing NPC 29102 gets the option [server]"
+      },
+      {
+        "Nation": "Merchant Alliance",
+        "City": "Venice",
+        "Name": "Matteuzzo",
+        "Scene": 1022001,
+        "X": 49.14,
+        "Y": 0.73,
+        "Z": -30.97,
+        "Npc": 29160,
+        "Source": "0.70 npc_menu NPC02217.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Matteuzzo rules Venice [medium]; spot: 0.70 map2 world pin (49.14, -30.97) [client, high]; the existing NPC 29160 gets the option [server]"
+      },
+      {
+        "Nation": "Spain",
+        "City": "Barcelona",
+        "Name": "Franco",
+        "Scene": 1016001,
+        "X": 138.6,
+        "Y": 11.6,
+        "Z": -10.5,
+        "Id": 958004,
+        "Model": 3201022,
+        "Source": "0.70 npc_menu npc01631.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Franco rules Barcelona [medium]; spot: 0.70 map2 world pin (138.6, -10.5) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Spain",
+        "City": "Seville",
+        "Name": "Paulino",
+        "Scene": 1012001,
+        "X": 68.95,
+        "Y": -1.8,
+        "Z": 48.84,
+        "Id": 958005,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Paulino rules Seville [medium]; spot: 0.70 map2 world pin (68.95, 48.84) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Portugal",
+        "City": "Lisbon",
+        "Name": "Antonio",
+        "Scene": 1011001,
+        "X": -7.94,
+        "Y": 9.82,
+        "Z": -16.79,
+        "Npc": 29116,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Antonio rules Lisbon [medium]; spot: 0.70 map2 world pin (-7.94, -16.79) [client, high]; the existing NPC 29116 gets the option [server]"
+      },
+      {
+        "Nation": "Portugal",
+        "City": "Madeira",
+        "Name": "Cuesmes",
+        "Scene": 1036001,
+        "X": 25.17,
+        "Y": 7.28,
+        "Z": -26.26,
+        "Id": 958006,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Cuesmes rules Madeira [medium]; spot: 0.70 map2 world pin (25.17, -26.26) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "England",
+        "City": "London",
+        "Name": "Queen Elizabeth",
+        "Scene": 1007001,
+        "X": 21.27,
+        "Y": 12.83,
+        "Z": -136.32,
+        "Id": 958007,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Queen Elizabeth rules London [medium]; spot: 0.70 map2 world pin (21.27, -136.32) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "France",
+        "City": "Bordeaux",
+        "Name": "Governor General",
+        "Scene": 1010001,
+        "X": 43.84,
+        "Y": 13.86,
+        "Z": 35.28,
+        "Id": 958008,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Governor General rules Bordeaux [medium]; spot: 0.70 map2 world pin (43.84, 35.28) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Dutch Republic",
+        "City": "Amsterdam",
+        "Name": "Fergus",
+        "Scene": 1008001,
+        "X": 69.73,
+        "Y": 4.58,
+        "Z": -49.18,
+        "Id": 958009,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Fergus rules Amsterdam [medium]; spot: 0.70 map2 world pin (69.73, -49.18) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Holy Roman Empire",
+        "City": "Hamburg",
+        "Name": "Drich",
+        "Scene": 1003001,
+        "X": 48.79,
+        "Y": 10.13,
+        "Z": -195.36,
+        "Id": 958010,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Drich rules Hamburg [medium]; spot: 0.70 map2 world pin (48.79, -195.36) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Norway",
+        "City": "Oslo",
+        "Name": "Bull",
+        "Scene": 1001001,
+        "X": -218.45,
+        "Y": 18.3,
+        "Z": 126.19,
+        "Id": 958011,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Bull rules Oslo [medium]; spot: 0.70 map2 world pin (-218.45, 126.19) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Sweden",
+        "City": "Stockholm",
+        "Name": "Gustav",
+        "Scene": 1035001,
+        "X": 75.77,
+        "Y": 2.56,
+        "Z": -64.66,
+        "Id": 958012,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Gustav rules Stockholm [medium]; spot: 0.70 map2 world pin (75.77, -64.66) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Japan",
+        "City": "Edo",
+        "Name": "Takahisa Tokugawa",
+        "Scene": 1056002,
+        "X": 17.02,
+        "Y": 3.81,
+        "Z": 70.25,
+        "Id": 958013,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Takahisa Tokugawa rules Edo [medium]; spot: 0.70 map2 world pin (17.02, 70.25) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Korea",
+        "City": "Seoul",
+        "Name": "Li He",
+        "Scene": 1054001,
+        "X": -7.29,
+        "Y": 14.27,
+        "Z": -32.35,
+        "Id": 958014,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Li He rules Seoul [medium]; spot: 0.70 map2 world pin (-7.29, -32.35) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Ming Empire",
+        "City": "Beijing",
+        "Name": "Emperor",
+        "Scene": 1058001,
+        "X": 9.33,
+        "Y": 5.53,
+        "Z": -272,
+        "Id": 958015,
+        "Model": 3201022,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Emperor rules Beijing [medium]; spot: 0.70 map2 world pin (9.33, -272) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      },
+      {
+        "Nation": "Crete Pirates",
+        "City": "Crete Bandit Camp",
+        "Name": "Babarosa II",
+        "Scene": 1505001,
+        "X": 78.24,
+        "Y": 10.88,
+        "Z": -131.95,
+        "Id": 958016,
+        "Model": 3201022,
+        "Source": "0.70 npc_menu NPC50503.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; NPC50503 \"Pirate Island member\" menu \"Apply for a title\" [client, high]; the leader standing at the Crete Bandit Camp pin IDName00005032 (Babarosa II) [low]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+      }
+    ]
   },
   "Economy": {
     "SilverCap": 2100000000,
@@ -328,7 +594,7 @@
     "Skills lessons": "every lesson 1,000 (ClientSession.LessonPrice): BBO live Skill Tutor 'Learnning [Fishing] costs [1000]' (BBO-Wiki obs #389) + user decision 2026-12-17 [bbo live]; the 0.70 fees 5,000 (gathering), 1,200 alchemy, 18,000 sewing, 8,000 ship-building, 7,000 weapons, 10,000 shooting/medicine (client NpcMenuStr.ini, research gaps_q2 [high]) stay in SkillLesson.Price070; docs/research/bbo-wiki-crossref-skills.md",
     "Character.BaseHp/HpPerBareHandedLevel": "HP 110 at creation = 100 + 10 (Bare-handed 1), Tristan Alexandria stats [high]",
     "Character.DeathReputationLossPercent": "a death destroys 3% of reputation, 17173 zt2-1 [high]",
-    "Nobility": "Rep 50R^4, Amity 4+8R, fee 200R^4, 12 ranks, titles per faction: research sec3_nobility_ranks (Sina 1406224144 + Tristan) [high]; FactionGroups: which officials grant which titles [low]; Japanese and Korean names as the 0.70 client spells them (namelist IDName00006768-6803, ebooktask.ini EB030501 rank table: Samurai .. Shogun, Tenno; the 1.21 client still had Zu Qing Tou .. Xiu Lao) [high]",
+    "Nobility": "Rep 50R^4, Amity 4+8R, fee 200R^4, 12 ranks, titles per faction: research sec3_nobility_ranks (Sina 1406224144 + Tristan) [high]; Courts: the rulers who grant titles (0.70 npc_menu title option -45081 on ten rulers [client, high]; the other nations' rulers from Almanac 1.09 rulers.csv at their 0.70 map pins [medium]); NationLadders, RankZero (ebooktask.ini EB030501), StartingAmity (research sec7 Tristan + Sina 2005 [high]), GroupNations [server]; docs/titles-reputation.md; Japanese and Korean names as the 0.70 client spells them (namelist IDName00006768-6803, ebooktask.ini EB030501 rank table: Samurai .. Shogun, Tenno; the 1.21 client still had Zu Qing Tou .. Xiu Lao) [high]",
     "Pets": "moved to data/game/pets.json (Rules + RuleSources, docs/pets.md): IGG 2008 pet guide first, IGG 2007 where it is silent; the +50% land XP of 17173 (Chinese edition) is dropped, the IGG rules give the pet its own EXP",
     "Economy.WarehouseSlots/WarehouseLoad": "18 slots / 500 weight base, Sina 223460 + VKen85 [high]",
     "Economy.TradeDiscountPercent/TradeBonusPercent/TradeTaxPercent": "10% / 10% / 1% base port tax, VKen85 Feb 2007 [medium]",

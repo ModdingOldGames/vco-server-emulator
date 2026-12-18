@@ -137,6 +137,7 @@ public sealed class CreateCharacterHandler : IMessageHandler
             Skills = skills,
         };
         CharacterSex.Repair(created, creation);
+        Nations.EnsureStart(created, session.Context.Data.Rules.Nobility);
         characters.Add(created);
         session.Context.Accounts.Save();
         Log.Info(session.Tag, $"Created character '{name}' (role {role.Id}, face {face.Id}, city {city})");

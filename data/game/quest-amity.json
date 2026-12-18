@@ -1,0 +1,183 @@
+{
+  "_about": "Which nation's amity a quest reward raises or lowers (docs/titles-reputation.md). Generated from data/game/research-070/igg-site/quests_found.csv (IGG quest guide pages, 2009 archive) by matching each 'Amity in <nation> +N' reward to our quest (Story rows by id and name, others by name), credited on the chain's last step. Amity offered in only one reward choice is left out; 'The carnival in Venice' (+200 Merchant Alliance) is left out as a probable typo. A quest not listed here credits its own Amity to the nation of its giver's port.",
+  "Quests": {
+    "258": {
+      "Quest": "Strike Smugglers",
+      "Nations": {
+        "Greece": 4
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 87 'Strike Smugglers': Greece +4; https://web.archive.org/web/20090216162914/http://vc.igg.com/getting/index.php?ac=36) [high]; on the chain's last step 258 [server]"
+    },
+    "507": {
+      "Quest": "Rampant pirates: Innocent Montreuil",
+      "Nations": {
+        "Greece": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 26 'Rampant pirates: Looking for lost sailors': Greece +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 507 [server]"
+    },
+    "509": {
+      "Quest": "Counterattack Spain.",
+      "Nations": {
+        "Portugal": 10
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 30 'Counterattack Spain': Potugal +10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 509 [server]"
+    },
+    "519": {
+      "Quest": "Visiting merchant",
+      "Nations": {
+        "Portugal": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 15 'Visiting merchant: secret visit': Portugal +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 519 [server]"
+    },
+    "531": {
+      "Quest": "The war between politics and religion",
+      "Nations": {
+        "Ottoman Empire": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 45 'The war between politics and religion:the discontentment of Abdul': Ottoman +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 531 [server]"
+    },
+    "536": {
+      "Quest": "The Koran in the Blue Mosque",
+      "Nations": {
+        "Ottoman Empire": 10
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 46 'The Koran in the Blue Mosque': Ottoman +10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 536 [server]"
+    },
+    "60801": {
+      "Quest": "Task of the Port",
+      "Nations": {
+        "Dutch Republic": 8
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 152 'Task of the Port': Holland +8; https://web.archive.org/web/20090216162914/http://vc.igg.com/getting/index.php?ac=36) [high]; on the chain's last step 60801 [server]"
+    },
+    "65301": {
+      "Quest": "Help the Old Woman",
+      "Nations": {
+        "Ming Empire": 15
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 190 'Help the Old Woman': Ming Dynasty +15; https://web.archive.org/web/20090216162914/http://vc.igg.com/getting/index.php?ac=36) [high]; on the chain's last step 65301 [server]"
+    },
+    "65401": {
+      "Quest": "Unite against Japanese Pirates",
+      "Nations": {
+        "Korea": 20
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 194 'Unite against Japanese Pirates': Korean +20; https://web.archive.org/web/20090216162914/http://vc.igg.com/getting/index.php?ac=36) [high]; on the chain's last step 65401 [server]"
+    },
+    "70704": {
+      "Quest": "War Preparations",
+      "Nations": {
+        "England": 14
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 367 'War Preparations': Britain +14; https://web.archive.org/web/20090217111422/http://vc.igg.com/getting/index.php?ac=38) [high]; on the chain's last step 70704 [server]"
+    },
+    "75303": {
+      "Quest": "Navy Base Expansion",
+      "Nations": {
+        "Ming Empire": 18
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 501 'Navy Base Expansion': Ming Dynasty +18; https://web.archive.org/web/20090217111422/http://vc.igg.com/getting/index.php?ac=38) [high]; on the chain's last step 75303 [server]"
+    },
+    "75703": {
+      "Quest": "Zen Practice",
+      "Nations": {
+        "Ming Empire": 10,
+        "Japan": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 511 'Zen Practice': Ming Dynasty +10, Japan +5; https://web.archive.org/web/20090217111422/http://vc.igg.com/getting/index.php?ac=38) [high]; on the chain's last step 75703 [server]"
+    },
+    "75801": {
+      "Quest": "Tea Ceremony",
+      "Nations": {
+        "Ming Empire": 10
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 512 'Tea Ceremony': Ming Dyasty +10; https://web.archive.org/web/20090217111422/http://vc.igg.com/getting/index.php?ac=38) [high]; on the chain's last step 75801 [server]"
+    },
+    "5060400": {
+      "Quest": "Venice's spices (4/4)",
+      "Nations": {
+        "Merchant Alliance": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 4 'Venice 's spices': Marchant alliance +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5060400 [server]"
+    },
+    "5100500": {
+      "Quest": "The alliance with Britain (3/3)",
+      "Nations": {
+        "Portugal": 10
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 29 'The alliance with Britain : Queen's regret': Portugal 10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5100500 [server]"
+    },
+    "5131500": {
+      "Quest": "Helpless Love (2/2)",
+      "Nations": {
+        "Merchant Alliance": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 36 'Helpless Love: The ultimate result': Merchant Alliance +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5131500 [server]"
+    },
+    "5151500": {
+      "Quest": "Fall in Love with a Stranger (7/7)",
+      "Nations": {
+        "Ottoman Empire": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 42 'Fall in love with a stranger: Search for lover': Ottoman +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5151500 [server]"
+    },
+    "5160350": {
+      "Quest": "The story of Jarolim (5/5)",
+      "Nations": {
+        "Greece": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 5 'The story of Caroline': Greece +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5160350 [server]"
+    },
+    "5170250": {
+      "Quest": "Enroll sailors by force (2/2)",
+      "Nations": {
+        "Ottoman Empire": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 6 'Enroll sailors by force': ottoman +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5170250 [server]"
+    },
+    "5180250": {
+      "Quest": "Valuable Artwork (2/2)",
+      "Nations": {
+        "Greece": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 7 'Valuable Artwork': Greece +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5180250 [server]"
+    },
+    "5200250": {
+      "Quest": "Opening new sea route: Dagama's wish (3/3)",
+      "Nations": {
+        "Portugal": 10
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 3 'Opening new sea route: The wish of Dagama': Portugal +10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5200250 [server]"
+    },
+    "5210800": {
+      "Quest": "The reason behind inferior wine (5/5)",
+      "Nations": {
+        "Ottoman Empire": 10,
+        "England": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 60 'The reason for inferior wine: Investigate the truth of inferior wine': Ottoman +10, Britain +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5210800 [server]"
+    },
+    "5270250": {
+      "Quest": "Seek for rare treasure (2/2)",
+      "Nations": {
+        "Ottoman Empire": 10
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 38 'Seek for rare treasure': Ottoman +10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5270250 [server]"
+    },
+    "5300600": {
+      "Quest": "Ambition to Venice (5/5)",
+      "Nations": {
+        "Merchant Alliance": 5,
+        "Ottoman Empire": -2
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 39 'Ambition to Venice : Choice': Marchant Alliance +5, Ottoman -2, Merchant Alliance +5, Ottoman -2; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5300600 [server]"
+    },
+    "5380300": {
+      "Quest": "Stonehenge (2/2)",
+      "Nations": {
+        "England": 5
+      },
+      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 31 'Stonehenge': Britain +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5380300 [server]"
+    }
+  }
+}

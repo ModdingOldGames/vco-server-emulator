@@ -10,8 +10,8 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>
 /// Ships and noble titles as in 0.70 (docs/audit-ships-reputation.md): the shipyard sells the beginner ship only, a rebuild
 /// asks for the attribute of the new ship's class (Structure for merchant ships, Maneuverability for adventure ships,
-/// Military Equipment for warships), docked ships stay in the port where they were left, and the city official grants the
-/// title with the 0.70 messages.
+/// Military Equipment for warships), docked ships stay in the port where they were left, and the King of Athens grants the
+/// title with the 0.70 messages, checked against the amity with Greece.
 /// </summary>
 [Collection("server")]
 public sealed class ShipsReputationTests
@@ -130,19 +130,32 @@ public sealed class ShipsReputationTests
     }
 
     [ClientInstallFact]
-    public async Task The_official_grants_the_title_with_the_0_70_messages()
+    public async Task The_king_of_Athens_grants_the_title_with_the_0_70_messages()
     {
         using GameClient noble = await JoinAsync("itnobletitle");
         await GoAsync(noble, Athens);
         NobilityRules rules = GameRules.Load(_fixture.Server!.Settings).Nobility;
+        const int aiolia = 29133;
         OnServer(_ =>
         {
             ClientSession session = Session("Itnobletitle");
             session.Character.Rank = 0;
             session.Character.Reputation = (int)rules.Reputation(1);
-            session.Character.Amity = rules.Amity(1);
+            // plenty of amity with the Ottomans is no help at the court of Greece
+            session.Character.NationAmity["Greece"] = rules.Amity(1) - 1;
+            session.Character.NationAmity["Ottoman Empire"] = 100;
+            session.SetMoney(rules.Fee(1));
+            session.ApplyForNobility(aiolia);
+            return 0;
+        });
+        Assert.True(await HearAsync(noble, "Your amity with Greece is too low"), "the court of Greece did not check the amity with Greece");
+        Assert.Equal(0, OnServer(_ => Session("Itnobletitle").Character.Rank));
+        OnServer(_ =>
+        {
+            ClientSession session = Session("Itnobletitle");
+            session.Character.NationAmity["Greece"] = rules.Amity(1);
             session.SetMoney(0);
-            session.ApplyForNobility();
+            session.ApplyForNobility(aiolia);
             return 0;
         });
         Assert.True(await HearAsync(noble, "enough money to pay for the title application"), "no 0.70 fee refusal");
@@ -150,7 +163,7 @@ public sealed class ShipsReputationTests
         {
             ClientSession session = Session("Itnobletitle");
             session.SetMoney(rules.Fee(1));
-            session.ApplyForNobility();
+            session.ApplyForNobility(aiolia);
             return 0;
         });
         Assert.True(await HearAsync(noble, "Congratulations on your new Title"), "no 0.70 title message");

@@ -205,10 +205,18 @@ public sealed partial class ClientSession
         List<QuestItem> options = quest.RewardChoice ? quest.RewardItems.Where(item => !marked || item.Choice).ToList() : [];
         foreach (QuestItem item in quest.RewardItems.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {ItemName(item.Name)}");
         if (options.Count > 0) parts.Add($"one of: {string.Join(" / ", options.Select(item => ItemName(item.Name)))}");
-        if (quest.Amity > 0) parts.Add($"{quest.Amity} amity");
+        foreach ((string nation, int amount) in QuestAmity(quest)) parts.Add($"{amount:+#;-#} amity with {nation}");
         if (quest.RewardTitle.Length > 0) parts.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) parts.Add($"{quest.Reputation} reputation");
         return DialogueText(Join(parts));
+    }
+
+    /// <summary>The amity a quest's reward gives, by nation (quest-amity.json, else its Amity to the giver's nation).</summary>
+    public IReadOnlyList<(string Nation, int Amount)> QuestAmity(QuestDefinition quest)
+    {
+        string giverNation = NationOfScene(Context.Data.Npcs.TryGetValue(quest.Giver, out NpcDefinition? giver) ? giver.Scene : Scene);
+        if (giverNation.Length == 0) giverNation = Rule.Nobility.HomeNation;
+        return QuestAmityTable.For(Context.Settings).Credits(quest, giverNation);
     }
 
     public void AcceptQuest(int npc, QuestDefinition quest)
@@ -650,12 +658,10 @@ public sealed partial class ClientSession
             if (amount > 0) GainQuestExperience(skill, amount);
         if (quest.RewardTitle.Length > 0) GrantTitle(quest.RewardTitle);
         if (quest.Reputation > 0) GainReputation(quest.Reputation);
-        if (quest.Amity > 0)
+        foreach ((string nation, int amount) in QuestAmity(quest))
         {
-            Character.Amity += quest.Amity;
-            string nation = NationOfScene(Context.Data.Npcs.TryGetValue(quest.Giver, out var giver) ? giver.Scene : Scene);
-            if (nation.Length > 0) ChangeNationAmity(nation, quest.Amity);
-            SystemMessage($"Your amity with {(nation.Length > 0 ? nation : Properties.Text("CountryName", "this country"))} rises by {quest.Amity}.");
+            ChangeNationAmity(nation, amount);
+            SystemMessage($"Your amity with {nation} {(amount > 0 ? "rises" : "falls")} by {Math.Abs(amount)}.");
         }
         foreach (QuestItem reward in rewards)
         {

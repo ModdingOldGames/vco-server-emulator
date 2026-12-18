@@ -330,7 +330,7 @@ client sets (`data/game/generated` = 0.70, `data/game/generated-121` = beta 1.21
 | Stunts | Voyage stunts 30 SP | 100 SP, 120 s (EN 2007) | high |
 | Tutor stunt caps | newbie ports 3, others 10 | 3 newbie ports, 5 Tripoli/Venice/Genoa/Barcelona/Algiers, 7 Seville/London/Hamburg/Oslo/Stockholm/Reykjavik/Madeira/Las Palmas, 8 Aden/Quanzhou, 9 Nagasaki/Edo, 10 Seoul/Zhigu/Beijing (others 10 [low]) | high |
 | Lesson fees | - | confirmed by the client's NpcMenuStr.ini (gaps_q2); since 2026-12-17 every lesson costs 1,000 (BBO live tutor + user decision, docs/research/bbo-wiki-crossref-skills.md) | high (0.70 fees) / bbo live (1,000) |
-| Nobility | European titles | formulas confirmed (50R^4, 4+8R, 200R^4); Japanese, Chinese, Korean and pirate titles granted by the officials of those cities (`FactionGroups` [low]) | high |
+| Nobility | European titles | formulas confirmed (50R^4, 4+8R, 200R^4); each nation's ruler grants its ladder (Japanese, Chinese, Korean, pirate, else European) against the amity with that nation: 0.70 npc_menu title option on ten rulers [client, high], the other nations' rulers from Almanac 1.09 rulers.csv at their 0.70 pins [medium] (`Nobility.Courts`; docs/titles-reputation.md) | high |
 | Death | -1% reputation | -3% (17173 zt2-1) | high |
 | Pets | hunger -1/min, starving loses loyalty | satiation -1/min out and -1 on dismissal; 70-100: +1 health/loyalty per 30 min; 0-49: -1 per 5 min; loyalty 0: runs away; summoned pet +50% land combat XP | high |
 | Trade goods | weight 1 | Sina 2005 weights 20-65 (matched by Chinese name via mapped.ini or English name), else the wiki weight, else the level median; the ship slows past 70% load (sea rules, unchanged) | high / low-medium |
@@ -348,8 +348,9 @@ client sets (`data/game/generated` = 0.70, `data/game/generated-121` = beta 1.21
 * Alliance quests: 21 (alliance, city) groups differ in count (Artisan pages list 21 sub-tasks for each newbie city, the client
   6-7; some adventurer pages are merged/shifted) and keep the title rules; ship "maneuverability" experience is given as
   Voyage experience; most item rewards (drawings, passes) have no server item yet.
-* Nation amity per country (Ottoman 30, Spain/Greece/Tunisia 20, Crete pirates -100 at creation): the server keeps one amity
-  value.
+* Nation amity per country (Ottoman 30, Spain/Greece/Tunisia 20, Crete pirates -100 at creation): applied
+  (`Nobility.StartingAmity`, per-nation amity everywhere; docs/titles-reputation.md). Quest amity by nation from the IGG
+  2009 quest guide: `data/game/quest-amity.json` (25 quests).
 * Banking: the bank safe and investments (06 Mar 2007 patch) and warehouse transfer fees are not modelled; warehouse base 18
   slots / 500 weight already matched.
 * Prologue/novice/Tortuga/main story: the research's 11-step prologue matches the existing prologue (3,000 silver messenger

@@ -366,6 +366,10 @@ public sealed partial class ClientSession
         if (ordinary)
         {
             Character.PlayerKills++;
+            // Amity with the victim's nation falls by the victim's noble rank (17173 zt2-1, research sec6 [high]).
+            string victimNation = victim.Properties.Text("CountryName", "") is { Length: > 0 } country && Sea.Combat.Traffic.Nations.ContainsValue(country)
+                ? country : Rule.Nobility.HomeNation;
+            if (victim.Character.Rank > 0) ChangeNationAmity(victimNation, -victim.Character.Rank);
             // Blue or Pink kills Blue: Red (notoriety 2); a Red killer gains +1 per Blue victim [17173 zt2-1, high].
             Character.Notoriety = Character.Notoriety >= Pvp.RedNotoriety
                 ? Character.Notoriety + Math.Max(1, Pvp.NotorietyPerMurder)

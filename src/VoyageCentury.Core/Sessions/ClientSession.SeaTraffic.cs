@@ -1,5 +1,6 @@
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Protocol;
 
 namespace VoyageCentury.Core.Sessions;
 
@@ -36,16 +37,12 @@ public sealed partial class ClientSession
         else after = before >= cap ? before : Math.Min(cap, after);
         if (after == before) return 0;
         Character.NationAmity[nation] = after;
+        SendCountryAmity();
         return after - before;
     }
 
-    /// <summary>The nation of a port scene's group (seacombat.json Traffic.Nations), "" for none.</summary>
-    public string NationOfScene(int scene)
-    {
-        int group = scene / 1000;
-        MarketPort? port = GameplayData.For(Context.Settings).Ports.FirstOrDefault(p => p.Groups.Contains(group));
-        return port != null && Sea.Combat.Traffic.Nations.TryGetValue(port.Place, out string? nation) ? nation : "";
-    }
+    /// <summary>The nation of a port scene's group (seacombat.json Traffic.Nations, else rules.json Nobility.GroupNations), "" for none.</summary>
+    public string NationOfScene(int scene) => Nations.OfScene(GameplayData.For(Context.Settings), Sea.Combat.Traffic, Rule.Nobility, scene);
 
     /// <summary>One attack of this captain on a traffic ship landed (broadside, ram, boarding).</summary>
     internal void OnTrafficAttacked(SeaNpcState ship)
@@ -75,7 +72,10 @@ public sealed partial class ClientSession
         SeaWorld sea = Sea;
         SeaTrafficRules rules = sea.Combat.Traffic;
         if (definition.Nation.Length > 0 && NationAmity(definition.Nation) > -1)
+        {
             Character.NationAmity[definition.Nation] = -1;
+            SendCountryAmity();
+        }
         string enemy = sea.TrafficEnemyOf(definition);
         int importance = Math.Max(1, definition.Importance);
         int gained = ChangeNationAmity(enemy, importance, cap: importance * Math.Max(1, rules.EnemyAmityTimes));
@@ -114,9 +114,21 @@ public sealed partial class ClientSession
             if (!InWorld || Scene != scene || Imprisoned || NationAmity(nation) >= 0) return;
             // served, the prisoner is a friend of the nation again (woniu 2j/hhcs_10: "friendly")
             Character.NationAmity[nation] = 0;
+            SendCountryAmity();
             Arrest($"The guards of {nation} recognise an enemy of their country");
         });
         return true;
+    }
+
+    /// <summary>Rows of the CountryAmity table: every nation with a value, by name.</summary>
+    private IEnumerable<object[]> CountryAmityRows()
+        => Character.NationAmity.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => new object[] { pair.Key, pair.Value.ToString() });
+
+    /// <summary>Sends the Society tab's amity list again (after any change).</summary>
+    public void SendCountryAmity()
+    {
+        if (!InWorld) return;
+        SendTable(GameTables.CountryAmity, CountryAmityRows());
     }
 
     /// <summary>"Amity" (text command): this captain's amity with every nation and faction he has dealt with.</summary>
