@@ -36,7 +36,23 @@ public sealed partial class ActivitySimulator
         "Argonauts", "SeaWolves", "Windrose", "BlueAnchor", "GoldenFleece", "Mariners", "TideRiders", "NorthStar", "SaltBrothers",
         "IronKeel", "Corsairs", "Navigators", "CrimsonSail", "Leviathan", "Meridian",
     ];
+    /// <summary>Tenets of bot guilds (GUILD-01: every bot guild said "Founded by X. All sailors welcome.") [server].</summary>
+    private static readonly string[] GuildTenets =
+    [
+        "Traders of the Mediterranean. We share routes and prices; members help each other fill the hold.",
+        "We hunt pirates from Crete to the Caribbean. Gunners and swordsmen welcome.",
+        "A guild of explorers: discoveries, maps and treasure. Patience required, glory guaranteed.",
+        "Craftsmen and gatherers. Bring ore, timber and cloth; leave with ships and steel.",
+        "Northern sailors from the Baltic and the North Sea. Cold water, warm hearts.",
+        "Friends first, fleet second. New captains are taught the ropes.",
+        "Merchants of fortune. Contribution counts; idlers are left in port.",
+        "We sail together on Sundays and fight together every day. Be polite in guild chat.",
+        "Shipwrights and navigators. Our docks build the fastest hulls in Europe.",
+        "Adventurers bound for the New World. Ask for an escort before your first crossing.",
+    ];
 
+    /// <summary>0.70 guild emblems: TEXTURES/interface/ConFlag/0.tga to 30.tga.</summary>
+    public const int BotGuildFlags = 31;
     private readonly ServerContext _context;
     private readonly PopulationWorld _world;
     private readonly PopulationSettings _settings;
@@ -1978,12 +1994,21 @@ public sealed partial class ActivitySimulator
         }
     }
 
+    /// <summary>A bot guild's tenet and symbol (GUILD-01): one of the tenets, one of the 0.70 emblems 0-30.</summary>
+    public static (string Tenet, int Flag) BotGuildLook(Random random) => (GuildTenets[random.Next(GuildTenets.Length)], random.Next(BotGuildFlags));
+
     private void GuildErrand(PopulationBot bot, CharacterRecord record, long at, Random random)
     {
         if (record.Guild.Length > 0)
         {
             Guild? own = GuildDirectory.Find(_context, record.Guild);
             if (own == null) { record.Guild = ""; return; }
+            // guilds bots founded before GUILD-01 kept the generic tenet and no symbol: give them both once
+            if (own.Members.FirstOrDefault(m => m.Duty == GuildDuty.Leader)?.Name == record.Name && own.Tenet.EndsWith(". All sailors welcome.", StringComparison.Ordinal))
+            {
+                (own.Tenet, own.Flag) = BotGuildLook(random);
+                GuildDirectory.SaveAll();
+            }
             int gift = (int)Math.Min(5000, record.Money / 100);
             if (gift >= 100)
             {
@@ -2008,8 +2033,10 @@ public sealed partial class ActivitySimulator
             if (name != null)
             {
                 _progress.AddMoney(record, -GuildDirectory.CreationFee);
-                GuildDirectory.Found(_context, name, new GuildMember { Name = record.Name, Duty = GuildDuty.Leader, Contribution = GuildDirectory.FounderContribution, Photo = record.Face, SkillLevel = _progress.TotalLevel(record) },
-                    $"Founded by {record.Name}. All sailors welcome.", GuildDirectory.CreationFee);
+                Guild? founded = GuildDirectory.Found(_context, name, new GuildMember { Name = record.Name, Duty = GuildDuty.Leader, Contribution = GuildDirectory.FounderContribution, Photo = record.Face, SkillLevel = _progress.TotalLevel(record) },
+                    BotGuildLook(random).Tenet, GuildDirectory.CreationFee);
+                // a symbol of the 0.70 guild emblems (TEXTURES/interface/ConFlag/0-30) like a player picks at the official
+                if (founded != null) { founded.Flag = BotGuildLook(random).Flag; GuildDirectory.SaveAll(); }
                 record.Guild = name;
                 bot.Note($"founded the guild {name}", at);
                 return;
