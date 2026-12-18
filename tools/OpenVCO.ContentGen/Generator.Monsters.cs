@@ -67,14 +67,20 @@ public sealed partial class Generator
 
     /// <summary>Live count of a research monster in its scene (gaps3_respawn, RESEARCH_GAPS3.md Q2): beach crabs 7-14+ and sea
     /// turtles 8-15 on a dock beach (10 and 8, packs of 4-7), 2-3 Depressed Poets on the plateau (2 of each level-10 suburb
-    /// mini-boss [estimate by analogy]), else packs of 3-5 (4), 5-8 per clearing; other bosses 1 [low].</summary>
-    private static (int Count, string Note) ResearchCount(string name, bool boss) => name switch
+    /// mini-boss [estimate by analogy]), else packs of 3-5 (4), 5-8 per clearing; other bosses 1 [low].
+    /// Crete Inland (the pirates' island, 393 m across): two clearings of 6 for each pirate kind (WORLD-02, 2026-12-18: "the
+    /// crete island still feels empty... it had lots of pirate mobs"; one pack each left most of the island bare) [estimate].</summary>
+    private static (int Count, string Note) ResearchCount(string name, bool boss, int scene = 0) => name switch
     {
+        _ when scene == CreteInland && !boss && name.StartsWith("Pirate ", StringComparison.Ordinal)
+            => (12, "count 12 = two clearings of 6 (gaps3_respawn: 5-8 per clearing [medium]; two clearings for Crete Inland after the 2026-12-18 report) [estimate]"),
         "Crab" => (10, "count 10 (gaps3_respawn: 7-14+ crabs per beach strip, packs of 4-7) [high]"),
         "Turtle" => (8, "count 8 (gaps3_respawn: 8-15 sea turtles on a beach strip) [high]"),
         "Depressed Poet" or "Mad Blacksmith" or "Greedy Merchant" or "Evil Alchemist" => (2, "count 2 (gaps3_respawn: 2-3 concurrent Depressed Poets) [estimate by analogy]"),
         _ => boss ? (1, "count [low]") : (4, "count 4 (gaps3_respawn: packs of 3-5, 5-8 per clearing) [medium]"),
     };
+
+    private const int CreteInland = 1505999;
 
     private sealed record Plan(int Model, string Name, int Level, bool Boss, int Count, string Source, ResearchRow? Row = null);
 
@@ -133,7 +139,7 @@ public sealed partial class Generator
                         if (row == null || !_researchCreature.TryGetValue(row, out var creature) || creature.Model == 0) { _notes.Add($"research monster '{research}' has no row or model"); continue; }
                         // The dungeon table lists the Guardian Elf Tiger among the mausoleum bosses (the land table does not).
                         bool boss = row.Flag("is_boss") || research == "Elf Tiger";
-                        (int count, string countNote) = ResearchCount(creature.Name, boss);
+                        (int count, string countNote) = ResearchCount(creature.Name, boss, sceneId);
                         Add(sceneId, new Plan(creature.Model, creature.Name, row.Int("level") ?? 0, boss, count,
                             $"spawn: research region '{row.Text("scene_or_region")}' -> scene {sceneId} [medium]; model {creature.Model}: {creature.Evidence}; {countNote}", row));
                     }
