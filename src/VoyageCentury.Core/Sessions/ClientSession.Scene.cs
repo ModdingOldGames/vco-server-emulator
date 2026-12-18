@@ -646,20 +646,24 @@ public sealed partial class ClientSession
     public void SendMonster(MonsterDefinition monster, string note)
     {
         Send(ScenePackets.CreateObject(monster.Id, ObjectKind.Npc, monster.Model), note);
-        Send(ScenePackets.ObjectProperties(monster.Id, new PropertyBag
+        var arms = MonsterArms.Of(monster.Name);
+        var properties = new PropertyBag
         {
             ["Name"] = monster.Name,
             ["Model"] = monster.Model,
             ["Photo"] = MonsterPortraits.Of(monster.Model),
             ["SelectState"] = HostileSelectState,
-            ["ActionSet"] = 0,
+            ["ActionSet"] = arms?.ActionSet ?? 0,
             ["CollideRadius"] = 0.5f,
             ["HP"] = Context.World.Monster(monster, Copy).Hp,
             ["MaxHP"] = monster.Hp,
             ["RatioHP"] = 100 * Context.World.Monster(monster, Copy).Hp / Math.Max(1, monster.Hp),
             ["RatioSP"] = 100,
             ["Level"] = monster.Level,
-        }), note);
+        };
+        // a humanoid's weapon on s_weapon (NPC-01), drawn like a player's worn weapon
+        if (arms is { } hand) properties["RightHand"] = hand.RightHand;
+        Send(ScenePackets.ObjectProperties(monster.Id, properties), note);
         MonsterState state = Context.World.Monster(monster, Copy);
         Send(ScenePackets.PlaceObject(monster.Id, state.X, monster.Y, state.Z, orient: Context.World.HeadingOf(state)), note);
         Send(ScenePackets.ShowObject(monster.Id), note);
