@@ -81,7 +81,7 @@ public sealed class GameEventCatalog
                 (float x, float y, float z) = OpenGround(settings, scene, spawn.X + 2.5f, spawn.Z + 1.5f, spawn.Y);
                 var made = new NpcDefinition
                 {
-                    Id = id, Scene = scene, Model = NpcModel, Name = npc.Name, X = x, Y = y, Z = z, Facing = Facing(settings, scene, x, z, y),
+                    Id = id, Scene = scene, Model = npc.Model != 0 ? npc.Model : NpcModel, Name = npc.Name, X = x, Y = y, Z = z, Facing = Facing(settings, scene, x, z, y),
                     Greeting = npc.Greeting, Event = definition.Key,
                     Options = [new DialogueOption { Action = DialogueAction.Bye, Text = "Goodbye" }],
                 };
@@ -262,6 +262,8 @@ public sealed class EventNpc
     /// <summary>Articles the NPC sells and their prices.</summary>
     public Dictionary<string, int> Shop { get; set; } = [];
     public int Id { get; set; }
+    /// <summary>The NPC's model; 0 = the default event NPC model (GameEvents.NpcModel).</summary>
+    public int Model { get; set; }
 }
 
 public sealed class EventTurnIn

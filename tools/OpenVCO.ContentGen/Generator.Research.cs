@@ -87,8 +87,11 @@ public sealed partial class Generator
         ["Lizard"] = ("Lizard", 3322401, "lizard model [medium]"), ["Cave Lizard"] = ("Cave Lizard", 3322401, "lizard model [medium]"),
         ["Poisonous Lizard"] = ("Poisonous Lizard", 3322401, "lizard model [medium]"), ["Giant Lizard"] = ("Giant Lizard", 3322401, "client model name [high]"),
         ["Dragon Lizard"] = ("Dragon Lizard", 3322401, "lizard model [medium]"),
-        ["Pirate Swordsman"] = ("Pirate Swordsman", 3324018, "curated model [low]"), ["Pirate Sarberer"] = ("Pirate Saberer", 3324019, "curated model [low]"),
-        ["Pirate Sharp Shooter"] = ("Pirate Sharp Shooter", 3324016, "curated model [low]"), ["Pirate King"] = ("Pirate King", 3324020, "curated model [low]"),
+        // Crete pirates (NPC-01): 3324016-3324019 wear East Asian robes (their textures; BBO's Golden pirates) and 3324020 is a
+        // bare-chested native, so the Crete crews take the unused 0.70 set of red-shirted European fighters 3205066-3205070 with
+        // weapon slots, and the King the red-coated captain 3205180 [estimate: no 0.70 table names the Crete pirates' models]
+        ["Pirate Swordsman"] = ("Pirate Swordsman", 3205066, "red-shirted 0.70 fighter, curated [low]"), ["Pirate Sarberer"] = ("Pirate Saberer", 3205069, "red-shirted 0.70 fighter, curated [low]"),
+        ["Pirate Sharp Shooter"] = ("Pirate Sharp Shooter", 3205070, "red-shirted 0.70 fighter, curated [low]"), ["Pirate King"] = ("Pirate King", 3205180, "red-coated 0.70 pirate captain, curated [low]"),
         ["Poisonous Scorpion"] = ("Poisonous Scorpion", 3323801, "client scorpion model [medium]"),
         ["Single Arm Skeleton"] = ("Single Arm Skeleton", 3204004, "0.70 skeleton model 3204004 (ANIMATION skeleton) [medium]"), ["Dry Skeleton"] = ("Dry Skeleton", 3205160, "0.70 skeleton model 3205160 (ANIMATION skeleton1) [medium]"),
         ["Skeleton Swordsman"] = ("Skeleton Swordsman", 3205161, "0.70 skeleton model 3205161 (ANIMATION skeleton2) [medium]"),
