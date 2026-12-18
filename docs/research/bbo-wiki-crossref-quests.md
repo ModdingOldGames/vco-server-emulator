@@ -535,6 +535,42 @@ That is fixed, and QuestCompletability now flags any Count above the articles or
 | 75502 | Merchant | Ornament Production | Bring Gold x80 | Bring: 80 Gold, 90 Ivory, 70 Pearl, 50 Diamond |
 | 75801 | Merchant | Tea Ceremony | Bring Tea x40 | Bring: 40 Tea |
 
+## 10. Early-game pace: the Newbie Guide placeholders and The Birth of New Hero (fixed / kept)
+
+Report 2026-12-18 (Discord): "completing the first quests makes you insta level 14" and "Birth of a hero quest".
+
+* **Cause.** Tasks.ini 614-617 ("Newbie Guide Quest", Verne the Profession Mentor in Athens) have no NewTask.idres reward
+  line. `Generator.Journal070` then pays its placeholder (500 silver and 20,000 Profession EXP per level of the quest's level
+  gate, level 20 when it has none): 614-616 paid 10,000 silver and 400,000 Profession EXP each. The placeholder dates from the
+  0.70 journal pass (cf75f32, 2026-12-04); it is not from the BBO-Wiki processing (section 3: no BBO reward imported). 617 is
+  sourced (StrategyWiki "Level 1 Warrior Quests": 10,000 silver, 9,600 EXP).
+* **Fix.** `Generator.NoviceRewards070.cs` pays each guessed step what the 0.70 Profession Quest step asking the same thing
+  pays, capped to the sourced 617 (prefer the slower value) [estimate]: 614 = 741 "Skill Master" (400 EXP, 1,000 silver), 615 =
+  745 "Short of Wool" (10,800, capped 9,600; 1,000 silver), 616 = 750 "Businessman's First Try" (50,000, capped 9,600; 2,000
+  silver).
+* **The Birth of New Hero (740-766) is 0.70 data and stays.** NewTask.idres [1-740..766] gives every step's Profession EXP
+  and silver [high]; the first steps pay exactly the next level of our vocation curve (50, 400, 1,350, 3,200, 6,250, 10,800 =
+  50·(L-1)³), and the chain is gated to levels 1-20 ("Profession Quests will help players to quickly upgrade their profession
+  level", NewTask-1-T). So the 0.70 tutorial does lift a new captain about one vocation level a step: about level 13 after
+  its first ten steps. Soldier's memory of a slower start does not match the 0.70 client; it may be the 2007 game, which had no
+  vocation level at all. Slowing it further would be a deviation from 0.70, a design decision (docs/backlog.md).
+* **Newbie weapons.** 740 offers one of Newbie Cutlass / Coutel / Gun (choose one, by profession). Ours: attack 7 / 7 / 14,
+  hit 5, HP 45, the IGG 2007 shop's Officer Command Sword / Falchion (8) and Officer Gun (15) of skill level 1; the 747 Pig Iron
+  set (15 / 15 / 20) matches the 2007 Ensign line of level 11. BBO's Lv 1 quest sword (attack 26) is not used
+  (`Generator.GearBboWiki070` treats BBO as an upper bound only). No change.
+* **Measured** (`NovicePaceTests`, a fresh captain through the session's quest code, quest rewards only):
+
+  | After | Before | After the fix |
+  |---|---:|---:|
+  | prologue (8 quests) | 4 | 4 |
+  | Novice Task 1000-1006 | 6 | 6 |
+  | Newbie Guide 614-617 | **19** | 8 |
+  | The Birth of New Hero 740-749 | 20 | 13 |
+  | Profession Quest 750-764 | 24 | 21 |
+
+  Guards: those caps; 614-616 at most the sourced 617; the 740-766 total stays the 0.70 sum (2,162,050 EXP); no quest weapon
+  of the first twenty levels, and no weapon of the catalog a skill level below 21 may wear, above the 2007 shop ladder.
+
 ## Handbook
 
 The Captain's Handbook quest section now shows these values with a source marker each (0.70 / BBO / Guide / Est.); see the

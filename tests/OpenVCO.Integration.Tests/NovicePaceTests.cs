@@ -1,0 +1,217 @@
+using System.Reflection;
+using OpenVCO.Client;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// Early-game pace (2026-12-18 report "completing the first quests makes you insta level 14"; AGENTS.md: a slow 2007 start).
+/// A fresh captain plays every tutorial quest in order through the session's own quest code (prologue, Novice Task, Newbie Guide
+/// Quest 614-617, then the 0.70 Profession Quest chain "The Birth of New Hero" 740-764); the vocation level after each part is
+/// reported and capped. Quest rewards only: kills, gathering and trade add their own EXP in play.
+/// Guards: the Newbie Guide steps pay no journal placeholder (they paid 400,000 Profession EXP each), and no weapon a quest of
+/// the first twenty levels hands out beats the 2007 IGG shop ladder for its skill level (BBO's Lv 1 quest sword has attack 26).
+/// </summary>
+[Collection("server")]
+public sealed class NovicePaceTests
+{
+    private static readonly MethodInfo ReceiveIntoBag = typeof(ClientSession).GetMethod("ReceiveIntoBag", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+
+    public NovicePaceTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private void Say(string line)
+    {
+        try { _output.WriteLine(line); } catch (InvalidOperationException) { }
+    }
+
+    /// <summary>
+    /// The parts of the tutorial: the first quest of each chain, the last step that still counts, and the highest vocation level
+    /// allowed after it. Measured 2026-12-18 (quest rewards only): 4, 6, 8, 13, 21; before the Newbie Guide fix 4, 6, 19, 20, 24.
+    /// The vocation curve (rules.json, 50 EXP to level 2, then 50·(L-1)³) is steep at the start: 1,000 Voyage EXP of the
+    /// prologue letter already makes level 4, so the low levels say little; what matters is that nothing jumps.
+    /// </summary>
+    private static readonly (string Part, int First, int Last, int MaxLevel)[] Parts =
+    [
+        ("prologue", 24100, 24101, 4),
+        ("Novice Task", 1000, 1006, 6),
+        ("Newbie Guide Quest", 614, 617, 9),
+        // 0.70 NewTask.idres pays each of these steps exactly the next level's EXP (50, 400, 1,350, 3,200, 6,250, 10,800 ...):
+        // the 0.70 chain is meant to carry a new captain up one vocation level a step [high]
+        ("The Birth of New Hero 740-749", 740, 749, 13),
+        ("Profession Quest 750-764", 750, 764, 21),
+    ];
+
+    [Client070InstallFact]
+    public async Task A_fresh_captain_doing_every_tutorial_quest_levels_slowly()
+    {
+        var server = _fixture.Server!;
+        ServerContext context = server.Context;
+        var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "novicepace", Password = "pw" });
+        await client.JoinAsync("NovicePace");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
+        QuestBook book = QuestBook.For(context.Settings);
+        var report = new List<string>();
+        lock (context.World.Sync)
+        {
+            ClientSession s = context.World.FindPlayer("NovicePace")!;
+            Assert.Equal(1, s.VocationLevel);
+            foreach ((string part, int first, int last, int maxLevel) in Parts)
+            {
+                var played = new List<int>();
+                for (QuestDefinition? q = book.Find(first); q != null; q = q.Id == last ? null : book.Find(q.Next))
+                {
+                    Assert.True(Play(context, s, q), $"{part}: quest {q.Id} {q.Name} did not complete");
+                    played.Add(q.Id);
+                    if (played.Count > 40) break;
+                }
+                Assert.Contains(last, played);
+                report.Add($"{part}: {played.Count} quests, vocation level {s.VocationLevel} ({s.Character.VocationExp:N0} EXP)");
+                Say(report[^1]);
+                Assert.True(s.VocationLevel <= maxLevel, $"after {part} the captain is vocation level {s.VocationLevel} (cap {maxLevel}): " + string.Join("; ", report));
+            }
+        }
+        client.Dispose();
+    }
+
+    private static bool Play(ServerContext context, ClientSession s, QuestDefinition quest)
+    {
+        CharacterRecord c = s.Character;
+        if (s.QuestCompleted(quest.Id)) return true;
+        if (!s.QuestActive(quest.Id))
+        {
+            foreach (int pre in quest.Prerequisites)
+                if (!s.QuestCompleted(pre)) c.CompletedQuests.Add(new QuestProgress { Id = pre, Date = "2007-01-01" });
+            if (quest.Giver != 0) s.AcceptQuest(quest.Giver, quest); else s.StartQuest(quest);
+        }
+        if (!s.QuestActive(quest.Id)) s.StartQuest(quest);
+        if (!s.QuestActive(quest.Id)) return false;
+        // 740 "The Birth of New Hero": choose a profession first (Ctrl+S)
+        if (quest.Id == ClientSession.ProfessionQuestId && c.WorkRoute <= 0) c.WorkRoute = 1;
+        void Give(string item, int amount)
+        {
+            if (amount > 0) ReceiveIntoBag.Invoke(s, [item, context.Data.PhotoOf(item), amount, "(novice pace)", null]);
+        }
+        switch (quest.Kind)
+        {
+            case QuestKind.Kill:
+                var targets = quest.Targets.Count > 0 ? quest.Targets.Select(t => (t.Name, Math.Max(1, t.Amount))).ToList()
+                    : [(context.Data.Monsters.TryGetValue(quest.Target, out MonsterDefinition? m) ? m.Name : quest.TargetName, quest.Count)];
+                foreach ((string name, int count) in targets)
+                {
+                    MonsterDefinition? land = quest.Target != 0 && quest.Targets.Count == 0 ? context.Data.Monsters.GetValueOrDefault(quest.Target)
+                        : context.Data.Monsters.Values.Where(mon => QuestNames.Matches(name, mon.Name)).OrderBy(mon => mon.Id).FirstOrDefault();
+                    for (int i = 0; i < count; i++)
+                        if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
+                }
+                break;
+            case QuestKind.Bring:
+                if (quest.Requires.Count > 0) foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
+                else Give(quest.Item, quest.Count - s.Owned(quest.Item));
+                break;
+            case QuestKind.Deliver:
+                foreach (QuestItem item in quest.GiveItems) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
+                break;
+            case QuestKind.Visit:
+                s.OnSceneVisited(quest.Scene);
+                break;
+            case QuestKind.Earn:
+                s.SetMoney(Math.Max(s.Money, quest.Count + Math.Max(quest.Fee, 0)));
+                break;
+            case QuestKind.Skill:
+                if (quest.Skill.StartsWith("US_", StringComparison.Ordinal))
+                {
+                    if (c.UniqueSkills.FirstOrDefault(u => u.Key == quest.Skill) is { } unique) unique.Level = Math.Max(unique.Level, quest.Count);
+                    else c.UniqueSkills.Add(new UniqueSkillEntry { Key = quest.Skill, Level = quest.Count });
+                }
+                else if (s.SkillLevel(quest.Skill) < quest.Count) Research070Helpers.SetSkill(context, s, quest.Skill, quest.Count);
+                break;
+            case QuestKind.Rank:
+                c.Rank = Math.Max(c.Rank, quest.Count);
+                break;
+        }
+        if (quest.Fee > 0 && s.Money < quest.Fee) s.SetMoney(quest.Fee);
+        s.OnNpcTalked(quest.ReturnTo);
+        return s.QuestCompleted(quest.Id);
+    }
+
+    // The Newbie Guide steps 614-616 have no NewTask.idres reward line; the journal pass's placeholder (20,000 Profession EXP a
+    // level of a level-20 guess = 400,000 each) is gone, and no step of the four pays more than the chain's sourced 617.
+    [Client070InstallFact]
+    public void The_newbie_guide_quests_pay_no_placeholder()
+    {
+        QuestBook book = QuestBook.For(_fixture.Server!.Settings);
+        QuestDefinition sourced = book.Find(617)!;
+        foreach (int id in new[] { 614, 615, 616 })
+        {
+            QuestDefinition q = book.Find(id)!;
+            long exp = q.Experience + q.SkillRewards.Values.Sum(v => (long)v);
+            Assert.InRange(exp, 1, sourced.Experience);
+            Assert.True(q.Gold <= sourced.Gold, $"{id} pays {q.Gold} silver");
+            Assert.DoesNotContain("rewards [low]", q.Source);
+        }
+    }
+
+    // The tutorial chain pays at most what 0.70 NewTask.idres says: the total EXP of The Birth of New Hero (740-766) stays the
+    // 0.70 sum (2,162,050 Profession + Eloquence EXP), so no later reward table can inflate it unnoticed.
+    [Client070InstallFact]
+    public void The_profession_quest_chain_keeps_its_070_total()
+    {
+        QuestBook book = QuestBook.For(_fixture.Server!.Settings);
+        long total = 0;
+        for (int id = 740; id <= 766; id++)
+        {
+            QuestDefinition q = book.Find(id)!;
+            total += q.Experience + q.SkillRewards.Values.Sum(v => (long)v);
+        }
+        Assert.Equal(2_162_050, total);
+    }
+
+    /// <summary>
+    /// 2007 IGG shop ladder (vc.igg.com Equipment.php, Wayback 2007-10-11, reference_equipment_tables.csv): the strongest article
+    /// a skill level may wear. Level 1: Officer Command Sword / Falchion attack 8, Officer Gun 15; level 11: Ensign Command
+    /// Sword / Falchion 15, Ensign Gun 20.
+    /// </summary>
+    private static int PeriodAttackCap(string goodsType, int needLevel)
+    {
+        bool gun = goodsType == "Gun";
+        return needLevel < 11 ? (gun ? 15 : 8) : needLevel < 21 ? (gun ? 20 : 15) : int.MaxValue;
+    }
+
+    [Client070InstallFact]
+    public void No_early_quest_reward_weapon_beats_the_2007_shop_ladder()
+    {
+        QuestBook book = QuestBook.For(_fixture.Server!.Settings);
+        var strong = new List<string>();
+        foreach (QuestDefinition q in book.Quests.Where(q => q.MaxLevel is > 0 and <= 20 || q.MinLevel <= 20 && q.Category.Contains("Novice", StringComparison.OrdinalIgnoreCase)
+                     || q.Category.Contains("Newbie", StringComparison.OrdinalIgnoreCase) || q.Category == "Prologue"))
+            foreach (QuestItem item in q.RewardItems)
+            {
+                if (ItemCatalog.Text(item.Name, "WearProp") != "RightHand" || ItemCatalog.Number(item.Name, "AddAT") <= 0) continue;
+                int at = ItemCatalog.Number(item.Name, "AddAT"), need = ItemCatalog.Number(item.Name, "NeedSkillLevel");
+                string type = ItemCatalog.Text(item.Name, "GoodsType");
+                if (at > PeriodAttackCap(type, need)) strong.Add($"{q.Id} {item.Name} {type} need {need} attack {at}");
+            }
+        Assert.True(strong.Count == 0, "early quest weapons above the 2007 shop ladder: " + string.Join("; ", strong));
+        // nor any weapon of the catalog a low skill level may wear (shops, drops, crafting, gifts)
+        Assert.True(ItemCatalog.Names.Count(n => ItemCatalog.Text(n, "WearProp") == "RightHand" && ItemCatalog.Number(n, "AddAT") > 0) > 100, "the weapon catalog is not loaded");
+        var catalog = ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "WearProp") == "RightHand" && ItemCatalog.Number(n, "AddAT") > 0)
+            .Where(n => ItemCatalog.Number(n, "AddAT") > PeriodAttackCap(ItemCatalog.Text(n, "GoodsType"), ItemCatalog.Number(n, "NeedSkillLevel")))
+            .Select(n => $"{n} {ItemCatalog.Text(n, "GoodsType")} need {ItemCatalog.Number(n, "NeedSkillLevel")} attack {ItemCatalog.Number(n, "AddAT")}").ToList();
+        Assert.True(catalog.Count == 0, "low-level weapons above the 2007 shop ladder: " + string.Join("; ", catalog));
+        // the three newbie weapons themselves (740, choose one)
+        Assert.InRange(ItemCatalog.Number("ZZB005085", "AddAT"), 1, 8);
+        Assert.InRange(ItemCatalog.Number("ZZB005001", "AddAT"), 1, 8);
+        Assert.InRange(ItemCatalog.Number("ZZB005169", "AddAT"), 1, 15);
+    }
+}
