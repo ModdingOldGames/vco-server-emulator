@@ -290,6 +290,7 @@ public sealed partial class ClientSession
         SendSceneLinks();
         SendGatherSpots();
         SendCrops();
+        SendNpcPlaces(); // Find NPC: where this city group's NPCs stand (ClientSession.NpcPlaces)
         OnEventSceneEntered(previousScene);
 
         if (!_inventorySent)

@@ -61,8 +61,23 @@ public static class ProgressTables
         new("Name", PropertyType.String),
     ]);
 
+    /// <summary>
+    /// OpenVCO: where the server shows the NPCs of the player's city group (ClientSession.NpcPlaces): id, scene, position,
+    /// name and dialogue options. Find NPC lists and walks to these instead of the client's own copy of the content, which
+    /// can be older than the server's or missing; the original client ignores the table.
+    /// </summary>
+    public static readonly TableDefinition NpcPlaces = new(41, "Npc_Places",
+    [
+        new("Id", PropertyType.U32),
+        new("Scene", PropertyType.U32),
+        new("X", PropertyType.Float),
+        new("Z", PropertyType.Float),
+        new("Name", PropertyType.String),
+        new("Options", PropertyType.String),
+    ]);
+
     public static readonly TableDefinition[] All =
-        [SkillAdv, UniqueSkill, TaskAccepted, TaskCompleted, TaskRecord, RwList, Memory, TaskFinding, QuestOffers];
+        [SkillAdv, UniqueSkill, TaskAccepted, TaskCompleted, TaskRecord, RwList, Memory, TaskFinding, QuestOffers, NpcPlaces];
 
     private static TableColumn[] SevenNumbers() =>
     [

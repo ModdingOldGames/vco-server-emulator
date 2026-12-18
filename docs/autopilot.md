@@ -22,6 +22,20 @@ runs, amber while paused: "Paused: Farm - <last status>"); the Scripts dropdown 
 client; the server has no script state of its own (its auto-gather repeat at a resource is the 0.70 behaviour and ends
 when the player moves, as in 0.70; the resumed harvest starts it again).
 
+## Find NPC (`NpcFinder`, `NpcDirectory`)
+
+- **Where the NPCs are.** The server sends the NPCs of the player's city group (city, port, suburbs, taverns, churches and
+  other interiors) on each scene entry as the `Npc_Places` table (id 41: id, scene, x, z, name, options;
+  `ClientSession.NpcPlaces`). The list and the walk use these, not the client's own data folder, which can be older
+  than the server's (a regenerated content set moves NPCs and shifts their ids) and lacks the NPCs only the server makes
+  (the Apothecary, event envoys). Without the table (an older server) the client's atlas is used.
+- **Arrival.** In the NPC's scene the walk aims at the NPC as the server shows him once he is in sight and ends within
+  `NpcFinder.TalkReach` (2.1 m), inside the 2.5 m within which the client opens an NPC menu (`NpcDialogPanel.InRange`).
+  A route that ends short (an exit's clearance, a blocked cell) walks up to him again, to an open spot beside him when his
+  own cell is blocked; after 4 tries it stops with "could not get within talking distance" instead of a silent "Talking".
+- **Doors.** A door the server refuses ("The tavern is closed.", "You need the ...", "Passing costs ...") stops the walk
+  at once with the server's line; a door that neither opens nor answers is given up after 4 tries (it waited 240 s).
+
 ## Land auto farm (`FarmBehaviour`, `FarmSettings`)
 
 - **Targets.** One monster at a time, within the radius of the spot where farming started.

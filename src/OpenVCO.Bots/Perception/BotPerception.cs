@@ -345,6 +345,8 @@ namespace OpenVCO.Bots.Perception
         public int MoneyGained { get; private set; }
         public int MoneySpent { get; private set; }
         public List<string> RecentSystemText { get; } = new List<string>();
+        /// <summary>When the last system text (<see cref="RecentSystemText"/>) came.</summary>
+        public double LastSystemTextAt { get; private set; } = double.NegativeInfinity;
         /// <summary>The player this bot is duelling (system notices "The duel between A and B begins!"), null when none.</summary>
         public string? DuelOpponent { get; set; }
         /// <summary>The arena opponent of a 1-v-1 match ("Arena match: A against B!"), null outside a match.</summary>
@@ -542,6 +544,7 @@ namespace OpenVCO.Bots.Perception
             RecentSystemText.Add(text);
             if (RecentSystemText.Count > 30) RecentSystemText.RemoveAt(0);
             double now = _clock();
+            LastSystemTextAt = now;
             if (text.StartsWith("[Whisper] ", StringComparison.Ordinal))
             {
                 int colon = text.IndexOf(": ", StringComparison.Ordinal);
