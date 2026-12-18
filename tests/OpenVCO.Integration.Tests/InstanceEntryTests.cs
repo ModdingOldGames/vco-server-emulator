@@ -165,6 +165,8 @@ public sealed class InstanceEntryTests
         {
             InstanceDefinition definition = instances.Data.Find(portal.Instance)!;
             Assert.Equal(definition.Floors[0], portal.TargetScene);
+            // INST-04: the 0.70 instance gate (effect\fuben), not the ordinary exit pillar
+            Assert.Equal(SceneLinks.InstancePortalModel, portal.Model);
             SceneLink? open = links.Links.FirstOrDefault(l => l.Instance.Length == 0 && l.Scene == portal.Scene && l.TargetScene == portal.TargetScene);
             if (open != null)
                 Assert.True(MathF.Abs(open.TargetX - portal.TargetX) < 1f && MathF.Abs(open.TargetZ - portal.TargetZ) < 1f,
