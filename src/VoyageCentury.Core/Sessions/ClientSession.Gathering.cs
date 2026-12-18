@@ -112,10 +112,50 @@ public sealed partial class ClientSession
                 IReadOnlyList<OpenVCO.Bots.Knowledge.CropKind> wild = OpenVCO.Bots.Knowledge.Crops070.WildIn(node.Scene);
                 int model = node.Skill == PlantingSkill ? wild[i % wild.Count].Model
                     : state == PickUpSelectState ? CropModels[i % CropModels.Length] : state == TreeSelectState ? StandingTreeModel : GatherMarkerModel;
-                spots.Add(new GatherSpot(id++, node, model, state, node.X + radius * (float)Math.Cos(angle), node.Y, node.Z + radius * (float)Math.Sin(angle)));
+                (float sx, float sy, float sz) = OnDistrictFloor(scenes, node, node.X + radius * (float)Math.Cos(angle), node.Z + radius * (float)Math.Sin(angle));
+                spots.Add(new GatherSpot(id++, node, model, state, sx, sy, sz));
             }
         }
         return spots;
+    }
+
+    /// <summary>
+    /// MINE-01: the ring of gathering objects round a district took the district's height and stood where the ring fell, so in
+    /// the Athens Suburb mine (1024999) an ore heap sat on a boulder 1 m up or hung in the air beside it. Each object now goes
+    /// to the nearest walkable cell within 4 m (OpenGroundMap, 1 m grid of the walk surface and the highest scenery) on the
+    /// district's floor (within 0.6 m of its height) with no rock between 0.3 and 2.5 m high within 1.5 m (a cave roof
+    /// above is fine), at that cell's ground height. Without the map or a free cell it keeps the old place.
+    /// </summary>
+    public static (float X, float Y, float Z) OnDistrictFloor(SceneFiles? scenes, ResourceNode node, float x, float z)
+    {
+        var map = scenes != null ? OpenVCO.Formats.Navigation.OpenGroundCache.Get(scenes.ResourcePath, node.Scene) : null;
+        if (map == null) return (x, node.Y, z);
+        (int cx, int cz) = map.Cell(x, z);
+        int reach = (int)Math.Ceiling(4f / map.CellSize), clear = (int)Math.Ceiling(1.5f / map.CellSize);
+        (float X, float Y, float Z)? best = null;
+        float bestDistance = float.MaxValue;
+        for (int dz = -reach; dz <= reach; dz++)
+        for (int dx = -reach; dx <= reach; dx++)
+        {
+            float ground = map.Ground(cx + dx, cz + dz);
+            if (float.IsNaN(ground) || Math.Abs(ground - node.Y) > 0.6f) continue;
+            (float px, float pz) = map.Center(cx + dx, cz + dz);
+            float distance = (px - x) * (px - x) + (pz - z) * (pz - z);
+            if (distance >= bestDistance) continue;
+            bool free = true;
+            for (int ez = -clear; ez <= clear && free; ez++)
+            for (int ex = -clear; ex <= clear && free; ex++)
+            {
+                if ((ex * ex + ez * ez) * map.CellSize * map.CellSize > 2.25f) continue;
+                float g = map.Ground(cx + dx + ex, cz + dz + ez), top = map.Top(cx + dx + ex, cz + dz + ez);
+                if (float.IsNaN(g)) { free = false; break; }
+                if (!float.IsNaN(top) && top - ground > 0.3f && top - ground < 2.5f) free = false;
+            }
+            if (!free) continue;
+            best = (px, ground, pz);
+            bestDistance = distance;
+        }
+        return best ?? (x, node.Y, z);
     }
 
     public void SendGatherSpots()
