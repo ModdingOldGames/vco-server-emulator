@@ -37,7 +37,7 @@ FAMILIES = {
     '西洋剑': (4000208, 210028, 'high', '0.70 ini label [高级西洋剑] (unique); icon 210028 (thin swept-hilt rapier) draws it'),
     '长剑': (4000044, 210006, 'medium', 'icon 210006 (BBO shop x2) draws 4000044 (D-ring hand guard)'),
     '佩剑': (4000040, 210002, 'medium', 'icon 210002 (BBO shop x1) draws 4000040 (swept-hilt rapier, green grip)'),
-    '斩铁剑': (4000047, 210009, 'high', 'icon 210009 (IGG wiki, BBO shop x2) draws 4000047 (red grip, straight cross guard)'),
+    '斩铁剑': (4000041, 210009, 'medium', 'icon 210009 (IGG wiki, BBO shop x2) draws 4000041 (long red grip, long cross guard with knobbed ends, broad blade under the guard; its ini repeats the copied label [短剑]); hilt-crop renders: 4000041 ranks first against 210009, the curve of its blade lies outside the icon frame'),
     '软灵剑': (4000042, 210004, 'medium', 'icon 210004 (BBO shop x2) draws 4000042 (plain cross-guard sword)'),
     '巨剑': (4001430, 210018, 'low', 'the one wide two-hand sword mesh left (4001430) after the other nine sword families; icon 210018 per BBO shop x2'),
     '蛇型剑': (4000046, 210008, 'medium', '"snake-shaped sword" = the wavy kris blade 4000046; icon 210008 (BBO shop x3) draws its curled cross guard'),
@@ -50,7 +50,7 @@ FAMILIES = {
     '刺刀': (4000819, 210013, 'low', 'the one long thrusting blade mesh left (4000819) after the other nine falchion families; icon 210013 is what BBO shows for Bayonet (hover screenshot)'),
     '砍刀': (4001580, 210003, 'medium', 'icon 210003 (BBO shop x1) draws 4001580 (broad chopping dao, black grip with gold rings)'),
     '武士刀': (4001400, 210014, 'high', 'icon 210014 (BBO shop x2) draws 4001400 (katana)'),
-    '大马士革刀': (4000041, 210015, 'medium', 'the curved scimitar 4000041 (red grip, cross guard; its ini repeats the copied label [短剑]) is the one falchion mesh left; icon 210015 (BBO shop x2) draws its red grip and cross guard'),
+    '大马士革刀': (4000047, 210015, 'high', 'icon 210015 (BBO shop x2) draws 4000047 (short red grip, short straight cross guard, slim straight blade); hilt-crop renders of all 0.70 blade meshes: 4000047 first (0.65), 4000209 next (0.54, its knuckle bow is not in the icon); the broad curved 4000041 is not what the icon shows'),
     '龙牙刀': (4001321, 210016, 'high', 'icon 210016 (BBO shop x2) draws 4001321 (jagged white curve)'),
     '隐月弯刀': (4001322, 210017, 'high', 'icon 210017 (BBO shop x2) draws 4001322 (crescent blade, gold grip)'),
     # axes: 10 shop families <-> 4001220..4001310 (unchanged models), icons 210150..210159 (BBO shop for each family)
@@ -76,6 +76,28 @@ FAMILIES = {
     '转轮火枪': (4001380, 210109, 'high', 'icon 210109 (BBO shop x2) draws the white-grip revolver 4001380'),
     '雷管火枪': (4001390, 210110, 'high', 'icon 210110 (BBO shop x1) draws the black-grip pepperbox 4001390'),
 }
+
+# ---------------------------------------------------------------- guns: how the server holds them
+# A worn gun is held by the stance of its family (ActGroup.ini set 6 shoulders a long gun, set 5 fires a pistol from the
+# right hand); the generator gives every gun a LongGun item property from the gun_hold column, and the server reads that
+# (ClientSession.WornLongGun), so a gun that moves to another model keeps its family's stance. Every gun row has to land
+# in one of these families, else the script stops.
+LONG_GUN_FAMILIES = {'长筒枪', '后膛弹枪', '滑膛枪'}   # 4000161 / 4001350 / 4000191: 1.21-1.34 m; the seven others are 0.30-0.78 m pistols
+QUEST_GUN_ROWS = {6: 'pistol', 7: 'long gun'}      # ZZB005 rows: 6 (line 5169, "Gun" and "Spear" names) 4003072..81 are
+                                                   # 0.30-0.52 m pistols (icons 191837..); 7 (line 5211, Hunter's Long Spear..)
+                                                   # 4003082..91 are 1.19-1.50 m rifles (icons 191847..)
+NAMED_GUN_ICONS = {191412: 'long gun', 191413: 'long gun', 191414: 'long gun'}   # named guns: the 1.38-1.41 m rifles 4002416..18
+                                                   # (their inis carry the copied label [短火枪]; the icons draw long rifles)
+
+def gun_holds(table):
+    """Model -> 'long gun' / 'pistol' for every gun family, quest gun row and named gun."""
+    h = {}
+    for name, (m, _, _, _) in FAMILIES.items():
+        if name.endswith('枪'): h[m] = 'long gun' if name in LONG_GUN_FAMILIES else 'pistol'
+    for row, hold in QUEST_GUN_ROWS.items():
+        for t in range(10): h[4003012 + 10 * row + t] = hold
+    for icon, hold in NAMED_GUN_ICONS.items(): h[table[icon]['m']] = hold
+    return h
 
 # ---------------------------------------------------------------- icon series -> model (and colour)
 def series():
@@ -428,6 +450,7 @@ def main():
         rows.append(r)
     apparel(rows, hover, table)
     verify_previews(rows)
+    holds = gun_holds(table)
     for r in rows:
         mesh = (r['model_m'], r['model_f']) != (r['cur_model_m'], r['cur_model_f'])
         col = r['color'] != r['cur_color']
@@ -442,6 +465,11 @@ def main():
         else: v = 'correct'
         r['verdict'] = v
         r.setdefault('model_note', '')
+        r['gun_hold'] = ''
+        if str(props[r['item_key']].get('Kind')) == '8':
+            if r['model_m'] not in holds or holds[r['model_m']] != holds.get(r['model_f']):
+                raise ValueError(f"gun {r['item_key']} wears {r['model_m']}/{r['model_f']}, a model of no gun family: decide its stance")
+            r['gun_hold'] = holds[r['model_m']]
     with open(OUT, 'w', newline='', encoding='utf-8') as s:
         w = csv.DictWriter(s, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
     print(collections.Counter((r['category'], r['verdict']) for r in rows))
