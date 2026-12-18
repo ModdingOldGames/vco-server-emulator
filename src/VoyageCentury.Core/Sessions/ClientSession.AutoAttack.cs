@@ -32,7 +32,7 @@ public sealed partial class ClientSession
     /// </summary>
     private void PromptOnce(string text, SystemMessageKind kind = SystemMessageKind.System)
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         // server bots read the refusals to change plans: they hear every one
         if (!IsBot && text == _lastPrompt && now - _lastPromptAt < PromptRepeatMs) return;
         _lastPrompt = text;

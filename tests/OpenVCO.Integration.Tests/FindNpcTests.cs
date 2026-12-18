@@ -331,9 +331,9 @@ public sealed class FindNpcTests
                 (float x, float z) = see.Position;
                 NpcListing keeper = NpcDirectory.Build(Atlas, 1024001, x, z).First(n => n.Scene == 1024004 && n.Name == "Tavern Keeper");
                 Assert.True(finder.Start(keeper, talk: true), finder.Reason);
-                DateTime started = DateTime.UtcNow;
+                DateTime started = GameClock.UtcNow;
                 Assert.True(await DriveAsync(client, finder.Update, () => !finder.Busy, TimeSpan.FromSeconds(90)), finder.Reason);
-                Say($"stopped after {(DateTime.UtcNow - started).TotalSeconds:F0} s: '{finder.Reason}'");
+                Say($"stopped after {(GameClock.UtcNow - started).TotalSeconds:F0} s: '{finder.Reason}'");
                 Assert.Equal(FindNpcStop.Failed, finder.StopKind);
                 Assert.Contains("The tavern is closed.", finder.Reason);
             }

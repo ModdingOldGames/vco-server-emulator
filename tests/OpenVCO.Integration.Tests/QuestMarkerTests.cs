@@ -156,7 +156,7 @@ public sealed class QuestMarkerTests
 
         lock (World.Sync)
         {
-            s.Character.CompletedQuests.Add(new QuestProgress { Id = first.Id, Count = 1, Date = "2026-12-18", At = DateTimeOffset.UtcNow.ToUnixTimeSeconds() });
+            s.Character.CompletedQuests.Add(new QuestProgress { Id = first.Id, Count = 1, Date = "2026-12-18", At = GameClock.UnixSeconds });
             s.SendQuestState();
             Assert.True(s.QuestAvailable(second));
         }
@@ -180,7 +180,7 @@ public sealed class QuestMarkerTests
             if (gated == null) { Say("no level-gated task in this client's data"); return; }
             // its place in the chain reached (the steps before it done), so only the level holds it back
             foreach (int before in gated.Prerequisites.Concat(gated.PrerequisiteAny.Take(1)).Concat(Book.Predecessors[gated.Id].Take(1)))
-                s.Character.CompletedQuests.Add(new QuestProgress { Id = before, Count = 1, Date = "2026-12-18", At = DateTimeOffset.UtcNow.ToUnixTimeSeconds() });
+                s.Character.CompletedQuests.Add(new QuestProgress { Id = before, Count = 1, Date = "2026-12-18", At = GameClock.UnixSeconds });
             Assert.True(Book.StepReached(gated, s.QuestCompleted));
             s.SendQuestState();
             Assert.False(s.QuestAvailable(gated));

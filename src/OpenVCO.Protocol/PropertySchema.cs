@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 
 namespace OpenVCO.Protocol
 {
@@ -34,33 +35,48 @@ namespace OpenVCO.Protocol
     /// </summary>
     public sealed class PropertySchema
     {
-        // replaced whole on Define (never mutated in place): a reader on another thread sees the old table or the new one
-        private Dictionary<string, int> _index = new Dictionary<string, int>();
-        private IReadOnlyList<PropertyDefinition> _definitions = Array.Empty<PropertyDefinition>();
+        /// <summary>The definitions and their name index, built together and replaced whole on Define (never mutated in
+        /// place): servers and sessions on other threads read one consistent table, the old one or the new one.</summary>
+        private sealed class Table
+        {
+            public static readonly Table Empty = new Table(Array.Empty<PropertyDefinition>());
 
-        public IReadOnlyList<PropertyDefinition> Definitions => _definitions;
+            public Table(IReadOnlyList<PropertyDefinition> definitions)
+            {
+                Definitions = definitions;
+                for (int i = 0; i < definitions.Count; i++) Index[definitions[i].Name] = i;
+            }
+
+            public readonly IReadOnlyList<PropertyDefinition> Definitions;
+            public readonly Dictionary<string, int> Index = new Dictionary<string, int>();
+        }
+
+        private Table _table = Table.Empty;
+
+        private Table Current => Volatile.Read(ref _table);
+
+        public IReadOnlyList<PropertyDefinition> Definitions => Current.Definitions;
 
         public void Define(IReadOnlyList<PropertyDefinition> definitions)
         {
-            var index = new Dictionary<string, int>(definitions.Count);
-            for (int i = 0; i < definitions.Count; i++) index[definitions[i].Name] = i;
-            lock (this)
-            {
-                _index = index;
-                _definitions = definitions;
-            }
+            Volatile.Write(ref _table, new Table(definitions));
         }
 
-        public bool Has(string name) => _index.ContainsKey(name);
+        public bool Has(string name) => Current.Index.ContainsKey(name);
 
-        public bool TryGetIndex(string name, out int index) => _index.TryGetValue(name, out index);
+        public bool TryGetIndex(string name, out int index) => Current.Index.TryGetValue(name, out index);
 
-        public PropertyDefinition? At(int index) => index >= 0 && index < _definitions.Count ? _definitions[index] : null;
+        public PropertyDefinition? At(int index)
+        {
+            IReadOnlyList<PropertyDefinition> definitions = Current.Definitions;
+            return index >= 0 && index < definitions.Count ? definitions[index] : null;
+        }
 
         public object? Parse(string name, string text)
         {
-            if (!_index.TryGetValue(name, out int index)) return null;
-            switch (_definitions[index].Type)
+            Table table = Current;
+            if (!table.Index.TryGetValue(name, out int index)) return null;
+            switch (table.Definitions[index].Type)
             {
                 case PropertyType.String:
                 case PropertyType.LongString:
@@ -75,13 +91,14 @@ namespace OpenVCO.Protocol
         /// <summary>Writes u16 count followed by (u16 index, value) pairs.</summary>
         public PacketWriter WriteValues(PacketWriter writer, IReadOnlyDictionary<string, object> values)
         {
+            Table table = Current;
             writer.WriteUInt16((ushort)values.Count);
             foreach (KeyValuePair<string, object> pair in values)
             {
-                if (!_index.TryGetValue(pair.Key, out int index))
+                if (!table.Index.TryGetValue(pair.Key, out int index))
                     throw new InvalidOperationException($"property '{pair.Key}' is not in data\\game\\properties.json");
                 writer.WriteUInt16((ushort)index);
-                WriteValue(writer, _definitions[index].Type, pair.Value);
+                WriteValue(writer, table.Definitions[index].Type, pair.Value);
             }
             return writer;
         }
@@ -96,7 +113,7 @@ namespace OpenVCO.Protocol
                 int index = reader.ReadUInt16();
                 PropertyDefinition? definition = At(index);
                 if (definition == null)
-                    throw new InvalidOperationException($"property index {index} is not in the announced property table ({_definitions.Count} entries)");
+                    throw new InvalidOperationException($"property index {index} is not in the announced property table ({Current.Definitions.Count} entries)");
                 values[definition.Name] = ReadValue(reader, definition.Type);
             }
             return values;

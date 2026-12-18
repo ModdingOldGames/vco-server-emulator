@@ -207,7 +207,8 @@ public sealed class WorldMapPortsAndDriftersTests
             }
             if (dock == null || !await ShowMarkers(link)) continue;
             bool IsBeacon(OpenVCO.Client.World.Entity e) => e.Model == ClientSession.PortBeaconModel && link.Name == "To " + e.Name;
-            if (!await client.PumpUntilAsync(() => client.World.Entities.Values.Any(IsBeacon), Wait))
+            // (placed, not only announced: under load the position can come a pump after the object)
+            if (!await client.PumpUntilAsync(() => client.World.Entities.Values.Any(e => IsBeacon(e) && (e.X != 0 || e.Z != 0)), Wait))
             {
                 failures.Add($"{link.Scene} {link.Name}: dock beacon missing");
                 continue;
