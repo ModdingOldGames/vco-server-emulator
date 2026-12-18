@@ -25,7 +25,7 @@ public sealed class MonsterState
     public long NextAttackAt { get; set; }
     public long WalkingUntil { get; set; }
     public bool Pursuing { get; set; }
-    /// <summary>Next idle wander decision (World.Wander, Environment.TickCount64); 0 = not scheduled yet.</summary>
+    /// <summary>Next idle wander decision (World.Wander, GameClock.TickCount64); 0 = not scheduled yet.</summary>
     public long NextWanderAt { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
 
