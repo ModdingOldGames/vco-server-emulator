@@ -16,6 +16,7 @@ kinds of client data, both checked against our own renders of every 0.70 mesh ne
            axe meshes, its ten gun families and ten gun meshes pair one to one; the pairing follows the 0.70 ini name
            labels where a label is unique (;[骑士短剑]) and the family's BBO-evidenced icon where it is not.
 Quality variants (High-level, Light, Broad, Accurate, Rapid-fire, Refined) wear their family's model and icon.
+An independent BBO preview pass checks the rules against direct numeric properties for shared assets.
 """
 import argparse, collections, csv, json, os, re, sqlite3, sys
 
@@ -23,6 +24,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 ITEMS = os.path.join(ROOT, 'data', 'game', 'research-070', 'items')
 OUT = os.path.join(ITEMS, 'item_model_audit_070.csv')
 HOVER = os.path.join(ITEMS, 'bbo_hover_icons_070.csv')   # BBO-Wiki hover screenshots: the icon BBO shows for the article
+OBSERVATIONS = os.path.join(ITEMS, 'bbo_model_observations_070.csv')
+ALMANAC = os.path.join(ITEMS, 'almanac_apparel_070.csv')
 VARIANT_CN = ('高级', '轻巧', '宽刃', '精准', '速射', '真', '破旧')
 PROPS = ('RightHand', 'LeftHand', 'BodyType', 'Hat')
 
@@ -96,17 +99,194 @@ def series():
             add(190451 + 24 * c + k, 'Hat', 4000905 + k, 4000905 + k, c, 'high', 'hat icons 190451..190522 draw hat meshes 4000905..4000928 in CapColor 0 (190451..), 1 (190475..), 2 (190499..)')
     for k in range(10):
         add(190431 + k, 'BodyType', 3402069 + 2 * k, 3402070 + 2 * k, 0, 'high', "captain's garment icons 190431..190440 draw the long-coat pairs 3402069/70..3402087/88")
+        add(190441 + k, 'BodyType', 3402069 + 2 * k, 3402070 + 2 * k, 0, 'high', "female captain's coats 190441..190450")
+    for k in range(2):
+        add(191033+k, 'Hat', 4000937, 4000938, 0, 'medium', 'paired white-edged admiral tricorns')
     return t
+
+def apparel(rows, hover, table):
+    """Resolve cuts separately. The two shop icons often have different dyes or even different base pairs."""
+    items = {r['item_key']: r for r in rows}
+
+    def assign(key, photo, male, female, color, rule, reason, confidence='medium'):
+        r = items[key]
+        if r['wear_prop'] != ('Hat' if male >= 4000000 else 'BodyType'):
+            raise ValueError(f'Wrong slot for {key}')
+        r.update(photo=photo, model_m=male, model_f=female, color=color, model_note='',
+                 rule=rule, evidence=reason, confidence=confidence)
+
+    def regular(n): return f'IDName{n:08d}'
+    def rank(n): return f'IDName_XZB{n:06d}'
+
+    # Each colour repeats the gaps in the original sequence. In particular 3401030 does not exist.
+    # 210353/354 are in reverse sex order, unlike the regular pairs.
+    bodies = {}
+    for c in range(3):
+        for i in [13, 14, *range(17, 30), *range(31, 35)]:
+            bodies[210308 + i + 40*c] = (3401000 + i, c)
+        for i in range(5, 15):
+            bodies[210338 + i + 40*c] = (3402000 + i, c)
+        for i in range(17, 65):
+            bodies[210417 + i + 50*c] = (3402000 + i, c)
+        bodies[210313 + 40*c] = (3401006, c)
+        bodies[210314 + 40*c] = (3401005, c)
+    for icon, model in [(191065, 3403085), (191073, 3403093), (191075, 3403095), (210584, 3402067),
+                        (190845, 3403029), (210327, 3403017)]:
+        for sex in (0, 1):
+            bodies[icon + sex] = (model + sex, 0)
+
+    for i in range(24):
+        bodies[190851+i] = (3403035+i, 0)
+
+    def outfit(key, icon, basis=None, rule='outfit-reconstruction', confidence='low'):
+        model, c = bodies[icon]
+        sex = int(bool(re.search(r'\b(Female|Lady|Princess|Mulan|Wedding)\b', items[key]['name'], re.I)))
+        if model % 2 != 1 - sex:
+            raise ValueError(f'Wrong cut for {key}: {icon} -> {model}')
+        if basis is None:
+            h = hover[key]
+            basis = f"BBO shop icon {icon} ({h['votes']}/{h['of']} hovers)"
+            rule = 'shop-outfit'
+            confidence = 'medium' if int(h['votes'])*2 >= int(h['of']) else 'low'
+        elif rule == 'outfit-reconstruction':
+            basis = 'Reconstruction from ' + basis
+        # 3401030 is absent. The female Royal Knight shop card instead shows 3402048.
+        assign(key, icon, model-sex, 3402048 if model == 3401029 else model-sex+1, c, rule,
+               f'{basis.rstrip(".")}. 0.70 front-view match {icon} to {model}, TexColor {c}.', confidence)
+
+    for key, h in hover.items():
+        if key in items and key.startswith('IDName0000') and items[key]['wear_prop'] == 'BodyType':
+            outfit(key, int(h['icon']))
+
+    # Unobserved clothes. Keep the distinction between an observed shop icon and a related cut
+    # chosen from the local wardrobe. 210600..623 are regional costumes, not a progression table.
+    for n, icon in [(643, 191065), (649, 210327), (3754, 210584)]:
+        for i in (0, 1):
+            outfit(regular(n+i), icon+i, 'the named casual, formal and wedding cuts in the 0.70 wardrobe')
+    outfit('IDName_ZB003292', 190845, 'the red 0.70 Christmas suit and its existing inventory icon')
+    for sex in (0, 1):
+        outfit(regular(3752+sex), 191075+sex, 'the 0.70 civilian coat and dress pair, without military insignia. No named Almanac picture')
+    # These are visual fits for articles with no observed picture. The 0.70
+    # meshes and their sprites are real. Their association with these keys is
+    # provisional. Never give these choices priority over an observed cut.
+    def fit(key, sex, model, icon, reason, dye=0):
+        if key in hover:
+            return
+        if bool(re.search(r'\bFemale\b', items[key]['name'], re.I)) != bool(sex):
+            raise ValueError(f'Check wardrobe cut for {key}')
+        assign(key, icon, model, model + 1, dye, 'wardrobe-fit',
+               f'Visual estimate. {reason}. 0.70 model {model + sex}, dye {dye}, icon {icon}. '
+               'No direct item preview.', 'low')
+
+    for first, model, photo, look in [
+            (655, 3403119, 191099, 'Battle uniform with a red coat and cross belt'),
+            (667, 3403111, 191091, 'Warrior uniform with dark segmented armour and a red collar'),
+            (677, 3403109, 191089, 'Officer coat with gold epaulettes, sash and white breeches'),
+            (685, 3403047, 190863, 'Exploration armour with brown leather, bracers and boots'),
+            (693, 3403003, 210588, 'Mercenary uniform with shoulder guards, fur trim and a belt'),
+            (739, 3403083, 191063, 'Officer suit with a formal tailcoat and pale waistcoat')]:
+        for sex in (0, 1):
+            fit(regular(first + sex), sex, model, photo + sex, look)
+    # Only the male article is in the wearable catalogue.
+    fit(regular(705), 0, 3401023, 210371, 'Brown armoured coat for the upgraded leather armour', dye=1)
+
+    # The Chinese names pair the four 高级 bodies with the 真 helmets, even
+    # where the English client calls the Templar body a Paladin. The helmet
+    # keys skip 565 between the male and female blocks.
+    for tier, (first, body, icon, helmet, cap, look) in enumerate([
+            (717, 3403087, 191067, 4000933, 191029, 'Knight, red breastplate and red crest'),
+            (729, 3403167, 191360, 4002387, 191380, 'Templar, silver plate and winged helm'),
+            (741, 3403097, 191077, 4000941, 191037, 'Lord, crimson plate with gold trim and winged helm'),
+            (753, 3403133, 191282, 4002366, 191280, 'Ares, gold variant of the spiked armour and helm')]):
+        for sex in (0, 1):
+            # The silver plate has one sprite for both cuts, then 191361 is green.
+            fit(regular(first + sex), sex, body, icon if icon == 191360 else icon + sex, look)
+            fit(regular(561 + tier + 5*sex), sex, helmet, cap + sex, look)
+
+    # Named 2008 references. Use the best matching original icon, then the original
+    # model series. Keep inferences from a single treasure icon distinct from named cuts.
+    seen = set()
+    with open(ALMANAC, encoding='utf-8-sig', newline='') as stream:
+        for ref in csv.DictReader(stream):
+            key = ref['item_key']
+            if key in seen or items[key]['name'] != ref['name']:
+                raise ValueError(f'Check Almanac identity for {key}')
+            seen.add(key)
+            icon, source = int(ref['photo']), int(ref['nearest'])
+            reason = (f"VCO Almanac 1.09 (2008), {ref['table']} #{ref['row']}, {ref['artwork']}.tgx "
+                      f"matches icon {source} (score {ref['score']}).")
+            method = ref['basis']
+            if method == 'adjacent':
+                if not 190851 <= source <= 190874 or icon != source + (1 if source % 2 else -1):
+                    raise ValueError(f'Check treasure pair for {key}')
+                reason += ' Other cut inferred from adjacent 0.70 icon and body pair.'
+            elif method == 'paired':
+                if {icon, source, int(ref['runner_up'])} != {191033, 191034}:
+                    raise ValueError(f'Check admiral hat pair for {key}')
+                reason += ' Identical tricorn icons, selected by rig.'
+            elif method != 'named' or icon != source:
+                raise ValueError(f'Check Almanac source for {key}')
+            confidence = 'low' if method == 'adjacent' or float(ref['score']) < .7 else 'medium'
+            rule = 'almanac-' + method
+            if items[key]['wear_prop'] == 'BodyType':
+                outfit(key, icon, reason, rule, confidence)
+            else:
+                hat_match = table[icon]
+                if hat_match['slot'] != 'Hat':
+                    raise ValueError(f'Check Almanac hat for {key}')
+                assign(key, icon, hat_match['m'], hat_match['f'], hat_match['c'], rule,
+                       reason + ' ' + hat_match['ev'], confidence)
+    if not {rank(n) for n in range(1001,1081)} <= seen:
+        raise ValueError('Missing Almanac officer rank')
+
+    def hat(key, icon, reason, confidence='low'):
+        e = table[icon]
+        assign(key, icon, e['m'], e['f'], e['c'], 'headgear-series', reason + '. ' + e['ev'], confidence)
+
+    h = hover.get(regular(500))
+    if h:
+        hat(regular(500), 190307, f"Shop candidate 190307 ({h['votes']}/{h['of']} hovers), agrees with the role")
+
+    # Five colours, female key first but male mesh first. 0.70 ships the last female helmet
+    # as hat/40023861.ini (the unrelated root 4002386.ini cannot be mounted in the hat slot).
+    for i, shade in enumerate((3, 1, 2, 0, 4)):
+        m = 3403157 + 2*shade
+        h = 4002377 + 2*shade
+        reason = 'Dragon colour name and paired plate set, 0.70 bodies 3403157..66 and helmet series 191370..79'
+        for sex in (0, 1):
+            n = 1082 + 2*i - sex
+            assign(rank(n), 191355+shade, m, m+1, 0, 'dragon-set', reason)
+            assign(rank(n+10), 191370+2*shade+sex, h, h+1 if shade != 4 else 40023861, 0, 'dragon-set', reason)
+
+    # The seven-look quest hats come in male and female blocks, not one legacy cap per grade.
+    # Male and female Falcon headbands have their icon rows reversed relative to the shop captures.
+    for n, base, mi, fi in [(1001,4003093,191879,191865), (1169,4003121,191921,191935),
+                             (1505,4003135,191949,191963), (1337,4003149,191977,None)]:
+        for sex, start in enumerate((mi, fi)):
+            for delta, look in [(61,2), (79,4)]:
+                key = f'ZZB{n+84*sex+delta:06d}'
+                if key not in items: continue
+                icon = start+look if start else 191981
+                assign(key, icon, base+look, base+7+look, 0, 'quest-hat-series',
+                       f'0.70 seven-look headgear series {base}, look {look+1}, matched by cut and colour. '
+                       + ('Female silk icon missing, use the shared series icon as fallback.' if not start else 'Original counterpart in the same position of the icon row.'))
+    for n, icon in [(1734,210207), (1818,210216)]:
+        hat(f'ZZB{n:06d}', icon, 'Shop-observed Guardian hat')
+    for key, icon in [('ZZB001752',191885), ('ZZB001836',191871)]:
+        if key not in hover:
+            assign(key, icon, 4003099, 4003106, 0, 'wardrobe-fit',
+                   'Visual estimate. Honored captain, gold-edged feathered tricorn from the seventh '
+                   'ship captain cut to match the braid on the coat. No direct item preview.', 'low')
 
 # ZZB005 quest weapon lines (first key, icon/model row): rows of 10 tiers each, icons 191777.. and models 4003012..
 WEAPON_LINES = [(5001, 0), (5043, 1), (5085, 2), (5127, 3), (5169, 6), (5211, 7), (5253, 4), (5295, 5)]
-# ZZB001 quest outfit lines: first key, (body icon base, male body base, female body base), (male hat icon base, female hat icon base)
+# ZZB001 body lines. Headgear has separate icon and model runs in apparel().
 OUTFIT_LINES = [
-    (1001, (191858, 3403189, 3403196), (191865, 191879), "ship captain's uniforms"),
-    (1169, (191914, 3403217, 3403224), (191921, 191935), 'plate armour'),
-    (1337, (191970, 3403245, 3403252), (191977, None), 'gem gowns and armour'),
-    (1505, (191942, 3403231, 3403238), (191949, 191963), 'hide armour'),
-    (1673, None, (None, None), "captain's garments"),
+    (1001, (191858, 3403189, 3403196), "ship captain's uniforms"),
+    (1169, (191914, 3403217, 3403224), 'plate armour'),
+    (1337, (191970, 3403245, 3403252), 'gem gowns and armour'),
+    (1505, (191942, 3403231, 3403238), 'hide armour'),
+    (1673, None, "captain's garments"),
 ]
 GARMENT_LOOKS = {2: 190434, 3: 190436, 4: 190437}   # captain's garment line: look -> icon (BBO hover: Pursuing, Patrolling, Iron-blooded)
 
@@ -140,6 +320,42 @@ def load(client, wiki):
         names = {k: n for k, n in db.execute("select key,name from names where edition='VCO070'")}
     return props, goods, set(handg), cn, names
 
+def verify_previews(rows):
+    """Only import explicit quest outfits. Leave unobserved slots and inferred shop colours alone."""
+    index = {r['item_key']: r for r in rows}
+    with open(OBSERVATIONS, encoding='utf-8-sig', newline='') as stream:
+        observations = {}
+        for v in csv.DictReader(stream):
+            key = v['item_key']
+            if key in observations:
+                raise ValueError(f'Duplicate preview for {key}')
+            observations[key] = v
+    for key, v in observations.items():
+        r = index[key]
+        if r['name'].split() != v['bbo_name'].split() or r['wear_prop'] != v['wear_prop']:
+            raise ValueError(f'Preview identity changed for {key}')
+    # The male Carol Robe shown in BBO had the matching icon and grade.
+    # Its title occurs twice. Use it only as the unused opposite-sex fallback.
+    for key in ('ZZB001710', 'ZZB001794', 'ZZB001846'):
+        v = observations[key]
+        if key == 'ZZB001846':
+            if v['photo'] != '191970':
+                raise ValueError('Check the Carol Robe fallback')
+            male, female = 3403245, int(v['model'])
+            reason = 'Unused male fallback from the equipped Male Carol Robe (Ordinary), same icon and grade.'
+        else:
+            male, female = int(observations['ZZB001710']['model']), int(observations['ZZB001794']['model'])
+            reason = 'Both cuts observed. Only texture directory 0 has the body texture.'
+        index[key].update(photo=int(v['photo']), model_m=male, model_f=female, color=0, model_note='',
+                          rule='quest-outfit-preview', confidence='high',
+                          evidence=f"BBO {key} preview Model {v['model']}, Photo {v['photo']}. "
+                                   f"Mesh and icon byte-identical in 0.70. {reason}")
+    for key, v in observations.items():
+        r = index[key]
+        field = 'model_f' if re.search(r'\bFemale\b', r['name'], re.I) else 'model_m'
+        if str(r[field]) != v['model'] or str(r['photo']) != v['photo']:
+            raise ValueError(f'Audit disagrees with the observed preview for {key}')
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--client'); ap.add_argument('--bbo-wiki'); ap.add_argument('--apply-hand', action='store_true')
@@ -169,23 +385,19 @@ def main():
                 r.update(photo=191777 + 10 * row + t - 1, model_m=4003012 + 10 * row + t - 1, model_f=4003012 + 10 * row + t - 1, color=0,
                          rule='quest-weapon-line', confidence='high',
                          evidence=f'ZZB005 line {first} tier {t}: icon row 1917/1918xx and the 0.70 "new weapon" row object/xinwuqi/{4003012 + 10 * row}.. are the same ten weapons in the same order (BBO shop and hover icons agree for every tier seen)')
-        elif 1001 <= n < 1841 and wp in ('BodyType', 'Hat'):
-            first, body, hats, label = max((l for l in OUTFIT_LINES if l[0] <= n), key=lambda l: l[0])
-            block, t = (n - first) // 42, grade_tier((n - first) % 42)
+        elif 1001 <= n < 1841 and wp == 'BodyType':
+            first, body, label = max((l for l in OUTFIT_LINES if l[0] <= n), key=lambda l: l[0])
+            t = grade_tier((n - first) % 42)
             if t:
                 look = (t + 1) // 2
-                female = block >= 2
-                if wp == 'BodyType' and body:
+                if body:
                     ib, mb, fb = body
                     r.update(photo=ib + look - 1, model_m=mb + look - 1, model_f=fb + look - 1, color=0, rule='quest-outfit-line', confidence='high',
                              evidence=f'ZZB001 line {first} ({label}) tier {t} = look {look} of 7: icons {ib}.. and the 0.70 bodies {mb}..{mb + 6} (male) / {fb}..{fb + 6} (female) are the same seven outfits in order')
-                elif wp == 'BodyType' and look in GARMENT_LOOKS:
+                elif look in GARMENT_LOOKS:
                     ic = GARMENT_LOOKS[look]; e = table[ic]
                     r.update(photo=ic, model_m=e['m'], model_f=e['f'], color=0, rule='quest-outfit-line', confidence='medium',
                              evidence=f"ZZB001 line {first} ({label}) look {look}: BBO hover icon {ic}; " + e['ev'])
-                elif wp == 'Hat' and (hb := hats[1 if female else 0]):
-                    r.update(photo=hb + look - 1, rule='quest-hat-line', confidence='high',
-                             evidence=f'ZZB001 line {first} ({label}) tier {t} = look {look}: hat icons {hb}..{hb + 6} (BBO hover agrees on every tier seen); no 0.70 hat mesh draws these, the model stays')
         elif fam:
             fm, fi, conf, ev = fam
             r.update(model_m=fm, model_f=fm, color=0, rule='shop-family', confidence=conf, evidence=f'family {base_cn(r["name_cn"])}: ' + ev)
@@ -204,7 +416,7 @@ def main():
         # BBO evidence: the icon BBO itself shows for this article (hover screenshots, tint-robust match, majority of the
         # screenshots); structural quest lines and the shop families (BBO shop slots) keep theirs
         h = hover.get(k)
-        if h and r['rule'] not in ('quest-weapon-line', 'quest-outfit-line', 'quest-hat-line') and not (fam and fam[1]) and \
+        if h and wp != 'BodyType' and r['rule'] != 'quest-weapon-line' and not (fam and fam[1]) and \
                 (h['votes'] == h['of'] or (int(h['votes']) >= 2 and 2 * int(h['votes']) >= int(h['of']))):
             ic = int(h['icon']); e = table.get(ic)
             ev = f"BBO shows icon {ic} for {h['title']} ({h['votes']} of {h['of']} hover screenshots)"
@@ -213,12 +425,9 @@ def main():
                          evidence=(r['evidence'] + '; ' if r['evidence'] else '') + ev)
                 if e and (e['slot'] == wp or (e['slot'] == 'hand' and wp in ('RightHand', 'LeftHand'))):
                     r.update(model_m=e['m'], model_f=e['f'], color=e['c'], evidence=r['evidence'] + "; icon " + str(ic) + ": " + e['ev'])
-            if wp == 'BodyType' and h['body_m'] and r['rule'] in ('bbo-hover', 'icon-series+bbo-hover'):
-                r.update(model_m=int(h['body_m']), model_f=int(h['body_f']), color=int(h['body_color']), confidence='medium',
-                         evidence=r['evidence'] + f"; render match: the male and female icons both draw body pair {h['body_m']}/{h['body_f']} TexColor {h['body_color']} (joint score {h['body_score']}, margin {h['body_margin']} over the next pair)")
-            elif wp == 'BodyType':
-                r['model_note'] = 'icon from BBO; no 0.70 body render matches it with confidence, model kept'
         rows.append(r)
+    apparel(rows, hover, table)
+    verify_previews(rows)
     for r in rows:
         mesh = (r['model_m'], r['model_f']) != (r['cur_model_m'], r['cur_model_f'])
         col = r['color'] != r['cur_color']

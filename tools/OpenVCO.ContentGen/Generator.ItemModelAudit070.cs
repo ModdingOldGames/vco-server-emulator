@@ -28,6 +28,10 @@ public sealed partial class Generator
             string tag = $"item model audit {rule} [{row["confidence"]}]: {row["evidence"]}";
             if (row.Int("photo") is int photo)
             {
+                // ItemProperties starts with the Photo on the saved stack. Extend it with the current
+                // wearable icon too, so old saves and crafted copies agree with new shop purchases.
+                if (row["wear_prop"] is "BodyType" or "Hat")
+                    Research(key, "Photo", photo, $"item model audit {rule} (inventory)");
                 if (HandHasGoods(key)) handPhotos++;
                 else if (_goods.TryGetValue(key, out GoodsOut? goods) && goods.Photo != photo)
                 {

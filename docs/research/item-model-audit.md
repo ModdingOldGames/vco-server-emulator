@@ -11,6 +11,8 @@ Outputs:
 - `data/game/research-070/items/bbo_hover_icons_070.csv` records the icon BBO itself shows for 250 articles, read from
   the BBO-Wiki hover screenshots. Each hover crop was matched to the 0.70 icon set with a tint-robust correlation.
   For 12 clothes the file also records an accepted body render match.
+- [Almanac picture matches](../../data/game/research-070/items/almanac_apparel_070.csv) records the source table,
+  picture name, SHA-256, two closest 0.70 icons, chosen icon and evidence type for each of 121 articles.
 - `tools/OpenVCO.ContentGen/Generator.ItemModelAudit070.cs` applies the table after the wearable-appearance pass.
   Models go to ItemPropsResearch, and icons of generated articles are set in `data/game/generated/items.json`.
 - `tests/OpenVCO.Integration.Tests/ItemModelAuditTests.cs` covers:
@@ -47,8 +49,89 @@ rasteriser:
 - 599 body and colour variants;
 - 219 hat and CapColor variants.
 
-Each render was set beside the 0.70 icons on contact sheets. Every series below was checked picture by picture. No BBO
-client was launched; no live server, launcher or patcher was contacted.
+Each render was set beside the 0.70 icons on contact sheets. The original comparison used local files and saved pictures.
+
+## Follow-up with numeric BBO previews
+
+The English BBO name table contains the same keys for all 687 Reborn wearables. The names agree after collapsing
+extra spaces in four entries. Several articles share a name, including two Male Warrior Hats and two Flintlocks.
+Use the item key to distinguish them. A name match alone cannot establish what an item wears.
+
+The local BBO tooltip displayed the numeric ArmType, Photo and Model for each readable preview. The pilot and the
+Reborn-only Voyage Log pass yielded 103 distinct Reborn cards, covering 42 weapons and 61 outfits. A further
+inventory tooltip matched the Inferior Timber-felling Axe (IDName00003400) by its unique English name and the
+title bitmap from an earlier merchant observation. Its ArmType is 1 (weapon), Photo is 140570 and Model is
+4001070. ArmType describes the equipment category. It does not specify which hand bone to use. The Reborn
+gathering animation keeps its LeftHand attachment. Both clients' actor INIs resolve the visible meshes, and SHA-256 agrees
+on all observed mesh and icon files. The screenshots stay local. The numbers and checksums are in
+`data/game/research-070/items/bbo_model_observations_070.csv`.
+
+Of 104 matches, 101 required no changes. The other three replace unresolved rows.
+
+| Key | Article | Observed model | Photo |
+|---|---|---:|---:|
+| ZZB001710 | Male Honored Captain's Garment (Superior) | 3402083 | 190438 |
+| ZZB001794 | Female Honored Captain's Garment (Superior) | 3402084 | 190438 |
+| ZZB001846 | Female Carol Robe (Ordinary) | 3403253 | 191970 |
+
+Both captain cuts have a single texture variant. The Carol Robe is female-only. Its unused male fallback is
+3403245, observed on an equipped Male Carol Robe (Ordinary) with Photo 191970. The title appears under two
+different BBO keys, so that male counterpart is excluded from the count. The tooltip supplied no colour
+field. No stats, ranks or acquisition rules were imported. These observations are from BBO and may differ from
+the historical 0.70 server.
+
+The cross-client file check also covered all 382 model numbers currently assigned by Reborn including fallbacks. The two clients
+have identical mesh paths and bytes for those numbers. This establishes asset compatibility only. The other
+583 item assignments still lack a direct preview. The legacy IDName keys identify localized text and did not
+produce usable preview cards in this test. Count missing cards as unknown. Do not assign a model from a
+neighbouring grade or the last tooltip.
+
+The local Reborn player now supports `-itemCaptureTrace` alongside `-itemCapture`. Its `wear-models.tsv`
+records the model, actor include, mesh and actual bound texture for each item submesh, including items
+sharing a picture. The 687 articles produced 697 worn views and 864 material slots. All matched the local
+file comparison in BBO-Wiki. The client handles two broken texture references in the original data.
+Hunter's Long Spear (Ordinary) requests `hang1ztqiang09.bmp` but the texture is a TGA. The effect
+`2412_newgun5.gm` on four weapons needs `object/qingnewjian.tga.tx`. Both files exist in 0.70.
+
+`-itemCaptureFront` produces front views for comparison. The local BBO-Wiki outfit review compares
+59 shop outfits against 471 original body and texture variants. The chosen model and dye rank first
+for 53 outfits and within the first five for the rest. The numeric cards remain the only direct observations.
+
+## Officer ranks and armour
+
+The local VCO Almanac 1.09 from 2008 includes named pictures in Grafik. Many come from the base 1.05
+installation. The notebook compared 115 source pictures with the original 0.70 inventory sprites using
+normalised RGB correlation over the central 26 pixels in each dimension and small alignment shifts.
+Scores measure image similarity. Even a perfect match does not establish a model number or dye on a live server.
+The model choices use the 0.70 renders and the numbered equipment series. None replace numeric BBO previews.
+
+- 103 rows use the nearest icon for a named picture. The Female Navigator Hat picture shows a gold helmet,
+  matched to icon 190521 and model 4000927 with CapColor 2. Both Navy lieutenant grades use the same coat
+  for each sex. The female junior lieutenant uses 210402 and body 3401014 with TexColor 2.
+- 12 senior officer caps share identical icon art. The pair 191033 and 191034 uses the two tricorn rigs
+  4000937 and 4000938. Together the named and shared pictures cover all 80 Navy and Infantry articles.
+- Six treasure outfits use the adjacent cut of the pictured item. The Punisher picture matches 190869.
+  The female suit uses 190870 and 3403054 by inference. These rows have low confidence.
+- The European gentleman and lady use the civilian coat and dress pair 3403095 and 3403096. Their exact
+  English names lacked matching artwork. The pairing remains a visual reconstruction.
+
+## Shared appearances
+
+The `wardrobe-fit` rule uses spare 0.70 models for 21 outfits and ten hats. Twenty-nine items shared
+a model number with another wearable. Two others changed to keep the corresponding male and female
+outfits together. These choices are low-confidence visual estimates. Each has a matching original
+icon. None has a recorded shop picture, numeric preview or named Almanac assignment in the audit.
+
+The Chinese names connect the four upgraded armour lines to the refined helmets. In particular,
+the English Paladin body and Knight Templar helmet share the same Chinese role. The new Knight set has
+a red crest, the Templar has silver plate, the Lord has crimson and gold armour and Ares has a gold
+version of the spiked armour. The silver plate uses 191360 for both cuts because 191361 is green.
+The Honored Captain hats use the last tricorn in each seven-model block.
+
+Counting each intended cut once, 49 model numbers still serve multiple clothing or hat items, down
+from 72. All the remaining shared groups have numeric previews, shop icons or named pictures.
+The notebook shows this evidence per item. The 31 changed items use distinct models and all the
+existing direct preview assignments remain intact.
 
 ## Rules (in the order the script applies them)
 
@@ -68,8 +151,9 @@ client was launched; no live server, launcher or patcher was contacted.
    - Plate armour: 191914.., 3403217../3403224...
    - Hide armour: 191942.., 3403231../3403238...
    - Gem gowns: 191970.., 3403245../3403252...
-   - Hat icon rows: 191865 (male) / 191879 (female), 191921/191935, 191949/191963, 191977. BBO hover agrees on every tier
-     seen.
+   - The headgear review pairs 4003093/4003100, 4003121/4003128, 4003135/4003142 and 4003149/4003156
+     with their respective seven-look rows. The captain headband art runs in reverse order to the inferred
+     hover icons. The male brown band uses 191881 and the female gold band uses 191867.
    - Captain's garments (line 1673) follow BBO's hover icons, 190434/190436/190437, and the long-coat pairs 3402069/70.. that
      those icons draw.
 3. **Shop weapon families.**
@@ -98,50 +182,45 @@ client was launched; no live server, launcher or patcher was contacted.
      of them), and the model follows it through the series above.
    - The tint of a hover crop is not reliable, because BBO's hover highlight is red. A hat's CapColor is therefore the one
      the tint-robust match picked.
-   - Shop clothes take BBO's icon. The body model changes only where the male and female icons both match one 0.70 body
-     pair, with a joint score of at least 0.6 and a margin of at least 0.05 over the next pair. Six outfits pass:
-     - Arabian Battle Uniform → 3402005/06;
-     - European Warrior Uniform → 3403137/38;
-     - Vendor Suit → 3402009/10;
-     - European Sail-controller Uniform → 3402023/24;
-     - Cannon Operator Uniform → 3402017/18 TexColor 1;
-     - Boatswain Uniform → 3402019/20.
+   - The apparel pass handles the two cuts separately. In the first two numbered shop ranges the
+     tints repeat every 40 icons. From icon 210434 they repeat every 50. Of 231 tested variants
+     209 ranked first against their expected icon. The deputy captain pair reverses the order of the
+     cuts. The female Royal Knight uses 3402048 because 3401030 is absent. Two weak shop matches
+     (692 and 725) are explicitly low confidence. All 59 garment matches retain their vote counts.
 6. **Command and dragon weapons (XZB)** have no picture of their own. They wear a shop icon, so they wear the model that
    icon draws ("icon-family", low to medium confidence).
 
-## Counts (687 worn articles; verdict = the served state before this audit against the audited state)
+7. **Apparel reconstructions.** When no shop icon or card identified the piece, use matching local cuts
+   for the named garment, role and rank. These are estimates. Clothing and headwear now also carry Photo
+   in ItemPropsResearch so a saved stack with an old picture gets the current icon in its outgoing packet.
+   Stats, wear, ownership and the stored stack are unchanged.
+   - The five Dragon colours use the plate series 3403157–66 and helmets 191370–79. The female
+     black helmet ships as hat/40023861.ini. The White Dragon pair uses 4002377 and 4002378.
+   - The inventory can select a more accurate local icon without changing the source Photo. The green
+     plate icon 191356 depicts dark armour. The quest outfits share a picture across cuts, including
+     the observed female Dragon Lizard Hide Armor (3403239 with Photo 191943). Reborn draws these
+     locally where the corresponding cut has no sprite. Female captain coats have their own 19044x art.
+   - The Bronze Axe, Dark Axe and Dark Falchion all agree with the recorded Model and Photo. The
+     rectangles came from rendering TECHNIC 8 glow planes as ordinary geometry. The client now
+     reads the motive placement, scales the planes with their track and blends them additively.
 
-| Category | correct | wrong model | wrong icon | wrong model+icon | wrong texture variant | wrong texture+icon | wrong icon (model unresolved) | unresolved | total |
-|---|---|---|---|---|---|---|---|---|---|
-| clothes: female | 2 | 30 | 0 | 7 | 1 | 0 | 16 | 57 | 113 |
-| clothes: male | 3 | 29 | 0 | 8 | 0 | 0 | 17 | 66 | 123 |
-| hat: female | 43 | 1 | 0 | 21 | 1 | 0 | 0 | 2 | 68 |
-| hat: male | 41 | 5 | 4 | 17 | 0 | 1 | 0 | 1 | 69 |
-| tool | 5 | 12 | 1 | 0 | 0 | 0 | 0 | 0 | 18 |
-| weapon: axe | 18 | 12 | 25 | 0 | 0 | 0 | 0 | 2 | 57 |
-| weapon: falchion | 8 | 30 | 8 | 17 | 0 | 0 | 0 | 0 | 63 |
-| weapon: gun | 20 | 28 | 1 | 13 | 0 | 0 | 0 | 0 | 62 |
-| weapon: quest line | 0 | 26 | 0 | 16 | 0 | 0 | 0 | 0 | 42 |
-| weapon: sword | 10 | 42 | 4 | 16 | 0 | 0 | 0 | 0 | 72 |
-| **all** | 150 | 215 | 43 | 115 | 2 | 1 | 33 | 128 | 687 |
+## Counts against the original baseline
 
-Notes:
-- **wrong model** covers wrong mesh and wrong gender variant. In the quest outfit lines the female articles wore the same
-  base bodies as the male ones, and both wore a shop body, not the quest outfit.
-- **wrong texture variant** means only the colour (TexColor or CapColor) was off.
-- **wrong icon (model unresolved)**: the bag icon is now BBO's, but no 0.70 body render matched with confidence, so the
-  worn model stays as it was.
-- **unresolved** (128): mostly shop, casual and festival clothes with no BBO hover screenshot and a legacy 2106xx icon. Also:
-  - 2 XZB battle-axes;
-  - 3 hats of the captain's garment line whose tier has no BBO icon.
+The verdicts measure differences from the frozen baseline. The confidence and evidence columns
+distinguish reconstructed assignments from direct observations.
 
-  For these, render matching of icon against body was tried, but our renders are too ambiguous to decide (the matcher's
-  scores are kept in the scratch notes). Next step: view the bodies in-game against BBO's shop pictures.
-- The quest weapon tiers 11-14 have no wearable rows in our data, so nothing was decided for them.
+| Category | Unchanged | Model | Icon | Model and icon | Dye | Dye and icon | Unresolved | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clothes | 8 | 67 | 0 | 158 | 1 | 2 | 0 | 236 |
+| Hats | 0 | 16 | 0 | 115 | 1 | 5 | 0 | 137 |
+| Tools | 5 | 12 | 1 | 0 | 0 | 0 | 0 | 18 |
+| Weapons | 56 | 138 | 38 | 62 | 0 | 0 | 2 | 296 |
+| All | 69 | 233 | 39 | 335 | 2 | 7 | 2 | 687 |
 
-## Handbook pictures
-
-The rc8 player's ItemCapture re-captured the 420 changed articles from a manifest built from the rc8 manifest, with the
-audited Photo and the looks swapped in (`capture/manifest.tsv`). pictures in `capture/work2`; before/after pairs are
-in `capture_before_after_*.png`. The release agent's handbook pictures are regenerated in the normal release flow
-(Wiki/Export → capture-items.ps1) from the new server data. Our capture is only for checking.
+Two rank battle-axes remain unresolved. The quest weapon tiers 11–14 have no wearable rows.
+The initial apparel review changed the model, colour or icon fields of 243 entries relative to the preceding
+preview pass. It covered 236 outfits and 137 hats. The subsequent Almanac review changed 120 appearances,
+including some of the same entries. Three more rows gained evidence without changing their appearance.
+The exported wearable models gained 21 previously unseen bodies and three headgear models.
+Original assets, captures, comparison pages and
+the pre-review snapshots stay in the local research notebook.
