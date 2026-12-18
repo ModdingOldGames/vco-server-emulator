@@ -190,7 +190,8 @@ public sealed class PvpAndContentTests
         Entity? mark = null;
         Assert.True(await hunter.PumpUntilAsync(() => (mark = hunter.World.Entities.Values.FirstOrDefault(e => e.Kind is ObjectKind.SeaPlayer or ObjectKind.OceanPlayer)) != null, Wait), "no player ship on the map");
         hunter.Interact(mark!.Id);
-        Assert.True(await hunter.PumpUntilAsync(() => hunter.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(30)), "the pursuit never caught the prey");
+        // SEA-05 (2026-12-18): the battle starts at contact (OceanContactRadius), so the chase runs longer than at the old sighting radius
+        Assert.True(await hunter.PumpUntilAsync(() => hunter.World.SceneId / 1000 != 1000, TimeSpan.FromSeconds(60)), "the pursuit never caught the prey");
         Assert.True(await prey.PumpUntilAsync(() => prey.World.SceneId == hunter.World.SceneId, Wait), "the prey was not taken offshore");
         await Pump(hunter, 500);
         DateTime deadline = DateTime.UtcNow.AddSeconds(40);

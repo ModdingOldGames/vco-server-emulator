@@ -74,9 +74,24 @@ public sealed partial class SeaWorld
             }
         }
 
-        // On the world map nobody fights: the battle moves offshore.
+        // On the world map nobody fights: the hunter sails up to the captain and the battle moves offshore when the ships
+        // meet (OceanContactRadius, Soldier96 2026-12-18 SEA-05); a captain who gets clear away is let go.
         if (target != null && IsOceanScene(definition.Scene))
         {
+            (float tx, float tz) = target.Mover!.Now();
+            float gap = Distance(x, z, tx, tz);
+            if (gap > Combat.OceanContactRadius)
+            {
+                if (gap > AggroRadiusOf(definition) * 2f)
+                {
+                    ship.Target = null;
+                    ship.Mode = SeaNpcMode.Return;
+                    return;
+                }
+                ship.Mode = SeaNpcMode.Chase;
+                Steer(ship, tx, tz, SpeedOf(definition), now, force: gap < Combat.OceanContactRadius * 3f);
+                return;
+            }
             if (!Engage(ship, target)) ship.Target = null;
             return;
         }

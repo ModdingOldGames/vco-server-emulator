@@ -164,7 +164,7 @@ public sealed partial class ClientSession
             return true;
         }
         if (DuelPartner != target && !AtWarWith(target) && !arena) OnAttackInitiated(target);
-        if (AtSea) FirePlayerBroadside(target);
+        if (AtSea) StartPlayerSeaFire(target);
         else StartPlayerAutoAttack(target);
         return true;
     }

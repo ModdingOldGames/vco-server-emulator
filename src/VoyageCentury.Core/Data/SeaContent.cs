@@ -301,9 +301,11 @@ public sealed class SeaBattlefield
     public string NameKey { get; set; } = "";
     /// <summary>The pirates in the entry line "Here is a beachhead of [Crete Pirates]".</summary>
     public string Pirates { get; set; } = "";
-    /// <summary>Name over the entrance marks (BBO: "Cretan Pirates Instance"); empty = "{Pirates} Instance".</summary>
+    /// <summary>Name over the entrance marks; empty = the battlefield's 0.70 name (Name, e.g. IDName00006069 "Crete
+    /// Battlefield"). It used BBO's later "Cretan Pirates Instance" label; 0.70 has no sea instances, only these battlefields
+    /// (Soldier96 2026-12-18 BATTLEFIELD-01) [client].</summary>
     public string InstanceName { get; set; } = "";
-    public string MarkName => InstanceName.Length > 0 ? InstanceName : $"{Pirates} Instance";
+    public string MarkName => InstanceName.Length > 0 ? InstanceName : Name.Length > 0 ? Name : $"{Pirates} Battlefield";
     /// <summary>Ship name prefix ("Crete" -> "Crete Peg Leg Armed Ship").</summary>
     public string Prefix { get; set; } = "";
     /// <summary>World map of the entrances.</summary>
@@ -391,8 +393,13 @@ public sealed class SeaCombatData
     /// <summary>World-map NPC ships: aggro and wander radius in world-map units (the map is about 1/20 of a sea scene).</summary>
     public float OceanAggroRadius { get; set; } = 8f;
     public float OceanWanderRadius { get; set; } = 4f;
+    /// <summary>World-map units within which a world-map ship and a captain meet and the battle starts: the toy ships nearly
+    /// touch. A hunter that has sighted a captain within OceanAggroRadius (or its ChaseRadius) sails at him until then, and a
+    /// captain who clicked a ship sails after it until then. Soldier96 2026-12-18 SEA-05: the battle started from too far
+    /// away ("it should be triggering if i reach him like really close"); the 0.70 files hold no radius [estimate].</summary>
+    public float OceanContactRadius { get; set; } = 3f;
     /// <summary>A world-map target clicked for attack is pursued while within this radius (world-map units) and for at most
-    /// OceanPursuitSeconds; the battle starts within OceanAggroRadius [estimate; Soldier96 rc6 SEA-01].</summary>
+    /// OceanPursuitSeconds; the battle starts within OceanContactRadius [estimate; Soldier96 rc6 SEA-01, 2026-12-18 SEA-05].</summary>
     public float OceanPursuitRadius { get; set; } = 120f;
     public int OceanPursuitSeconds { get; set; } = 180;
     /// <summary>A captain who escapes from a world-map ship's battle sees it back on the map after this long.</summary>

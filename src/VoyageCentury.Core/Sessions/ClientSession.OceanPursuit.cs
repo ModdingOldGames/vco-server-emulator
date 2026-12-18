@@ -8,7 +8,7 @@ namespace VoyageCentury.Core.Sessions;
 /// Attacking on the world map (High Seas). A click on an NPC ship or an attack on a captain no longer moves the fight offshore
 /// at once: the ship sails after the target on the world map and the battle starts (in the offshore scene of the nearest
 /// port, IGG "Fight in a Sea Battle": "When the battle begins, it will turn into the scene in offing") only once the two
-/// ships are within OceanAggroRadius, the radius at which world-map hunters catch a captain. The player's own sailing order
+/// ships meet (OceanContactRadius, the radius at which world-map hunters catch a captain; Soldier96 2026-12-18 SEA-05). The player's own sailing order
 /// ends the pursuit. [Soldier96 rc6 SEA-01: "it needs a fix with the encounters, as they work if ur really close chasing
 /// someone, same worked for player pvp too" - tester memory of 0.70; the distances are estimates.]
 /// </summary>
@@ -107,7 +107,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         float distance = SeaDistance(x, z, targetX, targetZ);
         long now = SeaWorld.Now;
-        if (distance <= Sea.Combat.OceanAggroRadius)
+        if (distance <= Sea.Combat.OceanContactRadius)
         {
             StopOceanPursuit();
             if (ship != null) Sea.Engage(ship, this);

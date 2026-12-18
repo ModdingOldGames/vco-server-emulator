@@ -356,8 +356,11 @@ The rules:
   `MarkerModel` 4000256: the 0.70 world-map anchor ring (锚特效) of the ports, a glowing blue anchor on a blue ring.
   BBO marks its battlefield entrances
   the same way (user's BBO screenshot, 2026-12-13: "Cretan Pirates Instance" over the anchor at the Crete marker).
-  The label is `InstanceName` ("Cretan Pirates Instance" [BBO]), else "<Pirates> Instance" [estimate]. No BBO file is
-  needed.
+  The label is the battlefield's 0.70 name (`Name`, e.g. IDName00006069 "Crete Battlefield"), unless `InstanceName`
+  overrides it. BBO's later "Cretan Pirates Instance" label was used until Soldier96's 2026-12-18 report (BATTLEFIELD-01):
+  0.70 has no sea instances, its strings name these places "... Battlefield". No BBO file is needed.
+  * No 0.70 shipwreck prop exists for the markers: ini/objects holds only the cargo wrecks 4000198 / 4000276 (沉船货物,
+    "Goods in Wreck", already the salvage drifters), so the markers keep the anchor ring (docs/backlog.md).
   * Guide points that fall on land move onto the nearest water (`EntranceAt`, up to 4 units).
   * A captain goes in when his ship stops at the anchor (3 units) or his course ends in it. A ship sailing past is not
     pulled in.

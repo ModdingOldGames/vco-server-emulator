@@ -172,9 +172,9 @@ public sealed class BattlefieldTests
         // model (ids 939000+; the port rings use the same model)
         Assert.True(await client.PumpUntilAsync(() => client.World.Entities.Values.Count(e => e.Model == 4000256 && e.Id is >= 939000 and < 940000) == 27, Wait),
             $"anchor marks: {client.World.Entities.Values.Count(e => e.Model == 4000256 && e.Id is >= 939000 and < 940000)}");
-        // named after the pirates, as BBO's "Cretan Pirates Instance"
-        Assert.Equal(4, client.World.Entities.Values.Count(e => e.Model == 4000256 && e.Name == "Cretan Pirates Instance"));
-        Assert.Contains(client.World.Entities.Values, e => e.Model == 4000256 && e.Name == "Corsica Pirates Instance");
+        // named as the 0.70 battlefield (IDName00006069), not BBO's later "Cretan Pirates Instance" (BATTLEFIELD-01)
+        Assert.Equal(4, client.World.Entities.Values.Count(e => e.Model == 4000256 && e.Name == "Crete Battlefield"));
+        Assert.Contains(client.World.Entities.Values, e => e.Model == 4000256 && e.Name == "Corsica Battlefield");
         // the ring ships and the flagship are no longer spawned on the world map (other tests place one by hand: PlaceWorldShip)
         Assert.All(Sea.Combat.WorldSpawns.Where(s => s.Key.StartsWith("crete-", StringComparison.Ordinal)), s => Assert.True(Sea.ReplacedByBattlefield(s), s.Key));
 

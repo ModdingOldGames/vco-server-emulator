@@ -274,6 +274,60 @@ public sealed partial class ClientSession
 
     // ---------------------------------------------------------------- broadsides at players
 
+    /// <summary>
+    /// The other captain this ship keeps firing at (Sea Battle Arena, duel, guild war, PK). Soldier96 2026-12-18 SEA-06: a
+    /// click on an enemy player's ship fired one broadside at most (none when he was not abeam: "the target is outside the
+    /// firing arc"), and the auto fire only ever looked for NPC ships, so in the arena "i cant attack at all". A click now
+    /// works as on an NPC ship: the ship keeps firing whenever a loaded battery bears and turns to bring one to bear until
+    /// the player steers himself; the auto fire toggle also fires on enemy captains in the arcs.
+    /// </summary>
+    private ClientSession? _seaAutoFirePlayer;
+
+    /// <summary>The captain this ship keeps firing at (null when none).</summary>
+    public ClientSession? SeaAutoFirePlayer => _seaAutoFirePlayer;
+
+    private void StartPlayerSeaFire(ClientSession target)
+    {
+        // idempotent, as on NPC ships: the client's own auto fire clicks the target again and again
+        if (_seaAutoFirePlayer == target) return;
+        _seaAutoFire = 0;
+        _seaAutoFirePlayer = target;
+        SeaTarget = target.ObjectId;
+        _seaAutoSteer = true;
+        _seaSteeredAt = 0;
+        FirePlayerBroadside(target);
+    }
+
+    /// <summary>The combat clock's turn for the captain under fire (ClientSession.TickSeaAutoFire).</summary>
+    private void TickPlayerSeaFire()
+    {
+        if (_seaAutoFirePlayer is not { } target) return;
+        if (!InWorld || !AtSea || SeaSunk || Mover == null || !SeaEnemyInReach(target) || !MayAttackPlayer(target, out _))
+        {
+            _seaAutoFirePlayer = null;
+            return;
+        }
+        (float x, float z) = Mover.Now();
+        (float tx, float tz) = target.Mover!.Now();
+        if (SeaDistance(x, z, tx, tz) > CannonRange(ShipCannon) * 3f)
+        {
+            _seaAutoFirePlayer = null;
+            return;
+        }
+        FirePlayerBroadside(target);
+    }
+
+    private bool SeaEnemyInReach(ClientSession other)
+        => other != this && other.InWorld && other.AtSea && !other.SeaSunk && other.Mover != null && other.Scene == Scene && other.Copy == Copy;
+
+    /// <summary>An enemy captain for the auto fire toggle: the one under fire, an arena opponent, a guild-war enemy, or one
+    /// firing at this ship; always one the rules let this captain attack.</summary>
+    private bool IsAutoFirePlayerEnemy(ClientSession other)
+        => SeaEnemyInReach(other)
+            && (other == _seaAutoFirePlayer || other.SeaTarget == ObjectId || other.SeaAutoFirePlayer == this
+                || ArenaDirectory.Of(Context).Opponents(this, other) || AtWarWith(other))
+            && MayAttackPlayer(other, out _);
+
     private (float X, float Z)? SeaTargetPosition(int objectId, out SeaNpcState? npc, out ClientSession? player)
     {
         npc = Sea.Find(objectId, Scene, Copy);
@@ -318,7 +372,10 @@ public sealed partial class ClientSession
         if (!Sea.CannonPathClear(Scene, x, z, tx, tz, cannon)) { SeaNotice("Land is in the way of your guns."); return; }
         if (!CombatRules.InFiringArc(relative, side, CannonFireAngle(cannon), rules.FireArcSlackDegrees))
         {
-            SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "port" : "starboard")} battery.");
+            if (target == _seaAutoFirePlayer && SteerBatteryToBear(side, x, z, tx, tz))
+                SeaNotice($"Turning to bring the {(side == 0 ? "port" : "starboard")} battery to bear.");
+            else
+                SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "port" : "starboard")} battery.");
             return;
         }
         AmmunitionDefinition ammunition = Sea.Data.FindAmmunition(ammunitionName) ?? Sea.Data.DefaultAmmunition;
