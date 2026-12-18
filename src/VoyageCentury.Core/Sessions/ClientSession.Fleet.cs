@@ -89,6 +89,18 @@ public sealed partial class ClientSession
     public int FleetSailMax => ActiveShipType.Sail + Yard.Rules.ManeuverSail * (ActiveShip.LevelMove - 1) + Yard.Rules.WeaponSail * (ActiveShip.LevelFight - 1)
         + (FittedFigurehead?.Sail ?? 0);
 
+    /// <summary>
+    /// Why the hold cannot move onto <paramref name="ship"/> (null: it can): the articles, provisions and cargo aboard move
+    /// with the captain, so a smaller ship must still carry them (Soldier96 2026-12-18 SHIP-10: the load read 357/300).
+    /// </summary>
+    private string? HoldTooHeavyFor(OwnedShip ship)
+    {
+        int most = ShipTypeOf(ship.Model).Load + Yard.Rules.StructureLoad * (ship.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0)
+            + 20 * UniqueSkillLevel("US_HALIEUTICS2");
+        int load = ShipLoad;
+        return load <= most ? null : $"{OwnedName(ship)} can carry {most}, your hold is {load}. Sell or unload some of it first.";
+    }
+
     public int FleetLoadMax => ActiveShipType.Load + Yard.Rules.StructureLoad * (ActiveShip.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0);
 
     public int FleetSailorsMax => Math.Max(1, ActiveShipType.Sailors) + (FittedFigurehead?.Sailors ?? 0);
@@ -414,7 +426,11 @@ public sealed partial class ClientSession
             CannonName = Character.CannonName,
         });
         Log.Info(Tag, $"{Name} buys a {type.Label} called {name} for {type.Price}");
-        if (flagship && !AtSea)
+        if (flagship && !AtSea && HoldTooHeavyFor(fleet[^1]) is { } heavy)
+        {
+            SystemMessage($"The {name} is yours. She is waiting in the dock: {heavy}");
+        }
+        else if (flagship && !AtSea)
         {
             SwitchShip(fleet.Count - 1);
             SystemMessage($"The {name} is yours and now your flagship. She carries no cannons yet.");
@@ -505,6 +521,11 @@ public sealed partial class ClientSession
         {
             // formatstring.ini [shipplace] "${0} is located at ${1:position}" (0.70)
             SystemMessage($"{OwnedName(docked)} is located at {docked.Port}. She can be taken out of the dock there.");
+            return;
+        }
+        if (HoldTooHeavyFor(docked) is { } heavy)
+        {
+            SystemMessage(heavy, SystemMessageKind.Prompt);
             return;
         }
         SwitchShip(chosen);

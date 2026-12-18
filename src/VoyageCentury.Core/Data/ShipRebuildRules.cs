@@ -132,9 +132,8 @@ public static class ShipRebuildRules
 
     /// <summary>
     /// The ship parts a rebuild to <paramref name="tier"/> consumes: FleetRules.RebuildShipParts of the "Level N Mast" and of
-    /// the "Level N Helm" (N = the new level). 0.70 has no mast or helm equipment: masts and helms are Ship Building products
-    /// (makingitem.ini, "goodsintro=Mast") sold on the shipyard's item tab as rebuild materials, and speed and turning stay
-    /// hull stats (ships.json) [estimate: the count]. Levels without such parts (0.70 tiers 11-12) take none.
+    /// the "Level N Helm" (N = the new level); none with the default 0 (FleetRules.RebuildShipParts: no 0.70 source asks for
+    /// them). Levels without such parts (0.70 tiers 11-12) take none.
     /// </summary>
     public static IEnumerable<KeyValuePair<string, int>> Parts(FleetRules rules, GameData data, int tier)
     {

@@ -1,4 +1,5 @@
 using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol;
 using VoyageCentury.Core.Protocol.Packets;
@@ -22,7 +23,43 @@ public sealed partial class ClientSession
     private static bool IsBagPage(int view) => view is ViewId.BagEquip or ViewId.BagArticle or ViewId.BagItems;
 
     /// <summary>The ship page an article from the bag is stowed on: gear on Equip, everything else on Article.</summary>
-    public static int ShipPageFor(string name) => Unstackable(name) ? ViewId.ShipEquip : ViewId.ShipArticle;
+    public static int ShipPageFor(string name)
+        => Unstackable(name) || IsShipEquipment(name) || SeaWeapons.Mine(name) != null ? ViewId.ShipEquip : ViewId.ShipArticle;
+
+    /// <summary>
+    /// Ship equipment bought at the shipyard or taken off the ship goes onto the ship's own pages (gear, nets and mines on the
+    /// Equip page), never into the character's bag (Soldier96 2026-12-18 SHIP-09: the Ship Armour went to the bag). False when
+    /// the ship cannot carry it or the page is full (said).
+    /// </summary>
+    private bool StowOnShip(ItemStack stack, string note)
+    {
+        if (HoldRefusal(stack.Name, stack.Amount, always: true) is { } full)
+        {
+            SystemMessage(full, SystemMessageKind.Prompt);
+            return false;
+        }
+        int page = ShipPageFor(stack.Name);
+        if (!PlaceStack(page, stack, note))
+        {
+            SystemMessage($"The ship's {(page == ViewId.ShipEquip ? "Equip" : "Article")} page is full.", SystemMessageKind.Prompt);
+            return false;
+        }
+        RefreshLoad();
+        return true;
+    }
+
+    /// <summary>
+    /// Why <paramref name="amount"/> of the article cannot come aboard, or null: provisions and goods (and with
+    /// <paramref name="always"/> anything stowed on the ship's pages) count toward the ship's load, which never goes past
+    /// Loading Capacity (Soldier96 2026-12-18 SHIP-10: cargo stood at 357/300).
+    /// </summary>
+    public string? HoldRefusal(string name, int amount, bool always = false)
+    {
+        if (!always && !InHold(new ItemStack { Name = name })) return null;
+        float weight = ItemCatalog.Weight(name) * Math.Max(0, amount);
+        if (weight <= 0 || ShipLoad + weight <= ShipLoadMax) return null;
+        return $"Your ship cannot carry {amount} x {ItemLabel(name)}: load {ShipLoad}/{ShipLoadMax}.";
+    }
 
     private static int Capacity(int view) => view == ViewId.ShipEquip ? ViewId.ShipEquipSlots : ViewId.BagSlots;
 
@@ -118,6 +155,54 @@ public sealed partial class ClientSession
         if (slot == 0) return false;
         slots[slot] = stack;
         Send(ViewPackets.AddItem(view, slot, ItemProperties(stack, slot)), note);
+        return true;
+    }
+
+    /// <summary>The magazine's rounds of the ammunition in cell <paramref name="index"/> (the cell is the kind's place in the sea data).</summary>
+    private AmmunitionDefinition? MagazineKind(int index)
+    {
+        EnsureShipState();
+        List<AmmunitionDefinition> kinds = Sea.Data.Ammunition;
+        if (index < 1 || index > kinds.Count) return null;
+        AmmunitionDefinition kind = kinds[index - 1];
+        return Character.Ammunition!.GetValueOrDefault(kind.Name) > 0 ? kind : null;
+    }
+
+    /// <summary>
+    /// Sells rounds from the magazine back to a shipyard at the sell-back share of their price (Soldier96 2026-12-18 SHIP-10:
+    /// "u cant sell ammo"). The 0.70 sell-back rule for ammunition is not known: the shops' own share is used [server].
+    /// </summary>
+    private bool SellAmmunition(int index, int quantity, bool yard)
+    {
+        if (MagazineKind(index) is not { } kind) return true;
+        if (!yard)
+        {
+            SystemMessage("Ammunition is sold back at a shipyard.", SystemMessageKind.Prompt);
+            return true;
+        }
+        if (quantity < 1)
+        {
+            SystemMessage("You must have at least 1 item to sell.", SystemMessageKind.Prompt);
+            return true;
+        }
+        quantity = Math.Min(quantity, Character.Ammunition!.GetValueOrDefault(kind.Name));
+        int unit = Math.Max(1, kind.Price * Rule.Economy.SellBackPercent / 100);
+        long price = (long)unit * quantity;
+        AddAmmunition(kind.Name, -quantity);
+        CreditSale(price, quantity);
+        Save();
+        Log.Info(Tag, $"{Name} sells {quantity} x {kind.Name} for {price}");
+        return true;
+    }
+
+    /// <summary>Throws the rounds of one magazine cell overboard (dragged out of the Ammunition page, confirmed by the client).</summary>
+    private bool ThrowAwayAmmunition(int index)
+    {
+        if (MagazineKind(index) is not { } kind) return false;
+        int rounds = Character.Ammunition!.GetValueOrDefault(kind.Name);
+        AddAmmunition(kind.Name, -rounds);
+        Save();
+        Log.Info(Tag, $"{Name} throws away {rounds} x {kind.Name}");
         return true;
     }
 }

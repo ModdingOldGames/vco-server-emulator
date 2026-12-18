@@ -94,7 +94,9 @@ public sealed partial class ClientSession
         int level = SkillLevel(node.Skill);
         if (CannotGather(node) is { } why)
         {
-            SystemMessage(why);
+            // said once, not at every stroke or click (Soldier96 2026-12-18 TOOL-01)
+            PromptOnce(why, SystemMessageKind.System);
+            StopAutoGather();
             return;
         }
         ItemStack? tool = node.Tools.Count > 0 ? WornTool(node) : null;

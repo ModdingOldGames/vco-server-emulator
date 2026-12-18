@@ -448,8 +448,17 @@ public sealed partial class ClientSession
         {
             if (!MayWear(item.Name)) return true;
             int gear = GearClass(item.Name);
-            free = gear != 0 ? Bags[target].FirstOrDefault(pair => GearClass(pair.Value.Name) == gear).Key : 0;
-            if (free == 0) free = gear != 0 && !Bags[target].ContainsKey(gear) ? gear : FreeGearSlot(Bags[target]);
+            if (AccessorySlots(item.Name) is { } cells)
+            {
+                // a ring takes a free ring cell, else swaps with the first; a necklace its own cell
+                free = cells.FirstOrDefault(cell => !Bags[target].ContainsKey(cell));
+                if (free == 0) free = cells[0];
+            }
+            else
+            {
+                free = gear != 0 ? Bags[target].FirstOrDefault(pair => GearClass(pair.Value.Name) == gear).Key : 0;
+                if (free == 0) free = gear != 0 && !Bags[target].ContainsKey(gear) ? gear : FreeGearSlot(Bags[target]);
+            }
         }
         else
         {
@@ -564,9 +573,50 @@ public sealed partial class ClientSession
     {
         for (int slot = 4; slot <= ViewId.EquippedSlots; slot++)
         {
-            if (!worn.ContainsKey(slot)) return slot;
+            if (!worn.ContainsKey(slot) && !AccessoryCell(slot)) return slot;
         }
         return 0;
+    }
+
+    /// <summary>The two ring cells of the paperdoll (0.70 interface_main.ini [Role]: RoleEquip4 / RoleEquip5 "RING").</summary>
+    public static readonly int[] RingSlots = [5, 6];
+
+    /// <summary>The necklace cell (RoleEquip6 "NECKLACE").</summary>
+    public static readonly int[] NecklaceSlots = [7];
+
+    /// <summary>
+    /// The paperdoll cells an accessory goes to by its WearProp, null for other articles. Soldier96 2026-12-18 ITEM-02: a ring
+    /// took the first free cell from 4 (the right-hand middle one) and both ring cells stayed empty.
+    /// </summary>
+    public static int[]? AccessorySlots(string name) => ItemCatalog.Text(name, "WearProp") switch
+    {
+        "Ring" => RingSlots,
+        "Necklace" => NecklaceSlots,
+        _ => null,
+    };
+
+    private static bool AccessoryCell(int slot) => RingSlots.Contains(slot) || NecklaceSlots.Contains(slot);
+
+    /// <summary>Rings and necklaces older saves wore in another cell move to their own cell, or into the bag when it is taken.</summary>
+    private void RehomeWornAccessories()
+    {
+        if (!Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return;
+        foreach ((int slot, ItemStack item) in worn.ToList())
+        {
+            if (AccessorySlots(item.Name) is not { } cells || cells.Contains(slot)) continue;
+            worn.Remove(slot);
+            int cell = cells.FirstOrDefault(c => !worn.ContainsKey(c));
+            if (cell != 0)
+            {
+                worn[cell] = item;
+                continue;
+            }
+            Dictionary<int, ItemStack> bag = Bags[ViewId.BagEquip];
+            int free = FreeSlot(bag, ViewId.BagSlots);
+            if (free == 0) { bag = Items; free = FreeSlot(bag, ViewId.BagSlots); }
+            if (free == 0) { worn[slot] = item; continue; }
+            bag[free] = item;
+        }
     }
 
     /// <summary>Low-level, Secondary and High-Level Antidote: cure the poison debuffs (ZhongDu, blood poisoning).</summary>
@@ -765,7 +815,10 @@ public sealed partial class ClientSession
 
     public bool SellToShop(int shopView, int view, int index, int quantity)
     {
-        if (!_shop.ContainsKey(shopView)) return false;
+        bool yard = _yard.ContainsKey(shopView);
+        if (!_shop.ContainsKey(shopView) && !yard) return false;
+        // the magazine (Ship Property's Ammunition page) sells back at a shipyard (SHIP-10)
+        if (view == SeaPackets.AmmunitionView) return SellAmmunition(index, quantity, yard);
         if (view == ViewId.Equipped)
         {
             SystemMessage("Take the article off before you sell it.", SystemMessageKind.Prompt);
@@ -812,12 +865,15 @@ public sealed partial class ClientSession
 
     public bool ThrowAway(int index, int view = ViewId.BagItems)
     {
-        // The three character bag tabs can discard a whole slot. Worn gear and ship views cannot.
-        if (view is not (ViewId.BagEquip or ViewId.BagArticle or ViewId.BagItems)
+        // The three character bag tabs and the ship's Equip / Article / Goods pages and magazine can discard a whole slot
+        // (Soldier96 2026-12-18 SHIP-10: goods and ammunition could not be thrown away); worn gear cannot.
+        if (view == SeaPackets.AmmunitionView) return ThrowAwayAmmunition(index);
+        if (view is not (ViewId.BagEquip or ViewId.BagArticle or ViewId.BagItems or ViewId.ShipEquip or ViewId.ShipArticle or ViewId.Cargo)
             || !OwnSlots(view)!.TryGetValue(index, out var item) || PetProtected(item)) return false;
         if (_handView == view && _handSlot == index) SetHand(null);
         TakeFrom(view, index, item.Amount, "(item thrown away)");
         RefreshLoad();
+        if (item.Name == ProvisionItem) RefreshSupplies();
         Save();
         Log.Info(Tag, $"{Name} throws away {item.Name}");
         return true;
@@ -910,6 +966,7 @@ public sealed partial class ClientSession
         MigrateLegacyWear();
         RehomeWornNets();
         RehomeWornTools();
+        RehomeWornAccessories();
     }
 
     private void SendInventory()

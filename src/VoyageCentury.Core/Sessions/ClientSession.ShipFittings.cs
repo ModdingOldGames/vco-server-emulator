@@ -127,30 +127,37 @@ public sealed partial class ClientSession
             SystemMessage("Ship equipment can only be taken off in port.");
             return true;
         }
-        if (!HasRoomFor(fitted.Name))
-        {
-            SystemMessage("Your bag is full.");
-            return true;
-        }
         if (figurehead && FittingRefusal(null) is { } refusal)
         {
             SystemMessage(refusal);
             return true;
         }
+        // onto the ship's Equip page (SHIP-09); refused when that is full or the ship cannot carry it
+        if (!StowOnShip(fitted, "(ship fitting taken off)")) return true;
         if (figurehead) Character.ShipFigurehead = null;
         else Character.ShipArmour = null;
         Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, slot), "(ship fitting taken off)");
-        ReturnFittingToBag(fitted, figurehead);
+        RefreshDurability(ViewId.ShipEquip, ShipEquipSlotOf(fitted));
         ShipFittingChanged();
-        SystemMessage($"The {Context.Data.NameOf(fitted.Name)} was taken off your ship and put in your bag.");
+        SystemMessage($"The {Context.Data.NameOf(fitted.Name)} was taken off your ship and put on its Equip page.");
         Save();
         Log.Info(Tag, $"{Name} takes {fitted.Name} off the ship");
         return true;
     }
 
-    /// <summary>The fitting back into the bag with its wear (unrepairable copies never join a stack).</summary>
+    /// <summary>The cell of the ship's Equip page holding this very copy (0 when none).</summary>
+    private int ShipEquipSlotOf(ItemStack stack) => OwnSlots(ViewId.ShipEquip)!.FirstOrDefault(pair => ReferenceEquals(pair.Value, stack)).Key;
+
+    /// <summary>The fitting swapped out goes onto the ship's Equip page with its wear (SHIP-09), else into the bag
+    /// (unrepairable copies never join a stack).</summary>
     private void ReturnFittingToBag(ItemStack stack, bool figurehead)
     {
+        if (PlaceStack(ViewId.ShipEquip, stack, "(ship fitting onto the Equip page)"))
+        {
+            RefreshDurability(ViewId.ShipEquip, ShipEquipSlotOf(stack));
+            RefreshLoad();
+            return;
+        }
         foreach ((int view, Dictionary<int, ItemStack> bag) in new[] { (ViewId.BagItems, Items), (ViewId.BagEquip, Bags[ViewId.BagEquip]) })
         {
             int slot = FreeSlot(bag, ViewId.BagSlots);
@@ -223,6 +230,7 @@ public sealed partial class ClientSession
     {
         ShowShipFitting(ArmourSlot);
         ShowShipFitting(FigureheadSlot);
+        ShowShipMine();
     }
 
     /// <summary>Durability points the fitted armour has lost (repaired with the hull at the shipyard).</summary>
@@ -246,18 +254,35 @@ public sealed partial class ClientSession
             .Select(ShipFittingTables.ArmourKey).Where(key => Context.Data.Items.Goods.ContainsKey(key)).Distinct();
     }
 
+    /// <summary>
+    /// The shipyard sells a figurehead or armour and fits it at once, as it does rams and hooks; the one it replaces goes onto
+    /// the ship's Equip page. When it cannot be fitted (the ship's level is too low, or the figurehead's ports, berths and
+    /// hold are in use) it waits on the Equip page. Never the character's bag (Soldier96 2026-12-18 SHIP-09: "The Ship
+    /// Armour is in your bag").
+    /// </summary>
     private void BuyShipFitting(string name)
     {
-        if (!HasRoomFor(name))
+        var stack = new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = 1 };
+        int page = ShipPageFor(name);
+        if (FreeSlot(OwnSlots(page)!, Capacity(page)) == 0)
         {
-            SystemMessage("Your bag is full.");
+            SystemMessage("The ship's Equip page is full.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (HoldRefusal(name, 1, always: true) is { } full)
+        {
+            SystemMessage(full, SystemMessageKind.Prompt);
             return;
         }
         if (!PayShipyard(Context.Data.PriceOf(name))) return;
-        ReceiveIntoBag(name, Context.Data.PhotoOf(name), 1, "(ship fitting bought)");
-        RefreshLoad();
-        SystemMessage($"The {Context.Data.NameOf(name)} is in your bag: right-click it to fit it to your ship.");
-        Save();
+        if (!StowOnShip(stack, "(ship fitting bought)")) return;
         Log.Info(Tag, $"{Name} buys {name}");
+        int slot = ShipEquipSlotOf(stack);
+        if (slot != 0) FitShipFitting(page, slot, stack);
+        // fitted: the copy left the page (the one it replaced may have taken its cell)
+        bool fitted = !(OwnSlots(page)!.TryGetValue(slot, out ItemStack? still) && ReferenceEquals(still, stack));
+        if (!fitted) SystemMessage($"The {Context.Data.NameOf(name)} is on your ship's Equip page: right-click it there to fit it.");
+        RefreshLoad();
+        Save();
     }
 }

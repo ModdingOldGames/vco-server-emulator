@@ -34,6 +34,7 @@ public sealed partial class ClientSession
         if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return false;
         if (FishingNet(item.Name)) return FitShipNet(view, index, item);
         if (IsShipFitting(item.Name)) return FitShipFitting(view, index, item);
+        if (SeaWeapons.Mine(item.Name) != null) return FitShipMine(view, index, item);
         string type = ItemCatalog.Text(item.Name, "GoodsType");
         if (type is not (RamGoodsType or HookGoodsType)) return FitCannons(view, index, item);
         if (AtSea)
@@ -75,6 +76,7 @@ public sealed partial class ClientSession
     public bool UnfitShipArm(int slot)
     {
         if (slot == NetSlot) return UnfitShipNet();
+        if (slot == MineSlot) return UseShipMineCell();
         if (slot is ArmourSlot or FigureheadSlot) return UnfitShipFitting(slot);
         if (slot is SeaPackets.LeftCannonSlot or SeaPackets.RightCannonSlot) return UnfitCannons(slot);
         if (slot != RamItemSlot && slot != HookSlot) return false;
@@ -86,9 +88,9 @@ public sealed partial class ClientSession
             SystemMessage("Ship equipment can only be taken off in port.");
             return true;
         }
-        if (!HasRoomFor(fitted))
+        if (FreeSlot(OwnSlots(ViewId.ShipEquip)!, ViewId.ShipEquipSlots) == 0 || HoldRefusal(fitted, 1, always: true) != null)
         {
-            SystemMessage("Your bag is full.");
+            SystemMessage(HoldRefusal(fitted, 1, always: true) ?? "The ship's Equip page is full.", SystemMessageKind.Prompt);
             return true;
         }
         if (ArmWear(ram) > 0 && CarriesCopy(fitted))
@@ -103,7 +105,7 @@ public sealed partial class ClientSession
         Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, slot), "(ship arm taken off)");
         ReturnArmToBag(fitted, wear);
         RefreshLoad();
-        SystemMessage($"The {Context.Data.NameOf(fitted)} was taken off your ship and put in your bag.");
+        SystemMessage($"The {Context.Data.NameOf(fitted)} was taken off your ship and put on its Equip page.");
         Save();
         Log.Info(Tag, $"{Name} takes {fitted} off the ship");
         return true;
@@ -195,6 +197,14 @@ public sealed partial class ClientSession
     /// when it is worn, so the copy stands alone).</summary>
     private void ReturnArmToBag(string name, int wear)
     {
+        // onto the ship's Equip page with its wear (Soldier96 2026-12-18 SHIP-09), the bag only when that page is full
+        var aboard = new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = 1, Wear = Math.Max(0, wear) };
+        if (PlaceStack(ViewId.ShipEquip, aboard, "(unfitted onto the ship's Equip page)"))
+        {
+            RefreshDurability(ViewId.ShipEquip, ShipEquipSlotOf(aboard));
+            RefreshLoad();
+            return;
+        }
         ReceiveIntoBag(name, Context.Data.PhotoOf(name), 1, "(unfitted from the ship)");
         if (wear <= 0) return;
         ItemStack? copy = Items.Values.Concat(Bags.Values.SelectMany(bag => bag.Values)).FirstOrDefault(stack => stack.Name == name && stack.Amount == 1);

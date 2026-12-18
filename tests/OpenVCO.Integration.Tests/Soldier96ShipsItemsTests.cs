@@ -1,0 +1,225 @@
+using OpenVCO.Client;
+using OpenVCO.Protocol;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol.Packets;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>
+/// Soldier96 2026-12-18, ships and items: shipyard goods go to the ship (SHIP-09), the hold never passes Loading Capacity
+/// and goods / ammunition can be sold and thrown away (SHIP-10), rings wear in the ring cells (ITEM-02), mines load into the
+/// mine cell (ART-03), and the gathering / combat refusals are said once (TOOL-01, MSG-01).
+/// </summary>
+[Collection("server")]
+public sealed class Soldier96ShipsItemsTests
+{
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+    private const string IronRing = "EspRes001001";
+    private const string AthensPort = "1024001";
+
+    private readonly ServerFixture _fixture;
+    private readonly ITestOutputHelper _output;
+    private readonly Dictionary<GameClient, List<string>> _messages = new();
+    private readonly Dictionary<GameClient, string> _names = new();
+
+    public Soldier96ShipsItemsTests(ServerFixture fixture, ITestOutputHelper output)
+    {
+        _fixture = fixture;
+        _output = output;
+    }
+
+    private async Task<GameClient> JoinAsync(string account)
+    {
+        var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
+        var messages = new List<string>();
+        client.SystemMessageReceived += message => { lock (messages) messages.Add(message.Text); };
+        await client.JoinAsync(account[..1].ToUpperInvariant() + account[1..]);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        _messages[client] = messages;
+        _names[client] = account[..1].ToUpperInvariant() + account[1..];
+        return client;
+    }
+
+    private int Count(GameClient client, string fragment)
+    {
+        List<string> list = _messages[client];
+        lock (list) return list.Count(text => text.Contains(fragment, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static async Task Pump(GameClient client, int ms = 400) => await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(ms));
+
+    private T OnServer<T>(Func<ServerContext, T> action)
+    {
+        ServerContext context = _fixture.Server!.Context;
+        lock (context.World.Sync) return action(context);
+    }
+
+    private ClientSession Session(GameClient client) => OnServer(context => context.World.FindPlayer(_names[client])!);
+
+    private async Task AtAthensYardAsync(GameClient client)
+    {
+        // the scene of the Athens Shipyard Boss (the shipyard stands in the dock scene of the port group)
+        int dock = OnServer(context => context.Data.Npcs.Values.First(npc => npc.Name == "Shipyard Boss" && npc.Scene / 1000 == int.Parse(AthensPort) / 1000).Scene);
+        client.Say("/go " + dock);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == dock && client.World.Self.MoveCount > 0, Wait), "not at the Athens shipyard");
+        await Pump(client, 300);
+        OnServer(context =>
+        {
+            ClientSession session = Session(client);
+            session.TalkingTo = context.Data.Npcs.Values.First(npc => npc.Name == "Shipyard Boss" && npc.Scene == session.Scene).Id;
+            session.SetMoney(5_000_000);
+            session.OpenShipyard();
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => client.World.View(SeaPackets.YardEquipmentView)?.Items.Count > 0, Wait), "no shipyard shelf");
+        await Pump(client, 300);
+    }
+
+    private static int ShelfIndex(GameClient client, int view, Func<string, bool> match)
+        => client.World.View(view)!.Items.First(pair => match(pair.Value["Name"].ToString()!)).Key;
+
+    private static bool InCharacterBag(ClientSession session, string name)
+        => session.Items.Values.Concat(session.Bags[ViewId.BagEquip].Values).Concat(session.Bags[ViewId.BagArticle].Values).Any(item => item.Name == name);
+
+    [ClientInstallFact]
+    public async Task Shipyard_fittings_and_equipment_taken_off_go_to_the_ship_never_the_bag()
+    {
+        using GameClient captain = await JoinAsync("itshipnine");
+        await AtAthensYardAsync(captain);
+        string armour = OnServer(_ => captain.World.View(SeaPackets.YardEquipmentView)!.Items.Values
+            .Select(item => item["Name"].ToString()!).First(ClientSession.IsShipFitting));
+        int index = ShelfIndex(captain, SeaPackets.YardEquipmentView, name => name == armour);
+
+        // SHIP-09: bought armour is fitted at once, not put in the bag
+        OnServer(_ => Session(captain).ShipyardBuy(SeaPackets.YardEquipmentView, index, 1));
+        Assert.Equal(armour, OnServer(_ => Session(captain).Character.ShipArmour?.Name));
+        Assert.False(OnServer(_ => InCharacterBag(Session(captain), armour)), "the bought armour went into the bag");
+
+        // a second one replaces it: the first goes onto the ship's Equip page
+        OnServer(_ => Session(captain).ShipyardBuy(SeaPackets.YardEquipmentView, index, 1));
+        Assert.Equal(1, OnServer(_ => Session(captain).Bags[ViewId.ShipEquip].Values.Count(item => item.Name == armour)));
+        Assert.False(OnServer(_ => InCharacterBag(Session(captain), armour)));
+
+        // taken off by a right-click on the armour cell (view 10 cell 1): onto the Equip page as well
+        captain.Command("Select 10 2 1");
+        Assert.True(await captain.PumpUntilAsync(() => OnServer(_ => Session(captain).Character.ShipArmour) == null, Wait), "the armour did not come off");
+        // (two unworn copies of one armour share a stack, as in the bag)
+        Assert.Equal(2, OnServer(_ => Session(captain).Bags[ViewId.ShipEquip].Values.Where(item => item.Name == armour).Sum(item => item.Amount)));
+        Assert.False(OnServer(_ => InCharacterBag(Session(captain), armour)), "the armour taken off went into the bag");
+
+        // a right-click on it on the Equip page fits it again
+        int page = OnServer(_ => Session(captain).Bags[ViewId.ShipEquip].First(pair => pair.Value.Name == armour).Key);
+        captain.Command($"Select {ViewId.ShipEquip} 2 {page}");
+        Assert.True(await captain.PumpUntilAsync(() => OnServer(_ => Session(captain).Character.ShipArmour?.Name) == armour, Wait), "the armour was not fitted from the Equip page");
+
+        // ART-03: mines from the item tab load into the mine cell (view 10 cell 9), whose icon is then the mine's
+        int mine = ShelfIndex(captain, ClientSession.YardPartsView, name => SeaWeapons.Mine(name) != null);
+        OnServer(_ => Session(captain).ShipyardBuy(ClientSession.YardPartsView, mine, 3));
+        Assert.Equal(3, OnServer(_ => Session(captain).Character.ShipMine?.Amount ?? 0));
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.View(SeaPackets.ShipEquipmentView)?.Items.ContainsKey(ClientSession.MineSlot) == true, Wait),
+            "the mine cell shows nothing");
+
+        // ship parts wait on the ship's pages, not in the bag
+        int part = ShelfIndex(captain, ClientSession.YardPartsView, name => ItemCatalog.Text(name, "GoodsType") == "Ship Part");
+        string partName = captain.World.View(ClientSession.YardPartsView)!.Items[part]["Name"].ToString()!;
+        OnServer(_ => Session(captain).ShipyardBuy(ClientSession.YardPartsView, part, 1));
+        Assert.False(OnServer(_ => InCharacterBag(Session(captain), partName)), "a ship part went into the bag");
+        Assert.True(OnServer(_ => Session(captain).Bags[ClientSession.ShipPageFor(partName)].Values.Any(item => item.Name == partName)));
+    }
+
+    [ClientInstallFact]
+    public async Task The_hold_never_passes_capacity_and_goods_and_ammunition_can_be_thrown_away_or_sold()
+    {
+        using GameClient captain = await JoinAsync("itshipten");
+        string goods = OnServer(context => context.Data.Items.Goods.Keys
+            .Where(name => ItemCatalog.Number(name, "ItemType") == SeaPackets.ItemTypeGoods && ItemCatalog.Weight(name) >= 10).OrderBy(name => name, StringComparer.Ordinal).First());
+        (int load, int most) = OnServer(_ => (Session(captain).ShipLoad, Session(captain).ShipLoadMax));
+        _output.WriteLine($"hold {load}/{most}, goods {goods} weight {ItemCatalog.Weight(goods)}");
+
+        // provisions up to just under the capacity, then goods that would pass it are refused
+        int room = most - load - 1;
+        Assert.True(OnServer(_ => Session(captain).GiveItem(ClientSession.ProvisionItem, room)));
+        Assert.False(OnServer(_ => Session(captain).GiveItem(goods, 1)), "goods past Loading Capacity were taken");
+        Assert.True(OnServer(_ => Session(captain).ShipLoad <= Session(captain).ShipLoadMax));
+        Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 1)));
+
+        // goods in the cabin and provisions on the Article page can be thrown away (the client asks first)
+        OnServer(_ =>
+        {
+            ClientSession session = Session(captain);
+            int article = session.Bags[ViewId.ShipArticle].First(pair => pair.Value.Name == ClientSession.ProvisionItem).Key;
+            Assert.True(session.ThrowAway(article, ViewId.ShipArticle));
+            session.Bags[ViewId.Cargo][1] = new ItemStack { Name = goods, Photo = context(session).Data.PhotoOf(goods), Amount = 2 };
+            Assert.True(session.ThrowAway(1, ViewId.Cargo));
+            Assert.False(session.Bags[ViewId.Cargo].ContainsKey(1));
+            return 0;
+        });
+
+        // the magazine: rounds sell back at a shipyard and can be thrown away
+        await AtAthensYardAsync(captain);
+        (string round, int index, int before) = OnServer(_ =>
+        {
+            ClientSession session = Session(captain);
+            string name = session.Character.Ammunition!.First(pair => pair.Value > 0).Key;
+            int cell = SeaWorld.Of(_fixture.Server!.Context).Data.Ammunition.FindIndex(kind => kind.Name == name) + 1;
+            return (name, cell, session.Character.Ammunition[name]);
+        });
+        long money = OnServer(_ => Session(captain).Money);
+        OnServer(_ => Session(captain).SellToShop(SeaPackets.YardEquipmentView, SeaPackets.AmmunitionView, index, 10));
+        Assert.Equal(before - 10, OnServer(_ => Session(captain).Character.Ammunition![round]));
+        Assert.True(OnServer(_ => Session(captain).Money) > money, "selling rounds paid nothing");
+        Assert.True(OnServer(_ => Session(captain).ThrowAway(index, SeaPackets.AmmunitionView)));
+        Assert.Equal(0, OnServer(_ => Session(captain).Character.Ammunition!.GetValueOrDefault(round)));
+    }
+
+    private static ServerContext context(ClientSession session) => session.Context;
+
+    [ClientInstallFact]
+    public async Task Rings_wear_in_the_two_ring_cells()
+    {
+        using GameClient player = await JoinAsync("itringcells");
+        // the Iron Ring asks for Close Combat 11
+        player.Say("/exp SKILL_HAND 6000000");
+        await Pump(player, 600);
+        List<int> cells = OnServer(_ =>
+        {
+            ClientSession session = Session(player);
+            var worn = new List<int>();
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.True(session.GiveItem(IronRing, 1));
+                (int view, int slot) = session.Bags[ViewId.BagEquip].Where(pair => pair.Value.Name == IronRing).Select(pair => (ViewId.BagEquip, pair.Key))
+                    .Concat(session.Items.Where(pair => pair.Value.Name == IronRing).Select(pair => (ViewId.BagItems, pair.Key))).First();
+                Assert.True(session.MoveGear(view, slot));
+                worn = session.Bags[ViewId.Equipped].Where(pair => pair.Value.Name == IronRing).Select(pair => pair.Key).Order().ToList();
+            }
+            return worn;
+        });
+        // two rings in cells 5 and 6 (0.70 RoleEquip4 / RoleEquip5 "RING"); the third swapped with the first
+        Assert.Equal([5, 6], cells);
+        Assert.Equal(ClientSession.RingSlots, ClientSession.AccessorySlots(IronRing));
+        await Pump(player, 200);
+    }
+
+    [ClientInstallFact]
+    public async Task A_missing_tool_and_a_far_target_are_said_once_not_at_every_click()
+    {
+        using GameClient player = await JoinAsync("itsayonce");
+        player.Say("/skill SKILL_MINING 5");
+        await Pump(player, 500);
+        ResourceNode node = GameplayData.For(_fixture.Server!.Settings).Nodes.First(n => n.Skill == "SKILL_MINING");
+        OnServer(_ =>
+        {
+            ClientSession session = Session(player);
+            Assert.True(session.GiveItem(node.Tools[0], 1));
+            for (int i = 0; i < 4; i++) session.TryGatherAt(node);
+            return 0;
+        });
+        await Pump(player, 600);
+        Assert.Equal(1, Count(player, "Equip your"));
+    }
+}

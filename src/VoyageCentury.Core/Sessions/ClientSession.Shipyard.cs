@@ -341,14 +341,40 @@ public sealed partial class ClientSession
 
         if (view == YardPartsView)
         {
+            // Soldier96 2026-12-18 SHIP-09: what the shipyard sells goes to the ship, never into the character's bag. Mines
+            // load into the mine cell (ClientSession.ShipMine), a net is fitted, the rest waits on the ship's pages.
+            bool net = FishingNet(name);
+            if (net) quantity = 1;
             int cost = Context.Data.PriceOf(name) * quantity;
-            if (!HasRoomFor(name))
+            bool intoMineCell = SeaWeapons.Mine(name) != null && (Character.ShipMine == null || Character.ShipMine.Name == name);
+            if (intoMineCell)
             {
-                SystemMessage("Your bag is full.");
-                return true;
+                if (!PayShipyard(cost)) return true;
+                if (Character.ShipMine is { } loaded) loaded.Amount += quantity;
+                else Character.ShipMine = new Persistence.ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = quantity };
+                ShowShipMine();
+                SystemMessage($"{quantity} x {Context.Data.NameOf(name)} loaded into your ship's mine cell ({Character.ShipMine!.Amount} aboard).");
             }
-            if (!PayShipyard(cost)) return true;
-            ReceiveIntoBag(name, Context.Data.PhotoOf(name), quantity, "(ship part bought)");
+            else
+            {
+                int page = ShipPageFor(name);
+                if (HoldRefusal(name, quantity, always: true) is { } full)
+                {
+                    SystemMessage(full, SystemMessageKind.Prompt);
+                    return true;
+                }
+                if (!OwnSlots(page)!.Values.Any(stack => stack.Name == name && !Unstackable(name)) && FreeSlot(OwnSlots(page)!, Capacity(page)) == 0)
+                {
+                    SystemMessage($"The ship's {(page == ViewId.ShipEquip ? "Equip" : "Article")} page is full.", SystemMessageKind.Prompt);
+                    return true;
+                }
+                if (!PayShipyard(cost)) return true;
+                var stack = new Persistence.ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = quantity };
+                StowOnShip(stack, "(bought for the ship)");
+                int slot = ShipEquipSlotOf(stack);
+                if (net && slot != 0 && !AtSea) FitShipNet(page, slot, stack);
+                else SystemMessage($"{quantity} x {Context.Data.NameOf(name)} {(quantity == 1 ? "is" : "are")} on your ship's {(page == ViewId.ShipEquip ? "Equip" : "Article")} page.");
+            }
             RefreshLoad();
             Save();
             Log.Info(Tag, $"{Name} buys {quantity} x {name} for {cost}");

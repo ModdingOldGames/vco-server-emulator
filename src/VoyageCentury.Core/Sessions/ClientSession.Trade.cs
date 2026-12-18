@@ -401,6 +401,12 @@ public sealed partial class ClientSession
     {
         // a whistle with its pet (docs/pets.md) takes its own slot and keeps the pet
         if (quality?.Pet != null) return ReceiveWhistle(quality.Pet.Clone(), note);
+        // provisions and goods are ship's load: never past Loading Capacity (SHIP-10)
+        if (HoldRefusal(name, amount) is { } full)
+        {
+            SystemMessage(full, SystemMessageKind.Prompt);
+            return false;
+        }
         if (!Economy.ItemQuality.Distinct(quality)) quality = null;
         if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality);
         int view = StackView(name);
@@ -436,6 +442,7 @@ public sealed partial class ClientSession
     private bool HasRoomFor(string name, int amount = 1)
     {
         if (Unstackable(name)) return GearRoom() >= Math.Max(1, amount);
+        if (HoldRefusal(name, amount) != null) return false;
         var slots = OwnSlots(StackView(name))!;
         return slots.Values.Any(item => item.Name == name) || FreeSlot(slots, ViewId.BagSlots) != 0;
     }

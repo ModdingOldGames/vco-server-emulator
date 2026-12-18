@@ -73,7 +73,7 @@ public sealed class ShipFittingTests
     }
 
     [Client070InstallFact]
-    public async Task Figurehead_raises_the_ship_maxima_in_port_and_comes_off_into_the_bag()
+    public async Task Figurehead_raises_the_ship_maxima_in_port_and_comes_off_onto_the_ship_page()
     {
         using GameClient captain = await JoinAsync("itfigurehead");
         captain.Say($"/give {FireSwordfish} 1");
@@ -105,7 +105,8 @@ public sealed class ShipFittingTests
 
         OnServer(_ => s.FitShipArm(SeaPackets.ShipEquipmentView, ClientSession.FigureheadSlot));
         Assert.Null(OnServer(_ => s.Character.ShipFigurehead));
-        Assert.NotEqual(0, OnServer(_ => BagSlot(s, FireSwordfish)));
+        // taken off onto the ship's Equip page, never the bag (Soldier96 2026-12-18 SHIP-09)
+        Assert.Contains(OnServer(_ => s.Bags[ViewId.ShipEquip].Values.Select(i => i.Name).ToList()), name => name == FireSwordfish);
         Assert.Equal((hull, sail, sailors, ports), OnServer(_ => (s.FleetHullMax, s.FleetSailMax, s.FleetSailorsMax, s.FleetCannonsPerSide)));
     }
 
