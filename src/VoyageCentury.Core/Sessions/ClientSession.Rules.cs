@@ -134,7 +134,8 @@ public sealed partial class ClientSession
         bool storm = InStorm && OnOcean;
         int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
         float wind = WindLevelOverride ?? (storm ? StormRule.WindLevel : 1f);
-        return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene));
+        return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene),
+            snow: HolidaySnowFalls(Context, Scene, Copy));
     }
 
     public void TickSecond(long tick)
@@ -151,6 +152,7 @@ public sealed partial class ClientSession
         if (SeaStance != 0 && now >= _seaStanceUntil) ClearSeaStance();
         PulsePotions();
         TickBuffs();
+        TickHolidaySnow();
         if (AtSea && !SeaSunk)
         {
             ConsumeSupplies();

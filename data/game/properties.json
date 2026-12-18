@@ -903,5 +903,6 @@
   { "Name": "DDSail", "Type": "U32" },
   { "Name": "DDBump", "Type": "U32" },
   { "Name": "CanRebuild", "Type": "U32" },
-  { "Name": "ShipExpMax", "Type": "U32" }
+  { "Name": "ShipExpMax", "Type": "U32" },
+  { "Name": "SceneSnow", "Type": "U8" }
 ]

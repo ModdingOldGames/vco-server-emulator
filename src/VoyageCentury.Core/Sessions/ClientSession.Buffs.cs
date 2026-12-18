@@ -400,13 +400,13 @@ public sealed partial class ClientSession
         if (!HasBuff("BaiXieZheng1")) ApplyBuff("BaiXieZheng1", source: "no provisions");
     }
 
-    /// <summary>Event weather on login: snow at Christmas, rose rain at Valentine's, cherry blossom in spring [server dates].</summary>
+    /// <summary>Event weather on login: rose rain at Valentine's, cherry blossom in spring [server dates]. The Christmas Snowflake
+    /// is no login gift: it comes from standing in the Athens Port snow (ClientSession.HolidaySnow).</summary>
     private void EventBuffs()
     {
         DateTime today = DateTime.Today;
         string? key = (today.Month, today.Day) switch
         {
-            (12, >= 15) or (1, <= 15) => "VIP003",
             (2, >= 7 and <= 21) => "VIP001",
             (3, >= 20) or (4, _) => "VIP004",
             _ => null,

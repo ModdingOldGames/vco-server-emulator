@@ -254,7 +254,7 @@ public sealed class ProfessionStuntTests
             _output.WriteLine("no Incitantia buff in this client's data: Blood Rage not checked");
             return;
         }
-        // the Incitantia buff only: the seasonal event buffs (ClientSession.Buffs EventBuffSeconds, e.g. VIP003 from 15 Dec) also run
+        // the Incitantia buff only: the seasonal event buffs (ClientSession.Buffs EventBuffSeconds, e.g. VIP001 at Valentine's) also run
         string incitantia = Data.Buffs.ForItem("IDName00003661")!.Key;
         int seconds = OnServer(client, s =>
         {

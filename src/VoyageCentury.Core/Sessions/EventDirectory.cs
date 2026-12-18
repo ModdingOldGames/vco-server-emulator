@@ -143,6 +143,7 @@ public sealed class EventDirectory
                     foreach (ClientSession session in _context.World.InScene(monster.Scene, 0)) session.Send(ScenePackets.RemoveObject(monster.Id), "(event monster leaves)");
                 }
             }
+            if (definition.Key.Equals(ClientSession.HolidaySnowEvent, StringComparison.OrdinalIgnoreCase)) ClientSession.HolidaySnowChanged(_context);
             foreach (ClientSession session in _context.World.Sessions.Where(s => s.InWorld).ToList())
                 session.SystemMessage(on ? $"The {definition.Title} has begun!" : $"The {definition.Title} is over.", SystemMessageKind.System);
         }

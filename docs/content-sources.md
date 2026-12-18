@@ -769,6 +769,8 @@ research070.json of its own) falls back to `data/game/generated/research070.json
 Event NPCs are ids 960000+ (Fleet Contention Envoy 959999), placed beside an NPC of their scene; the elks are monsters
 960000+ (`SummonedBy event:<key>`: out only while the event runs, back 5 minutes after a kill). Event articles the
 catalogue lacked get a generic goods entry (photo 190101). Test `Gaps070Tests.The_2008_2009_events_run_...`.
+While Christmas runs it snows in Athens Port only, and only there does a player get the Snowflake state
+(docs/sea-and-sky.md "Holiday snow", test `HolidaySnowTests`).
 
 # 0.70 world research import (2026-12-10)
 

@@ -7,7 +7,7 @@ public static class ScenePackets
     public static byte[] LeaveScene() => ServerPackets.LeaveScene();
 
     public static byte[] SceneState(Data.GameTime time, int weather, string cityName = "", float windLevel = 1f, float windOrient = 0f, float streamOrient = 0f,
-        string sceneName = "")
+        string sceneName = "", bool snow = false)
     {
         var state = new PropertyBag
         {
@@ -25,6 +25,9 @@ public static class ScenePackets
         if (PropertyTable.Has("CityName")) state["CityName"] = cityName;
         // The minimap ribbon (UILogic_Main dlgMap lblSenceName) is bound to the scene state's Name [RE]: the scene's map name key.
         if (sceneName.Length > 0) state["Name"] = sceneName;
+        // OpenVCO: the holiday snow (ClientSession.HolidaySnow), always sent so a scene change turns it off; the 0.70 client
+        // has no scene snow and ignores the property
+        if (PropertyTable.Has("SceneSnow")) state["SceneSnow"] = snow ? 1 : 0;
         return ServerPackets.SceneState(PropertyTable.Schema, state);
     }
 
