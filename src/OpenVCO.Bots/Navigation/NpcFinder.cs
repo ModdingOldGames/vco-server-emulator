@@ -6,6 +6,7 @@ using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Perception;
 using OpenVCO.Client;
 using OpenVCO.Client.World;
+using OpenVCO.Formats.Navigation;
 using OpenVCO.Protocol;
 
 namespace OpenVCO.Bots.Navigation
@@ -119,6 +120,85 @@ namespace OpenVCO.Bots.Navigation
             => From(client)?.Where(mark => mark.State == Available).Select(mark => mark.Quest).ToHashSet();
     }
 
+    /// <summary>One row of the server's Npc_Places table: an NPC of the player's city group where the server shows him.</summary>
+    public sealed class NpcPlace
+    {
+        public int Id { get; set; }
+        public int Scene { get; set; }
+        public float X { get; set; }
+        public float Z { get; set; }
+        public string Name { get; set; } = "";
+        /// <summary>His dialogue options ("Trade", "Sail", "Bank", ...), as the atlas names them.</summary>
+        public HashSet<string> Options { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Where the server shows the NPCs of the player's city group (Npc_Places, VoyageCentury.Core ClientSession.NpcPlaces):
+    /// every NPC it sends in those scenes, with id, scene, position, name and options, the NPCs only the server makes
+    /// included (event envoys, the Apothecary, rulers placed at their map pins). The client's own copy of the content can lag
+    /// behind the running server (a regenerated set shifts NPC ids and moves NPCs; a remote server leaves the client none),
+    /// so Find NPC lists and walks to these places whenever the server sends them.
+    /// </summary>
+    public static class NpcPlaces
+    {
+        public const string Table = "Npc_Places";
+
+        /// <summary>The places, or null when the server sends no such table (an older server: then the atlas is used).</summary>
+        public static List<NpcPlace>? From(ClientTable? table)
+        {
+            if (table == null) return null;
+            var places = new List<NpcPlace>();
+            foreach (object[] row in table.Rows)
+            {
+                if (row == null || row.Length < 4 || row[0] == null || row[1] == null || row[2] == null || row[3] == null) continue;
+                try
+                {
+                    var place = new NpcPlace
+                    {
+                        Id = Convert.ToInt32(row[0], CultureInfo.InvariantCulture),
+                        Scene = Convert.ToInt32(row[1], CultureInfo.InvariantCulture),
+                        X = Convert.ToSingle(row[2], CultureInfo.InvariantCulture),
+                        Z = Convert.ToSingle(row[3], CultureInfo.InvariantCulture),
+                        Name = row.Length > 4 ? Convert.ToString(row[4], CultureInfo.InvariantCulture) ?? "" : "",
+                    };
+                    string options = row.Length > 5 ? Convert.ToString(row[5], CultureInfo.InvariantCulture) ?? "" : "";
+                    foreach (string option in options.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) place.Options.Add(option.Trim());
+                    places.Add(place);
+                }
+                catch (FormatException) { }
+                catch (InvalidCastException) { }
+                catch (OverflowException) { }
+            }
+            return places;
+        }
+
+        public static List<NpcPlace>? From(GameClient client) => From(client.World.Table(Table));
+
+        /// <summary>
+        /// The atlas NPCs as the server places them: each place becomes an NPC at the server's position with the server's
+        /// name; options from the place, else from the atlas NPC of that id and name (or of that name in that scene). Atlas
+        /// NPCs the server does not show are left out.
+        /// </summary>
+        public static List<AtlasNpc> Apply(WorldAtlas atlas, IEnumerable<NpcPlace> places)
+        {
+            var byId = new Dictionary<int, AtlasNpc>();
+            foreach (AtlasNpc npc in atlas.Npcs) if (!byId.ContainsKey(npc.Id)) byId[npc.Id] = npc;
+            var list = new List<AtlasNpc>();
+            foreach (NpcPlace place in places)
+            {
+                AtlasNpc? known = byId.TryGetValue(place.Id, out AtlasNpc? same) && (place.Name.Length == 0 || SameName(same.Name, place.Name)) ? same
+                    : atlas.Npcs.FirstOrDefault(n => n.Scene == place.Scene && SameName(n.Name, place.Name));
+                var npc = new AtlasNpc { Id = place.Id, Scene = place.Scene, Name = place.Name.Length > 0 ? place.Name : known?.Name ?? "", X = place.X, Z = place.Z };
+                foreach (string option in place.Options.Count > 0 ? place.Options : known?.Options ?? new HashSet<string>()) npc.Options.Add(option);
+                if (known != null) foreach (KeyValuePair<int, List<string>> shelf in known.Shop) npc.Shop[shelf.Key] = shelf.Value;
+                list.Add(npc);
+            }
+            return list;
+        }
+
+        private static bool SameName(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>
     /// The NPCs of a city group for "Find NPC" (OpenVCO feature): every NPC of the scenes sharing the current scene's
     /// place group (<see cref="WorldAtlas.PortOf"/>: the city, its port, suburbs/outskirts and interiors; sea scenes and
@@ -193,11 +273,21 @@ namespace OpenVCO.Bots.Navigation
         /// Every NPC of the city group of <paramref name="scene"/>, sorted by group, then this scene first, then distance.
         /// accepted: the journal (Task_Accepted quest ids). marks: the server's quest marks (<see cref="QuestMarks"/>);
         /// without them no NPC is marked as having a task (the client's quest data cannot tell what the dialogue offers).
+        /// places: where the server shows the group's NPCs (<see cref="NpcPlaces"/>); with them the list is the server's.
         /// </summary>
-        public static List<NpcListing> Build(WorldAtlas atlas, int scene, float x, float z, ICollection<int>? accepted = null, IReadOnlyList<QuestMark>? marks = null)
+        public static List<NpcListing> Build(WorldAtlas atlas, int scene, float x, float z, ICollection<int>? accepted = null, IReadOnlyList<QuestMark>? marks = null,
+            IReadOnlyList<NpcPlace>? places = null)
         {
             accepted ??= Array.Empty<int>();
             var scenes = new HashSet<int>(GroupScenes(atlas, scene));
+            IEnumerable<AtlasNpc> npcs = atlas.Npcs;
+            if (places != null)
+            {
+                npcs = NpcPlaces.Apply(atlas, places);
+                // a scene of the group the atlas does not know (a remote server, a newer content set)
+                foreach (NpcPlace place in places)
+                    if (WorldAtlas.PortOf(place.Scene) == WorldAtlas.PortOf(scene) && IsLandScene(atlas, place.Scene)) scenes.Add(place.Scene);
+            }
             var journal = new Dictionary<int, string>();
             foreach (int id in accepted)
             {
@@ -217,7 +307,7 @@ namespace OpenVCO.Bots.Navigation
             }
             var list = new List<NpcListing>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (AtlasNpc npc in atlas.Npcs)
+            foreach (AtlasNpc npc in npcs)
             {
                 if (!scenes.Contains(npc.Scene) || string.IsNullOrWhiteSpace(npc.Name)) continue;
                 if (!seen.Add(npc.Scene + "|" + npc.Name + "|" + Math.Round(npc.X) + "|" + Math.Round(npc.Z))) continue;
@@ -319,8 +409,15 @@ namespace OpenVCO.Bots.Navigation
     /// </summary>
     public sealed class NpcFinder : IDisposable
     {
-        /// <summary>How close to the NPC the walk ends (metres; the server's use range is larger).</summary>
+        /// <summary>How close to the NPC the walk ends (metres; the server's use range is larger). The Unity client's NPC menu
+        /// opens only this close to the NPC (NpcDialogPanel.InRange), so a walk that ends farther away opens no dialogue.</summary>
         public const float TalkDistance = 2.5f;
+        /// <summary>Where the walk counts as beside the NPC: inside <see cref="TalkDistance"/> with room for the last step.</summary>
+        public const float TalkReach = TalkDistance - 0.4f;
+        /// <summary>Walks to a spot beside the NPC tried before giving up (the NPC stands where no open ground comes close).</summary>
+        private const int ApproachTries = 4;
+        private float _aimX, _aimZ;
+        private int _approaches;
         private const double TalkTimeout = 3.0;
         private const int TalkTries = 3;
 
@@ -464,15 +561,30 @@ namespace OpenVCO.Bots.Navigation
             }
             if (_see.SceneId == Target.Scene)
             {
-                Entity? npc = NpcEntity();
-                float near = npc != null ? _see.DistanceTo(npc) : _see.DistanceTo(Target.X, Target.Z);
-                bool travelDone = !_nav.Travelling && (status == NavStatus.Arrived || _nav.TravelStatus == NavStatus.Arrived || status == NavStatus.Idle);
-                if (near <= TalkDistance || travelDone)
+                // the NPC as the server shows him: his own position once he is in sight (the data the route was planned on
+                // can be older than the server's: a regenerated content set moves NPCs and shifts their ids)
+                (float ax, float az) = Aim();
+                if (_see.DistanceTo(ax, az) <= TalkReach)
                 {
                     _nav.Stop();
                     Reached();
                     return;
                 }
+                bool travelDone = !_nav.Travelling && (status == NavStatus.Arrived || status == NavStatus.Failed
+                    || _nav.TravelStatus == NavStatus.Arrived || status == NavStatus.Idle);
+                bool moved = Distance(ax, az, _aimX, _aimZ) > 1.5f;
+                if (moved || travelDone)
+                {
+                    // ended short of him (the route's goal kept clear of an exit, a blocked cell, a stall): walk up to him
+                    if (!moved && ++_approaches > ApproachTries)
+                    {
+                        _nav.Stop();
+                        Arrive($"Arrived near {Target.Name}, but could not get within talking distance ({_see.DistanceTo(ax, az):F0} m)");
+                        return;
+                    }
+                    Approach(ax, az);
+                }
+                return;
             }
             if (!_nav.Travelling && status == NavStatus.Failed) Interrupt(FindNpcStop.Failed, "Find NPC stopped: " + _nav.LastFailure);
         }
@@ -517,8 +629,13 @@ namespace OpenVCO.Bots.Navigation
         {
             NpcListing t = Target!;
             _nav.Stop();
-            if (t.Scene == _see.SceneId) _nav.GoTo(t.X, t.Z, TalkDistance - 0.5f);
-            else _nav.TravelTo(t.Scene, t.X, t.Z);
+            _approaches = 0;
+            if (t.Scene == _see.SceneId) Approach(Aim());
+            else
+            {
+                (_aimX, _aimZ) = (t.X, t.Z);
+                _nav.TravelTo(t.Scene, t.X, t.Z);
+            }
             State = FindNpcState.Walking;
             StopKind = FindNpcStop.None;
             Reason = what;
@@ -530,12 +647,56 @@ namespace OpenVCO.Bots.Navigation
             _log(what);
             Changed?.Invoke(this);
             // already beside him
-            if (t.Scene == _see.SceneId && _see.DistanceTo(t.X, t.Z) <= TalkDistance)
+            if (t.Scene == _see.SceneId && _see.DistanceTo(_aimX, _aimZ) <= TalkReach)
             {
                 _nav.Stop();
                 Reached();
             }
         }
+
+        /// <summary>Where the NPC stands: the server's NPC in sight, else the listing's place.</summary>
+        private (float X, float Z) Aim()
+        {
+            if (Target == null) return (0f, 0f);
+            Entity? npc = _see.SceneId == Target.Scene ? NpcEntity() : null;
+            return npc != null ? npc.PositionAt(GameClient.Now) : (Target.X, Target.Z);
+        }
+
+        private void Approach((float X, float Z) at) => Approach(at.X, at.Z);
+
+        /// <summary>Walks to an open spot beside the NPC (his own cell when it is open, else the nearest open one within
+        /// talking distance that a path reaches), so the walk ends close enough for his menu to open.</summary>
+        private void Approach(float x, float z)
+        {
+            (_aimX, _aimZ) = (x, z);
+            (float gx, float gz) = BesideNpc(x, z);
+            _nav.Stop();
+            _nav.GoTo(gx, gz, 0.6f);
+        }
+
+        private (float X, float Z) BesideNpc(float x, float z)
+        {
+            NavGrid? grid = _nav.Grid;
+            if (grid == null || grid.IsWalkable(x, z)) return (x, z);
+            (float sx, float sz) = _see.Position;
+            var spots = new List<(float X, float Z)>();
+            for (float r = 0.8f; r <= TalkReach - 0.2f; r += 0.4f)
+                for (int k = 0; k < 16; k++)
+                {
+                    double angle = k * Math.PI / 8;
+                    float px = x + (float)Math.Cos(angle) * r, pz = z + (float)Math.Sin(angle) * r;
+                    if (grid.IsWalkable(px, pz)) spots.Add((px, pz));
+                }
+            foreach ((float X, float Z) spot in spots.OrderBy(s => Distance(s.X, s.Z, sx, sz)).Take(8))
+            {
+                List<(float X, float Z)>? path = grid.FindPath(sx, sz, spot.X, spot.Z);
+                if (path != null && path.Count > 0 && Distance(path[path.Count - 1].X, path[path.Count - 1].Z, spot.X, spot.Z) < 0.6f) return spot;
+            }
+            return (x, z);
+        }
+
+        private static float Distance(float ax, float az, float bx, float bz)
+            => (float)Math.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 
         private Entity? NearestMonster()
             => _see.Monsters.Where(m => m.Int("Dead") == 0 && _see.DistanceTo(m) <= 8f).OrderBy(m => _see.DistanceTo(m)).FirstOrDefault();
@@ -543,7 +704,8 @@ namespace OpenVCO.Bots.Navigation
         private Entity? NpcEntity()
         {
             if (Target == null) return null;
-            Entity? byId = _see.Npcs.FirstOrDefault(n => n.Id == Target.Id);
+            // the id, unless the server's NPC of that id is somebody else (the client's data is older than the server's)
+            Entity? byId = _see.Npcs.FirstOrDefault(n => n.Id == Target.Id && (string.IsNullOrEmpty(n.Name) || string.Equals(n.Name, Target.Name, StringComparison.Ordinal)));
             return byId ?? _see.Npcs
                 .Where(n => string.Equals(n.Name, Target.Name, StringComparison.Ordinal))
                 .OrderBy(n => _see.DistanceTo(n))
@@ -586,6 +748,19 @@ namespace OpenVCO.Bots.Navigation
                 Arrive("Arrived, but " + Target!.Name + " is not here right now");
                 return;
             }
+            if (_see.DistanceTo(npc) > TalkDistance)
+            {
+                // not close enough for the menu to open (NpcDialogPanel.InRange): walk up to him first
+                if (++_approaches > ApproachTries)
+                {
+                    Arrive($"Arrived near {Target!.Name}, but could not get within talking distance ({_see.DistanceTo(npc):F0} m)");
+                    return;
+                }
+                State = FindNpcState.Walking;
+                (float nx, float nz) = npc.PositionAt(GameClient.Now);
+                Approach(nx, nz);
+                return;
+            }
             if (_talkTries >= TalkTries)
             {
                 Arrive("Arrived beside " + Target!.Name + " (no answer)");
@@ -610,6 +785,8 @@ namespace OpenVCO.Bots.Navigation
             if (State != FindNpcState.Talking || Target == null) return;
             Entity? npc = NpcEntity();
             if (npc != null && message.ObjectId != npc.Id && message.ObjectId != 0) return;
+            // the Unity client shows an NPC menu only within talking distance (NpcDialogPanel.InRange)
+            if (npc != null && _see.DistanceTo(npc) > TalkDistance) return;
             DialogueOpened = true;
             Arrive("Talking to " + Target.Name);
         }

@@ -389,6 +389,7 @@ namespace OpenVCO.Bots.Navigation
                 _linkStartedAt = now;
                 _sailNpc = 0;
                 _sailRefusals = 0;
+                _doorTries = 0;
                 _hasGoal = false;
                 _log($"route {string.Join(" > ", route.Select(step => _see.Atlas.NameOf(step.Scene)))}; next: {_link}");
             }
@@ -475,13 +476,39 @@ namespace OpenVCO.Bots.Navigation
                     }
                     break;
                 case 4:
+                    // The server answers a door it will not open with a line ("The tavern is closed.", "You need the ...",
+                    // "Passing costs ..."): stop at once with its reason instead of trying the door until the 240 s give-up.
+                    // A door that neither opens nor answers (a server older than the client's data) is given up after a
+                    // few tries.
+                    if (_see.LastSystemTextAt >= _issuedAt && _see.RecentSystemText.Count > 0
+                        && IsDoorRefusal(_see.RecentSystemText[_see.RecentSystemText.Count - 1]))
+                    {
+                        FailTravel($"{link.Name}: {_see.RecentSystemText[_see.RecentSystemText.Count - 1]}");
+                        return;
+                    }
                     if (now - _issuedAt > 3)
                     {
+                        if (++_doorTries >= DoorTries)
+                        {
+                            FailTravel($"{link} does not open (tried {_doorTries} times)");
+                            return;
+                        }
                         _linkStage = 0;
                     }
                     break;
             }
         }
+
+        private const int DoorTries = 4;
+        private int _doorTries;
+
+        /// <summary>The server's answers to a door or exit it does not let the player through (ClientSession.UseLink).</summary>
+        public static bool IsDoorRefusal(string text)
+            => text.IndexOf("is closed", StringComparison.OrdinalIgnoreCase) >= 0
+               || text.IndexOf("way is closed", StringComparison.OrdinalIgnoreCase) >= 0
+               || text.StartsWith("You need the ", StringComparison.Ordinal)
+               || text.StartsWith("Passing costs ", StringComparison.Ordinal)
+               || text.StartsWith("Colonies are reached", StringComparison.Ordinal);
 
         private void SailOff(AtlasLink link, double now)
         {

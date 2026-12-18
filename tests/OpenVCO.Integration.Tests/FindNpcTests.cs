@@ -191,4 +191,227 @@ public sealed class FindNpcTests
             Assert.True(see.DistanceTo(bank.X, bank.Z) <= 4f);
         }
     }
+    /// <summary>The NPC as the server shows him (in sight in this scene), by id and name.</summary>
+    private static OpenVCO.Client.World.Entity? Live(GameClient client, NpcListing target)
+        => client.World.Npcs.FirstOrDefault(n => n.Id == target.Id && n.Name == target.Name)
+           ?? client.World.Npcs.Where(n => n.Name == target.Name).OrderBy(n => n.Id).FirstOrDefault();
+
+    private static float DistanceTo(GameClient client, OpenVCO.Client.World.Entity npc)
+    {
+        var (x, z) = client.World.Self.PositionAt(GameClient.Now);
+        var (nx, nz) = npc.PositionAt(GameClient.Now);
+        return MathF.Sqrt((nx - x) * (nx - x) + (nz - z) * (nz - z));
+    }
+
+    private static Task<bool> PlacesAsync(GameClient client)
+        => client.PumpUntilAsync(() => NpcPlaces.From(client) is { Count: > 0 } places && places.All(p => p.Scene / 1000 == client.World.SceneId / 1000), Wait);
+
+    /// <summary>
+    /// Soldier96 2026-12-18: Find NPC led to a spot up to 39 m from Saint and the Athens novice trainer and their menus did
+    /// not open. The server now sends where it shows every NPC of the city group (Npc_Places): the same NPCs at the same
+    /// spots as it spawns them, the NPCs only the server makes (the Apothecary, event envoys) included, and Find NPC lists
+    /// those.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task Npc_Places_tells_the_client_where_the_server_shows_each_NPC_of_the_city_group()
+    {
+        using GameClient client = await JoinAsync("itfindplaces");
+        await GoAsync(client, 1024001);
+        Assert.True(await PlacesAsync(client), "no Npc_Places for Athens");
+        List<NpcPlace> places = NpcPlaces.From(client)!;
+        var data = _fixture.Server!.Context.Data.Npcs;
+        // every NPC the server spawns in Athens City is in the table at his spawn
+        foreach (var e in client.World.Npcs.Where(n => data.ContainsKey(n.Id)))
+        {
+            NpcPlace place = Assert.Single(places, p => p.Id == e.Id);
+            var (ex, ez) = e.PositionAt(GameClient.Now);
+            Assert.True(MathF.Abs(place.X - ex) < 0.05f && MathF.Abs(place.Z - ez) < 0.05f, $"{e.Name} #{e.Id}: table {place.X},{place.Z}, spawned at {ex},{ez}");
+            Assert.Equal(e.Name, place.Name);
+        }
+        Assert.All(places, p => Assert.Equal(1024, p.Scene / 1000));
+        Assert.Contains(places, p => p.Scene == 1024004 && p.Name == "Tavern Keeper");
+        // the list is the server's: the Apothecary (made by the server, not in the client's data) is in it, by service
+        var (x, z) = client.World.Self.PositionAt(GameClient.Now);
+        List<NpcListing> list = NpcDirectory.Build(Atlas, client.World.SceneId, x, z, places: places);
+        NpcListing apothecary = Assert.Single(list, n => n.Name == "Apothecary");
+        Assert.Equal(1024001, apothecary.Scene);
+        Assert.Equal(NpcGroup.Shops, apothecary.Group);
+        foreach (NpcListing n in list)
+        {
+            Assert.True(data.TryGetValue(n.Id, out var npc), $"{n} is not a server NPC");
+            Assert.Equal(npc!.Scene, n.Scene);
+            Assert.True(MathF.Abs(npc.X - n.X) < 0.05f && MathF.Abs(npc.Z - n.Z) < 0.05f, $"{n}: listed at {n.X},{n.Z}, server {npc.X},{npc.Z}");
+        }
+    }
+
+    /// <summary>
+    /// The walk ends within talking distance of the NPC as the server shows him (the Unity client opens an NPC menu only
+    /// within NpcFinder.TalkDistance, NpcDialogPanel.InRange) and the menu opens: Saint and the novice trainer in Athens
+    /// City (Soldier96 2026-12-18), the Tavern Keeper from Athens Port through the tavern door ("gave up on Tavern
+    /// (1024001 -> 1024004)"), and the tavern keepers of Istanbul and of London (a stand-in tavern).
+    /// </summary>
+    [ClientInstallTheory]
+    [InlineData(1024001, 1024001, "Saint")]
+    [InlineData(1024001, 1024001, "Athens novice trainer")]
+    [InlineData(1024002, 1024004, "Tavern Keeper")]
+    [InlineData(1026002, 1026004, "Tavern Keeper")]
+    [InlineData(1007002, 1007004, "Tavern Keeper")]
+    public async Task Find_NPC_ends_beside_the_NPC_with_his_menu_open(int from, int scene, string name)
+    {
+        using GameClient client = await JoinAsync("itfind" + from % 100000 + name.Length);
+        (NpcFinder finder, Navigator nav, BotPerception see) = Finder(client);
+        using (finder)
+        {
+            await GoAsync(client, from);
+            Assert.True(await PlacesAsync(client), "no Npc_Places");
+            (float x, float z) = see.Position;
+            NpcListing target = NpcDirectory.Build(Atlas, from, x, z, places: NpcPlaces.From(client)).First(n => n.Scene == scene && n.Name == name);
+            Assert.True(finder.Start(target, talk: true), finder.Reason);
+            Assert.True(await DriveAsync(client, finder.Update, () => !finder.Busy, TimeSpan.FromSeconds(180)),
+                $"still walking after 180 s in scene {client.World.SceneId}: {finder.Reason}");
+            Assert.True(finder.State == FindNpcState.Arrived, $"{finder.State} {finder.StopKind}: {finder.Reason}");
+            Assert.Equal(scene, client.World.SceneId);
+            var npc = Live(client, target);
+            Assert.NotNull(npc);
+            float near = DistanceTo(client, npc!);
+            Say($"{name}: arrived {near:F2} m from him, links {nav.LinksTaken}; '{finder.Reason}'");
+            Assert.True(near <= NpcFinder.TalkDistance, $"{near:F1} m from {name}: his menu does not open beyond {NpcFinder.TalkDistance} m");
+            Assert.True(finder.DialogueOpened, finder.Reason);
+            Assert.Equal(npc!.Id, client.World.Dialogue!.ObjectId);
+        }
+    }
+
+    /// <summary>
+    /// The client's data can be older than the server's (a regenerated content set moves NPCs and shifts their ids): the
+    /// walk goes to the NPC the server shows, not to the stale spot, and ends with his menu open.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task Find_NPC_walks_to_the_NPC_the_server_shows_when_the_clients_data_is_stale()
+    {
+        using GameClient client = await JoinAsync("itfindstale");
+        (NpcFinder finder, Navigator nav, BotPerception see) = Finder(client);
+        using (finder)
+        {
+            await GoAsync(client, 1024001);
+            (float x, float z) = see.Position;
+            NpcListing saint = NpcDirectory.Build(Atlas, 1024001, x, z).First(n => n.Name == "Saint");
+            // the client's data puts him 25 m off (the Skill Tutor's side of the square) under another id
+            var stale = new NpcListing
+            {
+                Npc = new AtlasNpc { Id = saint.Id + 1, Scene = saint.Scene, Name = saint.Name, X = saint.X - 20f, Z = saint.Z + 15f },
+                Group = saint.Group, Service = saint.Service, SceneName = saint.SceneName,
+            };
+            Assert.True(finder.Start(stale, talk: true), finder.Reason);
+            Assert.True(await DriveAsync(client, finder.Update, () => !finder.Busy, TimeSpan.FromSeconds(120)), finder.Reason);
+            var npc = Live(client, saint);
+            Assert.NotNull(npc);
+            float near = DistanceTo(client, npc!);
+            Say($"arrived {near:F2} m from Saint; '{finder.Reason}'");
+            Assert.True(finder.State == FindNpcState.Arrived && finder.DialogueOpened, $"{finder.State} {finder.StopKind}: {finder.Reason}");
+            Assert.True(near <= NpcFinder.TalkDistance, $"{near:F1} m from Saint");
+        }
+    }
+
+    /// <summary>A door the server keeps closed stops Find NPC at once with the server's reason, not after 240 s of trying.</summary>
+    [ClientInstallFact]
+    public async Task A_closed_door_stops_Find_NPC_with_the_servers_reason()
+    {
+        using GameClient client = await JoinAsync("itfindclosed");
+        (NpcFinder finder, Navigator nav, BotPerception see) = Finder(client);
+        var door = VoyageCentury.Core.Data.SceneLinks.Load(_fixture.Server!.Settings).Links.First(l => l.Scene == 1024001 && l.TargetScene == 1024004);
+        (int target, string message) = (door.TargetScene, door.Message);
+        try
+        {
+            door.TargetScene = 0;
+            door.Message = "The tavern is closed.";
+            using (finder)
+            {
+                await GoAsync(client, 1024001);
+                (float x, float z) = see.Position;
+                NpcListing keeper = NpcDirectory.Build(Atlas, 1024001, x, z).First(n => n.Scene == 1024004 && n.Name == "Tavern Keeper");
+                Assert.True(finder.Start(keeper, talk: true), finder.Reason);
+                DateTime started = DateTime.UtcNow;
+                Assert.True(await DriveAsync(client, finder.Update, () => !finder.Busy, TimeSpan.FromSeconds(90)), finder.Reason);
+                Say($"stopped after {(DateTime.UtcNow - started).TotalSeconds:F0} s: '{finder.Reason}'");
+                Assert.Equal(FindNpcStop.Failed, finder.StopKind);
+                Assert.Contains("The tavern is closed.", finder.Reason);
+            }
+        }
+        finally
+        {
+            door.TargetScene = target;
+            door.Message = message;
+        }
+    }
+
+    /// <summary>
+    /// Every NPC of a city group (city, port, suburbs, taverns and other interiors) stands where a walk from the scene's
+    /// arrival point ends within talking distance of him, on the walk grid the server bounds movement with, and every door
+    /// on the way to him from the group's main scene is open on the server.
+    /// </summary>
+    [ClientInstallFact]
+    public void Every_city_NPC_can_be_walked_up_to_and_every_door_to_him_is_open()
+    {
+        var links = VoyageCentury.Core.Data.SceneLinks.Load(_fixture.Server!.Settings);
+        var scenes = _fixture.Server!.Context.Data.Scenes;
+        var problems = new List<string>();
+        int checkedNpcs = 0;
+        foreach (var group in Atlas.Npcs.Where(n => NpcDirectory.IsLandScene(Atlas, n.Scene)).GroupBy(n => n.Scene).OrderBy(g => g.Key))
+        {
+            int scene = group.Key;
+            // the group's main scene: its city, else its port (islands, colonies and the New World stations are no city group)
+            int home = WorldAtlas.PortOf(scene) * 1000 + 1;
+            if (!Atlas.Scenes.ContainsKey(home)) home = WorldAtlas.PortOf(scene) * 1000 + 2;
+            if (!Atlas.Scenes.ContainsKey(home) || Atlas.KindOf(home) == SceneKind.Instance) continue;
+            // a colony's stages are reached by its own stage exits, opened as the colony's quests go (no city group)
+            if (WorldAtlas.PortOf(scene) / 100 == 17) continue;
+            List<RouteStep>? route = scene == home ? new List<RouteStep>() : Atlas.Route(home, scene, allowSea: false);
+            if (route == null)
+            {
+                // a scene reached only by sea (an island beach) is no part of the walk
+                if (Atlas.Route(home, scene) != null) continue;
+                problems.Add($"{Atlas.NameOf(scene)} ({scene}): no way from {home}");
+                continue;
+            }
+            foreach (RouteStep step in route.Where(s => s.Link != null))
+            {
+                var server = links.Links.FirstOrDefault(l => l.Id == step.Link!.Id);
+                if (server == null || server.TargetScene <= 0 || !scenes.Exists(server.TargetScene))
+                    problems.Add($"{Atlas.NameOf(scene)} ({scene}): {step.Link} is closed on the server ('{server?.Message}')");
+            }
+            var grid = OpenVCO.Formats.Navigation.SceneNavigation.ForMovement(TestEnvironment.ClientPath, scene, false);
+            if (grid == null) continue; // movement is not bounded there
+            // where the walk starts: the arrival of a way in, else the scene's spawn, on open ground
+            var entries = Atlas.Links.Where(l => l.TargetScene == scene && !l.Sail && (MathF.Abs(l.TargetX) > 0.01f || MathF.Abs(l.TargetZ) > 0.01f))
+                .Select(l => (X: l.TargetX, Z: l.TargetZ)).ToList();
+            if (Atlas.Scenes.TryGetValue(scene, out AtlasScene? s)) entries.Add((s.SpawnX, s.SpawnZ));
+            var start = entries.Select(e => grid.NearestWalkable(e.X, e.Z, 40)).FirstOrDefault(e => e != null);
+            foreach (AtlasNpc npc in group)
+            {
+                checkedNpcs++;
+                var open = grid.NearestWalkable(npc.X, npc.Z, 16);
+                float ground = open == null ? float.MaxValue : MathF.Sqrt((open.Value.X - npc.X) * (open.Value.X - npc.X) + (open.Value.Z - npc.Z) * (open.Value.Z - npc.Z));
+                if (ground > NpcFinder.TalkReach - 0.5f) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc} at {npc.X:F1},{npc.Z:F1}: open ground {ground:F1} m away"); continue; }
+                if (start == null) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): no open arrival point"); break; }
+                var path = grid.FindPath(start.Value.X, start.Value.Z, npc.X, npc.Z);
+                var end = path == null ? ((float X, float Z)?)null : path.Count > 0 ? path[^1] : start.Value;
+                float gap = end == null ? float.MaxValue : MathF.Sqrt((end.Value.X - npc.X) * (end.Value.X - npc.X) + (end.Value.Z - npc.Z) * (end.Value.Z - npc.Z));
+                if (gap > NpcFinder.TalkReach - 0.5f) problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc} at {npc.X:F1},{npc.Z:F1}: the walk ends {(end == null ? "nowhere" : gap.ToString("F1") + " m away")}");
+            }
+        }
+        foreach (string p in problems) _output.WriteLine(p);
+        _output.WriteLine($"{checkedNpcs} NPCs checked, {problems.Count} problem(s)");
+        Assert.True(checkedNpcs > 500, $"only {checkedNpcs} NPCs checked");
+        Assert.Empty(problems);
+    }
+}
+
+/// <summary>A theory that needs the original client install (as <see cref="ClientInstallFactAttribute"/>).</summary>
+public sealed class ClientInstallTheoryAttribute : TheoryAttribute
+{
+    public ClientInstallTheoryAttribute()
+    {
+        if (TestEnvironment.ClientPath == null)
+            Skip = "Original client install not found (set VCO_CLIENT_PATH to the folder that holds resource/)";
+    }
 }
