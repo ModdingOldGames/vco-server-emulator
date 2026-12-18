@@ -132,6 +132,20 @@ public sealed class Soldier96ShipsItemsTests
     }
 
     [ClientInstallFact]
+    public async Task Quests_asking_for_more_goods_than_the_hold_carries_are_handed_in_trip_by_trip()
+    {
+        using GameClient captain = await JoinAsync("itshiptrips");
+        // 751 "Prepare for Sailing": 1,000 Provisions; 74203: 200 each of three goods of weight 40..100 (QuestPlaythroughTests
+        // plays them all through on the starter hold)
+        Assert.True(OnServer(context => Session(captain).CarryingQuest(QuestBook.For(context.Settings).Find(751)!)), "751 cannot be handed in over trips");
+        Assert.True(OnServer(context => Session(captain).OversizeQuest(QuestBook.For(context.Settings).Find(74203)!)), "74203 cannot be handed in over trips");
+        // the purchase check stays: the hold refuses goods past Loading Capacity
+        string goods = OnServer(context => context.Data.Items.Goods.Keys
+            .Where(name => ItemCatalog.Number(name, "ItemType") == SeaPackets.ItemTypeGoods && ItemCatalog.Weight(name) >= 10).OrderBy(name => name, StringComparer.Ordinal).First());
+        Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 10_000)));
+    }
+
+    [ClientInstallFact]
     public async Task The_hold_never_passes_capacity_and_goods_and_ammunition_can_be_thrown_away_or_sold()
     {
         using GameClient captain = await JoinAsync("itshipten");

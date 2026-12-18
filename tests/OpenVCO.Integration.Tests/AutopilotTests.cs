@@ -152,12 +152,12 @@ public sealed class AutopilotTests
             Assert.Equal(0, s.Owned(q.Item));
             Assert.Equal(money, s.Money);
             Assert.True(s.QuestActive(q.Id));
-            // the second trip: a few more than owed; only what is still owed is taken
-            Assert.True(s.GiveItem(q.Item, q.Count - q.Count / 2 + 3));
+            // the second trip: the rest (a few more would pass the starter hold's Loading Capacity, SHIP-10)
+            Assert.True(s.GiveItem(q.Item, q.Count - q.Count / 2));
             s.OnNpcTalked(q.ReturnTo);
             Assert.False(s.QuestActive(q.Id));
             Assert.True(s.QuestCompleted(q.Id));
-            Assert.Equal(3, s.Owned(q.Item));
+            Assert.Equal(0, s.Owned(q.Item));
             Assert.Equal(money + q.Gold, s.Money);
         }
     }
