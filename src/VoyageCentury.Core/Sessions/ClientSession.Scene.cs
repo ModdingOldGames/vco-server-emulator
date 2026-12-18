@@ -650,7 +650,7 @@ public sealed partial class ClientSession
         {
             ["Name"] = monster.Name,
             ["Model"] = monster.Model,
-            ["Photo"] = monster.Model,
+            ["Photo"] = MonsterPortraits.Of(monster.Model),
             ["SelectState"] = HostileSelectState,
             ["ActionSet"] = 0,
             ["CollideRadius"] = 0.5f,
