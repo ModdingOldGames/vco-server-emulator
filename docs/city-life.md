@@ -68,7 +68,7 @@ set 0. No clip is borrowed between rigs. A clip a rig lacks falls back to `stand
 | walking, running (children) | walking0, running0. The clip speed follows the pace: 1.4 m/s walk, 3.2 m/s run. |
 | talking in a circle | talking0, talking0_1 to talking0_6 for the speaker. Listeners: nod0, shrug0, hehe0, think0, shakehead0. |
 | pauses | lookaround0, overlook, akimbo0, search0 (browsing a stall), jump (children) |
-| porters | pickup0 and load0 at the Docker's pier and at a store point 10-24 m inland |
+| porters | pickup0 (lift and set down) at the scene's goods piles; walking0 to and from the city exit |
 | shipwrights | gathering0 or gather0 (hammering) and search0 near the Shipyard Boss |
 | stall keepers | akimbo0, comeon, indicate0_f, wave0 |
 | guards | patrol between two points, lookaround0, overlook, akimbo0, salute0 |
@@ -103,11 +103,39 @@ Two original object models, loaded at runtime:
 | Model | 0.70 label | Use |
 |---|---|---|
 | `objects/4000219` | 酒瓶 "wine bottle" | Drinkers and bar patrons hold it in the right hand: the s_weapon label of the rig, mounted like a carried weapon. |
-| `objects/4000299` | 货物 "goods", a roped bale; in 0.70 it floats tumbling in the sea as a cargo drop | Porters carry it on the head from the ship to the store point, and put it down there. The model is squared up from its own face normals and scaled to `CrateSize` (0.42 m). |
+| `objects/4000299` | 货物 "goods", a roped bale; in 0.70 it floats tumbling in the sea as a cargo drop | Porters carry it in front of the body in both hands (see Porters below). The model is squared up from its own face normals and scaled to `CrateSize` (0.38 m). |
 
 The search covered every `objects/*.ini` label (GBK names): 木桶, 酒桶, 箱, 杯, 瓶, 袋, 货, 罐, 坛 and others. It also covered
 the strings of every object model name. Nothing else is a barrel, mug, tankard or sack: 宝箱 is a treasure chest, and
 "Goods in Wreck" (4000198) is a 6 x 8 m floating wreck. Barrels in the scenes are baked into the scene meshes.
+
+### Porters
+
+Porters (dock scenes) carry the 0.70 goods bale (`objects/4000299`) in front of the body with both hands. Before rc8
+they wore it on the head. `TownLife.Carry` runs after the animator (`TownLifeLate`, execution order 100):
+
+- The arms are reset to the standing0 pose, so they don't swing with the walk. Then a two-bone IK (with an elbow pole)
+  brings each hand to the side of the load.
+- The fingers are aimed along the load and the palm is turned to face it. The palm axis is found per hand from the
+  standing pose (palms face the thighs). Over the first three carried frames the skinned hand is baked and its distance
+  to the load box measured; the palm depth is then adjusted to 2 mm contact. Measured on male 3201081, female 3201004
+  and Edo 3205009: 0.002 m on both hands over the whole walk cycle and at idle (QA `gap`).
+- The load hangs from the shoulders bone, so it bobs with the walk. The spine leans 6 degrees and the porter walks at
+  0.8 of its pace.
+
+Goods come from the scene. The scene meshes are searched for submeshes drawn with the 0.70 goods sheets (`CargoWords`):
+018s.bmp in most ports, plus each port's own sheets (Istanbul n03W012/ngw004/ngw005, London sd055/ld028, Venice
+zawu, Algiers br009/br012/ssa0001, Alexandria mahs009, Las Palmas MAHSTHONIE, 1053002 119003w/tj015). Connected
+pieces of goods size are merged into piles, and walkable stand spots are found around each pile. A port whose models
+have no goods (Barcelona) gets a small stack of bales near the Docker.
+
+A porter walks to a free stand (one nobody stands on or walks to), squats with pickup0 and lifts the load. There is no
+pop-in: the load rises from the ground over phases 0.42-0.78. The porter then carries it to the city exit and goes in
+(within 2 m of the doorway). Other porters come out of the exit carrying, set their load down at a pile (pickup0 in
+reverse, leaving the bale there) and leave empty-handed. The exit is the scene link named City or Town, else Inland or
+Suburb, else the tavern door. "Set sail", dungeons and palaces are never used. Checked in play: 27 ports (Athens, Istanbul,
+London, Venice, Algiers, Edo, Seville, Lisbon, Oslo, Hamburg, Beirut, Stockholm ...) all find a gate and piles; Barcelona
+gets the bale stack.
 
 ## Walking
 
@@ -124,6 +152,14 @@ the strings of every object model name. Nothing else is a barrel, mug, tankard o
   someone walks into them. A walker blocked for 3 s plans again.
 - **Pauses and groups.** Walkers stop now and then to look around. About one walker in five has a companion who walks at
   their side. Pairs and threes meet at an open spot and stand in a circle facing it, taking turns to talk, for 12-32 s.
+- **No wiggling** (`Committed`, rc8). A walker picks its passing side once per conflict and keeps it for 1.2 s after
+  the conflict ends. A dodge under way keeps a wider margin (min + 0.7 m) before it lets go, so the dodge does not
+  switch on and off. The dodge and the slow-down ease in and out. The heading turns at most 120 deg/s (faster when
+  slow) and the body faces at 150 deg/s. Sharp turns slow the walker down, so it turns on the spot instead of orbiting
+  a point. Near the end of a route, if it is pushed off or past the point, it counts as arrived. When the way is nearly
+  blocked the walker stops: standing clip, no sliding. The gait follows the distance really moved, so a blocked walker
+  never walks in place. Athens Port with 16 townsfolk: back-and-forth wiggle episodes went from 1.4-2.9 to 0.9-1.2 per
+  walker-minute, and walk-clip sliding from 5-20 s to 1-2 s (QA `wiggle`, `track`).
 - The QA switch `naive 1` turns all of this off and shows the "before": straight grid paths with no lanes and no
   avoidance.
 
@@ -215,7 +251,14 @@ views' hips onto the seat (see "Sitting").
 | SeatDrop | 0 | model origin below the seat surface, used only until the hips are measured. Shader global `_OpenVcoSeatDrop` overrides it live. |
 | SeatFit | see Sitting | hips position per seat kind |
 | FloorSitClip / ChairSitClip / SitBlendTime | sitting0 / sitting7 / 0.45 s | sitting clips and blend |
-| CrateSize | 0.42 m | the porter's bale |
+| CrateSize | 0.38 m | the porter's bale |
+| CarryAt | (0, -0.38, 0.29) | the load's centre from the shoulders bone (bearer frame) |
+| CarryContact | 0.002 m | palm-to-load gap the hands are calibrated to |
+| CarryLean / CarryPace | 6 deg / 0.8 | spine lean and walking pace while carrying |
+| LiftFrom-LiftTo / SetFrom-SetTo | 0.42-0.78 / 0.12-0.45 | pickup0 phases where the load rises / goes down |
+| Committed | true | committed passing side, turn limit, stop instead of creep (false = the old steering) |
+| MaxTurn / FaceTurn / DodgeEase | 120 / 150 deg/s, 2 /s | walker heading and facing turn rates, dodge easing |
+| HaltBelow / HaltSpeed / ResumeAbove | 0.3 of pace / 0.18 / 0.35 m/s | when a blocked walker stops and walks on |
 | Clearance / DoorKeepOff | 1.1 m / 3 m | a destination needs open ground in 7 of 8 directions at this distance, and is kept off scene doors |
 | StuckTime / StuckProgress | 2 s / 0.4 m | less progress than this: step aside to an open spot; the second time, give the errand up |
 | TalkCooldown | 6 s | between lines of one townsperson |
@@ -238,6 +281,11 @@ QA in editor play mode: write a line to `Temp/openvco-agent/town.txt` and read `
 - `posescan`;
 - `mouse x y [down]` (a real pointer event);
 - `carry`, `crate <m>`, `bottle ex ey ez [ox oy oz]`, `fit <kind> <fwd> <up>`.
+- Porters: `carryat x y z [ex ey ez]`, `carryhand`, `carryk`; `stage <model> <x> <z> <yaw> [clip] [w]` / `unstage` (a frozen
+  porter for stills), `phase <id|all> <p|-1>`, `hold`, `lift <id> <+-1>`, `gap <id>` (palm-to-load gaps), `bones <id>`,
+  `cargo [rescan|tex|pieces|words]` (piles and gate).
+- Walking: `committed 0|1`, `steer <ease> <turn> <face>`, `wiggle [reset]`, `track 1|dump`, `wigglelog 1`,
+  `put <id> <x> <z>` / `walk <id> <x> <z>`.
 
 ## Performance
 
