@@ -151,4 +151,90 @@ public sealed class InstanceEntryTests
             }
         }
     }
+
+    /// <summary>Soldier96 2026-12-18 INST-02: an instance portal puts the party at the start of the first floor (where the
+    /// open entrance beside it arrives), never at the stairs to the next floor (Crete Maze and the Imperial Mausoleum arrived
+    /// where the 2nd floor's way back arrives).</summary>
+    [Client070InstallFact]
+    public void Instance_portals_arrive_at_the_start_of_the_first_floor()
+    {
+        var instances = InstanceDirectory.Of(Context);
+        SceneLinkData links = SceneLinks.Load(Context.Settings);
+        int checkedPortals = 0;
+        foreach (SceneLink portal in links.Links.Where(l => l.Instance.Length > 0))
+        {
+            InstanceDefinition definition = instances.Data.Find(portal.Instance)!;
+            Assert.Equal(definition.Floors[0], portal.TargetScene);
+            SceneLink? open = links.Links.FirstOrDefault(l => l.Instance.Length == 0 && l.Scene == portal.Scene && l.TargetScene == portal.TargetScene);
+            if (open != null)
+                Assert.True(MathF.Abs(open.TargetX - portal.TargetX) < 1f && MathF.Abs(open.TargetZ - portal.TargetZ) < 1f,
+                    $"{portal.Name} arrives at ({portal.TargetX:0}, {portal.TargetZ:0}), the open entrance at ({open.TargetX:0}, {open.TargetZ:0})");
+            if (definition.Floors.Count < 2) continue;
+            foreach (SceneLink deeper in links.Links.Where(l => l.Scene == definition.Floors[0] && l.TargetScene == definition.Floors[1]))
+            {
+                float far = MathF.Sqrt((deeper.X - portal.TargetX) * (deeper.X - portal.TargetX) + (deeper.Z - portal.TargetZ) * (deeper.Z - portal.TargetZ));
+                Assert.True(far > 30f, $"{portal.Name} arrives {far:0} m from the way to {definition.Floors[1]}");
+            }
+            checkedPortals++;
+        }
+        Assert.True(checkedPortals >= 2, "the Crete and Mausoleum portals were not checked");
+    }
+
+    /// <summary>Soldier96 2026-12-18 INST-03: leaving the team inside an instance copy puts the player out at the instance's
+    /// way in (its portal); the team breaking up does the same for the one left.</summary>
+    [Client070InstallFact]
+    public async Task Leaving_the_team_inside_an_instance_puts_the_player_out_at_its_portal()
+    {
+        using GameClient a = await JoinAsync("itleaveteama");
+        using GameClient b = await JoinAsync("itleaveteamb");
+        PropertyInfo teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;
+        var instances = InstanceDirectory.Of(Context);
+        InstanceDefinition crete = instances.Data.Find("crete")!;
+        SceneLink portal = SceneLinks.Load(Context.Settings).Links.Single(l => l.Instance == "crete");
+        ClientSession leader, mate;
+        lock (Context.World.Sync)
+        {
+            leader = Session(a);
+            mate = Session(b);
+            leader.SetVocationLevel(20);
+            mate.SetVocationLevel(20);
+            var team = new Team(993, leader);
+            team.Members.Add(mate);
+            teamProperty.SetValue(leader, team);
+            teamProperty.SetValue(mate, team);
+            Assert.True(instances.Admit(leader, crete.Floors[0], "crete"));
+            leader.Travel(crete.Floors[0], new System.Numerics.Vector3(portal.TargetX, portal.TargetY, portal.TargetZ));
+            Assert.True(instances.Admit(mate, crete.Floors[0], "crete"));
+            mate.Travel(crete.Floors[0], new System.Numerics.Vector3(portal.TargetX, portal.TargetY, portal.TargetZ));
+        }
+        int copy = 0;
+        try
+        {
+            Assert.True(await a.PumpUntilAsync(() => { lock (Context.World.Sync) return leader.Copy != 0 && mate.Copy == leader.Copy; }, Wait), "not in a copy");
+            lock (Context.World.Sync)
+            {
+                copy = leader.Copy;
+                TeamDirectory.Leave(mate);
+            }
+            Assert.True(await b.PumpUntilAsync(() => { lock (Context.World.Sync) return mate.Scene == crete.Entry && mate.InWorld; }, Wait), "the one who left stayed inside");
+            Assert.True(await a.PumpUntilAsync(() => { lock (Context.World.Sync) return leader.Scene == crete.Entry && leader.InWorld; }, Wait), "the one left alone stayed inside");
+            lock (Context.World.Sync)
+            {
+                Assert.Equal(0, mate.Copy);
+                Assert.Equal(0, leader.Copy);
+            }
+            Assert.True(await b.PumpUntilAsync(() => b.World.SceneId == crete.Entry && portal.DistanceTo(b.World.Self.X, b.World.Self.Z) < 6f, Wait),
+                $"put out {portal.DistanceTo(b.World.Self.X, b.World.Self.Z):0} m from the portal");
+        }
+        finally
+        {
+            lock (Context.World.Sync)
+            {
+                if (instances.Copy(copy) is { } open) instances.Age(open, crete.LifetimeMinutes + 10);
+                instances.Tick();
+                teamProperty.SetValue(leader, null);
+                teamProperty.SetValue(mate, null);
+            }
+        }
+    }
 }

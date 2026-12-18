@@ -340,6 +340,7 @@ public static class TeamDirectory
         }
         if (connected) Part(member);
         else member.Team = null;
+        if (connected) InstanceDirectory.Of(member.Context).LeftTeam(member);
 
         if (team.Members.Count <= 1)
         {
@@ -347,6 +348,7 @@ public static class TeamDirectory
             {
                 Part(last);
                 last.SystemMessage("The team has been disbanded.");
+                InstanceDirectory.Of(last.Context).LeftTeam(last);
             }
             team.Members.Clear();
             return;

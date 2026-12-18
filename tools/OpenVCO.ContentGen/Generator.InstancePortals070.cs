@@ -64,8 +64,12 @@ public sealed partial class Generator
                         moved++;
                     }
                 if (!OldCopyPortals.TryGetValue(key, out var portal) || !_scenes.TryGetValue(portal.Floor, out SceneInfo? floor)) continue;
-                // arrive where the floor's other way in arrives (the old entrance), else at its spawn
-                LinkOut? way = _links.FirstOrDefault(l => l.TargetScene == floor.Id && l.Scene / 1000 == scene.Id / 1000);
+                // arrive where the floor's other way in from outside arrives (the old entrance: the start of the 1st floor),
+                // else at its spawn. Never where a deeper floor's way back arrives: Crete's 2F link back to 1F shares the
+                // place number, and the portal put the party at the 2F stairs (Soldier96 2026-12-18 INST-02).
+                LinkOut? way = _links.FirstOrDefault(l => l.TargetScene == floor.Id && l.Scene == scene.Id && string.IsNullOrEmpty(l.Instance))
+                    ?? _links.FirstOrDefault(l => l.TargetScene == floor.Id && l.Scene / 1000 == scene.Id / 1000
+                        && !(_scenes.TryGetValue(l.Scene, out SceneInfo? from) && from.Kind == "instance"));
                 Vector3 arrive = way != null ? new Vector3(way.TargetX, way.TargetY, way.TargetZ) : floor.Spawn;
                 Vector3 door = scene.Ground(x, z, scene.SpawnY);
                 LinkOut? link = AddLink(scene, door, 0f, false, floor, arrive, _client.Name(key) ?? "To " + floor.Name, $"instance portal: {pin} (door object, click to enter)");
