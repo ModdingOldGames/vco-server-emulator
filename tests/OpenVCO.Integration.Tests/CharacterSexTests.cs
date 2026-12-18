@@ -17,7 +17,7 @@ namespace OpenVCO.Integration.Tests;
 public sealed class CharacterSexTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
-    private const string OfficerUniform = "IDName00000675"; // WearModel 3402033, WearModelF 3402034
+    private const string OfficerUniform = "IDName00000675"; // WearModel 3401031, WearModelF 3401032 (item model audit)
     private readonly ServerFixture _fixture;
 
     public CharacterSexTests(ServerFixture fixture) => _fixture = fixture;
@@ -41,12 +41,12 @@ public sealed class CharacterSexTests
     [ClientInstallFact]
     public void Worn_garments_use_the_model_of_the_heads_sex()
     {
-        Assert.Equal(3402033, ItemCatalog.Number(OfficerUniform, "WearModel"));
-        Assert.Equal(3402034, ItemCatalog.Number(OfficerUniform, "WearModelF"));
-        Assert.Equal(3402034, WornLook.Of(Wearing(3001002, 3101002, 3401002)).Body);
-        Assert.Equal(3402033, WornLook.Of(Wearing(3001001, 3102001, 3402001)).Body);   // 3402 skin group, male
-        Assert.Equal(3402034, WornLook.Of(Wearing(3001002, 3102002, 3402002)).Body);
-        Assert.Equal(3402033, WornLook.Of(Wearing(3001001, 3101001, 3401001)).Body);
+        Assert.Equal(3401031, ItemCatalog.Number(OfficerUniform, "WearModel"));
+        Assert.Equal(3401032, ItemCatalog.Number(OfficerUniform, "WearModelF"));
+        Assert.Equal(3401032, WornLook.Of(Wearing(3001002, 3101002, 3401002)).Body);
+        Assert.Equal(3401031, WornLook.Of(Wearing(3001001, 3102001, 3402001)).Body);   // 3402 skin group, male: the cut does not follow the skin group
+        Assert.Equal(3401032, WornLook.Of(Wearing(3001002, 3102002, 3402002)).Body);
+        Assert.Equal(3401031, WornLook.Of(Wearing(3001001, 3101001, 3401001)).Body);
     }
 
     [Client070InstallFact]
@@ -72,7 +72,7 @@ public sealed class CharacterSexTests
     [Client070InstallFact]
     public void European_casual_dress_changes_the_visible_body_until_removed()
     {
-        foreach (var (item, face, expected) in new[] { ("IDName00000643", 3101001, 3401017), ("IDName00000644", 3101002, 3401018) })
+        foreach (var (item, face, expected) in new[] { ("IDName00000643", 3101001, 3403085), ("IDName00000644", 3101002, 3403086) })
         {
             var character = new CharacterRecord { Face = face, Body = face + 300000 };
             Equip(character, item);
@@ -146,7 +146,7 @@ public sealed class CharacterSexTests
             Equip(session.Character, OfficerUniform);
             session.RefreshAppearance();
         }
-        Assert.Equal(3402034, session.Properties.Int("BodyType"));
+        Assert.Equal(3401032, session.Properties.Int("BodyType"));
     }
 
     [ClientInstallFact]
