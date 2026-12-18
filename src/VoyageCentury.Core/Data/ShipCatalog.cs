@@ -142,12 +142,14 @@ public sealed class FleetRules
     public int RepairMaxLossPercent { get; set; } = 5;
     /// <summary>
     /// Ship parts a rebuild consumes: rebuilding to level N takes this many "Level N Mast" and "Level N Helm" (generated
-    /// GoodsType "Ship Part"). In 0.70 masts and helms are not ship equipment (the IGG Ship Attribute page lists armour,
-    /// two cannons, three assistant slots, figurehead and ram); makingitem.ini crafts them with Ship Building and the
-    /// shipyard sells them on its item tab, and nothing else consumes them, so they are the rebuild components here
-    /// [estimate: one of each per rebuild]. 0 = rebuilds take no parts.
+    /// GoodsType "Ship Part"). 0 = rebuilds take no parts, the default: every source on the 0.70 rebuild names silver, the
+    /// ship attribute level, Voyage and timber and metal only (Almanac 1.09 ship_rebuild.csv, level 1: "2x Timber Level 1,
+    /// 2x Pig Iron"; research sec4_ships_and_rebuilding.csv from 17173 / Tristan / VKen85; the BBO shipwright's "as long as
+    /// you have enough materials"), never a mast or a helm. The earlier estimate of one of each (Soldier96 2026-12-18
+    /// SHIP-11: "Level 1 Mast and Helm" blocked the first rebuild) is dropped; masts and helms stay Ship Building products
+    /// the shipyard sells on its item tab.
     /// </summary>
-    public int RebuildShipParts { get; set; } = 1;
+    public int RebuildShipParts { get; set; }
     /// <summary>
     /// Ship levels a shipyard sells as new hulls. 0.70 sells only the beginner ship: the client's purchase question is the
     /// fixed text UITEXT40 "Do you want to buy Light Double Mast Lateen Sail Ship? 1000 coins each." (ui.idres), the 2007 FAQ

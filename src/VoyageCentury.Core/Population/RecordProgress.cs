@@ -193,7 +193,10 @@ public sealed class RecordProgress
             removed.Add(worn[slot].Name);
             worn.Remove(slot);
         }
-        int target = gear != 0 ? gear : Enumerable.Range(4, Math.Max(0, ViewId.EquippedSlots - 3)).FirstOrDefault(s => !worn.ContainsKey(s));
+        int[]? cells = Sessions.ClientSession.AccessorySlots(item);
+        int target = gear != 0 ? gear
+            : cells != null ? cells.Where(s => !worn.ContainsKey(s)).DefaultIfEmpty(cells[0]).First()
+            : Enumerable.Range(4, Math.Max(0, ViewId.EquippedSlots - 3)).FirstOrDefault(s => !worn.ContainsKey(s) && !Sessions.ClientSession.RingSlots.Contains(s) && !Sessions.ClientSession.NecklaceSlots.Contains(s));
         if (target == 0) return removed;
         if (worn.Remove(target, out ItemStack? displaced)) removed.Add(displaced.Name);
         worn[target] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = 1, Bonus = copy?.Bonus == null ? null : new(copy.Bonus), Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0 };

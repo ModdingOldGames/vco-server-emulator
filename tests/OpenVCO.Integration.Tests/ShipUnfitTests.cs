@@ -107,7 +107,7 @@ public sealed class ShipUnfitTests
             ? Convert.ToInt32(value) : -1;
 
     [Client070InstallFact]
-    public async Task A_right_click_takes_a_side_off_into_the_bag_and_the_bag_stack_goes_back_on_in_port()
+    public async Task A_right_click_takes_a_side_off_onto_the_ship_page_and_the_stack_goes_back_on_in_port()
     {
         using GameClient captain = await JoinAsync("itunfitcannon");
         ClientSession s = Session("Itunfitcannon");
@@ -117,16 +117,17 @@ public sealed class ShipUnfitTests
 
         // the client's right-click on the larboard cell: Select 10 2 4
         captain.Command($"Select {SeaPackets.ShipEquipmentView} 2 {SeaPackets.LeftCannonSlot}");
-        Assert.True(await HearAsync(captain, "taken off the larboard side and put in your bag"), "the larboard cannons did not come off");
+        // ship equipment taken off stays with the ship: its Equip page (Soldier96 2026-12-18 SHIP-09)
+        Assert.True(await HearAsync(captain, "taken off the larboard side and put in your ship's Equip page"), "the larboard cannons did not come off");
         Assert.Equal((0, 2), Guns(s));
         Assert.Equal(2, OnServer(_ => Owned(s, Cannon)));
         Assert.True(await captain.PumpUntilAsync(() => CannonCell(captain, SeaPackets.LeftCannonSlot, "Name") == null, Wait), "the larboard cell was not cleared");
         Assert.True(await captain.PumpUntilAsync(() => ShipProperty(captain, "S/NumCannonL") == 0, Wait), "Ship Property still counts larboard guns");
         Assert.Equal(2, Convert.ToInt32(CannonCell(captain, SeaPackets.RightCannonSlot, "Amount")));
 
-        // the cannons in the bag: a right-click fits them again (larboard first)
-        int index = OnServer(_ => BagSlot(s, Cannon));
-        int view = OnServer(_ => BagView(s, Cannon));
+        // the cannons on the Equip page: a right-click fits them again (larboard first)
+        int index = OnServer(_ => s.Bags[ViewId.ShipEquip].First(pair => pair.Value.Name == Cannon).Key);
+        int view = ViewId.ShipEquip;
         captain.Command($"Select {view} 2 {index}");
         Assert.True(await HearAsync(captain, "mounted: 2 larboard, 2 starboard"), "the cannons were not fitted again");
         Assert.Equal((2, 2), Guns(s));
@@ -221,44 +222,44 @@ public sealed class ShipUnfitTests
     }
 
     [Client070InstallFact]
-    public async Task Cannons_stay_on_at_sea_and_go_to_the_hold_when_the_bag_is_full()
+    public async Task Cannons_stay_on_at_sea_and_go_to_the_bag_when_the_ship_page_is_full()
     {
         using GameClient captain = await JoinAsync("itcannonfull");
         ClientSession s = Session("Itcannonfull");
         Arm(s, 2, 2);
 
-        // bag full: the larboard guns go to the ship's hold
+        // the ship's Equip page full: the larboard guns go to the bag
         List<string> filler = OnServer(context => context.Data.Items.Goods.Keys
             .Where(k => k != Cannon && !ClientSession.Unstackable(k) && Sea(context).FindCannon(k) == null && ItemCatalog.Weight(k) <= 1f)
             .Take(ViewId.BagSlots).ToList());
         OnServer(_ =>
         {
-            for (int slot = 1; slot <= ViewId.BagSlots; slot++) s.Items[slot] = new ItemStack { Name = filler[slot - 1], Amount = 1 };
-            s.Bags[ViewId.ShipArticle].Clear();
+            for (int slot = 1; slot <= ViewId.ShipEquipSlots; slot++) s.Bags[ViewId.ShipEquip][slot] = new ItemStack { Name = filler[(slot - 1) % filler.Count], Amount = 1 };
+            s.Items.Clear();
             return 0;
         });
         Assert.True(OnServer(_ => s.UnfitShipArm(SeaPackets.LeftCannonSlot)));
-        Assert.True(await HearAsync(captain, "put in your ship's hold"), "the cannons did not go to the hold");
+        Assert.True(await HearAsync(captain, "put in your bag"), "the cannons did not go to the bag");
         Assert.Equal((0, 2), Guns(s));
-        Assert.Equal(2, OnServer(_ => s.Bags[ViewId.ShipArticle].Values.Where(i => i.Name == Cannon).Sum(i => i.Amount)));
-        // ... and are fitted again from the hold page
-        Assert.True(OnServer(_ => s.FitShipArm(ViewId.ShipArticle, s.Bags[ViewId.ShipArticle].First(p => p.Value.Name == Cannon).Key)));
+        Assert.Equal(2, OnServer(_ => s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Where(i => i.Name == Cannon).Sum(i => i.Amount)));
+        // ... and are fitted again from the bag
+        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Cannon), BagSlot(s, Cannon))));
         Assert.Equal((2, 2), Guns(s));
 
-        // bag and hold full: nothing moves
+        // ship page and bag full: nothing moves
         OnServer(_ =>
         {
-            for (int slot = 1; slot <= ViewId.BagSlots; slot++) s.Bags[ViewId.ShipArticle][slot] = new ItemStack { Name = filler[slot - 1], Amount = 1 };
+            for (int slot = 1; slot <= ViewId.BagSlots; slot++) s.Items[slot] = new ItemStack { Name = filler[slot - 1], Amount = 1 };
             return 0;
         });
         Forget(captain);
         Assert.True(OnServer(_ => s.UnfitShipArm(SeaPackets.RightCannonSlot)));
-        Assert.True(await HearAsync(captain, "There is no room for 2 x"), "no refusal with bag and hold full");
+        Assert.True(await HearAsync(captain, "There is no room for 2 x"), "no refusal with bag and ship page full");
         Assert.Equal((2, 2), Guns(s));
         OnServer(_ =>
         {
             s.Items.Clear();
-            s.Bags[ViewId.ShipArticle].Clear();
+            s.Bags[ViewId.ShipEquip].Clear();
             s.RefreshLoad();
             return 0;
         });
@@ -317,7 +318,8 @@ public sealed class ShipUnfitTests
         OnServer(_ => { s.RepairShipHull(); return 0; });
         Assert.Equal(max, OnServer(_ => ClientSession.Durability(s.Character.ShipArmour!)));
 
-        // everything comes off into the bag (cells 2 ram, 6 hook, 8 net, 1 armour, 3 figurehead), the cannons first
+        // everything comes off onto the ship's Equip page (cells 2 ram, 6 hook, 8 net, 1 armour, 3 figurehead), the cannons first
+        // (Soldier96 2026-12-18 SHIP-09: never into the character's bag)
         Assert.True(OnServer(_ => s.UnfitShipArm(SeaPackets.LeftCannonSlot)));
         foreach (int slot in new[] { 2, ClientSession.HookSlot, ClientSession.NetSlot, ClientSession.ArmourSlot, ClientSession.FigureheadSlot })
             Assert.True(OnServer(_ => s.UnfitShipArm(slot)), $"cell {slot} was not handled");
@@ -329,9 +331,11 @@ public sealed class ShipUnfitTests
             && !v.Items.ContainsKey(ClientSession.ArmourSlot) && !v.Items.ContainsKey(ClientSession.FigureheadSlot)
             && !v.Items.ContainsKey(SeaPackets.LeftCannonSlot), Wait), "ship cells were not cleared");
 
-        // ... and back on
+        foreach (string item in gear) Assert.Equal(0, OnServer(_ => s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Count(i => i.Name == item)));
+
+        // ... and back on from the Equip page
         foreach (string item in gear)
-            Assert.True(OnServer(_ => s.FitShipArm(BagView(s, item), BagSlot(s, item))), $"{item} was not fitted again");
+            Assert.True(OnServer(_ => s.FitShipArm(ViewId.ShipEquip, s.Bags[ViewId.ShipEquip].First(p => p.Value.Name == item).Key)), $"{item} was not fitted again");
         Assert.Equal((Ram, Hook, Net, ShipArmour, FireSwordfish), OnServer(_ => (s.Character.ShipRam, s.Character.ShipHook, s.Character.ShipNet?.Name,
             s.Character.ShipArmour?.Name, s.Character.ShipFigurehead?.Name)));
     }

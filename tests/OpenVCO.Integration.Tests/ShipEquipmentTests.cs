@@ -12,7 +12,7 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>
 /// Ship equipment as in 0.70 (IGG Ship Attribute page: armour, two cannons, three assistant cells, figurehead, ram; no mast,
 /// sail or helm equipment): rams and grappling hooks wear on use, are refused when worn out or above the stunt level, come
-/// off in port into the bag and are repaired with the hull; masts and helms are the rebuild components the shipyard sells.
+/// off in port onto the ship's Equip page and are repaired with the hull; masts and helms are Ship Parts, not rebuild components.
 /// </summary>
 [Collection("server")]
 public sealed class ShipEquipmentTests
@@ -174,10 +174,10 @@ public sealed class ShipEquipmentTests
         OnServer(_ =>
         {
             ClientSession session = Session("Itshipgear");
-            // durability is per copy (ItemStack.Wear): the copy in the bag carries it onto the ship
-            int index = session.Items.First(slot => slot.Value.Name == Ram).Key;
-            session.Items[index].Wear = 100;
-            Assert.True(session.FitShipArm(ViewId.BagItems, index));
+            // durability is per copy (ItemStack.Wear): the copy on the ship's Equip page carries it back onto the ram cell
+            int index = session.Bags[ViewId.ShipEquip].First(slot => slot.Value.Name == Ram).Key;
+            session.Bags[ViewId.ShipEquip][index].Wear = 100;
+            Assert.True(session.FitShipArm(ViewId.ShipEquip, index));
             return 0;
         });
         Assert.Equal(Ram, OnServer(_ => Session("Itshipgear").Character.ShipRam));
@@ -185,13 +185,14 @@ public sealed class ShipEquipmentTests
     }
 
     [ClientInstallFact]
-    public async Task Rebuilding_a_ship_consumes_the_mast_and_helm_of_the_new_level()
+    public async Task Rebuilding_a_ship_takes_silver_timber_and_metal_but_no_mast_or_helm()
     {
         using GameClient captain = await JoinAsync("itrebuilder");
-        // Masts and helms are Ship Parts, not equipment; the rebuild to level 1 takes a Level 1 Mast and a Level 1 Helm.
+        // Soldier96 2026-12-18 SHIP-11: the level-1 rebuild asked for a Level 1 Mast and Helm. 0.70 asks for silver, timber and
+        // metal only (Almanac 1.09 ship_rebuild.csv; BBO Athens Shipyard Boss: 2 x metal, 2 x timber); masts and helms stay
+        // Ship Parts the shipyard sells.
         List<KeyValuePair<string, int>> parts = OnServer(_ => Session("Itrebuilder").RebuildParts(1).ToList());
-        Assert.Contains(new KeyValuePair<string, int>(LevelOneMast, 1), parts);
-        Assert.Contains(new KeyValuePair<string, int>(LevelOneHelm, 1), parts);
+        Assert.Empty(parts);
         Assert.Equal("Ship Part", OnServer(_ => ItemCatalog.Text(LevelOneMast, "GoodsType")));
 
         int before = OnServer(_ =>
@@ -206,19 +207,8 @@ public sealed class ShipEquipmentTests
         });
         Assert.Equal(0, before);
 
-        // Without the parts the rebuild is refused.
+        // timber, metal and silver are enough
         OnServer(_ => { Session("Itrebuilder").RebuildShip(1); return 0; });
-        await Pump(captain, 300);
-        Assert.Equal(0, OnServer(_ => Session("Itrebuilder").ActiveShipType.Tier));
-
-        OnServer(_ =>
-        {
-            ClientSession session = Session("Itrebuilder");
-            Assert.True(session.GiveItem(LevelOneMast, 1));
-            Assert.True(session.GiveItem(LevelOneHelm, 1));
-            session.RebuildShip(1);
-            return 0;
-        });
         Assert.Equal(1, OnServer(_ => Session("Itrebuilder").ActiveShipType.Tier));
         Assert.Equal(0, OnServer(_ => Owned(Session("Itrebuilder"), LevelOneMast)));
         Assert.Equal(0, OnServer(_ => Owned(Session("Itrebuilder"), LevelOneHelm)));

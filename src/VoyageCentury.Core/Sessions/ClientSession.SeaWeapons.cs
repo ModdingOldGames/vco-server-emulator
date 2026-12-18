@@ -197,7 +197,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Using a mine from the bag at sea lays it astern (sea battle waters only, one every MineLayInterval seconds).</summary>
-    private bool TryLayMine(int index, ItemStack item)
+    private bool TryLayMine(int index, ItemStack item, bool fromMineCell = false)
     {
         if (SeaWeapons.Mine(item.Name) is not { } mine) return false;
         if (!AtSea || OnOcean || Mover == null)
@@ -224,7 +224,8 @@ public sealed partial class ClientSession
         double heading = Mover.HeadingNow() * Math.PI / 1800.0;
         // astern: behind the ship along her heading
         float mx = x - (float)Math.Sin(heading) * MineSternDistance, mz = z - (float)Math.Cos(heading) * MineSternDistance;
-        TakeFromBag(index, 1, "(mine laid)");
+        if (fromMineCell) TakeFromMineCell();
+        else TakeFromBag(index, 1, "(mine laid)");
         RefreshLoad();
         SeaMine laid = Sea.LayMine(Scene, Copy, mx, mz, mine, MineDamage(mine), MineRadius(mine), this, null);
         SystemMessage(mine.Contact

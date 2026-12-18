@@ -192,6 +192,7 @@ public sealed partial class ClientSession
     /// <summary>Salvaged trade goods go to the hold (cost 0: no trade profit is booked on them).</summary>
     private bool AddSalvagedGoods(string name, int amount)
     {
+        if (HoldRefusal(name, amount, always: true) != null) return false;
         Dictionary<int, ItemStack> cargo = Cargo;
         int slot = cargo.FirstOrDefault(pair => pair.Value.Name == name).Key;
         if (slot != 0)

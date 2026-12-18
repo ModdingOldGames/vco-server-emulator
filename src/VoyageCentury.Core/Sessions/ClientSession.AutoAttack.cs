@@ -19,6 +19,38 @@ public sealed partial class ClientSession
 
     private ClientSession? _autoAttackPlayer;
 
+    /// <summary>How far this attack follows its target: Rule.Combat.ChaseLimit, or the distance at the click when that was
+    /// further (up to three times the limit), so a click on a target in sight walks up to it instead of saying "too far".</summary>
+    private float _chaseReach;
+
+    private string _lastPrompt = "";
+    private long _lastPromptAt;
+
+    /// <summary>
+    /// A refusal said once: the same text again within PromptRepeatMs is not repeated (Soldier96 2026-12-18 MSG-01 "The
+    /// target is too far away" and TOOL-01 "Equip your ..." filled the chat with 3-5 copies from repeated clicks) [server].
+    /// </summary>
+    private void PromptOnce(string text, SystemMessageKind kind = SystemMessageKind.System)
+    {
+        long now = Environment.TickCount64;
+        // server bots read the refusals to change plans: they hear every one
+        if (!IsBot && text == _lastPrompt && now - _lastPromptAt < PromptRepeatMs) return;
+        _lastPrompt = text;
+        _lastPromptAt = now;
+        SystemMessage(text, kind);
+    }
+
+    public const int PromptRepeatMs = 8000;
+
+    private float ChaseReachFrom(float tx, float tz)
+    {
+        float limit = Rule.Combat.ChaseLimit;
+        if (Mover == null) return limit;
+        (float x, float z) = Mover.Now();
+        float distance = MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z));
+        return Math.Max(limit, Math.Min(distance + 5f, 3f * limit));
+    }
+
     /// <summary>The monster (or player, by object id) the player is set on attacking (0 when idle).</summary>
     public int AutoAttackTarget => _autoAttack?.Id ?? _autoAttackPlayer?.ObjectId ?? 0;
 
@@ -45,6 +77,8 @@ public sealed partial class ClientSession
         _autoAttack = monster;
         _approachX = _approachZ = float.NaN;
         CombatTarget = monster.Id;
+        MonsterState at = Context.World.Monster(monster, Copy);
+        _chaseReach = ChaseReachFrom(at.X, at.Z);
         // 3DCO on the own player names the combat target: the beta's DLandRole shows it in the target panel and sends
         // 3DCS back when that object leaves the scene [RE].
         if (changed) SendSelection(monster.Id, HostileFunctions(true), "(combat target)");
@@ -65,6 +99,7 @@ public sealed partial class ClientSession
         _autoAttackPlayer = target;
         _approachX = _approachZ = float.NaN;
         CombatTarget = target.ObjectId;
+        if (target.Mover != null) { (float tx, float tz) = target.Mover.Now(); _chaseReach = ChaseReachFrom(tx, tz); }
         if (changed) SendSelection(target.ObjectId, SelectionFunctionsFor(target), "(combat target player)");
         TickAutoAttack();
     }
@@ -112,9 +147,9 @@ public sealed partial class ClientSession
         float reach = AttackReach;
         if (distance > reach)
         {
-            if (distance > Rule.Combat.ChaseLimit)
+            if (distance > Math.Max(Rule.Combat.ChaseLimit, _chaseReach))
             {
-                SystemMessage("The target is too far away.");
+                PromptOnce("The target is too far away.");
                 StopAutoAttack();
                 return;
             }
@@ -155,9 +190,9 @@ public sealed partial class ClientSession
         float reach = fight == "SKILL_SHOT" ? Pvp.ShootingReach + GunReachBonus : Pvp.MeleeReach;
         if (distance > reach)
         {
-            if (distance > Rule.Combat.ChaseLimit)
+            if (distance > Math.Max(Rule.Combat.ChaseLimit, _chaseReach))
             {
-                SystemMessage("The target is too far away.");
+                PromptOnce("The target is too far away.");
                 StopAutoAttack();
                 return;
             }

@@ -192,7 +192,7 @@ public sealed partial class ClientSession
         if (CannotGather(spot.Node) is { } why)
         {
             StopAutoGather();
-            SystemMessage(why, SystemMessageKind.Prompt);
+            PromptOnce(why, SystemMessageKind.Prompt);
             return true;
         }
         _autoGather = spot;

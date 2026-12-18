@@ -56,16 +56,16 @@ public sealed partial class ClientSession
             SystemMessage("Ship equipment can only be taken off in port.");
             return true;
         }
-        if (!HasRoomFor(net.Name))
+        if (FreeSlot(OwnSlots(ViewId.ShipEquip)!, ViewId.ShipEquipSlots) == 0 || HoldRefusal(net.Name, 1, always: true) != null)
         {
-            SystemMessage("Your bag is full.");
+            SystemMessage(HoldRefusal(net.Name, 1, always: true) ?? "The ship's Equip page is full.", SystemMessageKind.Prompt);
             return true;
         }
         Character.ShipNet = null;
         Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, NetSlot), "(net taken off)");
         ReturnNetToBag(net);
         RefreshLoad();
-        SystemMessage($"The {Context.Data.NameOf(net.Name)} was taken off your ship and put in your bag.");
+        SystemMessage($"The {Context.Data.NameOf(net.Name)} was taken off your ship and put on its Equip page.");
         Save();
         return true;
     }
@@ -73,6 +73,12 @@ public sealed partial class ClientSession
     /// <summary>The net itself back into the bag (its wear kept: nets are unrepairable, so a copy never joins a stack).</summary>
     private void ReturnNetToBag(ItemStack net)
     {
+        // onto the ship's Equip page (Soldier96 2026-12-18 SHIP-09), the bag only when that page is full
+        if (PlaceStack(ViewId.ShipEquip, net, "(net onto the ship's Equip page)"))
+        {
+            RefreshDurability(ViewId.ShipEquip, ShipEquipSlotOf(net));
+            return;
+        }
         Dictionary<int, ItemStack> bag = Bags[ViewId.BagEquip];
         int view = ViewId.BagEquip;
         int slot = FreeSlot(bag, ViewId.BagSlots);

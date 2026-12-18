@@ -44,18 +44,19 @@ public sealed partial class ClientSession
         Character.CannonNameRight = right == left ? "" : right;
     }
 
-    /// <summary>Where <paramref name="amount"/> cannons taken off would go: 1 the bag, 2 the ship's hold page, 0 nowhere.</summary>
+    /// <summary>Where <paramref name="amount"/> cannons taken off would go: 2 the ship's Equip page first (ship equipment stays
+    /// with the ship, Soldier96 2026-12-18 SHIP-09), 1 the bag when the ship cannot take them, 0 nowhere.</summary>
     private int CannonStowPlace(string name, int amount)
     {
         float weight = ItemCatalog.Weight(name) * amount;
-        float carried = Convert.ToSingle(Properties.GetValueOrDefault("Load", 0f));
-        float most = Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", 0f));
-        if (HasRoomFor(name, amount) && (most <= 0 || carried + weight <= most)) return 1;
         int page = ShipPageFor(name);
         Dictionary<int, ItemStack> slots = OwnSlots(page)!;
         bool room = slots.Values.Any(stack => stack.Name == name && stack.Pet == null && !Economy.ItemQuality.Distinct(stack))
             || FreeSlot(slots, Capacity(page)) != 0;
-        return room && ShipLoad + weight <= ShipLoadMax ? 2 : 0;
+        if (room && ShipLoad + weight <= ShipLoadMax) return 2;
+        float carried = Convert.ToSingle(Properties.GetValueOrDefault("Load", 0f));
+        float most = Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", 0f));
+        return HasRoomFor(name, amount) && (most <= 0 || carried + weight <= most) ? 1 : 0;
     }
 
     /// <summary>Puts cannons taken off into the bag or the hold; the place's name, or null when neither has room.</summary>
@@ -68,7 +69,8 @@ public sealed partial class ClientSession
                 return "your bag";
             case 2:
                 PlaceStack(ShipPageFor(name), new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = amount }, note);
-                return "your ship's hold";
+                RefreshLoad();
+                return "your ship's Equip page";
             default:
                 return null;
         }
