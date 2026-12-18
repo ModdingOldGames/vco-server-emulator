@@ -11,9 +11,14 @@ namespace VoyageCentury.Core.Sessions;
 /// <item>Auto fire: the 0.70 Command window's "AutoCannon" (fun.ini fun21, two states: interface\function\AutoCannon.tga /
 /// AutoCannonClose.tga, Suspend AutoCannon / AutoCannonClose, "Open / Close automatically fire") [client]. While it is on,
 /// each battery fires on its own whenever it is loaded and an enemy ship is in its arc and range: the port guns at one ship,
-/// the starboard guns at another. Enemies are the ship the captain attacked, ships that have him as their target, and his
-/// encounter's pirates; a peaceful ship is never fired on by itself [server: how the 0.70 server picked targets is not in the
-/// client files]. It no longer needs a selection first. The client's own auto fire (the auto battle script's
+/// the starboard guns at another. Enemies are every hostile ship in the scene, whether it has noticed the captain or not:
+/// pirates (battlefield, instance and offshore ones), sea monsters, siege defences he may attack, his own (or his team's)
+/// encounter ships, hostile traffic and, for a wanted pirate, the navy. Peaceful traffic, drifters, salvage crates and other
+/// captains' encounters are never fired on by itself [server: how the 0.70 server picked targets is not in the client
+/// files; BBO picks the best enemy per broadside]. No selection is needed, ever: a manual target (attacked or selected) is
+/// only preferred, then ships hunting the captain, then the nearest. Until 2026-12-18 only ships already hunting him (or
+/// the one he had clicked) counted, so a battlefield's pirates that had not noticed him yet (aggro radius below gun range,
+/// a protected or wanted captain) were never fired on until he targeted one by hand. The client's own auto fire (the auto battle script's
 /// WorldController.SetAutoFire) is unchanged: both end in the same per-side reload clock, so a battery never fires twice.</item>
 /// <item>Auto pick-up: the 0.70 Command window's "Pick Up" (fun18, interface\function\collect.tga, Other_00000957, "retrieves
 /// the lost Characters or the Articles surrounding the Ships") [client], made a toggle: while on, the ship sails to the
@@ -64,13 +69,40 @@ public sealed partial class ClientSession
     public void SendSeaToggles()
         => Send(ChatPackets.Script(0, $"SeaToggles {(_autoBattery ? 1 : 0)} {(_autoPickUp ? 1 : 0)}"), "(sea toggles)");
 
-    /// <summary>An enemy for the auto fire: the attacked ship, a ship hunting this captain, or one of his encounter's ships.</summary>
-    private bool IsAutoFireEnemy(SeaNpcState ship)
+    /// <summary>0x0f SceneLoaded: the toggles' state again after every scene change (battlefield, offshore battle, sea
+    /// instance, a new login), so the bar icon never shows "on" for a toggle the server holds off, or the other way round.</summary>
+    public void ResendSeaToggles()
     {
-        if (ship.Dead || ship.Gone || SeaWorld.IsDrifter(ship.Definition)) return false;
-        if (ship.Definition.Id != _seaAutoFire && ship.Target != this && !Sea.EncounterShipsOf(this).Contains(ship)) return false;
-        return SiegeDirectory.Of(Context).MayAttack(this, ship, out _);
+        if (AtSea || _autoBattery || _autoPickUp) SendSeaToggles();
     }
+
+    /// <summary>An enemy for the auto fire: any hostile ship in the scene, engaged or not (see the type summary). A manual
+    /// target is never required.</summary>
+    public bool IsAutoFireEnemy(SeaNpcState ship)
+    {
+        SeaNpcDefinition definition = ship.Definition;
+        if (ship.Dead || ship.Gone || SeaWorld.IsDrifter(definition)) return false;
+        if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out _)) return false;
+        // already fighting this captain: the ship he attacked, a ship hunting him
+        if (definition.Id == _seaAutoFire || ship.Target == this) return true;
+        // an encounter copy is its quarry's fight: his own, the captain he escorts, or his team's
+        if (ship.Owner is { } owner)
+            return owner == this || (Team != null && owner.Team == Team);
+        // traffic only when it would come for him (patrols, frigates, armed merchants against notorious captains)
+        if (SeaWorld.IsTraffic(definition)) return SeaWorld.TrafficHostileTo(definition, this);
+        // the navy hunts wanted pirates only, and only they fire on it by themselves
+        if (definition.Navy) return IsPirate;
+        // pirates, battlefield and instance ships, sea monsters, siege defences (MayAttack above)
+        return true;
+    }
+
+    /// <summary>Firing order of the auto fire's enemies: the ship under fire, the selected ship, ships hunting the captain,
+    /// then the rest; nearest first within each.</summary>
+    private int AutoFirePreference(SeaNpcState ship)
+        => ship.Definition.Id == _seaAutoFire ? 0
+            : ship.Definition.Id == _selectionSent || ship.Definition.Id == SeaTarget ? 1
+            : ship.Target == this || ship.Owner != null ? 2
+            : 3;
 
     /// <summary>Each loaded battery fires at an enemy in its own arc (the main target first, then the nearest).</summary>
     public void TickAutoBatteries()
@@ -91,7 +123,7 @@ public sealed partial class ClientSession
         float range = CannonRange(cannon);
         long now = SeaWorld.Now;
         List<SeaNpcState> enemies = Sea.InScene(Scene, Copy).Where(IsAutoFireEnemy)
-            .OrderBy(ship => ship.Definition.Id == _seaAutoFire ? 0 : 1)
+            .OrderBy(AutoFirePreference)
             .ThenBy(ship => SeaDistance(x, z, ship.Position.X, ship.Position.Z)).ToList();
         if (enemies.Count == 0) return;
         for (int side = 0; side < 2; side++)

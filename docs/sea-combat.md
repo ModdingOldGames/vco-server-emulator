@@ -284,8 +284,14 @@ from the user's client at runtime; no BBO asset is used.
   `AutoCannonClose.tga` (on), tooltips Suspend `AutoCannon` / `AutoCannonClose`. "AutoCannon 1|0" (or bare "AutoCannon",
   which flips it) switches it; no selection is needed any more. While on, every combat tick each battery fires by itself when
   it is reloaded and an enemy ship is inside that side's arc and range with clear water between: the port guns may fire at one
-  ship and the starboard guns at another. Enemies are the ship the captain attacked, ships hunting him, and his encounter's
-  ships; peaceful traffic and drifters are never chosen. The selected target, if any, is fired on first. Ashore the toggle
+  ship and the starboard guns at another. Enemies are every hostile ship in the scene, whether or not it has noticed the
+  captain: pirates (battlefield, instance, offshore), sea monsters, siege defences he may attack, his own or his team's
+  encounter ships, hostile traffic and, for a wanted pirate, the navy. Peaceful traffic, drifters, salvage crates and other
+  captains' encounters are never chosen. No manual target is ever needed: the ship under fire and the selected ship are
+  preferred, then ships hunting him, then the nearest, each battery choosing among the ships in its own arc; when one sinks
+  the battery takes the next by itself. (Until 2026-12-18 only ships already hunting him counted, so in a battlefield
+  nothing fired until the player targeted a ship by hand: pirates whose aggro radius is below gun range, or that spare a
+  protected or wanted captain, never "noticed" him.) Ashore the toggle
   switches itself off. The auto battle script's client auto fire (`WorldController.SetAutoFire`) still works as before and
   goes through the same per-side reload clock, so a battery never fires twice; turning the toggle off stops both.
   [server: how the 0.70 server chose targets is not in the client files]
@@ -295,7 +301,8 @@ from the user's client at runtime; no BBO asset is used.
   every crate within reach. 0.70 has one icon only, so the "on" state is drawn tinted green. Sunk enemy ships still put their
   spoils straight into the bag / hold (nothing floats), and the land "Auto loot" option is not touched.
 - The server tells the client the state with the script `SeaToggles <autofire> <pickup>` (0/1) for the bar and Command window
-  icons.
+  icons, on every change and again after every scene load (0x0f SceneLoaded at sea), so the icons stay in step with the
+  server across battlefields, offshore battles, instances and logins.
 - **Default placement:** both go on the sea shortcut bar once per character (`CharacterRecord.SeaTogglesOnBar`): F11 / F12 of
   page 1, or the first free cell. A player who removes them keeps them removed. Since the land/sea bar split they are two of
   the sea bar's defaults (with the sea attack on F1): `ClientSession.Hotbar`, docs/protocol.md "Shortcut bar".

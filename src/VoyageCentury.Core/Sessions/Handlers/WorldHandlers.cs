@@ -47,6 +47,8 @@ public sealed class SceneLoadedHandler : IMessageHandler
         session.ResendRecipes();
         // the Leave button again once the scene is up: a CanLeaveGroup sent while the client was still loading was lost
         session.ResendLeaveGroup();
+        // the auto fire / auto pick-up icons follow the server's state into the new scene
+        session.ResendSeaToggles();
         SeaWorld.Of(session.Context).OnSceneLoaded(session);
     }
 }
