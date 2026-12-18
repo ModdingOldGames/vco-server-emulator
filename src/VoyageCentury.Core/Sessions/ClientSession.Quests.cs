@@ -84,6 +84,7 @@ public sealed partial class ClientSession
             pair.Quest.Id, pair.Quest.RecordType, 0, 0, pair.Quest.Count, pair.Progress.Count, 0, RecordTarget(pair.Quest),
         }), clear);
         SendTable(ProgressTables.TaskCompleted, Character.CompletedQuests.Select(progress => new object[] { progress.Id, progress.Date }), clear);
+        SendQuestMarks();
     }
 
     /// <summary>Quests the NPC can give this player now.</summary>
@@ -306,6 +307,7 @@ public sealed partial class ClientSession
             ReportProgress(row, standing);
             if (reached) SystemMessage($"{QuestTitle(quest)}: done. Return for your reward.", SystemMessageKind.Prompt);
         }
+        RefreshQuestMarks();
     }
 
     /// <summary>Open Bring steps whose article drops from this monster (its scene among the drop's scenes, or any land monster).</summary>
@@ -503,7 +505,10 @@ public sealed partial class ClientSession
     /// <summary>The 0.70 "profession level": the vocation level (ClientSession.Vocation.cs; docs/systems-070.md).</summary>
     public int ProfessionLevel => VocationLevel;
 
-    /// <summary>Not taken, not done (unless repeatable), prerequisites done, skill minimums met.</summary>
+    /// <summary>
+    /// Not taken, not done (unless repeatable), its place in the chain reached (QuestBook.StepReached), level and skill
+    /// minimums met. The one rule for what an NPC offers (OfferedBy) and for the quest marks (ClientSession.QuestMarks).
+    /// </summary>
     public bool QuestAvailable(QuestDefinition quest)
     {
         if (!QuestOpen(quest) || QuestBook.IsHidden(quest.Id)) return false;
@@ -514,8 +519,7 @@ public sealed partial class ClientSession
         if (quest.Event.Length > 0 && !EventActive(quest.Event)) return false;
         if (quest.MinLevel > 0 && ProfessionLevel < quest.MinLevel) return false;
         if (quest.MaxLevel > 0 && ProfessionLevel > quest.MaxLevel) return false;
-        if (quest.Prerequisites.Any(id => !QuestCompleted(id) && !(id == 93208 && QuestCompleted(93605)))) return false;
-        if (quest.PrerequisiteAny.Count > 0 && !quest.PrerequisiteAny.Any(QuestCompleted)) return false;
+        if (!QuestBook.StepReached(quest, QuestCompleted)) return false;
         foreach ((string key, int level) in quest.MinSkills)
         {
             int have = key.StartsWith("US_", StringComparison.Ordinal) ? Math.Max(1, UniqueSkillLevel(key)) : SkillLevel(key);

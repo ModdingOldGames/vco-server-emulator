@@ -149,6 +149,44 @@ public sealed class QuestBook
         Quests = quests;
         _byId = quests.ToDictionary(quest => quest.Id);
         ByGiver = quests.Where(quest => quest.Giver != 0).ToLookup(quest => quest.Giver);
+        Predecessors = ChainPredecessors(quests, _byId);
+    }
+
+    /// <summary>
+    /// The steps a quest follows in its chain: the quests whose Next it is (CompleteQuest starts Next on completion), for a
+    /// quest without prerequisites of its own. A loop back to an earlier step (a repeatable round) is not a predecessor.
+    /// </summary>
+    public ILookup<int, int> Predecessors { get; }
+
+    private static ILookup<int, int> ChainPredecessors(List<QuestDefinition> quests, Dictionary<int, QuestDefinition> byId)
+    {
+        var links = new List<(int Step, int Before)>();
+        foreach (QuestDefinition quest in quests)
+        {
+            if (quest.Next == 0 || quest.Next == quest.Id || !byId.TryGetValue(quest.Next, out QuestDefinition? next)) continue;
+            if (next.Prerequisites.Count > 0 || next.PrerequisiteAny.Count > 0) continue;
+            // the chain from the follow-up must not lead back to this quest
+            bool loop = false;
+            var seen = new HashSet<int>();
+            for (QuestDefinition? step = next; step != null && step.Next != 0 && seen.Add(step.Id); step = byId.GetValueOrDefault(step.Next))
+                if (step.Next == quest.Id) { loop = true; break; }
+            if (!loop) links.Add((next.Id, quest.Id));
+        }
+        return links.ToLookup(link => link.Step, link => link.Before);
+    }
+
+    /// <summary>
+    /// Where the character stands in the quest's chain allows it: its prerequisites done (all of them, and one of the
+    /// alternatives), and a chain follow-up only after the step before it (one of them, when several lead to it). The one
+    /// position rule for the dialogue offer, the quest marks and the population bots (ClientSession.QuestAvailable,
+    /// ActivitySimulator.Eligible).
+    /// </summary>
+    public bool StepReached(QuestDefinition quest, Func<int, bool> done)
+    {
+        // 93208 (the alliance's first expedition) also counts as done once its 0.70 alias 93605 is
+        if (quest.Prerequisites.Any(id => !done(id) && !(id == 93208 && done(93605)))) return false;
+        if (quest.PrerequisiteAny.Count > 0 && !quest.PrerequisiteAny.Any(done)) return false;
+        return !Predecessors.Contains(quest.Id) || Predecessors[quest.Id].Any(done);
     }
 
     public IReadOnlyList<QuestDefinition> Quests { get; }

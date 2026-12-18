@@ -102,8 +102,8 @@ public sealed class FindNpcTests
         // suburbs and interiors belong to the group (the 1.21 set has no NPCs in the Athens suburb)
         if (Atlas.Npcs.Any(n => n.Scene == 1024999)) Assert.Contains(list, n => n.Scene == 1024999);
         Assert.Contains(list, n => Atlas.KindOf(n.Scene) == SceneKind.Interior);
-        // a new character sees available quests marked
-        Assert.Contains(list, n => n.QuestAvailable);
+        // without the server's quest marks nothing is marked (QuestMarkerTests: the marks come from the server)
+        Assert.DoesNotContain(list, n => n.QuestAvailable);
     }
 
     [ClientInstallFact]

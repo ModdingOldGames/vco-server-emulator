@@ -311,6 +311,8 @@ public sealed partial class ClientSession
         }
         // the land and sea bars swap as the player sails off or comes ashore (CharacterRecord.SeaShortcuts)
         else if (AtSea != _seaShortcutsShown) SendShortcuts();
+        // event windows open and repeat timers run out between scenes: the quest marks follow (ClientSession.QuestMarks)
+        if (_inventorySent) SendQuestMarks();
 
         Context.World.Add(this);
         foreach (ClientSession other in Others())
