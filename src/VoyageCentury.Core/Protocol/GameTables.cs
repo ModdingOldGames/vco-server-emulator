@@ -35,5 +35,13 @@ public static class GameTables
         new("Id", PropertyType.String),
     ]);
 
-    public static readonly TableDefinition[] All = [Skill, Shortcut, Friends, Blacklist, TitleList, Team];
+    /// <summary>Amity with each nation (Society tab "Amity with other countries", 0.70 list textgridRoleCity); Value is
+    /// text because amity can be negative.</summary>
+    public static readonly TableDefinition CountryAmity = new(33, "CountryAmity",
+    [
+        new("Name", PropertyType.String),
+        new("Value", PropertyType.String),
+    ]);
+
+    public static readonly TableDefinition[] All = [Skill, Shortcut, Friends, Blacklist, TitleList, Team, CountryAmity];
 }

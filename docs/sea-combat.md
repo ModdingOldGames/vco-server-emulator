@@ -468,10 +468,9 @@ Not modelled:
 * the figurehead salvage of a sinking;
 * the boarding-only drawing rule;
 * the Tortuga amity brackets as a rule on which tiers a pirate may raid (they are listed here only);
-* amity values at character creation (Ottoman 30 and so on).
 
-Amity is kept per nation in `CharacterRecord.NationAmity`; the single `Amity` used for nobility and trade discounts is not
-changed by the traffic. `Amity` (text command) and `/amity` list it.
+Amity is kept per nation in `CharacterRecord.NationAmity`, which titles, trade discounts and quests use too
+(docs/titles-reputation.md); a new captain starts with Ottoman 30, Greece/Spain/Tunisia/Merchant Alliance 20, Crete pirates -100. `Amity` (text command) and `/amity` list it.
 
 ### Implementation
 

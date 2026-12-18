@@ -233,10 +233,11 @@ public sealed partial class ClientSession
     /// <summary>The port market of the current scene (null outside the generated market).</summary>
     public MarketPort? CurrentMarket => Gameplay.PortOf(Scene);
 
+    /// <summary>Price advantage from amity with the nation of this port (docs/titles-reputation.md).</summary>
     private int AmityPercent()
     {
         MarketRules rules = Gameplay.Market;
-        return Math.Min(rules.AmityMaxPercent, Math.Max(0, Character.Amity) / 10 * rules.AmityPercentPer10);
+        return Math.Min(rules.AmityMaxPercent, Math.Max(0, NationAmity(NationOfScene(Scene))) / 10 * rules.AmityPercentPer10);
     }
 
     /// <summary>What the local trader asks for a trade good: the local price, moved by recent purchases and amity.</summary>

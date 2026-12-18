@@ -510,7 +510,11 @@ public sealed partial class ActivitySimulator
         if (quest.Experience > 0 && quest.Skill.Length > 0) _progress.GainQuestExperience(record, quest.Skill, quest.Experience);
         foreach ((string skill, int amount) in quest.SkillRewards) _progress.GainQuestExperience(record, skill, amount);
         record.Reputation += quest.Reputation;
-        record.Amity += quest.Amity;
+        // amity by nation, as a player's (ClientSession.QuestAmity)
+        Nations.EnsureStart(record, Data.Rules.Nobility);
+        string giverNation = Data.Npcs.TryGetValue(quest.Giver, out NpcDefinition? giver) ? NationOf(giver.Scene) : "";
+        foreach ((string nation, int amount) in QuestAmityTable.For(_context.Settings).Credits(quest, giverNation.Length > 0 ? giverNation : Data.Rules.Nobility.HomeNation))
+            Nations.Add(record, nation, amount);
         var chooser = new QuestRewards.Chooser(CharacterSex.IsFemale(record), Data.Research070.Profession(record.WorkRoute)?.Name ?? "", "",
             skill => _progress.SkillLevel(record, skill), Data.NameOf);
         foreach (QuestItem item in QuestRewards.Granted(quest, chooser)) _progress.AddItem(record, item.Name, Math.Max(1, item.Amount));
@@ -999,7 +1003,9 @@ public sealed partial class ActivitySimulator
         if (profit > 0) _progress.GainExperience(record, "SKILL_SPEECHCRAFT", profit * Skills.EloquenceExperiencePerProfit);
         bot.TradeProfit += profit;
         bot.SilverEarned += Math.Max(0, profit);
-        record.Amity += 1;
+        // a sale earns amity with the port's nation [server, as before but per nation]
+        Nations.EnsureStart(record, Data.Rules.Nobility);
+        Nations.Add(record, NationOf(to.Scene), 1);
         record.LastPort = to.Scene;
         bot.Note($"sells {a.Amount} {Data.NameOf(a.Target)} in {to.Market.Place}: profit {profit}", at);
     }
@@ -1794,8 +1800,24 @@ public sealed partial class ActivitySimulator
         if (NextArmour(bot, record, 2) != null || NextArmour(bot, record, 3) != null) return true;
         if (Promotable(record) != null) return true;
         NobilityRules nobility = Data.Rules.Nobility;
-        if (record.Reputation >= nobility.Reputation(record.Rank + 1) && record.Money >= nobility.Fee(record.Rank + 1) * 1.5) return true;
+        if (record.Rank < nobility.MaxRank && record.Reputation >= nobility.Reputation(record.Rank + 1) && record.Money >= nobility.Fee(record.Rank + 1) * 1.5
+            && CourtFor(record) != null) return true;
         return _settings.Guilds && !Quiet && record.Guild.Length == 0 && _progress.TotalLevel(record) >= 25;
+    }
+
+    /// <summary>The nation of a scene (ClientSession.NationOfScene).</summary>
+    private string NationOf(int scene) => Nations.OfScene(_world.Gameplay, _traffic ??= SeaContent.Load(_context.Settings).Traffic, Data.Rules.Nobility, scene);
+
+    private SeaTrafficRules? _traffic;
+
+    /// <summary>A court that would grant this record its next title on amity: the one whose nation it likes most.</summary>
+    private NobleCourt? CourtFor(CharacterRecord record)
+    {
+        NobilityRules nobility = Data.Rules.Nobility;
+        Nations.EnsureStart(record, nobility);
+        int need = nobility.RequireAmity ? nobility.Amity(record.Rank + 1) : int.MinValue;
+        return Data.Courts.Values.Where(court => Nations.Of(record, court.Nation) >= need)
+            .OrderByDescending(court => Nations.Of(record, court.Nation)).ThenBy(court => court.Nation == nobility.HomeNation ? 0 : 1).FirstOrDefault();
     }
 
     private string? Promotable(CharacterRecord record)
@@ -1856,12 +1878,15 @@ public sealed partial class ActivitySimulator
             if (NextArmour(bot, record, gearClass, random) is { } armour) BuyAndWear(bot, record, armour, at);
         NobilityRules nobility = Data.Rules.Nobility;
         int next = record.Rank + 1;
-        if (next <= nobility.Titles.Count && record.Reputation >= nobility.Reputation(next) && record.Money >= nobility.Fee(next) * 1.5
-            && (!nobility.RequireAmity || record.Amity >= nobility.Amity(next)))
+        if (next <= nobility.MaxRank && record.Reputation >= nobility.Reputation(next) && record.Money >= nobility.Fee(next) * 1.5
+            && CourtFor(record) is { } court)
         {
+            // at a ruler whose nation likes the bot enough, as a player applies (ClientSession.ApplyForNobility)
+            string title = nobility.Title(next, nobility.Ladder(court.Nation));
             _progress.AddMoney(record, -nobility.Fee(next));
             record.Rank = next;
-            bot.Note($"became a {nobility.Title(next)}", at);
+            if (!record.Titles.Contains(title)) record.Titles.Add(title);
+            bot.Note($"became a {title} at the court of {court.Name} in {court.City}", at);
         }
         // 0.70 development route (SelectWork): chosen once the character has found its feet, by persona [server choice].
         if (record.WorkRoute == 0 && _progress.TotalLevel(record) >= 30 && _v070)

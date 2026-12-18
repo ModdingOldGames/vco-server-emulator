@@ -60,13 +60,17 @@ Numbers that no source gives are marked **estimate**.
 
 Quest rewards (task.ini reputation, ClientSession.Quests), discovery and treasure appraisal (ClientSession.Discovery),
 event turn-ins (ClientSession.Events) and PvP kills (3 % of the victim's reputation is destroyed, 5 % of the rest goes to
-the killer). Death costs Rule.Character.DeathReputationLossPercent. Amity comes from quest rewards.
+the killer). Death costs Rule.Character.DeathReputationLossPercent. Amity is kept per nation (docs/titles-reputation.md):
+quest rewards credit the nation they name, sea traffic and murders lower the victim's nation, trade discounts use the
+port's nation.
 
 ### Titles
 
 - Ranks 1-12 need 50 x R^4 reputation, 4 + 8R amity and a fee of 200 x R^4 silver (rules.json Nobility, the research
   table sec3_nobility_ranks).
-- The city official grants the title of the city's faction: European, Japanese, Chinese, Korean or Pirate (FactionGroups).
+- The nation's ruler grants the title of the nation's ladder: European, Japanese, Chinese, Korean or Pirate
+  (rules.json Nobility.Courts / NationLadders), checked against the amity with that nation. City Officials only name the
+  ruler.
 - The title goes to Character.Titles and is picked in the Society tab of the character window (TitleList table).
 
 | # | Finding | Fix |
@@ -74,18 +78,22 @@ the killer). Death costs Rule.Character.DeathReputationLossPercent. Amity comes 
 | B1 | The Japanese and Korean title ladders did not match the 0.70 namelist. | rules.json FactionTitles: Japanese Samurai ... Shogun, Tenno; Korean "Grand Guards" and "Bu Jiang". |
 | B2 | The official's texts were made up. | 0.70 NpcMenuStr: NpcTxt137 (no higher title), NpcTxt139 (not enough money), NpcTxt138 ("Congratulations on your new Title! You can select your new title from the Society tab on your character screen.", sent as an upgrade message). |
 
+| B3 | Amity was one number; the title check, trade discount and quests used it. | Amity per nation (CharacterRecord.NationAmity, Data.Nations); starting amity at creation (Ottoman 30, Greece/Spain/Tunisia/Merchant Alliance 20, Crete pirates -100); old records migrated once (AmityVersion), old value kept. |
+| B4 | Titles came from a generated Official in about 40 cities. | The 0.70 menus put the title option (-45081) on ten rulers; the Almanac rulers at their 0.70 pins fill the other nations (22 courts). Officials point to the court. |
+| B5 | The Society tab's "Amity with other countries" list was empty. | CountryAmity table (id 33) fills the 0.70 textgridRoleCity list. |
+
 ### Not fixed (open)
 
-- **Amity is one number**, but 0.70 keeps amity per country. The title check uses the global value.
-- **Official NPCs**: 0.70 grants titles at six palace / court NPCs (ebooktask.ini); OpenVCO's generated Official stands
-  in about 40 cities.
 - **Title rewards**: no 0.70 source names a salary, item or access reward for a rank. The title is cosmetic plus the
   reputation itself (**no reward implemented, none found**).
-- **Rank display**: the Society tab shows the rank number; the title name comes from the TitleList.
+- **Nationality**, the pirate ladder's start at -100, amity gates on quests, prison demotion and buying amity: see
+  docs/titles-reputation.md "Open questions".
 
 ## Tests
 
 tests/OpenVCO.Integration.Tests/ShipsReputationTests.cs covers the rebuild attribute per class, the 0.70 shipyard rules
-and title names, the beginner-only shipyard, docked ships staying in their port, and the official's 0.70 messages.
+and title names, the beginner-only shipyard, docked ships staying in their port, and the King of Athens's 0.70 messages with the Greece amity check.
+TitlesReputationTests covers the courts at their pins, the ladders (12 ranks, no 13), quest amity by nation, a court
+checking its own nation's amity and granting its ladder, the Official's directions, and the migration.
 ShipEquipmentTests (rebuild parts), Research2007Tests.Nobility_ranks and
 OriginalClientAuditTests.Shipyard_buy_window_backs_all_four_tabs still pass.

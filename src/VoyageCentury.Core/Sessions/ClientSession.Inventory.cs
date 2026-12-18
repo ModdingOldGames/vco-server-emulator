@@ -876,6 +876,7 @@ public sealed partial class ClientSession
             (GameTables.Friends, FriendRows()),
             (GameTables.Blacklist, Character.Blacklist.Select(name => new object[] { name })),
             (GameTables.TitleList, Character.Titles.Select(title => new object[] { title })),
+            (GameTables.CountryAmity, CountryAmityRows()),
         })
         {
             if (clear) Send(TablePackets.Clear(table), $"(clear {table.Name})");
