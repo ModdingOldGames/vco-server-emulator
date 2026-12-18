@@ -105,3 +105,22 @@ item,EspRes000453,Attractive Finger Ring,HP,AddMaxHP,600,600,replace,VCO Almanac
 item,EspRes000453,Attractive Finger Ring,SP,AddMaxSP,100,100,replace,VCO Almanac 1.09 (2008) Schmuck.data #181 'Attractive Finger Ring',already the Almanac's
 item,EspRes000453,Attractive Finger Ring,durability,DFGMax,5000,5000,replace,VCO Almanac 1.09 (2008) Schmuck.data #181 'Attractive Finger Ring',already the Almanac's
 quest,84001,Guard the Port,silver,Gold,800000,800000,replace,VCO Almanac 1.09 (2008) Handwerksquests.data #115 'Guard the Port' (Accra),already the Almanac's
+drop,Barbarian,,drop,,0,tier10,kept,"VCO Almanac 1.09 (2008) Gegner.data #7 'Barbarian' (normal, Taiwan)",the Almanac lists no article: the guess goes
+drop,Helmeted Barbarian,,drop,,0,tier10,kept,"VCO Almanac 1.09 (2008) Gegner.data #8 'Helmet Barbarian' (normal, Taiwan)",the Almanac lists no article: the guess goes
+drop,Black-faced Barbarian,,drop,,0,tier10,kept,"VCO Almanac 1.09 (2008) Gegner.data #9 'Black Face Barbarian' (normal, Taiwan)",the Almanac lists no article: the guess goes
+drop,Phantom Lord,High-Level Flintlock Gun,drop,IDName00003567,20,,added,"VCO Almanac 1.09 (2008) Gegner.data #31 'Phantom Lord' (boss, Bombay)",already added (name)
+drop,Yellow Stone Golem,Giant Fragments,auth object,IDName00001017,60,,added,"VCO Almanac 1.09 (2008) Gegner.data #33 'Yellow Stone Golem' (normal, Santa Maria)",already added (name)
+drop,Gorilla,King Kong Ear,auth object,IDName00001027,60,,added,"VCO Almanac 1.09 (2008) Gegner.data #41 'Gorilla' (normal, Luanda Congo Jungle)",already added (name)
+drop,Animated Golden Buddha,High-Level Female Warrior Lord Armor,drop,IDName00000742,10,,added,"VCO Almanac 1.09 (2008) Gegner.data #66 'Animated Golden Buddha' (ultra boss, Semarang)",already added (name)
+drop,Animated Buddha Guard,Stone Bell,auth object,IDName00001042,60,,added,"VCO Almanac 1.09 (2008) Gegner.data #73 'Animated Buddhism Guard' (boss, Semarang)",already added (name)
+drop,Caveman Chieftain,High-Level Male Paladin Armor,drop,IDName00000729,10,,added,"VCO Almanac 1.09 (2008) Gegner.data #83 'Caveman chieftain' (ultra boss, Madagascar Caves)",already added (name)
+drop,Viking Swordsman,Adream Flask,drop,propDJ3148,30,tier10,added,"VCO Almanac 1.09 (2008) Gegner.data #87 'Viking Swordsman' (normal, Stockholm, Reykjavik, London, Oslo)",already added (name)
+drop,Viking Gunner,Adream Flask,drop,propDJ3148,30,tier10,added,"VCO Almanac 1.09 (2008) Gegner.data #88 'Viking Gunner' (normal, Stockholm, Reykjavik, London, Oslo)",already added (name)
+drop,Viking Axeman,Adream Flask,drop,propDJ3148,30,tier10,added,"VCO Almanac 1.09 (2008) Gegner.data #89 'Viking Axeman' (normal, Stockholm, Reykjavik, London, Oslo)",already added (name)
+drop,Giant Lord,Giant Fragments,auth object,IDName00001017,60,,added,"VCO Almanac 1.09 (2008) Gegner.data #99 'Giant Lord' (normal, Santa Maria)",already added (name)
+drop,Skeleton Swordsman,Dry Skeleton Head,auth object,IDName00001004,60,,added,"VCO Almanac 1.09 (2008) Gegner.data #102 'Skeleton Swordsman' (normal, Crete Labyrinth)",already added (name)
+drop,Black Fox Spirit,Block Fox Spirit Hide,auth object,IDName00001048,30,,added,"VCO Almanac 1.09 (2008) Gegner.data #108 'Black Fox Spirit' (normal, Zhigu)",already added (name)
+drop,Green Stone Golem,Giant Fragments,auth object,IDName00001017,60,,added,"VCO Almanac 1.09 (2008) Gegner.data #118 'Green Stone Golem' (normal, Santa Maria)",already added (name)
+seadrop,lured-emanuel-wynne,Musket,drop,IDName00003562,25,,added,VCO Almanac 1.09 (2008) Piratenbosse.data #2 'Emanuel Wynne',data/game/seacombat.json carries it
+seadrop,lured-ali-rajah,Sabre,drop,IDName00000406,25,,added,VCO Almanac 1.09 (2008) Piratenbosse.data #5 'Ali Rajah',data/game/seacombat.json carries it
+seadrop,lured-klaus-stortebeker,Sabre,drop,IDName00000406,25,,added,VCO Almanac 1.09 (2008) Piratenbosse.data #6 'Klaus Störtebeker',data/game/seacombat.json carries it

@@ -12,7 +12,9 @@ namespace OpenVCO.ContentGen;
 /// <item>Only where ours was an estimate, a fit, a guess or BBO-derived (0.70 client data and other period sources are kept;
 /// their disagreements are documented as conflicts), or where the Almanac's period value is the slower one (AGENTS.md).</item>
 /// <item>Targets: discovery (world-map spot), monster (kill EXP), item (stats, durability, price via ItemPropsResearch),
-/// quest (silver, reputation). Sea-boss respawns (hand-made seacombat.json) are edited in that file, not here.</item>
+/// quest (silver, reputation), drop (a land monster's loot table: an article the Almanac lists that ours lacks, at an
+/// [estimate] rate; or the Almanac's list replacing a keyword-guess model/tier table). Sea-boss respawns and loot
+/// (hand-made seacombat.json) are edited in that file, not here.</item>
 /// </list>
 /// Every value cites "VCO Almanac 1.09 (2008) &lt;file&gt; #&lt;row&gt;" and [medium], so the handbook shows a guide marker.
 /// </summary>
@@ -40,13 +42,72 @@ public sealed partial class Generator
                 "monster" => AlmanacMonster(key, field, value, cite, was),
                 "item" => AlmanacItem(key, field, value, cite, was),
                 "quest" => AlmanacQuest(key, field, value, cite, was),
+                "drop" => AlmanacDrop(key, field, value, old, cite, row["decision"]),
                 "seaspawn" => true, // data/game/seacombat.json (hand-made) carries these
+                "seadrop" => true, // so do the sea bosses' loot tables
                 _ => false,
             };
             string bucket = $"{target} {(done ? "applied" : "not found")}";
             counts[bucket] = counts.GetValueOrDefault(bucket) + 1;
         }
+        NoteAlmanacDrops();
         _notes.Add("Almanac 1.09: " + string.Join(", ", counts.Select(p => $"{p.Value} {p.Key}")));
+    }
+
+    /// <summary>What the drop rows did per monster: the Almanac row, the articles added and the guess table replaced.</summary>
+    private readonly Dictionary<string, (string Cite, List<string> Added, string? Replaced)> _almanacDrops = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A drop row (tools/research/almanac_109_crossref.py, crossref_drops.csv): <paramref name="item"/> goes into the loot
+    /// table of the monster named <paramref name="name"/> at <paramref name="value"/> percent. A table only this monster uses
+    /// takes it in place; a shared one is copied to "almanac:&lt;name&gt;" first. With <paramref name="guess"/> (the model or
+    /// tier table the monster fell back to, a keyword guess [low]) the Almanac's list replaces it: a new table holding only
+    /// the listed articles ("kept" rows carry the guess's chance; an empty item = the Almanac lists coins and map pieces only).
+    /// A monster that only hand-made data places (the Athens Depressed Poet) has its "research:&lt;name&gt;" table changed in place.
+    /// </summary>
+    private bool AlmanacDrop(string name, string item, string value, string guess, string cite, string decision)
+    {
+        // the crossref only writes articles the generated item data holds; a crafted product (High-Level Flintlock Gun) gets
+        // its data after this pass (RetryCraftRecipes), so a namelist article is enough here (Almanac109Tests checks the result)
+        if (item.Length > 0 && !KnownItem(item) && !_itemProps.ContainsKey(item) && !_researchProps.ContainsKey(item) && _client.Name(item) == null) return false;
+        List<MonsterOut> spawns = _monsters.Where(m => m.Name == name).ToList();
+        string table = "almanac:" + name;
+        if (spawns.Count == 0)
+        {
+            table = "research:" + name;
+            if (!_lootTables.ContainsKey(table) || guess.Length > 0) return false;
+        }
+        else if (!_lootTables.ContainsKey(table))
+        {
+            string? current = spawns.Select(m => m.Loot).FirstOrDefault(t => t != null && _lootTables.ContainsKey(t));
+            bool own = current != null && _monsters.Where(m => m.Loot == current).All(m => m.Name == name);
+            if (guess.Length == 0 && own) table = current!;
+            else _lootTables[table] = guess.Length == 0 && current != null
+                ? _lootTables[current].Select(d => new LootOut { Item = d.Item, Amount = d.Amount, AmountMax = d.AmountMax, ChancePercent = d.ChancePercent }).ToList()
+                : new List<LootOut>();
+        }
+        foreach (MonsterOut m in spawns) m.Loot = table;
+        if (!_almanacDrops.TryGetValue(name, out var note)) _almanacDrops[name] = note = (cite, new List<string>(), null);
+        if (guess.Length > 0) _almanacDrops[name] = note = (note.Cite, note.Added, guess);
+        if (item.Length == 0) return true;
+        int chance = int.Parse(value, CultureInfo.InvariantCulture);
+        List<LootOut> list = _lootTables[table];
+        if (list.All(d => d.Item != item)) list.Add(new LootOut { Item = item, ChancePercent = chance });
+        if (decision == "added") note.Added.Add($"added {NameOf(item).Replace(",", "")} ({item}) {chance}%");
+        return true;
+    }
+
+    /// <summary>One Source segment per monster whose drops the Almanac changed (the crossref reads it back on a re-run).</summary>
+    private void NoteAlmanacDrops()
+    {
+        foreach ((string name, var note) in _almanacDrops)
+        {
+            var parts = new List<string>(note.Added);
+            if (note.Replaced != null) parts.Add($"replaces the keyword guess '{note.Replaced}' [low]");
+            if (parts.Count == 0) continue;
+            string segment = $"; drops by the {note.Cite}: {string.Join(", ", parts)}{(note.Added.Count > 0 ? " [estimate: rates]" : "")}";
+            foreach (MonsterOut m in _monsters.Where(m => m.Name == name)) m.Source += segment;
+        }
     }
 
     private bool AlmanacDiscovery(string key, string value, string cite, string was)

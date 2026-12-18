@@ -9,6 +9,13 @@
   "unmatched": 192,
   "replace": 1
  },
+ "drops": {
+  "confirmed": 452,
+  "unmatched": 70,
+  "changed": 18,
+  "conflict": 22,
+  "added": 13
+ },
  "goods": {
   "confirmed": 234,
   "unmatched": 17,
@@ -47,6 +54,12 @@
   "conflict": 17,
   "noted": 70,
   "unmatched": 6
+ },
+ "sea_drops": {
+  "conflict": 12,
+  "confirmed": 72,
+  "unmatched": 84,
+  "added": 3
  },
  "tables": {
   "confirmed": 218

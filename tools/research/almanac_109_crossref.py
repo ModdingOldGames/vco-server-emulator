@@ -75,7 +75,8 @@ ALMANAC_CITED = re.compile(r"VCO Almanac 1\.09", re.I)
 
 def applied(src, *words):
     """A segment of ours written by Generator.Almanac109 about this field (so a re-run keeps applying it)."""
-    return any(ALMANAC_CITED.search(s) and any(re.search(re.escape(w), s, re.I) for w in words) for s in re.split(r"\s*[|;]\s*", src or ""))
+    return any(ALMANAC_CITED.search(s) and any(re.search(re.escape(w), s, re.I) for w in words) for s in re.split(r"\s*[|;]\s*", src or "")
+               if not s.startswith("drops by the "))  # the drops section's own segment names articles ("High-Level ...")
 WEAK = re.compile(r"\[(low|estimate|estimated)[^\]]*\]|estimate|average stats|\bfit\b|curve|guess|\bBBO\b|bbo-1\.9", re.I)
 
 # ------------------------------------------------------------------ discoveries
@@ -164,6 +165,7 @@ for s in spawns:
 MON_FIELDS = [("level", "Level", "level_n"), ("kill_exp", "KillExp", "exp_for_kill_n"), ("attack", "Attack", "attack_n"),
               ("defence", "Defence", "defense_n"), ("accuracy", "Hit", "accuracy_n"), ("dodge", "Dodge", "dodge_n")]
 KIND = {"0": "normal", "1": "boss", "2": "quest animal", "3": "ultra boss"}
+alm_groups = {}  # Almanac row -> our spawns (the drops section below)
 for r in rows("monsters.csv"):
     cite = f"{SRC} Gegner.data #{r['row']} '{r['name']}' ({KIND.get(r['kind'], r['kind'])}, {r['finding']})"
     group = mon_by_name.get(norm(r["name"]))
@@ -177,6 +179,7 @@ for r in rows("monsters.csv"):
         record("monsters", "", r["name"], "monster", None, f"level {r['level']}, EXP {r['exp_for_kill']}", "unmatched",
                "no spawn of ours by this name (or by a unique level + kill EXP)", cite=cite)
         continue
+    alm_groups[r["row"]] = group
     name = group[0]["Name"]
     level_agrees = Counter(s["Level"] for s in group).most_common(1)[0][0] == num(r.get("level_n"))
     for label, prop, col in MON_FIELDS:
@@ -515,6 +518,329 @@ for r in rows("npcs.csv"):
 for r in rows("rulers.csv"):
     record("npcs", "", r["npc"], "ruler of " + r["city"], npc_names.get(norm(r["npc"]), 0), r["coords"],
            "confirmed" if npc_names.get(norm(r["npc"])) else "unmatched", f"{r['kingdom']}; Almanac coordinates are the in-game minimap read-out", cite=f"{SRC} Herrscher.data #{r['row']}")
+
+# ------------------------------------------------------------------ monster drops (Gegner 'drop' and 'auth_object')
+# The Almanac names drops without rates. Each name is matched to a 0.70 article (namelist + item data) and compared with
+# the monster's loot table in resources.json (its own table, else its model's, else its level tier: the server's LootFor).
+#   confirmed  the table has it ("Coins": the monster drops silver; "Map Pieces": the treasure rule gives this monster pieces)
+#   added      missing: added at a rate like the same article's elsewhere in our tables, else the BuildResearchLoot model [estimate]
+#   changed    ours was a keyword guess (model / tier table [low]): the Almanac's list replaces it (the guess's other items go)
+#   conflict   a period source disagrees: decided and documented in 'why'
+#   unmatched  no 0.70 article by that name, or the article has no item data
+res = load(os.path.join(GEN, "resources.json"))
+loot_tables = res["LootTables"]
+loot_by_model = {int(k): v for k, v in (res.get("LootByModel") or {}).items()}
+treasure_rules = load(os.path.join(GEN, "treasures.json")).get("Rules", {})
+OLD_PIECE_FLOOR = 5  # the treasure guide import's floor [estimate]
+ALMANAC_PIECE_FLOOR = 0  # Crab, Turtle, Hares, Red Fox, Hedgehog (Almanac level 1, ours 0) list Map Pieces: every land monster
+known_items = set(props) | {k for k, v in price.items() if v is not None}
+drop_index = defaultdict(list)
+for k, v in names.items():
+    # discovery logbooks ("Ghost shape bat teeth", "Cannibal Warrior") are no drops
+    if isinstance(v, str) and k in known_items and props.get(k, {}).get("GoodsType") != "Logbook":
+        drop_index[norm(v)].append(k)
+# a material or gear article before a discovery logbook of the same name ("Poison stinger")
+for k in drop_index:
+    drop_index[k].sort(key=lambda x: (props.get(x, {}).get("GoodsType") == "Logbook", x))
+DROP_ALIAS = {"pyramid key": "key of the pyramid", "spines": "spine", "tiger ring": "ring of tiger", "grey bear paw": "gray bear paw",
+              "frenzied bear paw": "frenzy bear paw", "black fox spirit hide": "block fox spirit hide", "dry skeleton head": "dry skeleton head",
+              "ghost bat teeth": "ghost shape bat teeth", "black bat teeth": "black wing bat teeth",
+              "young rare pilose antler": "rare young pilose antler",
+              # the 0.70 names of the Almanac's shortened gear names (the research tables already use them)
+              "high level male lord armor": "high level male warrior lord armor", "high level female lord armor": "high level female warrior lord armor",
+              "high level male templar armor": "high level male paladin armor", "high level female templar armor": "high level female paladin armor",
+              "high level hidden moon sabre": "high level vague moon scimitars", "high level short gun": "high quality short gun",
+              # Jagdobjekte.data: Hide is the level 5 hunting object (Frenzied Bear), the namelist's Level5 Leather
+              "hide": "level5 leather"}
+# Almanac monster names that are spelled differently in ours (drops only; the stats crossref above keeps its own matching)
+DROP_MONSTER_ALIAS = {"hares": "hare", "rhynoceros": "rhinoceros", "syren": "siren", "syren queen": "siren queen",
+                      "helmet barbarian": "helmeted barbarian", "black face barbarian": "black faced barbarian",
+                      "guardian elftiger": "guardian elf tiger", "animated buddhism guard": "animated buddha guard",
+                      "pirate sharpshooter": "pirate sharp shooter"}
+hand_spawns = load(os.path.join(GAME, "monsters.json"))
+hand_by_name = defaultdict(list)
+for s in hand_spawns if isinstance(hand_spawns, list) else []:
+    hand_by_name[norm(s.get("Name", ""))].append(s)
+JEWEL = re.compile(r"\b(badge|medal|ring|pendant)\b", re.I)
+GEAR = re.compile(r"\b(high level|armor|armour|uniform|sword|sabre|saber|axe|ax|gun|cutlass|kukri|katana|musket|harquebus|revolver|"
+                  r"flintlock|kryss|falchion|scimitar|poleax|bayonet|hatchet|broadax)\b", re.I)
+
+
+def drop_keys(name):
+    n = norm(re.sub(r"\(auth\)", "", name, flags=re.I))
+    m = re.match(r"leather level (\d+)$", n)
+    if m:
+        n = f"level{m.group(1)} leather"
+    n = DROP_ALIAS.get(n, n)
+    for c in (n, n[:-1] if n.endswith("s") else "", n + "s", re.sub(r"\bhigh level\b", "high level", n)):
+        if c and drop_index.get(c):
+            return drop_index[c][:1], "name"
+    hit = difflib.get_close_matches(n, list(drop_index), n=1, cutoff=0.9)
+    return (drop_index[hit[0]][:1], f"close name '{names[drop_index[hit[0]][0]]}'") if hit else ([], "")
+
+
+def table_of(s):
+    t = s.get("Loot")
+    if t and t in loot_tables:
+        return t
+    t = loot_by_model.get(s["Model"])
+    if t and t in loot_tables:
+        return t
+    for tier in range(max(0, s["Level"]), -1, -1):
+        if f"tier{tier}" in loot_tables:
+            return f"tier{tier}"
+    return None
+
+
+GUESSED = re.compile(r"^(model\d+|tier\d+)$")
+ADDED_SEG = re.compile(r"added [^,;]*?\((\S+?)\) (\d+)%")
+REPLACED_SEG = re.compile(r"replaces the keyword guess '([^']+)'")
+# what an earlier run added (so a re-run reports it as applied and keeps the rate)
+earlier = {}
+for s in spawns:
+    for seg in re.split(r";\s*", s.get("Source", "")):
+        if seg.startswith("drops by the " + SRC):
+            earlier[s["Name"]] = ({k: int(c) for k, c in ADDED_SEG.findall(seg)}, (REPLACED_SEG.search(seg) or [None, None])[1])
+added_pairs = {(s.get("Loot"), k) for s in spawns if s["Name"] in earlier for k in earlier[s["Name"]][0]}
+
+
+def similar_chance(key):
+    """Median chance of the article in our other tables (what an earlier run added does not count)."""
+    seen = sorted(d["ChancePercent"] for t, ds in loot_tables.items() if not t.startswith("almanac:") for d in ds
+                  if d["Item"] == key and (t, key) not in added_pairs)
+    return seen[len(seen) // 2] if seen else None
+
+
+def model_chance(name, boss, part=False):
+    """BuildResearchLoot's model [low]: the Pyramid Key 50%, badges/medals/rings/pendants 3%, recipes 3%, equipment 8% (bosses 20%), parts 30%."""
+    if norm(name) == "pyramid key":
+        return 50, "the Pyramid Key rule"
+    if part:
+        return 30, "a part 30%"
+    if JEWEL.search(name):
+        return 3, "jewellery 3%"
+    if re.search(r"recipe|potion", name, re.I):
+        return 3, "a recipe 3% (as jewellery)"
+    if GEAR.search(norm(name)):
+        return (20, "boss equipment 20%") if boss else (8, "equipment 8%")
+    return 30, "a part 30%"
+
+
+drop_apply = []
+pieces_missing = []
+for r in rows("monsters.csv"):
+    group = alm_groups.get(r["row"]) or mon_by_name.get(DROP_MONSTER_ALIAS.get(norm(r["name"]), "")) \
+        or hand_by_name.get(norm(r["name"])) or hand_by_name.get(DROP_MONSTER_ALIAS.get(norm(r["name"]), ""))
+    cite = f"{SRC} Gegner.data #{r['row']} '{r['name']}' ({KIND.get(r['kind'], r['kind'])}, {r['finding']})"
+    listed = [t.strip(" ;") for t in r["drop"].split(",") if t.strip(" ;")]
+    auth = (r.get("auth_object") or "").strip()
+    if not group:
+        for t in listed:
+            record("drops", "", r["name"], "drop", None, t, "unmatched", "no spawn of ours for this Almanac monster", cite=cite)
+        continue
+    name = group[0]["Name"]
+    boss = r["kind"] in ("1", "3")
+    tables = Counter(table_of(s) for s in group if not s.get("SummonedBy"))
+    table = tables.most_common(1)[0][0] if tables else None
+    done, replaced = earlier.get(name, ({}, None))
+    if replaced:
+        old_table, guessed = replaced, True
+    else:
+        old_table, guessed = table, bool(table and GUESSED.match(table))
+    have = {d["Item"]: d for d in loot_tables.get(table) or []}
+    old = {d["Item"]: d for d in loot_tables.get(old_table) or []}
+    # Male + Female articles of one piece share the chance (as the 17173 tables split 男/女)
+    pairs = Counter(re.sub(r"\b(male|female)\b", "", norm(t)) for t in listed if re.search(r"\b(male|female)\b", t, re.I))
+    wanted = []
+    for t in listed + ([auth + " (auth)"] if auth and auth.lower() != "none" else []):
+        is_auth = t.endswith(" (auth)") and t not in listed
+        label = "auth object" if is_auth else "drop"
+        a_name = t[:-7] if is_auth else t
+        if norm(a_name) == "coins":
+            lo, hi = Counter(s.get("Gold", 0) for s in group).most_common(1)[0][0], max(s.get("GoldMax") or s.get("Gold", 0) for s in group)
+            record("drops", name, name, "silver", f"{lo}-{hi}", "Coins", "confirmed" if lo > 0 else "conflict",
+                   "the kill drops silver (Gold..GoldMax)" if lo > 0 else "ours drops no silver: kept", cite=cite)
+            continue
+        if norm(a_name) == "map pieces":
+            lvl_ = Counter(s["Level"] for s in group).most_common(1)[0][0]
+            floor = treasure_rules.get("LandPieceMinLevel", 5)
+            if lvl_ >= OLD_PIECE_FLOOR:
+                dec, why = "confirmed", f"treasure rule: land monsters of level {floor}+ give a piece {treasure_rules.get('LandPieceDropPercent', 1)}% a kill"
+            else:
+                dec = "changed (applied)" if floor <= lvl_ else "changed"
+                why = f"below the old level floor {OLD_PIECE_FLOOR} [estimate]: the floor drops to {ALMANAC_PIECE_FLOOR} (Generator.TreasureGuide2008)"
+            record("drops", name, name, "map pieces", f"level {lvl_}, rule floor {floor}", "Map Pieces", dec, why, cite=cite)
+            continue
+        if a_name == "?":
+            record("drops", name, name, label, None, a_name, "unmatched", "the Almanac row has no name ('?')", cite=cite)
+            continue
+        keys, how = drop_keys(a_name)
+        if is_auth:
+            # a generic part name ("Spider Web", "Mummy Bandage"): the monster's own article of that kind in its table
+            head = {"web": "cobweb"}.get(norm(a_name).split()[-1], norm(a_name).split()[-1])
+            own = [k for k in have if re.search(r"\b" + head + r"\b", norm(names.get(k, "")))]
+            if own and keys and keys[0] not in have and how == "name":
+                # the Almanac names another monster's article (Fox Devil: 'Fox Syren Nail', ours its own 'Fox Fairy Nail')
+                record("drops", name, name, label, names.get(own[0]), a_name, "conflict",
+                       f"{keys[0]} is another article; ours drops its own {own[0]} (StrategyWiki/17173 table): kept, not doubled", cite=cite)
+                continue
+            if own and (not keys or keys[0] not in have):
+                keys, how = own[:1], f"the monster's own '{names.get(own[0])}'"
+        if not keys:
+            word = re.sub(r"\b(badge|medal|ring|pendant|of)\b", " ", norm(a_name)).split()
+            series = [names.get(k) for k in have if JEWEL.search(a_name) and word and re.search(r"necklace|badge|medal|ring|pendant", names.get(k, ""), re.I)
+                      and word[-1] in norm(names.get(k, "")).split()]
+            if series:
+                record("drops", name, name, label, ", ".join(series), a_name, "unmatched",
+                       f"the 0.70 article has no item data (namelist only); the table has its sibling {series[0]}", cite=cite)
+                continue
+            logbook = [k for k, v in names.items() if isinstance(v, str) and props.get(k, {}).get("GoodsType") == "Logbook"
+                       and (norm(v) == DROP_ALIAS.get(norm(a_name[:-7] if a_name.endswith(" (auth)") else a_name), norm(a_name.replace(" (auth)", ""))))]
+            record("drops", name, name, label, None, a_name, "unmatched",
+                   f"{logbook[0]} of that name is a discovery logbook in our item data, not a drop: not added" if logbook
+                   else "no 0.70 article with item data by this name (the jewellery and recipes are in the namelist only)", cite=cite)
+            continue
+        k = keys[0]
+        if any(w == k for w, *_ in wanted):
+            record("drops", name, name, label, names.get(k), a_name, "confirmed", f"same article as an earlier entry of the row ({how})", cite=cite)
+            continue
+        if k in done:
+            wanted.append((k, done[k], a_name, label, "added (applied)", f"already added ({how})"))
+        elif k in have and not (guessed and not replaced):
+            wanted.append((k, have[k]["ChancePercent"], a_name, label, "confirmed", f"{table} {have[k]['ChancePercent']}% ({how})"))
+        elif k in old:
+            wanted.append((k, old[k]["ChancePercent"], a_name, label, "confirmed", f"{old_table} {old[k]['ChancePercent']}%, kept in the Almanac's table ({how})"))
+        else:
+            sim = similar_chance(k)
+            base, why = model_chance(a_name, boss, is_auth)
+            chance = min(sim, base) if sim is not None and (JEWEL.search(a_name) or GEAR.search(norm(a_name))) else (sim if sim is not None else base)
+            why = f"median of the article in our tables {sim}%" + (f", at most {why}" if sim is not None and sim > chance else "") if sim is not None else f"BuildResearchLoot model: {why}"
+            if re.sub(r"\b(male|female)\b", "", norm(a_name)) in pairs and pairs[re.sub(r"\b(male|female)\b", "", norm(a_name))] > 1:
+                chance, why = max(1, chance // 2), why + "; halved: Male and Female share it"
+            wanted.append((k, chance, a_name, label, "added", f"{why} [estimate] ({how})"))
+    for k, chance, a_name, label, dec, why in wanted:
+        record("drops", name, name, label, names.get(k), a_name, dec, f"{k}: {why}", cite=cite)
+        if dec != "confirmed" or guessed:
+            drop_apply.append({"target": "drop", "key": name, "name": (names.get(k) or a_name).replace(",", " "), "property": label, "field": k,
+                               "value": chance, "old": old_table if guessed else "", "decision": "added" if dec.startswith("added") else "kept",
+                               "cite": cite, "why": why})
+    if guessed:
+        listed_keys = {w[0] for w in wanted}
+        for k, d in old.items():
+            if k not in listed_keys:
+                record("drops", name, name, "drop", f"{names.get(k)} {d['ChancePercent']}%", "", "changed",
+                       f"{k} came from the keyword guess '{old_table}' [low]; the Almanac does not list it: dropped", cite=cite)
+        if not wanted:
+            # the Almanac lists coins and map pieces only: an empty table of the monster's own replaces the guess
+            drop_apply.append({"target": "drop", "key": name, "name": "", "property": "drop", "field": "", "value": 0, "old": old_table,
+                               "decision": "kept", "cite": cite, "why": "the Almanac lists no article: the guess goes"})
+    if not any(norm(t) == "map pieces" for t in listed):
+        pieces_missing.append(name)
+        record("drops", name, name, "map pieces", "treasure rule", "(not listed)", "conflict",
+               "the Almanac lists no Map Pieces; kept: the treasure rule gives every land monster pieces (the RU forum 2007 lists "
+               "them for Tomb Raider Swordsman, one of these), and a missing entry in one guide is no evidence", cite=cite)
+record("drops", "treasures.json Rules", "land map pieces", "LandPieceMinLevel", treasure_rules.get("LandPieceMinLevel", 5), ALMANAC_PIECE_FLOOR,
+       "changed" + (" (applied)" if treasure_rules.get("LandPieceMinLevel") == ALMANAC_PIECE_FLOOR else ""),
+       "ours: level floor 5 [estimate]; the Almanac lists Map Pieces for the level 1 Crab, Turtle, Hares, Red Fox and Hedgehog; "
+       "the 1% rate stays (no rate in the Almanac)", cite=f"{SRC} Gegner.data #74 'Crab', #75 'Turtle', #47 'Hares', #104 'Red Fox', #55 'Hedgehog'")
+apply_rows.extend(drop_apply)
+
+# ------------------------------------------------------------------ sea boss drops (Piratenbosse 'drop', Hochseebosse 'reward')
+# Ours: the boss's loot table (seacombat.json Loot, hand-made) and its drawing drop (recipes.json DrawingDrops "ship:<name>",
+# from the IGG forum 2009 / 52pk 2007 / Snail lists). An article the Almanac names that ours lacks goes into a loot table of
+# the boss's own in seacombat.json (edited by hand, as the respawns were: target "seadrop").
+import unicodedata
+
+
+def snorm(s):
+    return norm(unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode())
+
+
+SEA_ALIAS = {"don esteba caterina": "tom estanbar katharina", "edward teach": "edward teach blackbeard", "gotheborg": "gothenburg",
+             "kanyi shanwa": "ganj i sawai"}
+recipes_gen = load(os.path.join(GEN, "recipes.json"))
+ship_drawings = {snorm(d["Target"][5:]): d for d in recipes_gen.get("DrawingDrops", []) if d["Target"].startswith("ship:")}
+world_s = {snorm(w["Name"]): w for w in sea.get("WorldSpawns", []) if w.get("Name")}
+SEA_CATS = [("sewing", r"uniform|armou?r"), ("weapons", r"sword|falchion|axe|gun|sabre|scimitar"), ("ship building", r"figurehead|sail shield"),
+            ("cannons", r"cannon"), ("special shield drawings", r"sail shield"), ("special figurehead drawings", r"figurehead"),
+            ("figurehead drawings", r"figurehead")]
+SAFES = {"copper safe": "IDName_DJ002161", "silver safe": "IDName_DJ002162", "gold safe": "IDName_DJ002163", "diamant safe": "IDName_DJ002164"}
+SEA_ITEM_ALIAS = {"ordinary sabre": "sabre"}
+
+
+def sea_drop_parts(text):
+    """'Level 4 Drawings (Sewing, Weapons, ...), Copper Safe, ...' -> [('drawings', 'Level 4', [cats]), ('item', name), ...]"""
+    parts = []
+    for m in re.finditer(r"(Level \d+ )?(?:Figurehead )?Drawings \(([^)]*)\)", text):
+        parts.append(("drawings", (m.group(1) or "").strip(), [c.strip().lower() for c in m.group(2).split(",")]))
+    text = re.sub(r"(Level \d+ )?Drawings \([^)]*\)", "", text)
+    if re.search(r"Level 10 Figurehead Drawings", text):
+        parts.append(("drawings", "Level 10", ["figurehead drawings"]))
+        text = text.replace("Level 10 Figurehead Drawings", "")
+    m = re.search(r"Flame, Green, Gold, White and Black Weapon and Armor Drawings", text)
+    if m:
+        parts.append(("drawings", "dragon", ["weapons", "sewing"]))
+        text = text.replace(m.group(0), "")
+    parts += [("item", t.strip()) for t in text.split(",") if t.strip()]
+    return parts
+
+
+def sea_rows(fname, dfile, col):
+    for r in rows(fname):
+        cite = f"{SRC} {dfile} #{r['row']} '{r['name']}'"
+        w = world_s.get(SEA_ALIAS.get(snorm(r["name"]), snorm(r["name"])))
+        parts = sea_drop_parts(r.get(col) or "")
+        if not w:
+            for p in parts:
+                record("sea_drops", "", r["name"], "drop", None, p[1] if p[0] == "item" else f"{p[1]} drawings ({', '.join(p[2])})", "unmatched",
+                       "no sea boss of ours by this name", cite=cite)
+            continue
+        table = sea.get("Loot", {}).get(w.get("Loot") or "", [])
+        drawings = [names.get(k, "") for k in (ship_drawings.get(snorm(w["Name"])) or {}).get("Drawings", [])] + \
+                   [names.get(d["Item"], "") for d in table if re.search(r"drawing", names.get(d["Item"], ""), re.I)]
+        for p in parts:
+            if p[0] == "drawings":
+                for cat in p[2]:
+                    rx = dict(SEA_CATS).get(cat)
+                    if p[1] == "dragon":
+                        rx = r"dragon.*" + ("(sword|axe|gun)" if cat == "weapons" else "(armou?r|uniform)")
+                    have_ = [d for d in drawings if rx and re.search(rx, d, re.I)]
+                    record("sea_drops", w["Key"], w["Name"], f"drawings: {cat}", "; ".join(have_[:3]) or None, f"{p[1]} drawings: {cat}",
+                           "confirmed" if have_ else "conflict",
+                           f"{len(have_)} drawing(s) of ours" if have_ else
+                           "ours lists none of this kind; kept: our boss-by-boss list (IGG forum 2009 / 52pk 2007 / Snail) against the Almanac's "
+                           "list repeated for every boss", cite=cite)
+                continue
+            n = snorm(p[1])
+            if n in SAFES:
+                record("sea_drops", w["Key"], w["Name"], "drop", None, p[1], "unmatched",
+                       f"{SAFES[n]} is in the 0.70 namelist only (no item data, nothing says what it holds or what opens it); the 52pk 2007 "
+                       "drop list agrees the bosses drop safes (v7 drops_found_v4.csv): not added", cite=cite)
+                continue
+            keys, how = drop_keys(SEA_ITEM_ALIAS.get(n, p[1]))
+            if not keys:
+                record("sea_drops", w["Key"], w["Name"], "drop", None, p[1], "unmatched", "no 0.70 article with item data by this name", cite=cite)
+                continue
+            k = keys[0]
+            if any(d["Item"] == k for d in table):
+                applied_ = ALMANAC_CITED.search(w.get("Source", "")) and names.get(k, "") in w.get("Source", "")
+                chance = next(d["ChancePercent"] for d in table if d["Item"] == k)
+                record("sea_drops", w["Key"], w["Name"], "drop", f"{names.get(k)} {chance}%", p[1], "added (applied)" if applied_ else "confirmed",
+                       f"{k} in loot table '{w.get('Loot')}'", cite=cite)
+                if applied_:
+                    apply_rows.append({"target": "seadrop", "key": w["Key"], "name": names.get(k), "property": "drop", "field": k, "value": chance, "old": "",
+                                       "decision": "added", "cite": cite, "why": "data/game/seacombat.json carries it"})
+                continue
+            gear = [d["ChancePercent"] for d in table if not re.search(r"drawing", names.get(d["Item"], ""), re.I) and d["ChancePercent"] < 100]
+            chance = min(gear) if gear else 25
+            record("sea_drops", w["Key"], w["Name"], "drop", None, p[1], "added",
+                   f"{k} ({how}) at {chance}%, the boss table's other gear (its BOSS cannon) [estimate]", cite=cite)
+            apply_rows.append({"target": "seadrop", "key": w["Key"], "name": names.get(k), "property": "drop", "field": k, "value": chance, "old": "",
+                               "decision": "added", "cite": cite, "why": "add to a loot table of the boss's own in data/game/seacombat.json"})
+
+
+sea_rows("pirate_bosses.csv", "Piratenbosse.data", "drop")
+sea_rows("high_sea_bosses.csv", "Hochseebosse.data", "reward")
 
 # ------------------------------------------------------------------ write
 FIELDS = ["key", "name", "property", "ours", "almanac", "decision", "why", "cite"]

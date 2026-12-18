@@ -216,7 +216,8 @@ public sealed class TreasureHuntTests
     }
 
     /// <summary>Second run of the loop, without GM pieces where the game gives them: a goat's spoils window holds a piece (the
-    /// land rate is lifted for the test; crabs and other monsters under the level floor give none), a Wreckage Drifter broken
+    /// land rate is lifted for the test; a level 0-1 monster gives pieces too, as the VCO Almanac 1.09 (2008) lists for the Red Fox
+    /// and the Crab), a Wreckage Drifter broken
     /// up at sea gives 1-3 pieces at its own rate, the Treasure Hunter refuses too few pieces and too little silver and puts 6
     /// together into a level 1 map (54,000), the map shows its place at once (no reading needed, the authenticator says so),
     /// Explore digs it up, the identifier pays the guide's Rep and Money; the Magical Flute brings the monsters within 35 m.</summary>
@@ -241,12 +242,14 @@ public sealed class TreasureHuntTests
         // 1. a goat (level 10) killed by hand: the piece waits in the spoils window with the goat's loot
         MonsterDefinition goat = data.Monsters.Values.Where(m => m.Name == "Goat" && m.SummonedBy.Length == 0 && m.Level >= rules.LandPieceMinLevel)
             .OrderBy(m => m.Id).First();
-        MonsterDefinition fox = data.Monsters.Values.First(m => m.Scene == goat.Scene && m.Level < rules.LandPieceMinLevel && m.SummonedBy.Length == 0);
+        // the Almanac lists Map Pieces for the level 1 Red Fox and Crab: the level floor is 0 (every land monster)
+        Assert.Equal(0, rules.LandPieceMinLevel);
+        MonsterDefinition fox = data.Monsters.Values.Where(m => m.Scene == goat.Scene && m.Level <= 1 && m.SummonedBy.Length == 0).OrderBy(m => m.Id).First();
         double rate = rules.LandPieceDropPercent;
         try
         {
             rules.LandPieceDropPercent = 100;
-            Assert.Empty(OnServer(s => s.RollLoot(fox)).Where(d => rules.PieceItems.Contains(d.Item)));
+            Assert.Contains(OnServer(s => s.RollLoot(fox)), d => rules.PieceItems.Contains(d.Item));
             Assert.Contains(OnServer(s => s.RollLoot(goat)), d => rules.PieceItems.Contains(d.Item));
             await GoAsync(hunter, goat.Scene);
             OnServer(s => { s.SetHp(s.MaxHp); return 0; });

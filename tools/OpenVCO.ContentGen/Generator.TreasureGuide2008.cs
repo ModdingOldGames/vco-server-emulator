@@ -388,7 +388,9 @@ public sealed partial class Generator
                 HintRadius = 25f,
                 TreasureLevelPercents = new[] { 50, 30, 15, 5 },
                 LandPieceDropPercent = 1.0,
-                LandPieceMinLevel = 5,
+                // every land monster: the VCO Almanac 1.09 (2008) Gegner.data lists Map Pieces for the level 1 Crab, Turtle, Hares,
+                // Red Fox and Hedgehog (ours level 0-1); the earlier floor 5 was an [estimate] (crossref_drops.csv)
+                LandPieceMinLevel = 0,
                 SeaPieceDropPercent = 3.0,
                 Drifters = new[]
                 {
@@ -420,7 +422,7 @@ public sealed partial class Generator
                     + "the upgrade chance (26 % at the threshold, +23 % a piece scaled by 12 / threshold, at most 95 %: 15 pieces give a level 2 map 95 % of the time as the "
                     + "RU forum (2007-04-04) and FR wikibook (2009-02-11) say), the dig and hint radii, the treasure level a map gives "
                     + "(its own level 50 %, one lower 30 %, two lower 15 %, three lower 5 %; guide line 68: a level-3 map may give level 1 or 2), "
-                    + "the piece drop chances (land monsters of level 5 and up 1 %, into the spoils window; sunk or boarded NPC ships 3 %; the drifters' yields; "
+                    + "the piece drop chances (every land monster 1 %, into the spoils window (level floor 0: VCO Almanac 1.09 (2008) Gegner.data lists Map Pieces down to the level 1 Crab [medium]); sunk or boarded NPC ships 3 %; the drifters' yields; "
                     + "guide lines 7-15 give no rates, RU forum 2007-08 'very rare' on land) and the sea places' "
                     + "24 h rest are [estimate]; the material order Metal Board, Slate, Old scroll, Parchment = draw.ini TreasureMap_0..3 [low]",
             },

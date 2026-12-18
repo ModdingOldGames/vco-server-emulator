@@ -15,7 +15,7 @@ StrategyWiki and the 2008 treasure guide that we already use.
 | Step | File |
 |---|---|
 | Parse `Data/*.data` and `BossCalculator.xls` (1.09 replaces the 1.05 file with the same name) | `tools/research/almanac_109.py` → `data/game/research-070/almanac-109/*.csv`, `inventory.csv` |
-| Compare with our content and decide | `tools/research/almanac_109_crossref.py` → `crossref_<domain>.csv`, `crossref_summary.json`, `almanac_apply.csv` |
+| Compare with our content and decide | `tools/research/almanac_109_crossref.py` → `crossref_<domain>.csv` (drops: `crossref_drops.csv`, `crossref_sea_drops.csv`), `crossref_summary.json`, `almanac_apply.csv` |
 | Apply | ContentGen `Generator.Almanac109` (after `ApplyGatheringDistricts`) reads `almanac_apply.csv` |
 | Check | `tests/OpenVCO.Integration.Tests/Almanac109Tests.cs` |
 
@@ -34,6 +34,8 @@ game icons) are **not** in the repository. Only the derived CSVs are committed.
 - **new**: we have no value for this.
 - **noted**: recorded only.
 - **unmatched**: we have no record by that name.
+- Drops only: **added** (an article the Almanac lists that our table lacks) and **changed** (ours was a keyword guess or an
+  `[estimate]` rule, and the Almanac's list replaces it). See "Gegner.data drops" below.
 
 Items in `hand-made itemprops.json` are read from the 0.70 client, so the Almanac never overrides them.
 
@@ -52,9 +54,11 @@ Items in `hand-made itemprops.json` are read from the 0.70 client, so the Almana
 | Pets (Haustiere 32, Tamefood 26) | 46 | 0 | 11 | 57 noted | – |
 | Skill EXP (Exp, 119 levels) and pet EXP (Exp2, 99 levels) | 218 | 0 | 0 | – | – |
 | Colonies (Kolonien, 33) | – | – | – | 32 new (not applied) | 1 |
+| Monster and sea-boss drops (Gegner `drop`/`auth_object`, Piratenbosse, Hochseebosse) | 524 | 16 added, 18 changed | 34 | – | 154 |
 
 Counts are compared values, not rows: one monster row yields up to six values. **106 values are applied**: 103 item
-stats, 1 kill EXP, 1 discovery spot and 1 quest reward. The Almanac's main result is that it **confirms** what we have.
+stats, 1 kill EXP, 1 discovery spot and 1 quest reward. The drop pass adds 16 drops (13 land, 3 sea), replaces 6
+keyword-guess loot tables and lowers the map-piece level floor. The Almanac's main result is that it **confirms** what we have.
 Every skill and pet EXP level matches. So do the discovery grades and positions, the land monster stats, the weapon,
 outfit, cannon, hook, ram and ship-armour values, the world-boss cycles, the sea-boss hull, sail and crew, and the
 treasure prices.
@@ -158,7 +162,92 @@ A price of 0 in Schneider means drawing only, not sold, and is ignored.
 - Its English and German guide sheets (by Melquito, Flauschi and GameSpy) were read but not copied.
 
 Hochseebosse holds the nine 2008 high-sea bosses: route, look, a 3 h spawn, 2 reinforcements every 15 s, Copper Safe,
-Seabattle < 80. This is recorded in `high_sea_bosses.csv` only.
+Seabattle < 80. None is in our world. Their rewards and the pirate bosses' drop lists are compared in "Gegner.data drops"
+below.
+
+### Gegner.data drops (146 monsters) and Piratenbosse.data / Hochseebosse.data loot
+
+The Almanac lists each land monster's drops (`drop`, for example "Coins, Map Pieces, Leather level 5") and the article
+that authenticates it (`auth_object`, for example "Black Bear Paw"). It gives **no rates**. The crossref matches every name
+to a 0.70 article and compares it with the monster's loot table in `resources.json`: its own table, else its model's,
+else its level tier (the server's `LootFor`). Rows are in `crossref_drops.csv` and `crossref_sea_drops.csv`.
+
+**Matching:**
+- **Coins** is silver. All 141 matched monsters drop silver (`Gold`..`GoldMax`), so all are confirmed.
+- **Map Pieces** come from the treasure rule (`treasures.json` `LandPieceDropPercent` 1 %), not from loot tables.
+- **Leather level N** is the namelist's "LevelN Leather" (`IDName_CJ002171`..`180`). Jagdobjekte.data calls the level 5
+  object "Hide", so the Almanac's "Hide" (Frenzied Bear) is the Level5 Leather too.
+- **Pyramid Key** is the 0.70 "Key of the Pyramid" (`IDName00004510`).
+- Shortened gear names are matched to the 0.70 names the research tables already use. For example, "High-Level Male Lord
+  Armor" is the High-Level Male Warrior Lord Armor, "Templar Armor" is Paladin Armor, "Hidden moon Sabre" is the Vague-Moon
+  Scimitars, and "Ordinary Sabre" is the plain Sabre.
+- A generic part name ("Spider Web", "Mummy Bandage", "Cannibal Ear") counts as the monster's own article of that kind.
+  For example, the Stinky Mummy drops the Stinky Mummy Bandage.
+- Monster names spelled differently are matched for drops only: Hares and Hare, Rhynoceros and Rhinoceros, Syren and
+  Siren, Helmet Barbarian and Helmeted Barbarian. The Depressed Poet is placed only by hand-made data; its
+  `research:Depressed Poet` table is compared.
+
+**Counts** (one row per Almanac entry):
+
+| | Confirmed | Added | Changed | Conflict (kept ours) | Unmatched |
+|---|---:|---:|---:|---:|---:|
+| Silver ("Coins") | 141 | – | – | – | – |
+| Map pieces | 129 | – | 6 | 7 | – |
+| Articles (`drop`) | 124 | 6 | 12 | – | 60 |
+| Authentication objects | 58 | 7 | – | 15 | 10 |
+| Sea-boss loot and drawings | 72 | 3 | – | 12 | 84 |
+| **Total** | **524** | **16** | **18** | **34** | **154** |
+
+Five Almanac monsters have no spawn of ours: Asian Wild Tiger, Phantom Bat, and the Fury Grey, White and Silver Wolf.
+Their 10 rows are in the unmatched count.
+
+**Added** (`almanac_apply.csv` target `drop`, applied by `Generator.Almanac109`). The rates are `[estimate]`. A new article
+gets the median chance it already has in our other tables. Otherwise it gets the `BuildResearchLoot` model: parts 30 %,
+equipment 8 %, boss equipment 20 %, and jewellery and recipes 3 %. Gear and jewellery never get more than the model. A
+Male and Female pair splits one chance, as the 17173 tables do. No rate is raised.
+- Gear: the Phantom Lord's High-Level Flintlock Gun (20 %), the Animated Golden Buddha's High-Level Female Warrior Lord
+  Armor (10 %; its Male one was already in), and the Caveman Chieftain's High-Level Male Paladin Armor (10 %; its Female
+  one was already in).
+- Authentication objects: the Giant Fragment for the Giant Lord and the Yellow and Green Stone Golem, the King Kong Ear
+  for the Gorilla, and the Stone Bell for the Animated Buddha Guard (60 %, their median). Also the Dry Skeleton Head for the
+  Skeleton Swordsman (60 %) and the Black Fox Spirit Hide (30 %).
+- The Adream Flask for the Viking Swordsman, Gunner and Axeman (30 %, as the Viking Lord already drops it).
+- At sea, in a loot table of the boss's own in `seacombat.json` (hand-made, edited directly; `seadrop` rows): the Musket
+  for Emanuel Wynne and the Sabre for Ali Rajah and Klaus Störtebeker. Each is 25 %, the BOSS cannon rate of their group
+  table.
+
+**Changed:**
+- **The map-piece level floor drops from 5 to 0.** The floor 5 was an `[estimate]` of the 2008 treasure guide import. The
+  Almanac lists Map Pieces for the level 1 Crab, Turtle, Hares, Red Fox and Hedgehog (ours are level 0–1). The rate stays
+  at 1 % a kill (`Generator.TreasureGuide2008`; `TreasureHuntTests` now rolls a piece from a level 0–1 monster).
+- The Barbarian, Helmeted Barbarian, Black-faced Barbarian and the three Viking soldiers had no table of their own. They
+  fell back to the keyword guess `tier10` `[low]` (Advanced Hide 20 %, Low-level Healing Potion 15 %). The Almanac's list
+  replaces it with an `almanac:<name>` table: empty for the Barbarians (coins and map pieces only), and the Adream Flask
+  for the Vikings. That removes 12 guessed drops.
+
+**Conflicts, kept ours:**
+- 15 authentication objects where the Almanac names another monster's article and our StrategyWiki/17173 table has the
+  monster's own. For example, Fox Devil is "Fox Syren Nail" in the Almanac and its own Fox Fairy Nail in ours; the frogs
+  are "Toad Leg" in the Almanac and each frog's own leg in ours. Adding both would double the part.
+- 7 monsters without "Map Pieces" in the Almanac: Pheasant, the three Tomb Raider soldiers, Mausoleum Phoenix Guard,
+  Portuguese Slave-monger and Wind Samurai. The treasure rule gives them pieces anyway. One guide leaving it out is no
+  evidence, and the RU forum 2007 list gives the Tomb Raider Swordsman map pieces.
+- 12 sea drawing kinds: Barbarossa II and Emanuel Wynne have no uniform drawing in ours. The world bosses have no
+  figurehead or Dragon armour drawings. Ours is a boss-by-boss list (IGG forum 2009, 52pk 2007, Snail), and the Almanac
+  repeats one list for every boss of a level.
+
+**Unmatched (not added):**
+- The courage, valiancy, bravery, warrior, tiger, skeleton, devil, Hades and Empire Ares **badges, medals, rings and
+  pendants**, and the **Special Effect potion recipes**. They are in the 0.70 namelist (for example `IDName_EspRes000116`
+  "Courage Badge" and `DJ000469`) but have no item data.
+- The **Copper, Silver, Gold and Diamant Safes** (`IDName_DJ002161`..`164`) are in the namelist only. Nothing says what
+  they hold or what opens them, although the 52pk 2007 list agrees that the bosses drop them.
+- The Magical Chest, Pet Skills, Level 11 Jewelry, the Mercenary Leather Uniform, the Original Fox Devil Hide and the
+  Tyrannosaurus Rex's "?" have no article.
+- 7 authentication objects are typed as discovery logbooks in our item data (Syren Ear, Bronze Bell, the sea serpents).
+  They are not drops.
+- The nine Hochseebosse (high-sea bosses with Copper, Silver or Gold Safe) and Oji are not in our world.
+- NamedPiraten.data repeats the first two Piratenbosse rows in German.
 
 ### Schaetze.data (90 of 92), Schatzsachen.data (60), Schatzfundorte.data (1)
 
@@ -246,3 +335,9 @@ goods such as Sausage and Draft Beer, and the 0.70 itemprops are kept.
 Applied values cite `VCO Almanac 1.09 (2008) <file> #<row> '<name>' ... [medium]`. The handbook export
 (`voyage-century-reborn-client` `Wiki/Export/Provenance.cs`) now counts "almanac" as a guide word, so these values show
 the **Guide** marker with that citation.
+
+Drops: a monster whose drops the Almanac changed carries a Source segment `drops by the VCO Almanac 1.09 (2008)
+Gegner.data #<row> '<name>' ...: added <article> (<key>) <n>% ... [estimate: rates]`. A replaced guess table is renamed
+`almanac:<name>`, so the Bestiary's "Loot table" column shows it. The handbook's creature pages do **not** list the drops
+of a table or their sources yet. They show only the table's name. Only drawing drops are listed, on the drawing pages,
+as "server loot table [estimate]". Listing drops per creature with the Source citation is a client handbook task.
