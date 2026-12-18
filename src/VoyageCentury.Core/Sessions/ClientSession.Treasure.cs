@@ -344,7 +344,7 @@ public sealed partial class ClientSession
     private bool GlintPieceSpot(float x, float z, float best, long now)
     {
         var spot = Treasures.PieceSpots.Where(s => s.Scene == Scene && SeaDistance(x, z, s.X, s.Z) < best
-                && Character.TreasurePieceSpots.GetValueOrDefault(s.Id) <= DateTime.UtcNow)
+                && Character.TreasurePieceSpots.GetValueOrDefault(s.Id) <= GameClock.UtcNow)
             .OrderBy(s => SeaDistance(x, z, s.X, s.Z)).FirstOrDefault();
         if (spot == null) return false;
         int id = PieceGlintBase + spot.Id;
@@ -365,7 +365,7 @@ public sealed partial class ClientSession
     private bool TryExplorePieceSpot(float x, float z, float radius = ExploreRadius)
     {
         TreasureBook book = Treasures;
-        DateTime now = DateTime.UtcNow;
+        DateTime now = GameClock.UtcNow;
         TreasurePieceSpot? spot = book.PieceSpots
             .Where(s => s.Scene == Scene && SeaDistance(x, z, s.X, s.Z) <= radius)
             .Where(s => !Character.TreasurePieceSpots.TryGetValue(s.Id, out DateTime again) || again <= now)
@@ -406,7 +406,7 @@ public sealed partial class ClientSession
     private bool TryUseTreasureItem(ItemStack item)
     {
         if (item.Name != MagicalFlute && item.Name != DevilsFlask) return false;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (_treasureItemReadyAt.TryGetValue(item.Name, out long ready) && ready > now)
         {
             SystemMessage($"That article is cooling down: {(ready - now + 999) / 1000} seconds to go.", SystemMessageKind.Prompt);

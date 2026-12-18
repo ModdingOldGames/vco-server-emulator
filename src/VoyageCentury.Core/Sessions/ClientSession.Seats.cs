@@ -20,7 +20,7 @@ public sealed partial class ClientSession
     private Mover? _risingFromBench;
     private long _benchReadyAt;
     private long RiseRemaining => _risingFromBench == Mover && Mover != null
-        ? Math.Max(0, _benchReadyAt - Environment.TickCount64) : 0;
+        ? Math.Max(0, _benchReadyAt - GameClock.TickCount64) : 0;
 
     /// <summary>Sits down on seat &lt;paramref name="index"/&gt; of the scene: the rest of AskSit (faster HP / SP recovery), placed
     /// on the seat facing its way. Returns null, or why not.</summary>
@@ -49,7 +49,7 @@ public sealed partial class ClientSession
         PlayAction(sit >= 0 ? sit : Math.Max(0, Context.Data.Actions.IndexOf("105")), "(sits down on a seat)");
         _ = Task.Run(async () =>
         {
-            await Task.Delay(SitDownMilliseconds);
+            await GameClock.Delay(SitDownMilliseconds);
             lock (Context.World.Sync) HoldSitting();
         });
         return null;
@@ -68,7 +68,7 @@ public sealed partial class ClientSession
         if (seat.Kind == "bench")
         {
             _risingFromBench = Mover;
-            _benchReadyAt = Environment.TickCount64 + 1540;
+            _benchReadyAt = GameClock.TickCount64 + 1540;
         }
     }
 }

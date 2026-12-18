@@ -50,7 +50,7 @@ public sealed class BotDirector
     {
         try
         {
-            await Task.Delay(700 * index + 300, cancellationToken);
+            await GameClock.Delay(700 * index + 300, cancellationToken);
             await new Bot(_context, name).PlayAsync(cancellationToken);
         }
         catch (OperationCanceledException)
@@ -117,11 +117,11 @@ public sealed class BotDirector
             _stream = client.GetStream();
             Task reader = ReadAsync(cancellationToken);
 
-            await Task.Delay(500, cancellationToken);
+            await GameClock.Delay(500, cancellationToken);
             await SendAsync(new PacketWriter(ClientMsg.HandshakeReply).WriteZeros(52), cancellationToken);
-            await Task.Delay(500, cancellationToken);
+            await GameClock.Delay(500, cancellationToken);
             await SendAsync(new PacketWriter(ClientMsg.EnterWorld).WriteZeros(16).WriteFixedString(_name, 32).WriteByte(0), cancellationToken);
-            await Task.Delay(1500, cancellationToken);
+            await GameClock.Delay(1500, cancellationToken);
             await SendAsync(new PacketWriter(ClientMsg.SceneLoaded), cancellationToken);
             Log.Info(Tag, $"{_name} entered the world");
 
@@ -135,7 +135,7 @@ public sealed class BotDirector
                     float x = world.StartX + (float)(random.NextDouble() * 22 - 10);
                     float z = world.StartZ + (float)(random.NextDouble() * 18 - 4);
                     await SendAsync(new PacketWriter(ClientMsg.Move).WriteSingle(x).WriteSingle(z), cancellationToken);
-                    await Task.Delay(random.Next(3000, 7000), cancellationToken);
+                    await GameClock.Delay(random.Next(3000, 7000), cancellationToken);
 
                     double roll = random.NextDouble();
                     string? reply = Interlocked.Exchange(ref _replyField, null);
@@ -151,9 +151,9 @@ public sealed class BotDirector
                     {
                         NpcDefinition npc = shops[random.Next(shops.Count)];
                         await InteractAsync(npc.Id, cancellationToken);
-                        await Task.Delay(500, cancellationToken);
+                        await GameClock.Delay(500, cancellationToken);
                         await OptionAsync(npc.Id, DialogueAction.Trade, cancellationToken);
-                        await Task.Delay(500, cancellationToken);
+                        await GameClock.Delay(500, cancellationToken);
                         await CommandAsync($"Select {npc.Shop!.Keys.First()} 0 1", cancellationToken);
                         await OptionAsync(npc.Id, DialogueAction.Bye, cancellationToken);
                     }
@@ -203,7 +203,7 @@ public sealed class BotDirector
 
             uint speaker = BitConverter.ToUInt32(message, 2);
             string text = Encoding.Latin1.GetString(message, 6, message.Length - 6).Split('\0')[0];
-            if (ShouldEcho((int)speaker, text, Environment.TickCount64) && Random.Shared.NextDouble() < 0.5)
+            if (ShouldEcho((int)speaker, text, GameClock.TickCount64) && Random.Shared.NextDouble() < 0.5)
                 Interlocked.Exchange(ref _replyField, $"{EchoPrefix}{(text.Length > 30 ? text[..30] : text)}");
         }
 

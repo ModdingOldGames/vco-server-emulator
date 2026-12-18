@@ -19,7 +19,7 @@ namespace OpenVCO.Client
     /// </summary>
     public sealed class GameClient : IDisposable
     {
-        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        private static readonly long ClockStart = GameClock.Timestamp;
 
         private readonly ConcurrentQueue<byte[]> _inbox = new ConcurrentQueue<byte[]>();
         private readonly List<Waiter> _waiters = new List<Waiter>();
@@ -45,8 +45,9 @@ namespace OpenVCO.Client
         /// <summary>Property dictionary announced by the server (0x09).</summary>
         public PropertySchema Schema => _schema;
 
-        /// <summary>Monotonic seconds used for entity extrapolation (<see cref="Entity.PositionAt"/>).</summary>
-        public static double Now => Clock.Elapsed.TotalSeconds;
+        /// <summary>Monotonic seconds used for entity extrapolation (<see cref="Entity.PositionAt"/>), on the game clock
+        /// (<see cref="GameClock"/>, real time unless a test speeds it up).</summary>
+        public static double Now => (GameClock.Timestamp - ClockStart) / (double)GameClock.Frequency;
 
         public bool IsConnected => _connection?.IsOpen == true;
 

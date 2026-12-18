@@ -40,13 +40,13 @@ public sealed partial class ClientSession
     private long _comboUntil;
     private int _comboBonus;
 
-    public bool ComboActive => _comboUntil > Environment.TickCount64;
+    public bool ComboActive => _comboUntil > GameClock.TickCount64;
 
     public int ComboBonus => ComboActive ? _comboBonus : 0;
 
     private void StartCombo(WorkStunt stunt)
     {
-        _comboUntil = Environment.TickCount64 + Math.Max(1, stunt.DurationSeconds > 0 ? stunt.DurationSeconds : 20) * 1000L;
+        _comboUntil = GameClock.TickCount64 + Math.Max(1, stunt.DurationSeconds > 0 ? stunt.DurationSeconds : 20) * 1000L;
         _comboBonus = 0;
     }
 
@@ -147,7 +147,7 @@ public sealed partial class ClientSession
 
     public void WoundingShotHits(MonsterDefinition monster, MonsterState state, int stuntLevel)
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         state.HeldUntil = Math.Max(state.HeldUntil, now + (long)(WoundingHoldFor(stuntLevel, WorkStuntLevel("WORK_USKILL_SESHANG")) * 1000));
         int paralysis = WorkStuntLevel("WORK_USKILL_SESHANG");
         if (paralysis > 0 && CombatRules.Chance(paralysis))

@@ -518,7 +518,7 @@ namespace OpenVCO.Bots.Behaviours
         public static double MemoryDays { get; set; } = 3;
         public static double FriendDays { get; set; } = 30;
         public static int Capacity { get; set; } = 20000;
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.UtcNow;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.UtcNow;
 
         private static readonly object Sync = new object();
         private static readonly Dictionary<string, Memory> Book = new Dictionary<string, Memory>(StringComparer.OrdinalIgnoreCase);
@@ -632,7 +632,7 @@ namespace OpenVCO.Bots.Behaviours
         public static int AreaLinesPerMinute { get; set; } = 6;
         public static float AreaRadius { get; set; } = 25f;
         public static double BidSeconds { get; set; } = 0.8;
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.UtcNow;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.UtcNow;
 
         private static readonly object Sync = new object();
         private static readonly Dictionary<string, List<DateTime>> BotLines = new Dictionary<string, List<DateTime>>(StringComparer.OrdinalIgnoreCase);

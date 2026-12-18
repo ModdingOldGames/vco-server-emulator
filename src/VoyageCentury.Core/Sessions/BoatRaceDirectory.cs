@@ -86,7 +86,7 @@ public sealed class BoatRaceDirectory
     private readonly HashSet<ClientSession> _watchers = [];
     private long _lastStep;
 
-    private static long Now => Environment.TickCount64;
+    private static long Now => GameClock.TickCount64;
 
     public int SecondsLeft => (int)Math.Max(0, (PhaseEnds - Now + 999) / 1000);
 

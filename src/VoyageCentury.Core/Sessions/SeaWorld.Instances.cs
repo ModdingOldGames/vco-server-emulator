@@ -12,7 +12,7 @@ public sealed class SeaInstanceState
     public float Z { get; set; }
     public List<int> Ships { get; } = [];
     public int BossId { get; set; }
-    public long LastReset { get; set; } = Environment.TickCount64;
+    public long LastReset { get; set; } = GameClock.TickCount64;
     public int Resets { get; set; }
 }
 

@@ -33,7 +33,7 @@ public sealed partial class ClientSession
     private (float X, float Z)? _heldOrder;
 
     /// <summary>True while a ram charge, a grapple or boarders hauling the ship alongside hold the helm.</summary>
-    public bool HelmHeld => _helmHeldUntil > Environment.TickCount64;
+    public bool HelmHeld => _helmHeldUntil > GameClock.TickCount64;
 
     /// <summary>Ram charges and grapples started and struck (diagnostics and tests).</summary>
     public int RamCharges { get; private set; }
@@ -45,7 +45,7 @@ public sealed partial class ClientSession
     /// <summary>Takes the helm for a stunt (at most seconds): the route is dropped, orders are kept for later.</summary>
     private int HoldHelm(float seconds)
     {
-        _helmHeldUntil = Environment.TickCount64 + (long)(Math.Max(0.5f, seconds) * 1000);
+        _helmHeldUntil = GameClock.TickCount64 + (long)(Math.Max(0.5f, seconds) * 1000);
         _heldOrder = null;
         ClearRoute();
         return ++_helmSerial;
@@ -150,7 +150,7 @@ public sealed partial class ClientSession
         float charge = MathF.Max(cruise * Math.Max(100, Pvp.RamChargeSpeedPercent) / 100f, cruise + 1f);
         int serial = HoldHelm(Pvp.RamChargeSeconds + Pvp.RamRecoilSeconds + 1f);
         int scene = Scene;
-        long started = Environment.TickCount64;
+        long started = GameClock.TickCount64;
         (float X, float Z)? aimed = null;
         int planned = -1;
         bool wasBowOn = false;
@@ -177,7 +177,7 @@ public sealed partial class ClientSession
                 RamStrike(serial, level, npc, player, x, z, at);
                 return;
             }
-            if ((Environment.TickCount64 - started) / 1000f >= Pvp.RamChargeSeconds)
+            if ((GameClock.TickCount64 - started) / 1000f >= Pvp.RamChargeSeconds)
             {
                 RamMissed(serial, $"The {enemy} slips away: your ram misses.");
                 return;

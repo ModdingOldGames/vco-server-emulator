@@ -49,7 +49,7 @@ public sealed class SeaNpcState
         get => _target;
         set
         {
-            if (value != null && value != _target) FightingSince = Environment.TickCount64;
+            if (value != null && value != _target) FightingSince = GameClock.TickCount64;
             _target = value;
         }
     }
@@ -64,15 +64,15 @@ public sealed class SeaNpcState
 
     /// <summary>Stacks of an accident still running (0 when none).</summary>
     public int AccidentStacks(string key)
-        => Accidents.TryGetValue(key, out SeaAccident? accident) && accident.Until > Environment.TickCount64 ? accident.Stacks : 0;
+        => Accidents.TryGetValue(key, out SeaAccident? accident) && accident.Until > GameClock.TickCount64 ? accident.Stacks : 0;
 
     /// <summary>Speed share left by Damage Square Sail (-3 % a stack) and Damage Rudder (-2 % a stack) [server], at least 40 %.</summary>
     public float SpeedFactor => MathF.Max(0.4f, 1f - 0.03f * AccidentStacks(SeaAccident.SquareSail) - 0.02f * AccidentStacks(SeaAccident.Rudder))
-        * (Accidents.TryGetValue(SeaAccident.Hooked, out SeaAccident? hook) && hook.Until > Environment.TickCount64 ? (100 - hook.Amount) / 100f : 1f);
+        * (Accidents.TryGetValue(SeaAccident.Hooked, out SeaAccident? hook) && hook.Until > GameClock.TickCount64 ? (100 - hook.Amount) / 100f : 1f);
 
     /// <summary>Cannon hit rating lost to Smoke (-2 a stack, the buff text) and a smoke thrower's cloud (its percent).</summary>
     public int HitPenalty => 2 * AccidentStacks(SeaAccident.Smoke)
-        + (Accidents.TryGetValue(SeaAccident.SmokeCloud, out SeaAccident? cloud) && cloud.Until > Environment.TickCount64 ? cloud.Amount : 0);
+        + (Accidents.TryGetValue(SeaAccident.SmokeCloud, out SeaAccident? cloud) && cloud.Until > GameClock.TickCount64 ? cloud.Amount : 0);
 
     /// <summary>A fleeing raider drops a mine behind it now and then (SeaWorld.Weapons.cs).</summary>
     public long NextMineAt { get; set; }
@@ -120,7 +120,7 @@ public sealed class SeaNpcState
 
     public long HomeSince { get; set; }
 
-    public long SpawnedAt { get; set; } = Environment.TickCount64;
+    public long SpawnedAt { get; set; } = GameClock.TickCount64;
 
     /// <summary>Broadsides fired, legs sailed (diagnostics and tests).</summary>
     public int VolleysFired { get; set; }
@@ -231,7 +231,7 @@ public sealed partial class SeaWorld
 
     public static SeaWorld Of(ServerContext context) => Worlds.GetValue(context, key => new SeaWorld(key));
 
-    public static long Now => Environment.TickCount64;
+    public static long Now => GameClock.TickCount64;
 
     public IEnumerable<SeaNpcState> InScene(int scene, int copy = 0) => _ships.Values.Where(ship => ship.Definition.Scene == scene && ship.Definition.Copy == copy);
 
@@ -304,7 +304,7 @@ public sealed partial class SeaWorld
     {
         _ = Task.Run(async () =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(Math.Max(0.05, seconds)));
+            await GameClock.Delay(TimeSpan.FromSeconds(Math.Max(0.05, seconds)));
             lock (_context.World.Sync)
             {
                 try
@@ -326,7 +326,7 @@ public sealed partial class SeaWorld
         int period = Math.Clamp(Combat.Ai.TickMilliseconds, 100, 2000);
         _ = Task.Run(async () =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(period));
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(period), VoyageCentury.Core.Hosting.GameTimeProvider.Instance);
             while (await timer.WaitForNextTickAsync())
             {
                 lock (_context.World.Sync)

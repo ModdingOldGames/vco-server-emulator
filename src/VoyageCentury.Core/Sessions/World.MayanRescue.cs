@@ -57,7 +57,7 @@ public sealed partial class World
         string[] points = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
         var rescue = new RescueState
         {
-            Order = order, Deadline = Environment.TickCount64 + ExecutionSeconds * 1000L,
+            Order = order, Deadline = GameClock.TickCount64 + ExecutionSeconds * 1000L,
             Directions = order.Select(m => points[(int)Math.Round(Bearing(m) / 45) % 8]).ToList(),
         };
         _rescues[copy] = rescue;
@@ -68,7 +68,7 @@ public sealed partial class World
 
     private void AdvanceRescue(int copy, RescueState rescue)
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         while (!rescue.Done)
         {
             MonsterDefinition guard = rescue.Order[rescue.Turn];

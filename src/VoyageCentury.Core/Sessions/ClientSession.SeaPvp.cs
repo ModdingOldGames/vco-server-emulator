@@ -422,7 +422,7 @@ public sealed partial class ClientSession
 
     private void NoticeSeaAttacker(ClientSession attacker)
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now - _pvpNoticeAt < 10000) return;
         _pvpNoticeAt = now;
         SystemMessage($"{attacker.Name} attacks your ship!", SystemMessageKind.System);

@@ -190,7 +190,7 @@ public sealed partial class ClientSession
         {
             for (int check = 0; check < MaxArrivalChecks; check++)
             {
-                await Task.Delay(delay);
+                await GameClock.Delay(delay);
                 lock (Context.World.Sync)
                 {
                     if (serial != _linkSerial || Mover == null || Scene != scene) return;

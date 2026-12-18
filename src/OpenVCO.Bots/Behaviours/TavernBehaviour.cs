@@ -61,7 +61,7 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>This brain's switch; off by default where idle spells are off (IdleBudget.Enabled, test assemblies).</summary>
         public bool Enabled { get; set; } = IdleBudget.Enabled;
         /// <summary>Local clock for the hour of the day (tests replace it).</summary>
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.Now;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.Now;
         /// <summary>Earliest gap (s) between two visits of one bot.</summary>
         public double Interval { get; set; } = 1500;
         /// <summary>How long a visit lasts (s), drawn between these.</summary>

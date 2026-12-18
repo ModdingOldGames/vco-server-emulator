@@ -10,7 +10,7 @@ public sealed partial class World
     public int WakeTreasureGuardians(TreasureSpot spot, int copy, ClientSession digger)
     {
         int woken = 0;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         string key = spot.GuardianKey;
         foreach (MonsterDefinition guard in _context.Data.Monsters.Values.Where(m => m.SummonedBy == key && m.Scene == spot.Scene).OrderBy(m => m.Id).ToList())
         {
@@ -38,7 +38,7 @@ public sealed partial class World
     {
         if (lurer.Mover == null) return 0;
         (float x, float z) = lurer.Mover.Now();
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         int lured = 0;
         foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(m => m.Scene == lurer.Scene).ToList())
         {

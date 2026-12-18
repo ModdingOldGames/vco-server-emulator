@@ -22,9 +22,9 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Seconds since this captain was last attacked (int.MaxValue when never).</summary>
-    public int SecondsSinceAttacked => _attackedAt == 0 ? int.MaxValue : (int)Math.Min(int.MaxValue, (Environment.TickCount64 - _attackedAt) / 1000);
+    public int SecondsSinceAttacked => _attackedAt == 0 ? int.MaxValue : (int)Math.Min(int.MaxValue, (GameClock.TickCount64 - _attackedAt) / 1000);
 
-    private static long UnixNow => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    private static long UnixNow => GameClock.UnixSeconds;
 
     // ---------------------------------------------------------------- wounded sailors
 

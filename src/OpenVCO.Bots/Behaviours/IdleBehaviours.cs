@@ -47,7 +47,7 @@ namespace OpenVCO.Bots.Behaviours
     public static class IdleBudget
     {
         /// <summary>Local clock for the hour of the day (tests replace it).</summary>
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.Now;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.Now;
 
         /// <summary>Default of <see cref="LoiterBehaviour.Enabled"/> and <see cref="AcknowledgeReflex.Enabled"/> for brains made
         /// from now on (a test assembly whose bots must work without pause turns it off and opts single brains back in).</summary>
@@ -81,7 +81,7 @@ namespace OpenVCO.Bots.Behaviours
     /// </summary>
     public static class SocialBoard
     {
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.UtcNow;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.UtcNow;
 
         public static int SceneEmotesPerMinute { get; set; } = 8;
         public static double BotEmoteSeconds { get; set; } = 12;

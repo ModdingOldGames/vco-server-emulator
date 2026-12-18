@@ -101,9 +101,9 @@ public sealed partial class ClientSession
             SystemMessage(AtSea ? "Land pets stay ashore." : "Call this pet at sea.");
             return false;
         }
-        if (pet.DeadUntil > DateTime.UtcNow.Ticks)
+        if (pet.DeadUntil > GameClock.UtcNow.Ticks)
         {
-            int minutes = (int)Math.Ceiling(TimeSpan.FromTicks(pet.DeadUntil - DateTime.UtcNow.Ticks).TotalMinutes);
+            int minutes = (int)Math.Ceiling(TimeSpan.FromTicks(pet.DeadUntil - GameClock.UtcNow.Ticks).TotalMinutes);
             SystemMessage($"{pet.Name} is still recovering and cannot be called for {minutes} more minute(s).", SystemMessageKind.Prompt);
             return false;
         }
@@ -351,7 +351,7 @@ public sealed partial class ClientSession
     {
         pet.Hp = 0;
         pet.Fealty = Math.Max(0, pet.Fealty - PetRule.DeathFealtyLoss);
-        pet.DeadUntil = DateTime.UtcNow.AddSeconds(PetRule.DeathWaitSeconds).Ticks;
+        pet.DeadUntil = GameClock.UtcNow.AddSeconds(PetRule.DeathWaitSeconds).Ticks;
         if (pet.Health <= 0) pet.Health = 1;
         pet.Out = false;
         HidePetObject("(pet dies)");
@@ -628,7 +628,7 @@ public sealed partial class ClientSession
     {
         PetStatLine s = PetStats(pet);
         PetSpecies? species = SpeciesOf(pet);
-        long now = DateTime.UtcNow.Ticks;
+        long now = GameClock.UtcNow.Ticks;
         int deadMinutes = pet.DeadUntil > now ? (int)Math.Ceiling(TimeSpan.FromTicks(pet.DeadUntil - now).TotalMinutes) : 0;
         string skills = string.Join("|", pet.Skills.Values.Select(key => key + ":" + (PetBook.SkillsByKey.GetValueOrDefault(key)?.Name ?? key)));
         string gear = string.Join("|", pet.Equipment.Select(pair => pair.Key + ":" + pair.Value.Name + ":" + pair.Value.Photo));

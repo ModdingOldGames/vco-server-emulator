@@ -100,7 +100,7 @@ public sealed partial class ClientSession
             return;
         }
         ItemStack? tool = node.Tools.Count > 0 ? WornTool(node) : null;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         // A recast before the deadline can redeploy the net, never spend SP or roll early.
         if (now < _nextGatherAt)
         {
@@ -278,7 +278,7 @@ public sealed partial class ClientSession
             price = (long)basePrice * (100 + premium) / 100;
         }
         int factor = Context.World.Market.FactorPermille(port.Place, item, rules);
-        if (!port.Produces.ContainsKey(item) && Gameplay.TrendingGood(DateTime.UtcNow) == item)
+        if (!port.Produces.ContainsKey(item) && Gameplay.TrendingGood(GameClock.UtcNow) == item)
         {
             // The fashionable good: a premium, and oversupply does not lower it.
             price = price * (100 + rules.TrendBonusPercent) / 100;
@@ -295,8 +295,8 @@ public sealed partial class ClientSession
     private void TickFashion(long tick)
     {
         if (tick % 60 != 0 || CurrentMarket == null) return;
-        long window = Gameplay.TrendWindow(DateTime.UtcNow);
-        if (window == _trendSeen || Gameplay.TrendingGood(DateTime.UtcNow) is not { } good) return;
+        long window = Gameplay.TrendWindow(GameClock.UtcNow);
+        if (window == _trendSeen || Gameplay.TrendingGood(GameClock.UtcNow) is not { } good) return;
         _trendSeen = window;
         SystemMessage($"Fashion news: {Context.Data.NameOf(good)} is all the rage. Traders who do not produce it pay {Gameplay.Market.TrendBonusPercent}% more.", SystemMessageKind.System);
     }

@@ -34,9 +34,9 @@ public sealed partial class ClientSession
 
     public ClientSession? DuelPartner => _duelWith is { InWorld: true } partner && partner._duelWith == this ? partner : null;
 
-    public bool Imprisoned => Character.PrisonUntil > DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    public bool Imprisoned => Character.PrisonUntil > GameClock.UnixSeconds;
 
-    public long PrisonSecondsLeft => Math.Max(0, Character.PrisonUntil - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+    public long PrisonSecondsLeft => Math.Max(0, Character.PrisonUntil - GameClock.UnixSeconds);
 
     private void ApplyPvpProperties()
     {
@@ -237,7 +237,7 @@ public sealed partial class ClientSession
     private void StrikePlayer(ClientSession target)
     {
         if (Mover == null || target.Mover == null || Hp <= 0) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now < _nextAttackAt || Stunned) return;
         (float x, float z) = Mover.Now();
         (float tx, float tz) = target.Mover.Now();
@@ -279,7 +279,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{dealt}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), "(pvp damage)");
         ToOthersHit(ChatPackets.FloatingText(ObjectId, $"-{dealt}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), ChatPackets.Effect(ObjectId, "wound", x, GroundAt(x, z, Height), z), attacker, "(pvp damage)");
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now - _pvpNoticeAt > 10000)
         {
             _pvpNoticeAt = now;
@@ -412,7 +412,7 @@ public sealed partial class ClientSession
     public void Arrest(string why)
     {
         int minutes = PvpRules.PrisonMinutes(Pvp, PvpRules.Murders(Pvp, Character.Notoriety));
-        Character.PrisonUntil = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + minutes * 60L;
+        Character.PrisonUntil = GameClock.UnixSeconds + minutes * 60L;
         Character.Notoriety = 0;
         Character.NotorietyClock = 0;
         Character.PkEnabled = false;
@@ -497,7 +497,7 @@ public sealed partial class ClientSession
             return;
         }
         target._duelAskedBy = this;
-        target._duelAskedUntil = Environment.TickCount64 + Pvp.DuelRequestSeconds * 1000L;
+        target._duelAskedUntil = GameClock.TickCount64 + Pvp.DuelRequestSeconds * 1000L;
         target.Send(UiPackets.ShowQuestionBox($"{Name} challenges you to a duel. Accept?", DuelAnswerCommand + " 1", DuelAnswerCommand + " 0"),
             $"(duel request from {Name})");
         target.SystemMessage($"{Name} challenges you to a duel.", SystemMessageKind.Prompt);
@@ -509,7 +509,7 @@ public sealed partial class ClientSession
     {
         ClientSession? challenger = _duelAskedBy;
         _duelAskedBy = null;
-        if (challenger == null || !challenger.InWorld || Environment.TickCount64 > _duelAskedUntil || challenger.Scene != Scene)
+        if (challenger == null || !challenger.InWorld || GameClock.TickCount64 > _duelAskedUntil || challenger.Scene != Scene)
         {
             SystemMessage("The challenge is no longer open.");
             return;
@@ -522,7 +522,7 @@ public sealed partial class ClientSession
         if (DuelPartner != null || challenger.DuelPartner != null) return;
         _duelWith = challenger;
         challenger._duelWith = this;
-        long until = Environment.TickCount64 + Pvp.DuelSeconds * 1000L;
+        long until = GameClock.TickCount64 + Pvp.DuelSeconds * 1000L;
         _duelUntil = challenger._duelUntil = until;
         string text = $"The duel between {challenger.Name} and {Name} begins! ({Pvp.DuelSeconds} seconds)";
         SystemMessage(text, SystemMessageKind.System);
@@ -544,7 +544,7 @@ public sealed partial class ClientSession
             EndDuel(partner, $"{Name} ran from the duel; {partner.Name} wins.");
             return;
         }
-        if (Environment.TickCount64 > _duelUntil) EndDuel(null, $"Time is up: the duel between {Name} and {partner.Name} is a draw.");
+        if (GameClock.TickCount64 > _duelUntil) EndDuel(null, $"Time is up: the duel between {Name} and {partner.Name} is a draw.");
     }
 
     private void EndDuel(ClientSession? winner, string text)

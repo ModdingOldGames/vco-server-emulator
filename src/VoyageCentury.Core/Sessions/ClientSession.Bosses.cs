@@ -8,21 +8,21 @@ namespace VoyageCentury.Core.Sessions;
 /// <summary>What instance floor bosses do to a player (World.Bosses.cs): sleep, silence, area damage, defence loss, execute.</summary>
 public sealed partial class ClientSession
 {
-    /// <summary>Asleep (a boss's Sleep): no blows, no skills until then (Environment.TickCount64).</summary>
+    /// <summary>Asleep (a boss's Sleep): no blows, no skills until then (GameClock.TickCount64).</summary>
     public long BossSleepUntil { get; private set; }
 
-    /// <summary>Silenced (a boss's Silence): no special skills until then (Environment.TickCount64).</summary>
+    /// <summary>Silenced (a boss's Silence): no special skills until then (GameClock.TickCount64).</summary>
     public long BossSilenceUntil { get; private set; }
 
     private long _bossDefenceLossUntil;
     private int _bossDefenceLoss;
 
-    public bool Silenced => Environment.TickCount64 < BossSilenceUntil;
+    public bool Silenced => GameClock.TickCount64 < BossSilenceUntil;
 
     /// <summary>Defence a boss's curse takes away now (Dante's second phase).</summary>
-    public int BossDefenceLoss => Environment.TickCount64 < _bossDefenceLossUntil ? _bossDefenceLoss : 0;
+    public int BossDefenceLoss => GameClock.TickCount64 < _bossDefenceLossUntil ? _bossDefenceLoss : 0;
 
-    public bool Asleep => Environment.TickCount64 < BossSleepUntil;
+    public bool Asleep => GameClock.TickCount64 < BossSleepUntil;
 
     /// <summary>A boss's sleep; Immune buffs resist it. Returns whether the player fell asleep.</summary>
     public bool BossSleep(MonsterDefinition boss, int seconds)
@@ -32,7 +32,7 @@ public sealed partial class ClientSession
             SystemMessage($"You resist {boss.Name}'s sleep.", SystemMessageKind.System);
             return false;
         }
-        BossSleepUntil = Environment.TickCount64 + seconds * 1000L;
+        BossSleepUntil = GameClock.TickCount64 + seconds * 1000L;
         SystemMessage($"{boss.Name} puts you to sleep for {seconds} seconds: a blow will wake you.", SystemMessageKind.System);
         return true;
     }
@@ -55,7 +55,7 @@ public sealed partial class ClientSession
     public void BossSilence(MonsterDefinition boss, int seconds)
     {
         if (BuffFlag("Immune") || Resists("Backbone")) return;
-        BossSilenceUntil = Environment.TickCount64 + seconds * 1000L;
+        BossSilenceUntil = GameClock.TickCount64 + seconds * 1000L;
         SystemMessage($"{boss.Name} silences you for {seconds} seconds: no special skills.", SystemMessageKind.System);
     }
 
@@ -67,7 +67,7 @@ public sealed partial class ClientSession
             return;
         }
         _bossDefenceLoss = amount;
-        _bossDefenceLossUntil = Environment.TickCount64 + seconds * 1000L;
+        _bossDefenceLossUntil = GameClock.TickCount64 + seconds * 1000L;
         SystemMessage($"{boss.Name}'s curse takes {amount} defence from you for {seconds} seconds.", SystemMessageKind.System);
     }
 
@@ -115,7 +115,7 @@ public sealed partial class ClientSession
         SetHp(0);
         SetProperty("Dead", 1, visibleToOthers: true);
         bool help = !byPlayer && Team?.Members.Any(m => m != this && InPartyRange(m, 25) && m.Hp > 0 && m.WorkStuntLevel("WORK_USKILL_FH") > 0) == true;
-        _reviveDeadline = help ? Environment.TickCount64 + 20000 : 0;
+        _reviveDeadline = help ? GameClock.TickCount64 + 20000 : 0;
         string defeat = byPlayer ? $"You were killed by {opponent}." : $"You were knocked out by {opponent}.";
         SystemMessage(defeat + (help ? " A teammate has 20 seconds to revive you." : "")
             + " Click Return to Homeland beside the minimap to go back to your last port.");

@@ -17,7 +17,7 @@ public sealed class Mover
         Heading = heading;
         _startHeading = heading;
         TurnRate = turnRate;
-        _startedAt = Stopwatch.GetTimestamp();
+        _startedAt = GameClock.Timestamp;
     }
 
     public float DestinationX { get; private set; }
@@ -47,7 +47,7 @@ public sealed class Mover
         }
     }
 
-    public (float X, float Z) Now() => At(Stopwatch.GetTimestamp());
+    public (float X, float Z) Now() => At(GameClock.Timestamp);
 
     private (float X, float Z) At(long timestamp)
     {
@@ -55,30 +55,30 @@ public sealed class Mover
         float dz = DestinationZ - _startZ;
         float distance = MathF.Sqrt(dx * dx + dz * dz);
         if (distance < 1e-6f) return (DestinationX, DestinationZ);
-        float elapsed = MathF.Max(0f, (float)((timestamp - _startedAt) / (double)Stopwatch.Frequency));
+        float elapsed = MathF.Max(0f, (float)((timestamp - _startedAt) / (double)GameClock.Frequency));
         float fraction = MathF.Min(1f, elapsed * Speed / distance);
         return (_startX + dx * fraction, _startZ + dz * fraction);
     }
 
-    /// <summary>When the current leg ends (Stopwatch timestamp).</summary>
+    /// <summary>When the current leg ends (GameClock timestamp).</summary>
     private long EndTimestamp
     {
         get
         {
             float dx = DestinationX - _startX, dz = DestinationZ - _startZ;
             float seconds = MathF.Sqrt(dx * dx + dz * dz) / MathF.Max(1e-3f, Speed);
-            return _startedAt + (long)(Math.Min(seconds, 1e6) * Stopwatch.Frequency);
+            return _startedAt + (long)(Math.Min(seconds, 1e6) * GameClock.Frequency);
         }
     }
 
     /// <summary>Seconds until the current leg ends (0 once it has).</summary>
-    public float SecondsLeft => MathF.Max(0f, (float)((EndTimestamp - Stopwatch.GetTimestamp()) / (double)Stopwatch.Frequency));
+    public float SecondsLeft => MathF.Max(0f, (float)((EndTimestamp - GameClock.Timestamp) / (double)GameClock.Frequency));
 
     public int HeadingNow()
     {
         if (TurnRate <= 0) return Heading;
         float difference = Wrap(Heading - _startHeading);
-        float turned = TurnRate * MathF.Max(0f, (float)((Stopwatch.GetTimestamp() - _startedAt) / (double)Stopwatch.Frequency));
+        float turned = TurnRate * MathF.Max(0f, (float)((GameClock.Timestamp - _startedAt) / (double)GameClock.Frequency));
         if (turned >= MathF.Abs(difference)) return Heading;
         float heading = _startHeading + MathF.Sign(difference) * turned;
         return ((int)MathF.Round(heading) % 3600 + 3600) % 3600;
@@ -114,7 +114,7 @@ public sealed class Mover
         }
         DestinationX = x;
         DestinationZ = z;
-        _startedAt = Stopwatch.GetTimestamp();
+        _startedAt = GameClock.Timestamp;
         Manoeuvring = false;
         Turn = ShipManeuver.TurnSign(heading, Heading) * Math.Max(0, TurnRate);
         return (_startX, _startZ);
@@ -127,14 +127,14 @@ public sealed class Mover
     /// </summary>
     public (float X, float Z) Begin(ManeuverLeg leg, bool chained)
     {
-        long now = Stopwatch.GetTimestamp();
+        long now = GameClock.Timestamp;
         long start = now;
         if (chained)
         {
             // the next chord is sent a moment before the last one ends (or the timer wakes a little late): it starts when
             // the last one ends, within a second either way
             long end = EndTimestamp;
-            if (Math.Abs(now - end) < Stopwatch.Frequency) start = end;
+            if (Math.Abs(now - end) < GameClock.Frequency) start = end;
         }
         _startX = leg.FromX;
         _startZ = leg.FromZ;

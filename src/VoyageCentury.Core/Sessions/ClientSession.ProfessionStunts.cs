@@ -28,10 +28,10 @@ public sealed partial class ClientSession
     private long _boardingUntil;
 
     /// <summary>The ship is in a boarding fight (see <see cref="BoardingFightSeconds"/>).</summary>
-    public bool InBoardingFight => AtSea && !SeaSunk && Environment.TickCount64 < _boardingUntil;
+    public bool InBoardingFight => AtSea && !SeaSunk && GameClock.TickCount64 < _boardingUntil;
 
     /// <summary>Grappling hooks fly between this ship and another: the boarding fight starts (or goes on).</summary>
-    public void MarkBoardingFight() => _boardingUntil = Environment.TickCount64 + BoardingFightSeconds * 1000L;
+    public void MarkBoardingFight() => _boardingUntil = GameClock.TickCount64 + BoardingFightSeconds * 1000L;
 
     /// <summary>Hull share (permille of the hull) Urgent Repair restores each second: 5 % at level 1 (research_2007
     /// sec3_stunts [high]); Suspend.ini says the amount "depends on the level of the skill", +0.5 % a level above 1
@@ -137,13 +137,13 @@ public sealed partial class ClientSession
     private long _detoxUntil;
 
     /// <summary>An antidote's ward is running: poison debuffs do not take.</summary>
-    public bool Detoxed => Environment.TickCount64 < _detoxUntil;
+    public bool Detoxed => GameClock.TickCount64 < _detoxUntil;
 
     private void StartAntidoteWard()
     {
         int seconds = AntidoteWardSecondsPerLevel * UniqueSkillLevel("US_TOXIC");
         if (seconds <= 0) return;
-        _detoxUntil = Environment.TickCount64 + seconds * 1000L;
+        _detoxUntil = GameClock.TickCount64 + seconds * 1000L;
         SystemMessage($"Your knowledge of poisons keeps the antidote working for {seconds} seconds.");
     }
 

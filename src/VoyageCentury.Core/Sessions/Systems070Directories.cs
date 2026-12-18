@@ -158,7 +158,7 @@ public sealed class Systems070Directory
         var fleet = new FleetGroup
         {
             Name = name, Captain = captain, Members = [captain], Guild = guild, Fund = fund,
-            UpkeepDay = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+            UpkeepDay = GameClock.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
         };
         _store.Fleets.Add(fleet);
         Save();
@@ -172,7 +172,7 @@ public sealed class Systems070Directory
     public List<FleetGroup> TickFleets(DateTime? at = null)
     {
         FleetRule070 rule = _context.Data.Research070.Fleets;
-        DateTime now = at ?? DateTime.Now;
+        DateTime now = at ?? GameClock.Now;
         string today = now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var gone = new List<FleetGroup>();
         if (now.Hour < rule.UpkeepHour) return gone;
@@ -242,7 +242,7 @@ public sealed class Systems070Directory
 
     public ArenaCup NewCup(int type, long startsAt)
     {
-        var cup = new ArenaCup { Id = _store.NextCup++, Type = type, State = ArenaCup.Signup, OpenedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), StartsAt = startsAt };
+        var cup = new ArenaCup { Id = _store.NextCup++, Type = type, State = ArenaCup.Signup, OpenedAt = GameClock.UnixSeconds, StartsAt = startsAt };
         _store.Cups.Add(cup);
         int done = _store.Cups.Count(c => c.State == ArenaCup.Done);
         if (done > CupHistoryLimit) _store.Cups.Remove(_store.Cups.First(c => c.State == ArenaCup.Done));
@@ -255,7 +255,7 @@ public sealed class Systems070Directory
     {
         var result = new ArenaResult
         {
-            Id = _store.NextMatch++, Type = type, At = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), SideA = sideA.ToList(), SideB = sideB.ToList(),
+            Id = _store.NextMatch++, Type = type, At = GameClock.UnixSeconds, SideA = sideA.ToList(), SideB = sideB.ToList(),
             Winner = winner, KnockOutsA = knockOutsA, KnockOutsB = knockOutsB, Cup = cup, Unit = unit, LabelA = labelA, LabelB = labelB,
         };
         _store.Arena.Add(result);
@@ -292,7 +292,7 @@ public sealed class Systems070Directory
     public AuctionLot List(string seller, string item, int photo, int amount, long price, int hours = 24, string password = "", long listedAt = 0, bool save = true,
         ItemStack? copy = null)
     {
-        long now = listedAt > 0 ? listedAt : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = listedAt > 0 ? listedAt : GameClock.UnixSeconds;
         var lot = new AuctionLot
         {
             Id = _store.NextLot++, Seller = seller, Item = item, Photo = photo, Amount = amount, Price = price, ListedAt = now,
@@ -324,7 +324,7 @@ public sealed class Systems070Directory
     /// </summary>
     public int ExpireLots()
     {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         List<AuctionLot> expired = _store.Lots.Where(l => l.ExpiresAt > 0 && l.ExpiresAt <= now).ToList();
         foreach (AuctionLot lot in expired)
         {
@@ -333,7 +333,7 @@ public sealed class Systems070Directory
             if (seller == null) continue;
             seller.Parcels.Add(new ParcelEntry
             {
-                Sender = "Auction House", Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+                Sender = "Auction House", Date = GameClock.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture),
                 Message = "Your lot was not sold.", View = ViewId.BagItems,
                 Item = lot.Copy(lot.Amount),
             });

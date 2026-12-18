@@ -18,7 +18,7 @@ public sealed partial class World
     {
         Research070Rules research = _context.Data.Research070;
         if (research.Bosses.Count == 0) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         foreach (((int id, int copy), MonsterState state) in _monsters.ToList())
         {
             if (state.Dead || state.Target == null || !_context.Data.Monsters.TryGetValue(id, out MonsterDefinition? boss)) continue;
@@ -112,7 +112,7 @@ public sealed partial class World
     public int Summon(MonsterDefinition boss, BossRule rule, int copy, ClientSession? target)
     {
         int woken = 0;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         foreach (MonsterDefinition add in _context.Data.Monsters.Values.Where(m => m.SummonedBy == rule.Key && m.Scene == boss.Scene).OrderBy(m => m.Id).ToList())
         {
             if (woken >= Math.Max(1, rule.SummonCount)) break;

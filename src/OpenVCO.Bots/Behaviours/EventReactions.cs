@@ -162,7 +162,7 @@ namespace OpenVCO.Bots.Behaviours
             public string AnsweredBy = "";
         }
 
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.UtcNow;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.UtcNow;
         private static readonly object Sync = new object();
         private static readonly Dictionary<int, Cue> Cues = new Dictionary<int, Cue>();
 

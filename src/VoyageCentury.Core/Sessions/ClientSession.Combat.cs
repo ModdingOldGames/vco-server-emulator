@@ -86,7 +86,7 @@ public sealed partial class ClientSession
         // the seated loop is held through the action field of 0x2a PlaceObject.
         _ = Task.Run(async () =>
         {
-            await Task.Delay(SitDownMilliseconds);
+            await GameClock.Delay(SitDownMilliseconds);
             lock (Context.World.Sync) HoldSitting();
         });
     }
@@ -242,7 +242,7 @@ public sealed partial class ClientSession
     {
         MonsterState state = Context.World.Monster(monster, Copy);
         if (state.Dead || Mover == null || Hp <= 0) return;
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now < _nextAttackAt || Stunned) return;
         CombatRuleSet rules = Rule.Combat;
         string fight = FightingSkill();
@@ -293,7 +293,7 @@ public sealed partial class ClientSession
     public void TakeMonsterHit(MonsterDefinition monster, MonsterState state)
     {
         if (Mover == null || Hp <= 0 || AtSea || Scene != monster.Scene) return;
-        if (Environment.TickCount64 < state.StunnedUntil || !Context.World.CanStrike(monster, state, this)) return;
+        if (GameClock.TickCount64 < state.StunnedUntil || !Context.World.CanStrike(monster, state, this)) return;
         if (state.TargetsPet && PetTakesMonsterHit(monster, state)) return;
         CombatRuleSet rules = Rule.Combat;
         MarkAttacked();
@@ -415,7 +415,7 @@ public sealed partial class ClientSession
 
     private void WarnClaimed(MonsterDefinition monster, MonsterState state)
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (now - _claimWarnedAt < 5000) return;
         _claimWarnedAt = now;
         SystemMessage($"The {monster.Name} is claimed by {state.Owner?.Name} (yellow name): no experience or spoils for you while it is.");

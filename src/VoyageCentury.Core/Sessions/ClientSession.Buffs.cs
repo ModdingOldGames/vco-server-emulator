@@ -21,7 +21,7 @@ public sealed partial class ClientSession
     private sealed class ActiveBuff
     {
         public required BuffDefinition Definition { get; init; }
-        /// <summary>Environment.TickCount64 when it ends (online time), or unix seconds for real-time buffs.</summary>
+        /// <summary>GameClock.TickCount64 when it ends (online time), or unix seconds for real-time buffs.</summary>
         public long Ends { get; set; }
         public int Stacks { get; set; } = 1;
         public string Source { get; set; } = "";
@@ -75,17 +75,17 @@ public sealed partial class ClientSession
 
     private bool BuffFlag(string flag) => _buffs.Values.Any(buff => buff.Definition.Has(flag));
 
-    public bool Stunned => BuffFlag("Stun") || Environment.TickCount64 < BossSleepUntil;
+    public bool Stunned => BuffFlag("Stun") || GameClock.TickCount64 < BossSleepUntil;
 
     public bool KeepsItemsOnDeath => BuffFlag("KeepItems");
 
     private static int SecondsLeft(ActiveBuff buff)
         => (int)Math.Max(0, buff.Definition.RealTime
-            ? buff.Ends - DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-            : (buff.Ends - Environment.TickCount64 + 999) / 1000);
+            ? buff.Ends - GameClock.UnixSeconds
+            : (buff.Ends - GameClock.TickCount64 + 999) / 1000);
 
     private static long EndOf(BuffDefinition definition, int seconds)
-        => definition.RealTime ? DateTimeOffset.UtcNow.ToUnixTimeSeconds() + seconds : Environment.TickCount64 + seconds * 1000L;
+        => definition.RealTime ? GameClock.UnixSeconds + seconds : GameClock.TickCount64 + seconds * 1000L;
 
     /// <summary>
     /// Applies a buff. A debuff is refused while an "Immune" buff runs; a "Cleanse" buff removes every debuff first. The same
@@ -323,12 +323,12 @@ public sealed partial class ClientSession
     private void LoadBuffs()
     {
         _buffs.Clear();
-        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long now = GameClock.UnixSeconds;
         foreach (SavedBuff saved in Character.Buffs ?? [])
         {
             BuffDefinition? definition = Context.Data.Buffs.Find(saved.Key);
             if (definition == null) continue;
-            long ends = definition.RealTime ? saved.Until : Environment.TickCount64 + saved.Left * 1000L;
+            long ends = definition.RealTime ? saved.Until : GameClock.TickCount64 + saved.Left * 1000L;
             if (definition.RealTime ? saved.Until <= now : saved.Left <= 0) continue;
             _buffs[definition.Key] = new ActiveBuff { Definition = definition, Ends = ends, Stacks = Math.Clamp(saved.Stacks, 1, MaxBuffStacks), Source = "saved" };
         }

@@ -334,7 +334,7 @@ namespace OpenVCO.Bots.Behaviours
         public static double AnswerWindowSeconds { get; set; } = 30;
 
         /// <summary>The clock (tests replace it).</summary>
-        public static Func<DateTime> Clock { get; set; } = () => DateTime.UtcNow;
+        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.UtcNow;
 
         private static readonly object Sync = new object();
         private static readonly HashSet<string> Bots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

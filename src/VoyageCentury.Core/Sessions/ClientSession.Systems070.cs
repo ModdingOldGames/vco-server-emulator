@@ -178,9 +178,9 @@ public sealed partial class ClientSession
             SystemMessage(stunt.Sea ? "That special skill can only be used at sea." : "That special skill can only be used on land.");
             return;
         }
-        if (_skillReady.TryGetValue(entry.Key, out DateTime ready) && ready > DateTime.UtcNow)
+        if (_skillReady.TryGetValue(entry.Key, out DateTime ready) && ready > GameClock.UtcNow)
         {
-            SystemMessage($"That special skill is ready again in {Math.Ceiling((ready - DateTime.UtcNow).TotalSeconds)} seconds.");
+            SystemMessage($"That special skill is ready again in {Math.Ceiling((ready - GameClock.UtcNow).TotalSeconds)} seconds.");
             return;
         }
         if (Sp < stunt.SpCost)
@@ -198,7 +198,7 @@ public sealed partial class ClientSession
         if (support && !CastSupport(stunt.Key, entry.Level, patient)) return;
         SetSp(Sp - stunt.SpCost);
         int cooldown = WorkStuntCooldown(stunt);
-        _skillReady[entry.Key] = DateTime.UtcNow.AddSeconds(cooldown);
+        _skillReady[entry.Key] = GameClock.UtcNow.AddSeconds(cooldown);
         Send(ChatPackets.Script(0, $"UniqueSkillReload {entry.Key} {cooldown * 1000}"), "(work stunt cooldown)");
         if (!support)
         {
@@ -271,7 +271,7 @@ public sealed partial class ClientSession
         foreach ((int _, string key) in Character.AutoSkills.OrderBy(pair => pair.Key))
         {
             int row = Character.UniqueSkills.FindIndex(e => e.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-            if (row < 0 || (_skillReady.TryGetValue(Character.UniqueSkills[row].Key, out DateTime ready) && ready > DateTime.UtcNow)) continue;
+            if (row < 0 || (_skillReady.TryGetValue(Character.UniqueSkills[row].Key, out DateTime ready) && ready > GameClock.UtcNow)) continue;
             UseUniqueSkill(row);
             return;
         }
@@ -397,7 +397,7 @@ public sealed partial class ClientSession
                 if (mine != null) return $"You already sail in {mine.Name}.";
                 if (!fleet.Recruiting) return $"{fleet.Name} takes no new members.";
                 if (!fleet.Applicants.Contains(Name, StringComparer.OrdinalIgnoreCase)) fleet.Applicants.Add(Name);
-                fleet.AppliedAt[Name] = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                fleet.AppliedAt[Name] = GameClock.UnixSeconds;
                 Systems.Save();
                 TellFleet(fleet, $"{Name} asks to join {fleet.Name}.");
                 return $"You ask to join {fleet.Name}.";
@@ -618,7 +618,7 @@ public sealed partial class ClientSession
 
     private static string TimeLeft(AuctionLot lot)
     {
-        long seconds = Math.Max(0, lot.ExpiresAt - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        long seconds = Math.Max(0, lot.ExpiresAt - GameClock.UnixSeconds);
         return seconds >= 3600 ? $"{seconds / 3600}h" : $"{Math.Max(1, seconds / 60)}m";
     }
 

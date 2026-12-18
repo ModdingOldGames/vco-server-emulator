@@ -156,7 +156,7 @@ public sealed class TownPlacement
         if (watchers.Count == 0 || !NearArrival(scene, at.X, at.Z, watchers)) return null;
         List<(float X, float Z)> taken = _context.World.Sessions
             .Where(s => s != bot && s.InWorld && s.IsBot && s.Scene == scene && s.Mover != null).Select(s => s.Mover!.Now()).ToList();
-        return Spot(scene, watchers, taken, new Random(unchecked(bot.Name.GetHashCode() ^ (int)Environment.TickCount64)));
+        return Spot(scene, watchers, taken, new Random(unchecked(bot.Name.GetHashCode() ^ (int)GameClock.TickCount64)));
     }
 
     private static double Distance((float X, float Z) a, (float X, float Z) b)

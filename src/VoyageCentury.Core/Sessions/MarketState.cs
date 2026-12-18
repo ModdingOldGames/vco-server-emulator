@@ -19,7 +19,7 @@ public sealed class MarketState
 
     public void Add(string place, string item, double units, MarketRules rules)
     {
-        lock (_gate) _pressure[(place, item)] = (Decayed(place, item, rules) + units, Environment.TickCount64);
+        lock (_gate) _pressure[(place, item)] = (Decayed(place, item, rules) + units, GameClock.TickCount64);
     }
 
     public void Clear()
@@ -38,7 +38,7 @@ public sealed class MarketState
     private double Decayed(string place, string item, MarketRules rules)
     {
         if (!_pressure.TryGetValue((place, item), out var entry)) return 0;
-        double minutes = (Environment.TickCount64 - entry.At) / 60000.0;
+        double minutes = (GameClock.TickCount64 - entry.At) / 60000.0;
         double decay = minutes * rules.RecoveryUnitsPerMinute;
         double units = entry.Units > 0 ? Math.Max(0, entry.Units - decay) : Math.Min(0, entry.Units + decay);
         return units;

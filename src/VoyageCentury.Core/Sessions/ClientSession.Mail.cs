@@ -279,7 +279,7 @@ public sealed partial class ClientSession
     private static object[] LetterRow(LetterEntry letter)
         => [letter.Id, letter.Saved ? 1 : 0, letter.Sender, letter.PaperType, letter.Date, letter.Content];
 
-    private static string MailDate() => DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+    private static string MailDate() => GameClock.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     private Dictionary<int, ItemStack>? MailBagOf(int view) => view switch
     {

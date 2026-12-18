@@ -19,7 +19,7 @@ public sealed class PlantedCrop
     public float Y { get; init; }
     public float Z { get; init; }
     public string Owner { get; init; } = "";
-    /// <summary>Environment.TickCount64 at sowing.</summary>
+    /// <summary>GameClock.TickCount64 at sowing.</summary>
     public long SownAt { get; set; }
     /// <summary>Growth stage last shown: 0 just sown, 1 growing, 2 ripe (the model stays the same).</summary>
     public int Shown { get; set; } = -1;
@@ -79,7 +79,7 @@ public sealed class FarmDirectory
         lock (_gate) return _crops.Values.Where(crop => crop.Owner == owner).ToList();
     }
 
-    public static long Now => Environment.TickCount64;
+    public static long Now => GameClock.TickCount64;
 
     /// <summary>Growth stage now: 0 sprout (first third), 1 young plant, 2 ripe [stages: estimate].</summary>
     public static int Stage(PlantedCrop crop, long now)

@@ -19,7 +19,7 @@ public sealed class EventCommands : ITextCommand
     public bool Execute(ClientSession session, string[] words)
     {
         bool all = words.Length > 1 && words[1].Equals("all", StringComparison.OrdinalIgnoreCase);
-        List<EventRule070> events = Running(session.Context.Data.Research070, all ? 0 : DateTime.Now.Month).ToList();
+        List<EventRule070> events = Running(session.Context.Data.Research070, all ? 0 : GameClock.Now.Month).ToList();
         if (events.Count == 0)
         {
             session.SystemMessage(all ? "No events are known." : "No event runs this month (\"Events all\" lists them all).");

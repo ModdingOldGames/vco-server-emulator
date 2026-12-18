@@ -8,11 +8,11 @@ public sealed partial class ClientSession
     private long _reducedThreatUntil, _partyTrainingAt;
     private int _partyFocus;
     internal bool PartyHold { get; set; }
-    internal float ThreatDistance => Environment.TickCount64 < _reducedThreatUntil ? 1.15f : 1f;
+    internal float ThreatDistance => GameClock.TickCount64 < _reducedThreatUntil ? 1.15f : 1f;
 
     private void TickPartySupport()
     {
-        long now = Environment.TickCount64;
+        long now = GameClock.TickCount64;
         if (Team is not { } team || Hp <= 0 || SeaSunk)
         {
             _sacrificeTicks = 0;
@@ -104,9 +104,9 @@ public sealed partial class ClientSession
         string key = "WORK_USKILL_" + suffix;
         var entry = Character.UniqueSkills.FirstOrDefault(e => e.Key == key);
         if (entry == null || WorkStuntCatalog.Find(key) is not { Active: true } skill || skill.Sea != AtSea ||
-            Sp < skill.SpCost || DateTime.UtcNow < _skillReady.GetValueOrDefault(key)) return false;
+            Sp < skill.SpCost || GameClock.UtcNow < _skillReady.GetValueOrDefault(key)) return false;
         UseWorkStunt(entry, patient);
-        return _skillReady.GetValueOrDefault(key) > DateTime.UtcNow;
+        return _skillReady.GetValueOrDefault(key) > GameClock.UtcNow;
     }
 
     internal void UpdatePartyRole() => _partyTrainingAt = 0;

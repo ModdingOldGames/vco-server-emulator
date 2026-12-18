@@ -88,7 +88,7 @@ public sealed class LocalChatModel : IChatComposer, IDisposable
         string key = prompt.CacheKey;
         lock (_cacheSync)
         {
-            if (_cache.TryGetValue(key, out var hit) && DateTime.UtcNow - hit.At < TimeSpan.FromMinutes(10))
+            if (_cache.TryGetValue(key, out var hit) && GameClock.UtcNow - hit.At < TimeSpan.FromMinutes(10))
             {
                 Interlocked.Increment(ref CacheHits);
                 return Task.FromResult<string?>(hit.Line);
@@ -134,7 +134,7 @@ public sealed class LocalChatModel : IChatComposer, IDisposable
                 lock (_cacheSync)
                 {
                     if (_cache.Count > 500) _cache.Clear();
-                    _cache[key] = (accepted, DateTime.UtcNow);
+                    _cache[key] = (accepted, GameClock.UtcNow);
                 }
             return line;
         }
