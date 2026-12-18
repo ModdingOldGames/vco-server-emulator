@@ -122,11 +122,17 @@ public static class SceneLinks
     {
         foreach (SceneLink portal in data.Links.Where(link => link.Instance.Length > 0))
         {
+            // the 0.70 instance gate (ini/objects/7000001.ini: the gate with the effect\fuben swirl, fuben = 副本 "instance")
+            // instead of the ordinary exit gate 4000190 (Soldier96 2026-12-18 INST-04) [client]
+            if (portal.Model == data.GateModel) portal.Model = InstancePortalModel;
             SceneLink? open = data.Links.FirstOrDefault(link => link.Instance.Length == 0 && link.Scene == portal.Scene
                 && link.TargetScene == portal.TargetScene);
             if (open != null) (portal.TargetX, portal.TargetY, portal.TargetZ) = (open.TargetX, open.TargetY, open.TargetZ);
         }
     }
+
+    /// <summary>0.70 ini/objects/7000001.ini: the instance gate.</summary>
+    public const int InstancePortalModel = 7000001;
 
     public static SceneLinkData Load(EmulatorSettings settings)
     {

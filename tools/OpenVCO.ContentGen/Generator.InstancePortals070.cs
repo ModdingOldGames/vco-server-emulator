@@ -26,6 +26,9 @@ public sealed partial class Generator
         ["oldcopy0012"] = ("mausoleum", 1058020),  // 1st floor of the Imperial Mausoleum (Beijing Suburb)
     };
 
+    /// <summary>ini/objects/7000001.ini: the gate (object\4000190) with the effect\fuben swirl, fuben = 副本 "instance".</summary>
+    private const int InstancePortalModel = 7000001;
+
     /// <summary>Pin keys of the instance quest givers (ebooktask [EB030902] daily "Slay ..." quests).</summary>
     private static readonly HashSet<string> OldCopyGiverKeys = new(StringComparer.OrdinalIgnoreCase)
         { "oldcopy0017", "oldcopy0019", "oldcopy0020", "oldcopy0030", "NPC04855" };
@@ -74,7 +77,9 @@ public sealed partial class Generator
                 Vector3 door = scene.Ground(x, z, scene.SpawnY);
                 LinkOut? link = AddLink(scene, door, 0f, false, floor, arrive, _client.Name(key) ?? "To " + floor.Name, $"instance portal: {pin} (door object, click to enter)");
                 if (link == null) continue;
-                link.Model = FallbackDoorModel;
+                // the 0.70 instance gate: object 7000001 "大门" whose effect is effect\fuben (fuben = 副本, "instance"),
+                // not the ordinary exit gate 4000190 (Soldier96 2026-12-18 INST-04) [client]
+                link.Model = InstancePortalModel;
                 link.Instance = portal.Instance;
                 portals++;
             }
