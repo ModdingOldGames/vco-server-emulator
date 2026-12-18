@@ -19,11 +19,16 @@ public static class GeneratedContent
     /// (<see cref="EmulatorSettings.EffectiveClientVersion"/>); falls back to generated when the 1.21 set is absent.
     /// </summary>
     public static string Folder(EmulatorSettings settings)
-    {
-        string name = OpenVCO.Formats.ClientVersion.GeneratedFolderName(settings.EffectiveClientVersion);
-        string folder = settings.Resolve(Path.Combine("data", "game", name));
-        return Directory.Exists(folder) ? folder : settings.Resolve(Path.Combine("data", "game", "generated"));
-    }
+        // The data books ask for it on every look-up (the population simulation thousands of times a second): the client
+        // version detection and the folder check hit the disk, so the answer is kept per root, version setting and client.
+        => FolderCache.GetOrAdd((settings.Root, settings.ClientVersion, settings.ClientPath), _ =>
+        {
+            string name = OpenVCO.Formats.ClientVersion.GeneratedFolderName(settings.EffectiveClientVersion);
+            string folder = settings.Resolve(Path.Combine("data", "game", name));
+            return Directory.Exists(folder) ? folder : settings.Resolve(Path.Combine("data", "game", "generated"));
+        });
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Root, string? Version, string? Client), string> FolderCache = new();
 
     /// <summary>
     /// The generated set is not in git (it is extracted from the user's own client install). Without it the world is

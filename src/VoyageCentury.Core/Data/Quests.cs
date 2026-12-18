@@ -224,9 +224,12 @@ public sealed class QuestBook
         public List<QuestDefinition> Quests { get; set; } = [];
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Paths = new();
+
     public static QuestBook For(EmulatorSettings settings)
     {
-        string path = settings.Resolve("data\\game\\quests.json");
+        // asked for on every quest look-up: the full path of the root's quests.json is worked out once
+        string path = Paths.GetOrAdd(settings.Root, root => Path.GetFullPath(Path.Combine(root, "data\\game\\quests.json")));
         lock (Gate)
         {
             if (Loaded.TryGetValue(path, out QuestBook? book)) return book;
