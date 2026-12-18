@@ -132,6 +132,7 @@ public sealed partial class Generator
         ApplyBotEconomyGatherables();
         ApplyWearableAppearance070();
         ApplyItemModelAudit070();
+        ApplyShopIconAudit070();
         WriteAll();
     }
 
