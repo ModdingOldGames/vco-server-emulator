@@ -22,7 +22,8 @@ public sealed partial class Generator
         int photos = 0, props = 0, hand = 0;
         foreach (ItemCsv.Row row in ItemCsv.Read(path))
         {
-            if (row["verdict"] != "wrong icon" || row.Int("photo") is not int photo) continue;
+            // "ok" too: a run of the script after the fix finds the shop's icon already served and says ok, with the same photo
+            if (row["verdict"] is not ("wrong icon" or "ok") || row.Int("photo") is not int photo) continue;
             string key = row["item_key"];
             string line = $"photo {photo}: shop icon audit [{row["confidence"]}]: {row["evidence"]}";
             if (HandHasGoods(key) || HandHasProps(key)) { hand++; continue; }

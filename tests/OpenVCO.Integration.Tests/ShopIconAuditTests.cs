@@ -59,7 +59,8 @@ public sealed class ShopIconAuditTests
             if (!same.Contains(photo.ToString()))
                 wrong.Add($"{row["item_key"]} {row["name"]}: serves {photo}, BBO shop shows {row["photo"]} ({row["confidence"]})");
         }
-        Assert.True(fixedRows >= 100 && okRows >= 30, $"{fixedRows} fixed and {okRows} ok rows in the table");
+        // a later run of the script marks the fixed rows ok (their icon is served now): count both
+        Assert.True(fixedRows + okRows >= 150, $"{fixedRows} fixed and {okRows} ok rows in the table");
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
