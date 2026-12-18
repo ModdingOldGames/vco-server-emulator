@@ -69,6 +69,8 @@ public static class ItemCatalog
 
     private static Dictionary<string, Dictionary<string, object>> Items()
     {
+        // read on every item look-up: no lock once loaded (the reference is replaced whole)
+        if (Volatile.Read(ref _items) is { } loaded) return loaded;
         lock (Gate)
         {
             if (_items != null) return _items;

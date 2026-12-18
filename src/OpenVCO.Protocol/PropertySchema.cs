@@ -34,16 +34,21 @@ namespace OpenVCO.Protocol
     /// </summary>
     public sealed class PropertySchema
     {
-        private readonly Dictionary<string, int> _index = new Dictionary<string, int>();
+        // replaced whole on Define (never mutated in place): a reader on another thread sees the old table or the new one
+        private Dictionary<string, int> _index = new Dictionary<string, int>();
         private IReadOnlyList<PropertyDefinition> _definitions = Array.Empty<PropertyDefinition>();
 
         public IReadOnlyList<PropertyDefinition> Definitions => _definitions;
 
         public void Define(IReadOnlyList<PropertyDefinition> definitions)
         {
-            _definitions = definitions;
-            _index.Clear();
-            for (int i = 0; i < definitions.Count; i++) _index[definitions[i].Name] = i;
+            var index = new Dictionary<string, int>(definitions.Count);
+            for (int i = 0; i < definitions.Count; i++) index[definitions[i].Name] = i;
+            lock (this)
+            {
+                _index = index;
+                _definitions = definitions;
+            }
         }
 
         public bool Has(string name) => _index.ContainsKey(name);
