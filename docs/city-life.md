@@ -60,19 +60,20 @@ and Indian ports: 3205009/010/014-016.
 
 ## Animations
 
-All animations are clips from the models' own .ani files (man, woman, child, fatman, businessman...), mostly ActGroup.ini
-set 0. No clip is borrowed between rigs. A clip a rig lacks falls back to `standing0`.
+The base clips come from each model's own .ani files, mostly ActGroup.ini set 0.
+After the base animation, the client adjusts arms, posture and hand props. A rig without
+the necessary joint chain keeps its base animation.
 
 | Use | Clips |
 |---|---|
 | walking, running (children) | walking0, running0. The clip speed follows the pace: 1.4 m/s walk, 3.2 m/s run. |
 | talking in a circle | talking0, talking0_1 to talking0_6 for the speaker. Listeners: nod0, shrug0, hehe0, think0, shakehead0. |
-| pauses | lookaround0, overlook, akimbo0, search0 (browsing a stall), jump (children) |
+| pauses | standing0, lookaround0 and short glances, yawns or snacks |
 | porters | pickup0 (lift and set down) at the scene's goods piles; walking0 to and from the city exit |
-| shipwrights | gathering0 or gather0 (hammering) and search0 near the Shipyard Boss |
+| shipwrights | standing0, with arms guided to a hammer or saw at a fixed workstation |
 | stall keepers | akimbo0, comeon, indicate0_f, wave0 |
-| guards | patrol between two points, lookaround0, overlook, akimbo0, salute0 |
-| tavern | wipe0 (drinking), hehe0, sitdown0, sitting0 and standup0 for seats, sway0_1/sway0_2/stretch/comeon (dancers), talking + comeon/wave0 (singer), pickup0/clean0_1 (barmaid) |
+| guards | patrol to distinct watch posts and stand watch |
+| tavern | hand-to-mouth sip, hehe0, furniture and floor poses, sway0_1/sway0_2/stretch/comeon (dancers), talking + comeon/wave0 (singer), pickup0/clean0_1 (barmaid) |
 
 ### Sitting
 
@@ -82,15 +83,16 @@ of `mainman.ani`, `mainwoman.ani` and every NPC .ani on those rigs is seated thr
 bent, feet on the floor, back upright, a slow idle). `sitting0`, the AskSit pose, is a floor pose on every rig: hips
 0.12 m, one leg out, one knee up. No other 0.70 clip sits on a chair.
 
-- Benches, chairs and stools: `sitting7`. Townsfolk play it as their clip, cross-fading into it and out of it
-  (`SitBlendTime` 0.45 s; set 7 has no stand-to-sit clip). For players and bots the server still holds AskSit's
-  `sitting0`, and the client lays `sitting7` over it after their animation (`ActorAnimator.Overlay`, run from
-  `TownLifeLate` at execution order 100). The overlay blends in as they sit and out as they stand, while the body rises
-  from the seat to the stand point.
+- Players, bots and residents share the same chair motion in `TownSeating.cs`. On receipt
+  of 401 the actor turns from the approach, shifts weight and lowers the hips. The
+  105 hold keeps the pose. 402 or movement starts the rise. The normal server seat
+  claim, recovery and movement rules still apply. The model samples `standing0` and
+  `sitting7` with `ActorAnimator.Overlay` after animation. The legs bend to bring the
+  boots to floor height. The hands stay free throughout the transition.
 - Floor places (Edo): `sitdown0` into `sitting0`, the 0.70 floor pose.
 - **Hips onto the seat.** The rig's hips (bone 0) are measured in the sitting pose, and the model is placed so they land at
   the seat point plus `SeatFit[kind]` (forward, up). The defaults are bench and chair (-0.04, 0.10), stool (0, 0.10) and
-  floor (0.04, 0.08). On a 0.45 m bench the feet reach about 0.1 m below the floor line; the clip is made for a 0.57 m seat.
+  floor (0.04, 0.08). The original clip assumes a 0.57 m seat.
 
 Screenshots: `audit-shots/city-life/sit-pose/`. `before-male-bench-floor-emote.png` is the old AskSit pose on a bench.
 `after-male-bench-front.png` and `after-male-bench-side.png` show `sitting7`. Women use the same clip of `woman.an` (the
@@ -102,7 +104,7 @@ Two original object models, loaded at runtime:
 
 | Model | 0.70 label | Use |
 |---|---|---|
-| `objects/4000219` | 酒瓶 "wine bottle" | Drinkers and bar patrons hold it in the right hand: the s_weapon label of the rig, mounted like a carried weapon. |
+| `objects/4000219` | 酒瓶 "wine bottle" | The grip and neck follow a sip, with head tilt and a return to rest. |
 | `objects/4000299` | 货物 "goods", a roped bale; in 0.70 it floats tumbling in the sea as a cargo drop | Porters carry it in front of the body in both hands (see Porters below). The model is squared up from its own face normals and scaled to `CrateSize` (0.38 m). |
 
 The search covered every `objects/*.ini` label (GBK names): 木桶, 酒桶, 箱, 杯, 瓶, 袋, 货, 罐, 坛 and others. It also covered
@@ -123,21 +125,50 @@ they wore it on the head. `TownLife.Carry` runs after the animator (`TownLifeLat
 - The load hangs from the shoulders bone, so it bobs with the walk. The spine leans 6 degrees and the porter walks at
   0.8 of its pace.
 
-Goods come from the scene. The scene meshes are searched for submeshes drawn with the 0.70 goods sheets (`CargoWords`):
-018s.bmp in most ports, plus each port's own sheets (Istanbul n03W012/ngw004/ngw005, London sd055/ld028, Venice
-zawu, Algiers br009/br012/ssa0001, Alexandria mahs009, Las Palmas MAHSTHONIE, 1053002 119003w/tj015). Connected
-pieces of goods size are merged into piles, and walkable stand spots are found around each pile. A port whose models
-have no goods (Barcelona) gets a small stack of bales near the Docker.
+The scene meshes still identify existing cargo by their texture names. The client
+looks for two separate, reachable strips on the quay near these props or the Docker.
+`GateRoutes.cs` floods the walk grid from the city exit on a worker thread. This also
+provides a route for long journeys that exceed the normal search budget.
 
-A porter walks to a free stand (one nobody stands on or walks to), squats with pickup0 and lifts the load. There is no
-pop-in: the load rises from the ground over phases 0.42-0.78. The porter then carries it to the city exit and goes in
-(within 2 m of the doorway). Other porters come out of the exit carrying, set their load down at a pile (pickup0 in
-reverse, leaving the bale there) and leave empty-handed. The exit is the scene link named City or Town, else Inland or
-Suburb, else the tavern door. "Set sail", dungeons and palaces are never used. Checked in play: 27 ports (Athens, Istanbul,
-London, Venice, Algiers, Edo, Seville, Lisbon, Oslo, Hamburg, Beirut, Stockholm ...) all find a gate and piles; Barcelona
-gets the bale stack.
+`TownCargo.cs` makes 16 loads once per visit. Eight wait at arrivals, two at dispatch
+and six in the city warehouse. Each carrier reserves one spot. At arrivals a porter
+squats, picks up the actual load, and delivers it through the gate. The original bale
+is held out front. A cask goes over the shoulder and rests against the back. A porter
+leaving the city carries a warehouse load and sets it down at dispatch. A return trip
+starts at arrivals. To represent the next ship, exports can replenish empty import
+spots after 45 seconds with both positions off camera. While visible, an exhausted
+pile stays exhausted. There is no player inventory, item creation on pickup, or
+collision with the player.
+
+### Dock occupations
+
+`TownTrades.cs` assigns a saw or hammer to a job. In Athens a worker strikes the
+existing ship frame beside the palms. Other yards use a supported timber, also used
+for sawing. Workers pause to inspect their work. A dock with reachable open water
+can send one angler out of the city with a pole. After fishing the angler takes the
+pole home. Another trip waits at least 70 seconds.
+
+### Meals, books and service NPCs
+
+`TownProps.cs` builds small shared meshes at runtime. `TownTables.cs` checks the
+table surface under the centre and rim of each plate, including low dining tables.
+It skips existing tabletop clutter and leaves some places clear. The menu repeats
+for each visit to the same room. Patrons favour a served place when choosing a seat.
+Tavern visitors can eat fruit, meat or stew and lift a wine bottle. Seated people
+can read. Bread, cheese, meat, water, glances and yawns break up long rests.
+`TownActivities.cs` also poses nearby stationary service NPCs. If dialogue begins
+during a gesture, the dialogue stays responsive while the speaker finishes the
+motion, turns and blends into a talking take. Combat and movement take priority.
 
 ## Walking
+
+`TownJourneys.cs` gives each resident a short itinerary. The last six stops and
+the direction of travel filter new stops. A resident may watch a stall, linger
+at a guard post, stay put or finish at a door. The final doorway approach takes
+control of the walker for 1.24 seconds and dissolves the whole model including its
+load. Exits fade in over 1.05 seconds. The client doesn't transfer the pedestrian
+into another scene. Door triggers are excluded from pedestrian avoidance.
+
 
 - The scene's land grid is `SceneNavigation.ForLand`, the grid the bots use, built on a worker thread. Townsfolk never
   leave it, so they do not walk into walls or water.
@@ -151,15 +182,18 @@ gets the bale stack.
   close ahead is yielded to by slowing down. Separation keeps bodies 0.74 m apart. Standing people step aside when
   someone walks into them. A walker blocked for 3 s plans again.
 - **Pauses and groups.** Walkers stop now and then to look around. About one walker in five has a companion who walks at
-  their side. Pairs and threes meet at an open spot and stand in a circle facing it, taking turns to talk, for 12-32 s.
+  their side. A companion matches the leader's speed, moves into single file through a narrow
+  opening and holds that formation for another 1.15 seconds. At a stop, a companion already
+  within talking distance stays put. A separated pair can continue independently. Pairs and
+  threes meet in open spaces to talk for 12–32 seconds.
 - **No wiggling** (`Committed`, rc8). A walker picks its passing side once per conflict and keeps it for 1.2 s after
   the conflict ends. A dodge under way keeps a wider margin (min + 0.7 m) before it lets go, so the dodge does not
   switch on and off. The dodge and the slow-down ease in and out. The heading turns at most 120 deg/s (faster when
-  slow) and the body faces at 150 deg/s. Sharp turns slow the walker down, so it turns on the spot instead of orbiting
-  a point. Near the end of a route, if it is pushed off or past the point, it counts as arrived. When the way is nearly
-  blocked the walker stops: standing clip, no sliding. The gait follows the distance really moved, so a blocked walker
-  never walks in place. Athens Port with 16 townsfolk: back-and-forth wiggle episodes went from 1.4-2.9 to 0.9-1.2 per
-  walker-minute, and walk-clip sliding from 5-20 s to 1-2 s (QA `wiggle`, `track`).
+  slow). The torso eases towards that heading over 0.18 s. Sharp turns slow the walker down to avoid circling
+  the next waypoint. The walker looks ahead only as far as the walkable line of sight allows. The
+  lateral dodge follows the current heading and cannot pull someone back after a turn. A porter
+  closes the final gap to a reserved spot at reduced speed. A blocked walker switches to a standing
+  clip. The gait follows the distance actually moved.
 - The QA switch `naive 1` turns all of this off and shows the "before": straight grid paths with no lanes and no
   avoidance.
 
@@ -171,8 +205,8 @@ Clerk in Athens. Four changes:
 - **Destinations.** `Near` takes only open ground: 7 of 8 directions walkable and in sight at `Clearance` (1.1 m), at
   least `DoorKeepOff` (3 m) from a scene door. This rules out dead-end alcoves, the doorways of shut buildings, stair
   tops and the gaps between stalls. Taverns fall back to any spot.
-- **Stuck walkers.** A walker that gets less than 0.4 m closer to its goal in 2 s steps aside to an open spot 1.2-3 m
-  away and goes on. The second time, it gives the errand up.
+- **Stuck walkers.** A walker that makes less than 0.4 m progress along the route in 2 s replans up to twice.
+  A cancelled route cannot trigger its arrival action.
 - **Giving way.** When two walkers meet head-on within 1.2 m, the later one (higher id) nearly stops and steps to its
   right.
 - **No overlap.** After every frame, of two townsfolk standing closer than two body radii, the later one steps out.
@@ -245,12 +279,12 @@ views' hips onto the seat (see "Sitting").
 | CityCount / DockCount / TavernCount / TavernCornerCount | 20 / 16 / 12 / 5 | townsfolk by day |
 | NightFactor | 0.4 | share left at night (21-5 h). Taverns get 3 more at night. |
 | HardCap | 26 | never more in a scene |
-| SpawnMin / SpawnMax / DespawnRange / ShowRange | 12 / 45 / 75 / 65 m | out-of-view spawning ring. Townsfolk are drawn within ShowRange. |
+| SpawnMin / SpawnMax / DespawnRange / ShowRange | 12 / 45 / 75 / 65 m | out-of-view spawning ring. Models fade over the last 6 m. On-duty workers use at least 105 m. |
 | MinPace / MaxPace | 1.0 / 1.45 m/s | walking pace |
 | BodyRadius | 0.32 m | avoidance and separation |
 | SeatDrop | 0 | model origin below the seat surface, used only until the hips are measured. Shader global `_OpenVcoSeatDrop` overrides it live. |
 | SeatFit | see Sitting | hips position per seat kind |
-| FloorSitClip / ChairSitClip / SitBlendTime | sitting0 / sitting7 / 0.45 s | sitting clips and blend |
+| FloorSitClip / ChairSitClip / SitBlendTime | sitting0 / sitting7 / 0.92 s | sitting clips and blend |
 | CrateSize | 0.38 m | the porter's bale |
 | CarryAt | (0, -0.38, 0.29) | the load's centre from the shoulders bone (bearer frame) |
 | CarryContact | 0.002 m | palm-to-load gap the hands are calibrated to |
@@ -260,7 +294,7 @@ views' hips onto the seat (see "Sitting").
 | MaxTurn / FaceTurn / DodgeEase | 120 / 150 deg/s, 2 /s | walker heading and facing turn rates, dodge easing |
 | HaltBelow / HaltSpeed / ResumeAbove | 0.3 of pace / 0.18 / 0.35 m/s | when a blocked walker stops and walks on |
 | Clearance / DoorKeepOff | 1.1 m / 3 m | a destination needs open ground in 7 of 8 directions at this distance, and is kept off scene doors |
-| StuckTime / StuckProgress | 2 s / 0.4 m | less progress than this: step aside to an open spot; the second time, give the errand up |
+| StuckTime / StuckProgress | 2 s / 0.4 m | route progress check and replanning |
 | TalkCooldown | 6 s | between lines of one townsperson |
 | Enabled / Naive | true / false | everything off; QA "before" mode |
 
@@ -284,6 +318,10 @@ QA in editor play mode: write a line to `Temp/openvco-agent/town.txt` and read `
 - Porters: `carryat x y z [ex ey ez]`, `carryhand`, `carryk`; `stage <model> <x> <z> <yaw> [clip] [w]` / `unstage` (a frozen
   porter for stills), `phase <id|all> <p|-1>`, `hold`, `lift <id> <+-1>`, `gap <id>` (palm-to-load gaps), `bones <id>`,
   `cargo [rescan|tex|pieces|words]` (piles and gate).
+- `harbour` checks the current port. Wait for the scene, Docker and stock to load.
+  `OK` requires two strips at least 5 m apart, eight reachable stands on each, 16 unique
+  cargo props across the two zones, carriers and warehouse, and zero cargo colliders.
+  Run again during a pickup, at the gate and after a drop. The totals must stay at 16.
 - Walking: `committed 0|1`, `steer <ease> <turn> <face>`, `wiggle [reset]`, `track 1|dump`, `wigglelog 1`,
   `put <id> <x> <z>` / `walk <id> <x> <z>`.
 
@@ -302,9 +340,10 @@ townsperson is one skinned mesh, so one draw call, or a few for multi-material m
 editor did not expose the render counters (`ProfilerRecorder` "Draw Calls Count") outside the profiler, so draw calls
 are counted as renderers.
 
-The budget: the cap per scene, `HardCap` 26, and fewer at night. Spawning happens 12-45 m away, outside the
-view. A townsperson further than 65 m is hidden (`SetActive(false)`, no skinning) and one further than 75 m is removed.
-Paths are planned once per walk on the land grid, which is built on a worker thread when the scene loads.
+The crowd has a per-scene cap and an overall `HardCap` of 26. Ordinary pedestrians can
+enter through a doorway or spawn out of view. They fade over 6 m, become inactive at 65 m
+and can be removed at 75 m. Dock jobs keep running across the full route, with the
+models hidden beyond 105 m. The grid and port connectivity tree are built on worker threads.
 
 **Walking, measured.** QA `trace` writes positions 4x a second. It was run for 25-40 s on 25 townsfolk in Athens city:
 
@@ -317,16 +356,38 @@ The trajectories side by side are in `audit-shots/city-life/athens-city-paths-be
 walkers follow the same straight grid lines; after, the routes are curved, each walker has their own lane, and pairs
 walk side by side.
 
+### December harbour and seating checks
+
+A separate local Unity player and test server exercised the client code with the 0.70
+install. In a daytime Athens Port sample with 16 residents, `wiggle` recorded no chains
+of rapid direction reversals in 1,377 combined walking seconds. `stats` counted no
+stalls in that interval. A separate Athens City stress run with extra companions
+recorded three rapid corrections and one stall in 651 walking seconds. These are
+sample measurements. Crowd avoidance can still trigger corrections in a tight spot.
+Check an active gate in both directions. Watch for sudden turns or a load remaining
+after its carrier has faded.
+
+The `harbour` check passed in all 38 generated port and dock scenes. All 16 stands
+in each scene were reachable from the chosen exit, and every scene had 16 distinct
+loads with no colliders. There were workstations in 36 ports and a suitable fishing
+spot in 25. This check covers scene setup and connectivity. It does not time every
+possible crossing.
+
+The Athens bench check captured a seated player turning, lowering onto the seat, planting
+both feet and rising on a move command. The Athens tavern check covered eating, reading
+and drinking. Start dialogue with a service NPC mid-gesture to check the handoff to talking.
+Local comparison frames live under `audit-shots/city-life/harbour/` outside the repositories.
+
 ## Known limits
 
-- Props are a bottle and a bale only (see Props). No barrels or mugs exist as separate 0.70 models.
+- Stock and workstations are local scenery. Only the Athens frame has an authored hammer contact. Other docks use a timber stand where there is room.
 - Seoul has no seats; its patrons stand. Edo's floor places cover its small low tables only. The long tatami tables are
   not found, and can be added in `seats.json`.
 - The Athens Tavern (a stand-in on the Genoa room, doors agent) is a tavern with 88 seats. In play it had 11 seated
   drinkers, a singer, dancers and a barmaid. It is recognised as a tavern once the generated set has the room; a test
   checks this, skipping when the loaded set lacks the room.
 - Bots in the Athens Tavern were not seen in play, only in the Istanbul test.
-- `sitting7` is made for a higher seat than most 0.70 benches. On a low bench the feet sink about 0.1 m into the floor.
+- Foot placement assumes the standard 0.70 Biped leg chains. Different rig proportions and uneven steps may still leave small gaps.
 - Some "stools" are ledges, for example the edge of the Istanbul tavern's raised walkway. Sitting there looks like
   sitting on the edge.
 - A female player was not checked in play, because there was no female QA character. Women townsfolk use the same
