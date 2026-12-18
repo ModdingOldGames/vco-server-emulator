@@ -77,6 +77,105 @@ public sealed class Almanac109Tests
         }
     }
 
+    /// <summary>The Almanac's monster drop lists (Gegner.data "drop" and "auth_object"): every crossref row cites its row, and
+    /// the decisions are the documented ones.</summary>
+    [Fact]
+    public void Drop_crossref_rows_cite_the_Almanac()
+    {
+        string path = Path.Combine(Folder, "crossref_drops.csv");
+        if (!File.Exists(path)) return;
+        string[] lines = File.ReadAllLines(path);
+        Assert.True(lines.Length > 400, "the drop crossref covers the 146 Almanac monsters");
+        foreach (string line in lines.Skip(1))
+        {
+            Assert.Contains(Cite, line);
+            Assert.Matches(@",(confirmed|added|added \(applied\)|changed|changed \(applied\)|conflict|unmatched),", line);
+        }
+        // Black Bear: silver, map pieces and Leather level 5 confirmed; Tomb Raider Leader: the Pyramid Key and the scimitar
+        Assert.Contains(lines, l => l.StartsWith("Black Bear,Black Bear,drop,Level5 Leather,Leather level 5,confirmed,", StringComparison.Ordinal));
+        Assert.Contains(lines, l => l.StartsWith("Black Bear,Black Bear,silver,", StringComparison.Ordinal) && l.Contains(",Coins,confirmed,"));
+        Assert.Contains(lines, l => l.StartsWith("Black Bear,Black Bear,map pieces,", StringComparison.Ordinal) && l.Contains(",confirmed,"));
+        Assert.Contains(lines, l => l.StartsWith("Tomb Raider Leader,Tomb Raider Leader,drop,Key of the Pyramid,Pyramid Key,confirmed,", StringComparison.Ordinal));
+        Assert.Contains(lines, l => l.StartsWith("Tomb Raider Leader,Tomb Raider Leader,drop,High-Level Sailor Scimitar,", StringComparison.Ordinal) && l.Contains(",confirmed,"));
+        // the sea bosses' loot (Piratenbosse.data) is compared too
+        Assert.Contains(File.ReadLines(Path.Combine(Folder, "crossref_sea_drops.csv")), l => l.StartsWith("lured-emanuel-wynne,Emanuel Wynne,drop,", StringComparison.Ordinal) && l.Contains("Musket"));
+    }
+
+    /// <summary>The drops in the generated world: a sample of monsters drops what the Almanac lists, every added article has
+    /// item data and an [estimate] rate no higher than our own model (no inflated rare drops), none is a cash-shop article,
+    /// keyword-guess tables the Almanac replaced are gone, map pieces come from every land monster, and the three sea bosses
+    /// carry the Almanac's weapon.</summary>
+    [ClientInstallFact]
+    public void Almanac_drops_are_in_the_generated_world()
+    {
+        Assert.NotNull(_fixture.Server);
+        if (!File.Exists(Path.Combine(Folder, "almanac_apply.csv"))) return;
+        var spawns = Generated("monsters.json").GetProperty("Spawns").EnumerateArray().ToList();
+        JsonElement tables = Generated("resources.json").GetProperty("LootTables");
+        JsonElement items = Generated("items.json");
+        string Table(string monster) => spawns.First(m => m.GetProperty("Name").GetString() == monster).GetProperty("Loot").GetString()!;
+        List<(string Item, int Chance)> Loot(string table) => tables.GetProperty(table).EnumerateArray()
+            .Select(d => (d.GetProperty("Item").GetString()!, d.GetProperty("ChancePercent").GetInt32())).ToList();
+        bool HasData(string key) => items.GetProperty("Goods").TryGetProperty(key, out _) || items.GetProperty("ItemProps").TryGetProperty(key, out _)
+            || items.GetProperty("ItemPropsResearch").TryGetProperty(key, out _);
+
+        // Black Bear: Leather level 5 (namelist "Level5 Leather") and its paw, silver; Tomb Raider Leader: the Pyramid Key and
+        // the High-Level Sailor Scimitar
+        var bear = Loot(Table("Black Bear"));
+        Assert.Contains(bear, d => d.Item == "IDName_CJ002175");
+        Assert.Contains(bear, d => d.Item == "IDName00000987");
+        Assert.True(spawns.First(m => m.GetProperty("Name").GetString() == "Black Bear").GetProperty("Gold").GetInt32() > 0, "Coins = silver");
+        var leader = Loot(Table("Tomb Raider Leader"));
+        Assert.Contains(leader, d => d.Item == "IDName00004510");
+        Assert.Contains(leader, d => d.Item == "IDName00000399");
+        // map pieces: every land monster (the Almanac lists them down to the level 1 Crab); the 1 % rate stays
+        JsonElement rules = Generated("treasures.json").GetProperty("Rules");
+        Assert.Equal(0, rules.GetProperty("LandPieceMinLevel").GetInt32());
+        Assert.Equal(1.0, rules.GetProperty("LandPieceDropPercent").GetDouble());
+
+        string noCashShop = File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "no-cash-shop.json"));
+        var drops = Rows("almanac_apply.csv").Where(r => r["target"] == "drop").ToList();
+        Assert.NotEmpty(drops);
+        foreach (var row in drops)
+        {
+            string table = Table(row["key"]);
+            var loot = Loot(table);
+            Assert.All(spawns.Where(m => m.GetProperty("Name").GetString() == row["key"]), m =>
+            {
+                Assert.Equal(table, m.GetProperty("Loot").GetString());
+                Assert.Contains(Cite, m.GetProperty("Source").GetString());
+            });
+            if (row["old"].Length > 0)
+            {
+                // the keyword guess (tier / model table) is replaced by a table holding only the Almanac's articles
+                Assert.StartsWith("almanac:", table);
+                Assert.DoesNotContain(loot, d => d.Item == "IDName00003637");
+            }
+            if (row["field"].Length == 0) continue;
+            Assert.Contains(loot, d => d.Item == row["field"] && d.Chance == int.Parse(row["value"]));
+            Assert.True(HasData(row["field"]), row["field"] + " has no item data");
+            Assert.DoesNotContain(""" + row["field"] + """, noCashShop);
+            // [estimate] rates: no higher than the BuildResearchLoot model (own part 60 %, other parts 30 %, boss gear 20 %)
+            Assert.InRange(int.Parse(row["value"]), 1, 60);
+            if (row["name"].StartsWith("High-Level", StringComparison.Ordinal)) Assert.InRange(int.Parse(row["value"]), 1, 20);
+        }
+        // every article of every Almanac-touched table exists in the item data
+        foreach (string table in drops.Select(r => Table(r["key"])).Distinct())
+            Assert.All(Loot(table), d => Assert.True(HasData(d.Item), $"{table}: {d.Item} has no item data"));
+
+        // sea bosses (hand-made seacombat.json): the Almanac's Musket / Ordinary Sabre in a loot table of the boss's own
+        JsonElement sea = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "seacombat.json"))).RootElement;
+        foreach (var row in Rows("almanac_apply.csv").Where(r => r["target"] == "seadrop"))
+        {
+            JsonElement boss = sea.GetProperty("WorldSpawns").EnumerateArray().Single(w => w.GetProperty("Key").GetString() == row["key"]);
+            string loot = boss.GetProperty("Loot").GetString()!;
+            Assert.Contains(sea.GetProperty("Loot").GetProperty(loot).EnumerateArray(),
+                d => d.GetProperty("Item").GetString() == row["field"] && d.GetProperty("ChancePercent").GetInt32() == int.Parse(row["value"]));
+            Assert.Contains(Cite, boss.GetProperty("Source").GetString());
+            Assert.True(HasData(row["field"]), row["field"] + " has no item data");
+        }
+    }
+
     [ClientInstallFact]
     public void Quests_with_Almanac_rewards_stay_completable()
     {

@@ -1193,6 +1193,93 @@
         "ChancePercent": 25
       }
     ],
+    "lured-emanuel-wynne": [
+      {
+        "Item": "IDName00003505",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001045",
+        "Amount": 1,
+        "ChancePercent": 50,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001015",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000580",
+        "Amount": 1,
+        "ChancePercent": 25
+      },
+      {
+        "Item": "IDName00003562",
+        "Amount": 1,
+        "ChancePercent": 25
+      }
+    ],
+    "lured-ali-rajah": [
+      {
+        "Item": "IDName00003470",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001046",
+        "Amount": 1,
+        "ChancePercent": 50,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001086",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000581",
+        "Amount": 1,
+        "ChancePercent": 25
+      },
+      {
+        "Item": "IDName00000406",
+        "Amount": 1,
+        "ChancePercent": 25
+      }
+    ],
+    "lured-klaus-stortebeker": [
+      {
+        "Item": "IDName00003470",
+        "Amount": 3,
+        "ChancePercent": 100
+      },
+      {
+        "Item": "IDName_XDJ001046",
+        "Amount": 1,
+        "ChancePercent": 50,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName_XDJ001086",
+        "Amount": 1,
+        "ChancePercent": 30,
+        "Photo": 190101
+      },
+      {
+        "Item": "IDName00000581",
+        "Amount": 1,
+        "ChancePercent": 25
+      },
+      {
+        "Item": "IDName00000406",
+        "Amount": 1,
+        "ChancePercent": 25
+      }
+    ],
     "lured-high": [
       {
         "Item": "IDName00003507",
@@ -1976,8 +2063,8 @@
       "RespawnSeconds": 1500,
       "RespawnMaxSeconds": 0,
       "Cannon": "IDName00000580",
-      "Loot": "lured-low",
-      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Amsterdam-London; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 25 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Loot": "lured-emanuel-wynne",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Amsterdam-London; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 25 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]; loot: its group's table plus the Musket at 25%, the table's BOSS cannon rate [estimate]: VCO Almanac 1.09 (2008) Piratenbosse.data lists it (crossref_sea_drops.csv) [medium]",
       "Confidence": "medium (2005 roster + Fandom stats)"
     },
     {
@@ -2057,8 +2144,8 @@
       "RespawnSeconds": 2100,
       "RespawnMaxSeconds": 0,
       "Cannon": "IDName00000581",
-      "Loot": "lured-mid",
-      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Sri Lanka SW; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 35 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Loot": "lured-ali-rajah",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Sri Lanka SW; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 35 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]; loot: its group's table plus the Sabre (the Almanac's 'Ordinary Sabre') at 25%, the table's BOSS cannon rate [estimate]: VCO Almanac 1.09 (2008) Piratenbosse.data lists it (crossref_sea_drops.csv) [medium]",
       "Confidence": "medium (2005 roster + Fandom stats)"
     },
     {
@@ -2084,8 +2171,8 @@
       "RespawnSeconds": 2100,
       "RespawnMaxSeconds": 0,
       "Cannon": "IDName00000581",
-      "Loot": "lured-mid",
-      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Stockholm-Oslo; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 35 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]",
+      "Loot": "lured-klaus-stortebeker",
+      "Source": "Group 1 pirate boss, lured with trade goods, 20-60 min; Stockholm-Oslo; https://voyagecentury.fandom.com/wiki/Pirate_Boss | http://hhsj.17173.com/zt/zt2-1.htm (research_2007/tables/sec2_sea_npcs_and_bosses.csv); respawn every 35 min (fixed), research_2007/tables/gaps2_respawn.csv: 2007 player boss list https://hhsj.52pk.com/shtml/20070209/114056.shtml (same list 52pk 20070326/123411, 17173 2007-09-08) [medium]; loot: its group's table plus the Sabre (the Almanac's 'Ordinary Sabre') at 25%, the table's BOSS cannon rate [estimate]: VCO Almanac 1.09 (2008) Piratenbosse.data lists it (crossref_sea_drops.csv) [medium]",
       "Confidence": "medium (2005 roster + Fandom stats)"
     },
     {
