@@ -306,6 +306,120 @@ public sealed class Soldier96SeaTests
         Assert.False(OnServer(_ => Session("S96autofire").AutoBattery));
     }
 
+    /// <summary>Spawns a test ship on the captain's port (-90) or starboard (+90) beam, 25 units out, that holds its station
+    /// and has not noticed him (no target).</summary>
+    private static SeaNpcState SpawnOnBeam(ServerContext context, ClientSession s, double beam, int id, Action<SeaNpcDefinition>? shape = null)
+    {
+        MethodInfo bearing = typeof(ClientSession).GetMethod("RelativeBearing", BindingFlags.NonPublic | BindingFlags.Static)!;
+        SeaWorld sea = SeaWorld.Of(context);
+        (float x, float z) = s.Mover!.Now();
+        int heading = s.Mover.HeadingNow();
+        float a = Enumerable.Range(0, 360).Select(d => (float)(d * Math.PI / 180))
+            .OrderBy(r => Math.Abs((double)bearing.Invoke(null, [heading, MathF.Sin(r), MathF.Cos(r)])! - beam * 10)).First();
+        SeaNpcDefinition d = SeaContent.Pirate(sea.Combat, id, s.Scene, "Test", 1, "Raiding", x + MathF.Sin(a) * 25f, z + MathF.Cos(a) * 25f);
+        d.Copy = s.Copy;
+        d.Ai = "";
+        d.RespawnSeconds = 0;
+        d.Boards = false;
+        d.FleePercent = 0;
+        shape?.Invoke(d);
+        SeaNpcState ship = sea.Spawn(d);
+        ship.Target = null;
+        return ship;
+    }
+
+    private long[] ReloadClock(string name) => OnServer(_ => (long[])typeof(ClientSession).GetField("_seaReadyAt", Hidden)!.GetValue(Session(name))!);
+
+    private void ClearReload(string name) => OnServer(_ =>
+    {
+        long[] ready = (long[])typeof(ClientSession).GetField("_seaReadyAt", Hidden)!.GetValue(Session(name))!;
+        ready[0] = ready[1] = 0;
+        return 0;
+    });
+
+    /// <summary>Playtest 2026-12-18: with auto fire on, nothing fired in the Crete battlefield until the player targeted a ship
+    /// by hand, because only ships already hunting him counted as enemies. Pirates that have not noticed the captain, with no
+    /// selection and no target ever made, are fired on by each battery on its own; when the port ship sinks the port battery
+    /// takes the next one; a navy ship and a peaceful drifter are left alone.</summary>
+    [ClientInstallFact]
+    public async Task AUTOFIRE_acquires_unnoticing_enemies_with_no_target_each_battery_on_its_own_and_retargets_after_a_sink()
+    {
+        const string name = "S96autoacq";
+        using GameClient captain = await JoinAsync("s96autoacq");
+        captain.Say("/exp SKILL_HAND 6000000");
+        await Pump(captain, 600);
+        await GoAsync(captain, 1024003, ship: true);
+        // stand still: a sailing ship's beams turn away from the test ships
+        OnServer(_ => { ClientSession s = Session(name); (float x, float z) = s.Mover!.Now(); s.MoveTo(x, z); return 0; });
+        await Pump(captain, 300);
+
+        var spawned = new List<int>();
+        try
+        {
+            // a navy ship on each beam first: a captain who is not wanted leaves the navy alone
+            List<SeaNpcState> navy = OnServer<List<SeaNpcState>>(context =>
+            [
+                SpawnOnBeam(context, Session(name), -90, 992_000, d => d.Navy = true),
+                SpawnOnBeam(context, Session(name), 90, 992_001, d => d.Navy = true),
+            ]);
+            spawned.AddRange(navy.Select(n => n.Definition.Id));
+            captain.Command("AutoCannon 1");
+            Assert.True(await ScriptAsync(captain, "SeaToggles 1 0"), "the toggle did not switch on");
+            ClearReload(name);
+            OnServer(_ => { Session(name).TickAutoBatteries(); return 0; });
+            Assert.All(ReloadClock(name), r => Assert.Equal(0, r));
+            OnServer(context => { foreach (SeaNpcState n in navy) SeaWorld.Of(context).Despawn(n.Definition.Id); return 0; });
+
+            // pirates that hold their station and have not noticed the captain: no selection, no target
+            List<SeaNpcState> pirates = OnServer<List<SeaNpcState>>(context =>
+            [
+                SpawnOnBeam(context, Session(name), -90, 992_010),
+                SpawnOnBeam(context, Session(name), 90, 992_011),
+            ]);
+            spawned.AddRange(pirates.Select(p => p.Definition.Id));
+            Assert.Equal(0, OnServer(_ => Session(name).SeaAutoFireTarget));
+            Assert.All(pirates, p => Assert.Null(p.Target));
+            Assert.True(OnServer(_ => pirates.All(p => Session(name).IsAutoFireEnemy(p))), "an unnoticing pirate is no enemy");
+            ClearReload(name);
+            OnServer(_ => { Session(name).TickAutoBatteries(); return 0; });
+            long[] ready = ReloadClock(name);
+            _output.WriteLine($"reload after the first volley {ready[0]} / {ready[1]} (now {SeaWorld.Now})");
+            Assert.All(ready, r => Assert.True(r > SeaWorld.Now, "a battery did not fire at the pirate on its beam"));
+
+            // the port pirate sinks: the port battery takes the next enemy on its side by itself
+            OnServer(context => { SeaWorld.Of(context).Despawn(pirates[0].Definition.Id); return 0; });
+            SeaNpcState next = OnServer(context => SpawnOnBeam(context, Session(name), -90, 992_012));
+            spawned.Add(next.Definition.Id);
+            ClearReload(name);
+            OnServer(_ => { Session(name).TickAutoBatteries(); return 0; });
+            ready = ReloadClock(name);
+            Assert.True(ready[0] > SeaWorld.Now, "the port battery did not retarget after its ship sank");
+            Assert.True(ready[1] > SeaWorld.Now, "the starboard battery stopped firing");
+        }
+        finally
+        {
+            OnServer(context => { foreach (int id in spawned) SeaWorld.Of(context).Despawn(id); return 0; });
+            captain.Command("AutoCannon 0");
+        }
+    }
+
+    /// <summary>The toggles' state follows the captain into a new scene (SceneLoaded): the bar icon stays in step with the server.</summary>
+    [ClientInstallFact]
+    public async Task AUTOFIRE_the_toggle_state_is_sent_again_after_a_scene_change()
+    {
+        using GameClient captain = await JoinAsync("s96autoarea");
+        await GoAsync(captain, 1024003, ship: true);
+        captain.Command("AutoCannon 1");
+        Assert.True(await ScriptAsync(captain, "SeaToggles 1 0"), "the toggle did not switch on");
+        lock (_scripts[captain]) _scripts[captain].Clear();
+        await GoAsync(captain, 1000001, ship: true);
+        // the test client reports a loaded scene only at login; the Unity client does it after every scene change
+        captain.Send(new PacketWriter(ClientMsg.SceneLoaded).ToArray());
+        Assert.True(await ScriptAsync(captain, "SeaToggles 1 0"), "the toggle state was not sent again in the new scene");
+        Assert.True(OnServer(_ => Session("S96autoarea").AutoBattery), "the toggle went off at sea");
+        captain.Command("AutoCannon 0");
+    }
+
     [ClientInstallFact]
     public async Task PICKUP_the_toggle_fishes_out_the_salvage_crates_by_itself()
     {
