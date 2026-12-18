@@ -25,6 +25,8 @@ public sealed class MonsterState
     public long NextAttackAt { get; set; }
     public long WalkingUntil { get; set; }
     public bool Pursuing { get; set; }
+    /// <summary>Next idle wander decision (World.Wander, Environment.TickCount64); 0 = not scheduled yet.</summary>
+    public long NextWanderAt { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
 
     /// <summary>A stun proc: the monster does not strike until then (Environment.TickCount64).</summary>
@@ -525,7 +527,7 @@ public sealed partial class World
             int copy = scene.Key.Copy;
             foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene))
             {
-                if (!definition.Aggressive && !_monsters.ContainsKey((definition.Id, copy))) continue;
+                if (!definition.Aggressive && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;
                 if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > rules.MonsterReach || !Reaches(definition, state, held))) state.Target = null;
@@ -545,6 +547,7 @@ public sealed partial class World
                     state.TargetsPet = false;
                     if (state.Pursuing && !state.Fled && now >= state.StunnedUntil && now >= state.HeldUntil)
                         StepTowards(definition, state, definition.X, definition.Z, copy, returning: true);
+                    else if (Wanders(definition)) Wander(definition, state, copy, now);
                     continue;
                 }
                 if (definition.Flees && !state.Fled && now >= state.HeldUntil && 100 * state.Hp < definition.Hp * rules.FleeHpPercent)

@@ -91,6 +91,10 @@ public sealed class SeaTrafficTests
         Assert.Equal(2920003, Class("smuggler").SailCloth);
         // patrols are fewer at night (zt2-1), city fleets earn notoriety (0.70 Suspend.ini), merchants do not
         Assert.True(Class("patrol").CountNight < Class("patrol").CountDay);
+        // WORLD-03 (2026-12-18): the High Seas carry more traffic between the cities; every class still fits under the per-map cap
+        Assert.True(Class("trade").CountDay >= 14 && Class("trade").CountNight >= 6, "trade traffic too thin");
+        Assert.True(rules.Classes.Sum(c => c.CountDay) >= 30, "day traffic too thin");
+        Assert.True(rules.Classes.Sum(c => c.CountDay) <= rules.MaxPerMap && rules.Classes.Sum(c => c.CountNight) <= rules.MaxPerMap);
         Assert.True(Class("patrol").CityFleet && Class("escort").CityFleet && !Class("trade").CityFleet && !Class("convoy").CityFleet);
         // every lane end and smuggler base exists, the national ports have a nation
         var places = GameplayData.For(Context.Settings).Ports.Select(p => p.Place).ToHashSet();
