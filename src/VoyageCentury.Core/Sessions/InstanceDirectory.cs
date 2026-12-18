@@ -70,6 +70,33 @@ public sealed class InstanceDirectory
         Log.Info("Instance", $"copy {copy.Id} of {copy.Definition.Name} closed");
     }
 
+    /// <summary>
+    /// A player who leaves the team, is removed from it or is left alone when it breaks up, while inside a team copy, is put
+    /// out at the instance's way in: in 0.70 leaving the team was the quickest way out of a cleared instance (Soldier96
+    /// 2026-12-18 INST-03, from memory [medium]). Arena matches and colonies (managed copies) keep their own rules.
+    /// </summary>
+    public void LeftTeam(ClientSession session)
+    {
+        if (!session.InWorld || Copy(session.Copy) is not { Managed: false } copy) return;
+        InstanceDefinition definition = copy.Definition;
+        session.SystemMessage($"You are no longer in a team: you leave the {definition.Name}.", SystemMessageKind.System);
+        session.ForceLand = false;
+        if (ExitOf(definition) is { } at) session.Travel(definition.Entry, at);
+        else session.Travel(definition.Entry);
+    }
+
+    /// <summary>Where a player put out of an instance stands: beside its portal in the entry scene, else where the first
+    /// floor's way out arrives; null = the entry scene's spawn.</summary>
+    private System.Numerics.Vector3? ExitOf(InstanceDefinition definition)
+    {
+        SceneLinkData links = SceneLinks.Load(_context.Settings);
+        SceneLink? portal = links.Links.FirstOrDefault(l => l.Scene == definition.Entry && l.Instance.Equals(definition.Key, StringComparison.OrdinalIgnoreCase));
+        if (portal != null) return new System.Numerics.Vector3(portal.X, portal.Y, portal.Z);
+        SceneLink? back = definition.Floors.Count == 0 ? null
+            : links.Links.FirstOrDefault(l => l.Scene == definition.Floors[0] && l.TargetScene == definition.Entry);
+        return back == null ? null : new System.Numerics.Vector3(back.TargetX, back.TargetY, back.TargetZ);
+    }
+
     public int Inside(InstanceCopy copy) => _context.World.Sessions.Count(s => s.Copy == copy.Id && s.InWorld);
 
     private static string OwnerOf(ClientSession session) => session.Team?.Leader.Name ?? session.Name;

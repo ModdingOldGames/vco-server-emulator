@@ -112,6 +112,22 @@ public static class SceneLinks
         }
     }
 
+    /// <summary>
+    /// An instance portal arrives where the open entrance beside it arrives, at the start of the first floor. Generated sets
+    /// made before ContentGen took the old entrance from the portal's own scene used the arrival of the 2nd floor's way back
+    /// (same place number) and put the party at the stairs to the next floor (Crete Maze, Imperial Mausoleum; Soldier96
+    /// 2026-12-18 INST-02).
+    /// </summary>
+    private static void AlignInstancePortals(SceneLinkData data)
+    {
+        foreach (SceneLink portal in data.Links.Where(link => link.Instance.Length > 0))
+        {
+            SceneLink? open = data.Links.FirstOrDefault(link => link.Instance.Length == 0 && link.Scene == portal.Scene
+                && link.TargetScene == portal.TargetScene);
+            if (open != null) (portal.TargetX, portal.TargetY, portal.TargetZ) = (open.TargetX, open.TargetY, open.TargetZ);
+        }
+    }
+
     public static SceneLinkData Load(EmulatorSettings settings)
     {
         lock (Gate)
@@ -134,6 +150,7 @@ public static class SceneLinks
             int generated = GeneratedContent.MergeLinks(settings, _data);
             CloseUnbuiltStandIns(_data);
             CorrectLandExits(_data);
+            AlignInstancePortals(_data);
             Log.Info("SceneLinks", $"{_data.Links.Count} scene link(s) loaded ({hand} hand-made, {generated} generated)");
             return _data;
         }
