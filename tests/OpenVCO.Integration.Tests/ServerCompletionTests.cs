@@ -424,7 +424,8 @@ public sealed class ServerCompletionTests
             }
             // A click on the mark (its anchor ring has the link's id) sails to the approach and enters the port.
             client.Interact(link.Id);
-            if (!await client.PumpUntilUnderWayAsync(() => client.World.SceneId != link.Scene, TimeSpan.FromSeconds(30)))
+            // (scene 0 is the moment between leaving the sea and the port's enter: wait for the port itself)
+            if (!await client.PumpUntilUnderWayAsync(() => client.World.SceneId != link.Scene && client.World.SceneId != 0, TimeSpan.FromSeconds(30)))
             {
                 failures.Add($"{link.Name} ({link.Id}) in {link.Scene}: the click from ({stop.X:F1}, {stop.Z:F1}), {link.DistanceTo(stop.X, stop.Z):F1} from the mark, did not enter the port");
                 continue;

@@ -178,7 +178,8 @@ public sealed class AutoPlay070Tests
         Assert.True(await DriveAsync(client, pilot, () => pilot.Supplies.Used >= before + 2, TimeSpan.FromSeconds(12),
             () => { lock (World.Sync) { ClientSession s = Session(account); if (s.Hp > s.MaxHp * 30 / 100) s.SetHp(s.MaxHp * 20 / 100); } }), "first aid was not used twice");
         Assert.Contains("HpFirstAid", pilot.Supplies.LastUsed);
-        Assert.True(Owned(account, weak) <= 4, "first aid did not use the weak potion");
+        // the pilot counts a use when it sends it: the server takes the second potion a moment later (rc8 flake)
+        Assert.True(await client.PumpUntilAsync(() => Owned(account, weak) <= 4, TimeSpan.FromSeconds(3)), "first aid did not use the weak potion");
 
         // Other: no cordon, used once per interval even at full health
         aid.On = false;
