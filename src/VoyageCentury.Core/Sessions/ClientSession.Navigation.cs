@@ -119,6 +119,14 @@ public sealed partial class ClientSession
         if (_discoveryExpedition is { } party && legs.Any(leg => SeaDistance(leg.X, leg.Z, party.X, party.Z) > 0.001f))
             RecallDiscoveryParty(SearchInterrupted);
         if (AtSea && ShipManoeuvres && StartManoeuvre(legs, automatic)) return;
+        // RouteEnd still reflects the last click. Replanning invalidates the
+        // old follower by serial without restarting the bench animation.
+        if (RiseRemaining > 0)
+        {
+            foreach (var leg in legs) _route.Enqueue(leg);
+            FollowRoute(_routeSerial, Mover);
+            return;
+        }
         foreach ((float X, float Z) leg in legs.Skip(1)) _route.Enqueue(leg);
         MoveLeg(legs[0].X, legs[0].Z);
         if (_route.Count > 0)
@@ -221,7 +229,7 @@ public sealed partial class ClientSession
         return true;
     }
 
-    private void FollowRoute(int serial)
+    private void FollowRoute(int serial, Mover? standing = null)
     {
         _ = Task.Run(async () =>
         {
@@ -233,7 +241,14 @@ public sealed partial class ClientSession
                     if (serial != _routeSerial || Mover == null) return;
                     try
                     {
-                        if (_chords.Count > 0)
+                        if (standing != null && (standing != Mover || !InWorld || AwaitingReturn || Hp <= 0 || StallOpen || Resting))
+                        {
+                            ClearRoute();
+                            return;
+                        }
+                        long wait = standing == null ? 0 : RiseRemaining;
+                        if (wait > 0) delay = TimeSpan.FromMilliseconds(wait);
+                        else if (_chords.Count > 0)
                         {
                             // the next chord goes out a little before this one ends, so neither client stops the ship
                             // between two chords while the packet is on its way (the original client stands at a leg's end)
@@ -253,7 +268,8 @@ public sealed partial class ClientSession
                             {
                                 if (_route.Count == 0) return;
                                 (float nx, float nz) = _route.Dequeue();
-                                MoveLeg(nx, nz, automatic: true);
+                                MoveLeg(nx, nz, automatic: standing == null);
+                                standing = null;
                                 if (_route.Count == 0) return;
                             }
                             // the next leg goes out as this one ends, not 0.15 s later (TimeToDestination's arrival pad): the
