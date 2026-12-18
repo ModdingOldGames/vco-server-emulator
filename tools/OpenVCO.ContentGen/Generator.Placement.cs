@@ -31,12 +31,17 @@ public sealed partial class Generator
                 .Select(l => (Vector2?)new Vector2(l.TargetX, l.TargetZ)).FirstOrDefault()
             ?? _links.Where(l => l.TargetScene == sceneId).Select(l => (Vector2?)new Vector2(l.TargetX, l.TargetZ)).FirstOrDefault()
             ?? new Vector2(scene.SpawnX, scene.SpawnZ);
-        float half = (scene.MapWidth ?? 100000f) / 2f;
-        Vector2 center = scene.MapCenter;
+        // The minimap square: window/map/<scene>.ini centerx/centerz are its MINIMUM corner, not its centre (the client clamps
+        // the view against them; OpenVCO2007Client HudScreen / SceneMapPanel). Read as a centre, the frame kept only the
+        // quarter of the map around the corner: every pack of a scene stood in one corner (Crete Inland, WORLD-02).
+        float width = scene.MapWidth ?? 200000f;
+        Vector2 corner = scene.MapCenterX.HasValue && scene.MapCenterZ.HasValue
+            ? new Vector2(scene.MapCenterX.Value, scene.MapCenterZ.Value)
+            : new Vector2(scene.SpawnX, scene.SpawnZ) - new Vector2(width / 2f);
         bool Clear(Vector3 p, float scale)
         {
             var q = new Vector2(p.X, p.Z);
-            return MathF.Abs(p.X - center.X) < half && MathF.Abs(p.Z - center.Y) < half
+            return p.X > corner.X && p.X < corner.X + width && p.Z > corner.Y && p.Z < corner.Y + width
                 && marks.All(a => Vector2.Distance(a, q) >= AvoidMarks * scale) && gates.All(a => Vector2.Distance(a, q) >= AvoidGates * scale);
         }
 
