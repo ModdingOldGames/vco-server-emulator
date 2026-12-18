@@ -341,7 +341,8 @@ public sealed class AutopilotTests
         } });
         route.Stops.Add(new RouteStop { Port = WorldAtlas.PortOf(market.Scene), Name = "market", Orders = { new RouteOrder { Kind = OrderKind.BuyForQuest, QuestId = q.Id, Amount = 10 } } });
         Assert.True(pilot.StartRoute(route), pilot.LastEnd);
-        bool done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(1500));
+        // four world-map legs of 5-8 min each since the high-seas pace of d71d216 (about 35 min for both rounds)
+        bool done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(3000));
         foreach (string line in pilot.Route.Journal) Say("journal: " + line);
         Assert.True(done, $"route still running: {pilot.Status}");
         Assert.StartsWith("Route done", pilot.LastEnd);
