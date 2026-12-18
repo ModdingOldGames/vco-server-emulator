@@ -245,3 +245,30 @@ including some of the same entries. Three more rows gained evidence without chan
 The exported wearable models gained 21 previously unseen bodies and three headgear models.
 Original assets, captures, comparison pages and
 the pre-review snapshots stay in the local research notebook.
+
+## Shop icons (ICON-01, 2026-12-18)
+
+The audit above covers the 687 worn articles. Consumables and other goods (medicine, pet goods, letter paper, telescopes,
+ammunition, cannons, drawings, moulds, materials) kept icons guessed by family ("icon mapping by family [estimate]"): the
+Big Medicine Cabinet wore a red potion, the pet first aid kits a grain sack, the Ordinary letter paper a uniform.
+`tools/analysis/shop_icon_audit.py` checks every served article that BBO-Wiki saw on a shop shelf (`field_stock`, 2946
+slots, 32 x 32 crops, matched to item keys by name through the BBO and 0.70 name tables) against the 0.70 icon set: per-channel
+normalised cross-correlation over a +-2 px shift (the shop crops sit 1 px low and many are tinted red when the player cannot
+use the article). Icons are the same ids in 0.70 and BBO. Confidence: high = an untinted crop scoring 0.98 or more, medium
+= 0.85 or more with a 0.03 margin over the next icon, else low (left alone unless a family member of the same last two name
+words matched high, e.g. the cannon tiers).
+
+Result (`data/game/research-070/items/shop_icon_audit_070.csv`), 253 served articles seen on sale:
+
+| Verdict | Rows | What happens |
+|---|---:|---|
+| ok | 36 | the served icon is the shop's |
+| wrong icon | 121 | fixed: 53 hand-made photos (items.json, itemprops.json, pets.json) by `--apply-hand`, the rest of the generated goods by `Generator.ShopIconAudit070.cs` |
+| worn: model audit | 91 | worn articles: the model audit above decides; disagreements listed below |
+| check | 5 | Grappling Hook x4, Wood Ram: the crops match no icon well; left as they are |
+
+Pet first aid kits are not sold in BBO, so no crop exists: they take the three 0.70 first-aid boxes 192440-192442 (small,
+middle, large) [estimate]. Worn articles whose untinted BBO shop crop is a different icon from the model audit's choice
+(not changed here, for the model audit to settle): Male Battling Hat IDName00000500 (audit 190307, shop 190335), Male
+Peddler Hat 00000502 (210223 / 210222), Arabian Male Sailor Uniform 00000661 (210385 / 210425), Male Vendor Suit 00000669
+(210387 / 210347), Arabian Female Sail-controller 00000674 (210352 / 210432). Tests: `ShopIconAuditTests`.
