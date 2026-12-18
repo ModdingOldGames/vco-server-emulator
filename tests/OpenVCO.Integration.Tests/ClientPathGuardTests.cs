@@ -6,8 +6,14 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>A wrong client path must stop the server loudly, not start a world with no scenes and every quest hidden.</summary>
+/// <remarks>GameData.Load logs its "No scene files" error through the process-wide log, which writes into the log file of
+/// whichever server fixture is running; tests that assert a clean log (HeadlessClientTests) would read it. This class
+/// therefore runs on its own, after the parallel collections.</remarks>
+[Collection(Name)]
 public sealed class ClientPathGuardTests
 {
+    public const string Name = "client-path-guard";
+
     private static EmulatorSettings Settings(string work)
     {
         string root = TestEnvironment.RepositoryRoot;
@@ -52,3 +58,6 @@ public sealed class ClientPathGuardTests
         Assert.True(book.Hidden.Count < book.Quests.Count / 2, $"{book.Hidden.Count} of {book.Quests.Count} quests hidden without scenes");
     }
 }
+
+[CollectionDefinition(ClientPathGuardTests.Name, DisableParallelization = true)]
+public sealed class ClientPathGuardCollection;
