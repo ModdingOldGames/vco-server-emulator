@@ -55,6 +55,7 @@ public sealed partial class ClientSession
         if (!on)
         {
             _seaAutoFire = 0;
+            _seaAutoFirePlayer = null;
             SystemMessage("Close automatically fire", SystemMessageKind.Prompt);
             return;
         }
@@ -125,7 +126,11 @@ public sealed partial class ClientSession
         List<SeaNpcState> enemies = Sea.InScene(Scene, Copy).Where(IsAutoFireEnemy)
             .OrderBy(AutoFirePreference)
             .ThenBy(ship => SeaDistance(x, z, ship.Position.X, ship.Position.Z)).ToList();
-        if (enemies.Count == 0) return;
+        // enemy captains too (Soldier96 2026-12-18 SEA-06: the arena's opponents were never fired on): the one under fire first
+        List<ClientSession> captains = Context.World.Sessions.Where(IsAutoFirePlayerEnemy)
+            .OrderBy(other => other == _seaAutoFirePlayer ? 0 : 1)
+            .ThenBy(other => { (float ox, float oz) = other.Mover!.Now(); return SeaDistance(x, z, ox, oz); }).ToList();
+        if (enemies.Count == 0 && captains.Count == 0) return;
         for (int side = 0; side < 2; side++)
         {
             if (now < _seaReadyAt[side] || (side == 0 ? Character.CannonsLeft : Character.CannonsRight) <= 0) continue;
@@ -139,7 +144,17 @@ public sealed partial class ClientSession
                     && CombatRules.InFiringArc(relative, side, CannonFireAngle(cannon), Sea.Data.Rules.FireArcSlackDegrees)
                     && Sea.CannonPathClear(Scene, x, z, tx, tz, cannon);
             });
-            if (target != null) FireBroadside(target);
+            bool InArc(float tx, float tz)
+            {
+                double relative = RelativeBearing(heading, tx - x, tz - z);
+                return (relative >= 0 ? 1 : 0) == side && SeaDistance(x, z, tx, tz) < range
+                    && CombatRules.InFiringArc(relative, side, CannonFireAngle(cannon), Sea.Data.Rules.FireArcSlackDegrees)
+                    && Sea.CannonPathClear(Scene, x, z, tx, tz, cannon);
+            }
+            ClientSession? captain = captains.FirstOrDefault(other => { (float ox, float oz) = other.Mover!.Now(); return InArc(ox, oz); });
+            // the captain under fire comes before the NPC ships; other captains after them
+            if (captain != null && (captain == _seaAutoFirePlayer || target == null)) FirePlayerBroadside(captain);
+            else if (target != null) FireBroadside(target);
         }
     }
 

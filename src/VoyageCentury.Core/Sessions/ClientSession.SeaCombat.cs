@@ -124,6 +124,7 @@ public sealed partial class ClientSession
         if (InWorld) RecoverCrew();
         RememberPort();
         _seaAutoFire = 0;
+        _seaAutoFirePlayer = null;
         Sea.Forget(this);
         SeaSunk = false;
         _seaReadyAt[0] = _seaReadyAt[1] = 0;
@@ -192,7 +193,7 @@ public sealed partial class ClientSession
             if (OnWorldDrifterClicked(ship)) return true;
             // Soldier96 rc6 SEA-01: sail after it first; the fight moves offshore once the ships are close (ClientSession.OceanPursuit)
             if (!mayAttack) return true;
-            if (SeaDistance(mx, mz, ship.X, ship.Z) <= Sea.Combat.OceanAggroRadius) Sea.Engage(ship, this);
+            if (SeaDistance(mx, mz, ship.X, ship.Z) <= Sea.Combat.OceanContactRadius) Sea.Engage(ship, this);
             else if (OceanPursuitShip != objectId) PursueShip(ship);
             return true;
         }
@@ -206,6 +207,7 @@ public sealed partial class ClientSession
         }
         SeaTarget = objectId;
         _seaAutoFire = objectId;
+        _seaAutoFirePlayer = null;
         _seaAutoSteer = true;
         _seaSteeredAt = 0;
         // opening fire while pirates wait for their bribe answer joins battle with them (their box is resolved)
@@ -235,6 +237,7 @@ public sealed partial class ClientSession
         if (!on)
         {
             _seaAutoFire = 0;
+            _seaAutoFirePlayer = null;
             SystemMessage("Close automatically fire", SystemMessageKind.Prompt);
             return;
         }
@@ -250,7 +253,11 @@ public sealed partial class ClientSession
     /// <summary>The ship the player keeps firing at (0 when none).</summary>
     public int SeaAutoFireTarget => _seaAutoFire;
 
-    public void StopSeaAutoFire() => _seaAutoFire = 0;
+    public void StopSeaAutoFire()
+    {
+        _seaAutoFire = 0;
+        _seaAutoFirePlayer = null;
+    }
 
     /// <summary>A sailing order of the player's own: keep firing when a battery bears, but stop steering for him.</summary>
     public void OnSeaSteered()
@@ -262,6 +269,7 @@ public sealed partial class ClientSession
     /// <summary>Called by the world's combat clock while a sea target is set.</summary>
     public void TickSeaAutoFire()
     {
+        TickPlayerSeaFire();
         if (_seaAutoFire == 0) return;
         if (!InWorld || !AtSea || SeaSunk || Mover == null || Sea.Find(_seaAutoFire, Scene, Copy) is not { Dead: false, Gone: false } ship)
         {
@@ -597,6 +605,7 @@ public sealed partial class ClientSession
         StopAtDefeat();
         RecallDiscoveryParty("Your sailors abandon the search and return.");
         _seaAutoFire = 0;
+        _seaAutoFirePlayer = null;
         Sea.Forget(this);
         Character.ShipHull = Math.Clamp(rules.SunkDurability, 0, ShipHullMax);
         if (rules.LoseCannonsOnSinking)

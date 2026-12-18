@@ -422,7 +422,7 @@ public sealed partial class World
     {
         foreach (ClientSession session in _sessions.ToList())
         {
-            if (session.AutoAttackTarget == 0 && !session.Gathering && session.SeaAutoFireTarget == 0 && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
+            if (session.AutoAttackTarget == 0 && !session.Gathering && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
             try
             {
                 session.TickAutoAttack();
