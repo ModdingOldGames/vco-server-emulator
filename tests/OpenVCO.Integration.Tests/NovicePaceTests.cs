@@ -1,5 +1,6 @@
 using System.Reflection;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
@@ -100,7 +101,11 @@ public sealed class NovicePaceTests
         if (quest.Id == ClientSession.ProfessionQuestId && c.WorkRoute <= 0) c.WorkRoute = 1;
         void Give(string item, int amount)
         {
-            if (amount > 0) ReceiveIntoBag.Invoke(s, [item, context.Data.PhotoOf(item), amount, "(novice pace)", null]);
+            if (amount <= 0 || (bool)ReceiveIntoBag.Invoke(s, [item, context.Data.PhotoOf(item), amount, "(novice pace)", null])!) return;
+            // goods past the starter ship's Loading Capacity (751: 1,000 Provision; SHIP-10 refuses them): stow them straight
+            // on the ship's Article page, this test measures the experience, not the hold
+            Dictionary<int, ItemStack> page = s.Bags[ViewId.ShipArticle];
+            page[Enumerable.Range(1, ViewId.BagSlots).First(slot => !page.ContainsKey(slot))] = new ItemStack { Name = item, Amount = amount };
         }
         switch (quest.Kind)
         {

@@ -193,6 +193,18 @@ public sealed class CombatRuleSet
     /// <summary>Metres per second during a land pursuit [estimate].</summary>
     public float MonsterChaseSpeed { get; set; } = 3.5f;
     public float AggroRadius { get; set; } = 10f;
+    /// <summary>Idle wandering (World.Wander, WORLD-03): a monster nobody fights walks a leg to a spot within this many metres
+    /// of its spawn now and then; 0 = monsters hold their spot [estimate].</summary>
+    public float MonsterWanderRadius { get; set; } = 7f;
+    /// <summary>Walking pace of an idle leg, metres per second [estimate].</summary>
+    public float MonsterWalkSpeed { get; set; } = 1.4f;
+    /// <summary>Seconds between two wander decisions, drawn between these [estimate].</summary>
+    public int MonsterWanderPauseMinSeconds { get; set; } = 6;
+    public int MonsterWanderPauseMaxSeconds { get; set; } = 16;
+    /// <summary>Share of the decisions that start a leg (the rest stand on) [estimate].</summary>
+    public int MonsterWanderChancePercent { get; set; } = 60;
+    /// <summary>Kinds that never wander (name contains): scarecrows are training posts.</summary>
+    public List<string> StationaryMonsters { get; set; } = ["Scarecrow"];
     public int FleeHpPercent { get; set; } = 25;
     public float FleeDistance { get; set; } = 25f;
     public float FleeSpeed { get; set; } = 5f;

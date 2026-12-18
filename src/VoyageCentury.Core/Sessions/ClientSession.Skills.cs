@@ -212,7 +212,10 @@ public sealed partial class ClientSession
     }
 
     /// <summary>The level-up effect (SpecialEffect.ini uplevel0 on land, uplevel2 at sea; ships uplevel3 / uplevel5) over
-    /// this player for everyone around, with the client's skill-up sound coming from the [Upgrade] line.</summary>
+    /// this player for everyone around, with the client's skill-up sound coming from the [Upgrade] line. The character's own
+    /// glow (specialeffectres.ini spec85 "人物升级特效", the character's level-up effect: effect\uplevel) plays for the
+    /// vocation (character) level only, not for a skill level (FX-01, 2026-12-18: "if character levels, only then"); a skill
+    /// level keeps its [Upgrade] line, sound and button flash [client comment + player report].</summary>
     private void ShowLevelUp(bool ship = false)
     {
         string effect = ship ? (AtSea ? "uplevel5" : "uplevel3") : AtSea ? "uplevel2" : "uplevel0";
@@ -253,7 +256,6 @@ public sealed partial class ClientSession
         }
         SetSkillLevel(key, level);
         FlushExperienceFloater();
-        ShowLevelUp();
         Send(UiPackets.Custom(WorkSkills.Contains(key) ? "FlashWorkButton" : "FlashRoleButton"), "(skill up flash)");
         SystemMessage(level >= cap && cap == rules.PhaseOneCap
             ? $"Your skill reached level {level}. Visit a Skill Tutor to open its second phase."
