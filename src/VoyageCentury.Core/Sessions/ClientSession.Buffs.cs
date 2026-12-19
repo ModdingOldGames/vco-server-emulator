@@ -312,6 +312,7 @@ public sealed partial class ClientSession
     public void AnswerBuffTable()
     {
         ClientSession? target = Context.World.Sessions.FirstOrDefault(s => s.InWorld && s.ObjectId == SelectedPlayerId && s != this);
+        if (target == null && SelectedSailor is { } sailor) Boarding.SendBuffTable(this, sailor);
         if (target == null) return;
         Send(ChatPackets.Script(target.ObjectId, $"ct {BuffTable}"), "(target buffs cleared)");
         foreach (ActiveBuff buff in target._buffs.Values)

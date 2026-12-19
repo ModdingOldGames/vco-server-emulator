@@ -619,4 +619,156 @@ public sealed class BoardingDeckTests
         }
         return done();
     }
+
+    /// <summary>Holds every deck actor where it stands (no blows): the support tests measure HP exactly.</summary>
+    private void Freeze(DeckEncounter encounter)
+        => OnServer(context =>
+        {
+            foreach (DeckSide side in encounter.Sides)
+                foreach (MonsterDefinition actor in side.Sailors.Concat(side.Captain is { } c ? [c] : []))
+                {
+                    MonsterState state = context.World.Monster(actor, encounter.Deck.Id);
+                    state.StunnedUntil = long.MaxValue / 4;
+                    state.Target = null;
+                }
+        });
+
+    private int TeachStunt(ClientSession s, string key)
+        => OnServer(_ =>
+        {
+            s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "WORK_USKILL_" + key, Level = 1 });
+            s.SendSkillState();
+            s.SetSp(s.MaxSp);
+            return s.Character.UniqueSkills.Count - 1;
+        });
+
+    private int Hp(DeckEncounter encounter, MonsterDefinition actor) => OnServer(context => context.World.Monster(actor, encounter.Deck.Id).Hp);
+
+    private void SetHp(DeckEncounter encounter, MonsterDefinition actor, int hp) => OnServer(context => { context.World.Monster(actor, encounter.Deck.Id).Hp = hp; });
+
+    private void StandBy(ClientSession session, DeckEncounter encounter, MonsterDefinition actor)
+        => OnServer(context => { MonsterState s = context.World.Monster(actor, encounter.Deck.Id); session.TeleportTo(s.X + 0.5f, s.Z); });
+
+    [ClientInstallFact]
+    public async Task Own_deck_sailors_are_friendly_targets_for_heals_and_buffs_never_the_enemy()
+    {
+        (GameClient client, ClientSession session) = await CaptainAsync("itdeckmedic", openSea: true);
+        using GameClient _ = client;
+        await PirateAsync(client, session, rank: 1, id: 987_131);
+        DeckEncounter encounter = await BoardAsync(client, session);
+        Freeze(encounter);
+        DeckSide mine = Mine(encounter, session), theirs = Theirs(encounter, session);
+        Assert.True(mine.Sailors.Count >= 2, "too few own sailors for the area test");
+        MonsterDefinition own = mine.Sailors[0], other = mine.Sailors[1], enemy = theirs.Sailors[0];
+        OnServer(_ =>
+        {
+            Assert.True(session.GiveItem("DJ007091", 10));
+            session.GrantSkill("SKILL_LEECHCRAFT", 80);
+            session.RefreshStats();
+        });
+
+        // the client sees the friendly arrow over an own sailor and the attack cursor over the enemy's
+        Assert.True(await client.PumpUntilAsync(() => client.World.Find(own.Id) != null && client.World.Find(enemy.Id) != null, Wait), "deck actors not seen");
+        Assert.Equal(BoardingDirectory.FriendlySelectState, client.World.Find(own.Id)!.Int("SelectState"));
+        Assert.Equal(ClientSession.HostileSelectState, client.World.Find(enemy.Id)!.Int("SelectState"));
+
+        // a click on an own sailor selects him, it never attacks; the captain cannot hit him either
+        StandBy(session, encounter, own);
+        client.Interact(own.Id);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(_ => session.SelectedSailor?.Id == own.Id), Wait), "the sailor was not selected");
+        Assert.Equal(0, OnServer(_ => session.AutoAttackTarget));
+        OnServer(_ => session.StartAutoAttack(own));
+        Assert.Equal(0, OnServer(_ => session.AutoAttackTarget));
+
+        // Quick Heal on the selected sailor: his HP comes back, a cabinet is spent
+        SetHp(encounter, own, own.Hp / 4);
+        int cabinets = OnServer(_ => session.Owned("DJ007091"));
+        int quick = TeachStunt(session, "KSZL");
+        client.UseSkill(quick);
+        Assert.True(await client.PumpUntilAsync(() => Hp(encounter, own) > own.Hp / 4, Wait), "Quick Heal did not reach the sailor");
+        Assert.Equal(cabinets - 1, OnServer(_ => session.Owned("DJ007091")));
+
+        // First Aid: the heal-over-time buff on the sailor ticks his HP up and its row reaches the deck
+        SetHp(encounter, own, own.Hp / 4);
+        int aid = TeachStunt(session, "JIJIU");
+        client.Interact(own.Id);
+        await Pump(client, 300);
+        client.UseSkill(aid);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(_ => Decks.SailorHasBuff(own, "BF2037")), Wait), "no First Aid buff on the sailor");
+        int start = Hp(encounter, own);
+        Assert.True(await client.PumpUntilAsync(() => Hp(encounter, own) > start, TimeSpan.FromSeconds(5)), "First Aid did not tick");
+
+        // Group Healing and Shield reach the own sailors around the captain, never the enemy's
+        OnServer(context =>
+        {
+            MonsterState a = context.World.Monster(own, encounter.Deck.Id), b = context.World.Monster(other, encounter.Deck.Id), e = context.World.Monster(enemy, encounter.Deck.Id);
+            b.X = a.X + 1f; b.Z = a.Z;
+            e.X = a.X; e.Z = a.Z + 1f;
+            a.Hp = own.Hp / 4; b.Hp = other.Hp / 4; e.Hp = enemy.Hp / 4;
+        });
+        int enemyHp = Hp(encounter, enemy), otherHp = Hp(encounter, other);
+        int group = TeachStunt(session, "QTZL");
+        client.UseSkill(group);
+        Assert.True(await client.PumpUntilAsync(() => Hp(encounter, other) > otherHp, Wait), "Group Healing missed the sailor next to the captain");
+        Assert.Equal(enemyHp, Hp(encounter, enemy));
+        int guard = TeachStunt(session, "SH");
+        client.UseSkill(guard);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(_ => Decks.SailorHasBuff(own, "BF2034") && Decks.SailorHasBuff(other, "BF2034")), Wait), "no Shield on the sailors");
+        Assert.False(OnServer(_ => Decks.SailorHasBuff(enemy, "BF2034")), "the enemy sailor got the Shield");
+
+        // the enemy's sailor is no patient: the cast is refused and costs nothing
+        int sp = OnServer(_ => { session.SetSp(session.MaxSp); return session.Sp; });
+        cabinets = OnServer(_ => session.Owned("DJ007091"));
+        // (Purify: the heals cast above are cooling down)
+        TeachStunt(session, "SP");
+        OnServer(_ => session.UseWorkStuntOnSailor("WORK_USKILL_SP", enemy));
+        await Pump(client, 300);
+        Assert.Equal(enemyHp, Hp(encounter, enemy));
+        Assert.Equal(sp, OnServer(_ => session.Sp));
+        Assert.Equal(cabinets, OnServer(_ => session.Owned("DJ007091")));
+        Assert.True(Heard(client, "your own sailors"), "no refusal for the enemy patient");
+
+        // a bot captain's heal (DeckBotHeal) patches a sailor below half with a cabinet
+        SetHp(encounter, other, other.Hp / 4);
+        OnServer(_ => Assert.True(session.DeckBotHeal(other), "no deck heal by the bot path"));
+        Assert.True(Hp(encounter, other) > other.Hp / 4);
+
+        // the fight ends: every buff on the deck ends with it
+        OnServer(_ => Decks.End(encounter, BoardingOutcome.Aborted, -1, -1, "test"));
+        Assert.False(OnServer(_ => Decks.SailorHasBuff(own, "BF2034") || Decks.SailorHasBuff(own, "BF2037")), "a sailor buff outlived the fight");
+        Assert.True(await BackAtSeaAsync(client, session, encounter), "not back at sea");
+    }
+
+    [ClientInstallFact]
+    public async Task Healing_deck_sailors_brings_their_men_home_casualties_follow_the_hp_share()
+    {
+        (GameClient client, ClientSession session) = await CaptainAsync("itdeckwounds", openSea: true);
+        using GameClient _ = client;
+        await PirateAsync(client, session, rank: 1, id: 987_132);
+        DeckEncounter encounter = await BoardAsync(client, session);
+        Freeze(encounter);
+        DeckSide mine = Mine(encounter, session);
+        MonsterDefinition hurt = mine.Sailors[0];
+        int share = mine.Shares[0];
+        Assert.True(share >= 2, $"share {share} too small to halve");
+        OnServer(_ => Assert.Equal((0, 0), Decks.Casualties(encounter, mine)));
+        // half his HP gone: half his men come home wounded, nobody dead
+        SetHp(encounter, hurt, hurt.Hp / 2);
+        (int lost, int killed) = OnServer(_ => Decks.Casualties(encounter, mine));
+        Assert.InRange(lost, share / 2 - 1, share / 2 + 1);
+        Assert.Equal(0, killed);
+        // healed back to full: no loss at all
+        OnServer(_ => Decks.HealSailor(hurt, hurt.Hp));
+        Assert.Equal((0, 0), OnServer(_ => Decks.Casualties(encounter, mine)));
+        // end with one sailor hurt to a quarter: the ship comes home with exactly that share wounded
+        SetHp(encounter, hurt, hurt.Hp / 4);
+        (lost, killed) = OnServer(_ => Decks.Casualties(encounter, mine));
+        (int sailors, int wounded) = OnServer(_ => (session.Character.Sailors, session.Character.SailorsWounded));
+        OnServer(_ => Decks.End(encounter, BoardingOutcome.Aborted, -1, -1, "test"));
+        Assert.True(await BackAtSeaAsync(client, session, encounter), "not back at sea");
+        _output.WriteLine($"share {share}, lost {lost}, killed {killed}; sailors {sailors} -> {OnServer(_ => session.Character.Sailors)}");
+        Assert.True(lost > 0);
+        Assert.Equal(sailors - lost, OnServer(_ => session.Character.Sailors));
+        Assert.Equal(wounded + lost - killed, OnServer(_ => session.Character.SailorsWounded));
+    }
 }

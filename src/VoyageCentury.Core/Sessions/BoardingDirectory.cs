@@ -92,7 +92,7 @@ public sealed class DeckEncounter
 /// a captain taken off the deck, time). A login saved on the deck comes back in the last port (ClientSession.SnapshotPosition),
 /// like any relog at sea. Numbers: BoardingRules.
 /// </summary>
-public sealed class BoardingDirectory
+public sealed partial class BoardingDirectory
 {
     private static readonly ConditionalWeakTable<ServerContext, BoardingDirectory> Directories = new();
     private readonly ServerContext _context;
@@ -149,7 +149,7 @@ public sealed class BoardingDirectory
 
     /// <summary>The monster is on this player's own side of his fight (not to be attacked by him).</summary>
     public bool Friendly(ClientSession session, MonsterDefinition monster)
-        => _actors.TryGetValue(monster.Id, out var actor) && actor.Side.Player == session;
+        => AlliedWith(session, monster);
 
     public (DeckEncounter Encounter, DeckSide Side, bool Captain)? ActorOf(MonsterDefinition monster)
         => _actors.TryGetValue(monster.Id, out var actor) ? actor : null;
@@ -530,6 +530,7 @@ public sealed class BoardingDirectory
                     continue;
                 }
                 if (CheckInterrupted(encounter, now)) continue;
+                TickSupport(now);
                 foreach (DeckSide side in encounter.Sides) if (side.IsNpc) NpcOrders(encounter, side);
                 foreach (DeckSide side in encounter.Sides)
                 {
@@ -685,7 +686,7 @@ public sealed class BoardingDirectory
             ToDeck(encounter, ChatPackets.FloatingText(target.Id, "Miss", 0xffffff), "(deck miss)");
             return;
         }
-        int dealt = CombatRules.Damage(combat, attacker.Attack, target.Defence);
+        int dealt = BuffedDamage(encounter, attacker, target);
         state.Hp -= dealt;
         ToDeck(encounter, ChatPackets.Effect(target.Id, "wound", state.X, target.Y, state.Z), "(deck wound)");
         if (state.Hp > 0)
@@ -730,7 +731,8 @@ public sealed class BoardingDirectory
     /// <summary>A bot captain fights the enemy captain on the server's auto attack (a headless bot has no deck behaviour).</summary>
     private void BotCaptain(DeckEncounter encounter, DeckSide side, ClientSession bot)
     {
-        if (bot.Hp <= 0 || bot.AutoAttackTarget != 0) return;
+        if (bot.Hp <= 0) return;
+        if (BotSupport(encounter, side, bot) || bot.AutoAttackTarget != 0) return;
         DeckSide enemy = encounter.Other(side);
         MonsterDefinition? foe = enemy.Captain is { } c && !_context.World.Monster(c, encounter.Deck.Id).Dead ? c
             : enemy.Sailors.FirstOrDefault(s => !_context.World.Monster(s, encounter.Deck.Id).Dead);
@@ -827,6 +829,7 @@ public sealed class BoardingDirectory
         if (outcome == BoardingOutcome.CaptainDefeated && winner >= 0 && encounter.Side(winner).Player is { } victor
             && encounter.Side(loser).Ship is { } beaten)
             victor.OnShipCaptainDefeated(CaptainName(beaten.Definition));
+        EndSupport(encounter);
         foreach (DeckSide side in encounter.Sides) if (side.Player is { } p) Settle(encounter, p);
         Log.Info("Boarding", $"deck fight {encounter.Id}: {outcome} (winner {winner}, loser {loser}) after {(Now - encounter.StartedAt) / 1000} s; "
             + string.Join("; ", encounter.Sides.Select(s => $"{s.ShipName}: order {s.Order}, attacks {s.Attacks}, mast {s.MastHp}/{s.MastMax}, sailors down {s.SailorsDown}")));
@@ -841,9 +844,9 @@ public sealed class BoardingDirectory
         if (side.Shares.Count < 0) return;
         if (_settled.Contains((encounter.Id, side.Index))) return;
         _settled.Add((encounter.Id, side.Index));
-        // the fallen representatives' crew: KilledPercent of them dead, the rest wounded [estimate]
-        int down = DownShare(encounter, side);
-        int killed = down * Math.Clamp(Rules.KilledPercent, 0, 100) / 100;
+        // the fallen representatives' crew (KilledPercent of them dead, the rest wounded) and the standing ones' missing HP
+        // as wounded [estimate]: a sailor healed on deck brings his men home whole (Casualties)
+        (int down, int killed) = Casualties(encounter, side);
         if (down > 0)
         {
             player.SetSailors(Math.Max(0, player.Character.Sailors - down), player.Character.SailorsWounded + down - killed);
@@ -858,15 +861,6 @@ public sealed class BoardingDirectory
 
     private readonly HashSet<(int Encounter, int Side)> _settled = [];
     private readonly Dictionary<int, string> _goals = [];
-
-    /// <summary>Crew lost with the fallen representatives (each stands for its share of the healthy crew).</summary>
-    private int DownShare(DeckEncounter encounter, DeckSide side)
-    {
-        int down = 0;
-        for (int i = 0; i < side.Sailors.Count && i < side.Shares.Count; i++)
-            if (_context.World.Monster(side.Sailors[i], encounter.Deck.Id).Dead) down += side.Shares[i];
-        return down;
-    }
 
     /// <summary>Both captains go back to the sea copy and spot they left; then the sea side of the result: the beaten NPC ship
     /// sinks (or is taken) and pays its prize once, a beaten player's ship is lost, a released NPC ship sails again.</summary>
@@ -883,7 +877,7 @@ public sealed class BoardingDirectory
         {
             if (side.Ship is not { } ship) continue;
             DeckSide enemy = encounter.Other(side);
-            ship.Sailors = Math.Max(0, ship.Sailors - DownShare(encounter, side));
+            ship.Sailors = Math.Max(0, ship.Sailors - Casualties(encounter, side).Lost);
             if (!ship.Dead && !ship.Gone) ship.Sail = Math.Clamp(side.MastHp, 0, ship.Definition.Sail);
             ship.HeldUntil = 0;
             ship.NextBoardAt = Now + Sea.Combat.Ai.BoardSeconds * 1000L;
@@ -958,6 +952,7 @@ public sealed class BoardingDirectory
                 _actors.Remove(actor.Id);
                 _goals.Remove(actor.Id);
                 _looks.Remove(actor.Id);
+                _sailorBuffs.Remove(actor.Id);
                 _context.World.ForgetMonster(actor.Id);
                 _context.Data.Monsters.Remove(actor.Id);
             }

@@ -205,6 +205,10 @@ When the hooks hold against a pirate ship, the ships are hauled alongside and yo
   **Attack the grappling hooks**. With no enemy sailors left, sailors told to attack the sailors turn on their captain.
 - Sea Battle, your own fighting level, Raid and Tough Defense make your sailors stronger.
 - Your ships are held while you fight: no guns fire on them.
+- Your sailors on deck are on your side. The mouse shows the plain arrow over them, and a click selects them: you see
+  their health and buffs, and you cannot hit them. Your healing skills work on them as on a teammate: First Aid, Quick
+  Heal and Purify on the one you select, Group Healing and Shield on those within 5 m of you, and Basic dressing with
+  a medicine cabinet. You cannot heal or buff the enemy's sailors. Buffs on sailors end with the fight.
 
 The fight ends in one of these ways:
 - **Their captain is defeated.** Her spoils, Sea Battle EXP and reputation are yours, as when she sinks. Quests that
@@ -214,7 +218,8 @@ The fight ends in one of these ways:
 - **All hooks are cut.** The ships drift apart and the sea fight goes on.
 
 Afterwards you are back aboard your ship, where you were. Sailors who fell on deck come home wounded, or a quarter of
-them dead. A deck fight takes from half a minute to a minute and a half. If you log out or are disconnected on the
+them dead. A sailor still standing but hurt brings part of his men home wounded, by the health he lost, so healing your
+sailors on deck saves crew. A deck fight takes from half a minute to a minute and a half. If you log out or are disconnected on the
 deck, you wake up in your last port.
 - Each boarding wears the hook by 65.
 

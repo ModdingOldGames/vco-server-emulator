@@ -43,6 +43,7 @@ public sealed partial class ClientSession
     // Shares its timer across all patients. No free heals or automatic friendly fire.
     public void PartyAid(int id)
     {
+        if (SailorAid(id)) return;
         var patient = Team?.Members.FirstOrDefault(m => m.ObjectId == id);
         if (patient == null || !InPartyRange(patient, AidRange) || AtSea || Hp <= 0 || Stunned || Silenced ||
             patient.Hp <= 0 || patient.Hp >= patient.MaxHp || GameClock.TickCount64 < _aidReady)
@@ -79,6 +80,12 @@ public sealed partial class ClientSession
     {
         bool refuse(string message) { SystemMessage(message); return false; }
         bool area = key is "WORK_USKILL_QTZL" or "WORK_USKILL_SH" or "WORK_USKILL_XS";
+        // on the boarding deck an own sailor may be the patient (BoardingDirectory.Support)
+        MonsterDefinition? chosen = _deckPatient;
+        _deckPatient = null;
+        if (chosen != null && Boarding.AllySailor(this, chosen.Id) == null) return refuse("You can only tend your own sailors.");
+        MonsterDefinition? sailor = chosen ?? (explicitTarget == null && !area ? SelectedSailor : null);
+        if (sailor != null && !area) return CastOnSailor(key, level, sailor);
         // The portrait selection and the skill are two packets. Never spend the cast
         // on a previous patient if the new one left between the click and the command.
         if (explicitTarget == null && !area && _failedPartySelection)
@@ -100,13 +107,15 @@ public sealed partial class ClientSession
         }
         if (target.Hp <= 0) return refuse("That teammate needs revival.");
         var allies = Team?.Members.Where(m => m.Hp > 0 && !m.SeaSunk && InPartyRange(m, AtSea ? ShipAidRange : 5)).ToList() ?? [this];
+        // Group Healing and Shield also reach the own deck sailors around the caster
+        List<MonsterDefinition> crew = key is "WORK_USKILL_QTZL" or "WORK_USKILL_SH" ? DeckCrewAround(5) : [];
         switch (key)
         {
             case "WORK_USKILL_JIJIU":
             case "WORK_USKILL_KSZL":
             case "WORK_USKILL_QTZL":
                 List<ClientSession> patients = key == "WORK_USKILL_QTZL" ? allies : [target];
-                if (patients.All(m => m.Hp >= m.MaxHp)) return refuse("Nobody in range needs healing.");
+                if (patients.All(m => m.Hp >= m.MaxHp) && (key != "WORK_USKILL_QTZL" || !crew.Any(Boarding.Hurt))) return refuse("Nobody in range needs healing.");
                 int strength = CabinetStrength();
                 if (strength == 0) return NeedCabinet();
                 int power = UseCabinet(strength);
@@ -115,6 +124,7 @@ public sealed partial class ClientSession
                     if (key == "WORK_USKILL_JIJIU") m.PartyBuff("BF2037", 16, heal: power * (10 + 2 * level) / 100);
                     else m.RestorePartyHp(power * (5 + level) / (key == "WORK_USKILL_KSZL" ? 5 : 10));
                 }
+                if (key == "WORK_USKILL_QTZL") foreach (MonsterDefinition s in crew) Boarding.HealSailor(s, power * (5 + level) / 10);
                 break;
             case "WORK_USKILL_HL":
                 target.PartyBuff("BF2038", 900, new() { ["MaxSP"] = 300 * level });
@@ -127,6 +137,8 @@ public sealed partial class ClientSession
             case "WORK_USKILL_SH":
                 foreach (var m in allies)
                     m.PartyBuff("BF2034", 120, shield: level * RoutePercent("WORK_USKILL_QHJB", 100));
+                foreach (MonsterDefinition s in crew)
+                    Boarding.BuffSailor(s, "BF2034", 120, shieldPercent: level * RoutePercent("WORK_USKILL_QHJB", 100));
                 break;
             case "WORK_USKILL_MH":
                 // Confusion's English buff name also matches a sleep debuff. Never apply that to allies.

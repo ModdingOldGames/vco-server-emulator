@@ -31,7 +31,9 @@ captains.csv), read-only.
      or the deck copy is gone, or the time cap `MaxFightSeconds` 900 s is reached).
 5. **Return.** After `ExitSeconds` (10 s), the captain goes back to the saved scene, copy, x/z and heading. If the parent
    copy is gone, he goes to the open-sea exit of that scene, else to his last port. Casualties: each fallen
-   representative's share of the crew comes back wounded, `KilledPercent` (25 %) of it dead. The wound clock restarts
+   representative's share of the crew comes back wounded, `KilledPercent` (25 %) of it dead. A standing representative
+   brings the share of his missing HP back wounded (none dead; rounded down), so a sailor healed to full costs nothing
+   (`Casualties`; the NPC ship loses its crew by the same count). The wound clock restarts
    and the ship counts as attacked, so the crew recovers only once out of the fight. The mast that is left becomes the
    ship's sail durability.
 
@@ -115,6 +117,25 @@ So, following the preferred order:
   `QuestCompletability.DeckCaptainNames` lists the captains as sea targets, so 760 stays offered.
 - **759 "Enhance Morale 2"** (bring a Grappling Hook) counts a fitted hook and does not take it, so the hook is still
   there for 760.
+
+### Support on deck (owner request 2026-12-19)
+
+- **Friendly targets.** The captain's own sailor representatives (and those of a teammate's side) get `SelectState 28`
+  (`BoardingDirectory.FriendlySelectState`). MouseShape.ini has no [28], so the 0.70 lookup falls to MOUSE.INI state 28,
+  `default1.tga`: pickable (1..32) with the plain arrow, no attack cursor. A click selects (`SelectSailor`, 3DCO with no
+  functions); the client does not mark him as its attack target. Attack, auto-attack and land stunts refuse friendly
+  actors (`Friendly` = same captain or same team). Plate, target frame and HP bar are the monster ones.
+- **Stunts on a sailor** (`ClientSession.DeckSupport`, same costs, cooldowns, cabinets and formulas as on a teammate):
+  First Aid (BF2037 heal over time, 16 s), Quick Heal, Purify (first weakening off) on the selected sailor within 15 m;
+  Group Healing and Shield (BF2034) also on the own sailors within 5 m of the caster; Basic dressing (TeamAid) with a
+  cabinet. Revival, Energy (MaxSP), Confusion, the sea and transfer stunts have nothing to work on and are refused. The
+  enemy's actors are never patients (refused, no SP or cabinet spent).
+- **Buffs on sailors** live in `BoardingDirectory.Support` (per actor): rows go to everybody on the deck and to a
+  `csBuffTable` request; heal over time ticks once a second for 15 s; Shield absorbs blows in `HitActor`; generic
+  `AttackPercent`/`DefencePercent`/`Attack`/`Defence` effects apply to sailor blows. Every buff ends with the fight.
+- **Potions** stay the drinker's: 0.70 has no item use on another character.
+- **Bots:** a bot captain on deck heals his worst sailor below half HP first (Quick Heal, First Aid, else Basic dressing
+  with a cabinet; `DeckBotHeal`), then fights.
 
 ## Consistency
 

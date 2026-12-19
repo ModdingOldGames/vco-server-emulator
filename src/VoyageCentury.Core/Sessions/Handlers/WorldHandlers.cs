@@ -72,8 +72,13 @@ public sealed class InteractHandler : IMessageHandler
 
         if (data.Monsters.TryGetValue(target, out MonsterDefinition? monster) && monster.Scene == session.Scene)
         {
-            Log.Debug(session.Tag, $"{session.Name} attacks {monster.Name}");
-            session.StartAutoAttack(monster);
+            // the own deck sailors are allies: a click selects them for a heal or buff, it never attacks
+            if (BoardingDirectory.Of(session.Context).AllySailor(session, monster.Id) != null) session.SelectSailor(monster);
+            else
+            {
+                Log.Debug(session.Tag, $"{session.Name} attacks {monster.Name}");
+                session.StartAutoAttack(monster);
+            }
         }
         else if (data.Npcs.TryGetValue(target, out NpcDefinition? npc) && npc.Scene == session.Scene)
         {
