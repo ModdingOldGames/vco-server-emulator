@@ -20,7 +20,7 @@ Code: `src/VoyageCentury.Core/Data/Codex/` (`CodexBook` index and search, `Codex
 
 The guides are the Markdown files in `docs/guides/` (format: docs/guides/README.md). A published server carries them in `data/guides/` (the server project's publish step copies them there); the server reads `data/guides` first, then `docs/guides`. A server owner can edit or add guides there; they are read at start.
 
-Links `[[kind:id|label]]` become Codex links; links to things this world hides become plain text. Screenshots (`![caption](shot:name.png)`) show as their caption in game; the Captain's Handbook shows the pictures.
+Links `[[kind:id|label]]` become Codex links; links to things this world hides become plain text. Screenshots (`![caption](shot:name.png)`) show as their caption in game; the Captain's Handbook shows the pictures. They are not sent to the game: the PNGs live outside git (copied by the handbook export, not by the server's publish step, so a published or remote server has none), and at 2-3 MB each a picture would take about a thousand 3000-character script frames.
 
 ## What the Codex leaves out
 
@@ -42,6 +42,15 @@ Event NPCs are listed with a note on when they stand there.
 | Ship | class, tier, price, stats, skills needed, shipyards, rebuild steps |
 | Skill | kind, description, Skill Tutors (special skills), recipes, gathering places, items that need it |
 | Pet | taming ground (Go there), capture food, whistle, catch chance, wild and tamed stats, growth, pet items, pet skills, pet merchants |
+
+## Models
+
+Item, monster, NPC, pet and ship pages carry `Views` (`CodexView`, `CodexViews.cs`): the model and the world properties the server would send for it, so the client builds the picture with its own factories from the 0.70 files it already loads. The client shows it in a box at the top right of the page (`CodexPreview`: its own layer, camera and RenderTexture, made for the page and released when the page changes or the window closes), facing three-quarters and turned only by dragging it.
+
+- Item: the article on a new character of the first role group (first face and body, hair 1, nothing else worn, `data/game/creation.json`) in its slot (`WearProp` BodyType, Hat, LeftHand, RightHand) and stance, as the handbook's worn pictures: the sex it is cut for (`NeedSex`), both (Men / Women buttons) when it has a separate female model (`WearModelF`), else the man. Hats are framed on the head. Articles that are not worn have no picture.
+- Monster: its model with the weapon it carries in the world (`MonsterArms`).
+- NPC and pet: the model.
+- Ship: a ship of the type as the fleet window shows it (tier hull, no dye, plain sail cloth, sails whole).
 
 ## Quest links
 

@@ -286,6 +286,7 @@ public sealed partial class CodexBook
             blocks.Add(new CodexBlock { T = "quote", Text = "This page could not be built." });
         }
         page.Blocks = blocks.ToArray();
+        if (Views(kind, entry.Hit.Id) is { Length: > 0 } views) page.Views = views;
         return page;
     }
 

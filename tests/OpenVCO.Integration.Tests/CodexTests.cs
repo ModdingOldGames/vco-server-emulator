@@ -191,5 +191,35 @@ public sealed class CodexTests(ServerFixture fixture)
         if (book.Guides.ById.ContainsKey("skills"))
             Assert.Contains("\"Codex\":\"skills\"", text);
     }
+
+    [ClientInstallFact]
+    public void Pages_carry_their_models()
+    {
+        CodexBook book = Book;
+        var context = fixture.Server!.Context;
+        // an article cut for both sexes with a separate female model: one look each, on the stock roles, in its slot
+        string coat = ItemCatalog.Names.First(k => book.Has("item", k) && ItemCatalog.Text(k, "WearProp") == "BodyType"
+            && ItemCatalog.NeedSex(k) == null && ItemCatalog.Number(k, "WearModelF") is int f && f != 0 && f != ItemCatalog.Number(k, "WearModel"));
+        CodexView[] looks = book.Page("item", coat).Views!;
+        Assert.Equal(["Men", "Women"], looks.Select(v => v.Label));
+        Assert.All(looks, v => Assert.Equal("BodyType", v.Slot));
+        Assert.Contains(looks[1].Props!, p => p.N == "BodyType" && p.V == ItemCatalog.Number(coat, "WearModelF"));
+        // a sword in the right hand, in the sword stance
+        string sword = ItemCatalog.Names.First(k => book.Has("item", k) && ItemCatalog.Text(k, "WearProp") == "RightHand" && ItemCatalog.Number(k, "Kind") == 5);
+        CodexView held = Assert.Single(book.Page("item", sword).Views!);
+        Assert.Contains(held.Props!, p => p.N == "ActionSet" && p.V == 4);
+        // bread is not worn
+        Assert.Null(book.Page("item", ItemCatalog.Names.First(k => book.Has("item", k) && ItemCatalog.Text(k, "WearProp").Length == 0)).Views);
+
+        CodexHit monster = book.List("monster", "").Hits[0];
+        Assert.Equal("actor", Assert.Single(book.Page("monster", monster.Id).Views!).Kind);
+        var npc = context.Data.Npcs.Values.First(n => book.Has("npc", n.Id.ToString()) && n.Model > 0);
+        Assert.Equal(npc.Model, Assert.Single(book.Page("npc", npc.Id.ToString()).Views!).Model);
+        CodexHit ship = book.List("ship", "").Hits[0];
+        CodexView hull = Assert.Single(book.Page("ship", ship.Id).Views!);
+        Assert.Equal("ship", hull.Kind);
+        Assert.Contains(hull.Props!, p => p.N == "S/MastFront");
+        Assert.Contains("\"Views\"", book.PageJson("ship", ship.Id));
+    }
 }
 

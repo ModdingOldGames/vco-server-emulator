@@ -96,4 +96,24 @@ public sealed class CodexPage
     public int Icon { get; set; }
     public bool Missing { get; set; }
     public CodexBlock[] Blocks { get; set; } = [];
+    /// <summary>3D pictures of the page (CodexViews): one per look, e.g. an article on a man and on a woman.</summary>
+    public CodexView[]? Views { get; set; }
+}
+
+/// <summary>One model for the page's preview: "actor" (ActorFactory: player role, monster, NPC, pet) or "ship"
+/// (ShipFactory), the model id and the world properties the server would send for it.</summary>
+public sealed class CodexView
+{
+    public string? Label { get; set; }
+    public string Kind { get; set; } = "actor";
+    public int Model { get; set; }
+    /// <summary>The worn slot of an article (WearProp: BodyType, Hat, LeftHand, RightHand); a hat is framed on the head.</summary>
+    public string? Slot { get; set; }
+    public CodexProp[]? Props { get; set; }
+}
+
+public sealed class CodexProp
+{
+    public string N { get; set; } = "";
+    public int V { get; set; }
 }

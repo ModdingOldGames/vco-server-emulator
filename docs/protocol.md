@@ -703,7 +703,7 @@ The in-game Codex asks the server for its pages, so it works against any server,
 |---|---|---|
 | `Codex Home` | `Codex Page <offset> <length> <piece>` | the start page (`CodexPage`, kind `home`) |
 | `Codex Search <text>` | `Codex Found <offset> <length> <piece>` | `CodexFound`: per kind up to 8 hits (`Kind Id Name Sub Icon`) and the total; the kind with the best match first. Every word must appear in the name or the entry's words (place, category, guide text) |
-| `Codex Page <kind> <id>` | `Codex Page ...` | `CodexPage`: title, subtitle, icon and blocks. Kinds `guide item monster npc scene quest ship skill pet`; `Missing` = not in this world |
+| `Codex Page <kind> <id>` | `Codex Page ...` | `CodexPage`: title, subtitle, icon, blocks and `Views` (the models of the page's 3D picture: `Kind` actor/ship, `Model`, `Slot`, `Props` as `N`/`V` pairs, `Label`). Kinds `guide item monster npc scene quest ship skill pet`; `Missing` = not in this world |
 | `Codex List <kind> [group]` | `Codex List ...` | `CodexList`: the kind's groups with counts, and the entries of one group (the first when none is named), at most 400 |
 | (any, while the index is built) | `CodexBusy` | the index is built in the background on first use (a few seconds); the client asks again |
 
