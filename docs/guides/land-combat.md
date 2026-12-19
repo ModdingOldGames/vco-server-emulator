@@ -1,0 +1,239 @@
+---
+id: land-combat
+title: Land combat
+category: Combat
+order: 50
+related: [guide:skills, guide:character-stats, guide:pvp, guide:instances, skill:SKILL_SWORD, skill:SKILL_HAND]
+summary: How fights on foot work - damage, hits and misses, weapons, special skills, debuffs, monsters, spoils and what happens when you fall.
+---
+
+# Land combat
+
+Fights on foot are trained with five fighting skills: [[skill:SKILL_HAND|Bare-handed Fighting]],
+[[skill:SKILL_SWORD|Sword-playing]], [[skill:SKILL_FALCHION|Falchion-playing]], [[skill:SKILL_AXE|Axe-playing]] and
+[[skill:SKILL_SHOT|Shooting]]. The weapon in your hand decides which skill a fight trains. There are no classes: what you
+hold and how you have trained it is all there is.
+
+## Starting a fight
+
+- Click a monster to attack it. Your character walks into reach and keeps swinging until the monster dies, you click
+  elsewhere, or it gets too far away (you give up chasing after about 60 m).
+- Melee weapons stop close to the target; a gun stops at the edge of its range and shoots from there.
+- The first player to hit a monster **claims** it: its name turns yellow for everyone else. Only the claim holder (and
+  his team) earns EXP and spoils from it. The claim lapses 20 s after the holder's last hit.
+
+## Weapons
+
+Each fighting skill swings at its own pace and counts a different share of your armour's defence. Guns reach far but
+leave you thinly protected; axes are slow but hit hard enough to make up for it.
+
+<!-- gen:combat-weapons -->
+| Fighting skill | Swing every | Reach (monsters) | Reach (players) | Hit rating bonus | Armour defence counted |
+|---|---|---|---|---|---|
+| [[skill:SKILL_HAND\|Bare-handed Fighting]] | 0.7 s | 2.5 m | 3.5 m | 0 | 100% |
+| [[skill:SKILL_SWORD\|Sword-playing]] | 0.7 s | 2.5 m | 3.5 m | +10 | 100% |
+| [[skill:SKILL_FALCHION\|Falchion-playing]] | 0.7 s | 2.5 m | 3.5 m | 0 | 120% |
+| [[skill:SKILL_AXE\|Axe-playing]] | 1.0 s | 2.5 m | 3.5 m | 0 | 80% |
+| [[skill:SKILL_SHOT\|Shooting]] | 1.5 s | 12 m | 14 m | -10 | 30% |
+<!-- /gen -->
+
+Reach against players is a little longer than the reach against monsters, to make up for players moving. Swing times
+and reach are server values *(est.)*.
+
+## Your attack, defence, hit and dodge
+
+All four are worked out from your skill level and your gear (see [[guide:character-stats|Character stats]] for the full
+list of gear bonuses):
+
+- **Attack** = 1 + level of the fighting skill in use + attack bonus of your gear.
+- **Defence** = defence of your gear x (weapon share from the table above + 1 % per level of the Defence Promotion
+  special skill). Fighting bare-handed adds half your Bare-handed Fighting level before the share is applied.
+- **Hit rating** = 80 + level of the fighting skill in use + the weapon's hit bonus + gear hit bonus.
+- **Dodge rating** = Bare-handed Fighting level + gear dodge bonus.
+- **Max HP** = 100 + 10 x Bare-handed Fighting level + gear and profession bonuses.
+
+Buffs add flat points first, then percentages. Gear that has worn down to 0 durability gives nothing until it is
+repaired, and weapons and armour wear as you fight.
+
+## Hit or miss
+
+Every blow rolls once:
+
+**Hit chance = your hit rating - the target's dodge rating, in %, never below 33 % and never above 100 %.**
+
+So even a badly outclassed fighter lands one blow in three. Monsters roll the same way against your dodge.
+
+## Damage
+
+A blow that lands does
+
+**Damage = Attack x Attack / (Attack + Defence + 9)**, varied at random by up to 10 % either way, and always at least 1.
+
+Defence matters most when attack is low: a beginner with 10 attack barely scratches a target with 50 defence, while a
+fighter with 400 attack loses only about an eighth of his damage to the same armour. Average damage of one ordinary blow:
+
+<!-- gen:combat-damage -->
+| Your attack | Defence 0 | Defence 10 | Defence 25 | Defence 50 | Defence 100 | Defence 200 | Defence 400 |
+|---|---|---|---|---|---|---|---|
+| 5 | 2 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 10 | 5 | 3 | 2 | 1 | 1 | 1 | 1 |
+| 25 | 18 | 14 | 11 | 7 | 5 | 3 | 1 |
+| 50 | 42 | 36 | 30 | 23 | 16 | 10 | 5 |
+| 100 | 92 | 84 | 75 | 63 | 48 | 32 | 20 |
+| 200 | 191 | 183 | 171 | 154 | 129 | 98 | 66 |
+| 400 | 391 | 382 | 369 | 349 | 314 | 263 | 198 |
+| 600 | 591 | 582 | 568 | 546 | 508 | 445 | 357 |
+<!-- /gen -->
+
+## Extra hits, criticals, blocks
+
+| Effect | Who gets it | What it does |
+|---|---|---|
+| Critical hit | Sword fighters (Critical Stab, passive) and some buffs | 3 % chance per level; the blow does double damage |
+| Second hit | Falchion (Lightning Slash) and gun (Rapid Fire), passive | 3 % chance per level of a second blow at half damage |
+| Block | Axe fighters holding an axe (Block, passive) | 3 % chance per level that a blow on you does only half |
+| Counter | Falchion ultimate Soul of Sabre | for 20 s every blow you take is struck back at half its damage |
+| Combo | Combo Hit (profession special skill) | for its duration each landed blow adds 3 more damage to the next; a miss resets it (Swift may keep it) |
+| Morale | Morale (profession special skill) | with Morale active, SP soaks up blows: 1 SP for 2 HP |
+
+Passive special skills work on their own once learned; the chances are server values *(est.)* scaled from the *(0.70)*
+skill texts.
+
+## Special skills in combat
+
+Each weapon skill has four special skills ("stunts"): an opener, a passive, a stance or burst, and an ultimate;
+Bare-handed Fighting has three passives. Learn and raise them at a Skill Tutor with the skill's special-skill points (see
+[[guide:skills|Skills]]). You must hold the matching weapon to use them, and a silenced character cannot use any.
+Ultimates have one level and need the weapon skill at 40.
+
+<!-- gen:combat-stunts -->
+| Special skill | Skill | Use | Top level | At level 1 | At top level |
+|---|---|---|---|---|---|
+| [[skill:US_HAND1\|Muscle Promotion]] | Bare-handed Fighting | passive | 10 | load +5 | load +50 |
+| [[skill:US_HAND2\|Defence Promotion]] | Bare-handed Fighting | passive | 10 | defence +1% | defence +10% |
+| [[skill:US_HAND3\|Restore concentration]] | Bare-handed Fighting | passive | 10 | HP recovery +25% | HP recovery +250% |
+| [[skill:US_SWORD1\|Stab]] | Sword-playing | 100 SP, every 30 s | 10 | one ordinary blow; the target's hit rate -2% for 20 s | one ordinary blow; the target's hit rate -20% for 20 s |
+| [[skill:US_SWORD2\|Critical Stab]] | Sword-playing | passive | 10 | 3% chance that a sword blow is a Critical Stab (200% damage) | 30% chance that a sword blow is a Critical Stab (200% damage) |
+| [[skill:US_SWORD3\|Launch Stab]] | Sword-playing | 100 SP, every 30 s | 10 | attack +2% for 20 s; attacks 50% slower meanwhile | attack +20% for 20 s; attacks 50% slower meanwhile |
+| [[skill:US_SWORD4\|Sword Dance]] | Sword-playing | 200 SP, every 120 s | 1 | 5 blows at once, each an ordinary attack |  |
+| [[skill:US_FALCHION1\|Power Slash]] | Falchion-playing | 100 SP, every 30 s | 10 | one ordinary blow; the target's defence -2% for 20 s | one ordinary blow; the target's defence -20% for 20 s |
+| [[skill:US_FALCHION2\|Lightning Slash]] | Falchion-playing | passive | 10 | 3% chance of a second falchion blow at 50% damage | 30% chance of a second falchion blow at 50% damage |
+| [[skill:US_FALCHION3\|Fury Slash]] | Falchion-playing | 100 SP, every 30 s | 10 | hit rating +2, own defence -2% for 20 s | hit rating +20, own defence -20% for 20 s |
+| [[skill:US_FALCHION4\|Soul of Sabre]] | Falchion-playing | 200 SP, every 120 s | 1 | for 20 s every blow taken is struck back at 50% damage (no experience) |  |
+| [[skill:US_AXE1\|Thunder Hack]] | Axe-playing | 100 SP, every 30 s | 10 | one ordinary blow; the target's dodge -2% for 20 s | one ordinary blow; the target's dodge -20% for 20 s |
+| [[skill:US_AXE2\|Block]] | Axe-playing | passive | 10 | 3% chance to block a blow with an axe: it does 50% damage | 30% chance to block a blow with an axe: it does 50% damage |
+| [[skill:US_AXE3\|Defensive Stance]] | Axe-playing | 100 SP, every 30 s | 10 | for 20 s the axe's defence penalty is gone; moving or attacking ends it | for 20 s the axe's defence penalty is gone and defence +18; moving or attacking ends it |
+| [[skill:US_AXE4\|Rage of God]] | Axe-playing | 200 SP, every 120 s | 1 | one blow at 300% damage that ignores defence |  |
+| [[skill:US_SHOT1\|Wounding Shot]] | Shooting | 100 SP, every 30 s | 10 | one ordinary shot; the target cannot move for 3 s | one ordinary shot; the target cannot move for 4.8 s |
+| [[skill:US_SHOT2\|Rapid Fire]] | Shooting | passive | 10 | 3% chance of a second shot at 50% damage | 30% chance of a second shot at 50% damage |
+| [[skill:US_SHOT3\|Sniping]] | Shooting | 30 SP, every 6 s | 10 | one aimed shot at 110% damage | one aimed shot at 200% damage |
+| [[skill:US_SHOT4\|Kiss of Holy Gun]] | Shooting | 200 SP, every 120 s | 1 | every shot hits for 30 s (no Rapid Fire meanwhile); moving ends it |  |
+<!-- /gen -->
+
+SP costs are *(0.70)*; cooldowns are server values *(est.)*. A few notes the table cannot hold:
+
+- **Launch Stab** raises your attack but slows your swings by half unless you have its enhanced form.
+- **Defensive Stance** ends as soon as you move or attack; it also cancels the axe's defence penalty while it lasts.
+- **Fury Slash** costs you defence for extra hit rating.
+- **Kiss of Holy Gun** makes every shot land for 30 s but turns off Rapid Fire unless enhanced.
+- **Rage of God** strikes for triple damage and ignores defence.
+
+## Debuffs monsters put on you
+
+Some monsters leave something behind when their blow lands:
+
+<!-- gen:combat-debuffs -->
+| Cast by | Debuff | Effect | Lasts | Chance |
+|---|---|---|---|---|
+| Venomous monsters (snakes, spiders, scorpions, toads, wasps...) | Poisoned | HP decreases by 20 points every 5 seconds for 1 minute. | 60 s | 15% of blows |
+| Crabs, turtles, frogs, slimes, jellyfish, octopus | Slow down | Moving speed decreases by 5 points within 2 minutes. | 120 s | 15% of blows |
+| Bosses and leaders | Ripping | HP will decrease by 500 points per 2 seconds | 15 s | 10% of blows (one of the four) |
+| Bosses and leaders | wounded | Attack, defense, accuracy and hit rate will decrease by 100 | 15 s | 10% of blows (one of the four) |
+| Bosses and leaders | Armor Broken | Reduces defense by 1000 | 15 s | 10% of blows (one of the four) |
+| Bosses and leaders | Vertigo blow | In vertigo | 3 s | 10% of blows (one of the four) |
+<!-- /gen -->
+
+The same debuff stacks up to three times. Immunity buffs (first-aid kits and similar) refuse new debuffs, and cleansing
+items remove them. Bosses of instances have stronger tricks of their own - see [[guide:instances|Instances]].
+
+## Monsters
+
+<!-- gen:combat-monster-rules -->
+| Rule | Value |
+|---|---|
+| An aggressive monster attacks you within | 10 m |
+| It gives up on you beyond | 14 m |
+| Chase speed | 3.5 m/s |
+| A monster strikes every | 2.0 s |
+| A timid monster runs away below | 25% HP, 25 m away |
+| Out of a fight it recovers | 10% of its HP every 6 s |
+| Idle monsters wander up to | 7 m from their spot |
+| Your claim on a monster (yellow name) lasts | 20 s after your last hit |
+| A corpse (and its spoils) stays | 20 s (some monsters longer) |
+| Respawn is faster with more players in the area | -10% per extra player, at most -50% |
+<!-- /gen -->
+
+- **Aggressive** monsters attack anyone who comes near; the rest wait until you hit them. Several monsters prefer the
+  closest player; a few switch to whoever has the least HP left.
+- **Timid** monsters run away when badly hurt and come back once they have healed. Finish them fast or let them go.
+- Monsters respawn on their own timers, sooner when many players hunt in the same area. Most instance monsters do
+  not respawn while your party's copy is open.
+
+The first monsters you will meet live on the docks and in the suburbs of Athens:
+
+<!-- gen:combat-beginners -->
+| Monster | Where | Level | HP | Attack | Defence | Kill EXP | Silver | Attacks first |
+|---|---|---|---|---|---|---|---|---|
+| [[monster:200\|Crab]] | [[scene:1024002\|Athens Port]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
+| [[monster:205\|Turtle]] | [[scene:1024002\|Athens Port]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
+| [[monster:210\|Pheasant]] | [[scene:1024999\|Athens Suburb]] | 1 | 35 | 5 | 2 | 330 | 40-47 | no |
+| [[monster:220\|Red Fox]] | [[scene:1024999\|Athens Suburb]] | 1 | 45 | 5 | 2 | 330 | 40-47 | no |
+| [[monster:240\|Bellwether]] | [[scene:1024999\|Athens Suburb]] | 10 | 50 | 9 | 2 | 504 | 60-70 | no |
+| [[monster:260\|Depressed Poet]] | [[scene:1024999\|Athens Suburb]] | 10 | 175 | 22 | 5 | 2,520 | 120-140 | yes |
+| [[monster:230\|Goat]] | [[scene:1024999\|Athens Suburb]] | 10 | 40 | 9 | 2 | 504 | 60-70 | no |
+| [[monster:250\|Reindeer]] | [[scene:1024999\|Athens Suburb]] | 10 | 35 | 10 | 3 | 504 | 60-70 | no |
+<!-- /gen -->
+
+## Experience and spoils
+
+- Every landed blow gives EXP to the fighting skill in use, in proportion to the share of the monster's HP it took off;
+  the kill gives the monster's full kill EXP on top. **Bare-handed Fighting** gets its own share (1.6 times the amount)
+  of every fight, whatever weapon you hold, so your HP grows with any style.
+- Your profession gets 40 % of the kill EXP.
+- Teammates within about 40 m get 30 % of the kill EXP and of the profession share.
+- The monster's silver goes straight into the purse of whoever gets its spoils.
+
+When a monster dies its corpse stays for about 20 s, and the **spoils** window (up to 18 slots) opens as soon as you
+stand within a few metres of it; after a kill from afar the game walks you over (click the corpse to walk there again).
+Only the credited player (or the teammate the team's loot rule names) gets the spoils. Anything left vanishes with the
+corpse or when you leave the area.
+
+![Silver, loot and Vocation EXP after a kill](shot:land-combat-spoils.png)
+
+## Resting and recovery
+
+- HP and SP recover by 5 % of their maximum every 6 seconds. The Restore concentration special skill raises HP recovery
+  by a quarter per level.
+- Click the **Rest** icon in the Command window to sit down: you recover three times as fast. Rest only works on land.
+- Potions and food heal at once or over time (see [[guide:crafting|Crafting]] for cooking and medicine).
+
+## Falling in battle
+
+When a monster knocks you out you fall where you stand and lose 3 % of your reputation. You do not lose EXP, silver,
+items or cargo.
+
+- A teammate within 25 m who knows **Revival** can raise you with 20 % of your HP within 20 seconds.
+- Otherwise click **Return to Homeland** beside the minimap: you wake with full HP in the last port you visited.
+- After a fight with another player you cannot be revived; return to your homeland instead (see [[guide:pvp|PvP]]).
+
+## Prison
+
+Prison is not a combat penalty: you only go there for attacking or killing other players, or for crossing a nation you
+are at war with. See [[guide:pvp|PvP]].
+
+## Tips
+
+- Train against monsters whose dodge you can beat; the hit floor of 33 % keeps hard targets possible but slow.
+- Fight with a weapon, but keep an eye on Bare-handed Fighting: it is your HP.
+- Repair before a long hunt; broken gear counts for nothing.
+- Carry a cure for poison when you hunt snakes, spiders or scorpions.

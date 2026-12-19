@@ -1,0 +1,162 @@
+---
+id: character-stats
+title: Character stats
+category: Character
+order: 30
+related: [guide:skills, guide:professions, guide:land-combat, guide:getting-started, skill:SKILL_HAND, skill:SKILL_LEECHCRAFT]
+summary: Every number on the character window - HP, SP, attack, defence, hit, dodge, load and recovery - how each is worked out and what raises it.
+---
+
+# Character stats
+
+Open the character window with **Ctrl+C**. Every number on it comes from three things: your **skill levels**, the
+**gear** you wear and the **buffs** on you. Your profession level adds HP and SP once you have chosen a profession.
+
+![The character window (Ctrl+C)](shot:character-stats-window.png)
+
+## The base rules
+
+<!-- gen:character-stats-rules -->
+| Rule | Value |
+|---|---|
+| Base max HP | 100 |
+| Max HP per Bare-handed Fighting level | +10 |
+| Base max SP | 100 |
+| Max SP per Medicine level | +10 |
+| Max SP per level of a Spirit special skill | +5 |
+| Max HP / SP per profession level (once you have a profession) | +10 / +5 |
+| Base attack | 1 |
+| Base hit rating | 80 |
+| Lowest hit chance | 33 % |
+| Base load | 100 |
+| Load per level of a Practice special skill | +5 |
+| You can only walk above | 90 % of your load |
+| HP and SP recovery | 5 % of max HP and 5 % of max SP every 6 s |
+| Recovery while resting (sitting) | x 3 |
+| Lasting potions restore | 5 HP or SP a second, +1 per Healing level |
+| Reputation lost when you fall | 3 % |
+<!-- /gen -->
+
+## HP and SP
+
+- **Max HP = 100 + 10 x Bare-handed Fighting level + 10 x profession level + gear HP bonus**
+- **Max SP = 100 + 10 x Medicine level + 5 x the levels of your Spirit special skills + 5 x profession level + gear SP bonus**
+
+The profession part only counts once you have chosen a profession. The Spirit special skills are Logger Spirit,
+Miner Spirit, Fisherman Spirit, Apothecary Spirit, Tailor Spirit, Blacksmith Spirit and Shipbuilder Spirit, one for each
+gathering and crafting skill. Buffs add flat HP or SP first, then a percentage of the total.
+
+SP pays for active special skills (see [[guide:skills|Skills]]).
+
+## Recovery
+
+- Every 6 seconds you recover **5 % of your max HP** (at least 1) and **5 % of your max SP**.
+- The Bare-handed special skill **Restore concentration** adds 25 % per level to HP recovery.
+- **Resting** (sitting down) triples both. You cannot rest at sea.
+- **Lasting potions** pour their healing in over time: 5 points a second, +1 a second per level of the Medicine special
+  skill Healing. Drinking another adds to what is still left. The Alchemy special skill Effectiveness Enhancement adds
+  10 % per level to every lasting potion you drink.
+- **Instant potions** heal all at once.
+
+<!-- gen:character-stats-potions -->
+| Article | HP | SP | Works |
+|---|---|---|---|
+| [[item:NEW_004\|Rage Liquid Medicine]] | 30 |  | over time |
+| [[item:NEW_005\|Defence Liquid Medicine]] | 30 |  | over time |
+| [[item:NEW_006\|Speedup Liquid Medicine]] | 30 |  | over time |
+| [[item:NEW_007\|Taibao Pill of Life-prolonging]] | 60 |  | over time |
+| [[item:IDName00003649\|Low-Level Recovery Potion]] |  | 100 | over time |
+| [[item:NEW_008\|Taibao Pill of Life-recovery]] | 100 |  | over time |
+| [[item:IDName00003637\|Low-level Healing Potion]] | 150 |  | over time |
+| [[item:IDName00003651\|Secondary Recovery Potion]] |  | 300 | over time |
+| [[item:IDName00003639\|Secondary Healing Potion]] | 500 |  | over time |
+| [[item:IDName00003653\|High-level Recovery Potion]] |  | 600 | over time |
+| [[item:IDName00003641\|High-Level Healing Potion]] | 1,500 |  | over time |
+| [[item:IDName00013050\|Low-level Healing Potion]] | 100 |  | at once |
+| [[item:IDName00013051\|Secondary Healing Potion]] | 200 |  | at once |
+| [[item:IDName00013052\|High-level Healing Potion]] | 500 |  | at once |
+<!-- /gen -->
+
+## Attack
+
+**Attack = 1 + level of the fighting skill you are using + attack bonus of your gear**
+
+The weapon in your hand decides the skill: a sword trains and uses Sword-playing, a falchion Falchion-playing, an axe
+Axe-playing, a gun Shooting, and empty hands Bare-handed Fighting. A gathering tool held as a weapon swings like an axe;
+a fishing net counts as bare hands. The sword special skill Launch Stab raises attack by 2 % a level while it lasts.
+
+## Defence
+
+**Defence = (defence of your gear + half your Bare-handed level when bare-handed) x (the share your weapon allows + 1 %
+per level of the Bare-handed special skill Defence Promotion)**.
+
+<!-- gen:character-stats-weapons -->
+| Fighting with | Hit rating bonus | Armour defence that counts |
+|---|---|---|
+| [[skill:SKILL_HAND\|Bare-handed Fighting]] | 0 | 100 % |
+| [[skill:SKILL_SWORD\|Sword-playing]] | +10 | 100 % |
+| [[skill:SKILL_FALCHION\|Falchion-playing]] | 0 | 120 % |
+| [[skill:SKILL_AXE\|Axe-playing]] | 0 | 80 % |
+| [[skill:SKILL_SHOT\|Shooting]] | -10 | 30 % |
+<!-- /gen -->
+
+- The axe special skill Defensive Stance cancels the axe's defence penalty while it lasts and adds 2 defence per level
+  above 1.
+- The falchion special skill Fury Slash trades defence for hit rating while it lasts.
+
+## Hit and dodge
+
+- **Hit rating (Accuracy) = 80 + level of the fighting skill you are using + weapon bonus (table above) + gear hit bonus**
+- **Dodge rating (Dodging) = Bare-handed Fighting level + gear dodge bonus**
+
+When you swing, your chance to hit is your hit rating minus the target's dodge, in %, but never below 33 % or above
+100 %. See [[guide:land-combat|Land combat]] for damage.
+
+## Load
+
+**Load = 100 + 5 x levels of your Practice special skills + gear load bonus**
+
+The Practice skills are Muscle Promotion (Bare-handed), Timber Felling Practice, Mining practice and Planting Practice.
+Everything in your bag weighs something. Above 90 % of your load you can only walk, not run. Trade goods and provisions
+travel in your ship's hold and do not count.
+
+## The other rows of the window
+
+| Row | What it shows |
+|---|---|
+| Level | your profession level |
+| Shocking Strike | critical-hit chance: 3 % per level of Critical Stab while you use a sword, plus buffs; a critical hit does double damage |
+| Critical Strike Resist | always 0 for now |
+| Damage Bonus | damage buffs on you |
+| Damage Reduction | while you use an axe with Block: the share of damage a block stops (50 %) |
+| Parry | block chance: 3 % per level of Block while you use an axe, plus buffs |
+| Technique | your fighting skill level + weapon hit bonus + buffs |
+| Physique | Bare-handed Fighting level + buffs |
+| Reaction | your dodge rating + buffs |
+| Willpower | Medicine level + buffs |
+
+Technique, Physique, Reaction and Willpower are shown for information; the numbers that count in a fight are attack,
+defence, hit, dodge, HP and the chances above.
+
+## Gear
+
+Weapons, armour and accessories (rings, pendants, badges) add attack, defence, hit, dodge, HP, SP or load as their
+description says. Gear wears out as you fight: at **0 durability** a piece gives nothing until it is repaired. You
+need the skill level a piece asks for to wear it.
+
+## Falling in battle
+
+If a monster defeats you, you lose 3 % of your reputation. See [[guide:reputation|Reputation]].
+
+## Quick ways to grow
+
+| You want more | Train or get |
+|---|---|
+| HP | Bare-handed Fighting, profession levels, HP gear |
+| SP | Medicine, the Spirit special skills, profession levels |
+| Attack | your weapon skill, a better weapon |
+| Defence | better armour, Defence Promotion, a falchion (more of your armour counts) |
+| Hit | your weapon skill, a sword |
+| Dodge | Bare-handed Fighting, dodge gear |
+| Load | Muscle Promotion and the Practice skills |
+| Recovery | Restore concentration, resting, potions |

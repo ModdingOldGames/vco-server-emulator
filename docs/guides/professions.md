@@ -1,0 +1,181 @@
+---
+id: professions
+title: Professions
+category: Character
+order: 20
+related: [guide:getting-started, guide:skills, guide:character-stats, quest:740, npc:28047]
+summary: The five professions, what they give, profession levels and EXP, and the Profession Mentor's 27-step beginner chain.
+---
+
+# Professions
+
+Your profession (vocation) is the career your character follows. It does not lock you out of any skill - anyone can
+learn every skill - but it decides how your profession levels pay off: extra HP and SP, and points for the
+profession's own special skills on land, at sea and in production.
+
+## Choosing your profession
+
+- A profession is **optional**. The profession window opens with **Ctrl+S**; on your first login
+  [[quest:740|The Birth of New Hero]] invites you to choose there when you are ready. You can ignore or abandon the
+  quest and play without a profession: every skill and quest except Verne's chain stays open, but you get no
+  profession HP/SP bonus and no special-skill points until you choose.
+- You choose **once**. There is no way to change or reset your profession in the game.
+- Profession EXP collects from your first day, even before you choose. The HP/SP bonus and the special-skill
+  points follow your profession level, so nothing is lost if you take your time.
+
+![The profession window (Ctrl+S)](shot:professions-window.png)
+
+## The five professions
+
+<!-- gen:professions-overview -->
+| Profession | Good at | Land points at 120 | Sea points at 120 | Production points at 120 | Per level |
+|---|---|---|---|---|---|
+| Royal Military Officer | [[skill:SKILL_SEABATTLE\|Sea Battle]], [[skill:SKILL_SWORD\|Sword-playing]] | 20 | 35 | 5 | +10 max HP, +5 max SP |
+| Imperial Guardian | [[skill:SKILL_FALCHION\|Falchion-playing]], [[skill:SKILL_AXE\|Axe-playing]], [[skill:SKILL_SWORD\|Sword-playing]] | 35 | 20 | 5 | +10 max HP, +5 max SP |
+| Caribbean Pirate | [[skill:SKILL_FALCHION\|Falchion-playing]], [[skill:SKILL_AXE\|Axe-playing]] | 28 | 28 | 5 | +10 max HP, +5 max SP |
+| Treasure Hunter | [[skill:SKILL_SHOT\|Shooting]], [[skill:SKILL_NAVIGATE\|Voyage]] | 28 | 28 | 5 | +10 max HP, +5 max SP |
+| Armed Businessman | [[skill:SKILL_SHOT\|Shooting]], [[skill:SKILL_SPEECHCRAFT\|Eloquence]], [[skill:SKILL_LEECHCRAFT\|Medicine]], [[skill:SKILL_MINING\|Mining]], [[skill:SKILL_LUMBER\|Timber-felling]], [[skill:SKILL_HALIEUTICS\|Fishing]], [[skill:SKILL_PLANTING\|Planting]] | 28 | 28 | 5 | +10 max HP, +5 max SP |
+<!-- /gen -->
+
+"Good at" lists the skills each profession is known for *(0.70)*. In Reborn this is flavour for now: those skills do
+not level faster yet.
+
+- **Royal Military Officer** - the most sea points: built for ship-to-ship battle.
+- **Imperial Guardian** - the most land points: built for fighting on foot.
+- **Caribbean Pirate** - equal land and sea points; falchions and axes.
+- **Treasure Hunter** - equal land and sea points; guns and voyages.
+- **Armed Businessman** - equal land and sea points; guns, trade, medicine and gathering.
+
+## Profession levels
+
+Your profession level is shown as **Level** on the character window. It goes up to 120.
+
+Once you have a profession, every profession level counts (also the ones you reached before choosing):
+
+- **+10 max HP** and **+5 max SP** a level;
+- at set levels, a land, sea or production point (see below).
+
+### Earning profession EXP
+
+| Source | Profession EXP |
+|---|---|
+| EXP gained in any non-fighting skill (Voyage, Sea Battle, Eloquence, Medicine, gathering, crafting) | the same amount again |
+| A monster you kill | 40 % of its kill EXP |
+| A monster a teammate within about 40 m kills | 30 % of the killer's profession share |
+| Quest rewards | as listed in the quest (the Mentor chain pays a lot) |
+
+Fighting skills (Sword, Falchion, Axe, Shooting, Bare-handed) are not counted twice: the kill itself pays the profession
+share. The profession EXP curve is a rule of this server *(est.)*: 50 to reach level 2, then
+**EXP to the next level = 50 x (level - 1)^3**.
+
+<!-- gen:professions-levels 10 -->
+| Profession level | EXP to the next level | Total EXP to reach it |
+|---|---|---|
+| 1 | 50 | 0 |
+| 2 | 50 | 50 |
+| 3 | 400 | 100 |
+| 4 | 1,350 | 500 |
+| 5 | 3,200 | 1,850 |
+| 6 | 6,250 | 5,050 |
+| 7 | 10,800 | 11,300 |
+| 8 | 17,150 | 22,100 |
+| 9 | 25,600 | 39,250 |
+| 10 | 36,450 | 64,850 |
+| 20 | 342,950 | 1,462,100 |
+| 30 | 1,219,450 | 8,241,850 |
+| 40 | 2,965,950 | 27,454,100 |
+| 50 | 5,882,450 | 69,148,850 |
+| 60 | 10,268,950 | 146,376,100 |
+| 70 | 16,425,450 | 275,185,850 |
+| 80 | 24,651,950 | 474,628,100 |
+| 90 | 35,248,450 | 766,752,850 |
+| 100 | 48,514,950 | 1,176,610,100 |
+| 110 | 64,751,450 | 1,732,249,850 |
+| 120 | top level | 2,464,722,100 |
+<!-- /gen -->
+
+## Land, sea and production points
+
+As your profession level rises you earn points in three pools: **land** (fighting on foot), **sea** (ship battle) and
+**production** (gathering and crafting). You spend them in the profession window (Ctrl+S) on your profession's special
+skills - one point raises one skill by one level. Every profession gets its first land points early (levels 3-15),
+sea points from level 18 and production points from level 21; after that each profession grows towards its own
+strength *(0.70)*.
+
+Points earned by profession level (land / sea / production):
+
+<!-- gen:professions-points 3 15 18 30 45 60 90 120 -->
+| Profession level | Royal Military Officer | Imperial Guardian | Caribbean Pirate | Treasure Hunter | Armed Businessman |
+|---|---|---|---|---|---|
+| 3 | 1 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 |
+| 15 | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 | 5 / 0 / 0 |
+| 18 | 5 / 1 / 0 | 5 / 1 / 0 | 5 / 1 / 0 | 5 / 1 / 0 | 5 / 1 / 0 |
+| 30 | 5 / 5 / 1 | 5 / 5 / 1 | 5 / 5 / 1 | 5 / 5 / 1 | 5 / 5 / 1 |
+| 45 | 7 / 10 / 2 | 10 / 7 / 2 | 9 / 9 / 2 | 9 / 9 / 2 | 9 / 9 / 2 |
+| 60 | 10 / 15 / 2 | 15 / 10 / 2 | 13 / 13 / 2 | 13 / 13 / 2 | 13 / 13 / 2 |
+| 90 | 15 / 25 / 4 | 25 / 15 / 4 | 20 / 20 / 4 | 20 / 20 / 4 | 20 / 20 / 4 |
+| 120 | 20 / 35 / 5 | 35 / 20 / 5 | 28 / 28 / 5 | 28 / 28 / 5 | 28 / 28 / 5 |
+<!-- /gen -->
+
+## The Profession Mentor chain
+
+[[npc:28047|Verne (Profession Mentor)]] stands in [[scene:1024001|Athens City]], near the Skill Tutor and the way down to
+the port. His 27 quests are the beginner's road: each one teaches a part of the game and starts the next. He only hands
+them out while your profession level is **20 or lower**, so do them early - if you level fast, the last few steps may
+no longer be offered.
+
+![Verne's quest dialogue](shot:professions-mentor.png)
+
+<!-- gen:professions-mentor-quests 740 -->
+| Step | Quest | What to do | Profession EXP | Silver | Also |
+|---|---|---|---|---|---|
+| 1 | [[quest:740\|The Birth of New Hero]] | Optional: choose a profession (Ctrl+S) when you are ready, then talk to Verne (Profession Mentor) | 50 | 8,000 | one of Novice Cutlass (Old) or Novice Cutely (Old) or Newbie's Gun(Old) |
+| 2 | [[quest:741\|Skill Master]] | Take any lesson at a Skill Tutor | 400 | 1,000 |  |
+| 3 | [[quest:742\|Delicious Seafood]] | Defeat 1 Turtle and bring 5 Crab Pincers | 1,350 | 1,000 | Iron Ring(Ordinary) |
+| 4 | [[quest:743\|Potion Purchase]] | Bring 1 Low-level Healing Potion, 1 Low-Level Recovery Potion | 3,200 | 1,000 |  |
+| 5 | [[quest:744\|Go Hunting]] | Defeat 10 Pheasant, 10 Red Fox | 6,250 | 1,000 | Iron Ring(Ordinary) |
+| 6 | [[quest:745\|Warm Cloth]] | Defeat 1 Goat, 1 Bellwether and bring 5 Fine Wool, 10 Wool | 10,800 | 1,000 |  |
+| 7 | [[quest:746\|Collect Special Plants]] | Bring 4 Jute, 4 Linen | 30,000 | 2,000 | Pig Iron Pendant(Ordinary) |
+| 8 | [[quest:747\|Collect Production Tools]] | Bring 1 Inferior Pickaxe, 1 Level 1 Mould, 1 Inferior Sewing Kit | 30,000 | 2,000 | one of Pig Iron Sword (Ordinary) or Pig Iron Falchion (Ordinary) or Basic Gun(Ordinary) |
+| 9 | [[quest:748\|Dangerous Freak]] | Raise Bare-handed Fighting to level 1 | 80,000 | 2,000 |  |
+| 10 | [[quest:749\|Defeat Depressed Poet]] | Defeat 1 Depressed Poet | 100,000 | 2,000 |  |
+| 11 | [[quest:750\|Businessman's First Try]] | Bring 5 Seafood | 50,000 | 2,000 | 20,000 Eloquence EXP; Pig Iron Badge(Ordinary) |
+| 12 | [[quest:751\|Prepare for Sailing]] | Bring 1000 Provision, with 50 sailors aboard | 50,000 | 2,000 | Sea Mermaid |
+| 13 | [[quest:752\|The First Order]] | Bring 10 Olive | 100,000 | 2,000 | 50,000 Eloquence EXP; Female Carol Robe (Ordinary) |
+| 14 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 100,000 | 5,000 | 100,000 Eloquence EXP |
+| 15 | [[quest:754\|Business Knowledge]] | Raise Eloquence to level 2 | 50,000 | 5,000 | Bronze Ring(Ordinary) |
+| 16 | [[quest:755\|Finance Management]] | Keep at least 1 silver in the bank | 50,000 | 5,000 |  |
+| 17 | [[quest:756\|The King's Reward 1]] | Bring 400 Cannon Balls, 1 Ship Armour, 70 Cannon | 50,000 | 5,000 |  |
+| 18 | [[quest:757\|King's Reward 2]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 100,000 | 5,000 |  |
+| 19 | [[quest:758\|Enhance Morale 1]] | Learn the special skill Grappling | 50,000 | 20,000 |  |
+| 20 | [[quest:759\|Enhance Morale 2]] | Bring 1 Grappling Hook | 50,000 | 20,000 | Bronze Pendant(Ordinary) |
+| 21 | [[quest:760\|Enhance Morale 3]] | Defeat 1 Crete Peg Leg Ship Captain, 1 Creten Iron Hand Ship Captain | 150,000 | 20,000 |  |
+| 22 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 1 Jackal, 10 Wild wolf | 200,000 | 20,000 |  |
+| 23 | [[quest:762\|Genoa is seeking help 2]] | Bring 1 Wolf Lord Fang | 250,000 | 20,000 | Bronze Badge(Ordinary) |
+| 24 | [[quest:763\|Take the First Action]] | Defeat 10 Steel Tooth Armed Ship, 10 Golden Eye Armed Ship | 250,000 | 20,000 |  |
+| 25 | [[quest:764\|Star Ocean]] | Bring 1 Ordinary letter paper | 80,000 | 20,000 |  |
+| 26 | [[quest:765\|Hunt Goat(Repeatable)]] | Defeat 20 Goat, 20 Bellwether | 50,000 | 0 |  |
+| 27 | [[quest:766\|Slay Pirates(Repeatable)]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 100,000 | 0 |  |
+<!-- /gen -->
+
+### Tips for the chain
+
+- **Steps 1-2** ([[quest:740|The Birth of New Hero]], [[quest:741|Skill Master]]): choose your profession (the chain waits until you do), then take
+  any lesson at the [[npc:100|Skill Tutor]] next to Verne. The weapon reward is picked to suit your profession.
+- **Steps 3-6** (seafood, potions, hunting, wool): crabs and turtles on the [[scene:1024002|Athens Port]] beach,
+  pheasants, foxes, goats and rams in [[scene:1024999|Athens Suburb]]. Buy the potions in a city shop.
+- **Steps 7-8** (plants and tools): gather or buy the plants, buy or make the tools.
+- **Steps 9-10**: step 9 asks for Bare-handed Fighting, which you already have, so it completes at once; then beat the [[monster:260|Depressed Poet]] in the suburb - he hits
+  back hard, so bring potions.
+- **Steps 11-14** (first business and first voyage): buy goods, load 1,000 provisions and 50 sailors; [[quest:752|The First Order]] and [[quest:753|Hunger Threat]]
+  send you to Istanbul and Alexandria by sea. Provisions and trade goods can be handed in over several trips.
+- **Steps 15-16**: reach Eloquence 2 and keep a little silver in the bank.
+- **Steps 17-21** (sea battle): buy cannon balls, armour and cannons from the Shipyard Boss, learn the Grappling
+  special skill of Sea Battle, buy a grappling hook, then sink Crete pirate ships and their captains.
+- **Steps 22-25**: the wolves near Genoa and their leader, more pirates, and a letter paper from the Alchemist.
+- **Steps 26-27**: extra goat and pirate hunts for profession EXP.
+
+## Related
+
+- [[guide:skills|Skills]] - the skills your profession leans on.
+- [[guide:character-stats|Character stats]] - what your profession level adds to HP and SP.

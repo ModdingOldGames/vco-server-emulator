@@ -1,0 +1,146 @@
+---
+id: banking
+title: Bank, warehouse and mail
+category: Economy
+order: 140
+related: [guide:trading, guide:crafting, guide:gathering]
+summary: Keep your silver in the bank, your goods in the warehouse and the account storage, and send letters and parcels to other captains.
+---
+
+# Bank, warehouse and mail
+
+Most ports have a **Bank Clerk** and a **Warehouse Manager** (the table below lists them). In Athens they are
+[[npc:101|Bank Clerk]] and [[npc:102|Warehouse Manager]]. Bank and warehouse are the same everywhere: what you leave in
+Athens you can take out in Lisbon.
+
+![The Bank Clerk's menu in Athens City](shot:banking-athens-bank.png)
+
+## Money
+
+Silver is the only currency. You carry it in your purse and can keep more in the bank.
+
+- Talk to a Bank Clerk and choose **My account** (**Deposit** at the Athens clerk) to open the bank window. Deposit or
+  withdraw any amount.
+- Purse and bank each hold up to 2,100,000,000 silver.
+- Auction house sales are paid straight into your bank (see [[guide:trading|Trading]]).
+- To pay another captain, use the bank window's **Transfer** tab: enter the name and the amount. The silver comes from
+  your purse and goes into theirs, and the captain must be online. You can also put silver into an **Exchange**.
+
+There are no timed deposits, interest or fees: what you put in stays as it is.
+
+## Storage
+
+<!-- gen:banking-storage -->
+| Storage | Holds | Expansion |
+|---|---|---|
+| Warehouse (per character) | 18 slots, 500 load | 10 more load for 5,000 silver |
+| Account storage (all characters) | 120 slots, 50,000 load | fixed |
+| Bank and purse | up to 2,100,000,000 silver each | fixed |
+<!-- /gen -->
+
+### Warehouse
+
+Each character has a warehouse. Talk to a Warehouse Manager and choose *Open my warehouse*. Click an article in your bag to
+store it; click one in the warehouse to take it back.
+
+- It holds 18 stacks within a load limit of 500.
+- *Buy 10 more loads* raises the load limit for 5,000 silver (500 a load).
+- If your bag ever holds more than it can (for example after a game update), the overflow moves to your
+  warehouse when you log in, so nothing is lost.
+- Parcels can be taken straight into the warehouse (below).
+
+### Account storage
+
+**Account storage** is a shared chest for all characters of your account. Open it with the *Account storage* option of
+a Bank Clerk or Warehouse Manager. It holds 120 stacks within 50,000 load *(guide)*. Use it to pass gear and materials
+between your own characters.
+
+![The warehouse window next to the bag](shot:banking-warehouse.png)
+
+### Where to find them
+
+<!-- gen:banking-bankers -->
+| Town | Bank | Warehouse |
+|---|---|---|
+| [[scene:1039002\|Accra Port]] | [[npc:20294\|Bank Clerk]] | [[npc:20298\|Warehouse Manager]] |
+| [[scene:1044002\|Aden Port]] |  | [[npc:20358\|Warehouse Manager]] |
+| [[scene:1032001\|Alexander City]] | [[npc:20195\|Bank Clerk]] |  |
+| [[scene:1034001\|Algiers City]] | [[npc:20228\|Bank Clerk]] | [[npc:20223\|Warehouse Manager]] |
+| [[scene:1008001\|Amsterdam City]] | [[npc:20067\|Bank Clerk]] | [[npc:20066\|Warehouse Manager]] |
+| [[scene:1024001\|Athens City]] | [[npc:101\|Bank Clerk]] | [[npc:102\|Warehouse Manager]] |
+| [[scene:1016001\|Barcelona City]] | [[npc:20118\|Bank Clerk]] | [[npc:20119\|Warehouse Manager]] |
+| [[scene:1047002\|Basra Port]] | [[npc:20392\|Bank Clerk]] | [[npc:20396\|Warehouse Manager]] |
+| [[scene:1058001\|Beijing City]] | [[npc:20529\|Bank Clerk]] | [[npc:20532\|Warehouse Manager]] |
+| [[scene:1030001\|Beirut City]] | [[npc:20179\|Bank Clerk]] | [[npc:20181\|Warehouse Manager]] |
+| [[scene:1048002\|Bombay Port]] | [[npc:20404\|Bank Clerk]] | [[npc:20408\|Warehouse Manager]] |
+| [[scene:1010001\|Bordeaux City]] | [[npc:20078\|Bank Clerk]] | [[npc:20075\|Warehouse Manager]] |
+| [[scene:1041002\|Cape Town Dock]] | [[npc:20319\|Bank Clerk]] | [[npc:20322\|Warehouse Manager]] |
+| [[scene:1603002\|Cruz]] | [[npc:20571\|Bank Clerk]] | [[npc:20573\|Warehouse Manager]] |
+| [[scene:1038002\|Dakar Dock]] | [[npc:20282\|Bank Clerk]] | [[npc:20286\|Warehouse Manager]] |
+| [[scene:1056002\|Edo Dock]] | [[npc:20503\|Bank Clerk]] | [[npc:20507\|Warehouse Manager]] |
+| [[scene:1018001\|Genoa City]] | [[npc:20134\|Bank Clerk]] | [[npc:20135\|Warehouse Manager]] |
+| [[scene:1003001\|Hamburg City]] | [[npc:20023\|Bank Clerk]] | [[npc:20017\|Warehouse Manager]] |
+| [[scene:1026001\|Istanbul City]] | [[npc:20165\|Bank Clerk]] | [[npc:20161\|Warehouse Manager]] |
+| [[scene:1059001\|Jejudo Village]] | [[npc:20538\|Bank Clerk]] | [[npc:20539\|Warehouse Manager]] |
+| [[scene:1037001\|Las Palmas City]] | [[npc:20271\|Bank Clerk]] | [[npc:20268\|Warehouse Manager]] |
+| [[scene:1011001\|Lisbon City]] | [[npc:20085\|Bank Clerk]] | [[npc:20086\|Warehouse Manager]] |
+| [[scene:1007001\|London City]] | [[npc:20046\|Bank Clerk]] | [[npc:20045\|Warehouse Manager]] |
+| [[scene:1040002\|Luanda Port]] | [[npc:20307\|Bank Clerk]] | [[npc:20311\|Warehouse Manager]] |
+| [[scene:1036001\|Madeira City]] | [[npc:20254\|Bank Clerk]] | [[npc:20259\|Warehouse Manager]] |
+| [[scene:1603004\|Magellan Supply Station]] | [[npc:20584\|Bank Clerk]] | [[npc:20586\|Warehouse Manager]] |
+| [[scene:1050002\|Malacca Port]] | [[npc:20428\|Bank Clerk]] | [[npc:20432\|Warehouse Manager]] |
+| [[scene:1043002\|Mogadishu Port]] | [[npc:20343\|Bank Clerk]] | [[npc:20347\|Warehouse Manager]] |
+| [[scene:1042002\|Mozambique Port]] | [[npc:20331\|Bank Clerk]] | [[npc:20335\|Warehouse Manager]] |
+| [[scene:1046002\|Muscat Port]] | [[npc:20380\|Bank Clerk]] | [[npc:20384\|Warehouse Manager]] |
+| [[scene:1055002\|Nagasaki Dock]] | [[npc:20489\|Bank Clerk]] | [[npc:20493\|Warehouse Manager]] |
+| [[scene:1001001\|Oslo City]] | [[npc:20006\|Bank Clerk]] | [[npc:20002\|Warehouse Manager]] |
+| [[scene:1053002\|Quanzhou Port]] | [[npc:20464\|Bank Clerk]] |  |
+| [[scene:1004001\|Reykjavik City]] | [[npc:20031\|Bank Clerk]] | [[npc:20030\|Warehouse Manager]] |
+| [[scene:1603003\|Salinas]] | [[npc:20578\|Bank Clerk]] | [[npc:20580\|Warehouse Manager]] |
+| [[scene:1603012\|San Diego]] | [[npc:20598\|Bank Clerk]] | [[npc:20600\|Warehouse Manager]] |
+| [[scene:1603011\|San Francisco]] | [[npc:20590\|Bank Clerk]] | [[npc:20592\|Warehouse Manager]] |
+| [[scene:1051002\|Semarang Port]] | [[npc:20440\|Bank Clerk]] | [[npc:20444\|Warehouse Manager]] |
+| [[scene:1054001\|Seoul Port]] | [[npc:20478\|Bank Clerk]] | [[npc:20485\|Warehouse Manager]] |
+| [[scene:1012001\|Seville City]] | [[npc:20104\|Bank Clerk]] | [[npc:20106\|Warehouse Manager]] |
+| [[scene:1603001\|Seward]] | [[npc:20565\|Bank Clerk]] | [[npc:20567\|Warehouse Manager]] |
+| [[scene:1049002\|Sri Lanka Port]] | [[npc:20416\|Bank Clerk]] | [[npc:20420\|Warehouse Manager]] |
+| [[scene:1035001\|Stockholm City]] | [[npc:20246\|Bank Clerk]] | [[npc:20245\|Warehouse Manager]] |
+| [[scene:1045002\|Suez Port]] | [[npc:20369\|Bank Clerk]] | [[npc:20373\|Warehouse Manager]] |
+| [[scene:1521001\|Tortue City]] | [[npc:20561\|Bank Clerk]] |  |
+| [[scene:1052002\|Tourane Port]] | [[npc:20452\|Bank Clerk]] | [[npc:20456\|Warehouse Manager]] |
+| [[scene:1033001\|Tripoli City]] | [[npc:20213\|Bank Clerk]] | [[npc:20210\|Warehouse Manager]] |
+| [[scene:1060001\|Ulleung Village]] | [[npc:20542\|Bank Clerk]] | [[npc:20543\|Warehouse Manager]] |
+| [[scene:1022001\|Venice City]] | [[npc:20151\|Bank Clerk]] | [[npc:20150\|Warehouse Manager]] |
+| [[scene:1057002\|Zhigu Port]] | [[npc:20517\|Bank Clerk]] | [[npc:20521\|Warehouse Manager]] |
+<!-- /gen -->
+
+## Mail
+
+Open the mail window with **Mail** in the command menu, or click the envelope that appears when a letter arrives. Warehouse
+Managers also offer *Send a parcel* and *Collect my mail*. Mail reaches a captain whether they are online or not.
+
+### Letters
+
+- Writing a letter uses up one **Ordinary letter paper** (20 silver from the Alchemist, the Tailor or an Items Store).
+  The paper must be in your bag's item tab.
+- A letter holds up to 70 characters. Send it to up to 10 names at once, separated by semicolons (no spaces).
+- A captain's message book holds 30 letters; when it is full, new letters to them are refused. Captains who put you on
+  their blacklist do not receive your letters.
+- Keep letters you want with *Save*; discard the rest.
+
+### Parcels
+
+- A parcel carries one stack (or part of one) from your bag, with a note of up to 40 characters. Sending is free.
+- A captain can have at most 12 parcels waiting; a blacklist also blocks parcels.
+- Gear keeps its fine-work bonus and its wear in the post.
+- Take a parcel into your **bag** or your **warehouse**, or destroy it. Trade goods in the ship's cabin cannot be
+  mailed, and a parcel cannot be taken into the cabin.
+- Unsold auction lots come back as parcels from "Auction House".
+
+![The mail window](shot:banking-mail.png)
+
+## Tips
+
+- Auction house earnings land in your bank: withdraw them at any Bank Clerk before you go shopping.
+- Keep crafting materials in the account storage so all your characters can use them.
+- A full message book refuses mail: clear old letters now and then.
