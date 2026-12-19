@@ -217,7 +217,8 @@ public sealed partial class ActivitySimulator
             bot.NextErrand = now + 1800;
             return Place(Errand, CityOf(here.Scene, random), now, now + random.Next(120, 300));
         }
-        if (now >= bot.NextUnload && Heavy(record))
+        // past the run load a player unloads (sells, stores, throws away) before walking on, whenever his last unload was
+        if (Heavy(record) && (now >= bot.NextUnload || Overloaded(record)))
             return Place(Unload, CityOf(here.Scene, random), now, now + random.Next(120, 300));
         var options = new List<(string Kind, double Weight)>();
         int maxLevel = MaxMonsterLevel(record);
@@ -410,7 +411,7 @@ public sealed partial class ActivitySimulator
             a.Carry -= 1;
             if (!KillOne(bot, record, prey, hpShare, skill, at, random)) return;
             a.Amount++;
-            if (at >= bot.NextUnload && Heavy(record)) { a.End = at; return; }
+            if (Heavy(record) && (at >= bot.NextUnload || Overloaded(record))) { a.End = at; return; }
             if (bot.Hp < 0.35)
             {
                 a.End = at; // rest before the next fight
@@ -659,8 +660,9 @@ public sealed partial class ActivitySimulator
             bot.Gathered++;
             a.Amount++;
             _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level));
-            // a player stops before the harvest makes them walk, and goes to store or sell it (Unload)
-            if (at >= bot.NextUnload && Heavy(record)) { a.End = at; return; }
+            // a player stops before the harvest makes them walk, and goes to store or sell it (Unload); with nowhere to put
+            // it (warehouse full, no buyer: NextUnload later) he does not gather on overloaded either
+            if (Heavy(record)) { a.End = at; return; }
         }
     }
 
@@ -1193,6 +1195,7 @@ public sealed partial class ActivitySimulator
     }
 
     private bool Heavy(CharacterRecord record) => _progress.Load(record) >= _progress.LoadMax(record) * HeavyShare;
+    private bool Overloaded(CharacterRecord record) => _progress.Load(record) * 100 > _progress.LoadMax(record) * Data.Rules.Character.RunLoadPercent;
 
 
     /// <summary>
@@ -1239,10 +1242,49 @@ public sealed partial class ActivitySimulator
             record.Items.Remove(slot);
             sold++;
         }
+        // the hold: goods past the flagship's Loading Capacity (quest rewards are handed over uncapped, as a player's) go to
+        // this port's market, heaviest first; a player could not sail with them either (SHIP-10)
+        int holdMax = _world.Yard.Find(Flagship(record).Model)?.Load ?? 0;
+        if (market != null && holdMax > 0 && record.Bags?.GetValueOrDefault(ViewId.Cargo) is { } hold)
+            foreach ((int slot, ItemStack stack) in hold.Where(pair => RecordProgress.IsGoods(pair.Value.Name))
+                         .OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
+            {
+                if (RecordProgress.HoldWeight(record) <= holdMax) break;
+                income += (long)SellPrice(market, stack.Name) * stack.Amount;
+                hold.Remove(slot);
+                sold++;
+            }
         if (income > 0) _progress.AddMoney(record, income);
+        // still too heavy with its own craft materials (no warehouse room, no shop buys them): the surplus goes up at the
+        // auction house as well, as a player sells what he cannot carry
+        if (Market && _progress.Load(record) > max * UnloadTo) ListMaterials(bot, record, [], at);
+        // nothing buys or stores the rest and the bag still slows the bot to a walk: it throws away the heaviest junk (keeping
+        // a working supply of potions and food, tools and treasure pieces), as a player drops what he cannot sell
+        int dropped = 0;
+        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(pair.Value.Name)
+                         && !Skills.GrantedTools.ContainsValue(pair.Value.Name)).OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
+        {
+            if (_progress.Load(record) < max * HeavyShare) break;
+            bool supply = ItemCatalog.Text(stack.Name, "GoodsType") is "Medicine" or "Provision";
+            if (supply && stack.Amount <= MedicineKept) continue;
+            if (supply) stack.Amount = MedicineKept;
+            else record.Items.Remove(slot);
+            dropped++;
+        }
+        // heavy clothes and arms worn with a full working supply can still pass the run load: the supply gives way
+        foreach (ItemStack stack in record.Items.Values.Where(s => ItemCatalog.Text(s.Name, "GoodsType") is "Medicine" or "Provision" && ItemCatalog.Weight(s.Name) > 0)
+                     .OrderByDescending(RecordProgress.Weight).ToList())
+        {
+            if (!Overloaded(record)) break;
+            float over = _progress.Load(record) - max * Data.Rules.Character.RunLoadPercent / 100f;
+            int less = Math.Min(stack.Amount - 1, (int)Math.Ceiling(over / ItemCatalog.Weight(stack.Name)));
+            if (less <= 0) continue;
+            stack.Amount -= less;
+            dropped++;
+        }
         float after = _progress.Load(record);
         if (after >= max * HeavyShare) bot.NextUnload = at + 3600;
-        bot.Note($"unloaded the bag ({before:F0} -> {after:F0} of {max:F0}): {lots} lot(s), sold {sold} for {income}, stored {stored}", at);
+        bot.Note($"unloaded the bag ({before:F0} -> {after:F0} of {max:F0}): {lots} lot(s), sold {sold} for {income}, stored {stored}" + (dropped > 0 ? $", threw away {dropped}" : ""), at);
     }
 
     /// <summary>
