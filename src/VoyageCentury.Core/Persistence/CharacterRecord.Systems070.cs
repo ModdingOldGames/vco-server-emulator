@@ -6,6 +6,11 @@ public sealed partial class CharacterRecord
     /// <summary>Skill development route chosen in the client's SelectWork dialog (1-5; 0 = none).</summary>
     public int WorkRoute { get; set; }
     /// <summary>
+    /// "The Birth of New Hero" (740) was put in the journal once on entering the world (ClientSession.OfferGuideTask). The
+    /// profession is optional: a player who abandons or ignores the task is not given it again.
+    /// </summary>
+    public bool ProfessionLineStarted { get; set; }
+    /// <summary>
     /// Vocation (profession) experience in all, from which WorkLevel is read (GameRules.Vocation). -1 = not counted yet: a
     /// record from before the vocation system gets it from its skills' experience on first use (VocationRules.Migrated).
     /// </summary>

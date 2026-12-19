@@ -28,6 +28,10 @@ public sealed partial class ClientSession
     /// <summary>The profession line (740 "The Birth of New Hero" ...): offered to a new 0.70 character.</summary>
     public const int GuideProfessionGroup = 1;
 
+    /// <summary>The one chat line with the profession task: the profession is optional.</summary>
+    public const string ProfessionOptionalPrompt =
+        "[Prompt] When you're ready, press Ctrl+S to choose a profession - you can also play without one.";
+
     private int _guideOffer;
 
     /// <summary>The task the guide offers (ShowNewTask 1), 0 = none (tests).</summary>
@@ -75,13 +79,16 @@ public sealed partial class ClientSession
     /// Hero": "You need to choose your profession first", Ctrl+S; NewTask.idres [1-740]). The original server offered it
     /// in the Quest Guide (ShowNewTask 1), which the 0.70 client opened at once on the first login. OpenVCO keeps the guide
     /// closed (owner choice, client 8a64881) and starts the task instead, so it shows and is tracked in the Voyage Log from the
-    /// first login; the guide lists it as an accepted row [server choice].
+    /// first login; the guide lists it as an accepted row [server choice]. The profession is optional (owner, 2026-12-19): the
+    /// task is started once per character, can be abandoned in the Voyage Log and is not started again; nothing opens the
+    /// profession window.
     /// </summary>
     public void OfferGuideTask()
     {
         if (!IsV070) return;
         IReadOnlyList<int> line = ClientText.GuideTasks(GuideProfessionGroup);
         if (line.Count == 0 || line.Any(id => QuestActive(id) || QuestCompleted(id))) return;
+        if (!IsBot && Character.ProfessionLineStarted) return;
         QuestDefinition? first = line.Select(QuestBook.Find).FirstOrDefault(quest => quest != null && QuestAvailable(quest));
         if (first == null) return;
         if (IsBot)
@@ -92,9 +99,10 @@ public sealed partial class ClientSession
             return;
         }
         _guideOffer = 0;
+        Character.ProfessionLineStarted = true;
         StartQuest(first);
         if (first.Id == ProfessionQuestId && Character.WorkRoute == 0)
-            SystemMessage("[Prompt] You need to choose your profession first: press Ctrl+S to open the profession interface.", SystemMessageKind.Prompt);
+            SystemMessage(ProfessionOptionalPrompt, SystemMessageKind.Prompt);
     }
 
     /// <summary>

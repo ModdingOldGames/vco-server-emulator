@@ -254,6 +254,49 @@ public sealed class Audit070FixesTests
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "Report to Verne"), Wait), "no pointer to the Profession Mentor");
     }
 
+    [Client070InstallFact]
+    public async Task The_profession_is_optional_the_task_can_be_abandoned_and_is_not_given_again()
+    {
+        string account = "fixnoprof" + Random.Shared.Next(1000, 9999);
+        using (GameClient client = await JoinAsync(account))
+        {
+            Assert.True(await client.PumpUntilAsync(() => client.World.Table("Task_Accepted")?.Rows.Any(r => Convert.ToInt32(r[0]) == 740) == true, Wait),
+                "740 not started on the first login");
+            await Pump(client);
+            // one optional hint, no profession window, no notice before a choice
+            Assert.Equal(1, Notices(client).Count(t => t.Contains("Ctrl+S", StringComparison.Ordinal)));
+            Assert.True(Heard(client, "you can also play without one"), "the hint does not say the profession is optional");
+            Assert.False(Events(client).Any(e => e.Contains("PopSelectWorkWnd", StringComparison.Ordinal)), "the profession window was opened");
+            Assert.False(Heard(client, "Profession chosen"), "a profession notice without a choice");
+            // other quests stay open to a character without a profession
+            Assert.True(OnServer(client, s => QuestBook.For(Context.Settings).Quests.Any(q => q.Id != ClientSession.ProfessionQuestId && s.QuestAvailable(q))),
+                "no other quest offered");
+            client.Command("VoyageLog abandon 740");
+            Assert.True(await client.PumpUntilAsync(() => client.World.Table("Task_Accepted")?.Rows.Any(r => Convert.ToInt32(r[0]) == 740) != true, Wait),
+                "740 could not be abandoned");
+            Assert.Equal(0, OnServer(client, s => s.Character.WorkRoute));
+        }
+        Assert.True(await PumpWorld(() => Find(account) == null), "the first session did not end");
+        using (GameClient again = await JoinAsync(account))
+        {
+            await Pump(again, 1500);
+            Assert.False(again.World.Table("Task_Accepted")?.Rows.Any(r => Convert.ToInt32(r[0]) == 740) == true, "740 was given again");
+            Assert.False(Heard(again, "Ctrl+S"), "the profession hint came again");
+        }
+    }
+
+    private List<string> Notices(GameClient client)
+    {
+        lock (_notices[client]) return _notices[client].ToList();
+    }
+
+    private static async Task<bool> PumpWorld(Func<bool> done)
+    {
+        DateTime until = DateTime.UtcNow + Wait;
+        while (DateTime.UtcNow < until) { if (done()) return true; await Task.Delay(100); }
+        return done();
+    }
+
     private static string AcceptedCode(GameClient client) => Convert.ToString(
         client.World.Table("Task_Accepted")!.Rows.First(r => Convert.ToInt32(r[0]) == 740)[1], System.Globalization.CultureInfo.InvariantCulture)!;
 

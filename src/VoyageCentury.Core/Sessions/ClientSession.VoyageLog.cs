@@ -81,7 +81,7 @@ public sealed partial class ClientSession
 
     // Avoid reissuing free items, orphaning a story-only follow-up or bypassing alliance cancellation.
     private static bool CanAbandon(QuestDefinition q) => q.Giver != 0 && q.GiveItems.Count == 0 &&
-        q.MoveRequired == 0 && q.TravelTo == 0 && q.Id != ProfessionQuestId;
+        q.MoveRequired == 0 && q.TravelTo == 0;
 
     // Cache homes, not live positions or the player's choice of route. A respawning
     // creature still has a destination and moving changes which home is nearest.
@@ -212,6 +212,9 @@ public sealed partial class ClientSession
             ? GuideDaily : category is "Story" or "Main Quests" ? GuideMain : GuideBranch;
         string description = QuestOffer(q);
         if (description == $"Task {q.Id}" || description == "Will you help me?") description = "";
+        // the profession is optional: the 0.70 text says "first", the journal says it need not be done
+        if (q.Id == ProfessionQuestId && Character.WorkRoute == 0)
+            description += " A profession is optional: you can also play without one, and abandon this task.";
         bool ready = QuestSatisfied(q, p);
         int amount = q.Kind switch
         {
@@ -228,7 +231,7 @@ public sealed partial class ClientSession
         var destination = contacts.FirstOrDefault(n => n.Id == q.ReturnTo);
         if (destination != null)
         {
-            if (q.Id == ProfessionQuestId && !ready) objective = $"Choose a profession (Ctrl+S), then speak with {destination.Name}";
+            if (q.Id == ProfessionQuestId && !ready) objective = $"Optional: when you're ready, choose a profession (Ctrl+S), then speak with {destination.Name}";
             else if (objective == "report back") objective = "Speak with " + destination.Name;
             else if (!objective.Contains(destination.Name, StringComparison.OrdinalIgnoreCase))
                 objective += $", then speak with {destination.Name}";
