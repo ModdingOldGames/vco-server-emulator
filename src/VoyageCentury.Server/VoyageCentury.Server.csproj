@@ -18,6 +18,10 @@
   <ItemGroup>
     <None Include="..\..\config\emulator.json" Link="config\emulator.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\game\*.json" Link="data\game\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <!-- the hand-made hidden lists (npc-hidden.csv, quest-hidden.csv): without them a published server shows what the
+         world hides; and the player guides the in-game Codex serves (docs/codex.md) -->
+    <None Include="..\..\data\game\*.csv" Link="data\game\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <None Include="..\..\docs\guides\*.md" Exclude="..\..\docs\guides\README.md" Link="data\guides\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\game\generated\*.json" Link="data\game\generated\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <!-- Start-Server.cmd / Stop-Server.cmd (+ .ps1): the offline server is started on its own, then the player -->
     <None Include="..\..\tools\server-scripts\*.*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />

@@ -200,6 +200,9 @@ public sealed partial class ClientSession
         }
     }
 
+    private Data.Codex.Guide? JournalGuide(int quest)
+        => Data.Codex.CodexQuestLinks.GuideOf(quest) is { } id ? Data.Codex.GuideBook.For(Context.Settings).ById.GetValueOrDefault(id) : null;
+
     private object JournalTask(QuestDefinition q, QuestProgress p)
     {
         int group = GuideGroupOf(q.Id);
@@ -251,6 +254,8 @@ public sealed partial class ClientSession
             Description = description, Objective = objective, Reward = QuestReward(q), q.MinLevel, p.Date, Steps = steps,
             Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
             Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
+            // the Codex guide of a low-level quest (CodexQuestLinks): an extra "Codex: <guide>" line under the 0.70 text
+            Codex = JournalGuide(q.Id)?.Id ?? "", CodexTitle = JournalGuide(q.Id)?.Title ?? "",
             Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z }).ToArray()
         };
     }

@@ -695,6 +695,22 @@ client never sends them. C#: `MarketCommands` (words), `MarketLedger.Script` (ch
 | `MarketPrices Search <text>` | `MarketItems <n> (<key> <tok name>)...` | up to 12 articles whose name contains the text: name prefix first, then traded / offered ones, then shorter names; logbooks and task articles left out |
 | `MarketPrices Quote <key>...` (at most 24) | `MarketQuote (<key> <price> <trades24> <seen 0\|1> <markup> <tok quality>)...` | the tooltip line: market price, sales in 24 h, whether the market has seen the article (chart history or lots on offer); neither and no sale in 24 h = "(no recent trades)". A key is an article, or one copy as its tip shows it, `<item>~<AddAT>.<AddDF>.<DFG>.<DFGMax>` (-1 = not shown): the server reads the crafted bonus (shown stat over the catalogue's) and the wear from it and answers the copy's markup (negative when worn) and quality words; a plain copy has markup 0 and `-` |
 
+### Codex (`Codex`, OpenVCO addition, docs/codex.md)
+
+The in-game Codex asks the server for its pages, so it works against any server, local or remote. Replies are UTF-8 JSON (the classes in `VoyageCentury.Core/Data/Codex/CodexModel.cs`), base64-encoded and sent in pieces of at most 3000 characters, like the Voyage Log.
+
+| Client command | Reply | Notes |
+|---|---|---|
+| `Codex Home` | `Codex Page <offset> <length> <piece>` | the start page (`CodexPage`, kind `home`) |
+| `Codex Search <text>` | `Codex Found <offset> <length> <piece>` | `CodexFound`: per kind up to 8 hits (`Kind Id Name Sub Icon`) and the total; the kind with the best match first. Every word must appear in the name or the entry's words (place, category, guide text) |
+| `Codex Page <kind> <id>` | `Codex Page ...` | `CodexPage`: title, subtitle, icon and blocks. Kinds `guide item monster npc scene quest ship skill pet`; `Missing` = not in this world |
+| `Codex List <kind> [group]` | `Codex List ...` | `CodexList`: the kind's groups with counts, and the entries of one group (the first when none is named), at most 400 |
+| (any, while the index is built) | `CodexBusy` | the index is built in the background on first use (a few seconds); the client asks again |
+
+A block is `{T, Text, Value, Mark, Rows, Go}`: `T` is `h1 h2 h3 p li kv quote shot code table go rule`. `Text` carries inline markup: `**bold**`, `*italic*`, `\`code\`` and links `[[kind:id|label]]` (only to entries this world shows; others are plain text). `kv` is a label (`Text`) and value (`Value`), `li` has its marker in `Mark` (`""` bullet, `"1."` numbered), `shot` a caption (`Text`) and picture file (`Value`), `table` its `Rows[].Cells[]` (first row = header). A `go` block's `Go` names a destination for autonavigation: `{Name, Id, Scene, X, Z, Spots[]}` - an NPC (`Id` > 0), a point (`Scene`, `X`, `Z`) or creature spawns (`Spots[]` of `{Id, Scene, Name, X, Z, Encounter}`).
+
+The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, empty when none) and `CodexTitle` for the low-level quests that point to a guide (`CodexQuestLinks`).
+
 ### Shop / bank / items / crafting
 
 | Verb | Argument layout | Meaning | Emitted by |
