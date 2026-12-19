@@ -423,7 +423,8 @@ The 0.70 client confirms the same picture:
 * **Names**: namelist 5632-5639, 5653-5662, 5754-5757 and 10004780-10004786.
 * **Notoriety and fleets**: Suspend.ini Other_000010503 says "When Notoriety is greater than 0, you will be attacked by
   Guards NPC or Fleets of Maritime Cities; when Notoriety is 0, you will be attacked by Pirates NPC. Notoriety is gained by
-  PK-ing players, attacking Guard NPCs or City Fleets".
+  PK-ing players, attacking Guard NPCs or City Fleets". Applied (rc9): NPC pirate ships, the Crete pirates included,
+  leave a captain with any notoriety alone (SeaWorld.Acquire, SeaAiRules.PiratesSpareWanted); the navy hunts the wanted.
 * **Night smugglers in quests**: NewTask-13-814 ("they usually appear at night near the Strait of Gibraltar") and
   NewTask-32-846.
 * **Pirates robbing merchants**: switchscene.ini infolib 6 ("Crete pirates rob the merchant ships passing Crete and attack

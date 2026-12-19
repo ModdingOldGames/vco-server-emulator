@@ -435,6 +435,9 @@ public sealed partial class ClientSession
     public void Release(string why)
     {
         Character.PrisonUntil = 0;
+        // a pardon (GM /release) of a knocked-out captain stands him up too: travelling on with Fallen set left him lying in
+        // the corpse pose at the release point (Soldier96 2026-12-18)
+        if (Fallen) StandUp(MaxHp);
         Save();
         SystemMessage(why, SystemMessageKind.System);
         if (Scene == Pvp.PrisonScene && Context.Data.Scenes.Exists(Pvp.ReleaseScene))
