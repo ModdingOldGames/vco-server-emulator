@@ -47,12 +47,14 @@ public sealed partial class ClientSession
 
     private bool RoomForStacks(IEnumerable<string> names, int gear = 0)
     {
-        foreach (var group in names.Distinct().GroupBy(StackView))
+        List<string> distinct = names.Distinct().ToList();
+        // gear takes one Equipment page slot per copy (GearRoom), never the Item page
+        gear += distinct.Count(Unstackable);
+        foreach (var group in distinct.Where(name => !Unstackable(name)).GroupBy(StackView))
         {
             var slots = OwnSlots(group.Key)!;
             int extra = group.Count(name => !slots.Values.Any(stack => stack.Name == name));
             if (extra > FreeSlots(slots)) return false;
-            if (group.Key == ViewId.BagItems) gear += extra;
         }
         return gear <= GearRoom();
     }
@@ -378,18 +380,26 @@ public sealed partial class ClientSession
     private static int FreeSlots(Dictionary<int, ItemStack> slots)
         => Enumerable.Range(1, ViewId.BagSlots).Count(slot => !slots.ContainsKey(slot));
 
-    /// <summary>Single slots open for gear: the equipment tab, then the item tab.</summary>
-    private int GearRoom() => FreeSlots(Bags[ViewId.BagEquip]) + FreeSlots(Items);
+    /// <summary>
+    /// 0.70's words for a bag page without room (client string table OTHER 7, the auto-pickup notice "Your package doesn't
+    /// have enough space. Pick the item up after clearing your package or changing auto pickup settings.", first sentence).
+    /// </summary>
+    public const string PackageFull = "Your package doesn't have enough space.";
 
-    /// <summary>Puts <paramref name="amount"/> copies of a gear article in the bag, one per slot: the equipment tab first, the
-    /// item tab when that is full. All or nothing: false (and nothing placed) when the copies do not all fit.</summary>
+    /// <summary>Single slots open for gear: the bag's Equipment page only. 0.70 keeps each article on its own page (its
+    /// auto-pickup counts the free slots "in its bag tab", docs/autoplay-070.md); a full Equipment page refuses gear rather
+    /// than spilling it onto the Item page (Supremus rc10: crafted clothes landed on the Item page).</summary>
+    private int GearRoom() => FreeSlots(Bags[ViewId.BagEquip]);
+
+    /// <summary>Puts <paramref name="amount"/> copies of a gear article on the Equipment page, one per slot. All or nothing:
+    /// false (and nothing placed) when the copies do not all fit.</summary>
     private bool ReceiveGear(string name, int photo, int amount, string note, ItemStack? quality = null)
     {
         if (amount < 1 || GearRoom() < amount) return false;
         for (int i = 0; i < amount; i++)
         {
-            int view = FreeSlot(Bags[ViewId.BagEquip], ViewId.BagSlots) != 0 ? ViewId.BagEquip : ViewId.BagItems;
-            Dictionary<int, ItemStack> slots = OwnSlots(view)!;
+            const int view = ViewId.BagEquip;
+            Dictionary<int, ItemStack> slots = Bags[view];
             int slot = FreeSlot(slots, ViewId.BagSlots);
             slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = 1 }, quality);
             Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);

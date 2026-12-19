@@ -664,10 +664,13 @@ public sealed partial class ClientSession
     {
         IReadOnlyList<QuestItem> rewards = QuestRewards.Granted(quest, RewardChooser());
         if ((quest.MoveRequired > 0 || quest.Id == 127) && !RoomForAllianceItems(rewards)) return;
-        int telescopeSlots = rewards.Where(item => ItemCatalog.Text(item.Name, "GoodsType") == "Telescope").Sum(item => Math.Max(1, item.Amount));
-        if (telescopeSlots > 0 && GearRoom() < telescopeSlots)
+        // gear rewards need their Equipment page slots before the task is handed in (they never spill onto the Item page)
+        int gearSlots = rewards.Where(item => Unstackable(item.Name)).Sum(item => Math.Max(1, item.Amount));
+        if (gearSlots > 0 && GearRoom() < gearSlots)
         {
-            SystemMessage("Free a bag slot for your telescope before turning in this task.", SystemMessageKind.Prompt);
+            bool telescope = rewards.Any(item => ItemCatalog.Text(item.Name, "GoodsType") == "Telescope");
+            SystemMessage(telescope ? "Free a bag slot for your telescope before turning in this task."
+                : $"{PackageFull} Free a slot on your Equipment page before turning in this task.", SystemMessageKind.Prompt);
             return;
         }
         if (quest.Kind is QuestKind.Bring or QuestKind.Discovery or QuestKind.Kill && quest.Requires.Count > 0)

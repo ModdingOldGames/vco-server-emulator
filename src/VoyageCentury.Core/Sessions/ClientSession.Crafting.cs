@@ -271,13 +271,14 @@ public sealed partial class ClientSession
             SystemMessage($"There are not enough resources to compose [{ItemLabel(recipe.Name)}]: need [{ItemLabel(missing.Name)}] {missing.Amount}, but there is a lack of {lack}.");
             return false;
         }
-        // Only slots freed in the output tab can make room for this product.
-        int target = StackView(recipe.Name);
+        // The product goes to its own page (gear: the Equipment page, never the Item page); only slots freed on that page
+        // by the materials used up can make room for it. Checked before anything is consumed (and again when the work ends).
+        int target = Unstackable(recipe.Name) ? ViewId.BagEquip : StackView(recipe.Name);
         int freed = plan.Count(part => StackView(part.Item) == target && BagCount(part.Item) == part.Amount
             && OwnSlots(target)!.Values.Any(stack => stack.Name == part.Item));
         bool room = Unstackable(recipe.Name) ? GearRoom() + freed >= Math.Max(1, recipe.Amount)
             : HasRoomFor(recipe.Name) || freed > 0;
-        if (!room) SystemMessage("Your bag is full.");
+        if (!room) SystemMessage(PackageFull, SystemMessageKind.Prompt);
         return room;
     }
 
