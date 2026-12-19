@@ -10,7 +10,8 @@ namespace OpenVCO.Bots.Behaviours
     /// At sea, runs from NPC ships the bot cannot take: a ship far above its Sea Battle level close by, or any hostile ship
     /// when its own hull is low (encounter pirates, instance fleets that turned on it). Sails straight away from the threat
     /// until it is well clear; repairs are then the Pirate/Repair behaviours' business. Encounter ships give up once the
-    /// quarry is far enough (server EscapeDistance).
+    /// quarry is far enough (server EscapeDistance). A bot with mines in its mine cell drops them across the chaser's path
+    /// (BotCombatSkills.LayMine).
     /// </summary>
     public sealed class SeaEvadeBehaviour : Behaviour
     {
@@ -67,8 +68,8 @@ namespace OpenVCO.Bots.Behaviours
                 c.Nav.GoTo(x + dx / length * 80f, z + dz / length * 80f, 4f);
             }
             c.Nav.Update();
-            // Full Speed (sails below 60 %) and Combat repairing (hull below half) on the way out
-            BotCombatSkills.Sea(c, new SeaPicture { Retreating = true });
+            // Full Speed (sails below 60 %) and Combat repairing (hull below half) on the way out; a mine into the chaser's path
+            BotCombatSkills.Sea(c, new SeaPicture { Retreating = true, Pursuer = threat });
             return BehaviourResult.Running;
         }
 

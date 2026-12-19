@@ -107,6 +107,10 @@ namespace OpenVCO.Bots.Behaviours
         public bool Aimed { get; set; }
         /// <summary>Pick the cannonball for the target (off for a player's own autopilot, whose ammunition is the player's choice).</summary>
         public bool Ammunition { get; set; } = true;
+        /// <summary>The ship the bot is running from (SeaEvadeBehaviour): a mine goes into its path.</summary>
+        public Entity? Pursuer { get; set; }
+        /// <summary>Lay mines from the mine cell (off for a player's own autopilot).</summary>
+        public bool Mines { get; set; } = true;
     }
 
     /// <summary>
@@ -191,6 +195,14 @@ namespace OpenVCO.Bots.Behaviours
             internal double NextAny;
             internal double NextPotion;
             internal double NextAmmo;
+            internal double NextMine;
+            /// <summary>The server refused the bot's mines for its ship (not a merchant ship of the mine's level): no more tries.</summary>
+            internal double NoMinesUntil;
+            internal int MineTarget;
+            internal (float X, float Z) MineTargetSeen;
+            internal double MineTargetSeenAt;
+            /// <summary>Mines laid (tests and the status line).</summary>
+            public int MinesLaid { get; internal set; }
             /// <summary>When grappling hooks last flew between the bot's ship and another (its own boarding or one against it):
             /// the boarding fight in which Urgent Repair works.</summary>
             internal double BoardedAt = double.MinValue;
@@ -623,6 +635,7 @@ namespace OpenVCO.Bots.Behaviours
             if (!c.See.AtSea) return false;
             State s = Of(c);
             if (p.Ammunition) ChooseAmmunition(c, s, p);
+            if (p.Mines) LayMine(c, s, p);
             if (c.Time < s.NextAny) return false;
             double own = c.See.ShipHullRatio;
             Entity? t = p.Target;
@@ -680,5 +693,82 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>The ship's ammunition view (SeaPackets.AmmunitionView).</summary>
         public const int AmmunitionView = 9;
+
+        /// <summary>The ship window (view 10) and its mine cell (server ClientSession.MineSlot).</summary>
+        public const int ShipEquipmentView = 10, MineCell = 9;
+
+        /// <summary>How far from the ship the bot places a mine: well inside the server's default reach of 100 (seanpcs.json
+        /// Rules.MineReach) so a smaller configured reach still mostly takes it.</summary>
+        public const float MineThrow = 45f;
+
+        /// <summary>The mine series of a mine key (IDName00004807-4856: Time, Mechanical, Sticky, Half-submerge, Cross Wave, ten
+        /// levels each) [server SeaWeapons].</summary>
+        public static string MineSeries(string key)
+        {
+            if (key.Length < 7 || !int.TryParse(key.Substring(6), NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) || n < 4807 || n > 4856) return "";
+            return ((n - 4807) / 10) switch { 0 => "Time", 1 => "Mechanical", 2 => "Sticky", 3 => "Half-submerge", _ => "Cross Wave" };
+        }
+
+        /// <summary>
+        /// Mines from the mine cell (server "csPutDownBomb x z", the aimed placement): a contact mine (Mechanical, Half-submerge)
+        /// across the path of a ship chasing the bot or closing on it; a sticky mine close to the pursuer or target (it fastens
+        /// to the nearest hostile ship and goes off 10 s later); a timed mine (Time, Cross Wave: 20 s fuse) only under a target
+        /// that has held still for five seconds. One every eight seconds (the server's lay interval is 5 s); a ship the server
+        /// refuses mines to (not a merchant ship of the mine's level) stops trying for ten minutes.
+        /// </summary>
+        private static void LayMine(BotContext c, State s, SeaPicture p)
+        {
+            if (c.Time < s.NextMine || c.Time < s.NoMinesUntil) return;
+            ItemSlot? cell = c.See.Items(ShipEquipmentView).FirstOrDefault(slot => slot.Index == MineCell && slot.Amount > 0);
+            if (cell == null) return;
+            if (c.See.RecentSystemText.Count > 0)
+            {
+                string last = c.See.RecentSystemText[c.See.RecentSystemText.Count - 1];
+                if (last.Contains("merchant ship") || last.Contains("merchant-ship") || last.Contains("offshore waters"))
+                {
+                    s.NoMinesUntil = c.Time + 600;
+                    return;
+                }
+            }
+            string series = MineSeries(cell.Name);
+            bool contact = series == "Mechanical" || series == "Half-submerge", sticky = series == "Sticky";
+            Entity? foe = p.Pursuer ?? p.Target;
+            if (foe == null || foe.Int("Dead") != 0) return;
+            (float x, float z) = c.See.Position;
+            (float fx, float fz) = foe.PositionAt(GameClient.Now);
+            float dx = fx - x, dz = fz - z, d = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (d < 1f) return;
+            float at;
+            if (sticky)
+            {
+                if (d > MineThrow + 10f) return;
+                at = Math.Min(d, MineThrow);
+            }
+            else if (contact)
+            {
+                // across its path: half way when it is close, never further than the throw
+                if (d > 120f || p.Pursuer == null && d > 70f) return;
+                at = Math.Min(MineThrow, d * 0.5f);
+            }
+            else
+            {
+                if (p.Pursuer != null || d > MineThrow) return;
+                // a timed mine only under a ship that is not going anywhere
+                if (s.MineTarget != foe.Id || Math.Abs(s.MineTargetSeen.X - fx) + Math.Abs(s.MineTargetSeen.Z - fz) > 3f)
+                {
+                    s.MineTarget = foe.Id;
+                    s.MineTargetSeen = (fx, fz);
+                    s.MineTargetSeenAt = c.Time;
+                    return;
+                }
+                if (c.Time - s.MineTargetSeenAt < 5) return;
+                at = d;
+            }
+            float mx = x + dx / d * at, mz = z + dz / d * at;
+            c.Client.Command("csPutDownBomb " + mx.ToString("0.##", CultureInfo.InvariantCulture) + " " + mz.ToString("0.##", CultureInfo.InvariantCulture));
+            s.NextMine = c.Time + 8;
+            s.MinesLaid++;
+            c.Log($"mine ({series}) {at:0} towards {foe.Name}");
+        }
     }
 }

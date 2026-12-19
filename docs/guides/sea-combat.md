@@ -215,9 +215,16 @@ Captains of merchant ships can lay mines in offshore waters. There are five kind
 Half-submerge and Cross Wave mines, each at levels 1-10.
 
 - A mine of level N needs a merchant ship of level N or higher. The starter ship may lay level-1 mines.
-- Mines are dropped 6 units astern.
-- A mine arms after 2 s.
-- You can lay one mine every 5 s.
+- Fit mines in port into the mine cell of the ship window, or keep them in the bag.
+- At sea, right-click the mine cell (or use a mine from the bag). The cursor becomes the mine and a green disc shows
+  where it will go. The disc only appears within 100 units of your ship. Left-click to lay the mine there; right-click
+  to cancel.
+- Each mine laid uses one charge. A mine arms after 2 s, and you can lay one mine every 5 s.
+- Time and Cross Wave mines go off when their fuse runs out (Time: 20 s). Mechanical and Half-submerge mines wait up to
+  180 s and go off when an enemy ship comes within half their blast radius. The blast then hits every ship within the
+  full radius. A Half-submerge mine is hidden from other captains until they come close. A Sticky mine fastens to the
+  nearest enemy ship.
+- Mines cannot be laid where land lies between your ship and the spot.
 
 Mines are sold on the shipyard's item tab.
 

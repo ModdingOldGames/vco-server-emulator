@@ -59,7 +59,14 @@ public sealed class SeaMine
     public int Copy { get; init; }
     public float X { get; set; }
     public float Z { get; set; }
+    /// <summary>Blast radius: every hostile ship this close takes the damage when it goes off.</summary>
     public float Radius { get; init; }
+    /// <summary>A contact mine goes off when a hostile ship comes this close (0 for timed mines).</summary>
+    public float TriggerRadius { get; init; }
+    /// <summary>A concealed (Half-submerge) mine shows to other ships only this close; 0 = to every ship.</summary>
+    public float ShowRange { get; init; }
+    /// <summary>Captains told about a concealed mine (MineLaid) so far.</summary>
+    public HashSet<ClientSession> Shown { get; } = [];
     public int Damage { get; init; }
     public MineDefinition Kind { get; init; } = new();
     public long ArmAt { get; init; }
@@ -108,6 +115,8 @@ public sealed partial class SeaWorld
             X = x,
             Z = z,
             Radius = radius,
+            TriggerRadius = kind.Contact ? (kind.TriggerRadius > 0 ? kind.TriggerRadius : radius * SeaWeapons.TriggerPercent / 100f) : 0f,
+            ShowRange = owner != null ? kind.ShowRange : 0f,
             Damage = damage,
             Kind = kind,
             ArmAt = now + SeaWeapons.ArmSeconds * 1000L,
@@ -118,15 +127,38 @@ public sealed partial class SeaWorld
         };
         if (kind.Sticky)
         {
-            // A sticky mine fastens to the nearest hostile ship within twice its radius and goes with her.
-            (SeaNpcState? ship, ClientSession? player, float _) = MineTargets(mine).OrderBy(t => t.Distance).FirstOrDefault(t => t.Distance <= radius * 2f);
+            // A sticky mine fastens to the nearest hostile ship within its adherence limit and goes with her.
+            float adhere = kind.AdhereRange > 0 ? kind.AdhereRange : radius * SeaWeapons.AdherePercent / 100f;
+            (SeaNpcState? ship, ClientSession? player, float _) = MineTargets(mine).OrderBy(t => t.Distance).FirstOrDefault(t => t.Distance <= adhere);
             mine.StuckTo = ship;
             mine.StuckToPlayer = player;
         }
         _mines.Add(mine);
         EnsureTicking();
-        Tell(scene, copy, 0, "MineLaid", mine.Id, x, z, radius, kind.Contact ? 0 : kind.FuseSeconds, kind.Series, npcOwner != null ? 1 : 0);
+        if (mine.ShowRange <= 0) Tell(scene, copy, 0, "MineLaid", MineLaidArgs(mine));
+        else ShowConcealed(mine);
         return mine;
+    }
+
+    /// <summary>SeaEvent MineLaid &lt;id&gt; &lt;x&gt; &lt;z&gt; &lt;radius&gt; &lt;fuse&gt; &lt;series&gt; &lt;byNpc&gt; [&lt;trigger&gt;]: the client rings the trigger radius of a
+    /// contact mine, the blast radius of a timed one.</summary>
+    private static object[] MineLaidArgs(SeaMine mine)
+        => [mine.Id, mine.X, mine.Z, mine.TriggerRadius > 0 ? mine.TriggerRadius : mine.Radius, mine.Kind.Contact ? 0 : mine.Kind.FuseSeconds,
+            mine.Kind.Series, mine.NpcOwner != null ? 1 : 0, mine.Radius];
+
+    /// <summary>A concealed mine shows to its layer (and his team) at once, to any other captain once he comes within its
+    /// discovery radius.</summary>
+    private void ShowConcealed(SeaMine mine)
+    {
+        foreach (ClientSession sailor in Sailors(mine.Scene, mine.Copy))
+        {
+            if (mine.Shown.Contains(sailor) || sailor.Mover == null) continue;
+            bool own = sailor == mine.Owner || (mine.Owner?.Team != null && sailor.Team == mine.Owner.Team);
+            (float px, float pz) = sailor.Mover.Now();
+            if (!own && Distance(mine.X, mine.Z, px, pz) > mine.ShowRange) continue;
+            mine.Shown.Add(sailor);
+            sailor.SeaEvent(0, "MineLaid", MineLaidArgs(mine));
+        }
     }
 
     /// <summary>Hostile ships within reach of a mine: a player's mine hits NPC ships and players he may attack; a raider's hits players.</summary>
@@ -176,6 +208,7 @@ public sealed partial class SeaWorld
                 Tell(mine.Scene, mine.Copy, 0, "MineGone", mine.Id);
                 continue;
             }
+            if (mine.ShowRange > 0) ShowConcealed(mine);
             if (now < mine.ArmAt) continue;
             if (mine.ExplodeAt > 0)
             {
@@ -190,7 +223,7 @@ public sealed partial class SeaWorld
                 Explode(mine);
                 continue;
             }
-            if (MineTargets(mine).Any(t => t.Distance <= mine.Radius)) Explode(mine);
+            if (MineTargets(mine).Any(t => t.Distance <= mine.TriggerRadius)) Explode(mine);
         }
     }
 

@@ -316,4 +316,55 @@ public sealed class BotCombatSkillsTests
         Assert.True(armourPiercing, "armour piercing was never loaded");
         Assert.Equal(0, state.SpRefusals);
     }
+
+    /// <summary>A bot running from a pirate with Mechanical (contact) mines in its mine cell drops one across the chaser's
+    /// path through the aimed placement ("csPutDownBomb x z"): within its throw, between the two ships, one charge spent.</summary>
+    [Client070InstallFact]
+    public async Task A_bot_ship_drops_a_contact_mine_across_a_pursuers_path()
+    {
+        const string Mechanical = "IDName00004817";
+        (GameClient client, _, _) = await JoinAsync("itskmine");
+        using GameClient owned = client;
+        lock (World.Sync)
+        {
+            // in port: three mines from the bag into the mine cell (a right-click, ClientSession.FitShipMine)
+            ClientSession s = Session("itskmine");
+            Assert.True(s.GiveItem(Mechanical, 3));
+            Assert.True(s.FitShipArm(ViewId.BagItems, s.Items.First(p => p.Value.Name == Mechanical).Key));
+            Assert.Equal(3, s.Character.ShipMine?.Amount);
+        }
+        await GoAsync(client, 1024003, ship: true);
+        SeaWorld sea = SeaWorld.Of(_fixture.Server!.Context);
+        SeaNpcDefinition pirate = sea.Data.Ships.First(s => s.Scene == 1024003);
+        (float X, float Z) Pirate()
+        {
+            lock (World.Sync) return sea.Find(pirate.Id, pirate.Scene)!.Position;
+        }
+        (float px, float pz) = Pirate();
+        await TeleportAsync(client, px + 60f, pz);
+        using PlayerAutopilot pilot = Pilot(client);
+        BotContext c = pilot.Context;
+        Assert.True(await client.PumpUntilAsync(() => c.See.Items(BotCombatSkills.ShipEquipmentView).Any(i => i.Index == BotCombatSkills.MineCell && i.Name == Mechanical), Wait),
+            "the mine cell never reached the client");
+        BotCombatSkills.State state = BotCombatSkills.Of(c);
+        SeaMine? Laid()
+        {
+            lock (World.Sync) return sea.MinesIn(1024003).FirstOrDefault(m => m.Owner == Session("itskmine"));
+        }
+        bool done = await DriveAsync([(client, pilot)], () =>
+        {
+            Entity? chaser = c.World.Find(pirate.Id);
+            if (chaser != null) BotCombatSkills.Sea(c, new SeaPicture { Retreating = true, Pursuer = chaser });
+        }, () => Laid() != null, TimeSpan.FromSeconds(20));
+        Assert.True(done, $"no mine laid ({state.MinesLaid} asked)");
+        SeaMine mine = Laid()!;
+        (float sx, float sz) = c.See.Position;
+        (px, pz) = Pirate();
+        float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
+        Say($"mine at ({mine.X:F1}, {mine.Z:F1}), ship ({sx:F1}, {sz:F1}), pirate ({px:F1}, {pz:F1})");
+        Assert.True(Distance(mine.X, mine.Z, sx, sz) <= BotCombatSkills.MineThrow + 5f, "the mine went beyond the bot's throw");
+        Assert.True(Distance(mine.X, mine.Z, px, pz) < Distance(sx, sz, px, pz), "the mine is not between the bot and its chaser");
+        lock (World.Sync) Assert.Equal(2, Session("itskmine").Character.ShipMine!.Amount);
+        lock (World.Sync) sea.Explode(mine);
+    }
 }

@@ -281,7 +281,7 @@ namespace OpenVCO.Bots.Autopilot
                 _lastShotAt = c.Time - 5;
             }
             // Combat repairing below half hull (the shared stunt logic; ramming and boarding stay the captain's strategy above)
-            if (hull < 50) BotCombatSkills.Sea(c, new SeaPicture { Target = t, Range = range, Ammunition = false });
+            if (hull < 50) BotCombatSkills.Sea(c, new SeaPicture { Target = t, Range = range, Ammunition = false, Mines = false });
             Status = $"Fighting {t.Name} ({their} % hull) - own hull {hull} %";
             return BehaviourResult.Running;
         }

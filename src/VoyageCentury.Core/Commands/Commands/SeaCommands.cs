@@ -5,11 +5,13 @@ namespace VoyageCentury.Core.Commands.Commands;
 
 /// <summary>
 /// NPC sea combat (docs/sea-combat.md). The beta has no command for these: PirateAnswer 1|0 is the yes/no of the pirates'
-/// bribe ShowQBox; SeaInstances lists the sea instances (where, level, boss afloat or sunk).
+/// bribe ShowQBox; SeaInstances lists the sea instances (where, level, boss afloat or sunk). SetupTorpedo (the ship window's
+/// mine command, 0.70 wn_3dwnd / UILogic_Main) asks to lay a mine: the server answers "scShowBombArea reach" and the client
+/// aims; "csPutDownBomb x z" lays it there (BBO 203 names, ClientSession.BeginMineAim / PutDownMine).
 /// </summary>
 public sealed class SeaCommands : ITextCommand
 {
-    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity"];
+    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity", "SetupTorpedo", "csPutDownBomb"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -21,6 +23,14 @@ public sealed class SeaCommands : ITextCommand
                 return true;
             case "Amity":
                 session.ReportNationAmity();
+                return true;
+            case "SetupTorpedo":
+                session.BeginMineAim();
+                return true;
+            case "csPutDownBomb" when words.Length >= 3
+                && float.TryParse(words[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x)
+                && float.TryParse(words[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z):
+                session.PutDownMine(x, z);
                 return true;
             case "SeaInstances":
                 if (sea.Instances.Count == 0)

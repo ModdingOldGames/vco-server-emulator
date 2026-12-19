@@ -466,6 +466,8 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `RebuildStatuary` | `<n>` | Fit figurehead | impl (stub msg) | handled (stub msg) |
 | `ShipDye` | `<key...>` | Dye hull | impl | handled |
 | `SailDye` | `<key...>` | Dye sails | impl | handled |
+| `SetupTorpedo` | — | Aim the mine cell's mine (0.70 word): answers `scShowBombArea <reach>` or a refusal | impl | — |
+| `csPutDownBomb` | `<x> <z>` (invariant floats) | Lay the aimed mine at that point (BBO 203 word; reach strict, offshore, no land between) | impl | — |
 
 ### Guild (Cons*)
 
@@ -641,6 +643,7 @@ Paths: C# files are under `vco-server-emulator/src/VoyageCentury.Core/` (`Sessio
 |---|---|---|---|
 | `3DA` | `3DA\n` then lines: `info <text>`, `colo <rrggbb>`, optional `weff <effect>` (`wound`, `cannon`), `x/y/z <f2>`; cannon adds `type <1-7>`, `ammonum <balls>`, `chance <0-1 f3>`; object = target | Floating text (damage, Miss, +heal) and hit effect / cannon volley impact | C#: `ChatPackets.FloatingText` ← `ClientSession.Combat.cs`, `ClientSession.Inventory.cs`; `SeaPackets.Volley` ← `ClientSession.SeaCombat.cs`. C++: `protocol/packets.cpp` ← `game/land_combat.cpp`; `protocol/sea_packets.cpp` ← `game/naval_combat.cpp`, `game/sea_damage.cpp` |
 | `3Dfd` | `3Dfd <side> <shellType> <balls> <x f2> 0.00 <z f2> <scatter> <ballSpeed> <seed>`; object = firing ship, second = target | Broadside fire animation | C#: `SeaPackets.Broadside` ← `ClientSession.SeaCombat.cs`. C++: `protocol/sea_packets.cpp` ← `game/naval_combat.cpp` |
+| `scShowBombArea` | `scShowBombArea <reach f>` | Mine aiming mode (BBO 203 verb): mine cursor + green placement disc within reach; the click sends `csPutDownBomb x z` | C#: `ClientSession.BeginMineAim` ← `SetupTorpedo`, mine cell right-click, bag mine. Unity: World/Sea/MineAim.cs |
 | `CannonReload` | `CannonReload L\|R <ms>` | Broadside reload timer | C#: `SeaPackets.CannonReload` ← `ClientSession.SeaCombat.cs`. C++: `game/naval_combat.cpp` |
 | `UniqueSkillReload` | `UniqueSkillReload <key> <ms>` | Special-skill cooldown | C#: `ClientSession.Skills.cs`. C++: `game/unique_skills.cpp` |
 | `ToolCooling` | `ToolCooling <coolingKind> <ms>` | Item cooldown | C#: `ClientSession.Rules.cs`. C++: `game/inventory.cpp` |
@@ -676,7 +679,7 @@ the beta is assumed to drop script verbs it does not know (not verified by RE). 
 | `Crew` | `<healthy> <wounded> <max>` | 0 | wounded sailors recovered |
 | `Protect` | `<secondsLeft>` | 0 | Protecting Flag hoisted (or 0: lowered) |
 | `Arc` | `<fireAngle> <range> <slack>` | 0 | entering a sea scene, guns re-cast: whole arc (degrees, centred on the beam), range, server slack |
-| `MineLaid` | `<mineId> <x> <z> <radius> <fuseSeconds 0=contact> <tok series> <byNpc 0\|1>` | 0 | a mine is laid (docs/sea-combat.md 6d) |
+| `MineLaid` | `<mineId> <x> <z> <ring radius: trigger (contact) or blast> <fuseSeconds 0=contact> <tok series> <byNpc 0\|1> <blastRadius>` | 0 | a mine is laid or (half-submerge) comes into view (docs/sea-combat.md 6d) |
 | `MineBlast` | `<mineId> <x> <z> <radius>` | 0 | a mine goes off |
 | `MineGone` | `<mineId>` | 0 | a contact mine sank unused |
 | `Accident` | `<tok buff> <stacks> <seconds>` | ship (self = own ship) | special ammunition accident: BF2051 Chaos, BF2052 Ignite, BF2053 Leak, BF2054 Damage Square Sail, BF2055 Damage Rudder, BF2056 Smoke; also `Fire` / `SmokeCloud` from throwers |

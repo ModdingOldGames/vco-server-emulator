@@ -230,6 +230,11 @@ public sealed class ShipRules
     /// <summary>Degrees added to half a cannon's FireAngle when the server checks a player's broadside: the client's turning
     /// ship and the server's dead reckoning disagree by a few degrees while the ship turns [server].</summary>
     public float FireArcSlackDegrees { get; set; } = 3f;
+    /// <summary>How far from the ship a mine may be placed (scene units). The client's aiming disc shows only while the point
+    /// under the cursor is closer than this ((shipX - x)² + (shipZ - z)² &lt; reach², BBO 203 DPutSeaBomb, which takes the reach
+    /// from the server's "scShowBombArea reach" script); the server refuses a point at or beyond it. The value is [server]:
+    /// the 0.70 client has no aimed placement and no source gives BBO's reach (docs/research/bbo-sea-combat-rea.md).</summary>
+    public float MineReach { get; set; } = 100f;
     /// <summary>Wounded sailors recover every this many seconds (a game half-hour at Clock.HourSeconds 60) [server].</summary>
     public int CrewRecoverySeconds { get; set; } = 30;
     /// <summary>Share of the wounded (at least one sailor) that recovers per period at sea, out of combat [server].</summary>

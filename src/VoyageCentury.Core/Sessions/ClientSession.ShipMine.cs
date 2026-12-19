@@ -10,8 +10,8 @@ namespace VoyageCentury.Core.Sessions;
 /// The Ship Property window's mine cell (0.70 interface ini SHIP_ARMPOS_TORPEDO, draw Other_00000277_Other_00000458; the IGG
 /// Ship Attribute page names the assistant cells "grappling iron, mine, kit"). Soldier96 2026-12-18 ART-03: the cell stayed
 /// empty because nothing was ever fitted there. Mines bought at the shipyard are loaded into it (the whole stack of one kind);
-/// a right-click on it lays one at sea (as using a mine from the bag) and takes the stack off onto the ship's Equip page in
-/// port. The cell's own 0.70 art is an empty slot: the icon is the loaded mine's. [server: which 0.70 action filled the
+/// a right-click on it at sea is SetupTorpedo (the aiming disc, ClientSession.BeginMineAim; as using a mine from the bag)
+/// and takes the stack off onto the ship's Equip page in port. The cell's own 0.70 art is an empty slot: the icon is the loaded mine's. [server: which 0.70 action filled the
 /// cell is not recorded]
 /// </summary>
 public sealed partial class ClientSession
@@ -44,11 +44,11 @@ public sealed partial class ClientSession
         return true;
     }
 
-    /// <summary>Right-click on the mine cell: lay one at sea, take the stack off onto the Equip page in port.</summary>
+    /// <summary>Right-click on the mine cell: aim one at sea (SetupTorpedo), take the stack off onto the Equip page in port.</summary>
     private bool UseShipMineCell()
     {
         if (Character.ShipMine is not { } mines) return true;
-        if (AtSea) return TryLayMine(0, mines, fromMineCell: true);
+        if (AtSea) return BeginMineAim(mines.Name, fromCell: true);
         if (HoldRefusal(mines.Name, mines.Amount, always: true) is { } full)
         {
             SystemMessage(full, SystemMessageKind.Prompt);

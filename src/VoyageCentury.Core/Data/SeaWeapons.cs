@@ -12,8 +12,16 @@ public sealed class MineDefinition
     public float Radius { get; init; }
     /// <summary>Seconds until a timed mine goes off (0 = a contact mine).</summary>
     public int FuseSeconds { get; init; }
-    /// <summary>A contact mine goes off when a hostile ship comes within its radius (after arming).</summary>
+    /// <summary>A contact mine goes off when a hostile ship comes within its trigger radius (after arming).</summary>
     public bool Contact { get; init; }
+    /// <summary>0.70 suspend_goods.ini "Triggered explosion Radius" (${TriggerRange}): how close a hostile ship sets a contact
+    /// mine off; the blast then hits everything within <see cref="Radius"/> (BBO 203 keeps the two separate, MINES.md).</summary>
+    public float TriggerRadius { get; init; }
+    /// <summary>0.70 "Adherence Limit" (${AdhereRange}): a sticky mine fastens to a hostile ship this close to where it is laid.</summary>
+    public float AdhereRange { get; init; }
+    /// <summary>0.70 "Discovery Radius" (${ShowRange}): a concealed (Half-submerge) mine shows to other ships only this close;
+    /// 0 = every ship sees it.</summary>
+    public float ShowRange { get; init; }
     /// <summary>A sticky mine fastens to the nearest hostile ship within reach and goes with it.</summary>
     public bool Sticky { get; init; }
     public int Price { get; init; }
@@ -66,6 +74,14 @@ public static class SeaWeapons
     public const int ArmSeconds = 2;
     /// <summary>Seconds between two mines laid by one ship; Rapidly Lay Mines takes 1 s a level off [server].</summary>
     public const int LayIntervalSeconds = 5;
+    /// <summary>A contact mine's trigger radius as a share (percent) of its blast radius [server: no source gives
+    /// TriggerRange values; BBO 203 has the field apart from BlastRadius].</summary>
+    public const int TriggerPercent = 50;
+    /// <summary>A sticky mine's adherence limit as a share (percent) of its blast radius [server].</summary>
+    public const int AdherePercent = 200;
+    /// <summary>A Half-submerge mine's discovery radius as a share (percent) of its blast radius: other ships see it only
+    /// inside the blast, just before they reach the trigger [server].</summary>
+    public const int ShowPercent = 100;
 
     private static readonly string[] MineSeries = ["Time", "Mechanical", "Sticky", "Half-submerge", "Cross Wave"];
     // WikiHouse ShipItem/Mine (IGG English, 2007-01-18) [research high]: per level, the same for every series.
@@ -130,16 +146,20 @@ public static class SeaWeapons
             {
                 int level = i + 1;
                 bool contact = series is "Mechanical" or "Half-submerge";
+                float radius = MineBlast[i] / 4f * (series == "Cross Wave" ? 1.25f : 1f);
                 mines[keys[i]] = new MineDefinition
                 {
                     Key = keys[i],
                     Series = series,
                     Level = level,
                     Damage = MineDamage[i],
-                    Radius = MineBlast[i] / 4f * (series == "Cross Wave" ? 1.25f : 1f),
+                    Radius = radius,
                     FuseSeconds = contact ? 0 : series == "Sticky" ? 10 : 20,
                     Contact = contact,
                     Sticky = series == "Sticky",
+                    TriggerRadius = contact ? radius * TriggerPercent / 100f : 0f,
+                    AdhereRange = series == "Sticky" ? radius * AdherePercent / 100f : 0f,
+                    ShowRange = series == "Half-submerge" ? radius * ShowPercent / 100f : 0f,
                     Price = MinePrice[i],
                 };
             }
@@ -184,12 +204,21 @@ public static class SeaWeapons
     {
         var props = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
         foreach (MineDefinition mine in Mines.Values)
+        {
             props[mine.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
             {
                 ["Photo"] = (long)MineIcon(mine.Key), ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = MineGoodsType, ["Weight"] = 10L,
                 ["Level"] = (long)mine.Level, ["NeedShipLevel"] = (long)mine.Level,
                 ["MineDamage"] = (long)mine.Damage, ["MineRadius"] = (long)Math.Round(mine.Radius),
+                // the 0.70 tooltip rows (suspend_goods.ini [common]: Detonation Time, Explosion Radius, Explosion Damages,
+                // Adherence Limit, Discovery Radius, Triggered explosion Radius) [client]; a row only for what the series has
+                ["BlastRadius"] = (long)Math.Round(mine.Radius), ["BlastHarm"] = (long)mine.Damage,
             };
+            if (mine.FuseSeconds > 0) props[mine.Key]["DetonateTime"] = (long)mine.FuseSeconds;
+            if (mine.TriggerRadius > 0) props[mine.Key]["TriggerRange"] = (long)Math.Round(mine.TriggerRadius);
+            if (mine.AdhereRange > 0) props[mine.Key]["AdhereRange"] = (long)Math.Round(mine.AdhereRange);
+            if (mine.ShowRange > 0) props[mine.Key]["ShowRange"] = (long)Math.Round(mine.ShowRange);
+        }
         foreach (ThrowerDefinition thrower in Throwers.Values)
             props[thrower.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
             {

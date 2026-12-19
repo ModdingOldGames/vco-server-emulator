@@ -272,11 +272,14 @@ public sealed class RouteMechanicsTests
                 Assert.Equal(contact.Radius * 1.5f, s.MineRadius(contact), 3);
                 Assert.True(s.GiveItem(contact.Key, 2));
                 int slot = s.Items.First(p => p.Value.Name == contact.Key).Key;
+                // using it at sea starts the aiming (scShowBombArea); the point comes with csPutDownBomb
                 Assert.True(s.UseItem(slot));
+                Assert.Equal(contact.Key, s.MineAimKey);
+                (float sx, float sz) = s.Mover!.Now();
+                Assert.Null(s.PutDownMine(sx - 20f, sz));
                 Assert.Single(Sea.MinesIn(s.Scene), m => m.Owner == s);
                 // The next one waits for the interval.
-                slot = s.Items.First(p => p.Value.Name == contact.Key).Key;
-                Assert.True(s.UseItem(slot));
+                Assert.NotNull(s.PutDownMine(sx - 20f, sz - 5f));
                 Assert.Single(Sea.MinesIn(s.Scene), m => m.Owner == s);
                 // Move the pirate onto the mine: it goes off once armed.
                 SeaMine mine = Sea.MinesIn(s.Scene).Single(m => m.Owner == s);

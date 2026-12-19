@@ -637,12 +637,22 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
 * **Potshot** (work stunt LS, 20 s): every broadside also hits up to 7 more ships in cannon range for 30-70 % (its level
   line). "The ship must not move during use": refused while under way and ended by a course change, unless **Aim**.
 * **Mines** (Data/SeaWeapons.cs): the five namelist series x 10 levels (IDName00004807-4856) - Time (timed, 20 s),
-  Mechanical and Half-submerge (contact: go off when a hostile ship comes within the radius, float 180 s [server]), Sticky
+  Mechanical and Half-submerge (contact: go off when a hostile ship comes within the trigger radius, half the blast
+  radius [server: BBO 203 shows a separate TriggerRange, 0.70 gives none], float 180 s [server]; a Half-submerge mine is
+  shown only to its layer and his team, and to other players within its blast radius [server]), Sticky
   (fastens to the nearest hostile ship within twice its radius, 10 s), Cross Wave (timed, radius x 1.25 [server]). Damage
   41..1286, radius 92..168 read as 23..42 scene units [server: 1/4], price 420/720/990/1260/1500/1830/2130/2430/2880/3300
   (WikiHouse; the BBO-Wiki live yards quote the same), weight 10, Sea Battle level
-  = mine level. Sold on the shipyard item tab (view 17), the yard's two top tiers. Used from the bag in offshore waters:
-  laid 6 units astern, armed after 2 s, one every 5 s [server] (Rapidly Lay Mines -1/2/3 s); Enhanced Water Mines +50 /
+  = mine level. Sold on the shipyard item tab (view 17), the yard's two top tiers. Fitted in port into the ship window's
+  mine cell (view 10 cell 9, the 0.70 S/Torpedo cell) or used from the bag, in offshore waters only. **Aimed placement**
+  (BBO 203 RE, docs/research/bbo-sea-combat-rea.md; 0.70 has the `SetupTorpedo` word): a right-click on the mine cell, a
+  mine used from the bag or `SetupTorpedo` answers `scShowBombArea <reach>`; the client shows the mine cursor and a green
+  disc (radius 8 x ShipSize) under the cursor while (dx² + dz²) < reach², and a left-click sends `csPutDownBomb <x> <z>`;
+  a right-click cancels. The server checks again: reach `Rules.MineReach` (100 units [server]) with the boundary itself
+  refused, the point offshore with no land between, the lay interval; then one charge goes and the mine lies at X/Z.
+  `csPutDownBomb` without a prior aim lays from the mine cell. Armed after 2 s, one every 5 s [server] (Rapidly Lay
+  Mines -1/2/3 s). Damage x (100 + TorpedoAT)/100 and taken x (100 - Waterproof Cabin - TorpedoDF)/100: the TorpedoAT/DF
+  buff values (BBO) are 0 in 0.70, so only the hooks exist. Enhanced Water Mines +50 /
   100 / 150 % damage, Shock Wave +10 / 30 / 50 % radius. A player's mine hits NPC ships and players he may attack (PvP
   rules, kill credit); hull damage, 1 sailor per 50. **Fleeing raiders** of rank 3+ (not bosses) drop a contact mine of
   their level every 15 s [server], so mine defence matters: Waterproof Cabin -5..25 %, Iron Wall (work stunt TB) -15 % a
@@ -653,6 +663,12 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   -13..-40 % accuracy for 20..40 s); prices / durability as the hook of the level; sold beside the hooks of the same level. The Grappling stunt (US_HOOK)
   with a thrower fitted throws instead of boarding: fire burns the hull every second (**Greek Fire** +5..25 %); smoke
   takes its percent off an NPC ship's hit chance (players: 3 stacks of Smoke). The Tracer Thrower series is not served.
+* **Tooltips**: the mine articles carry the 0.70 / BBO tooltip fields BlastRadius, BlastHarm, DetonateTime (timed),
+  TriggerRange (contact), AdhereRange (sticky) and ShowRange (half-submerge).
+* **Bots** (OpenVCO.Bots BotCombatSkills.LayMine): a bot ship with a mine in its cell drops a contact mine across the path
+  of a pursuer within 120 units (half way, at most 45 units off), throws a sticky one at a foe within 55, and lays a
+  timed one only under a foe that has kept still for 5 s within 45; one every 8 s at most, none from merchant-ship /
+  offshore refusals for 10 min. The player's autopilot lays none.
 * **SeaEvent** kinds for clients (docs/protocol.md): `MineLaid`, `MineBlast`, `MineGone`, `Accident`, `Splash`,
   `Thrower`; Unity draws mines, blasts, fires, smoke, leaks and splash rings from them (World/Sea/SeaBattleFx.cs).
 

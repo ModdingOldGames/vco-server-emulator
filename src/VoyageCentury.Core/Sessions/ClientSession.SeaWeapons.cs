@@ -175,16 +175,25 @@ public sealed partial class ClientSession
 
     public int MineLayInterval => Math.Max(1, SeaWeapons.LayIntervalSeconds - (int)RouteValue("WORK_USKILL_KSBL"));
 
-    /// <summary>Enhanced Water Mines: +50 / 100 / 150 %.</summary>
-    public int MineDamage(MineDefinition mine) => (int)Math.Round(mine.Damage * (100 + RouteValue("WORK_USKILL_QHSL")) / 100.0);
+    /// <summary>Enhanced Water Mines: +50 / 100 / 150 %; Mine Damage (TorpedoAT, BBO 203: +1 % a point) where a buff gives it.</summary>
+    public int MineDamage(MineDefinition mine)
+        => (int)Math.Round(mine.Damage * (100 + RouteValue("WORK_USKILL_QHSL") + MineAttackRating) / 100.0);
+
+    /// <summary>Mine Damage rating (BBO 203 ship panel TorpedoAT, loading tip 23: one point = +1 % mine damage). Nothing in
+    /// the 0.70 data grants it (no TorpedoAT / AddTorpedoAT key in the 0.70 client): 0 unless a buff adds "TorpedoAT".</summary>
+    public int MineAttackRating => Math.Max(0, BuffEffect("TorpedoAT"));
+
+    /// <summary>Mine Defense rating (BBO 203 TorpedoDF; its conversion is unknown: read as -1 % mine damage taken a point
+    /// [estimate]). 0 in 0.70 content, like TorpedoAT.</summary>
+    public int MineDefenseRating => Math.Max(0, BuffEffect("TorpedoDF"));
 
     /// <summary>Shock Wave: +10 / 30 / 50 %.</summary>
     public float MineRadius(MineDefinition mine) => mine.Radius * (float)(100 + RouteValue("WORK_USKILL_CJB")) / 100f;
 
-    /// <summary>Mine damage this ship takes: Waterproof Cabin -N %, Iron Wall -15 % a stunt level while it runs.</summary>
+    /// <summary>Mine damage this ship takes: Waterproof Cabin -N %, Iron Wall -15 % a stunt level while it runs, Mine Defense.</summary>
     public int MineTaken(int damage)
     {
-        double percent = 100 - RouteValue("WORK_USKILL_SMC") - IronWallPercentPerLevel * IronWallLevel;
+        double percent = 100 - RouteValue("WORK_USKILL_SMC") - IronWallPercentPerLevel * IronWallLevel - MineDefenseRating;
         return Math.Max(0, (int)Math.Round(damage * Math.Max(0, percent) / 100.0));
     }
 
@@ -196,50 +205,123 @@ public sealed partial class ClientSession
         return ShipTier < mine.Level ? $"The {Context.Data.NameOf(mine.Key)} needs a level-{mine.Level} merchant ship." : null;
     }
 
-    /// <summary>Using a mine from the bag at sea lays it astern (sea battle waters only, one every MineLayInterval seconds).</summary>
-    private bool TryLayMine(int index, ItemStack item, bool fromMineCell = false)
+    /// <summary>The placement test of BBO 203 DPutSeaBomb (GameProj 0xED8E6): inside when dx² + dz² &lt; reach², so a point
+    /// exactly on the boundary is out.</summary>
+    public static bool MineInReach(float dx, float dz, float reach) => dx * dx + dz * dz < reach * reach;
+
+    /// <summary>How far from the ship a mine may be placed (seanpcs.json Rules.MineReach) [server].</summary>
+    public float MineReach => Math.Max(1f, Sea.Data.Rules.MineReach);
+
+    /// <summary>The mine the aiming disc is out for: its key and whether it comes from the mine cell (else from the bag).</summary>
+    private string _mineAimKey = "";
+    private bool _mineAimFromCell;
+
+    /// <summary>The mine kind the last "scShowBombArea" was sent for ("" when none).</summary>
+    public string MineAimKey => _mineAimKey;
+
+    /// <summary>Why no mine can be laid now (null: one can), before the point is known.</summary>
+    private string? MineLayRefusal(MineDefinition mine)
     {
-        if (SeaWeapons.Mine(item.Name) is not { } mine) return false;
-        if (!AtSea || OnOcean || Mover == null)
-        {
-            SystemMessage("Mines can only be laid in offshore waters.");
-            return true;
-        }
-        if (SeaSunk) return true;
+        if (!AtSea || OnOcean || Mover == null) return "Mines can only be laid in offshore waters.";
+        if (SeaSunk) return "Your ship is sinking.";
         // WikiHouse ShipItem/Mine (2007): "Level N Merchant ship" - mines are merchant-ship equipment [research high]; the
         // class-less novice boat (tier 0) may lay the level-1 mines [server].
-        if (MineRefusal(mine) is { } refusal)
-        {
-            SystemMessage(refusal);
-            return true;
-        }
+        if (MineRefusal(mine) is { } refusal) return refusal;
         long now = GameClock.TickCount64;
-        if (now < _mineReadyAt)
+        if (now < _mineReadyAt) return $"The crew is still readying the next mine ({Math.Ceiling((_mineReadyAt - now) / 1000.0)} s).";
+        return null;
+    }
+
+    /// <summary>
+    /// "SetupTorpedo" (0.70 wn_3dwnd / UILogic_Main command of the ship window's S/Torpedo cell; BBO 203 the same, then the
+    /// server's "scShowBombArea reach" puts the client into aiming mode, README "Mine targeting"): a right-click on the mine
+    /// cell, a mine used from the bag, or the command. The client shows the green placement disc under the cursor while the
+    /// point is within reach; a left click sends "csPutDownBomb x z" (PutDownMine), a right click cancels.
+    /// </summary>
+    public bool BeginMineAim(string? key = null, bool fromCell = true)
+    {
+        if (key == null)
         {
-            SystemMessage($"The crew is still readying the next mine ({Math.Ceiling((_mineReadyAt - now) / 1000.0)} s).", SystemMessageKind.Prompt);
+            // the command alone: the mine cell's mines, else the first mine in the bag
+            if (Character.ShipMine is { } loaded) (key, fromCell) = (loaded.Name, true);
+            else if (Items.Values.FirstOrDefault(stack => SeaWeapons.Mine(stack.Name) != null) is { } carried) (key, fromCell) = (carried.Name, false);
+            else
+            {
+                SystemMessage("Your ship carries no mines: the shipyard sells them and loads them into the mine cell.");
+                return true;
+            }
+        }
+        if (SeaWeapons.Mine(key) is not { } mine) return false;
+        if (MineLayRefusal(mine) is { } refusal)
+        {
+            SystemMessage(refusal, SystemMessageKind.Prompt);
             return true;
         }
-        _mineReadyAt = now + MineLayInterval * 1000L;
-        (float x, float z) = Mover.Now();
-        double heading = Mover.HeadingNow() * Math.PI / 1800.0;
-        // astern: behind the ship along her heading
-        float mx = x - (float)Math.Sin(heading) * MineSternDistance, mz = z - (float)Math.Cos(heading) * MineSternDistance;
-        if (fromMineCell) TakeFromMineCell();
-        else TakeFromBag(index, 1, "(mine laid)");
-        RefreshLoad();
-        SeaMine laid = Sea.LayMine(Scene, Copy, mx, mz, mine, MineDamage(mine), MineRadius(mine), this, null);
-        SystemMessage(mine.Contact
-            ? $"You lay a {Context.Data.NameOf(item.Name)}: it goes off when an enemy ship comes near."
-            : laid.StuckTo != null || laid.StuckToPlayer != null
-                ? $"Your {Context.Data.NameOf(item.Name)} sticks to the {laid.StuckTo?.Definition.Name ?? laid.StuckToPlayer!.ShipName}: it goes off in {mine.FuseSeconds} seconds."
-                : $"You lay a {Context.Data.NameOf(item.Name)}: it goes off in {mine.FuseSeconds} seconds.");
-        Save();
-        Log.Info(Tag, $"{Name} lays {item.Name} ({mine.Series} {mine.Level}) at ({mx:F1}, {mz:F1})");
+        _mineAimKey = key;
+        _mineAimFromCell = fromCell;
+        Send(ChatPackets.Script(0, "scShowBombArea " + MineReach.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)), "(mine aim)");
         return true;
     }
 
-    /// <summary>A laid mine floats this far astern [server].</summary>
-    public const float MineSternDistance = 6f;
+    /// <summary>Using a mine from the bag at sea starts the aiming (BeginMineAim) for that mine.</summary>
+    private bool TryLayMine(int index, ItemStack item)
+    {
+        if (SeaWeapons.Mine(item.Name) == null) return false;
+        return BeginMineAim(item.Name, fromCell: false);
+    }
+
+    /// <summary>
+    /// "csPutDownBomb x z" (BBO 203 wn_3dwnd 0xEDE71 "csPutDownBomb %f %f"): lays the aimed mine at the point. The point must
+    /// be strictly within reach of the ship ((dx² + dz²) &lt; reach²: a point exactly on the boundary is refused, as the client's
+    /// disc hides there) and the water between clear of land. One mine is taken from the mine cell (or the bag) and the lay
+    /// interval starts. Without a prior "SetupTorpedo" the mine cell's mines are laid. Returns the refusal, or null when laid.
+    /// </summary>
+    public string? PutDownMine(float x, float z)
+    {
+        string key = _mineAimKey;
+        bool fromCell = _mineAimFromCell;
+        if (key.Length == 0 && Character.ShipMine is { } cell) (key, fromCell) = (cell.Name, true);
+        string? refusal = LayMineAt(key, fromCell, x, z);
+        if (refusal != null) SystemMessage(refusal, SystemMessageKind.Prompt);
+        return refusal;
+    }
+
+    private string? LayMineAt(string key, bool fromCell, float mx, float mz)
+    {
+        if (SeaWeapons.Mine(key) is not { } mine) return "Your ship carries no mines: the shipyard sells them and loads them into the mine cell.";
+        int bagIndex = 0;
+        if (fromCell)
+        {
+            if (Character.ShipMine is not { Amount: > 0 } loaded || loaded.Name != key) return $"The mine cell holds no {Context.Data.NameOf(key)}.";
+        }
+        else
+        {
+            bagIndex = Items.FirstOrDefault(pair => pair.Value.Name == key && pair.Value.Amount > 0).Key;
+            if (bagIndex == 0) return $"You carry no {Context.Data.NameOf(key)}.";
+        }
+        if (MineLayRefusal(mine) is { } refusal) return refusal;
+        if (!float.IsFinite(mx) || !float.IsFinite(mz)) return "The mine cannot be laid there.";
+        (float x, float z) = Mover!.Now();
+        float reach = MineReach;
+        if (!MineInReach(mx - x, mz - z, reach)) return $"Too far: a mine can be laid within {reach:0} of your ship.";
+        if (!Sea.CannonPathClear(Scene, x, z, mx, mz, ShipCannon)) return "Land is in the way: the mine cannot be laid there.";
+
+        _mineReadyAt = GameClock.TickCount64 + MineLayInterval * 1000L;
+        if (fromCell) TakeFromMineCell();
+        else TakeFromBag(bagIndex, 1, "(mine laid)");
+        if (fromCell ? Character.ShipMine == null : !Items.Values.Any(stack => stack.Name == key)) _mineAimKey = "";
+        RefreshLoad();
+        SeaMine laid = Sea.LayMine(Scene, Copy, mx, mz, mine, MineDamage(mine), MineRadius(mine), this, null);
+        string label = Context.Data.NameOf(key);
+        SystemMessage(mine.Contact
+            ? $"You lay a {label}: it goes off when an enemy ship comes near."
+            : laid.StuckTo != null || laid.StuckToPlayer != null
+                ? $"Your {label} sticks to the {laid.StuckTo?.Definition.Name ?? laid.StuckToPlayer!.ShipName}: it goes off in {mine.FuseSeconds} seconds."
+                : $"You lay a {label}: it goes off in {mine.FuseSeconds} seconds.");
+        Save();
+        Log.Info(Tag, $"{Name} lays {key} ({mine.Series} {mine.Level}) at ({mx:F1}, {mz:F1})");
+        return null;
+    }
 
     /// <summary>This captain's mine went off beside an NPC ship.</summary>
     public void MineHitsShip(SeaNpcState ship, SeaMine mine)
