@@ -132,6 +132,30 @@ public sealed class Soldier96ShipsItemsTests
     }
 
     [ClientInstallFact]
+    public async Task The_Shipyard_Boss_trade_shelf_sends_cannons_and_shot_to_the_ship()
+    {
+        // Soldier96 2026-12-18: the Athens Shipyard Boss's plain "Trade" shelf (view 18) put the cannon and shot in the bag
+        using GameClient captain = await JoinAsync("itbossshop");
+        await AtAthensYardAsync(captain);
+        const string cannon = "IDName00000579", shot = "IDName00000333";
+        OnServer(context =>
+        {
+            ClientSession session = Session(captain);
+            session.OpenShop(context.Data.Npcs.Values.First(npc => npc.Id == 121).Shop!);
+            return 0;
+        });
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.View(18)?.Items.Count > 1, Wait), "no Shipyard Boss shelf");
+        long before = OnServer(_ => Session(captain).Money);
+        foreach (string article in new[] { cannon, shot })
+        {
+            int index = ShelfIndex(captain, 18, name => name == article);
+            Assert.True(OnServer(_ => Session(captain).BuyFromShop(18, index, 1)));
+            Assert.False(OnServer(_ => InCharacterBag(Session(captain), article)), article + " went into the bag");
+        }
+        Assert.True(OnServer(_ => Session(captain).Money) < before, "nothing was paid");
+    }
+
+    [ClientInstallFact]
     public async Task Quests_asking_for_more_goods_than_the_hold_carries_are_handed_in_trip_by_trip()
     {
         using GameClient captain = await JoinAsync("itshiptrips");

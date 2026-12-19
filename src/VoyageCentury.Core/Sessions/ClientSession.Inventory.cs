@@ -747,6 +747,9 @@ public sealed partial class ClientSession
             SystemMessage("At least choose one to purchase.", SystemMessageKind.Prompt);
             return true;
         }
+        // ship articles on an NPC's own shelf (the Athens Shipyard Boss's "Trade" shop, view 18) are bought as at the
+        // shipyard: cannons mounted, ammunition into the magazine, arms and fittings onto the ship, never into the bag
+        if (YardViewFor(entry.Name) is int yardView) return BuyAsAtShipyard(yardView, entry.Name, count);
         int most = MostBuyable(entry);
         if (most <= 0) return true;
         if (count > most)
