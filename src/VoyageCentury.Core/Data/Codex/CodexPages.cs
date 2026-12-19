@@ -179,9 +179,36 @@ public sealed partial class CodexBook
             foreach (RecipeDefinition r in uses.DistinctBy(r => r.Name).OrderBy(r => r.SkillLevel).Take(25))
                 Li(b, ItemLink(r.Name) + " (" + SkillName(r.Category) + " " + r.SkillLevel + ")");
         }
+        // the Rare Gold jewel exchange (JewelExchangeCatalog, docs/research/rare-gold.md)
+        JewelExchangeCatalog exchange = _data.JewelExchange;
+        var exchangedAt = exchange.OffersFor(key).ToList();
+        if (exchangedAt.Count > 0)
+        {
+            H(b, "Exchanged at");
+            foreach (JewelExchangeOffer o in exchangedAt) { Li(b, JewelNpcLink(o.Npc) + " - " + JewelCostText(o)); sources++; }
+        }
+        var exchangedFor = exchange.OffersTaking(key).GroupBy(o => (o.Npc, o.Group)).ToList();
+        if (exchangedFor.Count > 0)
+        {
+            H(b, "Exchanged for jewels");
+            foreach (var group in exchangedFor)
+                Li(b, group.Key.Group + ": " + string.Join(", ", group.Select(o => ItemLink(o.Item))) + " - " + JewelCostText(group.First()) + ", at " + JewelNpcLink(group.Key.Npc));
+        }
+        if (exchange.Fishing.FirstOrDefault(f => f.Item == key) is { Permille: > 0 } fished)
+        {
+            H(b, "Fished");
+            Li(b, SkillLink("SKILL_HALIEUTICS") + " at sea: comes up with about " + (fished.Permille / 10.0).ToString("0.#", CultureInfo.InvariantCulture) + "% of the catches");
+            sources++;
+        }
         if (sources == 0 && !_questDrops.ContainsKey(key))
             Note(b, "No shop, creature, recipe or quest in this world gives this article.");
     }
+
+    private string JewelNpcLink(string npcKey)
+        => _data.JewelExchange.NpcByKey(npcKey) is { } npc ? (NpcLink(npc.Id) is { Length: > 0 } link ? link : npc.Name) + " (" + SceneLink(npc.Scene) + ")" : npcKey;
+
+    private string JewelCostText(JewelExchangeOffer offer)
+        => string.Join(", ", offer.Needs.Select(n => N(n.Value) + " x " + ItemLink(n.Key))) + (offer.Silver > 0 ? " and " + N(offer.Silver) + " silver" : "");
 
     // ---- monsters ------------------------------------------------------------------------------------------------
 

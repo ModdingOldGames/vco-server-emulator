@@ -111,6 +111,7 @@ public sealed partial class ClientSession
         if (HandleFeeds070Option(target, option)) return true;
         if (HandleEventOption(target, option)) return true;
         if (HandleTreasureOption(target, option)) return true;
+        if (HandleJewelExchangeOption(target, option)) return true;
         string reply;
         switch (option)
         {

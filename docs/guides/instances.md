@@ -128,6 +128,26 @@ The instance quests add to that:
 | [[quest:625\|Defeat Maya King]] | [[npc:28007\|Mayan Soldier]] | 120+ | every 24 h | 10,000,000 profession EXP, 7 x [[item:DJ007069\|Rare Gold]] |
 <!-- /gen -->
 
+## Rare Gold and the jewel exchange
+
+[[item:DJ007069|Rare Gold]] (from instance bosses and quests, exploration milestones and the Mid-Autumn offering) buys
+superior jewels. At each level you can choose a land Ring, Necklace or Badge, or a sea Ring, Necklace or Amulet:
+
+| Jewel level | Where | Each jewel costs |
+|---|---|---|
+| 63 | [[npc:959990\|Gold Exchange Staff]], Seville Port (-38, 31) | 10 Rare Gold, 1 Pearl, 1,000,000 silver |
+| 73 | Gold Exchange Staff | 20 Rare Gold, 2 Pearls, 2,000,000 silver |
+| 83 | Gold Exchange Staff | 40 Rare Gold, 4 Pearls, 4,000,000 silver |
+| 93 | Gold Exchange Staff | 80 Rare Gold, 8 Pearls, 8,000,000 silver |
+| 103 | [[npc:959991\|Mayan Jeweler]], Rain Forest Relic (-122, -126) | 150 Rare Gold, 2 Black Pearls, 50,000,000 silver |
+| 113 | Mayan Jeweler | 300 Rare Gold, 10 Black Pearls, 100,000,000 silver |
+| 120 | Mayan Jeweler | 600 Rare Gold, 50 Black Pearls, 400,000,000 silver |
+
+The Mayan Jeweler stands on the first Mayan floor, by the entrance from Salinas. The level 120 jewels are the Grey
+Dragon, Dominate, Polar Region, Icecap, Hidden Dragon and Snowy Mountain pieces. [[item:CJ002333|Pearls]] and
+[[item:CJ002334|Black Pearls]] come from offshore fishing (see [[guide:gathering|Gathering]]). The prices are those of
+a 0.70-era player guide *(est.)*.
+
 ## Arenas
 
 The [[npc:28008|Arena Manager]] in [[scene:1012001|Seville City]] runs the arena. Talk to him to queue for a land or

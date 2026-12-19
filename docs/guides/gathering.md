@@ -200,6 +200,8 @@ Fishing is done from your ship in the offshore waters around the ports.
 - Sail into offshore waters, stop and use **Search**. The net goes over the side and the casts repeat on their own
   while the ship lies still; moving, leaving the waters or running out of SP or room hauls it in.
 - Each cast wears the net by 1 point. **Fishing Practice** adds 20 ship load per level, so you can carry more fish.
+- Now and then a successful catch also brings up a [[item:CJ002333|Pearl]] (about 2%) or a [[item:CJ002334|Black Pearl]]
+  (about 0.5%) *(est.)*. They are paid with Rare Gold for jewels (see [[guide:instances|Instances]]).
 
 <!-- gen:gathering-fishing -->
 | Waters | Catch levels | Catches (level) |

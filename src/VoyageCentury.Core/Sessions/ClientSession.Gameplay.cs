@@ -181,6 +181,7 @@ public sealed partial class ClientSession
         if (AtSea && node.Skill == "SKILL_HALIEUTICS") NetShell();
         if (node.Skill != PlantingSkill) RecordFieldwork(node.Scene, node.Skill);
         OnEventGathered();
+        OnJewelMaterialFished(node);
         GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level));
         RefreshLoad();
         Save();

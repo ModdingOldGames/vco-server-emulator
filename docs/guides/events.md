@@ -94,7 +94,7 @@ Olympic Volunteer in Athens City for 50,000 Navigation experience and 200,000 si
 Festival Envoys stand on the docks of 13 ports from Venice and London to Edo. Each gives you one pack of mooncake
 ingredients a day, so the festival rewards a long voyage from port to port. The Mooncake Chef in Quanzhou bakes 10 ingredients
 into a mooncake, and takes 5 mooncakes as an offering to the moon for 1 [[item:DJ007069|Rare Gold]] and 1,000,000
-silver.
+silver. Rare Gold buys superior jewels (see [[guide:instances|Instances and arenas]]).
 
 ### Christmas Elk Hunt (December)
 

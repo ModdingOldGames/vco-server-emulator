@@ -197,6 +197,8 @@ public sealed class GameData
     public CashShopPolicy CashShop { get; private init; } = new();
     /// <summary>The 2008-2009 events (hand-made events.json; EventDirectory runs them).</summary>
     public GameEventCatalog Events { get; private init; } = new();
+    /// <summary>The Rare Gold jewel exchange (data/game/jewel-exchange.json, docs/research/rare-gold.md).</summary>
+    public JewelExchangeCatalog JewelExchange { get; private init; } = new();
     /// <summary>English names of client string keys (generated strings.json from namelist.idres).</summary>
     public IReadOnlyDictionary<string, string> Strings { get; private init; } = new Dictionary<string, string>();
     /// <summary>City name key (CityName property) per scene group: rules.json CityNames, then the ocean map's port marks.</summary>
@@ -339,6 +341,8 @@ public sealed class GameData
             Log.Info("Content", $"{drawingsSold} drawing(s) on sale beside their articles, {drawingsDropped} sold nowhere (their recipes need no drawing)");
         GameEventCatalog events = GameEventCatalog.Load(settings);
         events.Install(settings, npcs, monsters, items);
+        JewelExchangeCatalog jewelExchange = JewelExchangeCatalog.Load(settings);
+        jewelExchange.Install(settings, npcs, items);
         SeaWeapons.Build(settings);
         SeaWeapons.Register(items.Goods, npcs);
         ShipFittings.Register(items.Goods);
@@ -377,6 +381,7 @@ public sealed class GameData
             Buffs = buffs,
             CashShop = cashShop,
             Events = events,
+            JewelExchange = jewelExchange,
             Strings = GeneratedContent.Strings(settings),
             CityKeys = cityKeys,
             SceneNameKeys = GeneratedContent.SceneNameKeys(settings),

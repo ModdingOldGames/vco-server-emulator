@@ -184,12 +184,12 @@ public sealed class GameEventCatalog
     public const int FleetEnvoyId = 959999;
 
     /// <summary>The heading toward the open street (StandingGround.OpenFacing); -1 without collision data.</summary>
-    private static int Facing(EmulatorSettings settings, int scene, float x, float z, float y)
+    internal static int Facing(EmulatorSettings settings, int scene, float x, float z, float y)
         => settings.World.Collision && StandingGround.Get(settings.ResourcePath, scene) is { } ground ? ground.OpenFacing(x, z, y) : -1;
 
     /// <summary>The nearest point a person can stand at (StandingGround: open walk grid, no wall through the body) and the
     /// walk surface height there; the feet of the NPC beside, offset a few metres, floated or sank on steps and slopes.</summary>
-    private static (float X, float Y, float Z) OpenGround(EmulatorSettings settings, int scene, float x, float z, float y)
+    internal static (float X, float Y, float Z) OpenGround(EmulatorSettings settings, int scene, float x, float z, float y)
     {
         if (!settings.World.Collision) return (x, y, z);
         if (StandingGround.Get(settings.ResourcePath, scene) is { } ground && ground.Nearest(x, z, maxDistance: 24f) is { } spot)

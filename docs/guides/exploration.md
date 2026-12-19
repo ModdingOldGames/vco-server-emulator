@@ -277,6 +277,8 @@ Collect the region's rewards from any identifier ("Exploration rewards"); one mi
 | 500 | 8 Rare Gold |
 | 1,000 | 20 Rare Gold |
 
+Rare Gold buys superior jewels at the Gold Exchange Staff in Seville (see [[guide:instances|Instances and arenas]]).
+
 The log can also set a course to a sea discovery you have not yet found.
 
 ## Adventurer Alliance assignments
