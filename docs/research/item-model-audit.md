@@ -272,3 +272,14 @@ middle, large) [estimate]. Worn articles whose untinted BBO shop crop is a diffe
 (not changed here, for the model audit to settle): Male Battling Hat IDName00000500 (audit 190307, shop 190335), Male
 Peddler Hat 00000502 (210223 / 210222), Arabian Male Sailor Uniform 00000661 (210385 / 210425), Male Vendor Suit 00000669
 (210387 / 210347), Arabian Female Sail-controller 00000674 (210352 / 210432). Tests: `ShopIconAuditTests`.
+
+Re-run 2026-12-19 (Cod rc8: "Ordinary Letter Paper icon is a dress, audit all shop icons again"). The letter paper already
+served 190993 (the sheets and quill; 190801 is a dress) since ICON-01, and a fresh run over the same crops finds every
+decided icon served, so the rows read "ok" now. New: articles on our NPC shelves that no BBO shelf showed take the one picture
+their seen family shares (`unseen_families`, confidence "medium (family)", 35 rows): drawings by what they make (the base
+article's NeedSkill, or BodyType / Hat; a drawing without a makingitem.ini recipe by its name: "... Uniform / Armor / Suit /
+Dress Drawing" clothes, "... Hat / Helmet Drawing" hats), e.g. the Double-edged Sword Drawing 190119 like the Cutlass Drawing,
+the Captain Hat Drawing 190123 like the Battle Hat Drawing, instead of the generic 140802 / 140817; and grades of one article
+(the name without Low-level / Secondary / High-level / Small / Middle / Big / Large): the Secondary and High-level Medic Kit
+190255 like the Low-level one. A grade that already wears another picture of the family's own run keeps it (High-Level
+Healing Potion 140103 beside the Low-level's 140101).

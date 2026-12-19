@@ -194,6 +194,8 @@ def main():
             r.update(verdict='wrong icon', confidence='medium (family)')
             r['evidence'] += f"; the untinted slot of another '{fam}' matched {r['photo']} exactly"
 
+    rows += unseen_families(rows, served, origin)
+
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, FIELDS); w.writeheader(); w.writerows(rows)
     v = collections.Counter(r['verdict'].split(' (')[0] for r in rows)
@@ -204,6 +206,88 @@ def main():
         apply_hand(rows, origin)
     if a.sheets:
         sheets(a.bbo_wiki, rows, obs, served, a.sheets)
+
+
+def shelf_articles():
+    """Every article an NPC shelf of ours sells (hand-made data/game/npcs.json and the generated npcs.json)."""
+    keys = set()
+    for p in ('data/game/npcs.json', 'data/game/generated/npcs.json'):
+        path = os.path.join(ROOT, p)
+        if not os.path.exists(path): continue
+        d = json.load(open(path, encoding='utf-8'))
+        for n in d if isinstance(d, list) else d.get('Npcs', []):
+            for items in (n.get('Shop') or {}).values(): keys.update(items)
+    return keys
+
+
+def unseen_families(rows, served, origin):
+    """Shelf articles no BBO merchant was seen selling (so no crop of their own) take the picture their seen family members
+    all share (ICON-01 follow-up, Cod rc8 "audit all shop item icons again"):
+      * drawings by what they make: the BBO shelves show one picture per kind of product, every sword drawing 190119,
+        falchion 190133, axe 190134, gun 190121, clothes 190131, hat 190123 (generated recipes.json Drawings -> the base
+        article -> its NeedSkill / WearProp);
+      * grades of one article sharing one picture, as the seen grades do (Small / Middle / Big Medicine Cabinet all 191232):
+        the Secondary and High-level Medic Kit take the Low-level Medic Kit's; a grade already wearing a picture of the
+        family's own run (High-Level Healing Potion 140103 beside the Low-level's 140101) keeps it.
+    Verdict "wrong icon" (applied like the crop rows) or "ok", confidence "medium (family)", evidence naming the members."""
+    seen = {r['item_key']: r for r in rows}
+    applied = {r['item_key']: int(r['photo']) for r in rows if r['verdict'] in ('ok', 'wrong icon')}
+    gen = json.load(open(os.path.join(ROOT, 'data/game/generated/items.json'), encoding='utf-8'))
+    hand = json.load(open(os.path.join(ROOT, 'data/game/itemprops.json'), encoding='utf-8'))
+    props = dict(gen['ItemProps']); props.update(hand)
+    recipes = json.load(open(os.path.join(ROOT, 'data/game/generated/recipes.json'), encoding='utf-8'))
+    makes = recipes.get('Drawings') or {}
+    names = {}
+    strings = json.load(open(os.path.join(ROOT, 'data/game/generated/strings.json'), encoding='utf-8'))
+    def walk(d):
+        for k, v in d.items():
+            if isinstance(v, dict): walk(v)
+            elif isinstance(v, str): names.setdefault(k, v)
+    walk(strings)
+
+    def drawing_family(key):
+        base = makes.get(key)
+        if not base:
+            # a few clothes drawings make nothing the generator knows (no makingitem.ini recipe): their name says what
+            words = (names.get(key) or '').split()
+            if len(words) >= 2 and words[-1] == 'Drawing':
+                if words[-2] in ('Hat', 'Helmet'): return 'Hat'
+                if words[-2] in ('Uniform', 'Armor', 'Suit', 'Dress'): return 'BodyType'
+            return None
+        p = props.get(base, {})
+        wear = p.get('WearProp')
+        if wear in ('BodyType', 'Hat'): return wear
+        return p.get('NeedSkill') or None
+
+    def grade_family(key):
+        words = (names.get(key) or '').split()
+        while words and words[0].lower() in ('low-level', 'secondary', 'high-level', 'small', 'middle', 'big', 'large'): words = words[1:]
+        return ' '.join(words).lower() or None
+
+    out = []
+    for rule, family_of in (('drawing', drawing_family), ('grade', grade_family)):
+        members = collections.defaultdict(dict)
+        for k, icon in applied.items():
+            f = family_of(k)
+            if f: members[f][k] = icon
+        for k in sorted(shelf_articles()):
+            if k in seen or k in applied or (rule == 'drawing') != (names.get(k, '').endswith('Drawing')): continue
+            f = family_of(k)
+            icons = set(members.get(f, {}).values())
+            if not f or len(icons) != 1: continue
+            icon = icons.pop()
+            cur = served.get(k)
+            # grades whose served icon sits in the same picture run as the family's (healing potions 140101, 140102,
+            # 140103): the run has a picture per grade, so the grade keeps its own
+            if rule == 'grade' and cur and int(cur) != icon and int(cur) // 100 == icon // 100: continue
+            named = ', '.join(names.get(m, m) for m in sorted(members[f])[:4]) + (' ...' if len(members[f]) > 4 else '')
+            r = dict(item_key=k, name=names.get(k, k), shops='(no BBO crop)', origin=origin.get(k, ''), cur_photo=cur, photo=icon,
+                     score='', margin='', tinted='', same_picture='', crops=0, confidence='medium (family)',
+                     verdict='ok' if cur == icon else 'wrong icon',
+                     evidence=f"not seen on a BBO shelf; its {rule} family ({f}) all show {icon} on BBO shelves: {named}")
+            out.append(r)
+            applied[k] = icon
+    return out
 
 
 def apply_hand(rows, origin):

@@ -79,4 +79,35 @@ public sealed class ShopIconAuditTests
         // pet foods: the food barrels 191250.., not the ore baskets 192301..
         Assert.Equal(191250, Served("IDName_feed0010"));
     }
+
+    [ClientInstallFact]
+    public void Articles_no_BBO_shelf_showed_take_the_picture_of_their_family()
+    {
+        Assert.NotNull(_fixture.Server);
+        // Cod rc8 "audit all shop item icons again": drawings take the scroll their family shows on BBO shelves (sword
+        // 190119, falchion 190133, axe 190134, gun 190121, clothes 190131, hats 190123), not the generic 140802 / 140817
+        Assert.Equal(190119, Served("IDName00003715"));
+        Assert.Equal(190133, Served("IDName00003722"));
+        Assert.Equal(190134, Served("IDName00003734"));
+        Assert.Equal(190121, Served("IDName00003747"));
+        Assert.Equal(190131, Served("IDName00003771"));
+        Assert.Equal(190123, Served("IDName00003813"));
+        // grades of one article share the seen grade's picture (Secondary / High-level Medic Kit as the Low-level's)
+        Assert.Equal(190255, Served("IDName00004699"));
+        Assert.Equal(190255, Served("IDName00004701"));
+        // a grade with its own picture in the family's run keeps it (High-Level Healing Potion 140103 beside 140101)
+        Assert.Equal(140103, Served("IDName00003641"));
+    }
+
+    [ClientInstallFact]
+    public void No_merchant_sells_the_Abrader()
+    {
+        Assert.NotNull(_fixture.Server);
+        // Cod rc8: the Blacksmith sold an "Abrader" (NEW_009, a hand-made placeholder; the 0.70 whetstone repairs a weapon,
+        // which this server does at the Blacksmith, and no BBO blacksmith shelf sells one). The article stays in the data.
+        var sellers = _fixture.Server!.Context.Data.Npcs.Values
+            .Where(npc => npc.Shop != null && npc.Shop.Values.Any(stock => stock.Contains("NEW_009")))
+            .Select(npc => $"{npc.Id} {npc.Name}").ToList();
+        Assert.True(sellers.Count == 0, string.Join(", ", sellers));
+    }
 }
