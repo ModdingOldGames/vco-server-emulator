@@ -1707,8 +1707,8 @@ public sealed partial class ActivitySimulator
 
     /// <summary>
     /// The price a player pays at a shop for a rebuild material: the shipyard's supply list (FleetRules supplies: timber and
-    /// metal of level 1, at the smith's BBO price), an NPC shop's shelf (GameData.ShopPriceOf), or a shipyard's item tab
-    /// (masts and helms up to the yard's level, ClientSession.ShipPartsSoldHere), the cheapest; 0 = no shop sells it.
+    /// metal of level 1, at the smith's BBO price) or an NPC shop's shelf (GameData.ShopPriceOf), the cheapest; 0 = no shop
+    /// sells it. Masts and helms are Ship Building products no shop sells (ClientSession.ShipPartsSoldHere).
     /// </summary>
     private int ShopPrice(string item)
     {
@@ -1719,8 +1719,6 @@ public sealed partial class ActivitySimulator
         }
         if (_world.Yard.FindSupply(item) is { } supply) Offer(supply.Price);
         if (_world.ShopItems.Contains(item)) Offer(Data.ShopPriceOf(item));
-        if (ShipRebuildRules.IsShipPart(item) && _world.Gameplay.Shipyards.Any(yard => ItemCatalog.Number(item, "Level", 1) <= Math.Max(1, yard.MaxTier)))
-            Offer(Data.ShopPriceOf(item));
         return best;
     }
 

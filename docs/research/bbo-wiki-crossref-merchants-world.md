@@ -84,8 +84,8 @@ apart from the 0.70 base price (new `ShopPrice` in items.json Goods; server `Gam
 Source of the merchant prices: shop_survey.csv, every surveyed smith (18-23 readings each, all identical). Pig Iron and
 Level 1 Timber are hand-made goods: their ShopPrice is in data/game/items.json. The Shipyard Boss's "shipbuilding materials"
 menu (data/game/ships.json Supplies) charges the same 2,000 (user decision 2026-12-17: the yard matches the smith). The
-first rebuild bought entirely at the yard now costs 500 + 2 x 2,000 + 2 x 2,000 + Level 1 Mast and Helm 150 each = 8,800
-silver (was 1,100); with the timber and metal bought from gatherers at the auction house (about 100-180 each) it stays
+first rebuild bought entirely at the yard now costs 500 + 2 x 2,000 + 2 x 2,000 = 8,500 silver (the Level 1 Mast and Helm
+it also asked for then are no longer part of a rebuild, and since rc10 no yard sells them); with the timber and metal bought from gatherers at the auction house (about 100-180 each) it stays
 about 1,100-1,500. Bots buy auction lots cheaper than the yard first (`ActivitySimulator.BuyShipMaterials`), gather and
 process what the next rebuild lacks, and save the rest (`ShipReserve`); playing bots weigh the yard's real price
 (`WorldAtlas.ShopPriceOf`). Pace (PopulationTests.Long_run_progression_report, 96 bots, 30 simulated days): 98 rebuilds,

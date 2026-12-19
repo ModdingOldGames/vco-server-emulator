@@ -190,7 +190,7 @@ public sealed class ShipEquipmentTests
         using GameClient captain = await JoinAsync("itrebuilder");
         // Soldier96 2026-12-18 SHIP-11: the level-1 rebuild asked for a Level 1 Mast and Helm. 0.70 asks for silver, timber and
         // metal only (Almanac 1.09 ship_rebuild.csv; BBO Athens Shipyard Boss: 2 x metal, 2 x timber); masts and helms stay
-        // Ship Parts the shipyard sells.
+        // Ship Parts (Ship Building products, no longer on the yard's item tab: rc10).
         List<KeyValuePair<string, int>> parts = OnServer(_ => Session("Itrebuilder").RebuildParts(1).ToList());
         Assert.Empty(parts);
         Assert.Equal("Ship Part", OnServer(_ => ItemCatalog.Text(LevelOneMast, "GoodsType")));

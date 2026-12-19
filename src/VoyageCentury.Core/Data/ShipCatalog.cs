@@ -147,7 +147,7 @@ public sealed class FleetRules
     /// 2x Pig Iron"; research sec4_ships_and_rebuilding.csv from 17173 / Tristan / VKen85; the BBO shipwright's "as long as
     /// you have enough materials"), never a mast or a helm. The earlier estimate of one of each (Soldier96 2026-12-18
     /// SHIP-11: "Level 1 Mast and Helm" blocked the first rebuild) is dropped; masts and helms stay Ship Building products
-    /// the shipyard sells on its item tab.
+    /// (makingitem.ini), which no shop sells (rc10).
     /// </summary>
     public int RebuildShipParts { get; set; }
     /// <summary>

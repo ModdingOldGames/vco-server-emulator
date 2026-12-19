@@ -208,7 +208,7 @@ public sealed partial class ClientSession
 
         // The beta's shipyard window (DlgBuyShipGoods) binds its four tabs to views 18 (equipment, gridItems_Equip), 17 (item,
         // gridItems_Tools), 20 (ammunition) and 22 (gridItems_Ship) [RE]; a tab whose view is missing or empty cannot be
-        // selected. 17 carries the ship parts (masts, helms: the rebuild materials) up to this yard's tier, 22 the ships.
+        // selected. 17 carries the mines and fishing nets (ShipPartsSoldHere), 22 the ships.
         var parts = new List<string>();
         _yard[YardPartsView] = parts;
         Send(ViewPackets.Create(YardPartsView, ViewId.ShopSlots), "(shipyard ship parts)");
@@ -238,22 +238,26 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// The item tab: sea mines of the yard's two top tiers first (Data/SeaWeapons.cs: five series; research sec2 sells level 1
-    /// in Athens / Alexandria and the higher levels further out) [server], the fishing nets (the shipyard boss sells them:
+    /// in Athens / Alexandria and the higher levels further out) [server], then the fishing nets (the shipyard boss sells them:
     /// 17173 FAQ "Fishing Net from Shipyard Boss" [high], the Athens Shipyard Boss's Inferior Fishing Net [medium]; the Fishing
     /// Net where the yard reaches tier 4, the High-level one from tier 8: mmorpg.com 2007 "L2 Venice/Genoa/Barcelona/Lisbon,
-    /// L3 higher towns" [low], the tier step [estimate]), then the ship parts (generated GoodsType "Ship Part": masts and
-    /// helms of levels 1-10) up to the yard's tier.
+    /// L3 higher towns" [low], the tier step [estimate]). The masts and helms (generated GoodsType "Ship Part") are no longer
+    /// sold here (rc10 player feedback "the mast and sail thing still in the shop although its not needed"): in 0.70 they are
+    /// Ship Building products of makingitem.ini, no 0.70 shipyard list sells them, and nothing consumes them since rebuilds
+    /// take silver, timber and metal only (FleetRules.RebuildShipParts 0, Soldier96 2026-12-18 SHIP-11). The articles and
+    /// their recipes stay in the data.
     /// </summary>
-    private IEnumerable<string> ShipPartsSoldHere()
+    private IEnumerable<string> ShipPartsSoldHere() => YardItemShelf(Context.Data, Gameplay.ShipyardOf(Scene)?.MaxTier ?? 10);
+
+    /// <summary>The shipyard item tab of a yard that rebuilds up to <paramref name="yardTier"/> (see ShipPartsSoldHere).</summary>
+    public static IEnumerable<string> YardItemShelf(GameData data, int yardTier)
     {
-        int maxTier = Math.Max(1, Gameplay.ShipyardOf(Scene)?.MaxTier ?? 10);
-        IEnumerable<string> mines = SeaWeapons.Mines.Values.Where(mine => mine.Level <= maxTier && mine.Level >= maxTier - 1 && Context.Data.Items.Goods.ContainsKey(mine.Key))
+        int maxTier = Math.Max(1, yardTier);
+        IEnumerable<string> mines = SeaWeapons.Mines.Values.Where(mine => mine.Level <= maxTier && mine.Level >= maxTier - 1 && data.Items.Goods.ContainsKey(mine.Key))
             .OrderBy(mine => mine.Level).ThenBy(mine => mine.Key, StringComparer.Ordinal).Select(mine => mine.Key);
         int[] netTier = [1, 4, 8];
-        IEnumerable<string> nets = FishingNets.Where((net, i) => maxTier >= netTier[i] && Context.Data.Items.Goods.ContainsKey(net));
-        return mines.Concat(nets).Concat(Context.Data.Items.Goods.Keys
-            .Where(name => ItemCatalog.Text(name, "GoodsType") == "Ship Part" && ItemCatalog.Number(name, "Level", 1) <= maxTier)
-            .OrderBy(name => ItemCatalog.Number(name, "Level", 1)).ThenBy(name => name, StringComparer.Ordinal));
+        IEnumerable<string> nets = FishingNets.Where((net, i) => maxTier >= netTier[i] && data.Items.Goods.ContainsKey(net));
+        return mines.Concat(nets);
     }
 
     public void CloseShipyard()

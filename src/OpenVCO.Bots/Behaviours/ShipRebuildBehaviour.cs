@@ -16,7 +16,7 @@ namespace OpenVCO.Bots.Behaviours
     /// picks the offer of its class (<see cref="ShipClasses"/>: traders merchant ships, sea fighters battle ships, explorers
     /// adventure ships; Memory[<see cref="ClassKey"/>] when the population chose it), reads the requirement lines
     /// (RebuildShipNeed) and, when only materials are missing and its silver covers them and the fee, buys what the yard sells
-    /// (level 1 timber and metal from the supply list at the smith's BBO price, masts and helms on the item tab) and rebuilds.
+    /// (level 1 timber and metal from the supply list at the smith's BBO price; anything else the yard's item tab sells) and rebuilds.
     /// The yard's timber and metal are dear (Pig Iron 2,000 against a 90 base): materials in the bag (gathered, or bought
     /// from players) count, and until then the bot saves. Anything else missing
     /// (Voyage or the class's ship attribute too low, silver short, materials no yard sells, another port's yard) waits for
@@ -34,7 +34,7 @@ namespace OpenVCO.Bots.Behaviours
 
         // ClientSession FleetOption: the fleet menu's "Rebuild my ship", "Buy dyes and shipbuilding materials", first supply
         private const int RebuildOption = 243, SuppliesOption = 245;
-        // ClientSession ShipyardOption.Buy: the shipyard window (cannons, the item tab with masts and helms, ammunition, ships)
+        // ClientSession ShipyardOption.Buy: the shipyard window (cannons, the item tab with mines and nets, ammunition, ships)
         private const int YardShopOption = 120;
         /// <summary>The rebuild offers (SeaPackets.RebuildView).</summary>
         public const int RebuildView = 28;
@@ -218,7 +218,7 @@ namespace OpenVCO.Bots.Behaviours
             return BehaviourResult.Running;
         }
 
-        /// <summary>Masts and helms (and anything else left) from the yard's item tab.</summary>
+        /// <summary>What is left from the yard's item tab (since rc10 no rebuild asks for a mast or helm, which no yard sells).</summary>
         private BehaviourResult BuyParts(BotContext c)
         {
             if (_shopping.All(item => item.Count <= 0)) return Reopen(c);
@@ -228,7 +228,7 @@ namespace OpenVCO.Bots.Behaviours
                 _sentAt = c.Time;
                 return BehaviourResult.Running;
             }
-            // the item tab (masts, helms) is view 17, sent after the equipment shelf
+            // the item tab is view 17, sent after the equipment shelf
             if (!c.See.Items(ViewId.ShopItem).Any()) return c.Time - _sentAt > 6 ? Finish(c, "the shipyard's item tab did not open") : BehaviourResult.Running;
             for (int i = 0; i < _shopping.Count; i++)
             {

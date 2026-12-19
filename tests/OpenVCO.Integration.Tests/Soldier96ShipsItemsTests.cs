@@ -123,12 +123,9 @@ public sealed class Soldier96ShipsItemsTests
         Assert.True(await captain.PumpUntilAsync(() => captain.World.View(SeaPackets.ShipEquipmentView)?.Items.ContainsKey(ClientSession.MineSlot) == true, Wait),
             "the mine cell shows nothing");
 
-        // ship parts wait on the ship's pages, not in the bag
-        int part = ShelfIndex(captain, ClientSession.YardPartsView, name => ItemCatalog.Text(name, "GoodsType") == "Ship Part");
-        string partName = captain.World.View(ClientSession.YardPartsView)!.Items[part]["Name"].ToString()!;
-        OnServer(_ => Session(captain).ShipyardBuy(ClientSession.YardPartsView, part, 1));
-        Assert.False(OnServer(_ => InCharacterBag(Session(captain), partName)), "a ship part went into the bag");
-        Assert.True(OnServer(_ => Session(captain).Bags[ClientSession.ShipPageFor(partName)].Values.Any(item => item.Name == partName)));
+        // rc10: masts and helms are Ship Building products no rebuild consumes; the item tab no longer sells them
+        Assert.DoesNotContain(captain.World.View(ClientSession.YardPartsView)!.Items.Values,
+            item => ItemCatalog.Text(item["Name"].ToString()!, "GoodsType") == "Ship Part");
     }
 
     [ClientInstallFact]
