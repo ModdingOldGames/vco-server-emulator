@@ -496,13 +496,18 @@ public sealed partial class ActivitySimulator
         => quest.Requires.Count > 0 ? quest.Requires.Select(i => (i.Name, Math.Max(1, i.Amount))).ToList() : [(quest.Item, Math.Max(1, quest.Count))];
 
     /// <summary>The land monsters a quest article drops from (QuestDrop: its scenes, or any land monster), in reach.</summary>
-    private MonsterDefinition? DropPrey(CharacterRecord record, QuestDefinition quest, string item)
+    private (MonsterDefinition Monster, int Chance)? DropPrey(CharacterRecord record, QuestDefinition quest, string item)
     {
-        QuestDrop? drop = quest.Drops.FirstOrDefault(d => d.Item == item && d.ChancePercent > 0);
-        if (drop == null) return null;
         int max = MaxMonsterLevel(record);
-        return _world.Grounds.Where(g => drop.Scenes.Count == 0 || drop.Scenes.Contains(g.Scene)).SelectMany(g => g.Monsters)
-            .Where(m => m.Level <= max).OrderByDescending(m => m.Level).FirstOrDefault();
+        QuestDrop? drop = quest.Drops.FirstOrDefault(d => d.Item == item && d.ChancePercent > 0);
+        if (drop != null)
+            return _world.Grounds.Where(g => drop.Scenes.Count == 0 || drop.Scenes.Contains(g.Scene)).SelectMany(g => g.Monsters)
+                .Where(m => m.Level <= max).OrderByDescending(m => m.Level).FirstOrDefault() is { } prey ? (prey, Math.Max(1, drop.ChancePercent)) : null;
+        // the monsters' own loot (742 Crab Pincers from the crabs, 745 wool from the goats): the weakest in reach that drops it
+        return _world.Grounds.SelectMany(g => g.Monsters).Where(m => m.Level <= max)
+            .Select(m => (Monster: m, Drop: _world.Gameplay.LootFor(m).FirstOrDefault(d => d.Item == item && d.ChancePercent > 0)))
+            .Where(x => x.Drop != null).OrderBy(x => x.Monster.Level).ThenBy(x => x.Monster.Id)
+            .Select(x => ((MonsterDefinition, int)?)(x.Monster, Math.Max(1, x.Drop!.ChancePercent))).FirstOrDefault();
     }
 
     private bool QuestDoable(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
@@ -514,13 +519,22 @@ public sealed partial class ActivitySimulator
         QuestKind.Discovery => quest.Id != 95103 && quest.Findings.Count > 0 && quest.Requires.Count == 0
             && quest.Findings.All(id => record.AuthenticatedDiscoveries?.Contains(id) == true)
             && quest.Ports.All(record.Discoveries.Contains),
-        QuestKind.Kill => KillTargets(record, quest) != null,
-        QuestKind.Bring => BringItems(quest).All(need =>
+        QuestKind.Kill => KillTargets(record, quest) != null && (quest.Requires.Count == 0 || ArticlesObtainable(record, quest)),
+        QuestKind.Bring => ArticlesObtainable(record, quest),
+        // a deposit at the bank: the simulated captain keeps the silver anyway
+        QuestKind.Deposit => record.Money + record.Bank >= quest.Count,
+        _ => QuestDoableRest(record, quest),
+    };
+
+    private bool ArticlesObtainable(CharacterRecord record, QuestDefinition quest) => BringItems(quest).All(need =>
         {
             int missing = need.Count - _progress.Count(record, need.Item);
             return missing <= 0 || DropPrey(record, quest, need.Item) != null
                    || _world.ShopItems.Contains(need.Item) && (long)Data.PriceOf(need.Item) * missing <= record.Money / 3;
-        }),
+        });
+
+    private bool QuestDoableRest(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
+    {
         QuestKind.Earn => record.Money >= quest.Count,
         QuestKind.Skill => QuestSkillLevel(record, quest.Skill) >= quest.Count,
         QuestKind.Level => (quest.Skill == "TOTAL" ? _progress.TotalLevel(record) : _progress.VocationLevel(record)) >= quest.Count,
@@ -535,13 +549,12 @@ public sealed partial class ActivitySimulator
         if (quest.Kind == QuestKind.Kill && KillTargets(record, quest) is { } targets)
             foreach ((MonsterDefinition? land, SeaNpcDefinition? _, int count) in targets)
                 seconds += count * (land != null ? Fight(record, land).KillSeconds : 240);
-        if (quest.Kind == QuestKind.Bring)
+        if (quest.Kind == QuestKind.Bring || quest.Kind == QuestKind.Kill && quest.Requires.Count > 0)
             foreach ((string item, int count) in BringItems(quest))
             {
                 int missing = count - _progress.Count(record, item);
-                if (missing <= 0 || DropPrey(record, quest, item) is not { } prey) continue;
-                int chance = Math.Max(1, quest.Drops.First(d => d.Item == item).ChancePercent);
-                seconds += missing * 100.0 / chance * Fight(record, prey).KillSeconds;
+                if (missing <= 0 || DropPrey(record, quest, item) is not { } source) continue;
+                seconds += missing * 100.0 / source.Chance * Fight(record, source.Monster).KillSeconds;
             }
         return seconds / 60;
     }
@@ -562,16 +575,17 @@ public sealed partial class ActivitySimulator
                     if (land != null ? !KillOne(bot, record, land, Fight(record, land).DamagePerKill / Math.Max(1, MaxHp(record)), skill, at, random)
                                      : !SinkOne(bot, record, ship!, at, random))
                         return false;
-            return true;
+            // the articles to bring along (742 Crab Pincers, 745 wool) are had like a Bring quest's
+            if (quest.Requires.Count == 0) return true;
         }
-        if (quest.Kind != QuestKind.Bring) return true;
+        else if (quest.Kind != QuestKind.Bring) return true;
         List<(string Item, int Count)> items = BringItems(quest);
         foreach ((string item, int count) in items)
         {
             int missing = count - _progress.Count(record, item);
-            if (missing > 0 && DropPrey(record, quest, item) is { } prey)
+            if (missing > 0 && DropPrey(record, quest, item) is { } source)
             {
-                int chance = Math.Max(1, quest.Drops.First(d => d.Item == item).ChancePercent);
+                (MonsterDefinition prey, int chance) = source;
                 double hpShare = Fight(record, prey).DamagePerKill / Math.Max(1, MaxHp(record));
                 for (int kill = 0; missing > 0 && kill < count * 300 / chance + 5; kill++)
                 {

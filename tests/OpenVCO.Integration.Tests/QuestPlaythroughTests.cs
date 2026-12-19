@@ -113,6 +113,8 @@ public sealed class QuestPlaythroughTests
             if (!(bool)ReceiveIntoBag.Invoke(s, [item, context.Data.PhotoOf(item), amount, "(playthrough)", null])!) throw new InvalidOperationException("bag full for " + item);
             given.Add((item, amount));
         }
+        // sailors aboard at hand-in (751: 50, at most what the ship holds)
+        if (quest.Sailors > 0) c.Sailors = Math.Max(c.Sailors, Math.Min(quest.Sailors, s.FleetSailorsMax));
         switch (quest.Kind)
         {
             case QuestKind.Kill:
@@ -125,6 +127,12 @@ public sealed class QuestPlaythroughTests
                     for (int i = 0; i < count; i++)
                         if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
                 }
+                // articles to bring along besides the kills (742 Crab Pincers)
+                foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
+                break;
+            case QuestKind.Deposit:
+                s.SetMoney(Math.Max(s.Money, quest.Count));
+                s.Deposit(quest.Count);
                 break;
             case QuestKind.Bring when s.OversizeQuest(quest) || s.CarryingQuest(quest):
                 return PlayInTrips(context, s, quest);
@@ -139,7 +147,10 @@ public sealed class QuestPlaythroughTests
                 s.SetMoney(quest.Count + Math.Max(quest.Fee, 0));
                 break;
             case QuestKind.Skill:
-                Research070Helpers.SetSkill(context, s, quest.Skill, quest.Count);
+                // a stunt (758 Grappling, US_HOOK) is a unique skill
+                if (!quest.Skill.StartsWith("US_", StringComparison.Ordinal)) Research070Helpers.SetSkill(context, s, quest.Skill, quest.Count);
+                else if (c.UniqueSkills.FirstOrDefault(u => u.Key == quest.Skill) is { } stunt) stunt.Level = Math.Max(stunt.Level, quest.Count);
+                else c.UniqueSkills.Add(new UniqueSkillEntry { Key = quest.Skill, Level = quest.Count });
                 break;
             case QuestKind.Level:
                 if (quest.Skill == "TOTAL") return "skip: total level";

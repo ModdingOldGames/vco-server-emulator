@@ -332,6 +332,8 @@ public sealed partial class ClientSession
         Save();
         SetProperty("BankMoney", Character.Bank);
         Log.Info(Tag, $"{Name} {what} (bank {Character.Bank}, carried {Money})");
+        // a Deposit task (0.70 755 "deposit at least 1 Silver Coin") shows ready at its giver
+        if (Character.Quests.Any(p => QuestBook.Find(p.Id)?.Kind == QuestKind.Deposit)) RefreshQuestMarks();
     }
 
     /// <summary>

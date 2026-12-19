@@ -1709,3 +1709,35 @@ The Profession Mentor's chain (740-766) follows the 0.70 NewTask "-N" lines wher
 * Side effect: the refit peers of the "Instance Daily Quest" talks changed. 694 (not offered) moved from 5,000 silver / 190,000 EXP to 4,000 / 500,000.
 
 Guards: `QuestRewardCeilingTests` (including `Trade_deliveries_paying_millions_wait_for_their_level`), `NovicePaceTests.Newbie_quest_weapons_are_no_better_than_the_blacksmiths`.
+
+### The Profession Mentor chain to its end (rc10)
+
+Until rc10, 756 "The King's Reward 1" asked for Ship Armour, and no shop sold it. So 756-766 were hidden for every player. Now the whole chain 740-766 is offered, and each step asks for what its 0.70 NewTask "-N" text names:
+
+| Quest | 0.70 text | Was | Now |
+|---|---|---|---|
+| 742 Delicious Seafood | "kill 1 Turtle, and then kill Crabs to collect 5 Crab Pincers" | the turtle | Kill 1 Turtle and bring 5 Crab Pincers (a crab drop: 17173 100% x1-2 [high]) |
+| 745 Warm Cloth | "kill the Goat, Bellwether and collect 5 Fine Wool and 10 Wool" | the kills | the kills plus 5 Fine Wool and 10 Wool (goat and bellwether drops, 15% / 30%) |
+| 747 Collect Production Tools | "... hand in 1 Inferior Sewing Kit, which can be bought from the Tailor" | pickaxe and mould | plus 1 Inferior Sewing Kit |
+| 751 Prepare for Sailing | "buy 1000 Provisions and recruit 50 sailors" | the provisions | plus 50 sailors aboard at hand-in, capped at what the ship holds (`QuestDefinition.Sailors`) |
+| 753 Hunger Threat | "buy 5 boxes of Wheat and 5 boxes of mutton" | the mutton | 5 Wheat and 5 Mutton (Alexandria Trader) |
+| 755 Finance Management | "Find the Bank Clerk to deposit at least 1 Silver Coin" | 1 silver carried and paid | `QuestKind.Deposit`: 1 silver kept in the bank; nothing is paid |
+| 756 The King's Reward 1 | "buy 400 Cannon Balls, 1 Ship Armour and 70 cannons" | armour and cannons, no armour on sale | all three; the Shipyard Boss sells Level 1 Ship Armour again |
+
+Ship Armour sources:
+
+* **The item.** Level 1 Ship Armour (IDName00004052) costs 1,300 silver, per WikiHouse ShipItem/Armour 2007-05-16 [high] (`research-070/items/ship_equipment_tables.csv`).
+* **The shipyards.** The IGG "Practical Information - City" page (Wayback 2008-06) lists armour among the level 1-11 equipment of the Athens, Alexandria and Beirut Shipyard Bosses [high]. The BBO shop scan matches Ship Armour on the "Shipyard Boss (Equipment)" shelf.
+* **Where it is stocked.** The hand-made Athens Port Shipyard Boss (`data/game/npcs.json`) has it on shelf 18. The generated shipyards copy that stock (the FAQ says every shipyard sells the level-1 ship) [medium].
+* **What was wrong before.** The committed `quests.json` had a stale 25% land-monster drop of Ship Armour on 756. The pipeline did not produce it, and it was removed.
+
+Code:
+
+* **Session:** `ClientSession.Quests` checks a Kill step's articles and its sailors, and takes the articles at hand-in. A deposit refreshes the quest marks (`ClientSession.Dialogue.BankChanged`).
+* **Population simulator:** it hunts the monsters that drop a Kill step's articles (`DropPrey` falls back on the monsters' own loot) and counts a deposit as done when the silver is there.
+* **Player bots:** after the kills, they hunt the droppers of the articles and take them from the spoils window (`WorldAtlas.DroppersOf`, `QuestBehaviour.Prey`).
+* **Completability check:** `QuestCompletability` counts a Kill step's articles and fails a Deposit step if no Bank Clerk can be reached.
+
+Pace: quest rewards only, the vocation level after the chain is 21 at 764 and still 21 after 765-766 (`NovicePaceTests`). 756 costs 6,000 silver at the shipyard, and the chain pays 42,000 through 755.
+
+Guards: `NovicePaceTests.The_profession_mentor_chain_is_offered_to_its_end_and_asks_its_070_articles`, the chain playthrough to 766 in `A_fresh_captain_doing_every_tutorial_quest_levels_slowly`, `QuestPlaythroughTests` and `QuestCompletabilityTests` (`quest-hidden.csv` no longer lists 756-766).

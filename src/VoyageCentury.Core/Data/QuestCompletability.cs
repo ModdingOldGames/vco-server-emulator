@@ -121,6 +121,8 @@ public sealed class QuestCompletability
             if (q.Kind == QuestKind.Skill && q.Count > skillCap) Fail(q, $"skill level {q.Count} is over the cap {skillCap}");
             if (q.Kind == QuestKind.Learn && !data.Npcs.Values.Any(n => n.Options.Any(o => o.Action == DialogueAction.SkillTutor) && Reachable(data, n.Scene)))
                 Fail(q, "no Skill Tutor stands in a reachable scene");
+            if (q.Kind == QuestKind.Deposit && !data.Npcs.Values.Any(n => n.Options.Any(o => o.Action == DialogueAction.Bank) && Reachable(data, n.Scene)))
+                Fail(q, "no Bank Clerk stands in a reachable scene");
             foreach ((string skill, int level) in q.MinSkills.Where(s => s.Value > skillCap)) Fail(q, $"needs {skill} {level}, over the cap {skillCap}");
             if (q.MinLevel > 0 && q.MaxLevel > 0 && q.MinLevel > q.MaxLevel) Fail(q, $"level window {q.MinLevel}-{q.MaxLevel} is empty");
             if (q.Event.Length > 0 && data.Events.Find(q.Event) == null && !EventWindow(q.Event)) Fail(q, $"event window '{q.Event}' is neither an event nor MM-DD..MM-DD");
@@ -144,8 +146,9 @@ public sealed class QuestCompletability
         foreach (QuestDefinition q in quests) { state.Clear(); if (byId[q.Id].Prerequisites.Any(p => { state.Clear(); state[q.Id] = 1; return Cycle(p); })) Fail(q, "its prerequisites form a cycle"); }
 
         // fixpoint: crafted articles and quest hand-outs widen what can be had; completable quests widen the hand-outs
-        IEnumerable<(string Item, int Amount)> Needs(QuestDefinition q) => q.Kind != QuestKind.Bring ? []
-            : q.Requires.Count > 0 ? q.Requires.Select(i => (i.Name, i.Amount)) : [(q.Item, q.Count)];
+        // a Kill quest's articles to bring along (742 Crab Pincers) count like a Bring quest's
+        IEnumerable<(string Item, int Amount)> Needs(QuestDefinition q) => q.Kind is not (QuestKind.Bring or QuestKind.Kill) ? []
+            : q.Requires.Count > 0 ? q.Requires.Select(i => (i.Name, i.Amount)) : q.Kind == QuestKind.Kill ? [] : [(q.Item, q.Count)];
         bool changed = true;
         while (changed)
         {

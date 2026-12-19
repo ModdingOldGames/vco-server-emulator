@@ -217,7 +217,7 @@ public sealed partial class ClientSession
             QuestKind.Kill or QuestKind.Visit => p.Count,
             _ => StandingProgress(q, p)
         };
-        if (q.Kind is QuestKind.Bring or QuestKind.Earn) ready &= amount >= q.Count;
+        if (q.Kind is QuestKind.Bring or QuestKind.Earn or QuestKind.Deposit) ready &= amount >= q.Count;
         var contacts = new List<NpcDefinition>();
         foreach (int id in new[] { q.ReturnTo, q.Giver }.Distinct())
             if (Context.Data.Npcs.TryGetValue(id, out var n)) contacts.Add(n);

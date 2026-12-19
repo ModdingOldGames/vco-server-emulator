@@ -32,6 +32,9 @@ public enum QuestKind
     /// <summary>Take &lt;see cref="QuestDefinition.Count"/&gt; lessons at a Skill Tutor after accepting: &lt;see cref="QuestDefinition.TargetName"/&gt;
     /// names the skill or stunt to learn, empty for any (0.70 NewTask-1-741 "Learn a skill from the Skill Tutor").</summary>
     Learn = 10,
+    /// <summary>Keep at least &lt;see cref="QuestDefinition.Count"/&gt; silver coins in the bank (0.70 NewTask-1-755 "deposit at least 1
+    /// Silver Coin" at the Bank Clerk).</summary>
+    Deposit = 11,
 }
 
 /// <summary>A quest article that drops while its Bring step is open (0.70 journal articles nobody sells or crafts).</summary>
@@ -95,8 +98,11 @@ public sealed class QuestDefinition
     /// <summary>Quest received automatically when this one is completed (questlines).</summary>
     public int Next { get; set; }
     public bool Repeatable { get; set; }
-    /// <summary>Bring quests with several articles (event tasks): every one must be carried; progress counts the satisfied lines.</summary>
+    /// <summary>Bring quests with several articles (event tasks): every one must be carried; progress counts the satisfied lines.
+    /// On a Kill quest: articles to bring along besides the kills (0.70 742 "kill 1 Turtle ... collect 5 Crab Pincers").</summary>
     public List<QuestItem> Requires { get; set; } = [];
+    /// <summary>Sailors aboard the active ship at hand-in (0.70 751 "recruit 50 sailors"), at most what the ship holds.</summary>
+    public int Sailors { get; set; }
     /// <summary>Event window "MM-DD..MM-DD" (e.g. May 1st tasks "05-01..05-07"); empty = always (see PvpRules.EventsEnabled).</summary>
     public string Event { get; set; } = "";
     /// <summary>Kill quests with several kinds ("kill the Dry Mummy, the Giant Arm Mummy and the Bewitch Mummy, 20 for each"):
@@ -129,7 +135,7 @@ public sealed class QuestDefinition
 
     public int ReturnTo => Kind switch
     {
-        QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level or QuestKind.Learn => Giver,
+        QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level or QuestKind.Learn or QuestKind.Deposit => Giver,
         _ => Target != 0 ? Target : Giver,
     };
 

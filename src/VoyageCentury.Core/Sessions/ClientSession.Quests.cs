@@ -184,12 +184,16 @@ public sealed partial class ClientSession
             QuestKind.Discovery => $"discover and authenticate {quest.TargetName}",
             QuestKind.Deliver => $"deliver {Join(quest.GiveItems.Select(i => ItemName(i.Name)))} to {who(quest.Target)}",
             QuestKind.Earn => $"have {Silver(quest.Count)} silver coins with you",
+            QuestKind.Deposit => $"keep at least {Silver(quest.Count)} silver coins in the bank",
             QuestKind.Skill => $"raise {QuestSkillName(quest.Skill)} to level {quest.Count}",
             QuestKind.Rank => $"hold noble rank {quest.Count}",
             QuestKind.Learn => quest.TargetName.Length > 0 ? $"learn {QuestSkillName(quest.TargetName)} from a Skill Tutor" : "learn a skill from a Skill Tutor",
             QuestKind.Level => quest.Skill == "TOTAL" ? $"reach a total skill level of {quest.Count}" : $"reach profession level {quest.Count}",
             _ => quest.Target != 0 && quest.Target != quest.Giver ? $"speak with {who(quest.Target)}" : "report back",
         };
+        if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0)
+            objective += " and bring " + Join(quest.Requires.Select(i => $"{Math.Max(1, i.Amount)} {ItemName(i.Name)}"));
+        if (quest.Sailors > 0) objective += $" with {quest.Sailors} sailors aboard";
         if (quest.Fee > 0 && quest.Kind != QuestKind.Earn) objective += $" and pay {Silver(quest.Fee)} silver coins";
         if (quest.ReturnTo != 0 && quest.ReturnTo != quest.Target && quest.Kind is not (QuestKind.Talk or QuestKind.Deliver)) objective += $", then return to {who(quest.ReturnTo)}";
         return DialogueText(objective);
@@ -569,6 +573,7 @@ public sealed partial class ClientSession
         QuestKind.Bring when CarryingQuest(quest) => Math.Min(quest.Count, progress.Delivered),
         QuestKind.Bring => Carried(quest, progress),
         QuestKind.Earn => (int)Math.Min(quest.Count, Money),
+        QuestKind.Deposit => (int)Math.Min(quest.Count, Character.Bank),
         QuestKind.Skill => Math.Min(quest.Count, quest.Skill.StartsWith("US_", StringComparison.Ordinal) ? UniqueSkillLevel(quest.Skill) : SkillLevel(quest.Skill)),
         QuestKind.Level => Math.Min(quest.Count, QuestLevel(quest)),
         QuestKind.Rank => Math.Min(quest.Count, Character.Rank),
@@ -581,7 +586,14 @@ public sealed partial class ClientSession
     /// <summary>0.70 "The Birth of New Hero": choose a profession (development route) before handing it in.</summary>
     public const int ProfessionQuestId = 740;
 
-    private bool QuestSatisfied(QuestDefinition quest, QuestProgress progress) => (quest.Fee <= 0 || Money >= quest.Fee) && quest.Kind switch
+    /// <summary>The sailors a quest asks for are aboard (no more than the active ship holds).</summary>
+    private bool SailorsAboard(QuestDefinition quest) => quest.Sailors <= 0 || Character.Sailors >= Math.Min(quest.Sailors, FleetSailorsMax);
+
+    /// <summary>A Kill quest's articles to bring along are carried.</summary>
+    private bool KillArticlesCarried(QuestDefinition quest)
+        => quest.Kind != QuestKind.Kill || quest.Requires.All(item => Owned(item.Name) >= Math.Max(1, item.Amount));
+
+    private bool QuestSatisfied(QuestDefinition quest, QuestProgress progress) => (quest.Fee <= 0 || Money >= quest.Fee) && SailorsAboard(quest) && KillArticlesCarried(quest) && quest.Kind switch
     {
         // 740 "The Birth of New Hero" ("Choose Profession", 0.70): handed in once a development route is chosen (Ctrl+S)
         QuestKind.Talk => quest.Id != ProfessionQuestId || !IsV070 || Character.WorkRoute > 0,
@@ -658,7 +670,7 @@ public sealed partial class ClientSession
             SystemMessage("Free a bag slot for your telescope before turning in this task.", SystemMessageKind.Prompt);
             return;
         }
-        if (quest.Kind is QuestKind.Bring or QuestKind.Discovery && quest.Requires.Count > 0)
+        if (quest.Kind is QuestKind.Bring or QuestKind.Discovery or QuestKind.Kill && quest.Requires.Count > 0)
             foreach (QuestItem item in quest.Requires)
                 TakeOwned(item.Name, Math.Max(0, Math.Max(1, item.Amount) - (OversizeQuest(quest) ? Handed(progress, item.Name) : 0)), "(task item handed in)");
         else if (quest.Kind == QuestKind.Bring) TakeOwned(quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)");

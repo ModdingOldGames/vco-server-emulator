@@ -82,7 +82,9 @@ public sealed partial class Generator
 
     // ---------------------------------------------------------------- curated objectives
 
-    private sealed record Curated070(int Id, string Kind, string Spec, string Source, int Scene = 0, string? Reward = null, int Gold = 0, int Model = 0);
+    /// <summary>Also: articles a Kill step asks to bring along ("key*count; ..."); Sailors: sailors aboard at hand-in.</summary>
+    private sealed record Curated070(int Id, string Kind, string Spec, string Source, int Scene = 0, string? Reward = null, int Gold = 0, int Model = 0,
+        string? Also = null, int Sailors = 0);
 
     /// <summary>Stand-in bodies for curated monsters no model or namesake fits [low].</summary>
     private readonly Dictionary<string, (int Model, string Why)> _curatedBodies = new();
@@ -126,6 +128,14 @@ public sealed partial class Generator
         new(748, "Skill", "SKILL_HAND*1", "NewTask-1-748-N 'Go to find the Skill Tutor and learn Bare-handed Fighting' [high]; Bare-handed Fighting is a starting skill here (rules.json InitialSkills), so it is met at once [server]"),
         new(759, "Bring", "IDName00003584*1", "NewTask-1-759-N 'buy 1 Grappling Hook' from the Shipyard Boss in the Athens Port (IDName00003584) [high]; was a plain talk"),
         new(764, "Bring", "IDName00004391*1", "NewTask-1-764-N 'Find the Alchemist and buy 1 Ordinary letter paper' (IDName00004391) [high]; was a plain talk"),
+        // The Profession Mentor chain asks for everything its 0.70 text names (rc10 "chain completable"); the parser kept one part.
+        new(742, "Kill", "Turtle*1", "NewTask-1-742-N 'kill 1 Turtle, and then kill Crabs to collect 5 Crab Pincers' (IDName00004658, the crabs' 17173 drop 100% x1-2) [high]; was the turtle only", Also: "IDName00004658*5"),
+        new(745, "Kill", "Goat*1; Bellwether*1", "NewTask-1-745-N 'kill the Goat, Bellwether and collect 5 Fine Wool and 10 Wool' (IDName00000250, IDName00000248: goat and bellwether drops) [high]; was the kills only", Also: "IDName00000250*5; IDName00000248*10"),
+        new(747, "Bring", "IDName00003397*1; IDName_CJ002141*1; IDName00003703*1", "NewTask-1-747-N 'Inferior Pickaxe, Level 1 Mould from the Blacksmith, 1 Inferior Sewing Kit from the Tailor' (IDName00003703) [high]; was without the sewing kit"),
+        new(751, "Bring", "IDName00004590*1000", "NewTask-1-751-N 'buy 1000 Provisions and recruit 50 sailors' [high]; the sailors: aboard at hand-in, at most what the ship holds [server]; was the provisions only", Sailors: 50),
+        new(753, "Bring", "IDName00003413*5; IDName00003423*5", "NewTask-1-753-N 'buy 5 boxes of Wheat and 5 boxes of mutton' at the Alexandria Trader (IDName00003413, IDName00003423) [high]; was the mutton only"),
+        new(755, "Deposit", "SILVER*1", "NewTask-1-755-N 'Find the Bank Clerk to deposit at least 1 Silver Coin' = 1 silver kept in the bank (QuestKind.Deposit) [high]; was 'pay 1 silver' carried"),
+        new(756, "Bring", "IDName00000333*400; IDName00004052*1; IDName00000579*70", "NewTask-1-756-N 'buy 400 Cannon Balls, 1 Ship Armour and 70 cannons' from the Athens Port Shipyard Boss [high]; Level 1 Ship Armour (IDName00004052) on the shipyard shelf again; was without the cannon balls"),
         new(758, "Skill", "US_HOOK*1", "'Ask the Skill Tutor to improve grappling of Sea Battle to at least level 1' = the stunt Grappling (US_HOOK) learned [high]"),
         new(830, "Bring", "IDName00003492*5", "story: 'national features of paintings. I need 5 ... go to Algiers Exchange to buy them' = 5 Oil Painting (IDName00003492, a trade good) [medium]"),
         new(831, "Bring", "cbtsp1*6", "story: 'bring me 6 Metal Board Treasure Map Pieces, I will give you 500 thousand silver coins' (cbtsp1) [high]", Gold: 500_000),
@@ -164,9 +174,10 @@ public sealed partial class Generator
             }
             if (parts.Count == 0) { _notes.Add($"journal override {entry.Id}: an article did not resolve, left as parsed"); continue; }
             // A talk step's report NPC becomes the turn-in of the objective (Kill and Level steps return to their giver).
-            if (quest.Kind is "Talk" or "Level" && entry.Kind is "Kill" or "Skill" or "Learn" && quest.Target != 0) quest.Giver = quest.Target;
+            if (quest.Kind is "Talk" or "Level" && entry.Kind is "Kill" or "Skill" or "Learn" or "Deposit" && quest.Target != 0) quest.Giver = quest.Target;
             quest.Kind = entry.Kind;
             quest.Targets = null; quest.Requires = null; quest.Item = null;
+            if (entry.Sailors > 0) quest.Sailors = entry.Sailors;
             if (entry.Kind == "Skill")
             {
                 // QuestDefinition.Skill is the objective; the experience reward moves to SkillRewards.
@@ -176,6 +187,14 @@ public sealed partial class Generator
                 quest.Count = parts[0].Amount;
                 quest.Target = 0;
                 quest.TargetName = parts[0].Name;
+            }
+            else if (entry.Kind == "Deposit")
+            {
+                // silver kept in the bank (QuestKind.Deposit); nothing is paid
+                quest.Target = 0;
+                quest.TargetName = null;
+                quest.Count = parts[0].Amount;
+                quest.Fee = null;
             }
             else if (entry.Kind == "Learn")
             {
@@ -193,6 +212,9 @@ public sealed partial class Generator
                 if (entry.Scene != 0 && _scenes.ContainsKey(entry.Scene)) _questSpawnScenes[entry.Id] = entry.Scene;
                 if (entry.Model != 0 && _creatures.TryGetValue(entry.Model, out CreatureOut? stand))
                     _curatedBodies[Norm(parts[0].Name)] = (entry.Model, $"model {entry.Model} ({stand.Name}) as a stand-in body [low]");
+                if (entry.Also is { } also)
+                    quest.Requires = also.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .Select(p => p.Split('*')).Select(p => new QuestItemOut { Name = p[0], Amount = Math.Max(1, Number(p[1])) }).ToList();
             }
             else
             {
@@ -204,7 +226,7 @@ public sealed partial class Generator
             if (entry.Reward is { } reward && reward.Split('*') is { Length: 2 } r && (r[0].StartsWith('@') ? KeyOf(r[0][1..]) : r[0]) is { } prize)
                 (quest.RewardItems ??= new List<QuestItemOut>()).Add(new QuestItemOut { Name = prize, Amount = Number(r[1]) });
             if (entry.Gold > 0) quest.Gold = Math.Max(quest.Gold, entry.Gold);
-            quest.Source = Regex.Replace(quest.Source, @"; objective '[^']*' parsed[^;]*", "") + $"; objective curated ({entry.Kind.ToLowerInvariant()} {string.Join(", ", parts.Select(p => $"{p.Amount} {NameOf(p.Name)}"))}): {entry.Source}";
+            quest.Source = Regex.Replace(quest.Source, @"; objective '[^']*' parsed[^;]*", "") + $"; objective curated ({entry.Kind.ToLowerInvariant()} {(entry.Kind == "Deposit" ? $"{parts[0].Amount} silver" : string.Join(", ", parts.Select(p => $"{p.Amount} {NameOf(p.Name)}")))}{(quest.Kind == "Kill" && quest.Requires is { Count: > 0 } along ? ", bring " + string.Join(", ", along.Select(p => $"{p.Amount} {NameOf(p.Name)}")) : "")}{(entry.Sailors > 0 ? $", {entry.Sailors} sailors aboard" : "")}): {entry.Source}";
             changed++;
         }
         return changed;

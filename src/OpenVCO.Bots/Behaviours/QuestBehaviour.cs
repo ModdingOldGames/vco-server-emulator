@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenVCO.Bots.Autopilot;
+using OpenVCO.Bots.Perception;
+using OpenVCO.Client;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
 using OpenVCO.Client.World;
@@ -26,6 +29,7 @@ namespace OpenVCO.Bots.Behaviours
         private bool _acceptSent;
         private double _startedAt;
         private int _target;
+        private double _nextPick;
         private double _nextSwing;
         private int _killsAtStart;
         private readonly Dictionary<int, double> _avoid = new Dictionary<int, double>();
@@ -82,7 +86,7 @@ namespace OpenVCO.Bots.Behaviours
                 case "Visit":
                     return q.Scene != 0 && c.Atlas.Route(giver.Scene, q.Scene, allowSea: false) != null;
                 case "Kill":
-                    return HuntScene(c, q) != 0;
+                    return HuntScene(c, q.TargetName) != 0 && q.Collect.All(need => c.See.CountOf(need.Item) >= need.Amount || Dropper(c, need.Item) != null);
                 case "Learn":
                     return Tutor(c) != null && LessonKey(c, q) != null;
                 default:
@@ -118,11 +122,28 @@ namespace OpenVCO.Bots.Behaviours
 
         private static AtlasNpc? Npc(BotContext c, int id) => id == 0 ? null : c.Atlas.Npcs.FirstOrDefault(n => n.Id == id);
 
-        private static int HuntScene(BotContext c, AtlasQuest q)
+        /// <summary>The weakest land monster in reach whose loot holds the article (a Kill step's Collect).</summary>
+        private static string? Dropper(BotContext c, string item)
+        {
+            int max = Fighting.MaxMonsterLevel(c);
+            return c.Atlas.DroppersOf(item).Where(m => m.Level <= max).Select(m => m.Name).FirstOrDefault(name => HuntScene(c, name) != 0);
+        }
+
+        /// <summary>What a Kill step hunts now: its target until the kills are made, then the droppers of an article still missing;
+        /// null when everything is done.</summary>
+        private string? Prey(BotContext c, AtlasQuest q)
+        {
+            if ((c.See.KillsByName.TryGetValue(q.TargetName, out int killed) ? killed : 0) - _killsAtStart < q.Count) return q.TargetName;
+            foreach ((string item, int amount) in q.Collect)
+                if (c.See.CountOf(item) < amount) return Dropper(c, item) ?? q.TargetName;
+            return null;
+        }
+
+        private static int HuntScene(BotContext c, string prey)
         {
             int max = Fighting.MaxMonsterLevel(c);
             return c.Atlas.Monsters
-                .Where(m => m.Name.Equals(q.TargetName, StringComparison.OrdinalIgnoreCase) && m.Level <= max && !WorldAtlas.IsSeaKind(c.Atlas.KindOf(m.Scene)))
+                .Where(m => m.Name.Equals(prey, StringComparison.OrdinalIgnoreCase) && m.Level <= max && !WorldAtlas.IsSeaKind(c.Atlas.KindOf(m.Scene)))
                 .Select(m => m.Scene).Distinct()
                 .Where(scene => c.Atlas.Route(c.See.SceneId, scene, allowSea: false) != null)
                 .OrderBy(scene => c.Atlas.Route(c.See.SceneId, scene, allowSea: false)!.Count).FirstOrDefault();
@@ -320,8 +341,17 @@ namespace OpenVCO.Bots.Behaviours
                 return c.Nav.TravelStatus == NavStatus.Failed ? GiveUp(c, "cannot reach the scene") : BehaviourResult.Running;
             }
             if (q.Kind == "Learn") return Learn(c, q);
-            // Kill: hunt monsters of that name until the count is reached (counted from our own kill notices).
-            if ((c.See.KillsByName.TryGetValue(q.TargetName, out int killed) ? killed : 0) - _killsAtStart >= q.Count)
+            // Kill: hunt monsters of that name until the count is reached (counted from our own kill notices), then the
+            // monsters that drop the articles to bring along
+            // the spoils window (view 25): take the articles to bring along
+            if (q.Collect.Count > 0 && c.Time >= _nextPick)
+            {
+                foreach (ItemSlot spoil in c.See.Items(FarmBehaviour.SpoilsView).Where(i => q.Collect.Any(n => n.Item == i.Name)).ToList())
+                    c.Client.ClickItem(FarmBehaviour.SpoilsView, spoil.Index);
+                _nextPick = c.Time + 1.5;
+            }
+            string? prey = Prey(c, q);
+            if (prey == null)
             {
                 HandIn(c);
                 return BehaviourResult.Running;
@@ -330,11 +360,11 @@ namespace OpenVCO.Bots.Behaviours
             Entity? target = _target != 0 ? c.World.Find(_target) : null;
             if (target == null || !target.Visible || target.Int("Dead") != 0)
             {
-                target = c.See.Monsters.Where(m => m.Name.Equals(q.TargetName, StringComparison.OrdinalIgnoreCase) && m.Visible).OrderBy(c.See.DistanceTo).FirstOrDefault();
+                target = c.See.Monsters.Where(m => m.Name.Equals(prey, StringComparison.OrdinalIgnoreCase) && m.Visible).OrderBy(c.See.DistanceTo).FirstOrDefault();
                 _target = target?.Id ?? 0;
                 if (target == null)
                 {
-                    int scene = HuntScene(c, q);
+                    int scene = HuntScene(c, prey);
                     if (scene == 0) return GiveUp(c, "no hunting ground");
                     if (scene != c.See.SceneId)
                     {
@@ -342,7 +372,7 @@ namespace OpenVCO.Bots.Behaviours
                         c.Nav.Update();
                         return c.Nav.TravelStatus == NavStatus.Failed ? GiveUp(c, "cannot reach the hunting ground") : BehaviourResult.Running;
                     }
-                    AtlasMonster? spawn = c.Atlas.Monsters.FirstOrDefault(m => m.Scene == scene && m.Name.Equals(q.TargetName, StringComparison.OrdinalIgnoreCase));
+                    AtlasMonster? spawn = c.Atlas.Monsters.FirstOrDefault(m => m.Scene == scene && m.Name.Equals(prey, StringComparison.OrdinalIgnoreCase));
                     if (spawn != null && c.Nav.Update() != NavStatus.Moving && c.See.DistanceTo(spawn.X, spawn.Z) > 8f) c.Nav.GoTo(spawn.X, spawn.Z, 4f);
                     return BehaviourResult.Running;
                 }

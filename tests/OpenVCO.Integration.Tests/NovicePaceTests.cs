@@ -51,6 +51,8 @@ public sealed class NovicePaceTests
         // the 0.70 chain is meant to carry a new captain up one vocation level a step [high]
         ("The Birth of New Hero 740-749", 740, 749, 13),
         ("Profession Quest 750-764", 750, 764, 21),
+        // the two repeatable hunts that close the chain (rc10: 756 no longer stops it, so they are played through to 766)
+        ("Profession Quest 765-766", 765, 766, 21),
     ];
 
     [Client070InstallFact]
@@ -119,6 +121,8 @@ public sealed class NovicePaceTests
                     for (int i = 0; i < count; i++)
                         if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
                 }
+                // the articles a Kill step asks to bring along (742 Crab Pincers, 745 wool)
+                foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
                 break;
             case QuestKind.Bring:
                 if (quest.Requires.Count > 0) foreach (QuestItem item in quest.Requires) Give(item.Name, Math.Max(1, item.Amount) - s.Owned(item.Name));
@@ -144,11 +148,19 @@ public sealed class NovicePaceTests
             case QuestKind.Rank:
                 c.Rank = Math.Max(c.Rank, quest.Count);
                 break;
+            case QuestKind.Deposit:
+                if (c.Bank < quest.Count)
+                {
+                    s.SetMoney(Math.Max(s.Money, quest.Count));
+                    s.Deposit(quest.Count - c.Bank);
+                }
+                break;
             case QuestKind.Learn:
                 for (int i = 0; i < quest.Count; i++) s.OnLessonTaken(quest.TargetName.Length > 0 ? quest.TargetName : "SKILL_MINING");
                 break;
         }
         if (quest.Fee > 0 && s.Money < quest.Fee) s.SetMoney(quest.Fee);
+        if (quest.Sailors > 0) c.Sailors = Math.Max(c.Sailors, Math.Min(quest.Sailors, s.FleetSailorsMax));
         s.OnNpcTalked(quest.ReturnTo);
         return s.QuestCompleted(quest.Id);
     }
@@ -171,12 +183,8 @@ public sealed class NovicePaceTests
         Assert.Equal("SKILL_HAND", book.Find(748)!.Skill);
         Assert.Equal((QuestKind.Bring, "IDName00003584"), (book.Find(759)!.Kind, book.Find(759)!.Item));
         Assert.Equal((QuestKind.Bring, "IDName00004391"), (book.Find(764)!.Kind, book.Find(764)!.Item));
-        // 741 and 748 are offered; 759 and 764 stand behind 756 "The King's Reward 1" (Ship Armour), hidden on its own account
         foreach (int id in new[] { 741, 748, 759, 764 })
-            Assert.True(!book.IsHidden(id) || !book.Hidden[id].Contains(book.Find(id)!.Item.Length > 0 ? book.Find(id)!.Item : "Skill Tutor", StringComparison.Ordinal),
-                $"{id} hidden: {(book.IsHidden(id) ? book.Hidden[id] : "")}");
-        Assert.False(book.IsHidden(741));
-        Say("hidden: " + string.Join("; ", Enumerable.Range(740, 27).Where(book.IsHidden).Select(id => $"{id} {book.Hidden[id]}")));
+            Assert.False(book.IsHidden(id), $"{id} hidden: {(book.IsHidden(id) ? book.Hidden[id] : "")}");
 
         ServerContext context = server.Context;
         var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "skillmaster", Password = "pw" });
@@ -193,6 +201,81 @@ public sealed class NovicePaceTests
             s.OnLessonTaken("SKILL_MINING");
             s.OnNpcTalked(master.ReturnTo);
             Assert.True(s.QuestCompleted(741), "741 not handed in after a lesson");
+        }
+        client.Dispose();
+    }
+
+    /// <summary>
+    /// The Profession Mentor chain 740-766 can be played to its end (rc10): 756 "The King's Reward 1" asks for Ship Armour, which
+    /// the Athens Port Shipyard Boss sells again (Level 1 Ship Armour, 1,300 silver: WikiHouse ShipItem/Armour 2007 [high]; the IGG
+    /// city page lists armour at the Athens, Alexandria and Beirut shipyards [high]), and every step asks what its 0.70 text names:
+    /// 742 5 Crab Pincers besides the turtle, 745 5 Fine Wool and 10 Wool, 747 an Inferior Sewing Kit, 751 50 sailors aboard,
+    /// 753 Wheat with the mutton, 755 a deposit at the bank (carrying silver is not enough), 756 400 Cannon Balls.
+    /// </summary>
+    [Client070InstallFact]
+    public async Task The_profession_mentor_chain_is_offered_to_its_end_and_asks_its_070_articles()
+    {
+        var server = _fixture.Server!;
+        ServerContext context = server.Context;
+        QuestBook book = QuestBook.For(server.Settings);
+        Assert.Empty(Enumerable.Range(740, 27).Where(book.IsHidden).Select(id => $"{id} {book.Hidden[id]}"));
+        QuestDefinition Q(int id) => book.Find(id)!;
+        string[] Articles(int id) => Q(id).Requires.Select(i => $"{i.Name}*{Math.Max(1, i.Amount)}").ToArray();
+        Assert.Equal((QuestKind.Kill, "Turtle"), (Q(742).Kind, Q(742).TargetName));
+        Assert.Equal(["IDName00004658*5"], Articles(742));
+        Assert.Equal(["IDName00000250*5", "IDName00000248*10"], Articles(745));
+        Assert.Contains("IDName00003703*1", Articles(747));
+        Assert.Equal((QuestKind.Bring, "IDName00004590", 1000, 50), (Q(751).Kind, Q(751).Item, Q(751).Count, Q(751).Sailors));
+        Assert.Equal(["IDName00003413*5", "IDName00003423*5"], Articles(753));
+        Assert.Equal((QuestKind.Deposit, 1, 0), (Q(755).Kind, Q(755).Count, Q(755).Fee));
+        Assert.Equal(["IDName00000333*400", "IDName00004052*1", "IDName00000579*70"], Articles(756));
+        // the Athens Port shipyard sells the Level 1 Ship Armour at its 2007 price
+        NpcDefinition yard = context.Data.Npcs.Values.Single(n => n.Scene == 1024002 && n.Name == "Shipyard Boss");
+        Assert.Contains(yard.Shop!.Values, shelf => shelf.Contains("IDName00004052"));
+        Assert.Equal(1300, context.Data.PriceOf("IDName00004052"));
+        Say("756 at the shipyard: " + string.Join(", ", Q(756).Requires.Select(i => $"{i.Amount} x {context.Data.NameOf(i.Name)} at {context.Data.ShopPriceOf(i.Name)}"))
+            + $" = {Q(756).Requires.Sum(i => (long)i.Amount * context.Data.ShopPriceOf(i.Name)):N0} silver; the chain pays {Enumerable.Range(740, 16).Sum(id => (long)Q(id).Gold):N0} silver through 755");
+
+        var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "kingsreward", Password = "pw" });
+        await client.JoinAsync("KingsReward");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
+        lock (context.World.Sync)
+        {
+            ClientSession s = context.World.FindPlayer("KingsReward")!;
+            void Start(int id)
+            {
+                foreach (int pre in Q(id).Prerequisites)
+                    if (!s.QuestCompleted(pre)) s.Character.CompletedQuests.Add(new QuestProgress { Id = pre, Date = "2007-01-01" });
+                if (!s.QuestActive(id)) s.StartQuest(Q(id));
+                Assert.True(s.QuestActive(id), $"{id} not started");
+            }
+            // 742: the turtle alone is not enough
+            Start(742);
+            MonsterDefinition turtle = context.Data.Monsters.Values.Where(m => m.Name == "Turtle").OrderBy(m => m.Id).First();
+            s.OnMonsterKilled(turtle.Id);
+            s.OnNpcTalked(Q(742).ReturnTo);
+            Assert.False(s.QuestCompleted(742), "742 handed in without the Crab Pincers");
+            // 755: silver carried is not a deposit
+            Start(755);
+            s.SetMoney(10_000);
+            s.OnNpcTalked(Q(755).ReturnTo);
+            Assert.False(s.QuestCompleted(755), "755 handed in without a deposit");
+            s.Deposit(1);
+            s.OnNpcTalked(Q(755).ReturnTo);
+            Assert.True(s.QuestCompleted(755), "755 not handed in after a deposit of 1 silver");
+            // 751: the provisions without the sailors are not enough
+            Start(751);
+            s.Character.Sailors = 0;
+            if (!(bool)ReceiveIntoBag.Invoke(s, ["IDName00004590", context.Data.PhotoOf("IDName00004590"), 1000, "(test)", null])!)
+            {
+                Dictionary<int, ItemStack> page = s.Bags[ViewId.ShipArticle];
+                page[Enumerable.Range(1, ViewId.BagSlots).First(slot => !page.ContainsKey(slot))] = new ItemStack { Name = "IDName00004590", Amount = 1000 };
+            }
+            s.OnNpcTalked(Q(751).ReturnTo);
+            Assert.False(s.QuestCompleted(751), "751 handed in without sailors");
+            s.Character.Sailors = Math.Min(50, s.FleetSailorsMax);
+            s.OnNpcTalked(Q(751).ReturnTo);
+            Assert.True(s.QuestCompleted(751), $"751 not handed in with {s.Character.Sailors} sailors aboard");
         }
         client.Dispose();
     }

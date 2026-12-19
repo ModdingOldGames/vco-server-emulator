@@ -57,6 +57,8 @@ public sealed class QuestOut
     public bool? Repeatable { get; set; }
     public List<QuestItemOut>? Targets { get; set; }
     public int? Fee { get; set; }
+    /// <summary>Sailors aboard at hand-in (QuestDefinition.Sailors).</summary>
+    public int? Sailors { get; set; }
     public int? CooldownHours { get; set; }
     public int? MinLevel { get; set; }
     public int? MaxLevel { get; set; }

@@ -82,6 +82,9 @@ namespace OpenVCO.Bots.Knowledge
         public bool Aggressive { get; set; }
         public float X { get; set; }
         public float Z { get; set; }
+        /// <summary>The model and own loot table (the server's Gameplay.LootFor: own table, else the model's).</summary>
+        public int Model { get; set; }
+        public string Loot { get; set; } = "";
     }
 
     public sealed class AtlasSeaNpc
@@ -165,6 +168,8 @@ namespace OpenVCO.Bots.Knowledge
         public List<int> PrerequisiteAny { get; } = new List<int>();
         public bool Gated { get; set; }
         public int Next { get; set; }
+        /// <summary>A Kill step's articles to bring along (0.70 742 "kill 1 Turtle ... collect 5 Crab Pincers"): monster loot.</summary>
+        public List<(string Item, int Amount)> Collect { get; } = new List<(string Item, int Amount)>();
 
         /// <summary>Where the quest is handed in: the giver for Kill/Visit/Earn/Skill/Rank, else the target (the server's ReturnTo).</summary>
         public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" or "Level" or "Learn" ? Giver : Target != 0 ? Target : Giver;
@@ -404,7 +409,10 @@ namespace OpenVCO.Bots.Knowledge
                 };
                 foreach (object? p in MiniJson.AsList(q.Get("Prerequisites"))) if (p is double d) quest.Prerequisites.Add((int)d);
                 foreach (object? p in MiniJson.AsList(q.Get("PrerequisiteAny"))) if (p is double d) quest.PrerequisiteAny.Add((int)d);
-                quest.Gated = q.Str("Event").Length > 0 || MiniJson.AsList(q.Get("Requires")).Count > 0
+                if (quest.Kind == "Kill")
+                    foreach (object? r in MiniJson.AsList(q.Get("Requires")))
+                        if (r is Dictionary<string, object?> need && need.Str("Name").Length > 0) quest.Collect.Add((need.Str("Name"), Math.Max(1, need.Int("Amount"))));
+                quest.Gated = q.Str("Event").Length > 0 || (quest.Kind != "Kill" && MiniJson.AsList(q.Get("Requires")).Count > 0)
                     || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || q.Get("Repeatable") is true;
                 Quests[id] = quest;
             }
@@ -548,6 +556,8 @@ namespace OpenVCO.Bots.Knowledge
             Aggressive = m.Bool("Aggressive"),
             X = (float)m.Num("X"),
             Z = (float)m.Num("Z"),
+            Model = m.Int("Model"),
+            Loot = m.Str("Loot"),
         };
 
         private void LoadMonsters(string handPath, string generatedPath)
@@ -605,6 +615,15 @@ namespace OpenVCO.Bots.Knowledge
         /// <summary>A gathering yield (resources.json node yields): a crafting material.</summary>
         public bool IsMaterial(string item) => _materials.Contains(item);
 
+        /// <summary>Land monsters whose loot holds the article (their own table, else their model's), weakest first.</summary>
+        public IEnumerable<AtlasMonster> DroppersOf(string item)
+            => Monsters.Where(m => (m.Loot.Length > 0 && _loot.ContainsKey(m.Loot) ? m.Loot : _lootByModel.TryGetValue(m.Model, out string? t) ? t : "") is { Length: > 0 } table
+                                   && _loot.TryGetValue(table, out HashSet<string>? items) && items.Contains(item))
+                .OrderBy(m => m.Level).ThenBy(m => m.Id);
+
+        private readonly Dictionary<string, HashSet<string>> _loot = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        private readonly Dictionary<int, string> _lootByModel = new Dictionary<int, string>();
+
         /// <summary>A good some port's trader sells (shelf 21, trade goods).</summary>
         public bool IsTradeGood(string item) => Npcs.Any(npc => npc.Shop.TryGetValue(21, out List<string>? goods) && goods.Contains(item));
 
@@ -640,7 +659,15 @@ namespace OpenVCO.Bots.Knowledge
         private void LoadMaterials(string path)
         {
             if (!File.Exists(path)) return;
-            if (!(Read(path) is Dictionary<string, object?> root) || !(root.Get("Nodes") is List<object?> nodes)) return;
+            if (!(Read(path) is Dictionary<string, object?> root)) return;
+            if (root.Get("LootTables") is Dictionary<string, object?> tables)
+                foreach (KeyValuePair<string, object?> table in tables)
+                    _loot[table.Key] = new HashSet<string>(MiniJson.AsList(table.Value).OfType<Dictionary<string, object?>>()
+                        .Where(d => d.Num("ChancePercent") > 0 || d.Get("ChancePercent") == null).Select(d => d.Str("Item")), StringComparer.Ordinal);
+            if (root.Get("LootByModel") is Dictionary<string, object?> byModel)
+                foreach (KeyValuePair<string, object?> pair in byModel)
+                    if (int.TryParse(pair.Key, out int model) && pair.Value is string name) _lootByModel[model] = name;
+            if (!(root.Get("Nodes") is List<object?> nodes)) return;
             foreach (object? node in nodes)
                 if (node is Dictionary<string, object?> n && n.Get("Yields") is List<object?> yields)
                     foreach (object? y in yields)
