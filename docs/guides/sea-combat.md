@@ -86,9 +86,9 @@ Sea bosses carry heavy guns of their own, and you may find them among a boss's s
 <!-- gen:sea-cannons boss -->
 | Cannon | Grade | Attack | Range | Arc | Reload (s) | Price |
 |---|---|---|---|---|---|---|
-| BOSS Class One Cannons | 5 | 16 | 195 | 90 | 4 | 0 |
-| BOSS Class Two Cannons | 7 | 19 | 195 | 90 | 4 | 0 |
-| BOSS Class Three Cannons | 9 | 22 | 210 | 90 | 4 | 0 |
+| BOSS Class One Cannons | 5 | 16 | 195 | 90 | 4 | 50,000 |
+| BOSS Class Two Cannons | 7 | 19 | 195 | 90 | 4 | 132,000 |
+| BOSS Class Three Cannons | 9 | 22 | 210 | 90 | 4 | 257,000 |
 <!-- /gen -->
 
 Ship guns do not wear out.

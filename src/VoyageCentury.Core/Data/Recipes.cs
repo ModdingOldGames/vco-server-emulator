@@ -67,6 +67,10 @@ public sealed class RecipeRules
     public Dictionary<string, string> SuccessStunts { get; set; } = new() { ["SKILL_ALCHEMY"] = "US_ALCHEMY2", ["SKILL_SHIPBUILDING"] = "US_SHIPBUILDING2" };
     public int SuccessStuntPercentPerLevel { get; set; } = 1;
 
+    /// <summary>Success a learned crafting knowledge stunt (WORK_MAKE_*, ClientSession.KnowledgeStunts) adds to its craft
+    /// [server: the tooltip says only "Enables you to produce ..."].</summary>
+    public int KnowledgeSuccessPercent { get; set; } = 5;
+
     /// <summary>Skill levels per product level: a recipe of skill level L makes a level (L - 1) / 10 + 1 article, which the
     /// tool tier must reach (Inferior 1-3, plain 4-7, High-level 8-10: vc.woniu.com tool series 2008 [medium]).</summary>
     public int LevelsPerProductLevel { get; set; } = 10;

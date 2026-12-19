@@ -323,7 +323,7 @@ public sealed partial class ArenaDirectory
                 if (won) fighter.SetMoney(fighter.Money + WinSilver);
             }
             if (!fighter.InWorld) continue;
-            fighter.SystemMessage(text + (winner == null ? "" : won ? $" You win {(match.Team ? TeamWinPoints : WinPoints)} arena points and {WinSilver} silver coins." : $" You gain {LosePoints} arena point."), SystemMessageKind.System);
+            fighter.SystemMessage(text + (winner == null ? "" : won ? $" You win {(match.Team ? TeamWinPoints : WinPoints)} arena points and {WinSilver} silver coins." : LosePoints > 0 ? $" You gain {LosePoints} arena point{(LosePoints == 1 ? "" : "s")}." : ""), SystemMessageKind.System);
             if (match.Out.Contains(fighter)) { fighter.Save(); continue; }
             fighter.RestoreAfterArena();
             if (fighter.Copy == match.Copy.Id)

@@ -132,7 +132,8 @@ last `DuelSeconds` (180), are forfeited beyond `DuelLeash` (60 units) and end wh
   [server estimates]. Ship durability returns to 1 [2007 FAQ quoted above]. In-place party resurrection
   is separate. A qualified teammate nearby at PvE defeat has 20 seconds to revive the captain [server].
   Reborn uses 20% of maximum HP from the 0.70 Suspend.ini skill tooltip. Handbook entry EB040456
-  instead lists 100 HP. Neither specifies the captain's HP on returning to port.
+  instead lists 100 HP; the client's handbook window shows that page with "20% of the maximum HP" (rc10,
+  Client070Panels PageFixes), so code and handbook agree. Neither specifies the captain's HP on returning to port.
 
 ## Exploration (telescope discoveries)
 

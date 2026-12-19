@@ -541,7 +541,13 @@
     "CreationFee": 100000,
     "Supporters": 4,
     "RequireSupporters": true,
-    "MemberLimit": 20
+    "MemberLimit": 20,
+    "LevelCommerce": [0, 0, 500, 2000, 4500, 9000],
+    "SilverPerContribution": 500,
+    "TaskMetals": ["IDName00003823", "IDName00003824", "IDName00003825", "IDName00003826", "IDName00003827", "IDName00003828", "IDName00003830", "IDName00003507", "IDName00003831", "IDName00003833"],
+    "TaskTimbers": ["IDName00003846", "IDName00003847", "IDName00003848", "IDName00003849", "IDName00003850", "IDName00003851", "IDName00003852", "IDName00003853", "IDName00003854", "IDName00003855"],
+    "TaskBase": 16,
+    "TaskContributionPerLevel": 50
   },
   "CityNames": {
     "1024001": "IDName00000306",
@@ -586,6 +592,8 @@
     "Skills.ManeuverExperience": "Estimated 5 x ship tier (minimum 5) per high-sea tick. Calibrated against the two-week trading example, Sina 2005-01-14 /198344.shtml. No measured 0.70 ship XP tick.",
     "Skills.StructureSharePercent/SeaBattleExperiencePerDamage/EloquenceExperiencePerProfit": "Existing estimates. Snail hhcs_1 and Sina 2005-04-28 confirm combat and trade sources, not multipliers. See docs/ship-experience.md.",
     "Skills.ExperienceFactor": "XP(L->L+1) = 50(L+1)^3, research sec3_skill_xp_curve (17173 20071113145849479.shtml) [high]",
+    "Guild.LevelCommerce/Task*": "commercial points per guild level 2: 500, 3: 2,000, 4: 4,500, 5: 9,000; a level-n material task = n business points = 50n contribution (https://zephyrus.forumotion.com/t40-guild-hahaha, mark03, 2008-02-29, research-070/forums-en/rules_found.csv #16-17 [medium]); task size 16 - n metals or timbers of level n, worked out from the post's tables [medium]; materials by level: 0.70 stuffmap.ini [ConsResMetal]/[ConsResWood] [client]; points are a running total, the guild rises when it reaches a level's figure, level 5 is the top until a source names more [server]",
+    "Guild.SilverPerContribution": "one contribution point for each 500 silver given (https://zephyrus.forumotion.com/t16-how-do-i-contribute-points-to-the-guild, vizoere, 2008-02-16, research-070/forums-en/rules_found.csv #15 [medium])",
     "Skills.PhaseOneCap/PhaseTwoCap": "31 / 100, research sec3_skills_and_promotions [high] (VKen85 notes 99 in Feb 2007)",
     "Skills.PromotedSkillLimit/FreePromotions/PaidPromotionFee": "7 phase-2 skills incl. Voyage, the 7th costs 5,000,000 (EN 2007; 8 in CN Ch.2 Pt.2), research sec3_skills_and_promotions + Fandom Character skill [high]",
     "Skills.TitleFees/TitleReputation": "Lv 11/31/51/71/91: 3,500/60,000/280,000/840,000/1,800,500 silver, +35/600/2,800/8,400/18,000 reputation, StrategyWiki Skills via research [high]; one title per milestone and skill (Data/SkillTitles.cs: 0.70 namelist.idres IDName00006582-6750 [client], StrategyWiki 2009-11 [high])",

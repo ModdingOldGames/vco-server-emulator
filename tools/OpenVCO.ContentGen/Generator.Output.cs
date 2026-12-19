@@ -50,7 +50,7 @@ public sealed partial class Generator
         Json.Write(Out("strings.json"), new
         {
             Header = Header("resource/UI/lang/china/mapped/namelist.idres", "server-only quest articles (Generator.Journal070Objectives.cs ServerArticles)"),
-            Strings = Merged(new SortedDictionary<string, string>(_client.Names, StringComparer.Ordinal), _extraStrings),
+            Strings = Renamed(Merged(new SortedDictionary<string, string>(_client.Names, StringComparer.Ordinal), _extraStrings)),
         });
         WriteCatalogs(Out);
         WriteGameplay(Out);
@@ -145,6 +145,28 @@ public sealed partial class Generator
     private static SortedDictionary<string, string> Merged(SortedDictionary<string, string> names, IDictionary<string, string> extra)
     {
         foreach ((string key, string name) in extra) names.TryAdd(key, name);
+        return names;
+    }
+
+    /// <summary>
+    /// Namelist entries that give two different things one name; the replacement is the 0.70 client's own text for that key.
+    /// US_ALCHEMY4 (Alchemy's active stunt) and US_TOXIC (Medicine's passive) are both "Poisoning" in namelist.idres; the
+    /// Suspend.ini hover title of US_ALCHEMY4 reads "Poison" [client]. The instant healing potions IDName00013050-13052 (治疗药水,
+    /// suspend_goods.ini "Recover 100 points of HP ... for once") share their English names with the lasting ones 3637/3639/3641
+    /// (治愈药水): they are told apart by "(instant)" [server].
+    /// </summary>
+    private static readonly Dictionary<string, string> NameFixes = new(StringComparer.Ordinal)
+    {
+        ["US_ALCHEMY4"] = "Poison",
+        ["IDName00013050"] = "Low-level Healing Potion (instant)",
+        ["IDName00013051"] = "Secondary Healing Potion (instant)",
+        ["IDName00013052"] = "High-level Healing Potion (instant)",
+    };
+
+    private static SortedDictionary<string, string> Renamed(SortedDictionary<string, string> names)
+    {
+        foreach ((string key, string name) in NameFixes)
+            if (names.ContainsKey(key)) names[key] = name;
         return names;
     }
 

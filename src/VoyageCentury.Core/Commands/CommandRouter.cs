@@ -42,7 +42,7 @@ public sealed class CommandRouter
     /// </summary>
     public static readonly IReadOnlySet<string> PlayerSlashCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/guildwar", "/siege", "/sieges", "/explore", "/authenticate",
+        "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/guildwar", "/guilddonate", "/guildtask", "/guild", "/siege", "/sieges", "/explore", "/authenticate",
         "/sail", "/land", "/bribe", "/amity", "/charmodel", "/cmd",
     };
 

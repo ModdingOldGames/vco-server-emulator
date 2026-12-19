@@ -371,7 +371,7 @@ you "Fine work: attack +N". The bonus stays with the article through trades, mai
 | Split | Sewing | 10 | active, 100 SP, 10 s | takes a worn outfit or hat apart into half its materials | takes a worn outfit or hat apart into half its materials |
 | Tailor Spirit | Sewing | 10 | passive | max SP +5 | max SP +50 |
 | Armor Maintenance | Sewing | 10 | passive | 5% of the wear on clothes is spared | 50% of the wear on clothes is spared |
-| Poisoning | Alchemy | 10 | active, 100 SP, 300 s | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 1 every 2 s to every enemy within 8 m of the target | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 10 every 2 s to every enemy within 8 m of the target |
+| Poison | Alchemy | 10 | active, 100 SP, 300 s | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 1 every 2 s to every enemy within 8 m of the target | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 10 every 2 s to every enemy within 8 m of the target |
 | Apothecary Spirit | Alchemy | 10 | passive | max SP +5 | max SP +50 |
 | Optimizing and Refining | Alchemy | 10 | passive | alchemy success +1% | alchemy success +10% |
 | Effectiveness Enhancement | Alchemy | 10 | passive | lasting potions on yourself work 10% more | lasting potions on yourself work 100% more |
@@ -383,9 +383,11 @@ you "Fine work: attack +N". The bonus stays with the article through trades, mai
 
 - The **Spirit** stunts raise your maximum SP, so you compose longer before resting.
 - Weapon and Armor Maintenance spare your gear wear; Rapid Repair(ing) mends all worn weapons or clothes at once.
-- Split gives back half the materials of an article; Hammer Attack and Poisoning are combat stunts.
+- Each craft's profession **Knowledge** special skill adds +5 % success to its articles: Foundry to weapons and heavy
+  armour, Sewing to light armour, Ship-building to ship arms and equipment, Alchemy to potions and chemicals.
+- Split gives back half the materials of an article; Hammer Attack and Poison are combat stunts.
 
-Stunts are learned from a Skill Tutor; level L needs the skill at 6 x L - 5, and Hammer Attack, Split, Poisoning and
+Stunts are learned from a Skill Tutor; level L needs the skill at 6 x L - 5, and Hammer Attack, Split, Poison and
 Urgent Repair need the skill at 60 at least (see [[guide:skills|Skills]]).
 
 ## Tips

@@ -404,7 +404,8 @@ promotion at sea on the world map.
   the others join a captain whose total level is at least min(half of theirs, theirs - 40); a bot keeping a stall stays;
 * on joining, the leader becomes `Orders.PartyLeader` and the bot says the party commands on the team channel;
 * party chat (team channel, leader only): `follow`, `stay`, `attack` (the leader's target or the monster nearest to the
-  speaker), `assist`, `loot me|you|share`, `leave`, `status`, `help`; "all"/"bots"/the bot's name may come first;
+  speaker), `assist`, `leave`, `status`, `help`; "all"/"bots"/the bot's name may come first; the loot words the bots
+  name are the server's team-chat shortcuts (below), not bot orders;
 * holds a fixed place in a V behind the captain on foot. Team order assigns each place and the captain's heading
   sets the direction. At sea the ships spread out 14 m astern. Summons use the same positions as following.
 * follows across scenes through the
@@ -422,7 +423,7 @@ promotion at sea on the world map.
   click a portrait within eight seconds, or use the skill again for yourself. Ctrl+X also offers basic cabinet aid.
   HP/SP change to hull/sail at sea. An away member cannot be targeted across scenes or copies.
 * The leader chooses killer (default), leader, round robin or a selected member for each kill's silver and ordinary
-  drops. The team chat shortcuts are `loot you`, `loot me`, and `loot share` for the first three options.
+  drops. The team chat shortcuts are `loot normal` (or `loot you`), `loot me`, `loot share` and `loot <member>` for the four options (TeamDirectory.Chat).
   The loot recipient must be alive and nearby in the same scene and copy, otherwise the killer receives it.
   The selected human receives ordinary corpse loot in the spoils window. Nearby teammates also get quest credit.
   The personal ship kill record and reputation stay with the ship that sank the enemy.

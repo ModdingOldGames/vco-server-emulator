@@ -37,7 +37,8 @@ who gets the spoils.
   sunk ship.
 - **Spoils.** The leader chooses who receives the silver and loot of a kill: the killer, the leader, each nearby member
   in turn, or one named quartermaster. Only members nearby can receive anything. The leader can also type `loot me`,
-  `loot share` or `loot normal` in team chat to switch between leader, round robin and killer.
+  `loot share`, `loot normal` or `loot <name>` in team chat to switch to leader, round robin, killer or that
+  quartermaster.
 - **Claimed monsters.** The first captain to hit a monster claims it (yellow name) for 20 seconds after his last hit;
   his teammates share the kill, outsiders get nothing from it ([[guide:land-combat|Land combat]]).
 - Support stunts (healing, revival, shields) only work on yourself and your teammates ([[guide:land-combat|Land combat]]).
@@ -83,7 +84,8 @@ officers accept or turn you away; an application to a new guild withdraws your o
 - **Departments.** A member can propose a new department; when the leader or a vice leader approves it, the department
   is founded and its proposer becomes its director.
 - **Contribution.** The founder starts with 100 contribution points and members may pass their points to each other in
-  the guild window. Nothing else awards contribution yet.
+  the guild window. Members also earn contribution by giving silver to the guild fund and by handing in
+  commercialization tasks (see below).
 - Only the leader and vice leaders post guild bulletins; a director posts his department's bulletin.
 - The leader cannot leave a guild that still has members; he can only disband it.
 
@@ -91,11 +93,39 @@ officers accept or turn you away; an application to a new guild withdraws your o
 
 The guild fund starts with the founding fee. It pays for war declarations and siege bids. It fills with the tax of a
 held port, with plunder from a won port or colony siege, and with the attackers' bid when your port holds out against a
-siege. Members cannot pay silver into the guild fund directly.
+siege. Any member can also give silver to the fund at the Guild Manager (10,000, 100,000 or 1,000,000 silver) or
+by typing `/guilddonate <silver>`; each 500 silver earns the giver 1 contribution.
 
-A new guild is **level 1** and holds 20 members for each level. **Raising a guild's level is not in the game yet**, so
-every guild stays at level 1 for now. This also keeps port sieges and colonies (both need a level 5 guild) out of reach
-until guild levelling arrives.
+A new guild is **level 1** and holds 20 members for each level. A guild rises a level when its **commercialization**
+reaches the amount in the table below; level 5 is the top, and it is the level port sieges and colonies need. To raise
+commercialization, members hand in **commercialization tasks** at the Guild Manager ("Hand in a commercialization
+task", or `/guildtask`): a level n task takes 16 - n metal or timber of level n and adds n commercialization and 50 x n
+contribution. `/guild` shows your guild's level, fund and commercialization.
+
+<!-- gen:guilds-levels -->
+| Guild level | Commercialization needed | Members |
+|---|---|---|
+| 1 | 0 (new guild) | 20 |
+| 2 | 500 | 40 |
+| 3 | 2,000 | 60 |
+| 4 | 4,500 | 80 |
+| 5 | 9,000 | 100 |
+
+| Task level | Hand in | Commercialization | Contribution |
+|---|---|---|---|
+| 1 | 15 Pig Iron or 15 Level 1 Timber | 1 | 50 |
+| 2 | 14 Pure Iron or 14 Level 2 Timber | 2 | 100 |
+| 3 | 13 Bronze or 13 Level 3 Timber | 3 | 150 |
+| 4 | 12 Brass or 12 Level 4 Timber | 4 | 200 |
+| 5 | 11 Copper or 11 Level 5 Timber | 5 | 250 |
+| 6 | 10 Green Silver or 10 Level 6 Timber | 6 | 300 |
+| 7 | 9 Pure Silver or 9 Level 7 Timber | 7 | 350 |
+| 8 | 8 Gold or 8 Level 8 Timber | 8 | 400 |
+| 9 | 7 Purple Gold or 7 Level 9 Timber | 9 | 450 |
+| 10 | 6 Black Gold or 6 Level 10 Timber | 10 | 500 |
+
+Silver given to the guild fund: 1 contribution per 500 silver.
+<!-- /gen -->
 
 ## Diplomacy
 
@@ -140,12 +170,12 @@ A guild can take one of the siegeable ports and collect its tax. The leader bids
    of reputation ([[guide:reputation|Reputation]]).
 4. The holding guild's fund receives a share of every shop purchase made in the port, paid hourly.
 
-> Sieges need a level 5 guild, and guilds cannot level up yet (see above).
+> Sieges need a level 5 guild (see "Guild fund and level" above).
 
 ## Colonies
 
 Guilds can found a colony on one of the colony sites, develop it and defend it in colony sieges. Founding needs the leader
-of a level 5 guild and the Cornerstone from the colony quest line, so colonies wait on guild levelling too. The colony
+of a level 5 guild and the Cornerstone from the colony quest line. The colony
 rules are in [[guide:instances|Instances, colonies and arenas]].
 
 ## Captains' fleets

@@ -389,6 +389,15 @@ public sealed class SlashCommands
             case "/pvp":
                 session.ReportPvpStatus();
                 break;
+            case "/guilddonate" when words.Length == 2 && long.TryParse(words[1].Replace(",", ""), out long donation):
+                session.SystemMessage(GuildProgress.Donate(session, donation));
+                break;
+            case "/guildtask":
+                session.SystemMessage(GuildProgress.HandInTask(session));
+                break;
+            case "/guild":
+                session.SystemMessage(session.Guild is { } playerGuild ? GuildProgress.Status(session.Context, playerGuild) : "You belong to no guild.");
+                break;
             case "/guildwar" or "/siege" or "/sieges" or "/siegestart":
             {
                 string verb = words[0] switch { "/guildwar" => "GuildWar", "/siege" => "SiegeDeclare", "/sieges" => "SiegeInfo", _ => "SiegeStart" };

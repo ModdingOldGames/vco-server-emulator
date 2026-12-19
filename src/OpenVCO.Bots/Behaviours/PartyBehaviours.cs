@@ -14,7 +14,8 @@ namespace OpenVCO.Bots.Behaviours
     /// <summary>
     /// Party membership and party chat. When the bot is in a team led by someone else it becomes a party member
     /// (<see cref="BotOrders.PartyLeader"/>) and obeys commands from the leader on the team channel: follow, stay,
-    /// attack, assist, loot me|you|share, leave, status, help. Runs before <see cref="SocialReflex"/>, which ignores team lines.
+    /// attack, assist, leave, status, help. The loot orders (loot normal|me|share|&lt;name&gt;) are the server's team-chat shortcuts
+    /// (TeamDirectory.Chat): the leader's line sets the team's loot rule and never reaches the bots. Runs before <see cref="SocialReflex"/>, which ignores team lines.
     /// </summary>
     public sealed class PartyReflex : IReflex
     {
@@ -41,7 +42,7 @@ namespace OpenVCO.Bots.Behaviours
                 {
                     c.Stats.PartiesJoined = Math.Max(c.Stats.PartiesJoined, 1);
                     c.Log($"joined the party of {leader}");
-                    c.TeamSay($"Ready, {leader}. Say: follow, stay, attack, assist, summon, loot me/you/share, leave.");
+                    c.TeamSay($"Ready, {leader}. Say: follow, stay, attack, assist, summon, leave. Loot: loot normal/me/share/<name>.");
                 }
                 else c.Log("not in a party any more");
             }
@@ -174,7 +175,7 @@ namespace OpenVCO.Bots.Behaviours
                     c.TeamSay(SocialReflex.Status(c));
                     break;
                 case "help":
-                    c.TeamSay("Party commands: follow, stay, attack, assist, summon, loot me/you/share, leave, status.");
+                    c.TeamSay("Party commands: follow, stay, attack, assist, summon, leave, status. Loot (the server's rule): loot normal, loot me, loot share or loot <name>.");
                     break;
             }
         }

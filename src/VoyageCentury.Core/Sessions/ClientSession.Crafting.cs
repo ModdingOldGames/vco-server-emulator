@@ -291,7 +291,8 @@ public sealed partial class ClientSession
     public int CraftChance(RecipeDefinition recipe)
     {
         int stunt = Recipes.Rules.SuccessStunts.TryGetValue(recipe.Category, out string? key) ? UniqueSkillLevel(key) : 0;
-        return Recipes.Chance(recipe, SkillLevel(recipe.Category), stunt);
+        int knowledge = KnowsGathering(recipe.Category) ? Recipes.Rules.KnowledgeSuccessPercent : 0;
+        return Math.Min(100, Recipes.Chance(recipe, SkillLevel(recipe.Category), stunt) + knowledge);
     }
 
     private bool CraftSucceeds(RecipeDefinition recipe) => CombatRules.Chance(CraftChance(recipe));

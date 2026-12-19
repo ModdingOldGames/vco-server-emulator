@@ -282,6 +282,12 @@ public static class TeamDirectory
             SetLoot(from, order switch { "loot me" => 1, "loot share" => 2, _ => 0 });
             return;
         }
+        // "loot <member>": that teammate is the quartermaster (the party window's fourth choice)
+        if (words.Length == 2 && words[0] == "loot" && team.Members.Any(m => m.Name.Equals(words[1], StringComparison.OrdinalIgnoreCase)))
+        {
+            SetLoot(from, 3, words[1]);
+            return;
+        }
         foreach (ClientSession member in team.Members) member.SendChannelChat(ChatChannel.Team, from, text);
         Log.Info(from.Tag, $"{from.Name} to team {team.Id}: {text}");
     }

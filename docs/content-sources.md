@@ -1758,3 +1758,47 @@ The BBO survey charges far more from level 2 up: 1,000 for a Light Cannon and 40
 Quest 756 (400 Cannon Balls, 1 Ship Armour, 70 Cannons) costs 1,200 + 1,300 + 3,500 = 6,000 silver; the chain pays 42,000 through 755. Bots buy no cannons for their ship upgrades (ShipRebuildBehaviour buys timber, metal, masts and helms), so their upgrade budget is unchanged.
 
 Guard: `NovicePaceTests.Shipyard_cannons_and_balls_carry_their_2007_prices` (no cannon or ball without a price).
+
+## Society and work fixes (rc10, 2026-12-19)
+
+Problems found while writing the player guides, each checked against the 0.70 client and the research first.
+
+* **Guild levels and the fund.** Guilds now rise in level. Commercialization points come from commercialization tasks
+  (TaskBase - n metals or timbers of level n, stuffmap.ini ConsResMetal/ConsResWood [client]; n points and 50 n
+  contribution) handed in at the Guild Manager (option 206, `/guildtask`, client verb ReferConsTaskItem); levels 2-5 need
+  500 / 2,000 / 4,500 / 9,000 points (Zephyrus forum 2008 [medium], rules.json Sources). Members give silver to the fund
+  at the Guild Manager (option 203: 10,000 / 100,000 / 1,000,000) or with `/guilddonate`: 1 contribution per 500 silver
+  (Zephyrus 2008 [medium]). `/guild` shows the level. Bot guilds use the same rules (ActivitySimulator GuildErrand: gifts at
+  500 silver a point, mining and timber bots hand in tasks). `GuildProgress`, guide table `guilds-levels`.
+* **Pirate amity.** See titles-reputation.md "Pirate ladder (resolved)": `Traffic.PirateForces` and the Tortuga quests.
+* **Knowledge stunts (WORK_MAKE_*).** The 0.70 tooltips only say "Enables you to ..." with "Highest Level:1". Reborn
+  [server]: a gathering knowledge opens one material level above Ore/Lumber Study, so Black Gold Ore (ore level 11,
+  namelist order) needs Mining 101, Ore Study 10 and Metal Mine Knowledge; a crafting knowledge adds
+  `RecipeRules.KnowledgeSuccessPercent` (5 %) to its craft. Planting and fishing have no material above their ladder, so
+  their knowledge has no effect yet.
+* **Profession choice.** `SelectWork` (window or chat word) refuses a second route once one is chosen.
+* **Skill cap.** 0.70 promoted skills cap at 120 (IGG news v0.30 "Open the skill limit of lvl 120" [high]; Research070
+  Patches.SkillCap); rules.json `Skills.PhaseTwoCap` 100 is the 1.21 cap and applies only to that client. The skill-exp
+  guide table now runs to the 0.70 cap like the basics table.
+* **Ships.** 0.70 shipyards sold only the Light Double Mast Lateen Sail Ship for 1,000 silver (client UITEXT40 hard-codes
+  it; shipyard menu gnnpc002.ini has no buy option; alliance quests and IGG Lesson 7 send players to rebuild; all 42 BBO
+  yards list only that ship; the Almanac has only the rebuild table). Kept: `SoldTiers [0]`, the rest by rebuild.
+  `missing_ships_070.csv` sale prices are generated guesses, not a source. The level-10 rebuild price stays 45,000,000.
+* **Revival.** 20 % of maximum HP kept (skill tooltip); the handbook page is patched in the client (docs/pvp.md).
+* **Arena.** A loss gives no points (`LosePoints` 0), and the loss message no longer mentions points.
+* **Guild war fee.** One figure: `SiegeRules.WarDeclareFee` 50,000 from the fund; the unused `PvpRules.GuildWarDeclarationFee`
+  (1,000,000) is gone.
+* **Sea battlefields.** No gap: the battlefields are copies in the 1900 host group, which `PvpRules.SafeGroups` keeps safe;
+  only the open-sea copy a fight on the High Seas moves into is PK-open (`SeaWorld.InOpenSeaBattle`), as the PvP guide says.
+* **Pets.** New pets start with the client's auto recovery warning lines (pets.json AutoFeedBelow 12, AutoHealthBelow 64),
+  which the pet tick already reads. The pet bag stays locked: its only key is the item-mall Pet Enlargement Bag.
+* **Party loot.** The loot shortcuts are a server rule (TeamDirectory), now with `loot <name>` for a quartermaster; party
+  bots name them as such instead of claiming to handle them.
+* **Parcel notice.** Mail has no hotkey (Ctrl+N is Auto Navigate): the notice says to choose Mail in the command menu.
+* **Names.** US_ALCHEMY4 is "Poison" (Suspend.ini title), US_TOXIC stays "Poisoning". The instant healing potions
+  IDName00013050-13052 (治疗药水) are "... (instant)", the lasting ones 3637/3639/3641 (治愈药水) keep their names.
+* **Taming in the Athens Suburb.** The tamable Red Foxes stand 1.6-5 m from a wild Red Fox spawn of the same model, whose
+  pick volume took the click, so capture food went to an animal that cannot be tamed ("Only a specially marked tamable
+  animal ..."). A capture food used on a wild animal (or on nothing) now goes to the nearest living tamable animal that
+  wants that food within 3 m of the clicked one (or the catch range of the player) (`ClientSession.TamableNear`).
+* **Boss cannons** priced (sea-combat.md). **Protecting Flags** blocked as timed articles (sea-combat.md, no-cash-shop.json).

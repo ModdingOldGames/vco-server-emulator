@@ -169,7 +169,7 @@ public static partial class GuideTables
             return new object?[] { level, min, level, level <= 3 ? "any" : level <= 7 ? "plain or High-level" : "High-level",
                 $"{g.Chance(min, level)}%", $"{g.Chance(min + 5, level)}%", best };
         });
-        return Table(["Material level", "Skill needed", "Study stunt level", "Tool", "Success at that skill", "5 levels higher", $"Skill for {g.MaxChancePercent}%"], rows);
+        return Table(["Material level", "Skill needed", "Ore/Log Study level", "Tool", "Success at that skill", "5 levels higher", $"Skill for {g.MaxChancePercent}%"], rows);
     }
 
     /// <summary>Gathering and crafting tools: tier, levels they reach, durability, price, where sold.</summary>

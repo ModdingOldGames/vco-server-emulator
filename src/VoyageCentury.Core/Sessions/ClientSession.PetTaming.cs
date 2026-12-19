@@ -89,12 +89,49 @@ public sealed partial class ClientSession
             return FeedPetFrom(index);
         }
         if (PetBook.Item(item.Name) is not { Kind: PetItemKind.Food } food) return false;
+        if (!PetBook.ByTamable.ContainsKey(target) && TamableNear(target, food) is int near) target = near;
         if (!Context.Data.Monsters.TryGetValue(target, out MonsterDefinition? monster) || !PetBook.ByTamable.TryGetValue(target, out PetSpecies? species))
         {
             SystemMessage("Only a specially marked tamable animal can be captured.");
             return false;
         }
         return StartCapture(monster, species, index, food);
+    }
+
+    /// <summary>Distance from a clicked animal within which a capture food finds the tamable one meant (rc10).</summary>
+    public const float TamableClickSlack = 3f;
+
+    /// <summary>
+    /// The tamable animal a capture food click meant: in the Athens Suburb the tamable Red Foxes stand among a wild Red Fox
+    /// of the same model (spawn 220 at 1.6 m), whose pick volume caught the click, so the food went to an animal that cannot
+    /// be tamed. A click on a non-tamable monster (or on nothing) picks the nearest living tamable animal that wants this food
+    /// within TamableClickSlack of the clicked one (or within the catch range of the player).
+    /// </summary>
+    private int? TamableNear(int target, PetItem food)
+    {
+        if (Mover == null) return null;
+        float ax, az, reach;
+        if (Context.Data.Monsters.TryGetValue(target, out MonsterDefinition? clicked) && clicked.Scene == Scene)
+        {
+            MonsterState at = Context.World.Monster(clicked, Copy);
+            (ax, az, reach) = (at.X, at.Z, TamableClickSlack);
+        }
+        else
+        {
+            (float x, float z) = Mover.Now();
+            (ax, az, reach) = (x, z, PetRule.CatchRange);
+        }
+        int? best = null;
+        float bestDistance = reach * reach;
+        foreach ((int id, PetSpecies species) in PetBook.ByTamable)
+        {
+            if (species.Bait != food.Key || !Context.Data.Monsters.TryGetValue(id, out MonsterDefinition? tamable) || tamable.Scene != Scene) continue;
+            MonsterState state = Context.World.Monster(tamable, Copy);
+            if (state.Dead) continue;
+            float dx = state.X - ax, dz = state.Z - az, distance = dx * dx + dz * dz;
+            if (distance <= bestDistance) { bestDistance = distance; best = id; }
+        }
+        return best;
     }
 
     /// <summary>"UseToBoxItem &lt;view&gt; &lt;index&gt; &lt;view&gt; &lt;index&gt;": an item on another item (a kit, a medicine or a pet bag on a

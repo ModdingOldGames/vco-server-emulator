@@ -64,7 +64,11 @@ public sealed class GuildCommands : ITextCommand
             case "ChangeConsWarState":
                 session.SystemMessage("Guild battles are not available on this server.");
                 return true;
-            case "BeforeConsBid" or "ReferConsTaskItem":
+            case "ReferConsTaskItem":
+                // the 0.70 guild window's hand-in of the commercialization task (task 99990000)
+                session.SystemMessage(GuildProgress.HandInTask(session));
+                return true;
+            case "BeforeConsBid":
                 session.SystemMessage("Guild tasks are not available on this server.");
                 return true;
             default:

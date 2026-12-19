@@ -841,7 +841,7 @@
       "ReloadSeconds": 4,
       "BallSpeed": 70,
       "Weight": 3,
-      "Price": 0,
+      "Price": 50000,
       "Photo": 160101,
       "Sold": false
     },
@@ -855,7 +855,7 @@
       "ReloadSeconds": 4,
       "BallSpeed": 70,
       "Weight": 3,
-      "Price": 0,
+      "Price": 132000,
       "Photo": 160101,
       "Sold": false
     },
@@ -869,7 +869,7 @@
       "ReloadSeconds": 4,
       "BallSpeed": 70,
       "Weight": 3,
-      "Price": 0,
+      "Price": 257000,
       "Photo": 160101,
       "Sold": false
     }
@@ -2879,6 +2879,13 @@
     "EnemyAmityTimes": 10,
     "DrawingPercent": 15,
     "PirateNation": "Caribbean Pirates",
+    "PirateForces": {
+      "Greece": "Crete Pirates",
+      "Ottoman Empire": "Crete Pirates",
+      "Tunisia": "Crete Pirates",
+      "Merchant Alliance": "Crete Pirates"
+    },
+    "PirateForcesSource": "0.70 ebooktask [EB030802]: the pirate forces are the Crete Pirates (leader Babarosa II), the Corsica Pirates and the Caribbean pirates, joined with their friendship above 0 [client, high]; [EB030803]: the Caribbean pirates' quests target Spain [client, high]; the Mediterranean nations' ships credit the Crete Pirates [estimate: by region]; the rest credit PirateNation",
     "Source": "Nations: client prison names (namelist 5788-6034) + the alliance quests' amity rewards per city (research-070 igg-site/quests_found.csv, WikiHouse via extra_world_facts.csv) [medium]; Genoa (Merchant Alliance) and Hamburg (Holy Roman Empire) [estimate]",
     "Nations": {
       "Athens": "Greece",

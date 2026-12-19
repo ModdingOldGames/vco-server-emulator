@@ -284,7 +284,9 @@ public sealed class SeaTrafficTests
             Assert.True(copy.Dead);
             // the sinking blow is a third attack; the kill sets amity to -1 at most (it is already lower); the pirates' amity rises by the importance
             Assert.Equal(-3 * importance, OnServer(() => session.NationAmity("Greece")));
-            Assert.Equal(importance, OnServer(() => session.NationAmity("Caribbean Pirates")));
+            // a Greek ship credits the pirate force of its waters, the Crete Pirates (seacombat.json Traffic.PirateForces)
+            Assert.Equal("Crete Pirates", OnServer(() => Sea.TrafficEnemyOf(copy.Definition)));
+            Assert.Equal(importance, OnServer(() => session.NationAmity("Crete Pirates")));
             Assert.True(OnServer(() => session.Character.Reputation) >= reputation + importance);
             Assert.True(OnServer(() => session.Cargo.Values.Sum(s => s.Amount)) > holds, "no goods salvaged from the hold");
             // the map ship is gone for good (the flow sends others)

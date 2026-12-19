@@ -234,6 +234,62 @@
       "Key": "IDName_feed0010-0080, IDName_Vet0010-0030",
       "Name": "capture foods, pet first-aid kits",
       "Why": "IGG also sold them in the mall, but they are the core taming/care consumables and the 0.70 'second-generation pet trader' sells pet food, items and skill manuals (moddb 0.70 client page, 2009-09) [medium]; Pet Merchants keep them."
+    },
+    {
+      "Key": "IDName00013241",
+      "Name": "Protecting Flag (5 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 5 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "0.70 suspend_goods.ini: 'Will not be robbed by NPC pirates within N hours'; DJ001531-1536 add 'Cooling for N hours' tiers like the item-mall Protection Cards; no 0.70 shop, quest, loot or treasure list gives one (rc10 check of the client and research-070) [medium]"
+    },
+    {
+      "Key": "IDName00013242",
+      "Name": "Protecting Flag (216 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 216 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
+    },
+    {
+      "Key": "IDName_DJ001531",
+      "Name": "Protecting Flag (6 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 6 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
+    },
+    {
+      "Key": "IDName_DJ001532",
+      "Name": "Protecting Flag (12 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 12 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
+    },
+    {
+      "Key": "IDName_DJ001533",
+      "Name": "Protecting Flag (24 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 24 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
+    },
+    {
+      "Key": "IDName_DJ001534",
+      "Name": "Protecting Flag (48 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 48 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
+    },
+    {
+      "Key": "IDName_DJ001535",
+      "Name": "Protecting Flag (96 hours)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 96 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
+    },
+    {
+      "Key": "IDName_DJ001536",
+      "Name": "Protecting Flag (5 hours, level 1)",
+      "Kind": "timed",
+      "Effect": "no NPC pirate attacks for 5 real hours (SeaProtect), the clock runs offline too",
+      "Evidence": "as IDName00013241 [medium]"
     }
   ]
 }

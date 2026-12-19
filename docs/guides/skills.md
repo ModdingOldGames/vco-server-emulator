@@ -228,7 +228,7 @@ shortcut bar for SP and then recharge.
 | Urgent Repair | Ship-building | 100 SP, every 900 s | 10 | 60 / 60 | in a boarding fight the hull mends 5% a second for 10 s | in a boarding fight the hull mends 9.5% a second for 10 s |
 | Shipbuilder Spirit | Ship-building | passive | 10 | 1 / 55 | max SP +5 | max SP +50 |
 | Optimize manufacturing | Ship-building | passive | 10 | 1 / 55 | ship building success +1% | ship building success +10% |
-| Poisoning | Alchemy | 100 SP, every 300 s | 10 | 60 / 60 | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 1 every 2 s to every enemy within 8 m of the target | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 10 every 2 s to every enemy within 8 m of the target |
+| Poison | Alchemy | 100 SP, every 300 s | 10 | 60 / 60 | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 1 every 2 s to every enemy within 8 m of the target | uses one alchemy poison: 5 blows of (5 + Alchemy level / 2) x 10 every 2 s to every enemy within 8 m of the target |
 | Apothecary Spirit | Alchemy | passive | 10 | 1 / 55 | max SP +5 | max SP +50 |
 | Optimizing and Refining | Alchemy | passive | 10 | 1 / 55 | alchemy success +1% | alchemy success +10% |
 | Effectiveness Enhancement | Alchemy | passive | 10 | 1 / 55 | lasting potions on yourself work 10% more | lasting potions on yourself work 100% more |

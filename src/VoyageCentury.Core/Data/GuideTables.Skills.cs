@@ -9,7 +9,9 @@ public static partial class GuideTables
     {
         var skills = context.Rules.Skills;
         int step = int.TryParse(args, out int s) && s > 0 ? s : 5;
-        var levels = Enumerable.Range(1, skills.PhaseTwoCap - 1).Where(l => l == 1 || l % step == 0 || l == skills.PhaseTwoCap - 1);
+        // The 0.70 cap of a promoted skill (ClientSession.SkillCap: Research070 Patches.SkillCap 120), as the basics table shows.
+        int cap = BasicsSkillCap(context);
+        var levels = Enumerable.Range(1, cap - 1).Where(l => l == 1 || l % step == 0 || l == cap - 1);
         return Table(["Level", "EXP to the next level"], levels.Select(l => new object?[] { l, skills.ExperienceToNext(l) }));
     }
 

@@ -102,6 +102,7 @@ public static partial class GuideTables
         foreach (NobleCourt court in nobility.Courts) AddPort(court.Nation, "");
         foreach (string nation in nobility.StartingAmity.Keys) AddPort(nation, "");
         AddPort(traffic.PirateNation, "");
+        foreach (string force in traffic.PirateForces.Values) AddPort(force, "");
         var rows = ports.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => (IReadOnlyList<object?>)new object?[]
         {
             pair.Key,
@@ -187,6 +188,25 @@ public static partial class GuideTables
             new object?[] { "Longest guild name (characters, no spaces)", GuildDirectory.NameLength },
         };
         return Table(["Rule", "Value"], rows);
+    }
+
+    /// <summary>Guild levels: the commercialization each level needs, its member limit, and the tasks and gifts that raise it.</summary>
+    [GuideTable("guilds-levels")]
+    private static string GuildsLevels(Context context, string args)
+    {
+        GuildRules guild = context.Rules.Guild;
+        var rows = new List<IReadOnlyList<object?>>();
+        for (int level = 1; level <= GuildProgress.TopLevel(guild); level++)
+            rows.Add(new object?[] { level, level == 1 ? "0 (new guild)" : Cell(guild.LevelCommerce[level]), guild.MemberLimit * level });
+        string Material(List<string> list, int level) => list.Count >= level ? context.Name(list[level - 1]) : "-";
+        var tasks = Enumerable.Range(1, Math.Min(guild.TaskMetals.Count, guild.TaskTimbers.Count)).Select(level => (IReadOnlyList<object?>)new object?[]
+        {
+            level, $"{guild.TaskBase - level} {Material(guild.TaskMetals, level)} or {guild.TaskBase - level} {Material(guild.TaskTimbers, level)}",
+            level, level * guild.TaskContributionPerLevel,
+        });
+        return Table(["Guild level", "Commercialization needed", "Members"], rows).TrimEnd()
+            + "\n\n" + Table(["Task level", "Hand in", "Commercialization", "Contribution"], tasks).TrimEnd()
+            + $"\n\nSilver given to the guild fund: 1 contribution per {Cell(guild.SilverPerContribution)} silver.";
     }
 
     /// <summary>Guild wars and port sieges (rules Siege).</summary>

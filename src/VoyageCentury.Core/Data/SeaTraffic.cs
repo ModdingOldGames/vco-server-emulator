@@ -34,6 +34,11 @@ public sealed class SeaTrafficRules
     /// <summary>The pirates whose amity sinking a nation's ship raises (Tortuga: BBO EBookInfo "Destroy White trading ships and
     /// navy ships to gain amity with pirates"; Tristan: Agate trading ships +5 Tortuga amity).</summary>
     public string PirateNation { get; set; } = "Caribbean Pirates";
+    /// <summary>The pirate force a sunk ship of a nation credits instead of PirateNation (0.70 ebooktask [EB030802]: three pirate
+    /// forces, the Crete Pirates of the Mediterranean (Babarosa II), the Corsica Pirates and the Caribbean pirates; [EB030803]:
+    /// the Caribbean pirates' quests attack Spain). The Mediterranean nations' ships credit the Crete Pirates [estimate: by
+    /// region], so the pirate ladder at the Crete court can be climbed from its -100 start.</summary>
+    public Dictionary<string, string> PirateForces { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Nation of each port (economy.json place); ports without one launch no national traffic.</summary>
     public Dictionary<string, string> Nations { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<SeaTrafficClass> Classes { get; set; } = [];

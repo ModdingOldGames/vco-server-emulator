@@ -2058,9 +2058,19 @@ public sealed partial class ActivitySimulator
                 GuildDirectory.AddFund(own, gift);
                 if (own.Member(record.Name) is { } member)
                 {
-                    member.Contribution += gift / 100;
+                    member.Contribution += gift / Math.Max(1, _context.Data.Rules.Guild.SilverPerContribution);
                     member.SkillLevel = _progress.TotalLevel(record);
                 }
+                GuildDirectory.SaveAll();
+            }
+            // a gatherer or smelter hands in a commercialization task now and then (GuildProgress): level n of its best
+            // mining / timber-felling skill tier, n commercialization and 50 n contribution [server: rate]
+            int gathering = Math.Max(_progress.SkillLevel(record, "SKILL_MINING"), _progress.SkillLevel(record, "SKILL_LUMBER"));
+            if (gathering > 0 && random.NextDouble() < 0.25)
+            {
+                int level = Math.Clamp(gathering / 10 + 1, 1, 10);
+                GuildProgress.AddCommerce(_context, own, level);
+                if (own.Member(record.Name) is { } worker) worker.Contribution += level * _context.Data.Rules.Guild.TaskContributionPerLevel;
                 GuildDirectory.SaveAll();
             }
             return;

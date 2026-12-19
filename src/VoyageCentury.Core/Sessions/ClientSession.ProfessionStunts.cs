@@ -109,7 +109,32 @@ public sealed partial class ClientSession
     /// <summary>Highest material level the study lets this player gather: a level-L ore or log needs the study at level L, as a
     /// level-L seed needs Botany Study L [client text; the one-to-one step follows Botany Study, estimate]. Level 1 is always
     /// open (the study comes with the skill, GrantedStunts); no study: no limit.</summary>
-    public int GatherStudyLevel(string skill) => StudyStunt(skill) is { } key ? Math.Max(1, UniqueSkillLevel(key)) : int.MaxValue;
+    public int GatherStudyLevel(string skill) => StudyStunt(skill) is { } key ? Math.Max(1, UniqueSkillLevel(key)) + (KnowsGathering(skill) ? 1 : 0) : int.MaxValue;
+
+    /// <summary>
+    /// The route window's knowledge stunts (WORK_MAKE_*, "Highest Level:1", Make points) and the skill each serves. Their 0.70
+    /// tooltips: "Enables you to pick up metal mines / non-metal mines / gather hardwood / soft wood / plant high-level textile
+    /// plants / medical herbs / catch high-level aquatic products" and "Enables you to produce falchions, swords and axes / guns,
+    /// cannons and ammunitions / amours, rams and grapplings / figureheads, sails ... / heavy armor / light armor / potions /
+    /// chemical products" [client]. The client gives no numbers; Reborn reads them as [server]: a gathering knowledge opens one
+    /// material level above the study stunt (the top ore Black Gold Ore, level 11, needs Ore Study 10 plus Metal Mine
+    /// Knowledge), a crafting knowledge adds RecipeRules.KnowledgeSuccessPercent to that craft's success.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string[]> KnowledgeStunts = new Dictionary<string, string[]>
+    {
+        ["SKILL_MINING"] = ["WORK_MAKE_METAL", "WORK_MAKE_METAL_NON"],
+        ["SKILL_LUMBER"] = ["WORK_MAKE_WOOD_HARD", "WORK_MAKE_WOOD_CORK"],
+        [PlantingSkill] = ["WORK_MAKE_TEXTILE", "WORK_MAKE_DRUGGERY"],
+        ["SKILL_HALIEUTICS"] = ["WORK_MAKE_FISHERY"],
+        ["SKILL_FOUNDRY"] = ["WORK_MAKE_WEAPON_COLD", "WORK_MAKE_WEAPON_HOT", "WORK_MAKE_ARMOR_HEAVY"],
+        ["SKILL_SEWING"] = ["WORK_MAKE_ARMOR_LIGHT"],
+        ["SKILL_SHIPBUILDING"] = ["WORK_MAKE_SHIP_ARMS", "WORK_MAKE_SHIP_EQUIP"],
+        ["SKILL_ALCHEMY"] = ["WORK_MAKE_LIQUID_MEDICINE", "WORK_MAKE_CHEMISTRY_ITEM"],
+    };
+
+    /// <summary>True when the player learned one of the skill's knowledge stunts (KnowledgeStunts).</summary>
+    public bool KnowsGathering(string skill)
+        => KnowledgeStunts.TryGetValue(skill, out string[]? keys) && keys.Any(k => WorkStuntLevel(k) > 0);
 
     // ------------------------------------------------------------------ Fishing Net Maintenance (US_HALIEUTICS3)
 

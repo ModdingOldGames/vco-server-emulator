@@ -136,9 +136,8 @@ public sealed class PvpRules
     public bool EventsEnabled { get; set; } = true;
     public bool EventsAlwaysOn { get; set; }
 
-    /// <summary>Silver a guild pays to declare war on another guild.</summary>
-    // TODO(guild-war): the FAQ describes port sieges (barbette, defenders, guards) without numbers; declarations are not wired.
-    public int GuildWarDeclarationFee { get; set; } = 1_000_000;
+    // The guild war declaration fee is SiegeRules.WarDeclareFee (GuildDirectory.Relate); PvpRules no longer carries a second,
+    // unused figure.
 
     public static readonly PvpRules Default = new();
 

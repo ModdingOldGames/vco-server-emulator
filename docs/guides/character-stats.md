@@ -72,9 +72,9 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 | [[item:IDName00003639\|Secondary Healing Potion]] | 500 |  | over time |
 | [[item:IDName00003653\|High-level Recovery Potion]] |  | 600 | over time |
 | [[item:IDName00003641\|High-Level Healing Potion]] | 1,500 |  | over time |
-| [[item:IDName00013050\|Low-level Healing Potion]] | 100 |  | at once |
-| [[item:IDName00013051\|Secondary Healing Potion]] | 200 |  | at once |
-| [[item:IDName00013052\|High-level Healing Potion]] | 500 |  | at once |
+| [[item:IDName00013050\|Low-level Healing Potion (instant)]] | 100 |  | at once |
+| [[item:IDName00013051\|Secondary Healing Potion (instant)]] | 200 |  | at once |
+| [[item:IDName00013052\|High-level Healing Potion (instant)]] | 500 |  | at once |
 <!-- /gen -->
 
 ## Attack

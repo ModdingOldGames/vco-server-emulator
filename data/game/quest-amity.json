@@ -1,6 +1,34 @@
 {
   "_about": "Which nation's amity a quest reward raises or lowers (docs/titles-reputation.md). Generated from data/game/research-070/igg-site/quests_found.csv (IGG quest guide pages, 2009 archive) by matching each 'Amity in <nation> +N' reward to our quest (Story rows by id and name, others by name), credited on the chain's last step. Amity offered in only one reward choice is left out; 'The carnival in Venice' (+200 Merchant Alliance) is left out as a probable typo. A quest not listed here credits its own Amity to the nation of its giver's port.",
   "Quests": {
+    "61": {
+      "Quest": "Attack the armed merchant ships of Spain",
+      "Nations": {
+        "Caribbean Pirates": 5
+      },
+      "Source": "0.70 ebooktask [EB030803] (Tortue Pirate Quests) [client, high]; BBO quest rewards (research-070/bbo/bbo_quest_rewards.csv rows 15-20: 'Caribbean Pirate Amity +1/+5') [high]: 'Attack The Kingdom of Spain Military Equipment Merchant Ship ... Friendship with Caribbean pirate +5'"
+    },
+    "62": {
+      "Quest": "Hunted and killed the chief mate of a Spanish armed merchant ship",
+      "Nations": {
+        "Caribbean Pirates": 5
+      },
+      "Source": "0.70 ebooktask [EB030803] (Tortue Pirate Quests) [client, high]; BBO quest rewards (research-070/bbo/bbo_quest_rewards.csv rows 15-20: 'Caribbean Pirate Amity +1/+5') [high]: 'Slay Spanish Merchant Ship First Mate ... Friendship with Caribbean pirate +5'"
+    },
+    "65": {
+      "Quest": "Improve relationship",
+      "Nations": {
+        "Caribbean Pirates": 1
+      },
+      "Source": "0.70 ebooktask [EB030803] (Tortue Pirate Quests) [client, high]; BBO quest rewards (research-070/bbo/bbo_quest_rewards.csv rows 15-20: 'Caribbean Pirate Amity +1/+5') [high]: 'To Mend Relations: Trade Voucher*25, Friendship with Caribbean pirate +1' (our 65 asks 25 vouchers)"
+    },
+    "66": {
+      "Quest": "Ameliorate relationship",
+      "Nations": {
+        "Caribbean Pirates": 5
+      },
+      "Source": "0.70 ebooktask [EB030803] (Tortue Pirate Quests) [client, high]; BBO quest rewards (research-070/bbo/bbo_quest_rewards.csv rows 15-20: 'Caribbean Pirate Amity +1/+5') [high]: 'To Improve Relations: Trade Voucher*100, Friendship with Caribbean pirate +5' (our 66 asks 100 vouchers)"
+    },
     "258": {
       "Quest": "Strike Smugglers",
       "Nations": {

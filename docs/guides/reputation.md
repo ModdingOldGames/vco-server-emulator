@@ -90,8 +90,8 @@ Every new captain starts with the same amity: the values the 2005 guides give fo
 | Crete Pirates | -100 |
 <!-- /gen -->
 
-The Crete pirates start at -100. Their leader grants the pirate titles, but nothing in the game raises amity with the
-Crete pirates yet, so the pirate ladder cannot be climbed for now.
+The Crete pirates start at -100. Their leader grants the pirate titles; you climb their ladder by raiding Mediterranean
+shipping (see "Sinking enemy ships" below).
 
 ### Nations, ports and courts
 
@@ -128,6 +128,10 @@ local quest raises. Ports that are not listed (pirate camps and the like) belong
 <!-- gen:reputation-quest-amity -->
 | Quest | Amity |
 |---|---|
+| [[quest:61\|Attack the armed merchant ships of Spain]] | Caribbean Pirates +5 |
+| [[quest:62\|Hunted and killed the chief mate of a Spanish armed merchant ship]] | Caribbean Pirates +5 |
+| [[quest:65\|Improve relationship]] | Caribbean Pirates +1 |
+| [[quest:66\|Ameliorate relationship]] | Caribbean Pirates +5 |
 | [[quest:258\|Strike Smugglers]] | Greece +4 |
 | [[quest:507\|Rampant pirates: Innocent Montreuil]] | Greece +5 |
 | [[quest:509\|Counterattack Spain.]] | Portugal +10 |
@@ -157,7 +161,8 @@ local quest raises. Ports that are not listed (pirate camps and the like) belong
 
   In a quest chain each step pays only the amity shown in its own reward.
 - **Sinking enemy ships.** Sinking a nation's trade ship, convoy or patrol raises your amity with that ship's enemy by
-  the ship's importance, up to ten times the importance. For a nation's ships the enemy is the Caribbean Pirates; sinking
+  the ship's importance, up to ten times the importance. For the ships of Greece, the Ottoman Empire, Tunisia and the
+  Merchant Alliance the enemy is the Crete Pirates, for every other nation's ships the Caribbean Pirates; sinking
   a smuggler pleases the nation of the port it was sailing to.
 
 ### What lowers amity
@@ -261,5 +266,6 @@ shown above your head.
   Ottoman Empire start you well on the way; the higher ranks need amity you can only earn with quests and by sinking
   that nation's enemies.
 - Keep your amity positive with the nations whose ports you trade in: the 10 % bonus on both ends of a trade run adds up.
-- Sinking navy and merchant ships wins you friends among the Caribbean Pirates, not the Crete pirates of the
-  [[scene:1505001|Crete Bandit Camp]], and it costs you amity with the nation whose ships you sink.
+- Sinking navy and merchant ships wins you friends among the pirates - the Crete pirates of the
+  [[scene:1505001|Crete Bandit Camp]] for Mediterranean nations' ships, the Caribbean Pirates for the rest - and it
+  costs you amity with the nation whose ships you sink.

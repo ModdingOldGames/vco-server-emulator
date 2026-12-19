@@ -188,6 +188,9 @@ public sealed class Feeds070Tests
         Assert.True(await GetAsync(client, "PopSelectWorkWnd"), "route window not reopened");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("WorkType") == 3, Wait), "WorkType not set");
         Assert.Equal("Sea Rover", ClientSession.WorkRoutes[3]);
+        // the profession is chosen once: a typed SelectWork cannot switch it afterwards
+        Assert.Contains("chosen once", OnServer(client, s => s.SelectWork(1)));
+        Assert.Equal(3, OnServer(client, s => s.Character.WorkRoute));
 
         // Route points come from the profession level (research-070 secB): a Sea Rover gets his 5th sea point at level 30.
         OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 30); return 0; });

@@ -71,7 +71,7 @@ public sealed partial class SeaWorld
     public string TrafficEnemyOf(SeaNpcDefinition definition)
         => definition.TrafficRole == RoleSmuggler
             ? Combat.Traffic.Nations.TryGetValue(definition.Destination, out string? nation) ? nation : ""
-            : Combat.Traffic.PirateNation;
+            : Combat.Traffic.PirateForces.TryGetValue(definition.Nation, out string? force) ? force : Combat.Traffic.PirateNation;
 
     /// <summary>Hostile traffic (patrols, frigates, armed merchants) goes for captains with notoriety (0.70 Suspend.ini: "when
     /// Notoriety is greater than 0, you will be attacked by ... Fleets of Maritime Cities") or negative amity with its nation

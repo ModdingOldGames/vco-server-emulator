@@ -127,6 +127,7 @@ public sealed class Research070Tests
             Research070Helpers.SetVocation(Context, s, 120);
             s.SelectWork(2);
             int guardianHp = s.MaxHp;
+            s.Character.WorkRoute = 0; // the test compares two routes; a player chooses once
             s.SelectWork(1);
             return (guardianHp, s.MaxHp, s.WorkPoints("Sea"), s.WorkPoints("Land"));
         });

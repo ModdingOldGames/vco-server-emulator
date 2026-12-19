@@ -61,7 +61,7 @@ districts that match your level.
 **Success chance** = 60% + 4% x (skill - (1 + (L - 1) x 10)), at most 95% *(est.)*.
 
 <!-- gen:gathering-chance -->
-| Material level | Skill needed | Study stunt level | Tool | Success at that skill | 5 levels higher | Skill for 95% |
+| Material level | Skill needed | Ore/Log Study level | Tool | Success at that skill | 5 levels higher | Skill for 95% |
 |---|---|---|---|---|---|---|
 | 1 | 1 | 1 | any | 60% | 80% | 10 |
 | 2 | 11 | 2 | any | 60% | 80% | 20 |
@@ -329,6 +329,9 @@ ripe plants within 15 m in one go (your own, or others' once their protection is
 
 - **Practice** stunts raise your carrying load, the **Spirit** stunts your maximum SP.
 - The **study** stunts open higher levels: Ore Study and Log Study for gathering, Botany Study for sowing. Like all stunts, level L needs the skill at 6 x L - 5.
+- The profession **Knowledge** special skills of mining and timber-felling open one material level above your study
+  stunt: Black Gold Ore needs Mining 101, Ore Study 10 and Metal Mine Knowledge. The planting and fishing knowledge
+  skills have no effect yet.
 
 ## Tips
 

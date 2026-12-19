@@ -155,6 +155,7 @@ and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experienc
   and could not win). Kind by weight 3/4/3; below `GroupsFromRank` (3) a single ship, from it 1-3 ships ("the X Ship",
   "the Peg Leg Pirate Flotilla", "the ... Pirate Gang").
 * **Protecting Flag** (SeaProtect): while one flies no encounter rolls (navy patrols for wanted captains excepted).
+  Reborn hands out none (rc10): every flag is a timed article, so `no-cash-shop.json` takes them off all sources.
 * **Threaten**: pirates `ThreatenLevelMargin` (20) levels below the captain's Sea Battle turn away.
 * **Bribe**: else a ShowQBox "Pirates! ... demands N silver coins to let you sail on. Pay them?" with yes/no commands
   `PirateAnswer 1` / `PirateAnswer 0`; N = `BribeSilverPerLevel` (25) x level x ships; no answer in `AnswerSeconds` (20)
@@ -553,7 +554,9 @@ between berth and high seas are not caught.
   type of cannon"). The shipyard's checks apply (Cannon Fight level = grade, ship tier). Right-click (or drag off) a
   side's cell in port: its whole stack goes to the bag, or the ship's hold when the bag has no slot or cannot carry the
   weight; refused when neither can. Buying another type at the shipyard takes the old guns off into the bag / hold
-  (they used to vanish). Boss cannons [server]: grade 5/7/9, attack 16/19/22, range 195/195/210, reload 4 s.
+  (they used to vanish). Boss cannons [server]: grade 5/7/9, attack 16/19/22, range 195/195/210, reload 4 s; price (what a merchant pays a
+  share of) 50,000 / 132,000 / 257,000, the shipyard price of the same-grade cannon (Thunder, Victory, Annihilator)
+  [server estimate, rc10: was 0].
 
 ## 6b. Crew, arcs, losses and protection (`ClientSession.SeaCrew.cs`, seanpcs.json `Rules`)
 
@@ -586,6 +589,9 @@ boarded at once, the respawn went to the start port). Numbers are [server]: no 2
   (visible to others: the ship model's [SeaProtect] INCLUDEADJ); while it flies no encounter rolls and no pirate hunter
   (battlefield rings, lured bosses, patrols) picks the captain; navy ships still chase wanted captains and sea-instance
   ships still fight those who sail in; attacking a pirate yourself still starts a fight. Lowered with a message on expiry.
+  **Not obtainable in Reborn (rc10):** all eight run on a real-time clock (offline too), the DJ tiers carry the "Cooling"
+  line of the mall Protection Cards, and no 0.70 shop, quest, loot or treasure gives one; they are blocked in
+  `no-cash-shop.json` (Kind "timed"). The code stays for GM tests (`/give`).
 * **Structured events**: every line above also goes out as `SeaEvent <kind> ...` (docs/protocol.md section 10) unless
   `SeaCombat.Events` is false; the English lines stay for the original client.
 

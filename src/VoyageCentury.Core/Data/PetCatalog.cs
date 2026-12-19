@@ -56,6 +56,10 @@ public sealed class PetCatalog
             DefenceGrowth = Roll(Rules.StatGrowthTenthsMin, Rules.StatGrowthTenthsMax),
             HitGrowth = Roll(Rules.StatGrowthTenthsMin, Rules.StatGrowthTenthsMax),
             DodgeGrowth = Roll(Rules.StatGrowthTenthsMin, Rules.StatGrowthTenthsMax),
+            // the auto recovery window starts at the client's warning lines (pets.json AutoFeedBelow / AutoHealthBelow);
+            // the owner may change or clear them (PetRecover)
+            AutoFeedBelow = Math.Clamp(Rules.AutoFeedBelow, 0, 100),
+            AutoHealthBelow = Math.Clamp(Rules.AutoHealthBelow, 0, 100),
         };
         pet.Hp = species.BaseHp + (pet.Level - 1) * pet.HpGrowth;
         return pet;

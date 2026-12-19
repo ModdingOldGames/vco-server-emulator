@@ -8,6 +8,10 @@ public sealed partial class ClientSession
     public const int GuildMenuOption = 200;
     public const int GuildCreateOption = 201;
     public const int GuildJoinOption = 202;
+    /// <summary>Guild Manager: give 10,000 / 100,000 / 1,000,000 silver to the guild fund, hand in a commercialization task.</summary>
+    public const int GuildDonateOption = 203;
+    public const int GuildTaskOption = 206;
+    private static readonly int[] GuildDonations = [10_000, 100_000, 1_000_000];
     public const int GuildLastOption = 239;
 
     public bool GuildFounding { get; internal set; }
@@ -43,6 +47,12 @@ public sealed partial class ClientSession
                 if (Guild is { } joined) GuildSay(target, $"You already belong to the guild {joined.Name}.");
                 else GuildDirectory.ShowAll(this);
                 break;
+            case >= GuildDonateOption and < GuildTaskOption when option - GuildDonateOption < GuildDonations.Length:
+                GuildSay(target, GuildProgress.Donate(this, GuildDonations[option - GuildDonateOption]));
+                break;
+            case GuildTaskOption:
+                GuildSay(target, GuildProgress.HandInTask(this));
+                break;
             default:
                 ShowGuildMenu(target);
                 break;
@@ -76,7 +86,12 @@ public sealed partial class ClientSession
         if (guild != null && self != null)
         {
             entries.Add((DialogueEntry.Text, 0,
-                $"You serve the guild {guild.Name} as {GuildDuty.Name(self.Duty)}. It has {guild.Members.Count} of {guild.MemberLimit} members."));
+                $"You serve the guild {guild.Name} as {GuildDuty.Name(self.Duty)}. It has {guild.Members.Count} of {guild.MemberLimit} members. "
+                + GuildProgress.Status(Context, guild) + " Commercialization tasks (metals or timbers of one level) raise it."));
+            for (int i = 0; i < GuildDonations.Length; i++)
+                if (Money >= GuildDonations[i]) entries.Add((DialogueEntry.Option, GuildDonateOption + i, $"Give {GuildDonations[i]:N0} silver to the guild fund"));
+            if (GuildProgress.BestTask(this) is { } task)
+                entries.Add((DialogueEntry.Option, GuildTaskOption, $"Hand in a commercialization task ({task.Count} {Context.Data.NameOf(task.Item)})"));
         }
         else
         {

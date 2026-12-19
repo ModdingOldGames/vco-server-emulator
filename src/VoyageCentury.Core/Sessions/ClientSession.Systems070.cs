@@ -47,6 +47,10 @@ public sealed partial class ClientSession
     public string SelectWork(int route)
     {
         if (route < 1 || route >= WorkRoutes.Length) return "There is no such development route.";
+        // 0.70: the profession is chosen once (dlgSelectWork only opens while WorkType is 0; ebooktask: no way to change
+        // it). A typed "SelectWork n" after the choice must not switch routes and re-spend the points [client].
+        if (Character.WorkRoute != 0 && Character.WorkRoute != route)
+            return $"You already follow the {WorkRoutes[Character.WorkRoute]} route. A profession is chosen once and cannot be changed.";
         bool first = Character.WorkRoute == 0;
         Character.WorkRoute = route;
         Save();

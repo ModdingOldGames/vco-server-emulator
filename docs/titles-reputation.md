@@ -154,9 +154,13 @@ Neither source is good enough, so the rank stays after prison.
 - **Nationality.** Almanac tip #17 and an IGG 2007 forum post [medium] say that changing nationality at a ruler resets the
   titles and the old nation's amity. Nationality is not modelled: every character is Greek, and anyone may apply at any
   court.
-- **Pirate ladder.** It needs Crete pirate amity of at least 12, but characters start at -100. Sinking nation ships
-  credits the Caribbean Pirates, not Crete. The IGG 2009 "Pirates' Buddies" quest (Crete pirates x15) is not in the quest
-  data yet.
+- **Pirate ladder (resolved, rc10).** It needs Crete pirate amity of at least 12 and characters start at -100. The 0.70
+  handbook (ebooktask EB030802) names three pirate forces, the Crete Pirates, the Corsica Pirates and the Caribbean
+  pirates, each joined with friendship above 0. Sinking a nation's ship now credits the force of its waters
+  (seacombat.json `Traffic.PirateForces`: Greece, the Ottoman Empire, Tunisia and the Merchant Alliance -> Crete Pirates
+  [estimate: by region]; the rest -> `PirateNation`), so the Crete ladder is reached by raiding Mediterranean shipping.
+  The Caribbean pirates' Tortuga quests 61, 62, 65 and 66 raise their amity (quest-amity.json, EB030803 and the BBO quest
+  rewards). The IGG 2009 "Pirates' Buddies" quest (Crete pirates x15) is still not in the quest data.
 - **Quest gates on amity.** Some quests require a nation's amity, such as "Tears of the bullfighter" (Spain 40) and
   Galileo (Merchant Alliance 30, Greece 20). These gates are not checked.
 - **Buying amity from the Official.** Deferred.

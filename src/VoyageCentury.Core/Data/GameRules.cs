@@ -349,6 +349,19 @@ public sealed class GuildRules
     public int Supporters { get; set; } = 4;
     public bool RequireSupporters { get; set; } = true;
     public int MemberLimit { get; set; } = 20;
+    /// <summary>Commercialization (BusinessDegree) a guild needs for each level, by level (index 0 and 1 unused): level 2 500,
+    /// 3 2,000, 4 4,500, 5 9,000 (Zephyrus guild forum 2008-02-29 [medium]); the last entry is the top level [server].</summary>
+    public int[] LevelCommerce { get; set; } = [0, 0, 500, 2000, 4500, 9000];
+    /// <summary>Silver given to the guild fund per contribution point (Zephyrus guild forum 2008-02-16: "one contribution point
+    /// for each 500 silver you give" [medium]).</summary>
+    public int SilverPerContribution { get; set; } = 500;
+    /// <summary>The materials of a commercialization task by level 1-10 (0.70 stuffmap.ini [ConsResMetal] / [ConsResWood] [client]).</summary>
+    public List<string> TaskMetals { get; set; } = [];
+    public List<string> TaskTimbers { get; set; } = [];
+    /// <summary>A level-n task asks for TaskBase - n metals or timbers of level n [medium: worked out from the forum tables].</summary>
+    public int TaskBase { get; set; } = 16;
+    /// <summary>Contribution per task level: a level-n task gives n commercialization and 50 n contribution [medium].</summary>
+    public int TaskContributionPerLevel { get; set; } = 50;
 }
 
 /// <summary>
