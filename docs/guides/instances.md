@@ -16,18 +16,20 @@ cleared stays clear. **Arenas** are the organised way to fight other players, fo
 ## The instances
 
 <!-- gen:instances-list -->
-| Instance | Way in | Floors | Level | Party | Ticket | Copy closes after |
-|---|---|---|---|---|---|---|
-| Hurricane Island | [[scene:1601002\|Hurricane Island Beach]] | 6 | Bare-handed Fighting 91+ | alone or a team, up to 5 | [[item:Prop00017\|Swamp map]] (7,500,000 silver, used up) | 180 min |
-| Mayan Instance | [[scene:1603003\|Salinas]] | 4 | Profession 120+ | team of 2, up to 5 | [[item:Prop00251\|Crystal Stone]] (17,500,000 silver, used up) | 120 min |
-| Mallorca Instance | [[scene:1508012\|Mallorca Beach]] | 1 | Profession 1-81 | team of 2, up to 5 | none | 120 min |
-| Cretan Labyrinth Instance | [[scene:1505999\|Crete Inland]] | 3 | Profession 1-81 | team of 2, up to 5 | none | 120 min |
-| Madagascar Instance | [[scene:1503001\|Madagascar]] | 1 | Profession 50-111 | team of 2, up to 5 | none | 120 min |
-| Taj Mahal Instance | [[scene:1048999\|Bombay Suburb]] | 1 | Profession 50-111 | team of 2, up to 5 | none | 120 min |
-| Imperial Mausoleum | [[scene:1058999\|Beijing Suburb]] | 2 | Profession 80-120 | team of 2, up to 5 | none | 120 min |
+| Instance | Way in | Floors | Level | Party | Ticket | Entries a day | Floor bosses also drop (team copy) | Copy closes after |
+|---|---|---|---|---|---|---|---|---|
+| Hurricane Island | [[scene:1601002\|Hurricane Island Beach]] | 6 | Bare-handed Fighting 91+ | alone or a team, up to 5 | [[item:Prop00017\|Swamp map]] (7,500,000 silver, used up) | 5 |  | 180 min |
+| Mayan Instance | [[scene:1603003\|Salinas]] | 4 | Profession 120+ | team of 2, up to 5 | [[item:Prop00251\|Crystal Stone]] (17,500,000 silver, used up) | 3 |  | 120 min |
+| Mallorca Instance | [[scene:1508012\|Mallorca Beach]] | 1 | Profession 1-81 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
+| Cretan Labyrinth Instance | [[scene:1505999\|Crete Inland]] | 3 | Profession 1-81 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
+| Madagascar Instance | [[scene:1503001\|Madagascar]] | 1 | Profession 50-111 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
+| Taj Mahal Instance | [[scene:1048999\|Bombay Suburb]] | 1 | Profession 50-111 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
+| Imperial Mausoleum | [[scene:1058999\|Beijing Suburb]] | 2 | Profession 80-120 | team of 2, up to 5 | [[item:Prop00254\|Royal Tomb Admission]] (2,000,000 silver, used up) | 3 | [[item:DJ007069\|Rare Gold]] (30%) | 120 min |
 <!-- /gen -->
 
-"Profession" means your profession (vocation) level. Ticket prices are the shop prices *(est.)*.
+"Profession" means your profession (vocation) level. Ticket prices are the shop prices *(est.)*. The Royal Tomb
+Admission is sold by [[npc:28074|Juice]] beside the Mausoleum portal in Beijing Suburb. The daily entries
+are those of the BBO instance screens *(BBO)*; the Rare Gold chances are Reborn's own *(est.)*.
 
 How a copy works:
 
@@ -103,7 +105,12 @@ How to beat them:
 ## Quests and rewards
 
 Bosses drop their own loot into the spoils window and pay kill EXP like any monster (see
-[[guide:land-combat|Land combat]]). The instance quests add to that:
+[[guide:land-combat|Land combat]]). There is no treasure chest at the end: an instance's loot comes from its monsters
+and bosses (the Hurricane Island vault and the Mayan rescue chests above are the only chests). In a team copy of the
+five smaller instances each floor boss can also drop [[item:DJ007069|Rare Gold]] (see the table at the top). You can
+open each instance only a few times a day (see "Entries a day"); when you have used them up, come back tomorrow.
+
+The instance quests add to that:
 
 <!-- gen:instances-quests 86 118 119 90150 623 624 625 -->
 | Quest | Given by | Profession level | Repeat | Reward |

@@ -330,6 +330,8 @@ public sealed partial class CodexBook
             if (inst.TeamMax > 0) Kv(b, "Team", (inst.TeamRequired ? "required, " : "") + "up to " + inst.TeamMax);
             if (inst.EntryItem.Length > 0) Kv(b, "Entry", ItemLink(inst.EntryItem) + (inst.ConsumeEntryItem ? " (used up)" : ""));
             if (inst.DailyEntries > 0) Kv(b, "Entries per day", inst.DailyEntries.ToString(CultureInfo.InvariantCulture));
+            if (inst.FloorBossLoot.Count > 0)
+                Kv(b, "Floor bosses also drop", string.Join(", ", inst.FloorBossLoot.Select(d => ItemLink(d.Item) + " (" + d.ChancePercent.ToString(CultureInfo.InvariantCulture) + "%)")) + ", in a team copy");
             if (inst.Entry > 0) { Kv(b, "Entrance", SceneLink(inst.Entry)); if (_scenes.TryGetValue(inst.Entry, out SceneInfo? e)) Go(b, new CodexGo { Name = e.Name, Scene = e.Id, X = e.SpawnX, Z = e.SpawnZ }, "Go to the entrance"); }
         }
         if (_gameplay.ShipyardOf(scene) is { } yard && scene % 1000 == 2)

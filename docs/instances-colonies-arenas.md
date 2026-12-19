@@ -62,6 +62,23 @@ Mausoleum", "Madagascar Cave", "Taj Mahal") stays on the chart as well [high]. T
 | Taj Mahal Instance | Bombay Suburb 1048999 (-318.49, -174.99), oldcopy0005 | 1048020 Inside Taj Mahal | 50-111, team | Larry (NPC04855, same pin) |
 | Imperial Mausoleum | Beijing Suburb 1058999 (-332.03, 189.47), oldcopy0012 | 1058020-021 Mausoleum floors | 80-120, team | Juice (oldcopy0020) |
 
+**BBO "Instance Description" screenshots (rc10).** The owner's 252 shots of BBO's instance window are transcribed in
+`data/game/research-070/bbo/instances_bbo_screens.csv`; comparison and sources in docs/research/instances-bbo-screens.md.
+They confirm every 0.70 lower entry level (the e-book's levels stay) and fill three gaps:
+
+* **Daily entries**: BBO's "Chances Left" - 3 a day for the five old copies and the Mayan instance, 5 for Hurricane Island
+  (`DailyEntries`; was 0 = unlimited, a server default) [bbo-1.9 screens, low].
+* **Imperial Mausoleum ticket**: the portal takes a Royal Tomb Admission (Prop00254, used up); Juice beside the portal sells
+  it for 2,000,000 (research-070 secC #15 [high], fandom [BBO era]).
+* **Instance loot**: no instance has an end chest; the loot comes from the monsters and the bosses (the Hurricane vault
+  and the Mayan rescue chests are the only chests). The e-book's first loot item, rare gold, was missing from the old
+  copies: the floor boss (`InstanceDirectory.BossOf`) of a **team copy** now drops Rare Gold (`FloorBossLoot`: Mallorca
+  and Crete 20 %, Madagascar and Taj Mahal 25 %, Mausoleum 30 % [estimate]); the shared open-world floors do not. BBO's
+  instance lists are no longer applied to the old copies, and on Hurricane / Mayan ordinary monsters their candidates
+  drop 1 % (was 5 %) and never a prize of 100,000+ silver (the Flawless diamond).
+
+Test: `InstanceBboScreensTests`.
+
 **Genoa and the later instances.** The 0.70 client has two Genoa scenes, "Genoa Cave" 1018008 and "Genoa Instance 9"
 1018009. No 0.70 portal, e-book page or quest leads into either of them, so they stay unlinked. The Genoa *naval*
 instances and the Seoul and Hurricane runs in Soldier's reference videos are later content (see section 2): the 0.70

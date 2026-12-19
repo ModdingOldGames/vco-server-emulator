@@ -414,6 +414,12 @@ public sealed partial class Generator
         if (r.Instances.FirstOrDefault(x => x.Text("scene_id") == "1602105") is { } crystal && _scenes.ContainsKey(1603003))
             Sells(Npc070(1603003, null, "Mayan Guide", "maya", "fandom 'Mayan Instance' (the map is bought from an NPC in Salinas) [high]; Crystal Stone ticket " + crystal.Cite() + "; name [server]",
                 "The temple of the Maya opens only to those who carry a Crystal Stone.", quests: false), "Prop00251", "Crystal Stone ticket " + crystal.Cite());
+        // Juice beside the Imperial Mausoleum portal sells its ticket (research row: "Ticket: Prop00254 Royal Tomb Admission
+        // (2,000,000 silver from NPC Juice near Beijing)"; fandom 'Imperial Tomb Instance': "a map which can be bought from
+        // Juice the NPC for 2 Million Silver"); instances.json makes the portal take it.
+        if (Research070Tables.Find(r.Instances, "entry_requirements_and_tickets", "Prop00254") is { } tombTicket)
+            Sells(_npcs.FirstOrDefault(n => n.Scene == 1058999 && n.Name == "Juice")?.Id ?? 0, "Prop00254",
+                "Royal Tomb Admission ticket: research secC_instances_hurricane_mayan_070 (\"" + tombTicket.Text("entry_requirements_and_tickets") + "\") [high]; fandom 'Imperial Tomb Instance' (bought from Juice) [BBO era]");
         if (r.Instances.FirstOrDefault(x => x.Text("scene_id") == "1601022") is { } cliffRow)
             Npc070(1601022, "npc60104", NameOf("npc60104"), "hurricane", "0.70 namelist npc60104 on floor 3 [medium]; 4 hearts for a Key to grave " + cliffRow.Cite(), "",
                 new[] { 606 }, new[] { "Exchange 4 Guardian's Hearts for a Key to grave" });

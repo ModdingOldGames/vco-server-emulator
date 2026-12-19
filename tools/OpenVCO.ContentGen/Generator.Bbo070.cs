@@ -482,6 +482,13 @@ public sealed partial class Generator
 
     // ----------------------------------------------------------------- instance drops
 
+    /// <summary>A BBO instance-list candidate on an ordinary monster: 1 % a kill [estimate, slow journey]. It was 20 % shared
+    /// among the candidates (5 % each), which gave a Hurricane run several Flawless diamonds.</summary>
+    private const int BboCandidateChance = 1;
+
+    /// <summary>Price from which a candidate counts as a prize and is not put on ordinary monsters.</summary>
+    private const int BboCandidatePrizePrice = 100_000;
+
     private void ApplyBboInstanceDrops(List<SortedDictionary<string, string>> rows)
     {
         var byName = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -495,6 +502,8 @@ public sealed partial class Generator
             var scenes = (instance.First().GetValueOrDefault("our_scenes") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => int.TryParse(s, out int v) ? v : 0).Where(v => v > 0).ToHashSet();
             if (scenes.Count == 0) continue; // a BBO-only instance
+            // The 0.70 e-book gives the old copies' loot (EB040701-EB040705: instances.json FloorBossLoot); BBO's list is not used there.
+            if (instance.Key.StartsWith("oldcopy", StringComparison.Ordinal)) { BboCount(_bboSkipped, "drops"); BboNote("drops", $"{instance.Key}: 0.70 e-book loot wins (instances.json FloorBossLoot)"); continue; }
             var candidates = new List<string>();
             var unknown = new List<string>();
             foreach (var row in instance.OrderBy(r => int.TryParse(r.GetValueOrDefault("slot"), out int s) ? s : 0))
@@ -508,10 +517,15 @@ public sealed partial class Generator
                 .SelectMany(m => _lootTables.GetValueOrDefault(m.Loot!) ?? new List<LootOut>()).Select(d => d.Item).ToHashSet(StringComparer.Ordinal);
             var already = candidates.Where(placed.Contains).ToList();
             candidates.RemoveAll(placed.Contains);
+            // Prizes (a Flawless diamond is worth 1,000,000) stay with the bosses, quests and chests that the research gives them:
+            // BBO's list would put them on every ordinary monster (slow journey, AGENTS.md).
+            var prizes = candidates.Where(k => _goods.TryGetValue(k, out GoodsOut? g) && g.Price >= BboCandidatePrizePrice).ToList();
+            candidates.RemoveAll(prizes.Contains);
+            if (prizes.Count > 0) BboNote("drops", $"{instance.Key}: prizes kept off ordinary monsters ({string.Join(", ", prizes.Select(NameOf))})");
             BboNote("drops", $"{instance.Key}: {candidates.Count} 0.70 item(s) as candidates ({string.Join(", ", candidates.Select(NameOf))}); "
                 + $"{already.Count} already dropped by a sourced table of the instance ({string.Join(", ", already.Select(NameOf))}); {unknown.Count} not 0.70 items");
             if (candidates.Count == 0) { BboCount(_bboSkipped, "drops"); continue; }
-            int chance = Math.Clamp(20 / candidates.Count, 1, 5);
+            int chance = BboCandidateChance;
             int touched = 0, sourcedSpawns = 0;
             foreach (MonsterOut m in _monsters.Where(m => scenes.Contains(m.Scene)).OrderBy(m => m.Id))
             {
@@ -527,7 +541,7 @@ public sealed partial class Generator
                     _lootTables[own] = list;
                 }
                 m.Loot = own;
-                m.Source += $"; drops: guessed table {table} + candidates of the BBO 1.9 client CopyInfos.ini list [{instance.Key}] ({candidates.Count} 0.70 items, {chance}% each [estimate]) {BboTag}";
+                m.Source += $"; drops: guessed table {table} + candidates of the BBO 1.9 client CopyInfos.ini list [{instance.Key}] ({candidates.Count} 0.70 items, {chance}% each [estimate]; no prize of 100,000+ silver) {BboTag}";
                 touched++;
             }
             if (touched > 0) BboCount(_bboApplied, "drops");

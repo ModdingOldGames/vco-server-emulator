@@ -25,9 +25,24 @@ public sealed partial class ClientSession
             int amount = drop.AmountMax > drop.Amount ? Random.Shared.Next(Math.Max(1, drop.Amount), drop.AmountMax + 1) : Math.Max(1, drop.Amount);
             rolled.Add((drop.Item, amount));
         }
+        rolled.AddRange(RollFloorBossLoot(monster));
         // a treasure map piece now and then (ClientSession.Treasure)
         rolled.AddRange(TreasurePieceLoot(monster));
         return rolled;
+    }
+
+    /// <summary>The instance loot of a floor boss killed in this player's team copy (InstanceDefinition.FloorBossLoot).</summary>
+    private IEnumerable<(string Item, int Amount)> RollFloorBossLoot(MonsterDefinition monster)
+    {
+        if (Copy <= 0 || monster.Id == 0) yield break;
+        InstanceDirectory instances = InstanceDirectory.Of(Context);
+        if (instances.Copy(Copy) is not { Managed: false } copy || copy.Definition.FloorBossLoot.Count == 0
+            || !copy.Definition.Has(monster.Scene) || instances.BossOf(monster.Scene)?.Id != monster.Id) yield break;
+        foreach (LootDrop drop in copy.Definition.FloorBossLoot)
+        {
+            if (drop.Item.Length == 0 || !CombatRules.Chance(DropChance(Math.Clamp(drop.ChancePercent, 0, 100)))) continue;
+            yield return (drop.Item, drop.AmountMax > drop.Amount ? Random.Shared.Next(Math.Max(1, drop.Amount), drop.AmountMax + 1) : Math.Max(1, drop.Amount));
+        }
     }
 
     /// <summary>Rolls the loot table; drops go straight into the bag (chests, playerbots; land kills of players go to the

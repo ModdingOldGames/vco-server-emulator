@@ -42,6 +42,11 @@ public sealed class InstanceDefinition
     /// instances: namelist oldcopy0001-0013): only a portal link naming this instance (<see cref="SceneLink.Instance"/>)
     /// opens a team copy with the entry rules; every other way in leads into the shared scene (Soldier96 rc8 INST-01).</summary>
     public bool SharedFloors { get; set; }
+    /// <summary>The instance's own loot (the 0.70 e-book's "Loot:" line, ebooktask.ini EB040701-EB040705): rolled on top of
+    /// the monster's table when a floor's boss (&lt;see cref="Sessions.InstanceDirectory.BossOf"/&gt;) dies in a team copy, never
+    /// on the shared open-world floor. The instances have no end chest: their loot comes from the monsters and the bosses
+    /// (docs/research/instances-bbo-screens.md).</summary>
+    public List<LootDrop> FloorBossLoot { get; set; } = [];
     public string Source { get; set; } = "";
 
     public bool Has(int scene) => Floors.Contains(scene);
