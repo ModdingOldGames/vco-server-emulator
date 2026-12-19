@@ -153,6 +153,23 @@ public sealed class QuestRewardCeilingTests
     }
 
     /// <summary>
+    /// The 1.15 trade deliveries (vcwiki 2008-09) and the Silk Route guild task keep their sourced pay (1.5 to 8 million skill
+    /// EXP a turn-in) but wait for the vocation level where one turn-in is about one level's EXP (owner decision, rc10):
+    /// 229 / 248 / 253 at 33, 247 at 35, 402 at 45, 416 at 48, 774 at 56.
+    /// </summary>
+    [Client070InstallFact]
+    public void Trade_deliveries_paying_millions_wait_for_their_level()
+    {
+        QuestBook book = QuestBook.For(_fixture.Server!.Settings);
+        foreach ((int id, int level) in new[] { (229, 33), (247, 35), (248, 33), (253, 33), (402, 45), (416, 48), (774, 56) })
+        {
+            QuestDefinition q = book.Find(id)!;
+            Assert.True(q.MinLevel >= level, $"{id} {q.Name} gated at {q.MinLevel}, expected {level}");
+            Assert.True(Math.Max(Exp(q), q.Gold) <= 50L * (q.MinLevel - 1) * (q.MinLevel - 1) * (q.MinLevel - 1), $"{id} pays more than a level at {q.MinLevel}");
+        }
+    }
+
+    /// <summary>
     /// What a captain of the first twenty profession levels is offered: nothing pays more than the largest 0.70 reward of that band
     /// (Main Quests 1094 / 1096: 1,800,000 Profession EXP; 819 'Catch the Lord First': 1,000,000 silver), except the listed
     /// quests whose reward a source names (event prizes, Maltese wars, Fleet and Story chains: period tables) and those gated

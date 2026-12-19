@@ -1656,6 +1656,19 @@ against the research before anything changed:
   * From level 50 a guess may pay what the largest sourced quest of its category pays.
 * A story step whose 2007 objective the server shortened to a talk keeps its sourced pay but waits for the vocation level where that pay is no more than one level's EXP (50 (L-1)^3), silver counted the same. Later steps of the chain are gated at least as high. Examples: Treasure of Genghis Khan 4/4 at 72, Revival of Mongolia 2/2 at 60, Dagama's wish 3/3 at 49.
 * The Maltese wars (NewTask-61-778..780) are a report here but a sea battle in 0.70. They take the level 60 of the Maltese Coast instance.
+* The 1.15 trade deliveries (vcwiki 2008-09) and the Silk Route guild task (IGG forum 2010) are real deliveries, but one turn-in paid 1.5 to 8 million skill EXP with no gate. That was vocation 35 or more from a handful of them. By owner decision (rc10) they keep the sourced pay and get the same gate: one turn-in pays about one vocation level's EXP at most (`TradeDeliveriesGated`).
+
+  | Quest | Pay per turn-in | Gate |
+  |---|---|---|
+  | 229 Popular Goods | 1,500,000 EXP, 80,000 silver | 33 |
+  | 248 Oceanic Trade | 1,500,000 EXP, 30,000 silver | 33 |
+  | 253 Purchase Holy Light Weed | 1,500,000 EXP, 80,000 silver | 33 |
+  | 247 Compressing Provision | 1,800,000 EXP | 35 |
+  | 402 The Scar of War | 4,000,000 EXP | 45 |
+  | 416 Commercial Overlord's Dream | 5,000,000 EXP | 48 |
+  | 774 The Silk Route to Riches 2 | 8,000,000 EXP, 1,000,000 silver | 56 |
+
+  The bots and the activity simulator read the same gate: `QuestAvailable` and `ActivitySimulator.Eligible` check MinLevel against the vocation level, and bot clients take only what the server offers.
 * Tutorial reward weapons (quests up to level 20, Novice, Newbie, Prologue) are capped at the best Blacksmith article of the same skill at or below their skill level:
 
   | Weapon | Attack before | Attack now | Other changes |
@@ -1679,4 +1692,4 @@ against the research before anything changed:
   | Top 10 quests | 13 million silver, 86.6 million EXP (vocation 53) | the band's guessed-reward ceiling, 18,900 EXP and 5,000 silver per quest |
   | Placeholder festival tasks | 400,000 EXP each | at most 4,900 EXP each |
 
-Guards: `QuestRewardCeilingTests`, `NovicePaceTests.Newbie_quest_weapons_are_no_better_than_the_blacksmiths`.
+Guards: `QuestRewardCeilingTests` (including `Trade_deliveries_paying_millions_wait_for_their_level`), `NovicePaceTests.Newbie_quest_weapons_are_no_better_than_the_blacksmiths`.

@@ -152,8 +152,12 @@ public sealed partial class Generator
     /// The rewards stay as sourced; the step is gated instead at the vocation level where it pays no more than that level's own
     /// EXP (50 (L-1)^3, rules.json), silver counted the same, and every later step of the chain at least as high [estimate].
     /// The Maltese wars (NewTask-61-778..780: sink Admiral Hasan's or Basha's ship, here a report) take the level 60 of the
-    /// Maltese Coast instance (docs/sea-combat.md, woniu [fan high]).
+    /// Maltese Coast instance (docs/sea-combat.md, woniu [fan high]). The 1.15 trade deliveries and the Silk Route guild task
+    /// (TradeDeliveriesGated) get the same gate for one turn-in (owner decision, rc10).
     /// </summary>
+    /// <summary>The 1.15 trade quests 229, 247, 248, 253, 402, 416 and the guild task 774, gated like the story steps.</summary>
+    internal static readonly HashSet<int> TradeDeliveriesGated = [229, 247, 248, 253, 402, 416, 774];
+
     private void GateShortenedSourcedQuests070()
     {
         static int VocationLevelFor(long amount)
@@ -174,6 +178,14 @@ public sealed partial class Generator
         }
         foreach (QuestOut q in _quests.Where(q => q.Source.Contains("haizhan2008", StringComparison.Ordinal) && q.Source.Contains("NewTask.idres [61-", StringComparison.Ordinal)))
             Raise(q, 60, "the Maltese Coast instance is level 60 (docs/sea-combat.md, woniu [fan high]); the server has the battle as a report");
+        // the 1.15 trade deliveries (vcwiki 2008-09) and the Silk Route guild task (IGG forum 2010): real deliveries, but one
+        // turn-in paid 1.5 to 8 million skill EXP with no gate, vocation 35+ from a handful of them (owner decision 2026-12-19)
+        foreach (QuestOut q in _quests.Where(q => TradeDeliveriesGated.Contains(q.Id) && SourcedReward.IsMatch(q.Source)))
+        {
+            long exp = q.Experience + (q.SkillRewards?.Values.Sum(v => (long)v) ?? 0);
+            int own = Math.Max(VocationLevelFor(exp), VocationLevelFor(q.Gold));
+            if (own > 1) Raise(q, own, "one turn-in of its sourced pay fits one vocation level there (owner decision rc10)");
+        }
         // walk each chain from its first step: a step's gate covers its own pay and is never below an earlier step's
         foreach (QuestOut first in _quests.Where(q => !hasParent.Contains(q.Id)))
         {
