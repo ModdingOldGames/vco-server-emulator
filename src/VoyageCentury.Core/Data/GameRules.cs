@@ -38,11 +38,12 @@ public sealed class SkillRules
     /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience (tristansguide: ~1.6x [high]).</summary>
     public int BareHandedSharePercent { get; set; } = 160;
     public int CombatExperiencePerDamage { get; set; } = 10;
-    public int VoyageExperience { get; set; } = 500;
+    public int VoyageExperience { get; set; } = 50;
     public int VoyageExperienceSeconds { get; set; } = 10;
-    // Index 0 = tier 1. Rates, interpolation and era caveats are in docs/ship-experience.md.
-    public List<int> VoyageByTier { get; set; } = [1030, 2316, 3712, 5108, 6506, 7706, 8905, 10105, 11304, 12504];
-    public List<int> AdventureVoyageByTier { get; set; } = [3090, 6950, 11134, 15326, 19518, 23118, 26715, 30315, 33912, 37512];
+    // Index 0 = tier 1: a tenth of the later IGG wiki rates for the 2007 pace [estimate]. Rates, interpolation and era
+    // caveats are in docs/ship-experience.md.
+    public List<int> VoyageByTier { get; set; } = [103, 232, 371, 511, 651, 771, 891, 1011, 1130, 1250];
+    public List<int> AdventureVoyageByTier { get; set; } = [309, 695, 1113, 1533, 1952, 2312, 2672, 3032, 3391, 3751];
 
     public (int Voyage, int Maneuver) SailingTick(ShipDefinition? ship)
     {
