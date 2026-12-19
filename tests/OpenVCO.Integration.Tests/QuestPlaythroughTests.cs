@@ -83,7 +83,8 @@ public sealed class QuestPlaythroughTests
         c.Quests.Clear();
         c.CompletedQuests.Clear();
         // an empty bag, article bag and hold for each quest (rewards and leftovers of the last one gone)
-        foreach (int view in new[] { OpenVCO.Protocol.ViewId.BagArticle, OpenVCO.Protocol.ViewId.BagItems, OpenVCO.Protocol.ViewId.ShipArticle, OpenVCO.Protocol.ViewId.Cargo })
+        // gear keeps to the Equipment page (ReceiveGear): clear it too, or rewarded weapons fill it quest by quest
+        foreach (int view in new[] { OpenVCO.Protocol.ViewId.BagArticle, OpenVCO.Protocol.ViewId.BagItems, OpenVCO.Protocol.ViewId.BagEquip, OpenVCO.Protocol.ViewId.ShipArticle, OpenVCO.Protocol.ViewId.Cargo })
             c.Bags?.GetValueOrDefault(view)?.Clear();
         (typeof(ClientSession).GetProperty("Items", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(s) as Dictionary<int, ItemStack>)?.Clear();
         // the steps before it: its prerequisites, one alternative, the chain step it follows (QuestBook.StepReached)

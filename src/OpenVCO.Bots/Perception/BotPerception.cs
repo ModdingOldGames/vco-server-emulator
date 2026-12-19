@@ -383,9 +383,17 @@ namespace OpenVCO.Bots.Perception
                     best = monster;
                     newest = swing.Value;
                 }
+                // a blow nothing showed (the server only says the scene is locked for being attacked): the nearest monster
+                if (best == null && now - _sceneLockedAt <= AttackMemorySeconds)
+                    best = World.Monsters.Where(m => m.Visible && m.Int("Dead") == 0 && DistanceTo(m) <= 40f).OrderBy(DistanceTo).FirstOrDefault();
                 return best;
             }
         }
+
+        private double _sceneLockedAt = double.NegativeInfinity;
+
+        /// <summary>When the server last refused goods for a full hold ("Your ship cannot carry ...", SHIP-10).</summary>
+        public double HoldFullAt { get; private set; } = double.NegativeInfinity;
 
         /// <summary>Names in the team table (the leader first), empty outside a team.</summary>
         public IReadOnlyList<string> TeamMembers
@@ -578,6 +586,21 @@ namespace OpenVCO.Bots.Perception
                     if (space > 0 && int.TryParse(rest.Substring(0, space), out int gold)) GoldLooted += gold;
                 }
             }
+            else if (text.StartsWith("You sank the ", StringComparison.Ordinal))
+            {
+                // a sunk NPC ship counts toward a quest's sea targets (the server's OnSeaNpcSunk) like a land kill
+                string sunk = text.Substring(13);
+                int end = sunk.IndexOf(" and salvaged ", StringComparison.Ordinal);
+                sunk = (end > 0 ? sunk.Substring(0, end) : sunk).TrimEnd('.');
+                KillsByName[sunk] = (KillsByName.TryGetValue(sunk, out int seen) ? seen : 0) + 1;
+            }
+            else if (text.StartsWith("Your ship cannot carry ", StringComparison.Ordinal)) HoldFullAt = now;
+            else if (text.StartsWith("You are allowed to leave if you can keep ", StringComparison.Ordinal))
+            {
+                // the server refused to let the bot leave the scene because something keeps attacking it (SceneLocked)
+                _sceneLockedAt = now;
+                LastAttackedAt = now;
+            }
             else if (text.Contains("equipment is worn out") || text.Contains("equipment is badly worn"))
             {
                 EquipmentWorn = true;
@@ -768,6 +791,9 @@ namespace OpenVCO.Bots.Perception
                     DamageTaken += damage;
                     LastAttackedAt = now;
                 }
+                // a blow that missed or was absorbed is still an attack (the server locks the scene for 30 s after each,
+                // ClientSession.SceneLocked): the bot fights back instead of asking the docker again and again
+                else if (info is "Miss" or "Absorb") LastAttackedAt = now;
             }
         }
 

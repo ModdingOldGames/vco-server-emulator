@@ -16,7 +16,17 @@ namespace OpenVCO.Bots.Behaviours
     /// </summary>
     public sealed class PirateBehaviour : ErrandBehaviour
     {
-        private enum Stage { ToSea, Hunt, Home, Repair }
+        private enum Stage { ToSea, Hunt, Home, Repair, Restock }
+
+        /// <summary>Plain Cannon Balls (the shipyard's own, 3 silver; seanpcs.json Ammunition, sold in lots of 10).</summary>
+        private const string Balls = "IDName00000333";
+        private const int AmmunitionLot = 10, MagazineView = 9, RestockBelow = 100, RestockLots = 50;
+        /// <summary>Crew below which the yard visit makes it up when the ship's berths are unknown; the ask the yard caps.</summary>
+        private const int MinCrew = 20, MaxCrewAsk = 500;
+        private double _ballsShort = double.NegativeInfinity;
+
+        /// <summary>Rounds in the magazine (ammunition view 9).</summary>
+        private static int Magazine(BotContext c) => c.See.Items(MagazineView).Sum(i => i.Amount);
 
         private Stage _stage;
         private int _huntScene;
@@ -37,17 +47,21 @@ namespace OpenVCO.Bots.Behaviours
 
         public double RetreatBelow { get; set; } = 0.35;
 
+        /// <summary>Only ships whose name this accepts are prey, and only the waters where they sail are hunted (a quest's sea
+        /// targets: QuestBehaviour); null hunts whatever the bot can take.</summary>
+        public Func<string, bool>? Wanted { get; set; }
+
         public override double Score(BotContext c)
         {
             if (_stage == Stage.Hunt && c.See.AtSea) return 0.85;
-            if (_stage == Stage.Home || _stage == Stage.Repair) return 0.85;
+            if (_stage is Stage.Home or Stage.Repair or Stage.Restock) return 0.85;
             if (c.See.AtSea) return 0.6;
             return c.Atlas.SeaNpcs.Count > 0 ? 0.5 : 0;
         }
 
         public override void Start(BotContext c)
         {
-            if (_stage == Stage.Home || _stage == Stage.Repair) return;
+            if (_stage is Stage.Home or Stage.Repair or Stage.Restock) return;
             _stage = c.See.AtSea && c.See.SeaNpcs.Any() ? Stage.Hunt : Stage.ToSea;
             if (_homeScene == 0 && !c.See.AtSea) _homeScene = c.See.SceneId;
             _sailOffsBefore = c.Nav.SailOffs;
@@ -78,7 +92,29 @@ namespace OpenVCO.Bots.Behaviours
                         return BehaviourResult.Running;
                     }
                     // a battlefield: sail to its anchor mark on the world map and stop in it (the server takes the ship in)
-                    if (_battlefield != null) c.Nav.TravelTo(_battlefield.EntranceMap, _battlefield.EntranceX, _battlefield.EntranceZ);
+                    if (_battlefield != null)
+                    {
+                        // the guide's anchor marks lie a little inland at some entrances: the server moves each onto the
+                        // nearest water (SeaWorld.EntranceAt), and so does the bot once it sails the world map
+                        (float X, float Z) mark = (_battlefield.EntranceX, _battlefield.EntranceZ);
+                        if (c.See.SceneId == _battlefield.EntranceMap && c.Nav.Grid is { } grid && !grid.IsWalkable(mark.X, mark.Z)
+                            && grid.NearestWalkable(mark.X, mark.Z, 40) is { } water)
+                            mark = water;
+                        // in sight of the anchor mark (a door object the server sends on the world map): click it like a player,
+                        // which sets the course into the entrance (SeaWorld.OnBattlefieldMarkClicked); a ship that only
+                        // stops there is taken in for the server's own captains alone
+                        if (c.See.SceneId == _battlefield.EntranceMap && AnchorMark(c, mark.X, mark.Z) is { } anchor)
+                        {
+                            if (c.Time - _markClicked > 6)
+                            {
+                                c.Nav.Stop();
+                                c.Client.Interact(anchor);
+                                _markClicked = c.Time;
+                            }
+                            return BehaviourResult.Running;
+                        }
+                        c.Nav.TravelTo(_battlefield.EntranceMap, mark.X, mark.Z);
+                    }
                     else c.Nav.TravelTo(_huntScene);
                     c.Nav.Update();
                     return c.Nav.TravelStatus == NavStatus.Failed ? BehaviourResult.Failed : BehaviourResult.Running;
@@ -88,6 +124,23 @@ namespace OpenVCO.Bots.Behaviours
                     if (c.See.ShipHullRatio < RetreatBelow)
                     {
                         c.Log($"hull at {c.See.ShipHullRatio:P0}, heading home for repairs");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
+                    // the magazine ran dry ("You are out of cannonballs."): home to the shipyard for more
+                    if (c.See.LastSeaNotice.Contains("out of cannonballs") && c.See.LastSeaNoticeAt > _ballsShort)
+                    {
+                        _ballsShort = c.See.LastSeaNoticeAt;
+                        c.Log("out of cannonballs, heading home for more");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
+                    // a quest hunt whose ships are above the bot's sea level needs a sound hull (Prey): a hull patched to half
+                    // would cruise the waters for ever without a fight, so it goes home to the yard first
+                    if (Wanted != null && c.See.ShipHullRatio <= 0.8 && _target == 0
+                        && c.See.SeaNpcs.Any(ship => ship.Int("Dead") == 0 && Wanted(ship.Name) && ship.Int("Level") > SeaLevel(c) + 5))
+                    {
+                        c.Log($"hull at {c.See.ShipHullRatio:P0}, too weak for the wanted ships: heading home for repairs");
                         _stage = Stage.Home;
                         return BehaviourResult.Running;
                     }
@@ -124,9 +177,16 @@ namespace OpenVCO.Bots.Behaviours
                     {
                         if (c.Time - _repairAt < 2) return BehaviourResult.Running;
                         c.Stats.Repairs++;
-                        CloseDialogue(c, ErrandNpc!.Id);
+                        AtlasNpc yard = ErrandNpc!;
+                        CloseDialogue(c, yard.Id);
                         EndErrand();
                         _stage = Stage.ToSea;
+                        if (Magazine(c) < RestockBelow && c.See.Money >= RestockLots * AmmunitionLot * 3)
+                        {
+                            BeginErrand(yard);
+                            _stage = Stage.Restock;
+                            return BehaviourResult.Running;
+                        }
                         return BehaviourResult.Done;
                     }
                     BehaviourResult result = Errand(c, visit => visit.OptionContaining("Repair hull"));
@@ -136,11 +196,48 @@ namespace OpenVCO.Bots.Behaviours
                         // The option only shows the fee (RepairShipInfo); RepairShip does the repair.
                         c.Client.Command("RepairShip");
                         _repairAt = c.Time;
+                        // crew lost in the fights is made up at the same yard (the guns want hands); the server hires no
+                        // more than the berths and charges each sailor
+                        int sailors = c.Self.Int("NumSailor") + c.Self.Int("NumSailorBad"), berths = c.Self.Int("NumSailorMax");
+                        // (the berths are not always in the bot's view of its ship: then it asks for plenty and the yard caps it)
+                        if (berths > 0 ? sailors < berths / 2 : sailors < MinCrew)
+                        {
+                            int wanted = berths > 0 ? berths - sailors : MaxCrewAsk;
+                            c.Log($"hiring up to {wanted} sailors ({sailors} aboard)");
+                            c.Client.HireSailors(wanted);
+                        }
                     }
                     return BehaviourResult.Running;
                 }
+
+                case Stage.Restock:
+                {
+                    // the shipyard window (ToolShops.YardShopOption) sells the balls by the lot, straight into the magazine
+                    BehaviourResult result = Errand(c, _ => ToolShops.YardShopOption, () => Shopping.Find(c, Balls) != null);
+                    if (result == BehaviourResult.Running) return result;
+                    if (result == BehaviourResult.Done && Shopping.Buy(c, Balls, RestockLots) is > 0 and int lots)
+                        c.Log($"buying {lots * AmmunitionLot} cannonballs");
+                    if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
+                    EndErrand();
+                    _stage = Stage.ToSea;
+                    return BehaviourResult.Done;
+                }
             }
             return BehaviourResult.Failed;
+        }
+
+        private double _markClicked = double.NegativeInfinity;
+
+        /// <summary>The battlefield anchor mark in sight nearest the entrance (within 30 m of it).</summary>
+        private static Entity? AnchorMark(BotContext c, float x, float z)
+            => c.World.Entities.Values
+                .Where(e => e.Visible && e.Id != c.Self.Id && e.Name.IndexOf("Battlefield", StringComparison.OrdinalIgnoreCase) >= 0)
+                .Select(e => (e, d: Distance(e, x, z))).Where(m => m.d <= 30f).OrderBy(m => m.d).Select(m => m.e).FirstOrDefault();
+
+        private static float Distance(Entity e, float x, float z)
+        {
+            (float ex, float ez) = e.PositionAt(GameClient.Now);
+            return (float)Math.Sqrt((ex - x) * (ex - x) + (ez - z) * (ez - z));
         }
 
         /// <summary>Sea Battle level of the bot (1 when the skill sheet is not known yet).</summary>
@@ -156,11 +253,11 @@ namespace OpenVCO.Bots.Behaviours
             _battlefield = null;
             // a battlefield is reached through its world map (its own scene has no sea route)
             var grounds = c.Atlas.SeaGrounds
-                .Where(g => g.MinLevel <= level)
+                .Where(g => g.MinLevel <= level + (Wanted != null ? 7 : 0) && (Wanted == null || g.ShipNames.Any(Wanted)))
                 .Select(g => (ground: g, rank: g.MinLevel, route: c.See.SceneId == g.Scene ? new List<RouteStep>()
                     : c.Atlas.Route(c.See.SceneId, g.EntranceMap != 0 ? g.EntranceMap : g.Scene)))
                 .Where(x => x.route != null)
-                .OrderByDescending(x => x.rank).ThenBy(x => x.route!.Count)
+                .OrderBy(x => Wanted != null ? x.rank : -x.rank).ThenBy(x => x.route!.Count)
                 .Select(x => x.ground).ToList();
             if (grounds.Count > 0)
             {
@@ -168,7 +265,7 @@ namespace OpenVCO.Bots.Behaviours
                 return grounds[0].Scene;
             }
             return c.Atlas.SeaNpcs
-                .Where(s => s.Level <= level + 12)
+                .Where(s => s.Level <= level + 12 && (Wanted == null || Wanted(s.Name)))
                 .Select(s => s.Scene).Distinct()
                 .Select(scene => (scene, route: c.Atlas.Route(c.See.SceneId, scene)))
                 .Where(x => x.route != null)
@@ -179,9 +276,10 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>A sea NPC worth attacking: afloat, not far above the bot's level, and a boss only on a sound hull. Ambient
         /// traffic: a nation's navy is never prey (notoriety, amity, and every patrol after the bot); its merchants only for the
         /// pirate persona, who raids them for their cargo (amity with their nation falls, the pirates' rises).</summary>
-        private static bool Prey(BotContext c, Entity ship)
+        private bool Prey(BotContext c, Entity ship)
         {
             if (ship.Int("Dead") != 0) return false;
+            if (Wanted != null && !Wanted(ship.Name)) return false;
             TrafficShips.Role role = TrafficShips.RoleOf(ship.Name);
             if (role == TrafficShips.Role.Navy) return false;
             if (role == TrafficShips.Role.Merchant && c.Persona?.Key != "pirate") return false;
@@ -198,7 +296,7 @@ namespace OpenVCO.Bots.Behaviours
         /// default) and only where the server's PK rules allow; a refused attack spares that player for two minutes.</summary>
         private Entity? PlayerPrey(BotContext c)
         {
-            if (c.Persona?.AttacksPlayers != true || !c.See.AtSea) return null;
+            if (Wanted != null || c.Persona?.AttacksPlayers != true || !c.See.AtSea) return null;
             if (!_pkOn)
             {
                 c.Client.Command("PKSwitch 1");

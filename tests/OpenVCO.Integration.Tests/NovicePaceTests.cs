@@ -228,7 +228,7 @@ public sealed class NovicePaceTests
         Assert.Equal((QuestKind.Bring, "IDName00004590", 1000, 50), (Q(751).Kind, Q(751).Item, Q(751).Count, Q(751).Sailors));
         Assert.Equal(["IDName00003413*5", "IDName00003423*5"], Articles(753));
         Assert.Equal((QuestKind.Deposit, 1, 0), (Q(755).Kind, Q(755).Count, Q(755).Fee));
-        Assert.Equal(["IDName00000333*400", "IDName00004052*1", "IDName00000579*70"], Articles(756));
+        Assert.Equal(["IDName00000333*400", "IDName00004052*1"], Articles(756));
         // the Athens Port shipyard sells the Level 1 Ship Armour at its 2007 price
         NpcDefinition yard = context.Data.Npcs.Values.Single(n => n.Scene == 1024002 && n.Name == "Shipyard Boss");
         Assert.Contains(yard.Shop!.Values, shelf => shelf.Contains("IDName00004052"));
@@ -276,6 +276,30 @@ public sealed class NovicePaceTests
             s.Character.Sailors = Math.Min(50, s.FleetSailorsMax);
             s.OnNpcTalked(Q(751).ReturnTo);
             Assert.True(s.QuestCompleted(751), $"751 not handed in with {s.Character.Sailors} sailors aboard");
+            // 756: what the shipyard sells goes onto the ship (balls into the magazine, the armour fitted) and counts there
+            Start(756);
+            s.OnNpcTalked(Q(756).ReturnTo);
+            Assert.False(s.QuestCompleted(756), "756 handed in with nothing bought");
+            int balls = s.Character.Ammunition!.GetValueOrDefault("IDName00000333");
+            s.AddAmmunition("IDName00000333", Math.Max(0, 400 - balls));
+            s.Character.ShipArmour = new ItemStack { Name = "IDName00004052", Photo = context.Data.PhotoOf("IDName00004052"), Amount = 1 };
+            s.OnNpcTalked(Q(756).ReturnTo);
+            Assert.True(s.QuestCompleted(756), "756 not handed in with 400 balls in the magazine and the armour fitted");
+            Assert.Equal(Math.Max(400, balls), s.Character.Ammunition!.GetValueOrDefault("IDName00000333"));
+            Assert.Equal("IDName00004052", s.Character.ShipArmour?.Name);
+            // 759: the Grappling Hook the shipyard fits to the ship counts too
+            Start(759);
+            s.Character.ShipHook = "IDName00003584";
+            s.OnNpcTalked(Q(759).ReturnTo);
+            Assert.True(s.QuestCompleted(759), "759 not handed in with the Grappling Hook fitted");
+            Assert.Equal("IDName00003584", s.Character.ShipHook);
+            // a captain past the 1-20 window on the way still gets the next step once, but not 766 again
+            for (int i = 0; i < 200 && s.VocationLevel <= 20; i++) s.GainVocationExperience(1_000_000, announce: false);
+            Assert.True(s.VocationLevel > 20, $"vocation {s.VocationLevel}");
+            foreach (int pre in Q(764).Prerequisites) if (!s.QuestCompleted(pre)) s.Character.CompletedQuests.Add(new QuestProgress { Id = pre, Date = "2007-01-01" });
+            Assert.True(s.QuestAvailable(Q(764)), $"764 cut off at profession level {s.ProfessionLevel}");
+            foreach (int id in new[] { 764, 765, 766 }) if (!s.QuestCompleted(id)) s.Character.CompletedQuests.Add(new QuestProgress { Id = id, Date = "2007-01-01" });
+            Assert.False(s.QuestAvailable(Q(766)), "766 repeated past profession level 20");
         }
         client.Dispose();
     }
@@ -315,6 +339,22 @@ public sealed class NovicePaceTests
             Assert.True(q.Gold <= sourced.Gold, $"{id} pays {q.Gold} silver");
             Assert.DoesNotContain("rewards [low]", q.Source);
         }
+    }
+
+    // A NewTask step whose "-N" line names another step as done ("Pirates'BuddiesComplete") follows it: "Catch the Lord First"
+    // and its 1,000,000 silver bounty come after the level-34 "Pirates' Buddies", once, not as a vocation-20 daily report.
+    [Client070InstallFact]
+    public void NewTask_steps_follow_the_step_their_070_line_names()
+    {
+        QuestBook book = QuestBook.For(_fixture.Server!.Settings);
+        foreach ((int id, int before) in new[] { (809, 808), (816, 815), (819, 818), (838, 837), (852, 851) })
+        {
+            QuestDefinition q = book.Find(id)!, pre = book.Find(before)!;
+            Assert.Contains(before, q.Prerequisites);
+            Assert.True(q.MinLevel >= pre.MinLevel, $"{id} offered at {q.MinLevel}, before {before} at {pre.MinLevel}");
+            Assert.Equal(0, q.CooldownHours);
+        }
+        Assert.True(book.Find(819)!.MinLevel >= 34);
     }
 
     // The tutorial chain pays at most what 0.70 NewTask.idres says: the total EXP of The Birth of New Hero (740-766) stays the

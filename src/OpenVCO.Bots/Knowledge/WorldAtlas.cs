@@ -119,6 +119,9 @@ namespace OpenVCO.Bots.Knowledge
         public int EntranceMap { get; set; }
         public float EntranceX { get; set; }
         public float EntranceZ { get; set; }
+        /// <summary>The pirate ships of a battlefield entrance ("Crete Peg Leg Armed Ship": the battlefield's prefix, the rank's
+        /// name and the battlefield's kind), for quests that ask for ships of a class.</summary>
+        public List<string> ShipNames { get; } = new List<string>();
     }
 
     /// <summary>A gathering district (mining, timber, agriculture) or fishing ground.</summary>
@@ -170,9 +173,18 @@ namespace OpenVCO.Bots.Knowledge
         public int Next { get; set; }
         /// <summary>A Kill step's articles to bring along (0.70 742 "kill 1 Turtle ... collect 5 Crab Pincers"): monster loot.</summary>
         public List<(string Item, int Amount)> Collect { get; } = new List<(string Item, int Amount)>();
+        /// <summary>A Kill step's several kinds of prey and how many of each (0.70 744 "10 Pheasants and 10 Red Foxes"); empty
+        /// when TargetName alone is hunted.</summary>
+        public List<(string Name, int Amount)> Targets { get; } = new List<(string Name, int Amount)>();
+        /// <summary>What a Bring step hands in: its Requires, else Count of its Item.</summary>
+        public List<(string Item, int Amount)> Needs { get; } = new List<(string Item, int Amount)>();
+        /// <summary>Sailors the quest wants aboard when it is handed in (0.70 751 "recruit 50 sailors").</summary>
+        public int Sailors { get; set; }
+        /// <summary>The quest's skill (a Skill step's skill or stunt key, e.g. SKILL_HAND, US_HOOK).</summary>
+        public string Skill { get; set; } = "";
 
         /// <summary>Where the quest is handed in: the giver for Kill/Visit/Earn/Skill/Rank, else the target (the server's ReturnTo).</summary>
-        public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" or "Level" or "Learn" ? Giver : Target != 0 ? Target : Giver;
+        public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" or "Level" or "Learn" or "Deposit" ? Giver : Target != 0 ? Target : Giver;
 
         public override string ToString() => $"{Id} {Name} ({Kind})";
     }
@@ -409,10 +421,18 @@ namespace OpenVCO.Bots.Knowledge
                 };
                 foreach (object? p in MiniJson.AsList(q.Get("Prerequisites"))) if (p is double d) quest.Prerequisites.Add((int)d);
                 foreach (object? p in MiniJson.AsList(q.Get("PrerequisiteAny"))) if (p is double d) quest.PrerequisiteAny.Add((int)d);
-                if (quest.Kind == "Kill")
-                    foreach (object? r in MiniJson.AsList(q.Get("Requires")))
-                        if (r is Dictionary<string, object?> need && need.Str("Name").Length > 0) quest.Collect.Add((need.Str("Name"), Math.Max(1, need.Int("Amount"))));
-                quest.Gated = q.Str("Event").Length > 0 || (quest.Kind != "Kill" && MiniJson.AsList(q.Get("Requires")).Count > 0)
+                quest.Sailors = q.Int("Sailors");
+                quest.Skill = q.Str("Skill");
+                foreach (object? r in MiniJson.AsList(q.Get("Requires")))
+                {
+                    if (!(r is Dictionary<string, object?> need) || need.Str("Name").Length == 0) continue;
+                    if (quest.Kind == "Kill") quest.Collect.Add((need.Str("Name"), Math.Max(1, need.Int("Amount"))));
+                    else if (quest.Kind == "Bring") quest.Needs.Add((need.Str("Name"), Math.Max(1, need.Int("Amount"))));
+                }
+                if (quest.Kind == "Bring" && quest.Needs.Count == 0 && quest.Item.Length > 0) quest.Needs.Add((quest.Item, quest.Count));
+                foreach (object? t in MiniJson.AsList(q.Get("Targets")))
+                    if (t is Dictionary<string, object?> target && target.Str("Name").Length > 0) quest.Targets.Add((target.Str("Name"), Math.Max(1, target.Int("Amount"))));
+                quest.Gated = q.Str("Event").Length > 0 || (quest.Kind != "Kill" && quest.Kind != "Bring" && MiniJson.AsList(q.Get("Requires")).Count > 0)
                     || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || q.Get("Repeatable") is true;
                 Quests[id] = quest;
             }
@@ -863,8 +883,13 @@ namespace OpenVCO.Bots.Knowledge
             // bots' Prey margin), entered by stopping in its anchor mark on the world map (SeaWorld.Battlefields)
             object? root = Read(path);
             var rankLevels = new Dictionary<int, int>();
+            var rankNames = new Dictionary<int, string>();
             foreach (object? item in Items(root, "Ranks"))
-                if (item is Dictionary<string, object?> r) rankLevels[r.Int("Rank")] = r.Int("Level");
+                if (item is Dictionary<string, object?> r)
+                {
+                    rankLevels[r.Int("Rank")] = r.Int("Level");
+                    rankNames[r.Int("Rank")] = r.Str("Name");
+                }
             int host = root is Dictionary<string, object?> top && top.TryGetValue("BattlefieldRules", out object? rules)
                 && rules is Dictionary<string, object?> ruleSet ? ruleSet.Int("HostScene", 1900001) : 1900001;
             foreach (object? item in Items(root, "Battlefields"))
@@ -876,7 +901,7 @@ namespace OpenVCO.Bots.Knowledge
                 {
                     if (!(entrance is Dictionary<string, object?> e)) continue;
                     int level = rankLevels.TryGetValue(e.Int("Rank"), out int l) ? l : 1;
-                    SeaGrounds.Add(new AtlasSeaGround
+                    var ground = new AtlasSeaGround
                     {
                         Key = b.Str("Key") + "#" + index++,
                         Name = b.Str("Name"),
@@ -885,7 +910,12 @@ namespace OpenVCO.Bots.Knowledge
                         EntranceMap = map,
                         EntranceX = (float)e.Num("X"),
                         EntranceZ = (float)e.Num("Z"),
-                    });
+                    };
+                    // the entrance's rank in the inner bands, one rank lower in the outer band (SeaWorld.StockBattlefield)
+                    foreach (int shipRank in new[] { e.Int("Rank"), Math.Max(1, e.Int("Rank") - 1) }.Distinct())
+                        if (rankNames.TryGetValue(shipRank, out string? rank) && rank.Length > 0)
+                            ground.ShipNames.Add($"{b.Str("Prefix")} {rank} {(b.Str("Kind").Length > 0 ? b.Str("Kind") : "Armed")} Ship".Trim());
+                    SeaGrounds.Add(ground);
                 }
             }
         }

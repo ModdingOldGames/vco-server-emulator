@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using OpenVCO.Client;
@@ -19,6 +20,13 @@ namespace OpenVCO.Bots.Behaviours
         private const float Clear = 260f;
         private int _threat;
         private double _nextSteer;
+        private double _since;
+        private (float X, float Z) _lastSpot;
+        private double _movedAt;
+        /// <summary>Threats the bot could not get away from and that did not close in: left alone for a while (time they are
+        /// ignored until), so a ship pinned in a corner of the chart by a boss that never attacks does not stand there for ever.</summary>
+        private readonly Dictionary<int, double> _ignored = new Dictionary<int, double>();
+        private const double StuckAfter = 30, IgnoreFor = 300;
 
         public override double Score(BotContext c)
         {
@@ -29,13 +37,15 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>The nearest NPC ship within range that is too strong for the bot now, or a navy ship (patrol, frigate) while
         /// the bot has notoriety: they hunt notorious captains (server SeaWorld.Traffic).</summary>
-        private static Entity? Threat(BotContext c, float within)
+        private bool Ignored(BotContext c, int id) => _ignored.TryGetValue(id, out double until) && c.Time < until;
+
+        private Entity? Threat(BotContext c, float within)
         {
             int level = Math.Max(1, c.See.SkillLevel("SKILL_SEABATTLE"));
             bool weak = c.See.ShipHullRatio < 0.45;
             bool wanted = c.Self.Int("Notoriety") > 0;
             return c.See.SeaNpcs
-                .Where(s => s.Int("Dead") == 0 && c.See.DistanceTo(s) < within)
+                .Where(s => s.Int("Dead") == 0 && c.See.DistanceTo(s) < within && !(Ignored(c, s.Id)))
                 .Where(s => weak || s.Int("Level") > level + 15 || wanted && TrafficShips.RoleOf(s.Name) == TrafficShips.Role.Navy)
                 .OrderBy(c.See.DistanceTo)
                 .FirstOrDefault();
@@ -46,6 +56,8 @@ namespace OpenVCO.Bots.Behaviours
             Entity? threat = Threat(c, Danger);
             _threat = threat?.Id ?? 0;
             _nextSteer = 0;
+            _since = _movedAt = c.Time;
+            _lastSpot = c.See.Position;
             if (threat != null) c.Log($"running from {threat.Name} (level {threat.Int("Level")}), hull {c.See.ShipHullRatio:P0}");
         }
 
@@ -56,6 +68,19 @@ namespace OpenVCO.Bots.Behaviours
             if (threat == null || !threat.Visible || threat.Int("Dead") != 0 || c.See.DistanceTo(threat) > Clear)
             {
                 c.Log("clear of the threat");
+                return Finish();
+            }
+            (float px, float pz) = c.See.Position;
+            if (Math.Abs(px - _lastSpot.X) + Math.Abs(pz - _lastSpot.Z) > 5f)
+            {
+                _lastSpot = (px, pz);
+                _movedAt = c.Time;
+            }
+            // pinned (the chart's edge, a coast) with the threat not closing in: leave it be and let the other work go on
+            if (c.Time - _movedAt > StuckAfter && c.Time - c.See.LastAttackedAt > StuckAfter)
+            {
+                c.Log($"cannot get away from {threat.Name}, and it does not attack: carrying on");
+                _ignored[threat.Id] = c.Time + IgnoreFor;
                 return Finish();
             }
             if (c.Time >= _nextSteer)

@@ -94,7 +94,10 @@ namespace OpenVCO.Bots.Behaviours
     public static class Shopping
     {
         /// <summary>Shelf views an NPC shop can open (equipment, items, shipyard, trade goods, materials, provisions).</summary>
-        public static readonly int[] ShelfViews = { ViewId.ShopEquip, ViewId.ShopItem, ViewId.Shipyard, ViewId.TradeGoods, ViewId.ShopMaterial, ViewId.Provision };
+        public static readonly int[] ShelfViews = { ViewId.ShopEquip, ViewId.ShopItem, ViewId.Shipyard, ViewId.TradeGoods, ViewId.ShopMaterial, ViewId.Provision, YardAmmunition };
+
+        /// <summary>The shipyard window's ammunition shelf (server SeaPackets.YardAmmunitionView), sold by the lot into the magazine.</summary>
+        public const int YardAmmunition = 20;
 
         public static IEnumerable<ItemSlot> Shelves(BotContext c) => ShelfViews.SelectMany(view => c.See.Items(view));
 

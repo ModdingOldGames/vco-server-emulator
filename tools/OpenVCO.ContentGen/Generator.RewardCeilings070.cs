@@ -176,6 +176,32 @@ public sealed partial class Generator
             q.MinLevel = level;
             q.Source += $"; level gate {level}: {why} [estimate]";
         }
+        // NewTask "-N" "<step>Complete" (NewTask-16-819-N "Pirates'BuddiesComplete"): the step is offered once that step of the
+        // line is done. The journal kept it as a talk with no gate, so "Catch the Lord First" paid its 1,000,000 silver bounty
+        // at vocation level 20, before the level-34 "Pirates' Buddies" it follows [high: NewTask; the bounty's kill itself
+        // stays a report], and daily [high: NewTask]
+        static string Squash(string s) => new string(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+        foreach ((int id, NewTaskEntry entry) in _newTasks070.OrderBy(pair => pair.Key))
+        {
+            // "<step>Complete", "Complete the <step> quest", "Finished <step> quest"
+            Match done = Regex.Match(entry.N, @"^(?:Complete\s*the\s*|Finished\s*)(?<name>.+?)\s*quest\.?$|^(?<name>.+?)\s*Complete\.?$", RegexOptions.IgnoreCase);
+            if (!done.Success || !byId.TryGetValue(id, out QuestOut? step)) continue;
+            string wanted = Squash(done.Groups["name"].Value);
+            QuestOut? before = _quests.FirstOrDefault(o => o.Id != id && _newTasks070.ContainsKey(o.Id) && Squash(o.Name) == wanted);
+            if (before == null) continue;
+            if (!(step.Prerequisites?.Contains(before.Id) ?? false))
+            {
+                (step.Prerequisites ??= new List<int>()).Add(before.Id);
+                step.Source += $"; follows {before.Id} '{before.Name}' (NewTask-{entry.Category}-{id}-N '{entry.N}') [high]";
+                // a step of a line is done once, like the chain steps (the daily cooldown came from the category name)
+                if (step.CooldownHours == 24 && step.Source.Contains("(daily category)", StringComparison.Ordinal))
+                {
+                    step.CooldownHours = null;
+                    step.Source += "; once, as a step of its line [high]";
+                }
+            }
+            if ((before.MinLevel ?? 0) > 1) Raise(step, before.MinLevel!.Value, $"not below {before.Id} '{before.Name}', the step it follows");
+        }
         foreach (QuestOut q in _quests.Where(q => q.Source.Contains("haizhan2008", StringComparison.Ordinal) && q.Source.Contains("NewTask.idres [61-", StringComparison.Ordinal)))
             Raise(q, 60, "the Maltese Coast instance is level 60 (docs/sea-combat.md, woniu [fan high]); the server has the battle as a report");
         // the 1.15 trade deliveries (vcwiki 2008-09) and the Silk Route guild task (IGG forum 2010): real deliveries, but one

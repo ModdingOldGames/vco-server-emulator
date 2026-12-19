@@ -448,9 +448,10 @@ public sealed partial class ClientSession
     /// counted per article in QuestProgress.Counts [server: makes the quest completable].
     /// </summary>
     public bool OversizeQuest(QuestDefinition quest)
-        => Rule.Economy.PartialQuestDelivery && quest.Kind == QuestKind.Bring && quest.Requires.Count > 0
+        => Rule.Economy.PartialQuestDelivery && quest.Kind is QuestKind.Bring or QuestKind.Kill && quest.Requires.Count > 0
            && (quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagSlots
                // goods and provisions ride in the hold (Loading Capacity): handed in trip by trip like the carrying quests
+               // (a Kill step's goods too: 745 asks 10 Wool of weight 30, the whole hold of a novice's ship)
                || quest.Requires.Any(item => Math.Max(1, item.Amount) > 1 && InHold(new ItemStack { Name = item.Name })));
 
     /// <summary>Articles of an oversize quest (OversizeQuest) already handed in.</summary>
@@ -482,8 +483,12 @@ public sealed partial class ClientSession
                     parts.Add($"{part} x {ItemLabel(item.Name)} ({progress.Counts[item.Name]}/{Math.Max(1, item.Amount)})");
                 }
                 if (parts.Count == 0) continue;
-                progress.Count = Carried(quest, progress);
-                ReportProgress(row, progress.Count);
+                // a Kill step's Count is its kills: only a Bring step counts its articles there
+                if (quest.Kind != QuestKind.Kill)
+                {
+                    progress.Count = Carried(quest, progress);
+                    ReportProgress(row, progress.Count);
+                }
                 SystemMessage($"{QuestTitle(quest)}: you hand over {string.Join(", ", parts)}.", SystemMessageKind.Prompt);
                 Log.Info(Tag, $"{Name} hands in part of quest {quest.Id}: {string.Join(", ", parts)}");
                 changed = true;
@@ -548,7 +553,12 @@ public sealed partial class ClientSession
                 QuestBook.Find(p.Id)?.AllianceGroup == quest.AllianceGroup)))) return false;
         if (quest.Event.Length > 0 && !EventActive(quest.Event)) return false;
         if (quest.MinLevel > 0 && ProfessionLevel < quest.MinLevel) return false;
-        if (quest.MaxLevel > 0 && ProfessionLevel > quest.MaxLevel) return false;
+        // a level window keeps a beginner's task from a veteran; it does not cut off a chain begun inside it: the next step of
+        // a chain whose previous step is done comes the first time whatever the level (the Profession Mentor's 740-766 all
+        // say 1-20 in Tasks.ini, and a captain who has grown past 20 on the way still reaches 766) [server]
+        if (quest.MaxLevel > 0 && ProfessionLevel > quest.MaxLevel
+            && !(!QuestCompleted(quest.Id) && quest.Prerequisites.Concat(QuestBook.Predecessors[quest.Id])
+                .Any(id => QuestCompleted(id) && QuestBook.Find(id)?.Next == quest.Id))) return false;
         if (!QuestBook.StepReached(quest, QuestCompleted)) return false;
         foreach ((string key, int level) in quest.MinSkills)
         {
@@ -586,14 +596,37 @@ public sealed partial class ClientSession
     /// <summary>0.70 "The Birth of New Hero": choose a profession (development route) before handing it in.</summary>
     public const int ProfessionQuestId = 740;
 
-    /// <summary>The sailors a quest asks for are aboard (no more than the active ship holds).</summary>
-    private bool SailorsAboard(QuestDefinition quest) => quest.Sailors <= 0 || Character.Sailors >= Math.Min(quest.Sailors, FleetSailorsMax);
+    /// <summary>
+    /// The sailors a quest asks for are aboard (no more than the active ship holds). Wounded sailors count: they are crew
+    /// aboard and take a berth, so a captain back from a battle could otherwise neither hire nor hand in [server].
+    /// </summary>
+    private bool SailorsAboard(QuestDefinition quest)
+        => quest.Sailors <= 0 || Character.Sailors + Character.SailorsWounded >= Math.Min(quest.Sailors, FleetSailorsMax);
 
     /// <summary>A Kill quest's articles to bring along are carried.</summary>
-    private bool KillArticlesCarried(QuestDefinition quest)
-        => quest.Kind != QuestKind.Kill || quest.Requires.All(item => Owned(item.Name) >= Math.Max(1, item.Amount));
+    private bool KillArticlesCarried(QuestDefinition quest, QuestProgress progress)
+        => quest.Kind != QuestKind.Kill || quest.Requires.All(item => QuestHeld(item.Name) + (OversizeQuest(quest) ? Handed(progress, item.Name) : 0) >= Math.Max(1, item.Amount));
 
-    private bool QuestSatisfied(QuestDefinition quest, QuestProgress progress) => (quest.Fee <= 0 || Money >= quest.Fee) && SailorsAboard(quest) && KillArticlesCarried(quest) && quest.Kind switch
+    /// <summary>
+    /// An article a quest asks for, carried or aboard: the bag and the ship's pages (Owned), plus the gear the shipyard puts
+    /// straight onto the ship and so never into a page (Soldier96 2026-12-18 SHIP-09): rounds in the magazine, the fitted
+    /// armour or figurehead, the grappling hook or ram, the mounted guns. That gear is shown, not handed over: the hand-in (TakeOwned) only takes what
+    /// lies on the pages. 756 "The King's Reward 1" asks for 400 Cannon Balls and a Ship Armour bought at the shipyard, 759
+    /// "Enhance Morale 2" for a Grappling Hook.
+    /// </summary>
+    private int QuestHeld(string name)
+    {
+        int held = Owned(name) + (Character.Ammunition?.GetValueOrDefault(name) ?? 0);
+        if (Character.ShipArmour?.Name == name) held++;
+        if (Character.ShipFigurehead?.Name == name) held++;
+        if (Character.ShipHook == name) held++;
+        if (Character.ShipRam == name) held++;
+        if (Character.CannonName == name) held += Character.CannonsLeft;
+        if ((Character.CannonNameRight.Length > 0 ? Character.CannonNameRight : Character.CannonName) == name) held += Character.CannonsRight;
+        return held;
+    }
+
+    private bool QuestSatisfied(QuestDefinition quest, QuestProgress progress) => (quest.Fee <= 0 || Money >= quest.Fee) && SailorsAboard(quest) && KillArticlesCarried(quest, progress) && quest.Kind switch
     {
         // 740 "The Birth of New Hero" ("Choose Profession", 0.70): handed in once a development route is chosen (Ctrl+S)
         QuestKind.Talk => quest.Id != ProfessionQuestId || !IsV070 || Character.WorkRoute > 0,
@@ -613,12 +646,12 @@ public sealed partial class ClientSession
 
     private int Carried(QuestDefinition quest, QuestProgress? progress = null)
         => quest.Requires.Count > 0
-            ? quest.Requires.Count(item => Owned(item.Name) + (OversizeQuest(quest) ? Handed(progress, item.Name) : 0) >= Math.Max(1, item.Amount))
-            : Math.Min(quest.Count, Owned(quest.Item) + (ShipArmQuest(quest) && (Character.ShipHook == quest.Item || Character.ShipRam == quest.Item) ? 1 : 0));
+            ? quest.Requires.Count(item => QuestHeld(item.Name) + (OversizeQuest(quest) ? Handed(progress, item.Name) : 0) >= Math.Max(1, item.Amount))
+            : Math.Min(quest.Count, QuestHeld(quest.Item));
 
     /// <summary>
     /// A task that asks for a ship's ram or grappling hook (0.70 quest 759 "buy a Grappling Hook", GoodsType Hook): the hook
-    /// counts fitted to the ship as well as in the bag, and is checked, not taken: the next step (760) is fought with it on
+    /// counts fitted to the ship as well as in the bag (QuestHeld), and is checked, not taken: the next step (760) is fought with it on
     /// the boarding deck (research boarding HANDOVER 4.1, "checking acquisition without consumption").
     /// </summary>
     private static bool ShipArmQuest(QuestDefinition quest)
