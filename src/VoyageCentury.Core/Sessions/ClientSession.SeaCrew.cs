@@ -95,11 +95,23 @@ public sealed partial class ClientSession
         return false;
     }
 
-    /// <summary>The guns need hands (ShipRules.GunsNeedHealthyCrew).</summary>
+    /// <summary>Whether "no healthy sailors to man the guns" was said since the guns were last manned.</summary>
+    private bool _toldGunsUnmanned;
+
+    /// <summary>The guns need hands (ShipRules.GunsNeedHealthyCrew). The refusal is said once while the crew stays down, not
+    /// on every broadside the auto-fire tries (rc10: the line came five times in a row): again only after sailors were fit.</summary>
     private bool GunsManned()
     {
-        if (!Sea.Data.Rules.GunsNeedHealthyCrew || Character.Sailors > 0) return true;
-        SeaNotice("You have no healthy sailors to man the guns.");
+        if (!Sea.Data.Rules.GunsNeedHealthyCrew || Character.Sailors > 0)
+        {
+            _toldGunsUnmanned = false;
+            return true;
+        }
+        if (!_toldGunsUnmanned)
+        {
+            _toldGunsUnmanned = true;
+            SystemMessage("You have no healthy sailors to man the guns.", SystemMessageKind.Prompt);
+        }
         return false;
     }
 

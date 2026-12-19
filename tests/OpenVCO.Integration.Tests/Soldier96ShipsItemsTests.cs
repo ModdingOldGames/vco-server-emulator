@@ -257,4 +257,34 @@ public sealed class Soldier96ShipsItemsTests
         await Pump(player, 600);
         Assert.Equal(1, Count(player, "Equip your"));
     }
+
+    [ClientInstallFact]
+    public async Task No_healthy_sailors_is_said_once_until_the_crew_is_fit_again()
+    {
+        // rc10 screenshot: "[System] You have no healthy sailors to man the guns." five times in a row (one per auto-fire try)
+        using GameClient captain = await JoinAsync("gunsunmanned");
+        var gunsManned = typeof(ClientSession).GetMethod("GunsManned", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        bool Try(ClientSession session) => (bool)gunsManned.Invoke(session, null)!;
+        OnServer(_ =>
+        {
+            ClientSession session = Session(captain);
+            session.SetSailors(0, 20);
+            for (int i = 0; i < 5; i++) Assert.False(Try(session));
+            return 0;
+        });
+        await Pump(captain, 500);
+        Assert.Equal(1, Count(captain, "no healthy sailors"));
+        OnServer(_ =>
+        {
+            ClientSession session = Session(captain);
+            session.SetSailors(5, 15);
+            Assert.True(Try(session));
+            session.SetSailors(0, 20);
+            Assert.False(Try(session));
+            Assert.False(Try(session));
+            return 0;
+        });
+        await Pump(captain, 500);
+        Assert.Equal(2, Count(captain, "no healthy sailors"));
+    }
 }
