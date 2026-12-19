@@ -148,6 +148,10 @@ public sealed class QuestPlaythroughTests
             case QuestKind.Rank:
                 c.Rank = quest.Count;
                 break;
+            case QuestKind.Learn:
+                // a lesson at a Skill Tutor (ClientSession.LearnSkill / LearnUniqueSkill call OnLessonTaken)
+                for (int i = 0; i < quest.Count; i++) s.OnLessonTaken(quest.TargetName.Length > 0 ? quest.TargetName : "SKILL_MINING");
+                break;
         }
         long before = s.Money;
         s.OnNpcTalked(quest.ReturnTo);

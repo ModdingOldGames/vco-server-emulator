@@ -1028,6 +1028,7 @@ public sealed partial class ClientSession
         GrantSkill(key, 1);
         TutorDone($"learns {key}");
         TutorUpgrade(key, 1);
+        OnLessonTaken(key);
         if (Recipes.All.Any(recipe => recipe.Category == key)) ResendRecipes();
     }
 
@@ -1145,6 +1146,7 @@ public sealed partial class ClientSession
         else entry.Level++;
         TutorDone($"raises {key} to {UniqueSkillLevel(key)}");
         TutorUpgrade(key, UniqueSkillLevel(key));
+        OnLessonTaken(key);
     }
 
     private void ForgetUniqueSkill(string key)

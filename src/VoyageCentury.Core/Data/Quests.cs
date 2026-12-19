@@ -29,6 +29,9 @@ public enum QuestKind
     Level = 8,
     /// <summary>Find and authenticate the catalogue entry named by <see cref="QuestDefinition.DiscoveryId"/>.</summary>
     Discovery = 9,
+    /// <summary>Take &lt;see cref="QuestDefinition.Count"/&gt; lessons at a Skill Tutor after accepting: &lt;see cref="QuestDefinition.TargetName"/&gt;
+    /// names the skill or stunt to learn, empty for any (0.70 NewTask-1-741 "Learn a skill from the Skill Tutor").</summary>
+    Learn = 10,
 }
 
 /// <summary>A quest article that drops while its Bring step is open (0.70 journal articles nobody sells or crafts).</summary>
@@ -126,7 +129,7 @@ public sealed class QuestDefinition
 
     public int ReturnTo => Kind switch
     {
-        QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level => Giver,
+        QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level or QuestKind.Learn => Giver,
         _ => Target != 0 ? Target : Giver,
     };
 

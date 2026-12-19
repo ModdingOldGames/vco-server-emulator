@@ -119,6 +119,8 @@ public sealed class QuestCompletability
             if (q.Kind == QuestKind.Deliver)
                 foreach (QuestItem item in q.GiveItems.Where(i => !KnownItem(data, i.Name))) Fail(q, $"delivered article {item.Name} is not an item");
             if (q.Kind == QuestKind.Skill && q.Count > skillCap) Fail(q, $"skill level {q.Count} is over the cap {skillCap}");
+            if (q.Kind == QuestKind.Learn && !data.Npcs.Values.Any(n => n.Options.Any(o => o.Action == DialogueAction.SkillTutor) && Reachable(data, n.Scene)))
+                Fail(q, "no Skill Tutor stands in a reachable scene");
             foreach ((string skill, int level) in q.MinSkills.Where(s => s.Value > skillCap)) Fail(q, $"needs {skill} {level}, over the cap {skillCap}");
             if (q.MinLevel > 0 && q.MaxLevel > 0 && q.MinLevel > q.MaxLevel) Fail(q, $"level window {q.MinLevel}-{q.MaxLevel} is empty");
             if (q.Event.Length > 0 && data.Events.Find(q.Event) == null && !EventWindow(q.Event)) Fail(q, $"event window '{q.Event}' is neither an event nor MM-DD..MM-DD");

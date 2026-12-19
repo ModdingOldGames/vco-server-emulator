@@ -1692,4 +1692,20 @@ against the research before anything changed:
   | Top 10 quests | 13 million silver, 86.6 million EXP (vocation 53) | the band's guessed-reward ceiling, 18,900 EXP and 5,000 silver per quest |
   | Placeholder festival tasks | 400,000 EXP each | at most 4,900 EXP each |
 
+### Tutorial steps that were a plain talk (rc10)
+
+The Profession Mentor's chain (740-766) follows the 0.70 NewTask "-N" lines where the parser had left a talk:
+
+| Quest | 0.70 text | Now |
+|---|---|---|
+| 741 Skill Master | "Learn a skill from the Skill Tutor" | `QuestKind.Learn`: one lesson at a Skill Tutor (a new skill or a stunt level) after accepting |
+| 748 Dangerous Freak | "learn Bare-handed Fighting" | a Skill step on SKILL_HAND 1; it is a starting skill here, so it is met at once |
+| 759 Enhance Morale 2 | "buy 1 Grappling Hook" | Bring 1 Grappling Hook |
+| 764 Star Ocean | "buy 1 Ordinary letter paper" | Bring 1 Ordinary letter paper |
+
+* 740 already waits for the profession choice.
+* The population simulator treats a lesson like a talk.
+* Player bots walk to the port's Skill Tutor and take a gathering lesson (`QuestBehaviour.Learn`).
+* Side effect: the refit peers of the "Instance Daily Quest" talks changed. 694 (not offered) moved from 5,000 silver / 190,000 EXP to 4,000 / 500,000.
+
 Guards: `QuestRewardCeilingTests` (including `Trade_deliveries_paying_millions_wait_for_their_level`), `NovicePaceTests.Newbie_quest_weapons_are_no_better_than_the_blacksmiths`.

@@ -186,6 +186,7 @@ public sealed partial class ClientSession
             QuestKind.Earn => $"have {Silver(quest.Count)} silver coins with you",
             QuestKind.Skill => $"raise {QuestSkillName(quest.Skill)} to level {quest.Count}",
             QuestKind.Rank => $"hold noble rank {quest.Count}",
+            QuestKind.Learn => quest.TargetName.Length > 0 ? $"learn {QuestSkillName(quest.TargetName)} from a Skill Tutor" : "learn a skill from a Skill Tutor",
             QuestKind.Level => quest.Skill == "TOTAL" ? $"reach a total skill level of {quest.Count}" : $"reach profession level {quest.Count}",
             _ => quest.Target != 0 && quest.Target != quest.Giver ? $"speak with {who(quest.Target)}" : "report back",
         };
@@ -331,6 +332,25 @@ public sealed partial class ClientSession
     }
 
     public void OnSeaNpcSunk(string name) => CountKill(0, name);
+
+    /// <summary>Learn quests: a lesson bought from a Skill Tutor (a new skill or a stunt level) counts.</summary>
+    public void OnLessonTaken(string key)
+    {
+        var recorded = RecordedQuests().ToList();
+        bool changed = false;
+        for (int row = 0; row < recorded.Count; row++)
+        {
+            (QuestDefinition quest, QuestProgress progress) = recorded[row];
+            if (quest.Kind != QuestKind.Learn || progress.Count >= quest.Count || (quest.TargetName.Length > 0 && quest.TargetName != key)) continue;
+            progress.Count++;
+            ReportProgress(row, progress.Count);
+            if (progress.Count >= quest.Count) SystemMessage($"{QuestTitle(quest)}: done. Return for your reward.", SystemMessageKind.Prompt);
+            changed = true;
+        }
+        if (!changed) return;
+        RefreshQuestMarks();
+        Save();
+    }
 
     /// <summary>Visit quests: entering the scene counts.</summary>
     public void OnSceneVisited(int scene)

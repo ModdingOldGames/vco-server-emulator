@@ -167,7 +167,7 @@ namespace OpenVCO.Bots.Knowledge
         public int Next { get; set; }
 
         /// <summary>Where the quest is handed in: the giver for Kill/Visit/Earn/Skill/Rank, else the target (the server's ReturnTo).</summary>
-        public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" ? Giver : Target != 0 ? Target : Giver;
+        public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" or "Level" or "Learn" ? Giver : Target != 0 ? Target : Giver;
 
         public override string ToString() => $"{Id} {Name} ({Kind})";
     }

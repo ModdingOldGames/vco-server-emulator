@@ -144,10 +144,57 @@ public sealed class NovicePaceTests
             case QuestKind.Rank:
                 c.Rank = Math.Max(c.Rank, quest.Count);
                 break;
+            case QuestKind.Learn:
+                for (int i = 0; i < quest.Count; i++) s.OnLessonTaken(quest.TargetName.Length > 0 ? quest.TargetName : "SKILL_MINING");
+                break;
         }
         if (quest.Fee > 0 && s.Money < quest.Fee) s.SetMoney(quest.Fee);
         s.OnNpcTalked(quest.ReturnTo);
         return s.QuestCompleted(quest.Id);
+    }
+
+    /// <summary>
+    /// 741 "Skill Master" (NewTask-1-741-N: "Learn a skill from the Skill Tutor", then report to the Profession Mentor) is not
+    /// done by talking: it waits for a lesson at a Skill Tutor taken after accepting. The other steps of 740-766 that were a
+    /// plain talk follow their 0.70 text too: 748 Bare-handed Fighting (a starting skill here), 759 a Grappling Hook, 764
+    /// Ordinary letter paper.
+    /// </summary>
+    [Client070InstallFact]
+    public async Task Skill_master_waits_for_a_lesson_at_the_skill_tutor()
+    {
+        var server = _fixture.Server!;
+        QuestBook book = QuestBook.For(server.Settings);
+        QuestDefinition master = book.Find(741)!;
+        Assert.Equal(QuestKind.Learn, master.Kind);
+        Assert.Equal(1, master.Count);
+        Assert.Equal(QuestKind.Skill, book.Find(748)!.Kind);
+        Assert.Equal("SKILL_HAND", book.Find(748)!.Skill);
+        Assert.Equal((QuestKind.Bring, "IDName00003584"), (book.Find(759)!.Kind, book.Find(759)!.Item));
+        Assert.Equal((QuestKind.Bring, "IDName00004391"), (book.Find(764)!.Kind, book.Find(764)!.Item));
+        // 741 and 748 are offered; 759 and 764 stand behind 756 "The King's Reward 1" (Ship Armour), hidden on its own account
+        foreach (int id in new[] { 741, 748, 759, 764 })
+            Assert.True(!book.IsHidden(id) || !book.Hidden[id].Contains(book.Find(id)!.Item.Length > 0 ? book.Find(id)!.Item : "Skill Tutor", StringComparison.Ordinal),
+                $"{id} hidden: {(book.IsHidden(id) ? book.Hidden[id] : "")}");
+        Assert.False(book.IsHidden(741));
+        Say("hidden: " + string.Join("; ", Enumerable.Range(740, 27).Where(book.IsHidden).Select(id => $"{id} {book.Hidden[id]}")));
+
+        ServerContext context = server.Context;
+        var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "skillmaster", Password = "pw" });
+        await client.JoinAsync("SkillMaster");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
+        lock (context.World.Sync)
+        {
+            ClientSession s = context.World.FindPlayer("SkillMaster")!;
+            if (!s.QuestCompleted(740)) s.Character.CompletedQuests.Add(new QuestProgress { Id = 740, Date = "2007-01-01" });
+            if (!s.QuestActive(741)) s.StartQuest(master);
+            Assert.True(s.QuestActive(741));
+            s.OnNpcTalked(master.ReturnTo);
+            Assert.False(s.QuestCompleted(741), "741 handed in without a lesson");
+            s.OnLessonTaken("SKILL_MINING");
+            s.OnNpcTalked(master.ReturnTo);
+            Assert.True(s.QuestCompleted(741), "741 not handed in after a lesson");
+        }
+        client.Dispose();
     }
 
     // The Newbie Guide steps 614-616 have no NewTask.idres reward line; the journal pass's placeholder (20,000 Profession EXP a

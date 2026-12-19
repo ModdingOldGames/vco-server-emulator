@@ -507,7 +507,8 @@ public sealed partial class ActivitySimulator
 
     private bool QuestDoable(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
     {
-        QuestKind.Talk or QuestKind.Visit or QuestKind.Deliver => true,
+        // a lesson at the Skill Tutor costs a simulated captain no more than a talk
+        QuestKind.Talk or QuestKind.Visit or QuestKind.Deliver or QuestKind.Learn => true,
         QuestKind.Discovery when quest.RaiderTier > 0 => _world.Yard.Find(Flagship(record).Model)?.Kind == 2
             && FlagshipTier(record) >= quest.RaiderTier,
         QuestKind.Discovery => quest.Id != 95103 && quest.Findings.Count > 0 && quest.Requires.Count == 0

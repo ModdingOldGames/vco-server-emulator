@@ -122,6 +122,10 @@ public sealed partial class Generator
         new(794, "Kill", "Reykjavik Monster*10", "story: 'in Reykjavik there are many huge monsters ... We must kill them' (namelist IDName00006835 'Reykjavik Monster') [high: name]; count [server]", 1004999, Model: 3321301),
         new(795, "Kill", "Imperial's Grave Robber*10", "story: the Robbers 'hided in the suburb of Beijing City' = namelist IDName00006836 'Imperial's Grave Robber' [medium]; count [server]", 1058999),
         new(823, "Bring", "@Level 1 Cloth*10; @Level 2 Cloth*10; @Level 3 Cloth*10", "story: 'You can exchange 10 Level 1 Cloth, 10 Level 2 Cloth and 10 Level 3 Cloth for 30 Level 4 Cloth' [high]", Reward: "@Level 4 Cloth*30"),
+        new(741, "Learn", "ANY*1", "NewTask-1-741-N 'Learn a skill from the Skill Tutor, then report to the Profession Mentor' = a lesson at a Skill Tutor after accepting [high]; was a plain talk (rc10 onboarding check)"),
+        new(748, "Skill", "SKILL_HAND*1", "NewTask-1-748-N 'Go to find the Skill Tutor and learn Bare-handed Fighting' [high]; Bare-handed Fighting is a starting skill here (rules.json InitialSkills), so it is met at once [server]"),
+        new(759, "Bring", "IDName00003584*1", "NewTask-1-759-N 'buy 1 Grappling Hook' from the Shipyard Boss in the Athens Port (IDName00003584) [high]; was a plain talk"),
+        new(764, "Bring", "IDName00004391*1", "NewTask-1-764-N 'Find the Alchemist and buy 1 Ordinary letter paper' (IDName00004391) [high]; was a plain talk"),
         new(758, "Skill", "US_HOOK*1", "'Ask the Skill Tutor to improve grappling of Sea Battle to at least level 1' = the stunt Grappling (US_HOOK) learned [high]"),
         new(830, "Bring", "IDName00003492*5", "story: 'national features of paintings. I need 5 ... go to Algiers Exchange to buy them' = 5 Oil Painting (IDName00003492, a trade good) [medium]"),
         new(831, "Bring", "cbtsp1*6", "story: 'bring me 6 Metal Board Treasure Map Pieces, I will give you 500 thousand silver coins' (cbtsp1) [high]", Gold: 500_000),
@@ -160,7 +164,7 @@ public sealed partial class Generator
             }
             if (parts.Count == 0) { _notes.Add($"journal override {entry.Id}: an article did not resolve, left as parsed"); continue; }
             // A talk step's report NPC becomes the turn-in of the objective (Kill and Level steps return to their giver).
-            if (quest.Kind is "Talk" or "Level" && entry.Kind is "Kill" or "Skill" && quest.Target != 0) quest.Giver = quest.Target;
+            if (quest.Kind is "Talk" or "Level" && entry.Kind is "Kill" or "Skill" or "Learn" && quest.Target != 0) quest.Giver = quest.Target;
             quest.Kind = entry.Kind;
             quest.Targets = null; quest.Requires = null; quest.Item = null;
             if (entry.Kind == "Skill")
@@ -172,6 +176,13 @@ public sealed partial class Generator
                 quest.Count = parts[0].Amount;
                 quest.Target = 0;
                 quest.TargetName = parts[0].Name;
+            }
+            else if (entry.Kind == "Learn")
+            {
+                // a lesson at a Skill Tutor (QuestKind.Learn): the skill to learn, or any ("ANY")
+                quest.Target = 0;
+                quest.TargetName = parts[0].Name == "ANY" ? "" : parts[0].Name;
+                quest.Count = parts[0].Amount;
             }
             else if (entry.Kind == "Kill")
             {

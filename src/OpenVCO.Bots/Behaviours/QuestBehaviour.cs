@@ -31,7 +31,12 @@ namespace OpenVCO.Bots.Behaviours
         private readonly Dictionary<int, double> _avoid = new Dictionary<int, double>();
 
         /// <summary>Kinds the bot knows how to do.</summary>
-        public static readonly string[] Kinds = { "Talk", "Deliver", "Visit", "Kill" };
+        public static readonly string[] Kinds = { "Talk", "Deliver", "Visit", "Kill", "Learn" };
+
+        /// <summary>Skills a bot learns for a Learn step that names none (cheap gathering lessons, each with its starter tool).</summary>
+        private static readonly string[] LessonChoices = { "SKILL_MINING", "SKILL_LUMBER", "SKILL_PLANTING" };
+        private double _lessonAt;
+        private string? _lessonKey;
 
         public double GiveUpSeconds { get; set; } = 600;
 
@@ -78,6 +83,8 @@ namespace OpenVCO.Bots.Behaviours
                     return q.Scene != 0 && c.Atlas.Route(giver.Scene, q.Scene, allowSea: false) != null;
                 case "Kill":
                     return HuntScene(c, q) != 0;
+                case "Learn":
+                    return Tutor(c) != null && LessonKey(c, q) != null;
                 default:
                     return false;
             }
@@ -98,6 +105,16 @@ namespace OpenVCO.Bots.Behaviours
                 .Where(q => Doable(c, q, accepted: false))
                 .OrderBy(q => Array.IndexOf(Kinds, q.Kind)).ThenBy(q => q.Category == "Story" ? 1 : 0).ThenBy(q => q.Id);
         }
+
+        private static AtlasNpc? Tutor(BotContext c)
+        {
+            int port = WorldAtlas.PortOf(c.See.SceneId);
+            return NearestNpc(c, npc => npc.Options.Contains("SkillTutor") && WorldAtlas.PortOf(npc.Scene) == port);
+        }
+
+        /// <summary>The lesson a Learn step asks for: its skill, else one this bot does not know yet.</summary>
+        private static string? LessonKey(BotContext c, AtlasQuest q)
+            => q.TargetName.Length > 0 ? q.TargetName : LessonChoices.FirstOrDefault(key => c.See.SkillLevel(key) <= 0);
 
         private static AtlasNpc? Npc(BotContext c, int id) => id == 0 ? null : c.Atlas.Npcs.FirstOrDefault(n => n.Id == id);
 
@@ -245,6 +262,8 @@ namespace OpenVCO.Bots.Behaviours
         {
             _target = 0;
             _killsAtStart = c.See.KillsByName.TryGetValue(_quest!.TargetName, out int k) ? k : 0;
+            _lessonAt = 0;
+            _lessonKey = null;
             if (_quest!.Kind is "Talk" or "Deliver") HandIn(c);
             else Next(c, Stage.Work);
         }
@@ -255,6 +274,35 @@ namespace OpenVCO.Bots.Behaviours
             if (to == null) return;
             BeginErrand(to);
             Next(c, Stage.HandIn);
+        }
+
+        /// <summary>Learn: walk to this port's Skill Tutor and take one lesson ("Skill 1 key"), then report back.</summary>
+        private BehaviourResult Learn(BotContext c, AtlasQuest q)
+        {
+            _lessonKey ??= LessonKey(c, q);
+            if (_lessonKey == null) return GiveUp(c, "nothing left to learn");
+            if (_lessonAt > 0 && c.See.SkillLevel(_lessonKey) > 0)
+            {
+                if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
+                EndErrand();
+                HandIn(c);
+                return BehaviourResult.Running;
+            }
+            if (_lessonAt > 0) return c.Time - _lessonAt > 8 ? GiveUp(c, $"the tutor did not teach {_lessonKey}") : BehaviourResult.Running;
+            if (ErrandNpc == null)
+            {
+                AtlasNpc? tutor = Tutor(c);
+                if (tutor == null) return GiveUp(c, "no Skill Tutor in this port");
+                BeginErrand(tutor);
+            }
+            BehaviourResult result = Errand(c, visit => visit.Offers(DialogueAction.SkillTutor) ? (int)DialogueAction.SkillTutor : visit.OptionContaining("skill"));
+            if (result == BehaviourResult.Failed) return GiveUp(c, "Skill Tutor unreachable");
+            if (result == BehaviourResult.Done)
+            {
+                c.Client.Command(TextCommands.Skill(1, _lessonKey));
+                _lessonAt = c.Time;
+            }
+            return BehaviourResult.Running;
         }
 
         private BehaviourResult Work(BotContext c)
@@ -271,6 +319,7 @@ namespace OpenVCO.Bots.Behaviours
                 c.Nav.Update();
                 return c.Nav.TravelStatus == NavStatus.Failed ? GiveUp(c, "cannot reach the scene") : BehaviourResult.Running;
             }
+            if (q.Kind == "Learn") return Learn(c, q);
             // Kill: hunt monsters of that name until the count is reached (counted from our own kill notices).
             if ((c.See.KillsByName.TryGetValue(q.TargetName, out int killed) ? killed : 0) - _killsAtStart >= q.Count)
             {
