@@ -505,6 +505,9 @@ namespace OpenVCO.Bots.Knowledge
             };
             foreach (object? option in MiniJson.AsList(n.Get("Options")))
                 if (option is Dictionary<string, object?> o) npc.Options.Add(o.Str("Action"));
+            // Findings Authentication (ClientSession.AuthenticateDiscoveriesOption 690) marks the authenticators
+            foreach (object? extra in MiniJson.AsList(n.Get("Extra")))
+                if (extra is Dictionary<string, object?> e && e.Int("Option") == 690) npc.Options.Add("Authenticate");
             if (n.Get("Shop") is Dictionary<string, object?> shop)
             {
                 foreach (KeyValuePair<string, object?> shelf in shop)

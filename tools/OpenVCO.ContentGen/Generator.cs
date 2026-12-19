@@ -117,6 +117,9 @@ public sealed partial class Generator
             // last of the NPC passes: the stand-in taverns' guests get new ids after every other NPC
             PlaceStandInGuests070();
             ApplyNpcPortraitModels070();
+            CapGuessedQuestRewards070();
+            GateShortenedSourcedQuests070();
+            FitNoviceWeaponsToBlacksmith070();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();

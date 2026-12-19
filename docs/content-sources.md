@@ -1633,3 +1633,50 @@ its own scene id, name, minimap pins and NPCs. No BBO assets are used.
   (`SceneLinks.CloseUnbuiltStandIns`).
 - **Client**: the scene builder loads the room through the same `FindScene`; the minimap shows the template's picture and
   square (`VcoUiSprites.MapSceneOf`).
+
+## Quest reward ceilings and newbie weapons (rc10, 2026-12-19)
+
+The rc8 tester report said quests pay too much silver and EXP, and that Verne's newbie weapon is too strong. Each claim was checked
+against the research before anything changed:
+
+| Claim | Verdict | Change |
+|---|---|---|
+| The Birth of New Hero pays too much | Contradicted by 0.70 NewTask-1-740-B (Profession Exp 50, Money 8000; the whole 740-766 chain pays 192,000 silver). The inflation came from the Newbie Guide placeholders. | None. 614-616 were fixed in c5a4c59 (rc9). |
+| Learning Ordinary Skills pays too much | Confirmed: 614-616 paid the journal placeholder (10,000 silver, 400,000 EXP). | Already fixed in c5a4c59. |
+| Quests in general pay too much | Confirmed for guessed rewards: 98 offered quests still paid the journal placeholder, 33 more were BBO 1.9 or refit guesses above the level band. The talk-only story chains paid 2007 endgame rewards (up to 17.4 million EXP, 10 million silver) to level 1 captains. | See below. |
+| Verne's newbie weapon is too strong | Confirmed against the Blacksmith. The 0.70 client has no stats for it. Ours were 7/7/14 attack with +5 hit and +45 HP, from the IGG Officer ladder; the Athens Blacksmith sells Cutlass 4, Infantry Falchion 5 and Short Gun 7 at level 1. | Fitted to the Blacksmith. |
+| Only Pascal authenticates | Partly confirmed. In the 0.70 client only the authenticators' menus have "I want to authenticate findings" (npc_menu npc01625, npc01825, npc02425 for Pascal). Tavern keepers and Adventurer Alliance masters never did. StrategyWiki 2007 lists one authenticator per port (`research/sec5_authenticators.csv`), so "only Pascal" is contradicted. | Tavern keepers and AA masters no longer authenticate. |
+
+### What the generator does (`Generator.RewardCeilings070`, `Generator.NoviceWeapons070`)
+
+* A reward named by a source is kept as it is. This covers the 0.70 NewTask/ebooktask values, the 17173 alliance tables, the IGG, vcwiki, sfvc and StrategyWiki values, and the Almanac.
+* A guessed reward ("rewards [low]", "rewards refit", "rewards bbo-1.9") pays at most the quest reward model of its level band: 25 kills' EXP of a monster of that level, and 1,000 + 400 silver a level [estimate].
+  * The journal placeholder (500 silver and 20,000 EXP per hinted level) is replaced by the model.
+  * A delivery may still pay 1.5x the value of the goods.
+  * From level 50 a guess may pay what the largest sourced quest of its category pays.
+* A story step whose 2007 objective the server shortened to a talk keeps its sourced pay but waits for the vocation level where that pay is no more than one level's EXP (50 (L-1)^3), silver counted the same. Later steps of the chain are gated at least as high. Examples: Treasure of Genghis Khan 4/4 at 72, Revival of Mongolia 2/2 at 60, Dagama's wish 3/3 at 49.
+* The Maltese wars (NewTask-61-778..780) are a report here but a sea battle in 0.70. They take the level 60 of the Maltese Coast instance.
+* Tutorial reward weapons (quests up to level 20, Novice, Newbie, Prologue) are capped at the best Blacksmith article of the same skill at or below their skill level:
+
+  | Weapon | Attack before | Attack now | Other changes |
+  |---|---|---|---|
+  | Novice Cutlass | 7 | 4 | no hit or HP bonus |
+  | Novice Cutely | 7 | 5 | no hit or HP bonus |
+  | Newbie's Gun | 14 | 7 | no hit or HP bonus |
+  | Pig Iron Sword | 15 | 7 | no hit or HP bonus |
+  | Pig Iron Falchion | 15 | 8 | no hit or HP bonus |
+  | Basic Gun | 20 | 10 | no hit or HP bonus |
+
+### Pace
+
+* After the tutorial: 211,500 silver and vocation 21, the same as rc9.
+  * In rc8 it was 237,500 silver and vocation 24.
+  * The 2007 baseline before the profession chain was 12,500 silver.
+* Most profitable early quests for a level 1-10 captain:
+
+  | | rc9 | rc10 |
+  |---|---|---|
+  | Top 10 quests | 13 million silver, 86.6 million EXP (vocation 53) | the band's guessed-reward ceiling, 18,900 EXP and 5,000 silver per quest |
+  | Placeholder festival tasks | 400,000 EXP each | at most 4,900 EXP each |
+
+Guards: `QuestRewardCeilingTests`, `NovicePaceTests.Newbie_quest_weapons_are_no_better_than_the_blacksmiths`.

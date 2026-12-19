@@ -404,7 +404,7 @@ public sealed partial class ActivitySimulator
 
     private PopulationActivity? PlanAppraise(CharacterRecord record, int scene, long now, Random random)
     {
-        // tavern keepers, adventurer alliance masters, identifiers (ClientSession.IsIdentifier), the nearest by scene group
+        // the findings authenticators (ClientSession.IsIdentifier), the nearest by scene group
         NpcDefinition? identifier = Data.Npcs.Values.Where(npc => npc.Event.Length == 0 && ClientSession.IsIdentifier(npc) && !Data.Scenes.IsSea(npc.Scene))
             .OrderBy(npc => Math.Abs(npc.Scene / 1000 - scene / 1000)).ThenBy(npc => npc.Id).FirstOrDefault();
         return identifier == null ? null : AtNpc(Appraise, identifier, now, random, 120, 360);

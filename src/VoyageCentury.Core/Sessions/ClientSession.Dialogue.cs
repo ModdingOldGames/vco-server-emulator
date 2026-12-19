@@ -59,7 +59,7 @@ public sealed partial class ClientSession
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, npc.Greeting) };
         if (IsLairEntrance(npc)) entries.Add((DialogueEntry.Option, PirateLairOption, "Enter the Pirate Lair (Bare-handed Fighting 98)"));
         foreach (NpcOption extra in npc.Extra) entries.Add((DialogueEntry.Option, extra.Option, extra.Text));
-        // identifiers (tavern keepers, adventurer alliance masters) authenticate discovery records (ClientSession.Discovery)
+        // findings authenticators (Pascal and the port authenticators: IsIdentifier) authenticate discovery records
         if (IsIdentifier(npc) && npc.Extra.All(option => option.Option != AuthenticateDiscoveriesOption))
             entries.Add((DialogueEntry.Option, AuthenticateDiscoveriesOption, "Findings Authentication"));
         if (IsIdentifier(npc))

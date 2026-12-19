@@ -214,9 +214,42 @@ public sealed class NovicePaceTests
             .Where(n => ItemCatalog.Number(n, "AddAT") > PeriodAttackCap(ItemCatalog.Text(n, "GoodsType"), ItemCatalog.Number(n, "NeedSkillLevel")))
             .Select(n => $"{n} {ItemCatalog.Text(n, "GoodsType")} need {ItemCatalog.Number(n, "NeedSkillLevel")} attack {ItemCatalog.Number(n, "AddAT")}").ToList();
         Assert.True(catalog.Count == 0, "low-level weapons above the 2007 shop ladder: " + string.Join("; ", catalog));
-        // the three newbie weapons themselves (740, choose one)
-        Assert.InRange(ItemCatalog.Number("ZZB005085", "AddAT"), 1, 8);
-        Assert.InRange(ItemCatalog.Number("ZZB005001", "AddAT"), 1, 8);
-        Assert.InRange(ItemCatalog.Number("ZZB005169", "AddAT"), 1, 15);
+        // the newbie weapons themselves (740 and 747, choose one): blacksmith level (rc8 tester report "Verne's newbie weapon is
+        // too powerful"; Generator.NoviceWeapons070)
+        Assert.Equal(4, ItemCatalog.Number("ZZB005085", "AddAT"));
+        Assert.Equal(5, ItemCatalog.Number("ZZB005001", "AddAT"));
+        Assert.Equal(7, ItemCatalog.Number("ZZB005169", "AddAT"));
+    }
+
+    /// <summary>
+    /// No weapon a tutorial quest hands out is better than what the Blacksmiths sell for the same skill level: attack, hit and HP
+    /// each at most the best Blacksmith article of the same skill at or below its skill level (Athens: Cutlass 4, Infantry
+    /// Falchion 5, Short Gun 7 at level 1; Knight Cutlass 7, Kukri 8, Flintlock 10 at level 11).
+    /// </summary>
+    [Client070InstallFact]
+    public void Newbie_quest_weapons_are_no_better_than_the_blacksmiths()
+    {
+        var server = _fixture.Server!;
+        QuestBook book = QuestBook.For(server.Settings);
+        bool Weapon(string n) => ItemCatalog.Text(n, "WearProp") == "RightHand" && ItemCatalog.Number(n, "AddAT") > 0;
+        var smith = server.Context.Data.Npcs.Values.Where(n => n.Name == "Blacksmith" && n.Shop != null)
+            .SelectMany(n => n.Shop!.Values.SelectMany(page => page)).Where(Weapon).Distinct().ToList();
+        Assert.NotEmpty(smith);
+        var rewards = book.Quests.Where(q => q.MaxLevel is > 0 and <= 20 || q.Category.Contains("Novice", StringComparison.OrdinalIgnoreCase)
+                || q.Category.Contains("Newbie", StringComparison.OrdinalIgnoreCase) || q.Category == "Prologue")
+            .SelectMany(q => q.RewardItems.Select(i => i.Name)).Where(Weapon).Distinct().ToList();
+        Assert.Contains("ZZB005085", rewards);
+        var better = new List<string>();
+        foreach (string w in rewards)
+        {
+            string skill = ItemCatalog.Text(w, "NeedSkill");
+            int need = ItemCatalog.Number(w, "NeedSkillLevel");
+            var peers = smith.Where(s => ItemCatalog.Text(s, "NeedSkill") == skill && ItemCatalog.Number(s, "NeedSkillLevel") <= need).ToList();
+            if (peers.Count == 0) continue;
+            foreach (string stat in new[] { "AddAT", "AddHitRatio", "AddMaxHP" })
+                if (ItemCatalog.Number(w, stat) > peers.Max(s => ItemCatalog.Number(s, stat)))
+                    better.Add($"{w} {stat} {ItemCatalog.Number(w, stat)} > blacksmith {peers.Max(s => ItemCatalog.Number(s, stat))}");
+        }
+        Assert.True(better.Count == 0, "tutorial reward weapons above the Blacksmith's: " + string.Join("; ", better));
     }
 }

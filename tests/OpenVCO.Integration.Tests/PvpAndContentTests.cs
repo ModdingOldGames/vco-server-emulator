@@ -285,6 +285,8 @@ public sealed class PvpAndContentTests
         using GameClient hero = await JoinAsync("itstory");
         QuestDefinition first = QuestBook.For(_fixture.Server!.Settings).Find(503)!;
         Assert.Equal("Story", first.Category);
+        // the story steps wait for the level their 2007 pay fits (Generator.RewardCeilings070, rc10)
+        OnServer(context => { Research070Helpers.SetVocation(context, context.World.FindPlayer("Itstory")!, Math.Max(1, first.MinLevel)); return 0; });
         NpcDefinition giver = OnServer(context => context.Data.Npcs[first.Giver]);
         NpcDefinition target = OnServer(context => context.Data.Npcs[first.Target]);
         await GoAsync(hero, giver.Scene);

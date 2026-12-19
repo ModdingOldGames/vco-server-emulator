@@ -81,10 +81,8 @@ public sealed partial class ClientSession
         (500, "Rare Gold (8)", 0, 8), (1000, "Rare Gold (20)", 0, 20)
     ];
 
-    // Use dedicated findings authenticators (including Pascal). Tavern keepers
-    // who accept proof as a convenience are not exploration reward agents.
-    private static bool ExplorationAgent(NpcDefinition npc) =>
-        npc.Name is "Identifier" or "Pascal" || npc.Extra.Any(o => o.Option == AuthenticateDiscoveriesOption);
+    // The findings authenticators (Pascal and the port authenticators) pay the exploration rewards too.
+    private static bool ExplorationAgent(NpcDefinition npc) => IsIdentifier(npc);
 
     private const int ExplorationRewards = 692, ExplorationPayout = 18000;
 

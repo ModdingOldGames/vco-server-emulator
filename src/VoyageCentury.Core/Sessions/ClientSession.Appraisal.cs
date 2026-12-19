@@ -76,7 +76,7 @@ public sealed partial class ClientSession
     {
         if (!NearbyIdentifier(target))
         {
-            SystemMessage("Bring your records to an identifier such as Pascal in Athens City, or a nearby Adventurer Alliance Master.");
+            SystemMessage("Bring your records to an identifier such as Pascal in Athens City, or the findings authenticator of another port.");
             return;
         }
         int count = 0, silver = 0, fame = 0;

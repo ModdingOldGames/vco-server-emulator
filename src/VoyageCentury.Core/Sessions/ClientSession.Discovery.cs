@@ -10,8 +10,8 @@ namespace VoyageCentury.Core.Sessions;
 /// <summary>
 /// Exploration (2007 GameFAQs FAQ, VKen85): glittering spots at sea are exploration points; the captain sends sailors to
 /// explore (command tab, number of sailors) and makes a discovery after a while. Without a telescope only grade 1
-/// discoveries are visible. A telescope, ship tier and Maneuverability determine the higher grades. The logbook is authenticated by an identifier (Athens:
-/// Pascal, elsewhere mostly in the taverns) for reputation and silver. Radius, timing, chances and rewards: server rules.
+/// discoveries are visible. A telescope, ship tier and Maneuverability determine the higher grades. The logbook is authenticated by a findings authenticator
+/// (Athens: Pascal; one in each port of the 2007 directory, some of them standing in the tavern) for reputation and silver. Radius, timing, chances and rewards: server rules.
 /// Land sightings and specimen collection use separate triggers (ClientSession.Survey). Every discovery reaches the client as the 0.70 script line
 /// "Found finding_&lt;category&gt; &lt;section&gt;" (HUD notice icon, dlgFinding card) and as a task_finding row (logbook
 /// Discoveries tab).
@@ -284,9 +284,15 @@ public sealed partial class ClientSession
         SendTable(ProgressTables.TaskFinding, Character.Discoveries.Where(byId.ContainsKey).Select(id => FindingRow(byId[id])), clear);
     }
 
+    /// <summary>
+    /// The findings authenticators: Pascal in Athens and the one of each port of the 2007 directory (StrategyWiki
+    /// "Authenticators", data/game/research/sec5_authenticators.csv: Artes, Geremi, ... in city, tavern, dock or port), which
+    /// carry the Findings Authentication option. In the 0.70 client only their dialogue menus hold "I want to authenticate
+    /// findings" (npc_menu npc01625 / npc01825 / npc02425, -45091 = NpcTxt00000676) [client]; tavern keepers and Adventurer
+    /// Alliance masters do not authenticate (rc8 tester report; until rc9 every one of them did [server shortcut]).
+    /// </summary>
     public static bool IsIdentifier(NpcDefinition npc)
-        => npc.Extra.Any(option => option.Option == AuthenticateDiscoveriesOption)
-            || npc.Name is "Tavern Keeper" or "Adventurer Alliance Master" or "Identifier" or "Pascal";
+        => npc.Extra.Any(option => option.Option == AuthenticateDiscoveriesOption) || npc.Name is "Identifier" or "Pascal";
 
     private static string Compass(float dx, float dz)
     {

@@ -273,8 +273,8 @@ namespace OpenVCO.Bots.Behaviours
     }
 
     /// <summary>
-    /// Takes discovery records and dug-up art treasures to an identifier (tavern keepers, adventurer alliance masters,
-    /// Pascal: ClientSession.IsIdentifier) and has them authenticated (option 690) for silver and reputation. Starts when the
+    /// Takes discovery records and dug-up art treasures to a findings authenticator (Pascal and the port authenticators, the
+    /// NPCs with the Authenticate option: ClientSession.IsIdentifier) and has them authenticated (option 690) for silver and reputation. Starts when the
     /// server told it to ("Take the ... to an identifier", "An identifier will authenticate it") or the population host
     /// hands over an Appraise activity (Memory[PendingKey]).
     /// </summary>
@@ -283,7 +283,7 @@ namespace OpenVCO.Bots.Behaviours
         public const string PendingKey = "Appraise.Pending";
         /// <summary>ClientSession.AuthenticateDiscoveriesOption [server].</summary>
         public const int AuthenticateOption = 690;
-        private static readonly string[] Identifiers = { "Tavern Keeper", "Adventurer Alliance Master", "Identifier", "Pascal" };
+        private static bool Identifier(AtlasNpc npc) => npc.Options.Contains("Authenticate") || npc.Name == "Identifier" || npc.Name == "Pascal";
 
         private double _sentAt;
         private readonly HashSet<int> _seen = new HashSet<int>();
@@ -305,8 +305,8 @@ namespace OpenVCO.Bots.Behaviours
         {
             _sentAt = 0;
             int port = WorldAtlas.PortOf(c.See.SceneId);
-            AtlasNpc? identifier = NearestNpc(c, npc => Array.IndexOf(Identifiers, npc.Name) >= 0 && WorldAtlas.PortOf(npc.Scene) == port)
-                                   ?? NearestNpc(c, npc => Array.IndexOf(Identifiers, npc.Name) >= 0);
+            AtlasNpc? identifier = NearestNpc(c, npc => Identifier(npc) && WorldAtlas.PortOf(npc.Scene) == port)
+                                   ?? NearestNpc(c, Identifier);
             if (identifier != null) BeginErrand(identifier);
         }
 
