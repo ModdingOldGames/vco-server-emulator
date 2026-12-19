@@ -14,28 +14,42 @@ None of these gives exact tick values.
 
 ## Default high-sea XP per 10 seconds
 
+**Pace (rc9):** the server pays a tenth of the wiki amounts below [estimate]. At the full wiki rates a new captain went
+from Voyage 1 to about 5 on his first crossing from Athens to Istanbul, far faster than the slow 2007 pace (AGENTS.md)
+and the Discord feedback on the early game. The later IGG hull pages describe a boosted era. At a tenth, a starter ship
+earns 50 Voyage XP per 10 s, so that crossing (15-30 ticks) gives 750-1,500 XP, about one Voyage level
+(XP(L->L+1) = 50(L+1)^3: 400 to Voyage 2, 1,350 more to Voyage 3). Maneuverability is unchanged.
+
+| Voyage after sailing | Ticks (10 s) | Before (500 per tick) | Now (50 per tick) |
+| --- | ---: | ---: | ---: |
+| 2 minutes | 12 | Voyage 4 | Voyage 2 |
+| 5 minutes (Athens to Istanbul) | 30 | Voyage 5 | Voyage 2 |
+| 15 minutes | 90 | Voyage 7 | Voyage 3 |
+| 1 hour | 360 | Voyage 10 | Voyage 5 |
+
+
 The table uses the **Voyage** amounts reported on 16 Voyage Century Wiki hull pages
 (2017–2019 revisions, later IGG). These are proxies for matching hulls already present in 0.70.
 The interval and class pattern repeat across levels, with no verified contemporary rate table.
 All **Maneuverability** amounts are estimates. Neither column is a character level requirement.
 
-| Tier | Battle or Merchant Voyage | Adventure Voyage | Maneuverability | Published Voyage observations |
+| Tier | Battle or Merchant Voyage | Adventure Voyage | Maneuverability | Published Voyage observations (wiki rate: standard / adventure) |
 | --- | ---: | ---: | ---: | --- |
-| 0 | 500 | — | 5 | Existing starter estimate |
-| 1 | 1030 | 3090 | 5 | [Light Armed Ship](https://voyagecentury.fandom.com/wiki/Light_Armed_Ship), [Light Freighter](https://voyagecentury.fandom.com/wiki/Light_Freighter), [Light Raiding Ship](https://voyagecentury.fandom.com/wiki/Light_Raiding_Ship) |
-| 2 | 2316 | 6950 | 10 | [Armed Patrol Ship](https://voyagecentury.fandom.com/wiki/Armed_Patrol_Ship), [Light Merchant Ship](https://voyagecentury.fandom.com/wiki/Light_Merchant_Ship), [Multi Mast Raiding Ship](https://voyagecentury.fandom.com/wiki/Multi_Mast_Raiding_Ship) |
-| 3 | 3712 | 11134 | 15 | [Light Frigate Ship](https://voyagecentury.fandom.com/wiki/Light_Frigate_Ship), [Light Armed Galleon](https://voyagecentury.fandom.com/wiki/Light_Armed_Galleon), [Fast Raiding Ship](https://voyagecentury.fandom.com/wiki/Fast_Raiding_Ship) |
-| 4 | 5108 | 15326 | 20 | [Light Escort Ship](https://voyagecentury.fandom.com/wiki/Light_Escort_Ship), [Medium Freighter](https://voyagecentury.fandom.com/wiki/Medium_Freighter), [Lateen Raiding Ship](https://voyagecentury.fandom.com/wiki/Lateen_Raiding_Ship) |
-| 5 | 6506 | 19518 | 25 | [Medium Armed Battleship](https://voyagecentury.fandom.com/wiki/Medium_Armed_Battleship) · Merchant and Adventure estimated |
-| 6 | 7706 | 23118 | 30 | Estimated |
-| 7 | 8905 | 26715 | 35 | Estimated |
-| 8 | 10105 | 30315 | 40 | Estimated |
-| 9 | 11304 | 33912 | 45 | Estimated |
-| 10 | 12504 | 37512 | 50 | [Armoured Battleship](https://voyagecentury.fandom.com/wiki/Armoured_Battleship), [Zheng He Treasure Ship](https://voyagecentury.fandom.com/wiki/Zheng_He_Treasure_Ship), [Colossal Korean Turtle Shaped Ship](https://voyagecentury.fandom.com/wiki/Colossal_Korean_Turtle_Shaped_Ship) |
+| 0 | 50 | — | 5 | Starter estimate (500 before rc9) |
+| 1 | 103 | 309 | 5 | [Light Armed Ship](https://voyagecentury.fandom.com/wiki/Light_Armed_Ship), [Light Freighter](https://voyagecentury.fandom.com/wiki/Light_Freighter), [Light Raiding Ship](https://voyagecentury.fandom.com/wiki/Light_Raiding_Ship) (wiki 1030 / 3090) |
+| 2 | 232 | 695 | 10 | [Armed Patrol Ship](https://voyagecentury.fandom.com/wiki/Armed_Patrol_Ship), [Light Merchant Ship](https://voyagecentury.fandom.com/wiki/Light_Merchant_Ship), [Multi Mast Raiding Ship](https://voyagecentury.fandom.com/wiki/Multi_Mast_Raiding_Ship) (wiki 2316 / 6950) |
+| 3 | 371 | 1113 | 15 | [Light Frigate Ship](https://voyagecentury.fandom.com/wiki/Light_Frigate_Ship), [Light Armed Galleon](https://voyagecentury.fandom.com/wiki/Light_Armed_Galleon), [Fast Raiding Ship](https://voyagecentury.fandom.com/wiki/Fast_Raiding_Ship) (wiki 3712 / 11134) |
+| 4 | 511 | 1533 | 20 | [Light Escort Ship](https://voyagecentury.fandom.com/wiki/Light_Escort_Ship), [Medium Freighter](https://voyagecentury.fandom.com/wiki/Medium_Freighter), [Lateen Raiding Ship](https://voyagecentury.fandom.com/wiki/Lateen_Raiding_Ship) (wiki 5108 / 15326) |
+| 5 | 651 | 1952 | 25 | [Medium Armed Battleship](https://voyagecentury.fandom.com/wiki/Medium_Armed_Battleship) · Merchant and Adventure estimated (wiki 6506 / 19518) |
+| 6 | 771 | 2312 | 30 | Estimated (wiki 7706 / 23118) |
+| 7 | 891 | 2672 | 35 | Estimated (wiki 8905 / 26715) |
+| 8 | 1011 | 3032 | 40 | Estimated (wiki 10105 / 30315) |
+| 9 | 1130 | 3391 | 45 | Estimated (wiki 11304 / 33912) |
+| 10 | 1250 | 3751 | 50 | [Armoured Battleship](https://voyagecentury.fandom.com/wiki/Armoured_Battleship), [Zheng He Treasure Ship](https://voyagecentury.fandom.com/wiki/Zheng_He_Treasure_Ship), [Colossal Korean Turtle Shaped Ship](https://voyagecentury.fandom.com/wiki/Colossal_Korean_Turtle_Shaped_Ship) (wiki 12504 / 37512) |
 
 The missing standard rates are straight-line interpolation between tiers 5 and 10, rounded to the nearest integer.
 Adventure rates at tiers 5–9 use three times that tier’s standard amount. The small deviations from 3× at tiers 2–4 are preserved.
-The ordinary starter and moving offshore use the previous 500/5 estimates. The existing storm factor of two is also estimated.
+The ordinary starter and moving offshore use the 50/5 estimates (500/5 before rc9). The existing storm factor of two is also estimated.
 The active flagship sets the rates for players and simulated captains. Each track keeps its own caps, level progress and color.
 A capped track produces no number. Gold reports personal gains, cyan reports ship gains.
 

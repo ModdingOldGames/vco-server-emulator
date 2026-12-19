@@ -115,21 +115,21 @@ public sealed class StormAndSailingAuditTests
     }
 
     [Theory]
-    [InlineData(0, 0, 500, 5)]
-    [InlineData(1, 0, 1030, 5)]
-    [InlineData(1, 2, 3090, 5)]
-    [InlineData(3, 0, 3712, 15)]
-    [InlineData(3, 1, 3712, 15)]
-    [InlineData(3, 2, 11134, 15)]
-    [InlineData(6, 0, 7706, 30)]
-    [InlineData(10, 0, 12504, 50)]
-    [InlineData(10, 2, 37512, 50)]
+    [InlineData(0, 0, 50, 5)]
+    [InlineData(1, 0, 103, 5)]
+    [InlineData(1, 2, 309, 5)]
+    [InlineData(3, 0, 371, 15)]
+    [InlineData(3, 1, 371, 15)]
+    [InlineData(3, 2, 1113, 15)]
+    [InlineData(6, 0, 771, 30)]
+    [InlineData(10, 0, 1250, 50)]
+    [InlineData(10, 2, 3751, 50)]
     public void High_sea_training_tracks_hull_and_keeps_captain_and_ship_separate(int tier, int kind, int voyage, int move)
     {
         var ship = new ShipDefinition { Tier = tier, Kind = kind };
         var rules = new SkillRules();
         Assert.Equal((voyage, move), rules.SailingTick(ship));
-        Assert.Equal((500, 5), rules.SailingTick(null));
+        Assert.Equal((50, 5), rules.SailingTick(null));
     }
 
     [ClientInstallFact]
@@ -169,8 +169,9 @@ public sealed class StormAndSailingAuditTests
                 Assert.Equal(0, ship.ExpMove);
                 Tick(1);
                 Assert.Equal(rules.ManeuverExperience, ship.ExpMove);
-                Assert.Equal(2, session.SkillLevel(voyage));
-                Assert.Equal(rules.VoyageExperience - rules.ExperienceToNext(1), Exp());
+                // a tenth of the wiki rate for the 2007 pace: one tick no longer raises Voyage (docs/ship-experience.md)
+                Assert.Equal(1, session.SkillLevel(voyage));
+                Assert.Equal(rules.VoyageExperience, Exp());
                 int before = Exp();
 
                 session.Bags[ViewId.ShipArticle].Clear();
@@ -186,8 +187,7 @@ public sealed class StormAndSailingAuditTests
                 return 0;
             });
             Assert.True(await client.PumpUntilAsync(() => Heard(scripts, $"+{rules.VoyageExperience} xp")
-                && Heard(scripts, $"+{rules.ManeuverExperience} xp")
-                && Heard(scripts, "uplevel2"), Wait));
+                && Heard(scripts, $"+{rules.ManeuverExperience} xp"), Wait));
             Assert.False(Heard(scripts, "Maneuverability EXP"));
             Assert.False(Heard(scripts, "Voyage EXP"));
         }
