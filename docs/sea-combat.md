@@ -645,7 +645,8 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   (WikiHouse; the BBO-Wiki live yards quote the same), weight 10, Sea Battle level
   = mine level. Sold on the shipyard item tab (view 17), the yard's two top tiers. Fitted in port into the ship window's
   mine cell (view 10 cell 9, the 0.70 S/Torpedo cell) or used from the bag, in offshore waters only. **Aimed placement**
-  (BBO 203 RE, docs/research/bbo-sea-combat-rea.md; 0.70 has the `SetupTorpedo` word): a right-click on the mine cell, a
+  (BBO 203 RE, docs/research/bbo-sea-combat-rea.md; 0.70 has the `SetupTorpedo` word): the sea bar's **Lay mine** action
+  (BBO-derived, `ClientSession.LayMineFunction`, F10 by default, sea bar only, offered once when mines are loaded), a right-click on the mine cell, a
   mine used from the bag or `SetupTorpedo` answers `scShowBombArea <reach>`; the client shows the mine cursor and a green
   disc (radius 8 x ShipSize) under the cursor while (dx² + dz²) < reach², and a left-click sends `csPutDownBomb <x> <z>`;
   a right-click cancels. The server checks again: reach `Rules.MineReach` (100 units [server]) with the boundary itself

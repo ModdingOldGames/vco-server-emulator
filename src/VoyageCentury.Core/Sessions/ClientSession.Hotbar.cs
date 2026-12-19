@@ -33,6 +33,19 @@ public sealed partial class ClientSession
     public const string SeaAttackFunction = "IDName00006825";
     public const string RestFunction = "IDName00006824";
 
+    /// <summary>
+    /// "Lay mine" (OpenVCO addition, BBO-derived: BBO's Torpedo shortcut; 0.70 has the SetupTorpedo word and the mine cell
+    /// but no bar action, docs/research/bbo-sea-combat-rea.md): the client sends SetupTorpedo, as a right-click on the mine
+    /// cell. Sea bar only.
+    /// </summary>
+    public const string LayMineFunction = "LayMine";
+
+    /// <summary>Its wanted cell on the sea bar (F10), else the first free one.</summary>
+    public const int LayMineSlot = 9;
+
+    /// <summary>The hotbar layout version: 1 two bars, 2 the Lay mine action offered.</summary>
+    public const int HotbarLayoutVersion = 2;
+
     private static readonly (int Slot, int Kind, string Name)[] LandDefaults =
     [
         (0, CommandShortcutKind, LandAttackFunction),
@@ -42,13 +55,14 @@ public sealed partial class ClientSession
     private static readonly (int Slot, int Kind, string Name)[] SeaDefaults =
     [
         (0, CommandShortcutKind, SeaAttackFunction),
+        (LayMineSlot, CommandShortcutKind, LayMineFunction),
         (10, CommandShortcutKind, AutoCannonFunction),
         (11, CommandShortcutKind, PickUpFunction),
     ];
 
     /// <summary>0.70 window/fun.ini functions marked ".Sea" (the At Sea page only).</summary>
     private static readonly HashSet<string> SeaOnlyFunctions =
-        ["IDName00006826", "IDName00006827", SeaAttackFunction, "IDName00006828", AutoCannonFunction, "OceanRob", "disposal", "AutoAim"];
+        ["IDName00006826", "IDName00006827", SeaAttackFunction, "IDName00006828", AutoCannonFunction, "OceanRob", "disposal", "AutoAim", LayMineFunction];
 
     /// <summary>0.70 window/fun.ini functions with neither ".All" nor ".Sea" (the On Land page only).</summary>
     private static readonly HashSet<string> LandOnlyFunctions =
@@ -110,6 +124,12 @@ public sealed partial class ClientSession
         if (c.HotbarVersion >= 1)
         {
             c.SeaShortcuts ??= [];
+            if (c.HotbarVersion < HotbarLayoutVersion)
+            {
+                // an existing character: Lay mine goes on the sea bar now if a mine is loaded, else when one is fitted
+                if (c.ShipMine is { Amount: > 0 }) OfferLayMineShortcut();
+                c.HotbarVersion = HotbarLayoutVersion;
+            }
             return;
         }
         bool landFresh = c.Shortcuts.Count == 0;
@@ -134,7 +154,24 @@ public sealed partial class ClientSession
         }
         c.SeaTogglesOnBar = true;
         PlaceLearnedStunts();
-        c.HotbarVersion = 1;
+        // a set-up sea bar of an older save gets Lay mine as an existing one does (with a mine loaded, or when fitted)
+        if (!seaFresh && c.ShipMine is { Amount: > 0 }) OfferLayMineShortcut();
+        c.HotbarVersion = HotbarLayoutVersion;
+    }
+
+    /// <summary>
+    /// Puts Lay mine on the sea bar once per character (F10 if free, else the first free cell, never over another entry);
+    /// a player who took it off does not get it back. True when the bar changed (sent at once while the sea bar shows).
+    /// </summary>
+    public bool OfferLayMineShortcut()
+    {
+        CharacterRecord c = Character;
+        if (c.SeaShortcuts == null) return false;
+        if (!c.ShortcutsOffered.Add(OfferTag(true, LayMineFunction))) return false;
+        if (!PlaceShortcut(c.SeaShortcuts, CommandShortcutKind, LayMineFunction, LayMineSlot)) return false;
+        Log.Info(Tag, $"{Name}: {LayMineFunction} put on the sea bar");
+        if (_seaShortcutsShown && InWorld) SendShortcuts();
+        return true;
     }
 
     /// <summary>The sea bar split off the single bar of an older save: one-side entries move, both-side entries are copied.</summary>
@@ -192,6 +229,13 @@ public sealed partial class ClientSession
     public void SetShortcut(int slot, int kind, string name)
     {
         if (slot < 0 || slot >= HotbarCells) return;
+        // Lay mine belongs on the sea bar only (the land bar never takes it)
+        if (kind == CommandShortcutKind && name == LayMineFunction && !_seaShortcutsShown)
+        {
+            SystemMessage("Lay mine works at sea only: put it on the sea bar.");
+            SendShortcuts();
+            return;
+        }
         ShownShortcuts[slot] = new ShortcutEntry { Kind = kind, Name = name };
         Character.ShortcutsOffered.Add(OfferTag(_seaShortcutsShown, name));
         SendShortcuts();

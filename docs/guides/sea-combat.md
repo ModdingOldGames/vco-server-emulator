@@ -216,7 +216,8 @@ Half-submerge and Cross Wave mines, each at levels 1-10.
 
 - A mine of level N needs a merchant ship of level N or higher. The starter ship may lay level-1 mines.
 - Fit mines in port into the mine cell of the ship window, or keep them in the bag.
-- At sea, right-click the mine cell (or use a mine from the bag). The cursor becomes the mine and a green disc shows
+- At sea, press the Lay mine action (F10 on the sea bar; it shows how many mines are left), right-click the mine
+  cell, or use a mine from the bag. Pressing Lay mine again cancels. The cursor becomes the mine and a green disc shows
   where it will go. The disc only appears within 100 units of your ship. Left-click to lay the mine there; right-click
   to cancel.
 - Each mine laid uses one charge. A mine arms after 2 s, and you can lay one mine every 5 s.

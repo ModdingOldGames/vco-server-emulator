@@ -363,7 +363,9 @@ clears and refills the Shortcut table and sets `ShortcutPage` to that bar's page
 land attack on F1, page 2 at sea with the sea attack on F1).
 
 - Defaults, once per character on an empty bar: land F1 attack (`IDName00006817`), F2 rest (`IDName00006824`); sea F1
-  attack (`IDName00006825`), F11 Auto fire, F12 Pick Up. Kind 101 = a Command window function.
+  attack (`IDName00006825`), F10 Lay mine (`LayMine`, OpenVCO / BBO-derived: the client sends `SetupTorpedo`; sea bar
+  only, `AddShortcut` refuses it ashore; offered once to older characters when mines are loaded), F11 Auto fire, F12 Pick
+  Up. Kind 101 = a Command window function.
 - A newly learned active stunt goes to the first free cell of its bar (by its 0.70 scenes: land, sea or both; work stunts by
   their side), the next page when one is full, never over another shortcut; passives never. Each goes once
   (`ShortcutsOffered`), so one the player removed stays off.

@@ -1,5 +1,6 @@
 using OpenVCO.Client;
 using OpenVCO.Client.World;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
@@ -124,6 +125,7 @@ public sealed class HotbarLandSeaTests
                 scene + ": " + Show(client));
             Assert.Equal(ClientSession.AutoCannonFunction, Bar(client)[10]);
             Assert.Equal(ClientSession.PickUpFunction, Bar(client)[11]);
+            Assert.Equal(ClientSession.LayMineFunction, Bar(client)[ClientSession.LayMineSlot]);
             Assert.DoesNotContain(ClientSession.LandAttackFunction, Bar(client).Values);
             Assert.True(await client.PumpUntilAsync(() => Page(client) is 0 or 3, Wait), Show(client));
             client.SetShortcutPage(3);
@@ -143,7 +145,7 @@ public sealed class HotbarLandSeaTests
         OnServer("hbdefaults", s =>
         {
             Assert.Equal((2, 0), (s.Character.ShortcutPage, s.Character.SeaShortcutPage));
-            Assert.Equal(1, s.Character.HotbarVersion);
+            Assert.Equal(ClientSession.HotbarLayoutVersion, s.Character.HotbarVersion);
             return 0;
         });
     }
@@ -227,7 +229,7 @@ public sealed class HotbarLandSeaTests
             c.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_SWORD3", Level = 1 }); // learned, not on the bar: maybe removed
             c.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_CHASE", Level = 1 }); // a sea stunt for the new sea bar
             s.EnsureHotbars();
-            Assert.Equal(1, c.HotbarVersion);
+            Assert.Equal(ClientSession.HotbarLayoutVersion, c.HotbarVersion);
             // land: everything but the sea-only stunt; no defaults on a bar the player had set up; US_SWORD3 not put back
             Assert.Equal(["0=US_SWORD1", "2=IDName00000001", "3=IDName00006520", "4=" + ClientSession.RestFunction, "5=Wave"],
                 c.Shortcuts.OrderBy(p => p.Key).Select(p => p.Key + "=" + p.Value.Name).ToList());
@@ -247,5 +249,72 @@ public sealed class HotbarLandSeaTests
             Assert.False(c.Shortcuts.ContainsKey(0));
             return 0;
         });
+    }
+
+    /// <summary>"Lay mine" (BBO-derived addition, ClientSession.LayMineFunction): F10 on a new sea bar, never on the land bar,
+    /// offered once to an older character when a mine is loaded (at login or when fitted), never over the player's own
+    /// entries, not put back after he took it off.</summary>
+    [ClientInstallFact]
+    public async Task Lay_mine_sits_on_the_sea_bar_only_is_offered_once_and_never_over_the_players_own()
+    {
+        const string Mechanical = "IDName00004817";
+        const string LayMine = ClientSession.LayMineFunction;
+        using GameClient client = await JoinAsync("hbmine");
+        OnServer("hbmine", s =>
+        {
+            Assert.Equal((false, true), ClientSession.ShortcutPlaces(Command, LayMine));
+            Assert.Equal(LayMine, s.Character.SeaShortcuts![ClientSession.LayMineSlot].Name);
+            Assert.DoesNotContain(s.Character.Shortcuts.Values, e => e.Name == LayMine);
+            s.EnterScene(AthensSuburb);
+            return 0;
+        });
+        // the land bar never takes it
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(0) == ClientSession.LandAttackFunction, Wait), Show(client));
+        client.Command("AddShortcut 6 101 " + LayMine);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(0.5));
+        Assert.DoesNotContain(LayMine, Bar(client).Values);
+        OnServer("hbmine", s =>
+        {
+            Assert.DoesNotContain(s.Character.Shortcuts.Values, e => e.Name == LayMine);
+            return 0;
+        });
+
+        OnServer("hbmine", s =>
+        {
+            // an existing character (layout 1) with a set-up sea bar, F10 taken by his own entry and no mine: nothing yet
+            CharacterRecord c = s.Character;
+            c.HotbarVersion = 1;
+            c.ShortcutsOffered.Remove("S:" + LayMine);
+            c.SeaShortcuts = new()
+            {
+                [0] = new ShortcutEntry { Kind = Command, Name = ClientSession.SeaAttackFunction },
+                [ClientSession.LayMineSlot] = new ShortcutEntry { Kind = 3, Name = "IDName00000001" },
+            };
+            c.ShipMine = null;
+            s.EnsureHotbars();
+            Assert.Equal(ClientSession.HotbarLayoutVersion, c.HotbarVersion);
+            Assert.DoesNotContain(c.SeaShortcuts.Values, e => e.Name == LayMine);
+            // mines fitted in port: the first free cell, his F10 entry kept
+            Assert.True(s.GiveItem(Mechanical, 2));
+            Assert.True(s.FitShipArm(ViewId.BagItems, s.Items.First(p => p.Value.Name == Mechanical).Key));
+            Assert.Equal(2, c.ShipMine?.Amount);
+            Assert.Equal(LayMine, c.SeaShortcuts[1].Name);
+            Assert.Equal("IDName00000001", c.SeaShortcuts[ClientSession.LayMineSlot].Name);
+            // taken off by the player: more mines do not put it back
+            c.SeaShortcuts.Remove(1);
+            Assert.True(s.GiveItem(Mechanical, 1));
+            Assert.True(s.FitShipArm(ViewId.BagItems, s.Items.First(p => p.Value.Name == Mechanical).Key));
+            Assert.DoesNotContain(c.SeaShortcuts.Values, e => e.Name == LayMine);
+            // a mine already loaded when an older save logs in: offered at once
+            c.HotbarVersion = 1;
+            c.ShortcutsOffered.Remove("S:" + LayMine);
+            s.EnsureHotbars();
+            Assert.Equal(LayMine, c.SeaShortcuts[1].Name);
+            s.ForceLand = false;
+            s.EnterScene(AthensOffshore);
+            return 0;
+        });
+        // at sea the client's bar holds it
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensOffshore && Bar(client).GetValueOrDefault(1) == LayMine, Wait), Show(client));
     }
 }

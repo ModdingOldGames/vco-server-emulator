@@ -45,6 +45,24 @@ ran onto a Mechanical Mine: `MineBlast`, the pirate lost hull.
 | Canister shells end at 2 x ShipSize, chain at 4 x ShipSize above the water | same branch | visual: they fly at the rigging |
 | Flight time from horizontal distance | DBallContainer 0xD1120 | visual |
 
+## BBO-derived addition: the "Lay mine" bar action (owner-approved 2026-12-19)
+
+0.70 has no bar action for mines (only the SetupTorpedo word and the ship window's mine cell); BBO has a Torpedo
+shortcut. Added, marked as BBO-derived:
+
+- Server `ClientSession.LayMineFunction` = "LayMine", a Command-kind shortcut (101) for the **sea bar only**: a new
+  character's sea bar has it on F10 (cell 9); an existing character (hotbar layout 1 -> 2) gets it once, when a mine is
+  loaded at login or as soon as mines are fitted - F10 if free, else the first free cell, never over his own entries; a
+  player who takes it off does not get it back (`ShortcutsOffered` "S:LayMine"). `AddShortcut` refuses it on the land bar.
+- Unity: the slot shows the loaded mine's 0.70 picture (Mechanical Mine's when empty) and the count, is grey when the
+  cell is empty or ashore / in port, tooltip "Lay mine" + mine x count; its key or a click sends SetupTorpedo (aiming),
+  again while aiming cancels. The Command window's At Sea tab lists it as a draggable function (red when unusable).
+- Checked in game (`audit-shots/sea-combat-rea/hotbar/`): migrated character F10 with 8 mines; real F10 key starts and
+  cancels aiming; a real right-button press cancels; a real left click lays the mine (count 8 -> 7); the empty cell
+  greys the slot and F10 prompts "mine cell is empty"; a new character's sea bar has it on F10; the land bar has none.
+- Bots, in game: the pirate playerbot Marco with 6 Mechanical Mines laid three contact mines (8 s apart) while fighting
+  a Light Pirate Ship in Athens Offshore.
+
 ## Already matching (no change)
 
 - Per-side clocks, ammunition and targets (`TickAutoBatteries`); a side fires only with ammunition, its timer done, the
@@ -79,5 +97,4 @@ stops tries for 10 min. The player's autopilot lays none. Test `A_bot_ship_drops
 
 - The BBO server's trigger/blast/damage formulas (the research is client-side only), so the 50 % trigger and the 100
   reach are estimates.
-- Bot mine laying was tested on the server only, not watched in game.
 - The mine cursor icon (the click-switch sprite) is not in the screenshots: the frame capture omits the cursor.

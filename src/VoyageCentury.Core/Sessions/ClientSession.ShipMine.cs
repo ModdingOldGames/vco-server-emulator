@@ -95,5 +95,7 @@ public sealed partial class ClientSession
         };
         ItemCatalog.Extend(item, mines.Name);
         Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, MineSlot, SeaPackets.Known(item)), "(ship mines)");
+        // mines loaded: the sea bar gets its Lay mine action once (ClientSession.Hotbar), after the login's bar set-up
+        if (Character.HotbarVersion >= 1 && mines.Amount > 0) OfferLayMineShortcut();
     }
 }
