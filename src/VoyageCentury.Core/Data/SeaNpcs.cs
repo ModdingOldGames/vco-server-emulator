@@ -164,19 +164,34 @@ public sealed class ShipRules
     public float BroadsideScatter { get; set; } = 6f;
     /// <summary>Height of the gun ports above the water (m): the ballistic range and flight time start there.</summary>
     public float CannonHeight { get; set; } = 2.5f;
-    /// <summary>Seconds between two meals of the crew: one game day (24 game hours of rules.json Clock.HourSeconds = 60).</summary>
+    /// <summary>One game day in real seconds (24 game hours of rules.json Clock.HourSeconds = 60): the unit of the ship sheet's
+    /// "Last for N days at sea" (Suspend.ini, SupplyDay) and of the low-provisions warning.</summary>
     public int SupplyDaySeconds { get; set; } = 1440;
-    /// <summary>Meals per game day (the remaining days shown are provisions / (cost x this)). seanpcs.json sets 6 (a meal
-    /// every 4 game hours = 4 real minutes; SHIP-08) [estimate: 0.70 names "Provisions Each Time Consumption" but no
-    /// interval; the 52pk 2010 player measure (v6/rules_found.csv row 71) is far faster and later-era].</summary>
-    public int SupplyTicksPerDay { get; set; } = 1;
+    /// <summary>
+    /// Seconds between two meals of the crew at sea ("Each Time Decrease", Suspend.ini SupplyCost): 30. hhsj.17173.com
+    /// 2007-11-17 (research-070 items/extra_world_facts.csv row 238, the 52pk 2008/2010 reposts in v6/rules_found.csv row 71):
+    /// "provisions consumed per minute = provisions consumed each time x 2". Soldier96 rc8/rc10: a meal every 24 and then
+    /// every 4 real minutes looked like no consumption at all on the high seas.
+    /// </summary>
+    public int SupplyMealSeconds { get; set; } = 30;
+    /// <summary>Sailors one provision feeds a meal at full sail, wounded ones included (SupplyCost = crew / this, rounded up).
+    /// The 2007 article has "each time = current sailors" at full sail; that would empty IGG's "several hundreds of
+    /// provision" for a beginner (2009 Ready to Launch out) within minutes and leave the 0.70 "less than two days" warning
+    /// (vc.woniu.com 2008) and the HUD icon (SupplyDay below 3) lit for good. One per 10 sailors a meal makes a few hundred
+    /// last a half crew about three game days [estimate, calibrated on those three].</summary>
     public int SailorsPerProvision { get; set; } = 10;
-    /// <summary>Days of the crew's rations (SupplyCost a day) needed aboard to leave port [Soldier96 rc6 SHIP-04: "a minimum is
-    /// required to leave port", tester's memory]. Two days: the threshold of the low-provisions warning (vc.woniu.com 2008,
-    /// research-070 woniu/rules_found.csv row 9). Not the 52pk 2010 "sailors x 6" (v6/rules_found.csv row 71): that later
-    /// Chinese rule would keep every 0.70 starter (30 provisions, 10 sailors, one provision a day) in port, and the 2007
-    /// English guide (row 41) has ships sailing on, at the slowest speed, with none left. 0 = no minimum.</summary>
-    public int MinProvisionDays { get; set; } = 2;
+    /// <summary>Share of a full-sail meal the crew eats with the sails all the way down (and at anchor, not under way), in
+    /// percent; sail levels in between scale linearly. 17173 2007: "sails fully lowered, each time ~ current sailors x 0.09";
+    /// IGG 2009: lowering the sail decreases the provision consumption.</summary>
+    public int LowSailSupplyPercent { get; set; } = 9;
+    /// <summary>Full-sail meals of the crew needed aboard to leave port [Soldier96 rc6 SHIP-04: "a minimum is required to leave
+    /// port"]: 6, the 17173 2007 "minimum provisions to leave port = current sailors x 6" against its "each time = current
+    /// sailors" (the same ratio as SailorsPerProvision scales). A 0.70 starter (30 provisions, 10 sailors) needs 6.
+    /// 0 = no minimum.</summary>
+    public int MinProvisionMeals { get; set; } = 6;
+    /// <summary>Game days of full-sail rations the server tops a BotDirector bot up to when it sets sail [server rule: bots keep
+    /// sailing their routes without a Docker visit].</summary>
+    public int BotProvisionDays { get; set; } = 2;
     public float PursuitSpeedFactor { get; set; } = 1.25f;
     public float FullSpeedFactor { get; set; } = 1.5f;
     public int BaseHitPercent { get; set; } = 60;

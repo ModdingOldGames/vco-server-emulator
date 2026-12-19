@@ -314,9 +314,11 @@ public sealed class PlaythroughFixTests
         {
             int before = s.Owned(ClientSession.ProvisionItem);
             int load = s.ShipLoad;
-            int meal = s.SupplyCost;
-            int day = SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyDaySeconds;
-            typeof(ClientSession).GetField("_supplyClock", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, day - 1);
+            // the next meal (every SupplyMealSeconds) makes a whole provision: at anchor it is a share of one, the rest owed
+            const int meal = 1;
+            int interval = SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyMealSeconds;
+            typeof(ClientSession).GetField("_supplyClock", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, interval - 1);
+            typeof(ClientSession).GetField("_supplyOwed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, 1.0 - s.MealProvisions);
             s.TickSecond(1);
             Assert.Equal(load - meal, s.ShipLoad);
             Assert.Equal(before - meal, s.Properties.Int("SupplySum"));
@@ -347,7 +349,7 @@ public sealed class PlaythroughFixTests
         Assert.Equal(37, progress.Count(record, ClientSession.ProvisionItem));
     }
 
-    // 8. Provisions last days, not hours, and sailing without them is said, not silently refused.
+    // 8. The ship sheet's days of provisions follow the meals, and sailing without them is said, not silently refused.
     [ClientInstallFact]
     public async Task Provisions_are_eaten_daily_and_sailing_without_them_is_refused()
     {
@@ -359,11 +361,13 @@ public sealed class PlaythroughFixTests
             s.RefreshSupplies();
             return (s.Properties.Int("SupplySum"), s.Properties.Int("SupplyCost"), s.Properties.Int("SupplyDay"));
         }, client);
-        _output.WriteLine($"provisions {sum}, {cost}/day, {days} days");
-        // c31b9d9 (Soldier96 rc8 SHIP-08): the crew eats SupplyTicksPerDay meals a game day [estimate 6], each SupplyCost.
-        int meals = SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyTicksPerDay;
-        Assert.Equal(sum / (cost * Math.Max(1, meals)), days);
-        Assert.True(days >= 5, $"{sum} provisions last only {days} day(s)");
+        _output.WriteLine($"provisions {sum}, {cost} a meal, {days} days");
+        // Soldier96 rc10: a meal every SupplyMealSeconds (30 s, 48 a game day), each SupplyCost at full sail in port
+        (int fullSail, int meals, int toSail) = OnServer(s => (s.SupplyCost, s.MealsPerDay, s.ProvisionsToSail), client);
+        Assert.Equal(48, meals);
+        Assert.Equal(fullSail, cost);
+        Assert.Equal(sum / (cost * meals), days);
+        Assert.True(sum >= toSail, $"a new captain's {sum} provisions do not let him leave port ({toSail})");
 
         bool ready = OnServer(s =>
         {

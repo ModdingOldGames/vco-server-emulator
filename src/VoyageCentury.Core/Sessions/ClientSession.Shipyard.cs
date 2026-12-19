@@ -42,8 +42,8 @@ public sealed partial class ClientSession
 
     public int SailorCost => ShipServiceFree ? 0 : Sea.Data.Rules.SailorPrice;
 
-    /// <summary>Provisions the ship needs aboard to leave port: MinProvisionDays of the crew's rations.</summary>
-    public int ProvisionsToSail => Math.Max(0, Sea.Data.Rules.MinProvisionDays) * SupplyCost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay);
+    /// <summary>Provisions the ship needs aboard to leave port: MinProvisionMeals full-sail meals of the crew.</summary>
+    public int ProvisionsToSail => Math.Max(0, Sea.Data.Rules.MinProvisionMeals) * SupplyCost;
 
     public bool ReadyToSail()
     {
@@ -51,15 +51,16 @@ public sealed partial class ClientSession
         if (ShipHull > Sea.Data.Rules.SunkDurability)
         {
             int need = ProvisionsToSail;
-            if (ProvisionsAboard >= need) return true;
-            // server bots keep sailing their routes: the docker tops them up
+            // server bots keep sailing their routes: the docker tops them up to BotProvisionDays of rations for the voyage
             if (IsBot)
             {
-                ReceiveIntoBag(ProvisionItem, Context.Data.PhotoOf(ProvisionItem), need - ProvisionsAboard, "(bot provisions)");
+                int voyage = Math.Max(need, Math.Max(0, Sea.Data.Rules.BotProvisionDays) * SupplyCost * MealsPerDay);
+                if (ProvisionsAboard < voyage) ReceiveIntoBag(ProvisionItem, Context.Data.PhotoOf(ProvisionItem), voyage - ProvisionsAboard, "(bot provisions)");
                 return true;
             }
+            if (ProvisionsAboard >= need) return true;
             SystemMessage($"Not enough provisions to set sail: your {Character.Sailors + Character.SailorsWounded} sailors need at least {need} "
-                + $"provisions aboard (two days' rations), you have {ProvisionsAboard}. A Docker sells provisions.", SystemMessageKind.Prompt);
+                + $"provisions aboard, you have {ProvisionsAboard}. A Docker sells provisions.", SystemMessageKind.Prompt);
             return false;
         }
         SystemMessage("Your ship is a wreck. You have to have it repaired at the shipyard before you can sail off.", SystemMessageKind.Prompt);

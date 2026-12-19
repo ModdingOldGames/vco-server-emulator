@@ -142,7 +142,8 @@ public sealed partial class ClientSession
             ["Model"] = definition.Model,
             ["ShipModel"] = definition.Model,
             ["Level"] = definition.Level,
-            ["SelectState"] = HostileSelectState,
+            // the cannon crosshair over a ship, the pick-up hand over a drifter or a salvage crate (MouseShape.ini [12])
+            ["SelectState"] = SeaWorld.IsDrifter(definition) ? PickUpSelectState : SeaHostileSelectState,
             ["Dead"] = ship.Dead ? 1 : 0,
             ["RatioShipHP"] = ship.RatioHull,
             ["RatioSailHP"] = ship.RatioSail,

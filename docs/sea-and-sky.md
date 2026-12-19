@@ -229,13 +229,21 @@ These are Storm's sea-AI cannon rules (STORM_ENGINE_ANALYSIS.md 2.16), written f
   (the "Go ashore" link). The 0.70 offshore GMs carry no jetty mesh; the original server placed pier objects (4000082
   Athens, 4000329 Algiers, 4000396-4000491 named piers) whose placement is not recorded, so none is drawn [server
   estimate]. Tests: SeaTransitionTests.
-* **Provisions** (seanpcs.json `SupplyDaySeconds` 1440, `SupplyTicksPerDay` 6 [estimate]): the crew eats `SupplyCost` (1 per 10
-  sailors) six times a game day, a meal every 4 real minutes (Soldier96 rc8 SHIP-08: one meal per 24 real minutes looked
-  like no consumption at all). The meal clock is kept in the save (`SupplyClock`), and the hungry-crew message comes once
-  a game day. Before that it ate once per game day (24 x 60 s), matching the client's "Remaining Days of Provisions" and "Provisions Each Time
-  Consumption" (namelist IDName00000150 / 00006408). It ate that every game hour (30 provisions = 30 minutes, and the
-  remaining days read 0 below 24). Sailing is never refused for provisions: setting sail without them, and every game
-  day at sea without them, prints a system message.
+* **Provisions** (seanpcs.json `SupplyMealSeconds` 30, `SailorsPerProvision` 10, `LowSailSupplyPercent` 9,
+  `MinProvisionMeals` 6, `SupplyDaySeconds` 1440): the crew eats a meal every 30 s at sea, offshore and on the high seas
+  (hhsj.17173.com 2007-11-17: "per minute = each time x 2"). A meal at full sail is one provision per 10 sailors, wounded
+  ones included; with the sails lowered it shrinks in proportion down to 9 % with the sails all the way down or at anchor
+  (17173 2007 "x 0.09"; IGG 2009 "lower the sail ... decrease the provision consumption"); fractions are carried to the
+  next meal. The 2007 article has a whole provision per sailor at full sail; that would eat IGG's "several hundreds" for
+  a beginner in minutes and keep the 0.70 "less than two days" warning and the HUD icon (SupplyDay below 3) lit for good,
+  so the per-sailor figure is an estimate calibrated on those three [estimate]. The ship sheet's "Each Time Decrease",
+  "Total Provisions" and "Last for N days at sea" (Suspend.ini SupplyCost / SupplySum / SupplyDay) follow every meal, at
+  the current sail at sea and at full sail in port; the meal comes off the ship's Article page at once. Leaving port
+  needs six full-sail meals aboard (17173 2007 "sailors x 6"); a server bot sets sail with two game days (BotProvisionDays).
+  Earlier versions served one meal a game hour, then a game day, then six a game day (rc8, SHIP-08); the last two ate one
+  or two provisions over a crossing (Soldier96 rc10 "provisions still dont consume when u sail in highseas"). The meal clock is
+  kept in the save (`SupplyClock`); the hungry-crew message comes once a game day. Sailing on without provisions is
+  allowed at the slowest speed, with no Voyage EXP and scurvy.
 * **Logging out at sea**: the character is saved at its last port (`LastPort`, else the port the sea belongs to), beside
   the Docker; older records saved at sea are moved there at login. No original source documents this; the C++ reference
   brings sunk ships back to the last port the same way.

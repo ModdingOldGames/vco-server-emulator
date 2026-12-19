@@ -163,15 +163,18 @@ public sealed class OriginalClientAuditTests
         Assert.Equal(20, client.World.Self.Model / 100000);
     }
 
-    // 3 + 9. Pickable objects: SelectState 1 (hostile) on pirates and monsters, 23 (talk) and the portrait Photo on NPCs.
+    // 3 + 9. Pickable objects: SelectState 3 (the sea cannon crosshair) on pirate ships, 1 (hostile) on monsters, 23 (talk)
+    // and the portrait Photo on NPCs.
     [ClientInstallFact]
     public async Task Pirate_ships_and_monsters_are_hostile_and_npcs_talkable_with_a_portrait()
     {
         using GameClient client = await JoinAsync("itaudpick");
         await GoAsync(client, 1024003, ship: true);
         Assert.True(await client.PumpUntilAsync(() => client.World.Entities.Values.Any(e => e.Kind == ObjectKind.SeaNpc), Wait), "no NPC ships off Athens");
-        foreach (Entity pirate in client.World.Entities.Values.Where(e => e.Kind == ObjectKind.SeaNpc))
-            Assert.Equal(ClientSessionConstants.Hostile, Int(pirate, "SelectState"));
+        // ships show the cannon crosshair, floating wrecks the pick-up hand
+        List<int> states = client.World.Entities.Values.Where(e => e.Kind == ObjectKind.SeaNpc).Select(e => Int(e, "SelectState")).ToList();
+        Assert.Contains(ClientSessionConstants.SeaHostile, states);
+        Assert.All(states, state => Assert.Contains(state, new[] { ClientSessionConstants.SeaHostile, VoyageCentury.Core.Sessions.ClientSession.PickUpSelectState }));
 
         await GoAsync(client, 1024002);
         List<Entity> npcs = client.World.Entities.Values.Where(e => e.Category == EntityCategory.Npc).ToList();
@@ -425,5 +428,6 @@ public sealed class OriginalClientAuditTests
 internal static class ClientSessionConstants
 {
     public const int Hostile = VoyageCentury.Core.Sessions.ClientSession.HostileSelectState;
+    public const int SeaHostile = VoyageCentury.Core.Sessions.ClientSession.SeaHostileSelectState;
     public const int Talk = VoyageCentury.Core.Sessions.ClientSession.NpcSelectState;
 }

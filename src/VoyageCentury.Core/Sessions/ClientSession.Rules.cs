@@ -39,6 +39,8 @@ public sealed partial class ClientSession
     private int _healPool;
     private int _spPool;
     private int _supplyClock;
+    /// <summary>Provisions owed by the meals so far that did not make a whole one (lowered sails, small crews).</summary>
+    private double _supplyOwed;
     private int _starvingMeals;
     private int _voyageClock;
     private int _overflowStored;
@@ -276,12 +278,15 @@ public sealed partial class ClientSession
         if (update.Count > 0) Send(ViewPackets.UpdateItem(ViewId.Ship, 1, update), "(ship load)");
     }
 
+    /// <summary>The ship sheet's provisions lines (Suspend.ini: "Each Time Decrease ${SupplyCost}", "Total Provisions
+    /// ${SupplySum}", "Last for ${SupplyDay} days at sea"), at full sail, so they hold still while she sails, turns or lies
+    /// at anchor (what is eaten follows the sail, MealProvisions); the HUD's provisions icon shows while SupplyDay is below 3.</summary>
     public void RefreshSupplies()
     {
         if (Character.Items == null) return;
         int sum = ProvisionsAboard;
         int cost = SupplyCost;
-        int days = sum / (cost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay));
+        int days = FullSailDays(sum);
         if (Properties.Int("SupplySum", -1) != sum) SetProperty("SupplySum", sum);
         if (Properties.Int("SupplyCost", -1) != cost) SetProperty("SupplyCost", cost);
         if (Properties.Int("SupplyDay", -1) != days) SetProperty("SupplyDay", days);
@@ -289,12 +294,43 @@ public sealed partial class ClientSession
         if (days >= 2) _suppliesLowWarned = false;
     }
 
+    /// <summary>Provisions one meal costs at full sail: one per SailorsPerProvision sailors, wounded ones included, rounded up.</summary>
     public int SupplyCost
     {
         get
         {
             int sailors = Math.Max(1, Sea.Data.Rules.SailorsPerProvision);
             return Math.Max(1, (Character.Sailors + Character.SailorsWounded + sailors - 1) / sailors);
+        }
+    }
+
+    /// <summary>Game days at sea <paramref name="provisions"/> feed the crew at full sail.</summary>
+    private int FullSailDays(int provisions)
+        => (int)(provisions * Math.Max(1, Sea.Data.Rules.SailorsPerProvision) / (Math.Max(1.0, Character.Sailors + Character.SailorsWounded) * MealsPerDay));
+
+    /// <summary>Meals of the crew in a game day (SupplyDaySeconds / SupplyMealSeconds: 48).</summary>
+    public int MealsPerDay => Math.Max(1, Sea.Data.Rules.SupplyDaySeconds / Math.Max(1, Sea.Data.Rules.SupplyMealSeconds));
+
+    /// <summary>
+    /// Provisions the next meal costs (a fraction: the remainder is carried to the next meal): the crew over
+    /// SailorsPerProvision, times the sail share. Full sail eats it all, the sails all the way down LowSailSupplyPercent, the
+    /// levels in between in proportion (17173 2007; IGG 2009 "lower the sail ... decrease the provision consumption"). A ship
+    /// that is not under way has her sails down; in port the full-sail figure is shown.
+    /// </summary>
+    public double MealProvisions
+    {
+        get
+        {
+            int perProvision = Math.Max(1, Sea.Data.Rules.SailorsPerProvision);
+            double crew = Math.Max(1, Character.Sailors + Character.SailorsWounded);
+            double low = Math.Clamp(Sea.Data.Rules.LowSailSupplyPercent, 0, 100) / 100.0;
+            double share = 1.0;
+            if (AtSea && Mover != null)
+            {
+                float sail = Mover.SpeedNow > 0f ? EffectiveSail : SailLowest;
+                share = low + (1.0 - low) * Math.Clamp((sail - SailLowest) / (1f - SailLowest), 0f, 1f);
+            }
+            return crew / perProvision * share;
         }
     }
 
@@ -660,19 +696,19 @@ public sealed partial class ClientSession
     private const int AutosaveSeconds = 60;
 
     /// <summary>
-    /// The crew eats SupplyCost provisions (one per 10 sailors) once per game day at sea (seanpcs.json SupplyDaySeconds =
-    /// 24 game hours of 60 s; the client's ship sheet shows "Remaining Days of Provisions" = sum / "Provisions Each Time
-    /// Consumption"). It used to eat that much every game hour: 30 provisions lasted half an hour and the remaining days
-    /// showed 0 below 24 provisions. Running out never stops the ship; the captain is told, once a day while it lasts.
+    /// The crew eats a meal every SupplyMealSeconds (30 s) at sea, offshore as on the high seas: MealProvisions, one provision
+    /// per 10 sailors at full sail, less with the sails lowered or at anchor, taken from the ship's Article page. Running out
+    /// never stops the ship; the crew starves (the slowest speed, no Voyage experience, scurvy) and the captain is told once
+    /// a game day while it lasts.
     /// </summary>
     private void ConsumeSupplies()
     {
-        // SHIP-08 (Soldier96 rc8: "the provisions are not consumed while going into high seas"): the crew eats
-        // SupplyTicksPerDay meals a game day, each SupplyCost (one provision per SailorsPerProvision sailors), so the count
-        // drops every few minutes at sea instead of once in 24 real minutes; the clock is kept in the save, so a relog does
-        // not skip a meal.
-        int ticks = Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay);
-        int interval = Math.Max(1, Sea.Data.Rules.SupplyDaySeconds / ticks);
+        // Soldier96 rc8 SHIP-08 and rc10 ("provisions still dont consume when u sail in highseas"): one meal of SupplyCost a
+        // game day (24 real minutes), then six (every 4 minutes), took one or two provisions over a whole crossing. A meal
+        // now comes every 30 s as in the 17173 2007 measure, so the Article page count drops while she sails; the clock is
+        // kept in the save, so a relog does not skip a meal.
+        int ticks = MealsPerDay;
+        int interval = Math.Max(1, Sea.Data.Rules.SupplyMealSeconds);
         _supplyClock = Math.Max(_supplyClock, Character.SupplyClock);
         Character.SupplyClock = ++_supplyClock;
         if (_supplyClock < interval) return;
@@ -694,10 +730,18 @@ public sealed partial class ClientSession
             Scurvy();
             return;
         }
-        TakeOwned(ProvisionItem, Math.Min(SupplyCost, ProvisionsAboard), "(provisions eaten)");
-        // the warning when the provisions last less than two days (vc.woniu.com 2008, research-070 woniu/rules_found.csv row 9)
+        double meal = MealProvisions;
+        _supplyOwed += meal;
+        int eat = Math.Min((int)Math.Floor(_supplyOwed + 1e-9), ProvisionsAboard);
+        if (eat > 0)
+        {
+            _supplyOwed -= eat;
+            EatProvisionsAboard(eat);
+        }
+        // the warning when the provisions last less than two days at full sail (vc.woniu.com 2008, research-070
+        // woniu/rules_found.csv row 9), once until they last two days again
         int left = ProvisionsAboard;
-        if (left > 0 && left < 2 * SupplyCost * Math.Max(1, Sea.Data.Rules.SupplyTicksPerDay) && !_suppliesLowWarned)
+        if (left > 0 && FullSailDays(left) < 2 && !_suppliesLowWarned)
         {
             _suppliesLowWarned = true;
             SystemMessage("Your provisions will last less than two days at sea.", SystemMessageKind.Prompt);
@@ -705,6 +749,21 @@ public sealed partial class ClientSession
         if (left > 0 || _suppliesWarned) return;
         _suppliesWarned = true;
         SystemMessage("Your ship has run out of provisions. Buy more from a Docker.", SystemMessageKind.Prompt);
+    }
+
+    /// <summary>Takes the crew's meal from the provisions on the ship's Article page (the client's ship window shows the count
+    /// drop at once; the HUD and the ship sheet follow through SupplySum / SupplyDay).</summary>
+    private void EatProvisionsAboard(int count)
+    {
+        if (Character.Bags?.GetValueOrDefault(ViewId.ShipArticle) is not { } article) return;
+        foreach (int slot in article.Where(pair => pair.Value.Name == ProvisionItem).Select(pair => pair.Key).Order().ToList())
+        {
+            if (count <= 0) break;
+            int taken = Math.Min(count, article[slot].Amount);
+            TakeFrom(ViewId.ShipArticle, slot, taken, "(provisions eaten)");
+            count -= taken;
+        }
+        RefreshSupplies();
     }
 
     private void GainVoyageExperience()

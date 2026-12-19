@@ -73,8 +73,10 @@ namespace OpenVCO.Bots.Autopilot
         public string EndReason { get; private set; } = "";
         /// <summary>The route waits for the player (pirates' demand under Ask, or a fight without auto battle).</summary>
         public bool Waiting { get; private set; }
-        /// <summary>Keep this many days of provisions aboard (0 = do not buy).</summary>
-        public int ProvisionDays { get; set; } = 7;
+        /// <summary>Keep this many game days of full-sail provisions aboard (0 = do not buy): one covers a world-map leg of 5-8
+        /// game minutes several times over and leaves a starter's hold for the goods (a provision weighs 1; 10 sailors eat 48 a
+        /// game day, a starter ship loads 300).</summary>
+        public int ProvisionDays { get; set; } = 1;
         /// <summary>Log of what happened at the stops (newest last, at most 40 lines).</summary>
         public List<string> Journal { get; } = new List<string>();
         private int _moneyAtStart;
@@ -577,11 +579,16 @@ namespace OpenVCO.Bots.Autopilot
             return NextTask(c);
         }
 
-        /// <summary>Provisions per day: the server's SupplyCost (one per 10 sailors), else estimated from the crew.</summary>
+        /// <summary>Meals of the crew in a game day: the server feeds it every 30 s (seanpcs.json SupplyMealSeconds) of a
+        /// 24-minute game day (SupplyDaySeconds 1440).</summary>
+        public const int MealsPerGameDay = 48;
+
+        /// <summary>Provisions per game day at full sail: the server's SupplyCost a meal (shown in port at full sail: one per
+        /// 10 sailors), else estimated from the crew, times the meals of a day.</summary>
         private static int ProvisionsPerDay(BotContext c)
         {
             int cost = c.Self.Int("SupplyCost", 0);
-            return cost > 0 ? cost : Math.Max(1, (c.Self.Int("NumSailor") + 9) / 10);
+            return MealsPerGameDay * (cost > 0 ? cost : Math.Max(1, (c.Self.Int("NumSailor") + 9) / 10));
         }
 
         private int ProvisionsNeeded(BotContext c) => Math.Max(0, ProvisionDays * ProvisionsPerDay(c) - c.See.CountOf(ProvisionItem));

@@ -375,8 +375,8 @@ public sealed class AutopilotTests
         string goods = athens.Shop[ViewId.TradeGoods].First(g => !istanbul.Shop[ViewId.TradeGoods].Contains(g));
         Say($"carrying {goods} from {athens} to {istanbul}");
         using PlayerAutopilot pilot = Autopilot(client);
-        // 40 days for the crew: more than the 30 provisions a new character carries, so a stop restocks
-        pilot.Route.ProvisionDays = 40;
+        // a game day for the crew (48 meals of one provision): more than the 30 a new character carries, so a stop restocks
+        pilot.Route.ProvisionDays = 1;
         int provisionsBefore = pilot.Context.See.CountOf(TradeRouteBehaviour.ProvisionItem);
         var route = new TradeRoute { Name = "Athens - Istanbul", Rounds = 1, Bribe = BribePolicy.Pay, SilverReserve = 1000 };
         route.Stops.Add(new RouteStop { Port = 1024, Name = "Athens", Orders = { new RouteOrder { Kind = OrderKind.Buy, Goods = goods, Amount = 10 } } });

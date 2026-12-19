@@ -154,7 +154,7 @@ public sealed class ShipServiceTests
         }
     }
 
-    /// <summary>SHIP-04: a ship leaves port only with two days' rations aboard; the Docker's provisions count toward the
+    /// <summary>SHIP-04: a ship leaves port only with six full-sail meals for her crew aboard; the Docker's provisions count toward the
     /// ship's load.</summary>
     [ClientInstallFact]
     public async Task A_ship_needs_provisions_for_its_crew_to_leave_port()
@@ -163,7 +163,7 @@ public sealed class ShipServiceTests
         ClientSession session = Session(client);
         var rules = SeaWorld.Of(Context).Data.Rules;
         int need = OnServer(() => session.ProvisionsToSail);
-        Assert.Equal(rules.MinProvisionDays * OnServer(() => session.SupplyCost) * Math.Max(1, rules.SupplyTicksPerDay), need);
+        Assert.Equal(rules.MinProvisionMeals * OnServer(() => session.SupplyCost), need);
         Assert.True(need > 0, "no minimum");
         // a starter (30 provisions, 10 sailors) can leave port
         Assert.True(OnServer(() => session.Bags[ViewId.ShipArticle].Values.Where(s => s.Name == "IDName00004590").Sum(s => s.Amount)) >= need,

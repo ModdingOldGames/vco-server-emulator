@@ -160,23 +160,129 @@ public sealed class Soldier96SeaTests
     {
         using GameClient captain = await JoinAsync("s96supply");
         await GoAsync(captain, 1024003, ship: true);
-        (int ticks, int day) = OnServer(_ => (SeaWorld.Of(_).Data.Rules.SupplyTicksPerDay, SeaWorld.Of(_).Data.Rules.SupplyDaySeconds));
-        Assert.True(ticks > 1, "provisions are still eaten once a game day");
+        (int meal, int day) = OnServer(_ => (SeaWorld.Of(_).Data.Rules.SupplyMealSeconds, SeaWorld.Of(_).Data.Rules.SupplyDaySeconds));
+        // rc10: a meal every 30 s (17173 2007), not 6 a game day
+        Assert.True(day / meal >= 24, $"only {day / meal} meals a game day");
         MethodInfo consume = typeof(ClientSession).GetMethod("ConsumeSupplies", Hidden)!;
         int before = OnServer(_ => Owned(Session("S96supply"), ClientSession.ProvisionItem));
-        int cost = OnServer(_ => Session("S96supply").SupplyCost);
-        Assert.True(before > cost, "the captain sails without provisions");
-        OnServer(_ =>
+        Assert.True(before > 0, "the captain sails without provisions");
+        // at anchor: the sails are down, the crew eats LowSailSupplyPercent of a full-sail meal, the rest carried over
+        (int eaten, double share) = OnServer(_ =>
         {
             ClientSession s = Session("S96supply");
             s.Character.SupplyClock = 0;
             typeof(ClientSession).GetField("_supplyClock", Hidden)!.SetValue(s, 0);
-            for (int i = 0; i < day / ticks; i++) consume.Invoke(s, null);
-            return 0;
+            typeof(ClientSession).GetField("_supplyOwed", Hidden)!.SetValue(s, 0.0);
+            double m = s.MealProvisions;
+            const int meals = 24;
+            for (int i = 0; i < meal * meals; i++) consume.Invoke(s, null);
+            return ((int)Math.Floor(meals * m + 1e-9), m / s.SupplyCost);
         });
         int after = OnServer(_ => Owned(Session("S96supply"), ClientSession.ProvisionItem));
-        _output.WriteLine($"meal every {day / ticks} s: {before} -> {after} (cost {cost})");
-        Assert.Equal(before - cost, after);
+        _output.WriteLine($"meal every {meal} s at anchor ({share:P0} of a full-sail meal): {before} -> {after}");
+        Assert.InRange(share, 0.05, 0.2);
+        Assert.Equal(before - eaten, after);
+    }
+
+    /// <summary>
+    /// Soldier96 rc10 "provisions still dont consume when u sail in highseas", played as a player does: put to sea from the
+    /// Athens Docker onto the High Seas, sail for a few game minutes and watch the ship's Article page; then run out and see
+    /// the 0.70 consequences. A meal used to come every 4 real minutes (one provision for a 10-man crew), so a crossing ate
+    /// nothing visible.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task SEA_rc10_a_voyage_on_the_high_seas_eats_the_provisions_aboard()
+    {
+        using GameClient captain = await JoinAsync("s96voyage");
+        NpcDefinition docker = OnServer(c => c.Data.Npcs.Values.First(n => n.Scene == 1024002 && n.Name == "Docker"));
+        await GoAsync(captain, 1024002);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Entities.ContainsKey(docker.Id), Wait), "no Docker in Athens Port");
+        captain.Interact(docker.Id);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Dialogue?.Entries.Any(line => line.Number == (int)DialogueAction.Sail) == true, Wait), "the Docker offers no Sail");
+        captain.ChooseOption(docker.Id, (int)DialogueAction.Sail);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Dialogue?.Entries.Any(line => line.Number == (int)DialogueAction.SailHighSea) == true, Wait), "no High Sea departure");
+        captain.ChooseOption(docker.Id, (int)DialogueAction.SailHighSea);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.SceneId == 1000001 && captain.World.Self.MoveCount > 0, Wait), "not on the High Seas");
+        await Pump(captain, 500);
+
+        int Aboard() => captain.World.View(ViewId.ShipArticle)?.Items.Values
+            .Where(item => item["Name"].ToString() == ClientSession.ProvisionItem).Sum(item => Convert.ToInt32(item["Amount"])) ?? 0;
+        int before = Aboard();
+        (int meal, int cost) = OnServer(c => (SeaWorld.Of(c).Data.Rules.SupplyMealSeconds, Session("S96voyage").SupplyCost));
+        Assert.True(before > 10, $"only {before} provisions aboard");
+        (float x0, float z0) = (captain.World.Self.X, captain.World.Self.Z);
+        int underWay = 0;
+        // eight game minutes of sailing back and forth off Athens, the game clock twelve times faster
+        using (GameClock.Faster(12))
+        {
+            for (int leg = 0; leg < 8; leg++)
+            {
+                captain.MoveTo(x0 + (leg % 2 == 0 ? 60f : -60f), z0 - 40f);
+                for (int i = 0; i < 10; i++)
+                {
+                    await Pump(captain, 500);
+                    if (OnServer(_ => Session("S96voyage").Mover!.SpeedNow) > 0f) underWay++;
+                }
+            }
+        }
+        await Pump(captain, 500);
+        int after = Aboard();
+        int server = OnServer(_ => Owned(Session("S96voyage"), ClientSession.ProvisionItem));
+        _output.WriteLine($"{before} -> {after} provisions in 8 game minutes ({480 / meal} meals of {cost} at full sail, under way {underWay}/80 samples)");
+        Assert.True(underWay > 40, $"the ship hardly sailed ({underWay}/80)");
+        // at least half the meals were at full sail: the old meal every 4 minutes would have eaten 2 at most
+        Assert.True(before - after >= 480 / meal * cost / 2, $"only {before - after} provisions eaten");
+        // live: the ship window's Article page and the ship sheet follow every meal
+        Assert.Equal(server, after);
+        Assert.Equal(after, captain.World.Self.Int("SupplySum"));
+        Assert.True(Heard(captain, "less than two days"), "no low-provisions warning");
+
+        // running out: the 0.70 consequences (hungry crew, slowest speed, no Voyage EXP, scurvy)
+        OnServer(_ =>
+        {
+            ClientSession s = Session("S96voyage");
+            s.TakeOwned(ClientSession.ProvisionItem, Owned(s, ClientSession.ProvisionItem), "(test)");
+            return 0;
+        });
+        using (GameClock.Faster(6))
+        {
+            captain.MoveTo(x0, z0);
+            Assert.True(await captain.PumpUntilAsync(() => Heard(captain, "no provisions left"), TimeSpan.FromSeconds(3 * meal / 6 + 5)), "no hungry-crew message");
+        }
+        Assert.True(OnServer(_ => Session("S96voyage").Starving), "the crew is not starving");
+        Assert.True(OnServer(_ => Session("S96voyage").HasBuff("BaiXieZheng1")), "no scurvy");
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Self.Int("SupplyDay", -1) == 0 && captain.World.Self.Int("SupplySum", -1) == 0, Wait), "the ship sheet still shows provisions");
+        Assert.Equal(0, Aboard());
+    }
+
+    /// <summary>Server bots set sail with two game days of rations, so their routes do not starve at the new pace.</summary>
+    [ClientInstallFact]
+    public async Task SEA_rc10_server_bots_set_sail_with_two_days_of_rations()
+    {
+        using GameClient captain = await JoinAsync("s96botfood");
+        await GoAsync(captain, 1024002);
+        (bool ready, int aboard, int day) = OnServer(c =>
+        {
+            ClientSession s = Session("S96botfood");
+            s.TakeOwned(ClientSession.ProvisionItem, Owned(s, ClientSession.ProvisionItem), "(test)");
+            s.IsBot = true;
+            try
+            {
+                bool ok = s.ReadyToSail();
+                return (ok, Owned(s, ClientSession.ProvisionItem), SeaWorld.Of(c).Data.Rules.BotProvisionDays * s.SupplyCost * s.MealsPerDay);
+            }
+            finally { s.IsBot = false; }
+        });
+        Assert.True(ready, "a bot without provisions was kept in port");
+        Assert.Equal(day, aboard);
+        // a player is told, as before
+        Assert.False(OnServer(_ =>
+        {
+            ClientSession s = Session("S96botfood");
+            s.TakeOwned(ClientSession.ProvisionItem, Owned(s, ClientSession.ProvisionItem), "(test)");
+            return s.ReadyToSail();
+        }));
+        Assert.True(await HearAsync(captain, "Not enough provisions to set sail"), "no message");
     }
 
     [ClientInstallFact]

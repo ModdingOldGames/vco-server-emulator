@@ -30,6 +30,15 @@ public sealed partial class ClientSession
     public const int HostileSelectState = 1;
     public const int NpcSelectState = 23;
 
+    /// <summary>
+    /// SelectState of an attackable ship at sea: MouseShape.ini [3] (";炮台", the gun / battery section) maps every ActionSet to
+    /// MOUSE.INI state 2, the red pa1 cannon crosshair, the cursor the 0.70 client itself uses for a sea attack (its left-Ctrl
+    /// force-attack shape at sea, wn_3dwnd RE, live 2026-12-06). With the land value 1 the cursor over an enemy ship followed
+    /// the captain's land weapon (fist, sword, axe ...: Soldier96 rc10 "the attacking for sea battle is still the land one").
+    /// The 0.70 server's value for its ships is not recorded [RE: client tables; tester memory].
+    /// </summary>
+    public const int SeaHostileSelectState = 3;
+
     /// <summary>Ship rigging properties: the beta builds a ship's cannons and sails only from a 0x0d that carries all of
     /// them [RE], so they are re-sent as one set once the ship is placed and visible.</summary>
     private static readonly string[] RiggingProperties =

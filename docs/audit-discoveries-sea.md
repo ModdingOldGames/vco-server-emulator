@@ -84,12 +84,17 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
   93-v070-partB/63-sinking), but after the 3 s upright phase the hull dropped ~7 m in 3.5 s. The descent now lists over
   ~5 s and settles by the stern until the whole ship (masts included) is under after ~15 s (ShipView.cs) [OpenVCO timing:
   no capture of an NPC ship going under exists; the 0.70 data name `sink` and `largesmoke1` for it].
-- **[code] Cursor over an enemy ship**: the fist is what 0.70 shows. MouseShape.ini [1] (hostile, SelectState 1) picks the
-  cursor by the land weapon: bare hands 18 (qt1-2 fist), axe 26, pickaxe 27, sword 19, pistol 2; there is no cannon,
-  grapple or ram cursor in MOUSE.INI (32 states). The red pa1 crosshair (state 2) shows only with left Ctrl held over the
-  selected ship when Force Attack (function 6) is offered (AUDIT 107, original-client-reference.md lines 949-1039).
-  No change. **[open]** the original also shows the crosshair while the Force Attack click-switch is armed; OpenVCO's
-  `VcoCursor.ForceAttackShape` checks only Ctrl.
+- **[fixed rc10] Cursor over an enemy ship** (Soldier96 rc10: "the attacking for sea battle is still the land one, should
+  switch to the sea"): NPC ships were sent with the land hostile SelectState 1, and MouseShape.ini [1] picks the cursor by
+  the land weapon (bare hands 18 qt1-2 fist, axe 26, pickaxe 27, sword 19, pistol 2), so the cursor over a pirate was the
+  captain's fist or sword. The earlier "the fist is what 0.70 shows" was the 0.70 client against our own server's value;
+  the original server's value is not recorded. MOUSE.INI has no ship-only cursor, but MouseShape.ini [3] (";炮台", gun /
+  battery) maps every ActionSet to state 2, the red pa1 cannon crosshair, which the 0.70 client itself shows for a sea
+  attack (the left-Ctrl force-attack shape at sea, AUDIT 107). The server now sends SelectState 3 for NPC ships, pirates
+  and traffic at sea (`ClientSession.SeaHostileSelectState`) and 12 (the pick-up hand) for drifters and salvage crates;
+  the Unity client maps an older server's 1 at sea to 3 as well. Player ships keep SelectState 0 (cursor unchanged, as
+  0.70); left Ctrl with Force Attack shows the crosshair. Land keeps its weapon cursors. **[open]** the original also
+  shows the crosshair while the Force Attack click-switch is armed; `VcoCursor.ForceAttackShape` checks only Ctrl.
 - **[code] The dark rectangle at the right** (above the quest-guide button) is the Bulletin / system history list
   (dlgSysHistory, control.ini colour 60,0,0,0): it opens with the HUD and shows [Bulletin] lines; it is empty when no
   bulletin came. The original has it at the same place (BBO capture). Closable with btnSysHistory. The enemy's name shows
@@ -222,8 +227,8 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
   less than 2 cm in one frame for 0.8 s; a ship gathering way (and the 1/22-scale world-map ship) moves less than that a
   frame at high frame rates. It now measures movement over a distance (10 cm, 2 cm on the world map) within 2 s, and the
   world map's arrival radius is 0.4 instead of 6 units. **[game]** marker stays up while she sails and goes on arrival.
-- **[code][open]** provisions are eaten far slower than v6 L71 says and the sail level does not change consumption;
-  scurvy once a day only; wind is not modelled (always level 1); sail curve, turning loss and crew factor are fixed
+- **[fixed rc10]** provisions: a meal every 30 s (17173 2007), one provision per 10 sailors at full sail, down to 9 % with
+  the sails lowered or at anchor (docs/sea-and-sky.md "Provisions"; Soldier96 rc10). **[code][open]** scurvy once a day only; wind is not modelled (always level 1); sail curve, turning loss and crew factor are fixed
   values; no oars, no square / triangular wind angle; Voyage skill has no speed effect; AddShipSpeed items unused;
   months are a fixed 30 days.
 - Note: world-map clicks next to some coasts are snapped to the nearest open water of the navigation mask (e.g. a click at
