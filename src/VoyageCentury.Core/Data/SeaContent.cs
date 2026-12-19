@@ -57,7 +57,8 @@ public sealed class SeaAiRules
     public int BoardTargetHullPercent { get; set; } = 50;
     /// <summary>Degrees added to half the cannon's FireAngle when an NPC ship checks its arc [server].</summary>
     public float FireArcSlackDegrees { get; set; } = 3f;
-    /// <summary>Wanted players (notoriety at the pirate mark) are not attacked by pirate ships, only by navy ships.</summary>
+    /// <summary>Captains with any notoriety are not attacked by NPC pirate ships (0.70 Suspend.ini Other_000010503: "when
+    /// Notoriety is 0, you will be attacked by Pirates NPC"); the wanted (notoriety at the pirate mark) meet the navy.</summary>
     public bool PiratesSpareWanted { get; set; } = true;
 }
 

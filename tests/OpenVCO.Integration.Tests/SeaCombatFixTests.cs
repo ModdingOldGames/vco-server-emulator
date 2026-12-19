@@ -513,6 +513,36 @@ public sealed class SeaCombatFixTests
     }
 
     [ClientInstallFact]
+    public async Task Pirates_leave_a_captain_with_notoriety_alone()
+    {
+        // 0.70 Suspend.ini Other_000010503: "when Notoriety is greater than 0, you will be attacked by Guards NPC or Fleets of
+        // Maritime Cities; when Notoriety is 0, you will be attacked by Pirates NPC" (Crete pirates included)
+        using GameClient client = await JoinAsync("seanotor");
+        ClientSession session = Session(client);
+        await ShipAsync(client, 1024003);
+        OnServer(() => { session.Character.Notoriety = 1; return 0; });
+        SeaNpcState hunter = OnServer(() =>
+        {
+            SeaNpcState ship = SpawnPirate(session, 958_302, 40f, transient: false);
+            ship.Definition.Ai = "Hunter";
+            ship.Definition.AggroRadius = 200f;
+            ship.Mode = SeaNpcMode.Patrol;
+            return ship;
+        });
+        try
+        {
+            await Pump(client, 2500);
+            Assert.Null(OnServer(() => hunter.Target));
+            OnServer(() => { session.Character.Notoriety = 0; return 0; });
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => hunter.Target) == session, Wait), "the pirate ignored a captain with notoriety 0");
+        }
+        finally
+        {
+            OnServer(() => { Sea.Despawn(hunter.Definition.Id); return 0; });
+        }
+    }
+
+    [ClientInstallFact]
     public async Task Without_cargo_a_starter_ship_meets_single_rank_one_pirates()
     {
         using GameClient client = await JoinAsync("starterenc");

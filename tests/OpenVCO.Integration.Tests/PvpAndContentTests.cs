@@ -122,6 +122,10 @@ public sealed class PvpAndContentTests
         await Pump(victim, 300);
         Assert.True(Heard(victim, "You were killed by Itpkiller"), "the victim did not die");
         Assert.True(Heard(victim, "attacks you"), "the victim was not told who attacked");
+        // a pardon (/release) stands a knocked-out captain up instead of leaving him in the corpse pose (Soldier96 2026-12-18)
+        Assert.True(OnServer(_ => Session("Itpvictim").Hp <= 0));
+        victim.Say("/release");
+        Assert.True(await victim.PumpUntilAsync(() => OnServer(_ => Session("Itpvictim").Hp > 0) && victim.World.Self.Int("Dead") == 0, Wait), "still lying after /release");
         // Research 6.1: the first attack on a Blue player gives a Pink name (1), the kill a Red one (2).
         Assert.True(Heard(killer, "your name turns pink"), "no Pink name for attacking an innocent player");
         Assert.True(await killer.PumpUntilAsync(() => killer.World.Self.Int("Notoriety") == 2, Wait), "no Red name (notoriety 2) for the murder");

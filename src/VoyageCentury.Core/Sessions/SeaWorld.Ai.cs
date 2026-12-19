@@ -125,7 +125,7 @@ public sealed partial class SeaWorld
     }
 
     /// <summary>The nearest player a hunter goes for: encounter ships only for their quarry; navy ships only for wanted
-    /// players; pirates spare wanted players (rules.PiratesSpareWanted) and protected newcomers.</summary>
+    /// players; pirates spare captains with notoriety (rules.PiratesSpareWanted) and protected newcomers.</summary>
     private ClientSession? Acquire(SeaNpcState ship, List<ClientSession> sailors, float x, float z)
     {
         SeaNpcDefinition definition = ship.Definition;
@@ -139,7 +139,9 @@ public sealed partial class SeaWorld
             if (!Fightable(session, definition)) continue;
             // traffic: patrols, frigates and armed merchants only go for notorious captains and enemies of their nation
             if (IsTraffic(definition)) { if (!TrafficHostileTo(definition, session)) continue; }
-            else if (definition.Navy ? !session.IsPirate : Combat.Ai.PiratesSpareWanted && session.IsPirate) continue;
+            // 0.70 Suspend.ini Other_000010503: "when Notoriety is 0, you will be attacked by Pirates NPC": NPC pirates leave a
+            // captain with any notoriety alone (Crete pirates included), the navy goes only for the wanted
+            else if (definition.Navy ? !session.IsPirate : Combat.Ai.PiratesSpareWanted && session.Notoriety > 0) continue;
             if (protectedBelow > 0 && session.TotalSkillLevel < protectedBelow) continue;
             if (definition.LuredByCargo && CargoLevel(session) <= 0) continue;
             // Protecting Flag: NPC pirates leave the captain alone (not the navy, not inside a sea instance he sailed into).
