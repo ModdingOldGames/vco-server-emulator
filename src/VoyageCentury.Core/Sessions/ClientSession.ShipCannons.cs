@@ -44,36 +44,28 @@ public sealed partial class ClientSession
         Character.CannonNameRight = right == left ? "" : right;
     }
 
-    /// <summary>Where <paramref name="amount"/> cannons taken off would go: 2 the ship's Equip page first (ship equipment stays
-    /// with the ship, Soldier96 2026-12-18 SHIP-09), 1 the bag when the ship cannot take them, 0 nowhere.</summary>
-    private int CannonStowPlace(string name, int amount)
+    /// <summary>Why <paramref name="amount"/> cannons taken off cannot go onto the ship's Equip page, or null when they can. Ship
+    /// equipment taken off stays with the ship and never goes into the character's bag (Soldier96 2026-12-18 SHIP-09; Cod rc8
+    /// "Unequipping guns gets them into character item tab not into the ship equipment tab"): when the page is full or the
+    /// hold cannot carry them (the load stays within Loading Capacity, SHIP-10) they stay mounted.</summary>
+    private string? CannonStowRefusal(string name, int amount)
     {
-        float weight = ItemCatalog.Weight(name) * amount;
         int page = ShipPageFor(name);
         Dictionary<int, ItemStack> slots = OwnSlots(page)!;
         bool room = slots.Values.Any(stack => stack.Name == name && stack.Pet == null && !Economy.ItemQuality.Distinct(stack))
             || FreeSlot(slots, Capacity(page)) != 0;
-        if (room && ShipLoad + weight <= ShipLoadMax) return 2;
-        float carried = Convert.ToSingle(Properties.GetValueOrDefault("Load", 0f));
-        float most = Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", 0f));
-        return HasRoomFor(name, amount) && (most <= 0 || carried + weight <= most) ? 1 : 0;
+        string label = Context.Data.NameOf(name);
+        if (!room) return $"There is no room for {amount} x {label} on your ship's Equip page: make room there first.";
+        return HoldRefusal(name, amount, always: true) is { } full ? $"{full} Unload some cargo first." : null;
     }
 
-    /// <summary>Puts cannons taken off into the bag or the hold; the place's name, or null when neither has room.</summary>
+    /// <summary>Puts cannons taken off onto the ship's Equip page; the place's name, or null when it has no room for them.</summary>
     private string? StowCannons(string name, int amount, string note)
     {
-        switch (CannonStowPlace(name, amount))
-        {
-            case 1:
-                ReceiveIntoBag(name, Context.Data.PhotoOf(name), amount, note);
-                return "your bag";
-            case 2:
-                PlaceStack(ShipPageFor(name), new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = amount }, note);
-                RefreshLoad();
-                return "your ship's Equip page";
-            default:
-                return null;
-        }
+        if (CannonStowRefusal(name, amount) != null) return null;
+        PlaceStack(ShipPageFor(name), new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = amount }, note);
+        RefreshLoad();
+        return "your ship's Equip page";
     }
 
     /// <summary>Re-sends a side's cell from scratch (its type changed).</summary>
@@ -162,12 +154,12 @@ public sealed partial class ClientSession
         CannonDefinition cannon = SideCannon(side);
         string other = SideCannon(1 - side).Name;
         string label = Context.Data.NameOf(cannon.Name);
-        string? place = StowCannons(cannon.Name, count, "(cannons taken off)");
-        if (place == null)
+        if (CannonStowRefusal(cannon.Name, count) is { } refusal)
         {
-            SystemMessage($"There is no room for {count} x {label}: your bag is full or too heavy and your ship's hold is full.");
+            SystemMessage(refusal, SystemMessageKind.Prompt);
             return true;
         }
+        string place = StowCannons(cannon.Name, count, "(cannons taken off)")!;
         if (side == 0) Character.CannonsLeft = 0;
         else Character.CannonsRight = 0;
         SetCannonTypes(side == 0 ? cannon.Name : other, side == 0 ? other : cannon.Name);
@@ -190,13 +182,13 @@ public sealed partial class ClientSession
         if (off.Count == 0) return true;
         foreach (IGrouping<string, (int Side, string Name, int Count)> type in off.GroupBy(entry => entry.Name))
         {
-            if (CannonStowPlace(type.Key, type.Sum(entry => entry.Count)) != 0) continue;
-            SystemMessage($"Take your {Context.Data.NameOf(type.Key)} off first: there is no room for them in your bag or your ship's hold.");
+            if (CannonStowRefusal(type.Key, type.Sum(entry => entry.Count)) is not { } refusal) continue;
+            SystemMessage($"Your {Context.Data.NameOf(type.Key)} have to come off first. {refusal}", SystemMessageKind.Prompt);
             return false;
         }
         foreach ((int side, string name, int count) in off)
         {
-            string place = StowCannons(name, count, "(old cannons taken off)") ?? "your bag";
+            string place = StowCannons(name, count, "(old cannons taken off)") ?? "your ship's Equip page";
             if (side == 0) Character.CannonsLeft = 0;
             else Character.CannonsRight = 0;
             RecastCannonCell(side);

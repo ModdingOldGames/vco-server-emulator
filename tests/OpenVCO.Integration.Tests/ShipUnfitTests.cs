@@ -222,13 +222,14 @@ public sealed class ShipUnfitTests
     }
 
     [Client070InstallFact]
-    public async Task Cannons_stay_on_at_sea_and_go_to_the_bag_when_the_ship_page_is_full()
+    public async Task Cannons_stay_on_at_sea_and_when_the_ship_page_is_full_never_going_to_the_bag()
     {
         using GameClient captain = await JoinAsync("itcannonfull");
         ClientSession s = Session("Itcannonfull");
         Arm(s, 2, 2);
 
-        // the ship's Equip page full: the larboard guns go to the bag
+        // the ship's Equip page full: the guns stay mounted, the bag (empty) gets nothing (Cod rc8: "Unequipping guns gets
+        // them into character item tab not into the ship equipment tab")
         List<string> filler = OnServer(context => context.Data.Items.Goods.Keys
             .Where(k => k != Cannon && !ClientSession.Unstackable(k) && Sea(context).FindCannon(k) == null && ItemCatalog.Weight(k) <= 1f)
             .Take(ViewId.BagSlots).ToList());
@@ -239,26 +240,35 @@ public sealed class ShipUnfitTests
             return 0;
         });
         Assert.True(OnServer(_ => s.UnfitShipArm(SeaPackets.LeftCannonSlot)));
-        Assert.True(await HearAsync(captain, "put in your bag"), "the cannons did not go to the bag");
-        Assert.Equal((0, 2), Guns(s));
-        Assert.Equal(2, OnServer(_ => s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Where(i => i.Name == Cannon).Sum(i => i.Amount)));
-        // ... and are fitted again from the bag
-        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Cannon), BagSlot(s, Cannon))));
+        Assert.True(await HearAsync(captain, "There is no room for 2 x"), "no refusal with the ship page full");
         Assert.Equal((2, 2), Guns(s));
+        Assert.Equal(0, OnServer(_ => s.Items.Values.Concat(s.Bags[ViewId.BagEquip].Values).Where(i => i.Name == Cannon).Sum(i => i.Amount)));
 
-        // ship page and bag full: nothing moves
+        // a hold that cannot carry them: they stay mounted too
         OnServer(_ =>
         {
-            for (int slot = 1; slot <= ViewId.BagSlots; slot++) s.Items[slot] = new ItemStack { Name = filler[slot - 1], Amount = 1 };
+            s.Bags[ViewId.ShipEquip].Clear();
+            s.RefreshLoad();
             return 0;
         });
+        int room = OnServer(_ => s.ShipLoadMax - s.ShipLoad);
+        string heavy = OnServer(context => context.Data.Items.Goods.Keys.First(k => s.TradeGoods(k) && ItemCatalog.Weight(k) >= 1f));
+        OnServer(_ =>
+        {
+            // within 2 cannons of the limit (a load just past it is fine too: the guns only must not fit)
+            s.Cargo[1] = new ItemStack { Name = heavy, Amount = (int)Math.Ceiling((room - 2 * ItemCatalog.Weight(Cannon) + 1) / ItemCatalog.Weight(heavy)) };
+            s.RefreshLoad();
+            return 0;
+        });
+        Assert.True(OnServer(_ => s.ShipLoad + 2 * ItemCatalog.Weight(Cannon) > s.ShipLoadMax), OnServer(_ => $"the hold still has room for the cannons: load {s.ShipLoad}/{s.ShipLoadMax}, cannon {ItemCatalog.Weight(Cannon)}, {heavy} {ItemCatalog.Weight(heavy)}, room {room}"));
         Forget(captain);
         Assert.True(OnServer(_ => s.UnfitShipArm(SeaPackets.RightCannonSlot)));
-        Assert.True(await HearAsync(captain, "There is no room for 2 x"), "no refusal with bag and ship page full");
+        Assert.True(await HearAsync(captain, "Unload some cargo first"), "no refusal with the hold full");
         Assert.Equal((2, 2), Guns(s));
         OnServer(_ =>
         {
             s.Items.Clear();
+            s.Cargo.Clear();
             s.Bags[ViewId.ShipEquip].Clear();
             s.RefreshLoad();
             return 0;
