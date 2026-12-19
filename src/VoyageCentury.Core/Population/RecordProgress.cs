@@ -224,12 +224,39 @@ public sealed class RecordProgress
         foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipArticle, ViewId.Cargo })
             record.Bags.TryAdd(view, []);
         if (record.Items.Values.Any(s => s.Name == ClientSession.ProvisionItem)) ClientSession.StowProvisions(record);
+        // trade goods ride in the ship's hold, not the bag (a player's goods go to the hold, ClientSession.ShipHold): goods
+        // a bot got before 2026-12-19 (quest rewards, deliveries) move there so they stop weighing on the walker
+        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => IsGoods(pair.Value.Name)).ToList())
+        {
+            record.Items.Remove(slot);
+            AddTo(record.Bags[ViewId.Cargo], stack.Name, stack.Amount, stack.Photo);
+        }
+    }
+
+    /// <summary>A trade good (item type 14): carried in the ship's hold.</summary>
+    public static bool IsGoods(string item) => ItemCatalog.Number(item, "ItemType") == Protocol.Packets.SeaPackets.ItemTypeGoods;
+
+    /// <summary>Weight of the goods in the hold (the hold's own Loading Capacity rule, ClientSession.ShipHold).</summary>
+    public static float HoldWeight(CharacterRecord record)
+        => (record.Bags?.GetValueOrDefault(ViewId.Cargo)?.Values ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
+
+    private bool AddTo(Dictionary<int, ItemStack> slots, string item, int amount, int photo = 0)
+    {
+        if (slots.Values.FirstOrDefault(s => s.Name == item && !Economy.ItemQuality.Distinct(s)) is { } stack)
+        {
+            stack.Amount += amount;
+            return true;
+        }
+        int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !slots.ContainsKey(slot));
+        if (free == 0) return false;
+        slots[free] = new ItemStack { Name = item, Photo = photo != 0 ? photo : _data.PhotoOf(item), Amount = amount };
+        return true;
     }
 
     private Dictionary<int, ItemStack> ItemSlots(CharacterRecord record, string item)
     {
         EnsureBags(record);
-        return item == ClientSession.ProvisionItem ? record.Bags![ViewId.ShipArticle] : record.Items!;
+        return item == ClientSession.ProvisionItem ? record.Bags![ViewId.ShipArticle] : IsGoods(item) ? record.Bags![ViewId.Cargo] : record.Items!;
     }
 
     public int Count(CharacterRecord record, string item)
@@ -237,6 +264,8 @@ public sealed class RecordProgress
         int count = record.Items?.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount) ?? 0;
         if (item == ClientSession.ProvisionItem && record.Bags?.GetValueOrDefault(ViewId.ShipArticle) is { } supply)
             count += supply.Values.Where(s => s.Name == item).Sum(s => s.Amount);
+        if (IsGoods(item) && record.Bags?.GetValueOrDefault(ViewId.Cargo) is { } hold)
+            count += hold.Values.Where(s => s.Name == item).Sum(s => s.Amount);
         return count;
     }
 
