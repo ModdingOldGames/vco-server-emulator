@@ -70,7 +70,13 @@ public sealed partial class ClientSession
         return int.Parse($"{state}{GuideKind(group):00}00{group}", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>On entering the world: a 0.70 character without any profession-line task is offered its first one.</summary>
+    /// <summary>
+    /// On entering the world: a 0.70 character without any profession-line task gets its first one (740 "The Birth of New
+    /// Hero": "You need to choose your profession first", Ctrl+S; NewTask.idres [1-740]). The original server offered it
+    /// in the Quest Guide (ShowNewTask 1), which the 0.70 client opened at once on the first login. OpenVCO keeps the guide
+    /// closed (owner choice, client 8a64881) and starts the task instead, so it shows and is tracked in the Voyage Log from the
+    /// first login; the guide lists it as an accepted row [server choice].
+    /// </summary>
     public void OfferGuideTask()
     {
         if (!IsV070) return;
@@ -78,9 +84,17 @@ public sealed partial class ClientSession
         if (line.Count == 0 || line.Any(id => QuestActive(id) || QuestCompleted(id))) return;
         QuestDefinition? first = line.Select(QuestBook.Find).FirstOrDefault(quest => quest != null && QuestAvailable(quest));
         if (first == null) return;
-        _guideOffer = first.Id;
-        SendScript($"ShowNewTask 1 {first.Id} {GuideProfessionGroup}", "(quest guide offer)");
-        SendScript("NewTaskFlash 1", "(quest guide flash)");
+        if (IsBot)
+        {
+            // playerbots keep the plain offer: their quest behaviour would chase an accepted 740 to Verne without a profession
+            _guideOffer = first.Id;
+            SendScript($"ShowNewTask 1 {first.Id} {GuideProfessionGroup}", "(quest guide offer)");
+            return;
+        }
+        _guideOffer = 0;
+        StartQuest(first);
+        if (first.Id == ProfessionQuestId && Character.WorkRoute == 0)
+            SystemMessage("[Prompt] You need to choose your profession first: press Ctrl+S to open the profession interface.", SystemMessageKind.Prompt);
     }
 
     /// <summary>

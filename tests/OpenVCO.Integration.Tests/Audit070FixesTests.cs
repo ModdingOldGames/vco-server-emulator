@@ -225,15 +225,13 @@ public sealed class Audit070FixesTests
     // ---------------------------------------------------------------- 73.8 Quest Guide
 
     [Client070InstallFact]
-    public async Task A_new_character_is_offered_the_profession_line_and_the_guide_lists_it()
+    public async Task A_new_character_starts_the_profession_line_and_the_guide_lists_it()
     {
         using GameClient client = await JoinAsync("fixguide" + Random.Shared.Next(1000, 9999));
-        Assert.True(await GetAsync(client, "ShowNewTask 1 740 1"), "no guide offer");
-        Assert.True(Events(client).Contains("s:NewTaskFlash 1"), "no flash");
-        Assert.Equal(740, OnServer(client, s => s.GuideOffer));
-        client.Command("NewTaskOk 1 1");
+        // No guide popup (owner choice): "The Birth of New Hero" is started on the first login, so the Voyage Log tracks it.
         Assert.True(await client.PumpUntilAsync(() => client.World.Table("Task_Accepted")?.Rows.Any(r => Convert.ToInt32(r[0]) == 740) == true, Wait),
-            "NewTaskOk did not accept 740");
+            "740 not started on the first login");
+        Assert.False(Events(client).Any(e => e.Contains("ShowNewTask", StringComparison.Ordinal)), "the guide was opened");
         object[] row = client.World.Table("Task_Accepted")!.Rows.First(r => Convert.ToInt32(r[0]) == 740);
         string code = Convert.ToString(row[1], System.Globalization.CultureInfo.InvariantCulture)!;
         // D KK 00 G: open (1) or done (2), Main tab (11), group 1.
@@ -252,6 +250,8 @@ public sealed class Audit070FixesTests
         Assert.StartsWith("1", AcceptedCode(client));
         client.Command("SelectWork 1");
         Assert.True(await client.PumpUntilAsync(() => AcceptedCode(client).StartsWith('2'), Wait), "740 not done after SelectWork");
+        // The first choice points to the Profession Mentor (the [Information] notice), as 740's text asks.
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "Report to Verne"), Wait), "no pointer to the Profession Mentor");
     }
 
     private static string AcceptedCode(GameClient client) => Convert.ToString(

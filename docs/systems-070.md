@@ -421,9 +421,9 @@ else 12. Task_Completed rows mark guide rows done.
 
 | sent / received | meaning |
 |---|---|
-| `ShowNewTask 1 <task> <group>` | opens the guide on one offered task (header UITEXT229); sent on entering the world to a 0.70 character that has no task of group 1 yet: 740 "The Birth of New Hero" |
+| `ShowNewTask 1 <task> <group>` | opens the guide on one offered task (header UITEXT229). Since rc10 sent only to playerbots: a 0.70 player character that has no task of group 1 yet gets 740 "The Birth of New Hero" started on entering the world, so the Voyage Log tracks it from the first login without the guide popping up (owner choice); the first profession choice (SelectWork) then sends an [Information] notice pointing to Verne (Profession Mentor) |
 | `ShowNewTask 0` | opens the guide's list (UITEXT230); not sent |
-| `NewTaskFlash <n>` | flashes the scroll button (n > 0); sent with the offer |
+| `NewTaskFlash <n>` | flashes the scroll button (n > 0); not sent since rc10 |
 | `NewTaskOk 1 <group>` (client) | OK on the offer: the server starts the offered task (a task id is accepted too) |
 | `NewTaskOk 0 <group>` (client) | OK on a list row: the server tracks the group's open task in the logbook (SeeRw_ListNum = -id) |
 

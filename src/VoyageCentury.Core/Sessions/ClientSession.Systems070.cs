@@ -47,13 +47,35 @@ public sealed partial class ClientSession
     public string SelectWork(int route)
     {
         if (route < 1 || route >= WorkRoutes.Length) return "There is no such development route.";
+        bool first = Character.WorkRoute == 0;
         Character.WorkRoute = route;
         Save();
         RefreshStats();
         // the guide marks "The Birth of New Hero" done once a route is chosen
         if (Character.Quests.Any(q => q.Id == ProfessionQuestId)) SendQuestState();
         OpenWorkWindow();
+        // after the route window, so the notice shows above it
+        if (first) PointToProfessionMentor();
         return $"You follow the {WorkRoutes[route]} route. Spend your sea, land and crafting points on its special skills ({WorkStuntCatalog.Stunts.Count} known).";
+    }
+
+    /// <summary>
+    /// After the first profession choice: "The Birth of New Hero" (740) asks the player to report to the Profession Mentor
+    /// (NewTask.idres [1-740-N]). A character that chose before taking the task gets it now; the [Information] notice and the
+    /// Voyage Log tracker (objective ready, walk link to the mentor) point the way [server choice: the 0.70 client has no
+    /// redirect window of its own].
+    /// </summary>
+    private void PointToProfessionMentor()
+    {
+        if (!IsV070 || QuestCompleted(ProfessionQuestId) || QuestBook.Find(ProfessionQuestId) is not { } quest) return;
+        if (!QuestActive(ProfessionQuestId))
+        {
+            if (!QuestAvailable(quest)) return;
+            StartQuest(quest);
+        }
+        string mentor = Context.Data.Npcs.TryGetValue(quest.ReturnTo, out NpcDefinition? npc) ? npc.Name : "the Profession Mentor";
+        SystemMessage($"[Information] Profession chosen. Report to {mentor} to finish {QuestTitle(quest)}.", SystemMessageKind.Information);
+        Send(UiPackets.Custom("NewTaskFlash"), "(task ready)");
     }
 
     public int WorkStuntLevel(string key) => Character.UniqueSkills.FirstOrDefault(e => e.Key.Equals(key, StringComparison.OrdinalIgnoreCase))?.Level ?? 0;
