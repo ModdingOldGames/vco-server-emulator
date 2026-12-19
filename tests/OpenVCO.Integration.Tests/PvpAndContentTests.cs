@@ -103,15 +103,23 @@ public sealed class PvpAndContentTests
         killer.Interact(target.Id);
         Assert.True(await HearAsync(killer, "PK is forbidden"), "attack in a port was not refused");
 
-        // The suburb is open: fight to the death.
+        // The suburb is open: fight to the death, out of sight of the guards at the gate (CityGuards).
         await GoAsync(killer, 1024999);
         await GoAsync(victim, 1024999);
+        (float fx, float fz) = OnServer(context => context.Data.Monsters.Values.Where(m => m.Scene == 1024999 && !m.Guard && !m.Aggressive)
+            .OrderBy(m => m.Id).Select(m => (m.X, m.Z))
+            .FirstOrDefault(p => context.Data.Monsters.Values.Where(m => m.Guard && m.Scene == 1024999)
+                .All(g => MathF.Sqrt((g.X - p.X) * (g.X - p.X) + (g.Z - p.Z) * (g.Z - p.Z)) > context.Data.Rules.Pvp.GuardSight + 10f)));
+        await TeleportAsync(killer, fx + 1f, fz);
+        await TeleportAsync(victim, fx + 2f, fz);
         DateTime deadline = GameClock.UtcNow.AddSeconds(90);
         while (GameClock.UtcNow < deadline && !Heard(victim, "You were killed by"))
         {
             Entity? prey = killer.World.Players.FirstOrDefault(p => p.Name == "Itpvictim");
             if (prey == null) { await Pump(killer, 300); continue; }
-            await TeleportAsync(killer, prey.X + 1f, prey.Z);
+            // the prey's position as the killer saw it can still be the gate it arrived at (the /tp is not echoed at once):
+            // closing in there would turn the killer pink in front of the guards
+            await TeleportAsync(killer, fx + 1f, fz);
             for (int i = 0; i < 6; i++)
             {
                 killer.Interact(prey.Id);
@@ -120,6 +128,7 @@ public sealed class PvpAndContentTests
             }
         }
         await Pump(victim, 300);
+        lock (_messages[killer]) _output.WriteLine($"fight at {fx:F0},{fz:F0}; killer in {killer.World.SceneId}: " + string.Join(" | ", _messages[killer].TakeLast(12)));
         Assert.True(Heard(victim, "You were killed by Itpkiller"), "the victim did not die");
         Assert.True(Heard(victim, "attacks you"), "the victim was not told who attacked");
         // a pardon (/release) stands a knocked-out captain up instead of leaving him in the corpse pose (Soldier96 2026-12-18)

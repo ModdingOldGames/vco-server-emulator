@@ -13,8 +13,9 @@ namespace OpenVCO.Bots.Behaviours
     {
         public const float Reach = 1.8f;
 
-        /// <summary>Reach of a gun (the server lets a shot land from 12; a gunner keeps some way off, as players do).</summary>
-        public const float ShotReach = 9f;
+        /// <summary>Reach of a gun (the server lets a shot land from 12 and walks a player gunner to 10.5 of it: the bot keeps the
+        /// same distance, a little inside the reach).</summary>
+        public const float ShotReach = 10.5f;
 
         /// <summary>The bot's own reach: shooting distance with a gun in hand (ActionSet 5 pistol, 6 long gun), else melee.</summary>
         public static float ReachOf(BotContext c) => c.See.Self.Int("ActionSet") is 5 or 6 ? ShotReach : Reach;
@@ -28,7 +29,11 @@ namespace OpenVCO.Bots.Behaviours
         public static int MaxMonsterLevel(BotContext c) => Math.Max(0, c.See.TotalLevel / 6);
 
         public static bool Fightable(BotContext c, Entity monster)
-            => monster.Visible && monster.Int("Level") <= MaxMonsterLevel(c) && monster.Int("HP", 1) > 0;
+            => monster.Visible && monster.Int("Level") <= MaxMonsterLevel(c) && monster.Int("HP", 1) > 0 && !IsCityGuard(monster);
+
+        /// <summary>The city guards at the suburb gates (server CityGuards, ids 890000 up): never prey, attacking one turns the
+        /// name pink and they arrest.</summary>
+        public static bool IsCityGuard(Entity monster) => monster.Id is >= 890_000 and < 900_000;
 
         /// <summary>Walk into reach and swing (the server paces swings by weapon; extra clicks are ignored); in reach the
         /// shared rotation adds special skills and potions (BotCombatSkills).</summary>

@@ -44,6 +44,42 @@ public sealed class PvpRules
     /// <summary>Cities whose guards do not arrest pirates (pirates have their own city) [FAQ]; 1521 = Tortue.</summary>
     public int[] PirateHavenGroups { get; set; } = [1521];
 
+    /// <summary>
+    /// City guards at the suburb gates (CityGuards, GUARD-01): on/off, look and numbers [estimate: no 0.70 scene places a guard;
+    /// strong enough that a notorious captain of the middle game cannot fight his way past them]. The models are 0.70
+    /// NPC soldiers by region (GuardModelByGroup), each with a musket in hand as the namelist's "Special Fire Gun for Guards"
+    /// suggests and the Dakar Dungeon Guards carry one in BBO [BBO].
+    /// </summary>
+    public bool CityGuards { get; set; } = true;
+    public int GuardModel { get; set; } = 3201047;
+    /// <summary>Guard look by the region of the city (scene group -> model): African ports 3205009, the Dakar Dungeon Guards
+    /// (BBO dialogue portrait, BBO-Wiki evidence 715ec847: a dark-skinned guard with a red head-cloth), the Asian ports 3205127
+    /// (BBO "Petro Fortress Executive Officer", Quanzhou); Europe and the Mediterranean keep GuardModel 3201047 (BBO "Spanish
+    /// Military Officer", Seville: bicorne and red coat). Which uniform a 0.70 city guard wore is not shown anywhere [estimate].</summary>
+    public Dictionary<int, int> GuardModelByGroup { get; set; } = new()
+    {
+        [1038] = 3205009, [1039] = 3205009, [1040] = 3205009, [1041] = 3205009, [1042] = 3205009, [1043] = 3205009,
+        [1048] = 3205127, [1049] = 3205127, [1050] = 3205127, [1051] = 3205127, [1052] = 3205127, [1053] = 3205127,
+        [1054] = 3205127, [1055] = 3205127, [1056] = 3205127, [1057] = 3205127, [1058] = 3205127, [1059] = 3205127, [1060] = 3205127,
+    };
+    /// <summary>The guard's gun in the right hand (the 0.70 Musket mesh, IDName00003562 WearModel) and the long-gun stance and
+    /// clips (ActionSet 6, as a player with a long gun) [BBO: the Dungeon Guards hold a musket].</summary>
+    public int GuardWeapon { get; set; } = 4000191;
+    public int GuardActionSet { get; set; } = 6;
+    /// <summary>How far a guard shoots (m) [estimate: inside the 12 m gun reach of the players].</summary>
+    public float GuardShotReach { get; set; } = 10f;
+    public int GuardLevel { get; set; } = 80;
+    public int GuardHp { get; set; } = 40000;
+    public int GuardAttack { get; set; } = 320;
+    public int GuardDefence { get; set; } = 120;
+    public int GuardHit { get; set; } = 400;
+    public int GuardDodge { get; set; } = 60;
+    public int GuardRespawnSeconds { get; set; } = 300;
+    /// <summary>How far from the gate the second pair stands, along the road into the suburb (m) [estimate].</summary>
+    public float GuardPatrolDistance { get; set; } = 18f;
+    /// <summary>How far a guard sees a notorious captain or an enemy of its nation (m) [estimate].</summary>
+    public float GuardSight { get; set; } = 16f;
+
     /// <summary>A player killed outside a duel drops one unequipped bag article to the killer [FAQ: items drop on death].</summary>
     public bool DropArticleOnDeath { get; set; } = true;
 

@@ -399,8 +399,8 @@ namespace OpenVCO.Bots.Autopilot
                 if (plant != null)
                 {
                     if (!Gear.WearTool(c, field.Tools)) { Status = "Farming: taking the hoe in hand"; return BehaviourResult.Running; }
-                    c.Client.Interact(plant.Id);   // the server picks it again and again until something else is done
-                    _wildAt = c.Time + 20;
+                    c.Client.Interact(plant.Id);   // one pick and the plant is gone (server WildPlants): the next one soon after
+                    _wildAt = c.Time + 6;
                 }
             }
             if (own.Count == 0 && seeds == 0 && !_s.PickWildPlants) return End(c, $"Out of {SeedName(c)}");

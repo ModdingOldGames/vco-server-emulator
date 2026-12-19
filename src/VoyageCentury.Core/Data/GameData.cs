@@ -159,6 +159,11 @@ public sealed class MonsterDefinition
     public string Boss { get; set; } = "";
     /// <summary>Dormant add of the boss of this key: away until summoned (a wave or the second phase), never respawns.</summary>
     public string SummonedBy { get; set; } = "";
+    /// <summary>A city guard (CityGuards): sets on notorious captains and enemies of its nation in sight, arrests instead of
+    /// killing, gives no experience, silver or spoils, and attacking it turns the name pink.</summary>
+    public bool Guard { get; set; }
+    /// <summary>How far it strikes from (m); 0 = melee (CombatRuleSet.MeleeReach). A guard's long gun shoots from afar.</summary>
+    public float Reach { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -345,6 +350,14 @@ public sealed class GameData
         if (listedHidden > 0) Log.Info("Content", $"{listedHidden} NPC(s) of {NpcPresence.HiddenListFile} kept out of the world");
         WorkStuntCatalog.Load(settings, buffs);
         GameRules rules = GameRules.Load(settings);
+        int guards = CityGuards.Install(settings, SceneLinks.Load(settings), monsters, rules.Pvp);
+        if (guards > 0)
+        {
+            // the guards stand on the same open ground as any spawn (rocks, trunks, room for the body: SnapToOpenGround)
+            var posts = monsters.Values.Where(m => m.Guard).ToDictionary(m => m.Id);
+            ContentFixes.SnapToOpenGround(settings, posts, sceneFiles.IsSea, fixes);
+            Log.Info("Content", $"{guards} city guards at the suburb gates (CityGuards)");
+        }
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
         foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
         Dictionary<int, NobleCourt> courts = AddNobleCourts(npcs, rules.Nobility);

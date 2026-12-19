@@ -444,6 +444,12 @@ public sealed partial class SeaWorld
             ["RatioHP"] = ship.RatioHull,
             ["RatioSailHP"] = ship.RatioSail,
             ["RatioSailorHP"] = ship.RatioSailors,
+                ["S/HP"] = Math.Max(0, ship.Hull),
+                ["S/MaxHP"] = ship.Definition.Hull,
+                ["S/SailHP"] = Math.Max(0, ship.Sail),
+                ["S/MaxSailHP"] = ship.Definition.Sail,
+                ["NumSailor"] = Math.Max(0, ship.Sailors),
+                ["NumSailorMax"] = ship.Definition.Sailors,
         }));
         foreach (ClientSession session in Sailors(ship.Definition)) session.Send(state, $"({ship.Definition.Name} state)");
     }

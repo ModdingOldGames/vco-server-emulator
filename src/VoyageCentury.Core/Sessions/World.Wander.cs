@@ -23,6 +23,8 @@ public sealed partial class World
     {
         CombatRuleSet rules = _context.Data.Rules.Combat;
         if (rules.MonsterWanderRadius <= 0 || definition.Boss.Length > 0 || definition.SummonedBy.Length > 0) return false;
+        // the gate guards hold their posts; the soldiers of the road patrol walk about theirs (CityGuards)
+        if (definition.Guard && definition.Name == "Guard") return false;
         foreach (string still in rules.StationaryMonsters)
             if (definition.Name.Contains(still, StringComparison.OrdinalIgnoreCase)) return false;
         return true;

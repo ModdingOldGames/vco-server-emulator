@@ -161,21 +161,36 @@ public sealed partial class ClientSession
     public void SendGatherSpots()
     {
         if (AtSea) return;
+        WildPlants wild = WildPlants.Of(Context);
         foreach (GatherSpot spot in GatherSpots.Where(spot => spot.Node.Scene == Scene))
         {
-            string note = $"(gathering object {spot.Node.Name})";
-            Send(ScenePackets.CreateObject(spot.Id, ObjectKind.Npc, spot.Model), note);
-            Send(ScenePackets.ObjectProperties(spot.Id, new PropertyBag
-            {
-                ["Name"] = Context.Data.NameOf(spot.Node.Name),
-                ["Model"] = spot.Model,
-                ["SelectState"] = spot.SelectState,
-                ["ActionSet"] = 0,
-                ["CollideRadius"] = 1.0f,
-            }), note);
-            Send(ScenePackets.PlaceObject(spot.Id, spot.X, spot.Y, spot.Z), note);
-            Send(ScenePackets.ShowObject(spot.Id), note);
+            if (WildPlants.IsWildPlant(spot) && wild.Gone(spot.Id)) continue;
+            SendGatherSpot(wild.Current(spot));
         }
+    }
+
+    /// <summary>
+    /// One gathering object to this player. A wild plant carries its plant's name (Linen, Catnip, Jute ...: the crop it is of,
+    /// Crops070.WildIn), not the district's ("Agricultural District"), so its name tab tells what grows there; ore heaps and
+    /// trees keep the district's name ("Ore stack" in the Planting video reference) [server].
+    /// </summary>
+    public void SendGatherSpot(GatherSpot spot)
+    {
+        if (AtSea || spot.Node.Scene != Scene) return;
+        string note = $"(gathering object {spot.Node.Name})";
+        string name = WildPlants.IsWildPlant(spot) && OpenVCO.Bots.Knowledge.Crops070.WildIn(spot.Node.Scene).FirstOrDefault(kind => kind.Model == spot.Model) is { } plant
+            ? Context.Data.NameOf(plant.Crop) : Context.Data.NameOf(spot.Node.Name);
+        Send(ScenePackets.CreateObject(spot.Id, ObjectKind.Npc, spot.Model), note);
+        Send(ScenePackets.ObjectProperties(spot.Id, new PropertyBag
+        {
+            ["Name"] = name,
+            ["Model"] = spot.Model,
+            ["SelectState"] = spot.SelectState,
+            ["ActionSet"] = 0,
+            ["CollideRadius"] = 1.0f,
+        }), note);
+        Send(ScenePackets.PlaceObject(spot.Id, spot.X, spot.Y, spot.Z), note);
+        Send(ScenePackets.ShowObject(spot.Id), note);
     }
 
     public bool OnGatherSpotClicked(int objectId)
@@ -184,6 +199,12 @@ public sealed partial class ClientSession
         if (objectId < FirstGatherSpotId || objectId >= FirstGatherSpotId + GatherSpots.Count) return false;
         GatherSpot spot = GatherSpots[objectId - FirstGatherSpotId];
         if (spot.Node.Scene != Scene || AtSea) return false;
+        // a wild plant somebody has just picked: gone (a click that crossed the removal)
+        if (WildPlants.IsWildPlant(spot))
+        {
+            if (WildPlants.Of(Context).Gone(spot.Id)) return true;
+            spot = WildPlants.Of(Context).Current(spot);
+        }
         StopAutoAttack();
         // Never a silent click: without the skill or the tool in the weapon hand the answer comes at once, and the player
         // does not walk off to stand at the tree ("Tools are necessary Equipment for collection. (You can start collecting
@@ -218,7 +239,8 @@ public sealed partial class ClientSession
     {
         GatherSpot? spot = _autoGather;
         if (spot == null) return;
-        if (!InWorld || AtSea || Mover == null || Hp <= 0 || spot.Node.Scene != Scene)
+        if (!InWorld || AtSea || Mover == null || Hp <= 0 || spot.Node.Scene != Scene
+            || (WildPlants.IsWildPlant(spot) && WildPlants.Of(Context).Gone(spot.Id)))
         {
             StopAutoGather();
             return;

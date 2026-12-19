@@ -20,6 +20,7 @@ public sealed class MoveHandler : IMessageHandler
         {
             session.StopAutoAttack();
             session.StopAutoGather();
+            session.StopLootWalk();
             session.OnSeaSteered();
             if (session.Resting) session.StopResting();
             session.MoveTo(x, z);
@@ -182,6 +183,7 @@ public sealed class TextCommandHandler : IMessageHandler
             if (points.Count == 0 || session.StallOpen) return;
             session.StopAutoAttack();
             session.StopAutoGather();
+            session.StopLootWalk();
             session.OnSeaSteered();
             if (session.Resting) session.StopResting();
             session.FollowPath(points);

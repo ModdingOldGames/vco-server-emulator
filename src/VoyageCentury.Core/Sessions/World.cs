@@ -424,11 +424,12 @@ public sealed partial class World
     {
         foreach (ClientSession session in _sessions.ToList())
         {
-            if (session.AutoAttackTarget == 0 && !session.Gathering && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
+            if (session.AutoAttackTarget == 0 && !session.Gathering && !session.LootPending && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
             try
             {
                 session.TickAutoAttack();
                 session.TickAutoGather();
+                session.TickLootWalk();
                 session.TickSeaAutoFire();
                 session.TickAutoBatteries();
                 session.TickOceanPursuit();
@@ -527,11 +528,23 @@ public sealed partial class World
             int copy = scene.Key.Copy;
             foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene))
             {
-                if (!definition.Aggressive && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
+                if (!definition.Aggressive && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;
                 if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > rules.MonsterReach || !Reaches(definition, state, held))) state.Target = null;
-                if (state.Target == null && definition.Aggressive && !state.Fled)
+                // a city guard sets on a notorious captain or an enemy of its nation in sight (CityGuards)
+                if (state.Target == null && definition.Guard)
+                {
+                    float sight = _context.Data.Rules.Pvp.GuardSight;
+                    state.Target = players.Where(player => player.WantedByGuards(definition) && Apart(state, player) <= sight && Reaches(definition, state, player))
+                        .MinBy(player => Apart(state, player));
+                    if (state.Target != null)
+                    {
+                        state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
+                        state.Target.GuardsSetOn(definition);
+                    }
+                }
+                else if (state.Target == null && definition.Aggressive && !state.Fled)
                 {
                     List<ClientSession> near = players.Where(player => Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).ToList();
                     state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player) * player.ThreatDistance);
@@ -600,7 +613,7 @@ public sealed partial class World
         if (player.Mover == null || state.Dead || GameClock.TickCount64 < state.WalkingUntil) return false;
         var (x, z) = TargetPosition(state, player);
         float dx = x - state.X, dz = z - state.Z;
-        float reach = _context.Data.Rules.Combat.MeleeReach;
+        float reach = definition.Reach > 0 ? definition.Reach : _context.Data.Rules.Combat.MeleeReach;
         if (dx * dx + dz * dz > reach * reach) return false;
         var grid = GroundOf(definition.Scene)?.Grid;
         return grid == null || !grid.IsWalkable(state.X, state.Z) || !grid.IsWalkable(x, z)
@@ -612,7 +625,7 @@ public sealed partial class World
     private void StepTowards(MonsterDefinition definition, MonsterState state, float x, float z, int copy, bool returning)
     {
         var rules = _context.Data.Rules.Combat;
-        float gap = returning ? 0f : rules.MeleeReach * 0.6f;
+        float gap = returning ? 0f : (definition.Reach > 0 ? definition.Reach * 0.8f : rules.MeleeReach * 0.6f);
         var grid = GroundOf(definition.Scene)?.Grid;
         if (grid != null && grid.IsWalkable(state.X, state.Z) && grid.IsWalkable(x, z) && !grid.LineOfSight(state.X, state.Z, x, z))
         {

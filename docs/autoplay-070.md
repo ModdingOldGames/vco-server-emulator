@@ -27,6 +27,8 @@ and could be wrong in detail.
 - Every **1.2 s** (0x4B0 ms), while the character has HP: Active Attack, then one Recovery row, then the pet rows. [RE,
   confirmed]
 - Pick Up is not on the tick: it runs when the server fills the spoils window (item view 25) of a kill. [RE, confirmed]
+  A kill further away than ClientSession.LootReach (3.5 m, a shot from afar) fills it only once the killer has walked to
+  the corpse (rc8 tester; [server]).
 - There are no stop conditions, no return to town, no avoiding players and nothing at sea except the Recovery rows for
   hull and sailors. Auto sail (`AutoDrive 1/0`, fun.ini fun4/fun5) and auto path (dlgAutoPath) are separate features.
 

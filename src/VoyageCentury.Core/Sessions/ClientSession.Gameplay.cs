@@ -153,6 +153,15 @@ public sealed partial class ClientSession
             return;
         }
         AnnounceGain(yield.Item, 1);
+        // a wild plant gives "seeds and crops" and is gone once picked (17173 guide 14; WildPlants)
+        if (spot != null && WildPlants.IsWildPlant(spot))
+        {
+            if (OpenVCO.Bots.Knowledge.Crops070.BySeed(yield.Item) is { } plant && CombatRules.Chance(WildPlants.CropChancePercent)
+                && ReceiveIntoBag(plant.Crop, Context.Data.PhotoOf(plant.Crop), 1, "(gathered)"))
+                AnnounceGain(plant.Crop, 1);
+            StopAutoGather();
+            WildPlants.Of(Context).Picked(spot);
+        }
         if (AtSea && node.Skill == "SKILL_HALIEUTICS") NetShell();
         if (node.Skill != PlantingSkill) RecordFieldwork(node.Scene, node.Skill);
         OnEventGathered();

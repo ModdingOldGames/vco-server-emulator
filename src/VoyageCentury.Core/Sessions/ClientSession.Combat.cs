@@ -330,6 +330,11 @@ public sealed partial class ClientSession
             return;
         }
 
+        if (monster.Guard)
+        {
+            ArrestedByGuard(monster, state);
+            return;
+        }
         state.Target = null;
         KnockedOutBy(monster);
     }
@@ -429,6 +434,11 @@ public sealed partial class ClientSession
         bool claimed = Context.World.ClaimedByOther(state, this);
         if (claimed) WarnClaimed(monster, state);
         else Context.World.Claim(state, this);
+        if (monster.Guard)
+        {
+            experience = false;
+            OffendGuards(monster);
+        }
         if (experience && !claimed) GainFightExperience(HitExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
         state.Hp -= dealt;
         List<ClientSession> everyone = [this, .. Others()];
@@ -454,11 +464,12 @@ public sealed partial class ClientSession
         if (credited != this) SystemMessage($"The {monster.Name} falls, but {credited.Name} claimed it first.");
         var party = credited.PartyRecipients();
         var recipient = credited.RewardRecipient(party);
-        credited.CreditKill(monster, experience || claimed, recipient, party);
+        credited.CreditKill(monster, (experience || claimed) && !monster.Guard, recipient, party);
         // The corpse stays a while (World.ScheduleRespawn: research gaps3_respawn corpse fade), then the spot returns.
         Context.World.ScheduleRespawn(monster, Copy);
         if (monster.Boss.Length > 0) Context.World.BossDied(monster, Copy, this);
-        recipient.LootCorpse(monster, Copy);
+        // the killer himself walks to a corpse out of reach first; a teammate's share shows at once (ClientSession.Spoils)
+        recipient.LootCorpse(monster, Copy, walk: recipient == this);
         if (recipient != credited) recipient.Save();
         foreach (var mate in party)
         {

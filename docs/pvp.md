@@ -51,6 +51,33 @@ Sources:
   there (only the guards do), its Iron Door only leads out.
 * Pirates are not arrested in their haven (`PirateHavenGroups`: Tortue) **[2007]** "pirates have their own cities".
 
+### City guards at the suburb gates
+
+(`Data/CityGuards.cs`, `Sessions/ClientSession.Guards.cs`; backlog GUARD-01, rc8 tester "no Guard NPCs with high health
+at the Gates and patrolling".)
+
+* Where: each walk-in gate from a city (or, as at Athens, its dock) into its suburb gets two **Guards** beside the arrival
+  and two **Soldiers** `GuardPatrolDistance` (18 m) further along the road, moved to the nearest open walk-grid cell;
+  none in the safe groups or the pirates' haven (gates whose link is named "... Suburb": 100 guards in all). The Guards
+  hold their posts; the Soldiers walk about theirs (World.Wander). Monster ids 890000 up.
+* Who they set on: a captain with notoriety > 0 (Pink or Red; a pirate is left alone at Tortue) or with negative amity
+  with the city's nation, within `GuardSight` (16 m) and in line of sight. "Halt, in the name of the law!"
+* They fight with the musket: the Musket (4000191) in the right hand, long-gun action set 6 (the NPC rigs' wait6 stance and
+  attack6 shots), shooting from `GuardShotReach` (10 m, the players' gun reach less a little) instead of walking up.
+* A guard's shot that would knock the captain out arrests him instead: he is left at a quarter of his HP, and 1.5 s later
+  led off to prison (`Arrest`, the prison term above; for an enemy of the nation the amity goes back to 0 as on entry).
+  Honest captains are never attacked.
+* Attacking a guard turns the attacker's name pink (as attacking a city fleet at sea does, Suspend.ini Other_000010503),
+  and a guard pays no experience, silver or spoils. Playerbots never pick a guard as prey (Fighting.IsCityGuard).
+* Evidence: 2007 FAQ "notorious … attacked by NPC and put into prison" **[2007]**; the 0.70 namelist ranks Guard, Soldier,
+  Imperial Guard, Intern/Picked Guarder and "Special Fire Gun for Guards" **[high: names]**. No 0.70 scene places a
+  guard, so the posts, level 80, 40,000 HP, attack 320, sight and respawn are **[estimate]** (`PvpRules.Guard*`,
+  `CityGuards` switch). The look follows the BBO-Wiki city photos by region **[BBO]**: Europe and the Americas the red-coat
+  bicorne soldier 3201047, Africa (groups 1038-1043) 3205009 (the BBO Dakar Dungeon Guards' dialogue portrait), Asia
+  (1048-1060) the tricorne officer 3205127 (`GuardModelByGroup`); all carry
+  the musket, as the owner asked ("guards should hold a rifle"). The namelist's "Japanese Guard Falchion" hints at sword
+  guards in Japan, but the Japanese ports have no suburb gate, so none stand there.
+
 ### Duels
 
 `Duel <name>` (or whispering "duel" to a bot) sends a `ShowQBox` whose yes/no commands are `DuelAnswer 1` / `DuelAnswer 0`.

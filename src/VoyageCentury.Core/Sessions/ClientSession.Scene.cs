@@ -647,7 +647,8 @@ public sealed partial class ClientSession
     public void SendMonster(MonsterDefinition monster, string note)
     {
         Send(ScenePackets.CreateObject(monster.Id, ObjectKind.Npc, monster.Model), note);
-        var arms = MonsterArms.Of(monster.Name);
+        // a city guard carries the long gun of its rules (CityGuards: the Dungeon Guards' musket), others by name
+        var arms = monster.Guard ? (Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Name);
         var properties = new PropertyBag
         {
             ["Name"] = monster.Name,

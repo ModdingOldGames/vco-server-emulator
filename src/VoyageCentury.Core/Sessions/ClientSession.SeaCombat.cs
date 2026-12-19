@@ -147,6 +147,12 @@ public sealed partial class ClientSession
             ["RatioShipHP"] = ship.RatioHull,
             ["RatioSailHP"] = ship.RatioSail,
             ["RatioSailorHP"] = ship.RatioSailors,
+                ["S/HP"] = Math.Max(0, ship.Hull),
+                ["S/MaxHP"] = ship.Definition.Hull,
+                ["S/SailHP"] = Math.Max(0, ship.Sail),
+                ["S/MaxSailHP"] = ship.Definition.Sail,
+                ["NumSailor"] = Math.Max(0, ship.Sailors),
+                ["NumSailorMax"] = ship.Definition.Sailors,
             ["RatioHP"] = ship.RatioHull,
             ["S/ModelCannonL"] = Sea.CannonOf(definition).Model,
             ["S/ModelCannonR"] = Sea.CannonOf(definition).Model,
@@ -568,6 +574,12 @@ public sealed partial class ClientSession
                 ["RatioHP"] = ship.RatioHull,
                 ["RatioSailHP"] = ship.RatioSail,
                 ["RatioSailorHP"] = ship.RatioSailors,
+                ["S/HP"] = Math.Max(0, ship.Hull),
+                ["S/MaxHP"] = ship.Definition.Hull,
+                ["S/SailHP"] = Math.Max(0, ship.Sail),
+                ["S/MaxSailHP"] = ship.Definition.Sail,
+                ["NumSailor"] = Math.Max(0, ship.Sailors),
+                ["NumSailorMax"] = ship.Definition.Sailors,
             }));
             foreach (ClientSession session in watchers) session.Send(state, $"({definition.Name} damage)");
             return;

@@ -118,12 +118,16 @@ public sealed class FarmingTests
     private IEnumerable<Entity> Mine(GameClient client, string owner)
         => client.World.Entities.Values.Where(e => FarmDirectory.IsCropId(e.Id) && FarmDirectory.Of(_fixture.Server!.Context).Find(e.Id)?.Owner == owner).ToList();
 
-    /// <summary>Click the nearest wild plant (gathering spot) until the bag holds this many seeds, then stop.</summary>
+    /// <summary>Click the nearest wild plant (gathering spot) until the bag holds this many seeds, then stop. A picked plant is
+    /// gone and grows again elsewhere later (WildPlants): each pick takes the nearest one still standing; when every plant is
+    /// picked the regrowth comes at once.</summary>
     private async Task GatherSeeds(GameClient client, string name, int seeds)
     {
-        Entity? plant = client.World.Entities.Values
-            .Where(e => e.Id >= ClientSession.FirstGatherSpotId && e.Id < FarmDirectory.FirstCropId)
+        var plants = Crops070.WildIn(1024999).Select(k => k.Model).ToHashSet();
+        Entity? Nearest() => client.World.Entities.Values
+            .Where(e => e.Id >= ClientSession.FirstGatherSpotId && e.Id < FarmDirectory.FirstCropId && plants.Contains(e.Model))
             .OrderBy(e => (e.X - client.World.Self.X) * (e.X - client.World.Self.X) + (e.Z - client.World.Self.Z) * (e.Z - client.World.Self.Z)).FirstOrDefault();
+        Entity? plant = Nearest();
         Assert.NotNull(plant);
         Assert.Contains(plant!.Model, Crops070.WildIn(1024999).Select(k => k.Model));
         client.Interact(plant.Id);
@@ -132,7 +136,13 @@ public sealed class FarmingTests
         {
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
             if (OnServer(name, s => s.Sp) < 10) client.Say("/heal");
-            if (!OnServer(name, s => s.Gathering)) client.Interact(plant.Id);
+            if (OnServer(name, s => s.Gathering)) continue;
+            if (Nearest() is not { } next)
+            {
+                lock (World.Sync) WildPlants.Of(_fixture.Server!.Context).RegrowAll();
+                continue;
+            }
+            client.Interact(next.Id);
         }
         client.Stop();
         OnServer(name, s => { s.StopAutoGather(); return 0; });

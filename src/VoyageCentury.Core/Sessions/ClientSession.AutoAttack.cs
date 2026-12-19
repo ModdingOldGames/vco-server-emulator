@@ -72,6 +72,9 @@ public sealed partial class ClientSession
     public void StartAutoAttack(MonsterDefinition monster)
     {
         if (AtSea || Hp <= 0 || Mover == null) return;
+        // a click on the corpse whose spoils wait walks over to it; a new fight shows any spoils kept back at once
+        if (Context.World.Monster(monster, Copy).Dead) { if (WalkToCorpse(monster)) return; }
+        else ReleaseHeldSpoils();
         bool changed = _autoAttack != monster;
         _autoAttackPlayer = null;
         _autoAttack = monster;
@@ -94,6 +97,7 @@ public sealed partial class ClientSession
     public void StartPlayerAutoAttack(ClientSession target)
     {
         if (AtSea || Hp <= 0 || Mover == null || target == this) return;
+        ReleaseHeldSpoils();
         bool changed = _autoAttackPlayer != target;
         _autoAttack = null;
         _autoAttackPlayer = target;
@@ -120,6 +124,14 @@ public sealed partial class ClientSession
 
     /// <summary>Reach of the current weapon: melee weapons need the target next to the player, guns reach further.</summary>
     public float AttackReach => Rule.Combat.AttackReach.TryGetValue(FightingSkill(), out float reach) ? reach + GunReachBonus : Rule.Combat.MeleeReach;
+
+    /// <summary>
+    /// Where the walk up to a monster stops: a melee fighter 70 % into his reach, a gunner 1.5 m inside it. The gunner used to
+    /// stop at 70 % too (8.4 of the 12 m), so every shot came from close by and the gun looked short-ranged (tester rc8
+    /// "Guns should have a bit more range"). The reach itself (Combat.AttackReach, 12 m) stays: 0.70 gives no base number,
+    /// only Longer Shot Range's "+1 to +5 meters" (Suspend.ini WORK_USKILL_SCZY4) [server].
+    /// </summary>
+    private float ApproachStop(float reach) => FightingSkill() == "SKILL_SHOT" ? Math.Max(0.3f, reach - 1.5f) : Math.Max(0.3f, reach * 0.7f);
 
     /// <summary>Longer Shot Range (route passive): +N units for ranged weapons.</summary>
     private float GunReachBonus => FightingSkill() == "SKILL_SHOT" ? (float)RouteValue("WORK_USKILL_SCZY") : 0f;
@@ -157,7 +169,7 @@ public sealed partial class ClientSession
             if (!float.IsNaN(_approachX) && Math.Abs(_approachX - state.X) < 0.5f && Math.Abs(_approachZ - state.Z) < 0.5f) return;
             _approachX = state.X;
             _approachZ = state.Z;
-            float stop = Math.Max(0.3f, reach * 0.7f);
+            float stop = ApproachStop(reach);
             float scale = (distance - stop) / distance;
             MoveTo(x + dx * scale, z + dz * scale);
             Log.Debug(Tag, $"{Name} closes in on {monster.Name} ({distance:F1} > {reach:F1})");
@@ -199,7 +211,8 @@ public sealed partial class ClientSession
             if (!float.IsNaN(_approachX) && Math.Abs(_approachX - tx) < 0.5f && Math.Abs(_approachZ - tz) < 0.5f) return;
             _approachX = tx;
             _approachZ = tz;
-            float stop = Math.Max(0.3f, reach * 0.6f);
+            // a gun fires from near its reach (a player moves on: a wider margin than at a monster)
+            float stop = fight == "SKILL_SHOT" ? Math.Max(0.3f, reach - 3f) : Math.Max(0.3f, reach * 0.6f);
             float scale = (distance - stop) / distance;
             MoveTo(x + dx * scale, z + dz * scale);
             return;

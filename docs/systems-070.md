@@ -486,6 +486,13 @@ What OpenVCO does:
 - Wild plants: the gathering spots of a planting node use the district's plant models and give that district's seeds
   (Crops070.WildIn: Athens Linen/Catnip/Jute, Alexandria Langdu/Catnip/Jute, Istanbul Mystic Fruit/Rosemary/Thyme,
   Reykjavik Pure White Lotus, Semarang Ginseng/Reishi/Bloodthirsty [high]; the other suburbs [estimate]). Action 303.
+  Each wild plant carries its plant's name (Jute, Linen, Catnip...) on its name tab. One pick gives its seed and, half
+  the time, one of its crops [estimate], and the plant is gone for everyone; 3-6 minutes later [estimate] it grows again at
+  another spot of the same fields (Sessions/WildPlants.cs). Source: 17173 guide 14 [high] "野生植物会在城市郊外随机产生，
+  时间和具体地点不固定，需要时常的收集" (wild plants appear at random in the suburbs, at no fixed time or place) and "左键点击
+  后，可以摘得种子和农作物" (a click picks seeds and crops). The quest go-to links of Tasks.ini -746 "Collect Special Plants"
+  (Jute and Linen in Athens Suburb) are these plants, not NPCs: data/game/npc-hidden.csv keeps them out of the world
+  (tester rc8 "Jute and Linen NPCs in suburbs").
 - Sowing: right-click a seed (UseItem -> TryPlantSeed) inside a planting node's reach with the hoe worn: the Planting
   stunt Botany Study (US_PLANTING2) >= the seed level L [video: "Special Skill requirement: Botany Study 5"], hoe tier >= L,
   5 SP [video], the gathering chance counted from the Planting level that opens Botany Study L (6L - 5) [estimate]. Success: the crop's work experience and the
