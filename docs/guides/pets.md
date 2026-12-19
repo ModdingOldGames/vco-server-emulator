@@ -45,7 +45,8 @@ wolves, and so on.
 
 1. Buy that family's capture food from a Pet Merchant.
 2. Free one slot in your bag for the whistle.
-3. Right-click the food: the cursor turns into the food. Click the tamable animal from within 10 m.
+3. Right-click the food: the cursor turns into the food. Click the tamable animal from within 10 m. A click that lands
+   on a wild animal next to it (or on the ground) goes to the nearest tamable animal that wants that food within 3 m.
 4. The capture bar runs for 60 seconds *(guide)*. **Do not move**: stepping away, being attacked, dying, or the animal
    being killed by someone else breaks the capture. Nobody else can capture the same animal meanwhile, though anyone
    may attack it.
