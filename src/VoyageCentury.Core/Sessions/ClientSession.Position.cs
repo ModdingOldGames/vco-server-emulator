@@ -16,7 +16,8 @@ public sealed partial class ClientSession
     {
         if (Mover == null || Scene == 0) return;
         // Never resume at full HP among the monsters by logging out while fallen.
-        if (Fallen || AtSea || Context.Data.Scenes.IsSea(Scene))
+        // nor on the boarding deck (a copy that does not outlive the fight): in port, as at sea
+        if (Fallen || AtSea || Context.Data.Scenes.IsSea(Scene) || Scene == Rule.Boarding.DeckScene)
         {
             (int port, float[]? at) = PortLanding();
             Character.Scene = port;

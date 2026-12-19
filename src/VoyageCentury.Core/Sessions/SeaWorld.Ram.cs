@@ -147,6 +147,7 @@ public sealed partial class SeaWorld
         if (target.GrappleResist > 0 && Random.Next(100) < target.GrappleResist)
         {
             target.SystemMessage($"The {definition.Name}'s grappling hooks slip off your netting.", SystemMessageKind.Prompt);
+            target.SeaEvent(definition.Id, "GrappleMiss", 0);
             return;
         }
         // the boarding fight in which Urgent Repair may be used starts when the hooks fly, as for the player's own grapple

@@ -29,6 +29,8 @@ public sealed class CommandRouter
         "ConsQuit", "ConsDismiss", "HandTo", "Chuck", "CloseConsApply", "ProcessConsApply", "ChangeConsWarState", "BeforeConsBid",
         // the offshore window dlgExitOffing (UILogic_Main [RE])
         "GoPort", "LeaveGroup",
+        // the boarding deck's three sailor orders (0.70 maptype 6 panel, BoardingDirectory)
+        "SailorAi",
     ];
 
     /// <summary>The refusal a player gets for a GM command.</summary>

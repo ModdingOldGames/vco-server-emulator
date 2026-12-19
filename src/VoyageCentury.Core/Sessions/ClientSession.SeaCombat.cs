@@ -555,6 +555,8 @@ public sealed partial class ClientSession
     private void ApplySeaNpcDamage(SeaNpcState ship, int hull, int sail, int sailors, List<ClientSession>? watchers = null)
     {
         if (ship.Dead) return;
+        // held alongside while its crew fights on the boarding deck: out of the sea battle until the fight is settled
+        if (Boarding.Holds(ship)) return;
         if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out _)) return;
         SeaNpcDefinition definition = ship.Definition;
         watchers ??= Sea.Sailors(definition).ToList();

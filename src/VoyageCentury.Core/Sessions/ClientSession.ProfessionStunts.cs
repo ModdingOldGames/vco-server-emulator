@@ -28,7 +28,7 @@ public sealed partial class ClientSession
     private long _boardingUntil;
 
     /// <summary>The ship is in a boarding fight (see <see cref="BoardingFightSeconds"/>).</summary>
-    public bool InBoardingFight => AtSea && !SeaSunk && GameClock.TickCount64 < _boardingUntil;
+    public bool InBoardingFight => AtSea && !SeaSunk && GameClock.TickCount64 < _boardingUntil || OnBoardingDeck;
 
     /// <summary>Grappling hooks fly between this ship and another: the boarding fight starts (or goes on).</summary>
     public void MarkBoardingFight() => _boardingUntil = GameClock.TickCount64 + BoardingFightSeconds * 1000L;
@@ -59,7 +59,8 @@ public sealed partial class ClientSession
         {
             Sea.Later(tick, () =>
             {
-                if (!InWorld || !AtSea || Scene != scene || SeaSunk || ShipHull >= ShipHullMax) return;
+                // at sea, or on the boarding deck for the ship held alongside (the retained ship: research HANDOVER 3)
+                if (!InWorld || !(AtSea || OnBoardingDeck) || Scene != scene || SeaSunk || ShipHull >= ShipHullMax) return;
                 int before = ShipHull;
                 SetShipHull(ShipHull + Math.Max(1, ShipHullMax * permille / 1000));
                 if (ShipHull > before) Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"+{ShipHull - before}", HealColour), "(urgent repair)");
@@ -68,6 +69,7 @@ public sealed partial class ClientSession
         SystemMessage("Your carpenters rush to stop the leaks while the crews fight on deck.");
         return true;
     }
+
 
     // ------------------------------------------------------------------ Vendition (US_STALL)
 

@@ -181,7 +181,7 @@ public sealed partial class ClientSession
             character.SeaBattleReturn = null;
         }
         else if (InstanceDirectory.Of(Context).LoginScene(scene) is int entry) scene = entry;
-        else if (scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704 || Sea.IsBattlefieldHost(scene)) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
+        else if (scene == Rule.Boarding.DeckScene || scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704 || Sea.IsBattlefieldHost(scene)) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
         Vector3? position = battleExit ?? (character.Position is { Length: 3 } saved && scene == character.Scene
             ? new Vector3(saved[0], saved[1], saved[2])
             : null);
@@ -674,6 +674,9 @@ public sealed partial class ClientSession
         };
         // a humanoid's weapon on s_weapon (NPC-01), drawn like a player's worn weapon
         if (arms is { } hand) properties["RightHand"] = hand.RightHand;
+        // a deck actor's look: a pirate's weapon by model, the own sailors' face, uniform, hat and scimitar (BoardingDirectory)
+        if (Boarding.LookOf(monster) is { } look)
+            foreach ((string name, object value) in look) properties[name] = value;
         Send(ScenePackets.ObjectProperties(monster.Id, properties), note);
         MonsterState state = Context.World.Monster(monster, Copy);
         Send(ScenePackets.PlaceObject(monster.Id, state.X, monster.Y, state.Z, orient: Context.World.HeadingOf(state)), note);

@@ -11,7 +11,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// </summary>
 public sealed class SeaCommands : ITextCommand
 {
-    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity", "SetupTorpedo", "csPutDownBomb"];
+    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity", "SetupTorpedo", "csPutDownBomb", "SailorAi"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -20,6 +20,12 @@ public sealed class SeaCommands : ITextCommand
         {
             case SeaWorld.PirateAnswerCommand when words.Length >= 2:
                 sea.AnswerEncounter(session, words[1] == "1");
+                return true;
+            // SailorAi 0|1|2 (the boarding deck's panel): the captain's sailors attack the enemy sailors, mast or the hooks
+            case "SailorAi" when words.Length >= 2 && int.TryParse(words[1], out int order):
+                session.SailorOrder(order);
+                return true;
+            case "SailorAi":
                 return true;
             case "Amity":
                 session.ReportNationAmity();

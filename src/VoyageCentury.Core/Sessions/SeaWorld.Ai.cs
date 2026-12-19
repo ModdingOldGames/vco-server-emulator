@@ -486,6 +486,8 @@ public sealed partial class SeaWorld
         SeaAiRules rules = Combat.Ai;
         int theirs = ship.Sailors, mine = target.Character.Sailors;
         if (theirs <= 0) return false;
+        BoardingDirectory decks = BoardingDirectory.Of(_context);
+        if (decks.Holds(ship) || decks.EncounterOf(target) != null) return false;
         if (theirs * 100L < (long)Math.Max(1, mine) * Math.Max(100, rules.BoardCrewAdvantagePercent)) return false;
         bool softened = target.ShipHull * 100L < (long)target.ShipHullMax * Math.Clamp(rules.BoardTargetHullPercent, 0, 100);
         return softened || now - ship.FightingSince >= rules.BoardAfterSeconds * 1000L;
@@ -526,6 +528,13 @@ public sealed partial class SeaWorld
             Log.Info("Sea", $"{definition.Name} boards {target.Name}: no healthy sailor aboard, the ship is taken");
             target.TakeSeaNpcBlow(ship, 0, 0, 0,
                 $"Pirates of the {definition.Name} board your ship! None of your sailors is fit to fight them off.", boarding: true);
+            return;
+        }
+        // with healthy sailors on both sides the crews fight on the boarding deck (BoardingDirectory, the one owner of boardings)
+        BoardingDirectory decks = BoardingDirectory.Of(_context);
+        if (decks.DeckAvailable && target.InWorld && target.AtSea && !target.SeaSunk)
+        {
+            if (decks.Refusal(target, ship) is null) decks.Start(target, ship, playerAttacks: false);
             return;
         }
         (int lostMine, int lostTheirs) = BoardingFight(theirs, mine, definition.Rank, target.SkillLevel("SKILL_SEABATTLE"), Combat.Ai.BoardingRounds, Random,

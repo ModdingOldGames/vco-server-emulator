@@ -242,6 +242,8 @@ public sealed partial class ClientSession
     {
         MonsterState state = Context.World.Monster(monster, Copy);
         if (state.Dead || Mover == null || Hp <= 0) return;
+        // the own deck sailors are not to be struck (BoardingDirectory)
+        if (Boarding.Friendly(this, monster)) return;
         long now = GameClock.TickCount64;
         if (now < _nextAttackAt || Stunned) return;
         CombatRuleSet rules = Rule.Combat;
@@ -336,6 +338,8 @@ public sealed partial class ClientSession
             return;
         }
         state.Target = null;
+        // beaten on the boarding deck: the ship is lost, not the captain's life (no land death on top of the sea loss)
+        if (Boarding.CaptainFalls(this, monster.Name)) return;
         KnockedOutBy(monster);
     }
 
@@ -453,6 +457,7 @@ public sealed partial class ClientSession
     private bool Wound(MonsterDefinition monster, MonsterState state, int dealt, uint colour, bool experience = true)
     {
         if (state.Dead) return false;
+        if (Boarding.Friendly(this, monster)) return false;
         // Yellow name (17173 2007-03-14 [high]): the first attacker's claim holds until 20 s after his last hit; a hit on a
         // claimed monster earns nothing, and the kill, its experience and its spoils go to the claim holder.
         bool claimed = Context.World.ClaimedByOther(state, this);
@@ -484,6 +489,13 @@ public sealed partial class ClientSession
 
         state.Dead = true;
         state.Target = null;
+        // a deck fight's sailor or captain: no silver, spoils or respawn; his fall counts in the boarding (BoardingDirectory)
+        if (Boarding.ActorOf(monster) != null)
+        {
+            Context.World.ScheduleRespawn(monster, Copy);
+            Boarding.ActorDown(monster, Copy, experience ? this : null);
+            return true;
+        }
         ClientSession credited = claimed && state.Owner is { } owner ? owner : this;
         if (credited != this) SystemMessage($"The {monster.Name} falls, but {credited.Name} claimed it first.");
         var party = credited.PartyRecipients();

@@ -26,6 +26,8 @@ public sealed partial class ClientSession
         _linkSerial++;
         // a battlefield copy shows none of its host scene's exits (it is left by the Leave button)
         if (InSeaCopyBattle) return;
+        // the boarding deck (1016014, data of a Barcelona suburb way) has no exits: the fight ends it (BoardingDirectory)
+        if (OnBoardingDeck) return;
         SendDock();
         List<SceneLink> doors = Links.InScene(Scene).Where(link => !(OnOcean && !link.Sail && link.Radius > 0f && link.TargetScene > 0)
             && (link.HasObject || ShowsGate(link))).ToList();
@@ -124,7 +126,7 @@ public sealed partial class ClientSession
 
     public bool SailByLink()
     {
-        if (Mover == null) return false;
+        if (Mover == null || OnBoardingDeck) return false;
         if (AtSea)
         {
             SceneLink? home = Links.SailBackFrom(Scene);
@@ -146,6 +148,7 @@ public sealed partial class ClientSession
         // A stall keeps its owner in place: no door or exit while it is open (a click or an arrival watched before it opened).
         if (StallOpen) return;
         if (SceneLocked()) return;
+        if (OnBoardingDeck) return;
         if (link.TargetScene <= 0 || !Context.Data.Scenes.Exists(link.TargetScene))
         {
             SystemMessage(link.Message.Length > 0 ? link.Message : "This way is closed.");

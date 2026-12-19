@@ -61,7 +61,10 @@ public sealed class SeaDuelCaptain
 /// </summary>
 public static class SeaBattleSim
 {
-    public static SeaDuelResult Duel(SeaData sea, SeaCombatData combat, SeaDuelCaptain me, SeaNpcDefinition pirate, Random random, int maxSeconds = 1200)
+    /// <param name="deckSeconds">With the boarding deck on (BoardingRules.Enabled): the seconds a boarding holds both ships out of
+    /// the gun fight (BoardingRules.SimDeckSeconds); the crews' losses keep the calculated rounds as a stand-in for the deck.</param>
+    public static SeaDuelResult Duel(SeaData sea, SeaCombatData combat, SeaDuelCaptain me, SeaNpcDefinition pirate, Random random, int maxSeconds = 1200,
+        int deckSeconds = 0)
     {
         ShipRules rules = sea.Rules;
         SeaAiRules ai = combat.Ai;
@@ -121,8 +124,16 @@ public static class SeaBattleSim
                 (int lostMine, int lostTheirs) = SeaWorld.BoardingFight(theirSailors, sailors, pirate.Rank, me.SeaBattleLevel, ai.BoardingRounds, random);
                 sailors -= lostMine;
                 theirSailors -= lostTheirs;
-                if (sailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Captured, t, hull, 0, boardings, theirHull);
-                if (theirSailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Sank, t, hull, sailors, boardings, theirHull);
+                if (sailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Captured, t + deckSeconds, hull, 0, boardings, theirHull);
+                if (theirSailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Sank, t + deckSeconds, hull, sailors, boardings, theirHull);
+                // both ships lie alongside while the crews fight on deck: no gun fires meanwhile
+                if (deckSeconds > 0)
+                {
+                    t += deckSeconds;
+                    myNext = Math.Max(myNext, t + 1);
+                    theirNext = Math.Max(theirNext, t + 1);
+                    boardNext = Math.Max(boardNext, t + Math.Max(1, ai.BoardSeconds));
+                }
             }
         }
         return new SeaDuelResult(SeaDuelOutcome.Draw, maxSeconds, hull, sailors, boardings, theirHull);

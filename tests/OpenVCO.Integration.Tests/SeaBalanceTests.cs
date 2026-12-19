@@ -100,6 +100,11 @@ public sealed class SeaBalanceTests
         Assert.True(boarded.Boardings > 0, "a raider with twice the crew never boarded");
         Assert.True(boarded.Seconds >= _combat.Ai.BoardAfterSeconds || boarded.Outcome == SeaDuelOutcome.Lost,
             $"boarded after {boarded.Seconds} s (rule: {_combat.Ai.BoardAfterSeconds} s)");
+        // with the boarding deck the same fight holds the guns silent for the deck's minute: never shorter
+        SeaDuelResult onDeck = SeaBattleSim.Duel(_sea, _combat, fresh, crowded, new Random(9), deckSeconds: new BoardingRules().SimDeckSeconds);
+        _output.WriteLine($"crowded raider, deck fights: {onDeck}");
+        Assert.True(onDeck.Boardings > 0);
+        Assert.True(onDeck.Seconds >= boarded.Seconds, "the deck fight shortened the battle");
     }
 
     [Fact]

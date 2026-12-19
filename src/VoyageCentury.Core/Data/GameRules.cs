@@ -388,6 +388,8 @@ public sealed class GameRules
     public SiegeRules Siege { get; set; } = new();
     /// <summary>The vocation (profession) level and its experience (docs/systems-070.md "Vocation level").</summary>
     public VocationRules Vocation { get; set; } = new();
+    /// <summary>The boarding deck fight (docs/research/boarding.md).</summary>
+    public BoardingRules Boarding { get; set; } = new();
     public Dictionary<int, string> CityNames { get; set; } = [];
     /// <summary>Where the values come from ("Section.Field" -> source and confidence); informational.</summary>
     public Dictionary<string, string> Sources { get; set; } = [];

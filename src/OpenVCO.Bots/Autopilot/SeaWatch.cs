@@ -43,6 +43,15 @@ namespace OpenVCO.Bots.Autopilot
         public int Sunk { get; private set; }
         /// <summary>When boarders last came over (SeaEvent Boarded / "board your ship").</summary>
         public double BoardedAt { get; private set; } = double.NegativeInfinity;
+        /// <summary>Own grappling throws that held (SeaEvent Grapple 1): a throw that missed is GrappleMiss, a refusal costs no
+        /// event at all; only these are boardings.</summary>
+        public int Grapples { get; private set; }
+        /// <summary>Own (or enemy) throws that slipped off the netting (SeaEvent GrappleMiss).</summary>
+        public int GrappleMisses { get; private set; }
+        /// <summary>On the boarding deck (SeaEvent Boarding .. BoardingEnd; server BoardingDirectory): the sea is out of reach.</summary>
+        public bool OnDeck { get; private set; }
+        /// <summary>How the last deck fight ended (BoardingEnd: CaptainDefeated, MastDestroyed, HooksCut, Aborted, Interrupted).</summary>
+        public string LastBoardingOutcome { get; private set; } = "";
 
         /// <summary>The ship is in or about to be in a fight (encounter, aggro, ram, boarders) within the last seconds.</summary>
         public bool RecentBattle(double seconds) => _clock() - BattleAt < seconds;
@@ -118,6 +127,22 @@ namespace OpenVCO.Bots.Autopilot
                 case "Sunk":
                 case "Sank":
                     Sunk++;
+                    break;
+                case "Grapple":
+                    // SeaEvent Grapple <1 thrower | 0 target> <seconds> (object: the other ship)
+                    BattleAt = now;
+                    if (words.Length > 2 && words[2] == "1") Grapples++;
+                    break;
+                case "GrappleMiss":
+                    GrappleMisses++;
+                    break;
+                case "Boarding":
+                    BattleAt = now;
+                    OnDeck = true;
+                    break;
+                case "BoardingEnd":
+                    OnDeck = false;
+                    LastBoardingOutcome = words.Length > 2 ? words[2] : "";
                     break;
                 default:
                     if (kind == "Boarded") BoardedAt = now;

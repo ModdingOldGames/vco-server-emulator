@@ -39,6 +39,8 @@ public sealed partial class ClientSession
     {
         ShipRules rules = Sea.Data.Rules;
         long now = unixNow ?? UnixNow;
+        // a deck fight is no rest: the wounded wait (the clock runs on and counts at sea afterwards)
+        if (OnBoardingDeck) return 0;
         int period = Math.Max(1, rules.CrewRecoverySeconds);
         if (Character.SailorsWounded <= 0 || Character.CrewRestAt <= 0 || Character.CrewRestAt > now)
         {

@@ -385,6 +385,23 @@ public sealed partial class SeaWorld
         if (ship.Definition.OriginId != 0) ReleaseOrigin(ship.Definition, sunk: false);
     }
 
+    /// <summary>A ship's hull, sails and crew to everybody sailing with her (after a deck fight).</summary>
+    public void SendShipState(SeaNpcState ship)
+    {
+        SeaNpcDefinition definition = ship.Definition;
+        byte[] state = ScenePackets.ObjectProperties(definition.Id, SeaPackets.Known(new PropertyBag
+        {
+            ["RatioShipHP"] = ship.RatioHull,
+            ["RatioHP"] = ship.RatioHull,
+            ["RatioSailorHP"] = ship.RatioSailors,
+            ["S/HP"] = Math.Max(0, ship.Hull),
+            ["S/MaxHP"] = definition.Hull,
+            ["NumSailor"] = Math.Max(0, ship.Sailors),
+            ["NumSailorMax"] = definition.Sailors,
+        }));
+        foreach (ClientSession session in Sailors(definition)) session.Send(state, $"({definition.Name} after the boarding)");
+    }
+
     public void Sink(SeaNpcState ship)
     {
         if (ship.Dead) return;
@@ -460,6 +477,7 @@ public sealed partial class SeaWorld
         TickBattlefields(sailors, now);
         TickOpenSea(sailors, now);
         TickTraffic(byScene, now);
+        BoardingDirectory decks = BoardingDirectory.Of(_context);
         if (_tick % 10 == 0)
         {
             foreach (ClientSession session in _context.World.Sessions.Where(s => s.InWorld).ToList()) session.SeaUpkeep();
@@ -467,6 +485,8 @@ public sealed partial class SeaWorld
         foreach (SeaNpcState ship in _ships.Values.ToList())
         {
             if (ship.Dead || ship.Gone) continue;
+            // a ship whose crew is fighting on the boarding deck lies still alongside (BoardingDirectory)
+            if (decks.Holds(ship)) continue;
             // drifters float where they are and never fight (SeaWorld.Drifters)
             if (IsDrifter(ship.Definition)) continue;
             if (!ship.Definition.Sails)

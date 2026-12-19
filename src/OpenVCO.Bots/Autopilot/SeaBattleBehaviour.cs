@@ -48,8 +48,11 @@ namespace OpenVCO.Bots.Autopilot
         /// <summary>A strategy for this fight instead of the settings' one (a trade route's own choice); null = the settings.</summary>
         public SeaStrategy? StrategyOverride { get; set; }
         public SeaStrategy Strategy => StrategyOverride ?? _s.Strategy;
-        /// <summary>Grappling stunts thrown (Boarding strategy).</summary>
-        public int Boardings { get; private set; }
+        /// <summary>Grappling stunts thrown (Boarding strategy): attempts, whether they held or not.</summary>
+        public int HookThrows { get; private set; }
+        /// <summary>Throws that held (SeaWatch.Grapples since this battle began): a throw is no boarding until the server says so.</summary>
+        public int Boardings => _watch.Grapples - _grapples0;
+        private int _grapples0;
         private bool _noHook;
         private int _aimedAt;
         private double _hookAskedAt = double.NegativeInfinity;
@@ -69,6 +72,7 @@ namespace OpenVCO.Bots.Autopilot
             _anchor = c.See.Position;
             _lastHull = -1;
             _sunk0 = _watch.Sunk;
+            _grapples0 = _watch.Grapples;
             _crew0 = Math.Max(1, c.Self.Int("NumSailor"));
             _quietSince = c.Time;
             EndReason = "";
@@ -104,6 +108,14 @@ namespace OpenVCO.Bots.Autopilot
 
         public override BehaviourResult Tick(BotContext c)
         {
+            // on the boarding deck the captain fights on foot (the server runs the crews; BoardingDirectory): wait for the return
+            if (_watch.OnDeck)
+            {
+                Status = "Fighting on the boarding deck";
+                c.Nav.Stop();
+                _quietSince = c.Time;
+                return BehaviourResult.Running;
+            }
             if (!c.See.AtSea)
             {
                 if (Escort) return End(c, "Ashore", true);
@@ -263,7 +275,7 @@ namespace OpenVCO.Bots.Autopilot
                 if (_aimedAt != t.Id) { c.Client.Interact(t); _aimedAt = t.Id; }
                 else if (UseStunt(c, "US_HOOK"))
                 {
-                    Boardings++;
+                    HookThrows++;
                     _hookAskedAt = c.See.LastSeaNoticeAt;
                 }
             }

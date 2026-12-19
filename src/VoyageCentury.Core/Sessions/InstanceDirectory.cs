@@ -290,6 +290,12 @@ public sealed class InstanceDirectory
         {
             InstanceDefinition definition = copy.Definition;
             int inside = Inside(copy);
+            // a copy a deck fight will come back to stays open (BoardingDirectory.HoldsParent)
+            if (inside == 0 && BoardingDirectory.Of(_context).HoldsParent(copy.Id))
+            {
+                copy.EmptySince = 0;
+                continue;
+            }
             if (inside == 0)
             {
                 if (copy.EmptySince == 0) copy.EmptySince = now;

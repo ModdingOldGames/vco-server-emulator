@@ -55,7 +55,7 @@ public sealed class QuestCompletability
         }
         GameplayData gameplay = GameplayData.For(settings);
         RecipeBook recipes = RecipeBook.For(settings);
-        List<string> sea = SeaNpcs.Load(settings).Ships.Select(s => s.Name).Concat(SeaShipNames(settings)).Distinct().ToList();
+        List<string> sea = SeaNpcs.Load(settings).Ships.Select(s => s.Name).Concat(SeaShipNames(settings)).Concat(DeckCaptainNames(settings)).Distinct().ToList();
         // instance and dungeon scenes are entered by passport or NPC, not by a link: a monster spawned in a scene file counts,
         // summoned ones too (the Mayan King rises after the 3F rescue)
         var landMonsters = data.Monsters.Values.Where(m => m.Hp > 0 && data.Scenes.Exists(m.Scene)).ToList();
@@ -199,6 +199,21 @@ public sealed class QuestCompletability
     /// (encounters, SeaContent.Pirate), world spawns and battlefield entrances (prefix x ranks x kind), and every named
     /// fleet, flagship and boss of the world spawns, battlefields and sea instances.
     /// </summary>
+    /// <summary>
+    /// The captains beaten on the boarding deck (BoardingDirectory.CaptainName): the region's ship prefix and the rank's
+    /// captain ("Crete Peg Leg Ship Captain", 0.70 IDName00005019-5031). A captain task (quest 760) is done on the deck, not by
+    /// sinking his ship; with the deck off, a crew beaten in the calculated rounds counts the same captain.
+    /// </summary>
+    public static IEnumerable<string> DeckCaptainNames(EmulatorSettings settings)
+    {
+        SeaCombatData data = SeaContent.Load(settings);
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (SeaRegion region in data.Regions)
+            for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
+                names.Add($"{(region.ShipPrefix.Length > 0 ? region.ShipPrefix + " " : "")}{data.RankOf(rank).Name} Ship Captain");
+        return names;
+    }
+
     public static IEnumerable<string> SeaShipNames(EmulatorSettings settings)
     {
         SeaCombatData data = SeaContent.Load(settings);

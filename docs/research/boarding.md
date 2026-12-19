@@ -1,0 +1,131 @@
+# Boarding: the deck fight
+
+Status: implemented on the server (`BoardingDirectory`, `BoardingRules` in `data/game/rules.json` → `Boarding`) and the
+client (`BoardingPanel`). Research input: `VCO/BBO-REA-Stats/boarding/` (HANDOVER.md, EVIDENCE.md, deck.json,
+captains.csv), read-only.
+
+## What happens
+
+1. **Throw.** US_HOOK (Grappling) at a selected ship within 25 units. The entry checks are the same as before. A refused
+   throw (no hook, a hook above the Grappling level, too little SP, out of range, no healthy sailors, a ship already in a
+   boarding) costs nothing and says why. A resisted throw spends the SP and cooldown and sends `SeaEvent GrappleMiss`
+   with "the hooks miss". A throw that holds wears the hook (`HookWearPerBoarding`), sends `SeaEvent Grapple`, and
+   hauls the ships alongside (unchanged). The base success is still 100 %; only buffs (`GrappleSuccessPercent`) change it.
+2. **Deck.** Both sides go into a managed copy of deck scene **1016014** (map type 6, `sea = true`, SEA + CITY). The
+   player stands at `start` (15.97, 4.763, -12.4), on his side's man01–05 points. The NPC side stands at `start1`
+   (2.737, 2.688, -6.986), on man06–10 (deck.json). Doors from the scene data (a Barcelona suburb way) are not sent and
+   cannot be used. The sea position and copy are saved first (`SeaSpot`).
+3. **Fight.** The player fights as his land character. Deck actors are transient monsters (ids 880000–889999,
+   `SummonedBy deck-captain:/deck-sailor:`) that never respawn and live only in that copy. The player's sailors follow
+   `SailorAi 0/1/2` (attack the sailors / the mast / the grappling hooks) from the 0.70 command panel. Panel art:
+   `part13.tga`; the panel is 1,90,299,137 and the buttons are at 48,26 / 131,26 / 213,26 (EVIDENCE.md). NPC sailors
+   fight the sailors and cut the hooks when losing (`NpcCutHooksPercent`). `SeaEvent BoardingState` streams the state:
+   order, both masts, hooks, sailors standing.
+4. **Endings** (`BoardingOutcome`), settled once:
+   - **CaptainDefeated.** The NPC captain falls: the ship pays as if sunk (`SinkSeaNpcBy`, once), and captain credit
+     goes to the party (`OnShipCaptainDefeated`). The player falls (kept at 1 HP on deck): his ship is taken
+     (`LoseShipOnDeck`).
+   - **MastDestroyed.** Sails at 0; the NPC is dismasted (no prize, no captain credit) and cannot flee.
+   - **HooksCut.** Both ships are free and the sea battle goes on. No reward.
+   - **Aborted** (the move onto the deck failed, the target is gone before the haul) and **Interrupted** (the NPC ship
+     or the deck copy is gone, or the time cap `MaxFightSeconds` 900 s is reached).
+5. **Return.** After `ExitSeconds` (10 s), the captain goes back to the saved scene, copy, x/z and heading. If the parent
+   copy is gone, he goes to the open-sea exit of that scene, else to his last port. Casualties: each fallen
+   representative's share of the crew comes back wounded, `KilledPercent` (25 %) of it dead. The wound clock restarts
+   and the ship counts as attacked, so the crew recovers only once out of the fight. The mast that is left becomes the
+   ship's sail durability.
+
+### Strand-safety
+
+- **Logout or disconnect on deck:** `Disconnecting` ends the fight as Interrupted and saves the port landing. The next
+  login is in the last port. A login on scene 1016014 always goes to the last port.
+- **Server restart:** deck copies are not persisted, and a saved position on the deck scene is replaced by the last
+  port.
+- **Parent sea encounter:** an open-sea battle copy is closed only after it has been empty for 10 s, and never while a
+  boarding holds it (`HoldsParent`). This fixes the empty-parent cleanup race of HANDOVER 2.2. Escort bots wait while
+  their leader is on the deck. `InstanceDirectory` keeps a held copy.
+- **Bystanders:** the two ships are held (`Holds`). NPC AI skips them, gun damage on them is ignored, and other raiders
+  cannot board them.
+
+## Adopted from evidence
+
+| What | Value | Source |
+|---|---|---|
+| Deck scene | 1016014, map type 6 | map/1016014.ini, scene INI |
+| Spawn / crew points | start, start1, man01–10 | deck.json |
+| Orders | `SailorAi 0/1/2` = sailors / mast / hooks | wn_3dwnd RE, control.ini 6714/6735/6756 |
+| Panel art | part13.tga rects above | draw.ini 6562 |
+| Sailors per side | 5 | 17173 skills page "each captain with five sailors", the two sets of five man labels |
+| Captain names | prefix + rank NameKey + "Ship Captain", e.g. Crete Peg Leg Ship Captain | IDName00005019–5031 (captains.csv) |
+| Quest 760 targets | Crete Peg Leg Ship Captain, Crete Iron Hand Ship Captain | Tasks.ini / NewTask.idres |
+| Grapple base success | 100 % | no evidence of a lower base |
+| Raid / Tough Defense | + attack and accuracy / + defence and dodge of the own sailors, once | Suspend.ini tree texts 7065 / 7105 |
+| Urgent Repair (US_SHIPBUILDING4) | usable on deck, repairs the held hull | Suspend.ini "during a boarding fight" |
+
+## Reborn estimates (configurable, `Boarding` in rules.json)
+
+0.70 gives no stats for deck actors. Every number below is a marked estimate taken from 0.70 **land** monsters, with no
+BBO inflation.
+
+| Setting | Value | Meaning |
+|---|---|---|
+| StatLevelBand | 2 | sailor stats = median HP/AT/DF/hit/dodge/EXP of normal 0.70 land mobs within ±2 levels |
+| NPC sailor level | ship level (Peg Leg 8) | |
+| Player sailor level | max(Sea Battle, 50 % of the captain's best fighting skill), 1–120 | PlayerSailorCaptainLevelPercent |
+| CaptainHpPercent / AttackPercent / DefencePercent / KillExpPercent | 400 / 160 / 200 / 500 | 0.70 elite-to-normal ratios (Wolf Lord / Jackal L15: 360/90 HP, 30/12 AT); attack softened from 220 after the in-game check |
+| ReferenceSailorsPerRep | 6 | a rep of 6 healthy sailors is a 100 % land mob |
+| ShareFloor / ShareCap | 50 % / 250 % | HP and attack scale with the share between these |
+| CrewAttackPercentPerCaptainLevel | 1 | +1 % crew attack and hit per captain level |
+| KilledPercent | 25 | of fallen reps' crew dead, the rest wounded |
+| Mast HP | current sail durability | mast blow = MastMax × 6 ‰ × share |
+| Hook HP | (400 + 100 × grade) × durability (≥ 25 %) per line, 3 lines | hook blow = 12 × share |
+| NpcCutHooksPercent | 34 | the NPC switches to hooks when losing the sailor fight |
+| SimDeckSeconds | 60 | the duel simulator's guns stay silent this long per boarding |
+| ExitSeconds / MaxFightSeconds | 10 / 900 | |
+
+Measured at Peg Leg (L8): the captain has 160 HP, 14 AT and 4 DF. NPC sailor reps have 40 HP and 9 AT (33 HP / 7 AT
+with a smaller crew). A level-20 swordsman with a crew of 30 gets L10 reps with 40 HP and 10 AT. With a crew of 7 they
+fall to the 50 % floor: 20 HP and 4 AT. The mast has about 286–300 points. The hooks are 3 × 390: grade 1 at 78 %
+durability.
+
+Pacing (slow, 30–90 s target):
+- Integration test: five sound reps take the mast or the hooks in about 50–75 s.
+- In game, captain win: 51 s.
+- In game, hooks cut: 146 s at the old 8-point blow with four reps; 12 points brings this to about 85 s.
+
+## Models
+
+0.70 has no deck-sailor creature or NPC model. The searches found:
+- the label `lfnpc_player_sailor` 甲板水手;
+- the names IDName00011044–47 and IDName00013282;
+- BF0871 "Summon Sailors" and DJ003168 "Sailor summoning flag", which only restore crew counts.
+
+So, following the preferred order:
+- **Player side.** The stock 0.70 male and female roles (3001001 / 3001002, BodyType 3401017 / 3401018) wear the 0.70
+  Sailor Uniform (IDName00000659 / 660). Hats: IDName00000501 (male, model 4000877) and IDName00000531 (female, model
+  4000885). Weapon: Sailor Scimitar IDName00000402 (RightHand 4000045). Faces come from Creation.
+- **Pirate side.** Captain: Pirate Saberer 3205069. Sailors: Pirate Swordsman 3205066 and Pirate Sharp Shooter 3205070.
+  These are 0.70 monster models with their own weapons.
+- No custom character packs are used.
+
+## Quests
+
+- **760 "Enhance Morale 3"** counts **deck captains** only: "Crete Peg Leg Ship Captain" and the client's "Creten Iron
+  Hand Ship Captain" (mapped to Crete Iron Hand Ship Captain). It does not count sunk ships.
+  `QuestCompletability.DeckCaptainNames` lists the captains as sea targets, so 760 stays offered.
+- **759 "Enhance Morale 2"** (bring a Grappling Hook) counts a fitted hook and does not take it, so the hook is still
+  there for 760.
+
+## Consistency
+
+- **NPC raiders** board through the same `BoardingDirectory.Start(player, npc, playerAttacks: false)`. The zero-defender
+  case keeps the old capture.
+- **Bots / autopilot:** `SeaWatch` reads Grapple / GrappleMiss / Boarding / BoardingEnd. `SeaBattleBehaviour` counts
+  only throws that held as boardings, and waits on deck.
+- **Duel simulator:** `SeaBattleSim(deckSeconds)`.
+
+## Not done
+
+- **Player-vs-player boarding** stays on the old calculated rounds (`PlayerVersusPlayer = false`, not wired). It needs
+  two players on one deck, both return paths, and PvP rules on deck.
+- Deck animations beyond the stock attack action, and a dedicated deck camera.

@@ -350,9 +350,18 @@ public sealed partial class ClientSession
             if (StuntTargetNow(npc, player, scene) is not { } now)
             {
                 SystemMessage($"The {enemy} is gone: the grappling lines hang slack.");
+                SeaEvent(targetId, "BoardingEnd", nameof(BoardingOutcome.Aborted), 0, 0);
                 return;
             }
             (float bx, float bz) = Mover.Now();
+            // against an NPC ship the crews fight it out on the boarding deck (BoardingDirectory); between captains (PvP) the
+            // deck is opt-in (BoardingRules.PlayerVersusPlayer, untested): the calculated crew rounds stay
+            if (npc != null && Boarding.DeckAvailable)
+            {
+                WearShipArm(ram: false, Pvp.HookWearPerBoarding);
+                Boarding.Start(this, npc, playerAttacks: true);
+                return;
+            }
             Board(level, npc, player, enemy, bx, bz);
         });
     }

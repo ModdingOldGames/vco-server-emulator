@@ -478,6 +478,14 @@ public sealed partial class World
         }
         try
         {
+            BoardingDirectory.Of(_context).Tick();
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Boarding", exception);
+        }
+        try
+        {
             InstanceDirectory.Of(_context).Tick();
             ArenaDirectory.Of(_context).Tick();
             ColonyDirectory.Of(_context).Tick();
@@ -494,7 +502,8 @@ public sealed partial class World
         if (_tick % Math.Max(1, _context.Data.Rules.Character.RegenerationSeconds) != 0) return;
         foreach (((int id, int copy), MonsterState state) in _monsters)
         {
-            MonsterDefinition definition = _context.Data.Monsters[id];
+            // a deck actor whose fight is over is gone from the definitions; deck actors do not heal mid-fight
+            if (!_context.Data.Monsters.TryGetValue(id, out MonsterDefinition? definition) || BoardingDirectory.IsDeckActor(definition)) continue;
             if (state.Target is { } target && (!target.InWorld || target.Scene != definition.Scene)) state.Target = null;
             if (state.Dead || state.Target != null || state.Hp >= definition.Hp) continue;
             state.Hp = Math.Min(definition.Hp, state.Hp + Math.Max(1, definition.Hp / 10));
@@ -526,8 +535,10 @@ public sealed partial class World
         {
             List<ClientSession> players = scene.Where(session => session.Hp > 0).ToList();
             int copy = scene.Key.Copy;
-            foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene))
+            foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene).ToList())
             {
+                // a deck fight's sailors follow their captain's order (BoardingDirectory), not the land monster AI
+                if (BoardingDirectory.IsDeckSailor(definition)) continue;
                 if (!definition.Aggressive && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;

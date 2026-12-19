@@ -525,11 +525,23 @@ public sealed partial class ClientSession
             return false;
         }
         string enemy = npc != null ? npc.Definition.Name : player!.ShipName;
+        // one boarding per ship at a time: a ship already hooked (or a captain on a deck) is refused, no SP spent
+        if (Boarding.EncounterOf(this) != null || npc != null && Boarding.Holds(npc) || player != null && Boarding.EncounterOf(player) != null)
+        {
+            SystemMessage($"The {enemy} is already locked in a boarding.");
+            return false;
+        }
         // the success roll (US_HOOK "determines ... their success rate"): Protective Netting on the enemy against Powerful Cast
         if (!CombatRules.Chance(GrappleSuccessPercent(player?.GrappleResist ?? 0)))
         {
             SystemMessage($"Your grappling hooks slip off the {enemy}'s netting.", SystemMessageKind.Prompt);
             player?.SystemMessage($"The {ShipName}'s grappling hooks slip off your netting.", SystemMessageKind.Prompt);
+            // an attempted throw that missed: the stunt is spent (SP, cooldown) but nothing is hauled, worn or boarded; told to
+            // both captains as its own outcome (SeaEvent GrappleMiss), apart from a refusal (no SP) and an attachment (Grapple)
+            int targetId = npc != null ? npc.Definition.Id : player!.ObjectId;
+            SeaEvent(targetId, "GrappleMiss", 1);
+            player?.SeaEvent(ObjectId, "GrappleMiss", 0);
+            Log.Info(Tag, $"{Name}'s grappling hooks miss {enemy}");
             return true;
         }
         SystemMessage($"Grappling hooks fly: you board the {enemy}!", SystemMessageKind.System);
@@ -563,6 +575,9 @@ public sealed partial class ClientSession
         }
         if (lostMine > 0) SetSailors(Character.Sailors - lostMine, Character.SailorsWounded + lostMine);
         WearShipArm(ram: false, Pvp.HookWearPerBoarding);
+        // the calculated boarding (deck fights off): a crew beaten to the last man counts as its captain beaten, so the
+        // captain journal tasks (quest 760) stay playable without the deck
+        if (npc != null && theirs <= 0) OnShipCaptainDefeated(Boarding.CaptainName(npc.Definition));
         GainSkillExperience("SKILL_SEABATTLE", (long)(lostTheirs * 20 + 50) * Rule.Skills.SeaBattleExperiencePerDamage);
         SystemMessage($"Boarding: {lostTheirs} of their sailors down, {lostMine} of yours wounded{(theirs <= 0 ? ". The enemy crew is beaten!" : "; the grapple breaks.")}");
         Log.Info(Tag, $"{Name} boards {enemy}: they lose {lostTheirs}, we lose {lostMine}{(theirs <= 0 ? " (captured)" : "")}");

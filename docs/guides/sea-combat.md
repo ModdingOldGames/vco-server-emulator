@@ -194,11 +194,32 @@ The target must be within 18 units. Your ship charges at 160% speed for up to 10
 - the target within 25 units;
 - a successful roll.
 
-The ships are hauled alongside and fight up to 5 boarding rounds.
-- Your boarding power = 100 + 5 x Sea Battle level + 10 x Grappling level.
-- An NPC ship's boarding power = 100 + 10 x its level.
-- Clear their whole crew and she sinks: her spoils are yours.
-- Boarding gives Sea Battle EXP = (enemy sailors downed x 20 + 50) x 5.
+A refused throw (no hook, a hook above your Grappling level, too little SP, out of range, no healthy sailors) costs
+nothing. A resisted throw spends the SP and the cooldown, and you are told the hooks missed.
+
+When the hooks hold against a pirate ship, the ships are hauled alongside and you fight on her deck:
+- You go aboard as yourself, with your own level, gear and skills. Up to 5 of your sailors go with you. Each stands for
+  a fifth of your healthy crew, so a bigger crew hits harder and lasts longer. Wounded sailors stay behind.
+- The enemy captain and up to 5 of his sailors stand against you.
+- Order your sailors with the three buttons at the top of the screen: **Attack the sailors**, **Attack the mast** or
+  **Attack the grappling hooks**. With no enemy sailors left, sailors told to attack the sailors turn on their captain.
+- Sea Battle, your own fighting level, Raid and Tough Defense make your sailors stronger.
+- Your ships are held while you fight: no guns fire on them.
+
+The fight ends in one of these ways:
+- **Their captain is defeated.** Her spoils, Sea Battle EXP and reputation are yours, as when she sinks. Quests that
+  ask you to defeat a ship captain count him.
+- **You are defeated.** Your ship is taken.
+- **A mast comes down.** Her sails are in shreds and she cannot get away. Nobody wins the ship.
+- **All hooks are cut.** The ships drift apart and the sea fight goes on.
+
+Afterwards you are back aboard your ship, where you were. Sailors who fell on deck come home wounded, or a quarter of
+them dead. A deck fight takes from half a minute to a minute and a half. If you log out or are disconnected on the
+deck, you wake up in your last port.
+- Each boarding wears the hook by 65.
+
+Grappling another player's ship is still settled at once, in up to 5 boarding rounds: boarding power 100 + 5 x Sea
+Battle level + 10 x Grappling level on each side.
 - Each boarding wears the hook by 65.
 
 Rams and hooks are fitted in port and need Sea Battle at least their level. Throwers can also go in the hook slot:
@@ -261,7 +282,7 @@ How pirate ships behave:
 - They notice you within 70 + 6 x rank units.
 - They flee at 20% hull (bosses never do).
 - A raider boards you when it has at least 130% of your healthy crew, after 45 s of fighting or once your hull is
-  below half.
+  below half. You then fight its boarders on your own deck, as above.
 
 **Random encounters.** While you sail, pirates may show up.
 - The chance is 2.5% per 100 units sailed, times the danger of the waters (40% on the open sea).

@@ -223,9 +223,11 @@ public sealed class RamGrappleMotionTests
         double hooksAt = -1;
         bool boarded = await captain.PumpUntilAsync(() =>
         {
-            track.Sample(() => Positions(session, pirate));
+            // the ships at sea (the captain goes over onto the deck scene once they lie alongside)
+            if (OnServer(_ => session.AtSea)) track.Sample(() => Positions(session, pirate));
             if (hooksAt < 0 && Heard(captain, "Grappling hooks fly")) hooksAt = clock.Elapsed.TotalSeconds;
-            return Heard(captain, "Boarding:");
+            // the deck fight (BoardingDirectory) or, with the deck off, the calculated crew rounds
+            return Heard(captain, "swarms over the rail") || Heard(captain, "Boarding:");
         }, TimeSpan.FromSeconds(10));
         double boardAt = clock.Elapsed.TotalSeconds;
         lock (_messages[captain]) _output.WriteLine("captain: " + string.Join(" | ", _messages[captain].TakeLast(6)));
@@ -324,7 +326,8 @@ public sealed class RamGrappleMotionTests
                 if (session.ShipHull > session.ShipHullMax / 3) session.SetShipHull(session.ShipHullMax / 3);
                 return 0;
             });
-            track.Sample(() => OnServer(_ => (session.Mover!.Now(), ship.Position)));
+            // the ships at sea (the captain goes over onto the deck scene once they lie alongside)
+            if (OnServer(_ => session.AtSea)) track.Sample(() => OnServer(_ => (session.Mover!.Now(), ship.Position)));
             if (hooksAt < 0 && Heard(client, "throws grappling hooks")) hooksAt = clock.Elapsed.TotalSeconds;
             return Heard(client, "board your ship");
         }, TimeSpan.FromSeconds(90));

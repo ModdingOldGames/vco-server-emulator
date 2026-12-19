@@ -18,6 +18,8 @@ public sealed class OpenSeaBattle
     public bool Salvage { get; init; }
     /// <summary>Since when no enemy ship has been left in the copy (0 = there still is one).</summary>
     public long ClearSince { get; set; }
+    /// <summary>Since when nobody has been in the copy (0 = somebody is, or a deck fight will come back to it).</summary>
+    public long EmptySince { get; set; }
 }
 
 /// <summary>
@@ -133,13 +135,20 @@ public sealed partial class SeaWorld
         foreach (OpenSeaBattle battle in _openSeaByCopy.Values.ToList())
         {
             List<ClientSession> inside = _context.World.Sessions.Where(s => s.InWorld && s.Copy == battle.Copy.Id && s.Scene == battle.Scene).ToList();
-            if (inside.Count == 0 && now - battle.Copy.OpenedAt > 10_000)
+            // closed once empty for ten seconds; never while a deck fight will bring its captains back (BoardingDirectory). The
+            // ten seconds used to count from the copy's opening, so a battle older than that closed on the tick its only
+            // captain went onto the boarding deck (research boarding HANDOVER 2.2).
+            BoardingDirectory decks = BoardingDirectory.Of(_context);
+            bool awaited = decks.HoldsParent(battle.Copy.Id);
+            if (inside.Count > 0 || awaited) battle.EmptySince = 0;
+            else if (battle.EmptySince == 0) battle.EmptySince = Math.Max(now, battle.Copy.OpenedAt);
+            if (inside.Count == 0 && !awaited && now - battle.EmptySince >= 10_000)
             {
                 CloseOpenSeaBattle(battle);
                 continue;
             }
             // party escorts whose captain has left (sunk and brought home, or sailed out) follow him out
-            foreach (ClientSession stray in inside.Where(s => s.IsBot && s.Team?.Leader is { } lead && lead != s && !inside.Contains(lead) && !s.SeaSunk).ToList())
+            foreach (ClientSession stray in inside.Where(s => s.IsBot && s.Team?.Leader is { } lead && lead != s && !inside.Contains(lead) && !decks.AwayFrom(lead, battle.Copy.Id) && !s.SeaSunk).ToList())
             {
                 LeaveOpenSeaBattle(stray, clear: true);
                 inside.Remove(stray);

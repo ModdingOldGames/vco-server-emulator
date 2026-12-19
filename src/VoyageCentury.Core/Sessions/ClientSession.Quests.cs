@@ -614,7 +614,15 @@ public sealed partial class ClientSession
     private int Carried(QuestDefinition quest, QuestProgress? progress = null)
         => quest.Requires.Count > 0
             ? quest.Requires.Count(item => Owned(item.Name) + (OversizeQuest(quest) ? Handed(progress, item.Name) : 0) >= Math.Max(1, item.Amount))
-            : Math.Min(quest.Count, Owned(quest.Item));
+            : Math.Min(quest.Count, Owned(quest.Item) + (ShipArmQuest(quest) && (Character.ShipHook == quest.Item || Character.ShipRam == quest.Item) ? 1 : 0));
+
+    /// <summary>
+    /// A task that asks for a ship's ram or grappling hook (0.70 quest 759 "buy a Grappling Hook", GoodsType Hook): the hook
+    /// counts fitted to the ship as well as in the bag, and is checked, not taken: the next step (760) is fought with it on
+    /// the boarding deck (research boarding HANDOVER 4.1, "checking acquisition without consumption").
+    /// </summary>
+    private static bool ShipArmQuest(QuestDefinition quest)
+        => quest.Kind == QuestKind.Bring && quest.Requires.Count == 0 && ItemCatalog.Text(quest.Item, "GoodsType") is "Hook" or "Ram";
 
     /// <summary>True inside an event window "MM-DD..MM-DD" (wrapping the new year), when events are enabled.</summary>
     public bool EventActive(string window) => EventWindowOpen(Rule.Pvp, window, GameClock.Now);
@@ -676,7 +684,7 @@ public sealed partial class ClientSession
         if (quest.Kind is QuestKind.Bring or QuestKind.Discovery or QuestKind.Kill && quest.Requires.Count > 0)
             foreach (QuestItem item in quest.Requires)
                 TakeOwned(item.Name, Math.Max(0, Math.Max(1, item.Amount) - (OversizeQuest(quest) ? Handed(progress, item.Name) : 0)), "(task item handed in)");
-        else if (quest.Kind == QuestKind.Bring) TakeOwned(quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)");
+        else if (quest.Kind == QuestKind.Bring && !ShipArmQuest(quest)) TakeOwned(quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)");
         if (quest.Kind == QuestKind.Deliver)
             foreach (QuestItem item in quest.GiveItems)
                 TakeOwned(item.Name, Math.Max(1, item.Amount), "(task item delivered)");

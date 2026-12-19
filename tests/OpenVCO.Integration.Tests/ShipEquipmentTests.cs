@@ -139,7 +139,17 @@ public sealed class ShipEquipmentTests
         // Both stunts cost SP since the 0.70 SP costs (e605d4e): refill after the ram, as a captain who rests between them.
         OnServer(_ => { ClientSession s = Session("Itshipgear"); s.SetSp(s.MaxSp); return 0; });
         captain.UseSkill(hook);
-        Assert.True(await HearAsync(captain, "Boarding:"), "no boarding");
+        // the hooks hold: the deck fight (BoardingDirectory) starts; broken off here, the captain is back at sea
+        Assert.True(await HearAsync(captain, "swarms over the rail"), "no boarding");
+        OnServer(context =>
+        {
+            BoardingDirectory decks = BoardingDirectory.Of(context);
+            DeckEncounter encounter = decks.EncounterOf(Session("Itshipgear"))!;
+            decks.End(encounter, BoardingOutcome.Aborted, -1, -1, "The boarding is broken off.");
+            decks.Finish(encounter);
+            return 0;
+        });
+        Assert.True(await captain.PumpUntilAsync(() => OnServer(_ => Session("Itshipgear").AtSea), TimeSpan.FromSeconds(10)), "not back at sea");
         int hookAfter = OnServer(_ => Session("Itshipgear").ShipArmDurability(false));
         _output.WriteLine($"hook durability {hookMax} -> {hookAfter}");
         Assert.True(hookAfter < hookMax, "boarding did not wear the hook");

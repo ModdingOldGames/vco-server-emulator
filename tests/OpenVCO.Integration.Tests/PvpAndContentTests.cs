@@ -257,7 +257,8 @@ public sealed class PvpAndContentTests
         bool boarded = await HearAsync(captain, "Grappling hooks fly");
         lock (_messages[captain]) _output.WriteLine("captain: " + string.Join(" | ", _messages[captain].TakeLast(8)));
         Assert.True(boarded, "no boarding");
-        Assert.True(await HearAsync(captain, "Boarding:"));
+        // the hooks hold: the deck fight (BoardingDirectory) or, with it off, the calculated result
+        Assert.True(await HearAsync(captain, "swarms over the rail") || await HearAsync(captain, "Boarding:"));
     }
 
     [ClientInstallFact]
