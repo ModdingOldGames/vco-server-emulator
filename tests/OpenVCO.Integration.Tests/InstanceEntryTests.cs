@@ -1,5 +1,6 @@
 using System.Reflection;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -238,5 +239,32 @@ public sealed class InstanceEntryTests
                 teamProperty.SetValue(mate, null);
             }
         }
+    }
+
+    /// <summary>rc10 owner request: the ways into, between and out of an instance's floors are drawn with the 0.70 instance
+    /// gate 7000001 (effect\fuben, the light cone with the turning ribbons) like its portal; a city gate keeps 4000190.</summary>
+    [Client070InstallFact]
+    public async Task Doors_of_instance_floors_use_the_instance_gate()
+    {
+        using GameClient a = await JoinAsync("itfubendoors");
+        var instances = InstanceDirectory.Of(Context);
+        InstanceDefinition crete = instances.Data.Find("crete")!;
+        SceneLinkData links = SceneLinks.Load(Context.Settings);
+        ClientSession player;
+        lock (Context.World.Sync)
+        {
+            player = Session(a);
+            Assert.True(instances.Admit(player, crete.Floors[0]));
+            player.Travel(crete.Floors[0]);
+        }
+        var floorDoors = links.InScene(crete.Floors[0]).Where(l => !l.HasObject && l.TargetScene > 0 && !l.Sail).Select(l => l.Id).ToHashSet();
+        Assert.True(floorDoors.Count >= 2, "the 1st floor of the Crete Maze has no exits");
+        Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == crete.Floors[0]
+            && floorDoors.All(id => a.World.Entities.TryGetValue(id, out var door) && door.Kind == ObjectKind.Door), Wait), "the floor's doors did not arrive");
+        Assert.All(floorDoors, id => Assert.Equal(SceneLinks.InstancePortalModel, a.World.Entities[id].Model));
+        lock (Context.World.Sync) player.Travel(crete.Entry);
+        int gate = links.InScene(crete.Entry).First(l => !l.HasObject && l.TargetScene > 0 && !l.Sail && instances.Data.Of(l.TargetScene) == null).Id;
+        Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == crete.Entry && a.World.Entities.ContainsKey(gate), Wait), "the suburb's gates did not arrive");
+        Assert.Equal(links.GateModel, a.World.Entities[gate].Model);
     }
 }

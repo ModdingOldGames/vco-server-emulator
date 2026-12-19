@@ -51,12 +51,26 @@ public sealed partial class ClientSession
                 ["SelectState"] = DoorSelectState,
             };
             if (door.ModelId > 0 && PropertyTable.Has("ModelID")) properties["ModelID"] = door.ModelId;
-            Send(ScenePackets.CreateObject(door.Id, ObjectKind.Door, door.HasObject ? door.Model : Links.GateModel), $"(door {door.Name})");
+            Send(ScenePackets.CreateObject(door.Id, ObjectKind.Door, DoorModel(door)), $"(door {door.Name})");
             Send(ScenePackets.ObjectProperties(door.Id, properties), $"(door {door.Name} properties)");
             // Placed as well: a client that builds the door before it reads X/Y/Z (0.70) would leave it at the origin.
             Send(ScenePackets.PlaceObject(door.Id, door.X, door.Y, door.Z), $"(place door {door.Name})");
             Send(ScenePackets.ShowObject(door.Id), $"(show door {door.Name})");
         }
+    }
+
+    /// <summary>
+    /// The object a door is drawn with: its own model, else the 0.70 instance gate 7000001 (effect\fuben: the light cone
+    /// with the turning ribbons) for the unmarked ways into, between and out of the floors of a land instance (Mallorca,
+    /// Crete Maze, Madagascar Cave, Taj Mahal, Imperial Mausoleum, Hurricane Island, Maya), else the ordinary gate
+    /// 4000190 (rc10 owner request: every dungeon portal looks like the BBO / 0.70 instance portal) [owner]. Objects
+    /// placed by the 0.70 data keep their model (the six Hurricane Island doors on the swamp beach stay 4000190).
+    /// </summary>
+    private int DoorModel(SceneLink door)
+    {
+        if (door.HasObject) return door.Model;
+        InstanceData instances = InstanceDirectory.Of(Context).Data;
+        return instances.Of(door.Scene) != null || instances.Of(door.TargetScene) != null ? SceneLinks.InstancePortalModel : Links.GateModel;
     }
 
     /// <summary>
