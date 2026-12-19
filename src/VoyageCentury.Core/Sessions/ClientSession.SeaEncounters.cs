@@ -177,7 +177,9 @@ public sealed partial class ClientSession
         foreach ((string item, int amount, int given) in spoils)
         {
             bool goods = TradeGoods(item);
-            int photo = given > 0 ? given : sea.Data.FindCannon(item)?.Photo ?? Context.Data.PhotoOf(item);
+            // the article's own picture first: the loot rows' Photo 190101 (the cannonball) put on the captains' drawings
+            // (rc10 integrity audit); a row's Photo only stands in for an article without one
+            int photo = Context.Data.PhotoOf(item) is > 0 and var own ? own : sea.Data.FindCannon(item)?.Photo is > 0 and var gun ? gun : given;
             bool stored = goods ? AddSalvagedGoods(item, amount) : ReceiveIntoBag(item, photo, amount, "(salvage)");
             if (!stored)
             {
