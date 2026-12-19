@@ -307,6 +307,33 @@ public sealed partial class ClientSession
         return true;
     }
 
+    /// <summary>The shipyard shelf a ship article is sold on (ShipyardBuy), or null for an article of the bag.</summary>
+    private int? YardViewFor(string name)
+    {
+        if (Sea.Data.FindAmmunition(name) != null) return SeaPackets.YardAmmunitionView;
+        if (IsShipArm(name) || IsShipFitting(name) || Sea.Data.FindCannon(name) != null) return SeaPackets.YardEquipmentView;
+        if (SeaWeapons.Mine(name) != null || FishingNet(name)) return YardPartsView;
+        return null;
+    }
+
+    /// <summary>Buys a ship article from an NPC's shop shelf by the shipyard's rules (onto the ship; ammunition by the lot).</summary>
+    private bool BuyAsAtShipyard(int view, string name, int count)
+    {
+        if (view == SeaPackets.YardAmmunitionView && Sea.Data.FindAmmunition(name) is { } ammunition)
+            count = (count + Math.Max(1, ammunition.Lot) - 1) / Math.Max(1, ammunition.Lot);
+        bool had = _yard.TryGetValue(view, out List<string>? saved);
+        _yard[view] = [name];
+        try
+        {
+            return ShipyardBuy(view, 1, count);
+        }
+        finally
+        {
+            if (had) _yard[view] = saved!;
+            else _yard.Remove(view);
+        }
+    }
+
     public bool ShipyardBuy(int view, int index, int quantity)
     {
         if (!_yard.TryGetValue(view, out List<string>? shelf)) return false;
