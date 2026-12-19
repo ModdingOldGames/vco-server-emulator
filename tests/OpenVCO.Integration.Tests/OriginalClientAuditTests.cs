@@ -250,11 +250,15 @@ public sealed class OriginalClientAuditTests
         Assert.True(await client.PumpUntilAsync(() => client.World.View(17)?.Items.Count > 0 && client.World.View(22)?.Items.Count > 0, Wait), "item/ship tabs are empty");
         Assert.All(client.World.View(17)!.Items.Values, item => Assert.StartsWith("IDName", (string)item["Name"]));
 
-        // A ship part from the item tab goes into the bag.
+        // A ship part from the item tab is paid for and goes to the ship (its pages, or fitted: a net, a mine), not the bag
+        // (Soldier96 2026-12-18 SHIP-09).
         var part = client.World.View(17)!.Items.First();
         string name = (string)part.Value["Name"];
+        var buyer = _fixture.Server!.Context.World.Sessions.First(s => s.Name == "Itaudyard");
+        long silver = buyer.Money;
         client.Command($"Buy 17 {part.Key} 2");
-        Assert.True(await client.PumpUntilAsync(() => Carried(client, name) >= 2, Wait), "the ship part was not bought");
+        Assert.True(await client.PumpUntilAsync(() => buyer.Money < silver, Wait), "the ship part was not bought");
+        Assert.Equal(0, Carried(client, name));
     }
 
     // 7. Trade goods: GoodsInfo carries a price for every goods slot.

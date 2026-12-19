@@ -394,7 +394,8 @@ public sealed class BotShipRebuildTests
         Say("stats: " + runner.Bots[0].Stats);
         Assert.True(rebuilt, "the bot did not rebuild its ship");
         Assert.True(runner.Bots[0].Stats!.ShipsRebuilt >= 1);
-        Assert.True(runner.Bots[0].Stats!.ShipMaterialsBought >= 6, "the bot should have bought timber, pig iron, a mast and a helm");
+        // timber and pig iron, two of each (a rebuild asks for no mast or helm since SHIP-11)
+        Assert.True(runner.Bots[0].Stats!.ShipMaterialsBought >= 4, "the bot should have bought timber and pig iron");
         lock (server.Context.World.Sync) Assert.True(session.Money <= 12_000 - 500 - 4 * 2000, $"silver left {session.Money}: the yard's timber and metal cost 2,000 each");
     }
 }
