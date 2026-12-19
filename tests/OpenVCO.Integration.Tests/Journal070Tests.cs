@@ -97,7 +97,7 @@ public sealed class Journal070Tests
         Assert.Equal("Aiolia, King of Athens", king.Name);
         Assert.Equal(29133, king.Id);
         // on the landing, not half off the step (Soldier96 2026-12-18 REP-01)
-        Assert.Equal((67.2f, -60.6f), (king.X, king.Z));
+        Assert.Equal((67.8f, -62.3f), (king.X, king.Z));
         Assert.InRange(king.Y, 24.9f, 25.2f);
         Assert.Equal(king.Id, Book.Find(518)!.Giver);
         Assert.Equal(king.Id, Book.Find(5180250)!.Target);

@@ -329,7 +329,7 @@ public sealed partial class ClientSession
         {
             Send(NpcMenuPacket(npc,
             [
-                (DialogueEntry.Text, 0, $"Your shared storage: every one of your characters can open it at any banker. Click something in your bag "
+                (DialogueEntry.Text, 0, $"Your account storage: every character of your account can open it at any banker or warehouse keeper. Click something in your bag "
                     + $"to store it here, click something in the box to take it back. It holds {Rule.Economy.SharedStorageSlots} stacks{(Rule.Economy.SharedStorageLoad > 0 ? $" within {Rule.Economy.SharedStorageLoad:N0} loads" : ", with no weight limit")}."),
                 (DialogueEntry.Option, (int)DialogueAction.Warehouse, "Open my own warehouse instead"),
                 (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
@@ -343,7 +343,7 @@ public sealed partial class ClientSession
                 + $"It holds {WarehouseSlots} articles within {WarehouseLoadMax:F0} loads in total."),
             (DialogueEntry.Option, (int)DialogueAction.WarehouseExpand,
                 $"Buy {Rule.Economy.WarehouseLoadLot} more loads ({(long)Rule.Economy.WarehouseLoadPrice * Rule.Economy.WarehouseLoadLot} silver)"),
-            (DialogueEntry.Option, (int)DialogueAction.SharedStorage, "Shared storage (all your characters)"),
+            (DialogueEntry.Option, (int)DialogueAction.SharedStorage, SharedStorageLabel),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
         ]), "(npc dialogue)");
         Log.Info(Tag, $"{Name} opens the warehouse ({Character.Warehouse.Count} stacks)");

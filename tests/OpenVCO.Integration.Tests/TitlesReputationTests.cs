@@ -54,7 +54,9 @@ public sealed class TitlesReputationTests
         {
             NpcDefinition npc = Data.Npcs[court.NpcId];
             Assert.Equal(court.Scene, npc.Scene);
-            Assert.True(MathF.Abs(npc.X - court.X) < 1f && MathF.Abs(npc.Z - court.Z) < 1f, $"{court.Name} stands at ({npc.X}, {npc.Z})");
+            // within 3 m of the map pin: a pin marks the spot, not the stance (Aiolia's pin is on the top step's edge, he stands
+            // 2.5 m back on the landing, rc10)
+            Assert.True(MathF.Sqrt((npc.X - court.X) * (npc.X - court.X) + (npc.Z - court.Z) * (npc.Z - court.Z)) < 3f, $"{court.Name} stands at ({npc.X}, {npc.Z})");
             Assert.Contains(npc.Options, option => option.Action == DialogueAction.Nobility);
         }
         // the ten rulers whose 0.70 menus carry the title option

@@ -55,10 +55,41 @@ public sealed class EventDirectory
     /// in its months, for the fishing envoys).</summary>
     public bool Visible(NpcDefinition npc)
     {
+        // kept out of the world (npc-hidden.csv, no completable quest) or outside its quests' event windows (NpcPresence)
+        if (npc.Hidden.Length > 0) return false;
+        if (npc.QuestWindows.Count > 0 && !QuestWindowOpen(npc)) return false;
         if (npc.Event.Length == 0) return true;
         if (Catalog.Find(npc.Event) is not { } definition || !Active(definition)) return false;
         if (!Catalog.NpcIds.TryGetValue(npc.Id, out var entry) || entry.Npc.Months.Count == 0 || _forced.Contains(definition.Key)) return true;
         return entry.Npc.Months.Contains(GameClock.Now.Month);
+    }
+
+    /// <summary>Whether one of the event windows of this NPC's quests is open now (the quests' own rule, ClientSession.EventActive).</summary>
+    public bool QuestWindowOpen(NpcDefinition npc)
+        => npc.QuestWindows.Any(window => ClientSession.EventWindowOpen(_context.Data.Rules.Pvp, window, GameClock.Now));
+
+    /// <summary>NPCs with quest windows shown at the last Refresh (null before the first).</summary>
+    private HashSet<int>? _windowShown;
+
+    /// <summary>Shows or removes the NPCs whose quests' event window opened or closed since the last check.</summary>
+    private void RefreshQuestWindows()
+    {
+        bool first = _windowShown == null;
+        _windowShown ??= [];
+        foreach (NpcDefinition npc in _context.Data.Npcs.Values.Where(n => n.QuestWindows.Count > 0 && n.Hidden.Length == 0))
+        {
+            bool on = Visible(npc);
+            if (on == _windowShown.Contains(npc.Id)) continue;
+            if (on) _windowShown.Add(npc.Id);
+            else _windowShown.Remove(npc.Id);
+            if (first) continue;
+            Log.Info("Events", $"{npc.Name} ({npc.Id}) {(on ? "arrives for" : "leaves after")} the event window {string.Join(" / ", npc.QuestWindows)}");
+            foreach (ClientSession session in _context.World.InScene(npc.Scene, 0))
+            {
+                if (on) session.ShowNpc(npc);
+                else session.Send(ScenePackets.RemoveObject(npc.Id), "(event quest NPC leaves)");
+            }
+        }
     }
 
     /// <summary>GM: runs an event now whatever the calendar says ("force"), or stops it ("off"), or back to the calendar.</summary>
@@ -114,6 +145,7 @@ public sealed class EventDirectory
     /// <summary>Applies the start or end of events: NPCs shown or removed, monsters woken or sent away.</summary>
     public void Refresh()
     {
+        RefreshQuestWindows();
         foreach (GameEventDefinition definition in Catalog.Events)
         {
             bool on = Active(definition);

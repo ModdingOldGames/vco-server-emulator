@@ -9,6 +9,8 @@ namespace VoyageCentury.Core.Sessions;
 public sealed partial class ClientSession
 {
     private const int BankStep = 100;
+    /// <summary>The menu entry of the account's shared storage (a server feature: 0.70 has none, so no 0.70 label).</summary>
+    public const string SharedStorageLabel = "Account storage";
     private int _sailChoiceNpc;
 
     /// <summary>
@@ -80,7 +82,7 @@ public sealed partial class ClientSession
         {
             // bankers (and warehouse keepers) also open the account's shared storage, offered before the farewell
             if (option.Action == DialogueAction.Bye && npc.Options.Any(o => o.Action is DialogueAction.Bank or DialogueAction.Warehouse))
-                entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, "Shared storage (all your characters)"));
+                entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, SharedStorageLabel));
             entries.Add((DialogueEntry.Option, (int)option.Action, option.Action == DialogueAction.Sail ? "Set sail" : option.Text));
         }
         Send(NpcMenuPacket(npc.Id, entries), "(npc dialogue)");
@@ -95,6 +97,7 @@ public sealed partial class ClientSession
         }
         if (HandleExplorationRewards(target, (int)action)) return;
         if (HandleAppraisal(target, (int)action)) return;
+        if (HandleTownServiceOption(target, (int)action)) return;
         if (HandleProgressOption(target, (int)action)) return;
         if (ChooseShipyardOption(target, (int)action)) return;
         if (HandleFleetOption(target, (int)action)) return;
@@ -331,12 +334,14 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} {what} (bank {Character.Bank}, carried {Money})");
     }
 
+    /// <summary>
+    /// The banker's "Deposit" (0.70 gnnpc006.ini -40061): the bank window (DlgBank: deposit and withdraw any amount, transfer to
+    /// another captain), opened by BankMoneyInfo as the C++ reference does; no fixed-step menu. The old Deposit / Withdraw
+    /// options (100 a click) still work for older clients but are no longer offered.
+    /// </summary>
     private void ShowBank(int target)
-        => Send(NpcMenuPacket(target,
-        [
-            (DialogueEntry.Text, 0, $"You have {Character.Bank} gold in the bank and carry {Money}."),
-            (DialogueEntry.Option, (int)DialogueAction.Deposit, $"Deposit {BankStep}"),
-            (DialogueEntry.Option, (int)DialogueAction.Withdraw, $"Withdraw {BankStep}"),
-            (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
-        ]), "(npc dialogue)");
+    {
+        TalkingTo = target;
+        Send(ChatPackets.Script(0, "BankMoneyInfo"), "(bank window)");
+    }
 }

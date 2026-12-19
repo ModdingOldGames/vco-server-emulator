@@ -75,14 +75,14 @@ public sealed partial class ClientSession
         {
             (DialogueEntry.Text, 0, $"Welcome to the shipyard. The {ShipName}: hull {ShipHull}/{ShipHullMax}, sail {ShipSail}/{FleetSailMax}, "
                 + $"{Character.Sailors}/{FleetSailorsMax} sailors ({Character.SailorsWounded} wounded), {Character.CannonsLeft + Character.CannonsRight} cannons."),
-            (DialogueEntry.Option, ShipyardOption.Buy, "Buy cannons and ammunition"),
+            // 0.70 gnnpc002.ini (Shipyard Boss): Trading and Maintenance, Ship Rebuild, Figurehead Upgrade, Name the ship; the
+            // sailors are the Docker's and the Tavern Keeper's (gnnpc001 / gnnpc009, ClientSession.TownServices.cs), the dock the
+            // Docker's. The trade window holds the ships for sale on its ship tab.
+            (DialogueEntry.Option, ShipyardOption.Buy, "Buy cannons, ammunition and ships"),
             (DialogueEntry.Option, ShipyardOption.Repair, ShipRepairCost > 0 ? $"Repair hull and sail ({ShipRepairCost} silver)" : "Repair hull and sail"),
-            (DialogueEntry.Option, ShipyardOption.HireSailors, SailorCost > 0 ? $"Hire sailors ({SailorCost} silver each)" : "Hire sailors"),
-            (DialogueEntry.Option, ShipyardOption.HealSailors, "Tend the wounded sailors"),
-            (DialogueEntry.Option, ShipyardOption.DismissSailors, "Dismiss sailors"),
             (DialogueEntry.Option, ShipyardOption.Rename, $"Rename the ship ({rules.RenamePrice} gold)"),
             (DialogueEntry.Option, ShipyardOption.Sails, "Change the sails"),
-            (DialogueEntry.Option, FleetOption.Menu, "Ships, dock and refit"),
+            (DialogueEntry.Option, FleetOption.Menu, "Rebuild and refit"),
             (DialogueEntry.Option, ShipyardOption.SailOff, "Sail off"),
             (DialogueEntry.Option, ShipyardOption.Leave, "Goodbye"),
         };
@@ -102,16 +102,6 @@ public sealed partial class ClientSession
                 break;
             case ShipyardOption.Repair:
                 AskShipRepair();
-                break;
-            case ShipyardOption.HireSailors:
-                AskHireSailors();
-                break;
-            case ShipyardOption.DismissSailors:
-                AskDismissSailors();
-                break;
-            case ShipyardOption.HealSailors:
-                HealShipSailors();
-                OpenShipyardMenu(npcId);
                 break;
             case ShipyardOption.Rename:
                 AskRenameShip();
@@ -535,7 +525,8 @@ public sealed partial class ClientSession
         ShipSailorsChanged($"hires {count} sailor(s)");
     }
 
-    public void HealShipSailors()
+    /// <summary>Treats the wounded sailors at a Docker or a Tavern Keeper (ClientSession.TownServices.cs) for the price each.</summary>
+    public void HealShipSailors(int pricePerSailor)
     {
         int wounded = Character.SailorsWounded;
         if (wounded <= 0)
@@ -543,7 +534,7 @@ public sealed partial class ClientSession
             SystemMessage("None of your sailors is wounded.");
             return;
         }
-        if (!PayShipyard(wounded * SailorCost / 2)) return;
+        if (!PayShipyard(wounded * pricePerSailor)) return;
         SetSailors(Character.Sailors + wounded, 0);
         SystemMessage($"{wounded} wounded sailor(s) are fit for duty again.");
         Save();

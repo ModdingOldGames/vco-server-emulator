@@ -11,7 +11,8 @@ namespace VoyageCentury.Core.Sessions;
 /// </summary>
 public sealed partial class ClientSession
 {
-    /// <summary>NPC option (skill tutors, the Apothecary): opens the development route window [server number].</summary>
+    /// <summary>Opens the development route window [server number]. No NPC offers it any more: the 0.70 Skill Tutor's menu
+    /// (gnnpc003.ini) has no such entry and the window opens with Ctrl+S (HOTKEY_SKILL); kept for scripts and bots.</summary>
     public const int WorkRouteOption = 650;
     /// <summary>NPC option (Colonial Ministers): the list of captain fleets to join [server number].</summary>
     public const int FleetListOption = 651;

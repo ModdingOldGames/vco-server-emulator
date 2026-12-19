@@ -34,7 +34,7 @@
     "Options": [
       {
         "Action": "Bank",
-        "Text": "My account"
+        "Text": "Deposit"
       },
       {
         "Action": "Bye",
@@ -51,19 +51,11 @@
     "Y": 24.24,
     "Z": -38,
     "Facing": 337,
-    "Greeting": "Your goods are safe in this warehouse, and parcels and letters for every port pass through it.",
+    "Greeting": "Your goods are safe in this warehouse.",
     "Options": [
       {
         "Action": "Warehouse",
         "Text": "Open my warehouse"
-      },
-      {
-        "Action": "Mail",
-        "Text": "Send a parcel"
-      },
-      {
-        "Action": "Collect",
-        "Text": "Collect my mail"
       },
       {
         "Action": "Bye",

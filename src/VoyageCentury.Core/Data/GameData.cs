@@ -103,6 +103,12 @@ public sealed class NpcDefinition
     public List<NpcOption> Extra { get; set; } = [];
     /// <summary>Key of the 2008-2009 event this NPC belongs to ("" = always there; data/game/events.json).</summary>
     public string Event { get; set; } = "";
+    /// <summary>Why the server keeps this NPC out of the world ("" = shown): data/game/npc-hidden.csv, or NpcPresence (every
+    /// quest it gives or takes cannot be completed in this world). Its data stays loaded; docs/npc-presence.md.</summary>
+    public string Hidden { get; set; } = "";
+    /// <summary>Event windows "MM-DD..MM-DD" of the quests this NPC is there for (NpcPresence): the NPC stands in the world only
+    /// while one of them is open; empty = always.</summary>
+    public List<string> QuestWindows { get; set; } = [];
 }
 
 public sealed class NpcOption
@@ -231,8 +237,7 @@ public sealed class GameData
     }
 
     /// <summary>
-    /// NPC options that open the 0.70 client's own windows (docs/systems-070.md "Window feeds"): 650 development routes on the
-    /// skill tutors and the Apothecary; 625 colony founding windows and 651 captain fleets on the Colonial Ministers (the NPCs
+    /// NPC options that open the 0.70 client's own windows (docs/systems-070.md "Window feeds"): 625 colony founding windows and 651 captain fleets on the Colonial Ministers (the NPCs
     /// with option 621); 652 the item consignment window (dlgLeaveExchange) on the Bank Clerks. Numbers [server].
     /// </summary>
     private static void AddWindowOptions(Dictionary<int, NpcDefinition> npcs)
@@ -243,7 +248,6 @@ public sealed class GameData
         }
         foreach (NpcDefinition npc in npcs.Values)
         {
-            if (npc.Name == "Skill Tutor" || npc.Id == ApothecaryId) Add(npc, 650, "Development routes and special skills");
             if (npc.Name == "Bank Clerk") Add(npc, 652, "Item consignment");
             if (npc.Extra.Any(extra => extra.Option == 621))
             {
@@ -335,6 +339,10 @@ public sealed class GameData
         ShipFittings.Register(items.Goods);
         AddWindowOptions(npcs);
         cashShop.Strip(npcs.Values, items);
+        // 0.70 NPC menus (npc_menu/*.ini) and who stands in the world (docs/npc-presence.md)
+        TownServices070.Apply(npcs);
+        int listedHidden = NpcPresence.ApplyHiddenList(settings, npcs);
+        if (listedHidden > 0) Log.Info("Content", $"{listedHidden} NPC(s) of {NpcPresence.HiddenListFile} kept out of the world");
         WorkStuntCatalog.Load(settings, buffs);
         GameRules rules = GameRules.Load(settings);
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
@@ -374,6 +382,7 @@ public sealed class GameData
         book.Hide(completability.Problems);
         if (completability.Problems.Count > 0)
             Log.Info("Quests", $"{book.Hidden.Count} of {book.Quests.Count} quest(s) not offered: they cannot be completed in this world (QuestCompletability)");
+        NpcPresence.ApplyQuestPurpose(data, book);
         return data;
     }
 

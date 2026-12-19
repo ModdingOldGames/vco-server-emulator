@@ -78,7 +78,9 @@ public sealed class QuestMarkerTests
     private static List<NpcListing> Listings(GameClient client)
     {
         var (x, z) = client.World.Self.PositionAt(GameClient.Now);
-        return NpcDirectory.Build(Atlas, client.World.SceneId, x, z, Accepted(client), QuestMarks.From(client));
+        // with the server's Npc_Places, as NpcFinderController passes them: NPCs out of the world (npc-hidden.csv, event quest
+        // givers outside their window) are not listed
+        return NpcDirectory.Build(Atlas, client.World.SceneId, x, z, Accepted(client), QuestMarks.From(client), NpcPlaces.From(client));
     }
 
     /// <summary>The marks the client holds now: (npc, quest, state).</summary>

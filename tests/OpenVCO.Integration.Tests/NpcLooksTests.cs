@@ -54,7 +54,9 @@ public sealed class NpcLooksTests
         var king = _fixture.Server!.Context.Data.Npcs[29133];
         Assert.StartsWith("Aiolia", king.Name);
         Assert.InRange(king.Y, 25.0f, 25.2f);
-        Assert.InRange(king.X, 66.9f, 67.4f);
+        // rc10: 2.5 m back from the top step's edge (walk grid x - z = 126.5), facing straight down the steps (north-west)
+        Assert.InRange(king.X - king.Z, 128.9f, 131.5f);
+        Assert.Equal(3150, king.Facing);
     }
 
     [Fact]

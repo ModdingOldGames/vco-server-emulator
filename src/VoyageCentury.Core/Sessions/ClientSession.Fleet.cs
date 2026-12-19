@@ -259,8 +259,7 @@ public sealed partial class ClientSession
         {
             (DialogueEntry.Text, 0, $"Your flagship is the {ShipName}, a {type.Label} of level {type.Tier}: hull {ShipHull}/{FleetHullMax}, "
                 + $"{FleetCannonsPerSide} gun ports a side, room for {FleetSailorsMax} sailors. You own {Character.Fleet!.Count} of {Yard.Rules.FleetMax} ships."),
-            (DialogueEntry.Option, FleetOption.Market, "Show me the ships for sale"),
-            (DialogueEntry.Option, FleetOption.Dock, "Visit the dock"),
+            // the ships for sale are on the trade window's ship tab, the dock is the Docker's (0.70 gnnpc001 -40001)
             (DialogueEntry.Option, FleetOption.Rebuild, "Rebuild my ship"),
             (DialogueEntry.Option, FleetOption.Dye, "Paint the hull or dye the sails"),
             (DialogueEntry.Option, FleetOption.Supplies, "Buy dyes and shipbuilding materials"),

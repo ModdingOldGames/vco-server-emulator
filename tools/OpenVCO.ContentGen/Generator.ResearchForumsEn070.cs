@@ -318,9 +318,11 @@ public sealed partial class Generator
                 float.TryParse(north, CultureInfo.InvariantCulture, out float z))
             {
                 king.Name = $"{name}, King of Athens";
-                // west, down the steps; the guide's map point (66.4, -60.1) is on the lowest steps' edge, where he stood half
-                // off the stair (REP-01, Soldier96 2026-12-18): under 1 m up onto the landing at 25.1 m, still at the pin [estimate]
-                _leaderPositions.Add((king, x + 0.8f, z - 0.5f, 2700));
+                // the guide's map point (66.4, -60.1) is on the top steps' edge, where he stood with his feet in the stair (REP-01,
+                // Soldier96 2026-12-18; still clipping in rc9). The palace steps run diagonally (top edge x - z = 126.5 on the walk
+                // grid) and go down to the north-west: he stands 2.5 m back on the flat landing at 25.1 m, between the two
+                // blocked cells of the landing, and faces straight down the steps (315 degrees, toward the approach) [estimate]
+                _leaderPositions.Add((king, x + 1.4f, z - 2.2f, 3150));
                 king.Greeting = $"Welcome, captain. I am {name}, King of Athens. What brings you to my court?";
                 king.Source = "0.70 task.ini 5180250 and IDName00005391, VCWiki Athens NPC 4 [high]; position: Zephyrus city leaders 2008-02-17, verified on the Athens steps [medium]; model and facing [estimate]";
                 EnApplied("traders");

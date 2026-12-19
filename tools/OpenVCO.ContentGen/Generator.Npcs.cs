@@ -13,8 +13,8 @@ public sealed partial class Generator
     private static readonly Dictionary<string, RoleDef> Roles = new()
     {
         ["Bank Clerk"] = new("Bank Clerk", 3201063, new[] { "Bank", "Bye" }, null, "Welcome to the bank of {0}. Your silver is safe with us."),
-        ["Warehouse Manager"] = new("Warehouse Manager", 3201013, new[] { "Warehouse", "Mail", "Collect", "Bye" }, null, "Goods left with me in {0} are kept safe, and parcels and letters pass through my hands."),
-        ["Bank Clerk & Warehouseman"] = new("Bank Clerk", 3201063, new[] { "Bank", "Warehouse", "Mail", "Collect", "Bye" }, null, "I keep both the strongroom and the warehouse of {0}."),
+        ["Warehouse Manager"] = new("Warehouse Manager", 3201013, new[] { "Warehouse", "Bye" }, null, "Goods left with me in {0} are kept safe."),
+        ["Bank Clerk & Warehouseman"] = new("Bank Clerk", 3201063, new[] { "Bank", "Warehouse", "Bye" }, null, "I keep both the strongroom and the warehouse of {0}."),
         ["Skill Tutor"] = new("Skill Tutor", 3201074, new[] { "SkillTutor", "Bye" }, null, "Come to me to learn new skills and to open their next phase."),
         ["Guild Manager"] = new("Guild Manager", 3201071, new[] { "Guild", "Bye" }, null, "Captains who sail under one banner register their guild with me."),
         ["Blacksmith"] = new("Blacksmith", 3201005, new[] { "Trade", "Bye" }, "smithy", "Blades, guns and tools, forged here in {0}."),

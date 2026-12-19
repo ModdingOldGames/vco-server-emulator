@@ -91,6 +91,7 @@ public sealed class QuestCompletability
             if (q.Giver != 0)
             {
                 if (!data.Npcs.TryGetValue(q.Giver, out NpcDefinition? giver)) Fail(q, $"giver NPC {q.Giver} does not exist");
+                else if (giver.Hidden.Length > 0) Fail(q, $"giver {giver.Name} is kept out of the world ({giver.Hidden})");
                 else if (!Reachable(data, giver.Scene) && !data.Scenes.Exists(giver.Scene)) Fail(q, $"giver {giver.Name} stands in scene {giver.Scene}, which does not exist");
             }
             else if (!chained.Contains(q.Id) && q.Id != PrologueFirst && !(text.GuideGroup(q.Id) > 0 && (q.Source.Contains("NewTask", StringComparison.Ordinal) || q.Source.Contains("Tasks.ini", StringComparison.Ordinal))))
@@ -98,7 +99,9 @@ public sealed class QuestCompletability
             if (q.Kind is QuestKind.Talk or QuestKind.Deliver || q.Kind == QuestKind.Bring && q.Target != 0)
             {
                 int target = q.Target != 0 ? q.Target : q.Giver;
-                if (target != 0 && !data.Npcs.ContainsKey(target)) Fail(q, $"turn-in NPC {target} does not exist");
+                NpcDefinition? turnIn = null;
+                if (target != 0 && !data.Npcs.TryGetValue(target, out turnIn)) Fail(q, $"turn-in NPC {target} does not exist");
+                else if (turnIn is { Hidden.Length: > 0 }) Fail(q, $"turn-in NPC {turnIn.Name} is kept out of the world ({turnIn.Hidden})");
             }
             if (q.Kind == QuestKind.Kill)
             {
