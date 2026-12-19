@@ -228,13 +228,24 @@ public sealed partial class CodexBook
 
     private bool QuestShown(QuestDefinition q) => !_quests.IsHidden(q.Id);
 
+    /// <summary>The quest's group as the Voyage Log names it: the 0.70 quest guide's group (Profession Quest, Novice Task ...)
+    /// for the tasks that guide knows, else the quest's category.</summary>
+    private string QuestCategory(QuestDefinition q)
+    {
+        int group = _clientText.GuideGroup(q.Id);
+        if (group > 0 && (q.Source.Contains("NewTask", StringComparison.Ordinal) || q.Source.Contains("Tasks.ini", StringComparison.Ordinal))
+            && _clientText.GuideGroupName(group) is { Length: > 0 } name)
+            return name;
+        return q.Category.Length > 0 ? Name(q.Category) : "Other tasks";
+    }
+
     private void IndexQuests()
     {
         foreach (QuestDefinition q in _quests.Quests)
         {
             if (!QuestShown(q)) continue;
             string giver = _data.Npcs.TryGetValue(q.Giver, out NpcDefinition? n) && NpcShown(n) ? Name(n.Name) : "";
-            string category = q.Category.Length > 0 ? Name(q.Category) : "Other tasks";
+            string category = QuestCategory(q);
             string sub = (q.MinLevel > 0 ? "Lv " + q.MinLevel + " · " : "") + (giver.Length > 0 ? giver + " · " : "") + category;
             Add("quest", q.Id.ToString(CultureInfo.InvariantCulture), QuestTitle(q), sub, category, q.Id, 0, giver + " " + q.TargetName);
         }

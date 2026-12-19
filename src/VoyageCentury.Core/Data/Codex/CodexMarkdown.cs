@@ -144,10 +144,10 @@ public static class CodexMarkdown
         return cells;
     }
 
-    /// <summary>The words of a guide for the search index (markup and link targets removed, labels kept).</summary>
     /// <summary>The picture file of a screenshot target ("shot:deck.png" is "deck.png").</summary>
     private static string ShotFile(string target) => target.StartsWith("shot:", StringComparison.Ordinal) ? target[5..] : Path.GetFileName(target);
 
+    /// <summary>The words of a guide for the search index (markup and link targets removed, labels kept).</summary>
     public static string PlainText(string markdown)
     {
         string text = Comment.Replace(markdown, " ");

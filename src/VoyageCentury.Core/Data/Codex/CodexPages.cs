@@ -402,7 +402,11 @@ public sealed partial class CodexBook
         if (q.Gold > 0) rewards.Add(N(q.Gold) + " silver");
         if (q.Experience > 0) rewards.Add(N(q.Experience) + " " + SkillName(q.Skill) + " EXP");
         foreach ((string skill, int amount) in q.SkillRewards) if (amount > 0) rewards.Add(N(amount) + " " + SkillName(skill) + " EXP");
-        foreach (QuestItem item in q.RewardItems.Where(i => Shown(i.Name))) rewards.Add((item.Choice || q.RewardChoice ? "one of: " : "") + Math.Max(1, item.Amount) + " x " + ItemLink(item.Name));
+        var items = q.RewardItems.Where(i => Shown(i.Name)).ToList();
+        var choice = items.Where(i => i.Choice || q.RewardChoice).ToList();
+        foreach (QuestItem item in items.Except(choice)) rewards.Add(Math.Max(1, item.Amount) + " x " + ItemLink(item.Name));
+        if (choice.Count == 1) rewards.Add(Math.Max(1, choice[0].Amount) + " x " + ItemLink(choice[0].Name));
+        else if (choice.Count > 1) rewards.Add("one of: " + string.Join(", ", choice.Select(i => Math.Max(1, i.Amount) + " x " + ItemLink(i.Name))));
         if (q.Reputation > 0) rewards.Add(N(q.Reputation) + " reputation");
         if (q.RewardTitle.Length > 0) rewards.Add("title: " + Name(q.RewardTitle));
         if (rewards.Count > 0) { H(b, "Rewards"); foreach (string r in rewards) Li(b, r); }
