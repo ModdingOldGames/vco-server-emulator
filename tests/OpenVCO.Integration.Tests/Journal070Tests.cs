@@ -96,7 +96,8 @@ public sealed class Journal070Tests
         var king = Assert.Single(city, n => n.Name.Contains("King of Athens") || n.Name.Contains("Aiolia"));
         Assert.Equal("Aiolia, King of Athens", king.Name);
         Assert.Equal(29133, king.Id);
-        Assert.Equal((66.4f, -60.1f), (king.X, king.Z));
+        // on the landing, not half off the step (Soldier96 2026-12-18 REP-01)
+        Assert.Equal((67.2f, -60.6f), (king.X, king.Z));
         Assert.InRange(king.Y, 24.9f, 25.2f);
         Assert.Equal(king.Id, Book.Find(518)!.Giver);
         Assert.Equal(king.Id, Book.Find(5180250)!.Target);
@@ -113,7 +114,13 @@ public sealed class Journal070Tests
         var quest = Book.Find(5160200)!;
         NpcDialogueMessage? page = null;
         client.DialogueOpened += message => { if (message.ObjectId == quest.Giver) page = message; };
-        lock (World.Sync) session.ShowQuestDetails(quest.Giver, quest);
+        lock (World.Sync)
+        {
+            // a chain step is offered once the step before it is done (QuestBook.StepReached, 53db545)
+            foreach (QuestDefinition before in Book.Quests.Where(q => q.Next == quest.Id))
+                session.Character.CompletedQuests.Add(new VoyageCentury.Core.Persistence.QuestProgress { Id = before.Id });
+            session.ShowQuestDetails(quest.Giver, quest);
+        }
         Assert.True(await client.PumpUntilAsync(() => page != null, Wait));
         string story = page!.Entries[0].Text;
         Assert.Contains("friend Adis for information.", story);
