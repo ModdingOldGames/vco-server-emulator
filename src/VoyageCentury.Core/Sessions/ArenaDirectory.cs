@@ -24,10 +24,13 @@ public sealed partial class ArenaDirectory
 
     /// <summary>Preparation at the start of each round: nobody can hurt anybody (Honor Arena: 60 s invisible preparation,
     /// research secE #2 [high]). Tests set it to 0.</summary>
-    public static int PrepSeconds { get; set; } = 60;
+    public static int PrepSeconds { get; set; } = DefaultPrepSeconds;
+
+    /// <summary>The game's preparation time and rounds; the guide tables print these, not the values a test fixture set.</summary>
+    public const int DefaultPrepSeconds = 60, DefaultSoloRounds = 3;
 
     /// <summary>Rounds of a solo match: best of three (Honor Arena, research secE #2 [high]); the first to two round wins takes it.</summary>
-    public static int SoloRounds { get; set; } = 3;
+    public static int SoloRounds { get; set; } = DefaultSoloRounds;
 
     private static readonly ConditionalWeakTable<ServerContext, ArenaDirectory> Directories = new();
     private readonly ServerContext _context;

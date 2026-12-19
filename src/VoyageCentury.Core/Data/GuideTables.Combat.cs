@@ -327,7 +327,7 @@ public static partial class GuideTables
         [
             [
                 "Arena match", "any time (queue at the Arena Manager)", "anyone, 1 v 1, land or sea",
-                $"best of {ArenaDirectory.SoloRounds} rounds; {ArenaDirectory.PrepSeconds} s to prepare, {ArenaDirectory.MatchSeconds / 60} min a round; time-out: more damage wins",
+                $"best of {ArenaDirectory.DefaultSoloRounds} rounds; {ArenaDirectory.DefaultPrepSeconds} s to prepare, {ArenaDirectory.MatchSeconds / 60} min a round; time-out: more damage wins",
                 $"win {ArenaDirectory.WinPoints} arena points and {Cell(ArenaDirectory.WinSilver)} silver; a loss gives {ArenaDirectory.LosePoints}",
             ],
             [
