@@ -605,6 +605,14 @@ Follow-ups (2026-12-11, second pass):
   sideways in stand3 and swings it behind in plant3, and no 0.70 clip holds a tool upright in one hand at the side, so
   WearProp LeftHand stays. The sowing clip plant3 is overhead-then-strike for the woman (5791-5815) and a bent forward chop
   for the man (8706-8721) [data]. 0.70 has no hand-held fishing rod or collecting tool (fishing is from the ship).
+- Hoe hold, rc10 (2026-12-19): the hoes now wear the long-handled hoe object\4000050 (on carrier object\4999999, label
+  "02"; 4001190-4001210 are hammers). BBO has the same files (model, carrier, weapon\0\4000050.ini, man.AN / woman.AN,
+  ActGroup [3]); the owner's BBO screenshots of a planter (ScreenShot_0102-0108, BBO set to OldAction = 0, the
+  animation_new clips) show the hoe carried across the body in both hands, blade hanging down, and the two-handed plant3
+  swing. The client gives a tool carried on s_weapon2 the same half turn as the tools mounted there directly, so the
+  0.70 clips show that hold in both action sets (old set: head by the right shoulder; animation_new: low at the right
+  hand). The earlier by-eye re-pose (client World/HoeGrip: hoe planted upright between the feet) is removed.
+  Screenshots: audit-shots/rc10-hoe.
 - Still open: the seed tooltip's "Special Skill requirement" line (suspend_goods.ini [common] "Requirement ${NeedUSkill}"
   needs a NeedUSkill property the server does not send), and "Weight" as the stack's total with "Single Unit Weight"
   (BaseWeight) as in the video's "Weight 1.00 (2)" (the server sends the unit weight as Weight).
