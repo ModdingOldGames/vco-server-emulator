@@ -71,7 +71,8 @@ public sealed class StandInDoorTests
 
     /// <summary>
     /// A player on the street walks into every stand-in door (the Athens Tavern first, the owner's report rc10) and arrives
-    /// in the room, then walks out again by its way out.
+    /// in the room. Doors whose 0.70 mark lies inside the building (Bordeaux, Lisbon, Hormuz, Calicut, Nagasaki) stand on
+    /// the doorstep (ContentGen KeepDoorsOnOpenGround), so walking at them works as well.
     /// </summary>
     [Client070InstallFact]
     public async Task Walking_into_every_stand_in_door_enters_the_room()
@@ -94,20 +95,10 @@ public sealed class StandInDoorTests
             bool inside = await client.PumpUntilAsync(() => client.World.SceneId == room, TimeSpan.FromSeconds(8));
             if (!inside)
             {
-                // the door click (the door cursor on the gate): the server walks the player there and takes the door
-                OnServer(client, s => { s.TeleportTo(sx, sz); s.OnLinkClicked(door.Id); });
-                bool clicked = await client.PumpUntilAsync(() => client.World.SceneId == room, TimeSpan.FromSeconds(10));
-                string grid = "";
-                OnServer(client, s =>
-                {
-                    var g = OpenVCO.Formats.Navigation.SceneNavigation.ForMovement(TestEnvironment.ClientPath, door.Scene, false);
-                    var near = g?.NearestWalkable(door.X, door.Z, 20);
-                    grid = g == null ? "no grid" : $"door walkable {g.IsWalkable(door.X, door.Z)}, nearest open {near}, start walkable {g.IsWalkable(sx, sz)}";
-                });
-                _output.WriteLine($"{room} by link {door.Id} from {door.Scene} at ({door.X:F1},{door.Z:F1}) r {door.Radius}: walk failed from ({sx:F1},{sz:F1}), click {(clicked ? "works" : "fails")}; {grid}");
-                // the Athens Tavern door stands on open street: walking into it must take the player in (rc10 report)
-                if (room == 1024004) failed.Add($"{room} by link {door.Id}: walking into the door does not enter");
-                if (!clicked) { failed.Add($"{room} by link {door.Id} from {door.Scene}: neither walking in nor a click opens it"); continue; }
+                // where the walk ended, to tell an off-grid door (ContentGen KeepDoorsOnOpenGround) from a blocked street
+                string where = $"stopped at ({client.World.Self.X:F1},{client.World.Self.Z:F1})";
+                failed.Add($"{room} by link {door.Id} from {door.Scene} at ({door.X:F1},{door.Z:F1}) r {door.Radius}: walking in from ({sx:F1},{sz:F1}) does not enter; {where}");
+                continue;
             }
             await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(2));
             _output.WriteLine($"{room} entered by link {door.Id} from {door.Scene}");

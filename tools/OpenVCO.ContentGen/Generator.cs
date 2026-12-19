@@ -49,6 +49,7 @@ public sealed partial class Generator
         BuildLinks();
         ApplyResearchEntrances();
         AddInstancePortals070();
+        KeepDoorsOnOpenGround();
         BuildItems();
         if (Is070) ApplyWorld070TraderGoods();
         BuildNpcs();
