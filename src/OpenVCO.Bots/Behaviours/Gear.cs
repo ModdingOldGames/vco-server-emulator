@@ -47,7 +47,14 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>One of these tools is worn or carried and not worn out (no tools needed: true).</summary>
         public static bool HasTool(BotContext c, IList<string> tools)
-            => tools.Count == 0 || c.See.Worn.Concat(Carried(c)).Any(slot => tools.Contains(slot.Name) && Usable(slot));
+            => tools.Count == 0 || c.See.Worn.Concat(Carried(c)).Concat(ShipGear(c)).Any(slot => tools.Contains(slot.Name) && Usable(slot));
+
+        /// <summary>The ship's equipment cells (view 10: a fishing net bought at the shipyard is fitted at once, SHIP-09) and the
+        /// ship's Equip page (gear taken off).</summary>
+        private static IEnumerable<ItemSlot> ShipGear(BotContext c)
+            => c.See.Items(ShipEquipmentView).Concat(c.See.Items(ViewId.ShipEquip));
+
+        private const int ShipEquipmentView = 10;
 
         /// <summary>
         /// True when one of the tools is worn and usable. Otherwise right-clicks the best one carried (the later in the node's

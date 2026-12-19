@@ -371,7 +371,8 @@ public sealed class BotPursuitTests
             foreach (string net in ClientSession.FishingNets) while (netter.Owned(net) > 0) netter.TakeOwned(net, 1, "(test)");
             netter.SendSkillState();
         }
-        bool bought = await WaitAsync(() => Locked(server, () => Session(server, "Netter") is { } s && ClientSession.FishingNets.Any(net => s.Owned(net) > 0)), TimeSpan.FromSeconds(150));
+        // a net bought at the shipyard is fitted to the ship at once (SHIP-09)
+        bool bought = await WaitAsync(() => Locked(server, () => Session(server, "Netter") is { } s && (s.Character.ShipNet != null || ClientSession.FishingNets.Any(net => s.Owned(net) > 0))), TimeSpan.FromSeconds(150));
         await StopAsync(stop, running);
         Assert.True(bought, "the bot bought no fishing net");
     }
