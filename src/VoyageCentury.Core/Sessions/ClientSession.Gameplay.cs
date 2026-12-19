@@ -34,7 +34,8 @@ public sealed partial class ClientSession
     /// <summary>The instance loot of a floor boss killed in this player's team copy (InstanceDefinition.FloorBossLoot).</summary>
     private IEnumerable<(string Item, int Amount)> RollFloorBossLoot(MonsterDefinition monster)
     {
-        if (Copy <= 0 || monster.Id == 0) yield break;
+        // a team copy only: a player who came in alone (rc10 owner decision: instances can be entered solo) gets the floor's own loot
+        if (Copy <= 0 || monster.Id == 0 || Team is not { Members.Count: >= 2 }) yield break;
         InstanceDirectory instances = InstanceDirectory.Of(Context);
         if (instances.Copy(Copy) is not { Managed: false } copy || copy.Definition.FloorBossLoot.Count == 0
             || !copy.Definition.Has(monster.Scene) || instances.BossOf(monster.Scene)?.Id != monster.Id) yield break;

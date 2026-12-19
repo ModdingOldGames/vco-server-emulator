@@ -64,20 +64,28 @@ Mausoleum", "Madagascar Cave", "Taj Mahal") stays on the chart as well [high]. T
 
 **BBO "Instance Description" screenshots (rc10).** The owner's 252 shots of BBO's instance window are transcribed in
 `data/game/research-070/bbo/instances_bbo_screens.csv`; comparison and sources in docs/research/instances-bbo-screens.md.
-They confirm every 0.70 lower entry level (the e-book's levels stay) and fill three gaps:
+They confirm every 0.70 lower entry level (the e-book's levels stay) and fill these gaps:
 
-* **Daily entries**: BBO's "Chances Left" - 3 a day for the five old copies and the Mayan instance, 5 for Hurricane Island
-  (`DailyEntries`; was 0 = unlimited, a server default) [bbo-1.9 screens, low].
+* **Daily entries**: BBO's "Chances Left" (3 a day for the five old copies and the Mayan instance, 5 for Hurricane Island)
+  are recorded only. Owner decision 2026-12-19: no daily limit (`DailyEntries` 0; the mechanism stays for a later limit).
 * **Imperial Mausoleum ticket**: the portal takes a Royal Tomb Admission (Prop00254, used up); Juice beside the portal sells
   it for 2,000,000 (research-070 secC #15 [high], fandom [BBO era]).
 * **Instance loot**: no instance has an end chest; the loot comes from the monsters and the bosses (the Hurricane vault
   and the Mayan rescue chests are the only chests). The e-book's first loot item, rare gold, was missing from the old
-  copies: the floor boss (`InstanceDirectory.BossOf`) of a **team copy** now drops Rare Gold (`FloorBossLoot`: Mallorca
-  and Crete 20 %, Madagascar and Taj Mahal 25 %, Mausoleum 30 % [estimate]); the shared open-world floors do not. BBO's
-  instance lists are no longer applied to the old copies, and on Hurricane / Mayan ordinary monsters their candidates
-  drop 1 % (was 5 %) and never a prize of 100,000+ silver (the Flawless diamond).
+  copies: the floor boss (`InstanceDirectory.BossOf`) of a **team copy** (a team of 2 or more) now drops Rare Gold
+  (`FloorBossLoot`: Mallorca and Crete 20 %, Madagascar and Taj Mahal 25 %, Mausoleum 30 % [estimate]); a lone player's
+  copy and the shared open-world floors do not. BBO's instance lists are no longer applied to the old copies, and on
+  Hurricane / Mayan ordinary monsters their candidates drop 1 % (was 5 %) and never a prize of 100,000+ silver.
 
-Test: `InstanceBboScreensTests`.
+**Solo entry and the Leave button (rc10, owner decision 2026-12-19).** Every land instance can be entered alone: the
+e-book's "team state" (EB040701-EB040706) is not enforced (`TeamRequired` false); a team still shares one copy (owner key =
+team leader) and the level windows, the tickets and the floor keys stay. On every floor of a land instance copy the HUD
+Leave button (the sea battlefield's: `CanLeaveGroup` / `LeaveGroup`, ClientSession.InstanceLeave.cs) takes the player back
+outside to the instance's portal (`InstanceDirectory.Leave`), which leaves the copy like leaving the team does; it is greyed
+and refused with "You cannot leave during combat." while he was hit within 10 s, auto-attacks or a monster of the floor is
+after him [server]. Playerbots that finish grinding on an instance floor take the same button (GrindBehaviour).
+
+Tests: `InstanceBboScreensTests`, `InstanceSoloLeaveTests`.
 
 **Genoa and the later instances.** The 0.70 client has two Genoa scenes, "Genoa Cave" 1018008 and "Genoa Instance 9"
 1018009. No 0.70 portal, e-book page or quest leads into either of them, so they stay unlinked. The Genoa *naval*

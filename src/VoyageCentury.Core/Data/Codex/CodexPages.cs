@@ -327,7 +327,7 @@ public sealed partial class CodexBook
             H(b, "Instance");
             Kv(b, "Name", Name(inst.Name));
             if (inst.MinLevel > 0) Kv(b, "Level", inst.MinLevel + (inst.MaxLevel > inst.MinLevel ? "-" + inst.MaxLevel : "+") + (inst.Skill.Length > 0 ? " " + SkillName(inst.Skill) : ""));
-            if (inst.TeamMax > 0) Kv(b, "Team", (inst.TeamRequired ? "required, " : "") + "up to " + inst.TeamMax);
+            if (inst.TeamMax > 0) Kv(b, "Team", (inst.TeamRequired ? "required, " : "alone or a team, ") + "up to " + inst.TeamMax);
             if (inst.EntryItem.Length > 0) Kv(b, "Entry", ItemLink(inst.EntryItem) + (inst.ConsumeEntryItem ? " (used up)" : ""));
             if (inst.DailyEntries > 0) Kv(b, "Entries per day", inst.DailyEntries.ToString(CultureInfo.InvariantCulture));
             if (inst.FloorBossLoot.Count > 0)

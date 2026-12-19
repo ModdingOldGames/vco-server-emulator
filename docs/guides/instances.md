@@ -9,37 +9,41 @@ summary: Party dungeons with floor bosses (Hurricane Island, the Mayan ruins and
 
 # Instances and arenas
 
-An **instance** is a dungeon your party gets to itself: when you go in, the game opens a private copy for your team,
+An **instance** is a dungeon your party gets to itself: when you go in, the game opens a private copy for you or your team,
 with its own monsters and bosses. Most instance monsters do not respawn while the copy is open, so a floor you have
 cleared stays clear. **Arenas** are the organised way to fight other players, for points, silver and titles.
 
 ## The instances
 
 <!-- gen:instances-list -->
-| Instance | Way in | Floors | Level | Party | Ticket | Entries a day | Floor bosses also drop (team copy) | Copy closes after |
-|---|---|---|---|---|---|---|---|---|
-| Hurricane Island | [[scene:1601002\|Hurricane Island Beach]] | 6 | Bare-handed Fighting 91+ | alone or a team, up to 5 | [[item:Prop00017\|Swamp map]] (7,500,000 silver, used up) | 5 |  | 180 min |
-| Mayan Instance | [[scene:1603003\|Salinas]] | 4 | Profession 120+ | team of 2, up to 5 | [[item:Prop00251\|Crystal Stone]] (17,500,000 silver, used up) | 3 |  | 120 min |
-| Mallorca Instance | [[scene:1508012\|Mallorca Beach]] | 1 | Profession 1-81 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
-| Cretan Labyrinth Instance | [[scene:1505999\|Crete Inland]] | 3 | Profession 1-81 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
-| Madagascar Instance | [[scene:1503001\|Madagascar]] | 1 | Profession 50-111 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
-| Taj Mahal Instance | [[scene:1048999\|Bombay Suburb]] | 1 | Profession 50-111 | team of 2, up to 5 | none | 3 | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
-| Imperial Mausoleum | [[scene:1058999\|Beijing Suburb]] | 2 | Profession 80-120 | team of 2, up to 5 | [[item:Prop00254\|Royal Tomb Admission]] (2,000,000 silver, used up) | 3 | [[item:DJ007069\|Rare Gold]] (30%) | 120 min |
+| Instance | Way in | Floors | Level | Party | Ticket | Floor bosses also drop (team copy) | Copy closes after |
+|---|---|---|---|---|---|---|---|
+| Hurricane Island | [[scene:1601002\|Hurricane Island Beach]] | 6 | Bare-handed Fighting 91+ | alone or a team, up to 5 | [[item:Prop00017\|Swamp map]] (7,500,000 silver, used up) |  | 180 min |
+| Mayan Instance | [[scene:1603003\|Salinas]] | 4 | Profession 120+ | alone or a team, up to 5 | [[item:Prop00251\|Crystal Stone]] (17,500,000 silver, used up) |  | 120 min |
+| Mallorca Instance | [[scene:1508012\|Mallorca Beach]] | 1 | Profession 1-81 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
+| Cretan Labyrinth Instance | [[scene:1505999\|Crete Inland]] | 3 | Profession 1-81 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
+| Madagascar Instance | [[scene:1503001\|Madagascar]] | 1 | Profession 50-111 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
+| Taj Mahal Instance | [[scene:1048999\|Bombay Suburb]] | 1 | Profession 50-111 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
+| Imperial Mausoleum | [[scene:1058999\|Beijing Suburb]] | 2 | Profession 80-120 | alone or a team, up to 5 | [[item:Prop00254\|Royal Tomb Admission]] (2,000,000 silver, used up) | [[item:DJ007069\|Rare Gold]] (30%) | 120 min |
 <!-- /gen -->
 
 "Profession" means your profession (vocation) level. Ticket prices are the shop prices *(est.)*. The Royal Tomb
-Admission is sold by [[npc:28074|Juice]] beside the Mausoleum portal in Beijing Suburb. The daily entries
-are those of the BBO instance screens *(BBO)*; the Rare Gold chances are Reborn's own *(est.)*.
+Admission is sold by [[npc:28074|Juice]] beside the Mausoleum portal in Beijing Suburb. The Rare Gold chances
+are Reborn's own *(est.)*.
 
 How a copy works:
 
-- Each team has its own copy; a player without a team gets a copy of his own where solo entry is allowed.
+- You can go into every instance alone or with a team of up to 5. Each team shares one copy; a player without a team
+  gets a copy of his own.
 - Leaving the team puts you out of the instance. Logging out inside puts you back at the entrance when you return.
 - The copy closes when its time runs out (you are warned 5 minutes before) or 10 minutes after the last member leaves.
   Then everything inside is reset.
 - Deeper floors open only after the boss of the floor before is dead.
 - The last five instances share their floors with the open world: only going in through the instance portal gives your
   team a copy of its own.
+- The Leave button at the top left of the screen takes you back outside to the instance's portal and out of the copy;
+  your team's copy stays open for the others. It is greyed out during combat (you were hit in the last 10 seconds, you
+  are attacking, or a monster is after you).
 
 ## Hurricane Island
 
@@ -62,7 +66,7 @@ The [[npc:28002|Hell Messenger]] on the beach also leads captains with Bare-hand
 ## The Mayan ruins
 
 The [[npc:28075|Mayan Guide]] in [[scene:1603003|Salinas]] sells the [[item:Prop00251|Crystal Stone]] that opens the
-ruins; each entry uses one up. You need a team and profession level 120. Four floors lead down: the Rain Forest Relic,
+ruins; each entry uses one up. You need profession level 120. Four floors lead down: the Rain Forest Relic,
 the Deep Forest, the Lost World and the Grave City.
 
 **The rescue on the third floor.** When your party first sets foot in the Lost World, four executioners raise their axes
@@ -107,8 +111,8 @@ How to beat them:
 Bosses drop their own loot into the spoils window and pay kill EXP like any monster (see
 [[guide:land-combat|Land combat]]). There is no treasure chest at the end: an instance's loot comes from its monsters
 and bosses (the Hurricane Island vault and the Mayan rescue chests above are the only chests). In a team copy of the
-five smaller instances each floor boss can also drop [[item:DJ007069|Rare Gold]] (see the table at the top). You can
-open each instance only a few times a day (see "Entries a day"); when you have used them up, come back tomorrow.
+five smaller instances each floor boss can also drop [[item:DJ007069|Rare Gold]] (see the table at the top); a copy
+you entered alone gives none. There is no limit on how often you can go in.
 
 The instance quests add to that:
 
@@ -158,6 +162,6 @@ Arena points rank you among the arena heroes and seed you in the cups.
 
 ## Tips
 
-- Check your team's levels before you buy a ticket: everyone who goes in must meet the instance's level rule.
+- Check your levels before you buy a ticket: everyone who goes in must meet the instance's level rule.
 - Plan two hours per run: the copy closes when its time is up, boss alive or not.
 - Bring cures and food for the whole run.

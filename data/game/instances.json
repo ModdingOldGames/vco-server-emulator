@@ -20,11 +20,11 @@
       "TeamMax": 5,
       "LifetimeMinutes": 180,
       "EmptyMinutes": 10,
-      "DailyEntries": 5,
+      "DailyEntries": 0,
       "FloorKeys": {
         "1601023": "Prop00018"
       },
-      "Source": "fandom 'Hurricane Island Instance' (bare-hand level 91, map from Tom, party up to 5 per research sec1 and research-070 secC #0 [high]; the Swamp map costs 7,500,000 (12,500,000 in Jan 2008) and Tom on the beach sells it (research-070 secC #0 [high]); 4 Guardian's Hearts make the Key to grave (secC #3 [high]); the 3rd-floor quest gives a permanent key to the 4th floor [high]); client: scenes 1601020-1601025 = CJ601020 mine cave, CJ601021 lizard cave, CJ601022 Cliff valley, CJ601023 Ancient grave, CJ601024 Giant Ship, CJ601025 Secret Cave [high], Prop00017 'Swamp map', Prop00018 'Key to grave' [high]; floor order = CJ id order and fan floor bosses (Dante 4F) [medium]; lifetime 180 min (30 min a floor like the Mayan 120 min for 4; was 120, which a seeded full clear by a geared level-120 party overran: ~127 min, docs/instances-colonies-arenas.md 'Balance check after the HP refit'), empty reset 10 min, the map is used up when a party opens a copy, deeper floors open when the floor before has lost its boss [server]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Hurricane Island mine cave' needs 'Bare-Hand Fighting Ability Lv 91' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 5', taken as DailyEntries 5 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]"
+      "Source": "fandom 'Hurricane Island Instance' (bare-hand level 91, map from Tom, party up to 5 per research sec1 and research-070 secC #0 [high]; the Swamp map costs 7,500,000 (12,500,000 in Jan 2008) and Tom on the beach sells it (research-070 secC #0 [high]); 4 Guardian's Hearts make the Key to grave (secC #3 [high]); the 3rd-floor quest gives a permanent key to the 4th floor [high]); client: scenes 1601020-1601025 = CJ601020 mine cave, CJ601021 lizard cave, CJ601022 Cliff valley, CJ601023 Ancient grave, CJ601024 Giant Ship, CJ601025 Secret Cave [high], Prop00017 'Swamp map', Prop00018 'Key to grave' [high]; floor order = CJ id order and fan floor bosses (Dante 4F) [medium]; lifetime 180 min (30 min a floor like the Mayan 120 min for 4; was 120, which a seeded full clear by a geared level-120 party overran: ~127 min, docs/instances-colonies-arenas.md 'Balance check after the HP refit'), empty reset 10 min, the map is used up when a party opens a copy, deeper floors open when the floor before has lost its boss [server]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Hurricane Island mine cave' needs 'Bare-Hand Fighting Ability Lv 91' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 5' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     },
     {
       "Key": "maya",
@@ -41,12 +41,12 @@
       "EntryItem": "Prop00251",
       "ConsumeEntryItem": true,
       "TeamMax": 5,
-      "TeamRequired": true,
+      "TeamRequired": false,
       "LifetimeMinutes": 120,
       "EmptyMinutes": 10,
-      "DailyEntries": 3,
+      "DailyEntries": 0,
       "FloorKeys": {},
-      "Source": "0.70 ebooktask.ini [EB040706] 'Maya': instance level high, entry profession level 120, team state [high]; fandom 'Mayan Instance' (Salinas, level 120, a map for 35 million from an NPC in Salinas suburb, three quest floors) [high]; scenes 1602101-1602104 Rain Forest Relic, Deep Forest, Lost World, Grave City (CJ602101-CJ602104, links from Salinas and to Cruz) [high]; ticket Prop00251 'Crystal Stone' (35,000,000 halved to 17,500,000 silver in Sep 2009 v0.70; sold by the Mayan Guide in Salinas) and 5-player team: research secC_instances_hurricane_mayan_070 #7 (namelist.idres + vc.woniu.com/hd/200909/yxtz.html) [high]; lifetime and reset [server]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Deep Forest' needs 'Profession Level 120' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3', taken as DailyEntries 3 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]"
+      "Source": "0.70 ebooktask.ini [EB040706] 'Maya': instance level high, entry profession level 120, team state [high]; fandom 'Mayan Instance' (Salinas, level 120, a map for 35 million from an NPC in Salinas suburb, three quest floors) [high]; scenes 1602101-1602104 Rain Forest Relic, Deep Forest, Lost World, Grave City (CJ602101-CJ602104, links from Salinas and to Cruz) [high]; ticket Prop00251 'Crystal Stone' (35,000,000 halved to 17,500,000 silver in Sep 2009 v0.70; sold by the Mayan Guide in Salinas) and 5-player team: research secC_instances_hurricane_mayan_070 #7 (namelist.idres + vc.woniu.com/hd/200909/yxtz.html) [high]; lifetime and reset [server]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Deep Forest' needs 'Profession Level 120' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     },
     {
       "Key": "mallorca",
@@ -61,10 +61,10 @@
       "EntryItem": "",
       "ConsumeEntryItem": false,
       "TeamMax": 5,
-      "TeamRequired": true,
+      "TeamRequired": false,
       "LifetimeMinutes": 120,
       "EmptyMinutes": 10,
-      "DailyEntries": 3,
+      "DailyEntries": 0,
       "FloorKeys": {},
       "SharedFloors": true,
       "FloorBossLoot": [
@@ -75,7 +75,7 @@
           "ChancePercent": 20
         }
       ],
-      "Source": "0.70 ebooktask.ini [EB040701] 'InstanceLevel ... EntryRequirements: ProfessionLevel 1-81, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Mallorca copy' needs 'No Restrictions' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3', taken as DailyEntries 3 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]; FloorBossLoot: EB040701 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 20% [estimate: rate, slow journey; the 0.70 daily quest gives 1]"
+      "Source": "0.70 ebooktask.ini [EB040701] 'InstanceLevel ... EntryRequirements: ProfessionLevel 1-81, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Mallorca copy' needs 'No Restrictions' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); FloorBossLoot: EB040701 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 20% [estimate: rate, slow journey; the 0.70 daily quest gives 1]; solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     },
     {
       "Key": "crete",
@@ -92,10 +92,10 @@
       "EntryItem": "",
       "ConsumeEntryItem": false,
       "TeamMax": 5,
-      "TeamRequired": true,
+      "TeamRequired": false,
       "LifetimeMinutes": 120,
       "EmptyMinutes": 10,
-      "DailyEntries": 3,
+      "DailyEntries": 0,
       "FloorKeys": {},
       "SharedFloors": true,
       "FloorBossLoot": [
@@ -106,7 +106,7 @@
           "ChancePercent": 20
         }
       ],
-      "Source": "0.70 ebooktask.ini [EB040702] 'InstanceLevel ... EntryRequirements: ProfessionLevel 1-81, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Crete Maze copy' needs 'No Restrictions' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3', taken as DailyEntries 3 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]; FloorBossLoot: EB040702 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 20% [estimate: rate, slow journey; the 0.70 daily quest gives 1]"
+      "Source": "0.70 ebooktask.ini [EB040702] 'InstanceLevel ... EntryRequirements: ProfessionLevel 1-81, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Crete Maze copy' needs 'No Restrictions' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); FloorBossLoot: EB040702 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 20% [estimate: rate, slow journey; the 0.70 daily quest gives 1]; solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     },
     {
       "Key": "madagascar",
@@ -121,10 +121,10 @@
       "EntryItem": "",
       "ConsumeEntryItem": false,
       "TeamMax": 5,
-      "TeamRequired": true,
+      "TeamRequired": false,
       "LifetimeMinutes": 120,
       "EmptyMinutes": 10,
-      "DailyEntries": 3,
+      "DailyEntries": 0,
       "FloorKeys": {},
       "SharedFloors": true,
       "FloorBossLoot": [
@@ -135,7 +135,7 @@
           "ChancePercent": 25
         }
       ],
-      "Source": "0.70 ebooktask.ini [EB040703] 'InstanceLevel ... EntryRequirements: ProfessionLevel 50-111, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Madagascar copy' needs 'Profession Level 50' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3', taken as DailyEntries 3 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]; FloorBossLoot: EB040703 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 25% [estimate: rate, slow journey; the 0.70 daily quest gives 1]"
+      "Source": "0.70 ebooktask.ini [EB040703] 'InstanceLevel ... EntryRequirements: ProfessionLevel 50-111, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Madagascar copy' needs 'Profession Level 50' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); FloorBossLoot: EB040703 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 25% [estimate: rate, slow journey; the 0.70 daily quest gives 1]; solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     },
     {
       "Key": "tajmahal",
@@ -150,10 +150,10 @@
       "EntryItem": "",
       "ConsumeEntryItem": false,
       "TeamMax": 5,
-      "TeamRequired": true,
+      "TeamRequired": false,
       "LifetimeMinutes": 120,
       "EmptyMinutes": 10,
-      "DailyEntries": 3,
+      "DailyEntries": 0,
       "FloorKeys": {},
       "SharedFloors": true,
       "FloorBossLoot": [
@@ -164,7 +164,7 @@
           "ChancePercent": 25
         }
       ],
-      "Source": "0.70 ebooktask.ini [EB040704] 'InstanceLevel ... EntryRequirements: ProfessionLevel 50-111, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Taj Mahal Instance' needs 'Profession Level 50' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3', taken as DailyEntries 3 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]; FloorBossLoot: EB040704 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 25% [estimate: rate, slow journey; the 0.70 daily quest gives 1]"
+      "Source": "0.70 ebooktask.ini [EB040704] 'InstanceLevel ... EntryRequirements: ProfessionLevel 50-111, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Taj Mahal Instance' needs 'Profession Level 50' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); FloorBossLoot: EB040704 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 25% [estimate: rate, slow journey; the 0.70 daily quest gives 1]; solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     },
     {
       "Key": "mausoleum",
@@ -180,10 +180,10 @@
       "EntryItem": "Prop00254",
       "ConsumeEntryItem": true,
       "TeamMax": 5,
-      "TeamRequired": true,
+      "TeamRequired": false,
       "LifetimeMinutes": 120,
       "EmptyMinutes": 10,
-      "DailyEntries": 3,
+      "DailyEntries": 0,
       "FloorKeys": {},
       "SharedFloors": true,
       "FloorBossLoot": [
@@ -194,7 +194,7 @@
           "ChancePercent": 30
         }
       ],
-      "Source": "0.70 ebooktask.ini [EB040705] 'InstanceLevel ... EntryRequirements: ProfessionLevel 80-120, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Imperial Tomb copy' needs 'Profession Level 80' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3', taken as DailyEntries 3 (fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low; 0.70 gives no number, 0 = unlimited was a server default]; FloorBossLoot: EB040705 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 30% [estimate: rate, slow journey; the 0.70 daily quest gives 1]; ticket Prop00254 'Royal Tomb Admission' (0.70 namelist [high]), 2,000,000 silver from Juice beside the portal: research-070 secC_instances_hurricane_mayan_070 #15 (17173/52pk guides) [high] and fandom 'Imperial Tomb Instance' ('a map which can be bought from Juice for 2 Million Silver') [BBO era]; used up like the Hurricane and Mayan tickets [inference]"
+      "Source": "0.70 ebooktask.ini [EB040705] 'InstanceLevel ... EntryRequirements: ProfessionLevel 80-120, team state' [high: levels, team]; the portal and its quest NPC: map2 world pins (namelist oldcopy*) [high]; the floors stay the shared 2007 dungeon for every other entrance (the 0.70 map keeps both the old entrance and the portal) [inference]; TeamMax 5, LifetimeMinutes 120, EmptyMinutes 10 as the Mayan instance [server estimate]; BBO Instance Description window (owner screenshots 2026-12, data/game/research-070/bbo/instances_bbo_screens.csv): 'Imperial Tomb copy' needs 'Profession Level 80' (agrees with the 0.70 lower level; the 0.70 rule wins) and shows 'Chances Left: 3' (BBO's daily limit; fandom 'Crete Maze Instance': 3 clears are the daily limit) [bbo-1.9 screens, low], recorded only: owner decision 2026-12-19, no daily limit (DailyEntries 0); FloorBossLoot: EB040705 'Loot: rare gold, ...' [high: item]; no end chest: the BBO window lists one loot set per instance and the BBO-era guides name monster and boss drops (docs/research/instances-bbo-screens.md); the floor boss of a team copy drops Rare Gold 30% [estimate: rate, slow journey; the 0.70 daily quest gives 1]; ticket Prop00254 'Royal Tomb Admission' (0.70 namelist [high]), 2,000,000 silver from Juice beside the portal: research-070 secC_instances_hurricane_mayan_070 #15 (17173/52pk guides) [high] and fandom 'Imperial Tomb Instance' ('a map which can be bought from Juice for 2 Million Silver') [BBO era]; used up like the Hurricane and Mayan tickets [inference]; solo or team: owner decision 2026-12-19, every land instance can be entered alone (the 0.70 e-book's 'team state' is not enforced); a team shares one copy"
     }
   ]
 }

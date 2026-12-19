@@ -9,7 +9,7 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>
 /// rc10 owner request: the BBO "Instance Description" screenshots (data/game/research-070/bbo/instances_bbo_screens.csv,
 /// docs/research/instances-bbo-screens.md) against our instances. The 0.70 entry levels stay; the window's "Chances Left"
-/// become the daily entries; the Imperial Mausoleum takes its Royal Tomb Admission (sold by Juice); the old copies' own loot
+/// are recorded only (owner decision 2026-12-19: no daily limit); the Imperial Mausoleum takes its Royal Tomb Admission (sold by Juice); the old copies' own loot
 /// (the 0.70 e-book's rare gold) comes from the floor bosses of a team copy - there is no end chest; BBO's instance lists put
 /// no prize on ordinary monsters.
 /// </summary>
@@ -36,14 +36,15 @@ public sealed class InstanceBboScreensTests
         => Context.World.Sessions.Last(s => s.InWorld && s.Name.Equals(client.Options.Account, StringComparison.OrdinalIgnoreCase));
 
     [Client070InstallFact]
-    public void Entry_rules_keep_the_070_levels_and_take_the_BBO_daily_chances()
+    public void Entry_rules_keep_the_070_levels_and_no_daily_limit()
     {
         InstanceData data = InstanceDirectory.Of(Context).Data;
-        // BBO list: requirement shown / Chances Left; the 0.70 e-book levels (EB040701-EB040706) win where they say more
+        // BBO list: requirement shown; the 0.70 e-book levels (EB040701-EB040706) win where they say more; BBO's Chances Left
+        // (3, Hurricane 5) are not enforced
         foreach ((string key, int min, int max, string skill, int daily) in new[]
         {
-            ("mallorca", 1, 81, "", 3), ("crete", 1, 81, "", 3), ("madagascar", 50, 111, "", 3), ("tajmahal", 50, 111, "", 3),
-            ("mausoleum", 80, 120, "", 3), ("hurricane", 91, 0, "SKILL_HAND", 5), ("maya", 120, 0, "", 3),
+            ("mallorca", 1, 81, "", 0), ("crete", 1, 81, "", 0), ("madagascar", 50, 111, "", 0), ("tajmahal", 50, 111, "", 0),
+            ("mausoleum", 80, 120, "", 0), ("hurricane", 91, 0, "SKILL_HAND", 0), ("maya", 120, 0, "", 0),
         })
         {
             InstanceDefinition instance = data.Find(key)!;

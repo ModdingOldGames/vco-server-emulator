@@ -104,8 +104,8 @@ namespace OpenVCO.Bots.Behaviours
 
         public override BehaviourResult Tick(BotContext c)
         {
-            if (c.See.Kills - _killsAtStart >= KillsPerSession) return BehaviourResult.Done;
-            if (c.See.HpRatio < 0.35) return BehaviourResult.Done;
+            if (c.See.Kills - _killsAtStart >= KillsPerSession) return LeaveInstance(c);
+            if (c.See.HpRatio < 0.35) return LeaveInstance(c);
             Entity? target = _target != 0 ? c.World.Find(_target) : null;
             if (target != null && (!target.Visible || target.Int("Dead") != 0)) target = null;
             if (target == null && _target != 0)
@@ -140,6 +140,25 @@ namespace OpenVCO.Bots.Behaviours
             Fighting.Engage(c, target, ref _nextSwing);
             return BehaviourResult.Running;
         }
+
+        /// <summary>
+        /// A grinding session ends on an instance floor (solo runs are allowed, rc10): a bot that is not under attack takes the
+        /// instance's Leave button (LeaveGroup) out to the portal instead of walking back through every floor; the server refuses
+        /// it in combat and on the shared open-world floors there is nothing to leave, so the walk home stays the fallback.
+        /// </summary>
+        private static BehaviourResult LeaveInstance(BotContext c)
+        {
+            if (c.See.OnLand && !c.See.UnderAttack && c.Atlas.KindOf(c.See.SceneId) == SceneKind.Instance
+                && (!c.Memory.TryGetValue(LeaveAskedKey, out object? asked) || asked is not double at || c.Time - at >= 30))
+            {
+                c.Memory[LeaveAskedKey] = c.Time;
+                c.Log("grinding done on an instance floor: Leave");
+                c.Client.Command("LeaveGroup");
+            }
+            return BehaviourResult.Done;
+        }
+
+        private const string LeaveAskedKey = "instance-leave-asked";
 
         public override void Stop(BotContext c)
         {

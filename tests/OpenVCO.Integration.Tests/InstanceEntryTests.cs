@@ -8,9 +8,9 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// Instance entry rules (BUGS.md "Context only", NichtGlurak: on an old emulator players entered team instances alone and
-/// used up no daily entry). The 0.70 Ebook lists "team state" among the Mayan instance's entry requirements (ebooktask.ini
-/// EB040706); entries are counted per day and refused past DailyEntries.
+/// Instance entry rules. The 0.70 Ebook lists "team state" among the entry requirements (ebooktask.ini EB040701-EB040706), but
+/// the owner decided (rc10, 2026-12-19) that every land instance can be entered alone and with no daily limit; entries are
+/// still counted per day, and an instance given a DailyEntries limit refuses past it (InstanceSoloLeaveTests).
 /// </summary>
 [Collection("server")]
 public sealed class InstanceEntryTests
@@ -34,14 +34,14 @@ public sealed class InstanceEntryTests
         => Context.World.Sessions.Last(s => s.InWorld && s.Name.Equals(client.Options.Account, StringComparison.OrdinalIgnoreCase));
 
     [Client070InstallFact]
-    public async Task The_Mayan_instance_needs_a_team_and_counts_daily_entries()
+    public async Task The_Mayan_instance_opens_alone_and_a_set_daily_limit_still_holds()
     {
         using GameClient a = await JoinAsync("itmayateama");
         using GameClient b = await JoinAsync("itmayateamb");
         PropertyInfo teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;
         var instances = InstanceDirectory.Of(Context);
         InstanceDefinition maya = instances.Data.Find("maya")!;
-        Assert.True(maya.TeamRequired);
+        Assert.False(maya.TeamRequired);
         int daily = maya.DailyEntries;
         ClientSession leader, mate;
         lock (Context.World.Sync)
@@ -55,15 +55,10 @@ public sealed class InstanceEntryTests
         {
             lock (Context.World.Sync)
             {
-                // alone: refused, and neither the map nor an entry is used up
-                Assert.False(instances.Admit(leader, maya.Floors[0]));
-                Assert.Equal(2, leader.OwnedAnywhereOf(maya.EntryItem));
+                // alone: admitted (rc10 owner decision), the map is used up and the entry counted
                 Assert.Equal(0, leader.InstanceEntriesToday(maya.Key));
-                var team = new Team(991, leader);
-                team.Members.Add(mate);
-                teamProperty.SetValue(leader, team);
-                teamProperty.SetValue(mate, team);
-                Assert.True(instances.Admit(leader, maya.Floors[0]), "a team was refused");
+                Assert.True(instances.Admit(leader, maya.Floors[0]), "a lone player was refused");
+                Assert.Equal(1, leader.OwnedAnywhereOf(maya.EntryItem));
                 Assert.Equal(1, leader.InstanceEntriesToday(maya.Key));
                 leader.Travel(maya.Floors[0]);
             }
@@ -76,6 +71,17 @@ public sealed class InstanceEntryTests
                 maya.DailyEntries = 1;
                 Assert.False(instances.Admit(leader, maya.Floors[0]), "a second entry the same day");
                 Assert.Equal(1, leader.OwnedAnywhereOf(maya.EntryItem));
+                // a team still shares one copy: the mate who follows is drawn into the leader's copy
+                var team = new Team(991, leader);
+                team.Members.Add(mate);
+                teamProperty.SetValue(leader, team);
+                teamProperty.SetValue(mate, team);
+                maya.DailyEntries = daily;
+                Assert.True(instances.Admit(leader, maya.Floors[0]), "a team was refused");
+                int teamCopy = instances.CopyFor(leader, maya.Floors[0]);
+                mate.SetVocationLevel(120);
+                Assert.True(instances.Admit(mate, maya.Floors[0]), "the mate was refused");
+                Assert.Equal(teamCopy, instances.CopyFor(mate, maya.Floors[0]));
             }
         }
         finally
@@ -103,7 +109,7 @@ public sealed class InstanceEntryTests
         foreach ((string key, string giver) in new[] { ("mallorca", "Sandy"), ("crete", "Samaris"), ("madagascar", "Paul"), ("tajmahal", "Larry"), ("mausoleum", "Juice") })
         {
             InstanceDefinition definition = instances.Data.Find(key)!;
-            Assert.True(definition.SharedFloors && definition.TeamRequired, key);
+            Assert.True(definition.SharedFloors && !definition.TeamRequired, key);
             SceneLink portal = Assert.Single(links.Links, l => l.Instance == key);
             Assert.Equal(definition.Floors[0], portal.TargetScene);
             Assert.True(portal.HasObject, key + " portal has no door object");
@@ -120,8 +126,7 @@ public sealed class InstanceEntryTests
             // the old open entrance (no portal): the shared dungeon, no team needed
             Assert.True(instances.Admit(leader, crete.Floors[0]));
             Assert.Equal(0, instances.CopyFor(leader, crete.Floors[0]));
-            // the portal: entry rules (team state)
-            Assert.False(instances.Admit(leader, crete.Floors[0], "crete"), "a lone player entered the Crete instance");
+            // the portal: entry rules (the level window; a team is not needed since rc10)
             Assert.Equal(0, leader.InstanceEntriesToday(crete.Key));
         }
         try

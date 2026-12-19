@@ -78,8 +78,30 @@ public sealed class InstanceDirectory
     public void LeftTeam(ClientSession session)
     {
         if (!session.InWorld || Copy(session.Copy) is not { Managed: false } copy) return;
-        InstanceDefinition definition = copy.Definition;
-        session.SystemMessage($"You are no longer in a team: you leave the {definition.Name}.", SystemMessageKind.System);
+        session.SystemMessage($"You are no longer in a team: you leave the {copy.Definition.Name}.", SystemMessageKind.System);
+        PutOut(session, copy.Definition);
+    }
+
+    /// <summary>The land instance copy a player stands in (a floor of an instance copy; not arena matches, colonies or sea
+    /// battlefields, which are managed copies), else null.</summary>
+    public InstanceCopy? LandCopyOf(ClientSession session)
+        => session.InWorld && !session.AtSea && Copy(session.Copy) is { Managed: false } copy && copy.Definition.Has(session.Scene) ? copy : null;
+
+    /// <summary>
+    /// The Leave button in a land instance (rc10 owner request, like the sea battlefield's): back outside at the instance's
+    /// portal from any floor, which leaves the copy (the team's copy stays open for the others). False outside a copy.
+    /// </summary>
+    public bool Leave(ClientSession session)
+    {
+        if (LandCopyOf(session) is not { } copy) return false;
+        Log.Info("Instance", $"{session.Name} leaves copy {copy.Id} of {copy.Definition.Name} (Leave button)");
+        session.SystemMessage($"You leave the {copy.Definition.Name}.", SystemMessageKind.System);
+        PutOut(session, copy.Definition);
+        return true;
+    }
+
+    private void PutOut(ClientSession session, InstanceDefinition definition)
+    {
         session.ForceLand = false;
         if (ExitOf(definition) is { } at) session.Travel(definition.Entry, at);
         else session.Travel(definition.Entry);
@@ -286,6 +308,8 @@ public sealed class InstanceDirectory
             if (now - copy.OpenedAt >= lifetime) Close(copy, $"Time is up: you leave the {definition.Name}.");
         }
         foreach (ClientSession gone in _pending.Keys.Where(s => !s.InWorld).ToList()) _pending.Remove(gone);
+        // once a second: the Leave button of every player in a land instance copy (shown, greyed in combat, hidden outside)
+        foreach (ClientSession session in _context.World.Sessions.ToList()) session.RefreshInstanceLeave();
     }
 
     /// <summary>Test/GM helper: ages a copy (minutes since it opened).</summary>

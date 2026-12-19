@@ -223,7 +223,7 @@ public static partial class GuideTables
     private static string InstancesList(Context context, string args)
     {
         InstanceData data = InstanceData.Load(context.Settings, context.Data.Scenes);
-        return Table(["Instance", "Way in", "Floors", "Level", "Party", "Ticket", "Entries a day", "Floor bosses also drop (team copy)", "Copy closes after"],
+        return Table(["Instance", "Way in", "Floors", "Level", "Party", "Ticket", "Floor bosses also drop (team copy)", "Copy closes after"],
             data.Instances.Select(i =>
             {
                 string what = i.Skill.Length > 0 ? context.Name(i.Skill) : "Profession";
@@ -244,7 +244,6 @@ public static partial class GuideTables
                     level,
                     party,
                     ticket.Length > 0 ? ticket : "none",
-                    i.DailyEntries > 0 ? i.DailyEntries : "no limit",
                     i.FloorBossLoot.Count > 0
                         ? string.Join(", ", i.FloorBossLoot.Select(d => Link("item", d.Item, context.Name(d.Item)) + $" ({d.ChancePercent}%)"))
                         : "",
