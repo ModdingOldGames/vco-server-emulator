@@ -80,6 +80,8 @@ goes into your bag. The wrong food is refused and not used up.
 Tame places and whistles are those of the 0.70 client's guide *(0.70)*. Capture chances, tiers and base attributes are
 Reborn's own *(est.)*: no source gives them per species.
 
+![Taming a Hare in the Beirut Suburb: stand still until the bar fills](shot:pets-taming.png)
+
 ## The whistle and the roster
 
 A pet lives in its whistle. Right-click a whistle in your bag (or drag it onto the roster) to register the pet in the
@@ -113,6 +115,8 @@ skill slots. The pet window has all five orders.
 
 The pet runs when it is more than 5 m from you and walks when closer *(guide)*. A pet sent too far (30 m) gives up the
 chase and comes back *(est.)*.
+
+![The pet window, with the pet bar below it](shot:pets-pet-window.png)
 
 ## Care: satiation, health and loyalty
 
@@ -183,7 +187,7 @@ Prices are Reborn's own *(est.)*; the effects are the 0.70 tooltips *(0.70)*.
   pills (HP) only work on the pet at your side.
 - **Automatic care.** The **Auto recovery** button of the pet window sets three thresholds: feed below a satiation, use
   a kit below a health, use a recovery pill below a share of HP. Once a minute the pet then helps itself from your bag.
-  All three start off (0).
+  A new pet starts with feeding below 12 % satiation and a kit below 64 % health; the pill threshold starts off (0).
 
 ## Levels and growth
 
@@ -229,6 +233,8 @@ pet strikes turns on the pet if nobody else holds its attention, and the pet str
 - Your pet's kills are yours: the silver, the kill EXP and the spoils go to you (or your team, as for your own kills).
 - Your pet can attack a player only where you could attack him yourself ([[guide:pvp|PvP]]).
 - Tamable animals are never attacked on the pet's own initiative.
+
+![A tamed hare fighting a hedgehog](shot:pets-fighting.png)
 
 ## Pet skills
 

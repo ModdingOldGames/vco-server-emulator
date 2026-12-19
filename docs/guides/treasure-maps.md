@@ -113,6 +113,8 @@ otherwise to a lower one:
 
 A map you buy or receive from someone else gets its treasure and place the first time you look at it.
 
+![An open level 1 treasure map: the area and its cross](shot:treasure-maps-map-window.png)
+
 ## 4. Searching and digging
 
 Go to the area the map shows (cities, ports, docks, suburbs, islands, caves and dungeons all over the world) and use
@@ -126,6 +128,8 @@ Go to the area the map shows (cities, ports, docks, suburbs, islands, caves and 
 | (you dig) | you are within 3 m of the cross |
 
 If you carry several maps, Explore answers for the nearest one in the area. No shovel or other tool is needed.
+
+![Digging up a treasure at the cross (the local monsters still attack)](shot:treasure-maps-dig.png)
 
 ### Guardians
 
