@@ -332,7 +332,7 @@ public sealed class SeaTrafficTests
         }
         finally
         {
-            OnServer(() => { session.Character.NationAmity.Clear(); session.Character.PrisonUntil = 0; return 0; });
+            OnServer(() => { session.Character.NationAmity.Clear(); session.Character.PrisonUntil = 0; session.Character.PrisonSecondsLeft = 0; return 0; });
         }
     }
 }

@@ -34,9 +34,11 @@ public sealed partial class ClientSession
 
     public ClientSession? DuelPartner => _duelWith is { InWorld: true } partner && partner._duelWith == this ? partner : null;
 
-    public bool Imprisoned => Character.PrisonUntil > GameClock.UnixSeconds;
+    /// <summary>Serving a prison term: online seconds left (or a legacy deadline not yet converted, TickPrison).</summary>
+    public bool Imprisoned => Character.PrisonSecondsLeft > 0 || Character.PrisonUntil > GameClock.UnixSeconds;
 
-    public long PrisonSecondsLeft => Math.Max(0, Character.PrisonUntil - GameClock.UnixSeconds);
+    /// <summary>Online seconds of the term still to serve.</summary>
+    public long PrisonSecondsLeft => Character.PrisonSecondsLeft > 0 ? Character.PrisonSecondsLeft : Math.Max(0, Character.PrisonUntil - GameClock.UnixSeconds);
 
     private void ApplyPvpProperties()
     {
@@ -70,7 +72,7 @@ public sealed partial class ClientSession
 
     public void ReportPvpStatus()
     {
-        string prison = Imprisoned ? $", in prison for {(PrisonSecondsLeft + 59) / 60} more minute(s)" : "";
+        string prison = Imprisoned ? $", in prison for {(PrisonSecondsLeft + 59) / 60} more minute(s) online" : "";
         SystemMessage($"PK {(PkEnabled ? "on" : "off")}, notoriety {Notoriety}{(IsPirate ? " (wanted: pirate)" : "")}, player kills {Character.PlayerKills}, "
             + $"deaths {Character.PlayerDeaths}, reward on your head {Character.Bounty}{prison}{(Protected ? ", protected (low level)" : "")}. "
             + $"PK here: {(PkOpenHere ? "allowed" : "forbidden")}.");
@@ -146,7 +148,8 @@ public sealed partial class ClientSession
     }
 
     /// <summary>A click on a player: attacks when the attacker's PK switch is on, when it is a force attack (Ctrl+click
-    /// sends a non-zero option byte [assumption]) or when they are duelling. Returns false when the click is no attack.</summary>
+    /// sends a non-zero option byte: BBO 203 GameProj reads GetAsyncKeyState(Ctrl) and passes 1 into the 0x08 it builds, same
+    /// engine as 0.70 [BBO RE, BBO-REA-Stats/combat-instances COMBAT.md]) or when they are duelling. Returns false when the click is no attack.</summary>
     public bool OnPlayerAttackClick(ClientSession target, int modifier)
     {
         bool arena = ArenaDirectory.Of(Context).Opponents(this, target);
@@ -182,7 +185,7 @@ public sealed partial class ClientSession
             Character.Notoriety = Pvp.PinkNotoriety;
             Character.NotorietyClock = 0;
             SetProperty("Notoriety", Character.Notoriety, visibleToOthers: true);
-            SystemMessage("You attacked an innocent captain: your name turns pink. A priest can absolve you (Confess); guards arrest you meanwhile.", SystemMessageKind.System);
+            SystemMessage($"You attacked an innocent captain: your name turns pink. Resipiscence (Command window) turns it blue after {ResipiscenceText} standing still; guards arrest you meanwhile.", SystemMessageKind.System);
         }
         long gap = (long)Character.Reputation - target.Character.Reputation;
         if (gap > 0)
@@ -225,6 +228,7 @@ public sealed partial class ClientSession
             return;
         }
         SetMoney(Money - Pvp.ConfessionFee);
+        EndResipiscence();
         Character.Notoriety = 0;
         Character.NotorietyClock = 0;
         SetProperty("Notoriety", 0, visibleToOthers: true);
@@ -264,21 +268,24 @@ public sealed partial class ClientSession
         if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);
         if (RollCritical(target.BuffEffect("CritResistPercent"))) dealt = Math.Max(1, dealt * rules.CriticalDamagePercent / 100);
         dealt += ProcsOnPlayer(target, dealt);
+        // the defender's Block or parry halves a landed blow as against a monster's (DefendBlow)
+        dealt = target.DefendBlow(dealt, out bool parried);
         dealt = target.ReduceTaken(dealt);
         GainFightExperience((long)Math.Min(dealt, target.Hp) * Math.Max(1, target.TotalSkillLevel / 10) * Rule.Skills.CombatExperiencePerDamage);
         if (dealt <= 0) return;
-        target.TakePlayerHit(this, dealt);
+        target.TakePlayerHit(this, dealt, parried);
     }
 
-    public void TakePlayerHit(ClientSession attacker, int dealt)
+    public void TakePlayerHit(ClientSession attacker, int dealt, bool parried = false)
     {
         if (Mover == null || Hp <= 0) return;
         ArenaDirectory.Of(Context).Damage(attacker, this, Math.Min(dealt, Hp));
         MarkAttacked();
         WearArmour();
         (float x, float z) = Mover.Now();
-        Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{dealt}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), "(pvp damage)");
-        ToOthersHit(ChatPackets.FloatingText(ObjectId, $"-{dealt}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), ChatPackets.Effect(ObjectId, "wound", x, GroundAt(x, z, Height), z), attacker, "(pvp damage)");
+        string hit = parried ? "ward" : "wound";
+        Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{dealt}", 0xff0000, hit, x, GroundAt(x, z, Height), z), "(pvp damage)");
+        ToOthersHit(ChatPackets.FloatingText(ObjectId, $"-{dealt}", 0xff0000, hit, x, GroundAt(x, z, Height), z), ChatPackets.Effect(ObjectId, hit, x, GroundAt(x, z, Height), z), attacker, "(pvp damage)");
         long now = GameClock.TickCount64;
         if (now - _pvpNoticeAt > 10000)
         {
@@ -412,14 +419,19 @@ public sealed partial class ClientSession
     public void Arrest(string why)
     {
         int minutes = PvpRules.PrisonMinutes(Pvp, PvpRules.Murders(Pvp, Character.Notoriety));
-        Character.PrisonUntil = GameClock.UnixSeconds + minutes * 60L;
+        // served in online time (TickPrison): the term's seconds, not a deadline that runs on while logged out
+        Character.PrisonSecondsLeft = minutes * 60L;
+        Character.PrisonUntil = 0;
+        _prisonTickAt = GameClock.TickCount64;
+        _prisonMilliseconds = 0;
+        EndResipiscence();
         Character.Notoriety = 0;
         Character.NotorietyClock = 0;
         Character.PkEnabled = false;
         if (PropertyTable.Has("PKEnable")) SetProperty("PKEnable", 0, visibleToOthers: true);
         SetProperty("Notoriety", 0, visibleToOthers: true);
         EndDuelQuietly();
-        SystemMessage($"{why} and throw you into prison for {minutes} minutes.", SystemMessageKind.System);
+        SystemMessage($"{why} and throw you into prison for {minutes} minutes. Only time you spend online counts.", SystemMessageKind.System);
         Log.Info(Tag, $"{Name} is imprisoned for {minutes} minutes");
         Save();
         GoToPrison();
@@ -435,6 +447,7 @@ public sealed partial class ClientSession
     public void Release(string why)
     {
         Character.PrisonUntil = 0;
+        Character.PrisonSecondsLeft = 0;
         // a pardon (GM /release) of a knocked-out captain stands him up too: travelling on with Fallen set left him lying in
         // the corpse pose at the release point (Soldier96 2026-12-18)
         if (Fallen) StandUp(MaxHp);
@@ -450,14 +463,14 @@ public sealed partial class ClientSession
     private bool PrisonLocked()
     {
         if (!Imprisoned) return false;
-        SystemMessage($"The iron door is locked. Your term ends in {(PrisonSecondsLeft + 59) / 60} minute(s).", SystemMessageKind.Prompt);
+        SystemMessage($"The iron door is locked. Your term ends in {(PrisonSecondsLeft + 59) / 60} minute(s) online.", SystemMessageKind.Prompt);
         return true;
     }
 
     private void TickPvp()
     {
-        if (Character.PrisonUntil > 0 && !Imprisoned)
-            Release("Your term is over. The guard opens the iron door and lets you out.");
+        TickPrison();
+        TickResipiscence();
         if (Character.Notoriety > 0 && !Imprisoned && Pvp.NotorietyDecayMinutes > 0 && ++Character.NotorietyClock >= Pvp.NotorietyDecayMinutes * 60)
         {
             Character.NotorietyClock = 0;
@@ -472,6 +485,139 @@ public sealed partial class ClientSession
             if (guard == 0) SystemMessage("You are no longer protected as a newcomer: other players can attack you outside cities and ports.");
         }
         TickDuel();
+    }
+
+    private long _prisonTickAt;
+    private long _prisonMilliseconds;
+
+    /// <summary>
+    /// Serves the prison term in online time: every tick the prisoner is logged in takes the game time since the last one off
+    /// PrisonSecondsLeft (at most a minute at once, so a stalled server does not free anybody); logged out, nothing ticks
+    /// [BBO 203 help line 78 "online hours"; adopted]. A legacy absolute deadline (PrisonUntil) becomes what was left of it.
+    /// </summary>
+    private void TickPrison()
+    {
+        long now = GameClock.TickCount64;
+        long elapsed = _prisonTickAt == 0 ? 0 : Math.Clamp(now - _prisonTickAt, 0, 60_000);
+        _prisonTickAt = now;
+        if (Character.PrisonUntil > 0)
+        {
+            Character.PrisonSecondsLeft = Math.Max(Character.PrisonSecondsLeft, Character.PrisonUntil - GameClock.UnixSeconds);
+            Character.PrisonUntil = 0;
+            if (Character.PrisonSecondsLeft <= 0)
+            {
+                Release("Your term is over. The guard opens the iron door and lets you out.");
+                return;
+            }
+        }
+        if (Character.PrisonSecondsLeft <= 0) return;
+        _prisonMilliseconds += elapsed;
+        long seconds = _prisonMilliseconds / 1000;
+        _prisonMilliseconds -= seconds * 1000;
+        Character.PrisonSecondsLeft = Math.Max(0, Character.PrisonSecondsLeft - seconds);
+        if (Character.PrisonSecondsLeft == 0) Release("Your term is over. The guard opens the iron door and lets you out.");
+    }
+
+    // ---------------------------------------------------------------- Resipiscence (pink to blue)
+
+    private long _repentUntil;
+    private int _repentScene;
+    private float _repentX, _repentZ;
+
+    /// <summary>Resipiscence is running (StartResipiscence).</summary>
+    public bool Repenting => _repentUntil != 0;
+
+    private string ResipiscenceText => Pvp.ResipiscenceSeconds % 60 == 0
+        ? $"{Pvp.ResipiscenceSeconds / 60} minute{(Pvp.ResipiscenceSeconds == 60 ? "" : "s")}"
+        : $"{Pvp.ResipiscenceSeconds} seconds";
+
+    /// <summary>
+    /// The Command window's Resipiscence (0.70 fun.ini fun31, command "Resipiscence"): a Pink captain who keeps still and is
+    /// not attacked for ResipiscenceSeconds (3 minutes) is Blue again; moving or being attacked stops it. Only a Pink name:
+    /// a Red one is paid for in prison or fades with time [client: Suspend.ini [Resipiscence1]]. The state ResipiscenceT
+    /// (0.70 OBJSTATE.INI, "Left time: $3{ResipiscenceT}") carries the seconds left.
+    /// </summary>
+    public void StartResipiscence()
+    {
+        if (Repenting)
+        {
+            SystemMessage($"Resipiscence: {(_repentUntil - GameClock.TickCount64 + 999) / 1000} s to go. Keep still.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (Character.Notoriety <= 0)
+        {
+            SystemMessage("Your name is blue: there is nothing to repent.");
+            return;
+        }
+        if (Character.Notoriety > Pvp.PinkNotoriety)
+        {
+            SystemMessage("Resipiscence only turns a pink name blue. A red name is paid for in prison, or fades with time.");
+            return;
+        }
+        if (Imprisoned || Hp <= 0 || Fallen || Mover == null)
+        {
+            SystemMessage("You cannot repent now.");
+            return;
+        }
+        StopAutoAttack();
+        StopAutoGather();
+        int seconds = Math.Max(1, Pvp.ResipiscenceSeconds);
+        (_repentX, _repentZ) = Mover.Now();
+        _repentScene = Scene;
+        _repentUntil = GameClock.TickCount64 + seconds * 1000L;
+        SetKnownProperty("ResipiscenceT", seconds);
+        SystemMessage($"Resipiscence: keep still for {ResipiscenceText} and your pink name turns blue. Moving or being attacked stops it.", SystemMessageKind.Prompt);
+        Log.Info(Tag, $"{Name} begins Resipiscence");
+    }
+
+    /// <summary>Stops a running Resipiscence (a move, an attack, a scene change); why goes to the player when not empty.</summary>
+    public void InterruptResipiscence(string why)
+    {
+        if (!Repenting) return;
+        EndResipiscence();
+        if (why.Length > 0) SystemMessage($"Resipiscence is interrupted: {why}.", SystemMessageKind.Prompt);
+    }
+
+    private void EndResipiscence()
+    {
+        if (!Repenting) return;
+        _repentUntil = 0;
+        SetKnownProperty("ResipiscenceT", 0);
+    }
+
+    private void TickResipiscence()
+    {
+        if (!Repenting) return;
+        if (Character.Notoriety != Pvp.PinkNotoriety)
+        {
+            // cleared another way (Confess, decay) or turned red meanwhile
+            InterruptResipiscence(Character.Notoriety > Pvp.PinkNotoriety ? "your name is red" : "");
+            return;
+        }
+        if (Scene != _repentScene || Mover == null || Hp <= 0 || Fallen || Imprisoned)
+        {
+            InterruptResipiscence("");
+            return;
+        }
+        (float x, float z) = Mover.Now();
+        if ((x - _repentX) * (x - _repentX) + (z - _repentZ) * (z - _repentZ) > 0.25f)
+        {
+            InterruptResipiscence("you moved");
+            return;
+        }
+        long left = (_repentUntil - GameClock.TickCount64 + 999) / 1000;
+        if (left > 0)
+        {
+            SetKnownProperty("ResipiscenceT", (int)left);
+            return;
+        }
+        EndResipiscence();
+        Character.Notoriety = 0;
+        Character.NotorietyClock = 0;
+        SetProperty("Notoriety", 0, visibleToOthers: true);
+        SystemMessage("Resipiscence is complete: your name is blue again.", SystemMessageKind.System);
+        Log.Info(Tag, $"{Name} completes Resipiscence");
+        Save();
     }
 
     // ---------------------------------------------------------------- duels

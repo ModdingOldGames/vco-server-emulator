@@ -34,8 +34,15 @@ public sealed class PvpRules
     /// <summary>One point of notoriety fades after this many minutes online [server rule]; 0 = never.</summary>
     public int NotorietyDecayMinutes { get; set; } = 120;
 
-    /// <summary>Prison minutes for one murder; several murders square it: minutes = this x notoriety^2 [FAQ: at least two hours, squared].</summary>
+    /// <summary>Prison minutes for one murder; several murders square it: minutes = this x notoriety^2 [FAQ: at least two hours, squared].
+    /// The term is served in online time: only minutes the prisoner is logged in count (CharacterRecord.PrisonSecondsLeft)
+    /// [BBO 203 help EBookInfo.ini line 78: release after "online hours"; the 0.70 client says nothing; adopted, the slow way].</summary>
     public int PrisonMinutesPerMurder { get; set; } = 120;
+
+    /// <summary>Resipiscence (Command window fun31): standing still this long turns a Pink name Blue; moving or being attacked
+    /// stops it [client: 0.70 Suspend.ini [Resipiscence1] "Click to turn the pink name player back into blue name state in 3
+    /// minutes. Resipiscence will be stopped if the player moves or be attacked during the process", state ResipiscenceT].</summary>
+    public int ResipiscenceSeconds { get; set; } = 180;
 
     /// <summary>The prison scene (the client has one: 1024005 Athens Prison) and where the released prisoner walks out.</summary>
     public int PrisonScene { get; set; } = 1024005;
@@ -172,6 +179,7 @@ public sealed class PvpRules
     /// <summary>... and then this percent of the rest to the killer.</summary>
     public int KillReputationTransferPercent { get; set; } = 5;
 
-    /// <summary>Donation to a priest that clears a Pink name ("Confess") [server].</summary>
+    /// <summary>Donation to a priest that clears a Pink name at once ("Confess", /confess) [17173 zt2-1 2005: the church clears
+    /// a pink name; fee: server]. The free way is Resipiscence (ResipiscenceSeconds).</summary>
     public int ConfessionFee { get; set; } = 1000;
 }

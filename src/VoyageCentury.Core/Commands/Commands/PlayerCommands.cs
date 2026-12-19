@@ -389,6 +389,9 @@ public sealed class SlashCommands
             case "/pvp":
                 session.ReportPvpStatus();
                 break;
+            case "/confess":
+                session.Confess();
+                break;
             case "/guilddonate" when words.Length == 2 && long.TryParse(words[1].Replace(",", ""), out long donation):
                 session.SystemMessage(GuildProgress.Donate(session, donation));
                 break;

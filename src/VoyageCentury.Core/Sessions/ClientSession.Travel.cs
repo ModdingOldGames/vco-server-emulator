@@ -113,6 +113,7 @@ public sealed partial class ClientSession
     public void OnMoveRequested(float x, float z)
     {
         _linkSerial++;
+        InterruptResipiscence("you moved");
         if (Mover == null || OnOcean || (AtSea && SeaSunk)) return;
         (float fromX, float fromZ) = Mover.Now();
         ReleaseSeaExitsAt(x, z);

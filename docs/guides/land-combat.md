@@ -92,12 +92,14 @@ fighter with 400 attack loses only about an eighth of his damage to the same arm
 | Critical hit | Sword fighters (Critical Stab, passive) and some buffs | 3 % chance per level; the blow does double damage |
 | Second hit | Falchion (Lightning Slash) and gun (Rapid Fire), passive | 3 % chance per level of a second blow at half damage |
 | Block | Axe fighters holding an axe (Block, passive) | 3 % chance per level that a blow on you does only half |
+| Parry | Anyone with a parry rating (Swordplay with a sword, God Slaying, parry buffs) | the rating is the chance in % (at most 50 %) that a blow on you, from a monster or a player, does only half; the hit shows a parry flash instead of a wound |
 | Counter | Falchion ultimate Soul of Sabre | for 20 s every blow you take is struck back at half its damage |
 | Combo | Combo Hit (profession special skill) | for its duration each landed blow adds 3 more damage to the next; a miss resets it (Swift may keep it) |
 | Morale | Morale (profession special skill) | with Morale active, SP soaks up blows: 1 SP for 2 HP |
 
 Passive special skills work on their own once learned; the chances are server values *(est.)* scaled from the *(0.70)*
-skill texts.
+skill texts. "Half of the damage" for a parry is the *(0.70)* character window's own tooltip; reading the rating as a
+chance in % and the 50 % cap are server values *(est.)*. Block and parry protect you against other players too.
 
 ## Special skills in combat
 
@@ -229,7 +231,7 @@ items or cargo.
 ## Prison
 
 Prison is not a combat penalty: you only go there for attacking or killing other players, or for crossing a nation you
-are at war with. See [[guide:pvp|PvP]].
+are at war with. The term counts only time you are online. See [[guide:pvp|PvP]].
 
 ## Tips
 

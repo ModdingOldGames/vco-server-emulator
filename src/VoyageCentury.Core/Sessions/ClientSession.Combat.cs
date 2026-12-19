@@ -308,8 +308,7 @@ public sealed partial class ClientSession
         int taken = CombatRules.Damage(rules, monster.Attack, Math.Max(0, Properties.Int("DF") - BossDefenceLoss));
         // Execute (research: Patty kills a target below 4,000 HP with one blow).
         if (Context.Data.Research070.Boss(monster.Boss) is { ExecuteBelowHp: > 0 } executor && Hp < executor.ExecuteBelowHp) taken = Math.Max(taken, Hp);
-        if (FightingSkill() == "SKILL_AXE" && CombatRules.Chance(PassiveChance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel("US_AXE2"))))
-            taken = Math.Max(1, taken * BlockTakenPercent() / 100);
+        taken = DefendBlow(taken, out bool parried);
         taken = ReduceTaken(taken);
         if (taken <= 0)
         {
@@ -318,8 +317,9 @@ public sealed partial class ClientSession
         }
         WakeOnDamage();
         WearArmour();
-        Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, "wound", state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(damage number)");
-        ToOthers(ChatPackets.Effect(ObjectId, "wound", state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(wound)");
+        string hit = parried ? "ward" : "wound";
+        Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(damage number)");
+        ToOthers(ChatPackets.Effect(ObjectId, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(wound)");
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
@@ -338,6 +338,30 @@ public sealed partial class ClientSession
         state.Target = null;
         KnockedOutBy(monster);
     }
+
+    /// <summary>
+    /// The defender's share of a blow that landed: the axe passive's Block (US_AXE2, BlockTakenPercent) or else a parry, the
+    /// 0.70 sheet's Parry row (Ward): "the chance to take only half of the damage" (Suspend.ini Other_000010481) [client].
+    /// The chance is the parry rating from Swordplay and parry buffs in percent, capped at ParryCapPercent [estimate]. A
+    /// parried blow plays the client's SpecialEffect [ward] instead of [wound] (0.70 SpecialEffect.ini).
+    /// </summary>
+    public int DefendBlow(int taken, out bool parried)
+    {
+        CombatRuleSet rules = Rule.Combat;
+        parried = false;
+        if (taken <= 0) return taken;
+        if (FightingSkill() == "SKILL_AXE" && CombatRules.Chance(PassiveChance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel("US_AXE2"))))
+        {
+            parried = true;
+            return Math.Max(1, taken * BlockTakenPercent() / 100);
+        }
+        if (!CombatRules.Chance(ParryChance)) return taken;
+        parried = true;
+        return Math.Max(1, taken * Math.Clamp(rules.ParryDamagePercent, 0, 100) / 100);
+    }
+
+    /// <summary>The chance (percent) that a blow is parried for half damage: the parry rating of buffs and Swordplay, capped.</summary>
+    public int ParryChance => Math.Clamp(BuffEffect("Parry"), 0, Math.Clamp(Rule.Combat.ParryCapPercent, 0, 100));
 
     private void ShowMiss(int objectId)
     {

@@ -6,7 +6,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// Player-versus-player commands. The beta client has no text command of its own for these (its PK switch, Ctrl+click
 /// force attack and request boxes drive the server through properties, clicks and ShowQBox replies), so the words are
 /// server-defined: PKSwitch [0|1], Duel &lt;name&gt;, DuelAnswer 0|1 (the duel ShowQBox's yes/no commands), OfferReward
-/// &lt;name&gt; &lt;silver&gt;, PvpStatus. Slash aliases: /pk, /duel, /bounty, /pvp.
+/// &lt;name&gt; &lt;silver&gt;, PvpStatus. Slash aliases: /pk, /duel, /bounty, /pvp, /confess.
 /// </summary>
 public sealed class PvpCommands : ITextCommand
 {

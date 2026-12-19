@@ -208,6 +208,8 @@ public sealed partial class ClientSession
         _attackedAt = GameClock.TickCount64;
         // being hit breaks a pet capture [IGG 2007 FAQ]
         InterruptCapture("You were attacked: the capture failed.");
+        // and Resipiscence (0.70 Suspend.ini [Resipiscence1]: "stopped if the player ... be attacked")
+        InterruptResipiscence("you were attacked");
     }
 
     /// <summary>When the player was last attacked (GameClock.TickCount64; 0 = not since the scene was entered).</summary>

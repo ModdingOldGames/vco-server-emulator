@@ -11,8 +11,11 @@ public sealed partial class CharacterRecord
     public int PlayerKills { get; set; }
     /// <summary>Times killed by players outside duels.</summary>
     public int PlayerDeaths { get; set; }
-    /// <summary>Unix time (seconds) when the prison term ends; 0 = free.</summary>
+    /// <summary>Legacy: Unix time (seconds) when the prison term ended, from before terms counted online time. Converted into
+    /// PrisonSecondsLeft on the first tick after login (what was left of it); 0 = none.</summary>
     public long PrisonUntil { get; set; }
+    /// <summary>Online seconds of the prison term still to serve; 0 = free. Only time logged in counts (PvpRules.PrisonMinutesPerMurder).</summary>
+    public long PrisonSecondsLeft { get; set; }
     /// <summary>Silver offered for this captain's head; paid to whoever kills him (lasts until he dies).</summary>
     public int Bounty { get; set; }
     /// <summary>Online seconds counted towards the next notoriety decay.</summary>

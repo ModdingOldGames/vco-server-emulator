@@ -5,7 +5,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// <summary>
 /// The command words of the 0.70 Command window icons (resource/ini/window/fun.ini funN.command) that no other handler
 /// takes. Friend (fun2, enabled by 3DCO function 8) adds the selected player (0x16 of 0x10) to the friend list; AutoCannon
-/// (fun21) and PickUp (fun18) are the sea toggles (ClientSession.SeaToggles); Resipiscence (fun31) is the priest's Confess. The rest belong to
+/// (fun21) and PickUp (fun18) are the sea toggles (ClientSession.SeaToggles); Resipiscence (fun31) is the three-minute repentance of a pink name (ClientSession.StartResipiscence). The rest belong to
 /// systems this server does not have (message book, mentors, item mall, guild-war assistance, extortion of
 /// merchant ships, fencing stolen goods): they answer so that a click is never silent [server].
 /// </summary>
@@ -64,7 +64,8 @@ public sealed class CommandWindowCommands : ITextCommand
                 session.TogglePickUp();
                 return true;
             case "Resipiscence":
-                return new PvpCommands().Execute(session, ["Confess"]);
+                session.StartResipiscence();
+                return true;
             default:
                 session.SystemMessage(Unavailable[words[0]]);
                 return true;

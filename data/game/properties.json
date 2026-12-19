@@ -904,5 +904,6 @@
   { "Name": "DDBump", "Type": "U32" },
   { "Name": "CanRebuild", "Type": "U32" },
   { "Name": "ShipExpMax", "Type": "U32" },
-  { "Name": "SceneSnow", "Type": "U8" }
+  { "Name": "SceneSnow", "Type": "U8" },
+  { "Name": "ResipiscenceT", "Type": "U32" }
 ]

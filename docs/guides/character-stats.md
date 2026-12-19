@@ -129,7 +129,7 @@ travel in your ship's hold and do not count.
 | Critical Strike Resist | always 0 for now |
 | Damage Bonus | damage buffs on you |
 | Damage Reduction | while you use an axe with Block: the share of damage a block stops (50 %) |
-| Parry | block chance: 3 % per level of Block while you use an axe, plus buffs |
+| Parry | the chance that a blow on you does only half damage: 3 % per level of Block while you use an axe, plus parry from Swordplay and buffs (at most 50 % *(est.)*) |
 | Technique | your fighting skill level + weapon hit bonus + buffs |
 | Physique | Bare-handed Fighting level + buffs |
 | Reaction | your dodge rating + buffs |

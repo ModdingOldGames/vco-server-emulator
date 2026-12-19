@@ -55,7 +55,9 @@ lower than yours also costs you 5 % of the difference.
 | Notoriety fades by 1 every | 2 h online (not in prison) |
 | Attacking a blue captain of lower reputation costs | 5% of the reputation gap |
 | A player killed by a player loses | 3% of reputation, then 5% of the rest to the killer |
-| A Pink name is forgiven by a priest for | 1,000 silver |
+| Resipiscence turns a Pink name Blue after | 3 min standing still, unattacked |
+| A Pink name is forgiven by a priest at once for | 1,000 silver |
+| Prison terms count | online time only |
 | Smallest reward you can put on a head | 1,000 silver |
 | A duel lasts at most | 180 s |
 | A duellist who runs further than this loses | 60 m |
@@ -64,9 +66,12 @@ lower than yours also costs you 5 % of the difference.
 ### Clearing your name
 
 - Notoriety fades by one point for every two hours you spend online (time in prison does not count).
-- A **Pink** name can be forgiven: stand within a few metres of a priest (for example the [[npc:130|Priest]] in
-  [[scene:1024006|Athens Church]] or the [[npc:20108|Priest]] in [[scene:1012001|Seville City]]) and click the
-  **Resipiscence** icon in the Command window. It costs 1,000 silver. A Red name cannot be confessed away.
+- **Resipiscence** turns a **Pink** name Blue for free: click the Resipiscence icon in the Command window and keep still
+  for three minutes. Moving, or being attacked (even by a monster), stops it and you have to start again. Only a Pink
+  name can be repented; a Red one is paid for in prison or fades with time.
+- In a hurry, a priest forgives a Pink name at once for 1,000 silver: stand within a few metres of one (for example the
+  [[npc:130|Priest]] in [[scene:1024006|Athens Church]] or the [[npc:20108|Priest]] in [[scene:1012001|Seville City]])
+  and type `/confess`.
 
 ## When a captain dies to another
 
@@ -122,9 +127,11 @@ to [[scene:1024005|Athens Prison]] and the iron door stays locked until your ter
 | 6 | 5 | 50 h |
 <!-- /gen -->
 
-Term = 120 minutes x murders x murders, where murders = notoriety - 1 (at least 1). On arrest your notoriety goes back to
-0 and your PK switch is turned off; an arrest for a nation's hostility resets that standing to 0 too. When you are
-released you are set down in [[scene:1024001|Athens City]].
+Term = 120 minutes x murders x murders, where murders = notoriety - 1 (at least 1). **Only time you spend online counts:**
+log out and the term waits for you. On arrest your notoriety goes back to 0 and your PK switch is turned off; an arrest
+for a nation's hostility resets that standing to 0 too. When you are released you are set down in
+[[scene:1024001|Athens City]]. There is no way to break out: the *(BBO)* help's jailbreak with mouse teeth has no
+counterpart in the *(0.70)* game, which has no mice to catch.
 
 ![Inside Athens Prison](shot:pvp-athens-prison.png)
 
@@ -156,5 +163,6 @@ are described in [[guide:instances|Instances and arenas]].
 ## Tips
 
 - Keep your PK switch off in the suburbs unless you mean to fight, so a stray click does not make you Pink.
-- Confess a Pink name before you sail home, or you will spend your first hours in port behind bars.
+- Repent a Pink name (Resipiscence, three minutes standing still somewhere quiet) before you sail home, or you will spend
+  your first hours in port behind bars.
 - Leave valuable materials in the bank before you cross open areas: a killer takes one stack from your bag.

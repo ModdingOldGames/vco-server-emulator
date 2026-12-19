@@ -25,7 +25,8 @@ Sources:
 | Newbie protection: total skill level below `ProtectedBelowLevel` cannot attack or be attacked (no state icon: `LandProtect`/`SeaProtect` are the client's timed item buffs - Protective Card, land monsters do not attack first; Protective Flag, NPC pirates do not rob - not the newbie shield [RESEARCH_GAPS_ANSWERS Q4, client OBJSTATE.INI/Suspend.ini]) | 20 | [2007] "below certain level"; value [server] |
 | Team members cannot attack each other | | [server] |
 | Reach melee / shooting | 3.5 / 14 units | [server] |
-| Attacking an ordinary (Blue, notoriety 0) player turns a Blue attacker **Pink** (notoriety 1); an attack on a Blue player of lower reputation costs 5 % of the reputation difference; attacks on Pink/Red players cost nothing. `Confess` next to a priest (1,000 silver [server]) clears a Pink name | 1 | [research 6.1: 17173 zt2-1, 2005 CN, high] |
+| Attacking an ordinary (Blue, notoriety 0) player turns a Blue attacker **Pink** (notoriety 1); an attack on a Blue player of lower reputation costs 5 % of the reputation difference; attacks on Pink/Red players cost nothing. `Confess` / `/confess` next to a priest (1,000 silver [server]) clears a Pink name at once | 1 | [research 6.1: 17173 zt2-1, 2005 CN, high] |
+| **Resipiscence** (Command window fun31, command `Resipiscence`): a Pink captain who keeps still and is not attacked for `ResipiscenceSeconds` is Blue again; a move (0x12/path, OnMoveRequested, or drifting more than 0.5 m) or an attack (MarkAttacked, monster misses included) interrupts it; a Red name is refused. Property `ResipiscenceT` (U32, appended to properties.json) carries the seconds left for the 0.70 state icon | 180 s | [client] 0.70 Suspend.ini [Resipiscence1] "turn the pink name player back into blue name state in 3 minutes ... stopped if the player moves or be attacked"; OBJSTATE.INI ResipiscenceT |
 | Killing an ordinary player makes the killer **Red** (notoriety 2); a Red killer gains +1 per further Blue victim; killing Pink/Red players adds nothing | 2 / +1 | [research 6.1, high]; the 2007 English FAQ only says "notoriety increases" |
 | Reputation on a kill: 3 % of the victim's reputation is destroyed, then 5 % of the rest goes to the killer (replaces the knock-out loss and the old pirate-hunter reward) | 3 % / 5 % | [research 6.1, high] |
 | Land PvP victim can lose one eligible bag stack to the killer unless protected by Guardian Spell. Teleport Back returns the victim to the last port | | [2007] "the item on the character will drop"; one article, into the killer's bag [server] |
@@ -41,6 +42,12 @@ Sources:
   the namelist names country prisons that have no scene) **[2007]** "notorious … attacked by NPC and put into prison".
 * Term = `PrisonMinutesPerMurder` × murders² minutes, murders = notoriety − 1 (Red 2 = one murder; a Pink name gets the
   base 120) **[2007]** "at least two hours … squared", research 6.1 "2h × murders²".
+* The term is served in **online time** (`CharacterRecord.PrisonSecondsLeft`, counted down by `TickPrison` from the game
+  time between ticks, at most a minute at once): logged out, nothing is served **[BBO 203 help EBookInfo.ini line 78
+  "online hours"; adopted 2026-12-19, see docs/research/bbo-combat-instances-rea.md]**. A legacy absolute deadline
+  (`PrisonUntil`) is converted into what was left of it on the first tick.
+* No jailbreak: the BBO help's escape with mouse teeth has no 0.70 counterpart (no mouse creature, Mouse Tooth only as a
+  name and a prop model 4001550); not implemented.
   The amity factor the FAQ mentions is not modelled in the term.
 * **Nation amity** (`CharacterRecord.NationAmity`, docs/sea-combat.md 4d): attacking a nation's ships at sea lowers amity
   with that nation; with negative amity and no notoriety, entering a guarded scene of that nation's port gets the captain
@@ -49,6 +56,8 @@ Sources:
 * While imprisoned links, sailing and GoHome are refused ("The iron door is locked"); when the term ends the guard lets
   the prisoner out into Athens City. `/release` is the GM pardon. Nobody walks into the prison: no scene link leads
   there (only the guards do), its Iron Door only leads out.
+* The Arrest Warrant (DJ003196: red name and notoriety > 9, one hour) and the Merchant Alliance's most Wanted (DJ007406)
+  are port-holder order items the server does not have: not implemented.
 * Pirates are not arrested in their haven (`PirateHavenGroups`: Tortue) **[2007]** "pirates have their own cities".
 
 ### City guards at the suburb gates
@@ -215,8 +224,10 @@ describes the system without numbers; every number below is **[server]**.
 
 ## Gaps
 
-* The client's own PK/duel UI commands are not known (no RE of the send path): the server-defined words above are used,
-  and a Ctrl+click is assumed to send a non-zero option byte.
+* The client's own PK/duel UI commands are not known (no RE of the send path): the server-defined words above are used.
+  A Ctrl+click sends a non-zero option byte in 0x08: the BBO 203 client (same engine) reads GetAsyncKeyState(Ctrl) at
+  0x866e3/0x867d7 and passes 1 to the target's slot +0x68 that builds 0x08 (BBO-REA-Stats/combat-instances COMBAT.md)
+  [BBO RE, high for the engine].
 * Sieges: the beta's own guild-battle words (`ChangeConsWarState`, `BeforeConsBid` - a bidding step?) and the
   `DlgAttackCity` dialog are not wired; sieges use server words. No land battle in the city, no siege weapons, no
   holder-set tax or holder privileges beyond the tax.

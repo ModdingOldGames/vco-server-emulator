@@ -100,6 +100,62 @@ namespace OpenVCO.Bots.Behaviours
     }
 
     /// <summary>
+    /// A pink name (notoriety 1, after attacking an innocent captain or a guard) is a prison term waiting at the next port:
+    /// the bot stops where it is and uses the Command window's Resipiscence (server ClientSession.StartResipiscence: three
+    /// minutes still and unattacked turn the name blue, 0.70 Suspend.ini [Resipiscence1]). Not in a fight, a duel or an
+    /// arena match; after an interruption it tries again a minute later. A red name cannot be repented: the bot lives with
+    /// it (the guards of the next port take it to prison, as any captain).
+    /// </summary>
+    public sealed class RepentBehaviour : Behaviour
+    {
+        /// <summary>How long the bot waits for the blue name before it gives up this try (the server's three minutes and slack).</summary>
+        public double GiveUpSeconds { get; set; } = 210;
+
+        /// <summary>Wait after an interrupted try.</summary>
+        public double RetrySeconds { get; set; } = 60;
+
+        private double _since;
+        private double _nextTry = double.NegativeInfinity;
+
+        public override double Score(BotContext c)
+        {
+            if (c.Self.Int("Notoriety") != 1 || c.Time < _nextTry) return 0;
+            if (c.See.UnderAttack || c.See.DuelOpponent != null || c.See.InArenaMatch || c.Time - c.See.PlayerAttackedAt < 30) return 0;
+            if (c.Self.Int("Dead") != 0 || c.See.HpRatio <= 0) return 0;
+            return 0.95;
+        }
+
+        public override void Start(BotContext c)
+        {
+            _since = c.Time;
+            c.Nav.Stop();
+            c.Client.Stop();
+            c.Client.Command("Resipiscence");
+            c.Log("pink name: Resipiscence");
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (c.Self.Int("Notoriety") == 0)
+            {
+                c.Log("name is blue again");
+                return BehaviourResult.Done;
+            }
+            if (c.Self.Int("Notoriety") != 1 || c.See.UnderAttack || c.Time - _since > GiveUpSeconds)
+            {
+                _nextTry = c.Time + RetrySeconds;
+                return BehaviourResult.Failed;
+            }
+            return BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c)
+        {
+            if (c.Self.Int("Notoriety") != 0) _nextTry = Math.Max(_nextTry, c.Time + RetrySeconds);
+        }
+    }
+
+    /// <summary>
     /// Now and then steps into an interior of the scene (tavern, church, yard) through its exit, looks around, and comes
     /// back out. Interiors are the "xx004/006/007" scenes the atlas knows.
     /// </summary>

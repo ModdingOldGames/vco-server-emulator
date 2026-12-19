@@ -172,6 +172,11 @@ public sealed class CombatRuleSet
     public int CriticalDamagePercent { get; set; } = 200;
     public int SecondHitPercent { get; set; } = 50;
     public int BlockDamagePercent { get; set; } = 50;
+    /// <summary>Share of a blow a parry lets through: the 0.70 sheet tooltip (Suspend.ini Other_000010481, "Parry: the chance to
+    /// take only half of the damage") [client]. The Parry rating (Ward, from Swordplay and parry buffs) is read as the chance in
+    /// percent, as the sheet's critical rate is [estimate], at most ParryCapPercent [estimate].</summary>
+    public int ParryDamagePercent { get; set; } = 50;
+    public int ParryCapPercent { get; set; } = 50;
     public int CounterDamagePercent { get; set; } = 50;
     public int RageOfGodPercent { get; set; } = 300;
     public int SnipingBonusPercentPerLevel { get; set; } = 10;
