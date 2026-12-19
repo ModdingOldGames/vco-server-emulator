@@ -1741,3 +1741,20 @@ Code:
 Pace: quest rewards only, the vocation level after the chain is 21 at 764 and still 21 after 765-766 (`NovicePaceTests`). 756 costs 6,000 silver at the shipyard, and the chain pays 42,000 through 755.
 
 Guards: `NovicePaceTests.The_profession_mentor_chain_is_offered_to_its_end_and_asks_its_070_articles`, the chain playthrough to 766 in `A_fresh_captain_doing_every_tutorial_quest_levels_slowly`, `QuestPlaythroughTests` and `QuestCompletabilityTests` (`quest-hidden.csv` no longer lists 756-766).
+
+### Shipyard cannon and cannon-ball prices (rc10)
+
+The 36 shipyard cannons (IDName00000579-00000619) and the seven cannon balls (IDName00000333-00000339) had stats in `data/game/itemprops.json` but no Goods entry, so `GameData.PriceOf` fell back to 10 silver for every one of them. A Dictator Cannon cost as much as a Cannon Ball. They now have hand-made Goods entries in `data/game/items.json`:
+
+| Article | Price | Source |
+|---|---|---|
+| Cannons, Howitzers, Buckshot Cannons, Quick Firers, by level 1-10 | 50 / 400 / 1,500 / 3,500 / 6,800 / 12,000 / 18,000 / 25,000 / 35,000 / 45,000 | VCO Almanac 1.09 (2008) Werkzeuge list (`research-070/almanac-109/tools.csv`) [high] for the names it lists. It gives the same price to every type of one level (levels 2 and 7), so the other names of a level take that price [medium]. |
+| Cannon Balls | 3 | WikiHouse ShipItem 2007-01-31 "3 buy / 1 sell" [high] |
+| Armor Piercing / Canister / Chain Canister Ball | 10 | IGG "ship equipment" page (Wayback 2009-04) [medium-high] |
+| Quality Armor Piercing / Canister / Chain Canister Ball | 20 | same IGG page [medium-high] |
+
+The BBO survey charges far more from level 2 up: 1,000 for a Light Cannon and 400,000 for a Hurricane Cannon. Those prices are only recorded in `research070.json` BboSurvey and are not used. The cannon drawings follow their article (1.5 times its price). The 2008 forum guide's 25,000 for a Hurricane Cannon is now confirmed.
+
+Quest 756 (400 Cannon Balls, 1 Ship Armour, 70 Cannons) costs 1,200 + 1,300 + 3,500 = 6,000 silver; the chain pays 42,000 through 755. Bots buy no cannons for their ship upgrades (ShipRebuildBehaviour buys timber, metal, masts and helms), so their upgrade budget is unchanged.
+
+Guard: `NovicePaceTests.Shipyard_cannons_and_balls_carry_their_2007_prices` (no cannon or ball without a price).

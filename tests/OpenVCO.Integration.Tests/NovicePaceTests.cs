@@ -280,6 +280,26 @@ public sealed class NovicePaceTests
         client.Dispose();
     }
 
+    /// <summary>
+    /// Shipyard cannons and cannon balls carry their 0.70-era prices instead of the catalogue's 10-silver fallback (rc10):
+    /// VCO Almanac 1.09 (2008) Werkzeuge list, the shipyard cannons 50 / 400 / 1,500 / 3,500 / 6,800 / 12,000 / 18,000 / 25,000 /
+    /// 35,000 / 45,000 silver by level [high]; Cannon Balls 3 (WikiHouse ShipItem 2007 [high]), the special balls 10 and the
+    /// Quality ones 20 (IGG "ship equipment" page, 2009 [medium-high]).
+    /// </summary>
+    [Client070InstallFact]
+    public void Shipyard_cannons_and_balls_carry_their_2007_prices()
+    {
+        GameData data = _fixture.Server!.Context.Data;
+        Assert.Equal(50, data.PriceOf("IDName00000579"));      // Cannon
+        Assert.Equal(400, data.PriceOf("IDName00000588"));     // Light Cannon
+        Assert.Equal(45000, data.PriceOf("IDName00000617"));   // Dictator Cannon
+        Assert.Equal(3, data.PriceOf("IDName00000333"));       // Cannon Balls
+        Assert.Equal(10, data.PriceOf("IDName00000334"));      // Armor Piercing Ball
+        Assert.Equal(20, data.PriceOf("IDName00000337"));      // Quality Armor Piercing Ball
+        var unpriced = ItemCatalog.Names.Where(key => ItemCatalog.Text(key, "GoodsType") is "Cannon" or "Ammunition" && !data.Items.Goods.ContainsKey(key)).ToList();
+        Assert.True(unpriced.Count == 0, "cannons or balls without a price: " + string.Join(", ", unpriced));
+    }
+
     // The Newbie Guide steps 614-616 have no NewTask.idres reward line; the journal pass's placeholder (20,000 Profession EXP a
     // level of a level-20 guess = 400,000 each) is gone, and no step of the four pays more than the chain's sourced 617.
     [Client070InstallFact]
