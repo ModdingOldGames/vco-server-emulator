@@ -365,11 +365,13 @@ public sealed class GameplayTests
         ResourceNode node = GameplayData.For(_fixture.Server.Settings).Nodes.First(n => n.Scene == 1024999 && n.Skill == "SKILL_MINING");
         await GoAsync(client, 1024999);
         await TeleportAsync(client, node.X + 2f, node.Z);
-        DateTime deadline = GameClock.UtcNow.AddSeconds(60);
+        // one search per gathering interval (12 s for ore, docs/gathering-070.md): an early search is refused
+        int interval = GameplayData.For(_fixture.Server.Settings).Gathering.Interval("SKILL_MINING");
+        DateTime deadline = GameClock.UtcNow.AddMilliseconds(interval * 8);
         while (Carried(client, ImpureMineral) < 3 && GameClock.UtcNow < deadline)
         {
             client.Command("Search");
-            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(2700));
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(interval + 300));
             if (client.World.Self.Int("SP") < 5) client.Say("/heal");
         }
         _output.WriteLine($"{Carried(client, ImpureMineral)} impure mineral gathered");
