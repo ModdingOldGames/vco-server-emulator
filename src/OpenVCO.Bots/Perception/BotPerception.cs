@@ -392,6 +392,10 @@ namespace OpenVCO.Bots.Perception
 
         private double _sceneLockedAt = double.NegativeInfinity;
 
+        /// <summary>When the server last refused to let this character leave the scene after an attack ("You are allowed to leave
+        /// if you can keep ..."); that message also stamps LastAttackedAt, so a reader can tell it from a real blow.</summary>
+        public double SceneLockedAt => _sceneLockedAt;
+
         /// <summary>When the server last refused goods for a full hold ("Your ship cannot carry ...", SHIP-10).</summary>
         public double HoldFullAt { get; private set; } = double.NegativeInfinity;
 

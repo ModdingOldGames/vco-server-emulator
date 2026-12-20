@@ -534,7 +534,10 @@ namespace OpenVCO.Bots.Navigation
             int hp = self.Int("HP", -1);
             bool hurt = _lastHp >= 0 && hp >= 0 && hp < _lastHp;
             if (hp >= 0) _lastHp = hp;
-            if (hurt || _see.LastAttackedAt > _attackMark || _see.PlayerAttackedAt > _attackMark)
+            // the server's scene lock after an earlier blow ("allowed to leave if you can keep 30 seconds ...") stamps
+            // LastAttackedAt without a new attack: Find NPC keeps walking and crosses once the lock is over
+            bool attacked = _see.LastAttackedAt > _attackMark && _see.LastAttackedAt != _see.SceneLockedAt;
+            if (hurt || attacked || _see.PlayerAttackedAt > _attackMark)
             {
                 string by = _see.Attacker?.Name ?? NearestMonster()?.Name ?? _see.PlayerAttacker ?? "";
                 Interrupt(FindNpcStop.Attacked, (by.Length > 0 ? by + " attacks you" : "You are under attack") + ": Find NPC stopped.");

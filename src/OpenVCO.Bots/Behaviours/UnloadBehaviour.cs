@@ -47,7 +47,8 @@ namespace OpenVCO.Bots.Behaviours
 
         public override double Score(BotContext c)
         {
-            if (!c.See.OnLand || c.See.UnderAttack) return 0;
+            // a party member stays with its leader (as the stall behaviours do): a summoned bot no longer walks off to unload
+            if (!c.See.OnLand || c.See.UnderAttack || c.Orders.PartyLeader != null) return 0;
             if (c.Memory.TryGetValue(RestUntilKey, out object? until) && until is double u && c.Time < u) return 0;
             return Share(c) >= HeavyShare ? 1.0 : 0;
         }
