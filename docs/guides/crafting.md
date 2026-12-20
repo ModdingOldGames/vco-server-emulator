@@ -20,8 +20,8 @@ Crafting turns gathered materials into things captains need. There are four maki
 <!-- gen:crafting-skills -->
 | Skill | Recipes | Recipe levels | Base success | Need a drawing | Needs a tool |
 |---|---|---|---|---|---|
-| Foundry | 211 | 1-100 | 70% / 60% | 149 | yes |
-| Sewing | 238 | 1-95 | 70% / 60% | 80 | yes |
+| Foundry | 211 | 1-100 | 60% / 70% | 149 | yes |
+| Sewing | 238 | 1-95 | 60% / 70% | 80 | yes |
 | Alchemy | 15 | 1-85 | 70% / 60% | 13 | yes |
 | Ship-building | 98 | 1-91 | 60% | 42 | no |
 | Mining | 10 | 1-91 | always | 0 | no |
@@ -110,7 +110,7 @@ compose *(est.)* and cannot be repaired.
 | Foundry | [[item:IDName00003408\|Hammer]] | 1-7 | 31 | 350 | 17,000 | Blacksmith, Weapon Store |
 | Foundry | [[item:IDName00003409\|High-Level Hammer]] | all | 61 | 500 | 70,000 | Blacksmith, Items Store, Weapon Store |
 | Sewing | [[item:IDName00003703\|Inferior Sewing Kit]] | 1-3 | 1 | 250 | 80 | Items Store, Tailor |
-| Sewing | [[item:IDName00003705\|Sewing Kit]] | 1-7 | 31 | 350 | 17,000 | Items Store, Tailor |
+| Sewing | [[item:IDName00003705\|Sewing Kit]] | 1-7 | 31 | 350 | 17,000 | Black Market Merchant, Items Store, Tailor |
 | Sewing | [[item:IDName00003707\|High-Level Sewing Kit]] | all | 61 | 500 | 70,000 | Black Market Merchant, Items Store, Tailor |
 | Alchemy | [[item:IDName00003685\|Inferior Vessel]] | 1-3 | 1 | 250 | 15 | Alchemist, Items Store |
 | Alchemy | [[item:IDName00003687\|Vessel]] | 1-7 | 31 | 350 | 17,000 | Alchemist, Items Store |

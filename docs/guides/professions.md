@@ -145,12 +145,12 @@ no longer be offered.
 | 14 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 100,000 | 5,000 | 100,000 Eloquence EXP |
 | 15 | [[quest:754\|Business Knowledge]] | Raise Eloquence to level 2 | 50,000 | 5,000 | Bronze Ring(Ordinary) |
 | 16 | [[quest:755\|Finance Management]] | Keep at least 1 silver in the bank | 50,000 | 5,000 |  |
-| 17 | [[quest:756\|The King's Reward 1]] | Bring 400 Cannon Balls, 1 Ship Armour, 70 Cannon | 50,000 | 5,000 |  |
+| 17 | [[quest:756\|The King's Reward 1]] | Bring 400 Cannon Balls, 1 Ship Armour | 50,000 | 5,000 |  |
 | 18 | [[quest:757\|King's Reward 2]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 100,000 | 5,000 |  |
 | 19 | [[quest:758\|Enhance Morale 1]] | Learn the special skill Grappling | 50,000 | 20,000 |  |
 | 20 | [[quest:759\|Enhance Morale 2]] | Bring 1 Grappling Hook | 50,000 | 20,000 | Bronze Pendant(Ordinary) |
 | 21 | [[quest:760\|Enhance Morale 3]] | Defeat 1 Crete Peg Leg Ship Captain, 1 Creten Iron Hand Ship Captain | 150,000 | 20,000 |  |
-| 22 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 1 Jackal, 10 Wild wolf | 200,000 | 20,000 |  |
+| 22 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 10 Jackal, 10 Wild wolf | 200,000 | 20,000 |  |
 | 23 | [[quest:762\|Genoa is seeking help 2]] | Bring 1 Wolf Lord Fang | 250,000 | 20,000 | Bronze Badge(Ordinary) |
 | 24 | [[quest:763\|Take the First Action]] | Defeat 10 Steel Tooth Armed Ship, 10 Golden Eye Armed Ship | 250,000 | 20,000 |  |
 | 25 | [[quest:764\|Star Ocean]] | Bring 1 Ordinary letter paper | 80,000 | 20,000 |  |
