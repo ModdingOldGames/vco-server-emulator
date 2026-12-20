@@ -232,7 +232,8 @@ public sealed class Content070Tests
     [Client070InstallFact]
     public void Research_items_replace_the_placeholder_articles()
     {
-        Assert.DoesNotContain(Data.Items.Goods, pair => pair.Value.Photo == 190101);
+        // 190101 is the cannon ball's own picture: ammunition (Canister Ball, Quality Canister Ball) keeps it
+        Assert.DoesNotContain(Data.Items.Goods, pair => pair.Value.Photo == 190101 && ItemCatalog.Text(pair.Key, "GoodsType") != "Ammunition");
         Assert.Equal(("Falchion", 6, "SKILL_FALCHION"), (ItemCatalog.Text("ZZB005001", "GoodsType"), ItemCatalog.Number("ZZB005001", "Kind"), ItemCatalog.Text("ZZB005001", "NeedSkill")));
         Assert.True(ItemCatalog.Number("ZZB005001", "AddAT") > 0);
         Assert.Equal(("Badge", 40, 1000), (ItemCatalog.Text("EspRes000208", "WearProp"), ItemCatalog.Number("EspRes000208", "AddAT"), ItemCatalog.Number("EspRes000208", "AddMaxHP")));

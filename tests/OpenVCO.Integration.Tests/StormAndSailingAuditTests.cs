@@ -278,8 +278,9 @@ public sealed class StormAndSailingAuditTests
             ClientSession session = Session(client);
             client.Say("/go 1024001");
             Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024001 && client.World.Self.MoveCount > 0, Wait), "not in Athens");
-            // the Adventurer Alliance Master of Athens (npcs.json 109, at 69, -49)
-            client.Say("/tp 68 -48");
+            // Pascal, the findings authenticator of Athens (generated npcs.json 29108, at 90.2, -48.9); since rc10 the Adventurer
+            // Alliance Master no longer authenticates (ClientSession.IsIdentifier)
+            client.Say("/tp 89 -48");
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
             var finding = OnServer(() => DiscoveryBook.For(session.Context.Settings).ById[5000001]);
             Assert.True(OnServer(() =>
@@ -290,10 +291,10 @@ public sealed class StormAndSailingAuditTests
             }));
             int money0 = OnServer(() => session.Money);
 
-            client.Interact(109);
+            client.Interact(29108);
             Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == ClientSession.AuthenticateDiscoveriesOption) == true, Wait),
                 "the identifier does not offer the authentication");
-            client.ChooseOption(109, ClientSession.AuthenticateDiscoveriesOption);
+            client.ChooseOption(29108, ClientSession.AuthenticateDiscoveriesOption);
             Assert.True(await client.PumpUntilAsync(() => Heard(log, "1 discovery record(s) authenticated"), Wait), "no authentication message with the record count");
             Assert.Equal(money0 + 1155, OnServer(() => session.Money));
         }

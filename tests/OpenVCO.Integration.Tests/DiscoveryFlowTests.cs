@@ -363,8 +363,15 @@ public sealed class DiscoveryFlowTests
         Assert.Equal(0, OnServer(_ => session.Owned(telescope)));
         player.Say($"/give {rhodes.Item} 1");
         Assert.True(await player.PumpUntilAsync(() => OnServer(_ => session.Owned(rhodes.Item) == 1), Wait));
+        // since rc10 only the findings authenticators (Pascal, the port authenticators) authenticate, not the alliance master
+        NpcDefinition identifier = OnServer(context => context.Data.Npcs.Values.Where(ClientSession.IsIdentifier)
+            .OrderBy(n => n.Scene == master.Scene ? 0 : 1).ThenBy(n => n.Name == "Pascal" ? 0 : 1).First());
+        if (identifier.Scene != master.Scene) await GoAsync(player, identifier.Scene);
+        await TeleportAsync(player, identifier.X, identifier.Z);
         player.Command("Authenticate");
         Assert.True(await player.PumpUntilAsync(() => OnServer(_ => session.Character.AuthenticatedDiscoveries?.Contains(rhodes.Id) == true), Wait));
+        if (identifier.Scene != master.Scene) await GoAsync(player, master.Scene);
+        await TeleportAsync(player, master.X, master.Z);
         player.Interact(master.Id);
         Assert.True(await player.PumpUntilAsync(() => OnServer(_ => session.Owned(telescope) == 1), Wait), "the alliance did not award a telescope");
         Assert.Equal(1, OnServer(_ => session.DiscoveryGrade));
