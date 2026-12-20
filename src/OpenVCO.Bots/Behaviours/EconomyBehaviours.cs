@@ -494,7 +494,7 @@ namespace OpenVCO.Bots.Behaviours
                     {
                         if (c.Time - _lessonAt < 4) return BehaviourResult.Running;
                         _unlearnable.Add(recipe.Category);
-                        c.Log($"could not learn {recipe.Category}");
+                        c.Log($"could not learn {recipe.Category}: {c.See.RecentSystemText.LastOrDefault() ?? "no answer"}");
                         EndErrand();
                         _stage = Stage.Learn;
                         _recipe = null;
@@ -544,7 +544,17 @@ namespace OpenVCO.Bots.Behaviours
                     if (result == BehaviourResult.Done)
                     {
                         int want = toolMissing ? 1 : missing.Value.Amount * BatchSize - c.See.CountOf(missing.Value.Item);
-                        int asked = Shopping.Buy(c, missing.Value.Item, Math.Max(missing.Value.Amount, want));
+                        int count = Math.Max(missing.Value.Amount, want);
+                        // a material the bot makes itself from its own ore or logs (Pig Iron, Timber: 2,000 at the smith) is not
+                        // bought with half its purse: the Level 1 Anchor's pig iron took a short trader's last 4,000 silver
+                        if (!toolMissing && c.Atlas.ProcessOf(missing.Value.Item) != null && Shopping.Price(c, missing.Value.Item) * (long)count > c.See.Money / 2)
+                        {
+                            c.Log($"makes {missing.Value.Item} itself rather than buying it for {recipe.Name}");
+                            recipe.Unusable = true;
+                            EndErrand();
+                            return BehaviourResult.Failed;
+                        }
+                        int asked = Shopping.Buy(c, missing.Value.Item, count);
                         if (asked == 0)
                         {
                             // too dear for the purse (the smith's Pig Iron and Timber cost 2,000 since ef44d6b): another recipe

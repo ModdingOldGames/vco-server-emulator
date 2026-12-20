@@ -75,7 +75,7 @@ public sealed class BotShipMaterialsTests
             lock (log) log.Add(line);
             Say($"{GameClock.Now:HH:mm:ss.f} {line}");
         };
-        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(420));
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(1020));
         Task running = runner.RunAsync(1, stop.Token);
         // the bot's game minutes (walks, voyages, work) on a game clock four times faster
         using IDisposable faster = GameClock.Faster(4);
@@ -86,14 +86,16 @@ public sealed class BotShipMaterialsTests
         ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
         lock (server.Context.World.Sync)
         {
-            // enough for the yard's fee, a mast and a helm and the lessons, far from the yard's 2 x 2,000 timber + 2 x 2,000 pig iron
-            session.SetMoney(3000);
+            // enough for the yard's fee, a mast and a helm and a lesson and the tool, far from the yard's 2 x 2,000 timber + 2 x 2,000 pig iron
+            session.SetMoney(5000);
             session.Character.Fleet = [new OwnedShip { Model = server.Context.Settings.World.ShipModel, Port = "Athens" }];
             session.Character.ActiveShip = 0;
             // two of the three level 1 ore a Pig Iron takes, from earlier work: gathering one more is within the test's minutes
-            // (the 0.70 districts give an ore every dozen or so swings at Mining 1-3)
+            // (the 0.70 districts give an ore every dozen or so swings at Mining 1-3, a swing every 12 s)
             Assert.True(session.GiveItem(Ore1, 2));
-        }
+            // ... and Mining 5 from that work, which the Foundry lesson builds on: at a swing every 12 s a novice does not get
+            // there within the test's minutes, and a refused lesson left the bot without a craft to try
+            session.GrantSkill("SKILL_MINING", 5);        }
         bool Made() { lock (server.Context.World.Sync) return Held(session.Character, PigIron) >= 1 || Held(session.Character, Timber1) >= 1; }
         bool noted = false;
         // Wait for what the assertions below check: pig iron or timber made after the bot noted the ship's needs. (Stopping
@@ -107,12 +109,12 @@ public sealed class BotShipMaterialsTests
                 return noteAt >= 0 && log.Skip(noteAt).Any(l => l.Contains("made Pig Iron") || l.Contains("made Level 1 Timber"));
             }
         }
-        deadline = GameClock.UtcNow.AddSeconds(330);
+        // a dozen 12 s swings for the third ore, besides the lessons and the walk to the district
+        deadline = GameClock.UtcNow.AddSeconds(930);
         while (!(Made() && noted && MadeForTheShip()) && GameClock.UtcNow < deadline)
         {
             await GameClock.Delay(1000);
-            noted |= runner.Bots[0].Context?.Memory.ContainsKey(ShipRebuildBehaviour.NeedsKey) == true;
-        }
+            noted |= runner.Bots[0].Context?.Memory.ContainsKey(ShipRebuildBehaviour.NeedsKey) == true;        }
         var after = Locked(server, () => (Mining: session.SkillLevel("SKILL_MINING"), Lumber: session.SkillLevel("SKILL_LUMBER"),
             Iron: Held(session.Character, PigIron), Timber: Held(session.Character, Timber1),
             Ore: Held(session.Character, Ore1), Logs: Held(session.Character, Logs1), Money: session.Money));
