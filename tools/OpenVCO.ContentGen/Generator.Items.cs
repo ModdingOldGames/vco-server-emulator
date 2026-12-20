@@ -31,7 +31,12 @@ public sealed partial class Generator
         foreach ((string key, string name) in _client.Names)
         {
             if (!HandHasGoods(key) && !HandHasProps(key)) continue;
-            _knownItems.TryAdd(ItemNorm(name), key);
+            // a name shared with an item-mall NEW_ placeholder (the Sewing Kit NEW_010 and the sewing tool IDName00003705) is
+            // the real article's: fan shop lists name the tool (rc10 integrity audit)
+            string norm = ItemNorm(name);
+            if (_knownItems.TryGetValue(norm, out string? had) && had.StartsWith("NEW_", StringComparison.Ordinal) && !key.StartsWith("NEW_", StringComparison.Ordinal))
+                _knownItems[norm] = key;
+            else _knownItems.TryAdd(norm, key);
         }
         var buyview = _client.Ini("ini/window/buyview.ini");
         foreach (var section in buyview.Sections)

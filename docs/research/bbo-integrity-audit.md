@@ -42,6 +42,8 @@ The other tests fail when a cleaned class comes back:
 | `NEW_010` "Sewing Kit" on 54 Items Store / Tailor shelves | A hand-made level-1 placeholder from the 0.70 namelist's item-mall `NEW_` series (like the Abrader `NEW_009`, removed in rc8). The generator copies the Athens Tailor's hand stock to every Tailor. It has the same name as the real Sewing Kit tool `IDName00003705` (sewing level 31), which those shelves also sell. | Off the hand Athens Tailor shelf and the generated shelves. The article stays in the data. |
 | Sea-loot drawings and articles shown with the cannonball picture | The sea loot rows give Photo 190101, and `ReceiveSeaSpoils` preferred it over the article's own picture. | The article's own picture first, then the cannon's, and the row's Photo only for an article that has none. |
 | BOSS Class One/Two/Three Cannons (`IDName00000580`-`582`) reported unknown | Defined in `seacombat.json` Cannons (Photo 160101), not as goods. | The test counts ship cannons as known (not a data error). |
+| Navy Captain / Rear Admiral / Vice Admiral / Admiral Uniform Drawing (`IDName_XDJ001085`-`1088`) and the Vice Admiral Command Sword drawing (`IDName_XDJ001017`) in the sea loot | 0.70 namelist keys with a "Right click to use" tooltip but no goods row, no item properties and no makingitem.ini recipe in the install, so a dropped one taught nothing. | Off the twelve sea loot rows of `seacombat.json` (sea bosses, elite and lured pirates). The test backlog is empty: an unknown article fails it again. |
+| Level 1 Sail / Level 1 Anchor hand recipes (`data/game/recipes.json`) | Placeholders that used the item-mall `NEW_010` / `NEW_009` as materials. | Removed. The generated makingitem.ini recipes stand: Level 1 Anchor `IDName00003898` (Foundry 1, one Pig Iron, drawing `IDName00003897`) and Level 1 Sail `IDName00003858` (Sewing 1, one `IDName00003835`, drawing `IDName00003857`). |
 
 ## Kept on purpose
 
@@ -51,16 +53,18 @@ The other tests fail when a cleaned class comes back:
 - **Sea pets** (`PetRosterSlot`, `Seawhistle001`/`002` at Pet Merchants 160-163): a designed feature from BBO
   (docs/pets.md), reported as "not in the 0.70 namelist".
 - **`OVQ070001` Golden Trophy**: a server quest article (quest 141), reported as "not in the 0.70 namelist".
+- **Flintlock `IDName00003546` (level 2) and `IDName00003570` (level 8)**: both are named "Flintlock" in the 0.70 namelist (a
+  real 0.70 duplicate), reported as "duplicate name on sale". The 0.70 install gives no durability or weight for guns; the
+  DFGMax 630 and Weight 20 both carry come from the BBO shop tooltips, and every BBO shop gun (Short Gun, Shocking Fire Gun,
+  Long-barrel Gun, Breech-loading Gun, Harquebus, Revolver, Detonator Gun) reads the same 630 / 20. The values stay; the
+  crafted level-8 variants keep their own 945 / 1260 (crafting_products_070.csv).
 
 ## Backlog (listed, not changed)
 
 | Finding | Detail | Suggested follow-up |
 |---|---|---|
-| Unknown sea-loot articles | Navy Captain / Rear Admiral / Vice Admiral / Admiral Uniform Drawing (`IDName_XDJ001085`-`1088`) and the Vice Admiral Command Sword (`IDName_XDJ001017`). Sea captains drop them. They are 0.70 namelist keys with no goods row, no item properties and no recipe, so a dropped one is a picture with no use. | Give them goods rows and props from the 0.70 files if they exist there, else take them off the sea loot tables. |
-| Flintlock `IDName00003546` (level 2) and `IDName00003570` (level 8) | Both are named "Flintlock" in the 0.70 namelist (a real 0.70 duplicate), but the vcwiki import gave both the same DFGMax 630 and Weight 20 through a name match. | Re-check the level 2 gun's durability and weight against the 0.70 item data. |
 | Blue Dye `IDName00000916`, Red Dye `IDName00000919` | Sold by Alchemists and Items Stores; no recipe, quest or rebuild uses them. | Decide whether ship or cloth dyeing is planned; else take them off the shelves. |
 | Fishing nets (`IDName00003395`, `IDName00003396`, `S/Fishnet`) | Worn on LeftHand with no WearModel. They go into the ship's fishnet cell, so no model is needed while that stays their only use. | None while nets are ship equipment only. |
-| Level 1 Sail / Level 1 Anchor hand recipes (data/game/recipes.json) | Placeholders that use `NEW_010` / `NEW_009` as materials. The generated makingitem.ini recipes replace them once the regenerated recipes are in. | Drop the two hand placeholders after the regenerated recipes.json lands. |
 
 ## Running it
 

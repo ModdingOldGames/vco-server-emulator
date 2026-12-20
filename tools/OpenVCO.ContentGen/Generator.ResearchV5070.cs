@@ -523,6 +523,9 @@ public sealed partial class Generator
                 if (name.Length == 0) continue;
                 string? key = KeyOfChinese(name);
                 if (key == null || !KnownItem(key)) { missing.Add(name); continue; }
+                // the item-mall NEW_ series are hand placeholders (the Sewing Kit NEW_010 shares its Chinese name with the real
+                // sewing tool IDName00003705): never put one on a shelf (rc10 integrity audit)
+                if (key.StartsWith("NEW_", StringComparison.Ordinal)) { missing.Add(name + " (item-mall placeholder)"); continue; }
                 if (!keys.Contains(key)) keys.Add(key);
             }
             var added = new List<string>();

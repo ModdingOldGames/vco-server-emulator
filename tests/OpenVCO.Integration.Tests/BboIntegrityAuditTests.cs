@@ -116,14 +116,11 @@ public sealed class BboIntegrityAuditTests
     }
 
     /// <summary>
-    /// Sea-loot articles with no goods row and no item properties, kept on the backlog (docs/research/bbo-integrity-audit.md):
-    /// the navy uniform drawings and the Vice Admiral's sword the sea captains drop (0.70 namelist keys with no makingitem.ini
-    /// recipe and no props in the install). A new unknown article fails the test; these are listed in the report.
+    /// Unknown articles kept on the backlog (docs/research/bbo-integrity-audit.md); a new unknown article fails the test. Empty
+    /// since rc10: the navy uniform drawings (IDName_XDJ001085-1088) and the Vice Admiral Command Sword drawing (IDName_XDJ001017)
+    /// left the sea loot tables, because the 0.70 install has no goods row, props or makingitem.ini recipe for them.
     /// </summary>
-    private static readonly HashSet<string> UnknownBacklog = new(StringComparer.Ordinal)
-    {
-        "IDName_XDJ001085", "IDName_XDJ001086", "IDName_XDJ001087", "IDName_XDJ001088", "IDName_XDJ001017",
-    };
+    private static readonly HashSet<string> UnknownBacklog = new(StringComparer.Ordinal);
 
     private List<Finding> Audit()
     {
