@@ -176,8 +176,11 @@ public sealed class Soldier96ShipsItemsTests
         _output.WriteLine($"hold {load}/{most}, goods {goods} weight {ItemCatalog.Weight(goods)}");
 
         // provisions up to just under the capacity, then goods that would pass it are refused
-        int room = most - load - 1;
-        Assert.True(OnServer(_ => Session(captain).GiveItem(ClientSession.ProvisionItem, room)));
+        // a provision weighs 0.1 since f6bbc8d (BBO BaseWeight): fill the room by weight, not by count
+        // (GiveItem hands out at most 999 at a time)
+        int room = (int)((most - load - 1) / ItemCatalog.Weight(ClientSession.ProvisionItem));
+        for (int given = 0; given < room; given += 999)
+            Assert.True(OnServer(_ => Session(captain).GiveItem(ClientSession.ProvisionItem, Math.Min(999, room - given))));
         Assert.False(OnServer(_ => Session(captain).GiveItem(goods, 1)), "goods past Loading Capacity were taken");
         Assert.True(OnServer(_ => Session(captain).ShipLoad <= Session(captain).ShipLoadMax));
         Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 1)));

@@ -777,7 +777,7 @@ namespace OpenVCO.Bots.Behaviours
     public sealed class AcknowledgeReflex : IReflex
     {
         private readonly Dictionary<string, (float Distance, double StillSince)> _seen = new Dictionary<string, (float, double)>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> _rolled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, bool> _rolled = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         private double _nextLook;
         private string? _pending;
         private string _pendingEmote = "";
@@ -822,8 +822,12 @@ namespace OpenVCO.Bots.Behaviours
                 if (!approached && !stopped) continue;
                 if (!SocialBoard.MayAcknowledge(me, p.Name)) continue;
                 // one roll per player per meeting: the persona decides whether it is the waving kind today
-                if (!_rolled.Add(p.Name)) continue;
-                if (c.Random.NextDouble() >= 0.2 + 0.6 * (c.Persona?.Chattiness ?? 0.3)) continue;
+                if (!_rolled.TryGetValue(p.Name, out bool waves))
+                    _rolled[p.Name] = waves = c.Random.NextDouble() < 0.2 + 0.6 * (c.Persona?.Chattiness ?? 0.3);
+                if (!waves) continue;
+                // the emote limits (this bot emoted in its conversation a moment ago, the scene is busy) only put the greeting
+                // off: it comes once the player has stood near for 3 s (the roll used to be spent on the refusal, so a player
+                // who walked up just after a nod got nothing: BotSocialTests flaked on it)
                 if (!SocialBoard.TryAcknowledge(me, p.Name, c.See.SceneId)) continue;
                 (float px, float pz) = p.PositionAt(GameClient.Now);
                 (float x, float z) = c.See.Position;

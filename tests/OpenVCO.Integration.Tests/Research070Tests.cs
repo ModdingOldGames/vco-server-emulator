@@ -153,10 +153,12 @@ public sealed class Research070Tests
     public void C_floor_bosses_carry_the_research_hp_and_their_adds_sleep_until_summoned()
     {
         MonsterDefinition Boss(string key) => Context.Data.Monsters.Values.Single(m => m.Boss == key);
-        Assert.Equal(300_000, Boss("hurricane-1f").Hp);
-        Assert.Equal(310_000, Boss("hurricane-2f").Hp);
-        Assert.Equal(790_000, Boss("maya-1f").Hp);
-        Assert.Equal(1_000_000, Boss("maya-2f").Hp);
+        // the research HP (300,000 / 310,000 / 790,000 / 1,000,000) at the floors' MonsterHpPercent 50 (30984c4, owner
+        // decision 2026-12-21: BBO swing pace, docs/research/bbo-deep/land.md)
+        Assert.Equal(150_000, Boss("hurricane-1f").Hp);
+        Assert.Equal(155_000, Boss("hurricane-2f").Hp);
+        Assert.Equal(395_000, Boss("maya-1f").Hp);
+        Assert.Equal(500_000, Boss("maya-2f").Hp);
         Assert.Equal(4000, Research.Boss("hurricane-3f")!.ExecuteBelowHp);
         Assert.Equal((40, 15), (Research.Boss("maya-2f")!.SleepSeconds, Research.Boss("maya-2f")!.SilenceSeconds));
         // Only one Cliff Valley Guardian a copy (4 runs per Key to grave), one Hound beside Catalina and Peter Hoiin.
@@ -175,13 +177,14 @@ public sealed class Research070Tests
                 Assert.Equal(10, World.Summon(lens, Research.Boss("hurricane-2f")!, copy, null));
                 Assert.All(lizards, l => Assert.False(World.Monster(l, copy).Dead));
                 Assert.Equal(0, World.Summon(lens, Research.Boss("hurricane-2f")!, copy, null));
-                // Dante's skeleton is his second phase: it rises with 650,000 HP where he falls.
+                // Dante's skeleton is his second phase: it rises where he falls with the research's 650,000 HP at the floor's
+                // MonsterHpPercent 50: 325,000.
                 MonsterDefinition dante = Boss("hurricane-4f");
                 MonsterDefinition skeleton = Context.Data.Monsters.Values.Single(m => m.SummonedBy == "hurricane-4f");
-                Assert.Equal(650_000, skeleton.Hp);
+                Assert.Equal(325_000, skeleton.Hp);
                 Assert.True(World.Monster(skeleton, copy).Dead);
                 Assert.Equal(1, World.Summon(dante, Research.Boss("hurricane-4f")!, copy, null));
-                Assert.Equal(650_000, World.Monster(skeleton, copy).Hp);
+                Assert.Equal(325_000, World.Monster(skeleton, copy).Hp);
             }
             finally
             {

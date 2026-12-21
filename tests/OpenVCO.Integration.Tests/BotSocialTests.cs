@@ -240,7 +240,9 @@ public sealed class BotSocialTests
             (float tx, float tz) = talk[0];
             watcher.MoveTo(tx + 3.5f, tz);
             Assert.True(await WaitAsync(() => seen.Count(s => talkerIds.Contains(s.Id) && greeting.Contains(s.Action) && s.At >= walkUp) > 0, TimeSpan.FromSeconds(20)),
-                "nobody greeted the player who walked up");
+                $"nobody greeted the player who walked up to ({tx + 3.5f:F1}, {tz:F1}); talkers at "
+                + string.Join(", ", Locked(() => names.Skip(2).Select(n => Session(n).Mover!.Now()).Select(p => $"({p.Item1:F1}, {p.Item2:F1})")))
+                + "; " + string.Join(" | ", brains.Skip(2).Select(b => string.Join(" / ", b.Brain.History.TakeLast(3)))));
 
             // per bot: no two emotes closer than the bot interval (a little slack for the network)
             foreach (int id in talkerIds.Concat(sitterIds))
