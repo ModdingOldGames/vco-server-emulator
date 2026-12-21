@@ -109,9 +109,10 @@ public sealed partial class BoardingDirectory
     public const int FirstActorId = 880_000, LastActorId = 889_999;
     public const string SailorTag = "deck-sailor:", CaptainTag = "deck-captain:";
 
-    /// <summary>The minimap ribbon name of the deck scene (SceneState Name): 0.70 gives scene 1016014 no name, and its files
-    /// are a Barcelona instance's, so the city fallback read "Barcelona" [Reborn label].</summary>
-    public const string DeckSceneName = "Boarding";
+    /// <summary>The minimap ribbon name of the deck scene (SceneState Name): BBO names its deck scene (Name "HookInBattle",
+    /// SceneSerial CJ000014) "Close Fighting", the 0.70 mapped.ini [HookInBattle] 肉搏 (melee). 0.70 gives scene 1016014 itself
+    /// no name, and its files are a Barcelona instance's, so the city fallback read "Barcelona" (before: "Boarding").</summary>
+    public const string DeckSceneName = "Close Fighting";
 
     private BoardingDirectory(ServerContext context) => _context = context;
 
@@ -282,7 +283,7 @@ public sealed partial class BoardingDirectory
     }
 
     private DeckShipLayout Layout(int index)
-        => Rules.Layouts.Count > index ? Rules.Layouts[index] : new DeckShipLayout { Start = new DeckPoint(index == 0 ? 15.97f : 2.737f, 3f, -10f) };
+        => Rules.Layouts.Count > index ? Rules.Layouts[index] : new DeckShipLayout { Start = new DeckPoint(index == 0 ? 24.51f : 0.35f, 2.78f, index == 0 ? -25.09f : -14.6f) };
 
     /// <summary>The player's deck sailors fight at his Sea Battle level, or at PlayerSailorCaptainLevelPercent of his own land
     /// level when that is higher (a crew follows its captain's lead) [Reborn estimate].</summary>
@@ -377,16 +378,23 @@ public sealed partial class BoardingDirectory
         var stats = LandStats(level);
         var captainStats = (stats.Hp * rules.CaptainHpPercent / 100, stats.Attack * rules.CaptainAttackPercent / 100,
             stats.Defence * rules.CaptainDefencePercent / 100, stats.Hit, stats.Dodge, stats.KillExp * rules.CaptainKillExpPercent / 100);
-        side.Captain = Actor(encounter, side, true, CaptainName(ship), rules.NpcCaptainModel, level, captainStats, side.Layout.Start);
+        int captainModel = rules.NpcCaptainModelByRank.TryGetValue(ship.Rank, out int byRank) ? byRank : rules.NpcCaptainModel;
+        side.Captain = Actor(encounter, side, true, CaptainName(ship), captainModel, level, captainStats, side.Layout.Start);
+        Arm(side.Captain, rules.CaptainWeapon);
         side.Shares.AddRange(SplitCrew(npc.Sailors, rules.SailorsPerSide));
         side.AttackPercent = side.Shares.Count > 0 ? (int)side.Shares.Average(SharePercent) : 100;
         for (int i = 0; i < side.Shares.Count; i++)
         {
             int share = SharePercent(side.Shares[i]);
-            var sailor = (stats.Hp * share / 100, Math.Max(1, stats.Attack * share / 100), stats.Defence, stats.Hit, stats.Dodge, stats.KillExp);
+            // BBO: every sailor has 3 HP a healthy sailor of the ship, half his captain's attack and his defence, hit and dodge
+            var sailor = rules.CrewFromCaptain
+                ? (SoldierHp(npc.Sailors), SoldierAttack(side.Captain.Attack), side.Captain.Defence, side.Captain.Hit, side.Captain.Dodge, stats.KillExp)
+                : (stats.Hp * share / 100, Math.Max(1, stats.Attack * share / 100), stats.Defence, stats.Hit, stats.Dodge, stats.KillExp);
             DeckPoint at = side.Layout.Crew.Count > 0 ? side.Layout.Crew[i % side.Layout.Crew.Count] : side.Layout.Start;
-            int model = rules.NpcSailorModels.Count > 0 ? rules.NpcSailorModels[i % rules.NpcSailorModels.Count] : rules.NpcCaptainModel;
-            side.Sailors.Add(Actor(encounter, side, false, SailorLabel, model, level, sailor, at));
+            int model = rules.NpcSailorModels.Count > 0 ? rules.NpcSailorModels[i % rules.NpcSailorModels.Count] : captainModel;
+            MonsterDefinition actor = Actor(encounter, side, false, SailorLabel, model, level, sailor, at);
+            Arm(actor, Weapon(encounter, i));
+            side.Sailors.Add(actor);
         }
     }
 
@@ -395,27 +403,48 @@ public sealed partial class BoardingDirectory
         BoardingRules rules = Rules;
         int level = SailorLevel(player);
         var stats = LandStats(level);
-        side.Shares.AddRange(SplitCrew(player.Character.Sailors, rules.SailorsPerSide));
+        int crew = Math.Max(0, player.Character.Sailors);
+        side.Shares.AddRange(SplitCrew(crew, rules.SailorsPerSide));
         // Raid (WORK_USKILL_TJ): +N % attack and accuracy; Tough Defense (WORK_USKILL_JIANSHOU): +N % defence and dodge
-        // (0.70 tree texts 7065 / 7105), on the captain's own sailors, once (the old aggregate rounds are not applied as well);
-        // the captain's own fighting level drills them: +CrewAttackPercentPerCaptainLevel a level [estimate]
+        // (0.70 tree texts 7065 / 7105), on the captain's own sailors, once (the old aggregate rounds are not applied as well)
         int raid = player.BoardingAttackPercent, tough = 100 + Math.Max(0, 100 - player.BoardingTakenPercent);
-        int drill = 100 + Math.Max(0, rules.CrewAttackPercentPerCaptainLevel) * Math.Max(0, player.CaptainLandLevel);
+        // without CrewFromCaptain the captain's own fighting level drills them: +CrewAttackPercentPerCaptainLevel a level [estimate]
+        int drill = rules.CrewFromCaptain ? 100 : 100 + Math.Max(0, rules.CrewAttackPercentPerCaptainLevel) * Math.Max(0, player.CaptainLandLevel);
+        (int captainAttack, int captainDefence, int captainHit, int captainDodge) = player.DeckFightStats;
         for (int i = 0; i < side.Shares.Count; i++)
         {
             int share = SharePercent(side.Shares[i]);
-            var sailor = (stats.Hp * share / 100, Math.Max(1, (int)((long)stats.Attack * share / 100 * raid / 100 * drill / 100)), stats.Defence * tough / 100,
-                stats.Hit * raid / 100 * drill / 100, stats.Dodge * tough / 100, 0);
+            // BBO: 3 HP a healthy sailor aboard, half the captain's attack, his defence, hit and dodge (7 boardings, 6 stat sets)
+            var sailor = rules.CrewFromCaptain
+                ? (SoldierHp(crew), Math.Max(1, (int)((long)SoldierAttack(captainAttack) * raid / 100)), captainDefence * tough / 100,
+                    captainHit * raid / 100, captainDodge * tough / 100, 0)
+                : (stats.Hp * share / 100, Math.Max(1, (int)((long)stats.Attack * share / 100 * raid / 100 * drill / 100)), stats.Defence * tough / 100,
+                    stats.Hit * raid / 100 * drill / 100, stats.Dodge * tough / 100, 0);
             DeckPoint at = side.Layout.Crew.Count > 0 ? side.Layout.Crew[i % side.Layout.Crew.Count] : side.Layout.Start;
-            MonsterDefinition actor = Actor(encounter, side, false, SailorLabel, rules.PlayerSailorRoles.Count > 0 ? rules.PlayerSailorRoles[i % rules.PlayerSailorRoles.Count] : 3001001, level, sailor, at);
-            _looks[actor.Id] = SailorLook(i);
+            int model = rules.PlayerSailorModels.Count > 0 ? rules.PlayerSailorModels[(encounter.Id * rules.SailorsPerSide + i) % rules.PlayerSailorModels.Count] : 3201053;
+            MonsterDefinition actor = Actor(encounter, side, false, SailorLabel, model, level, sailor, at);
+            Arm(actor, Weapon(encounter, i + 1));
             side.Sailors.Add(actor);
         }
         side.AttackPercent = side.Shares.Count > 0 ? (int)side.Shares.Average(SharePercent) : 100;
     }
 
+    /// <summary>A deck sailor's HP: SoldierHpPerSailor a healthy sailor aboard his ship (BBO: 3).</summary>
+    public int SoldierHp(int healthySailors) => Math.Max(1, Math.Max(1, Rules.SoldierHpPerSailor) * Math.Max(1, healthySailors));
+
+    /// <summary>A deck sailor's attack: SoldierAttackPercent of his captain's (BBO: half, rounded down).</summary>
+    public int SoldierAttack(int captainAttack) => Math.Max(1, captainAttack * Math.Max(0, Rules.SoldierAttackPercent) / 100);
+
+    /// <summary>The i-th sailor's weapon of the BBO deck kit (falchion, sword, gun, axe), turned by the encounter.</summary>
+    private DeckWeapon Weapon(DeckEncounter encounter, int i)
+        => Rules.SailorWeapons.Count > 0 ? Rules.SailorWeapons[(encounter.Id + i) % Rules.SailorWeapons.Count] : Rules.CaptainWeapon;
+
+    private void Arm(MonsterDefinition actor, DeckWeapon weapon)
+        => _looks[actor.Id] = new PropertyBag { ["RightHand"] = weapon.Model, ["LeftHand"] = 0, ["ActionSet"] = weapon.ActionSet };
+
     /// <summary>A representative's strength (HP and attack) in percent of one land monster: the healthy sailors he stands
-    /// for against ReferenceSailorsPerRep, between ShareFloorPercent and ShareCapPercent [estimate].</summary>
+    /// for against ReferenceSailorsPerRep, between ShareFloorPercent and ShareCapPercent [estimate]. With CrewFromCaptain it
+    /// only scales his blows on the mast and the hooks.</summary>
     public int SharePercent(int share)
         => Math.Clamp(share * 100 / Math.Max(1, Rules.ReferenceSailorsPerRep), Math.Max(1, Rules.ShareFloorPercent), Math.Max(Rules.ShareFloorPercent, Rules.ShareCapPercent));
 
@@ -427,55 +456,10 @@ public sealed partial class BoardingDirectory
         return i >= 0 && i < side.Shares.Count ? SharePercent(side.Shares[i]) : 100;
     }
 
-    /// <summary>The look of the player's sailor representative i: a stock 0.70 man or woman (Creation roles/faces) in the
-    /// 0.70 Sailor Uniform and Sailor Hat with a Sailor Scimitar (BoardingRules.PlayerSailor*): 0.70 has no deck sailor model
-    /// (only the label lfnpc_player_sailor), see docs/research/boarding.md.</summary>
-    private PropertyBag SailorLook(int i)
-    {
-        BoardingRules rules = Rules;
-        bool female = rules.PlayerSailorRoles.Count > 0 && rules.PlayerSailorRoles[i % rules.PlayerSailorRoles.Count] % 2 == 0;
-        int sex = female ? 1 : 0;
-        List<CreationChoice> faces = _context.Data.Creation.Faces.Where(f => f.Sex == sex).ToList();
-        int Worn(string key) => key.Length == 0 ? 0 : ItemCatalog.Number(key, female ? "WearModelF" : "WearModel") is int m and > 0 ? m : ItemCatalog.Number(key, "WearModel");
-        string uniform = female ? rules.PlayerSailorUniformFemale : rules.PlayerSailorUniform;
-        string hat = female ? rules.PlayerSailorHatFemale : rules.PlayerSailorHat;
-        int face = faces.Count > 0 ? faces[i % faces.Count].Id : 0;
-        var look = new PropertyBag
-        {
-            ["Face"] = face,
-            ["Hair"] = 1,
-            ["HairColor"] = 1 + i % 3,
-            ["BodyType"] = Worn(uniform),
-            ["TexColor"] = ItemCatalog.Number(uniform, "WearColor"),
-            ["Hat"] = Worn(hat),
-            ["CapColor"] = ItemCatalog.Number(hat, "WearColor"),
-            ["LeftHand"] = 0,
-            ["RightHand"] = Worn(rules.PlayerSailorWeapon),
-            ["ActionSet"] = rules.PlayerSailorActionSet,
-        };
-        // the target frame and the crew panel show the 0.70 portrait of the stock character (the face picture, as a player's
-        // Photo is his Face): the role model 3001001/2 has no icon of its own, so the frame stayed empty
-        if (face > 0) look["Photo"] = face;
-        return look;
-    }
-
-    /// <summary>The appearance of a deck actor beyond its model: a player's sailor's clothes, face and blade, or a pirate's
-    /// weapon by model (MonsterArms); null for other monsters.</summary>
+    /// <summary>The appearance of a deck actor beyond its model: the weapon BBO hands its deck crews and captains
+    /// (BoardingRules.SailorWeapons / CaptainWeapon); null for other monsters.</summary>
     public PropertyBag? LookOf(MonsterDefinition monster)
-    {
-        if (_looks.TryGetValue(monster.Id, out PropertyBag? look)) return look;
-        if (!IsDeckActor(monster)) return null;
-        string? armed = monster.Model switch
-        {
-            3205066 => "Pirate Swordsman",
-            3205069 => "Pirate Saberer",
-            3205070 => "Pirate Sharp Shooter",
-            3205180 => "Pirate King",
-            _ => null,
-        };
-        if (armed == null || MonsterArms.Of(armed) is not { } arms) return null;
-        return new PropertyBag { ["RightHand"] = arms.RightHand, ["ActionSet"] = arms.ActionSet };
-    }
+        => _looks.TryGetValue(monster.Id, out PropertyBag? look) ? look : null;
 
     /// <summary>"Deck Sailors" (the 0.70 crew label lfnpc_player_sailor).</summary>
     private string SailorLabel => _context.Data.NameOf("lfnpc_player_sailor") is { Length: > 0 } label && label != "lfnpc_player_sailor" ? label : "Deck Sailors";

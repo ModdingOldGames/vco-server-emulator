@@ -48,6 +48,12 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>The captain's land fighting stats as his sheet shows them (AT, DF, HitRatio, DodgeRatio): BBO's deck sailors
+    /// take their defence, hit and dodge from these and half the attack (docs/research/bbo-deep/sea.md).</summary>
+    public (int Attack, int Defence, int Hit, int Dodge) DeckFightStats
+        => (Math.Max(1, Properties.Int("AT", 1)), Math.Max(0, Properties.Int("DF", 0)), Math.Max(0, Properties.Int("HitRatio", 0)),
+            Math.Max(0, Properties.Int("DodgeRatio", 0)));
+
     /// <summary>The fitted grappling hook's grade (item Level) and durability left in percent (100 for a hook that never wears).</summary>
     internal (int Grade, int DurabilityPercent) HookGrade()
     {

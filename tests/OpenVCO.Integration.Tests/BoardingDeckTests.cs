@@ -212,23 +212,30 @@ public sealed class BoardingDeckTests
             Assert.InRange(theirs.Sailors.Count, 1, 5);
             Assert.InRange(mine.Sailors.Count, 1, 5);
             Assert.True(OnServer(_ => pirate.HeldUntil > GameClock.TickCount64), "the pirate is not held");
-            // looks: the own sailors are stock 0.70 people in the Sailor Uniform, hat and scimitar; the pirates carry arms
+            // looks (BBO deck snapshots): the own sailors are 0.70 people models 3201053/79/80/81/82/84, the pirates 3201053, the
+            // Peg Leg captain 3201018; everybody holds a weapon of the BBO deck kit
             OnServer(_ =>
             {
+                BoardingRules rules = Decks.Rules;
+                int[] kit = rules.SailorWeapons.Select(w => w.Model).ToArray();
                 foreach (MonsterDefinition s in mine.Sailors)
                 {
                     PropertyBag look = Decks.LookOf(s)!;
                     _output.WriteLine($"own sailor model {s.Model}: " + string.Join(", ", look.Select(p => p.Key + "=" + p.Value)));
-                    Assert.Contains(s.Model, new[] { 3001001, 3001002 });
-                    if (OpenVCO.Formats.ClientVersion.Detect(TestEnvironment.ClientPath) == OpenVCO.Formats.ClientVersion.V070)
-                    {
-                        Assert.True(Convert.ToInt32(look["BodyType"]) > 0, "no Sailor Uniform");
-                        Assert.True(Convert.ToInt32(look["Hat"]) > 0, "no Sailor Hat");
-                        Assert.True(Convert.ToInt32(look["RightHand"]) > 0, "no Sailor Scimitar");
-                    }
+                    Assert.Contains(s.Model, rules.PlayerSailorModels);
+                    Assert.Contains(Convert.ToInt32(look["RightHand"]), kit);
                 }
-                Assert.NotNull(Decks.LookOf(theirs.Captain!));
-                Assert.All(theirs.Sailors, s => Assert.NotNull(Decks.LookOf(s)));
+                Assert.Equal(3201018, theirs.Captain!.Model);
+                Assert.Equal(rules.CaptainWeapon.Model, Convert.ToInt32(Decks.LookOf(theirs.Captain!)!["RightHand"]));
+                Assert.All(theirs.Sailors, s => Assert.Equal(3201053, s.Model));
+                Assert.All(theirs.Sailors, s => Assert.Contains(Convert.ToInt32(Decks.LookOf(s)!["RightHand"]), kit));
+                // BBO's crew rule (7 boardings): 3 HP a healthy sailor aboard, half the captain's attack, his defence, hit, dodge
+                (int at, int df, int hit, int dodge) = session.DeckFightStats;
+                Assert.All(mine.Sailors, s => Assert.Equal(3 * mine.CrewAtStart, s.Hp));
+                Assert.All(mine.Sailors, s => Assert.Equal((Math.Max(1, at / 2 * session.BoardingAttackPercent / 100), df * (200 - session.BoardingTakenPercent) / 100),
+                    (s.Attack, s.Defence)));
+                Assert.All(theirs.Sailors, s => Assert.Equal((3 * theirs.CrewAtStart, Math.Max(1, theirs.Captain.Attack / 2), theirs.Captain.Defence, theirs.Captain.Hit),
+                    (s.Hp, s.Attack, s.Defence, s.Hit)));
                 _output.WriteLine($"captain {theirs.Captain!.Name} L{theirs.Captain.Level} HP {theirs.Captain.Hp} AT {theirs.Captain.Attack} DF {theirs.Captain.Defence}; "
                     + $"their sailors {string.Join(" ", theirs.Sailors.Select(s => $"{s.Hp}/{s.Attack}"))}; ours {string.Join(" ", mine.Sailors.Select(s => $"{s.Hp}/{s.Attack}"))}; "
                     + $"masts {mine.MastHp}/{theirs.MastHp}; hooks {encounter.Hooks.Length}x{encounter.HookMax}");
@@ -823,9 +830,9 @@ public sealed class BoardingDeckTests
             int[] row = crew[1 + i];
             MonsterDefinition sailor = mine.Sailors[i];
             Assert.Equal((sailor.Id, 0, BoardingDirectory.CrewSailor, Hp(encounter, sailor), sailor.Hp), (row[0], row[1], row[2], row[3], row[4]));
-            // the stock character's 0.70 face portrait, not the role model (which has no icon: the empty target frame)
-            Assert.InRange(row[7], 3101001, 3102999);
-            Assert.True(await client.PumpUntilAsync(() => client.World.Find(sailor.Id)?.Int("Photo") == row[7], Wait), "the sailor's target frame photo is not his face");
+            // the people model's own 0.70 portrait icon (interface/icon/32010xx)
+            Assert.Equal(MonsterPortraits.Of(sailor.Model), row[7]);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Find(sailor.Id)?.Int("Photo") == row[7], Wait), "the sailor's target frame photo is not his portrait");
         }
         int[] captain = crew[1 + mine.Sailors.Count];
         Assert.Equal((theirs.Captain!.Id, 1, BoardingDirectory.CrewCaptain), (captain[0], captain[1], captain[2]));

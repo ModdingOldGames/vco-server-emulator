@@ -11,9 +11,11 @@ captains.csv), read-only.
    boarding) costs nothing and says why. A resisted throw spends the SP and cooldown and sends `SeaEvent GrappleMiss`
    with "the hooks miss". A throw that holds wears the hook (`HookWearPerBoarding`), sends `SeaEvent Grapple`, and
    hauls the ships alongside (unchanged). The base success is still 100 %; only buffs (`GrappleSuccessPercent`) change it.
-2. **Deck.** Both sides go into a managed copy of deck scene **1016014** (map type 6, `sea = true`, SEA + CITY). The
-   player stands at `start` (15.97, 4.763, -12.4), on his side's man01–05 points. The NPC side stands at `start1`
-   (2.737, 2.688, -6.986), on man06–10 (deck.json). Doors from the scene data (a Barcelona suburb way) are not sent and
+2. **Deck.** Both sides go into a managed copy of deck scene **1016014** (map type 6, `sea = true`, SEA + CITY), the one
+   deck BBO uses for every boarding (instance 1016014, SceneSerial CJ000014 "template 1000014", 9/9 visits; not one deck
+   half per ship type, docs/research/bbo-deep/sea.md). The boarder stands where BBO puts him, (24.51, 2.77, -25.09) by
+   his wheel; his sailors on man01–05. The enemy captain stands at BBO's (0.35, 2.78, -14.6), his sailors on man06–10
+   (deck.json, the same ten places as BBO's snapshots). Doors from the scene data (a Barcelona suburb way) are not sent and
    cannot be used. The sea position and copy are saved first (`SeaSpot`).
 3. **Fight.** The player fights as his land character. Deck actors are transient monsters (ids 880000–889999,
    `SummonedBy deck-captain:/deck-sailor:`) that never respawn and live only in that copy. The player's sailors follow
@@ -64,7 +66,10 @@ captains.csv), read-only.
 | Spawn / crew points | start, start1, man01–10 | deck.json |
 | Orders | `SailorAi 0/1/2` = sailors / mast / hooks | wn_3dwnd RE, control.ini 6714/6735/6756 |
 | Panel art | part13.tga rects above | draw.ini 6562 |
-| Sailors per side | 5 | 17173 skills page "each captain with five sailors", the two sets of five man labels |
+| Sailors per side | 5 | 17173 skills page "each captain with five sailors", the two sets of five man labels; BBO 7/7 boardings |
+| Sailor stats (BBO) | HP 3 × healthy crew each; attack ½ captain's; defence, hit, dodge = captain's | BBO-DeepResearch, 7 boardings both sides (bbo-deep/sea.md) |
+| Models (BBO) | pirates 3201053, own 3201053/79/80/81/82/84, captains 3201018 (Peg Leg) / 3201056 (Iron Hand) | BBO deck snapshots; 0.70 people models |
+| Hooks (BBO) | 4 on the boarder's rail, x 14.8–16.6 | BBO deck snapshots |
 | Captain names | prefix + rank NameKey + "Ship Captain", e.g. Crete Peg Leg Ship Captain | IDName00005019–5031 (captains.csv) |
 | Quest 760 targets | Crete Peg Leg Ship Captain, Crete Iron Hand Ship Captain | Tasks.ini / NewTask.idres |
 | Grapple base success | 100 % | no evidence of a lower base |
@@ -73,8 +78,10 @@ captains.csv), read-only.
 
 ## Reborn estimates (configurable, `Boarding` in rules.json)
 
-0.70 gives no stats for deck actors. Every number below is a marked estimate taken from 0.70 **land** monsters, with no
-BBO inflation.
+Since 2026-12-21 the sailors follow BBO's crew rule (`CrewFromCaptain`, `SoldierHpPerSailor` 3, `SoldierAttackPercent`
+50, see "Adopted from evidence"); the NPC **captain** keeps the estimate below (0.70 land monsters of the ship's level,
+no BBO inflation). The share settings now only scale the blows on the mast and the hooks. Hooks: 4 lines of 300 + 75 a
+grade (the same total as the old 3 × (400 + 100)). The old sailor numbers below hold with `CrewFromCaptain` off.
 
 | Setting | Value | Meaning |
 |---|---|---|
@@ -104,7 +111,12 @@ Pacing (slow, 30–90 s target):
 
 ## Models
 
-0.70 has no deck-sailor creature or NPC model. The searches found:
+**Now (2026-12-21):** the 0.70 people models BBO's server gives its deck actors (BoardingRules.NpcCaptainModel /
+NpcCaptainModelByRank / NpcSailorModels / PlayerSailorModels), each with a weapon of BBO's deck kit (falchion 4000048,
+sword 4000039, gun 4000160, axe 4001230; captains the pistol 4000161), portraits from their own icons. The text below is
+the earlier choice, kept for the record.
+
+0.70 has no deck-sailor creature (the 32010xx people models were missed). The searches found:
 - the label `lfnpc_player_sailor` 甲板水手;
 - the names IDName00011044–47 and IDName00013282;
 - BF0871 "Summon Sailors" and DJ003168 "Sailor summoning flag", which only restore crew counts.

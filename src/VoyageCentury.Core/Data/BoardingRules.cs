@@ -49,8 +49,11 @@ public sealed class BoardingRules
     /// binds a start to the attacker [estimate, reversible].</summary>
     public bool AttackerOnStart { get; set; } = true;
 
-    /// <summary>The two ships of 1016014: starts nudged off the geometry (start) or onto the floor (start1), man01-05 and
-    /// man06-10 crew marks, all tested for clearance and links (research deck.json) [client + probe]. Mast points: the foot
+    /// <summary>The two ships of 1016014: man01-05 and man06-10 crew marks, tested for clearance and links (research deck.json)
+    /// [client + probe], and the same ten places BBO's server gives the two crews (BBO-DeepResearch deck-169-*.json, sessions
+    /// 169-250). Starts: where BBO puts the boarding captain in all 7 fresh deck entries, (24.51, 2.77, -25.09) by his own
+    /// steering wheel at the stern, and the enemy captain, (0.35, 2.78, -14.6) by hers (docs/research/bbo-deep/sea.md; before:
+    /// the 0.70 locators start / start1, nudged off the geometry). Mast points: the foot
     /// of each ship's mast in the deck model (rays at the mast base from two camera angles in game, 2026-12-20: side 0 about
     /// 23.4,-4.6..-5.2, side 1 about -0.8,-3.3; the 0.70 deck minimap 1016014.bmp shows side 1's mast and yard there too)
     /// [client geometry]; the earlier (21,5) / (0,5) were open deck with no mast.</summary>
@@ -58,23 +61,23 @@ public sealed class BoardingRules
     [
         new DeckShipLayout
         {
-            Start = new DeckPoint(15.97f, 4.763f, -12.4f),
+            Start = new DeckPoint(24.51f, 2.77f, -25.09f),
             Crew = [new(19.43f, 2.41f, 14.86f), new(21.397f, 2.461f, 19.817f), new(21.208f, 2.403f, 10.521f), new(19.94f, 2.42f, 0.298f), new(20.905f, 2.407f, -3.541f)],
             Mast = new DeckPoint(23.5f, 2.5f, -4.8f),
             Front = new DeckPoint(12.5f, 2.5f, -5.5f),
         },
         new DeckShipLayout
         {
-            Start = new DeckPoint(2.737f, 2.688f, -6.986f),
+            Start = new DeckPoint(0.35f, 2.78f, -14.6f),
             Crew = [new(3.35f, 2.512f, 3.142f), new(4.326f, 2.516f, 21.091f), new(5.216f, 2.513f, 14.294f), new(3.082f, 2.516f, 17.98f), new(4.898f, 2.564f, -0.263f)],
             Mast = new DeckPoint(-0.7f, 2.6f, -3.2f),
             Front = new DeckPoint(5f, 2.6f, -2.5f),
         },
     ];
 
-    /// <summary>Where the grappling hooks hold the ships together: along the seam between the hulls (x about 9.5) [estimate:
-    /// the number of hooks and their places are not known].</summary>
-    public List<DeckPoint> Hooks { get; set; } = [new(9.5f, 2.5f, -8f), new(9.5f, 2.5f, 5f), new(9.5f, 2.5f, 20f)];
+    /// <summary>Where the grappling hooks hold the ships together: BBO shows four "pothooks" of the boarding captain along his
+    /// own rail (deck-169 snapshots, sessions 169-250; before: three at the seam, x 9.5) [BBO].</summary>
+    public List<DeckPoint> Hooks { get; set; } = [new(14.86f, 2.72f, 0.68f), new(16.1f, 2.72f, -13.35f), new(16.56f, 2.72f, -17.75f), new(14.75f, 2.72f, 13.68f)];
 
     /// <summary>Sailor representatives per side: "each captain with five sailors" (17173 skills page) and the two sets of five
     /// man labels [high]; fewer when fewer healthy sailors are aboard.</summary>
@@ -112,6 +115,15 @@ public sealed class BoardingRules
     public int CaptainDefencePercent { get; set; } = 200;
     public int CaptainKillExpPercent { get; set; } = 500;
 
+    /// <summary>BBO's deck crew rule (7 boardings, both sides alike, docs/research/bbo-deep/sea.md): every one of a side's
+    /// sailors has SoldierHpPerSailor x the ship's healthy crew in HP (25 crew: 75 HP each; 20: 60; 30: 90), SoldierAttackPercent
+    /// of his captain's attack, and his captain's defence, hit and dodge. The NPC captain keeps the 0.70 estimate below
+    /// (Captain*Percent of the land monsters of the ship's level); the player's sailors follow the player's own land stats.
+    /// Off: the older Reborn estimate (land monsters of the sailors' level, scaled by the share of the crew).</summary>
+    public bool CrewFromCaptain { get; set; } = true;
+    public int SoldierHpPerSailor { get; set; } = 3;
+    public int SoldierAttackPercent { get; set; } = 50;
+
     /// <summary>Each representative stands for his share of the healthy crew (wounded sailors do not fight): his HP and attack
     /// are one land monster's x share / ReferenceSailorsPerRep, between ShareFloorPercent and ShareCapPercent. "Sailor strength
     /// related to the captain and healthy complement" (17173) [estimate: the scale]. A 30-crew starter ship (6 a rep) fights
@@ -120,7 +132,8 @@ public sealed class BoardingRules
     public int ShareFloorPercent { get; set; } = 50;
     public int ShareCapPercent { get; set; } = 250;
 
-    /// <summary>The captain's own fighting level drills his sailors: +N % attack and accuracy a level [estimate].</summary>
+    /// <summary>The captain's own fighting level drills his sailors: +N % attack and accuracy a level [estimate; only without
+    /// CrewFromCaptain, where the captain's stats already carry his level].</summary>
     public int CrewAttackPercentPerCaptainLevel { get; set; } = 1;
 
     /// <summary>Of the crew a fallen representative stood for, this percent is killed, the rest wounded [estimate].</summary>
@@ -140,10 +153,11 @@ public sealed class BoardingRules
     public int MastHitPermille { get; set; } = 6;
 
     /// <summary>Points of each grappling line: HookBasePoints + HookPointsPerGrade x the thrower's hook grade (item Level; an
-    /// NPC raider's rank), times the hook's durability left (at least HookMinDurabilityPercent) [estimate: three grade-1 lines
-    /// take five average reps about 40 s].</summary>
-    public int HookBasePoints { get; set; } = 400;
-    public int HookPointsPerGrade { get; set; } = 100;
+    /// NPC raider's rank), times the hook's durability left (at least HookMinDurabilityPercent) [estimate]. Four lines since
+    /// BBO's four pothooks (was 3 x (400 + 100 a grade)): 300 + 75 a grade keeps the points of all lines together, so cutting
+    /// free takes as long as before. BBO's pothooks show 75 HP each against its own deck damage; not comparable.</summary>
+    public int HookBasePoints { get; set; } = 300;
+    public int HookPointsPerGrade { get; set; } = 75;
     public int HookMinDurabilityPercent { get; set; } = 25;
 
     /// <summary>Points a representative's blow takes off a line, times his share of the crew [estimate; in-game check
@@ -166,20 +180,30 @@ public sealed class BoardingRules
     /// <summary>A fight still running after this long is broken off (the ships drift apart) [server].</summary>
     public int MaxFightSeconds { get; set; } = 900;
 
-    /// <summary>Models of the deck actors. 0.70 has no deck sailor model (only the label lfnpc_player_sailor "甲板水手" in
-    /// mapped.ini / namelist.idres; Summon Sailors BF0871 and the Sailor summoning flag DJ003168 restore crew counts, no actor;
-    /// no sailor creature or port NPC exists): the enemy are the 0.70 pirate land monsters (Pirate Saberer captain with a
-    /// falchion, Pirate Swordsman with a sword and Pirate Sharp Shooter with a pistol, MonsterArms), the player's own sailors
-    /// the stock 0.70 man and woman (Creation roles 3001001 / 3001002) in the 0.70 Sailor Uniform and Sailor Hat with a
-    /// Sailor Scimitar [Reborn choice from 0.70 assets; no camp Babarosa model, no custom character pack].</summary>
-    public int NpcCaptainModel { get; set; } = 3205069;
-    public List<int> NpcSailorModels { get; set; } = [3205066, 3205070];
-    public List<int> PlayerSailorRoles { get; set; } = [3001001, 3001002, 3001001, 3001001, 3001002];
-    public string PlayerSailorUniform { get; set; } = "IDName00000659";
-    public string PlayerSailorUniformFemale { get; set; } = "IDName00000660";
-    public string PlayerSailorHat { get; set; } = "IDName00000501";
-    public string PlayerSailorHatFemale { get; set; } = "IDName00000531";
-    public string PlayerSailorWeapon { get; set; } = "IDName00000402";
-    /// <summary>ActionSet of the scimitar (a falchion: 2, as MonsterArms).</summary>
-    public int PlayerSailorActionSet { get; set; } = 2;
+    /// <summary>Models of the deck actors: the 0.70 people models BBO's server gives them (deck snapshots, 7 boardings,
+    /// docs/research/bbo-deep/sea.md): the enemy sailors are all 3201053, the player's are drawn from 3201053 / 3201079 / 3201080
+    /// / 3201081 / 3201082 / 3201084, the Peg Leg captain is 3201018 and the Iron Hand captain 3201056 (NpcCaptainModelByRank,
+    /// rank 2). All have a 0.70 ini with weapon points, a mesh and a portrait icon. Before: the Pirate Saberer / Swordsman /
+    /// Sharp Shooter land monsters and stock 0.70 roles in the Sailor Uniform.</summary>
+    public int NpcCaptainModel { get; set; } = 3201018;
+    public Dictionary<int, int> NpcCaptainModelByRank { get; set; } = new() { [2] = 3201056 };
+    public List<int> NpcSailorModels { get; set; } = [3201053];
+    public List<int> PlayerSailorModels { get; set; } = [3201053, 3201080, 3201081, 3201082, 3201084, 3201079];
+
+    /// <summary>The deck sailors' weapons, as BBO hands them out on both sides: falchion 4000048 (ActionSet 2), sword 4000039
+    /// (4), gun 4000160 (5) and axe 4001230 (1, BBO holds it in the left hand; drawn in the right here, as MonsterArms). The
+    /// captains carry the pistol 4000161 (BBO: left hand, ActionSet 6; here the right, 5).</summary>
+    public List<DeckWeapon> SailorWeapons { get; set; } = [new(4000048, 2), new(4000039, 4), new(4000160, 5), new(4001230, 1)];
+    public DeckWeapon CaptainWeapon { get; set; } = new(4000161, 5);
+}
+
+/// <summary>A weapon a deck actor holds: the object drawn on s_weapon and the ActionSet of its clips.</summary>
+public sealed class DeckWeapon
+{
+    public int Model { get; set; }
+    public int ActionSet { get; set; }
+
+    public DeckWeapon() { }
+
+    public DeckWeapon(int model, int actionSet) => (Model, ActionSet) = (model, actionSet);
 }
