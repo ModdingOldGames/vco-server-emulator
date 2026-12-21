@@ -164,7 +164,7 @@ Rebuilding turns your ship into one of the next level. To rebuild you need:
 | To level | Silver | Timber and metal | Other materials | Main attribute | Other attributes | Where |
 |---|---|---|---|---|---|---|
 | 1 | 500 | 2 of each: Timber level 1, metal level 1 | - | 1 | - | Any shipyard |
-| 2 | 10,000 | 10 of each: Timber level 1-2, metal level 1-2 | - | 10 | - | Genoa |
+| 2 | 10,000 | 10 of each: Timber level 1-2, metal level 1-2 | - | 10 | - | Genoa, Istanbul |
 | 3 | 45,000 | 25 of each: Timber level 1-3, metal level 1-3 | - | 20 | - | Algiers |
 | 4 | 150,000 | 40 of each: Timber level 2-4, metal level 2-4 | - | 30 | - | Algiers |
 | 5 | 350,000 | 60 of each: Timber level 3-5, metal level 3-5 | - | 40 | - | Seville |
