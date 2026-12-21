@@ -55,6 +55,9 @@ public sealed partial class ClientSession
             if (IsBot)
             {
                 int voyage = Math.Max(need, Math.Max(0, Sea.Data.Rules.BotProvisionDays) * SupplyCost * MealsPerDay);
+                // ... in no more than half the hold: a full crew's two days (some 280 rations on a 300 hold) left no room for
+                // goods, and a quest bot hunting 745's Wool (30 load each) had every one refused (BotProfessionChainTests)
+                voyage = Math.Max(need, Math.Min(voyage, (int)(ShipLoadMax / 2 / Math.Max(0.01f, ItemCatalog.Weight(ProvisionItem)))));
                 if (ProvisionsAboard < voyage) ReceiveIntoBag(ProvisionItem, Context.Data.PhotoOf(ProvisionItem), voyage - ProvisionsAboard, "(bot provisions)");
                 return true;
             }
