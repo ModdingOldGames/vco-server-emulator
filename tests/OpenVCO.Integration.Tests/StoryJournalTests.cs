@@ -136,7 +136,9 @@ public sealed class StoryJournalTests
         var left = Book.Quests.Where(q => generic.Contains(q.Done)).ToList();
         _output.WriteLine($"{left.Count} generic turn-in lines left");
         Assert.True(left.Count <= 370, $"{left.Count} generic turn-in lines");
-        Assert.True(Book.Quests.Count(q => q.Source.Contains("dialogue [written: from journal/description]", StringComparison.Ordinal)) >= 850);
+        // the Reborn rewrites (quest-rewrites-reborn.json: the escort quests) write their own lines in place of the table's
+        Assert.True(Book.Quests.Count(q => q.Source.Contains("dialogue [written: from journal/description]", StringComparison.Ordinal)
+                                          || q.Source.Contains("quest-rewrites-reborn.json", StringComparison.Ordinal)) >= 850);
         // the quest board's template offer ('I am in need of 20 Pure Iron for "Ming task III: help ally"') is gone where a line was written
         Assert.DoesNotContain(Book.Quests, q => Regex.IsMatch(q.Offer, @"I am in need of .+ for "".+""") && q.Source.Contains("quest-lines-070", StringComparison.Ordinal));
     }

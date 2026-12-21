@@ -1,0 +1,130 @@
+{
+ "Note": "Reborn rewrites of 0.70 quests whose objective the server does not have. Reborn has no escort quests (owner decision 2026-12-21): an escort becomes a delivery the server already runs, or a sinking of the pirates on the lane it guarded. Each entry keeps the 0.70 name and text it replaces under Original. Applied by Generator.QuestRewrites070.cs after every other quest pass; the server reads only the result in generated/quests.json.",
+ "Quests": [
+  {
+   "Id": 64402,
+   "Why": "Reborn has no escort quests: the merchant lane Aden-Quanzhou the 0.70 escort guarded is cleared of its raiders instead (sea battle, the quest's own Sea Battle EXP reward); counts at the chain's level (64401 asks for 10 Aden Bay Falcon Armed Ships for 6,000,000 EXP, this pays 2,400,000)",
+   "Name": "Raiders on the Quanzhou Lane",
+   "Kind": "Kill",
+   "Targets": [
+    "Aden Bay Falcon Raiding Ship*3",
+    "South Sea Falcon Raiding Ship*3"
+   ],
+   "Offer": "Our merchant ships sail from Aden to Quanzhou, and raiders lie in wait at both ends of the lane. Sink 3 Aden Bay Falcon Raiding Ships in the Gulf of Aden and 3 South Sea Falcon Raiding Ships in the South China Sea, then come back to me.",
+   "Journal": "Sink 3 Aden Bay Falcon Raiding Ships off Aden and 3 South Sea Falcon Raiding Ships in the South China Sea, on the merchants' lane to Quanzhou. Then report to the Ares Warrior Alliance Master of Aden.",
+   "Done": "Six raiders sunk between Aden and Quanzhou. Our merchants will sail the lane with lighter hearts. The Alliance is grateful.",
+   "Original": {
+    "Title070": "Aden#Escort Merchant Ships",
+    "Name": "Escort Merchant Ships",
+    "Objective070": "17173 alliance table #627 '护送商船': 将小船交给泉州的张元齐，带证明回来。 (hand the small boat over to Zhang Yuanqi in Quanzhou and bring back proof); no task.ini journal step",
+    "Objective": "Kill Pirate Ship x3 (title rule)",
+    "Offer": "Pirates harass the sea lanes off Aden. Sink 3 of their ships.",
+    "Done": "Three pirate ships sunk off Aden. The merchants will cross the sea lanes with lighter hearts."
+   }
+  },
+  {
+   "Id": 61602,
+   "Why": "Reborn has no escort quests: the parcel run it already was is called one",
+   "Name": "Cargo for Bordeaux",
+   "Offer": "This parcel must reach the Ares Warrior Alliance Master of Bordeaux. Carry it there for us.",
+   "Done": "The cargo from Barcelona, delivered whole. The Alliance thanks you for carrying it.",
+   "Original": {
+    "Title070": "Barcelona Escort the Cargo",
+    "Name": "Escort the Cargo",
+    "Objective070": "17173 alliance table #583 '护送货物' (escort the cargo)",
+    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Bordeaux.",
+    "Done": "The cargo from Bordeaux, delivered whole. The Alliance thanks you for the escort."
+   }
+  },
+  {
+   "Id": 62407,
+   "Why": "Reborn has no escort quests: the parcel run it already was is called one",
+   "Name": "A Present for Istanbul",
+   "Offer": "Carry this present to the Ares Warrior Alliance Master of Istanbul.",
+   "Done": "The present from Athens has arrived safe. The Alliance thanks you.",
+   "Original": {
+    "Title070": "Athens#Escort Present",
+    "Name": "Escort Present",
+    "Objective070": "17173 alliance table #548 '护送礼物' (escort the present): 礼物送到，并带回回信交任务。",
+    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Istanbul.",
+    "Done": "The present from Istanbul has arrived safe. The Alliance thanks you."
+   }
+  },
+  {
+   "Id": 63002,
+   "Why": "Reborn has no escort quests: the parcel run it already was is called one",
+   "Name": "A Present for Istanbul",
+   "Offer": "Carry this present to the Ares Warrior Alliance Master of Istanbul.",
+   "Done": "The present from Beirut, delivered. The Alliance thanks you.",
+   "Original": {
+    "Title070": "Beirut#Escort Present",
+    "Name": "Escort Present",
+    "Objective070": "task.ini title only (the 17173 row matched to it, #534, is another task)",
+    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Istanbul.",
+    "Done": "The present from Istanbul, delivered. The Alliance thanks you."
+   }
+  },
+  {
+   "Id": 63006,
+   "Why": "Reborn has no escort quests: the parcel run it already was is called one",
+   "Name": "Goods for Athens",
+   "Offer": "These goods are for the Ares Warrior Alliance Master of Athens. Carry them to him.",
+   "Done": "Goods from Beirut, delivered whole. Thank you for carrying them.",
+   "Original": {
+    "Title070": "Beirut#Escort Goods",
+    "Name": "Escort Goods",
+    "Objective070": "task.ini title only (the 17173 row matched to it, #538, is another task)",
+    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Athens.",
+    "Done": "Goods from Athens, delivered whole. Thank you for the escort."
+   }
+  },
+  {
+   "Id": 63207,
+   "Why": "Reborn has no escort quests: the parcel run it already was is called one",
+   "Name": "Goods for Beirut",
+   "Offer": "These goods are for the Ares Warrior Alliance Master of Beirut. Carry them to him.",
+   "Done": "The goods from Alexandria, safely come. Thank you for carrying them.",
+   "Original": {
+    "Title070": "Alexandria#Escort Goods",
+    "Name": "Escort Goods",
+    "Objective070": "17173 alliance table #565 '护送货物' (escort the goods): 将回信带回来",
+    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Beirut.",
+    "Done": "The goods from Beirut, safely come. Thank you for the escort."
+   }
+  },
+  {
+   "Id": 1075,
+   "Why": "Reborn has no escort quests: the step is carrying Sandy's goods to Ellery in Alexandria (Talk), as its own text says",
+   "Name": "Goods for Alexandria",
+   "Offer": "Sandy is totally exhausted and can't travel too much. I've made up my mind to help him transport these goods to Alexandria and give them to Ellery.",
+   "Done": "Goods from Sandy, safely carried to Alexandria. You have done him a great service.",
+   "Original": {
+    "Title070": "An Escort Mission (Tasks.ini -1075)",
+    "Name": "An Escort Mission",
+    "Offer": "Sandy is totally exhausted and can't travel too much. I've made up my mind to help him transport these goods to Alexandria and give them to Ellery.",
+    "Done": "Goods from Sandy, safely carried to Alexandria. You have done him a great service."
+   }
+  },
+  {
+   "Id": 882,
+   "Why": "Reborn has no escort quests: the Athens errand carries good wishes to Beijing (Talk; the quest is hidden: no giver, quest-hidden.csv)",
+   "Name": "Olympic Games",
+   "Offer": "It is said that Beijing is going to hold Olympic Games. As the origin of the Olympic Games, we hope that Beijing Olympics will achieve great success. Will you carry our good wishes for the Games?",
+   "Done": "Our good wishes are on their way to Beijing. The old home of the Games thanks you.",
+   "Original": {
+    "Title070": "Olympic Games (Tasks.ini -882)",
+    "Name": "Olympic Games",
+    "Offer": "It is said that Beijing is going to hold Olympic Games. As the origin of the Olympic Games, we hope that Beijing Olympics will achieve great success. Can you help escort our Olympic Audiences to Beijing.",
+    "Done": "The Olympic audiences have reached Beijing safely. The old home of the Games thanks you."
+   }
+  }
+ ],
+ "Kept": [
+  "1074 Hard-won Goods: the offer tells that Sandy's men escorted the goods; the player kills bears (no escort objective)",
+  "246 Cape of Good Hope Pirates: 'accompanying' the merchant traffic are pirates; the player sinks them",
+  "881 Commitment to the victim: a cat that accompanied the navigator",
+  "5320500 The Worries of Martini Family (5/5): the admirals' navies protect the family's ships; the player talks",
+  "84802 Royal Escort (Labour, Bombay): 10 armours for the royal guard (a Bring task, no escort)",
+  "901/902 Escorting Task, Level 1/2: 0.70 task.ini titles with no quest of ours"
+ ]
+}

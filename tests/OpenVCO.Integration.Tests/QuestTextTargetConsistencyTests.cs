@@ -166,6 +166,38 @@ public sealed class QuestTextTargetConsistencyTests
         Assert.Contains("Tripoli", book.Find(63204)!.Offer, StringComparison.Ordinal);
     }
 
+    /// <summary>Quests whose text says "escort" without asking for one: the story around the objective.</summary>
+    private static readonly int[] EscortInStory =
+    [
+        1074,   // Hard-won Goods: Sandy's men escorted the goods; the player kills the bears
+        84802,  // Royal Escort (Bombay Labour): 10 armours for the royal guard
+    ];
+
+    /// <summary>
+    /// Reborn has no escort quests (owner decision 2026-12-21, data/game/research-070/quest-rewrites-reborn.json): no quest
+    /// asks for an escort or a convoy, and Aden's 0.70 "Escort Merchant Ships" (64402) sinks the raiders of the Aden-Quanzhou
+    /// lane, ships the sea fields, at both ends of the lane.
+    /// </summary>
+    [Client070InstallFact]
+    public void No_quest_asks_for_an_escort()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        QuestBook book = QuestBook.For(context.Settings);
+        var escort = new Regex(@"\b(escort\w*|convoy\w*)\b", RegexOptions.IgnoreCase);
+        var asking = book.Quests.Where(q => !EscortInStory.Contains(q.Id) && escort.IsMatch(string.Join(" | ", q.Name, q.Offer, q.Journal, q.Done)))
+            .Select(q => $"{q.Id} '{q.Name}'").ToList();
+        Assert.True(asking.Count == 0, "quests that still ask for an escort: " + string.Join("; ", asking));
+
+        QuestDefinition lane = book.Find(64402)!;
+        Assert.Equal(QuestKind.Kill, lane.Kind);
+        Assert.Equal(["Aden Bay Falcon Raiding Ship", "South Sea Falcon Raiding Ship"], lane.Targets.Select(t => t.Name));
+        Assert.Equal(lane.Targets.Sum(t => t.Amount), lane.Count);
+        var sea = QuestCompletability.SeaShipNames(context.Settings).ToList();
+        Assert.All(lane.Targets, t => Assert.Contains(sea, s => QuestNames.Matches(t.Name, s)));
+        Assert.Contains("Quanzhou", lane.Offer, StringComparison.Ordinal);
+        Assert.DoesNotContain(QuestCompletability.Check(context.Settings, context.Data, book).Problems, p => p.Quest == 64402);
+    }
+
     /// <summary>
     /// Oslo 60103 asks for 5 Frenzied Bears on Mallorca: Mallorca Inland fields five (owner decision 2026-12-21, Generator
     /// QuestTargetSpawns070; it had one on a 10 min timer), on open ground, on the 5 min timer of the mini-boss quest targets.

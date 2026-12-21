@@ -125,6 +125,7 @@ public sealed partial class Generator
             GateShortenedSourcedQuests070();
             ApplyQuestLines070();
             ApplyQuestNpcNames070();
+            ApplyQuestRewrites070();
             FitNoviceWeaponsToBlacksmith070();
         }
         if (Is070)
