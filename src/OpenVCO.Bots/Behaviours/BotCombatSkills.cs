@@ -206,6 +206,9 @@ namespace OpenVCO.Bots.Behaviours
             /// <summary>When grappling hooks last flew between the bot's ship and another (its own boarding or one against it):
             /// the boarding fight in which Urgent Repair works.</summary>
             internal double BoardedAt = double.MinValue;
+            /// <summary>After a lost deck fight (the ship counts as sunk, docs/research/boarding.md) the bot sinks its targets
+            /// with the guns for a while instead of boarding them again: a novice lost every boarding of 766's Peg Legs.</summary>
+            internal double NoBoardingUntil;
             internal string? Pending;
             internal double PendingAt;
             /// <summary>Target marked debuffed by the strike about to be used (Mark), then by the pending one (Use): a refused
@@ -269,6 +272,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             // the server's boarding lines: "Grappling hooks fly: you board the ...", "... boards your ship!", "Pirates of the ... board your ship!"
             if (text.Contains("you board the") || text.Contains("boards your ship") || text.Contains("board your ship")) s.BoardedAt = c.Time;
+            if (text.Contains("Your ship is sunk: you are taken back to port")) s.NoBoardingUntil = c.Time + 1800;
             string? key = s.Pending;
             if (key == null || c.Time - s.PendingAt > 3) return;
             double backoff;
@@ -661,7 +665,7 @@ namespace OpenVCO.Bots.Behaviours
             bool favourable = own > 0.4 && (own >= theirs + 0.1 || !p.Pvp && own >= 0.6);
             if (distance <= RamReach && favourable && Ready(c, "US_BUMP")) return Use(c, "US_BUMP", $"ram ({own:P0} against {theirs:P0})");
             int crew = c.Self.Int("NumSailor"), crewMax = Math.Max(1, c.Self.Int("NumSailorMax", crew));
-            if (distance <= GrappleReach && (p.Boarding || theirs <= 0.4) && own >= 0.5 && crew * 2 >= crewMax && Ready(c, "US_HOOK"))
+            if (distance <= GrappleReach && (p.Boarding || theirs <= 0.4) && own >= 0.5 && crew * 2 >= crewMax && c.Time >= s.NoBoardingUntil && Ready(c, "US_HOOK"))
                 return Use(c, "US_HOOK", $"board ({theirs:P0} hull left)");
             if (p.TargetFleeing && distance > p.Range * 0.9f && distance < p.Range * 2.5f && Ready(c, "US_CHASE", 100)) return Use(c, "US_CHASE", "after it");
             if (distance <= p.Range && own < 0.7 && theirs > 0.3 && !Active(c, "US_ATTACK") && Ready(c, "US_ATTACK", Learned(c, "US_SHIPBUILDING3") ? 100 : 0))

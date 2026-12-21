@@ -38,9 +38,18 @@ namespace OpenVCO.Bots.Behaviours
         private double _nextSwing;
         private readonly Dictionary<string, int> _killsAt = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, double> _avoid = new Dictionary<int, double>();
+        // fights lost to a quest's prey (the bot driven off below 35 % HP): a side step the bot cannot win yet is set aside
+        private readonly Dictionary<string, (int Lost, int Kills)> _lost = new Dictionary<string, (int, int)>(StringComparer.OrdinalIgnoreCase);
+        private const int LossesBeforeSettingAside = 3;
+        private const double SetAsideSeconds = 1800;
         // buying a bring step's articles: the shop, the article, what was carried before the last purchase
         private AtlasNpc? _shop;
         private string _buying = "";
+        // healing potions laid in before a tough kill step (owner decision 2026-12-21): the article, its Apothecary, done
+        private string? _potion;
+        private AtlasNpc? _potionShop;
+        private double _potionBoughtAt;
+        private double _potionRetryAt;
         private int _carriedBefore;
         private double _boughtAt;
         private int _fruitless;
@@ -541,6 +550,13 @@ namespace OpenVCO.Bots.Behaviours
             _buying = "";
             _asked = false;
             _fruitless = 0;
+            _potion = null;
+            _potionShop = null;
+            _potionBoughtAt = 0;
+            _potionRetryAt = 0;
+            _weapon = null;
+            _weaponShop = null;
+            _weaponBoughtAt = 0;
             // what earlier trips handed in stays counted when the step is taken up again (the server keeps it too)
             int step = _quest?.Id ?? 0;
             if (!_handedByQuest.TryGetValue(step, out Dictionary<string, int>? handed)) _handedByQuest[step] = handed = new Dictionary<string, int>();
@@ -761,7 +777,24 @@ namespace OpenVCO.Bots.Behaviours
             // wounded: rest first (RestBehaviour). Only ashore: at sea HpRatio is the hull, and a battered ship on its way back
             // to a land hunt returned Done at every tick while Rest never runs at sea, so the bot drifted on the world map
             // until the test's end (BotProfessionChainTests at 744 after 617's sea fights left the hull at 4 %)
-            if (c.See.OnLand && c.See.HpRatio < 0.35) return BehaviourResult.Done;
+            if (c.See.OnLand && c.See.HpRatio < 0.35)
+            {
+                if (_target != 0 && _quest != null && LostTo(c, prey) is BehaviourResult aside) return aside;
+                return BehaviourResult.Done;
+            }
+            // a weapon in hand before a tough one, then healing potions when the prey is tough or the bag runs low (kill targets
+            // and the droppers of wanted articles)
+            if (_target == 0 && ArmUp(c, prey) is BehaviourResult arming) return arming;
+            if (_target == 0 && StockPotions(c, prey) is BehaviourResult stocking) return stocking;
+            // a tough one (a boss such as 749's Depressed Poet) is taken on at full strength: with no recovery in a fight the bot
+            // set on him at 37 % HP, fled, and he was whole again by the time it came back
+            if (c.See.OnLand && c.See.HpRatio < 0.9 && !c.See.UnderAttack && Tough(c, prey))
+            {
+                _target = 0;
+                if (!c.Memory.ContainsKey(RestBehaviour.BeforeFightKey)) c.Log($"resting to full before {prey} ({c.See.Hp}/{c.See.MaxHp} HP)");
+                c.Memory[RestBehaviour.BeforeFightKey] = true;
+                return BehaviourResult.Done;
+            }
             Entity? target = _target != 0 ? c.World.Find(_target) : null;
             if (target == null || !target.Visible || target.Int("Dead") != 0)
             {
@@ -961,6 +994,162 @@ namespace OpenVCO.Bots.Behaviours
             if (bought > 0) c.Log($"buying {bought} x {item} at {slot.Cost}");
             _boughtAt = c.Time;
             return BehaviourResult.Running;
+        }
+
+        /// <summary>
+        /// One more fight lost to the prey: driven off below 35 % HP with no kill of it since the last time (a hunt that wears
+        /// the bot down while it still kills is slow, not lost). After three in a row, with other quests open, this one is set
+        /// aside for half an hour: with no recovery in a fight (owner decision 2026-12-21) a novice beaten again and again by
+        /// the Bellwethers of side task 615 never got to 744's pheasants (BotProfessionChainTests). The only open quest is kept:
+        /// the bot rests, stocks potions and tries again.
+        /// </summary>
+        private BehaviourResult? LostTo(BotContext c, string prey)
+        {
+            _target = 0;
+            int kills = c.See.KillsByName.TryGetValue(prey, out int k) ? k : 0;
+            int lost = _lost.TryGetValue(prey, out var was) && was.Kills == kills ? was.Lost + 1 : 1;
+            _lost[prey] = (lost, kills);
+            if (lost < LossesBeforeSettingAside || _quest == null || Accepted(c).Count(id => id != _quest.Id) == 0) return null;
+            _lost.Remove(prey);
+            int id = _quest.Id;
+            BehaviourResult result = GiveUp(c, $"lost {lost} fights to {prey}: set aside");
+            _avoid[id] = c.Time + SetAsideSeconds;
+            return result;
+        }
+
+        /// <summary>HP potions a bot wants in the bag before a tough kill step, and the share of its silver it spends on them.</summary>
+        public const int PotionsWanted = 8, PotionBudgetPercent = 25;
+
+        private int HpPotionsCarried(BotContext c) => c.See.Bag.Where(slot => c.Atlas.HealOf(slot.Name) > 0).Sum(slot => slot.Amount);
+
+        /// <summary>A boss or elite, or anything that could take half the bot's HP: an aggressive monster with 100+ HP, or HP
+        /// near the bot's own.</summary>
+        private static bool Tough(BotContext c, string prey)
+            => c.Atlas.Monsters.Where(m => m.Name == prey).Any(m => m.Aggressive && m.Hp >= 100 || m.Hp * 2 >= Math.Max(1, c.See.MaxHp));
+
+        /// <summary>
+        /// Before a tough kill step (or with no potion left), healing potions from the nearest Apothecary that sells them, at its
+        /// normal price, up to &lt;see cref="PotionsWanted"/&gt; and at most &lt;see cref="PotionBudgetPercent"/&gt; % of the silver
+        /// (owner decision 2026-12-21: no standing recovery in a fight, so the slow-journey bot fights as a player does, with
+        /// potions; Fighting / BotCombatSkills.Sustain drinks them under the server's cooldowns). Again when the bag runs low
+        /// (under 2), at most every 4 minutes; a shop that cannot be reached or sells none is skipped. Null when nothing (more) is to be bought.
+        /// </summary>
+        private BehaviourResult? StockPotions(BotContext c, string prey)
+        {
+            if (c.See.AtSea || _potion == null && c.Time < _potionRetryAt) return null;
+            int carried = HpPotionsCarried(c);
+            if (_potion == null && (carried >= PotionsWanted || carried >= 2 && !Tough(c, prey))) return null;
+            if (_potion == null || _potionShop == null)
+            {
+                int scene = c.See.SceneId, maxHp = Math.Max(1, c.See.MaxHp);
+                var choice = c.Atlas.HealItems.Where(item => !c.Atlas.IsInstant(item))
+                    .Select(item => (item, heal: c.Atlas.HealOf(item), shop: c.Atlas.Npcs.Where(npc => npc.Sells(item) && !npc.Name.Contains("Black Market"))
+                        .Select(npc => (npc, route: c.Atlas.Route(scene, npc.Scene, allowSea: false))).Where(x => x.route != null)
+                        .OrderBy(x => x.route!.Count).ThenBy(x => x.npc.Scene == scene ? c.See.DistanceTo(x.npc.X, x.npc.Z) : 0).Select(x => x.npc).FirstOrDefault()))
+                    .Where(x => x.shop != null)
+                    // the smallest that heals a quarter of the bot, else the largest on sale
+                    .OrderBy(x => x.heal >= maxHp / 4 ? 0 : 1).ThenBy(x => x.heal >= maxHp / 4 ? x.heal : -x.heal).ThenBy(x => c.Atlas.ShopPriceOf(x.item))
+                    .FirstOrDefault();
+                if (choice.shop == null)
+                {
+                    c.Log("no Apothecary within reach for healing potions");
+                    _potionRetryAt = c.Time + 600;
+                    return null;
+                }
+                (_potion, _potionShop) = (choice.item, choice.shop);
+                c.Log($"stocking healing potions ({_potion}, {carried} carried) at {_potionShop.Name} in {c.Atlas.NameOf(_potionShop.Scene)} before {prey}");
+                BeginErrand(_potionShop);
+            }
+            string potion = _potion;
+            if (_potionBoughtAt > 0)
+            {
+                if (c.Time - _potionBoughtAt < 3) return BehaviourResult.Running;
+                c.Log($"potions now {HpPotionsCarried(c)}");
+                return EndPotions(c);
+            }
+            BehaviourResult r = Errand(c, visit => TradeOption(visit), () => Shopping.Find(c, potion) != null);
+            if (r == BehaviourResult.Failed) { c.Log($"no potions from {_potionShop.Name}"); return EndPotions(c); }
+            if (r != BehaviourResult.Done) return BehaviourResult.Running;
+            ItemSlot? slot = Shopping.Find(c, potion);
+            int price = Math.Max(1, slot?.Cost ?? 0);
+            int count = slot == null ? 0 : Math.Min(PotionsWanted - carried, (int)((long)c.See.Money * PotionBudgetPercent / 100 / price));
+            if (count <= 0) { c.Log($"no potions bought (silver {c.See.Money}, price {price})"); return EndPotions(c); }
+            int bought = Shopping.Buy(c, potion, count);
+            c.Log($"buying {bought} x {potion} at {price}");
+            _potionBoughtAt = c.Time;
+            return BehaviourResult.Running;
+        }
+
+        private string? _weapon;
+        private AtlasNpc? _weaponShop;
+        private double _weaponBoughtAt, _weaponRetryAt;
+
+        /// <summary>
+        /// Before a tough prey with no weapon it may wield (worn or carried), the strongest one on sale within reach that its
+        /// learned skills allow, for at most 40 % of its silver. A novice fought 749's Depressed Poet bare-handed (one point a
+        /// blow against his 175 HP): with no recovery in a fight that could not be won.
+        /// </summary>
+        private BehaviourResult? ArmUp(BotContext c, string prey)
+        {
+            if (c.See.AtSea || _weapon == null && (c.Time < _weaponRetryAt || !Tough(c, prey))) return null;
+            if (_weapon == null)
+            {
+                if (c.See.Worn.Any(Gear.IsWeapon) || c.See.GearBag.Concat(c.See.Bag).Any(slot => Gear.IsWeapon(slot) && Gear.Usable(slot) && Gear.MayWield(c, slot.Name)))
+                    return null;
+                int scene = c.See.SceneId;
+                long budget = (long)c.See.Money * 40 / 100;
+                var choice = c.Atlas.Weapons.Where(item => Gear.MayWield(c, item) && c.Atlas.ShopPriceOf(item) is int price && price > 0 && price <= budget)
+                    .Select(item => (item, attack: c.Atlas.WeaponOf(item)!.Value.Attack, shop: c.Atlas.Npcs.Where(npc => npc.Sells(item) && !npc.Name.Contains("Black Market"))
+                        .Select(npc => (npc, route: c.Atlas.Route(scene, npc.Scene, allowSea: false))).Where(x => x.route != null)
+                        .OrderBy(x => x.route!.Count).Select(x => x.npc).FirstOrDefault()))
+                    .Where(x => x.shop != null).OrderByDescending(x => x.attack).ThenBy(x => c.Atlas.ShopPriceOf(x.item)).FirstOrDefault();
+                if (choice.shop == null)
+                {
+                    c.Log($"no weapon within reach or purse before {prey}");
+                    _weaponRetryAt = c.Time + 900;
+                    return null;
+                }
+                (_weapon, _weaponShop) = (choice.item, choice.shop);
+                c.Log($"buying a weapon ({_weapon}) at {_weaponShop.Name} in {c.Atlas.NameOf(_weaponShop.Scene)} before {prey}");
+                BeginErrand(_weaponShop);
+            }
+            string weapon = _weapon;
+            if (_weaponBoughtAt > 0)
+            {
+                if (c.Time - _weaponBoughtAt < 3) return BehaviourResult.Running;
+                Gear.WearWeapon(c);
+                return EndWeapon(c);
+            }
+            BehaviourResult r = Errand(c, visit => TradeOption(visit), () => Shopping.Find(c, weapon) != null);
+            if (r == BehaviourResult.Failed) { c.Log($"no {weapon} from {_weaponShop!.Name}"); return EndWeapon(c); }
+            if (r != BehaviourResult.Done) return BehaviourResult.Running;
+            int bought = Shopping.Find(c, weapon) != null ? Shopping.Buy(c, weapon, 1) : 0;
+            c.Log($"bought {bought} x {weapon}");
+            _weaponBoughtAt = c.Time;
+            return BehaviourResult.Running;
+        }
+
+        private BehaviourResult? EndWeapon(BotContext c)
+        {
+            if (_weaponShop != null) CloseDialogue(c, _weaponShop.Id);
+            EndErrand();
+            _weapon = null;
+            _weaponShop = null;
+            _weaponBoughtAt = 0;
+            _weaponRetryAt = c.Time + 300;
+            return null;
+        }
+
+        private BehaviourResult? EndPotions(BotContext c)
+        {
+            if (_potionShop != null) CloseDialogue(c, _potionShop.Id);
+            EndErrand();
+            // once a step, and again when the bag runs low (a shop out of reach or a thin purse: not before 4 minutes)
+            _potion = null;
+            _potionShop = null;
+            _potionRetryAt = c.Time + 240;
+            _potionBoughtAt = 0;
+            return null;
         }
 
         /// <summary>The option that opens the shelf with the article: the shipyard window (ShipyardOption.Buy) for the yard's

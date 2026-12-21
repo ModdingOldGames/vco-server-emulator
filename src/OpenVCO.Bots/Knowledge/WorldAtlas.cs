@@ -289,6 +289,7 @@ namespace OpenVCO.Bots.Knowledge
             atlas.LoadStrings(Path.Combine(generated, "strings.json"));
             atlas.LoadPrices(Path.Combine(dataFolder, "items.json"));
             atlas.LoadPrices(Path.Combine(generated, "items.json"));
+            atlas.LoadWeapons(Path.Combine(dataFolder, "itemprops.json"));
             atlas.LoadMaterials(Path.Combine(generated, "resources.json"));
             atlas.LoadProcessing(Path.Combine(generated, "recipes.json"));
             atlas.LoadQuests(Path.Combine(dataFolder, "quests.json"));
@@ -671,6 +672,9 @@ namespace OpenVCO.Bots.Knowledge
         /// <summary>HP an article heals (items.json Goods Heal; potions), 0 = none or unknown.</summary>
         public int HealOf(string item) => _heals.TryGetValue(item, out int heal) ? heal : 0;
 
+        /// <summary>Every article that heals HP (potions and provisions with a Heal).</summary>
+        public IEnumerable<string> HealItems => _heals.Where(pair => pair.Value > 0).Select(pair => pair.Key);
+
         /// <summary>Potions and provisions: articles that restore HP or SP (items.json Goods Heal / Sp).</summary>
         public bool Restores(string item) => _heals.ContainsKey(item) && _heals[item] > 0 || _sp.ContainsKey(item);
 
@@ -767,6 +771,27 @@ namespace OpenVCO.Bots.Knowledge
                 if (good.Get("Instant") is bool instant && instant) _instant.Add(pair.Key);
             }
         }
+
+        /// <summary>The weapons of itemprops.json (Kind 5-8): the skill and level they ask for and the attack they add.</summary>
+        private void LoadWeapons(string path)
+        {
+            if (!File.Exists(path) || !(Read(path) is Dictionary<string, object?> root)) return;
+            foreach (KeyValuePair<string, object?> pair in root)
+            {
+                if (!(pair.Value is Dictionary<string, object?> props) || !(props.Get("NeedSkill") is string skill)) continue;
+                int kind = (int)props.Num("Kind");
+                if (kind < 5 || kind > 8) continue;
+                _weapons[pair.Key] = (skill, (int)props.Num("NeedSkillLevel"), (int)props.Num("AddAT"));
+            }
+        }
+
+        private readonly Dictionary<string, (string Skill, int Level, int Attack)> _weapons = new Dictionary<string, (string, int, int)>(StringComparer.Ordinal);
+
+        /// <summary>A weapon's need and attack (itemprops.json), null for an article that is not a known weapon.</summary>
+        public (string Skill, int Level, int Attack)? WeaponOf(string item) => _weapons.TryGetValue(item, out var weapon) ? weapon : null;
+
+        /// <summary>Every known weapon (itemprops.json).</summary>
+        public IEnumerable<string> Weapons => _weapons.Keys;
 
         private void LoadStrings(string path)
         {

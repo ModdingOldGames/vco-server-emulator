@@ -78,13 +78,45 @@ namespace OpenVCO.Bots.Behaviours
         /// </summary>
         public static bool WearWeapon(BotContext c)
         {
-            if (!c.See.Worn.Any(slot => IsTool(c, slot))) return true;
+            // a weapon already in hand; with the hand empty the strongest carried one is taken up (a novice whose quest reward
+            // lay in the bag fought 749's Depressed Poet bare-handed, 1 point a blow)
+            if (!c.See.Worn.Any(slot => IsTool(c, slot)) && c.See.Worn.Any(IsWeapon)) return true;
             string remembered = c.Memory.TryGetValue(WeaponKey, out object? name) ? name as string ?? "" : "";
-            ItemSlot? weapon = Carried(c).Where(slot => IsWeapon(slot) && Usable(slot))
+            ItemSlot? weapon = Carried(c).Where(slot => IsWeapon(slot) && Usable(slot) && MayWield(c, slot.Name))
                 .OrderByDescending(slot => slot.Name == remembered ? 1 : 0).ThenByDescending(slot => slot.Number("AddAT")).FirstOrDefault();
             if (weapon == null) return true;
-            if (MaySwap(c)) Swap(c, weapon);
+            if (MaySwap(c))
+            {
+                // one the server will not put in the hand (its skill too low: 747's Basic Gun asks for gun 11) is tried three
+                // times, then left in the bag
+                if (!(c.Memory.TryGetValue(TriesKey, out object? t) && t is Dictionary<string, int> tries)) c.Memory[TriesKey] = tries = new Dictionary<string, int>();
+                int tried = tries[weapon.Name] = tries.GetValueOrDefault(weapon.Name) + 1;
+                if (tried > 3) Refused(c).Add(weapon.Name);
+                else
+                {
+                    c.Log($"taking up {weapon.Name}");
+                    Swap(c, weapon);
+                }
+            }
             return false;
+        }
+
+        private const string TriesKey = "gear-weapon-tries";
+        private const string RefusedKey = "gear-weapon-refused";
+
+        private static HashSet<string> Refused(BotContext c)
+        {
+            if (!(c.Memory.TryGetValue(RefusedKey, out object? value) && value is HashSet<string> refused)) c.Memory[RefusedKey] = refused = new HashSet<string>();
+            return refused;
+        }
+
+        /// <summary>Not refused by the server, and its skill (itemprops.json, when known) learned to the level it asks.</summary>
+        public static bool MayWield(BotContext c, string weapon)
+        {
+            if (Refused(c).Contains(weapon)) return false;
+            if (!(c.Atlas.WeaponOf(weapon) is { } need)) return true;
+            int level = c.See.SkillLevel(need.Skill);
+            return level > 0 && level >= need.Level;
         }
 
         private static bool MaySwap(BotContext c)

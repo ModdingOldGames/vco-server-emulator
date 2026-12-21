@@ -173,6 +173,10 @@ namespace OpenVCO.Bots.Behaviours
         private int _attacker;
         private double _nextSwing;
         private bool _fleeing;
+        private double _fleeUntil;
+
+        /// <summary>A monster lets go of a player farther away than this (Combat.MonsterReach 14 m, World.TickMonsters).</summary>
+        private const float ShakeOff = 16f;
 
         public override double Score(BotContext c)
         {
@@ -188,14 +192,17 @@ namespace OpenVCO.Bots.Behaviours
             _attacker = attacker?.Id ?? 0;
             _fleeing = c.See.HpRatio < 0.25;
             if (attacker != null) c.Log($"attacked by {attacker.Name}: {(_fleeing ? "fleeing" : "fighting back")}");
-            if (_fleeing && attacker != null)
-            {
-                (float x, float z) = c.See.Position;
-                (float ax, float az) = attacker.PositionAt(GameClient.Now);
-                float dx = x - ax, dz = z - az;
-                float length = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
-                c.Nav.GoTo(x + dx / length * 18f, z + dz / length * 18f, 1.5f);
-            }
+            _fleeUntil = c.Time + 30;
+            if (_fleeing && attacker != null) RunFrom(c, attacker);
+        }
+
+        private static void RunFrom(BotContext c, Entity attacker)
+        {
+            (float x, float z) = c.See.Position;
+            (float ax, float az) = attacker.PositionAt(GameClient.Now);
+            float dx = x - ax, dz = z - az;
+            float length = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
+            c.Nav.GoTo(x + dx / length * 18f, z + dz / length * 18f, 1.5f);
         }
 
         public override BehaviourResult Tick(BotContext c)
@@ -203,7 +210,17 @@ namespace OpenVCO.Bots.Behaviours
             if (_fleeing)
             {
                 NavStatus status = c.Nav.Update();
-                return status == NavStatus.Moving ? BehaviourResult.Running : BehaviourResult.Done;
+                if (status == NavStatus.Moving) return BehaviourResult.Running;
+                // a monster chases at 3.5 m/s against the bot's 4 and lets go only past its reach (14 m): one 18 m dash left it
+                // a few metres behind, still striking, and the rest after it was broken at once (BotProfessionChainTests, the
+                // Bellwethers of 615/744). Keep running until it is shaken off, for up to 30 s.
+                Entity? chaser = _attacker != 0 ? c.World.Find(_attacker) : null;
+                if (chaser != null && chaser.Visible && chaser.Int("Dead") == 0 && c.See.DistanceTo(chaser) < ShakeOff && c.Time < _fleeUntil)
+                {
+                    RunFrom(c, chaser);
+                    return BehaviourResult.Running;
+                }
+                return BehaviourResult.Done;
             }
             Entity? attacker = _attacker != 0 ? c.World.Find(_attacker) : null;
             if (attacker == null || !attacker.Visible || attacker.Int("Dead") != 0) return BehaviourResult.Done;
@@ -267,19 +284,35 @@ namespace OpenVCO.Bots.Behaviours
         }
     }
 
-    /// <summary>Stands still to recover HP when hurt and safe (the server regenerates over time).</summary>
+    /// <summary>
+    /// Stands still to recover HP when hurt and safe (the server regenerates over time). A monster nearby is left behind first:
+    /// the bot walks off to &lt;see cref="SafeDistance"/&gt; from every live monster within it (past the aggro radius and the chase),
+    /// so an aggressive one does not break the rest (owner decision 2026-12-21).
+    /// </summary>
     public sealed class RestBehaviour : Behaviour
     {
         private bool _resting;
+        private bool _retreating;
         private double _since;
+
+        /// <summary>Metres a resting bot keeps from live monsters (the server's aggro radius is 10 m).</summary>
+        public float SafeDistance { get; set; } = 28f;
 
         public double StartBelow { get; set; } = 0.5;
         public double StopAbove { get; set; } = 0.95;
+
+        /// <summary>Blackboard flag a behaviour sets to have the bot rest to full before a hard fight (QuestBehaviour: a boss).</summary>
+        public const string BeforeFightKey = "rest.beforeFight";
 
         public override double Score(BotContext c)
         {
             if (c.See.AtSea || c.See.UnderAttack) return 0;
             if (_resting) return c.See.HpRatio < StopAbove ? 0.9 : 0;
+            if (c.Memory.TryGetValue(BeforeFightKey, out object? flag) && flag is true)
+            {
+                if (c.See.HpRatio < 0.9) return 0.9;
+                c.Memory.Remove(BeforeFightKey);
+            }
             return c.See.HpRatio < StartBelow ? 0.9 : 0;
         }
 
@@ -288,17 +321,50 @@ namespace OpenVCO.Bots.Behaviours
             _resting = true;
             _since = c.Time;
             c.Nav.Stop();
+            _retreating = Retreat(c);
             c.Stats.Rests++;
-            c.Log($"resting at {c.See.Hp}/{c.See.MaxHp} HP");
+            c.Log(_retreating ? $"leaving the monsters behind to rest at {c.See.Hp}/{c.See.MaxHp} HP" : $"resting at {c.See.Hp}/{c.See.MaxHp} HP");
+        }
+
+        /// <summary>Walks away from the live monsters within SafeDistance (their centre), on open ground; false when none is near.</summary>
+        private bool Retreat(BotContext c)
+        {
+            if (!c.See.OnLand) return false;
+            (float x, float z) = c.See.Position;
+            var near = c.See.Monsters.Select(m => m.PositionAt(GameClient.Now))
+                .Where(p => Math.Sqrt((p.Item1 - x) * (p.Item1 - x) + (p.Item2 - z) * (p.Item2 - z)) < SafeDistance).ToList();
+            if (near.Count == 0) return false;
+            float mx = near.Average(p => p.Item1), mz = near.Average(p => p.Item2);
+            float dx = x - mx, dz = z - mz;
+            float length = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (length < 0.1f) (dx, dz, length) = (1f, 0f, 1f);
+            float step = SafeDistance + 4f;
+            float tx = mx + dx / length * step, tz = mz + dz / length * step;
+            (float X, float Z)? open = c.Nav.Grid?.NearestWalkable(tx, tz, 8);
+            if (open != null) (tx, tz) = (open.Value.X, open.Value.Z);
+            c.Nav.GoTo(tx, tz, 1.5f);
+            return true;
         }
 
         public override BehaviourResult Tick(BotContext c)
         {
+            if (_retreating)
+            {
+                NavStatus status = c.Nav.Update();
+                if (status == NavStatus.Moving && c.Time - _since < 30) return BehaviourResult.Running;
+                _retreating = false;
+                c.Nav.Stop();
+                c.Log($"resting at {c.See.Hp}/{c.See.MaxHp} HP");
+            }
             if (c.See.HpRatio >= StopAbove || c.Time - _since > 180) return BehaviourResult.Done;
             return BehaviourResult.Running;
         }
 
-        public override void Stop(BotContext c) => _resting = false;
+        public override void Stop(BotContext c)
+        {
+            _resting = false;
+            _retreating = false;
+        }
     }
 
     /// <summary>Strolls around near where it is (the fallback when nothing else is worth doing).</summary>

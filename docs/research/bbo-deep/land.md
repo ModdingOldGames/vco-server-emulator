@@ -79,6 +79,11 @@ Monsters keep the 5 %-of-max permille recovery (not measured). Restore concentra
      or with fewer than 2 potions left, a quest bot buys up to 8 healing potions from the nearest Apothecary at the shop's
      price with at most 25 % of its silver, drinks them under the usual cooldowns, and walks 28 m clear of the monsters
      before it sits down to rest (BotProfessionChainTests, quest 749 Depressed Poet).
+   - **Bots fight better prepared** (BotProfessionChain segments): a fleeing bot keeps running until the monster lets
+     go (14 m), a bot rests to 90 % before a tough monster, takes up a weapon it can wield (it buys the strongest one its
+     learned skills allow, for at most 40 % of its silver, when it has none; 749's Depressed Poet was fought bare-handed),
+     sets aside a side quest after three fights in a row lost to its prey with no kill, and sinks pirates with its guns
+     for half an hour after a lost deck fight instead of boarding again.
 4. **Item drop tables: kept** (samples of 16 kills or fewer). BBO observations for the next research pass, which needs 100+
    kills a monster: Red Fox Worn Hide 1/16 (ours 100 %, a quest item, probably quest-gated); Reindeer Rare young pilose antler
    1/8 (ours 60 %); Wild Wolf fang 0/7 (ours 60 %); Goat nothing in 7 kills but a helmet (ours 5 entries); Bellwether Sheep horn
