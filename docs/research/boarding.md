@@ -19,10 +19,10 @@ captains.csv), read-only.
    cannot be used. The sea position and copy are saved first (`SeaSpot`).
 3. **Fight.** The player fights as his land character. Deck actors are transient monsters (ids 880000–889999,
    `SummonedBy deck-captain:/deck-sailor:`) that never respawn and live only in that copy. The player's sailors follow
-   `SailorAi 0/1/2` (attack the sailors / the mast / the grappling hooks) from the 0.70 command panel. Panel art:
+   `SailorAi 0/1/2` (attack the sailors / the steering wheel, the 0.70 panel's "mast", BBO's wheel since 2026-12-21 / the grappling hooks) from the 0.70 command panel. Panel art:
    `part13.tga`; the panel is 1,90,299,137 and the buttons are at 48,26 / 131,26 / 213,26 (EVIDENCE.md). NPC sailors
    fight the sailors and cut the hooks when losing (`NpcCutHooksPercent`). `SeaEvent BoardingState` streams the state:
-   order, both masts, hooks, sailors standing.
+   order, both wheels, hooks, sailors standing.
 4. **Endings** (`BoardingOutcome`), settled once:
    - **CaptainDefeated.** The NPC captain falls: the ship pays as if sunk (`SinkSeaNpcBy`, once), and captain credit
      goes to the party (`OnShipCaptainDefeated`). The player falls (kept at 1 HP on deck): the boarding is lost, and
@@ -33,7 +33,9 @@ captains.csv), read-only.
      `SurvivorPercent`). He goes from the deck straight to port after `ExitSeconds`, never back to the sea spot, and no
      land death is added. A captain who logs out after the loss gets the settlement only; his next login is in the last
      port anyway.
-   - **MastDestroyed.** Sails at 0; the NPC is dismasted (no prize, no captain credit) and cannot flee.
+   - **WheelDestroyed** (was MastDestroyed). The wheel's points are the hull's (BBO deck-169: 2,088/2,090 and 400/400 on the
+     wheels, model 4000274). Smashed: hull 1, sails 0; the NPC drifts crippled (no prize, no captain credit) and cannot flee,
+     as the mast hacked down did before (BBO never showed a wheel destroyed).
    - **HooksCut.** Both ships are free and the sea battle goes on. No reward.
    - **Aborted** (the move onto the deck failed, the target is gone before the haul) and **Interrupted** (the NPC ship
      or the deck copy is gone, or the time cap `MaxFightSeconds` 900 s is reached).
@@ -43,8 +45,8 @@ captains.csv), read-only.
    representative's share of the crew comes back wounded, `KilledPercent` (25 %) of it dead. A standing representative
    brings the share of his missing HP back wounded (none dead; rounded down), so a sailor healed to full costs nothing
    (`Casualties`; the NPC ship loses its crew by the same count). The wound clock restarts
-   and the ship counts as attacked, so the crew recovers only once out of the fight. The mast that is left becomes the
-   ship's sail durability.
+   and the ship counts as attacked, so the crew recovers only once out of the fight. The wheel that is left becomes the hull (before: the mast that was left became the
+   ship's sail durability).
 
 ### Strand-safety
 
@@ -80,7 +82,7 @@ captains.csv), read-only.
 
 Since 2026-12-21 the sailors follow BBO's crew rule (`CrewFromCaptain`, `SoldierHpPerSailor` 3, `SoldierAttackPercent`
 50, see "Adopted from evidence"); the NPC **captain** keeps the estimate below (0.70 land monsters of the ship's level,
-no BBO inflation). The share settings now only scale the blows on the mast and the hooks. Hooks: 4 lines of 300 + 75 a
+no BBO inflation). The share settings now only scale the blows on the wheel and the hooks. Hooks: 4 lines of 300 + 75 a
 grade (the same total as the old 3 × (400 + 100)). The old sailor numbers below hold with `CrewFromCaptain` off.
 
 | Setting | Value | Meaning |
@@ -105,7 +107,7 @@ fall to the 50 % floor: 20 HP and 4 AT. The mast has about 286–300 points. The
 durability.
 
 Pacing (slow, 30–90 s target):
-- Integration test: five sound reps take the mast or the hooks in about 50–75 s.
+- Integration test: five sound reps smash the wheel (6 ‰ of the hull a blow, as the mast took of the sails) or cut the hooks in about 50–75 s.
 - In game, captain win: 51 s.
 - In game, hooks cut: 146 s at the old 8-point blow with four reps; 12 points brings this to about 85 s.
 
@@ -194,7 +196,7 @@ So, following the preferred order:
   in his arrival view. A sailor in line goes for the nearest foe. The lines hold until the enemy has formed up too, at most
   `MusterSeconds` (12). Before, the crews met wherever they first ran into each other, often on the raised gangway
   (x 9.5–13, y about 5.3), out of the player's sight. `EngageMetres` 0: a foe within melee reach is fought at once.
-- **Orders 1 / 2.** The sailors stand round the mast or the nearest hook (`Slot`: ring `TargetRingMetres` 1.5, wider
+- **Orders 1 / 2.** The sailors stand round the enemy wheel (BBO's places: boarder (24.42, -24.24), boarded (-0.01, -13.79); was the mast foot) or the nearest hook (`Slot`: ring `TargetRingMetres` 1.5, wider
   rings when a place is off the walk grid). They face it (`FaceDeckActor`, a PlaceObject turn) and swing at it.
   Mast points are the foot of each mast in the deck model, ray-picked in game: side 0 (23.5, -4.8), side 1 (-0.7, -3.2).
   The old (21, 5) and (0, 5) were open deck.

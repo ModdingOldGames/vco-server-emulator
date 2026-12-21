@@ -13,12 +13,12 @@ public sealed class DeckPoint
 }
 
 /// <summary>One of the two ships drawn on the deck: where its captain arrives, where its five crew representatives stand and
-/// where its mast is attacked.</summary>
+/// where its steering wheel is attacked.</summary>
 public sealed class DeckShipLayout
 {
     public DeckPoint Start { get; set; } = new();
     public List<DeckPoint> Crew { get; set; } = [];
-    public DeckPoint Mast { get; set; } = new();
+    public DeckPoint Wheel { get; set; } = new();
     /// <summary>Where the sailor fight is fought when this ship is the player captain's: both crews form up in lines on
     /// either side of this point before they close (null: the start) [Reborn choice: about 7 m from the start towards the
     /// middle of the two decks, where the client turns the camera on arrival (WorldController.FaceDeckMiddle), not the far
@@ -53,24 +53,24 @@ public sealed class BoardingRules
     /// [client + probe], and the same ten places BBO's server gives the two crews (BBO-DeepResearch deck-169-*.json, sessions
     /// 169-250). Starts: where BBO puts the boarding captain in all 7 fresh deck entries, (24.51, 2.77, -25.09) by his own
     /// steering wheel at the stern, and the enemy captain, (0.35, 2.78, -14.6) by hers (docs/research/bbo-deep/sea.md; before:
-    /// the 0.70 locators start / start1, nudged off the geometry). Mast points: the foot
-    /// of each ship's mast in the deck model (rays at the mast base from two camera angles in game, 2026-12-20: side 0 about
-    /// 23.4,-4.6..-5.2, side 1 about -0.8,-3.3; the 0.70 deck minimap 1016014.bmp shows side 1's mast and yard there too)
-    /// [client geometry]; the earlier (21,5) / (0,5) were open deck with no mast.</summary>
+    /// the 0.70 locators start / start1, nudged off the geometry). Wheel points: BBO's "steering wheel" objects (model
+    /// 4000274, the 0.70 objects/4000274.ini helm marker, kind 8), the tester's at (24.42, 2.72, -24.24) with his hull's 2,088/2,090
+    /// HP and the Crete Peg Leg captain's at (-0.01, 4.72, -13.79) with 400/400, his hull (deck-169 snapshots) [BBO]. Before
+    /// 2026-12-21 the sailors' order 1 went for the mast foot (23.5, -4.8) / (-0.7, -3.2) with the sails' points.</summary>
     public List<DeckShipLayout> Layouts { get; set; } =
     [
         new DeckShipLayout
         {
             Start = new DeckPoint(24.51f, 2.77f, -25.09f),
             Crew = [new(19.43f, 2.41f, 14.86f), new(21.397f, 2.461f, 19.817f), new(21.208f, 2.403f, 10.521f), new(19.94f, 2.42f, 0.298f), new(20.905f, 2.407f, -3.541f)],
-            Mast = new DeckPoint(23.5f, 2.5f, -4.8f),
+            Wheel = new DeckPoint(24.42f, 2.72f, -24.24f),
             Front = new DeckPoint(12.5f, 2.5f, -5.5f),
         },
         new DeckShipLayout
         {
             Start = new DeckPoint(0.35f, 2.78f, -14.6f),
             Crew = [new(3.35f, 2.512f, 3.142f), new(4.326f, 2.516f, 21.091f), new(5.216f, 2.513f, 14.294f), new(3.082f, 2.516f, 17.98f), new(4.898f, 2.564f, -0.263f)],
-            Mast = new DeckPoint(-0.7f, 2.6f, -3.2f),
+            Wheel = new DeckPoint(-0.01f, 4.72f, -13.79f),
             Front = new DeckPoint(5f, 2.6f, -2.5f),
         },
     ];
@@ -93,7 +93,7 @@ public sealed class BoardingRules
     /// <summary>Metres between the men in the line on the front [Reborn choice].</summary>
     public float MusterSpacingMetres { get; set; } = 1.4f;
 
-    /// <summary>Sailors sent at the mast or a hook stand round it on a ring of this radius, each on his own place [Reborn
+    /// <summary>Sailors sent at the wheel or a hook stand round it on a ring of this radius, each on his own place [Reborn
     /// choice: within melee reach, not all on one spot].</summary>
     public float TargetRingMetres { get; set; } = 1.5f;
 
@@ -147,10 +147,12 @@ public sealed class BoardingRules
     public int PlayerSailorCaptainLevelPercent { get; set; } = 50;
     public int PlayerSailorMaxLevel { get; set; } = 120;
 
-    /// <summary>The mast is the ship's rigging: its points are the ship's current sail durability, and what is left of it is
-    /// her sails after the fight (a mast hacked down: sails at 0, she cannot flee). A representative's blow takes this permille
-    /// of the full sails, times his share [estimate: five average reps fell a sound mast in about 70 s].</summary>
-    public int MastHitPermille { get; set; } = 6;
+    /// <summary>The steering wheel is the ship's hull: its points are the ship's current hull (BBO: the wheel's HP/MaxHP are
+    /// the hull's, deck-169 snapshots), and what is left of it is her hull after the fight. A wheel smashed leaves the hull at
+    /// 1 and the ship unable to get away (sails at 0), as the mast hacked down did before; BBO never showed a wheel destroyed.
+    /// A representative's blow takes this permille of the full hull, times his share [estimate: five average reps smash a
+    /// sound wheel in about 70 s, as the mast took; BBO's blows on the wheel were never observed].</summary>
+    public int WheelHitPermille { get; set; } = 6;
 
     /// <summary>Points of each grappling line: HookBasePoints + HookPointsPerGrade x the thrower's hook grade (item Level; an
     /// NPC raider's rank), times the hook's durability left (at least HookMinDurabilityPercent) [estimate]. Four lines since

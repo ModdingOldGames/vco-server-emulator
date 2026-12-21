@@ -31,7 +31,7 @@ narrow.
 | Models: enemy sailors all 3201053; own sailors drawn from 3201053/79/80/81/82/84; Peg Leg captain 3201018, Iron Hand captain 3201056. All are **0.70 people models** with a 0.70 ini, weapon points and portrait icon | snapshots, 66 actor rows | Pirate Saberer/Swordsman/Sharp Shooter monsters; stock roles in Sailor Uniform | BBO models (`NpcCaptainModelByRank` {2: 3201056}) | high |
 | Weapons on both sides: falchion 4000048 (AS 2), sword 4000039 (AS 4), gun 4000160 (AS 5), axe 4001230 (AS 1, held left); captains pistol 4000161 (left, AS 6) | snapshots | MonsterArms by name / Sailor Scimitar | kit `SailorWeapons`, all drawn right-hand (our client's s_weapon); captain pistol with AS 5 | high (BBO); left-hand / AS 6 not used |
 | Four "pothooks" of the boarder, 75 HP each, on his own rail (x 14.8-16.6) | snapshots | 3 lines at the seam x 9.5, 3 × (400 + 100 × grade) | 4 lines at BBO places, 4 × (300 + 75 × grade): same total points | high (count, places); points ours |
-| A "steering wheel" (4000274, invisible helm marker with effect *duo*) per ship with **HP = hull** (2,088/2,090; 400/400) | snapshots | order 1 = mast with sail HP | **unchanged**, see owner decisions | — |
+| A "steering wheel" (4000274, invisible helm marker with effect *duo*) per ship with **HP = hull** (2,088/2,090; 400/400) | snapshots | order 1 = mast with sail HP | **order 1 = the enemy wheel at BBO's place, HP = hull** (owner decision 2) | high (HP), outcome estimated |
 | Crews fight without an order; no order was needed for any of the 7 wins | journal 1197 | default order 0 | unchanged | high |
 | ~10 s automatic return after victory | journal 1197 | `ExitSeconds` 10 | unchanged (confirmed) | high |
 | Loot: captain parcel 190-199 silver (Peg Leg), 303-320 (Iron Fist) + drawings; the wreck afterwards gives ammunition | `boarding_loot`, `sea_loot`, 7 wins | ship pays as sunk | unchanged (sample small) | low |
@@ -42,7 +42,7 @@ narrow.
 Effect in Reborn (integration test, Peg Leg rank 1, 26 crew): pirate sailors 78 HP, 7 AT, 4 DF (captain 160/14/4); the
 player's five sailors 3 × his healthy crew in HP with half his land attack and his own defence. A well-armoured captain's
 crew now barely gets hurt (as in BBO: 1 man lost at DF 644), a weak captain's crew suffers (BBO: 17 men at DF 15).
-Mast and hook blows still scale with each sailor's share of the crew.
+Wheel and hook blows still scale with each sailor's share of the crew.
 
 ## 2. Provisions
 
@@ -65,17 +65,28 @@ Cost: a 30-crew ship now eats 60 provisions (120 silver) a minute on the high se
 | LeaveState goes to 1 about **10 s** after entering a battle (10.1-10.5 s typical), and greyed spans after hits last 10 s or more | 75 LeaveState transitions, sessions 17-207 | `LeaveQuietSeconds` 30 | **10** (also the 0.70 grey tooltip Other_00001057) | medium |
 | Withdrawal worked with other ships firing (not hitting) | FIELD_NOTES, event 11464 | — | consistent with 10 s | medium |
 
-## 4. Wind and ship speed (documented, not implemented: owner decision)
+## 4. Wind and ship speed (implemented 2026-12-21, owner decision)
 
-- High Seas (1000001) wind direction stays fixed for days: 228° (sessions 7-150), later 213° (event 168755). Level 5-9
-  (mostly 5-7), changes about every 100 s by ±1 (85 changes, 66 single steps). Battle maps show a constant level 7-9.
-- **World-map speed is proportional to the wind level**: in 60 back-to-back readings the speed ratio equals the level
-  ratio to 2-3 decimals (5→6 ×1.20, 6→7 ×1.167, 5→7 ×1.40) at any heading and current; level 8 looks capped (2 cases).
-- **Heading factor**, linear in the angle from the wind: aligned ×1.24, crosswind ×1.00, against ×0.76 of the crosswind
-  speed (bins of 4,198 verified moving readings in ~40 sessions; level-6 pairs 1.89 / 1.52 / 1.14). Formula:
-  `speed = base × level / 6 × (1 + 0.24 × (1 - |relative| / 90°))`.
-- Ours: wind has no effect on speed (only visuals; level 1, storm 4). See owner decisions.
-- Battle speed: Light Merchant 6.2-7.9 local vs pirate 8.2-9.9; not modelled further.
+| Finding | Evidence | Old | New | Confidence |
+|---|---|---|---|---|
+| High-seas (1000001) WindLevel drifts by ±1 about every 100 s between 5 and 9 | 85 changes, 66 single steps; `wind_changes`; time-weighted readings 5: 1,158, 6: 1,550, 7: 1,490, 8: 245, 9: 52 | always 1 (storm 4) | random walk 5-9 in those shares (26/34/33/5/1 %), a step every 60-140 s (WindRules) | high |
+| High-seas direction holds for hours, then turns | `wind_readings` by scene: 228° 0-14.7 h, 213° 15.3-20.9 h, 278° 21-26 h (+15°, +65°) | 0 | holds 5-15 real hours, then a new random direction | medium (3 changes) |
+| Speed is proportional to the level | 60 back-to-back readings, any heading: 5→6 ×1.20, 6→7 ×1.167, 5→7 ×1.40; means 1.267/1.517/1.765/1.901/2.012 for 5-9 (8 and 9 below proportional) | no effect | × level / 6, no faster above 8 | high to 7, low for 8-9 |
+| Speed is linear in the angle from the wind (WindOrient = the direction it blows towards: relative = heading/10 − WindOrient°) | 18 controlled reversals `wind_reversals` (same ship state): with/against 1.59; 74 `wind_pairs` 1.45-1.52; 4,198 readings binned by 15°: 1.17 / 1.11 / 1.00 / 0.90 / 0.83 at 0/45/90/135/180° | no effect | × (1 + 0.23 (1 − angle/90°)): 1.23 with, 1.00 across, 0.77 against | medium (bonus 0.17-0.23 by method; the controlled one taken) |
+| Battle/offshore maps: one level (7) and one direction each, the same heading curve | 1505033 (277°): 6.2 across, 9.95 with the wind; 1505043, 1900001, 1026003 all level 7 | no effect | fixed level 7 and a fixed direction per map; heading factor only (a level that never changes cannot be told from the ship's own speed, so sea-battle speeds stay as before) | medium |
+| WindLevel scale | 0.70 WeatherSound.ini levels to 12, Login.ini WINDLEVEL 3, BBO 5-9 | 0..4 (land 1, storm 4) | 0-12: sea per model, land 3, storm 12; the OpenVCO client divides by 3 for its water/sound/rigging (SceneEnvironment.VisualWind), the HUD shows the raw level ("Wind Power Level 6") | high |
+
+**Formula** (Sessions/SeaWind.cs): `speed = rated × min(level, 8) / 6 × (1 + 0.23 × (1 − |relative| / 90°))` on the high
+seas, `rated × (1 + 0.23 × (1 − |relative| / 90°))` offshore. Applied to every straight leg, manoeuvre chord and route leg
+of a player's or server bot's ship (MoveLeg, ReissueShipMove, SailChord); a wind change re-sends the scene state to all on
+that map and re-issues a moving ship's leg at the new speed. Offscreen bots (ActivitySimulator) time a same-map voyage with
+the wind on the port-to-port course as it blows when they leave, a voyage between maps with the mean. NPC ships are not
+affected (open question).
+
+**Mean change vs before the wind** (SeaWind.Averages, test `Voyages_take_about_as_long_on_average_as_before`): over all
+courses alike with the level drawn from BBO's shares, mean speed ×1.032, mean voyage time ×1.008 (**+0.8 %**). Extremes:
+against a level-5 wind ×0.64 of today's speed (a leg takes 1.56× as long), before a level-8 wind ×1.64. A level-6 wind
+across the course is exactly today's speed.
 
 ## 5. Sea combat, crew, rebuilds (checked, mostly unchanged)
 
@@ -91,19 +102,22 @@ Cost: a 30-crew ship now eats 60 provisions (120 silver) a minute on the high se
 | Rebuild keeps all crew, every stack, the fitted armour at its durability; stowed cannons refit 3 a side | trial 413 | same | none |
 | Cabin transfers refused in suburbs ("This scene allows no cabin operation") | journal 146 | Docker range rule | none |
 
-## Needs owner decision
+## Owner decisions (2026-12-21)
 
-1. **Wind on the world map.** BBO: speed × level/6 × (1 + 0.24 (1 - |angle|/90°)), level 5-9 drifting every ~100 s,
-   direction fixed per map. Trade-off: richer sailing and BBO-faithful, but voyage times then vary ±25-40 % by direction
-   and wind, the HUD needs the live wind (SceneState resend), and the bot route simulator and NPC traffic would need the
-   same factor. Average over all headings at level 6 is unchanged.
-2. **Deck order 1 target.** BBO's order-1 object is the helm marker (4000274) with the **hull's** HP; ours is the mast
-   with the sail's HP, ending as "dismasted". Destroying the BBO helm was never observed, so its outcome is unknown.
-   Switching would make order 1 far slower (hull 2,090 vs sail 820 on the Light Merchant).
-3. **Provision cost.** Following BBO makes the high seas cost 10× more food (60 a minute for 30 crew). Hold weight is
-   unchanged (0.1 a provision). If voyages feel too expensive, the price (2 silver) is the lever, not the rate.
+1. **Wind: built** (section 4), BBO's curve, mean voyage time +0.8 %.
+2. **Deck order 1 target: BBO's steering wheel** (model 4000274 positions from deck-169: boarder (24.42, 2.72, -24.24),
+   boarded (-0.01, 4.72, -13.79)), points = the ship's hull (was the mast with the sails' points). A blow still takes
+   `WheelHitPermille` 6 ‰ of the full points, so smashing a sound wheel takes as long as felling the mast did (~70 s for five
+   reps); BBO's own blows on the wheel were never seen. What is left of the wheel is the hull after the fight. A wheel
+   smashed does what the mast hacked down did (BBO never showed it): hull 1, sails 0, she cannot get away, no prize, no
+   captain credit. Panel: "Attack the Wheel", status "Wheel n/m". NPCs still never choose order 1 (unchanged AI).
+3. **Food: BBO rate kept** (1 a sailor every 30 s on the high seas).
 
 ## Open questions
+
+- NPC ships (pirates, traders) sail at their rated speed: BBO's pirates were seen only in battles (8.2-9.9 local); whether
+  their speed follows the wind is not in the data.
+- The 8-9 cap rests on 297 readings; BBO's direction changes on 3 occasions only.
 
 - Do stopped ships in BBO eat less when sails are lowered or at anchor? the tester's stops kept the speed control at 1.0.
 - Deck stats against bigger ships and other enemy ranks; crew models for other factions.

@@ -11,8 +11,8 @@ namespace OpenVCO.Integration.Tests;
 
 /// <summary>
 /// The boarding deck fight (BoardingDirectory, docs/research/boarding.md): a grapple that holds moves the captain onto a copy
-/// of deck scene 1016014 against the NPC ship's captain and sailors; every ending (captain defeated either way, mast
-/// destroyed, hooks cut, interrupted) settles once and brings him back to the sea copy and spot he left; the parent battle
+/// of deck scene 1016014 against the NPC ship's captain and sailors; every ending (captain defeated either way, wheel
+/// smashed, hooks cut, interrupted) settles once and brings him back to the sea copy and spot he left; the parent battle
 /// survives meanwhile; logout and a lost parent strand nobody; quest 760 counts deck captains, not sunk ships; refusals cost
 /// nothing and a miss is its own outcome.
 /// </summary>
@@ -238,7 +238,7 @@ public sealed class BoardingDeckTests
                     (s.Hp, s.Attack, s.Defence, s.Hit)));
                 _output.WriteLine($"captain {theirs.Captain!.Name} L{theirs.Captain.Level} HP {theirs.Captain.Hp} AT {theirs.Captain.Attack} DF {theirs.Captain.Defence}; "
                     + $"their sailors {string.Join(" ", theirs.Sailors.Select(s => $"{s.Hp}/{s.Attack}"))}; ours {string.Join(" ", mine.Sailors.Select(s => $"{s.Hp}/{s.Attack}"))}; "
-                    + $"masts {mine.MastHp}/{theirs.MastHp}; hooks {encounter.Hooks.Length}x{encounter.HookMax}");
+                    + $"wheels {mine.WheelHp}/{theirs.WheelHp}; hooks {encounter.Hooks.Length}x{encounter.HookMax}");
             });
             // the deck actors are seen in this copy only
             Assert.True(await client.PumpUntilAsync(() => client.World.Find(theirs.Captain.Id) != null, Wait), "the enemy captain is not seen");
@@ -286,7 +286,7 @@ public sealed class BoardingDeckTests
     }
 
     [ClientInstallFact]
-    public async Task Mast_destroyed_leaves_the_ship_dismasted_without_reward_or_captain_credit()
+    public async Task Wheel_smashed_leaves_the_ship_crippled_without_reward_or_captain_credit()
     {
         int exit = OnServer(context => { int e = context.Data.Rules.Boarding.ExitSeconds; context.Data.Rules.Boarding.ExitSeconds = 1; return e; });
         try
@@ -298,9 +298,14 @@ public sealed class BoardingDeckTests
             long money = OnServer(_ => session.Money);
             DeckEncounter encounter = await BoardAsync(client, session);
             DeckSide mine = Mine(encounter, session), theirs = Theirs(encounter, session);
+            // BBO: the steering wheel's points are the ship's hull (deck-169 snapshots: 2,088/2,090 and 400/400), not her sails
+            Assert.Equal(OnServer(_ => (pirate.Hull, pirate.Definition.Hull)), (theirs.WheelHp, theirs.WheelMax));
+            Assert.Equal(OnServer(_ => (session.ShipHull, session.ShipHullMax)), (mine.WheelHp, mine.WheelMax));
             OnServer(context =>
             {
-                theirs.MastHp = 1;
+                theirs.WheelHp = 1;
+                // what is left of his own wheel is his hull after the fight
+                mine.WheelHp = mine.WheelMax - 5;
                 // the enemy crew stands still: the test is the order, not the brawl
                 foreach (MonsterDefinition s in theirs.Sailors) context.World.Monster(s, encounter.Deck.Id).StunnedUntil = long.MaxValue / 4;
                 if (theirs.Captain is { } c) context.World.Monster(c, encounter.Deck.Id).StunnedUntil = long.MaxValue / 4;
@@ -309,9 +314,9 @@ public sealed class BoardingDeckTests
             await Pump(client, 400);
             Assert.Equal(1, mine.Order);
             Assert.Equal(1, mine.OrderChanges);
-            Assert.True(await EndedAsync(client, encounter, TimeSpan.FromSeconds(60)), $"the mast stands (blows {mine.MastBlows}, attacks {mine.Attacks})");
-            Assert.Equal(BoardingOutcome.MastDestroyed, encounter.Outcome);
-            Assert.True(mine.MastBlows > 0 && mine.TargetSelections > 0);
+            Assert.True(await EndedAsync(client, encounter, TimeSpan.FromSeconds(60)), $"the wheel stands (blows {mine.WheelBlows}, attacks {mine.Attacks})");
+            Assert.Equal(BoardingOutcome.WheelDestroyed, encounter.Outcome);
+            Assert.True(mine.WheelBlows > 0 && mine.TargetSelections > 0);
             // a stale order after the end is ignored
             client.Command("SailorAi 0");
             await Pump(client, 300);
@@ -320,9 +325,12 @@ public sealed class BoardingDeckTests
             AssertRestored(session, mine.Return);
             OnServer(_ =>
             {
-                // the mast is her rigging: no sails, she cannot flee; not sunk, not taken, nothing paid yet
-                Assert.False(pirate.Dead, "a dismasted ship sank on the deck's account");
+                // the wheel smashed: her hull at 1 and no sails, she cannot flee; not sunk, not taken, nothing paid yet (as the
+                // mast hacked down before)
+                Assert.False(pirate.Dead, "a crippled ship sank on the deck's account");
+                Assert.Equal(1, pirate.Hull);
                 Assert.Equal(0, pirate.Sail);
+                Assert.Equal(mine.WheelMax - 5, session.ShipHull);
                 Assert.Equal(money, session.Money);
                 Assert.Equal(0, session.Character.Quests.First(q => q.Id == 760).Count);
             });
@@ -378,12 +386,12 @@ public sealed class BoardingDeckTests
 
     /// <summary>Slow pacing: a fight left to the crews (no forced numbers) takes tens of seconds, not a few.</summary>
     [ClientInstallFact]
-    public async Task Cutting_sound_hooks_or_felling_a_sound_mast_takes_half_a_minute_or_more()
+    public async Task Cutting_sound_hooks_or_smashing_a_sound_wheel_takes_half_a_minute_or_more()
     {
         int exit = OnServer(context => { int e = context.Data.Rules.Boarding.ExitSeconds; context.Data.Rules.Boarding.ExitSeconds = 1; return e; });
         try
         {
-            foreach ((string account, int order, int id) in new[] { ("itdeckpacehook", 2, 987_108), ("itdeckpacemast", 1, 987_109) })
+            foreach ((string account, int order, int id) in new[] { ("itdeckpacehook", 2, 987_108), ("itdeckpacewheel", 1, 987_109) })
             {
                 (GameClient client, ClientSession session) = await CaptainAsync(account, openSea: false);
                 using GameClient _ = client;
@@ -400,8 +408,8 @@ public sealed class BoardingDeckTests
                 client.Command("SailorAi " + order);
                 bool ended = await EndedAsync(client, encounter, TimeSpan.FromSeconds(200));
                 double seconds = clock.Elapsed.TotalSeconds;
-                _output.WriteLine($"order {order}: {encounter.Outcome} after {seconds:F0} s (hooks {encounter.Hooks.Length}x{encounter.HookMax}, mast {theirs.MastMax}, "
-                    + $"reps {mine.Sailors.Count} at {mine.AttackPercent} %, blows {mine.HookBlows + mine.MastBlows})");
+                _output.WriteLine($"order {order}: {encounter.Outcome} after {seconds:F0} s (hooks {encounter.Hooks.Length}x{encounter.HookMax}, wheel {theirs.WheelMax}, "
+                    + $"reps {mine.Sailors.Count} at {mine.AttackPercent} %, blows {mine.HookBlows + mine.WheelBlows})");
                 Assert.True(ended, $"order {order} never finished");
                 Assert.InRange(seconds, 25, 150);
                 await BackAtSeaAsync(client, session, encounter);

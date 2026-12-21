@@ -201,8 +201,9 @@ When the hooks hold against a pirate ship, the ships are hauled alongside and yo
 - You go aboard as yourself, with your own level, gear and skills. Up to 5 of your sailors go with you. Each stands for
   a fifth of your healthy crew, so a bigger crew hits harder and lasts longer. Wounded sailors stay behind.
 - The enemy captain and up to 5 of his sailors stand against you.
-- Order your sailors with the three buttons at the top of the screen: **Attack the sailors**, **Attack the mast** or
-  **Attack the grappling hooks**. With no enemy sailors left, sailors told to attack the sailors turn on their captain.
+- Order your sailors with the three buttons at the top of the screen: **Attack the sailors**, **Attack the Wheel** or
+  **Attack the grappling hooks**. The enemy's steering wheel has as many points as her hull; smash it and she drifts
+  helpless with her hull nearly gone, unable to get away from your guns. What is left of your own wheel is your hull. With no enemy sailors left, sailors told to attack the sailors turn on their captain.
 - Sea Battle, your own fighting level, Raid and Tough Defense make your sailors stronger.
 - Your ships are held while you fight: no guns fire on them.
 - Your sailors on deck are on your side. The mouse shows the plain arrow over them, and a click selects them: you see

@@ -12,8 +12,8 @@ public enum BoardingOutcome
 {
     /// <summary>A captain fell on deck: his ship is taken (Board / CaptainDefeated).</summary>
     CaptainDefeated,
-    /// <summary>A side's mast (its hull) was hacked down: that ship is lost.</summary>
-    MastDestroyed,
+    /// <summary>A side's steering wheel (its hull's points) was smashed: that ship lies crippled (hull 1, sails 0).</summary>
+    WheelDestroyed,
     /// <summary>The last grappling hook was cut: both ships are free again, nobody is paid.</summary>
     HooksCut,
     /// <summary>The boarding never started (a ship gone, a captain moved during the haul): nobody went to the deck.</summary>
@@ -25,7 +25,7 @@ public enum BoardingOutcome
 /// <summary>Where a captain goes back to: the sea scene, its instance copy (0 = shared) and the spot he left.</summary>
 public readonly record struct SeaSpot(int Scene, int Copy, float X, float Z, int Heading);
 
-/// <summary>One side of a deck fight: its captain (a player, or an NPC actor for an NPC ship), sailors, mast and order.</summary>
+/// <summary>One side of a deck fight: its captain (a player, or an NPC actor for an NPC ship), sailors, wheel and order.</summary>
 public sealed class DeckSide
 {
     public int Index { get; init; }
@@ -38,10 +38,10 @@ public sealed class DeckSide
     public List<MonsterDefinition> Sailors { get; } = [];
     /// <summary>Healthy crew each sailor representative stands for (same order as Sailors).</summary>
     public List<int> Shares { get; } = [];
-    /// <summary>SailorAi order of this side: 0 enemy sailors, 1 enemy mast, 2 grappling hooks [client: control order].</summary>
+    /// <summary>SailorAi order of this side: 0 enemy sailors, 1 enemy steering wheel (BBO; was the mast), 2 grappling hooks [client: control order].</summary>
     public int Order { get; set; }
-    public int MastHp { get; set; }
-    public int MastMax { get; set; }
+    public int WheelHp { get; set; }
+    public int WheelMax { get; set; }
     public int CrewAtStart { get; set; }
     public int AttackPercent { get; set; } = 100;
     public SeaSpot Return { get; init; }
@@ -49,7 +49,7 @@ public sealed class DeckSide
     public int OrderChanges { get; set; }
     public int TargetSelections { get; set; }
     public int Attacks { get; set; }
-    public int MastBlows { get; set; }
+    public int WheelBlows { get; set; }
     public int HookBlows { get; set; }
     public int SailorsDown { get; set; }
     public int Repaired { get; set; }
@@ -88,9 +88,9 @@ public sealed class DeckEncounter
 /// The owner of every boarding after the hooks hold (HANDOVER: "send both branches through one encounter owner"). A player's
 /// grapple (ClientSession.GrappleStunt) and an NPC raider's (SeaWorld.Board) end here: both captains are moved into a managed
 /// copy of the 0.70 deck scene 1016014, a captain and up to five sailor representatives per side fight on foot (the sailors
-/// follow their captain's SailorAi order: 0 enemy sailors, 1 enemy mast, 2 the hooks), and each surviving captain goes back
+/// follow their captain's SailorAi order: 0 enemy sailors, 1 enemy steering wheel, 2 the hooks), and each surviving captain goes back
 /// to the sea copy and spot he left. The sea encounter is kept meanwhile (SeaWorld.TickOpenSea asks HoldsParent), the NPC ship
-/// is held and cannot be hit. Endings: captain defeated, mast destroyed, hooks cut, aborted, interrupted (logout, disconnect,
+/// is held and cannot be hit. Endings: captain defeated, wheel smashed, hooks cut, aborted, interrupted (logout, disconnect,
 /// a captain taken off the deck, time). A login saved on the deck comes back in the last port (ClientSession.SnapshotPosition),
 /// like any relog at sea. Numbers: BoardingRules.
 /// </summary>
@@ -209,14 +209,14 @@ public sealed partial class BoardingDirectory
         {
             Index = playerSide, Player = player, ShipName = player.ShipName, Layout = Layout(playerSide),
             Return = new SeaSpot(player.Scene, player.Copy, px, pz, player.Mover.HeadingNow()),
-            MastHp = Math.Max(1, player.ShipSail), MastMax = Math.Max(1, player.FleetSailMax), CrewAtStart = Math.Max(0, player.Character.Sailors),
+            WheelHp = Math.Max(1, player.ShipHull), WheelMax = Math.Max(1, player.ShipHullMax), CrewAtStart = Math.Max(0, player.Character.Sailors),
         };
         (float nx, float nz) = npc.Position;
         var theirs = new DeckSide
         {
             Index = 1 - playerSide, Ship = npc, ShipName = npc.Definition.Name, Layout = Layout(1 - playerSide),
             Return = new SeaSpot(npc.Definition.Scene, npc.Definition.Copy, nx, nz, npc.Heading),
-            MastHp = Math.Max(1, npc.Sail), MastMax = Math.Max(1, npc.Definition.Sail), CrewAtStart = Math.Max(0, npc.Sailors),
+            WheelHp = Math.Max(1, npc.Hull), WheelMax = Math.Max(1, npc.Definition.Hull), CrewAtStart = Math.Max(0, npc.Sailors),
         };
         encounter.Sides[mine.Index] = mine;
         encounter.Sides[theirs.Index] = theirs;
@@ -249,15 +249,15 @@ public sealed partial class BoardingDirectory
         }
         player.SeaEvent(npc.Definition.Id, "Boarding", encounter.Id, mine.Index, playerAttacks ? 1 : 0, npc.Definition.Name);
         player.SystemMessage(playerAttacks
-            ? $"Your crew swarms over the rail of the {npc.Definition.Name}! Defeat their captain, hack down their mast, or cut the hooks to break away."
-            : $"Pirates of the {npc.Definition.Name} board your ship and swarm over your rail! Defeat their captain, hack down their mast, or cut the hooks to break away.",
+            ? $"Your crew swarms over the rail of the {npc.Definition.Name}! Defeat their captain, smash their steering wheel, or cut the hooks to break away."
+            : $"Pirates of the {npc.Definition.Name} board your ship and swarm over your rail! Defeat their captain, smash their steering wheel, or cut the hooks to break away.",
             SystemMessageKind.System);
-        player.SystemMessage("Order your sailors with the buttons on the deck: attack the sailors, attack the mast, attack the grappling hooks.", SystemMessageKind.Prompt);
+        player.SystemMessage("Order your sailors with the buttons on the deck: attack the sailors, attack the wheel, attack the grappling hooks.", SystemMessageKind.Prompt);
         // a boarding party's captain goes for the defender at once; a defending captain waits for the boarders
         if (!playerAttacks && theirs.Captain is { } captain)
             _context.World.Provoke(captain, player);
         Log.Info("Boarding", $"deck fight {id} (copy {deck.Id}): {player.Name} ({(playerAttacks ? "boards" : "is boarded by")}) {npc.Definition.Name}; "
-            + $"sailors {mine.Sailors.Count}/{theirs.Sailors.Count}, masts {mine.MastHp}/{theirs.MastHp}, hooks {encounter.Hooks.Length}x{encounter.HookMax}; "
+            + $"sailors {mine.Sailors.Count}/{theirs.Sailors.Count}, wheels {mine.WheelHp}/{theirs.WheelHp}, hooks {encounter.Hooks.Length}x{encounter.HookMax}; "
             + $"sailor L{Stat(mine.Sailors, a => a.Level)} {Stat(mine.Sailors, a => a.Hp)} HP {Stat(mine.Sailors, a => a.Attack)} AT vs "
             + $"L{Stat(theirs.Sailors, a => a.Level)} {Stat(theirs.Sailors, a => a.Hp)} HP {Stat(theirs.Sailors, a => a.Attack)} AT"
             + (theirs.Captain is { } c ? $"; captain {c.Name} L{c.Level} {c.Hp} HP {c.Attack} AT {c.Defence} DF" : ""));
@@ -444,7 +444,7 @@ public sealed partial class BoardingDirectory
 
     /// <summary>A representative's strength (HP and attack) in percent of one land monster: the healthy sailors he stands
     /// for against ReferenceSailorsPerRep, between ShareFloorPercent and ShareCapPercent [estimate]. With CrewFromCaptain it
-    /// only scales his blows on the mast and the hooks.</summary>
+    /// only scales his blows on the wheel and the hooks.</summary>
     public int SharePercent(int share)
         => Math.Clamp(share * 100 / Math.Max(1, Rules.ReferenceSailorsPerRep), Math.Max(1, Rules.ShareFloorPercent), Math.Max(Rules.ShareFloorPercent, Rules.ShareCapPercent));
 
@@ -481,7 +481,7 @@ public sealed partial class BoardingDirectory
 
     // ------------------------------------------------------------------ orders
 
-    /// <summary>SailorAi n from a captain: his own sailors attack the enemy sailors (0), the enemy mast (1) or the hooks (2).
+    /// <summary>SailorAi n from a captain: his own sailors attack the enemy sailors (0), the enemy steering wheel (1) or the hooks (2).
     /// Ignored outside a running fight and for other numbers.</summary>
     public bool Order(ClientSession session, int order)
     {
@@ -492,7 +492,7 @@ public sealed partial class BoardingDirectory
         session.SystemMessage(order switch
         {
             0 => "Your sailors attack the enemy sailors.",
-            1 => "Your sailors attack the enemy mast.",
+            1 => "Your sailors attack the enemy steering wheel.",
             _ => "Your sailors attack the grappling hooks.",
         });
         return true;
@@ -608,8 +608,8 @@ public sealed partial class BoardingDirectory
             switch (side.Order)
             {
                 case 1:
-                    // round the enemy mast, each man on his own side of it (not all on one spot)
-                    goal = Slot(enemy.Layout.Mast, index, count, Rules.TargetRingMetres);
+                    // round the enemy wheel, each man on his own side of it (not all on one spot)
+                    goal = Slot(enemy.Layout.Wheel, index, count, Rules.TargetRingMetres);
                     break;
                 case 2:
                     hook = NearestHook(encounter, state.X, state.Z);
@@ -641,14 +641,14 @@ public sealed partial class BoardingDirectory
             }
             if (goal is not { } at) continue;
             // a new target chosen (recorded apart from the blows and the order changes)
-            string chosen = mustering ? "front" : foe != null ? "a" + foe.Id : captain != null ? "p" + captain.ObjectId : side.Order == 1 ? "mast" : "hook" + hook;
+            string chosen = mustering ? "front" : foe != null ? "a" + foe.Id : captain != null ? "p" + captain.ObjectId : side.Order == 1 ? "wheel" : "hook" + hook;
             if (_goals.GetValueOrDefault(sailor.Id) != chosen)
             {
                 _goals[sailor.Id] = chosen;
                 if (!mustering) side.TargetSelections++;
             }
-            // the blow is struck facing what it hits: the foe, the mast or the hook (from a place beside it)
-            (float X, float Z) aim = side.Order == 1 && foe == null && captain == null && !mustering ? (enemy.Layout.Mast.X, enemy.Layout.Mast.Z)
+            // the blow is struck facing what it hits: the foe, the wheel or the hook (from a place beside it)
+            (float X, float Z) aim = side.Order == 1 && foe == null && captain == null && !mustering ? (enemy.Layout.Wheel.X, enemy.Layout.Wheel.Z)
                 : hook >= 0 ? (Rules.Hooks[hook % Rules.Hooks.Count].X, Rules.Hooks[hook % Rules.Hooks.Count].Z) : at;
             // the lines hold until the enemy has formed up too (or MusterSeconds have passed): the crews close in front of
             // the captain, not wherever the first men happen to meet
@@ -658,7 +658,7 @@ public sealed partial class BoardingDirectory
                 _context.World.FaceDeckActor(sailor, state, aim.X, aim.Z, copy);
                 continue;
             }
-            // a place of his own (the line, a place round the mast or a hook) is walked onto; a foe is closed to melee reach
+            // a place of his own (the line, a place round the wheel or a hook) is walked onto; a foe is closed to melee reach
             bool place = mustering || foe == null && captain == null;
             float distance = Apart(state, at.X, at.Z);
             bool arrived = place
@@ -688,12 +688,12 @@ public sealed partial class BoardingDirectory
             }
             Swing(encounter, sailor);
             if (foe != null) HitActor(encounter, side, sailor, foe);
-            else if (side.Order == 1) HitMast(encounter, side, enemy, sailor);
+            else if (side.Order == 1) HitWheel(encounter, side, enemy, sailor);
             else if (hook >= 0) HitHook(encounter, side, sailor, hook);
         }
     }
 
-    /// <summary>A sailor walking to a place of his own (his line, a place round the mast or a hook) is there within this
+    /// <summary>A sailor walking to a place of his own (his line, a place round the wheel or a hook) is there within this
     /// many metres.</summary>
     private const float SlotArriveMetres = 0.7f;
 
@@ -713,12 +713,12 @@ public sealed partial class BoardingDirectory
         return _context.World.DeckWalkable(Rules.DeckScene, x, z) ? (x, z) : (x, front.Z);
     }
 
-    /// <summary>Sailor i of n's place round a target (the mast, a hook): a ring of the given radius, the men spread over it; a
+    /// <summary>Sailor i of n's place round a target (the wheel, a hook): a ring of the given radius, the men spread over it; a
     /// place off the walk ground falls back to the target point.</summary>
     private (float X, float Z) Slot(DeckPoint target, int index, int count, float radius)
     {
         if (radius <= 0f || count <= 0) return (target.X, target.Z);
-        // his own angle first, then the others, a little further out each round (the mast foot and the rails are not walk ground)
+        // his own angle first, then the others, a little further out each round (the wheel and the rails are not walk ground)
         for (int ring = 0; ring < 3; ring++)
             for (int tries = 0; tries < count; tries++)
             {
@@ -782,16 +782,16 @@ public sealed partial class BoardingDirectory
         ActorDown(target, encounter.Deck.Id, null);
     }
 
-    private void HitMast(DeckEncounter encounter, DeckSide side, DeckSide enemy, MonsterDefinition attacker)
+    private void HitWheel(DeckEncounter encounter, DeckSide side, DeckSide enemy, MonsterDefinition attacker)
     {
-        int blow = Math.Max(1, (int)Math.Round(enemy.MastMax * Math.Max(1, Rules.MastHitPermille) / 1000.0 * RepShare(side, attacker) / 100.0));
-        enemy.MastHp = Math.Max(0, enemy.MastHp - blow);
-        side.MastBlows++;
-        DeckPoint mast = enemy.Layout.Mast;
-        ToDeck(encounter, ChatPackets.Effect(attacker.Id, "wound", mast.X, mast.Y, mast.Z), "(mast hit)");
-        if (enemy.MastHp > 0) return;
-        End(encounter, BoardingOutcome.MastDestroyed, side.Index, enemy.Index,
-            $"The mast of {The(enemy)} comes crashing down: her sails are in shreds and she cannot get away!");
+        int blow = Math.Max(1, (int)Math.Round(enemy.WheelMax * Math.Max(1, Rules.WheelHitPermille) / 1000.0 * RepShare(side, attacker) / 100.0));
+        enemy.WheelHp = Math.Max(0, enemy.WheelHp - blow);
+        side.WheelBlows++;
+        DeckPoint wheel = enemy.Layout.Wheel;
+        ToDeck(encounter, ChatPackets.Effect(attacker.Id, "wound", wheel.X, wheel.Y, wheel.Z), "(wheel hit)");
+        if (enemy.WheelHp > 0) return;
+        End(encounter, BoardingOutcome.WheelDestroyed, side.Index, enemy.Index,
+            $"The steering wheel of {The(enemy)} is smashed: she drifts helpless and cannot get away!");
     }
 
     private void HitHook(DeckEncounter encounter, DeckSide side, MonsterDefinition attacker, int hook)
@@ -916,13 +916,13 @@ public sealed partial class BoardingDirectory
         EndSupport(encounter);
         foreach (DeckSide side in encounter.Sides) if (side.Player is { } p) Settle(encounter, p);
         Log.Info("Boarding", $"deck fight {encounter.Id}: {outcome} (winner {winner}, loser {loser}) after {(Now - encounter.StartedAt) / 1000} s; "
-            + string.Join("; ", encounter.Sides.Select(s => $"{s.ShipName}: order {s.Order}, attacks {s.Attacks}, mast {s.MastHp}/{s.MastMax}, sailors down {s.SailorsDown}")));
+            + string.Join("; ", encounter.Sides.Select(s => $"{s.ShipName}: order {s.Order}, attacks {s.Attacks}, wheel {s.WheelHp}/{s.WheelMax}, sailors down {s.SailorsDown}")));
         SendState(encounter, force: true);
         SendCrew(encounter, force: true);
         if (quick) Finish(encounter);
     }
 
-    /// <summary>The player's ship takes the fight's result once (hull = mast, fallen sailors wounded).</summary>
+    /// <summary>The player's ship takes the fight's result once (hull = what is left of the wheel, fallen sailors wounded).</summary>
     private void Settle(DeckEncounter encounter, ClientSession player)
     {
         DeckSide side = encounter.Sides.First(s => s.Player == player);
@@ -939,8 +939,10 @@ public sealed partial class BoardingDirectory
             player.Character.CrewRestAt = GameClock.UnixSeconds;
             player.MarkAttacked();
         }
-        // the mast is the rigging: what is left of it is the ship's sails
-        if (side.MastHp != player.ShipSail) player.SetShipSail(side.MastHp);
+        // the wheel is the hull (BBO): what is left of it is the ship's hull; smashed, she keeps 1 and her sails are gone
+        int hull = Math.Max(1, side.WheelHp);
+        if (hull != player.ShipHull) player.SetShipHull(hull);
+        if (side.WheelHp <= 0 && player.ShipSail > 0) player.SetShipSail(0);
         player.Save();
     }
 
@@ -966,13 +968,17 @@ public sealed partial class BoardingDirectory
             if (side.Ship is not { } ship) continue;
             DeckSide enemy = encounter.Other(side);
             ship.Sailors = Math.Max(0, ship.Sailors - Casualties(encounter, side).Lost);
-            if (!ship.Dead && !ship.Gone) ship.Sail = Math.Clamp(side.MastHp, 0, ship.Definition.Sail);
+            if (!ship.Dead && !ship.Gone)
+            {
+                ship.Hull = Math.Clamp(side.WheelHp, 1, ship.Definition.Hull);
+                if (side.WheelHp <= 0) ship.Sail = 0;
+            }
             ship.HeldUntil = 0;
             ship.NextBoardAt = Now + Sea.Combat.Ai.BoardSeconds * 1000L;
-            // taken only with her captain: a ship that lost her mast lies crippled (no sails, cannot flee) for the guns
+            // taken only with her captain: a ship whose wheel was smashed lies crippled (no sails, cannot flee) for the guns
             bool beaten = encounter.Loser == side.Index && outcome == BoardingOutcome.CaptainDefeated;
-            if (encounter.Loser == side.Index && outcome == BoardingOutcome.MastDestroyed && !ship.Dead && !ship.Gone)
-                enemy.Player?.SystemMessage($"The {ship.Definition.Name} lies dismasted: she cannot get away from your guns.", SystemMessageKind.System);
+            if (encounter.Loser == side.Index && outcome == BoardingOutcome.WheelDestroyed && !ship.Dead && !ship.Gone)
+                enemy.Player?.SystemMessage($"The {ship.Definition.Name} drifts with her wheel smashed: she cannot get away from your guns.", SystemMessageKind.System);
             if (beaten && !ship.Dead && !ship.Gone && enemy.Player is { InWorld: true, AtSea: true } victor)
             {
                 victor.SystemMessage($"You take the {ship.Definition.Name}.", SystemMessageKind.System);
@@ -990,8 +996,8 @@ public sealed partial class BoardingDirectory
             string by = encounter.Other(side).ShipName;
             // a lost boarding is a sinking: the sinking's settlement and its return to port, straight from the deck
             if (beaten) p.LoseShipOnDeck(by, encounter.Other(side).Ship?.Definition.Id ?? 0, side.Return.Scene, toPort: !_leaving.Contains(p));
-            else if (encounter.Loser == side.Index && outcome == BoardingOutcome.MastDestroyed && p.InWorld)
-                p.SystemMessage("Your mast is down: your sails are in shreds until a shipyard or a carpenter mends them.", SystemMessageKind.System);
+            else if (encounter.Loser == side.Index && outcome == BoardingOutcome.WheelDestroyed && p.InWorld)
+                p.SystemMessage("Your steering wheel is smashed: your hull is all but gone and your sails are in shreds until a shipyard or a carpenter mends them.", SystemMessageKind.System);
             else if (p.InWorld && p.AtSea) p.MarkAttacked();
         }
         _cleanup.Add(encounter);
@@ -1059,18 +1065,18 @@ public sealed partial class BoardingDirectory
 
     // ------------------------------------------------------------------ the deck panel
 
-    /// <summary>"Boarding id side order myMast myMastMax theirMast theirMastMax hooks hooksMax mySailors theirSailors ended"
+    /// <summary>"Boarding id side order myWheel myWheelMax theirWheel theirWheelMax hooks hooksMax mySailors theirSailors ended"
     /// (SeaEvent BoardingState) to each player on deck: the 0.70 sailor panel shows while it runs.</summary>
     private void SendState(DeckEncounter encounter, bool force = false)
     {
-        string key = string.Join(",", encounter.Sides.Select(s => $"{s.Order}/{s.MastHp}/{Alive(encounter, s.Sailors)}")) + "/" + string.Join(",", encounter.Hooks) + (encounter.Ended ? "e" : "");
+        string key = string.Join(",", encounter.Sides.Select(s => $"{s.Order}/{s.WheelHp}/{Alive(encounter, s.Sailors)}")) + "/" + string.Join(",", encounter.Hooks) + (encounter.Ended ? "e" : "");
         if (!force && key == encounter.LastState) return;
         encounter.LastState = key;
         foreach (DeckSide side in encounter.Sides)
         {
             if (side.Player is not { InWorld: true } p || p.Scene != DeckScene) continue;
             DeckSide enemy = encounter.Other(side);
-            p.SeaEvent(enemy.Ship?.Definition.Id ?? 0, "BoardingState", encounter.Id, side.Index, side.Order, side.MastHp, side.MastMax, enemy.MastHp, enemy.MastMax,
+            p.SeaEvent(enemy.Ship?.Definition.Id ?? 0, "BoardingState", encounter.Id, side.Index, side.Order, side.WheelHp, side.WheelMax, enemy.WheelHp, enemy.WheelMax,
                 encounter.HooksLeft, encounter.Hooks.Length, Alive(encounter, side.Sailors), Alive(encounter, enemy.Sailors), encounter.Ended ? 1 : 0);
         }
     }

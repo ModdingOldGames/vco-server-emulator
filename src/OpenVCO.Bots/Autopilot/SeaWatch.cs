@@ -50,7 +50,7 @@ namespace OpenVCO.Bots.Autopilot
         public int GrappleMisses { get; private set; }
         /// <summary>On the boarding deck (SeaEvent Boarding .. BoardingEnd; server BoardingDirectory): the sea is out of reach.</summary>
         public bool OnDeck { get; private set; }
-        /// <summary>How the last deck fight ended (BoardingEnd: CaptainDefeated, MastDestroyed, HooksCut, Aborted, Interrupted).</summary>
+        /// <summary>How the last deck fight ended (BoardingEnd: CaptainDefeated, WheelDestroyed, HooksCut, Aborted, Interrupted).</summary>
         public string LastBoardingOutcome { get; private set; } = "";
 
         /// <summary>The ship is in or about to be in a fight (encounter, aggro, ram, boarders) within the last seconds.</summary>
