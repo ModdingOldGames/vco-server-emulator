@@ -1,0 +1,583 @@
+{
+  "Buffs": [
+    {
+      "Key": "VIP003",
+      "Until": 0,
+      "Left": 1392,
+      "Stacks": 1
+    }
+  ],
+  "InstanceRuns": {},
+  "ArenaPoints": 0,
+  "ArenaWins": 0,
+  "ArenaLosses": 0,
+  "Name": "Mentora",
+  "Role": 3001002,
+  "Face": 3102002,
+  "Body": 3402002,
+  "CharModel": "",
+  "Hair": 0,
+  "HairColor": 0,
+  "City": 3,
+  "ShortcutPage": 0,
+  "Titles": [],
+  "Sailors": 30,
+  "Money": 45536,
+  "Bank": 0,
+  "Reputation": 10,
+  "Amity": 0,
+  "Rank": 0,
+  "WarehouseLoad": 0,
+  "LastPort": 1024002,
+  "RulesVersion": 1,
+  "Scene": 1024001,
+  "Position": [
+    22.82,
+    23.16,
+    14.39
+  ],
+  "Title": "",
+  "Skills": [
+    {
+      "Id": 0,
+      "Level": 5
+    },
+    {
+      "Id": 1,
+      "Level": 8
+    },
+    {
+      "Id": 2,
+      "Level": 6
+    },
+    {
+      "Id": 3,
+      "Level": 8
+    }
+  ],
+  "Items": {
+    "1": {
+      "Name": "IDName00003637",
+      "Photo": 140101,
+      "Amount": 4,
+      "Cost": 0,
+      "Wear": 0,
+      "MaxLoss": 0,
+      "Bonus": null,
+      "Pet": null
+    },
+    "2": {
+      "Name": "IDName00003649",
+      "Photo": 140201,
+      "Amount": 4,
+      "Cost": 0,
+      "Wear": 0,
+      "MaxLoss": 0,
+      "Bonus": null,
+      "Pet": null
+    },
+    "3": {
+      "Name": "DJ007074",
+      "Photo": 191719,
+      "Amount": 1,
+      "Cost": 0,
+      "Wear": 0,
+      "MaxLoss": 0,
+      "Bonus": null,
+      "Pet": null
+    }
+  },
+  "Bags": {
+    "1": {
+      "5": {
+        "Name": "ZZB001846",
+        "Photo": 191970,
+        "Amount": 1,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "4": {
+        "Name": "EspRes001079",
+        "Photo": 191591,
+        "Amount": 1,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "3": {
+        "Name": "IDName00000344",
+        "Photo": 210001,
+        "Amount": 1,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "2": {
+        "Name": "ZZB005184",
+        "Photo": 191838,
+        "Amount": 1,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "1": {
+        "Name": "EspRes001027",
+        "Photo": 192028,
+        "Amount": 1,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      }
+    },
+    "2": {
+      "2": {
+        "Name": "IDName_CJ002172",
+        "Photo": 190173,
+        "Amount": 6,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "1": {
+        "Name": "IDName00000965",
+        "Photo": 190422,
+        "Amount": 8,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "8": {
+        "Name": "IDName00000250",
+        "Photo": 170318,
+        "Amount": 5,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      },
+      "3": {
+        "Name": "IDName00004417",
+        "Photo": 190419,
+        "Amount": 4,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      }
+    },
+    "4": {},
+    "6": {},
+    "7": {
+      "1": {
+        "Name": "IDName00004590",
+        "Photo": 140603,
+        "Amount": 264,
+        "Cost": 0,
+        "Wear": 0,
+        "MaxLoss": 0,
+        "Bonus": null,
+        "Pet": null
+      }
+    },
+    "8": {}
+  },
+  "Shortcuts": {
+    "0": {
+      "Kind": 101,
+      "Name": "IDName00006817"
+    },
+    "1": {
+      "Kind": 101,
+      "Name": "IDName00006824"
+    }
+  },
+  "SeaShortcuts": {
+    "0": {
+      "Kind": 101,
+      "Name": "IDName00006825"
+    },
+    "9": {
+      "Kind": 101,
+      "Name": "LayMine"
+    },
+    "10": {
+      "Kind": 101,
+      "Name": "AutoCannon"
+    },
+    "11": {
+      "Kind": 101,
+      "Name": "Other_00000957"
+    }
+  },
+  "Friends": [],
+  "Blacklist": [],
+  "EventProgress": {},
+  "Fleet": [
+    {
+      "Model": 2011001,
+      "Name": "",
+      "Color": 0,
+      "Hull": -1,
+      "Sail": -1,
+      "LevelMove": 2,
+      "LevelFight": 6,
+      "LevelLoad": 7,
+      "ExpMove": 1210,
+      "ExpFight": 3189,
+      "ExpLoad": 16850,
+      "SailCloth": 2900000,
+      "CannonsLeft": 0,
+      "CannonsRight": 0,
+      "CannonName": "",
+      "CannonNameRight": "",
+      "Port": "Athens"
+    }
+  ],
+  "ActiveShip": 0,
+  "Wear": null,
+  "Guild": "",
+  "SeaShortcutPage": 0,
+  "HotbarVersion": 2,
+  "ShortcutsOffered": [
+    "L:IDName00006817",
+    "L:IDName00006824",
+    "S:AutoCannon",
+    "S:IDName00006825",
+    "S:LayMine",
+    "S:Other_00000957"
+  ],
+  "NextLetterId": 1,
+  "Letters": [],
+  "Parcels": [],
+  "NationAmity": {
+    "Ottoman Empire": 30,
+    "Merchant Alliance": 20,
+    "Spain": 20,
+    "Greece": 20,
+    "Tunisia": 20,
+    "Crete Pirates": -100
+  },
+  "AmityVersion": 1,
+  "LearnedSkills": {
+    "SKILL_SWORD": 1,
+    "SKILL_MINING": 1
+  },
+  "SkillExperience": {
+    "SKILL_HAND": 28602,
+    "SKILL_NAVIGATE": 5100,
+    "SKILL_SEABATTLE": 3189,
+    "SKILL_SPEECHCRAFT": 5250
+  },
+  "Warehouse": {},
+  "GamePoints": 0,
+  "AdvancedSkills": [
+    "SKILL_NAVIGATE"
+  ],
+  "UniqueSkills": [
+    {
+      "Key": "US_MINING2",
+      "Level": 1
+    }
+  ],
+  "Drawings": [],
+  "Quests": [
+    {
+      "Id": 753,
+      "Count": 0,
+      "Date": "2026-12-22",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 0,
+      "AllianceStep": 0
+    }
+  ],
+  "CompletedQuests": [
+    {
+      "Id": 44,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797884509,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 614,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797884542,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 740,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797884562,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 741,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797884576,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 742,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797884691,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 615,
+      "Count": 5,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797885133,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 743,
+      "Count": 2,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797885133,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 616,
+      "Count": 5,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797885181,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 617,
+      "Count": 8,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797886513,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 744,
+      "Count": 20,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797887791,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 745,
+      "Count": 2,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797890267,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 746,
+      "Count": 2,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797890275,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 747,
+      "Count": 3,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797890335,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 748,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797890343,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 749,
+      "Count": 1,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797890719,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 750,
+      "Count": 5,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797890825,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 751,
+      "Count": 1000,
+      "Date": "2026-12-21",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797891126,
+      "AllianceStep": 0
+    },
+    {
+      "Id": 752,
+      "Count": 10,
+      "Date": "2026-12-22",
+      "Counts": null,
+      "Delivered": 0,
+      "At": 1797894477,
+      "AllianceStep": 0
+    }
+  ],
+  "ExplorationCounts": {
+    "0:wildlife": 100
+  },
+  "ExplorationClaims": [],
+  "Pet": null,
+  "PetOut": "",
+  "PetRoster": [],
+  "PetCapacity": 10,
+  "PkEnabled": false,
+  "Notoriety": 0,
+  "PlayerKills": 0,
+  "PlayerDeaths": 0,
+  "PrisonUntil": 0,
+  "PrisonSecondsLeft": 0,
+  "Bounty": 0,
+  "NotorietyClock": 0,
+  "Discoveries": [
+    1000001,
+    5000512,
+    5000513
+  ],
+  "AuthenticatedDiscoveries": [
+    5000512,
+    5000513
+  ],
+  "ShipRam": "",
+  "ShipHook": "",
+  "ShipRamWear": 0,
+  "ShipHookWear": 0,
+  "ShipNet": null,
+  "SeaBattleReturn": null,
+  "SeaTogglesOnBar": true,
+  "SupplyClock": 12,
+  "ShipName": "",
+  "ShipHull": 220,
+  "ShipSail": 120,
+  "SailorsWounded": 0,
+  "SailCloth": 2900000,
+  "CannonsLeft": 2,
+  "CannonsRight": 2,
+  "CannonName": "IDName00000579",
+  "CannonNameRight": "",
+  "AmmunitionLeft": "IDName00000333",
+  "AmmunitionRight": "IDName00000333",
+  "Ammunition": {
+    "IDName00000333": 448
+  },
+  "ShipsSunk": 1,
+  "ShipRulesVersion": 1,
+  "CrewRestAt": 1797894472,
+  "SeaProtectUntil": 0,
+  "ShipFigurehead": null,
+  "ShipArmour": null,
+  "ShipMine": null,
+  "WorkRoute": 4,
+  "ProfessionLineStarted": false,
+  "VocationExp": 612028,
+  "AutoSkills": {},
+  "FleetGroup": "",
+  "PetDictate": 0,
+  "Suits": [
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "QuizCorrect": 0,
+  "QuizAnswered": 0,
+  "QuizDay": "",
+  "QuizToday": 0,
+  "BoatRaceWinnings": 0,
+  "TreasureMaps": [],
+  "TreasurePieceSpots": {}
+}

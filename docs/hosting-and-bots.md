@@ -203,7 +203,12 @@ Running everything in parallel shards (separate processes, so no shared statics;
 
     VCO_CLIENT_PATH=".../voyage" tools/test-shards.sh -n 4 [-t earlier-run.trx] [-o TestResults/shards]
 
-`-t` balances the shards on the durations of an earlier TRX. The shards write shard<i>.log/.trx (plus protocol and
+`-t` balances the shards on the durations of an earlier TRX; without it the class weights in `tools/test-weights.txt`
+(seconds per class from a full run) are used, longest class first onto the lightest shard. Every test has a hard limit of
+15 minutes (`OPENVCO_TEST_HANG`, a `--blame-hang-timeout`), so a hung test ends its shard instead of holding the run. The
+long bot simulations run on a fast game clock: the Profession Mentor chain in eight segment classes
+(`BotProfessionChain7xxTests`, 30x, each from a saved character record; `OPENVCO_CHAIN_FULL=1` plays it whole), the
+stories at 20x and the arena runs at 4x, none over about 5 minutes. The shards write shard<i>.log/.trx (plus protocol and
 formats) to the output folder; the exit code is 0 only when every shard passed.
 
 ## Known gaps

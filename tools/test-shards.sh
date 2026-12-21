@@ -5,8 +5,11 @@
 #
 #   tools/test-shards.sh [-n SHARDS] [-t TIMINGS.trx] [-o OUT_DIR] [-c Debug|Release] [-- extra dotnet test args]
 #
-# -t balances the shards on the per-test durations of an earlier TRX (a plain run's --logger trx); without it every test
-# weighs the same. Needs VCO_CLIENT_PATH (or the usual client install lookup) as the tests do. Exit code: 0 when every
+# -t balances the shards on the per-test durations of an earlier TRX (a plain run's --logger trx); without it the class
+# weights of tools/test-weights.txt (seconds a class took, from a full run) are used, and a class not listed there weighs
+# 5 s. Heavy classes go first, each onto the lightest shard. Every test has a hard limit (OPENVCO_TEST_HANG, default 15
+# minutes, a dotnet test --blame-hang-timeout): a test that hangs past it ends its shard's test host instead of holding
+# the run. Needs VCO_CLIENT_PATH (or the usual client install lookup) as the tests do. Exit code: 0 when every
 # shard passed.
 set -euo pipefail
 
@@ -44,9 +47,12 @@ if [ -n "$timings" ]; then
     | awk '{ n = split($1, p, "."); cls = p[1]; for (i = 2; i < n; i++) cls = cls "." p[i]; s[cls] += $2 * 3600 + $3 * 60 + $4 }
            END { for (c in s) print c, s[c] }' > "$out/weights.txt"
   awk 'NR == FNR { w[$1] = $2; next } { print $1, ($1 in w ? w[$1] + 1 : 5) }' "$out/weights.txt" "$out/classes.txt" > "$out/classes.w"
+elif [ -f tools/test-weights.txt ]; then
+  awk 'NR == FNR { if ($0 !~ /^#/ && NF >= 2) w[$1] = $2; next } { print $1, ($1 in w ? w[$1] + 1 : 5) }' tools/test-weights.txt "$out/classes.txt" > "$out/classes.w"
 else
   cp "$out/classes.txt" "$out/classes.w"
 fi
+hang="${OPENVCO_TEST_HANG:-15min}"
 
 # longest first onto the lightest shard
 sort -k2 -g -r "$out/classes.w" | awk -v n="$shards" '
@@ -57,7 +63,8 @@ for ((i = 0; i < shards; i++)); do
   filter=$(awk -v s="$i" '$1 == s { printf "%sFullyQualifiedName~%s.", (n++ ? "|" : ""), $2 }' "$out/plan.txt")
   [ -z "$filter" ] && continue
   dotnet test "$it" -c "$config" --no-build -nologo --filter "$filter" \
-    --logger "trx;LogFileName=shard$i.trx" --logger "console;verbosity=normal" --results-directory "$out" "$@" \
+    --logger "trx;LogFileName=shard$i.trx" --logger "console;verbosity=normal" --results-directory "$out" \
+    --blame-hang-timeout "$hang" --blame-hang-dump-type none "$@" \
     > "$out/shard$i.log" 2>&1 &
   pids+=($!)
 done

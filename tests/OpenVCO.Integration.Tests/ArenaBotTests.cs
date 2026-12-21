@@ -31,7 +31,11 @@ public sealed class ArenaBotTests
         try { _output.WriteLine(line); } catch (InvalidOperationException) { }
     }
 
-    private sealed record Run(EmbeddedServer Server, string Work, BotPopulation Population, ArenaDirectory Arenas) : IAsyncDisposable
+    /// <summary>Game seconds per real second while a run's server is up: the fights, queues and fill timers all read the game
+    /// clock, so a run sees the same game in a quarter of the wall time.</summary>
+    private const double Speed = 4;
+
+    private sealed record Run(EmbeddedServer Server, string Work, BotPopulation Population, ArenaDirectory Arenas, IDisposable Clock) : IAsyncDisposable
     {
         public ServerContext Context => Server.Context;
 
@@ -42,7 +46,11 @@ public sealed class ArenaBotTests
 
         public ClientSession Session(string name) => Server.Context.World.FindPlayer(name)!;
 
-        public ValueTask DisposeAsync() => Server.DisposeAsync();
+        public async ValueTask DisposeAsync()
+        {
+            Clock.Dispose();
+            await Server.DisposeAsync();
+        }
     }
 
     private static async Task<Run> StartAsync(Action<PopulationSettings>? configure = null)
@@ -82,7 +90,7 @@ public sealed class ArenaBotTests
         Assert.NotNull(population.Host);
         lock (server.Context.World.Sync)
             foreach (PopulationBot other in population.Bots) { other.Online = false; other.SessionEnd = 0; other.NextPresenceCheck = population.Now + 86400; }
-        return new Run(server, work, population, ArenaDirectory.Of(server.Context));
+        return new Run(server, work, population, ArenaDirectory.Of(server.Context), GameClock.Faster(Speed));
     }
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout, params GameClient[] pump)

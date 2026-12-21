@@ -41,6 +41,15 @@ public sealed class BotStoryChainTests
         lock (_fixture.Server!.Context.World.Sync) return _fixture.Server.Context.World.FindPlayer(name);
     }
 
+    /// <summary>Game seconds per real second while the bot plays (server, headless client and bot share the clock).</summary>
+    private const double Speed = 20;
+
+    /// <summary>Game time the bot has for a story (the longest has taken about 55 game minutes).</summary>
+    private static readonly TimeSpan GameBudget = TimeSpan.FromMinutes(240);
+
+    /// <summary>Real time a story may take before it is stopped and failed.</summary>
+    private static readonly TimeSpan HardLimit = TimeSpan.FromMinutes(14);
+
     [ClientInstallTheory]
     [Trait("Category", "Slow")]
     [InlineData(516, 5160400, "Jarola")]
@@ -59,19 +68,21 @@ public sealed class BotStoryChainTests
             ListPort = server.ListPort, AccountPrefix = prefix, Seed = story, ClientPath = TestEnvironment.ClientPath, Atlas = LazyAtlas.Value,
         }, _ => PersonaBrain.Create(persona));
         runner.Log += Say;
-        using var stop = new CancellationTokenSource(TimeSpan.FromMinutes(45));
+        // real time: nothing can hold a shard longer than this
+        using var stop = new CancellationTokenSource(HardLimit + TimeSpan.FromMinutes(1));
         Task running = runner.RunAsync(1, stop.Token);
-        using IDisposable faster = GameClock.Faster(6);
+        using IDisposable faster = GameClock.Faster(Speed);
         QuestBook book = QuestBook.For(server.Context.Settings);
         var chain = new List<int> { story };
         while (book.Find(chain[^1])!.Next is int next && next != 0) chain.Add(next);
         Assert.Equal(last, chain[^1]);
         bool started = false;
         var done = new HashSet<int>();
-        DateTime deadline = DateTime.UtcNow + TimeSpan.FromMinutes(40), nextState = DateTime.UtcNow;
-        while (DateTime.UtcNow < deadline && !done.Contains(last) && !running.IsCompleted)
+        // the game-time budget (what 40 real minutes were at speed 6), and a real-time limit over it
+        DateTime deadline = GameClock.UtcNow + GameBudget, hardDeadline = DateTime.UtcNow + HardLimit, nextState = GameClock.UtcNow;
+        while (GameClock.UtcNow < deadline && DateTime.UtcNow < hardDeadline && !done.Contains(last) && !running.IsCompleted)
         {
-            await Task.Delay(1000);
+            await Task.Delay(100);
             ClientSession? s = Session(persona.CharacterName);
             if (s == null) continue;
             lock (server.Context.World.Sync)
@@ -87,9 +98,9 @@ public sealed class BotStoryChainTests
                 }
                 foreach (int id in s.Character.CompletedQuests.Select(q => q.Id).Where(chain.Contains).Where(done.Add).ToList())
                     Say($"== {id} done: scene {s.Scene}, silver {s.Money}");
-                if (DateTime.UtcNow >= nextState)
+                if (GameClock.UtcNow >= nextState)
                 {
-                    nextState = DateTime.UtcNow.AddSeconds(30);
+                    nextState = GameClock.UtcNow.AddMinutes(3);
                     Say($"state: scene {s.Scene}{(s.AtSea ? " at sea" : "")}, open {string.Join(",", s.Character.Quests.Select(q => q.Id))}, silver {s.Money}");
                 }
             }
