@@ -102,7 +102,8 @@ public sealed class PvpRules
     /// World.Patrol). One loop per PatrolArea m² of the town's reachable walk grid, at least PatrolsMin, at most PatrolsMax;
     /// every PatrolPairEvery-th loop is walked by two, the second PatrolPairGap m behind. A stop is an open square when it has
     /// PatrolSquareRoom m to the nearest wall; a loop has at most PatrolStopsMax stops and is PatrolLengthMin..PatrolLengthMax m
-    /// long. Pace PatrolSpeed (a stroll, below the monsters' 1.4 m/s walk), legs of up to PatrolLegSeconds, a pause of
+    /// long. Pace PatrolSpeed (a calm stroll like the townsfolk's 1.0-1.45 m/s walkers of the Unity client's TownLife, below
+    /// the monsters' 1.4 m/s walk; owner rc10: the patrols looked to march at about 2 m/s), legs of up to PatrolLegSeconds, a pause of
     /// PatrolPauseMin..MaxSeconds at each stop with a look to either side. All [estimate]; BBO shows only standing guards with
     /// short beats.
     /// </summary>
@@ -116,7 +117,7 @@ public sealed class PvpRules
     public int PatrolStopsMax { get; set; } = 5;
     public float PatrolLengthMin { get; set; } = 40f;
     public float PatrolLengthMax { get; set; } = 420f;
-    public float PatrolSpeed { get; set; } = 1.25f;
+    public float PatrolSpeed { get; set; } = 1.2f;
     public int PatrolLegSeconds { get; set; } = 3;
     public int PatrolPauseMinSeconds { get; set; } = 3;
     public int PatrolPauseMaxSeconds { get; set; } = 7;

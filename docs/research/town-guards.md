@@ -89,10 +89,13 @@ file: the loops are laid out from the walk grid at load (about 0.2-0.3 s for all
 * **Legs**: A* over the walk grid, dearer within 3 m of a wall (the patrol keeps to the middle of the street), round NPCs and
   standing guards (1.5 m) and the exit triggers; smoothed into straight legs that stay on open ground and no nearer a wall than
   the cells they replace.
-* **Walking**: 1.25 m/s (a stroll, below the monsters' 1.4 m/s walk), legs of up to 3 s that last whole seconds so the next leg
-  follows on the next monster tick without a stop; at each stop a pause of 3-7 s with a look to one side and then the other.
+* **Walking**: 1.2 m/s, a calm stroll like the townsfolk (TownLife walkers 1.0-1.45 m/s; below the monsters' 1.4 m/s walk),
+  legs of up to 3 s that last whole seconds so the next leg follows on the next monster tick without a stop; rounding a leg to
+  whole seconds makes it at most 8 % faster (rc10 fix: it was up to a quarter, and with the pair's catch-up up to ~2 m/s). The
+  Unity client plays the walk clip at the guard's real speed (EntityView, as TownLife does), so the stride matches the ground.
+  The chase is unchanged; at each stop a pause of 3-7 s with a look to one side and then the other.
 * **Pairs**: every second loop is walked by two, the second (a "Soldier") 1.6 m behind along the loop; he stands and looks with
-  the first and catches up at 1.3x pace after a fight.
+  the first and catches up at 1.15x pace after a fight.
 * **Each other**: a patrol waits while a guard of another loop stands on its next leg (the lower id goes first; after 2 or 6
   seconds either goes on, so two cannot block a narrow pier for good). Townsfolk (client TownLife) already step round guards,
   which the client counts as NPCs.

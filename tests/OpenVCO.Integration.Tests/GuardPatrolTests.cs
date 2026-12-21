@@ -136,6 +136,9 @@ public sealed class GuardPatrolTests
         client.Say("/go " + AthensCity);
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensCity && client.World.Self.MoveCount > 0, Wait));
         MonsterDefinition leader = Context.Data.Monsters[route.Guards[0]];
+        // the pace the client is sent for every walking patrol leg (owner rc10: patrols looked to walk at ~2 m/s)
+        var legSpeeds = new List<float>();
+        client.EntityMoved += e => { if (e.IsCityGuard && e.Speed > 0) lock (legSpeeds) legSpeeds.Add(e.Speed); };
         float walked = 0f, last = float.NaN;
         long moved = 0, stood = 0;
         for (int i = 0; i < 40; i++)
@@ -158,6 +161,14 @@ public sealed class GuardPatrolTests
         _output.WriteLine($"route {route.Id}: {walked:0.0} m in 20 s ({moved} moving, {stood} standing samples)");
         Assert.True(walked > 8f, $"the patrol walked only {walked:0.0} m in 20 s");
         Assert.True(walked < 20 * Context.Data.Rules.Pvp.PatrolSpeed * 1.3f + 5f, "the patrol walks too fast");
+        lock (legSpeeds)
+        {
+            Assert.NotEmpty(legSpeeds);
+            float fastest = legSpeeds.Max(), cap = Context.Data.Rules.Pvp.PatrolSpeed * VoyageCentury.Core.Sessions.World.PatrolCatchUpPace * VoyageCentury.Core.Sessions.World.PatrolPaceSlack + 0.02f;
+            _output.WriteLine($"patrol legs: {legSpeeds.Count}, mean {legSpeeds.Average():0.00} m/s, fastest {fastest:0.00} m/s");
+            Assert.True(fastest <= cap, $"a patrol leg went at {fastest:0.00} m/s (cap {cap:0.00}): a march, not the townsfolk's stroll");
+            Assert.True(legSpeeds.Average() <= 1.45f, "patrols walk faster on average than the townsfolk's quickest walkers");
+        }
         // the client sees the guard walk
         Assert.NotNull(client.World.Find(leader.Id));
     }

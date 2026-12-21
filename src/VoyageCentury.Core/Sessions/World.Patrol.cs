@@ -19,6 +19,12 @@ public sealed partial class World
     private static (float X, float Z) Home(MonsterDefinition definition, MonsterState state)
         => definition.Patrol is { } route && state.OnRoute ? route.Position(state.PatrolS) : (definition.X, definition.Z);
 
+    /// <summary>The second man of a pair who has fallen behind walks this much faster than the pace to close up.</summary>
+    public const float PatrolCatchUpPace = 1.15f;
+
+    /// <summary>A leg rounded to whole seconds is at most this much faster than its pace.</summary>
+    public const float PatrolPaceSlack = 1.08f;
+
     /// <summary>A patrol keeps this far from another patrol's guard on its next leg (m).</summary>
     public const float PatrolBodyGap = 1.2f;
 
@@ -52,7 +58,7 @@ public sealed partial class World
                 if (leader.Heading >= 0 && now >= leader.WalkingUntil) Turn(definition, state, copy, leader.Heading);
                 return;
             }
-            if (ahead > rules.PatrolPairGap + 1.5f) pace = 1.3f;
+            if (ahead > rules.PatrolPairGap + 1.5f) pace = PatrolCatchUpPace;
             want = Math.Min(ahead, reach * pace);
         }
         else
@@ -85,8 +91,10 @@ public sealed partial class World
         }
         state.PatrolWaits = 0;
         float distance = MathF.Sqrt((tx - state.X) * (tx - state.X) + (tz - state.Z) * (tz - state.Z));
-        // whole seconds (up to a quarter faster than the pace) so the next leg follows on the next tick
-        int seconds = Math.Max(1, (int)MathF.Ceiling(distance / (speed * pace) - 0.25f));
+        // whole seconds so the next leg follows on the next tick, never more than PatrolPaceSlack faster than the pace (owner
+        // rc10: "up to a quarter faster" let short legs and the second man of a pair stride at up to 2 m/s, a march next to
+        // the townsfolk's 1.0-1.45 m/s stroll)
+        int seconds = Math.Max(1, (int)MathF.Ceiling(distance / (speed * pace * PatrolPaceSlack)));
         float legSpeed = Math.Max(0.1f, distance / seconds);
         int heading = HeadingTo(state.X, state.Z, tx, tz) ?? Math.Max(0, state.Heading);
         byte[] move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, tx, tz, legSpeed, ProtocolConstants.WalkAction, heading);
