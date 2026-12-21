@@ -210,7 +210,7 @@ public sealed partial class ClientSession
         if (string.IsNullOrWhiteSpace(category)) category = "Other tasks";
         int kind = group > 0 ? GuideKind(group) : category.Contains("Daily", StringComparison.OrdinalIgnoreCase) || q.CooldownHours == 24
             ? GuideDaily : category is "Story" or "Main Quests" ? GuideMain : GuideBranch;
-        string description = QuestOffer(q);
+        string description = QuestJournal(q);
         if (description == $"Task {q.Id}" || description == "Will you help me?") description = "";
         // the profession is optional: the 0.70 text says "first", the journal says it need not be done
         if (q.Id == ProfessionQuestId && Character.WorkRoute == 0)

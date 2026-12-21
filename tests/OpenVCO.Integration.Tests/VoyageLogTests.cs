@@ -108,7 +108,7 @@ public sealed class VoyageLogTests(ServerFixture fixture)
         Assert.Equal(0, TaskRow(741).GetProperty("Tab").GetInt32());
         Assert.Contains(TaskRow(741).GetProperty("Contacts").EnumerateArray(), n => n.GetProperty("Name").GetString() == "Skill Tutor");
         Assert.Equal(2, TaskRow(618).GetProperty("Tab").GetInt32());
-        Assert.Contains(TaskRow(515).GetProperty("Contacts").EnumerateArray(), n => n.GetProperty("Scene").GetInt32() == 1030001 && n.GetProperty("Id").GetInt32() == 29122);
+        Assert.Contains(TaskRow(515).GetProperty("Contacts").EnumerateArray(), n => n.GetProperty("Scene").GetInt32() == 1030001 && n.GetProperty("Name").GetString() == "Bera");
         Assert.Empty(TaskRow(515).GetProperty("Hunts").EnumerateArray());
         var herd = Assert.Single(TaskRow(615).GetProperty("Hunts").EnumerateArray());
         Assert.Equal("Bellwether", herd.GetProperty("Name").GetString());
@@ -195,8 +195,11 @@ public sealed class VoyageLogTests(ServerFixture fixture)
             Assert.Equal(31, s.Owned("DJ007069"));
             Assert.Equal(5, s.Character.ExplorationClaims.Count);
             Assert.DoesNotContain(s.Character.ExplorationClaims, key => !key.StartsWith("0:"));
+            // 515 hands Toulson's letter over on acceptance (a Deliver step since the journal rebuild): it cannot be dropped
             s.VoyageLog(["VoyageLog", "abandon", "515"]);
-            Assert.False(s.QuestActive(515));
+            Assert.True(s.QuestActive(515));
+            s.VoyageLog(["VoyageLog", "abandon", "618"]);
+            Assert.False(s.QuestActive(618));
         });
     }
 

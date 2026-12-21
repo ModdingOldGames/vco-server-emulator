@@ -52,6 +52,12 @@ public sealed class QuestOut
     public string Done { get; set; } = "";
     public string? OfferKey { get; set; }
     public string? DoneKey { get; set; }
+    /// <summary>0.70 quest-log line of a story step ("task:5160150") and its cleaned text (QuestDefinition.JournalKey).</summary>
+    public string? JournalKey { get; set; }
+    public string? Journal { get; set; }
+    /// <summary>The story's ending summary on its last step ("task:5169000").</summary>
+    public string? EndingKey { get; set; }
+    public string? Ending { get; set; }
     public List<QuestItemOut>? Requires { get; set; }
     public string? Event { get; set; }
     public bool? Repeatable { get; set; }

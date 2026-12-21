@@ -151,13 +151,16 @@ namespace OpenVCO.Bots.Behaviours
             AtlasNpc? giver = Npc(c, accepted ? q.ReturnTo : q.Giver);
             // a step can take the bot to sea and other ports (a sea hunt, goods from another market): the way back may sail
             if (giver == null || c.Atlas.Route(c.See.SceneId, giver.Scene) == null) return false;
+            // a story purchase takes its silver at the hand-in: only with the purse for it
+            if (q.Fee > 0 && c.See.Money < q.Fee) return false;
             switch (q.Kind)
             {
                 case "Talk":
                 case "Deliver":
-                    return Npc(c, q.Target) is { } target && c.Atlas.Route(giver.Scene, target.Scene, allowSea: false) != null;
+                    // a story's people live in several ports (0.70 528: Alexandria, Seville, Athens, Algiers): its errands sail
+                    return Npc(c, q.Target) is { } target && c.Atlas.Route(giver.Scene, target.Scene, allowSea: q.Story) != null;
                 case "Visit":
-                    return q.Scene != 0 && c.Atlas.Route(giver.Scene, q.Scene, allowSea: false) != null;
+                    return q.Scene != 0 && c.Atlas.Route(giver.Scene, q.Scene, allowSea: q.Story) != null;
                 case "Kill":
                 {
                     // every land prey within the bot's strength; at sea one class it can take (the stronger ones as it learns)
@@ -380,10 +383,11 @@ namespace OpenVCO.Bots.Behaviours
                         return BehaviourResult.Running;
                     }
                     HashSet<int> accepted = Accepted(c);
-                    // the steps of a storyline first (the mentor's chain leads on), then the oldest task
+                    // the steps of a storyline first (the mentor's chain leads on), then the oldest task; a 0.70 story (it sails
+                    // from port to port) only when nothing nearer waits
                     _quest = accepted.Select(id => c.Atlas.Quests.TryGetValue(id, out AtlasQuest? q) ? q : null)
                         .Where(q => q != null).Select(q => q!)
-                        .OrderBy(q => q.Prerequisites.Count > 0 ? 0 : 1).ThenBy(q => q.Id)
+                        .OrderBy(q => q.Story ? 1 : 0).ThenBy(q => q.Prerequisites.Count > 0 ? 0 : 1).ThenBy(q => q.Id)
                         .FirstOrDefault(q => Doable(c, q, accepted: true));
                     _startedAt = c.Time;
                     if (_quest != null)
@@ -501,7 +505,7 @@ namespace OpenVCO.Bots.Behaviours
         }
 
         /// <summary>Steps that sail (sea targets, goods from another port, trip-by-trip deliveries) or wait on harvests.</summary>
-        private bool LongStep(AtlasQuest q) => q.Kind is "Kill" or "Bring" or "Skill";
+        private bool LongStep(AtlasQuest q) => q.Kind is "Kill" or "Bring" or "Skill" || q.Story;
 
         private BehaviourResult Restart(BotContext c)
         {

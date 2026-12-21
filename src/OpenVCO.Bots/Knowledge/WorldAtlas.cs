@@ -182,6 +182,10 @@ namespace OpenVCO.Bots.Knowledge
         public int Sailors { get; set; }
         /// <summary>The quest's skill (a Skill step's skill or stunt key, e.g. SKILL_HAND, US_HOOK).</summary>
         public string Skill { get; set; } = "";
+        /// <summary>Silver the step takes when it is handed in (a story purchase: 0.70 5280600 "sold ... for 10000 silver coins").</summary>
+        public int Fee { get; set; }
+        /// <summary>A story step (Category "Story"): its people live in several ports, so its errands may sail.</summary>
+        public bool Story => Category == "Story";
 
         /// <summary>Where the quest is handed in: the giver for Kill/Visit/Earn/Skill/Rank, else the target (the server's ReturnTo).</summary>
         public int ReturnTo => Kind is "Kill" or "Visit" or "Earn" or "Skill" or "Rank" or "Level" or "Learn" or "Deposit" ? Giver : Target != 0 ? Target : Giver;
@@ -423,6 +427,7 @@ namespace OpenVCO.Bots.Knowledge
                 foreach (object? p in MiniJson.AsList(q.Get("PrerequisiteAny"))) if (p is double d) quest.PrerequisiteAny.Add((int)d);
                 quest.Sailors = q.Int("Sailors");
                 quest.Skill = q.Str("Skill");
+                quest.Fee = q.Int("Fee");
                 foreach (object? r in MiniJson.AsList(q.Get("Requires")))
                 {
                     if (!(r is Dictionary<string, object?> need) || need.Str("Name").Length == 0) continue;

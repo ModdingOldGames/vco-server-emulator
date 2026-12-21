@@ -130,6 +130,15 @@ public sealed class QuestDefinition
     /// "NpcTxt00000015" (NpcMenuStr.ini), "task:1104" (task.ini), "tutorial:3" (newplayertask.ini). Several keys joined by '|' form one text.</summary>
     public string OfferKey { get; set; } = "";
     public string DoneKey { get; set; } = "";
+    /// <summary>
+    /// The 0.70 quest-log line of the step (task.ini "task:5160150"), shown in the Voyage Log instead of the NPC's offer;
+    /// <see cref="Journal"/> is the same text, cleaned, for installs without the client files. Empty: the log shows the offer.
+    /// </summary>
+    public string JournalKey { get; set; } = "";
+    public string Journal { get; set; } = "";
+    /// <summary>The story's ending summary (task.ini "task:5169000"), a system message after the last step's Done line.</summary>
+    public string EndingKey { get; set; } = "";
+    public string Ending { get; set; } = "";
     /// <summary>Where the facts come from, with a confidence mark (see docs/content-sources.md).</summary>
     public string Source { get; set; } = "";
 

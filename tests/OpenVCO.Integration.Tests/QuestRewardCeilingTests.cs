@@ -139,7 +139,8 @@ public sealed class QuestRewardCeilingTests
     {
         QuestBook book = QuestBook.For(_fixture.Server!.Settings);
         var early = new List<string>();
-        foreach (QuestDefinition q in book.Quests.Where(q => q.Source.Contains("talk-only objective [deviation]", StringComparison.Ordinal) && Sourced.IsMatch(q.Source)))
+        foreach (QuestDefinition q in book.Quests.Where(q => (q.Source.Contains("talk-only objective [deviation]", StringComparison.Ordinal) || q.Source.Contains("story journal step", StringComparison.Ordinal))
+                                                            && Sourced.IsMatch(q.Source)))
         {
             int gate = Gate(book, q);
             long oneLevel = 50L * (gate - 1) * (gate - 1) * (gate - 1);

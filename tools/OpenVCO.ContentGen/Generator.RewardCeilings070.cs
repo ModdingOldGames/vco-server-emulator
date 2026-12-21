@@ -219,12 +219,13 @@ public sealed partial class Generator
             var seen = new HashSet<int>();
             for (QuestOut? at = first; at != null && seen.Add(at.Id); at = at.Next is int n && byId.TryGetValue(n, out QuestOut? next) ? next : null)
             {
-                if (at.Source.Contains("talk-only objective [deviation]", StringComparison.Ordinal) && SourcedReward.IsMatch(at.Source))
+                if ((at.Source.Contains("talk-only objective [deviation]", StringComparison.Ordinal) || at.Source.Contains(StoryJournalMark, StringComparison.Ordinal))
+                    && SourcedReward.IsMatch(at.Source))
                 {
                     long exp = at.Experience + (at.SkillRewards?.Values.Sum(v => (long)v) ?? 0);
                     int own = Math.Max(VocationLevelFor(exp), VocationLevelFor(at.Gold));
                     if (own > 1 && own > Math.Max(carried, at.MinLevel ?? 0))
-                        Raise(at, own, "its sourced pay fits one vocation level there (the 2007 objective is a talk here)");
+                        Raise(at, own, "its sourced pay fits one vocation level there (a story step whose 2007 objective was a talk)");
                 }
                 if (carried > (at.MinLevel ?? 0)) Raise(at, carried, "an earlier step of its chain");
                 carried = Math.Max(carried, at.MinLevel ?? 0);

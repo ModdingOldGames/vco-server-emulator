@@ -107,7 +107,7 @@ public sealed class Journal070Tests
     }
 
     [Client070InstallFact]
-    public async Task Caroline_offers_Voyage_experience_and_keeps_Adis_in_the_story()
+    public async Task Caroline_sends_the_player_to_Adis_at_the_port_for_Voyage_experience()
     {
         var (client, session) = await JoinAsync("itcaroline");
         using var joined = client;
@@ -123,8 +123,12 @@ public sealed class Journal070Tests
         }
         Assert.True(await client.PumpUntilAsync(() => page != null, Wait));
         string story = page!.Entries[0].Text;
-        Assert.Contains("friend Adis for information.", story);
-        Assert.Contains("200 silver and 500 Voyage EXP.", story);
+        // the written offer names the next person and his real place (0.70 map2 pin: Adis at the Athens Port)
+        Assert.Contains("Adis works at the Athens Port", story);
+        Assert.Contains($"{quest.Gold} silver and {quest.Experience} Voyage EXP.", story);
+        // the quest log keeps the 0.70 journal line word for word
+        Assert.Equal("task:5160200", quest.JournalKey);
+        Assert.Contains("decided to turn to his friend Adis for information.", quest.Journal);
         Assert.DoesNotContain("SKILL_", story);
         Assert.DoesNotContain(@"\1c", story);
         Assert.Contains(page.Entries, e => e.Text == "Accept" && e.Number == ClientSession.FirstAcceptOption + Book.IndexOf(quest));

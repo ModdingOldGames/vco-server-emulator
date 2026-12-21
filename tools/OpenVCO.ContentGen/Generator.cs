@@ -119,6 +119,7 @@ public sealed partial class Generator
             PlaceStandInGuests070();
             ApplyNpcPortraitModels070();
             CapGuessedQuestRewards070();
+            RebuildStoryChains070();
             GateShortenedSourcedQuests070();
             FitNoviceWeaponsToBlacksmith070();
         }

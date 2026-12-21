@@ -147,7 +147,7 @@ public sealed class QuestMarkerTests
     {
         (GameClient client, ClientSession s) = await JoinAsync("qmchain");
         using GameClient _ = client;
-        QuestDefinition first = Book.Find(516)!, second = Book.Find(5160200)!;
+        QuestDefinition first = Book.Find(516)!, second = Book.Find(5160150)!;
         Assert.Equal(second.Id, first.Next);
         Assert.Empty(second.Prerequisites);
         Assert.DoesNotContain(Marks(client), m => m.Quest == second.Id);
@@ -223,7 +223,7 @@ public sealed class QuestMarkerTests
         // 1000 "Novice Task: Athens" names its own alternatives (24101 or 44): those stand, the chain adds nothing
         Assert.False(Book.Predecessors.Contains(1000));
         Assert.Equal([1000], Book.Predecessors[1001]);
-        Assert.Equal([516], Book.Predecessors[5160200]);
+        Assert.Equal([516], Book.Predecessors[5160150]);
         Assert.False(Book.StepReached(Book.Find(1001)!, _ => false));
         Assert.True(Book.StepReached(Book.Find(1001)!, id => id == 1000));
         Assert.True(Book.StepReached(Book.Find(1000)!, id => id == 44));

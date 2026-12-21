@@ -25,6 +25,8 @@ public static class JournalMarkup
             text = Colour.Replace(text, " ").Replace("\\n", " ").Replace("\\L", "").Replace("\\E", "").Replace("\\#", "");
             text = Regex.Replace(text, @"\\(?=[A-Z][a-z])", " ");
         }
+        // a colour code that lost its backslash in the English file (task.ini 4090100, 5280400 "antiquaries 1c1# there")
+        text = Regex.Replace(text, @"(?<![\w\\])1c\d+#", " ");
         text = Regex.Replace(text.Replace('\u0003', ' '), @"\s+([,.;?!:])", "$1");
         return Regex.Replace(text, @"\s+", " ").Trim();
     }

@@ -1,0 +1,3116 @@
+[
+ {
+  "Story": 503,
+  "Giver": {
+   "Npc": "Suhrabu",
+   "Scene": 1030001
+  },
+  "Steps": [
+   {
+    "Key": 5030100,
+    "Kind": "Talk",
+    "Npc": "Arrigo",
+    "Scene": 1033001,
+    "Gives": "IDName00004476",
+    "Offer": "My brothers of the Free Warriors lie wounded and our salves are spent. Sail to Tripoli and ask the surgeon Arrigo for medicine.",
+    "Done": "Suhrabu's men again? Here, this Special Healing Herbal Medicine will close their wounds.",
+    "Note": "Arrigo hands over the medicine on completion (0.70 guide: 'Special Healing Herbal Medicine' from Aleger/Arrigo)"
+   },
+   {
+    "Key": 5030200,
+    "Kind": "Bring",
+    "Npc": "Suhrabu",
+    "Scene": 1030001,
+    "Item": "IDName00004476",
+    "Count": 1,
+    "Offer": "Make haste back to Suhrabu in Beirut. Every hour costs his friends blood.",
+    "Done": "You have it! My brothers will live to fight again. The Free Warriors owe you a debt."
+   }
+  ],
+  "Ending": 5039000,
+  "Notes": [
+   "Item given by Arrigo on 5030100 and brought to Suhrabu (Bring rather than Deliver because the Gives sits on the previous step)."
+  ]
+ },
+ {
+  "Story": 504,
+  "Giver": {
+   "Npc": "Hayley",
+   "Scene": 1018001
+  },
+  "Steps": [
+   {
+    "Key": 5040100,
+    "Kind": "Talk",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Gives": "IDName00004480",
+    "Offer": "Take me out to fight the pirates! You doubt me? Ask your friend Festa here in Genoa about me, then.",
+    "Done": "That girl? I know little of her, and I have troubles of my own. Take this letter to Robert; he knows everyone's business.",
+    "Note": "Festa's letter of introduction (5040250) handed over here so both Robert lines can be played in order"
+   },
+   {
+    "Key": 5040200,
+    "Kind": "Talk",
+    "Npc": "Robert",
+    "Scene": 1018001,
+    "Offer": "Robert, in Genoa City, hears every rumour in this port, though he sells nothing for free. Go and sound him out.",
+    "Done": "News of the strange girl? It may be had. But I do not open my mouth for strangers."
+   },
+   {
+    "Key": 5040250,
+    "Kind": "Bring",
+    "Npc": "Robert",
+    "Scene": 1018001,
+    "Item": "IDName00004480",
+    "Count": 1,
+    "Offer": "Show me something from a man I trust and we may talk. Festa's hand will do.",
+    "Done": "Festa vouches for you. Very well, I will tell you what I know of the girl.",
+    "Note": "Festa's Letter to Robert, given by Festa on 5040100"
+   },
+   {
+    "Key": 5040300,
+    "Kind": "Talk",
+    "Npc": "Hayley",
+    "Scene": 1018001,
+    "Offer": "The girl calls herself Hayley, and her tale is full of twists. Go and speak with her yourself, here in Genoa.",
+    "Done": "So you have been asking about me. Then you are curious, which is a start."
+   },
+   {
+    "Key": 5040400,
+    "Kind": "Kill",
+    "Target": "Jackal",
+    "Count": 10,
+    "Npc": "Hayley",
+    "Scene": 1018001,
+    "Gives": "IDName00004486",
+    "Offer": "I sail with no coward. Kill ten jackals in the Genoa Suburb and come back to me.",
+    "Done": "Ten jackals, and not a scratch. Take my crescent necklace as a pledge, and help me find the Logbook of Columbus.",
+    "Note": "Jackal spawns in Genoa Suburb 1018999; Hayley's Crescent Necklace given per ending 5049000"
+   },
+   {
+    "Key": 5040550,
+    "Kind": "Talk",
+    "Npc": "Mandin",
+    "Scene": 1033001,
+    "Offer": "Bishop Tyrano of Genoa says word of the logbook may be had in Tripoli. Go there and see the archon Mandin.",
+    "Done": "The logbook? Forgive me, my mind is on other things. Tripoli's treasury is empty and the merchants grow restless."
+   },
+   {
+    "Key": 5040600,
+    "Kind": "Deliver",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Item": "IDName00004481",
+    "Count": 1,
+    "Offer": "Festa of Genoa could save this city's purse. Carry my letter to him and plead our case.",
+    "Done": "Mandin asks for help? He shall have it, and gladly."
+   },
+   {
+    "Key": 5040700,
+    "Kind": "Deliver",
+    "Npc": "Mandin",
+    "Scene": 1033001,
+    "Item": "IDName00004482",
+    "Count": 1,
+    "Offer": "Take my reply back to Mandin in Tripoli. Tell him Festa does not forget his friends.",
+    "Done": "Festa agrees! Tripoli is saved. You have earned a favour from me."
+   },
+   {
+    "Key": 5040750,
+    "Kind": "Talk",
+    "Npc": "Simbara",
+    "Scene": 1033001,
+    "Offer": "There is a pirate in Tripoli named Simbara who boasts he knows where the logbook lies. Find him.",
+    "Done": "Mandin sent you? Then I may tell you something, for a price in blood."
+   },
+   {
+    "Key": 5040800,
+    "Kind": "Kill",
+    "Target": "Golden Eye Armed Ship",
+    "Count": 2,
+    "Npc": "Simbara",
+    "Scene": 1033001,
+    "Offer": "The logbook is aboard the Golden Eye armed ships in the Gulf of Aden. Sink two of them and come back to me.",
+    "Done": "Two Golden Eyes on the sea floor! Go ask Mandin; their spoils would be brought to him.",
+    "Note": "sea class Golden Eye Armed Ship (the Gulf of Aden ones; the server names sea NPCs by class); Kill returns to Simbara, Mandin follows in 5040850"
+   },
+   {
+    "Key": 5040850,
+    "Kind": "Talk",
+    "Npc": "Mandin",
+    "Scene": 1033001,
+    "Gives": "IDName00004485",
+    "Offer": "If the logbook was among their cargo, Archon Mandin in Tripoli will have it with the trophies.",
+    "Done": "Yes, a logbook was found among the spoils. Take it, with Tripoli's thanks.",
+    "Note": "gives the Fake Logbook of Columbus: Hayley reveals it as false in 5040950"
+   },
+   {
+    "Key": 5040900,
+    "Kind": "Bring",
+    "Npc": "Hayley",
+    "Scene": 1018001,
+    "Item": "IDName00004485",
+    "Count": 1,
+    "Offer": "Carry the logbook to Hayley in Genoa. She has waited long for it.",
+    "Done": "This hand is not my forefather's. It is false! Someone has lied to you."
+   },
+   {
+    "Key": 5040950,
+    "Kind": "Talk",
+    "Npc": "Simbara",
+    "Scene": 1033001,
+    "Offer": "Simbara sold you a lie. Go back to Tripoli and question him again, and harder.",
+    "Done": "Easy, easy! The truth, then: the real logbook lies locked in a chest no man can open."
+   },
+   {
+    "Key": 5041300,
+    "Kind": "Talk",
+    "Npc": "Hayley",
+    "Scene": 1018001,
+    "Offer": "The Crete Prophet at the bandit camp knows such locks. Show him the girl's necklace, then take his word to Hayley in Genoa.",
+    "Done": "The Tooth of India... my necklace was the key all along. But the chest itself was taken from me near Alexandria."
+   },
+   {
+    "Key": 5041450,
+    "Kind": "Talk",
+    "Npc": "Hussein",
+    "Scene": 1032001,
+    "Offer": "Pirates took the chest near Alexandria. Hasan in the Alexandria tavern sells news; then ask the archon Hussein.",
+    "Done": "Pirate affairs? How dare you question me! Get out of my sight."
+   },
+   {
+    "Key": 5041500,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "I answer only to the Sultan's men. Go whine to Admiral Ali in Istanbul if you dare.",
+    "Done": "Hussein dresses the navy as pirates and robs at sea? This shames the Empire."
+   },
+   {
+    "Key": 5041600,
+    "Kind": "Deliver",
+    "Npc": "Hussein",
+    "Scene": 1032001,
+    "Item": "IDName00004483",
+    "Count": 1,
+    "Gives": "IDName00004488",
+    "Offer": "Carry my letter to Hussein in Alexandria. He is to hand over every piece of his spoils.",
+    "Done": "The Admiral's seal... Take the chest, then. You will regret this."
+   },
+   {
+    "Key": 5041650,
+    "Kind": "Bring",
+    "Npc": "Hayley",
+    "Scene": 1018001,
+    "Item": "IDName00004488",
+    "Count": 1,
+    "Offer": "The Chest of Columbus is yours. Bring it home to Hayley in Genoa.",
+    "Done": "My forefather's chest! I will return to Spain and raise funds to sail his route again. Wait for my word."
+   }
+  ],
+  "Ending": 5049000,
+  "Notes": [
+   "Journal 'Harley' = pin 'Hayley' (Genoa City); journal 'Bishop Tyrano' = pin 'Tyrano Bishop'; journal 'Hassan'/'Hasan' = pin 'Hasan' (Alexander Tavern).",
+   "5040200 and 5040250 are alternatives (go to Robert alone / with Festa's letter); kept as Talk then Bring of the letter Festa gives on 5040100.",
+   "Bishop Tyrano's tip (no step key of its own) folded into the 5040550 offer; the Mallorca Cannibal chest and Crete Prophet visit (ending 5049002/5049003, keys 5041000-5041200 absent) folded into 5041300, which stays Talk (no article obtainable before Hayley).",
+   "Hasan's paid tip (5041450) has no step at Hasan, so no Fee could be placed; 5041450 stays Talk to Hussein.",
+   "Sea targets are ship classes (seacombat.json ranks); none of them are in monsters.json, which holds land monsters only.",
+   "Titles 5040001-5040005 are sub-chapter titles, not steps."
+  ]
+ },
+ {
+  "Story": 505,
+  "Giver": {
+   "Npc": "Galileo",
+   "Scene": 1022001
+  },
+  "Steps": [
+   {
+    "Key": 5050100,
+    "Kind": "Deliver",
+    "Npc": "Pascal",
+    "Scene": 1024001,
+    "Item": "IDName00004462",
+    "Count": 1,
+    "Offer": "Carry my new 30x telescope to my friend Pascal in Athens. With it he will see the heavens as I do.",
+    "Done": "Galileo's telescope! The moons of Jupiter, clear as day. Come back in two days; I shall have an answer for him."
+   },
+   {
+    "Key": 5050200,
+    "Kind": "Talk",
+    "Npc": "Pascal",
+    "Scene": 1024001,
+    "Offer": "Give me two days with this glass, then call on me again here in Athens.",
+    "Done": "I have watched every night. Galileo is right, and the Church will not forgive him for it.",
+    "Note": "wait step (2 days); no object named"
+   },
+   {
+    "Key": 5050300,
+    "Kind": "Deliver",
+    "Npc": "Galileo",
+    "Scene": 1022001,
+    "Item": "IDName00004463",
+    "Count": 1,
+    "Offer": "Take this letter to Galileo in Venice. It carries my praise, and a warning about the Vatican.",
+    "Done": "Pascal stands with me. But a warning? I fear he knows more than he writes."
+   },
+   {
+    "Key": 5050500,
+    "Kind": "Visit",
+    "VisitScene": 1018001,
+    "Npc": "Galileo",
+    "Scene": 1022001,
+    "Offer": "Bishop Tyrano in Genoa hears what Rome intends. Go to Genoa, learn what is said of me, and come back.",
+    "Done": "A trial in Rome... So it has come. Thank you for the warning, friend; I must think on what to do.",
+    "Note": "Tyrano's talk (no key of its own) becomes a Visit to Genoa City, returning to Galileo as the journal says"
+   }
+  ],
+  "Ending": 5059000,
+  "Notes": [
+   "Tyrano Bishop pinned in Genoa City; the Genoa trip is a Visit since the journal has no step ending at him.",
+   "Titles 5050001-5050003 are sub-chapter titles."
+  ]
+ },
+ {
+  "Story": 506,
+  "Giver": {
+   "Npc": "Massetto",
+   "Scene": 1022001
+  },
+  "Steps": [
+   {
+    "Key": 5060100,
+    "Kind": "Talk",
+    "Npc": "Abba Bakery",
+    "Scene": 1026002,
+    "Offer": "Venice has run dry of spice. Go to Abba Bakery at the Istanbul Port and buy five chests for me.",
+    "Done": "Spice for Massetto? I have it, but nothing leaves my hands for nothing."
+   },
+   {
+    "Key": 5060150,
+    "Kind": "Bring",
+    "Npc": "Abba Bakery",
+    "Scene": 1026002,
+    "Item": "IDName00003460",
+    "Count": 10,
+    "Offer": "Ship ten chests of champagne to Alexandria and trade them for ten chests of marble. Bring the marble to me. Mind the pirates.",
+    "Done": "Fine Alexandrian marble, all ten chests. The spice is yours, if you can get it out of port.",
+    "Note": "Marble sold by traders in Alexander City, Tripoli, Seville; the champagne leg is left to the player"
+   },
+   {
+    "Key": 5060250,
+    "Kind": "Bring",
+    "Npc": "Mill",
+    "Scene": 1026002,
+    "Item": "IDName00000355",
+    "Count": 1,
+    "Offer": "No spice sails without old captain Mill here at the Istanbul Port. He loves Western swords; bring him one.",
+    "Done": "A true Western sword! Your cargo may sail whenever you like.",
+    "Note": "journal says look in Athens; Western Sword is sold only by the Tripoli blacksmith in npcs.json"
+   },
+   {
+    "Key": 5060300,
+    "Kind": "Talk",
+    "Npc": "Abba Bakery",
+    "Scene": 1026002,
+    "Offer": "Tell Abba Bakery the port is open to you. I will see your ship through.",
+    "Done": "Mill agreed? Then load the spice and be off."
+   },
+   {
+    "Key": 5060400,
+    "Kind": "Deliver",
+    "Npc": "Massetto",
+    "Scene": 1022001,
+    "Item": "IDName00003439",
+    "Count": 5,
+    "Offer": "Here are your five chests of spice. Take them to Massetto in Venice before he dies of waiting.",
+    "Done": "At last! The spice is here. Venice will feast tonight."
+   }
+  ],
+  "Ending": 5069000,
+  "Notes": [
+   "'Alexandria' in 5060150 is the city (Alexander City), not the person pinned in Athens Suburb.",
+   "Abba Bakery pinned at Istanbul Port (generated NPCs place copies in Istanbul City and Venice City)."
+  ]
+ },
+ {
+  "Story": 507,
+  "Giver": {
+   "Npc": "Ursula",
+   "Scene": 1024001
+  },
+  "Steps": [
+   {
+    "Key": 5070100,
+    "Kind": "Talk",
+    "Npc": "Caroline",
+    "Scene": 1024001,
+    "Offer": "My son Montreuil sailed out and never came home. Please find him. Caroline in Athens may have seen him.",
+    "Done": "Montreuil? He sailed the same day as Adis, I am sure of it."
+   },
+   {
+    "Key": 5070150,
+    "Kind": "Talk",
+    "Npc": "Adis",
+    "Scene": 1024002,
+    "Offer": "Ask Adis. He is nearly always down at the Athens Port, seeing to the ships.",
+    "Done": "Montreuil... We were coming home with a full hold when the Crete pirates fell on us. Only I lived."
+   },
+   {
+    "Key": 5070200,
+    "Kind": "Talk",
+    "Npc": "Ursula",
+    "Scene": 1024001,
+    "Offer": "Someone must tell his mother, Ursula, in Athens City. I have not the heart.",
+    "Done": "My boy is dead? Oh, my Montreuil..."
+   },
+   {
+    "Key": 5070250,
+    "Kind": "Kill",
+    "Target": "Steel Tooth Armed Ship",
+    "Count": 2,
+    "Npc": "Ursula",
+    "Scene": 1024001,
+    "Offer": "Make those Crete pirates pay for my son. Sink two of their Steel Tooth armed ships.",
+    "Done": "They are gone? Then my son may rest.",
+    "Note": "journal: Crete Iron Hand or Steel Tooth ships; the server knows the Steel Tooth Armed Ship class"
+   },
+   {
+    "Key": 5070300,
+    "Kind": "Talk",
+    "Npc": "Ursula",
+    "Scene": 1024001,
+    "Offer": "Sit with me a moment before you go. I have little, but I would not let you leave empty-handed.",
+    "Done": "Take these coins. Montreuil would have wanted it so.",
+    "Note": "closing report to Ursula; the Kill already returned to her, so this stays Talk (reward)"
+   }
+  ],
+  "Ending": 5079000,
+  "Notes": [
+   "The old mother is Ursula (Athens City pin, named in the ending); Montreuil is dead and gets no step.",
+   "Caroline has no pin; generated NPC Caroline in Athens City 1024001 used (named in ending 5079000).",
+   "Crete Iron Hand Armed Ship is a sea ship class (seacombat.json), not in monsters.json."
+  ]
+ },
+ {
+  "Story": 508,
+  "Giver": {
+   "Npc": "Ursula",
+   "Scene": 1024001
+  },
+  "Steps": [
+   {
+    "Key": 5080100,
+    "Kind": "Talk",
+    "Npc": "Alk",
+    "Scene": 1024001,
+    "Offer": "The new Mayor of Athens, Alk, has heard what you did for me. He wants to see you at the city hall.",
+    "Done": "So you are the one who avenged Ursula's son. Athens needs such a captain."
+   },
+   {
+    "Key": 5080150,
+    "Kind": "Kill",
+    "Target": "Crete Jackal Armed Ship",
+    "Count": 1,
+    "Npc": "Alk",
+    "Scene": 1024001,
+    "Offer": "The Crete pirates scatter without a leader. Sink their Jackal armed ship off Crete Island and come back to me.",
+    "Done": "Their flagship is sunk? Then Athens can breathe again. You shall be well rewarded."
+   }
+  ],
+  "Ending": 5089000,
+  "Notes": [
+   "'The mayor' = Alk (Athens City pin, ending 5089000); first giver Ursula per the ending.",
+   "Crete Jackal Armed Ship is a sea ship class (seacombat.json), not in monsters.json."
+  ]
+ },
+ {
+  "Story": 509,
+  "Giver": {
+   "Npc": "Antonio",
+   "Scene": 1011001
+  },
+  "Steps": [
+   {
+    "Key": 5090100,
+    "Kind": "Talk",
+    "Npc": "Wiltnam",
+    "Scene": 1003001,
+    "Offer": "We strike back at Spain soon, but we lack cannon. Go to Hamburg and order streamlined cannons from Wiltnam of the Cannon Guild.",
+    "Done": "Portugal wants my cannon? We can deal. But I sell only to those who have proved themselves."
+   },
+   {
+    "Key": 5090200,
+    "Kind": "Kill",
+    "Target": "Gibraltar Golden Eye Raiding Ship",
+    "Count": 3,
+    "Npc": "Wiltnam",
+    "Scene": 1003001,
+    "Gives": "IDName00004516",
+    "Offer": "Sink three Golden Eye raiding ships off Gibraltar or the Cape of Good Hope. Then we will sign.",
+    "Done": "The best guns belong to the strongest. Here is our contract.",
+    "Note": "journal allows Gibraltar or Cape of Good Hope Golden Eye Raiding Ships; sea ship class"
+   },
+   {
+    "Key": 5090300,
+    "Kind": "Bring",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Item": "IDName00004516",
+    "Count": 1,
+    "Offer": "Take the signed contract back to Governor General Antonio in Lisbon.",
+    "Done": "The Hamburg cannon are ours! Spain will feel this. Your reward is well earned."
+   }
+  ],
+  "Ending": 5099000,
+  "Notes": [
+   "Hamburg Cannon Contract given by Wiltnam on 5090200 and brought to Antonio.",
+   "Golden Eye Raiding Ship is a sea ship class (seacombat.json), not in monsters.json."
+  ]
+ },
+ {
+  "Story": 510,
+  "Giver": {
+   "Npc": "Antonio",
+   "Scene": 1011001
+  },
+  "Steps": [
+   {
+    "Key": 5100100,
+    "Kind": "Talk",
+    "Npc": "White",
+    "Scene": 1007001,
+    "Offer": "Go to London and win the Queen to an alliance with Portugal against Spain. Ask White, who hears all the talk in London City.",
+    "Done": "You seek the Queen's ear? Then hear two things a passerby knows."
+   },
+   {
+    "Key": 5100200,
+    "Kind": "Talk",
+    "Npc": "Jone",
+    "Scene": 1007001,
+    "Offer": "The Queen trusts her Purchasing Minister Edward above all. Jone, her maid, lives nearby in London and knows his tastes.",
+    "Done": "Edward? He dotes on antiques. A wastrel in Seville is selling off his estate."
+   },
+   {
+    "Key": 5100300,
+    "Kind": "Talk",
+    "Npc": "Adatol",
+    "Scene": 1012004,
+    "Gives": "IDName00004465",
+    "Offer": "The wastrel Adatol drinks in the Seville Tavern and sells antiques cheap. Ask him for the statue.",
+    "Done": "The Status of August? Take it, it is yours for the price. I need the silver more than the stone.",
+    "Note": "purchase price not given in the journal, so no Fee"
+   },
+   {
+    "Key": 5100400,
+    "Kind": "Bring",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Item": "IDName00004465",
+    "Count": 1,
+    "Offer": "Carry the Status of August to Edward in London City.",
+    "Done": "A marvellous piece! You have my ear, and I shall speak to the Queen."
+   },
+   {
+    "Key": 5100500,
+    "Kind": "Talk",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Offer": "Return to Governor General Antonio in Lisbon and tell him I shall persuade Her Majesty.",
+    "Done": "Edward is with us? Good. Come back in two days and we shall see."
+   },
+   {
+    "Key": 5100600,
+    "Kind": "Talk",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Offer": "Give the English two days, then call on me again here in Lisbon.",
+    "Done": "Britain sent an envoy, but he seems cold to the alliance.",
+    "Note": "wait step (2 days)"
+   },
+   {
+    "Key": 5100700,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Offer": "Go back to London and see Edward. Find out why the Queen hesitates.",
+    "Done": "I have lost the Queen's favour over a cask of poor wine. Shakespeare's new book might win it back."
+   },
+   {
+    "Key": 5100800,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Offer": "Find me Shakespeare's new book and bring it here. The Queen adores his plays.",
+    "Done": "Romeo and Juliet! The Queen will be delighted. Come back tomorrow.",
+    "Note": "stays Talk: Romeo and Juliet (IDName00004515) is sold nowhere and no step ends at Shakespeare (generated NPC in London City)"
+   },
+   {
+    "Key": 5100900,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Offer": "Give me one day with Her Majesty, then call on me again.",
+    "Done": "The Queen has sent someone to Lisbon to sign the alliance.",
+    "Note": "wait step (1 day)"
+   },
+   {
+    "Key": 5101000,
+    "Kind": "Talk",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Offer": "Your work is done. Go home to Governor General Antonio in Lisbon with an easy heart.",
+    "Done": "The English have signed! Spain is weaker by a kingdom. Well done."
+   }
+  ],
+  "Ending": 5109000,
+  "Notes": [
+   "The London 'passerby' is White (London City pin, named in ending 5109000).",
+   "5100800 should be a Bring of Romeo and Juliet but the book has no source; a Shakespeare step or shop would fix it.",
+   "Titles 5100001/5100002 are sub-chapter titles."
+  ]
+ },
+ {
+  "Story": 511,
+  "Giver": {
+   "Npc": "Ali",
+   "Scene": 1026001
+  },
+  "Steps": [
+   {
+    "Key": 5110100,
+    "Kind": "Talk",
+    "Npc": "Rustam",
+    "Scene": 1030001,
+    "Offer": "The King's new taxes may stir trouble in Beirut, Alexandria, Tripoli and Athens. Begin in Beirut with the archon Rustam.",
+    "Done": "Fifty in the hundred more! The citizens will curse us, and me first."
+   },
+   {
+    "Key": 5110150,
+    "Kind": "Talk",
+    "Npc": "Hasan",
+    "Scene": 1032004,
+    "Offer": "In Alexandria, Hasan in the tavern hears everything. Ask him how the people bear it.",
+    "Done": "Hussein? He raised the tax and invented a dozen more of his own."
+   },
+   {
+    "Key": 5110250,
+    "Kind": "Talk",
+    "Npc": "Mandin",
+    "Scene": 1033001,
+    "Offer": "Go on to Tripoli and ask the archon Mandin.",
+    "Done": "Tripoli trades well; the new tax barely touches us."
+   },
+   {
+    "Key": 5110350,
+    "Kind": "Talk",
+    "Npc": "Aiolia",
+    "Scene": 1024001,
+    "Offer": "Last is Athens. King Aiolia will tell you plainly what his people think.",
+    "Done": "More Ottoman taxes! Athens is already bled white."
+   },
+   {
+    "Key": 5110450,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "You have seen enough. Go back to Admiral Ali in Istanbul and tell him the truth.",
+    "Done": "I will put the people's feelings before the Sultan. Wait three days for my word."
+   },
+   {
+    "Key": 5110550,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "Return to me here in Istanbul in three days.",
+    "Done": "The Sultan would not withdraw the order, but the tax is cut from fifty to ten.",
+    "Note": "wait step (3 days)"
+   },
+   {
+    "Key": 5110650,
+    "Kind": "Talk",
+    "Npc": "Hussein",
+    "Scene": 1032001,
+    "Offer": "Hussein of Alexandria still bleeds his people with taxes of his own making. Go to him and make it known he is watched.",
+    "Done": "Watched? By whom? I collect what is owed, nothing more.",
+    "Note": "duplicate of 5110150's finding (likely the 0.70 branch where Hussein is met directly); kept last as a visit to Hussein, leading into story 512"
+   }
+  ],
+  "Ending": 5119000,
+  "Notes": [
+   "Journal 'King Aeoliah' = pin 'Aiolia' (Athens City); 'Hassan' = pin 'Hasan'.",
+   "The dump's 'King' pin (Dakar Tavern) is the Ottoman Sultan in the text, not an NPC to visit.",
+   "5110650 is an alternative of 5110150; order kept per journal."
+  ]
+ },
+ {
+  "Story": 512,
+  "Giver": {
+   "Npc": "Ali",
+   "Scene": 1026001
+  },
+  "Steps": [
+   {
+    "Key": 5120100,
+    "Kind": "Talk",
+    "Npc": "Hussein",
+    "Scene": 1032001,
+    "Offer": "Alexandria sends us less tax each month. Go and see the archon Hussein, and look into it.",
+    "Done": "Admiral Ali sent you? Then you are welcome. A little silver for your trouble, friend."
+   },
+   {
+    "Key": 5120150,
+    "Kind": "Talk",
+    "Npc": "Ramesses",
+    "Scene": 1032004,
+    "Offer": "A man who bribes is hiding something. Ramesses in the Alexandria tavern knows the town.",
+    "Done": "Hussein is a vampire. Taxes on everything we own! Ask Maroondah at the port."
+   },
+   {
+    "Key": 5120250,
+    "Kind": "Talk",
+    "Npc": "Maroondah",
+    "Scene": 1032002,
+    "Offer": "Maroondah at the Alexandria Port has lost cargo of late. Ask her.",
+    "Done": "Pirates strike round Alexandria again and again, and the archon's fleet never stirs."
+   },
+   {
+    "Key": 5120350,
+    "Kind": "Talk",
+    "Npc": "Hasan",
+    "Scene": 1032004,
+    "Fee": 500,
+    "Offer": "Hasan, the drunkard in the tavern, knows more than he tells. Coin may loosen his tongue.",
+    "Done": "Five hundred silver, thank you. Strangers call on Hussein by night, and one is the pirate Abdullah.",
+    "Note": "500 silver paid to Hasan (ending 5129000)"
+   },
+   {
+    "Key": 5120450,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "Hussein and Abdullah are birds of a feather. Take this to Admiral Ali in Istanbul at once.",
+    "Done": "While the Empire fights for its life, he grows fat with pirates! The Sultan shall hear of this."
+   }
+  ],
+  "Ending": 5129000,
+  "Notes": [
+   "Journal 'Hassan' = pin 'Hasan' (Alexander Tavern).",
+   "Hussein's 500-silver bribe in 5120100 is not modelled (no silver reward field)."
+  ]
+ },
+ {
+  "Story": 513,
+  "Giver": {
+   "Npc": "Marshall",
+   "Scene": 1022001
+  },
+  "Steps": [
+   {
+    "Key": 5130050,
+    "Kind": "Talk",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Offer": "My father and the Nicolas would sooner see Venice burn than see me with Alesya. Will you not hear me out, friend?",
+    "Done": "You turned me away once, yet you came back. Hear me now, I beg you.",
+    "Note": "Refusal branch: the player first declines the letter, then speaks to Marshall again (5130100 is the accepting line)."
+   },
+   {
+    "Key": 5130100,
+    "Kind": "Deliver",
+    "Npc": "Gisippus",
+    "Scene": 1022001,
+    "Item": "IDName00004456",
+    "Count": 1,
+    "Offer": "Take my letter to Gisippus, Alesya's brother, at the far end of Venice City. He alone can put it into her hands.",
+    "Done": "A Bentivegna errand-boy? Take your letter and be gone from my sight."
+   },
+   {
+    "Key": 5130200,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "I will not deal with a Bentivegna hireling. Bring me the word of a man of standing, such as Matteuzzo here in Venice City.",
+    "Done": "So the young ones love across the feud? I am weary of this quarrel myself. I will vouch for you.",
+    "Note": "'Venerable person' is Judge Matteuzzo per 5130300."
+   },
+   {
+    "Key": 5130300,
+    "Kind": "Deliver",
+    "Npc": "Gisippus",
+    "Scene": 1022001,
+    "Item": "IDName00004457",
+    "Count": 1,
+    "Offer": "Here is my signed certificate. Show it to Gisippus in Venice and he will know you are no Bentivegna.",
+    "Done": "The Judge's own seal. Very well, I shall carry the letter to my sister."
+   },
+   {
+    "Key": 5130400,
+    "Kind": "Talk",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Offer": "I will see the letter reaches Alesya. Go tell Marshall his words are on their way.",
+    "Done": "She will read it? Then I have hope again. Bless you."
+   },
+   {
+    "Key": 5130500,
+    "Kind": "Talk",
+    "Npc": "Gisippus",
+    "Scene": 1022001,
+    "Offer": "I cannot rest until she answers. Call on Gisippus again in a day or so and ask if she has written.",
+    "Done": "Ah, you again, and welcome. My sister has written back, and gladly.",
+    "Note": "'One day later' wait not modelled; plain return visit."
+   },
+   {
+    "Key": 5130600,
+    "Kind": "Deliver",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Item": "IDName00004458",
+    "Count": 1,
+    "Offer": "Here is Alesya's reply. Take it to Marshall, and good luck to the both of you.",
+    "Done": "Her own hand! Our families hold a ball in a few days... I must be there."
+   },
+   {
+    "Key": 5130700,
+    "Kind": "Talk",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Offer": "I will go to the Nicola ball in disguise. Find me fine clothes and a candle chaplet so no one knows my face.",
+    "Done": "Luscious clothes and a Candle Chaplet both! Take this for your pains, and wish me luck.",
+    "Note": "Kept Talk: journal asks for Luscious clothes (IDName00004491) and Candle Chaplet (IDName00004492), but neither is sold, dropped or given by an earlier step (0.70 got them from side tasks: Lucia in Stockholm and a British abbey errand; no pins). Make it Bring IDName00004491 once a source exists."
+   },
+   {
+    "Key": 5130900,
+    "Kind": "Talk",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Offer": "The ball is in two days. Come back to me after, and I will tell you how it went.",
+    "Done": "It went ill, friend, very ill. Titus took a blade meant for me.",
+    "Note": "Two-day wait not modelled."
+   },
+   {
+    "Key": 5131000,
+    "Kind": "Talk",
+    "Npc": "Arrigo",
+    "Scene": 1033001,
+    "Offer": "Titus is bleeding his life away. Go to the physician Arrigo in Tripoli City, and hurry.",
+    "Done": "A sword wound, and deep? Then he needs something to stop the blood.",
+    "Note": "Doctor named in 5131100: Arrigo in Tripoli."
+   },
+   {
+    "Key": 5131100,
+    "Kind": "Deliver",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Item": "IDName00004461",
+    "Count": 1,
+    "Offer": "Take this Haemostatic Herb to Marshall in Venice, and make haste. It will staunch the bleeding.",
+    "Done": "The herb, at last! Titus may yet live."
+   },
+   {
+    "Key": 5131200,
+    "Kind": "Talk",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Offer": "Titus needs two days' rest. Come and see us when he is mended.",
+    "Done": "Titus lives, thanks to you. But Alesya is further from me than ever."
+   },
+   {
+    "Key": 5131300,
+    "Kind": "Talk",
+    "Npc": "Shakespeare",
+    "Scene": 1007001,
+    "Offer": "I see no way out for us. Perhaps Shakespeare in London City, who writes of lovers, could find one.",
+    "Done": "A sailor with tales from abroad! Sit, tell me all you have seen.",
+    "Note": "Shakespeare has no pin; generated NPC 29170 in London City."
+   },
+   {
+    "Key": 5131400,
+    "Kind": "Talk",
+    "Npc": "Shakespeare",
+    "Scene": 1007001,
+    "Gives": "IDName00004515",
+    "Offer": "Two lovers of warring houses, you say? Give me two days and I shall have an answer for you.",
+    "Done": "Here, I have made a play of it: Romeo and Juliet. Let the girl feign death, and the boy may carry her away.",
+    "Note": "Shakespeare hands over Romeo and Juliet (5131500)."
+   },
+   {
+    "Key": 5131500,
+    "Kind": "Bring",
+    "Npc": "Alberto",
+    "Scene": 1022002,
+    "Item": "IDName00004515",
+    "Count": 1,
+    "Offer": "Take my play to Venice and talk with Marshall's friend Alberto at the port. He will know how to bring it about.",
+    "Done": "A feigned death... it is mad, but it may work. We will keep it from Marshall until all is ready.",
+    "Note": "Alberto pins Venice Port and Basra Tavern; Venice Port chosen."
+   }
+  ],
+  "Ending": 5139000,
+  "Notes": [
+   "Alesya (5130050/0100) is Aliser/Alisa elsewhere; same girl.",
+   "5130050 (refused) and 5130100 (accepted) are alternative lines; kept both, refusal first.",
+   "5130700 stays Talk: Luscious clothes / Candle Chaplet have no source in our data.",
+   "Shakespeare and Titus have no pins; Shakespeare uses generated London City NPC. Timed waits (one/two days) are plain return visits."
+  ]
+ },
+ {
+  "Story": 514,
+  "Giver": {
+   "Npc": "Matteuzzo",
+   "Scene": 1022001
+  },
+  "Steps": [
+   {
+    "Key": 5140100,
+    "Kind": "Deliver",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Item": "IDName00004459",
+    "Count": 1,
+    "Offer": "This feud has gone on long enough. Carry my letter to Marshall of the Bentivegnas here in Venice; another goes to Gisippus after.",
+    "Done": "A letter from the Judge himself? I will read it, and think on it."
+   },
+   {
+    "Key": 5140151,
+    "Kind": "Deliver",
+    "Npc": "Gisippus",
+    "Scene": 1022001,
+    "Item": "IDName00004460",
+    "Count": 1,
+    "Offer": "My letter is in hand. Now take the Judge's other letter to Gisippus of the Nicolas.",
+    "Done": "Matteuzzo writes of peace? Well, I am willing to hear it."
+   },
+   {
+    "Key": 5140152,
+    "Kind": "Talk",
+    "Npc": "Marshall",
+    "Scene": 1022001,
+    "Offer": "Gisippus has his letter too. Tell Marshall the Nicolas are willing to talk.",
+    "Done": "Gisippus will talk? Then so shall I. Tell the Judge."
+   },
+   {
+    "Key": 5140200,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "Both letters are delivered. Go back to Judge Matteuzzo and tell him so.",
+    "Done": "Both houses have answered. At last, the quarrel may be mended."
+   }
+  ],
+  "Ending": 5149000,
+  "Notes": [
+   "5140151 (Marshall first) and 5140152 (Gisippus first) are alternative orders; linearised as Marshall -> Gisippus -> back to Marshall -> Matteuzzo.",
+   "Both letters really come from Matteuzzo at the start; the second (IDName00004460, to the Nicolas) is modelled as handed over when 5140151 is accepted."
+  ]
+ },
+ {
+  "Story": 515,
+  "Giver": {
+   "Npc": "Bera",
+   "Scene": 1030001
+  },
+  "Steps": [
+   {
+    "Key": 5150100,
+    "Kind": "Deliver",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Item": "IDName00004477",
+    "Count": 1,
+    "Offer": "He left only this ornament from his sword hilt. I hear Prince Toulson in Istanbul City lost such a thing; ask him.",
+    "Done": "My moon-star ornament! Where did you find it?",
+    "Note": "Hilt ornament = Moon-star Ornament; owner is Prince Toulson in Istanbul (5159000)."
+   },
+   {
+    "Key": 5150150,
+    "Kind": "Talk",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Offer": "This ornament is mine, lost in Beirut. Tell me of the girl who kept it.",
+    "Done": "She has thought of me all this while? Wait, I will write to her.",
+    "Note": "No object named; Toulson hears the story and writes his letter."
+   },
+   {
+    "Key": 5150200,
+    "Kind": "Deliver",
+    "Npc": "Bera",
+    "Scene": 1030001,
+    "Item": "IDName00004478",
+    "Count": 1,
+    "Offer": "Take my letter to Bera in Beirut City, and tell her I have not forgotten her.",
+    "Done": "A prince? He is a prince? Give me time to think how to answer."
+   },
+   {
+    "Key": 5150300,
+    "Kind": "Talk",
+    "Npc": "Bera",
+    "Scene": 1030001,
+    "Offer": "Let me consider what to write. Come back to me shortly.",
+    "Done": "I have written to him. Here it is."
+   },
+   {
+    "Key": 5150400,
+    "Kind": "Deliver",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Item": "IDName00004479",
+    "Count": 1,
+    "Offer": "Carry my letter to Prince Toulson in Istanbul. He promised you a reward.",
+    "Done": "Her answer! Here, you have earned this many times over."
+   },
+   {
+    "Key": 5150550,
+    "Kind": "Talk",
+    "Npc": "Drake",
+    "Scene": 1007001,
+    "OfferBy": "Ali",
+    "Offer": "The Sultan would wed Prince Toulson to a British princess. Sail to London as our envoy, and call on Admiral Drake first.",
+    "Done": "An alliance with the Sultan? I am for it. Give me two days to send word.",
+    "Note": "Chain 2 (Political marriage) is given by Ali in Istanbul City, not by Toulson."
+   },
+   {
+    "Key": 5150600,
+    "Kind": "Talk",
+    "Npc": "Drake",
+    "Scene": 1007001,
+    "Offer": "Wait two days in London and I shall have the Crown's answer.",
+    "Done": "London has sent Istanbul its reply. Go and tell Sir Ali.",
+    "Note": "Two-day wait not modelled."
+   },
+   {
+    "Key": 5150700,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "The reply has gone to Istanbul. Return to Sir Ali and confirm it with him.",
+    "Done": "London agrees. You have served the Sultan well."
+   },
+   {
+    "Key": 5150900,
+    "Kind": "Talk",
+    "Npc": "Imin",
+    "Scene": 1030001,
+    "OfferBy": "Rustam",
+    "Offer": "I am to take Bera, the beauty of Beirut, as my third wife. Her father Imin has already said yes.",
+    "Done": "Rustam is the Archon. What better match could a girl want? My mind is made up.",
+    "Note": "Line is Archon Rustam's news; Imin has no pin, generated NPC 29123 in Beirut City."
+   },
+   {
+    "Key": 5151000,
+    "Kind": "Talk",
+    "Npc": "Bera",
+    "Scene": 1030001,
+    "Offer": "I care nothing for her fancies. If you must, go and ask Bera herself.",
+    "Done": "My father sells me to the Archon. There is only one man I will have."
+   },
+   {
+    "Key": 5151100,
+    "Kind": "Talk",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Offer": "Go to Prince Toulson in Istanbul and tell him what is to become of me.",
+    "Done": "Bera to marry Rustam, and I to a princess I never met? Help me, I beg you.",
+    "Note": "Journal 'Prince Toulson'; pin name is Toulson."
+   },
+   {
+    "Key": 5151200,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Offer": "Find Edward in London. If he can turn the Queen against this alliance, I am free.",
+    "Done": "I never liked this match. I will advise Her Majesty to break it off."
+   },
+   {
+    "Key": 5151300,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "I shall speak to the Queen. Now see how Sir Ali in Istanbul takes the news.",
+    "Done": "The British ask too much, and the Prince loves another? I will put it gently to the Sultan."
+   },
+   {
+    "Key": 5151400,
+    "Kind": "Talk",
+    "Npc": "Rustam",
+    "Scene": 1030001,
+    "Offer": "Leave the Sultan to me. You must go back to Beirut and settle the Archon Rustam's wedding.",
+    "Done": "The Prince's own beloved? Then I will not stand in their way. The engagement is off."
+   },
+   {
+    "Key": 5151500,
+    "Kind": "Talk",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Offer": "I give up Bera. Go and tell Prince Toulson the good news.",
+    "Done": "She is free, and so am I! You shall have a title and a rich reward."
+   }
+  ],
+  "Ending": 5159000,
+  "Notes": [
+   "Pin name 'Toulson' (Istanbul City) used for journal 'Prince Toulson'; our generated 'Prince Toulson' in Beirut City is wrong.",
+   "Story has three chains (titles 0001-0003); chain starts at Ali (5150550) and Rustam (5150900) don't match the previous step's target, so the Offer carries an extra 'OfferBy' field naming the real speaker.",
+   "Imin has no pin (generated NPC in Beirut City). All Talk except the ornament and the two letters: no objects, purchases or kills in the journal."
+  ]
+ },
+ {
+  "Story": 516,
+  "Giver": {
+   "Npc": "Alexandria",
+   "Scene": 1024999
+  },
+  "Steps": [
+   {
+    "Key": 5160100,
+    "Kind": "Talk",
+    "Npc": "Caroline",
+    "Scene": 1024001,
+    "Offer": "Caroline has not been himself of late. You will find him at the Grand Theatre in Athens City.",
+    "Done": "You come about me? Then do me a kindness, friend, and ask nothing yet."
+   },
+   {
+    "Key": 5160150,
+    "Kind": "Bring",
+    "Npc": "Caroline",
+    "Scene": 1024001,
+    "Item": "IDName00000347",
+    "Count": 1,
+    "Offer": "Find me a cutlass, any cutlass. Do not ask me what it is for.",
+    "Done": "A good blade. Leave me now, I beg you.",
+    "Note": "Cutlass sold by blacksmiths (Istanbul, Beirut, Alexander and others)."
+   },
+   {
+    "Key": 5160200,
+    "Kind": "Talk",
+    "Npc": "Adis",
+    "Scene": 1024002,
+    "Offer": "He meant to put out his own eyes! His friend Adis works at the Athens Port; he may know why.",
+    "Done": "Caroline, with a blade to his eyes? Heaven help him."
+   },
+   {
+    "Key": 5160250,
+    "Kind": "Talk",
+    "Npc": "Albert",
+    "Scene": 1024001,
+    "Offer": "He must have read the script of Oedipus and lost himself in it. Albert in Athens City knows that play well.",
+    "Done": "Oedipus blinded himself when he learned the truth. Caroline thinks he is Oedipus, I fear.",
+    "Note": "Albert has no pin; generated NPC 29129 in Athens City."
+   },
+   {
+    "Key": 5160300,
+    "Kind": "Talk",
+    "Npc": "Adis",
+    "Scene": 1024002,
+    "Offer": "I know the tale, but not the cure. Go back to Adis at the port; he knows Caroline better than I.",
+    "Done": "Then it is a sickness of the mind. He needs a doctor."
+   },
+   {
+    "Key": 5160350,
+    "Kind": "Talk",
+    "Npc": "Arrigo",
+    "Scene": 1033001,
+    "Offer": "There is a doctor in Tripoli named Arrigo, the best I know of. Sail there and tell him about Caroline.",
+    "Done": "A fevered fancy, from a play? I have just the thing for it."
+   },
+   {
+    "Key": 5160400,
+    "Kind": "Deliver",
+    "Npc": "Caroline",
+    "Scene": 1024001,
+    "Item": "IDName00004493",
+    "Count": 1,
+    "Offer": "Take this Wild Medical Herb back to Caroline in Athens. It calms a fevered mind.",
+    "Done": "This herb... my head clears a little. Thank you."
+   }
+  ],
+  "Ending": 5169000,
+  "Notes": [
+   "Caroline (also 'Carolino' in 5160400) has no pin; generated NPC 29127 in Athens City. The ending text calls him Jarolim (pin Athens Suburb), so Caroline and Jarolim are probably the same man.",
+   "Albert has no pin (generated NPC in Athens City)."
+  ]
+ },
+ {
+  "Story": 517,
+  "Giver": {
+   "Npc": "Najibu",
+   "Scene": 1032999
+  },
+  "Steps": [
+   {
+    "Key": 5170100,
+    "Kind": "Talk",
+    "Npc": "Malouda",
+    "Scene": 1032001,
+    "Offer": "The Archon's press gangs are after me. Find me a ship out of Alexandria. Malouda in the city hears of every captain.",
+    "Done": "A ship out? Ramesses is bound for Bordeaux soon to buy wine. Ask him.",
+    "Note": "No line names Malouda's place; Alexander City used (our generated Malouda in Bordeaux City is a guess from the broken step)."
+   },
+   {
+    "Key": 5170200,
+    "Kind": "Talk",
+    "Npc": "Ramesses",
+    "Scene": 1032004,
+    "Fee": 500,
+    "Offer": "Ramesses sails for Bordeaux to buy wine. You will find him in the Alexander Tavern; his silver can be bought.",
+    "Done": "Five hundred silver, and Najibu and his kin sail with me. Done.",
+    "Note": "Journal 'Ramses'/'Ramesses'; pin Ramesses in Alexander Tavern. Fee 500 from 5170250."
+   },
+   {
+    "Key": 5170250,
+    "Kind": "Talk",
+    "Npc": "Najibu",
+    "Scene": 1032999,
+    "Offer": "Paid and agreed. Go tell Najibu to be ready; I sail with the tide.",
+    "Done": "A ship at last! The Archon's men will not take us now."
+   }
+  ],
+  "Ending": 5179000,
+  "Notes": [
+   "Najibu and Malouda have no pins and no generated NPC for Najibu; Najibu placed in Alexander Suburb (ending: met in the Alexandria Suburbs).",
+   "Dump pin 'Alexandria' -> Athens Suburb is the NPC Alexandria, not the city; ignored."
+  ]
+ },
+ {
+  "Story": 518,
+  "Giver": {
+   "Npc": "Aiolia",
+   "Scene": 1024001
+  },
+  "Steps": [
+   {
+    "Key": 5180100,
+    "Kind": "Talk",
+    "Npc": "Robert",
+    "Scene": 1018001,
+    "Offer": "The Statue of Laocoon belongs to Athens, yet it sits in Genoa. Go and talk to Robert in Genoa City.",
+    "Done": "The statue? I will not part with it, and I have nothing more to say."
+   },
+   {
+    "Key": 5180150,
+    "Kind": "Talk",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Offer": "You will not move me. Try Festa of the Free Merchant Alliance, if you must.",
+    "Done": "I can get your statue back, but I want something first."
+   },
+   {
+    "Key": 5180200,
+    "Kind": "Bring",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Item": "IDName00004508",
+    "Count": 1,
+    "Drop": "Pirate King",
+    "Offer": "The pirate Abdullah stole a chest of fine liquor from me in the Aegean. Kill him and bring it back.",
+    "Done": "My chest, and Abdullah dead! A bargain is a bargain.",
+    "Note": "Abdullah = pirate king (ending); 'Pirate King' spawns on Crete Inland. Item Quality Brandy (ending says top quality brandy; line says fine whisky)."
+   },
+   {
+    "Key": 5180250,
+    "Kind": "Deliver",
+    "Npc": "Aiolia",
+    "Scene": 1024001,
+    "Item": "IDName00004509",
+    "Count": 1,
+    "Offer": "Here is your Statue of Laocoon. Take it home to Aiolia, King of Athens, in Athens City.",
+    "Done": "The Laocoon, back where it belongs! Athens will not forget this."
+   }
+  ],
+  "Ending": 5189000,
+  "Notes": [
+   "Giver 'King of Athens' = pin Aiolia (Athens City; generated name 'Aiolia, King of Athens'). Dump pin 'King' -> Dakar Tavern is a different NPC.",
+   "Abdullah is not a named monster; mapped to Pirate King (Crete Inland, Aegean)."
+  ]
+ },
+ {
+  "Story": 519,
+  "Giver": {
+   "Npc": "Festa",
+   "Scene": 1018001
+  },
+  "Steps": [
+   {
+    "Key": 5190100,
+    "Kind": "Deliver",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Item": "IDName00004562",
+    "Count": 1,
+    "Offer": "Our Alliance would trade in Lisbon, but the Governor Antonio will not see us. Carry this letter to him in Lisbon City.",
+    "Done": "Merchants from Genoa seek our trade? Good news, if they are honest men.",
+    "Note": "Giver inferred: the Free Merchant Alliance's master is Festa (5190230). Generic story 'Letter' used."
+   },
+   {
+    "Key": 5190200,
+    "Kind": "Talk",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Offer": "Go back to Genoa and learn quietly what this Alliance is worth. Speak with their master, Festa, but tell him nothing of Lisbon.",
+    "Done": "Our Alliance? It is old, and the whole city trades through us."
+   },
+   {
+    "Key": 5190230,
+    "Kind": "Talk",
+    "Npc": "Jespo",
+    "Scene": 1018001,
+    "Offer": "Ask anyone in Genoa about us. Jespo the merchant was one of us once.",
+    "Done": "I left the Alliance in anger, and I want my revenge on them. Help me, and I will tell you more.",
+    "Note": "Jespo is the target named in 5190250."
+   },
+   {
+    "Key": 5190250,
+    "Kind": "Visit",
+    "Npc": "Jespo",
+    "Scene": 1018001,
+    "VisitScene": 1018002,
+    "Offer": "They brought in a batch of French wine a few days ago. Go down to the Genoa Port and see it for yourself.",
+    "Done": "You saw the cargo? Then you know how much they move. Do with it what you will.",
+    "Note": "Line names no object; ending says Jespo told of the French wine batch. Modelled as a look at Genoa Port, back to Jespo."
+   },
+   {
+    "Key": 5190280,
+    "Kind": "Talk",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Offer": "You have seen enough of Genoa. Return to Antonio in Lisbon and report.",
+    "Done": "Strong, and well rooted in Genoa? Then we shall deal with them. Well done."
+   }
+  ],
+  "Ending": 5199000,
+  "Notes": [
+   "Giver Festa is inferred (first line only says the Free Merchant Alliance). OURS giver 'Tavern Keeper' dropped.",
+   "5190250 is Visit (Genoa Port) since the next line only says enough time was spent gathering information."
+  ]
+ },
+ {
+  "Story": 520,
+  "Giver": {
+   "Npc": "Dagama",
+   "Scene": 1011001
+  },
+  "Steps": [
+   {
+    "Key": 5200100,
+    "Kind": "Deliver",
+    "Npc": "Voller",
+    "Scene": 1003001,
+    "Item": "IDName00004471",
+    "Count": 1,
+    "Offer": "I sail for the Cape of Good Hope and need the best ship ever built. Take my letter to my old friend Voller, the shipbuilder in Hamburg.",
+    "Done": "Dagama's letter! I would gladly help, but my assistant lies sick and I cannot draw the plans alone."
+   },
+   {
+    "Key": 5200150,
+    "Kind": "Talk",
+    "Npc": "Arrigo",
+    "Scene": 1033001,
+    "Offer": "Without my assistant there is no design. They say Arrigo in Tripoli can cure anything.",
+    "Done": "A cold that will not break? I will make up a potion for him.",
+    "Note": "Ending says the medicine was bought, but no price is given, so no Fee."
+   },
+   {
+    "Key": 5200200,
+    "Kind": "Deliver",
+    "Npc": "Voller",
+    "Scene": 1003001,
+    "Item": "IDName00004472",
+    "Count": 1,
+    "Offer": "Take this potion to Voller's assistant in Hamburg. He will be on his feet in a day.",
+    "Done": "He is up already, and so grateful he drew the whole ship in one night.",
+    "Note": "Target is Voller's assistant (no NPC); handed to Voller."
+   },
+   {
+    "Key": 5200250,
+    "Kind": "Deliver",
+    "Npc": "Dagama",
+    "Scene": 1011001,
+    "Item": "IDName00004473",
+    "Count": 1,
+    "Offer": "Here is the blueprint. Carry it to Dagama in Lisbon.",
+    "Done": "A fine design! With this ship I can reach the Cape."
+   },
+   {
+    "Key": 5200300,
+    "Kind": "Talk",
+    "Npc": "Dagama",
+    "Scene": 1011001,
+    "Offer": "The ship will take some twelve days to build. Come back then and see me off.",
+    "Done": "She is ready, and so am I. Fair winds to you, my friend.",
+    "Note": "Twelve-day wait not modelled."
+   }
+  ],
+  "Ending": 5209000,
+  "Notes": [
+   "Dagama has no pin; generated NPCs at Lisbon City (29137) and Lisbon Port (28205, ending says 'Lisbon Port Navigator'); Lisbon City used.",
+   "Blueprint = Drawing of Sailing Ship (IDName00004473); potion = Voller's Herbs (IDName00004472)."
+  ]
+ },
+ {
+  "Story": 521,
+  "Giver": {
+   "Npc": "Legoff",
+   "Scene": 1010001
+  },
+  "Steps": [
+   {
+    "Key": 5210100,
+    "Kind": "Talk",
+    "Npc": "Abel",
+    "Scene": 1010001,
+    "Offer": "Someone has sent foul wine to Britain under our name. I suspect the Abels. Go and find out the truth.",
+    "Done": "I have nothing to say about it. Leave it alone, or you will find trouble."
+   },
+   {
+    "Key": 5210130,
+    "Kind": "Talk",
+    "Npc": "Marengo",
+    "Scene": 1010001,
+    "Offer": "Mind your own affairs, stranger. If you must pry, go and pester Marengo of the master's fleet in Bordeaux City.",
+    "Done": "Well... not long ago the master's fleet took a load of brandy to London, without Legoff's leave.",
+    "Note": "Abel gives no lead; Marengo, the Abel caretaker, is named in 5210150."
+   },
+   {
+    "Key": 5210150,
+    "Kind": "Talk",
+    "Npc": "Legoff",
+    "Scene": 1010001,
+    "Offer": "That is all I know. Take it to Legoff in Bordeaux City, and leave me be.",
+    "Done": "Brandy to London behind my back! That is a start, but I need more. Ask the sailors of their fleet.",
+    "Note": "5210180 has no person; a report to Legoff bridges the lead to the sailors."
+   },
+   {
+    "Key": 5210180,
+    "Kind": "Talk",
+    "Npc": "Morris",
+    "Scene": 1010001,
+    "Offer": "Get something out of the Abel fleet's sailors. Morris drinks with all of them.",
+    "Done": "A friend of mine is sick in the belly. Fetch him some anesthetic from town and I will talk."
+   },
+   {
+    "Key": 5210200,
+    "Kind": "Talk",
+    "Npc": "Remond",
+    "Scene": 1010001,
+    "Gives": "IDName00004464",
+    "Offer": "My mate has the flux something terrible. Go to Remond in Bordeaux City and buy him some anesthetic.",
+    "Done": "Anesthetic? Here you are. That should ease him.",
+    "Note": "Remond sells the anesthetic (5210300); no price given, so no Fee."
+   },
+   {
+    "Key": 5210300,
+    "Kind": "Bring",
+    "Npc": "Morris",
+    "Scene": 1010001,
+    "Item": "IDName00004464",
+    "Count": 1,
+    "Offer": "Take this anesthetic to Morris; he is waiting for it.",
+    "Done": "Bless you! I'll run it to him now. Come and see me another day."
+   },
+   {
+    "Key": 5210400,
+    "Kind": "Talk",
+    "Npc": "Morris",
+    "Scene": 1010001,
+    "Offer": "I must see to my friend. Come back some other day.",
+    "Done": "My friend drank some of the wine on the ship and it near killed him. That is your bad wine."
+   },
+   {
+    "Key": 5210500,
+    "Kind": "Talk",
+    "Npc": "Legoff",
+    "Scene": 1010001,
+    "Offer": "It was the wine on that ship that made him ill. Tell Legoff, if you like.",
+    "Done": "So it was Abel! I will make him pay."
+   },
+   {
+    "Key": 5210650,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Fee": 500,
+    "OfferBy": "Abel",
+    "Offer": "Legoff's monopoly ruins every other house in Bordeaux. Take my 500 silver to Edward, the Royal Purchasing Minister in London, and have the court buy my wine instead.",
+    "Done": "Five hundred silver, you say? Very well, the court will buy only Abel's wine.",
+    "Note": "Abel's revenge branch (title 5210003); real giver is Abel, not Legoff. Fee 500 = the bribe (5210750)."
+   },
+   {
+    "Key": 5210700,
+    "Kind": "Talk",
+    "Npc": "Cyrus",
+    "Scene": 1010001,
+    "Fee": 500,
+    "OfferBy": "Legoff",
+    "Offer": "Economic wrongs are best paid back in coin. Buy up the villagers' grapes at a high price; go and strike the bargain with the village head Cyrus.",
+    "Done": "Five hundred silver! Legoff shall have every grape in the village.",
+    "Note": "Grapes branch (title 5210002); real giver is Legoff. Fee 500 per 5210800."
+   },
+   {
+    "Key": 5210750,
+    "Kind": "Talk",
+    "Npc": "Abel",
+    "Scene": 1010001,
+    "Offer": "The court will buy Abel's wine from now on. Go and tell your master.",
+    "Done": "Ha! Legoff will choke on his own casks. Well done.",
+    "Note": "Report back to Abel after the bribe; no next person named."
+   },
+   {
+    "Key": 5210800,
+    "Kind": "Talk",
+    "Npc": "Legoff",
+    "Scene": 1010001,
+    "Offer": "I'll send the grapes to Legoff as agreed. Go and tell him.",
+    "Done": "Every grape in the valley is mine. Let Abel make wine from water."
+   }
+  ],
+  "Ending": 5219000,
+  "Notes": [
+   "Two rival branches after 5210500: Abel's bribe to Edward (5210650 -> 5210750) and Legoff's grape purchase from Cyrus (5210700 -> 5210800). Kept in journal order (interleaved); 5210650 and 5210700 carry an 'OfferBy' field because their real giver is not the previous step's target.",
+   "Fees taken from the 500-silver lines; Remond's anesthetic price is not given."
+  ]
+ },
+ {
+  "Story": 522,
+  "Giver": {
+   "Npc": "Remond",
+   "Scene": 1010001
+  },
+  "Steps": [
+   {
+    "Key": 5220100,
+    "Kind": "Talk",
+    "Npc": "Morris",
+    "Scene": 1010001,
+    "Offer": "The village head's wife is a witch, I tell you! Ask the sailor Morris here in Bordeaux; he saw her strange ways himself.",
+    "Done": "Witch? I only said Mary wears black and keeps a black cat. That was ale talking, not a sworn word."
+   },
+   {
+    "Key": 5220200,
+    "Kind": "Talk",
+    "Npc": "Remond",
+    "Scene": 1010001,
+    "Offer": "So that is all I said: Mary of the village head Cyrus dresses in black. Go back to Remond in Bordeaux and tell him so.",
+    "Done": "Black cloth and a black cat are proof enough for me. Too late now, friend, I have told it to the priest."
+   },
+   {
+    "Key": 5220300,
+    "Kind": "Talk",
+    "Npc": "Kastel",
+    "Scene": 1010001,
+    "Offer": "I have laid the matter before Father Kastel, and he means to settle it. You will find him walking in Bordeaux.",
+    "Done": "Burn the witch, yes... What? Only a sailor's idle talk? Then I must look into this with care before any fire is lit."
+   },
+   {
+    "Key": 5220400,
+    "Kind": "Talk",
+    "Npc": "Cyrus",
+    "Scene": 1010001,
+    "Offer": "I will not burn an innocent woman on gossip. Go to Cyrus, the village head here in Bordeaux, and tell him his wife is safe.",
+    "Done": "You saved my Mary from the stake. My house is in your debt, friend."
+   },
+   {
+    "Key": 5220600,
+    "Kind": "Talk",
+    "Npc": "Remond",
+    "Scene": 1010001,
+    "Offer": "Father Kastel is furious at Remond's false accusation and will have a fine from him. Go and collect it from Remond in Bordeaux.",
+    "Done": "A fine? For speaking my mind? ...Very well, take it, and ask the Father to show me mercy."
+   },
+   {
+    "Key": 5220700,
+    "Kind": "Deliver",
+    "Npc": "Kastel",
+    "Scene": 1010001,
+    "Item": "NEW:Remond's Fine",
+    "Count": 1,
+    "Note": "Remond hands the fine at accept; no article exists for it",
+    "Offer": "Here is the fine. Take it to Father Kastel and beg him to go easy on me.",
+    "Done": "So Remond pays for his loose tongue. I shall consider his plea, and thank you for your honesty."
+   }
+  ],
+  "Ending": 5229000,
+  "Notes": [
+   "Two sub-chains (5220002 'The cost of a false accusation' starts at 5220600) kept in journal order; 5220600's Offer is spoken by Cyrus (previous target) on Kastel's behalf.",
+   "5220400 target Cyrus taken from ending 5229000 (village head grateful); the journal line itself names no next person.",
+   "Guertin-era Mary here is Cyrus's wife (pin Mary, Bordeaux City)."
+  ]
+ },
+ {
+  "Story": 523,
+  "Giver": {
+   "Npc": "Griux",
+   "Scene": 1010001
+  },
+  "Steps": [
+   {
+    "Key": 5230100,
+    "Kind": "Bring",
+    "Npc": "Lescaut",
+    "Scene": 1010001,
+    "Item": "IDName00000347",
+    "Count": 1,
+    "Note": "Ending: Lescaut was won over with a light cutlass; Light Cutlass (IDName00000345) is in no shop, so the shop Cutlass is used. Griux's Love Letter IDName00004494 is not tracked as an item.",
+    "Offer": "Carry my love letter to Guertin, I beg you. He works all day in the vineyard; his young brother Lescaut in Bordeaux can reach him, but that boy is fond of blades, so bring him a cutlass.",
+    "Done": "A cutlass, for me? Then give me the lady's letter and I will see my brother gets it."
+   },
+   {
+    "Key": 5230200,
+    "Kind": "Talk",
+    "Npc": "Lescaut",
+    "Scene": 1010001,
+    "Offer": "My brother will have the letter tonight. Come back to me here in Bordeaux in a day for his answer.",
+    "Done": "Here you are again. Guertin has written back; he looked pleased."
+   },
+   {
+    "Key": 5230300,
+    "Kind": "Deliver",
+    "Npc": "Griux",
+    "Scene": 1010001,
+    "Item": "IDName00004495",
+    "Count": 1,
+    "Note": "Lescaut hands Guertin's Reply at accept",
+    "Offer": "This is my brother's reply. Take it to Griux in Bordeaux.",
+    "Done": "He answered me! Oh, my heart... thank you, kind traveller."
+   },
+   {
+    "Key": 5230500,
+    "Kind": "Talk",
+    "Npc": "Mary",
+    "Scene": 1010001,
+    "Offer": "Lescaut came by in a fright: his brother has caught a strange sickness. Ask their mother Mary in Bordeaux what ails him.",
+    "Done": "My Guertin lies in bed with a burning belly. I fear the cunning Remond had a hand in it."
+   },
+   {
+    "Key": 5230600,
+    "Kind": "Talk",
+    "Npc": "Henry",
+    "Scene": 1010004,
+    "Offer": "I cannot prove it was Remond. Ask about in the Bordeaux Tavern; Henry and Leon drink there and hear everything.",
+    "Done": "Remond? Aye, he swore he'd pay back the witch business. Leon saw him near the Cyrus vines with a powder."
+   },
+   {
+    "Key": 5230700,
+    "Kind": "Talk",
+    "Npc": "Mary",
+    "Scene": 1010001,
+    "Offer": "That is enough to face Remond with. Once he has had his lesson, tell Mary in Bordeaux the truth of it.",
+    "Done": "So it was Remond's revenge. Thank God you have shamed him; my son mends with the herb medicine."
+   },
+   {
+    "Key": 5230900,
+    "Kind": "Deliver",
+    "Npc": "Geremi",
+    "Scene": 1034001,
+    "Item": "IDName00004496",
+    "Count": 1,
+    "Note": "Mary hands the Odd Looking Stone on Lescaut's behalf (the previous Npc must hand a Deliver item)",
+    "Offer": "Lescaut left this odd stone for you; it is shaped like a fish. Show it to a learned man, the antiquary Geremi in Algiers, and see what he says.",
+    "Done": "A fish turned to stone! Some say Satan made it, some say the sea was once land. I will buy it from you gladly."
+   }
+  ],
+  "Ending": 5239000,
+  "Notes": [
+   "Guertin has no pin; his brother Lescaut stands in for him.",
+   "Three titled sub-chains run as one line; 5230500's Offer is spoken by Griux relaying Lescaut's news.",
+   "5230600: only Henry is used; Leon (also Bordeaux Tavern) and the Remond confrontation are folded into the Done/Offer text.",
+   "5230900: the stone goes to Geremi (ending 5239200: 'I finally sold it to Geremi'); Geremi has pins in London and Algiers, Algiers chosen."
+  ]
+ },
+ {
+  "Story": 524,
+  "Giver": {
+   "Npc": "Goodall",
+   "Scene": 1035001
+  },
+  "Steps": [
+   {
+    "Key": 5240100,
+    "Kind": "Talk",
+    "Npc": "Tross",
+    "Scene": 1035999,
+    "Offer": "Pirates with scimitars cut down my daughter and her husband. Find Tross in the Stockholm suburb; he knows where those devils hide.",
+    "Done": "You want the scimitar men? One sword alone won't do it, friend."
+   },
+   {
+    "Key": 5240200,
+    "Kind": "Kill",
+    "Npc": "Tross",
+    "Scene": 1035999,
+    "Target": "Viking",
+    "Count": 30,
+    "Note": "'Viking' spawns in Stockholm Suburb 1035999; the chief (Viking Lord) is not a separate count",
+    "Offer": "There are thirty Vikings and a chief out in the Stockholm suburb. Kill thirty of them and come back to me.",
+    "Done": "Thirty of them dead. Old Goodall's children are avenged."
+   }
+  ],
+  "Ending": 5249000,
+  "Notes": [
+   "Kill must end at Tross; the reward from Goodall (her daughter's dress) is only in the ending text."
+  ]
+ },
+ {
+  "Story": 525,
+  "Giver": {
+   "Npc": "Ahepdo",
+   "Scene": 1001001
+  },
+  "Steps": [
+   {
+    "Key": 5250100,
+    "Kind": "Talk",
+    "Npc": "Smith",
+    "Scene": 1007001,
+    "Offer": "Our next target is the Asinol Monastery in Britain. Go to London City and learn what you can from Smith, head of the Knights of the Rose.",
+    "Done": "The monastery attacked? Let them try: Teutonic Knights from the Empire join us there in three days."
+   },
+   {
+    "Key": 5250200,
+    "Kind": "Talk",
+    "Npc": "Ahepdo",
+    "Scene": 1001001,
+    "Offer": "The Teutonic Knights will be at the monastery in three days. Admiral Ahepdo in Oslo would pay well for that.",
+    "Done": "Teutonic Knights in three days! That is news worth a fleet. You have done well."
+   },
+   {
+    "Key": 5250250,
+    "Kind": "Talk",
+    "Npc": "Ahepdo",
+    "Scene": 1001001,
+    "Offer": "Give it three days and all will be decided. Come back to me in Oslo then.",
+    "Done": "Norway has won! The King shares the spoils with the people, and you have your part."
+   }
+  ],
+  "Ending": 5259000,
+  "Notes": [
+   "No objects in the journal; all Talk. 5250250 is a wait-and-return step at Ahepdo."
+  ]
+ },
+ {
+  "Story": 526,
+  "Giver": {
+   "Npc": "Bukao",
+   "Scene": 1038002
+  },
+  "Steps": [
+   {
+    "Key": 5260100,
+    "Kind": "Talk",
+    "Npc": "Dagama",
+    "Scene": 1011002,
+    "Offer": "The Portuguese troops grind my people down. Go to Lisbon Port and ask the navigator Dagama to help us.",
+    "Done": "Dakar's people? I would help, but the King sends me to treat with Genoa and I have no time."
+   },
+   {
+    "Key": 5260150,
+    "Kind": "Deliver",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Item": "IDName00004471",
+    "Count": 1,
+    "Note": "Letter from Dagama, handed over at accept",
+    "Offer": "Carry my letter to Festa in Genoa City and bring about an alliance of the Portuguese and Genoese merchant guilds.",
+    "Done": "Dagama's hand. An alliance, he says... if you will put money into our Genoa Port, I will sign today."
+   },
+   {
+    "Key": 5260200,
+    "Kind": "Talk",
+    "Npc": "Dagama",
+    "Scene": 1011002,
+    "Offer": "Your money in our port settles it; the alliance is approved. Take the good news back to Dagama at Lisbon Port.",
+    "Done": "The alliance is made! For that, I will tell the King himself how Dakar suffers."
+   },
+   {
+    "Key": 5260250,
+    "Kind": "Talk",
+    "Npc": "Bukao",
+    "Scene": 1038002,
+    "Offer": "I will speak to the King of Portugal for Dakar. Go back to Chieftain Bukao at the Dakar Dock and tell him.",
+    "Done": "Dagama will speak for us? Then my people may breathe again. Take this reward, friend."
+   }
+  ],
+  "Ending": 5269000,
+  "Notes": [
+   "Pin name is 'Dagama(evaluation master)' at Lisbon Port; 'Dagama' used. The ending calls the chieftain Sailu; pin and steps say Bukao.",
+   "Investing in Genoa Port has no amount in the journal, so no Fee."
+  ]
+ },
+ {
+  "Story": 527,
+  "Giver": {
+   "Npc": "Artes",
+   "Scene": 1032001
+  },
+  "Steps": [
+   {
+    "Key": 5270100,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "Hussein bids me gather the world's treasures, Renaissance paintings above all. Go to Venice City and ask Matteuzzo where such things may be found.",
+    "Done": "Paintings? My friend Gonzalezi in Seville knows painting better than any man."
+   },
+   {
+    "Key": 5270150,
+    "Kind": "Talk",
+    "Npc": "Gonzalezi",
+    "Scene": 1012001,
+    "Offer": "Look up my friend Gonzalezi in Seville City; painting is his trade.",
+    "Done": "Italian masters? I have none, but Edward in London lately came by a rare picture."
+   },
+   {
+    "Key": 5270200,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Gives": "IDName00000881",
+    "Note": "Player buys the Mona Lisa from Edward; the journal gives no price, so no Fee",
+    "Offer": "Edward in London City has a rare painting lately. Go and see him.",
+    "Done": "This is the Mona Lisa, beyond price. Very well, it is yours."
+   },
+   {
+    "Key": 5270250,
+    "Kind": "Bring",
+    "Npc": "Artes",
+    "Scene": 1032001,
+    "Item": "IDName00000881",
+    "Count": 1,
+    "Note": "Mona Lisa given by Edward in 5270200",
+    "Offer": "You have the Mona Lisa. Take it back to Artes in Alexandria.",
+    "Done": "The Mona Lisa! The Sultan will be delighted. Here is your reward."
+   }
+  ],
+  "Ending": 5279000,
+  "Notes": [
+   "Ending says Matteuzzo's friend lives in 'Sao Tome'; journal and pin say Seville."
+  ]
+ },
+ {
+  "Story": 528,
+  "Giver": {
+   "Npc": "Ellery",
+   "Scene": 1032001
+  },
+  "Steps": [
+   {
+    "Key": 5280100,
+    "Kind": "Talk",
+    "Npc": "Gonzalezi",
+    "Scene": 1012001,
+    "Gives": "IDName00004466",
+    "Offer": "A Book of Death lies in the Menkaure Pyramid. Ask someone who knows antiques; Gonzalezi in Seville City is your man.",
+    "Done": "A book of ancient Egypt? I have one with no name. Take it."
+   },
+   {
+    "Key": 5280150,
+    "Kind": "Talk",
+    "Npc": "Ellery",
+    "Scene": 1032001,
+    "Offer": "Show the book to Ellery in Alexandria before anyone else.",
+    "Done": "I cannot read this, I am no scholar of Egypt."
+   },
+   {
+    "Key": 5280200,
+    "Kind": "Bring",
+    "Npc": "Grant",
+    "Scene": 1024999,
+    "Item": "IDName00004466",
+    "Count": 1,
+    "Note": "Book given by Gonzalezi in 5280100",
+    "Offer": "Take the Nameless Book to the scholar Grant; he studies the old stones near Athens.",
+    "Done": "Hieroglyphs... yes, I can translate this, now that you have solved my riddle."
+   },
+   {
+    "Key": 5280300,
+    "Kind": "Talk",
+    "Npc": "Grant",
+    "Scene": 1024999,
+    "Offer": "Give me two days with it, then come back to me outside Athens.",
+    "Done": "The book tells of a 'Perfect Eye' kept somewhere in southern Egypt."
+   },
+   {
+    "Key": 5280400,
+    "Kind": "Talk",
+    "Npc": "Geremi",
+    "Scene": 1034001,
+    "Offer": "Ask the antiquaries about this Perfect Eye. Geremi deals in old things in Algiers City.",
+    "Done": "A kettle of Horus? I had one, but sold it to an artist. Horus means perfect, you know."
+   },
+   {
+    "Key": 5280500,
+    "Kind": "Talk",
+    "Npc": "Gonzalezi",
+    "Scene": 1012001,
+    "Fee": 10000,
+    "Gives": "IDName00004581",
+    "Offer": "Try Gonzalezi in Seville City; he may have a Horus piece.",
+    "Done": "The Horus Eye Talisman? It will cost you ten thousand silver."
+   },
+   {
+    "Key": 5280600,
+    "Kind": "Talk",
+    "Npc": "Geremi",
+    "Scene": 1034001,
+    "Offer": "You have the talisman. Ask Geremi in Algiers how it is used.",
+    "Done": "Before the pyramid stands a great stone, the Anubis Stone. That is where you must look."
+   },
+   {
+    "Key": 5280700,
+    "Kind": "Talk",
+    "Npc": "Ellery",
+    "Scene": 1032001,
+    "Offer": "Ask Ellery in Alexandria about this Anubis Stone.",
+    "Done": "The Anubis Stone! The locals say it speaks with the gods. The pyramid awaits you."
+   }
+  ],
+  "Ending": 5289000,
+  "Notes": [
+   "Fee/Gives for the talisman put on 5280500 (the step that ends at Gonzalezi), not 5280600 as in the brief's example: line 5280600 is written after the purchase and sends the player to Geremi.",
+   "Geremi has pins in London and Algiers; Algiers used (journal says Algiers).",
+   "Grant's pin is Athens Suburb."
+  ]
+ },
+ {
+  "Story": 529,
+  "Giver": {
+   "Npc": "Grant",
+   "Scene": 1024999
+  },
+  "Steps": [
+   {
+    "Key": 5290100,
+    "Kind": "Talk",
+    "Npc": "Mahmoud",
+    "Scene": 1032001,
+    "Offer": "The old tale speaks of a labyrinth on Crete. Ask Mahmoud in Alexandria if the island is real.",
+    "Done": "Crete is real, between here and Athens. A youngster named Mayeroff has been there."
+   },
+   {
+    "Key": 5290200,
+    "Kind": "Talk",
+    "Npc": "Sabrina",
+    "Scene": 1032001,
+    "Offer": "Mayeroff's mother Sabrina lives here in Alexandria; ask her where he is.",
+    "Done": "My son was taken for a soldier by Hussein and has not come home."
+   },
+   {
+    "Key": 5290300,
+    "Kind": "Visit",
+    "Npc": "Sabrina",
+    "Scene": 1032001,
+    "VisitScene": 1026001,
+    "Fee": 500,
+    "Note": "Hussein charged 500 gold to name Istanbul and the player then gives Sabrina 500 as if from her son; one 500 Fee taken at Sabrina",
+    "Offer": "Hussein will know where the recruits train. Find my son, wherever they have sent him.",
+    "Done": "Istanbul! And he sent me money? God keep him."
+   },
+   {
+    "Key": 5290400,
+    "Kind": "Deliver",
+    "Npc": "Mayeroff",
+    "Scene": 1026001,
+    "Item": "IDName00004469",
+    "Count": 1,
+    "Note": "Boots made by Sabrina",
+    "Offer": "I made these boots for my boy. Take them to Mayeroff in Istanbul City.",
+    "Done": "Boots from my mother! Here, I will draw you the way to Crete."
+   },
+   {
+    "Key": 5290500,
+    "Kind": "Deliver",
+    "Npc": "Crete Prophet",
+    "Scene": 1505001,
+    "Item": "IDName00004467",
+    "Count": 1,
+    "Note": "Map of Crete Island, handed by Mayeroff",
+    "Offer": "Take my map of Crete. There must be someone on the island who knows more of it.",
+    "Done": "You cannot enter the labyrinth without the proof of a hero: sword, heart and courage. Ask in Algiers."
+   },
+   {
+    "Key": 5290600,
+    "Kind": "Talk",
+    "Npc": "Geremi",
+    "Scene": 1034001,
+    "Note": "Price of the sword not given, so no Fee",
+    "Offer": "Seek out the antiquary Geremi in Algiers; he may hold the sword.",
+    "Done": "An old sword? I will let you have it for half its worth."
+   },
+   {
+    "Key": 5290700,
+    "Kind": "Deliver",
+    "Npc": "Crete Prophet",
+    "Scene": 1505001,
+    "Item": "IDName00004470",
+    "Count": 1,
+    "Note": "Old Cutlass used for the 'old sword'",
+    "Offer": "Take this old sword to the prophet on Crete.",
+    "Done": "This blade is called Brave Heart. It is the first proof."
+   }
+  ],
+  "Ending": 5299000,
+  "Notes": [
+   "Mayeroff's mother is 'Samuel' in the journal; the pin and article (Boots made by Sabrina) say Sabrina, Alexander City.",
+   "The Hussein visit is merged into 5290300 (Visit Istanbul, return to Sabrina) so the boots can be handed over by Sabrina.",
+   "Prophet pin is 'Crete Prophet' at Crete Bandit Camp."
+  ]
+ },
+ {
+  "Story": 530,
+  "Giver": {
+   "Npc": "Ali",
+   "Scene": 1026001
+  },
+  "Steps": [
+   {
+    "Key": 5300100,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "The Empire means to make war on Venice. Go to Venice City and find out what you can from the judge Matteuzzo.",
+    "Done": "Our defences? Weak, I confess, but why does a stranger ask?"
+   },
+   {
+    "Key": 5300150,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "Venice's defences are thin. Take that back to Ali in Istanbul.",
+    "Done": "Weak, you say? The Sultan will hear of this."
+   },
+   {
+    "Key": 5300200,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "Thank you for the warning. Go back to Ali in Istanbul and tell him you learned nothing.",
+    "Done": "Nothing at all? A pity."
+   },
+   {
+    "Key": 5300350,
+    "Kind": "Talk",
+    "Npc": "Voller",
+    "Scene": 1003001,
+    "Offer": "Our ships are poor. Fetch me the plans of a new battle ship from Voller in Hamburg City.",
+    "Done": "The Turk wants my ship plans? Hmm, I can draw them."
+   },
+   {
+    "Key": 5300400,
+    "Kind": "Talk",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Offer": "Venice needs reinforcements. Ask your old friend Festa in Genoa City.",
+    "Done": "Ships for Venice? Perhaps, if you do something for me first."
+   },
+   {
+    "Key": 5300450,
+    "Kind": "Talk",
+    "Npc": "Voller",
+    "Scene": 1003001,
+    "Offer": "Voller in Hamburg City will draw the new battle ship for you; give him two days.",
+    "Done": "Two days as promised: here is the drawing of the new battle ship."
+   },
+   {
+    "Key": 5300500,
+    "Kind": "Bring",
+    "Npc": "Festa",
+    "Scene": 1018001,
+    "Item": "IDName00003495",
+    "Count": 20,
+    "Note": "Ivory Carving sold in Las Palmas City",
+    "Offer": "Ivory carving from Las Palmas sells well in Genoa. Bring Festa in Genoa City twenty of them and Genoa will send help.",
+    "Done": "Twenty fine carvings! The Genoese ships sail for Venice."
+   },
+   {
+    "Key": 5300550,
+    "Kind": "Deliver",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Item": "IDName00004475",
+    "Count": 1,
+    "Offer": "Take this drawing of the new battle ship to General Ali in Istanbul.",
+    "Done": "Fine plans! I will put them before the Sultan."
+   },
+   {
+    "Key": 5300600,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "Genoa's ships are on their way. Go back to Matteuzzo in Venice.",
+    "Done": "Genoa's men guard our harbour. Venice owes you a great deal."
+   },
+   {
+    "Key": 5300650,
+    "Kind": "Talk",
+    "Npc": "Ali",
+    "Scene": 1026001,
+    "Offer": "Go back to Ali in Istanbul City; after a day he will give you the Sultan's answer.",
+    "Done": "The Sultan is pleased. Take this reward."
+   }
+  ],
+  "Ending": 5309000,
+  "Notes": [
+   "Two branches (help Ottomans: 0150,0350,0450,0550,0650 / help Venice: 0200,0400,0500,0600) kept in journal order; Offers are spoken by each branch's own previous NPC, not by the prior row.",
+   "'Ail' in 5300550 is Ali; 'Hamburger' is Hamburg."
+  ]
+ },
+ {
+  "Story": 531,
+  "Giver": {
+   "Npc": "Abdul",
+   "Scene": 1030001
+  },
+  "Steps": [
+   {
+    "Key": 5310100,
+    "Kind": "Deliver",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Item": "IDName00004490",
+    "Count": 1,
+    "Offer": "Rustam shames our mosque. Carry my letter to Prince Toulson in Istanbul City.",
+    "Done": "Abdul writes that Rustam breaks the faith. I will send a man to Beirut."
+   },
+   {
+    "Key": 5310150,
+    "Kind": "Talk",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Offer": "Come back to me in two days, here in Istanbul.",
+    "Done": "Now Rustam sends a letter saying Abdul takes bribes. I cannot tell which man lies."
+   },
+   {
+    "Key": 5310200,
+    "Kind": "Talk",
+    "Npc": "Suhrabu",
+    "Scene": 1030001,
+    "Offer": "Ask the common folk of Beirut who speaks the truth; Suhrabu in Beirut City knows everyone.",
+    "Done": "Abdul is good to all. Rustam? We have sworn to deal with him ourselves."
+   },
+   {
+    "Key": 5310250,
+    "Kind": "Talk",
+    "Npc": "Toulson",
+    "Scene": 1026001,
+    "Offer": "All Beirut praises Abdul and curses Rustam. Take this to Prince Toulson in Istanbul.",
+    "Done": "Then the matter is plain. I will advise the Sultan to act against Rustam."
+   }
+  ],
+  "Ending": 5319000,
+  "Notes": [
+   "5310200 uses Suhrabu (Beirut City) as the commoner, from the ending's 'organization led by Suhrabu'."
+  ]
+ },
+ {
+  "Story": 532,
+  "Giver": {
+   "Npc": "Lobo",
+   "Scene": 1011002
+  },
+  "Steps": [
+   {
+    "Key": 5320100,
+    "Kind": "Deliver",
+    "Npc": "Iberlain",
+    "Scene": 1018001,
+    "Item": "IDName00004474",
+    "Count": 1,
+    "Offer": "My family's fleet was robbed and my brother killed. Take my letter to the Martiny Family's man Iberlain in Genoa City.",
+    "Done": "Lobo's letter. I will tell the family; come back tomorrow."
+   },
+   {
+    "Key": 5320150,
+    "Kind": "Talk",
+    "Npc": "Iberlain",
+    "Scene": 1018001,
+    "Offer": "I will answer you in a day, here in Genoa.",
+    "Done": "The family has decided. There is a pension for Lobo's brother."
+   },
+   {
+    "Key": 5320200,
+    "Kind": "Deliver",
+    "Npc": "Lobo",
+    "Scene": 1011002,
+    "Item": "NEW:Pension of Lobo's Brother",
+    "Count": 1,
+    "Offer": "Take this pension to Lobo at Lisbon Port.",
+    "Done": "My brother's pension... thank you, friend."
+   },
+   {
+    "Key": 5320400,
+    "Kind": "Talk",
+    "Npc": "Aiolia",
+    "Scene": 1024001,
+    "Offer": "Iberlain wants the navies of Athens and London to guard the Martiny ships. Start with Aiolia in Athens City.",
+    "Done": "Athens will help guard the Martiny trade."
+   },
+   {
+    "Key": 5320500,
+    "Kind": "Talk",
+    "Npc": "Iberlain",
+    "Scene": 1018001,
+    "Offer": "The admirals have agreed. Tell Iberlain in Genoa.",
+    "Done": "Navies to guard our ships! The Martiny trade is safe."
+   }
+  ],
+  "Ending": 5329000,
+  "Notes": [
+   "5320400 Offer is spoken by Lobo relaying Iberlain's request (second sub-chain).",
+   "Drake (London City) is in the journal but not tracked; only Aiolia is visited."
+  ]
+ },
+ {
+  "Story": 533,
+  "Giver": {
+   "Npc": "Bukao",
+   "Scene": 1038002
+  },
+  "Steps": [
+   {
+    "Key": 5330100,
+    "Kind": "Talk",
+    "Npc": "Jim",
+    "Scene": 1038002,
+    "Offer": "Villagers keep vanishing. A priest named Spike is mixed up in it. Ask Jim at the Dakar Dock.",
+    "Done": "Spike sells our people as slaves in Goree Island Dungeon. He is with the Dutch East India Company."
+   },
+   {
+    "Key": 5330200,
+    "Kind": "Talk",
+    "Npc": "Priest Spike",
+    "Scene": 1038020,
+    "Note": "Spike is an NPC, not a monster; the fight in the ending is not tracked",
+    "Offer": "Jim says the villagers are kept in Goree Island Dungeon, and Priest Spike sells them. Go down there and face him.",
+    "Done": "Enough! Yes, I deal in flesh for the Dutch East India Company. Here, read the letter and be damned."
+   },
+   {
+    "Key": 5330300,
+    "Kind": "Deliver",
+    "Npc": "Bukao",
+    "Scene": 1038002,
+    "Item": "IDName00004519",
+    "Count": 1,
+    "Offer": "Here is Spike's letter. Take it back to Bukao at the Dakar Dock.",
+    "Done": "Spike's own hand! Now all can see the truth."
+   },
+   {
+    "Key": 5330500,
+    "Kind": "Talk",
+    "Npc": "Dagama",
+    "Scene": 1011002,
+    "Offer": "My people were carried off to Lisbon in Portugal. Find Dagama at the Lisbon Port; he may set them free.",
+    "Done": "Slavers working in Portugal's name? I am only just back from the Cape of Good Hope. Plead with Governor General Antonio."
+   },
+   {
+    "Key": 5330600,
+    "Kind": "Talk",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Offer": "Governor General Antonio in Lisbon City is the man to plead with. Tell him what the slavers have done.",
+    "Done": "I will hear you, but first serve Portugal: make our friendship with Venice good again, so the Pontiff is content."
+   },
+   {
+    "Key": 5330700,
+    "Kind": "Visit",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "VisitScene": 1022001,
+    "Offer": "Go to Venice City as Portugal's envoy and mend our friendship with that republic. Then come back to me.",
+    "Done": "Venice speaks warmly of Portugal again? Then you have earned a hearing."
+   },
+   {
+    "Key": 5330800,
+    "Kind": "Talk",
+    "Npc": "Antonio",
+    "Scene": 1011001,
+    "Offer": "Give me three days to consider your villagers, then come back to me in Lisbon City.",
+    "Done": "Three days, and here is my answer: my own written order for their release."
+   },
+   {
+    "Key": 5330900,
+    "Kind": "Deliver",
+    "Npc": "Icarus",
+    "Scene": 1011002,
+    "Item": "IDName00004520",
+    "Count": 1,
+    "Offer": "Take my handwritten order to Icarus, who guards the Torre de Belem by Lisbon Port.",
+    "Done": "The Governor General's seal. Very well, the prisoners are yours."
+   },
+   {
+    "Key": 5331000,
+    "Kind": "Talk",
+    "Npc": "Dagama",
+    "Scene": 1011002,
+    "Offer": "The villagers are free, but they must be shipped home. Ask Dagama at Lisbon Port to carry them back to Africa.",
+    "Done": "I will take them home on my own ships. Tell Bukao his people are coming."
+   }
+  ],
+  "Ending": 5339000,
+  "Notes": [
+   "Journal 'Vasco da Gama' = pin 'Dagama(evaluation master)' at Lisbon Port; 'Dagama' used.",
+   "5330200 stays Talk: Priest Spike is an NPC pin in Goree Island Dungeon, not a monster; the fight in the ending is not tracked (Portuguese/Spanish Slave-monger spawn there if a Kill is wanted).",
+   "5330700 names no Venetian NPC, so it is a Visit to Venice City (1022001) returning to Antonio.",
+   "Icarus guards Torre de Belem; his pin is Lisbon Port. The final return to Bukao is only in the ending."
+  ]
+ },
+ {
+  "Story": 534,
+  "Giver": {
+   "Npc": "West",
+   "Scene": 1040002
+  },
+  "Steps": [
+   {
+    "Key": 5340100,
+    "Kind": "Talk",
+    "Npc": "Katty",
+    "Scene": 1040004,
+    "Offer": "Black... the black one... in the trees! Ask Katty at the Luanda Tavern; she knows what befell me.",
+    "Done": "Poor West. He came back from the jungle like that, babbling of a black demon."
+   },
+   {
+    "Key": 5340150,
+    "Kind": "Talk",
+    "Npc": "West",
+    "Scene": 1040002,
+    "Offer": "Something in the Congo jungle attacked West, and only he knows where its den lies. Go back to him at Luanda Port.",
+    "Done": "The den... yes, I will show you. Follow me, and keep your blade ready."
+   },
+   {
+    "Key": 5340200,
+    "Kind": "Talk",
+    "Npc": "Mutassar",
+    "Scene": 1040999,
+    "Offer": "There, past those trees, is where the demon lives. A hunter named Mutassar keeps watch in the Congo Jungle; speak with him.",
+    "Done": "A demon? No, friend, that is the gorilla clan of this jungle, and a brute of a leader rules them."
+   },
+   {
+    "Key": 5340250,
+    "Kind": "Kill",
+    "Npc": "Mutassar",
+    "Scene": 1040999,
+    "Target": "King Kong",
+    "Count": 1,
+    "Note": "King Kong spawns in Congo Jungle 1040999",
+    "Offer": "Kill their leader, the great beast they call King Kong, and the rest will scatter from the villages.",
+    "Done": "The King Kong is dead? Then Luanda can sleep again. West will be glad of it."
+   }
+  ],
+  "Ending": 5349000,
+  "Notes": [
+   "Giver West: the first line says the player met West at Luanda Port.",
+   "Mutassar has a pin (Congo Jungle) but no generated NPC yet."
+  ]
+ },
+ {
+  "Story": 535,
+  "Giver": {
+   "Npc": "Tavern Keeper",
+   "Scene": 1016004
+  },
+  "Steps": [
+   {
+    "Key": 5350100,
+    "Kind": "Talk",
+    "Npc": "De Silva",
+    "Scene": 1016999,
+    "Offer": "All Barcelona talks of the bullfighter De Silva, though he has not fought of late. He keeps to the Barcelona Suburb.",
+    "Done": "You know my name? Once it was cheered in every ring of Spain. Leave me be, stranger."
+   },
+   {
+    "Key": 5350200,
+    "Kind": "Talk",
+    "Npc": "Cervantes",
+    "Scene": 1012001,
+    "Offer": "Something weighs on him that he will not speak of. His old friend Cervantes in Seville City may know the cause.",
+    "Done": "De Silva lost his friend Raul in the ring, and he blames himself still. He needs a friend's word, not pity."
+   },
+   {
+    "Key": 5350300,
+    "Kind": "Talk",
+    "Npc": "De Silva",
+    "Scene": 1016999,
+    "Offer": "Carry my words to De Silva in the Barcelona Suburb: Raul would not want him to hang up his cape.",
+    "Done": "Cervantes said that? Perhaps... perhaps I have mourned long enough."
+   },
+   {
+    "Key": 5350400,
+    "Kind": "Talk",
+    "Npc": "De Silva",
+    "Scene": 1016999,
+    "Note": "one-day wait; no objective named",
+    "Offer": "I will enter the ring again within the day. Wait for me, and come back to hear how it went.",
+    "Done": "I fought, and the crowd rose for me as before. Thank you for waiting, friend."
+   },
+   {
+    "Key": 5350500,
+    "Kind": "Deliver",
+    "Npc": "Sarasti",
+    "Scene": 1012001,
+    "Item": "NEW:De Silva's Purse",
+    "Count": 1,
+    "Note": "no money article in the namelist",
+    "Offer": "Take this purse to Sarasti, Raul's widow, in Seville City. It is the least I owe her and her son.",
+    "Done": "Money from De Silva? I do not want his silver."
+   },
+   {
+    "Key": 5350600,
+    "Kind": "Deliver",
+    "Npc": "De Silva",
+    "Scene": 1016999,
+    "Item": "NEW:De Silva's Purse",
+    "Count": 1,
+    "Offer": "I cannot take this. Carry it back to De Silva in the Barcelona Suburb and tell him Raul never asked for payment.",
+    "Done": "She sent it back? Then I will honour Raul in the ring, not with coin."
+   }
+  ],
+  "Ending": 5359000,
+  "Notes": [
+   "Journal says 'De Silver'; pin spells 'De Silva' (Barcelona Suburb), used that.",
+   "No giver named in 5350100 ('heard of'); used the Barcelona Tavern Keeper.",
+   "Cervantes has no plain pin; pin 'Cervantes(Evaluation Master)' in Seville City, used name 'Cervantes'.",
+   "Two endings: 5359000 (glory) and 5359100 (tragedy)."
+  ]
+ },
+ {
+  "Story": 536,
+  "Giver": {
+   "Npc": "Alkan",
+   "Scene": 1030001
+  },
+  "Steps": [
+   {
+    "Key": 5360100,
+    "Kind": "Talk",
+    "Npc": "Maulvi",
+    "Scene": 1026001,
+    "Offer": "If the faith of Islam draws you, go to the Blue Mosque in Istanbul City and ask the Imam Maulvi to lend you a Koran.",
+    "Done": "You wish to read the holy book? Copies are few, for each is written by hand."
+   },
+   {
+    "Key": 5360200,
+    "Kind": "Talk",
+    "Npc": "Massetto",
+    "Scene": 1022001,
+    "Offer": "I hear the Venetians print books by machine. Go to Venice City and ask the merchant Massetto whether the Koran could be printed.",
+    "Done": "Print the Koran? Give me a copy to set the type from and it can be done."
+   },
+   {
+    "Key": 5360300,
+    "Kind": "Talk",
+    "Npc": "Maulvi",
+    "Scene": 1026001,
+    "Offer": "I will print it gladly. Go back to Imam Maulvi in Istanbul City and tell him so.",
+    "Done": "Massetto can truly do this? Then it is God's will."
+   },
+   {
+    "Key": 5360400,
+    "Kind": "Deliver",
+    "Npc": "Massetto",
+    "Scene": 1022001,
+    "Item": "IDName00004521",
+    "Count": 1,
+    "Offer": "Take this Koran to Massetto in Venice City and let us see if his printing is real.",
+    "Done": "A fine copy. Give me time, and my press will do the rest."
+   },
+   {
+    "Key": 5360500,
+    "Kind": "Talk",
+    "Npc": "Massetto",
+    "Scene": 1022001,
+    "Gives": "IDName00004522",
+    "Note": "three-day wait",
+    "Offer": "Come back to me here in Venice City in three days for a printed sample.",
+    "Done": "Here it is, the first printed Koran. Every line as true as the hand copy."
+   },
+   {
+    "Key": 5360600,
+    "Kind": "Deliver",
+    "Npc": "Maulvi",
+    "Scene": 1026001,
+    "Item": "IDName00004522",
+    "Count": 1,
+    "Offer": "Carry this sample to Imam Maulvi in Istanbul City.",
+    "Done": "Printed, and without a fault! Now many may read it. Keep this copy, as I promised."
+   }
+  ],
+  "Ending": 5369000,
+  "Notes": [
+   "Blue Mosque placed at Maulvi pin Istanbul City.",
+   "5360500 Gives the sample; 5360600 Deliver carries it (Massetto hands it at accept)."
+  ]
+ },
+ {
+  "Story": 537,
+  "Giver": {
+   "Npc": "Betty",
+   "Scene": 1026001
+  },
+  "Steps": [
+   {
+    "Key": 5370100,
+    "Kind": "Bring",
+    "Npc": "Betty",
+    "Scene": 1026001,
+    "Item": "IDName00003637",
+    "Count": 1,
+    "Note": "Low-level Healing Potion sold in Items Stores",
+    "Offer": "A wolf bit my son while hunting, and we have no money for the physician. Buy a Healing Potion for him, I beg you.",
+    "Done": "Bless you! He will drink it at once."
+   },
+   {
+    "Key": 5370300,
+    "Kind": "Talk",
+    "Npc": "Kadeer",
+    "Scene": 1026001,
+    "Offer": "Kadeer, the Chief of Guards, squeezes us for the new wine tax. Ask him in Istanbul City why he is so hard on us.",
+    "Done": "Betty's family owes the Sultan's tax, like everyone. I only do my duty."
+   },
+   {
+    "Key": 5370350,
+    "Kind": "Talk",
+    "Npc": "Kadeer",
+    "Scene": 1026001,
+    "Fee": 5000,
+    "Offer": "The tax must be paid in full. If you care for them, pay it yourself: 5000 silver.",
+    "Done": "Paid in full. The Bettys owe nothing more."
+   },
+   {
+    "Key": 5370400,
+    "Kind": "Talk",
+    "Npc": "Nathan",
+    "Scene": 1026999,
+    "Offer": "Betty's girl Nathan and I quarrelled, and that is why I was harsh. Go to her in the Istanbul Suburb if you would mend it.",
+    "Done": "Kadeer sent you? I was too proud with him. Tell him I am sorry."
+   },
+   {
+    "Key": 5370500,
+    "Kind": "Talk",
+    "Npc": "Kadeer",
+    "Scene": 1026001,
+    "Offer": "Tell Kadeer in Istanbul City that I am sorry for my words.",
+    "Done": "She said that? Then I was a fool too. I will ease the tax on her family."
+   },
+   {
+    "Key": 5370600,
+    "Kind": "Talk",
+    "Npc": "Nathan",
+    "Scene": 1026999,
+    "Offer": "Go and give Nathan the good news; she is in the Istanbul Suburb.",
+    "Done": "He forgave me, and lowered the tax? Thank you, friend!"
+   }
+  ],
+  "Ending": 5379000,
+  "Notes": [
+   "Two chains (titles 0001 medicine, 0002 tax), endings 5379000 and 5379100; merged into one line.",
+   "5370350 (pay 5000) and 5370400..0600 (mediate) look like alternatives for the tax; kept both in order.",
+   "Nathan pin: Istanbul Suburb."
+  ]
+ },
+ {
+  "Story": 538,
+  "Giver": {
+   "Npc": "Edward",
+   "Scene": 1007001
+  },
+  "Steps": [
+   {
+    "Key": 5380100,
+    "Kind": "Talk",
+    "Npc": "Gira",
+    "Scene": 1007999,
+    "Offer": "I wish to know all there is of the Stonehenge in the London Suburb. Ask the folk there; Gira lives near the stones.",
+    "Done": "The stones? Ask the drunkard White. He went among them one night and says he found something."
+   },
+   {
+    "Key": 5380200,
+    "Kind": "Talk",
+    "Npc": "White",
+    "Scene": 1007001,
+    "Offer": "White drinks in London City most nights. Find him before he forgets what he saw.",
+    "Done": "Found? I found nothing but a headache. Ask Shakespeare; he knows the old histories."
+   },
+   {
+    "Key": 5380300,
+    "Kind": "Talk",
+    "Npc": "Shakespeare",
+    "Scene": 1007001,
+    "Gives": "IDName00002134",
+    "Offer": "Master Shakespeare knows the old tales. You will find him in London City.",
+    "Done": "Four or five thousand years those stones have stood. Take this Encyclopedia of Britannia; it tells the rest."
+   },
+   {
+    "Key": 5380400,
+    "Kind": "Deliver",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Item": "IDName00002134",
+    "Count": 1,
+    "Offer": "Take this book to Edward, since he is so curious about the stones. He is in London City.",
+    "Done": "The Encyclopedia of Britannia! Now I can read all about Stonehenge. Many thanks."
+   }
+  ],
+  "Ending": 5389000,
+  "Notes": [
+   "Shakespeare has no pin; London City from generated NPC.",
+   "Encyclopedia of Britannia IDName00002134 (outside the 4447-4599 block). 5380300 Gives, 5380400 Deliver."
+  ]
+ },
+ {
+  "Story": 539,
+  "Giver": {
+   "Npc": "Shakespeare",
+   "Scene": 1007001
+  },
+  "Steps": [
+   {
+    "Key": 5390100,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Offer": "I need a licence to perform my new play Macbeth. Chancellor Edward in London City can tell you how one is got.",
+    "Done": "A licence? Her Majesty grants those, and now is a good time to ask."
+   },
+   {
+    "Key": 5390200,
+    "Kind": "Talk",
+    "Npc": "Elizabeth",
+    "Scene": 1007001,
+    "Offer": "The Queen means to stage a show under the Big Ben. Go to Queen Elizabeth in London City and offer your help.",
+    "Done": "You wish to serve? The Big Ben must be repaired before the show. Edward will tell you what is needed."
+   },
+   {
+    "Key": 5390300,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Offer": "Edward knows what the repair will need. Go back to him in London City.",
+    "Done": "The tower needs timber and iron, and plenty of both."
+   },
+   {
+    "Key": 5390400,
+    "Kind": "Bring",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Item": "IDName00003850",
+    "Count": 30,
+    "Note": "Level 5 Timber and Pure Iron sold in Weapon Stores; only one item fits, the 20 Pure Iron (IDName00003824) is not checked",
+    "Offer": "Bring me 30 pieces of Level 5 Timber and 20 Pure Iron for the repair of the Big Ben.",
+    "Done": "Good timber, sound iron. The carpenters can start at once."
+   },
+   {
+    "Key": 5390600,
+    "Kind": "Talk",
+    "Npc": "Shakespeare",
+    "Scene": 1007001,
+    "Offer": "Her Majesty asks if Master Shakespeare would write a play for the show. Go to him in London City.",
+    "Done": "Write for the Queen? With all my heart."
+   },
+   {
+    "Key": 5390700,
+    "Kind": "Talk",
+    "Npc": "Shakespeare",
+    "Scene": 1007001,
+    "Gives": "IDName00004524",
+    "Note": "three-day wait",
+    "Offer": "Come back in three days and the play will be written.",
+    "Done": "It is done: King Richard III. The ink is barely dry."
+   },
+   {
+    "Key": 5390800,
+    "Kind": "Deliver",
+    "Npc": "Elizabeth",
+    "Scene": 1007001,
+    "Item": "IDName00004524",
+    "Count": 1,
+    "Offer": "Take King Richard III to Queen Elizabeth in London City.",
+    "Done": "A fine play! Master Shakespeare shall have his licence."
+   },
+   {
+    "Key": 5390900,
+    "Kind": "Deliver",
+    "Npc": "Shakespeare",
+    "Scene": 1007001,
+    "Item": "IDName00004525",
+    "Count": 1,
+    "Offer": "Here is the performance licence. Carry it to Shakespeare in London City.",
+    "Done": "The licence! Macbeth shall be played at last."
+   }
+  ],
+  "Ending": 5399000,
+  "Notes": [
+   "Queen is the pin 'Elizabeth' (London City).",
+   "No 5390500 line: the report back to the Queen is missing, so 5390600 starts from Edward.",
+   "5390900 says only that the Queen agreed; made it a Deliver of Performance License 4525 to close the loop.",
+   "Shakespeare has no pin; London City from generated NPC."
+  ]
+ },
+ {
+  "Story": 540,
+  "Giver": {
+   "Npc": "Randhawa",
+   "Scene": 1048002
+  },
+  "Steps": [
+   {
+    "Key": 5400100,
+    "Kind": "Talk",
+    "Npc": "Srirot",
+    "Scene": 1048004,
+    "Offer": "Have you seen the Taj Mahal near Bombay? Ask Srirot at the Bombay Tavern if you want its story.",
+    "Done": "The Taj Mahal hides more than a tomb, traveller."
+   },
+   {
+    "Key": 5400200,
+    "Kind": "Bring",
+    "Npc": "Srirot",
+    "Scene": 1048004,
+    "Item": "IDName00002137",
+    "Count": 1,
+    "Drop": "Phantom Lord",
+    "Note": "Phantom Lord spawns Inside Taj Mahal 1048020",
+    "Offer": "Deep in the mausoleum lies the Ramayana, her most beloved book, guarded by ghosts and the Phantom Lord. Bring it to me.",
+    "Done": "The Ramayana, out of the dark at last! You have courage."
+   }
+  ],
+  "Ending": 5409000,
+  "Notes": [
+   "Ramayana IDName00002137 is outside the story block."
+  ]
+ },
+ {
+  "Story": 541,
+  "Giver": {
+   "Npc": "Hasan",
+   "Scene": 1047002
+  },
+  "Steps": [
+   {
+    "Key": 5410100,
+    "Kind": "Talk",
+    "Npc": "Meng Zhang",
+    "Scene": 1047002,
+    "Offer": "A Chinese was attacked near the Hanging Gardens of Babylon. His name is Meng Zhang; he is here at Basra Port.",
+    "Done": "I am Meng Zhang, of the Golden Family. You want my tale? First show me your courage."
+   },
+   {
+    "Key": 5410200,
+    "Kind": "Kill",
+    "Npc": "Meng Zhang",
+    "Scene": 1047002,
+    "Target": "Goblin Spearman",
+    "Count": 10,
+    "Note": "journal lists four goblin kinds; Goblin Spearman spawns in Basra Suburb 1047999",
+    "Offer": "Kill ten of the goblins that haunt the Basra Suburb and come back to me.",
+    "Done": "Ten goblins! You are brave indeed. Take this."
+   }
+  ],
+  "Ending": 5419000,
+  "Notes": [
+   "Hasan has pins in Alexander Tavern and Basra Port; Basra Port used.",
+   "Goblin Dart Thrower / Poison Dart Thrower have no spawns; Dart Goblin, Poison Dart Goblin and Jungle Goblin do."
+  ]
+ },
+ {
+  "Story": 542,
+  "Giver": {
+   "Npc": "Wang Er' ge",
+   "Scene": 1051002
+  },
+  "Steps": [
+   {
+    "Key": 5420100,
+    "Kind": "Bring",
+    "Npc": "Wang Er' ge",
+    "Scene": 1051002,
+    "Item": "IDName00002139",
+    "Count": 1,
+    "Drop": "Animated Buddha Guard",
+    "Note": "Borobudur not a scene; Animated Buddha monsters in Semarang Suburb 1051999",
+    "Offer": "Sarira, the relics of the Buddha, lie in the stupa of Borobudur, guarded by living statues. Bring one back to me.",
+    "Done": "A true Sarira! Such a relic belongs with an enlightened master."
+   }
+  ],
+  "Ending": 5429000,
+  "Notes": [
+   "Journal 'Mr. Wang'; pin \"Wang Er' ge\" at Semarang Port.",
+   "Sarira IDName00002139; drop monster chosen by scene."
+  ]
+ },
+ {
+  "Story": 543,
+  "Giver": {
+   "Npc": "Massetto",
+   "Scene": 1022001
+  },
+  "Steps": [
+   {
+    "Key": 5430100,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "Carnival comes to Venice soon. Ask Matteuzzo here in Venice City to ease the limits on wine imports for the holidays.",
+    "Done": "Ease the wine laws? Perhaps, if Venice gains a guest worth having."
+   },
+   {
+    "Key": 5430200,
+    "Kind": "Deliver",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Item": "IDName00004539",
+    "Count": 1,
+    "Offer": "Bring the British Queen to our Carnival. Take this invitation to her chancellor Edward in London City.",
+    "Done": "An invitation from Venice? Her Majesty is in no mood for Venetians."
+   },
+   {
+    "Key": 5430300,
+    "Kind": "Bring",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "Item": "IDName00003463",
+    "Count": 1,
+    "Note": "Porcelain sold by Traders; story article 4523 Chinese China has no source",
+    "Offer": "A Venetian sold Her Majesty a fake antique. A true Chinese porcelain might soften her; bring one.",
+    "Done": "We will test it for a day. If it is genuine, I will answer you."
+   },
+   {
+    "Key": 5430400,
+    "Kind": "Talk",
+    "Npc": "Matteuzzo",
+    "Scene": 1022001,
+    "Offer": "The porcelain is genuine. I will lay your invitation before the Queen; tell Matteuzzo in Venice City to prepare.",
+    "Done": "The Queen may come! Then Venice must be ready."
+   },
+   {
+    "Key": 5430500,
+    "Kind": "Talk",
+    "Npc": "Massetto",
+    "Scene": 1022001,
+    "Offer": "You have served Venice well. Tell Massetto he may supply the wine for the Carnival.",
+    "Done": "Matteuzzo agreed? Ha! Now the money will flow like the wine."
+   },
+   {
+    "Key": 5430700,
+    "Kind": "Bring",
+    "Npc": "Massetto",
+    "Scene": 1022001,
+    "Item": "IDName00003447",
+    "Count": 10,
+    "Note": "only the 10 Brandy checked; Rum/Whiskey/Beer also sold by Traders",
+    "Offer": "Bring me 3 cases of rum, 7 of whiskey, 10 of brandy and 5 of beer for the Carnival.",
+    "Done": "All of it here before the crowds. You have my thanks."
+   }
+  ],
+  "Ending": 5439000,
+  "Notes": [
+   "Two chains (Invitation, Import), endings 5439000 and 5439100; merged.",
+   "5430300 says the porcelain was already given; made it the Bring step."
+  ]
+ },
+ {
+  "Story": 544,
+  "Giver": {
+   "Npc": "Galileo",
+   "Scene": 1022001
+  },
+  "Steps": [
+   {
+    "Key": 5440100,
+    "Kind": "Talk",
+    "Npc": "Elizabeth",
+    "Scene": 1007001,
+    "Offer": "If the English Queen comes to the Carnival, Rome will be angry. Ask Queen Elizabeth in London City how matters stand.",
+    "Done": "Rome has never forgiven my birth, nor my church."
+   },
+   {
+    "Key": 5440200,
+    "Kind": "Deliver",
+    "Npc": "Tyrano Bishop",
+    "Scene": 1018001,
+    "Item": "IDName00004562",
+    "Count": 1,
+    "Note": "generic Letter article",
+    "Offer": "Take this letter to Bishop Tyrano in Genoa City. I would make peace with the Vatican.",
+    "Done": "Peace? The Holy See will answer this with a crusade."
+   },
+   {
+    "Key": 5440350,
+    "Kind": "Deliver",
+    "Npc": "Boucheron",
+    "Scene": 1016001,
+    "Item": "IDName00004540",
+    "Count": 1,
+    "Note": "Tylenol Bishop's Letter; Vatican branch",
+    "Offer": "Carry my letter to Boucheron, the Spanish intelligence officer in Barcelona City.",
+    "Done": "Stay three days. King Philip II will decide on the crusade by then."
+   },
+   {
+    "Key": 5440400,
+    "Kind": "Talk",
+    "Npc": "Drake",
+    "Scene": 1007001,
+    "Offer": "The Vatican will crusade against England. Queen Elizabeth has summoned Sir Drake in London City to meet the enemy.",
+    "Done": "So Rome sends Spain against us. Let them come."
+   },
+   {
+    "Key": 5440500,
+    "Kind": "Talk",
+    "Npc": "Drake",
+    "Scene": 1007001,
+    "Note": "three-day wait",
+    "Offer": "Wait three days, and I will have new orders for you.",
+    "Done": "The plans are made. Listen well."
+   },
+   {
+    "Key": 5440550,
+    "Kind": "Talk",
+    "Npc": "Fayard",
+    "Scene": 1016001,
+    "Offer": "Boucheron wants word of the treasure of Genghis Khan. Fayard in Barcelona City knows the old tales.",
+    "Done": "The treasure of Genghis Khan? The trail starts in Istanbul, they say."
+   },
+   {
+    "Key": 5440600,
+    "Kind": "Bring",
+    "Npc": "Gustav",
+    "Scene": 1035001,
+    "Item": "IDName00003507",
+    "Count": 15,
+    "Note": "Gold sold by Traders; 4541 letter to the King of Sweden also exists",
+    "Offer": "Sail to Stockholm City and win King Gustav to an alliance against the Habsburgs. He will want 15 trunks of gold.",
+    "Done": "Fifteen trunks of gold! Sweden stands with England."
+   },
+   {
+    "Key": 5440800,
+    "Kind": "Talk",
+    "Npc": "Drake",
+    "Scene": 1007001,
+    "Offer": "Tell Sir Drake in London City that Sweden is with England.",
+    "Done": "Gustav agreed! Good news for the Queen."
+   },
+   {
+    "Key": 5440900,
+    "Kind": "Talk",
+    "Npc": "Iclowes",
+    "Scene": 1007001,
+    "Offer": "Ask Iclowes and Mtheva where the treasure of Genghis Khan lies.",
+    "Done": "The treasure is tied to a Chinese porcelain in Istanbul. Go there."
+   }
+  ],
+  "Ending": 5449000,
+  "Notes": [
+   "Three branches (Vatican/Spain 0350,0550; England 0400,0500,0600,0800,0900) merged in journal order, so some givers do not match; offers are worded so they still read right.",
+   "Iclowes and Mtheva have no pins; placed Iclowes in London City (Drake). Mtheva is not a step.",
+   "Endings 5449000-5449400 are branch summaries."
+  ]
+ },
+ {
+  "Story": 545,
+  "Giver": {
+   "Npc": "Betty",
+   "Scene": 1026001
+  },
+  "Steps": [
+   {
+    "Key": 5450100,
+    "Kind": "Talk",
+    "Npc": "Kadeer",
+    "Scene": 1026001,
+    "Offer": "A strange easterner passed through Istanbul. Kadeer, the Chief of Guards in Istanbul City, knows more.",
+    "Done": "Pirates of a strange sort came here, yes. As for your easterner, ask Abba Bakery."
+   },
+   {
+    "Key": 5450200,
+    "Kind": "Talk",
+    "Npc": "Abba Bakery",
+    "Scene": 1026002,
+    "Offer": "Abba Bakery at the Istanbul Port saw him with his own eyes.",
+    "Done": "The easterner? He asked everyone about maps."
+   },
+   {
+    "Key": 5450400,
+    "Kind": "Talk",
+    "Npc": "Crete Prophet",
+    "Scene": 1505001,
+    "Offer": "Artes says the easterner was looking for a map of Crete Island. The Crete Prophet at the Crete Bandit Camp may have seen him.",
+    "Done": "He came to me and went on west, to Corsica Island."
+   },
+   {
+    "Key": 5450500,
+    "Kind": "Talk",
+    "Npc": "Ye Du",
+    "Scene": 1504004,
+    "Offer": "The easterner Ye Du has gone to Corsica Island. Look for him at the Corsica Tavern.",
+    "Done": "I am Ye Du. You seek the treasure of Genghis Khan? First do two things for me."
+   },
+   {
+    "Key": 5450600,
+    "Kind": "Deliver",
+    "Npc": "Coceres",
+    "Scene": 1008001,
+    "Item": "IDName00004562",
+    "Count": 1,
+    "Note": "map of Crete (4467) task not stepped",
+    "Offer": "Take this message to Coceres in Amsterdam City, and find me the map of Crete Island.",
+    "Done": "Ye Du's word! Good. I have a task for you as well."
+   },
+   {
+    "Key": 5450700,
+    "Kind": "Bring",
+    "Npc": "Harold",
+    "Scene": 1001001,
+    "Item": "IDName00000389",
+    "Count": 1,
+    "Note": "Paladin Sword sold in Weapon Stores",
+    "Offer": "Harold, the Norwegian Chancellor in Oslo City, loves fine swords. Bring him a Paladin Sword to win him over.",
+    "Done": "A Paladin Sword! The Dutch East India Company shall have my help."
+   },
+   {
+    "Key": 5450750,
+    "Kind": "Talk",
+    "Npc": "Coceres",
+    "Scene": 1008001,
+    "Offer": "Report to Coceres in Amsterdam City that I will cooperate.",
+    "Done": "Harold is with us. Good work."
+   },
+   {
+    "Key": 5450800,
+    "Kind": "Talk",
+    "Npc": "Ye Du",
+    "Scene": 1504004,
+    "Offer": "Tell Ye Du at the Corsica Tavern that everything is ready.",
+    "Done": "Then we are brothers now. Now hear the truth of the Khan's treasure."
+   }
+  ],
+  "Ending": 5459000,
+  "Notes": [
+   "No 5450300 line: the Artes step (Alexander City pin) is missing; 5450400 goes from Abba Bakery to the Crete Prophet.",
+   "Journal 'prophet from Cret' = pin 'Crete Prophet' (Crete Bandit Camp).",
+   "Coceres has no pin; Amsterdam City from the text.",
+   "'Saint Paladin Sword' = Paladin Sword IDName00000389."
+  ]
+ },
+ {
+  "Story": 546,
+  "Giver": {
+   "Npc": "Chen Wen Ting",
+   "Scene": 1050002
+  },
+  "Steps": [
+   {
+    "Key": 5460100,
+    "Kind": "Kill",
+    "Npc": "Chen Wen Ting",
+    "Scene": 1050002,
+    "Note": "journal: sink Nanyang Skeleton Armed Ships; the world spawns no Skeleton class, so the Nanyang Tiger Armed Ship (the 0.70 journal's Nanyang class in 413) stands in [deviation]",
+    "Offer": "Pirates hold the strait, and the Company's ships cannot pass. Sail out of Malacca and sink one of the Nanyang pirate ships.",
+    "Done": "The strait is clear. The Company's ships can pass again.",
+    "Target": "Tiger Armed Ship",
+    "Count": 1
+   },
+   {
+    "Key": 5460200,
+    "Kind": "Talk",
+    "Npc": "Takahisa Tokugawa",
+    "Scene": 1056002,
+    "Offer": "Go to Edo and talk with the shogunate about the Company. Takahisa Tokugawa waits at the Edo Dock.",
+    "Done": "The Company wants a treaty? The Shogun is in Nagasaki for the parade."
+   },
+   {
+    "Key": 5460300,
+    "Kind": "Talk",
+    "Npc": "Kouetu Hattori",
+    "Scene": 1055002,
+    "Offer": "The Shogun is holding a parade in Nagasaki to prepare to attack Korea. Find Kouetu Hattori at the Nagasaki Dock.",
+    "Done": "You come from Edo? Good. I have work for you."
+   },
+   {
+    "Key": 5460400,
+    "Kind": "Deliver",
+    "Npc": "William Adams",
+    "Scene": 1056002,
+    "Item": "IDName00004542",
+    "Count": 1,
+    "Offer": "Take this list of the Japanese Navy's ships to William Adams of the Company at the Edo Dock.",
+    "Done": "The Japanese navy's ships... the Company must see this."
+   },
+   {
+    "Key": 5460600,
+    "Kind": "Talk",
+    "Npc": "Kouetu Hattori",
+    "Scene": 1055002,
+    "Note": "scouting kept Talk: 5460700 must start from Hattori",
+    "Offer": "Kouetu Hattori wants word of the ports of Zhigu and Quanzhou in Ming lands and of Seoul Port in Korea. Bring it to him at the Nagasaki Dock.",
+    "Done": "Your report on Zhigu, Quanzhou and Seoul is useful. One more task."
+   },
+   {
+    "Key": 5460700,
+    "Kind": "Deliver",
+    "Npc": "William Adams",
+    "Scene": 1056002,
+    "Item": "IDName00004544",
+    "Count": 1,
+    "Offer": "Send this drawing of the armoured ship to William Adams at the Edo Dock.",
+    "Done": "The armoured ship! So this is what they will send against Korea."
+   },
+   {
+    "Key": 5460850,
+    "Kind": "Talk",
+    "Npc": "Admiral Yi",
+    "Scene": 1054001,
+    "Note": "ten-day wait",
+    "Offer": "Warn Admiral Yi at Seoul Port. He needs ten days to find the weakness of the Japanese armoured ships.",
+    "Done": "Ten days of study, and I know where their armour fails."
+   },
+   {
+    "Key": 5460900,
+    "Kind": "Talk",
+    "Npc": "Admiral Yi",
+    "Scene": 1054001,
+    "Note": "torpedoes have no item key or source; kept Talk",
+    "Offer": "Prepare 5000 Poseidon cross gear torpedoes, so we can block the sea and slow the Japanese pirates.",
+    "Done": "The sea is blocked. They will not land soon."
+   },
+   {
+    "Key": 5460950,
+    "Kind": "Deliver",
+    "Npc": "Official",
+    "Scene": 1058001,
+    "Item": "IDName00004543",
+    "Count": 1,
+    "Offer": "Take this letter, written in my blood, to the Ming court. The Official in Beijing City will carry it to the Emperor.",
+    "Done": "The Ming will not let Korea fall. Our army will march.",
+    "Note": "journal 'the imperial of the Ming Dynasty in Beijing': the Ming court; Beijing City's Official takes it"
+   },
+   {
+    "Key": 5461000,
+    "Kind": "Deliver",
+    "Npc": "Admiral Yi",
+    "Scene": 1054001,
+    "Item": "IDName00004583",
+    "Count": 1,
+    "Note": "Imperial's Letter",
+    "Offer": "Take our reply to Admiral Yi at Seoul Port with our rewards.",
+    "Done": "The Ming are coming! Seoul is saved."
+   },
+   {
+    "Key": 5461050,
+    "Kind": "Kill",
+    "Npc": "Admiral Yi",
+    "Scene": 1054001,
+    "Target": "Shogun",
+    "Count": 1,
+    "Note": "Shogun spawns at Shogun's Residence 1056020",
+    "Offer": "Go to Edo and kill the Shogun at his residence, and the war will end.",
+    "Done": "The Shogun is dead, and Korea is safe."
+   }
+  ],
+  "Ending": 5469000,
+  "Notes": [
+   "Chen Wenting = pin 'Chen Wen Ting' (Malacca Port).",
+   "Ming emperor = pin 'Imperial' (Beijing City).",
+   "Admiral Yi / General Lee are the same man; no pin, placed at Seoul Port 1054001.",
+   "No 5460500/5460800 lines; gaps were bridged.",
+   "Endings 5469000 (help Korea) and 5469001 (help Shogun) are branches; 5469100 Seoul saved."
+  ]
+ }
+]

@@ -698,6 +698,10 @@ public sealed partial class ClientSession
 
     public string QuestOffer(QuestDefinition quest) => QuestText(quest.OfferKey, ClientText.Offer(quest));
 
+    /// <summary>The Voyage Log text of a quest: its 0.70 journal line when it has one (story steps), else the offer.</summary>
+    public string QuestJournal(QuestDefinition quest)
+        => quest.JournalKey.Length > 0 || quest.Journal.Length > 0 ? QuestText(quest.JournalKey, quest.Journal) : QuestOffer(quest);
+
     public string QuestText(string key, string fallback)
         => DialogueText(ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback);
 
@@ -732,10 +736,12 @@ public sealed partial class ClientSession
         if (Properties.Int("SeeRw_ListNum") == -quest.Id) SetKnownProperty("SeeRw_ListNum", 0);
         SendQuestState();
         SystemMessage(QuestText(quest.DoneKey, quest.Done));
+        // the last step of a 0.70 story: its ending summary (task.ini <story>9000)
+        if (quest.EndingKey.Length > 0 || quest.Ending.Length > 0) SystemMessage(QuestText(quest.EndingKey, quest.Ending), SystemMessageKind.Information);
         // soundlist.ini SE3011 "task completed"; the line itself goes to the notice box without the skill-up sound
         Send(UiPackets.PlaySound("SE3011"), "(task completed)");
         Send(UiPackets.Custom("NewTaskFlash"), "(task completed)");
-        SystemMessage($"Task completed: {QuestTitle(quest)}. You receive {quest.Gold} silver coins.", SystemMessageKind.Information);
+        SystemMessage(quest.Gold > 0 ? $"Task completed: {QuestTitle(quest)}. You receive {quest.Gold} silver coins." : $"Task completed: {QuestTitle(quest)}.", SystemMessageKind.Information);
         SetMoney(Money + quest.Gold);
         Log.Info(Tag, $"{Name} completes quest {quest.Id} ({quest.Name})");
         // "Profession Exp" (quest skill "PROFESSION") is vocation experience, the other skills' EXP is skill experience
@@ -757,7 +763,13 @@ public sealed partial class ClientSession
                 SystemMessage("Your bag is full: a task reward was lost.", SystemMessageKind.Prompt);
         }
         Save();
-        if (quest.Next != 0 && QuestBook.Find(quest.Next) is { } next && QuestAvailable(next)) StartQuest(next);
+        if (quest.Next != 0 && QuestBook.Find(quest.Next) is { } next)
+        {
+            if (QuestAvailable(next)) StartQuest(next);
+            // a later step of a story gated higher (its sourced pay, RewardCeilings070): its giver offers it at that level
+            else if (next.MinLevel > ProfessionLevel && QuestOpen(next))
+                SystemMessage($"The story goes on at profession level {next.MinLevel}: {(Context.Data.Npcs.TryGetValue(next.Giver, out NpcDefinition? by) ? by.Name : "its giver")} will have the next task for you then.", SystemMessageKind.Information);
+        }
     }
 
     /// <summary>What a "choose one" reward is picked by (QuestRewards): sex, profession, worn weapon, skill levels.</summary>
