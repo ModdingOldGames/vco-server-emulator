@@ -131,10 +131,12 @@ public sealed class Mover
         long start = now;
         if (chained)
         {
-            // the next chord is sent a moment before the last one ends (or the timer wakes a little late): it starts when
-            // the last one ends, within a second either way
+            // the next chord is sent a moment before the last one ends: it starts when the last one ends. When the timer
+            // wakes late (a busy machine), it starts now from the last one's end: the clients have stood there since,
+            // and a start at the end put the ship that far along the new chord, a jump at every late chord (up to
+            // 1.2 m on a loaded test run, ShipManoeuvreTests "chord 18 starts 1,23 from the end of the last").
             long end = EndTimestamp;
-            if (Math.Abs(now - end) < GameClock.Frequency) start = end;
+            if (Math.Abs(now - end) < GameClock.Frequency) start = Math.Max(end, now);
         }
         _startX = leg.FromX;
         _startZ = leg.FromZ;
