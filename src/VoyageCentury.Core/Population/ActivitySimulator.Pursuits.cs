@@ -618,7 +618,7 @@ public sealed partial class ActivitySimulator
             bot.Note($"sunk by the {ship.Name}", at);
             return false;
         }
-        _progress.GainExperience(record, "SKILL_SEABATTLE", (long)ship.Hull * Skills.SeaBattleExperiencePerDamage);
+        _progress.GainExperience(record, "SKILL_SEABATTLE", (long)ship.Hull * Skills.SeaBattleExperiencePerDamage * Math.Max(0, ship.HitExperiencePercent) / 100);
         _progress.AddMoney(record, ship.Gold);
         bot.SilverEarned += ship.Gold;
         record.ShipsSunk++;

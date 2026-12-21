@@ -81,6 +81,65 @@ public sealed class SeaBalanceTests
         }
     }
 
+    /// <summary>Seeded fights of a rank and kind against a warship of a level (Sea Battle level = 10 x the ship level): the share
+    /// won, and the mean length and Sea Battle experience (hits and sinking) of the won fights.</summary>
+    /// <param name="unsinkable">The captain's hull made too large to lose: every fight is won, so its experience is the ship's.</param>
+    private (int Won, double Seconds, double Experience) Fights(int rank, string kind, int tier, int seed, int duels = 100, bool unsinkable = false)
+    {
+        SeaDuelCaptain captain = SeaDuelCaptain.OnClass(_sea, Warship(tier), seaBattleLevel: Math.Max(1, tier * 10));
+        if (unsinkable) captain.Hull = 10_000_000;
+        int perDamage = new GameRules().Skills.SeaBattleExperiencePerDamage;
+        var random = new Random(seed);
+        int won = 0;
+        long seconds = 0, experience = 0;
+        for (int i = 0; i < duels; i++)
+        {
+            SeaDuelResult result = SeaBattleSim.Duel(_sea, _combat, captain, Pirate(rank, kind), random, experiencePerDamage: perDamage);
+            if (!result.Won) continue;
+            won++;
+            seconds += result.Seconds;
+            experience += result.Experience;
+        }
+        return (100 * won / duels, won == 0 ? 0 : (double)seconds / won, won == 0 ? 0 : (double)experience / won);
+    }
+
+    /// <summary>Sea Battle experience of a won fight (hits and sinking) per rank (index 0 = rank 1) for the warship level that
+    /// meets the rank without cargo, made unsinkable so that it wins every fight, on the ladder before its hull and sails came down to BBO's (seacombat.json of 2026-12-20; mean of the
+    /// Smuggling, Raiding and Armed ships; docs/research/pirate-ship-hp.md "Fight length and experience").</summary>
+    private static readonly int[] ExperienceBefore = [3014, 6267, 11264, 16253, 22627, 28655, 38079, 51088, 67324, 88002, 111085, 126753, 145833];
+
+    [Fact]
+    public void Experience_per_fight_stays_where_it_was_when_the_ladder_follows_BBO()
+    {
+        _output.WriteLine("| Rank | Kind | Hull / sails | Captain | Won % | Seconds (won) | EXP per won fight | Same captain, unsinkable: seconds | Same captain, unsinkable: EXP |");
+        _output.WriteLine("|---|---|---|---|---|---|---|---|---|");
+        var means = new List<int>();
+        foreach (PirateRank r in _combat.Ranks.OrderBy(r => r.Rank))
+        {
+            double sum = 0;
+            // the warship level that meets this rank without cargo (rank = level + 1)
+            int tier = Math.Clamp(r.Rank - _combat.Encounters.NoCargoRankAboveShipTier, 0, 9);
+            foreach (string kind in new[] { "Smuggling", "Raiding", "Armed" })
+            {
+                SeaNpcDefinition pirate = Pirate(r.Rank, kind);
+                (int won, double seconds, double experience) = Fights(r.Rank, kind, tier, 300 + r.Rank);
+                (int topWon, double topSeconds, double topExperience) = Fights(r.Rank, kind, tier, 400 + r.Rank, unsinkable: true);
+                Assert.True(topWon > 0, $"rank {r.Rank} {kind}: the unsinkable captain never won");
+                sum += topExperience;
+                _output.WriteLine($"| {r.Rank} {r.Name} | {kind} | {pirate.Hull:N0} / {pirate.Sail:N0} | warship {tier} | {won} | {seconds:F0} | {experience:N0} | {topSeconds:F0} | {topExperience:N0} |");
+            }
+            means.Add((int)Math.Round(sum / 3));
+        }
+        _output.WriteLine("EXP per won fight by rank: [" + string.Join(", ", means) + "]");
+        Assert.Equal(_combat.Ranks.Count, ExperienceBefore.Length);
+        for (int i = 0; i < means.Count; i++)
+        {
+            double ratio = means[i] / (double)ExperienceBefore[i];
+            _output.WriteLine($"rank {i + 1}: {ratio:P0} of before");
+            Assert.True(ratio is >= 0.85 and <= 1.15, $"rank {i + 1}: {means[i]} EXP per won fight, {ExperienceBefore[i]} before ({ratio:P0})");
+        }
+    }
+
     [Fact]
     public void Raiders_board_only_after_the_guns_and_with_more_men()
     {

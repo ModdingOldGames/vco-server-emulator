@@ -64,8 +64,8 @@
       "NameKey": "IDName00005019",
       "Level": 8,
       "Model": 2011001,
-      "Hull": 380,
-      "Sail": 300,
+      "Hull": 310,
+      "Sail": 480,
       "Sailors": 26,
       "Cannons": 2,
       "Cannon": "IDName00000579",
@@ -75,7 +75,8 @@
       "ArmourSail": 0,
       "Speed": 9,
       "Gold": 150,
-      "Reputation": 10
+      "Reputation": 10,
+      "ExperiencePercent": 115
     },
     {
       "Rank": 2,
@@ -83,8 +84,8 @@
       "NameKey": "IDName00005020",
       "Level": 15,
       "Model": 2011032,
-      "Hull": 1000,
-      "Sail": 390,
+      "Hull": 500,
+      "Sail": 830,
       "Sailors": 32,
       "Cannons": 5,
       "Cannon": "IDName00000588",
@@ -94,7 +95,8 @@
       "ArmourSail": 3,
       "Speed": 9.5,
       "Gold": 450,
-      "Reputation": 20
+      "Reputation": 20,
+      "ExperiencePercent": 135
     },
     {
       "Rank": 3,
@@ -102,8 +104,8 @@
       "NameKey": "IDName00005021",
       "Level": 25,
       "Model": 2011034,
-      "Hull": 1840,
-      "Sail": 610,
+      "Hull": 770,
+      "Sail": 1300,
       "Sailors": 44,
       "Cannons": 10,
       "Cannon": "IDName00000592",
@@ -113,7 +115,8 @@
       "ArmourSail": 6,
       "Speed": 10,
       "Gold": 870,
-      "Reputation": 30
+      "Reputation": 30,
+      "ExperiencePercent": 155
     },
     {
       "Rank": 4,
@@ -121,8 +124,8 @@
       "NameKey": "IDName00005022",
       "Level": 35,
       "Model": 2011028,
-      "Hull": 2700,
-      "Sail": 900,
+      "Hull": 1230,
+      "Sail": 2080,
       "Sailors": 56,
       "Cannons": 14,
       "Cannon": "IDName00000596",
@@ -132,7 +135,8 @@
       "ArmourSail": 9,
       "Speed": 10.5,
       "Gold": 1380,
-      "Reputation": 40
+      "Reputation": 40,
+      "ExperiencePercent": 140
     },
     {
       "Rank": 5,
@@ -140,8 +144,8 @@
       "NameKey": "IDName00005023",
       "Level": 45,
       "Model": 2011029,
-      "Hull": 3660,
-      "Sail": 1320,
+      "Hull": 1730,
+      "Sail": 3030,
       "Sailors": 76,
       "Cannons": 18,
       "Cannon": "IDName00000602",
@@ -151,7 +155,8 @@
       "ArmourSail": 12,
       "Speed": 11,
       "Gold": 1970,
-      "Reputation": 50
+      "Reputation": 50,
+      "ExperiencePercent": 140
     },
     {
       "Rank": 6,
@@ -159,8 +164,8 @@
       "NameKey": "IDName00005024",
       "Level": 55,
       "Model": 2011013,
-      "Hull": 4600,
-      "Sail": 1720,
+      "Hull": 2650,
+      "Sail": 4580,
       "Sailors": 92,
       "Cannons": 22,
       "Cannon": "IDName00000605",
@@ -170,7 +175,8 @@
       "ArmourSail": 15,
       "Speed": 11.5,
       "Gold": 2640,
-      "Reputation": 60
+      "Reputation": 60,
+      "ExperiencePercent": 115
     },
     {
       "Rank": 7,
@@ -178,8 +184,8 @@
       "NameKey": "IDName00005025",
       "Level": 65,
       "Model": 2011005,
-      "Hull": 5720,
-      "Sail": 2460,
+      "Hull": 4350,
+      "Sail": 7530,
       "Sailors": 116,
       "Cannons": 27,
       "Cannon": "IDName00000608",
@@ -189,7 +195,8 @@
       "ArmourSail": 18,
       "Speed": 12,
       "Gold": 3370,
-      "Reputation": 70
+      "Reputation": 70,
+      "ExperiencePercent": 95
     },
     {
       "Rank": 8,
@@ -197,8 +204,8 @@
       "NameKey": "IDName00005026",
       "Level": 75,
       "Model": 2011036,
-      "Hull": 7160,
-      "Sail": 3780,
+      "Hull": 5450,
+      "Sail": 9440,
       "Sailors": 136,
       "Cannons": 31,
       "Cannon": "IDName00000611",
@@ -208,7 +215,8 @@
       "ArmourSail": 21,
       "Speed": 12.5,
       "Gold": 4180,
-      "Reputation": 80
+      "Reputation": 80,
+      "ExperiencePercent": 100
     },
     {
       "Rank": 9,
@@ -216,8 +224,8 @@
       "NameKey": "IDName00005027",
       "Level": 85,
       "Model": 2011010,
-      "Hull": 8820,
-      "Sail": 5520,
+      "Hull": 6710,
+      "Sail": 11630,
       "Sailors": 160,
       "Cannons": 34,
       "Cannon": "IDName00000614",
@@ -227,7 +235,8 @@
       "ArmourSail": 24,
       "Speed": 13,
       "Gold": 5050,
-      "Reputation": 90
+      "Reputation": 90,
+      "ExperiencePercent": 110
     },
     {
       "Rank": 10,
@@ -235,8 +244,8 @@
       "NameKey": "IDName00005028",
       "Level": 95,
       "Model": 2011009,
-      "Hull": 10800,
-      "Sail": 7980,
+      "Hull": 8210,
+      "Sail": 14220,
       "Sailors": 192,
       "Cannons": 39,
       "Cannon": "IDName00000617",
@@ -246,7 +255,8 @@
       "ArmourSail": 27,
       "Speed": 13.5,
       "Gold": 5970,
-      "Reputation": 100
+      "Reputation": 100,
+      "ExperiencePercent": 115
     },
     {
       "Rank": 11,
@@ -254,8 +264,8 @@
       "NameKey": "IDName00005029",
       "Level": 100,
       "Model": 2011016,
-      "Hull": 13320,
-      "Sail": 11100,
+      "Hull": 10130,
+      "Sail": 17550,
       "Sailors": 264,
       "Cannons": 43,
       "Cannon": "IDName00000617",
@@ -265,7 +275,8 @@
       "ArmourSail": 30,
       "Speed": 14,
       "Gold": 6960,
-      "Reputation": 110
+      "Reputation": 110,
+      "ExperiencePercent": 125
     },
     {
       "Rank": 12,
@@ -273,8 +284,8 @@
       "NameKey": "IDName00005030",
       "Level": 110,
       "Model": 2011016,
-      "Hull": 15320,
-      "Sail": 12760,
+      "Hull": 11650,
+      "Sail": 20180,
       "Sailors": 304,
       "Cannons": 50,
       "Cannon": "IDName00000617",
@@ -284,7 +295,8 @@
       "ArmourSail": 33,
       "Speed": 14.5,
       "Gold": 7990,
-      "Reputation": 120
+      "Reputation": 120,
+      "ExperiencePercent": 125
     },
     {
       "Rank": 13,
@@ -292,8 +304,8 @@
       "NameKey": "IDName00005031",
       "Level": 120,
       "Model": 2011016,
-      "Hull": 17620,
-      "Sail": 14680,
+      "Hull": 13400,
+      "Sail": 23220,
       "Sailors": 349,
       "Cannons": 57,
       "Cannon": "IDName00000617",
@@ -303,7 +315,8 @@
       "ArmourSail": 36,
       "Speed": 15,
       "Gold": 9090,
-      "Reputation": 130
+      "Reputation": 130,
+      "ExperiencePercent": 125
     }
   ],
   "Kinds": [

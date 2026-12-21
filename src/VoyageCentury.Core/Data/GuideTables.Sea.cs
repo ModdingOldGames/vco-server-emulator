@@ -127,7 +127,7 @@ public static partial class GuideTables
     /// <summary>Pirate ranks (before the Smuggling / Raiding / Armed and elite / boss modifiers).</summary>
     [GuideTable("sea-pirate-ranks")]
     private static string SeaPirateRanks(Context context, string args)
-        => Table(["Rank", "Pirate", "Level", "Hull", "Sails", "Sailors", "Cannons", "Hit %", "Armour", "Speed", "Silver", "Reputation"],
+        => Table(["Rank", "Pirate", "Level", "Hull", "Sails", "Sailors", "Cannons", "Hit %", "Armour", "Speed", "Silver", "Reputation", "EXP %"],
             SeaContent.Load(context.Settings).Ranks.OrderBy(r => r.Rank).Select(r => new object?[]
             {
                 r.Rank,
@@ -142,6 +142,7 @@ public static partial class GuideTables
                 r.Speed,
                 r.Gold,
                 r.Reputation,
+                r.ExperiencePercent,
             }));
 
     /// <summary>The sea battlefields: name, pirates, the pirate ranks of their entrances and the flagship.</summary>

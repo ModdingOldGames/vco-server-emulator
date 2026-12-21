@@ -17,7 +17,10 @@ public enum SeaDuelOutcome
     Draw,
 }
 
-public readonly record struct SeaDuelResult(SeaDuelOutcome Outcome, int Seconds, int HullLeft, int SailorsLeft, int Boardings, int PirateHullLeft)
+/// <param name="Experience">Sea Battle experience the captain earned: every hit's hull and sail damage up to what the pirate had
+/// left (ClientSession.ApplySeaNpcDamage) and the sinking (GrantSeaSpoils), both scaled by the pirate's HitExperiencePercent.</param>
+public readonly record struct SeaDuelResult(SeaDuelOutcome Outcome, int Seconds, int HullLeft, int SailorsLeft, int Boardings, int PirateHullLeft,
+    long Experience = 0)
 {
     public bool Won => Outcome is SeaDuelOutcome.Sank or SeaDuelOutcome.DroveOff;
 }
@@ -63,8 +66,9 @@ public static class SeaBattleSim
 {
     /// <param name="deckSeconds">With the boarding deck on (BoardingRules.Enabled): the seconds a boarding holds both ships out of
     /// the gun fight (BoardingRules.SimDeckSeconds); the crews' losses keep the calculated rounds as a stand-in for the deck.</param>
+    /// <param name="experiencePerDamage">GameRules Skills.SeaBattleExperiencePerDamage (rules.json; 5 by default).</param>
     public static SeaDuelResult Duel(SeaData sea, SeaCombatData combat, SeaDuelCaptain me, SeaNpcDefinition pirate, Random random, int maxSeconds = 1200,
-        int deckSeconds = 0)
+        int deckSeconds = 0, int experiencePerDamage = 5)
     {
         ShipRules rules = sea.Rules;
         SeaAiRules ai = combat.Ai;
@@ -73,7 +77,11 @@ public static class SeaBattleSim
         CannonDefinition theirCannon = sea.FindCannon(pirate.Cannon) ?? sea.DefaultCannon;
         AmmunitionDefinition theirBall = sea.FindAmmunition(pirate.Ammunition) ?? sea.DefaultAmmunition;
         int hull = me.Hull, sailors = me.Sailors, hullMax = Math.Max(1, me.Hull);
-        int theirHull = pirate.Hull, theirSailors = pirate.Sailors;
+        int theirHull = pirate.Hull, theirSailors = pirate.Sailors, theirSail = pirate.Sail;
+        long experience = 0;
+        int hitExperience = Math.Max(0, pirate.HitExperiencePercent);
+        long Sunk() => experience + (long)pirate.Hull * Math.Max(0, combat.SinkExperiencePercentOfHull) / 100 * Math.Max(0, pirate.ExperiencePercent) / 100
+            * hitExperience / 100;
         int flee = pirate.FleePercent >= 0 ? pirate.FleePercent : pirate.Boss ? 0 : ai.FleeHullPercent;
         int myReload = (int)Math.Ceiling(Math.Max(0.5f, myCannon.ReloadSeconds));
         int theirReload = (int)Math.Ceiling(Math.Max(1f, theirCannon.ReloadSeconds));
@@ -88,11 +96,14 @@ public static class SeaBattleSim
                 VolleyDamage damage = CombatRules.Volley(hits, myCannon.Attack, myBall, pirate.ArmourHull, pirate.ArmourSail, 100, random);
                 if (hits > 0)
                 {
+                    int counted = Math.Min(damage.Hull, Math.Max(0, theirHull)) + Math.Min(damage.Sail, Math.Max(0, theirSail));
+                    experience += (long)counted * experiencePerDamage * hitExperience / 100;
                     theirHull -= damage.Hull;
+                    theirSail = Math.Max(0, theirSail - damage.Sail);
                     theirSailors = Math.Max(0, theirSailors - damage.Sailors);
                 }
-                if (theirHull <= 0 || theirSailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Sank, t, hull, sailors, boardings, Math.Max(0, theirHull));
-                if (flee > 0 && theirHull * 100 < pirate.Hull * flee) return new SeaDuelResult(SeaDuelOutcome.DroveOff, t, hull, sailors, boardings, theirHull);
+                if (theirHull <= 0 || theirSailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Sank, t, hull, sailors, boardings, Math.Max(0, theirHull), Sunk());
+                if (flee > 0 && theirHull * 100 < pirate.Hull * flee) return new SeaDuelResult(SeaDuelOutcome.DroveOff, t, hull, sailors, boardings, theirHull, experience);
             }
             if (t >= theirNext)
             {
@@ -104,7 +115,7 @@ public static class SeaBattleSim
                     hull -= damage.Hull;
                     sailors = Math.Max(0, sailors - damage.Sailors);
                 }
-                if (hull <= 0) return new SeaDuelResult(SeaDuelOutcome.Lost, t, 0, sailors, boardings, theirHull);
+                if (hull <= 0) return new SeaDuelResult(SeaDuelOutcome.Lost, t, 0, sailors, boardings, theirHull, experience);
             }
             if (pirate.Rams && t >= ramNext && t >= 10)
             {
@@ -113,7 +124,7 @@ public static class SeaBattleSim
                 hull -= ram;
                 sailors = Math.Max(0, sailors - Math.Max(1, ram / 25));
                 theirHull -= Math.Max(1, ram / 10);
-                if (hull <= 0) return new SeaDuelResult(SeaDuelOutcome.Lost, t, 0, sailors, boardings, theirHull);
+                if (hull <= 0) return new SeaDuelResult(SeaDuelOutcome.Lost, t, 0, sailors, boardings, theirHull, experience);
             }
             if (pirate.Boards && t >= boardNext && theirSailors > 0
                 && theirSailors * 100L >= (long)Math.Max(1, sailors) * Math.Max(100, ai.BoardCrewAdvantagePercent)
@@ -124,8 +135,9 @@ public static class SeaBattleSim
                 (int lostMine, int lostTheirs) = SeaWorld.BoardingFight(theirSailors, sailors, pirate.Rank, me.SeaBattleLevel, ai.BoardingRounds, random);
                 sailors -= lostMine;
                 theirSailors -= lostTheirs;
-                if (sailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Captured, t + deckSeconds, hull, 0, boardings, theirHull);
-                if (theirSailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Sank, t + deckSeconds, hull, sailors, boardings, theirHull);
+                if (sailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Captured, t + deckSeconds, hull, 0, boardings, theirHull, experience);
+                // a beaten crew settles as a sinking (BoardingDirectory: the prize of a beaten ship is the sinking's)
+                if (theirSailors <= 0) return new SeaDuelResult(SeaDuelOutcome.Sank, t + deckSeconds, hull, sailors, boardings, theirHull, Sunk());
                 // both ships lie alongside while the crews fight on deck: no gun fires meanwhile
                 if (deckSeconds > 0)
                 {
@@ -136,7 +148,7 @@ public static class SeaBattleSim
                 }
             }
         }
-        return new SeaDuelResult(SeaDuelOutcome.Draw, maxSeconds, hull, sailors, boardings, theirHull);
+        return new SeaDuelResult(SeaDuelOutcome.Draw, maxSeconds, hull, sailors, boardings, theirHull, experience);
     }
 
     /// <summary>Wins (sank or drove off) out of n seeded duels.</summary>

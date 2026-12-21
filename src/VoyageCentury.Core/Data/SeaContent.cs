@@ -138,6 +138,10 @@ public sealed class PirateRank
     public float Speed { get; set; } = 9f;
     public int Gold { get; set; } = 150;
     public int Reputation { get; set; } = 10;
+    /// <summary>Sea Battle experience per point of damage (and of the sinking) against this rank, percent: the ladder's hull and
+    /// sails follow BBO's (docs/research/pirate-ship-hp.md), this keeps a fight's experience where the older, sturdier ladder
+    /// had it [server].</summary>
+    public int ExperiencePercent { get; set; } = 100;
 }
 
 /// <summary>Ship type of a pirate (client task names: Smuggling, Raiding, Armed Ship) as multipliers on its rank.</summary>
@@ -483,6 +487,7 @@ public static class SeaContent
             Boards = k.Boards,
             CarriesCargo = k.Cargo,
             ExperiencePercent = grade.ExperiencePercent,
+            HitExperiencePercent = Math.Max(0, r.ExperiencePercent),
             SailCloth = SeaNpcDefinition.PirateBlackSailCloth,
             X = x,
             Z = z,

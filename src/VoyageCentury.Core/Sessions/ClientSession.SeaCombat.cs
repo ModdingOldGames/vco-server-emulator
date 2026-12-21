@@ -565,7 +565,7 @@ public sealed partial class ClientSession
         int counted = Math.Min(hull, Math.Max(0, ship.Hull)) + Math.Min(sail, Math.Max(0, ship.Sail));
         bool drifter = SeaWorld.IsDrifter(definition);
         // wreckage teaches no sea battle
-        if (InWorld && !drifter) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
+        if (InWorld && !drifter) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage * Math.Max(0, definition.HitExperiencePercent) / 100);
         ship.Hull -= hull;
         ship.Sail = Math.Max(0, ship.Sail - sail);
         ship.Sailors = Math.Max(0, ship.Sailors - sailors);

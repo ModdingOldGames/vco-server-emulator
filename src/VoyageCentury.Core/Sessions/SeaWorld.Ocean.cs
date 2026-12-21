@@ -73,7 +73,8 @@ public sealed partial class SeaWorld
     {
         ShipGrade? grade = spawn.Boss ? Combat.Boss : spawn.Elite ? Combat.Elite : null;
         SeaNpcDefinition ship = SeaContent.Pirate(Combat, id, scene, spawn.Prefix, rank, spawn.Kind, x, z, spawn.Name, grade);
-        if (spawn.Hull > 0) ship.Hull = spawn.Hull;
+        // a documented boss hull (Fandom / 17173 lists) is not the ladder's: its experience is the plain rate
+        if (spawn.Hull > 0) { ship.Hull = spawn.Hull; ship.HitExperiencePercent = 100; }
         if (spawn.Sail > 0) ship.Sail = spawn.Sail;
         if (spawn.Sailors > 0) ship.Sailors = spawn.Sailors;
         if (spawn.Model > 0) ship.Model = spawn.Model;

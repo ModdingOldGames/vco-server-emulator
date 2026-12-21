@@ -131,7 +131,8 @@ public sealed partial class ClientSession
         SeaNpcDefinition definition = ship.Definition;
         SeaWorld sea = Sea;
         SeaCombatData combat = sea.Combat;
-        long experience = (long)definition.Hull * Math.Max(0, combat.SinkExperiencePercentOfHull) / 100 * Math.Max(0, definition.ExperiencePercent) / 100;
+        long experience = (long)definition.Hull * Math.Max(0, combat.SinkExperiencePercentOfHull) / 100 * Math.Max(0, definition.ExperiencePercent) / 100
+            * Math.Max(0, definition.HitExperiencePercent) / 100;
         if (definition.Rank > 0 && experience > 0) GainSkillExperience("SKILL_SEABATTLE", experience);
 
         if (definition.Rank > 0 && experience > 0)

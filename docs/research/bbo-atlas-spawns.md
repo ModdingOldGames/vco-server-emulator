@@ -108,7 +108,8 @@ hull [server], balanced by SeaBalanceTests):
 
 Not halved: BBO's ship hulls are *below* ours at every rank (0.3-0.8x), so there is no sign of the 2x mob inflation; the 2x rule is
 established for land monsters only. Not applied either: our ladder is a balanced [server] choice and there is no 0.70 ship hull to
-anchor on. Owner decision: lower the pirate ladder toward BBO's (it would make sea fights much shorter; SeaBalanceTests to re-run).
+anchor on. Owner decision: lower the pirate ladder toward BBO's. Done 2026-12-21: docs/research/pirate-ship-hp.md (ranks 1-7 =
+BBO Armed / 1.3, sails = BBO's; ranks 8-13 along BBO's curve; experience per fight kept by a per-rank ExperiencePercent).
 
 ## Conflicts
 

@@ -239,7 +239,7 @@ public sealed partial class ClientSession
         SetBumping(1);
         Sea.Later(2, () => { if (InWorld) SetBumping(0); });
         ShipEffect(npc != null ? npc.Definition.Id : player!.ObjectId, player, "bump", x, z);
-        GainSkillExperience("SKILL_SEABATTLE", (long)hull * Rule.Skills.SeaBattleExperiencePerDamage);
+        GainSkillExperience("SKILL_SEABATTLE", (long)hull * Rule.Skills.SeaBattleExperiencePerDamage * (npc != null ? Math.Max(0, npc.Definition.HitExperiencePercent) : 100) / 100);
         WearShipArm(ram: true, (int)Math.Ceiling(hull * Pvp.RamWearPercentOfDamage / 100.0));
         int recoil = Math.Max(1, hull / 10);
         if (ShipHull - recoil > Sea.Data.Rules.SunkDurability) SetShipHull(ShipHull - recoil);

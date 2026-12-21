@@ -269,22 +269,26 @@ Pirates come in thirteen ranks, from Peg Leg up to Nightmare. Each rank is one o
 **Elite** ships have twice the hull, x1.5 guns, and give three times the silver and EXP. **Bosses** have five times the
 hull and x2.5 crew, and give ten times the silver and EXP.
 
+Pirate hulls and sails follow what Bounty Bay Online's pirates show *(BBO)*: light hulls, sails about a third stronger
+than the hull. Fights are short; the **EXP %** column makes up for the lighter hulls, so a fight pays about what it did
+when the hulls were heavier *(est.)*.
+
 <!-- gen:sea-pirate-ranks -->
-| Rank | Pirate | Level | Hull | Sails | Sailors | Cannons | Hit % | Armour | Speed | Silver | Reputation |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Peg Leg Ship Captain | 8 | 380 | 300 | 26 | 2 | 50 | 0 | 9 | 150 | 10 |
-| 2 | Iron Hand Ship Captain | 15 | 1,000 | 390 | 32 | 5 | 57 | 4 | 9.5 | 450 | 20 |
-| 3 | Steel Tooth Ship Captain | 25 | 1,840 | 610 | 44 | 10 | 59 | 8 | 10 | 870 | 30 |
-| 4 | Golden Eye Ship Captain | 35 | 2,700 | 900 | 56 | 14 | 61 | 12 | 10.5 | 1,380 | 40 |
-| 5 | Jackal Ship Captain | 45 | 3,660 | 1,320 | 76 | 18 | 63 | 16 | 11 | 1,970 | 50 |
-| 6 | Falcon Ship Captain | 55 | 4,600 | 1,720 | 92 | 22 | 65 | 20 | 11.5 | 2,640 | 60 |
-| 7 | Tiger Ship Captain | 65 | 5,720 | 2,460 | 116 | 27 | 67 | 24 | 12 | 3,370 | 70 |
-| 8 | Skeleton Ship Captain | 75 | 7,160 | 3,780 | 136 | 31 | 69 | 28 | 12.5 | 4,180 | 80 |
-| 9 | Devil Ship Captain | 85 | 8,820 | 5,520 | 160 | 34 | 71 | 32 | 13 | 5,050 | 90 |
-| 10 | Hades Ship Captain | 95 | 10,800 | 7,980 | 192 | 39 | 73 | 36 | 13.5 | 5,970 | 100 |
-| 11 | Scorpion Ship Captain | 100 | 13,320 | 11,100 | 264 | 43 | 75 | 40 | 14 | 6,960 | 110 |
-| 12 | Terror Ship Captain | 110 | 15,320 | 12,760 | 304 | 50 | 77 | 44 | 14.5 | 7,990 | 120 |
-| 13 | Nightmare Ship Captain | 120 | 17,620 | 14,680 | 349 | 57 | 79 | 48 | 15 | 9,090 | 130 |
+| Rank | Pirate | Level | Hull | Sails | Sailors | Cannons | Hit % | Armour | Speed | Silver | Reputation | EXP % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Peg Leg Ship Captain | 8 | 310 | 480 | 26 | 2 | 50 | 0 | 9 | 150 | 10 | 115 |
+| 2 | Iron Hand Ship Captain | 15 | 500 | 830 | 32 | 5 | 57 | 4 | 9.5 | 450 | 20 | 135 |
+| 3 | Steel Tooth Ship Captain | 25 | 770 | 1,300 | 44 | 10 | 59 | 8 | 10 | 870 | 30 | 155 |
+| 4 | Golden Eye Ship Captain | 35 | 1,230 | 2,080 | 56 | 14 | 61 | 12 | 10.5 | 1,380 | 40 | 140 |
+| 5 | Jackal Ship Captain | 45 | 1,730 | 3,030 | 76 | 18 | 63 | 16 | 11 | 1,970 | 50 | 140 |
+| 6 | Falcon Ship Captain | 55 | 2,650 | 4,580 | 92 | 22 | 65 | 20 | 11.5 | 2,640 | 60 | 115 |
+| 7 | Tiger Ship Captain | 65 | 4,350 | 7,530 | 116 | 27 | 67 | 24 | 12 | 3,370 | 70 | 95 |
+| 8 | Skeleton Ship Captain | 75 | 5,450 | 9,440 | 136 | 31 | 69 | 28 | 12.5 | 4,180 | 80 | 100 |
+| 9 | Devil Ship Captain | 85 | 6,710 | 11,630 | 160 | 34 | 71 | 32 | 13 | 5,050 | 90 | 110 |
+| 10 | Hades Ship Captain | 95 | 8,210 | 14,220 | 192 | 39 | 73 | 36 | 13.5 | 5,970 | 100 | 115 |
+| 11 | Scorpion Ship Captain | 100 | 10,130 | 17,550 | 264 | 43 | 75 | 40 | 14 | 6,960 | 110 | 125 |
+| 12 | Terror Ship Captain | 110 | 11,650 | 20,180 | 304 | 50 | 77 | 44 | 14.5 | 7,990 | 120 | 125 |
+| 13 | Nightmare Ship Captain | 120 | 13,400 | 23,220 | 349 | 57 | 79 | 48 | 15 | 9,090 | 130 | 125 |
 <!-- /gen -->
 
 How pirate ships behave:
@@ -350,7 +354,8 @@ attacks: for a minute your hull or sails lose 100 points every 30 s (500 from ra
 A ship whose hull reaches 0 sinks. Her spoils go straight into your bag, or into your hold for trade goods:
 
 - **Silver** and **reputation** of her rank (more for smugglers, elites and bosses).
-- **Sea Battle EXP** = her hull x 50%, times 3 for an elite or 10 for a boss. Party members get 30% of it.
+- **Sea Battle EXP** = her hull x 50% x her rank's EXP % (table above), times 3 for an elite or 10 for a boss. Party
+  members get 30% of it.
 - Elites and bosses: valuables, drawings, cloth (elites) and sometimes boss cannons.
 - A **drawing** (a recipe for a weapon, uniform or figurehead) now and then.
 - From smugglers, **1-3 trade goods** of their rank level.
@@ -359,7 +364,8 @@ A ship whose hull reaches 0 sinks. Her spoils go straight into your bag, or into
 
 When someone sinks a boss, the whole server is told.
 
-Every point of hull and sail damage you deal gives **5 Sea Battle EXP**, except against drifting wrecks. Sea Battle EXP
+Every point of hull and sail damage you deal gives **5 Sea Battle EXP** x the pirate rank's EXP % (other ships 100%),
+except against drifting wrecks. Sea Battle EXP
 also trains your ship's Military Equipment (see [[guide:ship-stats|Ship stats]]).
 
 ## Wrecks and salvage

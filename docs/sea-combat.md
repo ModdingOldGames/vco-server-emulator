@@ -599,8 +599,10 @@ boarded at once, the respawn went to the start port). Numbers are [server]: no 2
 
 `SeaBattleSim.Duel` runs the server's formulas (SeaHits, Volley, flee threshold, boarding rule and crew fight, rams) for a
 captain on a ships.json warship class against one NPC ship, both firing at their reload times (positions and arcs left out:
-the even case of a real fight), seeded. Peg Leg (rank 1) is now hull 380, sail 300, 26 sailors, 2 guns a side, hit 50 %
-(was 450/320/30/55, above the starter ship's 400 hull) [server]. Results (100-200 seeded duels each):
+the even case of a real fight), seeded. Peg Leg (rank 1) is hull 310, sail 480, 26 sailors, 2 guns a side, hit 50 %
+(was 450/320/30/55, then 380/300 [server]). Since 2026-12-21 the ladder's hull and sails follow BBO's pirate ships and each
+rank's ExperiencePercent keeps a fight's Sea Battle experience where it was: docs/research/pirate-ship-hp.md (old and new
+ladder, fight length before / after; the duel also counts the pirate's sails and the experience). Results (100-200 seeded duels each):
 
 | Captain | Pirate | Won (sank or drove off) |
 |---|---|---|
