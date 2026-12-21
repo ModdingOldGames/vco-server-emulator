@@ -933,8 +933,12 @@ public sealed partial class ActivitySimulator
     private PopulationActivity Sail(CharacterRecord record, TradePort from, TradePort to, long now)
     {
         float distance = _world.Distance(from, to);
-        long seconds = SailingSeconds(record, distance);
         bool sameMap = to.Market.Map == from.Market.Map;
+        // the wind (SeaWind) on the course from port to port as it blows now; between maps its mean over all courses
+        float wind = sameMap && (MathF.Abs(to.Market.X - from.Market.X) > 1e-3f || MathF.Abs(to.Market.Z - from.Market.Z) > 1e-3f)
+            ? SeaWind.Of(_context).SpeedFactor(from.Market.Map, ShipManeuver.Tenths(Math.Atan2(to.Market.X - from.Market.X, to.Market.Z - from.Market.Z)))
+            : (float)(1.0 / SeaWind.Averages(SeaWind.Of(_context).Rules).MeanTime);
+        long seconds = SailingSeconds(record, distance, wind);
         return new PopulationActivity
         {
             Kind = Voyage, Scene = from.Market.Map, X = from.Market.X, Z = from.Market.Z, ToX = sameMap ? to.Market.X : from.Market.X,
@@ -942,7 +946,7 @@ public sealed partial class ActivitySimulator
         };
     }
 
-    private long SailingSeconds(CharacterRecord record, float distance)
+    private long SailingSeconds(CharacterRecord record, float distance, float wind = 1f)
     {
         OwnedShip ship = Flagship(record);
         ShipRules rules = SeaNpcs.Load(_context.Settings).Rules;
@@ -953,7 +957,7 @@ public sealed partial class ActivitySimulator
         // Offscreen estimates use normal stance, full sail orders and no cargo penalty.
         float cruise = CombatRules.ShipSpeed(rules, _context.Settings.World.ShipSpeed, type.Triangular + type.Square + type.Oar,
             1f, sail, sailMax, record.Sailors, Math.Max(1, type.Sailors), 0, type.Load, 1f);
-        return Math.Max(1L, (long)Math.Ceiling(distance / _context.Settings.World.WorldMapCoordinateSpeed(cruise)));
+        return Math.Max(1L, (long)Math.Ceiling(distance / (_context.Settings.World.WorldMapCoordinateSpeed(cruise) * MathF.Max(0.1f, wind))));
     }
 
     private void AccrueSea(PopulationBot bot, CharacterRecord record, PopulationActivity a, long seconds, long at, Random random)

@@ -501,6 +501,8 @@ public sealed partial class ClientSession
         (float fromX, float fromZ) = Mover.MoveTo(x, z);
         if (OnOcean) previous = Mover.Heading;
         if (!automatic && OnCourseChanged(course, Mover.Heading)) speed = ShipSpeed;
+        // the wind: faster with it, slower against it (SeaWind)
+        if (AtSea) speed = WindSpeed(speed, Mover.Heading);
         Mover.Speed = speed;
         Log.Debug(Tag, $"MOVE ({fromX:F1}, {fromZ:F1}) -> ({x:F1}, {z:F1})");
         int heading = Mover.Heading;
@@ -614,6 +616,7 @@ public sealed partial class ClientSession
         Mover.TurnRate = SteeringTurnRate;
         (float x, float z) = Mover.MoveTo(destinationX, destinationZ);
         if (OnOcean) previous = Mover.Heading;
+        speed = WindSpeed(speed, Mover.Heading);
         Mover.Speed = speed;
         int heading = Mover.Heading;
         int turn = Mover.Turn;

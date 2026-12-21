@@ -365,6 +365,9 @@ public sealed partial class ClientSession
     private void SailChord(ManeuverLeg chord, bool chained)
     {
         if (Mover == null) return;
+        // the wind on the chord's course (SeaWind)
+        if (AtSea && (MathF.Abs(chord.ToX - chord.FromX) > 1e-4f || MathF.Abs(chord.ToZ - chord.FromZ) > 1e-4f))
+            chord = chord with { Speed = WindSpeed(chord.Speed, ShipManeuver.Tenths(Math.Atan2(chord.ToX - chord.FromX, chord.ToZ - chord.FromZ))) };
         (float fromX, float fromZ) = Mover.Begin(chord, chained);
         int heading = Mover.HeadingNow();
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, fromX, Height, fromZ, chord.ToX, chord.ToZ, chord.Speed, 0, heading, chord.EndHeading, chord.Turn), "(sail)");

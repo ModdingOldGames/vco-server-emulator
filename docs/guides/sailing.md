@@ -99,6 +99,19 @@ Your speed depends on your sails, crew and cargo:
 
 The full formula is in [[guide:ship-stats|Ships and their stats]].
 
+### Wind
+
+The wind changes your speed, as in BBO. The HUD shows its strength ("Wind Power Level") and the minimap arrow shows
+where it blows.
+- On the world map the wind level is 5 to 9 and changes by one every minute or two. Level 6 is your normal speed; each
+  level adds or takes a sixth (level 5: five sixths, level 8 and 9: a third more).
+- Sailing with the wind is up to 23% faster, across it normal, against it up to 23% slower.
+- The direction holds for many hours.
+- In offshore waters and sea battles the wind is a steady level 7 from one direction; only your course against it counts.
+
+On average over all courses a voyage takes about as long as before (0.8% longer). Against a level-5 wind a leg can take
+half as long again; before a strong wind it is two thirds faster.
+
 ## Weather and storms
 
 The weather is fair across the world, and day and night follow the game clock. The weather that matters is the

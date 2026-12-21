@@ -259,17 +259,29 @@ public sealed class ShipManoeuvreTests
             $"not on the High Seas with the Athens ring {athensRing} (scene {client.World.SceneId})");
         var start = client.World.Self.PositionAt(GameClient.Now);
 
-        // the pace is measured in game time; the voyage itself runs on a fast game clock
-        double started = GameClock.Seconds;
-        client.Interact(athensRing);
-        Assert.True(await client.PumpUntilAsync(() => client.World.Self.IsMoving(GameClient.Now), Wait));
-        float displaySpeed = WorldMapSpeed.ToDisplaySpeed(client.World.Self.Speed);
-        Assert.InRange(displaySpeed, 11.9f, 12.5f);
-        Assert.True(await client.PumpUntilUnderWayAsync(() => client.World.SceneId == 1024003, TimeSpan.FromSeconds(110)),
-            $"still in scene {client.World.SceneId} at {client.World.Self.PositionAt(GameClient.Now)}");
-        double took = GameClock.Seconds - started;
-        _output.WriteLine(FormattableString.Invariant($"Beirut spawn {start}, HUD speed {displaySpeed:F1}, Athens Offshore after {took:F1} s"));
-        Assert.InRange(took, 74, 94);
+        // the measured pace is the ship's rated speed: a level-6 wind across her course (SeaWind); the wind is off for the
+        // voyage so the route's turns do not move it
+        WindRules wind = SeaWorld.Of(Context).Data.Rules.Wind;
+        bool windWas = wind.Enabled;
+        wind.Enabled = false;
+        try
+        {
+            // the pace is measured in game time; the voyage itself runs on a fast game clock
+            double started = GameClock.Seconds;
+            client.Interact(athensRing);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Self.IsMoving(GameClient.Now), Wait));
+            float displaySpeed = WorldMapSpeed.ToDisplaySpeed(client.World.Self.Speed);
+            Assert.InRange(displaySpeed, 11.9f, 12.5f);
+            Assert.True(await client.PumpUntilUnderWayAsync(() => client.World.SceneId == 1024003, TimeSpan.FromSeconds(110)),
+                $"still in scene {client.World.SceneId} at {client.World.Self.PositionAt(GameClient.Now)}");
+            double took = GameClock.Seconds - started;
+            _output.WriteLine(FormattableString.Invariant($"Beirut spawn {start}, HUD speed {displaySpeed:F1}, Athens Offshore after {took:F1} s"));
+            Assert.InRange(took, 74, 94);
+        }
+        finally
+        {
+            wind.Enabled = windWas;
+        }
     }
 
     [Client070InstallFact]
@@ -302,7 +314,9 @@ public sealed class ShipManoeuvreTests
         Assert.False(OnServer(() => s.Mover!.Manoeuvring));
         Assert.Equal(0, OnServer(() => s.Mover!.Turn));
         Assert.Equal(OnServer(() => s.Mover!.Heading), OnServer(() => s.Mover!.HeadingNow()));
-        Assert.InRange(client.World.Self.Speed, speed - 0.01f, speed);
+        // the rated speed times the wind on her new course (SeaWind)
+        float windFactor = OnServer(() => SeaWind.Of(Context).SpeedFactor(1000001, s.Mover!.Heading));
+        Assert.InRange(client.World.Self.Speed, speed * windFactor - 0.01f, speed * windFactor + 0.01f);
 
         await ShipAsync(client, 1024003);
         Assert.True(OnServer(() => s.ShipManoeuvres));

@@ -550,8 +550,25 @@ public sealed class SlashCommands
                     if (words.Length > 3 && int.TryParse(words[3], out int weatherHour)) session.HourOverride = Math.Clamp(weatherHour, 0, 23);
                 }
                 session.SendSceneState(session.Context.World.Time);
-                session.SystemMessage($"weather {session.WeatherOverride?.ToString() ?? "world"}, wind {session.WindLevelOverride?.ToString(CultureInfo.InvariantCulture) ?? "1"}, hour {session.HourOverride?.ToString() ?? "clock"}");
+                session.SystemMessage($"weather {session.WeatherOverride?.ToString() ?? "world"}, wind {session.WindLevelOverride?.ToString(CultureInfo.InvariantCulture) ?? "world " + session.Wind.Level}, hour {session.HourOverride?.ToString() ?? "clock"}");
                 break;
+            case "/wind":
+            {
+                // GM: /wind (show) | /wind <level> [degrees]: the high seas' wind (SeaWind), which then drifts on from there
+                SeaWind wind = SeaWind.Of(session.Context);
+                if (words.Length > 1 && int.TryParse(words[1], out int windLevel))
+                {
+                    if (!SeaWind.IsOcean(session.Scene)) { session.SystemMessage("Only the high seas' wind changes; offshore it is fixed."); break; }
+                    float degrees = words.Length > 2 && float.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float d) ? d : session.Wind.Degrees;
+                    wind.Set(session.Scene, windLevel, degrees);
+                    foreach (ClientSession other in session.Context.World.Sessions.Where(s => s.InWorld && s.AtSea && s.Scene == session.Scene).ToList())
+                        other.OnWindChanged(session.Context.World.Time);
+                }
+                (int level, float toward) = session.Wind;
+                int heading = session.Mover?.Heading ?? 0;
+                session.SystemMessage(FormattableString.Invariant($"wind level {level} towards {toward:F0} deg; your course {heading / 10} deg: speed x{(session.AtSea ? wind.SpeedFactor(session.Scene, heading) : 1f):F2}"));
+                break;
+            }
             case "/who":
             {
                 // Sessions, then the population's characters that are online without one (abstract tier, docs/bots.md).

@@ -479,6 +479,7 @@ public sealed partial class World
             }
         }
         TickClock();
+        TickWind();
         TickMonsters();
         if (_tick % 5 == 0) TickExhausted();
         try
@@ -536,6 +537,26 @@ public sealed partial class World
             });
             foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(update, "(monster recovers)");
             if (state.Fled && state.Hp >= definition.Hp) Walk(definition, state, definition.X, definition.Z, fled: false, copy);
+        }
+    }
+
+    /// <summary>The high seas' wind drifts (SeaWind): whoever sails there sees the new wind, and a ship under way goes on at
+    /// her new speed.</summary>
+    private void TickWind()
+    {
+        List<int> changed = SeaWind.Of(_context).Tick();
+        if (changed.Count == 0) return;
+        foreach (ClientSession session in _sessions.ToList())
+        {
+            if (!session.InWorld || !session.AtSea || !changed.Contains(session.Scene)) continue;
+            try
+            {
+                session.OnWindChanged(Time);
+            }
+            catch (Exception exception)
+            {
+                Log.Error(session.Tag, exception);
+            }
         }
     }
 

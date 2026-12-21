@@ -273,7 +273,9 @@ public sealed class BattlefieldTests
         await Pump(client, 600);
         ClientSession session = Session(client);
         Assert.False(OnServer(() => session.BoundInto(at.X, at.Z, Sea.BattlefieldRules.EntranceRadius) && MathF.Abs(session.Mover!.Now().Z - at.Z) < 3f));
-        OnServer(() => { session.MoveTo(at.X, at.Z + 15f); return 0; });
+        // at her rated pace: a level-6 wind across the northward course (SeaWind); against a level-5 wind she takes half as
+        // long again and the wait below would run out
+        OnServer(() => { SeaWind.Of(_fixture.Server!.Context).Set(1000001, 6, 90f); session.MoveTo(at.X, at.Z + 15f); return 0; });
         Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.Mover!.Now().Z > at.Z + 10f), TimeSpan.FromSeconds(30)), "the ship did not sail past");
         await Pump(client, 600);
         Assert.Equal(1000001, client.World.SceneId);

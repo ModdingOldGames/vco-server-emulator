@@ -92,7 +92,8 @@ GM / QA (need `Admin`):
 | `/talk <npc>`, `/opt <n> [target]`, `/prologue` | talk to any NPC from anywhere, dialogue options, start the prologue |
 | `/as <player> <command>` | run a command as another player |
 | `/prop <name> <value>`, `/script <text>`, `/helm arcs\|straight`, `/devstate ...` | raw properties and scripts, QA switches, the client's Quick Start state |
-| `/weather <type\|off> [wind] [hour]`, `/storm [now\|off]` | weather override, storms |
+| `/weather <type\|off> [wind] [hour]`, `/storm [now\|off]` | weather override (wind on the 0-12 scale, display only), storms |
+| `/wind [level] [degrees]` | show the sea wind and its speed factor on your course; on the high seas set its level and direction (it drifts on from there; SeaWind) |
 | `/event force\|off\|clear\|list`, `/roman open\|close`, `/fleetbattle start\|stop\|status`, `/siegestart <port>` | events and battles out of schedule |
 | `/encounter [kinds]`, `/traffic ...` | pirate encounter now, ambient sea traffic |
 | `/botstall [n] [min]`, `/colonysiege ...` | GM errands for population bots (docs/bots.md) |

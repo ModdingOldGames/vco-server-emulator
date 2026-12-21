@@ -172,8 +172,12 @@ written from that description, and stays authoritative: the client only draws th
 - **Wire.** Each chord's TURN is the bow's mean swing rate over the chord (signed), so the original client's constant-rate
   swing ends with the chord. A swing already under way when a new order comes in is carried over (`StartTurn` from the
   current chord).
-- Not taken: Storm's sail-power speed model (sail area x wind-angle triples, rigging.ini). Nothing shows that VCO's speed
-  depends on the wind (STORM_ENGINE_ANALYSIS.md 2.14).
+- Not taken: Storm's sail-power speed model (sail area x wind-angle triples, rigging.ini).
+- **Wind** (since 2026-12-21, WindRules in seanpcs.json `Rules.Wind`, Sessions/SeaWind.cs): BBO's server moves ships by the
+  wind (docs/research/bbo-deep/sea.md section 4): high seas speed x min(level, 8) / 6 x (1 + 0.23 x (1 - angle / 90 deg)),
+  the level walking 5-9 (a step every 60-140 s), the direction turning every 5-15 h; offshore maps a fixed level 7 and
+  direction, the heading factor only. The scene state carries WindLevel (0.70 scale 0-12: land 3, storm 12) and
+  WindOrient (radians, the direction it blows towards), sent again on every change.
 
 ## Ballistics (server, Ballistics) [Storm behaviour]
 

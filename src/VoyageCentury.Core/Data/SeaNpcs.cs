@@ -191,6 +191,8 @@ public sealed class ShipRules
     /// 1,749 readings): the "less than two days" warning comes when four meals are left. Game days (SupplyDaySeconds) still
     /// time the bots' rations.</summary>
     public int SupplyDayMeals { get; set; } = 2;
+    /// <summary>The wind at sea: level, direction and their effect on a ship's speed (WindRules, Sessions.SeaWind).</summary>
+    public WindRules Wind { get; set; } = new();
     /// <summary>Share of a full-sail meal the crew eats with the sails all the way down (and at anchor, not under way), in
     /// percent; sail levels in between scale linearly. 17173 2007: "sails fully lowered, each time ~ current sailors x 0.09";
     /// IGG 2009: lowering the sail decreases the provision consumption.</summary>
@@ -303,9 +305,10 @@ public sealed class StormRules
     /// May 2007, hearsay - research-070 forums-en/rules_found.csv row 34); the slower double is used.</summary>
     public int VoyageExperienceFactor { get; set; } = 2;
     /// <summary>The scene state sent while caught: WeatherType 5 (heavy cloud, the darkest sky set the 0.70 client knows) and a
-    /// gale WindLevel; OpenVCO's client draws rain, lightning and thunder for it.</summary>
+    /// gale WindLevel, the top of the 0.70 0-12 scale (was 4, the top of a 0..4 scale, before the wind model put the high
+    /// seas at BBO's 5-9); OpenVCO's client draws rain, lightning and thunder for it.</summary>
     public int WeatherType { get; set; } = 5;
-    public float WindLevel { get; set; } = 4f;
+    public float WindLevel { get; set; } = 12f;
 }
 
 public sealed class SeaData

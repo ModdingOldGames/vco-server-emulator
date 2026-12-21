@@ -128,19 +128,20 @@ public sealed partial class ClientSession
         if (ColonyDirectory.Of(Context).ColonyAt(this) is { } colony)
         {
             string name = ColonyDirectory.DisplayName(colony);
-            return ScenePackets.SceneState(time, WeatherOverride ?? WorldSettings.Weather, name, WindLevelOverride ?? 1f, sceneName: name);
+            return ScenePackets.SceneState(time, WeatherOverride ?? WorldSettings.Weather, name, WindLevelOverride ?? Sea.Data.Rules.Wind.LandLevel, sceneName: name);
         }
         // caught in a storm (ClientSession.Storm): the storm sky and a gale, unless a GM override says otherwise
         // only on the world map: a ship that sails out of the storm into a coastal scene (Sicily Beach) gets that scene's
         // own weather at once, not the storm's heavy cloud (the land fog of WeatherType 5 washed the beach out white)
         bool storm = InStorm && OnOcean;
         int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
-        float wind = WindLevelOverride ?? (storm ? StormRule.WindLevel : 1f);
+        // the wind model's level and direction at sea (SeaWind: BBO's 5-9 on the high seas), a breeze on land
+        (float wind, float orient) = SceneWind(storm);
         // the boarding deck (1016014): its files are a Barcelona instance's and give it no map name, so the ribbon read
         // "Barcelona"; 0.70 names the scene nowhere (map/1016014.ini has no name, switchscene.ini only its loading picture)
         if (Scene == BoardingDirectory.Of(Context).DeckScene)
-            return ScenePackets.SceneState(time, weather, "", wind, sceneName: BoardingDirectory.DeckSceneName, snow: false);
-        return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene),
+            return ScenePackets.SceneState(time, weather, "", wind, orient, sceneName: BoardingDirectory.DeckSceneName, snow: false);
+        return ScenePackets.SceneState(time, weather, CityName, wind, orient, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene),
             snow: HolidaySnowFalls(Context, Scene, Copy));
     }
 
