@@ -104,6 +104,8 @@ public sealed partial class ClientSession
                     continue;
                 }
             }
+            // an agricultural district with wild plant spots seen on the BBO server within it shows its plants there (WildPlantSpots)
+            if (node.Skill == PlantingSkill && gameplay.WildPlants.Any(w => w.Scene == node.Scene && InDistrict(node, w.X, w.Z))) continue;
             float radius = Math.Min(6f, node.Reach / 3f);
             for (int i = 0; i < SpotsPerNode; i++)
             {
@@ -116,8 +118,49 @@ public sealed partial class ClientSession
                 spots.Add(new GatherSpot(id++, node, model, state, sx, sy, sz));
             }
         }
+        id = WildPlantSpots(gameplay, spots, id);
         return spots;
     }
+
+    /// <summary>
+    /// The wild plants of the BBO observation (resources.json WildPlants; docs/research/bbo-atlas-spawns.md): one object per seen
+    /// spot, as the plant of its crop (Crops070 model), at the seen height. A scene's spots belong to its agricultural district
+    /// when it has one (so picking and the district name stay as they were); else to a picking-only "Wild Plants" node made here,
+    /// which is not a field (it is not in GameplayData.Nodes, so nobody sows there).
+    /// </summary>
+    private static int WildPlantSpots(GameplayData gameplay, List<GatherSpot> spots, int id)
+    {
+        foreach (IGrouping<int, WildPlantSpot> scene in gameplay.WildPlants.GroupBy(w => w.Scene).OrderBy(g => g.Key))
+        {
+            ResourceNode? district = gameplay.Nodes.FirstOrDefault(n => n.Scene == scene.Key && n.Skill == PlantingSkill);
+            var inside = scene.Where(w => district != null && InDistrict(district, w.X, w.Z)).ToList();
+            var outside = scene.Except(inside).ToList();
+            ResourceNode? wilds = null;
+            if (outside.Count > 0)
+            {
+                // the plants out in the country: a picking-only node of their own (sowing stays in the district's fields)
+                float cx = outside.Average(w => w.X), cz = outside.Average(w => w.Z);
+                wilds = new ResourceNode
+                {
+                    Id = $"{scene.Key}-wild", Scene = scene.Key, Name = "Wild Plants", Skill = PlantingSkill,
+                    Tools = district?.Tools ?? gameplay.Nodes.FirstOrDefault(n => n.Skill == PlantingSkill)?.Tools ?? [],
+                    X = cx, Y = outside.Average(w => w.Y), Z = cz,
+                    Reach = outside.Max(w => MathF.Sqrt((w.X - cx) * (w.X - cx) + (w.Z - cz) * (w.Z - cz))) + 5f,
+                    Source = "BBO live wild plant spots (Generator.BboSpawns070) [bbo-live, medium]",
+                };
+            }
+            foreach (WildPlantSpot wild in scene)
+            {
+                if (OpenVCO.Bots.Knowledge.Crops070.ByCrop(wild.Crop) is not { } kind) continue;
+                spots.Add(new GatherSpot(id++, inside.Contains(wild) ? district! : wilds!, kind.Model, PickUpSelectState, wild.X, wild.Y, wild.Z));
+            }
+        }
+        return id;
+    }
+
+    /// <summary>A spot within an agricultural district's reach (its fields), as the district's own wild plants stand.</summary>
+    public static bool InDistrict(ResourceNode node, float x, float z)
+        => MathF.Abs(x - node.X) <= Math.Max(2f, node.Reach) && MathF.Abs(z - node.Z) <= Math.Max(2f, node.Reach);
 
     /// <summary>
     /// MINE-01: the ring of gathering objects round a district took the district's height and stood where the ring fell, so in

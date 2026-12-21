@@ -147,6 +147,7 @@ public sealed partial class Generator
             LootTables = _lootTables,
             LootByModel = _lootByModel,
             Nodes = _nodes,
+            WildPlants = _bboWildPlants,
         });
         Json.Write(Out("economy.json"), new
         {

@@ -179,6 +179,10 @@ public sealed class MonsterDefinition
     public bool Guard { get; set; }
     /// <summary>How far it strikes from (m); 0 = melee (CombatRuleSet.MeleeReach). A guard's long gun shoots from afar.</summary>
     public float Reach { get; set; }
+    /// <summary>Heading it stands with at spawn, tenths of a degree (0 = +Z, clockwise); -1 = none (turns as it moves).</summary>
+    public int Facing { get; set; } = -1;
+    /// <summary>Its own idle wander radius (m), e.g. a patrolling guard's beat (CityGuards); 0 = CombatRuleSet.MonsterWanderRadius; negative = holds its post.</summary>
+    public float WanderRadius { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }

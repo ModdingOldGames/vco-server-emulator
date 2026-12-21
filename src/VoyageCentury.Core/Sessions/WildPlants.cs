@@ -75,10 +75,27 @@ public sealed class WildPlants
         lock (_gate)
             if (!_goneUntil.ContainsKey(original.Id)) return;
         ResourceNode node = original.Node;
-        float radius = Math.Max(2f, node.Reach * 0.8f);
-        double angle = Random.Shared.NextDouble() * Math.PI * 2, distance = Math.Sqrt(Random.Shared.NextDouble()) * radius;
-        (float x, float y, float z) = ClientSession.OnDistrictFloor(_context.Data.Scenes, node,
-            node.X + (float)(distance * Math.Cos(angle)), node.Z + (float)(distance * Math.Sin(angle)));
+        float x, y, z;
+        // a plant of the BBO spots grows again at another seen spot of its kind in the scene (they stand where BBO's do)
+        // (a district's plants within its fields, the country ones out of them: ClientSession.WildPlantSpots)
+        GameplayData gameplay = GameplayData.For(_context.Settings);
+        ResourceNode? district = gameplay.Nodes.FirstOrDefault(n => n.Scene == node.Scene && n.Skill == ClientSession.PlantingSkill);
+        bool country = node.Id.EndsWith("-wild", StringComparison.Ordinal);
+        var seen = gameplay.WildPlants
+            .Where(w => w.Scene == node.Scene && OpenVCO.Bots.Knowledge.Crops070.ByCrop(w.Crop)?.Model == original.Model
+                        && (district != null && ClientSession.InDistrict(district, w.X, w.Z)) != country).ToList();
+        if (seen.Count > 0)
+        {
+            WildPlantSpot at = seen[Random.Shared.Next(seen.Count)];
+            (x, y, z) = (at.X, at.Y, at.Z);
+        }
+        else
+        {
+            float radius = Math.Max(2f, node.Reach * 0.8f);
+            double angle = Random.Shared.NextDouble() * Math.PI * 2, distance = Math.Sqrt(Random.Shared.NextDouble()) * radius;
+            (x, y, z) = ClientSession.OnDistrictFloor(_context.Data.Scenes, node,
+                node.X + (float)(distance * Math.Cos(angle)), node.Z + (float)(distance * Math.Sin(angle)));
+        }
         GatherSpot grown = original with { X = x, Y = y, Z = z };
         lock (_gate)
         {

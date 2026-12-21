@@ -53,6 +53,7 @@ public static class MonsterGround
     public static List<SpawnAudit.Spawn> Spawns(IEnumerable<MonsterDefinition> monsters, IReadOnlyDictionary<int, float> heights)
         => monsters.OrderBy(m => m.Id).Select(m => new SpawnAudit.Spawn
         {
-            Id = m.Id, Name = m.Name, X = m.X, Y = m.Y, Z = m.Z, Clearance = Clearance(heights, m.Model), SummonedBy = m.SummonedBy,
+            // a city guard holds its own post (CityGuards): no pack to be cut off from
+            Id = m.Id, Name = m.Guard ? $"{m.Name} #{m.Id}" : m.Name, X = m.X, Y = m.Y, Z = m.Z, Clearance = Clearance(heights, m.Model), SummonedBy = m.SummonedBy,
         }).ToList();
 }

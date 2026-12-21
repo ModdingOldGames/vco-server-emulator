@@ -132,34 +132,34 @@ namespace OpenVCO.Bots.Knowledge
 
         public static readonly IReadOnlyList<CropKind> All = new[]
         {
-            new CropKind("IDName00004413", "IDName00000245", 1, 4000548, Sw + "; model: blue-flowered flax 4000548 [estimate]"),
-            new CropKind("IDName00004414", "IDName00000247", 3, 4000553, Sw),
-            new CropKind("IDName00004416", "IDName00000249", 5, 4000552, Sw),
-            new CropKind("IDName00004418", "IDName00000251", 7, 4000549, Sw),
+            new CropKind("IDName00004413", "IDName00000245", 1, 4000548, Sw + "; model: blue-flowered flax 4000548 [estimate]" + "; model 4000548 seen on the BBO server [bbo-live, high]"),
+            new CropKind("IDName00004414", "IDName00000247", 3, 4000616, Sw + "; model 4000616: the wild plant seen on the BBO server (was 4000553) [bbo-live, high]"),
+            new CropKind("IDName00004416", "IDName00000249", 5, 4000617, Sw + "; model 4000617: the wild plant seen on the BBO server (was 4000552) [bbo-live, high]"),
+            new CropKind("IDName00004418", "IDName00000251", 7, 4000549, Sw + "; model 4000549 seen on the BBO server [bbo-live, high]"),
             new CropKind("IDName00004419", "IDName00000252", 8, 4000552, "level [estimate]"),
             new CropKind("IDName00004420", "IDName00000253", 9, 4000553, Sw + " (Kendyr = Bluish Dogbane)"),
             new CropKind("IDName00004421", "IDName00000254", 10, 4000550, Sw),
-            new CropKind("IDName00004422", "IDName00000255", 1, 4000814, Sw),
-            new CropKind("IDName00004423", "IDName00000256", 1, 4000818, Sw + "; model langducao [high]"),
-            new CropKind("IDName00004424", "IDName00000257", 1, 4000551, Sw),
-            new CropKind("IDName00004425", "IDName00000258", 2, 4000550, Sw),
-            new CropKind("IDName00004426", "IDName00000259", 2, 4000814, Sw),
+            new CropKind("IDName00004422", "IDName00000255", 1, 4000550, Sw + "; model 4000550: the wild plant seen on the BBO server (was 4000814) [bbo-live, high]"),
+            new CropKind("IDName00004423", "IDName00000256", 1, 4000818, Sw + "; model langducao [high]" + "; model 4000818 seen on the BBO server [bbo-live, high]"),
+            new CropKind("IDName00004424", "IDName00000257", 1, 4000551, Sw + "; model 4000551 seen on the BBO server [bbo-live, high]"),
+            new CropKind("IDName00004425", "IDName00000258", 2, 4000814, Sw + "; model 4000814: the wild plant seen on the BBO server (was 4000550) [bbo-live, high]"),
+            new CropKind("IDName00004426", "IDName00000259", 2, 4000553, Sw + "; model 4000553: the wild plant seen on the BBO server (was 4000814) [bbo-live, high]"),
             new CropKind("IDName00004427", "IDName00000260", 1, 4000803, "finding_plant.ini grade 1 [medium]; model mogu (mushrooms) [high]"),
-            new CropKind("IDName00004428", "IDName00000261", 3, 4000551, Sw),
-            new CropKind("IDName00004429", "IDName00000262", 3, 4000816, Sw + "; model banlan [high]"),
-            new CropKind("IDName00004430", "IDName00000263", 3, 4000814, Sw),
-            new CropKind("IDName00004431", "IDName00000264", 4, 4000549, Sw),
-            new CropKind("IDName00004432", "IDName00000265", 4, 4000816, Sw),
-            new CropKind("IDName00004433", "IDName00000266", 5, 4000807, Sw + "; model: small tree 4000807 [estimate]"),
-            new CropKind("IDName00004434", "IDName00000267", 4, 4000550, Sw),
-            new CropKind("IDName00004435", "IDName00000268", 5, 4000818, Sw),
-            new CropKind("IDName00004436", "IDName00000269", 6, 4000549, Sw),
-            new CropKind("IDName00004437", "IDName00000270", 6, 4000548, Sw),
-            new CropKind("IDName00004438", "IDName00000271", 7, 4000816, Sw),
+            new CropKind("IDName00004428", "IDName00000261", 3, 4000807, Sw + "; model 4000807: the wild plant seen on the BBO server (was 4000551) [bbo-live, high]"),
+            new CropKind("IDName00004429", "IDName00000262", 3, 4000816, Sw + "; model banlan [high]" + "; model 4000816 seen on the BBO server [bbo-live, high]"),
+            new CropKind("IDName00004430", "IDName00000263", 3, 4000552, Sw + "; model 4000552: the wild plant seen on the BBO server (was 4000814) [bbo-live, high]"),
+            new CropKind("IDName00004431", "IDName00000264", 4, 4000817, Sw + "; model 4000817: the wild plant seen on the BBO server (was 4000549) [bbo-live, high]"),
+            new CropKind("IDName00004432", "IDName00000265", 4, 4000811, Sw + "; model 4000811: the wild plant seen on the BBO server (was 4000816) [bbo-live, high]"),
+            new CropKind("IDName00004433", "IDName00000266", 5, 4000801, Sw + "; model: small tree 4000807 [estimate]" + "; model 4000801: the wild plant seen on the BBO server (was 4000807) [bbo-live, high]"),
+            new CropKind("IDName00004434", "IDName00000267", 4, 4000800, Sw + "; model 4000800: the wild plant seen on the BBO server (was 4000550) [bbo-live, high]"),
+            new CropKind("IDName00004435", "IDName00000268", 5, 4000804, Sw + "; model 4000804: the wild plant seen on the BBO server (was 4000818) [bbo-live, high]"),
+            new CropKind("IDName00004436", "IDName00000269", 6, 4000806, Sw + "; model 4000806: the wild plant seen on the BBO server (was 4000549) [bbo-live, high]"),
+            new CropKind("IDName00004437", "IDName00000270", 6, 4000813, Sw + "; model 4000813: the wild plant seen on the BBO server (was 4000548) [bbo-live, high]"),
+            new CropKind("IDName00004438", "IDName00000271", 7, 4000802, Sw + "; model 4000802: the wild plant seen on the BBO server (was 4000816) [bbo-live, high]"),
             new CropKind("IDName00004439", "IDName00000272", 8, 4000549, "makingitem.ini Senior Crop; level 8: fr.wikibooks 'Où trouver des plantes' PDF 2008-12-19 (Commons) and wikibook 2009-02 'Plante de haut niveau', Congo Dungeon [medium]"),
-            new CropKind("IDName00004440", "IDName00000273", 8, 4000803, Sw + "; model mogu [estimate]"),
-            new CropKind("IDName00004441", "IDName00000274", 8, 4000548, Sw + " (Pure White Lotus = Saussurea)"),
-            new CropKind("IDName00004442", "IDName00000275", 9, 4000548, Sw),
+            new CropKind("IDName00004440", "IDName00000273", 8, 4000799, Sw + "; model mogu [estimate]" + "; model 4000799: the wild plant seen on the BBO server (was 4000803) [bbo-live, high]"),
+            new CropKind("IDName00004441", "IDName00000274", 8, 4000812, Sw + " (Pure White Lotus = Saussurea)" + "; model 4000812: the wild plant seen on the BBO server (was 4000548) [bbo-live, high]"),
+            new CropKind("IDName00004442", "IDName00000275", 9, 4000805, Sw + "; model 4000805: the wild plant seen on the BBO server (was 4000548) [bbo-live, high]"),
             new CropKind("IDName00004443", "IDName00000276", 9, 4000549, "level [estimate]"),
             new CropKind("IDName00004444", "IDName00000277", 10, 4000550, "level [estimate]"),
             new CropKind("IDName00004445", "IDName00000278", 10, 4000814, "level [estimate]"),
@@ -178,14 +178,17 @@ namespace OpenVCO.Bots.Knowledge
         /// Alexandria (Langdu, Catnip, Jute), Istanbul (Mystic Fruit, Rosemary, Thyme), Reykjavik (Pure White Lotus) and
         /// Semarang (American Ginseng, Reishi, Bloodthirsty Flower) [high]; the other districts [estimate, by region]. Three seeds the
         /// Labourers' Guild tasks need and no source places (data/game/research-070/labour_quests_070.csv) grow wild where their plant
-        /// is native [estimate]: Affine Cudweed in Alexandria (Beirut's novice planting task; Beirut has no fields), Graceful Jessamine
-        /// in Beijing (Secondary Poison), Crinum Lily in Semarang (High-level Poison, the Semarang task; fr.wikibooks 2008 names the
-        /// Congo dungeon, which has no fields).
+        /// is native [estimate]: Graceful Jessamine in Beijing (Secondary Poison), Crinum Lily in Semarang (High-level Poison, the
+        /// Semarang task; fr.wikibooks 2008 names the Congo dungeon, which has no fields). The BBO live server (BBO-Atlas, 2026-12-20)
+        /// shows the wild plants of 26 suburbs and islands: it agrees with StrategyWiki on all five listed districts, so its lists are
+        /// taken for the others it saw [bbo-live, medium], and its plant models replace the estimated ones (every model is in the 0.70
+        /// MODELS/object folder). Affine Cudweed grows wild in Beirut Suburb (was the Alexandria estimate); Beirut, the islands and
+        /// the suburbs without a field show their plants at the seen spots and can only be picked there (resources.json WildPlants).
         /// </summary>
         private static readonly Dictionary<int, string[]> Wild = new Dictionary<int, string[]>
         {
             [1024999] = new[] { "IDName00004413", "IDName00004425", "IDName00004414" },
-            [1032999] = new[] { "IDName00004423", "IDName00004425", "IDName00004414", "IDName00004422" },
+            [1032999] = new[] { "IDName00004423", "IDName00004425", "IDName00004414" },
             [1026999] = new[] { "IDName00004424", "IDName00004426", "IDName00004430" },
             [1004999] = new[] { "IDName00004441" },
             [1051999] = new[] { "IDName00004438", "IDName00004440", "IDName00004442", "IDName00004439" },
@@ -194,6 +197,24 @@ namespace OpenVCO.Bots.Knowledge
             [1007999] = new[] { "IDName00004413", "IDName00004418" },
             [1043999] = new[] { "IDName00004418", "IDName00004420" },
             [1058999] = new[] { "IDName00004421", "IDName00004432", "IDName00004440", "IDName00004431" },
+            // BBO live server 2026-12-20 (BBO-Atlas world resources, research-070/bbo/bbo_atlas_plants_070.csv) [bbo-live, medium]
+            [1011999] = new[] { "IDName00004416" },
+            [1012999] = new[] { "IDName00004433" },
+            [1016999] = new[] { "IDName00004432" },
+            [1018999] = new[] { "IDName00004431" },
+            [1022999] = new[] { "IDName00004428", "IDName00004430" },
+            [1030999] = new[] { "IDName00004422", "IDName00004426", "IDName00004430" },
+            [1033999] = new[] { "IDName00004429", "IDName00004414" },
+            [1034999] = new[] { "IDName00004434" },
+            [1036999] = new[] { "IDName00004416" },
+            [1037999] = new[] { "IDName00004435" },
+            [1501001] = new[] { "IDName00004433", "IDName00004432", "IDName00004436" },
+            [1502001] = new[] { "IDName00004425", "IDName00004431", "IDName00004414" },
+            [1506001] = new[] { "IDName00004434", "IDName00004426", "IDName00004430" },
+            [1507001] = new[] { "IDName00004431", "IDName00004414", "IDName00004416" },
+            [1508001] = new[] { "IDName00004432", "IDName00004426", "IDName00004430" },
+            [1509001] = new[] { "IDName00004437", "IDName00004418", "IDName00004416" },
+            [1509011] = new[] { "IDName00004433", "IDName00004438", "IDName00004436" },
         };
 
         /// <summary>The wild plants of an agricultural district (Linen where nothing is known).</summary>

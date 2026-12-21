@@ -803,6 +803,7 @@ public sealed partial class Generator
             Bbo = BboReport(),
             BboLive = BboLiveReport(),
             BboSurvey = BboSurveyReport(),
+            BboSpawns = BboSpawnsReport(),
             Refit = RefitReport(),
         });
         _notes.Add($"0.70 research: {professions.Count} professions, {stunts.Count} stunt trees, {talents.Count} colony talents, {_r070Bosses.Count} bosses, {events.Count} events, {_r070Conflicts.Count} conflicts");

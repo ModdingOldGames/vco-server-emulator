@@ -38,6 +38,22 @@ public sealed class ResourceNode
     public string Source { get; set; } = "";
 }
 
+/// <summary>
+/// One wild plant spot seen on the live BBO server (resources.json WildPlants, Generator.BboSpawns070 from
+/// research-070/bbo/bbo_atlas_plants_070.csv): the plant of a 0.70 crop key stands here. A scene with spots shows its wild plants
+/// there instead of the ring round its agricultural district; a scene without a district gets them too (picking only, no
+/// sowing: they are not in <see cref="GameplayData.Nodes"/>).
+/// </summary>
+public sealed class WildPlantSpot
+{
+    public int Scene { get; set; }
+    /// <summary>The crop key (Crops070.ByCrop): its plant model and its seed.</summary>
+    public string Crop { get; set; } = "";
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+}
+
 public sealed class GatheringRules
 {
     public int LevelsPerMaterialLevel { get; set; } = 10;
@@ -143,6 +159,8 @@ public sealed class GameplayData
     public Dictionary<string, List<LootDrop>> LootTables { get; set; } = [];
     public Dictionary<int, string> LootByModel { get; set; } = [];
     public List<ResourceNode> Nodes { get; set; } = [];
+    /// <summary>Wild plant spots by the BBO observation (resources.json WildPlants).</summary>
+    public List<WildPlantSpot> WildPlants { get; set; } = [];
     public GatheringRules Gathering { get; set; } = new();
     public MarketRules Market { get; set; } = new();
     public List<MarketPort> Ports { get; set; } = [];
@@ -165,6 +183,7 @@ public sealed class GameplayData
                 data.LootByModel = resources.LootByModel;
                 data.Nodes = resources.Nodes;
                 data.Nodes.RemoveAll(n => AtlasNode.IsObsoleteTimber(n.Scene, n.Id, n.Skill));
+                data.WildPlants = resources.WildPlants ?? [];
                 data.Gathering = resources.Rules ?? new GatheringRules();
             }
             if (Read<EconomyFile>(folder, "economy.json") is { } economy)
@@ -263,6 +282,7 @@ public sealed class GameplayData
         public Dictionary<string, List<LootDrop>> LootTables { get; set; } = [];
         public Dictionary<int, string> LootByModel { get; set; } = [];
         public List<ResourceNode> Nodes { get; set; } = [];
+        public List<WildPlantSpot>? WildPlants { get; set; }
         public GatheringRules? Rules { get; set; }
     }
 

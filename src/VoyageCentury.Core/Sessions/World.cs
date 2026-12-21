@@ -126,7 +126,7 @@ public sealed partial class World
     public MonsterState Monster(MonsterDefinition definition, int copy = 0)
     {
         if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? state))
-            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Dead = definition.SummonedBy.Length > 0 ||
+            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Heading = definition.Facing, Dead = definition.SummonedBy.Length > 0 ||
                 (definition.Scene == InstanceDirectory.Vault && InstanceDirectory.Of(_context).Copy(copy)?.Definition.Key == "hurricane") };
         return state;
     }
@@ -290,7 +290,7 @@ public sealed partial class World
         state.OwnedUntil = 0;
         state.X = definition.X;
         state.Z = definition.Z;
-        state.Heading = -1;
+        state.Heading = definition.Facing;
         state.Weakened.Clear();
         state.Respawns++;
         ClearCorpse(definition, copy);

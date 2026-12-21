@@ -71,6 +71,9 @@ public sealed class QuestCompletability
             if (node.Skill == Crops070.Skill)
                 foreach (CropKind kind in Crops070.WildIn(node.Scene)) Have(kind.Seed, $"wild seed {node.Scene}");
         }
+        // the wild plant spots seen on the BBO server, also in scenes without a district (ClientSession.WildPlantSpots)
+        foreach (int scene in gameplay.WildPlants.Select(w => w.Scene).Distinct().Where(s => Reachable(data, s)))
+            foreach (CropKind kind in Crops070.WildIn(scene)) Have(kind.Seed, $"wild seed {scene}");
         bool fields = gameplay.Nodes.Any(n => n.Skill == Crops070.Skill && Reachable(data, n.Scene));
         foreach (MonsterDefinition monster in landMonsters)
             foreach (LootDrop drop in gameplay.LootFor(monster).Where(d => d.ChancePercent > 0)) Have(drop.Item, $"loot {monster.Name}");

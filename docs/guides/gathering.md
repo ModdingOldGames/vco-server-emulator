@@ -124,7 +124,7 @@ trees are marked by their district's name. Raw ore and logs can be refined by th
 | Place | Timber (levels) | Ore (levels) | Wild plants |
 |---|---|---|---|
 | [[scene:1032001\|Alexander City]] | 1-3 |  |  |
-| [[scene:1032999\|Alexander Suburb]] | 1-3 | 1-3 | Langdu, Catnip, Jute, Affine Cudweed |
+| [[scene:1032999\|Alexander Suburb]] | 1-3 | 1-3 | Langdu, Catnip, Jute |
 | [[scene:1034999\|Algiers Suburb]] | 2-4 | 1-3 |  |
 | [[scene:1024001\|Athens City]] | 1-3 |  |  |
 | [[scene:1024999\|Athens Suburb]] | 1-3 | 1-3 | Linen, Catnip, Jute |
@@ -277,27 +277,27 @@ ripe plants within 15 m in one go (your own, or others' once their protection is
 <!-- gen:gathering-crops -->
 | Crop | Seed | Level | Botany Study | Planting for 60% | Grows wild in |
 |---|---|---|---|---|---|
-| Affine Cudweed | [[item:IDName00004422\|Affine Cudweed seed]] | 1 | 1 | 1 | [[scene:1032999\|Alexander Suburb]] |
+| Affine Cudweed | [[item:IDName00004422\|Affine Cudweed seed]] | 1 | 1 | 1 | [[scene:1030999\|Beirut Suburb]] |
 | Langdu | [[item:IDName00004423\|Langdu seeds]] | 1 | 1 | 1 | [[scene:1032999\|Alexander Suburb]] |
 | Linen | [[item:IDName00004413\|Linen seed]] | 1 | 1 | 1 | [[scene:1024999\|Athens Suburb]], [[scene:1001999\|Oslo Suburb]], [[scene:1007999\|London Suburb]] |
 | Mystic Fruit | [[item:IDName00004424\|Seed of Mystic Fruit]] | 1 | 1 | 1 | [[scene:1026999\|Istanbul Suburb]] |
 | Poisonous mushroom | [[item:IDName00004427\|Seed of Poisonous Mushroom]] | 1 | 1 | 1 |  |
-| Catnip | [[item:IDName00004425\|Catnip Seed]] | 2 | 2 | 7 | [[scene:1024999\|Athens Suburb]], [[scene:1032999\|Alexander Suburb]] |
-| Rosemary | [[item:IDName00004426\|Rosemary Seed]] | 2 | 2 | 7 | [[scene:1026999\|Istanbul Suburb]] |
-| Holy Fruit | [[item:IDName00004428\|Seed of Holy Fruit]] | 3 | 3 | 13 |  |
-| Isatis Root | [[item:IDName00004429\|Seed of Isatis Root]] | 3 | 3 | 13 |  |
-| Jute | [[item:IDName00004414\|Jute Seed]] | 3 | 3 | 13 | [[scene:1024999\|Athens Suburb]], [[scene:1032999\|Alexander Suburb]] |
-| Thymus vulgaris | [[item:IDName00004430\|Thymus vulgaris Seed]] | 3 | 3 | 13 | [[scene:1026999\|Istanbul Suburb]] |
-| Graceful Jessamine Herb | [[item:IDName00004431\|Seed of Graceful Jessamine Herb]] | 4 | 4 | 19 | [[scene:1058999\|Beijing Suburb]] |
-| Notoginseng | [[item:IDName00004432\|Notoginseng Seed]] | 4 | 4 | 19 | [[scene:1058999\|Beijing Suburb]] |
-| Recovery Leaf | [[item:IDName00004434\|Seed of Recovery Leaf]] | 4 | 4 | 19 |  |
-| Bewitching Weed | [[item:IDName00004435\|Seed of Bewitching Weed]] | 5 | 5 | 25 |  |
-| Coffee | [[item:IDName00004433\|Coffee Seed]] | 5 | 5 | 25 | [[scene:1003999\|Hamburg Suburb]] |
-| Sisal Hemp | [[item:IDName00004416\|Sisal Seed]] | 5 | 5 | 25 | [[scene:1001999\|Oslo Suburb]] |
-| Chamomile | [[item:IDName00004437\|Chamomile Seed]] | 6 | 6 | 31 | [[scene:1003999\|Hamburg Suburb]] |
-| Holy light leaves | [[item:IDName00004436\|Seed of Holy Light Weed]] | 6 | 6 | 31 |  |
-| Cotton | [[item:IDName00004418\|Cotton Seed]] | 7 | 7 | 37 | [[scene:1007999\|London Suburb]], [[scene:1043999\|Mogadishu Suburb]] |
-| Ginseng | [[item:IDName00004438\|American Ginseng Seed]] | 7 | 7 | 37 | [[scene:1051999\|Semarang Suburb]] |
+| Catnip | [[item:IDName00004425\|Catnip Seed]] | 2 | 2 | 7 | [[scene:1024999\|Athens Suburb]], [[scene:1032999\|Alexander Suburb]], [[scene:1502001\|Thassos Island]] |
+| Rosemary | [[item:IDName00004426\|Rosemary Seed]] | 2 | 2 | 7 | [[scene:1026999\|Istanbul Suburb]], [[scene:1030999\|Beirut Suburb]], [[scene:1506001\|Cyprus Island]], [[scene:1508001\|Sicily Island Inland]] |
+| Holy Fruit | [[item:IDName00004428\|Seed of Holy Fruit]] | 3 | 3 | 13 | [[scene:1022999\|Venice Suburb]] |
+| Isatis Root | [[item:IDName00004429\|Seed of Isatis Root]] | 3 | 3 | 13 | [[scene:1033999\|Tripoli Suburb]] |
+| Jute | [[item:IDName00004414\|Jute Seed]] | 3 | 3 | 13 | [[scene:1024999\|Athens Suburb]], [[scene:1032999\|Alexander Suburb]], [[scene:1033999\|Tripoli Suburb]], [[scene:1502001\|Thassos Island]], [[scene:1507001\|Lemnos Isle]] |
+| Thymus vulgaris | [[item:IDName00004430\|Thymus vulgaris Seed]] | 3 | 3 | 13 | [[scene:1026999\|Istanbul Suburb]], [[scene:1022999\|Venice Suburb]], [[scene:1030999\|Beirut Suburb]], [[scene:1506001\|Cyprus Island]], [[scene:1508001\|Sicily Island Inland]] |
+| Graceful Jessamine Herb | [[item:IDName00004431\|Seed of Graceful Jessamine Herb]] | 4 | 4 | 19 | [[scene:1058999\|Beijing Suburb]], [[scene:1018999\|Genoa Suburb]], [[scene:1502001\|Thassos Island]], [[scene:1507001\|Lemnos Isle]] |
+| Notoginseng | [[item:IDName00004432\|Notoginseng Seed]] | 4 | 4 | 19 | [[scene:1058999\|Beijing Suburb]], [[scene:1016999\|Barcelona Suburb]], [[scene:1501001\|Sardinia]], [[scene:1508001\|Sicily Island Inland]] |
+| Recovery Leaf | [[item:IDName00004434\|Seed of Recovery Leaf]] | 4 | 4 | 19 | [[scene:1034999\|Algiers Suburb]], [[scene:1506001\|Cyprus Island]] |
+| Bewitching Weed | [[item:IDName00004435\|Seed of Bewitching Weed]] | 5 | 5 | 25 | [[scene:1037999\|Las Palmas Suburb]] |
+| Coffee | [[item:IDName00004433\|Coffee Seed]] | 5 | 5 | 25 | [[scene:1003999\|Hamburg Suburb]], [[scene:1012999\|Seville Suburb]], [[scene:1501001\|Sardinia]], [[scene:1509011\|Santa Maria Island]] |
+| Sisal Hemp | [[item:IDName00004416\|Sisal Seed]] | 5 | 5 | 25 | [[scene:1001999\|Oslo Suburb]], [[scene:1011999\|Lisbon Suburb]], [[scene:1036999\|Madeira Suburb]], [[scene:1507001\|Lemnos Isle]], [[scene:1509001\|Faial Inland]] |
+| Chamomile | [[item:IDName00004437\|Chamomile Seed]] | 6 | 6 | 31 | [[scene:1003999\|Hamburg Suburb]], [[scene:1509001\|Faial Inland]] |
+| Holy light leaves | [[item:IDName00004436\|Seed of Holy Light Weed]] | 6 | 6 | 31 | [[scene:1501001\|Sardinia]], [[scene:1509011\|Santa Maria Island]] |
+| Cotton | [[item:IDName00004418\|Cotton Seed]] | 7 | 7 | 37 | [[scene:1007999\|London Suburb]], [[scene:1043999\|Mogadishu Suburb]], [[scene:1509001\|Faial Inland]] |
+| Ginseng | [[item:IDName00004438\|American Ginseng Seed]] | 7 | 7 | 37 | [[scene:1051999\|Semarang Suburb]], [[scene:1509011\|Santa Maria Island]] |
 | Crinum Lily | [[item:IDName00004439\|Seed of Crinum Lily]] | 8 | 8 | 43 | [[scene:1051999\|Semarang Suburb]] |
 | Pure White Lotus | [[item:IDName00004441\|Seed of Saussurea Involucrate]] | 8 | 8 | 43 | [[scene:1004999\|Reykjavik Suburb]] |
 | Reishi | [[item:IDName00004440\|Seed of Reishin]] | 8 | 8 | 43 | [[scene:1051999\|Semarang Suburb]], [[scene:1058999\|Beijing Suburb]] |

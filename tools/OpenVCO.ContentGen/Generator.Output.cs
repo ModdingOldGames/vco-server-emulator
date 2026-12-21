@@ -37,6 +37,12 @@ public sealed partial class Generator
             Creatures = _creatures.Values,
             Spawns = _monsters.OrderBy(m => m.Id),
         });
+        Json.Write(Out("guards.json"), new
+        {
+            Header = Header("data/game/research-070/bbo/bbo_atlas_guards_070.csv (BBO live guard posts, Generator.BboSpawns070)"),
+            Surveyed = _bboGuardScenes,
+            Posts = _bboGuardPosts,
+        });
         // Buffs first: an article a journal step registered as a quest article but that carries a buff becomes the buff's consumable.
         WriteBuffs(Out("buffs.json"));
         Json.Write(Out("items.json"), new

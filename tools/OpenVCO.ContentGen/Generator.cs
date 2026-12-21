@@ -72,6 +72,7 @@ public sealed partial class Generator
         }
         ApplyGaps3();
         ApplyGaps3Quests();
+        if (Is070) ApplyBboSpawns070();
         AssignKillExp();
         AssignRespawn();
         if (Is070)
@@ -125,6 +126,12 @@ public sealed partial class Generator
             ApplyQuestLines070();
             ApplyQuestNpcNames070();
             FitNoviceWeaponsToBlacksmith070();
+        }
+        if (Is070)
+        {
+            ApplyBboNpcs070();
+            ApplyBboMonsterHp070();
+            ApplyBboGuardsAndPlants070();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();

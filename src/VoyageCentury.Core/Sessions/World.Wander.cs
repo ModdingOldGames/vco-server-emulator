@@ -23,8 +23,9 @@ public sealed partial class World
     {
         CombatRuleSet rules = _context.Data.Rules.Combat;
         if (rules.MonsterWanderRadius <= 0 || definition.Boss.Length > 0 || definition.SummonedBy.Length > 0) return false;
-        // the gate guards hold their posts; the soldiers of the road patrol walk about theirs (CityGuards)
-        if (definition.Guard && definition.Name == "Guard") return false;
+        // a guard with its own beat (BBO-observed patrol, CityGuards) walks it; else the gate guards hold their posts and the
+        // soldiers of the road patrol walk about theirs (CityGuards)
+        if (definition.Guard) return definition.WanderRadius > 0f || (definition.Name != "Guard" && definition.WanderRadius == 0f);
         foreach (string still in rules.StationaryMonsters)
             if (definition.Name.Contains(still, StringComparison.OrdinalIgnoreCase)) return false;
         return true;
@@ -48,7 +49,7 @@ public sealed partial class World
         for (int attempt = 0; attempt < 6; attempt++)
         {
             double angle = _wander.NextDouble() * Math.PI * 2;
-            float radius = rules.MonsterWanderRadius * (0.3f + 0.7f * (float)_wander.NextDouble());
+            float radius = (definition.WanderRadius > 0f ? definition.WanderRadius : rules.MonsterWanderRadius) * (0.3f + 0.7f * (float)_wander.NextDouble());
             float x = definition.X + radius * (float)Math.Cos(angle), z = definition.Z + radius * (float)Math.Sin(angle);
             float dx = x - state.X, dz = z - state.Z;
             float distance = MathF.Sqrt(dx * dx + dz * dz);

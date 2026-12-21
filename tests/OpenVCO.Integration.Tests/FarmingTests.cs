@@ -124,8 +124,10 @@ public sealed class FarmingTests
     private async Task GatherSeeds(GameClient client, string name, int seeds)
     {
         var plants = Crops070.WildIn(1024999).Select(k => k.Model).ToHashSet();
+        // a plant of the fields (the wild plants out in the country, BBO's spots, are picked too, but one sows in the fields)
+        ResourceNode field = GameplayData.For(_fixture.Server!.Settings).Nodes.First(n => n.Scene == 1024999 && n.Skill == Planting);
         Entity? Nearest() => client.World.Entities.Values
-            .Where(e => e.Id >= ClientSession.FirstGatherSpotId && e.Id < FarmDirectory.FirstCropId && plants.Contains(e.Model))
+            .Where(e => e.Id >= ClientSession.FirstGatherSpotId && e.Id < FarmDirectory.FirstCropId && plants.Contains(e.Model) && ClientSession.InDistrict(field, e.X, e.Z))
             .OrderBy(e => (e.X - client.World.Self.X) * (e.X - client.World.Self.X) + (e.Z - client.World.Self.Z) * (e.Z - client.World.Self.Z)).FirstOrDefault();
         Entity? plant = Nearest();
         Assert.NotNull(plant);
