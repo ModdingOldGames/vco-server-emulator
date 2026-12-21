@@ -16,7 +16,27 @@ namespace OpenVCO.Bots.Behaviours
     /// </summary>
     public sealed class PirateBehaviour : ErrandBehaviour
     {
-        private enum Stage { ToSea, Hunt, Home, Repair, Restock }
+        private enum Stage { ToSea, Hunt, Home, Repair, Restock, Provision }
+
+        /// <summary>Provisions (the Docker's; the crew eats them on the world map, docs/research/bbo-deep/sea.md).</summary>
+        private const string ProvisionItem = "IDName00004590";
+        /// <summary>Minutes of provisions left at which the hunt goes home, and the minutes the Docker visit buys up to: a crew
+        /// eats about half a provision a sailor a minute (BotProfessionChain764: thirty sailors ate 288 in twenty minutes on
+        /// 766's pirate hunt, then starved to none).</summary>
+        private const int ProvisionHomeMinutes = 12, ProvisionBuyMinutes = 60;
+        private int _provisionsAsked;
+
+        private static int Supply(BotContext c) => c.Self.Int("SupplySum", -1);
+        private static int CrewEats(BotContext c, int minutes) => Math.Max(1, c.Self.Int("NumSailor", 10)) * minutes / 2;
+
+        /// <summary>The Docker of the port that sells provisions, when they run short of an hour's worth.</summary>
+        private AtlasNpc? ProvisionShop(BotContext c, int scene)
+        {
+            int supply = Supply(c);
+            if (supply < 0 || supply >= CrewEats(c, ProvisionBuyMinutes / 2)) return null;
+            return c.Atlas.Npcs.Where(n => WorldAtlas.PortOf(n.Scene) == WorldAtlas.PortOf(scene) && n.Sells(ProvisionItem) && !n.Name.Contains("Black Market"))
+                .OrderBy(n => n.Scene == scene ? 0 : 1).FirstOrDefault();
+        }
 
         /// <summary>Plain Cannon Balls (the shipyard's own, 3 silver; seanpcs.json Ammunition, sold in lots of 10).</summary>
         private const string Balls = "IDName00000333";
@@ -54,14 +74,14 @@ namespace OpenVCO.Bots.Behaviours
         public override double Score(BotContext c)
         {
             if (_stage == Stage.Hunt && c.See.AtSea) return 0.85;
-            if (_stage is Stage.Home or Stage.Repair or Stage.Restock) return 0.85;
+            if (_stage is Stage.Home or Stage.Repair or Stage.Restock or Stage.Provision) return 0.85;
             if (c.See.AtSea) return 0.6;
             return c.Atlas.SeaNpcs.Count > 0 ? 0.5 : 0;
         }
 
         public override void Start(BotContext c)
         {
-            if (_stage is Stage.Home or Stage.Repair or Stage.Restock) return;
+            if (_stage is Stage.Home or Stage.Repair or Stage.Restock or Stage.Provision) return;
             _stage = c.See.AtSea && c.See.SeaNpcs.Any() ? Stage.Hunt : Stage.ToSea;
             if (_homeScene == 0 && !c.See.AtSea) _homeScene = c.See.SceneId;
             _sailOffsBefore = c.Nav.SailOffs;
@@ -127,6 +147,13 @@ namespace OpenVCO.Bots.Behaviours
                         _stage = Stage.Home;
                         return BehaviourResult.Running;
                     }
+                    // the crew is eating the last provisions: home before it starves (the Docker sells more)
+                    if (Supply(c) >= 0 && Supply(c) < CrewEats(c, ProvisionHomeMinutes) && _target == 0)
+                    {
+                        c.Log($"provisions low ({Supply(c)}), heading home for more");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
                     // the magazine ran dry ("You are out of cannonballs."): home to the shipyard for more
                     if (c.See.LastSeaNotice.Contains("out of cannonballs") && c.See.LastSeaNoticeAt > _ballsShort)
                     {
@@ -187,7 +214,7 @@ namespace OpenVCO.Bots.Behaviours
                             _stage = Stage.Restock;
                             return BehaviourResult.Running;
                         }
-                        return BehaviourResult.Done;
+                        return ToProvisions(c, yard.Scene);
                     }
                     BehaviourResult result = Errand(c, visit => visit.OptionContaining("Repair hull"));
                     if (result == BehaviourResult.Failed) { _stage = Stage.ToSea; return result; }
@@ -217,6 +244,39 @@ namespace OpenVCO.Bots.Behaviours
                     if (result == BehaviourResult.Running) return result;
                     if (result == BehaviourResult.Done && Shopping.Buy(c, Balls, RestockLots) is > 0 and int lots)
                         c.Log($"buying {lots * AmmunitionLot} cannonballs");
+                    int scene = ErrandNpc?.Scene ?? c.See.SceneId;
+                    if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
+                    EndErrand();
+                    _stage = Stage.ToSea;
+                    return ToProvisions(c, scene);
+                }
+
+                case Stage.Provision:
+                {
+                    if (_provisionsAsked > 0)
+                    {
+                        if (c.Time - _repairAt < 3) return BehaviourResult.Running;
+                        c.Log($"provisions now {Supply(c)}");
+                        if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
+                        EndErrand();
+                        _provisionsAsked = 0;
+                        _stage = Stage.ToSea;
+                        return BehaviourResult.Done;
+                    }
+                    BehaviourResult result = Errand(c, visit => TradeOption(visit), () => Shopping.Find(c, ProvisionItem) != null);
+                    if (result == BehaviourResult.Running) return result;
+                    if (result == BehaviourResult.Done && Shopping.Find(c, ProvisionItem) is { } slot)
+                    {
+                        int price = Math.Max(1, slot.Cost);
+                        int want = Math.Min(CrewEats(c, ProvisionBuyMinutes) - Math.Max(0, Supply(c)), (int)(c.See.Money / 4 / price));
+                        if (want > 0 && Shopping.Buy(c, ProvisionItem, want) is > 0 and int bought)
+                        {
+                            c.Log($"buying {bought} provisions ({Supply(c)} aboard)");
+                            _provisionsAsked = bought;
+                            _repairAt = c.Time;
+                            return BehaviourResult.Running;
+                        }
+                    }
                     if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
                     EndErrand();
                     _stage = Stage.ToSea;
@@ -224,6 +284,17 @@ namespace OpenVCO.Bots.Behaviours
                 }
             }
             return BehaviourResult.Failed;
+        }
+
+        /// <summary>After the yard: the Docker for provisions when they run short, else back to sea.</summary>
+        private BehaviourResult ToProvisions(BotContext c, int scene)
+        {
+            if (ProvisionShop(c, scene) is not { } docker) return BehaviourResult.Done;
+            c.Log($"provisions short ({Supply(c)}): to {docker.Name}");
+            BeginErrand(docker);
+            _provisionsAsked = 0;
+            _stage = Stage.Provision;
+            return BehaviourResult.Running;
         }
 
         private double _markClicked = double.NegativeInfinity;

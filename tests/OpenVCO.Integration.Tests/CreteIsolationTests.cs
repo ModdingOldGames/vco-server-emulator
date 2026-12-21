@@ -34,6 +34,9 @@ public sealed class CreteIsolationTests(ServerFixture fixture)
         var trace = new List<object>();
         var teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;
         var timeout = TimeSpan.FromSeconds(18);
+        // copies of Crete other tests of the shared server left open (still waiting out their empty timer) are not this test's
+        HashSet<InstanceCopy> earlier;
+        lock (world.Sync) earlier = directory.Copies.Where(c => c.Definition == def).ToHashSet();
         var relevant = new HashSet<ServerMsg> { ServerMsg.EnterScene, ServerMsg.LeaveScene, ServerMsg.CreateObject,
             ServerMsg.ObjectProperties, ServerMsg.PlaceObject, ServerMsg.ShowObject, ServerMsg.SceneState };
         try
@@ -127,7 +130,7 @@ public sealed class CreteIsolationTests(ServerFixture fixture)
                 Assert.Equal(2, world.InScene(floor, a).Count());
                 Assert.Equal(2, world.InScene(floor, b).Count());
                 Assert.Single(world.InScene(floor, 0));
-                Assert.Equal(2, directory.Copies.Count(c => c.Definition == def));
+                Assert.Equal(2, directory.Copies.Count(c => c.Definition == def && !earlier.Contains(c)));
                 var boss = directory.BossOf(floor)!;
                 Assert.NotNull(boss);
                 Assert.False(world.Monster(boss, a).Dead);

@@ -665,7 +665,7 @@ namespace OpenVCO.Bots.Behaviours
             bool favourable = own > 0.4 && (own >= theirs + 0.1 || !p.Pvp && own >= 0.6);
             if (distance <= RamReach && favourable && Ready(c, "US_BUMP")) return Use(c, "US_BUMP", $"ram ({own:P0} against {theirs:P0})");
             int crew = c.Self.Int("NumSailor"), crewMax = Math.Max(1, c.Self.Int("NumSailorMax", crew));
-            if (distance <= GrappleReach && (p.Boarding || theirs <= 0.4) && own >= 0.5 && crew * 2 >= crewMax && c.Time >= s.NoBoardingUntil && Ready(c, "US_HOOK"))
+            if (distance <= GrappleReach && (p.Boarding || theirs <= 0.4 && c.Time >= s.NoBoardingUntil) && own >= 0.5 && crew * 2 >= crewMax && Ready(c, "US_HOOK"))
                 return Use(c, "US_HOOK", $"board ({theirs:P0} hull left)");
             if (p.TargetFleeing && distance > p.Range * 0.9f && distance < p.Range * 2.5f && Ready(c, "US_CHASE", 100)) return Use(c, "US_CHASE", "after it");
             if (distance <= p.Range && own < 0.7 && theirs > 0.3 && !Active(c, "US_ATTACK") && Ready(c, "US_ATTACK", Learned(c, "US_SHIPBUILDING3") ? 100 : 0))
