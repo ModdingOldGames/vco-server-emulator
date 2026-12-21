@@ -36,6 +36,8 @@ public static partial class CityGuards
         public int Facing { get; set; } = -1;
         /// <summary>Beat walked (m); negative = holds the post.</summary>
         public float WanderRadius { get; set; }
+        /// <summary>Placed by hand (Generator GuardPostMoves): stands exactly there, on open ground with HandPostClearance.</summary>
+        public bool Hand { get; set; }
         public string Source { get; set; } = "";
     }
 
@@ -72,6 +74,9 @@ public static partial class CityGuards
 
     /// <summary>A town post may move this far onto open ground (the generator already put it on the walk grid within 6 m).</summary>
     public const float TownPostSlack = 3f;
+
+    /// <summary>Room (m) a hand-placed post needs round it: a narrow landing between columns has less than a creature's clearance.</summary>
+    public const float HandPostClearance = 0.45f;
 
     /// <param name="report">Filled with what was done with the town posts (GameData.TownGuardReport: docs, tests).</param>
     /// <param name="patrols">Filled with the patrol routes laid out (GameData.PatrolReport: docs, tests).</param>
@@ -164,7 +169,15 @@ public static partial class CityGuards
             if (MonsterGround.Of(settings, post.Scene) is { } ground)
             {
                 float clearance = MonsterGround.Clearance(heights, model);
-                if (ground.Check(x, z, y, clearance) != OpenVCO.Formats.Navigation.SpawnGround.Fault.None)
+                if (post.Hand)
+                {
+                    if (ground.Check(x, z, y, HandPostClearance) is var handFault and not OpenVCO.Formats.Navigation.SpawnGround.Fault.None)
+                    {
+                        report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): hand-placed post {handFault}");
+                        continue;
+                    }
+                }
+                else if (ground.Check(x, z, y, clearance) != OpenVCO.Formats.Navigation.SpawnGround.Fault.None)
                 {
                     if (ground.Nearest(x, z, clearance, null, TownPostSlack) is not { } open)
                     {
@@ -213,6 +226,7 @@ public static partial class CityGuards
             standing.Add((post.Scene, x, z));
             MonsterDefinition guard = Guard(id++, post.Scene, model, post.Name, x, y, z, rules, post.Facing, post.WanderRadius);
             guard.TownGuard = true;
+            guard.HandPlaced = post.Hand;
             monsters[guard.Id] = guard;
             report.Placed++;
             report.PlacedByScene[post.Scene] = report.PlacedByScene.GetValueOrDefault(post.Scene) + 1;

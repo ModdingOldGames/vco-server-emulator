@@ -245,4 +245,28 @@ public sealed class TownGuardsTests
         _output.WriteLine("marked: " + (marked == null ? "none" : string.Join(" > ", marked.Select(s => s.Scene))));
         Assert.True(marked == null || marked.All(step => step.Scene == 1024999 || !WorldAtlas.GuardedTown(step.Scene, pirate: false)));
     }
+
+    /// <summary>Athens palace (owner screenshot 2026-12-21): the two guards flanking King Aiolia stand on the top landing, mirrored about
+    /// his line down the stairs, level with him and facing as he does (Generator GuardPostMoves, CityGuards.Post.Hand).</summary>
+    [ClientInstallFact]
+    public void The_athens_palace_guards_flank_the_king_evenly_on_the_top_landing()
+    {
+        NpcDefinition king = Context.Data.Npcs[29133];
+        List<MonsterDefinition> pair = Context.Data.Monsters.Values
+            .Where(m => m.TownGuard && m.Patrol == null && m.Scene == AthensCity && MathF.Abs(m.X - king.X) < 4f && MathF.Abs(m.Z - king.Z) < 4f)
+            .OrderBy(m => m.X).ToList();
+        Assert.Equal(2, pair.Count);
+        // the stairs run down towards (-x, +z): d = (-1, 1) / sqrt 2 down the stairs, p = (1, 1) / sqrt 2 across them
+        float r = MathF.Sqrt(0.5f);
+        (float Down, float Across) Along(MonsterDefinition m) => ((-(m.X - king.X) + (m.Z - king.Z)) * r, ((m.X - king.X) + (m.Z - king.Z)) * r);
+        (float downL, float acrossL) = Along(pair[0]);
+        (float downR, float acrossR) = Along(pair[1]);
+        _output.WriteLine($"left ({pair[0].X}, {pair[0].Y}, {pair[0].Z}) down {downL:0.00} across {acrossL:0.00}; right ({pair[1].X}, {pair[1].Y}, {pair[1].Z}) down {downR:0.00} across {acrossR:0.00}");
+        Assert.InRange(MathF.Abs(downL - downR), 0f, 0.15f);
+        Assert.InRange(MathF.Abs(acrossL + acrossR), 0f, 0.15f);
+        Assert.InRange(MathF.Abs(downL), 0f, 0.5f);
+        Assert.InRange(MathF.Abs(acrossL), 2f, 3f);
+        Assert.All(pair, m => Assert.InRange(MathF.Abs(m.Y - king.Y), 0f, 0.1f));
+        Assert.All(pair, m => Assert.Equal(king.Facing, m.Facing));
+    }
 }

@@ -221,6 +221,9 @@ public sealed class MonsterDefinition
     /// <summary>The guard a patrol's second man follows (0 = walks the loop himself).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public int PatrolLeader { get; set; }
+    /// <summary>A guard post placed by hand (CityGuards.Post.Hand): stands exactly there, not moved onto roomier ground at load.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HandPlaced { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -422,7 +425,7 @@ public sealed class GameData
         {
             // the guards stand on the same open ground as any spawn (rocks, trunks, room for the body: SnapToOpenGround)
             // (a patrol starts on its loop, which keeps to open ground already)
-            var posts = monsters.Values.Where(m => m.Guard && m.Patrol == null).ToDictionary(m => m.Id);
+            var posts = monsters.Values.Where(m => m.Guard && m.Patrol == null && !m.HandPlaced).ToDictionary(m => m.Id);
             ContentFixes.SnapToOpenGround(settings, posts, sceneFiles.IsSea, fixes);
             int patrolling = patrols.Routes.Sum(r => r.Guards.Count);
             Log.Info("Content", $"{guards} city guards: {guards - townGuards.Placed - patrolling} at the suburb gates, {townGuards.Placed} in {townGuards.PlacedByScene.Count} towns ({townGuards.Skipped.Count} town posts skipped), {patrolling} on {patrols.Routes.Count} patrols ({patrols.Milliseconds:0} ms) (CityGuards)");

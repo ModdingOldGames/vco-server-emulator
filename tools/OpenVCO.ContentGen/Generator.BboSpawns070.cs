@@ -269,6 +269,18 @@ public sealed partial class Generator
 
     // ------------------------------------------------------------------------------------------------------------ guards, plants
 
+    /// <summary>
+    /// Guard posts placed by hand instead of the BBO spot (matched by scene and the BBO x / z). Athens City palace (owner screenshot
+    /// 2026-12-21): the two guards flanking King Aiolia (29133, moved back from the stairs) stood unevenly once snapped to open ground,
+    /// one three steps down the stairs and one by a column; both now stand on the top landing, mirrored about the king's line down the
+    /// stairs, 2.5 m to his side (just outside the two columns 1.4 m from him), level with him, facing down the stairs as he does.
+    /// </summary>
+    private static readonly (int Scene, float BboX, float BboZ, float X, float Y, float Z, int Facing, string Why)[] GuardPostMoves =
+    [
+        (1024001, 63.2f, -62.3f, 66.03f, 25.11f, -64.07f, 3150, "Athens palace landing, left of the king"),
+        (1024001, 68.3f, -57.1f, 69.57f, 25.11f, -60.53f, 3150, "Athens palace landing, right of the king"),
+    ];
+
     private void ApplyBboGuardsAndPlants070()
     {
         List<ItemCsv.Row> guards = ItemCsv.Read(BboFile("bbo_atlas_guards_070.csv"));
@@ -284,15 +296,22 @@ public sealed partial class Generator
                 if (ground.Nearest(x, z, 0.8f, null, 6f) is not { } open) { dropped++; _bboSpawnNotes.Add($"guard post {sceneId} ({x:0.#}, {z:0.#}) has no open ground within 6 m: dropped"); continue; }
                 (x, z, y) = (open.X, open.Z, open.Y);
             }
+            int facing = g.Int("facing") ?? -1;
+            string moved = "";
+            if (GuardPostMoves.FirstOrDefault(m => m.Scene == sceneId && MathF.Abs(m.BboX - BboF(g, "x")) < 0.05f && MathF.Abs(m.BboZ - BboF(g, "z")) < 0.05f) is { Scene: > 0 } move)
+            {
+                (x, y, z, facing) = (move.X, move.Y, move.Z, move.Facing);
+                moved = $"; moved by hand: {move.Why}";
+            }
             int model = g.Int("model") ?? 0;
             float patrol = BboF(g, "patrol");
             _bboGuardPosts.Add(new
             {
                 Scene = sceneId, Name = g["rank"] is "Possedonia Guard" ? "Guard" : g["rank"], Model = ModelIn070(model) ? model : 0,
-                X = R2(x), Y = R2(y), Z = R2(z), Facing = g.Int("facing") ?? -1,
+                X = R2(x), Y = R2(y), Z = R2(z), Facing = facing, Hand = moved.Length > 0 ? true : (bool?)null,
                 // a guard that walked less than 3 m holds its post; else it walks a beat of the observed size (at most 20 m)
                 WanderRadius = float.IsNaN(patrol) || patrol < 3f ? -1f : MathF.Min(20f, patrol),
-                Source = $"{BboLiveTag}: guard {g["key"]} model {model}{(ModelIn070(model) ? "" : " (not in 0.70: the rules' look)")} at ({g["x"]}, {g["z"]}) facing {g["facing"]}, walked {g["patrol"]} m [bbo-live, high]",
+                Source = $"{BboLiveTag}: guard {g["key"]} model {model}{(ModelIn070(model) ? "" : " (not in 0.70: the rules' look)")} at ({g["x"]}, {g["z"]}) facing {g["facing"]}, walked {g["patrol"]} m [bbo-live, high]{moved}",
             });
             posts++;
         }
