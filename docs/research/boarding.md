@@ -137,6 +137,31 @@ So, following the preferred order:
 - **Bots:** a bot captain on deck heals his worst sailor below half HP first (Quick Heal, First Aid, else Basic dressing
   with a cabinet; `DeckBotHeal`), then fights.
 
+## On screen (visual audit 2026-12-20)
+
+- **Readable melee.** Under order 0 each sailor first walks to his place in his side's line (`FrontSlot`): across the
+  deck, `FrontLineMetres` (1.5) to his own ship's side of the `Front` point of the player captain's ship,
+  `MusterSpacingMetres` (1.4) apart. Front points: side 0 (12.5, -5.5), side 1 (5, -2.5), both on the player's deck and
+  in his arrival view. A sailor in line goes for the nearest foe. The lines hold until the enemy has formed up too, at most
+  `MusterSeconds` (12). Before, the crews met wherever they first ran into each other, often on the raised gangway
+  (x 9.5–13, y about 5.3), out of the player's sight. `EngageMetres` 0: a foe within melee reach is fought at once.
+- **Orders 1 / 2.** The sailors stand round the mast or the nearest hook (`Slot`: ring `TargetRingMetres` 1.5, wider
+  rings when a place is off the walk grid). They face it (`FaceDeckActor`, a PlaceObject turn) and swing at it.
+  Mast points are the foot of each mast in the deck model, ray-picked in game: side 0 (23.5, -4.8), side 1 (-0.7, -3.2).
+  The old (21, 5) and (0, 5) were open deck.
+- **Scene name.** 0.70 has no name for 1016014: `map/1016014.ini` has none, and `switchscene.ini` has only the loading
+  picture `scenepic\finght.bmp`. The client fell back to the city name, "Barcelona". The deck's SceneState now carries the
+  name "Boarding" (`BoardingDirectory.DeckSceneName`). The minimap texture `interface/map/1016014.bmp.tx` is the
+  deck's own 0.70 art and was already shown.
+- **Lighting.** `scenes/1016014.ini` uses `weatherini=resource\ini\weather\dockweather.ini`, and the SceneState sends
+  the world weather of the moment. The dark, stormy deck of the audit was that weather; the same deck is in daylight
+  under clear weather. Unchanged.
+- **Client.** The actor the player attacks or has selected is never dithered for standing in the line of sight; only
+  the near-lens cut applies to him (`ModelOccluder`). Before, the captain in melee between the camera and the player
+  was drawn at 75 % dither. The occluder also writes `_VcoModelFade` once at bind, so no actor part falls back to the
+  scenery tube fade. On arrival the camera turns to the middle of the deck map (`WorldController.FaceDeckMiddle`, map
+  type 6).
+
 ## Consistency
 
 - **NPC raiders** board through the same `BoardingDirectory.Start(player, npc, playerAttacks: false)`. The zero-defender
@@ -149,4 +174,5 @@ So, following the preferred order:
 
 - **Player-vs-player boarding** stays on the old calculated rounds (`PlayerVersusPlayer = false`, not wired). It needs
   two players on one deck, both return paths, and PvP rules on deck.
-- Deck animations beyond the stock attack action, and a dedicated deck camera.
+- Deck animations beyond the stock attack action, and a dedicated deck camera (the camera only turns to the deck's
+  middle on arrival; in the cramped gangway area its collision can still pull it close to the player).

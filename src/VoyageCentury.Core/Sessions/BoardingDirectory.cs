@@ -107,6 +107,10 @@ public sealed partial class BoardingDirectory
     public const int FirstActorId = 880_000, LastActorId = 889_999;
     public const string SailorTag = "deck-sailor:", CaptainTag = "deck-captain:";
 
+    /// <summary>The minimap ribbon name of the deck scene (SceneState Name): 0.70 gives scene 1016014 no name, and its files
+    /// are a Barcelona instance's, so the city fallback read "Barcelona" [Reborn label].</summary>
+    public const string DeckSceneName = "Boarding";
+
     private BoardingDirectory(ServerContext context) => _context = context;
 
     public static BoardingDirectory Of(ServerContext context) => Directories.GetValue(context, key => new BoardingDirectory(key));
@@ -508,6 +512,8 @@ public sealed partial class BoardingDirectory
         if (side.Order == order) return;
         side.Order = order;
         side.OrderChanges++;
+        // a new order: the men form up again before they go for the enemy sailors (unless one is already close)
+        foreach (MonsterDefinition sailor in side.Sailors) _mustered.Remove(sailor.Id);
         Log.Debug("Boarding", $"deck fight {encounter.Id}: {side.ShipName} orders {order}");
         SendState(encounter, force: true);
     }
@@ -590,8 +596,10 @@ public sealed partial class BoardingDirectory
         int copy = encounter.Deck.Id;
         CombatRuleSet combat = _context.Data.Rules.Combat;
         float reach = combat.MeleeReach;
-        foreach (MonsterDefinition sailor in side.Sailors)
+        int count = side.Sailors.Count;
+        for (int index = 0; index < count; index++)
         {
+            MonsterDefinition sailor = side.Sailors[index];
             if (encounter.Ended) return;
             MonsterState state = _context.World.Monster(sailor, copy);
             if (state.Dead || now < state.WalkingUntil || now < state.StunnedUntil) continue;
@@ -600,42 +608,83 @@ public sealed partial class BoardingDirectory
             MonsterDefinition? foe = null;
             ClientSession? captain = null;
             int hook = -1;
+            bool mustering = false;
+            (float X, float Z)? foeAhead = null;
             switch (side.Order)
             {
                 case 1:
-                    goal = (enemy.Layout.Mast.X, enemy.Layout.Mast.Z);
+                    // round the enemy mast, each man on his own side of it (not all on one spot)
+                    goal = Slot(enemy.Layout.Mast, index, count, Rules.TargetRingMetres);
                     break;
                 case 2:
                     hook = NearestHook(encounter, state.X, state.Z);
-                    goal = hook >= 0 ? (Rules.Hooks[hook % Rules.Hooks.Count].X, Rules.Hooks[hook % Rules.Hooks.Count].Z) : null;
+                    goal = hook >= 0 ? Slot(Rules.Hooks[hook % Rules.Hooks.Count], index, count, Rules.TargetRingMetres) : null;
                     break;
                 default:
                     foe = enemy.Sailors.Where(a => !_context.World.Monster(a, copy).Dead)
                         .OrderBy(a => Apart(state, _context.World.Monster(a, copy).X, _context.World.Monster(a, copy).Z)).FirstOrDefault();
                     if (foe == null && enemy.Captain is { } npcCaptain && !_context.World.Monster(npcCaptain, copy).Dead) foe = npcCaptain;
                     if (foe == null && enemy.Player is { Hp: > 0, Mover: not null } player && !enemy.CaptainDown) captain = player;
-                    if (foe != null) { MonsterState fs = _context.World.Monster(foe, copy); goal = (fs.X, fs.Z); }
+                    // first the men form up on their side's front between the two captains (a readable melee in front of
+                    // the boarding captain, not spread over the far ends of both decks), unless a foe is already close
+                    if (!_mustered.Contains(sailor.Id) && foe != null)
+                    {
+                        MonsterState fs = _context.World.Monster(foe, copy);
+                        if (Apart(state, fs.X, fs.Z) > Math.Max(reach, Rules.EngageMetres))
+                        {
+                            mustering = true;
+                            foeAhead = (fs.X, fs.Z);
+                            foe = null;
+                        }
+                        else _mustered.Add(sailor.Id);
+                    }
+                    if (mustering) goal = FrontSlot(encounter, side, index, count);
+                    else if (foe != null) { MonsterState fs = _context.World.Monster(foe, copy); goal = (fs.X, fs.Z); }
                     else if (captain != null) goal = captain.Mover!.Now();
                     else goal = null;
                     break;
             }
             if (goal is not { } at) continue;
             // a new target chosen (recorded apart from the blows and the order changes)
-            string chosen = foe != null ? "a" + foe.Id : captain != null ? "p" + captain.ObjectId : side.Order == 1 ? "mast" : "hook" + hook;
+            string chosen = mustering ? "front" : foe != null ? "a" + foe.Id : captain != null ? "p" + captain.ObjectId : side.Order == 1 ? "mast" : "hook" + hook;
             if (_goals.GetValueOrDefault(sailor.Id) != chosen)
             {
                 _goals[sailor.Id] = chosen;
-                side.TargetSelections++;
+                if (!mustering) side.TargetSelections++;
             }
-            float distance = Apart(state, at.X, at.Z);
-            if (distance > reach)
+            // the blow is struck facing what it hits: the foe, the mast or the hook (from a place beside it)
+            (float X, float Z) aim = side.Order == 1 && foe == null && captain == null && !mustering ? (enemy.Layout.Mast.X, enemy.Layout.Mast.Z)
+                : hook >= 0 ? (Rules.Hooks[hook % Rules.Hooks.Count].X, Rules.Hooks[hook % Rules.Hooks.Count].Z) : at;
+            // the lines hold until the enemy has formed up too (or MusterSeconds have passed): the crews close in front of
+            // the captain, not wherever the first men happen to meet
+            if (foe != null && IsDeckSailor(foe) && !_mustered.Contains(foe.Id) && now - encounter.StartedAt < Math.Max(0, Rules.MusterSeconds) * 1000L
+                && Apart(state, _context.World.Monster(foe, copy).X, _context.World.Monster(foe, copy).Z) > reach * 1.6f)
             {
-                _context.World.StepDeckActor(sailor, state, at.X, at.Z, copy);
+                _context.World.FaceDeckActor(sailor, state, aim.X, aim.Z, copy);
                 continue;
             }
+            // a place of his own (the line, a place round the mast or a hook) is walked onto; a foe is closed to melee reach
+            bool place = mustering || foe == null && captain == null;
+            float distance = Apart(state, at.X, at.Z);
+            bool arrived = place
+                ? distance <= SlotArriveMetres || !mustering && Apart(state, aim.X, aim.Z) <= reach * 0.8f && distance <= reach
+                : distance <= reach;
+            if (!arrived)
+            {
+                if (place) _context.World.StepDeckActorTo(sailor, state, at.X, at.Z, copy);
+                else _context.World.StepDeckActor(sailor, state, at.X, at.Z, copy);
+                continue;
+            }
+            if (mustering)
+            {
+                // in line: the next tick goes for the nearest foe
+                _mustered.Add(sailor.Id);
+                if (foeAhead is { } ahead) _context.World.FaceDeckActor(sailor, state, ahead.X, ahead.Z, copy);
+                continue;
+            }
+            _context.World.FaceDeckActor(sailor, state, aim.X, aim.Z, copy);
             if (now < state.NextAttackAt) continue;
             state.NextAttackAt = now + Math.Max(500, combat.MonsterAttackMilliseconds);
-            if (HeadingTo(state, at) is { } heading) state.Heading = heading;
             side.Attacks++;
             if (captain != null)
             {
@@ -647,6 +696,43 @@ public sealed partial class BoardingDirectory
             else if (side.Order == 1) HitMast(encounter, side, enemy, sailor);
             else if (hook >= 0) HitHook(encounter, side, sailor, hook);
         }
+    }
+
+    /// <summary>A sailor walking to a place of his own (his line, a place round the mast or a hook) is there within this
+    /// many metres.</summary>
+    private const float SlotArriveMetres = 0.7f;
+
+    /// <summary>Sailors that have formed up on their front (or met a foe on the way) and now fight man to man.</summary>
+    private readonly HashSet<int> _mustered = [];
+
+    /// <summary>Sailor i of n's place in his side's line: the fight is fought round the Front of the player captain's ship
+    /// (in his camera's view from his start), each side in a line across the deck FrontLineMetres to its own ship's side of
+    /// it (side 0's ship lies at the larger x), the men MusterSpacingMetres apart; a place off the walk ground falls back to
+    /// the line's middle.</summary>
+    private (float X, float Z) FrontSlot(DeckEncounter encounter, DeckSide side, int index, int count)
+    {
+        DeckSide host = encounter.Sides.FirstOrDefault(s => s.Player != null) ?? side;
+        DeckPoint front = host.Layout.Front ?? host.Layout.Start;
+        float x = front.X + (side.Index == 0 ? 1 : -1) * Math.Max(0f, Rules.FrontLineMetres);
+        float z = front.Z + (index - (count - 1) / 2f) * Math.Max(0.5f, Rules.MusterSpacingMetres);
+        return _context.World.DeckWalkable(Rules.DeckScene, x, z) ? (x, z) : (x, front.Z);
+    }
+
+    /// <summary>Sailor i of n's place round a target (the mast, a hook): a ring of the given radius, the men spread over it; a
+    /// place off the walk ground falls back to the target point.</summary>
+    private (float X, float Z) Slot(DeckPoint target, int index, int count, float radius)
+    {
+        if (radius <= 0f || count <= 0) return (target.X, target.Z);
+        // his own angle first, then the others, a little further out each round (the mast foot and the rails are not walk ground)
+        for (int ring = 0; ring < 3; ring++)
+            for (int tries = 0; tries < count; tries++)
+            {
+                double angle = 2 * Math.PI * ((index + tries) % count) / count + ring * Math.PI / (2 * count);
+                float r = radius + 0.5f * ring;
+                float x = target.X + r * (float)Math.Cos(angle), z = target.Z + r * (float)Math.Sin(angle);
+                if (_context.World.DeckWalkable(Rules.DeckScene, x, z)) return (x, z);
+            }
+        return (target.X, target.Z);
     }
 
     private static int? HeadingTo(MonsterState state, (float X, float Z) at) => World.HeadingTo(state.X, state.Z, at.X, at.Z);
@@ -951,6 +1037,7 @@ public sealed partial class BoardingDirectory
             {
                 _actors.Remove(actor.Id);
                 _goals.Remove(actor.Id);
+                _mustered.Remove(actor.Id);
                 _looks.Remove(actor.Id);
                 _sailorBuffs.Remove(actor.Id);
                 _context.World.ForgetMonster(actor.Id);

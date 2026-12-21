@@ -136,6 +136,10 @@ public sealed partial class ClientSession
         bool storm = InStorm && OnOcean;
         int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
         float wind = WindLevelOverride ?? (storm ? StormRule.WindLevel : 1f);
+        // the boarding deck (1016014): its files are a Barcelona instance's and give it no map name, so the ribbon read
+        // "Barcelona"; 0.70 names the scene nowhere (map/1016014.ini has no name, switchscene.ini only its loading picture)
+        if (Scene == BoardingDirectory.Of(Context).DeckScene)
+            return ScenePackets.SceneState(time, weather, "", wind, sceneName: BoardingDirectory.DeckSceneName, snow: false);
         return ScenePackets.SceneState(time, weather, CityName, wind, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene),
             snow: HolidaySnowFalls(Context, Scene, Copy));
     }

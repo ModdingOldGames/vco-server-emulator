@@ -19,6 +19,11 @@ public sealed class DeckShipLayout
     public DeckPoint Start { get; set; } = new();
     public List<DeckPoint> Crew { get; set; } = [];
     public DeckPoint Mast { get; set; } = new();
+    /// <summary>Where the sailor fight is fought when this ship is the player captain's: both crews form up in lines on
+    /// either side of this point before they close (null: the start) [Reborn choice: about 7 m from the start towards the
+    /// middle of the two decks, where the client turns the camera on arrival (WorldController.FaceDeckMiddle), not the far
+    /// ends of both decks].</summary>
+    public DeckPoint? Front { get; set; }
 }
 
 /// <summary>
@@ -45,21 +50,25 @@ public sealed class BoardingRules
     public bool AttackerOnStart { get; set; } = true;
 
     /// <summary>The two ships of 1016014: starts nudged off the geometry (start) or onto the floor (start1), man01-05 and
-    /// man06-10 crew marks, all tested for clearance and links (research deck.json) [client + probe]. Mast points are
-    /// [estimate]: the client's ef_* anchors are not proven targets.</summary>
+    /// man06-10 crew marks, all tested for clearance and links (research deck.json) [client + probe]. Mast points: the foot
+    /// of each ship's mast in the deck model (rays at the mast base from two camera angles in game, 2026-12-20: side 0 about
+    /// 23.4,-4.6..-5.2, side 1 about -0.8,-3.3; the 0.70 deck minimap 1016014.bmp shows side 1's mast and yard there too)
+    /// [client geometry]; the earlier (21,5) / (0,5) were open deck with no mast.</summary>
     public List<DeckShipLayout> Layouts { get; set; } =
     [
         new DeckShipLayout
         {
             Start = new DeckPoint(15.97f, 4.763f, -12.4f),
             Crew = [new(19.43f, 2.41f, 14.86f), new(21.397f, 2.461f, 19.817f), new(21.208f, 2.403f, 10.521f), new(19.94f, 2.42f, 0.298f), new(20.905f, 2.407f, -3.541f)],
-            Mast = new DeckPoint(21f, 2.5f, 5f),
+            Mast = new DeckPoint(23.5f, 2.5f, -4.8f),
+            Front = new DeckPoint(12.5f, 2.5f, -5.5f),
         },
         new DeckShipLayout
         {
             Start = new DeckPoint(2.737f, 2.688f, -6.986f),
             Crew = [new(3.35f, 2.512f, 3.142f), new(4.326f, 2.516f, 21.091f), new(5.216f, 2.513f, 14.294f), new(3.082f, 2.516f, 17.98f), new(4.898f, 2.564f, -0.263f)],
-            Mast = new DeckPoint(0f, 2.6f, 5f),
+            Mast = new DeckPoint(-0.7f, 2.6f, -3.2f),
+            Front = new DeckPoint(5f, 2.6f, -2.5f),
         },
     ];
 
@@ -70,6 +79,24 @@ public sealed class BoardingRules
     /// <summary>Sailor representatives per side: "each captain with five sailors" (17173 skills page) and the two sets of five
     /// man labels [high]; fewer when fewer healthy sailors are aboard.</summary>
     public int SailorsPerSide { get; set; } = 5;
+
+    /// <summary>A sailor on "attack the sailors" forms up on his side's front (DeckShipLayout.Front) first, unless an enemy
+    /// is within this many metres: then he goes for him at once [Reborn choice].</summary>
+    public float EngageMetres { get; set; } = 0f;
+
+    /// <summary>Each side's line stands this many metres from the Front, towards its own ship [Reborn choice].</summary>
+    public float FrontLineMetres { get; set; } = 1.5f;
+
+    /// <summary>Metres between the men in the line on the front [Reborn choice].</summary>
+    public float MusterSpacingMetres { get; set; } = 1.4f;
+
+    /// <summary>Sailors sent at the mast or a hook stand round it on a ring of this radius, each on his own place [Reborn
+    /// choice: within melee reach, not all on one spot].</summary>
+    public float TargetRingMetres { get; set; } = 1.5f;
+
+    /// <summary>The two lines hold until the enemy has formed up too, at most this many seconds after the fight began; then
+    /// they close [Reborn choice].</summary>
+    public int MusterSeconds { get; set; } = 12;
 
     /// <summary>Land monsters within this many levels of the ship's level give the sailors' stats (median HP, attack, defence,
     /// hit, dodge, kill EXP) [estimate: no 0.70 deck actor stats].</summary>
