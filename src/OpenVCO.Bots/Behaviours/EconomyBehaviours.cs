@@ -36,6 +36,15 @@ namespace OpenVCO.Bots.Behaviours
         }
 
         /// <summary>
+        /// A lesson asked for at <paramref name="askedAt"/> (game time) has had its answer: the tutor's reply (a refusal, or the
+        /// skill table followed by "You learn ...") came, or half a minute passed without one. The caller checks the skill first.
+        /// (A flat 4 s was one real second on the 4x test clock: on a loaded machine the skill table came later, the bot took
+        /// a lesson it had paid for as refused and never tried the craft again, BotShipMaterialsTests' "could not learn".)
+        /// </summary>
+        protected static bool LessonAnswered(BotContext c, double askedAt)
+            => c.Time - askedAt >= 4 && c.See.LastSystemTextAt >= askedAt || c.Time - askedAt > 30;
+
+        /// <summary>
         /// Advances the errand. Returns Done once the option was chosen and <paramref name="ready"/> holds (or 1.5 s passed
         /// when ready is null), Failed when the NPC cannot be reached, Running otherwise.
         /// </summary>
@@ -492,7 +501,7 @@ namespace OpenVCO.Bots.Behaviours
                     }
                     if (_lessonAt > 0)
                     {
-                        if (c.Time - _lessonAt < 4) return BehaviourResult.Running;
+                        if (!LessonAnswered(c, _lessonAt)) return BehaviourResult.Running;
                         _unlearnable.Add(recipe.Category);
                         c.Log($"could not learn {recipe.Category}: {c.See.RecentSystemText.LastOrDefault() ?? "no answer"}");
                         EndErrand();
@@ -850,7 +859,7 @@ namespace OpenVCO.Bots.Behaviours
                     }
                     if (_lessonAt > 0)
                     {
-                        if (c.Time - _lessonAt < 4) return BehaviourResult.Running;
+                        if (!LessonAnswered(c, _lessonAt)) return BehaviourResult.Running;
                         _unlearnable.Add(node.Skill);
                         EndErrand();
                         _stage = Stage.Pick;

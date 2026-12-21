@@ -95,7 +95,10 @@ public sealed class BotShipMaterialsTests
             Assert.True(session.GiveItem(Ore1, 2));
             // ... and Mining 5 from that work, which the Foundry lesson builds on: at a swing every 12 s a novice does not get
             // there within the test's minutes, and a refused lesson left the bot without a craft to try
-            session.GrantSkill("SKILL_MINING", 5);        }
+            session.GrantSkill("SKILL_MINING", 5);
+            // ... shown to the client as the GM command /skill does: the bot's view kept Mining 0 until a later skill table
+            session.SendSkillState();
+        }
         bool Made() { lock (server.Context.World.Sync) return Held(session.Character, PigIron) >= 1 || Held(session.Character, Timber1) >= 1; }
         bool noted = false;
         // Wait for what the assertions below check: pig iron or timber made after the bot noted the ship's needs. (Stopping
