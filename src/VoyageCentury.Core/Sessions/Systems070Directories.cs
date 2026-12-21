@@ -321,6 +321,9 @@ public sealed class Systems070Directory
     /// <summary>
     /// Lots past their hours go back to the seller as a parcel from the "Auction House" (the mail window's received articles),
     /// online or not [server]. Checked whenever someone uses the auction house and at every world entry.
+    /// The bots' auction errands (ActivitySimulator) check it too, hundreds of times while the population catches up on a
+    /// fresh start: the Info log gets one summary line per <see cref="ExpirySummarySeconds"/> (the first expiry of a window
+    /// starts it, the next check after it ends writes the total); the lots themselves are Debug lines.
     /// </summary>
     public int ExpireLots()
     {
@@ -349,11 +352,29 @@ public sealed class Systems070Directory
         }
         if (expired.Count > 0)
         {
-            Log.Info("Systems070", $"auction: {expired.Count} unsold lot(s) expired and went back to their sellers by parcel");
             Save();
             _context.Accounts.Save();
         }
+        SummarizeExpiry(expired.Count, now);
         return expired.Count;
+    }
+
+    /// <summary>Seconds one Info summary of expired lots covers (ExpireLots).</summary>
+    public const int ExpirySummarySeconds = 60;
+    private int _expiredUnreported;
+    private int _expiryChecks;
+    private long _expiryWindowStart;
+
+    private void SummarizeExpiry(int count, long now)
+    {
+        if (count > 0 && _expiredUnreported == 0) _expiryWindowStart = now;
+        _expiredUnreported += count;
+        if (count > 0) _expiryChecks++;
+        if (_expiredUnreported == 0 || now - _expiryWindowStart < ExpirySummarySeconds) return;
+        Log.Info("Systems070", $"auction: {_expiredUnreported} unsold lot(s) expired in {_expiryChecks} check(s) over the last " +
+            $"{Math.Max(1, now - _expiryWindowStart)} s and went back to their sellers by parcel");
+        _expiredUnreported = 0;
+        _expiryChecks = 0;
     }
 
     public void Remove(AuctionLot lot)
