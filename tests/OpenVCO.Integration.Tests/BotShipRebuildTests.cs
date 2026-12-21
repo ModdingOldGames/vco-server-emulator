@@ -316,9 +316,10 @@ public sealed class BotShipRebuildTests
         }
         var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt));
         foreach (string line in history) Say(line);
-        Assert.Contains(history, line => line.Contains("sails for Genoa"));
+        // level 2 rebuilds in Genoa and, as BBO's Istanbul yard did for the tester (docs/research/bbo-deep/sea.md), in Istanbul
+        Assert.Contains(history, line => line.Contains("sails for Genoa") || line.Contains("sails for Istanbul"));
         Assert.Equal(patrol.Model, after.Model);
-        Assert.Contains(history, line => line.Contains("rebuilt the") && line.Contains("in Genoa"));
+        Assert.Contains(history, line => line.Contains("rebuilt the") && (line.Contains("in Genoa") || line.Contains("in Istanbul")));
     }
 
     [ClientInstallFact]

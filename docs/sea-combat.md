@@ -392,8 +392,8 @@ The rules:
 * **PvP.** The offshore rules apply (PK switch, protection); nothing battlefield-specific is known [client, absence].
 * **Leave.** The 0.70 HUD button Other_00000546 is driven by `CanLeaveGroup`:
   * it shows with 1 inside a battlefield;
-  * it greys out with -1 while the ship has been attacked within `LeaveQuietSeconds` (30, per the Chinese patch note;
-    the 0.70 grey tooltip says 10);
+  * it greys out with -1 while the ship has been attacked within `LeaveQuietSeconds` (10: the 0.70 grey tooltip and BBO's
+    LeaveState; was 30 per the Chinese patch note);
   * `LeaveGroup` takes the ship back to the world map where she entered.
 
   A refused click says "You can't leave this scene until you have not been under attack for 30 seconds (N to go)."

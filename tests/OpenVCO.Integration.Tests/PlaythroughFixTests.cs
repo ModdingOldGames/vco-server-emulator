@@ -309,7 +309,8 @@ public sealed class PlaythroughFixTests
     public async Task A_daily_meal_uses_ship_provisions_and_reduces_ship_load()
     {
         using GameClient client = await JoinAsync("itmeal");
-        await GoAsync(client, 1024003, ship: true);
+        // the crew eats on the high seas only (BBO: no meal in battles or other sea scenes)
+        await GoAsync(client, 1000001, ship: true);
         int expected = OnServer(s =>
         {
             int before = s.Owned(ClientSession.ProvisionItem);
@@ -320,13 +321,35 @@ public sealed class PlaythroughFixTests
             typeof(ClientSession).GetField("_supplyClock", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, interval - 1);
             typeof(ClientSession).GetField("_supplyOwed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, 1.0 - s.MealProvisions);
             s.TickSecond(1);
-            Assert.Equal(load - meal, s.ShipLoad);
+            // a provision weighs 0.1: the load drops by a tenth of a point a meal
+            Assert.InRange(s.ShipLoad, load - 1, load);
             Assert.Equal(before - meal, s.Properties.Int("SupplySum"));
             Assert.DoesNotContain(s.Items.Values, i => i.Name == ClientSession.ProvisionItem);
             return before - meal;
         }, client);
         Assert.True(await client.PumpUntilAsync(() =>
             client.World.View(ViewId.ShipArticle)?.Items.Values.Any(i => Convert.ToInt32(i["Amount"]) == expected) == true, Wait));
+    }
+
+    /// <summary>BBO: the crew eats on the high seas only; 628 of 628 meals were on map 1000001, none in battles, the Crete
+    /// battlefield or other offshore scenes (docs/research/bbo-deep/sea.md).</summary>
+    [ClientInstallFact]
+    public async Task Offshore_the_crew_eats_no_meal()
+    {
+        using GameClient client = await JoinAsync("itnomeal");
+        await GoAsync(client, 1024003, ship: true);
+        OnServer(s =>
+        {
+            Assert.True(s.AtSea);
+            Assert.False(s.OnOcean);
+            int before = s.Owned(ClientSession.ProvisionItem);
+            int interval = SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyMealSeconds;
+            typeof(ClientSession).GetField("_supplyClock", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, interval - 1);
+            typeof(ClientSession).GetField("_supplyOwed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(s, 0.99);
+            for (int i = 0; i < 3 * interval; i++) s.TickSecond(1);
+            Assert.Equal(before, s.Owned(ClientSession.ProvisionItem));
+            return 0;
+        }, client);
     }
 
     [ClientInstallFact]
@@ -366,7 +389,9 @@ public sealed class PlaythroughFixTests
         (int fullSail, int meals, int toSail) = OnServer(s => (s.SupplyCost, s.MealsPerDay, s.ProvisionsToSail), client);
         Assert.Equal(48, meals);
         Assert.Equal(fullSail, cost);
-        Assert.Equal(sum / (cost * meals), days);
+        // BBO's ship sheet: days = ceil(provisions / (SupplyCost x SupplyDayMeals 2)); SupplyCost = the whole crew
+        Assert.Equal((int)Math.Ceiling(sum / (double)(cost * SeaWorld.Of(_fixture.Server!.Context).Data.Rules.SupplyDayMeals)), days);
+        Assert.Equal(OnServer(s => s.Character.Sailors + s.Character.SailorsWounded, client), cost);
         Assert.True(sum >= toSail, $"a new captain's {sum} provisions do not let him leave port ({toSail})");
 
         bool ready = OnServer(s =>

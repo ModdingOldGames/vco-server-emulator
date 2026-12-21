@@ -161,7 +161,9 @@ public sealed partial class ClientSession
         TickHolidaySnow();
         if (AtSea && !SeaSunk)
         {
-            ConsumeSupplies();
+            // BBO: the crew eats on the high seas only (628 of 628 meals on map 1000001; none in hours of Crete battlefield,
+            // pirate battles and smuggler instances, docs/research/bbo-deep/sea.md)
+            if (OnOcean) ConsumeSupplies();
             GainVoyageExperience();
         }
         else _voyageClock = 0;
@@ -311,9 +313,10 @@ public sealed partial class ClientSession
         }
     }
 
-    /// <summary>Game days at sea <paramref name="provisions"/> feed the crew at full sail.</summary>
+    /// <summary>The ship sheet's "Last for N days at sea" (SupplyDay) for <paramref name="provisions"/> at full sail: BBO shows
+    /// ceil(provisions / (SupplyCost x SupplyDayMeals)), two meals a "day" (1,748 of 1,749 readings).</summary>
     private int FullSailDays(int provisions)
-        => (int)(provisions * Math.Max(1, Sea.Data.Rules.SailorsPerProvision) / (Math.Max(1.0, Character.Sailors + Character.SailorsWounded) * MealsPerDay));
+        => (int)Math.Ceiling(provisions / (Math.Max(1.0, SupplyCost) * Math.Max(1, Sea.Data.Rules.SupplyDayMeals)));
 
     /// <summary>Meals of the crew in a game day (SupplyDaySeconds / SupplyMealSeconds: 48).</summary>
     public int MealsPerDay => Math.Max(1, Sea.Data.Rules.SupplyDaySeconds / Math.Max(1, Sea.Data.Rules.SupplyMealSeconds));
@@ -703,8 +706,9 @@ public sealed partial class ClientSession
     private const int AutosaveSeconds = 60;
 
     /// <summary>
-    /// The crew eats a meal every SupplyMealSeconds (30 s) at sea, offshore as on the high seas: MealProvisions, one provision
-    /// per 10 sailors at full sail, less with the sails lowered or at anchor, taken from the ship's Article page. Running out
+    /// The crew eats a meal every SupplyMealSeconds (30 s) on the high seas (not in sea battles or other sea instances):
+    /// MealProvisions, one provision a sailor at full sail (BBO and the 17173 2007 rule), less with the sails lowered or at
+    /// anchor, taken from the ship's Article page. Running out
     /// never stops the ship; the crew starves (the slowest speed, no Voyage experience, scurvy) and the captain is told once
     /// a game day while it lasts.
     /// </summary>

@@ -37,19 +37,18 @@ provisions to set sail".
 
 ## Provisions
 
-Your crew eats at sea, in offshore waters as well as on the high seas.
+Your crew eats on the high seas (the world map). In offshore waters, sea battles and battlefields it does not eat.
 
 - The crew has a meal every 30 s. A game day lasts 24 real minutes, so that is 48 meals a game day.
-- At full sail a meal costs 1 provision per 10 sailors, wounded ones included. *(est.)*
+- At full sail a meal costs 1 provision per sailor, wounded ones included (as in BBO).
 - With the sails lowered the crew eats less, down to about a tenth at the lowest sail or at anchor.
 - You need six full-sail meals aboard to set sail.
 
-Example: a crew of 15 sailors eats 2 provisions a meal at full sail. That is 4 a minute, or 96 a game day. You need 12
-aboard to leave port, and a few hundred last about three game days. Provisions weigh 1 each, so a small ship cannot
-carry many days of them: recruit about half your sailors and lower the sails when the provisions run short.
+Example: a crew of 15 sailors eats 15 provisions a meal at full sail. That is 30 a minute. You need 90 aboard to leave
+port, and 300 last ten minutes on the high seas. A provision weighs 0.1, so 300 weigh 30. A new captain starts with 300.
 
-The ship sheet shows the provisions aboard and how many days at sea they last. You are warned when less than two days'
-worth is left, and again when it runs out. A crew without provisions starves:
+The ship sheet shows the provisions aboard and how many "days" they last; as in BBO a day there is two meals (one minute
+at full sail). You are warned when less than two of them are left, and again when it runs out. A crew without provisions starves:
 
 - the ship crawls at the minimum speed;
 - you earn no Voyage EXP, except while sailing through a storm;

@@ -179,11 +179,15 @@ public sealed class ShipRules
     /// </summary>
     public int SupplyMealSeconds { get; set; } = 30;
     /// <summary>Sailors one provision feeds a meal at full sail, wounded ones included (SupplyCost = crew / this, rounded up).
-    /// The 2007 article has "each time = current sailors" at full sail; that would empty IGG's "several hundreds of
-    /// provision" for a beginner (2009 Ready to Launch out) within minutes and leave the 0.70 "less than two days" warning
-    /// (vc.woniu.com 2008) and the HUD icon (SupplyDay below 3) lit for good. One per 10 sailors a meal makes a few hundred
-    /// last a half crew about three game days [estimate, calibrated on those three].</summary>
-    public int SailorsPerProvision { get; set; } = 10;
+    /// 1: "each time = current sailors" (17173 2007), and BBO took exactly healthy + wounded sailors at every one of 628
+    /// meals on the high seas, moving or stopped (docs/research/bbo-deep/sea.md). Was 10 [estimate]: the high seas looked
+    /// like no consumption at all. A provision weighs 0.1 (BBO BaseWeight; itemprops.json), so the hold carries as much
+    /// food per minute as before.</summary>
+    public int SailorsPerProvision { get; set; } = 1;
+    /// <summary>Meals one "day" of the ship sheet's SupplyDay stands for (BBO: ceil(provisions / (SupplyCost x 2)), 1,748 of
+    /// 1,749 readings): the "less than two days" warning comes when four meals are left. Game days (SupplyDaySeconds) still
+    /// time the bots' rations.</summary>
+    public int SupplyDayMeals { get; set; } = 2;
     /// <summary>Share of a full-sail meal the crew eats with the sails all the way down (and at anchor, not under way), in
     /// percent; sail levels in between scale linearly. 17173 2007: "sails fully lowered, each time ~ current sailors x 0.09";
     /// IGG 2009: lowering the sail decreases the provision consumption.</summary>

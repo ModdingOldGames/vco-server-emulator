@@ -129,7 +129,8 @@ public sealed class BattlefieldTests
             Assert.All(battlefield.Replaces, key => Assert.Contains(combat.WorldSpawns, s => s.Key == key));
             Assert.StartsWith("Here is a beachhead of [" + battlefield.Pirates + "]", string.Format(combat.BattlefieldRules.EntryText, battlefield.Pirates));
         }
-        Assert.Equal(30, combat.BattlefieldRules.LeaveQuietSeconds);
+        // 10 s: the 0.70 grey tooltip and BBO's LeaveState (enabled 10.1-10.5 s after entry, docs/research/bbo-deep/sea.md)
+        Assert.Equal(10, combat.BattlefieldRules.LeaveQuietSeconds);
     }
 
     [Fact]
@@ -216,7 +217,7 @@ public sealed class BattlefieldTests
         // Leave: refused right after an attack, allowed once quiet; back on the world map at the entrance, not taken in again
         OnServer(() => { session.MarkAttacked(); return 0; });
         client.Command("LeaveGroup");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "You can't leave this scene until you have not been under attack for 30 seconds"), Wait), "no refusal");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "You can't leave this scene until you have not been under attack for 10 seconds"), Wait), "no refusal");
         Assert.Equal(copy.Scene, client.World.SceneId);
         Assert.True(await client.PumpUntilAsync(() => Last(client, "CanLeaveGroup") == "CanLeaveGroup -1", Wait), $"leave button not greyed: {Last(client, "CanLeaveGroup")}");
         OnServer(() => { session.ResetSceneState(); return 0; });

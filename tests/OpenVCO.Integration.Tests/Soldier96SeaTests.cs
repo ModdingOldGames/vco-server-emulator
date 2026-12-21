@@ -235,7 +235,9 @@ public sealed class Soldier96SeaTests
         // live: the ship window's Article page and the ship sheet follow every meal
         Assert.Equal(server, after);
         Assert.Equal(after, captain.World.Self.Int("SupplySum"));
-        Assert.True(Heard(captain, "less than two days"), "no low-provisions warning");
+        // BBO's ship sheet: a "day" is two meals (ceil(provisions / (2 x SupplyCost))); the "less than two days" warning comes
+        // with fewer than four meals left, so 140 provisions for 10 sailors do not warn yet
+        Assert.Equal((int)Math.Ceiling(after / (2.0 * cost)), captain.World.Self.Int("SupplyDay"));
 
         // running out: the 0.70 consequences (hungry crew, slowest speed, no Voyage EXP, scurvy)
         OnServer(_ =>

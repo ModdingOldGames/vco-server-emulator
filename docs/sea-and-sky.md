@@ -229,9 +229,10 @@ These are Storm's sea-AI cannon rules (STORM_ENGINE_ANALYSIS.md 2.16), written f
   (the "Go ashore" link). The 0.70 offshore GMs carry no jetty mesh; the original server placed pier objects (4000082
   Athens, 4000329 Algiers, 4000396-4000491 named piers) whose placement is not recorded, so none is drawn [server
   estimate]. Tests: SeaTransitionTests.
-* **Provisions** (seanpcs.json `SupplyMealSeconds` 30, `SailorsPerProvision` 10, `LowSailSupplyPercent` 9,
-  `MinProvisionMeals` 6, `SupplyDaySeconds` 1440): the crew eats a meal every 30 s at sea, offshore and on the high seas
-  (hhsj.17173.com 2007-11-17: "per minute = each time x 2"). A meal at full sail is one provision per 10 sailors, wounded
+* **Provisions** (seanpcs.json `SupplyMealSeconds` 30, `SailorsPerProvision` 1, `SupplyDayMeals` 2, `LowSailSupplyPercent` 9,
+  `MinProvisionMeals` 6, `SupplyDaySeconds` 1440): the crew eats a meal every 30 s on the high seas only, not offshore or
+  in battles (BBO, docs/research/bbo-deep/sea.md; hhsj.17173.com 2007-11-17: "per minute = each time x 2"). A meal at full
+  sail is one provision a sailor (17173 2007 and BBO; was one per 10 sailors), wounded
   ones included; with the sails lowered it shrinks in proportion down to 9 % with the sails all the way down or at anchor
   (17173 2007 "x 0.09"; IGG 2009 "lower the sail ... decrease the provision consumption"); fractions are carried to the
   next meal. The 2007 article has a whole provision per sailor at full sail; that would eat IGG's "several hundreds" for

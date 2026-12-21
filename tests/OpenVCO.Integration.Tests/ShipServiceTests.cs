@@ -148,7 +148,7 @@ public sealed class ShipServiceTests
             && ItemCatalog.Weight(p.Value.Name) > 0).Select(p => (ViewId.BagItems, p.Key)).FirstOrDefault());
         if (view != 0)
         {
-            OnServer(() => { session.Bags[ViewId.ShipArticle][17] = new VoyageCentury.Core.Persistence.ItemStack { Name = "IDName00004590", Amount = session.ShipLoadMax }; return 0; });
+            OnServer(() => { session.Bags[ViewId.ShipArticle][17] = new VoyageCentury.Core.Persistence.ItemStack { Name = "IDName00004590", Amount = (int)Math.Ceiling(session.ShipLoadMax / ItemCatalog.Weight("IDName00004590")) }; return 0; });
             client.MoveShipItem(view, slot, ViewId.ShipArticle);
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "Your ship cannot carry"), Wait), string.Join(" | ", Log(client).TakeLast(4)));
         }
@@ -165,7 +165,7 @@ public sealed class ShipServiceTests
         int need = OnServer(() => session.ProvisionsToSail);
         Assert.Equal(rules.MinProvisionMeals * OnServer(() => session.SupplyCost), need);
         Assert.True(need > 0, "no minimum");
-        // a starter (30 provisions, 10 sailors) can leave port
+        // a starter (300 provisions, 10 sailors, as BBO's 300 for its starter) can leave port
         Assert.True(OnServer(() => session.Bags[ViewId.ShipArticle].Values.Where(s => s.Name == "IDName00004590").Sum(s => s.Amount)) >= need,
             "a new captain cannot leave port");
         OnServer(() =>
@@ -180,7 +180,8 @@ public sealed class ShipServiceTests
         Assert.True(OnServer(() => session.ReadyToSail()));
         int load = OnServer(() => session.ShipLoad);
         OnServer(() => { session.Bags[ViewId.ShipArticle][1].Amount = need + 50; return 0; });
-        Assert.Equal(load + 50 * (int)ItemCatalog.Weight("IDName00004590"), OnServer(() => session.ShipLoad));
+        // a provision weighs 0.1 (BBO BaseWeight): 50 more add 5 to the load (rounding of the hold total aside)
+        Assert.InRange(OnServer(() => session.ShipLoad) - load, (int)(50 * ItemCatalog.Weight("IDName00004590")) - 1, (int)Math.Ceiling(50 * ItemCatalog.Weight("IDName00004590")) + 1);
     }
 
     private static async Task ShipAsync(GameClient client, int scene)

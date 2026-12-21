@@ -356,9 +356,10 @@ public sealed class BattlefieldRules
     public float? CentreZ { get; set; }
     /// <summary>Captains arrive this far from the centre, on its south side, facing it.</summary>
     public float ArrivalDistance { get; set; } = 320f;
-    /// <summary>The Leave button works after this many seconds without being attacked (Chinese closed-test patch note: 30 s;
-    /// the 0.70 button's grey tooltip Other_00001057 says 10 s).</summary>
-    public int LeaveQuietSeconds { get; set; } = 30;
+    /// <summary>The Leave button works after this many seconds without being attacked: 10, the 0.70 button's grey tooltip
+    /// Other_00001057 and BBO (LeaveState enabled 10.1-10.5 s after entering a battle, greyed spans of 10 s and more after
+    /// hits, 75 transitions; docs/research/bbo-deep/sea.md). Was 30 (Chinese closed-test patch note).</summary>
+    public int LeaveQuietSeconds { get; set; } = 10;
     /// <summary>The entry line (BBO chat log 2026-12-13; {0} = the battlefield's pirates).</summary>
     public string EntryText { get; set; } = "Here is a beachhead of [{0}]. Be careful of battleship ambushes.";
     /// <summary>World-map marker object: the 0.70 world-map anchor ring 4000256 (锚特效, the glowing blue anchor on a blue
