@@ -57,6 +57,15 @@ public sealed partial class ClientSession
     public bool TalkToGuard(MonsterDefinition guard, int modifier)
     {
         if (modifier != 0 || GuardSelectState(guard) == HostileSelectState || AtSea) return false;
+        // in talk range only, as any NPC (the client walks up first; a patrol may have walked on meanwhile)
+        MonsterState state = Context.World.Monster(guard, Copy);
+        if (!InTalkReach(state.X, state.Z))
+        {
+            // the click still selects him (the Command window), only the talk waits until the captain stands by him
+            SendPlainSelection(guard.Id, $"(select {guard.Name})");
+            SystemMessage($"The {guard.Name} is too far away to talk to. Walk up to him first.");
+            return true;
+        }
         StopAutoAttack();
         CloseMenu();
         SendPlainSelection(guard.Id, $"(select {guard.Name})");
@@ -67,6 +76,22 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
         ]), "(guard line)");
         return true;
+    }
+
+    /// <summary>
+    /// How far a captain may stand from an NPC or a guard he talks to (m): the client's talk distance (OpenVCO.Bots
+    /// NpcFinder.TalkDistance 2.5 m, the walk-up of a click) with room for the last step, a guard that walked on and the lag of
+    /// the position the server holds. A click from farther is refused (owner bug 2026-12-21: city life and guards talked from
+    /// any distance).
+    /// </summary>
+    public const float TalkReach = 6f;
+
+    /// <summary>Whether the captain stands within TalkReach of a point (true without a position: a GM move, the login).</summary>
+    public bool InTalkReach(float x, float z)
+    {
+        if (Mover == null) return true;
+        (float px, float pz) = Mover.Now();
+        return (px - x) * (px - x) + (pz - z) * (pz - z) <= TalkReach * TalkReach;
     }
 
     private static readonly string[] GuardLines =

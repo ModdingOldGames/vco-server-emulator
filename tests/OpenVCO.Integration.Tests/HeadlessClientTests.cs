@@ -115,10 +115,22 @@ public sealed class HeadlessClientTests
 
         // Talk to an NPC.
         Entity npc = world.Nearest(EntityCategory.Npc, GameClient.Now)!;
+        // walk up first: a guard talks only within the talk reach (ClientSession.TalkReach)
+        (float npcX, float npcZ) = npc.PositionAt(GameClient.Now);
+        (float meX, float meZ) = world.Self.PositionAt(GameClient.Now);
+        float apart = MathF.Sqrt((npcX - meX) * (npcX - meX) + (npcZ - meZ) * (npcZ - meZ));
+        if (apart > 2f)
+        {
+            float k = (apart - 1.5f) / apart;
+            (float goX, float goZ) = (meX + (npcX - meX) * k, meZ + (npcZ - meZ) * k);
+            client.MoveTo(goX, goZ);
+            await client.PumpUntilAsync(() => world.Self.PositionAt(GameClient.Now) is var (x, z) && (x - goX) * (x - goX) + (z - goZ) * (z - goZ) < 0.25f, TimeSpan.FromSeconds(20));
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(300));
+        }
         NpcDialogueMessage? dialogue = null;
         client.DialogueOpened += message => dialogue = message;
         client.Interact(npc);
-        Assert.True(await client.PumpUntilAsync(() => dialogue != null, Wait), $"no dialogue from {npc.Name}");
+        Assert.True(await client.PumpUntilAsync(() => dialogue != null, Wait), $"no dialogue from {npc.Name} {npc.Id} ({npc.PositionAt(GameClient.Now)}), me at {world.Self.PositionAt(GameClient.Now)} first {apart:0.0} m");
         Assert.Equal(npc.Id, dialogue!.ObjectId);
         Assert.NotEmpty(dialogue.Entries);
         _output.WriteLine($"{npc.Name} says: " + string.Join(" | ", dialogue.Entries.Select(entry => $"{entry.Type}:{entry.Number}:{entry.Text}")));
