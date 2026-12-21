@@ -139,7 +139,7 @@ public sealed partial class ClientSession
         if (!CraftPossible(recipe, substitute)) return;
         _craftJob = recipe;
         _craftSubstitute = substitute;
-        int milliseconds = Math.Max(1, recipe.Seconds) * 1000;
+        int milliseconds = Recipes.Rules.CraftMilliseconds(recipe, SkillLevel(recipe.Category));
         Send(ChatPackets.Script(0, $"MakingItemTimer {milliseconds}"), "(crafting timer)");
         Log.Info(Tag, $"{Name} starts making {recipe.Name}{(substitute ? " (higher materials allowed)" : "")}");
         _ = Task.Run(async () =>

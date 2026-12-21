@@ -590,6 +590,9 @@ public sealed partial class ActivitySimulator
         static int Cap(string tool) => ClientSession.ToolLevelCap(tool) is > 0 and var cap ? cap : int.MaxValue;
         int owned = tools.Concat(ClientSession.FishingNets).Where(t => Owned(record, t)).Select(Cap).DefaultIfEmpty(0).Max();
         int reach = 1 + (level - 1) / Math.Max(1, _world.Gameplay.Gathering.LevelsPerMaterialLevel);
+        // Ore Study / Lumber Study open the grades before the skill does (GatheringRules.StudyOpensGrade)
+        if (_world.Gameplay.Gathering.StudyOpensGrade && ClientSession.StudyStunt(skill) is { } studyKey)
+            reach = Math.Max(reach, record.UniqueSkills.FirstOrDefault(e => e.Key == studyKey)?.Level ?? 1);
         if (owned >= reach) return;
         string? next = tools.Where(t => Cap(t) > owned && ItemCatalog.Number(t, "NeedSkillLevel") <= level && Data.PriceOf(t) > 0)
             .OrderBy(t => Cap(t)).FirstOrDefault();
@@ -651,9 +654,9 @@ public sealed partial class ActivitySimulator
             if (!node.Yields.Any(y => rules.CanCollect(y.Level, level, study, toolCap))) { a.End = at; return; }
             NodeYield yield = GatheringRules.Sample(node.Yields, random.NextDouble());
             if (!rules.CanCollect(yield.Level, level, study, toolCap)) continue;
-            if (random.Next(100) >= rules.Chance(level, yield.Level))
+            if (random.Next(100) >= rules.Chance(level, yield.Level, node.Skill))
             {
-                _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level) / 4);
+                if (rules.FailureExperience(Skills.WorkExperienceAt(yield.Level)) is > 0 and int consolation) _progress.GainExperience(record, node.Skill, consolation);
                 continue;
             }
             if (!_progress.AddItem(record, yield.Item, 1)) { a.End = at; return; }

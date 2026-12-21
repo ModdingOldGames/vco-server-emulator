@@ -60,14 +60,47 @@ public sealed class GatheringRules
     public int BaseChancePercent { get; set; } = 60;
     public int ChancePerLevelPercent { get; set; } = 4;
     public int MaxChancePercent { get; set; } = 95;
+    /// <summary>
+    /// Lowest success of a felling or mining stroke on a grade the worker may collect. BBO (the tester, checkpoint 20261221T1420Z,
+    /// docs/research/bbo-deep/econ.md): 1,085 felling and mining strokes on collectable grades succeeded about 80% of the time
+    /// at every skill level from 1 to 17 (84% of 76 at levels 1-7, 76% of 610 at 8-14, 82% of 399 at 15-17), with no climb
+    /// with skill. The old 60% start stays as the formula's base, so the chance never falls below what it was [bbo-live].
+    /// </summary>
+    public int MinChancePercent { get; set; } = 80;
+    /// <summary>
+    /// Lowest success per skill above <see cref="MinChancePercent"/>: BBO never failed a sowing (113 sowings, Planting 1-15)
+    /// or a wild-plant pick (28 picks), so planting and picking always succeed [bbo-live]. The tester did not fish: fishing keeps the
+    /// old formula (no floor) until there is evidence.
+    /// </summary>
+    public Dictionary<string, int> MinChancePercentBySkill { get; set; } = new() { ["SKILL_PLANTING"] = 100, ["SKILL_HALIEUTICS"] = 0 };
+    /// <summary>
+    /// Ore Study / Lumber Study alone open a grade: BBO gave the first Iron Ore at Mining 8 and the first Level 2 log at
+    /// Timber-felling 9, right after Study 2, and Impure Copper Ore at 13 and Level 3 logs at 15 after Study 3 (the old rule
+    /// waited for skill 11 and 21). A skill with no study (fishing, wild seeds) keeps the skill threshold [bbo-live].
+    /// </summary>
+    public bool StudyOpensGrade { get; set; } = true;
+    /// <summary>Share of the work EXP a failed stroke gives, in percent: BBO awarded none for 232 failed felling and mining
+    /// strokes (the counters only moved on a success) [bbo-live]; it was a quarter [estimate].</summary>
+    public int FailureExperiencePercent { get; set; }
     public int CooldownMilliseconds { get; set; } = 12000;
     public int Interval(string skill) => skill == "SKILL_PLANTING" ? 2500 : CooldownMilliseconds;
 
-    public int Chance(int skill, int grade) => Math.Clamp(BaseChancePercent +
-        ChancePerLevelPercent * (skill - 1 - (grade - 1) * LevelsPerMaterialLevel), 0, MaxChancePercent);
+    public int Chance(int skill, int grade) => Chance(skill, grade, "");
+
+    /// <summary>Success in percent of one stroke on a grade of this gathering skill: the level formula, never below the floor.</summary>
+    public int Chance(int skill, int grade, string gatherSkill)
+    {
+        int floor = MinChancePercentBySkill.TryGetValue(gatherSkill, out int bySkill) ? bySkill : MinChancePercent;
+        int formula = BaseChancePercent + ChancePerLevelPercent * (skill - 1 - (grade - 1) * LevelsPerMaterialLevel);
+        return Math.Clamp(Math.Max(formula, floor), 0, Math.Max(floor, MaxChancePercent));
+    }
+
+    /// <summary>Work EXP of a failed stroke (<see cref="FailureExperiencePercent"/> of the success award).</summary>
+    public int FailureExperience(int success) => success * FailureExperiencePercent / 100;
 
     public bool CanCollect(int grade, int skill, int study, int cap) =>
-        grade <= study && grade <= cap && skill >= 1 + (grade - 1) * LevelsPerMaterialLevel;
+        grade <= study && grade <= cap
+        && ((StudyOpensGrade && study != int.MaxValue) || skill >= 1 + (grade - 1) * LevelsPerMaterialLevel);
 
     // The district is sampled independently of the worker. The period logging guide estimates
     // a 60/30/10 split. Extend that to other three-grade tables, and use diminishing

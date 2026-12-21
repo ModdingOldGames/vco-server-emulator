@@ -151,8 +151,11 @@ public static partial class GuideTables
             new object?[] { "Skill levels per material level", g.LevelsPerMaterialLevel },
             new object?[] { "Success at the lowest skill for a material", $"{g.BaseChancePercent}%" },
             new object?[] { "Success per skill level above that", $"+{g.ChancePerLevelPercent}%" },
-            new object?[] { "Best success", $"{g.MaxChancePercent}%" },
-            new object?[] { "A failed attempt", "a quarter of the work EXP" },
+            new object?[] { "Least success (felling, mining)", $"{g.MinChancePercent}%" },
+            new object?[] { "Sowing and picking wild plants", $"{g.MinChancePercentBySkill.GetValueOrDefault("SKILL_PLANTING", g.MinChancePercent)}%" },
+            new object?[] { "Best success", $"{Math.Max(g.MaxChancePercent, g.MinChancePercent)}%" },
+            new object?[] { "Ore and log grades", g.StudyOpensGrade ? "opened by Ore Study / Lumber Study alone" : "need the skill and the study" },
+            new object?[] { "A failed attempt", g.FailureExperiencePercent > 0 ? $"{g.FailureExperiencePercent}% of the work EXP" : "no work EXP" },
         };
         return Table(["Rule", "Value"], rows);
     }
@@ -164,7 +167,7 @@ public static partial class GuideTables
         var g = GameplayData.For(context.Settings).Gathering;
         var rows = Enumerable.Range(1, 10).Select(level =>
         {
-            int min = 1 + (level - 1) * g.LevelsPerMaterialLevel;
+            int min = g.StudyOpensGrade ? ClientSession.StuntSkillNeeded(context.Rules.Skills, "US_MINING2", level) : 1 + (level - 1) * g.LevelsPerMaterialLevel;
             int best = Enumerable.Range(min, 200).First(s => g.Chance(s, level) >= g.MaxChancePercent);
             return new object?[] { level, min, level, level <= 3 ? "any" : level <= 7 ? "plain or High-level" : "High-level",
                 $"{g.Chance(min, level)}%", $"{g.Chance(min + 5, level)}%", best };
@@ -254,7 +257,8 @@ public static partial class GuideTables
     {
         var skills = context.Rules.Skills;
         var levels = Enumerable.Range(1, 11);
-        return Table(["Material level", "EXP on success", "EXP on failure"], levels.Select(l => new object?[] { l, skills.WorkExperienceAt(l), skills.WorkExperienceAt(l) / 4 }));
+        var g = GameplayData.For(context.Settings).Gathering;
+        return Table(["Material level", "EXP on success", "EXP on failure"], levels.Select(l => new object?[] { l, skills.WorkExperienceAt(l), g.FailureExperience(skills.WorkExperienceAt(l)) }));
     }
 
     [GuideTable("gathering-stunts")]

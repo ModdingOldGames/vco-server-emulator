@@ -231,14 +231,16 @@ public sealed class VoyageLogTests(ServerFixture fixture)
         Run(c, s =>
         {
             node.Yields = [source.Yields.First(y => y.Level == 1)];
-            int max = game.Gathering.MaxChancePercent;
+            // a sure failure: no chance at all, and no BBO floor (GatheringRules.MinChancePercent) under it
+            int max = game.Gathering.MaxChancePercent, min = game.Gathering.MinChancePercent;
             try
             {
                 game.Gathering.MaxChancePercent = 0;
+                game.Gathering.MinChancePercent = 0;
                 s.TryGatherAt(node);
                 Assert.Equal(2, s.WornTool(node)!.Wear);
             }
-            finally { game.Gathering.MaxChancePercent = max; }
+            finally { game.Gathering.MaxChancePercent = max; game.Gathering.MinChancePercent = min; }
         });
         Assert.True(await c.PumpUntilAsync(() => heard.Any(m => m.Contains("Collection Failed")), Wait));
     }

@@ -92,6 +92,28 @@ public sealed class RecipeRules
     /// producer's level, the higher the bonuses", "+20 attack" seen [low-medium]; the step is an estimate).</summary>
     public int BonusLevelsPerPoint { get; set; } = 3;
     public int BonusMax { get; set; } = 20;
+
+    /// <summary>
+    /// The Compose timer by the worker's level in the craft skill (index 0 = level 1; the last entry holds above): BBO
+    /// (the tester, checkpoint 20261221T1420Z, docs/research/bbo-deep/econ.md) sent MakingItemTimer 10000, 5000 and 3000 ms at
+    /// Alchemy 1, 2 and 3, 2000 at 4-5 and 1000 from 6 (Low-level Healing Potion, 46 attempts); Pig Iron and Level 1 Timber
+    /// took 2000 at Mining or Timber-felling 4-5 and 1000 from 7 (213 crafts), and the level-11 grade-2 metal and Level 2
+    /// Timber 1000 at 11-17 (54 crafts) [bbo-live]. A craft never takes longer than its own recipe time: the early BBO timers are slower than
+    /// ours, so only the faster later ones apply.
+    /// </summary>
+    public List<int> TimerMillisecondsByLevel { get; set; } = [10000, 5000, 3000, 2000, 2000, 1000];
+
+    /// <summary>The crafts BBO showed that timer for; the others (foundry, sewing, ship building) keep their recipe time.</summary>
+    public List<string> TimerSkills { get; set; } = ["SKILL_MINING", "SKILL_LUMBER", "SKILL_ALCHEMY"];
+
+    /// <summary>Milliseconds one compose of this recipe takes at this level of its craft skill (see <see cref="TimerMillisecondsByLevel"/>).</summary>
+    public int CraftMilliseconds(RecipeDefinition recipe, int skillLevel)
+    {
+        int own = Math.Max(1, recipe.Seconds) * 1000;
+        if (!TimerSkills.Contains(recipe.Category) || TimerMillisecondsByLevel.Count == 0) return own;
+        int timer = TimerMillisecondsByLevel[Math.Clamp(skillLevel - 1, 0, TimerMillisecondsByLevel.Count - 1)];
+        return Math.Max(1, Math.Min(own, timer));
+    }
 }
 
 public sealed class RecipeBook

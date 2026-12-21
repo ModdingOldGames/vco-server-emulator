@@ -143,7 +143,7 @@ public sealed partial class ActivitySimulator
             foreach (var (y, probability) in GatheringRules.Distribution(node.Yields))
             {
                 if (!rules.CanCollect(y.Level, level, study, cap) || Pricing.IsProvision(y.Item) || MarketLedger.TradeGood(y.Item)) continue;
-                double share = attempts * probability * rules.Chance(level, y.Level) / 100.0;
+                double share = attempts * probability * rules.Chance(level, y.Level, node.Skill) / 100.0;
                 found.Add(new MarketChance(Gather, y.Item, share * Ledger.PriceOf(y.Item) * cut, share * Pricing.Reference(y.Item)));
             }
         }

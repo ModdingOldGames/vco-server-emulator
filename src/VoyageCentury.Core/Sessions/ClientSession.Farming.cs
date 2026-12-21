@@ -146,10 +146,12 @@ public sealed partial class ClientSession
         // the gathering chance, counted from the Planting level that opens the seed's Botany Study level (6L - 5): a level-5
         // seed at Planting 46 is past the cap, as no sowing failed in the video [estimate]
         int level = SkillLevel(PlantingSkill);
-        int chance = Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - StuntSkillNeeded(Rule.Skills, BotanyStudy, BotanyStudyFor(kind.Level))));
+        // BBO never failed a sowing (GatheringRules.MinChancePercentBySkill: 100 for Planting) [bbo-live]
+        int floor = rules.MinChancePercentBySkill.TryGetValue(PlantingSkill, out int least) ? least : rules.MinChancePercent;
+        int chance = Math.Max(floor, Math.Min(rules.MaxChancePercent, rules.BaseChancePercent + rules.ChancePerLevelPercent * (level - StuntSkillNeeded(Rule.Skills, BotanyStudy, BotanyStudyFor(kind.Level)))));
         if (!CombatRules.Chance(chance))
         {
-            GainSkillExperience(PlantingSkill, Rule.Skills.WorkExperienceAt(kind.Level) / 4);
+            if (rules.FailureExperience(Rule.Skills.WorkExperienceAt(kind.Level)) is > 0 and int consolation) GainSkillExperience(PlantingSkill, consolation);
             SystemMessage($"The {seed} did not take root.", SystemMessageKind.Lose);
             Save();
             return true;

@@ -39,8 +39,11 @@ Their materials feed the crafts (see [[guide:crafting|Crafting]]) and sell to ot
 | Skill levels per material level | 10 |
 | Success at the lowest skill for a material | 60% |
 | Success per skill level above that | +4% |
+| Least success (felling, mining) | 80% |
+| Sowing and picking wild plants | 100% |
 | Best success | 95% |
-| A failed attempt | a quarter of the work EXP |
+| Ore and log grades | opened by Ore Study / Lumber Study alone |
+| A failed attempt | no work EXP |
 <!-- /gen -->
 
 Each attempt costs SP and wears the tool by 1 point. When your SP run out you must rest. Gathering tools cannot be
@@ -51,48 +54,49 @@ repaired; a tool stops working at 1 durability, so buy a new one in time.
 Every district gives materials of a few **levels**. Each attempt draws one of them at random (with three levels, the
 lowest comes 60% of the time, the next 30%, the highest 10%). You can take a material of level L only if:
 
-- your skill is at least 1 + (L - 1) x 10,
-- for ore and logs, your study stunt (Ore Study, Log Study) is at least L (fishing has no study stunt), and
+- for ore and logs, your study stunt (Ore Study, Log Study) is at least L: the study alone opens the level, as on the
+  live BBO server (fishing has no study stunt: there your skill must be at least 1 + (L - 1) x 10), and
 - your tool reaches that level (Inferior tools 1-3, plain tools 1-7, High-level tools all).
 
-If the draw is a material you cannot take yet, the attempt is spent with "Your collection level is too low": so work in
-districts that match your level.
+If the draw is a material you cannot take yet, the attempt is spent with "Your collection level is too low, and you are
+not able to collect any advanced resources.": so work in districts that match your level.
 
-**Success chance** = 60% + 4% x (skill - (1 + (L - 1) x 10)), at most 95% *(est.)*.
+**Success chance** = 60% + 4% x (skill - (1 + (L - 1) x 10)), at most 95% *(est.)*, but never under 80% for felling and
+mining (the rate measured on BBO at every level) and always 100% for picking wild plants.
 
 <!-- gen:gathering-chance -->
 | Material level | Skill needed | Ore/Log Study level | Tool | Success at that skill | 5 levels higher | Skill for 95% |
 |---|---|---|---|---|---|---|
-| 1 | 1 | 1 | any | 60% | 80% | 10 |
-| 2 | 11 | 2 | any | 60% | 80% | 20 |
-| 3 | 21 | 3 | any | 60% | 80% | 30 |
-| 4 | 31 | 4 | plain or High-level | 60% | 80% | 40 |
-| 5 | 41 | 5 | plain or High-level | 60% | 80% | 50 |
-| 6 | 51 | 6 | plain or High-level | 60% | 80% | 60 |
-| 7 | 61 | 7 | plain or High-level | 60% | 80% | 70 |
-| 8 | 71 | 8 | High-level | 60% | 80% | 80 |
-| 9 | 81 | 9 | High-level | 60% | 80% | 90 |
-| 10 | 91 | 10 | High-level | 60% | 80% | 100 |
+| 1 | 1 | 1 | any | 80% | 80% | 10 |
+| 2 | 7 | 2 | any | 80% | 80% | 20 |
+| 3 | 13 | 3 | any | 80% | 80% | 30 |
+| 4 | 19 | 4 | plain or High-level | 80% | 80% | 40 |
+| 5 | 25 | 5 | plain or High-level | 80% | 80% | 50 |
+| 6 | 31 | 6 | plain or High-level | 80% | 80% | 60 |
+| 7 | 37 | 7 | plain or High-level | 80% | 80% | 70 |
+| 8 | 43 | 8 | High-level | 80% | 80% | 80 |
+| 9 | 49 | 9 | High-level | 80% | 80% | 90 |
+| 10 | 55 | 10 | High-level | 80% | 80% | 100 |
 <!-- /gen -->
 
 ### Work EXP
 
-A successful attempt gives the work EXP of the material's level; a failure gives a quarter of it.
+A successful attempt gives the work EXP of the material's level; a failure gives none (as on BBO).
 
 <!-- gen:gathering-work-exp -->
 | Material level | EXP on success | EXP on failure |
 |---|---|---|
-| 1 | 792 | 198 |
-| 2 | 1,781 | 445 |
-| 3 | 2,854 | 713 |
-| 4 | 3,929 | 982 |
-| 5 | 5,004 | 1,251 |
-| 6 | 6,052 | 1,513 |
-| 7 | 7,017 | 1,754 |
-| 8 | 7,921 | 1,980 |
-| 9 | 8,789 | 2,197 |
-| 10 | 9,618 | 2,404 |
-| 11 | 10,447 | 2,611 |
+| 1 | 792 | 0 |
+| 2 | 1,781 | 0 |
+| 3 | 2,854 | 0 |
+| 4 | 3,929 | 0 |
+| 5 | 5,004 | 0 |
+| 6 | 6,052 | 0 |
+| 7 | 7,017 | 0 |
+| 8 | 7,921 | 0 |
+| 9 | 8,789 | 0 |
+| 10 | 9,618 | 0 |
+| 11 | 10,447 | 0 |
 <!-- /gen -->
 
 ## Tools
@@ -264,8 +268,7 @@ district. Picking costs SP like any gathering attempt.
 
 1. Stand inside an agricultural district with your hoe worn and **right-click a seed** in your bag. Sowing costs 5 SP
    and needs Botany Study at the seed's level and a hoe that reaches it.
-2. Sowing chance = 60% + 4% x (Planting - (6 x L - 5)), at most 95%, for a seed of level L. Success gives the full work
-   EXP of the seed's level, failure a quarter.
+2. Sowing always takes (BBO never failed one in 113 sowings) and gives the full work EXP of the seed's level.
 3. The plant is ripe after **20 minutes** of real time. For 5 minutes after that only you can harvest it *(est.)*; 30
    minutes later (35 minutes after ripening) it withers *(est.)*.
 4. Click a ripe plant to harvest: 1-2 crops and 1 seed for the next sowing, taken from the Pick Up window. Harvesting
@@ -337,7 +340,7 @@ ripe plants within 15 m in one go (your own, or others' once their protection is
 
 ## Tips
 
-- Raise the study stunt together with the skill: a skill of 21 is wasted on level 3 ore without Ore Study 3.
+- Raise the study stunt as soon as the skill allows it: Ore Study 3 (Mining 13) opens level 3 ore.
 - Gather where the top material is at your level: higher-level draws you cannot take only waste SP.
 - Fishing and farming go well with trading: fish in the offshore waters of the ports you visit, and sow before a short
   run so the plants are ripe when you come back (20 minutes, plus 5 minutes when only you may harvest them).

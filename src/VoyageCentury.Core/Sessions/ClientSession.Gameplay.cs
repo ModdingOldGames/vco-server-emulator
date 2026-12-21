@@ -153,14 +153,14 @@ public sealed partial class ClientSession
             yield = GatheringRules.Sample(yields, Random.Shared.NextDouble());
             if (!rules.CanCollect(yield.Level, level, study, cap))
             {
-                SystemMessage("Your collection level is too low, and you are unable to collect advanced resources.", SystemMessageKind.Prompt);
+                SystemMessage(AdvancedResourceMessage, SystemMessageKind.Prompt);
                 return;
             }
         }
-        if (!CombatRules.Chance(rules.Chance(level, yield.Level)))
+        if (!CombatRules.Chance(rules.Chance(level, yield.Level, node.Skill)))
         {
             SystemMessage(node.Skill == PlantingSkill ? "You found nothing this time." : "Collection Failed", SystemMessageKind.Prompt);
-            GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level) / 4);
+            if (rules.FailureExperience(Rule.Skills.WorkExperienceAt(yield.Level)) is > 0 and int consolation) GainSkillExperience(node.Skill, consolation);
             return;
         }
         if (!ReceiveIntoBag(yield.Item, Context.Data.PhotoOf(yield.Item), 1, "(gathered)"))
@@ -188,6 +188,10 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} gathers {yield.Item} at {node.Id}");
         return;
     }
+
+    /// <summary>The prompt for a stroke that rolled a grade above the worker's Study or tool: BBO's wording (the tester, 115 strokes,
+    /// docs/research/bbo-deep/econ.md) [bbo-live].</summary>
+    public const string AdvancedResourceMessage = "Your collection level is too low, and you are not able to collect any advanced resources.";
 
     /// <summary>
     /// The ActGroup.ini code a gathering stroke plays (resource/ini/ActGroup.ini, animation/main*.ani). Felling and mining are
