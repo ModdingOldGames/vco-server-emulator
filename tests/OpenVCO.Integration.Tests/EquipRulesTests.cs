@@ -17,7 +17,7 @@ namespace OpenVCO.Integration.Tests;
 public sealed class EquipRulesTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
-    private const string Pickaxe = "IDName00003398";          // ItemType 10: a gathering tool, worn in the weapon hand, no requirement
+    private const string Pickaxe = "IDName00003397";          // Inferior Pickaxe: a gathering tool, worn in the weapon hand, no requirement (the Pickaxe asks for Mining 31)
     private const string Clothes = "IDName_ZB003292";          // clothes (gear class 2), no requirement
     private const string FemaleCasualDress = "IDName00000644"; // "European Female Casual Dress", no requirement
 

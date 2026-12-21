@@ -109,6 +109,11 @@ def series():
         add(191461 + i, 'hand', 4002538 + i, 4002538 + i, 0, 'medium', 'named weapons: icons 191461..191464 draw the bone set 4002538..4002541')
     for n in range(21):
         add(140510 + 10 * n, 'hand', 4001010 + 10 * n, 4001010 + 10 * n, 0, 'high', 'gathering tools: icons 140510..140710 (step 10) draw models 4001010..4001210 (step 10)')
+    # the one swap in that run (BBO Atlas item catalogue 2026-12, docs/research/bbo-atlas-items.md): the BBO server sends
+    # Model 4001030 for the Vessel and 4001020 for the High-level Vessel; our renders agree, 4001030 is the dark round
+    # flask icon 140520 draws and 4001020 the light faceted bottle of icon 140530
+    add(140520, 'hand', 4001030, 4001030, 0, 'high', 'vessel icons 140520 / 140530 draw 4001030 (dark round flask) / 4001020 (light faceted bottle), the one swap in the tool run; BBO server Model 4001030 for the Vessel, 4001020 for the High-level Vessel (BBO Atlas item catalogue)')
+    add(140530, 'hand', 4001020, 4001020, 0, 'high', 'vessel icons 140520 / 140530 draw 4001030 (dark round flask) / 4001020 (light faceted bottle), the one swap in the tool run; BBO server Model 4001030 for the Vessel, 4001020 for the High-level Vessel (BBO Atlas item catalogue)')
     add(210023, 'hand', 4000050, 4000050, 0, 'low', 'hoe icon 210023 (BBO shop x51): the one long-handled hoe mesh 4000050; 4001190..4001210 are the hammers of icons 140690..140710')
     legacy = [4000192, 4000193, 4000194, 4000195, 4000196, 4000197, 4000206, 4000207]
     for j, m in enumerate(legacy):

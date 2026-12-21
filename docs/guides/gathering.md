@@ -101,11 +101,11 @@ A successful attempt gives the work EXP of the material's level; a failure gives
 | Skill | Tool | Levels | Skill to use | Durability | Price | Sold by |
 |---|---|---|---|---|---|---|
 | Timber-felling | [[item:IDName00003400\|Inferior Timber-felling Axe]] | 1-3 | 1 | 200 | 80 | Blacksmith, Weapon Store |
-| Timber-felling | [[item:IDName00003401\|Timber Felling Axe]] | 1-7 | 1 | 500 | 17,000 | Blacksmith, Weapon Store |
-| Timber-felling | [[item:IDName00003402\|High-level Timber-Felling Axe]] | all | 1 | 1,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
+| Timber-felling | [[item:IDName00003401\|Timber Felling Axe]] | 1-7 | 31 | 500 | 17,000 | Blacksmith, Weapon Store |
+| Timber-felling | [[item:IDName00003402\|High-level Timber-Felling Axe]] | all | 61 | 1,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
 | Mining | [[item:IDName00003397\|Inferior Pickaxe]] | 1-3 | 1 | 250 | 600 | Blacksmith, Weapon Store |
-| Mining | [[item:IDName00003398\|Pickaxe]] | 1-7 | 1 | 500 | 17,000 | Blacksmith, Weapon Store |
-| Mining | [[item:IDName00003399\|High-level Pickaxe]] | all | 1 | 1,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
+| Mining | [[item:IDName00003398\|Pickaxe]] | 1-7 | 31 | 500 | 17,000 | Blacksmith, Weapon Store |
+| Mining | [[item:IDName00003399\|High-level Pickaxe]] | all | 61 | 1,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
 | Fishing | [[item:IDName00003395\|Inferior Fishing Net]] | 1-3 | 1 | 250 | 600 | Shipyard |
 | Fishing | [[item:S/Fishnet\|Fishing Net]] | 1-7 | 1 | 350 | 17,000 | Shipyard |
 | Fishing | [[item:IDName00003396\|High-level Fishing Net]] | all | 1 | 500 | 70,000 | Shipyard |

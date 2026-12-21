@@ -138,6 +138,7 @@ public sealed partial class Generator
         ApplyWearableAppearance070();
         ApplyItemModelAudit070();
         ApplyShopIconAudit070();
+        ApplyBboAtlas070();
         WriteAll();
     }
 
