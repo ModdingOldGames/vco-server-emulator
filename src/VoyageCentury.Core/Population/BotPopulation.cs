@@ -64,6 +64,13 @@ public sealed class BotPopulation : IAsyncDisposable
         _path = Path.IsPathRooted(_settings.File) ? _settings.File : Path.Combine(Path.GetDirectoryName(guilds) ?? ".", _settings.File);
         _store = Load(_path);
         foreach (PopulationBot bot in _store.Bots) _byName[bot.Name] = bot;
+        // bots made before the bare-chested bodies were left out of the draw get their starter clothes back
+        int dressed = _store.Bots.Count(bot => Record(bot) is { } record && context.Data.Creation.Dress(record));
+        if (dressed > 0)
+        {
+            Log.Info(Tag, $"{dressed} bot(s) on a bare-chested body put into their starter clothes");
+            context.Accounts.Save();
+        }
         int remembered = OpenVCO.Bots.Behaviours.Acquaintances.Import(_store.Acquaintances);
         if (remembered > 0) Log.Info(Tag, $"bots remember {remembered} player acquaintance(s)");
         World = PopulationWorld.Build(context);
@@ -425,7 +432,8 @@ public sealed class BotPopulation : IAsyncDisposable
         CreationData creation = data.Creation;
         CreationChoice role = creation.Roles[_random.Next(creation.Roles.Count)];
         List<CreationChoice> faces = creation.Faces.Where(face => face.Matches(role)).ToList();
-        List<CreationChoice> bodies = creation.Bodies.Where(body => body.Matches(role)).ToList();
+        // clothed bodies only: the bare-chested dock workers' shorts (3401003 / 3402003) left bot men without a bought garment naked
+        List<CreationChoice> bodies = creation.DressedBodies(role);
         WorldSettings world = _context.Settings.World;
         var record = new CharacterRecord
         {

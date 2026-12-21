@@ -39,7 +39,8 @@ public static class CharacterSex
         if (character.Face != 0 && character.Body != 0 && BodySex(character.Body, creation) != female)
         {
             int sex = female ? 1 : 0;
-            CreationChoice? body = creation.Bodies.FirstOrDefault(b => b.Sex == sex && b.Id / 1000 == character.Body / 1000)
+            CreationChoice? body = creation.Bodies.FirstOrDefault(b => b.Sex == sex && !b.Bare && b.Id / 1000 == character.Body / 1000)
+                ?? creation.Bodies.FirstOrDefault(b => b.Sex == sex && !b.Bare)
                 ?? creation.Bodies.FirstOrDefault(b => b.Sex == sex);
             if (body != null)
             {

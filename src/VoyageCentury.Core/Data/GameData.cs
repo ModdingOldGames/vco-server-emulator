@@ -18,6 +18,14 @@ public sealed class CreationChoice
     public int Sex { get; set; }
     public int Group { get; set; }
 
+    /// <summary>
+    /// A body of the 0.70 tables that leaves the character bare-chested: 3401003 / 3402003 are the dock workers' shorts
+    /// (TEXTURES/object/actor/body/0/3401003b00: trousers only, the torso, arms and feet on the skin texture hand.bmp). The
+    /// creation screen and the ini scenes know them, but a character is never given one: they made the population's men
+    /// "run around naked" (rc8, rc10 Bordeaux crowd). See <see cref="CreationData.DressedBodies"/>.
+    /// </summary>
+    public bool Bare { get; set; }
+
     public int Key => (Group << 24) | (Sex & 0xff);
 
     public bool Matches(CreationChoice role) => Sex == role.Sex && Group == role.Group;
@@ -51,7 +59,25 @@ public sealed class CreationData
 
     public CreationChoice FaceFor(CreationChoice role) => Faces.FirstOrDefault(face => face.Matches(role)) ?? Faces[0];
 
-    public CreationChoice BodyFor(CreationChoice role) => Bodies.FirstOrDefault(body => body.Matches(role)) ?? Bodies[0];
+    /// <summary>The starter clothes of a role (Login.ini [RoleN] BodyType): its first body that is not <see cref="CreationChoice.Bare"/>.</summary>
+    public CreationChoice BodyFor(CreationChoice role)
+        => Bodies.FirstOrDefault(body => body.Matches(role) && !body.Bare) ?? Bodies.FirstOrDefault(body => body.Matches(role)) ?? Bodies[0];
+
+    /// <summary>The bodies a character of this role may be given: its clothed ones (never a <see cref="CreationChoice.Bare"/> one).</summary>
+    public List<CreationChoice> DressedBodies(CreationChoice role) => Bodies.Where(body => body.Matches(role) && !body.Bare).ToList();
+
+    /// <summary>True when <paramref name="body"/> is one of the bare-chested creation bodies.</summary>
+    public bool IsBare(int body) => Bodies.Any(choice => choice.Id == body && choice.Bare);
+
+    /// <summary>A character on a bare body goes into the starter clothes of its archetype and sex. True when it changed.</summary>
+    public bool Dress(CharacterRecord character)
+    {
+        CreationChoice? bare = Bodies.FirstOrDefault(body => body.Id == character.Body && body.Bare);
+        CreationChoice? clothes = bare == null ? null : Bodies.FirstOrDefault(body => !body.Bare && body.Sex == bare.Sex && body.Group == bare.Group);
+        if (clothes == null) return false;
+        character.Body = clothes.Id;
+        return true;
+    }
 }
 
 public sealed class GoodsDefinition
