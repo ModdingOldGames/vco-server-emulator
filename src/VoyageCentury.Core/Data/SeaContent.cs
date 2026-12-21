@@ -139,8 +139,8 @@ public sealed class PirateRank
     public int Gold { get; set; } = 150;
     public int Reputation { get; set; } = 10;
     /// <summary>Sea Battle experience per point of damage (and of the sinking) against this rank, percent: the ladder's hull and
-    /// sails follow BBO's (docs/research/pirate-ship-hp.md), this keeps a fight's experience where the older, sturdier ladder
-    /// had it [server].</summary>
+    /// sails follow BBO's (docs/research/pirate-ship-hp.md) and fights are shorter: this keeps the experience per minute of
+    /// fighting where the older, sturdier ladder had it [server].</summary>
     public int ExperiencePercent { get; set; } = 100;
 }
 

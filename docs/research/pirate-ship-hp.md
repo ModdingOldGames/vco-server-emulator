@@ -1,10 +1,12 @@
 # Pirate and NPC ship hull and sails: the ladder follows BBO
 
 Owner decision (2026-12-21): the pirate ladder's hull and sails lean toward what BBO's pirate ships show; the Sea Battle
-experience of a fight stays where it was. Data: `data/game/seacombat.json` `Ranks` (Hull, Sail, new ExperiencePercent).
+experience per minute of fighting stays where it was (second decision, same day: first the experience per fight was kept,
+which made the shorter fights pay up to 2.4x per minute; see "Decision: experience per minute of fighting").
+Data: `data/game/seacombat.json` `Ranks` (Hull, Sail, new ExperiencePercent).
 Code: `PirateRank.ExperiencePercent` -> `SeaNpcDefinition.HitExperiencePercent` (`Data/SeaContent.cs`, `Data/SeaNpcs.cs`),
 used by every hit (`ClientSession.ApplySeaNpcDamage`, rams), the sinking (`GrantSeaSpoils`) and the bots' quest sinkings
-(`ActivitySimulator.SinkOne`). Test: `SeaBalanceTests.Experience_per_fight_stays_where_it_was_when_the_ladder_follows_BBO`.
+(`ActivitySimulator.SinkOne`). Test: `SeaBalanceTests.Experience_per_minute_of_fighting_stays_where_it_was_when_the_ladder_follows_BBO`.
 
 ## Sources
 
@@ -24,27 +26,28 @@ No 0.70 source gives a hull for the Peg Leg .. Nightmare ladder: the old values 
   Armed hull (BBO's sails / hull at Tiger; 1.20-1.35 over all seven). [estimate] BBO's own rank-to-rank growth (x1.4-1.6) carried on
   would give a Nightmare of about 78,000 hull, four times our old ladder and above the documented lured bosses: not used.
 * Experience: hits pay 5 EXP a point of hull **and sail** damage (up to what the ship has left) and the sinking hull x 50 %.
-  Lighter hulls but stronger sails left a fight's experience at 64-103 % of before; `ExperiencePercent` per rank
-  (before / after, rounded to 5) brings every rank back to 98-102 %.
+  Lighter hulls but stronger sails left a fight's experience at 64-103 % of before and the fights 20-60 % shorter;
+  `ExperiencePercent` per rank (rounded to 5) brings the experience per minute of fighting back to 97-104 % of before at
+  every rank (a fight now pays 42-82 % of before).
 * Kinds, elite / boss grades, armour, guns, crew, speed, silver, reputation, drops: unchanged.
 
 ## Old and new ladder
 
-| Rank | Pirate | Old hull / sails | BBO Armed hull / sails | New hull / sails | New Armed hull / sails | Hull new / old | EXP % | Source |
+| Rank | Pirate | Old hull / sails | BBO Armed hull / sails | New hull / sails | New Armed hull / sails | Hull new / old | EXP % (per fight kept -> per minute kept) | Source |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Peg Leg | 380 / 300 | 400 / 480 | 310 / 480 | 403 / 480 | 0.82 | 115 | BBO (Atlas) |
-| 2 | Iron Hand | 1,000 / 390 | 650 / 830 | 500 / 830 | 650 / 830 | 0.50 | 135 | BBO (Atlas) |
-| 3 | Steel Tooth | 1,840 / 610 | 1,000 / 1,300 | 770 / 1,300 | 1,001 / 1,300 | 0.42 | 155 | BBO (Atlas) |
-| 4 | Golden Eye | 2,700 / 900 | 1,600 / 2,080 | 1,230 / 2,080 | 1,599 / 2,080 | 0.46 | 140 | BBO (Atlas) |
-| 5 | Jackal | 3,660 / 1,320 | 2,250 / 3,030 | 1,730 / 3,030 | 2,249 / 3,030 | 0.47 | 140 | BBO (Atlas) |
-| 6 | Falcon | 4,600 / 1,720 | 3,450 / 4,580 | 2,650 / 4,580 | 3,445 / 4,580 | 0.58 | 115 | BBO (Atlas) |
-| 7 | Tiger | 5,720 / 2,460 | 5,650 / 7,530 | 4,350 / 7,530 | 5,655 / 7,530 | 0.76 | 95 | BBO (Atlas) |
-| 8 | Skeleton | 7,160 / 3,780 | - | 5,450 / 9,440 | 7,085 / 9,440 | 0.76 | 100 | BBO curve [estimate] |
-| 9 | Devil | 8,820 / 5,520 | - | 6,710 / 11,630 | 8,723 / 11,630 | 0.76 | 110 | BBO curve [estimate] |
-| 10 | Hades | 10,800 / 7,980 | - | 8,210 / 14,220 | 10,673 / 14,220 | 0.76 | 115 | BBO curve [estimate] |
-| 11 | Scorpion | 13,320 / 11,100 | - | 10,130 / 17,550 | 13,169 / 17,550 | 0.76 | 125 | BBO curve [estimate] |
-| 12 | Terror | 15,320 / 12,760 | - | 11,650 / 20,180 | 15,145 / 20,180 | 0.76 | 125 | BBO curve [estimate] |
-| 13 | Nightmare | 17,620 / 14,680 | - | 13,400 / 23,220 | 17,420 / 23,220 | 0.76 | 125 | BBO curve [estimate] |
+| 1 | Peg Leg | 380 / 300 | 400 / 480 | 310 / 480 | 403 / 480 | 0.82 | 115 -> 95 | BBO (Atlas) |
+| 2 | Iron Hand | 1,000 / 390 | 650 / 830 | 500 / 830 | 650 / 830 | 0.50 | 135 -> 70 | BBO (Atlas) |
+| 3 | Steel Tooth | 1,840 / 610 | 1,000 / 1,300 | 770 / 1,300 | 1,001 / 1,300 | 0.42 | 155 -> 65 | BBO (Atlas) |
+| 4 | Golden Eye | 2,700 / 900 | 1,600 / 2,080 | 1,230 / 2,080 | 1,599 / 2,080 | 0.46 | 140 -> 65 | BBO (Atlas) |
+| 5 | Jackal | 3,660 / 1,320 | 2,250 / 3,030 | 1,730 / 3,030 | 2,249 / 3,030 | 0.47 | 140 -> 70 | BBO (Atlas) |
+| 6 | Falcon | 4,600 / 1,720 | 3,450 / 4,580 | 2,650 / 4,580 | 3,445 / 4,580 | 0.58 | 115 -> 70 | BBO (Atlas) |
+| 7 | Tiger | 5,720 / 2,460 | 5,650 / 7,530 | 4,350 / 7,530 | 5,655 / 7,530 | 0.76 | 95 -> 75 | BBO (Atlas) |
+| 8 | Skeleton | 7,160 / 3,780 | - | 5,450 / 9,440 | 7,085 / 9,440 | 0.76 | 100 -> 80 | BBO curve [estimate] |
+| 9 | Devil | 8,820 / 5,520 | - | 6,710 / 11,630 | 8,723 / 11,630 | 0.76 | 110 -> 90 | BBO curve [estimate] |
+| 10 | Hades | 10,800 / 7,980 | - | 8,210 / 14,220 | 10,673 / 14,220 | 0.76 | 115 -> 95 | BBO curve [estimate] |
+| 11 | Scorpion | 13,320 / 11,100 | - | 10,130 / 17,550 | 13,169 / 17,550 | 0.76 | 125 -> 100 | BBO curve [estimate] |
+| 12 | Terror | 15,320 / 12,760 | - | 11,650 / 20,180 | 15,145 / 20,180 | 0.76 | 125 -> 100 | BBO curve [estimate] |
+| 13 | Nightmare | 17,620 / 14,680 | - | 13,400 / 23,220 | 17,420 / 23,220 | 0.76 | 125 -> 100 | BBO curve [estimate] |
 
 What follows from the ladder (all built by `SeaContent.Pirate`): encounters, battlefields (rings and flagships, elite x2),
 sea instances (fleets, elites, bosses x5), ambient traffic (trade ships, convoys, patrols: their rank's stats scaled by
@@ -102,16 +105,55 @@ won fights; the last column the same captain made unsinkable (the test's measure
 
 Reading:
 
-* **Experience per fight** is kept (98-102 % per rank, the test's band is 85-115 %).
+* **Experience per fight** was kept at first (98-102 % per rank, the "EXP per won fight" column above, with the first
+  EXP % of each rank); it is now lowered so that the experience per minute of fighting is kept: see the next section.
 * **Fights are shorter**: 40-60 % shorter at ranks 2-6 against the matching warship (e.g. Steel Tooth raider 47 -> 19 s),
-  10-30 % shorter from Tiger up, Peg Leg 89 -> 72 s on the starter ship. Experience per minute of *fighting* therefore rises
-  at ranks 2-6; per hour of play the encounter cooldown (120 s), sailing, repairs and the battlefield respawns (90-180 s)
-  dilute it. See "Open" below.
+  10-30 % shorter from Tiger up, Peg Leg 89 -> 72 s on the starter ship. With the experience per fight kept, the
+  experience per minute of *fighting* rose (up to 2.4x at ranks 2-6); the per-minute decision below brings it back.
 * **Difficulty** order is kept: the starter ship still wins 100 % against Peg Leg Smuggling / Raiding and 0 % against
   ranks 2-4; every warship level still wins 100 % against the rank it meets. Peg Leg Armed (battlefield rings) is now 30 %
   for the starter ship (was 1 %). The top ranks are easier for a level-9 warship: Scorpion Armed 22 -> 100 %, Terror Raiding
   88 -> 100 %, Nightmare Raiding 0 -> 93 % (Terror / Nightmare Armed stay 0 %).
 * Pirates deal the same damage per volley; shorter fights mean less hull lost per fight (lower repair bills).
+
+## Decision: experience per minute of fighting (2026-12-21)
+
+Owner decision: with the shorter fights, keeping the experience *per fight* made ranks 2-6 pay up to about 2.4x the Sea
+Battle experience per minute of fighting (slow, journey-first game: no inflated XP). Each rank's `ExperiencePercent` is
+lowered so that the experience per minute of fighting matches the old ladder (before 4a6e693). Ranks 1 and 7-13 were
+meant to stay if already within ~15 %, but they were 122-128 % of before, so they come down too (less than ranks 2-6).
+
+Measure (`SeaBalanceTests.Experience_per_minute_of_fighting_stays_where_it_was_when_the_ladder_follows_BBO`): the warship
+level that meets the rank without cargo, made unsinkable so every fight runs to its end, 100 seeded duels per kind; per kind
+the mean experience of the won fights over their mean seconds; the rank's value is the mean of Smuggling, Raiding and Armed.
+The old ladder's values are in the test (`ExperiencePerMinuteBefore`, measured on seacombat.json of 4a6e693^); the test
+holds every rank within 85-115 % of them. New `ExperiencePercent` = the per-fight one x before / after, rounded to 5.
+
+| Rank | Pirate | Seconds old -> new | EXP per fight: old / per fight kept / now | EXP per minute: old / per fight kept / now | Now / old per minute | EXP % |
+|---|---|---|---|---|---|---|
+| 1 | Peg Leg | 92 -> 74 | 3,014 / 2,998 / 2,477 | 1,978 / 2,429 / 2,007 | 101 % (was 123 %) | 115 -> 95 |
+| 2 | Iron Hand | 55 -> 28 | 6,267 / 6,165 / 3,197 | 6,906 / 13,420 / 6,959 | 101 % (was 194 %) | 135 -> 70 |
+| 3 | Steel Tooth | 48 -> 20 | 11,264 / 11,223 / 4,706 | 14,057 / 33,321 / 13,971 | 99 % (was 237 %) | 155 -> 65 |
+| 4 | Golden Eye | 41 -> 20 | 16,253 / 16,175 / 7,507 | 23,734 / 49,691 / 23,063 | 97 % (was 209 %) | 140 -> 65 |
+| 5 | Jackal | 38 -> 18 | 22,626 / 22,407 / 11,204 | 36,096 / 74,860 / 37,430 | 104 % (was 207 %) | 140 -> 70 |
+| 6 | Falcon | 33 -> 21 | 28,655 / 28,875 / 17,576 | 51,938 / 84,123 / 51,204 | 99 % (was 162 %) | 115 -> 70 |
+| 7 | Tiger | 32 -> 25 | 38,079 / 37,345 / 29,483 | 72,530 / 91,931 / 72,576 | 100 % (was 127 %) | 95 -> 75 |
+| 8 | Skeleton | 30 -> 24 | 51,088 / 49,872 / 39,898 | 101,614 / 123,932 / 99,145 | 98 % (was 122 %) | 100 -> 80 |
+| 9 | Devil | 30 -> 24 | 67,324 / 67,073 / 54,877 | 134,603 / 168,428 / 137,804 | 102 % (was 125 %) | 110 -> 90 |
+| 10 | Hades | 29 -> 24 | 88,001 / 86,888 / 71,777 | 179,878 / 220,756 / 182,362 | 101 % (was 123 %) | 115 -> 95 |
+| 11 | Scorpion | 37 -> 29 | 111,085 / 110,354 / 88,285 | 180,821 / 230,993 / 184,798 | 102 % (was 128 %) | 125 -> 100 |
+| 12 | Terror | 43 -> 34 | 126,753 / 127,106 / 101,687 | 176,996 / 225,258 / 180,211 | 102 % (was 127 %) | 125 -> 100 |
+| 13 | Nightmare | 50 -> 40 | 145,833 / 148,197 / 118,559 | 174,813 / 222,109 / 177,689 | 102 % (was 127 %) | 125 -> 100 |
+
+What follows:
+
+* A won fight now pays 42-82 % of the old ladder's experience (ranks 2-6 about half), the same experience per minute of
+  fighting. Per hour of play the encounter cooldown (120 s), sailing, repairs and battlefield respawns (90-180 s) are not
+  shorter, so experience per hour of play at ranks 2-6 is somewhat **below** the old ladder (the fixed waits between
+  fights now weigh more). Levers if that is too slow: shorter respawns or cooldowns, not the EXP %.
+* `ExperiencePercent` scales every hit, ram, the sinking and the bots' quest sinkings (unchanged code); elite x3 and boss x10
+  on the sinking stay on top; lured / world bosses with a documented hull stay at 100 %.
+* Silver, reputation and drops per sinking: unchanged (more sinkings per minute of fighting than the old ladder).
 
 ## Boarding, silver, drops
 
@@ -137,7 +179,6 @@ Reading:
 
 ## Open
 
-* Experience per minute of fighting at ranks 2-6 is up to about 2.5x what it was (fights shorter, experience per fight
-  kept). If that is too fast for the slow game, the levers are: experience per fight below the old value, longer encounter
-  cooldown or battlefield respawns, or lower cannon power against NPC ships. Owner's call.
+* Experience per minute of fighting: decided (see "Decision: experience per minute of fighting").
+* Silver per minute of fighting at ranks 2-6 is up (more sinkings per minute, silver per sinking unchanged); not changed here.
 * In-game check: see <workspace>/VCO/Trailers/Launch/rc10-final-pass-prompt.md.

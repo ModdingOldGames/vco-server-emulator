@@ -66,7 +66,7 @@ public sealed class SeaNpcDefinition
     public int ExperiencePercent { get; set; } = 100;
     /// <summary>Sea Battle experience of a hit on this ship, percent of Skills.SeaBattleExperiencePerDamage; it scales the
     /// sinking's experience too. Set from the pirate rank (seacombat.json Ranks ExperiencePercent): the ladder's hull and sails
-    /// were brought down to BBO's (docs/research/pirate-ship-hp.md) and this keeps a fight's experience where it was.</summary>
+    /// were brought down to BBO's (docs/research/pirate-ship-hp.md) and this keeps the experience per minute of fighting where it was.</summary>
     public int HitExperiencePercent { get; set; } = 100;
     /// <summary>Only attacks captains carrying trade goods (lured bosses).</summary>
     public bool LuredByCargo { get; set; }

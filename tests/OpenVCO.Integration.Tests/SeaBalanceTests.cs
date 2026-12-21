@@ -103,20 +103,22 @@ public sealed class SeaBalanceTests
         return (100 * won / duels, won == 0 ? 0 : (double)seconds / won, won == 0 ? 0 : (double)experience / won);
     }
 
-    /// <summary>Sea Battle experience of a won fight (hits and sinking) per rank (index 0 = rank 1) for the warship level that
-    /// meets the rank without cargo, made unsinkable so that it wins every fight, on the ladder before its hull and sails came down to BBO's (seacombat.json of 2026-12-20; mean of the
-    /// Smuggling, Raiding and Armed ships; docs/research/pirate-ship-hp.md "Fight length and experience").</summary>
-    private static readonly int[] ExperienceBefore = [3014, 6267, 11264, 16253, 22627, 28655, 38079, 51088, 67324, 88002, 111085, 126753, 145833];
+    /// <summary>Sea Battle experience per minute of fighting per rank (index 0 = rank 1): the warship level that meets the rank
+    /// without cargo, made unsinkable so that every fight runs to its end, mean of the Smuggling, Raiding and Armed ships (each
+    /// the experience of its won fights over their seconds), on the ladder before its hull and sails came down to BBO's
+    /// (seacombat.json of 2026-12-20, before 4a6e693; docs/research/pirate-ship-hp.md "Experience per minute").</summary>
+    private static readonly int[] ExperiencePerMinuteBefore = [1979, 6906, 14057, 23733, 36096, 51938, 72530, 101614, 134603, 179878, 180821, 176996, 174813];
 
     [Fact]
-    public void Experience_per_fight_stays_where_it_was_when_the_ladder_follows_BBO()
+    public void Experience_per_minute_of_fighting_stays_where_it_was_when_the_ladder_follows_BBO()
     {
-        _output.WriteLine("| Rank | Kind | Hull / sails | Captain | Won % | Seconds (won) | EXP per won fight | Same captain, unsinkable: seconds | Same captain, unsinkable: EXP |");
-        _output.WriteLine("|---|---|---|---|---|---|---|---|---|");
-        var means = new List<int>();
+        _output.WriteLine("| Rank | Kind | Hull / sails | Captain | Won % | Seconds (won) | EXP per won fight | Unsinkable: seconds | Unsinkable: EXP | Unsinkable: EXP / min |");
+        _output.WriteLine("|---|---|---|---|---|---|---|---|---|---|");
+        var perMinute = new List<int>();
+        var perFight = new List<int>();
         foreach (PirateRank r in _combat.Ranks.OrderBy(r => r.Rank))
         {
-            double sum = 0;
+            double minuteSum = 0, fightSum = 0;
             // the warship level that meets this rank without cargo (rank = level + 1)
             int tier = Math.Clamp(r.Rank - _combat.Encounters.NoCargoRankAboveShipTier, 0, 9);
             foreach (string kind in new[] { "Smuggling", "Raiding", "Armed" })
@@ -125,19 +127,25 @@ public sealed class SeaBalanceTests
                 (int won, double seconds, double experience) = Fights(r.Rank, kind, tier, 300 + r.Rank);
                 (int topWon, double topSeconds, double topExperience) = Fights(r.Rank, kind, tier, 400 + r.Rank, unsinkable: true);
                 Assert.True(topWon > 0, $"rank {r.Rank} {kind}: the unsinkable captain never won");
-                sum += topExperience;
-                _output.WriteLine($"| {r.Rank} {r.Name} | {kind} | {pirate.Hull:N0} / {pirate.Sail:N0} | warship {tier} | {won} | {seconds:F0} | {experience:N0} | {topSeconds:F0} | {topExperience:N0} |");
+                double minute = topExperience * 60 / Math.Max(1, topSeconds);
+                minuteSum += minute;
+                fightSum += topExperience;
+                _output.WriteLine($"| {r.Rank} {r.Name} | {kind} | {pirate.Hull:N0} / {pirate.Sail:N0} | warship {tier} | {won} | {seconds:F0} | {experience:N0} | {topSeconds:F1} | {topExperience:N0} | {minute:N0} |");
             }
-            means.Add((int)Math.Round(sum / 3));
+            perMinute.Add((int)Math.Round(minuteSum / 3));
+            perFight.Add((int)Math.Round(fightSum / 3));
         }
-        _output.WriteLine("EXP per won fight by rank: [" + string.Join(", ", means) + "]");
-        Assert.Equal(_combat.Ranks.Count, ExperienceBefore.Length);
-        for (int i = 0; i < means.Count; i++)
+        _output.WriteLine("EXP per minute of fighting by rank: [" + string.Join(", ", perMinute) + "]");
+        _output.WriteLine("EXP per won fight by rank: [" + string.Join(", ", perFight) + "]");
+        Assert.Equal(_combat.Ranks.Count, ExperiencePerMinuteBefore.Length);
+        var failures = new List<string>();
+        for (int i = 0; i < perMinute.Count; i++)
         {
-            double ratio = means[i] / (double)ExperienceBefore[i];
-            _output.WriteLine($"rank {i + 1}: {ratio:P0} of before");
-            Assert.True(ratio is >= 0.85 and <= 1.15, $"rank {i + 1}: {means[i]} EXP per won fight, {ExperienceBefore[i]} before ({ratio:P0})");
+            double ratio = perMinute[i] / (double)ExperiencePerMinuteBefore[i];
+            _output.WriteLine($"rank {i + 1}: {perMinute[i]:N0} EXP / min, {ratio:P0} of before");
+            if (ratio is < 0.85 or > 1.15) failures.Add($"rank {i + 1}: {perMinute[i]} EXP per minute of fighting, {ExperiencePerMinuteBefore[i]} before ({ratio:P0})");
         }
+        Assert.True(failures.Count == 0, string.Join("; ", failures));
     }
 
     [Fact]
