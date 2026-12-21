@@ -63,6 +63,12 @@ namespace OpenVCO.Client.World
             }
         }
 
+        /// <summary>A city guard of the server (vco-server-emulator CityGuards: object ids 890000-899999). It wears a people model
+        /// and so counts as an NPC here; an honest captain talks to it, a marked one fights it.</summary>
+        public bool IsCityGuard => IsCityGuardId(Id);
+
+        public static bool IsCityGuardId(int id) => id >= 890_000 && id < 900_000;
+
         /// <summary>Heuristic: creature models are numbered 33xxxxx (people 32xxxxx, player roles 30xxxxx).</summary>
         public static bool IsMonsterModel(int model) => model / 100000 == 33;
 

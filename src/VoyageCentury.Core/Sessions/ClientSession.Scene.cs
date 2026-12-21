@@ -292,6 +292,7 @@ public sealed partial class ClientSession
 
         foreach (NpcDefinition npc in Context.Data.Npcs.Values.Where(npc => npc.Scene == scene))
             ShowNpc(npc);
+        _guardLookSent.Clear();
         foreach (MonsterDefinition monster in Context.Data.Monsters.Values.Where(monster => monster.Scene == scene))
         {
             if (!Context.World.Monster(monster, Copy).Dead) SendMonster(monster, "(monster)");
@@ -658,12 +659,15 @@ public sealed partial class ClientSession
         Send(ScenePackets.CreateObject(monster.Id, ObjectKind.Npc, monster.Model), note);
         // a city guard carries the long gun of its rules (CityGuards: the Dungeon Guards' musket), others by name
         var arms = monster.Guard ? (Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Name);
+        // a guard is talked to by an honest captain and fought by a marked one (ClientSession.Guards)
+        int selectState = monster.Guard ? GuardSelectState(monster) : Boarding.SelectStateFor(this, monster);
+        if (monster.Guard) GuardLookSent(monster, selectState);
         var properties = new PropertyBag
         {
             ["Name"] = monster.Name,
             ["Model"] = monster.Model,
             ["Photo"] = MonsterPortraits.Of(monster.Model),
-            ["SelectState"] = Boarding.SelectStateFor(this, monster),
+            ["SelectState"] = selectState,
             ["ActionSet"] = arms?.ActionSet ?? 0,
             ["CollideRadius"] = 0.5f,
             ["HP"] = Context.World.Monster(monster, Copy).Hp,

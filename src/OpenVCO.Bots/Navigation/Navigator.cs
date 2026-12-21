@@ -27,6 +27,8 @@ namespace OpenVCO.Bots.Navigation
     public sealed class Navigator
     {
         private const float WaypointReach = 0.8f;
+        /// <summary>Notoriety at which a captain is a pirate (server PvpRules.PirateAtNotoriety): Tortue lets him in.</summary>
+        public const int MarkedPirateNotoriety = 3;
         private const double StuckSeconds = 2.5;
 
         private readonly GameClient _client;
@@ -375,7 +377,18 @@ namespace OpenVCO.Bots.Navigation
 
             if (_travelSceneAtPlan != scene || _link == null)
             {
-                List<RouteStep>? route = _see.Atlas.Route(scene, _travelScene);
+                // a marked captain (pink or red name) keeps out of the guarded towns: the guards would set on him (server
+                // CityGuards / CheckGuards); he may still walk out of the one he stands in
+                int notoriety = _see.Self.Int("Notoriety");
+                bool pirate = notoriety >= MarkedPirateNotoriety;
+                if (notoriety > 0 && WorldAtlas.GuardedTown(_travelScene, pirate))
+                {
+                    FailTravel($"marked name: the guards of {_see.Atlas.NameOf(_travelScene)} would arrest");
+                    return;
+                }
+                List<RouteStep>? route = notoriety > 0
+                    ? _see.Atlas.Route(scene, _travelScene, true, s => WorldAtlas.GuardedTown(s, pirate))
+                    : _see.Atlas.Route(scene, _travelScene);
                 if (route == null || route.Count < 2 || route[0].Link == null)
                 {
                     FailTravel($"no route from {scene} to {_travelScene}");

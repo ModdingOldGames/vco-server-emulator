@@ -11,7 +11,8 @@ namespace VoyageCentury.Core.Data;
 /// 00011057 Picked Guarder) and a guard weapon (00004999 "Special Fire Gun for Guards") [high: names]. No scene of the 0.70
 /// client places a guard, so the posts, the look, the numbers and the patrols are [estimate]: two guards beside each walk-in
 /// gate from the city (or its dock) into its suburb and two a little further out on the road, each walking a few metres round its post
-/// (World.Wander). Look by region (PvpRules.GuardModelByGroup): the 0.70 NPC soldiers BBO shows as the Spanish Military
+/// (World.Wander). Town guards (owner decision 2026-12-21, docs/research/town-guards.md): the BBO posts of the cities and docks
+/// stand too (InstallTownPosts); a town guard is talked to like an NPC by an honest captain and fights only marked ones. Look by region (PvpRules.GuardModelByGroup): the 0.70 NPC soldiers BBO shows as the Spanish Military
 /// Officer of Seville (3201047, Europe and the Mediterranean), the Dungeon Guards of Dakar (3205009, Africa; BBO-Wiki
 /// npc-photos "Dakar Dock - Dungeon Guards") and the Petro Fortress officer of Quanzhou (3205127, Asia) (research-070
 /// npc_portraits_bbo.csv) [BBO models, region split estimate], each with the 0.70 Musket mesh (4000191) in the right hand
@@ -61,13 +62,26 @@ public static class CityGuards
         }
     }
 
-    public static int Install(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules)
+    /// <summary>The town posts placed and skipped, with the reason per skipped post.</summary>
+    public sealed class TownReport
     {
+        public int Placed { get; set; }
+        public Dictionary<int, int> PlacedByScene { get; } = [];
+        public List<string> Skipped { get; } = [];
+    }
+
+    /// <summary>A town post may move this far onto open ground (the generator already put it on the walk grid within 6 m).</summary>
+    public const float TownPostSlack = 3f;
+
+    /// <param name="report">Filled with what was done with the town posts (GameData.TownGuardReport: docs, tests).</param>
+    public static int Install(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules,
+        IReadOnlyDictionary<int, NpcDefinition>? npcs = null, TownReport? report = null)
+    {
+        report ??= new TownReport();
         if (!rules.CityGuards) return 0;
         int id = FirstId, placed = 0;
-        // 1. the posts BBO shows in the suburbs (docs/research/bbo-atlas-spawns.md), not in the safe or pirate scenes. The city and
-        // dock posts of the file stay unused: a guard is a monster to the server, so in a town it would stand among the NPCs as
-        // something one cannot talk to and arrest captains the town rules (PvpRules.Guarded) treat otherwise.
+        // 1. the posts BBO shows in the suburbs (docs/research/bbo-atlas-spawns.md), not in the safe or pirate scenes; the city
+        // and dock posts follow below (InstallTownPosts)
         (List<Post> bboPosts, HashSet<int> surveyed) = LoadPosts(settings);
         surveyed.RemoveWhere(scene => scene % 1000 != 999);
         foreach (Post post in bboPosts.Where(p => p.Scene % 1000 == 999 && !rules.SafeGroups.Contains(p.Scene / 1000) && !rules.PirateHavenGroups.Contains(p.Scene / 1000)))
@@ -114,8 +128,113 @@ public static class CityGuards
                 placed++;
             }
         }
+        // 3. the town posts BBO shows in the cities and docks
+        if (rules.TownGuards) placed += InstallTownPosts(settings, links, monsters, rules, npcs, bboPosts, report, ref id);
         return placed;
     }
+
+    /// <summary>
+    /// The guard posts BBO shows in the cities and docks (generated/guards.json; owner decision 2026-12-21: guards in the towns
+    /// fight PvP-marked captains). Only in guarded scenes (PvpRules.Guarded: not the safe groups, not the pirates' haven). A post
+    /// is skipped where our map does not fit BBO's (Quanzhou Port and Zhigu Port are laid out differently; the generator already
+    /// dropped posts with no walk grid within 6 m): no open ground with room for the body within TownPostSlack, a part of the
+    /// grid no entry reaches (a roof, a wall top), in a walk-in exit (the guard would take the door's click), or on an NPC.
+    /// </summary>
+    private static int InstallTownPosts(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules,
+        IReadOnlyDictionary<int, NpcDefinition>? npcs, List<Post> posts, TownReport report, ref int id)
+    {
+        Dictionary<int, float> heights = GeneratedContent.CreatureHeights(settings);
+        var standing = new List<(int Scene, float X, float Z)>();
+        foreach (Post post in posts.Where(p => p.Scene % 1000 != 999).OrderBy(p => p.Scene).ThenBy(p => p.X).ThenBy(p => p.Z))
+        {
+            int group = post.Scene / 1000;
+            if (!rules.Guarded(post.Scene, pirate: false) || rules.PirateHavenGroups.Contains(group))
+            {
+                report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): not a guarded town scene");
+                continue;
+            }
+            int model = post.Model > 0 ? post.Model : rules.GuardModelByGroup.TryGetValue(group, out int look) ? look : rules.GuardModel;
+            float x = post.X, y = post.Y, z = post.Z;
+            if (MonsterGround.Of(settings, post.Scene) is { } ground)
+            {
+                float clearance = MonsterGround.Clearance(heights, model);
+                if (ground.Check(x, z, y, clearance) != OpenVCO.Formats.Navigation.SpawnGround.Fault.None)
+                {
+                    if (ground.Nearest(x, z, clearance, null, TownPostSlack) is not { } open)
+                    {
+                        report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): {ground.Check(x, z, y, clearance)}, no open ground within {TownPostSlack:0} m");
+                        continue;
+                    }
+                    (x, z, y) = (open.X, open.Z, open.Y);
+                    if (ground.Check(x, z, y, clearance) is var fault and not OpenVCO.Formats.Navigation.SpawnGround.Fault.None)
+                    {
+                        report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): {fault}");
+                        continue;
+                    }
+                }
+            }
+            // BBO's gate guards flank the gate between city and port: one standing inside our exit's trigger would take the
+            // door's click, so it steps out beside it (ExitClearance past the edge), or is skipped when there is no ground there
+            SceneLink? door = links.Links.FirstOrDefault(link => link.Scene == post.Scene && !link.Sail && Distance(link.X, link.Z, x, z) < Edge(link));
+            if (door != null)
+            {
+                float d = Distance(door.X, door.Z, x, z);
+                (float X, float Z, float Y)? beside = null;
+                if (d > 0.1f && MonsterGround.Of(settings, post.Scene) is { } walk)
+                {
+                    float clearance = MonsterGround.Clearance(heights, model);
+                    float bx = door.X + (x - door.X) / d * (Edge(door) + 0.2f), bz = door.Z + (z - door.Z) / d * (Edge(door) + 0.2f);
+                    beside = walk.Nearest(bx, bz, clearance, (qx, qz) => Distance(door.X, door.Z, qx, qz) >= Edge(door), 2f);
+                }
+                if (beside is not { } outside || links.Links.Any(link => link.Scene == post.Scene && !link.Sail && Distance(link.X, link.Z, outside.X, outside.Z) < Edge(link)))
+                {
+                    report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): in the exit '{door.Name}', no open ground beside it");
+                    continue;
+                }
+                (x, z, y) = (outside.X, outside.Z, outside.Y);
+            }
+            NpcDefinition? npc = npcs?.Values.FirstOrDefault(n => n.Scene == post.Scene && Distance(n.X, n.Z, x, z) < 1.5f);
+            if (npc != null)
+            {
+                report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): on the NPC {npc.Name} ({npc.Id})");
+                continue;
+            }
+            if (standing.Any(s => s.Scene == post.Scene && Distance(s.X, s.Z, x, z) < 0.8f))
+            {
+                report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): on another guard");
+                continue;
+            }
+            standing.Add((post.Scene, x, z));
+            MonsterDefinition guard = Guard(id++, post.Scene, model, post.Name, x, y, z, rules, post.Facing, post.WanderRadius);
+            guard.TownGuard = true;
+            monsters[guard.Id] = guard;
+            report.Placed++;
+            report.PlacedByScene[post.Scene] = report.PlacedByScene.GetValueOrDefault(post.Scene) + 1;
+        }
+        return report.Placed;
+    }
+
+    /// <summary>How far from an exit's centre a guard must stand: its trigger radius and a metre (the door stays clickable).</summary>
+    private static float Edge(SceneLink link) => Math.Max(link.Radius, 1.5f) + ExitClearance;
+
+    /// <summary>Metres between an exit's trigger and a guard beside it.</summary>
+    public const float ExitClearance = 1f;
+
+    private static float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
+
+    /// <summary>The guards (suburb and town) of a scene, cached per loaded data (the guards never change after the load).</summary>
+    public static IReadOnlyList<MonsterDefinition> In(GameData data, int scene)
+    {
+        Dictionary<int, List<MonsterDefinition>> byScene = ByScene.GetValue(data, d => d.Monsters.Values.Where(m => m.Guard)
+            .GroupBy(m => m.Scene).ToDictionary(g => g.Key, g => g.OrderBy(m => m.Id).ToList()));
+        return byScene.TryGetValue(scene, out List<MonsterDefinition>? list) ? list : [];
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<GameData, Dictionary<int, List<MonsterDefinition>>> ByScene = new();
+
+    /// <summary>Whether town guards stand in the scene: there they take a marked captain themselves instead of the arrest on
+    /// entry (ClientSession.CheckGuards).</summary>
+    public static bool TownGuardsIn(GameData data, int scene) => In(data, scene).Any(g => g.TownGuard);
 
     private static MonsterDefinition Guard(int id, int scene, int model, string name, float x, float y, float z, PvpRules rules, int facing, float wander) => new()
     {

@@ -122,9 +122,10 @@ public sealed class WorldGameplayRc10Tests
         await GoAsync(client, 1024999);
         var experience = OnServer(_ => (Session("Itguardhitter").SkillLevel("SKILL_HAND"), Session("Itguardhitter").Character.SkillExperience.GetValueOrDefault("SKILL_HAND")));
         await TeleportAsync(client, guard.X + 1f, guard.Z);
+        // a plain click talks to a guard (TownGuardsTests); the force attack (Ctrl+click) attacks it
         for (int i = 0; i < 10 && !Heard(client, "your name turns pink"); i++)
         {
-            client.Attack(guard.Id);
+            client.ForceAttack(guard.Id);
             await Pump(client, 600);
         }
         Assert.True(Heard(client, "your name turns pink"), "attacking a guard went unpunished");

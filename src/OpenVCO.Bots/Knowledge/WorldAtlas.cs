@@ -335,6 +335,20 @@ namespace OpenVCO.Bots.Knowledge
 
         public static bool IsSeaKind(SceneKind kind) => kind == SceneKind.Offshore || kind == SceneKind.Ocean;
 
+        /// <summary>
+        /// A scene whose guards take a marked captain (server PvpRules.Guarded with its default safe and haven groups): the
+        /// cities and docks (xx001/xx002, the second town scenes xx011/xx012), not the prologue and test copies (1900, 1999),
+        /// and not Tortue (1521) for a pirate. Where town guards stand (server CityGuards) they set on him on sight, elsewhere the
+        /// gate guards arrest him on entry: a marked bot keeps out of both (docs/research/town-guards.md).
+        /// </summary>
+        public static bool GuardedTown(int scene, bool pirate)
+        {
+            int group = scene / 1000;
+            if (group == 1900 || group == 1999 || (pirate && group == 1521)) return false;
+            int suffix = scene % 1000;
+            return suffix == 1 || suffix == 2 || suffix == 11 || suffix == 12;
+        }
+
         public string NameOf(int scene) => Scenes.TryGetValue(scene, out AtlasScene? info) && info.Name.Length > 0 ? info.Name : scene.ToString();
 
         /// <summary>The port/place group of a scene (Athens = 1024).</summary>
@@ -353,7 +367,11 @@ namespace OpenVCO.Bots.Knowledge
         /// Shortest route (fewest links, then shortest walk) from one scene to another over walk-in exits and sail links.
         /// Returns the steps including the final scene, or null when unreachable. Sail links are only used when allowed.
         /// </summary>
-        public List<RouteStep>? Route(int from, int to, bool allowSea = true)
+        public List<RouteStep>? Route(int from, int to, bool allowSea = true) => Route(from, to, allowSea, null);
+
+        /// <summary><see cref="Route(int, int, bool)"/> that never passes through (or ends in) a scene &lt;paramref name="avoid"/&gt; rejects;
+        /// the start itself is never avoided.</summary>
+        public List<RouteStep>? Route(int from, int to, bool allowSea, Func<int, bool>? avoid)
         {
             if (from == to) return new List<RouteStep> { new RouteStep(to, null) };
             var previous = new Dictionary<int, AtlasLink>();
@@ -367,6 +385,7 @@ namespace OpenVCO.Bots.Knowledge
                 {
                     if (link.TargetScene <= 0 || seen.Contains(link.TargetScene)) continue;
                     if (!allowSea && (link.Sail || IsSeaKind(KindOf(link.TargetScene)))) continue;
+                    if (avoid != null && avoid(link.TargetScene)) continue;
                     seen.Add(link.TargetScene);
                     previous[link.TargetScene] = link;
                     if (link.TargetScene == to) return Build(from, to, previous);

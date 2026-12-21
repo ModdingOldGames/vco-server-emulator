@@ -1,5 +1,6 @@
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Protocol;
+using VoyageCentury.Core.Protocol.Packets;
 
 namespace VoyageCentury.Core.Sessions;
 
@@ -9,10 +10,80 @@ namespace VoyageCentury.Core.Sessions;
 /// not knocked out but arrested and taken to prison, as the guards of the cities and docks do on entry (ClientSession.Pvp
 /// CheckGuards; 2007 FAQ "notorious ... attacked by NPC and put into prison" [2007]). Whoever attacks a guard turns pink
 /// (by the rule of the city fleets at sea: attacking a patrol earns notoriety, 0.70 Suspend.ini Other_000010503) [server].
+/// A guard is no monster to an honest captain (owner decision 2026-12-21, docs/research/town-guards.md): he sees the talk
+/// cursor (SelectState 23) over it and a click gives a short guard line; to a marked captain (or one it fights) it shows the
+/// hostile one and a click attacks. A force attack (Ctrl+click) by an honest captain attacks it too and turns his name pink.
 /// </summary>
 public sealed partial class ClientSession
 {
     private long _guardWarnedAt;
+
+    /// <summary>The SelectState last sent per guard of the scene (RefreshGuardLook).</summary>
+    private readonly Dictionary<int, int> _guardLookSent = [];
+
+    /// <summary>The cursor this player gets over a guard: hostile while the guard would set on him or fights him, else the talk
+    /// cursor of an NPC.</summary>
+    public int GuardSelectState(MonsterDefinition guard)
+    {
+        MonsterState state = Context.World.Monster(guard, Copy);
+        return state.Target == this || WantedByGuards(guard) ? HostileSelectState : NpcSelectState;
+    }
+
+    /// <summary>Remembers the SelectState sent with a guard (SendMonster).</summary>
+    private void GuardLookSent(MonsterDefinition guard, int selectState) => _guardLookSent[guard.Id] = selectState;
+
+    /// <summary>
+    /// Every second: the guards of the scene show this player the cursor that fits his name now (a pink name gets the hostile
+    /// one, a name that turned blue again the talk cursor).
+    /// </summary>
+    private void RefreshGuardLook()
+    {
+        if (!InWorld || AtSea) return;
+        foreach (MonsterDefinition guard in CityGuards.In(Context.Data, Scene))
+        {
+            if (!_guardLookSent.TryGetValue(guard.Id, out int sent) || Context.World.Monster(guard, Copy).Dead) continue;
+            int now = GuardSelectState(guard);
+            if (now == sent) continue;
+            _guardLookSent[guard.Id] = now;
+            Send(ScenePackets.ObjectProperties(guard.Id, new PropertyBag { ["SelectState"] = now }), $"(guard {guard.Id} cursor)");
+        }
+    }
+
+    /// <summary>
+    /// A click on a guard. An honest captain's plain click talks to it (a short line in the NPC dialogue, nothing to attack);
+    /// a marked captain's click, a click on the guard that fights him, or a force attack (Ctrl+click, modifier != 0) is an
+    /// attack (the caller starts it; Wound turns an honest attacker's name pink). True when the click was talk.
+    /// </summary>
+    public bool TalkToGuard(MonsterDefinition guard, int modifier)
+    {
+        if (modifier != 0 || GuardSelectState(guard) == HostileSelectState || AtSea) return false;
+        StopAutoAttack();
+        CloseMenu();
+        SendPlainSelection(guard.Id, $"(select {guard.Name})");
+        Send(NpcMenuPacket(guard.Id,
+        [
+            (DialogueEntry.Text, 0, GuardLine(guard)),
+            (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
+        ]), "(guard line)");
+        return true;
+    }
+
+    private static readonly string[] GuardLines =
+    [
+        "Keep the peace in {0}, captain, and you have nothing to fear from us.",
+        "Move along. The guards of {0} have an eye on every rogue in port.",
+        "Pink or red names end up in prison here. Mind your manners and your sword.",
+        "All quiet. Should anyone attack you in {0}, we will see to him.",
+    ];
+
+    /// <summary>The guard's short line, by the town it serves (one of a few, turning with the clock).</summary>
+    private string GuardLine(MonsterDefinition guard)
+    {
+        string key = Context.Data.SceneNameKeyOf(guard.Scene);
+        string town = key.Length > 0 ? Context.Data.NameOf(key) : "";
+        if (town.Length == 0 || town == key) town = "this town";
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, GuardLines[(int)(GameClock.TickCount64 / 60_000 % GuardLines.Length)], town);
+    }
 
     /// <summary>Whether the guard sets on this player when it sees him.</summary>
     public bool WantedByGuards(MonsterDefinition guard)

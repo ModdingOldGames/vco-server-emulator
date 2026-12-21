@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
@@ -94,6 +95,87 @@ namespace OpenVCO.Bots.Behaviours
             c.Nav.TravelTo(_haven);
             c.Nav.Update();
             return c.Nav.TravelStatus == NavStatus.Failed ? BehaviourResult.Failed : BehaviourResult.Running;
+        }
+
+        public override void Stop(BotContext c) => c.Nav.Stop();
+    }
+
+    /// <summary>
+    /// A marked captain (pink or red name) standing in a guarded town leaves it for the nearest scene the guards do not keep
+    /// (a suburb, else the sea): the town guards set on him on sight (server CityGuards, docs/research/town-guards.md). Ahead of
+    /// Resipiscence, which a guard's shot would only interrupt.
+    /// </summary>
+    public sealed class LeaveGuardedTownBehaviour : Behaviour
+    {
+        private int _from;
+        private double _nextTry = double.NegativeInfinity;
+
+        private static bool Marked(BotContext c, out bool pirate)
+        {
+            int notoriety = c.Self.Int("Notoriety");
+            pirate = notoriety >= Navigator.MarkedPirateNotoriety;
+            return notoriety > 0;
+        }
+
+        public override double Score(BotContext c)
+        {
+            if (c.Time < _nextTry || !c.See.OnLand || c.Self.Int("Dead") != 0 || c.See.HpRatio <= 0) return 0;
+            if (!Marked(c, out bool pirate) || !WorldAtlas.GuardedTown(c.See.SceneId, pirate)) return 0;
+            return 0.97;
+        }
+
+        public override void Start(BotContext c)
+        {
+            _from = c.See.SceneId;
+            Marked(c, out bool pirate);
+            int exit = Nearest(c, _from, pirate, allowSea: false) ?? Nearest(c, _from, pirate, allowSea: true) ?? 0;
+            if (exit == 0)
+            {
+                c.Log("marked name in a guarded town, and no way out the guards do not keep");
+                return;
+            }
+            c.Log($"marked name: leaving {c.Atlas.NameOf(_from)} for {c.Atlas.NameOf(exit)} before the guards see it");
+            c.Nav.TravelTo(exit);
+        }
+
+        /// <summary>The nearest scene (fewest links) out of the guarded towns, walking through the town the bot is in.</summary>
+        private static int? Nearest(BotContext c, int from, bool pirate, bool allowSea)
+        {
+            var seen = new HashSet<int> { from };
+            var queue = new Queue<int>();
+            queue.Enqueue(from);
+            while (queue.Count > 0)
+            {
+                int scene = queue.Dequeue();
+                foreach (AtlasLink link in c.Atlas.LinksFrom(scene))
+                {
+                    int next = link.TargetScene;
+                    if (next <= 0 || !seen.Add(next)) continue;
+                    if (!allowSea && (link.Sail || WorldAtlas.IsSeaKind(c.Atlas.KindOf(next)))) continue;
+                    SceneKind kind = c.Atlas.KindOf(next);
+                    if (kind == SceneKind.Interior || kind == SceneKind.Instance) continue;
+                    if (!WorldAtlas.GuardedTown(next, pirate)) return next;
+                    queue.Enqueue(next);
+                }
+            }
+            return null;
+        }
+
+        public override BehaviourResult Tick(BotContext c)
+        {
+            if (!Marked(c, out bool pirate) || !WorldAtlas.GuardedTown(c.See.SceneId, pirate)) return BehaviourResult.Done;
+            if (!c.Nav.Travelling)
+            {
+                _nextTry = c.Time + 30;
+                return BehaviourResult.Failed;
+            }
+            c.Nav.Update();
+            if (c.Nav.TravelStatus == NavStatus.Failed)
+            {
+                _nextTry = c.Time + 30;
+                return BehaviourResult.Failed;
+            }
+            return BehaviourResult.Running;
         }
 
         public override void Stop(BotContext c) => c.Nav.Stop();

@@ -76,9 +76,13 @@ public sealed class PvpRules
     /// <summary>How far a guard shoots (m) [estimate: inside the 12 m gun reach of the players].</summary>
     public float GuardShotReach { get; set; } = 10f;
     public int GuardLevel { get; set; } = 80;
-    public int GuardHp { get; set; } = 40000;
-    public int GuardAttack { get; set; } = 320;
-    public int GuardDefence { get; set; } = 120;
+    /// <summary>Guard HP, attack and defence: BBO's live guards halved (BBO-Atlas: MaxHP 20,000, AT 2,000, DF 2,500 on every guard of
+    /// the 203 server; BBO's land figures run at about twice 0.70's, docs/research/bbo-atlas-spawns.md) [bbo-live / 2, owner
+    /// decision 2026-12-21]. A shot of 1,000 against a middle-game defence takes 900+ HP: a marked captain is arrested in a few
+    /// shots and cannot shoot his way through 10,000 HP behind a defence of 1,250.</summary>
+    public int GuardHp { get; set; } = 10000;
+    public int GuardAttack { get; set; } = 1000;
+    public int GuardDefence { get; set; } = 1250;
     public int GuardHit { get; set; } = 400;
     public int GuardDodge { get; set; } = 60;
     public int GuardRespawnSeconds { get; set; } = 300;
@@ -86,6 +90,14 @@ public sealed class PvpRules
     public float GuardPatrolDistance { get; set; } = 18f;
     /// <summary>How far a guard sees a notorious captain or an enemy of its nation (m) [estimate].</summary>
     public float GuardSight { get; set; } = 16f;
+    /// <summary>Town guards (docs/research/town-guards.md): the BBO posts of the cities and docks stand too (CityGuards); where
+    /// they do, they take a marked captain themselves instead of the arrest on entry [owner decision 2026-12-21].</summary>
+    public bool TownGuards { get; set; } = true;
+    /// <summary>How far a guard follows a captain from its post before it gives up and walks back (m) [estimate].</summary>
+    public float GuardLeash { get; set; } = 30f;
+    /// <summary>How far a guard keeps after a captain it chases before it loses him (m; monsters: CombatRuleSet.MonsterReach 14,
+    /// less than the guard's sight) [estimate].</summary>
+    public float GuardPursuit { get; set; } = 24f;
 
     /// <summary>A player killed outside a duel drops one unequipped bag article to the killer [FAQ: items drop on death].</summary>
     public bool DropArticleOnDeath { get; set; } = true;

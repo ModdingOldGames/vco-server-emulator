@@ -37,7 +37,9 @@ Sources:
 
 ### Guards and prison
 
-* Entering a guarded scene (city or dock) with notoriety > 0 gets the captain arrested: notoriety is cleared, PK is
+* Where town guards stand (CityGuards town posts, docs/research/town-guards.md) a marked captain who walks in is warned
+  and taken by the guards when they see him (sight, pursuit, the arrest on the lethal shot) **[owner decision 2026-12-21]**.
+  Elsewhere entering a guarded scene (city or dock) with notoriety > 0 gets the captain arrested: notoriety is cleared, PK is
   switched off and he is taken to the prison (`PrisonScene` 1024005 *Athens Prison*, the only prison scene in the client;
   the namelist names country prisons that have no scene) **[2007]** "notorious … attacked by NPC and put into prison".
 * Term = `PrisonMinutesPerMurder` × murders² minutes, murders = notoriety − 1 (Red 2 = one murder; a Pink name gets the
@@ -80,12 +82,25 @@ at the Gates and patrolling".)
   and a guard pays no experience, silver or spoils. Playerbots never pick a guard as prey (Fighting.IsCityGuard).
 * Evidence: 2007 FAQ "notorious … attacked by NPC and put into prison" **[2007]**; the 0.70 namelist ranks Guard, Soldier,
   Imperial Guard, Intern/Picked Guarder and "Special Fire Gun for Guards" **[high: names]**. No 0.70 scene places a
-  guard, so the posts, level 80, 40,000 HP, attack 320, sight and respawn are **[estimate]** (`PvpRules.Guard*`,
-  `CityGuards` switch). The look follows the BBO-Wiki city photos by region **[BBO]**: Europe and the Americas the red-coat
+  guard, so the gate posts, level 80, sight and respawn are **[estimate]** (`PvpRules.Guard*`, `CityGuards` switch); HP
+  10,000, attack 1,000, defence 1,250 are BBO's live guards halved **[bbo-live / 2, owner decision 2026-12-21]**. The look follows the BBO-Wiki city photos by region **[BBO]**: Europe and the Americas the red-coat
   bicorne soldier 3201047, Africa (groups 1038-1043) 3205009 (the BBO Dakar Dungeon Guards' dialogue portrait), Asia
   (1048-1060) the tricorne officer 3205127 (`GuardModelByGroup`); all carry
   the musket, as the owner asked ("guards should hold a rifle"). The namelist's "Japanese Guard Falchion" hints at sword
   guards in Japan, but the Japanese ports have no suburb gate, so none stand there.
+
+### Town guards
+
+(`CityGuards.InstallTownPosts`, owner decision 2026-12-21; full notes in docs/research/town-guards.md.)
+
+* The BBO live posts of the cities and docks (generated/guards.json): 347 guards in 41 towns, 27 posts skipped where our
+  map does not fit (no open ground, in an exit with no room beside it, on an NPC or another guard).
+* Every guard (town and suburb) is talked to by an honest captain: SelectState 23 (talk cursor) and a short guard line
+  on click; a marked captain, or one the guard fights, gets SelectState 1 and his click attacks. An honest captain's force
+  attack (Ctrl+click) attacks a guard and turns his name pink.
+* Sight `GuardSight` 16 m, pursuit `GuardPursuit` 24 m, leash `GuardLeash` 30 m from the post (then it walks back and
+  sets on nobody until it is home) **[estimate]**.
+* Marked bots keep out of guarded towns (routes round them, and leave one they stand in).
 
 ### Duels
 

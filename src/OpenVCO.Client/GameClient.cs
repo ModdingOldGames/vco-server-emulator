@@ -238,6 +238,10 @@ namespace OpenVCO.Client
         /// <summary>Attack a monster (the beta attacks by clicking; the server decides what a click means).</summary>
         public void Attack(int objectId) => Interact(objectId);
 
+        /// <summary>Force attack (Ctrl+click: the Interact's option byte 1): attacks what a plain click would talk to, e.g. a city
+        /// guard (server ClientSession.TalkToGuard), or a player without the PK switch.</summary>
+        public void ForceAttack(int objectId) => Send(ClientPackets.Interact(objectId, 1));
+
         public void ChooseOption(int objectId, int option) => Send(ClientPackets.DialogueOption(objectId, option));
 
         public void ChooseOption(int objectId, DialogueAction option) => ChooseOption(objectId, (int)option);

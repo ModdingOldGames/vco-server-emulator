@@ -33,7 +33,7 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>The city guards at the suburb gates (server CityGuards, ids 890000 up): never prey, attacking one turns the
         /// name pink and they arrest.</summary>
-        public static bool IsCityGuard(Entity monster) => monster.Id is >= 890_000 and < 900_000;
+        public static bool IsCityGuard(Entity monster) => monster.IsCityGuard;
 
         /// <summary>Walk into reach and swing (the server paces swings by weapon; extra clicks are ignored); in reach the
         /// shared rotation adds special skills and potions (BotCombatSkills).</summary>

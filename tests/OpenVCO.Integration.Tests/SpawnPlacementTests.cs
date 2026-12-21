@@ -37,7 +37,9 @@ public sealed class SpawnPlacementTests
         foreach (var scene in data.Monsters.Values.Where(m => !data.Scenes.IsSea(m.Scene)).GroupBy(m => m.Scene))
         {
             string kind = scenes.TryGetValue(scene.Key, out var summary) ? summary.Kind : "?";
-            if (kind is "city" or "interior") problems.Add($"{scene.Key} is a {kind}: {scene.Count()} monsters");
+            // no creature in a town; the town guards stand there on purpose (CityGuards town posts, docs/research/town-guards.md)
+            int creatures = scene.Count(m => !(m.TownGuard && PvpRules.Default.Guarded(m.Scene, pirate: false)));
+            if (kind is "city" or "interior" && creatures > 0) problems.Add($"{scene.Key} is a {kind}: {creatures} monsters");
             NavGrid? grid = ContentFixes.LandGrid(settings, scene.Key);
             List<ContentFixes.TownSpot> town = ContentFixes.TownSpots(scene.Key, data.Npcs.Values, links, scenes);
             if (grid != null) checkedScenes++;

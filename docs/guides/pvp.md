@@ -88,32 +88,36 @@ dies, and whoever kills him collects it. Bounties also pay for sinking his ship 
 
 ## City guards
 
-Two **Guards** stand beside every suburb gate of a walk-in city, with two **Soldiers** posted farther out. They shoot
-any captain with notoriety (Pink or worse) and any captain whose standing with their nation is below zero. Tortue has
-no gate guards.
+Guards keep the cities and docks (at the posts the live server shows: by the gates, the bank, the harbour), and two
+**Guards** stand beside every suburb gate of a walk-in city, with two **Soldiers** posted farther out. To an honest
+captain a guard is a townsman like any other: the talk cursor shows over him, and a click gets a word from him. They set
+on any captain with notoriety (Pink or worse) and any captain whose standing with their nation is below zero: once one
+sees you, his cursor turns to the attack one, he shoots, and he follows you until you leave his beat; then he walks back
+to his post. Tortue's guards leave pirates alone.
 
 <!-- gen:pvp-guards -->
 | Guard | Value |
 |---|---|
 | Level | 80 |
-| HP | 40,000 |
-| Attack / defence | 320 / 120 |
+| HP | 10,000 |
+| Attack / defence | 1,000 / 1,250 |
 | Hit / dodge rating | 400 / 60 |
 | Spots wanted captains within | 16 m |
 | Shoots from | 10 m |
+| Gives up a chase this far from his post | 30 m |
 | Back after being killed | 300 s |
 <!-- /gen -->
 
 The guard numbers are server values *(est.)*. A guard's blow never kills you: the blow that would knock you out arrests
-you instead, and you are taken to prison with a quarter of your HP. Striking a guard makes you Pink. Guards give no EXP
-and no spoils.
+you instead, and you are taken to prison with a quarter of your HP. Striking a guard (Ctrl+click, the force attack, on an
+honest name) makes you Pink, and then he fights you. Guards give no EXP and no spoils.
 
 ![A guard at the Athens suburb gate](shot:pvp-suburb-guards.png)
 
 ## Prison
 
-Walking into a city or its dock with any notoriety gets you arrested (pirates are not arrested at
-[[scene:1521001|Tortue City]]). So does entering a city of a nation whose standing with you is below zero. You are taken
+With any notoriety, the guards of a city or dock arrest you as soon as they see you; in a guarded town where no guard
+stands, walking in gets you arrested at once (pirates are not arrested at [[scene:1521001|Tortue City]]). So does entering a city of a nation whose standing with you is below zero. You are taken
 to [[scene:1024005|Athens Prison]] and the iron door stays locked until your term is served.
 
 <!-- gen:pvp-prison -->

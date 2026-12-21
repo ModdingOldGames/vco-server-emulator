@@ -184,6 +184,7 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new ArenaPrepBehaviour(), 1.0);
             brain.Add(new ArenaSeaBehaviour(), 1.0);
             brain.Add(new EvadeBehaviour(), 1.0);
+            brain.Add(new LeaveGuardedTownBehaviour(), 1.0);
             brain.Add(new RepentBehaviour(), 1.0);
             brain.Add(new SeaEvadeBehaviour(), 1.0);
             brain.Add(new QuestBehaviour(), persona.Weight("Quest"));

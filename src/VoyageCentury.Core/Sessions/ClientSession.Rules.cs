@@ -182,6 +182,7 @@ public sealed partial class ClientSession
         TickPet(tick);
         TickFashion(tick);
         RefreshSelectionFunctions();
+        RefreshGuardLook();
         PublishPartyStatus();
         TickPartySupport();
         TickWalkAway();

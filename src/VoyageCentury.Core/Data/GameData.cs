@@ -177,6 +177,9 @@ public sealed class MonsterDefinition
     /// <summary>A city guard (CityGuards): sets on notorious captains and enemies of its nation in sight, arrests instead of
     /// killing, gives no experience, silver or spoils, and attacking it turns the name pink.</summary>
     public bool Guard { get; set; }
+    /// <summary>A guard of a city or dock (CityGuards town posts, docs/research/town-guards.md): where one stands, the guards take
+    /// a marked captain themselves instead of the arrest on entry (ClientSession.CheckGuards).</summary>
+    public bool TownGuard { get; set; }
     /// <summary>How far it strikes from (m); 0 = melee (CombatRuleSet.MeleeReach). A guard's long gun shoots from afar.</summary>
     public float Reach { get; set; }
     /// <summary>Heading it stands with at spawn, tenths of a degree (0 = +Z, clockwise); -1 = none (turns as it moves).</summary>
@@ -204,6 +207,8 @@ public sealed class GameData
 
     /// <summary>Load-time placement repairs of monsters (ContentFixes; the spawn report docs/spawns.md lists them).</summary>
     public IReadOnlyList<ContentFixes.PlacementFix> PlacementFixes { get; private init; } = [];
+    /// <summary>The town guard posts placed and skipped at load (CityGuards, docs/research/town-guards.md).</summary>
+    public CityGuards.TownReport TownGuardReport { get; private init; } = new();
     public BotData Bots { get; private init; } = new();
     public SceneFiles Scenes { get; private init; } = null!;
     public ActionTable Actions { get; private init; } = null!;
@@ -373,13 +378,14 @@ public sealed class GameData
         if (listedHidden > 0) Log.Info("Content", $"{listedHidden} NPC(s) of {NpcPresence.HiddenListFile} kept out of the world");
         WorkStuntCatalog.Load(settings, buffs);
         GameRules rules = GameRules.Load(settings);
-        int guards = CityGuards.Install(settings, SceneLinks.Load(settings), monsters, rules.Pvp);
+        var townGuards = new CityGuards.TownReport();
+        int guards = CityGuards.Install(settings, SceneLinks.Load(settings), monsters, rules.Pvp, npcs, townGuards);
         if (guards > 0)
         {
             // the guards stand on the same open ground as any spawn (rocks, trunks, room for the body: SnapToOpenGround)
             var posts = monsters.Values.Where(m => m.Guard).ToDictionary(m => m.Id);
             ContentFixes.SnapToOpenGround(settings, posts, sceneFiles.IsSea, fixes);
-            Log.Info("Content", $"{guards} city guards at the suburb gates (CityGuards)");
+            Log.Info("Content", $"{guards} city guards: {guards - townGuards.Placed} at the suburb gates, {townGuards.Placed} in {townGuards.PlacedByScene.Count} towns ({townGuards.Skipped.Count} town posts skipped) (CityGuards)");
         }
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
         foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
@@ -395,6 +401,7 @@ public sealed class GameData
             Npcs = npcs,
             Monsters = monsters,
             PlacementFixes = fixes,
+            TownGuardReport = townGuards,
             Bots = Read<BotData>(folder, "bots.json"),
             Scenes = sceneFiles,
             Actions = ActionTable.Load(settings.ResourcePath),

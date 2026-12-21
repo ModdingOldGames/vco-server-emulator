@@ -25,6 +25,8 @@ public sealed class MonsterState
     public long NextAttackAt { get; set; }
     public long WalkingUntil { get; set; }
     public bool Pursuing { get; set; }
+    /// <summary>A guard that went past its leash (PvpRules.GuardLeash) walks back to its post and sets on nobody until it is there.</summary>
+    public bool Leashed { get; set; }
     /// <summary>Next idle wander decision (World.Wander, GameClock.TickCount64); 0 = not scheduled yet.</summary>
     public long NextWanderAt { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
@@ -542,9 +544,23 @@ public sealed partial class World
                 if (!definition.Aggressive && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;
-                if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > rules.MonsterReach || !Reaches(definition, state, held))) state.Target = null;
+                if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > (definition.Guard ? _context.Data.Rules.Pvp.GuardPursuit : rules.MonsterReach)
+                    || !Reaches(definition, state, held))) state.Target = null;
+                // a guard lets go of a captain who is no longer marked (repented, confessed, arrested) and of one it chased past
+                // its leash: it walks back to its post and sets on nobody on the way (docs/research/town-guards.md)
+                if (definition.Guard)
+                {
+                    if (state.Target is { } chased && !chased.WantedByGuards(definition)) state.Target = null;
+                    if (state.Target != null && Leash(definition, state) > _context.Data.Rules.Pvp.GuardLeash)
+                    {
+                        state.Target = null;
+                        state.Leashed = true;
+                    }
+                    if (state.Leashed && (!state.Pursuing || Leash(definition, state) < 1f)) state.Leashed = false;
+                    if (state.Leashed) state.Pursuing = true;
+                }
                 // a city guard sets on a notorious captain or an enemy of its nation in sight (CityGuards)
-                if (state.Target == null && definition.Guard)
+                if (state.Target == null && definition.Guard && !state.Leashed)
                 {
                     float sight = _context.Data.Rules.Pvp.GuardSight;
                     state.Target = players.Where(player => player.WantedByGuards(definition) && Apart(state, player) <= sight && Reaches(definition, state, player))
@@ -704,6 +720,10 @@ public sealed partial class World
         float straight = MathF.Sqrt((fromX - toX) * (fromX - toX) + (fromZ - toZ) * (fromZ - toZ));
         return ground.WalkDistance(fromX, fromZ, toX, toZ, straight + ReachDetour) is float walk && walk <= straight + ReachDetour;
     }
+
+    /// <summary>How far a monster stands from its spawn point (a guard: from its post).</summary>
+    private static float Leash(MonsterDefinition definition, MonsterState state)
+        => MathF.Sqrt((state.X - definition.X) * (state.X - definition.X) + (state.Z - definition.Z) * (state.Z - definition.Z));
 
     private static float Apart(MonsterState state, ClientSession session)
     {

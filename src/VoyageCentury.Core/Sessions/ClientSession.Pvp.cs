@@ -409,6 +409,13 @@ public sealed partial class ClientSession
         // an enemy of the port's nation (negative amity) is arrested too (ClientSession.SeaTraffic)
         if (CheckNationGuards(scene)) return;
         if (Character.Notoriety <= 0 || !Pvp.Guarded(scene, IsPirate)) return;
+        // where town guards stand they take the marked captain themselves: they set on him in sight, pursue him and arrest him
+        // with the shot that would knock him out (World.TickMonsters, ClientSession.Guards; docs/research/town-guards.md)
+        if (CityGuards.TownGuardsIn(Context.Data, scene))
+        {
+            SystemMessage("Guards keep this town: with your name marked they will set on you on sight and throw you into prison.", SystemMessageKind.System);
+            return;
+        }
         Sea.Later(1.0, () =>
         {
             if (!InWorld || Scene != scene || Character.Notoriety <= 0) return;

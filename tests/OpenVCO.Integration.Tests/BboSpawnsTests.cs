@@ -32,11 +32,13 @@ public sealed class BboSpawnsTests
         Assert.True(posts.Count >= 300, $"only {posts.Count} BBO guard posts");
         List<MonsterDefinition> guards = Server.Context.Data.Monsters.Values.Where(m => m.Guard).ToList();
         _output.WriteLine($"{posts.Count} posts in {surveyed.Count} scenes; {guards.Count} guards loaded");
-        // Beirut Suburb: the posts BBO shows, facing as seen; none in the towns (a guard is a monster to the server)
+        // Beirut Suburb: the posts BBO shows, facing as seen; in the towns only the town guards (TownGuardsTests), in their
+        // guarded cities and docks
         List<MonsterDefinition> beirut = guards.Where(g => g.Scene == 1030999).ToList();
         Assert.NotEmpty(beirut);
         Assert.All(beirut, g => Assert.InRange(g.Facing, 0, 3599));
-        Assert.All(guards, g => Assert.Equal(999, g.Scene % 1000));
+        Assert.All(guards, g => Assert.True(g.TownGuard ? PvpRules.Default.Guarded(g.Scene, pirate: false) : g.Scene % 1000 == 999, $"guard {g.Id} in scene {g.Scene}"));
+        Assert.Contains(guards, g => g.TownGuard && g.Scene == 1030001 && g.Facing >= 0);
         // Athens Suburb: BBO saw no guards there, the gate guess stays
         Assert.Contains(guards, g => g.Scene == 1024999 && g.Facing < 0);
         Assert.DoesNotContain(guards, g => PvpRules.Default.SafeGroups.Contains(g.Scene / 1000) || PvpRules.Default.PirateHavenGroups.Contains(g.Scene / 1000));

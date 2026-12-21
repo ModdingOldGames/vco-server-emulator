@@ -130,9 +130,8 @@ Positions: 62 sourced NPCs (map marks) stand 5-185 m from BBO's same-named NPC; 
 
 ## Still guessed / open
 
-* City and dock guards: BBO shows 374 posts in 42 towns (generated/guards.json), but a guard is a monster to the server: in a town it
-  would stand among the NPCs as something one cannot talk to, and it would arrest under the suburb rules. Needs a decision (guards as
-  NPC decor, or town guard rules) before they are spawned.
+* City and dock guards: done 2026-12-21 (owner decision: town guards fight PvP-marked captains): 347 of the 374 posts stand,
+  talked to by honest captains; see docs/research/town-guards.md.
 * Athens Suburb, Athens Port: hand-made monsters (data/game/monsters.json), not changed; BBO's Athens Suburb regions are in the CSV.
 * Crete Inland: our pirates keep their island-wide spread (WorldDensityTests); BBO's regions unused.
 * Bosses, elites, pack leaders: placed by their own rules; BBO shows e.g. 7 Wolf Lords in Tripoli Suburb, 16+ on Thassos, 24 Tomb

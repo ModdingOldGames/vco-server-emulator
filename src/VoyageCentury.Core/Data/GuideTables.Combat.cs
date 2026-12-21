@@ -200,7 +200,7 @@ public static partial class GuideTables
             }));
     }
 
-    /// <summary>The city guards at the suburb gates.</summary>
+    /// <summary>The city guards (suburb gates and town posts).</summary>
     [GuideTable("pvp-guards")]
     private static string PvpGuards(Context context, string args)
     {
@@ -213,6 +213,7 @@ public static partial class GuideTables
             ["Hit / dodge rating", $"{Cell(pvp.GuardHit)} / {Cell(pvp.GuardDodge)}"],
             ["Spots wanted captains within", CombatMetres(pvp.GuardSight)],
             ["Shoots from", CombatMetres(pvp.GuardShotReach)],
+            ["Gives up a chase this far from his post", CombatMetres(pvp.GuardLeash)],
             ["Back after being killed", $"{pvp.GuardRespawnSeconds} s"],
         ];
         return Table(["Guard", "Value"], rows);

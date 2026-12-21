@@ -74,6 +74,9 @@ public sealed class InteractHandler : IMessageHandler
         {
             // the own deck sailors are allies: a click selects them for a heal or buff, it never attacks
             if (BoardingDirectory.Of(session.Context).AllySailor(session, monster.Id) != null) session.SelectSailor(monster);
+            // a guard: an honest captain's click talks to it; a marked one's (or Ctrl+click, the force attack) attacks
+            else if (monster.Guard && session.TalkToGuard(monster, reader.Length > 0x1e ? reader.Seek(0x1e).ReadByte() : 0))
+                Log.Info(session.Tag, $"{session.Name} talks to the {monster.Name} {monster.Id}");
             else
             {
                 Log.Debug(session.Tag, $"{session.Name} attacks {monster.Name}");
