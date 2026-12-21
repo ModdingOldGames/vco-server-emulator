@@ -92,8 +92,11 @@ public sealed class BattlefieldTests
     {
         if (client.World.SceneId != battlefield.Map) await ShipAsync(client, battlefield.Map);
         (float ax, float az) = OnServer(() => Sea.EntranceAt(battlefield, entrance));
-        int marker = client.World.Entities.Values.Single(e => e.Model == Sea.BattlefieldRules.MarkerModel
-            && e.Name == battlefield.MarkName && Math.Abs(e.X - ax) < 0.1f && Math.Abs(e.Z - az) < 0.1f).Id;
+        bool Mark(Entity e) => e.Model == Sea.BattlefieldRules.MarkerModel && e.Name == battlefield.MarkName && Math.Abs(e.X - ax) < 0.1f && Math.Abs(e.Z - az) < 0.1f;
+        // the marks come with the sea objects, after the server has set the ocean up (afloat checks, world spawns, drifters):
+        // on the first entry of a fresh server that took longer than the half second ShipAsync waits ("no matching element")
+        Assert.True(await client.PumpUntilAsync(() => client.World.Entities.Values.Any(Mark), Wait), $"no anchor mark of {battlefield.Name} entrance {entrance + 1}");
+        int marker = client.World.Entities.Values.Single(Mark).Id;
         client.Say(FormattableString.Invariant($"/tp {ax} {az}"));
         await Pump(client, 1500);
         Assert.Equal(battlefield.Map, client.World.SceneId);
