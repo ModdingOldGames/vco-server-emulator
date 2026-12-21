@@ -169,6 +169,38 @@
   ]
  },
  {
+  "Id": 62604,
+  "Steps": [
+   {
+    "Key": 6260401,
+    "Kind": "Kill",
+    "Target": "Wild Wolf",
+    "Count": 2,
+    "Offer": "An old man in the city lost his son to wolves, and he offers a reward to any warrior who kills at least two Wild Wolves. There are none in our suburb; the nearest packs roam Lemnos Isle and Thassos Island in the Aegean.",
+    "Done": "Two Wild Wolves dead. The old man can mourn his son in peace now, and his reward is yours."
+   }
+  ],
+  "Notes": [
+   "Journal 6260401: kill at least two Wild Wolves; the 17173 table agrees ('杀野狼两只'). The title rule had made it 6 Reindeer (the strongest monster of the Istanbul Suburb), which has no wolves in 0.70 or on BBO; the nearest Wild Wolves are on Lemnos Isle 1507001 and Thassos Island 1502001, named in the offer [deviation]."
+  ]
+ },
+ {
+  "Id": 63007,
+  "Steps": [
+   {
+    "Key": 6300701,
+    "Kind": "Bring",
+    "Item": "IDName00003425",
+    "Count": 20,
+    "Offer": "One of our merchants threw his goods overboard to escape pirates, and now he is too frightened to sail again. Buy 20 baskets of Beef in Tripoli and bring them to me, so his order can be filled.",
+    "Done": "Twenty baskets of Beef. The merchant's order is filled, and perhaps his nerve will come back with it."
+   }
+  ],
+  "Notes": [
+   "Journal 6300701: buy some Beef (IDName00003425) in Tripoli for a frightened merchant. The title rule had made it a kill of 6 Greedy Merchants. The journal gives no count: 20 baskets as in the Merchant Guild's own Tripoli beef order 72202 [estimate: count]."
+  ]
+ },
+ {
   "Id": 63008,
   "Steps": [
    {
@@ -198,6 +230,22 @@
   ],
   "Notes": [
    "Hedgehog (Alexander Suburb 1032999) drops Spine IDName00004661 every time."
+  ]
+ },
+ {
+  "Id": 63204,
+  "Steps": [
+   {
+    "Key": 6320401,
+    "Kind": "Kill",
+    "Target": "Wild Wolf",
+    "Count": 2,
+    "Offer": "Wolves are a nuisance and seem to be everywhere except our own suburb. Go to another city and kill two Wild Wolves as a gesture of our goodwill; the nearest packs roam the Tripoli Suburb and Cyprus Island.",
+    "Done": "Two Wild Wolves killed for our neighbours. A fine gesture of the Alliance's goodwill."
+   }
+  ],
+  "Notes": [
+   "Journal 6320401: kill two wolves in another city; the 17173 table: '杀野狼2只' (two Wild Wolves). The title rule had made it a Stinky Mummy of the Pyramid. Nearest Wild Wolves: Tripoli Suburb 1033999 and Cyprus Island 1506001 [deviation: places named in the offer]."
   ]
  },
  {
