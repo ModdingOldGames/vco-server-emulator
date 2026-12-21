@@ -113,19 +113,44 @@ public sealed class VocationTests
     }
 
     [Fact]
-    public void A_kill_pays_40_percent_of_its_kill_exp_as_vocation()
+    public void A_kill_pays_30_percent_of_its_kill_exp_as_vocation()
     {
-        // BBO live 2026-12-13, a Caribbean Pirate with a gun (not a weapon the Pirate is good at): Pheasant +132, Hedgehog +77
-        Assert.Equal(132, Rules.KillShare(330, "SKILL_SHOT", 3));
-        Assert.Equal(78, Rules.KillShare(196, "SKILL_SHOT", 3)); // rounded down; the live 77 is one lower (unexplained)
+        // BBO live 2026-12-13, a Caribbean Pirate with a gun (not a weapon the Pirate is good at): Pheasant +132, Hedgehog +77,
+        // 40 %. Reborn pays 30 % (owner decision 2026-12-21, slow journey): the BBO vocation curve is cheaper than the old one,
+        // and 30 % keeps the kills a captain needs for levels 1-20 what they were (see the pace test below)
+        Assert.Equal(30, Rules.KillPercent);
+        Assert.Equal(99, Rules.KillShare(330, "SKILL_SHOT", 3));
+        Assert.Equal(58, Rules.KillShare(196, "SKILL_SHOT", 3)); // rounded down
         // the "good at" weapons take FavouredSkillBonusPercent (50) on top: the tester, an Armed Businessman (WorkType 5), with a gun
         // drew 56-62 % of the 0.70 KillExp over a fight, 20-42 % with the other weapons (docs/research/bbo-deep/land.md)
         Assert.Equal(50, Rules.FavouredSkillBonusPercent);
-        Assert.Equal(198, Rules.KillShare(330, "SKILL_SHOT", 5));
-        Assert.Equal(132, Rules.KillShare(330, "SKILL_SWORD", 5));
+        Assert.Equal(148, Rules.KillShare(330, "SKILL_SHOT", 5));
+        Assert.Equal(99, Rules.KillShare(330, "SKILL_SWORD", 5));
         var favoured = new VocationRules { KillPercent = 40, FavouredSkillBonusPercent = 50, FavouredSkills = new() { [3] = ["SKILL_FALCHION"] } };
         Assert.Equal(198, favoured.KillShare(330, "SKILL_FALCHION", 3));
         Assert.Equal(132, favoured.KillShare(330, "SKILL_SHOT", 3));
+    }
+
+    /// <summary>
+    /// Owner decision 2026-12-21 (slow journey): the BBO curve (round(L³ x 389/13)) is cheaper than the old 50·(L-1)³, so kills
+    /// pay 30 % (old 40 %) and skill / gathering EXP counts 74 % (old 100 %): the kill EXP and the skill EXP a captain needs for
+    /// vocation levels 1-20 stay within 10 % of what they were.
+    /// </summary>
+    [Fact]
+    public void Vocation_levels_1_to_20_by_kills_or_gathering_take_the_old_effort()
+    {
+        long oldTotal = 0;
+        for (int level = 1; level < 20; level++) oldTotal += level <= 1 ? 50 : 50L * (level - 1) * (level - 1) * (level - 1);
+        long newTotal = Rules.TotalAt(20);
+        double killsOld = oldTotal / 0.40, killsNew = newTotal * 100.0 / Rules.KillPercent;
+        double skillOld = oldTotal / 1.00, skillNew = newTotal * 100.0 / Rules.SkillSharePercent;
+        Assert.InRange(killsNew / killsOld, 0.9, 1.1);
+        Assert.InRange(skillNew / skillOld, 0.9, 1.1);
+        // the same through the rules themselves: a Pheasant (330 kill EXP) with a non-favoured gun, and gathering EXP
+        long pheasantsOld = (long)Math.Ceiling(oldTotal / 132.0), pheasantsNew = (long)Math.Ceiling(newTotal / (double)Rules.KillShare(330, "SKILL_SHOT", 3));
+        Assert.InRange(pheasantsNew / (double)pheasantsOld, 0.9, 1.1);
+        long perStroke = Rules.SkillShare("SKILL_MINING", 3, 1000);
+        Assert.InRange(newTotal / (double)perStroke / (oldTotal / 1000.0), 0.9, 1.1);
     }
 
     [Fact]
@@ -225,9 +250,10 @@ public sealed class VocationTests
         Assert.Equal(330, pheasant.KillExp);
         lock (_notices[client]) _notices[client].Clear();
         (long before, long after) = OnServer(client, s => { long b = s.VocationExperience; s.GainKillVocation(pheasant); return (b, s.VocationExperience); });
-        Assert.Equal(132, after - before);
-        Assert.True(await HearAsync(client, "You have gained 132 Vocation experience."), "no kill line");
-        Assert.True(await client.PumpUntilAsync(() => { lock (_raw[client]) return _raw[client].Any(m => m.Contains("+132 Vocation EXP")); }, Wait), "no floater");
+        // BBO showed +132 (40 %); Reborn pays 30 % (owner decision 2026-12-21, slow journey), so 99
+        Assert.Equal(99, after - before);
+        Assert.True(await HearAsync(client, "You have gained 99 Vocation experience."), "no kill line");
+        Assert.True(await client.PumpUntilAsync(() => { lock (_raw[client]) return _raw[client].Any(m => m.Contains("+99 Vocation EXP")); }, Wait), "no floater");
     }
 
     [Client070InstallFact]

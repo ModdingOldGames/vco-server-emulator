@@ -7,8 +7,8 @@ namespace VoyageCentury.Core.Data;
 /// <item>Curve: <see cref="ExperienceToNext"/> in rules.json [BBO live]: round(L³ · 389 / 13) (29.923 L³) to go from L to
 /// L+1, the WorkExpMax the BBO server sent at 20 levels from 4 to 29 (docs/research/bbo-deep/land.md); it also reproduces the
 /// user's BBO chat log (levels 4 -> 14) and the IGG 2010 video (1,500 EXP -> level 4). Was 50·(L-1)³ [estimate].</item>
-/// <item>Skill experience a skill takes also counts as vocation experience at <see cref="SkillSharePercent"/> [estimate, BBO
-/// log fit 100-150 %].</item>
+/// <item>Skill experience a skill takes also counts as vocation experience at <see cref="SkillSharePercent"/> (74: the old pace,
+/// owner decision 2026-12-21; the BBO log fit is 100-150 %).</item>
 /// <item>Cap <see cref="MaxLevel"/> 120 (0.70; the Chinese Atlantis 2009-05 raised it to 150 later) [research].</item>
 /// </list>
 /// </summary>
@@ -20,7 +20,7 @@ public sealed class VocationRules
     public List<long> ExperienceToNext { get; set; } = [];
 
     /// <summary>Share of the skill experience a skill takes that also counts as vocation experience (percent).</summary>
-    public int SkillSharePercent { get; set; } = 100;
+    public int SkillSharePercent { get; set; } = 74;
 
     /// <summary>
     /// Extra share for the skills a profession "is good at" (ebooktask EB040901-905: "... which will grant higher leveling
@@ -34,9 +34,11 @@ public sealed class VocationRules
     /// <summary>
     /// Vocation experience of a monster kill, percent of the monster's KillExp (rounded down), paid to the killer with the
     /// "You have gained N Vocation experience." line [BBO live 2026-12-13: Caribbean Pirate with a gun, Pheasant 132/330,
-    /// Hedgehog 77/196 (40 % gives 78: the 1 off is not explained)]. The kill's skill experience does not count again.
+    /// Hedgehog 77/196, 40 %]. Reborn pays 30 % (Pheasant 99): with the BBO curve, about 0.74 of the old 50·(L-1)³ to level 20,
+    /// 30 % keeps the kills needed for levels 1-20 what they were at the old 40 % (owner decision 2026-12-21, slow journey).
+    /// The kill's skill experience does not count again.
     /// </summary>
-    public int KillPercent { get; set; } = 40;
+    public int KillPercent { get; set; } = 30;
 
     /// <summary>Vocation experience per right quiz answer at the sailor bar (amount unknown [server estimate]).</summary>
     public int QuizExperience { get; set; } = 200;

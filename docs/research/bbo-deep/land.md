@@ -23,7 +23,7 @@ The tester: WorkType 5 (Armed Businessman), weapon skills 1-11, Bare-handed 1-24
 | Per-hit EXP | floor(damage x KillExp / HP) with BBO's doubled HP and KillExp (2x at level 1, 3x at level 15): the same EXP per damage point in 0.70 units | unchanged | unchanged | high |
 | Skill curve | 179 skill caps up to level 24 = 50(L+1)^3 (`xp_caps`) | 50(L+1)^3 | unchanged (confirmed) | high |
 | Vocation curve | WorkExpMax at 20 levels (4-29): round(L^3 x 389/13), 17 exact, 3 off by one | 50(L-1)^3 [estimate] | **round(L^3 x 389/13)** (`Vocation.ExperienceToNext`) | high for 4-29, formula beyond |
-| Favoured-skill vocation bonus | gun (favoured by Armed Businessman) fights paid 56-62 % of the 0.70 KillExp in vocation EXP, other weapons 20-42 %; the user's own non-favoured gun 40 %; kill-blow ratio favoured / other 3.0 | 0 % | **+50 %** (`Vocation.FavouredSkillBonusPercent`; 40 % -> 60 %) | medium (one profession) |
+| Favoured-skill vocation bonus | gun (favoured by Armed Businessman) fights paid 56-62 % of the 0.70 KillExp in vocation EXP, other weapons 20-42 %; the user's own non-favoured gun 40 %; kill-blow ratio favoured / other 3.0 | 0 % | **+50 %** (`Vocation.FavouredSkillBonusPercent`; kills 30 % -> 45 % here, BBO 40 % -> 60 %) | medium (one profession) |
 | HP recovery | 407 ticks of +1 HP every 3.0 s standing (311 at max HP 320-612: mean 3.005 s, harmonic mean max HP 396.6), flat even at 5,752-5,772 HP (96 ticks, an HP robe); 188 ticks every 2.0 s seated | 5 % of max HP / 6 s, x3 seated | **the larger of 1 HP / 1.5 s and 0.1678 % of max HP a second** (owner decisions 2026-12-21: twice BBO at the tester's levels, a share of the maximum so high levels stay playable, BBO's doubled flat rate as the floor) (`Character.HpRegenerationMilliseconds` 1500, `HpRegenerationPercentPerSecond` 0.1678) | high (rate), derived (share) |
 | SP recovery | 928 ticks of +1 SP every 4.998 s standing, 1,007 ticks every 3.32 s seated; max SP 198-305 (harmonic mean 210.9) | 5 % of max SP / 6 s, x3 seated | **the larger of 1 SP / 2.5 s and 0.1897 % of max SP a second** (`SpRegenerationMilliseconds` 2500, `SpRegenerationPercentPerSecond` 0.1897) | high (rate), derived (share) |
 | Sitting | seated = 1.5x standing for both HP and SP; Recovery skill (restore_rank 0-2) made no measurable difference | x 3 | **150 %** of the above (`Character.RestRegenerationPercent`) | high |
@@ -83,11 +83,14 @@ level 20 takes 1,080,222 EXP against 1,462,100).
   walks the prologue, Novice Task, Newbie Guide and Profession Quest chains in order and pays each step's Profession EXP as the
   same share of a level on the new curve as on the old one, never above the 0.70 value. 740-766 now pay 0-76,389 a step
   instead of 50-100,000 (summary.json lists every step); the tutorial ends at vocation 3 / 6 / 8 / 13 / 21 as before.
-- **Kills and skill EXP: faster than before, not changed (needs owner decision).** A non-favoured kill still pays 40 % of its
-  kill EXP (the user's own BBO chat log: Pheasant +132, Hedgehog +77) and skill EXP still counts 100 % (the chat-log fit), so
-  levels 1-20 by kills or crafting take 0.74 of the old EXP; a favoured weapon (+50 %, the tester) 0.49. Keeping the old pace would mean
-  KillPercent 30 and SkillSharePercent 74 (both still inside the tester's 20-42 % and the chat-log fit), but the kill line would no
-  longer reproduce the BBO +132 / +77; favoured kills would stay 1.5x the old pace unless the bonus goes too.
+- **Kills and skill EXP: old pace kept (owner decision 2026-12-21).** BBO pays 40 % of a kill's kill EXP (the user's own
+  BBO chat log: Pheasant +132, Hedgehog +77) and the chat-log fit needs skill EXP at 100 %. On the cheaper BBO curve that
+  would make levels 1-20 take 0.74 of the old effort, so Reborn pays **KillPercent 30** (was 40; Pheasant +99) and counts
+  skill / gathering EXP at **SkillSharePercent 74** (was 100). Kill EXP needed to reach level 20: 3.60 M (old 3.66 M), skill
+  EXP 1.46 M (old 1.46 M). The +50 % good-at bonus stays (good-at weapons 45 %, good-at skills 124 %), so a captain on his
+  favoured weapon still levels 1.5x faster than on another one, as in BBO. Test:
+  `VocationTests.Vocation_levels_1_to_20_by_kills_or_gathering_take_the_old_effort` (within 10 %). The tutorial rescale above
+  counts the quests' skill EXP at the new 74 %, so its Profession EXP rose slightly (740 pays its 0.70 50 again).
 
 ## Open questions
 

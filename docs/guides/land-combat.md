@@ -199,9 +199,9 @@ The first monsters you will meet live on the docks and in the suburbs of Athens:
 ## Experience and spoils
 
 - Every landed blow gives EXP to the fighting skill in use, in proportion to the share of the monster's HP it took off;
-  the kill gives the monster's full kill EXP on top. **Bare-handed Fighting** gets its own share (1.6 times the amount)
+  the kill gives the monster's full kill EXP on top. **Bare-handed Fighting** gets its own share (0.8 times the amount)
   of every fight, whatever weapon you hold, so your HP grows with any style.
-- Your profession gets 40 % of the kill EXP.
+- Your profession gets 30 % of the kill EXP (45 % with a weapon your profession is good at).
 - Teammates within about 40 m get 30 % of the kill EXP and of the profession share.
 - The monster's silver goes straight into the purse of whoever gets its spoils.
 

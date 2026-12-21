@@ -59,8 +59,8 @@ Once you have a profession, every profession level counts (also the ones you rea
 
 | Source | Profession EXP |
 |---|---|
-| EXP gained in any non-fighting skill (Voyage, Sea Battle, Eloquence, Medicine, gathering, crafting) | the same amount again |
-| A monster you kill | 40 % of its kill EXP |
+| EXP gained in any non-fighting skill (Voyage, Sea Battle, Eloquence, Medicine, gathering, crafting) | 74 % of that amount (good-at skills 124 %) |
+| A monster you kill | 30 % of its kill EXP (45 % with a weapon your profession is good at) |
 | A monster a teammate within about 40 m kills | 30 % of the killer's profession share |
 | Quest rewards | as listed in the quest (the Mentor chain pays a lot) |
 
@@ -129,33 +129,33 @@ no longer be offered.
 <!-- gen:professions-mentor-quests 740 -->
 | Step | Quest | What to do | Profession EXP | Silver | Also |
 |---|---|---|---|---|---|
-| 1 | [[quest:740\|The Birth of New Hero]] | Optional: choose a profession (Ctrl+S) when you are ready, then talk to Verne (Profession Mentor) | 0 | 8,000 | one of Novice Cutlass (Old) or Novice Cutely (Old) or Newbie's Gun(Old) |
-| 2 | [[quest:741\|Skill Master]] | Take any lesson at a Skill Tutor | 151 | 1,000 |  |
-| 3 | [[quest:742\|Delicious Seafood]] | Defeat 1 Turtle and bring 5 Crab Pincers | 1,206 | 1,000 | Iron Ring(Ordinary) |
-| 4 | [[quest:743\|Potion Purchase]] | Bring 1 Low-level Healing Potion, 1 Low-Level Recovery Potion | 2,737 | 1,000 |  |
-| 5 | [[quest:744\|Go Hunting]] | Defeat 10 Pheasant, 10 Red Fox | 5,325 | 1,000 | Iron Ring(Ordinary) |
+| 1 | [[quest:740\|The Birth of New Hero]] | Optional: choose a profession (Ctrl+S) when you are ready, then talk to Verne (Profession Mentor) | 50 | 8,000 | one of Novice Cutlass (Old) or Novice Cutely (Old) or Newbie's Gun(Old) |
+| 2 | [[quest:741\|Skill Master]] | Take any lesson at a Skill Tutor | 400 | 1,000 |  |
+| 3 | [[quest:742\|Delicious Seafood]] | Defeat 1 Turtle and bring 5 Crab Pincers | 1,350 | 1,000 | Iron Ring(Ordinary) |
+| 4 | [[quest:743\|Potion Purchase]] | Bring 1 Low-level Healing Potion, 1 Low-Level Recovery Potion | 2,903 | 1,000 |  |
+| 5 | [[quest:744\|Go Hunting]] | Defeat 10 Pheasant, 10 Red Fox | 5,393 | 1,000 | Iron Ring(Ordinary) |
 | 6 | [[quest:745\|Warm Cloth]] | Defeat 1 Goat, 1 Bellwether and bring 5 Fine Wool, 10 Wool | 9,203 | 1,000 |  |
-| 7 | [[quest:746\|Collect Special Plants]] | Bring 4 Jute, 4 Linen | 24,803 | 2,000 | Pig Iron Pendant(Ordinary) |
-| 8 | [[quest:747\|Collect Production Tools]] | Bring 1 Inferior Pickaxe, 1 Level 1 Mould, 1 Inferior Sewing Kit | 24,190 | 2,000 | one of Pig Iron Sword (Ordinary) or Pig Iron Falchion (Ordinary) or Basic Gun(Ordinary) |
-| 9 | [[quest:748\|Dangerous Freak]] | Raise Bare-handed Fighting to level 1 | 62,785 | 2,000 |  |
-| 10 | [[quest:749\|Defeat Depressed Poet]] | Defeat 1 Depressed Poet | 76,389 | 2,000 |  |
-| 11 | [[quest:750\|Businessman's First Try]] | Bring 5 Seafood | 32,389 | 2,000 | 20,000 Eloquence EXP; Pig Iron Badge(Ordinary) |
-| 12 | [[quest:751\|Prepare for Sailing]] | Bring 1000 Provision, with 50 sailors aboard | 37,315 | 2,000 | Sea Mermaid |
-| 13 | [[quest:752\|The First Order]] | Bring 10 Olive | 60,236 | 2,000 | 50,000 Eloquence EXP; Female Carol Robe (Ordinary) |
-| 14 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 44,845 | 5,000 | 100,000 Eloquence EXP |
+| 7 | [[quest:746\|Collect Special Plants]] | Bring 4 Jute, 4 Linen | 24,945 | 2,000 | Pig Iron Pendant(Ordinary) |
+| 8 | [[quest:747\|Collect Production Tools]] | Bring 1 Inferior Pickaxe, 1 Level 1 Mould, 1 Inferior Sewing Kit | 24,302 | 2,000 | one of Pig Iron Sword (Ordinary) or Pig Iron Falchion (Ordinary) or Basic Gun(Ordinary) |
+| 9 | [[quest:748\|Dangerous Freak]] | Raise Bare-handed Fighting to level 1 | 62,875 | 2,000 |  |
+| 10 | [[quest:749\|Defeat Depressed Poet]] | Defeat 1 Depressed Poet | 76,462 | 2,000 |  |
+| 11 | [[quest:750\|Businessman's First Try]] | Bring 5 Seafood | 33,764 | 2,000 | 20,000 Eloquence EXP; Pig Iron Badge(Ordinary) |
+| 12 | [[quest:751\|Prepare for Sailing]] | Bring 1000 Provision, with 50 sailors aboard | 37,373 | 2,000 | Sea Mermaid |
+| 13 | [[quest:752\|The First Order]] | Bring 10 Olive | 63,896 | 2,000 | 50,000 Eloquence EXP; Female Carol Robe (Ordinary) |
+| 14 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 52,421 | 5,000 | 100,000 Eloquence EXP |
 | 15 | [[quest:754\|Business Knowledge]] | Raise Eloquence to level 2 | 35,892 | 5,000 | Bronze Ring(Ordinary) |
 | 16 | [[quest:755\|Finance Management]] | Keep at least 1 silver in the bank | 35,892 | 5,000 |  |
 | 17 | [[quest:756\|The King's Reward 1]] | Bring 400 Cannon Balls, 1 Ship Armour | 35,891 | 5,000 |  |
-| 18 | [[quest:757\|King's Reward 2]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 71,082 | 5,000 |  |
+| 18 | [[quest:757\|King's Reward 2]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 71,445 | 5,000 |  |
 | 19 | [[quest:758\|Enhance Morale 1]] | Learn the special skill Grappling | 35,520 | 20,000 |  |
-| 20 | [[quest:759\|Enhance Morale 2]] | Bring 1 Grappling Hook | 35,521 | 20,000 | Bronze Pendant(Ordinary) |
-| 21 | [[quest:760\|Enhance Morale 3]] | Defeat 1 Crete Peg Leg Ship Captain, 1 Creten Iron Hand Ship Captain | 105,913 | 20,000 |  |
-| 22 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 10 Jackal, 10 Wild wolf | 140,728 | 20,000 |  |
-| 23 | [[quest:762\|Genoa is seeking help 2]] | Bring 1 Wolf Lord Fang | 174,504 | 20,000 | Bronze Badge(Ordinary) |
-| 24 | [[quest:763\|Take the First Action]] | Defeat 10 Steel Tooth Armed Ship, 10 Golden Eye Armed Ship | 173,647 | 20,000 |  |
+| 20 | [[quest:759\|Enhance Morale 2]] | Bring 1 Grappling Hook | 35,520 | 20,000 | Bronze Pendant(Ordinary) |
+| 21 | [[quest:760\|Enhance Morale 3]] | Defeat 1 Crete Peg Leg Ship Captain, 1 Creten Iron Hand Ship Captain | 106,233 | 20,000 |  |
+| 22 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 10 Jackal, 10 Wild wolf | 140,770 | 20,000 |  |
+| 23 | [[quest:762\|Genoa is seeking help 2]] | Bring 1 Wolf Lord Fang | 174,747 | 20,000 | Bronze Badge(Ordinary) |
+| 24 | [[quest:763\|Take the First Action]] | Defeat 10 Steel Tooth Armed Ship, 10 Golden Eye Armed Ship | 173,901 | 20,000 |  |
 | 25 | [[quest:764\|Star Ocean]] | Bring 1 Ordinary letter paper | 55,424 | 20,000 |  |
-| 26 | [[quest:765\|Hunt Goat(Repeatable)]] | Defeat 20 Goat, 20 Bellwether | 34,639 | 0 |  |
-| 27 | [[quest:766\|Slay Pirates(Repeatable)]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 69,280 | 0 |  |
+| 26 | [[quest:765\|Hunt Goat(Repeatable)]] | Defeat 20 Goat, 20 Bellwether | 34,640 | 0 |  |
+| 27 | [[quest:766\|Slay Pirates(Repeatable)]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 69,279 | 0 |  |
 <!-- /gen -->
 
 ### Tips for the chain
