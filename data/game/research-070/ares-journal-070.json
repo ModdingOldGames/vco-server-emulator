@@ -1,0 +1,544 @@
+[
+ {
+  "Id": 60101,
+  "Steps": [
+   {
+    "Key": 6010101,
+    "Kind": "Kill",
+    "Target": "Tomb Raider Leader",
+    "Count": 3,
+    "Requires": [
+     "IDName00004510*3"
+    ],
+    "Offer": "There are tales of a pyramid in the Alexandria suburb. Kill the leader of the tomb raiders there and bring back three Keys of the Pyramid.",
+    "Done": "Three Keys of the Pyramid! So the myth is more than a sailor's tale. The Alliance will remember this."
+   }
+  ],
+  "Notes": [
+   "Journal 'Leader of Tomb Raider' = Tomb Raider Leader (Alexander Suburb 1032999); he drops the Key of the Pyramid IDName00004510 every time, so three kills for three keys [count from the journal's 3 keys]."
+  ]
+ },
+ {
+  "Id": 60303,
+  "Steps": [
+   {
+    "Key": 6030301,
+    "Kind": "Kill",
+    "Targets": [
+     "Ghost Bat*5",
+     "Black Bat*5",
+     "Fox Bat*5",
+     "Vampire Bat*5"
+    ],
+    "Offer": "Explorers say the caves on Mallorca Island swarm with bats. Kill five of each kind there: Ghost Bats, Black Bats, Fox Bats and Vampire Bats.",
+    "Done": "Five bats of every kind. The explorers and scientists will have their evidence at last."
+   }
+  ],
+  "Notes": [
+   "Kinds from the 17173 table (鬼影蝠, 黑翼蝙蝠, 狐蝠, 吸血蝙蝠 = Ghost, Black, Fox, Vampire Bat), all in Mallorca Caves 1508018."
+  ]
+ },
+ {
+  "Id": 60701,
+  "Steps": [
+   {
+    "Key": 6070101,
+    "Kind": "Kill",
+    "Target": "Anubis",
+    "Count": 1,
+    "Requires": [
+     "IDName00000984*1"
+    ],
+    "Offer": "They say Anubis appears on the top floor of the Pyramid in the Alexandria suburb. Find out if it is true, and bring back his head as proof.",
+    "Done": "The head of Anubis... So the god of the dead walks the Pyramid after all. Keep this quiet, captain."
+   }
+  ],
+  "Notes": [
+   "Anubis spawns on the Pyramid Top Level 1032022; his head IDName00000984 drops at 30% (17173: kill at least one and bring back his head)."
+  ]
+ },
+ {
+  "Id": 60703,
+  "Steps": [
+   {
+    "Key": 6070301,
+    "Kind": "Kill",
+    "Targets": [
+     "Poisonous Scorpion*2",
+     "Dry Skeleton*2"
+    ],
+    "Offer": "On the first floor of the Double Axes Labyrinth on Crete live scorpions and dry skeletons. Kill two of each and come back to me.",
+    "Done": "Two scorpions and two skeletons. The legend of Crete has some truth in it, then."
+   }
+  ],
+  "Notes": [
+   "Double Axes Labyrinth = the Crete Maze; first floor 1505005 has Poisonous Scorpion and Dry Skeleton."
+  ]
+ },
+ {
+  "Id": 60802,
+  "Steps": [
+   {
+    "Key": 6080201,
+    "Kind": "Kill",
+    "Targets": [
+     "Lizard*1",
+     "Cave Lizard*1",
+     "Poisonous Lizard*1",
+     "Giant Lizard*1",
+     "Dragon Lizard*1"
+    ],
+    "Offer": "Cathelin, a biologist in Cape Town, wants one of every lizard on Mallorca Island: a Lizard, a Cave Lizard, a Poisonous Lizard, a Giant Lizard and a Dragon Lizard. Kill one of each.",
+    "Done": "One of every lizard on Mallorca. Cathelin will be glad of the report."
+   }
+  ],
+  "Notes": [
+   "Kinds from the 17173 table (陆蜥, 岩洞蜥蜴, 喷毒蜥蜴, 巨蜥, 龙蜥); all in Mallorca Caves 1508018.",
+   "The journal's letter to Cathelin for a Weapon Drawing is not modelled: the drawing is not named [deviation]."
+  ]
+ },
+ {
+  "Id": 61003,
+  "Steps": [
+   {
+    "Key": 6100301,
+    "Kind": "Kill",
+    "Target": "Cannibal Warrior",
+    "Count": 5,
+    "Offer": "Cannibals have overrun Mallorca Island. Go there and kill five Cannibal Warriors.",
+    "Done": "Five Cannibal Warriors dead. Mallorca is a little safer for those who must land there."
+   }
+  ],
+  "Notes": [
+   "Cannibal Warrior spawns in Mallorca Inland 1508011."
+  ]
+ },
+ {
+  "Id": 61101,
+  "Steps": [
+   {
+    "Key": 6110101,
+    "Kind": "Kill",
+    "Targets": [
+     "Coyote*3",
+     "Wild Wolf*3",
+     "Jackal*3"
+    ],
+    "Offer": "Wild beasts have made the ancient castle their den. Kill three each of Coyotes, Wild Wolves and Jackals; the nearest packs roam the Seville Suburb.",
+    "Done": "Nine beasts, three of each kind. The old castle is quiet again."
+   }
+  ],
+  "Notes": [
+   "Our Lisbon Suburb has no coyotes, wolves or jackals; the nearest packs are in the Seville Suburb 1012999, named in the offer [deviation]."
+  ]
+ },
+ {
+  "Id": 62203,
+  "Steps": [
+   {
+    "Key": 6220301,
+    "Kind": "Bring",
+    "Item": "IDName00004508",
+    "Count": 1,
+    "DropScenes": [
+     1505999
+    ],
+    "DropChance": 25,
+    "Offer": "Abdullah, the notorious pirate, hides on an island in the Aegean; you will find him in the Crete Inland. Best him in combat and bring back a bottle of his Quality Brandy.",
+    "Done": "Abdullah's own Quality Brandy! I shall drink to your health, captain."
+   }
+  ],
+  "Notes": [
+   "Abdullah = the Pirate King (as in story 518), Crete Inland 1505999. Quality Brandy IDName00004508 drops there while the step is open (25%); the server ties quest drops to a scene, not one monster [server]."
+  ]
+ },
+ {
+  "Id": 62601,
+  "Steps": [
+   {
+    "Key": 6260101,
+    "Kind": "Bring",
+    "Item": "IDName00000246",
+    "Count": 3,
+    "Offer": "Hares are spoiling the farmers' crops in the Istanbul Suburb. Kill a few and bring me three bundles of their hair; I will sell it for the peasants.",
+    "Done": "Three bundles of hare hair. The farmers get a little silver for it, and their fields back."
+   }
+  ],
+  "Notes": [
+   "Hare (Istanbul Suburb 1026999) drops Rabbit hair IDName00000246 every time."
+  ]
+ },
+ {
+  "Id": 63008,
+  "Steps": [
+   {
+    "Key": 6300801,
+    "Kind": "Kill",
+    "Target": "Greedy Merchant",
+    "Count": 1,
+    "Offer": "A greedy merchant in the Beirut Suburb has committed many crimes for money, and the whole city hates him. The Alliance wants him dead. Take helpers; he is powerful.",
+    "Done": "The greedy merchant is dead. The city will sleep easier, and the Alliance keeps its word."
+   }
+  ],
+  "Notes": [
+   "Greedy Merchant spawns in the Beirut Suburb 1030999 (the scene the old visit sent the player to was Beirut Instance 9)."
+  ]
+ },
+ {
+  "Id": 63201,
+  "Steps": [
+   {
+    "Key": 6320101,
+    "Kind": "Bring",
+    "Item": "IDName00004661",
+    "Count": 20,
+    "Offer": "Getting used to that blade of yours? Hunt the hedgehogs in the Alexandria suburb and bring back twenty of their spines.",
+    "Done": "Twenty spines. That blade of yours has seen some use now."
+   }
+  ],
+  "Notes": [
+   "Hedgehog (Alexander Suburb 1032999) drops Spine IDName00004661 every time."
+  ]
+ },
+ {
+  "Id": 63404,
+  "Steps": [
+   {
+    "Key": 6340401,
+    "Kind": "Kill",
+    "Target": "Grizzly Bear",
+    "Count": 5,
+    "Offer": "A shipwrecked merchant swears there are grizzly bears on Mallorca Island. Go and see; if they are there, kill five and come back.",
+    "Done": "Five grizzly bears! So the merchant was telling the truth after all."
+   }
+  ],
+  "Notes": [
+   "Grizzly Bear spawns in Mallorca Inland 1508011."
+  ]
+ },
+ {
+  "Id": 63501,
+  "Steps": [
+   {
+    "Key": 6350101,
+    "Kind": "Kill",
+    "Targets": [
+     "Dry Mummy*5",
+     "Giant Arm Mummy*5",
+     "Bewitched Mummy*5",
+     "Stinky Mummy*5"
+    ],
+    "Offer": "Kill the Tomb Raider Leader in the Alexandria suburb for the key to the Pyramid. Inside, destroy five each of the Dry, Giant Arm, Bewitched and Stinky Mummies.",
+    "Done": "Twenty mummies laid to rest. The Pyramid will keep its dead quiet for a while."
+   }
+  ],
+  "Notes": [
+   "Journal 'Bewitch Mummies' = Bewitched Mummy; all four in the Pyramid Passage 1032021 (entry needs the Key of the Pyramid)."
+  ]
+ },
+ {
+  "Id": 63602,
+  "Steps": [
+   {
+    "Key": 6360201,
+    "Kind": "Kill",
+    "Targets": [
+     "Dead Skin Spider*1",
+     "Giant Tarantula*1",
+     "Poisonous Tarantula*1",
+     "Black Spider*1"
+    ],
+    "Offer": "Cathelin, a biologist in Cape Town, wants one of each spider on the second floor of the Crete Maze: a Dead Skin Spider, a Giant Tarantula, a Poisonous Tarantula and a Black Spider.",
+    "Done": "One of every spider in the labyrinth. Cathelin will have his specimens."
+   }
+  ],
+  "Notes": [
+   "Kinds from the 17173 table (僵皮狼蛛, 巨狼蛛, 毒牙狼蛛, 黑蜘蛛); Second Floor of Crete Maze 1505006.",
+   "The letter to Cathelin for a Weapon Drawing is not modelled [deviation]."
+  ]
+ },
+ {
+  "Id": 64301,
+  "Steps": [
+   {
+    "Key": 6430101,
+    "Kind": "Kill",
+    "Target": "Cape of Good Hope Scorpion Raiding Ship",
+    "Count": 5,
+    "Offer": "Pirates of the Cape of Good Hope lurk around Santa Maria Island. Sink five of their Scorpion Raiding Ships.",
+    "Done": "Five raiders sunk off Santa Maria. The route south is safer for it."
+   }
+  ],
+  "Notes": [
+   "The exchange of the Task Card for a licence is not modelled [deviation]."
+  ]
+ },
+ {
+  "Id": 64502,
+  "Steps": [
+   {
+    "Key": 6450201,
+    "Kind": "Talk",
+    "Npc": "Nalin",
+    "Scene": 1045002,
+    "Offer": "Nalin at the Suez Port looks troubled these days. Go and ask him what is wrong, and help him if you can.",
+    "Done": "The Alliance sent you? Good. I have a letter that must go a long way east."
+   },
+   {
+    "Key": 6450202,
+    "Kind": "Deliver",
+    "Npc": "Xuan Zhi",
+    "Scene": 1049002,
+    "Item": "IDName00004585",
+    "Count": 1,
+    "Offer": "A travelling monk from China, Xuan Zhi, spreads Buddhism in the south-east. He is at the port of Sri Lanka. Give him my letter.",
+    "Done": "A letter from Nalin? I will answer it with these Books from the East."
+   },
+   {
+    "Key": 6450203,
+    "Kind": "Deliver",
+    "Npc": "Nalin",
+    "Scene": 1045002,
+    "Item": "IDName00004586",
+    "Count": 1,
+    "Offer": "Take these Books from the East back to Nalin at Suez, with my blessing.",
+    "Done": "Books from the East, from the monk himself! You have done me a great service, captain."
+   }
+  ],
+  "Notes": [
+   "Three journal steps (6450201-6450203). Nalin pin Suez Port 1045002, Xuan Zhi (the 17173 table's 玄智) pin Sri Lanka Port 1049002; Nalin's Letter IDName00004585 and Books from the East IDName00004586.",
+   "The reward is paid at Nalin on the last step (17173: 交给纳伦得到奖励)."
+  ]
+ },
+ {
+  "Id": 64601,
+  "Steps": [
+   {
+    "Key": 6460101,
+    "Kind": "Kill",
+    "Targets": [
+     "Aden Bay Falcon Armed Ship*5",
+     "Aden Bay Falcon Raiding Ship*5"
+    ],
+    "Offer": "Pirates sabotage the Persian Gulf. Sink five Aden Bay Falcon Armed Ships and five Aden Bay Falcon Raiding Ships.",
+    "Done": "Ten Falcon ships sunk. The fort and the Gulf can breathe again."
+   }
+  ],
+  "Notes": [
+   "The journal's 'take 1 case of Level 6 Goods with you' (bait cargo) is not modelled [deviation]."
+  ]
+ },
+ {
+  "Id": 64701,
+  "Steps": [
+   {
+    "Key": 6470101,
+    "Kind": "Kill",
+    "Targets": [
+     "Goblin Spearman*1",
+     "Jungle Goblin*1",
+     "Dart Goblin*1",
+     "Poison Dart Goblin*1"
+    ],
+    "Offer": "Go to the Hanging Garden in the Basra suburb and kill at least one of each kind of savage there. Then no one can say the savages do not exist.",
+    "Done": "Every kind of savage, and you still stand. Now no one can call them a fairy tale."
+   }
+  ],
+  "Notes": [
+   "The savages (17173: 丛林野人, 持矛野人, 飞镖野人, 毒镖野人) are the Goblin spawns of the Basra Suburb 1047999."
+  ]
+ },
+ {
+  "Id": 64702,
+  "Steps": [
+   {
+    "Key": 6470201,
+    "Kind": "Kill",
+    "Target": "Zebra",
+    "Count": 1,
+    "Offer": "They say a very special horse lives in the jungles of Africa, its body striped black and white. Find where they live and kill one as proof.",
+    "Done": "A striped horse! I would never have believed it without your proof."
+   }
+  ],
+  "Notes": [
+   "Zebra spawns in the Congo Jungle 1040999."
+  ]
+ },
+ {
+  "Id": 64901,
+  "Steps": [
+   {
+    "Key": 6490101,
+    "Kind": "Kill",
+    "Targets": [
+     "Animated Bronze Buddha*1",
+     "Animated Buddha Guard*1"
+    ],
+    "Offer": "Find Borobudur and defeat the Animated Bronze Buddha and the Animated Buddha Guard that protect it. The temple lies in the Semarang suburb.",
+    "Done": "You defeated Borobudur's guardians. Few have seen that temple and come back."
+   }
+  ],
+  "Notes": [
+   "Borobudur is not a scene: its Animated Buddha monsters stand in the Semarang Suburb 1051999 (as in story 542). 'Animated Buddhism Guard' = Animated Buddha Guard."
+  ]
+ },
+ {
+  "Id": 64902,
+  "Steps": [
+   {
+    "Key": 6490201,
+    "Kind": "Kill",
+    "Target": "South Sea Tiger Armed Ship",
+    "Count": 5,
+    "Offer": "Pirates threaten our port. Sink five South Sea Tiger Armed Ships.",
+    "Done": "Five Tiger ships sunk. The port of Sri Lanka is safe again."
+   }
+  ],
+  "Notes": [
+   "Journal 'Nanyang Tiger Armed Ships' = South Sea Tiger Armed Ship: Nanyang is the South Sea battlefield (prefix South Sea in seacombat.json)."
+  ]
+ },
+ {
+  "Id": 65002,
+  "Steps": [
+   {
+    "Key": 6500201,
+    "Kind": "Kill",
+    "Target": "Animated Golden Buddha",
+    "Count": 1,
+    "Offer": "Find Borobudur in the Semarang suburb and defeat the Animated Golden Buddha that guards it.",
+    "Done": "The golden guardian has fallen. Borobudur keeps no more secrets from us."
+   }
+  ],
+  "Notes": [
+   "Animated Golden Buddha, Semarang Suburb 1051999."
+  ]
+ },
+ {
+  "Id": 65101,
+  "Steps": [
+   {
+    "Key": 6510101,
+    "Kind": "Talk",
+    "Npc": "Taoist Ma",
+    "Scene": 1058001,
+    "Offer": "Fox spirits trouble the people of Beijing. Go to Beijing City and ask Taoist Ma what he knows about them.",
+    "Done": "The Alliance of Semarang sent you about the fox spirits? Then listen carefully."
+   },
+   {
+    "Key": 6510102,
+    "Kind": "Kill",
+    "Npc": "Taoist Ma",
+    "Scene": 1058001,
+    "Targets": [
+     "Fox Spirit*1",
+     "Fox Devil*1",
+     "Black Fox Spirit*1",
+     "Original Fox Devil*1"
+    ],
+    "Offer": "I will tell you the truth only if you kill one of each kind of fox spirit in the Beijing suburb.",
+    "Done": "You have met every kind of fox spirit and lived. Now I can tell you what they really are."
+   },
+   {
+    "Key": 6510103,
+    "Kind": "Talk",
+    "Npc": "master",
+    "Offer": "Take what you have learned about the fox spirits back to your master in Semarang.",
+    "Done": "So that is the truth about the fox spirits of Beijing. Well reported, captain."
+   }
+  ],
+  "Notes": [
+   "Three journal steps (6510101-6510103). 'The Priest' = Taoist Ma (17173: 马道长), pin Beijing City 1058001; the fox spirits are in the Beijing Suburb 1058999.",
+   "The amulet the 17173 table mentions is not modelled [deviation]."
+  ]
+ },
+ {
+  "Id": 65102,
+  "Steps": [
+   {
+    "Key": 6510201,
+    "Kind": "Bring",
+    "Requires": [
+     "IDName00003467*1",
+     "IDName00002789*1",
+     "IDName00003451*1",
+     "IDName00003474*1",
+     "IDName00003468*1",
+     "IDName00003464*1",
+     "IDName00003457*1",
+     "IDName00003497*1",
+     "IDName00003484*1"
+    ],
+    "Offer": "A merchant will trade the bead only for goods: one each of Velvet, Tulip, Marijuana, Tobacco, Hide, Silk, Silk Fabric, Antler Decoration and Snake Gall. The bourses sell them, and you may bring them in parts.",
+    "Done": "All the goods the merchant asked for. The Bead of Benevolence will be ours."
+   }
+  ],
+  "Notes": [
+   "Goods by name: Velvet 3467, Tulip 2789, Marijuana 3451, Tobacco 3474, Animal Hide = Hide 3468, Silk 3464, Silk Fabric 3457, Antler Ornament = Antler Decoration 3497, Snake Gallbladder = Snake Gall 3484.",
+   "The tenth good, Chinese Medical Liquor (IDName00003450), is sold by no bourse in our world (quest 867 is hidden for it): left out [deviation]."
+  ]
+ },
+ {
+  "Id": 65501,
+  "Steps": [
+   {
+    "Key": 6550101,
+    "Kind": "Bring",
+    "Requires": [
+     "IDName00001014*1",
+     "IDName00000984*1",
+     "IDName00000998*1",
+     "IDName00001020*1",
+     "IDName00001002*1",
+     "IDName00000268*1",
+     "IDName00000270*1",
+     "IDName00000272*1",
+     "IDName00000264*1"
+    ],
+    "DropItem": "IDName00001020",
+    "DropScenes": [
+     1509011
+    ],
+    "DropChance": 30,
+    "Offer": "We need the Head of a Minotaur, the Head of Anubis, a Grotto Lizard Tongue, an Armored Sea Serpent scale, a Scorpion Tail, a Bewitching Weed, a Chamomile, a Crinum Lily and a Graceful Jessamine Herb.",
+    "Done": "Every one of them, down to the last herb. With these, perhaps the war can still be stopped."
+   }
+  ],
+  "Notes": [
+   "Articles by name: Minotaur Head 1014, Anubis's Head 984, 'Cave Lizard of Tongue' = Grotto Lizard Tongue 998, 'Armed Sea Serpent scale' = Armored Sea Serpent 1020, Poisonous scorpion tail 1002, Bewitching Weed 268, Chamomile 270, Crinum Lily 272, Graceful Jessamine Herb 264.",
+   "The serpent part 1020 is in no loot table (the Armoured Sea Serpent drops other parts): it drops on Santa Maria Island 1509011 while the step is open (30%) [estimate]."
+  ]
+ },
+ {
+  "Id": 65601,
+  "Steps": [
+   {
+    "Key": 6560101,
+    "Kind": "Kill",
+    "Target": "Mountain Samurai",
+    "Count": 1,
+    "Offer": "Enter the General's Mansion and kill a Mountain Samurai there.",
+    "Done": "A Mountain Samurai, defeated in the Shogun's own house. Bold work, captain."
+   }
+  ],
+  "Notes": [
+   "'General Mansion' = Shogun's Residence 1056020."
+  ]
+ },
+ {
+  "Id": 65602,
+  "Steps": [
+   {
+    "Key": 6560201,
+    "Kind": "Kill",
+    "Target": "King Kong",
+    "Count": 3,
+    "Offer": "Go and kill three King Kongs. They live in the Congo Jungle, far from here.",
+    "Done": "Three King Kongs! Even the Shogun's samurai would think twice about that."
+   }
+  ],
+  "Notes": [
+   "King Kong spawns in the Congo Jungle 1040999."
+  ]
+ }
+]

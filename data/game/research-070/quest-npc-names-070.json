@@ -1,0 +1,40 @@
+{
+  "Note": "Quest prose that speaks of a descriptively named 0.70 NPC in other words than its 0.70 name (NpcNames.Personalize only replaces the exact name). {name} / {called} are filled from data/game/npc-names.csv at generate time (\"Sotiris\" / \"Sotiris the Rescued Sailor\").",
+  "Edits": [
+    {
+      "Quest": 1051,
+      "Npc": 28187,
+      "Field": "Offer",
+      "From": "a young man from drowning",
+      "To": "a young man, {name}, from drowning"
+    },
+    {
+      "Quest": 1051,
+      "Npc": 28187,
+      "Field": "Done",
+      "From": "robbed the young man",
+      "To": "robbed {name}"
+    },
+    {
+      "Quest": 33,
+      "Npc": 29183,
+      "Field": "Offer",
+      "From": "the diligent miner",
+      "To": "{called}"
+    },
+    {
+      "Quest": 34,
+      "Npc": 28086,
+      "Field": "Offer",
+      "From": "the diligent farmer",
+      "To": "{called}"
+    },
+    {
+      "Quest": 35,
+      "Npc": 29184,
+      "Field": "Offer",
+      "From": "the diligent timberjack",
+      "To": "{called}"
+    }
+  ]
+}

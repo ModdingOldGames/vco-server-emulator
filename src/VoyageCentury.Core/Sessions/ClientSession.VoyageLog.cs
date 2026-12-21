@@ -27,6 +27,12 @@ public sealed partial class ClientSession
             _lastTasks = json;
             return;
         }
+        if (words[1] == "stories")
+        {
+            // the "Finished stories" page: read again what the chat line of the last turn-in showed once
+            SendJournal("Stories", JsonSerializer.Serialize(new { Stories = FinishedStories() }));
+            return;
+        }
         if (words.Length < 3 || !int.TryParse(words[2], out int id)) return;
         if (words[1] == "abandon")
         {
@@ -65,6 +71,32 @@ public sealed partial class ClientSession
         string region = JsonSerializer.Serialize(new { Regions, Index = id, Points = points, Entries = entries, Rewards = rewards, Agents = agents });
         if (words[1] != "changes" || _lastRegion != region) SendJournal("Region", region);
         _lastRegion = region;
+    }
+
+    /// <summary>
+    /// The story chains (task.ini 401-546, Category Story) whose last step the character has turned in, newest first: the title,
+    /// the 0.70 journal line of every step in order, and the &lt;story&gt;9000 ending (empty for the 4xx stories, which have none).
+    /// </summary>
+    public object[] FinishedStories()
+    {
+        var done = Character.CompletedQuests.GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.Max(p => p.At));
+        var rows = new List<(long At, object Row)>();
+        foreach (QuestDefinition last in QuestBook.Quests.Where(q => q.Category == "Story" && q.Next == 0 && q.JournalKey.Length > 0 && done.ContainsKey(q.Id)))
+        {
+            var chain = new List<QuestDefinition> { last };
+            for (QuestDefinition at = last; QuestBook.Predecessors[at.Id].FirstOrDefault() is int before and not 0
+                 && QuestBook.Find(before) is { } previous && !chain.Contains(previous); at = previous)
+                chain.Insert(0, previous);
+            string title = Regex.Replace(QuestTitle(chain[0]), @"\s*\(\d+/\d+\)$", "");
+            string ending = last.EndingKey.Length > 0 || last.Ending.Length > 0 ? NpcNames.Personalize(QuestText(last.EndingKey, last.Ending), QuestNpcs(last)) : "";
+            rows.Add((done[last.Id], new
+            {
+                last.Id, Title = title,
+                Steps = chain.Select(q => QuestJournal(q)).Where(line => line.Length > 0).ToArray(),
+                Ending = JournalMarkup.Plain(ending),
+            }));
+        }
+        return rows.OrderByDescending(r => r.At).Select(r => r.Row).ToArray();
     }
 
     private void SendJournal(string kind, string json)

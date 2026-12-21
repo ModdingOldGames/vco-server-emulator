@@ -120,7 +120,10 @@ public sealed partial class Generator
             ApplyNpcPortraitModels070();
             CapGuessedQuestRewards070();
             RebuildStoryChains070();
+            ApplyAresJournal070();
             GateShortenedSourcedQuests070();
+            ApplyQuestLines070();
+            ApplyQuestNpcNames070();
             FitNoviceWeaponsToBlacksmith070();
         }
         KeepNpcsOnOpenGround();

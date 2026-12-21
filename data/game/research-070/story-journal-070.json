@@ -1,5 +1,336 @@
 [
  {
+  "Story": 401,
+  "Giver": {
+   "Npc": "Clark",
+   "Scene": 1003001
+  },
+  "Steps": [
+   {
+    "Key": 4010100,
+    "Kind": "Bring",
+    "Npc": "Clark",
+    "Scene": 1003001,
+    "Item": "IDName00000879",
+    "Count": 1,
+    "Offer": "The Iron Virgin, that evil instrument of torture, is still out there. Dig it up and bring it to me, and I will cleanse the sins that cling to it.",
+    "Done": "The Iron Virgin... I feel the cold of it from here. Leave it with me, and I will pray over it until its sins are washed away."
+   }
+  ],
+  "Notes": [
+   "Missionary Clark = pin 'Clark' (Hamburg City 1003001).",
+   "Iron Virgin IDName00000879 is a level-2 treasure (treasures.json; the 2008 treasure guide puts it in the Lisbon Suburb).",
+   "task.ini has no 4019000 ending."
+  ]
+ },
+ {
+  "Story": 402,
+  "Giver": {
+   "Npc": "Dan Wall",
+   "Scene": 1054001
+  },
+  "Steps": [
+   {
+    "Key": 4020100,
+    "Kind": "Talk",
+    "Npc": "Hiratsuka Taro",
+    "Scene": 1055004,
+    "Offer": "A sailor from Nagasaki cheated me out of my Korean Celadon Porcelain Incense Burner. His name is Hiratsuka Taro; find him in the Nagasaki Tavern and get it back for me.",
+    "Done": "The Korean's incense burner? Maybe I have it, maybe I do not. Everything has its price, captain."
+   },
+   {
+    "Key": 4020200,
+    "Kind": "Bring",
+    "Npc": "Hiratsuka Taro",
+    "Scene": 1055004,
+    "Item": "IDName00000857",
+    "Count": 1,
+    "Offer": "Bring me The Tale of Genji and we can talk about the burner. The book is hidden somewhere in Japan; a treasure hunter like you will find it.",
+    "Done": "The Tale of Genji, a true copy! But the burner... pirates robbed me of it on my way home. I swear on my ship."
+   },
+   {
+    "Key": 4020300,
+    "Kind": "Bring",
+    "Npc": "Dan Wall",
+    "Scene": 1054001,
+    "Item": "IDName00000865",
+    "Count": 1,
+    "Offer": "The pirates took the burner, not me. If you want it, you will have to dig it up yourself. When you find it, take it back to Dan Wall in Seoul.",
+    "Done": "My Celadon incense burner, safe and whole! I never thought I would see it again. Thank you, captain."
+   }
+  ],
+  "Notes": [
+   "Journal 'Piao zhirong' (4020100) and 'Dan wall' (4020250) are the same Korean peddler: pin 'Dan Wall' (Seoul Port 1054001).",
+   "4020150 (Hiratsuka asks for the book) and 4020250 (meeting Dan Wall after Hiratsuka) are the same steps told in the other order; not separate steps.",
+   "The journal stops at 4020300 (the pirates took the burner): the last step returns the burner, a Seoul treasure (treasures.json), to Dan Wall under that key [deviation: the hand-back is implied, not a journal line].",
+   "The Tale of Genji is a level-1 treasure (the 2008 guide: Edo).",
+   "task.ini has no 4029000 ending."
+  ]
+ },
+ {
+  "Story": 403,
+  "Giver": {
+   "Npc": "Orwell",
+   "Scene": 1003999
+  },
+  "Steps": [
+   {
+    "Key": 4030101,
+    "Kind": "Kill",
+    "Target": "Viking Swordsman",
+    "Count": 5,
+    "Npc": "Orwell",
+    "Scene": 1003999,
+    "Offer": "Pirates roam these woods and rob every traveller who passes. Kill five of their swordsmen and come back; a treasure hunter must first be able to fight.",
+    "Done": "Five pirates fewer in the suburb. Good. Now let us see whether you can find things as well as you fight."
+   },
+   {
+    "Key": 4030200,
+    "Kind": "Bring",
+    "Npc": "Pamafes",
+    "Scene": 1024004,
+    "Item": "IDName00000910",
+    "Count": 1,
+    "Offer": "Pamafes in the Athens Tavern is looking for the mysterious Sphinx. Find it and bring it to him; that is the real test.",
+    "Done": "The Sphinx itself! I had heard of it all my life. You have the eye of a true treasure hunter."
+   }
+  ],
+  "Notes": [
+   "Orwell has one pin, Hamburg Suburb 1003999; the 'evil pirates' are the Viking pirates there (Viking Swordsman) [estimate: kind and count; 0.70 paid more for more kills, modelled as a fixed five].",
+   "Pamafes pin Athens Tavern 1024004. Sphinx IDName00000910 is a level-3 treasure (the 2008 guide: Seville suburb).",
+   "task.ini has no 4039000 ending."
+  ]
+ },
+ {
+  "Story": 404,
+  "Giver": {
+   "Npc": "Adatol",
+   "Scene": 1012004
+  },
+  "Steps": [
+   {
+    "Key": 4040050,
+    "Kind": "Kill",
+    "Target": "Corsica Steel Tooth Smuggling Ship",
+    "Count": 3,
+    "Npc": "Adatol",
+    "Scene": 1012004,
+    "Offer": "Before I trust you with a treasure, show me what you can do at sea. Sink three Corsica Steel Tooth Smuggling Ships and come back to me.",
+    "Done": "Three smugglers on the sea bed. You handle a ship well, captain."
+   },
+   {
+    "Key": 4040200,
+    "Kind": "Bring",
+    "Npc": "Adatol",
+    "Scene": 1012004,
+    "Item": "IDName00000899",
+    "Count": 1,
+    "Offer": "Now the treasure: Hannibal's own war diary, the Tome of Hannibal. Find it and bring it here.",
+    "Done": "Hannibal's war diary, in my hands... The general's own words. You have done what scholars only dreamed of."
+   }
+  ],
+  "Notes": [
+   "Journal 'Corsica Golden Eye Smuggling Ship': Corsica's smugglers sail at ranks 1-3 only (seacombat.json traffic bases), Golden Eye is rank 4: the highest Corsica smuggler, Steel Tooth, stands in [deviation].", "Journal 'Adatolin Seville' = Adatol in Seville: pin 'Adatol' (Seville Tavern 1012004).",
+   "'Hannibal War Diary' = 0.70 'Tome of Hannibal' IDName00000899, a level-3 treasure (the 2008 guide: Seville Port, Lisbon suburb, Barcelona city).",
+   "task.ini has no 4049000 ending."
+  ]
+ },
+ {
+  "Story": 405,
+  "Giver": {
+   "Npc": "Philhouse",
+   "Scene": 1001001
+  },
+  "Steps": [
+   {
+    "Key": 4050050,
+    "Kind": "Bring",
+    "Npc": "Philhouse",
+    "Scene": 1001001,
+    "Requires": [
+     "IDName00003472*1",
+     "IDName00003431*1",
+     "IDName00003444*1",
+     "IDName00003433*1",
+     "IDName00003416*1"
+    ],
+    "Offer": "A treasure hunter must know trade too. Consign me one case each of Almond, Fruit Jam, Champagne, Salt and Vegetables.",
+    "Done": "All the goods, one case each. You know your way round a market as well as a map."
+   },
+   {
+    "Key": 4050200,
+    "Kind": "Bring",
+    "Npc": "Philhouse",
+    "Scene": 1001001,
+    "Item": "IDName00000912",
+    "Count": 1,
+    "Offer": "Now the real hunt: find the Skull of Mammoth and bring it back to me.",
+    "Done": "The Skull of Mammoth! A beast from the ice age, here in Oslo. Well found, captain."
+   }
+  ],
+  "Notes": [
+   "Journal 'Philhouse in Oslohopes' = Philhouse in Oslo: pin Oslo City 1001001.",
+   "'almond, jam, champagne, salt, vegetable and aquavit' = Almond 3472, Fruit Jam 3431, Champagne 3444, Salt 3433, Vegetables 3416, Akvavit Tw0124 is sold by no bourse in our world: left out [deviation].",
+   "Skull of Mammoth IDName00000912, a level-3 treasure (the 2008 guide: Barcelona suburb, Oslo).",
+   "task.ini has no 4059000 ending."
+  ]
+ },
+ {
+  "Story": 406,
+  "Giver": {
+   "Npc": "Cathelin",
+   "Scene": 1041004
+  },
+  "Steps": [
+   {
+    "Key": 4060050,
+    "Kind": "Kill",
+    "Target": "Gorilla",
+    "Count": 3,
+    "Npc": "Cathelin",
+    "Scene": 1041004,
+    "Offer": "Treasure lies in wild places. Prove your courage first: kill three gorillas in the Congo Jungle and come back to me.",
+    "Done": "Three gorillas! You came back in one piece, which is more than most can say."
+   },
+   {
+    "Key": 4060200,
+    "Kind": "Bring",
+    "Npc": "Cathelin",
+    "Scene": 1041004,
+    "Item": "IDName00000888",
+    "Count": 1,
+    "Offer": "Now find the Waist-Drum for Chesa and bring it here.",
+    "Done": "The Waist-Drum for Chesa. Listen to that sound... Africa itself is in this drum."
+   }
+  ],
+  "Notes": [
+   "Cathelin pin Cape Town Tavern 1041004. Gorilla spawns in the Congo Jungle 1040999.",
+   "Waist-Drum for Chesa IDName00000888, a level-2 treasure (the 2008 guide: Alexandria, Dakar, Luanda, Capetown).",
+   "task.ini has no 4069000 ending."
+  ]
+ },
+ {
+  "Story": 407,
+  "Giver": {
+   "Npc": "Butcher Li",
+   "Scene": 1058004
+  },
+  "Steps": [
+   {
+    "Key": 4070050,
+    "Kind": "Kill",
+    "Target": "Mausoleum Guard Captain",
+    "Count": 1,
+    "Npc": "Butcher Li",
+    "Scene": 1058004,
+    "Offer": "Let me test your eyes and your nerve. Go into the Beijing Imperial Mausoleum and kill the chief of the grave guards, then come back.",
+    "Done": "You faced the chief of the grave guards and lived. Your eyes are sharp and your nerve is steady."
+   },
+   {
+    "Key": 4070200,
+    "Kind": "Bring",
+    "Npc": "Butcher Li",
+    "Scene": 1058004,
+    "Item": "IDName00002032",
+    "Count": 1,
+    "Offer": "Now find the Terracotta Warriors and bring me proof of them: their discovery logbook.",
+    "Done": "The Terracotta Warriors, written down in your own logbook. An army of clay... What a find, captain."
+   }
+  ],
+  "Notes": [
+   "Journal 'Butcher Lee' = pin 'Butcher Li' (Beijing Tavern 1058004).",
+   "'chief guard of Grave Guard' = Mausoleum Guard Captain (Beijing Imperial Mausoleum 1058020).",
+   "'Terracotta Warriors' is a 0.70 discovery (relic 5000021), not an article: the step brings its discovery logbook IDName00002032 [deviation].",
+   "task.ini has no 4079000 ending."
+  ]
+ },
+ {
+  "Story": 408,
+  "Giver": {
+   "Npc": "Helen",
+   "Scene": 1024004
+  },
+  "Steps": [
+   {
+    "Key": 4080100,
+    "Kind": "Kill",
+    "Target": "Minotaur",
+    "Count": 1,
+    "Npc": "Helen",
+    "Scene": 1024004,
+    "Offer": "You ask about the mysterious axe? Go to the Crete Maze and kill the Minotaur, and I will tell you where the axe came from.",
+    "Done": "The Minotaur is dead? Then you have earned the tale. The axe was the Minotaur's own, forged in the maze of Crete."
+   }
+  ],
+  "Notes": [
+   "Helen pin Athens Tavern 1024004. Minotaur spawns on the third floor of the Crete Maze 1505007.",
+   "The Done line's tale of the axe is written for the step [written]; the journal only says she would tell its origin.",
+   "task.ini has no 4089000 ending."
+  ]
+ },
+ {
+  "Story": 409,
+  "Steps": [],
+  "Notes": [
+   "Not built: the journal asks for the Ganjiang Sword and the Moxie Sword. The namelist has no plain 'Ganjiang Sword' article (only 'Refine Sword of Ganjiang' IDName00013227), and the Moxie Sword IDName00000385 is no treasure, drop, shop good or recipe in our world. Needs the 0.70 treasure list for these swords."
+  ]
+ },
+ {
+  "Story": 411,
+  "Steps": [],
+  "Notes": [
+   "Not built: 'Ancient Cross' (IDName00004396) is a namelist entry only, with no item, treasure or source in our data."
+  ]
+ },
+ {
+  "Story": 412,
+  "Steps": [],
+  "Notes": [
+   "Not built: 'Golden Rod of Monkey King' (IDName00000472) has no item, treasure or source in our data (also asks for 50 gorillas). Its side step 4120102 (Dole's 20 level-6 Lumber and 20 level-5 Copper) is doable but belongs to this story."
+  ]
+ },
+ {
+  "Story": 413,
+  "Giver": {
+   "Npc": "Ambo",
+   "Scene": 1026001
+  },
+  "Steps": [
+   {
+    "Key": 4130101,
+    "Kind": "Kill",
+    "Target": "South Sea Tiger Armed Ship",
+    "Count": 10,
+    "Npc": "Ambo",
+    "Scene": 1026001,
+    "Requires": [
+     "IDName00004400*1"
+    ],
+    "Offer": "Two things for me, captain: find the Lamp of Aladdin, and sink ten South Sea Tiger Armed Ships. Come back with the lamp when both are done.",
+    "Done": "Ten Tiger ships sunk, and the Lamp of Aladdin in your hand! The tales were true after all."
+   }
+  ],
+  "Notes": [
+   "Journal 'Amboin Istanbul' = Ambo in Istanbul: pin Istanbul City 1026001.",
+   "Lamp of Aladdin IDName00004400 is a level-2 treasure (treasures.json).", "Journal 'Nanyang Tiger Armed Ships' = South Sea Tiger Armed Ship (the South Sea battlefield).",
+   "task.ini has no 4139000 ending."
+  ]
+ },
+ {
+  "Story": 414,
+  "Steps": [],
+  "Notes": [
+   "Not built: Heaven's Halberd (IDName00000482) is no treasure, drop, shop good or recipe in our world (the Dragon God Block Moon Falchion can be crafted)."
+  ]
+ },
+ {
+  "Story": 415,
+  "Steps": [],
+  "Notes": [
+   "Not built: Crown of Thorns (IDName00004401) is no treasure, drop, shop good or recipe in our world."
+  ]
+ },
+ {
   "Story": 503,
   "Giver": {
    "Npc": "Suhrabu",

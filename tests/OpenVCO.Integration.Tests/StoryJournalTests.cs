@@ -33,12 +33,13 @@ public sealed class StoryJournalTests
 
     private static readonly MethodInfo ReceiveIntoBag = typeof(ClientSession).GetMethod("ReceiveIntoBag", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
-    private static List<(int Story, List<int> Keys)> Table()
+    private static List<(int Story, List<int> Keys, bool Ending)> Table()
     {
         string path = Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "research-070", "story-journal-070.json");
         using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
         return doc.RootElement.EnumerateArray()
-            .Select(t => (t.GetProperty("Story").GetInt32(), t.GetProperty("Steps").EnumerateArray().Select(s => s.GetProperty("Key").GetInt32()).ToList()))
+            .Select(t => (t.GetProperty("Story").GetInt32(), t.GetProperty("Steps").EnumerateArray().Select(s => s.GetProperty("Key").GetInt32()).ToList(),
+                t.TryGetProperty("Ending", out JsonElement e) && e.ValueKind == JsonValueKind.Number))
             .ToList();
     }
 
@@ -59,13 +60,14 @@ public sealed class StoryJournalTests
     public void Every_journal_step_of_a_story_is_a_step_with_its_journal_line()
     {
         var problems = new List<string>();
-        foreach ((int story, List<int> keys) in Table().Where(t => t.Keys.Count > 0))
+        foreach ((int story, List<int> keys, bool ending) in Table().Where(t => t.Keys.Count > 0))
         {
             List<QuestDefinition> chain = Chain(story);
             List<int> got = chain.Select(q => int.TryParse(q.JournalKey.Replace("task:", ""), out int k) ? k : 0).ToList();
             if (!got.SequenceEqual(keys)) problems.Add($"{story}: chain {string.Join(",", got)} vs journal {string.Join(",", keys)}");
             foreach (QuestDefinition q in chain.Where(q => q.Journal.Length == 0)) problems.Add($"{q.Id}: no journal text");
-            if (chain.Count > 0 && chain[^1].EndingKey.Length == 0) problems.Add($"{story}: last step without the ending");
+            // 401-415 have no <story>9000 line in task.ini
+            if (ending && chain.Count > 0 && chain[^1].EndingKey.Length == 0) problems.Add($"{story}: last step without the ending");
         }
         Assert.True(problems.Count == 0, string.Join("; ", problems));
     }
@@ -101,6 +103,44 @@ public sealed class StoryJournalTests
         Assert.True(problems.Count == 0, $"{problems.Count}: " + string.Join("; ", problems.Take(40)));
     }
 
+    /// <summary>
+    /// The 27 Ares expeditions (data/game/research-070/ares-journal-070.json) take their objective from their own 0.70 journal step:
+    /// no "Go to the Oslo Instance 0 and find out what is happening there", every step shows its journal line.
+    /// </summary>
+    [Client070InstallFact]
+    public void Ares_expeditions_follow_their_journal_step()
+    {
+        Assert.DoesNotContain(Book.Quests, q => q.Offer.Contains("find out what is happening there", StringComparison.Ordinal));
+        var steps = Book.Quests.Where(q => q.Category == "Ares" && q.Source.Contains("ares-journal-070.json", StringComparison.Ordinal)).ToList();
+        Assert.True(steps.Count >= 31, $"only {steps.Count} expedition steps");
+        Assert.All(steps, q =>
+        {
+            Assert.NotEqual(QuestKind.Visit, q.Kind);
+            Assert.False(string.IsNullOrEmpty(q.Journal), $"{q.Id}: no journal line");
+            Assert.Contains("dialogue [written: from journal]", q.Source);
+        });
+        // the split expeditions pay on their last step, and what waited for them waits for that step
+        Assert.Equal(0, Book.Find(64502)!.Experience + Book.Find(64502)!.Reputation);
+        Assert.True(Book.Find(6450203)!.Reputation > 0);
+        Assert.Contains(6510103, Book.Find(65102)!.Prerequisites);
+    }
+
+    /// <summary>
+    /// Turn-in lines (data/game/research-070/quest-lines-070.json): a quest with its own 0.70 story text no longer ends on
+    /// "Well done, captain."; the generic lines left are repeatable kill/collect tasks, bare objectives and quests with no text.
+    /// </summary>
+    [Client070InstallFact]
+    public void Quests_with_their_own_text_end_on_a_line_of_their_own()
+    {
+        string[] generic = ["Well done, captain.", "The Adventurer Alliance has verified your work.", "Good, honest work.", "Fine goods. The guild thanks you."];
+        var left = Book.Quests.Where(q => generic.Contains(q.Done)).ToList();
+        _output.WriteLine($"{left.Count} generic turn-in lines left");
+        Assert.True(left.Count <= 370, $"{left.Count} generic turn-in lines");
+        Assert.True(Book.Quests.Count(q => q.Source.Contains("dialogue [written: from journal/description]", StringComparison.Ordinal)) >= 850);
+        // the quest board's template offer ('I am in need of 20 Pure Iron for "Ming task III: help ally"') is gone where a line was written
+        Assert.DoesNotContain(Book.Quests, q => Regex.IsMatch(q.Offer, @"I am in need of .+ for "".+""") && q.Source.Contains("quest-lines-070", StringComparison.Ordinal));
+    }
+
     [Client070InstallFact]
     public async Task Jarolim_and_the_pyramid_play_to_their_ending()
     {
@@ -117,6 +157,12 @@ public sealed class StoryJournalTests
                 Play(s, 528, 8);
                 // the talisman Gonzalezi sold for 10,000 silver is the player's
                 Assert.True(s.Owned("IDName00004581") >= 1);
+                // the Voyage Log's "Finished stories" page lists 528 (Play cleared 516) with every journal line and the ending
+                object[] finished = s.FinishedStories();
+                Assert.Single(finished);
+                string page = JsonSerializer.Serialize(finished[0]);
+                foreach (QuestDefinition q in Chain(528)) Assert.Contains(JsonSerializer.Serialize(s.QuestJournal(q)).Trim('"'), page);
+                Assert.Contains(JsonSerializer.Serialize(JournalMarkup.Plain(NpcNames.Personalize(s.QuestText(Chain(528)[^1].EndingKey, Chain(528)[^1].Ending), s.QuestNpcs(Chain(528)[^1])))).Trim('"'), page);
             }
         }
         finally { client.Dispose(); }

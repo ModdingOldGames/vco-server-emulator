@@ -546,7 +546,9 @@ public sealed partial class Generator
             newTasks.TryGetValue(id, out NewTaskEntry? nt);
             string raw = nt?.N is { Length: > 0 } n ? n : summary.Length > 12 ? summary : context;
             string plain = Plain(raw);
-            string story = nt?.T is { Length: > 0 } t ? Plain(t) : context.Length > 0 ? context : summary;
+            // the 0.70 developer stubs (Athens [-12], [-44]) have Context "Task <id>": the summary is the only real text
+            bool stub = Regex.IsMatch(context, @"^Task \d+\.?$");
+            string story = nt?.T is { Length: > 0 } t ? Plain(t) : context.Length > 0 && !stub ? context : summary;
             string group = nt != null ? "nt" + nt.Category : "j" + category;
             bool chain = (nt != null && ChainNewTaskCategories.Contains(nt.Category)) || ChainCategories.Contains(category);
             List<GoLink> links = GoLinks(raw);

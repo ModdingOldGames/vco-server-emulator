@@ -62,56 +62,56 @@ between your own characters.
 <!-- gen:banking-bankers -->
 | Town | Bank | Warehouse |
 |---|---|---|
-| [[scene:1039002\|Accra Port]] | [[npc:20294\|Bank Clerk]] | [[npc:20298\|Warehouse Manager]] |
-| [[scene:1044002\|Aden Port]] |  | [[npc:20358\|Warehouse Manager]] |
-| [[scene:1032001\|Alexander City]] | [[npc:20195\|Bank Clerk]] |  |
-| [[scene:1034001\|Algiers City]] | [[npc:20228\|Bank Clerk]] | [[npc:20223\|Warehouse Manager]] |
-| [[scene:1008001\|Amsterdam City]] | [[npc:20067\|Bank Clerk]] | [[npc:20066\|Warehouse Manager]] |
-| [[scene:1024001\|Athens City]] | [[npc:101\|Bank Clerk]] | [[npc:102\|Warehouse Manager]] |
-| [[scene:1016001\|Barcelona City]] | [[npc:20118\|Bank Clerk]] | [[npc:20119\|Warehouse Manager]] |
-| [[scene:1047002\|Basra Port]] | [[npc:20392\|Bank Clerk]] | [[npc:20396\|Warehouse Manager]] |
-| [[scene:1058001\|Beijing City]] | [[npc:20529\|Bank Clerk]] | [[npc:20532\|Warehouse Manager]] |
-| [[scene:1030001\|Beirut City]] | [[npc:20179\|Bank Clerk]] | [[npc:20181\|Warehouse Manager]] |
-| [[scene:1048002\|Bombay Port]] | [[npc:20404\|Bank Clerk]] | [[npc:20408\|Warehouse Manager]] |
-| [[scene:1010001\|Bordeaux City]] | [[npc:20078\|Bank Clerk]] | [[npc:20075\|Warehouse Manager]] |
-| [[scene:1041002\|Cape Town Dock]] | [[npc:20319\|Bank Clerk]] | [[npc:20322\|Warehouse Manager]] |
-| [[scene:1603002\|Cruz]] | [[npc:20571\|Bank Clerk]] | [[npc:20573\|Warehouse Manager]] |
-| [[scene:1038002\|Dakar Dock]] | [[npc:20282\|Bank Clerk]] | [[npc:20286\|Warehouse Manager]] |
-| [[scene:1056002\|Edo Dock]] | [[npc:20503\|Bank Clerk]] | [[npc:20507\|Warehouse Manager]] |
-| [[scene:1018001\|Genoa City]] | [[npc:20134\|Bank Clerk]] | [[npc:20135\|Warehouse Manager]] |
-| [[scene:1003001\|Hamburg City]] | [[npc:20023\|Bank Clerk]] | [[npc:20017\|Warehouse Manager]] |
-| [[scene:1026001\|Istanbul City]] | [[npc:20165\|Bank Clerk]] | [[npc:20161\|Warehouse Manager]] |
-| [[scene:1059001\|Jejudo Village]] | [[npc:20538\|Bank Clerk]] | [[npc:20539\|Warehouse Manager]] |
-| [[scene:1037001\|Las Palmas City]] | [[npc:20271\|Bank Clerk]] | [[npc:20268\|Warehouse Manager]] |
-| [[scene:1011001\|Lisbon City]] | [[npc:20085\|Bank Clerk]] | [[npc:20086\|Warehouse Manager]] |
-| [[scene:1007001\|London City]] | [[npc:20046\|Bank Clerk]] | [[npc:20045\|Warehouse Manager]] |
-| [[scene:1040002\|Luanda Port]] | [[npc:20307\|Bank Clerk]] | [[npc:20311\|Warehouse Manager]] |
-| [[scene:1036001\|Madeira City]] | [[npc:20254\|Bank Clerk]] | [[npc:20259\|Warehouse Manager]] |
-| [[scene:1603004\|Magellan Supply Station]] | [[npc:20584\|Bank Clerk]] | [[npc:20586\|Warehouse Manager]] |
-| [[scene:1050002\|Malacca Port]] | [[npc:20428\|Bank Clerk]] | [[npc:20432\|Warehouse Manager]] |
-| [[scene:1043002\|Mogadishu Port]] | [[npc:20343\|Bank Clerk]] | [[npc:20347\|Warehouse Manager]] |
-| [[scene:1042002\|Mozambique Port]] | [[npc:20331\|Bank Clerk]] | [[npc:20335\|Warehouse Manager]] |
-| [[scene:1046002\|Muscat Port]] | [[npc:20380\|Bank Clerk]] | [[npc:20384\|Warehouse Manager]] |
-| [[scene:1055002\|Nagasaki Dock]] | [[npc:20489\|Bank Clerk]] | [[npc:20493\|Warehouse Manager]] |
-| [[scene:1001001\|Oslo City]] | [[npc:20006\|Bank Clerk]] | [[npc:20002\|Warehouse Manager]] |
-| [[scene:1053002\|Quanzhou Port]] | [[npc:20464\|Bank Clerk]] |  |
-| [[scene:1004001\|Reykjavik City]] | [[npc:20031\|Bank Clerk]] | [[npc:20030\|Warehouse Manager]] |
-| [[scene:1603003\|Salinas]] | [[npc:20578\|Bank Clerk]] | [[npc:20580\|Warehouse Manager]] |
-| [[scene:1603012\|San Diego]] | [[npc:20598\|Bank Clerk]] | [[npc:20600\|Warehouse Manager]] |
-| [[scene:1603011\|San Francisco]] | [[npc:20590\|Bank Clerk]] | [[npc:20592\|Warehouse Manager]] |
-| [[scene:1051002\|Semarang Port]] | [[npc:20440\|Bank Clerk]] | [[npc:20444\|Warehouse Manager]] |
-| [[scene:1054001\|Seoul Port]] | [[npc:20478\|Bank Clerk]] | [[npc:20485\|Warehouse Manager]] |
-| [[scene:1012001\|Seville City]] | [[npc:20104\|Bank Clerk]] | [[npc:20106\|Warehouse Manager]] |
-| [[scene:1603001\|Seward]] | [[npc:20565\|Bank Clerk]] | [[npc:20567\|Warehouse Manager]] |
-| [[scene:1049002\|Sri Lanka Port]] | [[npc:20416\|Bank Clerk]] | [[npc:20420\|Warehouse Manager]] |
-| [[scene:1035001\|Stockholm City]] | [[npc:20246\|Bank Clerk]] | [[npc:20245\|Warehouse Manager]] |
-| [[scene:1045002\|Suez Port]] | [[npc:20369\|Bank Clerk]] | [[npc:20373\|Warehouse Manager]] |
-| [[scene:1521001\|Tortue City]] | [[npc:20561\|Bank Clerk]] |  |
-| [[scene:1052002\|Tourane Port]] | [[npc:20452\|Bank Clerk]] | [[npc:20456\|Warehouse Manager]] |
-| [[scene:1033001\|Tripoli City]] | [[npc:20213\|Bank Clerk]] | [[npc:20210\|Warehouse Manager]] |
-| [[scene:1060001\|Ulleung Village]] | [[npc:20542\|Bank Clerk]] | [[npc:20543\|Warehouse Manager]] |
-| [[scene:1022001\|Venice City]] | [[npc:20151\|Bank Clerk]] | [[npc:20150\|Warehouse Manager]] |
-| [[scene:1057002\|Zhigu Port]] | [[npc:20517\|Bank Clerk]] | [[npc:20521\|Warehouse Manager]] |
+| [[scene:1039002\|Accra Port]] | [[npc:20294\|Kojo, Bank Clerk]] | [[npc:20298\|Darku, Warehouse Keeper]] |
+| [[scene:1044002\|Aden Port]] |  | [[npc:20358\|Ziyad, Warehouse Keeper]] |
+| [[scene:1032001\|Alexander City]] | [[npc:20195\|Mansur, Bank Clerk]] |  |
+| [[scene:1034001\|Algiers City]] | [[npc:20228\|Rashid, Bank Clerk]] | [[npc:20223\|Bashir, Warehouse Keeper]] |
+| [[scene:1008001\|Amsterdam City]] | [[npc:20067\|Reynier, Bank Clerk]] | [[npc:20066\|Joost, Warehouse Keeper]] |
+| [[scene:1024001\|Athens City]] | [[npc:101\|Zisis, Bank Clerk]] | [[npc:102\|Stefanos, Warehouse Keeper]] |
+| [[scene:1016001\|Barcelona City]] | [[npc:20118\|Francesc, Bank Clerk]] | [[npc:20119\|Sebastia, Warehouse Keeper]] |
+| [[scene:1047002\|Basra Port]] | [[npc:20392\|Mustafa, Bank Clerk]] | [[npc:20396\|Mansur, Warehouse Keeper]] |
+| [[scene:1058001\|Beijing City]] | [[npc:20529\|Hu Dakun, Bank Clerk]] | [[npc:20532\|Zhang Yongfu, Warehouse Keeper]] |
+| [[scene:1030001\|Beirut City]] | [[npc:20179\|Sadiq, Bank Clerk]] | [[npc:20181\|Darwish, Warehouse Keeper]] |
+| [[scene:1048002\|Bombay Port]] | [[npc:20404\|Nathu, Bank Clerk]] | [[npc:20408\|Kalyan, Warehouse Keeper]] |
+| [[scene:1010001\|Bordeaux City]] | [[npc:20078\|Andre, Bank Clerk]] | [[npc:20075\|Nicolas, Warehouse Keeper]] |
+| [[scene:1041002\|Cape Town Dock]] | [[npc:20319\|Pieter, Bank Clerk]] | [[npc:20322\|Aert, Warehouse Keeper]] |
+| [[scene:1603002\|Cruz]] | [[npc:20571\|Tomas, Bank Clerk]] | [[npc:20573\|Francisco, Warehouse Keeper]] |
+| [[scene:1038002\|Dakar Dock]] | [[npc:20282\|Modou, Bank Clerk]] | [[npc:20286\|Demba, Warehouse Keeper]] |
+| [[scene:1056002\|Edo Dock]] | [[npc:20503\|Chuemon, Bank Clerk]] | [[npc:20507\|Ichibei, Warehouse Keeper]] |
+| [[scene:1018001\|Genoa City]] | [[npc:20134\|Girolamo, Bank Clerk]] | [[npc:20135\|Pasquale, Warehouse Keeper]] |
+| [[scene:1003001\|Hamburg City]] | [[npc:20023\|Rudolf, Bank Clerk]] | [[npc:20017\|Peter, Warehouse Keeper]] |
+| [[scene:1026001\|Istanbul City]] | [[npc:20165\|Ramazan, Bank Clerk]] | [[npc:20161\|Resul, Warehouse Keeper]] |
+| [[scene:1059001\|Jejudo Village]] | [[npc:20538\|Bak Seongho, Bank Clerk]] | [[npc:20539\|Bak Ilseong, Warehouse Keeper]] |
+| [[scene:1037001\|Las Palmas City]] | [[npc:20271\|Pablo, Bank Clerk]] | [[npc:20268\|Ignacio, Warehouse Keeper]] |
+| [[scene:1011001\|Lisbon City]] | [[npc:20085\|Goncalo, Bank Clerk]] | [[npc:20086\|Belchior, Warehouse Keeper]] |
+| [[scene:1007001\|London City]] | [[npc:20046\|Clement, Bank Clerk]] | [[npc:20045\|Andrew, Warehouse Keeper]] |
+| [[scene:1040002\|Luanda Port]] | [[npc:20307\|Bento, Bank Clerk]] | [[npc:20311\|Ambrosio, Warehouse Keeper]] |
+| [[scene:1036001\|Madeira City]] | [[npc:20254\|Fernao, Bank Clerk]] | [[npc:20259\|Leonel, Warehouse Keeper]] |
+| [[scene:1603004\|Magellan Supply Station]] | [[npc:20584\|Miguel, Bank Clerk]] | [[npc:20586\|Vicente, Warehouse Keeper]] |
+| [[scene:1050002\|Malacca Port]] | [[npc:20428\|Dollah, Bank Clerk]] | [[npc:20432\|Kulup, Warehouse Keeper]] |
+| [[scene:1043002\|Mogadishu Port]] | [[npc:20343\|Sahal, Bank Clerk]] | [[npc:20347\|Osman, Warehouse Keeper]] |
+| [[scene:1042002\|Mozambique Port]] | [[npc:20331\|Ramadhani, Bank Clerk]] | [[npc:20335\|Athumani, Warehouse Keeper]] |
+| [[scene:1046002\|Muscat Port]] | [[npc:20380\|Ayyub, Bank Clerk]] | [[npc:20384\|Jafar, Warehouse Keeper]] |
+| [[scene:1055002\|Nagasaki Dock]] | [[npc:20489\|Goro, Bank Clerk]] | [[npc:20493\|Chuemon, Warehouse Keeper]] |
+| [[scene:1001001\|Oslo City]] | [[npc:20006\|Sigurd, Bank Clerk]] | [[npc:20002\|Tollef, Warehouse Keeper]] |
+| [[scene:1053002\|Quanzhou Port]] | [[npc:20464\|Shen Jiayou, Bank Clerk]] |  |
+| [[scene:1004001\|Reykjavik City]] | [[npc:20031\|Gunnar, Bank Clerk]] | [[npc:20030\|Bjarni, Warehouse Keeper]] |
+| [[scene:1603003\|Salinas]] | [[npc:20578\|Nicolas, Bank Clerk]] | [[npc:20580\|Luis, Warehouse Keeper]] |
+| [[scene:1603012\|San Diego]] | [[npc:20598\|Benito, Bank Clerk]] | [[npc:20600\|Rafael, Warehouse Keeper]] |
+| [[scene:1603011\|San Francisco]] | [[npc:20590\|Marcos, Bank Clerk]] | [[npc:20592\|Domingo, Warehouse Keeper]] |
+| [[scene:1051002\|Semarang Port]] | [[npc:20440\|Naya, Bank Clerk]] | [[npc:20444\|Setrawijaya, Warehouse Keeper]] |
+| [[scene:1054001\|Seoul Port]] | [[npc:20478\|Yu Sangbong, Bank Clerk]] | [[npc:20485\|Jo Yongho, Warehouse Keeper]] |
+| [[scene:1012001\|Seville City]] | [[npc:20104\|Lorenzo, Bank Clerk]] | [[npc:20106\|Baltasar, Warehouse Keeper]] |
+| [[scene:1603001\|Seward]] | [[npc:20565\|Tecpatl, Bank Clerk]] | [[npc:20567\|Tototl, Warehouse Keeper]] |
+| [[scene:1049002\|Sri Lanka Port]] | [[npc:20416\|Kiri Appu, Bank Clerk]] | [[npc:20420\|Tikiri Banda, Warehouse Keeper]] |
+| [[scene:1035001\|Stockholm City]] | [[npc:20246\|Olle, Bank Clerk]] | [[npc:20245\|Goran, Warehouse Keeper]] |
+| [[scene:1045002\|Suez Port]] | [[npc:20369\|Said, Bank Clerk]] | [[npc:20373\|Masud, Warehouse Keeper]] |
+| [[scene:1521001\|Tortue City]] | [[npc:20561\|Pons, Bank Clerk]] |  |
+| [[scene:1052002\|Tourane Port]] | [[npc:20452\|Le Quang Vinh, Bank Clerk]] | [[npc:20456\|Tran Van Phuc, Warehouse Keeper]] |
+| [[scene:1033001\|Tripoli City]] | [[npc:20213\|Shakir, Bank Clerk]] | [[npc:20210\|Nasir, Warehouse Keeper]] |
+| [[scene:1060001\|Ulleung Village]] | [[npc:20542\|Bak Seongho, Bank Clerk]] | [[npc:20543\|Song Bokman, Warehouse Keeper]] |
+| [[scene:1022001\|Venice City]] | [[npc:20151\|Zorzi, Bank Clerk]] | [[npc:20150\|Ippolito, Warehouse Keeper]] |
+| [[scene:1057002\|Zhigu Port]] | [[npc:20517\|Deng Guoxiang, Bank Clerk]] | [[npc:20521\|Chen Yongtai, Warehouse Keeper]] |
 <!-- /gen -->
 
 ## Mail

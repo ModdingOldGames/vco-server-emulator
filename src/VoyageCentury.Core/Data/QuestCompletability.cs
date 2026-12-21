@@ -74,6 +74,12 @@ public sealed class QuestCompletability
         bool fields = gameplay.Nodes.Any(n => n.Skill == Crops070.Skill && Reachable(data, n.Scene));
         foreach (MonsterDefinition monster in landMonsters)
             foreach (LootDrop drop in gameplay.LootFor(monster).Where(d => d.ChancePercent > 0)) Have(drop.Item, $"loot {monster.Name}");
+        // treasure hunting: a map's dig spot gives one of the treasures of its level (ClientSession treasure digging), and a
+        // discovery gives its logbook (the 0.70 stories 401-415 ask for treasures and a discovery's logbook)
+        TreasureBook treasures = TreasureBook.For(settings);
+        if (treasures.Present)
+            foreach (TreasureDefinition t in treasures.Treasures.Where(t => t.Spots.Any(treasures.Spots.ContainsKey))) Have(t.Key, "treasure dig");
+        foreach (DiscoveryDefinition d in DiscoveryBook.For(settings).ById.Values.Where(d => d.Item.Length > 0)) Have(d.Item, $"discovery {d.Name}");
 
         var quests = book.Quests.ToList();
         var byId = quests.ToDictionary(q => q.Id);

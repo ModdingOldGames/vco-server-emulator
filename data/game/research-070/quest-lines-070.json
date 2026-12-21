@@ -1,0 +1,2653 @@
+{
+ "Note": "Turn-in (and, for template offers, offer) lines written per quest from the quest's own 0.70 text (Tasks.ini Context/Summary or the task.ini journal line), replacing the generic 'Well done, captain.' family. Applied by Generator.QuestLines070.cs only while the quest's Done is still generic. dialogue [written: from journal/description]. docs/research/quest-journal-audit.md 'Generic lines'.",
+ "Lines": {
+  "14": {
+   "done": "Twenty Pure Iron, and good metal too. This will serve our ally well.",
+   "offer": "I need 20 Pure Iron to help an ally. If you know the craft you can make it yourself; press Ctrl+A for the making window. Bring it to me."
+  },
+  "16": {
+   "done": "Three gammy pirates down and the sea fight experience earned. Well hunted, captain."
+  },
+  "17": {
+   "done": "The Stone of Wind, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Wind. Bring me 1 Wild Stone, bought, made or taken from the creatures that carry them."
+  },
+  "18": {
+   "done": "The Stone of Silver, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Silver. Bring me 1 Silver Stone, bought, made or taken from the creatures that carry them."
+  },
+  "19": {
+   "done": "The Stone of Fire, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Fire. Bring me 1 Fire Stone, bought, made or taken from the creatures that carry them."
+  },
+  "20": {
+   "done": "The Stone of Power, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Power. Bring me 1 Power Stone, bought, made or taken from the creatures that carry them."
+  },
+  "21": {
+   "done": "The Stone of Bronze, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Bronze. Bring me 1 Bronze Stone, bought, made or taken from the creatures that carry them."
+  },
+  "22": {
+   "done": "The Stone of Nature, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Nature. Bring me 1 Nature Stone, bought, made or taken from the creatures that carry them."
+  },
+  "23": {
+   "done": "The Stone of Forest, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Forest. Bring me 1 Forest Stone, bought, made or taken from the creatures that carry them."
+  },
+  "24": {
+   "done": "The Stone of Sea, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Sea. Bring me 1 Sea Stone, bought, made or taken from the creatures that carry them."
+  },
+  "25": {
+   "done": "The Stone of Steel, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Steel. Bring me 1 Steel Stone, bought, made or taken from the creatures that carry them."
+  },
+  "26": {
+   "done": "The Stone of Silk, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Silk. Bring me 1 Silk Stone, bought, made or taken from the creatures that carry them."
+  },
+  "27": {
+   "done": "The Stone of Black, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Black. Bring me 1 Black Stone, bought, made or taken from the creatures that carry them."
+  },
+  "28": {
+   "done": "The Stone of Sunlight, just what was wanted. Our friendship grows stronger for it.",
+   "offer": "I am looking for the Stone of Sunlight. Bring me 1 Sunlight Stone, bought, made or taken from the creatures that carry them."
+  },
+  "29": {
+   "done": "You came together as a team, and so you have earned the Symbol of Friendship. Fortune favours those who work side by side."
+  },
+  "32": {
+   "done": "Teeth, stings, legs and skulls from every beast, all gathered. That is courage proven, captain."
+  },
+  "34": {
+   "done": "Coffee, reishi and castor-oil plant seeds, all collected. The research on seeds will go well with these."
+  },
+  "38": {
+   "done": "Every deft weapon, from short sword to giant sword, is here. A fine collection of craftsmanship."
+  },
+  "40": {
+   "done": "Cure liquids, antidotes and recovery medicines, all prepared in full count. A complete medicine chest."
+  },
+  "41": {
+   "done": "Bulletproof armour of every grade, from light to alloy. You understand the art of defence well."
+  },
+  "42": {
+   "done": "Twenty baskets of helical algae, fresh from the sea. I am glad to barter for them."
+  },
+  "43": {
+   "done": "Twenty baskets of sea horses, and fine ones. A fair barter for an honest fisherman.",
+   "offer": "I will barter for 20 baskets of sea horses. Bring them to me from the dock and we will settle the trade."
+  },
+  "45": {
+   "done": "A passel of Rum for the tavern, delivered at last. The pirate barkeeper will be a happy man tonight."
+  },
+  "46": {
+   "done": "Two Trade Vouchers, and the Falchion of Pirate Sailor is yours. A fair exchange."
+  },
+  "47": {
+   "done": "Five Trade Vouchers, and the Suit of Pirate Sailor is yours. It will suit a sea rover well."
+  },
+  "48": {
+   "done": "300 Trade Vouchers counted out in full. The FlyingTiger Ring is yours.",
+   "offer": "If you want the FlyingTiger Ring, bring me 300 Trade Vouchers and we will make the exchange."
+  },
+  "49": {
+   "done": "480 Trade Vouchers counted out in full. The Skull Necklace is yours.",
+   "offer": "If you want the Skull Necklace, bring me 480 Trade Vouchers and we will make the exchange."
+  },
+  "50": {
+   "done": "450 Trade Vouchers counted out in full. The Skull Amulet is yours.",
+   "offer": "If you want the Skull Amulet, bring me 450 Trade Vouchers and we will make the exchange."
+  },
+  "51": {
+   "done": "500 Trade Vouchers counted out in full. The Skull Ring is yours.",
+   "offer": "If you want the Skull Ring, bring me 500 Trade Vouchers and we will make the exchange."
+  },
+  "52": {
+   "done": "680 Trade Vouchers counted out in full. The Demon Necklace is yours, and the Caribbean pirates will remember you."
+  },
+  "53": {
+   "done": "650 Trade Vouchers counted out in full. The Demon Amulet is yours, and the Caribbean pirates will remember you."
+  },
+  "54": {
+   "done": "700 Trade Vouchers counted out in full. The Demon Ring is yours, and the Caribbean pirates will remember you."
+  },
+  "55": {
+   "done": "980 Trade Vouchers counted out in full. The Azrael Necklace is yours, and the Caribbean pirates will remember you."
+  },
+  "56": {
+   "done": "950 Trade Vouchers counted out in full. The Azrael Amulet is yours, and the Caribbean pirates will remember you."
+  },
+  "57": {
+   "done": "1000 Trade Vouchers counted out in full. The Azrael Ring is yours, and the Caribbean pirates will remember you."
+  },
+  "58": {
+   "done": "1480 Trade Vouchers counted out in full. The Goldpearl Necklace is yours, and the Caribbean pirates will remember you."
+  },
+  "59": {
+   "done": "1450 Trade Vouchers counted out in full. The Green Ghost Amulet is yours, and the Caribbean pirates will remember you."
+  },
+  "60": {
+   "done": "1500 Trade Vouchers counted out in full. The Crystal Skull Ring is yours, and the Caribbean pirates will remember you."
+  },
+  "61": {
+   "done": "Spanish armed merchant ships are fat prey, and you have thinned them. The Caribbean pirates thank you."
+  },
+  "62": {
+   "done": "The Spanish chief mate is dead. As they say, catch the ringleader first, and the ship falls with him."
+  },
+  "63": {
+   "done": "The Storm Chart, at last. The English or the Spanish must have stolen it, but now it is back in the city's records."
+  },
+  "64": {
+   "done": "Good work. Now only the Logbook of Adventure is missing, which the chief mate of Royal Charlie may carry."
+  },
+  "65": {
+   "done": "Twenty-five Trade Vouchers. Your friendship with the Caribbean pirates grows by one."
+  },
+  "66": {
+   "done": "One hundred Trade Vouchers. Your friendship with the Caribbean pirates grows by five."
+  },
+  "67": {
+   "done": "The materials for the storm-wrecked ships are here. As promised, I will teach you the advanced craft of the Shipbuilder."
+  },
+  "68": {
+   "done": "Cold Iron and Eaglewood in good measure. That will reinforce the ship that was so badly damaged."
+  },
+  "69": {
+   "done": "Good timber at last. The deck can be repaired and reinforced against the wind and waves."
+  },
+  "70": {
+   "done": "Plenty of metal, just what we needed. The shipwrights thank you."
+  },
+  "71": {
+   "done": "Fine cloth for the sails. A ship on a long voyage cannot do without good canvas."
+  },
+  "72": {
+   "done": "You found all my elks. The sled can fly again, and the Christmas gifts will be delivered after all."
+  },
+  "73": {
+   "done": "You have shown yourself fit to build the Epochal Battleship. Take the drawing, and may it make you overlord of the sea."
+  },
+  "74": {
+   "done": "One hundred each of Level 9 Timber, Level 10 Timber and Argentwood. I can make a rudder that controls the whole ship."
+  },
+  "75": {
+   "done": "One hundred each of Purple Gold, Black Gold and Firebug Stones. I will make you a new Ship Defense Armor."
+  },
+  "76": {
+   "done": "Superior cloth, a hundred of each kind. As agreed, here is the tough Sailcloth."
+  },
+  "77": {
+   "done": "Fifty Level 11 Cold Ingots, good strong stock. A mast made from Cold Ingot and Eaglewood will earn admiration."
+  },
+  "78": {
+   "done": "Sapphire, olivine and obsidian, twenty of each. Fair gems for the strange white-glowing stone I found."
+  },
+  "79": {
+   "done": "Fifty each of Fox Fairy Nails, Fox Syren Nails, Block Fox Spirit Hides and Original Forms. You have passed my test of arms."
+  },
+  "80": {
+   "done": "Fifty Golden bills and fifty Silver bills. Spoken like a true merchant, and the test was easy for you."
+  },
+  "81": {
+   "done": "Three Figureheads, Ragingflame, Windstorm and Divine-power Poseidon, that can bear five upgrade failures. Fine handicraft."
+  },
+  "82": {
+   "done": "The Medal of Lion Heart! Now my Alse will have a charm to guard him against vipers and beasts in the jungles and caves."
+  },
+  "83": {
+   "done": "Crystal shoes, like those in the fairy tales! Nina will see my love at last. I am in your debt."
+  },
+  "84": {
+   "done": "Twenty gold, counted and correct. Here is your gold ticket.",
+   "offer": "I exchange gold tickets for gold. Bring me 20 gold and I will give you one gold ticket."
+  },
+  "85": {
+   "done": "Twenty silver, counted and correct. Here is your silver ticket."
+  },
+  "86": {
+   "done": "Taskmaster Rowan is dead, and the hunters trouble us no more. My sailors and I can think of repairing the ship."
+  },
+  "87": {
+   "done": "The map you bought from us will guide you through the dangerous parts of the island. Take care, captain."
+  },
+  "88": {
+   "done": "Fifty High class chine and Perfect Hides, good stock. Here is the book on Falchion-playing."
+  },
+  "89": {
+   "done": "Clothing from many nations, gathered for the Spring Festival. The Ming Imperial's party will be a grand one."
+  },
+  "90": {
+   "done": "The Records of the Grand Historian and the other Chinese treasures. A fair trade for a native characteristic item."
+  },
+  "91": {
+   "done": "The Records of the Grand Historian and the other Chinese treasures. A fair trade for a native characteristic item."
+  },
+  "92": {
+   "done": "Ten each of Level 1 through Level 10 Cloth. Enough for a set of festival dresses, free of charge on Women's Day."
+  },
+  "93": {
+   "done": "Ten of each cloth and the silver besides. I will make you a full European-style dress, sir."
+  },
+  "94": {
+   "done": "Ten of each cloth and the silver besides. I will make you a full European-style dress, madam."
+  },
+  "95": {
+   "done": "Bananas, seafood and the delivery certificate, all the way from Athens. A good start on the maritime transport run."
+  },
+  "96": {
+   "done": "One hundred Anchovies, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Anchovies and I will exchange them for a fishing contest prize."
+  },
+  "97": {
+   "done": "One hundred Sardines, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Sardines and I will exchange them for a fishing contest prize."
+  },
+  "98": {
+   "done": "One hundred Cod, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Cod and I will exchange them for a fishing contest prize."
+  },
+  "99": {
+   "done": "One hundred Herring, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Herring and I will exchange them for a fishing contest prize."
+  },
+  "100": {
+   "done": "One hundred Salmon, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Salmon and I will exchange them for a fishing contest prize."
+  },
+  "101": {
+   "done": "One hundred Ratfish, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Ratfish and I will exchange them for a fishing contest prize."
+  },
+  "102": {
+   "done": "One hundred Sturgeon, fresh from the water. The fishing contest prize is yours.",
+   "offer": "Bring me 100 Sturgeon and I will exchange them for a fishing contest prize."
+  },
+  "103": {
+   "done": "Sword fish, tuna, salmon and eel flesh, each one good. My heirloom is yours in exchange."
+  },
+  "104": {
+   "done": "Shark flesh and shark fin, a fine catch. You may have my heirloom for them."
+  },
+  "105": {
+   "done": "A shrimp shell, just as I hoped. My heirloom is yours in trade."
+  },
+  "106": {
+   "done": "A lobster specimen, very well kept. My heirloom is yours in exchange."
+  },
+  "107": {
+   "done": "Forty shrimp shells, enough to make a lobster specimen. Leave it with me and I shall make it."
+  },
+  "108": {
+   "done": "Holy water for the necklace of black skeleton. Its old improvements are gone, but it is purified."
+  },
+  "109": {
+   "done": "Holy water for the badge of black skeleton. Its old improvements are gone, but it is purified."
+  },
+  "110": {
+   "done": "Holy water for the ring of black skeleton. Its old improvements are gone, but it is purified."
+  },
+  "111": {
+   "done": "The delivery certificate, five baskets of bananas and the seafood, all arrived safe in Alexandria. Take back the acceptance certificate."
+  },
+  "112": {
+   "done": "Five dates, good fruit. Here is the goods exchange certificate, and take the goods back to Athens."
+  },
+  "113": {
+   "done": "Your Athens certificate and the goods are in order. Here are five cases of dye and an exchange certificate for Algiers."
+  },
+  "114": {
+   "done": "A fine delivery certificate and five cases of dye. Take the certificate and goods back to Athens for your textile fabric."
+  },
+  "115": {
+   "done": "The goods exchange certificate and five cases of dye. Here are your colorful textiles."
+  },
+  "116": {
+   "done": "You carry the paintings to Seville well. Bring back the arrival certificate and the Vodka."
+  },
+  "117": {
+   "done": "Paintings from Athens, just as promised. Here is the arrival certificate and ten bottles of Vodka."
+  },
+  "119": {
+   "done": "Dante, chief of the Golden Pirates, is dead. The grave is safe from robbers now."
+  },
+  "120": {
+   "done": "Ten cannibal warriors and ten champions, slain. The aborigines of Mallorca will not trouble anyone for a while."
+  },
+  "121": {
+   "done": "Level 10 Cloth, clothing patterns and sapphires, all here. Thank you for helping my friend Thomas; I will make the change prop."
+  },
+  "122": {
+   "done": "Those cursed goblins who robbed my merchant ships are dead. You have avenged my losses, captain."
+  },
+  "123": {
+   "done": "Fifty pieces of Level 10 Leather and the Holy Spirit Stone. Exactly the materials I needed.",
+   "offer": "I need 50 pieces of Level 10 Leather and 1 Holy Spirit Stone. Bring them to me and I will see you right."
+  },
+  "124": {
+   "done": "Fifty pieces of Level 10 Cloth and thirty of Level 10 Leather. General William's fight against the pirates will be the stronger for them."
+  },
+  "125": {
+   "done": "Ten Pirate Kings hunted down. The seas are safer for our trade, captain."
+  },
+  "126": {
+   "done": "General William's License, I see. You may have the Admiral of the Navy Charm, with my pleasure."
+  },
+  "127": {
+   "done": "A Jadeite Treasure Chest, a Gem Ring, a Silver Brooch and a Gem Hairpin. You are a true adventurer, fit to own the Adventurer Charm."
+  },
+  "128": {
+   "done": "You come from Thoreau about the precious cargoes bound for Quanzhou. I will see that they arrive in good time."
+  },
+  "129": {
+   "done": "Thoreau's Name Card, and the cargoes arrived safe. I had to dress like a commoner all the way, but this suits me."
+  },
+  "130": {
+   "done": "Musa and Poacynum cloth, sapphires, olivines and obsidians. A friend of Thoreau deserves my new suit."
+  },
+  "131": {
+   "done": "Your silver is received. Go to Muller in Hamburg with this letter, and keep your voice low."
+  },
+  "132": {
+   "done": "Rick's letter and the Poacynum cloth and obsidians. He helped me before, so I will help you with the pirate suit."
+  },
+  "133": {
+   "done": "You have the modules I asked for. Hard work pays, captain, and I will make your suit."
+  },
+  "134": {
+   "done": "Three Level 10 Leathers and the clothes modules. Thank you, I can make the suit for you now."
+  },
+  "135": {
+   "done": "Ten Pirate Kings, slain. Perhaps the legend of the Dragon Rider is true after all, if you can do that."
+  },
+  "136": {
+   "done": "Superfine patterns, high class chines and hides. Mellace was only joking about the Dragon Rider, but these are good materials."
+  },
+  "137": {
+   "done": "Advanced Hides and Perfect Hides, strong leather. I can make you the Barbarian Hunter Charm."
+  },
+  "138": {
+   "done": "A Windstorm Stone, a Blaze Stone and a Huge Power Stone. That black suit from the harbor box has found its use."
+  },
+  "139": {
+   "done": "You seek the Imperial's New Clothes? It is no mere fairy tale. Go to the Fortune Guard in Alexandria for more."
+  },
+  "140": {
+   "done": "The Key of the Pyramid, as the old legend says. I will tell you what I know."
+  },
+  "141": {
+   "done": "A hundred Golden Trophies. Fool or not, you have finished the quest and may go on."
+  },
+  "142": {
+   "done": "Flawless agates and red and blue diamonds, five of each. The rule is satisfied, and quickly too."
+  },
+  "143": {
+   "done": "You have passed all the tests. I have no special task for you now, so try your luck with the bottle."
+  },
+  "144": {
+   "done": "The silver is paid. A fairy tale it is, but I shall try to create the Imperial's New Clothes for you."
+  },
+  "145": {
+   "done": "An Ossesian Skull, and a handsome gift for the Minister. I shall speak well of your plan to enlarge our nation's territory."
+  },
+  "146": {
+   "done": "An Adream Flask, and a handsome gift for the Minister. I shall speak well of your plan to enlarge our nation's territory."
+  },
+  "147": {
+   "done": "A Flawless Jade Staff, and a handsome gift for the Minister. I shall speak well of your plan to enlarge our nation's territory."
+  },
+  "148": {
+   "done": "The budget is solved, and I can bring your colony bill before Congress. You have done the nation a service."
+  },
+  "149": {
+   "done": "I destroyed that anonymous letter about your smuggling, in view of your service. Let that be an end of it."
+  },
+  "151": {
+   "done": "The Magical Flute, and the silver paid. Your Giant Bone Warblade is purified, though its gem improvements are erased."
+  },
+  "152": {
+   "done": "The Magical Flute, and the silver paid. Your Double-edged bone blade is purified, though its gem improvements are erased."
+  },
+  "153": {
+   "done": "The Magical Flute, and the silver paid. Your Fatal cross gun is purified, though its gem improvements are erased."
+  },
+  "154": {
+   "done": "The Magical Flute, and the silver paid. Your Cutting sky battle-axe is purified, though its gem improvements are erased."
+  },
+  "155": {
+   "done": "The Pure Gold Mask, and the silver paid. Your Male dragon squama armor is purified, though its gem improvements are erased."
+  },
+  "156": {
+   "done": "The Pure Gold Mask, and the silver paid. Your Female dragon squama armor is purified, though its gem improvements are erased."
+  },
+  "157": {
+   "done": "The Pure Gold Mask, and the silver paid. Your Male dragon squama helmet is purified, though its gem improvements are erased."
+  },
+  "158": {
+   "done": "The Pure Gold Mask, and the silver paid. Your Female dragon squama helmet is purified, though its gem improvements are erased."
+  },
+  "159": {
+   "done": "The Magical Flute, and the silver paid. Your Rwan's amulet is purified, though its gem improvements are erased."
+  },
+  "160": {
+   "done": "The Pure Gold Mask and Magical Flute, and the silver paid. Your Lens's eye is purified, though its gem improvements are erased."
+  },
+  "161": {
+   "done": "The Magical Flute, and the silver paid. Your Inhumanity ring is purified, though its gem improvements are erased."
+  },
+  "162": {
+   "done": "The Crystal Shoes, and the silver paid. Your Giant bone Warblade is refined, though its gem improvements are erased."
+  },
+  "163": {
+   "done": "The Crystal Shoes, and the silver paid. Your Double-edged bone blade is refined, though its gem improvements are erased."
+  },
+  "164": {
+   "done": "The Mask of Prince Lanting, and the silver paid. Your Fatal cross gun is refined, though its gem improvements are erased."
+  },
+  "165": {
+   "done": "The Crystal Skull, and the silver paid. Your Cutting sky battle-axe is refined, though its gem improvements are erased."
+  },
+  "166": {
+   "done": "The Medal of Lion Heart, and the silver paid. Your Male dragon squama armor is refined, though its gem improvements are erased."
+  },
+  "167": {
+   "done": "The Crown of Thorns, and the silver paid. Your Female dragon squama armor is refined, though its gem improvements are erased."
+  },
+  "168": {
+   "done": "The Hour Glass of Conscience, and the silver paid. Your Male dragon squama helmet is refined, though its gem improvements are erased."
+  },
+  "169": {
+   "done": "The Devil's Flask, and the silver paid. Your Female dragon squama helmet is refined, though its gem improvements are erased."
+  },
+  "170": {
+   "done": "The Purified Rwan's amulet and Tridacna, and the silver paid. Your Rwan's amulet is refined, though its gem improvements are erased."
+  },
+  "171": {
+   "done": "The Purified Lens's eye and Diamond Eardrop, and the silver paid. Your Lens's eye is refined, though its gem improvements are erased."
+  },
+  "172": {
+   "done": "The Purified Inhumanity ring and Huge Footprint, and the silver paid. Your Inhumanity ring is refined, though its gem improvements are erased."
+  },
+  "173": {
+   "done": "Fifty thousand silver paid. Welcome aboard the world expedition from Seville, captain."
+  },
+  "174": {
+   "done": "Welcome. This is the 1st stop of the world expedition, and the next is Lisbon."
+  },
+  "175": {
+   "done": "Welcome. This is the 2nd stop of the world expedition, and the next is London."
+  },
+  "176": {
+   "done": "Welcome. This is the 3rd stop of the world expedition, and the next is Oslo."
+  },
+  "177": {
+   "done": "Welcome. This is the 4th stop of the world expedition, and the next is Madeira."
+  },
+  "178": {
+   "done": "Welcome. This is the 5th stop of the world expedition, and the next is Luanda."
+  },
+  "179": {
+   "done": "Welcome. This is the 6th stop of the world expedition, and the next is Cape Town."
+  },
+  "180": {
+   "done": "Welcome. This is the 7th stop of the world expedition, and the next is Mozambique."
+  },
+  "181": {
+   "done": "Welcome. This is the 8th stop of the world expedition, and the next is Sri Lanka."
+  },
+  "182": {
+   "done": "Welcome. This is the 9th stop of the world expedition, and the next is Malacca."
+  },
+  "183": {
+   "done": "Welcome. This is the 10th stop of the world expedition, and the next is Tourane."
+  },
+  "184": {
+   "done": "Welcome. This is the 11th stop of the world expedition, and the next is Semarang."
+  },
+  "185": {
+   "done": "Welcome. This is the 12th stop of the world expedition, and the next is Bombay."
+  },
+  "186": {
+   "done": "Welcome. This is the 13th stop of the world expedition, and the next is Las Palmas."
+  },
+  "188": {
+   "done": "Welcome. This is the 14th stop of the world expedition, and the next is Istanbul."
+  },
+  "189": {
+   "done": "Welcome. This is the 15th stop of the world expedition, and the next is Athens."
+  },
+  "190": {
+   "done": "Welcome. This is the 16th stop of the world expedition, and the next is Venice."
+  },
+  "191": {
+   "done": "Welcome. This is the 17th stop of the world expedition, and the next is Barcelona."
+  },
+  "192": {
+   "done": "You brought enough material, so the Seafood Mooncake can be made. The Mid-Autumn feast will be sweeter for it."
+  },
+  "193": {
+   "done": "You brought enough material, so the Fruit Mooncake can be made. The Mid-Autumn feast will be sweeter for it."
+  },
+  "194": {
+   "done": "You brought enough material, so the Meat Mooncake can be made. The Mid-Autumn feast will be sweeter for it."
+  },
+  "195": {
+   "done": "You brought enough material, so the Assorted Mooncake can be made. The Mid-Autumn feast will be sweeter for it."
+  },
+  "196": {
+   "done": "You brought enough material, so the Bean Mooncake can be made. The Mid-Autumn feast will be sweeter for it."
+  },
+  "197": {
+   "done": "You brought enough material, so the Coconut Mooncake can be made. The Mid-Autumn feast will be sweeter for it."
+  },
+  "198": {
+   "done": "Good materials, Captain. The mooncakes will be the finest in Athens this festival."
+  },
+  "199": {
+   "done": "Ah, you have the Mooncake Platter. Here is your raffle ticket; may fortune smile on you."
+  },
+  "205": {
+   "done": "The Wolf Lord is dead? Then the wild wolves will lose their leader. Well done, Captain."
+  },
+  "206": {
+   "done": "Fifteen Golden Eye ships sunk at Gibraltar. Those damned pirates will think twice before attacking again."
+  },
+  "207": {
+   "done": "Five Steel Tooth and five Golden Eye ships destroyed. The sea lanes are safer for it."
+  },
+  "208": {
+   "done": "Twenty Wool Fabric, and good quality too. It will sell well this season.",
+   "offer": "Winter is near and I need 20 Wool Fabric. Buy it and bring it to me, Captain, and I will see you are rewarded."
+  },
+  "209": {
+   "done": "Eighteen Porcelain, safely carried. You see now how a trade caravan eases the road."
+  },
+  "210": {
+   "done": "Sixty Impure Copper Ore. Good, the shipwrights can make their bronze now."
+  },
+  "211": {
+   "done": "Sixty Level 3 Logs from Lisbon. The shipyard will put them to good use."
+  },
+  "212": {
+   "done": "Thirty Cod, fresh and plentiful. My thanks, Captain.",
+   "offer": "I have a liking for cod, Captain. Bring me 30 and you will not go unrewarded."
+  },
+  "213": {
+   "done": "Thirty Catnip. Take the Rosemary Seeds and plant them well, preferably at Istanbul Suburb."
+  },
+  "214": {
+   "done": "One hundred Rosemary, as promised. The little rabbit is yours; it will keep you company."
+  },
+  "215": {
+   "done": "Fifty Rosemary, a fine harvest. That is just what I needed.",
+   "offer": "I need Rosemary. If you have a good harvest, sell me 50 of it and I will see you are rewarded."
+  },
+  "216": {
+   "done": "Mystic Fruit and Rosemary, thirty of each. Now I can make medicine for the sick. God bless you."
+  },
+  "217": {
+   "done": "Ten Low-level Antidotes. The patients of the city will be glad of them.",
+   "offer": "The sick of the city need help. Make me 10 Low-level Antidotes, and you will not go unrewarded."
+  },
+  "218": {
+   "done": "Twelve Sail-controller Uniforms, well sewn. The sailors will wear them proudly.",
+   "offer": "I need 12 European Male Sail-controller Uniforms. Make them for me, Captain, and you will not go unrewarded."
+  },
+  "219": {
+   "done": "Six Broad Kukri, nicely forged. My thanks, Captain.",
+   "offer": "Can you forge 6 Broad Kukri for me? Bring them here and you will not go unrewarded."
+  },
+  "220": {
+   "done": "Five thousand silver for the Dolphin Figurehead Drawing. A fair bargain; use it well."
+  },
+  "221": {
+   "done": "Three Fire Dolphin Figureheads. Fine carving, Captain. A ship will be proud of them.",
+   "offer": "I need 3 Fire Dolphin Figureheads. Make them and bring them to me, and you will not go unrewarded."
+  },
+  "226": {
+   "done": "Fifteen Killer Bees dead on Sicily. You have the courage I hoped for, Captain."
+  },
+  "227": {
+   "done": "Fifteen Wild Boars slain. The farmers of Sicily will keep their crops now."
+  },
+  "228": {
+   "done": "Golden Eye and Jackal ships both cleared from the North European route. The Queen will be pleased."
+  },
+  "229": {
+   "done": "Twenty Scorpion Venom from Accra, and it is selling well here. You have learned the value of a popular good."
+  },
+  "230": {
+   "done": "Fifty Bronze, well refined. That is exactly what I needed.",
+   "offer": "I need 50 Bronze, properly refined. Bring it to me, Captain, and you will not go unrewarded."
+  },
+  "231": {
+   "done": "Fifty Level 3 Timber, well processed. You have the skill now."
+  },
+  "232": {
+   "done": "Ninety Cod, all fresh. Good work, Captain, and keep working on your dredging."
+  },
+  "233": {
+   "done": "Fifty Rosemary. Here are the Thymus vulgaris Seeds; plant them with care."
+  },
+  "234": {
+   "done": "A hundred Thymus vulgaris, and your hoe is ready for better crops. Well done, Captain."
+  },
+  "235": {
+   "done": "Fifty Thymus vulgaris, and fine ones. My thanks.",
+   "offer": "I need Thymus vulgaris. Sell me 50 of it, Captain, and you will not go unrewarded."
+  },
+  "236": {
+   "done": "Twenty Low-level Incitantia, of good quality. I am pleased with your work."
+  },
+  "237": {
+   "done": "Twenty more Low-level Incitantia. Just what I needed.",
+   "offer": "My stock of incitantia is low. Bring me 20 more Low-level Incitantia and you will not go unrewarded."
+  },
+  "238": {
+   "done": "Five Infantry Lieutenant Junior Grade Uniforms, neatly made. The soldiers will be well dressed.",
+   "offer": "I need 5 Male Infantry Lieutenant Junior Grade Uniforms. Make them for me and you will not go unrewarded."
+  },
+  "239": {
+   "done": "Five Broad Western Swords, and handsome ones. Pretty is all I asked for."
+  },
+  "240": {
+   "done": "Five Water Sea Horse Figureheads. The Coquilhatville sailboats can sail at last."
+  },
+  "245": {
+   "done": "The Mallorca bats have had their fill of blood. Thirty fewer of them, and you still stand. Good."
+  },
+  "246": {
+   "done": "The pirates off the Cape of Good Hope have been sent to hell. The merchant ships thank you."
+  },
+  "247": {
+   "done": "Marijuana, Wheat and a Mirror, five of each. That is all I need for the Compressing Provisions."
+  },
+  "249": {
+   "done": "Eighty Brass from the Las Palmas mines. Fine metal, Captain."
+  },
+  "250": {
+   "done": "Eighty Level 4 Timber. Enough to begin the Galenic carrack."
+  },
+  "251": {
+   "done": "Twenty Electric Ray. The fishers may dare to take to the water again."
+  },
+  "252": {
+   "done": "A hundred Thymus vulgaris. Take the Holy Light Weed Seeds, as I promised."
+  },
+  "253": {
+   "done": "Fifty Holy light leaves, good and green. Just what I wanted.",
+   "offer": "I am buying Holy Light Weed. Sell me 50 Holy light leaves, Captain, and you will not go unrewarded."
+  },
+  "254": {
+   "done": "Twenty Secondary Healing Potions. The sick sailors of the Santa Mary will be cured, and my herbs proven."
+  },
+  "255": {
+   "done": "Six High-Level Exploration Armors. The adventurers arriving here will buy them gladly."
+  },
+  "256": {
+   "done": "Five Rapid-fire Long-barrel Guns. They will sell well against the beasts of Africa."
+  },
+  "257": {
+   "done": "Five Water Lion Figureheads, well made. The Light Merchant Ships will carry them well."
+  },
+  "258": {
+   "done": "Three Jackal Armed Ships sunk at the Cape of Good Hope. The smugglers will pay their taxes now."
+  },
+  "401": {
+   "done": "Fifty Jackal and thirty Golden Eye ships destroyed. The Jackals are finished, Captain."
+  },
+  "402": {
+   "done": "Rose Oil, Marijuana and Ambergris, five of each. The war has taken much from us, and this will help."
+  },
+  "403": {
+   "done": "Fifty Ghost Shape Bats and thirty Black Wing Bats slain. Your falchion-playing has surely improved."
+  },
+  "404": {
+   "done": "Fifty Ghost Shape Bats and thirty Black Wing Bats slain. Your sword-playing has surely improved."
+  },
+  "405": {
+   "done": "Fifty Ghost Shape Bats and thirty Black Wing Bats slain. Your axe-playing has surely improved."
+  },
+  "406": {
+   "done": "Fifty Ghost Shape Bats and thirty Black Wing Bats down. Your shooting has surely improved."
+  },
+  "407": {
+   "done": "A hundred Level 5 Timber. General Zhang will have his villa."
+  },
+  "408": {
+   "done": "A hundred Copper. It will go to the making of weapons for our country.",
+   "offer": "Our country must make weapons. Bring us 100 Copper, Captain, and you will not go unrewarded."
+  },
+  "409": {
+   "done": "Coffee, Bewitching Weed and Sisal Hemp. Now we can make medicine and bandage."
+  },
+  "410": {
+   "done": "Eighty Mackerel. The city is short of marine products, and this helps."
+  },
+  "411": {
+   "done": "A Command Sword and a Command Falchion, both fit for a Lieutenant Commander. Superior weapons indeed."
+  },
+  "412": {
+   "done": "Two Beluga Figureheads, symbols of power in sea battle. The government thanks you."
+  },
+  "413": {
+   "done": "Four Lieutenant Commander Uniforms, two male and two female. The commanders will be properly clothed."
+  },
+  "414": {
+   "done": "Healing and Recovery Potions, and Incitantia. Medicine is vital in battle, and this will save lives."
+  },
+  "415": {
+   "done": "Sixty Falcon Armed Ships and forty Jackal Raiding Ships destroyed. The Cape of Good Hope is quieter now."
+  },
+  "416": {
+   "done": "Datura, Marijuana and Rose Oil. A fine import, Captain. You are a true merchant."
+  },
+  "417": {
+   "done": "Sixty Single Arm Skeletons and forty Dry Skeletons put down. Your falchion skill is truly advanced."
+  },
+  "418": {
+   "done": "Sixty Single Arm Skeletons and forty Dry Skeletons put down. Your sword skill is truly advanced."
+  },
+  "419": {
+   "done": "Sixty Single Arm Skeletons and forty Dry Skeletons put down. Your axe skill is truly advanced."
+  },
+  "420": {
+   "done": "Sixty Single Arm Skeletons and forty Dry Skeletons put down. Your shooting is truly advanced."
+  },
+  "421": {
+   "done": "A hundred and fifty Level 6 Timber. My ruined house will be repaired at last."
+  },
+  "422": {
+   "done": "A hundred and fifty Green Silver. It will be cast into cannon for our arms."
+  },
+  "423": {
+   "done": "Holy light leaves, Chamomile and Sisal Hemp. Medicine for the front line, and badly needed."
+  },
+  "424": {
+   "done": "A hundred Electric Ray. The marine products will be much appreciated."
+  },
+  "425": {
+   "done": "Four Lieutenant Colonel Guns. Ranged weapons are the future, and these are fine ones."
+  },
+  "426": {
+   "done": "Three Fire Falcon Figureheads, finely made. Thank you, Captain."
+  },
+  "427": {
+   "done": "Four Lieutenant Colonel Uniforms, two male and two female. Our looted shop can open its doors again."
+  },
+  "428": {
+   "done": "Healing and Recovery Potions and Incitantia. The war needs medicine, and you have provided it."
+  },
+  "429": {
+   "done": "The Pure Gold Mask is genuine. The Purified Male White Dragon Armor is ready, but remember its gem enhancements are erased."
+  },
+  "430": {
+   "done": "The Pure Gold Mask is genuine. The Purified Female White Dragon Armor is ready, but remember its gem enhancements are erased."
+  },
+  "431": {
+   "done": "The Pure Gold Mask is genuine. The Purified Male White Dragon Helmet is ready, but remember its gem enhancements are erased."
+  },
+  "432": {
+   "done": "The Pure Gold Mask is genuine. The Purified Female White Dragon Helmet is ready, but remember its gem enhancements are erased."
+  },
+  "433": {
+   "done": "The Refined Male White Dragon Armor is finished. Wear it well."
+  },
+  "434": {
+   "done": "The Refined Female White Dragon Armor is finished. Wear it well."
+  },
+  "435": {
+   "done": "The Refined Male White Dragon Helmet is finished. Wear it well."
+  },
+  "436": {
+   "done": "The Refined Female White Dragon Helmet is finished. Wear it well."
+  },
+  "437": {
+   "done": "50 Evidence of Hunt received. Here is your Exploring Finger Ring; wear it with pride.",
+   "offer": "Bring me 50 Evidence of Hunt and I will exchange it for a Exploring Finger Ring. Is it a fair trade, Captain?"
+  },
+  "438": {
+   "done": "100 Evidence of Hunt received. Here is your Far-watching Necklace; wear it with pride.",
+   "offer": "Bring me 100 Evidence of Hunt and I will exchange it for a Far-watching Necklace. Is it a fair trade, Captain?"
+  },
+  "439": {
+   "done": "700 Evidence of Hunt received. Here is your Thorned Necklace; wear it with pride.",
+   "offer": "Bring me 700 Evidence of Hunt and I will exchange it for a Thorned Necklace. Is it a fair trade, Captain?"
+  },
+  "440": {
+   "done": "700 Evidence of Hunt received. Here is your Thorned Amulet; wear it with pride.",
+   "offer": "Bring me 700 Evidence of Hunt and I will exchange it for a Thorned Amulet. Is it a fair trade, Captain?"
+  },
+  "441": {
+   "done": "500 Evidence of Hunt received. Here is your Thorned Finger Ring; wear it with pride.",
+   "offer": "Bring me 500 Evidence of Hunt and I will exchange it for a Thorned Finger Ring. Is it a fair trade, Captain?"
+  },
+  "457": {
+   "done": "300 Evidence of Hunt received. Here is your Defensive Necklace; wear it with pride.",
+   "offer": "Bring me 300 Evidence of Hunt and I will exchange it for a Defensive Necklace. Is it a fair trade, Captain?"
+  },
+  "458": {
+   "done": "300 Evidence of Hunt received. Here is your Defensive Signet; wear it with pride.",
+   "offer": "Bring me 300 Evidence of Hunt and I will exchange it for a Defensive Signet. Is it a fair trade, Captain?"
+  },
+  "459": {
+   "done": "200 Evidence of Hunt received. Here is your Defensive Finger Ring; wear it with pride.",
+   "offer": "Bring me 200 Evidence of Hunt and I will exchange it for a Defensive Finger Ring. Is it a fair trade, Captain?"
+  },
+  "460": {
+   "done": "700 Evidence of Hunt received. Here is your Fighting Necklace; wear it with pride.",
+   "offer": "Bring me 700 Evidence of Hunt and I will exchange it for a Fighting Necklace. Is it a fair trade, Captain?"
+  },
+  "461": {
+   "done": "700 Evidence of Hunt received. Here is your Fighting Amulet; wear it with pride.",
+   "offer": "Bring me 700 Evidence of Hunt and I will exchange it for a Fighting Amulet. Is it a fair trade, Captain?"
+  },
+  "462": {
+   "done": "500 Evidence of Hunt received. Here is your Fighting Ring; wear it with pride.",
+   "offer": "Bring me 500 Evidence of Hunt and I will exchange it for a Fighting Ring. Is it a fair trade, Captain?"
+  },
+  "463": {
+   "done": "700 Evidence of Hunt received. Here is your Magical Defense Necklace; wear it with pride.",
+   "offer": "Bring me 700 Evidence of Hunt and I will exchange it for a Magical Defense Necklace. Is it a fair trade, Captain?"
+  },
+  "464": {
+   "done": "700 Evidence of Hunt received. Here is your Magical Defense Signet; wear it with pride.",
+   "offer": "Bring me 700 Evidence of Hunt and I will exchange it for a Magical Defense Signet. Is it a fair trade, Captain?"
+  },
+  "465": {
+   "done": "500 Evidence of Hunt received. Here is your Magical Defense Finger Ring; wear it with pride.",
+   "offer": "Bring me 500 Evidence of Hunt and I will exchange it for a Magical Defense Finger Ring. Is it a fair trade, Captain?"
+  },
+  "466": {
+   "done": "2000 Evidence of Hunt received. Here is your Cursed Necklace; wear it with pride.",
+   "offer": "Bring me 2000 Evidence of Hunt and I will exchange it for a Cursed Necklace. Is it a fair trade, Captain?"
+  },
+  "467": {
+   "done": "2000 Evidence of Hunt received. Here is your Cursed Signet; wear it with pride.",
+   "offer": "Bring me 2000 Evidence of Hunt and I will exchange it for a Cursed Signet. Is it a fair trade, Captain?"
+  },
+  "468": {
+   "done": "1500 Evidence of Hunt received. Here is your Cursed Finger Ring; wear it with pride.",
+   "offer": "Bring me 1500 Evidence of Hunt and I will exchange it for a Cursed Finger Ring. Is it a fair trade, Captain?"
+  },
+  "469": {
+   "done": "300 Evidence of Hunt received. Here is your Starring Necklace; wear it with pride.",
+   "offer": "Bring me 300 Evidence of Hunt and I will exchange it for a Starring Necklace. Is it a fair trade, Captain?"
+  },
+  "470": {
+   "done": "300 Evidence of Hunt received. Here is your Starring Signet; wear it with pride.",
+   "offer": "Bring me 300 Evidence of Hunt and I will exchange it for a Starring Signet. Is it a fair trade, Captain?"
+  },
+  "471": {
+   "done": "200 Evidence of Hunt received. Here is your Starring Finger Ring; wear it with pride.",
+   "offer": "Bring me 200 Evidence of Hunt and I will exchange it for a Starring Finger Ring. Is it a fair trade, Captain?"
+  },
+  "472": {
+   "done": "200 Evidence of Hunt received. Here is your Favored Necklace; wear it with pride.",
+   "offer": "Bring me 200 Evidence of Hunt and I will exchange it for a Favored Necklace. Is it a fair trade, Captain?"
+  },
+  "473": {
+   "done": "200 Evidence of Hunt received. Here is your Favored Signet; wear it with pride.",
+   "offer": "Bring me 200 Evidence of Hunt and I will exchange it for a Favored Signet. Is it a fair trade, Captain?"
+  },
+  "474": {
+   "done": "150 Evidence of Hunt received. Here is your Favored Finger Ring; wear it with pride.",
+   "offer": "Bring me 150 Evidence of Hunt and I will exchange it for a Favored Finger Ring. Is it a fair trade, Captain?"
+  },
+  "484": {
+   "done": "20 Evidence of Hunt received. Here is your Badge of Contribution; wear it with pride.",
+   "offer": "Bring me 20 Evidence of Hunt and I will exchange it for a Badge of Contribution. Is it a fair trade, Captain?"
+  },
+  "537": {
+   "done": "A hundred Level 4 Timber for the Christmas candles. They will light many a night."
+  },
+  "539": {
+   "done": "Level 3 and Level 8 Timber, a hundred of each. We shall have a fine Christmas Tree."
+  },
+  "540": {
+   "done": "Level 2 and Level 5 Timber, a hundred of each. The Christmas rafts can be built."
+  },
+  "541": {
+   "done": "A hundred Level 4 Cloth. The Christmas stockings will be well made."
+  },
+  "542": {
+   "done": "Level 1 and Level 7 Cloth, a hundred of each. Many red hats will be sewn from this."
+  },
+  "547": {
+   "done": "A hundred Bronze and a hundred Gold. More Stars of Bethlehem can be made now."
+  },
+  "548": {
+   "done": "Pure Iron, Copper and Green Silver, a hundred of each. The sledges can be built again."
+  },
+  "549": {
+   "done": "Another hundred Level 4 Timber. The candles will not run short."
+  },
+  "550": {
+   "done": "Level 1 and Level 7 Timber, a hundred of each. There will be mistletoe aplenty."
+  },
+  "551": {
+   "done": "Level 3 and Level 8 Timber, a hundred of each. The Christmas Trees can be made again."
+  },
+  "552": {
+   "done": "Timber of Levels 2, 5 and 6, a hundred of each. The rafts will be built."
+  },
+  "553": {
+   "done": "Another hundred Level 4 Cloth. The stockings will be filled in time."
+  },
+  "554": {
+   "done": "Level 1 and Level 7 Cloth, a hundred of each. The hats will be sewn."
+  },
+  "555": {
+   "done": "Level 3 and Level 8 Cloth, a hundred of each. The Christmas cloaks can be sewn."
+  },
+  "556": {
+   "done": "Cloth of Levels 2, 5 and 6, a hundred of each. The Christmas dresses will be made."
+  },
+  "557": {
+   "done": "Fifteen Santa Claus' Trust. Here is your Gift Stocking; a fair exchange."
+  },
+  "558": {
+   "done": "Forty Santa Claus' Trust. Here is your Gift Sack; a fair exchange.",
+   "offer": "Bring me 40 Santa Claus' Trust and I will exchange it for a Santa Claus' Gift Sack. Is it a fair trade, Captain?"
+  },
+  "559": {
+   "done": "A hundred Santa Claus' Trust. Here is your Gift Bag; a fair exchange.",
+   "offer": "Bring me 100 Santa Claus' Trust and I will exchange it for a Santa Claus' Gift Bag. Is it a fair trade, Captain?"
+  },
+  "591": {
+   "done": "Five Wolf Lords slain and the flawless red diamond in hand. You are brave indeed; the letter is yours."
+  },
+  "595": {
+   "done": "Twelve Female Self-revealing Letters, as agreed. The Charming Society gives you the Attractive Chest badge."
+  },
+  "596": {
+   "done": "Twelve Female Self-revealing Letters, as agreed. The Charming Society gives you the Attractive Pendant."
+  },
+  "597": {
+   "done": "Twelve Female Self-revealing Letters, as agreed. The Charming Society gives you the Attractive Finger Ring."
+  },
+  "598": {
+   "done": "Twelve Male Self-revealing Letters, as agreed. The Charming Society gives you the Attractive Chest badge."
+  },
+  "599": {
+   "done": "Twelve Male Self-revealing Letters, as agreed. The Charming Society gives you the Attractive Pendant."
+  },
+  "600": {
+   "done": "Twelve Male Self-revealing Letters, as agreed. The Charming Society gives you the Attractive Finger Ring."
+  },
+  "601": {
+   "done": "Your Female Self-revealing Letter is received. The Diamond Seller of Amsterdam will support you; admire the collection."
+  },
+  "602": {
+   "done": "Your Male Self-revealing Letter is received. The Diamond Seller of Amsterdam will support you; admire the collection."
+  },
+  "603": {
+   "done": "Grape, Fruit Jam, Dates, Seafood and Champagne. The people will feast well this New Year."
+  },
+  "604": {
+   "done": "Ten Syren and the Phantom slain, and the Sea Mermaid freed. That is a good deed for the New Year."
+  },
+  "605": {
+   "done": "Blazingflame Crystal, High Wind Spell, Gold and Turtle Shell. The Treasure-gathering Formation can be laid."
+  },
+  "606": {
+   "done": "The Redeeming Voucher of Favonian Robe is in order. The robe is yours.",
+   "offer": "Have you a Redeeming Voucher of Favonian Robe? Hand it over and I will give you the robe. Do you really want to exchange it?"
+  },
+  "607": {
+   "done": "The Redeeming Voucher of Favonian Cap is in order. The cap is yours."
+  },
+  "608": {
+   "done": "Three hundred skill points. As promised, here is your Flaming Dragon Suit."
+  },
+  "609": {
+   "done": "Five hundred skill points. Here are your Green Dragon Suit and the Courage Jewelry."
+  },
+  "610": {
+   "done": "Eleven hundred skill points. Here is your Golden Dragon Suit."
+  },
+  "611": {
+   "done": "One thousand skill points. Here are your White Dragon Suit and the Valiancy Jewelry."
+  },
+  "612": {
+   "done": "Eighteen hundred skill points. Here is your Black Dragon Suit, with the Valiancy Jewelry."
+  },
+  "614": {
+   "done": "So you found me at the gate of Downtown Athens. Press CTRL+S to see your abilities."
+  },
+  "615": {
+   "done": "Five Bellwethers dealt with. The Athens suburb is calmer, and the others have learned their lesson."
+  },
+  "616": {
+   "done": "Five boxes of Seafood from the Trader. A good first journey in trade."
+  },
+  "617": {
+   "done": "Eight Cretan Peg Leg Armed Ships sunk. The Cretan pirates will be less rampant for it."
+  },
+  "694": {
+   "done": "William Dampier defeated on the Malacca road. You have done much against the pirates."
+  },
+  "695": {
+   "done": "Francis Drake is beaten on the Bordeaux to Lisbon route. The pirates will fear you."
+  },
+  "697": {
+   "done": "Thirty-five million silver, deposited for the refugees. Take the shining Stone; you have a warm heart."
+  },
+  "740": {
+   "done": "You have chosen your profession. Welcome to Voyage Century; may your dreams come true."
+  },
+  "741": {
+   "done": "You have learned an ordinary skill. Without skills you cannot survive in this world."
+  },
+  "742": {
+   "done": "A turtle for my crab claws and turtle blood. Not so disgusting as you thought, I hope."
+  },
+  "743": {
+   "done": "A Healing Potion and a Recovery Potion. I feel better already; thank you."
+  },
+  "744": {
+   "done": "Ten Pheasants and ten Red Foxes. A fine day of hunting, young man."
+  },
+  "745": {
+   "done": "A wild Goat and a Bellwether dealt with. Our sheep can graze in peace and the wool will improve."
+  },
+  "746": {
+   "done": "Jute and Linen, four of each. I shall be cool and comfortable this summer."
+  },
+  "747": {
+   "done": "A pickaxe, a mould and a sewing kit. Now you have the tools for mining, forging and sewing."
+  },
+  "748": {
+   "done": "You have learned the hand skill. Walyze is a threat, so take care out there."
+  },
+  "749": {
+   "done": "Walyze, the Depressed Poet, is defeated. The citizens of Athens are safe, and the king will be grateful."
+  },
+  "750": {
+   "done": "Five Seafood from the Trader. You show the makings of a successful businessman."
+  },
+  "751": {
+   "done": "A thousand Provision. Now you can sail the vast ocean with your crew well fed."
+  },
+  "752": {
+   "done": "Ten boxes of olives from Istanbul. My customer will be pleased with them."
+  },
+  "753": {
+   "done": "Wheat and Mutton, five of each. The city's hunger eases after that sunken ship from Alexandria."
+  },
+  "754": {
+   "done": "Your eloquence has grown. A merchant learns more with every level."
+  },
+  "755": {
+   "done": "You have made a deposit at the Venice Bank. Your money is safer there than in your pocket."
+  },
+  "756": {
+   "done": "Four hundred Cannon Balls and a Ship Armour. The navy will use them against the Cretan pirates."
+  },
+  "757": {
+   "done": "Ten Peg Leg and ten Iron Fist Armed Ships destroyed. The Cretan pirates' nest is much weaker now."
+  },
+  "758": {
+   "done": "You have learned the hook skill. Now you can fetch the pirates' heads and raise our morale."
+  },
+  "759": {
+   "done": "A Grappling Hook from the shipyard. Now you are ready to board those pirates."
+  },
+  "760": {
+   "done": "Both ship captains defeated. The citizens will take heart from your victory."
+  },
+  "761": {
+   "done": "Ten of each, and the roads near Genoa are safer for it. The citizens will sleep easier tonight."
+  },
+  "762": {
+   "done": "The Wolf Lord's fang. With their leader gone, the wolves will not dare come back to Genoa."
+  },
+  "763": {
+   "done": "Steel Tooth and Golden Eye ships sunk, ten of each. Crete and Gibraltar will think twice before attacking Athens."
+  },
+  "764": {
+   "done": "A piece of ordinary letter paper, and just what I needed. Now I can write that letter of recommendation."
+  },
+  "765": {
+   "done": "Twenty goats and twenty bellwethers. The ranchers will be glad to have their pastures to themselves."
+  },
+  "766": {
+   "done": "Ten Peg Leg ships and ten Iron Fist ships sunk. The Cretan pirates have been taught a hard lesson."
+  },
+  "769": {
+   "done": "So Cracker Jack sent you. Here is your pound of quality sugar, no charge."
+  },
+  "773": {
+   "done": "A hundred thousand silver as deposit, then. The silk will go to Lisbon on time, storm or no storm."
+  },
+  "774": {
+   "done": "Twenty boxes of classy silk, fine goods. The aristocrats will not have to wear flax to their party."
+  },
+  "775": {
+   "done": "Sugar and sesame, and good measure of both. Now the shortbread can be baked."
+  },
+  "776": {
+   "done": "Fifty Shortbread, fresh and sweet. You have kept your side of the bargain, captain.",
+   "offer": "Bring me 50 Shortbread and I will see you rewarded with a speedy rise in level. Some you may bake, the rest you must gather yourself."
+  },
+  "777": {
+   "done": "Thirty Smuggler nameplates. Those cheats will not profit from smuggled Shortbread ingredients any longer."
+  },
+  "778": {
+   "done": "Hasan's ship is at the bottom of the sea. The skirmish at Malta was well fought."
+  },
+  "779": {
+   "done": "Admiral Basha's ship has gone down. Malta's defence held because of captains like you."
+  },
+  "780": {
+   "done": "Basha's elite ship sunk. Few captains could have done that in the defence of Malta."
+  },
+  "781": {
+   "done": "Twenty expert reports from the Barcelona Authenticator. These works of literature are safe from the ignorant."
+  },
+  "782": {
+   "done": "Twenty expertise reports, properly signed in Barcelona. The Alliance will gladly take these jewels."
+  },
+  "783": {
+   "done": "Twenty reports from the Authenticator in Barcelona. These ancient armor sets will be well studied."
+  },
+  "784": {
+   "done": "Hardy in Basra has his timber at last. The Basra trade should serve us well."
+  },
+  "785": {
+   "done": "Coral, pearl and black pearl delivered to Randhawa. The Bombay palace will be fine indeed."
+  },
+  "786": {
+   "done": "Sekisou Nakano has his ore and gold. We can trust the Nagasaki trade to carry on quietly."
+  },
+  "787": {
+   "done": "The Small Wildmen are cut down. The new world is a little less hostile for our pioneers."
+  },
+  "788": {
+   "done": "Those Flaming Pirate captains are dead. The island of eternal spring may be safe for honest ships now."
+  },
+  "789": {
+   "done": "The slave ships are sunk and the captives freed. The Alliance's good name is cleaned of this shame."
+  },
+  "790": {
+   "done": "The expert reports are in order. These legendary weapons will be properly recorded."
+  },
+  "791": {
+   "done": "Expert reports for the ancient art, all in order. The aristocrats will have their precious vases."
+  },
+  "792": {
+   "done": "A box of gold from Henry Kim, delivered to Lopez at Zhigu Port. The gold rush runs smoothly."
+  },
+  "794": {
+   "done": "The Reykjavik monsters are slain. People can walk there without fearing the beasts."
+  },
+  "795": {
+   "done": "Imperial Mausoleum robbers caught. The Ming government may now look kindly on our trade in China."
+  },
+  "796": {
+   "done": "One flag torn down. The rival alliance's morale will suffer for it."
+  },
+  "798": {
+   "done": "Satan and Azrael ships sunk, fifteen of each. The North Sea Fight keeps our fleet at the top."
+  },
+  "806": {
+   "done": "Ten Mystic Fruits from the suburbs of Istanbul. The Auto-planting Technology test can proceed."
+  },
+  "809": {
+   "done": "The Metal Tooth Ship's captain is dead. A traitor to the Ares Warrior Alliance has paid for his choice."
+  },
+  "812": {
+   "done": "Seven Brown Bears hunted on Mallorca Island. Now I may learn what the hunters smuggle there."
+  },
+  "816": {
+   "done": "A Frenzied Bear from Mallorca Island. This helps my study of how the bears differ."
+  },
+  "817": {
+   "done": "Fifteen Golden Eye ships destroyed at Gibraltar. Your faith in the fight was well placed."
+  },
+  "819": {
+   "done": "Two Pirate Kings dead at Crete. Their lord will no longer loot the caravans."
+  },
+  "827": {
+   "done": "A Dragon Lizard from Mallorca Island. That hard skin will make fine shoes."
+  },
+  "829": {
+   "done": "Twenty boxes of pork from the Venice Exchange. The carnival will be well supplied for the nobles."
+  },
+  "835": {
+   "done": "A Level 2 Terra Treasure Map, compounded from the pieces. The Barcelona experts guided you well."
+  },
+  "838": {
+   "done": "The Black Spider is dead. The way through the labyrinth's second floor lies open."
+  },
+  "848": {
+   "done": "William Dampier defeated between Malacca and Semarang. That notorious pirate will trouble no more ships."
+  },
+  "852": {
+   "done": "Your ship is at Level 6 now. The shipwrights have done a proper job."
+  },
+  "858": {
+   "done": "Francis Drake shot down on his own deck. That evil pirate has met the punishment he deserved."
+  },
+  "865": {
+   "done": "Five Skeleton Smuggling Ships damaged. The pirates' smuggling forces are weakened."
+  },
+  "868": {
+   "done": "Hilton Lace is dead on his own deck. The Mediterranean can be peaceful again."
+  },
+  "869": {
+   "done": "Yellow Stone Golems, Green Stone Golems and Giants, ten of each. Santa Maria Island holds fewer secrets now."
+  },
+  "870": {
+   "done": "The Tiger Armed Ships are destroyed. Ultraman can run his business in peace."
+  },
+  "871": {
+   "done": "Good to see you again. Take this gift, the leather item for your class skill."
+  },
+  "872": {
+   "done": "Level 55 already. Here are your Redeeming Vouchers for the Rewards Exchanger."
+  },
+  "873": {
+   "done": "Level 65, well done. Take these Redeeming Vouchers to the Rewards Exchanger."
+  },
+  "874": {
+   "done": "Level 75. Here is your Redeeming Voucher for the Rewards Exchanger."
+  },
+  "875": {
+   "done": "Level 85, a rare thing. Take this Redeeming Voucher to the Rewards Exchanger."
+  },
+  "876": {
+   "done": "A Rapid-fire Short Gun made. That should get Sparta out of his trouble and back to his shooting."
+  },
+  "877": {
+   "done": "A Phantom slain in the Taj Mahal. You have shown me your true fighting skills at level 90."
+  },
+  "879": {
+   "done": "So you have found Lance. Ryan in London will be glad to hear of his son after all these years."
+  },
+  "880": {
+   "done": "A Guardian Beast felled in the Imperial Mausoleum. A fine new start for a captain of your level."
+  },
+  "881": {
+   "done": "You have heard me out, captain. It eases an old navigator's heart to tell it."
+  },
+  "882": {
+   "done": "The Olympic audiences have reached Beijing safely. The old home of the Games thanks you."
+  },
+  "886": {
+   "done": "A box of gold at last, and you the first to bring it. I will buy it at your price."
+  },
+  "887": {
+   "done": "You will buy the mooncake ingredients in Zhigu for me? That is kind of you, traveller."
+  },
+  "888": {
+   "done": "Mooncake ingredients for Antie Annie in Quanzhou, the very best we sell. Take them with you."
+  },
+  "889": {
+   "done": "My mother's mooncake, all the way from Quanzhou. Thank you for the long journey, and for the letter I give you."
+  },
+  "890": {
+   "done": "A letter from my son. A mother could ask for no better gift, thank you."
+  },
+  "1000": {
+   "done": "You found the Trader. Good, let us see what he had to say to you."
+  },
+  "1051": {
+   "done": "The Golden Eye ship that robbed the young man is sunk. The Cretan pirates will not forget it."
+  },
+  "1052": {
+   "done": "The flag is back and the ship returned to the young man. Those dastardly pirates have been punished."
+  },
+  "1053": {
+   "done": "You come from Athens, then. I will give you the supplies you need for the Seville voyage."
+  },
+  "1054": {
+   "done": "Jackals, coyotes, wild wolves and the Wolf Lord, all dealt with. The outskirts of Seville are safe again."
+  },
+  "1055": {
+   "done": "You have reached Stockholm. Welcome to the Market, captain."
+  },
+  "1056": {
+   "done": "I hear you were asking about the stolen goods. I know where those pirates are; listen carefully."
+  },
+  "1057": {
+   "done": "Thirty of my goods back from those pirates. I am in your debt, captain."
+  },
+  "1058": {
+   "done": "So you want to know about enhancing gear. Come, I will show you."
+  },
+  "1059": {
+   "done": "Refining is a practical skill, and you took to it well. Keep practising with those materials."
+  },
+  "1060": {
+   "done": "The Viking is beaten and my stolen gems are back. You have my thanks."
+  },
+  "1061": {
+   "done": "Keep these stones for your gear. Drill the holes first, then set the stones in."
+  },
+  "1062": {
+   "done": "You come from Stockholm, bound for more supplies. Lisbon dock will see you well provisioned."
+  },
+  "1063": {
+   "done": "Good to see someone in this dark bar. Perhaps you can do a favor for an old woman."
+  },
+  "1064": {
+   "done": "Twenty Tomb Raiders put down, and the ring is back. You have no idea what it means to me."
+  },
+  "1065": {
+   "done": "A fine night's story, and the ring is home. Someone is waiting for you at the dock in Genoa."
+  },
+  "1066": {
+   "done": "So you know my daughter's secret. She only wanted to see the world, no matter what we wished."
+  },
+  "1067": {
+   "done": "A bag of gold for my fellow sailor, as the young lady asked. I will see it delivered."
+  },
+  "1068": {
+   "done": "The Alliance sent for you? Aye, I know. Go and speak to the officer."
+  },
+  "1069": {
+   "done": "You come from the Merchant Alliance. Athens has work for a captain like you."
+  },
+  "1070": {
+   "done": "Twenty poisonous Stinging Bees dead on Sicily Adventure Island. The island's resources are safer to reach."
+  },
+  "1071": {
+   "done": "You come to claim your silver. The Alliance pays what it owes."
+  },
+  "1072": {
+   "done": "A friend of Andrews, you say. Then you have come to the right place in Genoa."
+  },
+  "1073": {
+   "done": "Andrews sent you to me. I have a favor to ask first, before anything else."
+  },
+  "1074": {
+   "done": "Grizzly, black and brown bears cleared, five each. The goods can travel the rough road at last."
+  },
+  "1075": {
+   "done": "Goods from Sandy, safely carried to Alexandria. You have done him a great service."
+  },
+  "1076": {
+   "done": "So Hussein has stripped you of your goods. I will hear what you have to say."
+  },
+  "1077": {
+   "done": "The suburb is clear of beasts. You kept your promise to Hussein, though it was no easy task."
+  },
+  "1078": {
+   "done": "A Tomb Raider with the key to the Pyramid. The rock that blocked your way can be moved now."
+  },
+  "1079": {
+   "done": "The Bewitch, Dry and Giant Arm mummies are slain, five of each. Hussein must be pleased."
+  },
+  "1080": {
+   "done": "Hussein turned on you, and the goods woke evil spirits. You are lucky to have come away alive."
+  },
+  "1081": {
+   "done": "The goods are back with me. Now report to Andrews, who has come from Genoa."
+  },
+  "1082": {
+   "done": "Andrews' goods and his letter, safely brought to Venice. I will read it now."
+  },
+  "1083": {
+   "done": "Sicily's cave, full of resources and danger. I am the Explorer; you found me at last."
+  },
+  "1084": {
+   "done": "You found the Explorer at the end of the cave. His map on the envelope will serve us well."
+  },
+  "1085": {
+   "done": "Cyrus in Bordeaux. Aye, rude as ever, but you must go and see him."
+  },
+  "1086": {
+   "done": "Cyrus read the letter and warned you off. Lima, you must stop raving and listen."
+  },
+  "1087": {
+   "done": "Andrews' letter in your hand, then. I am the last man who needed to hear it."
+  },
+  "1088": {
+   "done": "I am satisfied with your work, captain. Go back to Genoa and report to Andrews."
+  },
+  "1089": {
+   "done": "You did what Andrews asked and hurt Chris to do it. Gisippus is pleased, but the price was high."
+  },
+  "1090": {
+   "done": "Andrews is satisfied with you, though you refused his offer. Go report to the Merchant Alliance Officer."
+  },
+  "1091": {
+   "done": "The sea serpents trouble the Alliance Officer, I hear. Let us talk of how you can help him."
+  },
+  "1092": {
+   "done": "Silver in hand, I see. Now we can talk plainly about those sea serpents."
+  },
+  "1093": {
+   "done": "The tavern sent you? Antidote for the sea serpents, aye. I can make it."
+  },
+  "1094": {
+   "done": "Ten Jute, as promised. The antidote will be ready, though it will dull your hearing for a while."
+  },
+  "1095": {
+   "done": "You come from the tavern, all the way to London. I will hear what you need."
+  },
+  "1096": {
+   "done": "Your ship needs an overhaul before sailing to the island. The silver is enough, I will do it."
+  },
+  "1097": {
+   "done": "Your ship is ready and you have landed on Santa Maria Island. The sea serpents are near."
+  },
+  "1098": {
+   "done": "Swift, Herculean and Armoured Sea Serpents, ten of each, slain. The Alliance is rid of its trouble."
+  },
+  "1099": {
+   "done": "The sea serpents are slain and the Alliance's party was a fine one. I am glad I could help."
+  },
+  "1101": {
+   "done": "The captain of the Mystic wants you in a small ship. Take one from the ship worker."
+  },
+  "1104": {
+   "done": "Two hundred provisions for the voyage. Good, the crew will not go hungry."
+  },
+  "1105": {
+   "done": "The ship is ready, then. Report to me, captain; let us see what remains."
+  },
+  "1107": {
+   "done": "Four cannons for pirates at sea. A wise precaution before sailing out."
+  },
+  "1108": {
+   "done": "One hundred cannonballs bought and loaded. The ship is armed for the practice."
+  },
+  "1109": {
+   "done": "The ship's weapons are ready. Good work, we can proceed with the Sea Battle Practice."
+  },
+  "1500": {
+   "done": "Here are your vouchers, according to your level. Spend them well."
+  },
+  "1526": {
+   "done": "Two bananas, apples, herbs and rice. Ha, you fell for it, but you did well."
+  },
+  "60102": {
+   "done": "This parcel has reached me from Hamburg. The Alliance thanks you for carrying it safely."
+  },
+  "60103": {
+   "done": "Frenzied Bears from Mallorca Island, dealt with. The Alliance is grateful."
+  },
+  "60301": {
+   "done": "Five North Sea Golden Eye ships sunk on the way to Dakar. Now tell me what King said of the pirates."
+  },
+  "60302": {
+   "done": "The weapon drawing arrives safe from Venice. You have carried it well."
+  },
+  "60401": {
+   "done": "Ten Golden Eye ships sunk for the benefit of Iceland. Their pirates have lost many men today."
+  },
+  "60402": {
+   "done": "Pirate Saberers killed on Crete Island. The Mediterranean is a little safer for honest merchants."
+  },
+  "60403": {
+   "done": "The watches from Bordeaux, safe in my hands. Thank you for bringing the parcel."
+  },
+  "60702": {
+   "done": "Jackal Armed Ships and Raiding Ships, five of each, sunk. The Queen's worry is eased."
+  },
+  "60801": {
+   "done": "Five Golden Eye ships sunk. The port is safer for it."
+  },
+  "61001": {
+   "done": "The parcel from Barcelona, and the scholar's wish is met. Your carrying is appreciated."
+  },
+  "61002": {
+   "done": "Goods from London, intact. Thank you for the safe delivery."
+  },
+  "61102": {
+   "done": "One Steel Tooth Armed Ship from Gibraltar sunk. The pirates will have taken the bait."
+  },
+  "61103": {
+   "done": "Five pieces of Canvas from Stockholm. They will serve for the new battle ships."
+  },
+  "61201": {
+   "done": "The Queen Bees, Killer Bees and Poison Stingers are slain. Now we know why our explorers vanished on Sicily."
+  },
+  "61202": {
+   "done": "The Fruit Jam bought and a Steel Tooth Armed Ship sunk. A fine day's work for the Alliance."
+  },
+  "61203": {
+   "done": "A parcel from Madeira for the handmaiden. You have carried it carefully."
+  },
+  "61601": {
+   "done": "Five Corsica Iron Fist ships sunk. The Corsica Battlefield is quieter for it."
+  },
+  "61602": {
+   "done": "The cargo from Bordeaux, delivered whole. The Alliance thanks you for the escort."
+  },
+  "61603": {
+   "done": "Tomb Raider swordsmen killed near Alexandria. Good information on them, and a good fight too."
+  },
+  "61801": {
+   "done": "The Wolf Lord is dead. Genoa's suburb should be quiet now."
+  },
+  "61802": {
+   "done": "Three pirate ships sunk off Genoa. The sea lanes are a little safer."
+  },
+  "61803": {
+   "done": "One Corsica Steel Tooth Armed Ship sunk. Corsica Battlefield will remember that."
+  },
+  "62201": {
+   "done": "The Wolf Lord is down, and the gangs of wild wolves will scatter. You were wise to carry potions."
+  },
+  "62202": {
+   "done": "Ten Peg Leg Raiding Ships sunk. They were aggressive, now they are not."
+  },
+  "62204": {
+   "done": "Four pirate ships sunk off Venice. Good sea battle practice, captain."
+  },
+  "62402": {
+   "done": "The parcel from Alexander, delivered. Thank you for carrying it safely."
+  },
+  "62404": {
+   "done": "Four Light Pirate Ships sunk off Athens. The smugglers have been struck."
+  },
+  "62406": {
+   "done": "A Crete Peg Leg Armed Ship sunk. Your reconstructed ship fought well."
+  },
+  "62407": {
+   "done": "The present from Istanbul has arrived safe. The Alliance thanks you."
+  },
+  "62408": {
+   "done": "The Wild Wolf is dead at Tripoli. The Adventurer Alliance will rest easier because of you."
+  },
+  "62602": {
+   "done": "The parcel from Beirut, safely come. Thank you for bringing it."
+  },
+  "62603": {
+   "done": "Fifteen goats, enough for the Trader's contract. The mutton will reach his client after all."
+  },
+  "62604": {
+   "done": "Six Reindeer killed around Istanbul. Travellers can pass without fear."
+  },
+  "62605": {
+   "done": "A Crete Peg Leg Raiding Ship sunk. Pirates may be cunning, but you found one."
+  },
+  "62606": {
+   "done": "The medicine from Alexander arrives in good time. Thank you for carrying it."
+  },
+  "62607": {
+   "done": "Five Crete Peg Leg Armed Ships sunk. The Alliance needs captains with such battle ability."
+  },
+  "62608": {
+   "done": "The Mad Blacksmith is brought to his senses. I hope my falchion will be forged soon."
+  },
+  "63001": {
+   "done": "The tailor's parcel from Alexander, safe in my hands. Thank you for bringing it."
+  },
+  "63002": {
+   "done": "The present from Istanbul, delivered. The Alliance thanks you."
+  },
+  "63003": {
+   "done": "Four Light Pirate Ships sunk off Beirut. The smuggling ships are struck."
+  },
+  "63004": {
+   "done": "Six Goats killed around Beirut. Travellers will walk more safely now."
+  },
+  "63005": {
+   "done": "Four pirate ships sunk off Beirut. The sea lanes are the safer for it."
+  },
+  "63006": {
+   "done": "Goods from Athens, delivered whole. Thank you for the escort."
+  },
+  "63007": {
+   "done": "Six Greedy Merchants dealt with around Beirut. Travellers will breathe easier."
+  },
+  "63009": {
+   "done": "A Greedy Merchant dealt with, and your battleships rebuilt. The Alliance is better armed today."
+  },
+  "63202": {
+   "done": "Five Peg Leg Smuggling Ships beaten down. The pirates' smugglers are weakened."
+  },
+  "63204": {
+   "done": "A Stinky Mummy slain near Alexander. The road is safer for travellers."
+  },
+  "63205": {
+   "done": "A Crete Peg Leg Raiding Ship attacked. You carried your goods and drew them out well."
+  },
+  "63206": {
+   "done": "Five Crete Peg Leg Armed Ships beaten down at Crete. The Merchant Alliance can breathe again."
+  },
+  "63207": {
+   "done": "The goods from Beirut, safely come. Thank you for the escort."
+  },
+  "63208": {
+   "done": "The Evil Alchemist is dead? Then his poisons will trouble the innocent no more. The people owe you thanks."
+  },
+  "63301": {
+   "done": "The jackals of the suburb thinned out, then. Travelers may walk the road without fear of the packs."
+  },
+  "63302": {
+   "done": "Ten Corsica peg leg raiders sunk. The sea lanes are safer for honest merchants today."
+  },
+  "63303": {
+   "done": "Five Corsica iron hand raiders sent down. The merchant ships carrying fine goods can sail more easily now."
+  },
+  "63304": {
+   "done": "Five stings from Sicily, and you are not poisoned. The Adventurer Alliance members will rest easier on that island."
+  },
+  "63401": {
+   "done": "The coyotes will trouble no more travelers on the suburb road. You have done the alliance a service."
+  },
+  "63402": {
+   "done": "The Corsica peg leg raiders are sunk, all ten. Our ships may sail in peace for a while."
+  },
+  "63403": {
+   "done": "Five Corsica iron hand armed ships at the bottom of the sea. Few captains have dared as much."
+  },
+  "63502": {
+   "done": "Five North Sea Golden Eye armed ships sunk. The North Sea is a little quieter for it."
+  },
+  "63503": {
+   "done": "The Vikings are cut down, five of them. The civilians there will be glad, and so am I."
+  },
+  "63601": {
+   "done": "Five Gibraltar Jackal raiding ships sunk. That is a good deed for the Glory of the Alliance."
+  },
+  "63701": {
+   "done": "The Wolf Lord is dead. Travellers around Las Palmas may walk without fear again."
+  },
+  "63702": {
+   "done": "Ten Gibraltar Jackal raiding ships gone. The Alliance is proud of your sailing."
+  },
+  "63801": {
+   "done": "Three Viking Leaders slain in the north. Here, take the License to Goree Island Dungeon in exchange for the Task Card."
+  },
+  "63802": {
+   "done": "Five Gibraltar Falcon raiding ships sunk. The Falcon Pirates will think twice before raiding here again."
+  },
+  "63901": {
+   "done": "Two Yellow Stone Golems down on Santa Maria Island. Your report on the old legend is welcome. The Task Card is returned."
+  },
+  "63902": {
+   "done": "Herculean Sea Serpents at Santa Maria Island, then the legend was true. You have returned the Task Card as asked."
+  },
+  "64001": {
+   "done": "Two Green Stone Golems felled on Santa Maria Island. The tale of the prehistory Golems is no idle story, it seems."
+  },
+  "64002": {
+   "done": "Three pirate ships sunk off Luanda. The sea lanes are clearer, and the merchants will thank you."
+  },
+  "64101": {
+   "done": "Two Giants slain on Santa Maria Island. So the old legend of prehistory Giants holds true. I will keep the Task Card."
+  },
+  "64102": {
+   "done": "A Swift Sea Serpent slain, and the legend proved true. You brought the Task Card back, as I asked."
+  },
+  "64201": {
+   "done": "Two Giant Lords felled on Santa Maria Island. The legend of the prehistory Stone Golems grows clearer for it."
+  },
+  "64202": {
+   "done": "Three pirate ships sunk off Mozambique. The sea lanes are safer for it, captain."
+  },
+  "64302": {
+   "done": "The King of the Sea Serpents is dead. That is a deed for the songs. Here is your License in exchange for the Task Card."
+  },
+  "64401": {
+   "done": "Ten Aden Bay Falcon armed ships sunk. Trouble around Aden Port is eased, and the Alliance is grateful."
+  },
+  "64402": {
+   "done": "Three pirate ships sunk off Aden. The merchants will cross the sea lanes with lighter hearts."
+  },
+  "64501": {
+   "done": "Ten armed ships and ten raiding ships of the Aden Bay Jackals, sunk. The Red Sea has you to thank for its peace."
+  },
+  "64602": {
+   "done": "You killed the Minotaur in the Double Axes Labyrinth. That is proof enough that the legend of Crete was true."
+  },
+  "64801": {
+   "done": "The Rhinoceros of Congo Jungle is slain. A hard beast to bring down, well done."
+  },
+  "64802": {
+   "done": "You found Borobudur and defeated the Stone Buddha that guards it. That is a tale worth telling."
+  },
+  "65001": {
+   "done": "The black fox spirit is slain, so Nalin may finish translating his books in peace. Good work."
+  },
+  "65201": {
+   "done": "Ten Nanyang Falcon raiding ships sunk. That is a fine deed for the Glory of the Ares Warrior Alliance."
+  },
+  "65202": {
+   "done": "The parcel is for me? Thank you for carrying it to Malacca. I will see it reaches the right hands."
+  },
+  "65301": {
+   "done": "This parcel is for me, from the old woman. Thank you for carrying it all the way to Nagasaki."
+  },
+  "65302": {
+   "done": "Five Skeleton armed ships and five raiding ships of the Ryukyu Islands sunk. The Japanese pirates are fewer by ten."
+  },
+  "65401": {
+   "done": "Ten Ryukyu Skeleton armed ships and ten raiding ships sunk. Seoul is safer behind your guns."
+  },
+  "65402": {
+   "done": "Three pirate ships sunk off Seoul. The smugglers' lanes grow quiet, thanks to you."
+  },
+  "65502": {
+   "done": "Three pirate ships sunk off Nagasaki. You answered the challenge well, captain."
+  },
+  "65701": {
+   "done": "Five Tiger smuggling ships and five Tiger armed ships sunk. The port is more secure for it."
+  },
+  "65702": {
+   "done": "Five Skeleton raiding ships and five smuggling ships sunk. You have shown courage enough for the Navy."
+  },
+  "65801": {
+   "done": "The White Eye Tiger is slain, and its bones will serve the Medical Liquor. The shortage of Tiger Bone eases."
+  },
+  "65802": {
+   "done": "Ten Ryukyu Nightmare raiding ships sunk. Our neighboring countries will sleep more safely."
+  },
+  "70101": {
+   "done": "Two hundred fifty rolls of Wool Fabric, soft and warm. The people of Oslo will be glad of them in this cold."
+  },
+  "70102": {
+   "done": "Two hundred watches, and just in time for our Sense of Time sale. The Merchant Guild thanks you."
+  },
+  "70103": {
+   "done": "Four hundred Violins, finely made. The music-loving Norwegians will not leave them on the shelf long."
+  },
+  "70104": {
+   "done": "Four hundred Pendant Lamps. They will sell as fast as the last ones did. Good work."
+  },
+  "70105": {
+   "done": "Two hundred fifty Western Medical Liquor, as the guild needed. The Reykjavik trip paid off."
+  },
+  "70301": {
+   "done": "Two hundred cases of Fruit Jam. Now the people of Hamburg can have their sandwich breakfasts."
+  },
+  "70302": {
+   "done": "Two hundred fifty casks of Vodka for the tavern. Winter may come now, we are ready."
+  },
+  "70303": {
+   "done": "Three hundred Scorpion Venom, and not a drop wasted from Accra. The guild's research can go on."
+  },
+  "70304": {
+   "done": "Five hundred Pilose Antler Decorations. The fireplaces of Hamburg will have them again."
+  },
+  "70402": {
+   "done": "Sixty Champagne from Bordeaux. Life is to be enjoyed, and now it will be."
+  },
+  "70403": {
+   "done": "Two hundred fifty Carpets for Count Robert's castle. The old ones will soon be gone."
+  },
+  "70404": {
+   "done": "Sculptures, Wood Carvings, Antiques and Bronze ware, all as ordered. Count Hjalmar's castle will look splendid."
+  },
+  "70405": {
+   "done": "A hundred fifty Bear's Gallbladders from Hamburg. The Duke's long illness may yet be cured."
+  },
+  "70701": {
+   "done": "One hundred fifty Mirrors. The ladies will be pleased, and so shall my ledger be."
+  },
+  "70702": {
+   "done": "Beer, Vodka, Jewelry and Leather, a hundred fifty of each. Lord Edward may prepare the royal banquet for Her Majesty."
+  },
+  "70703": {
+   "done": "Velvet, Leather and Wool, two hundred fifty of each. The Bard shall have his costumes for the stage."
+  },
+  "70704": {
+   "done": "Timber, Bronze, Ivory and Spices, all in full measure. The army and our allies shall have what they were promised."
+  },
+  "70801": {
+   "done": "Twenty-five baskets of Apples and the same of Grapes. The nobles will have their Fruit Salad."
+  },
+  "70802": {
+   "done": "Two hundred fifty Mirrors for the Kaleidoscope workshop. The new patterns of light will soon be made."
+  },
+  "70803": {
+   "done": "Three hundred Cotton Fabric from Genoa. Sweatproof cloth is what the customers want."
+  },
+  "70804": {
+   "done": "Leather and Jewelry, two hundred cases of each. The ladies will have their purses and ornaments."
+  },
+  "70805": {
+   "done": "Marijuana and Tobacco, all of it taken from Carvis's trade. The Laborer Guild may now study their antidotes."
+  },
+  "71002": {
+   "done": "Coffee and Sugar, as the nobles like it. A hot, fresh cup will warm Bordeaux."
+  },
+  "71003": {
+   "done": "A hundred eighty Scorpion Venom from Accra. The witch will have what she needs."
+  },
+  "71101": {
+   "done": "A hundred fifty cases of Ironware, delivered in time. Portugal will need every piece for the war."
+  },
+  "71102": {
+   "done": "Two hundred cases of Canvas. We shall hold them in reserve for the war."
+  },
+  "71103": {
+   "done": "Four hundred rolls of Wool. The Laborer Guild can now copy the Oriental Brush Pens."
+  },
+  "71104": {
+   "done": "Antiques and Carvings, a hundred fifty and three hundred fifty. Governor General Antonio will have his diplomatic gifts."
+  },
+  "71202": {
+   "done": "Seventy-five Porcelain from Beirut. The nobles' china collection will be admired."
+  },
+  "71203": {
+   "done": "Two hundred fifty rolls of Wool, before the first snow. The Tailor will be busy knitting sweaters now."
+  },
+  "71204": {
+   "done": "Two hundred cases of Carvings. Their artistry will fetch a fine price back in Seville."
+  },
+  "71205": {
+   "done": "Tulips and Spice, enough for the perfume makers. The pretty girls of Seville will be pleased."
+  },
+  "71601": {
+   "done": "Fifty barrels of Salt from Athens. The ladies shall have their bath salts at last."
+  },
+  "71602": {
+   "done": "A hundred barrels of Brandy from Lisbon. Now the special mixed wine can be made."
+  },
+  "71603": {
+   "done": "A hundred cases of Glassware from Lisbon. The wineglasses will be splendid."
+  },
+  "71604": {
+   "done": "Two hundred Pilose Antlers. The bullfighters will have their Strengthening Recipe."
+  },
+  "71802": {
+   "done": "Seventy-five cases of Glassware, richly decorated. The order shall be filled."
+  },
+  "71803": {
+   "done": "Olive Oil and watches, fifty of each, from Venice. They sell well in Genoa."
+  },
+  "71804": {
+   "done": "Vodka, Rum, Brandy and Beer, sixty barrels each. The tavern shelves will be full again."
+  },
+  "72201": {
+   "done": "Twenty baskets of Apples from Barcelona. The ladies of Venice will have their beauty treatment."
+  },
+  "72202": {
+   "done": "Twenty baskets of Beef from Tripoli. The nobles will have their steaks."
+  },
+  "72204": {
+   "done": "Sixty baskets of Grapes from Algiers. The trade went well, then."
+  },
+  "72205": {
+   "done": "Tableware, Mirrors, Brandy and Champagne. The Nicolosi ball will be a grand one now."
+  },
+  "72407": {
+   "done": "Twenty-five Mutton from Alexandria. The Merchant Prince's banquet can go ahead."
+  },
+  "72409": {
+   "done": "Seventy-five Marble from Alexandria. The Viscount's mansion will rise nicely."
+  },
+  "72602": {
+   "done": "Twenty baskets of Fish. The merchants from Beirut will be satisfied at that price."
+  },
+  "72603": {
+   "done": "Twelve baskets of Olives from the Trader. Good, the sale of Wheat went well too."
+  },
+  "72605": {
+   "done": "Twenty Olives and ten Tomatoes. The merchant will be glad of his bargain."
+  },
+  "72606": {
+   "done": "Twelve baskets of Wheat from Alexandria. It will ease Istanbul's poor harvest a little."
+  },
+  "72607": {
+   "done": "Twelve baskets of Pork from Venice. The local merchant will be pleased with the trade."
+  },
+  "72608": {
+   "done": "Wheat and Soybeans for the starving. Doctor Burrell will be grateful for your help."
+  },
+  "72609": {
+   "done": "Mutton, Beef and Grapes, forty of each. The sacrifices for Allah will be as rich as before."
+  },
+  "72610": {
+   "done": "Twelve baskets of Oranges from Venice. The market will be pleased with them."
+  },
+  "73004": {
+   "done": "Ten baskets of Wheat. Now they can go to Suhrabu's."
+  },
+  "73005": {
+   "done": "Twenty baskets of Dates. The tavern will be glad of them."
+  },
+  "73007": {
+   "done": "Twelve baskets of Bananas from Athens. The fruit market will sell them quickly."
+  },
+  "73009": {
+   "done": "Fish, Mutton and Beef, all in good measure. The food market will be stocked again."
+  },
+  "73205": {
+   "done": "Thirty-five Wool Fabric from Istanbul. That is what the guild needed for Athens."
+  },
+  "73301": {
+   "done": "A hundred Olives from Istanbul, bitter and green. Just what the guild wanted."
+  },
+  "73302": {
+   "done": "A hundred baskets of Salt from Athens. Now we can make our Salted Beef."
+  },
+  "73303": {
+   "done": "Fifty cases of Ironware, durable goods. The order shall be filled."
+  },
+  "73304": {
+   "done": "Wool and Carvings, as asked. You may now learn where the golden lines of the Mediterranean lie."
+  },
+  "73401": {
+   "done": "Fifty Marble from Alexander. The guild is satisfied."
+  },
+  "73402": {
+   "done": "A hundred cases of Canvas. The shipyard will be glad, and the ships will sail."
+  },
+  "73403": {
+   "done": "A hundred fifty cases of Saffron. The army's recruits will be treated for their ailments."
+  },
+  "73404": {
+   "done": "Three hundred thirty-three Marijuana from Dakar. The guild can put it to the use of medicine."
+  },
+  "73501": {
+   "done": "Champagne and Brandy, seventy-five casks each. The tavern's centennial can be celebrated properly."
+  },
+  "73502": {
+   "done": "Ninety watches and ninety Glassware, both scarce in Stockholm. They will sell quickly."
+  },
+  "73503": {
+   "done": "Two hundred casks of Vodka. The patrons at the centennial will be content."
+  },
+  "73504": {
+   "done": "Three hundred baskets of Tulips. Countess Ellis's grave will be covered in her favorite flowers."
+  },
+  "73601": {
+   "done": "Beef and Grapes, thirty baskets each. The soldiers of Madeira will have better dishes."
+  },
+  "73602": {
+   "done": "A hundred fifty cases of Spice. The housewives of Madeira will be glad."
+  },
+  "73603": {
+   "done": "A hundred fifty cases of Coffee, bitter and fashionable. The people here will drink it gladly."
+  },
+  "73604": {
+   "done": "Three hundred cases of Tobacco. The soldiers will have what they crave, and better it than marijuana."
+  },
+  "73701": {
+   "done": "A hundred fifty jars of Olive Oil. Now sunbathers in Las Palmas can grease their skin."
+  },
+  "73702": {
+   "done": "Rose Oil and Jewelry, a hundred each. The maidens will be dressed for their lovers."
+  },
+  "73703": {
+   "done": "A hundred Pendant Lamps from Reykjavik. The villa will be luxurious indeed."
+  },
+  "73704": {
+   "done": "A hundred Bear's Gallbladders from Hamburg. The folk recipe can be prepared now."
+  },
+  "73801": {
+   "done": "Two hundred Cabinets from Amsterdam. Good containers for the cargo."
+  },
+  "73802": {
+   "done": "Three hundred barrels of Rum. The sailors will be less homesick for a while."
+  },
+  "73803": {
+   "done": "Four hundred Isatis Root from Basra. Dakar will have its remedy against the influenza."
+  },
+  "73901": {
+   "done": "Two hundred fifty Datura from Muscat. Just what the guild asked for."
+  },
+  "73902": {
+   "done": "Ironware, Tobacco and Recovery Potions. Mr. Ether's cigarette factory will keep running."
+  },
+  "73903": {
+   "done": "Sword Ornaments, Datura, Incitantia and Broad Poleaxes. Mr. McMahon will have his wrestling arena."
+  },
+  "74001": {
+   "done": "A hundred twenty-five Glassware from Lisbon. Scarce goods, and precious."
+  },
+  "74002": {
+   "done": "Two hundred fifty Saffron from Bordeaux. The Aboriginal recipe can be made."
+  },
+  "74101": {
+   "done": "A hundred Pendant Lamps from Reykjavik. The transfer station will be well lit."
+  },
+  "74102": {
+   "done": "Three hundred fifty Ironware from Suez. The plantation can expand now."
+  },
+  "74201": {
+   "done": "Two hundred jars of Chinese Tea. The guild will be pleased with your purchase."
+  },
+  "74203": {
+   "done": "Amber, Ivory and Leather, two hundred each. The workshop boss can expand his production."
+  },
+  "74301": {
+   "done": "Yellow Wine and Rice Wine, a hundred fifty barrels each. The Westerner shall keep his side of the bet."
+  },
+  "74303": {
+   "done": "Twenty-five Olive Oil from Basra. The guild's order is complete."
+  },
+  "74401": {
+   "done": "Lichee and Tea, a hundred eighty cases each. The millionaire Tullah and his wife will be content."
+  },
+  "74403": {
+   "done": "Twenty-five Olive Oil from Basra. The wise man's test is done."
+  },
+  "74501": {
+   "done": "Fifteen Isatis Root from Basra, as asked. Fashion in Northern Europe shall be served."
+  },
+  "74503": {
+   "done": "Skeleton Heads, Scorpion Tails, Pure Silver and Ivory. The strange artist will have his materials."
+  },
+  "74601": {
+   "done": "Rice, Cabinets and Chests, eighty each, for the guild in Semarang. The consignment is complete."
+  },
+  "74602": {
+   "done": "Coffee and Tea, a hundred jars each, for the gastronomist in Genoa. The consignment is in good order."
+  },
+  "74603": {
+   "done": "Four hundred cases of Silk Fabric. The veils will be soft and delicate."
+  },
+  "74702": {
+   "done": "Ambergris, Cinnamon, Catnip and Recovery Leaf. The Exorcism Incense may be made, and the poor girl may rest."
+  },
+  "74703": {
+   "done": "Two Diamonds, then. The Love Ordeal grows closer to completion."
+  },
+  "74801": {
+   "done": "Vegetables and Apples for the fast days. The devout Buddhists will have what they need."
+  },
+  "74802": {
+   "done": "Twenty Conchostraca incense for burning and prayer. The temple will be glad."
+  },
+  "74803": {
+   "done": "Twenty-five Spices from Mogadishu. The pilgrims will be served."
+  },
+  "74901": {
+   "done": "Two hundred cases of Ironware for the diggers. The treasure hunters will have their tools."
+  },
+  "75001": {
+   "done": "Eighty Porcelain from Zhigu or Quanzhou. Fine Chinese goods, thank you."
+  },
+  "75002": {
+   "done": "Crystals and Recovery Potions, all brought back. Trade between China and Malacca thrives."
+  },
+  "75101": {
+   "done": "Vegetables, Yellow Wine and Level 4 Cloth. Remote Semarang will be well supplied."
+  },
+  "75102": {
+   "done": "Twenty Silverware from Tourane. The medicine purchase can be completed."
+  },
+  "75201": {
+   "done": "Two hundred fifty jars of Cinnamon. The locals prize it highly."
+  },
+  "75202": {
+   "done": "Pepper and Spice, as ordered. The local cuisine will be spicy and delicious."
+  },
+  "75203": {
+   "done": "Two hundred Pure White Lotus from Cape Town. The medical study can now proceed."
+  },
+  "75301": {
+   "done": "Carpets, Dye, Level 4 Timber and Copper. The Gaojia Opera shall be a fine performance."
+  },
+  "75303": {
+   "done": "Twenty-five Porcelain from Zhigu. The navy base expansion can proceed."
+  },
+  "75401": {
+   "done": "Gold, Pearls, Level 7 Timber and Pure White Lotus. Korea's industry will be rebuilt with these goods."
+  },
+  "75402": {
+   "done": "Twenty Silk Fabric from Zhigu. The guild is satisfied."
+  },
+  "75501": {
+   "done": "Three hundred Isatis Root from Sri Lanka. The order is filled."
+  },
+  "75502": {
+   "done": "Gold, Ivory, Pearls and Diamonds. The Workshop Boss will make fine ornaments."
+  },
+  "75602": {
+   "done": "Twenty Korean Ginseng from Seoul. It will go well with the Sashimi."
+  },
+  "75603": {
+   "done": "Twenty-five Porcelain from Zhigu. You have passed the Merchant's test."
+  },
+  "75701": {
+   "done": "Fifteen pieces of Lacquered work from Seoul. It may help the sick princess."
+  },
+  "75702": {
+   "done": "Twenty Canvas from Nagasaki. The number is right, as I guessed."
+  },
+  "75801": {
+   "done": "Forty jars of Tea. Sumi Kurokawa will be delighted with the tea ceremony."
+  },
+  "75802": {
+   "done": "Ninety-six Ambergris from Nagasaki. The exorcism may be carried out."
+  },
+  "75803": {
+   "done": "Twenty-five Mutton from Alexander. A top merchant knows his goods."
+  },
+  "80101": {
+   "done": "Ten Rapid-fire Breech Loaders. The warehouse is a little fuller, and the city better armed."
+  },
+  "80102": {
+   "done": "Five Beluga Figureheads, as I asked. Now I can give you what I promised."
+  },
+  "80103": {
+   "done": "The Exquisite Gift and the fine weapons, as the test required. You are fit for the nobles' task."
+  },
+  "80301": {
+   "done": "Five Female Boatswain Caps. The tailors will be glad to dress the sailors."
+  },
+  "80302": {
+   "done": "Sixty cases of Coffee. The impatient folk will be satisfied at last."
+  },
+  "80401": {
+   "done": "Fifteen Secondary Recovery Potions. A fair trade for that ax from the suburb."
+  },
+  "80402": {
+   "done": "Eighty Level 5 logs. The city hostel will be glad of them."
+  },
+  "80701": {
+   "done": "Twenty pieces of Brass. They will go straight into the new defenses."
+  },
+  "80702": {
+   "done": "Eight bolts of Level 5 Cloth and seven Level 4 Timber. The Uniform is yours."
+  },
+  "80703": {
+   "done": "You have what I asked for. Take my recommendation to Queen Elizabeth."
+  },
+  "80801": {
+   "done": "Twenty Secondary Recovery Potions. The soldiers at the front will need every one."
+  },
+  "80802": {
+   "done": "Three Fire Beluga Figureheads. The shipyard will be pleased to have them."
+  },
+  "81001": {
+   "done": "Thirty Level 4 Timber. Good lumber for the defenses."
+  },
+  "81002": {
+   "done": "Twenty Secondary Poison. The Vineyard order can be filled."
+  },
+  "81003": {
+   "done": "One Light Double-edged Sword. A fine start for the army stores of France."
+  },
+  "81101": {
+   "done": "Thirty ingots of Bronze. The city's walls will be stronger for it."
+  },
+  "81102": {
+   "done": "Forty Notoginseng roots. The local alchemists will be eager to begin."
+  },
+  "81103": {
+   "done": "Four Merchant Prince Dresses, well made. The Merchant Guild will be pleased."
+  },
+  "81201": {
+   "done": "Five Precise Long Barrel Guns. The new recruits will be properly armed."
+  },
+  "81202": {
+   "done": "Forty Thymes. The alchemists will be able to brew their Healing Potions."
+  },
+  "81203": {
+   "done": "Two Fire Lion Figureheads. They will sell well to ships passing the Mediterranean."
+  },
+  "81204": {
+   "done": "Two hundred High-level Incitantia. Ships calling here will not lack provisions."
+  },
+  "81601": {
+   "done": "Twenty Secondary Healing Potions. The soldiers need more than the low-level kind."
+  },
+  "81602": {
+   "done": "Two Male Cannoneer Uniforms. I will send them on to the Ares Warrior Alliance."
+  },
+  "81603": {
+   "done": "Level 4 Lumber and Bronze, twenty of each. The Laborer Guild warehouse can be built."
+  },
+  "81801": {
+   "done": "Five Light Western Swords. The blacksmith will make his deadline now."
+  },
+  "81802": {
+   "done": "Level 3 Lumber and Pig Iron. The walls will be mended against the pirates."
+  },
+  "81803": {
+   "done": "Sixty Isatis Root leaves. The wounded will have their medicine."
+  },
+  "82201": {
+   "done": "A Light Western Sword, well forged. Fine work for a modern fencer."
+  },
+  "82202": {
+   "done": "Ten Level 3 Timber. Your felling skill is plainly good."
+  },
+  "82203": {
+   "done": "A hundred Thymes and thirty seeds. That is a very good harvest."
+  },
+  "82204": {
+   "done": "Five Advanced Warrior Uniforms. The Ares Warrior Alliance will be well supplied."
+  },
+  "82401": {
+   "done": "Sixty Impure Minerals. You have the knack of mining now."
+  },
+  "82402": {
+   "done": "Sixty Level 1 logs. You have the knack of felling now."
+  },
+  "82403": {
+   "done": "Forty Linen, grown well. You have the knack of planting now."
+  },
+  "82404": {
+   "done": "Two Fire Swordfish Figureheads. A good first piece of shipbuilding."
+  },
+  "82405": {
+   "done": "A Broad, a Light and a High-level Cutlass. Three good blades from one drawing."
+  },
+  "82406": {
+   "done": "Thirty bolts of Level 1 Cloth. Your sewing is coming along."
+  },
+  "82407": {
+   "done": "A Low-level Healing Potion, well brewed. Your alchemy is off to a good start."
+  },
+  "82601": {
+   "done": "Sixty Impure Minerals. You have the knack of mining now."
+  },
+  "82602": {
+   "done": "Sixty Level 1 logs. You have the knack of felling now."
+  },
+  "82603": {
+   "done": "Forty Mystic Fruit, grown well. You have the knack of planting now."
+  },
+  "82604": {
+   "done": "Two Fire Swordfish Figureheads. A good first piece of shipbuilding."
+  },
+  "82605": {
+   "done": "A Broad, a Light and a High-level Cutlass. Three good blades from one drawing."
+  },
+  "82606": {
+   "done": "Thirty bolts of Level 1 Cloth. Your sewing is coming along."
+  },
+  "82607": {
+   "done": "A Low-level Healing Potion, well brewed. Your alchemy is off to a good start."
+  },
+  "83001": {
+   "done": "Sixty Impure Minerals. You have the knack of mining now."
+  },
+  "83002": {
+   "done": "Sixty Level 1 logs. You have the knack of felling now."
+  },
+  "83003": {
+   "done": "Forty Affine Cudweed, grown well. You have the knack of planting now."
+  },
+  "83004": {
+   "done": "Two Fire Swordfish Figureheads. A good first piece of shipbuilding."
+  },
+  "83005": {
+   "done": "A Broad, a Light and a High-level Cutlass. Three good blades from one drawing."
+  },
+  "83006": {
+   "done": "Thirty bolts of Level 1 Cloth. Your sewing is coming along."
+  },
+  "83007": {
+   "done": "A Low-level Healing Potion, well brewed. Your alchemy is off to a good start."
+  },
+  "83201": {
+   "done": "Sixty Impure Minerals. You have the knack of mining now."
+  },
+  "83202": {
+   "done": "Sixty Level 1 logs. You have the knack of felling now."
+  },
+  "83203": {
+   "done": "Forty Langdu, grown well. You have the knack of planting now."
+  },
+  "83204": {
+   "done": "Two Fire Swordfish Figureheads. A good first piece of shipbuilding."
+  },
+  "83205": {
+   "done": "A Broad, a Light and a High-level Cutlass. Three good blades from one drawing."
+  },
+  "83206": {
+   "done": "Thirty bolts of Level 1 Cloth. Your sewing is coming along."
+  },
+  "83207": {
+   "done": "A Low-level Healing Potion, well brewed. Your alchemy is off to a good start."
+  },
+  "83301": {
+   "done": "Ten pieces of smelted Bronze. Just what ship repairs and weapons need."
+  },
+  "83302": {
+   "done": "Two Fire Sea Horse Figureheads. The Warrior Alliance order is saved."
+  },
+  "83303": {
+   "done": "A Light Broadaxe, well forged. A fine piece."
+  },
+  "83304": {
+   "done": "Five Female Peddler Dresses. The Merchant Guild's urgent order is met."
+  },
+  "83401": {
+   "done": "All five low-level potions, healing, poison, antidote, incitantia and recovery. Well done."
+  },
+  "83402": {
+   "done": "A Light Sailor Scimitar and an Accurate Shock Fire Gun. Good weapons, both."
+  },
+  "83403": {
+   "done": "Five European Sail-controller Uniforms. The Adventurer Alliance will be glad of them."
+  },
+  "83501": {
+   "done": "Logs, silver ore, potions and wood carvings, all of it. I never thought it possible."
+  },
+  "83502": {
+   "done": "Twenty Secondary Antidotes. Those poisoned in the suburb will be treated."
+  },
+  "83601": {
+   "done": "Fifty Thymes. The alchemist can rush out his healing potions."
+  },
+  "83602": {
+   "done": "Five Light Long Swords. Our members will be armed before the war comes."
+  },
+  "83603": {
+   "done": "Five Advanced Adventurer Leather Dresses. Our people can now defend themselves."
+  },
+  "83701": {
+   "done": "Five Fire Sea Horse Figureheads. They will fetch a good price beside the merchants'."
+  },
+  "83702": {
+   "done": "Ten Salt and ten Granulated Sugar. That saber was sold well."
+  },
+  "83801": {
+   "done": "Two Fire Lion Figureheads. My friend will have his gear for the voyage."
+  },
+  "83802": {
+   "done": "Thirty Bewitching Weeds. Good anesthetic for the hunters."
+  },
+  "83803": {
+   "done": "Fifty Level 5 Timber. The newcomers will have their houses."
+  },
+  "83901": {
+   "done": "Ten Precise Breech Loaders. Accra can now stand against the pirates."
+  },
+  "83902": {
+   "done": "A Female Magnate Dress for Katty. I hope the letter finds her well."
+  },
+  "84001": {
+   "done": "Ten Rapid-fire Breech Loaders. The bandits will think twice about troubling us."
+  },
+  "84002": {
+   "done": "Two Fire Falcon Figureheads. The merchant will have his sea falcons."
+  },
+  "84101": {
+   "done": "A hundred Level 5 logs. That will steady the lumber price."
+  },
+  "84102": {
+   "done": "A hundred Impure Silver Ore. The mines are being worked at last."
+  },
+  "84201": {
+   "done": "Forty Secondary Antidotes. The poisoned of Mozambique will be cared for."
+  },
+  "84202": {
+   "done": "A hundred Chamomile. The merchant will be satisfied."
+  },
+  "84301": {
+   "done": "Forty Level 6 Timber. The dock can be expanded now."
+  },
+  "84302": {
+   "done": "Forty Green Silver. With the lumber, the dock work can proceed."
+  },
+  "84303": {
+   "done": "Four jackals slain. Your body must be the stronger for it."
+  },
+  "84304": {
+   "done": "Two hundred Purple Gold. I must find why the gold ore grows scarce."
+  },
+  "84401": {
+   "done": "Thirty Rice, safe from Muscat. The guild is out of its difficulty."
+  },
+  "84402": {
+   "done": "Five Fire Falcon Figureheads. Every ship here will have a fine one."
+  },
+  "84501": {
+   "done": "Ten Tycoon Dresses, five of each. The outstanding merchants will be honored."
+  },
+  "84502": {
+   "done": "Ten Light Pliable Spirit Swords. The archon will have order at the port."
+  },
+  "84601": {
+   "done": "A hundred Level 6 logs. That will steady the timber price."
+  },
+  "84602": {
+   "done": "Forty Ginseng. The Advanced healing potions can be mixed for the warriors."
+  },
+  "84701": {
+   "done": "A hundred Impure Silver Ore. That will steady the ore price."
+  },
+  "84702": {
+   "done": "Five Fire Mermaid Figureheads. The passing ships will have goods to buy."
+  },
+  "84801": {
+   "done": "A hundred Impure Silver Ore. That will steady the ore price."
+  },
+  "84802": {
+   "done": "Ten Advanced royal knight armors. I will send them on to the Ares Warrior Alliance."
+  },
+  "84901": {
+   "done": "Ten Fire Mermaid Figureheads. The out-of-town merchant's order is filled."
+  },
+  "84902": {
+   "done": "Fifteen Precise Harquebuses. We can supply the pre-war materials asked of us."
+  },
+  "85001": {
+   "done": "Fifty High-level Healing Potions. The alchemist's drawing is yours."
+  },
+  "85002": {
+   "done": "Ten Female Deputy Captain Uniforms, neatly sewn."
+  },
+  "85101": {
+   "done": "A hundred Silver Ore. The merchant guild will have its order."
+  },
+  "85102": {
+   "done": "Sixty Crinum Lily. The nobles will be delighted for their gardens."
+  },
+  "85201": {
+   "done": "Ten Light Pliable Spirit Swords. The port guards will keep the drunken sailors in check."
+  },
+  "85202": {
+   "done": "Sixty High-level Poison. I will pass them on to the Ares Warrior Alliance."
+  },
+  "85301": {
+   "done": "Fifty jars of Tea. The merchant guild will have its supply."
+  },
+  "85302": {
+   "done": "Fifteen Light Giant Swords. The army of the Ming is the stronger for them."
+  },
+  "85303": {
+   "done": "Five Male and five Female Trader Dresses. The merchant guild will be pleased."
+  },
+  "85401": {
+   "done": "Fifty Reishi. The Labour guild will be pleased."
+  },
+  "85402": {
+   "done": "Sixty Level 8 Cloth. The tailors can keep sewing their costumes."
+  },
+  "85501": {
+   "done": "Fifty Reishi. The Labour guild will be pleased."
+  },
+  "85502": {
+   "done": "Eighty Level 8 Timber. The out-of-town merchants will have their lumber."
+  },
+  "85601": {
+   "done": "Fifty High-level Recovery Potions. The weary workers will be glad of them."
+  },
+  "85602": {
+   "done": "Eighty Gold. The foreign merchants will have their ore."
+  },
+  "85701": {
+   "done": "Twenty Fire Angel Figureheads. The Port's shelves will be full again."
+  },
+  "85702": {
+   "done": "Light, Broad and High-level Kryss, ten of each. The young smiths have proved themselves."
+  },
+  "85801": {
+   "done": "Warrior Lord Armor, Trader Dress and Captain Uniform. A fine test of your tailoring."
+  },
+  "85802": {
+   "done": "The Water Titan Figurehead, Kryss and Naval Captain Hat Drawings. Now the old man's drawing is yours."
+  },
+  "85803": {
+   "done": "The Water Neptune Figurehead Drawing. Your ability is plain to all."
+  },
+  "8240102": {
+   "done": "Twenty Pig Iron, well smelted. Now you can turn ore into metal."
+  },
+  "8240103": {
+   "done": "Twenty Pure Iron. Good metal for outfitting our navigators."
+  },
+  "8240202": {
+   "done": "Twenty Level 1 Timber. Good lumber, properly made from logs."
+  },
+  "8240203": {
+   "done": "Fifteen Level 2 Timber. Just what the navigators' outfitting needs."
+  },
+  "8240302": {
+   "done": "Fifty Catnip, grown well. You have the planting skill now."
+  },
+  "8240303": {
+   "done": "Thirty Jute. The tailor can make his labor dresses now."
+  },
+  "8240402": {
+   "done": "Five Fire Swordfish Figureheads. Regular work like this will improve your shipbuilding."
+  },
+  "8240403": {
+   "done": "A Fire Dolphin Figurehead. You have mastered a higher figurehead."
+  },
+  "8240502": {
+   "done": "Five Advanced Cutlasses, all forged. The Ares Warrior Alliance will be well armed."
+  },
+  "8240503": {
+   "done": "One Light Knight Cutlass. Fine forging for the warriors."
+  },
+  "8240602": {
+   "done": "Five Male and five Female Peddler Dresses. The Merchant Guild will be pleased."
+  },
+  "8240603": {
+   "done": "Ten bolts of Level 2 Cloth. The Laborer Guild can fill its clothing order."
+  },
+  "8240702": {
+   "done": "Fifteen Low-level Healing Potions. The wounded warriors will be treated."
+  },
+  "8240703": {
+   "done": "Three Low-level Recovery Potions. The merchants will have their order."
+  },
+  "8260102": {
+   "done": "Twenty Pig Iron, well smelted. Now you can turn ore into metal."
+  },
+  "8260103": {
+   "done": "Twenty Pure Iron. Good metal for outfitting our navigators."
+  },
+  "8260202": {
+   "done": "Twenty Level 1 Timber. Good lumber, properly made from logs."
+  },
+  "8260203": {
+   "done": "Fifteen Level 2 Timber. Just what the navigators' outfitting needs."
+  },
+  "8260302": {
+   "done": "Fifty Rosemary, grown well. You have the planting skill now."
+  },
+  "8260303": {
+   "done": "Forty Thyme. The secondary healing potions can now be made."
+  },
+  "8260402": {
+   "done": "Five Fire Swordfish Figureheads. Regular work like this will improve your shipbuilding."
+  },
+  "8260403": {
+   "done": "A Fire Dolphin Figurehead. You have mastered a higher figurehead."
+  },
+  "8260502": {
+   "done": "Five Advanced Cutlasses, all forged. The Ares Warrior Alliance will be well armed."
+  },
+  "8260503": {
+   "done": "One Light Hatchet. Fine forging for the warriors."
+  },
+  "8260602": {
+   "done": "Five Male and five Female European Sailor Uniforms. The new recruits will be pleased."
+  },
+  "8260603": {
+   "done": "Ten bolts of Level 2 Cloth. The Laborer Guild can fill its clothing order."
+  },
+  "8260702": {
+   "done": "Fifteen Low-level Healing Potions. The wounded warriors will be treated."
+  },
+  "8260703": {
+   "done": "Three Low-level Recovery Potions. The merchants will have their order."
+  },
+  "8300102": {
+   "done": "Twenty Pig Iron, well smelted. Now you can turn ore into metal."
+  },
+  "8300103": {
+   "done": "Twenty Pure Iron. Good metal for outfitting our navigators."
+  },
+  "8300202": {
+   "done": "Twenty Level 1 Timber. Good lumber, properly made from logs."
+  },
+  "8300203": {
+   "done": "Fifteen Level 2 Timber. Just what the navigators' outfitting needs."
+  },
+  "8300302": {
+   "done": "Fifty Catnip, grown well. You have the planting skill now."
+  },
+  "8300303": {
+   "done": "Thirty Jute. The tailor can make his labor dresses now."
+  },
+  "8300402": {
+   "done": "Five Fire Swordfish Figureheads. Regular work like this will improve your shipbuilding."
+  },
+  "8300403": {
+   "done": "A Fire Dolphin Figurehead. You have mastered a higher figurehead."
+  },
+  "8300502": {
+   "done": "Five Advanced Cutlasses, all forged. The Ares Warrior Alliance will be well armed."
+  },
+  "8300503": {
+   "done": "One Light Kukri. Fine forging for the Ares Alliance armory."
+  },
+  "8300602": {
+   "done": "Five Male and five Female Advanced Battle Uniforms. Well sewn."
+  },
+  "8300603": {
+   "done": "Ten bolts of Level 2 Cloth. The Laborer Guild can fill its clothing order."
+  },
+  "8300702": {
+   "done": "Fifteen Low-level Healing Potions. The wounded warriors will be treated."
+  },
+  "8300703": {
+   "done": "Three Low-level Recovery Potions. The merchants will have their order."
+  },
+  "8320102": {
+   "done": "Twenty Pig Iron, well smelted. Now you can turn ore into metal."
+  },
+  "8320103": {
+   "done": "Twenty Pure Iron. Good metal for outfitting our navigators."
+  },
+  "8320202": {
+   "done": "Twenty Level 1 Timber. Good lumber, properly made from logs."
+  },
+  "8320203": {
+   "done": "Fifteen Level 2 Timber. Just what the navigators' outfitting needs."
+  },
+  "8320302": {
+   "done": "Fifty Catnip, grown well. You have the planting skill now."
+  },
+  "8320303": {
+   "done": "Thirty Jute. The tailor can make his labor dresses now."
+  },
+  "8320402": {
+   "done": "Five Fire Swordfish Figureheads. Regular work like this will improve your shipbuilding."
+  },
+  "8320403": {
+   "done": "A Fire Dolphin Figurehead. You have mastered a higher figurehead."
+  },
+  "8320502": {
+   "done": "Five Advanced Cutlasses, all forged. The Ares Warrior Alliance will be well armed."
+  },
+  "8320503": {
+   "done": "One Precise Flintlock. Fine forging for the warriors."
+  },
+  "8320602": {
+   "done": "Five Male and five Female European Sailor Uniforms. Well sewn."
+  },
+  "8320603": {
+   "done": "Ten bolts of Level 2 Cloth. The Laborer Guild can fill its clothing order."
+  },
+  "8320702": {
+   "done": "Fifteen Low-level Healing Potions. The wounded warriors will be treated."
+  },
+  "8320703": {
+   "done": "Three Low-level Recovery Potions. The merchants will have their order."
+  }
+ }
+}

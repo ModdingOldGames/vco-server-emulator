@@ -103,12 +103,12 @@ otherwise to a lower one:
 <!-- gen:treasure-npcs -->
 | NPC | Where | Service |
 |---|---|---|
-| [[npc:28189\|Treasure Hunter]] | [[scene:1016001\|Barcelona City]] | puts 6-60 pieces of one kind together into a map |
-| [[npc:28190\|Adatol]] | [[scene:1012004\|Seville Tavern]] | reads a level 2-4 map for 200,000 silver |
-| [[npc:28191\|Philhouse]] | [[scene:1001001\|Oslo City]] | reads a level 2-4 map for 200,000 silver |
-| [[npc:28192\|Cathelin]] | [[scene:1041004\|Cape Town Tavern]] | reads a level 2-4 map for 200,000 silver |
-| [[npc:28193\|Butcher Li]] | [[scene:1058004\|Beijing Tavern]] | reads a level 2-4 map for 200,000 silver |
-| [[npc:28194\|Pamafes]] | [[scene:1024004\|Athens Tavern]] | reads a level 2-4 map for 200,000 silver |
+| [[npc:28189\|Berenguer, Treasure Hunter]] | [[scene:1016001\|Barcelona City]] | puts 6-60 pieces of one kind together into a map |
+| [[npc:28190\|Adatol, Treasure Map Appraiser]] | [[scene:1012004\|Seville Tavern]] | reads a level 2-4 map for 200,000 silver |
+| [[npc:28191\|Philhouse, Treasure Map Appraiser]] | [[scene:1001001\|Oslo City]] | reads a level 2-4 map for 200,000 silver |
+| [[npc:28192\|Cathelin, Treasure Map Appraiser]] | [[scene:1041004\|Cape Town Tavern]] | reads a level 2-4 map for 200,000 silver |
+| [[npc:28193\|Li, Butcher]] | [[scene:1058004\|Beijing Tavern]] | reads a level 2-4 map for 200,000 silver |
+| [[npc:28194\|Pamafes, Treasure Map Appraiser]] | [[scene:1024004\|Athens Tavern]] | reads a level 2-4 map for 200,000 silver |
 <!-- /gen -->
 
 A map you buy or receive from someone else gets its treasure and place the first time you look at it.

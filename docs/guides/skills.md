@@ -297,25 +297,25 @@ special skills up to level 3; go to a bigger city for more.
 <!-- gen:skills-tutors -->
 | Where | Tutor | Teaches special skills up to level |
 |---|---|---|
-| [[scene:1032001\|Alexander City]] | [[npc:20199\|Skill Tutor]] | 3 |
-| [[scene:1024001\|Athens City]] | [[npc:100\|Skill Tutor]] | 3 |
-| [[scene:1030001\|Beirut City]] | [[npc:20184\|Skill Tutor]] | 3 |
-| [[scene:1026001\|Istanbul City]] | [[npc:20166\|Skill Tutor]] | 3 |
-| [[scene:1011001\|Lisbon City]] | [[npc:20084\|Skill Tutor]] | 3 |
-| [[scene:1034001\|Algiers City]] | [[npc:20227\|Skill Tutor]] | 5 |
-| [[scene:1016001\|Barcelona City]] | [[npc:20123\|Skill Tutor]] | 5 |
-| [[scene:1018001\|Genoa City]] | [[npc:20138\|Skill Tutor]] | 5 |
-| [[scene:1003001\|Hamburg City]] | [[npc:20022\|Skill Tutor]] | 7 |
-| [[scene:1037001\|Las Palmas City]] | [[npc:20266\|Skill Tutor]] | 7 |
-| [[scene:1007001\|London City]] | [[npc:20049\|Skill Tutor]] | 7 |
-| [[scene:1036001\|Madeira City]] | [[npc:20253\|Skill Tutor]] | 7 |
-| [[scene:1001001\|Oslo City]] | [[npc:20005\|Skill Tutor]] | 7 |
-| [[scene:1004001\|Reykjavik City]] | [[npc:20036\|Skill Tutor]] | 7 |
-| [[scene:1012001\|Seville City]] | [[npc:20105\|Skill Tutor]] | 7 |
-| [[scene:1035001\|Stockholm City]] | [[npc:20236\|Skill Tutor]] | 7 |
-| [[scene:1044002\|Aden Port]] | [[npc:20360\|Skill Tutor]] | 8 |
-| [[scene:1056002\|Edo Dock]] | [[npc:20509\|Skill Tutor]] | 9 |
-| [[scene:1055002\|Nagasaki Dock]] | [[npc:20495\|Skill Tutor]] | 9 |
-| [[scene:1054001\|Seoul Port]] | [[npc:20475\|Skill Tutor]] | 10 |
-| [[scene:1057002\|Zhigu Port]] | [[npc:20523\|Skill Tutor]] | 10 |
+| [[scene:1032001\|Alexander City]] | [[npc:20199\|Ilyas, Skill Tutor]] | 3 |
+| [[scene:1024001\|Athens City]] | [[npc:100\|Andreas, Skill Tutor]] | 3 |
+| [[scene:1030001\|Beirut City]] | [[npc:20184\|Ghalib, Skill Tutor]] | 3 |
+| [[scene:1026001\|Istanbul City]] | [[npc:20166\|Ismail, Skill Tutor]] | 3 |
+| [[scene:1011001\|Lisbon City]] | [[npc:20084\|Cristovao, Skill Tutor]] | 3 |
+| [[scene:1034001\|Algiers City]] | [[npc:20227\|Shakir, Skill Tutor]] | 5 |
+| [[scene:1016001\|Barcelona City]] | [[npc:20123\|Jaume, Skill Tutor]] | 5 |
+| [[scene:1018001\|Genoa City]] | [[npc:20138\|Zuane, Skill Tutor]] | 5 |
+| [[scene:1003001\|Hamburg City]] | [[npc:20022\|Simon, Skill Tutor]] | 7 |
+| [[scene:1037001\|Las Palmas City]] | [[npc:20266\|Fabian, Skill Tutor]] | 7 |
+| [[scene:1007001\|London City]] | [[npc:20049\|Josiah, Skill Tutor]] | 7 |
+| [[scene:1036001\|Madeira City]] | [[npc:20253\|Inacio, Skill Tutor]] | 7 |
+| [[scene:1001001\|Oslo City]] | [[npc:20005\|Eirik, Skill Tutor]] | 7 |
+| [[scene:1004001\|Reykjavik City]] | [[npc:20036\|Loftur, Skill Tutor]] | 7 |
+| [[scene:1012001\|Seville City]] | [[npc:20105\|Nicolas, Skill Tutor]] | 7 |
+| [[scene:1035001\|Stockholm City]] | [[npc:20236\|Staffan, Skill Tutor]] | 7 |
+| [[scene:1044002\|Aden Port]] | [[npc:20360\|Mubarak, Skill Tutor]] | 8 |
+| [[scene:1056002\|Edo Dock]] | [[npc:20509\|Kyusuke, Skill Tutor]] | 9 |
+| [[scene:1055002\|Nagasaki Dock]] | [[npc:20495\|Zenbei, Skill Tutor]] | 9 |
+| [[scene:1054001\|Seoul Port]] | [[npc:20475\|Baek Sundol, Skill Tutor]] | 10 |
+| [[scene:1057002\|Zhigu Port]] | [[npc:20523\|Wang Dezhong, Skill Tutor]] | 10 |
 <!-- /gen -->

@@ -89,6 +89,8 @@ public sealed partial class Generator
             if (type == "quest")
             {
                 if (!int.TryParse(row["quest_id_or_monster"], out int id) || !byId.TryGetValue(id, out QuestOut? quest)) continue;
+                // an expedition split into journal steps (Generator.AresJournal070) pays on its last step
+                if (_rewardStep070.TryGetValue(id, out int last) && byId.TryGetValue(last, out QuestOut? end)) quest = end;
                 if (confidence is not ("medium" or "high" or "medium-high")) { skippedLow++; continue; }
                 if (quest.Category.Contains("Labour", StringComparison.OrdinalIgnoreCase)) continue;
                 quest.RewardItems ??= new List<QuestItemOut>();

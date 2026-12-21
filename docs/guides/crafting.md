@@ -106,15 +106,15 @@ compose *(est.)* and cannot be repaired.
 <!-- gen:crafting-tools -->
 | Skill | Tool | Levels | Skill to use | Durability | Price | Sold by |
 |---|---|---|---|---|---|---|
-| Foundry | [[item:IDName00003406\|Inferior Hammer]] | 1-3 | 1 | 250 | 80 | Blacksmith, Weapon Store |
-| Foundry | [[item:IDName00003408\|Hammer]] | 1-7 | 31 | 350 | 17,000 | Blacksmith, Weapon Store |
-| Foundry | [[item:IDName00003409\|High-Level Hammer]] | all | 61 | 500 | 70,000 | Blacksmith, Items Store, Weapon Store |
-| Sewing | [[item:IDName00003703\|Inferior Sewing Kit]] | 1-3 | 1 | 250 | 80 | Items Store, Tailor |
-| Sewing | [[item:IDName00003705\|Sewing Kit]] | 1-7 | 31 | 350 | 17,000 | Black Market Merchant, Items Store, Tailor |
-| Sewing | [[item:IDName00003707\|High-Level Sewing Kit]] | all | 61 | 500 | 70,000 | Black Market Merchant, Items Store, Tailor |
-| Alchemy | [[item:IDName00003685\|Inferior Vessel]] | 1-3 | 1 | 250 | 15 | Alchemist, Items Store |
-| Alchemy | [[item:IDName00003687\|Vessel]] | 1-7 | 31 | 350 | 17,000 | Alchemist, Items Store |
-| Alchemy | [[item:IDName00003689\|High-level Vessel]] | all | 61 | 500 | 70,000 | Alchemist, Items Store |
+| Foundry | [[item:IDName00003406\|Inferior Hammer]] | 1-3 | 1 | 250 | 80 | Blacksmith, Weapon Merchant |
+| Foundry | [[item:IDName00003408\|Hammer]] | 1-7 | 31 | 350 | 17,000 | Blacksmith, Weapon Merchant |
+| Foundry | [[item:IDName00003409\|High-Level Hammer]] | all | 61 | 500 | 70,000 | Blacksmith, General Merchant, Weapon Merchant |
+| Sewing | [[item:IDName00003703\|Inferior Sewing Kit]] | 1-3 | 1 | 250 | 80 | General Merchant, Tailor |
+| Sewing | [[item:IDName00003705\|Sewing Kit]] | 1-7 | 31 | 350 | 17,000 | Black Market Merchant, General Merchant, Tailor |
+| Sewing | [[item:IDName00003707\|High-Level Sewing Kit]] | all | 61 | 500 | 70,000 | Black Market Merchant, General Merchant, Tailor |
+| Alchemy | [[item:IDName00003685\|Inferior Vessel]] | 1-3 | 1 | 250 | 15 | Alchemist, General Merchant |
+| Alchemy | [[item:IDName00003687\|Vessel]] | 1-7 | 31 | 350 | 17,000 | Alchemist, General Merchant |
+| Alchemy | [[item:IDName00003689\|High-level Vessel]] | all | 61 | 500 | 70,000 | Alchemist, General Merchant |
 <!-- /gen -->
 
 ## Drawings

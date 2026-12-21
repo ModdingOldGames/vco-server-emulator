@@ -164,9 +164,9 @@ telescope of high enough level worn, a ship of high enough level, and enough shi
 | [[item:IDName00004800\|Guerrilla]] | 3 | 4 |  | salvage from Wreckage Drifters |
 | [[item:IDName00004801\|Look Over]] | 4 | 5 |  | salvage from Wreckage Drifters |
 | [[item:IDName00004802\|High Wind]] | 5 | 6 |  | salvage from Wreckage Drifters |
-| [[item:IDName00004803\|Nightingale]] | 6 | 7 |  | Items Store, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004804\|Dawn]] | 7 | 8 |  | Items Store, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004805\|Dark Pupil]] | 8 | 9 |  | Items Store, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004803\|Nightingale]] | 6 | 7 |  | Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004804\|Dawn]] | 7 | 8 |  | Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004805\|Dark Pupil]] | 8 | 9 |  | Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
 | [[item:IDName00004806\|Starry Night]] | 9 | 10 |  | salvage from Wreckage Drifters |
 | [[item:IDName00004404\|Golden Compasses]] | 9 | 10 | Maneuverability 91; +50 % search chance | level 1 treasure (see Treasure maps) |
 <!-- /gen -->
@@ -211,38 +211,38 @@ exploring at the same spot again (it no longer sparkles) recovers the record wit
 <!-- gen:exploration-identifiers -->
 | Identifier | Where |
 |---|---|
-| [[npc:28212\|Charlotte]] | [[scene:1044002\|Aden Port]] |
-| [[npc:28195\|Artes]] | [[scene:1032001\|Alexander City]] |
-| [[npc:28196\|Geremi]] | [[scene:1034001\|Algiers City]] |
-| [[npc:28202\|Coseres]] | [[scene:1008001\|Amsterdam City]] |
-| [[npc:29108\|Pascal]] | [[scene:1024001\|Athens City]] |
-| [[npc:28203\|Tyrja]] | [[scene:1016001\|Barcelona City]] |
-| [[npc:28213\|Tony]] | [[scene:1047002\|Basra Port]] |
-| [[npc:28215\|Zhang Ji Wen]] | [[scene:1058001\|Beijing City]] |
-| [[npc:28197\|Bostany]] | [[scene:1030004\|Beirut Tavern]] |
-| [[npc:28214\|Bass]] | [[scene:1048002\|Bombay Port]] |
-| [[npc:28192\|Cathelin]] | [[scene:1041004\|Cape Town Tavern]] |
-| [[npc:28209\|Grace]] | [[scene:1038002\|Dakar Dock]] |
-| [[npc:28216\|Hideaki Yamamoto]] | [[scene:1056002\|Edo Dock]] |
-| [[npc:28198\|Yacchini]] | [[scene:1018004\|Genoa Tavern]] |
-| [[npc:28204\|Hagar]] | [[scene:1003001\|Hamburg City]] |
-| [[npc:28199\|Axiom]] | [[scene:1026004\|Istanbul Tavern]] |
-| [[npc:28210\|Hersk]] | [[scene:1037001\|Las Palmas City]] |
-| [[npc:28205\|Dagama]] | [[scene:1011002\|Lisbon Port]] |
-| [[npc:29170\|Shakespeare]] | [[scene:1007001\|London City]] |
-| [[npc:28211\|Desio]] | [[scene:1036001\|Madeira City]] |
-| [[npc:28217\|Chlosa]] | [[scene:1050002\|Malacca Port]] |
-| [[npc:28218\|Father Louis Floresce]] | [[scene:1055002\|Nagasaki Dock]] |
-| [[npc:28219\|Leeyee]] | [[scene:1053002\|Quanzhou Port]] |
-| [[npc:28206\|Maxime]] | [[scene:1004001\|Reykjavik City]] |
-| [[npc:28207\|Cervantes]] | [[scene:1012001\|Seville City]] |
-| [[npc:28220\|Rokss]] | [[scene:1049002\|Sri Lanka Port]] |
-| [[npc:28208\|Karen Kose]] | [[scene:1035001\|Stockholm City]] |
-| [[npc:28221\|Valorca]] | [[scene:1045002\|Suez Port]] |
-| [[npc:28223\|Reward Hunter Mna]] | [[scene:1521004\|Tortue Tavern]] |
-| [[npc:28222\|Aoniss]] | [[scene:1052002\|Tourane Port]] |
-| [[npc:28200\|Marcela]] | [[scene:1033004\|Tripoli Tavern]] |
-| [[npc:28201\|Galileo]] | [[scene:1022001\|Venice City]] |
+| [[npc:28212\|Charlotte, Authenticator]] | [[scene:1044002\|Aden Port]] |
+| [[npc:28195\|Artes, Authenticator]] | [[scene:1032001\|Alexander City]] |
+| [[npc:28196\|Geremi, Authenticator]] | [[scene:1034001\|Algiers City]] |
+| [[npc:28202\|Coseres, Authenticator]] | [[scene:1008001\|Amsterdam City]] |
+| [[npc:29108\|Pascal, Authenticator]] | [[scene:1024001\|Athens City]] |
+| [[npc:28203\|Tyrja, Authenticator]] | [[scene:1016001\|Barcelona City]] |
+| [[npc:28213\|Tony, Authenticator]] | [[scene:1047002\|Basra Port]] |
+| [[npc:28215\|Zhang Ji Wen, Authenticator]] | [[scene:1058001\|Beijing City]] |
+| [[npc:28197\|Bostany, Authenticator]] | [[scene:1030004\|Beirut Tavern]] |
+| [[npc:28214\|Bass, Authenticator]] | [[scene:1048002\|Bombay Port]] |
+| [[npc:28192\|Cathelin, Treasure Map Appraiser]] | [[scene:1041004\|Cape Town Tavern]] |
+| [[npc:28209\|Grace, Authenticator]] | [[scene:1038002\|Dakar Dock]] |
+| [[npc:28216\|Hideaki Yamamoto, Authenticator]] | [[scene:1056002\|Edo Dock]] |
+| [[npc:28198\|Yacchini, Authenticator]] | [[scene:1018004\|Genoa Tavern]] |
+| [[npc:28204\|Hagar, Authenticator]] | [[scene:1003001\|Hamburg City]] |
+| [[npc:28199\|Axiom, Authenticator]] | [[scene:1026004\|Istanbul Tavern]] |
+| [[npc:28210\|Hersk, Authenticator]] | [[scene:1037001\|Las Palmas City]] |
+| [[npc:28205\|Dagama, Navigator]] | [[scene:1011002\|Lisbon Port]] |
+| [[npc:29170\|Shakespeare, Playwright]] | [[scene:1007001\|London City]] |
+| [[npc:28211\|Desio, Authenticator]] | [[scene:1036001\|Madeira City]] |
+| [[npc:28217\|Chlosa, Authenticator]] | [[scene:1050002\|Malacca Port]] |
+| [[npc:28218\|Father Louis Floresce, Authenticator]] | [[scene:1055002\|Nagasaki Dock]] |
+| [[npc:28219\|Leeyee, Authenticator]] | [[scene:1053002\|Quanzhou Port]] |
+| [[npc:28206\|Maxime, Authenticator]] | [[scene:1004001\|Reykjavik City]] |
+| [[npc:28207\|Cervantes, Authenticator]] | [[scene:1012001\|Seville City]] |
+| [[npc:28220\|Rokss, Authenticator]] | [[scene:1049002\|Sri Lanka Port]] |
+| [[npc:28208\|Karen Kose, Authenticator]] | [[scene:1035001\|Stockholm City]] |
+| [[npc:28221\|Valorca, Authenticator]] | [[scene:1045002\|Suez Port]] |
+| [[npc:28223\|Mna, Reward Hunter]] | [[scene:1521004\|Tortue Tavern]] |
+| [[npc:28222\|Aoniss, Authenticator]] | [[scene:1052002\|Tourane Port]] |
+| [[npc:28200\|Marcela, Authenticator]] | [[scene:1033004\|Tripoli Tavern]] |
+| [[npc:28201\|Galileo, Astronomer]] | [[scene:1022001\|Venice City]] |
 <!-- /gen -->
 
 ## Rewards at a glance
@@ -290,51 +290,51 @@ master who gave it. Discoveries you authenticated before taking the assignment c
 <!-- gen:exploration-alliance -->
 | Master | Where | Assignments | Maneuverability | Silver |
 |---|---|---|---|---|
-| [[npc:20205\|Adventurer Alliance Master]] | [[scene:1032002\|Alexander Port]] | 9 | 1-40 | 6,000-80,000 |
-| [[npc:109\|Adventurer Alliance Master]] | [[scene:1024001\|Athens City]] | 8 | 1-8 | 6,000-50,000 |
-| [[npc:20189\|Adventurer Alliance Master]] | [[scene:1030002\|Beirut Port]] | 8 | 1-8 | 6,000-50,000 |
-| [[npc:20174\|Adventurer Alliance Master]] | [[scene:1026002\|Istanbul Port]] | 8 | 1-8 | 6,000-50,000 |
-| [[npc:20546\|Adventurer Alliance Master]] | [[scene:1503001\|Madagascar]] | 1 | 1 | 2,400,000 |
-| [[npc:20145\|Adventurer Alliance Master]] | [[scene:1018002\|Genoa Port]] | 7 | 11-18 | 8,000-15,000 |
-| [[npc:20219\|Adventurer Alliance Master]] | [[scene:1033002\|Tripoli Port]] | 7 | 11-18 | 8,000-15,000 |
-| [[npc:20159\|Adventurer Alliance Master]] | [[scene:1022002\|Venice Port]] | 7 | 11-18 | 8,000-15,000 |
-| [[npc:20235\|Adventurer Alliance Master]] | [[scene:1034002\|Algiers Dock]] | 6 | 21-27 | 10,000-150,000 |
-| [[npc:20130\|Adventurer Alliance Master]] | [[scene:1016002\|Barcelona Port]] | 6 | 21-27 | 10,000-150,000 |
-| [[npc:20099\|Adventurer Alliance Master]] | [[scene:1011002\|Lisbon Port]] | 6 | 21-27 | 15,000-150,000 |
-| [[npc:20115\|Adventurer Alliance Master]] | [[scene:1012002\|Seville Port]] | 6 | 21-27 | 15,000-150,000 |
-| [[npc:20545\|Adventurer Alliance Master]] | [[scene:1502001\|Thassos Island]] | 1 | 21 | 1,200,000 |
-| [[npc:20069\|Adventurer Alliance Master]] | [[scene:1008001\|Amsterdam City]] | 5 | 31-37 | 18,000 |
-| [[npc:20081\|Adventurer Alliance Master]] | [[scene:1010001\|Bordeaux City]] | 5 | 31-38 | 18,000 |
-| [[npc:20029\|Adventurer Alliance Master]] | [[scene:1003002\|Hamburg Dock]] | 5 | 31-39 | 18,000 |
-| [[npc:20058\|Adventurer Alliance Master]] | [[scene:1007002\|London Dock]] | 5 | 31-35 | 18,000 |
-| [[npc:20263\|Adventurer Alliance Master]] | [[scene:1036002\|Madeira Suburb]] | 5 | 31-40 | 48,000-80,000 |
-| [[npc:20014\|Adventurer Alliance Master]] | [[scene:1001002\|Oslo Dock]] | 5 | 31-37 | 18,000 |
-| [[npc:20044\|Adventurer Alliance Master]] | [[scene:1004002\|Reykjavik Dock]] | 5 | 31-36 | 24,000 |
-| [[npc:20250\|Adventurer Alliance Master]] | [[scene:1035002\|Stockholm Dock]] | 5 | 31-40 | 24,000 |
+| [[npc:20205\|Khalid, Adventurer Alliance Envoy]] | [[scene:1032002\|Alexander Port]] | 9 | 1-40 | 6,000-80,000 |
+| [[npc:109\|Vasilios, Adventurer Alliance Envoy]] | [[scene:1024001\|Athens City]] | 8 | 1-8 | 6,000-50,000 |
+| [[npc:20189\|Nabil, Adventurer Alliance Envoy]] | [[scene:1030002\|Beirut Port]] | 8 | 1-8 | 6,000-50,000 |
+| [[npc:20174\|Sevindik, Adventurer Alliance Envoy]] | [[scene:1026002\|Istanbul Port]] | 8 | 1-8 | 6,000-50,000 |
+| [[npc:20546\|Rakotonirina, Adventurer Alliance Envoy]] | [[scene:1503001\|Madagascar]] | 1 | 1 | 2,400,000 |
+| [[npc:20145\|Fabrizio, Adventurer Alliance Envoy]] | [[scene:1018002\|Genoa Port]] | 7 | 11-18 | 8,000-15,000 |
+| [[npc:20219\|Uthman, Adventurer Alliance Envoy]] | [[scene:1033002\|Tripoli Port]] | 7 | 11-18 | 8,000-15,000 |
+| [[npc:20159\|Zuane, Adventurer Alliance Envoy]] | [[scene:1022002\|Venice Port]] | 7 | 11-18 | 8,000-15,000 |
+| [[npc:20235\|Yahya, Adventurer Alliance Envoy]] | [[scene:1034002\|Algiers Dock]] | 6 | 21-27 | 10,000-150,000 |
+| [[npc:20130\|Narcis, Adventurer Alliance Envoy]] | [[scene:1016002\|Barcelona Port]] | 6 | 21-27 | 10,000-150,000 |
+| [[npc:20099\|Duarte, Adventurer Alliance Envoy]] | [[scene:1011002\|Lisbon Port]] | 6 | 21-27 | 15,000-150,000 |
+| [[npc:20115\|Diego, Adventurer Alliance Envoy]] | [[scene:1012002\|Seville Port]] | 6 | 21-27 | 15,000-150,000 |
+| [[npc:20545\|Dimitrios, Adventurer Alliance Envoy]] | [[scene:1502001\|Thassos Island]] | 1 | 21 | 1,200,000 |
+| [[npc:20069\|Evert, Adventurer Alliance Envoy]] | [[scene:1008001\|Amsterdam City]] | 5 | 31-37 | 18,000 |
+| [[npc:20081\|Bernard, Adventurer Alliance Envoy]] | [[scene:1010001\|Bordeaux City]] | 5 | 31-38 | 18,000 |
+| [[npc:20029\|Jasper, Adventurer Alliance Envoy]] | [[scene:1003002\|Hamburg Dock]] | 5 | 31-39 | 18,000 |
+| [[npc:20058\|Toby, Adventurer Alliance Envoy]] | [[scene:1007002\|London Dock]] | 5 | 31-35 | 18,000 |
+| [[npc:20263\|Alvaro, Adventurer Alliance Envoy]] | [[scene:1036002\|Madeira Suburb]] | 5 | 31-40 | 48,000-80,000 |
+| [[npc:20014\|Ivar, Adventurer Alliance Envoy]] | [[scene:1001002\|Oslo Dock]] | 5 | 31-37 | 18,000 |
+| [[npc:20044\|Pall, Adventurer Alliance Envoy]] | [[scene:1004002\|Reykjavik Dock]] | 5 | 31-36 | 24,000 |
+| [[npc:20250\|Hakan, Adventurer Alliance Envoy]] | [[scene:1035002\|Stockholm Dock]] | 5 | 31-40 | 24,000 |
 | [[npc:29500\|Ohitte]] | [[scene:1032001\|Alexander City]] | 1 | 35 | 1,000,000 |
-| [[npc:20302\|Adventurer Alliance Master]] | [[scene:1039002\|Accra Port]] | 5 | 41-48 | 60,000 |
-| [[npc:20323\|Adventurer Alliance Master]] | [[scene:1041002\|Cape Town Dock]] | 4 | 41-47 | 72,000 |
-| [[npc:20290\|Adventurer Alliance Master]] | [[scene:1038002\|Dakar Dock]] | 5 | 41-47 | 60,000 |
-| [[npc:20278\|Adventurer Alliance Master]] | [[scene:1037002\|Las Palmas Port]] | 4 | 41-45 | 48,000 |
-| [[npc:20315\|Adventurer Alliance Master]] | [[scene:1040002\|Luanda Port]] | 5 | 41-46 | 72,000 |
-| [[npc:20362\|Adventurer Alliance Master]] | [[scene:1044002\|Aden Port]] | 3 | 51-55 | 240,000 |
-| [[npc:20398\|Adventurer Alliance Master]] | [[scene:1047002\|Basra Port]] | 3 | 51-55 | 300,000 |
-| [[npc:20350\|Adventurer Alliance Master]] | [[scene:1043002\|Mogadishu Port]] | 3 | 51-55 | 180,000 |
-| [[npc:20339\|Adventurer Alliance Master]] | [[scene:1042002\|Mozambique Port]] | 3 | 51-55 | 180,000 |
-| [[npc:20387\|Adventurer Alliance Master]] | [[scene:1046002\|Muscat Port]] | 3 | 51-55 | 60,000 |
-| [[npc:20376\|Adventurer Alliance Master]] | [[scene:1045002\|Suez Port]] | 3 | 51-55 | 240,000 |
-| [[npc:20410\|Adventurer Alliance Master]] | [[scene:1048002\|Bombay Port]] | 3 | 61-69 | 540,000 |
-| [[npc:20435\|Adventurer Alliance Master]] | [[scene:1050002\|Malacca Port]] | 3 | 61-68 | 540,000 |
-| [[npc:20446\|Adventurer Alliance Master]] | [[scene:1051002\|Semarang Port]] | 3 | 61-68 | 630,000-1,080,000 |
-| [[npc:20423\|Adventurer Alliance Master]] | [[scene:1049002\|Sri Lanka Port]] | 3 | 61-67 | 540,000 |
-| [[npc:20459\|Adventurer Alliance Master]] | [[scene:1052002\|Tourane Port]] | 3 | 62-69 | 540,000 |
-| [[npc:29502\|Icarus]] | [[scene:1011001\|Lisbon City]] | 1 | 69 | 2,000,000 |
-| [[npc:20470\|Adventurer Alliance Master]] | [[scene:1053002\|Quanzhou Port]] | 3 | 71-75 | 540,000-720,000 |
-| [[npc:20536\|Adventurer Alliance Master]] | [[scene:1058001\|Beijing City]] | 3 | 72-77 | 1,080,000-2,160,000 |
-| [[npc:20510\|Adventurer Alliance Master]] | [[scene:1056002\|Edo Dock]] | 3 | 73-79 | 1,080,000-2,160,000 |
-| [[npc:20527\|Adventurer Alliance Master]] | [[scene:1057002\|Zhigu Port]] | 3 | 73-79 | 1,080,000 |
-| [[npc:20496\|Adventurer Alliance Master]] | [[scene:1055002\|Nagasaki Dock]] | 3 | 81-88 | 1,080,000-2,160,000 |
-| [[npc:20483\|Adventurer Alliance Master]] | [[scene:1054001\|Seoul Port]] | 3 | 81-87 | 2,160,000 |
+| [[npc:20302\|Ashitey, Adventurer Alliance Envoy]] | [[scene:1039002\|Accra Port]] | 5 | 41-48 | 60,000 |
+| [[npc:20323\|Olivier, Adventurer Alliance Envoy]] | [[scene:1041002\|Cape Town Dock]] | 4 | 41-47 | 72,000 |
+| [[npc:20290\|Bara, Adventurer Alliance Envoy]] | [[scene:1038002\|Dakar Dock]] | 5 | 41-47 | 60,000 |
+| [[npc:20278\|Leandro, Adventurer Alliance Envoy]] | [[scene:1037002\|Las Palmas Port]] | 4 | 41-45 | 48,000 |
+| [[npc:20315\|Nkembo, Adventurer Alliance Envoy]] | [[scene:1040002\|Luanda Port]] | 5 | 41-46 | 72,000 |
+| [[npc:20362\|Umar, Adventurer Alliance Envoy]] | [[scene:1044002\|Aden Port]] | 3 | 51-55 | 240,000 |
+| [[npc:20398\|Ahmad, Adventurer Alliance Envoy]] | [[scene:1047002\|Basra Port]] | 3 | 51-55 | 300,000 |
+| [[npc:20350\|Awale, Adventurer Alliance Envoy]] | [[scene:1043002\|Mogadishu Port]] | 3 | 51-55 | 180,000 |
+| [[npc:20339\|Shabani, Adventurer Alliance Envoy]] | [[scene:1042002\|Mozambique Port]] | 3 | 51-55 | 180,000 |
+| [[npc:20387\|Bakr, Adventurer Alliance Envoy]] | [[scene:1046002\|Muscat Port]] | 3 | 51-55 | 60,000 |
+| [[npc:20376\|Sharif, Adventurer Alliance Envoy]] | [[scene:1045002\|Suez Port]] | 3 | 51-55 | 240,000 |
+| [[npc:20410\|Malhar, Adventurer Alliance Envoy]] | [[scene:1048002\|Bombay Port]] | 3 | 61-69 | 540,000 |
+| [[npc:20435\|Ujang, Adventurer Alliance Envoy]] | [[scene:1050002\|Malacca Port]] | 3 | 61-68 | 540,000 |
+| [[npc:20446\|Sura, Adventurer Alliance Envoy]] | [[scene:1051002\|Semarang Port]] | 3 | 61-68 | 630,000-1,080,000 |
+| [[npc:20423\|Punchi Rala, Adventurer Alliance Envoy]] | [[scene:1049002\|Sri Lanka Port]] | 3 | 61-67 | 540,000 |
+| [[npc:20459\|Phan Van Hoa, Adventurer Alliance Envoy]] | [[scene:1052002\|Tourane Port]] | 3 | 62-69 | 540,000 |
+| [[npc:29502\|Icarus, Tower Guard]] | [[scene:1011001\|Lisbon City]] | 1 | 69 | 2,000,000 |
+| [[npc:20470\|Zeng Wanfu, Adventurer Alliance Envoy]] | [[scene:1053002\|Quanzhou Port]] | 3 | 71-75 | 540,000-720,000 |
+| [[npc:20536\|Li Guocai, Adventurer Alliance Envoy]] | [[scene:1058001\|Beijing City]] | 3 | 72-77 | 1,080,000-2,160,000 |
+| [[npc:20510\|Jirobei, Adventurer Alliance Envoy]] | [[scene:1056002\|Edo Dock]] | 3 | 73-79 | 1,080,000-2,160,000 |
+| [[npc:20527\|Feng Shixiong, Adventurer Alliance Envoy]] | [[scene:1057002\|Zhigu Port]] | 3 | 73-79 | 1,080,000 |
+| [[npc:20496\|Yohei, Adventurer Alliance Envoy]] | [[scene:1055002\|Nagasaki Dock]] | 3 | 81-88 | 1,080,000-2,160,000 |
+| [[npc:20483\|Gang Bokdong, Adventurer Alliance Envoy]] | [[scene:1054001\|Seoul Port]] | 3 | 81-87 | 2,160,000 |
 <!-- /gen -->
 
 ## Tips

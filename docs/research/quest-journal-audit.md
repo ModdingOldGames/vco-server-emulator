@@ -224,8 +224,8 @@ Merchant 164, Ares 48/32/19, Prologue/Novice 9. They are short and fit the task;
 
 - The 0.70 client shows the journal by task id: `dlgLog.cpp` strings in `UILogic_Main.dll` read task.ini by key, so
   OfferKey/JournalKey `task:<id>` match what 0.70 showed (string evidence only; the logbook UI itself was not run).
-- The ending is a chat line when the chain's last step is turned in. The Voyage Log has no "finished stories" page to
-  show it again; the client's message box cannot fit a long ending (tested with 528, it overflows), so it was not used.
+- The ending is a chat line when the chain's last step is turned in, and the Voyage Log's "Finished stories" tab shows it
+  again (second pass below). The client's message box cannot fit a long ending (tested with 528, it overflows).
 - 29 story Talk steps return to the same person (a "come back later" step in the journal). They complete on the next talk.
 - Some objectives stay Talk because the world has no source for the article: 5100800 (Romeo and Juliet), 5130700,
   5460900, story 539's Pure Iron; 5041450 (Hasan's paid tip) has no step at Hasan to carry the fee.
@@ -233,7 +233,74 @@ Merchant 164, Ares 48/32/19, Prologue/Novice 9. They are short and fit the task;
   stands in [deviation].
 - Mid-chain profession-level gates from the old steps remain (e.g. 516 step 6 at level 14, 528 step 8 at level 20); the
   server now says who will have the next task and at which level.
-- Stories 401-415 are not built (no generated quests); out of scope for this pass.
+- Stories 401-415: built or skipped in the second pass (below).
 - The Christmas quests 529-536, 538, 543-546 (event, ids taken by stories) keep their journal key on the first step.
-- The 27 Ares expedition quests (60101-65602) say "Go to the <scene> and find out what is happening there": the scene name
-  is internal (e.g. "Oslo Instance 0"). That is the expedition template, not a story chain; left for a later pass.
+- The 27 Ares expedition quests: rebuilt from their journal steps in the second pass (below).
+
+## Second pass (Ares expeditions, stories 401-415, endings, turn-in lines, scan)
+
+### Ares expeditions (60101-65602)
+
+`data/game/research-070/ares-journal-070.json`, applied by `Generator.AresJournal070.cs` after the story chains. Each of
+the 27 expeditions takes its objective from its own task.ini journal step (`<id>01`, multi-step `<id>02`, `<id>03`):
+kills of the named monsters at the named place (the Pyramid in the Alexandria suburb, the Seville suburb, ...), the
+articles the journal asks to bring back, and the talks/deliveries of 64502 (Nalin at Suez -> Xuan Zhi at Sri Lanka ->
+Nalin) and 65101 (Taoist Ma, the fox hunt, back to the Alliance master). No offer says "Go to the Oslo Instance 0 ..."
+any more. Offers and turn-in lines are written from the journal and marked `dialogue [written: from journal]`.
+Split expeditions pay their full reward (silver, EXP, reputation, the drawing of drawing_sources_070.csv) on their last
+step, and quests that waited for the first step now wait for the last.
+
+Deviations: 64902 and 413 name the "Nanyang Tiger Armed Ship"; the world spawns the same ship as South Sea Tiger Armed
+Ship. 65102 leaves out Chinese Medical Liquor (no source in the world). Monster names not in the generator's own lists
+are checked by `QuestCompletability` (all spawn).
+
+### Stories 401-415
+
+Built in `story-journal-070.json` like the 5xx stories (the 4xx stories have no `<story>9000` ending line):
+401 Clark (Hamburg), 402 Dan Wall / Hiratsuka Taro (Seoul, Nagasaki), 403 Orwell / Pamafes (Hamburg suburb, Athens),
+404 Adatol (Seville tavern), 405 Philhouse (Oslo), 406 Cathelin (Cape Town), 407 Butcher Li (Beijing), 408 Helen
+(Athens), 413 Ambo (Istanbul). The journal glues names to places ("Adatolin Seville", "Amboin Istanbul",
+"Philhouse in Oslohopes"); the people are the 0.70 pins of those names. Most of them are treasure hunts: the article is
+dug up with the treasure map system (now counted as a source by `QuestCompletability`).
+Rewards follow the estimate path: 100 x weight silver and 300 x weight EXP a step, last step 1,000 silver, 2,000 EXP
+and 20 reputation. A treasure hand-in gives up an artefact worth more than that; that is the 0.70 trade, not inflated.
+Deviations: 404 kills Corsica Steel Tooth smugglers (the journal's Golden Eye rank does not spawn there); 405 leaves out
+Akvavit (no source).
+
+Skipped (written down in the table notes): 409, 411, 412, 414 and 415 ask for articles that are not items in 0.70 data
+or have no source in the world; 410 has no journal steps. Skipping them keeps every shown quest completable.
+
+### Endings
+
+Server: `VoyageLog stories` (`ClientSession.FinishedStories`) returns each finished story chain, newest first, with its
+title, the journal line of every step and the ending. Client: the Voyage Log has a "Finished stories" tab (list on the
+left, paper page with JOURNAL and ENDING on the right, in the panel's own style). The chat line on the last turn-in stays.
+
+### Turn-in lines
+
+1,246 quests ended on a generic line ("Well done, captain.", "The Adventurer Alliance has verified your work.", ...).
+27 are the Ares expeditions above. Of the other 1,219: 860 now have a short line written from their own 0.70 journal or
+Tasks.ini description (`quest-lines-070.json`, marked `dialogue [written: from journal/description]`); 68 of them also
+replace the template offer ("... you will not go unrewarded"). 359 keep the generic line: 112 plain repeatable
+kill/collect tasks, 45 whose only text is the bare objective, 202 with no own text (196 Adventurer "Authenticate X",
+6 novice tasks). The written lines name no NPC role ("Tavern Boss", "Shipyard Boss", ...): NPCs are getting personal
+names, so lines say "the tavern", "the shipyard".
+
+### Descriptive NPC names in quest prose
+
+NPCs with a descriptive 0.70 name get a personal name and title in `data/game/npc-names.csv` (NPC-names pass); the
+server puts it in wherever a quest text uses the exact 0.70 name. Prose that describes them in other words is rewritten by
+`Generator.QuestNpcNames070.cs` from `quest-npc-names-070.json`, with the name read from the table: 1051 ("a young man,
+Sotiris, from drowning"; "robbed Sotiris"), 33/34/35 ("the diligent miner/farmer/timberjack" -> "Klaus the Miner" ...).
+No other quest describes a descriptive NPC in other words (checked against all 46 such rows).
+
+### Scan of every quest
+
+- Givers and targets: every id exists. 79 quests have no giver; they are 0.70 event and test tasks and stay hidden.
+- Wrong city in the offer: the hits are hidden giverless quests that fall back to Verne for the turn-in; 529 and 805
+  are false positives (the city named is the right one).
+- Placeholder text: quest 12 showed "Task 12" (its Tasks.ini context is a stub); a stub context now falls back to the
+  summary. Quest 12 itself is a giverless 0.70 test task and stays hidden.
+- Steps that cannot be completed: `QuestCompletability` now also counts treasure digs and discovery logbooks as sources;
+  160 (Magical Flute) and 127 (Costume Day) were completable after all and left the hidden list.
+- The Tortue City chain 49-66 stays hidden: its reward keys `IDName_EspRes000104..115` are names only, with no item data.

@@ -100,18 +100,18 @@ A successful attempt gives the work EXP of the material's level; a failure gives
 <!-- gen:gathering-tools -->
 | Skill | Tool | Levels | Skill to use | Durability | Price | Sold by |
 |---|---|---|---|---|---|---|
-| Timber-felling | [[item:IDName00003400\|Inferior Timber-felling Axe]] | 1-3 | 1 | 200 | 80 | Blacksmith, Weapon Store |
-| Timber-felling | [[item:IDName00003401\|Timber Felling Axe]] | 1-7 | 31 | 500 | 17,000 | Blacksmith, Weapon Store |
-| Timber-felling | [[item:IDName00003402\|High-level Timber-Felling Axe]] | all | 61 | 1,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
-| Mining | [[item:IDName00003397\|Inferior Pickaxe]] | 1-3 | 1 | 250 | 600 | Blacksmith, Weapon Store |
-| Mining | [[item:IDName00003398\|Pickaxe]] | 1-7 | 31 | 500 | 17,000 | Blacksmith, Weapon Store |
-| Mining | [[item:IDName00003399\|High-level Pickaxe]] | all | 61 | 1,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
+| Timber-felling | [[item:IDName00003400\|Inferior Timber-felling Axe]] | 1-3 | 1 | 200 | 80 | Blacksmith, Weapon Merchant |
+| Timber-felling | [[item:IDName00003401\|Timber Felling Axe]] | 1-7 | 31 | 500 | 17,000 | Blacksmith, Weapon Merchant |
+| Timber-felling | [[item:IDName00003402\|High-level Timber-Felling Axe]] | all | 61 | 1,000 | 70,000 | Blacksmith, General Merchant, Weapon Merchant |
+| Mining | [[item:IDName00003397\|Inferior Pickaxe]] | 1-3 | 1 | 250 | 600 | Blacksmith, Weapon Merchant |
+| Mining | [[item:IDName00003398\|Pickaxe]] | 1-7 | 31 | 500 | 17,000 | Blacksmith, Weapon Merchant |
+| Mining | [[item:IDName00003399\|High-level Pickaxe]] | all | 61 | 1,000 | 70,000 | Blacksmith, General Merchant, Weapon Merchant |
 | Fishing | [[item:IDName00003395\|Inferior Fishing Net]] | 1-3 | 1 | 250 | 600 | Shipyard |
 | Fishing | [[item:S/Fishnet\|Fishing Net]] | 1-7 | 1 | 350 | 17,000 | Shipyard |
 | Fishing | [[item:IDName00003396\|High-level Fishing Net]] | all | 1 | 500 | 70,000 | Shipyard |
-| Planting | [[item:IDName00003403\|Inferior Hoe]] | 1-3 | 1 | 2,000 | 80 | Blacksmith, Weapon Store |
-| Planting | [[item:IDName00003404\|Hoe]] | 1-7 | 31 | 5,000 | 17,000 | Blacksmith, Weapon Store |
-| Planting | [[item:IDName00003405\|High-Level Hoe]] | all | 71 | 10,000 | 70,000 | Blacksmith, Items Store, Weapon Store |
+| Planting | [[item:IDName00003403\|Inferior Hoe]] | 1-3 | 1 | 2,000 | 80 | Blacksmith, Weapon Merchant |
+| Planting | [[item:IDName00003404\|Hoe]] | 1-7 | 31 | 5,000 | 17,000 | Blacksmith, Weapon Merchant |
+| Planting | [[item:IDName00003405\|High-Level Hoe]] | all | 71 | 10,000 | 70,000 | Blacksmith, General Merchant, Weapon Merchant |
 <!-- /gen -->
 
 ## Mining and timber-felling

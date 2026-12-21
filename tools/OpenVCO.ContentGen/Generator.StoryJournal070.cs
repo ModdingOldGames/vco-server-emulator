@@ -49,12 +49,73 @@ public sealed partial class Generator
         public string? Note { get; set; }
         /// <summary>Who offers the step when it is not the previous step's person (two rival branches told in turn).</summary>
         public string? OfferBy { get; set; }
+        /// <summary>Quest id when not the journal key (two steps under one journal line).</summary>
+        public int? Id { get; set; }
+        /// <summary>Several articles ("key*amount"): a Bring of all of them, or articles a Kill step brings along (story 413's lamp).</summary>
+        public List<string>? Requires { get; set; }
+        /// <summary>Several kinds to kill ("name*amount").</summary>
+        public List<string>? Targets { get; set; }
+        /// <summary>A quest drop for a Bring step by scene (DropItem, else Item): an article no loot table has.</summary>
+        public string? DropItem { get; set; }
+        public List<int>? DropScenes { get; set; }
+        public int DropChance { get; set; } = 25;
     }
 
     /// <summary>Marks a rebuilt story step in Source (the reward gate reads it, GateShortenedSourcedQuests070).</summary>
     internal const string StoryJournalMark = "story journal step";
 
     private static int StoryWeight(string kind) => kind switch { "Kill" => 3, "Bring" or "Visit" => 2, _ => 1 };
+
+    /// <summary>
+    /// The NPC id of a story person in a scene: a hand-made or generated NPC of that name there, else a new story NPC on the
+    /// person's 0.70 world pin (map2/&lt;scene&gt;.ini), beside it when a hand-made NPC stands on it, or near the scene's spawn.
+    /// Shared by the story chains and the Ares expeditions (Generator.AresJournal070.cs).
+    /// </summary>
+    private int PlaceStoryPerson070(int story, string name, int scene, string why, List<HandNpc> hand, List<string> log)
+    {
+        string n = Norm(name);
+        bool Same(string other) => Norm(other) == n || Norm(other).StartsWith(n + " ", StringComparison.Ordinal) && other.Contains(',');
+        if (hand.FirstOrDefault(h => h.Scene == scene && Same(h.Name)) is { } h0) return h0.Id;
+        if (_npcs.Where(x => x.Scene == scene && Same(x.Name)).OrderBy(x => x.Role == "story" ? 1 : 0).ThenBy(x => x.Id).FirstOrDefault() is { } g0) return g0.Id;
+        if (!_scenes.TryGetValue(scene, out SceneInfo? info)) { log.Add($"{story}: no scene {scene} for {name}"); return 0; }
+        while (_npcs.Any(x => x.Id == _nextStoryNpc) || hand.Any(x => x.Id == _nextStoryNpc)) _nextStoryNpc++;
+        int id = _nextStoryNpc++;
+        System.Numerics.Vector3 at;
+        string where;
+        if (ReadWorldChart(scene).TryGetValue(name, out System.Numerics.Vector3 pin))
+        {
+            // the server drops a generated NPC within 6 units of a hand-made one: step off the pin if one stands there
+            System.Numerics.Vector3 spot = pin;
+            bool Crowded(System.Numerics.Vector3 p) => hand.Any(h => h.Scene == scene && MathF.Abs(h.X - p.X) < 7f && MathF.Abs(h.Z - p.Z) < 7f)
+                || _npcs.Any(x => x.Scene == scene && MathF.Abs(x.X - p.X) < 3f && MathF.Abs(x.Z - p.Z) < 3f);
+            for (int ring = 1; ring <= 4 && Crowded(spot); ring++)
+                foreach (int turn in Enumerable.Range(0, 8))
+                {
+                    float angle = turn * MathF.PI / 4f;
+                    var next = new System.Numerics.Vector3(pin.X + 8f * ring * MathF.Cos(angle), 0f, pin.Z + 8f * ring * MathF.Sin(angle));
+                    if (!Crowded(next)) { spot = next; break; }
+                }
+            at = info.Ground(spot.X, spot.Z, 0f);
+            where = spot == pin ? $"position: the 0.70 world pin map2/{scene}.ini '{name}' [high]"
+                : $"position: beside the 0.70 world pin map2/{scene}.ini '{name}' ({spot.X - pin.X:0}, {spot.Z - pin.Z:0} off: a hand-made NPC stands on it) [medium]";
+        }
+        else
+        {
+            at = FreeSpot(info, id);
+            where = $"no world pin: position near the {info.Name} spawn [low]";
+        }
+        _npcs.Add(new NpcOut
+        {
+            Id = id, Scene = scene, Model = StoryPersonModels[StableHash(name) % StoryPersonModels.Length], Name = name,
+            X = R2(at.X), Y = R2(at.Y), Z = R2(at.Z), Greeting = "Ah, a captain. I have been waiting for someone like you.", Role = "story",
+            Options = new List<OptionOut> { new() { Action = "Quests", Text = "Tasks" }, new() { Action = "Bye", Text = "Goodbye" } },
+            Source = $"task.ini story {story} names '{name}' ({why}) [high]; {where}; model [low]",
+        });
+        _storyNpcsCreated070++;
+        return id;
+    }
+
+    private int _storyNpcsCreated070;
 
     private void RebuildStoryChains070()
     {
@@ -64,7 +125,7 @@ public sealed partial class Generator
         Dictionary<int, string> raw = RawTaskTexts();
         List<HandNpc> hand = HandNpcs();
         var log = new List<string>();
-        int chains = 0, before = 0, after = 0, created = 0, fallbacks = 0;
+        int chains = 0, before = 0, after = 0, fallbacks = 0, created0 = _storyNpcsCreated070;
         foreach (StoryTable070 table in tables.Where(t => t.Steps.Count > 0).OrderBy(t => t.Story))
         {
             int story = table.Story;
@@ -79,49 +140,7 @@ public sealed partial class Generator
             var absent = journal.Where(k => table.Steps.All(s => s.Key != k)).ToList();
             if (absent.Count > 0) log.Add($"{story}: journal steps {string.Join(",", absent)} missing from the table");
 
-            int Person(string name, int scene, string why)
-            {
-                string n = Norm(name);
-                bool Same(string other) => Norm(other) == n || Norm(other).StartsWith(n + " ", StringComparison.Ordinal) && other.Contains(',');
-                if (hand.FirstOrDefault(h => h.Scene == scene && Same(h.Name)) is { } h0) return h0.Id;
-                if (_npcs.Where(x => x.Scene == scene && Same(x.Name)).OrderBy(x => x.Role == "story" ? 1 : 0).ThenBy(x => x.Id).FirstOrDefault() is { } g0) return g0.Id;
-                if (!_scenes.TryGetValue(scene, out SceneInfo? info)) { log.Add($"{story}: no scene {scene} for {name}"); return 0; }
-                while (_npcs.Any(x => x.Id == _nextStoryNpc) || hand.Any(x => x.Id == _nextStoryNpc)) _nextStoryNpc++;
-                int id = _nextStoryNpc++;
-                System.Numerics.Vector3 at;
-                string where;
-                if (ReadWorldChart(scene).TryGetValue(name, out System.Numerics.Vector3 pin))
-                {
-                    // the server drops a generated NPC within 6 units of a hand-made one: step off the pin if one stands there
-                    System.Numerics.Vector3 spot = pin;
-                    bool Crowded(System.Numerics.Vector3 p) => hand.Any(h => h.Scene == scene && MathF.Abs(h.X - p.X) < 7f && MathF.Abs(h.Z - p.Z) < 7f)
-                        || _npcs.Any(x => x.Scene == scene && MathF.Abs(x.X - p.X) < 3f && MathF.Abs(x.Z - p.Z) < 3f);
-                    for (int ring = 1; ring <= 4 && Crowded(spot); ring++)
-                        foreach (int turn in Enumerable.Range(0, 8))
-                        {
-                            float angle = turn * MathF.PI / 4f;
-                            var next = new System.Numerics.Vector3(pin.X + 8f * ring * MathF.Cos(angle), 0f, pin.Z + 8f * ring * MathF.Sin(angle));
-                            if (!Crowded(next)) { spot = next; break; }
-                        }
-                    at = info.Ground(spot.X, spot.Z, 0f);
-                    where = spot == pin ? $"position: the 0.70 world pin map2/{scene}.ini '{name}' [high]"
-                        : $"position: beside the 0.70 world pin map2/{scene}.ini '{name}' ({spot.X - pin.X:0}, {spot.Z - pin.Z:0} off: a hand-made NPC stands on it) [medium]";
-                }
-                else
-                {
-                    at = FreeSpot(info, id);
-                    where = $"no world pin: position near the {info.Name} spawn [low]";
-                }
-                _npcs.Add(new NpcOut
-                {
-                    Id = id, Scene = scene, Model = StoryPersonModels[StableHash(name) % StoryPersonModels.Length], Name = name,
-                    X = R2(at.X), Y = R2(at.Y), Z = R2(at.Z), Greeting = "Ah, a captain. I have been waiting for someone like you.", Role = "story",
-                    Options = new List<OptionOut> { new() { Action = "Quests", Text = "Tasks" }, new() { Action = "Bye", Text = "Goodbye" } },
-                    Source = $"task.ini story {story} names '{name}' ({why}) [high]; {where}; model [low]",
-                });
-                created++;
-                return id;
-            }
+            int Person(string name, int scene, string why) => PlaceStoryPerson070(story, name, scene, why, hand, log);
 
             string Article(string spec, int key)
             {
@@ -159,13 +178,21 @@ public sealed partial class Generator
                 string objective = kind;
                 var q = new QuestOut
                 {
-                    Id = i == 0 && !idTaken ? story : s.Key, Name = $"{title} ({i + 1}/{n})", Kind = kind, Category = "Story",
+                    Id = s.Id ?? (i == 0 && !idTaken ? story : s.Key), Name = $"{title} ({i + 1}/{n})", Kind = kind, Category = "Story",
                     Giver = previous, Target = npc, Count = Math.Max(1, s.Count),
                     Offer = s.Offer.Trim(), Done = s.Done.Trim(), OfferKey = null, DoneKey = null,
                     Skill = "SKILL_NAVIGATE",
                 };
                 switch (kind)
                 {
+                    case "Bring" when s.Requires is { Count: > 0 } wanted:
+                        // several articles: every one must be carried; Count is the number of articles (ClientSession.Carried)
+                        q.Requires = ParseStoryAmounts(wanted).Select(w => new QuestItemOut { Name = Article(w.Name, s.Key), Amount = w.Amount }).ToList();
+                        q.Item = q.Requires[0].Name;
+                        q.TargetName = q.Item;
+                        q.Count = q.Requires.Count;
+                        objective = "bring " + string.Join(", ", q.Requires.Select(r => $"{r.Amount} {NameOf(r.Name)}"));
+                        break;
                     case "Bring":
                     case "Deliver":
                         if (string.IsNullOrWhiteSpace(s.Item)) goto default;
@@ -182,11 +209,25 @@ public sealed partial class Generator
                         objective = $"{kind.ToLowerInvariant()} {q.Count} {NameOf(item)}";
                         break;
                     case "Kill":
-                        if (string.IsNullOrWhiteSpace(s.Target) || !KnownKillTarget(s.Target!)) { log.Add($"{s.Key}: kill target '{s.Target}' unknown: talk"); fallbacks++; goto default; }
+                        List<(string Name, int Amount)> kills = s.Targets is { Count: > 0 } kinds ? ParseStoryAmounts(kinds) : [(s.Target ?? "", q.Count)];
+                        if (kills.Any(k => string.IsNullOrWhiteSpace(k.Name) || !KnownKillTarget(k.Name)))
+                        {
+                            log.Add($"{s.Key}: kill target '{string.Join(", ", kills.Select(k => k.Name))}' unknown: talk"); fallbacks++; goto default;
+                        }
                         q.Giver = npc;
                         q.Target = 0;
-                        q.TargetName = s.Target;
-                        objective = $"kill {q.Count} {s.Target}";
+                        q.TargetName = kills[0].Name;
+                        if (kills.Count > 1)
+                        {
+                            q.Targets = kills.Select(k => new QuestItemOut { Name = k.Name, Amount = k.Amount }).ToList();
+                            q.Count = kills.Sum(k => k.Amount);
+                        }
+                        objective = "kill " + string.Join(", ", kills.Select(k => $"{k.Amount} {k.Name}"));
+                        if (s.Requires is { Count: > 0 } along)
+                        {
+                            q.Requires = ParseStoryAmounts(along).Select(w => new QuestItemOut { Name = Article(w.Name, s.Key), Amount = w.Amount }).ToList();
+                            objective += ", bring " + string.Join(", ", q.Requires.Select(r => $"{r.Amount} {NameOf(r.Name)}"));
+                        }
                         break;
                     case "Visit":
                         if (s.VisitScene is not int visit || !_scenes.ContainsKey(visit)) { log.Add($"{s.Key}: visit scene {s.VisitScene} unknown: talk"); fallbacks++; goto default; }
@@ -235,16 +276,23 @@ public sealed partial class Generator
             after += built.Count;
             chains++;
             _storyStepCounts070[story] = (old.Count, built.Count, journal.Count);
-            int at0 = _quests.IndexOf(old.FirstOrDefault() ?? built[0]);
+            // a story built for the first time (401-415) goes before the first later story, not to the top of the list
+            int at0 = old.Count > 0 ? _quests.IndexOf(old[0])
+                : _quests.FindIndex(q => q.Category == "Story" && (q.Id > story && q.Id < 1000 || q.Id / 10000 > story) && q.Source.Contains(StoryJournalMark, StringComparison.Ordinal));
+            if (at0 < 0) at0 = _quests.Count;
             foreach (QuestOut q in old) _quests.Remove(q);
             _quests.InsertRange(Math.Clamp(at0, 0, _quests.Count), built);
         }
         // story NPCs of the old chains that no quest uses any more (Gonzalezi in Athens and Venice, all of 504 in Genoa)
         var used = new HashSet<int>(_quests.SelectMany(q => new[] { q.Giver, q.Target }));
         int dropped = _npcs.RemoveAll(x => x.Role == "story" && !used.Contains(x.Id));
-        _notes.Add($"story chains rebuilt from the 0.70 journal: {chains} chains, {before} -> {after} steps, {created} NPCs added at their real scene, "
+        _notes.Add($"story chains rebuilt from the 0.70 journal: {chains} chains, {before} -> {after} steps, {_storyNpcsCreated070 - created0} NPCs added at their real scene, "
                    + $"{dropped} unused story NPCs dropped, {fallbacks} objectives kept as talks" + (log.Count > 0 ? ": " + string.Join("; ", log) : ""));
     }
+
+    /// <summary>"name*amount" entries (amount 1 when left out).</summary>
+    private static List<(string Name, int Amount)> ParseStoryAmounts(IEnumerable<string> specs)
+        => specs.Select(s => s.Split('*')).Select(p => (p[0].Trim(), p.Length > 1 && int.TryParse(p[1], out int n) ? n : 1)).ToList();
 
     /// <summary>Old and new step counts per rebuilt story (the audit's table).</summary>
     private readonly SortedDictionary<int, (int Before, int After, int Journal)> _storyStepCounts070 = new();

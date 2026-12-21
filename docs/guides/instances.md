@@ -119,13 +119,13 @@ The instance quests add to that:
 <!-- gen:instances-quests 86 118 119 90150 623 624 625 -->
 | Quest | Given by | Profession level | Repeat | Reward |
 |---|---|---|---|---|
-| [[quest:86\|Hunter Chief Luoen]] | [[npc:28000\|Captain Migna]] |  | once | [[item:DJ003508\|Level 2 Kiss of Holy Gun Special Skill Manual]] |
-| [[quest:118\|Key to grave]] | [[npc:28004\|Old grave keeper]] |  | once | [[item:Prop00018\|Key to grave]] |
-| [[quest:119\|Kill head of grave robbers Dante]] | [[npc:28004\|Old grave keeper]] |  | once | 2 x [[item:DJ006639\|Flawless diamond]] |
+| [[quest:86\|Hunter Chief Luoen]] | [[npc:28000\|Captain Migna, Explorer]] |  | once | [[item:DJ003508\|Level 2 Kiss of Holy Gun Special Skill Manual]] |
+| [[quest:118\|Key to grave]] | [[npc:28004\|Bastien, Grave Keeper]] |  | once | [[item:Prop00018\|Key to grave]] |
+| [[quest:119\|Kill head of grave robbers Dante]] | [[npc:28004\|Bastien, Grave Keeper]] |  | once | 2 x [[item:DJ006639\|Flawless diamond]] |
 | [[quest:90150\|The Hell Messenger's Trinket Map]] | [[npc:28002\|Hell Messenger]] |  | once | [[item:propDJ3151\|Trinket Map]] |
-| [[quest:623\|Defeat Evil Mage Image]] | [[npc:28005\|Mayan Priest]] | 120+ | every 24 h | 45,000,000 profession EXP |
-| [[quest:624\|Defeat Clan Leader]] | [[npc:28006\|Mayan Villager]] | 120+ | every 24 h | 6,000,000 profession EXP, 5 x [[item:DJ007069\|Rare Gold]] |
-| [[quest:625\|Defeat Maya King]] | [[npc:28007\|Mayan Soldier]] | 120+ | every 24 h | 10,000,000 profession EXP, 7 x [[item:DJ007069\|Rare Gold]] |
+| [[quest:623\|Defeat Evil Mage Image]] | [[npc:28005\|Sebastian Huchim, Priest]] | 120+ | every 24 h | 45,000,000 profession EXP |
+| [[quest:624\|Defeat Clan Leader]] | [[npc:28006\|Gaspar Chel, Villager]] | 120+ | every 24 h | 6,000,000 profession EXP, 5 x [[item:DJ007069\|Rare Gold]] |
+| [[quest:625\|Defeat Maya King]] | [[npc:28007\|Ana Pech, Soldier]] | 120+ | every 24 h | 10,000,000 profession EXP, 7 x [[item:DJ007069\|Rare Gold]] |
 <!-- /gen -->
 
 ## Rare Gold and the jewel exchange
