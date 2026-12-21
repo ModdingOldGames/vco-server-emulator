@@ -107,7 +107,12 @@ public sealed class NpcOut
     public int Model { get; set; }
     /// <summary>Dialogue portrait (interface/icon/&lt;Photo&gt;.tga) when the model has no icon of its own; null = the model id.</summary>
     public int? Photo { get; set; }
+    /// <summary>The 0.70 name: the key every lookup matches on (Generator.NpcNames.cs).</summary>
     public string Name { get; set; } = "";
+    /// <summary>Personal name players see ("Nico"; data/game/npc-names.csv); null = the 0.70 name.</summary>
+    public string? PersonalName { get; set; }
+    /// <summary>Title under the personal name ("Skill Tutor"); null = none.</summary>
+    public string? Title { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }

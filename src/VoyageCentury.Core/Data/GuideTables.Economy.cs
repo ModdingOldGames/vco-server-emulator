@@ -128,8 +128,8 @@ public static partial class GuideTables
             .OrderBy(g => g.Name, StringComparer.Ordinal).Select(g => new object?[]
             {
                 Link("scene", g.Scene, g.Name),
-                string.Join(", ", g.Npcs.Where(n => Has(n, DialogueAction.Bank)).Select(n => Link("npc", n.Id, n.Name))),
-                string.Join(", ", g.Npcs.Where(n => Has(n, DialogueAction.Warehouse) && !Has(n, DialogueAction.Bank)).Select(n => Link("npc", n.Id, n.Name))),
+                string.Join(", ", g.Npcs.Where(n => Has(n, DialogueAction.Bank)).Select(n => Link("npc", n.Id, n.Label))),
+                string.Join(", ", g.Npcs.Where(n => Has(n, DialogueAction.Warehouse) && !Has(n, DialogueAction.Bank)).Select(n => Link("npc", n.Id, n.Label))),
             }).ToList();
         return Table(["Town", "Bank", "Warehouse"], rows);
     }
@@ -181,7 +181,7 @@ public static partial class GuideTables
             foreach (string item in npc.Shop!.Values.SelectMany(v => v))
             {
                 if (!sellers.TryGetValue(item, out var set)) sellers[item] = set = new SortedSet<string>(StringComparer.Ordinal);
-                set.Add(npc.Name);
+                set.Add(npc.Title.Length > 0 ? npc.Title : npc.Name); // the trade, not the person (docs/npc-names.md)
             }
         var rows = new List<object?[]>();
         foreach (string skill in skills)

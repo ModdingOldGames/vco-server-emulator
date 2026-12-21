@@ -228,6 +228,11 @@ public sealed class FindNpcTests
             var (ex, ez) = e.PositionAt(GameClient.Now);
             Assert.True(MathF.Abs(place.X - ex) < 0.05f && MathF.Abs(place.Z - ez) < 0.05f, $"{e.Name} #{e.Id}: table {place.X},{place.Z}, spawned at {ex},{ez}");
             Assert.Equal(e.Name, place.Name);
+            // the personal name and title (docs/npc-names.md) come in both the spawn and the table
+            Assert.Equal(data[e.Id].PersonalName, e.PersonalName);
+            Assert.Equal(data[e.Id].Title, e.NpcTitle);
+            Assert.Equal(data[e.Id].PersonalName, place.PersonalName);
+            Assert.Equal(data[e.Id].Title, place.Title);
         }
         Assert.All(places, p => Assert.Equal(1024, p.Scene / 1000));
         Assert.Contains(places, p => p.Scene == 1024004 && p.Name == "Tavern Keeper");

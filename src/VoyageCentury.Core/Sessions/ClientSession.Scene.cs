@@ -688,7 +688,11 @@ public sealed partial class ClientSession
         Send(ScenePackets.CreateObject(npc.Id, ObjectKind.Npc, npc.Model), $"(spawn {npc.Name})");
         Send(ScenePackets.ObjectProperties(npc.Id, new PropertyBag
         {
+            // Name stays the 0.70 name the clients and bots know the service by; the OpenVCO client shows the personal name
+            // and the title under it (docs/npc-names.md; the original client ignores both)
             ["Name"] = npc.Name,
+            ["PersonalName"] = npc.PersonalName,
+            ["NpcTitle"] = npc.Title,
             ["Model"] = npc.Model,
             ["Photo"] = npc.Photo != 0 ? npc.Photo : npc.Model,
             ["SelectState"] = NpcSelectState,

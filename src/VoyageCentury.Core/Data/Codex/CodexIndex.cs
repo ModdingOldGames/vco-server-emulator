@@ -180,6 +180,12 @@ public sealed partial class CodexBook
     /// <summary>An NPC the world shows: not hidden (npc-hidden.csv, NpcPresence).</summary>
     public bool NpcShown(NpcDefinition npc) => npc.Hidden.Length == 0 && Name(npc.Name).Length > 0;
 
+    /// <summary>"Nico, Skill Tutor" (the personal name and title of docs/npc-names.md), else the 0.70 name.</summary>
+    public string NpcLabel(NpcDefinition npc) => OpenVCO.Formats.Misc.NpcNameTable.Label(npc.PersonalName, npc.Title, Name(npc.Name));
+
+    /// <summary>"Nico the Skill Tutor", for a sentence.</summary>
+    public string NpcCalled(NpcDefinition npc) => OpenVCO.Formats.Misc.NpcNameTable.Called(npc.PersonalName, npc.Title, Name(npc.Name));
+
     private string PlaceOf(int scene)
     {
         if (_scenes.TryGetValue(scene, out SceneInfo? s) && s.Place.Length > 0) return s.Place;
@@ -194,8 +200,9 @@ public sealed partial class CodexBook
             if (!NpcShown(npc)) continue;
             string place = PlaceOf(npc.Scene);
             string sub = SceneName(npc.Scene) + (npc.Event.Length > 0 || npc.QuestWindows.Count > 0 ? " · event" : "");
-            Add("npc", npc.Id.ToString(CultureInfo.InvariantCulture), Name(npc.Name), sub, place, npc.Scene,
-                npc.Photo != 0 ? npc.Photo : npc.Model, string.Join(" ", Services(npc)));
+            // listed as "Nico, Skill Tutor"; the 0.70 name stays searchable (docs/npc-names.md)
+            Add("npc", npc.Id.ToString(CultureInfo.InvariantCulture), NpcLabel(npc), sub, place, npc.Scene,
+                npc.Photo != 0 ? npc.Photo : npc.Model, string.Join(" ", Services(npc).Append(Name(npc.Name)).Append(npc.Title)));
         }
     }
 
@@ -244,7 +251,7 @@ public sealed partial class CodexBook
         foreach (QuestDefinition q in _quests.Quests)
         {
             if (!QuestShown(q)) continue;
-            string giver = _data.Npcs.TryGetValue(q.Giver, out NpcDefinition? n) && NpcShown(n) ? Name(n.Name) : "";
+            string giver = _data.Npcs.TryGetValue(q.Giver, out NpcDefinition? n) && NpcShown(n) ? NpcLabel(n) : "";
             string category = QuestCategory(q);
             string sub = (q.MinLevel > 0 ? "Lv " + q.MinLevel + " · " : "") + (giver.Length > 0 ? giver + " · " : "") + category;
             Add("quest", q.Id.ToString(CultureInfo.InvariantCulture), QuestTitle(q), sub, category, q.Id, 0, giver + " " + q.TargetName);

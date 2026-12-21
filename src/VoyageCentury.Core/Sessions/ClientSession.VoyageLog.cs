@@ -231,11 +231,12 @@ public sealed partial class ClientSession
         var destination = contacts.FirstOrDefault(n => n.Id == q.ReturnTo);
         if (destination != null)
         {
-            if (q.Id == ProfessionQuestId && !ready) objective = $"Optional: when you're ready, choose a profession (Ctrl+S), then speak with {destination.Name}";
-            else if (objective == "report back") objective = "Speak with " + destination.Name;
-            else if (!objective.Contains(destination.Name, StringComparison.OrdinalIgnoreCase))
-                objective += $", then speak with {destination.Name}";
+            if (q.Id == ProfessionQuestId && !ready) objective = $"Optional: when you're ready, choose a profession (Ctrl+S), then speak with {destination.Called}";
+            else if (objective == "report back") objective = "Speak with " + destination.Called;
+            else if (!objective.Contains(destination.Name, StringComparison.OrdinalIgnoreCase) && !objective.Contains(destination.Shown, StringComparison.OrdinalIgnoreCase))
+                objective += $", then speak with {destination.Called}";
         }
+        objective = NpcNames.Personalize(objective, QuestNpcs(q));
         objective = char.ToUpperInvariant(objective[0]) + objective[1..] + ".";
         // Additional roles named in the prose (e.g. the Skill Tutor in 741).
         // Prefer a literal target, then a role in the quest's own port, never a random namesake.
@@ -249,6 +250,8 @@ public sealed partial class ClientSession
                 var match = matches.FirstOrDefault(n => n.Scene / 1000 == port) ?? (matches.Count() == 1 ? matches.First() : null);
                 if (match != null) contacts.Add(match);
             }
+        // the roles the prose names, as players see them (docs/npc-names.md): matched above by their 0.70 names
+        description = NpcNames.Personalize(description, contacts.Concat(QuestNpcs(q)));
         var steps = q.Targets.Select(t => $"{DialogueText(t.Name)}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
             .Concat(q.Requires.Select(i => $"{ItemName(i.Name)}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
         return new
@@ -259,7 +262,7 @@ public sealed partial class ClientSession
             Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
             // the Codex guide of a low-level quest (CodexQuestLinks): an extra "Codex: <guide>" line under the 0.70 text
             Codex = JournalGuide(q.Id)?.Id ?? "", CodexTitle = JournalGuide(q.Id)?.Title ?? "",
-            Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z }).ToArray()
+            Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z, n.PersonalName, n.Title, n.Label }).ToArray()
         };
     }
 }

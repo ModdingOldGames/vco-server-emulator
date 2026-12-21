@@ -403,7 +403,7 @@ namespace OpenVCO.Bots.Behaviours
             if (open.Count == 0) return null;
             AtlasQuest quest = open[random.Next(open.Count)];
             AtlasNpc giver = npcs[quest.Giver];
-            return $"the {giver.Name} in {SceneLabel(atlas, giver.Scene)} has work, '{quest.Name}'";
+            return $"{(giver.PersonalName.Length > 0 ? giver.Called : "the " + giver.Name)} in {SceneLabel(atlas, giver.Scene)} has work, '{quest.Name}'";
         }
 
         private const int ViewIdTradeGoods = OpenVCO.Protocol.ViewId.TradeGoods;

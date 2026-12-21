@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using OpenVCO.Bots.Util;
+using OpenVCO.Formats.Misc;
 
 namespace OpenVCO.Bots.Knowledge
 {
@@ -58,7 +59,18 @@ namespace OpenVCO.Bots.Knowledge
     {
         public int Id { get; set; }
         public int Scene { get; set; }
+        /// <summary>The 0.70 name ("Skill Tutor"): the key every lookup matches on (data/game/npc-names.csv keeps it).</summary>
         public string Name { get; set; } = "";
+        /// <summary>Personal name players see ("Nico"); "" = the 0.70 name (docs/npc-names.md).</summary>
+        public string PersonalName { get; set; } = "";
+        /// <summary>Title shown under the personal name ("Skill Tutor"); "" = none.</summary>
+        public string Title { get; set; } = "";
+        /// <summary>The name players see.</summary>
+        public string Shown => NpcNameTable.Shown(PersonalName, Name);
+        /// <summary>"Nico, Skill Tutor".</summary>
+        public string Label => NpcNameTable.Label(PersonalName, Title, Name);
+        /// <summary>"Nico the Skill Tutor", for a sentence.</summary>
+        public string Called => NpcNameTable.Called(PersonalName, Title, Name);
         public float X { get; set; }
         public float Z { get; set; }
         /// <summary>Dialogue option names ("Trade", "Sail", "Bank", ...).</summary>
@@ -269,6 +281,7 @@ namespace OpenVCO.Bots.Knowledge
             atlas.LoadScenes(Path.Combine(generated, "scenes.json"));
             atlas.LoadLinks(Path.Combine(dataFolder, "scenelinks.json"), Path.Combine(generated, "scenelinks.json"));
             atlas.LoadNpcs(Path.Combine(dataFolder, "npcs.json"), Path.Combine(generated, "npcs.json"));
+            atlas.LoadNpcNames(Path.Combine(dataFolder, NpcNameTable.FileName));
             atlas.LoadMonsters(Path.Combine(dataFolder, "monsters.json"), Path.Combine(generated, "monsters.json"));
             atlas.LoadSeaNpcs(Path.Combine(dataFolder, "seanpcs.json"));
             atlas.LoadSeaGrounds(Path.Combine(dataFolder, "seacombat.json"));
@@ -533,6 +546,8 @@ namespace OpenVCO.Bots.Knowledge
                 Id = n.Int("Id"),
                 Scene = n.Int("Scene"),
                 Name = n.Str("Name"),
+                PersonalName = n.Str("PersonalName"),
+                Title = n.Str("Title"),
                 X = (float)n.Num("X"),
                 Z = (float)n.Num("Z"),
             };
@@ -568,6 +583,21 @@ namespace OpenVCO.Bots.Knowledge
                 Npcs.Add(npc);
                 ids.Add(npc.Id);
             }
+        }
+
+        /// <summary>The personal names and titles of data/game/npc-names.csv (the server's NpcNames rule: by id when the 0.70
+        /// name matches), for the NPCs whose data carries none (the hand-made ones).</summary>
+        private void LoadNpcNames(string path)
+        {
+            var rows = new Dictionary<int, NpcNameRow>();
+            foreach (NpcNameRow row in NpcNameTable.Read(path))
+                if (int.TryParse(row.Id, out int id)) rows[id] = row;
+            foreach (AtlasNpc npc in Npcs)
+                if (rows.TryGetValue(npc.Id, out NpcNameRow? row) && string.Equals(row.Original, npc.Name, StringComparison.OrdinalIgnoreCase))
+                {
+                    npc.PersonalName = row.Name;
+                    npc.Title = row.Title;
+                }
         }
 
         private static AtlasMonster ToMonster(Dictionary<string, object?> m) => new AtlasMonster

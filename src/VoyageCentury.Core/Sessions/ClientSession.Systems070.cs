@@ -77,7 +77,7 @@ public sealed partial class ClientSession
             if (!QuestAvailable(quest)) return;
             StartQuest(quest);
         }
-        string mentor = Context.Data.Npcs.TryGetValue(quest.ReturnTo, out NpcDefinition? npc) ? npc.Name : "the Profession Mentor";
+        string mentor = Context.Data.Npcs.TryGetValue(quest.ReturnTo, out NpcDefinition? npc) ? npc.Called : "the Profession Mentor";
         SystemMessage($"[Information] Profession chosen. Report to {mentor} to finish {QuestTitle(quest)}.", SystemMessageKind.Information);
         Send(UiPackets.Custom("NewTaskFlash"), "(task ready)");
     }

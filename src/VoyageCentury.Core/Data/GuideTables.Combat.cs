@@ -300,7 +300,7 @@ public static partial class GuideTables
         foreach (string word in args.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (!int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out int id) || context.Quests.Find(id) is not { } quest) continue;
-            string giver = context.Data.Npcs.TryGetValue(quest.Giver, out NpcDefinition? npc) ? Link("npc", npc.Id, npc.Name) : "";
+            string giver = context.Data.Npcs.TryGetValue(quest.Giver, out NpcDefinition? npc) ? Link("npc", npc.Id, npc.Label) : "";
             string levels = quest.MaxLevel > 0 ? $"{(quest.MinLevel > 0 ? quest.MinLevel : 1)}-{quest.MaxLevel}"
                 : quest.MinLevel > 0 ? $"{quest.MinLevel}+"
                 : "";

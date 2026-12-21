@@ -139,6 +139,8 @@ public sealed partial class Generator
         ApplyItemModelAudit070();
         ApplyShopIconAudit070();
         ApplyBboAtlas070();
+        // personal names and titles, after every NPC pass (docs/npc-names.md)
+        NameNpcs070();
         WriteAll();
     }
 

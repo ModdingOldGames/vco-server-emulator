@@ -35,7 +35,20 @@ namespace OpenVCO.Client.World
 
         public Dictionary<string, object> Properties { get; } = new Dictionary<string, object>();
 
+        /// <summary>The 0.70 name: for an NPC the key the services are known by ("Skill Tutor"). Show &lt;see cref="Shown"/&gt;.</summary>
         public string Name => Text("Name");
+
+        /// <summary>An NPC's personal name ("Nico", server property PersonalName; docs/npc-names.md); "" = none.</summary>
+        public string PersonalName => Text("PersonalName");
+
+        /// <summary>An NPC's title, shown under the personal name ("Skill Tutor", server property NpcTitle); "" = none.</summary>
+        public string NpcTitle => Text("NpcTitle");
+
+        /// <summary>The name to show: an NPC's personal name, else &lt;see cref="Name"/&gt;.</summary>
+        public string Shown => PersonalName.Trim().Length > 0 ? PersonalName.Trim() : Name;
+
+        /// <summary>One line: "Nico, Skill Tutor" (the shown name alone without a title).</summary>
+        public string Label => NpcTitle.Trim().Length > 0 && !string.Equals(NpcTitle.Trim(), Shown, StringComparison.OrdinalIgnoreCase) ? Shown + ", " + NpcTitle.Trim() : Shown;
 
         public bool Visible { get; internal set; }
 

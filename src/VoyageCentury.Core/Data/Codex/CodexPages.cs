@@ -26,14 +26,14 @@ public sealed partial class CodexBook
         b.Add(new CodexBlock { T = "go", Text = caption, Go = go });
     }
 
-    private string NpcLink(int id) => _data.Npcs.TryGetValue(id, out NpcDefinition? n) && NpcShown(n) ? LinkTo("npc", id.ToString(CultureInfo.InvariantCulture), Name(n.Name)) : "";
+    private string NpcLink(int id) => _data.Npcs.TryGetValue(id, out NpcDefinition? n) && NpcShown(n) ? LinkTo("npc", id.ToString(CultureInfo.InvariantCulture), NpcLabel(n)) : "";
     private string ItemLink(string key) => LinkTo("item", key, Name(key));
     private string SceneLink(int scene) => LinkTo("scene", scene.ToString(CultureInfo.InvariantCulture), SceneName(scene));
     private string QuestLink(int id) => _quests.Find(id) is { } q && QuestShown(q) ? LinkTo("quest", id.ToString(CultureInfo.InvariantCulture), QuestTitle(q)) : "";
     private string SkillName(string key) => _skills.TryGetValue(key, out SkillInfo? s) ? s.Name : key is "" or "PROFESSION" ? "Profession" : Name(key);
     private string SkillLink(string key) => LinkTo("skill", key, SkillName(key));
 
-    private CodexGo NpcGo(NpcDefinition n) => new() { Name = Name(n.Name), Id = n.Id, Scene = n.Scene, X = n.X, Z = n.Z };
+    private CodexGo NpcGo(NpcDefinition n) => new() { Name = NpcLabel(n), Id = n.Id, Scene = n.Scene, X = n.X, Z = n.Z };
 
     // ---- guides --------------------------------------------------------------------------------------------------
 
@@ -205,7 +205,7 @@ public sealed partial class CodexBook
     }
 
     private string JewelNpcLink(string npcKey)
-        => _data.JewelExchange.NpcByKey(npcKey) is { } npc ? (NpcLink(npc.Id) is { Length: > 0 } link ? link : npc.Name) + " (" + SceneLink(npc.Scene) + ")" : npcKey;
+        => _data.JewelExchange.NpcByKey(npcKey) is { } npc ? (NpcLink(npc.Id) is { Length: > 0 } link ? link : _data.Npcs.TryGetValue(npc.Id, out NpcDefinition? made) ? NpcLabel(made) : npc.Name) + " (" + SceneLink(npc.Scene) + ")" : npcKey;
 
     private string JewelCostText(JewelExchangeOffer offer)
         => string.Join(", ", offer.Needs.Select(n => N(n.Value) + " x " + ItemLink(n.Key))) + (offer.Silver > 0 ? " and " + N(offer.Silver) + " silver" : "");
@@ -295,6 +295,9 @@ public sealed partial class CodexBook
     private void NpcPage(int id, List<CodexBlock> b)
     {
         NpcDefinition n = _data.Npcs[id];
+        if (n.Title.Length > 0) Kv(b, "Title", n.Title);
+        // the 0.70 name the guides of the time used (docs/npc-names.md)
+        if (n.PersonalName.Length > 0 && !string.Equals(Name(n.Name), n.PersonalName, StringComparison.OrdinalIgnoreCase)) Kv(b, "Known as", Name(n.Name));
         Kv(b, "Where", SceneLink(n.Scene) + (PlaceOf(n.Scene) != SceneName(n.Scene) ? " (" + PlaceOf(n.Scene) + ")" : ""));
         Kv(b, "Position", n.X.ToString("0", CultureInfo.InvariantCulture) + ", " + n.Z.ToString("0", CultureInfo.InvariantCulture));
         Go(b, NpcGo(n));
@@ -372,7 +375,7 @@ public sealed partial class CodexBook
             foreach ((string item, int price) in port.Produces.Where(p => ItemShown(p.Key)).OrderBy(p => Name(p.Key), StringComparer.Ordinal).Take(30))
                 Li(b, ItemLink(item) + (price > 0 ? " (" + N(price) + ")" : ""));
         }
-        var npcs = _data.Npcs.Values.Where(n => n.Scene == scene && NpcShown(n)).OrderBy(n => Name(n.Name), StringComparer.Ordinal).ToList();
+        var npcs = _data.Npcs.Values.Where(n => n.Scene == scene && NpcShown(n)).OrderBy(n => NpcLabel(n), StringComparer.Ordinal).ToList();
         if (npcs.Count > 0) { H(b, "Characters"); foreach (NpcDefinition n in npcs.Take(80)) Li(b, NpcLink(n.Id) + (Services(n).FirstOrDefault() is { } sv && sv != "Quests" ? " - " + sv : "")); }
         var creatures = _monsterGroups.Where(g => g.Value.Any(m => m.Scene == scene)).OrderBy(g => g.Value[0].Level).ToList();
         if (creatures.Count > 0)
@@ -420,7 +423,7 @@ public sealed partial class CodexBook
         if (_data.Npcs.TryGetValue(q.Giver, out NpcDefinition? giver) && NpcShown(giver))
         {
             Kv(b, "Given by", NpcLink(giver.Id) + " in " + SceneLink(giver.Scene));
-            Go(b, NpcGo(giver), "Go to " + Name(giver.Name));
+            Go(b, NpcGo(giver), "Go to " + NpcCalled(giver));
         }
         if (q.ReturnTo != 0 && q.ReturnTo != q.Giver && NpcLink(q.ReturnTo) is { Length: > 0 } back) Kv(b, "Turn in to", back);
         H(b, "Objective");

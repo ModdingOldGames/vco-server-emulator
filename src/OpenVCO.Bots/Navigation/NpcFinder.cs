@@ -28,7 +28,13 @@ namespace OpenVCO.Bots.Navigation
     public sealed class NpcListing
     {
         public AtlasNpc Npc { get; set; } = new AtlasNpc();
+        /// <summary>The 0.70 name (the key; services are classified by it). Players see &lt;see cref="Shown"/&gt; and &lt;see cref="Title"/&gt;.</summary>
         public string Name => Npc.Name;
+        /// <summary>The personal name players see ("Nico"), else the 0.70 name (docs/npc-names.md).</summary>
+        public string Shown => Npc.Shown;
+        public string Title => Npc.Title;
+        /// <summary>"Nico, Skill Tutor".</summary>
+        public string Label => Npc.Label;
         public int Id => Npc.Id;
         public int Scene => Npc.Scene;
         public float X => Npc.X;
@@ -50,7 +56,7 @@ namespace OpenVCO.Bots.Navigation
         public bool QuestReady { get; set; }
         public string ReadyQuest { get; set; } = "";
 
-        public override string ToString() => $"{Name} #{Id} ({Service}) in {SceneName} {Distance:F0} m";
+        public override string ToString() => $"{Label} #{Id} ({Service}) in {SceneName} {Distance:F0} m";
     }
 
     /// <summary>One row of the server's Quest_Offers table: an NPC with a task for this player.</summary>
@@ -128,6 +134,9 @@ namespace OpenVCO.Bots.Navigation
         public float X { get; set; }
         public float Z { get; set; }
         public string Name { get; set; } = "";
+        /// <summary>His personal name and title (docs/npc-names.md); "" when the server sends none.</summary>
+        public string PersonalName { get; set; } = "";
+        public string Title { get; set; } = "";
         /// <summary>His dialogue options ("Trade", "Sail", "Bank", ...), as the atlas names them.</summary>
         public HashSet<string> Options { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
@@ -162,6 +171,8 @@ namespace OpenVCO.Bots.Navigation
                         Name = row.Length > 4 ? Convert.ToString(row[4], CultureInfo.InvariantCulture) ?? "" : "",
                     };
                     string options = row.Length > 5 ? Convert.ToString(row[5], CultureInfo.InvariantCulture) ?? "" : "";
+                    place.PersonalName = row.Length > 6 ? Convert.ToString(row[6], CultureInfo.InvariantCulture) ?? "" : "";
+                    place.Title = row.Length > 7 ? Convert.ToString(row[7], CultureInfo.InvariantCulture) ?? "" : "";
                     foreach (string option in options.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) place.Options.Add(option.Trim());
                     places.Add(place);
                 }
@@ -189,6 +200,10 @@ namespace OpenVCO.Bots.Navigation
                 AtlasNpc? known = byId.TryGetValue(place.Id, out AtlasNpc? same) && (place.Name.Length == 0 || SameName(same.Name, place.Name)) ? same
                     : atlas.Npcs.FirstOrDefault(n => n.Scene == place.Scene && SameName(n.Name, place.Name));
                 var npc = new AtlasNpc { Id = place.Id, Scene = place.Scene, Name = place.Name.Length > 0 ? place.Name : known?.Name ?? "", X = place.X, Z = place.Z };
+                // the server's personal name and title; an older server sends none: the atlas's (docs/npc-names.md)
+                bool told = place.PersonalName.Length > 0 || place.Title.Length > 0;
+                npc.PersonalName = told ? place.PersonalName : known?.PersonalName ?? "";
+                npc.Title = told ? place.Title : known?.Title ?? "";
                 foreach (string option in place.Options.Count > 0 ? place.Options : known?.Options ?? new HashSet<string>()) npc.Options.Add(option);
                 if (known != null) foreach (KeyValuePair<int, List<string>> shelf in known.Shop) npc.Shop[shelf.Key] = shelf.Value;
                 list.Add(npc);
@@ -474,7 +489,7 @@ namespace OpenVCO.Bots.Navigation
                 return false;
             }
             Stops = 0;
-            Begin("Find NPC: walking to " + target.Name + (target.Scene != _see.SceneId ? " (" + target.SceneName + ")" : ""));
+            Begin("Find NPC: walking to " + target.Shown + (target.Scene != _see.SceneId ? " (" + target.SceneName + ")" : ""));
             return true;
         }
 
@@ -488,7 +503,7 @@ namespace OpenVCO.Bots.Navigation
                 Changed?.Invoke(this);
                 return false;
             }
-            Begin("Find NPC: walking to " + Target!.Name + " again");
+            Begin("Find NPC: walking to " + Target!.Shown + " again");
             return true;
         }
 
@@ -582,7 +597,7 @@ namespace OpenVCO.Bots.Navigation
                     if (!moved && ++_approaches > ApproachTries)
                     {
                         _nav.Stop();
-                        Arrive($"Arrived near {Target.Name}, but could not get within talking distance ({_see.DistanceTo(ax, az):F0} m)");
+                        Arrive($"Arrived near {Target.Shown}, but could not get within talking distance ({_see.DistanceTo(ax, az):F0} m)");
                         return;
                     }
                     Approach(ax, az);
@@ -617,7 +632,7 @@ namespace OpenVCO.Bots.Navigation
             }
             if (WorldAtlas.PortOf(_see.SceneId) != WorldAtlas.PortOf(Target!.Scene) && _see.SceneId != Target.Scene)
             {
-                why = Target.Name + " is in another city.";
+                why = Target.Shown + " is in another city.";
                 return false;
             }
             if (_see.SceneId != Target.Scene && _see.Atlas.Route(_see.SceneId, Target.Scene, allowSea: false) == null)
@@ -719,14 +734,14 @@ namespace OpenVCO.Bots.Navigation
         {
             if (!Talk)
             {
-                Arrive("Arrived at " + Target!.Name);
+                Arrive("Arrived at " + Target!.Shown);
                 return;
             }
             State = FindNpcState.Talking;
             _talkTries = 0;
             _talkSentAt = double.NegativeInfinity;
             _stillSince = _see.IsMoving ? double.NaN : _see.Now;
-            Reason = "Beside " + Target!.Name + ": opening the dialogue";
+            Reason = "Beside " + Target!.Shown + ": opening the dialogue";
             _log(Reason);
             Changed?.Invoke(this);
         }
@@ -735,7 +750,7 @@ namespace OpenVCO.Bots.Navigation
         {
             if (DialogueOpened)
             {
-                Arrive("Talking to " + Target!.Name);
+                Arrive("Talking to " + Target!.Shown);
                 return;
             }
             double now = _see.Now;
@@ -748,7 +763,7 @@ namespace OpenVCO.Bots.Navigation
             if (npc == null)
             {
                 if (now - _stillSince < 3.0) return; // the scene may still be filling in
-                Arrive("Arrived, but " + Target!.Name + " is not here right now");
+                Arrive("Arrived, but " + Target!.Shown + " is not here right now");
                 return;
             }
             if (_see.DistanceTo(npc) > TalkDistance)
@@ -756,7 +771,7 @@ namespace OpenVCO.Bots.Navigation
                 // not close enough for the menu to open (NpcDialogPanel.InRange): walk up to him first
                 if (++_approaches > ApproachTries)
                 {
-                    Arrive($"Arrived near {Target!.Name}, but could not get within talking distance ({_see.DistanceTo(npc):F0} m)");
+                    Arrive($"Arrived near {Target!.Shown}, but could not get within talking distance ({_see.DistanceTo(npc):F0} m)");
                     return;
                 }
                 State = FindNpcState.Walking;
@@ -766,7 +781,7 @@ namespace OpenVCO.Bots.Navigation
             }
             if (_talkTries >= TalkTries)
             {
-                Arrive("Arrived beside " + Target!.Name + " (no answer)");
+                Arrive("Arrived beside " + Target!.Shown + " (no answer)");
                 return;
             }
             _talkTries++;
@@ -791,7 +806,7 @@ namespace OpenVCO.Bots.Navigation
             // the Unity client shows an NPC menu only within talking distance (NpcDialogPanel.InRange)
             if (npc != null && _see.DistanceTo(npc) > TalkDistance) return;
             DialogueOpened = true;
-            Arrive("Talking to " + Target.Name);
+            Arrive("Talking to " + Target.Shown);
         }
 
         private void OnAction(ActionMessage action)

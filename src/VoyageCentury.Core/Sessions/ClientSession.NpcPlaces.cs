@@ -29,13 +29,14 @@ public sealed partial class ClientSession
     public void SendNpcPlaces()
     {
         List<NpcDefinition> npcs = GroupNpcs();
-        string signature = string.Join(";", npcs.Select(npc => $"{npc.Id}:{npc.Scene}:{npc.X:F1}:{npc.Z:F1}"));
+        string signature = string.Join(";", npcs.Select(npc => $"{npc.Id}:{npc.Scene}:{npc.X:F1}:{npc.Z:F1}:{npc.PersonalName}:{npc.Title}"));
         if (signature == _npcPlacesSent) return;
         _npcPlacesSent = signature;
         SendTable(ProgressTables.NpcPlaces, npcs.Select(npc => new object[]
         {
             npc.Id, npc.Scene, npc.X, npc.Z, Clip(npc.Name),
             Clip(string.Join(",", npc.Options.Select(option => option.Action.ToString()).Distinct())),
+            Clip(npc.PersonalName), Clip(npc.Title),
         }));
     }
 

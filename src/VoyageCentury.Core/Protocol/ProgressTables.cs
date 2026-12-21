@@ -63,7 +63,8 @@ public static class ProgressTables
 
     /// <summary>
     /// OpenVCO: where the server shows the NPCs of the player's city group (ClientSession.NpcPlaces): id, scene, position,
-    /// name and dialogue options. Find NPC lists and walks to these instead of the client's own copy of the content, which
+    /// name and dialogue options, then the personal name and title players see (docs/npc-names.md; Name stays the 0.70 name
+    /// the services are known by). Find NPC lists and walks to these instead of the client's own copy of the content, which
     /// can be older than the server's or missing; the original client ignores the table.
     /// </summary>
     public static readonly TableDefinition NpcPlaces = new(41, "Npc_Places",
@@ -74,6 +75,8 @@ public static class ProgressTables
         new("Z", PropertyType.Float),
         new("Name", PropertyType.String),
         new("Options", PropertyType.String),
+        new("PersonalName", PropertyType.String),
+        new("Title", PropertyType.String),
     ]);
 
     public static readonly TableDefinition[] All =

@@ -172,7 +172,7 @@ public sealed partial class ClientSession
     /// <summary>What the task asks for, in a few words.</summary>
     public string QuestObjective(QuestDefinition quest)
     {
-        string who(int id) => Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc) ? npc.Name : "the giver";
+        string who(int id) => Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc) ? npc.Called : "the giver";
         string objective = quest.Kind switch
         {
             QuestKind.Kill when quest.Targets.Count > 0 => "defeat " + Join(quest.Targets.Select(t => $"{Math.Max(1, t.Amount)} {t.Name}")),
@@ -696,11 +696,20 @@ public sealed partial class ClientSession
         return DialogueText(hash >= 0 ? title[(hash + 1)..] : title);
     }
 
-    public string QuestOffer(QuestDefinition quest) => QuestText(quest.OfferKey, ClientText.Offer(quest));
+    public string QuestOffer(QuestDefinition quest) => NpcNames.Personalize(QuestText(quest.OfferKey, ClientText.Offer(quest)), QuestNpcs(quest));
 
     /// <summary>The Voyage Log text of a quest: its 0.70 journal line when it has one (story steps), else the offer.</summary>
     public string QuestJournal(QuestDefinition quest)
-        => quest.JournalKey.Length > 0 || quest.Journal.Length > 0 ? QuestText(quest.JournalKey, quest.Journal) : QuestOffer(quest);
+        => quest.JournalKey.Length > 0 || quest.Journal.Length > 0 ? NpcNames.Personalize(QuestText(quest.JournalKey, quest.Journal), QuestNpcs(quest)) : QuestOffer(quest);
+
+    /// <summary>The NPCs a quest's texts speak of: its giver, the NPC it sends the player to and the one it returns to (their
+    /// 0.70 role names in the text become "Nico the Skill Tutor", NpcNames.Personalize).</summary>
+    public IEnumerable<NpcDefinition> QuestNpcs(QuestDefinition quest)
+    {
+        bool npcTarget = quest.Kind is QuestKind.Talk or QuestKind.Deliver || quest.Kind == QuestKind.Bring && quest.Target != 0;
+        foreach (int id in new[] { quest.Giver, npcTarget ? quest.Target : 0, quest.ReturnTo }.Distinct())
+            if (id > 0 && Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc)) yield return npc;
+    }
 
     public string QuestText(string key, string fallback)
         => DialogueText(ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback);
@@ -735,9 +744,9 @@ public sealed partial class ClientSession
         Character.CompletedQuests.Add(new QuestProgress { Id = quest.Id, Count = quest.Count, Date = Today(), At = GameClock.UnixSeconds });
         if (Properties.Int("SeeRw_ListNum") == -quest.Id) SetKnownProperty("SeeRw_ListNum", 0);
         SendQuestState();
-        SystemMessage(QuestText(quest.DoneKey, quest.Done));
+        SystemMessage(NpcNames.Personalize(QuestText(quest.DoneKey, quest.Done), QuestNpcs(quest)));
         // the last step of a 0.70 story: its ending summary (task.ini <story>9000)
-        if (quest.EndingKey.Length > 0 || quest.Ending.Length > 0) SystemMessage(QuestText(quest.EndingKey, quest.Ending), SystemMessageKind.Information);
+        if (quest.EndingKey.Length > 0 || quest.Ending.Length > 0) SystemMessage(NpcNames.Personalize(QuestText(quest.EndingKey, quest.Ending), QuestNpcs(quest)), SystemMessageKind.Information);
         // soundlist.ini SE3011 "task completed"; the line itself goes to the notice box without the skill-up sound
         Send(UiPackets.PlaySound("SE3011"), "(task completed)");
         Send(UiPackets.Custom("NewTaskFlash"), "(task completed)");
@@ -768,7 +777,7 @@ public sealed partial class ClientSession
             if (QuestAvailable(next)) StartQuest(next);
             // a later step of a story gated higher (its sourced pay, RewardCeilings070): its giver offers it at that level
             else if (next.MinLevel > ProfessionLevel && QuestOpen(next))
-                SystemMessage($"The story goes on at profession level {next.MinLevel}: {(Context.Data.Npcs.TryGetValue(next.Giver, out NpcDefinition? by) ? by.Name : "its giver")} will have the next task for you then.", SystemMessageKind.Information);
+                SystemMessage($"The story goes on at profession level {next.MinLevel}: {(Context.Data.Npcs.TryGetValue(next.Giver, out NpcDefinition? by) ? by.Called : "its giver")} will have the next task for you then.", SystemMessageKind.Information);
         }
     }
 

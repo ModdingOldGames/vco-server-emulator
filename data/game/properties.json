@@ -905,5 +905,7 @@
   { "Name": "CanRebuild", "Type": "U32" },
   { "Name": "ShipExpMax", "Type": "U32" },
   { "Name": "SceneSnow", "Type": "U8" },
-  { "Name": "ResipiscenceT", "Type": "U32" }
+  { "Name": "ResipiscenceT", "Type": "U32" },
+  { "Name": "PersonalName", "Type": "String" },
+  { "Name": "NpcTitle", "Type": "String" }
 ]

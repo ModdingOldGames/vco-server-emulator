@@ -346,7 +346,7 @@ public static partial class GuideTables
             .OrderBy(npc => npc.StuntCap).ThenBy(npc => context.Scene(npc.Scene), StringComparer.Ordinal)
             .Take(60);
         return Table(["Where", "Tutor", "Teaches special skills up to level"],
-            tutors.Select(npc => new object?[] { Link("scene", npc.Scene, context.Scene(npc.Scene)), Link("npc", npc.Id, npc.Name), npc.StuntCap }));
+            tutors.Select(npc => new object?[] { Link("scene", npc.Scene, context.Scene(npc.Scene)), Link("npc", npc.Id, npc.Label), npc.StuntCap }));
     }
 
     // ---------------------------------------------------------------- character-stats.md

@@ -113,7 +113,7 @@ public static partial class GuideTables
             var where = new List<string>();
             foreach (var npc in context.Data.Npcs.Values.Where(n => n.Hidden.Length == 0 && n.Event.Length == 0 && n.Shop != null && n.Shop.Values.Any(v => v.Contains(key))))
             {
-                string place = $"{npc.Name}, {context.Scene(npc.Scene)}";
+                string place = $"{npc.Called}, {context.Scene(npc.Scene)}";
                 if (!where.Contains(place)) where.Add(place);
             }
             if (where.Count > 3) where = [.. where.Take(3), "..."];
@@ -136,7 +136,7 @@ public static partial class GuideTables
         var rows = context.Data.Npcs.Values
             .Where(n => n.Hidden.Length == 0 && n.Event.Length == 0 && ClientSession.IsIdentifier(n))
             .OrderBy(n => context.Scene(n.Scene), StringComparer.Ordinal)
-            .Select(n => (IReadOnlyList<object?>)new object?[] { Link("npc", n.Id, n.Name), Link("scene", n.Scene, context.Scene(n.Scene)) });
+            .Select(n => (IReadOnlyList<object?>)new object?[] { Link("npc", n.Id, n.Label), Link("scene", n.Scene, context.Scene(n.Scene)) });
         return Table(["Identifier", "Where"], rows);
     }
 
@@ -151,7 +151,7 @@ public static partial class GuideTables
             .OrderBy(p => p.Quests.Min(q => q.MoveRequired)).ThenBy(p => context.Scene(p.Npc.Scene), StringComparer.Ordinal)
             .Select(p => (IReadOnlyList<object?>)new object?[]
             {
-                Link("npc", p.Npc.Id, p.Npc.Name), Link("scene", p.Npc.Scene, context.Scene(p.Npc.Scene)), p.Quests.Count,
+                Link("npc", p.Npc.Id, p.Npc.Label), Link("scene", p.Npc.Scene, context.Scene(p.Npc.Scene)), p.Quests.Count,
                 p.Quests.Min(q => q.MoveRequired) == p.Quests.Max(q => q.MoveRequired) ? Cell(p.Quests.Min(q => q.MoveRequired)) : $"{p.Quests.Min(q => q.MoveRequired)}-{p.Quests.Max(q => q.MoveRequired)}",
                 p.Quests.Min(q => q.Gold) == p.Quests.Max(q => q.Gold) ? Cell(p.Quests.Min(q => q.Gold)) : $"{Cell(p.Quests.Min(q => q.Gold))}-{Cell(p.Quests.Max(q => q.Gold))}",
             });
@@ -288,7 +288,7 @@ public static partial class GuideTables
         void Add(int id, string service)
         {
             if (!context.Data.Npcs.TryGetValue(id, out var npc) || npc.Hidden.Length > 0) return;
-            rows.Add([Link("npc", npc.Id, npc.Name), Link("scene", npc.Scene, context.Scene(npc.Scene)), service]);
+            rows.Add([Link("npc", npc.Id, npc.Label), Link("scene", npc.Scene, context.Scene(npc.Scene)), service]);
         }
         Add(book.Npcs.Hunter, $"puts {book.Rules.MinPieces}-{book.Rules.MaxPieces} pieces of one kind together into a map");
         foreach (int id in book.Npcs.Authenticators) Add(id, $"reads a level 2-4 map for {Cell(book.Rules.AuthenticateCost)} silver");
@@ -375,7 +375,7 @@ public static partial class GuideTables
                 var givers = g.Select(q => q.Giver).Distinct()
                     .Where(id => context.Data.Npcs.TryGetValue(id, out var npc) && npc.Hidden.Length == 0)
                     .Select(id => context.Data.Npcs[id]).ToList();
-                string who = string.Join(", ", givers.Take(5).Select(n => $"{Link("npc", n.Id, n.Name)} ({context.Scene(n.Scene)})")) + (givers.Count > 5 ? $" and {givers.Count - 5} more" : "");
+                string who = string.Join(", ", givers.Take(5).Select(n => $"{Link("npc", n.Id, n.Label)} ({context.Scene(n.Scene)})")) + (givers.Count > 5 ? $" and {givers.Count - 5} more" : "");
                 string examples = string.Join(", ", g.Select(q => q.Name).Where(n => n.Length > 0).Distinct().Take(4));
                 return (IReadOnlyList<object?>)new object?[] { window, g.Count(), examples, who };
             });

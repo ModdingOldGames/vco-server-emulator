@@ -87,7 +87,22 @@ public sealed class NpcDefinition
     /// <summary>Dialogue portrait id (interface/icon/&lt;Photo&gt;.tga); 0 = the model id, which has its own icon for almost every
     /// person. Set by the generator for models that reuse another id's look (NpcPortraits).</summary>
     public int Photo { get; set; }
+    /// <summary>The 0.70 name ("Skill Tutor", "Gonzalezi"): the NPC's key, which quests, bots, scripts and the service checks
+    /// match on. Players see &lt;see cref="Shown"/&gt; and &lt;see cref="Title"/&gt; instead (data/game/npc-names.csv, docs/npc-names.md).</summary>
     public string Name { get; set; } = "";
+    /// <summary>Personal name ("Nico"; NpcNames from data/game/npc-names.csv); "" = the NPC shows its 0.70 name.</summary>
+    public string PersonalName { get; set; } = "";
+    /// <summary>Title shown under the personal name ("Skill Tutor"); "" = none.</summary>
+    public string Title { get; set; } = "";
+    /// <summary>The name players see: the personal name, else the 0.70 name.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Shown => OpenVCO.Formats.Misc.NpcNameTable.Shown(PersonalName, Name);
+    /// <summary>One line for lists and links: "Nico, Skill Tutor".</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Label => OpenVCO.Formats.Misc.NpcNameTable.Label(PersonalName, Title, Name);
+    /// <summary>In a sentence: "Nico the Skill Tutor".</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Called => OpenVCO.Formats.Misc.NpcNameTable.Called(PersonalName, Title, Name);
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -365,6 +380,9 @@ public sealed class GameData
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
         foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
         Dictionary<int, NobleCourt> courts = AddNobleCourts(npcs, rules.Nobility);
+        // personal names and titles, last: every NPC exists now (docs/npc-names.md)
+        int named = NpcNames.Apply(settings, npcs, events);
+        if (named > 0) Log.Info("Content", $"{named} of {npcs.Count} NPCs named ({NpcNames.TablePath(settings)})");
         var data = new GameData
         {
             Courts = courts,

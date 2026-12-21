@@ -164,8 +164,9 @@ public sealed class JewelExchangeTests(ServerFixture fixture, ITestOutputHelper 
         string Text(CodexPage page) => string.Join("\n", page.Blocks.Select(b => b.Text + " " + b.Value));
         string gold = Text(book.Page("item", RareGold));
         Assert.Contains("Exchanged for jewels", gold);
-        Assert.Contains("Gold Exchange Staff", gold);
-        Assert.Contains("Mayan Jeweler", gold);
+        // by their names and titles (docs/npc-names.md): "<name>, Gold Exchange Clerk", "<name>, Jeweler"
+        Assert.Contains("Gold Exchange Clerk", gold);
+        Assert.Contains("Jeweler", gold);
         string ring = Text(book.Page("item", "EspRes001013"));
         Assert.Contains("Exchanged at", ring);
         Assert.Contains("600 x", ring);
