@@ -629,11 +629,53 @@ public sealed partial class ClientSession
                 }
             }
         if (index == 0 || OwnSlots(view) is not { } bag || !bag.TryGetValue(index, out ItemStack? stack)) return false;
+        if (ConsignRefusal(stack) is { } refusal)
+        {
+            ClearConsign();
+            Refuse(refusal);
+            return true;
+        }
         ClearConsign();
         _consign = (view, index, stack.Name);
         Send(ViewPackets.AddItem(AuctionConsignView, 1, ItemProperties(stack, 1)), "(consigned article)");
         return true;
     }
+
+    /// <summary>Why an article cannot go up for auction, or null: quest articles and discovery logbooks (they belong to their
+    /// owner's story), the ship's provisions and a pet that is out [server].</summary>
+    private string? ConsignRefusal(ItemStack stack)
+    {
+        string name = Context.Data.NameOf(stack.Name);
+        string type = Data.ItemCatalog.Text(stack.Name, "GoodsType");
+        if (type == "Task") return $"{name} is a quest article and cannot go up for auction.";
+        if (type == "Logbook") return $"{name} is a discovery logbook and cannot go up for auction.";
+        if (stack.Name == ProvisionItem) return "Provisions cannot go up for auction.";
+        if (stack.Pet != null && stack.Pet == ActivePet) return "Call your pet back before you put its whistle up for auction.";
+        if (stack.Amount <= 0) return "Choose an article from your bag.";
+        return null;
+    }
+
+    /// <summary>
+    /// An auction refusal: a [Prompt] notice, which the client shows in the middle of the screen as well as in the chat
+    /// (rc10 player report: "I can't sell or buy" - the plain chat line went unnoticed). Returns "" so the command adds
+    /// no second line.
+    /// </summary>
+    private string Refuse(string text)
+    {
+        SystemMessage(text, SystemMessageKind.Prompt);
+        return "";
+    }
+
+    /// <summary>A price as typed: digits with optional thousands separators ("12,000", "12 000", "12.000").</summary>
+    private static long ParsePrice(string[] args, int i)
+    {
+        if (args.Length <= i) return 0;
+        string digits = args[i].Replace(",", "").Replace(".", "").Replace("'", "").Replace("\u0003", "").Trim();
+        return long.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out long n) ? n : -1;
+    }
+
+    /// <summary>Highest price per piece a lot may ask [server]: keeps price x amount inside the silver a character can hold.</summary>
+    public const long AuctionMaxPrice = 999_999_999;
 
     private void ClearConsign()
     {
@@ -761,20 +803,30 @@ public sealed partial class ClientSession
                 _auctionPage += verb == "AskPostSellNext" ? 1 : -1;
                 return SendAuctionPage();
             case "AskPostSellPut":
-                return Consign(Number(0), Number(1)) ? "The article is ready to be put up." : "Choose an article from your bag.";
+            {
+                if (!Consign(Number(0), Number(1))) return Refuse("Choose an article from your bag: pick it up there and drop it on the sale slot.");
+                return _consign is { } put ? $"{Context.Data.NameOf(put.Item)} is in the sale slot: set a price and press Sell." : "";
+            }
             case "AskPostSellSell":
             {
                 // AskPostSellSell <payType> <price> <24|48> [<password>] [RE]: the article in view 40.
-                long price = Number(1);
+                long price = ParsePrice(args, 1);
                 int hours = Number(2) == 48 ? 48 : 24;
                 string password = args.Length > 3 ? args[3].Trim() : "";
-                if (Number(0) == 4) return "The auction house takes silver coins only.";
-                if (price <= 0) return "Set a price first.";
-                if (OwnLots().Count >= Systems070Directory.LotsPerSeller) return $"You can have {Systems070Directory.LotsPerSeller} lots up at once.";
+                if (Number(0) == 4) return Refuse("The auction house takes silver coins only.");
+                if (price < 0) return Refuse("Enter the price as a whole number of silver coins.");
+                if (price == 0) return Refuse("Enter a price in silver coins first.");
+                if (price > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice} silver coins.");
+                if (OwnLots().Count >= Systems070Directory.LotsPerSeller) return Refuse($"You can have {Systems070Directory.LotsPerSeller} lots up at once: take one back or wait until one sells.");
                 if (_consign is not { } consigned || OwnSlots(consigned.View) is not { } bag || !bag.TryGetValue(consigned.Slot, out ItemStack? item) || item.Name != consigned.Item)
                 {
                     ClearConsign();
-                    return "Put an article into the sale slot first.";
+                    return Refuse("Put an article into the sale slot first: pick it up in your bag and drop it on the slot.");
+                }
+                if (ConsignRefusal(item) is { } refusal)
+                {
+                    ClearConsign();
+                    return Refuse(refusal);
                 }
                 ClearConsign();
                 AuctionLot lot = Systems.List(Name, item.Name, item.Photo, item.Amount, price, hours, password, copy: item);
@@ -787,8 +839,8 @@ public sealed partial class ClientSession
             case "AskPostSellUnSell":
             {
                 AuctionLot? lot = _auctionOwn.TryGetValue(Number(0), out int id) ? Systems.Lot(id) : null;
-                if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return "That lot is not yours.";
-                if (!HasRoomFor(lot.Item, lot.Amount)) return "Your bag is full.";
+                if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("Choose one of your own lots first.");
+                if (!HasRoomFor(lot.Item, lot.Amount)) return Refuse($"Your bag has no room for {lot.Amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
                 Systems.Remove(lot);
                 ReceiveIntoBag(lot.Item, lot.Photo, lot.Amount, "(auction lot withdrawn)", lot.Copy(1));
                 Save();
@@ -800,7 +852,7 @@ public sealed partial class ClientSession
                 // The client sends only the row [RE]: the server asks the new price with an input box, answered by
                 // "AskPostSellPrice <price>"; a second number sets it at once (text twin).
                 AuctionLot? lot = _auctionOwn.TryGetValue(Number(0), out int id) ? Systems.Lot(id) : null;
-                if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return "That lot is not yours.";
+                if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("Choose one of your own lots first.");
                 if (Number(1) > 0) return Reprice(lot, Number(1));
                 _auctionModify = lot.Id;
                 Send(UiPackets.InputBox("AskPostSellPrice", "New price", $"{Context.Data.NameOf(lot.Item)}: {lot.Price} silver coins each now"), "(ask new price)");
@@ -810,19 +862,28 @@ public sealed partial class ClientSession
             {
                 AuctionLot? lot = Systems.Lot(_auctionModify);
                 _auctionModify = 0;
-                if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return "That lot is gone.";
-                return Number(0) > 0 ? Reprice(lot, Number(0)) : "Set a price above 0.";
+                if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("That lot is gone: it sold or expired.");
+                long newPrice = ParsePrice(args, 0);
+                if (newPrice <= 0) return Refuse("Enter the new price as a whole number of silver coins.");
+                if (newPrice > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice} silver coins.");
+                return Reprice(lot, newPrice);
             }
             case "AskPostSellBuy":
             {
                 AuctionLot? lot = _auctionResults.TryGetValue(Number(0), out int id) ? Systems.Lot(id) : null;
                 int amount = Math.Max(1, Number(1));
-                if (lot == null) return "That lot is gone.";
-                if (lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return "That is your own lot.";
+                if (lot == null)
+                {
+                    if (!_auctionResults.ContainsKey(Number(0))) return Refuse("Choose a lot in the list first.");
+                    SendAuctionPage();
+                    return Refuse("That lot is gone: someone bought it or it expired.");
+                }
+                if (lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("That is your own lot: take it back on the Sell page.");
                 amount = Math.Min(amount, lot.Amount);
                 long cost = lot.Price * amount;
-                if (Money < cost) return $"{amount} x {Context.Data.NameOf(lot.Item)} cost {cost} silver coins.";
-                if (!HasRoomFor(lot.Item, amount)) return "Your bag is full.";
+                if (Money < cost)
+                    return Refuse($"Not enough silver: {amount} x {Context.Data.NameOf(lot.Item)} cost {cost} silver coins and you carry {Money}.");
+                if (!HasRoomFor(lot.Item, amount)) return Refuse($"Your bag has no room for {amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
                 SetMoney(Money - cost);
                 ItemStack bought = lot.Copy(1);
                 Systems.Sell(lot, amount, buyer: Name);
