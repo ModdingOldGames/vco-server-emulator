@@ -165,4 +165,20 @@ public sealed class QuestTextTargetConsistencyTests
         Assert.Contains("Lemnos", book.Find(62604)!.Offer, StringComparison.Ordinal);
         Assert.Contains("Tripoli", book.Find(63204)!.Offer, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Oslo 60103 asks for 5 Frenzied Bears on Mallorca: Mallorca Inland fields five (owner decision 2026-12-21, Generator
+    /// QuestTargetSpawns070; it had one on a 10 min timer), on open ground, on the 5 min timer of the mini-boss quest targets.
+    /// </summary>
+    [Client070InstallFact]
+    public void Frenzied_bear_task_finds_five_bears_on_mallorca()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        QuestDefinition q = QuestBook.For(context.Settings).Find(60103)!;
+        Assert.Equal((QuestKind.Kill, "Frenzied Bear", 5), (q.Kind, q.TargetName, q.Count));
+        var bears = context.Data.Monsters.Values.Where(m => m.Scene == 1508011 && QuestNames.Matches("Frenzied Bear", m.Name)).ToList();
+        Assert.True(bears.Count >= q.Count, $"{bears.Count} Frenzied Bears in Mallorca Inland, the task asks for {q.Count}");
+        Assert.All(bears, b => Assert.InRange(b.RespawnSeconds, 1, 300));
+        Assert.All(bears, b => Assert.Equal(32, b.Level));
+    }
 }

@@ -132,6 +132,7 @@ public sealed partial class Generator
             ApplyBboNpcs070();
             ApplyBboMonsterHp070();
             ApplyBboGuardsAndPlants070();
+            AddQuestTargetSpawns070();
         }
         KeepNpcsOnOpenGround();
         KeepMonstersOnGround();
