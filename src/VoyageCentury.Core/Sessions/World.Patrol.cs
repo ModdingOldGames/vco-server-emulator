@@ -132,6 +132,17 @@ public sealed partial class World
         if (definition.Patrol == null || !_monsters.TryGetValue((definition.Id, copy), out MonsterState? state)
             || state.Dead || !state.OnRoute || state.Target != null || state.Pursuing) return;
         long now = GameClock.TickCount64;
+        StopMidLeg(definition, state, copy, now, HeadingTo(state.X, state.Z, x, z));
+        // the second man was talked to: the first waits for him too, so the pair does not fall apart
+        if (definition.PatrolLeader != 0 && _context.Data.Monsters.TryGetValue(definition.PatrolLeader, out MonsterDefinition? first)
+            && _monsters.TryGetValue((first.Id, copy), out MonsterState? leader)
+            && !leader.Dead && leader.OnRoute && leader.Target == null && !leader.Pursuing)
+            StopMidLeg(first, leader, copy, now, null);
+    }
+
+    /// <summary>A patrol guard stops where it stands now, part-way along its leg, for PatrolTalkMilliseconds, facing there.</summary>
+    private void StopMidLeg(MonsterDefinition definition, MonsterState state, int copy, long now, int? face)
+    {
         if (now < state.WalkingUntil && state.WalkingUntil + 250 > state.PatrolLegStart)
         {
             float t = Math.Clamp((now - state.PatrolLegStart) / (float)(state.WalkingUntil + 250 - state.PatrolLegStart), 0f, 1f);
@@ -140,8 +151,7 @@ public sealed partial class World
             state.WalkingUntil = now;
         }
         state.PatrolTalkUntil = now + PatrolTalkMilliseconds;
-        state.Heading = -1;
-        int heading = HeadingTo(state.X, state.Z, x, z) ?? 0;
+        int heading = face ?? Math.Max(0, state.Heading);
         state.Heading = heading;
         byte[] stand = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, orient: heading);
         foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(stand, "(patrol stops to talk)");
