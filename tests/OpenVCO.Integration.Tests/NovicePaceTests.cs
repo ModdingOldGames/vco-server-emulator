@@ -42,8 +42,8 @@ public sealed class NovicePaceTests
     /// The vocation curve (rules.json, 50 EXP to level 2, then 50·(L-1)³) is steep at the start: 1,000 Voyage EXP of the
     /// prologue letter already makes level 4, so the low levels say little; what matters is that nothing jumps.
     /// 2026-12-21: the curve is now the one the BBO server sends (round(L³ x 389/13), docs/research/bbo-deep/land.md), about 0.6
-    /// of the old above level 7, so the same quest EXP reaches 3, 6, 8, 14, 23 (was 13 and 21 for the last two): caps 14 and 23
-    /// follow the measured curve; the quest rewards themselves are unchanged.
+    /// of the old above level 7; the generator scales the tutorial's Profession EXP to it (ContentGen RescaleTutorialVocation070,
+    /// owner decision: the same quests reach the same levels), so the caps stay.
     /// </summary>
     private static readonly (string Part, int First, int Last, int MaxLevel)[] Parts =
     [
@@ -52,10 +52,10 @@ public sealed class NovicePaceTests
         ("Newbie Guide Quest", 614, 617, 9),
         // 0.70 NewTask.idres pays each of these steps exactly the next level's EXP (50, 400, 1,350, 3,200, 6,250, 10,800 ...):
         // the 0.70 chain is meant to carry a new captain up one vocation level a step [high]
-        ("The Birth of New Hero 740-749", 740, 749, 14),
-        ("Profession Quest 750-764", 750, 764, 23),
+        ("The Birth of New Hero 740-749", 740, 749, 13),
+        ("Profession Quest 750-764", 750, 764, 21),
         // the two repeatable hunts that close the chain (rc10: 756 no longer stops it, so they are played through to 766)
-        ("Profession Quest 765-766", 765, 766, 23),
+        ("Profession Quest 765-766", 765, 766, 21),
     ];
 
     [Client070InstallFact]
@@ -360,8 +360,10 @@ public sealed class NovicePaceTests
         Assert.True(book.Find(819)!.MinLevel >= 34);
     }
 
-    // The tutorial chain pays at most what 0.70 NewTask.idres says: the total EXP of The Birth of New Hero (740-766) stays the
-    // 0.70 sum (2,162,050 Profession + Eloquence EXP), so no later reward table can inflate it unnoticed.
+    // The tutorial chain pays at most what 0.70 NewTask.idres says: the total EXP of The Birth of New Hero (740-766) is at most the
+    // 0.70 sum (2,162,050 Profession + Eloquence EXP), so no later reward table can inflate it unnoticed. Since 2026-12-21 the
+    // generator pays the Profession part as the same share of a level on the BBO vocation curve (about 0.6-0.7 of the 0.70
+    // amounts here, RescaleTutorialVocation070), so the sum is lower; the levels it reaches are checked above.
     [Client070InstallFact]
     public void The_profession_quest_chain_keeps_its_070_total()
     {
@@ -372,7 +374,7 @@ public sealed class NovicePaceTests
             QuestDefinition q = book.Find(id)!;
             total += q.Experience + q.SkillRewards.Values.Sum(v => (long)v);
         }
-        Assert.Equal(2_162_050, total);
+        Assert.InRange(total, 1_000_000, 2_162_050);
     }
 
     /// <summary>

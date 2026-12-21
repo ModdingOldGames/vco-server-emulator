@@ -74,6 +74,21 @@ Monsters keep the 5 %-of-max permille recovery (not measured). Restore concentra
    1/8 (ours 60 %); Wild Wolf fang 0/7 (ours 60 %); Goat nothing in 7 kills but a helmet (ours 5 entries); Bellwether Sheep horn
    4/4 (ours 60 %). Agree: Hedgehog Spine 12 in 10, Crab Pincers 8 in 6, Turtle Shell 2/2, Jackal fang 2/3, Red Fox L1 Leather 4/16.
 
+## Vocation pace on the BBO curve
+
+The BBO curve, round(L³ x 389/13), is steeper than the old 50(L-1)³ up to level 6 and about 0.6 of it above level 7 (reaching
+level 20 takes 1,080,222 EXP against 1,462,100).
+
+- **Tutorial quests** (owner decision 2026-12-21: same levels as before): the generator (ContentGen `RescaleTutorialVocation070`)
+  walks the prologue, Novice Task, Newbie Guide and Profession Quest chains in order and pays each step's Profession EXP as the
+  same share of a level on the new curve as on the old one, never above the 0.70 value. 740-766 now pay 0-76,389 a step
+  instead of 50-100,000 (summary.json lists every step); the tutorial ends at vocation 3 / 6 / 8 / 13 / 21 as before.
+- **Kills and skill EXP: faster than before, not changed (needs owner decision).** A non-favoured kill still pays 40 % of its
+  kill EXP (the user's own BBO chat log: Pheasant +132, Hedgehog +77) and skill EXP still counts 100 % (the chat-log fit), so
+  levels 1-20 by kills or crafting take 0.74 of the old EXP; a favoured weapon (+50 %, the tester) 0.49. Keeping the old pace would mean
+  KillPercent 30 and SkillSharePercent 74 (both still inside the tester's 20-42 % and the chat-log fit), but the kill line would no
+  longer reproduce the BBO +132 / +77; favoured kills would stay 1.5x the old pace unless the bonus goes too.
+
 ## Open questions
 
 - Falchion hit ~100 % on low monsters although the sheet shows 64: another hit rule for falchions? Not changed.

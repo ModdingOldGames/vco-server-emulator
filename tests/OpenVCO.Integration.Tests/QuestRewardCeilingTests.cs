@@ -122,7 +122,9 @@ public sealed class QuestRewardCeilingTests
         long chain = Enumerable.Range(740, 27).Sum(id => (long)book.Find(id)!.Gold);
         Assert.Equal(192_000, chain);
         Assert.Equal(8_000, book.Find(740)!.Gold);
-        Assert.Equal(50, Exp(book.Find(740)!));
+        // its Profession EXP is the 0.70 50 at most: the generator rescales the tutorial's Profession EXP to the BBO vocation
+        // curve so the chain reaches the levels it did on the 0.70 curve (RescaleTutorialVocation070, owner decision 2026-12-21)
+        Assert.InRange(Exp(book.Find(740)!), 0, 50);
         foreach (int id in new[] { 614, 615, 616 }) Assert.InRange(book.Find(id)!.Gold, 0, 2_000);
         long novice = new[] { 24100, 24101, 1000, 1001, 1002, 1003, 1004, 1005, 1006 }.Sum(id => (long)(book.Find(id)?.Gold ?? 0));
         Assert.InRange(novice, 0, 4_500);

@@ -101,6 +101,7 @@ public sealed partial class Generator
             RefitEstimates070();
             CalibrateLoneBboStoryChains070();
             CalibrateNoviceGuide070();
+            RescaleTutorialVocation070();
             RebuildLabourQuests070();
             ApplyCityTaskObjectives070();
             ApplyTreasureGuide2008();
