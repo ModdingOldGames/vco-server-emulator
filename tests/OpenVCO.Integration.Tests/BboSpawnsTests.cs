@@ -78,4 +78,14 @@ public sealed class BboSpawnsTests
         List<MonsterDefinition> regional = data.Monsters.Values.Where(m => m.Scene == 1012999 && m.Name == "Jackal").ToList();
         Assert.True(regional.Count >= 8, $"{regional.Count} jackals in Seville Suburb (BBO: 11)");
     }
+
+    [Client070InstallFact]
+    public void A_story_article_a_bbo_placed_monster_drops_stays_a_task_article()
+    {
+        // Abdallah (Thassos, new to us from BBO) drops Quality Brandy (RU forum 2007); the story 518 step still asks for it
+        Assert.Equal("Task", ItemCatalog.Text("IDName00004508", "GoodsType"));
+        GameplayData gameplay = GameplayData.For(Server.Settings);
+        MonsterDefinition abdallah = Server.Context.Data.Monsters.Values.First(m => m.Name == "Abdallah" && m.Scene == 1502001);
+        Assert.Contains(gameplay.LootTables[abdallah.Loot!], d => d.Item == "IDName00004508");
+    }
 }

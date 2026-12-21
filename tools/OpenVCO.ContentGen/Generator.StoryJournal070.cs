@@ -146,7 +146,16 @@ public sealed partial class Generator
             {
                 if (!spec.StartsWith("NEW:", StringComparison.Ordinal))
                 {
-                    if (!KnownItem(spec)) EnsureItem(spec, 190101, 1000, "Task", 13, 1, $"0.70 namelist {spec} '{NameOf(spec)}' (story article, task.ini {key}) [high: name]; photo, price [low]");
+                    string story = $"0.70 namelist {spec} '{NameOf(spec)}' (story article, task.ini {key}) [high: name]; photo, price [low]";
+                    if (!KnownItem(spec)) EnsureItem(spec, 190101, 1000, "Task", 13, 1, story);
+                    else if (!HandHasGoods(spec) && !HandHasProps(spec) && _goodsSources.GetValueOrDefault(spec)?.StartsWith("monster drop", StringComparison.Ordinal) == true)
+                    {
+                        // a research drop list made it first as a generic monster material (RU forum 2007: Abdallah drops Quality
+                        // Brandy): the story still asks for it, so it stays the story's task article; the drop is kept
+                        _goods[spec] = new GoodsOut { Photo = 190101, Price = 1000 };
+                        _itemProps[spec] = new Dictionary<string, object> { ["Kind"] = 0, ["ItemType"] = 13, ["GoodsType"] = "Task", ["Weight"] = 1, ["Level"] = 1 };
+                        _goodsSources[spec] = story + " | " + _goodsSources[spec];
+                    }
                     return spec;
                 }
                 string name = spec[4..].Trim();

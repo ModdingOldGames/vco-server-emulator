@@ -79,12 +79,7 @@ public sealed partial class Generator
                 if (word.StartsWith(head, StringComparison.Ordinal) || head.StartsWith(word, StringComparison.Ordinal)) return level;
             return FoeLevel(table) ?? 0;
         }
-        var killExp = _monsters.Where(m => m.KillExp is > 0).Select(m => (m.Level, Exp: m.KillExp!.Value)).ToList();
-        int KillExpAt(int level)
-        {
-            var near = killExp.Where(k => Math.Abs(k.Level - level) <= 3).Select(k => k.Exp).OrderBy(e => e).ToList();
-            return near.Count > 0 ? near[near.Count / 2] : 300 + 2 * level * level;
-        }
+        Func<int, int> KillExpAt = KillExpModel();
 
         // Researched givers (data/game/fan/quest-givers-070.json: the 1.9-1.15 sets and the World Expedition): the NPC of the
         // client's namelist in the city the guides name, placed there when the scene has no such NPC yet.

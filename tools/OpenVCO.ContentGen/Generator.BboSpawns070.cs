@@ -76,6 +76,9 @@ public sealed partial class Generator
 
     // ------------------------------------------------------------------------------------------------------------ spawns
 
+    /// <summary>Ids of the spawns ApplyBboSpawns070 added (copies and new species); the quest reward model leaves them out.</summary>
+    private readonly HashSet<int> _bboSpawnCopies = new();
+
     private void ApplyBboSpawns070()
     {
         List<ItemCsv.Row> rows = ItemCsv.Read(BboFile("bbo_atlas_spawn_regions_070.csv"));
@@ -166,6 +169,7 @@ public sealed partial class Generator
                     copy.Source = template.Source + $"; copy of {template.Id} ({template.Scene}) for the species BBO shows in {sceneId}";
                 list.Add(copy);
                 _monsters.Add(copy);
+                _bboSpawnCopies.Add(copy.Id);
                 added++;
             }
             foreach (MonsterOut extra in list.Skip(target).ToList())
@@ -174,7 +178,8 @@ public sealed partial class Generator
                 list.Remove(extra);
                 removed++;
             }
-            var random = new Random(sceneId ^ group.Key.Key.GetHashCode(StringComparison.Ordinal) & 0x7fffffff);
+            // string.GetHashCode is seeded per process: a stable hash keeps the spawn points the same on every run
+            var random = new Random((sceneId ^ StableHash(group.Key.Key)) & 0x7fffffff);
             int index = 0;
             for (int ri = 0; ri < regions.Count; ri++)
             {

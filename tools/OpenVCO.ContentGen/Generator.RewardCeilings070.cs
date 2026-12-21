@@ -33,14 +33,24 @@ public sealed partial class Generator
 
     private static readonly Regex GuessedReward = new(@"rewards \[low\]|rewards refit|rewards bbo-1\.9", RegexOptions.Compiled);
 
-    private void CapGuessedQuestRewards070()
+    /// <summary>
+    /// The kill EXP of "a monster of that level" the quest reward model uses: the median kill EXP of the spawns within 3 levels,
+    /// else 300 + 2 L². The spawns the BBO live survey added (ApplyBboSpawns070: more copies per region, species new to us) do
+    /// not count: they are density, not 0.70 evidence of what a level pays, and quest rewards must not move with them.
+    /// </summary>
+    private Func<int, int> KillExpModel()
     {
-        var killExp = _monsters.Where(m => m.KillExp is > 0).Select(m => (m.Level, Exp: m.KillExp!.Value)).ToList();
-        int KillExpAt(int level)
+        var killExp = _monsters.Where(m => m.KillExp is > 0 && !_bboSpawnCopies.Contains(m.Id)).Select(m => (m.Level, Exp: m.KillExp!.Value)).ToList();
+        return level =>
         {
             var near = killExp.Where(k => Math.Abs(k.Level - level) <= 3).Select(k => k.Exp).OrderBy(e => e).ToList();
             return near.Count > 0 ? near[near.Count / 2] : 300 + 2 * level * level;
-        }
+        };
+    }
+
+    private void CapGuessedQuestRewards070()
+    {
+        Func<int, int> KillExpAt = KillExpModel();
         var byId = _quests.GroupBy(q => q.Id).ToDictionary(g => g.Key, g => g.First());
         var parent = new Dictionary<int, int>();
         foreach (QuestOut q in _quests)

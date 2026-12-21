@@ -167,23 +167,23 @@ ordinary discoveries, **every** art treasure you hand in is paid, even a second 
 | 1 | [[item:IDName00000707\|Male Guardian Suit]] | Istanbul Port | no |
 | 1 | [[item:IDName00000695\|Male Pilot Suit]] | Las Palmas Suburb | no |
 | 2 | [[item:IDName00004397\|Astrology Crystal Ball]] | Second Floor of Crete Maze | yes |
-| 2 | [[item:IDName00000704\|Female Challenger Suit]] | Colony 2 stage 1 | yes |
-| 2 | [[item:IDName00000716\|Female Patroller Suit]] | Crete Inland | yes |
+| 2 | [[item:IDName00000704\|Female Challenger Suit]] | Mallorca Inland | yes |
+| 2 | [[item:IDName00000716\|Female Patroller Suit]] | Cyprus Island | yes |
 | 2 | [[item:IDName00000420\|Halfmoon Scimitar]] | Pyramid Passage | yes |
-| 2 | [[item:IDName00004400\|Lamp of Aladdin]] | Santa Maria Island | yes |
-| 2 | [[item:IDName00000703\|Male Challenger Suit]] | Madeira Suburb | yes |
-| 2 | [[item:IDName00000715\|Male Patroller Suit]] | Tripoli Suburb | yes |
+| 2 | [[item:IDName00004400\|Lamp of Aladdin]] | Genoa Suburb | yes |
+| 2 | [[item:IDName00000703\|Male Challenger Suit]] | Taiwan Island | yes |
+| 2 | [[item:IDName00000715\|Male Patroller Suit]] | Madagascar | yes |
 | 2 | [[item:IDName00000467\|Pharaoh's Mace]] | Pyramid Top Level | yes |
 | 2 | [[item:IDName00000373\|Sword of Damocles]] | Goree Island Dungeon | yes |
-| 3 | [[item:IDName00000475\|Hammer of Thunder]] | Madeira Suburb | yes |
-| 3 | [[item:IDName00000381\|India Glass Sword]] | Hamburg Suburb | yes |
+| 3 | [[item:IDName00000475\|Hammer of Thunder]] | Beirut Suburb | yes |
+| 3 | [[item:IDName00000381\|India Glass Sword]] | London Suburb | yes |
 | 3 | [[item:IDName00004403\|Magical Flute]] | Hamburg Suburb | yes |
-| 3 | [[item:IDName00000428\|Muramasa the Demon Sword]] | Crete Inland | yes |
+| 3 | [[item:IDName00000428\|Muramasa the Demon Sword]] | London Suburb | yes |
 | 3 | [[item:EspRes000015\|Pure Gold Mask]] | Congo Jungle | no |
-| 4 | [[item:IDName00004406\|Crystal Shoe]] | Crete Inland | yes |
-| 4 | [[item:IDName00000388\|Gigantic Sword]] | Stockholm Suburb | yes |
-| 4 | [[item:IDName00000479\|Longinus Spear]] | Alexander Suburb | yes |
-| 4 | [[item:IDName00000756\|Mulan Chain Robe]] | Congo Jungle | yes |
+| 4 | [[item:IDName00004406\|Crystal Shoe]] | Algiers Suburb | yes |
+| 4 | [[item:IDName00000388\|Gigantic Sword]] | Ulleung Suburb | yes |
+| 4 | [[item:IDName00000479\|Longinus Spear]] | Crete Bandit Camp | yes |
+| 4 | [[item:IDName00000756\|Mulan Chain Robe]] | Mallorca Inland | yes |
 <!-- /gen -->
 
 - [[item:IDName00004403|Magical Flute]]: right-click on land to call every monster within 35 m that can reach you to

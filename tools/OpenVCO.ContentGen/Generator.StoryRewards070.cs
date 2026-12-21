@@ -44,12 +44,7 @@ public sealed partial class Generator
         if (middle.Count < 5 || closing.Count < 5) { _notes.Add("story chains: too few sourced story rewards to calibrate lone BBO steps"); return; }
         int mid = Round5k(Median(middle.Select(v => (double)v))), last = Round5k(Median(closing.Select(v => (double)v)));
 
-        var killExp = _monsters.Where(m => m.KillExp is > 0).Select(m => (m.Level, Exp: m.KillExp!.Value)).ToList();
-        int KillExpAt(int level)
-        {
-            var near = killExp.Where(k => Math.Abs(k.Level - level) <= 3).Select(k => k.Exp).OrderBy(e => e).ToList();
-            return near.Count > 0 ? near[near.Count / 2] : 300 + 2 * level * level;
-        }
+        Func<int, int> KillExpAt = KillExpModel();
         int gate = Enumerable.Range(1, 120).FirstOrDefault(l => 25 * KillExpAt(l) >= mid, 120);
 
         var changed = new List<string>();

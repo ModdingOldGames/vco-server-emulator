@@ -314,7 +314,8 @@ public sealed partial class Generator
             if (where.Count == 0)
             {
                 // no place given (or none this server has): one spot in a suburb or island picked by the treasure's name
-                List<SceneInfo> pool = _scenes.Values.Where(s => s.Kind is "suburb" or "island" && _monsters.Any(m => m.Scene == s.Id && m.SummonedBy == null)).OrderBy(s => s.Id).ToList();
+                // the 0.70 spawn list decides the pool, not the BBO density copies: a scene they fill must not reshuffle every pick
+                List<SceneInfo> pool = _scenes.Values.Where(s => s.Kind is "suburb" or "island" && _monsters.Any(m => m.Scene == s.Id && m.SummonedBy == null && !_bboSpawnCopies.Contains(m.Id))).OrderBy(s => s.Id).ToList();
                 SceneInfo pick = pool[StableHash(t.Key) % pool.Count];
                 where.Add((pick, null, null, (place.Length > 0 ? $"place '{place}' not a scene here; " : "no place in the guide; ") + "a suburb or island picked by name [estimate]"));
             }
@@ -591,7 +592,9 @@ public sealed partial class Generator
     private Vector2 TreasureSpotAt(SceneInfo scene, string treasure, float? x, float? z)
     {
         if (x is float gx && z is float gz) return new Vector2(gx, gz);
-        List<MonsterOut> spawns = _monsters.Where(m => m.Scene == scene.Id && m.SummonedBy == null).OrderBy(m => m.Id).ToList();
+        // a spawn of the 0.70 list (where BBO re-placed it), not one of the BBO density copies, so their number does not move the spot
+        List<MonsterOut> spawns = _monsters.Where(m => m.Scene == scene.Id && m.SummonedBy == null && !_bboSpawnCopies.Contains(m.Id)).OrderBy(m => m.Id).ToList();
+        if (spawns.Count == 0) spawns = _monsters.Where(m => m.Scene == scene.Id && m.SummonedBy == null).OrderBy(m => m.Id).ToList();
         if (spawns.Count > 0)
         {
             MonsterOut m = spawns[StableHash(treasure + scene.Id) % spawns.Count];
