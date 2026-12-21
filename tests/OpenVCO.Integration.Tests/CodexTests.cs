@@ -192,6 +192,44 @@ public sealed class CodexTests(ServerFixture fixture)
             Assert.Contains("\"Codex\":\"skills\"", text);
     }
 
+    // Owner report (rc10): the Codex window hung on "Loading" while the captain's ship was sunk. A fallen or sunk captain's
+    // commands wait for Return to Homeland, and the Codex words were dropped with them; reading the book is not play.
+    [ClientInstallFact]
+    public async Task Codex_answers_a_fallen_or_sunk_captain()
+    {
+        _ = Book;
+        var c = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = fixture.Server!.ListPort, Account = "Itcodexsunk", Password = "secret" });
+        using var _c = c;
+        await c.JoinAsync("Itcodexsunk");
+        Assert.True(await c.PumpUntilAsync(() => c.World.Self.MoveCount > 0, TimeSpan.FromSeconds(15)));
+        var kinds = new List<string>();
+        c.ScriptReceived += msg =>
+        {
+            var cmd = ScriptCommand.Parse(msg.Text);
+            if (cmd.Verb == "Codex" && cmd.Words.Length >= 4 && cmd.Words[1] == "0") kinds.Add(cmd.Words[0]);
+        };
+        var world = fixture.Server!.Context.World;
+        var fallen = typeof(VoyageCentury.Core.Sessions.ClientSession).GetProperty("Fallen",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)!;
+        VoyageCentury.Core.Sessions.ClientSession s;
+        lock (world.Sync)
+        {
+            s = world.Sessions.Single(x => x.Name == "Itcodexsunk");
+            fallen.SetValue(s, true);
+        }
+        try
+        {
+            c.Command("Codex Search fishing");
+            Assert.True(await c.PumpUntilAsync(() => kinds.Contains("Found"), TimeSpan.FromSeconds(10)), "no Codex answer while awaiting Return to Homeland");
+            c.Command("Codex Home");
+            Assert.True(await c.PumpUntilAsync(() => kinds.Contains("Page"), TimeSpan.FromSeconds(10)));
+        }
+        finally
+        {
+            lock (world.Sync) fallen.SetValue(s, false);
+        }
+    }
+
     [ClientInstallFact]
     public void Pages_carry_their_models()
     {
