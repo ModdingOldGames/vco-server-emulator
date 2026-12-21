@@ -74,7 +74,7 @@ public sealed class TownGuardsTests
     private MonsterDefinition LoneAthensGuard()
     {
         float sight = Context.Data.Rules.Pvp.GuardSight;
-        List<MonsterDefinition> guards = Context.Data.Monsters.Values.Where(m => m.TownGuard && m.Scene == AthensCity).OrderBy(m => m.Id).ToList();
+        List<MonsterDefinition> guards = Context.Data.Monsters.Values.Where(m => m.TownGuard && m.Patrol == null && m.Scene == AthensCity).OrderBy(m => m.Id).ToList();
         Assert.NotEmpty(guards);
         return guards.FirstOrDefault(g => guards.All(o => o == g || Distance(o.X, o.Z, g.X, g.Z) > 2 * sight)) ?? guards[0];
     }
@@ -82,7 +82,8 @@ public sealed class TownGuardsTests
     [ClientInstallFact]
     public void Town_guards_stand_at_the_bbo_posts_of_the_cities_and_docks()
     {
-        List<MonsterDefinition> town = Context.Data.Monsters.Values.Where(m => m.TownGuard).ToList();
+        // (the patrols walking the towns are GuardPatrolTests')
+        List<MonsterDefinition> town = Context.Data.Monsters.Values.Where(m => m.TownGuard && m.Patrol == null).ToList();
         CityGuards.TownReport report = Context.Data.TownGuardReport;
         _output.WriteLine($"{town.Count} town guards in {town.Select(g => g.Scene).Distinct().Count()} towns; {report.Skipped.Count} posts skipped");
         foreach (string skipped in report.Skipped) _output.WriteLine("  skipped " + skipped);

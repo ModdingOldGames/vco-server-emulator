@@ -212,6 +212,15 @@ public sealed class MonsterDefinition
     public int Facing { get; set; } = -1;
     /// <summary>Its own idle wander radius (m), e.g. a patrolling guard's beat (CityGuards); 0 = CombatRuleSet.MonsterWanderRadius; negative = holds its post.</summary>
     public float WanderRadius { get; set; }
+    /// <summary>A patrolling town guard's loop (CityGuards patrols, World.Patrol); null = none. Set at load, not in data files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public PatrolRoute? Patrol { get; set; }
+    /// <summary>Where on its loop a patrolling guard starts and comes back after a death (m along PatrolRoute).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public float PatrolStart { get; set; }
+    /// <summary>The guard a patrol's second man follows (0 = walks the loop himself).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int PatrolLeader { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -235,6 +244,8 @@ public sealed class GameData
     public IReadOnlyList<ContentFixes.PlacementFix> PlacementFixes { get; private init; } = [];
     /// <summary>The town guard posts placed and skipped at load (CityGuards, docs/research/town-guards.md).</summary>
     public CityGuards.TownReport TownGuardReport { get; private init; } = new();
+    /// <summary>The guard patrols laid out at load (CityGuards patrols, docs/research/town-guards.md "Patrols").</summary>
+    public CityGuards.PatrolReport PatrolReport { get; private init; } = new();
     public BotData Bots { get; private init; } = new();
     public SceneFiles Scenes { get; private init; } = null!;
     public ActionTable Actions { get; private init; } = null!;
@@ -405,13 +416,16 @@ public sealed class GameData
         WorkStuntCatalog.Load(settings, buffs);
         GameRules rules = GameRules.Load(settings);
         var townGuards = new CityGuards.TownReport();
-        int guards = CityGuards.Install(settings, SceneLinks.Load(settings), monsters, rules.Pvp, npcs, townGuards);
+        var patrols = new CityGuards.PatrolReport();
+        int guards = CityGuards.Install(settings, SceneLinks.Load(settings), monsters, rules.Pvp, npcs, townGuards, patrols, rules.Combat);
         if (guards > 0)
         {
             // the guards stand on the same open ground as any spawn (rocks, trunks, room for the body: SnapToOpenGround)
-            var posts = monsters.Values.Where(m => m.Guard).ToDictionary(m => m.Id);
+            // (a patrol starts on its loop, which keeps to open ground already)
+            var posts = monsters.Values.Where(m => m.Guard && m.Patrol == null).ToDictionary(m => m.Id);
             ContentFixes.SnapToOpenGround(settings, posts, sceneFiles.IsSea, fixes);
-            Log.Info("Content", $"{guards} city guards: {guards - townGuards.Placed} at the suburb gates, {townGuards.Placed} in {townGuards.PlacedByScene.Count} towns ({townGuards.Skipped.Count} town posts skipped) (CityGuards)");
+            int patrolling = patrols.Routes.Sum(r => r.Guards.Count);
+            Log.Info("Content", $"{guards} city guards: {guards - townGuards.Placed - patrolling} at the suburb gates, {townGuards.Placed} in {townGuards.PlacedByScene.Count} towns ({townGuards.Skipped.Count} town posts skipped), {patrolling} on {patrols.Routes.Count} patrols ({patrols.Milliseconds:0} ms) (CityGuards)");
         }
         Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
         foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
@@ -428,6 +442,7 @@ public sealed class GameData
             Monsters = monsters,
             PlacementFixes = fixes,
             TownGuardReport = townGuards,
+            PatrolReport = patrols,
             Bots = Read<BotData>(folder, "bots.json"),
             Scenes = sceneFiles,
             Actions = ActionTable.Load(settings.ResourcePath),

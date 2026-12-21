@@ -18,7 +18,7 @@ namespace VoyageCentury.Core.Data;
 /// npc_portraits_bbo.csv) [BBO models, region split estimate], each with the 0.70 Musket mesh (4000191) in the right hand
 /// and the long-gun stance and clips (ActionSet 6); a guard shoots from GuardShotReach. The arrest itself is the existing one (ClientSession.Pvp Arrest: prison term, notoriety cleared).
 /// </summary>
-public static class CityGuards
+public static partial class CityGuards
 {
     /// <summary>Monster ids of the guards: 890000 up (the generated monsters end below 102000; gathering objects start at 900000).</summary>
     public const int FirstId = 890_000;
@@ -74,10 +74,13 @@ public static class CityGuards
     public const float TownPostSlack = 3f;
 
     /// <param name="report">Filled with what was done with the town posts (GameData.TownGuardReport: docs, tests).</param>
+    /// <param name="patrols">Filled with the patrol routes laid out (GameData.PatrolReport: docs, tests).</param>
+    /// <param name="combat">The monsters' beat and aggro reach: patrols keep clear of them (MonsterZones); default rules when null.</param>
     public static int Install(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules,
-        IReadOnlyDictionary<int, NpcDefinition>? npcs = null, TownReport? report = null)
+        IReadOnlyDictionary<int, NpcDefinition>? npcs = null, TownReport? report = null, PatrolReport? patrols = null, CombatRuleSet? combat = null)
     {
         report ??= new TownReport();
+        patrols ??= new PatrolReport();
         if (!rules.CityGuards) return 0;
         int id = FirstId, placed = 0;
         // 1. the posts BBO shows in the suburbs (docs/research/bbo-atlas-spawns.md), not in the safe or pirate scenes; the city
@@ -130,6 +133,9 @@ public static class CityGuards
         }
         // 3. the town posts BBO shows in the cities and docks
         if (rules.TownGuards) placed += InstallTownPosts(settings, links, monsters, rules, npcs, bboPosts, report, ref id);
+        // 4. patrols walking the streets, squares and quays of the towns with town guards (owner decision 2026-12-21)
+        if (rules.TownGuards && rules.GuardPatrols)
+            placed += InstallPatrols(settings, links, monsters, rules, combat ?? new CombatRuleSet(), npcs, report.PlacedByScene.Keys, patrols, ref id);
         return placed;
     }
 

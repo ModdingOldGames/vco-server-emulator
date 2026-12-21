@@ -93,8 +93,33 @@ public sealed class PvpRules
     /// <summary>Town guards (docs/research/town-guards.md): the BBO posts of the cities and docks stand too (CityGuards); where
     /// they do, they take a marked captain themselves instead of the arrest on entry [owner decision 2026-12-21].</summary>
     public bool TownGuards { get; set; } = true;
-    /// <summary>How far a guard follows a captain from its post before it gives up and walks back (m) [estimate].</summary>
+    /// <summary>How far a guard follows a captain from its post before it gives up and walks back (m) [estimate]. A patrol's
+    /// "post" is the point of its loop where it left it.</summary>
     public float GuardLeash { get; set; } = 30f;
+    /// <summary>
+    /// Guard patrols (owner decision 2026-12-21, docs/research/town-guards.md "Patrols"): besides the standing posts, guards walk
+    /// loops through the gates, quays, market and open squares of each town with town guards (CityGuards.InstallPatrols,
+    /// World.Patrol). One loop per PatrolArea m² of the town's reachable walk grid, at least PatrolsMin, at most PatrolsMax;
+    /// every PatrolPairEvery-th loop is walked by two, the second PatrolPairGap m behind. A stop is an open square when it has
+    /// PatrolSquareRoom m to the nearest wall; a loop has at most PatrolStopsMax stops and is PatrolLengthMin..PatrolLengthMax m
+    /// long. Pace PatrolSpeed (a stroll, below the monsters' 1.4 m/s walk), legs of up to PatrolLegSeconds, a pause of
+    /// PatrolPauseMin..MaxSeconds at each stop with a look to either side. All [estimate]; BBO shows only standing guards with
+    /// short beats.
+    /// </summary>
+    public bool GuardPatrols { get; set; } = true;
+    public float PatrolArea { get; set; } = 9000f;
+    public int PatrolsMin { get; set; } = 2;
+    public int PatrolsMax { get; set; } = 4;
+    public int PatrolPairEvery { get; set; } = 2;
+    public float PatrolPairGap { get; set; } = 1.6f;
+    public float PatrolSquareRoom { get; set; } = 5f;
+    public int PatrolStopsMax { get; set; } = 5;
+    public float PatrolLengthMin { get; set; } = 40f;
+    public float PatrolLengthMax { get; set; } = 420f;
+    public float PatrolSpeed { get; set; } = 1.25f;
+    public int PatrolLegSeconds { get; set; } = 3;
+    public int PatrolPauseMinSeconds { get; set; } = 3;
+    public int PatrolPauseMaxSeconds { get; set; } = 7;
     /// <summary>How far a guard keeps after a captain it chases before it loses him (m; monsters: CombatRuleSet.MonsterReach 14,
     /// less than the guard's sight) [estimate].</summary>
     public float GuardPursuit { get; set; } = 24f;

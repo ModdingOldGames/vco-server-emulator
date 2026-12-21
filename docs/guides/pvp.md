@@ -89,11 +89,13 @@ dies, and whoever kills him collects it. Bounties also pay for sinking his ship 
 ## City guards
 
 Guards keep the cities and docks (at the posts the live server shows: by the gates, the bank, the harbour), and two
-**Guards** stand beside every suburb gate of a walk-in city, with two **Soldiers** posted farther out. To an honest
+**Guards** stand beside every suburb gate of a walk-in city, with two **Soldiers** posted farther out. In every guarded
+town two to four patrols, some of them in pairs, walk the streets, squares and quays, stopping now and then to look
+about. To an honest
 captain a guard is a townsman like any other: the talk cursor shows over him, and a click gets a word from him. They set
 on any captain with notoriety (Pink or worse) and any captain whose standing with their nation is below zero: once one
 sees you, his cursor turns to the attack one, he shoots, and he follows you until you leave his beat; then he walks back
-to his post. Tortue's guards leave pirates alone.
+to his post (a patrol to its round, which it walks on). Tortue's guards leave pirates alone.
 
 <!-- gen:pvp-guards -->
 | Guard | Value |

@@ -29,6 +29,17 @@ public sealed class MonsterState
     public bool Leashed { get; set; }
     /// <summary>Next idle wander decision (World.Wander, GameClock.TickCount64); 0 = not scheduled yet.</summary>
     public long NextWanderAt { get; set; }
+    /// <summary>A patrolling guard (World.Patrol): on its loop (PatrolS: metres along it, also where it left it for a chase),
+    /// the pause at a stop and the looks to either side in it, whether the stop it stands at was held, waits for another patrol.</summary>
+    public bool OnRoute { get; set; }
+    public float PatrolS { get; set; }
+    public long PatrolPauseUntil { get; set; }
+    public long PatrolLookAt { get; set; }
+    public long PatrolLookBackAt { get; set; }
+    public int PatrolLooks { get; set; }
+    public int PatrolSide { get; set; }
+    public bool PatrolHeld { get; set; }
+    public int PatrolWaits { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
 
     /// <summary>A stun proc: the monster does not strike until then (GameClock.TickCount64).</summary>
@@ -293,6 +304,9 @@ public sealed partial class World
         state.X = definition.X;
         state.Z = definition.Z;
         state.Heading = definition.Facing;
+        state.OnRoute = false;
+        state.PatrolHeld = false;
+        state.PatrolPauseUntil = 0;
         state.Weakened.Clear();
         state.Respawns++;
         ClearCorpse(definition, copy);
@@ -586,7 +600,11 @@ public sealed partial class World
                 {
                     state.TargetsPet = false;
                     if (state.Pursuing && !state.Fled && now >= state.StunnedUntil && now >= state.HeldUntil)
-                        StepTowards(definition, state, definition.X, definition.Z, copy, returning: true);
+                    {
+                        (float homeX, float homeZ) = Home(definition, state);
+                        StepTowards(definition, state, homeX, homeZ, copy, returning: true);
+                    }
+                    else if (definition.Patrol != null) Patrol(definition, state, copy, now);
                     else if (Wanders(definition)) Wander(definition, state, copy, now);
                     continue;
                 }
@@ -677,7 +695,8 @@ public sealed partial class World
         state.X = tx;
         state.Z = tz;
         state.WalkingUntil = GameClock.TickCount64 + (long)Math.Ceiling(1000 * step / speed);
-        state.Pursuing = !returning || Math.Abs(tx - definition.X) + Math.Abs(tz - definition.Z) > 0.01f;
+        (float homeX, float homeZ) = Home(definition, state);
+        state.Pursuing = !returning || Math.Abs(tx - homeX) + Math.Abs(tz - homeZ) > 0.01f;
     }
 
     private void Walk(MonsterDefinition definition, MonsterState state, float x, float z, bool fled, int copy)
@@ -721,9 +740,12 @@ public sealed partial class World
         return ground.WalkDistance(fromX, fromZ, toX, toZ, straight + ReachDetour) is float walk && walk <= straight + ReachDetour;
     }
 
-    /// <summary>How far a monster stands from its spawn point (a guard: from its post).</summary>
+    /// <summary>How far a monster stands from its spawn point (a guard: from its post; a patrol: from where it left its loop).</summary>
     private static float Leash(MonsterDefinition definition, MonsterState state)
-        => MathF.Sqrt((state.X - definition.X) * (state.X - definition.X) + (state.Z - definition.Z) * (state.Z - definition.Z));
+    {
+        (float x, float z) = Home(definition, state);
+        return MathF.Sqrt((state.X - x) * (state.X - x) + (state.Z - z) * (state.Z - z));
+    }
 
     private static float Apart(MonsterState state, ClientSession session)
     {

@@ -72,7 +72,38 @@ walk 3 m or more, a beat of that size (at most 20 m); the rest hold their posts.
   with `TownGuards` off) the old arrest on entry stays. The arrest of a nation's enemy on entry (`CheckNationGuards`) is
   unchanged.
 
-## Bots
+## Patrols
+
+Owner decision 2026-12-21: besides the standing posts, guards walk the streets and docks. Code: `Data/CityGuards.Patrols.cs`
+(layout at load), `Sessions/World.Patrol.cs` (walking), rules `PvpRules.GuardPatrols` and `Patrol*` (rules.json "Pvp"). No data
+file: the loops are laid out from the walk grid at load (about 0.2-0.3 s for all towns, in parallel). Tests:
+`tests/OpenVCO.Integration.Tests/GuardPatrolTests.cs`.
+
+* **Where**: every settled town with town guards (39 of the 41 scenes, 2026-12-21 data): 84 loops, 123 guards. One loop per `PatrolArea`
+  (9,000 m²) of the town's reachable walk grid, at least 2, at most 4.
+* **Stops**: the walk-in gates (just inside the exit, out of its trigger), the quays (beside the sail point), the market
+  squares (two or more NPCs within 12 m of one another), open squares (5 m to the nearest wall, where NPCs or exits are within
+  30 m: an empty field at the map's edge is no square) and, in quarters with no square, a wide street among NPCs. A stop has
+  room for the body and is reachable from the scene's entries. The stops are shared out among the loops by seeds as far apart as
+  possible, so the loops cover different quarters; 2-5 stops a loop, 40-420 m long; no two loops with the same stops.
+* **Legs**: A* over the walk grid, dearer within 3 m of a wall (the patrol keeps to the middle of the street), round NPCs and
+  standing guards (1.5 m) and the exit triggers; smoothed into straight legs that stay on open ground and no nearer a wall than
+  the cells they replace.
+* **Walking**: 1.25 m/s (a stroll, below the monsters' 1.4 m/s walk), legs of up to 3 s that last whole seconds so the next leg
+  follows on the next monster tick without a stop; at each stop a pause of 3-7 s with a look to one side and then the other.
+* **Pairs**: every second loop is walked by two, the second (a "Soldier") 1.6 m behind along the loop; he stands and looks with
+  the first and catches up at 1.3x pace after a fight.
+* **Each other**: a patrol waits while a guard of another loop stands on its next leg (the lower id goes first; after 2 or 6
+  seconds either goes on, so two cannot block a narrow pier for good). Townsfolk (client TownLife) already step round guards,
+  which the client counts as NPCs.
+* **Fighting**: the same rules as the posts (sight, shots, pursuit, arrest, force attack, no EXP). The leash is measured from
+  the point of the loop where the patrol left it; it walks back there and goes on along the loop. After a death it comes back
+  at its start on the loop. Same model, musket and long-gun stance as the posts (client 5a2fcef grip).
+* Like every monster, a patrol moves only while a player is in its scene; one packet per leg (about one every 3 s a guard).
+* **Settled ground** (docs/city-life.md "Settled ground"): patrols only in settled towns (not the Corsica and Crete Bandit
+  Camps, whose BBO posts stand), and no loop enters a monster zone (spawn point + beat + aggro reach + 5 m).
+
+
 
 * Bots are sessions like players: a marked bot in sight of a guard is shot and arrested the same way.
 * A marked bot keeps out of guarded towns: the navigator fails a journey whose goal is one ("marked name: the guards of X
@@ -81,6 +112,11 @@ walk 3 m or more, a beat of that size (at most 20 m); the rest hold their posts.
   Resipiscence): to the nearest scene the guards do not keep, a suburb by land if there is one, else the sea.
 
 ## Tests
+
+`GuardPatrolTests`: every town with guards has 1-4 loops (most at least two, some walked by pairs); every corner reachable and
+every leg on open ground; no point of a loop within 0.9 m of an NPC or standing guard or inside an exit trigger; a loop closes
+and passes its stops in turn; in Athens City a pair walks its loop (on it, on the grid, together, at walking pace); a patrol
+taken past its leash lets go, walks back to its loop and goes on from there.
 
 `TownGuardsTests`: posts placed (>= 80 % of the 374, all in guarded scenes, on the walk grid, never on an NPC, BBO stats
 halved); an honest captain gets the talk cursor and a guard line and is never struck; a Pink captain walks into Athens
@@ -97,6 +133,8 @@ as town guards, in guarded towns).
 * A pink name walking into Athens City: the warning, the attack cursor over the guards, the shots and the arrest.
 * The gate guards beside the city/port exits: the door stays clickable.
 * Frame rate in the busiest towns (Seoul Port 35 guards, London City 29, Hamburg City 23).
+* Patrols: walking pace and clip, no sliding or stutter between legs, the look to each side at a stop, pairs together, no
+  walking through stalls, NPCs, other guards or townsfolk; one taken on a chase walks back to its loop and walks on.
 
 ## Still open
 
