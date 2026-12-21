@@ -40,6 +40,10 @@ public static class CombatRules
     public static int MonsterHit(CombatRuleSet rules, MonsterDefinition monster)
         => monster.Hit > 0 ? monster.Hit : rules.MonsterHitBase + rules.MonsterRatingPerTier * monster.Level;
 
+    /// <summary>Milliseconds between a monster's blows: its own entry in MonsterAttackMillisecondsByName, else the common rate.</summary>
+    public static int MonsterAttackMilliseconds(CombatRuleSet rules, MonsterDefinition monster)
+        => Math.Max(500, rules.MonsterAttackMillisecondsByName.TryGetValue(monster.Name, out int own) && own > 0 ? own : rules.MonsterAttackMilliseconds);
+
     public static int MonsterDodge(CombatRuleSet rules, MonsterDefinition monster)
         => monster.Dodge > 0 ? monster.Dodge : rules.MonsterDodgeBase + rules.MonsterRatingPerTier * monster.Level;
 

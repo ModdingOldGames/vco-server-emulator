@@ -372,8 +372,10 @@ public static partial class GuideTables
             new object?[] { "Base load", Cell(body.BaseLoad) },
             new object?[] { "Load per level of a Practice special skill", $"+{body.LoadPerPracticeStuntLevel}" },
             new object?[] { "You can only walk above", $"{body.RunLoadPercent} % of your load" },
-            new object?[] { "HP and SP recovery", $"{body.HpRegenerationPermille / 10.0:0.#} % of max HP and {body.SpRegenerationPermille / 10.0:0.#} % of max SP every {body.RegenerationSeconds} s" },
-            new object?[] { "Recovery while resting (sitting)", $"x {ClientSession.RestRegenerationFactor}" },
+            new object?[] { "HP and SP recovery", body.HpRegenerationMilliseconds > 0
+                ? $"1 HP every {body.HpRegenerationMilliseconds / 1000.0:0.##} s and 1 SP every {body.SpRegenerationMilliseconds / 1000.0:0.##} s, whatever the maximum"
+                : $"{body.HpRegenerationPermille / 10.0:0.#} % of max HP and {body.SpRegenerationPermille / 10.0:0.#} % of max SP every {body.RegenerationSeconds} s" },
+            new object?[] { "Recovery while resting (sitting)", $"{body.RestRegenerationPercent} % of the standing speed" },
             new object?[] { "Lasting potions restore", $"{body.PotionPerSecond} HP or SP a second, +{body.PotionPerHealingLevel} per Healing level" },
             new object?[] { "Reputation lost when you fall", $"{body.DeathReputationLossPercent} %" },
         };

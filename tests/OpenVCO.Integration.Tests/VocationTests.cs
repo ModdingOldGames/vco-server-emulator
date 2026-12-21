@@ -75,17 +75,23 @@ public sealed class VocationTests
     }
 
     [Fact]
-    public void The_curve_is_the_fitted_estimate_from_data()
+    public void The_curve_is_the_BBO_live_curve()
     {
         Assert.Equal(120, Rules.MaxLevel);
         Assert.Equal(119, Rules.ExperienceToNext.Count);
-        // 1 -> 2 costs 50 (no zero step), then 50*(L-1)^3
-        Assert.Equal([50L, 50L, 400L, 1350L, 3200L], Rules.ExperienceToNext.Take(5));
-        Assert.Equal(50L * 118 * 118 * 118, Rules.ToNext(119));
+        // round(L^3 x 389 / 13) from L to L+1 (docs/research/bbo-deep/land.md)
+        Assert.Equal([30L, 239L, 808L, 1915L, 3740L], Rules.ExperienceToNext.Take(5));
+        Assert.Equal((long)Math.Round(119.0 * 119 * 119 * 389 / 13), Rules.ToNext(119));
         Assert.Equal(0, Rules.ToNext(120));
+        // WorkExpMax the BBO server sent to the tester (research checkpoint 20261221T1420Z): exact, or 1 off at 15, 18 and 28
+        var live = new Dictionary<int, long> { [4] = 1915, [6] = 6463, [8] = 15321, [10] = 29923, [13] = 65741, [14] = 82109,
+            [15] = 100991, [17] = 147012, [18] = 174512, [19] = 205242, [20] = 239385, [21] = 277118, [22] = 318621,
+            [23] = 364074, [24] = 413657, [25] = 467548, [26] = 525928, [27] = 588976, [28] = 656872, [29] = 729794 };
+        foreach ((int level, long next) in live) Assert.InRange(Rules.ToNext(level), next - 1, next + 1);
+        Assert.Equal(17, live.Count(pair => Rules.ToNext(pair.Key) == pair.Value));
         // the IGG 2010 video: 1,500 vocation EXP from nothing lands in level 4
         Assert.Equal(4, Rules.LevelOf(1500));
-        Assert.Equal((1, 0L, 50L), Rules.Progress(0));
+        Assert.Equal((1, 0L, 30L), Rules.Progress(0));
         Assert.Equal(120, Rules.LevelOf(long.MaxValue / 2));
     }
 
@@ -100,8 +106,10 @@ public sealed class VocationTests
         Assert.Equal(8, Add(20_000));
         Assert.Equal(10, Add(40_000));
         Assert.Equal(11, Add(50_000));
-        Assert.Equal(13, Add(Rules.SkillShare("SKILL_SPEECHCRAFT", 5, 100_000)));
-        Assert.Equal(14, Add(50_000 + Rules.SkillShare("SKILL_SPEECHCRAFT", 5, 50_000)));
+        // the user's character is a Caribbean Pirate (WorkType 3, as in the kill test below): Eloquence is not one of its
+        // "good at" skills, so no FavouredSkillBonusPercent
+        Assert.Equal(13, Add(Rules.SkillShare("SKILL_SPEECHCRAFT", 3, 100_000)));
+        Assert.Equal(14, Add(50_000 + Rules.SkillShare("SKILL_SPEECHCRAFT", 3, 50_000)));
     }
 
     [Fact]
@@ -110,7 +118,11 @@ public sealed class VocationTests
         // BBO live 2026-12-13, a Caribbean Pirate with a gun (not a weapon the Pirate is good at): Pheasant +132, Hedgehog +77
         Assert.Equal(132, Rules.KillShare(330, "SKILL_SHOT", 3));
         Assert.Equal(78, Rules.KillShare(196, "SKILL_SHOT", 3)); // rounded down; the live 77 is one lower (unexplained)
-        // the "good at" weapons take FavouredSkillBonusPercent on top (not measured yet)
+        // the "good at" weapons take FavouredSkillBonusPercent (50) on top: the tester, an Armed Businessman (WorkType 5), with a gun
+        // drew 56-62 % of the 0.70 KillExp over a fight, 20-42 % with the other weapons (docs/research/bbo-deep/land.md)
+        Assert.Equal(50, Rules.FavouredSkillBonusPercent);
+        Assert.Equal(198, Rules.KillShare(330, "SKILL_SHOT", 5));
+        Assert.Equal(132, Rules.KillShare(330, "SKILL_SWORD", 5));
         var favoured = new VocationRules { KillPercent = 40, FavouredSkillBonusPercent = 50, FavouredSkills = new() { [3] = ["SKILL_FALCHION"] } };
         Assert.Equal(198, favoured.KillShare(330, "SKILL_FALCHION", 3));
         Assert.Equal(132, favoured.KillShare(330, "SKILL_SHOT", 3));
@@ -138,12 +150,12 @@ public sealed class VocationTests
         int hp = OnServer(client, s => s.MaxHp);
         lock (_notices[client]) _notices[client].Clear();
         lock (_raw[client]) _raw[client].Clear();
-        // a quest's "Profession Exp" (as quest 744 "Go Hunting" pays 6,250): level 4 -> 6 needs 1,350 + 3,200
+        // a quest's "Profession Exp" (as quest 744 "Go Hunting" pays 6,250): level 4 -> 6 needs 1,915 + 3,740
         OnServer(client, s => { s.GainVocationExperience(6250); return 0; });
         Assert.True(await HearAsync(client, "You have gained 6250 Vocation experience."), "no gain line");
         Assert.True(await HearAsync(client, "Your Vocation level has been improved to 6."), "no level line");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("WorkLevel") == 6, Wait), "WorkLevel not 6");
-        Assert.Equal(6250 - 1350 - 3200, client.World.Self.Int("WorkExp"));
+        Assert.Equal(6250 - 1915 - 3740, client.World.Self.Int("WorkExp"));
         Assert.Equal(Rules.ToNext(6), client.World.Self.Int("WorkExpMax"));
         List<string> lines = Heard(client);
         foreach (string line in lines) _output.WriteLine(line);

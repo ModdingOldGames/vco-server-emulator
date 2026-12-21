@@ -65,33 +65,33 @@ Once you have a profession, every profession level counts (also the ones you rea
 | Quest rewards | as listed in the quest (the Mentor chain pays a lot) |
 
 Fighting skills (Sword, Falchion, Axe, Shooting, Bare-handed) are not counted twice: the kill itself pays the profession
-share. The profession EXP curve is a rule of this server *(est.)*: 50 to reach level 2, then
-**EXP to the next level = 50 x (level - 1)^3**.
+share. The profession EXP curve is the one the BBO server sends: **EXP to the next level = level^3 x 389 / 13**
+(about 29.9 x level^3, rounded).
 
 <!-- gen:professions-levels 10 -->
 | Profession level | EXP to the next level | Total EXP to reach it |
 |---|---|---|
-| 1 | 50 | 0 |
-| 2 | 50 | 50 |
-| 3 | 400 | 100 |
-| 4 | 1,350 | 500 |
-| 5 | 3,200 | 1,850 |
-| 6 | 6,250 | 5,050 |
-| 7 | 10,800 | 11,300 |
-| 8 | 17,150 | 22,100 |
-| 9 | 25,600 | 39,250 |
-| 10 | 36,450 | 64,850 |
-| 20 | 342,950 | 1,462,100 |
-| 30 | 1,219,450 | 8,241,850 |
-| 40 | 2,965,950 | 27,454,100 |
-| 50 | 5,882,450 | 69,148,850 |
-| 60 | 10,268,950 | 146,376,100 |
-| 70 | 16,425,450 | 275,185,850 |
-| 80 | 24,651,950 | 474,628,100 |
-| 90 | 35,248,450 | 766,752,850 |
-| 100 | 48,514,950 | 1,176,610,100 |
-| 110 | 64,751,450 | 1,732,249,850 |
-| 120 | top level | 2,464,722,100 |
+| 1 | 30 | 0 |
+| 2 | 239 | 30 |
+| 3 | 808 | 269 |
+| 4 | 1,915 | 1,077 |
+| 5 | 3,740 | 2,992 |
+| 6 | 6,463 | 6,732 |
+| 7 | 10,264 | 13,195 |
+| 8 | 15,321 | 23,459 |
+| 9 | 21,814 | 38,780 |
+| 10 | 29,923 | 60,594 |
+| 20 | 239,385 | 1,080,222 |
+| 30 | 807,923 | 5,662,194 |
+| 40 | 1,915,077 | 18,205,200 |
+| 50 | 3,740,385 | 44,903,317 |
+| 60 | 6,463,385 | 93,746,007 |
+| 70 | 10,263,615 | 174,518,117 |
+| 80 | 15,320,615 | 298,799,877 |
+| 90 | 21,813,923 | 479,966,902 |
+| 100 | 29,923,077 | 733,190,192 |
+| 110 | 39,827,615 | 1,075,436,132 |
+| 120 | top level | 1,525,466,492 |
 <!-- /gen -->
 
 ## Land, sea and production points

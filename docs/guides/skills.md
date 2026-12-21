@@ -95,7 +95,7 @@ Where skill EXP comes from:
 | Skill | You earn EXP by |
 |---|---|
 | Fighting skills | every blow: (damage dealt / the monster's max HP) x its kill EXP, plus its full kill EXP for the killing blow - a solo kill pays about twice its kill EXP |
-| Bare-handed Fighting | fighting bare-handed, and 160 % of the EXP your weapon skill earns while you fight armed |
+| Bare-handed Fighting | fighting bare-handed, and 80 % of the EXP your weapon skill earns while you fight armed |
 | Voyage | every 10 s at sea while you move (or are on the open ocean) with provisions aboard; discoveries and surveys |
 | Sea Battle | 5 EXP per point of damage your ship deals, plus a reward for each ship you defeat |
 | Eloquence | 10 EXP per silver of profit when you sell trade goods |

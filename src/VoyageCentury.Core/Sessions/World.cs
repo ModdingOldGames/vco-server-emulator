@@ -643,7 +643,7 @@ public sealed partial class World
                 // it keeps facing the one it fights (a stunned monster does not turn)
                 if (now >= state.StunnedUntil) FaceTarget(definition, state, copy);
                 if (now < state.NextAttackAt) continue;
-                state.NextAttackAt = now + Math.Max(500, rules.MonsterAttackMilliseconds);
+                state.NextAttackAt = now + CombatRules.MonsterAttackMilliseconds(rules, definition);
                 try
                 {
                     state.Target.TakeMonsterHit(definition, state);

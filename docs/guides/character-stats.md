@@ -27,12 +27,12 @@ Open the character window with **Ctrl+C**. Every number on it comes from three t
 | Max HP / SP per profession level (once you have a profession) | +10 / +5 |
 | Base attack | 1 |
 | Base hit rating | 80 |
-| Lowest hit chance | 33 % |
+| Lowest hit chance | 5 % |
 | Base load | 100 |
 | Load per level of a Practice special skill | +5 |
 | You can only walk above | 90 % of your load |
-| HP and SP recovery | 5 % of max HP and 5 % of max SP every 6 s |
-| Recovery while resting (sitting) | x 3 |
+| HP and SP recovery | 1 HP every 1.5 s and 1 SP every 2.5 s, whatever the maximum |
+| Recovery while resting (sitting) | 150 % of the standing speed |
 | Lasting potions restore | 5 HP or SP a second, +1 per Healing level |
 | Reputation lost when you fall | 3 % |
 <!-- /gen -->
@@ -50,7 +50,7 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 
 ## Recovery
 
-- Every 6 seconds you recover **5 % of your max HP** (at least 1) and **5 % of your max SP**.
+- You recover **1 HP every 1.5 s** and **1 SP every 2.5 s**, whatever your maximum (twice the BBO rate); sitting makes it 150 %.
 - The Bare-handed special skill **Restore concentration** adds 25 % per level to HP recovery.
 - **Resting** (sitting down) triples both. You cannot rest at sea.
 - **Lasting potions** pour their healing in over time: 5 points a second, +1 a second per level of the Medicine special
@@ -94,10 +94,10 @@ per level of the Bare-handed special skill Defence Promotion)**.
 | Fighting with | Hit rating bonus | Armour defence that counts |
 |---|---|---|
 | [[skill:SKILL_HAND\|Bare-handed Fighting]] | 0 | 100 % |
-| [[skill:SKILL_SWORD\|Sword-playing]] | +10 | 100 % |
+| [[skill:SKILL_SWORD\|Sword-playing]] | +16 | 100 % |
 | [[skill:SKILL_FALCHION\|Falchion-playing]] | 0 | 120 % |
 | [[skill:SKILL_AXE\|Axe-playing]] | 0 | 80 % |
-| [[skill:SKILL_SHOT\|Shooting]] | -10 | 30 % |
+| [[skill:SKILL_SHOT\|Shooting]] | -17 | 30 % |
 <!-- /gen -->
 
 - The axe special skill Defensive Stance cancels the axe's defence penalty while it lasts and adds 2 defence per level

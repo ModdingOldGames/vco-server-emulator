@@ -270,7 +270,8 @@ public sealed class OriginalClientAudit3Tests
             ClientSession session = Session(client);
             Assert.True(session.Resting);
             session.Regenerate();
-            Assert.Equal(1 + normal * ClientSession.RestRegenerationFactor, session.Hp);
+            // seated recovery runs at RestRegenerationPercent of the standing speed (BBO live: 150 %)
+            Assert.Equal(1 + normal * Data.Rules.Character.RestRegenerationPercent / 100, session.Hp);
         }
         client.MoveTo(client.World.Self.X + 3f, client.World.Self.Z);
         await Pump(client, 500);

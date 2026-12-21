@@ -301,10 +301,12 @@ public sealed class Gaps3Tests
             try
             {
                 Assert.False(World.ClaimedByOther(state, sb));
-                // The kill of a teammate: the killer gets the kill EXP, each teammate in the scene 30 % of it.
+                // The kill of a teammate: the killer gets the kill EXP, each teammate in the scene 30 % of it. The killing blow
+                // pays no share of the 19 HP it took on top (BBO live: the lethal hit pays the kill value only,
+                // docs/research/bbo-deep/land.md).
                 long xpA2 = Cumulative(sa, "SKILL_HAND"), xpB2 = Cumulative(sb, "SKILL_HAND");
                 Wound(sb, crab, state, 100);
-                Assert.Equal(xpB2 + 19 * 196 / 20 + 196, Cumulative(sb, "SKILL_HAND"));
+                Assert.Equal(xpB2 + 196, Cumulative(sb, "SKILL_HAND"));
                 Assert.Equal(xpA2 + 196 * Context.Data.Rules.Skills.PartyExperiencePercent / 100, Cumulative(sa, "SKILL_HAND"));
             }
             finally

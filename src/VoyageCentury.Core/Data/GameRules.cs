@@ -35,8 +35,9 @@ public sealed class SkillRules
     /// <summary>Effacing a stunt (its points become free again): 0.70 formatstring.ini [LetheUSkill] "To efface [X] stunt costs
     /// 90 item mall points" [client].</summary>
     public int ForgetStuntPoints { get; set; } = 90;
-    /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience (tristansguide: ~1.6x [high]).</summary>
-    public int BareHandedSharePercent { get; set; } = 160;
+    /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience: 80 % in BBO live (the tester, 98 fights, every
+    /// hit and kill 0.78-0.80 of the weapon's amount, docs/research/bbo-deep/land.md); was 160 (tristansguide ~1.6x).</summary>
+    public int BareHandedSharePercent { get; set; } = 80;
     public int CombatExperiencePerDamage { get; set; } = 10;
     public int VoyageExperience { get; set; } = 50;
     public int VoyageExperienceSeconds { get; set; } = 10;
@@ -111,8 +112,30 @@ public sealed class CharacterRules
     public int LoadPerPracticeStuntLevel { get; set; } = 5;
     public int RunLoadPercent { get; set; } = 90;
     public int RegenerationSeconds { get; set; } = 6;
+    /// <summary>Share of max HP / SP a body recovers each RegenerationSeconds where no flat rate applies (monsters, the
+    /// population and boss simulations' fallback); players use the flat rates below.</summary>
     public int HpRegenerationPermille { get; set; } = 50;
     public int SpRegenerationPermille { get; set; } = 50;
+    /// <summary>A player recovers 1 HP every this many milliseconds, whatever his max HP: twice BBO's rate (owner decision
+    /// 2026-12-21; BBO live, the tester: 407 ticks of +1 every 3.0 s standing, max HP 130-5,772; docs/research/bbo-deep/land.md);
+    /// 0 = the permille rule.</summary>
+    public int HpRegenerationMilliseconds { get; set; } = 1500;
+    /// <summary>A player recovers 1 SP every this many milliseconds: twice BBO's rate (owner decision; BBO live: 928 ticks
+    /// every 5.0 s standing); 0 = permille.</summary>
+    public int SpRegenerationMilliseconds { get; set; } = 2500;
+    /// <summary>Recovery speed while sitting, percent of the standing speed (BBO live: HP every 2.0 s, SP every 3.32 s
+    /// seated, 188 + 1,007 ticks: 150 %; so sitting is twice BBO's seated rate too).</summary>
+    public int RestRegenerationPercent { get; set; } = 150;
+
+    /// <summary>HP a standing player recovers per RegenerationSeconds tick (may be a fraction: carry it over).</summary>
+    public double HpPerTick(int maxHp) => HpRegenerationMilliseconds > 0
+        ? Math.Max(1, RegenerationSeconds) * 1000.0 / HpRegenerationMilliseconds
+        : Math.Max(1, (long)maxHp * HpRegenerationPermille / 1000);
+
+    /// <summary>SP a standing player recovers per RegenerationSeconds tick (may be a fraction: carry it over).</summary>
+    public double SpPerTick(int maxSp) => SpRegenerationMilliseconds > 0
+        ? Math.Max(1, RegenerationSeconds) * 1000.0 / SpRegenerationMilliseconds
+        : Math.Max(1, (long)maxSp * SpRegenerationPermille / 1000);
     public int PotionPerSecond { get; set; } = 5;
     public int PotionPerHealingLevel { get; set; } = 1;
     /// <summary>A death destroys this share of the reputation (17173 zt2-1, 2005-2007: 3% [high]).</summary>
@@ -123,7 +146,9 @@ public sealed class CombatRuleSet
 {
     public int BaseAttack { get; set; } = 1;
     public int BaseHitRatio { get; set; } = 80;
-    public int HitFloorPercent { get; set; } = 33;
+    /// <summary>Lowest hit chance, whatever the dodge (BBO live, the tester in a dodge-240 robe: 36 of 721 swings of level 20-25
+    /// monsters landed, 5 %; was 33).</summary>
+    public int HitFloorPercent { get; set; } = 5;
     public int DamageSpreadPercent { get; set; } = 10;
     /// <summary>
     /// Land damage formula: "Classic" = A^2 / (A + D + <see cref="DefenceOffset"/>), "Woniu2012" = 0.9 A^2 /
@@ -154,8 +179,8 @@ public sealed class CombatRuleSet
     };
     public Dictionary<string, int> HitBonus { get; set; } = new()
     {
-        ["SKILL_SWORD"] = 10,
-        ["SKILL_SHOT"] = -10,
+        ["SKILL_SWORD"] = 16,
+        ["SKILL_SHOT"] = -17,
     };
     public Dictionary<string, int> AttackMilliseconds { get; set; } = new()
     {
@@ -185,6 +210,9 @@ public sealed class CombatRuleSet
     public int HolyGunSeconds { get; set; } = 30;
     public int DefensiveStanceDefencePerLevel { get; set; } = 2;
     public int MonsterAttackMilliseconds { get; set; } = 2000;
+    /// <summary>Monsters that strike faster than MonsterAttackMilliseconds, by name (BBO live, the tester: Red Fox, Bellwether and
+    /// Coyote every 1.03 s, every other land monster every 2.06 s; docs/research/bbo-deep/land.md).</summary>
+    public Dictionary<string, int> MonsterAttackMillisecondsByName { get; set; } = [];
     /// <summary>How close the player must be to swing a melee weapon (units, centre to centre).</summary>
     public float MeleeReach { get; set; } = 2.5f;
     /// <summary>Reach per fighting skill when it differs from <see cref="MeleeReach"/> (guns).</summary>

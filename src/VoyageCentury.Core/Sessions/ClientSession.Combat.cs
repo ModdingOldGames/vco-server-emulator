@@ -42,20 +42,46 @@ public sealed partial class ClientSession
         SetProperty("RatioHP", 100 * Hp / Math.Max(1, MaxHp), visibleToOthers: true);
     }
 
+    /// <summary>
+    /// Natural recovery, run every RegenerationSeconds: a flat 1 HP every HpRegenerationMilliseconds and 1 SP every
+    /// SpRegenerationMilliseconds whatever the maximum (BBO live, docs/research/bbo-deep/land.md), RestRegenerationPercent of
+    /// that while sitting; Restore (US_HAND3, +25 % a level) and recovery buffs speed it up. Fractions carry over to the next
+    /// tick. A rule of 0 ms falls back to the old share of the maximum (HpRegenerationPermille).
+    /// </summary>
     public void Regenerate()
     {
         if (!InWorld || Hp <= 0) return;
         CharacterRules rules = Rule.Character;
-        int resting = Resting ? RestRegenerationFactor : 1;
+        int restPercent = Resting ? Math.Max(100, rules.RestRegenerationPercent) : 100;
         if (Hp < MaxHp)
-            SetHp(Hp + resting * Math.Max(1, (int)((long)MaxHp * rules.HpRegenerationPermille * (100 + 25 * UniqueSkillLevel("US_HAND3")) / 100000)) * (100 + BuffEffect("HpRegenPercent")) / 100);
-        if (Sp < MaxSp) SetSp(Sp + resting * Math.Max(1, MaxSp * rules.SpRegenerationPermille / 1000) * (100 + BuffEffect("SpRegenPercent")) / 100);
+        {
+            double speed = (100 + 25 * UniqueSkillLevel("US_HAND3")) / 100.0 * (100 + BuffEffect("HpRegenPercent")) / 100.0;
+            int gain = Carry(ref _hpRegenCarry, rules.HpPerTick(MaxHp) * restPercent / 100.0 * speed);
+            if (gain > 0) SetHp(Hp + gain);
+        }
+        else _hpRegenCarry = 0;
+        if (Sp < MaxSp)
+        {
+            double speed = (100 + BuffEffect("SpRegenPercent")) / 100.0;
+            int gain = Carry(ref _spRegenCarry, rules.SpPerTick(MaxSp) * restPercent / 100.0 * speed);
+            if (gain > 0) SetSp(Sp + gain);
+        }
+        else _spRegenCarry = 0;
+    }
+
+    private double _hpRegenCarry, _spRegenCarry;
+
+    /// <summary>Adds a fractional amount to a carry and takes out the whole points.</summary>
+    private static int Carry(ref double carry, double amount)
+    {
+        carry += Math.Max(0, amount);
+        int whole = (int)Math.Floor(carry + 1e-9);
+        carry -= whole;
+        return whole;
     }
 
     // ------------------------------------------------------------------ rest (On Land "Rest" icon)
 
-    /// <summary>Regeneration multiplier while sitting (server rule; the beta tooltip only says "accelerated").</summary>
-    public const int RestRegenerationFactor = 3;
 
     /// <summary>The player sits (window/fun.ini fun12, command AskSit): HP and SP recover faster until he moves.</summary>
     public bool Resting { get; private set; }
@@ -195,7 +221,9 @@ public sealed partial class ClientSession
         MaxSp = Math.Max(1, (MaxSp + BuffEffect("MaxSP")) * (100 + BuffEffect("MaxSPPercent")) / 100);
         attack = (attack + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100;
         hit = (hit + BuffEffect("Hit")) * (100 + BuffEffect("HitPercent")) / 100;
-        int dodge = (bare + WornSum("AddDodgeRatio") + BuffEffect("Dodge")) * (100 + BuffEffect("DodgePercent")) / 100;
+        // Dodge grows with the fighting skill in hand, not with Bare-handed Fighting (BBO live, the tester: 5 from the dress + the
+        // sword / axe / falchion / gun level at every level change, whatever her Bare-handed level; docs/research/bbo-deep/land.md)
+        int dodge = (skill + WornSum("AddDodgeRatio") + BuffEffect("Dodge")) * (100 + BuffEffect("DodgePercent")) / 100;
         int defended = (defence * Math.Max(0, percent) / 100 + flat + BuffEffect("DF")) * (100 + BuffEffect("DFPercent")) / 100;
 
         Properties["MaxHP"] = MaxHp;
@@ -378,6 +406,11 @@ public sealed partial class ClientSession
     /// goat 22 -> 264). A full solo kill so pays about twice the kill EXP. Monsters without a KillExp keep the old rule
     /// damage x (level + 1) x CombatExperiencePerDamage.
     /// </summary>
+    /// <summary>The experience a blow pays at once: its HitExperience, or nothing for the killing blow, whose experience is the
+    /// kill's (CreditKill) [BBO live, docs/research/bbo-deep/land.md].</summary>
+    public static long BlowExperience(MonsterDefinition monster, int damage, int hpLeft, int perDamage)
+        => damage >= hpLeft ? 0 : HitExperience(monster, damage, hpLeft, perDamage);
+
     public static long HitExperience(MonsterDefinition monster, int damage, int hpLeft, int perDamage)
     {
         long dealt = Math.Min(Math.Max(0, damage), Math.Max(0, hpLeft));
@@ -468,7 +501,9 @@ public sealed partial class ClientSession
             experience = false;
             OffendGuards(monster);
         }
-        if (experience && !claimed) GainFightExperience(HitExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
+        // The killing blow pays the kill's EXP only (CreditKill), not a share of the HP it took as well (BBO live, the tester: the
+        // lethal hit's counter rose by exactly 2 x the 0.70 KillExp, the BBO kill value; docs/research/bbo-deep/land.md).
+        if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
         state.Hp -= dealt;
         List<ClientSession> everyone = [this, .. Others()];
         (float x, float z) = Mover!.Now();

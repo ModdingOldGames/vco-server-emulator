@@ -541,7 +541,7 @@ calibrated separately.
 * Kill EXP of the spawns the table does not list: the table's normal kill EXP of the level (linear between its levels, the last
   slope past 98), bosses x5 (the table's mini-boss rule, median exactly x5.00), elites x sqrt 5, 0.70 floor bosses x7.5 (area-boss
   rule) [estimate]; 0.70: 332 spawns, 1.21: 17. Old vs new XP a kill: Goat 11,000 -> 1,008; Wild Wolf 23,040 -> 2,212.
-* **Bare-handed Fighting** gains 160 % of the weapon's combat XP (tristansguide ~1.6x; was 80 %). **Party**: each teammate in the
+* **Bare-handed Fighting** gains 80 % of the weapon's combat XP (BBO live 2026-12-21, 98 fights, docs/research/bbo-deep/land.md; the earlier 160 % came from tristansguide ~1.6x). **Party**: each teammate in the
   scene gets 30 % of the kill EXP (17173 2005-07-23 "+30 %"; was +10 % on every hit of the killer). **Soul of Sabre** counter
   blows and kills give no XP (17173 2007-03-31).
 * The combat instructors' repeatable kill loops (0.70 Tasks.ini "1.15 Quests", ebook EB030403-05): Seville wolves 5+5+5 ->

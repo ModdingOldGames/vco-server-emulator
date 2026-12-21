@@ -4,9 +4,9 @@ namespace VoyageCentury.Core.Data;
 /// The vocation (0.70 "profession", BBO "Vocation", client WorkLevel / WorkExp / WorkExpMax) level and its experience,
 /// separate from the 17 skills (docs/research-vocation-070.md, docs/systems-070.md "Vocation level").
 /// <list type="bullet">
-/// <item>Curve: <see cref="ExperienceToNext"/> in rules.json [estimate]: 50 at level 1, then 50·(L-1)³ to go from L to L+1,
-/// fitted to the user's BBO chat log (levels 4 -> 14) and the IGG 2010 video (1,500 EXP -> level 4); no source gives the
-/// table (research-070 vocation_exp_table.csv is empty).</item>
+/// <item>Curve: <see cref="ExperienceToNext"/> in rules.json [BBO live]: round(L³ · 389 / 13) (29.923 L³) to go from L to
+/// L+1, the WorkExpMax the BBO server sent at 20 levels from 4 to 29 (docs/research/bbo-deep/land.md); it also reproduces the
+/// user's BBO chat log (levels 4 -> 14) and the IGG 2010 video (1,500 EXP -> level 4). Was 50·(L-1)³ [estimate].</item>
 /// <item>Skill experience a skill takes also counts as vocation experience at <see cref="SkillSharePercent"/> [estimate, BBO
 /// log fit 100-150 %].</item>
 /// <item>Cap <see cref="MaxLevel"/> 120 (0.70; the Chinese Atlantis 2009-05 raised it to 150 later) [research].</item>
@@ -24,7 +24,7 @@ public sealed class VocationRules
 
     /// <summary>
     /// Extra share for the skills a profession "is good at" (ebooktask EB040901-905: "... which will grant higher leveling
-    /// speed"); the size is unknown, so 0 [open question].
+    /// speed"): 50 [BBO live, the tester: Armed Businessman with a gun 56-62 % of KillExp a fight, other weapons 20-42 %].
     /// </summary>
     public int FavouredSkillBonusPercent { get; set; }
 

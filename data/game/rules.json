@@ -21,7 +21,7 @@
     "TitlePrice": 3500,
     "DemotePoints": 90,
     "ForgetStuntPoints": 90,
-    "BareHandedSharePercent": 160,
+    "BareHandedSharePercent": 80,
     "CombatExperiencePerDamage": 10,
     "VoyageExperience": 50,
     "VoyageExperienceSeconds": 10,
@@ -92,6 +92,9 @@
     "RegenerationSeconds": 6,
     "HpRegenerationPermille": 50,
     "SpRegenerationPermille": 50,
+    "HpRegenerationMilliseconds": 1500,
+    "SpRegenerationMilliseconds": 2500,
+    "RestRegenerationPercent": 150,
     "PotionPerSecond": 5,
     "PotionPerHealingLevel": 1,
     "DeathReputationLossPercent": 3
@@ -99,7 +102,7 @@
   "Combat": {
     "BaseAttack": 1,
     "BaseHitRatio": 80,
-    "HitFloorPercent": 33,
+    "HitFloorPercent": 5,
     "DamageSpreadPercent": 10,
     "DamageFormula": "Classic",
     "DamageFloorPercent": 30,
@@ -111,8 +114,8 @@
       "SKILL_SHOT": -70
     },
     "HitBonus": {
-      "SKILL_SWORD": 10,
-      "SKILL_SHOT": -10
+      "SKILL_SWORD": 16,
+      "SKILL_SHOT": -17
     },
     "AttackMilliseconds": {
       "SKILL_HAND": 700,
@@ -136,6 +139,11 @@
     "HolyGunSeconds": 30,
     "DefensiveStanceDefencePerLevel": 2,
     "MonsterAttackMilliseconds": 2000,
+    "MonsterAttackMillisecondsByName": {
+      "Red Fox": 1000,
+      "Bellwether": 1000,
+      "Coyote": 1000
+    },
     "MonsterReach": 14,
     "AggroRadius": 10,
     "FleeHpPercent": 25,
@@ -551,22 +559,22 @@
   "Vocation": {
     "MaxLevel": 120,
     "ExperienceToNext": [
-      50, 50, 400, 1350, 3200, 6250, 10800, 17150, 25600, 36450,
-      50000, 66550, 86400, 109850, 137200, 168750, 204800, 245650, 291600, 342950,
-      400000, 463050, 532400, 608350, 691200, 781250, 878800, 984150, 1097600, 1219450,
-      1350000, 1489550, 1638400, 1796850, 1965200, 2143750, 2332800, 2532650, 2743600, 2965950,
-      3200000, 3446050, 3704400, 3975350, 4259200, 4556250, 4866800, 5191150, 5529600, 5882450,
-      6250000, 6632550, 7030400, 7443850, 7873200, 8318750, 8780800, 9259650, 9755600, 10268950,
-      10800000, 11349050, 11916400, 12502350, 13107200, 13731250, 14374800, 15038150, 15721600, 16425450,
-      17150000, 17895550, 18662400, 19450850, 20261200, 21093750, 21948800, 22826650, 23727600, 24651950,
-      25600000, 26572050, 27568400, 28589350, 29635200, 30706250, 31802800, 32925150, 34073600, 35248450,
-      36450000, 37678550, 38934400, 40217850, 41529200, 42868750, 44236800, 45633650, 47059600, 48514950,
-      50000000, 51515050, 53060400, 54636350, 56243200, 57881250, 59550800, 61252150, 62985600, 64751450,
-      66550000, 68381550, 70246400, 72144850, 74077200, 76043750, 78044800, 80080650, 82151600
+      30, 239, 808, 1915, 3740, 6463, 10264, 15321, 21814, 29923,
+      39828, 51707, 65741, 82109, 100990, 122565, 147012, 174511, 205242, 239385,
+      277118, 318621, 364074, 413657, 467548, 525928, 588976, 656871, 729794, 807923,
+      891438, 980519, 1075346, 1176097, 1282952, 1396091, 1515694, 1641939, 1775007, 1915077,
+      2062328, 2216941, 2379094, 2548967, 2726740, 2912593, 3106704, 3309253, 3520420, 3740385,
+      3969326, 4207424, 4454858, 4711807, 4978452, 5254971, 5541544, 5838351, 6145572, 6463385,
+      6791970, 7131507, 7482176, 7844155, 8217625, 8602765, 8999754, 9408773, 9830000, 10263615,
+      10709798, 11168729, 11640586, 12125549, 12623798, 13135513, 13660872, 14200056, 14753244, 15320615,
+      15902350, 16498627, 17109626, 17735527, 18376510, 19032753, 19704436, 20391739, 21094842, 21813923,
+      22549163, 23300741, 24068836, 24853629, 25655298, 26474023, 27309984, 28163361, 29034332, 29923077,
+      30829776, 31754609, 32697754, 33659392, 34639702, 35638863, 36657056, 37694459, 38751252, 39827615,
+      40923728, 42039769, 43175918, 44332355, 45509260, 46706811, 47925189, 49164573, 50425142
     ],
     "SkillSharePercent": 100,
     "KillPercent": 40,
-    "FavouredSkillBonusPercent": 0,
+    "FavouredSkillBonusPercent": 50,
     "FavouredSkills": {
       "1": ["SKILL_SEABATTLE", "SKILL_SWORD"],
       "2": ["SKILL_FALCHION", "SKILL_AXE", "SKILL_SWORD"],
@@ -577,9 +585,10 @@
     "QuizExperience": 200
   },
   "Sources": {
-    "Vocation.ExperienceToNext": "[estimate] 50 at level 1, then 50*(L-1)^3 from L to L+1: the only 50*(L+k)^3 shape that fits the user's BBO chat log (ChatInfo1.txt, levels 4 -> 14) with skill EXP counted; level 1 -> 2 = 50 (the formula's 0 replaced by the first profession quest's reward, NewTask-1-740-B); the IGG 2010 video's 1,500 EXP lands in level 4. No source gives the table (research-070 vocation_exp_table.csv empty). docs/research-vocation-070.md",
+    "Vocation.ExperienceToNext": "[BBO live, the tester 2026-12-21] round(L^3 x 389/13) (29.923 L^3) from L to L+1: the WorkExpMax the BBO server sent at 20 levels (4-29, research checkpoint 20261221T1420Z), exact at 17 and 1 off at 3; levels 1-3 and 30+ by the same formula. Was 50*(L-1)^3 [estimate] fitted to the user's chat log. docs/research/bbo-deep/land.md",
+    "Vocation.FavouredSkillBonusPercent": "[BBO live, the tester] a kill with a weapon the profession is good at (Armed Businessman, gun) paid 56-62 % of the 0.70 KillExp in vocation EXP over the fight, the other weapons 20-42 % (the user's own non-favoured gun: 40 %): +50 % on KillPercent 40. docs/research/bbo-deep/land.md",
     "Vocation.SkillSharePercent": "[estimate] skill EXP (not from kills) also counts as vocation EXP: BBO chat ChatInfo1.txt lines 58-72 (a 100,000 Eloquence quest reward alone raised Vocation 11 -> 13, no Vocation line); the fit needs 100-150 % (40-80 % gives 11 -> 12 only), 100 taken. Kill skill EXP is excluded (kills pay KillPercent directly)",
-    "Vocation.FavouredSkills": "FavouredSkillBonusPercent applies to the skill share and to kills with a favoured weapon; the BBO Pirate gun kills (Pirate is good at Falchion / Axe) were the base rate, the favoured rate is to be measured. 0.70 ebooktask.ini EB040901-905 'is good at ... which will grant higher leveling speed' [client]; the bonus size is unknown, so FavouredSkillBonusPercent 0 [open]",
+    "Vocation.FavouredSkills": "FavouredSkillBonusPercent applies to the skill share and to kills with a favoured weapon; the BBO Pirate gun kills (Pirate is good at Falchion / Axe) were the base rate, the favoured rate is +50 % (BBO live, the tester, see Vocation.FavouredSkillBonusPercent). 0.70 ebooktask.ini EB040901-905 'is good at ... which will grant higher leveling speed' [client]",
     "Vocation.MaxLevel": "120 in 0.70 (instance and quest gates up to 120, ebooktask EB0407xx [client]); 150 only from the Chinese Atlantis update 2009-05-27 [research]",
     "Vocation.KillPercent": "[BBO live 2026-12-13: Pheasant 132/330, Hedgehog 77/196] a monster kill pays 40 % of its KillExp as vocation EXP (rounded down: 132 and 78; the Hedgehog's 77 is 1 lower, not explained); measured with a gun on a Caribbean Pirate (not a 'good at' skill: the base rate); kill-derived skill EXP no longer counts again",
     "Vocation.QuizExperience": "sailor bar quiz pays 'a certain Profession Exps' (numtostring.ini RiddleQuizHelp [client]); amount unknown, 200 [server estimate]",

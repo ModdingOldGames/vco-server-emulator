@@ -25,6 +25,7 @@ public sealed class SimFighter
     public bool Immune { get; init; }
 
     internal int Hp, Sp;
+    internal double HpCarry, SpCarry;
     internal float X, Z;
     internal long NextAttack, NextStun, SleepUntil, SilenceUntil, NextHeal, NextGroupHeal;
     internal float TargetX, TargetZ;
@@ -272,14 +273,19 @@ public sealed class BossFightSim
                     log.AppendLine($"{now / 1000}s: second phase {phaseTwo.Name} {phaseTwo.Hp} HP");
                 }
             }
-            // ---- regeneration (CharacterRules: a share of Max HP / SP every RegenerationSeconds)
+            // ---- regeneration (CharacterRules.HpPerTick / SpPerTick, as ClientSession.Regenerate: flat points every RegenerationSeconds)
             if (now >= nextRegen)
             {
                 nextRegen = now + _body.RegenerationSeconds * 1000L;
                 foreach (SimFighter f in party.Where(f => f.Alive))
                 {
-                    f.Hp = Math.Min(f.MaxHp, f.Hp + Math.Max(1, (int)((long)f.MaxHp * _body.HpRegenerationPermille / 1000)));
-                    f.Sp = Math.Min(f.MaxSp, f.Sp + Math.Max(1, f.MaxSp * _body.SpRegenerationPermille / 1000));
+                    f.HpCarry += _body.HpPerTick(f.MaxHp);
+                    f.SpCarry += _body.SpPerTick(f.MaxSp);
+                    int hp = (int)f.HpCarry, sp = (int)f.SpCarry;
+                    f.HpCarry -= hp;
+                    f.SpCarry -= sp;
+                    f.Hp = Math.Min(f.MaxHp, f.Hp + hp);
+                    f.Sp = Math.Min(f.MaxSp, f.Sp + sp);
                 }
             }
             if (!main.Alive && (phaseTwo == null || secondPhase))

@@ -31,10 +31,10 @@ leave you thinly protected; axes are slow but hit hard enough to make up for it.
 | Fighting skill | Swing every | Reach (monsters) | Reach (players) | Hit rating bonus | Armour defence counted |
 |---|---|---|---|---|---|
 | [[skill:SKILL_HAND\|Bare-handed Fighting]] | 0.7 s | 2.5 m | 3.5 m | 0 | 100% |
-| [[skill:SKILL_SWORD\|Sword-playing]] | 0.7 s | 2.5 m | 3.5 m | +10 | 100% |
+| [[skill:SKILL_SWORD\|Sword-playing]] | 0.7 s | 2.5 m | 3.5 m | +16 | 100% |
 | [[skill:SKILL_FALCHION\|Falchion-playing]] | 0.7 s | 2.5 m | 3.5 m | 0 | 120% |
 | [[skill:SKILL_AXE\|Axe-playing]] | 1.0 s | 2.5 m | 3.5 m | 0 | 80% |
-| [[skill:SKILL_SHOT\|Shooting]] | 1.5 s | 12 m | 14 m | -10 | 30% |
+| [[skill:SKILL_SHOT\|Shooting]] | 1.5 s | 12 m | 14 m | -17 | 30% |
 <!-- /gen -->
 
 Reach against players is a little longer than the reach against monsters, to make up for players moving. Swing times
@@ -214,9 +214,9 @@ corpse or when you leave the area.
 
 ## Resting and recovery
 
-- HP and SP recover by 5 % of their maximum every 6 seconds. The Restore concentration special skill raises HP recovery
+- You recover 1 HP every 1.5 seconds and 1 SP every 2.5 seconds, whatever your maximum. The Restore concentration special skill raises HP recovery
   by a quarter per level.
-- Click the **Rest** icon in the Command window to sit down: you recover three times as fast. Rest only works on land.
+- Click the **Rest** icon in the Command window to sit down: you recover one and a half times as fast. Rest only works on land.
 - Potions and food heal at once or over time (see [[guide:crafting|Crafting]] for cooking and medicine).
 
 ## Falling in battle
