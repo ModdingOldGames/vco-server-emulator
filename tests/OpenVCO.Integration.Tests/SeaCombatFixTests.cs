@@ -146,7 +146,7 @@ public sealed class SeaCombatFixTests
     }
 
     [ClientInstallFact]
-    public async Task An_empty_deck_is_not_a_sinking_but_boarders_take_the_ship()
+    public async Task An_empty_deck_is_not_a_sinking_but_boarders_who_beat_the_crew_sink_the_ship()
     {
         using GameClient client = await JoinAsync("crewzero");
         await ShipAsync(client, 1024003);
@@ -169,10 +169,12 @@ public sealed class SeaCombatFixTests
                 session.TakeSeaNpcBlow(pirate, 0, 0, 2, "test boarding", boarding: true);
                 return session.SeaSunk;
             });
-            Assert.True(taken, "boarders who beat the last sailor did not take the ship");
-            Assert.True(await client.PumpUntilAsync(() => Heard(client, "takes your ship"), Wait), "no capture message");
+            Assert.True(taken, "boarders who beat the last sailor did not sink the ship");
+            // a lost boarding counts as a sinking (owner decision 2026-12-21), no longer a capture
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "your ship goes down"), Wait), "no sinking message");
+            Assert.False(Heard(client, "takes your ship"), "the old capture is still told");
             // LoseShip sends the notice, then the SeaEvent script: the second packet may be read in a later pump.
-            Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Lost 1"), Wait), "no SeaEvent Lost (captured)");
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Lost 1"), Wait), "no SeaEvent Lost (boarded)");
             client.Command("GoHome Dead");
             // Back in port with a working crew.
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), TimeSpan.FromSeconds(12)), "no respawn");
@@ -185,9 +187,9 @@ public sealed class SeaCombatFixTests
     }
 
     // Live 0.70 audit: a raider alongside a ship whose sailors were all wounded never boarded (Board needed a defender) and
-    // shelled it for minutes; with nobody to fight them off the boarders take the ship.
+    // shelled it for minutes; with nobody to fight them off the boarding is lost: the ship sinks and the captain goes to port.
     [ClientInstallFact]
-    public async Task Raiders_take_a_ship_whose_whole_crew_is_wounded()
+    public async Task Raiders_sink_a_ship_whose_whole_crew_is_wounded_and_her_captain_goes_to_port()
     {
         using GameClient client = await JoinAsync("crewgone");
         await ShipAsync(client, 1024003);
@@ -210,8 +212,11 @@ public sealed class SeaCombatFixTests
             bool boarded = await client.PumpUntilAsync(() => Heard(client, "None of your sailors is fit"), TimeSpan.FromSeconds(20));
             _output.WriteLine(OnServer(() => $"pirate boards={pirate.Definition.Boards} target={pirate.Target?.Name} mode={pirate.Mode} dead={pirate.Dead} sailors={pirate.Sailors} pos={pirate.Position} me={session.Mover!.Now()}"));
             Assert.True(boarded, "the raider never boarded the empty deck");
-            Assert.True(await client.PumpUntilAsync(() => Heard(client, "takes your ship"), Wait), "the ship was not taken");
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "your ship goes down"), Wait), "the ship was not sunk");
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "SeaEvent Boarded"), Wait), "no SeaEvent Boarded line");
+            // no Return to Homeland click: a lost boarding takes the captain back to port by itself
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), TimeSpan.FromSeconds(12)), "not taken to port");
+            Assert.False(OnServer(() => session.SeaSunk), "still on the wreck");
         }
         finally
         {

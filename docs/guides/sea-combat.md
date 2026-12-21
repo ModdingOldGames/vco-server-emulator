@@ -217,11 +217,13 @@ When the hooks hold against a pirate ship, the ships are hauled alongside and yo
 The fight ends in one of these ways:
 - **Their captain is defeated.** Her spoils, Sea Battle EXP and reputation are yours, as when she sinks. Quests that
   ask you to defeat a ship captain count him.
-- **You are defeated.** Your ship is taken.
+- **You are defeated.** The boarding is lost, and that counts as your ship sunk: her durability drops to 1, you lose
+  reputation as in a sinking, and you are taken back to your last port (not back to sea). Have her repaired before you
+  sail again.
 - **A mast comes down.** Her sails are in shreds and she cannot get away. Nobody wins the ship.
 - **All hooks are cut.** The ships drift apart and the sea fight goes on.
 
-Afterwards you are back aboard your ship, where you were. Sailors who fell on deck come home wounded, or a quarter of
+Otherwise, afterwards you are back aboard your ship, where you were. Sailors who fell on deck come home wounded, or a quarter of
 them dead. A sailor still standing but hurt brings part of his men home wounded, by the health he lost, so healing your
 sailors on deck saves crew. A deck fight takes from half a minute to a minute and a half. If you log out or are disconnected on the
 deck, you wake up in your last port.

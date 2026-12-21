@@ -408,7 +408,7 @@ public sealed class BoardingDeckTests
     }
 
     [ClientInstallFact]
-    public async Task A_captain_beaten_on_deck_loses_his_ship_at_sea_not_his_life()
+    public async Task A_captain_beaten_on_deck_has_his_ship_sunk_and_goes_to_port_not_back_to_sea()
     {
         int exit = OnServer(context => { int e = context.Data.Rules.Boarding.ExitSeconds; context.Data.Rules.Boarding.ExitSeconds = 1; return e; });
         try
@@ -430,10 +430,19 @@ public sealed class BoardingDeckTests
             Assert.True(await EndedAsync(client, encounter, TimeSpan.FromSeconds(40)), "the captain was not beaten");
             Assert.Equal(BoardingOutcome.CaptainDefeated, encounter.Outcome);
             Assert.Equal(mine.Index, encounter.Loser);
-            Assert.True(await BackAtSeaAsync(client, session, encounter), "not back at sea");
-            OnServer(_ =>
+            SeaSpot spot = mine.Return;
+            // a lost boarding counts as the ship sunk (owner decision 2026-12-21): the sinking's settlement and its return to
+            // port, straight from the deck, never back to the sea spot and never "taken"
+            Assert.True(await BackAtSeaAsync(client, session, encounter), "still on the deck");
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "brought back to the last port"), TimeSpan.FromSeconds(10)), "not taken to port");
+            Assert.True(Heard(client, "your ship goes down"), "no sinking told");
+            Assert.False(Heard(client, "takes your ship"), "the old capture is still told");
+            OnServer(context =>
             {
-                Assert.True(session.SeaSunk, "the beaten captain kept his ship");
+                Assert.NotEqual(spot.Scene, session.Scene);
+                Assert.Equal(1024, session.Scene / 1000);
+                Assert.False(session.SeaSunk, "still on the wreck");
+                Assert.Equal(Math.Clamp(SeaWorld.Of(context).Data.Rules.SunkDurability, 0, session.ShipHullMax), session.ShipHull);
                 Assert.True(session.Hp > 0, "a land death on top of the sea loss");
                 Assert.False(pirate.Dead);
             });

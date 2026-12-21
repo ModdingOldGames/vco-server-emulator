@@ -23,13 +23,20 @@ captains.csv), read-only.
    order, both masts, hooks, sailors standing.
 4. **Endings** (`BoardingOutcome`), settled once:
    - **CaptainDefeated.** The NPC captain falls: the ship pays as if sunk (`SinkSeaNpcBy`, once), and captain credit
-     goes to the party (`OnShipCaptainDefeated`). The player falls (kept at 1 HP on deck): his ship is taken
-     (`LoseShipOnDeck`).
+     goes to the party (`OnShipCaptainDefeated`). The player falls (kept at 1 HP on deck): the boarding is lost, and
+     a lost boarding counts exactly as the ship sunk in a sea battle (owner decision 2026-12-21; before, the ship was
+     "taken"). `LoseShipOnDeck` runs the sinking's own code: `LoseShip` (wreck durability `SunkDurability`, the
+     `LoseCannonsOnSinking` rule, `SinkReputationLossPercent`, `SeaEvent Lost <ship> 1 <name>`) and then
+     `RespawnAfterSinking` (the last port beside its Docker, else the port of the sea he fought in, crew made up to
+     `SurvivorPercent`). He goes from the deck straight to port after `ExitSeconds`, never back to the sea spot, and no
+     land death is added. A captain who logs out after the loss gets the settlement only; his next login is in the last
+     port anyway.
    - **MastDestroyed.** Sails at 0; the NPC is dismasted (no prize, no captain credit) and cannot flee.
    - **HooksCut.** Both ships are free and the sea battle goes on. No reward.
    - **Aborted** (the move onto the deck failed, the target is gone before the haul) and **Interrupted** (the NPC ship
      or the deck copy is gone, or the time cap `MaxFightSeconds` 900 s is reached).
-5. **Return.** After `ExitSeconds` (10 s), the captain goes back to the saved scene, copy, x/z and heading. If the parent
+5. **Return.** After `ExitSeconds` (10 s), the captain goes back to the saved scene, copy, x/z and heading (a beaten
+   player captain goes to port instead, see CaptainDefeated). If the parent
    copy is gone, he goes to the open-sea exit of that scene, else to his last port. Casualties: each fallen
    representative's share of the crew comes back wounded, `KilledPercent` (25 %) of it dead. A standing representative
    brings the share of his missing HP back wounded (none dead; rounded down), so a sailor healed to full costs nothing
@@ -194,15 +201,21 @@ So, following the preferred order:
 
 ## Consistency
 
-- **NPC raiders** board through the same `BoardingDirectory.Start(player, npc, playerAttacks: false)`. The zero-defender
-  case keeps the old capture.
-- **Bots / autopilot:** `SeaWatch` reads Grapple / GrappleMiss / Boarding / BoardingEnd. `SeaBattleBehaviour` counts
+- **NPC raiders** board through the same `BoardingDirectory.Start(player, npc, playerAttacks: false)`, so a deck lost to
+  raiders and a deck lost when boarding them end the same way (sunk, to port). The zero-defender case (no healthy sailor
+  aboard, no deck) and the calculated rounds when the deck is off are a lost boarding too: `TakeSeaNpcBlow` calls
+  `LoseShip(boarded: true)`, the normal sinking, and the captain goes to port by himself after 4 s on the wreck (the
+  Return to Homeland button works before that). The old capture ("takes your ship and casts you adrift") is gone.
+- **Bots / autopilot:** the same server path, so a bot that loses a boarding is sunk and sent to port too. `SeaWatch` reads Grapple / GrappleMiss / Boarding / BoardingEnd. `SeaBattleBehaviour` counts
   only throws that held as boardings, and waits on deck.
 - **Duel simulator:** `SeaBattleSim(deckSeconds)`.
 
 ## Not done
 
 - **Player-vs-player boarding** stays on the old calculated rounds (`PlayerVersusPlayer = false`, not wired). It needs
-  two players on one deck, both return paths, and PvP rules on deck.
+  two players on one deck, both return paths, and PvP rules on deck. Its loss was already a sinking: a crew beaten in
+  the rounds sinks the ship through the PvP sinking (`TakeShipDamage` → `LoseShip(pvp: true)`, PvP reputation rules,
+  the Return to Homeland button); it has no "taken" outcome and was left as it is. When PvP decks are wired, a beaten
+  captain should go through `LoseShipOnDeck` like PvE.
 - Deck animations beyond the stock attack action, and a dedicated deck camera (the camera only turns to the deck's
   middle on arrival; in the cramped gangway area its collision can still pull it close to the player).

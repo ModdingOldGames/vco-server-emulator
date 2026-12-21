@@ -57,21 +57,16 @@ public sealed partial class ClientSession
         return (grade, max <= 0 ? 100 : 100 * ArmDurability(hook, ram: false) / max);
     }
 
-    /// <summary>A captain beaten on deck: back at sea his ship is lost (taken or, without her mast, sunk). Sent ashore by a
-    /// fallback (his sea copy gone), the ship is lost there the same (wreck durability, reputation).</summary>
-    internal void LoseShipOnDeck(string by, int byShip, bool captured)
+    /// <summary>A captain beaten on deck lost the boarding: it counts as his ship sunk in a sea battle [owner decision
+    /// 2026-12-21], with the sinking's own settlement (LoseShip: wreck durability, the cannon rule, reputation) and its return
+    /// (RespawnAfterSinking: the last port beside its Docker, else the port of the sea he fought in, the crew made up to the
+    /// survivors). He goes from the deck straight to port, never back to the sea copy. toPort false (he is logging out): the
+    /// settlement only; the next login is in the last port anyway.</summary>
+    internal void LoseShipOnDeck(string by, int byShip, int seaScene, bool toPort)
     {
         if (!InWorld) return;
-        if (AtSea)
-        {
-            LoseShip(by, byShip, captured);
-            return;
-        }
-        ShipRules rules = Sea.Data.Rules;
-        Character.ShipHull = Math.Clamp(rules.SunkDurability, 0, ShipHullMax);
-        LoseReputation(rules.SinkReputationLossPercent);
-        SystemMessage(captured ? $"Your crew was beaten: the {by} took your ship." : $"Your ship was lost to the {by}.", SystemMessageKind.System);
-        Save();
+        LoseShip(by, byShip, boarded: true);
+        if (toPort && SeaSunk) RespawnAfterSinking(seaScene);
     }
 
     /// <summary>Turns the ship to a heading where she lies (the heading she had before the boarding).</summary>

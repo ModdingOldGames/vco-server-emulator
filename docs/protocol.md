@@ -674,7 +674,7 @@ the beta is assumed to drop script verbs it does not know (not verified by RE). 
 | `Outran` | – | ship | "You have outrun the X" (the captain ran) |
 | `Left` | – | ship | an untouched encounter ship sails off |
 | `Sank` | `<silver> <rank> <level>` | ship | "You sank the X ..." |
-| `Lost` | `<captured 0\|1> <tok by>` | ship or 0 | own ship sunk / taken |
+| `Lost` | `<boarded 0\|1> <tok by>` | ship or 0 | own ship sunk (1: a lost boarding, which is a sinking too) |
 | `Respawn` | `<scene>` | 0 | back in the last port |
 | `InstanceEnter` | `<tok key> <minLevel> <team> <tok name>` | 0 | "You enter X: pirate waters ..." |
 | `InstanceRefused` | `<tok key> <minLevel> <level> <tok name>` | 0 | turned back at an instance edge |

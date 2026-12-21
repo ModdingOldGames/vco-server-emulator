@@ -859,8 +859,9 @@ public sealed partial class BoardingDirectory
         return true;
     }
 
-    /// <summary>A player captain is beaten on deck (by a sailor or the enemy captain): his side loses the ship. He keeps 1 HP:
-    /// no land death on top of the sea loss. True when he is in a deck fight.</summary>
+    /// <summary>A player captain is beaten on deck (by a sailor or the enemy captain): his side loses the boarding, which counts
+    /// as his ship sunk (Finish, LoseShipOnDeck). He keeps 1 HP: no land death on top of the sea loss. True when he is in a
+    /// deck fight.</summary>
     public bool CaptainFalls(ClientSession player, string by)
     {
         if (EncounterOf(player) is not { } encounter || !Fighting(player) && !encounter.Ended) return false;
@@ -870,7 +871,7 @@ public sealed partial class BoardingDirectory
         DeckSide side = encounter.Sides.First(s => s.Player == player);
         side.CaptainDown = true;
         DeckSide winner = encounter.Other(side);
-        End(encounter, BoardingOutcome.CaptainDefeated, winner.Index, side.Index, $"{player.Name} is beaten down by {by}: {The(side)} is taken!");
+        End(encounter, BoardingOutcome.CaptainDefeated, winner.Index, side.Index, $"{player.Name} is beaten down by {by}: the boarding is lost and {The(side)} goes down!");
         return true;
     }
 
@@ -918,7 +919,9 @@ public sealed partial class BoardingDirectory
             if (!p.InWorld) continue;
             bool won = winner == side.Index, lost = loser == side.Index;
             p.SystemMessage(text, SystemMessageKind.System);
-            if (!quick) p.SystemMessage(won ? "Victory! You go back aboard in a few seconds." : lost ? "Defeat. You are taken back to sea in a few seconds." : "You go back aboard in a few seconds.",
+            if (!quick) p.SystemMessage(won ? "Victory! You go back aboard in a few seconds."
+                : lost && outcome == BoardingOutcome.CaptainDefeated ? "Defeat. Your ship is sunk: you are taken back to port in a few seconds."
+                : lost ? "Defeat. You are taken back to sea in a few seconds." : "You go back aboard in a few seconds.",
                 SystemMessageKind.Prompt);
             p.SeaEvent(encounter.Other(side).Ship?.Definition.Id ?? 0, "BoardingEnd", outcome.ToString(), won ? 1 : lost ? -1 : 0, encounter.Id);
         }
@@ -960,17 +963,20 @@ public sealed partial class BoardingDirectory
     private readonly HashSet<(int Encounter, int Side)> _settled = [];
     private readonly Dictionary<int, string> _goals = [];
 
-    /// <summary>Both captains go back to the sea copy and spot they left; then the sea side of the result: the beaten NPC ship
-    /// sinks (or is taken) and pays its prize once, a beaten player's ship is lost, a released NPC ship sails again.</summary>
+    /// <summary>The captains go back to the sea copy and spot they left; then the sea side of the result: the beaten NPC ship
+    /// sinks (or is taken) and pays its prize once, a released NPC ship sails again. A beaten player captain does not go back
+    /// to sea: his ship counts as sunk and he goes to port as after a sinking (ClientSession.LoseShipOnDeck).</summary>
     public void Finish(DeckEncounter encounter)
     {
         if (encounter.Finished) return;
         if (!encounter.Ended) End(encounter, BoardingOutcome.Interrupted, -1, -1, "The boarding is broken off.");
         if (encounter.Finished) return;
         encounter.Finished = true;
-        foreach (DeckSide side in encounter.Sides)
-            if (side.Player is { InWorld: true } p && !_leaving.Contains(p) && p.Scene == DeckScene && p.Copy == encounter.Deck.Id) ReturnToSea(p, side.Return);
         BoardingOutcome outcome = encounter.Outcome ?? BoardingOutcome.Interrupted;
+        foreach (DeckSide side in encounter.Sides)
+            if (side.Player is { InWorld: true } p && !_leaving.Contains(p) && p.Scene == DeckScene && p.Copy == encounter.Deck.Id
+                && !(encounter.Loser == side.Index && outcome == BoardingOutcome.CaptainDefeated))
+                ReturnToSea(p, side.Return);
         foreach (DeckSide side in encounter.Sides)
         {
             if (side.Ship is not { } ship) continue;
@@ -998,7 +1004,8 @@ public sealed partial class BoardingDirectory
             if (side.Player is not { } p) continue;
             bool beaten = encounter.Loser == side.Index && outcome == BoardingOutcome.CaptainDefeated;
             string by = encounter.Other(side).ShipName;
-            if (beaten) p.LoseShipOnDeck(by, encounter.Other(side).Ship?.Definition.Id ?? 0, captured: true);
+            // a lost boarding is a sinking: the sinking's settlement and its return to port, straight from the deck
+            if (beaten) p.LoseShipOnDeck(by, encounter.Other(side).Ship?.Definition.Id ?? 0, side.Return.Scene, toPort: !_leaving.Contains(p));
             else if (encounter.Loser == side.Index && outcome == BoardingOutcome.MastDestroyed && p.InWorld)
                 p.SystemMessage("Your mast is down: your sails are in shreds until a shipyard or a carpenter mends them.", SystemMessageKind.System);
             else if (p.InWorld && p.AtSea) p.MarkAttacked();

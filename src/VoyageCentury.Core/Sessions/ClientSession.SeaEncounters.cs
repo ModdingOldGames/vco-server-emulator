@@ -28,7 +28,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Hull, sail or crew damage from an NPC ship's ram or boarding party (broadsides go through TakeSeaVolley). A
-    /// boarding party that beats the last healthy sailor takes the ship.</summary>
+    /// boarding party that beats the last healthy sailor sinks the ship (a lost boarding: LoseShip boarded).</summary>
     public void TakeSeaNpcBlow(SeaNpcState ship, int hull, int sail, int sailors, string text, bool boarding = false, int boardersLost = 0)
     {
         if (Mover == null || !AtSea || SeaSunk) return;
@@ -48,7 +48,7 @@ public sealed partial class ClientSession
             Send(number, "(rammed)");
             ToOthers(SeaPackets.Volley(ObjectId, 1, 1, 1f, x, z), $"({Name} rammed)");
         }
-        if (HarmShip(hull, sail, sailors, boarding)) LoseShip(ship.Definition.Name, ship.Definition.Id, captured: boarding && ShipHull - hull > 0);
+        if (HarmShip(hull, sail, sailors, boarding)) LoseShip(ship.Definition.Name, ship.Definition.Id, boarded: boarding && ShipHull - hull > 0);
     }
 
     /// <summary>Damages a sea NPC as this captain (broadside, ram, boarding, tests and GM tools): sinks it and pays the

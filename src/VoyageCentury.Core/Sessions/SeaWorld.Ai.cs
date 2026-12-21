@@ -513,8 +513,8 @@ public sealed partial class SeaWorld
         return (lostMine, lostTheirs);
     }
 
-    /// <summary>Raiding ships board: a few rounds of crew fighting; a crew beaten to the last man loses the ship (taken), boarders
-    /// beaten to the last man lose theirs.</summary>
+    /// <summary>Raiding ships board: a few rounds of crew fighting; a crew beaten to the last man loses the boarding (its ship
+    /// sinks), boarders beaten to the last man lose theirs.</summary>
     private void Board(SeaNpcState ship, ClientSession target, long now)
     {
         SeaNpcDefinition definition = ship.Definition;
@@ -523,9 +523,9 @@ public sealed partial class SeaWorld
         if (theirs <= 0) return;
         if (mine <= 0)
         {
-            // An empty deck (every sailor wounded): nobody is left to fight the boarders off, so they take the ship. Before, the
-            // raider came alongside, found no defender to beat and shelled the helpless ship for minutes (live 0.70 audit).
-            Log.Info("Sea", $"{definition.Name} boards {target.Name}: no healthy sailor aboard, the ship is taken");
+            // An empty deck (every sailor wounded): nobody is left to fight the boarders off, the boarding is lost and the ship
+            // sinks. Before, the raider came alongside, found no defender to beat and shelled the helpless ship for minutes (live 0.70 audit).
+            Log.Info("Sea", $"{definition.Name} boards {target.Name}: no healthy sailor aboard, the boarding is lost");
             target.TakeSeaNpcBlow(ship, 0, 0, 0,
                 $"Pirates of the {definition.Name} board your ship! None of your sailors is fit to fight them off.", boarding: true);
             return;

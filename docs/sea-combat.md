@@ -117,7 +117,7 @@ attack. The clock runs every `TickMilliseconds` (500) under the world lock, only
   `BoardAfterSeconds` (45) of fighting or with the target's hull under `BoardTargetHullPercent` (50 %), so the guns soften
   a ship first; at `BoardReach` (14) the hooks fly (`hook` effect, SeaEvent `Grapple`), both ships are hauled alongside
   over `GrapplePullSeconds` (2.5 s, to `BoardAlongsideDistance` 6), then `BoardingRounds` (3) of crew fighting (`SeaWorld.BoardingFight`), 100 + 10 x rank
-  against 100 + 5 x the captain's Sea Battle; a crew beaten to its last healthy man is taken (a loss, "takes your ship");
+  against 100 + 5 x the captain's Sea Battle; a crew beaten to its last healthy man loses the boarding, which counts as the ship sunk (the normal sinking, then back to port by itself after 4 s; owner decision 2026-12-21, before "takes your ship");
   every `BoardSeconds` (30). Before, a raider with one sailor more grappled the moment it arrived. The 2007 deck scene and
   land duel do not exist in the beta: resolved in place [server].
 * **Flee**: under `FleeHullPercent` (20 %; bosses never) the ship runs straight away; past 2 x aggro (encounter ships:

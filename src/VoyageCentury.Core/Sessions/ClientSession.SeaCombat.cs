@@ -612,7 +612,11 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} sank {definition.Name}");
     }
 
-    private void LoseShip(string sunkBy, int byShip = 0, bool captured = false, bool pvp = false)
+    /// <summary>The own ship sinks: wreck durability, the cannon rule, reputation, the sinking screen and its Return to
+    /// Homeland button (RespawnAfterSinking). A lost boarding (boarded: the captain beaten on the deck, or boarders who beat the
+    /// last healthy sailor) is this same sinking [owner decision 2026-12-21: the ship is no longer "taken"]; its captain goes
+    /// back to port by himself: from the deck at once (LoseShipOnDeck), at sea after SunkReturnSeconds like a bot.</summary>
+    private void LoseShip(string sunkBy, int byShip = 0, bool boarded = false, bool pvp = false)
     {
         if (SeaSunk) return;
         ShipRules rules = Sea.Data.Rules;
@@ -631,20 +635,26 @@ public sealed partial class ClientSession
         // Apply once on loss, even if the captain disconnects before returning.
         if (!pvp) LoseReputation(rules.SinkReputationLossPercent); // PvP has its own reputation settlement.
         Save();
-        // Keep the salvage value in the save, but show zero in the ship view until recovered.
-        Send(ViewPackets.UpdateItem(ViewId.Ship, 1, SeaPackets.Known(new PropertyBag { ["S/HP"] = 0 })), "(wreck)");
-        var sinking = SeaPackets.Known(new PropertyBag { ["Dead"] = 1, ["RatioShipHP"] = 0 });
-        Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, sinking), "(own ship sinks)");
-        ToOthers(ScenePackets.ObjectProperties(ObjectId, sinking), $"({Name} sinks)");
-        SystemMessage(captured ? $"Your crew is beaten: the {sunkBy} takes your ship and casts you adrift." : $"Your ship was sunk by the {sunkBy}.",
+        // on the boarding deck the captain stands as his land character: no wreck on screen there, he goes to port at once
+        bool onDeck = Scene == Boarding.DeckScene;
+        if (!onDeck)
+        {
+            // Keep the salvage value in the save, but show zero in the ship view until recovered.
+            Send(ViewPackets.UpdateItem(ViewId.Ship, 1, SeaPackets.Known(new PropertyBag { ["S/HP"] = 0 })), "(wreck)");
+            var sinking = SeaPackets.Known(new PropertyBag { ["Dead"] = 1, ["RatioShipHP"] = 0 });
+            Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, sinking), "(own ship sinks)");
+            ToOthers(ScenePackets.ObjectProperties(ObjectId, sinking), $"({Name} sinks)");
+        }
+        SystemMessage(boarded ? $"Your crew is beaten by the boarders of the {sunkBy}: your ship goes down." : $"Your ship was sunk by the {sunkBy}.",
             SystemMessageKind.System);
-        SeaEvent(byShip, "Lost", captured, sunkBy);
-        Log.Info(Tag, $"{Name} was {(captured ? "boarded and taken" : "sunk")} by {sunkBy}");
+        SeaEvent(byShip, "Lost", boarded, sunkBy);
+        Log.Info(Tag, $"{Name} was sunk by {sunkBy}{(boarded ? " (boarding lost)" : "")}");
 
         int sunkIn = Scene;
         _sunkIn = sunkIn;
+        if (onDeck) return;
         SystemMessage("Click Return to Homeland beside the minimap to go back to your last port.");
-        if (IsBot) Sea.Later(4, () =>
+        if (IsBot || boarded) Sea.Later(SunkReturnSeconds, () =>
         {
             if (!InWorld || !SeaSunk || Scene != sunkIn) return;
             RespawnAfterSinking(sunkIn);
@@ -652,6 +662,9 @@ public sealed partial class ClientSession
     }
 
     private int _sunkIn;
+
+    /// <summary>Seconds a sunk bot, or a captain who lost a boarding at sea, lies on the wreck before going back to port.</summary>
+    private const double SunkReturnSeconds = 4;
 
     /// <summary>GM /hull 0 at sea: the normal sinking (QA of the sinking screen).</summary>
     public void SinkByGm() => LoseShip("storm");
