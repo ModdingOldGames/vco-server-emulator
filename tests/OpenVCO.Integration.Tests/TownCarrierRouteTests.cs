@@ -11,8 +11,8 @@ namespace OpenVCO.Integration.Tests;
 /// Dock carriers (client TownLife porters, docs/city-life.md "Porters"): a carrier lifts goods at the quay (the Docker's pier,
 /// in a city the warehouse or market) and carries them to the way into town (an exit named City or Town, else the inland
 /// road, else the tavern door), where he goes in, or comes out with goods for the quay. Townsfolk keep out of the monster
-/// zones (TownLife Zones, 2fe1919); a carrier whose only way to the gate ran through a zone (the crabs on the Istanbul Port
-/// beach) stood on the pier holding his load for ever (owner screenshot 2026-12-21). Every settled port must have a drop-off
+/// zones (TownLife Zones, 2fe1919); a carrier whose only way to the gate ran through a zone (the crabs in the Istanbul Port
+/// street, moved to the canal walk since) stood on the pier holding his load for ever (owner screenshot 2026-12-21). Every settled port must have a drop-off
 /// the carrier reaches from the quay on open ground clear of every monster zone, the same 4-neighbour walk the client's
 /// GateRoutes flood takes.
 /// </summary>
@@ -168,23 +168,26 @@ public sealed class TownCarrierRouteTests
         Assert.True(routes.Count >= 40, $"only {routes.Count} ports with carriers");
         // every carrier finishes his loop: into town through a gate, else between two stacks on the quay; none is left holding
         Assert.All(routes, r => Assert.True(r.Loops, $"{r.Scene}: {r.Quay} -> {r.Gate}: {r.Why}, and no relay on the quay"));
-        // the relay is the exception, for a quay the monsters cut off: most ports carry into town
-        Assert.True(routes.Count(r => r.Clear) >= routes.Count - 3, string.Join(", ", routes.Where(r => !r.Clear).Select(r => r.Scene)));
+        // every settled port carries into town or to its tavern (Istanbul relayed on the pier until its crabs moved, 2026-12-21)
+        Assert.True(routes.All(r => r.Clear), string.Join(", ", routes.Where(r => !r.Clear).Select(r => r.Scene)));
         Route athens = routes.Single(r => r.Scene == AthensPort);
         Assert.True(athens.Clear, $"Athens Port carriers: {athens.Why}");
         Assert.Equal(3, athens.Rank); // the city gate
     }
 
     [ClientInstallFact]
-    public void Istanbul_port_carriers_finish_their_loop_despite_the_crabs()
+    public void Istanbul_port_carriers_carry_into_town_past_the_crabs()
     {
-        // the crabs in the one street from the pier into town (spawn + beat + aggro reach + 5 m) shut every way to the three
-        // "Go to Istanbul City" gates; the carriers then shuttle the goods between two stacks on the pier (owner screenshot
-        // 2026-12-21: they stood holding the load). Should the crabs move, they carry into town again.
+        // a crab pack stood in the one street from the pier into town (spawn + beat + aggro reach + 5 m) and shut every way to
+        // the three "Go to Istanbul City" gates, so the carriers stood holding the load (owner screenshot 2026-12-21). Both
+        // crab packs now stand on the canal walk east of the pier with the turtles (ContentGen PackAnchors, the count kept):
+        // the street is clear and the carriers carry into town, no relay on the pier.
         Assert.NotEmpty(MonsterZones.Of(Context.Data, IstanbulPort));
+        Assert.Equal(10, Context.Data.Monsters.Values.Count(m => m.Scene == IstanbulPort && m.Name == "Crab"));
         Route istanbul = Routes().Single(r => r.Scene == IstanbulPort);
         _output.WriteLine($"{istanbul.Quay} -> {istanbul.Gate}: {(istanbul.Clear ? "clear" : istanbul.Why)}{(istanbul.Relay ? "; relay" : "")}");
-        Assert.True(istanbul.Loops, istanbul.Why);
+        Assert.True(istanbul.Clear, istanbul.Why);
+        Assert.Equal(3, istanbul.Rank); // a "Go to Istanbul City" gate
     }
 
 }

@@ -223,11 +223,12 @@ people live and no monster roams.
   way to the gate ran through a crab zone and `Plan` refused it): `GateRoutes` floods the walk grid round the monster
   zones, and the porters' gate is the first way into town (city exit, inland road, tavern door, then any walking exit;
   nearest first within a rank) that this flood reaches from the quay. A porter whose shortest way crosses a zone takes the
-  flood's way round it. When the monsters cut the quay off from every gate (Istanbul Port: the crabs stand in the one
-  street from the pier into town), the porters shuttle loads between two stacks on the quay instead. A porter who still
+  flood's way round it. When the monsters cut the quay off from every gate, the porters shuttle loads between two stacks
+  on the quay instead (no port needs it now: Istanbul Port's second crab pack stood in the one street from the pier into
+  town and moved to the canal walk with the turtles, ContentGen `PackAnchors`). A porter who still
   cannot set off for the gate puts his load on the dispatch stack after a second try; one with nothing to do and no way out
   leaves when out of view. Test: `TownCarrierRouteTests` (every Docker port has a loop clear of the zones, through a gate
-  or on the quay; Athens Port carries to the city gate; Istanbul Port loops despite the crabs).
+  or on the quay; every port carries into town; Athens and Istanbul Port to their city gates).
 * Tests: `TownLifeSettledTests` (every town's monsters inside zones of the full radius, every town keeps 3 NPCs clear, Lemnos
   is wild, Athens Port a dock; the zones the client is sent cover every monster; no patrol point within a monster's radius and
   no patrol outside a settled town).

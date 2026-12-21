@@ -17,6 +17,17 @@ public sealed partial class Generator
     private const float PackRadius = 6f;
     private const float PackSpacing = 22f;
 
+    /// <summary>
+    /// Pack centres fixed by hand where the heuristic put a pack somewhere a settled port needs clear (scene, model: one
+    /// centre per pack, in pack order). Istanbul Port (owner rc10): the second crab pack stood in the one street from the
+    /// pier to the "Go to Istanbul City" gates (round the Mill, -47, 40), so the dock carriers, who keep out of monster zones,
+    /// had no way into town; both packs now stand on the canal walk east of the pier with the turtles, the count unchanged.
+    /// </summary>
+    private static readonly Dictionary<(int Scene, int Model), Vector2[]> PackAnchors = new()
+    {
+        [(1026002, 3322802)] = new[] { new Vector2(-16f, -1f), new Vector2(-28f, -3f) },
+    };
+
     /// <summary>Positions for the plans of one scene, in plan order (one list of points per plan).</summary>
     private List<List<Vector3>> PlaceMonsters(SceneInfo scene, IReadOnlyList<(int Level, bool Boss, int Count, int Seed)> plans)
     {
@@ -91,6 +102,9 @@ public sealed partial class Generator
                 Vector3 anchor = band.Where(b => centres.All(c => Vector2.Distance(c, new Vector2(b.X, b.Z)) >= PackSpacing))
                     .OrderBy(_ => pick.Next()).Cast<Vector3?>().FirstOrDefault()
                     ?? band[pick.Next(band.Count)];
+                if (PackAnchors.TryGetValue((sceneId, plan.Seed), out Vector2[]? fixedCentres) && p < fixedCentres.Length
+                    && surface.HeightAt(fixedCentres[p].X, fixedCentres[p].Y) is float fixedY)
+                    anchor = new Vector3(fixedCentres[p].X, fixedY, fixedCentres[p].Y);
                 centres.Add(new Vector2(anchor.X, anchor.Z));
                 int size = plan.Boss ? 1 : Math.Min(remaining, Math.Max(3, (int)Math.Ceiling(plan.Count / (double)packs)));
                 for (int m = 0; m < size; m++)
