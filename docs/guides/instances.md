@@ -80,16 +80,16 @@ rescue is over.
 <!-- gen:instances-bosses -->
 | Floor | Boss | Level | HP | What it does |
 |---|---|---|---|---|
-| [[scene:1601020\|Hurricane Island Beach]] | [[monster:101021\|Taskmaster Rowan]] | 100 | 300,000 | a plain, very strong fight |
-| [[scene:1601021\|Hurricane island lizard cave]] | [[monster:101045\|Lizard man Lens]] | 105 | 310,000 | calls 10 helpers every 30 s once below 66% HP |
-| [[scene:1601022\|Cliff valley]] | [[monster:101087\|Barbarian chieftain Patty]] | 105 | 721,455 | calls 3 helpers every 180 s (240,000 HP each); a blow on a target below 4,000 HP kills |
-| [[scene:1601023\|Ancient grave]] | [[monster:101113\|Grave Robber Leader Dante]] | 110 | 632,324 | rises again when it falls (650,000 HP); the party loses 1,000 defence for 30 s |
-| [[scene:1601024\|Giant Ship of Hurricane Island]] | [[monster:101125\|Peter. Hoiin]] | 115 | 536,167 | a plain, very strong fight |
-| [[scene:1601024\|Giant Ship of Hurricane Island]] | [[monster:101124\|Catalina. Hoiin]] | 114 | 138,594 | a plain, very strong fight |
-| [[scene:1602101\|Rain Forest Relic]] | [[monster:101177\|Evil Mage Image]] | 120 | 790,000 | every 60 s a storm of 20,000 HP a second for 5 s within 12 m, after a 3 s warning; a stun in the warning breaks it |
-| [[scene:1602102\|Deep Forest]] | [[monster:101204\|Mayan Clan Leader]] | 120 | 1,000,000 | every 60 s a storm of 20,000 HP a second for 5 s within 12 m, after a 3 s warning; a stun in the warning breaks it; the storm silences for 15 s; puts its target to sleep for 40 s after each storm |
-| [[scene:1602103\|Lost World]] | [[monster:101227\|Mayan King]] | 120 | 596,402 | a plain, very strong fight |
-| [[scene:1602104\|Grave City]] | [[monster:101246\|Mayan Pontifex]] | 126 | 602,829 | a plain, very strong fight |
+| [[scene:1601020\|Hurricane Island Beach]] | [[monster:101021\|Taskmaster Rowan]] | 100 | 150,000 | a plain, very strong fight |
+| [[scene:1601021\|Hurricane island lizard cave]] | [[monster:101045\|Lizard man Lens]] | 105 | 155,000 | calls 10 helpers every 30 s once below 66% HP |
+| [[scene:1601022\|Cliff valley]] | [[monster:101087\|Barbarian chieftain Patty]] | 105 | 360,727 | calls 3 helpers every 180 s (120,000 HP each); a blow on a target below 4,000 HP kills |
+| [[scene:1601023\|Ancient grave]] | [[monster:101113\|Grave Robber Leader Dante]] | 110 | 316,162 | rises again when it falls (325,000 HP); the party loses 1,000 defence for 30 s |
+| [[scene:1601024\|Giant Ship of Hurricane Island]] | [[monster:101125\|Peter. Hoiin]] | 115 | 268,083 | a plain, very strong fight |
+| [[scene:1601024\|Giant Ship of Hurricane Island]] | [[monster:101124\|Catalina. Hoiin]] | 114 | 69,297 | a plain, very strong fight |
+| [[scene:1602101\|Rain Forest Relic]] | [[monster:101177\|Evil Mage Image]] | 120 | 395,000 | every 60 s a storm of 20,000 HP a second for 5 s within 12 m, after a 3 s warning; a stun in the warning breaks it |
+| [[scene:1602102\|Deep Forest]] | [[monster:101204\|Mayan Clan Leader]] | 120 | 500,000 | every 60 s a storm of 20,000 HP a second for 5 s within 12 m, after a 3 s warning; a stun in the warning breaks it; the storm silences for 15 s; puts its target to sleep for 40 s after each storm |
+| [[scene:1602103\|Lost World]] | [[monster:101227\|Mayan King]] | 120 | 298,201 | a plain, very strong fight |
+| [[scene:1602104\|Grave City]] | [[monster:101246\|Mayan Pontifex]] | 126 | 301,414 | a plain, very strong fight |
 <!-- /gen -->
 
 Boss tricks come from period descriptions of the fights *(guide)*; intervals the sources do not give are server values

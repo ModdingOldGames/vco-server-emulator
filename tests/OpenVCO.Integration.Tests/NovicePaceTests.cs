@@ -41,6 +41,9 @@ public sealed class NovicePaceTests
     /// allowed after it. Measured 2026-12-18 (quest rewards only): 4, 6, 8, 13, 21; before the Newbie Guide fix 4, 6, 19, 20, 24.
     /// The vocation curve (rules.json, 50 EXP to level 2, then 50·(L-1)³) is steep at the start: 1,000 Voyage EXP of the
     /// prologue letter already makes level 4, so the low levels say little; what matters is that nothing jumps.
+    /// 2026-12-21: the curve is now the one the BBO server sends (round(L³ x 389/13), docs/research/bbo-deep/land.md), about 0.6
+    /// of the old above level 7, so the same quest EXP reaches 3, 6, 8, 14, 23 (was 13 and 21 for the last two): caps 14 and 23
+    /// follow the measured curve; the quest rewards themselves are unchanged.
     /// </summary>
     private static readonly (string Part, int First, int Last, int MaxLevel)[] Parts =
     [
@@ -49,10 +52,10 @@ public sealed class NovicePaceTests
         ("Newbie Guide Quest", 614, 617, 9),
         // 0.70 NewTask.idres pays each of these steps exactly the next level's EXP (50, 400, 1,350, 3,200, 6,250, 10,800 ...):
         // the 0.70 chain is meant to carry a new captain up one vocation level a step [high]
-        ("The Birth of New Hero 740-749", 740, 749, 13),
-        ("Profession Quest 750-764", 750, 764, 21),
+        ("The Birth of New Hero 740-749", 740, 749, 14),
+        ("Profession Quest 750-764", 750, 764, 23),
         // the two repeatable hunts that close the chain (rc10: 756 no longer stops it, so they are played through to 766)
-        ("Profession Quest 765-766", 765, 766, 21),
+        ("Profession Quest 765-766", 765, 766, 23),
     ];
 
     [Client070InstallFact]

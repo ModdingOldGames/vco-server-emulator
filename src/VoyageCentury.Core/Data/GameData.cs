@@ -388,6 +388,10 @@ public sealed class GameData
         PetCatalog.For(settings).Install(npcs, monsters, items);
         Log.Info("Content", $"NPCs {handNpcs} hand-made + {newNpcs} generated, monsters {handMonsters} + {newMonsters}, goods {handGoods} + {newGoods}");
         var sceneFiles = new SceneFiles(settings.ResourcePath);
+        // Instance floors whose monsters are weaker than documented (InstanceDefinition.MonsterHpPercent: the BBO swing pace).
+        foreach (InstanceDefinition instance in InstanceData.Load(settings, sceneFiles).Instances.Where(i => i.MonsterHpPercent is > 0 and not 100))
+            foreach (MonsterDefinition monster in monsters.Values.Where(m => instance.Has(m.Scene) && m.Hp > 0))
+                monster.Hp = Math.Max(1, (int)((long)monster.Hp * instance.MonsterHpPercent / 100));
         var fixes = new List<ContentFixes.PlacementFix>();
         int spread = ContentFixes.SpreadStacked(monsters, fixes);
         int filled = ContentFixes.FillEmptyInstances(settings, sceneFiles, monsters, fixes);

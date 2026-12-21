@@ -28,6 +28,34 @@ internal static class Research070Helpers
         session.RefreshWorkProperties();
     }
 
+    /// <summary>Lasting HP potions, instant HP potions and lasting SP potions a fighter takes into an instance run.</summary>
+    public const int HpPotionsCarried = 20, InstantPotionsCarried = 5, SpPotionsCarried = 20;
+
+    /// <summary>The potion supply of a level-120 fighter: the strongest lasting HP potion, the strongest instant one and the
+    /// strongest SP potion of the goods (GoodsDefinition, with the article's CoolingKind / CoolTime), HpPotionsCarried /
+    /// InstantPotionsCarried / SpPotionsCarried of each (one bag slot a kind, bought before the run).</summary>
+    public static List<SimPotion> PotionSupply(GameData data)
+    {
+        SimPotion Make(KeyValuePair<string, GoodsDefinition> pair, int carried) => new()
+        {
+            Name = pair.Key, Heal = pair.Value.Heal, Sp = pair.Value.Sp, Instant = pair.Value.Instant, Carried = carried,
+            CoolingKind = ItemCatalog.Number(pair.Key, "CoolingKind"), CoolMilliseconds = ItemCatalog.Number(pair.Key, "CoolTime"),
+        };
+        var goods = data.Items.Goods.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToList();
+        var supply = new List<SimPotion>();
+        if (goods.Where(p => p.Value.Heal > 0 && !p.Value.Instant).OrderByDescending(p => p.Value.Heal).FirstOrDefault() is { Key: not null } lasting)
+            supply.Add(Make(lasting, HpPotionsCarried));
+        if (goods.Where(p => p.Value.Heal > 0 && p.Value.Instant).OrderByDescending(p => p.Value.Heal).FirstOrDefault() is { Key: not null } instant)
+            supply.Add(Make(instant, InstantPotionsCarried));
+        if (goods.Where(p => p.Value.Sp > 0 && !p.Value.Instant).OrderByDescending(p => p.Value.Sp).FirstOrDefault() is { Key: not null } refresh)
+            supply.Add(Make(refresh, SpPotionsCarried));
+        return supply.Select(p => p.Fresh()).ToList();
+    }
+
+    /// <summary>A lasting potion's HP / SP a second for the session (ClientSession.PulsePotions).</summary>
+    public static int PotionPulse(GameData data, ClientSession session)
+        => data.Rules.Character.PotionPerSecond + data.Rules.Character.PotionPerHealingLevel * session.UniqueSkillLevel("US_HEAL");
+
     /// <summary>Founds a guild for the session on the server (relaxed founding rules, restored afterwards).</summary>
     public static Guild FoundGuild(ServerContext context, ClientSession session, string name)
     {

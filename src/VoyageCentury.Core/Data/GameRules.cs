@@ -116,26 +116,39 @@ public sealed class CharacterRules
     /// population and boss simulations' fallback); players use the flat rates below.</summary>
     public int HpRegenerationPermille { get; set; } = 50;
     public int SpRegenerationPermille { get; set; } = 50;
-    /// <summary>A player recovers 1 HP every this many milliseconds, whatever his max HP: twice BBO's rate (owner decision
-    /// 2026-12-21; BBO live, the tester: 407 ticks of +1 every 3.0 s standing, max HP 130-5,772; docs/research/bbo-deep/land.md);
-    /// 0 = the permille rule.</summary>
+    /// <summary>
+    /// A player recovers this share of his max HP a second, standing: twice BBO's rate (owner decision 2026-12-21). BBO gave
+    /// +1 HP every 3.005 s standing (311 ticks, docs/research/bbo-deep/land.md) at the tester's max HP of 320-612 (harmonic mean
+    /// 396.6; the 5,752-5,772 HP of an HP robe left out), i.e. 0.0839 % a second; doubled 0.1678 %. 0 = the permille rule.
+    /// </summary>
+    public double HpRegenerationPercentPerSecond { get; set; } = 0.1678;
+    /// <summary>Share of max SP a second, standing: twice BBO's (+1 SP every 4.998 s, 928 ticks, at max SP 198-305, harmonic
+    /// mean 210.9: 0.0949 % a second; doubled 0.1897 %).</summary>
+    public double SpRegenerationPercentPerSecond { get; set; } = 0.1897;
+    /// <summary>The floor under the percentage: at least 1 HP every this many milliseconds, twice BBO's flat 1 HP / 3.0 s
+    /// (owner decision 2026-12-21: recovery = the larger of the two; the percentage takes over above 397 max HP); 0 = no floor.</summary>
     public int HpRegenerationMilliseconds { get; set; } = 1500;
-    /// <summary>A player recovers 1 SP every this many milliseconds: twice BBO's rate (owner decision; BBO live: 928 ticks
-    /// every 5.0 s standing); 0 = permille.</summary>
+    /// <summary>At least 1 SP every this many milliseconds, twice BBO's 1 SP / 5.0 s (the percentage takes over above 211 max
+    /// SP); 0 = no floor.</summary>
     public int SpRegenerationMilliseconds { get; set; } = 2500;
     /// <summary>Recovery speed while sitting, percent of the standing speed (BBO live: HP every 2.0 s, SP every 3.32 s
     /// seated, 188 + 1,007 ticks: 150 %; so sitting is twice BBO's seated rate too).</summary>
     public int RestRegenerationPercent { get; set; } = 150;
 
     /// <summary>HP a standing player recovers per RegenerationSeconds tick (may be a fraction: carry it over).</summary>
-    public double HpPerTick(int maxHp) => HpRegenerationMilliseconds > 0
-        ? Math.Max(1, RegenerationSeconds) * 1000.0 / HpRegenerationMilliseconds
-        : Math.Max(1, (long)maxHp * HpRegenerationPermille / 1000);
+    public double HpPerTick(int maxHp) => Per(maxHp, HpRegenerationMilliseconds, HpRegenerationPercentPerSecond, HpRegenerationPermille);
 
     /// <summary>SP a standing player recovers per RegenerationSeconds tick (may be a fraction: carry it over).</summary>
-    public double SpPerTick(int maxSp) => SpRegenerationMilliseconds > 0
-        ? Math.Max(1, RegenerationSeconds) * 1000.0 / SpRegenerationMilliseconds
-        : Math.Max(1, (long)maxSp * SpRegenerationPermille / 1000);
+    public double SpPerTick(int maxSp) => Per(maxSp, SpRegenerationMilliseconds, SpRegenerationPercentPerSecond, SpRegenerationPermille);
+
+    private double Per(int max, int flatMilliseconds, double percentPerSecond, int permille)
+    {
+        int seconds = Math.Max(1, RegenerationSeconds);
+        double flat = flatMilliseconds > 0 ? seconds * 1000.0 / flatMilliseconds : 0;
+        double share = percentPerSecond > 0 ? Math.Max(0, max) * percentPerSecond / 100.0 * seconds : 0;
+        if (flat <= 0 && share <= 0) return Math.Max(1, (long)max * permille / 1000);
+        return Math.Max(flat, share);
+    }
     public int PotionPerSecond { get; set; } = 5;
     public int PotionPerHealingLevel { get; set; } = 1;
     /// <summary>A death destroys this share of the reputation (17173 zt2-1, 2005-2007: 3% [high]).</summary>
@@ -144,7 +157,17 @@ public sealed class CharacterRules
 
 public sealed class CombatRuleSet
 {
-    public int BaseAttack { get; set; } = 1;
+    /// <summary>Attack before the weapon (BBO live, the tester: AT = 5 + the weapon's AddAT at every weapon skill 1-11, in 0.70
+    /// units 2: a Short Gun's 7 then hits a level-1 Crab or Turtle for 4-5, docs/research/bbo-deep/land.md); was 1.</summary>
+    public int BaseAttack { get; set; } = 2;
+    /// <summary>The weapon skill adds nothing to attack up to this level (BBO live: skills 1-11 left AT unchanged), then
+    /// <see cref="WeaponSkillAttackPercent"/> % of a point a level, so a level-120 character keeps the attack it had when every
+    /// level counted (2 + 109 x 1.1 = 121 = the old 1 + 120).</summary>
+    public int WeaponSkillAttackFromLevel { get; set; } = 11;
+    public int WeaponSkillAttackPercent { get; set; } = 110;
+
+    /// <summary>Attack the fighting skill adds at this level (see <see cref="WeaponSkillAttackFromLevel"/>).</summary>
+    public int SkillAttack(int level) => Math.Max(0, level - WeaponSkillAttackFromLevel) * Math.Max(0, WeaponSkillAttackPercent) / 100;
     public int BaseHitRatio { get; set; } = 80;
     /// <summary>Lowest hit chance, whatever the dodge (BBO live, the tester in a dodge-240 robe: 36 of 721 swings of level 20-25
     /// monsters landed, 5 %; was 33).</summary>
@@ -184,11 +207,13 @@ public sealed class CombatRuleSet
     };
     public Dictionary<string, int> AttackMilliseconds { get; set; } = new()
     {
-        ["SKILL_HAND"] = 700,
-        ["SKILL_SWORD"] = 700,
-        ["SKILL_FALCHION"] = 700,
-        ["SKILL_AXE"] = 1000,
-        ["SKILL_SHOT"] = 1500,
+        // BBO live, the tester (docs/research/bbo-deep/land.md): intervals between two plain swings, gun 2.06 s (731), sword 1.38 s (215),
+        // axe 1.72 s (523), falchion 1.38 s (1,223); bare hands not logged, taken as the light blades. Was 0.7 / 0.7 / 0.7 / 1.0 / 1.5 s.
+        ["SKILL_HAND"] = 1400,
+        ["SKILL_SWORD"] = 1400,
+        ["SKILL_FALCHION"] = 1400,
+        ["SKILL_AXE"] = 1700,
+        ["SKILL_SHOT"] = 2100,
     };
     public int DefencePromotionPercentPerLevel { get; set; } = 1;
     public int DebuffPercentPerLevel { get; set; } = 2;

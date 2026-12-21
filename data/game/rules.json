@@ -92,6 +92,8 @@
     "RegenerationSeconds": 6,
     "HpRegenerationPermille": 50,
     "SpRegenerationPermille": 50,
+    "HpRegenerationPercentPerSecond": 0.1678,
+    "SpRegenerationPercentPerSecond": 0.1897,
     "HpRegenerationMilliseconds": 1500,
     "SpRegenerationMilliseconds": 2500,
     "RestRegenerationPercent": 150,
@@ -100,7 +102,9 @@
     "DeathReputationLossPercent": 3
   },
   "Combat": {
-    "BaseAttack": 1,
+    "BaseAttack": 2,
+    "WeaponSkillAttackFromLevel": 11,
+    "WeaponSkillAttackPercent": 110,
     "BaseHitRatio": 80,
     "HitFloorPercent": 5,
     "DamageSpreadPercent": 10,
@@ -118,11 +122,11 @@
       "SKILL_SHOT": -17
     },
     "AttackMilliseconds": {
-      "SKILL_HAND": 700,
-      "SKILL_SWORD": 700,
-      "SKILL_FALCHION": 700,
-      "SKILL_AXE": 1000,
-      "SKILL_SHOT": 1500
+      "SKILL_HAND": 1400,
+      "SKILL_SWORD": 1400,
+      "SKILL_FALCHION": 1400,
+      "SKILL_AXE": 1700,
+      "SKILL_SHOT": 2100
     },
     "DefencePromotionPercentPerLevel": 1,
     "DebuffPercentPerLevel": 2,

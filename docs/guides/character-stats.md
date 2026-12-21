@@ -25,13 +25,14 @@ Open the character window with **Ctrl+C**. Every number on it comes from three t
 | Max SP per Medicine level | +10 |
 | Max SP per level of a Spirit special skill | +5 |
 | Max HP / SP per profession level (once you have a profession) | +10 / +5 |
-| Base attack | 1 |
+| Base attack | 2 |
 | Base hit rating | 80 |
 | Lowest hit chance | 5 % |
 | Base load | 100 |
 | Load per level of a Practice special skill | +5 |
 | You can only walk above | 90 % of your load |
-| HP and SP recovery | 1 HP every 1.5 s and 1 SP every 2.5 s, whatever the maximum |
+| HP and SP recovery | 0.1678 % of max HP and 0.1897 % of max SP a second, but at least 1 HP every 1.5 s and 1 SP every 2.5 s |
+| Weapon skill levels that add no attack | 1-11, then +1.1 a level |
 | Recovery while resting (sitting) | 150 % of the standing speed |
 | Lasting potions restore | 5 HP or SP a second, +1 per Healing level |
 | Reputation lost when you fall | 3 % |
@@ -50,9 +51,9 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 
 ## Recovery
 
-- You recover **1 HP every 1.5 s** and **1 SP every 2.5 s**, whatever your maximum (twice the BBO rate); sitting makes it 150 %.
+- You recover **0.17 % of your max HP** and **0.19 % of your max SP** a second, but never less than **1 HP every 1.5 s** and **1 SP every 2.5 s** (twice the BBO rate).
 - The Bare-handed special skill **Restore concentration** adds 25 % per level to HP recovery.
-- **Resting** (sitting down) triples both. You cannot rest at sea.
+- **Resting** (sitting down) makes both 1.5 times as fast. You cannot rest at sea.
 - **Lasting potions** pour their healing in over time: 5 points a second, +1 a second per level of the Medicine special
   skill Healing. Drinking another adds to what is still left. The Alchemy special skill Effectiveness Enhancement adds
   10 % per level to every lasting potion you drink.
@@ -79,7 +80,7 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 
 ## Attack
 
-**Attack = 1 + level of the fighting skill you are using + attack bonus of your gear**
+**Attack = 2 + attack bonus of your gear + 1.1 for every level of the fighting skill you are using above 11**
 
 The weapon in your hand decides the skill: a sword trains and uses Sword-playing, a falchion Falchion-playing, an axe
 Axe-playing, a gun Shooting, and empty hands Bare-handed Fighting. A gathering tool held as a weapon swings like an axe;
@@ -107,9 +108,9 @@ per level of the Bare-handed special skill Defence Promotion)**.
 ## Hit and dodge
 
 - **Hit rating (Accuracy) = 80 + level of the fighting skill you are using + weapon bonus (table above) + gear hit bonus**
-- **Dodge rating (Dodging) = Bare-handed Fighting level + gear dodge bonus**
+- **Dodge rating (Dodging) = level of the fighting skill you are using + gear dodge bonus**
 
-When you swing, your chance to hit is your hit rating minus the target's dodge, in %, but never below 33 % or above
+When you swing, your chance to hit is your hit rating minus the target's dodge, in %, but never below 5 % or above
 100 %. See [[guide:land-combat|Land combat]] for damage.
 
 ## Load

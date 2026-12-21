@@ -24,8 +24,16 @@ public sealed class SimFighter
     /// <summary>Immune to sleep and silence (a cleansing potion / Holy Defense up when the boss casts).</summary>
     public bool Immune { get; init; }
 
+    /// <summary>Potions the fighter carries into the fight (counts are per fight: Fresh() gives the full supply back).</summary>
+    public List<SimPotion> Potions { get; init; } = [];
+    /// <summary>HP or SP a lasting potion restores a second (CharacterRules.PotionPerSecond + PotionPerHealingLevel x Healing).</summary>
+    public int PotionPulse { get; init; } = 5;
+
     internal int Hp, Sp;
     internal double HpCarry, SpCarry;
+    internal int HealPool, SpPool;
+    internal readonly Dictionary<int, long> CoolingUntil = [];
+    public int PotionsUsed { get; internal set; }
     internal float X, Z;
     internal long NextAttack, NextStun, SleepUntil, SilenceUntil, NextHeal, NextGroupHeal;
     internal float TargetX, TargetZ;
@@ -34,6 +42,28 @@ public sealed class SimFighter
     public long DamageDealt { get; internal set; }
     public long DamageTaken { get; internal set; }
     internal bool Alive => Hp > 0;
+
+    /// <summary>The same fighter with full HP / SP, no deaths and the full potion supply.</summary>
+    public SimFighter Fresh(string? name = null) => new()
+    {
+        Name = name ?? Name, Role = Role, MaxHp = MaxHp, MaxSp = MaxSp, Attack = Attack, Defence = Defence, Hit = Hit, Dodge = Dodge,
+        AttackMilliseconds = AttackMilliseconds, DamageReducePercent = DamageReducePercent, MoraleHpPerSp = MoraleHpPerSp, Stunner = Stunner,
+        Immune = Immune, PotionPulse = PotionPulse, Potions = Potions.Select(p => p.Fresh()).ToList(),
+    };
+}
+
+/// <summary>A potion kind in a fighter's bag (GoodsDefinition Heal / Sp / Instant, the article's CoolingKind and CoolTime).</summary>
+public sealed class SimPotion
+{
+    public string Name { get; init; } = "";
+    public int Heal { get; init; }
+    public int Sp { get; init; }
+    public bool Instant { get; init; }
+    public int CoolingKind { get; init; }
+    public int CoolMilliseconds { get; init; }
+    public int Carried { get; init; }
+    public int Left { get; internal set; }
+    public SimPotion Fresh() => new() { Name = Name, Heal = Heal, Sp = Sp, Instant = Instant, CoolingKind = CoolingKind, CoolMilliseconds = CoolMilliseconds, Carried = Carried, Left = Carried };
 }
 
 public sealed class SimResult
@@ -50,6 +80,11 @@ public sealed class SimResult
     public int Executions { get; set; }
     public int Sleeps { get; set; }
     public int AddsKilled { get; set; }
+    /// <summary>Potions the party drank, in the fight and in the rest after it.</summary>
+    public int PotionsUsed { get; set; }
+    /// <summary>Seconds of sitting after the fight (with the healer's heals and the potions still working) until every living
+    /// fighter has full HP and SP again (Run with rest: true; capped at 1,800).</summary>
+    public int RestSeconds { get; set; }
     /// <summary>Lowest HP share (percent) a living fighter has when the fight ends (the rest before the next pull).</summary>
     public int HpLeftPercent { get; set; } = 100;
     public string Log { get; set; } = "";
@@ -66,7 +101,9 @@ public sealed class SimResult
 /// melee kill the adds first, the gunner stuns the boss when it gathers a storm, everybody else in the circle steps out
 /// during the warning and comes back, the next fighter holds the boss while its target sleeps, the healer
 /// heals (research secB: Instant Heal = the caster's Max SP, 5 s cooldown, 100 SP; Group Heal 300 SP, 10 s, 10 m - its
-/// amount, a quarter of Max SP, is [server]), and fighters drink no potions (worst case).
+/// amount, a quarter of Max SP, is [server]), and fighters drink the potions they carry as a player would: an instant one (each
+/// kind on its CoolTime) below 40 % HP, a lasting HP potion below 80 % when none is working, a lasting SP potion whenever its
+/// SP fits; lasting potions pay PotionPulse a second (ClientSession.PulsePotions).
 /// </summary>
 public sealed class BossFightSim
 {
@@ -105,7 +142,7 @@ public sealed class BossFightSim
     }
 
     /// <summary>Runs the fight for at most limitSeconds (an instance copy lives 120-180 minutes).</summary>
-    public SimResult Run(MonsterDefinition boss, BossRule? rule, IReadOnlyList<MonsterDefinition> adds, IReadOnlyList<SimFighter> party, int limitSeconds = 7200)
+    public SimResult Run(MonsterDefinition boss, BossRule? rule, IReadOnlyList<MonsterDefinition> adds, IReadOnlyList<SimFighter> party, int limitSeconds = 7200, bool rest = false)
     {
         var result = new SimResult { Boss = boss.Name };
         var log = new System.Text.StringBuilder();
@@ -136,6 +173,7 @@ public sealed class BossFightSim
         bool secondPhase = false;
         MonsterDefinition? phaseTwo = rule is { SummonOnDeath: true } ? adds.FirstOrDefault() : null;
         int attackDelay = _combat.MonsterAttackMilliseconds;
+        long nextPulse = 1000;
 
         for (now = 0; now <= limitSeconds * 1000L; now += Step)
         {
@@ -239,7 +277,7 @@ public sealed class BossFightSim
                     monster.Target = party.Where(f => f.Alive && f.SleepUntil <= now).OrderBy(f => f.Role == "tank" ? 0 : f.Role == "melee" ? 1 : 2).FirstOrDefault()
                         ?? party.FirstOrDefault(f => f.Alive);
                 if (monster.Target == null || now < monster.NextAttack || now < monster.StunnedUntil) continue;
-                monster.NextAttack = now + attackDelay;
+                monster.NextAttack = now + CombatRules.MonsterAttackMilliseconds(_combat, monster.Definition);
                 SimFighter victim = monster.Target;
                 if (!Chance(CombatRules.HitPercent(_combat, CombatRules.MonsterHit(_combat, monster.Definition), victim.Dodge))) continue;
                 int taken = Damage(monster.Definition.Attack, Math.Max(0, victim.Defence - (now < defenceLossUntil ? defenceLoss : 0)));
@@ -250,10 +288,12 @@ public sealed class BossFightSim
                 }
                 Hurt(victim, taken, raw: false);
             }
+            // ---- potions
+            Potions(party, now, ref nextPulse);
             // ---- party acts
             foreach (SimFighter f in party.Where(f => f.Alive && f.SleepUntil <= now && !f.Moving))
             {
-                if (f.Role == "healer" && Heal(f, party, now)) continue;
+                if (f.Role == "healer" && Heal(f, party, now, 70)) continue;
                 if (now < f.NextAttack) continue;
                 f.NextAttack = now + f.AttackMilliseconds;
                 SimMonster? target = f.Role == "melee" ? minions.FirstOrDefault(m => m.Alive) ?? (main.Alive ? main : null) : main.Alive ? main : minions.FirstOrDefault(m => m.Alive);
@@ -273,20 +313,11 @@ public sealed class BossFightSim
                     log.AppendLine($"{now / 1000}s: second phase {phaseTwo.Name} {phaseTwo.Hp} HP");
                 }
             }
-            // ---- regeneration (CharacterRules.HpPerTick / SpPerTick, as ClientSession.Regenerate: flat points every RegenerationSeconds)
+            // ---- regeneration (CharacterRules.HpPerTick / SpPerTick, as ClientSession.Regenerate, every RegenerationSeconds)
             if (now >= nextRegen)
             {
                 nextRegen = now + _body.RegenerationSeconds * 1000L;
-                foreach (SimFighter f in party.Where(f => f.Alive))
-                {
-                    f.HpCarry += _body.HpPerTick(f.MaxHp);
-                    f.SpCarry += _body.SpPerTick(f.MaxSp);
-                    int hp = (int)f.HpCarry, sp = (int)f.SpCarry;
-                    f.HpCarry -= hp;
-                    f.SpCarry -= sp;
-                    f.Hp = Math.Min(f.MaxHp, f.Hp + hp);
-                    f.Sp = Math.Min(f.MaxSp, f.Sp + sp);
-                }
+                Regenerate(party, 100);
             }
             if (!main.Alive && (phaseTwo == null || secondPhase))
             {
@@ -296,6 +327,28 @@ public sealed class BossFightSim
         }
         result.Seconds = (int)(now / 1000);
         result.Milliseconds = now;
+        if (rest && result.Cleared && party.Any(f => f.Alive))
+        {
+            // Sit down (RestRegenerationPercent) until everybody is full; the healer keeps healing, the potions keep working.
+            long start = now, end = now + 1_800_000L;
+            int seated = Math.Max(100, _body.RestRegenerationPercent);
+            nextRegen = now + _body.RegenerationSeconds * 1000L;
+            while (now < end && party.Any(f => f.Alive && (f.Hp < f.MaxHp || f.Sp < f.MaxSp)))
+            {
+                now += Step;
+                Now = now;
+                Potions(party, now, ref nextPulse);
+                SimFighter? healer = party.FirstOrDefault(f => f.Role == "healer" && f.Alive);
+                if (healer != null) Heal(healer, party, now, 100);
+                if (now >= nextRegen)
+                {
+                    nextRegen = now + _body.RegenerationSeconds * 1000L;
+                    Regenerate(party, seated);
+                }
+            }
+            result.RestSeconds = (int)((now - start) / 1000);
+        }
+        result.PotionsUsed = party.Sum(f => f.PotionsUsed);
         result.Deaths = party.Sum(f => f.Deaths);
         result.Cleared &= party.Any(f => f.Alive);
         result.HpLeftPercent = party.Where(f => f.Alive).Select(f => (int)(100L * f.Hp / Math.Max(1, f.MaxHp))).DefaultIfEmpty(0).Min();
@@ -304,6 +357,69 @@ public sealed class BossFightSim
     }
 
     private long Now { get; set; }
+
+    private void Regenerate(IReadOnlyList<SimFighter> party, int percent)
+    {
+        foreach (SimFighter f in party.Where(f => f.Alive))
+        {
+            f.HpCarry += _body.HpPerTick(f.MaxHp) * percent / 100.0;
+            f.SpCarry += _body.SpPerTick(f.MaxSp) * percent / 100.0;
+            int hp = (int)f.HpCarry, sp = (int)f.SpCarry;
+            f.HpCarry -= hp;
+            f.SpCarry -= sp;
+            f.Hp = Math.Min(f.MaxHp, f.Hp + hp);
+            f.Sp = Math.Min(f.MaxSp, f.Sp + sp);
+        }
+    }
+
+    /// <summary>Drinking (ClientSession.UseItem: one article a use, each CoolingKind on its CoolTime) and the lasting potions'
+    /// pulse every second (ClientSession.PulsePotions: the HP pool ends when HP is full).</summary>
+    private static void Potions(IReadOnlyList<SimFighter> party, long now, ref long nextPulse)
+    {
+        foreach (SimFighter f in party.Where(f => f.Alive && f.SleepUntil <= now))
+        {
+            bool Ready(SimPotion p) => p.Left > 0 && (p.CoolingKind <= 0 || !f.CoolingUntil.TryGetValue(p.CoolingKind, out long until) || until <= now);
+            void Drink(SimPotion p)
+            {
+                p.Left--;
+                f.PotionsUsed++;
+                if (p.CoolingKind > 0 && p.CoolMilliseconds > 0) f.CoolingUntil[p.CoolingKind] = now + p.CoolMilliseconds;
+            }
+            if (f.Hp * 100L < f.MaxHp * 40L && f.Potions.Where(p => p.Instant && p.Heal > 0 && Ready(p)).MaxBy(p => p.Heal) is { } instant)
+            {
+                Drink(instant);
+                f.Hp = Math.Min(f.MaxHp, f.Hp + instant.Heal);
+            }
+            if (f.HealPool <= 0 && f.Hp * 100L < f.MaxHp * 80L && f.Potions.Where(p => !p.Instant && p.Heal > 0 && Ready(p)).MaxBy(p => p.Heal) is { } lasting)
+            {
+                Drink(lasting);
+                f.HealPool += lasting.Heal;
+            }
+            if (f.SpPool <= 0 && f.Potions.Where(p => !p.Instant && p.Sp > 0 && Ready(p) && f.Sp + p.Sp <= f.MaxSp).MaxBy(p => p.Sp) is { } refresh)
+            {
+                Drink(refresh);
+                f.SpPool += refresh.Sp;
+            }
+        }
+        if (now < nextPulse) return;
+        nextPulse = now + 1000;
+        foreach (SimFighter f in party.Where(f => f.Alive))
+        {
+            if (f.HealPool > 0)
+            {
+                int amount = Math.Min(f.PotionPulse, f.HealPool);
+                f.HealPool -= amount;
+                f.Hp = Math.Min(f.MaxHp, f.Hp + amount);
+                if (f.Hp >= f.MaxHp) f.HealPool = 0;
+            }
+            if (f.SpPool > 0)
+            {
+                int amount = Math.Min(f.PotionPulse, f.SpPool);
+                f.SpPool -= amount;
+                f.Sp = Math.Min(f.MaxSp, f.Sp + amount);
+            }
+        }
+    }
 
     private static bool InCircle(SimFighter f, float x, float z, float radius)
         => (f.X - x) * (f.X - x) + (f.Z - z) * (f.Z - z) <= radius * radius;
@@ -326,9 +442,9 @@ public sealed class BossFightSim
         f.Deaths++;
     }
 
-    /// <summary>Healer: Instant Heal (Max SP, 5 s, 100 SP) on the lowest member under 70 %, Group Heal (a quarter of Max SP,
-    /// 10 s, 300 SP) when two members within 10 m are under 80 %.</summary>
-    private bool Heal(SimFighter healer, IReadOnlyList<SimFighter> party, long now)
+    /// <summary>Healer: Instant Heal (Max SP, 5 s, 100 SP) on the lowest member under the threshold (70 % in a fight, 100 % at
+    /// rest), Group Heal (a quarter of Max SP, 10 s, 300 SP) when two members within 10 m are under 80 %.</summary>
+    private bool Heal(SimFighter healer, IReadOnlyList<SimFighter> party, long now, int threshold)
     {
         if (healer.SilenceUntil > now) return false;
         var near = party.Where(f => f.Alive && (f.X - healer.X) * (f.X - healer.X) + (f.Z - healer.Z) * (f.Z - healer.Z) <= 100 + 1e-3).ToList();
@@ -339,7 +455,7 @@ public sealed class BossFightSim
             foreach (SimFighter f in near) f.Hp = Math.Min(f.MaxHp, f.Hp + healer.MaxSp / 4);
             return true;
         }
-        SimFighter? low = party.Where(f => f.Alive && f.Hp * 100 < f.MaxHp * 70).OrderBy(f => (double)f.Hp / f.MaxHp).FirstOrDefault();
+        SimFighter? low = party.Where(f => f.Alive && f.Hp * 100L < f.MaxHp * (long)threshold).OrderBy(f => (double)f.Hp / f.MaxHp).FirstOrDefault();
         if (low != null && now >= healer.NextHeal && healer.Sp >= 100)
         {
             healer.NextHeal = now + 5_000;

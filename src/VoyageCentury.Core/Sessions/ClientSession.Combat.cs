@@ -43,10 +43,10 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// Natural recovery, run every RegenerationSeconds: a flat 1 HP every HpRegenerationMilliseconds and 1 SP every
-    /// SpRegenerationMilliseconds whatever the maximum (BBO live, docs/research/bbo-deep/land.md), RestRegenerationPercent of
+    /// Natural recovery, run every RegenerationSeconds: the larger of HpRegenerationPercentPerSecond of max HP and a flat 1 HP every
+    /// HpRegenerationMilliseconds (SP alike), twice BBO's rate (docs/research/bbo-deep/land.md), RestRegenerationPercent of
     /// that while sitting; Restore (US_HAND3, +25 % a level) and recovery buffs speed it up. Fractions carry over to the next
-    /// tick. A rule of 0 ms falls back to the old share of the maximum (HpRegenerationPermille).
+    /// tick (CharacterRules.HpPerTick; the permille share when neither rule is set).
     /// </summary>
     public void Regenerate()
     {
@@ -193,7 +193,8 @@ public sealed partial class ClientSession
             MaxSp += profession.SpPerLevel * level;
         }
 
-        int attack = combat.BaseAttack + skill + WornSum("AddAT");
+        // BBO live: the weapon skill adds no attack at levels 1-11 (CombatRuleSet.SkillAttack).
+        int attack = combat.BaseAttack + combat.SkillAttack(skill) + WornSum("AddAT");
         if (StateActive("IsUSSword3")) attack = attack * (100 + combat.BuffPercentPerLevel * UniqueSkillLevel("US_SWORD3")) / 100;
 
         int stancePenalty = combat.DefencePercent.GetValueOrDefault(fight);

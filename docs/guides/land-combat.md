@@ -30,22 +30,22 @@ leave you thinly protected; axes are slow but hit hard enough to make up for it.
 <!-- gen:combat-weapons -->
 | Fighting skill | Swing every | Reach (monsters) | Reach (players) | Hit rating bonus | Armour defence counted |
 |---|---|---|---|---|---|
-| [[skill:SKILL_HAND\|Bare-handed Fighting]] | 0.7 s | 2.5 m | 3.5 m | 0 | 100% |
-| [[skill:SKILL_SWORD\|Sword-playing]] | 0.7 s | 2.5 m | 3.5 m | +16 | 100% |
-| [[skill:SKILL_FALCHION\|Falchion-playing]] | 0.7 s | 2.5 m | 3.5 m | 0 | 120% |
-| [[skill:SKILL_AXE\|Axe-playing]] | 1.0 s | 2.5 m | 3.5 m | 0 | 80% |
-| [[skill:SKILL_SHOT\|Shooting]] | 1.5 s | 12 m | 14 m | -17 | 30% |
+| [[skill:SKILL_HAND\|Bare-handed Fighting]] | 1.4 s | 2.5 m | 3.5 m | 0 | 100% |
+| [[skill:SKILL_SWORD\|Sword-playing]] | 1.4 s | 2.5 m | 3.5 m | +16 | 100% |
+| [[skill:SKILL_FALCHION\|Falchion-playing]] | 1.4 s | 2.5 m | 3.5 m | 0 | 120% |
+| [[skill:SKILL_AXE\|Axe-playing]] | 1.7 s | 2.5 m | 3.5 m | 0 | 80% |
+| [[skill:SKILL_SHOT\|Shooting]] | 2.1 s | 12 m | 14 m | -17 | 30% |
 <!-- /gen -->
 
 Reach against players is a little longer than the reach against monsters, to make up for players moving. Swing times
-and reach are server values *(est.)*.
+follow the BBO live game (Bounty Bay Online, 2026 log; bare hands as the light blades), reach is a server value *(est.)*.
 
 ## Your attack, defence, hit and dodge
 
 All four are worked out from your skill level and your gear (see [[guide:character-stats|Character stats]] for the full
 list of gear bonuses):
 
-- **Attack** = 1 + level of the fighting skill in use + attack bonus of your gear.
+- **Attack** = 2 + attack bonus of your gear; the fighting skill in use adds nothing up to level 11, then 1.1 a level above 11.
 - **Defence** = defence of your gear x (weapon share from the table above + 1 % per level of the Defence Promotion
   special skill). Fighting bare-handed adds half your Bare-handed Fighting level before the share is applied.
 - **Hit rating** = 80 + level of the fighting skill in use + the weapon's hit bonus + gear hit bonus.
@@ -214,7 +214,7 @@ corpse or when you leave the area.
 
 ## Resting and recovery
 
-- You recover 1 HP every 1.5 seconds and 1 SP every 2.5 seconds, whatever your maximum. The Restore concentration special skill raises HP recovery
+- You recover 0.17 % of your max HP and 0.19 % of your max SP a second, but never less than 1 HP every 1.5 seconds and 1 SP every 2.5 seconds. The Restore concentration special skill raises HP recovery
   by a quarter per level.
 - Click the **Rest** icon in the Command window to sit down: you recover one and a half times as fast. Rest only works on land.
 - Potions and food heal at once or over time (see [[guide:crafting|Crafting]] for cooking and medicine).

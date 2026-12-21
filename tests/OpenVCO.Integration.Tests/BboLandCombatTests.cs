@@ -10,7 +10,8 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>
 /// Land combat, experience and recovery rules taken from the tester's BBO live research log (docs/research/bbo-deep/land.md, research
 /// checkpoint 20261221T1420Z): swing intervals, hit ratings and the hit floor, fast monsters, the Bare-handed share, the killing
-/// blow's experience, dodge from the weapon skill and the flat HP / SP recovery.
+/// blow's experience, dodge from the weapon skill, attack without the weapon skill up to level 11, early damage and the HP / SP
+/// recovery (twice BBO's, owner decision 2026-12-21).
 /// </summary>
 [Collection("server")]
 public sealed class BboLandCombatTests
@@ -28,8 +29,13 @@ public sealed class BboLandCombatTests
     public void Swings_hits_and_monster_blows_follow_the_live_timings()
     {
         CombatRuleSet combat = Context.Data.Rules.Combat;
-        // player swing intervals stay as they were: BBO's (gun 2.06, sword 1.38, axe 1.72, falchion 1.38 s) would cut level-120
-        // damage per second by 30-50 % and fail the instance balance (owner decision, docs/research/bbo-deep/land.md)
+        // 731 gun, 215 sword, 523 axe and 1,223 falchion intervals between two plain swings (medians 2.06 / 1.38 / 1.72 / 1.38 s);
+        // bare hands (not logged) swing as the light blades
+        Assert.Equal(2100, combat.AttackMilliseconds["SKILL_SHOT"]);
+        Assert.Equal(1400, combat.AttackMilliseconds["SKILL_SWORD"]);
+        Assert.Equal(1700, combat.AttackMilliseconds["SKILL_AXE"]);
+        Assert.Equal(1400, combat.AttackMilliseconds["SKILL_FALCHION"]);
+        Assert.Equal(1400, combat.AttackMilliseconds["SKILL_HAND"]);
         // the character sheet: 80 + skill bare-handed and with an axe, 96 + skill with a sword, 63 + skill with a gun
         Assert.Equal(16, combat.HitBonus["SKILL_SWORD"]);
         Assert.Equal(-17, combat.HitBonus["SKILL_SHOT"]);
@@ -40,6 +46,28 @@ public sealed class BboLandCombatTests
         Assert.Equal(1000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Red Fox" }));
         Assert.Equal(1000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Coyote" }));
         Assert.Equal(2000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Crab" }));
+    }
+
+    [Fact]
+    public void The_weapon_skill_adds_no_attack_up_to_level_11_and_early_blows_hit_as_in_BBO()
+    {
+        CombatRuleSet combat = Context.Data.Rules.Combat;
+        Assert.Equal(2, combat.BaseAttack);
+        Assert.Equal(0, combat.SkillAttack(1));
+        Assert.Equal(0, combat.SkillAttack(11));
+        Assert.Equal(1, combat.SkillAttack(12));
+        // level 120: 2 + 109 x 1.1 = 121, the attack the old 1 + 120 gave
+        Assert.Equal(121, combat.BaseAttack + combat.SkillAttack(120));
+        MonsterDefinition Mob(string name) => Context.Data.Monsters.Values.Where(m => m.Name == name).OrderBy(m => m.Id).First();
+        double Blow(int addAt, string monster) => Math.Max(1, CombatRules.Raw(combat, combat.BaseAttack + addAt, Mob(monster).Defence));
+        // BBO means (the tester, research checkpoint 20261221T1420Z): Short Gun (AddAT 7) on a Crab 4.48 (n=56), on a Red Fox 4.47
+        // (n=247); Cutlass (4) on a Pheasant or Hedgehog 2.0 (n=127); falchion (5) on a Pheasant 2.82 (n=65); bare hands 1
+        Assert.InRange(Blow(7, "Crab"), 4.0, 5.0);
+        Assert.InRange(Blow(7, "Red Fox"), 3.8, 5.0);
+        Assert.InRange(Blow(4, "Pheasant"), 1.7, 2.5);
+        Assert.InRange(Blow(4, "Hedgehog"), 1.7, 2.5);
+        Assert.InRange(Blow(5, "Pheasant"), 2.3, 3.2);
+        Assert.Equal(1, Blow(0, "Red Fox"));
     }
 
     [Fact]
@@ -55,23 +83,31 @@ public sealed class BboLandCombatTests
     }
 
     [Fact]
-    public void Recovery_is_a_flat_point_every_few_seconds()
+    public void Recovery_is_twice_BBO_flat_or_a_share_of_the_maximum_whichever_is_larger()
     {
         CharacterRules body = Context.Data.Rules.Character;
-        // BBO: 1 HP every 3.0 s and 1 SP every 5.0 s whatever the maximum (max HP 130-5,772 alike), 150 % while sitting;
-        // Reborn recovers twice as fast (owner decision 2026-12-21): 1 HP / 1.5 s, 1 SP / 2.5 s
+        // BBO: 1 HP every 3.005 s at the tester's max HP (harmonic mean 396.6) and 1 SP every 4.998 s at max SP 210.9, 150 % sitting;
+        // Reborn: twice that, the larger of a flat 1 HP / 1.5 s (1 SP / 2.5 s) and the same rate as a share of the maximum
+        // (owner decision 2026-12-21)
         Assert.Equal(1500, body.HpRegenerationMilliseconds);
         Assert.Equal(2500, body.SpRegenerationMilliseconds);
-        Assert.Equal(4.0, body.HpPerTick(130), 6);
-        Assert.Equal(4.0, body.HpPerTick(5772), 6);
-        Assert.Equal(2.4, body.SpPerTick(200), 6);
+        Assert.Equal(0.1678, body.HpRegenerationPercentPerSecond, 6);
+        Assert.Equal(0.1897, body.SpRegenerationPercentPerSecond, 6);
         Assert.Equal(150, body.RestRegenerationPercent);
-        var old = new CharacterRules { HpRegenerationMilliseconds = 0, SpRegenerationMilliseconds = 0 };
-        Assert.Equal(10, old.HpPerTick(200));
+        // at the tester's maxima: one point every 1.50 s and 2.50 s, twice BBO's
+        Assert.InRange(6.0 / body.HpPerTick(397), 1.49, 1.51);
+        Assert.InRange(6.0 / body.SpPerTick(211), 2.49, 2.51);
+        // below the break-even the flat floor: 4 HP and 2.4 SP a 6 s tick (a starting character)
+        Assert.Equal(4.0, body.HpPerTick(130), 6);
+        Assert.Equal(2.4, body.SpPerTick(150), 6);
+        // a level-120 body (5,000 HP): the share, 50 HP a tick (it was 250 at 5 % / 6 s)
+        Assert.Equal(50.34, body.HpPerTick(5000), 2);
+        // neither rule set: the old permille share
+        Assert.Equal(10, new CharacterRules { HpRegenerationPercentPerSecond = 0, HpRegenerationMilliseconds = 0 }.HpPerTick(200));
     }
 
     [Client070InstallFact]
-    public async Task A_session_dodges_with_its_weapon_skill_and_recovers_flat_points()
+    public async Task A_session_dodges_with_its_weapon_skill_and_recovers_a_share_of_its_maximum()
     {
         const string account = "bbolandiri";
         using var client = new GameClient(new GameClientOptions
@@ -93,21 +129,19 @@ public sealed class BboLandCombatTests
             // as the tester with a sword at 4 and Bare-handed at 6-7 (her dodge 9 = the dress's 5 + 4): dodge 4, hit 100 (80 + 4 + 16)
             Assert.Equal(4, s.Properties.Int("DodgeRatio"));
             Assert.Equal(100, s.Properties.Int("HitRatio"));
+            // attack 2 + the Cutlass's 4: the sword level adds nothing yet (the tester's AT stayed 5 + AddAT up to skill 11)
+            Assert.Equal(6, s.Properties.Int("AT"));
+            Research070Helpers.SetSkill(Context, s, "SKILL_SWORD", 20);
+            s.RefreshStats();
+            Assert.Equal(2 + 9 * 110 / 100 + 4, s.Properties.Int("AT"));
 
-            // one 6 s tick: 4 HP and 2.4 SP (the fraction carries), at any max HP
+            // five 6 s ticks, the fractions carried: 5 x the tick's amount (flat floor or share, the larger)
+            CharacterRules body = Context.Data.Rules.Character;
             s.SetHp(1);
             s.SetSp(1);
-            s.Regenerate();
-            Assert.Equal(5, s.Hp);
-            Assert.Equal(3, s.Sp);
-            s.Regenerate();
-            Assert.Equal(9, s.Hp);
-            Assert.Equal(5, s.Sp);
-            s.Regenerate();
-            s.Regenerate();
-            s.Regenerate();
-            Assert.Equal(21, s.Hp);
-            Assert.Equal(13, s.Sp); // 5 ticks x 2.4 = 12
+            for (int i = 0; i < 5; i++) s.Regenerate();
+            Assert.Equal(1 + (int)Math.Floor(5 * body.HpPerTick(s.MaxHp) + 1e-9), s.Hp);
+            Assert.Equal(1 + (int)Math.Floor(5 * body.SpPerTick(s.MaxSp) + 1e-9), s.Sp);
         }
     }
 

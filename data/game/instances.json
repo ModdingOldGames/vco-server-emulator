@@ -19,6 +19,7 @@
       "ConsumeEntryItem": true,
       "TeamMax": 5,
       "LifetimeMinutes": 180,
+      "MonsterHpPercent": 50,
       "EmptyMinutes": 10,
       "DailyEntries": 0,
       "FloorKeys": {
@@ -43,6 +44,7 @@
       "TeamMax": 5,
       "TeamRequired": false,
       "LifetimeMinutes": 120,
+      "MonsterHpPercent": 50,
       "EmptyMinutes": 10,
       "DailyEntries": 0,
       "FloorKeys": {},

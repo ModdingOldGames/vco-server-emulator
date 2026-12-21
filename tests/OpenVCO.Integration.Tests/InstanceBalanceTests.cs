@@ -149,23 +149,11 @@ public sealed class InstanceBalanceTests
             Name = s.Name, Role = role, MaxHp = s.MaxHp, MaxSp = s.MaxSp, Attack = s.Properties.Int("AT"), Defence = s.Properties.Int("DF"),
             Hit = s.Properties.Int("HitRatio"), Dodge = s.Properties.Int("DodgeRatio"), AttackMilliseconds = attackMs,
             DamageReducePercent = s.BuffEffect("DamageReducePercent") - s.BuffEffect("DamageTakenPercent"), Stunner = role == "ranged",
+            Potions = Research070Helpers.PotionSupply(Context.Data), PotionPulse = Research070Helpers.PotionPulse(Context.Data, s),
         };
     }
 
-    private static List<SimFighter> Fresh(IEnumerable<SimFighter> party)
-        => party.Select(f => new SimFighter
-        {
-            Name = f.Name, Role = f.Role, MaxHp = f.MaxHp, MaxSp = f.MaxSp, Attack = f.Attack, Defence = f.Defence, Hit = f.Hit, Dodge = f.Dodge,
-            AttackMilliseconds = f.AttackMilliseconds, DamageReducePercent = f.DamageReducePercent, Stunner = f.Stunner,
-        }).ToList();
-
-    /// <summary>Seconds of regeneration (CharacterRules) to get from the given HP share back to full.</summary>
-    private int RestSeconds(int hpLeftPercent)
-    {
-        CharacterRules body = Context.Data.Rules.Character;
-        int perTick = Math.Max(1, body.HpRegenerationPermille / 10);
-        return (100 - Math.Clamp(hpLeftPercent, 0, 100) + perTick - 1) / perTick * body.RegenerationSeconds;
-    }
+    private static List<SimFighter> Fresh(IEnumerable<SimFighter> party) => party.Select(f => f.Fresh()).ToList();
 
     private static readonly Regex SpecialHp = new(@"x[\d.]+ boss|elite|0\.70 (normal|boss) factor", RegexOptions.Compiled);
 
@@ -227,12 +215,7 @@ public sealed class InstanceBalanceTests
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
-    private static SimFighter Clone(SimFighter f, string name)
-        => new()
-        {
-            Name = name, Role = f.Role, MaxHp = f.MaxHp, MaxSp = f.MaxSp, Attack = f.Attack, Defence = f.Defence, Hit = f.Hit, Dodge = f.Dodge,
-            AttackMilliseconds = f.AttackMilliseconds, DamageReducePercent = f.DamageReducePercent, Stunner = f.Stunner,
-        };
+    private static SimFighter Clone(SimFighter f, string name) => f.Fresh(name);
 
     private static readonly (string Role, int Route, string Weapon)[] Roles =
         [("tank", 2, "SKILL_AXE"), ("melee", 1, "SKILL_SWORD"), ("melee", 3, "SKILL_FALCHION"), ("ranged", 4, "SKILL_SHOT"), ("healer", 5, "SKILL_SWORD")];
@@ -255,14 +238,14 @@ public sealed class InstanceBalanceTests
             var failures = new List<string>();
             foreach (InstanceDefinition instance in Instances.Instances.Where(i => i.Key is "hurricane" or "maya"))
             {
-                double total = 0;
+                double total = 0, instancePotions = 0;
                 foreach (int floor in instance.Floors)
                 {
                     if (floor == InstanceDirectory.Vault) continue; // the pirates belong to a different copy
                     List<MonsterDefinition> all = data.Monsters.Values.Where(m => m.Scene == floor).OrderBy(m => m.Id).ToList();
                     // Everything that stands on the floor or rises from the rescue; summoned adds come with their boss.
                     List<MonsterDefinition> pulls = all.Where(m => m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey).ToList();
-                    double floorSeconds = 0, trash = 0, rest = 0, fight = 0;
+                    double floorSeconds = 0, trash = 0, rest = 0, fight = 0, potions = 0;
                     int deaths = 0, fights = 0;
                     var normalTtk = new List<int>();
                     foreach (MonsterDefinition monster in pulls)
@@ -272,11 +255,13 @@ public sealed class InstanceBalanceTests
                         double seconds = 0;
                         foreach (int seed in new[] { 1, 2, 3 })
                         {
-                            SimResult r = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed + monster.Id).Run(monster, rule, adds, Fresh(party), 3600);
+                            // The fight, then the rest sitting down (healer's heals, potions still working) to full HP and SP.
+                            SimResult r = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed + monster.Id).Run(monster, rule, adds, Fresh(party), 3600, rest: true);
                             if (!r.Cleared) failures.Add($"{monster.Name} ({floor}, seed {seed}): {r}");
                             deaths += r.Deaths;
-                            seconds += r.Seconds + RestSeconds(r.HpLeftPercent) + WalkPerPullSeconds;
-                            rest += RestSeconds(r.HpLeftPercent) / 3.0;
+                            seconds += r.Seconds + r.RestSeconds + WalkPerPullSeconds;
+                            rest += r.RestSeconds / 3.0;
+                            potions += r.PotionsUsed / 3.0;
                             fight += r.Seconds / 3.0;
                             if (seed == 1 && rule == null && monster.Boss.Length == 0 && monster.Hp < 70_000) normalTtk.Add(r.Seconds);
                         }
@@ -285,6 +270,7 @@ public sealed class InstanceBalanceTests
                         if (rule == null) trash += seconds / 3;
                     }
                     total += floorSeconds;
+                    instancePotions += potions;
                     normalTtk.Sort();
                     _output.WriteLine($"{instance.Key} {floor}: {pulls.Count} pulls, clear {floorSeconds / 60:0.0} min (fighting {fight / 60:0.0}, resting {rest / 60:0.0}, walking {pulls.Count * WalkPerPullSeconds / 60.0:0.0}; trash + elites {trash / 60:0.0} min), normal TTK median "
                                       + (normalTtk.Count > 0 ? $"{normalTtk[normalTtk.Count / 2]} s" : "-") + $", deaths {deaths} in {fights} fights");
@@ -292,7 +278,10 @@ public sealed class InstanceBalanceTests
                     if (normalTtk.Count > 0 && (normalTtk[normalTtk.Count / 2] < InstanceTtkMinSeconds || normalTtk[normalTtk.Count / 2] > InstanceTtkMaxSeconds))
                         failures.Add($"{instance.Key} {floor}: normal TTK median {normalTtk[normalTtk.Count / 2]} s outside the researched {InstanceTtkMinSeconds:0}-{InstanceTtkMaxSeconds:0} s");
                 }
-                _output.WriteLine($"{instance.Key}: full clear {total / 60:0.0} min of {instance.LifetimeMinutes}");
+                // No shop inside the copy: the whole run lives on the potions the party took in.
+                int carried = party.Sum(f => f.Potions.Sum(p => p.Carried));
+                _output.WriteLine($"{instance.Key}: full clear {total / 60:0.0} min of {instance.LifetimeMinutes}, {instancePotions:0} potions of the {carried} carried");
+                if (instancePotions > carried) failures.Add($"{instance.Key}: {instancePotions:0} potions drunk > {carried} carried");
                 if (total > instance.LifetimeMinutes * 60) failures.Add($"{instance.Key}: full clear {total / 60:0.0} min > {instance.LifetimeMinutes} min lifetime");
             }
             Assert.True(failures.Count == 0, string.Join("\n", failures));

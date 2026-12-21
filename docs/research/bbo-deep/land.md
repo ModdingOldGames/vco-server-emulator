@@ -24,9 +24,32 @@ The tester: WorkType 5 (Armed Businessman), weapon skills 1-11, Bare-handed 1-24
 | Skill curve | 179 skill caps up to level 24 = 50(L+1)^3 (`xp_caps`) | 50(L+1)^3 | unchanged (confirmed) | high |
 | Vocation curve | WorkExpMax at 20 levels (4-29): round(L^3 x 389/13), 17 exact, 3 off by one | 50(L-1)^3 [estimate] | **round(L^3 x 389/13)** (`Vocation.ExperienceToNext`) | high for 4-29, formula beyond |
 | Favoured-skill vocation bonus | gun (favoured by Armed Businessman) fights paid 56-62 % of the 0.70 KillExp in vocation EXP, other weapons 20-42 %; the user's own non-favoured gun 40 %; kill-blow ratio favoured / other 3.0 | 0 % | **+50 %** (`Vocation.FavouredSkillBonusPercent`; 40 % -> 60 %) | medium (one profession) |
-| HP recovery | 407 ticks of +1 HP every 3.0 s standing, max HP 130-5,772 alike; 188 ticks every 2.0 s seated | 5 % of max HP / 6 s, x3 seated | **1 HP / 1.5 s** = twice BBO (owner decision 2026-12-21) (`Character.HpRegenerationMilliseconds`) | high |
-| SP recovery | 928 ticks of +1 SP every 5.0 s standing, 1,007 ticks every 3.32 s seated | 5 % of max SP / 6 s, x3 seated | **1 SP / 2.5 s** = twice BBO (owner decision) (`Character.SpRegenerationMilliseconds`) | high |
-| Sitting | seated = 1.5x standing for both HP and SP; Recovery skill (restore_rank 0-2) made no measurable difference | x 3 | **150 %** (`Character.RestRegenerationPercent`) | high |
+| HP recovery | 407 ticks of +1 HP every 3.0 s standing (311 at max HP 320-612: mean 3.005 s, harmonic mean max HP 396.6), flat even at 5,752-5,772 HP (96 ticks, an HP robe); 188 ticks every 2.0 s seated | 5 % of max HP / 6 s, x3 seated | **the larger of 1 HP / 1.5 s and 0.1678 % of max HP a second** (owner decisions 2026-12-21: twice BBO at the tester's levels, a share of the maximum so high levels stay playable, BBO's doubled flat rate as the floor) (`Character.HpRegenerationMilliseconds` 1500, `HpRegenerationPercentPerSecond` 0.1678) | high (rate), derived (share) |
+| SP recovery | 928 ticks of +1 SP every 4.998 s standing, 1,007 ticks every 3.32 s seated; max SP 198-305 (harmonic mean 210.9) | 5 % of max SP / 6 s, x3 seated | **the larger of 1 SP / 2.5 s and 0.1897 % of max SP a second** (`SpRegenerationMilliseconds` 2500, `SpRegenerationPercentPerSecond` 0.1897) | high (rate), derived (share) |
+| Sitting | seated = 1.5x standing for both HP and SP; Recovery skill (restore_rank 0-2) made no measurable difference | x 3 | **150 %** of the above (`Character.RestRegenerationPercent`) | high |
+| Player swing speed | intervals between two plain swings: gun 2.06 s (n=731), sword 1.38 s (215), axe 1.72 s (523), falchion 1.38 s (1,223); no bare-hand fights | 1.5 / 0.7 / 1.0 / 0.7 s, bare hands 0.7 s | **2.1 / 1.4 / 1.7 / 1.4 s, bare hands 1.4 s** (the light blades) (owner decision) (`Combat.AttackMilliseconds`) | high (bare hands: estimate) |
+| Attack | sheet AT = 5 + weapon AddAT at every weapon skill 1-11 (gun AT 12 at skills 1-6) | 1 + skill + AddAT | **2 + AddAT, + 1.1 a skill level above 11** (2 + 109 x 1.1 = 121 = the old value at 120) (`Combat.BaseAttack` 2, `WeaponSkillAttackFromLevel` 11, `WeaponSkillAttackPercent` 110) | high (1-11), fitted (above) |
+| Hurricane / Mayan monster HP | consequence of the swing speed (level-120 party damage a second x ~0.56) and the slower recovery (longer rests) | documented 0.70 HP | **50 % of the documented HP on those floors** (`instances.json MonsterHpPercent`; monsters.json keeps the 0.70 numbers). 55 % still overran the copy lifetimes (182 / 124 min) | balance fit |
+
+**Regen derivation.** BBO's rate at the tester's maxima: HP 1 / (3.005 s x 396.6) = 0.0839 % of max a second, SP 1 / (4.998 s x 210.9) =
+0.0949 %; doubled 0.1678 % and 0.1897 %. At those maxima the share gives exactly 1 HP / 1.50 s and 1 SP / 2.50 s, the doubled flat
+rate, which stays as the floor below the break-even (397 max HP, 211 max SP). A level-120 body of 5,000 HP recovers 50 HP a 6 s
+tick (was 250). The econ agent's gathering check (4 SP a stroke, one stroke per 12 s, 1 hour, max SP 100 / 200 / 500) keeps all
+300 strokes an hour.
+
+**Early damage check** (our formula A^2 / (A + D + 9), A = 2 + AddAT at skill <= 11, D = the 0.70 monster DF; BBO means, n):
+Short Gun (AddAT 7) on a Crab 4.50 (BBO 4.48, n=56), on a Red Fox 4.05 (4.47, n=247); Cutlass (4) on a Pheasant 2.12 (2.02, n=64),
+on a Hedgehog 2.40 (2.00, n=63); falchion (5) on a Pheasant 2.72 (2.82, n=65); bare hands 1. A free fit over 1,305 blows of 26
+weapon / monster pairs (`land_fit2.py`) prefers base 3 with a defence offset of 19 (mean error 18 % against 19 % for base 2 / offset
+15); base 2 with the unchanged offset 9 meets every early target above, so the offset stays.
+
+**Balance simulation.** BossFightSim parties now carry and drink potions as players do: the strongest lasting HP potion (1,500 HP,
+x20), the strongest instant one (500 HP, x5, 600 s CoolTime per cooling kind) and the strongest SP potion (600 SP, x20); an
+instant below 40 % HP, a lasting HP potion below 80 % when none is working, an SP potion whenever it fits; lasting potions pay 5 a
+second (PotionPerSecond). After each pull the party sits (150 %) with the healer healing until everybody has full HP and SP
+(the old test added a fixed 5 %-a-tick rest). Results: every floor boss cleared with no deaths, all four Mayan prisoners saved
+(33 s a kill against 90 s), Hurricane cleared in 171 of 180 min (50 of 225 potions), Maya in 117 of 120 min (22 of 225). The
+margins are thin: before these changes the runs took 127 and 100 min.
 
 Monsters keep the 5 %-of-max permille recovery (not measured). Restore concentration (US_HAND3) still adds 25 %/level on top.
 
@@ -41,24 +64,15 @@ Monsters keep the 5 %-of-max permille recovery (not measured). Restore concentra
   vs 0.70's 0-7). Kept 0.70. Mad Blacksmith, Evil Alchemist and Wolf Lord are raised zones in BBO (lvl 20/25 vs our 10/15):
   excluded from fits.
 
-## Needs owner decision
+## Owner decisions taken (2026-12-21)
 
-1. **Player swing speed.** BBO: gun 2.06 s (n=731), sword 1.38 s (215), axe 1.72 s (523), falchion 1.38 s (1,223); ours
-   0.7 / 0.7 / 1.0 / 1.5 s (bare hands 0.7 s, not measured). Matching BBO cuts land damage per second by 30-50 % and the
-   geared level-120 party then fails the Hurricane / Maya floor bosses (BossBalanceTests, InstanceBalanceTests). Not
-   changed. Options: adopt BBO swings and lower instance boss HP, or keep ours.
-2. **Weapon skill in attack.** BBO AT = 5 + gear AddAT; the weapon skill adds nothing at skills 1-11 (gun AT 12 at skills
-   1-6). BBO damage ~ 0.75 (A - 0.9 D), floor 0.2 A, spread +-6 % of A. Our A = 1 + skill + AddAT over-delivers vs BBO
-   blows by 1.5-2x at skills 3-8 (Red Fox, gun skill 6: ours 7.8, BBO 4.46), exact at skill 1. Dropping the skill term
-   breaks the level-120 balance. Not changed; a bigger DefenceOffset is the gentler option.
-3. **Doubled regen breaks the level-120 boss sims.** The owner's 2x-BBO flat recovery (1 HP / 1.5 s, 1 SP / 2.5 s) is far
-   below the old 5 %/6 s for a level-120 body (5,000 HP: 250 HP / 6 s before, 4 now). The healer of the simulated party runs
-   dry and BossBalanceTests / InstanceBalanceTests fail (Lizard man Lens, Patty, Mayan Clan Leader...). Options: potions in
-   the sim and in play (that is how BBO players sustain), a level-scaled recovery, or easier bosses.
-4. **Item drop tables** (small samples, <= 16 kills each; not changed): Red Fox Worn Hide 1/16 (ours 100 %, quest item,
-   probably quest-gated); Reindeer Rare young pilose antler 1/8 (ours 60 %); Wild Wolf fang 0/7 (ours 60 %); Goat nothing in
-   7 kills but a helmet (ours 5 entries); Bellwether Sheep horn 4/4 (ours 60 %). Agree: Hedgehog Spine 12 in 10, Crab
-   Pincers 8 in 6, Turtle Shell 2/2, Jackal fang 2/3, Red Fox L1 Leather 4/16.
+1. Recovery: twice BBO's rate at the tester's levels, as a share of the maximum, with twice BBO's flat rate as the floor (above).
+2. Player swing speed: BBO's intervals; Hurricane / Mayan monster HP lowered to 50 % so the level-120 party clears as before.
+3. Weapon skill in attack: none at levels 1-11 as in BBO, a scaling term above that keeps level 120 where it was.
+4. **Item drop tables: kept** (samples of 16 kills or fewer). BBO observations for the next research pass, which needs 100+
+   kills a monster: Red Fox Worn Hide 1/16 (ours 100 %, a quest item, probably quest-gated); Reindeer Rare young pilose antler
+   1/8 (ours 60 %); Wild Wolf fang 0/7 (ours 60 %); Goat nothing in 7 kills but a helmet (ours 5 entries); Bellwether Sheep horn
+   4/4 (ours 60 %). Agree: Hedgehog Spine 12 in 10, Crab Pincers 8 in 6, Turtle Shell 2/2, Jackal fang 2/3, Red Fox L1 Leather 4/16.
 
 ## Open questions
 

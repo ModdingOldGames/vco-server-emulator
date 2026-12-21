@@ -326,8 +326,8 @@ public sealed partial class ActivitySimulator
         CombatRuleSet combat = Data.Rules.Combat;
         string skill = _progress.FightSkill(record);
         int level = Math.Max(1, _progress.SkillLevel(record, skill));
-        // ClientSession.ComputeStats: AT = BaseAttack + fighting skill level + the worn articles' AddAT.
-        double attack = combat.BaseAttack + level + _progress.WeaponAttack(record);
+        // ClientSession.ComputeStats: AT = BaseAttack + the fighting skill's SkillAttack + the worn articles' AddAT.
+        double attack = combat.BaseAttack + combat.SkillAttack(level) + _progress.WeaponAttack(record);
         double hit = Math.Clamp(combat.BaseHitRatio + (combat.HitBonus.GetValueOrDefault(skill)) - monster.Dodge, combat.HitFloorPercent, 100) / 100.0;
         // The server's damage formula (CombatRules.Raw: A^2 / (A + D + DefenceOffset)), at least 1 a blow as CombatRules.Damage.
         double perHit = Math.Max(1, CombatRules.Raw(combat, (int)attack, monster.Defence)) * hit;

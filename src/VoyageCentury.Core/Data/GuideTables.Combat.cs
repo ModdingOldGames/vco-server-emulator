@@ -260,6 +260,7 @@ public static partial class GuideTables
     private static string InstancesBosses(Context context, string args)
     {
         Research070Rules research = context.Data.Research070;
+        InstanceData instances = InstanceData.Load(context.Settings, context.Data.Scenes);
         var bosses = context.Data.Monsters.Values
             .Where(m => m.Boss.Length > 0 && research.Boss(m.Boss) != null)
             .OrderBy(m => m.Scene).ThenByDescending(m => m.Hp).ThenBy(m => m.Id);
@@ -270,19 +271,21 @@ public static partial class GuideTables
                 Link("monster", m.Id, m.Name),
                 m.Level,
                 m.Hp,
-                CombatBossTricks(research.Boss(m.Boss)!),
+                CombatBossTricks(research.Boss(m.Boss)!, instances.Of(m.Scene)?.MonsterHpPercent ?? 100),
             }));
     }
 
-    private static string CombatBossTricks(BossRule rule)
+    /// <summary>The boss's tricks; the helpers' HP as the floor has them (InstanceDefinition.MonsterHpPercent).</summary>
+    private static string CombatBossTricks(BossRule rule, int hpPercent = 100)
     {
         var parts = new List<string>();
+        int summonHp = (int)((long)rule.SummonHp * Math.Max(1, hpPercent) / 100);
         if (rule.SummonCount > 0 && !rule.SummonOnDeath && rule.SummonEverySeconds > 0)
             parts.Add($"calls {rule.SummonCount} helpers every {rule.SummonEverySeconds} s"
                 + (rule.SummonBelowPercent < 100 ? $" once below {rule.SummonBelowPercent}% HP" : "")
-                + (rule.SummonHp > 0 ? $" ({Cell(rule.SummonHp)} HP each)" : ""));
+                + (summonHp > 0 ? $" ({Cell(summonHp)} HP each)" : ""));
         if (rule.SummonOnDeath)
-            parts.Add("rises again when it falls" + (rule.SummonHp > 0 ? $" ({Cell(rule.SummonHp)} HP)" : "")
+            parts.Add("rises again when it falls" + (summonHp > 0 ? $" ({Cell(summonHp)} HP)" : "")
                 + (rule.DefenceLoss > 0 ? $"; the party loses {Cell(rule.DefenceLoss)} defence for {rule.DefenceLossSeconds} s" : ""));
         if (rule.ExecuteBelowHp > 0) parts.Add($"a blow on a target below {Cell(rule.ExecuteBelowHp)} HP kills");
         if (rule.AoePerSecond > 0 && rule.AoeEverySeconds > 0)

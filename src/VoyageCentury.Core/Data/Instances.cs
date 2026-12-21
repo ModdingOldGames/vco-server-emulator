@@ -47,6 +47,14 @@ public sealed class InstanceDefinition
     /// on the shared open-world floor. The instances have no end chest: their loot comes from the monsters and the bosses
     /// (docs/research/instances-bbo-screens.md).</summary>
     public List<LootDrop> FloorBossLoot { get; set; } = [];
+    /// <summary>
+    /// HP of every monster on the floors, percent of its documented value (GameData.Load applies it; monsters.json and the
+    /// generated spawns keep the 0.70 numbers). Hurricane Island and the Mayan Ruins: 50, since the BBO live swing intervals
+    /// (gun 2.06 s, sword / falchion 1.38 s, axe 1.72 s; was 1.5 / 0.7 / 0.7 / 1.0 s) cut the level-120 party's damage a second
+    /// to about 0.56 of the old and the slower recovery (2 x BBO) lengthens the rests: 55 % still overran both copy lifetimes
+    /// (182 / 124 min), 50 % clears them in 171 of 180 and 117 of 120 min (docs/research/bbo-deep/land.md, InstanceBalanceTests).
+    /// </summary>
+    public int MonsterHpPercent { get; set; } = 100;
     public string Source { get; set; } = "";
 
     public bool Has(int scene) => Floors.Contains(scene);

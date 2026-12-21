@@ -89,6 +89,7 @@ public sealed class BossBalanceTests
             Name = s.Name, Role = role, MaxHp = s.MaxHp, MaxSp = s.MaxSp, Attack = s.Properties.Int("AT"), Defence = s.Properties.Int("DF"),
             Hit = s.Properties.Int("HitRatio"), Dodge = s.Properties.Int("DodgeRatio"), AttackMilliseconds = attackMs,
             DamageReducePercent = s.BuffEffect("DamageReducePercent") - s.BuffEffect("DamageTakenPercent"), Stunner = role == "ranged",
+            Potions = Research070Helpers.PotionSupply(Context.Data), PotionPulse = Research070Helpers.PotionPulse(Context.Data, s),
         };
     }
 
@@ -124,13 +125,9 @@ public sealed class BossBalanceTests
                 List<MonsterDefinition> adds = rule == null ? [] : data.Monsters.Values.Where(m => m.SummonedBy == rule.Key && m.Scene == boss.Scene).OrderBy(m => m.Id).ToList();
                 foreach (int seed in new[] { 1, 2, 3 })
                 {
-                    var fresh = party.Select(f => new SimFighter
-                    {
-                        Name = f.Name, Role = f.Role, MaxHp = f.MaxHp, MaxSp = f.MaxSp, Attack = f.Attack, Defence = f.Defence, Hit = f.Hit, Dodge = f.Dodge,
-                        AttackMilliseconds = f.AttackMilliseconds, DamageReducePercent = f.DamageReducePercent, Stunner = f.Stunner,
-                    }).ToList();
+                    var fresh = party.Select(f => f.Fresh()).ToList();
                     SimResult result = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed).Run(boss, rule, adds, fresh);
-                    _output.WriteLine($"seed {seed}: {result}");
+                    _output.WriteLine($"seed {seed}: {result}, potions {result.PotionsUsed}");
                     if (!result.Cleared || result.Deaths > 0) failures.Add($"{boss.Name} (seed {seed}): {result}");
                 }
             }

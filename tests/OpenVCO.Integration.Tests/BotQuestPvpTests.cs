@@ -166,7 +166,15 @@ public sealed class BotQuestPvpTests
             // the bot's game minutes (walks, voyages, work) on a game clock four times faster
             using IDisposable faster = GameClock.Faster(4);
             await WaitAsync(() => Session(name) != null, TimeSpan.FromSeconds(20), human);
-            lock (server.Context.World.Sync) Session(name)!.GainSkillExperience("SKILL_HAND", 6_000_000);
+            lock (server.Context.World.Sync)
+            {
+                ClientSession pirate = Session(name)!;
+                pirate.GainSkillExperience("SKILL_HAND", 6_000_000);
+                // the levels raise max HP, not HP: heal him, or the bot first sits out its wounds (recovery is now 0.17 % of max
+                // HP a second, docs/research/bbo-deep/land.md) and the voyage never starts inside the test window
+                pirate.SetHp(pirate.MaxHp);
+                pirate.SetSp(pirate.MaxSp);
+            }
             lock (messages) messages.Clear();
             bool attacked = await WaitAsync(() =>
             {
