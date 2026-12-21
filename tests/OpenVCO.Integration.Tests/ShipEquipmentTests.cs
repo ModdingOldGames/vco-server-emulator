@@ -50,6 +50,13 @@ public sealed class ShipEquipmentTests
         lock (list) return list.Any(text => text.Contains(fragment, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>The last system messages the client heard (failure messages).</summary>
+    private string Said(GameClient client)
+    {
+        List<string> list = _messages[client];
+        lock (list) return string.Join(" | ", list.TakeLast(8));
+    }
+
     private async Task<bool> HearAsync(GameClient client, string fragment)
         => await client.PumpUntilAsync(() => Heard(client, fragment), Wait);
 
@@ -98,6 +105,19 @@ public sealed class ShipEquipmentTests
         });
         int bump = OnServer(_ => Session("Itshipgear").Character.UniqueSkills.FindIndex(u => u.Key == "US_BUMP"));
         int hook = bump + 1;
+        // The pirate patrols, and in a full run other tests in the same server have chased and fought it, so where it is and
+        // what hull it has left depend on the run: put it back at its spawn on open water and hold it there (the boarding
+        // releases it), with a hull that outlasts the ram (since the BBO ladder, 4a6e693, one ram can sink a Peg Leg). The
+        // test is about the ram and hook wear, not the chase or the sinking.
+        int hullBefore = OnServer(context =>
+        {
+            SeaNpcState live = SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!;
+            Assert.False(live.Dead || live.Gone, "the pirate is sunk");
+            live.PlaceAt(pirate.X, pirate.Z, pirate.Heading);
+            live.HeldUntil = long.MaxValue / 4;
+            live.Hull = Math.Max(live.Hull, pirate.Hull * 3);
+            return live.Hull;
+        });
         await GoAsync(captain, pirate.Scene, ship: true);
         (float X, float Z) Now() => OnServer(context => SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!.Position);
         (float px, float pz) = Now();
@@ -127,10 +147,11 @@ public sealed class ShipEquipmentTests
         (px, pz) = Now();
         await TeleportAsync(captain, px + 8f, pz);
         captain.UseSkill(bump);
-        Assert.True(await HearAsync(captain, "You ram the"), "no ramming");
+        Assert.True(await HearAsync(captain, "You ram the"), "no ramming: " + Said(captain));
         int ramAfter = OnServer(_ => Session("Itshipgear").ShipArmDurability(true));
-        _output.WriteLine($"ram durability {ramMax} -> {ramAfter}");
+        _output.WriteLine($"ram durability {ramMax} -> {ramAfter}; {Said(captain)}");
         Assert.True(ramAfter < ramMax, "ramming did not wear the ram");
+        Assert.True(OnServer(context => SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)?.Hull ?? 0) < hullBefore, "the ram did no hull damage");
 
         // Boarding wears the grappling hook.
         int hookMax = OnServer(_ => Session("Itshipgear").DurabilityMax(Hook));
