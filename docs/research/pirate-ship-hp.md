@@ -181,4 +181,4 @@ What follows:
 
 * Experience per minute of fighting: decided (see "Decision: experience per minute of fighting").
 * Silver per minute of fighting at ranks 2-6 is up (more sinkings per minute, silver per sinking unchanged); not changed here.
-* In-game check: see <workspace>/VCO/Trailers/Launch/rc10-final-pass-prompt.md.
+* In-game check: see the rc10 final-pass checklist (in-game checks, own ports).
