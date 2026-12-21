@@ -95,7 +95,10 @@ public sealed class BotStoryChainTests
             }
         }
         stop.Cancel();
-        try { await running; } catch (OperationCanceledException) { }
+        // the bot loop ends at its next tick once cancelled: never wait on it for ever
+        try { await running.WaitAsync(TimeSpan.FromMinutes(2)); }
+        catch (OperationCanceledException) { }
+        catch (TimeoutException) { Assert.Fail("the bot did not stop within two minutes of the cancel"); }
         Say("completed: " + string.Join(",", done.OrderBy(i => i)) + " / " + runner.Bots[0].Stats);
         foreach (int id in chain) Assert.True(done.Contains(id), $"step {id} not completed (done: {string.Join(",", done.OrderBy(i => i))})");
     }

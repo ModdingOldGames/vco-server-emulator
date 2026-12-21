@@ -94,8 +94,19 @@ public sealed class BotProfessionChainTests
         bool hideGiven = false;
         int from = int.TryParse(Environment.GetEnvironmentVariable("OPENVCO_CHAIN_FROM"), out int f) && f > First ? f : First;
         DateTime deadline = DateTime.UtcNow + TimeSpan.FromMinutes(95);
+        // a step that never ends (the bot stuck on one need) fails the test after this long, not at the 95 minutes: a whole
+        // run takes about an hour and no step has taken more than a quarter of it
+        TimeSpan stallLimit = TimeSpan.FromMinutes(25);
+        DateTime lastStep = DateTime.UtcNow;
+        string stalled = "";
         while (DateTime.UtcNow < deadline && !done.Contains(Last) && !running.IsCompleted)
         {
+            if (DateTime.UtcNow - lastStep > stallLimit)
+            {
+                stalled = $"no chain step done for {stallLimit.TotalMinutes:0} minutes (done: {string.Join(",", done.OrderBy(i => i))})";
+                Say(stalled);
+                break;
+            }
             await Task.Delay(1000);
             ClientSession? s = Session(persona.CharacterName);
             if (s == null) continue;
@@ -117,6 +128,7 @@ public sealed class BotProfessionChainTests
                     Say($"bot: at ({bc.Position.X:0},{bc.Position.Z:0}) travel {bc.Nav.TravelStatus} {bc.Nav.LastFailure} broadsides {bc.Stats.Broadsides} hits {bc.Stats.SeaTargetsHit} hull {bc.See.ShipHullRatio:P0}");
                 lock (server.Context.World.Sync)
                     Say($"state: scene {s.Scene}{(s.AtSea ? " at sea" : "")}, open {string.Join(",", s.Character.Quests.Select(q => q.Id))}, silver {s.Money}, bank {s.Character.Bank}, sailors {s.Character.Sailors}, hold {s.ShipLoad}/{s.ShipLoadMax}"
+                        + $" (aboard: {string.Join(" ", new[] { ViewId.ShipEquip, ViewId.ShipArticle, ViewId.Cargo }.SelectMany(view => s.Character.Bags?.GetValueOrDefault(view)?.Values ?? Enumerable.Empty<ItemStack>()).Concat(s.Character.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(i => ItemCatalog.Weight(i.Name) * i.Amount >= 5).Select(i => $"{i.Amount} {i.Name}"))})"
                         + string.Concat(s.Character.Quests.Select(p => (p, q: book.Find(p.Id))).Where(x => x.q != null).Select(x =>
                             $"; {x.p.Id}: kills {x.p.Count}{(x.p.Counts is { Count: > 0 } c ? " (" + string.Join(" ", c.Select(k => $"{k.Key} {k.Value}")) + ")" : "")}"
                             + string.Concat(x.q!.Requires.Select(i => $", {i.Name} {s.Owned(i.Name)}/{i.Amount}")))));
@@ -171,10 +183,17 @@ public sealed class BotProfessionChainTests
             List<int> now;
             lock (server.Context.World.Sync) now = s.Character.CompletedQuests.Select(q => q.Id).Where(id => id is >= First and <= Last).ToList();
             foreach (int id in now.Where(done.Add)) lock (server.Context.World.Sync)
+            {
+                lastStep = DateTime.UtcNow;
                 Say($"== chain step {id} done: vocation {s.Properties.Int("WorkLevel")}, total level {s.Properties.Int("Level")}, silver {s.Money}, sea battle {s.SkillLevel("SKILL_SEABATTLE")}");
+            }
         }
         stop.Cancel();
-        try { await running; } catch (OperationCanceledException) { }
+        // the bot loop ends at its next tick once cancelled: never wait on it for ever
+        try { await running.WaitAsync(TimeSpan.FromMinutes(2)); }
+        catch (OperationCanceledException) { }
+        catch (TimeoutException) { Assert.Fail("the bot did not stop within two minutes of the cancel"); }
+        Assert.True(stalled.Length == 0, stalled);
         Say("completed: " + string.Join(",", done.OrderBy(i => i)) + " / " + runner.Bots[0].Stats);
         for (int id = from; id <= Last; id++) Assert.True(done.Contains(id), $"step {id} not completed (done: {string.Join(",", done.OrderBy(i => i))})");
         foreach (int id in new[] { 757, 766 }.Where(id => id >= from))
