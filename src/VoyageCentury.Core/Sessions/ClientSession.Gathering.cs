@@ -158,9 +158,17 @@ public sealed partial class ClientSession
         return id;
     }
 
-    /// <summary>A spot within an agricultural district's reach (its fields), as the district's own wild plants stand.</summary>
+    /// <summary>
+    /// A spot within an agricultural district's reach (its fields), as the district's own wild plants stand: the same circle
+    /// as FieldInReach, where seeds can be sown. (A square of side 2 x Reach took BBO's Athens plant at (95.3, 204.1), 26.2 m
+    /// from the 25 m fields, for one of the district's: a player who picked it stood outside the fields and could not sow,
+    /// FarmingTests' "Seeds can only be sown in an agricultural district".)
+    /// </summary>
     public static bool InDistrict(ResourceNode node, float x, float z)
-        => MathF.Abs(x - node.X) <= Math.Max(2f, node.Reach) && MathF.Abs(z - node.Z) <= Math.Max(2f, node.Reach);
+    {
+        float reach = Math.Max(2f, node.Reach);
+        return (x - node.X) * (x - node.X) + (z - node.Z) * (z - node.Z) <= reach * reach;
+    }
 
     /// <summary>
     /// MINE-01: the ring of gathering objects round a district took the district's height and stood where the ring fell, so in
