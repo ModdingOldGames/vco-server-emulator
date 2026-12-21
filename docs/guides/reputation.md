@@ -196,24 +196,24 @@ your amity with his nation and what the next rank asks for.
 | Ruler | Where | Nation | Titles granted |
 |---|---|---|---|
 | [[npc:29133\|Aiolia, King of Athens]] | [[scene:1024001\|Athens City]] | Greece | European |
-| [[npc:958001\|Prince Toulson]] | [[scene:1026001\|Istanbul City]] | Ottoman Empire | European |
+| [[npc:29206\|Prince Toulson]] | [[scene:1026001\|Istanbul City]] | Ottoman Empire | European |
 | [[npc:29126\|Rustam]] | [[scene:1030001\|Beirut City]] | Ottoman Empire | European |
 | [[npc:28064\|Hussein]] | [[scene:1032001\|Alexander City]] | Ottoman Empire | European |
 | [[npc:958002\|Sanuya]] | [[scene:1034001\|Algiers City]] | Ottoman Empire | European |
-| [[npc:958003\|Mandin]] | [[scene:1033001\|Tripoli City]] | Tunisia | European |
+| [[npc:29193\|Mandin]] | [[scene:1033001\|Tripoli City]] | Tunisia | European |
 | [[npc:29102\|Festa]] | [[scene:1018001\|Genoa City]] | Merchant Alliance | European |
 | [[npc:29160\|Matteuzzo]] | [[scene:1022001\|Venice City]] | Merchant Alliance | European |
 | [[npc:958004\|Franco]] | [[scene:1016001\|Barcelona City]] | Spain | European |
 | [[npc:958005\|Paulino]] | [[scene:1012001\|Seville City]] | Spain | European |
 | [[npc:29116\|Antonio]] | [[scene:1011001\|Lisbon City]] | Portugal | European |
 | [[npc:958006\|Cuesmes]] | [[scene:1036001\|Madeira City]] | Portugal | European |
-| [[npc:958007\|Queen Elizabeth]] | [[scene:1007001\|London City]] | England | European |
+| [[npc:29239\|Queen Elizabeth]] | [[scene:1007001\|London City]] | England | European |
 | [[npc:958008\|Governor General]] | [[scene:1010001\|Bordeaux City]] | France | European |
 | [[npc:958009\|Fergus]] | [[scene:1008001\|Amsterdam City]] | Dutch Republic | European |
 | [[npc:958010\|Drich]] | [[scene:1003001\|Hamburg City]] | Holy Roman Empire | European |
 | [[npc:958011\|Bull]] | [[scene:1001001\|Oslo City]] | Norway | European |
-| [[npc:958012\|Gustav]] | [[scene:1035001\|Stockholm City]] | Sweden | European |
-| [[npc:958013\|Takahisa Tokugawa]] | [[scene:1056002\|Edo Dock]] | Japan | Japanese |
+| [[npc:29246\|Gustav]] | [[scene:1035001\|Stockholm City]] | Sweden | European |
+| [[npc:29251\|Takahisa Tokugawa]] | [[scene:1056002\|Edo Dock]] | Japan | Japanese |
 | [[npc:958014\|Li He]] | [[scene:1054001\|Seoul Port]] | Korea | Korean |
 | [[npc:958015\|Emperor]] | [[scene:1058001\|Beijing City]] | Ming Empire | Chinese |
 | [[npc:958016\|Babarosa II]] | [[scene:1505001\|Crete Bandit Camp]] | Crete Pirates | Pirate |

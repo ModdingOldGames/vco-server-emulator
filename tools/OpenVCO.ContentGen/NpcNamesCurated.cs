@@ -282,7 +282,7 @@ public sealed partial class Generator
         ["Sufferings Guardian"] = new(NpcKind.Person, "Sufferings Guardian", ""),
         ["Suhrabu"] = new(NpcKind.Person, "Suhrabu", "Leader of the Free Warriors"),
         ["Survernov"] = new(NpcKind.Person, "Survernov", ""),
-        ["Takahisa Tokugawa"] = new(NpcKind.Person, "Takahisa Tokugawa", ""),
+        ["Takahisa Tokugawa"] = new(NpcKind.Person, "Takahisa Tokugawa", "Ruler of Edo"),
         ["Taoist Ma"] = new(NpcKind.Person, "Ma", "Taoist"),
         ["The Western Mediterranean Merchant Alliance's Principal"] = new(NpcKind.Role, "", "Merchant Alliance Principal"),
         ["Thomas"] = new(NpcKind.Person, "Thomas", ""),
@@ -329,23 +329,18 @@ public sealed partial class Generator
 
     /// <summary>
     /// The rulers the server places at their map pins (rules.json Nobility.Courts with an Id; VCO Almanac 1.09 rulers.csv "X
-    /// rules City"). One who is also a story NPC of the same city gets that NPC's name and title (both stand in the 0.70 data).
+    /// rules City"). A ruler who is also a 0.70 story NPC of his city is that NPC (Nobility.Courts Npc), never a second one.
     /// </summary>
     private static readonly Dictionary<string, NpcEntry> NpcCourts = new()
     {
-        ["958001"] = new(NpcKind.Person, "Toulson", "Prince"),
         ["958002"] = new(NpcKind.Person, "Sanuya", "Ruler of Algiers"),
-        ["958003"] = new(NpcKind.Person, "Mandin", "Archon of Tripoli"),
         ["958004"] = new(NpcKind.Person, "Franco", "Ruler of Barcelona"),
         ["958005"] = new(NpcKind.Person, "Paulino", "Ruler of Seville"),
         ["958006"] = new(NpcKind.Person, "Cuesmes", "Ruler of Madeira"),
-        ["958007"] = new(NpcKind.Person, "Elizabeth", "Queen of England"),
         ["958008"] = new(NpcKind.Role, "", "Governor General"),
         ["958009"] = new(NpcKind.Person, "Fergus", "Ruler of Amsterdam"),
         ["958010"] = new(NpcKind.Person, "Drich", "Ruler of Hamburg"),
         ["958011"] = new(NpcKind.Person, "Bull", "Ruler of Oslo"),
-        ["958012"] = new(NpcKind.Person, "Gustav", "King of Sweden"),
-        ["958013"] = new(NpcKind.Person, "Takahisa Tokugawa", "Ruler of Edo"),
         ["958014"] = new(NpcKind.Person, "Li He", "Ruler of Seoul"),
         ["958015"] = new(NpcKind.Person, "Emperor", "Ruler of the Ming Empire"),
         ["958016"] = new(NpcKind.Person, "Babarosa II", "Ruler of the Crete Pirates"),

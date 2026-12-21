@@ -60,24 +60,24 @@ says the Official sells amity ("You can buy Amity there"). That investment featu
 | Ruler | City (scene) | X, Z | Nation | Ladder | NPC | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | Aiolia, King of Athens | Athens (1024001) | 66.4, -60.1 | Greece | European | existing NPC 29133 | 0.70 menu [client, high] |
-| Prince Toulson | Istanbul (1026001) | 33.33, 46.08 | Ottoman Empire | European | added, id 958001 | 0.70 menu [client, high] |
+| Prince Toulson | Istanbul (1026001) | 33.33, 46.08 | Ottoman Empire | European | existing NPC 29206 | 0.70 menu [client, high] |
 | Rustam | Beirut (1030001) | 22.88, 7.91 | Ottoman Empire | European | existing NPC 29126 | 0.70 menu [client, high] |
 | Hussein | Alexandria (1032001) | 57.09, 70.85 | Ottoman Empire | European | existing NPC 28064 | 0.70 menu [client, high] |
 | Sanuya | Algiers (1034001) | 78.13, 20 | Ottoman Empire | European | added, id 958002 | 0.70 menu [client, high] |
-| Mandin | Tripoli (1033001) | 17.24, 45.06 | Tunisia | European | added, id 958003 | 0.70 menu [client, high] |
+| Mandin | Tripoli (1033001) | 17.24, 45.06 | Tunisia | European | existing NPC 29193 | 0.70 menu [client, high] |
 | Festa | Genoa (1018001) | 27.41, 8.52 | Merchant Alliance | European | existing NPC 29102 | 0.70 menu [client, high] |
 | Matteuzzo | Venice (1022001) | 49.14, -30.97 | Merchant Alliance | European | existing NPC 29160 | 0.70 menu [client, high] |
 | Franco | Barcelona (1016001) | 138.6, -10.5 | Spain | European | added, id 958004 | 0.70 menu [client, high] |
 | Paulino | Seville (1012001) | 68.95, 48.84 | Spain | European | added, id 958005 | Almanac 1.09 + 0.70 pin [medium] |
 | Antonio | Lisbon (1011001) | -7.94, -16.79 | Portugal | European | existing NPC 29116 | Almanac 1.09 + 0.70 pin [medium] |
 | Cuesmes | Madeira (1036001) | 25.17, -26.26 | Portugal | European | added, id 958006 | Almanac 1.09 + 0.70 pin [medium] |
-| Queen Elizabeth | London (1007001) | 21.27, -136.32 | England | European | added, id 958007 | Almanac 1.09 + 0.70 pin [medium] |
+| Queen Elizabeth | London (1007001) | 21.27, -136.32 | England | European | existing NPC 29239 | Almanac 1.09 + 0.70 pin [medium] |
 | Governor General | Bordeaux (1010001) | 43.84, 35.28 | France | European | added, id 958008 | Almanac 1.09 + 0.70 pin [medium] |
 | Fergus | Amsterdam (1008001) | 69.73, -49.18 | Dutch Republic | European | added, id 958009 | Almanac 1.09 + 0.70 pin [medium] |
 | Drich | Hamburg (1003001) | 48.79, -195.36 | Holy Roman Empire | European | added, id 958010 | Almanac 1.09 + 0.70 pin [medium] |
 | Bull | Oslo (1001001) | -218.45, 126.19 | Norway | European | added, id 958011 | Almanac 1.09 + 0.70 pin [medium] |
-| Gustav | Stockholm (1035001) | 75.77, -64.66 | Sweden | European | added, id 958012 | Almanac 1.09 + 0.70 pin [medium] |
-| Takahisa Tokugawa | Edo (1056002) | 17.02, 70.25 | Japan | Japanese | added, id 958013 | Almanac 1.09 + 0.70 pin [medium] |
+| Gustav | Stockholm (1035001) | 75.77, -64.66 | Sweden | European | existing NPC 29246 | Almanac 1.09 + 0.70 pin [medium] |
+| Takahisa Tokugawa | Edo (1056002) | 17.02, 70.25 | Japan | Japanese | existing NPC 29251 | Almanac 1.09 + 0.70 pin [medium] |
 | Li He | Seoul (1054001) | -7.29, -32.35 | Korea | Korean | added, id 958014 | Almanac 1.09 + 0.70 pin [medium] |
 | Emperor | Beijing (1058001) | 9.33, -272 | Ming Empire | Chinese | added, id 958015 | Almanac 1.09 + 0.70 pin [medium] |
 | Babarosa II | Crete Bandit Camp (1505001) | 78.24, -131.95 | Crete Pirates | Pirate | added, id 958016 | 0.70 menu [client, high]; who the leader is [low] |

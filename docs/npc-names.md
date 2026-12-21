@@ -61,6 +61,11 @@ regenerated.
 
 ## Known data duplicates
 
-Some rulers placed by the server stand at the same spot as the story NPC of that person in the same city. Examples are
-Prince Toulson 958001 and Toulson 29206 in Istanbul, Mandin, Queen Elizabeth and Gustav. Both carry the same name. The
-uniqueness check tolerates kept 0.70 names, and the generator lists every such pair in summary.json.
+A ruler who is also a 0.70 story NPC of his city is that NPC: the court (rules.json `Nobility.Courts` `Npc`) puts the
+title option on the story NPC, who keeps his tasks. Toulson 29206 (Istanbul), Mandin 29193 (Tripoli), Elizabeth 29239
+(London), Gustav 29246 (Stockholm) and Takahisa Tokugawa 29251 (Edo) once had a server-placed twin (958001, 958003, 958007,
+958012, 958013) at the same spot; `NpcNamesTests.No_two_identical_NPCs_stand_at_the_same_spot` keeps it that way.
+
+The 0.70 data has some people in two scenes of one port, which is not a duplicate: Ramesses (Alexander Tavern 28248 and the
+Alliance agent 29501 in Alexander City), Dagama (the authenticator 28205 in Lisbon Port and the story NPC 29137 in Lisbon
+City) and Icarus (the story NPC 29231 in Lisbon Port and the Alliance agent 29502 in Lisbon City).

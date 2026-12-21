@@ -1,5 +1,6 @@
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Formats.Misc;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using Xunit;
 
@@ -83,6 +84,40 @@ public sealed class NpcNamesTests(ServerFixture fixture)
         Assert.Equal("Profession Mentor", verne.Title);
         // the Apothecary, made by the server, is named too
         Assert.False(string.IsNullOrEmpty(data.Npcs[GameData.ApothecaryId].PersonalName));
+    }
+
+    /// <summary>
+    /// One person per spot: two NPCs of the same name (0.70 name or the name players see) never stand together in one
+    /// scene. The server-placed rulers (rules.json Nobility.Courts) once stood on top of the 0.70 story NPC of the same
+    /// person (Prince Toulson 958001 on Toulson 29206 in Istanbul; Mandin, Queen Elizabeth, Gustav, Takahisa Tokugawa).
+    /// </summary>
+    [ClientInstallFact]
+    public void No_two_identical_NPCs_stand_at_the_same_spot()
+    {
+        GameData data = fixture.Server!.Context.Data;
+        static string Key(string text) => text.Trim().ToLowerInvariant();
+        var twins = new List<string>();
+        foreach (var scene in data.Npcs.Values.Where(npc => npc.Hidden.Length == 0).GroupBy(npc => npc.Scene))
+        {
+            NpcDefinition[] here = scene.OrderBy(npc => npc.Id).ToArray();
+            for (int i = 0; i < here.Length; i++)
+                for (int j = i + 1; j < here.Length; j++)
+                {
+                    NpcDefinition a = here[i], b = here[j];
+                    bool sameName = Key(a.Name) == Key(b.Name) || Key(a.Shown) == Key(b.Shown) && a.Title == b.Title;
+                    float distance = MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
+                    if (sameName && distance < 3f) twins.Add($"{a.Id} and {b.Id} {a.Label} in {scene.Key}, {distance:0.0} m apart");
+                }
+        }
+        Assert.True(twins.Count == 0, "the same person twice at one spot: " + string.Join("; ", twins));
+        // every ruler is one NPC that keeps both jobs: the title option and his 0.70 story tasks
+        foreach (int id in new[] { 29206, 29193, 29239, 29246, 29251 })
+        {
+            NpcDefinition ruler = data.Npcs[id];
+            Assert.True(data.Courts.ContainsKey(id), $"{id} {ruler.Name} holds no court");
+            Assert.Contains(ruler.Options, option => option.Action == DialogueAction.Nobility);
+            Assert.Contains(ruler.Options, option => option.Action == DialogueAction.Quests);
+        }
     }
 
     [ClientInstallFact]

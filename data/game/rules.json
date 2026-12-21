@@ -280,9 +280,8 @@
         "X": 33.33,
         "Y": 5.31,
         "Z": 46.08,
-        "Id": 958001,
-        "Model": 3201022,
-        "Source": "0.70 npc_menu NPC02617.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Prince Toulson rules Istanbul [medium]; spot: 0.70 map2 world pin (33.33, 46.08) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+        "Npc": 29206,
+        "Source": "0.70 npc_menu NPC02617.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Prince Toulson rules Istanbul [medium]; spot: 0.70 map2 world pin (33.33, 46.08) [client, high]; the existing NPC 29206 (the 0.70 story NPC of this person at the same pin) gets the option; it replaced a server-placed twin (id 958001) that stood on top of it [server]"
       },
       {
         "Nation": "Ottoman Empire",
@@ -326,9 +325,8 @@
         "X": 17.24,
         "Y": 12.26,
         "Z": 45.06,
-        "Id": 958003,
-        "Model": 3201022,
-        "Source": "0.70 npc_menu npc03331.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Mandin rules Tripoli [medium]; spot: 0.70 map2 world pin (17.24, 45.06) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+        "Npc": 29193,
+        "Source": "0.70 npc_menu npc03331.ini carries the title option -45081 (gnnpc003 301 \"Which title would you like to apply for?\") [client, high]; VCO Almanac 1.09 (2008) rulers.csv: Mandin rules Tripoli [medium]; spot: 0.70 map2 world pin (17.24, 45.06) [client, high]; the existing NPC 29193 (the 0.70 story NPC of this person at the same pin) gets the option; it replaced a server-placed twin (id 958003) that stood on top of it [server]"
       },
       {
         "Nation": "Merchant Alliance",
@@ -407,9 +405,8 @@
         "X": 21.27,
         "Y": 12.83,
         "Z": -136.32,
-        "Id": 958007,
-        "Model": 3201022,
-        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Queen Elizabeth rules London [medium]; spot: 0.70 map2 world pin (21.27, -136.32) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+        "Npc": 29239,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Queen Elizabeth rules London [medium]; spot: 0.70 map2 world pin (21.27, -136.32) [client, high]; the existing NPC 29239 (the 0.70 story NPC of this person at the same pin) gets the option; it replaced a server-placed twin (id 958007) that stood on top of it [server]"
       },
       {
         "Nation": "France",
@@ -467,9 +464,8 @@
         "X": 75.77,
         "Y": 2.56,
         "Z": -64.66,
-        "Id": 958012,
-        "Model": 3201022,
-        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Gustav rules Stockholm [medium]; spot: 0.70 map2 world pin (75.77, -64.66) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+        "Npc": 29246,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Gustav rules Stockholm [medium]; spot: 0.70 map2 world pin (75.77, -64.66) [client, high]; the existing NPC 29246 (the 0.70 story NPC of this person at the same pin) gets the option; it replaced a server-placed twin (id 958012) that stood on top of it [server]"
       },
       {
         "Nation": "Japan",
@@ -479,9 +475,8 @@
         "X": 17.02,
         "Y": 3.81,
         "Z": 70.25,
-        "Id": 958013,
-        "Model": 3201022,
-        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Takahisa Tokugawa rules Edo [medium]; spot: 0.70 map2 world pin (17.02, 70.25) [client, high]; NPC added by the server at the pin; model 3201022 (the Athens king's) [low]; height from the open ground [server]"
+        "Npc": 29251,
+        "Source": "VCO Almanac 1.09 (2008) rulers.csv: Takahisa Tokugawa rules Edo [medium]; spot: 0.70 map2 world pin (17.02, 70.25) [client, high]; the existing NPC 29251 (the 0.70 story NPC of this person at the same pin) gets the option; it replaced a server-placed twin (id 958013) that stood on top of it [server]"
       },
       {
         "Nation": "Korea",
