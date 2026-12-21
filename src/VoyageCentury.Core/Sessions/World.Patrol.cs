@@ -34,6 +34,7 @@ public sealed partial class World
             state.PatrolS = definition.PatrolStart;
             (state.X, state.Z) = route.Position(state.PatrolS);
         }
+        if (now < state.PatrolTalkUntil) return;
         if (now < state.PatrolPauseUntil)
         {
             LookAround(definition, state, copy, now);
@@ -90,6 +91,9 @@ public sealed partial class World
         int heading = HeadingTo(state.X, state.Z, tx, tz) ?? Math.Max(0, state.Heading);
         byte[] move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, tx, tz, legSpeed, ProtocolConstants.WalkAction, heading);
         foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(move, "(guard patrols)");
+        state.PatrolLegFromX = state.X;
+        state.PatrolLegFromZ = state.Z;
+        state.PatrolLegStart = now;
         state.Heading = heading;
         state.X = tx;
         state.Z = tz;
@@ -113,6 +117,34 @@ public sealed partial class World
             state.PatrolLooks = 2;
             Turn(definition, state, copy, heading - state.PatrolSide * (1000 + _wander.Next(600)));
         }
+    }
+
+    /// <summary>A patrol stands this long for a captain who talks to it (ms).</summary>
+    public const long PatrolTalkMilliseconds = 20_000;
+
+    /// <summary>
+    /// A captain talks to a patrolling guard: the guard stops where it stands now, part-way along its leg, faces him and
+    /// stays there for PatrolTalkMilliseconds (its pair stops behind it), so it does not walk out of the dialogue's reach
+    /// (2.5 m, NpcDialogPanel) while he reads its line. Then it walks on along its loop from there.
+    /// </summary>
+    public void HoldPatrolForTalk(MonsterDefinition definition, int copy, float x, float z)
+    {
+        if (definition.Patrol == null || !_monsters.TryGetValue((definition.Id, copy), out MonsterState? state)
+            || state.Dead || !state.OnRoute || state.Target != null || state.Pursuing) return;
+        long now = GameClock.TickCount64;
+        if (now < state.WalkingUntil && state.WalkingUntil + 250 > state.PatrolLegStart)
+        {
+            float t = Math.Clamp((now - state.PatrolLegStart) / (float)(state.WalkingUntil + 250 - state.PatrolLegStart), 0f, 1f);
+            state.X = state.PatrolLegFromX + (state.X - state.PatrolLegFromX) * t;
+            state.Z = state.PatrolLegFromZ + (state.Z - state.PatrolLegFromZ) * t;
+            state.WalkingUntil = now;
+        }
+        state.PatrolTalkUntil = now + PatrolTalkMilliseconds;
+        state.Heading = -1;
+        int heading = HeadingTo(state.X, state.Z, x, z) ?? 0;
+        state.Heading = heading;
+        byte[] stand = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, orient: heading);
+        foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(stand, "(patrol stops to talk)");
     }
 
     private void Turn(MonsterDefinition definition, MonsterState state, int copy, int heading)

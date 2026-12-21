@@ -40,6 +40,12 @@ public sealed class MonsterState
     public int PatrolSide { get; set; }
     public bool PatrolHeld { get; set; }
     public int PatrolWaits { get; set; }
+    /// <summary>The leg a patrol walks now (from where, since when), and until when it stands for a captain who talks to it
+    /// (World.HoldPatrolForTalk).</summary>
+    public float PatrolLegFromX { get; set; }
+    public float PatrolLegFromZ { get; set; }
+    public long PatrolLegStart { get; set; }
+    public long PatrolTalkUntil { get; set; }
     public Dictionary<string, (int Percent, long Until)> Weakened { get; } = [];
 
     /// <summary>A stun proc: the monster does not strike until then (GameClock.TickCount64).</summary>

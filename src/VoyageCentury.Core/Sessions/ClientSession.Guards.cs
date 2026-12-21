@@ -60,6 +60,7 @@ public sealed partial class ClientSession
         StopAutoAttack();
         CloseMenu();
         SendPlainSelection(guard.Id, $"(select {guard.Name})");
+        if (Mover != null) { (float x, float z) = Mover.Now(); Context.World.HoldPatrolForTalk(guard, Copy, x, z); }
         Send(NpcMenuPacket(guard.Id,
         [
             (DialogueEntry.Text, 0, GuardLine(guard)),

@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -159,6 +160,38 @@ public sealed class GuardPatrolTests
         Assert.True(walked < 20 * Context.Data.Rules.Pvp.PatrolSpeed * 1.3f + 5f, "the patrol walks too fast");
         // the client sees the guard walk
         Assert.NotNull(client.World.Find(leader.Id));
+    }
+
+    [ClientInstallFact]
+    public async Task A_patrol_stops_and_faces_a_captain_who_talks_to_it()
+    {
+        // rc10 final pass: the guard line opened, but the patrol walked on out of the dialogue's 2.5 m and the client closed it
+        PatrolRoute route = AthensRoute(pair: false);
+        MonsterDefinition guard = Context.Data.Monsters[route.Guards[0]];
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = "itpatroltalk", Password = "secret" });
+        await client.JoinAsync("Itpatroltalk");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, Wait));
+        client.Say("/go " + AthensCity);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensCity && client.World.Self.MoveCount > 0, Wait));
+        // wait until the patrol is under way, then stand beside it and talk
+        Assert.True(await client.PumpUntilAsync(() => OnServer(context => context.World.Monster(guard) is { OnRoute: true } m && m.WalkingUntil > GameClock.TickCount64), TimeSpan.FromSeconds(30)),
+            "the patrol did not set off");
+        (float gx, float gz) = OnServer(context => (context.World.Monster(guard).X, context.World.Monster(guard).Z));
+        client.Say(FormattableString.Invariant($"/tp {gx + 1.5f} {gz}"));
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(400));
+        bool talked = false;
+        client.DialogueOpened += m => talked |= m.ObjectId == guard.Id;
+        client.Interact(guard.Id);
+        Assert.True(await client.PumpUntilAsync(() => talked, Wait), "no guard line");
+        (float sx, float sz, float ss) = OnServer(context => (context.World.Monster(guard).X, context.World.Monster(guard).Z, context.World.Monster(guard).PatrolS));
+        long until = GameClock.TickCount64 + 6000;
+        await client.PumpUntilAsync(() => GameClock.TickCount64 >= until, TimeSpan.FromSeconds(10));
+        (float ex, float ez, float es) = OnServer(context => (context.World.Monster(guard).X, context.World.Monster(guard).Z, context.World.Monster(guard).PatrolS));
+        Assert.True(Distance(sx, sz, ex, ez) < 0.05f && Math.Abs(es - ss) < 0.01f, $"the patrol walked on while talking: ({sx:0.0}, {sz:0.0}) -> ({ex:0.0}, {ez:0.0})");
+        Assert.True(Distance(ex, ez, gx, gz) < 4f, "the patrol stopped somewhere else than where it was talked to");
+        // after the talk it walks on along its loop
+        Assert.True(await client.PumpUntilAsync(() => OnServer(context => Math.Abs(context.World.Monster(guard).PatrolS - es) > 0.5f),
+            TimeSpan.FromSeconds(40)), "the patrol did not walk on after the talk");
     }
 
     [ClientInstallFact]
