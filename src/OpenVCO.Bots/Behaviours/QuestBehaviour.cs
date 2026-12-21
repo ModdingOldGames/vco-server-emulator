@@ -54,6 +54,8 @@ namespace OpenVCO.Bots.Behaviours
         private double _holdFullSeen = double.NegativeInfinity;
         private int _sailorsBefore;
         private bool _madeRoom;
+        /// <summary>Spawn points of the step's prey the navigator could not reach (off the walkable ground).</summary>
+        private readonly HashSet<(int Scene, float X, float Z)> _unreachableSpawns = new HashSet<(int Scene, float X, float Z)>();
         /// <summary>The crew at which the shipyard hired no more (the ship's berths): no new trip there unless it shrank.</summary>
         private int _berthsFull = -1;
         private PirateBehaviour? _sea;
@@ -530,6 +532,7 @@ namespace OpenVCO.Bots.Behaviours
         private void StartWork(BotContext c)
         {
             _target = 0;
+            _unreachableSpawns.Clear();
             _killsAt.Clear();
             foreach (KeyValuePair<string, int> pair in c.See.KillsByName) _killsAt[pair.Key] = pair.Value;
             _lessonAt = 0;
@@ -755,7 +758,10 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>Hunts land monsters of that name: the nearest in sight, else travels to the nearest scene they live in.</summary>
         private BehaviourResult Hunt(BotContext c, string prey)
         {
-            if (c.See.HpRatio < 0.35) return BehaviourResult.Done;
+            // wounded: rest first (RestBehaviour). Only ashore: at sea HpRatio is the hull, and a battered ship on its way back
+            // to a land hunt returned Done at every tick while Rest never runs at sea, so the bot drifted on the world map
+            // until the test's end (BotProfessionChainTests at 744 after 617's sea fights left the hull at 4 %)
+            if (c.See.OnLand && c.See.HpRatio < 0.35) return BehaviourResult.Done;
             Entity? target = _target != 0 ? c.World.Find(_target) : null;
             if (target == null || !target.Visible || target.Int("Dead") != 0)
             {
@@ -771,9 +777,18 @@ namespace OpenVCO.Bots.Behaviours
                         c.Nav.Update();
                         return c.Nav.TravelStatus == NavStatus.Failed ? GiveUp(c, "cannot reach the hunting ground") : BehaviourResult.Running;
                     }
-                    AtlasMonster? spawn = c.Atlas.Monsters.Where(m => m.Scene == scene && TargetNames.SameCreature(prey, m.Name))
-                        .OrderBy(m => c.See.DistanceTo(m.X, m.Z)).FirstOrDefault();
-                    if (spawn != null && c.Nav.Update() != NavStatus.Moving && c.See.DistanceTo(spawn.X, spawn.Z) > 8f) c.Nav.GoTo(spawn.X, spawn.Z, 4f);
+                    List<AtlasMonster> spawns = c.Atlas.Monsters.Where(m => m.Scene == scene && TargetNames.SameCreature(prey, m.Name))
+                        .OrderBy(m => c.See.DistanceTo(m.X, m.Z)).ToList();
+                    // a spawn point off the walkable ground (the navigator fails at once: "is not on open ground") is tried once:
+                    // asked again every tick, the bot stood still until the step's two-hour limit (BotProfessionChainTests:
+                    // 5180200's pirate on Thassos, the chain waiting behind it)
+                    AtlasMonster? spawn = spawns.FirstOrDefault(m => !_unreachableSpawns.Contains((m.Scene, m.X, m.Z)));
+                    if (spawn == null && spawns.Count > 0) return GiveUp(c, $"no {prey} ground within reach in {c.Atlas.NameOf(scene)}");
+                    if (spawn != null && c.Nav.Update() != NavStatus.Moving && c.See.DistanceTo(spawn.X, spawn.Z) > 8f)
+                    {
+                        c.Nav.GoTo(spawn.X, spawn.Z, 4f);
+                        if (c.Nav.Status == NavStatus.Failed) _unreachableSpawns.Add((spawn.Scene, spawn.X, spawn.Z));
+                    }
                     return BehaviourResult.Running;
                 }
             }
