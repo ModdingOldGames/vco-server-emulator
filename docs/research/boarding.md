@@ -136,6 +136,36 @@ So, following the preferred order:
 - **Potions** stay the drinker's: 0.70 has no item use on another character.
 - **Bots:** a bot captain on deck heals his worst sailor below half HP first (Quick Heal, First Aid, else Basic dressing
   with a cabinet; `DeckBotHeal`), then fights.
+- **Group stunts.** The stunts that reach every teammate around the caster are Group Healing (QTZL) and Shield (SH)
+  (`ClientSession.IsGroupSupport`; Sacrifice XS is a sea stunt and has no use on deck). On the deck they reach "team members
+  within 5 m + the caster's own living deck sailors within 5 m" (`DeckCrewAround` → `AllySailorsNear` → `AllySailor`:
+  same captain or same team, not a captain, alive, in the caster's deck copy). Enemy actors never pass `AllySailor`.
+  Off the deck `DeckCrewAround` is empty (`OnBoardingDeck`), so land, sea and the calculated player-vs-player boarding
+  are unchanged. 0.70 team potions (BF1023/1024) and pet "teammates" buffs (Wolf Protection) are not implemented for
+  teams either, so there is nothing more to extend.
+
+### Crew panel (owner request 2026-12-20)
+
+- **What.** On the deck the client shows both crews as portraits on the right, like the team frames: "Your crew" (the
+  captain, then his sailors) over "Enemy" (the NPC captain, then his sailors), with HP bars (and the captain's SP).
+- **Data.** `SeaEvent BoardingCrew <encounter> <ended> <row>...`, a row `id,side,kind,hp,maxHp,sp,maxSp,photo` per unit
+  (side 0 = the viewer's side, 1 = the enemy; kind 0 player captain, 1 sailor, 2 NPC captain; `BoardingDirectory.Crew`).
+  Sent at the start, whenever an HP (or the captain's SP) changes (checked every combat tick, 250 ms), and with ended =
+  1 when the fight is decided; the client also hides it on `BoardingEnd` and off map type 6.
+- **Fallen units** stay in the list with 0 HP and are greyed out in place ("Fallen"), so the portraits never jump and
+  the player sees how many men each side lost.
+- **Clicks.** An own portrait sends `TeamTarget id` (as a team frame): an own living sailor is selected
+  (`SelectDeckCrew` → `SelectSailor`), the captain's own portrait clears the selection so the support stunts aim at
+  himself. Enemy or fallen ids are refused with a message and select nothing. An enemy portrait is a click on him on the
+  deck (`Interact`: select and attack, so the auto attack and the attack stunts use him).
+- **Portraits.** The own sailors' Photo is their 0.70 face portrait (`interface/icon/31010xx`, the Creation face the
+  sailor wears, like a player's Photo); the role model 3001001/2 has no icon, which left the target frame empty. Pirates
+  keep their monster portraits (Pirate Saberer 3205069, Swordsman 3205066, Sharp Shooter 3205070). No new art.
+- **Layout (client `HudScreen.TickCrew`).** 120 px wide at the right edge, y 184..576 on the 1024 × 768 reference: under the
+  status box, above the buttons over the ship wheel, away from the order panel (top middle) and the minimap (top left).
+  Rows are 30 px: the part003 team-frame portrait frame scaled to 28 px, name, HP and SP bars, HP numbers. The team
+  frames move left of the panel meanwhile; teammates are never on the deck, so their frames stay as they are ("Away").
+  The quest tracker (same corner) steps aside while the panel shows.
 
 ## On screen (visual audit 2026-12-20)
 

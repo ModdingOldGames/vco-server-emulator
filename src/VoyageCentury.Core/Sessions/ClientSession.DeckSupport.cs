@@ -26,6 +26,33 @@ public sealed partial class ClientSession
         SendPlainSelection(sailor.Id, $"(select own sailor {sailor.Name})");
     }
 
+    /// <summary>A crew panel portrait on the deck (TeamTarget): an own living sailor is selected, the captain's own portrait
+    /// clears the selection so the support stunts aim at himself (a teammate's frame still goes through the team). False when
+    /// the id is neither (the team path answers).</summary>
+    private bool SelectDeckCrew(int id)
+    {
+        if (Boarding.AllySailor(this, id) is { } sailor)
+        {
+            SelectSailor(sailor);
+            AnswerBuffTable();
+            return true;
+        }
+        if (id == ObjectId && Team == null)
+        {
+            _failedPartySelection = false;
+            SelectedPlayerId = 0;
+            return true;
+        }
+        if (Context.Data.Monsters.TryGetValue(id, out MonsterDefinition? monster) && BoardingDirectory.IsDeckActor(monster))
+        {
+            // an enemy or a fallen sailor: no patient (the client attacks enemies with a click on the deck instead)
+            _failedPartySelection = true;
+            SystemMessage("Only your own standing sailors can be chosen for a heal or buff.");
+            return true;
+        }
+        return false;
+    }
+
     /// <summary>The own deck sailor selected now, alive, or null.</summary>
     public MonsterDefinition? SelectedSailor
         => SelectedPlayerId != 0 && SelectedPlayerId == _selectionSent ? Boarding.AllySailor(this, SelectedPlayerId) : null;

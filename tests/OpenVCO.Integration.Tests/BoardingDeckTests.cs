@@ -771,4 +771,123 @@ public sealed class BoardingDeckTests
         Assert.Equal(sailors - lost, OnServer(_ => session.Character.Sailors));
         Assert.Equal(wounded + lost - killed, OnServer(_ => session.Character.SailorsWounded));
     }
+
+    /// <summary>The newest crew panel (SeaEvent BoardingCrew) a client got: "ended" and the rows id,side,kind,hp,maxHp,sp,maxSp,photo.</summary>
+    private static (int Ended, List<int[]> Units)? LastCrew(List<string> scripts)
+    {
+        string? text;
+        lock (scripts) text = scripts.LastOrDefault(s => s.StartsWith("SeaEvent BoardingCrew ", StringComparison.Ordinal));
+        if (text == null) return null;
+        string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return (int.Parse(words[3]), words.Skip(4).Select(w => w.Split(',').Select(int.Parse).ToArray()).ToList());
+    }
+
+    private static int[]? CrewRow(List<string> scripts, int id) => LastCrew(scripts)?.Units.FirstOrDefault(u => u[0] == id);
+
+    [ClientInstallFact]
+    public async Task Crew_panel_lists_both_crews_follows_damage_and_death_and_its_portraits_pick_targets()
+    {
+        (GameClient client, ClientSession session) = await CaptainAsync("itdeckcrew", openSea: true);
+        using GameClient _ = client;
+        var scripts = new List<string>();
+        client.ScriptReceived += m => { lock (scripts) scripts.Add(m.Text); };
+        await PirateAsync(client, session, rank: 1, id: 987_133);
+        DeckEncounter encounter = await BoardAsync(client, session);
+        Freeze(encounter);
+        int copy = encounter.Deck.Id;
+        DeckSide mine = Mine(encounter, session), theirs = Theirs(encounter, session);
+        Assert.True(mine.Sailors.Count >= 2 && theirs.Sailors.Count >= 2, "too few sailors for the panel test");
+        Assert.True(await client.PumpUntilAsync(() => LastCrew(scripts) != null, Wait), "no crew panel");
+
+        // own side first (the captain, his sailors in order), then the enemy (the captain, his sailors), all with their HP
+        List<int[]> crew = LastCrew(scripts)!.Value.Units;
+        _output.WriteLine(string.Join(" ", crew.Select(u => string.Join(",", u))));
+        Assert.Equal(2 + mine.Sailors.Count + theirs.Sailors.Count, crew.Count);
+        int[] me = crew[0];
+        Assert.Equal((OnServer(_ => session.ObjectId), 0, BoardingDirectory.CrewPlayer), (me[0], me[1], me[2]));
+        // HP and SP as they were when the panel was sent (SP regenerates meanwhile), the maxima and his face portrait
+        Assert.Equal(OnServer(_ => (session.MaxHp, session.MaxSp, session.Character.Face)), (me[4], me[6], me[7]));
+        Assert.InRange(me[3], 1, me[4]);
+        Assert.InRange(me[5], 0, me[6]);
+        for (int i = 0; i < mine.Sailors.Count; i++)
+        {
+            int[] row = crew[1 + i];
+            MonsterDefinition sailor = mine.Sailors[i];
+            Assert.Equal((sailor.Id, 0, BoardingDirectory.CrewSailor, Hp(encounter, sailor), sailor.Hp), (row[0], row[1], row[2], row[3], row[4]));
+            // the stock character's 0.70 face portrait, not the role model (which has no icon: the empty target frame)
+            Assert.InRange(row[7], 3101001, 3102999);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Find(sailor.Id)?.Int("Photo") == row[7], Wait), "the sailor's target frame photo is not his face");
+        }
+        int[] captain = crew[1 + mine.Sailors.Count];
+        Assert.Equal((theirs.Captain!.Id, 1, BoardingDirectory.CrewCaptain), (captain[0], captain[1], captain[2]));
+        Assert.Equal(MonsterPortraits.Of(theirs.Captain.Model), captain[7]);
+        for (int i = 0; i < theirs.Sailors.Count; i++)
+        {
+            int[] row = crew[2 + mine.Sailors.Count + i];
+            Assert.Equal((theirs.Sailors[i].Id, 1, BoardingDirectory.CrewSailor), (row[0], row[1], row[2]));
+            Assert.Equal(MonsterPortraits.Of(theirs.Sailors[i].Model), row[7]);
+        }
+
+        // a blow and a fall reach the panel; the fallen sailor stays in it with 0 HP
+        MonsterDefinition foe = theirs.Sailors[0], other = theirs.Sailors[1];
+        SetHp(encounter, foe, foe.Hp / 2);
+        Assert.True(await client.PumpUntilAsync(() => CrewRow(scripts, foe.Id)?[3] == foe.Hp / 2, Wait), "the panel missed the blow");
+        OnServer(context =>
+        {
+            MonsterState state = context.World.Monster(foe, copy);
+            state.Hp = 0;
+            state.Dead = true;
+            Decks.ActorDown(foe, copy, null);
+        });
+        Assert.True(await client.PumpUntilAsync(() => CrewRow(scripts, foe.Id)?[3] == 0, Wait), "the panel missed the fall");
+        Assert.Equal(crew.Count, LastCrew(scripts)!.Value.Units.Count);
+
+        // portrait clicks: an own sailor's selects him, an enemy's (or a fallen one's) never does, the captain's own
+        // selects himself; an enemy is attacked with a click as on the deck
+        MonsterDefinition own = mine.Sailors[0];
+        client.Command("TeamTarget " + own.Id);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(_ => session.SelectedSailor?.Id == own.Id), Wait), "the sailor portrait did not select him");
+        Assert.Equal(0, OnServer(_ => session.AutoAttackTarget));
+        client.Command("TeamTarget " + other.Id);
+        await Pump(client, 400);
+        Assert.NotEqual(other.Id, OnServer(_ => session.SelectedPlayerId));
+        Assert.Equal(0, OnServer(_ => session.AutoAttackTarget));
+        Assert.True(Heard(client, "own standing sailors"), "no refusal for the enemy portrait");
+        client.Command("TeamTarget " + OnServer(_ => session.ObjectId));
+        Assert.True(await client.PumpUntilAsync(() => OnServer(_ => session.SelectedPlayerId == 0 && session.SelectedSailor == null), Wait), "the own portrait did not select the captain");
+        client.Interact(other.Id);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(_ => session.AutoAttackTarget == other.Id), Wait), "the enemy was not attacked");
+        OnServer(_ => session.StopAutoAttack());
+
+        // Group Healing reaches every own sailor round the captain and never the enemy standing among them
+        OnServer(context =>
+        {
+            Assert.True(session.GiveItem("DJ007091", 5));
+            session.GrantSkill("SKILL_LEECHCRAFT", 80);
+            session.RefreshStats();
+            (float x, float z) = session.Mover!.Now();
+            for (int i = 0; i < mine.Sailors.Count; i++)
+            {
+                MonsterState s = context.World.Monster(mine.Sailors[i], copy);
+                s.X = x + 1f; s.Z = z + 0.5f * i - 1f;
+                s.Hp = mine.Sailors[i].Hp / 4;
+            }
+            MonsterState e = context.World.Monster(other, copy);
+            e.X = x - 1f; e.Z = z;
+            e.Hp = other.Hp / 4;
+        });
+        int enemyHp = Hp(encounter, other);
+        int group = TeachStunt(session, "QTZL");
+        client.UseSkill(group);
+        Assert.True(await client.PumpUntilAsync(() => mine.Sailors.All(s => Hp(encounter, s) > s.Hp / 4), Wait), "Group Healing missed an own sailor");
+        Assert.Equal(enemyHp, Hp(encounter, other));
+        Assert.True(await client.PumpUntilAsync(() => mine.Sailors.All(s => CrewRow(scripts, s.Id)?[3] == Hp(encounter, s)), Wait), "the panel missed the heal");
+        // the enemy's row follows his own HP (the heal never reached him)
+        Assert.True(await client.PumpUntilAsync(() => CrewRow(scripts, other.Id)?[3] == Hp(encounter, other), Wait), "the enemy's row does not follow his HP");
+
+        // the end of the fight closes the panel
+        OnServer(_ => Decks.End(encounter, BoardingOutcome.Aborted, -1, -1, "test"));
+        Assert.True(await client.PumpUntilAsync(() => LastCrew(scripts)?.Ended == 1, Wait), "no ended crew panel");
+        Assert.True(await BackAtSeaAsync(client, session, encounter), "not back at sea");
+    }
 }

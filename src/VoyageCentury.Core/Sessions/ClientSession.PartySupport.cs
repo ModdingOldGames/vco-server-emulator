@@ -12,6 +12,14 @@ public sealed partial class ClientSession
     private long _aidReady, _reviveDeadline;
     private int _sacrificeTicks;
 
+    /// <summary>The group stunts that reach every teammate around the caster (Group Healing, Shield). On the boarding deck they
+    /// also reach the caster's own deck sailors in the same reach (DeckCrewAround), never the enemy's actors; elsewhere (land,
+    /// sea, the calculated player-vs-player boarding) only the team.</summary>
+    private static bool IsGroupSupport(string key) => key is "WORK_USKILL_QTZL" or "WORK_USKILL_SH";
+
+    /// <summary>Reach of the group stunts on land: the tree's 5 m for Group Healing.</summary>
+    private const float GroupReach = 5;
+
     private static bool IsSupport(string key) => key is
         "WORK_USKILL_JIJIU" or "WORK_USKILL_KSZL" or "WORK_USKILL_QTZL" or "WORK_USKILL_FH"
         or "WORK_USKILL_HL" or "WORK_USKILL_SP" or "WORK_USKILL_SH" or "WORK_USKILL_MH"
@@ -106,9 +114,9 @@ public sealed partial class ClientSession
             return true;
         }
         if (target.Hp <= 0) return refuse("That teammate needs revival.");
-        var allies = Team?.Members.Where(m => m.Hp > 0 && !m.SeaSunk && InPartyRange(m, AtSea ? ShipAidRange : 5)).ToList() ?? [this];
-        // Group Healing and Shield also reach the own deck sailors around the caster
-        List<MonsterDefinition> crew = key is "WORK_USKILL_QTZL" or "WORK_USKILL_SH" ? DeckCrewAround(5) : [];
+        var allies = Team?.Members.Where(m => m.Hp > 0 && !m.SeaSunk && InPartyRange(m, AtSea ? ShipAidRange : GroupReach)).ToList() ?? [this];
+        // the group stunts also reach the own deck sailors around the caster (none off the deck)
+        List<MonsterDefinition> crew = IsGroupSupport(key) ? DeckCrewAround(GroupReach) : [];
         switch (key)
         {
             case "WORK_USKILL_JIJIU":

@@ -53,6 +53,9 @@ public sealed partial class ClientSession
 
     public void SelectTeammate(int id)
     {
+        // the boarding deck's crew panel: a portrait of an own sailor selects him (for a heal or buff), the captain's own
+        // portrait selects himself; enemies are never selected this way (their portrait attacks, as a click on the deck)
+        if (OnBoardingDeck && SelectDeckCrew(id)) return;
         var target = Team?.Members.FirstOrDefault(m => m.ObjectId == id && SamePartyArea(m));
         _failedPartySelection = target == null;
         if (target == null)

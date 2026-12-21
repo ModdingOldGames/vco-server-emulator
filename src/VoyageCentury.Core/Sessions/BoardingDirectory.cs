@@ -75,6 +75,8 @@ public sealed class DeckEncounter
     public int Loser { get; set; } = -1;
     public bool Finished { get; set; }
     public string LastState { get; set; } = "";
+    /// <summary>The crew panel last sent (BoardingDirectory.SendCrew).</summary>
+    public string LastCrew { get; set; } = "";
     /// <summary>The side that threw the hooks.</summary>
     public int Attacker { get; init; }
     public DeckSide Side(int i) => Sides[i];
@@ -259,6 +261,7 @@ public sealed partial class BoardingDirectory
             + $"L{Stat(theirs.Sailors, a => a.Level)} {Stat(theirs.Sailors, a => a.Hp)} HP {Stat(theirs.Sailors, a => a.Attack)} AT"
             + (theirs.Captain is { } c ? $"; captain {c.Name} L{c.Level} {c.Hp} HP {c.Attack} AT {c.Defence} DF" : ""));
         SendState(encounter, force: true);
+        SendCrew(encounter, force: true);
         return encounter;
     }
 
@@ -436,9 +439,10 @@ public sealed partial class BoardingDirectory
         int Worn(string key) => key.Length == 0 ? 0 : ItemCatalog.Number(key, female ? "WearModelF" : "WearModel") is int m and > 0 ? m : ItemCatalog.Number(key, "WearModel");
         string uniform = female ? rules.PlayerSailorUniformFemale : rules.PlayerSailorUniform;
         string hat = female ? rules.PlayerSailorHatFemale : rules.PlayerSailorHat;
+        int face = faces.Count > 0 ? faces[i % faces.Count].Id : 0;
         var look = new PropertyBag
         {
-            ["Face"] = faces.Count > 0 ? faces[i % faces.Count].Id : 0,
+            ["Face"] = face,
             ["Hair"] = 1,
             ["HairColor"] = 1 + i % 3,
             ["BodyType"] = Worn(uniform),
@@ -449,6 +453,9 @@ public sealed partial class BoardingDirectory
             ["RightHand"] = Worn(rules.PlayerSailorWeapon),
             ["ActionSet"] = rules.PlayerSailorActionSet,
         };
+        // the target frame and the crew panel show the 0.70 portrait of the stock character (the face picture, as a player's
+        // Photo is his Face): the role model 3001001/2 has no icon of its own, so the frame stayed empty
+        if (face > 0) look["Photo"] = face;
         return look;
     }
 
@@ -545,7 +552,11 @@ public sealed partial class BoardingDirectory
                 }
                 if (!encounter.Ended)
                     foreach (DeckSide side in encounter.Sides) if (side.Player is { IsBot: true } bot) BotCaptain(encounter, side, bot);
-                if (!encounter.Ended) SendState(encounter);
+                if (!encounter.Ended)
+                {
+                    SendState(encounter);
+                    SendCrew(encounter);
+                }
             }
             catch (Exception exception)
             {
@@ -920,6 +931,7 @@ public sealed partial class BoardingDirectory
         Log.Info("Boarding", $"deck fight {encounter.Id}: {outcome} (winner {winner}, loser {loser}) after {(Now - encounter.StartedAt) / 1000} s; "
             + string.Join("; ", encounter.Sides.Select(s => $"{s.ShipName}: order {s.Order}, attacks {s.Attacks}, mast {s.MastHp}/{s.MastMax}, sailors down {s.SailorsDown}")));
         SendState(encounter, force: true);
+        SendCrew(encounter, force: true);
         if (quick) Finish(encounter);
     }
 

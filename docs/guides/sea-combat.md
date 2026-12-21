@@ -209,6 +209,10 @@ When the hooks hold against a pirate ship, the ships are hauled alongside and yo
   their health and buffs, and you cannot hit them. Your healing skills work on them as on a teammate: First Aid, Quick
   Heal and Purify on the one you select, Group Healing and Shield on those within 5 m of you, and Basic dressing with
   a medicine cabinet. You cannot heal or buff the enemy's sailors. Buffs on sailors end with the fight.
+- On the right of the screen, portraits show both crews with their health: **Your crew** (you and your sailors) at the
+  top, **Enemy** (their captain and his sailors) below. A fallen sailor stays greyed out in his place. Click one of your
+  own portraits to choose him for a heal or buff (your own portrait: yourself). Click an enemy portrait to attack him, as
+  if you clicked him on the deck. The portraits go away when the fight ends.
 
 The fight ends in one of these ways:
 - **Their captain is defeated.** Her spoils, Sea Battle EXP and reputation are yours, as when she sinks. Quests that
