@@ -869,8 +869,7 @@ public sealed partial class ActivitySimulator
         else
         {
             float? distance = _world.Gameplay.DistanceFromProducer(item, port.Market);
-            int premium = distance == null ? rules.PremiumBasePercent
-                : Math.Min(rules.PremiumMaxPercent, rules.PremiumBasePercent + (int)(rules.PremiumPer1000Percent * distance.Value / 1000f));
+            int premium = rules.PremiumPercent(distance);
             price = (long)basePrice * (100 + premium) / 100;
         }
         price = price * _context.World.Market.FactorPermille(port.Market.Place, item, rules) / 1000;
@@ -2029,7 +2028,7 @@ public sealed partial class ActivitySimulator
             UniqueSkillEntry? entry = record.UniqueSkills.FirstOrDefault(e => e.Key == key);
             int next = (entry?.Level ?? 0) + 1;
             if (next > ClientSession.StuntLevelCap(Skills, key) || level < ClientSession.StuntSkillNeeded(Skills, key, next)) continue;
-            long price = (long)Skills.StuntPrice * next;
+            long price = Skills.StuntPrice(next);
             if (record.Money < price * 2) return;
             _progress.AddMoney(record, -price);
             if (entry == null) record.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = 1 });

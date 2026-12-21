@@ -230,7 +230,8 @@ public static partial class GuideTables
             new object?[] { "Top level of a special skill", $"{s.StuntLevelMax} (ultimate skills {s.UltimateStuntLevelMax})" },
             new object?[] { "Ultimate special skills open at skill level", s.UltimateStuntSkillLevel },
             new object?[] { "Late crafting special skills open at skill level", s.LateStuntSkillLevel },
-            new object?[] { "Price of special-skill level N", $"{Cell(s.StuntPrice)} x N silver" },
+            new object?[] { "Price of special-skill level 1, 2, 3", string.Join(" / ", Enumerable.Range(1, 3).Select(n => Cell(s.StuntPrice(n)))) + " silver" },
+            new object?[] { "Price of special-skill level N above that", $"{Cell(s.StuntCurveBase)} + {Cell(s.StuntCurveStep)} x (N - 1)³ silver" },
         };
         return Table(["Rule", "Value"], rows);
     }

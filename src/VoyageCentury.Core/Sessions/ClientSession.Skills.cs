@@ -379,7 +379,7 @@ public sealed partial class ClientSession
             if (StuntEffects.For(definition.Key, inputs) is not { } info) continue;
             _stuntEffectsSent.Add(definition.Key);
             string needs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => StuntSkillLevelFor(definition.Key, level)));
-            string costs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => Rule.Skills.StuntPrice * level));
+            string costs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => Rule.Skills.StuntPrice(level)));
             string effects = string.Concat(info.Levels.Select(line => " " + OpenVCO.Protocol.ScriptText.Token(line)));
             Send(ChatPackets.Script(0, $"usEffect {definition.Key} {definition.Skill} {info.SpCost} {info.CooldownSeconds} {info.MaxLevel} {needs} {costs}{effects}"), "(stunt effects)");
         }
@@ -955,7 +955,7 @@ public sealed partial class ClientSession
         return null;
     }
 
-    private int UniqueSkillCost(string key) => Rule.Skills.StuntPrice * (UniqueSkillLevel(key) + 1);
+    private int UniqueSkillCost(string key) => Rule.Skills.StuntPrice(UniqueSkillLevel(key) + 1);
 
     private int TutorOrder(UniqueSkillDefinition definition)
     {

@@ -122,7 +122,11 @@ public sealed class GatheringRules
             if ((draw -= probability) < 0) return yield;
         return yields[^1];
     }
-    public int SpCost { get; set; } = 2;
+    /// <summary>SP one felling, mining, fishing or picking stroke costs: 4 as on BBO (the tester, 1,200 strokes, debit 4, mean 3.9 with a
+    /// regeneration tick in the same update; docs/research/bbo-deep/econ.md) [bbo-live, owner decision 2026-12-21]. Was 2. With
+    /// regeneration at twice BBO's (CharacterRules: 1 SP every 2.5 s standing, 0.40 SP/s) a worker still never runs dry at one
+    /// stroke per 12 s (0.33 SP/s), so strokes per hour stay where they were (BboEconomyRulesTests).</summary>
+    public int SpCost { get; set; } = 4;
     /// <summary>DFG a worn gathering tool loses per attempt (0 = tools never wear); its DFGMax sets how many attempts it lasts
     /// (data/game/itemprops.json) [estimate].</summary>
     public int ToolWear { get; set; } = 1;
@@ -130,12 +134,25 @@ public sealed class GatheringRules
 
 public sealed class MarketRules
 {
-    /// <summary>Selling a good where it is produced pays this share of the local price.</summary>
-    public int SellBackPercent { get; set; } = 80;
-    /// <summary>Premium a port pays for a good it does not produce: base + per 1000 world-map units from the nearest producer.</summary>
+    /// <summary>
+    /// Selling a good where it is produced pays this share of the local price. BBO (the tester, checkpoint 20261221T1420Z,
+    /// docs/research/bbo-deep/econ.md) paid 32-71% at producers, 18 city-good pairs in two groups (about 35% and 66%) with no
+    /// pattern by grade or city, mean 48%: 50 [bbo-live, owner decision 2026-12-21]. Was 80 [estimate].
+    /// </summary>
+    public int SellBackPercent { get; set; } = 50;
+    /// <summary>
+    /// Premium a port pays for a good it does not produce: base + per 1000 world-map units from the nearest producer, at most
+    /// the max. BBO paid 0.8-4.3x a good's price away from its producers (21 city-good pairs at 45-234 map units, median
+    /// 1.9x, max 4.27x Banana Athens to Tripoli); the least-squares line through 1x at the producer is +741% per 1000 units:
+    /// 10 + 700 per 1000, at most +330% [bbo-live, owner decision 2026-12-21]. Was 10 + 30 (80 generated) per 1000, at most 120.
+    /// </summary>
     public int PremiumBasePercent { get; set; } = 10;
-    public int PremiumPer1000Percent { get; set; } = 30;
-    public int PremiumMaxPercent { get; set; } = 120;
+    public int PremiumPer1000Percent { get; set; } = 700;
+    public int PremiumMaxPercent { get; set; } = 330;
+
+    /// <summary>The distance premium in percent for a good whose nearest producer is this far away (null: nobody produces it).</summary>
+    public int PremiumPercent(float? distance) => distance == null ? PremiumBasePercent
+        : Math.Min(PremiumMaxPercent, PremiumBasePercent + (int)(PremiumPer1000Percent * distance.Value / 1000f));
     /// <summary>Distance used between the western and the eastern world map (no common coordinates).</summary>
     public float CrossMapDistance { get; set; } = 4000f;
     /// <summary>Each unit sold (bought) moves that port's price of the good down (up) by this many permille.</summary>

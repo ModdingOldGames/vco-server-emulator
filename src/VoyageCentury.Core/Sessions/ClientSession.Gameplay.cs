@@ -302,9 +302,7 @@ public sealed partial class ClientSession
         else
         {
             float? distance = Gameplay.DistanceFromProducer(item, port);
-            int premium = distance == null
-                ? rules.PremiumBasePercent
-                : Math.Min(rules.PremiumMaxPercent, rules.PremiumBasePercent + (int)(rules.PremiumPer1000Percent * distance.Value / 1000f));
+            int premium = rules.PremiumPercent(distance);
             price = (long)basePrice * (100 + premium) / 100;
         }
         int factor = Context.World.Market.FactorPermille(port.Place, item, rules);

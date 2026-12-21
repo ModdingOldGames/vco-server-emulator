@@ -19,8 +19,8 @@ To put to sea you need three things:
 
 - **A seaworthy ship.** A ship that sank comes back with 1 hull point and must be repaired at the Shipyard Boss
   before she can sail.
-- **Sailors.** Hire them at the Docker's or the Tavern Keeper's **Sailors** menu for 20 silver each (free while you
-  sail the starter ship).
+- **Sailors.** Hire them at the Docker's or the Tavern Keeper's **Sailors** menu for 150 silver each (free while you
+  sail the starter ship). Treating a wounded sailor costs 75 at the Docker and 37 at a tavern.
 - **Provisions** for at least two days. Buy [[item:IDName00004590|Provision]] from the Docker ("Buy provisions"). They
   go straight to the Article page of your ship.
 

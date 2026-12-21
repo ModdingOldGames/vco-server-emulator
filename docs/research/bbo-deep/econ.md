@@ -47,29 +47,39 @@ Study reaches 4.
 | Quest 72409 | BBO took 25 Dye + 75 Marble (`guild_costs`: 2,775 = 25 x 111, 13,425 = 75 x 179) | 75 Marble | 0.70 source names only the Marble; low evidence (one run) |
 | Harvest crops 0-2 | `crop_cycles`: 0 / 1 / 2 crops in 40 / 36 / 37 harvests (mean 1.0) | 1-2 (mean 1.5) | the BBO rule would make farming slower |
 
-## Needs owner decision
+## Owner decisions (2026-12-21), now implemented
 
-1. **Gathering SP cost 4 vs our 2.** BBO debits 4 SP per stroke (`gathering.cost`, mean 3.9 because a regeneration tick
-   sometimes lands in the same update; n=1,200). Standing SP regeneration was 1 point per ~5 s (`sp_recovery_ticks`), so
-   BBO gatherers run dry and must sit down, at net -1.5 SP a stroke. With 4 SP, Reborn gatherers would rest twice as often:
-   fewer strokes per hour. That breaks "never slower", so it is unchanged.
-2. **Trade sale premiums.** BBO traders pay 1.3x to 4.3x a good's price away from its producers: Banana Athens 24 ->
+1. **Gathering SP cost 2 -> 4 (BBO).** BBO debits 4 SP per stroke (`gathering.cost`, mean 3.9 because a regeneration tick
+   sometimes lands in the same update; n=1,200). BBO's own standing SP regeneration is 1 point per ~5.0 s and 3.33 s seated
+   (`sp_recovery_ticks`, ~550 ticks); HP 1 per 3.0 s standing, ~2.0 s seated (362 ticks). Owner: rest and regeneration at
+   **twice** BBO's, for SP and HP, standing and sitting. The land agent owns regeneration (`CharacterRules`
+   HpRegenerationMilliseconds 1500, SpRegenerationMilliseconds 2500, RestRegenerationPercent 150; see land.md). Check:
+   4 SP / 12 s = 0.33 SP/s against 1 SP / 2.5 s = 0.40 SP/s standing, so a worker never runs dry and keeps 300 strokes an
+   hour, the same as before (2 SP against 5 % of max SP per 6 s). With BBO's undoubled 5 s he would have to sit. Test:
+   `BboEconomyRulesTests.Felling_at_4_SP_with_doubled_regeneration_is_no_slower_than_before` (100 ms simulation of an
+   hour, max SP 100 / 200 / 500). Confidence: high (cost), high (throughput, by simulation).
+2. **Trade sale prices (BBO).** BBO traders pay 1.3x to 4.3x a good's price away from its producers: Banana Athens 24 ->
    Tripoli 111, Lobster Seville 125 -> London 467, Watch Lisbon 247 -> Athens 774, Marble -> Istanbul 664 (`trade_prices`
-   sell side, 31 pairs). Reborn's distance premium stops at +10..28% on those routes (at most +120%). Matching BBO
-   would roughly double or triple trade profit per voyage, which is gold inflation and against the slow journey. The selling
-   back to producers at BBO was 30-66% of the local price (one-unit quotes, Eloquence low) vs our 80%. A cut to ~60% would
-   be a BBO match and a gold sink. Both are unchanged.
-3. **Stunt (special skill) prices 200 / 2,700 / 20,200** for ranks 1 / 2 / 3 (Ore Study, Lumber Study, Purchasing, Botany
-   Study, Optimizing and Refining...; 33 purchases in `training_changes`). That is 200 + 2,500 (N-1)^3. Ours: 300 x N
-   (300 / 600 / 900). The BBO curve is a large silver sink from rank 3, and a big balance change. Unchanged.
-4. **Advanced lessons 2,000** (Alchemy, Foundry, Sewing, Ship-building, Medicine at the BBO tutor) vs our flat 1,000.
-   This is a small sink. Unchanged.
-5. **Alchemy success is flat at ~65%.** BBO's Low-level Healing Potion succeeded 30 of 46 times at Alchemy 1-11, with no
-   rise (8 of 13 at level 10). A failure spent both Mystic Fruit, 5 SP, 1 vessel wear and still gave XP. Ours: 60% +10% a
-   level up to 95%, and a failure loses half the materials. It is one recipe, so the sample is too narrow to re-rate all
-   alchemy. Unchanged. Also, the first five BBO requests were refused until the WORK_MAKE_LJS knowledge was learned.
-6. **Hire and treatment prices.** BBO charged 300 a sailor (Docker, 10 hires) and 150 to treat an injured sailor (1,950 for
-   13). Our `SailorPrice` is 20. BBO is 15x: inflated or a deliberate sink. Owner call.
+   sell side). Fit over 21 non-producer city-good pairs at 45-234 world-map units: ratio = 1 + 7.41 x d/1000 (through 1x at
+   the producer), mean 2.24x, median 1.89x, max 4.27x. Producer sell-back, 18 pairs: two groups at ~35 % (11) and ~66 % (7),
+   mean 48 %. `MarketRules`: SellBackPercent 80 -> 50; distance premium 10 % + 80 % per 1,000 units, at most 120 % ->
+   10 % + 700 % per 1,000, at most 330 %. CrossMapDistance 1500 stays, so east-west goods reach the cap. Saturation (2 permille
+   a unit, at most 40 %) and the trade tax are unchanged. Trade profit per voyage rises about 2-3x (owner accepted). Bot
+   routes use the same `MarketRules.PremiumPercent` as the shop, so their prices move together. Confidence: medium (21 + 18
+   pairs, one-unit quotes with low Eloquence; BBO prices drift over time).
+3. **Special-skill prices 300 x N -> 200 / 2,700 / 20,200** for ranks 1 / 2 / 3 (Ore Study, Lumber Study, Purchasing,
+   Botany Study, Optimizing and Refining...; 33 purchases in `training_changes`). `SkillRules.StuntPrices` [200, 2700,
+   20200]; ranks above 3 follow 200 + 2,500 x (N-1)^3, which fits the three exactly [estimate past rank 3]. The client gets
+   the same list in `usEffect`. Confidence: high for 1-3.
+4. **Advanced lessons stay 1,000** (BBO 2,000: Alchemy, Foundry, Sewing, Ship-building, Medicine). Owner: keep ours.
+5. **Alchemy stays ours** (60 % +10 % a level up to 95 %, a failure loses half the materials). BBO: Low-level Healing Potion
+   flat ~65 % (30 of 46 at Alchemy 1-11), a failure lost both Mystic Fruit. One recipe only. Owner: keep ours.
+6. **Sailors 20 -> 150 a recruit, treatment 10 -> 75 at the docks.** BBO charged 300 a sailor (Docker, 10 hires) and 150 to
+   treat an injured one (1,950 for 13). Owner: half of BBO. `ShipRules.SailorPrice` 150; `WoundedSailorCost` stays half a
+   recruit at the docks (75) and a quarter at a tavern (37), so the tavern stays cheaper in proportion. Starter check: quest
+   751 "Prepare for Sailing" asks for 50 sailors aboard (7,500 silver now, was 1,000); steps 740-750 pay 23,000 silver before
+   it, plus the 1,000 start money, so a new captain can afford it. No quest grants sailors; 751 is the only one that wants
+   them. Bots hire through the same shipyard option and pay the same price. Confidence: high (prices), owner-set ratio.
 
 ## Other observations (not implemented)
 

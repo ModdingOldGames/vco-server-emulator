@@ -166,7 +166,8 @@ a Skill Tutor and promote the skill. A promoted skill can rise to the top level.
 | Top level of a special skill | 10 (ultimate skills 1) |
 | Ultimate special skills open at skill level | 40 |
 | Late crafting special skills open at skill level | 60 |
-| Price of special-skill level N | 300 x N silver |
+| Price of special-skill level 1, 2, 3 | 200 / 2,700 / 20,200 silver |
+| Price of special-skill level N above that | 200 + 2,500 x (N - 1)³ silver |
 <!-- /gen -->
 
 ![Promoting a skill at the Skill Tutor](shot:skills-tutor-promote.png)
@@ -181,7 +182,8 @@ shortcut bar for SP and then recharge.
 - **Skill level needed**: special-skill level N needs the skill at level **6 x N - 5** (level 1 at 1, level 2 at 7,
   level 10 at 55). The fighting skills' fourth (ultimate) skills open at skill level 40 and have only one level; the
   crafting skills' fourth skills open at 60.
-- **Cost**: raising a special skill to level N costs 300 x N silver at a Skill Tutor.
+- **Cost**: a special skill costs 200 silver for level 1, 2,700 for level 2 and 20,200 for level 3 at a Skill Tutor
+  (BBO's prices); higher levels 200 + 2,500 x (N - 1)³.
 - **Tutor limit**: each tutor teaches only up to a certain level (table at the end). The Mediterranean tutors stop at
   level 3 or 5; only Seoul and Zhigu teach up to 10.
 - Some special skills come free with the skill: Ore Study with Mining, Log Study with Timber-felling, Botany Study

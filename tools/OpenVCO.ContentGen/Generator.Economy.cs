@@ -143,7 +143,7 @@ public sealed partial class Generator
         {
             Header = Header("map marks (mining / timber felling / agricultural districts)", "offshore scenes (fishing grounds)", "namelist.idres (materials, drops)",
                 "finding_plant.ini (crop grades)", "Generator.Gameplay.cs LootByKeyword (curated drops)"),
-            Rules = new { LevelsPerMaterialLevel = 10, BaseChancePercent = 60, ChancePerLevelPercent = 4, MaxChancePercent = 95, CooldownMilliseconds = 12000, SpCost = 2 },
+            Rules = new { LevelsPerMaterialLevel = 10, BaseChancePercent = 60, ChancePerLevelPercent = 4, MaxChancePercent = 95, CooldownMilliseconds = 12000, SpCost = 4 },
             LootTables = _lootTables,
             LootByModel = _lootByModel,
             Nodes = _nodes,
@@ -154,7 +154,7 @@ public sealed partial class Generator
             Header = Header("trader stock (npcs.json)", "data/game/fan/gamefaqs-vken85.json (observed buy prices)", "world map marks of 1000001/1000003 (port positions)"),
             Rules = new
             {
-                SellBackPercent = 80, PremiumBasePercent = 10, PremiumPer1000Percent = 80, PremiumMaxPercent = 120, CrossMapDistance = 1500f,
+                SellBackPercent = 50, PremiumBasePercent = 10, PremiumPer1000Percent = 700, PremiumMaxPercent = 330, CrossMapDistance = 1500f,
                 SaturationPermillePerUnit = 2, SaturationMaxPercent = 40, RecoveryUnitsPerMinute = 20, AmityPercentPer10 = 1, AmityMaxPercent = 10,
             },
             Ports = _ports,

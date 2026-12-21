@@ -158,7 +158,10 @@ public sealed class ShipRules
     public int CannonsPerSide { get; set; } = 2;
     public int StartCannonsPerSide { get; set; } = 2;
     public int StartAmmunition { get; set; } = 100;
-    public int SailorPrice { get; set; } = 20;
+    /// <summary>Silver a recruit costs at a Docker or tavern (treating a wounded one costs half that at the docks, a quarter at a
+    /// tavern: WoundedSailorCost). BBO charged 300 a recruit and 150 a treatment (the tester, 10 hires, 13 treated for 1,950;
+    /// docs/research/bbo-deep/econ.md); Reborn takes half: 150 and 75 [owner decision 2026-12-21]. Was 20 [estimate].</summary>
+    public int SailorPrice { get; set; } = 150;
     public int SailorsMax { get; set; } = 30;
     public int RepairPricePerPoint { get; set; } = 2;
     public int RenamePrice { get; set; } = 50;

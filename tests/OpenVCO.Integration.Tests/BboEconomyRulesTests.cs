@@ -102,6 +102,96 @@ public sealed class BboEconomyRulesTests
         Assert.Equal(5000, rules.CraftMilliseconds(gun, 40));
     }
 
+    /// <summary>
+    /// Strokes in an hour of felling at one stroke per interval: the worker strokes while he has the SP, otherwise sits down
+    /// until his SP is full again (as the harvest autopilot does). Regeneration ticks every RegenerationSeconds.
+    /// </summary>
+    private static int StrokesPerHour(CharacterRules body, GatheringRules gathering, int maxSp)
+    {
+        const int step = 100;   // ms
+        double sp = maxSp, carry = 0;
+        long nextStroke = 0, nextTick = body.RegenerationSeconds * 1000L;
+        bool sitting = false;
+        int strokes = 0;
+        for (long t = 0; t < 3_600_000; t += step)
+        {
+            if (t >= nextTick)
+            {
+                nextTick += body.RegenerationSeconds * 1000L;
+                carry += body.SpPerTick(maxSp) * (sitting ? body.RestRegenerationPercent / 100.0 : 1);
+                int whole = (int)Math.Floor(carry + 1e-9);
+                carry -= whole;
+                sp = Math.Min(maxSp, sp + whole);
+                if (sitting && sp >= maxSp) sitting = false;
+            }
+            if (sitting || t < nextStroke) continue;
+            if (sp < gathering.SpCost) { sitting = true; continue; }
+            sp -= gathering.SpCost;
+            strokes++;
+            nextStroke = t + gathering.Interval("SKILL_LUMBER");
+        }
+        return strokes;
+    }
+
+    [Fact]
+    public void Felling_at_4_SP_with_doubled_regeneration_is_no_slower_than_before()
+    {
+        // before: 2 SP a stroke, 5 % of max SP every 6 s standing (the old permille rule), 3x sitting
+        var oldBody = new CharacterRules { HpRegenerationMilliseconds = 0, SpRegenerationMilliseconds = 0, HpRegenerationPercentPerSecond = 0, SpRegenerationPercentPerSecond = 0, RestRegenerationPercent = 300 };
+        var oldGathering = new GatheringRules { SpCost = 2 };
+        // now: 4 SP a stroke (BBO) against the current regeneration rule (owner: twice BBO's 1 SP / 5.0 s standing, 3.33 s
+        // sitting); whatever form that rule takes, a worker at BaseSp must keep his strokes an hour
+        var body = new CharacterRules();
+        var gathering = new GatheringRules();
+        Assert.Equal(4, gathering.SpCost);
+        foreach (int maxSp in new[] { 100, 200, 500 })
+        {
+            int before = StrokesPerHour(oldBody, oldGathering, maxSp), now = StrokesPerHour(body, gathering, maxSp);
+            Assert.True(now >= before, $"max SP {maxSp}: {now} strokes an hour, was {before}");
+            Assert.Equal(300, now);   // one every 12 s for the whole hour: the worker never has to sit
+        }
+        // BBO's own regeneration (1 SP every 5 s) would make him sit: fewer strokes, the reason for the doubling
+        var bboBody = new CharacterRules { HpRegenerationMilliseconds = 3000, SpRegenerationMilliseconds = 5000, HpRegenerationPercentPerSecond = 0, SpRegenerationPercentPerSecond = 0 };
+        Assert.True(StrokesPerHour(bboBody, gathering, 100) < 300);
+    }
+
+    [Fact]
+    public void Trade_goods_sell_at_BBO_multipliers_away_from_producers_and_half_price_at_home()
+    {
+        var market = new MarketRules();
+        Assert.Equal(50, market.SellBackPercent);   // BBO 32-71 %, mean 48 % (18 pairs)
+        // BBO: 1.2x at ~100 map units (Olive Istanbul -> Athens 24 -> 32) to 2-4x at ~230 (Banana Athens -> Tripoli 4.3x)
+        Assert.InRange(100 + market.PremiumPercent(99f), 150, 190);
+        Assert.InRange(100 + market.PremiumPercent(230f), 250, 290);
+        Assert.Equal(330, market.PremiumPercent(1500f));   // the cap: BBO's highest seen, 4.27x
+        Assert.Equal(market.PremiumBasePercent, market.PremiumPercent(null));
+    }
+
+    [Fact]
+    public void Special_skills_cost_BBO_prices()
+    {
+        var skills = new SkillRules();
+        Assert.Equal(200, skills.StuntPrice(1));
+        Assert.Equal(2700, skills.StuntPrice(2));
+        Assert.Equal(20200, skills.StuntPrice(3));
+        Assert.Equal(200 + 2500 * 27, skills.StuntPrice(4));   // the same curve past the observed three [estimate]
+        Assert.Equal(200 + 2500 * 729, skills.StuntPrice(10));
+    }
+
+    [ClientInstallFact]
+    public void Generated_market_and_rules_files_carry_the_owner_decisions()
+    {
+        var settings = _fixture.Server!.Settings;
+        GameplayData gameplay = GameplayData.For(settings);
+        Assert.Equal(50, gameplay.Market.SellBackPercent);
+        Assert.Equal(700, gameplay.Market.PremiumPer1000Percent);
+        Assert.Equal(330, gameplay.Market.PremiumMaxPercent);
+        var rules = _fixture.Server.Context.Data.Rules;
+        Assert.Equal(new[] { 200, 2700, 20200 }, rules.Skills.StuntPrices);
+        // recruits 150 (half BBO's 300), treatment 75 at the docks and 37 at a tavern (half BBO's 150, tavern cheaper)
+        Assert.Equal(150, SeaNpcs.Load(settings).Rules.SailorPrice);
+    }
+
     [ClientInstallFact]
     public void The_generated_rules_keep_the_BBO_defaults()
     {
@@ -111,7 +201,7 @@ public sealed class BboEconomyRulesTests
         Assert.True(gathering.StudyOpensGrade);
         Assert.Equal(0, gathering.FailureExperiencePercent);
         Assert.Equal(12000, gathering.CooldownMilliseconds);   // never slower: ours stays 12.0 s (BBO 12.4 s)
-        Assert.Equal(2, gathering.SpCost);                     // never slower: BBO's 4 SP waits for the owner
+        Assert.Equal(4, gathering.SpCost);                     // BBO's 4 SP (owner decision), with regeneration at twice BBO's
         RecipeBook book = RecipeBook.For(settings);
         Assert.Equal(1000, book.Rules.CraftMilliseconds(book.ByName["IDName00003823"], 7));   // Pig Iron at Mining 7
         Assert.Equal(1000, book.Rules.CraftMilliseconds(book.ByName["IDName00003846"], 7));   // Level 1 Timber

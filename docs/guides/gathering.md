@@ -34,7 +34,7 @@ Their materials feed the crafts (see [[guide:crafting|Crafting]]) and sell to ot
 | Rule | Value |
 |---|---|
 | Time between attempts | 12 s (picking wild plants and sowing 2.5 s) |
-| SP per attempt | 2 |
+| SP per attempt | 4 |
 | Tool wear per attempt | 1 durability |
 | Skill levels per material level | 10 |
 | Success at the lowest skill for a material | 60% |

@@ -104,8 +104,8 @@ trader sells a handful of local goods at a local price; every trader buys every 
 <!-- gen:trading-rules -->
 | Rule | Value |
 |---|---|
-| Selling where the good is produced | 80% of the local price |
-| Distance premium elsewhere | 10% + 80% per 1,000 world-map units from the nearest producer, at most 120% |
+| Selling where the good is produced | 50% of the local price |
+| Distance premium elsewhere | 10% + 700% per 1,000 world-map units from the nearest producer, at most 330% |
 | Distance between the western and eastern maps | 1,500 units |
 | Oversupply / scarcity | each crate sold lowers the price 0.2%, each crate bought raises it as much; at most 40% either way |
 | Market recovery | 20 crates' worth per minute |
@@ -120,16 +120,17 @@ trader sells a handful of local goods at a local price; every trader buys every 
 **Buying.** Price = local price x market factor x (100 - amity bonus)% , and 10% less again if you are eloquent for the
 good *(est.; the 10% is 0.70)*.
 
-**Selling.** Where the good is made, the trader pays 80% of the local price. Everywhere else it pays the good's base
+**Selling.** Where the good is made, the trader pays 50% of the local price (as in BBO). Everywhere else it pays the good's base
 price plus a **distance premium**:
 
-- Premium = 10% + 80% x (distance to the nearest port that makes it) / 1,000, at most 120% *(est.)*.
+- Premium = 10% + 700% x (distance to the nearest port that makes it) / 1,000, at most 330% (fitted to BBO's prices).
 - Distance is measured on the world map; a port on the other world map (east vs. west) counts as 1,500 units away.
 - Sale price = base price x (100 + premium)% x market factor x (100 + amity bonus)%, then +10% if you are eloquent,
   then the 1% trade tax is taken. A sale never pays more than 20 x the base price.
 
 So the farther you carry a good from the ports that make it, the better it sells. A short hop inside the Mediterranean
-earns a premium of roughly 20-30%; the long run between the east and the west earns the most (the full 120%).
+(about 100 units) sells for roughly 1.8x the base price; 230 units, about 2.7x; the long run between the east and the
+west earns the most (the full 330%, 4.3x).
 
 **Market factor (supply and demand).** Every crate sold into a port lowers that good's price there by 0.2%, every crate
 bought raises it by 0.2%, up to 40% either way *(est.)*. The market forgets about 20 crates' worth per minute, so a

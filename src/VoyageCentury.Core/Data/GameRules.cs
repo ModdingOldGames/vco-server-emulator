@@ -22,7 +22,24 @@ public sealed class SkillRules
     public int UltimateStuntLevelMax { get; set; } = 1;
     public int UltimateStuntSkillLevel { get; set; } = 40;
     public int LateStuntSkillLevel { get; set; } = 60;
-    public int StuntPrice { get; set; } = 300;
+    /// <summary>
+    /// Skill Tutor price of special-skill level 1, 2, 3 ...: BBO charged 200, 2,700 and 20,200 (the tester, 33 purchases of Ore and
+    /// Lumber Study, Purchasing, Botany Study, Optimizing and Refining and others; docs/research/bbo-deep/econ.md) [bbo-live,
+    /// owner decision 2026-12-21]. Was 300 x N. Levels past the list follow the curve those three fit exactly:
+    /// <see cref="StuntCurveBase"/> + <see cref="StuntCurveStep"/> x (N - 1)^3 [estimate].
+    /// </summary>
+    public List<int> StuntPrices { get; set; } = [200, 2700, 20200];
+    public int StuntCurveBase { get; set; } = 200;
+    public int StuntCurveStep { get; set; } = 2500;
+
+    /// <summary>Silver to learn special-skill level N (see <see cref="StuntPrices"/>).</summary>
+    public int StuntPrice(int level)
+    {
+        if (level <= 0) return 0;
+        if (level <= StuntPrices.Count) return StuntPrices[level - 1];
+        long n = level - 1;
+        return (int)Math.Min(int.MaxValue, StuntCurveBase + (long)StuntCurveStep * n * n * n);
+    }
     public int TitlePrice { get; set; } = 500;
     /// <summary>Skill title milestones (research sec3_skills_and_promotions, StrategyWiki "Skills", uniform across the 17
     /// skills): skill level -> silver fee and the reputation the title brings. Each milestone has its own title per skill
