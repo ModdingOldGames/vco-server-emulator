@@ -42,6 +42,14 @@ public sealed class PopulationStartupTests
         return settings;
     }
 
+    /// <summary>
+    /// Ready must not wait for the bot population (that is what the test checks: 0 of 200 bots warm at Ready). The time itself is
+    /// the game data load, which grew with rc10 (guards, patrols, BBO spawns, NPC names): about 4.6 s alone and up to 6.5 s
+    /// beside five other test shards in December 2026, so the limit is 8 s (was 5 s). A load that waited for the population
+    /// would take a minute here (warm after ~70 s).
+    /// </summary>
+    private const int ReadyLimitMs = 8000;
+
     [ClientInstallFact]
     public async Task Ready_comes_before_the_population_and_bots_appear_over_time()
     {
@@ -58,7 +66,7 @@ public sealed class PopulationStartupTests
             population = server.Population!;
             atReady = population.WarmCount;
             _output.WriteLine($"Ready after {readyMs:F0} ms with {atReady}/200 bots");
-            Assert.True(readyMs < 5000, $"Ready took {readyMs:F0} ms");
+            Assert.True(readyMs < ReadyLimitMs, $"Ready took {readyMs:F0} ms");
             Assert.False(population.IsWarm);
             // the server answers while the world warms up
             Assert.True(server.ListPort > 0 && server.GamePort > 0);
@@ -80,7 +88,7 @@ public sealed class PopulationStartupTests
         EmbeddedServer again = await EmbeddedServer.StartAsync(Settings(work, 200), default, options);
         await using (again)
         {
-            Assert.True(watch.ElapsedMilliseconds < 5000, $"restart Ready took {watch.ElapsedMilliseconds} ms");
+            Assert.True(watch.ElapsedMilliseconds < ReadyLimitMs, $"restart Ready took {watch.ElapsedMilliseconds} ms");
             BotPopulation loaded = again.Population!;
             await loaded.WarmUp.WaitAsync(TimeSpan.FromMinutes(4));
             Assert.Equal(200, loaded.Bots.Count);

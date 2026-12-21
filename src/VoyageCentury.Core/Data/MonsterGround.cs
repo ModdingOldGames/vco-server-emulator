@@ -53,7 +53,9 @@ public static class MonsterGround
     public static List<SpawnAudit.Spawn> Spawns(IEnumerable<MonsterDefinition> monsters, IReadOnlyDictionary<int, float> heights)
         => monsters.OrderBy(m => m.Id).Select(m => new SpawnAudit.Spawn
         {
-            // a city guard holds its own post (CityGuards): no pack to be cut off from
-            Id = m.Id, Name = m.Guard ? $"{m.Name} #{m.Id}" : m.Name, X = m.X, Y = m.Y, Z = m.Z, Clearance = Clearance(heights, m.Model), SummonedBy = m.SummonedBy,
+            // a city guard holds its own post (CityGuards): no pack to be cut off from; a post placed by hand (the Athens palace
+            // guards beside the king) needs only the room CityGuards gave it at load
+            Id = m.Id, Name = m.Guard ? $"{m.Name} #{m.Id}" : m.Name, X = m.X, Y = m.Y, Z = m.Z, SummonedBy = m.SummonedBy,
+            Clearance = m.HandPlaced ? CityGuards.HandPostClearance : Clearance(heights, m.Model),
         }).ToList();
 }
