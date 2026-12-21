@@ -243,12 +243,21 @@ public sealed class PvpAndContentTests
         await GoAsync(captain, pirate.Scene, ship: true);
         // The pirate sails (patrol AI): ram and board it where it is now, not at its home.
         (float X, float Z) Now() => OnServer(context => SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!.Position);
+        // Since the BBO ladder (4a6e693) a Peg Leg's hull is light enough for one ram to sink it: give this one a hull that
+        // outlasts the ram, so the hooks still have a ship to hold (the test is about ram and hook, not the sinking)
+        int hullBefore = OnServer(context =>
+        {
+            var live = SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!;
+            live.Hull = Math.Max(live.Hull, pirate.Hull * 3);
+            return live.Hull;
+        });
         (float px, float pz) = Now();
         await TeleportAsync(captain, px + 8f, pz);
         captain.Interact(pirate.Id);
         await Pump(captain, 500);
         captain.UseSkill(bump);
         Assert.True(await HearAsync(captain, "You ram the"), "no ramming");
+        Assert.True(OnServer(context => SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)?.Hull ?? 0) < hullBefore, "the ram did no hull damage");
         (px, pz) = Now();
         await TeleportAsync(captain, px + 8f, pz);
         // Both stunts cost SP since the 0.70 SP costs (e605d4e): refill after the ram, as a captain who rests between them.
