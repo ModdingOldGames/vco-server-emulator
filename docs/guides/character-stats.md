@@ -34,6 +34,7 @@ Open the character window with **Ctrl+C**. Every number on it comes from three t
 | HP and SP recovery | 0.1678 % of max HP and 0.1897 % of max SP a second, but at least 1 HP every 1.5 s and 1 SP every 2.5 s |
 | Weapon skill levels that add no attack | 1-11, then +1.1 a level |
 | Recovery while resting (sitting) | 150 % of the standing speed |
+| Recovery in a fight | none while standing: it waits 8 s after your last blow dealt or taken |
 | Lasting potions restore | 5 HP or SP a second, +1 per Healing level |
 | Reputation lost when you fall | 3 % |
 <!-- /gen -->
@@ -53,6 +54,8 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 
 - You recover **0.17 % of your max HP** and **0.19 % of your max SP** a second, but never less than **1 HP every 1.5 s** and **1 SP every 2.5 s** (twice the BBO rate).
 - The Bare-handed special skill **Restore concentration** adds 25 % per level to HP recovery.
+- **No recovery in a fight**: standing recovery stops while you fight and comes back **8 s** after the last blow you dealt
+  or took (against monsters and players alike). A blow also stands you up from a rest, so drink potions in a fight.
 - **Resting** (sitting down) makes both 1.5 times as fast. You cannot rest at sea.
 - **Lasting potions** pour their healing in over time: 5 points a second, +1 a second per level of the Medicine special
   skill Healing. Drinking another adds to what is still left. The Alchemy special skill Effectiveness Enhancement adds

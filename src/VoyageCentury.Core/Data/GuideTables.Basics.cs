@@ -378,6 +378,7 @@ public static partial class GuideTables
                 : $"{body.HpRegenerationPermille / 10.0:0.#} % of max HP and {body.SpRegenerationPermille / 10.0:0.#} % of max SP every {body.RegenerationSeconds} s" },
             new object?[] { "Weapon skill levels that add no attack", $"1-{combat.WeaponSkillAttackFromLevel}, then +{combat.WeaponSkillAttackPercent / 100.0:0.##} a level" },
             new object?[] { "Recovery while resting (sitting)", $"{body.RestRegenerationPercent} % of the standing speed" },
+            new object?[] { "Recovery in a fight", body.CombatRegenPauseSeconds > 0 ? $"none while standing: it waits {body.CombatRegenPauseSeconds} s after your last blow dealt or taken" : "as usual" },
             new object?[] { "Lasting potions restore", $"{body.PotionPerSecond} HP or SP a second, +{body.PotionPerHealingLevel} per Healing level" },
             new object?[] { "Reputation lost when you fall", $"{body.DeathReputationLossPercent} %" },
         };

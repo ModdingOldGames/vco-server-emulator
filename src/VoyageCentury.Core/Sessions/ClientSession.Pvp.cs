@@ -273,6 +273,7 @@ public sealed partial class ClientSession
         dealt = target.ReduceTaken(dealt);
         GainFightExperience((long)Math.Min(dealt, target.Hp) * Math.Max(1, target.TotalSkillLevel / 10) * Rule.Skills.CombatExperiencePerDamage);
         if (dealt <= 0) return;
+        MarkInCombat();
         target.TakePlayerHit(this, dealt, parried);
     }
 
@@ -281,6 +282,8 @@ public sealed partial class ClientSession
         if (Mover == null || Hp <= 0) return;
         ArenaDirectory.Of(Context).Damage(attacker, this, Math.Min(dealt, Hp));
         MarkAttacked();
+        MarkInCombat();
+        attacker.MarkInCombat();
         WearArmour();
         (float x, float z) = Mover.Now();
         string hit = parried ? "ward" : "wound";

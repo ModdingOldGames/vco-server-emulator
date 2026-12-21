@@ -381,6 +381,17 @@ public sealed class ArenaBotTests
         await using Run run = await StartAsync();
         (GameClient client, List<string> heard) = await JoinAsync(run, "pvproman1", "Maximus");
         using GameClient owner = client;
+        // a seasoned fighter, so the crowd is of his band: with BBO's attack (the weapon skill adds nothing below 11) and no
+        // recovery in a fight, fresh characters land 1-2 HP a blow and level up (a full refill) faster than anyone falls
+        run.Locked(() =>
+        {
+            ClientSession me = run.Session("Maximus");
+            Research070Helpers.SetSkill(run.Context, me, "SKILL_SWORD", 24);
+            Research070Helpers.SetSkill(run.Context, me, "SKILL_HAND", 16);
+            me.RefreshStats();
+            return 0;
+        });
+        Say($"Maximus: total level {run.Locked(() => run.Population.Progress.TotalLevel(run.Session("Maximus").Character))}");
         run.Locked(() => run.Arenas.OpenRoman(true));
         client.Say("/cmd Arena roman");
         Assert.True(await WaitAsync(() => run.Locked(() => run.Arenas.InRoman(run.Session("Maximus"))), TimeSpan.FromSeconds(10), client), "not in the Roman Arena");

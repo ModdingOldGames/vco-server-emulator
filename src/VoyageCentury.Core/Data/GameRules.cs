@@ -151,6 +151,9 @@ public sealed class CharacterRules
     /// <summary>Recovery speed while sitting, percent of the standing speed (BBO live: HP every 2.0 s, SP every 3.32 s
     /// seated, 188 + 1,007 ticks: 150 %; so sitting is twice BBO's seated rate too).</summary>
     public int RestRegenerationPercent { get; set; } = 150;
+    /// <summary>Standing recovery stops this long after the character last dealt or took damage (owner decision 2026-12-21: no
+    /// passive regeneration in a fight, PvE and PvP; sitting is broken by a blow anyway). 0 = never paused.</summary>
+    public int CombatRegenPauseSeconds { get; set; } = 8;
 
     /// <summary>HP a standing player recovers per RegenerationSeconds tick (may be a fraction: carry it over).</summary>
     public double HpPerTick(int maxHp) => Per(maxHp, HpRegenerationMilliseconds, HpRegenerationPercentPerSecond, HpRegenerationPermille);

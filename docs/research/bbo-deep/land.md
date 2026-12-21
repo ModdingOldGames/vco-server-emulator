@@ -69,6 +69,16 @@ Monsters keep the 5 %-of-max permille recovery (not measured). Restore concentra
 1. Recovery: twice BBO's rate at the tester's levels, as a share of the maximum, with twice BBO's flat rate as the floor (above).
 2. Player swing speed: BBO's intervals; Hurricane / Mayan monster HP lowered to 50 % so the level-120 party clears as before.
 3. Weapon skill in attack: none at levels 1-11 as in BBO, a scaling term above that keeps level 120 where it was.
+   - Follow-up (owner, 2026-12-21 evening): **no passive recovery in a fight.** Standing HP / SP recovery pauses for 8 s
+     after the character last dealt or took damage (CharacterRules.CombatRegenPauseSeconds; PvE, PvP and arena alike);
+     sitting keeps its 150 % and is still broken by a blow. Without it low-level fights stalled: a Roman Arena prey at
+     20 % HP climbed back to full while two bots hit it, since fresh characters land 1-2 HP a blow. Monsters already
+     recover only with no target (10 % of their HP every 6 s once they lose their foe), so they are unchanged.
+     A 1-HP player now shows 1 % (RatioHP never 0 while alive; arena bots took a 1/130 fighter for knocked out).
+   - **Bots carry potions**: before a kill step against a tough monster (aggressive with 100+ HP, or HP near the bot's own)
+     or with fewer than 2 potions left, a quest bot buys up to 8 healing potions from the nearest Apothecary at the shop's
+     price with at most 25 % of its silver, drinks them under the usual cooldowns, and walks 28 m clear of the monsters
+     before it sits down to rest (BotProfessionChainTests, quest 749 Depressed Poet).
 4. **Item drop tables: kept** (samples of 16 kills or fewer). BBO observations for the next research pass, which needs 100+
    kills a monster: Red Fox Worn Hide 1/16 (ours 100 %, a quest item, probably quest-gated); Reindeer Rare young pilose antler
    1/8 (ours 60 %); Wild Wolf fang 0/7 (ours 60 %); Goat nothing in 7 kills but a helmet (ours 5 entries); Bellwether Sheep horn

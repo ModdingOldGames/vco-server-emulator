@@ -81,6 +81,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), "(boss area damage)");
         ToOthers(ChatPackets.Effect(ObjectId, "wound", x, GroundAt(x, z, Height), z), "(boss area wound)");
+        if (taken > 0) MarkInCombat();
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);

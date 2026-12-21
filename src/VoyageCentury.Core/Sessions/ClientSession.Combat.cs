@@ -39,7 +39,8 @@ public sealed partial class ClientSession
     {
         Hp = Math.Clamp(hp, 0, MaxHp);
         SetProperty("HP", Hp, visibleToOthers: true);
-        SetProperty("RatioHP", 100 * Hp / Math.Max(1, MaxHp), visibleToOthers: true);
+        // a living player never shows 0 %: 1 HP of 130 read as 0 and arena bots took him for knocked out and left him be
+        SetProperty("RatioHP", Hp > 0 ? Math.Max(1, 100 * Hp / Math.Max(1, MaxHp)) : 0, visibleToOthers: true);
     }
 
     /// <summary>
@@ -52,6 +53,8 @@ public sealed partial class ClientSession
     {
         if (!InWorld || Hp <= 0) return;
         CharacterRules rules = Rule.Character;
+        // no passive recovery in a fight: paused for CombatRegenPauseSeconds after the last blow dealt or taken
+        if (!Resting && InCombat) return;
         int restPercent = Resting ? Math.Max(100, rules.RestRegenerationPercent) : 100;
         if (Hp < MaxHp)
         {
@@ -70,6 +73,13 @@ public sealed partial class ClientSession
     }
 
     private double _hpRegenCarry, _spRegenCarry;
+    private long _combatUntil;
+
+    /// <summary>True for CombatRegenPauseSeconds after this character last dealt or took damage (standing recovery waits).</summary>
+    public bool InCombat => GameClock.TickCount64 < _combatUntil;
+
+    /// <summary>A blow dealt or taken: standing recovery pauses (CharacterRules.CombatRegenPauseSeconds).</summary>
+    public void MarkInCombat() => _combatUntil = GameClock.TickCount64 + Math.Max(0, Rule.Character.CombatRegenPauseSeconds) * 1000L;
 
     /// <summary>Adds a fractional amount to a carry and takes out the whole points.</summary>
     private static int Carry(ref double carry, double amount)
@@ -351,6 +361,7 @@ public sealed partial class ClientSession
         string hit = parried ? "ward" : "wound";
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(damage number)");
         ToOthers(ChatPackets.Effect(ObjectId, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(wound)");
+        if (taken > 0) MarkInCombat();
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
@@ -506,6 +517,7 @@ public sealed partial class ClientSession
         // lethal hit's counter rose by exactly 2 x the 0.70 KillExp, the BBO kill value; docs/research/bbo-deep/land.md).
         if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
         state.Hp -= dealt;
+        if (dealt > 0) MarkInCombat();
         List<ClientSession> everyone = [this, .. Others()];
         (float x, float z) = Mover!.Now();
         // the number goes to the attacker only; bystanders see the wound (the 0.70 client draws every number it is sent)

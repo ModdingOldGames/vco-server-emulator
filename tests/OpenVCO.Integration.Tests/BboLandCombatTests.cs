@@ -142,6 +142,19 @@ public sealed class BboLandCombatTests
             for (int i = 0; i < 5; i++) s.Regenerate();
             Assert.Equal(1 + (int)Math.Floor(5 * body.HpPerTick(s.MaxHp) + 1e-9), s.Hp);
             Assert.Equal(1 + (int)Math.Floor(5 * body.SpPerTick(s.MaxSp) + 1e-9), s.Sp);
+
+            // no standing recovery in a fight (owner decision 2026-12-21): a blow dealt or taken pauses it for 8 s, then it resumes
+            Assert.Equal(8, body.CombatRegenPauseSeconds);
+            s.SetHp(1);
+            s.SetSp(1);
+            s.MarkInCombat();
+            Assert.True(s.InCombat);
+            for (int i = 0; i < 5; i++) s.Regenerate();
+            Assert.Equal((1, 1), (s.Hp, s.Sp));
+            GameClock.Advance(TimeSpan.FromSeconds(body.CombatRegenPauseSeconds + 0.5));
+            Assert.False(s.InCombat);
+            s.Regenerate();
+            Assert.True(s.Hp > 1 && s.Sp > 1, $"recovery did not resume after the fight: HP {s.Hp}, SP {s.Sp}");
         }
     }
 
