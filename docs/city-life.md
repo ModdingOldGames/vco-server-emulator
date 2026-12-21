@@ -200,6 +200,29 @@ can read. Bread, cheese, meat, water, glances and yawns break up long rests.
 during a gesture, the dialogue stays responsive while the speaker finishes the
 motion, turns and blends into a talking take. Combat and movement take priority.
 
+## Settled ground
+
+Owner decision 2026-12-21 (townsfolk were seen walking among the wolves and jackals of Lemnos Isle): city life only where
+people live and no monster roams.
+
+* **Which scenes** (`Data/SettledGround.cs`, server `TownLife.PlaceOf`): a city- or dock-numbered scene is a settled town only
+  when the scene list calls it a city or dock (not an island, a suburb, a bandit camp or a beach) and at least 3 NPCs stand
+  outside every monster zone. Otherwise the server answers the place "wild" and the client draws no townsfolk there (and drops
+  any it drew before the answer). With the 2026-12-21 data: 116 town scenes keep their townsfolk; 27 city- or dock-numbered
+  scenes are wild, among them Lemnos Isle, Sardinia, Thassos, Cyprus, Madagascar, Taiwan, the Corsica and Crete Bandit Camps
+  and their docks, the Sicily, Mallorca, Faial and Santa Maria beaches, Hurricane Island Beach and the colonies' first stage.
+* **Monster zones** (`Data/MonsterZones.cs`): every land monster's spawn point (the BBO spawn regions of 2e75c3d/2b65560 are
+  scattered into single spawn points, so each is covered) with its wander beat (`WanderRadius`, else
+  `MonsterWanderRadius` 7 m) + `AggroRadius` (10 m) + 5 m; guards, deck actors and summoned adds are left out. In a settled
+  town that has monsters (the crabs on the Athens Port beach, Istanbul, Beirut and Alexander Port, Madeira, the colonies'
+  second stage) the client asks "TownLife Zones" and gets "TownZones <scene> <count> (<x> <z> <radius>)...": no townsfolk spawn,
+  stop or route inside a zone (`OpenSpot`, `Near`, `Spawn`, `Plan` in the client's TownLife).
+* **Guard patrols** follow the same rule: only in settled towns, and their loops never enter a monster zone
+  (docs/research/town-guards.md "Patrols").
+* Tests: `TownLifeSettledTests` (every town's monsters inside zones of the full radius, every town keeps 3 NPCs clear, Lemnos
+  is wild, Athens Port a dock; the zones the client is sent cover every monster; no patrol point within a monster's radius and
+  no patrol outside a settled town).
+
 ## Walking
 
 `TownJourneys.cs` gives each resident a short itinerary. The last six stops and

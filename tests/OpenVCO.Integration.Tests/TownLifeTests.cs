@@ -165,10 +165,12 @@ public sealed class TownLifeTests
         {
             if (scene.Kind == "interior" && scene.Name.Contains("Tavern", StringComparison.OrdinalIgnoreCase))
                 Assert.Equal("tavern", TownLife.PlaceOf(Context, scene.Id, false));
+            // (a city or dock that is no settled town, a beach or a bandit camp, is left to the wild: TownLifeSettledTests)
             if (scene.Kind is "dock" or "city")
-                Assert.Equal(scene.Kind, TownLife.PlaceOf(Context, scene.Id, false));
+                Assert.Equal(TownLife.Settled(Context, scene.Id) ? scene.Kind : "wild", TownLife.PlaceOf(Context, scene.Id, false));
         }
         Assert.Equal("sea", TownLife.PlaceOf(Context, Athens, true));
+        Assert.Equal("city", TownLife.PlaceOf(Context, Athens, false));
     }
 
     [ClientInstallFact]

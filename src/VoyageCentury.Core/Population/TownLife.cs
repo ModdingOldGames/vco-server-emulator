@@ -82,8 +82,35 @@ public static class TownLife
         return result;
     }
 
-    /// <summary>What kind of place a scene is for the crowd: "city", "dock", "suburb", "tavern", "interior" or "sea".</summary>
+    /// <summary>What kind of place a scene is for the crowd: "city", "dock", "suburb", "tavern", "interior", "wild" or "sea".
+    /// "wild": a scene numbered like a city or dock that is no settled town (Lemnos Isle 1507001 and the other islands, a
+    /// city scene with no service NPCs clear of its monsters): no townsfolk there (owner decision 2026-12-21, docs/city-life.md
+    /// "Settled ground").</summary>
     public static string PlaceOf(ServerContext context, int scene, bool atSea)
+    {
+        string place = Place(context, scene, atSea);
+        return place is "city" or "dock" && !Settled(context, scene) ? "wild" : place;
+    }
+
+    /// <summary>NPCs a city or dock scene needs clear of every monster zone to be a settled town (SettledGround).</summary>
+    public const int SettledNpcs = SettledGround.Npcs;
+
+    /// <summary>Whether a city- or dock-numbered scene is a settled town (SettledGround, cached per loaded data). Townsfolk then keep
+    /// out of its monster zones (TownLife Zones, client TownLife).</summary>
+    public static bool Settled(ServerContext context, int scene)
+    {
+        Dictionary<int, bool> known = SettledCache.GetValue(context, _ => []);
+        lock (known)
+        {
+            if (!known.TryGetValue(scene, out bool settled))
+                known[scene] = settled = SettledGround.IsTown(context.Settings, scene, context.Data.Npcs.Values, [.. MonsterZones.Of(context.Data, scene)]);
+            return settled;
+        }
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, Dictionary<int, bool>> SettledCache = new();
+
+    private static string Place(ServerContext context, int scene, bool atSea)
     {
         if (atSea) return "sea";
         if (scene < 1000000 || scene >= 2000000) return "sea";
