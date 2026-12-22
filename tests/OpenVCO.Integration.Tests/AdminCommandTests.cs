@@ -16,12 +16,12 @@ public sealed class AdminCommandTests
     [Fact]
     public void Gm_rights_follow_the_account_list_or_the_all_accounts_switch()
     {
-        var admin = new AdminSettings { Accounts = ["Skipper", " qa1 "] };
-        Assert.True(admin.IsAdmin("skipper"));
+        var admin = new AdminSettings { Accounts = ["Ike", " qa1 "] };
+        Assert.True(admin.IsAdmin("ike"));
         Assert.True(admin.IsAdmin("QA1"));
         Assert.False(admin.IsAdmin("player"));
         Assert.False(admin.IsAdmin(""));
-        Assert.False(new AdminSettings().IsAdmin("skipper"));
+        Assert.False(new AdminSettings().IsAdmin("ike"));
         Assert.True(new AdminSettings { AllAccountsAreAdmins = true }.IsAdmin("anyone"));
     }
 
