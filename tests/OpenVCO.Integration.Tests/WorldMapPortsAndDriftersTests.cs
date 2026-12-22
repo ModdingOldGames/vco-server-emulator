@@ -199,6 +199,8 @@ public sealed class WorldMapPortsAndDriftersTests
                 client.Interact(back.Id);
                 Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == link.Scene && client.World.Self.MoveCount > 0, Wait),
                     $"Failed to sail back from {link.Name}");
+                // the scene change can come a pump before the new position (a loaded full run read the harbour's spot)
+                await client.PumpUntilAsync(() => MathF.Sqrt(MathF.Pow(client.World.Self.X - ring.X, 2) + MathF.Pow(client.World.Self.Z - ring.Z, 2)) <= 3.5f, TimeSpan.FromSeconds(5));
                 var self = client.World.Self;
                 float gap = MathF.Sqrt(MathF.Pow(self.X - ring.X, 2) + MathF.Pow(self.Z - ring.Z, 2));
                 Assert.True(gap <= 3.5f && ClientSession.InMainWater(Grid(link.Scene), self.X, self.Z),

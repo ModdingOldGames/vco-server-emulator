@@ -80,7 +80,10 @@ public sealed class Client070ProtocolTests
         client.Say("Buy low in Lisbon");
         Assert.True(await client.PumpUntilAsync(() => world.Chat.Any(line => line.Text == "Buy low in Lisbon"), Wait), "command-like chat not said");
         client.Command("CalcArmSex 1");
-        Entity npc = world.Nearest(EntityCategory.Npc, GameClient.Now)!;
+        // a standing NPC: a patrolling guard walks on while the client walks up and is out of talk reach on arrival
+        Entity npc = world.Entities.Values.Where(e => e.Category == EntityCategory.Npc && !e.Name.Contains("Guard", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(e => e.PositionAt(GameClient.Now) is var (ex, ez) && world.Self.PositionAt(GameClient.Now) is var (sx, sz) ? (ex - sx) * (ex - sx) + (ez - sz) * (ez - sz) : 0f)
+            .FirstOrDefault() ?? world.Nearest(EntityCategory.Npc, GameClient.Now)!;
         // NPCs and guards talk within ClientSession.TalkReach only: stand beside it first, as the client's walk-up does
         (float npcX, float npcZ) = npc.PositionAt(GameClient.Now);
         (float meX, float meZ) = world.Self.PositionAt(GameClient.Now);
