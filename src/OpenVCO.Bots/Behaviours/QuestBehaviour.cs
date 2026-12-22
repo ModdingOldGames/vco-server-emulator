@@ -33,6 +33,7 @@ namespace OpenVCO.Bots.Behaviours
         private bool _acceptSent;
         private double _startedAt;
         private int _target;
+        private int _huntTravelFailures;
         private double _nextPick;
         private double _homeboundLogged = double.NegativeInfinity;
         private double _nextSwing;
@@ -800,6 +801,7 @@ namespace OpenVCO.Bots.Behaviours
             {
                 target = c.See.Monsters.Where(m => TargetNames.SameCreature(prey, m.Name) && m.Visible).OrderBy(c.See.DistanceTo).FirstOrDefault();
                 _target = target?.Id ?? 0;
+                if (target != null) _huntTravelFailures = 0;
                 if (target == null)
                 {
                     int scene = HuntScene(c, prey);
@@ -808,7 +810,17 @@ namespace OpenVCO.Bots.Behaviours
                     {
                         c.Nav.TravelTo(scene);
                         c.Nav.Update();
-                        return c.Nav.TravelStatus == NavStatus.Failed ? GiveUp(c, "cannot reach the hunting ground") : BehaviourResult.Running;
+                        if (c.Nav.TravelStatus != NavStatus.Failed) return BehaviourResult.Running;
+                        // a route can fail once on a busy server (a scene change that timed out): try again before the
+                        // quest is set aside (BotProfessionChain740 in a full run gave 744 up after one failed leg)
+                        if (++_huntTravelFailures < 3)
+                        {
+                            c.Log($"route to the hunting ground of {prey} failed, trying again ({_huntTravelFailures})");
+                            c.Nav.Stop();
+                            return BehaviourResult.Running;
+                        }
+                        _huntTravelFailures = 0;
+                        return GiveUp(c, "cannot reach the hunting ground");
                     }
                     List<AtlasMonster> spawns = c.Atlas.Monsters.Where(m => m.Scene == scene && TargetNames.SameCreature(prey, m.Name))
                         .OrderBy(m => c.See.DistanceTo(m.X, m.Z)).ToList();

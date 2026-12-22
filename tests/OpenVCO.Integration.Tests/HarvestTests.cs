@@ -343,7 +343,9 @@ public sealed class HarvestTests
         var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 7);
         Assert.True(await client.PumpUntilAsync(() => pilot.Context.See.SkillLevel("SKILL_LUMBER") > 0, Wait), "Timber felling not seen");
         Assert.True(pilot.StartHarvest(node.Id), pilot.LastEnd);
-        DateTime deadline = GameClock.UtcNow.AddSeconds(150);
+        // about one stroke in two gives a log at level 1 (a Level 1 grade 60 % of draws, 80 % success; a Level 2 or 3 draw is
+        // "too low"): two logs in 150 s (about seven strokes) failed about one run in thirteen, 300 s leaves a few in a thousand
+        DateTime deadline = GameClock.UtcNow.AddSeconds(300);
         int felled = 0;
         using ClockGear gear = ClockGear.WhileMoving(client, also: () => OnServer(name, s => s.Gathering));
         while (GameClock.UtcNow < deadline)
