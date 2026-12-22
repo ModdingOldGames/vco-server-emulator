@@ -664,8 +664,10 @@ public sealed partial class ActivitySimulator
             a.Amount++;
             _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level));
             // a player stops before the harvest makes them walk, and goes to store or sell it (Unload); with nowhere to put
-            // it (warehouse full, no buyer: NextUnload later) he does not gather on overloaded either
-            if (Heavy(record)) { a.End = at; return; }
+            // it (warehouse full, no buyer: NextUnload later) he goes on gathering up to the run load, not past it (a bag
+            // that worn gear, tools and a working supply keep over the heavy line stopped every stroke at once, and the
+            // bot never gathered again)
+            if (Overloaded(record) || at >= bot.NextUnload && Heavy(record)) { a.End = at; return; }
         }
     }
 
@@ -1170,7 +1172,7 @@ public sealed partial class ActivitySimulator
     {
         HashSet<string> ship = ShipMaterialsKept(bot, record);
         return (record.Items?.Values ?? Enumerable.Empty<ItemStack>())
-            .Where(stack => stack.Pet == null && stack.Amount > 0 && !KeepsArticle(stack.Name) && !Pricing.IsProvision(stack.Name) && !ship.Contains(stack.Name) && !Skills.GrantedTools.ContainsValue(stack.Name) && Data.PriceOf(stack.Name) > 0
+            .Where(stack => stack.Pet == null && stack.Amount > 0 && !KeepsArticle(record, stack.Name) && !Pricing.IsProvision(stack.Name) && !ship.Contains(stack.Name) && !Skills.GrantedTools.ContainsValue(stack.Name) && Data.PriceOf(stack.Name) > 0
                              && ItemCatalog.Text(stack.Name, "GoodsType") != "Medicine");
     }
 
@@ -1233,7 +1235,7 @@ public sealed partial class ActivitySimulator
             sold++;
         }
         TradePort? market = _world.PortNear(record.Scene);
-        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(pair.Value.Name) && !Skills.GrantedTools.ContainsValue(pair.Value.Name)
+        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(record, pair.Value.Name) && !Skills.GrantedTools.ContainsValue(pair.Value.Name)
                          && ItemCatalog.Text(pair.Value.Name, "GoodsType") != "Medicine")
                      .OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
         {
@@ -1267,7 +1269,7 @@ public sealed partial class ActivitySimulator
         // nothing buys or stores the rest and the bag still slows the bot to a walk: it throws away the heaviest junk (keeping
         // a working supply of potions and food, tools and treasure pieces), as a player drops what he cannot sell
         int dropped = 0;
-        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(pair.Value.Name)
+        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(record, pair.Value.Name)
                          && !Skills.GrantedTools.ContainsValue(pair.Value.Name)).OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
         {
             if (_progress.Load(record) < max * HeavyShare) break;

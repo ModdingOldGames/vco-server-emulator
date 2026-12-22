@@ -27,13 +27,17 @@ public sealed partial class ActivitySimulator
 
     private static DateTime LocalTime(long t) => DateTimeOffset.FromUnixTimeSeconds(t).ToLocalTime().DateTime;
 
-    /// <summary>Articles a bot never sells or auctions: provisions and the like (Keep), treasure map pieces and maps, and
-    /// discovery records and art treasures until an identifier has authenticated them.</summary>
-    private bool KeepsArticle(string item)
+    /// <summary>Articles a bot never sells or auctions: provisions and the like (Keep), treasure map pieces and maps, art
+    /// treasures, and a discovery record while its finding still waits to be authenticated. A record article the bot has had
+    /// authenticated already is plain loot again (the Bellwether's Sheep horn, the wolves' fangs): kept for ever, they filled
+    /// the bags of the hunting bots past the heavy line, so they unloaded every few minutes without shedding anything and
+    /// never gathered again (MarketPricesTests price spike: logs stayed at the cap for want of lumberjacks).</summary>
+    private bool KeepsArticle(CharacterRecord record, string item)
     {
         if (Keep.Contains(item)) return true;
         TreasureRules rules = TreasureData.Rules;
-        return rules.PieceItems.Contains(item) || rules.MapItems.Contains(item) || DiscoveryData.Items.ContainsKey(item) || TreasureData.Art(item) != null;
+        if (rules.PieceItems.Contains(item) || rules.MapItems.Contains(item) || TreasureData.Art(item) != null) return true;
+        return DiscoveryData.Items.ContainsKey(item) && CanAppraise(record, item);
     }
 
     // ------------------------------------------------------------------ choice
