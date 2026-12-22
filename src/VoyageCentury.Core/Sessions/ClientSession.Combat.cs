@@ -232,7 +232,7 @@ public sealed partial class ClientSession
         MaxSp = Math.Max(1, (MaxSp + BuffEffect("MaxSP")) * (100 + BuffEffect("MaxSPPercent")) / 100);
         attack = (attack + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100;
         hit = (hit + BuffEffect("Hit")) * (100 + BuffEffect("HitPercent")) / 100;
-        // Dodge grows with the fighting skill in hand, not with Bare-handed Fighting (BBO live, the tester: 5 from the dress + the
+        // Dodge grows with the fighting skill in hand, not with Bare-handed Fighting (BBO live: 5 from the dress + the
         // sword / axe / falchion / gun level at every level change, whatever her Bare-handed level; docs/research/bbo-deep/land.md)
         int dodge = (skill + WornSum("AddDodgeRatio") + BuffEffect("Dodge")) * (100 + BuffEffect("DodgePercent")) / 100;
         int defended = (defence * Math.Max(0, percent) / 100 + flat + BuffEffect("DF")) * (100 + BuffEffect("DFPercent")) / 100;
@@ -513,7 +513,7 @@ public sealed partial class ClientSession
             experience = false;
             OffendGuards(monster);
         }
-        // The killing blow pays the kill's EXP only (CreditKill), not a share of the HP it took as well (BBO live, the tester: the
+        // The killing blow pays the kill's EXP only (CreditKill), not a share of the HP it took as well (BBO live: the
         // lethal hit's counter rose by exactly 2 x the 0.70 KillExp, the BBO kill value; docs/research/bbo-deep/land.md).
         if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
         state.Hp -= dealt;

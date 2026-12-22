@@ -177,7 +177,7 @@ public sealed class CharacterRules
 
 public sealed class CombatRuleSet
 {
-    /// <summary>Attack before the weapon (BBO live, the tester: AT = 5 + the weapon's AddAT at every weapon skill 1-11, in 0.70
+    /// <summary>Attack before the weapon (BBO live: AT = 5 + the weapon's AddAT at every weapon skill 1-11, in 0.70
     /// units 2: a Short Gun's 7 then hits a level-1 Crab or Turtle for 4-5, docs/research/bbo-deep/land.md); was 1.</summary>
     public int BaseAttack { get; set; } = 2;
     /// <summary>The weapon skill adds nothing to attack up to this level (BBO live: skills 1-11 left AT unchanged), then
@@ -189,7 +189,7 @@ public sealed class CombatRuleSet
     /// <summary>Attack the fighting skill adds at this level (see <see cref="WeaponSkillAttackFromLevel"/>).</summary>
     public int SkillAttack(int level) => Math.Max(0, level - WeaponSkillAttackFromLevel) * Math.Max(0, WeaponSkillAttackPercent) / 100;
     public int BaseHitRatio { get; set; } = 80;
-    /// <summary>Lowest hit chance, whatever the dodge (BBO live, the tester in a dodge-240 robe: 36 of 721 swings of level 20-25
+    /// <summary>Lowest hit chance, whatever the dodge (BBO live in a dodge-240 robe: 36 of 721 swings of level 20-25
     /// monsters landed, 5 %; was 33).</summary>
     public int HitFloorPercent { get; set; } = 5;
     public int DamageSpreadPercent { get; set; } = 10;
@@ -227,7 +227,7 @@ public sealed class CombatRuleSet
     };
     public Dictionary<string, int> AttackMilliseconds { get; set; } = new()
     {
-        // BBO live, the tester (docs/research/bbo-deep/land.md): intervals between two plain swings, gun 2.06 s (731), sword 1.38 s (215),
+        // BBO live (docs/research/bbo-deep/land.md): intervals between two plain swings, gun 2.06 s (731), sword 1.38 s (215),
         // axe 1.72 s (523), falchion 1.38 s (1,223); bare hands not logged, taken as the light blades. Was 0.7 / 0.7 / 0.7 / 1.0 / 1.5 s.
         ["SKILL_HAND"] = 1400,
         ["SKILL_SWORD"] = 1400,
@@ -255,7 +255,7 @@ public sealed class CombatRuleSet
     public int HolyGunSeconds { get; set; } = 30;
     public int DefensiveStanceDefencePerLevel { get; set; } = 2;
     public int MonsterAttackMilliseconds { get; set; } = 2000;
-    /// <summary>Monsters that strike faster than MonsterAttackMilliseconds, by name (BBO live, the tester: Red Fox, Bellwether and
+    /// <summary>Monsters that strike faster than MonsterAttackMilliseconds, by name (BBO live: Red Fox, Bellwether and
     /// Coyote every 1.03 s, every other land monster every 2.06 s; docs/research/bbo-deep/land.md).</summary>
     public Dictionary<string, int> MonsterAttackMillisecondsByName { get; set; } = [];
     /// <summary>How close the player must be to swing a melee weapon (units, centre to centre).</summary>

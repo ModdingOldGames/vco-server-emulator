@@ -1,7 +1,7 @@
 # BBO deep research: the sea
 
-Findings from the tester's BBO-DeepResearch log, applied to Reborn. **Data up to checkpoint 20261221T1420Z**
-(`BBO-DeepResearch/checkpoints/research-20261221T1420Z.sqlite`, commit 1aecf4a of that folder). Event and session ids
+Findings from the tester's BBO field research log, applied to Reborn. **Data up to checkpoint 20261221T1420Z**
+(`the field research log/checkpoints/research-20261221T1420Z.sqlite`, commit 1aecf4a of that folder). Event and session ids
 below refer to that database. BBO is a later version of 0.70: where its numbers are inflated we keep the documented 0.70
 values; where a mechanic, formula or rate is observed we follow BBO. Every sample is one character (the tester) on small ships
 (Caraoelle Sailboat, Light Merchant Ship, Light Armed Ship) against the Crete and Gibraltar pirates, so treat the scope as

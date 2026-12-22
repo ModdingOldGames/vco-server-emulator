@@ -1,6 +1,6 @@
 # BBO deep research: land combat, experience and drops
 
-Source: the tester's BBO live log (BBO-DeepResearch, read-only). **All findings cover data up to research checkpoint
+Source: the tester's BBO live log (the field research log, read-only). **All findings cover data up to research checkpoint
 20261221T1420Z** (`checkpoints/research-20261221T1420Z.sqlite`, commit 1aecf4a of that folder). Session and event ids
 below are rows of that file (views `hits`, `weapon_trials`, `combat_xp`, `combat_revisions`, `land_misses`,
 `hp_recovery_ticks`, `sp_recovery_ticks`, `rest_intervals`, `hunting_drops`, `xp_caps`).

@@ -24,7 +24,7 @@ public sealed class VocationRules
 
     /// <summary>
     /// Extra share for the skills a profession "is good at" (ebooktask EB040901-905: "... which will grant higher leveling
-    /// speed"): 50 [BBO live, the tester: Armed Businessman with a gun 56-62 % of KillExp a fight, other weapons 20-42 %].
+    /// speed"): 50 [BBO live: Armed Businessman with a gun 56-62 % of KillExp a fight, other weapons 20-42 %].
     /// </summary>
     public int FavouredSkillBonusPercent { get; set; }
 

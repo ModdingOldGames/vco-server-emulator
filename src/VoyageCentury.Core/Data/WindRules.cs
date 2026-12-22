@@ -1,7 +1,7 @@
 namespace VoyageCentury.Core.Data;
 
 /// <summary>
-/// The wind at sea (Sessions.SeaWind; docs/research/bbo-deep/sea.md section 4). BBO-DeepResearch, checkpoint 20261221T1420Z:
+/// The wind at sea (Sessions.SeaWind; docs/research/bbo-deep/sea.md section 4). The field research log, checkpoint 20261221T1420Z:
 /// on the high seas (1000001) the WindLevel drifts by one step about every 100 s between 5 and 9 (time-weighted readings
 /// 26 / 34 / 33 / 5 / 1 %), the WindOrient holds for hours (228 deg for about 15 h, 213 deg for 5.5 h, 278 deg for 5 h+), and
 /// a ship's speed is proportional to the level (60 back-to-back readings: 5 to 6 x1.20, 6 to 7 x1.167, 5 to 7 x1.40; level 8

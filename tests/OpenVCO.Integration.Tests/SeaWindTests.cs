@@ -9,7 +9,7 @@ using Xunit.Abstractions;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// The wind model (SeaWind, WindRules; docs/research/bbo-deep/sea.md section 4), from BBO-DeepResearch checkpoint
+/// The wind model (SeaWind, WindRules; docs/research/bbo-deep/sea.md section 4), from the field research log checkpoint
 /// 20261221T1420Z: on the high seas speed x level / 6 (no faster above 8) x (1 + 0.23 x (1 - angle from the wind / 90)),
 /// the level walking 5-9 about every 100 s, the direction holding for hours; offshore maps one level (7) and direction each,
 /// the heading curve only. The scene state carries WindLevel and WindOrient (radians) to the client.

@@ -69,7 +69,7 @@ captains.csv), read-only.
 | Orders | `SailorAi 0/1/2` = sailors / mast / hooks | wn_3dwnd RE, control.ini 6714/6735/6756 |
 | Panel art | part13.tga rects above | draw.ini 6562 |
 | Sailors per side | 5 | 17173 skills page "each captain with five sailors", the two sets of five man labels; BBO 7/7 boardings |
-| Sailor stats (BBO) | HP 3 × healthy crew each; attack ½ captain's; defence, hit, dodge = captain's | BBO-DeepResearch, 7 boardings both sides (bbo-deep/sea.md) |
+| Sailor stats (BBO) | HP 3 × healthy crew each; attack ½ captain's; defence, hit, dodge = captain's | the field research log, 7 boardings both sides (bbo-deep/sea.md) |
 | Models (BBO) | pirates 3201053, own 3201053/79/80/81/82/84, captains 3201018 (Peg Leg) / 3201056 (Iron Hand) | BBO deck snapshots; 0.70 people models |
 | Hooks (BBO) | 4 on the boarder's rail, x 14.8–16.6 | BBO deck snapshots |
 | Captain names | prefix + rank NameKey + "Ship Captain", e.g. Crete Peg Leg Ship Captain | IDName00005019–5031 (captains.csv) |

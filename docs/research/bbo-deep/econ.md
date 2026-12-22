@@ -1,7 +1,7 @@
 # BBO deep research: economy, crafting and gathering
 
-The tester's BBO field log (BBO-DeepResearch), compared with Reborn. **The findings cover data up to checkpoint
-20261221T1420Z** (the frozen copy `checkpoints/research-20261221T1420Z.sqlite`, BBO-DeepResearch commit 1aecf4a). Table
+The tester's BBO field log, compared with Reborn. **The findings cover data up to checkpoint
+20261221T1420Z** (the frozen copy `checkpoints/research-20261221T1420Z.sqlite`, the field research log commit 1aecf4a). Table
 names below are tables of that database. BBO is a later version of 0.70. Where BBO's numbers are inflated (rewards, XP,
 trade income), Reborn keeps its 0.70 values. Where BBO shows a mechanic or a rate, Reborn now matches it, except that
 gathering never becomes slower than it was (owner rule).
