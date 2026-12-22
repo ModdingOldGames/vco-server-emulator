@@ -104,7 +104,10 @@ public sealed class SeaContactAndCaptainFireTests
             Assert.False(ring.Engaged, $"the battle started at {sighted:F1} world-map units");
             Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == sea.OpenSeaHost, TimeSpan.FromSeconds(40)),
                 $"the hunter never reached the captain (scene {client.World.SceneId})");
-            Assert.True(ring.Engaged);
+            // the captain fought is the placed one or the world spawn's own ship of the same point (EnsureWorldSpawns puts one
+            // there too, at the same place): whichever sights the hunter first engages him
+            Assert.True(OnServer(() => ring.Engaged || sea.EncounterShipsOf(session).Any(s => s.Definition.OriginId != 0 && s.Definition.Name == ring.Definition.Name)),
+                OnServer(() => $"not engaged with the ring captain (at {ring.X:F1}, {ring.Z:F1}, dead {ring.Dead}); pending encounter {sea.PendingFor(session) != null}, encounter ships {string.Join(", ", sea.EncounterShipsOf(session).Select(s => s.Definition.Name))}"));
         }
         finally
         {

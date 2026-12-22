@@ -402,7 +402,18 @@ public sealed class OriginalClientAudit2Tests
         Entity ore = ores.OrderBy(e => (e.X - node.X) * (e.X - node.X) + (e.Z - node.Z) * (e.Z - node.Z)).First();
         await TeleportAsync(client, ore.X + 8f, ore.Z);
         client.Interact(ore.Id);
-        Assert.True(await client.PumpUntilAsync(() => Carried(client, ImpureMineral) > 0 || Heard(client, "Collection Failed") || Heard(client, "advanced resources"), TimeSpan.FromSeconds(20)), "clicking the ore did nothing");
+        // the walk over, then the first stroke one gathering interval later (12 s for Mining): a fixed 20 s left a loaded shard
+        // a few seconds short
+        TimeSpan firstStroke = TimeSpan.FromMilliseconds(GameplayData.For(_fixture.Server!.Settings).Gathering.Interval(node.Skill)) + TimeSpan.FromSeconds(20);
+        Assert.True(await client.PumpUntilAsync(() => Carried(client, ImpureMineral) > 0 || Heard(client, "[Impure Mineral]") || Heard(client, "Collection Failed") || Heard(client, "advanced resources"), firstStroke), "clicking the ore did nothing: " + OreState());
+        string OreState()
+        {
+            float ox = client.World.Self.X - ore.X, oz = client.World.Self.Z - ore.Z;
+            ClientSession me = Session(client);
+            string heard;
+            lock (_notices[client]) heard = string.Join(" | ", _notices[client].TakeLast(6));
+            return $"{MathF.Sqrt(ox * ox + oz * oz):F1} m from the ore, gathering {me.Gathering}, SP {client.World.Self.Int("SP")}, ActionSet {client.World.Self.Int("ActionSet")}, heard {heard}";
+        }
         float dx = client.World.Self.X - ore.X, dz = client.World.Self.Z - ore.Z;
         Assert.True(MathF.Sqrt(dx * dx + dz * dz) < 4f, "the player did not walk to the ore");
         client.MoveTo(client.World.Self.X + 3f, client.World.Self.Z);
@@ -420,7 +431,7 @@ public sealed class OriginalClientAudit2Tests
     }
 
     private static int Carried(GameClient client, string item)
-        => new[] { ViewId.BagItems, ViewId.Cargo }.Select(client.World.View).Where(v => v != null)
+        => new[] { ViewId.BagItems, ViewId.BagArticle, ViewId.Cargo }.Select(client.World.View).Where(v => v != null)
             .SelectMany(v => v!.Items.Values).Where(i => i.TryGetValue("Name", out object? n) && Equals(n, item))
             .Sum(i => i.TryGetValue("Amount", out object? a) ? Convert.ToInt32(a) : 1);
 }

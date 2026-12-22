@@ -303,8 +303,10 @@ public sealed class BotCombatSkillsTests
             // the hull shot is loaded on the server at some point (later the bot may switch to sail shot when the pirate,
             // hopped to below, looks like fleeing: that is the rotation's own choice)
             lock (World.Sync) armourPiercing |= Session("itsksea").Character.AmmunitionLeft == ArmourPiercing;
-            // once the hull is mended and the pirate fired upon, bring the ship alongside (the pirate patrols)
-            if (Has(messages, "repair the hull under way") && c.See.ShipHullRatio >= 0.6 && c.Time >= nextHop && state.Uses("US_BUMP") == 0)
+            // once the hull is mended and the pirate fired upon, bring the ship alongside (the pirate patrols) until a ram lands:
+            // a ram the bot charged by itself before can miss ("slips away: your ram misses"), and it rams again after the
+            // 20 s cool-down
+            if (Has(messages, "repair the hull under way") && c.See.ShipHullRatio >= 0.6 && c.Time >= nextHop && !Has(messages, "You ram the"))
             {
                 nextHop = c.Time + 4;
                 (float x, float z) = Pirate();

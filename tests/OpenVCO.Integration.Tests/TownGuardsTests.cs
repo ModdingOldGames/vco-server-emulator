@@ -209,15 +209,29 @@ public sealed class TownGuardsTests
     public async Task Force_attacking_a_town_guard_turns_an_honest_name_pink_and_makes_it_fight()
     {
         using GameClient client = await JoinAsync("ittownhitter");
+        // a trained fist: a new captain's blows mostly miss a guard (high dodge), and only a blow that lands turns the name
+        // pink (Wound): with the 1.4 s swing the test sometimes waited out its time on misses alone
+        client.Say("/exp SKILL_HAND 6000000");
+        await Pump(client, 600);
         MonsterDefinition guard = LoneAthensGuard();
         await GoAsync(client, AthensCity);
         await TeleportAsync(client, guard.X + 1f, guard.Z);
-        for (int i = 0; i < 10 && !Heard(client, "your name turns pink"); i++)
+        // bare hands swing every 1.4 s and can miss: keep the attack order up until a blow lands (a fixed six seconds was too
+        // short on a loaded test machine)
+        DateTime until = DateTime.UtcNow + Wait;
+        while (!Heard(client, "your name turns pink") && DateTime.UtcNow < until)
         {
             client.ForceAttack(guard.Id);
-            await Pump(client, 600);
+            await Pump(client, 1500);
         }
-        Assert.True(Heard(client, "your name turns pink"), "force attacking a guard went unpunished");
+        string GuardState() => OnServer(context =>
+        {
+            MonsterState state = context.World.Monster(guard);
+            ClientSession me = context.World.FindPlayer("ittownhitter")!;
+            (float x, float z) = me.Mover!.Now();
+            return $"guard hp {state.Hp} dead {state.Dead} at ({state.X:F1}, {state.Z:F1}); me at ({x:F1}, {z:F1}) notoriety {me.Character.Notoriety}";
+        });
+        Assert.True(Heard(client, "your name turns pink"), "force attacking a guard went unpunished: " + GuardState() + "; heard " + string.Join(" | ", _messages[client].TakeLast(8)));
         Assert.True(await client.PumpUntilAsync(() => client.World.Find(guard.Id) is { } seen && seen.Int("SelectState") == ClientSession.HostileSelectState, Wait),
             "the guard does not show its attacker the hostile cursor");
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "the guards did not arrest the attacker");

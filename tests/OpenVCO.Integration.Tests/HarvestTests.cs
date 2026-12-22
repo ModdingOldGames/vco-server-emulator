@@ -185,7 +185,9 @@ public sealed class HarvestTests
         await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
         client.Command("Skill 1 " + skill);
         Assert.True(await client.PumpUntilAsync(() => OnServer(name, s => s.SkillLevel(skill)) > 0, Wait), skill + " not learned");
-        client.Say("/exp " + skill + " 60000");
+        // a level-1 worker: from level 7 a district's Level 2 grade comes up and, without Lumber / Ore Study 2, the stroke gives
+        // nothing ("collection level is too low"; BBO gathering, docs/research/bbo-deep/econ.md), so a skill raised to 7
+        // felled a log in about one stroke in four and the two-log harvest ran out of time in about one run in six
         client.Say("/heal");
         client.ChooseOption(tutor.Id, DialogueAction.Bye);
         await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
