@@ -407,8 +407,15 @@ public sealed class MarketPricesTests
         Say($"before {before:F1}, peak {peak:F1} on day {peakDay}, day 12 {rows[11].Price:F1}, day 30 {rows[^1].Price:F1}; producers before {rows.Take(3).Max(r => r.Producers)}, during {shock.Max(r => r.Producers)}");
         Assert.True(peak > before * 1.3, "the demand shock did not lift the price");
         Assert.True(shock.Max(r => r.Producers) > rows.Take(3).Max(r => r.Producers), "no producers answered the spike");
-        // Since 50e7b56 / ef44d6b captains keep wanting logs for their own ship timber (a standing demand the shock did not
-        // create), so the log price settles above its old level: it must come down from the peak, not back to it.
-        Assert.True(rows[^1].Price < peak * 0.9, "the price did not come back down");
+        // After the shock the price comes off its peak and does not climb back. How far it falls is not the test: captains
+        // keep wanting logs for their own Level 2 Timber and ship timber (50e7b56 / ef44d6b, 700e06a), a standing demand
+        // the shock did not create, so by design the log price can stay near the cap. The population is seeded (Seed 4242)
+        // but its clock is real time plus the advanced span and each bot's dice are seeded from that clock, so the depth
+        // varies from run to run (day 30 between 25.6 and 39.1 in twelve runs, 2026-12-22): the assertions hold for all of
+        // them. The last post-shock week averages below the peak, and no higher than the first one.
+        double firstWeek = rows.Skip(12).Take(7).Average(r => r.Price), lastWeek = rows.Skip(23).Average(r => r.Price);
+        Say($"after the shock: first week {firstWeek:F1}, last week {lastWeek:F1}");
+        Assert.True(lastWeek < peak * 0.98, $"the price did not come off its peak (last week {lastWeek:F1}, peak {peak:F1})");
+        Assert.True(lastWeek <= firstWeek + 1.5, $"the price climbed back after the shock (first week {firstWeek:F1}, last week {lastWeek:F1})");
     }
 }
