@@ -78,10 +78,12 @@ public sealed partial class ClientSession
     /// <summary>Damage this player takes after "damage taken" buffs, the axe passive's reduction and shields.</summary>
     public int ReduceTaken(int taken)
     {
+        // a guarding item skill is used when the blow comes and HP is already low (ClientSession.ItemSkills.cs)
+        UseItemSkills(struck: true);
         int percent = BuffEffect("DamageTakenPercent") - BuffEffect("DamageReducePercent");
         // Enhanced Soul of Saber: N % less damage while Soul of Saber is up.
         if (StateActive("IsUSFalchion4")) percent -= (int)RouteValue("WORK_USKILL_DHZJ");
-        if (percent != 0) taken = Math.Max(1, taken * Math.Max(0, 100 + percent) / 100);
+        taken = CombatRules.Taken(taken, percent);
         foreach (ActiveBuff buff in _buffs.Values.Where(b => b.Definition.Effect("Shield") > 0).ToList())
         {
             int shield = buff.Definition.Effect("Shield") * buff.ShieldPercent / 100;

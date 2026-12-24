@@ -55,7 +55,7 @@ public sealed class ArenaBotTests
 
     private static async Task<Run> StartAsync(Action<PopulationSettings>? configure = null)
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-pvp-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("pvp");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

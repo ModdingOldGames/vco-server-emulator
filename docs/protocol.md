@@ -99,7 +99,7 @@ bytes; servers ignore the content and answer 0x31 on the game port / 0x28 on the
 | 0x02 | 32 bytes | Account name field, encrypted (below). |
 | 0x22 | 32 bytes | Password field: lower-case hex MD5 of the password (32 chars); the first 16 chars encrypted. **[RE]** In "auto-login from command line" mode GameProj passes a stored value instead of hashing. |
 | 0x42 | u32 | **[RE]** client version; VoyClient writes 0x74 (116). |
-| 0x46 | 16 bytes | **[RE]** NUL-terminated string from the login-info structure; meaning **unknown** (empty in normal logins). |
+| 0x46 | 16 bytes | **[RE]** NUL-terminated string from the login-info structure; meaning **unknown** (empty in normal logins). OpenVCO clients write `OVL:<language>` here (`OVL:de`, `OVL:zh`; nothing for English); the server then sends that session its text in that language. Anything else reads as English (docs/i18n.md). The last byte (0x55) is 1 when the client draws our own item models (docs/models.md section 10). |
 
 Field cipher (as in the C++ reference `identity.cpp`/`password.cpp`, confirmed by **[RE]** of VoyClient): the field is
 XORed with a fixed per-position mask, then each 16-byte block goes through DES-ECB(K1) encrypt, swap bytes 4..7 with 8..11,
@@ -179,7 +179,7 @@ client angle units. Action ids: 14 run, 12 walk, 0 idle/sail (indices into the c
 | 0x09 | PropertyTable | count u16, then (name fixed[16], type u8)* | Property dictionary (data/game/properties.json, 211 entries). Types: 0 u8, 1 u16, 2 u32, 3 f32, 4 str8, 5 str16. Later property lists refer to entries by index. |
 | 0x0a | - | - | Not sent. **Unknown**. |
 | 0x0b | OwnProperties | count u16, (index u16, value)* | The player's private properties (Money, HP, SP, Level, AT, DF, Load...). |
-| 0x0c | SceneState | count u16, (index u16, value)* | Hour, WeatherType, WindLevel, WindOrient, StreamOrient, Year, Month, Day, CityName, Name. **[RE]** the scene state is the property set (proptype 1) the minimap window dlgMap binds: `Name` -> the ribbon caption lblSenceName (scene map name key from window/map/<scene>.ini, e.g. IDName00003353 Athens City; without it the XML default IDName00005872 "Athens Port" stays), `Flag` -> nationality icon (draw.ini FLAG<n>), `WindOrient`, `VisualRange`. CityName feeds only the bale trade and the sea chart. No combat/music field: the SOUNDATTACK track is unreachable in beta 1.21 (DSceneMan message 0x11182c is only ever posted with 1 = peace). **[RE]** the client keeps the last CityName it got, so the emulator always sends it (the port group's city key, empty on the open ocean). |
+| 0x0c | SceneState | count u16, (index u16, value)* | Hour, WeatherType, WindLevel, WindOrient, StreamOrient, Year, Month, Day, CityName, Name. **[RE]** the scene state is the property set (proptype 1) the minimap window dlgMap binds: `Name` -> the ribbon caption lblSenceName (scene map name key from window/map/<scene>.ini, e.g. IDName00003353 Athens City; without it the XML default IDName00005872 "Athens Port" stays), `Flag` -> nationality icon (draw.ini FLAG<n>), `WindOrient`, `VisualRange`. CityName feeds only the bale trade and the sea chart. No combat/music field: the SOUNDATTACK track is unreachable in beta 1.21 (DSceneMan message 0x11182c is only ever posted with 1 = peace). **[RE]** the client keeps the last CityName it got, so the emulator always sends it (the port group's city key, empty on the open ocean). OpenVCO appends `SceneSnow` (U8) and `CityWeather` (String, docs/city-weather.md); the original client ignores both. |
 | 0x0d | ObjectProperties | object u32, count u16, (index u16, value)* | Public properties (Name, Model, Face, BodyType, Hair, HP/MaxHP, Level, Title, ...; ship properties at sea). **[RE]** `SelectState` drives the hover cursor and the click (wn_3dwnd; window/MouseShape.ini sections): outside 1..32 an object cannot be picked; 1 hostile (attack cursor by weapon ActionSet), 21 stall, 23 NPC talk. Both servers send 1 on monsters and 23 on NPCs; the emulator also sends 1 on NPC ships. |
 | 0x0e - 0x10 | - | - | Not sent. **Unknown**. |
 | 0x11 | PlayAction | object u32, action u16, 8 zero bytes | Emote/animation. The 8 bytes are **unknown**. |
@@ -306,6 +306,7 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `AutoDrive` | `[1\|0]` | Toggle autopilot (`AutoDrive` property) | impl **[0x10-only]** | handled |
 | `GoHome` | — | Return to start scene (unless scene locked) | impl **[0x10-only]** | handled |
 | `DoAction` | `<actionName>` | Play emote/action by name (window/Action.ini names: `wave_1`, `salute`, ...) | impl: name -> ActGroup.ini [0] animation (`wave_1` -> `wave0_1`) -> code -> [prior] index, broadcast as 0x11 | handled |
+| `DoAction smoke` | - | OpenVCO's own emote: takes out a pipe, or puts it away. No 0x11: the state is the property `Smoking` (U8, last in the table; 0 no, 1 bent, 2 straight pipe, 3 chibouk, 4 kiseru, 5 carved), sent to the player and all around and part of what a late arrival gets. Ends with any move, action, blow, NPC dialogue, stall or scene change, not with chat; refused at sea, in a fight or dead | sent only by our client; older clients and the 0.70 client ignore the property |
 | `AskSit` | — | Toggle sit/stand (land only) | absent | handled |
 | `SetVisitedSea` | — | Mark ocean as visited | absent | handled |
 | `LeaveGroup` | — | Leave battle/coast via the "leave" button; 0.70: dlgExitOffing "Go to the Open Sea" (btnHighSea) [RE] | impl: in an offshore scene (from anywhere: the HUD Leave button, or the dlgExitOffing window) takes the exit to the high seas (`ClientSession.TakeShortWay`; refused with the reason while attacked within 30 s, in a boarding fight or in prison); elsewhere stub (`CanLeaveGroup 0`, "nothing to leave") | handled (leave prologue battle / coast) |
@@ -384,7 +385,7 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 
 | Command | Arguments | Meaning | C# emulator | C++ ref |
 |---|---|---|---|---|
-| `Skill` | `<kind> <key>`; kind 1 learn, 2 promote, 3 learn special, 4 title, 5 demote, 6 forget special | Skill-tutor action | impl (`TutorCommand`) | handled (`tutor`) |
+| `Skill` | `<kind> <key>`; kind 1 learn, 2 promote, 3 learn special, 4 title, 5 demote, 6 erase special skills (a special skill, a skill or `ALL`), 7 take profession points back (`Sea`, `Land`, `Make` or `ALL`; OpenVCO addition) | Skill-tutor action | impl (`TutorCommand`) | handled (`tutor`) |
 | `UseUniqueSkill` | `<row>` or `<stunt> <view> <index>` | Use special skill (optionally on item). The Command window's "Enable special Skills" grids send `<row>` (the UniqueSkill table row) [RE] | impl | handled |
 | `NextAmmo` | `L\|R <ammoIndex>` | Pick ammunition per broadside | impl | handled |
 
@@ -572,7 +573,7 @@ See [pvp.md](pvp.md) for the rules.
 | `/script` | `<text...>` (`\n` → newline) | Send raw 0x1b script to self | impl | handled (admin) |
 | `/prop` | `<name> <value...>` | Set a property | impl | absent |
 | `/heal` | — | Full HP | impl | handled (admin) |
-| `/weather` | `<type\|off> [<wind>] [<hour>]` | Override this session's WeatherType / WindLevel / Hour in 0x0c SceneState (kept until `off`) | impl | absent |
+| `/weather` | `<type\|off> [<wind>] [<hour>]` | Override this session's WeatherType / WindLevel / Hour in 0x0c SceneState (kept until `off`). With a word instead (`rain`, `auto`, ...) the city's weather, docs/city-weather.md | impl | absent |
 | `/exp` | `<skill> <amount>` | Grant skill XP | impl | handled (admin) |
 | `/rep` | `<amount>` | Grant reputation | impl | handled (admin) |
 | `/money` | `<amount>` | Set silver | impl | handled (admin) |
@@ -729,6 +730,7 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `3DCT` | object 1 | **[RE]** DLandRole: hides the player's ground/target marker (DIndicator) | C#: `StopAutoAttack` |
 | `3DSE` | `3DSE <effect> <x> <y> <z>` | **[RE]** scene effect at a position (GameProj FUN_100343d0) | defined only (`/script`) |
 | `3DSK` | `3DSK <n>` on a sea object | **[RE]** creates an effect/object by number on a ship (FUN_1003c300) | defined only (`/script`) |
+| `SlotUnlocks` | `SlotUnlocks <bag slots> <most> <ship article slots> <most> <key>,<bag or chest>,<size>,<slots>,<state> ...` | OpenVCO: what each crafted bag and ship chest does for this character. State: `ok`, `used`, `max` (page full), `away` (ship out of reach). Sent at login, on a scene change and after an unlock when something changed; never to an original client | C#: `ClientSession.BagSpace.cs` |
 | `MakingItemTimer` | `MakingItemTimer <ms>` (0 = stop) | Crafting progress bar | C#: `ClientSession.Crafting.cs`. C++: `game/crafting.cpp` |
 | `MakingItemOK` | `MakingItemOK <recipe>` | Crafting succeeded | same as above |
 | `MakingItemFailed` | `MakingItemFailed <recipe>` | Crafting failed | same as above |
@@ -752,6 +754,7 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `usEffect` | `usEffect <key> <skill> <SP> <cooldown s> <top level> <skill level per stunt level, csv> <silver per stunt level, csv> <effect of level 1> ... <effect of the top level>` (effects as tokens) | What every level of a special skill does (StuntEffects), once a session per stunt of a learned skill; the client's stunt tooltips show it | C#: `ClientSession.Skills.cs` SendStuntEffects (OpenVCO addition) |
 | `laAdvSkill` | `laAdvSkill( <key> <cost>)*` | Promotable skills | same |
 | `laUSkill` | `laUSkill( <skill> <key> <level> <cost> <top level> <skill level for the next level>)*` (≤ ~1000 chars a packet; further packets `laUSkill+` append) | Special skills (Stunt tab) | same |
+| `laReset` | `laReset( <type> <key> <skill> <level> <level after> <silver back> <credit>)*` (further packets `laReset+` append). `S`: a special skill, credit = lesson credit back. `P`: a pool, level = points spent. `D`: a promoted skill, credit 1 = the next promotion is free. `C`: credit = lesson credit held | What a reset at the tutor takes and returns (Reset tab) | C#: `ClientSession.SkillReset.cs` SendResetList (OpenVCO addition) |
 | `laTitle` | `laTitle( <skill> <next title> <fee> <skill level>)*` (title a token: blanks as 0x03; `- 0 0` when the ladder is done) | Next title of each learned skill (Title tab; `Data/SkillTitles.cs`) | same |
 | `UpdateTaskState` | `UpdateTaskState <row> <amount>` | Quest progress notice | C#: `ClientSession.Quests.cs`. C++: `game/quests.cpp` |
 | `OpenPetWnd` | `OpenPetWnd`; object = pet object | Open pet window | C#: `ClientSession.Pets.cs`. C++: `game/pet_projection.cpp` |

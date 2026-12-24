@@ -88,6 +88,19 @@ namespace OpenVCO.Bots.Behaviours
 
         public static ItemSlot? First(BotContext c, Func<string, bool> match) => c.See.Bag.FirstOrDefault(i => match(i.Name));
 
+        /// <summary>
+        /// Whether the bot keeps its pet in the whistle here: in a settled town (a city, a dock or a building; not a beach or a
+        /// bandit camp, as the server's SettledGround). A pet trotting behind its owner there reads as a wild monster by the
+        /// arrival point (rc10 install video: a bot's Killer Bee, 1520 HP, beside the Athens Port arrival point at night).
+        /// </summary>
+        public static bool KeepsInWhistle(WorldAtlas atlas, int scene)
+        {
+            SceneKind kind = atlas.KindOf(scene);
+            if (kind != SceneKind.City && kind != SceneKind.Dock && kind != SceneKind.Interior) return false;
+            string name = atlas.Scenes.TryGetValue(scene, out AtlasScene? info) ? info.Name : "";
+            return name.IndexOf("Beach", StringComparison.OrdinalIgnoreCase) < 0 && name.IndexOf("Camp", StringComparison.OrdinalIgnoreCase) < 0;
+        }
+
         /// <summary>The nearest tame place by the atlas route whose species suits the bot's level [server: tier 1 + level / 20].</summary>
         public static AtlasTameSpot? Spot(BotContext c, int keep)
         {
@@ -103,7 +116,8 @@ namespace OpenVCO.Bots.Behaviours
     }
 
     /// <summary>
-    /// Keeps the pet as a player does (always on): calls it with its whistle on land, sets the auto-recover thresholds of
+    /// Keeps the pet as a player does (always on outside the towns): calls it with its whistle on land, and recalls it in a
+    /// settled town (BotPets.KeepsInWhistle) so it does not stand by the arrival point like a wild monster; sets the auto-recover thresholds of
     /// dlgPetRecover, feeds it (PetCmd Pet_Feed) and doses it with first-aid kits and loyalty paste when the pet object shows
     /// low satiation, health or loyalty, teaches it the skill books it carries and puts the skills on the pet bar, and
     /// switches its mode with the bot's activity: Defend while fighting, Follow otherwise.
@@ -129,6 +143,15 @@ namespace OpenVCO.Bots.Behaviours
             if (!c.See.OnLand || c.See.Hp <= 0) return;
             List<ItemSlot> whistles = BotPets.Whistles(c);
             Entity? pet = BotPets.Pet(c);
+            if (BotPets.KeepsInWhistle(c.Atlas, c.See.SceneId))
+            {
+                if (pet != null)
+                {
+                    c.Client.Command("PetCmd Pet_Dismiss");
+                    _next = c.Time + 8;
+                }
+                return;
+            }
             if (pet == null)
             {
                 if (whistles.Count == 0 || c.Time < s.RecoveringUntil || c.Stats.Behaviour == "PetTame") return;

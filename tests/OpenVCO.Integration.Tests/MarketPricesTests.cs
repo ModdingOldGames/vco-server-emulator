@@ -265,7 +265,7 @@ public sealed class MarketPricesTests
 
     private static async Task<(EmbeddedServer Server, string Work)> StartPopulationAsync(Action<PopulationSettings> configure)
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-mkt-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("mkt");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

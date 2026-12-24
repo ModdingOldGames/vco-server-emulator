@@ -54,20 +54,21 @@ public sealed class PvpRules
     /// <summary>
     /// City guards at the suburb gates (CityGuards, GUARD-01): on/off, look and numbers [estimate: no 0.70 scene places a guard;
     /// strong enough that a notorious captain of the middle game cannot fight his way past them]. The models are 0.70
-    /// NPC soldiers by region (GuardModelByGroup), each with a musket in hand as the namelist's "Special Fire Gun for Guards"
+    /// NPC soldiers by city (GuardLooks), each with a musket in hand as the namelist's "Special Fire Gun for Guards"
     /// suggests and the Dakar Dungeon Guards carry one in BBO [BBO].
     /// </summary>
     public bool CityGuards { get; set; } = true;
     public int GuardModel { get; set; } = 3201047;
-    /// <summary>Guard look by the region of the city (scene group -> model): African ports 3205009, the Dakar Dungeon Guards
-    /// (BBO dialogue portrait, BBO-Wiki evidence 715ec847: a dark-skinned guard with a red head-cloth), the Asian ports 3205127
-    /// (BBO "Petro Fortress Executive Officer", Quanzhou); Europe and the Mediterranean keep GuardModel 3201047 (BBO "Spanish
-    /// Military Officer", Seville: bicorne and red coat). Which uniform a 0.70 city guard wore is not shown anywhere [estimate].</summary>
-    public Dictionary<int, int> GuardModelByGroup { get; set; } = new()
+    /// <summary>Guard look by the culture of the city (town-chatter.json "Cities"), for the cities BBO shows no guard in
+    /// (GuardLooks; docs/research/town-guards.md "Looks"). 3201011 the blue coat of Oslo, Seville and Genoa, 3202010 the guard of
+    /// Istanbul and Tripoli, 3205009 the Dakar Dungeon Guards, 3205024 the constable of Quanzhou, 3205105 the spearman of Seoul,
+    /// 3205042 the footman of Nagasaki and Edo [BBO]; 3205130 and 3206129 for India and South-East Asia picked by eye [estimate].</summary>
+    public Dictionary<string, int> GuardModelByCulture { get; set; } = new()
     {
-        [1038] = 3205009, [1039] = 3205009, [1040] = 3205009, [1041] = 3205009, [1042] = 3205009, [1043] = 3205009,
-        [1048] = 3205127, [1049] = 3205127, [1050] = 3205127, [1051] = 3205127, [1052] = 3205127, [1053] = 3205127,
-        [1054] = 3205127, [1055] = 3205127, [1056] = 3205127, [1057] = 3205127, [1058] = 3205127, [1059] = 3205127, [1060] = 3205127,
+        ["north"] = 3201011, ["atlantic"] = 3201011, ["mediterranean"] = 3201011,
+        ["ottoman"] = 3202010, ["maghreb"] = 3202010, ["arabia"] = 3202010,
+        ["africa"] = 3205009, ["india"] = 3205130, ["southeast"] = 3206129,
+        ["china"] = 3205024, ["korea"] = 3205105, ["japan"] = 3205042,
     };
     /// <summary>The guard's gun in the right hand (the 0.70 Musket mesh, IDName00003562 WearModel) and the long-gun stance and
     /// clips (ActionSet 6, as a player with a long gun) [BBO: the Dungeon Guards hold a musket].</summary>
@@ -75,6 +76,9 @@ public sealed class PvpRules
     public int GuardActionSet { get; set; } = 6;
     /// <summary>How far a guard shoots (m) [estimate: inside the 12 m gun reach of the players].</summary>
     public float GuardShotReach { get; set; } = 10f;
+    /// <summary>Guard models with a pike in their own mesh, which hides the musket: they close to CombatRuleSet.MeleeReach and thrust
+    /// (owner decision 2026-12-23: the Korean soldier stays, but does not stab the air from ten metres).</summary>
+    public List<int> GuardPikeModels { get; set; } = [3205105];
     public int GuardLevel { get; set; } = 80;
     /// <summary>Guard HP, attack and defence: BBO's live guards halved (BBO-Atlas: MaxHP 20,000, AT 2,000, DF 2,500 on every guard of
     /// the 203 server; BBO's land figures run at about twice 0.70's, docs/research/bbo-atlas-spawns.md) [bbo-live / 2, owner

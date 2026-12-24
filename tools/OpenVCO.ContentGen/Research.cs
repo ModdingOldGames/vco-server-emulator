@@ -78,7 +78,7 @@ public sealed class ResearchRow
         if (!Row.TryGetProperty(column, out JsonElement value)) return "";
         return value.ValueKind switch
         {
-            JsonValueKind.String => (value.GetString() ?? "").Trim(),
+            JsonValueKind.String => HiddenCells.Reveal((value.GetString() ?? "").Trim()),
             JsonValueKind.Number => value.GetRawText(),
             JsonValueKind.True => "true",
             JsonValueKind.False => "false",

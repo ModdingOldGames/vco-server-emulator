@@ -83,7 +83,7 @@ public sealed class GatherableSupplyTests
     [ClientInstallFact]
     public async Task Bots_list_gatherables_at_every_low_tier_within_floor_and_cap()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-gath-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("gath");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

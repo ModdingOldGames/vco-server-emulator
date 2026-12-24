@@ -74,8 +74,6 @@ public sealed partial class ClientSession
         return $"Your ship cannot carry {amount} x {ItemLabel(name)}: load {ShipLoad}/{ShipLoadMax}.";
     }
 
-    private static int Capacity(int view) => view == ViewId.ShipEquip ? ViewId.ShipEquipSlots : ViewId.BagSlots;
-
     /// <summary>MoveShipItem: a stack from the bag onto the ship (toView 6 or 7) or from the ship into the bag (toView 0..3).
     /// Always handled (refusals are said); false only for views that are neither.</summary>
     public bool MoveShipItem(int fromView, int index, int toView)
@@ -133,7 +131,7 @@ public sealed partial class ClientSession
                 SystemMessage($"You cannot carry {stack.Amount} x {label}: your load would be {carried + weight:0}/{most:0}.", SystemMessageKind.Prompt);
                 return true;
             }
-            int page = Unstackable(stack.Name) ? (FreeSlot(Bags[ViewId.BagEquip], ViewId.BagSlots) != 0 ? ViewId.BagEquip : ViewId.BagItems) : StackView(stack.Name);
+            int page = Unstackable(stack.Name) ? (FreeSlotIn(ViewId.BagEquip) != 0 ? ViewId.BagEquip : ViewId.BagItems) : StackView(stack.Name);
             if (!PlaceStack(page, stack, "(taken from the ship)"))
             {
                 SystemMessage("Your bag is full.", SystemMessageKind.Prompt);

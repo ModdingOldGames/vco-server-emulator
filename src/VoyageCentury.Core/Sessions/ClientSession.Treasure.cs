@@ -184,6 +184,18 @@ public sealed partial class ClientSession
         if (known) SystemMessage($"The map shows {TreasureMapPlace(map)}.", SystemMessageKind.Prompt);
     }
 
+    /// <summary>True when the player stands within the dig radius of a treasure map's or a Dig quest's cross in this scene: the
+    /// magnifier then digs there before it works the district he stands in (Storm Coast 3/5's cross in Seville City lies in a
+    /// Timber Felling District, in-game check 2026-12-23).</summary>
+    public bool AtACross()
+    {
+        if (Mover == null || AtSea || !Treasures.Present) return false;
+        (float x, float z) = Mover.Now();
+        float radius = Treasures.Rules.DigRadius;
+        bool Near(TreasureSpot s) => s.Scene == Scene && MathF.Sqrt((s.X - x) * (s.X - x) + (s.Z - z) * (s.Z - z)) <= radius;
+        return OpenDigs().Any(d => Near(d.Spot)) || TreasureMaps.Any(m => Treasures.Spots.TryGetValue(m.Spot, out TreasureSpot? s) && Near(s));
+    }
+
     /// <summary>The land Explore skill: 20 SP, a hint, or the dig at the cross. False when there is nothing to explore for (no
     /// treasure map), so the magnifier keeps its plain search.</summary>
     public bool TreasureExplore(bool always)
@@ -192,7 +204,9 @@ public sealed partial class ClientSession
         TreasureBook book = Treasures;
         if (!book.Present) return false;
         List<TreasureMapRecord> maps = TreasureMaps;
-        if (maps.Count == 0 && !always) return false;
+        // a Dig quest's cross in this scene: Explore digs it like a map's (ClientSession.Quests DigForQuest)
+        var digs = OpenDigs().ToList();
+        if (maps.Count == 0 && digs.Count == 0 && !always) return false;
         if (Sp < book.Rules.ExploreSp)
         {
             SystemMessage($"Exploring takes {book.Rules.ExploreSp} SP.", SystemMessageKind.Prompt);
@@ -200,6 +214,14 @@ public sealed partial class ClientSession
         }
         SetSp(Sp - book.Rules.ExploreSp);
         (float x, float z) = Mover.Now();
+        var quested = digs.Select(d => (d.Quest, d.Progress, d.Spot, Distance: MathF.Sqrt((d.Spot.X - x) * (d.Spot.X - x) + (d.Spot.Z - z) * (d.Spot.Z - z))))
+            .OrderBy(d => d.Distance).FirstOrDefault();
+        if (digs.Count > 0 && quested.Distance <= book.Rules.DigRadius)
+        {
+            PlayAction(Context.Data.Actions.IndexOf("302") is >= 0 and int digging ? digging : 0, "(dig)");
+            DigForQuest(quested.Quest, quested.Progress, quested.Spot);
+            return true;
+        }
         var here = maps.Select(m => (Map: m, Spot: book.Spots.GetValueOrDefault(m.Spot)))
             .Where(p => p.Spot != null && p.Spot.Scene == Scene)
             .Select(p => (p.Map, Spot: p.Spot!, Distance: MathF.Sqrt((p.Spot!.X - x) * (p.Spot.X - x) + (p.Spot.Z - z) * (p.Spot.Z - z))))
@@ -208,8 +230,11 @@ public sealed partial class ClientSession
         {
             // ActGroup 315 "search0": looking about (the dig at the cross is 302 "gather0", the ground worked by hand)
             PlayAction(Context.Data.Actions.IndexOf("315") is >= 0 and int search ? search : 0, "(explore)");
-            SystemMessage(here.Count == 0 ? "Seems to be nothing here."
-                : here[0].Distance <= book.Rules.HintRadius ? $"Something is strange in the {Compass4(here[0].Spot.X - x, here[0].Spot.Z - z)}." : "Right location, try again.");
+            // the nearest cross, a map's or a Dig quest's, gives the hint
+            (TreasureSpot Spot, float Distance)? near = here.Count > 0 ? (here[0].Spot, here[0].Distance) : null;
+            if (digs.Count > 0 && (near == null || quested.Distance < near.Value.Distance)) near = (quested.Spot, quested.Distance);
+            SystemMessage(near == null ? "Seems to be nothing here."
+                : near.Value.Distance <= book.Rules.HintRadius ? $"Something is strange in the {Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z)}." : "Right location, try again.");
             return true;
         }
         PlayAction(Context.Data.Actions.IndexOf("302") is >= 0 and int dig ? dig : 0, "(dig)");

@@ -33,16 +33,16 @@ public sealed class CodexCommands : ITextCommand
             case "Search":
                 string query = Rest(2);
                 if (query.Length > 60) query = query[..60];
-                Send(session, "Found", System.Text.Json.JsonSerializer.Serialize(book.Search(query), CodexBook.Wire));
+                Send(session, "Found", Localization.LocalizedText.Json(System.Text.Json.JsonSerializer.Serialize(book.Search(query), CodexBook.Wire), session.Text));
                 return true;
             case "Page" when words.Length >= 4:
-                Send(session, "Page", book.PageJson(words[2], words[3]));
+                Send(session, "Page", book.PageJson(words[2], words[3], session.Text));
                 return true;
             case "Home":
-                Send(session, "Page", book.PageJson("home", "home"));
+                Send(session, "Page", book.PageJson("home", "home", session.Text));
                 return true;
             case "List" when words.Length >= 3:
-                Send(session, "List", System.Text.Json.JsonSerializer.Serialize(book.List(words[2], Rest(3)), CodexBook.Wire));
+                Send(session, "List", Localization.LocalizedText.Json(System.Text.Json.JsonSerializer.Serialize(book.List(words[2], Rest(3)), CodexBook.Wire), session.Text));
                 return true;
             default:
                 return false;

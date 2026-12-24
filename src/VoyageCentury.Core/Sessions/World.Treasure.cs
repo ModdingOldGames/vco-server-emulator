@@ -40,7 +40,7 @@ public sealed partial class World
         (float x, float z) = lurer.Mover.Now();
         long now = GameClock.TickCount64;
         int lured = 0;
-        foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(m => m.Scene == lurer.Scene).ToList())
+        foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(m => m.Scene == lurer.Scene && lurer.MaySee(m)).ToList())
         {
             MonsterState state = Monster(definition, lurer.Copy);
             if (state.Dead) continue;

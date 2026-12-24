@@ -25,7 +25,7 @@ public sealed class NpcNamesTests(ServerFixture fixture)
             new() { Id = "29133", City = "Athens", Scene = 1024001, Original = "Aiolia, King of Athens", Name = "Aiolia", Title = "King of Athens", Source = "0.70 name" },
             new() { Id = "event:x", City = "Oslo", Scene = 1001001, Original = "Say \"hi\"", Name = "", Title = "", Source = "not a person" },
         };
-        string path = Path.Combine(Path.GetTempPath(), "npc-names-" + Guid.NewGuid().ToString("N") + ".csv");
+        string path = TestFolders.New("npcnames", ".csv");
         try
         {
             NpcNameTable.Write(path, rows);
@@ -64,7 +64,7 @@ public sealed class NpcNamesTests(ServerFixture fixture)
     {
         GameData data = fixture.Server!.Context.Data;
         var rows = Table.ToDictionary(r => r.Id);
-        foreach (NpcDefinition npc in data.Npcs.Values)
+        foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Board.Length == 0)) // the bounty boards are things, not persons
         {
             Assert.True(npc.Name.Length > 0);
             string id = data.Events.NpcIds.TryGetValue(npc.Id, out var e) ? "event:" + e.Npc.Key : npc.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);

@@ -5,7 +5,9 @@ using Xunit;
 
 namespace OpenVCO.Integration.Tests;
 
-/// <summary>Locates the repository and the original client install (VCO_CLIENT_PATH, or ../Voyage Century Online/voyage, or ../voyage).</summary>
+/// <summary>Locates the repository and the original client install: VCO_CLIENT_PATH, else beside the
+/// repository "Voyage Century Online 0.70/voyage" (the target the tests are written for), "Voyage Century Online/voyage"
+/// (beta 1.21: about 30 tests of 0.70 content fail against it) or "voyage".</summary>
 public static class TestEnvironment
 {
     public static readonly string RepositoryRoot = FindRoot();
@@ -42,6 +44,7 @@ public static class TestEnvironment
         string?[] candidates =
         [
             Environment.GetEnvironmentVariable("VCO_CLIENT_PATH"),
+            Path.Combine(parent, "Voyage Century Online 0.70", "voyage"),
             Path.Combine(parent, "Voyage Century Online", "voyage"),
             Path.Combine(parent, "voyage"),
         ];
@@ -64,7 +67,7 @@ public sealed class ServerFixture : IAsyncLifetime
 {
     public EmbeddedServer? Server { get; private set; }
 
-    public string WorkDirectory { get; } = Path.Combine(Path.GetTempPath(), "openvco-it-" + Guid.NewGuid().ToString("N")[..8]);
+    public string WorkDirectory { get; } = TestFolders.New("it");
 
     public string LogFile => Path.Combine(WorkDirectory, "emulator.log");
 

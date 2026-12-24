@@ -176,8 +176,9 @@ public sealed partial class SeaWorld
         else if (definition.Rams && now >= ship.NextRamAt && distance < CannonReach(cannon) * 1.2f)
         {
             closing = true;
-            if (distance <= rules.RamReach) StartCharge(ship, target, now);
-            else Steer(ship, tx, tz, speed, now, force: distance < rules.RamReach * 3f);
+            float reach = rules.RamReach + HullContact(ship, target, rules.RamContactDistance) - rules.RamContactDistance;
+            if (distance <= reach && WayIn(ship, x, z, tx, tz, distance - reach + rules.RamReach - rules.RamContactDistance)) StartCharge(ship, target, now);
+            else Steer(ship, tx, tz, speed, now, force: distance < reach * 3f, closingOn: target);
         }
         // A raider that may board closes in from anywhere inside gun range: the broadside stand-off below keeps it near
         // StandOffPercent (60 %) of the range, so the old "< 60 % of range" test was met only by chance and raiders shelled
@@ -185,8 +186,9 @@ public sealed partial class SeaWorld
         else if (definition.Boards && now >= ship.NextBoardAt && distance < CannonReach(cannon) * 1.2f && MayBoard(ship, target, now))
         {
             closing = true;
-            if (distance <= rules.BoardReach) StartGrapple(ship, target, now);
-            else Steer(ship, tx, tz, speed, now, force: distance < rules.BoardReach * 3f);
+            float reach = rules.BoardReach + HullContact(ship, target, rules.BoardAlongsideDistance) - rules.BoardAlongsideDistance;
+            if (distance <= reach && WayIn(ship, x, z, tx, tz, distance - reach + rules.BoardReach - rules.BoardAlongsideDistance)) StartGrapple(ship, target, now);
+            else Steer(ship, tx, tz, speed, now, force: distance < reach * 3f, closingOn: target);
         }
         if (!closing)
         {
@@ -283,6 +285,7 @@ public sealed partial class SeaWorld
                 SendRatios(ship);
             }
         }
+        if (now >= ship.HeldUntil && GivesWay(ship, now)) return;
         if (now < ship.NextDecisionAt) return;
         if (FollowRoute(ship, x, z, now)) return;
         if (ship.Moving) return;
@@ -294,6 +297,7 @@ public sealed partial class SeaWorld
             float reach = wander * (0.3f + (float)Random.NextDouble() * 0.7f);
             float gx = ship.HomeX + (float)Math.Sin(angle) * reach, gz = ship.HomeZ + (float)Math.Cos(angle) * reach;
             if (grid != null && (!grid.IsWalkable(gx, gz) || !grid.LineOfSightClear(x, z, gx, gz))) continue;
+            if (attempt < 4 && !CourseClear(ship, gx, gz)) continue;
             float speed = SpeedOf(definition) * Math.Clamp(rules.PatrolSpeedPercent, 10, 100) / 100f;
             MoveShip(ship, gx, gz, speed);
             float patrolSpeed = IsOceanScene(definition.Scene) ? ship.Mover.Speed : Math.Max(0.5f, speed);
@@ -307,9 +311,9 @@ public sealed partial class SeaWorld
 
     /// <summary>Heads for a goal on the sea mask: kept on water, routed around land with A* (the first waypoint is sailed),
     /// re-sent only when the goal moved or the steering interval passed.</summary>
-    private void Steer(SeaNpcState ship, float gx, float gz, float speed, long now, bool force = false)
+    private void Steer(SeaNpcState ship, float gx, float gz, float speed, long now, bool force = false, ClientSession? closingOn = null)
     {
-        if (now < ship.HeldUntil) return;
+        if (now < ship.HeldUntil || GivesWay(ship, now, closingOn)) return;
         (float x, float z) = ship.Position;
         NavGrid? grid = GridOf(ship.Definition.Scene);
         if (grid != null)
@@ -470,8 +474,16 @@ public sealed partial class SeaWorld
         (float sx, float sz) = ship.Position;
         ShipEffect(definition, target.ObjectId, target, "bump", sx, sz);
         target.TakeSeaNpcBlow(ship, hull, 0, crew, $"The {definition.Name} rams your ship!");
-        // Bounce off: open the distance again.
+        // Bounce off: open the distance again, first astern (a long hull that turned at once would sweep across the target).
         (float x, float z) = ship.Position;
+        float back = SpeedOf(definition) * 0.5f;
+        (float bx, float bz) = Ahead(x, z, ship.Mover.HeadingNow(), -back * BackOffMilliseconds / 1000f);
+        if (Hulls.Of(definition.Model) != null && (GridOf(definition.Scene)?.LineOfSight(x, z, bx, bz) ?? true))
+        {
+            ship.GivingWayUntil = now + BackOffMilliseconds;
+            BackOff(ship, bx, bz, back);
+            return;
+        }
         (float tx, float tz) = target.Mover!.Now();
         float dx = x - tx, dz = z - tz;
         float length = Math.Max(0.1f, MathF.Sqrt(dx * dx + dz * dz));

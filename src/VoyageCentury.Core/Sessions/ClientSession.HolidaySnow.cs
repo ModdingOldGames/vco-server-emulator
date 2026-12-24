@@ -29,10 +29,10 @@ public sealed partial class ClientSession
         if (InHolidaySnow && !HasBuff(SnowflakeBuff)) ApplyBuff(SnowflakeBuff, EventBuffSeconds, "Athens Port snow");
     }
 
-    /// <summary>The event started or ended: the players in Athens Port get the new scene state (snow on or off) at once.</summary>
+    /// <summary>The event started or ended: the players in Athens get the new scene state at once
+    /// (snow on or off in the port; all of Athens is dry under it, CityWeather).</summary>
     internal static void HolidaySnowChanged(ServerContext context)
     {
-        foreach (ClientSession session in context.World.InScene(HolidaySnowScene, 0).ToList())
-            session.SendSceneState(context.World.Time);
+        CityWeather.Of(context).Tell(context.World, HolidaySnowScene / 1000);
     }
 }

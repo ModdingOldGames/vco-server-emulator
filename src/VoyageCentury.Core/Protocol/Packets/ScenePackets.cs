@@ -7,7 +7,7 @@ public static class ScenePackets
     public static byte[] LeaveScene() => ServerPackets.LeaveScene();
 
     public static byte[] SceneState(Data.GameTime time, int weather, string cityName = "", float windLevel = 1f, float windOrient = 0f, float streamOrient = 0f,
-        string sceneName = "", bool snow = false)
+        string sceneName = "", bool snow = false, string cityWeather = "")
     {
         var state = new PropertyBag
         {
@@ -28,6 +28,8 @@ public static class ScenePackets
         // OpenVCO: the holiday snow (ClientSession.HolidaySnow), always sent so a scene change turns it off; the 0.70 client
         // has no scene snow and ignores the property
         if (PropertyTable.Has("SceneSnow")) state["SceneSnow"] = snow ? 1 : 0;
+        // OpenVCO: the city's weather (CityWeather, WeatherSpells), empty where there is none; the 0.70 client ignores it
+        if (PropertyTable.Has("CityWeather")) state["CityWeather"] = cityWeather;
         return ServerPackets.SceneState(PropertyTable.Schema, state);
     }
 

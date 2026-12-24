@@ -30,6 +30,13 @@ public sealed class SeatBoard
         public List<AuthoredSeat> Add { get; set; } = [];
         /// <summary>Found seats within 0.4 m of one of these points are dropped.</summary>
         public List<float[]> Remove { get; set; } = [];
+        /// <summary>The town's name, for the reader of the file.</summary>
+        public string Name { get; set; } = "";
+        /// <summary>Benches, stools, stumps and crates put down in the open (SeatProps), written by the placer in
+        /// TownSeatPlacementTests (OPENVCO_WRITE_SEATS=1).</summary>
+        public List<PlacedSeat> Props { get; set; } = [];
+        /// <summary>Places on the town's own quays, piers, terraces and low walls (TownLedgePlacementTests).</summary>
+        public List<PlacedLedge> Ledges { get; set; } = [];
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, SeatBoard> Boards = new();
@@ -49,7 +56,7 @@ public sealed class SeatBoard
         lock (_seats)
         {
             if (_seats.TryGetValue(scene, out IReadOnlyList<SeatPlace>? known)) return known;
-            _authored ??= LoadAuthored();
+            _authored ??= LoadAuthored(_context.Settings);
             _authored.TryGetValue(scene.ToString(System.Globalization.CultureInfo.InvariantCulture), out AuthoredScene? own);
             var list = new List<SeatPlace>();
             if (own == null || !own.NoFound)
@@ -59,14 +66,26 @@ public sealed class SeatBoard
             if (own != null)
                 foreach (AuthoredSeat a in own.Add)
                     list.Add(new SeatPlace { X = a.X, Y = a.Y, Z = a.Z, Heading = a.Heading, Kind = a.Kind, StandX = a.StandX, StandZ = a.StandZ, AtTable = true });
+            if (own != null) foreach (PlacedSeat p in own.Props) list.AddRange(SeatProps.Places(p));
+            if (own != null) list.AddRange(own.Ledges.Select(PlacedLedge.Place));
             for (int i = 0; i < list.Count; i++) list[i].Index = i;
             return _seats[scene] = list;
         }
     }
 
-    private Dictionary<string, AuthoredScene> LoadAuthored()
+    /// <summary>The seats put down in the scene, for the client to draw ("TownLife Props").</summary>
+    public IReadOnlyList<PlacedSeat> Props(int scene)
     {
-        string path = _context.Settings.Resolve(Path.Combine("data", "game", "seats.json"));
+        lock (_seats)
+        {
+            _authored ??= LoadAuthored(_context.Settings);
+            return _authored.TryGetValue(scene.ToString(System.Globalization.CultureInfo.InvariantCulture), out AuthoredScene? own) ? own.Props : [];
+        }
+    }
+
+    public static Dictionary<string, AuthoredScene> LoadAuthored(VoyageCentury.Core.Configuration.EmulatorSettings settings)
+    {
+        string path = settings.Resolve(Path.Combine("data", "game", "seats.json"));
         try
         {
             if (File.Exists(path))

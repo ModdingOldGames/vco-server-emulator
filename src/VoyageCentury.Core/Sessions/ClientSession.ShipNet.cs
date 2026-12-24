@@ -81,12 +81,12 @@ public sealed partial class ClientSession
         }
         Dictionary<int, ItemStack> bag = Bags[ViewId.BagEquip];
         int view = ViewId.BagEquip;
-        int slot = FreeSlot(bag, ViewId.BagSlots);
+        int slot = FreeSlot(bag, BagCapacity);
         if (slot == 0)
         {
             bag = Items;
             view = ViewId.BagItems;
-            slot = FreeSlot(bag, ViewId.BagSlots);
+            slot = FreeSlot(bag, BagCapacity);
         }
         if (slot == 0)
         {
@@ -149,7 +149,7 @@ public sealed partial class ClientSession
             }
             foreach ((int view, Dictionary<int, ItemStack> bag) in new[] { (ViewId.BagEquip, Bags[ViewId.BagEquip]), (ViewId.BagItems, Items) })
             {
-                int free = FreeSlot(bag, ViewId.BagSlots);
+                int free = FreeSlot(bag, BagCapacity);
                 if (free == 0) continue;
                 worn.Remove(slot);
                 bag[free] = net;

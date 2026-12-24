@@ -82,6 +82,8 @@ public sealed partial class ClientSession
     public void Send(byte[] body, string note = "")
     {
         if (_closed) return;
+        body = Localize(body);
+        if (!DrawsItemModels) body = Context.ItemModels.Rewrite(body, PropertyTable.Schema);
         Log.Packet(Tag, "SEND", body, note);
         try
         {
@@ -112,7 +114,7 @@ public sealed partial class ClientSession
     }
 
     public void SystemMessage(string text, SystemMessageKind kind = SystemMessageKind.Information)
-        => Send(ChatPackets.SystemMessage(text, kind), "(system message)");
+        => Send(ChatPackets.SystemMessage(WithoutArticle(text), kind), "(system message)");
 
     public void Save()
     {

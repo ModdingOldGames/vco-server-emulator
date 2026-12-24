@@ -1,0 +1,2860 @@
+{
+ "language": "tr",
+ "style": "Register: formal 'siz' for the player in all UI, system and NPC text (address as 'Kaptan'); rough NPCs (pirates, drunkards) may use 'sen' only in their own lines. Tone: plain, calm, slightly old-fashioned maritime Turkish; period words welcome where clear (nazır, şehremini, meddah, rampa, levent), no modern slang or English loans where a Turkish word exists. People's names stay as in English (Edward, Hussein, Dagama); only real historical figures take their usual Turkish form (Kolomb, Macellan, Cengiz Han). Places: standard Turkish exonyms (Londra, Lizbon, Cenova, Venedik, Atina, İstanbul, İskenderiye, Cezayir, Girit, Kıbrıs); period names kept where the game uses them (Bombay, Tourane, Edo, Zhigu). Scene suffixes are fixed: X Limanı (Dock/Port), X Açıkları (Offshore), X Kırsalı (Suburb), X Meyhanesi (Tavern). Ship names (Mystic etc.) are kept untranslated; ship classes and item, skill, place and title names are translated in Title Case with Turkish casing (İ/ı: 'İstanbul', 'Işık'), messages in sentence case. Never inflect a placeholder directly: rephrase so {0} stays in nominative ('{0} adlı oyuncu', '{0} gümüş sikke'); if a suffix is unavoidable use an apostrophe and a neutral form. No plural after numbers ('5 gemi', not '5 gemiler'). Keep every placeholder and markup byte-for-byte: {0} {1}, %d %s, \\1c...#, \\L...#, \\n, colour codes; their order may change, their content may not. Punctuation: standard Latin (. , ! ? :), straight quotes in data; ordinals as '3.' ; keep numerals from the source as they are (do not add thousands separators to placeholder values). Item names: Title Case, singular, no article ('Şifa İksiri', 'Hazine Haritası'); currencies and tokens singular after numbers ('{0} Ticaret Senedi'). UI buttons and labels: imperative/short noun, max about 1.3x the English length; use the glossary short forms (Sv., Den.) when space is tight. Use the glossary term every time, even where a synonym would read better; e.g. pirate = korsan, corsair = levent, guild = lonca, team = takım, trade (player) = takas.",
+ "terms": {
+  "Voyage": {
+   "t": "Denizcilik",
+   "src": "0.70"
+  },
+  "Eloquence": {
+   "t": "Hitabet",
+   "src": "0.70"
+  },
+  "Sea Battle": {
+   "t": "Deniz Savaşı",
+   "src": "0.70"
+  },
+  "Bare-handed Fighting": {
+   "t": "Silahsız Dövüş",
+   "src": "0.70"
+  },
+  "Falchion-playing": {
+   "t": "Pala Ustalığı",
+   "src": "0.70",
+   "note": "falchion = pala everywhere"
+  },
+  "Axe-playing": {
+   "t": "Balta Ustalığı",
+   "src": "0.70"
+  },
+  "Shooting": {
+   "t": "Nişancılık",
+   "src": "0.70"
+  },
+  "Block": {
+   "t": "Engelleme",
+   "src": "0.70",
+   "note": "axe skill; not parry"
+  },
+  "Medicine": {
+   "t": "Hekimlik",
+   "src": "0.70"
+  },
+  "Sword-playing": {
+   "t": "Kılıç Ustalığı",
+   "src": "0.70"
+  },
+  "Timber-felling": {
+   "t": "Ağaç Kesme",
+   "src": "0.70"
+  },
+  "Mining": {
+   "t": "Madencilik",
+   "src": "0.70"
+  },
+  "Planting": {
+   "t": "Tarım",
+   "src": "0.70"
+  },
+  "Fishing": {
+   "t": "Balıkçılık",
+   "src": "0.70"
+  },
+  "Alchemy": {
+   "t": "Simya",
+   "src": "0.70"
+  },
+  "Foundry": {
+   "t": "Demircilik",
+   "src": "0.70",
+   "note": "smithing skill; titles \"Demircilik Ustası\""
+  },
+  "Sewing": {
+   "t": "Terzilik",
+   "src": "0.70"
+  },
+  "Ship-building": {
+   "t": "Gemi Yapımı",
+   "src": "0.70"
+  },
+  "Repair": {
+   "t": "Onarım",
+   "src": "0.70"
+  },
+  "Oslo City": {
+   "t": "Oslo",
+   "src": "0.70",
+   "note": "\"City\" scenes = bare city name"
+  },
+  "Oslo Dock": {
+   "t": "Oslo Limanı",
+   "src": "0.70",
+   "note": "Dock and Port scenes both \"Limanı\""
+  },
+  "Oslo Offshore": {
+   "t": "Oslo Açıkları",
+   "src": "0.70",
+   "note": "\"Açıkları\" = off the coast of"
+  },
+  "Oslo Suburb": {
+   "t": "Oslo Kırsalı",
+   "src": "0.70",
+   "note": "Suburb = wilds outside town: \"Kırsalı\""
+  },
+  "Hamburg City": {
+   "t": "Hamburg",
+   "src": "0.70"
+  },
+  "Hamburg Dock": {
+   "t": "Hamburg Limanı",
+   "src": "0.70"
+  },
+  "Hamburg Offshore": {
+   "t": "Hamburg Açıkları",
+   "src": "0.70"
+  },
+  "Hamburg Tavern": {
+   "t": "Hamburg Meyhanesi",
+   "src": "0.70"
+  },
+  "Hamburg Suburb": {
+   "t": "Hamburg Kırsalı",
+   "src": "0.70"
+  },
+  "Reykjavik City": {
+   "t": "Reykjavik",
+   "src": "0.70"
+  },
+  "Reykjavik Dock": {
+   "t": "Reykjavik Limanı",
+   "src": "0.70"
+  },
+  "Reykjavik Offshore": {
+   "t": "Reykjavik Açıkları",
+   "src": "0.70"
+  },
+  "Reykjavik Suburb": {
+   "t": "Reykjavik Kırsalı",
+   "src": "0.70"
+  },
+  "London City": {
+   "t": "Londra",
+   "src": "0.70"
+  },
+  "London Dock": {
+   "t": "Londra Limanı",
+   "src": "0.70"
+  },
+  "London Offshore": {
+   "t": "Londra Açıkları",
+   "src": "0.70"
+  },
+  "London Suburb": {
+   "t": "Londra Kırsalı",
+   "src": "0.70"
+  },
+  "Amsterdam City": {
+   "t": "Amsterdam",
+   "src": "0.70"
+  },
+  "Amsterdam Offshore": {
+   "t": "Amsterdam Açıkları",
+   "src": "0.70"
+  },
+  "Bordeaux City": {
+   "t": "Bordeaux",
+   "src": "0.70"
+  },
+  "Bordeaux Offshore": {
+   "t": "Bordeaux Açıkları",
+   "src": "0.70"
+  },
+  "Lisbon City": {
+   "t": "Lizbon",
+   "src": "0.70"
+  },
+  "Lisbon Port": {
+   "t": "Lizbon Limanı",
+   "src": "0.70"
+  },
+  "Lisbon Offshore": {
+   "t": "Lizbon Açıkları",
+   "src": "0.70"
+  },
+  "Lisbon Suburb": {
+   "t": "Lizbon Kırsalı",
+   "src": "0.70"
+  },
+  "Seville City": {
+   "t": "Sevilla",
+   "src": "0.70"
+  },
+  "Seville Port": {
+   "t": "Sevilla Limanı",
+   "src": "0.70"
+  },
+  "Seville Offshore": {
+   "t": "Sevilla Açıkları",
+   "src": "0.70"
+  },
+  "Seville Suburb": {
+   "t": "Sevilla Kırsalı",
+   "src": "0.70"
+  },
+  "Barcelona City": {
+   "t": "Barselona",
+   "src": "0.70"
+  },
+  "Barcelona Port": {
+   "t": "Barselona Limanı",
+   "src": "0.70"
+  },
+  "Barcelona Offshore": {
+   "t": "Barselona Açıkları",
+   "src": "0.70"
+  },
+  "Barcelona Suburb": {
+   "t": "Barselona Kırsalı",
+   "src": "0.70"
+  },
+  "Genoa City": {
+   "t": "Cenova",
+   "src": "0.70"
+  },
+  "Genoa Port": {
+   "t": "Cenova Limanı",
+   "src": "0.70"
+  },
+  "Genoa Offshore": {
+   "t": "Cenova Açıkları",
+   "src": "0.70"
+  },
+  "Genoa Suburb": {
+   "t": "Cenova Kırsalı",
+   "src": "0.70"
+  },
+  "Venice City": {
+   "t": "Venedik",
+   "src": "0.70"
+  },
+  "Venice Port": {
+   "t": "Venedik Limanı",
+   "src": "0.70"
+  },
+  "Venice Offshore": {
+   "t": "Venedik Açıkları",
+   "src": "0.70"
+  },
+  "Venice Suburb": {
+   "t": "Venedik Kırsalı",
+   "src": "0.70"
+  },
+  "Athens City": {
+   "t": "Atina",
+   "src": "0.70"
+  },
+  "Athens Port": {
+   "t": "Atina Limanı",
+   "src": "0.70"
+  },
+  "Athens Offshore": {
+   "t": "Atina Açıkları",
+   "src": "0.70"
+  },
+  "Athens Church": {
+   "t": "Atina Kilisesi",
+   "src": "0.70"
+  },
+  "Athens Suburb": {
+   "t": "Atina Kırsalı",
+   "src": "0.70"
+  },
+  "Istanbul City": {
+   "t": "İstanbul",
+   "src": "0.70",
+   "note": "not Konstantiniyye/Constantinople"
+  },
+  "Istanbul Port": {
+   "t": "İstanbul Limanı",
+   "src": "0.70"
+  },
+  "Istanbul Offshore": {
+   "t": "İstanbul Açıkları",
+   "src": "0.70"
+  },
+  "Istanbul Suburb": {
+   "t": "İstanbul Kırsalı",
+   "src": "0.70"
+  },
+  "Beirut City": {
+   "t": "Beyrut",
+   "src": "0.70"
+  },
+  "Beirut Port": {
+   "t": "Beyrut Limanı",
+   "src": "0.70"
+  },
+  "Beirut Offshore": {
+   "t": "Beyrut Açıkları",
+   "src": "0.70"
+  },
+  "Beirut Suburb": {
+   "t": "Beyrut Kırsalı",
+   "src": "0.70"
+  },
+  "Alexander City": {
+   "t": "İskenderiye",
+   "src": "0.70",
+   "note": "game \"Alexander\" = Alexandria"
+  },
+  "Alexander Port": {
+   "t": "İskenderiye Limanı",
+   "src": "0.70"
+  },
+  "Alexander Offshore": {
+   "t": "İskenderiye Açıkları",
+   "src": "0.70"
+  },
+  "Alexander Suburb": {
+   "t": "İskenderiye Kırsalı",
+   "src": "0.70"
+  },
+  "Tripoli City": {
+   "t": "Trablusgarp",
+   "src": "0.70",
+   "note": "Libyan Tripoli; historical Turkish name"
+  },
+  "Tripoli Port": {
+   "t": "Trablusgarp Limanı",
+   "src": "0.70"
+  },
+  "Tripoli Offshore": {
+   "t": "Trablusgarp Açıkları",
+   "src": "0.70"
+  },
+  "Tripoli Suburb": {
+   "t": "Trablusgarp Kırsalı",
+   "src": "0.70"
+  },
+  "Algiers City": {
+   "t": "Cezayir",
+   "src": "0.70"
+  },
+  "Algiers Dock": {
+   "t": "Cezayir Limanı",
+   "src": "0.70"
+  },
+  "Algiers Offshore": {
+   "t": "Cezayir Açıkları",
+   "src": "0.70"
+  },
+  "Algiers Suburb": {
+   "t": "Cezayir Kırsalı",
+   "src": "0.70"
+  },
+  "Stockholm City": {
+   "t": "Stockholm",
+   "src": "0.70"
+  },
+  "Stockholm Dock": {
+   "t": "Stockholm Limanı",
+   "src": "0.70"
+  },
+  "Stockholm Offshore": {
+   "t": "Stockholm Açıkları",
+   "src": "0.70"
+  },
+  "Stockholm Suburb": {
+   "t": "Stockholm Kırsalı",
+   "src": "0.70"
+  },
+  "Madeira City": {
+   "t": "Madeira",
+   "src": "0.70"
+  },
+  "Madeira Suburb": {
+   "t": "Madeira Kırsalı",
+   "src": "0.70"
+  },
+  "Madeira Offshore": {
+   "t": "Madeira Açıkları",
+   "src": "0.70"
+  },
+  "Las Palmas City": {
+   "t": "Las Palmas",
+   "src": "0.70"
+  },
+  "Las Palmas Port": {
+   "t": "Las Palmas Limanı",
+   "src": "0.70"
+  },
+  "Las Palmas Offshore": {
+   "t": "Las Palmas Açıkları",
+   "src": "0.70"
+  },
+  "Las Palmas Suburb": {
+   "t": "Las Palmas Kırsalı",
+   "src": "0.70"
+  },
+  "Dakar Dock": {
+   "t": "Dakar Limanı",
+   "src": "0.70"
+  },
+  "Dakar Offshore": {
+   "t": "Dakar Açıkları",
+   "src": "0.70"
+  },
+  "Accra Port": {
+   "t": "Akra Limanı",
+   "src": "0.70"
+  },
+  "Accra Offshore": {
+   "t": "Akra Açıkları",
+   "src": "0.70"
+  },
+  "Luanda Port": {
+   "t": "Luanda Limanı",
+   "src": "0.70"
+  },
+  "Luanda Offshore": {
+   "t": "Luanda Açıkları",
+   "src": "0.70"
+  },
+  "Cape Town Dock": {
+   "t": "Cape Town Limanı",
+   "src": "0.70",
+   "note": "modern usage; not Kap Şehri"
+  },
+  "Cape Town Offshore": {
+   "t": "Cape Town Açıkları",
+   "src": "0.70"
+  },
+  "Cape Town Suburb": {
+   "t": "Cape Town Kırsalı",
+   "src": "0.70"
+  },
+  "Mozambique Port": {
+   "t": "Mozambik Limanı",
+   "src": "0.70"
+  },
+  "Mozambique Offshore": {
+   "t": "Mozambik Açıkları",
+   "src": "0.70"
+  },
+  "Mogadishu Port": {
+   "t": "Mogadişu Limanı",
+   "src": "0.70"
+  },
+  "Mogadishu Offshore": {
+   "t": "Mogadişu Açıkları",
+   "src": "0.70"
+  },
+  "Mogadishu Suburb": {
+   "t": "Mogadişu Kırsalı",
+   "src": "0.70"
+  },
+  "Aden Port": {
+   "t": "Aden Limanı",
+   "src": "0.70"
+  },
+  "Aden Offshore": {
+   "t": "Aden Açıkları",
+   "src": "0.70"
+  },
+  "Suez Port": {
+   "t": "Süveyş Limanı",
+   "src": "0.70"
+  },
+  "Suez Offshore": {
+   "t": "Süveyş Açıkları",
+   "src": "0.70"
+  },
+  "Muscat Port": {
+   "t": "Maskat Limanı",
+   "src": "0.70"
+  },
+  "Muscat Offshore": {
+   "t": "Maskat Açıkları",
+   "src": "0.70"
+  },
+  "Basra Port": {
+   "t": "Basra Limanı",
+   "src": "0.70"
+  },
+  "Basra Offshore": {
+   "t": "Basra Açıkları",
+   "src": "0.70"
+  },
+  "Basra Suburb": {
+   "t": "Basra Kırsalı",
+   "src": "0.70"
+  },
+  "Bombay Port": {
+   "t": "Bombay Limanı",
+   "src": "0.70",
+   "note": "period name, not Mumbai"
+  },
+  "Bombay Offshore": {
+   "t": "Bombay Açıkları",
+   "src": "0.70"
+  },
+  "Bombay Suburb": {
+   "t": "Bombay Kırsalı",
+   "src": "0.70"
+  },
+  "Sri Lanka Port": {
+   "t": "Sri Lanka Limanı",
+   "src": "0.70"
+  },
+  "Sri Lanka Offshore": {
+   "t": "Sri Lanka Açıkları",
+   "src": "0.70"
+  },
+  "Malacca Port": {
+   "t": "Malakka Limanı",
+   "src": "0.70"
+  },
+  "Malacca Offshore": {
+   "t": "Malakka Açıkları",
+   "src": "0.70"
+  },
+  "Semarang Port": {
+   "t": "Semarang Limanı",
+   "src": "0.70"
+  },
+  "Semarang Offshore": {
+   "t": "Semarang Açıkları",
+   "src": "0.70"
+  },
+  "Semarang Suburb": {
+   "t": "Semarang Kırsalı",
+   "src": "0.70"
+  },
+  "Tourane Port": {
+   "t": "Tourane Limanı",
+   "src": "0.70",
+   "note": "= Da Nang; keep period name"
+  },
+  "Tourane Offshore": {
+   "t": "Tourane Açıkları",
+   "src": "0.70"
+  },
+  "Quanzhou Port": {
+   "t": "Quanzhou Limanı",
+   "src": "0.70"
+  },
+  "Quanzhou Offshore": {
+   "t": "Quanzhou Açıkları",
+   "src": "0.70"
+  },
+  "Seoul Port": {
+   "t": "Seul Limanı",
+   "src": "0.70"
+  },
+  "Seoul Tavern": {
+   "t": "Seul Meyhanesi",
+   "src": "0.70"
+  },
+  "Nagasaki Dock": {
+   "t": "Nagasaki Limanı",
+   "src": "0.70"
+  },
+  "Nagasaki Offshore": {
+   "t": "Nagasaki Açıkları",
+   "src": "0.70"
+  },
+  "Edo Dock": {
+   "t": "Edo Limanı",
+   "src": "0.70"
+  },
+  "Edo Offshore": {
+   "t": "Edo Açıkları",
+   "src": "0.70"
+  },
+  "Edo Tavern": {
+   "t": "Edo Meyhanesi",
+   "src": "0.70"
+  },
+  "Zhigu Port": {
+   "t": "Zhigu Limanı",
+   "src": "0.70",
+   "note": "Zhigu = Tianjin; keep Zhigu"
+  },
+  "Zhigu Offshore": {
+   "t": "Zhigu Açıkları",
+   "src": "0.70"
+  },
+  "Beijing City": {
+   "t": "Pekin",
+   "src": "0.70"
+  },
+  "Beijing Suburb": {
+   "t": "Pekin Kırsalı",
+   "src": "0.70"
+  },
+  "Corsica Dock": {
+   "t": "Korsika Limanı",
+   "src": "0.70"
+  },
+  "Corsica Offshore": {
+   "t": "Korsika Açıkları",
+   "src": "0.70"
+  },
+  "Corsica Inland": {
+   "t": "Korsika İç Kesimleri",
+   "src": "0.70"
+  },
+  "Crete Dock": {
+   "t": "Girit Limanı",
+   "src": "0.70"
+  },
+  "Crete Offshore": {
+   "t": "Girit Açıkları",
+   "src": "0.70"
+  },
+  "Crete Inland": {
+   "t": "Girit İç Kesimleri",
+   "src": "0.70"
+  },
+  "Mallorca Inland": {
+   "t": "Mayorka İç Kesimleri",
+   "src": "0.70",
+   "note": "Turkish exonym Mayorka"
+  },
+  "Mallorca Beach": {
+   "t": "Mayorka Sahili",
+   "src": "0.70"
+  },
+  "Mallorca Caves": {
+   "t": "Mayorka Mağaraları",
+   "src": "0.70"
+  },
+  "Faial Inland": {
+   "t": "Faial İç Kesimleri",
+   "src": "0.70"
+  },
+  "Faial Beach": {
+   "t": "Faial Sahili",
+   "src": "0.70"
+  },
+  "Pyramid Passage": {
+   "t": "Piramit Geçidi",
+   "src": "0.70"
+  },
+  "Pyramid Top Level": {
+   "t": "Piramit Üst Katı",
+   "src": "0.70"
+  },
+  "Goree Island Dungeon": {
+   "t": "Gorée Adası Zindanı",
+   "src": "0.70"
+  },
+  "Congo Jungle": {
+   "t": "Kongo Ormanı",
+   "src": "0.70"
+  },
+  "Inside Taj Mahal": {
+   "t": "Tac Mahal'in İçi",
+   "src": "0.70"
+  },
+  "Seoul Tavern Yard": {
+   "t": "Seul Meyhanesi Avlusu",
+   "src": "0.70"
+  },
+  "Shogun's Residence": {
+   "t": "Şogun Konağı",
+   "src": "0.70"
+  },
+  "Imperial Mausoleum Level 1": {
+   "t": "İmparatorluk Türbesi 1. Kat",
+   "src": "0.70"
+  },
+  "Imperial Mausoleum Level 2": {
+   "t": "İmparatorluk Türbesi 2. Kat",
+   "src": "0.70"
+  },
+  "Jejudo Village": {
+   "t": "Jeju Köyü",
+   "src": "0.70"
+  },
+  "Jejudo Suburb": {
+   "t": "Jeju Kırsalı",
+   "src": "0.70"
+  },
+  "Ulleung Village": {
+   "t": "Ulleung Köyü",
+   "src": "0.70"
+  },
+  "Ulleung Suburb": {
+   "t": "Ulleung Kırsalı",
+   "src": "0.70"
+  },
+  "Sardinia": {
+   "t": "Sardunya",
+   "src": "0.70"
+  },
+  "Thassos Island": {
+   "t": "Taşoz Adası",
+   "src": "0.70",
+   "note": "Turkish exonym"
+  },
+  "Madagascar": {
+   "t": "Madagaskar",
+   "src": "0.70"
+  },
+  "Madagascar Cave": {
+   "t": "Madagaskar Mağarası",
+   "src": "0.70"
+  },
+  "Corsica Bandit Camp": {
+   "t": "Korsika Haydut Kampı",
+   "src": "0.70"
+  },
+  "Crete Bandit Camp": {
+   "t": "Girit Haydut Kampı",
+   "src": "0.70"
+  },
+  "First Floor of Crete Maze": {
+   "t": "Girit Labirenti 1. Kat",
+   "src": "0.70"
+  },
+  "Second Floor of Crete Maze": {
+   "t": "Girit Labirenti 2. Kat",
+   "src": "0.70"
+  },
+  "Third Floor of Crete Maze": {
+   "t": "Girit Labirenti 3. Kat",
+   "src": "0.70"
+  },
+  "Cyprus Island": {
+   "t": "Kıbrıs Adası",
+   "src": "0.70"
+  },
+  "Lemnos Isle": {
+   "t": "Limni Adası",
+   "src": "0.70",
+   "note": "Turkish exonym"
+  },
+  "Sicily Island Inland": {
+   "t": "Sicilya İç Kesimleri",
+   "src": "0.70"
+  },
+  "Sicily Beach": {
+   "t": "Sicilya Sahili",
+   "src": "0.70"
+  },
+  "Sicily Caves": {
+   "t": "Sicilya Mağaraları",
+   "src": "0.70"
+  },
+  "Santa Maria Island": {
+   "t": "Santa Maria Adası",
+   "src": "0.70"
+  },
+  "Santa Maria Island Beach": {
+   "t": "Santa Maria Adası Sahili",
+   "src": "0.70"
+  },
+  "Taiwan Island": {
+   "t": "Tayvan Adası",
+   "src": "0.70"
+  },
+  "Hurricane Island Beach": {
+   "t": "Kasırga Adası Sahili",
+   "src": "0.70"
+  },
+  "Hurricane island lizard cave": {
+   "t": "Kasırga Adası Kertenkele Mağarası",
+   "src": "0.70"
+  },
+  "Cliff valley": {
+   "t": "Uçurum Vadisi",
+   "src": "0.70"
+  },
+  "Ancient grave": {
+   "t": "Kadim Mezar",
+   "src": "0.70"
+  },
+  "Giant Ship of Hurricane Island": {
+   "t": "Kasırga Adası'nın Dev Gemisi",
+   "src": "0.70"
+  },
+  "Secret Cave of Hurricane Island": {
+   "t": "Kasırga Adası'nın Gizli Mağarası",
+   "src": "0.70"
+  },
+  "Rain Forest Relic": {
+   "t": "Yağmur Ormanı Kalıntısı",
+   "src": "0.70"
+  },
+  "Deep Forest": {
+   "t": "Derin Orman",
+   "src": "0.70"
+  },
+  "Lost World": {
+   "t": "Kayıp Dünya",
+   "src": "0.70"
+  },
+  "Grave City": {
+   "t": "Mezarlar Şehri",
+   "src": "0.70"
+  },
+  "The Cave of Flames": {
+   "t": "Alevler Mağarası",
+   "src": "0.70"
+  },
+  "Sea Battle Arena": {
+   "t": "Deniz Savaşı Arenası",
+   "src": "0.70"
+  },
+  "Land Battle Arena": {
+   "t": "Kara Savaşı Arenası",
+   "src": "0.70"
+  },
+  "Seward": {
+   "t": "Seward",
+   "src": "0.70"
+  },
+  "Cruz": {
+   "t": "Cruz",
+   "src": "0.70"
+  },
+  "Salinas": {
+   "t": "Salinas",
+   "src": "0.70"
+  },
+  "Magellan Supply Station": {
+   "t": "Macellan İkmal İstasyonu",
+   "src": "0.70"
+  },
+  "San Francisco": {
+   "t": "San Francisco",
+   "src": "0.70"
+  },
+  "San Diego": {
+   "t": "San Diego",
+   "src": "0.70"
+  },
+  "Guild Manager": {
+   "t": "Lonca Yöneticisi",
+   "src": "0.70"
+  },
+  "Court Official": {
+   "t": "Saray Memuru",
+   "src": "new"
+  },
+  "Official": {
+   "t": "Memur",
+   "src": "0.70"
+  },
+  "Warehouse Keeper": {
+   "t": "Depocu",
+   "src": "new"
+  },
+  "Warehouse Manager": {
+   "t": "Depo Müdürü",
+   "src": "0.70"
+  },
+  "Weapon Merchant": {
+   "t": "Silah Tüccarı",
+   "src": "new"
+  },
+  "Weapon Store": {
+   "t": "Silahçı Dükkânı",
+   "src": "0.70"
+  },
+  "General Merchant": {
+   "t": "Genel Mal Tüccarı",
+   "src": "new"
+  },
+  "Items Store": {
+   "t": "Eşya Dükkânı",
+   "src": "0.70"
+  },
+  "Skill Tutor": {
+   "t": "Beceri Hocası",
+   "src": "0.70"
+  },
+  "Bank Clerk": {
+   "t": "Banka Memuru",
+   "src": "0.70"
+  },
+  "Trader": {
+   "t": "Tacir",
+   "src": "0.70",
+   "note": "distinct from Merchant (Tüccar)"
+  },
+  "Merchant Guild Envoy": {
+   "t": "Tüccarlar Loncası Elçisi",
+   "src": "new"
+  },
+  "Merchant Guild Master": {
+   "t": "Tüccarlar Loncası Başı",
+   "src": "0.70"
+  },
+  "Labour Alliance Envoy": {
+   "t": "Emekçiler İttifakı Elçisi",
+   "src": "new"
+  },
+  "Master of Alliance": {
+   "t": "İttifak Başı",
+   "src": "0.70"
+  },
+  "Priest": {
+   "t": "Rahip",
+   "src": "0.70"
+  },
+  "Dockmaster": {
+   "t": "Liman Reisi",
+   "src": "new"
+  },
+  "Docker": {
+   "t": "Hamal",
+   "src": "0.70"
+  },
+  "Shipyard Master": {
+   "t": "Tersane Ustası",
+   "src": "new"
+  },
+  "Shipyard Boss": {
+   "t": "Tersane Başı",
+   "src": "0.70"
+  },
+  "Ares Warrior Alliance Envoy": {
+   "t": "Ares Savaşçıları İttifakı Elçisi",
+   "src": "new"
+  },
+  "Ares Warrior Alliance Master": {
+   "t": "Ares Savaşçıları İttifakı Başı",
+   "src": "0.70"
+  },
+  "Adventurer Alliance Envoy": {
+   "t": "Maceracılar İttifakı Elçisi",
+   "src": "new"
+  },
+  "Adventurer Alliance Master": {
+   "t": "Maceracılar İttifakı Başı",
+   "src": "0.70"
+  },
+  "Missionary": {
+   "t": "Misyoner",
+   "src": "0.70"
+  },
+  "Blacksmith": {
+   "t": "Demirci",
+   "src": "0.70"
+  },
+  "Tailor": {
+   "t": "Terzi",
+   "src": "0.70"
+  },
+  "Alchemist": {
+   "t": "Simyacı",
+   "src": "0.70"
+  },
+  "Bank Clerk & Warehouseman": {
+   "t": "Banka ve Depo Memuru",
+   "src": "new"
+  },
+  "Black Market Merchant": {
+   "t": "Karaborsa Tüccarı",
+   "src": "new"
+  },
+  "Tavern Keeper": {
+   "t": "Meyhane Sahibi",
+   "src": "new"
+  },
+  "Explorer": {
+   "t": "Kâşif",
+   "src": "0.70"
+  },
+  "hurricane": {
+   "t": "Kasırga Adası",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Sailor": {
+   "t": "Gemici",
+   "src": "0.70"
+  },
+  "Grave Keeper": {
+   "t": "Mezar Bekçisi",
+   "src": "0.70"
+  },
+  "maya": {
+   "t": "Maya",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Villager": {
+   "t": "Köy Sakini",
+   "src": "new"
+  },
+  "Soldier": {
+   "t": "Asker",
+   "src": "new"
+  },
+  "Arena Manager": {
+   "t": "Arena Yöneticisi",
+   "src": "new"
+  },
+  "arena": {
+   "t": "Arena",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Colonial Minister": {
+   "t": "Koloni Nazırı",
+   "src": "0.70",
+   "note": "nazır = period word for minister"
+  },
+  "colony": {
+   "t": "Koloni",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Construction Minister": {
+   "t": "İmar Nazırı",
+   "src": "0.70"
+  },
+  "Profession Mentor": {
+   "t": "Zanaat Rehberi",
+   "src": "new"
+  },
+  "mentor": {
+   "t": "Rehber",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Pirate Leader": {
+   "t": "Korsan Reisi",
+   "src": "new"
+  },
+  "tortue": {
+   "t": "Tortue",
+   "src": "new",
+   "note": "NPC group tag; place name kept"
+  },
+  "event": {
+   "t": "Etkinlik",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Fishing Contest Judge": {
+   "t": "Balık Yarışması Hakemi",
+   "src": "new"
+  },
+  "Mid-Autumn Festival Envoy": {
+   "t": "Ay Bayramı Elçisi",
+   "src": "0.70",
+   "note": "Mid-Autumn = Ay Bayramı"
+  },
+  "Reward Clerk": {
+   "t": "Ödül Memuru",
+   "src": "new"
+  },
+  "task": {
+   "t": "Görev",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Contest Clerk": {
+   "t": "Yarışma Memuru",
+   "src": "new"
+  },
+  "Refiner": {
+   "t": "Arıtmacı",
+   "src": "new",
+   "note": "refines/purifies items"
+  },
+  "Merchant": {
+   "t": "Tüccar",
+   "src": "0.70"
+  },
+  "Mayor of Athens": {
+   "t": "Atina Şehremini",
+   "src": "new",
+   "note": "period title for mayor"
+  },
+  "Archon of Alexandria": {
+   "t": "İskenderiye Arkonu",
+   "src": "new"
+  },
+  "daily": {
+   "t": "Günlük",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Guide": {
+   "t": "Rehber",
+   "src": "new"
+  },
+  "Prisoner": {
+   "t": "Mahkûm",
+   "src": "0.70"
+  },
+  "maya-prisoner": {
+   "t": "Maya Mahkûmu",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Friendship Ambassador": {
+   "t": "Dostluk Elçisi",
+   "src": "new"
+  },
+  "quest": {
+   "t": "Görev",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Peasant": {
+   "t": "Köylü",
+   "src": "new"
+  },
+  "Shipbuilder": {
+   "t": "Gemi Yapımcısı",
+   "src": "0.70"
+  },
+  "Shipwright": {
+   "t": "Gemi Ustası",
+   "src": "new"
+  },
+  "Ship Armorer": {
+   "t": "Gemi Zırhçısı",
+   "src": "new"
+  },
+  "Mast Maker": {
+   "t": "Direkçi",
+   "src": "new"
+  },
+  "Jeweler": {
+   "t": "Kuyumcu",
+   "src": "0.70"
+  },
+  "South Pacific Merchant": {
+   "t": "Güney Denizleri Tüccarı",
+   "src": "0.70"
+  },
+  "Chinese Merchant": {
+   "t": "Çinli Tüccar",
+   "src": "0.70"
+  },
+  "Novice Trainer": {
+   "t": "Acemi Eğitmeni",
+   "src": "new"
+  },
+  "Spring Festival Ceremony Master": {
+   "t": "Bahar Bayramı Teşrifatçısı",
+   "src": "new"
+  },
+  "Diplomatic Official": {
+   "t": "Diplomasi Memuru",
+   "src": "new"
+  },
+  "Pirate": {
+   "t": "Korsan",
+   "src": "0.70"
+  },
+  "Leatherworker": {
+   "t": "Debbağ",
+   "src": "new",
+   "note": "period word for tanner"
+  },
+  "Culture Festival Envoy": {
+   "t": "Kültür Festivali Elçisi",
+   "src": "0.70"
+  },
+  "Storyteller": {
+   "t": "Meddah",
+   "src": "new",
+   "note": "Ottoman storyteller"
+  },
+  "Traveling Explorer": {
+   "t": "Gezgin Kâşif",
+   "src": "0.70"
+  },
+  "Combat Instructor": {
+   "t": "Dövüş Eğitmeni",
+   "src": "0.70"
+  },
+  "Trade Instructor": {
+   "t": "Ticaret Eğitmeni",
+   "src": "0.70"
+  },
+  "Logistics Instructor": {
+   "t": "İkmal Eğitmeni",
+   "src": "new"
+  },
+  "Production Instructor": {
+   "t": "Üretim Eğitmeni",
+   "src": "new"
+  },
+  "Love Envoy": {
+   "t": "Aşk Elçisi",
+   "src": "0.70"
+  },
+  "Diamond Seller": {
+   "t": "Elmas Satıcısı",
+   "src": "new"
+  },
+  "Benefactor": {
+   "t": "Hayırsever",
+   "src": "new"
+  },
+  "Taoist Fortune Teller": {
+   "t": "Taocu Falcı",
+   "src": "new"
+  },
+  "Redemption Clerk": {
+   "t": "Bozdurma Memuru",
+   "src": "new",
+   "note": "redeems vouchers/tokens"
+  },
+  "Dumpling King": {
+   "t": "Mantı Kralı",
+   "src": "0.70",
+   "note": "festival NPC; \"mantı\" for dumpling"
+  },
+  "Beggar Event Envoy": {
+   "t": "Dilenci Etkinliği Elçisi",
+   "src": "0.70"
+  },
+  "Malta Defense Envoy": {
+   "t": "Malta Savunması Elçisi",
+   "src": "new"
+  },
+  "Merchant Alliance Principal": {
+   "t": "Tüccarlar İttifakı Müdürü",
+   "src": "new"
+  },
+  "Seven Seas Fleet Captain": {
+   "t": "Yedi Denizler Filo Kaptanı",
+   "src": "new"
+  },
+  "Rescued Sailor": {
+   "t": "Kurtarılan Gemici",
+   "src": "new"
+  },
+  "Treasure Hunter": {
+   "t": "Hazine Avcısı",
+   "src": "new"
+  },
+  "treasure-hunter": {
+   "t": "Hazine Avcısı",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Treasure Map Appraiser": {
+   "t": "Hazine Haritası Eksperi",
+   "src": "new"
+  },
+  "treasure-map-authenticator": {
+   "t": "Hazine Haritası Doğrulayıcısı",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Butcher": {
+   "t": "Kasap",
+   "src": "0.70"
+  },
+  "Authenticator": {
+   "t": "Doğrulayıcı",
+   "src": "new"
+  },
+  "Identifier": {
+   "t": "Eksper",
+   "src": "new",
+   "note": "identifies items"
+  },
+  "Astronomer": {
+   "t": "Müneccim",
+   "src": "new",
+   "note": "period word"
+  },
+  "Navigator": {
+   "t": "Seyir Ustası",
+   "src": "0.70"
+  },
+  "Reward Hunter": {
+   "t": "Ödül Avcısı",
+   "src": "new"
+  },
+  "Practice Field Master": {
+   "t": "İdman Sahası Ustası",
+   "src": "new"
+  },
+  "practice": {
+   "t": "İdman",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "tavern-guest": {
+   "t": "Meyhane Müşterisi",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Drunkard": {
+   "t": "Ayyaş",
+   "src": "0.70"
+  },
+  "Scholar": {
+   "t": "Âlim",
+   "src": "0.70"
+  },
+  "Captain of the Mystic": {
+   "t": "Mystic Kaptanı",
+   "src": "new",
+   "note": "ship name kept"
+  },
+  "prologue": {
+   "t": "Giriş",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Surgeon": {
+   "t": "Cerrah",
+   "src": "new"
+  },
+  "story": {
+   "t": "Hikâye",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Leader of the Free Warriors": {
+   "t": "Hür Savaşçılar Önderi",
+   "src": "new"
+  },
+  "Merchant Alliance Master": {
+   "t": "Tüccarlar İttifakı Başı",
+   "src": "new"
+  },
+  "Governor General": {
+   "t": "Genel Vali",
+   "src": "new"
+  },
+  "Admiral": {
+   "t": "Amiral",
+   "src": "new"
+  },
+  "Archon of Beirut": {
+   "t": "Beyrut Arkonu",
+   "src": "new"
+  },
+  "King of Athens": {
+   "t": "Atina Kralı",
+   "src": "new"
+  },
+  "Head of the Legoff Family": {
+   "t": "Legoff Ailesi Reisi",
+   "src": "new"
+  },
+  "Village Head": {
+   "t": "Köy Muhtarı",
+   "src": "0.70"
+  },
+  "Judge": {
+   "t": "Yargıç",
+   "src": "new"
+  },
+  "Imam": {
+   "t": "İmam",
+   "src": "new"
+  },
+  "Playwright": {
+   "t": "Oyun Yazarı",
+   "src": "new"
+  },
+  "Chief of Guards": {
+   "t": "Muhafız Başı",
+   "src": "new"
+  },
+  "Company Representative": {
+   "t": "Kumpanya Temsilcisi",
+   "src": "new",
+   "note": "kumpanya = trading company (period)"
+  },
+  "Sea Magnate": {
+   "t": "Deniz Ağası",
+   "src": "new"
+  },
+  "Miner": {
+   "t": "Madenci",
+   "src": "0.70"
+  },
+  "Lumberjack": {
+   "t": "Oduncu",
+   "src": "new"
+  },
+  "Fisherman": {
+   "t": "Balıkçı",
+   "src": "0.70"
+  },
+  "Dressmaker": {
+   "t": "Kadın Terzisi",
+   "src": "new"
+  },
+  "Peddler": {
+   "t": "Çerçi",
+   "src": "new"
+  },
+  "Count": {
+   "t": "Kont",
+   "src": "new"
+  },
+  "Archon of Tripoli": {
+   "t": "Trablusgarp Arkonu",
+   "src": "new"
+  },
+  "Spice Merchant": {
+   "t": "Baharat Tüccarı",
+   "src": "new"
+  },
+  "Captain": {
+   "t": "Kaptan",
+   "src": "0.70"
+  },
+  "Cannon Maker": {
+   "t": "Top Dökümcüsü",
+   "src": "new"
+  },
+  "Queen's Maid": {
+   "t": "Kraliçenin Nedimesi",
+   "src": "new"
+  },
+  "Royal Purchasing Minister": {
+   "t": "Saray Tedarik Nazırı",
+   "src": "new"
+  },
+  "Prince": {
+   "t": "Prens",
+   "src": "new"
+  },
+  "Caretaker": {
+   "t": "Kâhya",
+   "src": "0.70"
+  },
+  "Head of the Knights of the Rose": {
+   "t": "Gül Şövalyeleri Başı",
+   "src": "new"
+  },
+  "Chieftain": {
+   "t": "Kabile Reisi",
+   "src": "new"
+  },
+  "Antique Dealer": {
+   "t": "Antikacı",
+   "src": "new"
+  },
+  "Prophet": {
+   "t": "Kâhin",
+   "src": "0.70"
+  },
+  "Tower Guard": {
+   "t": "Kule Muhafızı",
+   "src": "new"
+  },
+  "Hunter": {
+   "t": "Avcı",
+   "src": "new"
+  },
+  "Bullfighter": {
+   "t": "Matador",
+   "src": "new"
+  },
+  "Queen of England": {
+   "t": "İngiltere Kraliçesi",
+   "src": "new"
+  },
+  "Intelligence Officer": {
+   "t": "İstihbarat Subayı",
+   "src": "new"
+  },
+  "King of Sweden": {
+   "t": "İsveç Kralı",
+   "src": "new"
+  },
+  "Chancellor of Norway": {
+   "t": "Norveç Şansölyesi",
+   "src": "new"
+  },
+  "Ruler of Edo": {
+   "t": "Edo Hükümdarı",
+   "src": "new"
+  },
+  "Traveling Monk": {
+   "t": "Gezgin Keşiş",
+   "src": "new"
+  },
+  "Taoist": {
+   "t": "Taocu",
+   "src": "new"
+  },
+  "Quest": {
+   "t": "Görev",
+   "src": "new"
+  },
+  "captain": {
+   "t": "kaptan",
+   "src": "new",
+   "note": "address form \"Kaptan\" (capital) in speech"
+  },
+  "silver coins": {
+   "t": "gümüş sikke",
+   "src": "new",
+   "note": "\"{0} gümüş sikke\", no plural after numbers"
+  },
+  "silver": {
+   "t": "gümüş",
+   "src": "new"
+  },
+  "gold": {
+   "t": "altın",
+   "src": "new"
+  },
+  "notoriety": {
+   "t": "kötü şöhret",
+   "src": "new",
+   "note": "PK value"
+  },
+  "reputation": {
+   "t": "ün",
+   "src": "new"
+  },
+  "rank": {
+   "t": "rütbe",
+   "src": "new"
+  },
+  "nobility": {
+   "t": "asalet",
+   "src": "new"
+  },
+  "guild": {
+   "t": "lonca",
+   "src": "new"
+  },
+  "guild manager": {
+   "t": "lonca yöneticisi",
+   "src": "new"
+  },
+  "fleet": {
+   "t": "filo",
+   "src": "new"
+  },
+  "team": {
+   "t": "takım",
+   "src": "new",
+   "note": "player party"
+  },
+  "alliance": {
+   "t": "ittifak",
+   "src": "new"
+  },
+  "siege": {
+   "t": "kuşatma",
+   "src": "new"
+  },
+  "arena cup": {
+   "t": "arena kupası",
+   "src": "new"
+  },
+  "Codex": {
+   "t": "Kodeks",
+   "src": "new"
+  },
+  "Captain's Handbook": {
+   "t": "Kaptanın El Kitabı",
+   "src": "new"
+  },
+  "Voyage Log": {
+   "t": "Yolculuk Günlüğü",
+   "src": "new",
+   "note": "not \"Seyir Defteri\" (= Logbook)"
+  },
+  "total skill level": {
+   "t": "toplam beceri seviyesi",
+   "src": "new"
+  },
+  "vocation": {
+   "t": "meslek",
+   "src": "new",
+   "note": "class path (warrior/merchant/adventurer)"
+  },
+  "promotion": {
+   "t": "terfi",
+   "src": "new"
+  },
+  "sailors": {
+   "t": "tayfa",
+   "src": "new",
+   "note": "ship's hands (count)"
+  },
+  "crew": {
+   "t": "mürettebat",
+   "src": "new"
+  },
+  "durability": {
+   "t": "dayanıklılık",
+   "src": "new"
+  },
+  "hull": {
+   "t": "gövde",
+   "src": "new"
+  },
+  "sail": {
+   "t": "yelken",
+   "src": "new"
+  },
+  "cannon": {
+   "t": "top",
+   "src": "new"
+  },
+  "cannonball": {
+   "t": "gülle",
+   "src": "new"
+  },
+  "larboard": {
+   "t": "iskele",
+   "src": "new",
+   "note": "port side"
+  },
+  "starboard": {
+   "t": "sancak",
+   "src": "new",
+   "note": "so Flag = bayrak"
+  },
+  "boarding": {
+   "t": "rampa",
+   "src": "new",
+   "note": "\"rampa etmek\" = to board"
+  },
+  "steering wheel": {
+   "t": "dümen",
+   "src": "new"
+  },
+  "hook": {
+   "t": "kanca",
+   "src": "new"
+  },
+  "figurehead": {
+   "t": "pruva figürü",
+   "src": "new"
+  },
+  "ram": {
+   "t": "mahmuz",
+   "src": "new"
+  },
+  "warehouse": {
+   "t": "depo",
+   "src": "new"
+  },
+  "shared storage": {
+   "t": "ortak depo",
+   "src": "new"
+  },
+  "bank": {
+   "t": "banka",
+   "src": "new"
+  },
+  "banker": {
+   "t": "bankacı",
+   "src": "new"
+  },
+  "tavern": {
+   "t": "meyhane",
+   "src": "new"
+  },
+  "bartender": {
+   "t": "meyhaneci",
+   "src": "new"
+  },
+  "docker": {
+   "t": "hamal",
+   "src": "new"
+  },
+  "dock": {
+   "t": "rıhtım",
+   "src": "new",
+   "note": "place names use \"Limanı\""
+  },
+  "set sail": {
+   "t": "yelken aç",
+   "src": "new"
+  },
+  "harbour": {
+   "t": "liman",
+   "src": "new"
+  },
+  "port": {
+   "t": "liman",
+   "src": "new"
+  },
+  "city": {
+   "t": "şehir",
+   "src": "new"
+  },
+  "suburb": {
+   "t": "kırsal",
+   "src": "new"
+  },
+  "journal": {
+   "t": "günlük",
+   "src": "new"
+  },
+  "quest guide": {
+   "t": "görev rehberi",
+   "src": "new"
+  },
+  "discovery": {
+   "t": "keşif",
+   "src": "new"
+  },
+  "findings authentication": {
+   "t": "keşif doğrulama",
+   "src": "new"
+  },
+  "authenticator": {
+   "t": "doğrulayıcı",
+   "src": "new"
+  },
+  "treasure map": {
+   "t": "hazine haritası",
+   "src": "new"
+  },
+  "harvest": {
+   "t": "hasat",
+   "src": "new"
+  },
+  "gathering": {
+   "t": "toplayıcılık",
+   "src": "new"
+  },
+  "crafting": {
+   "t": "üretim",
+   "src": "new"
+  },
+  "recipe": {
+   "t": "tarif",
+   "src": "new"
+  },
+  "mold": {
+   "t": "kalıp",
+   "src": "new"
+  },
+  "stall": {
+   "t": "tezgâh",
+   "src": "new"
+  },
+  "trade goods": {
+   "t": "ticari mallar",
+   "src": "new"
+  },
+  "trade route": {
+   "t": "ticaret yolu",
+   "src": "new"
+  },
+  "market price": {
+   "t": "piyasa fiyatı",
+   "src": "new"
+  },
+  "bale": {
+   "t": "balya",
+   "src": "new"
+  },
+  "provisions": {
+   "t": "erzak",
+   "src": "new"
+  },
+  "supplies": {
+   "t": "ikmal malzemesi",
+   "src": "new"
+  },
+  "repair": {
+   "t": "onar",
+   "src": "new",
+   "note": "verb/button; skill = Onarım"
+  },
+  "rebuild": {
+   "t": "yeniden inşa et",
+   "src": "new"
+  },
+  "shipyard": {
+   "t": "tersane",
+   "src": "new"
+  },
+  "shipyard boss": {
+   "t": "tersane başı",
+   "src": "new"
+  },
+  "shipwright": {
+   "t": "gemi ustası",
+   "src": "new"
+  },
+  "experience": {
+   "t": "deneyim",
+   "src": "new",
+   "note": "short: Den."
+  },
+  "level": {
+   "t": "seviye",
+   "src": "new",
+   "note": "short: Sv."
+  },
+  "skill point": {
+   "t": "beceri puanı",
+   "src": "new"
+  },
+  "HP": {
+   "t": "HP",
+   "src": "new",
+   "note": "keep abbreviation"
+  },
+  "SP": {
+   "t": "SP",
+   "src": "new",
+   "note": "keep abbreviation"
+  },
+  "attack": {
+   "t": "saldırı",
+   "src": "new"
+  },
+  "defence": {
+   "t": "savunma",
+   "src": "new"
+  },
+  "dodge": {
+   "t": "kaçınma",
+   "src": "new"
+  },
+  "parry": {
+   "t": "savuşturma",
+   "src": "new"
+  },
+  "critical hit": {
+   "t": "kritik vuruş",
+   "src": "new"
+  },
+  "buff": {
+   "t": "güçlendirme",
+   "src": "new"
+  },
+  "potion": {
+   "t": "iksir",
+   "src": "new"
+  },
+  "pet": {
+   "t": "evcil hayvan",
+   "src": "new"
+  },
+  "mount": {
+   "t": "binek",
+   "src": "new"
+  },
+  "equipment": {
+   "t": "teçhizat",
+   "src": "new"
+  },
+  "weapon": {
+   "t": "silah",
+   "src": "new"
+  },
+  "armour": {
+   "t": "zırh",
+   "src": "new"
+  },
+  "inventory": {
+   "t": "envanter",
+   "src": "new"
+  },
+  "bag": {
+   "t": "çanta",
+   "src": "new"
+  },
+  "article": {
+   "t": "eşya",
+   "src": "new"
+  },
+  "item": {
+   "t": "eşya",
+   "src": "new"
+  },
+  "quantity": {
+   "t": "miktar",
+   "src": "new"
+  },
+  "price": {
+   "t": "fiyat",
+   "src": "new"
+  },
+  "buy": {
+   "t": "satın al",
+   "src": "new"
+  },
+  "sell": {
+   "t": "sat",
+   "src": "new"
+  },
+  "trade": {
+   "t": "takas",
+   "src": "new",
+   "note": "player-to-player; commerce = ticaret"
+  },
+  "mail": {
+   "t": "posta",
+   "src": "new"
+  },
+  "whisper": {
+   "t": "fısılda",
+   "src": "new"
+  },
+  "world chat": {
+   "t": "dünya sohbeti",
+   "src": "new"
+  },
+  "team chat": {
+   "t": "takım sohbeti",
+   "src": "new"
+  },
+  "guild chat": {
+   "t": "lonca sohbeti",
+   "src": "new"
+  },
+  "private chat": {
+   "t": "özel sohbet",
+   "src": "new"
+  },
+  "system message": {
+   "t": "sistem mesajı",
+   "src": "new"
+  },
+  "announcement": {
+   "t": "duyuru",
+   "src": "new"
+  },
+  "pirate": {
+   "t": "korsan",
+   "src": "new"
+  },
+  "corsair": {
+   "t": "levent",
+   "src": "new",
+   "note": "period word, distinct from korsan"
+  },
+  "navy": {
+   "t": "donanma",
+   "src": "new"
+  },
+  "merchant": {
+   "t": "tüccar",
+   "src": "new"
+  },
+  "adventurer": {
+   "t": "maceracı",
+   "src": "new"
+  },
+  "explorer": {
+   "t": "kâşif",
+   "src": "new"
+  },
+  "privateer": {
+   "t": "kaper",
+   "src": "new"
+  },
+  "prison": {
+   "t": "hapishane",
+   "src": "new"
+  },
+  "PK": {
+   "t": "PK",
+   "src": "new"
+  },
+  "duel": {
+   "t": "düello",
+   "src": "new"
+  },
+  "autopilot": {
+   "t": "otomatik seyir",
+   "src": "new"
+  },
+  "Options": {
+   "t": "Seçenekler",
+   "src": "new"
+  },
+  "Settings": {
+   "t": "Ayarlar",
+   "src": "new"
+  },
+  "Control Panel": {
+   "t": "Kontrol Paneli",
+   "src": "new"
+  },
+  "language": {
+   "t": "dil",
+   "src": "new"
+  },
+  "login": {
+   "t": "giriş",
+   "src": "new"
+  },
+  "character": {
+   "t": "karakter",
+   "src": "new"
+  },
+  "create character": {
+   "t": "karakter oluştur",
+   "src": "new"
+  },
+  "server": {
+   "t": "sunucu",
+   "src": "new"
+  },
+  "account": {
+   "t": "hesap",
+   "src": "new"
+  },
+  "password": {
+   "t": "şifre",
+   "src": "new"
+  },
+  "Return to game": {
+   "t": "Oyuna dön",
+   "src": "new"
+  },
+  "Exit game": {
+   "t": "Oyundan çık",
+   "src": "new"
+  },
+  "Goodbye": {
+   "t": "Hoşça kalın",
+   "src": "new"
+  },
+  "Do you have work for me?": {
+   "t": "Bana verecek bir işiniz var mı?",
+   "src": "new"
+  },
+  "Commoner": {
+   "t": "Halk",
+   "src": "new"
+  },
+  "Baronet": {
+   "t": "Baronet",
+   "src": "new"
+  },
+  "Baron": {
+   "t": "Baron",
+   "src": "new"
+  },
+  "Viscount": {
+   "t": "Vikont",
+   "src": "new"
+  },
+  "Marquis": {
+   "t": "Marki",
+   "src": "new"
+  },
+  "Duke": {
+   "t": "Dük",
+   "src": "new"
+  },
+  "Knight": {
+   "t": "Şövalye",
+   "src": "new"
+  },
+  "Chevalier": {
+   "t": "Chevalier",
+   "src": "new",
+   "note": "French rank kept, distinct from Knight"
+  },
+  "Title": {
+   "t": "Unvan",
+   "src": "new"
+  },
+  "Specialist": {
+   "t": "Uzman",
+   "src": "new",
+   "note": "skill tier 1: \"Madencilik Uzmanı\""
+  },
+  "Master": {
+   "t": "Usta",
+   "src": "new",
+   "note": "skill tier 2: \"Madencilik Ustası\""
+  },
+  "Great Master": {
+   "t": "Büyük Usta",
+   "src": "new",
+   "note": "skill tier 3: \"Büyük Madencilik Ustası\""
+  },
+  "Professional Blacksmith": {
+   "t": "Profesyonel Demirci",
+   "src": "new",
+   "note": "pattern for all \"Professional X\""
+  },
+  "Prentice": {
+   "t": "Çırak",
+   "src": "new"
+  },
+  "profession": {
+   "t": "zanaat",
+   "src": "new",
+   "note": "production trade (miner, tailor...)"
+  },
+  "Mediterranean": {
+   "t": "Akdeniz",
+   "src": "new"
+  },
+  "Northern Europe": {
+   "t": "Kuzey Avrupa",
+   "src": "new"
+  },
+  "Europe": {
+   "t": "Avrupa",
+   "src": "new"
+  },
+  "Africa": {
+   "t": "Afrika",
+   "src": "new"
+  },
+  "Indian Ocean": {
+   "t": "Hint Okyanusu",
+   "src": "new"
+  },
+  "Far East": {
+   "t": "Uzak Doğu",
+   "src": "new"
+  },
+  "Orient": {
+   "t": "Şark",
+   "src": "new"
+  },
+  "New World": {
+   "t": "Yeni Dünya",
+   "src": "new"
+  },
+  "Caribbean": {
+   "t": "Karayipler",
+   "src": "new"
+  },
+  "Atlantic Coast": {
+   "t": "Atlantik Kıyısı",
+   "src": "new"
+  },
+  "High Seas": {
+   "t": "Açık Deniz",
+   "src": "new"
+  },
+  "World Ocean": {
+   "t": "Dünya Okyanusu",
+   "src": "new"
+  },
+  "Cape of Good Hope": {
+   "t": "Ümit Burnu",
+   "src": "new"
+  },
+  "Gibraltar": {
+   "t": "Cebelitarık",
+   "src": "new"
+  },
+  "Malta": {
+   "t": "Malta",
+   "src": "new"
+  },
+  "Tortue City": {
+   "t": "Tortue Şehri",
+   "src": "new"
+  },
+  "Britain": {
+   "t": "Britanya",
+   "src": "new"
+  },
+  "England": {
+   "t": "İngiltere",
+   "src": "new"
+  },
+  "Spain": {
+   "t": "İspanya",
+   "src": "new"
+  },
+  "Portugal": {
+   "t": "Portekiz",
+   "src": "new"
+  },
+  "France": {
+   "t": "Fransa",
+   "src": "new"
+  },
+  "Ottoman Empire": {
+   "t": "Osmanlı İmparatorluğu",
+   "src": "new"
+  },
+  "Sweden": {
+   "t": "İsveç",
+   "src": "new"
+  },
+  "Norway": {
+   "t": "Norveç",
+   "src": "new"
+  },
+  "Egypt": {
+   "t": "Mısır",
+   "src": "new"
+  },
+  "China": {
+   "t": "Çin",
+   "src": "new"
+  },
+  "Japan": {
+   "t": "Japonya",
+   "src": "new"
+  },
+  "Korea": {
+   "t": "Kore",
+   "src": "new"
+  },
+  "Greece": {
+   "t": "Yunanistan",
+   "src": "new"
+  },
+  "Vatican": {
+   "t": "Vatikan",
+   "src": "new"
+  },
+  "Dutch East India Company": {
+   "t": "Hollanda Doğu Hindistan Kumpanyası",
+   "src": "new"
+  },
+  "Free Merchant Alliance": {
+   "t": "Hür Tüccarlar İttifakı",
+   "src": "new"
+  },
+  "Ares Warrior Alliance": {
+   "t": "Ares Savaşçıları İttifakı",
+   "src": "new"
+  },
+  "Adventurer Alliance": {
+   "t": "Maceracılar İttifakı",
+   "src": "new"
+  },
+  "Labour Alliance": {
+   "t": "Emekçiler İttifakı",
+   "src": "new"
+  },
+  "Merchant Guild": {
+   "t": "Tüccarlar Loncası",
+   "src": "new"
+  },
+  "Knights of the Rose": {
+   "t": "Gül Şövalyeleri",
+   "src": "new"
+  },
+  "Trade Vouchers": {
+   "t": "Ticaret Senedi",
+   "src": "new",
+   "note": "\"{0} Ticaret Senedi\""
+  },
+  "Evidence of Hunt": {
+   "t": "Av Kanıtı",
+   "src": "new",
+   "note": "\"{0} Av Kanıtı\""
+  },
+  "Task Card": {
+   "t": "Görev Kartı",
+   "src": "new"
+  },
+  "Rewards Exchanger": {
+   "t": "Ödül Takasçısı",
+   "src": "new"
+  },
+  "Treasure Chest": {
+   "t": "Hazine Sandığı",
+   "src": "new"
+  },
+  "Healing Potion": {
+   "t": "Şifa İksiri",
+   "src": "new"
+  },
+  "Contraband": {
+   "t": "Kaçak Mal",
+   "src": "new"
+  },
+  "Smuggling": {
+   "t": "Kaçakçılık",
+   "src": "new"
+  },
+  "Smuggler": {
+   "t": "Kaçakçı",
+   "src": "new"
+  },
+  "Convoy": {
+   "t": "Konvoy",
+   "src": "new"
+  },
+  "Escort": {
+   "t": "Refakat",
+   "src": "new"
+  },
+  "Patrol": {
+   "t": "Devriye",
+   "src": "new"
+  },
+  "Raiding": {
+   "t": "Yağma",
+   "src": "new"
+  },
+  "regatta": {
+   "t": "yelken yarışı",
+   "src": "new"
+  },
+  "sea-route": {
+   "t": "deniz yolu",
+   "src": "new"
+  },
+  "World Expedition": {
+   "t": "Dünya Seferi",
+   "src": "new"
+  },
+  "Expedition": {
+   "t": "Sefer",
+   "src": "new"
+  },
+  "Fleet Contention": {
+   "t": "Filo Çekişmesi",
+   "src": "new"
+  },
+  "Roman Arena": {
+   "t": "Roma Arenası",
+   "src": "new"
+  },
+  "Colony": {
+   "t": "Koloni",
+   "src": "new"
+  },
+  "Governor": {
+   "t": "Vali",
+   "src": "new"
+  },
+  "taxes": {
+   "t": "vergi",
+   "src": "new"
+  },
+  "Contribution": {
+   "t": "Katkı",
+   "src": "new"
+  },
+  "War": {
+   "t": "Savaş",
+   "src": "new"
+  },
+  "Ally": {
+   "t": "Müttefik",
+   "src": "new"
+  },
+  "Enemy": {
+   "t": "Düşman",
+   "src": "new"
+  },
+  "Vice captain": {
+   "t": "Kaptan Yardımcısı",
+   "src": "new"
+  },
+  "Logbook": {
+   "t": "Seyir Defteri",
+   "src": "new"
+  },
+  "Auction House": {
+   "t": "Mezat Evi",
+   "src": "new"
+  },
+  "Auction": {
+   "t": "Mezat",
+   "src": "new"
+  },
+  "Account storage": {
+   "t": "Hesap Deposu",
+   "src": "new"
+  },
+  "Instance": {
+   "t": "Zindan",
+   "src": "new",
+   "note": "instanced dungeon"
+  },
+  "Battlefield": {
+   "t": "Savaş Alanı",
+   "src": "new"
+  },
+  "Channel": {
+   "t": "Kanal",
+   "src": "new"
+  },
+  "Public Chat": {
+   "t": "Genel Sohbet",
+   "src": "new"
+  },
+  "Guild Bulletin": {
+   "t": "Lonca Panosu",
+   "src": "new"
+  },
+  "Friend": {
+   "t": "Arkadaş",
+   "src": "new"
+  },
+  "Blacklist": {
+   "t": "Kara Liste",
+   "src": "new"
+  },
+  "Wreck": {
+   "t": "Batık",
+   "src": "new"
+  },
+  "Goods in Wreck": {
+   "t": "Batıktaki Mallar",
+   "src": "new"
+  },
+  "Respawn": {
+   "t": "Yeniden Doğ",
+   "src": "new"
+  },
+  "Pirate King": {
+   "t": "Korsan Kralı",
+   "src": "new"
+  },
+  "Old Salt": {
+   "t": "Deniz Kurdu",
+   "src": "new"
+  },
+  "Ship": {
+   "t": "Gemi",
+   "src": "new"
+  },
+  "Armed Ship": {
+   "t": "Silahlı Gemi",
+   "src": "new",
+   "note": "NPC ship class"
+  },
+  "Raiding Ship": {
+   "t": "Akıncı Gemisi",
+   "src": "new",
+   "note": "NPC ship class"
+  },
+  "Smuggling Ship": {
+   "t": "Kaçakçı Gemisi",
+   "src": "new",
+   "note": "NPC ship class"
+  },
+  "Carrack": {
+   "t": "Karaka",
+   "src": "new"
+  },
+  "Ship Part": {
+   "t": "Gemi Parçası",
+   "src": "new"
+  },
+  "Ship Armour": {
+   "t": "Gemi Zırhı",
+   "src": "new"
+  },
+  "Mast": {
+   "t": "Direk",
+   "src": "new"
+  },
+  "Helm": {
+   "t": "Dümen",
+   "src": "new"
+  },
+  "Telescope": {
+   "t": "Dürbün",
+   "src": "new"
+  },
+  "Flag": {
+   "t": "Bayrak",
+   "src": "new"
+  },
+  "Maneuverability": {
+   "t": "Manevra",
+   "src": "new"
+  },
+  "Structure": {
+   "t": "Yapı",
+   "src": "new"
+  },
+  "Weight": {
+   "t": "Ağırlık",
+   "src": "new"
+  },
+  "Speed": {
+   "t": "Hız",
+   "src": "new"
+  },
+  "Wind": {
+   "t": "Rüzgâr",
+   "src": "new"
+  },
+  "Storm": {
+   "t": "Fırtına",
+   "src": "new"
+  },
+  "Grapple": {
+   "t": "Kancala",
+   "src": "new"
+  },
+  "Timber": {
+   "t": "Kereste",
+   "src": "new"
+  },
+  "Cloth": {
+   "t": "Kumaş",
+   "src": "new"
+  },
+  "Ore": {
+   "t": "Cevher",
+   "src": "new"
+  },
+  "Pig Iron": {
+   "t": "Pik Demir",
+   "src": "new"
+  },
+  "Bronze": {
+   "t": "Tunç",
+   "src": "new"
+  },
+  "Leather": {
+   "t": "Deri",
+   "src": "new"
+  },
+  "Wool": {
+   "t": "Yün",
+   "src": "new"
+  },
+  "Silk": {
+   "t": "İpek",
+   "src": "new"
+  },
+  "Canvas": {
+   "t": "Yelken Bezi",
+   "src": "new"
+  },
+  "Wine": {
+   "t": "Şarap",
+   "src": "new"
+  },
+  "Beer": {
+   "t": "Bira",
+   "src": "new"
+  },
+  "Vodka": {
+   "t": "Votka",
+   "src": "new"
+  },
+  "Rum": {
+   "t": "Rom",
+   "src": "new"
+  },
+  "Tea": {
+   "t": "Çay",
+   "src": "new"
+  },
+  "Coffee": {
+   "t": "Kahve",
+   "src": "new"
+  },
+  "Tobacco": {
+   "t": "Tütün",
+   "src": "new"
+  },
+  "Sugar": {
+   "t": "Şeker",
+   "src": "new"
+  },
+  "Salt": {
+   "t": "Tuz",
+   "src": "new"
+  },
+  "Spices": {
+   "t": "Baharat",
+   "src": "new"
+  },
+  "Olive Oil": {
+   "t": "Zeytinyağı",
+   "src": "new"
+  },
+  "Wheat": {
+   "t": "Buğday",
+   "src": "new"
+  },
+  "Fish": {
+   "t": "Balık",
+   "src": "new"
+  },
+  "Porcelain": {
+   "t": "Porselen",
+   "src": "new"
+  },
+  "Ivory": {
+   "t": "Fildişi",
+   "src": "new"
+  },
+  "Gem": {
+   "t": "Değerli Taş",
+   "src": "new"
+  },
+  "Jewelry": {
+   "t": "Mücevher",
+   "src": "new"
+  },
+  "Material": {
+   "t": "Malzeme",
+   "src": "new"
+  },
+  "Helmet": {
+   "t": "Miğfer",
+   "src": "new"
+  },
+  "Armor": {
+   "t": "Zırh",
+   "src": "new"
+  },
+  "Suit": {
+   "t": "Takım Elbise",
+   "src": "new"
+  },
+  "Necklace": {
+   "t": "Kolye",
+   "src": "new"
+  },
+  "Ring": {
+   "t": "Yüzük",
+   "src": "new"
+  },
+  "Amulet": {
+   "t": "Muska",
+   "src": "new"
+  },
+  "Shield": {
+   "t": "Kalkan",
+   "src": "new"
+  },
+  "Sword": {
+   "t": "Kılıç",
+   "src": "new"
+  },
+  "Axe": {
+   "t": "Balta",
+   "src": "new"
+  },
+  "Falchion": {
+   "t": "Pala",
+   "src": "new"
+  },
+  "Gun": {
+   "t": "Tüfek",
+   "src": "new"
+  },
+  "Pistol": {
+   "t": "Tabanca",
+   "src": "new"
+  },
+  "Pet Equipment": {
+   "t": "Evcil Hayvan Teçhizatı",
+   "src": "new"
+  },
+  "Military Equipment": {
+   "t": "Askerî Teçhizat",
+   "src": "new"
+  },
+  "Quality": {
+   "t": "Kalite",
+   "src": "new"
+  },
+  "Stun": {
+   "t": "Sersemletme",
+   "src": "new"
+  },
+  "Stunned": {
+   "t": "Sersemlemiş",
+   "src": "new"
+  },
+  "Poison": {
+   "t": "Zehir",
+   "src": "new"
+  },
+  "Bleed": {
+   "t": "Kanama",
+   "src": "new"
+  },
+  "Weaken": {
+   "t": "Zayıflatma",
+   "src": "new"
+  },
+  "Slow": {
+   "t": "Yavaşlatma",
+   "src": "new"
+  },
+  "Accept": {
+   "t": "Kabul Et",
+   "src": "new"
+  },
+  "Decline": {
+   "t": "Reddet",
+   "src": "new"
+  },
+  "Cancel": {
+   "t": "İptal",
+   "src": "new"
+  },
+  "Confirm": {
+   "t": "Onayla",
+   "src": "new"
+  },
+  "OK": {
+   "t": "Tamam",
+   "src": "new"
+  },
+  "Close": {
+   "t": "Kapat",
+   "src": "new"
+  },
+  "Back": {
+   "t": "Geri",
+   "src": "new"
+  },
+  "Select": {
+   "t": "Seç",
+   "src": "new"
+  },
+  "Equip": {
+   "t": "Kuşan",
+   "src": "new"
+  },
+  "Unequip": {
+   "t": "Çıkar",
+   "src": "new"
+  },
+  "Deposit": {
+   "t": "Yatır",
+   "src": "new"
+  },
+  "Withdraw": {
+   "t": "Çek",
+   "src": "new"
+  },
+  "Load": {
+   "t": "Yükle",
+   "src": "new"
+  },
+  "Unload": {
+   "t": "Boşalt",
+   "src": "new"
+  },
+  "Appraise": {
+   "t": "Ekspertiz",
+   "src": "new"
+  },
+  "Authenticate": {
+   "t": "Doğrula",
+   "src": "new"
+  },
+  "Salvage": {
+   "t": "Kurtar",
+   "src": "new"
+  },
+  "Gather": {
+   "t": "Topla",
+   "src": "new"
+  },
+  "Dig": {
+   "t": "Kaz",
+   "src": "new"
+  },
+  "Explore": {
+   "t": "Keşfet",
+   "src": "new"
+  },
+  "Search": {
+   "t": "Ara",
+   "src": "new"
+  },
+  "Craft": {
+   "t": "Üret",
+   "src": "new"
+  },
+  "Exchange": {
+   "t": "Takas Et",
+   "src": "new"
+  },
+  "Rest": {
+   "t": "Dinlen",
+   "src": "new"
+  },
+  "Sit": {
+   "t": "Otur",
+   "src": "new"
+  },
+  "Invite": {
+   "t": "Davet Et",
+   "src": "new"
+  },
+  "Join": {
+   "t": "Katıl",
+   "src": "new"
+  },
+  "Leave": {
+   "t": "Ayrıl",
+   "src": "new"
+  },
+  "Sail": {
+   "t": "Yelken Aç",
+   "src": "new",
+   "note": "button/verb; noun sail = yelken"
+  },
+  "Sail off": {
+   "t": "Demir Al",
+   "src": "new"
+  },
+  "Come ashore first.": {
+   "t": "Önce karaya çıkın.",
+   "src": "new"
+  },
+  "Monday": {
+   "t": "Pazartesi",
+   "src": "new"
+  },
+  "Tuesday": {
+   "t": "Salı",
+   "src": "new"
+  },
+  "Wednesday": {
+   "t": "Çarşamba",
+   "src": "new"
+  },
+  "Thursday": {
+   "t": "Perşembe",
+   "src": "new"
+  },
+  "Friday": {
+   "t": "Cuma",
+   "src": "new"
+  },
+  "Saturday": {
+   "t": "Cumartesi",
+   "src": "new"
+  },
+  "Sunday": {
+   "t": "Pazar",
+   "src": "new"
+  },
+  "Sea Serpent": {
+   "t": "Deniz Yılanı",
+   "src": "new"
+  },
+  "Good day, captain.": {
+   "t": "İyi günler, Kaptan.",
+   "src": "new"
+  },
+  "Not enough money.": {
+   "t": "Yeterli paranız yok.",
+   "src": "new"
+  },
+  "Your bag is full.": {
+   "t": "Çantanız dolu.",
+   "src": "new"
+  }
+ }
+}

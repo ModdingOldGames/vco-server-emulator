@@ -61,9 +61,7 @@ public sealed partial class World
             byte[] move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, x, z, speed, ProtocolConstants.WalkAction, heading);
             foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(move, "(monster wanders)");
             state.Heading = heading;
-            state.X = x;
-            state.Z = z;
-            state.WalkingUntil = now + (long)Math.Ceiling(1000 * distance / speed);
+            state.StartLeg(x, z, now, now + (long)Math.Ceiling(1000 * distance / speed));
             state.NextWanderAt = Math.Max(state.NextWanderAt, state.WalkingUntil + 1000);
             return;
         }

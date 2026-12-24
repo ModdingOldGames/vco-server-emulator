@@ -13,15 +13,18 @@ namespace OpenVCO.Bots.Behaviours
     /// <summary>
     /// How many bots may sit in one tavern at once (OpenVCO addition, docs/city-life.md "Bots in taverns"): process-wide, like
     /// <see cref="SocialBoard"/>. A tavern is a tavern interior scene, or (European ports, whose tavern is part of the city
-    /// scene) the city scene around its Tavern Keeper; the cap is <see cref="Cap"/> (1-4: 2 by day, 3 in the evening, plus
-    /// one in a busy port, where 8 or more players and bots are about).
+    /// scene) the city scene around its Tavern Keeper; the cap is <see cref="Cap"/> (2 by day, 4 in the
+    /// evening by the town's own clock, plus one in a busy port, where 8 or more players and bots are about).
     /// </summary>
     public static class TavernBoard
     {
         private static readonly object Sync = new object();
         private static readonly Dictionary<int, HashSet<string>> Visitors = new Dictionary<int, HashSet<string>>();
 
-        public static int Cap(int hour, int peopleAround) => Math.Min(4, (hour >= 18 || hour < 2 ? 3 : 2) + (peopleAround >= 8 ? 1 : 0));
+        public static int Cap(int hour, int peopleAround) => Math.Min(5, (Evening(hour) ? 4 : 2) + (peopleAround >= 8 ? 1 : 0));
+
+        /// <summary>From six in the evening until two at night, when the townsfolk fill the taverns as well.</summary>
+        public static bool Evening(int hour) => hour >= 18 || hour < 2;
 
         public static bool TryEnter(int tavern, string bot, int cap)
         {
@@ -60,8 +63,16 @@ namespace OpenVCO.Bots.Behaviours
         public static bool Allowed { get; set; } = true;
         /// <summary>This brain's switch; off by default where idle spells are off (IdleBudget.Enabled, test assemblies).</summary>
         public bool Enabled { get; set; } = IdleBudget.Enabled;
-        /// <summary>Local clock for the hour of the day (tests replace it).</summary>
-        public static Func<DateTime> Clock { get; set; } = () => OpenVCO.Protocol.GameClock.Now;
+        /// <summary>A clock of its own for the hour of the day (tests); null: the hour of the town.</summary>
+        public static Func<DateTime>? Clock { get; set; }
+
+        /// <summary>The town's hour (scene property "Hour"; one game hour is a real minute), the server's real one while none has come.</summary>
+        public static int HourOf(GameClient client)
+        {
+            if (Clock != null) return Clock().Hour;
+            return client.World.SceneProperties.TryGetValue("Hour", out object? h) && h != null && int.TryParse(Convert.ToString(h, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out int hour)
+                ? hour : OpenVCO.Protocol.GameClock.Now.Hour;
+        }
         /// <summary>Earliest gap (s) between two visits of one bot.</summary>
         public double Interval { get; set; } = 1500;
         /// <summary>How long a visit lasts (s), drawn between these.</summary>
@@ -87,8 +98,8 @@ namespace OpenVCO.Bots.Behaviours
             if (_tavern != 0) return 0.7;
             if (!c.See.OnLand || c.Time - _lastVisit < Interval) return 0;
             if (Find(c) == null) return 0;
-            int hour = Clock().Hour;
-            double evening = hour >= 18 || hour < 2 ? 1.0 : hour >= 12 ? 0.35 : 0.15;
+            int hour = HourOf(c.Client);
+            double evening = TavernBoard.Evening(hour) ? 1.0 : hour >= 12 ? 0.35 : 0.15;
             return 0.25 * evening * (0.5 + (c.Persona?.Idleness ?? 0.3));
         }
 
@@ -111,7 +122,7 @@ namespace OpenVCO.Bots.Behaviours
             if (_tavern != 0) return;
             var found = Find(c);
             if (found == null) return;
-            int hour = Clock().Hour;
+            int hour = HourOf(c.Client);
             int around = c.See.Players.Count(p => !p.Name.Equals(c.See.Name, StringComparison.OrdinalIgnoreCase));
             if (!TavernBoard.TryEnter(found.Value.Key, c.See.Name, TavernBoard.Cap(hour, around))) return;
             (_tavern, _tavernScene, _tavernX, _tavernZ) = found.Value;
@@ -142,7 +153,8 @@ namespace OpenVCO.Bots.Behaviours
             if (w.Length < 3) return list;
             float F(string s) => float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
             for (int i = 3, n = 0; i + 7 < w.Length; i += 8, n++)
-                list.Add((n, F(w[i]), F(w[i + 1]), F(w[i + 2]), int.Parse(w[i + 3], CultureInfo.InvariantCulture), F(w[i + 5]), F(w[i + 6]), w[i + 7] == "1"));
+                if (!w[i + 4].StartsWith("ledge", StringComparison.Ordinal)) // no quay edges for a tavern guest
+                    list.Add((n, F(w[i]), F(w[i + 1]), F(w[i + 2]), int.Parse(w[i + 3], CultureInfo.InvariantCulture), F(w[i + 5]), F(w[i + 6]), w[i + 7] == "1"));
             return list;
         }
 

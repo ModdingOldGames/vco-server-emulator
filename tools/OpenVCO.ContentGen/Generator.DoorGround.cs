@@ -43,22 +43,7 @@ public sealed partial class Generator
                 door.Evidence += $"; moved from {was} inside the building to the open ground in front of it [our addition]";
                 moved++;
                 // the room's way back must not set the player down inside the door circle
-                foreach (LinkOut back in _links.Where(l => l.Scene == door.TargetScene && l.TargetScene == door.Scene && !l.Sail))
-                {
-                    Vector2 arrival = new(back.TargetX, back.TargetZ), centre = new(door.X, door.Z);
-                    float distance = Vector2.Distance(arrival, centre);
-                    if (distance > door.Radius + 0.5f) continue;
-                    Vector2 away = distance < 0.1f ? Vector2.UnitX : Vector2.Normalize(arrival - centre);
-                    for (float step = door.Radius + 1.5f; step <= door.Radius + 6f; step += 0.5f)
-                    {
-                        Vector2 p = centre + away * step;
-                        if (!grid.IsWalkable(p.X, p.Y)) continue;
-                        Vector3 ground = scene.Ground(p.X, p.Y, back.TargetY);
-                        (back.TargetX, back.TargetY, back.TargetZ) = (R2(ground.X), R2(ground.Y), R2(ground.Z));
-                        back.Evidence += "; arrival outside the moved door circle [our addition]";
-                        break;
-                    }
-                }
+                StepOutOf(door, grid, scene);
             }
         }
         _notes.Add($"interior doors: {moved} moved from inside their building onto the open ground in front of it");

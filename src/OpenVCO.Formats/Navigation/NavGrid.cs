@@ -63,6 +63,20 @@ namespace OpenVCO.Formats.Navigation
             OpenCells = count;
         }
 
+        /// <summary>A copy of the grid with the cells closed whose middle the test names (furniture put down in a town).</summary>
+        public NavGrid Without(Func<float, float, bool> closed)
+        {
+            var open = (bool[])_open.Clone();
+            for (int cz = 0; cz < Height; cz++)
+                for (int cx = 0; cx < Width; cx++)
+                {
+                    if (!open[cz * Width + cx]) continue;
+                    (float x, float z) = Center(cx, cz);
+                    if (closed(x, z)) open[cz * Width + cx] = false;
+                }
+            return new NavGrid(SceneId, MinX, MinZ, CellSize, Width, Height, open, Source, MinHeight, MaxHeight) { _nearLand = _nearLand };
+        }
+
         public int SceneId { get; }
         public float MinX { get; }
         public float MinZ { get; }

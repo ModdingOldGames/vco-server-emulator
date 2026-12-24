@@ -70,7 +70,7 @@ public sealed class InteractHandler : IMessageHandler
 
         if (session.OnGatherSpotClicked(target)) return;
 
-        if (data.Monsters.TryGetValue(target, out MonsterDefinition? monster) && monster.Scene == session.Scene)
+        if (data.Monsters.TryGetValue(target, out MonsterDefinition? monster) && monster.Scene == session.Scene && session.MaySee(monster))
         {
             // the own deck sailors are allies: a click selects them for a heal or buff, it never attacks
             if (BoardingDirectory.Of(session.Context).AllySailor(session, monster.Id) != null) session.SelectSailor(monster);
@@ -89,6 +89,11 @@ public sealed class InteractHandler : IMessageHandler
             session.StopAutoAttack();
             // an NPC has no Command window functions: the selection event clears what the last selection enabled
             session.SendPlainSelection(npc.Id, $"(select {npc.Name})");
+            if (npc.Board.Length > 0)
+            {
+                session.OpenBountyBoard(npc);
+                return;
+            }
             session.OnNpcTalked(npc.Id);
             session.Talk(npc);
         }

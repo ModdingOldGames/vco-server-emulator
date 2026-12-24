@@ -1955,6 +1955,132 @@
       "Confidence": "high (position); rank [server]"
     },
     {
+      "Key": "cape-corsairs",
+      "Group": "Squadron",
+      "Prefix": "Cape of Good Hope",
+      "Points": [
+        [
+          -162,
+          972
+        ],
+        [
+          -170,
+          950
+        ]
+      ],
+      "Ranks": [
+        11,
+        8
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 150,
+      "RespawnMaxSeconds": 300,
+      "Loot": "",
+      "Source": "Reborn chains: the Storm Coast corsairs (990702, board 1 Cape of Good Hope Scorpion Armed Ship) and the Assayer's Cape Route (990207, board 2 Cape of Good Hope Skeleton Armed Ships): no battlefield ring or region encounter puts an Armed ship of rank 8 or 11 off the Cape (rings 6-7, encounters Smuggling/Raiding only) [server, 2026-12-23]",
+      "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
+    },
+    {
+      "Key": "cape-skeleton",
+      "Group": "Squadron",
+      "Prefix": "Cape of Good Hope",
+      "Points": [
+        [
+          -150,
+          985
+        ]
+      ],
+      "Ranks": [
+        8
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 150,
+      "RespawnMaxSeconds": 300,
+      "Loot": "",
+      "Source": "Reborn chain 990207 (board 2 Cape of Good Hope Skeleton Armed Ships): a second Skeleton beside cape-corsairs [server, 2026-12-23]",
+      "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
+    },
+    {
+      "Key": "ryukyu-scorpions",
+      "Group": "Squadron",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1880,
+          -90
+        ],
+        [
+          -1895,
+          -140
+        ],
+        [
+          -1930,
+          -128
+        ]
+      ],
+      "Ranks": [
+        11
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 150,
+      "RespawnMaxSeconds": 300,
+      "Loot": "",
+      "Source": "Reborn chain 990302 (sink 10 Ryukyu Scorpion Armed Ships, Wang Zhi's squadrons guarding his lanes): the Ryukyu rings are ranks 8-9 and encounters are Smuggling/Raiding only [server, 2026-12-23]",
+      "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
+    },
+    {
+      "Key": "ryukyu-tigers",
+      "Group": "Squadron",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1870,
+          -60
+        ],
+        [
+          -1885,
+          -40
+        ]
+      ],
+      "Ranks": [
+        7
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 150,
+      "RespawnMaxSeconds": 300,
+      "Loot": "",
+      "Source": "0.70 task 870 Revenge (kill 10 Ryukyu Tiger Armed Ships, level 63): the Ryukyu rings are ranks 8-9 and the region's encounters are Smuggling/Raiding only, so no Tiger Armed Ship sailed [server, 2026-12-23]",
+      "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
+    },
+    {
+      "Key": "ryukyu-nightmares",
+      "Group": "Squadron",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1950,
+          -150
+        ],
+        [
+          -1965,
+          -110
+        ]
+      ],
+      "Ranks": [
+        13
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 150,
+      "RespawnMaxSeconds": 300,
+      "Loot": "",
+      "Source": "Reborn chain 990402 (sink 8 Ryukyu Nightmare Armed Ships, the treasure fleet's escort, level 111): nothing else puts a rank-13 Armed ship at sea [server, 2026-12-23]",
+      "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
+    },
+    {
       "Key": "lured-barbarossa-ii",
       "Group": "LuredBoss",
       "Name": "Barbarossa II",

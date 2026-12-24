@@ -587,11 +587,23 @@ public sealed partial class Generator
         return found;
     }
 
+    /// <summary>
+    /// Dig points of guide places in a scene with no monster to take one from: the Guardian Suits of "Istanbul docks" keep
+    /// the points they had on the canal walk east of the pier (from the crab spawns there, 7b5d8bb) now that Istanbul Port
+    /// has no monsters (MonsterFreeScenes), rather than a free point by the arrival.
+    /// </summary>
+    private static readonly Dictionary<(int Scene, string Treasure), Vector2> FixedDigPoints = new()
+    {
+        [(1026002, "IDName00000707")] = new Vector2(-19.45f, -2.23f),
+        [(1026002, "IDName00000708")] = new Vector2(-19.83f, -0.62f),
+    };
+
     /// <summary>The dig point: the guide's coordinates, else a land monster spawn of the scene (walkable ground) picked by the
     /// treasure's name, else a free point near the scene spawn.</summary>
     private Vector2 TreasureSpotAt(SceneInfo scene, string treasure, float? x, float? z)
     {
         if (x is float gx && z is float gz) return new Vector2(gx, gz);
+        if (FixedDigPoints.TryGetValue((scene.Id, treasure), out Vector2 fixedPoint)) return fixedPoint;
         // a spawn of the 0.70 list (where BBO re-placed it), not one of the BBO density copies, so their number does not move the spot
         List<MonsterOut> spawns = _monsters.Where(m => m.Scene == scene.Id && m.SummonedBy == null && !_bboSpawnCopies.Contains(m.Id)).OrderBy(m => m.Id).ToList();
         if (spawns.Count == 0) spawns = _monsters.Where(m => m.Scene == scene.Id && m.SummonedBy == null).OrderBy(m => m.Id).ToList();

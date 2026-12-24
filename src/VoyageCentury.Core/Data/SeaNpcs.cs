@@ -28,6 +28,10 @@ public sealed class SeaNpcDefinition
     public int Reputation { get; set; }
     public int RespawnSeconds { get; set; } = 60;
     public int SailCloth { get; set; } = PearlWhiteSailCloth;
+    /// <summary>S/Flag: a texture of object/flags/flags (0 = the white cross on red).</summary>
+    public int Flag { get; set; }
+    /// <summary>S/Color: the hull's colour variant.</summary>
+    public int Color { get; set; }
     public float X { get; set; }
     public float Z { get; set; }
     public int Heading { get; set; }
@@ -96,6 +100,10 @@ public sealed class SeaNpcDefinition
     public int CargoAmount { get; set; }
     /// <summary>Where the ship is bound (port name) for messages and tests.</summary>
     public string Destination { get; set; } = "";
+
+    /// <summary>The bounty this ship stands for (its battle copy shares it): only the holder and his party see it; null = everybody's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Sessions.BountyTarget? Bounty { get; set; }
 
     public SeaNpcDefinition Clone() => (SeaNpcDefinition)MemberwiseClone();
 

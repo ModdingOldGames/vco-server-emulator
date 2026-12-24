@@ -55,7 +55,7 @@ public sealed partial class ClientSession
     {
         PetSpecies? species = SpeciesOf(pet);
         string whistle = species?.Whistle ?? "IDName_call0030";
-        int slot = FreeSlot(Items, ViewId.BagSlots);
+        int slot = FreeSlotIn(ViewId.BagItems);
         if (slot == 0) return false;
         Items[slot] = new ItemStack { Name = whistle, Photo = Context.Data.PhotoOf(whistle), Amount = 1, Pet = pet };
         Send(ViewPackets.AddItem(ViewId.BagItems, slot, ItemProperties(Items[slot], slot)), note);

@@ -18,6 +18,7 @@ public sealed partial class ClientSession
         "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
         // profession (route 1-5) and vocation level: shown when the mouse is over a player or playerbot (Soldier96 rc8 BOTS-01)
         "WorkType", "WorkLevel",
+        SmokingProperty,
     ];
 
     private static readonly string[] PrivateShipProperties = ["Money", "Load", "LoadMax", "VisualRange"];
@@ -71,10 +72,12 @@ public sealed partial class ClientSession
                     character.Skills.Add(new SkillEntry { Id = i, Level = 1 });
             }
         }
+        SettleBagSpace();
         EnsureInventory();
         MigrateSkills();
         // records from before the vocation system count their vocation experience from their skills (once)
         EnsureVocation();
+        SettleBagSpace();
         // per-nation amity: starting amity, and the old single amity moved to the home nation (once; docs/titles-reputation.md)
         if (Nations.EnsureStart(character, Context.Data.Rules.Nobility))
             Log.Info(Tag, $"Amity of '{character.Name}' set up per nation: {string.Join(", ", character.NationAmity.Select(pair => $"{pair.Key} {pair.Value}"))}");
@@ -197,6 +200,7 @@ public sealed partial class ClientSession
         RefreshFleetProperties();
         EnterWorldFeeds070();
         AnnounceOverflow();
+        AnnounceSlotNews();
         Log.Info(Tag, $"{Name} entered the world in scene {scene}{(persistent ? "" : " (not saved)")}");
     }
 
@@ -293,13 +297,16 @@ public sealed partial class ClientSession
         foreach (NpcDefinition npc in Context.Data.Npcs.Values.Where(npc => npc.Scene == scene))
             ShowNpc(npc);
         _guardLookSent.Clear();
-        foreach (MonsterDefinition monster in Context.Data.Monsters.Values.Where(monster => monster.Scene == scene))
+        Bounties.SceneEntered(this);
+        if (!IsBot) Bounties.Warm();
+        foreach (MonsterDefinition monster in Context.Data.Monsters.Values.Where(monster => monster.Scene == scene && monster.Bounty == null))
         {
             if (!Context.World.Monster(monster, Copy).Dead) SendMonster(monster, "(monster)");
         }
         SendSceneLinks();
         SendGatherSpots();
         SendCrops();
+        SendSlotState();
         SendNpcPlaces(); // Find NPC: where this city group's NPCs stand (ClientSession.NpcPlaces)
         OnEventSceneEntered(previousScene);
 
@@ -310,6 +317,7 @@ public sealed partial class ClientSession
             SendShortcuts(clear: false);
             SendSocialTables(clear: false);
             SendInventory();
+            SendSlotState();
             // The booth window (UILogic_Main dlgBooth) counts the stall entries of view 14 against StallSellMax/StallBuyMax
             // before it lets an article into a slot; without view 14 its refresh bails out, both limits stay 0 and every
             // article is refused with "upper limit of the selling amount" [RE]. So the view exists from the start.
@@ -370,6 +378,7 @@ public sealed partial class ClientSession
 
     public void LeaveScene()
     {
+        StopSmoking();
         StopAutoAttack();
         StopAutoGather();
         CancelTradeAndStall();
@@ -514,6 +523,7 @@ public sealed partial class ClientSession
     public void TeleportTo(float x, float z)
     {
         if (Mover == null) return;
+        if (Resting) StopResting(); // else he stays seated far from his seat, and the seat stays taken
         BreakHelm();
         ClearRoute();
         // at sea a ship is never put down on land or past the scene's water (GM /tp, /bring, /devstate pos=, bots)
@@ -661,7 +671,7 @@ public sealed partial class ClientSession
     {
         Send(ScenePackets.CreateObject(monster.Id, ObjectKind.Npc, monster.Model), note);
         // a city guard carries the long gun of its rules (CityGuards: the Dungeon Guards' musket), others by name
-        var arms = monster.Guard ? (Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Name);
+        var arms = monster.Guard ? (Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Bounty?.Kin ?? monster.Name);
         // a guard is talked to by an honest captain and fought by a marked one (ClientSession.Guards)
         int selectState = monster.Guard ? GuardSelectState(monster) : Boarding.SelectStateFor(this, monster);
         if (monster.Guard) GuardLookSent(monster, selectState);
@@ -693,7 +703,7 @@ public sealed partial class ClientSession
     private void SendNpc(NpcDefinition npc)
     {
         Send(ScenePackets.CreateObject(npc.Id, ObjectKind.Npc, npc.Model), $"(spawn {npc.Name})");
-        Send(ScenePackets.ObjectProperties(npc.Id, new PropertyBag
+        var properties = new PropertyBag
         {
             // Name stays the 0.70 name the clients and bots know the service by; the OpenVCO client shows the personal name
             // and the title under it (docs/npc-names.md; the original client ignores both)
@@ -710,7 +720,10 @@ public sealed partial class ClientSession
             ["RatioHP"] = 100,
             ["RatioSP"] = 100,
             ["Level"] = 1,
-        }), $"(props {npc.Name})");
+        };
+        // a notice board is a thing: without health the client shows its name and no HP bar
+        if (npc.Board.Length > 0) foreach (string health in new[] { "HP", "MaxHP", "RatioHP", "RatioSP" }) properties.Remove(health);
+        Send(ScenePackets.ObjectProperties(npc.Id, properties), $"(props {npc.Name})");
         Send(ScenePackets.PlaceObject(npc.Id, npc.X, npc.Y, npc.Z, orient: Math.Max(0, npc.Facing)), $"(place {npc.Name})");
         Send(ScenePackets.ShowObject(npc.Id), $"(show {npc.Name})");
     }

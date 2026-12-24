@@ -21,12 +21,12 @@ public sealed partial class ClientSession
     /// <summary>The SelectState last sent per guard of the scene (RefreshGuardLook).</summary>
     private readonly Dictionary<int, int> _guardLookSent = [];
 
-    /// <summary>The cursor this player gets over a guard: hostile while the guard would set on him or fights him, else the talk
-    /// cursor of an NPC.</summary>
+    /// <summary>The cursor this player gets over a guard: hostile while the guard would set on him, fights him or holds him
+    /// (overpowered, about to be led off to prison), else the talk cursor of an NPC.</summary>
     public int GuardSelectState(MonsterDefinition guard)
     {
         MonsterState state = Context.World.Monster(guard, Copy);
-        return state.Target == this || WantedByGuards(guard) ? HostileSelectState : NpcSelectState;
+        return state.Target == this || _guardArrest || WantedByGuards(guard) ? HostileSelectState : NpcSelectState;
     }
 
     /// <summary>Remembers the SelectState sent with a guard (SendMonster).</summary>
@@ -56,6 +56,8 @@ public sealed partial class ClientSession
     /// </summary>
     public bool TalkToGuard(MonsterDefinition guard, int modifier)
     {
+        // overpowered: neither talk nor a fight until he is led off
+        if (_guardArrest) return true;
         if (modifier != 0 || GuardSelectState(guard) == HostileSelectState || AtSea) return false;
         // in talk range only, as any NPC (the client walks up first; a patrol may have walked on meanwhile)
         MonsterState state = Context.World.Monster(guard, Copy);

@@ -51,7 +51,7 @@ public sealed partial class ClientSession
             entries.Add(new(group, label, Math.Min(amount, goal), goal, points));
         }
 
-        if (Context.Data.Monsters.Values.Any(m => Coast(m.Scene / 1000) == region))
+        if (Context.Data.Monsters.Values.Any(m => m.Bounty == null && Coast(m.Scene / 1000) == region))
         {
             Field(0, "wildlife", "Local hunts", 25, 50);
             Field(0, "wildlife", "Seasoned hunter", 250, 150);

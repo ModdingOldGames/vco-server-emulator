@@ -217,11 +217,12 @@ When the hooks hold against a pirate ship, the ships are hauled alongside and yo
 
 The fight ends in one of these ways:
 - **Their captain is defeated.** Her spoils, Sea Battle EXP and reputation are yours, as when she sinks. Quests that
-  ask you to defeat a ship captain count him.
+  ask you to defeat a ship captain count him, and quests that ask you to board and take a ship count her.
 - **You are defeated.** The boarding is lost, and that counts as your ship sunk: her durability drops to 1, you lose
   reputation as in a sinking, and you are taken back to your last port (not back to sea). Have her repaired before you
   sail again.
-- **A mast comes down.** Her sails are in shreds and she cannot get away. Nobody wins the ship.
+- **A mast comes down.** Her sails are in shreds and she cannot get away. Nobody wins the ship, but a quest that asks
+  you to board and take her counts her as taken.
 - **All hooks are cut.** The ships drift apart and the sea fight goes on.
 
 Otherwise, afterwards you are back aboard your ship, where you were. Sailors who fell on deck come home wounded, or a quarter of
@@ -299,6 +300,13 @@ How pirate ships behave:
 - They flee at 20% hull (bosses never do).
 - A raider boards you when it has at least 130% of your healthy crew, after 45 s of fighting or once your hull is
   below half. You then fight its boarders on your own deck, as above.
+
+**Telling ships apart.** The hull, the sails and the flag show who is coming, and roughly how strong:
+- Pirates fly a skull. Corsairs of the Mediterranean, the Black Sea and the Gulf of Aden fly a white sabre.
+- Corsairs sail galiots, then xebecs, then great Ottoman ships. In the north it is cogs and fluyts, in the Caribbean sloops and brigantines.
+- In East Asian waters the small ones are rowed raiders of the wokou, the great ones war junks.
+- Off the Cape of Good Hope strong captains sail ghost ships.
+- Ships of a nation fly its flag. Bounty captains have a sail and a flag of their own.
 
 **Random encounters.** While you sail, pirates may show up.
 - The chance is 2.5% per 100 units sailed, times the danger of the waters (40% on the open sea).

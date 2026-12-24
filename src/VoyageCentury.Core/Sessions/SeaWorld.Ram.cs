@@ -40,7 +40,8 @@ public sealed partial class SeaWorld
             (float x, float z) = ship.Position;
             (float tx, float tz) = target.Mover!.Now();
             float distance = Distance(x, z, tx, tz);
-            if (distance <= rules.RamContactDistance + 0.75f)
+            float contact = HullContact(ship, target, rules.RamContactDistance);
+            if (distance <= contact + 0.75f)
             {
                 ship.ChargeUntil = 0;
                 Ram(ship, target, at);
@@ -54,7 +55,7 @@ public sealed partial class SeaWorld
                 return;
             }
             float ux = (tx - x) / distance, uz = (tz - z) / distance;
-            (float ax, float az) = (tx - ux * rules.RamContactDistance, tz - uz * rules.RamContactDistance);
+            (float ax, float az) = (tx - ux * contact, tz - uz * contact);
             NavGrid? grid = GridOf(definition.Scene);
             if (grid != null && grid.IsWalkable(x, z) && !grid.LineOfSight(x, z, ax, az))
             {
@@ -141,7 +142,7 @@ public sealed partial class SeaWorld
         NpcGrapples++;
         (float x, float z) = ship.Position;
         (float tx, float tz) = target.Mover!.Now();
-        (var theirs, var mine) = ClientSession.HaulPoints(x, z, tx, tz, rules.BoardAlongsideDistance);
+        (var theirs, var mine) = ClientSession.HaulPoints(x, z, tx, tz, HullContact(ship, target, rules.BoardAlongsideDistance));
         ShipEffect(definition, definition.Id, null, "hook", tx, tz);
         // Protective Netting (route stunt FHW) may throw the hooks off (ClientSession.SeaRouteStunts.cs)
         if (target.GrappleResist > 0 && Random.Next(100) < target.GrappleResist)

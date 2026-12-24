@@ -9,7 +9,7 @@ namespace OpenVCO.Integration.Tests;
 [Collection("server")] // Log is static: run beside the fixture's tests, not across them
 public sealed class LogFileTests : IDisposable
 {
-    private readonly string _work = Path.Combine(Path.GetTempPath(), "openvco-log-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _work = TestFolders.New("log");
 
     public LogFileTests() => Directory.CreateDirectory(_work);
 

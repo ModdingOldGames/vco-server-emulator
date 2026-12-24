@@ -843,7 +843,7 @@ balls (seacombat.json ranks) now cause the ball's accidents on the player's ship
 7. HUD: money without thousands separators (5000000 vs 5,000,000); extra Unity buttons Routes / Fleet / Outfits / Auction
    above the wheel (not in the original: the original reaches them through NPCs / words); the 0.70 "!" / scroll buttons and
    the bottom [Information] popup frame are missing; ships at sea lack the blue light-ray aura.
-8. Sea NPC ships overlap each other at the same spot in Unity (three hulls interpenetrating), original keeps them apart.
+8. Sea NPC ships overlap each other at the same spot in Unity (three hulls interpenetrating), original keeps them apart. Fixed: they keep clear (docs/sea-combat.md, Hull sizes).
 
 ## 75. What matches
 Boat race Support grid (Unity shows names/odds), fleet list layout, route tree layout, Seward pier and icebergs, colony

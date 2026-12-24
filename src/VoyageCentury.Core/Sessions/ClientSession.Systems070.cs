@@ -629,7 +629,7 @@ public sealed partial class ClientSession
                 }
             }
         if (index == 0 || OwnSlots(view) is not { } bag || !bag.TryGetValue(index, out ItemStack? stack)) return false;
-        if (ConsignRefusal(stack) is { } refusal)
+        if (ConsignRefusal(stack, view) is { } refusal)
         {
             ClearConsign();
             Refuse(refusal);
@@ -642,9 +642,11 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Why an article cannot go up for auction, or null: quest articles and discovery logbooks (they belong to their
-    /// owner's story), the ship's provisions and a pet that is out [server].</summary>
-    private string? ConsignRefusal(ItemStack stack)
+    /// owner's story), the ship's provisions, trade goods in the cabin and a pet that is out [server].</summary>
+    private string? ConsignRefusal(ItemStack stack, int view)
     {
+        // a lot taken back, unsold or bought in another city would carry the goods there without the ship
+        if (view == ViewId.Cargo && Bought(stack)) return GoodsStayAboard;
         string name = Context.Data.NameOf(stack.Name);
         string type = Data.ItemCatalog.Text(stack.Name, "GoodsType");
         if (type == "Task") return $"{name} is a quest article and cannot go up for auction.";
@@ -823,7 +825,7 @@ public sealed partial class ClientSession
                     ClearConsign();
                     return Refuse("Put an article into the sale slot first: pick it up in your bag and drop it on the slot.");
                 }
-                if (ConsignRefusal(item) is { } refusal)
+                if (ConsignRefusal(item, consigned.View) is { } refusal)
                 {
                     ClearConsign();
                     return Refuse(refusal);

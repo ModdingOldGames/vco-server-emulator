@@ -1,0 +1,614 @@
+[
+  {
+    "Scene": 1001001,
+    "City": "Oslo City",
+    "Combat": {
+      "X": -42.47,
+      "Y": 14.97,
+      "Z": 83.35,
+      "Facing": 925,
+      "Wall": true,
+      "Near": "the Merchant Guild"
+    },
+    "Crafting": {
+      "X": -133.98,
+      "Y": 14.76,
+      "Z": 43.91,
+      "Facing": 3379,
+      "Wall": true,
+      "Near": "the weapon store"
+    }
+  },
+  {
+    "Scene": 1003001,
+    "City": "Hamburg City",
+    "Combat": {
+      "X": 26.53,
+      "Y": 4.69,
+      "Z": -96.77,
+      "Facing": 1759,
+      "Wall": true,
+      "Near": "the weapon store"
+    },
+    "Crafting": {
+      "X": -11.13,
+      "Y": 4.59,
+      "Z": -63.85,
+      "Facing": 855,
+      "Wall": true,
+      "Near": "the warehouse"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-dark",
+        "X": 24.11,
+        "Z": -97.22,
+        "Facing": 1759
+      }
+    ]
+  },
+  {
+    "Scene": 1004001,
+    "City": "Reykjavik City",
+    "Combat": {
+      "X": -62.14,
+      "Y": 14.94,
+      "Z": -8.75,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the guild house"
+    },
+    "Crafting": {
+      "X": 91.21,
+      "Y": 11.8,
+      "Z": -26.93,
+      "Facing": 0,
+      "Wall": true,
+      "Near": "the bank"
+    },
+    "Beside": [
+      {
+        "Prop": "crate-long",
+        "X": 89.15,
+        "Z": -26.5,
+        "Facing": 3540
+      }
+    ]
+  },
+  {
+    "Scene": 1007001,
+    "City": "London City",
+    "Combat": {
+      "X": -29.16,
+      "Y": 9.04,
+      "Z": 20.09,
+      "Facing": 1800,
+      "Near": "the garden wall by the Skill Tutor"
+    },
+    "Crafting": {
+      "X": -8.64,
+      "Y": 9.79,
+      "Z": -38.52,
+      "Facing": 0,
+      "Wall": true,
+      "Near": "the stone pier by the market street"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-dark",
+        "X": -31.24,
+        "Z": 20.21,
+        "Facing": 1800
+      }
+    ]
+  },
+  {
+    "Scene": 1008001,
+    "City": "Amsterdam City",
+    "Combat": {
+      "X": -46.28,
+      "Y": 5.23,
+      "Z": -46.25,
+      "Facing": 0,
+      "Wall": true,
+      "Near": "the shipyard office"
+    },
+    "Crafting": {
+      "X": 85.88,
+      "Y": 5.13,
+      "Z": -15.68,
+      "Facing": 2700,
+      "Wall": true,
+      "Near": "the warehouse"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-pine",
+        "X": 85.63,
+        "Z": -13.08,
+        "Facing": 2700
+      }
+    ]
+  },
+  {
+    "Scene": 1010001,
+    "City": "Bordeaux City",
+    "Combat": {
+      "X": 46.21,
+      "Y": 14.51,
+      "Z": 34.22,
+      "Facing": 2430,
+      "Wall": true,
+      "Near": "the market"
+    },
+    "Crafting": {
+      "X": 28.34,
+      "Y": 14.49,
+      "Z": 79.75,
+      "Facing": 2005,
+      "Wall": true,
+      "Near": "the items store"
+    },
+    "Beside": [
+      {
+        "Prop": "crate-small",
+        "X": 29.73,
+        "Z": 78.9,
+        "Facing": 1945
+      }
+    ]
+  },
+  {
+    "Scene": 1011001,
+    "City": "Lisbon City",
+    "Combat": {
+      "X": 0.28,
+      "Y": 10.81,
+      "Z": -12.59,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the Colonial Minister's corner"
+    },
+    "Crafting": {
+      "X": 20.99,
+      "Y": 12.42,
+      "Z": 11.07,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the tower by the square"
+    }
+  },
+  {
+    "Scene": 1012001,
+    "City": "Seville City",
+    "Combat": {
+      "X": 92.98,
+      "Y": -1.14,
+      "Z": 50.43,
+      "Facing": 3150,
+      "Wall": true,
+      "Near": "the guild house"
+    },
+    "Crafting": {
+      "X": -8.49,
+      "Y": 4.97,
+      "Z": -44.6,
+      "Facing": 450,
+      "Wall": true,
+      "Near": "the smithy"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-plank",
+        "X": 90.87,
+        "Z": 48.73,
+        "Facing": 3150
+      },
+      {
+        "Prop": "crate-small",
+        "X": -9.4,
+        "Z": -43.25,
+        "Facing": 390
+      },
+      {
+        "Prop": "barrel",
+        "X": -9.85,
+        "Z": -42.85,
+        "Facing": 650
+      }
+    ]
+  },
+  {
+    "Scene": 1016001,
+    "City": "Barcelona City",
+    "Combat": {
+      "X": 18.39,
+      "Y": 18.3,
+      "Z": 139.8,
+      "Facing": 1350,
+      "Wall": true,
+      "Near": "the harbour gate"
+    },
+    "Crafting": {
+      "X": 121.65,
+      "Y": 13.75,
+      "Z": 81.5,
+      "Facing": 1351,
+      "Wall": true,
+      "Near": "the smithy"
+    }
+  },
+  {
+    "Scene": 1018001,
+    "City": "Genoa City",
+    "Combat": {
+      "X": -7.68,
+      "Y": 4.56,
+      "Z": 19.18,
+      "Facing": 3150,
+      "Wall": true,
+      "Near": "the warehouse"
+    },
+    "Crafting": {
+      "X": 25.24,
+      "Y": 4.47,
+      "Z": -32.95,
+      "Facing": 3150,
+      "Wall": true,
+      "Near": "the tailor"
+    }
+  },
+  {
+    "Scene": 1022001,
+    "City": "Venice City",
+    "Combat": {
+      "X": 8.16,
+      "Y": 1.22,
+      "Z": 50.41,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the guild house"
+    },
+    "Crafting": {
+      "X": -23.61,
+      "Y": 1.54,
+      "Z": -3.82,
+      "Facing": 1350,
+      "Wall": true,
+      "Near": "the tavern"
+    }
+  },
+  {
+    "Scene": 1024001,
+    "City": "Athens City",
+    "Combat": {
+      "X": 27.31,
+      "Y": 24.01,
+      "Z": -51.48,
+      "Facing": 2251,
+      "Wall": true,
+      "Near": "the corner house by the square"
+    },
+    "Crafting": {
+      "X": 75.74,
+      "Y": 24.16,
+      "Z": -27.46,
+      "Facing": 2250,
+      "Wall": true,
+      "Near": "the Festival Envoy's street"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-pine",
+        "X": 25.2,
+        "Z": -49.8,
+        "Facing": 2251
+      }
+    ]
+  },
+  {
+    "Scene": 1026001,
+    "City": "Istanbul City",
+    "Combat": {
+      "X": -32.04,
+      "Y": 5.49,
+      "Z": 62.85,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the harbour gate"
+    },
+    "Crafting": {
+      "X": -5.3,
+      "Y": 4.83,
+      "Z": 22.56,
+      "Facing": 644,
+      "Wall": true,
+      "Near": "the Skill Tutor"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-plank",
+        "X": -31.75,
+        "Z": 60.15,
+        "Facing": 900
+      }
+    ]
+  },
+  {
+    "Scene": 1030001,
+    "City": "Beirut City",
+    "Combat": {
+      "X": 108.83,
+      "Y": 28.31,
+      "Z": 44.2,
+      "Facing": 1800,
+      "Wall": true,
+      "Near": "the wall by the harbour gate"
+    },
+    "Crafting": {
+      "X": 16.5,
+      "Y": 27.97,
+      "Z": -20.79,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the warehouse"
+    }
+  },
+  {
+    "Scene": 1032001,
+    "City": "Alexander City",
+    "Combat": {
+      "X": -29.66,
+      "Y": 4.51,
+      "Z": 17.68,
+      "Facing": 1350,
+      "Wall": true,
+      "Near": "the official's house"
+    },
+    "Crafting": {
+      "X": -10.32,
+      "Y": 3.8,
+      "Z": 11.89,
+      "Facing": 450,
+      "Wall": true,
+      "Near": "the smithy"
+    },
+    "Beside": [
+      {
+        "Prop": "barrel",
+        "X": -8.87,
+        "Z": 10.89,
+        "Facing": 650
+      }
+    ]
+  },
+  {
+    "Scene": 1033001,
+    "City": "Tripoli City",
+    "Combat": {
+      "X": 4.84,
+      "Y": 12.91,
+      "Z": 40.9,
+      "Facing": 1344,
+      "Wall": true,
+      "Near": "the wall by the Colonial Minister"
+    },
+    "Crafting": {
+      "X": 1.86,
+      "Y": 11.83,
+      "Z": 64.71,
+      "Facing": 2250,
+      "Wall": true,
+      "Near": "the market"
+    }
+  },
+  {
+    "Scene": 1034001,
+    "City": "Algiers City",
+    "Combat": {
+      "X": 69.84,
+      "Y": 29.61,
+      "Z": 45.05,
+      "Facing": 2250,
+      "Wall": true,
+      "Near": "the warehouse"
+    },
+    "Crafting": {
+      "X": 44.11,
+      "Y": 29.87,
+      "Z": 21.89,
+      "Facing": 1350,
+      "Wall": true,
+      "Near": "the smithy"
+    }
+  },
+  {
+    "Scene": 1035001,
+    "City": "Stockholm City",
+    "Combat": {
+      "X": -9.68,
+      "Y": 0.88,
+      "Z": -67.85,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the guild house"
+    },
+    "Crafting": {
+      "X": 60.74,
+      "Y": 0.78,
+      "Z": -21.76,
+      "Facing": 2507,
+      "Wall": true,
+      "Near": "the items store"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-dark",
+        "X": -9.42,
+        "Z": -70.65,
+        "Facing": 900
+      },
+      {
+        "Prop": "crate",
+        "X": 59.76,
+        "Z": -20.2,
+        "Facing": 2447
+      }
+    ]
+  },
+  {
+    "Scene": 1036001,
+    "City": "Madeira City",
+    "Combat": {
+      "X": 27.93,
+      "Y": 7.69,
+      "Z": -72.44,
+      "Facing": 2552,
+      "Wall": true,
+      "Near": "the Merchant Guild"
+    },
+    "Crafting": {
+      "X": -29.18,
+      "Y": 7.59,
+      "Z": -62.42,
+      "Facing": 709,
+      "Wall": true,
+      "Near": "the warehouse"
+    }
+  },
+  {
+    "Scene": 1037001,
+    "City": "Las Palmas City",
+    "Combat": {
+      "X": -19.22,
+      "Y": -4.58,
+      "Z": 43.85,
+      "Facing": 2000,
+      "Wall": true,
+      "Near": "the harbour gate"
+    },
+    "Crafting": {
+      "X": -35.07,
+      "Y": -4.37,
+      "Z": -103.14,
+      "Facing": 2553,
+      "Wall": true,
+      "Near": "the official's house"
+    },
+    "Beside": [
+      {
+        "Prop": "barrel",
+        "X": -34.95,
+        "Z": -104.82,
+        "Facing": 2753
+      }
+    ]
+  },
+  {
+    "Scene": 1054001,
+    "City": "Seoul Port",
+    "Combat": {
+      "X": 197.27,
+      "Y": 1.47,
+      "Z": -385.28,
+      "Facing": 891,
+      "Wall": true,
+      "Near": "the market"
+    },
+    "Crafting": {
+      "X": 239.84,
+      "Y": 1.37,
+      "Z": -387.56,
+      "Facing": 3595,
+      "Wall": true,
+      "Near": "the warehouse"
+    },
+    "Beside": [
+      {
+        "Prop": "bench-low",
+        "X": 197.56,
+        "Z": -387.88,
+        "Facing": 891
+      }
+    ]
+  },
+  {
+    "Scene": 1058001,
+    "City": "Beijing City",
+    "Combat": {
+      "X": -2.74,
+      "Y": 0.69,
+      "Z": 71.65,
+      "Facing": 900,
+      "Wall": true,
+      "Near": "the wall by the garden gate"
+    },
+    "Crafting": {
+      "X": 30.46,
+      "Y": 0.59,
+      "Z": 103.56,
+      "Facing": 2700,
+      "Wall": true,
+      "Near": "the eaves by the Official"
+    }
+  },
+  {
+    "Scene": 1059001,
+    "City": "Jejudo Village",
+    "Combat": {
+      "X": -15.85,
+      "Y": 12.58,
+      "Z": -32.44,
+      "Facing": 912,
+      "Wall": true,
+      "Near": "the bank"
+    },
+    "Crafting": {
+      "X": 50,
+      "Y": 9.18,
+      "Z": 33.5,
+      "Facing": 2650,
+      "Near": "the shipyard"
+    }
+  },
+  {
+    "Scene": 1060001,
+    "City": "Ulleung Village",
+    "Combat": {
+      "X": 72.45,
+      "Y": 27.24,
+      "Z": -228.89,
+      "Facing": 0,
+      "Wall": true,
+      "Near": "the stone house by the bank"
+    },
+    "Crafting": {
+      "X": 69.75,
+      "Y": 27.19,
+      "Z": -228.89,
+      "Facing": 0,
+      "Wall": true,
+      "Near": "the stone house by the bank"
+    }
+  },
+  {
+    "Scene": 1521001,
+    "City": "Tortue City",
+    "Combat": {
+      "X": 0.19,
+      "Y": 23.35,
+      "Z": -37.2,
+      "Facing": 150,
+      "Wall": true,
+      "Near": "the items store"
+    },
+    "Crafting": {
+      "X": -57.81,
+      "Y": 5.54,
+      "Z": 60.67,
+      "Facing": 600,
+      "Wall": true,
+      "Near": "the timber house opposite the weapon store"
+    }
+  }
+]

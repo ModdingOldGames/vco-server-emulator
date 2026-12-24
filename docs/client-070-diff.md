@@ -171,7 +171,8 @@ New key prefixes include `CJ6xxxxx` (0.70 instance names), `NPC0xxxx` (named NPC
 - ContentGen: the default output follows the detected client. The 0.70 rules are in `Generator.Client070.cs` (New World
   ports, colonies, server-entered scenes, `person` marks). `Generator.Placement.cs` holds the ebook monster
   distribution and pack placement, and `Generator.Tooltips.cs` the stunt and buff texts.
-- Formats tests run every bulk reader against both installs (`VCO_CLIENT_PATH_070`, `Client070Tests`).
+- Formats tests run every bulk reader against both installs (`VCO_CLIENT_PATH_070`, `Client070Tests`). Tests that pin beta
+  1.21's own numbers (`...121`) read `VCO_CLIENT_PATH_121`, never `VCO_CLIENT_PATH`, which is the 0.70 install in a full run.
 
 ## Server side of the 0.70 content
 

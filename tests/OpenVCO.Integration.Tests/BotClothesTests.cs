@@ -73,6 +73,7 @@ public sealed class BotClothesTests
     private static string? Undressed(int model, int texColor)
     {
         string resource = Path.Combine(TestEnvironment.ClientPath!, "resource");
+        if (StandIn(model) is var plain && plain != model) (model, texColor) = (plain, 0);
         if (model == 0) return "no body model";
         if (!FileIn(Path.Combine(resource, "ini", "objects"), model + ".ini")) return $"{model}: no ini/objects/{model}.ini";
         string gm = Directory.EnumerateFiles(Path.Combine(resource, "MODELS", "object", "actor", "body"))
@@ -90,10 +91,17 @@ public sealed class BotClothesTests
     /// </summary>
     private static float Shoulders(int model)
     {
+        model = StandIn(model);
         string dir = Path.Combine(TestEnvironment.ClientPath!, "resource", "MODELS", "object", "actor", "body");
         string gm = Directory.EnumerateFiles(dir).First(f => Path.GetFileName(f).Equals(model + ".GM", StringComparison.OrdinalIgnoreCase));
         return GmModel.Load(gm).Buffers.SelectMany(b => b.Positions).Where(p => Math.Abs(p.X) > 0.15f).Max(p => p.Y);
     }
+
+    private static readonly Lazy<ItemModelFallbacks> Fallbacks = new(() => ItemModelFallbacks.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", ItemModelFallbacks.File)));
+
+    /// <summary>For an outfit of our own the 0.70 body an original client is sent, undyed (the client's ItemModelCheck looks at our
+    /// own models); any other body is itself.</summary>
+    private static int StandIn(int model) => Fallbacks.Value.For(model);
 
     private static string? Undressed(CharacterRecord record, CreationData creation)
     {
@@ -176,7 +184,7 @@ public sealed class BotClothesTests
     [Client070InstallFact]
     public async Task Every_kind_of_bot_spawns_dressed()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-clothes-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("clothes");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

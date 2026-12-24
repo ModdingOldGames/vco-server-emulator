@@ -28,6 +28,9 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>Every emote of the 0.70 Action.ini, in its order.</summary>
         public static readonly string[] All = { Wave, Bow, Kiss, Nod, ShakeHead, Shrug, Wipe, Think, Pray, Wish, Taunt, Wait, Overlook, LookAround, Yawn, Stretch, DustSleeves, TidyHair };
 
+        /// <summary>OpenVCO's own emote: takes out a pipe and smokes until the bot moves, talks or plays another one. Not in 0.70.</summary>
+        public const string Smoke = "smoke";
+
         /// <summary>Hello / goodbye to someone.</summary>
         public static readonly string[] Greeting = { Wave, Wave, Bow, Nod };
 
@@ -470,6 +473,7 @@ namespace OpenVCO.Bots.Behaviours
 
         private Mode _mode;
         private double _until, _started, _nextFidget, _nextStep;
+        private double _smokeAt = double.PositiveInfinity;
         private int _stage;
         private float _spotX, _spotZ;
         private int _facing;
@@ -690,9 +694,22 @@ namespace OpenVCO.Bots.Behaviours
                     c.Memory[SeatedKey] = true;
                     c.Stats.Note("sat down");
                 }
+                // now and then one of those who stand or sit about lights a pipe [estimate: 1 in 12]
+                _smokeAt = _mode is Mode.Afk or Mode.Sit && c.Random.NextDouble() < 1 / 12.0 ? c.Time + 8 + c.Random.NextDouble() * 25 : double.PositiveInfinity;
                 _stage = 3;
                 _nextStep = c.Time + (_mode == Mode.Browse ? 15 + c.Random.NextDouble() * 35 : 0);
                 return BehaviourResult.Running;
+            }
+            if (c.Time >= _smokeAt)
+            {
+                _smokeAt = double.PositiveInfinity;
+                if (SocialBoard.TryEmote(c.See.Name, c.See.SceneId))
+                {
+                    c.Client.DoAction(Emotes070.Smoke);
+                    c.Stats.Emotes++;
+                    // left alone with his pipe for a while: the next emote would put it away
+                    _nextFidget = Math.Max(_nextFidget, c.Time + 90 + c.Random.NextDouble() * 120);
+                }
             }
             switch (_mode)
             {

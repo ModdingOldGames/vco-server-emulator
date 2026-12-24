@@ -92,7 +92,8 @@ a fishing net counts as bare hands. The sword special skill Launch Stab raises a
 ## Defence
 
 **Defence = (defence of your gear + half your Bare-handed level when bare-handed) x (the share your weapon allows + 1 %
-per level of the Bare-handed special skill Defence Promotion)**.
+per level of the Bare-handed special skill Defence Promotion)**. With a gun, the profession special skill Armor Knowledge
+raises the share to 50, 75 or 100 %.
 
 <!-- gen:character-stats-weapons -->
 | Fighting with | Hit rating bonus | Armour defence that counts |
@@ -161,6 +162,6 @@ If a monster defeats you, you lose 3 % of your reputation. See [[guide:reputatio
 | Attack | your weapon skill, a better weapon |
 | Defence | better armour, Defence Promotion, a falchion (more of your armour counts) |
 | Hit | your weapon skill, a sword |
-| Dodge | Bare-handed Fighting, dodge gear |
+| Dodge | your weapon skill, dodge gear |
 | Load | Muscle Promotion and the Practice skills |
 | Recovery | Restore concentration, resting, potions |

@@ -300,6 +300,7 @@ public sealed partial class SeaWorld
                 float distance = radius * (from + (to - from) * (float)Random.NextDouble());
                 float x = copy.X + (float)Math.Sin(angle) * distance, z = copy.Z + (float)Math.Cos(angle) * distance;
                 SeaNpcDefinition ship = SeaContent.Pirate(Combat, _nextBattlefieldShipId++, copy.Scene, battlefield.Prefix, rank, battlefield.Kind, x, z);
+                Dress(ship, SeaShipLooks.Pirate, battlefield.Prefix, copy.Scene, x, z);
                 ship.Copy = copy.Copy.Id;
                 ship.Ai = "Hunter";
                 ship.Instance = "battlefield:" + battlefield.Key;
@@ -326,6 +327,7 @@ public sealed partial class SeaWorld
             ship.RespawnSeconds = Math.Max(10, flag.RespawnSeconds);
             ship.RespawnMaxSeconds = battlefield.FlagshipRespawnMaxSeconds;
             if (flag.Model > 0) ship.Model = flag.Model;
+            Dress(ship, SeaShipLooks.Pirate, battlefield.Prefix, copy.Scene, copy.X, copy.Z);
             if (flag.Cannon.Length > 0) ship.Cannon = flag.Cannon;
             ship.AggroRadius = radius * 0.5f;
             ship.LeashRadius = radius * 1.2f;

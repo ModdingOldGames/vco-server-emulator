@@ -228,7 +228,7 @@ public sealed partial class ArenaDirectory
         cup.State = ArenaCup.Running;
         AdvanceByes(cup);
         Store.Save();
-        Announce($"The {TypeName(cup.Type)} arena cup begins: {seeded.Count} entrants, " + string.Join(", ", seeded.Select(e => $"{e.Seed}. {e.Label}")) + ".");
+        Announce($"The {TypeName(cup.Type)} arena cup begins: {seeded.Count} entrants, {string.Join(", ", seeded.Select(e => $"{e.Seed}. {e.Label}"))}.");
         Log.Info("Arena", $"cup {cup.Id} ({TypeName(cup.Type)}) starts with {seeded.Count} entrants, bracket {size}");
         RunCup(cup);
         return "";

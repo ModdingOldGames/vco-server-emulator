@@ -240,7 +240,7 @@ public sealed class InstanceDirectory
 
     /// <summary>The boss of a floor: its strongest monster (most hit points) [server].</summary>
     public MonsterDefinition? BossOf(int scene)
-        => scene == Vault ? null : _context.Data.Monsters.Values.Where(m => m.Scene == scene && m.Boss != World.ExecutionerMarker
+        => scene == Vault ? null : _context.Data.Monsters.Values.Where(m => m.Scene == scene && m.Bounty == null && m.Boss != World.ExecutionerMarker
                 && (m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey))
             .OrderByDescending(m => m.Boss.Length > 0).ThenByDescending(m => m.Hp).ThenBy(m => m.Id).FirstOrDefault();
 

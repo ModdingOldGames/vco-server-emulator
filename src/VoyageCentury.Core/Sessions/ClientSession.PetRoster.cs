@@ -55,7 +55,7 @@ public sealed partial class ClientSession
         {
             case "take" when whistle != null:
                 if (pet == ActivePet) { SystemMessage("Recall your pet before returning its whistle."); return; }
-                int free = FreeSlot(Items, ViewId.BagSlots);
+                int free = FreeSlotIn(ViewId.BagItems);
                 if (free == 0) { SystemMessage("Your backpack is full."); return; }
                 Character.PetRoster.Remove(whistle);
                 Items[free] = whistle;

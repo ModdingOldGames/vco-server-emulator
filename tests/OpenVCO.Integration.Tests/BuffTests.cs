@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using OpenVCO.Client;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
@@ -96,6 +97,37 @@ public sealed class BuffTests
         Assert.Contains(buffs.Find("JuLang2")!.Ticks, t => t.Stat == "Hull" && t.Amount == -500);
         Assert.Contains(buffs.Find("BaiXieZheng1")!.Ticks, t => t.Stat == "Sailors");
         Assert.Contains(Data.Npcs.Values, npc => npc.Id == GameData.ApothecaryId && npc.Shop![17].Contains("DJ003159"));
+    }
+
+    /// <summary>
+    /// The parsed effects go the way the 0.70 text says: "Damage Reduction by 20" (Hidden Dragon, God Slaying, Evil Light, the
+    /// stones) is less damage taken, not less dealt; a debuff that "reduces" lowers; damage over time, healing, cannon, sailor,
+    /// sail and hull damage are not the land blow's damage modifier.
+    /// </summary>
+    [Client070InstallFact]
+    public void Buff_texts_and_effect_signs_agree()
+    {
+        var faults = new List<string>();
+        foreach (BuffDefinition b in Data.Buffs.ByKey.Values)
+        {
+            string text = b.Text;
+            string verbs = Regex.Replace(text, "damage reduction", "", RegexOptions.IgnoreCase);
+            bool lowers = Regex.IsMatch(verbs, @"reduc|decreas|lower", RegexOptions.IgnoreCase), raises = Regex.IsMatch(verbs, @"increas|\badds?\b|grants?|gives?", RegexOptions.IgnoreCase);
+            string at = $"{b.Key} {b.Title} {string.Join(",", b.Effects.Select(e => e.Key + "=" + e.Value))} <- {text}";
+            if (Regex.IsMatch(text, @"damage reduction by \d+", RegexOptions.IgnoreCase) && (b.Effect("DamageReducePercent") <= 0 || b.Effect("DamagePercent") < 0)) faults.Add("damage reduction: " + at);
+            if (Regex.IsMatch(text, @"reduces? damage taken by", RegexOptions.IgnoreCase) && b.Effect("DamageTakenPercent") >= 0) faults.Add("damage taken: " + at);
+            if (Regex.IsMatch(Regex.Replace(text, @"\b(?:cannon|sailor|sail|hull|mine|ramming) damage", "", RegexOptions.IgnoreCase), @"increases?[^.]*?\bdamage(?: bonus| upper limit)? (?:by|both) \d+", RegexOptions.IgnoreCase) && b.Effect("DamagePercent") <= 0) faults.Add("damage bonus: " + at);
+            if (b.Effect("DamagePercent") != 0 && !Regex.IsMatch(Regex.Replace(text, @"suffers damage|damages the target|cannon damage|(?:sailor|sail|hull|mine|ramming) damage|damage control|damage reduction|takes \d+ damage", "", RegexOptions.IgnoreCase), @"\bdamage", RegexOptions.IgnoreCase))
+                faults.Add("damage modifier from text without one: " + at);
+            if (lowers && !raises)
+                foreach ((string stat, int value) in b.Effects)
+                    if (value > 0 && stat is not ("CritResistPercent" or "ShipDodgePercent" or "DamageReducePercent")) faults.Add($"{stat} raised by a text that only lowers: " + at);
+            if (raises && !lowers)
+                foreach ((string stat, int value) in b.Effects)
+                    if (value < 0) faults.Add($"{stat} lowered by a text that only raises: " + at);
+        }
+        _output.WriteLine(string.Join("\n", faults));
+        Assert.True(faults.Count == 0, faults.Count + " buffs disagree with their text:\n" + string.Join("\n", faults.Take(40)));
     }
 
     [ClientInstallFact]

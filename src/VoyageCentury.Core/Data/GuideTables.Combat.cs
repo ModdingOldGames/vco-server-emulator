@@ -213,6 +213,7 @@ public static partial class GuideTables
             ["Hit / dodge rating", $"{Cell(pvp.GuardHit)} / {Cell(pvp.GuardDodge)}"],
             ["Spots wanted captains within", CombatMetres(pvp.GuardSight)],
             ["Shoots from", CombatMetres(pvp.GuardShotReach)],
+            ["A pikeman (Korea) thrusts from", CombatMetres(context.Rules.Combat.MeleeReach)],
             ["Gives up a chase this far from his post", CombatMetres(pvp.GuardLeash)],
             ["Back after being killed", $"{pvp.GuardRespawnSeconds} s"],
         ];

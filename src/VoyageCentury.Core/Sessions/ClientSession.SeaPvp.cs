@@ -340,7 +340,7 @@ public sealed partial class ClientSession
 
     private (float X, float Z)? SeaTargetPosition(int objectId, out SeaNpcState? npc, out ClientSession? player)
     {
-        npc = Sea.Find(objectId, Scene, Copy);
+        npc = Sea.FindFor(this, objectId);
         player = null;
         if (npc is { Dead: false, Gone: false }) return npc.Position;
         npc = null;
@@ -470,9 +470,10 @@ public sealed partial class ClientSession
         }
         (float x, float z) = Mover.Now();
         float distance = SeaDistance(x, z, at.X, at.Z);
-        if (distance > Pvp.RamReach)
+        float ramReach = Pvp.RamReach + HullContact(npc, player, x, z, at, Pvp.RamContactDistance) - Pvp.RamContactDistance;
+        if (distance > ramReach)
         {
-            SystemMessage($"You are too far away to ram ({distance:F0} units; ramming reaches {Pvp.RamReach:F0}).");
+            SystemMessage($"You are too far away to ram ({distance:F0} units; ramming reaches {ramReach:F0}).");
             return false;
         }
         if (HelmHeld)
@@ -509,6 +510,8 @@ public sealed partial class ClientSession
         float distance = SeaDistance(x, z, at.X, at.Z);
         // Lengthens Pothook (route passive) and Powerful Cast (active, ClientSession.SeaRouteStunts.cs): +N % reach.
         float reach = Math.Max(Pvp.GrappleReach, ItemCatalog.Number(Character.ShipHook, "GrappleRange", 0)) * (100f + (float)RouteValue("WORK_USKILL_GGZY") + GrappleReachPercent) / 100f;
+        // from rail to rail: large hulls lie further apart
+        reach += HullContact(npc, player, x, z, at, Pvp.BoardAlongsideDistance) - Pvp.BoardAlongsideDistance;
         if (distance > reach)
         {
             SystemMessage($"The grappling hook cannot reach ({distance:F0} units; it reaches {reach:F0}).");

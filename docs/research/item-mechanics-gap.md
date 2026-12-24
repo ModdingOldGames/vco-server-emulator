@@ -204,3 +204,10 @@ The ship-stats agent put data in place for six mechanics and flagged one price. 
 - Navigation Star; Griffon, Pegasus, Flame and Highwind figureheads (not in the 0.70 namelist); the Cannon Control Device;
   GoodsGiscount trade-discount gear.
 - All timed, expiring and cash-shop items: exp scrolls, mall ship transforms and timed protection flags.
+
+## Item skills without a stated duration (2026-12-23)
+
+The 0.70 hover texts of the dragon armours' skills (Golden Dragon Armour "Power of Golden Dragon": dodge +35, health +2500;
+Black Dragon Helmet +2000 HP; the squama armours) give no duration, cooldown or SP cost, unlike Hidden Dragon or God Slaying
+("Lasts 30 sec. 120 sec cooldown. Costs 100 SP."). OpenVCO keeps them as worn stats (docs/buffs.md "Active item skills").
+**Unknown**: whether the 0.70 server made them timed skills as well; no capture, decompile line or BBO page settles it.

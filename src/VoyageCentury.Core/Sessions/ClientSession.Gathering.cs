@@ -419,7 +419,7 @@ public sealed partial class ClientSession
             foreach (Dictionary<int, ItemStack> bag in new[] { Bags[ViewId.BagEquip], Items })
             {
                 if (target != null) break;
-                free = FreeSlot(bag, ViewId.BagSlots);
+                free = FreeSlot(bag, BagCapacity);
                 if (free != 0) target = bag;
             }
             if (target == null) continue;

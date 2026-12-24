@@ -110,7 +110,7 @@ public sealed partial class Generator
         var plans = new SortedDictionary<int, List<Plan>>();
         void Add(int scene, Plan plan)
         {
-            if (handModels.Contains((scene, plan.Model))) return;
+            if (MonsterFreeScenes.Contains(scene) || handModels.Contains((scene, plan.Model))) return;
             if (!plans.TryGetValue(scene, out List<Plan>? list)) plans[scene] = list = new List<Plan>();
             if (plan.Row != null)
             {

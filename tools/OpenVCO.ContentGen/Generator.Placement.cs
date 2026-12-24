@@ -19,14 +19,16 @@ public sealed partial class Generator
 
     /// <summary>
     /// Pack centres fixed by hand where the heuristic put a pack somewhere a settled port needs clear (scene, model: one
-    /// centre per pack, in pack order). Istanbul Port (owner rc10): the second crab pack stood in the one street from the
-    /// pier to the "Go to Istanbul City" gates (round the Mill, -47, 40), so the dock carriers, who keep out of monster zones,
-    /// had no way into town; both packs now stand on the canal walk east of the pier with the turtles, the count unchanged.
+    /// centre per pack, in pack order). None now: the Istanbul Port crabs moved onto the canal walk here (7b5d8bb) and then
+    /// left the port altogether (MonsterFreeScenes).
     /// </summary>
-    private static readonly Dictionary<(int Scene, int Model), Vector2[]> PackAnchors = new()
-    {
-        [(1026002, 3322802)] = new[] { new Vector2(-16f, -1f), new Vector2(-28f, -3f) },
-    };
+    private static readonly Dictionary<(int Scene, int Model), Vector2[]> PackAnchors = new();
+
+    /// <summary>
+    /// Land scenes that keep no monster from any source (research, FAQ shore enemies, scene premodel list, ebook monster
+    /// list). Istanbul Port (owner 2026-12-22): no crabs or turtles in the port at all; Beirut and Alexander Port keep theirs.
+    /// </summary>
+    private static readonly HashSet<int> MonsterFreeScenes = new() { 1026002 };
 
     /// <summary>Positions for the plans of one scene, in plan order (one list of points per plan).</summary>
     private List<List<Vector3>> PlaceMonsters(SceneInfo scene, IReadOnlyList<(int Level, bool Boss, int Count, int Seed)> plans)
@@ -145,8 +147,10 @@ public sealed partial class Generator
             int colon = line.IndexOf(':');
             if (colon <= 0) continue;
             string where = Norm(line[..colon]);
+            // a town scene that shares the name (0.70 calls the Madeira dock 1036002 "Madeira Suburb" too) comes last: the
+            // creatures live in the suburb (1036999), never in a port or city (docs/city-life.md "Settled ground")
             SceneInfo? scene = _scenes.Values.Where(s => Norm(s.Name) == where || Norm(s.Name).Replace("alexandria", "alexander") == where)
-                .OrderBy(s => s.Id).FirstOrDefault();
+                .OrderBy(s => s.Kind is "city" or "dock" or "interior" ? 1 : 0).ThenBy(s => s.Id).FirstOrDefault();
             if (scene == null) { if (where.Length < 40) unresolved.Add("scene " + line[..colon].Trim()); continue; }
             foreach (string raw in line[(colon + 1)..].Split(','))
             {

@@ -198,7 +198,7 @@ public sealed class Content070Tests
         lock (World.Sync)
         {
             InstanceDirectory instances = InstanceDirectory.Of(Context);
-            instances.Age(instances.Copy(copyA)!, 200);
+            instances.Age(instances.Copy(copyA)!, 300); // past Hurricane's 240-minute lifetime (instances.json)
             instances.Tick();
         }
         Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == 1601002, Wait), "not put out when the copy closed");
@@ -400,6 +400,7 @@ public sealed class Content070Tests
         foreach (NpcDefinition npc in Data.Npcs.Values.OrderBy(n => n.Id))
         {
             if (!scenes.TryGetValue(npc.Scene, out GeneratedContent.SceneSummary? scene) || scene.Kind is not ("city" or "dock" or "suburb")) continue;
+            if (npc.Board.Length > 0) continue; // furniture on or against a wall: BountyBoardPlacementTests has its rules
             if (!grounds.TryGetValue(npc.Scene, out var ground))
                 grounds[npc.Scene] = ground = OpenVCO.Formats.Navigation.StandingGround.Get(settings.ResourcePath, npc.Scene);
             if (ground == null) continue;

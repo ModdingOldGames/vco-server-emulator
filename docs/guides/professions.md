@@ -19,7 +19,7 @@ profession's own special skills on land, at sea and in production.
   [[quest:740|The Birth of New Hero]] invites you to choose there when you are ready. You can ignore or abandon the
   quest and play without a profession: every skill and quest except Verne's chain stays open, but you get no
   profession HP/SP bonus and no special-skill points until you choose.
-- You choose **once**. There is no way to change or reset your profession in the game.
+- You choose **once**: your profession cannot be changed. The special-skill **points** it gives can be: any Skill Tutor takes them back for free on the **Reset** tab, so you can spend them anew (see [[guide:skills|Skills]]).
 - Profession EXP collects from your first day, even before you choose. The HP/SP bonus and the special-skill
   points follow your profession level, so nothing is lost if you take your time.
 
@@ -141,7 +141,7 @@ no longer be offered.
 | 10 | [[quest:749\|Defeat Depressed Poet]] | Defeat 1 Depressed Poet | 76,462 | 2,000 |  |
 | 11 | [[quest:750\|Businessman's First Try]] | Bring 5 Seafood | 33,764 | 2,000 | 20,000 Eloquence EXP; Pig Iron Badge(Ordinary) |
 | 12 | [[quest:751\|Prepare for Sailing]] | Bring 1000 Provision, with 50 sailors aboard | 37,373 | 2,000 | Sea Mermaid |
-| 13 | [[quest:752\|The First Order]] | Bring 10 Olive | 63,896 | 2,000 | 50,000 Eloquence EXP; Female Carol Robe (Ordinary) |
+| 13 | [[quest:752\|The First Order]] | Bring 10 Olive | 63,896 | 2,000 | 50,000 Eloquence EXP; one of Female Carol Robe (Ordinary) or Male Carol Robe (Ordinary) |
 | 14 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 52,421 | 5,000 | 100,000 Eloquence EXP |
 | 15 | [[quest:754\|Business Knowledge]] | Raise Eloquence to level 2 | 35,892 | 5,000 | Bronze Ring(Ordinary) |
 | 16 | [[quest:755\|Finance Management]] | Keep at least 1 silver in the bank | 35,892 | 5,000 |  |

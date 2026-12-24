@@ -137,7 +137,7 @@ public sealed class EmbeddedServer : IAsyncDisposable
             Log.Open(settings.Logging.FileOn ? settings.Resolve(settings.Logging.File!) : null);
         }
 
-        Log.Info(Tag, "Voyage Century Online server emulator");
+        Log.Info(Tag, "Voyage Century Online server emulator, version " + ServerVersion.Text);
         Log.Info(Tag, $"Root {settings.Root}");
         Log.Info(Tag, Log.FilePath != null
             ? $"Log file {Log.FilePath} (level {Log.FileLevel}{(Log.PacketsToFile ? ", packets" : "")}, {(Log.MaxFileBytes > 0 ? $"rotated at {Log.MaxFileBytes / (1024 * 1024)} MB" : "no size limit")})"
@@ -148,6 +148,7 @@ public sealed class EmbeddedServer : IAsyncDisposable
             Log.Warn(Tag, $"Client files not found at {settings.ResourcePath}: scene travel and emotes are limited. Set ClientPath in config\\emulator.json.");
 
         GameData data = GameData.Load(settings);
+        ItemCatalog.Pictures = data.PhotoOf;
         if (data.Scenes.SceneCount == 0 && options.RequireClientScenes)
         {
             string message = $"No scene files were found under {Path.Combine(settings.ResourcePath, "ini", "scenes")}. " +

@@ -220,7 +220,8 @@ public sealed class BotSocialTests
             {
                 await late.JoinAsync("Latecomer");
                 await late.PumpUntilAsync(() => sitterIds.All(id => late.World.Entities.ContainsKey(id)), TimeSpan.FromSeconds(10));
-                late.Pump();
+                // the pose comes in a message of its own after the entity
+                await late.PumpUntilAsync(() => sitterIds.All(id => late.World.Entities[id].Action == sitting), TimeSpan.FromSeconds(5));
                 Assert.All(sitterIds, id => Assert.Equal(sitting, late.World.Entities[id].Action));
                 late.Disconnect();
             }
@@ -261,7 +262,9 @@ public sealed class BotSocialTests
             foreach (BotHandle h in handles)
             {
                 BotContext c = h.Context!;
-                Assert.True(c.Memory[LoiterBehaviour.DueKey] is double due && due > c.Time, "no next spell drawn");
+                // the next spell lies ahead, or was a short draw and has begun by now
+                bool again = brains[handles.IndexOf(h)].Brain.History.SkipWhile(l => !l.Contains("Loiter done")).Any(l => l.Contains("-> Loiter"));
+                Assert.True(c.Memory[LoiterBehaviour.DueKey] is double due && (due > c.Time || again), "no next spell drawn");
                 _output.WriteLine($"{c.See.Name}: emotes {c.Stats.Emotes}, greeted {c.Stats.Acknowledged}; {string.Join(" | ", brains[handles.IndexOf(h)].Brain.History.TakeLast(6))}");
             }
             _output.WriteLine($"emotes allowed {SocialBoard.EmotesAllowed}, refused {SocialBoard.EmotesRefused}");

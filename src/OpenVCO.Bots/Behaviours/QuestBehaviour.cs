@@ -975,7 +975,7 @@ namespace OpenVCO.Bots.Behaviours
                 if (!_madeRoom)
                 {
                     HashSet<string> keep = c.Memory.TryGetValue(SellLootBehaviour.ReservedKey, out object? kept) && kept is HashSet<string> set ? set : new HashSet<string>();
-                    List<ItemSlot> other = c.See.Cargo.Where(s => s.ShowPrice > 0 && s.Name != item && !keep.Contains(s.Name)).ToList();
+                    List<ItemSlot> other = c.See.Goods.Where(s => s.ShowPrice > 0 && s.Name != item && !keep.Contains(s.Name)).ToList();
                     if (other.Count > 0)
                     {
                         foreach (ItemSlot cargo in other) Shopping.Sell(c, cargo);

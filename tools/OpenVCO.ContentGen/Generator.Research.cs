@@ -163,7 +163,8 @@ public sealed partial class Generator
     /// </summary>
     private static readonly (int[] Scenes, string[] Monsters)[] ResearchSpawns =
     {
-        (new[] { 1030002, 1026002, 1032002 }, new[] { "Crab", "Turtle" }),
+        // Istanbul Port (1026002) is left out: no monsters at all there (owner 2026-12-22, Generator.MonsterFreeScenes)
+        (new[] { 1030002, 1032002 }, new[] { "Crab", "Turtle" }),
         (new[] { 1030999, 1026999, 1032999 }, new[] { "Hares", "Pheasant", "Red Fox", "Hedgehog", "Goat", "Bellwether", "Reindeer" }),
         (new[] { 1032999 }, new[] { "Evil Alchemist (Alexander)", "Tomb Raider Leader" }),
         (new[] { 1026999 }, new[] { "Mad Blacksmith" }),

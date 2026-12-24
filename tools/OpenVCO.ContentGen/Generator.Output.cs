@@ -58,6 +58,10 @@ public sealed partial class Generator
             Header = Header("resource/UI/lang/china/mapped/namelist.idres", "server-only quest articles (Generator.Journal070Objectives.cs ServerArticles)"),
             Strings = Renamed(Merged(new SortedDictionary<string, string>(_client.Names, StringComparer.Ordinal), _extraStrings)),
         });
+        // the names of the server-only articles (OVR, OVS, OVQ keys) for the OpenVCO client, which only knows the install's
+        // namelist: tools/sync-unity.sh copies the file to StreamingAssets/OpenVCO, UiText.Get reads it
+        Json.Write(Out("server-articles.json"), new SortedDictionary<string, string>(
+            _extraStrings.Where(p => _client.Name(p.Key) == null).ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal));
         WriteCatalogs(Out);
         WriteGameplay(Out);
         WriteResearch070(Out);

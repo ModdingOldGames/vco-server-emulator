@@ -62,9 +62,12 @@ public sealed class RecordProgress
     {
         if (amount <= 0) return 0;
         int before = VocationLevel(record);
+        BagSpace.NoteLevel(record, before);
         if (before >= Vocation.MaxLevel) return 0;
         record.VocationExp = Math.Min(Vocation.TotalAt(Vocation.MaxLevel), record.VocationExp + amount);
-        return Vocation.LevelOf(record.VocationExp) - before;
+        int after = Vocation.LevelOf(record.VocationExp);
+        BagSpace.NoteLevel(record, after);
+        return after - before;
     }
 
     /// <summary>Experience of a quest reward key: "PROFESSION" = vocation, any other = that skill.</summary>
@@ -152,6 +155,12 @@ public sealed class RecordProgress
             ? worn.Values.Where(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8).Select(item => ItemCatalog.Number(item.Name, "AddAT")).DefaultIfEmpty(0).Max()
             : 0;
 
+    /// <summary>The worn articles' AddDF (ClientSession.ComputeStats' WornSum("AddDF")).</summary>
+    public int WornDefence(CharacterRecord record)
+        => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
+            ? worn.Values.Sum(item => ItemCatalog.Number(item.Name, "AddDF"))
+            : 0;
+
     public string? WornWeapon(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
             ? worn.Values.FirstOrDefault(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8)?.Name
@@ -209,7 +218,7 @@ public sealed class RecordProgress
     {
         if (!Economy.ItemQuality.Distinct(copy)) return AddItem(record, copy.Name, copy.Amount);
         EnsureBags(record);
-        int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !record.Items!.ContainsKey(slot));
+        int free = Enumerable.Range(1, BagSpace.Capacity(record)).FirstOrDefault(slot => !record.Items!.ContainsKey(slot));
         if (free == 0) return false;
         ItemStack stored = copy.Clone();
         if (stored.Photo == 0) stored.Photo = _data.PhotoOf(stored.Name);
@@ -240,6 +249,9 @@ public sealed class RecordProgress
     public static float HoldWeight(CharacterRecord record)
         => (record.Bags?.GetValueOrDefault(ViewId.Cargo)?.Values ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
 
+    /// <summary>Stacks of trade goods a simulated bot keeps in its hold.</summary>
+    private const int BotHoldStacks = 18;
+
     private bool AddTo(Dictionary<int, ItemStack> slots, string item, int amount, int photo = 0)
     {
         if (slots.Values.FirstOrDefault(s => s.Name == item && !Economy.ItemQuality.Distinct(s)) is { } stack)
@@ -247,7 +259,7 @@ public sealed class RecordProgress
             stack.Amount += amount;
             return true;
         }
-        int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !slots.ContainsKey(slot));
+        int free = Enumerable.Range(1, BotHoldStacks).FirstOrDefault(slot => !slots.ContainsKey(slot));
         if (free == 0) return false;
         slots[free] = new ItemStack { Name = item, Photo = photo != 0 ? photo : _data.PhotoOf(item), Amount = amount };
         return true;
@@ -269,7 +281,7 @@ public sealed class RecordProgress
         return count;
     }
 
-    public int FreeSlots(CharacterRecord record) => ViewId.BagSlots - (record.Items?.Count ?? 0);
+    public int FreeSlots(CharacterRecord record) => BagSpace.Capacity(record) - (record.Items?.Count ?? 0);
 
     /// <summary>Puts items in the bag (stacks onto the same article, else a free slot); false when the bag is full.</summary>
     public bool AddItem(CharacterRecord record, string item, int amount)
@@ -281,10 +293,26 @@ public sealed class RecordProgress
             stack.Amount += amount;
             return true;
         }
-        int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !slots.ContainsKey(slot));
+        int capacity = ReferenceEquals(slots, record.Items) ? BagSpace.Capacity(record)
+            : ReferenceEquals(slots, record.Bags!.GetValueOrDefault(ViewId.ShipArticle)) ? BagSpace.ShipCapacity(record) : BotHoldStacks;
+        int free = Enumerable.Range(1, capacity).FirstOrDefault(slot => !slots.ContainsKey(slot));
         if (free == 0) return false;
         slots[free] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = amount };
         return true;
+    }
+
+    /// <summary>Uses every bag and ship chest carried that still adds slots for this character (ClientSession.TryUseSlotUnlock):
+    /// one of each size, for good. Returns what was used; the others stay to be sold.</summary>
+    public List<string> UseSlotItems(CharacterRecord record)
+    {
+        var used = new List<string>();
+        foreach (SlotUnlock unlock in BagSpace.Unlocks)
+        {
+            if (Count(record, unlock.Key) == 0 || !BagSpace.Use(record, unlock)) continue;
+            RemoveItem(record, unlock.Key, 1);
+            used.Add(unlock.Key);
+        }
+        return used;
     }
 
     /// <summary>Weight carried, as ClientSession.RefreshLoad counts it: the bag and every bag view but the ship's hold.</summary>

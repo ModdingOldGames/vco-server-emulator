@@ -38,6 +38,7 @@ public sealed partial class ClientSession
     public void SetHp(int hp)
     {
         Hp = Math.Clamp(hp, 0, MaxHp);
+        if (Hp == 0) StopSmoking();
         SetProperty("HP", Hp, visibleToOthers: true);
         // a living player never shows 0 %: 1 HP of 130 read as 0 and arena bots took him for knocked out and left him be
         SetProperty("RatioHP", Hp > 0 ? Math.Max(1, 100 * Hp / Math.Max(1, MaxHp)) : 0, visibleToOthers: true);
@@ -79,7 +80,11 @@ public sealed partial class ClientSession
     public bool InCombat => GameClock.TickCount64 < _combatUntil;
 
     /// <summary>A blow dealt or taken: standing recovery pauses (CharacterRules.CombatRegenPauseSeconds).</summary>
-    public void MarkInCombat() => _combatUntil = GameClock.TickCount64 + Math.Max(0, Rule.Character.CombatRegenPauseSeconds) * 1000L;
+    public void MarkInCombat()
+    {
+        _combatUntil = GameClock.TickCount64 + Math.Max(0, Rule.Character.CombatRegenPauseSeconds) * 1000L;
+        StopSmoking();
+    }
 
     /// <summary>Adds a fractional amount to a carry and takes out the whole points.</summary>
     private static int Carry(ref double carry, double amount)
@@ -207,10 +212,8 @@ public sealed partial class ClientSession
         int attack = combat.BaseAttack + combat.SkillAttack(skill) + WornSum("AddAT");
         if (StateActive("IsUSSword3")) attack = attack * (100 + combat.BuffPercentPerLevel * UniqueSkillLevel("US_SWORD3")) / 100;
 
-        int stancePenalty = combat.DefencePercent.GetValueOrDefault(fight);
-        // Armor Knowledge: the gun stance's defence coefficient becomes at least 0.5 / 0.75 / 1.0.
-        if (fight == "SKILL_SHOT" && RouteValue("WORK_USKILL_FJZS") is > 0 and double coefficient)
-            stancePenalty = Math.Max(stancePenalty, (int)Math.Round(coefficient * 100) - 100);
+        // Armor Knowledge: the gun stance's defence coefficient becomes at least 0.5 / 0.75 / 1.0 (StanceDefenceCoefficient).
+        int stancePenalty = (int)Math.Round(StanceDefenceCoefficient(fight) * 100) - 100;
         int percent = 100 + stancePenalty + combat.DefencePromotionPercentPerLevel * UniqueSkillLevel("US_HAND2");
         int flat = 0;
         if (StateActive("IsUSAxe3"))
@@ -282,7 +285,7 @@ public sealed partial class ClientSession
         MonsterState state = Context.World.Monster(monster, Copy);
         if (state.Dead || Mover == null || Hp <= 0) return;
         // the own deck sailors are not to be struck (BoardingDirectory)
-        if (Boarding.Friendly(this, monster)) return;
+        if (Boarding.Friendly(this, monster) || !MaySee(monster)) return;
         long now = GameClock.TickCount64;
         if (now < _nextAttackAt || Stunned) return;
         CombatRuleSet rules = Rule.Combat;
@@ -304,6 +307,7 @@ public sealed partial class ClientSession
             ComboMissed();
             return;
         }
+        UseItemSkills(struck: false);
         WearWeapon();
         // Combo Hit: the damage built up by the blows before (ClientSession.LandStunts.cs).
         int dealt = CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state)) + ComboHit();
@@ -331,6 +335,12 @@ public sealed partial class ClientSession
         Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), SecondHitPercent(fight)), 0xff8000);
     }
 
+    /// <summary>To the others in sight who may know of the monster (a private bounty target is not mentioned to strangers).</summary>
+    private void ToWitnesses(MonsterDefinition monster, byte[] body, string note)
+    {
+        foreach (ClientSession other in Others().Where(other => other.MaySee(monster))) other.Send(body, note);
+    }
+
     public void TakeMonsterHit(MonsterDefinition monster, MonsterState state)
     {
         if (Mover == null || Hp <= 0 || AtSea || Scene != monster.Scene) return;
@@ -340,7 +350,8 @@ public sealed partial class ClientSession
         MarkAttacked();
         byte[] swing = ScenePackets.PlayAction(monster.Id, Context.Data.Actions.Attack, attack: true);
         Send(swing, "(monster swings)");
-        ToOthers(swing, "(monster swings)");
+        if (monster.Bounty?.Holder == this) Bounties.Engage(monster);
+        ToWitnesses(monster, swing, "(monster swings)");
         if (!CombatRules.Hits(rules, MonsterHit(monster, state), Properties.Int("DodgeRatio")))
         {
             Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, "Miss", 0xffffff), "(miss)");
@@ -483,7 +494,8 @@ public sealed partial class ClientSession
                     mate.GainKillVocation(monster, Rule.Skills.PartyExperiencePercent);
                 }
         }
-        foreach (var mate in party) mate.DiscoverCreature(monster);
+        if (monster.Bounty == null)
+            foreach (var mate in party) mate.DiscoverCreature(monster);
         // treasure map pieces come with the spoils (RollLoot, ClientSession.Treasure TreasurePieceLoot)
         Save();
         Log.Info(Tag, $"{Name} killed {monster.Name}");
@@ -502,7 +514,8 @@ public sealed partial class ClientSession
     private bool Wound(MonsterDefinition monster, MonsterState state, int dealt, uint colour, bool experience = true)
     {
         if (state.Dead) return false;
-        if (Boarding.Friendly(this, monster)) return false;
+        if (Boarding.Friendly(this, monster) || !MaySee(monster)) return false;
+        if (monster.Bounty?.Holder == this) Bounties.Engage(monster);
         // Yellow name (17173 2007-03-14 [high]): the first attacker's claim holds until 20 s after his last hit; a hit on a
         // claimed monster earns nothing, and the kill, its experience and its spoils go to the claim holder.
         bool claimed = Context.World.ClaimedByOther(state, this);
@@ -518,11 +531,11 @@ public sealed partial class ClientSession
         if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
         state.Hp -= dealt;
         if (dealt > 0) MarkInCombat();
-        List<ClientSession> everyone = [this, .. Others()];
+        List<ClientSession> everyone = [this, .. Others().Where(other => other.MaySee(monster))];
         (float x, float z) = Mover!.Now();
         // the number goes to the attacker only; bystanders see the wound (the 0.70 client draws every number it is sent)
         Send(ChatPackets.FloatingText(monster.Id, $"-{dealt}", colour, "wound", x, GroundAt(x, z, Height), z), "(damage number)");
-        ToOthers(ChatPackets.Effect(monster.Id, "wound", x, GroundAt(x, z, Height), z), "(wound)");
+        ToWitnesses(monster, ChatPackets.Effect(monster.Id, "wound", x, GroundAt(x, z, Height), z), "(wound)");
 
         if (state.Hp > 0)
         {
@@ -555,6 +568,11 @@ public sealed partial class ClientSession
         // the killer himself walks to a corpse out of reach first; a teammate's share shows at once (ClientSession.Spoils)
         recipient.LootCorpse(monster, Copy, walk: recipient == this);
         if (recipient != credited) recipient.Save();
+        if (monster.Bounty is { } bounty)
+        {
+            Bounties.TargetDown(bounty);
+            return false;
+        }
         foreach (var mate in party)
         {
             mate.OnMonsterKilled(monster.Id);

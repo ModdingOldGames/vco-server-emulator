@@ -4,6 +4,11 @@ public sealed class UniqueSkillEntry
 {
     public string Key { get; set; } = "";
     public int Level { get; set; } = 1;
+    /// <summary>Silver paid to Skill Tutors for these levels: what erasing them gives back. Null: learned before this was
+    /// recorded (ClientSession.SkillReset PaidFor). Levels that came free add nothing.</summary>
+    public long? Paid { get; set; }
+    /// <summary>The part of the lessons paid with tuition credit (CharacterRecord.TuitionCredit).</summary>
+    public long Credit { get; set; }
 }
 
 public sealed class QuestProgress
@@ -91,6 +96,13 @@ public sealed partial class CharacterRecord
     public Dictionary<int, ItemStack> Warehouse { get; set; } = [];
     public int GamePoints { get; set; }
     public SortedSet<string> AdvancedSkills { get; set; } = [];
+    /// <summary>Silver paid for the promotions held now; demoting gives it back.</summary>
+    public long PromotionFees { get; set; }
+    /// <summary>Paid places given up whose fee is not on record: so many promotions cost nothing.</summary>
+    public int PromotionCredit { get; set; }
+    /// <summary>Worth of erased special skills beyond the silver paid for them (bought when lessons were cheaper): it pays for
+    /// lessons only and never turns into silver.</summary>
+    public long TuitionCredit { get; set; }
     public List<UniqueSkillEntry> UniqueSkills { get; set; } = [];
     /// <summary>Drawings and recipe books learned (right-click in the bag): the recipes they teach show in the Compose window.</summary>
     public SortedSet<string> Drawings { get; set; } = [];

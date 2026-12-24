@@ -143,6 +143,18 @@ public sealed class EquipRulesTests
         Assert.StartsWith("Male Steel Tooth Ship Captain", Data.NameOf(Assert.Single(QuestRewards.Granted(quest, pirate)).Name));
     }
 
+    /// <summary>Quest 752 names only the woman's Carol Robe in the client: a man gets the man's cut, the same in every number.</summary>
+    [Client070InstallFact]
+    public void A_single_outfit_reward_has_a_cut_for_each_sex()
+    {
+        QuestDefinition quest = QuestBook.For(_fixture.Server!.Settings).Find(752)!;
+        string Given(bool female) => Data.NameOf(Assert.Single(QuestRewards.Granted(quest, new QuestRewards.Chooser(female, "", "", _ => 0, Data.NameOf))).Name);
+        Assert.Equal(("Male Carol Robe (Ordinary)", "Female Carol Robe (Ordinary)"), (Given(false), Given(true)));
+        foreach (string stat in new[] { "AddDF", "AddDodgeRatio", "AddMaxHP", "AddMaxSP", "NeedSkillLevel", "DFG", "Weight", "WearModel" })
+            Assert.Equal(ItemCatalog.Number("ZZB001846", stat), ItemCatalog.Number("ZZB001352", stat));
+        Assert.Equal(ItemCatalog.Text("ZZB001846", "NeedSkill"), ItemCatalog.Text("ZZB001352", "NeedSkill"));
+    }
+
     // S5: gear never stacks: two gifts, a gift of three and a shop purchase of two all land one per slot in the equipment tab.
     [ClientInstallFact]
     public async Task Gear_never_stacks_and_goes_to_the_equipment_tab()
@@ -256,7 +268,7 @@ public sealed class EquipRulesTests
 
         bool stillWorn = OnServer(session =>
         {
-            for (int slot = 1; slot <= ViewId.BagSlots; slot++)
+            for (int slot = 1; slot <= ViewId.BagBaseSlots; slot++)
             {
                 session.Bags[ViewId.BagEquip][slot] = new ItemStack { Name = Pickaxe, Amount = 1 };
                 session.Items[slot] = new ItemStack { Name = "IDName00004591", Amount = 1 };

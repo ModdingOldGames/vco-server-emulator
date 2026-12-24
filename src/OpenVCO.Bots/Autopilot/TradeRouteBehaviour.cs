@@ -467,7 +467,7 @@ namespace OpenVCO.Bots.Autopilot
                     foreach (RouteOrder o in s.Orders.Where(o => o.Kind == OrderKind.Sell))
                     {
                         int left = o.Amount > 0 ? o.Amount : int.MaxValue;
-                        foreach (ItemSlot slot in c.See.Cargo.Where(x => x.Name == o.Goods && x.ShowPrice > 0).ToList())
+                        foreach (ItemSlot slot in c.See.Goods.Where(x => x.Name == o.Goods && x.ShowPrice > 0).ToList())
                         {
                             if (left <= 0) break;
                             if (o.PriceLimit > 0 && slot.ShowPrice < o.PriceLimit)
@@ -620,7 +620,7 @@ namespace OpenVCO.Bots.Autopilot
             if (c.World.View(ViewId.TradeGoods) == null) return;
             int port = WorldAtlas.PortOf(c.See.SceneId);
             foreach (ItemSlot slot in c.See.Items(ViewId.TradeGoods)) if (slot.Cost > 0) _prices.NoteBuy(port, slot.Name, slot.Cost);
-            foreach (ItemSlot slot in c.See.Cargo) if (slot.ShowPrice > 0) _prices.NoteSell(port, slot.Name, slot.ShowPrice);
+            foreach (ItemSlot slot in c.See.Goods) if (slot.ShowPrice > 0) _prices.NoteSell(port, slot.Name, slot.ShowPrice);
         }
 
         // ---- quests -----------------------------------------------------------------------------------------------------

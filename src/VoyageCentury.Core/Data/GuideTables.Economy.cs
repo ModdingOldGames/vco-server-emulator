@@ -304,6 +304,35 @@ public static partial class GuideTables
         return Table(["Skill", "Recipes", "Recipe levels", "Base success", "Need a drawing", "Needs a tool"], rows);
     }
 
+    /// <summary>The crafted bags and ship chests (args: Bag or ShipChest): skill, materials, slots.</summary>
+    [GuideTable("bag-crafts")]
+    private static string BagCrafts(Context context, string args)
+    {
+        var book = RecipeBook.For(context.Settings);
+        var kind = Enum.Parse<SlotUnlockKind>(args.Trim());
+        var rows = BagSpace.Unlocks.Where(unlock => unlock.Kind == kind).Select(unlock => (Unlock: unlock, Recipe: book.All.First(r => r.Name == unlock.Key)))
+            .Select(x => new object?[]
+            {
+                EconItem(context, x.Unlock.Key), context.Name(x.Recipe.Category) + " " + x.Recipe.SkillLevel, "+" + x.Unlock.Slots,
+                string.Join(", ", x.Recipe.Ingredients.Select(i => $"{i.Amount} {context.Name(i.Name)}")),
+            });
+        return Table(["Product", "Skill level", "Slots", "Materials"], rows);
+    }
+
+    /// <summary>Everything that opens slots in the three bag tabs.</summary>
+    [GuideTable("bag-slots")]
+    private static string BagSlotsTable(Context context, string args)
+    {
+        int at = ViewId.BagBaseSlots;
+        var rows = new List<object?[]> { new object?[] { "Every character", at } };
+        foreach (int level in BagSpace.Levels) rows.Add(["Profession level " + level, "+" + BagSpace.LevelSlots]);
+        foreach (var unlock in BagSpace.Unlocks.Where(u => u.Kind == SlotUnlockKind.Bag)) rows.Add([EconItem(context, unlock.Key), "+" + unlock.Slots]);
+        foreach (var quest in context.Quests.Quests.Where(q => q.BagSlots > 0).OrderBy(q => q.Id))
+            rows.Add([Link("quest", quest.Id, context.Name(quest.Name)), "+" + quest.BagSlots]);
+        rows.Add(["At most", ViewId.BagMaxSlots]);
+        return Table(["Source", "Slots per tab"], rows);
+    }
+
     [GuideTable("crafting-tools")]
     private static string CraftingTools(Context context, string args)
         => EconTools(context, "CraftSkill", "CraftLevelMax", ["SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY"]);

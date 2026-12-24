@@ -28,7 +28,7 @@ public sealed partial class PartySummonTests
 
     private static async Task<(EmbeddedServer Server, string Work)> StartAsync(Action<PopulationSettings> configure)
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-summon-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("summon");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

@@ -19,7 +19,11 @@ Every port has a **Trader** (in Athens: [[npc:107|Trader]]). Choose *Buy trade g
 trader sells a handful of local goods at a local price; every trader buys every trade good, but nothing else.
 
 - Trade goods travel in your ship's **cabin** (6 cargo slots), not in your bag, so you need a ship and enough free ship
-  load. Other shops do not buy trade goods, and they cannot be put on a stall, mailed or handed over in an exchange.
+  load. The goods you buy stay in the cabin until you sell them to a Trader: other shops do not buy them, and they cannot
+  be stored in the warehouse or account storage, put on a stall, consigned, mailed or handed over in an exchange.
+- Some goods are also gathered, grown, looted or given for a task (coffee, ginseng, fish, hide, wool and others). Those
+  pieces stay in your bag, where a Trader buys them too (click them), and can be stored and traded like other articles.
+- With goods you bought aboard, *Return home* and the pet skill Sense do not take you to another city. Sell them or sail.
 - Each good has a **level** from 1 to 10. Goods of level 2 and up need the Eloquence stunt **Purchasing** at that level
   or higher *(0.70)*; level 1 goods are open to everybody. Without it the trader answers "Purchasing Skill Level
   insufficient, cannot Purchase the Goods!".

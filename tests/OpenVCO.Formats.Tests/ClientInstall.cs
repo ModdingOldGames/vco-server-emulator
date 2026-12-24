@@ -13,6 +13,12 @@ public static class ClientInstall
 
     public static string Path070 => Environment.GetEnvironmentVariable("VCO_CLIENT_PATH_070") is { Length: > 0 } env ? env : DefaultPath070;
 
+    /// <summary>The beta 1.21 install for tests that pin its own numbers: $VCO_CLIENT_PATH_121, else the developer default. Not
+    /// $VCO_CLIENT_PATH, which names the 0.70 install in a full run (tools/test-shards.sh).</summary>
+    public static string Path121 => Environment.GetEnvironmentVariable("VCO_CLIENT_PATH_121") is { Length: > 0 } env ? env : DefaultPath;
+
+    public static bool Available121 => Directory.Exists(System.IO.Path.Combine(Path121, "resource"));
+
     public static bool Available070 => Directory.Exists(System.IO.Path.Combine(Path070, "resource"));
 
     /// <summary>Runs the calls inside the returned scope against the 0.70 install (flows with the async context).</summary>
@@ -55,6 +61,15 @@ public sealed class ClientFactAttribute : FactAttribute
     public ClientFactAttribute()
     {
         if (!ClientInstall.Available) Skip = "Client install not found (set VCO_CLIENT_PATH).";
+    }
+}
+
+/// <summary>A fact about the beta 1.21 install's own data, skipped when that install is not present.</summary>
+public sealed class Client121FactAttribute : FactAttribute
+{
+    public Client121FactAttribute()
+    {
+        if (!ClientInstall.Available121) Skip = "Beta 1.21 client install not found (set VCO_CLIENT_PATH_121).";
     }
 }
 

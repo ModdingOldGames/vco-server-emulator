@@ -79,7 +79,7 @@ namespace OpenVCO.Bots.Autopilot
         public static int Free(BotContext c, int view)
         {
             ItemView? v = c.World.View(view);
-            int capacity = v?.Capacity ?? ViewId.BagSlots;
+            int capacity = v?.Capacity ?? ViewId.BagBaseSlots;
             return Math.Max(0, capacity - (v?.Items.Count ?? 0));
         }
 

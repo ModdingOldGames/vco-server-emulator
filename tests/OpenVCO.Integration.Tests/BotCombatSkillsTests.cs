@@ -25,7 +25,7 @@ public sealed class BotCombatSkillsTests
     private const string HpPotion = "IDName00003637";
     private const string Ram = "IDName00000922";
     private const string ArmourPiercing = "IDName00000334";
-    private const int CrabScene = 1026002;
+    private const int CrabScene = 1030002; // Beirut Port (Istanbul Port has no crabs since 2026-12-22)
     private readonly ServerFixture _fixture;
     private readonly ITestOutputHelper _output;
 
@@ -302,7 +302,21 @@ public sealed class BotCombatSkillsTests
             hunter.Tick(c);
             // the hull shot is loaded on the server at some point (later the bot may switch to sail shot when the pirate,
             // hopped to below, looks like fleeing: that is the rotation's own choice)
-            lock (World.Sync) armourPiercing |= Session("itsksea").Character.AmmunitionLeft == ArmourPiercing;
+            lock (World.Sync)
+            {
+                armourPiercing |= Session("itsksea").Character.AmmunitionLeft == ArmourPiercing;
+                // the guns must not sink her before a ram has landed: the ram, not the kill, is what is tested here
+                SeaNpcState ship = SeaWorld.Of(_fixture.Server!.Context).Find(pirate.Id, pirate.Scene)!;
+                if (!ship.Dead) ship.Hull = Math.Max(ship.Hull, ship.Definition.Hull * 40 / 100);
+                // once the hull is mended she lies still, and he has the SP for another ram: two misses in a row at a sailing
+                // pirate used up his SP for the rest of the test
+                if (Has(messages, "repair the hull under way"))
+                {
+                    ship.HeldUntil = GameClock.TickCount64 + 5000;
+                    ClientSession captain = Session("itsksea");
+                    if (captain.Sp < captain.MaxSp / 2) captain.SetSp(captain.MaxSp);
+                }
+            }
             // once the hull is mended and the pirate fired upon, bring the ship alongside (the pirate patrols) until a ram lands:
             // a ram the bot charged by itself before can miss ("slips away: your ram misses"), and it rams again after the
             // 20 s cool-down

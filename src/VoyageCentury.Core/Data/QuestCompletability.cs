@@ -36,6 +36,51 @@ public sealed class QuestCompletability
         return check;
     }
 
+    /// <summary>The hidden list, data/game/quest-hidden.csv (id,category,name,reason).</summary>
+    public const string HiddenListFile = "quest-hidden.csv";
+
+    /// <summary>
+    /// Quests retired by an owner decision: the rows of quest-hidden.csv whose reason starts with "retired" (level, skill-total,
+    /// voucher and chat giveaways with no objective of their own, docs/design/quest-gaps.md). They stay in the data and are
+    /// never offered; the other rows of the file only record what this check finds by itself.
+    /// </summary>
+    public static Dictionary<int, string> Retired(EmulatorSettings settings)
+    {
+        var list = new Dictionary<int, string>();
+        string path = settings.Resolve(Path.Combine("data", "game", HiddenListFile));
+        if (!File.Exists(path)) return list;
+        foreach (string line in File.ReadLines(path).Skip(1))
+        {
+            List<string> cells = CsvCells(line);
+            if (cells.Count < 4 || !int.TryParse(cells[0], out int id)) continue;
+            string reason = cells[^1].Trim();
+            if (reason.StartsWith("retired", StringComparison.OrdinalIgnoreCase)) list[id] = reason;
+        }
+        return list;
+    }
+
+    private static List<string> CsvCells(string line)
+    {
+        var cells = new List<string>();
+        var cell = new System.Text.StringBuilder();
+        bool quoted = false;
+        for (int i = 0; i < line.Length; i++)
+        {
+            char c = line[i];
+            if (quoted)
+            {
+                if (c == '"' && i + 1 < line.Length && line[i + 1] == '"') { cell.Append('"'); i++; }
+                else if (c == '"') quoted = false;
+                else cell.Append(c);
+            }
+            else if (c == '"') quoted = true;
+            else if (c == ',') { cells.Add(cell.ToString()); cell.Clear(); }
+            else cell.Append(c);
+        }
+        cells.Add(cell.ToString());
+        return cells;
+    }
+
     private bool Reachable(GameData data, int scene) => scene > 0 && (ReachableScenes.Contains(scene) || data.Scenes.IsSea(scene));
 
     private void Have(string item, string how)
@@ -95,8 +140,10 @@ public sealed class QuestCompletability
         var chained = quests.Where(q => q.Next != 0).Select(q => q.Next).ToHashSet();
         ClientText text = ClientText.For(settings.ResourcePath);
         int skillCap = Math.Max(120, data.Research070.Patches.SkillCap);
+        Dictionary<int, string> retired = Retired(settings);
         foreach (QuestDefinition q in quests)
         {
+            if (retired.TryGetValue(q.Id, out string? retiredWhy)) Fail(q, retiredWhy);
             if (q.Giver != 0)
             {
                 if (!data.Npcs.TryGetValue(q.Giver, out NpcDefinition? giver)) Fail(q, $"giver NPC {q.Giver} does not exist");
@@ -125,6 +172,15 @@ public sealed class QuestCompletability
                 }
             }
             if (q.Kind == QuestKind.Visit && !data.Scenes.Exists(q.Scene) && !data.Scenes.IsSea(q.Scene)) Fail(q, $"visit scene {q.Scene} does not exist");
+            // a boarding is won against an NPC ship: one of that name must sail (a region's pirates, a world-map captain)
+            if (q.Kind == QuestKind.Board && (q.TargetName.Length == 0 || !sea.Any(s => QuestNames.Matches(q.TargetName, s))))
+                Fail(q, $"no sea NPC named '{q.TargetName}' sails to be boarded");
+            if (q.Kind == QuestKind.Dig)
+            {
+                if (!TreasureBook.For(settings).Spots.TryGetValue(q.Spot, out TreasureSpot? cross)) Fail(q, $"treasure spot {q.Spot} does not exist");
+                else if (!Reachable(data, cross.Scene)) Fail(q, $"treasure spot {q.Spot} lies in scene {cross.Scene}, which no one reaches");
+                if (q.Item.Length > 0 && !KnownItem(data, q.Item)) Fail(q, $"dug-up article {q.Item} is not an item");
+            }
             if (q.Kind == QuestKind.Deliver)
                 foreach (QuestItem item in q.GiveItems.Where(i => !KnownItem(data, i.Name))) Fail(q, $"delivered article {item.Name} is not an item");
             if (q.Kind == QuestKind.Skill && q.Count > skillCap) Fail(q, $"skill level {q.Count} is over the cap {skillCap}");
@@ -228,7 +284,9 @@ public sealed class QuestCompletability
         SeaCombatData data = SeaContent.Load(settings);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string Ship(string prefix, int rank, string kind) => $"{(prefix.Length > 0 ? prefix + " " : "")}{data.RankOf(rank).Name} {kind} Ship";
-        var kinds = data.Kinds.Select(k => k.Name).ToList();
+        // a region's random encounters are of the encounter kinds only (Smuggling, Raiding): its Armed ships sail in the
+        // battlefields and world spawns, which the walk below counts
+        var kinds = data.Kinds.Select(k => k.Name).Where(k => data.Encounters.EncounterKinds.Count == 0 || data.Encounters.EncounterKinds.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
         foreach (SeaRegion region in data.Regions)
             for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
                 foreach (string kind in kinds) names.Add(Ship(region.ShipPrefix, rank, kind));

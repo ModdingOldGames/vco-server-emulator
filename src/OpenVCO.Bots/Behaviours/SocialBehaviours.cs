@@ -493,13 +493,27 @@ namespace OpenVCO.Bots.Behaviours
             return Pick(c, "Aye.", "Ha, true enough.", $"Never a dull day in {place}.", "Interesting... tell me more.");
         }
 
+        /// <summary>No rain and no thick clouds over this city.</summary>
+        public static bool FairSky(BotContext c)
+        {
+            WeatherNow sky = c.World.WeatherNow;
+            return sky.Rain <= 0f && sky.Clouds <= 0.6f && sky.Mist <= 0.4f;
+        }
+
         public static string Idle(BotContext c)
         {
             string place = Place(c);
             int hour = c.World.SceneProperties.TryGetValue("Hour", out object? h) ? Convert.ToInt32(h, CultureInfo.InvariantCulture) : -1;
+            WeatherNow sky = c.World.WeatherNow;
+            // the city's weather, now and then (nobody calls a rainy day lovely)
+            if ((sky.Rain > WeatherSpells.RainsFrom || sky.RainIn > 0f) && c.Random.NextDouble() < 0.35)
+                return sky.Rain <= WeatherSpells.RainsFrom ? Pick(c, "Dark clouds up there. Rain soon, I'd say.", "Smells like rain.")
+                    : sky.Thunder > 0.5f ? Pick(c, "Hear that thunder?", "What a thunderstorm!", "I'll stay near a roof until this passes.")
+                    : sky.Rain >= WeatherSpells.HeavyFrom ? Pick(c, "It's pouring!", "Soaked to the bone already.")
+                    : Pick(c, "Rain again. Good for the crops, they say.", "Just a bit of rain.", "The tavern looks inviting in this rain.");
             var lines = new List<string>
             {
-                $"Lovely day in {place}.",
+                FairSky(c) ? $"Lovely day in {place}." : $"Never a dull day in {place}.",
                 "Anyone heading out to sea? Looking for company.",
                 "Fair winds, everyone!",
                 "Trade goods are cheap here, I hear.",
@@ -572,7 +586,7 @@ namespace OpenVCO.Bots.Behaviours
                     _lastLine = c.Time;
                     return BehaviourResult.Done;
                 }
-                c.Say(Chatter.Pick(c, $"Ahoy, {partner.Name}!", $"Well met, {partner.Name}.", $"Hello {partner.Name}! Lovely day in {Chatter.Place(c)}."));
+                c.Say(Chatter.Pick(c, $"Ahoy, {partner.Name}!", $"Well met, {partner.Name}.", Chatter.FairSky(c) ? $"Hello {partner.Name}! Lovely day in {Chatter.Place(c)}." : $"Hello {partner.Name}, good to see a friendly face in {Chatter.Place(c)}."));
             }
             else if (GreetingEtiquette.MayChatter(c.See.SceneId))
             {

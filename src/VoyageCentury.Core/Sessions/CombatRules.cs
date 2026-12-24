@@ -8,6 +8,22 @@ public static class CombatRules
 {
     public static bool Chance(int percent) => percent > 0 && Random.Shared.Next(100) < percent;
 
+    /// <summary>
+    /// The most the "damage taken" effects together take off a blow (Damage Reduction, damage taken, Enhanced Soul of Saber):
+    /// 75 % [server rule, 2026-12-23]. No single 0.70 source asks for more (Frozen Heart 75, Hidden Dragon / Evil Light
+    /// rank 8 40) except Hardened Fortitude's literal "500 %", but several stack (an item skill, a route passive, socketed
+    /// stones, a pet's protection), and without a cap they reached 100 %: a blow of 1. Shields and Morale come after it.
+    /// </summary>
+    public const int MaxDamageReducePercent = 75;
+
+    /// <summary>A blow after the summed "damage taken" percent (negative = less), capped at MaxDamageReducePercent.</summary>
+    public static int Taken(int taken, int percent)
+    {
+        if (percent == 0) return taken;
+        percent = Math.Max(percent, -MaxDamageReducePercent);
+        return Math.Max(1, taken * (100 + percent) / 100);
+    }
+
     public static int HitPercent(CombatRuleSet rules, int hit, int dodge)
         => Math.Clamp(hit - dodge, Math.Clamp(rules.HitFloorPercent, 0, 100), 100);
 

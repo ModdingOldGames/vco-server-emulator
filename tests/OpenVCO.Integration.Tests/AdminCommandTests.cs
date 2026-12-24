@@ -26,12 +26,20 @@ public sealed class AdminCommandTests
     }
 
     [Fact]
+    public void Server_version_reads_the_release_stamp_or_dev()
+    {
+        Assert.Equal(("0.1.0-rc10", "d8b2e9d"), ServerVersion.Read("0.1.0-rc10+d8b2e9d968723ac4c2a08cae3f3dd6236d1e237f"));
+        Assert.Equal(("dev", "f76408d"), ServerVersion.Read("1.0.0+f76408d6e6a2eb3eb7fe47c1cf46ad9ca65c56b3"));
+        Assert.Equal(("dev", ""), ServerVersion.Read(null));
+    }
+
+    [Fact]
     public void Slash_commands_are_classified_in_one_place()
     {
         foreach (string gm in new[] { "/money", "/points", "/skill", "/stunt", "/hull", "/event", "/storm", "/devstate", "/vocation",
                      "/traffic", "/botstall", "/colonysiege", "/fleetbattle", "/roman", "/go", "/ship", "/tp", "/give", "/encounter", "/MONEY", "/nosuch" })
             Assert.True(CommandRouter.IsGmSlashCommand(gm), gm);
-        foreach (string player in new[] { "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/bribe", "/sail", "/land", "/explore", "/charmodel", "/cmd" })
+        foreach (string player in new[] { "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/bribe", "/sail", "/land", "/explore", "/charmodel", "/cmd", "/version" })
             Assert.False(CommandRouter.IsGmSlashCommand(player), player);
         Assert.True(CommandRouter.IsGmWordCommand(["SiegeStart", "Athens"]));
         Assert.True(CommandRouter.IsGmWordCommand(["Arena", "cup", "start", "land"]));
@@ -42,7 +50,7 @@ public sealed class AdminCommandTests
     [ClientInstallFact]
     public async Task Gm_commands_are_refused_to_players_and_work_for_listed_admins()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-admin-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("admin");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

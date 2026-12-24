@@ -195,3 +195,35 @@ are not the wearer's (a weapon's stun skill does not stun its owner). Unmatched 
 weapons, 69 lines) give nothing. This is the 0.70 progression the server lacked: the best catalogue armour and helmet add
 +2,000 HP each (docs/instances-colonies-arenas.md "Fighting the floor bosses").
 
+**Active item skills (2026-12-23)**: a skill whose 0.70 text gives a cooldown and an SP cost ("Hidden Dragon (Rank 4):
+Increases health by 2000, defense by 200, dodge rating by 20 and Damage Reduction by 20. Lasts 30 sec. 120 sec cooldown.
+Costs 100 SP." - the Superior quest armours, Dragon's Stamina helmets, Deadly Sword / God Slaying / Ghostly Howling / Evil
+Light weapons, Concentration caps; 49 buffs) is **used, not worn**: ContentGen writes `Cooldown` and `SpCost`, and
+`ItemSkillEffect` leaves it out of the worn stats. No 0.70 control for using it is known (suspend_goods.ini only names the
+skill and its effect, skillitem.ini is the potion skills, the BBO research has nothing), so (owner request):
+* **Players**: the worn piece's skill is a row of the UniqueSkill table after the learned stunts (Name = buff key, Level 1,
+  Value 1 = the Command window's On Land grid, Skill = the article). The skills window, the Command window and the shortcut
+  bar show and use it like a stunt ("UseUniqueSkill row"; SP, cooldown "UniqueSkillReload key ms", "usEffect" with SP,
+  cooldown and effect for the tooltip; our client shows the worn piece's picture). It goes to a free cell of the land bar
+  when the piece is put on and leaves the bar when the piece comes off (offered again when worn again). The cooldown belongs
+  to the skill: changing gear does not reset it. Usable on land and in a boarding fight. The original 0.70 client gets the
+  same row (no picture of its own) [not checked in that client].
+* **Bots** [server rule]: `ClientSession.UseItemSkills` uses it for them as a player would: a guarding skill (HP, defence,
+  dodge, damage reduction, parry) when a blow comes while below 70 % HP, a striking skill on their own blow; SP paid,
+  cooldown kept. `BossFightSim` uses the same rule (`SimFighter.Skills`).
+While it runs it is an ordinary buff (icon, 30 s); when it ends Max HP falls back and HP above the new maximum is lost.
+Skills whose text states no duration (the dragon armours' Power / Soul of ... Dragon, the squama armours) stay worn stats
+[client text: no cooldown given; whether 0.70 made them active as well is **unknown**].
+
+**Damage reduction cap**: all "damage taken" effects together (Damage Reduction, damage taken, Enhanced Soul of Saber) take
+at most 75 % off a blow (`CombatRules.MaxDamageReducePercent`, `CombatRules.Taken`, session and BossFightSim) [server
+rule]; shields and Morale come after it.
+
+**Damage words (2026-12-23)**: "Damage Reduction by N" is N % less damage **taken** (`DamageReducePercent`, ReduceTaken), not
+less dealt; "Damage Bonus" / "increases damage" is `DamagePercent` (dealt). Cannon damage / defence, sailor / sail / hull /
+mine / ramming damage, Damage Control and healing effects get their own keys (`CannonDamagePercent`, `CannonDefencePercent`,
+`SailorsTakenPercent`, `SailTakenPercent`, `HullTakenPercent`, `MineRamTakenPercent`, `DamageControl`, `HealPercent`)
+and no longer change the land blow; damage over time ("suffers damage by 3500", "damages the target by 500 per sec") is not a
+damage modifier; a stat span without a verb of its own takes the direction of the one before ("Reduces hit rating by 70, dodge
+rating by 40" lowers both). BuffTests.Buff_texts_and_effect_signs_agree reads every text against the signs.
+

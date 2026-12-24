@@ -250,6 +250,19 @@ public sealed partial class CodexBook
     // ---- pages ---------------------------------------------------------------------------------------------------
 
     /// <summary>A page as its wire JSON (built once, then kept).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Language, string Kind, string Id), string> _localPages = new();
+
+    /// <summary>A page in a session's language (docs/i18n.md): guides from their translated Markdown, every other text
+    /// through the session's tables. Cached per language.</summary>
+    public string PageJson(string kind, string id, OpenVCO.Formats.I18n.Translator text)
+    {
+        if (text.IsEnglish) return PageJson(kind, id);
+        Entry? entry = kind == "home" ? null : Find(kind, id);
+        string key = entry?.Hit.Id ?? id;
+        return _localPages.GetOrAdd((text.Language, kind, key), k => Localization.LocalizedText.Json(
+            JsonSerializer.Serialize(Page(k.Kind, k.Id, md => Localization.LocalizedText.Markdown(md, text)), Wire), text));
+    }
+
     public string PageJson(string kind, string id)
     {
         Entry? entry = kind == "home" ? null : Find(kind, id);
@@ -257,7 +270,10 @@ public sealed partial class CodexBook
         return _pages.GetOrAdd((kind, key), k => JsonSerializer.Serialize(Page(k.Kind, k.Id), Wire));
     }
 
-    public CodexPage Page(string kind, string id)
+    public CodexPage Page(string kind, string id) => Page(kind, id, null);
+
+    /// <param name="markdown">Turns a guide's Markdown into the reader's language (null = English).</param>
+    public CodexPage Page(string kind, string id, Func<string, string>? markdown)
     {
         if (kind == "home") return Home();
         Entry? entry = Find(kind, id);
@@ -269,7 +285,7 @@ public sealed partial class CodexBook
         {
             switch (kind)
             {
-                case "guide": GuidePage(entry.Hit.Id, blocks); break;
+                case "guide": GuidePage(entry.Hit.Id, blocks, markdown); break;
                 case "item": ItemPage(entry.Hit.Id, blocks); break;
                 case "monster": MonsterPage(entry.Hit.Id, blocks); break;
                 case "npc": NpcPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks); break;

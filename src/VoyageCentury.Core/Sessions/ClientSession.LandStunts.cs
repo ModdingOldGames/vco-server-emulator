@@ -96,7 +96,7 @@ public sealed partial class ClientSession
         if (Mover == null) return [];
         (float x, float z) = Mover.Now();
         return Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && !Context.World.Monster(monster, Copy).Dead && Distance(monster, x, z) <= radius
+            .Where(monster => monster.Scene == Scene && MaySee(monster) && !Context.World.Monster(monster, Copy).Dead && Distance(monster, x, z) <= radius
                 && !Boarding.Friendly(this, monster))
             .ToList();
     }

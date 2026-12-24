@@ -128,10 +128,44 @@ public sealed class Rc10SocietyTests
         {
             Assert.True(s.GiveItem(bait, 1));
             int slot = s.Items.First(p => p.Value.Name == bait).Key;
+            // the animals wander (World.Wander) as long as any player is in the scene: put them where the case needs them, under
+            // the world's lock, so neither an earlier test nor the clock has a say
+            foreach (int id in pets.ByTamable.Keys.Append(wild))
+                if (Context.Data.Monsters.TryGetValue(id, out var m) && m.Scene == 1024999) Stand(id, m.X, m.Z);
+            long now = GameClock.TickCount64;
+
+            // the wild one has wandered off from the tamable ones: its click is refused and the food kept
+            Stand(wild, wildDef.X + 60f, wildDef.Z);
+            Assert.False(s.UseItemOn(ViewId.BagItems, slot, wild));
+            Assert.False(s.Capturing);
+            Assert.Equal(1, s.Items[slot].Amount);
+
+            // both on their way, seen side by side now but bound for different places: what the player sees counts
+            Stand(wild, wildDef.X, wildDef.Z);
+            foreach (int id in new[] { wild, tame })
+            {
+                MonsterState walking = World.Monster(Context.Data.Monsters[id]);
+                walking.StartLeg(walking.X + (id == wild ? 40f : -40f), walking.Z, now, now + 600_000);
+            }
             s.UseItemOn(ViewId.BagItems, slot, wild);
+            Assert.True(s.Capturing, "the capture food did not reach a tamable fox on its way");
+            s.InterruptCapture("test");
+
+            // and standing
+            Stand(wild, wildDef.X, wildDef.Z);
+            Stand(tame, Context.Data.Monsters[tame].X, Context.Data.Monsters[tame].Z);
+            Assert.True(s.GiveItem(bait, 1));
+            s.UseItemOn(ViewId.BagItems, s.Items.First(p => p.Value.Name == bait).Key, wild);
             Assert.True(s.Capturing, "the capture food did not reach a tamable fox");
+            s.InterruptCapture("test");
             return 0;
         });
+
+        void Stand(int id, float x, float z)
+        {
+            MonsterState state = World.Monster(Context.Data.Monsters[id]);
+            (state.X, state.Z, state.WalkingUntil, state.Dead, state.Target) = (x, z, 0, false, null);
+        }
     }
 
     [Fact]

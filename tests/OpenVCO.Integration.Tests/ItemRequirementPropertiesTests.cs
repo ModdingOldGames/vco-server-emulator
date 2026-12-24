@@ -66,7 +66,7 @@ public sealed class ItemRequirementPropertiesTests
         lock (world.Sync)
         {
             ClientSession s = world.Sessions.First(x => x.Name == "itemneeds");
-            int slot = Enumerable.Range(1, ViewId.BagSlots).First(i => !s.Items.ContainsKey(i));
+            int slot = Enumerable.Range(1, ViewId.BagBaseSlots).First(i => !s.Items.ContainsKey(i));
             var dress = new ItemStack { Name = FemaleCasualDress, Photo = _fixture.Server.Context.Data.PhotoOf(FemaleCasualDress), Amount = 1 };
             s.Items[slot] = dress;
             s.Send(VoyageCentury.Core.Protocol.Packets.ViewPackets.AddItem(ViewId.BagItems, slot, ClientSession.ItemProperties(dress, slot)));

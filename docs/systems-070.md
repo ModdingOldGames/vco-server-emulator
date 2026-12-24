@@ -116,8 +116,21 @@ start|stop|status`. Test `Gaps070Tests.The_Oslo_Fleet_Contention_scores_Devil_an
 Window dlgLeaveExchange (feeds below). Fixed price **per piece**, the buyer chooses how many; 10 lots per seller, 7 per
 search page (the window's 7 rows); 24 or 48 hours, then the article comes back as a parcel from "Auction House" (mail
 window, online or not; checked on every auction word and at world entry); the seller is paid into his bank (online or
-not) minus a 5 % cut; silver only (pay type 4, points, is refused). Persisted. Text twins: `AskPostSellPut <view>
+not) minus a 5 % cut; silver only (pay type 4, points, is refused). Trade goods in the cabin are refused: a lot taken back or
+bought in another city would carry them there without the ship (`TradeGoodsStorageTests`). Persisted. Text twins: `AskPostSellPut <view>
 <index>` consigns a bag slot (instead of the cursor drop), `AskPostSellModify <Index> <price>` reprices at once.
+
+## Trade goods: bag, cabin and travel
+
+- A stack that was **bought** from a Trader has a cost (`ItemStack.Cost` > 0, `ClientSession.Bought`); gathered, looted,
+  crafted and quest goods have none. Merging never makes a bought stack free (`MixedCost`).
+- Bought goods lie in the cabin and leave it only by sale. Goods without a cost stay in the bag, where the Trader buys them
+  at the same price and without Eloquence experience; those in the cabin may be taken out aboard or beside the Docker.
+  Exception: the original 0.70 client sells from the cabin cells of its Trader window only, so there the goods in the bag
+  still move into the cabin when the window opens.
+- *Return home* and the pet's Sense are refused with bought goods aboard, except inside the same city
+  (`ClientSession.GoodsTravel.cs`). Nobody is trapped by it: from an instance or the Roman Arena the captain comes out
+  where he went in, and where no way on foot leads to a Docker or a berth he goes home with his goods.
 
 ## Sailor bar quiz
 
@@ -518,7 +531,7 @@ What OpenVCO does:
   client HarvestPanel "Seed:" button). The seed list holds what the Botany Study level and the best hoe can grow, with the counts in
   the bag, the bank (as last seen open; "?" before that) and the ship's cabin. Seeds missing from the bag are fetched from the
   warehouse (or the shared storage: TakeUp 26), or from the ship's cabin: a right-click on a cabin slot aboard or within 8 m
-  of the port's Docker moves the stack into the bag (ClientSession.Cabin.cs; trade goods stay; the 0.70 cabin rules for other
+  of the port's Docker moves the stack into the bag (ClientSession.Cabin.cs; bought trade goods stay; the 0.70 cabin rules for other
   articles are not known [server]). Then it wears the hoe, walks to the chosen district (else the nearest where the seed grows
   wild) and loops: harvest own ripe plants (the object's ripe model, the "[Owner]'s foliage" name) and take the harvest out
   of the Pick Up window, walk onto a free point of the rows (3 m x 2 m around the district's middle, as the video's field)

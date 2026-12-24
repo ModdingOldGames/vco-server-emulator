@@ -120,6 +120,8 @@ public sealed partial class Generator
     {
         public int Group { get; init; }
         public string Title { get; init; } = "";
+        /// <summary>The hashed word stems of the title (<see cref="BboStemKey"/>).</summary>
+        public HashSet<string> Stems { get; init; } = [];
         public int? Silver { get; init; }
         public int? Reputation { get; init; }
         public int? Amity { get; init; }
@@ -149,6 +151,8 @@ public sealed partial class Generator
         {
             Group = Int(row.GetValueOrDefault("bbo_group") ?? "") ?? 0,
             Title = row.GetValueOrDefault("bbo_title") ?? "",
+            Stems = row.TryGetValue("title_stems", out string? stems) ? stems.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet()
+                : BboStems(row.GetValueOrDefault("bbo_title") ?? "").Select(BboStemKey).ToHashSet(),
             Silver = Int(row.GetValueOrDefault("silver") ?? ""),
             Reputation = Int(row.GetValueOrDefault("reputation") ?? ""),
             Amity = Int(row.GetValueOrDefault("amity") ?? ""),
@@ -190,7 +194,10 @@ public sealed partial class Generator
         [127] = "BBO 'Fashion show task- Adventure and treasury' is a later version of 'Costume Day'",
     };
 
-    private static HashSet<string> BboStems(string text)
+    /// <summary>A stem as the published table has it: a short hash.</summary>
+    internal static string BboStemKey(string stem) => OpenVCO.Formats.I18n.HiddenKey.Of(stem)[3..15];
+
+    internal static HashSet<string> BboStems(string text)
     {
         var stop = new HashSet<string>(StringComparer.Ordinal) { "the", "of", "and", "for", "to", "in", "on", "with", "from", "about", "at", "by" };
         string clean = Regex.Replace(Regex.Replace(text.ToLowerInvariant(), @"\(\d+/\d+\)", " "), "[^a-z ]", " ");
@@ -272,7 +279,7 @@ public sealed partial class Generator
     {
         string id = $"{q.Id} '{q.Name}'";
         if (BboOtherTask.TryGetValue(q.Id, out string? other)) { BboCount(_bboSkipped, "quests"); BboNote("quests", $"{id}: {other}: skipped"); return; }
-        if (!BboSameTask.Contains(q.Id) && r.Title.Length > 0 && !BboStems(q.Name).Overlaps(BboStems(r.Title)))
+        if (!BboSameTask.Contains(q.Id) && (r.Title.Length > 0 || r.Stems.Count > 0) && !BboStems(q.Name).Select(BboStemKey).Any(r.Stems.Contains))
         {
             BboCount(_bboSkipped, "quests");
             BboNote("quests", $"{id}: BBO title '{r.Title}' shares no word with ours: skipped");

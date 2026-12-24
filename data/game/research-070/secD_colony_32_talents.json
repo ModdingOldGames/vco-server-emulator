@@ -1,0 +1,322 @@
+[
+  {
+    "suspend_key": "GatherigDevRoute-Fishing",
+    "true_max_level": "5",
+    "node_name": "_h:4b89239d1f32370909ab6bbb46f2fe4a",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:c8727acfbcd9eae508fad012d8f53bc8 | _h:89bec966f914fff80d738aaa4c1d12d0 | _h:e72cb1e3c46efd6e104ce1026a4a9e9a | _h:76f9c9a5183660e2b90175827cda1b39 | _h:8b1a354084b91baedae0ff90267bf98d | _h:d307a8c6be27514c9d6aed857f1a9c2e | _h:91e95705401e873b3fffeda698db09d6",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#GatherigDevRoute-Fishing",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "GatheringDevRoute-Crop",
+    "true_max_level": "5",
+    "node_name": "_h:36a28a1c59b5085d56a32390be816323",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:f2ec5c644c4ae8b91ef4935fe1fa9f09 | _h:89bec966f914fff80d738aaa4c1d12d0 | _h:2d3b462d48fde57428514de641fec106 | _h:574fdeba4664074fcda0d4c0613f764f | _h:f1d09fbaf23069d32e71c37046fcd4b7 | _h:5a0b60e37f007fa785dad3747662938e | _h:fee9b7526923eefa27ef66f61bd083d0",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#GatheringDevRoute-Crop",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "GatheringDevRoute-Ore",
+    "true_max_level": "5",
+    "node_name": "_h:17270cb614ef0d216c713f09b8ebe3d6",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:246fe0603e4cddb2c957deba6cbf3fb7 | _h:89bec966f914fff80d738aaa4c1d12d0 | _h:bcbc49d330533a85aa4897a6037e5e5a | _h:1a7af7abca378c9b188bd95384cf2d05 | _h:621725e5ea8329fee93e9dc2dfbde1c2 | _h:82ecf544824b67a69df09291ab290e35 | _h:9eeb2310fae1f893811f4abbad115e57",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#GatheringDevRoute-Ore",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "GatheringDevRoute-Timber",
+    "true_max_level": "5",
+    "node_name": "_h:f58629a3b4b667e97bf353ab6f8e4da3",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:ae9c959a5f6b89eb31c837f10add8b47 | _h:89bec966f914fff80d738aaa4c1d12d0 | _h:de4da5c066fe4d16d7b9f298419643c7 | _h:0cb6e5ba12208ea2651e34f898e3a094 | _h:3f8ddf7a9d610a86acf0b863b85b2f8e | _h:96eaa17ded772d95d4734b14652f2e47 | _h:57d53d56cbb14a28de11f99c95b5f818",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#GatheringDevRoute-Timber",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-AdvRandD",
+    "true_max_level": "1",
+    "node_name": "_h:74c17302b91d4ca239235d639ee2b24e",
+    "index_and_prereq_requirements": "required: _h:02ec91fbba70f6914376db52910e92d5, Required points: 1",
+    "effects_description": "_h:23bbd32e73094ddc3eca442dc30373d3 | _h:f0fc7bbe279e0e5dadf453215b0827a1 | _h:bd6bb4cc6548d73336041f77335759b9",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-AdvRandD",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Armor",
+    "true_max_level": "1",
+    "node_name": "_h:01b2f2868e19b52f404d90ba2c0000c9",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:86682b87bb4dd370da3a45ffc9f95eb0 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:02ab32de83e1efac6c8660a0ab66bdd9",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Armor",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Axe",
+    "true_max_level": "1",
+    "node_name": "_h:11964cf2913dabe83f49dc8d9cc20d38",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:b522abdaff0fb409b9fb7088f2ae3336 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:322d0c762dc456901b7a05a6d18510de",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Axe",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Chapeau",
+    "true_max_level": "1",
+    "node_name": "_h:b23f1e25f7f7d7adbe684caf7cfa7435",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:85772cc802025c23164fca8e07840fbf | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:a91721250796252cf3bd9a757f8346f4",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Chapeau",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-DevPaper",
+    "true_max_level": "4",
+    "node_name": "_h:02ec91fbba70f6914376db52910e92d5",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:157f2b16f61781a1792452b37a106c6f | _h:89bec966f914fff80d738aaa4c1d12d0 | _h:867051ab5141fd617d705179df421e9c | _h:33a91aeea870de43586e4ab454fa7743 | _h:70b08f25ef39a1f8eed4a8389dd07267 | _h:34e5dfff47c378450dfdaed3eda49273",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-DevPaper",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Garment",
+    "true_max_level": "1",
+    "node_name": "_h:1d4361cd5a548d512123dc53be2aedad",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:257bd63b0ee9191b73c431ddf7b68842 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:c802e61dce08292f6b882055b9b54bbe",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Garment",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Glaive",
+    "true_max_level": "1",
+    "node_name": "_h:163a8e9bced1078db0f0223e4819d924",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:85114fa3dcadbdf73f67dad56640cf37 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:322d0c762dc456901b7a05a6d18510de",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Glaive",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Helmet",
+    "true_max_level": "1",
+    "node_name": "_h:7ab6a36ec01b8be3a798fc155fd63568",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:b3fa61db1cfe13a7745000edb3c52425 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:c802e61dce08292f6b882055b9b54bbe",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Helmet",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Leder",
+    "true_max_level": "1",
+    "node_name": "_h:983c0006d3a4b57ae202c0e239180400",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:827aaf61d0e15c4233d2a67eb9f1eaf8 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:02ab32de83e1efac6c8660a0ab66bdd9",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Leder",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-LederHut",
+    "true_max_level": "1",
+    "node_name": "_h:c36d8e7457d75d5f1dba68984bae173b",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:6992b07c0e6f5df17069da043ebde538 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:02ab32de83e1efac6c8660a0ab66bdd9",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-LederHut",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Pistol",
+    "true_max_level": "1",
+    "node_name": "_h:989acbd8c8d613664cfec3e917499759",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:4a3f3e55f50ddf2dcd81a28bcec7b445 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:322d0c762dc456901b7a05a6d18510de",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Pistol",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "IndustryDevRoute-Sword",
+    "true_max_level": "1",
+    "node_name": "_h:67a8dbb2fcd8e9a8c12d9f68d1a74e6a",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:4b751985e299c83d3c861f30da6f76d7 | _h:b8bbc94086cacd059db7708cb234b7a7 | _h:322d0c762dc456901b7a05a6d18510de",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#IndustryDevRoute-Sword",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-ArtiExpert",
+    "true_max_level": "4",
+    "node_name": "_h:7ac7e53fc6e87f1e7fac66022bf45f59",
+    "index_and_prereq_requirements": "required: _h:4ac83381ad1a107e98b55dd3ff9c80bf, Required points: 1",
+    "effects_description": "_h:45f64fb8302e307bdcdbd32b581d436a | _h:4d3528253fb9604b6cde67f918514fa2 | _h:0b79af0bd0b2169b95438ea14e1e04cd | _h:c997fc769436542f3f72f419f5432dd1 | _h:997b15b7a3792fb50348e4fb30ba016f | _h:4ab405e37cae07b84589c564387369a2",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-ArtiExpert",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-Artillery",
+    "true_max_level": "1",
+    "node_name": "_h:4ac83381ad1a107e98b55dd3ff9c80bf",
+    "index_and_prereq_requirements": "required: _h:2924e32affe9c803234796f303768382, Required points: 4",
+    "effects_description": "_h:86ea2140216334d57caada762c171c4d | _h:4c6931db6ed31ddbf9cfbb51b1b2ee7f | _h:e8cfeb9cdabc261898a67f78da22d78b",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-Artillery",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-FlagShip",
+    "true_max_level": "1",
+    "node_name": "_h:e5052b257dbf4ea7d56bdc54e6d32db5",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:6ef449e2c75279ca726e149373555aa0 | _h:c19270a36e16463112dd42cf95d82c26 | _h:f885b6da1cd55968c5c8255299b588d1",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-FlagShip",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-GunShip",
+    "true_max_level": "1",
+    "node_name": "_h:d749735b25a81b742deffa9a67ee9d2e",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:101c217b3cd36b62cab33f3da2f3e1d3 | _h:bafaa61ec0c260f8a4857c2e9030f2ed | _h:39497972f496d9704a4835ba0b6970a7",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-GunShip",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-MerchantShip",
+    "true_max_level": "1",
+    "node_name": "_h:28454ea0e6560035c4a2b9e5f22c01f0",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:ae9d7202286b054aea8805629ee4775b | _h:bafaa61ec0c260f8a4857c2e9030f2ed | _h:1b83fbccf1f6fb37f91a828c5fec7ae8",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-MerchantShip",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-Navy",
+    "true_max_level": "4",
+    "node_name": "_h:2924e32affe9c803234796f303768382",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:a0fd1a20b17e23a31b471634376fc1b2 | _h:c19270a36e16463112dd42cf95d82c26 | _h:79a4399ecb3eaf347dad0c4d66c79265 | _h:a464cf5b5ea88b8a655773db04f33e84 | _h:0db806e1f3971050bbb7890c8a3309d7 | _h:36025034d7e5cb9039afab1195154295",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-Navy",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-ShipArmor",
+    "true_max_level": "1",
+    "node_name": "_h:805260494bc998d85906282942583733",
+    "index_and_prereq_requirements": "required: _h:2924e32affe9c803234796f303768382, Required points: 1",
+    "effects_description": "_h:1758dcff0b160963f40fe3d3f70a5a37 | _h:0c434e578383904c3020ddb675b84c7e | _h:83f41e8ee1fd7b5eec38ef1a5c550ce1",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-ShipArmor",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-ShipHook",
+    "true_max_level": "1",
+    "node_name": "_h:8d319142b590cbb5779ec5d36486da06",
+    "index_and_prereq_requirements": "required: _h:2924e32affe9c803234796f303768382, Required points: 1",
+    "effects_description": "_h:5b958b52a4c7f27858a6e36c9d8273d3 | _h:0c434e578383904c3020ddb675b84c7e | _h:83f41e8ee1fd7b5eec38ef1a5c550ce1",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-ShipHook",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-ShipHorn",
+    "true_max_level": "1",
+    "node_name": "_h:a6a6208512838fb8e2afbafce31096de",
+    "index_and_prereq_requirements": "required: _h:2924e32affe9c803234796f303768382, Required points: 1",
+    "effects_description": "_h:978bd25153ffa6d2d17b62ed1a66f225 | _h:0c434e578383904c3020ddb675b84c7e | _h:83f41e8ee1fd7b5eec38ef1a5c550ce1",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-ShipHorn",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-ShipSymbol",
+    "true_max_level": "1",
+    "node_name": "_h:77d3a2f560cd4c181eadec66b6530089",
+    "index_and_prereq_requirements": "required: _h:2924e32affe9c803234796f303768382, Required points: 1",
+    "effects_description": "_h:59ef36716a02611f97db8b9bea23f599 | _h:0c434e578383904c3020ddb675b84c7e | _h:83f41e8ee1fd7b5eec38ef1a5c550ce1",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-ShipSymbol",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "MilitaryDevRoute-YachtShip",
+    "true_max_level": "1",
+    "node_name": "_h:ac57272a956535eef5aaf08756785320",
+    "index_and_prereq_requirements": "required: _h:74c17302b91d4ca239235d639ee2b24e, Required points: 1",
+    "effects_description": "_h:ff7c53284637d17a584380dc5571ba76 | _h:bafaa61ec0c260f8a4857c2e9030f2ed | _h:3f9642490d3103e26907687c235da55d",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#MilitaryDevRoute-YachtShip",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "TradeDevRoute-CommIncorp",
+    "true_max_level": "2",
+    "node_name": "_h:65529e708fdcdce6a059abecdf0127e7",
+    "index_and_prereq_requirements": "required: _h:76991e0d53363d5b2f2c418f464f6bf6, Required points: 2",
+    "effects_description": "_h:49f8da8ab0e277f9118d7df8432835e6 | _h:7df947ca2a00e88edb047448cec6d48f | _h:23ade2eed0634ad322de9d949188ec79 | _h:eeb059aeb09b6f79b0492a07aee6477c",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#TradeDevRoute-CommIncorp",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "TradeDevRoute-GoodSupply",
+    "true_max_level": "5",
+    "node_name": "_h:dfc7346b76d0e336dfd00b66f94f0684",
+    "index_and_prereq_requirements": "required: _h:36bc4f96e10f23c4e6bfc7189dd8ba67, Required points: 1",
+    "effects_description": "_h:4909122722cf02d7e98bf24e485615d3 | _h:5ca4293ecb2fadd953e434618e8e426a | _h:9a33ebaf35226fb710dff5e38ea320ec | _h:cbd198296303d88593939d019cad35b3 | _h:30396e8e95b36a2eb6dd64106dc987f2 | _h:1c9e3650dac338530200b1b2d591f819 | _h:fc817f611ef55bd6261b2d3372890ec5",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#TradeDevRoute-GoodSupply",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "TradeDevRoute-Profit",
+    "true_max_level": "2",
+    "node_name": "_h:76991e0d53363d5b2f2c418f464f6bf6",
+    "index_and_prereq_requirements": "required: _h:36bc4f96e10f23c4e6bfc7189dd8ba67, Required points: 1",
+    "effects_description": "_h:82601f8e54fbba246f3f84fa6cf7301b | _h:5ca4293ecb2fadd953e434618e8e426a | _h:d2e039385e6c4b59c3db790b8ff0bfd1 | _h:e19eafb43d0013819834a7db075498f4",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#TradeDevRoute-Profit",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "TradeDevRoute-TaxDes",
+    "true_max_level": "2",
+    "node_name": "_h:92a4e6ea1b905cb5e503931f1e5e326a",
+    "index_and_prereq_requirements": "required: _h:dfc7346b76d0e336dfd00b66f94f0684, Required points: 3",
+    "effects_description": "_h:4ed88acad793317eb8c0add86638f82a | _h:97c7711de21fc98c3cc0188f69406f91 | _h:814b745bd037ffa58d042fa0541e5ede | _h:03bdadeb82053cfe81270c94dd029c32",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#TradeDevRoute-TaxDes",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  },
+  {
+    "suspend_key": "TradeDevRoute-TradeOpen",
+    "true_max_level": "1",
+    "node_name": "_h:36bc4f96e10f23c4e6bfc7189dd8ba67",
+    "index_and_prereq_requirements": "",
+    "effects_description": "_h:100c112a3183436639149ba0b1d1b586 | _h:c19270a36e16463112dd42cf95d82c26 | _h:b7db0295604ca71fd6920f255d6d37a1",
+    "source_url": "0.70 install: resource/ini/window/suspend/data/Suspend.ini#TradeDevRoute-TradeOpen",
+    "source_date_or_version": "0.70 (2009-09 IGG English client)",
+    "confidence": "high"
+  }
+]

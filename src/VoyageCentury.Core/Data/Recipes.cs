@@ -25,6 +25,13 @@ public sealed class RecipeDefinition
     /// vc.woniu.com cjwt (2008): "to compose an item you must first learn its drawing; plain drawings are sold by NPCs, high
     /// ones come from quests and pirates" [medium].</summary>
     public string Drawing { get; set; } = "";
+    /// <summary>Further drawings that teach the same recipe (a Dragon weapon: its Order of the Dragon pattern is
+    /// &lt;see cref="Drawing"/&gt;, and the 0.70 per-weapon drawing the sea bosses still drop teaches that one weapon too).</summary>
+    public List<string> AlsoTaughtBy { get; set; } = [];
+    /// <summary>The drawing teaches this recipe (its own or one of &lt;see cref="AlsoTaughtBy"/&gt;).</summary>
+    public bool TaughtBy(string drawing) => drawing.Length > 0 && (Drawing == drawing || AlsoTaughtBy.Contains(drawing));
+    /// <summary>A learned drawing teaches it (or it needs none).</summary>
+    public bool KnownWith(ICollection<string> learned) => Drawing.Length == 0 || learned.Contains(Drawing) || AlsoTaughtBy.Any(learned.Contains);
     /// <summary>Base success chance at the required skill level (0: always succeeds). Each skill level above adds
     /// <see cref="RecipeRules.SuccessPerLevelPercent"/> up to <see cref="RecipeRules.MaxSuccessPercent"/>; a failed attempt uses half of each material.</summary>
     public int SuccessPercent { get; set; }
@@ -217,7 +224,7 @@ public sealed class RecipeBook
     public bool IsDrawing(string item) => item.Length > 0 && DrawingBases.ContainsKey(item);
 
     /// <summary>The recipes a drawing teaches.</summary>
-    public IEnumerable<RecipeDefinition> TaughtBy(string drawing) => All.Where(recipe => recipe.Drawing == drawing);
+    public IEnumerable<RecipeDefinition> TaughtBy(string drawing) => All.Where(recipe => recipe.TaughtBy(drawing));
 
     private bool _drawingsPlaced;
 
@@ -252,7 +259,9 @@ public sealed class RecipeBook
                 if (!first || elsewhere?.Contains(drawing) == true || DrawingSources.ContainsKey(drawing)) continue;
                 dropped++;
                 DrawingBases.Remove(drawing);
-                foreach (RecipeDefinition recipe in TaughtBy(drawing).ToList()) recipe.Drawing = "";
+                foreach (RecipeDefinition recipe in TaughtBy(drawing).ToList())
+                    if (recipe.Drawing == drawing) recipe.Drawing = "";
+                    else recipe.AlsoTaughtBy.Remove(drawing);
             }
             return (sold, dropped);
         }

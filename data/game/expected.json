@@ -1,0 +1,147 @@
+{
+  "buffs.json": {
+    "Counts": {
+      "Buffs": 856,
+      "ItemProps": 69,
+      "ItemSkills": 506
+    },
+    "Digest": "5dd9a960d194f81ba29ca4d427696062"
+  },
+  "discoveries.json": {
+    "Counts": {
+      "Discoveries": 1388
+    },
+    "Digest": "ad986e8f61f96849084da82f001ee81d"
+  },
+  "economy.json": {
+    "Counts": {
+      "Rules": 10,
+      "Ports": 47
+    },
+    "Digest": "470e5bea8b80172dccf2512f94259619"
+  },
+  "guards.json": {
+    "Counts": {
+      "Surveyed": 48,
+      "Posts": 397
+    },
+    "Digest": "4531461304630c2ad37968c8052a94f2"
+  },
+  "items.json": {
+    "Counts": {
+      "Goods": 3722,
+      "ItemProps": 3708,
+      "ItemPropsResearch": 799
+    },
+    "Digest": "6512e29489dbeae9c89fcceed64d1adf"
+  },
+  "monsters.json": {
+    "Counts": {
+      "Creatures": 296,
+      "Spawns": 2108
+    },
+    "Digest": "aa819db185f644c75df8af54c04e3d22"
+  },
+  "npcs.json": {
+    "Counts": {
+      "Npcs": 1102
+    },
+    "Digest": "cfb62b934a7f2d115a2626c89f2fa65f"
+  },
+  "quests.json": {
+    "Counts": {
+      "Quests": 1598
+    },
+    "Digest": "b19f7ec0ecdd5bb5e0418f01f7312996"
+  },
+  "recipes.json": {
+    "Counts": {
+      "Rules": 3,
+      "Families": 6,
+      "Drawings": 299,
+      "DrawingSources": 160,
+      "DrawingDrops": 43,
+      "Recipes": 637
+    },
+    "Digest": "b6b2a845813e888dcd649b96d511fdd2"
+  },
+  "research070.json": {
+    "Counts": {
+      "Professions": 5,
+      "Stunts": 132,
+      "ColonyTalents": 32,
+      "Colony": 12,
+      "Fleets": 8,
+      "SailorBar": 6,
+      "Market": 4,
+      "Rankings": 3,
+      "Buffs": 2,
+      "Arenas": 3,
+      "Instances": 2,
+      "Keys": 8,
+      "Bosses": 10,
+      "Patches": 6,
+      "Events": 7,
+      "Ships": 10
+    },
+    "Digest": "22483b135212e0c189e53dbf091a6552"
+  },
+  "resources.json": {
+    "Counts": {
+      "Rules": 6,
+      "LootTables": 260,
+      "LootByModel": 65,
+      "Nodes": 159,
+      "WildPlants": 493
+    },
+    "Digest": "6811f7f6fd99eadc35ae3d428c410b46"
+  },
+  "scenelinks.json": {
+    "Counts": {
+      "Links": 564
+    },
+    "Digest": "cc2148f905763ba38add73c6ab1ed836"
+  },
+  "scenes.json": {
+    "Counts": {
+      "Scenes": 289
+    },
+    "Digest": "b59616b7fcbd9b452b80fb13c2a67f0c"
+  },
+  "server-articles.json": {
+    "Counts": {},
+    "Digest": "4a43eaf08fa8fae283dccbd93ae0f0c6"
+  },
+  "shipyards.json": {
+    "Counts": {
+      "Ports": 62,
+      "Ships": 40,
+      "Rebuilds": 2
+    },
+    "Digest": "6ecef62fba7054d42d15d40ea6dc2b86"
+  },
+  "skills.json": {
+    "Counts": {
+      "Skills": 17,
+      "Caps": 4,
+      "Tutors": 21
+    },
+    "Digest": "d937dc4cf15fba06bda6ef9c0e166ea7"
+  },
+  "strings.json": {
+    "Counts": {
+      "Strings": 14939
+    },
+    "Digest": "fd180f8be1c7b1b3ee8123fdd55ab5b0"
+  },
+  "treasures.json": {
+    "Counts": {
+      "Rules": 24,
+      "Npcs": 2,
+      "Treasures": 110,
+      "Spots": 139,
+      "PieceSpots": 87
+    },
+    "Digest": "bfbfc32cb33d573f23a9127143eb7e7a"
+  }
+}

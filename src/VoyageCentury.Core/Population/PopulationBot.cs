@@ -66,6 +66,10 @@ public sealed class PopulationBot
     public long NextErrand { get; set; }
     /// <summary>No unloading trip before this (a bag that stays heavy after one: only kept articles left).</summary>
     public long NextUnload { get; set; }
+
+    /// <summary>Close to the run load, or past it, after an unload that found nothing more to part with (worn gear, tools,
+    /// quest articles): no further try before this time.</summary>
+    public long OverloadedUntil { get; set; }
     /// <summary>When the next idle spell in town is due (ActivitySimulator.IdleSpell; 0 = not drawn yet).</summary>
     public long NextIdle { get; set; }
     /// <summary>No errand check (lessons, gear, ships: scans of shops and auction lots) before this.</summary>

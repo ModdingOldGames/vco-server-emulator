@@ -113,8 +113,8 @@ public sealed partial class ClientSession
         float ax, az, reach;
         if (Context.Data.Monsters.TryGetValue(target, out MonsterDefinition? clicked) && clicked.Scene == Scene)
         {
-            MonsterState at = Context.World.Monster(clicked, Copy);
-            (ax, az, reach) = (at.X, at.Z, TamableClickSlack);
+            (float seenX, float seenZ) = Context.World.Monster(clicked, Copy).SeenAt(GameClock.TickCount64);
+            (ax, az, reach) = (seenX, seenZ, TamableClickSlack);
         }
         else
         {
@@ -128,7 +128,8 @@ public sealed partial class ClientSession
             if (species.Bait != food.Key || !Context.Data.Monsters.TryGetValue(id, out MonsterDefinition? tamable) || tamable.Scene != Scene) continue;
             MonsterState state = Context.World.Monster(tamable, Copy);
             if (state.Dead) continue;
-            float dx = state.X - ax, dz = state.Z - az, distance = dx * dx + dz * dz;
+            (float seenX, float seenZ) = state.SeenAt(GameClock.TickCount64);
+            float dx = seenX - ax, dz = seenZ - az, distance = dx * dx + dz * dz;
             if (distance <= bestDistance) { bestDistance = distance; best = id; }
         }
         return best;
@@ -168,13 +169,15 @@ public sealed partial class ClientSession
             return false;
         }
         (float x, float z) = Mover.Now();
-        float dx = state.X - x, dz = state.Z - z;
+        // where the player sees it, not where its walk will end (the animals wander)
+        (float seenX, float seenZ) = state.SeenAt(GameClock.TickCount64);
+        float dx = seenX - x, dz = seenZ - z;
         if (dx * dx + dz * dz > PetRule.CatchRange * PetRule.CatchRange)
         {
             SystemMessage($"Get closer: the animal must be within {PetRule.CatchRange:0} m.");
             return false;
         }
-        if (FreeSlot(Items, ViewId.BagSlots) == 0)
+        if (FreeSlotIn(ViewId.BagItems) == 0)
         {
             SystemMessage("Your bag has no room for a whistle.");
             return false;
@@ -199,7 +202,7 @@ public sealed partial class ClientSession
         };
         ClearRoute();
         // ActGroup 315 "search0": crouched, busy with something on the ground
-        PlayAction(Context.Data.Actions.IndexOf("315") is >= 0 and int busy ? busy : 0, "(capturing)", faceAt: (state.X, state.Z));
+        PlayAction(Context.Data.Actions.IndexOf("315") is >= 0 and int busy ? busy : 0, "(capturing)", faceAt: (seenX, seenZ));
         Send(ChatPackets.Script(monster.Id, $"scPetCatch {PetRule.CatchSeconds} {species.Name.Replace(' ', '\u0003')}"), "(capture bar)");
         // pet_texts [IGG 2007 FAQ]
         SystemMessage("Don't move when you arrest the monster, otherwise your pet catching would fail.", SystemMessageKind.Prompt);

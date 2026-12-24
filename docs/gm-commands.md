@@ -68,6 +68,7 @@ Open to every player:
 | Command | What |
 |---|---|
 | `/where`, `/who` | position, who is online |
+| `/version` | the server's version and commit (also printed on the console at start) |
 | `/pk`, `/duel`, `/bounty`, `/pvp` | PvP switch, duels, bounties, PvP status |
 | `/guildwar`, `/siege`, `/sieges` | guild war, siege declaration, siege info |
 | `/explore`, `/authenticate` | land exploration and appraisal (the skills' word commands) |
@@ -92,7 +93,9 @@ GM / QA (need `Admin`):
 | `/talk <npc>`, `/opt <n> [target]`, `/prologue` | talk to any NPC from anywhere, dialogue options, start the prologue |
 | `/as <player> <command>` | run a command as another player |
 | `/prop <name> <value>`, `/script <text>`, `/helm arcs\|straight`, `/devstate ...` | raw properties and scripts, QA switches, the client's Quick Start state |
-| `/weather <type\|off> [wind] [hour]`, `/storm [now\|off]` | weather override (wind on the 0-12 scale, display only), storms |
+| `/weather`, `/weather <clear\|cloudy\|gathering\|drizzle\|rain\|heavy\|thunder\|clearing\|mist> [city]`, `/weather auto [city]` | show, hold or release a city's weather, for everybody there (docs/city-weather.md) |
+| `/weather hour <0-23\|off>`, `/weather <type\|off> [wind] [hour]` | for you alone: time of day; raw sky override (wind on the 0-12 scale, display only) |
+| `/storm [now\|off]` | storms on the world map |
 | `/wind [level] [degrees]` | show the sea wind and its speed factor on your course; on the high seas set its level and direction (it drifts on from there; SeaWind) |
 | `/event force\|off\|clear\|list`, `/roman open\|close`, `/fleetbattle start\|stop\|status`, `/siegestart <port>` | events and battles out of schedule |
 | `/encounter [kinds]`, `/traffic ...` | pirate encounter now, ambient sea traffic |

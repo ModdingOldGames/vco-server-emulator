@@ -118,6 +118,7 @@ public sealed class GuideTests
     {
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.ClientPath = TestEnvironment.ClientPath!; // the install the other tests use, not whatever emulator.json names
         return new GuideTables.Context(settings, GameData.Load(settings));
     }
 }

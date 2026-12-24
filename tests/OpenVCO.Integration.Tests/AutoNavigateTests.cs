@@ -178,7 +178,10 @@ public sealed class AutoNavigateTests
                     return s.Scene == 1000001 && links.InScene(s.Scene).All(l => l.DistanceTo(x, z) > l.Radius + 12f);
                 }
             }
-            Assert.True(await DriveAsync(client, pilot.Update, OpenWater, TimeSpan.FromSeconds(20)), "the route never left the sea exits behind");
+            // How long that takes hangs on the wind of the day (WindRules: light or contrary wind sails far slower), so the clock
+            // runs fast while she is under way.
+            using (ClockGear gear = ClockGear.WhileMoving(client, fast: 5))
+                Assert.True(await DriveAsync(client, pilot.Update, OpenWater, TimeSpan.FromSeconds(120), gear), "the route never left the sea exits behind");
             Assert.Equal(VoyageState.Sailing, pilot.State);
 
             client.Say("/encounter");

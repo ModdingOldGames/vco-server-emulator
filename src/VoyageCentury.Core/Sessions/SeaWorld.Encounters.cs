@@ -183,7 +183,7 @@ public sealed partial class SeaWorld
         EncounterCount++;
         Log.Info("Sea", $"encounter: {session.Name} meets {group} (rank {rank}, {count} ship(s)) in scene {session.Scene}{(region != null ? " (" + region.Name + ")" : "")}");
 
-        if (!navy && !forced && session.SkillLevel("SKILL_SEABATTLE") >= pirate.Level + Math.Max(1, rules.ThreatenLevelMargin))
+        if (!navy && !forced && TradeRules.TurnsAway(rules, session.SkillLevel("SKILL_SEABATTLE"), pirate.Level))
         {
             session.SystemMessage($"Sails on the horizon: {group} sights your colours and turns away.");
             session.SeaEvent(0, "Threatened", rank, count, group);
@@ -199,8 +199,7 @@ public sealed partial class SeaWorld
             Kinds = forced ? kinds!.ToList() : [],
             Count = count,
             Navy = navy,
-            Bribe = Math.Max(10, rules.BribeSilverPerLevel * pirate.Level * count
-                * (100 - Math.Clamp(session.UniqueSkillLevel("US_NEGOTIATE") * rules.NegotiationPercentPerLevel, 0, rules.MaxNegotiationPercent)) / 100),
+            Bribe = TradeRules.Bribe(rules, pirate.Level, count, session.UniqueSkillLevel("US_NEGOTIATE")),
             Deadline = now + Math.Max(1, rules.AnswerSeconds) * 1000L,
             Scene = session.Scene,
             X = session.Mover?.Now().X ?? 0f,
@@ -336,6 +335,7 @@ public sealed partial class SeaWorld
             definition.Copy = session.Copy;
             definition.Navy = pending.Navy;
             if (definition.Navy) definition.SailCloth = SeaNpcDefinition.PearlWhiteSailCloth;
+            Dress(definition, pending.Navy ? SeaShipLooks.Navy : SeaShipLooks.Pirate, pending.Prefix, pending.Scene, pending.X, pending.Z);
             definition.RespawnSeconds = 0;
             definition.AggroRadius = Combat.Encounters.EscapeDistance;
             definition.Heading = (int)(Math.Atan2(x - sx, z - sz) * 1800.0 / Math.PI + 3600) % 3600;
@@ -459,7 +459,7 @@ public sealed partial class SeaWorld
         if (navy) return Math.Clamp(2 + session.Notoriety, 2, Math.Max(2, Combat.Ranks.Count));
         int min = region?.MinRank ?? 1, max = region?.MaxRank ?? 4;
         double cargo = CargoLevel(session);
-        if (cargo > 0) return Math.Clamp((int)Math.Round(cargo), min, Math.Max(min, max));
+        if (cargo > 0) return TradeRules.LadenRank(cargo, min, max);
         // No goods aboard: opportunists sized to the captain (his Sea Battle level and his ship), never above the region's top.
         int wanted = Math.Min(1 + session.SkillLevel("SKILL_SEABATTLE") / 12, session.ShipTier + Math.Max(0, Combat.Encounters.NoCargoRankAboveShipTier));
         return Math.Clamp(wanted, 1, Math.Max(1, max));

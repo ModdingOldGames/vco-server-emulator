@@ -50,6 +50,10 @@ namespace OpenVCO.Protocol
 
         public static string GetPlayerInfo(string name) => "GetPlayerInfo " + name;
 
+        /// <summary>OpenVCO: "Language &lt;code&gt;" switches the session's text tables while playing (docs/i18n.md); the login
+        /// message already carries the language the client started with.</summary>
+        public static string Language(string code) => "Language " + code;
+
         internal static string F(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
     }
 }

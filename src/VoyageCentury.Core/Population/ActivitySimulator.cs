@@ -26,6 +26,11 @@ public sealed partial class ActivitySimulator
     /// <summary>A bag past this share of the most a character carries running sends the bot to town to get rid of articles
     /// (auction house, shop, warehouse) until it is down to <see cref="UnloadTo"/>.</summary>
     public const float HeavyShare = 0.75f, UnloadTo = 0.5f;
+
+    /// <summary>A bag with this few free slots (of 18) is unloaded as well, until this many are free; when only kept articles
+    /// are left in it the bot looks again after six hours [server choice].</summary>
+    public const int CrowdedSlots = 2, RoomySlots = 6, CrowdedRetrySeconds = 6 * 3600;
+    private const float NearLine = 0.1f;
     /// <summary>Potions of one kind a bot keeps when it unloads (the surplus is sold).</summary>
     public const int MedicineKept = 20;
 
@@ -218,7 +223,7 @@ public sealed partial class ActivitySimulator
             return Place(Errand, CityOf(here.Scene, random), now, now + random.Next(120, 300));
         }
         // past the run load a player unloads (sells, stores, throws away) before walking on, whenever his last unload was
-        if (Heavy(record) && (now >= bot.NextUnload || Overloaded(record)))
+        if (now >= bot.NextUnload && (Heavy(record) || Crowded(record)) || Overloaded(record) && now >= bot.OverloadedUntil)
             return Place(Unload, CityOf(here.Scene, random), now, now + random.Next(120, 300));
         var options = new List<(string Kind, double Weight)>();
         int maxLevel = MaxMonsterLevel(record);
@@ -336,8 +341,11 @@ public sealed partial class ActivitySimulator
         double stunts = StuntDamagePerKill(record, skill, perHit / Math.Max(0.01, hit), monster.Hp / (perHit / swing), monster.Hp);
         // + finding and walking up to the next one, looting, the odd pause: what separates a player's kill rate from DPS.
         double killSeconds = (monster.Hp - stunts) / (perHit / swing) + KillOverheadSeconds;
+        // ClientSession.ComputeStats: DF = the worn armour's AddDF in the weapon's stance (rules.json Combat.DefencePercent: gun
+        // 0.3, axe 0.8, falchion 1.2), bare hands adding half their level
         int hand = Math.Max(1, _progress.SkillLevel(record, "SKILL_HAND"));
-        double defence = 8 + hand;
+        double defence = _progress.WornDefence(record) * Math.Max(0, 100 + combat.DefencePercent.GetValueOrDefault(skill)) / 100.0
+                         + (skill == "SKILL_HAND" ? hand / 2 : 0);
         double taken = Math.Max(1, CombatRules.Raw(combat, monster.Attack, (int)defence)) * combat.MonsterHitBase / 100.0;
         double damage = taken * (killSeconds - KillOverheadSeconds) / Math.Max(0.5, combat.MonsterAttackMilliseconds / 1000.0);
         return (killSeconds, damage);
@@ -388,10 +396,25 @@ public sealed partial class ActivitySimulator
     {
         int max = MaxMonsterLevel(record);
         int home = Location(bot, record, now).Scene / 1000;
-        HuntingGround? ground = _world.Grounds.Where(g => g.MinLevel <= max)
-            .OrderByDescending(g => Math.Min(g.MaxLevel, max) - (g.Scene / 1000 == home ? 0 : 3) + random.NextDouble() * 2).FirstOrDefault();
-        if (ground == null) return null;
-        MonsterDefinition prey = ground.Monsters.Where(m => m.Level <= max).OrderByDescending(m => m.Level).ThenBy(_ => random.Next()).First();
+        // the prey a player picks: the most experience an hour counting the rest its blows ask for (HP regained at the body's
+        // rate), not merely the highest level in reach; one that takes over 60 % of the HP a kill is left alone, a ground away
+        // from home pays for the walk (x0.85), a little noise keeps the bots apart
+        CharacterRules body = Data.Rules.Character;
+        double regen = body.HpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds);
+        double maxHp = Math.Max(1, MaxHp(record));
+        (HuntingGround Ground, MonsterDefinition Prey)? best = null;
+        double bestRate = 0;
+        foreach (HuntingGround g in _world.Grounds.Where(g => g.MinLevel <= max))
+            foreach (MonsterDefinition m in g.Monsters.Where(m => m.Level <= max).DistinctBy(m => m.Name))
+            {
+                (double seconds, double damage) = Fight(record, m);
+                double share = damage / maxHp;
+                if (share > 0.6) continue;
+                double rate = m.KillExp / (seconds + share / regen) * (g.Scene / 1000 == home ? 1 : 0.85) * (0.9 + random.NextDouble() * 0.2);
+                if (rate > bestRate) (bestRate, best) = (rate, (g, m));
+            }
+        if (best is not { } pick) return null;
+        (HuntingGround ground, MonsterDefinition prey) = pick;
         (double killSeconds, _) = Fight(record, prey);
         var activity = Place(Grind, (ground.Scene, ground.X + random.Next(-6, 7), prey.Y, ground.Z + random.Next(-6, 7)), now, now + random.Next(900, 2400));
         activity.Target = prey.Id.ToString();
@@ -478,21 +501,21 @@ public sealed partial class ActivitySimulator
         if (quest.Event.Length > 0 && !EventQuestOpen(quest, now)) return false;
         foreach ((string skill, int level) in quest.MinSkills)
             if (QuestSkillLevel(record, skill) < level) return false;
-        // the quest level window reads the vocation (0.70 profession) level, as for a player
-        int highest = _progress.VocationLevel(record);
-        if (quest.MinLevel > 0 && highest < quest.MinLevel) return false;
-        if (quest.MaxLevel > 0 && highest > quest.MaxLevel) return false;
+        // the quest level window reads the vocation (0.70 profession) level, by the player's rule (a chain begun inside its
+        // window goes on past it)
+        if (!QuestBook.For(_context.Settings).LevelWindowOpen(quest, _progress.VocationLevel(record), id => Done(record, id))) return false;
         if (quest.Fee > record.Money) return false;
-        // Rewards far beyond the character's level belong to chains and conditions the data does not spell out (0.70 tasks
-        // paying millions): a player of this level would not be doing them yet.
-        if (quest.Gold > 20000L * Math.Max(1, highest)) return false;
         return QuestDoable(record, quest);
     }
 
     private PopulationActivity? PlanQuest(PopulationBot bot, CharacterRecord record, long now, Random random)
     {
         int home = Location(bot, record, now).Scene / 1000;
-        var candidates = _world.Quests.Where(q => Eligible(record, q.Quest, now)).ToList();
+        // A player passes over a long quest that pays far less than his own hunting would in the same time (423 Support Front
+        // Line: 300 drops for 4,900 EXP): short story steps always count, a long one when it pays a third of the grind's rate.
+        double grind = GrindExpPerSecond(record) * 60;
+        var candidates = _world.Quests.Where(q => Eligible(record, q.Quest, now)
+            && (QuestMinutes(record, q.Quest) <= 30 || QuestExpValue(q.Quest) / QuestMinutes(record, q.Quest) >= grind / 3)).ToList();
         if (candidates.Count == 0) return null;
         // Mostly the story of this port (one of its three lowest ids, so bots do not all take them in the same order), now
         // and then any quest the bot qualifies for.
@@ -500,18 +523,39 @@ public sealed partial class ActivitySimulator
         var (quest, scene, x, z) = local.Count > 0 && random.NextDouble() < 0.6
             ? local[random.Next(local.Count)]
             : candidates[random.Next(candidates.Count)];
-        double minutes = quest.Kind switch
-        {
-            QuestKind.Talk => 3,
-            QuestKind.Visit => 8,
-            QuestKind.Deliver => 9,
-            QuestKind.Kill => 4 + QuestHuntMinutes(record, quest),
-            QuestKind.Bring => 4 + quest.Count * 0.5 + QuestHuntMinutes(record, quest),
-            _ => 5,
-        };
+        double minutes = QuestMinutes(record, quest);
         var activity = Place(Quest, (scene, x + random.Next(-3, 4), 0, z + random.Next(-3, 4)), now, now + (long)(minutes * 60 / Math.Max(0.1, _settings.Pacing)) + random.Next(30, 120));
         activity.Target = quest.Id.ToString();
         return activity;
+    }
+
+    private double QuestMinutes(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
+    {
+        QuestKind.Talk => 3,
+        QuestKind.Visit => 8,
+        QuestKind.Deliver => 9,
+        QuestKind.Kill => 4 + QuestHuntMinutes(record, quest),
+        QuestKind.Bring => 4 + quest.Count * 0.5 + QuestHuntMinutes(record, quest),
+        QuestKind.Board or QuestKind.Dig => 6 + QuestHuntMinutes(record, quest),
+        _ => 5,
+    };
+
+    /// <summary>A quest's EXP as vocation EXP: Profession EXP whole, a skill's at the vocation share (74 %).</summary>
+    private double QuestExpValue(QuestDefinition quest)
+        => quest.Experience * (quest.Skill is "PROFESSION" or "" ? 1.0 : Data.Rules.Vocation.SkillSharePercent / 100.0);
+
+    /// <summary>The fighting skill EXP a second the bot's best prey gives (PlanGrind's choice, without the noise).</summary>
+    private double GrindExpPerSecond(CharacterRecord record)
+    {
+        int max = MaxMonsterLevel(record);
+        double best = 0;
+        foreach (MonsterDefinition m in _world.Grounds.Where(g => g.MinLevel <= max).SelectMany(g => g.Monsters).Where(m => m.Level <= max).DistinctBy(m => m.Name))
+        {
+            (double seconds, double damage) = Fight(record, m);
+            if (damage / Math.Max(1, MaxHp(record)) > 0.6) continue;
+            best = Math.Max(best, m.KillExp / seconds);
+        }
+        return best * Data.Rules.Vocation.SkillSharePercent / 100.0;
     }
 
     private void FinishQuest(PopulationBot bot, CharacterRecord record, PopulationActivity a, long at, Random random)
@@ -680,7 +724,7 @@ public sealed partial class ActivitySimulator
 
     /// <summary>The drawing is learned (or the recipe needs none).</summary>
     private bool KnowsRecipe(CharacterRecord record, RecipeDefinition recipe)
-        => !Book.Rules.DrawingsRequired || recipe.Drawing.Length == 0 || record.Drawings.Contains(recipe.Drawing);
+        => !Book.Rules.DrawingsRequired || recipe.KnownWith(record.Drawings);
 
     /// <summary>A craft tool the record owns (worn or in the bag) that serves the recipe; "" when the craft needs none.</summary>
     private string? OwnedTool(CharacterRecord record, RecipeDefinition recipe)
@@ -698,9 +742,19 @@ public sealed partial class ActivitySimulator
     private int CraftStuntLevel(CharacterRecord record, RecipeDefinition recipe)
         => Book.Rules.SuccessStunts.TryGetValue(recipe.Category, out string? stunt) ? record.UniqueSkills.FirstOrDefault(u => u.Key == stunt)?.Level ?? 0 : 0;
 
+    /// <summary>[estimate] Bags or ship chests a bot makes at one go, and open auction lots of one at which bots stop making
+    /// more: each character needs one of a size, ever, so a stack of them would only push the crafters' prices down.</summary>
+    private const int SlotItemBatch = 2, SlotItemLots = 4;
+
+    /// <summary>True for a bag or ship chest nobody needs another of now: the bot holds one unsold or the auction house has
+    /// enough.</summary>
+    private bool SlotItemGlut(CharacterRecord record, string item)
+        => BagSpace.Find(item) != null && (_progress.Count(record, item) > 0
+            || Market && Systems070Directory.Of(_context).Lots.Count(lot => lot.Item == item && lot.Amount > 0) >= SlotItemLots);
+
     private RecipeDefinition? CraftableRecipe(CharacterRecord record, Random? random = null)
     {
-        var can = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null
+        var can = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null && !SlotItemGlut(record, r.Name)
                                             && r.Ingredients.All(i => _progress.Count(record, i.Name) >= i.Amount)).ToList();
         if (can.Count == 0) return null;
         // what the next ship rebuild still lacks (timber, metal, a mast or a helm) is made first
@@ -739,7 +793,7 @@ public sealed partial class ActivitySimulator
         var found = new Dictionary<string, bool>(StringComparer.Ordinal);
         bool Found(string drawing) => found.TryGetValue(drawing, out bool f) ? f
             : found[drawing] = Book.DrawingSources.ContainsKey(drawing) && random.Next(100) < FoundDrawingPercent;
-        var can = _world.Recipes.Where(r => CraftSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel)
+        var can = _world.Recipes.Where(r => CraftSkills.Contains(r.Category) && _progress.SkillLevel(record, r.Category) >= Math.Max(1, r.SkillLevel) && !SlotItemGlut(record, r.Name)
                                             && (KnowsRecipe(record, r) || _world.ShopItems.Contains(r.Drawing) || Found(r.Drawing))
                                             && (OwnedTool(record, r) != null || ShopTool(record, r) != null)
                                             && r.Ingredients.All(Obtainable)).ToList();
@@ -770,7 +824,7 @@ public sealed partial class ActivitySimulator
         string? tool = OwnedTool(record, recipe) == null ? ShopTool(record, recipe) : null;
         string? drawing = KnowsRecipe(record, recipe) ? null : recipe.Drawing;
         long setup = (tool != null ? Data.PriceOf(tool) : 0L) + (drawing != null && _world.ShopItems.Contains(drawing) ? Data.PriceOf(drawing) : 0L);
-        int batches = random.Next(4, 11);
+        int batches = BagSpace.Find(recipe.Name) != null ? SlotItemBatch : random.Next(4, 11);
         while (batches > 0 && (Cost(batches) is not { } c || c + setup > record.Money / 3)) batches--;
         if (batches == 0) return null;
         long cost = setup;
@@ -809,7 +863,7 @@ public sealed partial class ActivitySimulator
         RecipeDefinition? recipe = FocusRecipe(bot, CraftableRecipes(record)) ?? CraftableRecipe(record, random) ?? BuyMaterials(bot, record, now, random);
         if (recipe == null) return null;
         int batches = recipe.Ingredients.Min(i => _progress.Count(record, i.Name) / Math.Max(1, i.Amount));
-        batches = Math.Clamp(batches, 1, 12);
+        batches = Math.Clamp(batches, 1, BagSpace.Find(recipe.Name) != null ? SlotItemBatch : 12);
         var activity = Place(Craft, CityOf(Location(bot, record, now).Scene, random), now, now + (long)(batches * (recipe.Seconds + 6) / Math.Max(0.1, _settings.Pacing)) + 60);
         activity.Target = recipe.Name;
         activity.Amount = batches;
@@ -878,12 +932,70 @@ public sealed partial class ActivitySimulator
         return (int)Math.Max(1, price * (100 - Data.Rules.Economy.TradeTaxPercent) / 100);
     }
 
-    private int CargoUnits(CharacterRecord record)
+    /// <summary>The hold's free load as ClientSession counts it (TradeRules.HoldLoadMax less what the hold carries).</summary>
+    private double FreeHold(CharacterRecord record)
     {
         OwnedShip ship = _progress.ActiveShip(record, _context.Settings.World.ShipModel, _world.Yard.Rules.Port);
         ShipDefinition? type = _world.Yard.Find(ship.Model);
-        return Math.Max(20, (type?.Load ?? 300) / 3);
+        int max = TradeRules.HoldLoadMax(type?.Load ?? 300, _world.Yard.Rules.StructureLoad, ship.LevelLoad, 0, Learned(record, "US_HALIEUTICS2"));
+        float provisions = record.Items?.Values.Where(s => s.Name == ClientSession.ProvisionItem).Sum(RecordProgress.Weight) ?? 0;
+        return Math.Max(0, max - RecordProgress.HoldWeight(record) - provisions);
     }
+
+    /// <summary>A trade run the simulator buys (for the replay test: TradeReplayTests).</summary>
+    public sealed record SimulatedTrade(string Captain, string Goods, int Units, int Purchasing, double FreeHold);
+
+    /// <summary>Raised for every simulated purchase of trade goods (PlanTrade).</summary>
+    public event Action<SimulatedTrade>? TradePlanned;
+
+    private static int Learned(CharacterRecord record, string key) => record.UniqueSkills.FirstOrDefault(e => e.Key == key)?.Level ?? 0;
+
+    /// <summary>
+    /// The pirates of a trade passage as the session meets them (SeaWorld.BeginEncounter, TradeRules): encounters by the
+    /// distance sailed, the rank by the goods' level within the region of the destination, weak pirates turning away from a
+    /// strong Sea Battle, the bribe paid when the purse holds it and the fight would be lost; a lost fight costs a quarter of
+    /// the cargo (the session: the hold is plundered), a won one Sea Battle experience as for a sunk pirate.
+    /// </summary>
+    private void MeetPirates(PopulationBot bot, CharacterRecord record, PopulationActivity a, TradePort to, long at, Random random)
+    {
+        SeaCombatData combat = _seaCombat ??= SeaContent.Load(_context.Settings);
+        EncounterRules rules = combat.Encounters;
+        TradePort? from = _world.Ports.FirstOrDefault(p => p.Scene == record.LastPort);
+        double distance = from != null ? _world.Distance(from, to) : 500;
+        double expected = TradeRules.ExpectedEncounters(rules, distance);
+        int meetings = (int)expected + (random.NextDouble() < expected - Math.Floor(expected) ? 1 : 0);
+        SeaRegion? region = combat.Regions.FirstOrDefault(r => r.Ports.Contains(to.Market.Place, StringComparer.OrdinalIgnoreCase))
+                            ?? (from == null ? null : combat.Regions.FirstOrDefault(r => r.Ports.Contains(from.Market.Place, StringComparer.OrdinalIgnoreCase)));
+        int seaBattle = _progress.SkillLevel(record, "SKILL_SEABATTLE");
+        for (int i = 0; i < meetings && a.Amount > 0; i++)
+        {
+            int rank = TradeRules.LadenRank(Math.Max(1, ItemCatalog.Number(a.Target, "Level", 1)), region?.MinRank ?? 1, region?.MaxRank ?? 4);
+            PirateRank pirate = combat.RankOf(rank);
+            if (TradeRules.TurnsAway(rules, seaBattle, pirate.Level)) continue;
+            int ships = rank >= Math.Max(1, rules.GroupsFromRank) ? 1 + random.Next(0, 3) : 1;
+            int bribe = TradeRules.Bribe(rules, pirate.Level, ships, Learned(record, "US_NEGOTIATE"));
+            bool wins = seaBattle >= pirate.Level && random.NextDouble() < 0.5 + 0.05 * (seaBattle - pirate.Level) / ships;
+            if (wins)
+            {
+                // as for a ship sunk on a pirate hunt (SinkOne): its hull in damage, at the rank's experience share
+                _progress.GainExperience(record, "SKILL_SEABATTLE", (long)pirate.Hull * ships * Skills.SeaBattleExperiencePerDamage * Math.Max(0, pirate.ExperiencePercent) / 100);
+                bot.Note($"fought off {ships} {pirate.Name} pirate ship(s)", at);
+            }
+            else if (rules.BribeEnabled && record.Money >= bribe)
+            {
+                _progress.AddMoney(record, -bribe);
+                bot.Note($"paid {bribe} silver to {ships} {pirate.Name} pirate ship(s)", at);
+            }
+            else
+            {
+                int lost = Math.Max(1, a.Amount / 4);
+                a.Amount -= lost;
+                bot.Note($"pirates took {lost} {Data.NameOf(a.Target)}", at);
+            }
+        }
+    }
+
+    private SeaCombatData? _seaCombat;
 
     private PopulationActivity? PlanTrade(PopulationBot bot, CharacterRecord record, int scene, long now, Random random)
     {
@@ -898,14 +1010,18 @@ public sealed partial class ActivitySimulator
             if (distance > 3000) continue;
             foreach (string item in from.Market.Produces.Keys)
             {
+                // the Purchasing gate the trader applies (TradeRules.MayPurchase, ClientSession.MostBuyable)
+                if (!TradeRules.MayPurchase(item, Learned(record, "US_TRADE"))) continue;
                 int buy = BuyPrice(from, item), sell = SellPrice(to, item);
                 double score = (sell - buy) / (90 + distance / 10.0) * (0.8 + random.NextDouble() * 0.4);
                 if (score > bestScore) { bestScore = score; best = (to, item, buy, sell); }
             }
         }
         if (best is not { } run) return null;
-        int units = (int)Math.Min(CargoUnits(record), record.Money * 0.8 / Math.Max(1, run.Buy));
+        // by weight, as the trader's offer (TradeRules.UnitsByWeight, ClientSession.RoomFor)
+        int units = (int)Math.Min(TradeRules.UnitsByWeight(run.Item, FreeHold(record), 9999), record.Money * 0.8 / Math.Max(1, run.Buy));
         if (units < 5) return null;
+        TradePlanned?.Invoke(new SimulatedTrade(record.Name, run.Item, units, Learned(record, "US_TRADE"), FreeHold(record)));
         var activity = Place(TradeBuy, (from.Scene, from.X + random.Next(-3, 4), 0, from.Z + random.Next(-3, 4)), now, now + random.Next(120, 300));
         activity.Target = run.Item;
         activity.Amount = units;
@@ -1116,16 +1232,9 @@ public sealed partial class ActivitySimulator
                 return StartVoyage(bot, record, a, at, random);
             case Voyage:
             {
-                // Pirates now and then: a gunner fights them off (experience), others pay or lose part of the cargo.
-                double risk = 0.08 / Math.Max(1, Math.Sqrt(_progress.SkillLevel(record, "SKILL_SEABATTLE")));
-                if (a.Amount > 0 && random.NextDouble() < risk)
-                {
-                    int lost = Math.Max(1, a.Amount / 4);
-                    a.Amount -= lost;
-                    bot.Note($"pirates took {lost} {Data.NameOf(a.Target)}", at);
-                }
                 TradePort? to = _world.Ports.FirstOrDefault(p => p.Scene == a.ToScene);
                 if (to == null) return null;
+                if (a.Amount > 0 && a.Target != RebuildTrip) MeetPirates(bot, record, a, to, at, random);
                 if (a.Target == RebuildTrip)
                 {
                     // in the rebuild port: the errand rebuilds the flagship
@@ -1171,6 +1280,7 @@ public sealed partial class ActivitySimulator
     private IEnumerable<ItemStack> Sellable(PopulationBot bot, CharacterRecord record)
     {
         HashSet<string> ship = ShipMaterialsKept(bot, record);
+        ship.UnionWith(QuestArticles(record));
         return (record.Items?.Values ?? Enumerable.Empty<ItemStack>())
             .Where(stack => stack.Pet == null && stack.Amount > 0 && !KeepsArticle(record, stack.Name) && !Pricing.IsProvision(stack.Name) && !ship.Contains(stack.Name) && !Skills.GrantedTools.ContainsValue(stack.Name) && Data.PriceOf(stack.Name) > 0
                              && ItemCatalog.Text(stack.Name, "GoodsType") != "Medicine");
@@ -1203,11 +1313,14 @@ public sealed partial class ActivitySimulator
     }
 
     private bool Heavy(CharacterRecord record) => _progress.Load(record) >= _progress.LoadMax(record) * HeavyShare;
+    /// <summary>The bag has (nearly) no slot left, however light it is: single odd finds fill it, and a bot with no free slot
+    /// gathers nothing.</summary>
+    private bool Crowded(CharacterRecord record) => _progress.FreeSlots(record) <= CrowdedSlots;
     private bool Overloaded(CharacterRecord record) => _progress.Load(record) * 100 > _progress.LoadMax(record) * Data.Rules.Character.RunLoadPercent;
 
 
     /// <summary>
-    /// A heavy bag in town: the most valuable articles go up at the auction house, crafting materials the bot can use go to
+    /// A heavy or full bag in town: the most valuable articles go up at the auction house, crafting materials the bot can use go to
     /// its warehouse, the rest is sold to a shop (sell-back price; what no shop buys is stored), heaviest first, until the
     /// bag is down to <see cref="UnloadTo"/> of the load. Tools and provisions stay.
     /// </summary>
@@ -1215,6 +1328,7 @@ public sealed partial class ActivitySimulator
     {
         if (record.Items == null) return;
         float before = _progress.Load(record), max = _progress.LoadMax(record);
+        bool crowded = Crowded(record);
         int lots = bot.LotsListed;
         if (Market) ListAtAuction(bot, record, at, random);
         // the raw ore and logs a gatherer processes are not kept back: it smelts / saws its share when it stops gathering
@@ -1222,7 +1336,8 @@ public sealed partial class ActivitySimulator
         HashSet<string> materials = _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) > 0 && !GatherSkills.Contains(r.Category))
             .SelectMany(r => r.Ingredients).Select(i => i.Name).ToHashSet();
         materials.UnionWith(ShipMaterialsKept(bot, record)); // kept for the next ship rebuild: stored, not sold
-        if (Market) ListMaterials(bot, record, materials, at);
+        HashSet<string> quest = QuestArticles(record); // carried on, neither sold nor stored
+        if (Market) ListMaterials(bot, record, [.. materials, .. quest], at);
         lots = bot.LotsListed - lots;
         long income = 0;
         int sold = 0, stored = 0;
@@ -1236,7 +1351,7 @@ public sealed partial class ActivitySimulator
         }
         TradePort? market = _world.PortNear(record.Scene);
         foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(record, pair.Value.Name) && !Skills.GrantedTools.ContainsValue(pair.Value.Name)
-                         && ItemCatalog.Text(pair.Value.Name, "GoodsType") != "Medicine")
+                         && !quest.Contains(pair.Value.Name) && ItemCatalog.Text(pair.Value.Name, "GoodsType") != "Medicine")
                      .OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
         {
             if (_progress.Load(record) <= max * UnloadTo) break;
@@ -1262,15 +1377,35 @@ public sealed partial class ActivitySimulator
                 hold.Remove(slot);
                 sold++;
             }
+        // a bag short of slots: the least valuable odd finds first, sold to a shop, stored where no shop buys them, thrown away
+        // when the warehouse is full too. What he works, heals, digs or finishes a quest with stays (InUse); the materials he
+        // keeps go to the warehouse.
+        int discarded = 0;
+        if (crowded && _progress.FreeSlots(record) < RoomySlots)
+        {
+            foreach ((int slot, ItemStack stack) in record.Items.Where(pair => !InUse(record, pair.Value, quest))
+                         .OrderBy(pair => (long)Data.PriceOf(pair.Value.Name) * pair.Value.Amount).ToList())
+            {
+                if (_progress.FreeSlots(record) >= RoomySlots) break;
+                bool kept = materials.Contains(stack.Name);
+                int price = Data.PriceOf(stack.Name) * Data.Rules.Economy.SellBackPercent / 100;
+                if ((kept || price <= 0) && _progress.Store(record, slot)) { stored++; continue; }
+                if (kept) continue;
+                record.Items.Remove(slot);
+                if (price <= 0) { discarded++; continue; }
+                income += (long)price * stack.Amount;
+                sold++;
+            }
+        }
         if (income > 0) _progress.AddMoney(record, income);
         // still too heavy with its own craft materials (no warehouse room, no shop buys them): the surplus goes up at the
         // auction house as well, as a player sells what he cannot carry
-        if (Market && _progress.Load(record) > max * UnloadTo) ListMaterials(bot, record, [], at);
+        if (Market && _progress.Load(record) > max * UnloadTo) ListMaterials(bot, record, quest, at);
         // nothing buys or stores the rest and the bag still slows the bot to a walk: it throws away the heaviest junk (keeping
         // a working supply of potions and food, tools and treasure pieces), as a player drops what he cannot sell
-        int dropped = 0;
+        int dropped = discarded;
         foreach ((int slot, ItemStack stack) in record.Items.Where(pair => pair.Value.Pet == null && !KeepsArticle(record, pair.Value.Name)
-                         && !Skills.GrantedTools.ContainsValue(pair.Value.Name)).OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
+                         && !Skills.GrantedTools.ContainsValue(pair.Value.Name) && !quest.Contains(pair.Value.Name)).OrderByDescending(pair => RecordProgress.Weight(pair.Value)).ToList())
         {
             if (_progress.Load(record) < max * HeavyShare) break;
             bool supply = ItemCatalog.Text(stack.Name, "GoodsType") is "Medicine" or "Provision";
@@ -1291,8 +1426,35 @@ public sealed partial class ActivitySimulator
             dropped++;
         }
         float after = _progress.Load(record);
-        if (after >= max * HeavyShare) bot.NextUnload = at + 3600;
+        // what he wears and keeps leaves him close under a line: the next fang or log takes him over it again, so he waits an
+        // hour before the next trip (one bot made 650 in a month, most of them for one or two finds)
+        if (after >= max * (HeavyShare - NearLine)) bot.NextUnload = at + 3600;
+        if (after >= max * (Data.Rules.Character.RunLoadPercent / 100f - NearLine)) bot.OverloadedUntil = at + 3600;
+        // not every few minutes: the ship materials he fetches back fill a bag again, and one of kept articles only stays full
+        if (crowded) bot.NextUnload = Math.Max(bot.NextUnload, at + (Crowded(record) ? CrowdedRetrySeconds : 3600));
         bot.Note($"unloaded the bag ({before:F0} -> {after:F0} of {max:F0}): {lots} lot(s), sold {sold} for {income}, stored {stored}" + (dropped > 0 ? $", threw away {dropped}" : ""), at);
+    }
+
+    /// <summary>Stays in a bag short of slots: a pet's whistle, treasure pieces and findings still to authenticate
+    /// (KeepsArticle), medicine and provisions, the tools of a trade he knows and the articles of his quests.</summary>
+    private bool InUse(CharacterRecord record, ItemStack stack, HashSet<string> quest)
+    {
+        if (stack.Pet != null || KeepsArticle(record, stack.Name) || quest.Contains(stack.Name)) return true;
+        if (ItemCatalog.Text(stack.Name, "GoodsType") is "Medicine" or "Provision" || Pricing.IsProvision(stack.Name)) return true;
+        if (Skills.GrantedTools.ContainsValue(stack.Name) || ClientSession.FishingNets.Contains(stack.Name)) return true;
+        return new[] { "GatherSkill", "CraftSkill" }.Select(key => ItemCatalog.Text(stack.Name, key))
+            .Any(skill => skill.Length > 0 && _progress.SkillLevel(record, skill) > 0);
+    }
+
+    /// <summary>What the open quests ask for or handed over, and the quest drops of quests not done yet (an attempt that failed
+    /// goes on from what it has).</summary>
+    private HashSet<string> QuestArticles(CharacterRecord record)
+    {
+        QuestBook book = QuestBook.For(_context.Settings);
+        var open = record.Quests.Select(q => book.Find(q.Id)).OfType<QuestDefinition>()
+            .SelectMany(q => BringItems(q).Select(i => i.Item).Concat(q.GiveItems.Select(i => i.Name)));
+        var drops = _world.Quests.Where(q => q.Quest.Drops.Count > 0 && !Done(record, q.Quest.Id)).SelectMany(q => q.Quest.Drops.Select(d => d.Item));
+        return open.Concat(drops).Where(item => item.Length > 0).ToHashSet();
     }
 
     /// <summary>
@@ -1482,6 +1644,7 @@ public sealed partial class ActivitySimulator
     private void WearBestCarried(PopulationBot bot, CharacterRecord record, long at)
     {
         if (record.Items == null) return;
+        foreach (string used in _progress.UseSlotItems(record)) bot.Note($"used a {Data.NameOf(used)}: {BagSpace.Capacity(record)} bag slots", at);
         bool female = CharacterSex.IsFemale(record);
         string main = MainWeaponSkill(bot, record);
         foreach (int gearClass in new[] { 1, 2, 3 })
@@ -1591,14 +1754,21 @@ public sealed partial class ActivitySimulator
     }
 
     /// <summary>The ship materials and their raw ore and logs (ShipMaterialsKept) that an unload stored in the warehouse come
-    /// back into the bag (when there is room), to be processed and built into the ship.</summary>
+    /// back into the bag, to be processed and built into the ship: as much as leaves it short of the heavy line and of a full
+    /// bag. (All of it at once overloaded him again, and he went back to the warehouse every ten minutes.)</summary>
     private void FetchShipMaterials(PopulationBot bot, CharacterRecord record)
     {
         if (record.Warehouse is not { Count: > 0 } warehouse) return;
         HashSet<string> kept = ShipMaterialsKept(bot, record);
         if (kept.Count == 0) return;
         foreach ((int slot, ItemStack stack) in warehouse.Where(pair => kept.Contains(pair.Value.Name)).ToList())
-            if (_progress.FreeSlots(record) > 0 && _progress.AddItem(record, stack.Name, stack.Amount)) warehouse.Remove(slot);
+        {
+            if (_progress.FreeSlots(record) <= CrowdedSlots + 1 && _progress.Count(record, stack.Name) == 0) continue;
+            float unit = ItemCatalog.Weight(stack.Name), room = _progress.LoadMax(record) * HeavyShare - _progress.Load(record) - 1;
+            int amount = unit <= 0 ? stack.Amount : Math.Min(stack.Amount, (int)(room / unit));
+            if (amount <= 0 || !_progress.AddItem(record, stack.Name, amount)) continue;
+            if ((stack.Amount -= amount) <= 0) warehouse.Remove(slot);
+        }
     }
 
     /// <summary>In the bag or stored in the warehouse (FetchShipMaterials brings it back for the rebuild).</summary>
@@ -1984,6 +2154,8 @@ public sealed partial class ActivitySimulator
         RaiseStunts(record, "SKILL_HAND", ["US_HAND2", "US_HAND3"]);
         RaiseStunts(record, "SKILL_SEABATTLE", ["US_CANNON", "US_BUMP", "US_HOOK"]);
         RaiseStunts(record, "SKILL_NAVIGATE", ["US_SPEEDUP", "US_ATTACK"]);
+        // Eloquence's points: Purchasing first (the goods levels a trader sells, TradeRules.MayPurchase), then Negotiation
+        RaiseStunts(record, "SKILL_SPEECHCRAFT", ["US_TRADE", "US_NEGOTIATE"]);
         RaiseStunts(record, "SKILL_SHIPBUILDING", ["US_SHIPBUILDING3"]);
         RaiseStunts(record, "SKILL_FOUNDRY", ["US_FOUNDRY4"]);
         // Botany Study opens the seed levels (a level-L seed needs Botany Study L, docs/systems-070.md Planting)

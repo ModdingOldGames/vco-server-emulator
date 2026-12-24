@@ -28,6 +28,43 @@ Silver is the only currency. You carry it in your purse and can keep more in the
 
 There are no timed deposits, interest or fees: what you put in stays as it is.
 
+## Bag space
+
+Your bag has three tabs: Equipment, Articles and Items. Each starts with 18 slots and can grow to 36. A new slot opens in
+all three tabs at once, and it is yours for good: resetting skills or changing your profession never takes it away. The
+load you can carry does not change.
+
+<!-- gen:bag-slots -->
+| Source | Slots per tab |
+|---|---|
+| Every character | 18 |
+| Profession level 30 | +2 |
+| Profession level 60 | +2 |
+| Profession level 90 | +2 |
+| Profession level 120 | +2 |
+| [[item:OVR301\|Small Bag]] | +2 |
+| [[item:OVR302\|Medium Bag]] | +2 |
+| [[item:OVR303\|Large Bag]] | +2 |
+| [[quest:990209\|The Assayer (11/11): Störtebeker's Name]] | +2 |
+| [[quest:990404\|The Treasure Fleet's Chart (7/7): Home to Malacca]] | +2 |
+| At most | 36 |
+<!-- /gen -->
+
+- **Levels** open their slots by themselves, with or without a profession.
+- **Bags** are made by tailors (see [[guide:crafting|Crafting]]). Right-click one in your bag to use it.
+  The bag is used up and two slots open. Each size works once per character.
+- **Quests**: two rewards on the long quest chains, one in the middle and one near the end.
+
+Point at a bag to see whether this character can use it: a green check mark means yes, a red cross says why not. The
+same lines show at a stall, in a trade, in the auction house and in the mail, so look before you pay. A bag you have already used
+stays an ordinary article: sell it or give it to another captain. No shop sells bags.
+
+### Space aboard
+
+The Article page of your ship starts with 18 slots as well. Three **ship chests**, made by shipbuilders, open 6 more
+each, up to 36. Use them like a bag, in a port or at sea, from your bag or from the ship's own page. The slots belong to you, not to
+the ship: they stay when you change, lose or rebuild her. Her load limit stays the same.
+
 ## Storage
 
 <!-- gen:banking-storage -->
@@ -47,6 +84,8 @@ store it; click one in the warehouse to take it back.
 - *Buy 10 more loads* raises the load limit for 5,000 silver (500 a load).
 - If your bag ever holds more than it can (for example after a game update), the overflow moves to your
   warehouse when you log in, so nothing is lost.
+- Trade goods in the ship's cabin can't be stored, neither here nor in the account storage. Gathered, looted or task
+  goods in your bag can.
 - Parcels can be taken straight into the warehouse (below).
 
 ### Account storage

@@ -150,6 +150,8 @@ public sealed class NpcDefinition
     /// <summary>Event windows "MM-DD..MM-DD" of the quests this NPC is there for (NpcPresence): the NPC stands in the world only
     /// while one of them is open; empty = always.</summary>
     public List<string> QuestWindows { get; set; } = [];
+    /// <summary>A bounty board ("combat" or "crafting", BountyBoards); "" = a person. A board opens no dialogue.</summary>
+    public string Board { get; set; } = "";
 }
 
 public sealed class NpcOption
@@ -160,6 +162,9 @@ public sealed class NpcOption
 
 public sealed class MonsterDefinition
 {
+    /// <summary>The bounty this monster stands for: only its holder and his party see it (BountyDirectory); null = everybody's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Sessions.BountyTarget? Bounty { get; set; }
     public int Id { get; set; }
     public int Scene { get; set; }
     public int Model { get; set; }
@@ -261,6 +266,8 @@ public sealed class GameData
     public CashShopPolicy CashShop { get; private init; } = new();
     /// <summary>The 2008-2009 events (hand-made events.json; EventDirectory runs them).</summary>
     public GameEventCatalog Events { get; private init; } = new();
+    /// <summary>The climate of the cities (hand-made city-weather.json; CityWeather makes the weather of it).</summary>
+    public CityWeatherRules CityWeather { get; private init; } = new();
     /// <summary>The Rare Gold jewel exchange (data/game/jewel-exchange.json, docs/research/rare-gold.md).</summary>
     public JewelExchangeCatalog JewelExchange { get; private init; } = new();
     /// <summary>English names of client string keys (generated strings.json from namelist.idres).</summary>
@@ -440,6 +447,7 @@ public sealed class GameData
         // personal names and titles, last: every NPC exists now (docs/npc-names.md)
         int named = NpcNames.Apply(settings, npcs, events);
         if (named > 0) Log.Info("Content", $"{named} of {npcs.Count} NPCs named ({NpcNames.TablePath(settings)})");
+        BountyBoards.Install(settings, npcs, sceneFiles.Exists);
         var data = new GameData
         {
             Courts = courts,
@@ -459,6 +467,7 @@ public sealed class GameData
             CashShop = cashShop,
             Events = events,
             JewelExchange = jewelExchange,
+            CityWeather = Read<CityWeatherRules>(folder, "city-weather.json"),
             Strings = GeneratedContent.Strings(settings),
             CityKeys = cityKeys,
             SceneNameKeys = GeneratedContent.SceneNameKeys(settings),

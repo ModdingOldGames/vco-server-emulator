@@ -46,14 +46,17 @@ public sealed class PopulationStartupTests
     /// Ready must not wait for the bot population (that is what the test checks: 0 of 200 bots warm at Ready). The time itself is
     /// the game data load, which grew with rc10 (guards, patrols, BBO spawns, NPC names): about 4.6 s alone and up to 6.5 s
     /// beside five other test shards in December 2026, so the limit is 8 s (was 5 s). A load that waited for the population
-    /// would take a minute here (warm after ~70 s).
+    /// would take a minute here (warm after ~70 s). On a machine at full load (several test runs at once, 2026-12-23) the same
+    /// start took 5.7 to 8.8 s, on this commit's code and on 6920a98's alike, and the warm-up 110 to 137 s: the limit grows with
+    /// the warm-up measured in the same run (an eighth of it, which is these 8 s and a bit on a quiet machine).
     /// </summary>
     private const int ReadyLimitMs = 8000;
+    private const int ReadyShareOfWarmUp = 8;
 
     [ClientInstallFact]
     public async Task Ready_comes_before_the_population_and_bots_appear_over_time()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-popstart-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("popstart");
         Directory.CreateDirectory(work);
         var options = new EmbeddedServerOptions { ConfigureLogging = false, PopulationInBackground = true };
         var watch = Stopwatch.StartNew();
@@ -61,12 +64,12 @@ public sealed class PopulationStartupTests
         double readyMs = watch.Elapsed.TotalMilliseconds;
         BotPopulation population;
         int atReady;
+        long limitMs;
         await using (server)
         {
             population = server.Population!;
             atReady = population.WarmCount;
             _output.WriteLine($"Ready after {readyMs:F0} ms with {atReady}/200 bots");
-            Assert.True(readyMs < ReadyLimitMs, $"Ready took {readyMs:F0} ms");
             Assert.False(population.IsWarm);
             // the server answers while the world warms up
             Assert.True(server.ListPort > 0 && server.GamePort > 0);
@@ -75,6 +78,8 @@ public sealed class PopulationStartupTests
             Task finished = await Task.WhenAny(population.WarmUp, Task.Delay(TimeSpan.FromMinutes(6)));
             Assert.Same(population.WarmUp, finished);
             _output.WriteLine($"warm after {watch.ElapsedMilliseconds} ms");
+            limitMs = Math.Max(ReadyLimitMs, watch.ElapsedMilliseconds / ReadyShareOfWarmUp);
+            Assert.True(readyMs < limitMs, $"Ready took {readyMs:F0} ms, limit {limitMs} ms");
             Assert.Equal(200, population.Bots.Count);
             Assert.Equal(200, population.WarmCount);
             Assert.True(atReady < 200);
@@ -88,7 +93,7 @@ public sealed class PopulationStartupTests
         EmbeddedServer again = await EmbeddedServer.StartAsync(Settings(work, 200), default, options);
         await using (again)
         {
-            Assert.True(watch.ElapsedMilliseconds < ReadyLimitMs, $"restart Ready took {watch.ElapsedMilliseconds} ms");
+            Assert.True(watch.ElapsedMilliseconds < limitMs, $"restart Ready took {watch.ElapsedMilliseconds} ms, limit {limitMs} ms");
             BotPopulation loaded = again.Population!;
             await loaded.WarmUp.WaitAsync(TimeSpan.FromMinutes(4));
             Assert.Equal(200, loaded.Bots.Count);

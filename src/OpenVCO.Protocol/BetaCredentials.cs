@@ -80,7 +80,7 @@ namespace OpenVCO.Protocol
             Xor(clear, IdentityMask);
             int end = Array.IndexOf(clear, (byte)0);
             if (end < 0) return "";
-            string name = Latin1.GetString(clear.AsSpan(0, end));
+            string name = Latin1.GetStringRaw(clear.AsSpan(0, end));
             return IsValidAccountName(name) ? name.ToLowerInvariant() : "";
         }
 
@@ -96,7 +96,7 @@ namespace OpenVCO.Protocol
             Xor(clear, IdentityMask);
             int end = Array.IndexOf(clear, (byte)0);
             if (end <= 0) return "";
-            string name = Latin1.GetString(clear.AsSpan(0, end));
+            string name = Latin1.GetStringRaw(clear.AsSpan(0, end));
             return IsValidAccountName(name) ? name.ToLowerInvariant() : "";
         }
 
@@ -104,7 +104,7 @@ namespace OpenVCO.Protocol
         public static byte[] PasswordDigest(string password)
         {
             using MD5 md5 = MD5.Create();
-            return md5.ComputeHash(Latin1.GetBytes(password));
+            return md5.ComputeHash(Latin1.GetBytesStrict(password));
         }
 
         /// <summary>32-byte password field (login message offset 34): lower-case hex MD5, first 16 characters encrypted.</summary>

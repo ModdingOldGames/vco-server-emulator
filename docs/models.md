@@ -164,6 +164,37 @@ glTF-Binary model and fits of the stock outfits. Nothing about a particular pack
   `exposureMeshes` (renderer name regexes), `locks` (creation rows the model brings: face, hairColor, hair), `dressedSkin`.
   Folders: `Outfits/<outfit>/<part>.bytes` + `Exposed.bytes`, `SkinMasks/<outfit>-<texture>.png`, `SkinTones/<texture>.png`.
 
+## 10. Our own item, ship and prop models
+
+Models made for OpenVCO have ids no 0.70 file uses: weapons 4900001-4949999, hats 4950001-4989999, props
+4990001-4994999, bodies 3490001-3499999 (odd male, even female), ships 2019001-2019999. The format, the folders and the
+check tool are described in the client repo, docs/item-models.md. For the server:
+
+- **Data and saves hold the real id**, in the same fields as a 0.70 id (`WearModel`, `WearModelF`, `Model` ...).
+- **Who gets it.** The OpenVCO client sets the last byte of the login tail to 1 (docs/protocol.md, offset 0x46;
+  `ClientPackets.DrawsItemModels`). Every other session (the original 0.70 and 1.21 clients, OpenVCO clients from before
+  this) is sent the 0.70 model each one stands in for. `ClientSession.Send` does it for each receiver as the last step
+  (`ItemModelFallbacks`): object creation, the property messages (own, object, scene, view) and the character list. A
+  replaced body or hat goes out undyed, since the dye numbers count our own variants.
+- **The table** is data/game/item-models.json, `{"4900001": 4000209}`. It is the client's
+  StreamingAssets/ItemModels/fallbacks.json, written by `ItemModelCheck package` from each model's
+  `fallback_070_model`: copy it here whenever models are added. An id that is missing gets a plain model of its kind (sword
+  4000039, hat 4000192, starter clothes 3401001 / 3401002, training post 4000254, starter ship 2011001), so an old client
+  never receives an id it cannot open.
+- **Colours of a weapon.** Weapons have no colour property on the wire, so the variant is part of the id: 4900009 is colour 0,
+  4910009 colour 1 (textures/4900009_c1.png) up to 4940009. A model itself takes an id of 4900001-4909999.
+  `ItemModelFallbacks.ModelOf` / `WeaponColour` convert; the table and the client look up the plain id.
+- **Carried things** (parasols, 4995001-4995999): `RightHand` of an NPC, `ActionSet` 0, colours 1 and 2 as 4996001 and 4997001
+  (`ItemModelFallbacks.CarriedColour`). 0.70 has nothing like them, so other clients are sent 0, an empty hand.
+- **Which article wears which model** is data/game/item-looks.json: article key -> `Model` (`ModelF` for a female cut),
+  `Color`. It is read last, over the generated data and the audit table, and changes nothing but the look
+  (`ItemLooks`, `OwnModelLookTests`). The 21 weapons, the 20 hats (a man's cut, a woman's: id + 500)
+  and the 25 outfits (woman's: id + 1) are there. To add one: `ItemModelCheck package`, copy fallbacks.json here, add its line. Ships are placed by ship-looks.json (docs/sea-combat.md 4e), notice boards by `BountyBoards.ModelOf`.
+- **Icons.** The server keeps sending the 0.70 `Photo`. The OpenVCO client shows a picture of our model instead when it has one
+  (client docs/item-models.md, "Icons"): run its tools/item-icons after a change here.
+- A client that draws them but lacks one model (or has a damaged file) falls back by itself.
+- Known limit: a dye number sent in a message of its own, without the garment, is passed on as it is.
+
 ## Open points
 
 * The exact client code path for INCLUDE/MDADJUST was not traced in Ghidra; the rules are data-derived.

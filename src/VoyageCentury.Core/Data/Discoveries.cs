@@ -116,7 +116,11 @@ public sealed class DiscoveryBook
     public static long DiscoveryExperience(int grade) => 200L * grade * grade;
 
     // 52PK 2004 describes a separate Move gain. Estimate 25% of the discovery award.
-    public static long AppraisalExperience(int grade) => DiscoveryExperience(grade) / 4;
+    public static long AppraisalExperience(int grade) => DiscoveryManeuver(grade) / 4;
+
+    /// <summary>Maneuverability EXP a sea discovery gives the ship: 5,000 x grade^2, about 10-20 minutes of sailing at its grade's
+    /// ship level, so exploring trains the helm faster than plain sailing (owner 2026-12-23; was the Navigation award, 200 g^2).</summary>
+    public static long DiscoveryManeuver(int grade) => 5000L * grade * grade;
 
     // Only the beta 1.21 catalogue lacks per-finding prices. Keep its old estimate.
     public static (int Silver, int Reputation) AuthenticationWorth(DiscoveryDefinition finding) =>

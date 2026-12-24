@@ -160,7 +160,7 @@ public sealed partial class ClientSession
         }
         foreach ((int view, Dictionary<int, ItemStack> bag) in new[] { (ViewId.BagItems, Items), (ViewId.BagEquip, Bags[ViewId.BagEquip]) })
         {
-            int slot = FreeSlot(bag, ViewId.BagSlots);
+            int slot = FreeSlot(bag, BagCapacity);
             if (slot == 0) continue;
             bag[slot] = stack;
             Send(ViewPackets.AddItem(view, slot, ItemProperties(stack, slot)), "(ship fitting back in the bag)");

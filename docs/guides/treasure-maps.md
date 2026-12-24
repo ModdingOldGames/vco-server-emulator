@@ -137,6 +137,13 @@ If you carry several maps, Explore answers for the nearest one in the area. No s
 (for example Bewitched Mummies in the Pyramid, Caveman Warriors in the Madagascar cave). The treasure stays in the ground until all of them are dead, then Explore at the cross again. Bring a
 party for the higher levels; see [[guide:land-combat|Land combat]].
 
+### Dig quests
+
+Some quests ask you to dig at a marked spot without a map: the Voyage Log names the place ("marked spot in Lisbon
+Suburb") and its **Travel to** link walks you to it. Search and dig there with Explore exactly as with a map. A guarded
+spot wakes its guardians at the first dig; dig again once they are dead. What you dig up goes into your bag (keep a free
+slot) and is handed in when you return to the quest giver.
+
 ## 5. The treasure
 
 Digging uses up the map and puts the treasure in your bag (make room first, or the dig waits). Art treasures also show a

@@ -69,6 +69,12 @@ The catalogues (`catalog-*.json`, `strings.json`) are reference tables; the serv
 * **Reachability**: other scenes no mark leads to get a fallback entrance from their place's suburb/city/dock. On land
   these are **door objects** (model 4000190, radius 0: clicked, never fired by walking past the spawn they ring); at sea
   walk-in circles. They carry `"Evidence": "fallback: ..."`.
+* **Exit markers stand on the ground** (`Generator.MarkerGround.cs`, the last pass): a land exit whose mark lies in a wall
+  or beside the walk patch (40 of 358; the Quanzhou Port tavern) moves to the nearest place where a person can stand and
+  that the scene's arrivals reach, with a metre of room for the ring of light when there is some within 3 m; its height is the walk patch
+  under it. Marks already on open ground stay. The client sets a marker on the walk patch too; with none under it, it kept
+  the height of the scene the player had just left (client `WorldController.Leave`). Triggers are circles on the map and
+  have no height. `ZoneMarkerGroundTests` checks every land exit.
 * **NPCs**: every service mark becomes an NPC with the services of its role (bank, warehouse and mail, skill tutor,
   guild, smithy/weapon store, alchemist/items store, tailor, trader, official/nobility, the four alliances, docker,
   shipyard, priest). Model and option texts are those of the hand-made Athens NPC of the same role. Tavern keepers stand

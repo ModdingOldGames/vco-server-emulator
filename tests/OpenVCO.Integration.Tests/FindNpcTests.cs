@@ -397,18 +397,82 @@ public sealed class FindNpcTests
                 checkedNpcs++;
                 var open = grid.NearestWalkable(npc.X, npc.Z, 16);
                 float ground = open == null ? float.MaxValue : MathF.Sqrt((open.Value.X - npc.X) * (open.Value.X - npc.X) + (open.Value.Z - npc.Z) * (open.Value.Z - npc.Z));
-                if (ground > NpcFinder.TalkReach - 0.5f) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc} at {npc.X:F1},{npc.Z:F1}: open ground {ground:F1} m away"); continue; }
+                // a notice board hangs on its wall, behind the ground before it; Find NPC still has to end within talking distance
+                float slack = npc.Name.EndsWith("Board", StringComparison.Ordinal) ? 0.05f : 0.5f;
+                if (ground > NpcFinder.TalkReach - slack) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc} at {npc.X:F1},{npc.Z:F1}: open ground {ground:F1} m away"); continue; }
                 if (start == null) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): no open arrival point"); break; }
                 var path = grid.FindPath(start.Value.X, start.Value.Z, npc.X, npc.Z);
                 var end = path == null ? ((float X, float Z)?)null : path.Count > 0 ? path[^1] : start.Value;
                 float gap = end == null ? float.MaxValue : MathF.Sqrt((end.Value.X - npc.X) * (end.Value.X - npc.X) + (end.Value.Z - npc.Z) * (end.Value.Z - npc.Z));
-                if (gap > NpcFinder.TalkReach - 0.5f) problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc} at {npc.X:F1},{npc.Z:F1}: the walk ends {(end == null ? "nowhere" : gap.ToString("F1") + " m away")}");
+                if (gap > NpcFinder.TalkReach - slack) problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc} at {npc.X:F1},{npc.Z:F1}: the walk ends {(end == null ? "nowhere" : gap.ToString("F1") + " m away")}");
             }
         }
         foreach (string p in problems) _output.WriteLine(p);
         _output.WriteLine($"{checkedNpcs} NPCs checked, {problems.Count} problem(s)");
         Assert.True(checkedNpcs > 500, $"only {checkedNpcs} NPCs checked");
         Assert.Empty(problems);
+    }
+
+    /// <summary>
+    /// Every land map at the NPC positions the server gives (the client draws them there; the test above reads the client's
+    /// own atlas pins and leaves out island beaches reached only by sea, instance maps and colony stages). In-game check 2026-12-23: no menu
+    /// opened for Captain Migna or Lance on Hurricane Island Beach when talked to from 2.8 m without the walk-up. From every way in
+    /// (a landing, a link, the scene's spawn) the walk to each talking NPC at the position the server gives it (the client
+    /// draws it there) must end within NpcFinder.TalkReach; else the client's click stops short, the server still answers
+    /// (ClientSession.TalkReach 6 m) and NpcDialogPanel.InRange drops the menu without a word.
+    /// </summary>
+    [ClientInstallFact]
+    public void Every_talking_npc_off_the_town_walks_can_be_walked_up_to()
+    {
+        var data = _fixture.Server!.Context.Data;
+        var problems = new List<string>();
+        int checkedNpcs = 0;
+        // land scenes, instance maps, and every colony stage (the atlas reads stage x003 as an offshore scene by its number)
+        foreach (var group in data.Npcs.Values.Where(n => n.Hidden.Length == 0 && (NpcDirectory.IsLandScene(Atlas, n.Scene)
+                     || Atlas.KindOf(n.Scene) == SceneKind.Instance || WorldAtlas.PortOf(n.Scene) / 100 == 17)).GroupBy(n => n.Scene).OrderBy(g => g.Key))
+        {
+            int scene = group.Key;
+            var grid = OpenVCO.Formats.Navigation.SceneNavigation.ForMovement(TestEnvironment.ClientPath, scene, false);
+            if (grid == null) continue;
+            var entries = Atlas.Links.Where(l => l.TargetScene == scene && (MathF.Abs(l.TargetX) > 0.01f || MathF.Abs(l.TargetZ) > 0.01f))
+                .Select(l => (X: l.TargetX, Z: l.TargetZ)).ToList();
+            if (WorldAtlas.PortOf(scene) / 100 == 17)
+            {
+                // a colony stage has no link in: ColonyDirectory.Visit puts the guild member on the stage of the colony's level
+                // (x004: levels 7-10) at ClientSession.OpenArrival, the open ground nearest the scene's spawn
+                System.Numerics.Vector3 spawn = data.Scenes.SpawnPoint(scene);
+                var open = OpenVCO.Formats.Navigation.OpenGroundCache.Get(_fixture.Server!.Context.Settings.ResourcePath, scene)
+                    ?.Find(spawn.X, spawn.Z, walkable: (x, z) => grid.IsWalkable(x, z));
+                entries = [(open?.X ?? spawn.X, open?.Z ?? spawn.Z)];
+            }
+            else if (Atlas.Scenes.TryGetValue(scene, out AtlasScene? s)) entries.Add((s.SpawnX, s.SpawnZ));
+            var starts = entries.Select(e => grid.NearestWalkable(e.X, e.Z, 40)).Where(e => e != null).Select(e => e!.Value).Distinct().ToList();
+            foreach (NpcDefinition npc in group)
+            {
+                checkedNpcs++;
+                if (starts.Count == 0) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): no open arrival point"); break; }
+                float best = float.MaxValue;
+                foreach (var start in starts)
+                {
+                    var path = grid.FindPath(start.X, start.Z, npc.X, npc.Z);
+                    if (path == null) continue;
+                    var end = path.Count > 0 ? path[^1] : start;
+                    best = MathF.Min(best, MathF.Sqrt((end.X - npc.X) * (end.X - npc.X) + (end.Z - npc.Z) * (end.Z - npc.Z)));
+                }
+                // a notice board hangs on its wall, behind the ground before it (as the test above)
+                float slack = npc.Name.EndsWith("Board", StringComparison.Ordinal) ? 0.05f : 0.5f;
+                if (best > NpcFinder.TalkReach - slack)
+                    problems.Add($"{Atlas.NameOf(scene)} ({scene}): {npc.Id} {npc.Name} at {npc.X:F1},{npc.Z:F1}: the walk ends {(best == float.MaxValue ? "nowhere" : best.ToString("F1") + " m away")}");
+            }
+        }
+        foreach (string p in problems) _output.WriteLine(p);
+        _output.WriteLine($"{checkedNpcs} NPCs checked, {problems.Count} problem(s)");
+        Assert.True(checkedNpcs > 20, $"only {checkedNpcs} NPCs checked");
+        Assert.Empty(problems);
+        // the one that failed: the Industrial Town stage-4 Guild Manager stood at a 0.70 map mark with a lost minus sign,
+        // 245 m off the walk patch (ContentGen Generator.MarkTypos)
+        NpcDefinition joost = data.Npcs.Values.Single(n => n.Scene == 1702004 && n.Name == "Guild Manager");
+        Assert.True(joost.Z < 0, $"Guild Manager 1702004 at {joost.X},{joost.Z}");
     }
 }
 

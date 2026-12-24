@@ -22,7 +22,7 @@ To put to sea you need three things:
 - **Sailors.** Hire them at the Docker's or the Tavern Keeper's **Sailors** menu for 150 silver each (free while you
   sail the starter ship). Treating a wounded sailor costs 75 at the Docker and 37 at a tavern.
 - **Provisions** for at least two days. Buy [[item:IDName00004590|Provision]] from the Docker ("Buy provisions"). They
-  go straight to the Article page of your ship.
+  go straight to the Article page of your ship. Ship chests give that page more slots (see [[guide:banking|Space aboard]]).
 
 Then talk to the Docker, for example [[npc:120|the Docker of Athens]] in [[scene:1024002|Athens Port]], and choose
 **Set sail**:
@@ -145,28 +145,30 @@ Pirates may turn up while you sail, more often when you carry trade goods. You m
 
 Every 10 s at sea you earn Voyage EXP, and your ship earns Maneuverability EXP.
 
-- **On the high seas** you earn it even at anchor, as long as your crew has provisions. The amount depends on your
-  ship's level and class, as the table below shows. Adventure ships earn the most.
+- **On the high seas** you earn Voyage EXP even at anchor, as long as your crew has provisions. Your ship earns
+  Maneuverability EXP only while she is under way: half of the Voyage EXP on a battle or merchant ship, all of it on an
+  adventure ship. The amount depends on your ship's level and class, as the table below shows. Adventure ships earn the
+  most.
 - **In offshore waters** you earn it only while moving (with provisions aboard), and always at the starter rate: 50
   Voyage and 5 Maneuverability EXP.
 - **Sailing through a storm** doubles the rate.
 
 <!-- gen:sea-voyage-exp -->
-| Ship level | Voyage EXP (battle / merchant) | Voyage EXP (adventure) | Maneuverability EXP | Voyage EXP per hour (battle / merchant) |
-|---|---|---|---|---|
-| 0 (starter) | 50 | 50 | 5 | 18,000 |
-| 1 | 103 | 309 | 5 | 37,080 |
-| 2 | 232 | 695 | 10 | 83,520 |
-| 3 | 371 | 1,113 | 15 | 133,560 |
-| 4 | 511 | 1,533 | 20 | 183,960 |
-| 5 | 651 | 1,952 | 25 | 234,360 |
-| 6 | 771 | 2,312 | 30 | 277,560 |
-| 7 | 891 | 2,672 | 35 | 320,760 |
-| 8 | 1,011 | 3,032 | 40 | 363,960 |
-| 9 | 1,130 | 3,391 | 45 | 406,800 |
-| 10 | 1,250 | 3,751 | 50 | 450,000 |
-| 11 | 1,250 | 3,751 | 50 | 450,000 |
-| 12 | 1,250 | 3,751 | 50 | 450,000 |
+| Ship level | Voyage EXP (battle / merchant) | Voyage EXP (adventure) | Maneuverability EXP (battle / merchant) | Maneuverability EXP (adventure) | Voyage EXP per hour (battle / merchant) |
+|---|---|---|---|---|---|
+| 0 (starter) | 50 | 50 | 5 | 5 | 18,000 |
+| 1 | 103 | 309 | 51 | 309 | 37,080 |
+| 2 | 232 | 695 | 116 | 695 | 83,520 |
+| 3 | 371 | 1,113 | 185 | 1,113 | 133,560 |
+| 4 | 511 | 1,533 | 255 | 1,533 | 183,960 |
+| 5 | 651 | 1,952 | 325 | 1,952 | 234,360 |
+| 6 | 771 | 2,312 | 385 | 2,312 | 277,560 |
+| 7 | 891 | 2,672 | 445 | 2,672 | 320,760 |
+| 8 | 1,011 | 3,032 | 505 | 3,032 | 363,960 |
+| 9 | 1,130 | 3,391 | 565 | 3,391 | 406,800 |
+| 10 | 1,250 | 3,751 | 625 | 3,751 | 450,000 |
+| 11 | 1,250 | 3,751 | 625 | 3,751 | 450,000 |
+| 12 | 1,250 | 3,751 | 625 | 3,751 | 450,000 |
 <!-- /gen -->
 
 Sea discoveries also train Voyage and your ship. See [[guide:exploration|Exploration]].

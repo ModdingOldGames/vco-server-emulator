@@ -56,6 +56,7 @@ public sealed class ItemModelAuditTests
         GameData data = _fixture.Server!.Context.Data;
         var wrong = new List<string>();
         int ruled = 0;
+        Dictionary<string, ItemLook> own = ItemLooks.Load(_fixture.Server!.Settings); // the table is about the 0.70 models
         foreach (var row in Rows().Where(r => r["rule"].Length > 0))
         {
             ruled++;
@@ -63,7 +64,7 @@ public sealed class ItemModelAuditTests
             // Some costume articles exist only in ItemProps. Check the Photo that the inventory exports.
             int photo = data.Items.Goods.ContainsKey(key) ? data.PhotoOf(key) : ItemCatalog.Number(key, "Photo");
             if (photo.ToString() != row["photo"]) wrong.Add($"{key} {row["name"]}: icon {photo}, table {row["photo"]} ({row["rule"]})");
-            if (row["model_note"].Length > 0) continue;
+            if (row["model_note"].Length > 0 || own.ContainsKey(key)) continue;
             string table = $"{row["model_m"]}/{row["model_f"]}/{row["color"]}";
             if (Served(key) != table) wrong.Add($"{key} {row["name"]}: model {Served(key)}, table {table} ({row["rule"]})");
         }
@@ -78,6 +79,7 @@ public sealed class ItemModelAuditTests
         Assert.True(previews.Count >= 104);
         var seen = new HashSet<string>();
         var table = Rows().ToDictionary(r => r["item_key"]);
+        Dictionary<string, ItemLook> own = ItemLooks.Load(_fixture.Server!.Settings);
         string resource = Path.Combine(TestEnvironment.ClientPath!, "resource");
         static string Hash(string path) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
         foreach (var row in previews)
@@ -94,7 +96,8 @@ public sealed class ItemModelAuditTests
                 _ => false
             }, $"Unexpected BBO equipment type for {key}");
             string prop = ItemSex.Of(table[key]["name"]) == ItemSex.Female ? "WearModelF" : "WearModel";
-            Assert.Equal(row["model"], ItemCatalog.Number(key, prop).ToString());
+            // a model of our own lies over the 0.70 look of some (item-looks.json)
+            Assert.Equal(own.TryGetValue(key, out ItemLook? look) ? (prop == "WearModelF" ? look.ModelF : look.Model).ToString() : row["model"], ItemCatalog.Number(key, prop).ToString());
             Assert.Equal(row["photo"], _fixture.Server!.Context.Data.PhotoOf(key).ToString());
             Assert.Equal(row["mesh_sha256"], Hash(Path.Combine(resource, row["primary_gm"])));
             Assert.Equal(row["icon_sha256"], Hash(Path.Combine(resource, "TEXTURES", "prop", row["photo"] + ".tga.tx")));
@@ -118,10 +121,10 @@ public sealed class ItemModelAuditTests
             ("IDName00003408", 140700, "4001200/4001200/0"),   // Hammer: tool series, no longer a broad axe
             ("IDName00000501", 190362, "4000877/4000877/2"),   // Male Sailor Hat: hat series, CapColor 2
             ("IDName00000518", 190451, "4000905/4000905/0"),   // Male Royal Knight Helmet: BBO hover icon, hat series
-            ("ZZB001018", 191859, "3403190/3403197/0"),        // Golden Eye Ship Captain's Uniform: quest outfit look 2
+            ("ZZB001018", 191859, "3490031/3490032/0"),        // Golden Eye Ship Captain's Uniform: our outfit (0.70: quest outfit look 2, 3403190/3403197/0)
             ("ZZB001710", 190438, "3402083/3402084/0"),        // Honored Captain, male preview
             ("ZZB001794", 190438, "3402083/3402084/0"),        // Honored Captain, female preview
-            ("ZZB001846", 191970, "3403245/3403253/0"),        // Female Carol Robe, male inventory counterpart
+            ("ZZB001846", 191970, "3490037/3490038/0"),        // Female Carol Robe: our outfit (0.70: 3403245/3403253/0)
             ("IDName00003400", 140570, "4001070/4001070/0"),   // Inferior Timber-felling Axe: BBO bag tooltip
             ("IDName00000689", 210484, "3402017/3402018/1"),   // Male Cannon Operator Uniform: BBO hover icon, body render
             ("IDName00000661", 210385, "3402007/3402008/1"),   // Arabian sailor
@@ -132,8 +135,8 @@ public sealed class ItemModelAuditTests
             ("IDName00000651", 210341, "3401033/3401034/0"),   // European battle uniform
             ("IDName00000724", 210353, "3401005/3401006/1"),   // Female Deputy Captain
             ("IDName00000558", 190521, "4000927/4000927/2"),   // Female Navigator Hat, gold helmet
-            ("IDName_XZB001026", 210402, "3401013/3401014/2"), // Navy junior lieutenant
-            ("IDName_XZB001039", 191073, "3403093/3403094/0"), // Navy admiral
+            ("IDName_XZB001026", 210402, "3490023/3490024/1"), // Navy junior lieutenant: our outfit (0.70: 3401013/3401014/2)
+            ("IDName_XZB001039", 191073, "3490017/3490018/0"), // Navy admiral: our outfit (0.70: 3403093/3403094/0)
             ("IDName00000728", 190870, "3403053/3403054/0"),   // Inferred female partner of the Punisher suit
             ("IDName00003752", 191075, "3403095/3403096/0"),   // Reconstructed gentleman's garment
             ("ZZB001146", 191867, "4003095/4003102/0"),        // Falcon headband

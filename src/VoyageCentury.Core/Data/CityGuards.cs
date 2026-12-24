@@ -12,11 +12,9 @@ namespace VoyageCentury.Core.Data;
 /// client places a guard, so the posts, the look, the numbers and the patrols are [estimate]: two guards beside each walk-in
 /// gate from the city (or its dock) into its suburb and two a little further out on the road, each walking a few metres round its post
 /// (World.Wander). Town guards (owner decision 2026-12-21, docs/research/town-guards.md): the BBO posts of the cities and docks
-/// stand too (InstallTownPosts); a town guard is talked to like an NPC by an honest captain and fights only marked ones. Look by region (PvpRules.GuardModelByGroup): the 0.70 NPC soldiers BBO shows as the Spanish Military
-/// Officer of Seville (3201047, Europe and the Mediterranean), the Dungeon Guards of Dakar (3205009, Africa; BBO-Wiki
-/// npc-photos "Dakar Dock - Dungeon Guards") and the Petro Fortress officer of Quanzhou (3205127, Asia) (research-070
-/// npc_portraits_bbo.csv) [BBO models, region split estimate], each with the 0.70 Musket mesh (4000191) in the right hand
-/// and the long-gun stance and clips (ActionSet 6); a guard shoots from GuardShotReach. The arrest itself is the existing one (ClientSession.Pvp Arrest: prison term, notoriety cleared).
+/// stand too (InstallTownPosts); a town guard is talked to like an NPC by an honest captain and fights only marked ones. Look by city
+/// (GuardLooks): the soldier BBO shows there, else the one of the city's culture, each with the 0.70 Musket mesh (4000191) in the right hand
+/// and the long-gun stance and clips (ActionSet 6); a guard shoots from GuardShotReach, a pikeman (GuardPikeModels) runs up and thrusts at melee reach. The arrest itself is the existing one (ClientSession.Pvp Arrest: prison term, notoriety cleared).
 /// </summary>
 public static partial class CityGuards
 {
@@ -28,7 +26,7 @@ public static partial class CityGuards
     {
         public int Scene { get; set; }
         public string Name { get; set; } = "Guard";
-        /// <summary>0 = the rules' look for the region.</summary>
+        /// <summary>0 = the look of the city (GuardLooks).</summary>
         public int Model { get; set; }
         public float X { get; set; }
         public float Y { get; set; }
@@ -91,11 +89,12 @@ public static partial class CityGuards
         // 1. the posts BBO shows in the suburbs (docs/research/bbo-atlas-spawns.md), not in the safe or pirate scenes; the city
         // and dock posts follow below (InstallTownPosts)
         (List<Post> bboPosts, HashSet<int> surveyed) = LoadPosts(settings);
+        var looks = new GuardLooks(settings, rules, bboPosts);
         surveyed.RemoveWhere(scene => scene % 1000 != 999);
         foreach (Post post in bboPosts.Where(p => p.Scene % 1000 == 999 && !rules.SafeGroups.Contains(p.Scene / 1000) && !rules.PirateHavenGroups.Contains(p.Scene / 1000)))
         {
             int group = post.Scene / 1000;
-            monsters[id] = Guard(id++, post.Scene, post.Model > 0 ? post.Model : rules.GuardModelByGroup.TryGetValue(group, out int look) ? look : rules.GuardModel,
+            monsters[id] = Guard(id++, post.Scene, looks.Of(group, post.Model),
                 post.Name, post.X, post.Y, post.Z, rules, post.Facing, post.WanderRadius);
             placed++;
         }
@@ -131,16 +130,16 @@ public static partial class CityGuards
                     if (open == null) continue;
                     (x, z) = open.Value;
                 }
-                monsters[id] = Guard(id++, suburb, rules.GuardModelByGroup.TryGetValue(group, out int look) ? look : rules.GuardModel,
+                monsters[id] = Guard(id++, suburb, looks.Of(group),
                     rank == 0 ? "Guard" : "Soldier", x, gate.TargetY, z, rules, -1, 0f);
                 placed++;
             }
         }
         // 3. the town posts BBO shows in the cities and docks
-        if (rules.TownGuards) placed += InstallTownPosts(settings, links, monsters, rules, npcs, bboPosts, report, ref id);
+        if (rules.TownGuards) placed += InstallTownPosts(settings, links, monsters, rules, looks, npcs, bboPosts, report, ref id);
         // 4. patrols walking the streets, squares and quays of the towns with town guards (owner decision 2026-12-21)
         if (rules.TownGuards && rules.GuardPatrols)
-            placed += InstallPatrols(settings, links, monsters, rules, combat ?? new CombatRuleSet(), npcs, report.PlacedByScene.Keys, patrols, ref id);
+            placed += InstallPatrols(settings, links, monsters, rules, looks, combat ?? new CombatRuleSet(), npcs, report.PlacedByScene.Keys, patrols, ref id);
         return placed;
     }
 
@@ -151,7 +150,7 @@ public static partial class CityGuards
     /// dropped posts with no walk grid within 6 m): no open ground with room for the body within TownPostSlack, a part of the
     /// grid no entry reaches (a roof, a wall top), in a walk-in exit (the guard would take the door's click), or on an NPC.
     /// </summary>
-    private static int InstallTownPosts(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules,
+    private static int InstallTownPosts(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules, GuardLooks looks,
         IReadOnlyDictionary<int, NpcDefinition>? npcs, List<Post> posts, TownReport report, ref int id)
     {
         Dictionary<int, float> heights = GeneratedContent.CreatureHeights(settings);
@@ -164,7 +163,7 @@ public static partial class CityGuards
                 report.Skipped.Add($"{post.Scene} ({post.X:0.#}, {post.Z:0.#}): not a guarded town scene");
                 continue;
             }
-            int model = post.Model > 0 ? post.Model : rules.GuardModelByGroup.TryGetValue(group, out int look) ? look : rules.GuardModel;
+            int model = looks.Of(group, post.Model);
             float x = post.X, y = post.Y, z = post.Z;
             if (MonsterGround.Of(settings, post.Scene) is { } ground)
             {
@@ -264,7 +263,7 @@ public static partial class CityGuards
         Name = name,
         Level = rules.GuardLevel,
         Hp = rules.GuardHp,
-        Reach = rules.GuardShotReach,
+        Reach = rules.GuardPikeModels.Contains(model) ? 0f : rules.GuardShotReach,
         Attack = rules.GuardAttack,
         Defence = rules.GuardDefence,
         Hit = rules.GuardHit,

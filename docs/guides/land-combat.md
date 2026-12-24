@@ -47,9 +47,10 @@ list of gear bonuses):
 
 - **Attack** = 2 + attack bonus of your gear; the fighting skill in use adds nothing up to level 11, then 1.1 a level above 11.
 - **Defence** = defence of your gear x (weapon share from the table above + 1 % per level of the Defence Promotion
-  special skill). Fighting bare-handed adds half your Bare-handed Fighting level before the share is applied.
+  special skill). Fighting bare-handed adds half your Bare-handed Fighting level before the share is applied. With a gun,
+  the profession special skill Armor Knowledge raises the share to 50, 75 or 100 %.
 - **Hit rating** = 80 + level of the fighting skill in use + the weapon's hit bonus + gear hit bonus.
-- **Dodge rating** = Bare-handed Fighting level + gear dodge bonus.
+- **Dodge rating** = level of the fighting skill in use + gear dodge bonus.
 - **Max HP** = 100 + 10 x Bare-handed Fighting level + gear and profession bonuses.
 
 Buffs add flat points first, then percentages. Gear that has worn down to 0 durability gives nothing until it is
@@ -59,9 +60,9 @@ repaired, and weapons and armour wear as you fight.
 
 Every blow rolls once:
 
-**Hit chance = your hit rating - the target's dodge rating, in %, never below 33 % and never above 100 %.**
+**Hit chance = your hit rating - the target's dodge rating, in %, never below 5 % and never above 100 %.**
 
-So even a badly outclassed fighter lands one blow in three. Monsters roll the same way against your dodge.
+So even a badly outclassed fighter lands one blow in twenty. Monsters roll the same way against your dodge.
 
 ## Damage
 
@@ -199,7 +200,7 @@ The first monsters you will meet live on the docks and in the suburbs of Athens:
 ## Experience and spoils
 
 - Every landed blow gives EXP to the fighting skill in use, in proportion to the share of the monster's HP it took off;
-  the kill gives the monster's full kill EXP on top. **Bare-handed Fighting** gets its own share (0.8 times the amount)
+  the killing blow pays the monster's full kill EXP instead. **Bare-handed Fighting** gets its own share (0.8 times the amount)
   of every fight, whatever weapon you hold, so your HP grows with any style.
 - Your profession gets 30 % of the kill EXP (45 % with a weapon your profession is good at).
 - Teammates within about 40 m get 30 % of the kill EXP and of the profession share.
@@ -216,6 +217,7 @@ corpse or when you leave the area.
 
 - You recover 0.17 % of your max HP and 0.19 % of your max SP a second, but never less than 1 HP every 1.5 seconds and 1 SP every 2.5 seconds. The Restore concentration special skill raises HP recovery
   by a quarter per level.
+- Standing recovery stops in a fight and comes back 8 s after the last blow you dealt or took.
 - Click the **Rest** icon in the Command window to sit down: you recover one and a half times as fast. Rest only works on land.
 - Potions and food heal at once or over time (see [[guide:crafting|Crafting]] for cooking and medicine).
 
@@ -235,7 +237,7 @@ are at war with. The term counts only time you are online. See [[guide:pvp|PvP]]
 
 ## Tips
 
-- Train against monsters whose dodge you can beat; the hit floor of 33 % keeps hard targets possible but slow.
+- Train against monsters whose dodge you can beat; against a far stronger one only one blow in twenty lands.
 - Fight with a weapon, but keep an eye on Bare-handed Fighting: it is your HP.
 - Repair before a long hunt; broken gear counts for nothing.
 - Carry a cure for poison when you hunt snakes, spiders or scorpions.

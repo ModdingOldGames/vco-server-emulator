@@ -71,7 +71,7 @@ public sealed class MarketQualityTests
 
     private static int PutInItemTab(ClientSession s, ItemStack copy)
     {
-        int slot = Enumerable.Range(1, ViewId.BagSlots).First(i => !s.Items.ContainsKey(i));
+        int slot = Enumerable.Range(1, ViewId.BagBaseSlots).First(i => !s.Items.ContainsKey(i));
         copy.Photo = s.Context.Data.PhotoOf(copy.Name);
         s.Items[slot] = copy;
         return slot;

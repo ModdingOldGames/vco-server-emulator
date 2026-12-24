@@ -357,7 +357,7 @@ public sealed class LocalModelTests
     [ClientInstallFact]
     public async Task Bot_memory_of_players_survives_a_restart()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-memory-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("memory");
         Directory.CreateDirectory(work);
         EmulatorSettings Settings()
         {

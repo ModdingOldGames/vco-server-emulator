@@ -127,6 +127,8 @@ public sealed partial class Generator
             ApplyQuestLines070();
             ApplyQuestNpcNames070();
             ApplyQuestRewrites070();
+            ApplyRebornChains();
+            ApplyRebornSlots();
             FitNoviceWeaponsToBlacksmith070();
         }
         if (Is070)
@@ -154,6 +156,12 @@ public sealed partial class Generator
         ApplyBboAtlas070();
         // personal names and titles, after every NPC pass (docs/npc-names.md)
         NameNpcs070();
+        // the owner's pacing trims, after every pass that writes quests and item stats (docs/design/quest-gaps.md)
+        ApplyRebornPacing();
+        // last: nothing placed above depends on the metre or two a marker steps out of its wall
+        StandMarkersOnTheGround();
+        if (Is070) ApplyRepeatableTaskPay070();
+        if (Is070) AddPartnerReward(752, "ZZB001846", "ZZB001352"); // Carol Robe (Ordinary): the reward text names the woman's only
         WriteAll();
     }
 

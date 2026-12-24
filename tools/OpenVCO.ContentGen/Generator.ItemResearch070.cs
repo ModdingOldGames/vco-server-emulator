@@ -110,6 +110,23 @@ public sealed partial class Generator
         }
     }
 
+    /// <summary>A quest that gives an outfit cut for one sex gives the other sex its partner article: the outfit lines have both
+    /// (42 keys a cut, see QuestOutfitLines) and the choice rewards list both, but a single reward names one, which half the
+    /// characters could never wear [design; the partner's key and name are the client's].</summary>
+    private void AddPartnerReward(int questId, string reward, string partner)
+    {
+        QuestOut? quest = _quests.FirstOrDefault(q => q.Id == questId);
+        if (quest?.RewardItems is not { Count: 1 } rewards || rewards[0].Name != reward || _client.Name(partner) is not { } name) return;
+        EnsureItem(partner, PlaceholderPhoto, 1000, "Task", 13, 1, $"0.70 namelist {partner} '{name}' [high: name]; the other sex's cut of {reward}, the same in every number [design]");
+        // the same article in every number, whatever pass gave it
+        _goods[partner] = new GoodsOut { Photo = _goods[reward].Photo, Price = _goods[reward].Price, Heal = _goods[reward].Heal, ShopPrice = _goods[reward].ShopPrice };
+        _itemProps[partner] = new Dictionary<string, object>(_itemProps[reward]);
+        if (_researchProps.TryGetValue(reward, out var researched)) _researchProps[partner] = new(researched);
+        rewards.Add(new QuestItemOut { Name = partner, Amount = 1 });
+        quest.RewardChoice = true;
+        quest.Source += $"; the man's or the woman's cut, {partner} added [design]";
+    }
+
     // ---------------------------------------------------------------- per article
 
     private sealed class ItemWork
@@ -843,7 +860,7 @@ internal static class ItemCsv
         {
             if (records[r].Count < 2) continue;
             var cells = new Dictionary<string, string>(StringComparer.Ordinal);
-            for (int c = 0; c < header.Count; c++) cells[header[c]] = c < records[r].Count ? records[r][c] : "";
+            for (int c = 0; c < header.Count; c++) cells[header[c]] = c < records[r].Count ? HiddenCells.Reveal(records[r][c]) : "";
             rows.Add(new Row(r - 1, cells));
         }
         return rows;

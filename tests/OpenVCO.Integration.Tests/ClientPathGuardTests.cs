@@ -33,7 +33,7 @@ public sealed class ClientPathGuardTests
     [Fact]
     public async Task Server_refuses_to_start_without_client_scenes()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-guard-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("guard");
         Directory.CreateDirectory(work);
         try
         {
@@ -50,7 +50,7 @@ public sealed class ClientPathGuardTests
     [Fact]
     public void Wrong_client_path_hides_no_quest()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-guard-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("guard");
         EmulatorSettings settings = Settings(work);
         GameData data = GameData.Load(settings);
         Assert.Equal(0, data.Scenes.SceneCount);

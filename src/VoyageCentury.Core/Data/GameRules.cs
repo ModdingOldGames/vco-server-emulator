@@ -46,12 +46,9 @@ public sealed class SkillRules
     /// (Data/SkillTitles.cs, the 0.70 client's title strings), applied for in order at the Skill Tutor's Title tab.</summary>
     public SortedDictionary<int, int> TitleFees { get; set; } = new() { [11] = 3500, [31] = 60000, [51] = 280000, [71] = 840000, [91] = 1800500 };
     public SortedDictionary<int, int> TitleReputation { get; set; } = new() { [11] = 35, [31] = 600, [51] = 2800, [71] = 8400, [91] = 18000 };
-    /// <summary>Demoting a phase-2 skill back to Level 31: 0.70 formatstring.ini [LetheSkill] "it will cost you 90 item mall
-    /// points" [client].</summary>
-    public int DemotePoints { get; set; } = 90;
-    /// <summary>Effacing a stunt (its points become free again): 0.70 formatstring.ini [LetheUSkill] "To efface [X] stunt costs
-    /// 90 item mall points" [client].</summary>
-    public int ForgetStuntPoints { get; set; } = 90;
+    /// <summary>Special-skill level N cost this x N until BBO's prices came in (2026-12-21): what a level without a record of its
+    /// price counts as (ClientSession.SkillReset).</summary>
+    public int OldStuntPrice { get; set; } = 300;
     /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience: 80 % in BBO live (the tester, 98 fights, every
     /// hit and kill 0.78-0.80 of the weapon's amount, docs/research/bbo-deep/land.md); was 160 (tristansguide ~1.6x).</summary>
     public int BareHandedSharePercent { get; set; } = 80;
@@ -69,9 +66,18 @@ public sealed class SkillRules
         var rates = ship.Kind == ShipRebuildRules.Adventure ? AdventureVoyageByTier : VoyageByTier;
         int tier = Math.Min(ship.Tier, rates.Count);
         if (tier == 0) return (VoyageExperience, ManeuverExperience);
-        // Estimated passive ship training. The adventure bonus is documented for the captain only.
-        return (rates[tier - 1], ManeuverExperience * tier);
+        // Maneuverability trains with the voyage (owner 2026-12-23, docs/design/quest-gaps.md "Maneuverability"): a share of the
+        // tier's Voyage EXP, the adventure ship's whole (larger) adventure rate, so discovery grades and adventure tiers open at
+        // about the pace Military Equipment opens the warship ladder. Only a ship under way trains it (GainVoyageExperience).
+        int share = ship.Kind == ShipRebuildRules.Adventure ? AdventureManeuverSharePercent : ManeuverSharePercent;
+        return (rates[tier - 1], Math.Max(ManeuverExperience * tier, (int)((long)rates[tier - 1] * share / 100)));
     }
+
+    /// <summary>Maneuverability EXP a sailing tick of a battle or merchant ship gives, in percent of its Voyage EXP (was 5 x tier,
+    /// a 3,900-hour wall to Maneuverability 31) [server choice, owner 2026-12-23].</summary>
+    public int ManeuverSharePercent { get; set; } = 50;
+    /// <summary>The same for an adventure ship, of its adventure Voyage EXP: the explorer's ship trains it six times faster.</summary>
+    public int AdventureManeuverSharePercent { get; set; } = 100;
 
     public int SeaBattleExperiencePerDamage { get; set; } = 5;
     public int EloquenceExperiencePerProfit { get; set; } = 10;

@@ -55,7 +55,7 @@ build may have carried another table. Either way every lesson is now 1,000.
 | Title (Merchant at Eloquence 11) | 3,500 (research sec3, StrategyWiki) | **3,500** (#59) | 3,500 (TitleFees) | BBO kept 0.70: unchanged |
 | Promotion to phase 2 | free for 6, 5,000,000 for the 7th (EN 2007 [high]) | none | same | unchanged |
 | Special skill, learn level 1 / upgrade to level n | none in 0.70 text | none (the Stunt tab shows only "Stunt Point: n") | 300 x n silver + 1 stunt point (`StuntPrice`) [server] | unchanged (no evidence either way) |
-| Demote / efface a stunt | 90 item-mall points (0.70) | none | 90 | unchanged |
+| Demote / efface a stunt | 90 item-mall points (0.70) | none | free, fees returned | owner decision 2026-12-23: docs/design/skill-reset.md |
 
 ## 2. Skills (SKILL_*)
 

@@ -39,7 +39,7 @@ Confidence marks: **[client]** read from the beta 1.21 client files; **[fan, hig
   "Line Passenger Ship Encounter" (IDName00005850 ..., 航线客船遭遇战斗) names passenger-ferry battle scenes that the 1.21
   client does not ship. **[client]**
 * `rigging.ini [FLAGS] PirateFlagTex = 5` (flagall.tga), but S/Flag picks a folder object\flags\<n>\ (0-25); which
-  one pirates flew is unknown, so NPC ships keep S/Flag 0. **[client]**
+  one pirates flew is unknown. **[client]** Ours are chosen by data/game/ship-looks.json (4e). **[design]**
 
 ### 1.2 From fan and official sources (web, 2026-12-04)
 
@@ -79,7 +79,7 @@ source URL and confidence):
 * NPC traffic classes (short/long-range trade ships, patrol ships chasing red-name players, escort frigates) [high]: modelled as ambient world-map traffic, see 4d; the navy patrol
   for wanted captains is also modelled as an encounter.
 * Boarding in 2007: captain + 5 sailors a side on deck, won by killing the captain, breaking rudder/mast or cutting the
-  hooks [high]; still resolved as crew rounds here (no deck scene in the beta).
+  hooks [high]; built here as the deck fight (docs/research/boarding.md).
 * Conflicts noted: the table's Baltic z values (+670..+689) and one Black Sea z (+377) contradict the port positions
   (Stockholm z -730, Istanbul z -325) and are read as negative.
 
@@ -110,16 +110,27 @@ attack. The clock runs every `TickMilliseconds` (500) under the world lock, only
   (`ClientSession.TakeSeaVolley`, packets unchanged).
 * **Ram** (Armed ships): straight at the target inside 0.6 x range; from `RamReach` (12) a charge (`SeaWorld.Ram.cs`:
   `RamChargeSpeedPercent` 160 % speed, hard helm, re-aimed every 0.15 s, at most `RamChargeSeconds` 10 s) that strikes when
-  the hulls meet (`RamContactDistance` 7): `RamHullPerLevel x level x (1 + speed/10)` hull and 1/25 of it in crew, a tenth
+  the hulls meet ("Hull sizes" below; `RamContactDistance` 7 at least): `RamHullPerLevel x level x (1 + speed/10)` hull and 1/25 of it in crew, a tenth
   as recoil, `bump` effect and `Bumping` glow, then sheers off; every `RamSeconds` (20; half that after a missed charge).
   Before, the blow landed at 12 units with no contact.
 * **Board** (Raiding ships): only with `BoardCrewAdvantagePercent` (130) of the target's healthy crew and only after
   `BoardAfterSeconds` (45) of fighting or with the target's hull under `BoardTargetHullPercent` (50 %), so the guns soften
   a ship first; at `BoardReach` (14) the hooks fly (`hook` effect, SeaEvent `Grapple`), both ships are hauled alongside
-  over `GrapplePullSeconds` (2.5 s, to `BoardAlongsideDistance` 6), then `BoardingRounds` (3) of crew fighting (`SeaWorld.BoardingFight`), 100 + 10 x rank
+  over `GrapplePullSeconds` (2.5 s, until the hulls touch, `BoardAlongsideDistance` 6 at least), then `BoardingRounds` (3) of crew fighting (`SeaWorld.BoardingFight`), 100 + 10 x rank
   against 100 + 5 x the captain's Sea Battle; a crew beaten to its last healthy man loses the boarding, which counts as the ship sunk (the normal sinking, then back to port by itself after 4 s; owner decision 2026-12-21, before "takes your ship");
   every `BoardSeconds` (30). Before, a raider with one sailor more grappled the moment it arrived. The 2007 deck scene and
   land duel do not exist in the beta: resolved in place [server].
+* **Hull sizes** (`SeaWorld.Hulls.cs`, `Data/ShipHulls.cs`, data/game/ship-sizes.json): length, beam and place of the middle
+  of every hull at the water, measured from the models, 0.70 and our own alike **[client]**. A hull is a rounded bar along
+  the heading. Rams strike and boarders lie alongside where the two hulls touch as they lie, players' and NPC ships'
+  alike; the reach of the ram (12 / 18) and of the hooks (14 / 25) grows by what the hulls are larger than the old contact
+  distance (7 / 6), so the open water it spans stays the same. Before, every ship struck at 7 units between the middles,
+  and large hulls lay in each other. Damage, crew and timings are unchanged. Ships that lie across each other when the
+  hooks fly are fended off to alongside. A rammer backs off astern before she turns, and no ship charges or throws hooks
+  through another NPC ship. NPC ships keep `KeepClearDistance` (4) **[estimate]** of open water: the ship with
+  the higher number gives way early, the other only when it gets close; a captain may sail as close as he likes. A ship
+  that appears where another lies is put down beside it. Nothing of this applies on the world map, and a player's ship is
+  never stopped by a hull. A new ship model needs a line in ship-sizes.json (test `Every_hull_in_the_game_has_a_size`).
 * **Flee**: under `FleeHullPercent` (20 %; bosses never) the ship runs straight away; past 2 x aggro (encounter ships:
   past `EscapeDistance`) it is gone: "The X escapes." A ship still chasing when the captain gets `EscapeDistance` away
   reads "You have outrun the X." (the outrun line used to follow a pirate's own flight too).
@@ -511,6 +522,31 @@ Amity is kept per nation in `CharacterRecord.NationAmity`, which titles, trade d
   * amity, notoriety, the pirates' amity and cargo from attacking and sinking a trade ship and a patrol;
   * the guards' arrest for negative amity.
 
+## 4e. What NPC ships look like (`SeaWorld.Looks.cs`, `Data/SeaShipLooks.cs`, ship-looks.json)
+
+Hull, hull colour, sail cloth and flag of every NPC ship come from data/game/ship-looks.json **[design]**. Only the look:
+hull points, crew, guns, speed, experience and loot stay with seacombat.json, and no rule reads the model
+(`OwnModelLookTests` compares each dressed ship with the plain one).
+
+- **Rules, first match wins.** A rule names what it needs: `Role` (Pirate, Trade, Convoy, Patrol, Escort, Navy), `Names`,
+  `Nations`, `At` (the ship prefix of a pirate region, or one of `Waters`), `Ranks` and `Kinds`. It gives `Hulls` (one is
+  picked), `Colors` (S/Color; default: colours 0-4 for our own hulls; an original client is sent 0 for 4, which 0.70 lacks), `Sails` and `Flag`.
+- **Waters** are boxes on the two world maps for ships without a region of their own: Caribbean, Levant, North Atlantic,
+  Indian Ocean, East Asia. An offshore scene counts as the place of its port on the world map.
+- **Nations** give the flag, and the sails of patrols and frigates. Merchants keep plain sails.
+- The pick follows the ship's id or name, so a ship on the world map and its copy in the battle look the same. Ships with a
+  fixed place get the same id at every server start, so their colour stays too; a new encounter or trader is a new ship.
+- **All 13 hulls of our own** (docs/models.md 10) are in use, each in its own waters: galiot and xebec (Mediterranean, Black Sea,
+  Aden), kalyon (Ottoman navy, Black Sea, Aden), cog and fluyt (North Sea, Baltic, Channel trade), sloop and brigantine
+  (Caribbean, Gibraltar, the Cape), wokou raider, patrol junk and war junk (East Asia), patrol frigate (European navies), the two
+  ghost galleons (the Cape, Kidd, Roberts, the two generals). The rest is variety from 0.70 hulls that nothing used before.
+  2011025 is left out: it has no texture in the install.
+- A hull stands at the ranks its `level_band` in the model's .json allows, or in waters where it is the only native one.
+- **Bounty captains** are dressed like the pirates of their waters, then get their own sail and flag. No rule may use a cloth or
+  flag of bounties.json (tested), so a captain never looks like a common pirate.
+- Not dressed on purpose: the ships of a siege.
+- The original client is sent the 0.70 stand-in of each hull (data/game/item-models.json). Players' ships keep their 0.70 hulls.
+
 ## 5. Sea instances (`SeaWorld.Instances.cs`, `Instances`)
 
 Later content (2010-2018, see 1.2), kept because the 2007 players' memory of "sea instances" maps onto it; the 2007
@@ -697,14 +733,15 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
 
 ## 9. Gaps
 
-* Boarding as a deck scene / land duel with the enemy captain (2007) is not built; resolved as crew rounds.
+* Boarding is fought on the deck: captain and sailors of both ships, decided by the captains, the steering
+  wheel or the hooks (`BoardingDirectory`, `BoardingRules`, docs/research/boarding.md); built since this list was written.
 * Ambient traffic (4d): the smugglers' black sail (SailCloth 2920003) does not show on the world map. The Unity client
   draws the ocean ship with white sails (in-game check 2026-12-13, audit-shots/sea-traffic/06).
 * Ambient traffic (4d): forts, guard bribes, NPC-against-NPC battles, figurehead salvage and the Tortuga raiding brackets are not modelled.
 * World bosses only appear 10-35 h after server start (2007 post-maintenance timers kept as data).
 * Privateer bosses' amity condition, the fleet bribe split 4:3:3 and Caribbean/Tortuga convoys are not modelled.
 * Party encounters (ransom split) and team checks at instance entry: per captain only.
-* Pirate S/Flag unknown; drawings have no use in the 1.21 recipes.
+* Which S/Flag pirates flew in 2007 is unknown; drawings have no use in the 1.21 recipes.
 * All ladder numbers, the bribe price, chances and instance placements are [server].
 
 ## 0.70 research import (2026-12-05)

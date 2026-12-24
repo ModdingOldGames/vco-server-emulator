@@ -320,7 +320,7 @@ public sealed partial class ClientSession
                 return true;
             }
         }
-        int slot = FreeSlot(slots, ViewId.BagSlots);
+        int slot = FreeSlot(slots, Capacity(view));
         if (slot == 0) return false;
         slots[slot] = item;
         Send(ViewPackets.AddItem(view, slot, ItemProperties(item, slot)), note);

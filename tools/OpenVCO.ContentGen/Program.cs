@@ -30,9 +30,28 @@ public static class Program
                         ? "Voyage Century Online beta 1.21 (2007)" : "Voyage Century Online 0.70 (Sept 2009)";
                     string fan = Option(args, "--fan") ?? Path.Combine(root, "data", "game", "fan");
                     string game = Option(args, "--game") ?? Path.Combine(root, "data", "game");
+                    if (PublishedTables.MissingInputs(root) is { Count: > 0 } absent) throw new FileNotFoundException("input tables are missing: " + string.Join(", ", absent));
+                    HiddenCells.Use(client);
                     new Generator(client, game, fan, output).Run();
+                    if (version != OpenVCO.Formats.ClientVersion.V121) I18nTables.Generate(client, root, output);
+                    if (args.Contains("--check") && PublishedTables.Differences(root, output) is { Count: > 0 } differences)
+                        throw new FormatException("the generated content is not the one of the working repository:\n" + string.Join('\n', differences));
                     return 0;
                 }
+                case "publish-research":
+                {
+                    string root = Option(args, "--repo") ?? FindRepository();
+                    return PublishedTables.Publish(Client(args), root, Option(args, "--out") ?? throw new ArgumentException("--out <folder> is required"),
+                        File.ReadAllLines(Option(args, "--files") ?? throw new ArgumentException("--files <list of the tracked files> is required")));
+                }
+                case "publish-i18n":
+                {
+                    string root = Option(args, "--repo") ?? FindRepository();
+                    return I18nTables.Publish(Client(args), root, Path.Combine(root, "data", "game", "generated"),
+                        Option(args, "--out") ?? throw new ArgumentException("--out <folder> is required"), Option(args, "--baseline")) >= 0 ? 0 : 1;
+                }
+                case "audit-text":
+                    return TextAudit.Run(Client(args), Option(args, "--baseline"), args.Skip(1).Where((a, i) => !a.StartsWith("--") && !args[i].StartsWith("--")));
                 case "fan-gamefaqs" when args.Length >= 3:
                     FanSources.ParseGameFaqs(args[1], args[2]);
                     return 0;
@@ -54,10 +73,15 @@ public static class Program
         }
     }
 
+    private static string Client(string[] args) => Option(args, "--client") ?? Environment.GetEnvironmentVariable("VCO_CLIENT_PATH")
+        ?? throw new ArgumentException("--client <install folder> is required");
+
     private static void Usage()
     {
         Console.Error.WriteLine("usage:");
         Console.Error.WriteLine("  OpenVCO.ContentGen generate --client <voyage folder> [--repo <repo>] [--out <dir>] [--fan <dir>] [--game <dir>] [--version 0.70|1.21]");
+        Console.Error.WriteLine("  OpenVCO.ContentGen publish-i18n --client <voyage folder> --out <dir>   (data/i18n without the original sentences)");
+        Console.Error.WriteLine("  OpenVCO.ContentGen audit-text --client <voyage folder> [--baseline <dir>] <dir> ...   (original sentences in files)");
         Console.Error.WriteLine("    default --out: data/game/generated for the 0.70 client, data/game/generated-121 for beta 1.21");
         Console.Error.WriteLine("  OpenVCO.ContentGen fan-gamefaqs <faq.txt> <out.json>        (VKen85 GameFAQs FAQ, plain text)");
         Console.Error.WriteLine("  OpenVCO.ContentGen fan-fandom-goods <wikitext.json> <out.json>  (MediaWiki parse API output)");

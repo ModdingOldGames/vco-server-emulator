@@ -83,17 +83,15 @@ at the Gates and patrolling".)
 * Evidence: 2007 FAQ "notorious … attacked by NPC and put into prison" **[2007]**; the 0.70 namelist ranks Guard, Soldier,
   Imperial Guard, Intern/Picked Guarder and "Special Fire Gun for Guards" **[high: names]**. No 0.70 scene places a
   guard, so the gate posts, level 80, sight and respawn are **[estimate]** (`PvpRules.Guard*`, `CityGuards` switch); HP
-  10,000, attack 1,000, defence 1,250 are BBO's live guards halved **[bbo-live / 2, owner decision 2026-12-21]**. The look follows the BBO-Wiki city photos by region **[BBO]**: Europe and the Americas the red-coat
-  bicorne soldier 3201047, Africa (groups 1038-1043) 3205009 (the BBO Dakar Dungeon Guards' dialogue portrait), Asia
-  (1048-1060) the tricorne officer 3205127 (`GuardModelByGroup`); all carry
-  the musket, as the owner asked ("guards should hold a rifle"). The namelist's "Japanese Guard Falchion" hints at sword
-  guards in Japan, but the Japanese ports have no suburb gate, so none stand there.
+  10,000, attack 1,000, defence 1,250 are BBO's live guards halved **[bbo-live / 2, owner decision 2026-12-21]**. Each city has one soldier
+  for gates, posts and patrols: the one BBO shows there, else the one of its culture (`GuardLooks`,
+  docs/research/town-guards.md "Looks"); all carry the musket, as the owner asked ("guards should hold a rifle"), except the Korean soldier, whose model has a pike.
 
 ### Town guards
 
 (`CityGuards.InstallTownPosts`, owner decision 2026-12-21; full notes in docs/research/town-guards.md.)
 
-* The BBO live posts of the cities and docks (generated/guards.json): 347 guards in 41 towns, 27 posts skipped where our
+* The BBO live posts of the cities and docks (generated/guards.json): 347 guards in 41 towns, 23 posts skipped where our
   map does not fit (no open ground, in an exit with no room beside it, on an NPC or another guard).
 * Every guard (town and suburb) is talked to by an honest captain: SelectState 23 (talk cursor) and a short guard line
   on click; a marked captain, or one the guard fights, gets SelectState 1 and his click attacks. An honest captain's force
@@ -120,7 +118,7 @@ last `DuelSeconds` (180), are forfeited beyond `DuelLeash` (60 units) and end wh
   sails at the target at `RamChargeSpeedPercent` (160 %) of cruise (bow round first under 40 % sail while the target is more
   than 40 degrees off the bow), turning at `RamTurnPercent` (200 %), gathering way in
   `RamAccelerationSeconds` (0.8 s), re-aimed every 0.15 s, through the manoeuvre planner (sea mask and land as any route);
-  the blow lands when the hulls meet (`RamContactDistance`, 7 units), with the SpecialEffect `bump` on the rammed ship and
+  the blow lands when the hulls meet (docs/sea-combat.md, Hull sizes; at least `RamContactDistance`, 7 units), with the SpecialEffect `bump` on the rammed ship and
   `Bumping` 1 on the rammer, then she sheers off `RamRecoilDistance` (3) and the helm is free after `RamRecoilSeconds`
   (1.5 s). No contact in `RamChargeSeconds` (10 s), land in the way or the target gone: the ram misses. An order given
   during the charge is sailed after it. Numbers [estimate]; damage still from cruise speed.

@@ -20,10 +20,10 @@ Crafting turns gathered materials into things captains need. There are four maki
 <!-- gen:crafting-skills -->
 | Skill | Recipes | Recipe levels | Base success | Need a drawing | Needs a tool |
 |---|---|---|---|---|---|
-| Foundry | 211 | 1-100 | 60% / 70% | 149 | yes |
-| Sewing | 238 | 1-95 | 60% / 70% | 80 | yes |
+| Foundry | 228 | 1-100 | 60% / 70% | 169 | yes |
+| Sewing | 273 | 1-100 | 60% / 70% | 112 | yes |
 | Alchemy | 15 | 1-85 | 70% / 60% | 13 | yes |
-| Ship-building | 98 | 1-91 | 60% | 42 | no |
+| Ship-building | 101 | 1-91 | 60% | 42 | no |
 | Mining | 10 | 1-91 | always | 0 | no |
 | Timber-felling | 10 | 1-91 | always | 0 | no |
 <!-- /gen -->
@@ -126,6 +126,14 @@ know is refused and stays in your bag.
 - **Shops**: drawings are sold in the shops that sell the article they make (the Athens [[npc:104|Blacksmith]] sells
   weapon drawings beside the weapons).
 - **Quests**: some drawings are quest rewards.
+- **Monsters**: the ordinary monsters of the Hurricane Island mine cave (floor 1) drop [[item:OVR501|Unminted Silver]] often,
+  and now and then the pattern for the four level-95 Captains' Hats (Sewing 95, 15 silver each). Alone, hunt the samurai
+  of the Shogun's Residence instead: they carry it more rarely (about five hours for one hat). Both can be traded.
+- **The Storm-Coast set (level 120)**: the quest chain of [[npc:28003|Lance]] on Hurricane Island gives the three patterns
+  (arms for Foundry 100, coats and hats for Sewing 100); the monsters of floors 4 and 5 carry them very rarely too. The
+  materials come from the deeper floors: [[item:OVR701|Storm-Lizard Hide]] from floor 2, [[item:OVR702|Barbarian War-Iron]]
+  from floor 3 and [[item:OVR703|Hurricane Gold]] from floors 4 and 5. A party of five that clears floors 2-5 has a full set
+  for each member after about eight runs. All of it can be traded.
 - **Pirates**: sinking pirate ships can give drawings. Ranked pirates give one 2% of the time, the named pirate captains
   and flagships about 10% *(est.)*.
 
@@ -150,20 +158,20 @@ Recipes without a drawing, and recipes whose drawing cannot be had anywhere, are
 | Ali Rajah | 10% | 11 | Fire Mermaid Figurehead Drawing, Wind Mermaid Figurehead Drawing, Water Mermaid Figurehead Drawing, ... |
 | Baltic Sea Pirate Flagship | 10% | 11 | Fire Neptune Figurehead Drawing, Wind Neptune Figurehead Drawing, Water Neptune Figurehead Drawing, ... |
 | Barbarossa II | 10% | 10 | Fire Lion Figurehead Drawing, Wind Lion Figurehead Drawing, Water Lion Figurehead Drawing, ... |
-| Bartholomew Roberts | 10% | 8 | Green Dragon Sacred Sword Drawing, Flame Dragon Battle-axe Drawing, Golden Dragon Battle-axe Drawing, ... |
+| Bartholomew Roberts | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
 | Cape of Good Hope Pirate Flagship | 10% | 12 | Fire Falcon Figurehead Drawing, Wind Falcon Figurehead Drawing, Water Falcon Figurehead Drawing, ... |
 | Corsica Pirate Flagship | 10% | 4 | Fire Sea Horse Figurehead Drawing, Wind Sea Horse Figurehead Drawing, Water Sea Horse Figurehead Drawing, ... |
 | Crete Pirate Flagship | 10% | 4 | Fire Dolphin Figurehead Drawing, Wind Dolphin Figurehead Drawing, Water Dolphin Figurehead Drawing, ... |
 | Edward Teach (Blackbeard) | 10% | 11 | Fire Neptune Figurehead Drawing, Wind Neptune Figurehead Drawing, Water Neptune Figurehead Drawing, ... |
 | Emanuel Wynne | 10% | 10 | Fire Beluga Figurehead Drawing, Wind Beluga Figurehead Drawing, Water Beluga Figurehead Drawing, ... |
 | Francis Drake | 10% | 11 | Fire Angel Figurehead Drawing, Wind Angel Figurehead Drawing, Water Angel Figurehead Drawing, ... |
-| Ganj-i-Sawai | 10% | 8 | Green Dragon Sacred Sword Drawing, Flame Dragon Battle-axe Drawing, Golden Dragon Battle-axe Drawing, ... |
-| General Charlie Will | 10% | 8 | Green Dragon Sacred Sword Drawing, Flame Dragon Battle-axe Drawing, Golden Dragon Battle-axe Drawing, ... |
-| General Cruz | 10% | 8 | Green Dragon Sacred Sword Drawing, Flame Dragon Battle-axe Drawing, Golden Dragon Battle-axe Drawing, ... |
+| Ganj-i-Sawai | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
+| General Charlie Will | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
+| General Cruz | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
 | Gibraltar Pirate Flagship | 10% | 10 | Fire Lion Figurehead Drawing, Wind Lion Figurehead Drawing, Water Lion Figurehead Drawing, ... |
-| Gothenburg | 10% | 8 | Green Dragon Sacred Sword Drawing, Flame Dragon Battle-axe Drawing, Golden Dragon Battle-axe Drawing, ... |
+| Gothenburg | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
 | Hilton Laces | 10% | 9 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
-| John Hawkins | 10% | 8 | Green Dragon Sacred Sword Drawing, Flame Dragon Battle-axe Drawing, Golden Dragon Battle-axe Drawing, ... |
+| John Hawkins | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
 | Klaus Stortebeker | 10% | 11 | Fire Mermaid Figurehead Drawing, Wind Mermaid Figurehead Drawing, Water Mermaid Figurehead Drawing, ... |
 | Murayama Toan | 10% | 9 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
 | The Black Sea Pirate Flagship | 10% | 11 | Fire Neptune Figurehead Drawing, Wind Neptune Figurehead Drawing, Water Neptune Figurehead Drawing, ... |
@@ -293,6 +301,19 @@ A few recipes of each band of levels; the Compose window lists all you know.
 | [[item:IDName00000758\|Female Honorable Financier Dress]] | 91 | 70 Level 10 Cloth, 70 Level 9 Cloth, 70 Level 8 Cloth | none | 60% | 7 |
 <!-- /gen -->
 
+#### Bags
+
+Three bags open more slots in every bag tab, for good. You know these recipes as soon as your Sewing is high enough; there is no
+drawing to find. How they work: [[guide:banking|Bank, warehouse and mail]], under Bag space.
+
+<!-- gen:bag-crafts Bag -->
+| Product | Skill level | Slots | Materials |
+|---|---|---|---|
+| [[item:OVR301\|Small Bag]] | Sewing 11 | +2 | 12 Level 1 Cloth, 12 Level 2 Cloth, 1 Level2 Leather |
+| [[item:OVR302\|Medium Bag]] | Sewing 45 | +2 | 40 Level 3 Cloth, 40 Level 4 Cloth, 40 Level 5 Cloth, 1 Level5 Leather |
+| [[item:OVR303\|Large Bag]] | Sewing 85 | +2 | 80 Level 7 Cloth, 80 Level 8 Cloth, 80 Level 9 Cloth, 3 Level9 Leather |
+<!-- /gen -->
+
 ### Alchemy
 
 <!-- gen:crafting-recipes SKILL_ALCHEMY -->
@@ -345,11 +366,24 @@ A few recipes of each band of levels; the Compose window lists all you know.
 | [[item:IDName00004086\|Heavy Cannonproof Shield]] | 71 | 8 Gold, 8 Level 8 Timber, 8 Pure Silver, 8 Level 7 Timber, 8 Green Silver, 8 Level 6 Timber | none | 60% | 6 |
 | [[item:IDName00004206\|Heavy Ram Proof Shield]] | 71 | 8 Gold, 8 Level 8 Timber, 8 Pure Silver, 8 Level 7 Timber, 8 Green Silver, 8 Level 6 Timber | none | 60% | 6 |
 | [[item:IDName00004008\|Fire Titan Figurehead]] | 81 | 27 Purple Gold, 27 Level 9 Timber, 27 Gold, 27 Level 8 Timber, 27 Pure Silver, 27 Level 7 Timber | Fire Titan Figurehead Drawing | 60% | 7 |
+| [[item:OVR313\|Large Ship Chest]] | 81 | 35 Pure Silver, 35 Purple Gold, 35 Level 7 Timber, 35 Level 8 Timber, 35 Level 9 Timber | none | 60% | 7 |
 | [[item:IDName00000930\|Monstrous Ram]] | 81 | 9 Purple Gold, 9 Level 9 Timber, 9 Gold, 9 Level 8 Timber, 9 Pure Silver, 9 Level 7 Timber | none | 60% | 7 |
-| [[item:IDName00004088\|Steel Cannonproof Shield]] | 81 | 9 Purple Gold, 9 Level 9 Timber, 9 Gold, 9 Level 8 Timber, 9 Pure Silver, 9 Level 7 Timber | none | 60% | 7 |
 | [[item:IDName00004010\|Fire Neptune Figurehead]] | 91 | 30 Black Gold, 30 Level 10 Timber, 30 Purple Gold, 30 Level 9 Timber, 30 Gold, 30 Level 8 Timber | Fire Neptune Figurehead Drawing | 60% | 7 |
 | [[item:IDName00004090\|Golden Cannonproof Shield]] | 91 | 10 Black Gold, 10 Level 10 Timber, 10 Purple Gold, 10 Level 9 Timber, 10 Gold, 10 Level 8 Timber | none | 60% | 7 |
 | [[item:IDName00004210\|Golden Ram Proof Shield]] | 91 | 10 Black Gold, 10 Level 10 Timber, 10 Purple Gold, 10 Level 9 Timber, 10 Gold, 10 Level 8 Timber | none | 60% | 7 |
+<!-- /gen -->
+
+#### Ship chests
+
+Three chests open more slots on the Article page of your ship, for good and on every ship you sail. You know these recipes as
+soon as your Ship-building is high enough.
+
+<!-- gen:bag-crafts ShipChest -->
+| Product | Skill level | Slots | Materials |
+|---|---|---|---|
+| [[item:OVR311\|Small Ship Chest]] | Ship-building 11 | +6 | 12 Pig Iron, 12 Pure Iron, 12 Level 1 Timber, 12 Level 2 Timber |
+| [[item:OVR312\|Medium Ship Chest]] | Ship-building 41 | +6 | 15 Bronze, 15 Brass, 15 Copper, 15 Level 3 Timber, 15 Level 4 Timber, 15 Level 5 Timber |
+| [[item:OVR313\|Large Ship Chest]] | Ship-building 81 | +6 | 35 Pure Silver, 35 Purple Gold, 35 Level 7 Timber, 35 Level 8 Timber, 35 Level 9 Timber |
 <!-- /gen -->
 
 ## Fine work

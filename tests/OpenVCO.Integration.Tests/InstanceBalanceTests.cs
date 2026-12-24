@@ -132,7 +132,8 @@ public sealed class InstanceBalanceTests
         s.Character.Bags ??= [];
         var worn = new Dictionary<int, ItemStack>();
         int slot = 4;
-        int Skill(string n, string stat) => s.Context.Data.Buffs.ItemSkills.TryGetValue(n, out string? key) ? s.Context.Data.Buffs.Find(key)?.Effect(stat) ?? 0 : 0;
+        // worn item skills only: an active one (cooldown, SP) is used in the fight, not worn (SimFighter.Skills)
+        int Skill(string n, string stat) => s.Context.Data.Buffs.ItemSkills.TryGetValue(n, out string? key) && s.Context.Data.Buffs.Find(key) is { Active: false } b ? b.Effect(stat) : 0;
         int Armour(string n) => ItemCatalog.Number(n, "AddMaxHP") + Skill(n, "MaxHP") + 4 * (ItemCatalog.Number(n, "AddDF") + Skill(n, "DF"));
         string arm = Best("RightHand", weapon, gear, n => (ItemCatalog.Number(n, "AddAT") + Skill(n, "AT")) * 4 + ItemCatalog.Number(n, "AddMaxHP") + Skill(n, "MaxHP"));
         foreach (string item in new[] { arm, Best("BodyType", null, gear, Armour), Best("Hat", null, gear, Armour) }.Where(i => i.Length > 0))
@@ -143,19 +144,77 @@ public sealed class InstanceBalanceTests
 
     private SimFighter Stats(ClientSession s, string role)
     {
-        int attackMs = Context.Data.Rules.Combat.AttackMilliseconds.GetValueOrDefault(s.FightingSkill(), 700);
-        return new SimFighter
-        {
-            Name = s.Name, Role = role, MaxHp = s.MaxHp, MaxSp = s.MaxSp, Attack = s.Properties.Int("AT"), Defence = s.Properties.Int("DF"),
-            Hit = s.Properties.Int("HitRatio"), Dodge = s.Properties.Int("DodgeRatio"), AttackMilliseconds = attackMs,
-            DamageReducePercent = s.BuffEffect("DamageReducePercent") - s.BuffEffect("DamageTakenPercent"), Stunner = role == "ranged",
-            Potions = Research070Helpers.PotionSupply(Context.Data), PotionPulse = Research070Helpers.PotionPulse(Context.Data, s),
-        };
+        return Research070Helpers.Fighter(Context, s, role);
     }
 
     private static List<SimFighter> Fresh(IEnumerable<SimFighter> party) => party.Select(f => f.Fresh()).ToList();
 
     private static readonly Regex SpecialHp = new(@"x[\d.]+ boss|elite|0\.70 (normal|boss) factor", RegexOptions.Compiled);
+
+    /// <summary>Coordinator 2026-12-23: the level-95 hats (reborn-chains.json OVR511-514) are sewn from mine silver that the ordinary
+    /// monsters of Hurricane floor 1 drop. A party of five level-95 captains in the gear they have before the hats (gear of level 94)
+    /// clears the floor's monsters and elites without a death and inside half of the copy's lifetime; one captain alone cannot
+    /// (party HP, about 40,000 for a level-91 bug: printed, see quest-gaps.md "The step at 95").</summary>
+    [Client070InstallFact]
+    public async Task A_level_95_party_clears_the_monsters_of_Hurricane_floor_1()
+    {
+        var (clients, party) = await PartyAsync("mine95", 95, 94);
+        try
+        {
+            GameData data = Context.Data;
+            List<MonsterDefinition> pulls = data.Monsters.Values.Where(m => m.Scene == 1601020 && m.SummonedBy.Length == 0 && m.Boss.Length == 0).OrderBy(m => m.Id).ToList();
+            Assert.True(pulls.Count >= 30, "floor 1 monsters: " + pulls.Count);
+            int deaths = 0, soloWon = 0, soloFights = 0;
+            double seconds = 0;
+            foreach (MonsterDefinition monster in pulls)
+                foreach (int seed in new[] { 1, 2, 3 })
+                {
+                    SimResult r = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed + monster.Id).Run(monster, null, [], Fresh(party), 3600, rest: true);
+                    deaths += r.Deaths + (r.Cleared ? 0 : 1);
+                    seconds += (r.Seconds + r.RestSeconds + WalkPerPullSeconds) / 3.0;
+                    SimResult alone = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed + monster.Id).Run(monster, null, [], [party[1].Fresh()], 3600, rest: true);
+                    if (alone.Cleared && alone.Deaths == 0) soloWon++;
+                    soloFights++;
+                }
+            _output.WriteLine($"level-95 party, floor 1: {pulls.Count} pulls, {seconds / 60:0.0} min, {deaths} deaths; the sword captain alone wins {100 * soloWon / soloFights} % of the fights");
+            Assert.Equal(0, deaths);
+            Assert.True(seconds < 90 * 60, $"floor 1 takes {seconds / 60:0.0} min, more than half of the copy's 180");
+        }
+        finally
+        {
+            foreach (GameClient client in clients) client.Dispose();
+        }
+    }
+
+    /// <summary>Coordinator 2026-12-23: a solo captain sews a level-95 hat too, clearly slower than a party on Hurricane floor 1. The
+    /// samurai of the Shogun's Residence (level 89, the open-world land monsters nearest the band) carry unminted Iwami silver and
+    /// now and then the pattern: a level-95 captain alone (gear of level 94, sword) gets the 15 silver and the pattern in about
+    /// 4-6 hours of hunting there (fights, rests and the walk between them).</summary>
+    [Client070InstallFact]
+    public async Task A_level_95_captain_alone_hunts_a_hat_in_four_to_six_hours()
+    {
+        using GameClient client = await JoinAsync("silver95");
+        GameData data = Context.Data;
+        GameplayData gameplay = GameplayData.For(Context.Settings);
+        SimFighter solo = OnServer(client, s => Build(s, "melee", 0, "SKILL_SWORD", 95, 94));
+        List<MonsterDefinition> prey = data.Monsters.Values.Where(m => m.Scene == 1056020 && gameplay.LootFor(m).Any(d => d.Item == "OVR501")).OrderBy(m => m.Id).ToList();
+        Assert.True(prey.Count >= 10, "samurai with silver: " + prey.Count);
+        double seconds = 0, silver = 0, patterns = 0;
+        int deaths = 0;
+        foreach (MonsterDefinition monster in prey)
+            foreach (int seed in new[] { 1, 2, 3 })
+            {
+                SimResult r = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed + monster.Id).Run(monster, null, [], [solo.Fresh()], 3600, rest: true);
+                deaths += r.Deaths + (r.Cleared ? 0 : 1);
+                seconds += (r.Seconds + r.RestSeconds + WalkPerPullSeconds) / 3.0;
+                silver += gameplay.LootFor(monster).Where(d => d.Item == "OVR501").Sum(d => d.ChancePercent / 100.0 * d.Amount) / 3.0;
+                patterns += gameplay.LootFor(monster).Where(d => d.Item == "OVR502").Sum(d => d.ChancePercent / 100.0) / 3.0;
+            }
+        double perKill = seconds / prey.Count, hours = Math.Max(15 / (silver / prey.Count), 1 / (patterns / prey.Count)) * perKill / 3600;
+        _output.WriteLine($"level-95 sword alone, Shogun's Residence: {perKill:0} s a kill, {deaths} deaths in {prey.Count * 3} fights, {silver / prey.Count:0.00} silver and {patterns / prey.Count:0.000} patterns a kill: a hat in {hours:0.0} h");
+        Assert.Equal(0, deaths);
+        Assert.InRange(hours, 4, 6);
+    }
 
     [Client070InstallFact]
     public async Task A_character_of_each_researched_level_band_kills_its_prey_at_the_researched_speed()
@@ -220,11 +279,11 @@ public sealed class InstanceBalanceTests
     private static readonly (string Role, int Route, string Weapon)[] Roles =
         [("tank", 2, "SKILL_AXE"), ("melee", 1, "SKILL_SWORD"), ("melee", 3, "SKILL_FALCHION"), ("ranged", 4, "SKILL_SHOT"), ("healer", 5, "SKILL_SWORD")];
 
-    private async Task<(List<GameClient> Clients, List<SimFighter> Party)> PartyAsync(string prefix)
+    private async Task<(List<GameClient> Clients, List<SimFighter> Party)> PartyAsync(string prefix, int level = 120, int? gearLevel = null)
     {
         var clients = new List<GameClient>();
         for (int i = 0; i < Roles.Length; i++) clients.Add(await JoinAsync($"{prefix}{i}"));
-        List<SimFighter> party = clients.Select((c, i) => OnServer(c, s => Build(s, Roles[i].Role, Roles[i].Route, Roles[i].Weapon, 120))).ToList();
+        List<SimFighter> party = clients.Select((c, i) => OnServer(c, s => Build(s, Roles[i].Role, Roles[i].Route, Roles[i].Weapon, level, gearLevel))).ToList();
         return (clients, party);
     }
 
@@ -282,7 +341,8 @@ public sealed class InstanceBalanceTests
                 int carried = party.Sum(f => f.Potions.Sum(p => p.Carried));
                 _output.WriteLine($"{instance.Key}: full clear {total / 60:0.0} min of {instance.LifetimeMinutes}, {instancePotions:0} potions of the {carried} carried");
                 if (instancePotions > carried) failures.Add($"{instance.Key}: {instancePotions:0} potions drunk > {carried} carried");
-                if (total > instance.LifetimeMinutes * 60) failures.Add($"{instance.Key}: full clear {total / 60:0.0} min > {instance.LifetimeMinutes} min lifetime");
+                // coordinator 2026-12-23: real parties pause, get lost and talk; the test party keeps a fifth of the lifetime in reserve
+                if (total > instance.LifetimeMinutes * 60 * 0.8) failures.Add($"{instance.Key}: full clear {total / 60:0.0} min > 80 % of the {instance.LifetimeMinutes} min lifetime");
             }
             Assert.True(failures.Count == 0, string.Join("\n", failures));
         }

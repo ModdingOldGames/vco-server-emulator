@@ -15,7 +15,7 @@ Tests: `tests/OpenVCO.Integration.Tests/TownGuardsTests.cs`.
 | Guard ranks and the guard gun | 0.70 namelist IDName00004994 Guard, 00004996 Soldier, 00004999 "Special Fire Gun for Guards" | [high: names] |
 | Where the guards stand, their facing, who walks a beat | BBO 203 live survey (BBO-Atlas), `data/game/research-070/bbo/bbo_atlas_guards_070.csv`, `generated/guards.json` (commit 2e75c3d) | [bbo-live, high] |
 | Guard stats | BBO-Atlas: every guard MaxHP 20,000, AT 2,000, DF 2,500; halved as BBO's land figures run at about twice 0.70's | [bbo-live / 2, owner decision] |
-| Look | the BBO model of the post where it is in the 0.70 install (3202010, 3201011, 3201047, 3201043, 3205105 ...), else the region look (`GuardModelByGroup`); every guard holds the 0.70 Musket (4000191) with the long-gun stance (ActionSet 6), as the owner asked ("guards should hold a rifle") | [BBO] / [owner] |
+| Look | one soldier per city ("Looks" below); every guard holds the 0.70 Musket (4000191) with the long-gun stance (ActionSet 6), as the owner asked ("guards should hold a rifle") | [BBO] / [owner] |
 | Sight, pursuit, leash, talk lines, the cursor rule | none | [estimate] |
 
 No 0.70 scene places a guard and no period source describes town guards in detail; everything beyond the BBO posts is a
@@ -23,25 +23,26 @@ server rule.
 
 ## Placement
 
-The 374 town posts of `generated/guards.json` (scenes xx001/xx002/xx011/xx012; the 27 suburb posts and the gate guess
+The 370 town posts of `generated/guards.json` (scenes xx001/xx002/xx011/xx012; the 27 suburb posts and the gate guess
 are older, docs/pvp.md "City guards at the suburb gates") are installed by `CityGuards.InstallTownPosts` at load:
 
 * only in guarded scenes (`PvpRules.Guarded`: not the prologue / test groups 1900 and 1999, not Tortue 1521);
 * on open ground with room for the body (`SpawnGround.Check`: no wall, rock or trunk across the body, reachable from an
   entry of the scene, not floating or buried), moved at most `TownPostSlack` (3 m); the generator had already dropped
-  the posts with no walk grid within 6 m (12 in Quanzhou Port and Zhigu Port, laid out differently in BBO);
+  the posts with no walk grid within 6 m (12 in Quanzhou Port and Zhigu Port, laid out differently in BBO) and four rows
+  that list a guard a second time (the same spot within 0.5 m with another facing; the first row stays);
 * not inside a walk-in exit's trigger: BBO's gate guards flank the gate between city and port, so a guard standing in our
   (wider) exit steps out beside it (`ExitClearance` past the trigger's edge) or is skipped when there is no ground there;
 * not on an NPC (1.5 m) and not on another guard (0.8 m);
 * then the usual `SnapToOpenGround` pass as for every spawn.
 
-Result (2026-12-21 data): **347 town guards in 41 towns, 27 posts skipped** (`CityGuards.LastTownReport`, printed by
+Result (2026-12-21 data): **347 town guards in 41 towns, 23 posts skipped** (`CityGuards.LastTownReport`, printed by
 `TownGuardsTests.Town_guards_stand_at_the_bbo_posts_of_the_cities_and_docks`):
 
 | Reason | Posts |
 |---|---|
 | on an NPC (bank clerks, skill tutors, Ellery, Jone) | 10 |
-| on another guard (two gate guards stepped out of an exit to one spot, or BBO posts side by side) | 9 |
+| on another guard (two gate guards stepped out of an exit to one spot, or BBO posts side by side) | 5 |
 | in an exit with no open ground beside it (Lisbon City/Port, Athens City, Istanbul Port, Beirut City, Alexander City, Madeira City/Port) | 8 |
 
 (Counts by reason from the test output; the list is in the test log.) Each guard keeps BBO's facing and, where BBO saw it
@@ -96,6 +97,8 @@ file: the loops are laid out from the walk grid at load (about 0.2-0.3 s for all
   The chase is unchanged; at each stop a pause of 3-7 s with a look to one side and then the other.
 * **Pairs**: every second loop is walked by two, the second (a "Soldier") 1.6 m behind along the loop; he stands and looks with
   the first and catches up at 1.15x pace after a fight.
+* **Start**: two loops may share a stop, so a loop starts at its first stop that is at least 5 m (`PatrolStartGap`) from
+  every patrol guard already placed in the town (else at the stop farthest from them): no two guards begin on one spot.
 * **Each other**: a patrol waits while a guard of another loop stands on its next leg (the lower id goes first; after 2 or 6
   seconds either goes on, so two cannot block a narrow pier for good). Townsfolk (client TownLife) already step round guards,
   which the client counts as NPCs.
@@ -121,13 +124,35 @@ every leg on open ground; no point of a loop within 0.9 m of an NPC or standing 
 and passes its stops in turn; in Athens City a pair walks its loop (on it, on the grid, together, at walking pace); a patrol
 taken past its leash lets go, walks back to its loop and goes on from there.
 
-`TownGuardsTests`: posts placed (>= 80 % of the 374, all in guarded scenes, on the walk grid, never on an NPC, BBO stats
+`TownGuardsTests`: posts placed (>= 80 % of the 370, all in guarded scenes, on the walk grid, never on an NPC, BBO stats
 halved); an honest captain gets the talk cursor and a guard line and is never struck; a Pink captain walks into Athens
 City without the gate arrest, is warned, gets the hostile cursor, is shot and arrested (not knocked out); a guard taken past
 its leash lets go, walks back to its post and does not take the captain up again; a force attack turns an honest name
 pink and the guard fights back; marked bots' routes avoid every guarded town. Adapted: `WorldGameplayRc10Tests`
 (attacking a suburb guard is now a force attack: a plain click talks), `BboSpawnsTests` (guards stand in the suburbs and,
 as town guards, in guarded towns).
+
+## Looks
+
+One city, one soldier: posts, patrols, gates and suburb (`GuardLooks`). A city where BBO shows guards keeps the model most of
+its posts have [bbo-live]; the others take the soldier of their culture (`PvpRules.GuardModelByCulture`, the culture from
+`data/game/town-chatter.json` "Cities"). Until 2026-12-23 patrols and gates went by region: red coats walked Istanbul.
+
+| Culture | Model | Cities | Basis |
+|---|---|---|---|
+| north, atlantic, mediterranean | 3201011 blue coat | Oslo, Lisbon, Seville, Barcelona, Genoa, Madeira, Las Palmas; Reykjavik by culture | [bbo-live] |
+| | 3201047 red coat | London, Venice, Athens, Stockholm | [bbo-live] |
+| | 3201043 / 3201044 / 3201046 | Hamburg / Bordeaux / Amsterdam | [bbo-live] |
+| ottoman, maghreb, arabia | 3202010 | Istanbul, Beirut, Alexandria, Tripoli, Algiers; Basra by culture | [bbo-live] |
+| africa | 3205009 | Cape Town, Mogadishu | [BBO] Dakar Dungeon Guards |
+| india | 3205130 | Bombay | [estimate], picked by eye |
+| southeast | 3206129 | Semarang | [estimate], picked by eye |
+| china | 3205024 | Quanzhou | [bbo-live] |
+| korea | 3205105 | Seoul; Jejudo and Ulleung by culture | [bbo-live] |
+| japan | 3205042 | Nagasaki, Edo | [bbo-live] |
+
+The camps of Corsica and Crete have no culture and keep the model of each post. 3205105 has a pike in its own mesh, so it shows
+no musket: he runs up to melee reach (2.5 m) and thrusts there, with the strength and leash of the others (`PvpRules.GuardPikeModels`). Test: `GuardLooksTests`.
 
 ## In-game check (Unity pass)
 

@@ -38,14 +38,14 @@ public sealed class CommandRouter
 
     /// <summary>
     /// Slash commands every player may use: normal play (PvP, sieges, exploration, the pirates' bribe, leaving and
-    /// entering port), information (/where, /who), the client's own character-pack choice (/charmodel) and /cmd, which
+    /// entering port), information (/where, /who, /version), the client's own character-pack choice (/charmodel) and /cmd, which
     /// only runs word commands a client may send anyway (the GM words among them are checked again in &lt;see cref="Execute"/&gt;).
     /// Every other slash command is a GM / QA command (docs/gm-commands.md) and needs EmulatorSettings.Admin.
     /// </summary>
     public static readonly IReadOnlySet<string> PlayerSlashCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/confess", "/guildwar", "/guilddonate", "/guildtask", "/guild", "/siege", "/sieges", "/explore", "/authenticate",
-        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/cmd",
+        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/cmd", "/version",
     };
 
     /// <summary>Word commands (sent as text, or through /cmd) that are GM commands: SiegeStart starts a declared siege now,
@@ -125,7 +125,8 @@ public sealed class CommandRouter
             .Add(new CommandWindowCommands())
             .Add(new MarketCommands())
             .Add(new CodexCommands())
-            .Add(new TownLifeCommands());
+            .Add(new TownLifeCommands())
+            .Add(new LanguageCommand());
 
     public bool Knows(string name) => ClientCommands.Contains(name);
 

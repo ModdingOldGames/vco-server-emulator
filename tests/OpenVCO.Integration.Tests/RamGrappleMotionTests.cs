@@ -128,6 +128,10 @@ public sealed class RamGrappleMotionTests
         });
         captain.Say(FormattableString.Invariant($"/tp {px + off} {pz}"));
         await Pump(captain, 500);
+        // the distance is meant from hull to hull: as much further off as these two hulls are larger than the rule's contact
+        float larger = Contact(session, pirate) - Pvp.RamContactDistance;
+        captain.Say(FormattableString.Invariant($"/tp {px + off + larger} {pz}"));
+        await Pump(captain, 500);
         captain.Interact(pirate.Id);
         await Pump(captain, 400);
         OnServer(_ => { session.SetSp(session.MaxSp); return 0; });
@@ -135,6 +139,29 @@ public sealed class RamGrappleMotionTests
 
     private ((float X, float Z) A, (float X, float Z) B) Positions(ClientSession session, SeaNpcDefinition pirate)
         => OnServer(context => (session.Mover!.Now(), SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)?.Position ?? (0f, 0f)));
+
+    /// <summary>Track point distance at which the two hulls touch as they lie now.</summary>
+    private float Contact(ClientSession session, SeaNpcDefinition pirate) => OnServer(context =>
+    {
+        SeaWorld sea = SeaWorld.Of(context);
+        SeaNpcState ship = sea.Find(pirate.Id, pirate.Scene)!;
+        (float x, float z) = session.Mover!.Now();
+        (float px, float pz) = ship.Position;
+        return sea.HullContact(session.ActiveShipModel, session.Mover.HeadingNow(), x, z, ship.Definition.Model, ship.Mover.HeadingNow(), px, pz, Pvp.RamContactDistance);
+    });
+
+    /// <summary>Open water between the captain's hull and an NPC ship's (negative: they overlap).</summary>
+    private float Water(ClientSession session, SeaNpcState ship) => OnServer(context => WaterNow(context, session, ship));
+
+    private static float WaterNow(ServerContext context, ClientSession session, SeaNpcState ship)
+    {
+        ShipHulls hulls = SeaWorld.Of(context).Hulls;
+        (float x, float z) = session.Mover!.Now();
+        (float px, float pz) = ship.Position;
+        return ShipHulls.Clearance(hulls.Of(session.ActiveShipModel)!.Value, x, z, session.Mover.HeadingNow(), hulls.Of(ship.Definition.Model)!.Value, px, pz, ship.Mover.HeadingNow());
+    }
+
+    private SeaNpcState State(SeaNpcDefinition pirate) => OnServer(context => SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!);
 
     [ClientInstallFact]
     public async Task Ram_is_a_charge_that_strikes_when_the_hulls_meet_without_any_jump()
@@ -147,7 +174,7 @@ public sealed class RamGrappleMotionTests
         float cruise = OnServer(_ => session.ShipSpeed);
         var track = new Track();
         captain.UseSkill(bump);
-        float strikeGap = -1f;
+        float strikeGap = -1f, water = 99f;
         (float X, float Z) strikeAt = start;
         bool struck = await captain.PumpUntilAsync(() =>
         {
@@ -156,6 +183,7 @@ public sealed class RamGrappleMotionTests
             {
                 strikeGap = Distance(track.Samples[^1].A, track.Samples[^1].B);
                 strikeAt = track.Samples[^1].A;
+                water = Water(session, State(pirate));
             }
             return Heard(captain, "You ram the");
         }, TimeSpan.FromSeconds(8));
@@ -163,11 +191,11 @@ public sealed class RamGrappleMotionTests
         await captain.PumpUntilAsync(() => { track.Sample(() => Positions(session, pirate)); return false; }, TimeSpan.FromSeconds(2));
         lock (_messages[captain]) _output.WriteLine("captain: " + string.Join(" | ", _messages[captain].TakeLast(6)));
         (float speed, float step) = track.Worst(b: false);
-        _output.WriteLine($"cruise {cruise:F1}, worst speed {speed:F1}, largest step {step:F2}, gap at the blow {strikeGap:F1}, {track.Samples.Count} samples, sailed {Distance(start, strikeAt):F1}");
+        _output.WriteLine($"cruise {cruise:F1}, worst speed {speed:F1}, largest step {step:F2}, gap at the blow {strikeGap:F1} (water {water:F1}), {track.Samples.Count} samples, sailed {Distance(start, strikeAt):F1}");
         _output.WriteLine("gaps " + string.Join(" ", track.Samples.Where((_, i) => i % 8 == 0).Select(s => Distance(s.A, s.B).ToString("F1"))));
         Assert.True(struck, "the ram never struck");
         Assert.True(Heard(captain, "Ramming speed"), "no charge");
-        Assert.InRange(strikeGap, 0f, Pvp.RamContactDistance + 2f);
+        Assert.InRange(water, -3f, 2.5f);
         float firstGap = track.Samples.Count > 0 ? Distance(track.Samples[0].A, track.Samples[0].B) : 0f;
         _output.WriteLine($"gap at the order {firstGap:F1}; gaps " + string.Join(" ", track.Samples.Where((_, i) => i % 10 == 0).Select(s => Distance(s.A, s.B).ToString("F1"))));
         Assert.True(firstGap - strikeGap >= 4f, "the ship did not sail at the target");
@@ -184,7 +212,7 @@ public sealed class RamGrappleMotionTests
         (GameClient captain, ClientSession session, SeaNpcDefinition pirate) = await RammerAsync("itramastern");
         using GameClient _ = captain;
         int bump = OnServer(_ => session.Character.UniqueSkills.FindIndex(u => u.Key == "US_BUMP"));
-        await BesideAsync(captain, session, pirate, 13f);
+        await BesideAsync(captain, session, pirate, 16f);
         // sail away from the pirate for a moment: the bow points away from it when the ram is ordered
         (float x, float z) = OnServer(_ => session.Mover!.Now());
         captain.MoveTo(x + 30f, z);
@@ -195,7 +223,7 @@ public sealed class RamGrappleMotionTests
         int heading = OnServer(_ => session.Mover!.HeadingNow());
         double off = Math.Abs(((Math.Atan2(px - sx, pz - sz) * 1800.0 / Math.PI - heading) % 3600.0 + 5400.0) % 3600.0 - 1800.0) / 10.0;
         _output.WriteLine($"pirate {off:F0} degrees off the bow, {startGap:F1} away; turn rate {OnServer(_ => session.ShipTurnRate)} tenths/s, settings turn {OnServer(_ => session.ManoeuvreSettings().TurnRate)}, manoeuvres {OnServer(_ => session.ShipManoeuvres)}");
-        Assert.True(off > 90 && startGap > Pvp.RamContactDistance + 2f, "the set-up did not put the pirate astern");
+        Assert.True(off > 90 && startGap > Contact(session, pirate) + 2f, "the set-up did not put the pirate astern");
         var track = new Track();
         captain.UseSkill(bump);
         bool struck = await captain.PumpUntilAsync(() =>
@@ -221,10 +249,13 @@ public sealed class RamGrappleMotionTests
         var clock = System.Diagnostics.Stopwatch.StartNew();
         captain.UseSkill(hook);
         double hooksAt = -1;
+        float water = 99f;
+        SeaNpcState state = State(pirate);
         bool boarded = await captain.PumpUntilAsync(() =>
         {
             // the ships at sea (the captain goes over onto the deck scene once they lie alongside)
             if (OnServer(_ => session.AtSea)) track.Sample(() => Positions(session, pirate));
+            water = OnServer(context => session.AtSea ? WaterNow(context, session, state) : water);
             if (hooksAt < 0 && Heard(captain, "Grappling hooks fly")) hooksAt = clock.Elapsed.TotalSeconds;
             // the deck fight (BoardingDirectory) or, with the deck off, the calculated crew rounds
             return Heard(captain, "swarms over the rail") || Heard(captain, "Boarding:");
@@ -239,7 +270,7 @@ public sealed class RamGrappleMotionTests
         _output.WriteLine($"gap {before:F1} -> {after:F1}, boarding {boardAt - hooksAt:F1} s after the hooks; captain {speedA:F1}/s {stepA:F2}, pirate {speedB:F1}/s {stepB:F2}");
         Assert.True(boardAt - hooksAt >= Pvp.GrapplePullSeconds - 0.5, "the crews fought before the ships were hauled together");
         Assert.True(after < before - 5f, $"the ships were not hauled together ({before:F1} -> {after:F1})");
-        Assert.True(after <= Pvp.BoardAlongsideDistance + 4f, $"not alongside ({after:F1})");
+        Assert.True(water is > -2f and < 4f, $"not alongside (water between the hulls {water:F1})");
         Assert.True(stepA <= 2f && stepB <= 2f, "a ship jumped");
     }
 
@@ -290,20 +321,26 @@ public sealed class RamGrappleMotionTests
         Assert.True(ship.Definition.Rams, "not a rammer");
         int charges = OnServer(_ => sea.NpcCharges);
         var track = new Track();
-        float gap = -1f;
+        float gap = -1f, water = 99f;
         bool rammed = await client.PumpUntilAsync(() =>
         {
             OnServer(_ => { session.SetShipHull(session.ShipHullMax); return 0; });
             track.Sample(() => OnServer(_ => (session.Mover!.Now(), ship.Position)));
-            if (gap < 0 && Heard(client, "rams your ship")) gap = Distance(track.Samples[^1].A, track.Samples[^1].B);
+            if (gap < 0 && Heard(client, "rams your ship"))
+            {
+                gap = Distance(track.Samples[^1].A, track.Samples[^1].B);
+                water = Water(session, ship);
+            }
             return Heard(client, "rams your ship");
         }, TimeSpan.FromSeconds(90));
         (float speed, float step) = track.Worst(b: true);
-        _output.WriteLine($"gap at the blow {gap:F1}, pirate worst {speed:F1}/s step {step:F2}, charges {OnServer(_ => sea.NpcCharges) - charges}");
+        bool off = await client.PumpUntilAsync(() => Water(session, ship) > 6f, TimeSpan.FromSeconds(15));
+        _output.WriteLine($"gap at the blow {gap:F1} (water {water:F1}), pirate worst {speed:F1}/s step {step:F2}, charges {OnServer(_ => sea.NpcCharges) - charges}");
         OnServer(_ => { sea.Despawn(ship.Definition.Id); return 0; });
         Assert.True(rammed, "the Armed ship never rammed");
         Assert.True(OnServer(_ => sea.NpcCharges) > charges, "no charge");
-        Assert.InRange(gap, 0f, sea.Combat.Ai.RamContactDistance + 2.5f);
+        Assert.InRange(water, -3f, 3f);
+        Assert.True(off, "the rammer stayed at the target's side after the blow");
         Assert.True(step <= 2.5f, $"the rammer jumped {step:F2} units");
     }
 
@@ -317,6 +354,7 @@ public sealed class RamGrappleMotionTests
         var track = new Track();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         double hooksAt = -1;
+        float water = 99f;
         bool boarded = await client.PumpUntilAsync(() =>
         {
             // a weak crew on a battered ship: the raider closes and boards at once (MayBoard)
@@ -328,6 +366,7 @@ public sealed class RamGrappleMotionTests
             });
             // the ships at sea (the captain goes over onto the deck scene once they lie alongside)
             if (OnServer(_ => session.AtSea)) track.Sample(() => OnServer(_ => (session.Mover!.Now(), ship.Position)));
+            water = OnServer(context => session.AtSea ? WaterNow(context, session, ship) : water);
             if (hooksAt < 0 && Heard(client, "throws grappling hooks")) hooksAt = clock.Elapsed.TotalSeconds;
             return Heard(client, "board your ship");
         }, TimeSpan.FromSeconds(90));
@@ -335,12 +374,12 @@ public sealed class RamGrappleMotionTests
         (float speedA, float stepA) = track.Worst(b: false);
         (float speedB, float stepB) = track.Worst(b: true);
         float gap = track.Samples.Count > 0 ? Distance(track.Samples[^1].A, track.Samples[^1].B) : -1f;
-        _output.WriteLine($"hooks at {hooksAt:F1} s, boarding at {boardAt:F1} s, gap {gap:F1}; captain {speedA:F1}/s {stepA:F2}, raider {speedB:F1}/s {stepB:F2}");
+        _output.WriteLine($"hooks at {hooksAt:F1} s, boarding at {boardAt:F1} s, gap {gap:F1}, water {water:F1}; captain {speedA:F1}/s {stepA:F2}, raider {speedB:F1}/s {stepB:F2}");
         OnServer(_ => { sea.Despawn(ship.Definition.Id); return 0; });
         Assert.True(boarded, "the raider never boarded");
         Assert.True(hooksAt >= 0, "no grappling hooks before the boarding");
         Assert.True(boardAt - hooksAt >= sea.Combat.Ai.GrapplePullSeconds - 0.5, "boarded before the ships were hauled together");
-        Assert.InRange(gap, 0f, sea.Combat.Ai.BoardAlongsideDistance + 4f);
+        Assert.InRange(water, -2f, 4f);
         Assert.True(stepA <= 2.5f && stepB <= 2.5f, "a ship jumped");
     }
 }

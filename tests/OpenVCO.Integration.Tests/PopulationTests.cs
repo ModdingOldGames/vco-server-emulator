@@ -30,7 +30,7 @@ public sealed class PopulationTests
 
     private static async Task<(EmbeddedServer Server, string Work)> StartAsync(Action<PopulationSettings> configure)
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-pop-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("pop");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

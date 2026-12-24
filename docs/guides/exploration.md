@@ -202,8 +202,8 @@ make room and explore again). Take it to an **identifier** and stand next to the
 - **Findings Authentication** hands in every proof you carry at once, except items a running task still needs.
 - **Choose individual proof** lists your proofs with what each pays (a star marks task items) so you can hand in one.
 
-Each discovery pays once. Sea discoveries also give your ship Maneuverability experience (a quarter of the discovery's
-Navigation experience) if the ship's level meets the grade. If you lose a sea discovery's proof before authenticating it,
+Each discovery pays once. Sea discoveries also give your ship Maneuverability experience (5,000 x grade^2 on the find,
+a quarter of that on authentication) if the ship's level meets the grade. If you lose a sea discovery's proof before authenticating it,
 exploring at the same spot again (it no longer sparkles) recovers the record without paying the experience twice.
 
 ![Pascal's menu in Athens City with Findings Authentication](shot:exploration-authentication.png)
@@ -248,7 +248,7 @@ exploring at the same spot again (it no longer sparkles) recovers the record wit
 ## Rewards at a glance
 
 - **Navigation experience** on discovery: 200 x grade^2 *(est.)*.
-- **Ship Maneuverability experience**: the same amount on discovery, and a quarter of it on authentication, when the
+- **Ship Maneuverability experience**: 5,000 x grade^2 on discovery, and a quarter of it on authentication, when the
   ship's level is at least the grade (at most 9).
 - **Silver and reputation** from the identifier (tables above; prices from regional 2007-2009 appraisal lists *(guide)*,
   the rest *(est.)*).

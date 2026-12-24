@@ -69,6 +69,7 @@ public sealed partial class ClientSession
     public bool SendPetAt(MonsterDefinition monster)
     {
         if (AtSea || ActivePet is not { } pet || pet.Fealty < PetRule.ObedientFealty) return false;
+        if (!MaySee(monster)) return false;
         _petTarget = monster;
         _petPlayerTarget = null;
         _petStay = false;
@@ -134,7 +135,7 @@ public sealed partial class ClientSession
         if (!_petStay && !frenzy && !guard) return null;
         (float cx, float cz) = _petStay ? (_petX, _petZ) : (ox, oz);
         return Context.Data.Monsters.Values
-            .Where(m => m.Scene == Scene && !PetBook.ByTamable.ContainsKey(m.Id))
+            .Where(m => m.Scene == Scene && MaySee(m) && !PetBook.ByTamable.ContainsKey(m.Id))
             .Select(m => (Monster: m, State: Context.World.Monster(m, Copy)))
             .Where(p => !p.State.Dead && !p.State.Fled)
             .Where(p => (p.State.X - cx) * (p.State.X - cx) + (p.State.Z - cz) * (p.State.Z - cz) <= range * range)

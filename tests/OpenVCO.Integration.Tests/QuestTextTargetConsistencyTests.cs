@@ -44,7 +44,6 @@ public sealed class QuestTextTargetConsistencyTests
         [65602] = ["Shogun"],
         [90150] = ["Pirate King"],          // Harold VII is the pirates' king
         [5340250] = ["Gorilla"],            // King Kong leads the gorillas
-        [868] = ["Hilton Lace"],            // NewTask 55-868 asks for level 80; the deck fight is the story around it
     };
 
     /// <summary>Words too general to be a monster in quest prose.</summary>

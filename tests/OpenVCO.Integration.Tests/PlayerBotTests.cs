@@ -284,7 +284,7 @@ public sealed class PlayerBotTests
             _output.WriteLine("VoyageCentury.Server.dll not built; nothing to spawn");
             return;
         }
-        string work = Path.Combine(Path.GetTempPath(), "openvco-pb-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("pb");
         Directory.CreateDirectory(work);
         string config = Path.Combine(work, "emulator.json");
         await File.WriteAllTextAsync(config, System.Text.Json.JsonSerializer.Serialize(new

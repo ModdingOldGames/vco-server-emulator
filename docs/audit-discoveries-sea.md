@@ -149,7 +149,7 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
 
 ## 5. Storms
 
-- Before this audit storms did not exist: the client drew rain and lightning only with the ExtendedWeather option (off),
+- Before this audit storms did not exist: the client drew rain and lightning only with the ExtendedWeather option (off; since replaced by the city weather, docs/city-weather.md),
   and the server never sent a storm.
 - Sources: IGG "Sea Storm" page (igg-site rules_found row 89 / v4 row 23): dark clouds and lightning on the high seas,
   hull and sail damage, wounded sailors, danger of sinking, large voyage EXP, anchoring reduces the damage, escape by

@@ -7,6 +7,25 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>Set-up helpers for the 0.70 research rules (professions by level, fleets inside guilds).</summary>
 internal static class Research070Helpers
 {
+    /// <summary>A boss-fight fighter from a session as the server computes it: worn stats (active item skills not counted,
+    /// they go in Skills and are used in the fight), potions, and Tornado Slash at its top level for a Sea Rover with a close
+    /// combat weapon (the route's area stunt, as a level-120 player of the route has it).</summary>
+    public static SimFighter Fighter(ServerContext context, ClientSession s, string role, bool potions = true, int? attackMs = null)
+    {
+        WorkStunt? tornado = s.Character.WorkRoute == 3 && s.FightingSkill() is not ("SKILL_SHOT" or "SKILL_HAND") ? WorkStuntCatalog.Find("WORK_USKILL_XFZ") : null;
+        return new SimFighter
+        {
+            Name = s.Name, Role = role, MaxHp = s.MaxHp, MaxSp = s.MaxSp, Attack = s.Properties.Int("AT"), Defence = s.Properties.Int("DF"),
+            Hit = s.Properties.Int("HitRatio"), Dodge = s.Properties.Int("DodgeRatio"),
+            AttackMilliseconds = attackMs ?? context.Data.Rules.Combat.AttackMilliseconds.GetValueOrDefault(s.FightingSkill(), 700),
+            DamageReducePercent = s.BuffEffect("DamageReducePercent") - s.BuffEffect("DamageTakenPercent"), Stunner = role == "ranged",
+            Potions = potions ? PotionSupply(context.Data) : [], PotionPulse = PotionPulse(context.Data, s),
+            Skills = SimFighter.SkillsOf(s),
+            AreaPercent = tornado == null ? 0 : s.TornadoPercent(tornado.MaxLevel), AreaSp = tornado?.SpCost ?? 0,
+            AreaCooldownSeconds = tornado == null ? 0 : Math.Max(tornado.CooldownSeconds, 1), AreaRadius = ClientSession.TornadoRadius,
+        };
+    }
+
     /// <summary>Sets a skill's level directly (core skills in Character.Skills, others in LearnedSkills).</summary>
     public static void SetSkill(ServerContext context, ClientSession session, string key, int level)
     {

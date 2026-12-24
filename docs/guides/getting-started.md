@@ -85,6 +85,14 @@ quest. Both bonuses are worked out from your profession level, so choosing later
 
 The item mall button (Ctrl+B) only tells you that there is no mall on this server.
 
+## Rain and fair weather
+
+Every city has its own weather, the same in all its districts and for every player there. London and Hamburg see a lot of rain, Aden and Suez hardly any, and Bombay gets most of its rain from June to August.
+
+City weather changes nothing but the view and the sound: rain and thunder do not hurt you, slow you down or touch your trade. Only the storms on the world map are dangerous.
+
+In the Control Panel (Ctrl+Q) under Display Settings, **Weather effects** draws less on a slow computer. **Lightning flashes** set to No keeps every flash off the screen if your eyes are sensitive to light; you still hear the thunder.
+
 ## The Voyage Log and the Quest Guide
 
 **Voyage Log (Ctrl+F)** lists every quest you hold, on the tabs Main, Branch and Daily. Select one to see:
@@ -92,7 +100,8 @@ The item mall button (Ctrl+B) only tells you that there is no mall on this serve
 - what to do and the story text;
 - the rewards;
 - the people involved, with **Travel to** / **Go to** links that walk or sail you there;
-- for hunting quests, a hint to the nearest spot ("Go to the nearest ...", "Search nearby waters for ...").
+- for hunting quests, a hint to the nearest spot ("Go to the nearest ...", "Search nearby waters for ..."); boarding
+  quests (board and take a named ship) point to her waters the same way, and dig quests to their marked spot.
 
 Tick **Track task** to pin a quest's progress to your screen, or **Auto-track new tasks** to pin every new one.
 **Tracked only** hides the rest. **Abandon** drops a quest after you confirm (a few quests cannot be dropped; the first profession quest can). The same window also holds your exploration journal - see [[guide:exploration|Exploration]].
@@ -135,6 +144,8 @@ Tips for the first fights:
 
 - Click a monster to attack; your character keeps swinging until it falls.
 - Sit down (Ctrl+A, then Rest) between fights: HP and SP come back three times as fast.
+- Click a free bench, stool, crate or tree stump in a town to sit on it, or a free spot on a quay edge or low wall where the hand cursor shows. Walk away to stand up again.
+- Smoke a pipe: open the Command window (Ctrl+A) and right-click **Smoke** under Body Language. It works standing or seated, costs nothing and ends when you move, fight or speak to a townsperson. You can chat while you smoke.
 - Your Healing Potions heal over several seconds, not at once - drink them before you are nearly dead.
 - If you fall you lose 3 % of your reputation, so do not pick fights far above your level.
 

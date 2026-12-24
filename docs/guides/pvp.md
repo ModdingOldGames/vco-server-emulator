@@ -106,6 +106,7 @@ to his post (a patrol to its round, which it walks on). Tortue's guards leave pi
 | Hit / dodge rating | 400 / 60 |
 | Spots wanted captains within | 16 m |
 | Shoots from | 10 m |
+| A pikeman (Korea) thrusts from | 2.5 m |
 | Gives up a chase this far from his post | 30 m |
 | Back after being killed | 300 s |
 <!-- /gen -->

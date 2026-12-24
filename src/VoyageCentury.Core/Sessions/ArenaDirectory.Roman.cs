@@ -84,6 +84,16 @@ public sealed partial class ArenaDirectory
         session.TeleportTo(ground.X, ground.Z);
     }
 
+    /// <summary>Back to where the fighter came from, before the arena closes (ClientSession.ReturnHome with goods aboard).</summary>
+    public bool LeaveRoman(ClientSession session)
+    {
+        if (!InRoman(session)) return false;
+        session.RestoreAfterArena();
+        session.ForceLand = false;
+        session.Travel(_roman!.Origins.GetValueOrDefault(session, 1024002));
+        return true;
+    }
+
     public bool InRoman(ClientSession session)
         => _roman != null && session.InWorld && session.Copy == _roman.Copy.Id && session.Scene == LandArena && _roman.Kills.ContainsKey(session.Name);
 

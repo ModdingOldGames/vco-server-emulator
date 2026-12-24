@@ -37,10 +37,10 @@ public sealed partial class CodexBook
 
     // ---- guides --------------------------------------------------------------------------------------------------
 
-    private void GuidePage(string id, List<CodexBlock> b)
+    private void GuidePage(string id, List<CodexBlock> b, Func<string, string>? markdown = null)
     {
         Guide g = Guides.ById[id];
-        b.AddRange(CodexMarkdown.ToBlocks(g.Body, ResolveLink));
+        b.AddRange(CodexMarkdown.ToBlocks(markdown != null ? markdown(g.Body) : g.Body, ResolveLink));
         var related = g.Related.Select(r => r.Split(':', 2)).Where(r => r.Length == 2).Select(r => LinkTo(r[0], r[1])).Where(l => l.StartsWith("[[", StringComparison.Ordinal)).ToList();
         if (related.Count > 0)
         {
@@ -89,6 +89,18 @@ public sealed partial class CodexBook
         float weight = ItemCatalog.Weight(key);
         if (weight > 0) Kv(b, "Weight", weight.ToString("0.##", CultureInfo.InvariantCulture));
         Kv(b, "Base price", N(_data.PriceOf(key)) + " silver");
+
+        if (BagSpace.Find(key) is { } unlock)
+        {
+            H(b, "How to use it");
+            P(b, unlock.Kind == SlotUnlockKind.Bag
+                ? $"Right-click it in your bag: it is used up and opens {unlock.Slots} more slots in every bag tab, for good. Each size works once per character."
+                : $"Right-click it in your bag or on the ship's Article page, in a port or at sea: it is used up and opens {unlock.Slots} more slots on that page, for good and on every ship you sail. Each size works once per character.");
+            P(b, "Made by players and never sold in a shop. One you have already used can still be sold or traded.");
+        }
+
+        if (goods == "Trade Goods")
+            Note(b, "Bought from a Trader, trade goods stay in the ship's cabin until you sell them: they can't be stored, mailed or auctioned, and you can't return home with them aboard. Gathered, looted or quest goods lie in your bag and can be stored.");
 
         int sources = 0;
         if (_soldBy.TryGetValue(key, out var sellers))
@@ -272,7 +284,7 @@ public sealed partial class CodexBook
                 DialogueAction.Trade => "Shop",
                 DialogueAction.Bank or DialogueAction.Deposit or DialogueAction.Withdraw => "Bank",
                 DialogueAction.Sail or DialogueAction.SailHighSea or DialogueAction.SailOffshore => "Sets sail (provisions, sailors)",
-                DialogueAction.SkillTutor => "Skill tutor (special skills up to level " + npc.StuntCap + ")",
+                DialogueAction.SkillTutor => "Skill tutor (special skills up to level " + npc.StuntCap + "; resets for free)",
                 DialogueAction.Quests => "Quests",
                 DialogueAction.Pet => "Pets",
                 DialogueAction.Mail or DialogueAction.Collect => "Mail",
@@ -412,6 +424,8 @@ public sealed partial class CodexBook
             QuestKind.Skill => "Reach " + SkillLink(q.Skill) + (q.Count > 1 ? " " + q.Count : ""),
             QuestKind.Learn => "Learn " + SkillLink(q.Skill),
             QuestKind.Discovery => "Discover and authenticate " + q.TargetName,
+            QuestKind.Board => "Board and take " + q.Count + " " + q.TargetName,
+            QuestKind.Dig => "Dig " + (q.Item.Length > 0 ? "up " + ItemLink(q.Item) + " " : "") + "at a marked spot" + (TreasureBook.For(_settings).Spots.TryGetValue(q.Spot, out TreasureSpot? spot) ? " in " + SceneLink(spot.Scene) : ""),
             _ => q.Kind.ToString(),
         };
     }
@@ -514,6 +528,7 @@ public sealed partial class CodexBook
                 NpcDefinition n = city.OrderByDescending(t => t.StuntCap).First();
                 Li(b, NpcLink(n.Id) + " - " + city.Key + " (up to level " + n.StuntCap + ")");
             }
+            P(b, "Every Skill Tutor also erases it again, for free: the points and the price of the lessons come back.");
         }
         var recipes = _recipes.All.Where(r => r.Category == key).ToList();
         if (recipes.Count > 0)

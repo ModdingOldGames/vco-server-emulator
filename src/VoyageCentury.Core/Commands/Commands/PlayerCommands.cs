@@ -56,6 +56,11 @@ public sealed class DoActionCommand : ITextCommand
     public bool Execute(ClientSession session, string[] words)
     {
         if (words.Length is not (2 or 3)) return false;
+        if (words[1] == ClientSession.SmokeEmote)
+        {
+            session.ToggleSmoking();
+            return true;
+        }
         int action = session.Context.Data.Actions.Resolve(words[1]);
         // "DoAction <code> <ms>" (QA, "/cmd DoAction 302 3000"): the timed form, 0x30 TimedAction
         if (action >= 0 && words.Length == 3 && int.TryParse(words[2], out int milliseconds)) session.PlayTimedAction(action, milliseconds, "(timed emote)");
@@ -264,7 +269,7 @@ public sealed class TakeUpCommand : ITextCommand
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["VoyageLog", "Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
+    public IEnumerable<string> Names => ["VoyageLog", "Bounty", "Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -273,13 +278,18 @@ public sealed class WorldActionCommands : ITextCommand
             case "VoyageLog":
                 session.VoyageLog(words);
                 return true;
+            case "Bounty":
+                session.BountyCommand(words);
+                return true;
             case "Gather":
                 if (!session.TryGather()) session.SystemMessage("There is nothing to gather here. Look for a mining, timber-felling or agricultural district.");
                 return true;
             case "Search":
             case "scan":
                 // "scan": the On Land magnifier (window fun.ini fun20 "Left-click to search for treasures"); the client has no
-                // handler of its own for it [RE]. Searching works the district the player stands in, else searches around.
+                // handler of its own for it [RE]. At a cross it digs; else it works the district the player stands in, else
+                // searches around.
+                if (session.AtACross() && session.TreasureExplore(always: false)) return true;
                 if (session.TryGather()) return true;
                 // with a treasure map: the land Explore skill (ClientSession.Treasure)
                 if (session.TreasureExplore(always: false)) return true;
@@ -292,8 +302,7 @@ public sealed class WorldActionCommands : ITextCommand
                 if (session.TeleportBackAfterDefeat() || session.TeleportBackAfterSinking()) return true;
                 if (words.Length > 1 && words[1] == "Dead") return true; // delayed click after a teammate's revival
                 if (session.SceneLocked()) return true;
-                session.ForceLand = false;
-                session.Travel(session.Context.Settings.World.StartScene);
+                session.ReturnHome();
                 return true;
             case "AskSit":
                 // The On Land "Rest" icon (window/fun.ini fun12); audit 3 logged it as MISSING.
@@ -322,6 +331,7 @@ public sealed class SlashCommands
                 break;
             case "/talk" when words.Length == 2 && int.TryParse(words[1], out int npcId)
                 && session.Context.Data.Npcs.TryGetValue(npcId, out Data.NpcDefinition? npc):
+                if (npc.Board.Length > 0) { session.OpenBountyBoard(npc); break; }
                 session.OnNpcTalked(npc.Id);
                 session.Talk(npc);
                 break;
@@ -434,6 +444,9 @@ public sealed class SlashCommands
             case "/authenticate":
                 session.Authenticate();
                 break;
+            case "/version":
+                session.SystemMessage("Server: Voyage Century Online: Reborn " + VoyageCentury.Core.Hosting.ServerVersion.Text);
+                break;
             case "/where":
                 (float x, float z) = session.Mover!.Now();
                 session.SystemMessage($"scene {session.Scene} at {x:F1}, {z:F1}");
@@ -535,6 +548,39 @@ public sealed class SlashCommands
                 else if (words.Length > 1 && words[1] == "now") session.CatchInStorm();
                 else session.GatherStormAhead();
                 break;
+            case "/weather" when words.Length == 1 || words[1] is "auto" or "hour" || words[1].Length > 0 && char.IsLetter(words[1][0]) && words[1] != "off":
+            {
+                // GM: /weather (show) | /weather <state> [city] (held for everybody in the city) | /weather auto [city] (its
+                // calendar again) | /weather hour <0-23|off> (this player's clock only)
+                CityWeather sky = CityWeather.Of(session.Context);
+                if (words.Length > 1 && words[1] == "hour")
+                {
+                    session.HourOverride = words.Length > 2 && int.TryParse(words[2], out int shownHour) ? Math.Clamp(shownHour, 0, 23) : null;
+                    session.SendSceneState(session.Context.World.Time);
+                    session.SystemMessage($"hour {session.HourOverride?.ToString() ?? "clock"}");
+                    break;
+                }
+                string named = string.Join(' ', words.Skip(2));
+                int? city = named.Length > 0 ? sky.Find(named) : sky.ReachOf(session.Scene, session.Copy) != CityWeather.Reach.None ? session.Scene / 1000 : null;
+                if (city is not { } group)
+                {
+                    session.SystemMessage(named.Length > 0 ? $"unknown city: {named}" : "no city weather here; name a city: /weather <state> <city>");
+                    break;
+                }
+                if (words.Length > 1)
+                {
+                    if (words[1] == "auto") sky.Release(group);
+                    else if (!sky.Hold(group, words[1]))
+                    {
+                        session.SystemMessage($"/weather {string.Join('|', CityWeather.Words)}|auto [city], /weather hour <0-23|off>, /weather <type|off> [wind] [hour] (this player only)");
+                        break;
+                    }
+                    session.WeatherOverride = null;
+                    sky.Tell(session.Context.World, group);
+                }
+                session.SystemMessage(sky.Describe(group));
+                break;
+            }
             case "/weather" when words.Length >= 2:
                 if (words[1] == "off")
                 {
@@ -651,7 +697,7 @@ public sealed class SlashCommands
                 session.SystemMessage($"Remaining Point: {points}");
                 break;
             default:
-                session.SystemMessage("commands: /go <scene id>, /ship <scene id>, /sail, /land, /where, /who, /talk <npc id>, /opt <n>, /tp <x> <z>, /cmd <command>, /as <player> <command>, /bring <player>, /script <text>, /prop <name> <value>, /weather <type|off> [wind] [hour], /heal, /hull <n> (0 at sea sinks), /helm arcs|straight, /devstate scene= pos=x,z sea= hour= weather= level= money= repair=, /exp [skill] <amount>, /money <amount>, /points <amount>, /buff <key> [seconds] | off <key> | list, /guildlevel <n>, /questdone <id>");
+                session.SystemMessage("commands: /go <scene id>, /ship <scene id>, /sail, /land, /where, /who, /talk <npc id>, /opt <n>, /tp <x> <z>, /cmd <command>, /as <player> <command>, /bring <player>, /script <text>, /prop <name> <value>, /weather [state|auto] [city], /weather hour <0-23|off>, /weather <type|off> [wind] [hour], /heal, /hull <n> (0 at sea sinks), /helm arcs|straight, /devstate scene= pos=x,z sea= hour= weather= level= money= repair=, /exp [skill] <amount>, /money <amount>, /points <amount>, /buff <key> [seconds] | off <key> | list, /guildlevel <n>, /questdone <id>");
                 break;
         }
     }

@@ -1,0 +1,239 @@
+{
+  "_comment": "Bags and ship chests that add slots for good (docs/guides/banking.md 'Bag space', VoyageCentury.Core/Data/BagSpace.cs). OpenVCO content [written]: names, recipes and prices are ours, sized to the 0.70 Sewing and Ship-building ladders; icons are 0.70 pictures no other article uses. Prices sit near the cost of the materials, so a shop never pays for making them.",
+  "Items": [
+    {
+      "Key": "OVR301",
+      "Name": "Small Bag",
+      "GoodsType": "Bag",
+      "Photo": 192449,
+      "Price": 1000,
+      "Level": 1,
+      "Weight": 1
+    },
+    {
+      "Key": "OVR302",
+      "Name": "Medium Bag",
+      "GoodsType": "Bag",
+      "Photo": 192450,
+      "Price": 16000,
+      "Level": 5,
+      "Weight": 1
+    },
+    {
+      "Key": "OVR303",
+      "Name": "Large Bag",
+      "GoodsType": "Bag",
+      "Photo": 192451,
+      "Price": 60000,
+      "Level": 9,
+      "Weight": 1
+    },
+    {
+      "Key": "OVR311",
+      "Name": "Small Ship Chest",
+      "GoodsType": "Ship Chest",
+      "Photo": 191711,
+      "Price": 2200,
+      "Level": 1,
+      "Weight": 5
+    },
+    {
+      "Key": "OVR312",
+      "Name": "Medium Ship Chest",
+      "GoodsType": "Ship Chest",
+      "Photo": 191436,
+      "Price": 15000,
+      "Level": 5,
+      "Weight": 5
+    },
+    {
+      "Key": "OVR313",
+      "Name": "Large Ship Chest",
+      "GoodsType": "Ship Chest",
+      "Photo": 191710,
+      "Price": 55000,
+      "Level": 9,
+      "Weight": 5
+    }
+  ],
+  "Recipes": [
+    {
+      "Product": "OVR301",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 11,
+      "Seconds": 3,
+      "Ingredients": [
+        {
+          "Name": "IDName00003835",
+          "Amount": 12,
+          "Level": 1
+        },
+        {
+          "Name": "IDName00003836",
+          "Amount": 12,
+          "Level": 2
+        },
+        {
+          "Name": "IDName_CJ002172",
+          "Amount": 1,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR302",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 45,
+      "Seconds": 5,
+      "Ingredients": [
+        {
+          "Name": "IDName00003837",
+          "Amount": 40,
+          "Level": 3
+        },
+        {
+          "Name": "IDName00003838",
+          "Amount": 40,
+          "Level": 4
+        },
+        {
+          "Name": "IDName00003839",
+          "Amount": 40,
+          "Level": 5
+        },
+        {
+          "Name": "IDName_CJ002175",
+          "Amount": 1,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR303",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 85,
+      "Seconds": 7,
+      "Ingredients": [
+        {
+          "Name": "IDName00003841",
+          "Amount": 80,
+          "Level": 7
+        },
+        {
+          "Name": "IDName00003842",
+          "Amount": 80,
+          "Level": 8
+        },
+        {
+          "Name": "IDName00003843",
+          "Amount": 80,
+          "Level": 9
+        },
+        {
+          "Name": "IDName_CJ002179",
+          "Amount": 3,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR311",
+      "Category": "SKILL_SHIPBUILDING",
+      "SkillLevel": 11,
+      "Seconds": 3,
+      "Ingredients": [
+        {
+          "Name": "IDName00003823",
+          "Amount": 12,
+          "Level": 1
+        },
+        {
+          "Name": "IDName00003824",
+          "Amount": 12,
+          "Level": 2
+        },
+        {
+          "Name": "IDName00003846",
+          "Amount": 12,
+          "Level": 1
+        },
+        {
+          "Name": "IDName00003847",
+          "Amount": 12,
+          "Level": 2
+        }
+      ]
+    },
+    {
+      "Product": "OVR312",
+      "Category": "SKILL_SHIPBUILDING",
+      "SkillLevel": 41,
+      "Seconds": 5,
+      "Ingredients": [
+        {
+          "Name": "IDName00003825",
+          "Amount": 15,
+          "Level": 3
+        },
+        {
+          "Name": "IDName00003826",
+          "Amount": 15,
+          "Level": 4
+        },
+        {
+          "Name": "IDName00003827",
+          "Amount": 15,
+          "Level": 5
+        },
+        {
+          "Name": "IDName00003848",
+          "Amount": 15,
+          "Level": 3
+        },
+        {
+          "Name": "IDName00003849",
+          "Amount": 15,
+          "Level": 4
+        },
+        {
+          "Name": "IDName00003850",
+          "Amount": 15,
+          "Level": 5
+        }
+      ]
+    },
+    {
+      "Product": "OVR313",
+      "Category": "SKILL_SHIPBUILDING",
+      "SkillLevel": 81,
+      "Seconds": 7,
+      "Ingredients": [
+        {
+          "Name": "IDName00003830",
+          "Amount": 35,
+          "Level": 7
+        },
+        {
+          "Name": "IDName00003831",
+          "Amount": 35,
+          "Level": 9
+        },
+        {
+          "Name": "IDName00003852",
+          "Amount": 35,
+          "Level": 7
+        },
+        {
+          "Name": "IDName00003853",
+          "Amount": 35,
+          "Level": 8
+        },
+        {
+          "Name": "IDName00003854",
+          "Amount": 35,
+          "Level": 9
+        }
+      ]
+    }
+  ]
+}

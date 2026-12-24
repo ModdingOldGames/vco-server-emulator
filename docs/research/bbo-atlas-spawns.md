@@ -63,7 +63,7 @@ Nothing was taken from `creds.txt`; no BBO server was contacted for this work (t
 | Spawns | 0.70-named species new to us (level formula, BBO HP / 2) | Syren Queen (Bombay Suburb, 1), Abdallah (Thassos, 1), Giant sea Serpent (Santa Maria, 4) |
 | HP | estimated HPs replaced by BBO / 2 | 0 (the one candidate, Reykjavik Monster 124, would become 1,250: more than 3x, kept and listed) |
 | Guards | suburb guard posts from BBO with facing (15 walk a beat of 3-20 m, 12 hold their post) | 27 posts in 6 suburbs: Oslo 2, Hamburg 5, London 3, Beirut 10, Alexandria 5, Stockholm 2; the gate guess stays for the other suburbs |
-| Guards | city and dock posts recorded in generated/guards.json, not spawned | 374 posts in 42 town scenes (see Still open) |
+| Guards | city and dock posts recorded in generated/guards.json, not spawned | 370 posts in 42 town scenes (see Still open) |
 | NPCs | guessed positions replaced by BBO's (more than 5 m off) | 14 |
 | NPCs | facing from BBO (NPCs without one; 16 BBO facings into our geometry not taken) | 573 |
 | NPCs | model from BBO (unsourced model, in 0.70, with a 0.70 portrait) | 101 |
@@ -130,7 +130,7 @@ Positions: 62 sourced NPCs (map marks) stand 5-185 m from BBO's same-named NPC; 
 
 ## Still guessed / open
 
-* City and dock guards: done 2026-12-21 (owner decision: town guards fight PvP-marked captains): 347 of the 374 posts stand,
+* City and dock guards: done 2026-12-21 (owner decision: town guards fight PvP-marked captains): 347 of the 370 posts stand,
   talked to by honest captains; see docs/research/town-guards.md.
 * Athens Suburb, Athens Port: hand-made monsters (data/game/monsters.json), not changed; BBO's Athens Suburb regions are in the CSV.
 * Crete Inland: our pirates keep their island-wide spread (WorldDensityTests); BBO's regions unused.

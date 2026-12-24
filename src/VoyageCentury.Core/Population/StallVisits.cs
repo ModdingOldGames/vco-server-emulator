@@ -47,6 +47,7 @@ public sealed class StallVisits
     {
         if (Data.HealOf(item) > 0) return bot.Persona == "trader" ? 0 : 5;
         if (item == ClientSession.ProvisionItem) return bot.Persona is "trader" or "pirate" ? 10 : 0;
+        if (BagSpace.Find(item) is { } unlock) return BagSpace.Useful(record, unlock) ? 1 : 0;
         int kind = ItemCatalog.Number(item, "Kind");
         if (kind is >= 5 and <= 8)
         {
@@ -102,6 +103,7 @@ public sealed class StallVisits
                 int amount = Math.Max(1, Math.Min(Math.Min(remaining, most), (int)(record.Money / Math.Max(1, price))));
                 int paid = stall.SellFromStallTo(record, slot, amount, (ItemStack bought) => _progress.AddCopy(record, bought));
                 if (paid <= 0) continue;
+                _progress.UseSlotItems(record);
                 sales.Add(now);
                 Purchases++;
                 buyer.StallPurchases++;

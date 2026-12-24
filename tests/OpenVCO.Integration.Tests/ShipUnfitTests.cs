@@ -232,7 +232,7 @@ public sealed class ShipUnfitTests
         // them into character item tab not into the ship equipment tab")
         List<string> filler = OnServer(context => context.Data.Items.Goods.Keys
             .Where(k => k != Cannon && !ClientSession.Unstackable(k) && Sea(context).FindCannon(k) == null && ItemCatalog.Weight(k) <= 1f)
-            .Take(ViewId.BagSlots).ToList());
+            .Take(ViewId.BagBaseSlots).ToList());
         OnServer(_ =>
         {
             for (int slot = 1; slot <= ViewId.ShipEquipSlots; slot++) s.Bags[ViewId.ShipEquip][slot] = new ItemStack { Name = filler[(slot - 1) % filler.Count], Amount = 1 };

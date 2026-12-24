@@ -97,11 +97,11 @@ public sealed class QuestPlaythroughTests
             else c.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = level });
         c.WorkRoute = Math.Max(1, c.WorkRoute);
         s.SetMoney(Math.Max(quest.Fee, 0) + 1_000);
-        // the bag holds ViewId.BagSlots stacks; weapons and gear take a slot each (85702 asks 10 x three Kryss: 30 slots)
+        // the bag holds ViewId.BagBaseSlots stacks; weapons and gear take a slot each (85702 asks 10 x three Kryss: 30 slots)
         int slots = quest.Kind != QuestKind.Bring ? 0 : (quest.Requires.Count > 0 ? quest.Requires.Select(i => (i.Name, Math.Max(1, i.Amount))) : [(quest.Item, quest.Count)])
             .Sum(n => Unstackable(s, n.Item1) ? n.Item2 : 1);
         // more than the bag holds at once (85702): handed in over several visits (ClientSession.OversizeQuest)
-        if (slots > OpenVCO.Protocol.ViewId.BagSlots && !s.OversizeQuest(quest)) return $"skip: needs {slots} bag slots at once (bag {OpenVCO.Protocol.ViewId.BagSlots})";
+        if (slots > OpenVCO.Protocol.ViewId.BagBaseSlots && !s.OversizeQuest(quest)) return $"skip: needs {slots} bag slots at once (bag {OpenVCO.Protocol.ViewId.BagBaseSlots})";
         if (!s.QuestAvailable(quest))
             return quest.Event.Length > 0 ? "skip: event closed today" : "fail: not offered after its gates were met";
         if (quest.Giver != 0) s.AcceptQuest(quest.Giver, quest);
@@ -160,6 +160,20 @@ public sealed class QuestPlaythroughTests
             case QuestKind.Rank:
                 c.Rank = quest.Count;
                 break;
+            case QuestKind.Board:
+                // a deck fight won against the named ship (BoardingDirectory.End credits the boarder)
+                for (int i = 0; i < Math.Max(1, quest.Count); i++) s.OnBoardingWon(quest.TargetName);
+                break;
+            case QuestKind.Dig:
+            {
+                // at the cross with its guardians already beaten (the guardians' fight is DigStepTests' and RebornChainTests')
+                QuestProgress progress = c.Quests.First(p => p.Id == quest.Id);
+                (progress.Counts ??= [])["guardians"] = 1;
+                TreasureSpot spot = TreasureBook.For(context.Settings).Spots[quest.Spot];
+                typeof(ClientSession).GetMethod("DigForQuest", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.Invoke(s, [quest, progress, spot]);
+                if (quest.Item.Length > 0) given.Add((quest.Item, 0));
+                break;
+            }
             case QuestKind.Learn:
                 // a lesson at a Skill Tutor (ClientSession.LearnSkill / LearnUniqueSkill call OnLessonTaken)
                 for (int i = 0; i < quest.Count; i++) s.OnLessonTaken(quest.TargetName.Length > 0 ? quest.TargetName : "SKILL_MINING");
@@ -180,7 +194,7 @@ public sealed class QuestPlaythroughTests
         // trips on a small ship; an order of unstackable articles past the bag's slots at least two
         List<QuestItem> wanted = quest.Requires.Count > 0 ? quest.Requires : [new QuestItem { Name = quest.Item, Amount = quest.Count }];
         var owed = wanted.ToDictionary(item => item.Name, item => Math.Max(1, item.Amount));
-        bool slotBound = quest.Requires.Sum(item => Unstackable(s, item.Name) ? Math.Max(1, item.Amount) : 1) > OpenVCO.Protocol.ViewId.BagSlots;
+        bool slotBound = quest.Requires.Sum(item => Unstackable(s, item.Name) ? Math.Max(1, item.Amount) : 1) > OpenVCO.Protocol.ViewId.BagBaseSlots;
         long before = s.Money;
         int trips = 0;
         while (!s.QuestCompleted(quest.Id) && trips++ < 2000)

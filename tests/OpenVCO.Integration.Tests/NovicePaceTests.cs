@@ -110,7 +110,7 @@ public sealed class NovicePaceTests
             // goods past the starter ship's Loading Capacity (751: 1,000 Provision; SHIP-10 refuses them): stow them straight
             // on the ship's Article page, this test measures the experience, not the hold
             Dictionary<int, ItemStack> page = s.Bags[ViewId.ShipArticle];
-            page[Enumerable.Range(1, ViewId.BagSlots).First(slot => !page.ContainsKey(slot))] = new ItemStack { Name = item, Amount = amount };
+            page[Enumerable.Range(1, ViewId.BagBaseSlots).First(slot => !page.ContainsKey(slot))] = new ItemStack { Name = item, Amount = amount };
         }
         switch (quest.Kind)
         {
@@ -272,7 +272,7 @@ public sealed class NovicePaceTests
             if (!(bool)ReceiveIntoBag.Invoke(s, ["IDName00004590", context.Data.PhotoOf("IDName00004590"), 1000, "(test)", null])!)
             {
                 Dictionary<int, ItemStack> page = s.Bags[ViewId.ShipArticle];
-                page[Enumerable.Range(1, ViewId.BagSlots).First(slot => !page.ContainsKey(slot))] = new ItemStack { Name = "IDName00004590", Amount = 1000 };
+                page[Enumerable.Range(1, ViewId.BagBaseSlots).First(slot => !page.ContainsKey(slot))] = new ItemStack { Name = "IDName00004590", Amount = 1000 };
             }
             s.OnNpcTalked(Q(751).ReturnTo);
             Assert.False(s.QuestCompleted(751), "751 handed in without sailors");

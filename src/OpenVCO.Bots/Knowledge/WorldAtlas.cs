@@ -281,6 +281,7 @@ namespace OpenVCO.Bots.Knowledge
             atlas.LoadScenes(Path.Combine(generated, "scenes.json"));
             atlas.LoadLinks(Path.Combine(dataFolder, "scenelinks.json"), Path.Combine(generated, "scenelinks.json"));
             atlas.LoadNpcs(Path.Combine(dataFolder, "npcs.json"), Path.Combine(generated, "npcs.json"));
+            atlas.LoadBoards(Path.Combine(dataFolder, "bounty-boards.json"));
             atlas.LoadNpcNames(Path.Combine(dataFolder, NpcNameTable.FileName));
             atlas.LoadMonsters(Path.Combine(dataFolder, "monsters.json"), Path.Combine(generated, "monsters.json"));
             atlas.LoadSeaNpcs(Path.Combine(dataFolder, "seanpcs.json"));
@@ -602,6 +603,21 @@ namespace OpenVCO.Bots.Knowledge
                     || Distance(h.X, h.Z, npc.X, npc.Z) <= SameSpot))) continue;
                 Npcs.Add(npc);
                 ids.Add(npc.Id);
+            }
+        }
+
+        /// <summary>The bounty boards (data/game/bounty-boards.json; ids and names as the server's BountyBoards): on the Find NPC list
+        /// and the routes of every city, without any dialogue option.</summary>
+        private void LoadBoards(string path)
+        {
+            if (!(Read(path) is List<object?> cities)) return;
+            foreach (object? item in cities)
+            {
+                if (!(item is Dictionary<string, object?> city)) continue;
+                int scene = city.Int("Scene");
+                foreach ((string board, string name, int offset) in new[] { ("Combat", "Bounty Board", 0), ("Crafting", "Craft Order Board", 1) })
+                    if (city.TryGetValue(board, out object? spot) && spot is Dictionary<string, object?> at)
+                        Npcs.Add(new AtlasNpc { Id = 45_000 + scene / 1000 % 1000 * 2 + offset, Scene = scene, Name = name, X = (float)at.Num("X"), Z = (float)at.Num("Z") });
             }
         }
 

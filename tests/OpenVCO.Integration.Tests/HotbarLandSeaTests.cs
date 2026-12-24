@@ -84,7 +84,7 @@ public sealed class HotbarLandSeaTests
     [Fact]
     public void The_two_bars_and_their_pages_survive_a_save_and_load()
     {
-        string path = Path.Combine(Path.GetTempPath(), "openvco-hotbar-" + Guid.NewGuid().ToString("N") + ".json");
+        string path = TestFolders.New("hotbar", ".json");
         try
         {
             var record = new CharacterRecord { Name = "Persist", ShortcutPage = 2, SeaShortcutPage = 3, HotbarVersion = 1 };

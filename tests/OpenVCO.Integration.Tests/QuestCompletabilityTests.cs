@@ -52,6 +52,84 @@ public sealed class QuestCompletabilityTests
     }
 
     /// <summary>
+    /// The Mentor's "choose one" ship tasks 804, 814 and 842 (0.70 NewTask 7/13/29) were off the board because the board audit
+    /// looked for their ship classes among the literal names of seacombat.json, while pirate names are composed at run time
+    /// ("{prefix} {rank} {kind} Ship"): each is offered by Verne again, and a ship of its class is afloat where its text sends
+    /// the captain (Crete rings, the Gibraltar night smugglers, the Cape rings).
+    /// </summary>
+    [ClientInstallFact]
+    public void The_mentors_choose_one_ship_tasks_are_offered_and_their_ships_sail()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        QuestBook book = QuestBook.For(context.Settings);
+        SeaCombatData combat = SeaWorld.Of(context).Combat;
+        foreach ((int id, string prefix, int rank, string kind) in new[] { (804, "Crete", 1, "Armed"), (814, "Gibraltar", 3, "Smuggling"), (842, "Cape of Good Hope", 6, "Armed") })
+        {
+            QuestDefinition quest = book.Find(id)!;
+            Assert.NotEqual(0, quest.Giver);
+            Assert.False(book.IsHidden(id), $"{id} is hidden");
+            Assert.True(quest.RewardChoice && quest.RewardItems.Count > 1, $"{id} lost its choice of rewards");
+            string ship = SeaContent.Pirate(combat, 1, 0, prefix, rank, kind, 0f, 0f).Name;
+            Assert.True(QuestNames.Matches(quest.TargetName, ship), $"{id} wants '{quest.TargetName}', the sea has '{ship}'");
+            Say($"{id} {quest.Name}: giver {quest.Giver}, level {quest.MinLevel}, target {quest.TargetName} = {ship}");
+        }
+        Assert.Contains(combat.Traffic.Classes, c => c.Role == SeaWorld.RoleSmuggler && c.Bases.Any(b => b.Prefix == "Gibraltar" && b.MinRank <= 3 && b.MaxRank >= 3));
+    }
+
+    /// <summary>
+    /// The owner's rule for daily gear (2026-12-23): 814's weapon comes with the first hand-in only, later ones pay the same
+    /// silver and EXP; the task page says so, and the novice pirate tasks advise guns over hooks.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task A_daily_task_gives_its_weapon_the_first_time_only_and_says_so()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        QuestBook book = QuestBook.For(context.Settings);
+        QuestDefinition quest = book.Find(814)!;
+        Assert.True(quest.ItemsOnce, "814 hands out its weapon every day");
+        Assert.True(book.Find(842)!.ItemsOnce, "842 hands out its weapon every day");
+        Assert.Contains("guns", book.Find(766)!.Tip);
+        // the sea tasks keep their 0.70 pay, but never more than one level at their gate (quest-reward-caps.csv)
+        Assert.Equal(5_000_000, book.Find(415)!.Experience);
+        Assert.True(book.Find(804)!.Experience <= context.Data.Rules.Vocation.ToNext(20), "804 lifts more than one level at its gate");
+        Assert.True(book.Find(401)!.Experience <= context.Data.Rules.Skills.ExperienceToNext(40), "401 lifts more than one Sea Battle level");
+        using var client = new OpenVCO.Client.GameClient(new OpenVCO.Client.GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = "itonceweapon", Password = "secret" });
+        await client.JoinAsync("Itonceweapon");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
+        ClientSession s;
+        lock (context.World.Sync) s = context.World.FindPlayer("Itonceweapon")!;
+        var options = quest.RewardItems.Select(i => i.Name).ToList();
+        int Weapons() { lock (context.World.Sync) return options.Sum(s.Owned); }
+        void HandIn()
+        {
+            lock (context.World.Sync)
+            {
+                s.Character.Quests.RemoveAll(p => p.Id == quest.Id);
+                s.Character.Quests.Add(new VoyageCentury.Core.Persistence.QuestProgress { Id = quest.Id, Count = quest.Count });
+                s.OnNpcTalked(quest.ReturnTo);
+            }
+        }
+        string first;
+        lock (context.World.Sync) first = s.QuestReward(quest);
+        Assert.Contains("(the first time only)", first);
+        long money0; lock (context.World.Sync) money0 = s.Money;
+        HandIn();
+        Assert.Equal(1, Weapons());
+        string again;
+        lock (context.World.Sync) again = s.QuestReward(quest);
+        Assert.DoesNotContain("one of:", again);
+        long vocation1; lock (context.World.Sync) vocation1 = s.Character.VocationExp;
+        HandIn();
+        Assert.Equal(1, Weapons());
+        lock (context.World.Sync)
+        {
+            Assert.Equal(money0 + 2L * quest.Gold, s.Money);
+            Assert.True(s.Character.VocationExp >= vocation1 + quest.Experience || s.VocationLevel >= context.Data.Rules.Vocation.MaxLevel, "the second hand-in paid no EXP");
+        }
+        Say($"first: {first} | again: {again}");
+    }
+
+    /// <summary>
     /// The Labourers' Guild tasks (research-070/labour_quests_070.csv, docs/research/bbo-wiki-crossref-quests.md "Labour"): each
     /// pays the EXP of the skill that produces what it asks for, gates on that skill, and pays within its gate band.
     /// </summary>

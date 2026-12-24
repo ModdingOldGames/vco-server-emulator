@@ -300,16 +300,30 @@ public sealed partial class BoardingDirectory
         level = Math.Max(1, level);
         if (_statCache.TryGetValue(level, out var cached)) return cached;
         List<MonsterDefinition> pool = [];
+        // not the floors of the team instances (Hurricane Island, the Mayan Ruins): their monsters carry a party's HP (a level-91
+        // bug 41,512 HP against 4,805 for the open-world Fox Spirit), which made every deck captain from level 100 on a raid boss
+        var teamFloors = InstanceDirectory.Of(_context).Data.Instances.Where(i => !i.SharedFloors).SelectMany(i => i.Floors).ToHashSet();
+        List<MonsterDefinition> land = _context.Data.Monsters.Values.Where(m => m.Hp > 0 && m.KillExp > 0 && m.Boss.Length == 0 && !m.Guard
+            && m.SummonedBy.Length == 0 && !_context.Data.Scenes.IsSea(m.Scene) && !teamFloors.Contains(m.Scene)).ToList();
+        double scale = 1;
+        // above the highest open-world monsters (about level 100) the ships of rank Terror and Nightmare (110, 120) take the top
+        // band and grow with their level, instead of widening the band down to the Mausoleum's lone Guardian Beast
+        int top = land.Count == 0 ? 0 : land.Max(m => m.Level);
+        if (top > 0 && level > top + Math.Max(0, Rules.StatLevelBand))
+        {
+            pool = land.Where(m => m.Level >= top - 6).ToList();
+            scale = (double)level / Math.Max(1, (int)pool.Select(m => m.Level).Order().ElementAt(pool.Count / 2));
+        }
         for (int band = Math.Max(0, Rules.StatLevelBand); band <= 40 && pool.Count == 0; band += 2)
-            pool = _context.Data.Monsters.Values.Where(m => m.Hp > 0 && m.KillExp > 0 && m.Boss.Length == 0 && !m.Guard && m.SummonedBy.Length == 0
-                && m.Level >= level - band && m.Level <= level + band && !_context.Data.Scenes.IsSea(m.Scene)).ToList();
+            pool = land.Where(m => m.Level >= level - band && m.Level <= level + band).ToList();
         int Median(Func<MonsterDefinition, int> pick, int fallback)
         {
             if (pool.Count == 0) return fallback;
             List<int> values = pool.Select(pick).Order().ToList();
             return values[values.Count / 2];
         }
-        var stats = (Median(m => m.Hp, 6 * level + 10), Median(m => m.Attack, level + 2), Median(m => m.Defence, level / 4), Median(m => m.Hit, 0),
+        int Scaled(int value) => (int)Math.Round(value * scale);
+        var stats = (Scaled(Median(m => m.Hp, 6 * level + 10)), Scaled(Median(m => m.Attack, level + 2)), Scaled(Median(m => m.Defence, level / 4)), Median(m => m.Hit, 0),
             Median(m => m.Dodge, 0), Median(m => m.KillExp, 70 * level));
         _statCache[level] = stats;
         return stats;
@@ -913,6 +927,10 @@ public sealed partial class BoardingDirectory
         if (outcome == BoardingOutcome.CaptainDefeated && winner >= 0 && encounter.Side(winner).Player is { } victor
             && encounter.Side(loser).Ship is { } beaten)
             victor.OnShipCaptainDefeated(CaptainName(beaten.Definition));
+        // Board quests: the NPC ship taken, by her captain beaten or her wheel smashed (not the hooks cut, not a break-off)
+        if (outcome is BoardingOutcome.CaptainDefeated or BoardingOutcome.WheelDestroyed && winner >= 0 && loser >= 0
+            && encounter.Side(winner).Player is { } boarder && encounter.Side(loser).Ship is { } taken)
+            boarder.OnBoardingWon(taken.Definition.Name);
         EndSupport(encounter);
         foreach (DeckSide side in encounter.Sides) if (side.Player is { } p) Settle(encounter, p);
         Log.Info("Boarding", $"deck fight {encounter.Id}: {outcome} (winner {winner}, loser {loser}) after {(Now - encounter.StartedAt) / 1000} s; "

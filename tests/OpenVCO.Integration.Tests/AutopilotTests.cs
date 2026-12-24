@@ -332,7 +332,13 @@ public sealed class AutopilotTests
         using GameClient client = await JoinAsync("itapqroute");
         client.Say("/money 200000");
         (QuestDefinition Quest, AtlasNpc Npc, AtlasNpc Market)? found;
-        lock (World.Sync) found = CarryingQuestAndMarket(Session("itapqroute"));
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itapqroute");
+            // the Merchant Guild's goods tasks have a profession level since a3ffc00 (71801 Delicious Orange Juice: 13)
+            s.SetVocationLevel(15);
+            found = CarryingQuestAndMarket(s);
+        }
         Assert.True(found != null, "no carrying quest with a reachable market for its goods");
         (QuestDefinition q, AtlasNpc npc, AtlasNpc market) = found!.Value;
         Say($"quest {q.Id} {q.Name}: {q.Count} x {q.Item} at {npc} (market {market}, route {string.Join(" > ", Atlas.Route(npc.Scene, market.Scene)!.Select(s => s.Scene))})");

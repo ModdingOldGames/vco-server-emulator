@@ -256,7 +256,7 @@ namespace OpenVCO.Bots.Behaviours
 
                 case Stage.ToSeller:
                 {
-                    BehaviourResult result = Errand(c, TradeOption, () => c.See.Cargo.Any(slot => slot.ShowPrice > 0));
+                    BehaviourResult result = Errand(c, TradeOption, () => c.World.View(ViewId.TradeGoods) != null && c.See.Goods.Any(slot => slot.ShowPrice > 0));
                     if (c.Nav.SailOffs > _sailOffsBefore)
                     {
                         c.Stats.Voyages += c.Nav.SailOffs - _sailOffsBefore;
@@ -270,7 +270,7 @@ namespace OpenVCO.Bots.Behaviours
                     if (result == BehaviourResult.Done)
                     {
                         if (WorldAtlas.PortOf(c.See.SceneId) != _homePort) c.Stats.PortsVisited++;
-                        foreach (ItemSlot slot in c.See.Cargo.Where(slot => slot.ShowPrice > 0).ToList())
+                        foreach (ItemSlot slot in c.See.Goods.Where(slot => slot.ShowPrice > 0).ToList())
                         {
                             c.Log($"selling {slot.Amount} x {slot.Name} at {slot.ShowPrice} (bought at {slot.Cost})");
                             Shopping.Sell(c, slot);
@@ -282,7 +282,7 @@ namespace OpenVCO.Bots.Behaviours
                 }
 
                 case Stage.Selling:
-                    if (!c.See.Cargo.Any(slot => slot.ShowPrice > 0))
+                    if (!c.See.Goods.Any(slot => slot.ShowPrice > 0))
                     {
                         c.Stats.TradeLoops++;
                         c.Stats.Note($"trade loop {c.Stats.TradeLoops}: {Plan}, money {c.See.Money}");
@@ -403,6 +403,9 @@ namespace OpenVCO.Bots.Behaviours
                          || slot.Text("GoodsType") == "Task" && c.Atlas.DisplayName(slot.Text("Name")) is var label
                          && (label.EndsWith(" Drawing", StringComparison.Ordinal) || label.EndsWith(" Recipe", StringComparison.Ordinal))).ToList())
                 if (_studied.Add(drawing.Text("Name"))) c.Client.UseItem(drawing.View, drawing.Index);
+            // a bag or ship chest: one try per size, the server refuses (and keeps) one this character used before
+            foreach (ItemSlot more in c.See.Bag.Where(slot => slot.Text("GoodsType") is "Bag" or "Ship Chest").ToList())
+                if (_studied.Add(more.Text("Name"))) c.Client.UseItem(more.View, more.Index);
             int rows = c.World.Table("MakingItem")?.Rows.Count ?? 0;
             if (rows != _tableRows && _toQuery.Count == 0) _recipes.Clear(); // the table grew (a drawing learned): read it again
             _tableRows = rows;

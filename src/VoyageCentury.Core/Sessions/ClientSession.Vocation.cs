@@ -116,6 +116,7 @@ public sealed partial class ClientSession
         RefreshStats();
         RefreshWorkProperties();
         SendVocationProperties();
+        NoteBagLevel(after);
         Save();
     }
 

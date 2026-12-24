@@ -105,6 +105,9 @@ public sealed partial class Generator
         int matched = 0, open = 0;
         foreach (RecipeOut recipe in _recipes.Where(r => DrawingSkills.Contains(r.Category)))
         {
+            // a Reborn recipe keeps the quest-reward drawing it was written with (reborn-chains.json); its 0.70 drawing (a sea
+            // boss drop) still teaches it, as a second drawing
+            bool reborn = recipe.Drawing?.StartsWith("OVR", StringComparison.Ordinal) == true;
             string product = NameOf(recipe.Name);
             string? drawing = null;
             if (Regex.Match(recipe.Name, @"^IDName(\d{8})$") is { Success: true } id)
@@ -113,8 +116,9 @@ public sealed partial class Generator
                 if (_client.Name(before) is { } name && DrawingWords.IsMatch(name) && DrawingNorm(name) == DrawingNorm(product)) drawing = before;
             }
             drawing ??= byNorm.GetValueOrDefault(DrawingNorm(product));
-            if (drawing == null) { open++; continue; }
-            recipe.Drawing = drawing;
+            if (drawing == null) { if (!reborn) open++; continue; }
+            if (reborn) (recipe.AlsoTaughtBy ??= new()).Add(drawing);
+            else recipe.Drawing = drawing;
             matched++;
             string family = Regex.Replace(DrawingVariantWords.Replace(product, " "), @"\s+", " ").Trim();
             string baseKey = KeyOf(family) is { } b && KnownItem(b) ? b : recipe.Name;

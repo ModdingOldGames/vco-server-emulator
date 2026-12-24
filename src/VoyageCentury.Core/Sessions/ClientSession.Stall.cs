@@ -192,6 +192,7 @@ public sealed partial class ClientSession
         info = info.Replace('\u0003', ' ').Trim();
         if (info.Length > StallInfoLength) info = info[..StallInfoLength];
         if (info.Length == 0) info = $"{Name}'s stall";
+        StopSmoking();
         StallOpen = true;
         SetProperty("StallInfo", info, visibleToOthers: true);
         SetProperty("SelectState", StallState, visibleToOthers: true);

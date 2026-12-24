@@ -1,0 +1,225 @@
+{
+  "Note": "OpenVCO addition (docs/city-weather.md): the weather of the cities, looks and sound only. 0.70 has none; every figure is our estimate from the general climate of the region [estimate]. Rain, Clouds, Mist: percent by month January-December (one value: all year). Showers: weights of drizzle, rain, heavy rain, thunderstorm.",
+  "Enabled": true,
+  "Seed": 1500,
+  "SlotMinutes": 32,
+  "ShowerMinMinutes": 4,
+  "ShowerMaxMinutes": 12,
+  "MostRain": 0.22,
+  "Climates": {
+    "north-sea": {
+      "Rain": [16, 14, 14, 12, 12, 11, 12, 13, 14, 17, 18, 18],
+      "Clouds": [55, 50, 45, 40, 35, 35, 35, 35, 40, 50, 55, 60],
+      "Mist": [20, 18, 15, 12, 8, 6, 6, 8, 15, 22, 25, 22],
+      "Showers": [48, 38, 11, 3]
+    },
+    "iceland": {
+      "Rain": [18, 17, 16, 14, 12, 11, 12, 14, 17, 19, 18, 18],
+      "Clouds": [60, 55, 50, 45, 45, 45, 45, 45, 50, 55, 60, 60],
+      "Mist": [8, 8, 8, 10, 12, 14, 14, 12, 10, 8, 8, 8],
+      "Showers": [50, 40, 10, 0]
+    },
+    "scandinavia": {
+      "Rain": [11, 9, 8, 8, 8, 10, 12, 13, 12, 13, 13, 12],
+      "Clouds": [55, 50, 40, 35, 30, 30, 30, 35, 40, 45, 55, 55],
+      "Mist": [12, 12, 12, 10, 6, 4, 4, 8, 14, 18, 18, 14],
+      "Showers": [45, 40, 11, 4]
+    },
+    "biscay": {
+      "Rain": [14, 13, 12, 13, 12, 9, 7, 8, 10, 13, 15, 15],
+      "Clouds": [50, 45, 40, 35, 30, 25, 20, 20, 30, 40, 45, 50],
+      "Mist": [18, 16, 12, 10, 8, 6, 5, 6, 12, 18, 20, 20],
+      "Showers": [35, 45, 15, 5]
+    },
+    "iberia": {
+      "Rain": [12, 11, 9, 8, 5, 2, 1, 1, 4, 9, 12, 13],
+      "Clouds": [40, 35, 30, 25, 18, 10, 6, 6, 15, 28, 38, 40],
+      "Mist": [10, 8, 6, 4, 4, 4, 5, 5, 5, 6, 8, 10],
+      "Showers": [30, 45, 19, 6]
+    },
+    "west-mediterranean": {
+      "Rain": [8, 7, 7, 8, 6, 4, 2, 4, 8, 11, 10, 8],
+      "Clouds": [30, 28, 28, 28, 22, 15, 8, 12, 22, 30, 32, 30],
+      "Mist": [4, 4, 5, 5, 4, 3, 2, 2, 3, 4, 4, 4],
+      "Showers": [25, 42, 21, 12]
+    },
+    "adriatic": {
+      "Rain": [8, 7, 8, 9, 9, 8, 6, 7, 8, 10, 11, 9],
+      "Clouds": [45, 40, 35, 32, 28, 24, 16, 18, 26, 35, 45, 45],
+      "Mist": [30, 26, 18, 10, 5, 3, 3, 4, 10, 20, 28, 32],
+      "Showers": [30, 42, 17, 11]
+    },
+    "east-mediterranean": {
+      "Rain": [12, 10, 8, 5, 3, 2, 1, 1, 2, 6, 9, 13],
+      "Clouds": [38, 35, 30, 22, 15, 8, 4, 4, 10, 22, 30, 38],
+      "Mist": [5, 5, 5, 4, 3, 2, 1, 1, 2, 4, 5, 5],
+      "Showers": [22, 45, 23, 10]
+    },
+    "north-africa": {
+      "Rain": [6, 4, 3, 1, 1, 0, 0, 0, 0.5, 2, 4, 6],
+      "Clouds": [25, 22, 18, 12, 8, 4, 2, 2, 6, 14, 20, 25],
+      "Mist": [6, 6, 6, 5, 4, 3, 3, 3, 4, 5, 6, 6],
+      "Showers": [30, 45, 18, 7]
+    },
+    "atlantic-islands": {
+      "Rain": [8, 7, 6, 5, 3, 1, 1, 1, 3, 7, 9, 9],
+      "Clouds": [35, 32, 30, 28, 25, 22, 18, 18, 22, 30, 34, 35],
+      "Mist": [3],
+      "Showers": [35, 45, 17, 3]
+    },
+    "senegal": {
+      "Rain": [0, 0, 0, 0, 0, 2, 7, 15, 12, 3, 0, 0],
+      "Clouds": [6, 6, 6, 6, 10, 22, 35, 40, 35, 18, 8, 6],
+      "Mist": [3],
+      "Showers": [10, 40, 32, 18]
+    },
+    "guinea": {
+      "Rain": [2, 3, 6, 9, 13, 17, 7, 4, 8, 10, 5, 3],
+      "Clouds": [15, 18, 25, 28, 35, 42, 38, 35, 35, 30, 22, 16],
+      "Mist": [8, 6, 4, 3, 3, 3, 4, 5, 4, 3, 4, 8],
+      "Showers": [12, 40, 32, 16]
+    },
+    "angola": {
+      "Rain": [3, 4, 9, 12, 2, 0, 0, 0, 0.5, 2, 5, 4],
+      "Clouds": [25, 25, 30, 32, 28, 30, 35, 35, 30, 28, 28, 26],
+      "Mist": [4, 4, 4, 4, 8, 14, 18, 18, 12, 6, 4, 4],
+      "Showers": [15, 42, 29, 14]
+    },
+    "cape": {
+      "Rain": [2, 2, 3, 6, 10, 13, 13, 12, 8, 5, 3, 2],
+      "Clouds": [12, 12, 15, 22, 30, 36, 36, 35, 28, 22, 16, 12],
+      "Mist": [8, 10, 12, 14, 14, 12, 12, 12, 10, 8, 8, 8],
+      "Showers": [30, 48, 19, 3]
+    },
+    "mozambique": {
+      "Rain": [14, 13, 12, 6, 3, 2, 2, 1, 2, 3, 7, 12],
+      "Clouds": [38, 38, 34, 24, 16, 14, 14, 12, 14, 18, 28, 36],
+      "Mist": [2],
+      "Showers": [12, 42, 32, 14]
+    },
+    "somalia": {
+      "Rain": [0, 0, 1, 5, 7, 8, 6, 4, 2, 3, 4, 1],
+      "Clouds": [10, 10, 14, 24, 28, 28, 26, 22, 18, 20, 20, 14],
+      "Mist": [2],
+      "Showers": [25, 45, 24, 6]
+    },
+    "arabia": {
+      "Rain": [1, 1, 1, 1, 0, 0, 0.5, 0.5, 0, 0, 0.5, 1],
+      "Clouds": [14, 14, 12, 8, 4, 2, 6, 6, 2, 3, 8, 14],
+      "Mist": [2],
+      "Showers": [30, 45, 18, 7]
+    },
+    "gulf": {
+      "Rain": [4, 3, 3, 2, 1, 0, 0, 0, 0, 1, 3, 4],
+      "Clouds": [25, 22, 20, 16, 10, 2, 2, 2, 2, 10, 18, 25],
+      "Mist": [14, 10, 6, 3, 2, 1, 1, 1, 2, 4, 8, 14],
+      "Showers": [25, 42, 21, 12]
+    },
+    "bombay": {
+      "Rain": [0, 0, 0, 0, 3, 18, 22, 21, 16, 5, 1, 0],
+      "Clouds": [6, 5, 6, 10, 25, 70, 85, 85, 60, 25, 12, 8],
+      "Mist": [8, 6, 4, 2, 1, 0, 0, 0, 1, 3, 5, 8],
+      "Showers": [12, 38, 38, 12]
+    },
+    "ceylon": {
+      "Rain": [8, 7, 10, 15, 19, 13, 10, 9, 12, 19, 19, 13],
+      "Clouds": [30, 28, 30, 38, 45, 42, 40, 38, 40, 48, 48, 38],
+      "Mist": [4],
+      "Showers": [10, 38, 34, 18]
+    },
+    "malaya": {
+      "Rain": [11, 11, 15, 18, 14, 11, 12, 14, 16, 19, 20, 16],
+      "Clouds": [38, 36, 40, 44, 40, 36, 38, 40, 44, 48, 48, 42],
+      "Mist": [5],
+      "Showers": [8, 38, 34, 20]
+    },
+    "java": {
+      "Rain": [21, 20, 17, 13, 9, 6, 4, 4, 6, 11, 17, 20],
+      "Clouds": [55, 55, 48, 38, 30, 24, 20, 20, 24, 34, 46, 54],
+      "Mist": [4],
+      "Showers": [8, 38, 36, 18]
+    },
+    "annam": {
+      "Rain": [11, 5, 4, 5, 8, 8, 8, 10, 17, 21, 21, 17],
+      "Clouds": [42, 36, 30, 26, 28, 28, 28, 32, 42, 52, 55, 50],
+      "Mist": [8, 10, 8, 4, 2, 1, 1, 1, 2, 3, 4, 6],
+      "Showers": [22, 38, 28, 12]
+    },
+    "south-china": {
+      "Rain": [8, 12, 15, 16, 18, 19, 11, 13, 10, 5, 5, 5],
+      "Clouds": [38, 48, 52, 50, 48, 45, 28, 32, 30, 24, 26, 30],
+      "Mist": [10, 16, 20, 16, 8, 3, 1, 1, 2, 3, 5, 8],
+      "Showers": [26, 40, 23, 11]
+    },
+    "japan": {
+      "Rain": [6, 8, 11, 12, 12, 17, 14, 10, 14, 10, 8, 6],
+      "Clouds": [28, 30, 35, 36, 38, 55, 42, 30, 40, 34, 28, 26],
+      "Mist": [4, 5, 7, 8, 8, 8, 5, 3, 4, 5, 5, 4],
+      "Showers": [30, 42, 20, 8]
+    },
+    "korea": {
+      "Rain": [4, 4, 6, 7, 8, 11, 19, 16, 9, 5, 6, 5],
+      "Clouds": [24, 24, 28, 30, 32, 42, 58, 45, 30, 22, 26, 26],
+      "Mist": [5, 5, 8, 10, 10, 12, 12, 6, 6, 8, 6, 5],
+      "Showers": [25, 42, 23, 10]
+    },
+    "north-china": {
+      "Rain": [1, 1, 2, 3, 5, 8, 15, 13, 7, 3, 2, 1],
+      "Clouds": [14, 15, 18, 20, 22, 28, 42, 36, 22, 16, 15, 14],
+      "Mist": [8, 8, 6, 5, 4, 5, 8, 8, 8, 10, 10, 8],
+      "Showers": [22, 40, 24, 14]
+    },
+    "caribbean": {
+      "Rain": [5, 4, 4, 6, 10, 10, 9, 11, 12, 13, 9, 6],
+      "Clouds": [20, 18, 18, 22, 28, 28, 28, 30, 34, 34, 28, 22],
+      "Mist": [1],
+      "Showers": [10, 40, 32, 18]
+    }
+  },
+  "Cities": {
+    "1001": { "Name": "Oslo", "Climate": "scandinavia" },
+    "1003": { "Name": "Hamburg", "Climate": "north-sea" },
+    "1004": { "Name": "Reykjavik", "Climate": "iceland" },
+    "1007": { "Name": "London", "Climate": "north-sea" },
+    "1008": { "Name": "Amsterdam", "Climate": "north-sea" },
+    "1010": { "Name": "Bordeaux", "Climate": "biscay" },
+    "1011": { "Name": "Lisbon", "Climate": "iberia" },
+    "1012": { "Name": "Seville", "Climate": "iberia" },
+    "1016": { "Name": "Barcelona", "Climate": "west-mediterranean" },
+    "1018": { "Name": "Genoa", "Climate": "west-mediterranean" },
+    "1022": { "Name": "Venice", "Climate": "adriatic" },
+    "1024": { "Name": "Athens", "Climate": "east-mediterranean" },
+    "1026": { "Name": "Istanbul", "Climate": "east-mediterranean" },
+    "1030": { "Name": "Beirut", "Climate": "east-mediterranean" },
+    "1032": { "Name": "Alexandria", "Climate": "north-africa" },
+    "1033": { "Name": "Tripoli", "Climate": "north-africa" },
+    "1034": { "Name": "Algiers", "Climate": "west-mediterranean" },
+    "1035": { "Name": "Stockholm", "Climate": "scandinavia" },
+    "1036": { "Name": "Madeira", "Climate": "atlantic-islands" },
+    "1037": { "Name": "Las Palmas", "Climate": "atlantic-islands" },
+    "1038": { "Name": "Dakar", "Climate": "senegal" },
+    "1039": { "Name": "Accra", "Climate": "guinea" },
+    "1040": { "Name": "Luanda", "Climate": "angola" },
+    "1041": { "Name": "Cape Town", "Climate": "cape" },
+    "1042": { "Name": "Mozambique", "Climate": "mozambique" },
+    "1043": { "Name": "Mogadishu", "Climate": "somalia" },
+    "1044": { "Name": "Aden", "Climate": "arabia" },
+    "1045": { "Name": "Suez", "Climate": "arabia" },
+    "1046": { "Name": "Muscat", "Climate": "arabia" },
+    "1047": { "Name": "Basra", "Climate": "gulf" },
+    "1048": { "Name": "Bombay", "Climate": "bombay" },
+    "1049": { "Name": "Sri Lanka", "Climate": "ceylon" },
+    "1050": { "Name": "Malacca", "Climate": "malaya" },
+    "1051": { "Name": "Semarang", "Climate": "java" },
+    "1052": { "Name": "Tourane", "Climate": "annam" },
+    "1053": { "Name": "Quanzhou", "Climate": "south-china" },
+    "1054": { "Name": "Seoul", "Climate": "korea" },
+    "1055": { "Name": "Nagasaki", "Climate": "japan" },
+    "1056": { "Name": "Edo", "Climate": "japan" },
+    "1057": { "Name": "Zhigu", "Climate": "north-china" },
+    "1058": { "Name": "Beijing", "Climate": "north-china" },
+    "1059": { "Name": "Jejudo", "Climate": "korea" },
+    "1060": { "Name": "Ulleung", "Climate": "korea" },
+    "1521": { "Name": "Tortue", "Climate": "caribbean" }
+  }
+}

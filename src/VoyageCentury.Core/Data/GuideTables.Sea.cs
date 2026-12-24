@@ -63,12 +63,12 @@ public static partial class GuideTables
         var skills = context.Rules.Skills;
         int seconds = Math.Max(1, skills.VoyageExperienceSeconds);
         int maxTier = Math.Max(1, context.Ships.Ships.Count == 0 ? 10 : context.Ships.Ships.Max(s => s.Tier));
-        return Table(["Ship level", "Voyage EXP (battle / merchant)", "Voyage EXP (adventure)", "Maneuverability EXP", "Voyage EXP per hour (battle / merchant)"],
+        return Table(["Ship level", "Voyage EXP (battle / merchant)", "Voyage EXP (adventure)", "Maneuverability EXP (battle / merchant)", "Maneuverability EXP (adventure)", "Voyage EXP per hour (battle / merchant)"],
             Enumerable.Range(0, maxTier + 1).Select(tier =>
             {
                 var plain = skills.SailingTick(new ShipDefinition { Tier = tier, Kind = ShipRebuildRules.Battle });
                 var adventure = skills.SailingTick(new ShipDefinition { Tier = tier, Kind = ShipRebuildRules.Adventure });
-                return (IReadOnlyList<object?>)new object?[] { tier == 0 ? "0 (starter)" : tier, plain.Voyage, adventure.Voyage, plain.Maneuver, (long)plain.Voyage * 3600 / seconds };
+                return (IReadOnlyList<object?>)new object?[] { tier == 0 ? "0 (starter)" : tier, plain.Voyage, adventure.Voyage, plain.Maneuver, adventure.Maneuver, (long)plain.Voyage * 3600 / seconds };
             }));
     }
 

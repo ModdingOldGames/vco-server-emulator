@@ -109,4 +109,56 @@ public sealed class UnloadTests
         Assert.True(OnServer(name, s => s.Character.Warehouse.Values.Any(i => i.Name == material)), "the material was not stored");
         Assert.True(UnloadBehaviour.Share(c) <= 0.5f, "still heavy");
     }
+
+    /// <summary>Odd finds, one a slot, fill a light bag: the bot parts with them, but not with the article its quest asks for.</summary>
+    [ClientInstallFact]
+    public async Task A_light_bag_without_a_free_slot_is_unloaded_too()
+    {
+        const string name = "Itcrowded";
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = "itcrowded", Password = "secret" });
+        await client.JoinAsync(name);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
+        client.Say("/go 1024001");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024001 && client.World.Self.MoveCount > 0, Wait), "not in the city");
+        var data = _fixture.Server.Context.Data;
+        var pilot = new PlayerAutopilot(client, LazyAtlas.Value, TestEnvironment.ClientPath, Say, seed: 7);
+        var c = pilot.Context;
+        var unload = new UnloadBehaviour();
+        pilot.Tick();
+        Assert.Equal(0, unload.Score(c));
+        string[] finds = ItemCatalog.Names.Where(i => i.StartsWith("IDName0", StringComparison.Ordinal) && ItemCatalog.Number(i, "Weight") <= 1 && data.PriceOf(i) is > 0 and < 1000
+            && ItemCatalog.Number(i, "ItemType") != SeaPackets.ItemTypeGoods && ItemCatalog.Text(i, "GoodsType") is not ("Medicine" or "Provision" or "Material") && !LazyAtlas.Value.Restores(i)).ToArray();
+        int given = 0;
+        Say($"{finds.Length} kinds of finds");
+        OnServer(name, s =>
+        {
+            foreach (string item in finds)
+            {
+                if (s.Character.Items.Count >= ViewId.BagBaseSlots) break;
+                if (!s.Character.Items.Values.Any(i => i.Name == item) && s.GiveItem(item, 1)) given++;
+            }
+            s.RefreshLoad();
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => c.See.BagFree <= 2, Wait), $"the bag did not fill ({given} given, {c.See.BagFree} free)");
+        Assert.True(UnloadBehaviour.Share(c) < 0.75f, "heavy, not only full");
+        string quest = c.See.Bag.Last().Name;
+        c.Memory[SellLootBehaviour.ReservedKey] = new HashSet<string> { quest };
+        Assert.True(unload.Score(c) > 0, "a full bag is left alone");
+        unload.Start(c);
+        BehaviourResult result = BehaviourResult.Running;
+        DateTime deadline = GameClock.UtcNow.AddSeconds(240);
+        while (GameClock.UtcNow < deadline && result == BehaviourResult.Running)
+        {
+            client.Pump();
+            pilot.Tick();
+            result = unload.Tick(c);
+            await Task.Delay(100);
+        }
+        Say($"result {result}; {given} finds given, {c.See.BagFree} slots free");
+        Assert.Equal(BehaviourResult.Done, result);
+        Assert.True(c.See.BagFree >= unload.RoomySlots, $"only {c.See.BagFree} slots free");
+        Assert.Contains(c.See.Bag, i => i.Name == quest);
+        Assert.Equal(0, unload.Score(c));
+    }
 }

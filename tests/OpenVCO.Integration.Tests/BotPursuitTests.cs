@@ -35,7 +35,7 @@ public sealed class BotPursuitTests
 
     private static async Task<EmbeddedServer> StartAsync(Action<PopulationSettings> configure, bool population = true)
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-pursuit-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("pursuit");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
@@ -220,8 +220,10 @@ public sealed class BotPursuitTests
         Assert.True(Locked(server, () => record.CompletedQuests.Any(q => q.Id == kill.Id)), $"kill quest {kill.Id} not done");
         Assert.True(Locked(server, () => bot.Kills) - kills >= kill.Count, "the quest's kills were not fought");
 
-        QuestDefinition level = quests.Quests.First(q => q.Kind == QuestKind.Level && q.Skill == "PROFESSION" && q.Prerequisites.Count == 0 && q.Event.Length == 0 && q.Giver != 0
+        // every 0.70 "reach level N" step is retired or a hunt now (quest-hidden.csv, docs/design/quest-gaps.md): nothing left to hand in
+        QuestDefinition? level = quests.Quests.FirstOrDefault(q => q.Kind == QuestKind.Level && q.Skill != "TOTAL" && q.Prerequisites.Count == 0 && q.Event.Length == 0 && q.Giver != 0 && !quests.IsHidden(q.Id)
                                                          && population.World.Quests.Any(w => w.Quest.Id == q.Id) && q.MinSkills.Count == 0);
+        if (level == null) return;
         var at = population.World.Quests.First(q => q.Quest.Id == level.Id);
         lock (server.Context.World.Sync)
         {

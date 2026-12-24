@@ -103,7 +103,7 @@ public sealed class MaterialBagTests(ServerFixture fixture)
             Assert.Equal("Material", ItemCatalog.Text(Shell, "GoodsType"));
             Assert.True(s.GiveItem(Seed, 1));
             Assert.True(s.GiveItem(Shell, 1));
-            for (int i = 1; i <= ViewId.BagSlots; i++) s.Items.TryAdd(i, new ItemStack { Name = Seed, Amount = 1 });
+            for (int i = 1; i <= ViewId.BagBaseSlots; i++) s.Items.TryAdd(i, new ItemStack { Name = Seed, Amount = 1 });
             s.OfferSpoils([(Shell, 2), (Pincers, 1)], "(material test)");
         }
         Assert.True(await c.PumpUntilAsync(() => c.World.View(ClientSession.SpoilsView)?.Items.Count == 2, Wait));
@@ -168,7 +168,7 @@ public sealed class MaterialBagTests(ServerFixture fixture)
             lock (World.Sync)
             {
                 var s = Session(c);
-                for (int i = 1; i <= ViewId.BagSlots; i++)
+                for (int i = 1; i <= ViewId.BagBaseSlots; i++)
                     s.Bags[ViewId.BagArticle][i] = new ItemStack { Name = Pincers, Amount = 1 };
                 s.Items[15] = new ItemStack { Name = Shell, Amount = 4 };
                 s.OfferSpoils([(Shell, 2)], "(material test)");

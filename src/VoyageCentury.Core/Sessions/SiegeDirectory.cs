@@ -191,7 +191,7 @@ public sealed class SiegeDirectory
                     : $", siege by {siege.Attacker} in {(siege.StartAt - Now + 59) / 60} min";
             lines.Add(line);
         }
-        session.SystemMessage($"Ports (tax {Rules.TaxPercent} % to the holder): " + string.Join("; ", lines) + ".");
+        session.SystemMessage($"Ports (tax {Rules.TaxPercent} % to the holder): {string.Join("; ", lines)}.");
     }
 
     // ---------------------------------------------------------------- the battle

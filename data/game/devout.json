@@ -1,0 +1,2466 @@
+{
+  "Looks": {
+    "europe-a": {
+      "Kind": "beggar",
+      "Model": 3201015,
+      "Dye": "green",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "cap"
+      ],
+      "Speech": "beggar-europe"
+    },
+    "europe-b": {
+      "Kind": "beggar",
+      "Model": 3201079,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-wood"
+      ],
+      "Speech": "beggar-europe"
+    },
+    "europe-c": {
+      "Kind": "beggar",
+      "Model": 3201015,
+      "Dye": "brown",
+      "Size": 0.96,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-europe"
+    },
+    "levant-a": {
+      "Kind": "beggar",
+      "Model": 3202023,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0.04,
+      "Props": [
+        "bowl-brass"
+      ],
+      "Speech": "beggar-levant"
+    },
+    "levant-b": {
+      "Kind": "beggar",
+      "Model": 3202022,
+      "Dye": "",
+      "Size": 0.97,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0.04,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-levant"
+    },
+    "levant-c": {
+      "Kind": "beggar",
+      "Model": 3202023,
+      "Dye": "",
+      "Size": 0.95,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0.04,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-levant"
+    },
+    "africa-a": {
+      "Kind": "beggar",
+      "Model": 3203012,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-gourd"
+      ],
+      "Speech": "beggar-africa"
+    },
+    "africa-b": {
+      "Kind": "beggar",
+      "Model": 3203011,
+      "Dye": "",
+      "Size": 0.97,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "basket"
+      ],
+      "Speech": "beggar-africa"
+    },
+    "india-a": {
+      "Kind": "beggar",
+      "Model": 3205010,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-brass"
+      ],
+      "Speech": "beggar-india"
+    },
+    "india-b": {
+      "Kind": "beggar",
+      "Model": 3205010,
+      "Dye": "",
+      "Size": 0.95,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0.01,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-india"
+    },
+    "china-a": {
+      "Kind": "beggar",
+      "Model": 3205087,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-clay"
+      ],
+      "Speech": "beggar-china"
+    },
+    "china-b": {
+      "Kind": "beggar",
+      "Model": 3205087,
+      "Dye": "brown",
+      "Size": 0.96,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-china"
+    },
+    "korea-a": {
+      "Kind": "beggar",
+      "Model": 3205103,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-gourd"
+      ],
+      "Speech": "beggar-korea"
+    },
+    "japan-a": {
+      "Kind": "beggar",
+      "Model": 3205088,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-wood"
+      ],
+      "Speech": "beggar-japan"
+    },
+    "japan-b": {
+      "Kind": "beggar",
+      "Model": 3205088,
+      "Dye": "",
+      "Size": 0.96,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0.01,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-japan"
+    },
+    "southeast-a": {
+      "Kind": "beggar",
+      "Model": 3205002,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "bowl-gourd"
+      ],
+      "Speech": "beggar-southeast"
+    },
+    "southeast-b": {
+      "Kind": "beggar",
+      "Model": 3206002,
+      "Dye": "",
+      "Size": 0.97,
+      "Legs": "Heels",
+      "Hands": "Beg",
+      "Lift": 0.02,
+      "Props": [
+        "basket"
+      ],
+      "Speech": "beggar-southeast"
+    },
+    "southeast-c": {
+      "Kind": "beggar",
+      "Model": 3207002,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Beg",
+      "Lift": 0,
+      "Props": [
+        "cloth"
+      ],
+      "Speech": "beggar-southeast"
+    },
+    "friar": {
+      "Kind": "monk",
+      "Model": 3201110,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [],
+      "Speech": "monk-friar"
+    },
+    "orthodox": {
+      "Kind": "monk",
+      "Model": 3300046,
+      "Dye": "black",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [
+        "staff"
+      ],
+      "Speech": "monk-orthodox"
+    },
+    "dervish": {
+      "Kind": "monk",
+      "Model": 3202011,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [
+        "felt-cap",
+        "staff"
+      ],
+      "Speech": "monk-dervish"
+    },
+    "sufi": {
+      "Kind": "monk",
+      "Model": 3202030,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [
+        "staff"
+      ],
+      "Speech": "monk-sufi"
+    },
+    "sadhu": {
+      "Kind": "monk",
+      "Model": 3205009,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [
+        "staff"
+      ],
+      "Speech": "monk-sadhu"
+    },
+    "theravada": {
+      "Kind": "monk",
+      "Model": 3203002,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [
+        "bowl-carried"
+      ],
+      "Speech": "monk-theravada"
+    },
+    "chinese": {
+      "Kind": "monk",
+      "Model": 3205023,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [],
+      "Speech": "monk-chinese"
+    },
+    "japanese": {
+      "Kind": "monk",
+      "Model": 3205041,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [
+        "staff"
+      ],
+      "Speech": "monk-japanese"
+    },
+    "korean": {
+      "Kind": "monk",
+      "Model": 3206023,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [],
+      "Speech": "monk-chinese"
+    },
+    "chinese-grey": {
+      "Kind": "monk",
+      "Model": 3207023,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "",
+      "Hands": "",
+      "Lift": 0,
+      "Props": [],
+      "Speech": "monk-chinese"
+    },
+    "sit-chinese": {
+      "Kind": "sitter",
+      "Model": 3205023,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Lap",
+      "Lift": 0.03,
+      "Props": [
+        "mat",
+        "bowl-clay"
+      ],
+      "Speech": "sit-buddhist"
+    },
+    "sit-chinese-b": {
+      "Kind": "sitter",
+      "Model": 3206023,
+      "Dye": "",
+      "Size": 0.97,
+      "Legs": "Heels",
+      "Hands": "Lap",
+      "Lift": 0.03,
+      "Props": [
+        "mat",
+        "bowl-wood"
+      ],
+      "Speech": "sit-buddhist"
+    },
+    "sit-japanese": {
+      "Kind": "sitter",
+      "Model": 3205041,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Lap",
+      "Lift": 0.07,
+      "Props": [
+        "mat",
+        "bowl-lacquer"
+      ],
+      "Speech": "sit-buddhist"
+    },
+    "sit-japanese-b": {
+      "Kind": "sitter",
+      "Model": 3206041,
+      "Dye": "",
+      "Size": 0.97,
+      "Legs": "Heels",
+      "Hands": "Lap",
+      "Lift": 0.07,
+      "Props": [
+        "mat",
+        "bowl-lacquer"
+      ],
+      "Speech": "sit-buddhist"
+    },
+    "sit-theravada": {
+      "Kind": "sitter",
+      "Model": 3203002,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Crossed",
+      "Hands": "Lap",
+      "Lift": 0.05,
+      "Props": [
+        "mat",
+        "bowl-iron"
+      ],
+      "Speech": "sit-buddhist"
+    },
+    "sit-sadhu": {
+      "Kind": "sitter",
+      "Model": 3205009,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Crossed",
+      "Hands": "Beads",
+      "Lift": 0.06,
+      "Props": [
+        "mat",
+        "beads",
+        "bowl-brass"
+      ],
+      "Speech": "sit-sadhu"
+    },
+    "church-woman": {
+      "Kind": "worshipper",
+      "Model": 3201002,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0.02,
+      "Props": [
+        "rosary"
+      ],
+      "Speech": "pray-christian"
+    },
+    "church-widow": {
+      "Kind": "worshipper",
+      "Model": 3201076,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0,
+      "Props": [],
+      "Speech": "pray-christian"
+    },
+    "church-man": {
+      "Kind": "worshipper",
+      "Model": 3201014,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0.03,
+      "Props": [],
+      "Speech": "pray-man"
+    },
+    "church-sailor": {
+      "Kind": "worshipper",
+      "Model": 3201005,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0.02,
+      "Props": [],
+      "Speech": "pray-man"
+    },
+    "church-elder": {
+      "Kind": "worshipper",
+      "Model": 3201012,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0,
+      "Props": [
+        "rosary"
+      ],
+      "Speech": "pray-man"
+    },
+    "church-monk": {
+      "Kind": "worshipper",
+      "Model": 3300046,
+      "Dye": "black",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0.06,
+      "Props": [],
+      "Speech": "monk-orthodox"
+    },
+    "chapel-woman": {
+      "Kind": "worshipper",
+      "Model": 3203004,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0.03,
+      "Props": [],
+      "Speech": "pray-christian"
+    },
+    "mosque-a": {
+      "Kind": "worshipper",
+      "Model": 3202030,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.04,
+      "Props": [
+        "rug"
+      ],
+      "Speech": "pray-muslim"
+    },
+    "mosque-b": {
+      "Kind": "worshipper",
+      "Model": 3202003,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.03,
+      "Props": [
+        "rug"
+      ],
+      "Speech": "pray-muslim"
+    },
+    "mosque-c": {
+      "Kind": "worshipper",
+      "Model": 3202021,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.05,
+      "Props": [
+        "rug"
+      ],
+      "Speech": "pray-muslim"
+    },
+    "mosque-d": {
+      "Kind": "worshipper",
+      "Model": 3202023,
+      "Dye": "",
+      "Size": 0.98,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.04,
+      "Props": [
+        "rug"
+      ],
+      "Speech": "pray-muslim"
+    },
+    "mosque-woman": {
+      "Kind": "worshipper",
+      "Model": 3202024,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.02,
+      "Props": [
+        "rug"
+      ],
+      "Speech": "pray-muslim"
+    },
+    "temple-woman": {
+      "Kind": "worshipper",
+      "Model": 3205030,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Lap",
+      "Lift": 0.1,
+      "Props": [
+        "mat"
+      ],
+      "Speech": "pray-east"
+    },
+    "temple-man": {
+      "Kind": "worshipper",
+      "Model": 3205020,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Joined",
+      "Lift": 0.06,
+      "Props": [
+        "mat"
+      ],
+      "Speech": "pray-east"
+    },
+    "shrine-woman": {
+      "Kind": "worshipper",
+      "Model": 3205045,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Lap",
+      "Lift": 0.03,
+      "Props": [
+        "mat"
+      ],
+      "Speech": "pray-east"
+    },
+    "india-woman": {
+      "Kind": "worshipper",
+      "Model": 3205012,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Kneel",
+      "Hands": "Joined",
+      "Lift": 0.02,
+      "Props": [
+        "mat"
+      ],
+      "Speech": "pray-east"
+    },
+    "india-man": {
+      "Kind": "worshipper",
+      "Model": 3205011,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Joined",
+      "Lift": 0.05,
+      "Props": [
+        "mat"
+      ],
+      "Speech": "pray-east"
+    },
+    "temple-man-b": {
+      "Kind": "worshipper",
+      "Model": 3206020,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Joined",
+      "Lift": 0.06,
+      "Props": [
+        "mat"
+      ],
+      "Speech": "pray-east"
+    },
+    "carpet-old": {
+      "Kind": "smoker",
+      "Model": 3202011,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.06,
+      "Props": [],
+      "Speech": "carpet-ottoman"
+    },
+    "carpet-red": {
+      "Kind": "smoker",
+      "Model": 3202003,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.052,
+      "Props": [],
+      "Speech": "carpet-ottoman"
+    },
+    "carpet-brown": {
+      "Kind": "smoker",
+      "Model": 3202008,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Crossed",
+      "Hands": "Thighs",
+      "Lift": 0.05,
+      "Props": [],
+      "Speech": "carpet-ottoman"
+    },
+    "carpet-striped": {
+      "Kind": "smoker",
+      "Model": 3202021,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.067,
+      "Props": [],
+      "Speech": "carpet-ottoman"
+    },
+    "carpet-elder": {
+      "Kind": "smoker",
+      "Model": 3202001,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.111,
+      "Props": [],
+      "Speech": "carpet-arab"
+    },
+    "carpet-hooded": {
+      "Kind": "smoker",
+      "Model": 3202010,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.08,
+      "Props": [],
+      "Speech": "carpet-arab"
+    },
+    "carpet-dark": {
+      "Kind": "smoker",
+      "Model": 3202043,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.08,
+      "Props": [],
+      "Speech": "carpet-arab"
+    },
+    "carpet-sand": {
+      "Kind": "smoker",
+      "Model": 3202021,
+      "Dye": "",
+      "Size": 1,
+      "Legs": "Heels",
+      "Hands": "Thighs",
+      "Lift": 0.067,
+      "Props": [],
+      "Speech": "carpet-arab"
+    }
+  },
+  "Speech": {
+    "beggar-europe": {
+      "Pleas": [
+        "A crust of bread, good people, whatever you can spare.",
+        "Kind sir, kind lady, remember the poor.",
+        "The winter was long, and the roof is gone.",
+        "Have pity on an old sailor."
+      ],
+      "Lines": [
+        "You stopped. Most people don't. Thank you for that.",
+        "I hauled ropes for thirty years, until my hands gave out.",
+        "The baker by the square is a good soul. He keeps yesterday's loaves for us.",
+        "Safe journeys to you, traveller."
+      ]
+    },
+    "beggar-levant": {
+      "Pleas": [
+        "A little bread, for the love of God.",
+        "Generous ones, do not forget the hungry.",
+        "The road took everything I had.",
+        "Kindness is never lost, brothers."
+      ],
+      "Lines": [
+        "Peace be upon you, traveller.",
+        "The soup kitchen opens at noon. Until then I sit in the shade.",
+        "I led camels once. Now I count the ones that pass.",
+        "You have a kind face. Go in safety."
+      ]
+    },
+    "beggar-africa": {
+      "Pleas": [
+        "A handful of millet, good people.",
+        "The rains failed us. Remember us.",
+        "A little food for a tired man."
+      ],
+      "Lines": [
+        "You are welcome here, stranger.",
+        "I walked eleven days to reach the coast.",
+        "The fishermen's wives give me what is left of the catch. They are good to me.",
+        "Go well, and come back well."
+      ]
+    },
+    "beggar-india": {
+      "Pleas": [
+        "A little rice, mother, father.",
+        "Whoever gives, may their house stay full.",
+        "The flood took the field, good people."
+      ],
+      "Lines": [
+        "Greetings to you, traveller.",
+        "When the monsoon comes, I sit under the banyan. It has room for everyone.",
+        "I used to weave. My eyes no longer find the thread.",
+        "May your road be an easy one."
+      ]
+    },
+    "beggar-china": {
+      "Pleas": [
+        "Kind sir, a bowl of rice for an old man.",
+        "The river rose, and the village is gone.",
+        "Honoured travellers, a small kindness."
+      ],
+      "Lines": [
+        "Have you eaten today, traveller? Then it is a good day.",
+        "The monks share their gruel in the morning. Nobody asks for your name there.",
+        "I once had a small field, and a plum tree.",
+        "Walk slowly, and arrive safely."
+      ]
+    },
+    "beggar-korea": {
+      "Pleas": [
+        "A little barley, please, good people.",
+        "The harvest was poor in the hills this year.",
+        "Please, whatever you can spare."
+      ],
+      "Lines": [
+        "You came by sea? The wind must have been cold.",
+        "The innkeeper's wife lets me sleep by the warm wall.",
+        "I carried loads over the pass until my knees failed.",
+        "Take care on your way."
+      ]
+    },
+    "beggar-japan": {
+      "Pleas": [
+        "Please, a little rice, if you can spare it.",
+        "Forgive me for asking, honoured travellers.",
+        "Fire took our street last winter."
+      ],
+      "Lines": [
+        "Thank you for your kind words.",
+        "I made paper umbrellas once. When it rains, I still look for mine.",
+        "The plum blossoms cost nothing. I watch them every spring.",
+        "Please travel safely."
+      ]
+    },
+    "beggar-southeast": {
+      "Pleas": [
+        "A little rice, kind people.",
+        "The storm took my boat and my nets.",
+        "Something to eat, traveller, if you can."
+      ],
+      "Lines": [
+        "Sit a moment in the shade, traveller. The sun is strong.",
+        "My son sails with the spice ships. He will come back.",
+        "The market women leave me the bruised fruit. It is still sweet.",
+        "Fair winds to you."
+      ]
+    },
+    "monk-friar": {
+      "Pleas": [],
+      "Lines": [
+        "Peace and all good to you.",
+        "We keep a bed and a bowl of soup for any traveller who knocks.",
+        "The herb garden needs weeding, and Brother Porter needs new sandals. There is always work.",
+        "I walk. A mule would only make me proud.",
+        "Go gently, and look in on the sick when you can."
+      ]
+    },
+    "monk-orthodox": {
+      "Pleas": [],
+      "Lines": [
+        "Welcome, traveller. Rest if you are weary.",
+        "Our house stands high on the rock. The last stretch goes up in a net.",
+        "I came for lamp oil and paper. The old books must be copied before they crumble.",
+        "Honey from our hives, olives from our trees. We lack little.",
+        "Go in peace."
+      ]
+    },
+    "monk-dervish": {
+      "Pleas": [],
+      "Lines": [
+        "Peace be upon you, friend.",
+        "Come to our lodge one evening. The reed flute is worth hearing.",
+        "I was three years in the kitchen before I was taught a single step. Patience is the first lesson.",
+        "The door stands open to everyone. Take off your shoes, that is all we ask.",
+        "Go with a light heart."
+      ]
+    },
+    "monk-sufi": {
+      "Pleas": [],
+      "Lines": [
+        "Peace be upon you, traveller.",
+        "I have walked from one well to the next for twenty years. Each one had good people.",
+        "A staff, a cloak, a bowl. More would only slow me down.",
+        "Share your water in the desert, and you will never drink alone."
+      ]
+    },
+    "monk-sadhu": {
+      "Pleas": [],
+      "Lines": [
+        "Greetings, traveller. Where does your road lead?",
+        "I left my house behind when my sons were grown. I have not missed the door.",
+        "From the snow to the sea, on foot. The river showed me the way.",
+        "Sit still for one breath. Good. Now go on."
+      ]
+    },
+    "monk-theravada": {
+      "Pleas": [],
+      "Lines": [
+        "May you be well, traveller.",
+        "In the morning we walk with our bowls. After noon we do not eat.",
+        "The old stupa was here before the harbour. It will outlast the ships.",
+        "Mind the ants on the path, please."
+      ]
+    },
+    "monk-chinese": {
+      "Pleas": [],
+      "Lines": [
+        "Greetings, benefactor. A peaceful day to you.",
+        "I am on my way back to the temple. The rice is nearly gone again.",
+        "Sweep the courtyard, carry the water, sweep again. The leaves are good teachers.",
+        "Our tea grows on the slope behind the bell tower. Come and drink a cup.",
+        "Go slowly. The road is not running away."
+      ]
+    },
+    "monk-japanese": {
+      "Pleas": [],
+      "Lines": [
+        "Good day. The air is clear this morning.",
+        "We raked the gravel at dawn. By noon the cat has walked across it.",
+        "The great bell can be heard as far as the harbour, when the wind is right.",
+        "One bowl, one robe, one straw hat for the rain.",
+        "Take care on the wet stones."
+      ]
+    },
+    "sit-buddhist": {
+      "Pleas": [],
+      "Lines": [
+        "...Peace to you.",
+        "Sit, if you like. There is room.",
+        "Listen. The wind has turned.",
+        "One breath. Then the next."
+      ]
+    },
+    "sit-sadhu": {
+      "Pleas": [],
+      "Lines": [
+        "...Be at peace.",
+        "The day is long enough.",
+        "Quiet. The river is speaking."
+      ]
+    },
+    "pray-christian": {
+      "Pleas": [],
+      "Lines": [
+        "Softly, please. This is a quiet place.",
+        "My husband is at sea. I come every day.",
+        "Light a candle for those far from home.",
+        "Peace be with you."
+      ]
+    },
+    "pray-man": {
+      "Pleas": [],
+      "Lines": [
+        "A moment, please.",
+        "We came through the storm, all of us. I promised I would come here.",
+        "It is cool in here, and still."
+      ]
+    },
+    "pray-muslim": {
+      "Pleas": [],
+      "Lines": [
+        "Peace be upon you.",
+        "Leave the noise of the bazaar at the door, friend.",
+        "My father sat in this same row.",
+        "There is water in the courtyard, if you are thirsty."
+      ]
+    },
+    "pray-east": {
+      "Pleas": [],
+      "Lines": [
+        "Quietly, please.",
+        "I come for my parents, on the first day of every month.",
+        "My daughter is to be married. I ask for a good year for her.",
+        "May your voyage be calm."
+      ]
+    },
+    "carpet-ottoman": {
+      "Pleas": [],
+      "Lines": [
+        "Peace be upon you. The coffee is still hot.",
+        "Listen to the water in the pipe. It talks more sense than my brother-in-law.",
+        "We have met here every evening since we were young.",
+        "He says his horse is faster. He has said so for ten years.",
+        "Slowly, traveller. Nothing good was ever decided in a hurry.",
+        "The coals are nearly down. That means one more story."
+      ]
+    },
+    "carpet-arab": {
+      "Pleas": [],
+      "Lines": [
+        "Be welcome. The shade costs nothing here.",
+        "This coffee comes from Mocha. Smell it first, then drink.",
+        "The water cools the smoke, and good company cools the temper.",
+        "We speak of caravans, prices and sons. Mostly of sons.",
+        "The old one tells a tale of the desert. Do not believe the lions.",
+        "Go in peace, and come back with news."
+      ]
+    }
+  },
+  "Scenes": {
+    "1001001": {
+      "Name": "Oslo City",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": -115.46,
+          "Y": 14.21,
+          "Z": 50.68,
+          "Heading": 3300
+        },
+        {
+          "Look": "europe-b",
+          "X": -3.48,
+          "Y": 15.37,
+          "Z": 151.96,
+          "Heading": 2850
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1001002": {
+      "Name": "Oslo Dock",
+      "People": [
+        {
+          "Look": "europe-c",
+          "X": 7.03,
+          "Y": 15.72,
+          "Z": -168.74,
+          "Heading": 1200
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1003001": {
+      "Name": "Hamburg City",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": -0.19,
+          "Y": 4.04,
+          "Z": -17.87,
+          "Heading": 2400
+        },
+        {
+          "Look": "europe-c",
+          "X": 5.93,
+          "Y": 4.04,
+          "Z": -39.75,
+          "Heading": 2550
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1004001": {
+      "Name": "Reykjavik City",
+      "People": [
+        {
+          "Look": "europe-c",
+          "X": -57.48,
+          "Y": 14.29,
+          "Z": -3.61,
+          "Heading": 1350
+        },
+        {
+          "Look": "europe-a",
+          "X": 84.01,
+          "Y": 11.4,
+          "Z": -25.1,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1007001": {
+      "Name": "London City",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": 9.27,
+          "Y": 9.24,
+          "Z": -17.6,
+          "Heading": 0
+        },
+        {
+          "Look": "europe-b",
+          "X": -15.74,
+          "Y": 9.27,
+          "Z": -86.83,
+          "Heading": 1500
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1007002": {
+      "Name": "London Dock",
+      "People": [
+        {
+          "Look": "europe-c",
+          "X": 45.75,
+          "Y": 15.72,
+          "Z": -77.66,
+          "Heading": 300
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1007006": {
+      "Name": "London Church",
+      "People": [
+        {
+          "Look": "church-widow",
+          "X": 20.4,
+          "Y": 0.19,
+          "Z": 5.7,
+          "Heading": 900
+        },
+        {
+          "Look": "church-sailor",
+          "X": 22.4,
+          "Y": 0,
+          "Z": -3,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1008001": {
+      "Name": "Amsterdam City",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": -23.13,
+          "Y": 4.58,
+          "Z": -45.53,
+          "Heading": 0
+        },
+        {
+          "Look": "europe-c",
+          "X": 41.87,
+          "Y": 4.58,
+          "Z": -59.5,
+          "Heading": 0
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1010001": {
+      "Name": "Bordeaux City",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": -5.05,
+          "Y": 13.82,
+          "Z": 61.21,
+          "Heading": 900
+        },
+        {
+          "Look": "europe-b",
+          "X": 63.42,
+          "Y": 5.08,
+          "Z": 98.21,
+          "Heading": 750
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1011001": {
+      "Name": "Lisbon City",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": -5.05,
+          "Y": 11.86,
+          "Z": 32.1,
+          "Heading": 900
+        },
+        {
+          "Look": "europe-b",
+          "X": -23.33,
+          "Y": 9.86,
+          "Z": -17.01,
+          "Heading": 600
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1012001": {
+      "Name": "Seville City",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": 9.87,
+          "Y": 5.53,
+          "Z": 64.25,
+          "Heading": 1350
+        },
+        {
+          "Look": "europe-c",
+          "X": 61.34,
+          "Y": 4.7,
+          "Z": 23.78,
+          "Heading": 3150
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1012002": {
+      "Name": "Seville Port",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": 70.96,
+          "Y": 4.21,
+          "Z": -17.55,
+          "Heading": 300
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1016001": {
+      "Name": "Barcelona City",
+      "People": [
+        {
+          "Look": "europe-c",
+          "X": 130.51,
+          "Y": 11.97,
+          "Z": 17.92,
+          "Heading": 1350
+        },
+        {
+          "Look": "europe-a",
+          "X": 76.87,
+          "Y": 13.14,
+          "Z": 36.56,
+          "Heading": 1350
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1016002": {
+      "Name": "Barcelona Port",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": 136.95,
+          "Y": 10.32,
+          "Z": -55.29,
+          "Heading": 3150
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1016006": {
+      "Name": "Barcelona Church",
+      "People": [
+        {
+          "Look": "church-woman",
+          "X": 21.5,
+          "Y": 0,
+          "Z": -3,
+          "Heading": 900
+        },
+        {
+          "Look": "church-man",
+          "X": 22.3,
+          "Y": 0,
+          "Z": 3,
+          "Heading": 900
+        },
+        {
+          "Look": "church-widow",
+          "X": 20.4,
+          "Y": 0.19,
+          "Z": 5.7,
+          "Heading": 900
+        },
+        {
+          "Look": "church-sailor",
+          "X": 23.2,
+          "Y": 0.19,
+          "Z": -5.4,
+          "Heading": 900
+        },
+        {
+          "Look": "church-elder",
+          "X": 20.9,
+          "Y": 0.19,
+          "Z": -6.6,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1018001": {
+      "Name": "Genoa City",
+      "People": [
+        {
+          "Look": "church-woman",
+          "X": 52.7,
+          "Y": 4.79,
+          "Z": 35.1,
+          "Heading": 1035
+        },
+        {
+          "Look": "church-man",
+          "X": 56.6,
+          "Y": 4.79,
+          "Z": 31.1,
+          "Heading": 3376
+        },
+        {
+          "Look": "europe-a",
+          "X": 27.03,
+          "Y": 3.91,
+          "Z": 58.77,
+          "Heading": 2250
+        },
+        {
+          "Look": "europe-b",
+          "X": 6.94,
+          "Y": 4.91,
+          "Z": 42.69,
+          "Heading": 2250
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1022001": {
+      "Name": "Venice City",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": 46.61,
+          "Y": 0.73,
+          "Z": -6.07,
+          "Heading": 3000
+        },
+        {
+          "Look": "europe-c",
+          "X": 40.33,
+          "Y": 0.73,
+          "Z": -25.63,
+          "Heading": 450
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1022002": {
+      "Name": "Venice Port",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": -25.9,
+          "Y": 4.31,
+          "Z": 31.16,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1022006": {
+      "Name": "Venice Church",
+      "People": [
+        {
+          "Look": "church-elder",
+          "X": 21.5,
+          "Y": 0,
+          "Z": -3,
+          "Heading": 900
+        },
+        {
+          "Look": "church-man",
+          "X": 22.3,
+          "Y": 0,
+          "Z": 3,
+          "Heading": 900
+        },
+        {
+          "Look": "church-widow",
+          "X": 20.4,
+          "Y": 0.19,
+          "Z": 5.7,
+          "Heading": 900
+        },
+        {
+          "Look": "church-woman",
+          "X": 23.2,
+          "Y": 0.19,
+          "Z": -5.4,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1024001": {
+      "Name": "Athens City",
+      "People": [
+        {
+          "Look": "europe-c",
+          "X": 18.38,
+          "Y": 24.42,
+          "Z": -12.34,
+          "Heading": 450
+        },
+        {
+          "Look": "europe-a",
+          "X": 41.96,
+          "Y": 23.34,
+          "Z": -69.77,
+          "Heading": 2250
+        }
+      ],
+      "Walkers": [
+        "orthodox"
+      ],
+      "Carpets": []
+    },
+    "1024002": {
+      "Name": "Athens Port",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": 66.17,
+          "Y": 9.47,
+          "Z": -64.64,
+          "Heading": 2250
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1024006": {
+      "Name": "Athens Church",
+      "People": [
+        {
+          "Look": "church-monk",
+          "X": 22.6,
+          "Y": 0,
+          "Z": -3,
+          "Heading": 900
+        },
+        {
+          "Look": "church-man",
+          "X": 22.3,
+          "Y": 0,
+          "Z": 3,
+          "Heading": 900
+        },
+        {
+          "Look": "church-widow",
+          "X": 20.4,
+          "Y": 0.19,
+          "Z": 5.7,
+          "Heading": 900
+        },
+        {
+          "Look": "church-woman",
+          "X": 20.8,
+          "Y": 0.19,
+          "Z": -5.6,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1026001": {
+      "Name": "Istanbul City",
+      "People": [
+        {
+          "Look": "levant-a",
+          "X": 33.51,
+          "Y": 4.52,
+          "Z": 51.28,
+          "Heading": 2700
+        },
+        {
+          "Look": "levant-b",
+          "X": -16.48,
+          "Y": 6.36,
+          "Z": 170.39,
+          "Heading": 1200
+        }
+      ],
+      "Walkers": [
+        "dervish"
+      ],
+      "Carpets": [
+        {
+          "Variant": 0,
+          "X": 3.42,
+          "Y": 4.29,
+          "Z": 37.28,
+          "Heading": 2700,
+          "Men": [
+            "carpet-old",
+            "carpet-red",
+            "carpet-brown"
+          ]
+        }
+      ]
+    },
+    "1026002": {
+      "Name": "Istanbul Port",
+      "People": [
+        {
+          "Look": "levant-c",
+          "X": -37.57,
+          "Y": 4.93,
+          "Z": 73.31,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [],
+      "Carpets": [
+        {
+          "Variant": 1,
+          "X": -3.19,
+          "Y": 2.84,
+          "Z": 14.03,
+          "Heading": 2700,
+          "Men": [
+            "carpet-striped",
+            "carpet-red",
+            "carpet-old"
+          ]
+        }
+      ]
+    },
+    "1026006": {
+      "Name": "Istanbul Mosque",
+      "People": [
+        {
+          "Look": "mosque-a",
+          "X": 46,
+          "Y": 0.19,
+          "Z": -2.6,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-b",
+          "X": 46,
+          "Y": 0.19,
+          "Z": 2.6,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-c",
+          "X": 46,
+          "Y": 0.19,
+          "Z": 5.2,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-d",
+          "X": 42.5,
+          "Y": 0.19,
+          "Z": -3.9,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-woman",
+          "X": 35.5,
+          "Y": 0.19,
+          "Z": 7.6,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1030001": {
+      "Name": "Beirut City",
+      "People": [
+        {
+          "Look": "levant-a",
+          "X": 42.52,
+          "Y": 27.51,
+          "Z": 26.3,
+          "Heading": 2700
+        },
+        {
+          "Look": "levant-b",
+          "X": 84.14,
+          "Y": 27.51,
+          "Z": 33.49,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [
+        "dervish"
+      ],
+      "Carpets": [
+        {
+          "Variant": 1,
+          "X": 95.17,
+          "Y": 27.41,
+          "Z": 35.3,
+          "Heading": 900,
+          "Men": [
+            "carpet-striped",
+            "carpet-red",
+            "carpet-old"
+          ]
+        }
+      ]
+    },
+    "1030002": {
+      "Name": "Beirut Port",
+      "People": [
+        {
+          "Look": "levant-c",
+          "X": 22.52,
+          "Y": 5.16,
+          "Z": -221.86,
+          "Heading": 450
+        }
+      ],
+      "Walkers": [],
+      "Carpets": [
+        {
+          "Variant": 0,
+          "X": 65.87,
+          "Y": 5.16,
+          "Z": -360.86,
+          "Heading": 0,
+          "Men": [
+            "carpet-old",
+            "carpet-red",
+            "carpet-brown"
+          ]
+        }
+      ]
+    },
+    "1030006": {
+      "Name": "Beirut Mosque",
+      "People": [
+        {
+          "Look": "mosque-c",
+          "X": 46,
+          "Y": 0.19,
+          "Z": -2.6,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-d",
+          "X": 46,
+          "Y": 0.19,
+          "Z": 2.6,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-b",
+          "X": 42.5,
+          "Y": 0.19,
+          "Z": 3.9,
+          "Heading": 900
+        },
+        {
+          "Look": "mosque-woman",
+          "X": 35.5,
+          "Y": 0.19,
+          "Z": -7.6,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1032001": {
+      "Name": "Alexander City",
+      "People": [
+        {
+          "Look": "levant-c",
+          "X": 28.9,
+          "Y": 5.06,
+          "Z": -24.75,
+          "Heading": 3300
+        }
+      ],
+      "Walkers": [
+        "sufi"
+      ],
+      "Carpets": [
+        {
+          "Variant": 0,
+          "X": -45.06,
+          "Y": 2.48,
+          "Z": 19.16,
+          "Heading": 1350,
+          "Men": [
+            "carpet-elder",
+            "carpet-hooded",
+            "carpet-dark"
+          ]
+        }
+      ]
+    },
+    "1032002": {
+      "Name": "Alexander Port",
+      "People": [
+        {
+          "Look": "levant-c",
+          "X": 91.18,
+          "Y": 8.94,
+          "Z": 69.35,
+          "Heading": 3450
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1033001": {
+      "Name": "Tripoli City",
+      "People": [
+        {
+          "Look": "levant-a",
+          "X": 7.08,
+          "Y": 10.66,
+          "Z": -59.63,
+          "Heading": 150
+        }
+      ],
+      "Walkers": [
+        "sufi"
+      ],
+      "Carpets": [
+        {
+          "Variant": 1,
+          "X": 2.38,
+          "Y": 11.34,
+          "Z": 47.75,
+          "Heading": 2550,
+          "Men": [
+            "carpet-elder",
+            "carpet-sand",
+            "carpet-dark"
+          ]
+        }
+      ]
+    },
+    "1034001": {
+      "Name": "Algiers City",
+      "People": [
+        {
+          "Look": "levant-b",
+          "X": 95.46,
+          "Y": 28.95,
+          "Z": 22.43,
+          "Heading": 2100
+        }
+      ],
+      "Walkers": [
+        "sufi"
+      ],
+      "Carpets": [
+        {
+          "Variant": 0,
+          "X": 93.59,
+          "Y": 28.95,
+          "Z": -11.08,
+          "Heading": 3150,
+          "Men": [
+            "carpet-dark",
+            "carpet-sand",
+            "carpet-elder"
+          ]
+        }
+      ]
+    },
+    "1034002": {
+      "Name": "Algiers Dock",
+      "People": [
+        {
+          "Look": "levant-c",
+          "X": -38.75,
+          "Y": 16.63,
+          "Z": -56.96,
+          "Heading": 150
+        }
+      ],
+      "Walkers": [],
+      "Carpets": [
+        {
+          "Variant": 1,
+          "X": -35.43,
+          "Y": 16.63,
+          "Z": -97.37,
+          "Heading": 2100,
+          "Men": [
+            "carpet-elder",
+            "carpet-hooded",
+            "carpet-dark"
+          ]
+        }
+      ]
+    },
+    "1035001": {
+      "Name": "Stockholm City",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": 61.62,
+          "Y": 0.23,
+          "Z": -25.61,
+          "Heading": 2550
+        },
+        {
+          "Look": "europe-c",
+          "X": -106.4,
+          "Y": 0.23,
+          "Z": -32.9,
+          "Heading": 450
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1035002": {
+      "Name": "Stockholm Dock",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": 14.09,
+          "Y": 11.02,
+          "Z": 106.46,
+          "Heading": 0
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1036001": {
+      "Name": "Madeira City",
+      "People": [
+        {
+          "Look": "europe-a",
+          "X": -13.66,
+          "Y": 6.93,
+          "Z": -79.56,
+          "Heading": 300
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1037001": {
+      "Name": "Las Palmas City",
+      "People": [
+        {
+          "Look": "europe-b",
+          "X": 18.53,
+          "Y": -4.92,
+          "Z": -42.65,
+          "Heading": 450
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1038002": {
+      "Name": "Dakar Dock",
+      "People": [
+        {
+          "Look": "africa-a",
+          "X": 20.41,
+          "Y": 2.2,
+          "Z": 87.41,
+          "Heading": 3000
+        },
+        {
+          "Look": "africa-b",
+          "X": -0.74,
+          "Y": 2.29,
+          "Z": 100.66,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1039002": {
+      "Name": "Accra Port",
+      "People": [
+        {
+          "Look": "chapel-woman",
+          "X": 36.16,
+          "Y": 3.92,
+          "Z": -50.11,
+          "Heading": 1160
+        },
+        {
+          "Look": "africa-a",
+          "X": -6.84,
+          "Y": 4.22,
+          "Z": -55.12,
+          "Heading": 0
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1040002": {
+      "Name": "Luanda Port",
+      "People": [
+        {
+          "Look": "africa-a",
+          "X": -92.14,
+          "Y": 5.63,
+          "Z": -35.15,
+          "Heading": 0
+        },
+        {
+          "Look": "africa-b",
+          "X": -112.9,
+          "Y": 6.49,
+          "Z": -22.27,
+          "Heading": 750
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1041002": {
+      "Name": "Cape Town Dock",
+      "People": [
+        {
+          "Look": "africa-b",
+          "X": 15.63,
+          "Y": 7.9,
+          "Z": 44.89,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1042002": {
+      "Name": "Mozambique Port",
+      "People": [
+        {
+          "Look": "africa-a",
+          "X": -10.74,
+          "Y": 18.91,
+          "Z": -15.67,
+          "Heading": 3150
+        }
+      ],
+      "Walkers": [
+        "friar"
+      ],
+      "Carpets": []
+    },
+    "1043002": {
+      "Name": "Mogadishu Port",
+      "People": [
+        {
+          "Look": "africa-b",
+          "X": 7.18,
+          "Y": 4.58,
+          "Z": -13.44,
+          "Heading": 2250
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1044002": {
+      "Name": "Aden Port",
+      "People": [
+        {
+          "Look": "levant-a",
+          "X": -33.8,
+          "Y": 2.72,
+          "Z": -38.1,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [],
+      "Carpets": [
+        {
+          "Variant": 0,
+          "X": 6.38,
+          "Y": 2.74,
+          "Z": -28.99,
+          "Heading": 1800,
+          "Men": [
+            "carpet-elder",
+            "carpet-sand",
+            "carpet-dark"
+          ]
+        }
+      ]
+    },
+    "1045002": {
+      "Name": "Suez Port",
+      "People": [
+        {
+          "Look": "levant-a",
+          "X": -11.06,
+          "Y": 2.74,
+          "Z": -27.52,
+          "Heading": 3150
+        }
+      ],
+      "Walkers": [
+        "sufi"
+      ],
+      "Carpets": [
+        {
+          "Variant": 1,
+          "X": 26.5,
+          "Y": 2.92,
+          "Z": 1.59,
+          "Heading": 1800,
+          "Men": [
+            "carpet-elder",
+            "carpet-hooded",
+            "carpet-dark"
+          ]
+        }
+      ]
+    },
+    "1046002": {
+      "Name": "Muscat Port",
+      "People": [
+        {
+          "Look": "levant-c",
+          "X": -11.59,
+          "Y": 1.6,
+          "Z": 0.6,
+          "Heading": 2850
+        }
+      ],
+      "Walkers": [],
+      "Carpets": [
+        {
+          "Variant": 0,
+          "X": -15.05,
+          "Y": 1.6,
+          "Z": 16.23,
+          "Heading": 1800,
+          "Men": [
+            "carpet-dark",
+            "carpet-sand",
+            "carpet-elder"
+          ]
+        }
+      ]
+    },
+    "1047002": {
+      "Name": "Basra Port",
+      "People": [
+        {
+          "Look": "levant-b",
+          "X": 93.71,
+          "Y": 3.16,
+          "Z": -280.82,
+          "Heading": 0
+        }
+      ],
+      "Walkers": [
+        "sufi"
+      ],
+      "Carpets": [
+        {
+          "Variant": 1,
+          "X": 98.71,
+          "Y": 3.16,
+          "Z": -252.87,
+          "Heading": 1800,
+          "Men": [
+            "carpet-elder",
+            "carpet-sand",
+            "carpet-dark"
+          ]
+        }
+      ]
+    },
+    "1048002": {
+      "Name": "Bombay Port",
+      "People": [
+        {
+          "Look": "india-woman",
+          "X": -52.93,
+          "Y": 16.49,
+          "Z": 21.52,
+          "Heading": 499
+        },
+        {
+          "Look": "india-man",
+          "X": -57.93,
+          "Y": 20.39,
+          "Z": 17.52,
+          "Heading": 506
+        },
+        {
+          "Look": "india-a",
+          "X": -39.75,
+          "Y": 20.39,
+          "Z": -2.48,
+          "Heading": 2700
+        },
+        {
+          "Look": "india-b",
+          "X": -88.06,
+          "Y": 16.49,
+          "Z": 0.52,
+          "Heading": 900
+        },
+        {
+          "Look": "sit-sadhu",
+          "X": -63.93,
+          "Y": 16.49,
+          "Z": 55.17,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [
+        "sadhu"
+      ],
+      "Carpets": []
+    },
+    "1049002": {
+      "Name": "Sri Lanka Port",
+      "People": [
+        {
+          "Look": "india-a",
+          "X": 70.17,
+          "Y": 6.97,
+          "Z": -412.12,
+          "Heading": 0
+        },
+        {
+          "Look": "sit-theravada",
+          "X": -96.12,
+          "Y": 6.34,
+          "Z": -460.3,
+          "Heading": 600
+        }
+      ],
+      "Walkers": [
+        "theravada",
+        "theravada"
+      ],
+      "Carpets": []
+    },
+    "1050002": {
+      "Name": "Malacca Port",
+      "People": [
+        {
+          "Look": "temple-woman",
+          "X": 26.91,
+          "Y": 7.95,
+          "Z": -66.76,
+          "Heading": 535
+        },
+        {
+          "Look": "temple-man-b",
+          "X": 25.91,
+          "Y": 7.95,
+          "Z": -64.76,
+          "Heading": 738
+        },
+        {
+          "Look": "southeast-a",
+          "X": 19.07,
+          "Y": 7.96,
+          "Z": -80.92,
+          "Heading": 3150
+        },
+        {
+          "Look": "sit-chinese",
+          "X": -15.13,
+          "Y": 3.11,
+          "Z": -27.81,
+          "Heading": 2250
+        }
+      ],
+      "Walkers": [
+        "chinese"
+      ],
+      "Carpets": []
+    },
+    "1051002": {
+      "Name": "Semarang Port",
+      "People": [
+        {
+          "Look": "southeast-b",
+          "X": 7.25,
+          "Y": 12.9,
+          "Z": -86.57,
+          "Heading": 1350
+        },
+        {
+          "Look": "sit-chinese-b",
+          "X": 85.73,
+          "Y": 12.17,
+          "Z": -47.64,
+          "Heading": 600
+        }
+      ],
+      "Walkers": [
+        "chinese"
+      ],
+      "Carpets": []
+    },
+    "1052002": {
+      "Name": "Tourane Port",
+      "People": [
+        {
+          "Look": "southeast-c",
+          "X": -25.7,
+          "Y": 10.11,
+          "Z": 123.83,
+          "Heading": 1800
+        },
+        {
+          "Look": "sit-chinese",
+          "X": -48.68,
+          "Y": 10.11,
+          "Z": 134.36,
+          "Heading": 1650
+        }
+      ],
+      "Walkers": [
+        "chinese-grey"
+      ],
+      "Carpets": []
+    },
+    "1053002": {
+      "Name": "Quanzhou Port",
+      "People": [
+        {
+          "Look": "temple-woman",
+          "X": 6.9,
+          "Y": 2.04,
+          "Z": -16.3,
+          "Heading": 1236
+        },
+        {
+          "Look": "temple-man",
+          "X": 5.9,
+          "Y": 2.04,
+          "Z": -22.3,
+          "Heading": 519
+        },
+        {
+          "Look": "china-a",
+          "X": 21.17,
+          "Y": 2.14,
+          "Z": -0.3,
+          "Heading": 2700
+        },
+        {
+          "Look": "sit-chinese",
+          "X": -29.43,
+          "Y": 2.2,
+          "Z": -0.3,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [
+        "chinese"
+      ],
+      "Carpets": []
+    },
+    "1054001": {
+      "Name": "Seoul Port",
+      "People": [
+        {
+          "Look": "korea-a",
+          "X": 194.76,
+          "Y": 0.81,
+          "Z": -379.8,
+          "Heading": 0
+        }
+      ],
+      "Walkers": [],
+      "Carpets": []
+    },
+    "1055002": {
+      "Name": "Nagasaki Dock",
+      "People": [
+        {
+          "Look": "shrine-woman",
+          "X": 8.5,
+          "Y": 5.14,
+          "Z": -41.36,
+          "Heading": 2146
+        },
+        {
+          "Look": "japan-a",
+          "X": 0.5,
+          "Y": 4.56,
+          "Z": -19.58,
+          "Heading": 0
+        },
+        {
+          "Look": "sit-japanese",
+          "X": -9.74,
+          "Y": 4.89,
+          "Z": -40.6,
+          "Heading": 450
+        }
+      ],
+      "Walkers": [
+        "japanese"
+      ],
+      "Carpets": []
+    },
+    "1056002": {
+      "Name": "Edo Dock",
+      "People": [
+        {
+          "Look": "japan-b",
+          "X": 11.58,
+          "Y": 3.81,
+          "Z": 121.65,
+          "Heading": 2850
+        },
+        {
+          "Look": "sit-japanese",
+          "X": 12.62,
+          "Y": 3.81,
+          "Z": 131.62,
+          "Heading": 2700
+        },
+        {
+          "Look": "sit-japanese-b",
+          "X": -11.63,
+          "Y": 3.81,
+          "Z": 73.62,
+          "Heading": 900
+        }
+      ],
+      "Walkers": [
+        "japanese"
+      ],
+      "Carpets": []
+    },
+    "1057002": {
+      "Name": "Zhigu Port",
+      "People": [
+        {
+          "Look": "china-b",
+          "X": 20.64,
+          "Y": 2.1,
+          "Z": 162.42,
+          "Heading": 1800
+        },
+        {
+          "Look": "sit-chinese-b",
+          "X": -4.36,
+          "Y": 2.1,
+          "Z": 161.86,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [
+        "chinese-grey"
+      ],
+      "Carpets": []
+    },
+    "1058001": {
+      "Name": "Beijing City",
+      "People": [
+        {
+          "Look": "china-a",
+          "X": -10.55,
+          "Y": 0.04,
+          "Z": 76.17,
+          "Heading": 1800
+        },
+        {
+          "Look": "china-b",
+          "X": 1.45,
+          "Y": 0.04,
+          "Z": 299.89,
+          "Heading": 1800
+        },
+        {
+          "Look": "sit-chinese",
+          "X": 27.11,
+          "Y": 0.04,
+          "Z": 41.86,
+          "Heading": 2700
+        },
+        {
+          "Look": "sit-chinese-b",
+          "X": -8.55,
+          "Y": 0.04,
+          "Z": 299.89,
+          "Heading": 1800
+        }
+      ],
+      "Walkers": [
+        "chinese",
+        "chinese-grey"
+      ],
+      "Carpets": []
+    },
+    "1059001": {
+      "Name": "Jejudo Village",
+      "People": [],
+      "Walkers": [
+        "korean"
+      ],
+      "Carpets": []
+    }
+  }
+}

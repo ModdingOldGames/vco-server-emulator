@@ -907,5 +907,7 @@
   { "Name": "SceneSnow", "Type": "U8" },
   { "Name": "ResipiscenceT", "Type": "U32" },
   { "Name": "PersonalName", "Type": "String" },
-  { "Name": "NpcTitle", "Type": "String" }
+  { "Name": "NpcTitle", "Type": "String" },
+  { "Name": "CityWeather", "Type": "String" },
+  { "Name": "Smoking", "Type": "U8" }
 ]

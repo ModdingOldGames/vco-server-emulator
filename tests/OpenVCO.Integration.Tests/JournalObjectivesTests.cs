@@ -59,7 +59,8 @@ public sealed class JournalObjectivesTests
         var journal = Book.Quests.Where(q => q.Source.StartsWith("Tasks.ini", StringComparison.Ordinal)).ToList();
         _output.WriteLine(string.Join(", ", journal.GroupBy(q => q.Kind).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")));
         Assert.True(journal.Count(q => q.Kind == QuestKind.Talk) <= 120, "talk-only steps (217 before round 5)");
-        Assert.True(journal.Count(q => q.Kind == QuestKind.Level) >= 25);
+        // 32 level steps; the eight that were hunts read as "reach level N" are kill quests now (quest-rewrites-reborn.json)
+        Assert.True(journal.Count(q => q.Kind == QuestKind.Level) >= 20);
         // "Character skill poins shall reach 300": the total of all skills, no acceptance gate.
         QuestDefinition suit = Book.Find(608)!;
         Assert.Equal((QuestKind.Level, 300, "TOTAL", 0), (suit.Kind, suit.Count, suit.Skill, suit.MinLevel));
@@ -95,7 +96,8 @@ public sealed class JournalObjectivesTests
 
             // Already reached on acceptance: done at once.
             Research070Helpers.SetVocation(Context, s, 45);
-            Assert.True(s.QuestAvailable(literature));
+            // every level step left is a retired giveaway (quest-hidden.csv, owner 2026-12-22): not offered, the mechanic still runs
+            Assert.False(s.QuestAvailable(literature), "781 is a retired level giveaway");
             s.StartQuest(literature);
             Assert.Equal(literature.Count, s.Character.Quests.First(p => p.Id == literature.Id).Count);
             s.OnNpcTalked(literature.ReturnTo);
@@ -137,7 +139,9 @@ public sealed class JournalObjectivesTests
     {
         (GameClient client, ClientSession s) = await JoinAsync("journaldrops");
         using GameClient _ = client;
-        QuestDefinition evidence = Book.Find(484)!; // 20 Evidence of Hunt
+        // Evidence of Hunt (DJ002263) no longer drops at all (owner 2026-12-23: the points exchanger stays retired)
+        Assert.DoesNotContain(Book.Quests, q => q.Drops.Any(d => d.Item == "DJ002263"));
+        QuestDefinition evidence = Book.Find(990202)!; // The Assayer: 12 False Ducats from the press guards of Crete Inland
         Assert.NotEmpty(evidence.Drops);
         QuestDrop drop = evidence.Drops[0];
         lock (World.Sync)

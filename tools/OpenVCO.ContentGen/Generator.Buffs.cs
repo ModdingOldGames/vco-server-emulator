@@ -32,6 +32,9 @@ public sealed partial class Generator
         public List<string> Items { get; set; } = new();
         /// <summary>"N% chance to ..." effects (proc on a landed blow) [client text, parsed].</summary>
         public List<BuffProcOut>? Procs { get; set; }
+        /// <summary>An active skill's cooldown and SP cost ("Lasts 30 sec. 120 sec cooldown. Costs 100 SP.") [client text]; 0 = none stated.</summary>
+        public int Cooldown { get; set; }
+        public int SpCost { get; set; }
     }
 
     private sealed class BuffProcOut
@@ -57,6 +60,18 @@ public sealed partial class Generator
         (new(@"(?:the )?chance to be critically hit|anti-critical|critical strike resist\w*(?: chance| rating)?", RegexOptions.IgnoreCase), "CritResistPercent"),
         (new(@"passive skill hap|passive chance|triggering rate of passive skills|\bskill hap|damage frequency", RegexOptions.IgnoreCase), "PassivePercent"),
         (new(@"damage taken|damage suffered", RegexOptions.IgnoreCase), "DamageTakenPercent"),
+        // "Damage Reduction by 20" (Hidden Dragon, God Slaying, Evil Light, the stones) = 20 % less damage TAKEN, not dealt
+        (new(@"damage reduction", RegexOptions.IgnoreCase), "DamageReducePercent"),
+        // the ship's own: cannon damage and defence, and the damage its sailors, sails, hull, mines and rams take; "Damage
+        // Control level"; none of these is the captain's blow on land
+        (new(@"cannon damage", RegexOptions.IgnoreCase), "CannonDamagePercent"),
+        (new(@"cannon defen[cs]e", RegexOptions.IgnoreCase), "CannonDefencePercent"),
+        (new(@"(?:all )?sailor damage(?: rate)?", RegexOptions.IgnoreCase), "SailorsTakenPercent"),
+        (new(@"sail damage(?: rate)?", RegexOptions.IgnoreCase), "SailTakenPercent"),
+        (new(@"(?:ship'?s? )?hull damage", RegexOptions.IgnoreCase), "HullTakenPercent"),
+        (new(@"(?:both )?mine damage(?: and ramming damage)?|ramming damage", RegexOptions.IgnoreCase), "MineRamTakenPercent"),
+        (new(@"damage control(?: level)?", RegexOptions.IgnoreCase), "DamageControl"),
+        (new(@"healing effect", RegexOptions.IgnoreCase), "HealPercent"),
         (new(@"item drop (?:chance|rate)|\bdrop rate", RegexOptions.IgnoreCase), "DropPercent"),
         (new(@"parry(?: rating)?", RegexOptions.IgnoreCase), "Parry"),
         (new(@"\btechnique", RegexOptions.IgnoreCase), "Technique"),
@@ -68,6 +83,7 @@ public sealed partial class Generator
         (new(@"(?:square |triangular )?sail (?:power|propulsion)", RegexOptions.IgnoreCase), "SailPower"),
         (new(@"(?<=increases? )hp\b(?! recover)", RegexOptions.IgnoreCase), "MaxHP"),
         (new(@"max(?:imum|\.)?\s*(?:hp|health)|hp upper limit|upper limit of hp", RegexOptions.IgnoreCase), "MaxHP"),
+        (new(@"(?<=increases? )health\b", RegexOptions.IgnoreCase), "MaxHP"),
         (new(@"max(?:imum|\.)?\s*sp", RegexOptions.IgnoreCase), "MaxSP"),
         (new(@"attack(?:ing)? speed", RegexOptions.IgnoreCase), "AttackSpeedPercent"),
         (new(@"move(?:ment|ing)?(?: speed)?|moving speed", RegexOptions.IgnoreCase), "MoveSpeed"),
@@ -328,7 +344,7 @@ public sealed partial class Generator
         }
 
         // Stat changes: every "by N" closes a span whose stat words take the number(s).
-        int start = 0;
+        int start = 0, lastSign = 1;
         bool targetSentence = false;
         foreach (Match by in Regex.Matches(text, @"\bby\s+(-?\d+(?:\.\d+)?%?(?:\s*points?)?(?:\s*(?:,\s*and|,|and)\s*-?\d+(?:\.\d+)?%?)*)", RegexOptions.IgnoreCase))
         {
@@ -337,11 +353,25 @@ public sealed partial class Generator
             if (span.Contains('.')) targetSentence = false;
             if (Regex.IsMatch(span, @"chance to reduce the target|target's", RegexOptions.IgnoreCase)) targetSentence = true;
             if (targetSentence) continue;
-            if (Regex.IsMatch(span, @"every|chance|per\s", RegexOptions.IgnoreCase) && !Regex.IsMatch(span, @"increase|reduce|decrease", RegexOptions.IgnoreCase)) continue;
+            // only the sentence that holds the number ("Takes 200 damage. Healing effect reduces by 50%": the healing)
+            if (Regex.Matches(span, @"(?<!\bmax)\.\s", RegexOptions.IgnoreCase) is { Count: > 0 } ends) span = span[(ends[^1].Index + 1)..];
+            // "Unable to move and cast any spell other than defense, Damage Reduction ... increase by 500%": the stats, not the speed
+            span = Regex.Replace(span, @"unable to move and cast any spell other than", "", RegexOptions.IgnoreCase);
+            // damage over time is the debuff's blow, not a damage modifier ("suffers damage by 3500 in 25 second", "Damages the
+            // target by 500 per sec")
+            if (Regex.IsMatch(span, @"suffers damage|damages the target|takes \d+ damage", RegexOptions.IgnoreCase)) continue;
+            // a stat named "... chance" ("critical strike chance", "the chance to be critically hit") is not a proc's chance
+            string filter = Regex.Replace(span, @"critical strike chance|chance to be critically hit|passive chance", "", RegexOptions.IgnoreCase);
+            if (Regex.IsMatch(filter, @"every|chance|per\s", RegexOptions.IgnoreCase) && !Regex.IsMatch(filter, @"increase|reduce|decrease", RegexOptions.IgnoreCase)) continue;
             // The target's stats a proc lowers ("10% chance to reduce the target's damage by 50%") belong to the proc.
             if (Regex.IsMatch(span, @"chance to reduce the target|target's", RegexOptions.IgnoreCase)) continue;
             if (Regex.IsMatch(span, @"\bwounded|damaged for|durability", RegexOptions.IgnoreCase)) continue;
-            int sign = Regex.IsMatch(span, @"reduc|decreas|lower|\bloss", RegexOptions.IgnoreCase) ? -1 : 1;
+            // "Increases ... Damage Reduction by 20": the stat's name is not the direction
+            // a span without a verb of its own (", and the chance to be critically hit by 15%") goes the way of the one before
+            string verbs = Regex.Replace(span, @"damage reduction", "", RegexOptions.IgnoreCase);
+            int sign = Regex.IsMatch(verbs, @"reduc|decreas|lower|\bloss", RegexOptions.IgnoreCase) ? -1
+                : Regex.IsMatch(verbs, @"increas|rais|boost|\badd|enhanc|improv|gives?\b|grants?\b", RegexOptions.IgnoreCase) ? 1 : lastSign;
+            lastSign = sign;
             var stats = new List<(int At, string Stat)>();
             string rest = span;
             foreach ((Regex pattern, string stat) in BuffStats)
@@ -405,6 +435,17 @@ public sealed partial class Generator
                     buff.Effects.TryAdd(stat, int.Parse(plus.Groups[1].Value));
                     break;
                 }
+        // "damage and critical strike chance both 5%" (no "by", Quick Snipe).
+        foreach (Match both in Regex.Matches(text, @"(?:^|[,.;]\s*)([A-Za-z ]+?)\s+both\s+(\d+)%", RegexOptions.IgnoreCase))
+        {
+            string names = both.Groups[1].Value;
+            foreach ((Regex pattern, string stat) in BuffStats)
+                foreach (Match m in pattern.Matches(names))
+                {
+                    buff.Effects.TryAdd(stat, int.Parse(both.Groups[2].Value));
+                    names = names[..m.Index] + new string('#', m.Length) + names[(m.Index + m.Length)..];
+                }
+        }
         // "<stat> increases 15%" (no "by").
         foreach (Match bare in Regex.Matches(text, @"([A-Za-z ]+?)\s+(increases?|reduced|decreases?)\s+(\d+)%", RegexOptions.IgnoreCase))
             foreach ((Regex pattern, string stat) in BuffStats)
@@ -414,6 +455,12 @@ public sealed partial class Generator
                     buff.Effects.TryAdd(name, (bare.Groups[2].Value.StartsWith("inc", StringComparison.OrdinalIgnoreCase) ? 1 : -1) * int.Parse(bare.Groups[3].Value));
                     break;
                 }
+        // Active skills: "Lasts 30 sec. 120 sec cooldown. Costs 100 SP.", "60 second cooldown. 150 SP.", "Cooldown 120 second and
+        // consume SP 100 Points", "Cooling time is 60 seconds ... consume 10 points stamina".
+        if (Regex.Match(lower, @"(\d+) sec(?:ond)?s? cooldown|cooldown:? (\d+) sec|cooling time is (\d+) sec") is { Success: true } cool)
+            buff.Cooldown = int.Parse(cool.Groups.Values.Skip(1).First(g => g.Success).Value);
+        if (Regex.Match(lower, @"costs? (\d+) sp|(\d+) sp\.|consumes? sp (\d+)|consumes? (\d+) points stamina") is { Success: true } cost)
+            buff.SpCost = int.Parse(cost.Groups.Values.Skip(1).First(g => g.Success).Value);
         if (Regex.Match(lower, @"instantly increases? (?:triangular |square )?sail propulsion to (\d+)") is { Success: true } sail) buff.Effects["SailPower"] = int.Parse(sail.Groups[1].Value);
         if (Regex.Match(lower, @"counteracts? (\d+) damage|absorbs? (\d+) damage") is { Success: true } shield)
             buff.Effects["Shield"] = int.Parse(shield.Groups[1].Success && shield.Groups[1].Value.Length > 0 ? shield.Groups[1].Value : shield.Groups[2].Value);

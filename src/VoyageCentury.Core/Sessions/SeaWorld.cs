@@ -59,6 +59,11 @@ public sealed class SeaNpcState
     /// <summary>Immobile / grounded by a proc ("chance of forcing a boat to become immobile"): no sailing until then.</summary>
     public long HeldUntil { get; set; }
 
+    /// <summary>Keeping clear of another ship until then (SeaWorld.Hulls.cs), and when she next looks out for one.</summary>
+    public long GivingWayUntil { get; set; }
+
+    public long NextLookoutAt { get; set; }
+
     /// <summary>Sea battle accidents on this ship (special ammunition, fire / smoke throwers), by buff key (SeaWorld.Weapons.cs).</summary>
     public Dictionary<string, SeaAccident> Accidents { get; } = new(StringComparer.Ordinal);
 
@@ -283,7 +288,7 @@ public sealed partial class SeaWorld
     public IEnumerable<ClientSession> Sailors(int scene, int copy)
         => _context.World.Sessions.Where(session => session.Scene == scene && session.Copy == copy && session.InWorld && session.AtSea).ToList();
 
-    public IEnumerable<ClientSession> Sailors(SeaNpcDefinition ship) => Sailors(ship.Scene, ship.Copy);
+    public IEnumerable<ClientSession> Sailors(SeaNpcDefinition ship) => Sailors(ship.Scene, ship.Copy).Where(session => MaySee(session, ship)).ToList();
 
     /// <summary>Players at sea in a scene outside its copies.</summary>
     public IEnumerable<ClientSession> Sailors(int scene) => Sailors(scene, 0);
@@ -367,6 +372,7 @@ public sealed partial class SeaWorld
     public SeaNpcState Spawn(SeaNpcDefinition definition)
     {
         KeepAfloat(_context, definition);
+        PlaceClear(definition);
         var ship = new SeaNpcState(definition);
         _ships[definition.Id] = ship;
         foreach (ClientSession session in Sailors(definition)) session.SendSeaNpc(ship);
@@ -433,6 +439,7 @@ public sealed partial class SeaWorld
             if (definition.Transient && _ships.TryGetValue(definition.Id, out SeaNpcState? current) && current == ship) _ships.Remove(definition.Id);
         });
         if (definition.OriginId != 0) ReleaseOrigin(definition, sunk: true);
+        if (definition.Bounty is { } bounty) BountyDirectory.Of(_context).TargetDown(bounty);
         if (definition.RespawnSeconds <= 0 || definition.Transient) return;
         // drawn between RespawnSeconds and RespawnMaxSeconds when a range is given (battlefield pirates)
         int respawn = definition.RespawnMaxSeconds > definition.RespawnSeconds ? Random.Next(definition.RespawnSeconds, definition.RespawnMaxSeconds + 1) : definition.RespawnSeconds;

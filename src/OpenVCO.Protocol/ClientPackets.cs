@@ -28,13 +28,56 @@ namespace OpenVCO.Protocol
 
         /// <summary>
         /// 86-byte login: id 0, encrypted identity[32] at 2, password field[32] at 0x22, client version u32 at 0x42,
-        /// 16-byte NUL-terminated string at 0x46 (meaning unknown; empty).
+        /// 16-byte NUL-terminated string at 0x46 (meaning unknown; the original clients send it empty). The OpenVCO client puts
+        /// its language there ("OVL:de", <see cref="LanguageTag"/>); a server that does not know the tag ignores it.
         /// </summary>
-        public static byte[] Login(byte[] identityField, byte[] passwordField, uint version = BetaClientVersion)
+        public static byte[] Login(byte[] identityField, byte[] passwordField, uint version = BetaClientVersion, string language = "", bool drawsItemModels = false)
         {
             if (identityField.Length != BetaCredentials.FieldSize || passwordField.Length != BetaCredentials.FieldSize)
                 throw new ArgumentException("credential fields must be 32 bytes");
-            return new PacketWriter(ClientMsg.Login).WriteBytes(identityField).WriteBytes(passwordField).WriteUInt32(version).WriteZeros(16).ToArray();
+            return new PacketWriter(ClientMsg.Login).WriteBytes(identityField).WriteBytes(passwordField).WriteUInt32(version)
+                .WriteBytes(LoginTail(language, drawsItemModels)).ToArray();
+        }
+
+        /// <summary>Prefix of the language tag in the login tail (docs/i18n.md "The client's language").</summary>
+        public const string LanguageTag = "OVL:";
+
+        /// <summary>Offset of the 16-byte tail in the login message body (after the id).</summary>
+        public const int LoginTailOffset = 0x46;
+
+        /// <summary>
+        /// True when the client that sent this login draws the project's own item, ship and prop models (docs/models.md
+        /// section 10): the last byte of the tail is 1 behind an empty string or a language tag. The original clients send 0
+        /// there, or stack garbage behind a garbage string.
+        /// </summary>
+        public static bool DrawsItemModels(byte[] message)
+        {
+            if (message.Length < LoginTailOffset + 16 || message[LoginTailOffset + 15] != 1) return false;
+            return message[LoginTailOffset] == 0 || LoginLanguage(message).Length > 0;
+        }
+
+        private static byte[] LoginTail(string language, bool drawsItemModels)
+        {
+            byte[] tail = new byte[16];
+            tail[15] = drawsItemModels ? (byte)1 : (byte)0;
+            if (string.IsNullOrEmpty(language) || language == "en") return tail;
+            string tag = LanguageTag + language;
+            for (int i = 0; i < tag.Length && i < 14; i++) tail[i] = (byte)(tag[i] < 128 ? tag[i] : '?');
+            return tail;
+        }
+
+        /// <summary>The language code in a login message's tail, or "" (original clients, or no tag).</summary>
+        public static string LoginLanguage(byte[] message)
+        {
+            if (message.Length < LoginTailOffset + 16) return "";
+            var tail = new System.Text.StringBuilder();
+            for (int i = LoginTailOffset; i < LoginTailOffset + 16 && message[i] != 0; i++)
+            {
+                if (message[i] < 0x20 || message[i] > 0x7e) return "";
+                tail.Append((char)message[i]);
+            }
+            string text = tail.ToString();
+            return text.StartsWith(LanguageTag, StringComparison.Ordinal) ? text.Substring(LanguageTag.Length) : "";
         }
 
         public static byte[] Login(string account, string password)

@@ -9,6 +9,8 @@ namespace OpenVCO.Bots
         private double _nextMove;
         private double _nextLine;
 
+        private const string LovelyWeather = "Lovely weather for sailing.";
+
         public float Radius { get; set; } = 8f;
 
         /// <summary>Seconds between new destinations (random in [Min, Max]).</summary>
@@ -22,7 +24,7 @@ namespace OpenVCO.Bots
         {
             "Fair winds!",
             "Anyone heading to Athens?",
-            "Lovely weather for sailing.",
+            LovelyWeather,
             "Looking for a crew.",
             "Trade goods, anyone?",
         };
@@ -44,7 +46,9 @@ namespace OpenVCO.Bots
 
                 if (Lines.Count > 0 && context.Time >= _nextLine && context.Random.NextDouble() < TalkChance)
                 {
-                    context.Client.Say(Lines[context.Random.Next(Lines.Count)]);
+                    string line = Lines[context.Random.Next(Lines.Count)];
+                    if (line == LovelyWeather && !Behaviours.Chatter.FairSky(context)) line = Lines[0];
+                    context.Client.Say(line);
                     LinesSaid++;
                     _nextLine = context.Time + 3;
                 }

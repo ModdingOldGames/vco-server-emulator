@@ -29,7 +29,7 @@ What each skill does for you:
 - **Voyage** - sailing; its special skills speed your ship up and help you catch or escape others.
 - **Sea Battle** - ship combat: cannon fire, ramming and boarding.
 - **Eloquence** - trade: higher-level goods, better prices, selling from a stall.
-- **Bare-handed Fighting** - your body: +10 max HP a level, dodge, and defence when you fight without a weapon.
+- **Bare-handed Fighting** - your body: +10 max HP a level, and dodge and defence when you fight without a weapon.
 - **Sword / Falchion / Axe / Shooting** - attack and hit rating with that weapon (see [[guide:land-combat|Land combat]]).
 - **Medicine** - +10 max SP a level, stronger healing, poisons and rage.
 - **Gathering skills** - what you can gather and how much you can carry.
@@ -149,7 +149,7 @@ a Skill Tutor and promote the skill. A promoted skill can rise to the top level.
 - You can hold **7 promoted skills**, and Voyage is promoted from birth.
 - Your first promotions are free; only the 7th costs 5,000,000 silver.
 - All your skill levels together may not pass 1,700. Gaining a level beyond that lowers your lowest skill by one.
-- Choose your seven carefully: demoting a skill again is not available to players yet.
+- You can change your mind: a Skill Tutor **demotes** a promoted skill, free of charge. The place is yours again, and if it cost you 5,000,000 silver, you get them back. But the skill falls to level 31: the levels above and their experience are lost, and its special skills are erased with their lessons paid back. Voyage cannot be demoted.
 
 <!-- gen:skills-rules -->
 | Rule | Value |
@@ -168,6 +168,9 @@ a Skill Tutor and promote the skill. A promoted skill can rise to the top level.
 | Late crafting special skills open at skill level | 60 |
 | Price of special-skill level 1, 2, 3 | 200 / 2,700 / 20,200 silver |
 | Price of special-skill level N above that | 200 + 2,500 x (N - 1)³ silver |
+| Erasing special skills at a Skill Tutor | free, and the price of the lessons comes back |
+| Taking profession points back at a Skill Tutor | free |
+| Demoting a promoted skill to level 31 | free, and its promotion fee comes back |
 <!-- /gen -->
 
 ![Promoting a skill at the Skill Tutor](shot:skills-tutor-promote.png)
@@ -188,7 +191,17 @@ shortcut bar for SP and then recharge.
   level 3 or 5; only Seoul and Zhigu teach up to 10.
 - Some special skills come free with the skill: Ore Study with Mining, Log Study with Timber-felling, Botany Study
   with Planting.
-- Erasing a special skill to get its points back is not available to players yet.
+
+### Taking points back
+
+You can spread your points anew as often as you like, and it is **free**. Open the **Reset** tab at any Skill Tutor and choose one special
+skill, all of one skill, or all you have. The points come back and so does all the silver you paid for the lessons.
+
+- Levels that cost you nothing give no silver. Ore Study, Log Study and Botany Study stay at level 1, so you can still gather.
+- Lessons bought before the prices rose give back the old price. The difference becomes **lesson credit**, which pays for new special skills, so you can learn as much again as you had.
+- The points of your profession come back on the same tab, by land, sea and production or all together.
+- The tutor will not do it during a fight, or while you wear gear or carry cannons that need the skill.
+- Not every tutor teaches every level: see the table below before you erase a high special skill.
 
 <!-- gen:skills-stunts -->
 | Special skill | Skill | Use | Top level | Skill level needed (first / top) | Level 1 | Top level |

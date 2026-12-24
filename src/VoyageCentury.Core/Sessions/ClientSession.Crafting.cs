@@ -35,7 +35,7 @@ public sealed partial class ClientSession
 
     /// <summary>A recipe shows in the Compose window once its drawing is learned (or when it has none).</summary>
     public bool KnowsRecipe(RecipeDefinition recipe)
-        => !Recipes.Rules.DrawingsRequired || recipe.Drawing.Length == 0 || Character.Drawings.Contains(recipe.Drawing);
+        => !Recipes.Rules.DrawingsRequired || recipe.KnownWith(Character.Drawings);
 
     /// <summary>
     /// The MakingItem table again, from its 0x22 on: the Compose window (UILogic_Main dlgCompose) caches the table when the

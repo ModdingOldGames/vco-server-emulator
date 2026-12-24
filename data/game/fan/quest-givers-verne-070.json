@@ -1445,6 +1445,21 @@
       "Source": "0.70 (2009-09); 0.70 client NewTask-7-803-N/-T; level 20 from the report's Profession Milestone group (NewTask-2..60: Lv 20-120)"
     },
     {
+      "QuestId": 804,
+      "NpcKey": "NPC02474",
+      "Name": "Verne",
+      "Scene": 1024001,
+      "TurnInKey": "NPC02474",
+      "TurnInScene": 1024001,
+      "MinLevel": 20,
+      "MaxLevel": 0,
+      "Event": "",
+      "Confidence": "high",
+      "Stay": true,
+      "Unused": false,
+      "Source": "0.70 client NewTask-7-804-N/-T: the same Profession Milestone group 7 as 803 (level 20); left out of the report because the board audit then knew no Peg Leg Armed Ship (the ship names are composed at run time) [server, 2026-12-23]"
+    },
+    {
       "QuestId": 805,
       "NpcKey": "NPC02474",
       "Name": "Verne",

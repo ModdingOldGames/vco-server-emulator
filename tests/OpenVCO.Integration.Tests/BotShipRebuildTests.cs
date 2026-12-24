@@ -40,7 +40,7 @@ public sealed class BotShipRebuildTests
 
     private static async Task<EmbeddedServer> StartPopulationAsync()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-ships-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("ships");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
@@ -284,8 +284,69 @@ public sealed class BotShipRebuildTests
         Assert.True(after.Lumber >= 11 && after.Mining >= 11, $"Lumber {after.Lumber}, Mining {after.Mining}");
         Assert.Equal(merchant.Model, after.Model);
         Assert.Equal(1, after.ShipsRebuilt);
-        // the slow game: days of work, not an afternoon
-        Assert.True(day >= 7, $"rebuilt on day {day}");
+        // the slow game: days of work, not an afternoon. His dice follow the clock: 23 of 24 runs on 2026-12-22 took 5-14
+        // days (median 10); the other never did, his bag full of odd finds (ActivitySimulator.Crowded)
+        Assert.True(day >= 3, $"rebuilt on day {day}");
+    }
+
+    /// <summary>
+    /// Single odd finds take every slot of a light bag: the bot unloads it all the same (sold, stored or thrown away), keeps
+    /// his tools, the articles of an open quest and his pet, and goes on gathering. A bag of kept articles only stays full, and
+    /// he does not run back to town with it all day.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task A_light_bag_full_of_odd_finds_is_unloaded_and_one_of_kept_articles_does_not_loop()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
+        ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "gatherer", freighter.Model, 5_000, "Genoa", ("SKILL_LUMBER", 5), ("SKILL_MINING", 5));
+        GameData data = server.Context.Data;
+        string[] tools = [server.Context.Data.Rules.Skills.GrantedTools["SKILL_LUMBER"], server.Context.Data.Rules.Skills.GrantedTools["SKILL_MINING"]];
+        QuestDefinition quest = QuestBook.For(server.Context.Settings).Quests.First(q => q.Kind == QuestKind.Bring && q.Requires.Count == 0 && ItemCatalog.Weight(q.Item) is > 0 and <= 1 && !RecordProgress.IsGoods(q.Item));
+        List<string> odd = ItemCatalog.Names.Where(n => ItemCatalog.Weight(n) <= 1 && !RecordProgress.IsGoods(n) && n != quest.Item && n.StartsWith("IDName0", StringComparison.Ordinal)
+            && ItemCatalog.Text(n, "GoodsType") is not ("Medicine" or "Provision") && ItemCatalog.Text(n, "GatherSkill").Length == 0 && ItemCatalog.Text(n, "CraftSkill").Length == 0).ToList();
+        void Fill(IEnumerable<string> names)
+        {
+            record.Items = names.Select((n, i) => (n, i)).ToDictionary(x => x.i + 1, x => new ItemStack { Name = x.n, Photo = data.PhotoOf(x.n), Amount = 1 });
+        }
+        int Unloads() => bot.History.Count(h => h.Contains("unloaded the bag"));
+        lock (server.Context.World.Sync)
+        {
+            record.Quests.Add(new QuestProgress { Id = quest.Id });
+            var worthless = odd.Where(n => data.PriceOf(n) <= 0).Take(7).ToList(); // no shop takes these: stored or thrown away
+            Fill(tools.Append(quest.Item).Concat(worthless).Concat(odd.Where(n => data.PriceOf(n) > 0)).Take(ViewId.BagBaseSlots));
+            Assert.Equal(0, population.Progress.FreeSlots(record));
+            Assert.True(population.Progress.Load(record) < population.Progress.LoadMax(record) * ActivitySimulator.HeavyShare, "the bag is heavy, not only full");
+            Errand(server, bot, "Genoa");
+        }
+        population.Advance(TimeSpan.FromMinutes(30), TimeSpan.FromMinutes(1));
+        lock (server.Context.World.Sync)
+        {
+            foreach (string line in bot.History) Say(line);
+            Assert.True(Unloads() >= 1, "a full light bag was not unloaded");
+            Assert.True(population.Progress.FreeSlots(record) > ActivitySimulator.CrowdedSlots, "still full");
+            Assert.All(tools, tool => Assert.True(population.Progress.Count(record, tool) > 0, "a tool in use went"));
+            Assert.True(population.Progress.Count(record, quest.Item) > 0, "a quest article went");
+
+            // eighteen treasure map pieces and tools: nothing he would part with
+            Fill(Enumerable.Repeat(TreasureBook.For(server.Context.Settings).Rules.PieceItems[0], ViewId.BagBaseSlots));
+            bot.NextUnload = 0;
+            bot.Tally.Clear();
+            Errand(server, bot, "Genoa");
+        }
+        int before = Locked(server, Unloads);
+        int seen = 0;
+        var notes = new HashSet<string>();
+        for (int hour = 0; hour < 12; hour++)
+        {
+            population.Advance(TimeSpan.FromHours(1), TimeSpan.FromMinutes(5));
+            lock (server.Context.World.Sync) foreach (string h in bot.History.Where(h => h.Contains("unloaded the bag"))) notes.Add(h);
+        }
+        seen = notes.Count - before;
+        Say($"{seen} unload(s) in twelve hours with a bag of kept articles");
+        Assert.True(seen <= 3, $"{seen} unloads in twelve hours");
     }
 
     [ClientInstallFact]

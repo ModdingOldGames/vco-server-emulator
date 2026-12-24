@@ -95,7 +95,7 @@ public sealed partial class ClientSession
         }
         else
         {
-            ship = Sea.Find(_pursuitShip, Scene, Copy);
+            ship = Sea.FindFor(this, _pursuitShip);
             if (ship == null || ship.Dead || ship.Gone || ship.Engaged)
             {
                 StopOceanPursuit();

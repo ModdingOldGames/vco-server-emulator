@@ -21,7 +21,7 @@ public sealed partial class ClientSession
             if (now < _logTasksAt) return;
             _logTasksAt = now + 200;
             var rows = Character.Quests.Select(p => QuestBook.Find(p.Id) is { } q ? JournalTask(q, p) : null)
-                .Where(q => q != null).ToArray();
+                .Where(q => q != null).Concat(BountyTasks()).ToArray();
             string json = JsonSerializer.Serialize(new { Tasks = rows });
             if (words[1] == "refresh" || json != _lastTasks) SendJournal("Tasks", json);
             _lastTasks = json;
@@ -36,6 +36,7 @@ public sealed partial class ClientSession
         if (words.Length < 3 || !int.TryParse(words[2], out int id)) return;
         if (words[1] == "abandon")
         {
+            if (AbandonFromLog(id)) return;
             if (QuestBook.Find(id) is not { } quest || !QuestActive(id)) return;
             if (!CanAbandon(quest)) { SystemMessage("This task must be resolved with its issuer."); return; }
             Character.Quests.RemoveAll(p => p.Id == id);
@@ -88,7 +89,7 @@ public sealed partial class ClientSession
                  && QuestBook.Find(before) is { } previous && !chain.Contains(previous); at = previous)
                 chain.Insert(0, previous);
             string title = Regex.Replace(QuestTitle(chain[0]), @"\s*\(\d+/\d+\)$", "");
-            string ending = last.EndingKey.Length > 0 || last.Ending.Length > 0 ? NpcNames.Personalize(QuestText(last.EndingKey, last.Ending), QuestNpcs(last)) : "";
+            string ending = last.EndingKey.Length > 0 || last.Ending.Length > 0 ? Personal(QuestText(last.EndingKey, last.Ending), QuestNpcs(last)) : "";
             rows.Add((done[last.Id], new
             {
                 last.Id, Title = title,
@@ -99,15 +100,19 @@ public sealed partial class ClientSession
         return rows.OrderByDescending(r => r.At).Select(r => r.Row).ToArray();
     }
 
-    private void SendJournal(string kind, string json)
+    private void SendJournal(string kind, string json) => SendJson("VoyageLog", kind, json);
+
+    /// <summary>JSON for the OpenVCO client over the script channel: "&lt;channel&gt; &lt;kind&gt; &lt;offset&gt; &lt;length&gt; &lt;base64 piece&gt;".</summary>
+    private void SendJson(string channel, string kind, string json)
     {
         // The script channel uses a legacy codepage. Keep each frame short, including for large catalogues.
+        json = Localization.LocalizedText.Json(json, Text);
         string payload = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
         const int size = 3000;
         for (int i = 0; i < payload.Length; i += size)
         {
             int length = Math.Min(size, payload.Length - i);
-            Send(UiPackets.Custom($"VoyageLog {kind} {i} {payload.Length} {payload.Substring(i, length)}"), "(voyage log)");
+            Send(UiPackets.Custom($"{channel} {kind} {i} {payload.Length} {payload.Substring(i, length)}"), $"({channel})");
         }
     }
 
@@ -124,7 +129,12 @@ public sealed partial class ClientSession
 
     private JournalHunt[] JournalHunts(QuestDefinition q, QuestProgress p)
     {
-        if (q.Kind != QuestKind.Kill) return [];
+        // a Dig step: one link, to its cross (the tracker line names the place, the auto-path walks there)
+        if (q.Kind == QuestKind.Dig)
+            return Treasures.Spots.TryGetValue(q.Spot, out TreasureSpot? cross)
+                ? [new(DigSiteName(q), p.Count, Math.Max(1, q.Count), [new(cross.Scene, cross.X, cross.Z)])]
+                : [];
+        if (q.Kind is not (QuestKind.Kill or QuestKind.Board)) return [];
         JournalHunt Hunt(string name, int count, int goal)
         {
             var key = (q.Targets.Count == 0 ? q.Target : 0, name);
@@ -180,7 +190,7 @@ public sealed partial class ClientSession
         }
         bool land = false;
         foreach (var m in Context.Data.Monsters.Values)
-            if (m.Scene > 0 && m.Boss != World.ExecutionerMarker &&
+            if (m.Scene > 0 && m.Bounty == null && m.Boss != World.ExecutionerMarker &&
                 ((q.Targets.Count == 0 && q.Target == m.Id) || Match(m.Name)))
             {
                 land = true;
@@ -242,34 +252,41 @@ public sealed partial class ClientSession
         if (string.IsNullOrWhiteSpace(category)) category = "Other tasks";
         int kind = group > 0 ? GuideKind(group) : category.Contains("Daily", StringComparison.OrdinalIgnoreCase) || q.CooldownHours == 24
             ? GuideDaily : category is "Story" or "Main Quests" ? GuideMain : GuideBranch;
-        string description = QuestJournal(q);
+        string description = QuestJournalText(q), optional = "";
         if (description == $"Task {q.Id}" || description == "Will you help me?") description = "";
         // the profession is optional: the 0.70 text says "first", the journal says it need not be done
         if (q.Id == ProfessionQuestId && Character.WorkRoute == 0)
-            description += " A profession is optional: you can also play without one, and abandon this task.";
+            optional = " A profession is optional: you can also play without one, and abandon this task.";
         bool ready = QuestSatisfied(q, p);
         int amount = q.Kind switch
         {
             QuestKind.Bring when CarryingQuest(q) => Math.Min(q.Count, p.Delivered + Owned(q.Item)),
             QuestKind.Talk or QuestKind.Deliver => ready ? q.Count : 0,
-            QuestKind.Kill or QuestKind.Visit => p.Count,
+            QuestKind.Kill or QuestKind.Visit or QuestKind.Board or QuestKind.Dig => p.Count,
             _ => StandingProgress(q, p)
         };
         if (q.Kind is QuestKind.Bring or QuestKind.Earn or QuestKind.Deposit) ready &= amount >= q.Count;
         var contacts = new List<NpcDefinition>();
         foreach (int id in new[] { q.ReturnTo, q.Giver }.Distinct())
             if (Context.Data.Npcs.TryGetValue(id, out var n)) contacts.Add(n);
-        string objective = QuestObjective(q);
+        // in pieces, each said in the player's language (QuestObjective)
+        List<ObjectivePart> objective = QuestObjectiveParts(q);
+        string whole = string.Concat(objective.Select(part => part.English));
         var destination = contacts.FirstOrDefault(n => n.Id == q.ReturnTo);
         if (destination != null)
         {
-            if (q.Id == ProfessionQuestId && !ready) objective = $"Optional: when you're ready, choose a profession (Ctrl+S), then speak with {destination.Called}";
-            else if (objective == "report back") objective = "Speak with " + destination.Called;
-            else if (!objective.Contains(destination.Name, StringComparison.OrdinalIgnoreCase) && !objective.Contains(destination.Shown, StringComparison.OrdinalIgnoreCase))
-                objective += $", then speak with {destination.Called}";
+            if (q.Id == ProfessionQuestId && !ready) objective = [Objective("Optional: when you're ready, choose a profession (Ctrl+S), then speak with {0}", Person(destination.Id))];
+            else if (whole == "report back") objective = [Objective("speak with {0}", Person(destination.Id))];
+            else if (!whole.Contains(destination.Name, StringComparison.OrdinalIgnoreCase) && !whole.Contains(destination.Shown, StringComparison.OrdinalIgnoreCase))
+                objective.Add(Objective(", then speak with {0}", Person(destination.Id)));
         }
-        objective = NpcNames.Personalize(objective, QuestNpcs(q));
-        objective = char.ToUpperInvariant(objective[0]) + objective[1..] + ".";
+        string Sentence(IEnumerable<string> parts)
+        {
+            string line = string.Concat(parts).TrimEnd('.', '。');
+            line = English ? NpcNames.Personalize(line, QuestNpcs(q)) : NpcNames.PersonalizeLocal(line, QuestNpcs(q), Text);
+            return char.ToUpperInvariant(line[0]) + line[1..] + (Language == "zh" ? "。" : ".");
+        }
+        List<string> said = objective.Select(part => English ? part.English : part.Own).ToList();
         // Additional roles named in the prose (e.g. the Skill Tutor in 741).
         // Prefer a literal target, then a role in the quest's own port, never a random namesake.
         int port = (destination?.Scene ?? contacts.FirstOrDefault()?.Scene ?? Scene) / 1000;
@@ -282,19 +299,23 @@ public sealed partial class ClientSession
                 var match = matches.FirstOrDefault(n => n.Scene / 1000 == port) ?? (matches.Count() == 1 ? matches.First() : null);
                 if (match != null) contacts.Add(match);
             }
+        // who the prose names, for the tracker's own line about him
+        var named = contacts.Where(n => description.Contains(n.Name, StringComparison.OrdinalIgnoreCase) || description.Contains(n.Called, StringComparison.OrdinalIgnoreCase)).Select(n => n.Id).ToHashSet();
         // the roles the prose names, as players see them (docs/npc-names.md): matched above by their 0.70 names
-        description = NpcNames.Personalize(description, contacts.Concat(QuestNpcs(q)));
+        description = Personal(description, contacts.Concat(QuestNpcs(q))) + Tr(optional);
         var steps = q.Targets.Select(t => $"{DialogueText(t.Name)}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
             .Concat(q.Requires.Select(i => $"{ItemName(i.Name)}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
         return new
         {
             q.Id, Title = QuestTitle(q), Category = DialogueText(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
-            Description = description, Objective = objective, Reward = QuestReward(q), q.MinLevel, p.Date, Steps = steps,
+            Description = description, Objective = Sentence(said), Short = Sentence(said.Take(1)), Reward = QuestReward(q, own: true), q.MinLevel, p.Date, Steps = steps,
             Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
             Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
             // the Codex guide of a low-level quest (CodexQuestLinks): an extra "Codex: <guide>" line under the 0.70 text
             Codex = JournalGuide(q.Id)?.Id ?? "", CodexTitle = JournalGuide(q.Id)?.Title ?? "",
-            Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z, n.PersonalName, n.Title, n.Label }).ToArray()
+            Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z, n.PersonalName, n.Title, n.Label,
+                // as the objective says him ("Verne (Berufsmentor)"): the words the client makes a link of
+                Said = Person(n.Id).Own, Named = named.Contains(n.Id) }).ToArray()
         };
     }
 }

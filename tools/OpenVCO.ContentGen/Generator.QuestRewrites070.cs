@@ -27,6 +27,9 @@ public sealed partial class Generator
         public string? Offer { get; set; }
         public string? Journal { get; set; }
         public string? Done { get; set; }
+        /// <summary>0 makes a 0.70 daily quest one-time (owner 2026-12-23: the restored hunts are not a daily loop).</summary>
+        public int? CooldownHours { get; set; }
+        public string? Category { get; set; }
         public Dictionary<string, string>? Original { get; set; }
     }
 
@@ -58,6 +61,8 @@ public sealed partial class Generator
             if (r.Offer is { Length: > 0 } offer) { q.Offer = offer; q.OfferKey = null; }
             if (r.Journal is { Length: > 0 } journal) { q.Journal = journal; q.JournalKey = null; }
             if (r.Done is { Length: > 0 } done) { q.Done = done; q.DoneKey = null; }
+            if (r.CooldownHours is { } hours) q.CooldownHours = hours > 0 ? hours : null;
+            if (r.Category is { Length: > 0 } category) q.Category = category;
             string original = r.Original?.GetValueOrDefault("Title070") is { Length: > 0 } title ? $" (0.70 '{title}')" : "";
             string lines = string.Join(", ", new[] { ("offer", r.Offer), ("journal", r.Journal), ("done", r.Done) }.Where(l => l.Item2 is { Length: > 0 }).Select(l => l.Item1));
             q.Source += $"; Reborn rewrite: {(q.Name != was.Trim('\'') ? $"renamed from {was}{original}, " : "")}{r.Why}{objective}"

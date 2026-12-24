@@ -34,7 +34,7 @@ public sealed class BotPetTests
 
     private static async Task<EmbeddedServer> StartAsync(Action<PopulationSettings> configure, bool population = true)
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-pursuit-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("pursuit");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
@@ -189,5 +189,32 @@ public sealed class BotPetTests
         Assert.True(called, "the bot did not call its pet with the whistle");
         Assert.True(fed, "the bot did not set its pet's auto-recover thresholds");
         Assert.Equal("Red Fox", PetCatalog.For(server.Context.Settings).ByKey[kind].Name);
+    }
+
+    [Client070InstallFact]
+    public async Task A_bot_keeps_its_pet_in_the_whistle_in_a_port_and_calls_it_in_the_suburb()
+    {
+        // rc10: a bot's Killer Bee (1520 HP) trotted beside the Athens Port arrival point and read as a wild monster
+        await using EmbeddedServer server = await StartAsync(_ => { }, population: false);
+        Persona persona = Only(PersonaCatalog.Adventurer(), "Keeper");
+        BotRunner runner = Runner(server, "ovbotkeep", persona);
+        using var stop = GameWait.Timeout(TimeSpan.FromSeconds(120));
+        Task running = runner.RunAsync(1, stop.Token);
+        Assert.True(await WaitAsync(() => Session(server, "Keeper") is { InWorld: true }, TimeSpan.FromSeconds(40)), "the bot did not log in");
+        const int athensPort = 1024002, athensSuburb = 1024999;
+        lock (server.Context.World.Sync)
+        {
+            ClientSession keeper = Session(server, "Keeper")!;
+            if (keeper.Scene != athensPort) keeper.EnterScene(athensPort);
+            Assert.Equal("dock", TownLife.PlaceOf(server.Context, athensPort, atSea: false));
+            PetRecord pet = keeper.GivePet("Killer Bee", 30)!;
+            Assert.True(keeper.SummonPet(pet));
+        }
+        bool recalled = await WaitAsync(() => Locked(server, () => Session(server, "Keeper")?.ActivePet == null), TimeSpan.FromSeconds(20));
+        lock (server.Context.World.Sync) Session(server, "Keeper")!.EnterScene(athensSuburb);
+        bool called = await WaitAsync(() => Locked(server, () => Session(server, "Keeper") is { Scene: athensSuburb, ActivePet: not null }), TimeSpan.FromSeconds(30));
+        await StopAsync(stop, running);
+        Assert.True(recalled, "the bot kept its pet out in Athens Port");
+        Assert.True(called, "the bot did not call its pet in Athens Suburb");
     }
 }

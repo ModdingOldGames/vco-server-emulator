@@ -51,6 +51,22 @@ namespace OpenVCO.Client.World
         /// <summary>Scene properties from 0x0c (Hour, WeatherType, WindLevel, Year, Month, Day, CityName...).</summary>
         public Dictionary<string, object> SceneProperties { get; } = new Dictionary<string, object>();
 
+        /// <summary>The city's weather spells (scene property CityWeather), times relative to <see cref="WeatherReadAt"/>; null
+        /// where a scene has none (the world map, islands, instances, a server without it).</summary>
+        public IReadOnlyList<WeatherSpell>? Weather { get; private set; }
+
+        /// <summary>GameClock.Seconds when <see cref="Weather"/> arrived.</summary>
+        public double WeatherReadAt { get; private set; }
+
+        /// <summary>The city's weather now (fair where there is none).</summary>
+        public WeatherNow WeatherNow => Weather == null ? new WeatherNow { RainIn = -1f } : WeatherSpells.At(Weather, GameClock.Seconds - WeatherReadAt);
+
+        internal void ReadWeather()
+        {
+            Weather = WeatherSpells.Read(SceneText("CityWeather"));
+            WeatherReadAt = GameClock.Seconds;
+        }
+
         /// <summary>The player (object id 1). Exists from the first own-properties message, kept across scenes.</summary>
         public Entity Self { get; } = new Entity(ProtocolConstants.SelfObjectId);
 

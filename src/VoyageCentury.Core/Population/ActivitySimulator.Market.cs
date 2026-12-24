@@ -49,7 +49,7 @@ public sealed partial class ActivitySimulator
 
     /// <summary>The recipes the bot can make now from what it carries.</summary>
     private List<RecipeDefinition> CraftableRecipes(CharacterRecord record)
-        => _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null
+        => _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null && !SlotItemGlut(record, r.Name)
                                      && r.Ingredients.All(i => _progress.Count(record, i.Name) >= i.Amount)).ToList();
 
     /// <summary>The recipe of the bot's market focus among <paramref name="recipes"/> (null: no craft focus or none makes it).</summary>
@@ -151,7 +151,7 @@ public sealed partial class ActivitySimulator
         foreach (RecipeDefinition recipe in _world.Recipes)
         {
             int level = _progress.SkillLevel(record, recipe.Category);
-            if (level <= 0 || level < recipe.SkillLevel || Pricing.IsProvision(recipe.Name) || MarketLedger.TradeGood(recipe.Name)) continue;
+            if (level <= 0 || level < recipe.SkillLevel || Pricing.IsProvision(recipe.Name) || MarketLedger.TradeGood(recipe.Name) || SlotItemGlut(record, recipe.Name)) continue;
             if (!KnowsRecipe(record, recipe) && !_world.ShopItems.Contains(recipe.Drawing)) continue;
             if (OwnedTool(record, recipe) == null && ShopTool(record, recipe) == null) continue;
             double success = book.Chance(recipe, level, CraftStuntLevel(record, recipe)) / 100.0;

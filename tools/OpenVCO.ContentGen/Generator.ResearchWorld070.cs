@@ -79,13 +79,13 @@ public sealed class ResearchWorld070Tables
             switch (c)
             {
                 case '"': quoted = true; break;
-                case ',': row.Add(field.ToString()); field.Clear(); break;
+                case ',': row.Add(HiddenCells.Reveal(field.ToString())); field.Clear(); break;
                 case '\r': break;
-                case '\n': row.Add(field.ToString()); field.Clear(); rows.Add(row); row = new List<string>(); break;
+                case '\n': row.Add(HiddenCells.Reveal(field.ToString())); field.Clear(); rows.Add(row); row = new List<string>(); break;
                 default: field.Append(c); break;
             }
         }
-        if (field.Length > 0 || row.Count > 0) { row.Add(field.ToString()); rows.Add(row); }
+        if (field.Length > 0 || row.Count > 0) { row.Add(HiddenCells.Reveal(field.ToString())); rows.Add(row); }
         return rows;
     }
 }

@@ -68,6 +68,18 @@ public sealed partial class Generator
     private FanPort? FanPortOf(string place)
         => _faq?.Ports.FirstOrDefault(p => FindPlace(p.Name) == place || FindPlace(Curated.PlaceAliases.GetValueOrDefault(Norm(p.Name), p.Name)) == place);
 
+    /// <summary>
+    /// 0.70 map marks whose position in the file is a typo: the mark lies outside the scene's walk patch and its map, so the
+    /// NPC placed at it could not be walked to, while the corrected spot is open ground at a building's door.
+    /// </summary>
+    private static readonly Dictionary<(int Scene, int Mark), (float X, float Z, string Why)> MarkTypos = new()
+    {
+        // Industrial Town colony, stage 4 (levels 7-10): mark6 'Guild' says y=301.0, 245 m north of the walk patch (z -314..69)
+        // and off the map; at z -301 it stands on open ground before the door of a hall in the town's south-east, as the
+        // Guild marks of the other stages stand before theirs (FindNpcTests walk-up test, 2026-12-23)
+        [(1702004, 6)] = (202.6f, -301f, "the sign of y is lost; the Guild Manager stands at (202.6, -301)"),
+    };
+
     private void BuildNpcs()
     {
         List<HandNpc> hand = HandNpcs();
@@ -86,7 +98,12 @@ public sealed partial class Generator
         var placed = new List<(SceneInfo Scene, Mark? Mark, string Role, Vector3 At, string Evidence)>();
         foreach (SceneInfo scene in _scenes.Values.OrderBy(s => s.Id))
             foreach (Mark mark in scene.Marks.Where(m => m.Kind == "npc" && m.Role != null))
-                placed.Add((scene, mark, mark.Role!, mark.Position, $"map mark '{mark.Text}' ({scene.Id}.ini mark{mark.Index})"));
+            {
+                if (MarkTypos.TryGetValue((scene.Id, mark.Index), out (float X, float Z, string Why) typo))
+                    placed.Add((scene, mark, mark.Role!, scene.Ground(typo.X, typo.Z, mark.Y),
+                        $"map mark '{mark.Text}' ({scene.Id}.ini mark{mark.Index}, at ({mark.X:0.##}, {mark.Z:0.##}) in the file: {typo.Why}) [medium]"));
+                else placed.Add((scene, mark, mark.Role!, mark.Position, $"map mark '{mark.Text}' ({scene.Id}.ini mark{mark.Index})"));
+            }
         // Tavern keepers: inside the tavern interior when the client has one, else at the tavern mark.
         foreach (SceneInfo scene in _scenes.Values.OrderBy(s => s.Id))
             foreach (Mark mark in scene.Marks.Where(m => m.Kind == "building" && m.Role == "tavern"))

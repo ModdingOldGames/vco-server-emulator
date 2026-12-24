@@ -245,7 +245,8 @@ public static class GeneratedContent
     /// <summary>Scene name key per scene (generated scenes.json NameKey = resource/ini/window/map/&lt;scene&gt;.ini "name").</summary>
     public static Dictionary<int, string> SceneNameKeys(EmulatorSettings settings)
         => (Read<SceneFile>(settings, "scenes.json")?.Scenes ?? []).Where(scene => scene.NameKey.Length > 0)
-            .GroupBy(scene => scene.Id).ToDictionary(group => group.Key, group => group.First().NameKey);
+            // 0.70's map file of Tortue City names Athens City (IDName00003353); trd001 is Tortue's own name
+            .GroupBy(scene => scene.Id).ToDictionary(group => group.Key, group => group.Key == 1521001 ? "trd001" : group.First().NameKey);
 
     private static T? Read<T>(EmulatorSettings settings, string file) where T : class
     {

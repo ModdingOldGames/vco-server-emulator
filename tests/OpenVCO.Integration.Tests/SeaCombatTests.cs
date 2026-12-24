@@ -174,6 +174,7 @@ public sealed class SeaCombatTests
         {
             Context.Settings.SeaCombat.Encounters = true;
             Sea.Random = new Random(2007);
+            Sea.Data.Rules.Wind.Enabled = false; // the travel time below is the ship's rated speed, not a contrary wind's
             rules.ChancePercentPer100Units = 1000;
             rules.WithoutCargoPercent = 100;
             rules.CooldownSeconds = 0;
@@ -220,6 +221,7 @@ public sealed class SeaCombatTests
         {
             OnServer(() =>
             {
+                Sea.Data.Rules.Wind.Enabled = true;
                 Context.Settings.SeaCombat.Encounters = false;
                 foreach (SeaNpcState ship in Sea.EncounterShipsOf(session).ToList()) Sea.Despawn(ship.Definition.Id);
                 return 0;
@@ -244,8 +246,8 @@ public sealed class SeaCombatTests
         {
             Assert.Contains(OnServer(() => Sea.All.Where(s => s.Definition.Scene == 1000001).ToList()), s => s.Definition.Boss && s.Definition.LuredByCargo);
             Assert.True(await client.PumpUntilAsync(() =>
-                client.World.Find(ring.Definition.Id)?.Int("S/SailTex") == SeaNpcDefinition.PirateBlackSailCloth, Wait),
-                "the world-map pirate did not show black sails");
+                client.World.Find(ring.Definition.Id)?.Int("S/SailTex") == ring.Definition.SailCloth, Wait),
+                "the world-map pirate did not show its sails");
             (float hx, float hz) = (ring.HomeX, ring.HomeZ);
             _output.WriteLine($"{ring.Definition.Name} (rank {ring.Definition.Rank}) at ({hx:F0}, {hz:F0})");
             client.Say(FormattableString.Invariant($"/tp {hx + 4f} {hz}"));
@@ -256,8 +258,8 @@ public sealed class SeaCombatTests
             Assert.Equal(ring.Definition.Name, copy.Definition.Name);
             Assert.True(ring.Engaged && ring.Gone, "the world-map ship stayed on the map");
             Assert.True(await client.PumpUntilAsync(() =>
-                client.World.Find(copy.Definition.Id)?.Int("S/SailTex") == SeaNpcDefinition.PirateBlackSailCloth, Wait),
-                "the pirate's offshore copy did not show black sails");
+                client.World.Find(copy.Definition.Id)?.Int("S/SailTex") == ring.Definition.SailCloth, Wait),
+                "the pirate's offshore copy did not show its sails");
             // Sinking the copy keeps the map ship away until its respawn.
             OnServer(() => { session.DamageSeaNpc(copy, copy.Hull + 1); return 0; });
             Assert.True(copy.Dead);

@@ -216,7 +216,14 @@ namespace OpenVCO.Protocol
         public const int Warehouse = 26;
         public const int KeepingBox = 30;
 
-        public const int BagSlots = 18;
+        /// <summary>Slots of a bag tab (Equipment, Articles, Items) of a new character; what a character has now is
+        /// BagSpace.Capacity on the server and the view's Capacity on the client.</summary>
+        public const int BagBaseSlots = 18;
+        /// <summary>The 9 x 4 cells of the 0.70 bag window: a tab never has more slots.</summary>
+        public const int BagMaxSlots = 36;
+        /// <summary>The ship's Article page before any ship chest, and with all three.</summary>
+        public const int ShipArticleBaseSlots = 18;
+        public const int ShipArticleMaxSlots = 36;
         public const int EquippedSlots = 8;
         public const int ShopSlots = 18;
         public const int CargoSlots = 6;

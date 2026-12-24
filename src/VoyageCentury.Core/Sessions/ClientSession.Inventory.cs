@@ -54,7 +54,7 @@ public sealed partial class ClientSession
         {
             var slots = OwnSlots(group.Key)!;
             int extra = group.Count(name => !slots.Values.Any(stack => stack.Name == name));
-            if (extra > FreeSlots(slots)) return false;
+            if (extra > FreeSlotsIn(group.Key)) return false;
         }
         return gear <= GearRoom();
     }
@@ -73,7 +73,7 @@ public sealed partial class ClientSession
             if (merge != null) merge.Amount += item.Amount;
             else
             {
-                int free = FreeSlot(articles, ViewId.BagSlots);
+                int free = FreeSlotIn(ViewId.BagArticle);
                 if (free == 0) continue;
                 articles[free] = item;
             }
@@ -88,6 +88,8 @@ public sealed partial class ClientSession
         _ => null,
     };
 
+    /// <remarks>Every item view of every window goes through here (bags, warehouse, stall, auction, trade, parcels). A stack
+    /// stored without its picture number takes it from the catalogue; the clients draw a plain disc for picture 0.</remarks>
     public static PropertyBag ItemProperties(ItemStack item, int slot, int? cost = null)
     {
         var bag = new PropertyBag
@@ -95,7 +97,7 @@ public sealed partial class ClientSession
             ["Name"] = item.Name,
             ["Index"] = slot,
             ["Amount"] = item.Amount,
-            ["Photo"] = item.Photo,
+            ["Photo"] = item.Photo != 0 ? item.Photo : ItemCatalog.PictureOf(item.Name),
             ["Kind"] = 1,
             ["ItemType"] = 1,
         };
@@ -211,7 +213,7 @@ public sealed partial class ClientSession
         CloseShop();
         CloseWarehouse();
         SetHand(null);
-        if (stock.ContainsKey(ViewId.TradeGoods)) StowTradeGoods();
+        if (stock.ContainsKey(ViewId.TradeGoods) && !DrawsItemModels) StowTradeGoods();
         foreach ((int view, List<string> goods) in stock)
         {
             bool bourse = view == ViewId.TradeGoods;
@@ -270,11 +272,11 @@ public sealed partial class ClientSession
             Send(ViewPackets.UpdateItem(ViewId.TradeGoods, slot, new PropertyBag { ["Cost"] = cost, ["ShowPrice"] = cost }), "(market price)");
         }
         foreach (int slot in Cargo.Keys.Order().ToList()) PriceOwnItem(ViewId.Cargo, slot);
+        foreach (int slot in Items.Where(pair => TradeGoods(pair.Value.Name)).Select(pair => pair.Key).Order().ToList()) PriceOwnItem(ViewId.BagItems, slot);
         SendGoodsInfo(shelf);
     }
 
-    private bool MayTrade(string name)
-        => ItemCatalog.Number(name, "Level", 1) <= Math.Max(1, UniqueSkillLevel("US_TRADE"));
+    private bool MayTrade(string name) => TradeRules.MayPurchase(name, UniqueSkillLevel("US_TRADE"));
 
     private bool Sellable(string name) => TradeGoods(name) == _shop.ContainsKey(ViewId.TradeGoods);
 
@@ -294,17 +296,19 @@ public sealed partial class ClientSession
         Send(ViewPackets.UpdateItem(view, slot, prices), "(sale price)");
     }
 
+    /// <summary>The 0.70 client sells to a Trader from the cabin cells of its window only, so its goods in the bag (gathered,
+    /// looted, quest goods) go into the cabin when that window opens; without a cost they may come out again
+    /// (TakeFromCabin). OpenVCO sells them from the bag.</summary>
     private void StowTradeGoods()
     {
         foreach ((int slot, ItemStack item) in Items.Where(pair => TradeGoods(pair.Value.Name)).OrderBy(pair => pair.Key).ToList())
         {
-            int target = Cargo.FirstOrDefault(pair => pair.Value.Name == item.Name).Key;
-            if (target == 0) target = FreeSlot(Cargo, ViewId.CargoSlots);
+            int target = CabinSlotFor(item.Name, item.Cost > 0);
             if (target == 0) continue;
             Items.Remove(slot);
             if (Cargo.TryGetValue(target, out ItemStack? stack))
             {
-                stack.Cost = (int)(((long)stack.Cost * stack.Amount + (long)item.Cost * item.Amount) / (stack.Amount + item.Amount));
+                stack.Cost = MixedCost(stack.Cost, stack.Amount, item.Cost, item.Amount);
                 stack.Amount += item.Amount;
             }
             else
@@ -335,7 +339,7 @@ public sealed partial class ClientSession
                 if (stack != null) stack.Amount += item.Amount;
                 else
                 {
-                    int target = FreeSlot(supply, ViewId.BagSlots);
+                    int target = FreeSlot(supply, BagSpace.ShipCapacity(record));
                     if (target == 0) continue;
                     supply[target] = item;
                 }
@@ -377,9 +381,6 @@ public sealed partial class ClientSession
     /// </summary>
     public static bool Unstackable(string name) => Wearable(name);
 
-    private static int FreeSlots(Dictionary<int, ItemStack> slots)
-        => Enumerable.Range(1, ViewId.BagSlots).Count(slot => !slots.ContainsKey(slot));
-
     /// <summary>
     /// 0.70's words for a bag page without room (client string table OTHER 7, the auto-pickup notice "Your package doesn't
     /// have enough space. Pick the item up after clearing your package or changing auto pickup settings.", first sentence).
@@ -389,7 +390,7 @@ public sealed partial class ClientSession
     /// <summary>Single slots open for gear: the bag's Equipment page only. 0.70 keeps each article on its own page (its
     /// auto-pickup counts the free slots "in its bag tab", docs/autoplay-070.md); a full Equipment page refuses gear rather
     /// than spilling it onto the Item page (Supremus rc10: crafted clothes landed on the Item page).</summary>
-    private int GearRoom() => FreeSlots(Bags[ViewId.BagEquip]);
+    private int GearRoom() => FreeSlotsIn(ViewId.BagEquip);
 
     /// <summary>Puts <paramref name="amount"/> copies of a gear article on the Equipment page, one per slot. All or nothing:
     /// false (and nothing placed) when the copies do not all fit.</summary>
@@ -400,7 +401,7 @@ public sealed partial class ClientSession
         {
             const int view = ViewId.BagEquip;
             Dictionary<int, ItemStack> slots = Bags[view];
-            int slot = FreeSlot(slots, ViewId.BagSlots);
+            int slot = FreeSlotIn(view);
             slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = 1 }, quality);
             Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);
             PriceOwnItem(view, slot);
@@ -424,8 +425,8 @@ public sealed partial class ClientSession
                 for (int i = 0; i < extra; i++)
                 {
                     var copy = new ItemStack { Name = stack.Name, Photo = stack.Photo, Amount = 1, Cost = stack.Cost };
-                    Dictionary<int, ItemStack> target = FreeSlot(Bags[ViewId.BagEquip], ViewId.BagSlots) != 0 ? Bags[ViewId.BagEquip] : Items;
-                    int free = FreeSlot(target, ViewId.BagSlots);
+                    Dictionary<int, ItemStack> target = FreeSlotIn(ViewId.BagEquip) != 0 ? Bags[ViewId.BagEquip] : Items;
+                    int free = FreeSlot(target, BagCapacity);
                     if (free != 0)
                     {
                         target[free] = copy;
@@ -472,8 +473,8 @@ public sealed partial class ClientSession
         }
         else
         {
-            free = FreeSlot(Bags[target], ViewId.BagSlots);
-            if (free == 0 && FreeSlot(Items, ViewId.BagSlots) is int spare and > 0)
+            free = FreeSlotIn(target);
+            if (free == 0 && FreeSlotIn(ViewId.BagItems) is int spare and > 0)
             {
                 target = ViewId.BagItems;
                 free = spare;
@@ -622,8 +623,8 @@ public sealed partial class ClientSession
                 continue;
             }
             Dictionary<int, ItemStack> bag = Bags[ViewId.BagEquip];
-            int free = FreeSlot(bag, ViewId.BagSlots);
-            if (free == 0) { bag = Items; free = FreeSlot(bag, ViewId.BagSlots); }
+            int free = FreeSlot(bag, BagCapacity);
+            if (free == 0) { bag = Items; free = FreeSlot(bag, BagCapacity); }
             if (free == 0) { worn[slot] = item; continue; }
             bag[free] = item;
         }
@@ -636,6 +637,7 @@ public sealed partial class ClientSession
     {
         if (!Items.TryGetValue(index, out ItemStack? item)) return false;
         if (item.Name == ProvisionItem) return true;
+        if (TryUseSlotUnlock(ViewId.BagItems, index)) return true;
         // whistles, capture food, kits, pet medicine, pet skill books, pet bags and gear (ClientSession.PetTaming.cs)
         if (ReadDiscoveryChart(item.Name)) return true;
         if (UseCrewKit(index, item.Name)) return true;
@@ -729,6 +731,10 @@ public sealed partial class ClientSession
         return (int)Math.Max(0, most);
     }
 
+    /// <summary>What a trader's buy offer for these goods would allow, without the refusal messages (0: refused, as
+    /// MostBuyable; ignores the purse).</summary>
+    public int TradeGoodsOffer(string goods) => TradeGoods(goods) && !MayTrade(goods) ? 0 : RoomFor(goods);
+
     private int RoomFor(string name)
     {
         // provisions are loaded aboard: they count toward the ship's load like the cargo (Soldier96 rc6 SHIP-04)
@@ -741,8 +747,7 @@ public sealed partial class ClientSession
         if (TradeGoods(name))
         {
             if (!Cargo.Values.Any(stack => stack.Name == name) && FreeSlot(Cargo, ViewId.CargoSlots) == 0) return 0;
-            float weight = ItemCatalog.Weight(name);
-            return weight <= 0 ? MostAtOnce : Math.Max(0, (int)((ShipLoadMax - ShipLoad) / weight));
+            return TradeRules.UnitsByWeight(name, ShipLoadMax - ShipLoad, MostAtOnce);
         }
         if (Unstackable(name)) return GearRoom();
         return HasRoomFor(name) ? MostAtOnce : 0;
@@ -777,7 +782,7 @@ public sealed partial class ClientSession
         }
         else
         {
-            AddBought(StackView(entry.Name), ViewId.BagSlots, entry, count, 0);
+            AddBought(StackView(entry.Name), Capacity(StackView(entry.Name)), entry, count, 0);
             if (entry.Name == ProvisionItem) RefreshSupplies();
         }
         long price = (long)entry.Cost * count;
@@ -795,17 +800,18 @@ public sealed partial class ClientSession
     private void AddBought(int view, int capacity, ShopEntry entry, int count, int cost)
     {
         Dictionary<int, ItemStack> slots = OwnSlots(view)!;
-        int slot = slots.FirstOrDefault(pair => pair.Value.Name == entry.Name && pair.Value.Pet == null).Key;
-        if (slot == 0)
+        int slot = view == ViewId.Cargo ? CabinSlotFor(entry.Name, bought: cost > 0)
+            : slots.FirstOrDefault(pair => pair.Value.Name == entry.Name && pair.Value.Pet == null).Key;
+        if (slot == 0 || !slots.ContainsKey(slot))
         {
-            slot = FreeSlot(slots, capacity);
+            if (slot == 0) slot = FreeSlot(slots, capacity);
             slots[slot] = new ItemStack { Name = entry.Name, Photo = entry.Photo, Amount = count, Cost = cost };
             Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), "(bought item)");
         }
         else
         {
             ItemStack stack = slots[slot];
-            if (cost > 0) stack.Cost = (int)(((long)stack.Cost * stack.Amount + (long)cost * count) / (stack.Amount + count));
+            if (cost > 0) stack.Cost = MixedCost(stack.Cost, stack.Amount, cost, count);
             stack.Amount += count;
             Send(ViewPackets.UpdateItem(view, slot, new PropertyBag { ["Amount"] = stack.Amount }), "(bought item)");
         }
@@ -975,7 +981,6 @@ public sealed partial class ClientSession
         CompactBags();
         MoveSeaLogbooksToShip();
         SortMaterials();
-        StowTradeGoods();
         MigrateLegacyWear();
         RehomeWornNets();
         RehomeWornTools();
@@ -986,15 +991,13 @@ public sealed partial class ClientSession
     {
         foreach ((int view, Dictionary<int, ItemStack> slots) in Bags.OrderBy(pair => pair.Key))
         {
-            int capacity = view == ViewId.Equipped ? ViewId.EquippedSlots : view == ViewId.Cargo ? ViewId.CargoSlots
-                : view == ViewId.ShipEquip ? ViewId.ShipEquipSlots : ViewId.BagSlots;
-            Send(ViewPackets.Create(view, capacity), $"(view {view})");
+            Send(ViewPackets.Create(view, Capacity(view)), $"(view {view})");
             foreach ((int slot, ItemStack item) in slots.OrderBy(pair => pair.Key))
                 Send(ViewPackets.AddItem(view, slot, ItemProperties(item, slot)), $"(view {view} item {item.Name})");
         }
         Send(ViewPackets.Create(ViewId.Ship, 1), "(ship view)");
         Send(ViewPackets.AddItem(ViewId.Ship, 1, ShipDetails()), "(ship details)");
-        Send(ViewPackets.Create(ViewId.BagItems, ViewId.BagSlots), "(bag view)");
+        Send(ViewPackets.Create(ViewId.BagItems, BagCapacity), "(bag view)");
         foreach ((int slot, ItemStack item) in Items.OrderBy(pair => pair.Key))
             Send(ViewPackets.AddItem(ViewId.BagItems, slot, ItemProperties(item, slot)), $"(bag item {item.Name})");
     }

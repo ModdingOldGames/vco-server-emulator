@@ -246,9 +246,12 @@ public sealed class MonsterHpFitTests
         }
         Assert.Equal(folder == "generated" ? 5 : 0, lair);
         // Live counts of the stopwatch videos: 10 crabs and 8 sea turtles a generated dock beach, 2 of each level-10 suburb mini-boss.
-        // (The research places crabs and turtles on the docks of the starter cities Beirut, Istanbul and Alexandria.)
-        Assert.All(spawns.Where(s => Text(s, "Name") == "Crab" && Int(s, "Scene") is 1026002 or 1030002 or 1032002).GroupBy(s => Int(s, "Scene")), g => Assert.Equal(10, g.Count()));
-        Assert.Equal(3, spawns.Where(s => Text(s, "Name") == "Crab" && Int(s, "Scene") is 1026002 or 1030002 or 1032002).Select(s => Int(s, "Scene")).Distinct().Count());
+        // (The research places crabs and turtles on the docks of the starter cities Beirut, Istanbul and Alexandria; Istanbul
+        // Port keeps no monsters since 2026-12-22, owner. The 1.21 tables predate that and are not regenerated here.)
+        int[] crabDocks = folder == "generated" ? [1030002, 1032002] : [1026002, 1030002, 1032002];
+        Assert.All(spawns.Where(s => Text(s, "Name") == "Crab" && crabDocks.Contains(Int(s, "Scene"))).GroupBy(s => Int(s, "Scene")), g => Assert.Equal(10, g.Count()));
+        Assert.Equal(crabDocks.Length, spawns.Where(s => Text(s, "Name") == "Crab" && crabDocks.Contains(Int(s, "Scene"))).Select(s => Int(s, "Scene")).Distinct().Count());
+        if (folder == "generated") Assert.DoesNotContain(spawns, s => Int(s, "Scene") == 1026002);
         Assert.All(spawns.Where(s => Text(s, "Name") == "Greedy Merchant").GroupBy(s => Int(s, "Scene")), g => Assert.Equal(2, g.Count()));
     }
 

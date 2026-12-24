@@ -92,8 +92,8 @@ public sealed partial class Generator
         {
             int sceneId = group.Key.Scene;
             ItemCsv.Row first = group.First();
-            string bboName = first["bbo_name"];
             string name070 = _client.Name(group.Key.Key) ?? "";
+            string bboName = HiddenCells.Has(first["bbo_name"]) ? name070.Length > 0 ? name070 : group.Key.Key : first["bbo_name"];
             var names = new HashSet<string>(new[] { BboNorm(bboName), name070.Length > 0 ? BboNorm(name070) : "" }.Where(n => n.Length > 0));
             string where = $"{sceneId} {(_scenes.TryGetValue(sceneId, out SceneInfo? si) ? si.Name : first["scene_name"])}";
             void Skip(string why) { skipped++; _bboSpawnRows.Add(new { Scene = where, Bbo = bboName, group.Key.Key, Action = "not placed", Why = why }); }
@@ -284,7 +284,8 @@ public sealed partial class Generator
     private void ApplyBboGuardsAndPlants070()
     {
         List<ItemCsv.Row> guards = ItemCsv.Read(BboFile("bbo_atlas_guards_070.csv"));
-        int posts = 0, dropped = 0;
+        int posts = 0, dropped = 0, doubles = 0;
+        var standing = new List<(int Scene, float X, float Z)>();
         foreach (ItemCsv.Row g in guards)
         {
             int sceneId = g.Int("scene") ?? 0;
@@ -303,6 +304,11 @@ public sealed partial class Generator
                 (x, y, z, facing) = (move.X, move.Y, move.Z, move.Facing);
                 moved = $"; moved by hand: {move.Why}";
             }
+            // the survey lists a few guards twice, on one spot with another facing (tenths of a degree): the first row stays. Guards
+            // BBO shows side by side that end on one spot of our ground are the server's to sort out (CityGuards.InstallTownPosts).
+            float bx = BboF(g, "x"), bz = BboF(g, "z");
+            if (standing.Any(s => s.Scene == sceneId && Flat(s.X, s.Z, bx, bz) < 0.5f)) { doubles++; _bboSpawnNotes.Add($"guard post {sceneId} ({bx:0.#}, {bz:0.#}) facing {facing}: the same guard again, dropped"); continue; }
+            standing.Add((sceneId, bx, bz));
             int model = g.Int("model") ?? 0;
             float patrol = BboF(g, "patrol");
             _bboGuardPosts.Add(new
@@ -315,7 +321,7 @@ public sealed partial class Generator
             });
             posts++;
         }
-        _notes.Add($"BBO guards: {posts} posts in {_bboGuardScenes.Count} scenes for the server's CityGuards (generated/guards.json), {dropped} dropped");
+        _notes.Add($"BBO guards: {posts} posts in {_bboGuardScenes.Count} scenes for the server's CityGuards (generated/guards.json), {dropped} dropped, {doubles} listed twice");
 
         int plants = 0, noKind = 0;
         var plantScenes = new HashSet<int>();
@@ -351,7 +357,7 @@ public sealed partial class Generator
         // BBO's facing only where it does not put the nose in our geometry (the server's walls differ from BBO's in places)
         bool FacingClear(NpcOut n, int heading) => Standing(n.Scene) is not { } g || g.ClearAhead(n.X, n.Z, heading, n.Y) >= StandingGround.FacingClear;
         var used = new HashSet<NpcOut>();
-        foreach (ItemCsv.Row r in rows.OrderBy(r => r.Int("scene")).ThenBy(r => r["name"], StringComparer.Ordinal))
+        foreach (ItemCsv.Row r in rows.OrderBy(r => r.Int("scene")).ThenBy(r => r.Int("name_order")).ThenBy(r => r["name"], StringComparer.Ordinal))
         {
             int sceneId = r.Int("scene") ?? 0;
             string name = r["name"], key = r["key"];

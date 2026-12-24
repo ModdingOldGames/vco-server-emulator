@@ -332,8 +332,8 @@ public sealed partial class ClientSession
 
     private int PromotionCost()
     {
-        SkillRules rules = Rule.Skills;
-        return Character.AdvancedSkills.Count >= rules.FreePromotions ? rules.PaidPromotionFee : rules.PromotionFee;
+        int fee = PlaceFee(Character.AdvancedSkills.Count);
+        return fee > 0 && Character.PromotionCredit > 0 ? 0 : fee;
     }
 
     public List<object[]> ProgressSkillRows() => SkillKeys().Select(key => SkillRow(key, SkillLevel(key))).ToList();
@@ -346,10 +346,9 @@ public sealed partial class ClientSession
             Send(TablePackets.Rows(GameTables.Skill, ProgressSkillRows()), "(skills)");
         }
         SendTable(ProgressTables.SkillAdv, Character.AdvancedSkills.Select(key => new object[] { key, 1 }), clear);
-        SendTable(ProgressTables.UniqueSkill, Character.UniqueSkills.Select(entry => new object[]
-        {
-            entry.Key, entry.Level, CommandGrid(entry.Key), UniqueSkillCatalog.FirstOrDefault(definition => definition.Key == entry.Key)?.Skill ?? "",
-        }), clear);
+        if (!IsBot) _itemSkillRows = WornItemSkills();
+        SendTable(ProgressTables.UniqueSkill, UniqueSkillTableRows(), clear);
+        SendItemSkillEffects();
         string fighting = FightingSkill();
         if (Properties.Text("FightSkill") != fighting) SetKnownProperty("FightSkill", fighting);
         // Vendition raises the booth's limits (ClientSession.ProfessionStunts).
@@ -416,8 +415,8 @@ public sealed partial class ClientSession
 
     public bool TutorCommand(int kind, string name)
     {
-        if (kind is < 1 or > 6) return false;
-        // every Skill Tutor request (learn, promote, stunt learn / upgrade / efface, title, demote) needs a tutor at hand:
+        if (kind is < 1 or > 7) return false;
+        // every Skill Tutor request (learn, promote, stunt learn / upgrade / erase, title, demote, reset) needs a tutor at hand:
         // the window stays open after walking away, and a crafted "Skill n key" must not teach from across the map
         if (!NearSkillTutor())
         {
@@ -442,7 +441,10 @@ public sealed partial class ClientSession
                 DemoteSkill(name);
                 return true;
             case 6:
-                ForgetUniqueSkill(name);
+                EraseSpecialSkills(name);
+                return true;
+            case 7:
+                ResetProfessionPoints(name);
                 return true;
             default:
                 return false;
@@ -464,8 +466,21 @@ public sealed partial class ClientSession
             && (npc.X - x) * (npc.X - x) + (npc.Z - z) * (npc.Z - z) <= TutorReach * TutorReach);
     }
 
+    /// <summary>The UniqueSkill table: the learned stunts, then the active skills of the worn equipment (ClientSession.ItemSkills).</summary>
+    private List<object[]> UniqueSkillTableRows() => Character.UniqueSkills.Select(entry => new object[]
+        {
+            entry.Key, entry.Level, CommandGrid(entry.Key), UniqueSkillCatalog.FirstOrDefault(definition => definition.Key == entry.Key)?.Skill ?? "",
+        }).Concat(ItemSkillTableRows()).ToList();
+
     public void UseUniqueSkill(int row, int itemView = 0, int itemIndex = 0)
     {
+        if (row >= Character.UniqueSkills.Count && row < Character.UniqueSkills.Count + _itemSkillRows.Count)
+        {
+            if (Stunned) SystemMessage("You are stunned.");
+            else if (Silenced) SystemMessage("You are silenced.");
+            else UseItemSkillRow(row - Character.UniqueSkills.Count);
+            return;
+        }
         if (row < 0 || row >= Character.UniqueSkills.Count)
         {
             SystemMessage("You have not learned that special skill.");
@@ -929,6 +944,7 @@ public sealed partial class ClientSession
         Send(ChatPackets.Script(0, "laAdvSkill" + promote), "(tutor promotions)");
         for (int i = 0; i < unique.Count; i++) Send(ChatPackets.Script(0, (i == 0 ? "laUSkill" : "laUSkill+") + unique[i]), "(tutor special skills)");
         Send(ChatPackets.Script(0, "laTitle" + titles), "(tutor titles)");
+        SendResetList();
     }
 
     /// <summary>Highest special-skill level the tutor being talked to teaches (npcs.json StuntCap; any level elsewhere).</summary>
@@ -955,7 +971,12 @@ public sealed partial class ClientSession
         return null;
     }
 
-    private int UniqueSkillCost(string key) => Rule.Skills.StuntPrice(UniqueSkillLevel(key) + 1);
+    /// <summary>Silver for the next level: the price list, less what tuition credit covers.</summary>
+    private int UniqueSkillCost(string key)
+    {
+        int price = Rule.Skills.StuntPrice(UniqueSkillLevel(key) + 1);
+        return price - (int)Math.Clamp(Character.TuitionCredit, 0, price);
+    }
 
     private int TutorOrder(UniqueSkillDefinition definition)
     {
@@ -972,17 +993,6 @@ public sealed partial class ClientSession
             return false;
         }
         SetMoney(Money - price);
-        return true;
-    }
-
-    private bool PayPoints(int points)
-    {
-        if (Character.GamePoints < points)
-        {
-            SystemMessage($"That costs {points} points and you have {Character.GamePoints}.");
-            return false;
-        }
-        Character.GamePoints -= points;
         return true;
     }
 
@@ -1046,7 +1056,7 @@ public sealed partial class ClientSession
         else Character.LearnedSkills[key] = level;
         if (!learned) return;
         if (Rule.Skills.GrantedStunts.TryGetValue(key, out string? stunt) && UniqueSkillLevel(stunt) == 0)
-            Character.UniqueSkills.Add(new UniqueSkillEntry { Key = stunt, Level = 1 });
+            Character.UniqueSkills.Add(new UniqueSkillEntry { Key = stunt, Level = 1, Paid = 0 });
         // The tutor hands over the basic tool only to a pupil who has none: a bought axe got the free one stacked onto it
         // (one slot, Amount 2), which the client showed as one axe until the next login ("the axe duplicates").
         if (Rule.Skills.GrantedTools.TryGetValue(key, out string? tool) && OwnedAnywhere(tool) == 0 && HasRoomFor(tool))
@@ -1087,25 +1097,13 @@ public sealed partial class ClientSession
             SystemMessage("Phase 2 skills have reached maximum amount. So this skill cannot be promoted to phase 2 skill!");
             return;
         }
-        if (!Pay(PromotionCost())) return;
+        int cost = PromotionCost(), place = PlaceFee(Character.AdvancedSkills.Count);
+        if (!Pay(cost)) return;
+        Character.PromotionFees += cost;
+        if (cost < place) Character.PromotionCredit--;
         Character.AdvancedSkills.Add(key);
         TutorDone($"promotes {key}");
         TutorUpgrade(key, level, promotion: true);
-    }
-
-    private void DemoteSkill(string key)
-    {
-        if (!Character.AdvancedSkills.Contains(key))
-        {
-            SystemMessage("That skill has not been promoted.");
-            return;
-        }
-        if (!PayPoints(Rule.Skills.DemotePoints)) return;
-        Character.AdvancedSkills.Remove(key);
-        SetSkillLevel(key, Math.Min(SkillLevel(key), Rule.Skills.PhaseOneCap));
-        Character.SkillExperience.Remove(key);
-        Character.UniqueSkills.RemoveAll(entry => UniqueSkillCatalog.Any(definition => definition.Key == entry.Key && definition.Skill == key));
-        TutorDone($"demotes {key}");
     }
 
     private void LearnUniqueSkill(string key)
@@ -1141,25 +1139,17 @@ public sealed partial class ClientSession
             SystemMessage("Not enough silver coins to learn the special skill / promote.");
             return;
         }
-        SetMoney(Money - UniqueSkillCost(key));
-        if (entry == null) Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = 1 });
-        else entry.Level++;
+        int tuition = UniqueSkillCost(key);
+        long credit = Rule.Skills.StuntPrice(next) - tuition;
+        SetMoney(Money - tuition);
+        Character.TuitionCredit -= credit;
+        if (entry == null) Character.UniqueSkills.Add(entry = new UniqueSkillEntry { Key = key, Level = 0, Paid = 0 });
+        (long paid, long credited) = PaidFor(entry);
+        (entry.Paid, entry.Credit) = (paid + tuition, credited + credit);
+        entry.Level++;
         TutorDone($"raises {key} to {UniqueSkillLevel(key)}");
         TutorUpgrade(key, UniqueSkillLevel(key));
         OnLessonTaken(key);
-    }
-
-    private void ForgetUniqueSkill(string key)
-    {
-        if (UniqueSkillLevel(key) <= 0)
-        {
-            SystemMessage("You have not learned that special skill.");
-            return;
-        }
-        if (!PayPoints(Rule.Skills.ForgetStuntPoints)) return;
-        Character.UniqueSkills.RemoveAll(entry => entry.Key == key);
-        _skillReady.Remove(key);
-        TutorDone($"forgets {key}");
     }
 
     private void ApplyForTitle(string key)
@@ -1212,7 +1202,7 @@ public sealed partial class ClientSession
     {
         (float x, float z) = Mover!.Now();
         List<MonsterDefinition> near = Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && !Context.World.Monster(monster, Copy).Dead)
+            .Where(monster => monster.Scene == Scene && MaySee(monster) && !Context.World.Monster(monster, Copy).Dead)
             .Where(monster => Distance(monster, x, z) <= SkillReach)
             .ToList();
         return near.FirstOrDefault(monster => monster.Id == CombatTarget) ?? near.MinBy(monster => Distance(monster, x, z));

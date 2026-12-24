@@ -51,6 +51,11 @@ public sealed class BuffDefinition
     public string? Practice { get; set; }
     public List<string> Items { get; set; } = [];
     public List<BuffProc>? Procs { get; set; }
+    /// <summary>An active skill's cooldown in seconds and SP cost (0.70 text "Lasts 30 sec. 120 sec cooldown. Costs 100 SP."). An
+    /// equipment item skill with a cooldown is used, not worn: it gives its stats only while it runs (ClientSession.ItemSkills.cs).</summary>
+    public int Cooldown { get; set; }
+    public int SpCost { get; set; }
+    public bool Active => Cooldown > 0;
 
     public bool Has(string flag) => Flags.Contains(flag);
 

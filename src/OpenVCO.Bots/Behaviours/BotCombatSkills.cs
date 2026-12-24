@@ -209,6 +209,10 @@ namespace OpenVCO.Bots.Behaviours
             /// <summary>After a lost deck fight (the ship counts as sunk, docs/research/boarding.md) the bot sinks its targets
             /// with the guns for a while instead of boarding them again: a novice lost every boarding of 766's Peg Legs.</summary>
             internal double NoBoardingUntil;
+            /// <summary>The captain's deck strength (level, attack, crew room) when he last lost a deck fight: he boards again
+            /// only once it has changed, not unchanged into the same defeat (766's Peg Legs beat a bare-handed novice every time;
+            /// docs/research/boarding.md). Empty: no deck fight lost.</summary>
+            internal string LostBoardingAs = "";
             internal string? Pending;
             internal double PendingAt;
             /// <summary>Target marked debuffed by the strike about to be used (Mark), then by the pending one (Use): a refused
@@ -272,7 +276,11 @@ namespace OpenVCO.Bots.Behaviours
         {
             // the server's boarding lines: "Grappling hooks fly: you board the ...", "... boards your ship!", "Pirates of the ... board your ship!"
             if (text.Contains("you board the") || text.Contains("boards your ship") || text.Contains("board your ship")) s.BoardedAt = c.Time;
-            if (text.Contains("Your ship is sunk: you are taken back to port")) s.NoBoardingUntil = c.Time + 1800;
+            if (text.Contains("Your ship is sunk: you are taken back to port"))
+            {
+                s.NoBoardingUntil = c.Time + 1800;
+                s.LostBoardingAs = DeckStrength(c);
+            }
             string? key = s.Pending;
             if (key == null || c.Time - s.PendingAt > 3) return;
             double backoff;
@@ -665,13 +673,26 @@ namespace OpenVCO.Bots.Behaviours
             bool favourable = own > 0.4 && (own >= theirs + 0.1 || !p.Pvp && own >= 0.6);
             if (distance <= RamReach && favourable && Ready(c, "US_BUMP")) return Use(c, "US_BUMP", $"ram ({own:P0} against {theirs:P0})");
             int crew = c.Self.Int("NumSailor"), crewMax = Math.Max(1, c.Self.Int("NumSailorMax", crew));
-            if (distance <= GrappleReach && (p.Boarding || theirs <= 0.4 && c.Time >= s.NoBoardingUntil) && own >= 0.5 && crew * 2 >= crewMax && Ready(c, "US_HOOK"))
+            // board a crippled ship with a full crew (the deck crew's HP is 3 a healthy sailor aboard), never straight after a
+            // lost deck fight and never again unchanged into the same defeat: then the guns finish it
+            bool mayBoard = MayBoard(c);
+            if (distance <= GrappleReach && (p.Boarding || theirs <= 0.4) && mayBoard && own >= 0.5 && crew * 10 >= crewMax * 9 && Ready(c, "US_HOOK"))
                 return Use(c, "US_HOOK", $"board ({theirs:P0} hull left)");
             if (p.TargetFleeing && distance > p.Range * 0.9f && distance < p.Range * 2.5f && Ready(c, "US_CHASE", 100)) return Use(c, "US_CHASE", "after it");
             if (distance <= p.Range && own < 0.7 && theirs > 0.3 && !Active(c, "US_ATTACK") && Ready(c, "US_ATTACK", Learned(c, "US_SHIPBUILDING3") ? 100 : 0))
                 return Use(c, "US_ATTACK", "slugging it out");
             return false;
         }
+
+        /// <summary>The bot may grapple now: not within half an hour of a lost deck fight, nor unchanged since it.</summary>
+        public static bool MayBoard(BotContext c)
+        {
+            State s = Of(c);
+            return c.Time >= s.NoBoardingUntil && (s.LostBoardingAs.Length == 0 || s.LostBoardingAs != DeckStrength(c));
+        }
+
+        /// <summary>What the captain brings to a deck fight as the bot can see it: his level, attack and crew room.</summary>
+        private static string DeckStrength(BotContext c) => $"{c.Self.Int("Level")}/{c.Self.Int("AT")}/{c.Self.Int("NumSailorMax")}";
 
         /// <summary>Picks the cannonball for the target from what the magazine holds (ammunition view 9, a left click selects
         /// a kind for both batteries) [server ClientSession.SelectAmmunition].</summary>

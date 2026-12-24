@@ -11,19 +11,30 @@ namespace VoyageCentury.Core.Population;
 /// itself (a cosmetic simulation, like the 0.70 login harbour's [NPCn] walkers) and asks the server once per scene for
 /// lines: "TownLife Gossip" answers "TownGossip &lt;culture&gt; &lt;place&gt; &lt;count&gt; (&lt;kind&gt; &lt;tok line&gt;)...". Kinds: "gossip" (about real
 /// bots and players: their histories, trades, discoveries, sunk ships), "you" (the asker's own deeds), "market" (recent
-/// trades in this port), and the hand-written "common", "dock", "tavern", "night" and "culture" lines of
-/// data/game/town-chatter.json.
+/// trades in this port), and the hand-written "common", "dock", "tavern", "night", "drunk", "child",
+/// "rain", "watch", "smoke" and "culture" lines of data/game/town-chatter.json.
 /// </summary>
 public static class TownLife
 {
     public sealed class Chatter
     {
         public Dictionary<string, List<string>> Cities { get; set; } = [];
+
+        /// <summary>The culture key of a city by its English name ("Athens", "Athens City"); "" for none.</summary>
+        public string CultureOf(string city)
+            => city.Length == 0 ? "" : Cities.FirstOrDefault(c => c.Value.Any(name => city.StartsWith(name, StringComparison.OrdinalIgnoreCase))).Key ?? "";
         public List<string> Common { get; set; } = [];
         public List<string> Dock { get; set; } = [];
         public List<string> Tavern { get; set; } = [];
         public List<string> Night { get; set; } = [];
+        /// <summary>Lines the client gives to one kind of person or weather only (docs/city-life.md "Day and night").</summary>
+        public List<string> Drunk { get; set; } = [];
+        public List<string> Child { get; set; } = [];
+        public List<string> Rain { get; set; } = [];
+        public List<string> Watch { get; set; } = [];
         public Dictionary<string, List<string>> Cultures { get; set; } = [];
+        /// <summary>What a man with a pipe says, by part of the world (<see cref="SmokeOf"/>).</summary>
+        public Dictionary<string, List<string>> Smoke { get; set; } = [];
     }
 
     /// <summary>At most this many gossip lines about bots and players per answer.</summary>
@@ -58,11 +69,7 @@ public static class TownLife
     /// <summary>The culture key (town-chatter.json Cities) of a scene's city: "north", "ottoman", "japan"...; "" for none.</summary>
     public static string CultureOf(ServerContext context, int scene)
     {
-        string city = CityOf(context, scene);
-        if (city.Length == 0) return "";
-        foreach ((string culture, List<string> cities) in ChatterOf(context).Cities)
-            if (cities.Any(c => city.StartsWith(c, StringComparison.OrdinalIgnoreCase))) return culture;
-        return "";
+        return ChatterOf(context).CultureOf(CityOf(context, scene));
     }
 
     // A city's map number is not a reliable class. Salinas ends in 003
@@ -147,9 +154,23 @@ public static class TownLife
         lines.AddRange(chatter.Dock.Select(s => ("dock", Fill(s))));
         lines.AddRange(chatter.Tavern.Select(s => ("tavern", Fill(s))));
         lines.AddRange(chatter.Night.Select(s => ("night", Fill(s))));
+        lines.AddRange(chatter.Drunk.Select(s => ("drunk", Fill(s))));
+        lines.AddRange(chatter.Child.Select(s => ("child", Fill(s))));
+        lines.AddRange(chatter.Rain.Select(s => ("rain", Fill(s))));
+        lines.AddRange(chatter.Watch.Select(s => ("watch", Fill(s))));
+        if (chatter.Smoke.TryGetValue(SmokeOf(culture), out List<string>? pipe)) lines.AddRange(pipe.Select(s => ("smoke", Fill(s))));
         if (culture.Length > 0 && chatter.Cultures.TryGetValue(culture, out List<string>? own)) lines.AddRange(own.Select(s => ("culture", Fill(s))));
         return lines;
     }
+
+    /// <summary>The part of the world whose pipe lines a culture has (town-chatter.json Smoke).</summary>
+    public static string SmokeOf(string culture) => culture switch
+    {
+        "ottoman" or "maghreb" or "arabia" => "levant",
+        "china" or "korea" or "japan" => "east",
+        "africa" or "india" or "southeast" => culture,
+        _ => "europe",
+    };
 
     private static readonly string[] HeardOpeners = ["They say ", "I heard ", "Word on the quay: ", "Folk say ", "A sailor told me "];
 

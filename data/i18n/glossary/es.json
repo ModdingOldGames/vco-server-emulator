@@ -1,0 +1,2893 @@
+{
+ "language": "es",
+ "style": [
+  "Register: tú throughout (system text and NPCs address the player as \"capitán\" with tú); never usted or vos.",
+  "Tone: plain, warm, slightly period-flavoured maritime Spanish (babor, estribor, zarpar, bitácora); no modern slang, no anglicisms where a Spanish word exists.",
+  "Neutral Spanish understandable in Spain and Latin America: avoid vosotros in system text (use tú or impersonal forms), avoid regionalisms.",
+  "Proper names of people, ships and guilds stay as in English (Pascal, Ramesses, the Mystic); do not translate or accent them.",
+  "Real places use standard Spanish exonyms (Atenas, Venecia, Estambul, Lisboa, Génova, Londres, Burdeos, Argel, Pekín); invented places are translated descriptively. Pattern: X City = Ciudad de X, Dock = Muelle de X, Port = Puerto de X, Offshore = Aguas de X, Suburb = Afueras de X.",
+  "Item, ship, skill, place and NPC title names: sentence case (only first word and proper nouns capitalised), e.g. \"Bala perforante\", \"Gremio de Mercaderes\" (faction names capitalised).",
+  "Generic game terms in running text stay lowercase (plata, gremio, flota, misión); quest = misión, task = encargo, guild = gremio.",
+  "Spanish punctuation: opening ¿ and ¡; use « » only if the English uses quotes for titles, otherwise keep plain double quotes as in the source; no space before : ; ! ?.",
+  "Numbers: keep digits and placeholders as-is; do not add thousand separators the source lacks; silver amounts as \"{0} de plata\" or \"{0} monedas de plata\".",
+  "Keep every placeholder and markup byte-for-byte: {0} {1} %d %s \\1c...# \\L...# \\n, tags, command names (/botstall, Ctrl+M) and key names.",
+  "Gender: default to masculine generic for roles; prefer neutral phrasing (\"tu tripulación\", \"quien...\") where it reads naturally.",
+  "Length: UI buttons and labels at most about 1.3x the English; prefer the short verb (Vender, Zarpar, Reparar) and drop articles on buttons."
+ ],
+ "terms": {
+  "Voyage": {
+   "t": "Navegación",
+   "src": "0.70"
+  },
+  "Eloquence": {
+   "t": "Elocuencia",
+   "src": "0.70"
+  },
+  "Sea Battle": {
+   "t": "Combate naval",
+   "src": "0.70"
+  },
+  "Bare-handed Fighting": {
+   "t": "Lucha sin armas",
+   "src": "0.70"
+  },
+  "Falchion-playing": {
+   "t": "Manejo del alfanje",
+   "src": "0.70",
+   "note": "falchion = alfanje (curved sword)"
+  },
+  "Axe-playing": {
+   "t": "Manejo del hacha",
+   "src": "0.70"
+  },
+  "Shooting": {
+   "t": "Tiro",
+   "src": "0.70"
+  },
+  "Block": {
+   "t": "Bloqueo",
+   "src": "0.70",
+   "note": "axe skill"
+  },
+  "Medicine": {
+   "t": "Medicina",
+   "src": "0.70"
+  },
+  "Sword-playing": {
+   "t": "Manejo de la espada",
+   "src": "0.70"
+  },
+  "Timber-felling": {
+   "t": "Tala",
+   "src": "0.70"
+  },
+  "Mining": {
+   "t": "Minería",
+   "src": "0.70"
+  },
+  "Planting": {
+   "t": "Cultivo",
+   "src": "0.70"
+  },
+  "Fishing": {
+   "t": "Pesca",
+   "src": "0.70",
+   "note": "zh 捕获 = capture/fishing"
+  },
+  "Alchemy": {
+   "t": "Alquimia",
+   "src": "0.70"
+  },
+  "Foundry": {
+   "t": "Fundición",
+   "src": "0.70"
+  },
+  "Sewing": {
+   "t": "Costura",
+   "src": "0.70"
+  },
+  "Ship-building": {
+   "t": "Construcción naval",
+   "src": "0.70"
+  },
+  "Repair": {
+   "t": "Reparación",
+   "src": "0.70"
+  },
+  "Oslo City": {
+   "t": "Ciudad de Oslo",
+   "src": "0.70"
+  },
+  "Oslo Dock": {
+   "t": "Muelle de Oslo",
+   "src": "0.70"
+  },
+  "Oslo Offshore": {
+   "t": "Aguas de Oslo",
+   "src": "0.70"
+  },
+  "Oslo Suburb": {
+   "t": "Afueras de Oslo",
+   "src": "0.70"
+  },
+  "Hamburg City": {
+   "t": "Ciudad de Hamburgo",
+   "src": "0.70"
+  },
+  "Hamburg Dock": {
+   "t": "Muelle de Hamburgo",
+   "src": "0.70"
+  },
+  "Hamburg Offshore": {
+   "t": "Aguas de Hamburgo",
+   "src": "0.70"
+  },
+  "Hamburg Tavern": {
+   "t": "Taberna de Hamburgo",
+   "src": "0.70"
+  },
+  "Hamburg Suburb": {
+   "t": "Afueras de Hamburgo",
+   "src": "0.70"
+  },
+  "Reykjavik City": {
+   "t": "Ciudad de Reikiavik",
+   "src": "0.70"
+  },
+  "Reykjavik Dock": {
+   "t": "Muelle de Reikiavik",
+   "src": "0.70"
+  },
+  "Reykjavik Offshore": {
+   "t": "Aguas de Reikiavik",
+   "src": "0.70"
+  },
+  "Reykjavik Suburb": {
+   "t": "Afueras de Reikiavik",
+   "src": "0.70"
+  },
+  "London City": {
+   "t": "Ciudad de Londres",
+   "src": "0.70"
+  },
+  "London Dock": {
+   "t": "Muelle de Londres",
+   "src": "0.70"
+  },
+  "London Offshore": {
+   "t": "Aguas de Londres",
+   "src": "0.70"
+  },
+  "London Suburb": {
+   "t": "Afueras de Londres",
+   "src": "0.70"
+  },
+  "Amsterdam City": {
+   "t": "Ciudad de Ámsterdam",
+   "src": "0.70"
+  },
+  "Amsterdam Offshore": {
+   "t": "Aguas de Ámsterdam",
+   "src": "0.70"
+  },
+  "Bordeaux City": {
+   "t": "Ciudad de Burdeos",
+   "src": "0.70"
+  },
+  "Bordeaux Offshore": {
+   "t": "Aguas de Burdeos",
+   "src": "0.70"
+  },
+  "Lisbon City": {
+   "t": "Ciudad de Lisboa",
+   "src": "0.70"
+  },
+  "Lisbon Port": {
+   "t": "Puerto de Lisboa",
+   "src": "0.70"
+  },
+  "Lisbon Offshore": {
+   "t": "Aguas de Lisboa",
+   "src": "0.70"
+  },
+  "Lisbon Suburb": {
+   "t": "Afueras de Lisboa",
+   "src": "0.70"
+  },
+  "Seville City": {
+   "t": "Ciudad de Sevilla",
+   "src": "0.70"
+  },
+  "Seville Port": {
+   "t": "Puerto de Sevilla",
+   "src": "0.70"
+  },
+  "Seville Offshore": {
+   "t": "Aguas de Sevilla",
+   "src": "0.70"
+  },
+  "Seville Suburb": {
+   "t": "Afueras de Sevilla",
+   "src": "0.70"
+  },
+  "Barcelona City": {
+   "t": "Ciudad de Barcelona",
+   "src": "0.70"
+  },
+  "Barcelona Port": {
+   "t": "Puerto de Barcelona",
+   "src": "0.70"
+  },
+  "Barcelona Offshore": {
+   "t": "Aguas de Barcelona",
+   "src": "0.70"
+  },
+  "Barcelona Suburb": {
+   "t": "Afueras de Barcelona",
+   "src": "0.70"
+  },
+  "Genoa City": {
+   "t": "Ciudad de Génova",
+   "src": "0.70"
+  },
+  "Genoa Port": {
+   "t": "Puerto de Génova",
+   "src": "0.70"
+  },
+  "Genoa Offshore": {
+   "t": "Aguas de Génova",
+   "src": "0.70"
+  },
+  "Genoa Suburb": {
+   "t": "Afueras de Génova",
+   "src": "0.70"
+  },
+  "Venice City": {
+   "t": "Ciudad de Venecia",
+   "src": "0.70"
+  },
+  "Venice Port": {
+   "t": "Puerto de Venecia",
+   "src": "0.70"
+  },
+  "Venice Offshore": {
+   "t": "Aguas de Venecia",
+   "src": "0.70"
+  },
+  "Venice Suburb": {
+   "t": "Afueras de Venecia",
+   "src": "0.70"
+  },
+  "Athens City": {
+   "t": "Ciudad de Atenas",
+   "src": "0.70"
+  },
+  "Athens Port": {
+   "t": "Puerto de Atenas",
+   "src": "0.70"
+  },
+  "Athens Offshore": {
+   "t": "Aguas de Atenas",
+   "src": "0.70"
+  },
+  "Athens Church": {
+   "t": "Iglesia de Atenas",
+   "src": "0.70"
+  },
+  "Athens Suburb": {
+   "t": "Afueras de Atenas",
+   "src": "0.70"
+  },
+  "Istanbul City": {
+   "t": "Ciudad de Estambul",
+   "src": "0.70",
+   "note": "de/fr use Constantinople; ES uses modern Estambul"
+  },
+  "Istanbul Port": {
+   "t": "Puerto de Estambul",
+   "src": "0.70"
+  },
+  "Istanbul Offshore": {
+   "t": "Aguas de Estambul",
+   "src": "0.70"
+  },
+  "Istanbul Suburb": {
+   "t": "Afueras de Estambul",
+   "src": "0.70"
+  },
+  "Beirut City": {
+   "t": "Ciudad de Beirut",
+   "src": "0.70"
+  },
+  "Beirut Port": {
+   "t": "Puerto de Beirut",
+   "src": "0.70"
+  },
+  "Beirut Offshore": {
+   "t": "Aguas de Beirut",
+   "src": "0.70"
+  },
+  "Beirut Suburb": {
+   "t": "Afueras de Beirut",
+   "src": "0.70"
+  },
+  "Alexander City": {
+   "t": "Ciudad de Alejandría",
+   "src": "0.70",
+   "note": "EN \"Alexander\" = Alexandria"
+  },
+  "Alexander Port": {
+   "t": "Puerto de Alejandría",
+   "src": "0.70"
+  },
+  "Alexander Offshore": {
+   "t": "Aguas de Alejandría",
+   "src": "0.70"
+  },
+  "Pyramid Passage": {
+   "t": "Pasadizo de la pirámide",
+   "src": "0.70"
+  },
+  "Pyramid Top Level": {
+   "t": "Cámara superior de la pirámide",
+   "src": "0.70"
+  },
+  "Alexander Suburb": {
+   "t": "Afueras de Alejandría",
+   "src": "0.70"
+  },
+  "Tripoli City": {
+   "t": "Ciudad de Trípoli",
+   "src": "0.70"
+  },
+  "Tripoli Port": {
+   "t": "Puerto de Trípoli",
+   "src": "0.70"
+  },
+  "Tripoli Offshore": {
+   "t": "Aguas de Trípoli",
+   "src": "0.70"
+  },
+  "Tripoli Suburb": {
+   "t": "Afueras de Trípoli",
+   "src": "0.70"
+  },
+  "Algiers City": {
+   "t": "Ciudad de Argel",
+   "src": "0.70"
+  },
+  "Algiers Dock": {
+   "t": "Muelle de Argel",
+   "src": "0.70"
+  },
+  "Algiers Offshore": {
+   "t": "Aguas de Argel",
+   "src": "0.70"
+  },
+  "Algiers Suburb": {
+   "t": "Afueras de Argel",
+   "src": "0.70"
+  },
+  "Stockholm City": {
+   "t": "Ciudad de Estocolmo",
+   "src": "0.70"
+  },
+  "Stockholm Dock": {
+   "t": "Muelle de Estocolmo",
+   "src": "0.70"
+  },
+  "Stockholm Offshore": {
+   "t": "Aguas de Estocolmo",
+   "src": "0.70"
+  },
+  "Stockholm Suburb": {
+   "t": "Afueras de Estocolmo",
+   "src": "0.70"
+  },
+  "Madeira City": {
+   "t": "Ciudad de Madeira",
+   "src": "0.70"
+  },
+  "Madeira Suburb": {
+   "t": "Afueras de Madeira",
+   "src": "0.70"
+  },
+  "Madeira Offshore": {
+   "t": "Aguas de Madeira",
+   "src": "0.70"
+  },
+  "Las Palmas City": {
+   "t": "Ciudad de Las Palmas",
+   "src": "0.70"
+  },
+  "Las Palmas Port": {
+   "t": "Puerto de Las Palmas",
+   "src": "0.70"
+  },
+  "Las Palmas Offshore": {
+   "t": "Aguas de Las Palmas",
+   "src": "0.70"
+  },
+  "Las Palmas Suburb": {
+   "t": "Afueras de Las Palmas",
+   "src": "0.70"
+  },
+  "Dakar Dock": {
+   "t": "Muelle de Dakar",
+   "src": "0.70"
+  },
+  "Dakar Offshore": {
+   "t": "Aguas de Dakar",
+   "src": "0.70"
+  },
+  "Goree Island Dungeon": {
+   "t": "Mazmorra de la isla de Gorea",
+   "src": "0.70",
+   "note": "de official wrongly says Crete"
+  },
+  "Accra Port": {
+   "t": "Puerto de Acra",
+   "src": "0.70"
+  },
+  "Accra Offshore": {
+   "t": "Aguas de Acra",
+   "src": "0.70"
+  },
+  "Luanda Port": {
+   "t": "Puerto de Luanda",
+   "src": "0.70"
+  },
+  "Luanda Offshore": {
+   "t": "Aguas de Luanda",
+   "src": "0.70"
+  },
+  "Congo Jungle": {
+   "t": "Selva del Congo",
+   "src": "0.70"
+  },
+  "Cape Town Dock": {
+   "t": "Muelle de Ciudad del Cabo",
+   "src": "0.70"
+  },
+  "Cape Town Offshore": {
+   "t": "Aguas de Ciudad del Cabo",
+   "src": "0.70"
+  },
+  "Cape Town Suburb": {
+   "t": "Afueras de Ciudad del Cabo",
+   "src": "0.70"
+  },
+  "Mozambique Port": {
+   "t": "Puerto de Mozambique",
+   "src": "0.70"
+  },
+  "Mozambique Offshore": {
+   "t": "Aguas de Mozambique",
+   "src": "0.70"
+  },
+  "Mogadishu Port": {
+   "t": "Puerto de Mogadiscio",
+   "src": "0.70"
+  },
+  "Mogadishu Offshore": {
+   "t": "Aguas de Mogadiscio",
+   "src": "0.70"
+  },
+  "Mogadishu Suburb": {
+   "t": "Afueras de Mogadiscio",
+   "src": "0.70"
+  },
+  "Aden Port": {
+   "t": "Puerto de Adén",
+   "src": "0.70"
+  },
+  "Aden Offshore": {
+   "t": "Aguas de Adén",
+   "src": "0.70"
+  },
+  "Suez Port": {
+   "t": "Puerto de Suez",
+   "src": "0.70"
+  },
+  "Suez Offshore": {
+   "t": "Aguas de Suez",
+   "src": "0.70"
+  },
+  "Muscat Port": {
+   "t": "Puerto de Mascate",
+   "src": "0.70"
+  },
+  "Muscat Offshore": {
+   "t": "Aguas de Mascate",
+   "src": "0.70"
+  },
+  "Basra Port": {
+   "t": "Puerto de Basora",
+   "src": "0.70"
+  },
+  "Basra Offshore": {
+   "t": "Aguas de Basora",
+   "src": "0.70"
+  },
+  "Basra Suburb": {
+   "t": "Afueras de Basora",
+   "src": "0.70"
+  },
+  "Bombay Port": {
+   "t": "Puerto de Bombay",
+   "src": "0.70",
+   "note": "historical name, not Mumbai"
+  },
+  "Bombay Offshore": {
+   "t": "Aguas de Bombay",
+   "src": "0.70"
+  },
+  "Inside Taj Mahal": {
+   "t": "Interior del Taj Mahal",
+   "src": "0.70"
+  },
+  "Bombay Suburb": {
+   "t": "Afueras de Bombay",
+   "src": "0.70"
+  },
+  "Sri Lanka Port": {
+   "t": "Puerto de Sri Lanka",
+   "src": "0.70"
+  },
+  "Sri Lanka Offshore": {
+   "t": "Aguas de Sri Lanka",
+   "src": "0.70"
+  },
+  "Malacca Port": {
+   "t": "Puerto de Malaca",
+   "src": "0.70"
+  },
+  "Malacca Offshore": {
+   "t": "Aguas de Malaca",
+   "src": "0.70"
+  },
+  "Semarang Port": {
+   "t": "Puerto de Semarang",
+   "src": "0.70"
+  },
+  "Semarang Offshore": {
+   "t": "Aguas de Semarang",
+   "src": "0.70"
+  },
+  "Semarang Suburb": {
+   "t": "Afueras de Semarang",
+   "src": "0.70"
+  },
+  "Tourane Port": {
+   "t": "Puerto de Turana",
+   "src": "0.70",
+   "note": "Tourane = Da Nang; historical ES Turana"
+  },
+  "Tourane Offshore": {
+   "t": "Aguas de Turana",
+   "src": "0.70"
+  },
+  "Quanzhou Port": {
+   "t": "Puerto de Quanzhou",
+   "src": "0.70"
+  },
+  "Quanzhou Offshore": {
+   "t": "Aguas de Quanzhou",
+   "src": "0.70"
+  },
+  "Seoul Port": {
+   "t": "Puerto de Seúl",
+   "src": "0.70"
+  },
+  "Seoul Tavern": {
+   "t": "Taberna de Seúl",
+   "src": "0.70"
+  },
+  "Seoul Tavern Yard": {
+   "t": "Patio de la taberna de Seúl",
+   "src": "0.70"
+  },
+  "Nagasaki Dock": {
+   "t": "Muelle de Nagasaki",
+   "src": "0.70"
+  },
+  "Nagasaki Offshore": {
+   "t": "Aguas de Nagasaki",
+   "src": "0.70"
+  },
+  "Edo Dock": {
+   "t": "Muelle de Edo",
+   "src": "0.70"
+  },
+  "Edo Offshore": {
+   "t": "Aguas de Edo",
+   "src": "0.70"
+  },
+  "Edo Tavern": {
+   "t": "Taberna de Edo",
+   "src": "0.70"
+  },
+  "Shogun's Residence": {
+   "t": "Residencia del shogun",
+   "src": "0.70"
+  },
+  "Zhigu Port": {
+   "t": "Puerto de Zhigu",
+   "src": "0.70",
+   "note": "Zhigu = Tianjin; keep Zhigu"
+  },
+  "Zhigu Offshore": {
+   "t": "Aguas de Zhigu",
+   "src": "0.70"
+  },
+  "Beijing City": {
+   "t": "Ciudad de Pekín",
+   "src": "0.70"
+  },
+  "Imperial Mausoleum Level 1": {
+   "t": "Mausoleo imperial, nivel 1",
+   "src": "0.70"
+  },
+  "Imperial Mausoleum Level 2": {
+   "t": "Mausoleo imperial, nivel 2",
+   "src": "0.70"
+  },
+  "Beijing Suburb": {
+   "t": "Afueras de Pekín",
+   "src": "0.70"
+  },
+  "Jejudo Village": {
+   "t": "Aldea de Jeju",
+   "src": "0.70"
+  },
+  "Jejudo Suburb": {
+   "t": "Afueras de Jeju",
+   "src": "0.70"
+  },
+  "Ulleung Village": {
+   "t": "Aldea de Ulleung",
+   "src": "0.70"
+  },
+  "Ulleung Suburb": {
+   "t": "Afueras de Ulleung",
+   "src": "0.70"
+  },
+  "Sardinia": {
+   "t": "Cerdeña",
+   "src": "0.70"
+  },
+  "Thassos Island": {
+   "t": "Isla de Tasos",
+   "src": "0.70"
+  },
+  "Madagascar": {
+   "t": "Madagascar",
+   "src": "0.70"
+  },
+  "Madagascar Cave": {
+   "t": "Cueva de Madagascar",
+   "src": "0.70"
+  },
+  "Corsica Bandit Camp": {
+   "t": "Campamento de bandidos de Córcega",
+   "src": "0.70"
+  },
+  "Corsica Dock": {
+   "t": "Muelle de Córcega",
+   "src": "0.70"
+  },
+  "Corsica Offshore": {
+   "t": "Aguas de Córcega",
+   "src": "0.70"
+  },
+  "Corsica Inland": {
+   "t": "Interior de Córcega",
+   "src": "0.70"
+  },
+  "Crete Bandit Camp": {
+   "t": "Campamento de bandidos de Creta",
+   "src": "0.70"
+  },
+  "Crete Dock": {
+   "t": "Muelle de Creta",
+   "src": "0.70"
+  },
+  "Crete Offshore": {
+   "t": "Aguas de Creta",
+   "src": "0.70"
+  },
+  "First Floor of Crete Maze": {
+   "t": "Laberinto de Creta, piso 1",
+   "src": "0.70"
+  },
+  "Second Floor of Crete Maze": {
+   "t": "Laberinto de Creta, piso 2",
+   "src": "0.70"
+  },
+  "Third Floor of Crete Maze": {
+   "t": "Laberinto de Creta, piso 3",
+   "src": "0.70"
+  },
+  "Crete Inland": {
+   "t": "Interior de Creta",
+   "src": "0.70"
+  },
+  "Cyprus Island": {
+   "t": "Isla de Chipre",
+   "src": "0.70"
+  },
+  "Lemnos Isle": {
+   "t": "Isla de Lemnos",
+   "src": "0.70"
+  },
+  "Sicily Island Inland": {
+   "t": "Interior de Sicilia",
+   "src": "0.70"
+  },
+  "Sicily Beach": {
+   "t": "Playa de Sicilia",
+   "src": "0.70"
+  },
+  "Sicily Caves": {
+   "t": "Cuevas de Sicilia",
+   "src": "0.70"
+  },
+  "Mallorca Inland": {
+   "t": "Interior de Mallorca",
+   "src": "0.70"
+  },
+  "Mallorca Beach": {
+   "t": "Playa de Mallorca",
+   "src": "0.70"
+  },
+  "Mallorca Caves": {
+   "t": "Cuevas de Mallorca",
+   "src": "0.70"
+  },
+  "Faial Inland": {
+   "t": "Interior de Faial",
+   "src": "0.70"
+  },
+  "Faial Beach": {
+   "t": "Playa de Faial",
+   "src": "0.70"
+  },
+  "Santa Maria Island": {
+   "t": "Isla de Santa María",
+   "src": "0.70"
+  },
+  "Santa Maria Island Beach": {
+   "t": "Playa de la isla de Santa María",
+   "src": "0.70"
+  },
+  "Taiwan Island": {
+   "t": "Isla de Taiwán",
+   "src": "0.70"
+  },
+  "Hurricane Island Beach": {
+   "t": "Playa de la isla del Huracán",
+   "src": "0.70"
+  },
+  "Hurricane island lizard cave": {
+   "t": "Cueva de los lagartos de la isla del Huracán",
+   "src": "0.70"
+  },
+  "Cliff valley": {
+   "t": "Valle de los acantilados",
+   "src": "0.70"
+  },
+  "Ancient grave": {
+   "t": "Tumba antigua",
+   "src": "0.70"
+  },
+  "Giant Ship of Hurricane Island": {
+   "t": "Barco gigante de la isla del Huracán",
+   "src": "0.70"
+  },
+  "Secret Cave of Hurricane Island": {
+   "t": "Cueva secreta de la isla del Huracán",
+   "src": "0.70"
+  },
+  "Rain Forest Relic": {
+   "t": "Ruinas de la selva",
+   "src": "0.70"
+  },
+  "Deep Forest": {
+   "t": "Bosque profundo",
+   "src": "0.70"
+  },
+  "Lost World": {
+   "t": "Mundo perdido",
+   "src": "0.70"
+  },
+  "Grave City": {
+   "t": "Ciudad de las tumbas",
+   "src": "0.70"
+  },
+  "The Cave of Flames": {
+   "t": "La cueva de las llamas",
+   "src": "0.70"
+  },
+  "Sea Battle Arena": {
+   "t": "Arena de combate naval",
+   "src": "0.70"
+  },
+  "Land Battle Arena": {
+   "t": "Arena de combate terrestre",
+   "src": "0.70"
+  },
+  "Seward": {
+   "t": "Seward",
+   "src": "0.70"
+  },
+  "Cruz": {
+   "t": "Cruz",
+   "src": "0.70"
+  },
+  "Salinas": {
+   "t": "Salinas",
+   "src": "0.70"
+  },
+  "Magellan Supply Station": {
+   "t": "Puesto de avituallamiento de Magallanes",
+   "src": "0.70"
+  },
+  "San Francisco": {
+   "t": "San Francisco",
+   "src": "0.70"
+  },
+  "San Diego": {
+   "t": "San Diego",
+   "src": "0.70"
+  },
+  "Guild Manager": {
+   "t": "Administrador de gremios",
+   "src": "new"
+  },
+  "Court Official": {
+   "t": "Funcionario de la corte",
+   "src": "new"
+  },
+  "Official": {
+   "t": "Funcionario",
+   "src": "new"
+  },
+  "Warehouse Keeper": {
+   "t": "Guardalmacén",
+   "src": "new"
+  },
+  "Warehouse Manager": {
+   "t": "Encargado del almacén",
+   "src": "new"
+  },
+  "Weapon Merchant": {
+   "t": "Mercader de armas",
+   "src": "new"
+  },
+  "Weapon Store": {
+   "t": "Armería",
+   "src": "new"
+  },
+  "General Merchant": {
+   "t": "Mercader de ultramarinos",
+   "src": "new"
+  },
+  "Items Store": {
+   "t": "Tienda de objetos",
+   "src": "new"
+  },
+  "Skill Tutor": {
+   "t": "Maestro de habilidades",
+   "src": "new"
+  },
+  "Bank Clerk": {
+   "t": "Empleado de banca",
+   "src": "new"
+  },
+  "Trader": {
+   "t": "Comerciante",
+   "src": "new"
+  },
+  "Merchant Guild Envoy": {
+   "t": "Enviado del Gremio de Mercaderes",
+   "src": "new"
+  },
+  "Merchant Guild Master": {
+   "t": "Maestre del Gremio de Mercaderes",
+   "src": "new",
+   "note": "faction leaders use Maestre"
+  },
+  "Labour Alliance Envoy": {
+   "t": "Enviado de la Alianza de Artesanos",
+   "src": "new"
+  },
+  "Master of Alliance": {
+   "t": "Maestre de la Alianza de Artesanos",
+   "src": "new",
+   "note": "de/fr: craftsmen/workers alliance"
+  },
+  "Priest": {
+   "t": "Sacerdote",
+   "src": "new"
+  },
+  "Dockmaster": {
+   "t": "Capitán de muelle",
+   "src": "new"
+  },
+  "Docker": {
+   "t": "Estibador",
+   "src": "new"
+  },
+  "Shipyard Master": {
+   "t": "Maestro del astillero",
+   "src": "new"
+  },
+  "Shipyard Boss": {
+   "t": "Jefe del astillero",
+   "src": "new"
+  },
+  "Ares Warrior Alliance Envoy": {
+   "t": "Enviado de la Alianza de Guerreros de Ares",
+   "src": "new"
+  },
+  "Ares Warrior Alliance Master": {
+   "t": "Maestre de la Alianza de Guerreros de Ares",
+   "src": "new"
+  },
+  "Adventurer Alliance Envoy": {
+   "t": "Enviado de la Alianza de Aventureros",
+   "src": "new"
+  },
+  "Adventurer Alliance Master": {
+   "t": "Maestre de la Alianza de Aventureros",
+   "src": "new"
+  },
+  "Missionary": {
+   "t": "Misionero",
+   "src": "new"
+  },
+  "Blacksmith": {
+   "t": "Herrero",
+   "src": "new"
+  },
+  "Tailor": {
+   "t": "Sastre",
+   "src": "new"
+  },
+  "Alchemist": {
+   "t": "Alquimista",
+   "src": "new"
+  },
+  "Bank Clerk & Warehouseman": {
+   "t": "Banquero y guardalmacén",
+   "src": "new"
+  },
+  "Black Market Merchant": {
+   "t": "Mercader del mercado negro",
+   "src": "new"
+  },
+  "Tavern Keeper": {
+   "t": "Tabernero",
+   "src": "new"
+  },
+  "Explorer": {
+   "t": "Explorador",
+   "src": "new"
+  },
+  "hurricane": {
+   "t": "Isla del Huracán",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Sailor": {
+   "t": "Marinero",
+   "src": "new"
+  },
+  "Grave Keeper": {
+   "t": "Guardián de la tumba",
+   "src": "new"
+  },
+  "maya": {
+   "t": "Maya",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Villager": {
+   "t": "Aldeano",
+   "src": "new"
+  },
+  "Soldier": {
+   "t": "Soldado",
+   "src": "new"
+  },
+  "Arena Manager": {
+   "t": "Gerente de la arena",
+   "src": "new"
+  },
+  "arena": {
+   "t": "Arena",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Colonial Minister": {
+   "t": "Ministro de Colonias",
+   "src": "new"
+  },
+  "colony": {
+   "t": "Colonia",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Construction Minister": {
+   "t": "Ministro de Obras",
+   "src": "new"
+  },
+  "Profession Mentor": {
+   "t": "Mentor de profesiones",
+   "src": "new"
+  },
+  "mentor": {
+   "t": "Mentor",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Pirate Leader": {
+   "t": "Cabecilla pirata",
+   "src": "new"
+  },
+  "tortue": {
+   "t": "Tortuga",
+   "src": "new",
+   "note": "internal NPC group id (Tortuga island)"
+  },
+  "event": {
+   "t": "Evento",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Fishing Contest Judge": {
+   "t": "Juez del concurso de pesca",
+   "src": "new"
+  },
+  "Mid-Autumn Festival Envoy": {
+   "t": "Enviado de la Fiesta del Medio Otoño",
+   "src": "new"
+  },
+  "Reward Clerk": {
+   "t": "Encargado de recompensas",
+   "src": "new"
+  },
+  "task": {
+   "t": "Encargo",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Contest Clerk": {
+   "t": "Encargado del concurso",
+   "src": "new"
+  },
+  "Refiner": {
+   "t": "Refinador",
+   "src": "new"
+  },
+  "Merchant": {
+   "t": "Mercader",
+   "src": "new"
+  },
+  "Mayor of Athens": {
+   "t": "Alcalde de Atenas",
+   "src": "new"
+  },
+  "Archon of Alexandria": {
+   "t": "Arconte de Alejandría",
+   "src": "new"
+  },
+  "daily": {
+   "t": "Diario",
+   "src": "new",
+   "note": "group id: daily tasks"
+  },
+  "Guide": {
+   "t": "Guía",
+   "src": "new"
+  },
+  "Prisoner": {
+   "t": "Prisionero",
+   "src": "new"
+  },
+  "maya-prisoner": {
+   "t": "Prisionero maya",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Friendship Ambassador": {
+   "t": "Embajador de la amistad",
+   "src": "new"
+  },
+  "quest": {
+   "t": "Misión",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Peasant": {
+   "t": "Campesino",
+   "src": "new"
+  },
+  "Shipbuilder": {
+   "t": "Constructor naval",
+   "src": "new"
+  },
+  "Shipwright": {
+   "t": "Carpintero de ribera",
+   "src": "new",
+   "note": "traditional term; shipyard NPC who sells/rebuilds ships"
+  },
+  "Ship Armorer": {
+   "t": "Armero naval",
+   "src": "new"
+  },
+  "Mast Maker": {
+   "t": "Arbolador",
+   "src": "new"
+  },
+  "Jeweler": {
+   "t": "Joyero",
+   "src": "new"
+  },
+  "South Pacific Merchant": {
+   "t": "Mercader de los Mares del Sur",
+   "src": "new"
+  },
+  "Chinese Merchant": {
+   "t": "Mercader chino",
+   "src": "new"
+  },
+  "Novice Trainer": {
+   "t": "Instructor de novatos",
+   "src": "new"
+  },
+  "Spring Festival Ceremony Master": {
+   "t": "Maestro de ceremonias de la Fiesta de la Primavera",
+   "src": "new"
+  },
+  "Diplomatic Official": {
+   "t": "Funcionario diplomático",
+   "src": "new"
+  },
+  "Pirate": {
+   "t": "Pirata",
+   "src": "new"
+  },
+  "Leatherworker": {
+   "t": "Curtidor",
+   "src": "new"
+  },
+  "Culture Festival Envoy": {
+   "t": "Enviado de la Fiesta de la Cultura",
+   "src": "new"
+  },
+  "Storyteller": {
+   "t": "Cuentacuentos",
+   "src": "new"
+  },
+  "Traveling Explorer": {
+   "t": "Explorador errante",
+   "src": "new"
+  },
+  "Combat Instructor": {
+   "t": "Instructor de combate",
+   "src": "new"
+  },
+  "Trade Instructor": {
+   "t": "Instructor de comercio",
+   "src": "new"
+  },
+  "Logistics Instructor": {
+   "t": "Instructor de logística",
+   "src": "new"
+  },
+  "Production Instructor": {
+   "t": "Instructor de producción",
+   "src": "new"
+  },
+  "Love Envoy": {
+   "t": "Enviado del amor",
+   "src": "new"
+  },
+  "Diamond Seller": {
+   "t": "Vendedor de diamantes",
+   "src": "new"
+  },
+  "Benefactor": {
+   "t": "Benefactor",
+   "src": "new"
+  },
+  "Taoist Fortune Teller": {
+   "t": "Adivino taoísta",
+   "src": "new"
+  },
+  "Redemption Clerk": {
+   "t": "Encargado de canjes",
+   "src": "new"
+  },
+  "Dumpling King": {
+   "t": "Rey de los dumplings",
+   "src": "new",
+   "note": "event NPC; dumplings kept"
+  },
+  "Beggar Event Envoy": {
+   "t": "Enviado del evento del mendigo",
+   "src": "new"
+  },
+  "Malta Defense Envoy": {
+   "t": "Enviado de la defensa de Malta",
+   "src": "new"
+  },
+  "Merchant Alliance Principal": {
+   "t": "Director de la Alianza de Mercaderes",
+   "src": "new"
+  },
+  "Seven Seas Fleet Captain": {
+   "t": "Capitán de la Flota de los Siete Mares",
+   "src": "new"
+  },
+  "Rescued Sailor": {
+   "t": "Marinero rescatado",
+   "src": "new"
+  },
+  "Treasure Hunter": {
+   "t": "Cazatesoros",
+   "src": "new"
+  },
+  "treasure-hunter": {
+   "t": "Cazatesoros",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Treasure Map Appraiser": {
+   "t": "Tasador de mapas del tesoro",
+   "src": "new"
+  },
+  "treasure-map-authenticator": {
+   "t": "Verificador de mapas del tesoro",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Butcher": {
+   "t": "Carnicero",
+   "src": "new"
+  },
+  "Authenticator": {
+   "t": "Verificador",
+   "src": "new"
+  },
+  "Identifier": {
+   "t": "Identificador",
+   "src": "new"
+  },
+  "Astronomer": {
+   "t": "Astrónomo",
+   "src": "new"
+  },
+  "Navigator": {
+   "t": "Navegante",
+   "src": "new"
+  },
+  "Reward Hunter": {
+   "t": "Cazarrecompensas",
+   "src": "new"
+  },
+  "Practice Field Master": {
+   "t": "Maestro del campo de prácticas",
+   "src": "new"
+  },
+  "practice": {
+   "t": "Prácticas",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "tavern-guest": {
+   "t": "Parroquiano",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Drunkard": {
+   "t": "Borracho",
+   "src": "new"
+  },
+  "Scholar": {
+   "t": "Erudito",
+   "src": "new"
+  },
+  "Captain of the Mystic": {
+   "t": "Capitán del Mystic",
+   "src": "new",
+   "note": "Mystic = ship name, keep"
+  },
+  "prologue": {
+   "t": "Prólogo",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Surgeon": {
+   "t": "Cirujano",
+   "src": "new"
+  },
+  "story": {
+   "t": "Historia",
+   "src": "new",
+   "note": "internal NPC group id"
+  },
+  "Leader of the Free Warriors": {
+   "t": "Líder de los Guerreros Libres",
+   "src": "new"
+  },
+  "Merchant Alliance Master": {
+   "t": "Maestre de la Alianza de Mercaderes",
+   "src": "new"
+  },
+  "Governor General": {
+   "t": "Gobernador general",
+   "src": "new"
+  },
+  "Admiral": {
+   "t": "Almirante",
+   "src": "new"
+  },
+  "Archon of Beirut": {
+   "t": "Arconte de Beirut",
+   "src": "new"
+  },
+  "King of Athens": {
+   "t": "Rey de Atenas",
+   "src": "new"
+  },
+  "Head of the Legoff Family": {
+   "t": "Cabeza de la familia Legoff",
+   "src": "new"
+  },
+  "Village Head": {
+   "t": "Jefe de la aldea",
+   "src": "new"
+  },
+  "Judge": {
+   "t": "Juez",
+   "src": "new"
+  },
+  "Imam": {
+   "t": "Imán",
+   "src": "new"
+  },
+  "Playwright": {
+   "t": "Dramaturgo",
+   "src": "new"
+  },
+  "Chief of Guards": {
+   "t": "Jefe de la guardia",
+   "src": "new"
+  },
+  "Company Representative": {
+   "t": "Representante de la Compañía",
+   "src": "new"
+  },
+  "Sea Magnate": {
+   "t": "Magnate de los mares",
+   "src": "new"
+  },
+  "Miner": {
+   "t": "Minero",
+   "src": "new"
+  },
+  "Lumberjack": {
+   "t": "Leñador",
+   "src": "new"
+  },
+  "Fisherman": {
+   "t": "Pescador",
+   "src": "new"
+  },
+  "Dressmaker": {
+   "t": "Modista",
+   "src": "new"
+  },
+  "Peddler": {
+   "t": "Buhonero",
+   "src": "new"
+  },
+  "Count": {
+   "t": "Conde",
+   "src": "new",
+   "note": "noble rank"
+  },
+  "Archon of Tripoli": {
+   "t": "Arconte de Trípoli",
+   "src": "new"
+  },
+  "Spice Merchant": {
+   "t": "Mercader de especias",
+   "src": "new"
+  },
+  "Captain": {
+   "t": "Capitán",
+   "src": "new"
+  },
+  "Cannon Maker": {
+   "t": "Fundidor de cañones",
+   "src": "new"
+  },
+  "Queen's Maid": {
+   "t": "Doncella de la reina",
+   "src": "new"
+  },
+  "Royal Purchasing Minister": {
+   "t": "Ministro de Compras Reales",
+   "src": "new"
+  },
+  "Prince": {
+   "t": "Príncipe",
+   "src": "new"
+  },
+  "Caretaker": {
+   "t": "Mayordomo",
+   "src": "new",
+   "note": "de: Hauptverwalter (steward)"
+  },
+  "Head of the Knights of the Rose": {
+   "t": "Maestre de los Caballeros de la Rosa",
+   "src": "new"
+  },
+  "Chieftain": {
+   "t": "Jefe tribal",
+   "src": "new"
+  },
+  "Antique Dealer": {
+   "t": "Anticuario",
+   "src": "new"
+  },
+  "Prophet": {
+   "t": "Profeta",
+   "src": "new"
+  },
+  "Tower Guard": {
+   "t": "Guardia de la torre",
+   "src": "new"
+  },
+  "Hunter": {
+   "t": "Cazador",
+   "src": "new"
+  },
+  "Bullfighter": {
+   "t": "Torero",
+   "src": "new"
+  },
+  "Queen of England": {
+   "t": "Reina de Inglaterra",
+   "src": "new"
+  },
+  "Intelligence Officer": {
+   "t": "Oficial de inteligencia",
+   "src": "new"
+  },
+  "King of Sweden": {
+   "t": "Rey de Suecia",
+   "src": "new"
+  },
+  "Chancellor of Norway": {
+   "t": "Canciller de Noruega",
+   "src": "new"
+  },
+  "Ruler of Edo": {
+   "t": "Señor de Edo",
+   "src": "new"
+  },
+  "Traveling Monk": {
+   "t": "Monje peregrino",
+   "src": "new"
+  },
+  "Taoist": {
+   "t": "Taoísta",
+   "src": "new"
+  },
+  "Quest": {
+   "t": "Misión",
+   "src": "new"
+  },
+  "captain": {
+   "t": "capitán",
+   "src": "new",
+   "note": "address form for the player: \"capitán\""
+  },
+  "silver coins": {
+   "t": "monedas de plata",
+   "src": "new"
+  },
+  "silver": {
+   "t": "plata",
+   "src": "new",
+   "note": "main currency"
+  },
+  "gold": {
+   "t": "oro",
+   "src": "new",
+   "note": "premium/gold currency"
+  },
+  "notoriety": {
+   "t": "infamia",
+   "src": "new",
+   "note": "PK/piracy stat, opposite of reputation"
+  },
+  "reputation": {
+   "t": "reputación",
+   "src": "new"
+  },
+  "rank": {
+   "t": "rango",
+   "src": "new"
+  },
+  "nobility": {
+   "t": "nobleza",
+   "src": "new"
+  },
+  "guild": {
+   "t": "gremio",
+   "src": "new",
+   "note": "player guild; lowercase"
+  },
+  "guild manager": {
+   "t": "administrador de gremios",
+   "src": "new"
+  },
+  "fleet": {
+   "t": "flota",
+   "src": "new",
+   "note": "captains' fleet inside a guild"
+  },
+  "team": {
+   "t": "grupo",
+   "src": "new",
+   "note": "party"
+  },
+  "alliance": {
+   "t": "alianza",
+   "src": "new"
+  },
+  "siege": {
+   "t": "asedio",
+   "src": "new"
+  },
+  "arena cup": {
+   "t": "copa de la arena",
+   "src": "new"
+  },
+  "Codex": {
+   "t": "Códice",
+   "src": "new"
+  },
+  "Captain's Handbook": {
+   "t": "Manual del capitán",
+   "src": "new"
+  },
+  "Voyage Log": {
+   "t": "Bitácora de viaje",
+   "src": "new"
+  },
+  "total skill level": {
+   "t": "nivel total de habilidades",
+   "src": "new"
+  },
+  "vocation": {
+   "t": "oficio",
+   "src": "new",
+   "note": "vocation level/EXP; distinct from profession"
+  },
+  "promotion": {
+   "t": "ascenso",
+   "src": "new"
+  },
+  "sailors": {
+   "t": "marineros",
+   "src": "new"
+  },
+  "crew": {
+   "t": "tripulación",
+   "src": "new"
+  },
+  "durability": {
+   "t": "durabilidad",
+   "src": "new"
+  },
+  "hull": {
+   "t": "casco",
+   "src": "new",
+   "note": "ship hull; never use for helmet"
+  },
+  "sail": {
+   "t": "vela",
+   "src": "new"
+  },
+  "cannon": {
+   "t": "cañón",
+   "src": "new"
+  },
+  "cannonball": {
+   "t": "bala de cañón",
+   "src": "new"
+  },
+  "larboard": {
+   "t": "babor",
+   "src": "new"
+  },
+  "starboard": {
+   "t": "estribor",
+   "src": "new"
+  },
+  "boarding": {
+   "t": "abordaje",
+   "src": "new"
+  },
+  "steering wheel": {
+   "t": "timón",
+   "src": "new"
+  },
+  "hook": {
+   "t": "garfio",
+   "src": "new",
+   "note": "grappling hook"
+  },
+  "figurehead": {
+   "t": "mascarón de proa",
+   "src": "new"
+  },
+  "ram": {
+   "t": "espolón",
+   "src": "new"
+  },
+  "warehouse": {
+   "t": "almacén",
+   "src": "new"
+  },
+  "shared storage": {
+   "t": "almacén compartido",
+   "src": "new"
+  },
+  "bank": {
+   "t": "banco",
+   "src": "new"
+  },
+  "banker": {
+   "t": "banquero",
+   "src": "new"
+  },
+  "tavern": {
+   "t": "taberna",
+   "src": "new"
+  },
+  "bartender": {
+   "t": "tabernero",
+   "src": "new"
+  },
+  "docker": {
+   "t": "estibador",
+   "src": "new"
+  },
+  "dock": {
+   "t": "muelle",
+   "src": "new"
+  },
+  "set sail": {
+   "t": "zarpar",
+   "src": "new"
+  },
+  "harbour": {
+   "t": "puerto",
+   "src": "new"
+  },
+  "port": {
+   "t": "puerto",
+   "src": "new",
+   "note": "harbour; ship's left side is \"babor\" (larboard)"
+  },
+  "city": {
+   "t": "ciudad",
+   "src": "new"
+  },
+  "suburb": {
+   "t": "afueras",
+   "src": "new"
+  },
+  "journal": {
+   "t": "diario",
+   "src": "new"
+  },
+  "quest guide": {
+   "t": "guía de misiones",
+   "src": "new"
+  },
+  "discovery": {
+   "t": "descubrimiento",
+   "src": "new"
+  },
+  "findings authentication": {
+   "t": "verificación de hallazgos",
+   "src": "new"
+  },
+  "authenticator": {
+   "t": "verificador",
+   "src": "new",
+   "note": "verifies discoveries/maps"
+  },
+  "treasure map": {
+   "t": "mapa del tesoro",
+   "src": "new"
+  },
+  "harvest": {
+   "t": "cosecha",
+   "src": "new"
+  },
+  "gathering": {
+   "t": "recolección",
+   "src": "new"
+  },
+  "crafting": {
+   "t": "fabricación",
+   "src": "new"
+  },
+  "recipe": {
+   "t": "receta",
+   "src": "new"
+  },
+  "mold": {
+   "t": "molde",
+   "src": "new"
+  },
+  "stall": {
+   "t": "puesto",
+   "src": "new",
+   "note": "player stall"
+  },
+  "trade goods": {
+   "t": "mercancías",
+   "src": "new"
+  },
+  "trade route": {
+   "t": "ruta comercial",
+   "src": "new"
+  },
+  "market price": {
+   "t": "precio de mercado",
+   "src": "new"
+  },
+  "bale": {
+   "t": "fardo",
+   "src": "new"
+  },
+  "provisions": {
+   "t": "provisiones",
+   "src": "new"
+  },
+  "supplies": {
+   "t": "suministros",
+   "src": "new"
+  },
+  "repair": {
+   "t": "reparar",
+   "src": "new"
+  },
+  "rebuild": {
+   "t": "reconstruir",
+   "src": "new",
+   "note": "ship rebuild/refit"
+  },
+  "shipyard": {
+   "t": "astillero",
+   "src": "new"
+  },
+  "shipyard boss": {
+   "t": "jefe del astillero",
+   "src": "new"
+  },
+  "shipwright": {
+   "t": "carpintero de ribera",
+   "src": "new"
+  },
+  "experience": {
+   "t": "experiencia",
+   "src": "new",
+   "note": "abbr. EXP"
+  },
+  "level": {
+   "t": "nivel",
+   "src": "new"
+  },
+  "skill point": {
+   "t": "punto de habilidad",
+   "src": "new"
+  },
+  "HP": {
+   "t": "PV",
+   "src": "new",
+   "note": "puntos de vida"
+  },
+  "SP": {
+   "t": "PE",
+   "src": "new",
+   "note": "puntos de energía; spent on exploring and skills"
+  },
+  "attack": {
+   "t": "ataque",
+   "src": "new"
+  },
+  "defence": {
+   "t": "defensa",
+   "src": "new"
+  },
+  "dodge": {
+   "t": "esquiva",
+   "src": "new"
+  },
+  "parry": {
+   "t": "parada",
+   "src": "new"
+  },
+  "critical hit": {
+   "t": "golpe crítico",
+   "src": "new"
+  },
+  "buff": {
+   "t": "mejora",
+   "src": "new"
+  },
+  "potion": {
+   "t": "poción",
+   "src": "new"
+  },
+  "pet": {
+   "t": "mascota",
+   "src": "new"
+  },
+  "mount": {
+   "t": "montura",
+   "src": "new"
+  },
+  "equipment": {
+   "t": "equipo",
+   "src": "new"
+  },
+  "weapon": {
+   "t": "arma",
+   "src": "new"
+  },
+  "armour": {
+   "t": "armadura",
+   "src": "new"
+  },
+  "inventory": {
+   "t": "inventario",
+   "src": "new"
+  },
+  "bag": {
+   "t": "bolsa",
+   "src": "new"
+  },
+  "article": {
+   "t": "artículo",
+   "src": "new",
+   "note": "generic tradeable thing"
+  },
+  "item": {
+   "t": "objeto",
+   "src": "new"
+  },
+  "quantity": {
+   "t": "cantidad",
+   "src": "new"
+  },
+  "price": {
+   "t": "precio",
+   "src": "new"
+  },
+  "buy": {
+   "t": "comprar",
+   "src": "new"
+  },
+  "sell": {
+   "t": "vender",
+   "src": "new"
+  },
+  "trade": {
+   "t": "comerciar",
+   "src": "new",
+   "note": "noun: comercio; player trade window: intercambio"
+  },
+  "mail": {
+   "t": "correo",
+   "src": "new"
+  },
+  "whisper": {
+   "t": "susurro",
+   "src": "new",
+   "note": "verb: susurrar"
+  },
+  "world chat": {
+   "t": "chat mundial",
+   "src": "new"
+  },
+  "team chat": {
+   "t": "chat de grupo",
+   "src": "new"
+  },
+  "guild chat": {
+   "t": "chat del gremio",
+   "src": "new"
+  },
+  "private chat": {
+   "t": "chat privado",
+   "src": "new"
+  },
+  "system message": {
+   "t": "mensaje del sistema",
+   "src": "new"
+  },
+  "announcement": {
+   "t": "anuncio",
+   "src": "new"
+  },
+  "pirate": {
+   "t": "pirata",
+   "src": "new"
+  },
+  "corsair": {
+   "t": "corsario",
+   "src": "new"
+  },
+  "navy": {
+   "t": "armada",
+   "src": "new"
+  },
+  "merchant": {
+   "t": "mercader",
+   "src": "new"
+  },
+  "adventurer": {
+   "t": "aventurero",
+   "src": "new"
+  },
+  "explorer": {
+   "t": "explorador",
+   "src": "new"
+  },
+  "privateer": {
+   "t": "corsario con patente",
+   "src": "new",
+   "note": "distinct from corsair"
+  },
+  "prison": {
+   "t": "prisión",
+   "src": "new"
+  },
+  "PK": {
+   "t": "PK",
+   "src": "new",
+   "note": "keep; = player killing"
+  },
+  "duel": {
+   "t": "duelo",
+   "src": "new"
+  },
+  "autopilot": {
+   "t": "piloto automático",
+   "src": "new"
+  },
+  "Options": {
+   "t": "Opciones",
+   "src": "new"
+  },
+  "Settings": {
+   "t": "Ajustes",
+   "src": "new"
+  },
+  "Control Panel": {
+   "t": "Panel de control",
+   "src": "new"
+  },
+  "language": {
+   "t": "idioma",
+   "src": "new"
+  },
+  "login": {
+   "t": "iniciar sesión",
+   "src": "new"
+  },
+  "character": {
+   "t": "personaje",
+   "src": "new"
+  },
+  "create character": {
+   "t": "crear personaje",
+   "src": "new"
+  },
+  "server": {
+   "t": "servidor",
+   "src": "new"
+  },
+  "account": {
+   "t": "cuenta",
+   "src": "new"
+  },
+  "password": {
+   "t": "contraseña",
+   "src": "new"
+  },
+  "Return to game": {
+   "t": "Volver al juego",
+   "src": "new"
+  },
+  "Exit game": {
+   "t": "Salir del juego",
+   "src": "new"
+  },
+  "Goodbye": {
+   "t": "Adiós",
+   "src": "new"
+  },
+  "Do you have work for me?": {
+   "t": "¿Tienes trabajo para mí?",
+   "src": "new",
+   "note": "player line, tú form"
+  },
+  "Spain": {
+   "t": "España",
+   "src": "new"
+  },
+  "Portugal": {
+   "t": "Portugal",
+   "src": "new"
+  },
+  "England": {
+   "t": "Inglaterra",
+   "src": "new"
+  },
+  "Sweden": {
+   "t": "Suecia",
+   "src": "new"
+  },
+  "Norway": {
+   "t": "Noruega",
+   "src": "new"
+  },
+  "Ottoman Empire": {
+   "t": "Imperio otomano",
+   "src": "new"
+  },
+  "Ming Empire": {
+   "t": "Imperio Ming",
+   "src": "new"
+  },
+  "Dutch East India Company": {
+   "t": "Compañía Neerlandesa de las Indias Orientales",
+   "src": "new"
+  },
+  "nation": {
+   "t": "nación",
+   "src": "new"
+  },
+  "Mediterranean": {
+   "t": "Mediterráneo",
+   "src": "new"
+  },
+  "Northern Europe": {
+   "t": "Norte de Europa",
+   "src": "new"
+  },
+  "Africa": {
+   "t": "África",
+   "src": "new"
+  },
+  "Indian Ocean": {
+   "t": "Océano Índico",
+   "src": "new"
+  },
+  "Far East": {
+   "t": "Lejano Oriente",
+   "src": "new"
+  },
+  "Orient": {
+   "t": "Oriente",
+   "src": "new"
+  },
+  "New World": {
+   "t": "Nuevo Mundo",
+   "src": "new"
+  },
+  "Atlantic Coast": {
+   "t": "Costa atlántica",
+   "src": "new"
+  },
+  "High Seas": {
+   "t": "Alta mar",
+   "src": "new"
+  },
+  "Open sea": {
+   "t": "Mar abierto",
+   "src": "new"
+  },
+  "World Ocean": {
+   "t": "Océano mundial",
+   "src": "new"
+  },
+  "Tortue City": {
+   "t": "Ciudad de Tortuga",
+   "src": "new",
+   "note": "Tortuga island"
+  },
+  "Roman Arena": {
+   "t": "Arena Romana",
+   "src": "new"
+  },
+  "Pirate Lair": {
+   "t": "Guarida pirata",
+   "src": "new"
+  },
+  "Malta": {
+   "t": "Malta",
+   "src": "new"
+  },
+  "Alexandria": {
+   "t": "Alejandría",
+   "src": "new"
+  },
+  "Offshore": {
+   "t": "Aguas costeras",
+   "src": "new"
+  },
+  "profession": {
+   "t": "profesión",
+   "src": "new",
+   "note": "optional crafting/gathering path (Ctrl+S)"
+  },
+  "Vocation EXP": {
+   "t": "EXP de oficio",
+   "src": "new"
+  },
+  "Vocation level": {
+   "t": "nivel de oficio",
+   "src": "new"
+  },
+  "Specialist": {
+   "t": "Especialista",
+   "src": "new",
+   "note": "profession tier 1"
+  },
+  "Master": {
+   "t": "Maestro",
+   "src": "new",
+   "note": "profession tier 2"
+  },
+  "Great Master": {
+   "t": "Gran maestro",
+   "src": "new",
+   "note": "profession tier 3"
+  },
+  "Professional Blacksmith": {
+   "t": "Herrero profesional",
+   "src": "new"
+  },
+  "Professional Tailor": {
+   "t": "Sastre profesional",
+   "src": "new"
+  },
+  "Professional Alchemist": {
+   "t": "Alquimista profesional",
+   "src": "new"
+  },
+  "Professional Shipbuilder": {
+   "t": "Constructor naval profesional",
+   "src": "new"
+  },
+  "Professional Miner": {
+   "t": "Minero profesional",
+   "src": "new"
+  },
+  "Professional Logger": {
+   "t": "Leñador profesional",
+   "src": "new"
+  },
+  "Professional Farmer": {
+   "t": "Agricultor profesional",
+   "src": "new"
+  },
+  "Professional Fisherman": {
+   "t": "Pescador profesional",
+   "src": "new"
+  },
+  "Warrior": {
+   "t": "Guerrero",
+   "src": "new"
+  },
+  "Commerce": {
+   "t": "Comercio",
+   "src": "new"
+  },
+  "Industry": {
+   "t": "Industria",
+   "src": "new"
+  },
+  "Merchant Guild": {
+   "t": "Gremio de Mercaderes",
+   "src": "new",
+   "note": "faction; capitalised"
+  },
+  "Labour Alliance": {
+   "t": "Alianza de Artesanos",
+   "src": "new"
+  },
+  "Ares Warrior Alliance": {
+   "t": "Alianza de Guerreros de Ares",
+   "src": "new"
+  },
+  "Adventurer Alliance": {
+   "t": "Alianza de Aventureros",
+   "src": "new"
+  },
+  "Commoner": {
+   "t": "Plebeyo",
+   "src": "new"
+  },
+  "Knight": {
+   "t": "Caballero",
+   "src": "new"
+  },
+  "Chevalier": {
+   "t": "Hidalgo",
+   "src": "new",
+   "note": "rank title; distinct from Knight"
+  },
+  "Baronet": {
+   "t": "Baronet",
+   "src": "new"
+  },
+  "Baron": {
+   "t": "Barón",
+   "src": "new"
+  },
+  "Viscount": {
+   "t": "Vizconde",
+   "src": "new"
+  },
+  "Marquis": {
+   "t": "Marqués",
+   "src": "new"
+  },
+  "Duke": {
+   "t": "Duque",
+   "src": "new"
+  },
+  "Title": {
+   "t": "Título",
+   "src": "new"
+  },
+  "Society": {
+   "t": "Sociedad",
+   "src": "new",
+   "note": "character screen tab"
+  },
+  "ship": {
+   "t": "barco",
+   "src": "new"
+  },
+  "Merchant Ship": {
+   "t": "Barco mercante",
+   "src": "new"
+  },
+  "Armed Ship": {
+   "t": "Barco armado",
+   "src": "new"
+  },
+  "Raiding Ship": {
+   "t": "Barco de saqueo",
+   "src": "new"
+  },
+  "Smuggling Ship": {
+   "t": "Barco contrabandista",
+   "src": "new"
+  },
+  "Armoured Ship": {
+   "t": "Barco acorazado",
+   "src": "new"
+  },
+  "Carrack": {
+   "t": "Carraca",
+   "src": "new"
+  },
+  "Dragon Boat": {
+   "t": "Barco dragón",
+   "src": "new"
+  },
+  "Patrol Warship": {
+   "t": "Buque de patrulla",
+   "src": "new"
+  },
+  "Maneuverability": {
+   "t": "Maniobrabilidad",
+   "src": "new"
+  },
+  "Structure": {
+   "t": "Estructura",
+   "src": "new"
+  },
+  "Military": {
+   "t": "Poder militar",
+   "src": "new",
+   "note": "ship stat"
+  },
+  "Load": {
+   "t": "Carga",
+   "src": "new"
+  },
+  "hold": {
+   "t": "bodega",
+   "src": "new",
+   "note": "cargo hold"
+  },
+  "cabin": {
+   "t": "camarote",
+   "src": "new"
+  },
+  "Mast": {
+   "t": "Mástil",
+   "src": "new"
+  },
+  "gun port": {
+   "t": "portañola",
+   "src": "new"
+  },
+  "Ship Armour": {
+   "t": "Blindaje naval",
+   "src": "new"
+  },
+  "Ship Part": {
+   "t": "Pieza naval",
+   "src": "new"
+  },
+  "mine": {
+   "t": "mina",
+   "src": "new",
+   "note": "naval mine"
+  },
+  "mine cell": {
+   "t": "pañol de minas",
+   "src": "new"
+  },
+  "grappling hook": {
+   "t": "garfio de abordaje",
+   "src": "new"
+  },
+  "Mechanical Hook": {
+   "t": "Garfio mecánico",
+   "src": "new"
+  },
+  "Armour Piercing Ball": {
+   "t": "Bala perforante",
+   "src": "new"
+  },
+  "Canister Ball": {
+   "t": "Bala de metralla",
+   "src": "new"
+  },
+  "Chain Canister Ball": {
+   "t": "Bala de cadena con metralla",
+   "src": "new"
+  },
+  "ammunition": {
+   "t": "munición",
+   "src": "new"
+  },
+  "magazine": {
+   "t": "santabárbara",
+   "src": "new",
+   "note": "ship powder room"
+  },
+  "Full Speed": {
+   "t": "A toda vela",
+   "src": "new"
+  },
+  "wind": {
+   "t": "viento",
+   "src": "new"
+  },
+  "course": {
+   "t": "rumbo",
+   "src": "new"
+  },
+  "storm": {
+   "t": "tormenta",
+   "src": "new"
+  },
+  "squall": {
+   "t": "turbonada",
+   "src": "new"
+  },
+  "wreck": {
+   "t": "pecio",
+   "src": "new"
+  },
+  "Deck Sailors": {
+   "t": "Marineros de cubierta",
+   "src": "new"
+  },
+  "wounded": {
+   "t": "herido",
+   "src": "new"
+  },
+  "Morale": {
+   "t": "Moral",
+   "src": "new"
+  },
+  "hire sailors": {
+   "t": "contratar marineros",
+   "src": "new"
+  },
+  "dismiss": {
+   "t": "despedir",
+   "src": "new"
+  },
+  "Telescope": {
+   "t": "Catalejo",
+   "src": "new"
+  },
+  "Rebuild and refit": {
+   "t": "Reconstruir y reformar",
+   "src": "new"
+  },
+  "Return to Homeland": {
+   "t": "Volver a puerto",
+   "src": "new",
+   "note": "button beside minimap"
+  },
+  "Timber": {
+   "t": "Madera",
+   "src": "new"
+  },
+  "Ore": {
+   "t": "Mineral",
+   "src": "new"
+  },
+  "Metal": {
+   "t": "Metal",
+   "src": "new"
+  },
+  "Cloth": {
+   "t": "Tela",
+   "src": "new"
+  },
+  "Leather": {
+   "t": "Cuero",
+   "src": "new"
+  },
+  "Ingot": {
+   "t": "Lingote",
+   "src": "new"
+  },
+  "Crop": {
+   "t": "Cosecha",
+   "src": "new"
+  },
+  "Material": {
+   "t": "Material",
+   "src": "new"
+  },
+  "Dye": {
+   "t": "Tinte",
+   "src": "new"
+  },
+  "Contraband": {
+   "t": "Contrabando",
+   "src": "new"
+  },
+  "Smuggler": {
+   "t": "Contrabandista",
+   "src": "new"
+  },
+  "Treasure Chest": {
+   "t": "Cofre del tesoro",
+   "src": "new"
+  },
+  "logbook": {
+   "t": "cuaderno de bitácora",
+   "src": "new",
+   "note": "discovery logbook"
+  },
+  "proof": {
+   "t": "prueba",
+   "src": "new",
+   "note": "discovery proof"
+  },
+  "landmark": {
+   "t": "hito",
+   "src": "new"
+  },
+  "wonders of the world": {
+   "t": "maravillas del mundo",
+   "src": "new"
+  },
+  "skill book": {
+   "t": "libro de habilidad",
+   "src": "new"
+  },
+  "whistle": {
+   "t": "silbato",
+   "src": "new",
+   "note": "pet whistle"
+  },
+  "Medicine Cabinet": {
+   "t": "Arcón de medicinas",
+   "src": "new"
+  },
+  "first-aid kit": {
+   "t": "botiquín",
+   "src": "new"
+  },
+  "Weapon Dealer": {
+   "t": "Mercader de armas",
+   "src": "new"
+  },
+  "Pet Merchant": {
+   "t": "Mercader de mascotas",
+   "src": "new"
+  },
+  "Hat": {
+   "t": "Sombrero",
+   "src": "new"
+  },
+  "Helmet": {
+   "t": "Yelmo",
+   "src": "new",
+   "note": "not casco (= hull)"
+  },
+  "Necklace": {
+   "t": "Collar",
+   "src": "new"
+  },
+  "Ring": {
+   "t": "Anillo",
+   "src": "new"
+  },
+  "Suit": {
+   "t": "Traje",
+   "src": "new"
+  },
+  "Garment": {
+   "t": "Prenda",
+   "src": "new"
+  },
+  "Shield": {
+   "t": "Escudo",
+   "src": "new"
+  },
+  "Pistol": {
+   "t": "Pistola",
+   "src": "new"
+  },
+  "Gun": {
+   "t": "Arma de fuego",
+   "src": "new"
+  },
+  "Sword": {
+   "t": "Espada",
+   "src": "new"
+  },
+  "Falchion": {
+   "t": "Alfanje",
+   "src": "new"
+  },
+  "Axe": {
+   "t": "Hacha",
+   "src": "new"
+  },
+  "Glaive": {
+   "t": "Guja",
+   "src": "new"
+  },
+  "Pet Equipment": {
+   "t": "Equipo de mascota",
+   "src": "new"
+  },
+  "Military Equipment": {
+   "t": "Equipo militar",
+   "src": "new"
+  },
+  "quest article": {
+   "t": "artículo de misión",
+   "src": "new"
+  },
+  "Auction House": {
+   "t": "Casa de subastas",
+   "src": "new"
+  },
+  "Auction": {
+   "t": "Subasta",
+   "src": "new"
+  },
+  "Item consignment": {
+   "t": "Consigna de objetos",
+   "src": "new"
+  },
+  "parcel": {
+   "t": "paquete",
+   "src": "new"
+  },
+  "letter": {
+   "t": "carta",
+   "src": "new"
+  },
+  "Friends": {
+   "t": "Amigos",
+   "src": "new"
+  },
+  "Blacklist": {
+   "t": "Lista negra",
+   "src": "new"
+  },
+  "Amity": {
+   "t": "Amistad",
+   "src": "new",
+   "note": "standing with a nation"
+  },
+  "contribution": {
+   "t": "contribución",
+   "src": "new"
+  },
+  "guild fund": {
+   "t": "fondo del gremio",
+   "src": "new"
+  },
+  "commercialization": {
+   "t": "comercialización",
+   "src": "new",
+   "note": "guild development stat"
+  },
+  "tax": {
+   "t": "impuesto",
+   "src": "new"
+  },
+  "department": {
+   "t": "departamento",
+   "src": "new",
+   "note": "guild sub-unit"
+  },
+  "director": {
+   "t": "director",
+   "src": "new",
+   "note": "head of a guild department"
+  },
+  "vice captain": {
+   "t": "vicecapitán",
+   "src": "new"
+  },
+  "tenet": {
+   "t": "lema",
+   "src": "new",
+   "note": "guild motto"
+  },
+  "development points": {
+   "t": "puntos de desarrollo",
+   "src": "new"
+  },
+  "talent": {
+   "t": "talento",
+   "src": "new"
+  },
+  "Fleet Contention": {
+   "t": "Disputa de Flotas",
+   "src": "new",
+   "note": "Oslo event"
+  },
+  "regatta": {
+   "t": "regata",
+   "src": "new"
+  },
+  "boat race": {
+   "t": "carrera de barcos",
+   "src": "new"
+  },
+  "arena points": {
+   "t": "puntos de arena",
+   "src": "new"
+  },
+  "Battlefield": {
+   "t": "Campo de batalla",
+   "src": "new"
+  },
+  "loyalty": {
+   "t": "lealtad",
+   "src": "new",
+   "note": "pet stat"
+  },
+  "satiation": {
+   "t": "saciedad",
+   "src": "new",
+   "note": "pet stat"
+  },
+  "Accept": {
+   "t": "Aceptar",
+   "src": "new"
+  },
+  "Decline": {
+   "t": "Rechazar",
+   "src": "new"
+  },
+  "Cancel": {
+   "t": "Cancelar",
+   "src": "new"
+  },
+  "Confirm": {
+   "t": "Confirmar",
+   "src": "new"
+  },
+  "Back": {
+   "t": "Atrás",
+   "src": "new"
+  },
+  "Close": {
+   "t": "Cerrar",
+   "src": "new"
+  },
+  "Equip": {
+   "t": "Equipar",
+   "src": "new"
+  },
+  "Unload": {
+   "t": "Descargar",
+   "src": "new"
+  },
+  "Deposit": {
+   "t": "Depositar",
+   "src": "new"
+  },
+  "Withdraw": {
+   "t": "Retirar",
+   "src": "new"
+  },
+  "Explore": {
+   "t": "Explorar",
+   "src": "new"
+  },
+  "Gather": {
+   "t": "Recolectar",
+   "src": "new"
+  },
+  "Dig": {
+   "t": "Excavar",
+   "src": "new"
+  },
+  "Craft": {
+   "t": "Fabricar",
+   "src": "new"
+  },
+  "Appraise": {
+   "t": "Tasar",
+   "src": "new"
+  },
+  "Authenticate": {
+   "t": "Verificar",
+   "src": "new"
+  },
+  "Salvage": {
+   "t": "Rescatar",
+   "src": "new"
+  },
+  "Sit": {
+   "t": "Sentarse",
+   "src": "new"
+  },
+  "Select": {
+   "t": "Seleccionar",
+   "src": "new"
+  },
+  "Search": {
+   "t": "Buscar",
+   "src": "new"
+  },
+  "Exchange": {
+   "t": "Canjear",
+   "src": "new"
+  },
+  "Store": {
+   "t": "Guardar",
+   "src": "new"
+  },
+  "Browse": {
+   "t": "Examinar",
+   "src": "new"
+  },
+  "Abandon": {
+   "t": "Abandonar",
+   "src": "new"
+  },
+  "Task": {
+   "t": "Encargo",
+   "src": "new",
+   "note": "repeatable job; quest = misión"
+  },
+  "Task accepted": {
+   "t": "Encargo aceptado",
+   "src": "new"
+  },
+  "Task completed": {
+   "t": "Encargo completado",
+   "src": "new"
+  },
+  "Main Quests": {
+   "t": "Misiones principales",
+   "src": "new"
+  },
+  "Reward": {
+   "t": "Recompensa",
+   "src": "new"
+  },
+  "Cost": {
+   "t": "Coste",
+   "src": "new"
+  },
+  "Amount": {
+   "t": "Cantidad",
+   "src": "new"
+  },
+  "Name": {
+   "t": "Nombre",
+   "src": "new"
+  },
+  "Type": {
+   "t": "Tipo",
+   "src": "new"
+  },
+  "Quality": {
+   "t": "Calidad",
+   "src": "new"
+  },
+  "Weight": {
+   "t": "Peso",
+   "src": "new"
+  },
+  "Value": {
+   "t": "Valor",
+   "src": "new"
+  },
+  "Total": {
+   "t": "Total",
+   "src": "new"
+  },
+  "Page": {
+   "t": "Página",
+   "src": "new"
+  },
+  "Online": {
+   "t": "Conectado",
+   "src": "new"
+  },
+  "Offline": {
+   "t": "Desconectado",
+   "src": "new"
+  },
+  "Male": {
+   "t": "Hombre",
+   "src": "new"
+  },
+  "Female": {
+   "t": "Mujer",
+   "src": "new"
+  },
+  "Good day, captain.": {
+   "t": "Buenos días, capitán.",
+   "src": "new"
+  },
+  "Fair winds, {0}.": {
+   "t": "Buen viento, {0}.",
+   "src": "new"
+  },
+  "Thank you!": {
+   "t": "¡Gracias!",
+   "src": "new"
+  }
+ }
+}

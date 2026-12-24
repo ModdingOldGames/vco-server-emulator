@@ -26,6 +26,8 @@ namespace OpenVCO.Formats.Navigation
         public float StandZ { get; set; }
         /// <summary>A table in front of the seat (a drinker's seat).</summary>
         public bool AtTable { get; set; }
+        /// <summary>A step of a flight of stairs, no seat (SeatFinder.Find drops it).</summary>
+        internal bool OnStair { get; set; }
 
         public override string ToString() => $"{Kind} {Index} ({X:F2}, {Y:F2}, {Z:F2}) facing {Heading / 10}";
     }
@@ -93,6 +95,7 @@ namespace OpenVCO.Formats.Navigation
             var seats = new List<Patch>();
             var tables = new List<Patch>();
             var lowTables = new List<(Patch Table, float Floor)>();
+            var treads = new List<Patch>();
             foreach (SceneModelEntry entry in scene.Models)
             {
                 if (ReferenceEquals(entry, scene.WalkPatch) || !entry.Visible) continue;
@@ -107,7 +110,7 @@ namespace OpenVCO.Formats.Navigation
                 catch (Exception e) when (e is System.IO.IOException || e is FormatException || e is IndexOutOfRangeException || e is ArgumentException) { continue; }
                 foreach (Patch patch in FlatPatches(model))
                 {
-                    var c = patch.Center;
+                    if (patch.Length >= 0.5f && patch.Depth >= 0.12f) treads.Add(patch);
                     float? floor = FloorBelow(ground, patch);
                     if (floor == null) continue;
                     float rise = patch.MaxY - floor.Value;
@@ -118,7 +121,7 @@ namespace OpenVCO.Formats.Navigation
                     else if (rise >= TableMin && rise <= TableMax && patch.Depth >= 0.4f && patch.Length <= 6f) tables.Add(patch);
                 }
             }
-            foreach (Patch patch in seats) Place(ground, patch, tables, result);
+            foreach (Patch patch in seats) Place(ground, patch, tables, treads, result);
             // floor seating (Edo, Seoul): places on the floor round low tables, in a scene with (next to) no chairs or benches
             foreach ((Patch table, float floor) in lowTables)
                 if (result.Count(s => s.Kind != "floor") < 4) PlaceFloor(ground, table, floor, result);
@@ -126,6 +129,7 @@ namespace OpenVCO.Formats.Navigation
             var kept = new List<SeatPlace>();
             foreach (SeatPlace s in result.OrderBy(s => s.AtTable ? 0 : 1))
                 if (!kept.Any(k => (k.X - s.X) * (k.X - s.X) + (k.Z - s.Z) * (k.Z - s.Z) < 0.25f)) kept.Add(s);
+            kept.RemoveAll(s => s.OnStair); // only now: else the step beside it, merged away so far, would come up
             kept.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Z.CompareTo(b.Z));
             for (int i = 0; i < kept.Count; i++) kept[i].Index = i;
             return kept;
@@ -169,7 +173,7 @@ namespace OpenVCO.Formats.Navigation
             return best;
         }
 
-        private static void Place(StandingGround ground, Patch p, List<Patch> tables, List<SeatPlace> into)
+        private static void Place(StandingGround ground, Patch p, List<Patch> tables, List<Patch> treads, List<SeatPlace> into)
         {
             Vector2 axis = p.Axis, side = new Vector2(-axis.Y, axis.X);
             int count = p.Length >= 1.0f ? Math.Max(1, (int)Math.Floor((p.Length + 0.1f) / BenchPitch)) : 1;
@@ -242,8 +246,25 @@ namespace OpenVCO.Formats.Navigation
                     Rise = (float)Math.Round(p.MaxY - floor, 2),
                     StandX = (float)Math.Round(stand.Value.X, 2), StandZ = (float)Math.Round(stand.Value.Y, 2),
                     AtTable = atTable,
+                    OnStair = !atTable && IsStair(p, at, face.Value, floor, treads),
                 });
             }
+        }
+
+        /// <summary>The "bench" is a step of a flight of stairs: where the shins and boots would be lies the next tread, over the floor
+        /// one stands on and under the seat.</summary>
+        private static bool IsStair(Patch p, Vector2 at, Vector2 face, float floor, List<Patch> treads)
+        {
+            foreach (Patch t in treads)
+            {
+                if (t == p || t.MaxY < floor + 0.08f || t.MaxY > p.MaxY - 0.08f) continue;
+                foreach (float d in new[] { 0.1f, 0.25f, 0.4f })
+                {
+                    Vector2 q = at + face * (p.Depth * 0.5f + d) - t.Center;
+                    if (Math.Abs(Vector2.Dot(q, t.Axis)) <= t.Length * 0.5f && Math.Abs(Vector2.Dot(q, new Vector2(-t.Axis.Y, t.Axis.X))) <= t.Depth * 0.5f) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Floor places on each open side of a low table (a Japanese or Korean tavern: patrons sit on the floor), facing it,

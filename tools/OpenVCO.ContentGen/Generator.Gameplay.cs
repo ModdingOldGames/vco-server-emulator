@@ -24,6 +24,8 @@ public sealed class RecipeOut
     public string Source { get; set; } = "";
     /// <summary>Drawing that must be learned first (Generator.Crafting070.cs); null = none.</summary>
     public string? Drawing { get; set; }
+    /// <summary>Further drawings that teach it (a Reborn recipe keeps its 0.70 drawing here); null = none.</summary>
+    public List<string>? AlsoTaughtBy { get; set; }
 }
 
 public sealed class LootOut

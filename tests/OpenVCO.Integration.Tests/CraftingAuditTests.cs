@@ -146,14 +146,21 @@ public sealed class CraftingAuditTests
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "not enough resources"), Wait), "the exact materials were not asked for");
 
         // "MakingItem <item> 1": the Compose window's cbxRecover box; the higher metal stands in
-        int sp;
+        int sp, attempts = 0;
+        // no natural recovery between the readings (it pauses in a fight): what the bar loses is what the composes cost
+        bool NoRecovery()
+        {
+            lock (World.Sync) Session(client).MarkInCombat();
+            return true;
+        }
+        NoRecovery();
         lock (World.Sync) sp = Session(client).Sp;
         bool made = false;
-        for (int attempt = 0; attempt < 4 && !made; attempt++)
+        for (; attempts < 4 && !made; attempts++)
         {
             Forget(client);
             client.Command("MakingItem " + recipe.Name + " 1");
-            Assert.True(await client.PumpUntilAsync(() => Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal) || m.Text.StartsWith("MakingItemFailed", StringComparison.Ordinal)),
+            Assert.True(await client.PumpUntilAsync(() => NoRecovery() && Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal) || m.Text.StartsWith("MakingItemFailed", StringComparison.Ordinal)),
                 TimeSpan.FromSeconds(recipe.Seconds + 5)), "no compose result");
             made = Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal));
         }
@@ -161,8 +168,7 @@ public sealed class CraftingAuditTests
         lock (World.Sync)
         {
             ClientSession s = Session(client);
-            Assert.True(s.Sp < sp, "the compose cost no SP");
-            Assert.Equal(0, (sp - s.Sp) % Book.Rules.SpCost);
+            Assert.Equal(attempts * Book.Rules.SpCost, sp - s.Sp);
             ItemStack product = s.Bags[ViewId.BagEquip].Values.First(stack => stack.Name == recipe.Name);
             _output.WriteLine($"made {Data.NameOf(recipe.Name)}, bonus {(product.Bonus == null ? "none" : string.Join(",", product.Bonus))}, SP {sp} -> {s.Sp}");
             ItemStack worn = s.Bags[ViewId.Equipped].Values.First(stack => stack.Name == "IDName00003406");

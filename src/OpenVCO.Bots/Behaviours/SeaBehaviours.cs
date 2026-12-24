@@ -438,7 +438,7 @@ namespace OpenVCO.Bots.Behaviours
             BotCombatSkills.Sea(c, new SeaPicture
             {
                 Target = target, Pvp = c.See.PlayerShips.Any(p => p.Id == target.Id), Range = _range, Aimed = _aimedAt == target.Id,
-                TargetFleeing = fleeing, Boarding = target.Int("RatioShipHP", 100) <= 40,
+                TargetFleeing = fleeing, Boarding = target.Int("RatioShipHP", 100) <= 40 && BotCombatSkills.MayBoard(c),
             });
             if (c.Time >= _nextSteer)
             {

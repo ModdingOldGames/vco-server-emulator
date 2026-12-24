@@ -61,7 +61,7 @@ public sealed partial class ClientSession
         }
         SystemMessage("Open automatically fire", SystemMessageKind.Prompt);
         // a hostile ship selected when it is switched on becomes the main target (the old behaviour of the button)
-        if (_selectionSent != 0 && Sea.Find(_selectionSent, Scene, Copy) is { Dead: false, Gone: false } picked && !SeaWorld.IsDrifter(picked.Definition)
+        if (_selectionSent != 0 && Sea.FindFor(this, _selectionSent) is { Dead: false, Gone: false } picked && !SeaWorld.IsDrifter(picked.Definition)
             && SiegeDirectory.Of(Context).MayAttack(this, picked, out _))
             OnSeaObjectClicked(_selectionSent);
     }
@@ -123,7 +123,7 @@ public sealed partial class ClientSession
         CannonDefinition cannon = ShipCannon;
         float range = CannonRange(cannon);
         long now = SeaWorld.Now;
-        List<SeaNpcState> enemies = Sea.InScene(Scene, Copy).Where(IsAutoFireEnemy)
+        List<SeaNpcState> enemies = Sea.SeenBy(this).Where(IsAutoFireEnemy)
             .OrderBy(AutoFirePreference)
             .ThenBy(ship => SeaDistance(x, z, ship.Position.X, ship.Position.Z)).ToList();
         // enemy captains too (Soldier96 2026-12-18 SEA-06: the arena's opponents were never fired on): the one under fire first

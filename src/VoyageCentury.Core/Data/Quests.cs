@@ -35,6 +35,14 @@ public enum QuestKind
     /// <summary>Keep at least &lt;see cref="QuestDefinition.Count"/&gt; silver coins in the bank (0.70 NewTask-1-755 "deposit at least 1
     /// Silver Coin" at the Bank Clerk).</summary>
     Deposit = 11,
+    /// <summary>Board and take &lt;see cref="QuestDefinition.Count"/&gt; NPC ships named &lt;see cref="QuestDefinition.TargetName"/&gt; (a
+    /// region's pirates: "Crete Peg Leg Raiding Ship"; QuestNames rules): the deck fight won (its captain beaten or its wheel
+    /// smashed, BoardingDirectory.End), not a sinking (owner 2026-12-23).</summary>
+    Board = 12,
+    /// <summary>Dig at treasure spot &lt;see cref="QuestDefinition.Spot"/&gt; (treasures.json; the land Explore skill at its cross, its
+    /// guardians first when it is guarded) and bring the find, &lt;see cref="QuestDefinition.Item"/&gt; when one is named, back
+    /// (owner 2026-12-23).</summary>
+    Dig = 13,
 }
 
 /// <summary>A quest article that drops while its Bring step is open (0.70 journal articles nobody sells or crafts).</summary>
@@ -70,6 +78,8 @@ public sealed class QuestDefinition
     /// <summary>Visit quests: the scene to reach.</summary>
     public int Scene { get; set; }
     public int DiscoveryId { get; set; }
+    /// <summary>Dig quests: the treasure spot (TreasureSpot.Id) whose cross the quest's own map marks.</summary>
+    public int Spot { get; set; }
     public List<int> Findings { get; set; } = [];
     public List<int> Ports { get; set; } = [];
     public int MoveRequired { get; set; }
@@ -82,11 +92,19 @@ public sealed class QuestDefinition
     /// <summary>The skill that earns <see cref="Experience"/> (Skill quests: the skill to raise).</summary>
     public string Skill { get; set; } = "";
     public int Reputation { get; set; }
+    /// <summary>Slots the reward adds to every bag tab for good, once per character (BagSpace.GrantQuest).</summary>
+    public int BagSlots { get; set; }
     public int Amity { get; set; }
     public List<QuestItem> RewardItems { get; set; } = [];
     /// <summary>0.70 "Choose one of the following weapons" / "one of them" / "1 pig iron weapon for the corresponding
     /// profession": the player gets one option, not every one (see <see cref="QuestRewards"/>).</summary>
     public bool RewardChoice { get; set; }
+    /// <summary>A repeatable task whose articles are handed out the first time a character finishes it only; later hand-ins
+    /// pay the same silver and EXP (owner 2026-12-23: no daily gear from a daily task).</summary>
+    public bool ItemsOnce { get; set; }
+    /// <summary>Half a sentence of advice the task page adds after the reward ("Tip: ..."), e.g. that guns, not hooks, win at
+    /// this level.</summary>
+    public string Tip { get; set; } = "";
     /// <summary>Items handed over on acceptance (letters, parcels): Deliver quests take them back at the target.</summary>
     public List<QuestItem> GiveItems { get; set; } = [];
     /// <summary>All of these must be completed first.</summary>
@@ -199,6 +217,19 @@ public sealed class QuestBook
     /// position rule for the dialogue offer, the quest marks and the population bots (ClientSession.QuestAvailable,
     /// ActivitySimulator.Eligible).
     /// </summary>
+    /// <summary>
+    /// The quest's level window for a captain of this (profession) level: the minimum always, the maximum keeps a beginner's
+    /// task from a veteran but does not cut off a chain begun inside it (the next step of a chain whose previous step is done
+    /// comes whatever the level: the Profession Mentor's 740-766 all say 1-20 in Tasks.ini, and a captain who has grown past 20
+    /// on the way still reaches 766) [server]. The one rule for ClientSession.QuestAvailable and the population simulator.
+    /// </summary>
+    public bool LevelWindowOpen(QuestDefinition quest, int level, Func<int, bool> done)
+    {
+        if (quest.MinLevel > 0 && level < quest.MinLevel) return false;
+        return quest.MaxLevel <= 0 || level <= quest.MaxLevel
+               || !done(quest.Id) && quest.Prerequisites.Concat(Predecessors[quest.Id]).Any(id => done(id) && Find(id)?.Next == quest.Id);
+    }
+
     public bool StepReached(QuestDefinition quest, Func<int, bool> done)
     {
         // 93208 (the alliance's first expedition) also counts as done once its 0.70 alias 93605 is

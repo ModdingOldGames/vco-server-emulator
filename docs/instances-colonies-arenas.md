@@ -388,6 +388,10 @@ the walkable cell nearest the old spawn with 2 m of level walkable ground around
 when no cell qualifies) higher than 2.5 m above the feet. All 16 colony scenes have one, 0.6-26 m from the old spawn
 (ColonyArrivalTests). Live 2026-12-06: original 0.70 and Unity both arrive in 1701002 at (5.3, 14.4) on open grass with the
 camera clear; Unity also gives colony scenes its camera collision (IsCamPatch models, as island landings).
+Every NPC of every colony stage can be walked to from that arrival (FindNpcTests walk-up test, 2026-12-23). The Industrial
+Town stage 4 (1702004, levels 7-10) Guild Manager stood at its 0.70 map mark (202.6, 301), 245 m off the walk patch and
+the map: the mark's y lost its minus sign, and at (202.6, -301) he stands on open ground before a hall's door
+(ContentGen `MarkTypos`).
 
 ### 0.70 research import (2026-12-05)
 

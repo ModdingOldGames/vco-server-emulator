@@ -45,6 +45,7 @@ public sealed partial class CodexBook
         ["Mine"] = ("Ship: mines", 54), ["Figurehead"] = ("Ship: figureheads", 55), ["Ship Armor"] = ("Ship: armour", 56), ["Ship Part"] = ("Ship: parts", 57),
         ["Medicine"] = ("Medicine", 60), ["Provision"] = ("Provisions", 61), ["Pet"] = ("Pet food and items", 62), ["Pet Equipment"] = ("Pet food and items", 62),
         ["Material"] = ("Materials", 70), ["Trade Goods"] = ("Trade goods", 80), ["Drawing"] = ("Recipes", 90), ["Chart"] = ("Sea charts", 91),
+        ["Bag"] = ("Bags and ship chests", 63), ["Ship Chest"] = ("Bags and ship chests", 63),
         ["Task"] = ("Quest items", 95),
     };
 

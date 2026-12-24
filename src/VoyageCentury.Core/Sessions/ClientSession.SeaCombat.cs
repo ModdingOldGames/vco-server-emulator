@@ -107,7 +107,7 @@ public sealed partial class ClientSession
         Sea.EnsureDrifters(Scene);
         Sea.SendBattlefieldMarks(this);
         SendWorldPortMarks();
-        foreach (SeaNpcState ship in Sea.InScene(Scene, Copy))
+        foreach (SeaNpcState ship in Sea.SeenBy(this))
         {
             if (!ship.Gone) SendSeaNpc(ship);
         }
@@ -159,8 +159,9 @@ public sealed partial class ClientSession
             ["S/ModelCannonR"] = Sea.CannonOf(definition).Model,
             ["S/NumCannonL"] = definition.Cannons,
             ["S/NumCannonR"] = definition.Cannons,
+            ["S/Color"] = definition.Color,
             ["S/SailTex"] = definition.SailCloth,
-            ["S/Flag"] = 0,
+            ["S/Flag"] = definition.Flag,
             ["S/RandSeed"] = 1,
             ["S/Level"] = 0,
             ["S/MastFront"] = 2211101,
@@ -184,7 +185,7 @@ public sealed partial class ClientSession
         if (!AtSea || Mover == null) return false;
         // a world-map port beacon: put in at the dock directly (ClientSession.WorldPorts)
         if (OnWorldPortBeaconClicked(objectId)) return true;
-        SeaNpcState? ship = Sea.Find(objectId, Scene, Copy);
+        SeaNpcState? ship = Sea.FindFor(this, objectId);
         if (ship == null) return false;
         // The selection event with its function list: Force Attack (6) enables the At Sea icon and the Ctrl crosshair.
         bool mayAttack = !ship.Dead && !ship.Gone && SiegeDirectory.Of(Context).MayAttack(this, ship, out _);
@@ -248,7 +249,7 @@ public sealed partial class ClientSession
             SystemMessage("Close automatically fire", SystemMessageKind.Prompt);
             return;
         }
-        if (_selectionSent == 0 || Sea.Find(_selectionSent, Scene, Copy) == null)
+        if (_selectionSent == 0 || Sea.FindFor(this, _selectionSent) == null)
         {
             SystemMessage("Please select an object first.", SystemMessageKind.Prompt);
             return;
@@ -278,7 +279,7 @@ public sealed partial class ClientSession
     {
         TickPlayerSeaFire();
         if (_seaAutoFire == 0) return;
-        if (!InWorld || !AtSea || SeaSunk || Mover == null || Sea.Find(_seaAutoFire, Scene, Copy) is not { Dead: false, Gone: false } ship)
+        if (!InWorld || !AtSea || SeaSunk || Mover == null || Sea.FindFor(this, _seaAutoFire) is not { Dead: false, Gone: false } ship)
         {
             _seaAutoFire = 0;
             return;
@@ -556,7 +557,7 @@ public sealed partial class ClientSession
     {
         if (ship.Dead) return;
         // held alongside while its crew fights on the boarding deck: out of the sea battle until the fight is settled
-        if (Boarding.Holds(ship)) return;
+        if (Boarding.Holds(ship) || !SeaWorld.MaySee(this, ship.Definition)) return;
         if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out _)) return;
         SeaNpcDefinition definition = ship.Definition;
         watchers ??= Sea.Sailors(definition).ToList();

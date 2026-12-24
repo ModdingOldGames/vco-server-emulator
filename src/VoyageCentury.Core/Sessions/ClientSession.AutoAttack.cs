@@ -72,7 +72,7 @@ public sealed partial class ClientSession
     public void StartAutoAttack(MonsterDefinition monster)
     {
         if (AtSea || Hp <= 0 || Mover == null) return;
-        if (Boarding.Friendly(this, monster)) return;
+        if (Boarding.Friendly(this, monster) || !MaySee(monster)) return;
         // a click on the corpse whose spoils wait walks over to it; a new fight shows any spoils kept back at once
         if (Context.World.Monster(monster, Copy).Dead) { if (WalkToCorpse(monster)) return; }
         else ReleaseHeldSpoils();

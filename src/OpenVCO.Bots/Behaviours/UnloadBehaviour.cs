@@ -9,7 +9,8 @@ using OpenVCO.Protocol;
 namespace OpenVCO.Bots.Behaviours
 {
     /// <summary>
-    /// A bag past <see cref="HeavyShare"/> of the load the character runs with (the server makes it walk past 90 %): the bot
+    /// A bag past <see cref="HeavyShare"/> of the load the character runs with (the server makes it walk past 90 %), or one
+    /// with <see cref="CrowdedSlots"/> free slots or fewer that holds odd finds: the bot
     /// puts its most valuable articles up at the auction house (a bank clerk's consignment window), sells what a shop buys
     /// and stores the rest at its warehouse, until the load is down to <see cref="UnloadTo"/>. Tools and healing articles
     /// stay in the bag; the crafting materials other behaviours reserved go to the warehouse, not the shop. When the bag stays
@@ -50,20 +51,43 @@ namespace OpenVCO.Bots.Behaviours
             // a party member stays with its leader (as the stall behaviours do): a summoned bot no longer walks off to unload
             if (!c.See.OnLand || c.See.UnderAttack || c.Orders.PartyLeader != null) return 0;
             if (c.Memory.TryGetValue(RestUntilKey, out object? until) && until is double u && c.Time < u) return 0;
-            return Share(c) >= HeavyShare ? 1.0 : 0;
+            return Share(c) >= HeavyShare || Crowded(c) ? 1.0 : 0;
         }
+
+        /// <summary>A bag tab with this few free slots (of 18) is unloaded however light it is; until this many are free.</summary>
+        public int CrowdedSlots { get; set; } = 2;
+        public int RoomySlots { get; set; } = 6;
+
+        /// <summary>Articles that may leave a bag tab short of <paramref name="free"/> slots: spare, and not reserved (the open
+        /// quests' articles, craft and ship materials). Empty when every tab has room or holds only what the bot keeps.</summary>
+        private static List<ItemSlot> OddFinds(BotContext c, int free)
+        {
+            HashSet<string> reserved = Reserved(c);
+            return Spare(c).Where(s => (s.View == ViewId.BagItems && c.See.BagFree < free || s.View == ViewId.BagArticle && c.See.ArticleFree < free)
+                                       && !reserved.Contains(s.Name)).ToList();
+        }
+
+        /// <summary>Findings on their way to the identifier (AppraiseBehaviour) are not sold first.</summary>
+        private bool Crowded(BotContext c) => !(c.Memory.TryGetValue(AppraiseBehaviour.PendingKey, out object? pending) && pending is true)
+            && OddFinds(c, CrowdedSlots + 1).Count > 0;
+
+        /// <summary>Nothing left to do: light enough, and room in the tabs or nothing in them to part with.</summary>
+        private bool Unloaded(BotContext c) => Share(c) <= UnloadTo && OddFinds(c, RoomySlots).Count == 0;
 
         private static HashSet<string> Reserved(BotContext c)
             => c.Memory.TryGetValue(SellLootBehaviour.ReservedKey, out object? value) && value is HashSet<string> set ? set : new HashSet<string>();
 
         private static HashSet<string> Tools(BotContext c) => new HashSet<string>(c.Atlas.Nodes.SelectMany(n => n.Tools));
 
-        /// <summary>Bag and spare-gear stacks the bot may part with: not its tools, not what heals (potions, provisions).</summary>
+        /// <summary>Bag and spare-gear stacks the bot may part with: not its tools, not what heals (potions, provisions),
+        /// not a pet's whistle, not treasure maps and their pieces.</summary>
         private static List<ItemSlot> Spare(BotContext c)
         {
             HashSet<string> tools = Tools(c);
             return c.See.BagAndMaterials.Concat(c.See.GearBag)
                 .Where(slot => slot.Name.Length > 0 && !tools.Contains(slot.Name) && !c.Atlas.Restores(slot.Name)
+                               && !slot.Name.StartsWith("IDName_call", StringComparison.Ordinal) && !slot.Name.StartsWith("cbtsp", StringComparison.Ordinal)
+                               && Array.IndexOf(TreasureHuntBehaviour.MapItems, slot.Name) < 0
                                && !OpenVCO.Bots.Knowledge.MarketPriceRules.IsProvisionType(slot.Text("GoodsType"))).ToList();
         }
 
@@ -106,7 +130,7 @@ namespace OpenVCO.Bots.Behaviours
 
         private bool BeginStore(BotContext c)
         {
-            AtlasNpc? keeper = Share(c) > UnloadTo && Spare(c).Count > 0 ? NearestNpc(c, npc => npc.Options.Contains("Warehouse")) : null;
+            AtlasNpc? keeper = !Unloaded(c) && Spare(c).Count > 0 ? NearestNpc(c, npc => npc.Options.Contains("Warehouse")) : null;
             if (keeper == null) return false;
             Begin(c, Stage.Store, keeper, "Storing articles at the warehouse");
             return true;
@@ -128,7 +152,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
             EndErrand();
-            if (Share(c) <= UnloadTo) return Settle(c);
+            if (Unloaded(c)) return Settle(c);
             if (after == Stage.Auction) BeginSell(c);
             else if (after == Stage.Sell) { if (!BeginStore(c)) return Settle(c); }
             else return Settle(c);
@@ -190,7 +214,7 @@ namespace OpenVCO.Bots.Behaviours
             }
             if (c.Time < _next) return BehaviourResult.Running;
             HashSet<string> reserved = Reserved(c);
-            foreach (ItemSlot slot in Spare(c).Where(s => !reserved.Contains(s.Name) && s.ShowPrice > 0).OrderByDescending(Weight))
+            foreach (ItemSlot slot in (Share(c) > UnloadTo ? Spare(c) : OddFinds(c, RoomySlots)).Where(s => !reserved.Contains(s.Name) && s.ShowPrice > 0).OrderByDescending(Weight))
                 if (Shopping.Sell(c, slot)) _sold++;
             // let the sales land (load, silver) before deciding on the warehouse
             if (c.Time - _openedAt > 2.5) return Next(c, Stage.Sell);
@@ -209,8 +233,9 @@ namespace OpenVCO.Bots.Behaviours
             }
             if (c.Time < _next) return BehaviourResult.Running;
             _next = c.Time + 0.5;
-            if (Share(c) <= UnloadTo || c.Time - _openedAt > 30) return Next(c, Stage.Store);
-            ItemSlot? stack = Spare(c).Where(s => (s.View == ViewId.BagItems || s.View == ViewId.BagArticle)).OrderByDescending(Weight).FirstOrDefault();
+            if (Unloaded(c) || c.Time - _openedAt > 30) return Next(c, Stage.Store);
+            // light but short of slots: only the odd finds move, the reserved materials stay at hand
+            ItemSlot? stack = (Share(c) > UnloadTo ? Spare(c) : OddFinds(c, RoomySlots)).Where(s => (s.View == ViewId.BagItems || s.View == ViewId.BagArticle)).OrderByDescending(Weight).FirstOrDefault();
             if (stack == null) return Next(c, Stage.Store);
             c.Client.Command(TextCommands.Select(stack.View, 0, stack.Index));
             _stored++;
@@ -221,7 +246,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             EndErrand();
             float share = Share(c);
-            if (share >= HeavyShare) c.Memory[RestUntilKey] = c.Time + RetrySeconds;
+            if (share >= HeavyShare || Crowded(c)) c.Memory[RestUntilKey] = c.Time + RetrySeconds;
             Status = "";
             c.Log("unload: " + _listed + " lot(s), " + _sold + " sale(s), " + _stored + " stored; load " + (share * 100).ToString("F0", CultureInfo.InvariantCulture) + " %");
             return BehaviourResult.Done;

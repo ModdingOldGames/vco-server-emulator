@@ -1,0 +1,2866 @@
+{
+ "language": "zh",
+ "style": "Register: NPC dialogue and quest text address the player with 你 (as the 0.70 client does); system notices, errors and login screens use 您. NPCs call the player 船长 (captain). Tone: plain, period-flavoured written Chinese; no internet slang, no modern brand words. Personal names: keep the official 0.70 transliteration from names.json; for new names use standard Xinhua transliteration. Never translate a name's meaning. Places: use the official 0.70 names exactly (e.g. 伊斯坦堡, 汉城, 开普顿, 雷克亚未克). Area suffixes: City 城市, Dock/Port 码头 or 港 as given, Offshore 近海, Suburb 郊外. New places: common Chinese exonym. Ship names: X级 for ship classes (豺狼级武装船); named ships get 号 and quotes in prose: “神秘号”. Item names: use the 0.70 item name when one exists; no title case or capital letters; grade prefixes 初级/中级/高级, level N级. Punctuation: full-width ，。！？：；“”（）《》 in Chinese text; ellipsis ……; no spaces between Chinese characters; keep half-width inside placeholders and numbers. Numbers: Arabic digits, no thousands separator in running text (5000银币); counters as in 0.70: 个/枚 银币, 箱/筐 goods, 艘 ships. Keep every placeholder and markup byte-for-byte: {0} {1:name} ${0:temp_s1} %d %s \\1c4288282623# \\1c1# \\L...# \\n. Do not translate or reorder their inner text; move them as whole units if word order needs it. Length: Chinese runs about 0.6-0.7x the English character count; UI buttons ideally 2-4 characters (确定, 取消, 起锚), labels at most 6-8. Terminology: the terms list wins over a nicer synonym; one English term = one Chinese term across all files (e.g. guild 公会, provisions 给养, durability 耐久度).",
+ "terms": {
+  "Voyage": {
+   "t": "航海",
+   "src": "0.70"
+  },
+  "Eloquence": {
+   "t": "口才",
+   "src": "0.70"
+  },
+  "Sea Battle": {
+   "t": "海战",
+   "src": "0.70"
+  },
+  "Bare-handed Fighting": {
+   "t": "徒手",
+   "src": "0.70",
+   "note": "official short form"
+  },
+  "Falchion-playing": {
+   "t": "刀术",
+   "src": "0.70"
+  },
+  "Axe-playing": {
+   "t": "斧术",
+   "src": "0.70"
+  },
+  "Shooting": {
+   "t": "射击",
+   "src": "0.70"
+  },
+  "Block": {
+   "t": "格挡",
+   "src": "0.70",
+   "note": "official; skill 格挡"
+  },
+  "Medicine": {
+   "t": "医术",
+   "src": "0.70"
+  },
+  "Sword-playing": {
+   "t": "剑术",
+   "src": "0.70"
+  },
+  "Timber-felling": {
+   "t": "伐木",
+   "src": "0.70"
+  },
+  "Mining": {
+   "t": "采矿",
+   "src": "0.70"
+  },
+  "Planting": {
+   "t": "种植",
+   "src": "0.70"
+  },
+  "Fishing": {
+   "t": "捕获",
+   "src": "0.70",
+   "note": "official skill name; the activity in prose = 捕鱼"
+  },
+  "Alchemy": {
+   "t": "炼金",
+   "src": "0.70"
+  },
+  "Foundry": {
+   "t": "铸造",
+   "src": "0.70"
+  },
+  "Sewing": {
+   "t": "缝纫",
+   "src": "0.70"
+  },
+  "Ship-building": {
+   "t": "制船",
+   "src": "0.70",
+   "note": "official skill; shipbuilder = 制船师"
+  },
+  "Repair": {
+   "t": "维修",
+   "src": "0.70"
+  },
+  "Oslo City": {
+   "t": "奥斯陆城市",
+   "src": "0.70"
+  },
+  "Oslo Dock": {
+   "t": "奥斯陆码头",
+   "src": "0.70"
+  },
+  "Oslo Offshore": {
+   "t": "奥斯陆近海",
+   "src": "0.70"
+  },
+  "Oslo Suburb": {
+   "t": "奥斯陆郊外",
+   "src": "0.70"
+  },
+  "Hamburg City": {
+   "t": "汉堡城市",
+   "src": "0.70"
+  },
+  "Hamburg Dock": {
+   "t": "汉堡码头",
+   "src": "0.70"
+  },
+  "Hamburg Offshore": {
+   "t": "汉堡近海",
+   "src": "0.70"
+  },
+  "Hamburg Tavern": {
+   "t": "汉堡酒馆",
+   "src": "0.70"
+  },
+  "Hamburg Suburb": {
+   "t": "汉堡郊外",
+   "src": "0.70"
+  },
+  "Reykjavik City": {
+   "t": "雷克亚未克城市",
+   "src": "0.70",
+   "note": "0.70 also spells 雷克雅未克; keep 雷克亚未克 for this place set"
+  },
+  "Reykjavik Dock": {
+   "t": "雷克亚未克码头",
+   "src": "0.70"
+  },
+  "Reykjavik Offshore": {
+   "t": "雷克亚未克近海",
+   "src": "0.70"
+  },
+  "Reykjavik Suburb": {
+   "t": "雷克亚未克郊外",
+   "src": "0.70"
+  },
+  "London City": {
+   "t": "伦敦城市",
+   "src": "0.70"
+  },
+  "London Dock": {
+   "t": "伦敦码头",
+   "src": "0.70"
+  },
+  "London Offshore": {
+   "t": "伦敦近海",
+   "src": "0.70"
+  },
+  "London Suburb": {
+   "t": "伦敦郊外",
+   "src": "0.70"
+  },
+  "Amsterdam City": {
+   "t": "阿姆斯特丹城市",
+   "src": "0.70"
+  },
+  "Amsterdam Offshore": {
+   "t": "阿姆斯特丹近海",
+   "src": "0.70"
+  },
+  "Bordeaux City": {
+   "t": "波尔多城市",
+   "src": "0.70"
+  },
+  "Bordeaux Offshore": {
+   "t": "波尔多近海",
+   "src": "0.70"
+  },
+  "Lisbon City": {
+   "t": "里斯本城市",
+   "src": "0.70"
+  },
+  "Lisbon Port": {
+   "t": "里斯本码头",
+   "src": "0.70"
+  },
+  "Lisbon Offshore": {
+   "t": "里斯本近海",
+   "src": "0.70"
+  },
+  "Lisbon Suburb": {
+   "t": "里斯本郊外",
+   "src": "0.70"
+  },
+  "Seville City": {
+   "t": "塞维利亚城市",
+   "src": "0.70"
+  },
+  "Seville Port": {
+   "t": "塞维利亚码头",
+   "src": "0.70"
+  },
+  "Seville Offshore": {
+   "t": "塞维利亚近海",
+   "src": "0.70"
+  },
+  "Seville Suburb": {
+   "t": "塞维利亚郊外",
+   "src": "0.70"
+  },
+  "Barcelona City": {
+   "t": "巴塞罗那城市",
+   "src": "0.70"
+  },
+  "Barcelona Port": {
+   "t": "巴塞罗那码头",
+   "src": "0.70"
+  },
+  "Barcelona Offshore": {
+   "t": "巴塞罗那近海",
+   "src": "0.70"
+  },
+  "Barcelona Suburb": {
+   "t": "巴塞罗那郊外",
+   "src": "0.70"
+  },
+  "Genoa City": {
+   "t": "热那亚城市",
+   "src": "0.70"
+  },
+  "Genoa Port": {
+   "t": "热那亚码头",
+   "src": "0.70"
+  },
+  "Genoa Offshore": {
+   "t": "热那亚近海",
+   "src": "0.70"
+  },
+  "Genoa Suburb": {
+   "t": "热那亚郊外",
+   "src": "0.70"
+  },
+  "Venice City": {
+   "t": "威尼斯城市",
+   "src": "0.70"
+  },
+  "Venice Port": {
+   "t": "威尼斯码头",
+   "src": "0.70"
+  },
+  "Venice Offshore": {
+   "t": "威尼斯近海",
+   "src": "0.70"
+  },
+  "Venice Suburb": {
+   "t": "威尼斯郊外",
+   "src": "0.70"
+  },
+  "Athens City": {
+   "t": "雅典城市",
+   "src": "0.70"
+  },
+  "Athens Port": {
+   "t": "雅典码头",
+   "src": "0.70"
+  },
+  "Athens Offshore": {
+   "t": "雅典近海",
+   "src": "0.70"
+  },
+  "Athens Church": {
+   "t": "雅典教堂",
+   "src": "0.70"
+  },
+  "Athens Suburb": {
+   "t": "雅典郊外",
+   "src": "0.70"
+  },
+  "Istanbul City": {
+   "t": "伊斯坦堡城市",
+   "src": "0.70",
+   "note": "official spelling 伊斯坦堡"
+  },
+  "Istanbul Port": {
+   "t": "伊斯坦堡码头",
+   "src": "0.70"
+  },
+  "Istanbul Offshore": {
+   "t": "伊斯坦堡近海",
+   "src": "0.70"
+  },
+  "Istanbul Suburb": {
+   "t": "伊斯坦堡郊外",
+   "src": "0.70"
+  },
+  "Beirut City": {
+   "t": "贝鲁特城市",
+   "src": "0.70"
+  },
+  "Beirut Port": {
+   "t": "贝鲁特码头",
+   "src": "0.70"
+  },
+  "Beirut Offshore": {
+   "t": "贝鲁特近海",
+   "src": "0.70"
+  },
+  "Beirut Suburb": {
+   "t": "贝鲁特郊外",
+   "src": "0.70"
+  },
+  "Alexander City": {
+   "t": "亚历山大城市",
+   "src": "0.70",
+   "note": "official: Alexandria = 亚历山大"
+  },
+  "Alexander Port": {
+   "t": "亚历山大码头",
+   "src": "0.70"
+  },
+  "Alexander Offshore": {
+   "t": "亚历山大近海",
+   "src": "0.70"
+  },
+  "Pyramid Passage": {
+   "t": "金字塔过道",
+   "src": "0.70"
+  },
+  "Pyramid Top Level": {
+   "t": "金字塔顶层",
+   "src": "0.70"
+  },
+  "Alexander Suburb": {
+   "t": "亚历山大郊外",
+   "src": "0.70"
+  },
+  "Tripoli City": {
+   "t": "的黎波里城市",
+   "src": "0.70"
+  },
+  "Tripoli Port": {
+   "t": "的黎波里码头",
+   "src": "0.70"
+  },
+  "Tripoli Offshore": {
+   "t": "的黎波里近海",
+   "src": "0.70"
+  },
+  "Tripoli Suburb": {
+   "t": "的黎波里郊外",
+   "src": "0.70"
+  },
+  "Algiers City": {
+   "t": "阿尔及尔城市",
+   "src": "0.70"
+  },
+  "Algiers Dock": {
+   "t": "阿尔及尔码头",
+   "src": "0.70"
+  },
+  "Algiers Offshore": {
+   "t": "阿尔及尔近海",
+   "src": "0.70"
+  },
+  "Algiers Suburb": {
+   "t": "阿尔及尔郊外",
+   "src": "0.70"
+  },
+  "Stockholm City": {
+   "t": "斯德哥尔摩城市",
+   "src": "0.70"
+  },
+  "Stockholm Dock": {
+   "t": "斯德哥尔摩码头",
+   "src": "0.70"
+  },
+  "Stockholm Offshore": {
+   "t": "斯德哥尔摩近海",
+   "src": "0.70"
+  },
+  "Stockholm Suburb": {
+   "t": "斯德哥尔摩郊外",
+   "src": "0.70"
+  },
+  "Madeira City": {
+   "t": "马德拉城市",
+   "src": "0.70"
+  },
+  "Madeira Suburb": {
+   "t": "马德拉郊外",
+   "src": "0.70"
+  },
+  "Madeira Offshore": {
+   "t": "马德拉近海",
+   "src": "0.70"
+  },
+  "Las Palmas City": {
+   "t": "拉斯帕马斯城市",
+   "src": "0.70"
+  },
+  "Las Palmas Port": {
+   "t": "拉斯帕马斯码头",
+   "src": "0.70"
+  },
+  "Las Palmas Offshore": {
+   "t": "拉斯帕马斯近海",
+   "src": "0.70"
+  },
+  "Las Palmas Suburb": {
+   "t": "拉斯帕马斯郊外",
+   "src": "0.70"
+  },
+  "Dakar Dock": {
+   "t": "达喀尔港",
+   "src": "0.70"
+  },
+  "Dakar Offshore": {
+   "t": "达喀尔近海",
+   "src": "0.70"
+  },
+  "Goree Island Dungeon": {
+   "t": "格雷岛地牢",
+   "src": "0.70"
+  },
+  "Accra Port": {
+   "t": "阿克拉港",
+   "src": "0.70"
+  },
+  "Accra Offshore": {
+   "t": "阿克拉近海",
+   "src": "0.70"
+  },
+  "Luanda Port": {
+   "t": "罗安达港",
+   "src": "0.70"
+  },
+  "Luanda Offshore": {
+   "t": "罗安达近海",
+   "src": "0.70"
+  },
+  "Congo Jungle": {
+   "t": "刚果森林",
+   "src": "0.70"
+  },
+  "Cape Town Dock": {
+   "t": "开普顿港",
+   "src": "0.70",
+   "note": "official 开普顿; client prose also uses 开普敦"
+  },
+  "Cape Town Offshore": {
+   "t": "开普顿近海",
+   "src": "0.70"
+  },
+  "Cape Town Suburb": {
+   "t": "开普顿郊外",
+   "src": "0.70"
+  },
+  "Mozambique Port": {
+   "t": "莫桑比克港",
+   "src": "0.70"
+  },
+  "Mozambique Offshore": {
+   "t": "莫桑比克近海",
+   "src": "0.70"
+  },
+  "Mogadishu Port": {
+   "t": "摩加迪休港",
+   "src": "0.70"
+  },
+  "Mogadishu Offshore": {
+   "t": "摩加迪休近海",
+   "src": "0.70"
+  },
+  "Mogadishu Suburb": {
+   "t": "摩加迪休郊外",
+   "src": "0.70"
+  },
+  "Aden Port": {
+   "t": "亚丁港",
+   "src": "0.70"
+  },
+  "Aden Offshore": {
+   "t": "亚丁近海",
+   "src": "0.70"
+  },
+  "Suez Port": {
+   "t": "苏伊士港",
+   "src": "0.70"
+  },
+  "Suez Offshore": {
+   "t": "苏伊士近海",
+   "src": "0.70"
+  },
+  "Muscat Port": {
+   "t": "马斯喀特港",
+   "src": "0.70"
+  },
+  "Muscat Offshore": {
+   "t": "马斯喀特近海",
+   "src": "0.70"
+  },
+  "Basra Port": {
+   "t": "巴士拉港",
+   "src": "0.70"
+  },
+  "Basra Offshore": {
+   "t": "巴士拉近海",
+   "src": "0.70"
+  },
+  "Basra Suburb": {
+   "t": "巴士拉郊外",
+   "src": "0.70"
+  },
+  "Bombay Port": {
+   "t": "孟买港",
+   "src": "0.70"
+  },
+  "Bombay Offshore": {
+   "t": "孟买近海",
+   "src": "0.70"
+  },
+  "Inside Taj Mahal": {
+   "t": "泰姬陵内",
+   "src": "0.70"
+  },
+  "Bombay Suburb": {
+   "t": "孟买郊外",
+   "src": "0.70"
+  },
+  "Sri Lanka Port": {
+   "t": "锡兰港",
+   "src": "0.70"
+  },
+  "Sri Lanka Offshore": {
+   "t": "锡兰近海",
+   "src": "0.70"
+  },
+  "Malacca Port": {
+   "t": "马六甲港",
+   "src": "0.70"
+  },
+  "Malacca Offshore": {
+   "t": "马六甲近海",
+   "src": "0.70"
+  },
+  "Semarang Port": {
+   "t": "三保垄港",
+   "src": "0.70"
+  },
+  "Semarang Offshore": {
+   "t": "三保垄近海",
+   "src": "0.70"
+  },
+  "Semarang Suburb": {
+   "t": "三保垄郊外",
+   "src": "0.70"
+  },
+  "Tourane Port": {
+   "t": "土伦港",
+   "src": "0.70"
+  },
+  "Tourane Offshore": {
+   "t": "土伦近海",
+   "src": "0.70"
+  },
+  "Quanzhou Port": {
+   "t": "泉州港",
+   "src": "0.70"
+  },
+  "Quanzhou Offshore": {
+   "t": "泉州近海",
+   "src": "0.70"
+  },
+  "Seoul Port": {
+   "t": "汉城港",
+   "src": "0.70",
+   "note": "period name 汉城, keep"
+  },
+  "Seoul Tavern": {
+   "t": "汉城酒馆",
+   "src": "0.70"
+  },
+  "Seoul Tavern Yard": {
+   "t": "汉城酒馆大院",
+   "src": "0.70"
+  },
+  "Nagasaki Dock": {
+   "t": "长崎港",
+   "src": "0.70"
+  },
+  "Nagasaki Offshore": {
+   "t": "长崎近海",
+   "src": "0.70"
+  },
+  "Edo Dock": {
+   "t": "江户港",
+   "src": "0.70"
+  },
+  "Edo Offshore": {
+   "t": "江户近海",
+   "src": "0.70"
+  },
+  "Edo Tavern": {
+   "t": "江户酒馆",
+   "src": "0.70"
+  },
+  "Shogun's Residence": {
+   "t": "将军府",
+   "src": "0.70"
+  },
+  "Zhigu Port": {
+   "t": "直沽港",
+   "src": "0.70"
+  },
+  "Zhigu Offshore": {
+   "t": "直沽近海",
+   "src": "0.70"
+  },
+  "Beijing City": {
+   "t": "北京城",
+   "src": "0.70"
+  },
+  "Imperial Mausoleum Level 1": {
+   "t": "皇陵第一层",
+   "src": "0.70"
+  },
+  "Imperial Mausoleum Level 2": {
+   "t": "皇陵第二层",
+   "src": "0.70"
+  },
+  "Beijing Suburb": {
+   "t": "北京郊外",
+   "src": "0.70"
+  },
+  "Jejudo Village": {
+   "t": "济州村庄",
+   "src": "0.70"
+  },
+  "Jejudo Suburb": {
+   "t": "济州郊外",
+   "src": "0.70"
+  },
+  "Ulleung Village": {
+   "t": "郁陵村庄",
+   "src": "0.70"
+  },
+  "Ulleung Suburb": {
+   "t": "郁陵郊外",
+   "src": "0.70"
+  },
+  "Sardinia": {
+   "t": "萨丁岛",
+   "src": "0.70"
+  },
+  "Thassos Island": {
+   "t": "萨索斯岛",
+   "src": "0.70"
+  },
+  "Madagascar": {
+   "t": "马达加斯加",
+   "src": "0.70"
+  },
+  "Madagascar Cave": {
+   "t": "马达加斯加洞窟",
+   "src": "0.70"
+  },
+  "Corsica Bandit Camp": {
+   "t": "科西嘉山寨",
+   "src": "0.70"
+  },
+  "Corsica Dock": {
+   "t": "科西嘉码头",
+   "src": "0.70"
+  },
+  "Corsica Offshore": {
+   "t": "科西嘉近海",
+   "src": "0.70"
+  },
+  "Corsica Inland": {
+   "t": "科西嘉内陆",
+   "src": "0.70"
+  },
+  "Crete Bandit Camp": {
+   "t": "克里特山寨",
+   "src": "0.70"
+  },
+  "Crete Dock": {
+   "t": "克里特码头",
+   "src": "0.70"
+  },
+  "Crete Offshore": {
+   "t": "克里特近海",
+   "src": "0.70"
+  },
+  "First Floor of Crete Maze": {
+   "t": "克里特迷宫一层",
+   "src": "0.70"
+  },
+  "Second Floor of Crete Maze": {
+   "t": "克里特迷宫二层",
+   "src": "0.70"
+  },
+  "Third Floor of Crete Maze": {
+   "t": "克里特迷宫三层",
+   "src": "0.70"
+  },
+  "Crete Inland": {
+   "t": "克里特内陆",
+   "src": "0.70"
+  },
+  "Cyprus Island": {
+   "t": "塞浦路斯岛",
+   "src": "0.70"
+  },
+  "Lemnos Isle": {
+   "t": "利姆诺斯岛",
+   "src": "0.70"
+  },
+  "Sicily Island Inland": {
+   "t": "西西里岛内陆",
+   "src": "0.70"
+  },
+  "Sicily Beach": {
+   "t": "西西里海滩",
+   "src": "0.70"
+  },
+  "Sicily Caves": {
+   "t": "西西里洞窟",
+   "src": "0.70"
+  },
+  "Mallorca Inland": {
+   "t": "马略卡岛内陆",
+   "src": "0.70"
+  },
+  "Mallorca Beach": {
+   "t": "马略卡海滩",
+   "src": "0.70"
+  },
+  "Mallorca Caves": {
+   "t": "马略卡洞窟",
+   "src": "0.70"
+  },
+  "Faial Inland": {
+   "t": "法亚尔岛内陆",
+   "src": "0.70"
+  },
+  "Faial Beach": {
+   "t": "法亚尔岛海滩",
+   "src": "0.70"
+  },
+  "Santa Maria Island": {
+   "t": "圣玛丽亚岛",
+   "src": "0.70"
+  },
+  "Santa Maria Island Beach": {
+   "t": "圣玛丽亚岛沙滩",
+   "src": "0.70"
+  },
+  "Taiwan Island": {
+   "t": "台湾岛",
+   "src": "0.70"
+  },
+  "Hurricane Island Beach": {
+   "t": "暴风岛沙滩",
+   "src": "0.70"
+  },
+  "Hurricane island lizard cave": {
+   "t": "暴风岛蜥蜴洞",
+   "src": "0.70"
+  },
+  "Cliff valley": {
+   "t": "巨崖谷",
+   "src": "0.70"
+  },
+  "Ancient grave": {
+   "t": "古墓",
+   "src": "new"
+  },
+  "Giant Ship of Hurricane Island": {
+   "t": "暴风岛巨船",
+   "src": "new"
+  },
+  "Secret Cave of Hurricane Island": {
+   "t": "暴风岛秘洞",
+   "src": "new"
+  },
+  "Rain Forest Relic": {
+   "t": "雨林遗迹",
+   "src": "new"
+  },
+  "Deep Forest": {
+   "t": "密林深处",
+   "src": "new"
+  },
+  "Lost World": {
+   "t": "失落的世界",
+   "src": "new"
+  },
+  "Grave City": {
+   "t": "亡者之城",
+   "src": "new"
+  },
+  "The Cave of Flames": {
+   "t": "火焰洞窟",
+   "src": "new"
+  },
+  "Sea Battle Arena": {
+   "t": "海战竞技场",
+   "src": "0.70",
+   "note": "0.70: 临时海战竞技场"
+  },
+  "Land Battle Arena": {
+   "t": "陆战竞技场",
+   "src": "0.70",
+   "note": "0.70: 临时陆战竞技场"
+  },
+  "Seward": {
+   "t": "苏厄德",
+   "src": "new"
+  },
+  "Cruz": {
+   "t": "克鲁斯",
+   "src": "new"
+  },
+  "Salinas": {
+   "t": "萨利纳斯",
+   "src": "new"
+  },
+  "Magellan Supply Station": {
+   "t": "麦哲伦补给站",
+   "src": "new"
+  },
+  "San Francisco": {
+   "t": "旧金山",
+   "src": "new"
+  },
+  "San Diego": {
+   "t": "圣迭戈",
+   "src": "new"
+  },
+  "Guild Manager": {
+   "t": "公会经理人",
+   "src": "0.70"
+  },
+  "Court Official": {
+   "t": "宫廷官员",
+   "src": "new"
+  },
+  "Official": {
+   "t": "官员",
+   "src": "0.70"
+  },
+  "Warehouse Keeper": {
+   "t": "仓库管理员",
+   "src": "0.70",
+   "note": "same as Warehouse Manager"
+  },
+  "Warehouse Manager": {
+   "t": "仓库管理员",
+   "src": "0.70"
+  },
+  "Weapon Merchant": {
+   "t": "武器店老板",
+   "src": "0.70"
+  },
+  "Weapon Store": {
+   "t": "武器店",
+   "src": "0.70"
+  },
+  "General Merchant": {
+   "t": "道具店老板",
+   "src": "0.70",
+   "note": "0.70 Item Seller"
+  },
+  "Items Store": {
+   "t": "道具店",
+   "src": "0.70"
+  },
+  "Skill Tutor": {
+   "t": "技能导师",
+   "src": "0.70"
+  },
+  "Bank Clerk": {
+   "t": "银行职员",
+   "src": "0.70"
+  },
+  "Trader": {
+   "t": "交易所老板",
+   "src": "0.70",
+   "note": "runs the Exchange (交易所)"
+  },
+  "Merchant Guild Envoy": {
+   "t": "商会使者",
+   "src": "new"
+  },
+  "Merchant Guild Master": {
+   "t": "商会负责人",
+   "src": "0.70"
+  },
+  "Labour Alliance Envoy": {
+   "t": "工会使者",
+   "src": "new"
+  },
+  "Master of Alliance": {
+   "t": "工会负责人",
+   "src": "0.70"
+  },
+  "Priest": {
+   "t": "神甫",
+   "src": "0.70"
+  },
+  "Dockmaster": {
+   "t": "码头管理员",
+   "src": "new"
+  },
+  "Docker": {
+   "t": "码头伙计",
+   "src": "0.70"
+  },
+  "Shipyard Master": {
+   "t": "船厂老板",
+   "src": "0.70",
+   "note": "same as Shipyard Boss"
+  },
+  "Shipyard Boss": {
+   "t": "船厂老板",
+   "src": "0.70"
+  },
+  "Ares Warrior Alliance Envoy": {
+   "t": "战盟使者",
+   "src": "new"
+  },
+  "Ares Warrior Alliance Master": {
+   "t": "战盟负责人",
+   "src": "0.70"
+  },
+  "Adventurer Alliance Envoy": {
+   "t": "探盟使者",
+   "src": "new"
+  },
+  "Adventurer Alliance Master": {
+   "t": "探盟负责人",
+   "src": "0.70"
+  },
+  "Missionary": {
+   "t": "教士",
+   "src": "0.70"
+  },
+  "Blacksmith": {
+   "t": "铁匠",
+   "src": "0.70"
+  },
+  "Tailor": {
+   "t": "裁缝",
+   "src": "0.70"
+  },
+  "Alchemist": {
+   "t": "炼金师",
+   "src": "0.70"
+  },
+  "Bank Clerk & Warehouseman": {
+   "t": "银行职员兼仓库管理员",
+   "src": "new",
+   "note": "0.70: 银行职员 仓库管理员"
+  },
+  "Black Market Merchant": {
+   "t": "黑市商人",
+   "src": "0.70"
+  },
+  "Tavern Keeper": {
+   "t": "酒馆老板",
+   "src": "0.70"
+  },
+  "Explorer": {
+   "t": "探索者",
+   "src": "0.70",
+   "note": "official; 探险家 for real-world explorers"
+  },
+  "hurricane": {
+   "t": "暴风岛",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Sailor": {
+   "t": "船员",
+   "src": "0.70"
+  },
+  "Grave Keeper": {
+   "t": "守墓人",
+   "src": "0.70"
+  },
+  "maya": {
+   "t": "玛雅",
+   "src": "new",
+   "note": "NPC group tag"
+  },
+  "Villager": {
+   "t": "村民",
+   "src": "0.70"
+  },
+  "Soldier": {
+   "t": "士兵",
+   "src": "0.70"
+  },
+  "Arena Manager": {
+   "t": "竞技场管理员",
+   "src": "0.70"
+  },
+  "arena": {
+   "t": "竞技场",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Colonial Minister": {
+   "t": "殖民大臣",
+   "src": "0.70"
+  },
+  "colony": {
+   "t": "殖民地",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Construction Minister": {
+   "t": "建设大臣",
+   "src": "new"
+  },
+  "Profession Mentor": {
+   "t": "职业导师",
+   "src": "0.70"
+  },
+  "mentor": {
+   "t": "导师",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Pirate Leader": {
+   "t": "海盗首领",
+   "src": "0.70"
+  },
+  "tortue": {
+   "t": "托尔蒂",
+   "src": "0.70",
+   "note": "Tortuga; 0.70 托尔蒂城"
+  },
+  "event": {
+   "t": "活动",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Fishing Contest Judge": {
+   "t": "捕鱼大赛裁判",
+   "src": "new"
+  },
+  "Mid-Autumn Festival Envoy": {
+   "t": "中秋节使者",
+   "src": "new"
+  },
+  "Reward Clerk": {
+   "t": "奖励发放员",
+   "src": "new"
+  },
+  "task": {
+   "t": "任务",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Contest Clerk": {
+   "t": "比赛登记员",
+   "src": "new"
+  },
+  "Refiner": {
+   "t": "精炼师",
+   "src": "new",
+   "note": "精炼 is 0.70"
+  },
+  "Merchant": {
+   "t": "商人",
+   "src": "0.70"
+  },
+  "Mayor of Athens": {
+   "t": "雅典市长",
+   "src": "0.70"
+  },
+  "Archon of Alexandria": {
+   "t": "亚历山大执政官",
+   "src": "new",
+   "note": "执政官 as Beirut (0.70)"
+  },
+  "daily": {
+   "t": "日常",
+   "src": "new",
+   "note": "tag"
+  },
+  "Guide": {
+   "t": "向导",
+   "src": "0.70"
+  },
+  "Prisoner": {
+   "t": "囚犯",
+   "src": "new"
+  },
+  "maya-prisoner": {
+   "t": "玛雅囚犯",
+   "src": "new",
+   "note": "tag"
+  },
+  "Friendship Ambassador": {
+   "t": "友谊大使",
+   "src": "0.70"
+  },
+  "quest": {
+   "t": "任务",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Peasant": {
+   "t": "农夫",
+   "src": "0.70"
+  },
+  "Shipbuilder": {
+   "t": "制船师",
+   "src": "0.70"
+  },
+  "Shipwright": {
+   "t": "船匠",
+   "src": "new"
+  },
+  "Ship Armorer": {
+   "t": "船甲匠",
+   "src": "new",
+   "note": "makes ship armour (船只防护甲)"
+  },
+  "Mast Maker": {
+   "t": "桅杆匠",
+   "src": "new"
+  },
+  "Jeweler": {
+   "t": "宝石商人",
+   "src": "0.70"
+  },
+  "South Pacific Merchant": {
+   "t": "南洋富商",
+   "src": "0.70"
+  },
+  "Chinese Merchant": {
+   "t": "中国富商",
+   "src": "0.70"
+  },
+  "Novice Trainer": {
+   "t": "新手训导员",
+   "src": "0.70"
+  },
+  "Spring Festival Ceremony Master": {
+   "t": "春节司仪",
+   "src": "new"
+  },
+  "Diplomatic Official": {
+   "t": "外交官",
+   "src": "0.70"
+  },
+  "Pirate": {
+   "t": "海盗",
+   "src": "0.70"
+  },
+  "Leatherworker": {
+   "t": "皮匠",
+   "src": "new"
+  },
+  "Culture Festival Envoy": {
+   "t": "文化节使者",
+   "src": "new"
+  },
+  "Storyteller": {
+   "t": "说书人",
+   "src": "new"
+  },
+  "Traveling Explorer": {
+   "t": "旅行探险家",
+   "src": "new"
+  },
+  "Combat Instructor": {
+   "t": "战斗指导师",
+   "src": "0.70"
+  },
+  "Trade Instructor": {
+   "t": "贸易指导师",
+   "src": "0.70"
+  },
+  "Logistics Instructor": {
+   "t": "后勤指导师",
+   "src": "new",
+   "note": "pattern of 0.70 X指导师"
+  },
+  "Production Instructor": {
+   "t": "生产指导师",
+   "src": "new",
+   "note": "pattern of 0.70 X指导师"
+  },
+  "Love Envoy": {
+   "t": "爱心大使",
+   "src": "0.70"
+  },
+  "Diamond Seller": {
+   "t": "钻石商人",
+   "src": "0.70"
+  },
+  "Benefactor": {
+   "t": "慈善家",
+   "src": "new"
+  },
+  "Taoist Fortune Teller": {
+   "t": "算命道士",
+   "src": "new"
+  },
+  "Redemption Clerk": {
+   "t": "兑换员",
+   "src": "0.70"
+  },
+  "Dumpling King": {
+   "t": "饺子王",
+   "src": "new"
+  },
+  "Beggar Event Envoy": {
+   "t": "乞丐活动使者",
+   "src": "new"
+  },
+  "Malta Defense Envoy": {
+   "t": "马耳他保卫战使者",
+   "src": "new",
+   "note": "马耳他保卫战 is 0.70"
+  },
+  "Merchant Alliance Principal": {
+   "t": "商人联盟负责人",
+   "src": "new"
+  },
+  "Seven Seas Fleet Captain": {
+   "t": "七海舰队船长",
+   "src": "new"
+  },
+  "Rescued Sailor": {
+   "t": "获救的水手",
+   "src": "new"
+  },
+  "Treasure Hunter": {
+   "t": "寻宝专家",
+   "src": "0.70",
+   "note": "not 宝藏猎人"
+  },
+  "treasure-hunter": {
+   "t": "寻宝专家",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Treasure Map Appraiser": {
+   "t": "藏宝图鉴定师",
+   "src": "new"
+  },
+  "treasure-map-authenticator": {
+   "t": "藏宝图鉴定师",
+   "src": "new",
+   "note": "tag"
+  },
+  "Butcher": {
+   "t": "屠夫",
+   "src": "0.70"
+  },
+  "Authenticator": {
+   "t": "鉴定师",
+   "src": "0.70"
+  },
+  "Identifier": {
+   "t": "鉴定师",
+   "src": "0.70",
+   "note": "same NPC role as Authenticator"
+  },
+  "Astronomer": {
+   "t": "天文学家",
+   "src": "new"
+  },
+  "Navigator": {
+   "t": "航海家",
+   "src": "0.70"
+  },
+  "Reward Hunter": {
+   "t": "赏金猎人",
+   "src": "0.70"
+  },
+  "Practice Field Master": {
+   "t": "练习场管理员",
+   "src": "0.70"
+  },
+  "practice": {
+   "t": "练习",
+   "src": "new",
+   "note": "tag"
+  },
+  "tavern-guest": {
+   "t": "酒馆客人",
+   "src": "new",
+   "note": "tag"
+  },
+  "Drunkard": {
+   "t": "酒鬼",
+   "src": "0.70"
+  },
+  "Scholar": {
+   "t": "学士",
+   "src": "0.70"
+  },
+  "Captain of the Mystic": {
+   "t": "神秘船长",
+   "src": "0.70"
+  },
+  "prologue": {
+   "t": "序章",
+   "src": "new",
+   "note": "tag"
+  },
+  "Surgeon": {
+   "t": "外科医生",
+   "src": "0.70"
+  },
+  "story": {
+   "t": "剧情",
+   "src": "0.70",
+   "note": "tag"
+  },
+  "Leader of the Free Warriors": {
+   "t": "自由战士首领",
+   "src": "new",
+   "note": "built from 0.70 terms"
+  },
+  "Merchant Alliance Master": {
+   "t": "商人联盟会长",
+   "src": "0.70"
+  },
+  "Governor General": {
+   "t": "总督",
+   "src": "0.70"
+  },
+  "Admiral": {
+   "t": "海军统帅",
+   "src": "0.70"
+  },
+  "Archon of Beirut": {
+   "t": "贝鲁特执政官",
+   "src": "0.70"
+  },
+  "King of Athens": {
+   "t": "雅典国王",
+   "src": "0.70"
+  },
+  "Head of the Legoff Family": {
+   "t": "勒戈夫家族族长",
+   "src": "new",
+   "note": "built from 0.70 terms"
+  },
+  "Village Head": {
+   "t": "村长",
+   "src": "0.70"
+  },
+  "Judge": {
+   "t": "法官",
+   "src": "0.70"
+  },
+  "Imam": {
+   "t": "阿訇",
+   "src": "0.70"
+  },
+  "Playwright": {
+   "t": "剧作家",
+   "src": "0.70"
+  },
+  "Chief of Guards": {
+   "t": "卫队长",
+   "src": "0.70"
+  },
+  "Company Representative": {
+   "t": "商行代表",
+   "src": "new",
+   "note": "trading company"
+  },
+  "Sea Magnate": {
+   "t": "海商王",
+   "src": "0.70",
+   "note": "0.70 富有的海商王"
+  },
+  "Miner": {
+   "t": "矿工",
+   "src": "0.70"
+  },
+  "Lumberjack": {
+   "t": "伐木工",
+   "src": "0.70"
+  },
+  "Fisherman": {
+   "t": "渔夫",
+   "src": "0.70"
+  },
+  "Dressmaker": {
+   "t": "制衣匠",
+   "src": "new"
+  },
+  "Peddler": {
+   "t": "小贩",
+   "src": "0.70"
+  },
+  "Count": {
+   "t": "伯爵",
+   "src": "0.70"
+  },
+  "Archon of Tripoli": {
+   "t": "的黎波里执政官",
+   "src": "new"
+  },
+  "Spice Merchant": {
+   "t": "香料商人",
+   "src": "new"
+  },
+  "Captain": {
+   "t": "船长",
+   "src": "0.70"
+  },
+  "Cannon Maker": {
+   "t": "火炮匠",
+   "src": "new"
+  },
+  "Queen's Maid": {
+   "t": "女王侍女",
+   "src": "new"
+  },
+  "Royal Purchasing Minister": {
+   "t": "皇家采购大臣",
+   "src": "new",
+   "note": "0.70 采购大臣; built from 0.70 terms"
+  },
+  "Prince": {
+   "t": "王子",
+   "src": "0.70"
+  },
+  "Caretaker": {
+   "t": "总管",
+   "src": "0.70"
+  },
+  "Head of the Knights of the Rose": {
+   "t": "玫瑰骑士团团长",
+   "src": "new",
+   "note": "built from 0.70 terms"
+  },
+  "Chieftain": {
+   "t": "酋长",
+   "src": "0.70"
+  },
+  "Antique Dealer": {
+   "t": "古董商人",
+   "src": "0.70"
+  },
+  "Prophet": {
+   "t": "先知",
+   "src": "0.70"
+  },
+  "Tower Guard": {
+   "t": "塔楼守卫",
+   "src": "new"
+  },
+  "Hunter": {
+   "t": "猎人",
+   "src": "0.70"
+  },
+  "Bullfighter": {
+   "t": "斗牛士",
+   "src": "0.70"
+  },
+  "Queen of England": {
+   "t": "英国女王",
+   "src": "0.70"
+  },
+  "Intelligence Officer": {
+   "t": "情报官",
+   "src": "new"
+  },
+  "King of Sweden": {
+   "t": "瑞典国王",
+   "src": "new"
+  },
+  "Chancellor of Norway": {
+   "t": "挪威宰相",
+   "src": "new"
+  },
+  "Ruler of Edo": {
+   "t": "江户领主",
+   "src": "new"
+  },
+  "Traveling Monk": {
+   "t": "云游僧",
+   "src": "new"
+  },
+  "Taoist": {
+   "t": "道士",
+   "src": "new"
+  },
+  "Quest": {
+   "t": "任务",
+   "src": "0.70"
+  },
+  "captain": {
+   "t": "船长",
+   "src": "0.70",
+   "note": "how NPCs address the player"
+  },
+  "silver coins": {
+   "t": "银币",
+   "src": "0.70",
+   "note": "currency; counter 枚/个"
+  },
+  "silver": {
+   "t": "白银",
+   "src": "0.70",
+   "note": "trade good; money is 银币"
+  },
+  "gold": {
+   "t": "黄金",
+   "src": "0.70"
+  },
+  "notoriety": {
+   "t": "恶名",
+   "src": "0.70"
+  },
+  "reputation": {
+   "t": "声望",
+   "src": "0.70"
+  },
+  "rank": {
+   "t": "爵位",
+   "src": "0.70",
+   "note": "noble rank; leaderboard place = 排名"
+  },
+  "nobility": {
+   "t": "爵位",
+   "src": "0.70"
+  },
+  "guild": {
+   "t": "公会",
+   "src": "0.70"
+  },
+  "guild manager": {
+   "t": "公会经理人",
+   "src": "0.70"
+  },
+  "fleet": {
+   "t": "舰队",
+   "src": "0.70"
+  },
+  "team": {
+   "t": "队伍",
+   "src": "0.70",
+   "note": "form a team = 组队"
+  },
+  "alliance": {
+   "t": "联盟",
+   "src": "0.70",
+   "note": "the 4 vocation alliances: 商会/工会/战盟/探盟"
+  },
+  "siege": {
+   "t": "攻城战",
+   "src": "0.70"
+  },
+  "arena cup": {
+   "t": "竞技场杯赛",
+   "src": "new"
+  },
+  "Codex": {
+   "t": "百科",
+   "src": "new",
+   "note": "in-game reference book"
+  },
+  "Captain's Handbook": {
+   "t": "船长手册",
+   "src": "new"
+  },
+  "Voyage Log": {
+   "t": "航海日志",
+   "src": "0.70"
+  },
+  "total skill level": {
+   "t": "技能总等级",
+   "src": "new"
+  },
+  "vocation": {
+   "t": "职业",
+   "src": "0.70"
+  },
+  "promotion": {
+   "t": "晋升",
+   "src": "new"
+  },
+  "sailors": {
+   "t": "水手",
+   "src": "0.70"
+  },
+  "crew": {
+   "t": "船员",
+   "src": "0.70"
+  },
+  "durability": {
+   "t": "耐久度",
+   "src": "0.70"
+  },
+  "hull": {
+   "t": "船体",
+   "src": "0.70"
+  },
+  "sail": {
+   "t": "帆",
+   "src": "0.70"
+  },
+  "cannon": {
+   "t": "火炮",
+   "src": "0.70"
+  },
+  "cannonball": {
+   "t": "炮弹",
+   "src": "0.70"
+  },
+  "larboard": {
+   "t": "左舷",
+   "src": "new"
+  },
+  "starboard": {
+   "t": "右舷",
+   "src": "new"
+  },
+  "boarding": {
+   "t": "接舷战",
+   "src": "new"
+  },
+  "steering wheel": {
+   "t": "船舵",
+   "src": "0.70"
+  },
+  "hook": {
+   "t": "镰钩",
+   "src": "0.70",
+   "note": "grappling hook"
+  },
+  "figurehead": {
+   "t": "船首像",
+   "src": "0.70"
+  },
+  "ram": {
+   "t": "撞角",
+   "src": "0.70"
+  },
+  "warehouse": {
+   "t": "仓库",
+   "src": "0.70"
+  },
+  "shared storage": {
+   "t": "共享仓库",
+   "src": "new"
+  },
+  "bank": {
+   "t": "银行",
+   "src": "0.70",
+   "note": "0.70 mostly 银行; 钱庄 rare"
+  },
+  "banker": {
+   "t": "银行职员",
+   "src": "0.70"
+  },
+  "tavern": {
+   "t": "酒馆",
+   "src": "0.70"
+  },
+  "bartender": {
+   "t": "酒保",
+   "src": "0.70"
+  },
+  "docker": {
+   "t": "码头伙计",
+   "src": "0.70"
+  },
+  "dock": {
+   "t": "码头",
+   "src": "0.70"
+  },
+  "set sail": {
+   "t": "出海",
+   "src": "0.70",
+   "note": "button may be 起锚"
+  },
+  "harbour": {
+   "t": "港口",
+   "src": "0.70"
+  },
+  "port": {
+   "t": "港口",
+   "src": "0.70",
+   "note": "in place names X Port = X码头/X港 as official"
+  },
+  "city": {
+   "t": "城市",
+   "src": "0.70",
+   "note": "city district = 城区"
+  },
+  "suburb": {
+   "t": "郊外",
+   "src": "0.70"
+  },
+  "journal": {
+   "t": "任务日志",
+   "src": "new"
+  },
+  "quest guide": {
+   "t": "任务指引",
+   "src": "new"
+  },
+  "discovery": {
+   "t": "发现物",
+   "src": "0.70"
+  },
+  "findings authentication": {
+   "t": "鉴定发现物",
+   "src": "0.70"
+  },
+  "authenticator": {
+   "t": "鉴定师",
+   "src": "0.70"
+  },
+  "treasure map": {
+   "t": "藏宝图",
+   "src": "0.70"
+  },
+  "harvest": {
+   "t": "收获",
+   "src": "0.70"
+  },
+  "gathering": {
+   "t": "采集",
+   "src": "0.70"
+  },
+  "crafting": {
+   "t": "制作",
+   "src": "0.70"
+  },
+  "recipe": {
+   "t": "配方",
+   "src": "0.70",
+   "note": "recipe item = 配方书"
+  },
+  "mold": {
+   "t": "船模",
+   "src": "0.70",
+   "note": "ship mould used to build/rebuild ships"
+  },
+  "stall": {
+   "t": "摊位",
+   "src": "0.70",
+   "note": "set up a stall = 摆摊"
+  },
+  "trade goods": {
+   "t": "货物",
+   "src": "0.70"
+  },
+  "trade route": {
+   "t": "贸易航线",
+   "src": "new"
+  },
+  "market price": {
+   "t": "市价",
+   "src": "new"
+  },
+  "bale": {
+   "t": "箱",
+   "src": "new",
+   "note": "counter for trade goods; use 箱/筐/件 per official item"
+  },
+  "provisions": {
+   "t": "给养",
+   "src": "0.70"
+  },
+  "supplies": {
+   "t": "物资",
+   "src": "0.70"
+  },
+  "repair": {
+   "t": "维修",
+   "src": "0.70"
+  },
+  "rebuild": {
+   "t": "改造",
+   "src": "0.70"
+  },
+  "shipyard": {
+   "t": "船厂",
+   "src": "0.70"
+  },
+  "shipyard boss": {
+   "t": "船厂老板",
+   "src": "0.70"
+  },
+  "shipwright": {
+   "t": "船匠",
+   "src": "new"
+  },
+  "experience": {
+   "t": "经验",
+   "src": "0.70"
+  },
+  "level": {
+   "t": "等级",
+   "src": "0.70"
+  },
+  "skill point": {
+   "t": "技能点",
+   "src": "0.70"
+  },
+  "HP": {
+   "t": "生命值",
+   "src": "0.70"
+  },
+  "SP": {
+   "t": "精力值",
+   "src": "0.70"
+  },
+  "attack": {
+   "t": "攻击力",
+   "src": "0.70"
+  },
+  "defence": {
+   "t": "防御力",
+   "src": "0.70"
+  },
+  "dodge": {
+   "t": "躲闪",
+   "src": "0.70"
+  },
+  "parry": {
+   "t": "格挡",
+   "src": "0.70"
+  },
+  "critical hit": {
+   "t": "暴击",
+   "src": "0.70"
+  },
+  "buff": {
+   "t": "增益状态",
+   "src": "new"
+  },
+  "potion": {
+   "t": "药水",
+   "src": "0.70"
+  },
+  "pet": {
+   "t": "宠物",
+   "src": "0.70"
+  },
+  "mount": {
+   "t": "坐骑",
+   "src": "new"
+  },
+  "equipment": {
+   "t": "装备",
+   "src": "0.70"
+  },
+  "weapon": {
+   "t": "武器",
+   "src": "0.70"
+  },
+  "armour": {
+   "t": "护甲",
+   "src": "0.70"
+  },
+  "inventory": {
+   "t": "包裹",
+   "src": "0.70"
+  },
+  "bag": {
+   "t": "包裹",
+   "src": "0.70"
+  },
+  "article": {
+   "t": "物品",
+   "src": "0.70"
+  },
+  "item": {
+   "t": "道具",
+   "src": "0.70"
+  },
+  "quantity": {
+   "t": "数量",
+   "src": "0.70"
+  },
+  "price": {
+   "t": "价格",
+   "src": "0.70"
+  },
+  "buy": {
+   "t": "购买",
+   "src": "0.70"
+  },
+  "sell": {
+   "t": "出售",
+   "src": "0.70"
+  },
+  "trade": {
+   "t": "交易",
+   "src": "0.70"
+  },
+  "mail": {
+   "t": "邮件",
+   "src": "0.70"
+  },
+  "whisper": {
+   "t": "私聊",
+   "src": "0.70"
+  },
+  "world chat": {
+   "t": "世界频道",
+   "src": "new"
+  },
+  "team chat": {
+   "t": "队聊频道",
+   "src": "0.70"
+  },
+  "guild chat": {
+   "t": "公会频道",
+   "src": "0.70"
+  },
+  "private chat": {
+   "t": "私聊频道",
+   "src": "0.70"
+  },
+  "system message": {
+   "t": "系统消息",
+   "src": "new"
+  },
+  "announcement": {
+   "t": "公告",
+   "src": "0.70"
+  },
+  "pirate": {
+   "t": "海盗",
+   "src": "0.70"
+  },
+  "corsair": {
+   "t": "海寇",
+   "src": "new",
+   "note": "corsair ship = 私掠舰 (0.70)"
+  },
+  "navy": {
+   "t": "海军",
+   "src": "0.70"
+  },
+  "merchant": {
+   "t": "商人",
+   "src": "0.70"
+  },
+  "adventurer": {
+   "t": "冒险家",
+   "src": "0.70"
+  },
+  "explorer": {
+   "t": "探索者",
+   "src": "0.70"
+  },
+  "privateer": {
+   "t": "私掠者",
+   "src": "new"
+  },
+  "prison": {
+   "t": "监狱",
+   "src": "0.70"
+  },
+  "PK": {
+   "t": "PK",
+   "src": "new",
+   "note": "keep Latin"
+  },
+  "duel": {
+   "t": "决斗",
+   "src": "0.70"
+  },
+  "autopilot": {
+   "t": "自动航行",
+   "src": "0.70"
+  },
+  "Options": {
+   "t": "选项",
+   "src": "0.70"
+  },
+  "Settings": {
+   "t": "设置",
+   "src": "new"
+  },
+  "Control Panel": {
+   "t": "控制面板",
+   "src": "0.70"
+  },
+  "language": {
+   "t": "语言",
+   "src": "new"
+  },
+  "login": {
+   "t": "登录",
+   "src": "0.70"
+  },
+  "character": {
+   "t": "角色",
+   "src": "0.70"
+  },
+  "create character": {
+   "t": "创建角色",
+   "src": "new"
+  },
+  "server": {
+   "t": "服务器",
+   "src": "0.70"
+  },
+  "account": {
+   "t": "帐号",
+   "src": "0.70",
+   "note": "official spelling 帐号"
+  },
+  "password": {
+   "t": "密码",
+   "src": "0.70"
+  },
+  "Return to game": {
+   "t": "返回游戏",
+   "src": "new"
+  },
+  "Exit game": {
+   "t": "退出游戏",
+   "src": "0.70"
+  },
+  "Goodbye": {
+   "t": "再见",
+   "src": "0.70"
+  },
+  "Do you have work for me?": {
+   "t": "有什么活儿需要我做吗？",
+   "src": "new"
+  },
+  "Britain": {
+   "t": "英国",
+   "src": "0.70"
+  },
+  "England": {
+   "t": "英格兰",
+   "src": "new",
+   "note": "for the Queen use 英国女王 (0.70)"
+  },
+  "Spain": {
+   "t": "西班牙",
+   "src": "0.70"
+  },
+  "Portugal": {
+   "t": "葡萄牙",
+   "src": "0.70"
+  },
+  "France": {
+   "t": "法国",
+   "src": "0.70"
+  },
+  "Holland": {
+   "t": "荷兰",
+   "src": "0.70"
+  },
+  "Sweden": {
+   "t": "瑞典",
+   "src": "0.70"
+  },
+  "Norway": {
+   "t": "挪威",
+   "src": "0.70"
+  },
+  "Ottoman Empire": {
+   "t": "奥斯曼帝国",
+   "src": "0.70"
+  },
+  "Ming": {
+   "t": "大明",
+   "src": "0.70"
+  },
+  "China": {
+   "t": "中国",
+   "src": "0.70"
+  },
+  "Japan": {
+   "t": "日本",
+   "src": "0.70"
+  },
+  "Korea": {
+   "t": "高丽",
+   "src": "0.70"
+  },
+  "Mughal": {
+   "t": "莫卧尔",
+   "src": "0.70"
+  },
+  "Caribbean": {
+   "t": "加勒比海",
+   "src": "0.70"
+  },
+  "Mediterranean": {
+   "t": "地中海",
+   "src": "0.70"
+  },
+  "North Sea": {
+   "t": "北海",
+   "src": "0.70"
+  },
+  "Indian Ocean": {
+   "t": "印度洋",
+   "src": "new"
+  },
+  "Europe": {
+   "t": "欧洲",
+   "src": "0.70"
+  },
+  "Africa": {
+   "t": "非洲",
+   "src": "0.70"
+  },
+  "Cape of Good Hope": {
+   "t": "好望角",
+   "src": "0.70"
+  },
+  "Gibraltar": {
+   "t": "直布罗陀",
+   "src": "new"
+  },
+  "Malta Island": {
+   "t": "马耳他岛",
+   "src": "0.70"
+  },
+  "Crete Island": {
+   "t": "克里特岛",
+   "src": "0.70"
+  },
+  "Mallorca Island": {
+   "t": "马略卡岛",
+   "src": "0.70"
+  },
+  "Free Port": {
+   "t": "自由港",
+   "src": "0.70"
+  },
+  "Merchant Guild": {
+   "t": "联合商会",
+   "src": "0.70",
+   "note": "short: 商会"
+  },
+  "Labour Alliance": {
+   "t": "工会",
+   "src": "0.70"
+  },
+  "Ares Warrior Alliance": {
+   "t": "阿瑞斯战盟",
+   "src": "0.70",
+   "note": "short: 战盟"
+  },
+  "Adventurer Alliance": {
+   "t": "探险者联盟",
+   "src": "new",
+   "note": "short: 探盟 (0.70)"
+  },
+  "Merchant Alliance": {
+   "t": "商人联盟",
+   "src": "0.70"
+  },
+  "Free Merchant Alliance": {
+   "t": "自由商人联盟",
+   "src": "0.70"
+  },
+  "Exchange": {
+   "t": "交易所",
+   "src": "0.70",
+   "note": "the building; exchanging items = 兑换"
+  },
+  "Black Market": {
+   "t": "黑市",
+   "src": "0.70"
+  },
+  "ship": {
+   "t": "船只",
+   "src": "0.70",
+   "note": "short: 船"
+  },
+  "Armed Ship": {
+   "t": "武装船",
+   "src": "0.70"
+  },
+  "Raiding Ship": {
+   "t": "掠夺船",
+   "src": "0.70"
+  },
+  "Smuggling Ship": {
+   "t": "走私船",
+   "src": "0.70"
+  },
+  "Merchant Ship": {
+   "t": "商船",
+   "src": "0.70"
+  },
+  "Armed Merchant Ship": {
+   "t": "武装商船",
+   "src": "0.70"
+  },
+  "Battleship": {
+   "t": "战舰",
+   "src": "0.70"
+  },
+  "Flagship": {
+   "t": "旗舰",
+   "src": "0.70"
+  },
+  "Sailboat": {
+   "t": "帆船",
+   "src": "0.70"
+  },
+  "Fishing Boat": {
+   "t": "渔船",
+   "src": "0.70"
+  },
+  "Siege Depot Ship": {
+   "t": "攻城母舰",
+   "src": "0.70"
+  },
+  "Caravel": {
+   "t": "卡拉维尔型帆船",
+   "src": "0.70"
+  },
+  "ship model": {
+   "t": "船模",
+   "src": "0.70"
+  },
+  "mast": {
+   "t": "桅杆",
+   "src": "0.70"
+  },
+  "rudder": {
+   "t": "舵",
+   "src": "0.70"
+  },
+  "oar": {
+   "t": "桨",
+   "src": "0.70"
+  },
+  "ship armour": {
+   "t": "船只防护甲",
+   "src": "0.70"
+  },
+  "maneuverability": {
+   "t": "机动",
+   "src": "0.70"
+  },
+  "speed": {
+   "t": "速度",
+   "src": "0.70"
+  },
+  "load": {
+   "t": "负重",
+   "src": "0.70"
+  },
+  "cargo": {
+   "t": "货物",
+   "src": "0.70"
+  },
+  "cabin": {
+   "t": "船舱",
+   "src": "0.70"
+  },
+  "morale": {
+   "t": "士气",
+   "src": "0.70"
+  },
+  "ship experience": {
+   "t": "船只经验值",
+   "src": "0.70"
+  },
+  "Charm": {
+   "t": "魅力",
+   "src": "0.70"
+  },
+  "Muscle": {
+   "t": "臂力",
+   "src": "0.70"
+  },
+  "hit ratio": {
+   "t": "命中率",
+   "src": "0.70"
+  },
+  "dodge ratio": {
+   "t": "躲闪率",
+   "src": "0.70"
+  },
+  "max HP": {
+   "t": "生命值上限",
+   "src": "0.70"
+  },
+  "max SP": {
+   "t": "精力值上限",
+   "src": "0.70"
+  },
+  "stunt": {
+   "t": "特技",
+   "src": "0.70",
+   "note": "active special skill"
+  },
+  "passive skill": {
+   "t": "被动技能",
+   "src": "0.70"
+  },
+  "skill": {
+   "t": "技能",
+   "src": "0.70"
+  },
+  "vocation level": {
+   "t": "职业等级",
+   "src": "0.70"
+  },
+  "vocation experience": {
+   "t": "职业经验",
+   "src": "0.70"
+  },
+  "Title": {
+   "t": "称号",
+   "src": "0.70"
+  },
+  "Baron": {
+   "t": "男爵",
+   "src": "0.70"
+  },
+  "Viscount": {
+   "t": "子爵",
+   "src": "0.70"
+  },
+  "Earl": {
+   "t": "伯爵",
+   "src": "0.70"
+  },
+  "Knight": {
+   "t": "骑士",
+   "src": "0.70"
+  },
+  "Timber": {
+   "t": "木材",
+   "src": "0.70"
+  },
+  "Log": {
+   "t": "原木",
+   "src": "0.70"
+  },
+  "Ore": {
+   "t": "矿石",
+   "src": "0.70"
+  },
+  "Metal": {
+   "t": "金属",
+   "src": "0.70"
+  },
+  "Pig Iron": {
+   "t": "生铁",
+   "src": "0.70"
+  },
+  "Bronze": {
+   "t": "青铜",
+   "src": "0.70"
+  },
+  "Cloth": {
+   "t": "布匹",
+   "src": "0.70"
+  },
+  "Leather": {
+   "t": "皮革",
+   "src": "0.70"
+  },
+  "Canvas": {
+   "t": "帆布",
+   "src": "0.70"
+  },
+  "Seeds": {
+   "t": "种子",
+   "src": "0.70"
+  },
+  "Fish": {
+   "t": "鱼",
+   "src": "new"
+  },
+  "Spices": {
+   "t": "香料",
+   "src": "0.70"
+  },
+  "Porcelain": {
+   "t": "陶瓷",
+   "src": "0.70"
+  },
+  "Tea": {
+   "t": "茶叶",
+   "src": "0.70"
+  },
+  "Wool": {
+   "t": "羊毛",
+   "src": "0.70"
+  },
+  "Silk": {
+   "t": "丝绸",
+   "src": "0.70"
+  },
+  "Wheat": {
+   "t": "小麦",
+   "src": "0.70"
+  },
+  "Salt": {
+   "t": "盐",
+   "src": "0.70"
+  },
+  "Treasure Chest": {
+   "t": "宝箱",
+   "src": "0.70"
+  },
+  "Healing Potion": {
+   "t": "治疗药水",
+   "src": "0.70"
+  },
+  "first aid kit": {
+   "t": "急救包",
+   "src": "0.70",
+   "note": "sailor kit = 水手急救箱"
+  },
+  "Trade Voucher": {
+   "t": "交易凭证",
+   "src": "0.70"
+  },
+  "Redeeming Voucher": {
+   "t": "兑换证明",
+   "src": "0.70"
+  },
+  "Task Card": {
+   "t": "任务牌",
+   "src": "0.70"
+  },
+  "Evidence of Hunt": {
+   "t": "狩猎证明",
+   "src": "new"
+  },
+  "Drawing": {
+   "t": "设计图",
+   "src": "0.70",
+   "note": "crafting blueprint"
+  },
+  "Recipe Book": {
+   "t": "配方书",
+   "src": "0.70"
+  },
+  "Skill Manual": {
+   "t": "技能书",
+   "src": "0.70"
+  },
+  "Logbook": {
+   "t": "考察日志",
+   "src": "0.70",
+   "note": "Discovery Logbook"
+  },
+  "Mysterious Gift": {
+   "t": "神秘礼物",
+   "src": "0.70"
+  },
+  "Gift": {
+   "t": "礼物",
+   "src": "0.70"
+  },
+  "Necklace": {
+   "t": "项链",
+   "src": "0.70"
+  },
+  "Ring": {
+   "t": "戒指",
+   "src": "0.70"
+  },
+  "Amulet": {
+   "t": "护符",
+   "src": "0.70"
+  },
+  "Tool": {
+   "t": "工具",
+   "src": "0.70"
+  },
+  "Hoe": {
+   "t": "锄头",
+   "src": "0.70"
+  },
+  "Pickaxe": {
+   "t": "铁镐",
+   "src": "0.70"
+  },
+  "Axe": {
+   "t": "斧",
+   "src": "0.70"
+  },
+  "Gun": {
+   "t": "枪",
+   "src": "0.70"
+  },
+  "Musket": {
+   "t": "滑膛枪",
+   "src": "0.70"
+  },
+  "Sword": {
+   "t": "剑",
+   "src": "0.70"
+  },
+  "Falchion": {
+   "t": "刀",
+   "src": "0.70"
+  },
+  "Telescope": {
+   "t": "望远镜",
+   "src": "0.70"
+  },
+  "Anchor": {
+   "t": "锚",
+   "src": "0.70"
+  },
+  "friend": {
+   "t": "好友",
+   "src": "0.70"
+  },
+  "blacklist": {
+   "t": "黑名单",
+   "src": "0.70"
+  },
+  "team leader": {
+   "t": "队长",
+   "src": "0.70"
+  },
+  "member": {
+   "t": "成员",
+   "src": "0.70"
+  },
+  "apprentice": {
+   "t": "徒弟",
+   "src": "0.70"
+  },
+  "marriage": {
+   "t": "婚姻",
+   "src": "new"
+  },
+  "player": {
+   "t": "玩家",
+   "src": "0.70"
+  },
+  "NPC": {
+   "t": "NPC",
+   "src": "new"
+  },
+  "channel": {
+   "t": "频道",
+   "src": "0.70"
+  },
+  "public chat": {
+   "t": "公聊频道",
+   "src": "0.70"
+  },
+  "trade channel": {
+   "t": "交易频道",
+   "src": "0.70"
+  },
+  "fleet chat": {
+   "t": "舰队频道",
+   "src": "0.70"
+  },
+  "guild announcement": {
+   "t": "公会公告",
+   "src": "new",
+   "note": "0.70 UI wrote 工会公告; use 公会 for player guilds"
+  },
+  "reward": {
+   "t": "奖励",
+   "src": "0.70"
+  },
+  "wanted": {
+   "t": "悬赏",
+   "src": "0.70"
+  },
+  "bounty": {
+   "t": "悬赏",
+   "src": "0.70"
+  },
+  "story quest": {
+   "t": "剧情任务",
+   "src": "new"
+  },
+  "daily quest": {
+   "t": "日常任务",
+   "src": "new"
+  },
+  "novice quest": {
+   "t": "新手任务",
+   "src": "0.70"
+  },
+  "expedition": {
+   "t": "探险",
+   "src": "0.70"
+  },
+  "world expedition": {
+   "t": "环游世界探险",
+   "src": "0.70"
+  },
+  "exploration": {
+   "t": "探索",
+   "src": "0.70"
+  },
+  "relic": {
+   "t": "遗迹",
+   "src": "0.70"
+  },
+  "animal": {
+   "t": "动物",
+   "src": "0.70"
+  },
+  "plant": {
+   "t": "植物",
+   "src": "0.70"
+  },
+  "monster": {
+   "t": "怪物",
+   "src": "new"
+  },
+  "boss": {
+   "t": "首领",
+   "src": "new"
+  },
+  "map": {
+   "t": "地图",
+   "src": "0.70"
+  },
+  "world map": {
+   "t": "世界地图",
+   "src": "new"
+  },
+  "storm": {
+   "t": "暴风雨",
+   "src": "0.70"
+  },
+  "wind direction": {
+   "t": "风向",
+   "src": "0.70"
+  },
+  "cast anchor": {
+   "t": "抛锚",
+   "src": "0.70"
+  },
+  "weigh anchor": {
+   "t": "起锚",
+   "src": "0.70"
+  },
+  "enter port": {
+   "t": "入港",
+   "src": "new"
+  },
+  "leave port": {
+   "t": "出港",
+   "src": "new"
+  },
+  "tax": {
+   "t": "税",
+   "src": "0.70"
+  },
+  "commerce level": {
+   "t": "商业度",
+   "src": "0.70"
+  },
+  "industry level": {
+   "t": "工业度",
+   "src": "0.70"
+  },
+  "guard": {
+   "t": "卫兵",
+   "src": "0.70"
+  },
+  "ranking": {
+   "t": "排名",
+   "src": "0.70"
+  },
+  "sink": {
+   "t": "击沉",
+   "src": "0.70"
+  },
+  "sunk": {
+   "t": "沉没",
+   "src": "new"
+  },
+  "dead": {
+   "t": "已死亡",
+   "src": "0.70"
+  },
+  "revive": {
+   "t": "复活",
+   "src": "0.70"
+  },
+  "loot": {
+   "t": "战利品",
+   "src": "new"
+  },
+  "festival": {
+   "t": "节日",
+   "src": "0.70"
+  },
+  "Christmas": {
+   "t": "圣诞节",
+   "src": "0.70"
+  },
+  "Spring Festival": {
+   "t": "春节",
+   "src": "0.70"
+  },
+  "Carnival": {
+   "t": "嘉年华",
+   "src": "0.70"
+  },
+  "Mid-Autumn Festival": {
+   "t": "中秋节",
+   "src": "0.70"
+  },
+  "OK": {
+   "t": "确定",
+   "src": "0.70"
+  },
+  "Yes": {
+   "t": "是",
+   "src": "0.70"
+  },
+  "No": {
+   "t": "否",
+   "src": "0.70"
+  },
+  "Cancel": {
+   "t": "取消",
+   "src": "0.70"
+  },
+  "Confirm": {
+   "t": "确认",
+   "src": "0.70"
+  },
+  "Close": {
+   "t": "关闭",
+   "src": "0.70"
+  },
+  "Back": {
+   "t": "返回",
+   "src": "0.70"
+  },
+  "Send": {
+   "t": "发送",
+   "src": "0.70"
+  },
+  "Receive": {
+   "t": "接收",
+   "src": "0.70"
+  },
+  "Delete": {
+   "t": "删除",
+   "src": "0.70"
+  },
+  "Help": {
+   "t": "帮助",
+   "src": "0.70"
+  },
+  "Accept": {
+   "t": "接受",
+   "src": "0.70"
+  },
+  "Abandon": {
+   "t": "放弃",
+   "src": "0.70"
+  },
+  "Submit": {
+   "t": "提交",
+   "src": "0.70",
+   "note": "hand in a quest = 交任务"
+  },
+  "Complete": {
+   "t": "完成",
+   "src": "0.70"
+  },
+  "Failed": {
+   "t": "失败",
+   "src": "0.70"
+  },
+  "Equip": {
+   "t": "装备",
+   "src": "0.70"
+  },
+  "Unequip": {
+   "t": "卸下",
+   "src": "new"
+  },
+  "Use": {
+   "t": "使用",
+   "src": "0.70"
+  },
+  "Drop": {
+   "t": "丢弃",
+   "src": "new"
+  },
+  "Learn": {
+   "t": "学习",
+   "src": "0.70"
+  },
+  "Forget": {
+   "t": "遗忘",
+   "src": "new"
+  },
+  "Upgrade": {
+   "t": "升级",
+   "src": "0.70"
+  },
+  "Refine": {
+   "t": "精炼",
+   "src": "0.70"
+  },
+  "Identify": {
+   "t": "鉴定",
+   "src": "0.70"
+  },
+  "Deposit": {
+   "t": "存入",
+   "src": "new"
+  },
+  "Withdraw": {
+   "t": "取出",
+   "src": "0.70"
+  },
+  "Recruit": {
+   "t": "招募",
+   "src": "0.70",
+   "note": "招募水手"
+  },
+  "Dismiss": {
+   "t": "解雇",
+   "src": "0.70"
+  },
+  "Invite": {
+   "t": "邀请",
+   "src": "0.70"
+  },
+  "Join": {
+   "t": "加入",
+   "src": "0.70"
+  },
+  "Leave": {
+   "t": "离开",
+   "src": "0.70"
+  },
+  "Pick up": {
+   "t": "拾取",
+   "src": "0.70"
+  },
+  "Auto pickup": {
+   "t": "自动拾取",
+   "src": "0.70"
+  },
+  "Make Team": {
+   "t": "组队",
+   "src": "0.70"
+  },
+  "Leave Team": {
+   "t": "离队",
+   "src": "0.70"
+  }
+ }
+}

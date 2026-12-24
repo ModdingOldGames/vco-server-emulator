@@ -142,6 +142,8 @@ public static partial class GuideTables
             QuestKind.Deposit => $"keep at least {Cell(quest.Count)} silver in the bank",
             QuestKind.Earn => $"carry {Cell(quest.Count)} silver",
             QuestKind.Visit => $"go to {context.Scene(quest.Scene)}",
+            QuestKind.Board => $"board and take {quest.Count} {quest.TargetName}",
+            QuestKind.Dig => quest.Item.Length > 0 ? $"dig up {context.Name(quest.Item)} at a marked spot" : "dig at a marked spot",
             _ => "",
         };
         if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0) text += " and bring " + Items(quest.Requires);
@@ -232,6 +234,9 @@ public static partial class GuideTables
             new object?[] { "Late crafting special skills open at skill level", s.LateStuntSkillLevel },
             new object?[] { "Price of special-skill level 1, 2, 3", string.Join(" / ", Enumerable.Range(1, 3).Select(n => Cell(s.StuntPrice(n)))) + " silver" },
             new object?[] { "Price of special-skill level N above that", $"{Cell(s.StuntCurveBase)} + {Cell(s.StuntCurveStep)} x (N - 1)³ silver" },
+            new object?[] { "Erasing special skills at a Skill Tutor", "free, and the price of the lessons comes back" },
+            new object?[] { "Taking profession points back at a Skill Tutor", "free" },
+            new object?[] { "Demoting a promoted skill to level " + s.PhaseOneCap, "free, and its promotion fee comes back" },
         };
         return Table(["Rule", "Value"], rows);
     }

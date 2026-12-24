@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
@@ -133,14 +134,16 @@ public sealed partial class ClientSession
             SystemMessage("That task is not available.");
             return;
         }
+        // each piece in the player's language: no table can know the whole page
         string text = QuestOffer(quest).Trim();
-        if (text.Length == 0) text = QuestTitle(quest) + ".";
-        text += $" Task: {QuestObjective(quest)}.";
+        if (text.Length == 0) text = Tr(QuestTitle(quest)) + ".";
+        text += English ? $" Task: {QuestObjective(quest)}." : Tr(" Task: {0}.").Replace("{0}", QuestObjective(quest, own: true));
         if (quest.MinLevel > 0 || quest.MaxLevel > 0)
-            text += $" Requires profession level {(quest.MinLevel > 0 ? quest.MinLevel : 1)}{(quest.MaxLevel > 0 ? "-" + quest.MaxLevel : "+")}.";
-        if (QuestReward(quest) is { Length: > 0 } reward) text += $" Reward: {reward}.";
-        if (quest.CooldownHours > 0) text += $" Can be repeated every {quest.CooldownHours} hours.";
-        else if (quest.Repeatable) text += " Can be repeated.";
+            text += Tr($" Requires profession level {(quest.MinLevel > 0 ? quest.MinLevel : 1)}{(quest.MaxLevel > 0 ? "-" + quest.MaxLevel : "+")}.");
+        if (QuestReward(quest, own: true) is { Length: > 0 } reward) text += English ? $" Reward: {reward}." : Tr(" Reward: {0}.").Replace("{0}", reward);
+        if (quest.Tip.Length > 0) text += English ? $" Tip: {quest.Tip}" : Tr(" Tip: {0}").Replace("{0}", Tr(quest.Tip));
+        if (quest.CooldownHours > 0) text += Tr($" Can be repeated every {quest.CooldownHours} hours.");
+        else if (quest.Repeatable) text += Tr(" Can be repeated.");
         int accept = FirstAcceptOption + QuestBook.IndexOf(quest);
         Send(NpcMenuPacket(npc,
         [
@@ -169,53 +172,125 @@ public sealed partial class ClientSession
         return list.Count <= 1 ? string.Concat(list) : string.Join(", ", list.Take(list.Count - 1)) + " and " + list[^1];
     }
 
-    /// <summary>What the task asks for, in a few words.</summary>
-    public string QuestObjective(QuestDefinition quest)
+    /// <summary>What the task asks for, in a few words; own: in the player's language, piece by piece.</summary>
+    public string QuestObjective(QuestDefinition quest, bool own = false)
+        => string.Concat(QuestObjectiveParts(quest).Select(part => own ? part.Own : part.English));
+
+    /// <summary>A piece of an objective: in English, and in the player's language.</summary>
+    private readonly record struct ObjectivePart(string English, string Own);
+
+    /// <summary>A template of the system table filled with names. In the player's language: the whole piece as the quest tables
+    /// have it ("Defeat 2 Giant."), else the translated template with the translated names in it.</summary>
+    private ObjectivePart Objective(string template, params ObjectivePart[] holes)
     {
-        string who(int id) => Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc) ? npc.Called : "the giver";
-        string objective = quest.Kind switch
-        {
-            QuestKind.Kill when quest.Targets.Count > 0 => "defeat " + Join(quest.Targets.Select(t => $"{Math.Max(1, t.Amount)} {t.Name}")),
-            QuestKind.Kill => $"defeat {quest.Count} {quest.TargetName}",
-            QuestKind.Bring when quest.Requires.Count > 0 => "bring " + Join(quest.Requires.Select(i => $"{Math.Max(1, i.Amount)} {ItemName(i.Name)}")),
-            QuestKind.Bring => $"bring {quest.Count} {ItemName(quest.Item)}",
-            QuestKind.Visit => $"travel to {(quest.TargetName.Length > 0 ? quest.TargetName : ItemName(Context.Data.SceneNameKeyOf(quest.Scene)))}",
-            QuestKind.Discovery when quest.MoveRequired > 0 => AllianceObjective(quest),
-            QuestKind.Discovery => $"discover and authenticate {quest.TargetName}",
-            QuestKind.Deliver => $"deliver {Join(quest.GiveItems.Select(i => ItemName(i.Name)))} to {who(quest.Target)}",
-            QuestKind.Earn => $"have {Silver(quest.Count)} silver coins with you",
-            QuestKind.Deposit => $"keep at least {Silver(quest.Count)} silver coins in the bank",
-            QuestKind.Skill => $"raise {QuestSkillName(quest.Skill)} to level {quest.Count}",
-            QuestKind.Rank => $"hold noble rank {quest.Count}",
-            QuestKind.Learn => quest.TargetName.Length > 0 ? $"learn {QuestSkillName(quest.TargetName)} from a Skill Tutor" : "learn a skill from a Skill Tutor",
-            QuestKind.Level => quest.Skill == "TOTAL" ? $"reach a total skill level of {quest.Count}" : $"reach profession level {quest.Count}",
-            _ => quest.Target != 0 && quest.Target != quest.Giver ? $"speak with {who(quest.Target)}" : "report back",
-        };
-        if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0)
-            objective += " and bring " + Join(quest.Requires.Select(i => $"{Math.Max(1, i.Amount)} {ItemName(i.Name)}"));
-        if (quest.Sailors > 0) objective += $" with {quest.Sailors} sailors aboard";
-        if (quest.Fee > 0 && quest.Kind != QuestKind.Earn) objective += $" and pay {Silver(quest.Fee)} silver coins";
-        if (quest.ReturnTo != 0 && quest.ReturnTo != quest.Target && quest.Kind is not (QuestKind.Talk or QuestKind.Deliver)) objective += $", then return to {who(quest.ReturnTo)}";
-        return DialogueText(objective);
+        string Fill(string text, Func<ObjectivePart, string> of)
+            => Regex.Replace(text, @"\{(\d)\}", m => of(holes[m.Groups[1].Value[0] - '0']));
+        string english = DialogueText(Fill(template, hole => hole.English));
+        if (English) return new(english, english);
+        string sentence = char.ToUpperInvariant(english[0]) + english[1..] + ".";
+        string? whole = Text.Exact(english) ?? Text.Exact(sentence)?.TrimEnd('.', '。');
+        if (whole == null && (holes.Length == 0 ? Text.Exact(template) : Text.TemplateText(template)) is { } local) whole = Fill(local, hole => hole.Own);
+        return new(english, whole ?? Text.Translate(english));
     }
 
-    /// <summary>The reward in words ("8,000 silver, 200,000 profession EXP, 1 Swamp map").</summary>
-    public string QuestReward(QuestDefinition quest)
+    /// <summary>A name, a number or a place in an objective.</summary>
+    private ObjectivePart Named(string name) => new(name, Tr(name));
+
+    /// <summary>A person in a sentence: "Verne the Profession Mentor", "Verne (Berufsmentor)".</summary>
+    private ObjectivePart Person(int id)
     {
+        if (!Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc)) return Named("the giver");
+        if (English || npc.Called == npc.Shown) return Named(npc.Called);
+        return new(npc.Called, Language == "zh" ? $"{Tr(npc.Shown)}（{Tr(npc.Title.Trim())}）" : $"{Tr(npc.Shown)} ({Tr(npc.Title.Trim())})");
+    }
+
+    /// <summary>"5 Goat, 3 Tiger and 1 Bear": the first amount apart, as the templates want it ("defeat {0} {1}").</summary>
+    private (ObjectivePart Amount, ObjectivePart Names) Listed(IEnumerable<(int Amount, string Name)> items)
+    {
+        var list = items.Select(i => (Amount: Math.Max(1, i.Amount).ToString(System.Globalization.CultureInfo.InvariantCulture), i.Name)).ToList();
+        if (list.Count == 0) return (Named(""), Named(""));
+        IEnumerable<string> Of(Func<string, string> name) => list.Select((item, i) => i == 0 ? name(item.Name) : item.Amount + " " + name(item.Name));
+        return (new(list[0].Amount, list[0].Amount), new(Join(Of(name => name)), OwnList(Of(Tr))));
+    }
+
+    /// <summary>The objective in pieces: what to do, then what comes with it (", then return to Verne the Profession Mentor").</summary>
+    private List<ObjectivePart> QuestObjectiveParts(QuestDefinition quest)
+    {
+        ObjectivePart Amounts(string template, IEnumerable<(int, string)> items)
+        {
+            (ObjectivePart amount, ObjectivePart names) = Listed(items);
+            return Objective(template, amount, names);
+        }
+        ObjectivePart count = Named(quest.Count.ToString()), coins = Named(Silver(quest.Count));
+        IEnumerable<(int, string)> requires = quest.Requires.Select(i => (i.Amount, ItemName(i.Name)));
+        var parts = new List<ObjectivePart>
+        {
+            quest.Kind switch
+            {
+                QuestKind.Kill when quest.Targets.Count > 0 => Amounts("defeat {0} {1}", quest.Targets.Select(t => (t.Amount, t.Name))),
+                QuestKind.Kill => Objective("defeat {0} {1}", count, Named(quest.TargetName)),
+                QuestKind.Board => Objective("board and take {0} {1}", count, Named(quest.TargetName)),
+                QuestKind.Dig when quest.Item.Length > 0 => Objective("dig up {0} at the {1}", Named(ItemName(quest.Item)), Named(DigSiteName(quest))),
+                QuestKind.Dig => Objective("dig at the {0}", Named(DigSiteName(quest))),
+                QuestKind.Bring when quest.Requires.Count > 0 => Amounts("bring {0} {1}", requires),
+                QuestKind.Bring => Objective("bring {0} {1}", count, Named(ItemName(quest.Item))),
+                QuestKind.Visit => Objective("travel to {0}", Named(quest.TargetName.Length > 0 ? quest.TargetName : ItemName(Context.Data.SceneNameKeyOf(quest.Scene)))),
+                QuestKind.Discovery when quest.MoveRequired > 0 => Objective(AllianceObjective(quest)),
+                QuestKind.Discovery => Objective("discover and authenticate {0}", Named(quest.TargetName)),
+                QuestKind.Deliver => Objective("deliver {0} to {1}", NamedList(quest.GiveItems.Select(i => ItemName(i.Name))), Person(quest.Target)),
+                QuestKind.Earn => Objective("have {0} silver coins with you", coins),
+                QuestKind.Deposit => Objective("keep at least {0} silver coins in the bank", coins),
+                QuestKind.Skill => Objective("raise {0} to level {1}", Named(QuestSkillName(quest.Skill)), count),
+                QuestKind.Rank => Objective("hold noble rank {0}", count),
+                QuestKind.Learn when quest.TargetName.Length > 0 => Objective("learn {0} from a Skill Tutor", Named(QuestSkillName(quest.TargetName))),
+                QuestKind.Learn => Objective("learn a skill from a Skill Tutor"),
+                QuestKind.Level => Objective(quest.Skill == "TOTAL" ? "reach a total skill level of {0}" : "reach profession level {0}", count),
+                _ when quest.Target != 0 && quest.Target != quest.Giver => Objective("speak with {0}", Person(quest.Target)),
+                _ => Objective("report back"),
+            },
+        };
+        if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0) parts.Add(Amounts(" and bring {0} {1}", requires));
+        if (quest.Sailors > 0) parts.Add(Objective(" with {0} sailors aboard", Named(quest.Sailors.ToString())));
+        if (quest.Fee > 0 && quest.Kind != QuestKind.Earn) parts.Add(Objective(" and pay {0} silver coins", Named(Silver(quest.Fee))));
+        if (quest.ReturnTo != 0 && quest.ReturnTo != quest.Target && quest.Kind is not (QuestKind.Talk or QuestKind.Deliver))
+            parts.Add(Objective(", then return to {0}", Person(quest.ReturnTo)));
+        return parts;
+    }
+
+    private ObjectivePart NamedList(IEnumerable<string> names)
+    {
+        var list = names.ToList();
+        return new(Join(list), OwnList(list.Select(Tr)));
+    }
+
+    /// <summary>A list in the player's language, with commas only: no table has the English "and".</summary>
+    private string OwnList(IEnumerable<string> parts) => English ? Join(parts) : string.Join(Language == "zh" ? "、" : ", ", parts);
+
+    /// <summary>The reward in words ("8,000 silver, 200,000 profession EXP, 1 Swamp map"); own: each part in the player's
+    /// language (no table can know the whole list), else in English.</summary>
+    public string QuestReward(QuestDefinition quest, bool own = false)
+    {
+        string Said(string part) => own ? Text.Translate(part) : part;
         var parts = new List<string>();
         if (quest.Gold > 0) parts.Add($"{Silver(quest.Gold)} silver");
         if (quest.Experience > 0) parts.Add($"{Silver(quest.Experience)} {QuestSkillName(quest.Skill)} EXP");
         foreach ((string skill, int amount) in quest.SkillRewards)
             if (amount > 0) parts.Add($"{Silver(amount)} {QuestSkillName(skill)} EXP");
         bool marked = quest.RewardItems.Any(item => item.Choice);
-        List<QuestItem> options = quest.RewardChoice ? quest.RewardItems.Where(item => !marked || item.Choice).ToList() : [];
-        foreach (QuestItem item in quest.RewardItems.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {ItemName(item.Name)}");
-        if (options.Count > 0) parts.Add($"one of: {string.Join(" / ", options.Select(item => ItemName(item.Name)))}");
+        List<QuestItem> articles = ItemsAlreadyGiven(quest) ? [] : quest.RewardItems;
+        List<QuestItem> options = quest.RewardChoice ? articles.Where(item => !marked || item.Choice).ToList() : [];
+        foreach (QuestItem item in articles.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {ItemName(item.Name)}");
+        if (options.Count > 0) parts.Add($"{Said("one of:")} {string.Join(" / ", options.Select(item => Said(ItemName(item.Name))))}");
+        if (articles.Count > 0 && quest.ItemsOnce) parts[^1] += " " + Said("(the first time only)");
         foreach ((string nation, int amount) in QuestAmity(quest)) parts.Add($"{amount:+#;-#} amity with {nation}");
         if (quest.RewardTitle.Length > 0) parts.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) parts.Add($"{quest.Reputation} reputation");
-        return DialogueText(Join(parts));
+        if (quest.BagSlots > 0) parts.Add($"{quest.BagSlots} more slots in every bag tab");
+        return DialogueText(own && !Text.IsEnglish ? string.Join(", ", parts.Select(Said)) : Join(parts));
     }
+
+    /// <summary>An ItemsOnce task this character has finished before: its articles are not handed out again.</summary>
+    private bool ItemsAlreadyGiven(QuestDefinition quest) => quest.ItemsOnce && Character.CompletedQuests.Any(done => done.Id == quest.Id);
 
     /// <summary>The amity a quest's reward gives, by nation (quest-amity.json, else its Amity to the giver's nation).</summary>
     public IReadOnlyList<(string Nation, int Amount)> QuestAmity(QuestDefinition quest)
@@ -337,6 +412,92 @@ public sealed partial class ClientSession
 
     public void OnSeaNpcSunk(string name) => CountKill(0, name);
 
+    /// <summary>Board quests: a deck fight won against an NPC ship (BoardingDirectory.End: its captain beaten or its wheel
+    /// smashed), for the captain and his party in the sea copy, like the deck captain's kill credit.</summary>
+    public void OnBoardingWon(string ship)
+    {
+        foreach (ClientSession mate in PartyRecipients()) mate.CountBoarding(ship);
+        Log.Info(Tag, $"{Name} wins the boarding of the {ship}");
+    }
+
+    private void CountBoarding(string ship)
+    {
+        var recorded = RecordedQuests().ToList();
+        bool changed = false;
+        for (int row = 0; row < recorded.Count; row++)
+        {
+            (QuestDefinition quest, QuestProgress progress) = recorded[row];
+            if (quest.Kind != QuestKind.Board || progress.Count >= quest.Count || !NameMatches(quest.TargetName, ship)) continue;
+            progress.Count++;
+            ReportProgress(row, progress.Count);
+            SystemMessage(progress.Count >= quest.Count ? $"{QuestTitle(quest)}: done. Return for your reward."
+                : $"{QuestTitle(quest)}: {progress.Count}/{quest.Count} ships taken.", SystemMessageKind.Prompt);
+            changed = true;
+        }
+        if (!changed) return;
+        RefreshQuestMarks();
+        Save();
+    }
+
+    /// <summary>"marked spot in Lisbon Suburb": a Dig quest's place, as its objective, journal link and tracker name it.</summary>
+    public string DigSiteName(QuestDefinition quest)
+    {
+        if (!Treasures.Spots.TryGetValue(quest.Spot, out TreasureSpot? spot)) return "marked spot";
+        string key = Context.Data.SceneNameKeyOf(spot.Scene);
+        string place = key.Length > 0 ? Context.Data.NameOf(key) : "";
+        return place.Length > 0 && place != key ? $"marked spot in {place}" : "marked spot";
+    }
+
+    /// <summary>Dig quests open now whose cross lies in this scene (the land Explore skill digs them like a map's).</summary>
+    internal IEnumerable<(QuestDefinition Quest, QuestProgress Progress, TreasureSpot Spot)> OpenDigs()
+    {
+        foreach ((QuestDefinition quest, QuestProgress progress) in RecordedQuests())
+            if (quest.Kind == QuestKind.Dig && progress.Count < quest.Count && Treasures.Spots.TryGetValue(quest.Spot, out TreasureSpot? spot) && spot.Scene == Scene)
+                yield return (quest, progress, spot);
+    }
+
+    /// <summary>The dig at a Dig quest's cross: its guardians wake first (a guarded spot, once per quest), then the find (the
+    /// quest's article, if it names one) goes into the bag and the step is done.</summary>
+    internal void DigForQuest(QuestDefinition quest, QuestProgress progress, TreasureSpot spot)
+    {
+        progress.Counts ??= [];
+        if (spot.Guarded)
+        {
+            if (progress.Counts.GetValueOrDefault("guardians") == 0)
+            {
+                progress.Counts["guardians"] = 1;
+                Save();
+                if (Context.World.WakeTreasureGuardians(spot, Copy, this) > 0)
+                {
+                    SystemMessage("The ground trembles: the treasure's guardians rise to defend it!", SystemMessageKind.Battle);
+                    return;
+                }
+            }
+            if (Context.World.TreasureGuardiansAlive(spot, Copy) > 0)
+            {
+                SystemMessage("The guardians stand over the treasure: defeat them first.", SystemMessageKind.Prompt);
+                return;
+            }
+        }
+        if (quest.Item.Length > 0)
+        {
+            if (!HasRoomFor(quest.Item))
+            {
+                SystemMessage("You found it, but your bag is full.", SystemMessageKind.Prompt);
+                return;
+            }
+            if (!ReceiveUncapped(quest.Item, Context.Data.PhotoOf(quest.Item), 1, "(dug up)")) return;
+            AnnounceGain(quest.Item, 1);
+        }
+        progress.Count = quest.Count;
+        int row = RecordedQuests().ToList().FindIndex(p => p.Progress == progress);
+        if (row >= 0) ReportProgress(row, progress.Count);
+        SystemMessage($"{QuestTitle(quest)}: you dig it up. Return for your reward.", SystemMessageKind.Prompt);
+        RefreshQuestMarks();
+        Save();
+        Log.Info(Tag, $"{Name} digs up quest {quest.Id}'s find at treasure spot {spot.Id}");
+    }
+
     /// <summary>Learn quests: a lesson bought from a Skill Tutor (a new skill or a stunt level) counts.</summary>
     public void OnLessonTaken(string key)
     {
@@ -444,12 +605,12 @@ public sealed partial class ClientSession
     /// <summary>
     /// A Bring quest that asks for more unstackable articles than the bag holds at once (0.70 85702 "Capability Test": 10 each
     /// of three Kryss, 30 weapons against an 18-slot bag). The 0.70 journal only says "make" them; how its server took them
-    /// is not known, so they are handed in over several visits like the carrying quests (EconomyRules.PartialQuestDelivery),
+    /// is not known (counted against the 18 slots every character has, so a grown bag loses no part handed in), so they are handed in over several visits like the carrying quests (EconomyRules.PartialQuestDelivery),
     /// counted per article in QuestProgress.Counts [server: makes the quest completable].
     /// </summary>
     public bool OversizeQuest(QuestDefinition quest)
         => Rule.Economy.PartialQuestDelivery && quest.Kind is QuestKind.Bring or QuestKind.Kill && quest.Requires.Count > 0
-           && (quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagSlots
+           && (quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagBaseSlots
                // goods and provisions ride in the hold (Loading Capacity): handed in trip by trip like the carrying quests
                // (a Kill step's goods too: 745 asks 10 Wool of weight 30, the whole hold of a novice's ship)
                || quest.Requires.Any(item => Math.Max(1, item.Amount) > 1 && InHold(new ItemStack { Name = item.Name })));
@@ -552,13 +713,7 @@ public sealed partial class ClientSession
             (quest.AllianceGroup.Length > 0 && Character.CompletedQuests.Any(p =>
                 QuestBook.Find(p.Id)?.AllianceGroup == quest.AllianceGroup)))) return false;
         if (quest.Event.Length > 0 && !EventActive(quest.Event)) return false;
-        if (quest.MinLevel > 0 && ProfessionLevel < quest.MinLevel) return false;
-        // a level window keeps a beginner's task from a veteran; it does not cut off a chain begun inside it: the next step of
-        // a chain whose previous step is done comes the first time whatever the level (the Profession Mentor's 740-766 all
-        // say 1-20 in Tasks.ini, and a captain who has grown past 20 on the way still reaches 766) [server]
-        if (quest.MaxLevel > 0 && ProfessionLevel > quest.MaxLevel
-            && !(!QuestCompleted(quest.Id) && quest.Prerequisites.Concat(QuestBook.Predecessors[quest.Id])
-                .Any(id => QuestCompleted(id) && QuestBook.Find(id)?.Next == quest.Id))) return false;
+        if (!QuestBook.LevelWindowOpen(quest, ProfessionLevel, QuestCompleted)) return false;
         if (!QuestBook.StepReached(quest, QuestCompleted)) return false;
         foreach ((string key, int level) in quest.MinSkills)
         {
@@ -633,6 +788,7 @@ public sealed partial class ClientSession
         QuestKind.Bring when CarryingQuest(quest) => progress.Delivered + Owned(quest.Item) >= quest.Count,
         QuestKind.Deliver => quest.GiveItems.All(item => Owned(item.Name) >= Math.Max(1, item.Amount)),
         QuestKind.Discovery => StandingProgress(quest, progress) >= quest.Count,
+        QuestKind.Dig => progress.Count >= quest.Count && (quest.Item.Length == 0 || Owned(quest.Item) > 0),
         _ => Math.Max(progress.Count, StandingProgress(quest, progress)) >= quest.Count,
     };
 
@@ -696,11 +852,20 @@ public sealed partial class ClientSession
         return DialogueText(hash >= 0 ? title[(hash + 1)..] : title);
     }
 
-    public string QuestOffer(QuestDefinition quest) => NpcNames.Personalize(QuestText(quest.OfferKey, ClientText.Offer(quest)), QuestNpcs(quest));
+    public string QuestOffer(QuestDefinition quest) => Personal(QuestText(quest.OfferKey, ClientText.Offer(quest)), QuestNpcs(quest));
+
+    /// <summary>A quest text with the personal names of its NPCs (NpcNames.Personalize). The tables know the text as the quest
+    /// has it, so in another language it is translated first and the names put into the translation.</summary>
+    private string Personal(string text, IEnumerable<NpcDefinition> npcs)
+        => English ? NpcNames.Personalize(text, npcs)
+            : NpcNames.PersonalizeLocal(Text.TryTranslate(text, out string local) ? local : text, npcs, Text);
 
     /// <summary>The Voyage Log text of a quest: its 0.70 journal line when it has one (story steps), else the offer.</summary>
     public string QuestJournal(QuestDefinition quest)
-        => quest.JournalKey.Length > 0 || quest.Journal.Length > 0 ? NpcNames.Personalize(QuestText(quest.JournalKey, quest.Journal), QuestNpcs(quest)) : QuestOffer(quest);
+        => Personal(QuestJournalText(quest), QuestNpcs(quest));
+
+    private string QuestJournalText(QuestDefinition quest)
+        => quest.JournalKey.Length > 0 || quest.Journal.Length > 0 ? QuestText(quest.JournalKey, quest.Journal) : QuestText(quest.OfferKey, ClientText.Offer(quest));
 
     /// <summary>The NPCs a quest's texts speak of: its giver, the NPC it sends the player to and the one it returns to (their
     /// 0.70 role names in the text become "Nico the Skill Tutor", NpcNames.Personalize).</summary>
@@ -712,11 +877,17 @@ public sealed partial class ClientSession
     }
 
     public string QuestText(string key, string fallback)
-        => DialogueText(ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback);
+    {
+        // a session in another language: the 0.70 text of the keys in that language (docs/i18n.md), its names translated too
+        if (!English && ClientText.Resolve(key, Name, NameOfKey(Properties.Text("CityName", "")), ClientTextOf) is { } local)
+            return DialogueText(local, localNames: true);
+        return DialogueText(ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback);
+    }
 
     private void CompleteQuest(QuestDefinition quest, QuestProgress progress)
     {
-        IReadOnlyList<QuestItem> rewards = QuestRewards.Granted(quest, RewardChooser());
+        // ItemsOnce: the articles the first time only (a later hand-in of the daily pays its silver and EXP)
+        IReadOnlyList<QuestItem> rewards = ItemsAlreadyGiven(quest) ? [] : QuestRewards.Granted(quest, RewardChooser());
         if ((quest.MoveRequired > 0 || quest.Id == 127) && !RoomForAllianceItems(rewards)) return;
         // gear rewards need their Equipment page slots before the task is handed in (they never spill onto the Item page)
         int gearSlots = rewards.Where(item => Unstackable(item.Name)).Sum(item => Math.Max(1, item.Amount));
@@ -734,6 +905,8 @@ public sealed partial class ClientSession
         if (quest.Kind == QuestKind.Deliver)
             foreach (QuestItem item in quest.GiveItems)
                 TakeOwned(item.Name, Math.Max(1, item.Amount), "(task item delivered)");
+        // the find of a Dig step goes to the one who sent you
+        if (quest.Kind == QuestKind.Dig && quest.Item.Length > 0) TakeOwned(quest.Item, 1, "(task find handed in)");
         if (quest.Fee > 0)
         {
             SetMoney(Money - quest.Fee);
@@ -744,9 +917,9 @@ public sealed partial class ClientSession
         Character.CompletedQuests.Add(new QuestProgress { Id = quest.Id, Count = quest.Count, Date = Today(), At = GameClock.UnixSeconds });
         if (Properties.Int("SeeRw_ListNum") == -quest.Id) SetKnownProperty("SeeRw_ListNum", 0);
         SendQuestState();
-        SystemMessage(NpcNames.Personalize(QuestText(quest.DoneKey, quest.Done), QuestNpcs(quest)));
+        SystemMessage(Personal(QuestText(quest.DoneKey, quest.Done), QuestNpcs(quest)));
         // the last step of a 0.70 story: its ending summary (task.ini <story>9000)
-        if (quest.EndingKey.Length > 0 || quest.Ending.Length > 0) SystemMessage(NpcNames.Personalize(QuestText(quest.EndingKey, quest.Ending), QuestNpcs(quest)), SystemMessageKind.Information);
+        if (quest.EndingKey.Length > 0 || quest.Ending.Length > 0) SystemMessage(Personal(QuestText(quest.EndingKey, quest.Ending), QuestNpcs(quest)), SystemMessageKind.Information);
         // soundlist.ini SE3011 "task completed"; the line itself goes to the notice box without the skill-up sound
         Send(UiPackets.PlaySound("SE3011"), "(task completed)");
         Send(UiPackets.Custom("NewTaskFlash"), "(task completed)");
@@ -759,6 +932,7 @@ public sealed partial class ClientSession
             if (amount > 0) GainQuestExperience(skill, amount);
         if (quest.RewardTitle.Length > 0) GrantTitle(quest.RewardTitle);
         if (quest.Reputation > 0) GainReputation(quest.Reputation);
+        GrantQuestSlots(quest);
         foreach ((string nation, int amount) in QuestAmity(quest))
         {
             ChangeNationAmity(nation, amount);

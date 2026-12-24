@@ -14,12 +14,7 @@
    "Journal": "Sink 3 Aden Bay Falcon Raiding Ships off Aden and 3 South Sea Falcon Raiding Ships in the South China Sea, on the merchants' lane to Quanzhou. Then report to the Ares Warrior Alliance Master of Aden.",
    "Done": "Six raiders sunk between Aden and Quanzhou. Our merchants will sail the lane with lighter hearts. The Alliance is grateful.",
    "Original": {
-    "Title070": "Aden#Escort Merchant Ships",
-    "Name": "Escort Merchant Ships",
-    "Objective070": "17173 alliance table #627 '护送商船': 将小船交给泉州的张元齐，带证明回来。 (hand the small boat over to Zhang Yuanqi in Quanzhou and bring back proof); no task.ini journal step",
-    "Objective": "Kill Pirate Ship x3 (title rule)",
-    "Offer": "Pirates harass the sea lanes off Aden. Sink 3 of their ships.",
-    "Done": "Three pirate ships sunk off Aden. The merchants will cross the sea lanes with lighter hearts."
+    "Title070": "Aden#Escort Merchant Ships"
    }
   },
   {
@@ -29,11 +24,7 @@
    "Offer": "This parcel must reach the Ares Warrior Alliance Master of Bordeaux. Carry it there for us.",
    "Done": "The cargo from Barcelona, delivered whole. The Alliance thanks you for carrying it.",
    "Original": {
-    "Title070": "Barcelona Escort the Cargo",
-    "Name": "Escort the Cargo",
-    "Objective070": "17173 alliance table #583 '护送货物' (escort the cargo)",
-    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Bordeaux.",
-    "Done": "The cargo from Bordeaux, delivered whole. The Alliance thanks you for the escort."
+    "Title070": "Barcelona Escort the Cargo"
    }
   },
   {
@@ -43,11 +34,7 @@
    "Offer": "Carry this present to the Ares Warrior Alliance Master of Istanbul.",
    "Done": "The present from Athens has arrived safe. The Alliance thanks you.",
    "Original": {
-    "Title070": "Athens#Escort Present",
-    "Name": "Escort Present",
-    "Objective070": "17173 alliance table #548 '护送礼物' (escort the present): 礼物送到，并带回回信交任务。",
-    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Istanbul.",
-    "Done": "The present from Istanbul has arrived safe. The Alliance thanks you."
+    "Title070": "Athens#Escort Present"
    }
   },
   {
@@ -57,11 +44,7 @@
    "Offer": "Carry this present to the Ares Warrior Alliance Master of Istanbul.",
    "Done": "The present from Beirut, delivered. The Alliance thanks you.",
    "Original": {
-    "Title070": "Beirut#Escort Present",
-    "Name": "Escort Present",
-    "Objective070": "task.ini title only (the 17173 row matched to it, #534, is another task)",
-    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Istanbul.",
-    "Done": "The present from Istanbul, delivered. The Alliance thanks you."
+    "Title070": "Beirut#Escort Present"
    }
   },
   {
@@ -71,11 +54,7 @@
    "Offer": "These goods are for the Ares Warrior Alliance Master of Athens. Carry them to him.",
    "Done": "Goods from Beirut, delivered whole. Thank you for carrying them.",
    "Original": {
-    "Title070": "Beirut#Escort Goods",
-    "Name": "Escort Goods",
-    "Objective070": "task.ini title only (the 17173 row matched to it, #538, is another task)",
-    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Athens.",
-    "Done": "Goods from Athens, delivered whole. Thank you for the escort."
+    "Title070": "Beirut#Escort Goods"
    }
   },
   {
@@ -85,11 +64,7 @@
    "Offer": "These goods are for the Ares Warrior Alliance Master of Beirut. Carry them to him.",
    "Done": "The goods from Alexandria, safely come. Thank you for carrying them.",
    "Original": {
-    "Title070": "Alexandria#Escort Goods",
-    "Name": "Escort Goods",
-    "Objective070": "17173 alliance table #565 '护送货物' (escort the goods): 将回信带回来",
-    "Offer": "Take this parcel to the Ares Warrior Alliance Master of Beirut.",
-    "Done": "The goods from Beirut, safely come. Thank you for the escort."
+    "Title070": "Alexandria#Escort Goods"
    }
   },
   {
@@ -99,10 +74,7 @@
    "Offer": "Sandy is totally exhausted and can't travel too much. I've made up my mind to help him transport these goods to Alexandria and give them to Ellery.",
    "Done": "Goods from Sandy, safely carried to Alexandria. You have done him a great service.",
    "Original": {
-    "Title070": "An Escort Mission (Tasks.ini -1075)",
-    "Name": "An Escort Mission",
-    "Offer": "Sandy is totally exhausted and can't travel too much. I've made up my mind to help him transport these goods to Alexandria and give them to Ellery.",
-    "Done": "Goods from Sandy, safely carried to Alexandria. You have done him a great service."
+    "Title070": "An Escort Mission (Tasks.ini -1075)"
    }
   },
   {
@@ -112,11 +84,117 @@
    "Offer": "It is said that Beijing is going to hold Olympic Games. As the origin of the Olympic Games, we hope that Beijing Olympics will achieve great success. Will you carry our good wishes for the Games?",
    "Done": "Our good wishes are on their way to Beijing. The old home of the Games thanks you.",
    "Original": {
-    "Title070": "Olympic Games (Tasks.ini -882)",
-    "Name": "Olympic Games",
-    "Offer": "It is said that Beijing is going to hold Olympic Games. As the origin of the Olympic Games, we hope that Beijing Olympics will achieve great success. Can you help escort our Olympic Audiences to Beijing.",
-    "Done": "The Olympic audiences have reached Beijing safely. The old home of the Games thanks you."
+    "Title070": "Olympic Games (Tasks.ini -882)"
    }
+  },
+  {
+   "Id": 812,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Sharp Treasure Hunter",
+   "Kind": "Kill",
+   "Targets": [
+    "Brown Bear*7"
+   ],
+   "Offer": "The hunters of Mallorca have a sharp sense for the forest, and they smuggle something out of it they will not name. I mean to find out what. Hunt seven Brown Bears on Mallorca Island, the beasts they follow, and see what the hunters are after. Then come back and tell me.",
+   "Journal": "Hunt 7 Brown Bears on Mallorca Island, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest"
+  },
+  {
+   "Id": 816,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Researches on Bears",
+   "Kind": "Kill",
+   "Targets": [
+    "Frenzied Bear*1"
+   ],
+   "Offer": "Every island shapes its beasts in its own way, and Mallorca has made one kind mad: a Frenzied Bear the hunters dare not approach. Bring it down for me, and tell me how it differs from its kin.",
+   "Journal": "Defeat a Frenzied Bear on Mallorca Island, then report to Verne in Athens.",
+   "Done": "A Frenzied Bear from Mallorca Island. This helps my study of how the island has changed its beasts.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest"
+  },
+  {
+   "Id": 817,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Ares Warrior Alliance Prizes: The Valor",
+   "Kind": "Kill",
+   "Targets": [
+    "Gibraltar Golden Eye Raiding Ship*10"
+   ],
+   "Offer": "Doubt constrains the arm; faith gives it strength. The Golden Eye raiders have made the Strait of Gibraltar their hunting ground. Sail there and sink ten of their raiding ships, and the Ares Warrior Alliance will know your valour.",
+   "Journal": "Sink 10 Gibraltar Golden Eye Raiding Ships in the Strait of Gibraltar, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest",
+   "Done": "Ten Golden Eye ships destroyed at Gibraltar. Your faith in the fight was well placed."
+  },
+  {
+   "Id": 848,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Warriors' Confrontation",
+   "Kind": "Kill",
+   "Targets": [
+    "William Dampier*1"
+   ],
+   "Offer": "You have done much against the pirates. Do you know the name William Dampier? He waits on the route from Malacca to Semarang for any merchant fat enough to tempt him. Sail that route with cargo in your hold, draw him out, and defeat him; you must finish him on his own deck.",
+   "Journal": "Draw out William Dampier on the route from Malacca to Semarang and defeat him on deck, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest"
+  },
+  {
+   "Id": 858,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Warriors' Confrontation",
+   "Kind": "Kill",
+   "Targets": [
+    "Francis Drake*1"
+   ],
+   "Offer": "Francis Drake is a notorious pirate who preys on the sea route from Bordeaux to Lisbon. He is evil and deserves his punishment. Find him on that route and bring him down on his own deck.",
+   "Journal": "Defeat Francis Drake on the route from Bordeaux to Lisbon, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest"
+  },
+  {
+   "Id": 868,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "The last round",
+   "Kind": "Kill",
+   "Targets": [
+    "Hilton Laces*1"
+   ],
+   "Offer": "Hilton Laces has come to the Mediterranean, which used to be so peaceful. He lies off the Sardinian harbour. Go and deal with him, and remember: he must die on his own deck.",
+   "Journal": "Defeat Hilton Laces off Sardinia, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest",
+   "Done": "Hilton Laces is dead on his own deck. The Mediterranean can be peaceful again."
+  },
+  {
+   "Id": 869,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Explore Santa Maria Island",
+   "Kind": "Kill",
+   "Targets": [
+    "Yellow Stone Golem*10",
+    "Green Stone Golem*10",
+    "Giant*10"
+   ],
+   "Offer": "Sailors speak of the magical Santa Maria Adventure Island, and of stone that walks. We need to know what guards it. Go to the island and defeat ten Yellow Stone Golems, ten Green Stone Golems and ten Giants, and tell me what you saw.",
+   "Journal": "Defeat 10 Yellow Stone Golems, 10 Green Stone Golems and 10 Giants on Santa Maria Island, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest"
+  },
+  {
+   "Id": 870,
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Name": "Revenge",
+   "Kind": "Kill",
+   "Targets": [
+    "Ryukyu Tiger Armed Ship*10"
+   ],
+   "Offer": "Ultraman's trade is flourishing, and the pirates have found their way to his door. He cannot stand them any more and means to fight. Help him: sink ten Tiger Armed Ships of the Ryukyu waters.",
+   "Journal": "Sink 10 Ryukyu Tiger Armed Ships, then report to Verne in Athens.",
+   "CooldownHours": 0,
+   "Category": "Hunting Quest"
   }
  ],
  "Kept": [

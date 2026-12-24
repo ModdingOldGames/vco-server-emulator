@@ -31,6 +31,8 @@ public sealed class SeaAiRules
     /// <summary>Turn rate of NPC ships (tenths of a degree per second; players' ships turn at 150-240).</summary>
     public int TurnRate { get; set; } = 180;
     public float RamReach { get; set; } = 12f;
+    /// <summary>Open water an NPC ship keeps between her hull and another (SeaWorld.Hulls.cs) [estimate].</summary>
+    public float KeepClearDistance { get; set; } = 4f;
     public int RamSeconds { get; set; } = 20;
     /// <summary>Ram damage: hull per rank level of the rammer x speed factor, recoil a tenth.</summary>
     public int RamHullPerLevel { get; set; } = 3;

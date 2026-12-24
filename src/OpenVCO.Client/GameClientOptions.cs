@@ -36,6 +36,18 @@ namespace OpenVCO.Client
         /// answers 0x07 afterwards and expects no verification picture (docs/protocol.md "0.70 differences").
         /// </summary>
         public ProtocolVersion ClientVersion { get; set; } = ProtocolVersion.Beta121;
+
+        /// <summary>
+        /// The player's language ("en", "de", "zh"...: docs/i18n.md). Sent in the login message's unused tail so the server
+        /// picks the session's text tables; "en" (or empty) sends no tag, as the original clients do.
+        /// </summary>
+        public string Language { get; set; } = "en";
+
+        /// <summary>
+        /// Tells the server that this client draws the project's own item, ship and prop models; otherwise it sends their
+        /// 0.70 fallbacks (docs/models.md section 10). Off when standing in for an original client.
+        /// </summary>
+        public bool DrawsItemModels { get; set; } = true;
     }
 
     public sealed class CharacterCreation

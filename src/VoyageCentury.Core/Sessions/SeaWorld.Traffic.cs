@@ -265,6 +265,7 @@ public sealed partial class SeaWorld
         ship.Traffic = type.Key;
         ship.TrafficRole = type.Role;
         ship.Nation = nation;
+        Dress(ship, type.Role == RoleSmuggler ? SeaShipLooks.Pirate : type.Role, prefix, map, sx, sz, name: tier?.Name ?? "");
         ship.Importance = Math.Max(1, tier?.Importance ?? rank);
         ship.Reputation = ship.Importance;   // zt2-1: a kill adds reputation equal to the importance
         ship.CityFleet = type.CityFleet;

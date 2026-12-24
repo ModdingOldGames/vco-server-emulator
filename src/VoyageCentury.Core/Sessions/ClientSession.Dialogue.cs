@@ -36,14 +36,18 @@ public sealed partial class ClientSession
 
     // Keep identifiers in quest state and protocol commands. Only translate
     // display strings, including dynamically assembled NPC replies and options.
-    public string DialogueText(string text)
+    /// <param name="localNames">The text is already in the session's language (a translated 0.70 text): its item and
+    /// skill keys become names in that language too. English text keeps English names, so that the whole sentence is
+    /// translated on the way out (Localization/LocalizedPackets) with its names in it.</param>
+    public string DialogueText(string text, bool localNames = false)
     {
         if (text.Contains('\\') || text.Contains('\u0003')) text = JournalMarkup.Plain(text);
         return DialogueKey.Replace(text, match =>
         {
             string key = match.Value;
-            if (key.StartsWith("IDName", StringComparison.OrdinalIgnoreCase)) return Context.Data.NameOf(key);
-            return QuestSkillName(key.ToUpperInvariant());
+            if (key.StartsWith("IDName", StringComparison.OrdinalIgnoreCase)) return localNames ? NameOfKey(key) : Context.Data.NameOf(key);
+            string skill = QuestSkillName(key.ToUpperInvariant());
+            return localNames ? Tr(skill) : skill;
         });
     }
 
@@ -53,6 +57,7 @@ public sealed partial class ClientSession
     public void Talk(NpcDefinition npc)
     {
         if (!Events.Visible(npc) || IsHiddenVaultChest(npc)) return;
+        StopSmoking();
         CloseMenu();
         if (npc.Shop?.ContainsKey(ViewId.Shipyard) == true && OpenShipyardMenu(npc.Id)) return;
         TalkingTo = npc.Id;

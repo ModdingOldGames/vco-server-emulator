@@ -367,7 +367,8 @@ public sealed class GameplayTests
         await TeleportAsync(client, node.X + 2f, node.Z);
         // one search per gathering interval (12 s for ore, docs/gathering-070.md): an early search is refused
         int interval = GameplayData.For(_fixture.Server.Settings).Gathering.Interval("SKILL_MINING");
-        DateTime deadline = GameClock.UtcNow.AddMilliseconds(interval * 8);
+        // A search may find nothing: eight searches gave fewer than three now and then. The loop ends with the third find.
+        DateTime deadline = GameClock.UtcNow.AddMilliseconds(interval * 30);
         while (Carried(client, ImpureMineral) < 3 && GameClock.UtcNow < deadline)
         {
             client.Command("Search");

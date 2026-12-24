@@ -24,6 +24,25 @@ public sealed class MonsterState
     public int Heading { get; set; } = -1;
     public long NextAttackAt { get; set; }
     public long WalkingUntil { get; set; }
+
+    private float _legFromX, _legFromZ;
+    private long _legStart, _legUntil;
+
+    /// <summary>Sets off on a straight leg: X and Z are its end from now on, SeenAt is where the players see it meanwhile.</summary>
+    public void StartLeg(float x, float z, long now, long until)
+    {
+        (_legFromX, _legFromZ, _legStart, _legUntil) = (X, Z, now, until);
+        (X, Z, WalkingUntil) = (x, z, until);
+    }
+
+    /// <summary>Where the players see the monster at that time: on its way while it walks a leg (StartLeg), else where it stands.</summary>
+    public (float X, float Z) SeenAt(long now)
+    {
+        if (now >= WalkingUntil || WalkingUntil != _legUntil || _legUntil <= _legStart) return (X, Z);
+        float t = Math.Clamp((now - _legStart) / (float)(_legUntil - _legStart), 0f, 1f);
+        return (_legFromX + (X - _legFromX) * t, _legFromZ + (Z - _legFromZ) * t);
+    }
+
     public bool Pursuing { get; set; }
     /// <summary>A guard that went past its leash (PvpRules.GuardLeash) walks back to its post and sets on nobody until it is there.</summary>
     public bool Leashed { get; set; }
@@ -101,6 +120,11 @@ public sealed class ServerContext
     public AccountRepository Accounts { get; }
 
     public World World { get; }
+
+    /// <summary>What clients that cannot draw our own models are sent instead (ClientSession.Send).</summary>
+    public ItemModelFallbacks ItemModels => _itemModels ??= ItemModelFallbacks.Load(Settings.Resolve(Path.Combine("data", "game", ItemModelFallbacks.File)));
+
+    private ItemModelFallbacks? _itemModels;
 }
 
 public sealed partial class World
@@ -142,6 +166,10 @@ public sealed partial class World
     public IEnumerable<ClientSession> InScene(int scene, int copy)
         => _sessions.Where(session => session.Scene == scene && session.Copy == copy && session.InWorld).ToList();
 
+    /// <summary>Who is told of a monster: everybody in its scene copy, for a private bounty target only those who may see it.</summary>
+    public IEnumerable<ClientSession> Witnesses(MonsterDefinition definition, int copy)
+        => definition.Bounty == null ? InScene(definition.Scene, copy) : InScene(definition.Scene, copy).Where(definition.Bounty.Sees).ToList();
+
     public MonsterState Monster(MonsterDefinition definition, int copy = 0)
     {
         if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? state))
@@ -160,12 +188,12 @@ public sealed partial class World
 
     /// <summary>Living monsters of one copy of a scene.</summary>
     public int Alive(int scene, int copy)
-        => _context.Data.Monsters.Values.Count(m => m.Scene == scene && !Monster(m, copy).Dead);
+        => _context.Data.Monsters.Values.Count(m => m.Scene == scene && m.Bounty == null && !Monster(m, copy).Dead);
 
     public void Provoke(MonsterDefinition definition, ClientSession attacker)
     {
         MonsterState state = Monster(definition, attacker.Copy);
-        if (state.Dead || state.Fled) return;
+        if (state.Dead || state.Fled || !attacker.MaySee(definition)) return;
         long now = GameClock.TickCount64;
         if (state.Target == null)
         {
@@ -208,7 +236,7 @@ public sealed partial class World
         }
         state.Heading = heading;
         byte[] turn = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, orient: heading);
-        foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(turn, "(monster turns)");
+        foreach (ClientSession session in Witnesses(definition, copy)) session.Send(turn, "(monster turns)");
         return true;
     }
 
@@ -316,7 +344,7 @@ public sealed partial class World
         state.Weakened.Clear();
         state.Respawns++;
         ClearCorpse(definition, copy);
-        foreach (ClientSession session in InScene(definition.Scene, copy))
+        foreach (ClientSession session in Witnesses(definition, copy))
             session.SendMonster(definition, "(monster returns)");
     }
 
@@ -332,7 +360,7 @@ public sealed partial class World
         state.CorpseShown = true;
         byte[] dead = ScenePackets.ObjectProperties(definition.Id, new PropertyBag { ["HP"] = 0, ["RatioHP"] = 0, ["Dead"] = 1 });
         int deathClip = _context.Data.Actions.IndexOf("403"); // die0: the fall (0.70 .ani: crab 105-209)
-        foreach (ClientSession session in InScene(definition.Scene, copy))
+        foreach (ClientSession session in Witnesses(definition, copy))
         {
             session.Send(dead, "(corpse)");
             if (deathClip >= 0) session.Send(ScenePackets.PlayAction(definition.Id, deathClip), "(death clip)");
@@ -350,7 +378,7 @@ public sealed partial class World
             {
                 if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? now) || !now.Dead || now.Deaths != death) return;
                 byte[] pose = ScenePackets.PlaceObject(definition.Id, now.X, definition.Y, now.Z, action: lying, orient: Math.Max(0, now.Heading));
-                foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(pose, "(corpse pose)");
+                foreach (ClientSession session in Witnesses(definition, copy)) session.Send(pose, "(corpse pose)");
             }
         });
     }
@@ -361,7 +389,7 @@ public sealed partial class World
     private void RemoveCorpse(MonsterDefinition definition, int copy)
     {
         if (_monsters.TryGetValue((definition.Id, copy), out MonsterState? state)) state.CorpseShown = false;
-        foreach (ClientSession session in InScene(definition.Scene, copy))
+        foreach (ClientSession session in Witnesses(definition, copy))
         {
             session.Send(ScenePackets.RemoveObject(definition.Id), "(monster dies)");
             session.ExpireSpoils(definition.Id, copy); // the spoils window's items of this corpse go with it
@@ -480,6 +508,14 @@ public sealed partial class World
         }
         TickClock();
         TickWind();
+        try
+        {
+            CityWeather.Of(_context).Tick(this);
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Weather", exception);
+        }
         TickMonsters();
         if (_tick % 5 == 0) TickExhausted();
         try
@@ -509,6 +545,7 @@ public sealed partial class World
         }
         try
         {
+            BountyDirectory.Of(_context).Tick();
             InstanceDirectory.Of(_context).Tick();
             ArenaDirectory.Of(_context).Tick();
             ColonyDirectory.Of(_context).Tick();
@@ -535,7 +572,7 @@ public sealed partial class World
                 ["HP"] = state.Hp,
                 ["RatioHP"] = 100 * state.Hp / Math.Max(1, definition.Hp),
             });
-            foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(update, "(monster recovers)");
+            foreach (ClientSession session in Witnesses(definition, copy)) session.Send(update, "(monster recovers)");
             if (state.Fled && state.Hp >= definition.Hp) Walk(definition, state, definition.X, definition.Z, fled: false, copy);
         }
     }
@@ -576,12 +613,13 @@ public sealed partial class World
         long now = GameClock.TickCount64;
         foreach (IGrouping<(int Scene, int Copy), ClientSession> scene in _sessions.Where(session => session.InWorld && !session.AtSea).GroupBy(session => (session.Scene, session.Copy)).ToList())
         {
-            List<ClientSession> players = scene.Where(session => session.Hp > 0).ToList();
+            List<ClientSession> everybody = scene.Where(session => session.Hp > 0).ToList();
             int copy = scene.Key.Copy;
             foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene).ToList())
             {
                 // a deck fight's sailors follow their captain's order (BoardingDirectory), not the land monster AI
                 if (BoardingDirectory.IsDeckSailor(definition)) continue;
+                List<ClientSession> players = definition.Bounty is { } bounty ? everybody.Where(bounty.Sees).ToList() : everybody;
                 if (!definition.Aggressive && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;
@@ -716,12 +754,11 @@ public sealed partial class World
         int heading = HeadingTo(state.X, state.Z, tx, tz) ?? 0;
         var move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, tx, tz, speed,
             ProtocolConstants.RunAction, heading);
-        foreach (var session in InScene(definition.Scene, copy))
+        foreach (var session in Witnesses(definition, copy))
             session.Send(move, returning ? "(monster returns)" : "(monster pursues)");
         state.Heading = heading;
-        state.X = tx;
-        state.Z = tz;
-        state.WalkingUntil = GameClock.TickCount64 + (long)Math.Ceiling(1000 * step / speed);
+        long now = GameClock.TickCount64;
+        state.StartLeg(tx, tz, now, now + (long)Math.Ceiling(1000 * step / speed));
         (float homeX, float homeZ) = Home(definition, state);
         state.Pursuing = !returning || Math.Abs(tx - homeX) + Math.Abs(tz - homeZ) > 0.01f;
     }
@@ -731,7 +768,7 @@ public sealed partial class World
         if (HeadingTo(state.X, state.Z, x, z) is { } heading) state.Heading = heading;
         int facing = Math.Max(0, state.Heading);
         byte[] move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, x, z, _context.Data.Rules.Combat.FleeSpeed, orient: facing);
-        foreach (ClientSession session in InScene(definition.Scene, copy)) session.Send(move, fled ? "(monster flees)" : "(monster returns)");
+        foreach (ClientSession session in Witnesses(definition, copy)) session.Send(move, fled ? "(monster flees)" : "(monster returns)");
         state.X = x;
         state.Z = z;
         state.Fled = fled;

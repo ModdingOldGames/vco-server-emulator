@@ -95,7 +95,10 @@ public sealed class PetTests
             {
                 MonsterDefinition monster = Context.Data.Monsters[id];
                 MonsterState state = World.Monster(monster, 0);
-                if (!state.Dead) return (monster, state.X, state.Z);
+                if (state.Dead) continue;
+                // it stands still for the test: one that wandered off meanwhile is out of the food's reach
+                (state.WalkingUntil, state.NextWanderAt) = (0, GameClock.TickCount64 + 120_000);
+                return (monster, state.X, state.Z);
             }
         }
         throw new InvalidOperationException("no live tamable fox");

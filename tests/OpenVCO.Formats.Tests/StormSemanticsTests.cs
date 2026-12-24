@@ -213,7 +213,7 @@ public class StormSemanticsTests
         Assert.True(traced > 1500 && hits > traced / 5, $"{traced} traces, {hits} hits");
     }
 
-    [ClientFact] public void CollisionTreesHold121() => CollisionTreesHold(ClientInstall.Path);
+    [Client121Fact] public void CollisionTreesHold121() => CollisionTreesHold(ClientInstall.Path121);
     [Client070Fact] public void CollisionTreesHold070() => CollisionTreesHold(ClientInstall.Path070);
 
     /// <summary>Scene object flags: invisible collision walls (no 0x1, with 0x10) and drawn non-colliding parts exist.</summary>
@@ -336,7 +336,7 @@ public class StormSemanticsTests
         Assert.Equal(b10.TailColor, b10.ColorAt(1f));
     }
 
-    [ClientFact] public void ParticlesLightsBlade121() => ParticlesLightsBlade(ClientInstall.Path, 348);
+    [Client121Fact] public void ParticlesLightsBlade121() => ParticlesLightsBlade(ClientInstall.Path121, 348);
     [Client070Fact] public void ParticlesLightsBlade070() => ParticlesLightsBlade(ClientInstall.Path070, 469);
 
     [Fact]
@@ -373,7 +373,7 @@ public class StormSemanticsTests
         Assert.Contains(library.Files, f => f.Programs.Any(p => p.Name == "SeaVS_GF3Reflect" && p.Assembly.Contains("vs.1.0")));
     }
 
-    [ClientFact] public void ShaLibrary121() => ShaLibraryReads(ClientInstall.Path);
+    [Client121Fact] public void ShaLibrary121() => ShaLibraryReads(ClientInstall.Path121);
     [Client070Fact] public void ShaLibrary070() => ShaLibraryReads(ClientInstall.Path070);
 
     [Fact]
@@ -409,7 +409,7 @@ public class StormSemanticsTests
         Assert.True(vco >= 10);
     }
 
-    [ClientFact] public void StormCubeMap121() => StormCubeMap(ClientInstall.Path);
+    [Client121Fact] public void StormCubeMap121() => StormCubeMap(ClientInstall.Path121);
     [Client070Fact] public void StormCubeMap070() => StormCubeMap(ClientInstall.Path070);
 
     [Fact]
@@ -448,7 +448,7 @@ public class StormSemanticsTests
         Assert.InRange(ignored, ignoredAtLeast, ignoredAtLeast + 30);
     }
 
-    [ClientFact] public void ColCountRule121() => ColRule(ClientInstall.Path, 10);
+    [Client121Fact] public void ColCountRule121() => ColRule(ClientInstall.Path121, 10);
 
     [Client070Fact]
     public void SceneCollisionTracesLand070()

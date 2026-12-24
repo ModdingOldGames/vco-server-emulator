@@ -92,11 +92,13 @@ public sealed partial class ClientSession
         if (AtSea)
         {
             if (OnOcean) return 0; // the human chooses encounters and zone transitions
-            if (Sea.Find(team.Leader.SeaAutoFireTarget, Scene, Copy) is { Dead: false, Gone: false } focus)
+            if (Sea.FindFor(this, team.Leader.SeaAutoFireTarget) is { Dead: false, Gone: false } focus)
                 return focus.Definition.Id;
-            return Sea.InScene(Scene, Copy).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team)?.Definition.Id ?? 0;
+            return Sea.SeenBy(this).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team)?.Definition.Id ?? 0;
         }
-        return team.Leader.AutoAttackTarget;
+        // a bounty target the captain is only walking up to is not a bot's business yet (BountyTarget.Sees)
+        int target = team.Leader.AutoAttackTarget;
+        return Context.Data.Monsters.TryGetValue(target, out var monster) && !MaySee(monster) ? 0 : target;
     }
 
     private bool BotSupport(string suffix, ClientSession patient)

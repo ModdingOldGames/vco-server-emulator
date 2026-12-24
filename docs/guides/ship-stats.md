@@ -345,25 +345,26 @@ Colours are cosmetic only. A rebuild puts plain sails back on.
 
 ## Sailing EXP by ship
 
-Every 10 s on the high seas with provisions aboard, your ship earns Voyage EXP for you and Maneuverability EXP for herself. The rate grows with
-her level, and adventure ships earn about three times as much Voyage EXP *(est.)*:
+Every 10 s on the high seas with provisions aboard, your ship earns Voyage EXP for you and, while she is under way,
+Maneuverability EXP for herself: half the Voyage EXP on a battle or merchant ship, all of it on an adventure ship. The rate
+grows with her level, and adventure ships earn about three times as much Voyage EXP *(est.)*:
 
 <!-- gen:sea-voyage-exp -->
-| Ship level | Voyage EXP (battle / merchant) | Voyage EXP (adventure) | Maneuverability EXP | Voyage EXP per hour (battle / merchant) |
-|---|---|---|---|---|
-| 0 (starter) | 50 | 50 | 5 | 18,000 |
-| 1 | 103 | 309 | 5 | 37,080 |
-| 2 | 232 | 695 | 10 | 83,520 |
-| 3 | 371 | 1,113 | 15 | 133,560 |
-| 4 | 511 | 1,533 | 20 | 183,960 |
-| 5 | 651 | 1,952 | 25 | 234,360 |
-| 6 | 771 | 2,312 | 30 | 277,560 |
-| 7 | 891 | 2,672 | 35 | 320,760 |
-| 8 | 1,011 | 3,032 | 40 | 363,960 |
-| 9 | 1,130 | 3,391 | 45 | 406,800 |
-| 10 | 1,250 | 3,751 | 50 | 450,000 |
-| 11 | 1,250 | 3,751 | 50 | 450,000 |
-| 12 | 1,250 | 3,751 | 50 | 450,000 |
+| Ship level | Voyage EXP (battle / merchant) | Voyage EXP (adventure) | Maneuverability EXP (battle / merchant) | Maneuverability EXP (adventure) | Voyage EXP per hour (battle / merchant) |
+|---|---|---|---|---|---|
+| 0 (starter) | 50 | 50 | 5 | 5 | 18,000 |
+| 1 | 103 | 309 | 51 | 309 | 37,080 |
+| 2 | 232 | 695 | 116 | 695 | 83,520 |
+| 3 | 371 | 1,113 | 185 | 1,113 | 133,560 |
+| 4 | 511 | 1,533 | 255 | 1,533 | 183,960 |
+| 5 | 651 | 1,952 | 325 | 1,952 | 234,360 |
+| 6 | 771 | 2,312 | 385 | 2,312 | 277,560 |
+| 7 | 891 | 2,672 | 445 | 2,672 | 320,760 |
+| 8 | 1,011 | 3,032 | 505 | 3,032 | 363,960 |
+| 9 | 1,130 | 3,391 | 565 | 3,391 | 406,800 |
+| 10 | 1,250 | 3,751 | 625 | 3,751 | 450,000 |
+| 11 | 1,250 | 3,751 | 625 | 3,751 | 450,000 |
+| 12 | 1,250 | 3,751 | 625 | 3,751 | 450,000 |
 <!-- /gen -->
 
 Offshore waters and storms change these rates (see [[guide:sailing|Sailing]]).

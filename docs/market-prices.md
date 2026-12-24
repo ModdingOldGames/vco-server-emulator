@@ -191,6 +191,27 @@ What it shows:
 - In the separate demand test (stub population) 300 Violets wanted with none offered lift the price from 45 to 135 in two
   days; 400 Cloves on offer with nobody wanting them bring it from 45 to 22 (its floor) within a day.
 
+**Full bags (2026-12-22).** A bot used to unload only a heavy bag. Single odd finds took all 18 slots of a light one and he
+gathered and crafted nothing more. He now also unloads with 2 free slots or fewer, until 6 are free: odd finds are sold, stored
+where no shop buys them, or thrown away; pets, tools of his trades, medicine, treasure pieces and quest articles stay. He
+fetches ship materials back only as far as he can carry them, and waits an hour (six with a bag of kept articles only)
+before the next trip. The 30-day price spike, 60 bots, mean of 8 runs each (lowest-highest):
+
+| | Before | After |
+|---|---|---|
+| Bots with at most 2 free slots on day 30 | 27 (21-31) | 8.5 (5-13) |
+| Trips to unload, most by one bot | 678 (539-1,088) | 362 (339-396) |
+| Articles gathered | 65,300 (53,400-72,900) | 69,800 (62,200-76,500) |
+| Articles crafted | 7,800 (6,600-8,700) | 14,800 (14,000-16,100) |
+| Trades recorded | 369 (306-482) | 536 (462-622) |
+| Market supply: gatherables | 4,030 (2,860-5,380) | 3,160 (2,690-3,920) |
+| Market supply: everything else | 4,600 (4,000-5,240) | 5,080 (4,450-5,880) |
+| Gatherables' price / reference | 0.86 (0.82-0.90) | 0.89 (0.88-0.95) |
+| Level 1 log, last week | 36.6 (29.5-38.8) | 34.1 (29.9-36.8) |
+
+Bots craft about twice as much and use up more of the raw goods themselves. (Gathered, crafted and trips count from each
+bot's creation, up to 20 days before day 1.)
+
 ## 8. Gatherables: bots supply them, merchants sell them dear (OpenVCO design, revised 2026-12-17)
 
 In 0.70 the smiths sold ore and timber (Pig Iron, Level 1 Timber; the BBO live survey shows every smith selling Pig Iron ..

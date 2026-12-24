@@ -21,6 +21,11 @@ public sealed class TownGuardsTests
     private readonly ITestOutputHelper _output;
     private readonly Dictionary<GameClient, List<string>> _messages = new();
 
+    /// <summary>What each client was shown, in the order of the packets: the scenes it entered (Guard 0) and every cursor
+    /// (SelectState) a guard got. A test that only looks at the world now and then can miss a look that lasts two seconds.</summary>
+    private readonly Dictionary<GameClient, List<(int Scene, int Guard, int Look)>> _looks = new();
+    private const int TurnedPink = -1;
+
     public TownGuardsTests(ServerFixture fixture, ITestOutputHelper output)
     {
         _fixture = fixture;
@@ -33,7 +38,19 @@ public sealed class TownGuardsTests
     {
         var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = account, Password = "secret" });
         var messages = new List<string>();
-        client.SystemMessageReceived += message => { lock (messages) messages.Add(message.Text); };
+        var looks = new List<(int Scene, int Guard, int Look)>();
+        client.SystemMessageReceived += message =>
+        {
+            lock (messages) messages.Add(message.Text);
+            if (message.Text.Contains("your name turns pink")) looks.Add((client.World.SceneId, 0, TurnedPink));
+        };
+        client.SceneEntered += scene => looks.Add((scene, 0, 0));
+        client.EntityUpdated += (entity, values) =>
+        {
+            if (values.ContainsKey("SelectState") && Context.Data.Monsters.TryGetValue(entity.Id, out MonsterDefinition? monster) && monster.Guard)
+                looks.Add((client.World.SceneId, entity.Id, entity.Int("SelectState")));
+        };
+        _looks[client] = looks;
         await client.JoinAsync(account[..1].ToUpperInvariant() + account[1..]);
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
         _messages[client] = messages;
@@ -44,6 +61,24 @@ public sealed class TownGuardsTests
     {
         List<string> list = _messages[client];
         lock (list) return list.Any(text => text.Contains(fragment, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The guard showed the hostile cursor in Athens City, and once the captain was marked no guard there went back to
+    /// the talk cursor before he was in prison (blows that miss leave an honest name honest, and the guard lets go of it again).</summary>
+    private void AssertHostileUntilPrison(GameClient client, MonsterDefinition guard)
+    {
+        List<(int Scene, int Guard, int Look)> looks = _looks[client];
+        int prison = looks.FindLastIndex(look => look.Guard == 0 && look.Scene == PvpRules.Default.PrisonScene);
+        List<(int Scene, int Guard, int Look)> town = looks.Take(prison).Where(look => look.Guard != 0 && look.Scene == AthensCity).ToList();
+        Assert.True(town.Any(look => look.Guard == guard.Id && look.Look == ClientSession.HostileSelectState), "the guard never showed the hostile cursor");
+        int pink = looks.FindIndex(look => look.Look == TurnedPink);
+        if (pink >= 0) town = looks.Take(prison).Skip(pink).Where(look => look.Guard != 0 && look.Scene == AthensCity).ToList();
+        foreach (IGrouping<int, (int Scene, int Guard, int Look)> one in town.GroupBy(look => look.Guard))
+        {
+            // on entering a town the first look may be sent before he counts as being there
+            List<int> shown = one.Select(look => look.Look).SkipWhile(look => pink < 0 && look != ClientSession.HostileSelectState).ToList();
+            Assert.True(shown.All(look => look == ClientSession.HostileSelectState), $"guard {one.Key} showed the talk cursor again before the arrest: {string.Join(", ", shown)}");
+        }
     }
 
     private static async Task Pump(GameClient client, int ms = 400) => await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(ms));
@@ -144,21 +179,18 @@ public sealed class TownGuardsTests
         // a pink name in the suburb walks into the town: no arrest at the gate, the guards keep the town
         await GoAsync(rogue, 1024999);
         OnServer(_ => { ClientSession s = Session("Ittownrogue"); s.Character.Notoriety = PvpRules.Default.PinkNotoriety; return 0; });
-        await GoAsync(rogue, AthensCity);
+        rogue.Say("/go " + AthensCity);
         Assert.True(await rogue.PumpUntilAsync(() => Heard(rogue, "Guards keep this town"), Wait), "no warning about the town guards");
-        await Pump(rogue, 1500);
-        Assert.Equal(AthensCity, rogue.World.SceneId);
-        // out of the guards' sight nothing happens; in sight the guard sets on him and he sees the hostile cursor
-        await TeleportAsync(rogue, guard.X + 4f, guard.Z);
-        // (the guard is seen with the hostile cursor; his shots may land and arrest before the test looks again, so note it while pumping)
-        bool hostile = false;
-        Assert.True(await rogue.PumpUntilAsync(() =>
-        {
-            if (rogue.World.Find(guard.Id) is { } seen && seen.Int("SelectState") == ClientSession.HostileSelectState) hostile = true;
-            return hostile && Heard(rogue, "in the name of the law");
-        }, Wait), hostile ? "the town guard did not set on a pink name" : "the guard still shows a marked captain the talk cursor");
+        // a guard who has him in sight sets on him (one at the arrival may already have: then he is not moved any more)
+        OnServer(_ => { ClientSession s = Session("Ittownrogue"); if (s.Scene == AthensCity && s.Hp == s.MaxHp) s.TeleportTo(guard.X + 4f, guard.Z); return 0; });
         // heavy shots: arrested, not knocked out
         Assert.True(await rogue.PumpUntilAsync(() => rogue.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "not arrested");
+        List<string> heard = _messages[rogue];
+        int recognised = heard.FindIndex(text => text.Contains("in the name of the law")), taken = heard.FindIndex(text => text.Contains("The guards overpower you"));
+        Assert.True(recognised >= 0 && taken > recognised, "no guard set on the pink name before the arrest: " + string.Join(" | ", heard));
+        // every guard of the town shows him the hostile cursor, from the first look until he is led off (not the talk cursor
+        // again while he is overpowered)
+        AssertHostileUntilPrison(rogue, guard);
         Assert.True(OnServer(_ => Session("Ittownrogue").Imprisoned && Session("Ittownrogue").Hp > 0), "knocked out instead of arrested");
         rogue.Say("/release");
         await Pump(rogue, 500);
@@ -205,6 +237,54 @@ public sealed class TownGuardsTests
         OnServer(_ => { ClientSession s = Session("Ittownleash"); s.Character.Notoriety = 0; return 0; });
     }
 
+    /// <summary>The Korean soldier has a pike in hand: no blow from a shooter's distance, he runs up, thrusts and goes back.</summary>
+    [ClientInstallFact]
+    public async Task A_pikeman_of_seoul_runs_up_to_strike_and_walks_back_to_his_post()
+    {
+        const int seoul = 1054001;
+        float melee = Context.Data.Rules.Combat.MeleeReach, sight = Context.Data.Rules.Pvp.GuardSight;
+        List<MonsterDefinition> guards = Context.Data.Monsters.Values.Where(m => m.Guard && m.Scene == seoul).ToList();
+        MonsterDefinition shooter = LoneAthensGuard();
+        Assert.All(guards, g => Assert.True(g.Reach == 0f && g.Attack == shooter.Attack && g.Hp == shooter.Hp, $"guard {g.Id}"));
+        Assert.Equal(Context.Data.Rules.Pvp.GuardShotReach, shooter.Reach);
+        // a standing guard and a spot 8 m from him on open ground, inside the musket's reach, out of every other guard's sight
+        var ground = MonsterGround.Of(_fixture.Server!.Settings, seoul)!;
+        (MonsterDefinition Guard, float X, float Z)? found = null;
+        foreach (MonsterDefinition g in guards.Where(g => g.Patrol == null && g.WanderRadius < 0f))
+        {
+            for (int i = 0; i < 24 && found == null; i++)
+            {
+                float a = i * MathF.PI / 12f, x = g.X + 8f * MathF.Cos(a), z = g.Z + 8f * MathF.Sin(a);
+                if (ground.Reachable(x, z) && ground.Grid.LineOfSight(g.X, g.Z, x, z)
+                    && guards.All(o => o == g || o.Patrol != null || Distance(o.X, o.Z, x, z) > sight + Math.Max(0f, o.WanderRadius))) found = (g, x, z);
+            }
+        }
+        Assert.True(found != null, "no lone pikeman in Seoul");
+        (MonsterDefinition guard, float px, float pz) = found!.Value;
+        using GameClient rogue = await JoinAsync("ittownpike");
+        await GoAsync(rogue, seoul);
+        await TeleportAsync(rogue, px, pz);
+        OnServer(_ => { Session("Ittownpike").Character.Notoriety = PvpRules.Default.PinkNotoriety; return 0; });
+        float nearest = float.MaxValue;
+        Assert.True(await rogue.PumpUntilAsync(() => OnServer(context =>
+        {
+            ClientSession me = context.World.FindPlayer("Ittownpike")!;
+            if (me.Imprisoned || me.Scene != seoul) return true;
+            foreach (MonsterDefinition g in guards) nearest = Math.Min(nearest, Distance(context.World.Monster(g).X, context.World.Monster(g).Z, px, pz));
+            Assert.True(nearest <= melee || me.Hp == me.MaxHp, $"struck from {nearest:F1} m");
+            return false;
+        }), TimeSpan.FromSeconds(60)), "not arrested");
+        _output.WriteLine($"guard {guard.Id}, struck from {nearest:F1} m");
+        Assert.True(nearest <= melee, $"arrested from {nearest:F1} m");
+        // the town stands still while nobody is in it: the captain comes back, honest
+        rogue.Say("/release");
+        await Pump(rogue, 500);
+        OnServer(_ => { Session("Ittownpike").Character.Notoriety = 0; return 0; });
+        await GoAsync(rogue, seoul);
+        Assert.True(await rogue.PumpUntilAsync(() => OnServer(context => context.World.Monster(guard).Target == null
+            && Distance(context.World.Monster(guard).X, context.World.Monster(guard).Z, guard.X, guard.Z) < 1.5f), TimeSpan.FromSeconds(30)), "the pikeman did not go back to his post");
+    }
+
     [ClientInstallFact]
     public async Task Force_attacking_a_town_guard_turns_an_honest_name_pink_and_makes_it_fight()
     {
@@ -218,7 +298,8 @@ public sealed class TownGuardsTests
         await TeleportAsync(client, guard.X + 1f, guard.Z);
         // bare hands swing every 1.4 s and can miss: keep the attack order up until a blow lands (a fixed six seconds was too
         // short on a loaded test machine)
-        DateTime until = DateTime.UtcNow + Wait;
+        // a run of misses is luck: ten seconds were seven swings
+        DateTime until = DateTime.UtcNow + 4 * Wait;
         while (!Heard(client, "your name turns pink") && DateTime.UtcNow < until)
         {
             client.ForceAttack(guard.Id);
@@ -232,9 +313,8 @@ public sealed class TownGuardsTests
             return $"guard hp {state.Hp} dead {state.Dead} at ({state.X:F1}, {state.Z:F1}); me at ({x:F1}, {z:F1}) notoriety {me.Character.Notoriety}";
         });
         Assert.True(Heard(client, "your name turns pink"), "force attacking a guard went unpunished: " + GuardState() + "; heard " + string.Join(" | ", _messages[client].TakeLast(8)));
-        Assert.True(await client.PumpUntilAsync(() => client.World.Find(guard.Id) is { } seen && seen.Int("SelectState") == ClientSession.HostileSelectState, Wait),
-            "the guard does not show its attacker the hostile cursor");
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "the guards did not arrest the attacker");
+        AssertHostileUntilPrison(client, guard);
         client.Say("/release");
         await Pump(client, 500);
     }

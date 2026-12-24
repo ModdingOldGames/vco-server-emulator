@@ -198,6 +198,15 @@ public sealed class BoardingDeckTests
             using GameClient _ = client;
             OnServer(_ => session.Character.Quests.Add(new QuestProgress { Id = 760 }));
             SeaNpcState pirate = await PirateAsync(client, session, rank: 1, id: 987_101);
+            // a Board step (QuestKind.Board, owner 2026-12-23): the Agia Eleni's, aimed at this pirate for the test
+            QuestDefinition? board = OnServer(context => QuestBook.For(context.Settings).Find(990104));
+            string boardTarget = board?.TargetName ?? "";
+            if (board != null)
+                OnServer(_ =>
+                {
+                    board.TargetName = pirate.Definition.Name;
+                    session.Character.Quests.Add(new QuestProgress { Id = board.Id });
+                });
             int parent = OnServer(_ => session.Copy);
             long money = OnServer(_ => session.Money);
             int sunk = OnServer(_ => session.Character.ShipsSunk);
@@ -266,6 +275,12 @@ public sealed class BoardingDeckTests
             {
                 Assert.Equal(1, quest.Count);
                 Assert.Equal(1, quest.Counts?.GetValueOrDefault("Crete Peg Leg Ship Captain"));
+            }
+            // the Board step counts the ship taken on deck, once
+            if (board != null)
+            {
+                Assert.Equal(1, OnServer(_ => session.Character.Quests.First(q => q.Id == board.Id).Count));
+                OnServer(_ => board.TargetName = boardTarget);
             }
 
             Assert.True(await BackAtSeaAsync(client, session, encounter), "not back at sea");

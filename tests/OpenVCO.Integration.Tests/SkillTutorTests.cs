@@ -8,8 +8,7 @@ namespace OpenVCO.Integration.Tests;
 
 /// <summary>
 /// The Skill Tutor window's server side (dlgSkillTutor: Skill / Stunt / Title tabs): the 0.70 title ladder (Eloquence 11 ->
-/// "Merchant" for 3,500 silver, then "Profiteer" at 31 ...), stunt learning with skill points, effacing a stunt for the
-/// 0.70 price (90 item mall points, its points free again), and the special-skill list sent in several packets.
+/// "Merchant" for 3,500 silver, then "Profiteer" at 31 ...), stunt learning with skill points (taking them back: SkillResetTests), and the special-skill list sent in several packets.
 /// </summary>
 [Collection("server")]
 public sealed class SkillTutorTests
@@ -65,8 +64,6 @@ public sealed class SkillTutorTests
         Assert.Equal(17, SkillTitles.Skills.Count());
         foreach (string skill in SkillTitles.Skills) Assert.Equal(rules.TitleFees.Count, SkillTitles.Of(skill).Count);
         Assert.Equal(["Merchant", "Profiteer", "Merchant Prince", "Tycoon", "Sea Trading King"], SkillTitles.Of("SKILL_SPEECHCRAFT"));
-        Assert.Equal(90, rules.ForgetStuntPoints);
-        Assert.Equal(90, rules.DemotePoints);
     }
 
     [Fact]
@@ -190,7 +187,7 @@ public sealed class SkillTutorTests
     }
 
     [ClientInstallFact]
-    public async Task Stunts_are_learned_with_skill_points_and_effacing_gives_the_points_back_for_90_item_mall_points()
+    public async Task Stunts_are_learned_with_skill_points()
     {
         (GameClient client, List<string> scripts) = await JoinAsync("tutorstunt");
         using GameClient _ = client;
@@ -200,7 +197,6 @@ public sealed class SkillTutorTests
             s.GrantSkill("SKILL_HAND", 9);
             s.Character.UniqueSkills.RemoveAll(e => ClientSession.StuntSkill(e.Key) == "SKILL_HAND");
             s.SetMoney(100000);
-            s.Character.GamePoints = 100;
             int points = s.SkillPoints("SKILL_HAND");
             Assert.True(points >= 2, "points " + points);
             s.TutorCommand(3, "US_HAND1");
@@ -210,22 +206,13 @@ public sealed class SkillTutorTests
             Assert.Equal(2, s.UniqueSkillLevel("US_HAND1"));
             Assert.Equal(points - 2, s.SkillPoints("SKILL_HAND"));
 
-            s.TutorCommand(6, "US_HAND1");
-            Assert.Equal(0, s.UniqueSkillLevel("US_HAND1"));
-            Assert.Equal(points, s.SkillPoints("SKILL_HAND"));
-            Assert.Equal(10, s.Character.GamePoints);
-
-            // not enough item mall points: the stunt stays
-            s.TutorCommand(3, "US_HAND1");
-            s.TutorCommand(6, "US_HAND1");
-            Assert.Equal(1, s.UniqueSkillLevel("US_HAND1"));
             return 0;
         });
         string list = await NextList(client, scripts, "laUSkill", text => text.Contains("US_HAND1"));
         ScriptCommand cmd = ScriptCommand.Parse(list);
         int at = Array.IndexOf(cmd.Words, "US_HAND1");
         Assert.Equal("SKILL_HAND", cmd.Words[at - 1]);
-        Assert.Equal(1, cmd.Int(at + 1));
+        Assert.Equal(2, cmd.Int(at + 1));
         Assert.True(cmd.Int(at + 3) >= 1, "top level");
         Assert.True(cmd.Int(at + 4) >= 1, "skill level for the next level");
     }

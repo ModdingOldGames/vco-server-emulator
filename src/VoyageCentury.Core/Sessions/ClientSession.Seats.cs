@@ -65,10 +65,10 @@ public sealed partial class ClientSession
         SeatIndex = -1;
         if (Mover == null || AtSea) return;
         Mover = new Mover(seat.StandX, seat.StandZ, Mover.Speed, Mover.HeadingNow(), Mover.TurnRate);
-        if (seat.Kind == "bench")
+        if (seat.Kind == "bench" || seat.Kind.StartsWith("ledge", StringComparison.Ordinal))
         {
             _risingFromBench = Mover;
-            _benchReadyAt = GameClock.TickCount64 + 1540;
+            _benchReadyAt = GameClock.TickCount64 + (seat.Kind == "bench" ? 1540 : 1900);
         }
     }
 }

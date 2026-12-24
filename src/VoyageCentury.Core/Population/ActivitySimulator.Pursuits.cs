@@ -51,7 +51,9 @@ public sealed partial class ActivitySimulator
             if (CombinableKind(bot, record) >= 0 || MapToRead(bot, record) != null) options.Add((TreasureMap, 0.3 + treasure));
         }
         // records are taken in a few at a time (an art treasure at once): one errand, not one a find
-        if (Appraisable(record).Sum(stack => TreasureData.Art(stack.Name) != null ? 5 : stack.Amount) >= 5) options.Add((Appraise, 0.3 + 0.3 * explore));
+        // (nor fewer than five for good: they would hold the last slots of a full bag)
+        bool full = Crowded(record);
+        if (Appraisable(record).Sum(stack => TreasureData.Art(stack.Name) != null ? 5 : stack.Amount) >= (full ? 1 : 5)) options.Add((Appraise, (full ? 1.0 : 0.3) + 0.3 * explore));
         if (explore > 0 && _world.Ports.Count > 0 && record.Sailors > 0) options.Add((Explore, 0.2 * explore));
     }
 
@@ -286,7 +288,7 @@ public sealed partial class ActivitySimulator
         if (!_progress.AddItem(record, item, 1)) return;
         record.AuthenticatedDiscoveries ??= new(record.Discoveries);
         record.Discoveries.Add(spot.Id);
-        if (spot.AtSea && FlagshipTier(record) >= DiscoveryBook.RequiredShipTier(spot.Grade)) _progress.GainShipExperience(record, ShipAttribute.Move, DiscoveryBook.DiscoveryExperience(spot.Grade));
+        if (spot.AtSea && FlagshipTier(record) >= DiscoveryBook.RequiredShipTier(spot.Grade)) _progress.GainShipExperience(record, ShipAttribute.Move, DiscoveryBook.DiscoveryManeuver(spot.Grade));
         _progress.GainExperience(record, "SKILL_NAVIGATE", DiscoveryBook.DiscoveryExperience(spot.Grade));
         bot.Count("discovery");
         bot.Note($"discovered {spot.Name} (grade {spot.Grade})", at);
@@ -461,8 +463,36 @@ public sealed partial class ActivitySimulator
     private int QuestSkillLevel(CharacterRecord record, string key)
         => key.StartsWith("US_", StringComparison.Ordinal) ? Math.Max(1, record.UniqueSkills.FirstOrDefault(e => e.Key == key)?.Level ?? 0) : _progress.SkillLevel(record, key);
 
-    /// <summary>Sea Battle reach for pirate ships of a quest [estimate: the abstract sea hunt's hull grows 60 a Sea Battle level].</summary>
-    private int SeaReach(CharacterRecord record) => 2 + _progress.SkillLevel(record, "SKILL_SEABATTLE") / 2;
+    /// <summary>Sea Battle reach for pirate ships of a quest: a rank whose level is at most Sea Battle + 3 [estimate, docs/design/quest-gaps.md].</summary>
+    private int SeaReach(CharacterRecord record) => 3 + _progress.SkillLevel(record, "SKILL_SEABATTLE");
+
+    private List<SeaNpcDefinition>? _ladderShips;
+
+    /// <summary>
+    /// The pirates a player meets at sea, by the names quests ask for: every region's ranks in every kind ("Crete Peg Leg Armed
+    /// Ship", seacombat.json Regions / Ranks / Kinds) and the named world-map ships (lured captains, flagships, world bosses with
+    /// their documented hulls). seanpcs.json alone holds only the two generic pirates, so sea quests were out of a bot's reach.
+    /// </summary>
+    private List<SeaNpcDefinition> LadderShips()
+    {
+        if (_ladderShips != null) return _ladderShips;
+        SeaCombatData combat = SeaContent.Load(_context.Settings);
+        var ships = new List<SeaNpcDefinition>();
+        int id = 980_000;
+        foreach (SeaRegion region in combat.Regions)
+            for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
+                foreach (PirateKind kind in combat.Kinds)
+                    ships.Add(SeaContent.Pirate(combat, id++, 0, region.ShipPrefix, rank, kind.Name, 0, 0));
+        foreach (WorldShipSpawn spawn in combat.WorldSpawns.Where(s => s.Name.Length > 0))
+        {
+            SeaNpcDefinition ship = SeaContent.Pirate(combat, id++, 0, spawn.Prefix, spawn.Ranks.Count > 0 ? spawn.Ranks[0] : 1, spawn.Kind, 0, 0, spawn.Name,
+                spawn.Boss ? combat.Boss : spawn.Elite ? combat.Elite : null);
+            if (spawn.Hull > 0) { ship.Hull = spawn.Hull; ship.HitExperiencePercent = 100; }
+            ships.Add(ship);
+        }
+        return _ladderShips = ships;
+    }
+
 
     private readonly Dictionary<string, (MonsterDefinition[] Land, SeaNpcDefinition[] Sea)> _preyByName = new(StringComparer.Ordinal);
 
@@ -471,7 +501,7 @@ public sealed partial class ActivitySimulator
     {
         if (_preyByName.TryGetValue(name, out var known)) return known;
         var found = (_world.Grounds.SelectMany(g => g.Monsters).Where(m => QuestNames.Matches(name, m.Name)).Distinct().OrderByDescending(m => m.Level).ToArray(),
-            SeaNpcs.Load(_context.Settings).Ships.Where(s => QuestNames.Matches(name, s.Name)).OrderByDescending(s => s.Level).ToArray());
+            SeaNpcs.Load(_context.Settings).Ships.Concat(LadderShips()).Where(s => QuestNames.Matches(name, s.Name)).OrderByDescending(s => s.Level).ToArray());
         _preyByName[name] = found;
         return found;
     }
@@ -525,6 +555,10 @@ public sealed partial class ActivitySimulator
             && quest.Ports.All(record.Discoveries.Contains),
         QuestKind.Kill => KillTargets(record, quest) != null && (quest.Requires.Count == 0 || ArticlesObtainable(record, quest)),
         QuestKind.Bring => ArticlesObtainable(record, quest),
+        // a boarding: a ship of the name in reach, a hook, crew to send over (ClientSession: US_HOOK and the deck fight)
+        QuestKind.Board => BoardPrey(record, quest) != null,
+        // a dig: the cross exists and its guardians are no match for the bot's level
+        QuestKind.Dig => DigGuardians(record, quest) != null,
         // a deposit at the bank: the simulated captain keeps the silver anyway
         QuestKind.Deposit => record.Money + record.Bank >= quest.Count,
         _ => QuestDoableRest(record, quest),
@@ -533,9 +567,22 @@ public sealed partial class ActivitySimulator
     private bool ArticlesObtainable(CharacterRecord record, QuestDefinition quest) => BringItems(quest).All(need =>
         {
             int missing = need.Count - _progress.Count(record, need.Item);
-            return missing <= 0 || DropPrey(record, quest, need.Item) != null
+            return missing <= 0 || MarketPrice(record, need.Item) is { } market && market * missing <= record.Money / 3
+                   || DropPrey(record, quest, need.Item) != null
                    || _world.ShopItems.Contains(need.Item) && (long)Data.PriceOf(need.Item) * missing <= record.Money / 3;
         });
+
+    /// <summary>
+    /// The cheapest a trader sells the goods for, when the bot may buy them (TradeRules.MayPurchase: Purchasing): a player
+    /// buys a Bring quest's trade goods (70702 Court Purchase: 150 Beer, Vodka, Jewelry, Leather) rather than hunting the odd
+    /// drop of them. Null when no trader sells them to him.
+    /// </summary>
+    private long? MarketPrice(CharacterRecord record, string item)
+    {
+        if (!TradeRules.MayPurchase(item, Learned(record, "US_TRADE"))) return null;
+        var prices = _world.Ports.Where(p => p.Market.Produces.ContainsKey(item)).Select(p => (long)BuyPrice(p, item)).ToList();
+        return prices.Count == 0 ? null : prices.Min();
+    }
 
     private bool QuestDoableRest(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
     {
@@ -546,6 +593,18 @@ public sealed partial class ActivitySimulator
         _ => false,
     };
 
+    /// <summary>A Board quest's ship in the bot's sea reach (the deck fight is fought against her captain and crew).</summary>
+    private SeaNpcDefinition? BoardPrey(CharacterRecord record, QuestDefinition quest)
+        => quest.TargetName.Length == 0 ? null : PreyNamed(quest.TargetName).Sea.FirstOrDefault(s => s.Level <= SeaReach(record));
+
+    /// <summary>A Dig quest's guardians (none for an unguarded cross), or null when the cross is unknown or they outclass the bot.</summary>
+    private List<MonsterDefinition>? DigGuardians(CharacterRecord record, QuestDefinition quest)
+    {
+        if (!TreasureBook.For(_context.Settings).Spots.TryGetValue(quest.Spot, out TreasureSpot? spot)) return null;
+        var guards = Guardians(spot).ToList();
+        return guards.All(m => m.Level <= MaxMonsterLevel(record) + 2) ? guards : null;
+    }
+
     /// <summary>Minutes of hunting a quest asks for: its kills, or the kills until its quest articles drop.</summary>
     private double QuestHuntMinutes(CharacterRecord record, QuestDefinition quest)
     {
@@ -553,10 +612,14 @@ public sealed partial class ActivitySimulator
         if (quest.Kind == QuestKind.Kill && KillTargets(record, quest) is { } targets)
             foreach ((MonsterDefinition? land, SeaNpcDefinition? _, int count) in targets)
                 seconds += count * (land != null ? Fight(record, land).KillSeconds : 240);
+        if (quest.Kind == QuestKind.Board) seconds += Math.Max(1, quest.Count) * 360;
+        if (quest.Kind == QuestKind.Dig && DigGuardians(record, quest) is { } guardians)
+            seconds += 120 + guardians.Sum(m => Fight(record, m).KillSeconds);
         if (quest.Kind == QuestKind.Bring || quest.Kind == QuestKind.Kill && quest.Requires.Count > 0)
             foreach ((string item, int count) in BringItems(quest))
             {
                 int missing = count - _progress.Count(record, item);
+                if (missing > 0 && MarketPrice(record, item) is { } market && market * missing <= record.Money) { seconds += 1200; continue; }
                 if (missing <= 0 || DropPrey(record, quest, item) is not { } source) continue;
                 seconds += missing * 100.0 / source.Chance * Fight(record, source.Monster).KillSeconds;
             }
@@ -582,11 +645,47 @@ public sealed partial class ActivitySimulator
             // the articles to bring along (742 Crab Pincers, 745 wool) are had like a Bring quest's
             if (quest.Requires.Count == 0) return true;
         }
+        else if (quest.Kind == QuestKind.Board)
+        {
+            if (BoardPrey(record, quest) is not { } ship) return false;
+            for (int i = 0; i < Math.Max(1, quest.Count); i++)
+                if (!BoardOne(bot, record, ship, at, random)) return false;
+            return true;
+        }
+        else if (quest.Kind == QuestKind.Dig)
+        {
+            // the cross reached, its guardians fought (ClientSession.DigForQuest wakes them at the first dig), the find taken home
+            if (DigGuardians(record, quest) is not { } guardians) return false;
+            // a player stocks up before a dig and drinks through the guardians' fight (the guardians come together)
+            StockPotions(record);
+            foreach (MonsterDefinition guard in guardians)
+            {
+                double share = Fight(record, guard).DamagePerKill / Math.Max(1, MaxHp(record));
+                bot.Hp = Math.Max(bot.Hp, 0.85);
+                while (bot.Hp < share * 1.5 && DrinkHpPotion(record)) bot.Hp += 1;
+                bool won = KillOne(bot, record, guard, share, skill, at, random);
+                bot.Hp = Math.Min(bot.Hp, 1);
+                if (!won)
+                {
+                    bot.Note($"the guardians of quest {quest.Id}'s dig (L{guard.Level}, {Fight(record, guard).DamagePerKill / Math.Max(1, MaxHp(record)):P0} of its HP a kill) were too strong", at);
+                    return false;
+                }
+            }
+            bot.Note($"dug at treasure spot {quest.Spot} for quest {quest.Id}", at);
+            return true;
+        }
         else if (quest.Kind != QuestKind.Bring) return true;
         List<(string Item, int Count)> items = BringItems(quest);
         foreach ((string item, int count) in items)
         {
             int missing = count - _progress.Count(record, item);
+            if (missing > 0 && MarketPrice(record, item) is { } market && market * missing <= record.Money)
+            {
+                // bought from a trader (a short voyage at most: QuestHuntMinutes) and handed straight in
+                _progress.AddMoney(record, -market * missing);
+                _progress.AddItem(record, item, missing);
+                missing = 0;
+            }
             if (missing > 0 && DropPrey(record, quest, item) is { } source)
             {
                 (MonsterDefinition prey, int chance) = source;
@@ -627,6 +726,35 @@ public sealed partial class ActivitySimulator
         bot.SilverEarned += ship.Gold;
         record.ShipsSunk++;
         OnShipSunk(bot, record, at, random);
+        return true;
+    }
+
+    /// <summary>One lasting HP potion out of the bag (StockPotions' kind), false when none is left.</summary>
+    private bool DrinkHpPotion(CharacterRecord record)
+    {
+        ItemStack? potion = record.Items?.Values.FirstOrDefault(s => s.Amount > 0 && Data.Items.Goods.TryGetValue(s.Name, out GoodsDefinition? g) && g.Heal > 0 && !g.Instant);
+        if (potion == null) return false;
+        _progress.RemoveItem(record, potion.Name, 1);
+        return true;
+    }
+
+    /// <summary>An NPC ship of a Board quest taken on deck: a sinking's pay (her hull in Sea Battle EXP, her silver) with the
+    /// deck fight's greater risk: the boarding lost, the bot is taken back to port with a battered crew.</summary>
+    private bool BoardOne(PopulationBot bot, CharacterRecord record, SeaNpcDefinition ship, long at, Random random)
+    {
+        int sea = Math.Max(1, _progress.SkillLevel(record, "SKILL_SEABATTLE"));
+        if (random.NextDouble() < 0.06 / Math.Sqrt(sea))
+        {
+            bot.Sinkings++;
+            bot.Hp = 0.3;
+            bot.Note($"beaten on the deck of the {ship.Name}", at);
+            return false;
+        }
+        _progress.GainExperience(record, "SKILL_SEABATTLE", (long)ship.Hull * Skills.SeaBattleExperiencePerDamage * Math.Max(0, ship.HitExperiencePercent) / 100);
+        _progress.AddMoney(record, ship.Gold);
+        bot.SilverEarned += ship.Gold;
+        record.ShipsSunk++;
+        bot.Note($"boarded and took the {ship.Name}", at);
         return true;
     }
 

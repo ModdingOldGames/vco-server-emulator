@@ -247,14 +247,17 @@ namespace OpenVCO.Bots.Perception
             ? ArticleFree > 0 || Items(ViewId.BagArticle).Any(stack => stack.Name == drop.Name)
             : BagFree > 0 || Bag.Any(stack => stack.Name == drop.Name);
 
-        public int ArticleFree => Math.Max(0, (World.View(ViewId.BagArticle)?.Capacity ?? ViewId.BagSlots) - Items(ViewId.BagArticle).Count());
+        public int ArticleFree => Math.Max(0, (World.View(ViewId.BagArticle)?.Capacity ?? ViewId.BagBaseSlots) - Items(ViewId.BagArticle).Count());
         public IEnumerable<ItemSlot> GearBag => Items(ViewId.BagEquip);
         public IEnumerable<ItemSlot> Worn => Items(ViewId.Equipped);
         public IEnumerable<ItemSlot> Cargo => Items(ViewId.Cargo);
+        /// <summary>Trade goods (item type 14) in the cabin and in the bag: gathered, looted and quest goods lie in the bag, and
+        /// a Trader buys them from there.</summary>
+        public IEnumerable<ItemSlot> Goods => Cargo.Concat(Bag.Where(i => i.Number("ItemType") == 14));
         /// <summary>Copies carried: item, equipment and article tabs (gear arrives in the equipment tab) and the cabin, as the
         /// server's ClientSession.Owned counts them.</summary>
         public int CountOf(string item) => Bag.Concat(GearBag).Concat(Items(ViewId.BagArticle)).Concat(Items(ViewId.ShipArticle)).Concat(Cargo).Where(i => i.Name == item).Sum(i => i.Amount);
-        public int BagFree => Math.Max(0, (World.View(ViewId.BagItems)?.Capacity ?? ViewId.BagSlots) - Bag.Count());
+        public int BagFree => Math.Max(0, (World.View(ViewId.BagItems)?.Capacity ?? ViewId.BagBaseSlots) - Bag.Count());
 
         /// <summary>The goods-shelf views of the shop that is open now (empty when none).</summary>
         public IEnumerable<ItemSlot> ShopShelf(int view) => Items(view);

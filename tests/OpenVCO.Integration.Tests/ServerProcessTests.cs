@@ -13,15 +13,14 @@ public sealed class ServerProcessTests
 
     public ServerProcessTests(ITestOutputHelper output) => _output = output;
 
-    private static string? ServerDll()
-    {
-        string bin = Path.Combine(TestEnvironment.RepositoryRoot, "src", "VoyageCentury.Server", "bin");
-        if (!Directory.Exists(bin)) return null;
-        return Directory.GetFiles(bin, "VoyageCentury.Server.dll", SearchOption.AllDirectories)
-            .Where(path => !path.Contains(Path.DirectorySeparatorChar + "publish" + Path.DirectorySeparatorChar))
-            .OrderByDescending(File.GetLastWriteTimeUtc)
-            .FirstOrDefault();
-    }
+#if DEBUG
+    private const string Configuration = "Debug";
+#else
+    private const string Configuration = "Release";
+#endif
+
+    /// <summary>The server built with these tests (a build-only project reference), not whichever build happens to lie around.</summary>
+    private static readonly string ServerDll = Path.Combine(TestEnvironment.RepositoryRoot, "src", "VoyageCentury.Server", "bin", Configuration, "net9.0", "VoyageCentury.Server.dll");
 
     [Fact]
     public void Log_file_defaults_keep_packet_dumps_out_and_cap_the_size_in_new_and_shipped_settings()
@@ -44,13 +43,8 @@ public sealed class ServerProcessTests
     [ClientInstallFact]
     public async Task Spawned_server_reports_its_ports_serves_a_client_and_stops_gracefully()
     {
-        string? dll = ServerDll();
-        if (dll == null)
-        {
-            _output.WriteLine("VoyageCentury.Server.dll not built; nothing to spawn");
-            return;
-        }
-        string work = Path.Combine(Path.GetTempPath(), "openvco-proc-" + Guid.NewGuid().ToString("N")[..8]);
+        Assert.True(File.Exists(ServerDll), ServerDll + " is not built");
+        string work = TestFolders.New("proc");
         Directory.CreateDirectory(work);
         string config = Path.Combine(work, "emulator.json");
         await File.WriteAllTextAsync(config, JsonSerializer.Serialize(new
@@ -64,7 +58,10 @@ public sealed class ServerProcessTests
 
         using ServerProcess server = await ServerProcess.StartAsync(new ServerProcessOptions
         {
-            ServerPath = dll,
+            ServerPath = ServerDll,
+            // as the Unity client starts it (NetSession): loading the world is all processor work, 10 to 15 s on a free machine
+            // and several times that beside the other test shards, which load theirs at the same moment
+            StartTimeout = TimeSpan.FromMinutes(3),
             Root = TestEnvironment.RepositoryRoot,
             ClientPath = TestEnvironment.ClientPath,
             ExtraArguments = "--config \"" + config + "\"",

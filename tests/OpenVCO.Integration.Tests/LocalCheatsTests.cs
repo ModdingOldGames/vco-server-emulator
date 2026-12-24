@@ -21,7 +21,7 @@ public sealed class LocalCheatsTests
 
     private static string TempFolder()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-cheats-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("cheats");
         Directory.CreateDirectory(work);
         return work;
     }

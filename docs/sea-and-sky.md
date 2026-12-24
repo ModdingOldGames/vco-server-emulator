@@ -14,6 +14,9 @@ when the game clock moves (the emulator's clock runs one game hour per real minu
   weather folder. The emulator default `World.Weather = 3` is therefore "sunny". OpenVCO treats anything outside 3..5 as sunny.
 * **Hour** selects the section `[HH:00]` of the weather file and the baked light set (below).
 
+The weather of the cities (rain, thunderstorms, mist; property `CityWeather`) is an OpenVCO addition: docs/city-weather.md. There
+`WeatherType` only repeats it for the original client.
+
 ## Holiday snow [server]
 
 Neither the 2007 Weather.dll nor any WeatherType has snow. In 0.70 snow was the Snowflake state: the article DJ003007

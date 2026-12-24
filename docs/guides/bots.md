@@ -142,6 +142,10 @@ Some signs:
 - The people walking about town who answer only with a short line when clicked, and cannot be whispered or invited, are
   **townsfolk**: local scenery drawn by your own client, not bots. They gossip about real bots' and players' deeds, recent
   trades in the port and town life.
+- Stray dogs and cats in the towns are scenery too. Click one and it answers; nobody can attack or tame it.
+- Towns keep a day: full streets by day, people going home or to the tavern in the evening, the watch with lanterns at night. One hour of the town's clock is one real minute.
+- When it rains the townsfolk hurry under a roof. Merchants, quest givers, services and notice boards stay where they are at every hour and in any weather.
+- Children at play, pigeons on the squares, gulls at the docks and hens in the small ports are scenery as well. Run through the pigeons and they fly up, then settle again.
 
 ## Good manners
 

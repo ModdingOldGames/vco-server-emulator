@@ -53,6 +53,7 @@ public sealed partial class SeaWorld
                     float x = cx + (float)Math.Sin(angle) * ring, z = cz + (float)Math.Cos(angle) * ring;
                     SeaNpcDefinition ship = SeaContent.Pirate(Combat, nextId++, instance.Scene, prefix, fleet.Rank, fleet.Kind, x, z, fleet.Name,
                         fleet.Elite ? Combat.Elite : null);
+                    Dress(ship, SeaShipLooks.Pirate, prefix, instance.Scene, x, z);
                     ship.Ai = "Hunter";
                     ship.Instance = instance.Key;
                     ship.Elite = fleet.Elite;
@@ -76,6 +77,7 @@ public sealed partial class SeaWorld
                 ship.FleePercent = 0;
                 ship.RespawnSeconds = boss.RespawnSeconds;
                 if (boss.Model > 0) ship.Model = boss.Model;
+                Dress(ship, SeaShipLooks.Pirate, prefix, instance.Scene, cx, cz);
                 if (boss.Cannon.Length > 0) ship.Cannon = boss.Cannon;
                 ship.AggroRadius = instance.Radius * 0.8f;
                 ship.LeashRadius = instance.Radius * 1.4f;

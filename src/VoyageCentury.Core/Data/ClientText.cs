@@ -83,13 +83,14 @@ public sealed class ClientText
     public int GuideTaskCount => _guideGroupOfTask.Count;
 
     /// <summary>The text of one or more keys ('|'-joined), with ${0:temp_s} replaced by the player's name; null when any key is unknown.</summary>
-    public string? Resolve(string keys, string playerName = "", string cityName = "")
+    /// <param name="lookup">Another table for the keys (a session's language, docs/i18n.md); null = the English install.</param>
+    public string? Resolve(string keys, string playerName = "", string cityName = "", Func<string, string?>? lookup = null)
     {
         if (string.IsNullOrWhiteSpace(keys)) return null;
         var parts = new List<string>();
         foreach (string key in keys.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            string? text = Lookup(key);
+            string? text = lookup != null ? lookup(key) : Lookup(key);
             if (text == null) return null;
             parts.Add(text);
         }
@@ -102,6 +103,13 @@ public sealed class ClientText
         });
         return joined.Trim();
     }
+
+    /// <summary>Every text read from the install by its key (NpcTxt..., task:N, tutorial:N): the English of the
+    /// translation tables' client texts (Localization/Localizer).</summary>
+    public IEnumerable<KeyValuePair<string, string>> Entries
+        => _npc.Concat(_task.Select(t => KeyValuePair.Create("task:" + t.Key, t.Value)))
+            .Concat(_tutorial.Select(t => KeyValuePair.Create("tutorial:" + t.Key, t.Value)))
+            .Concat(_guideStories.Select(t => KeyValuePair.Create("story:" + t.Key, t.Value)));
 
     private string? Lookup(string key)
     {

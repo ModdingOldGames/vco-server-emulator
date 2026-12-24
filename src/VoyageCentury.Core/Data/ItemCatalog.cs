@@ -16,6 +16,11 @@ public static class ItemCatalog
         lock (Gate) _items = ReadAll(settings);
     }
 
+    /// <summary>The picture number of an article (items.json Photo; set by the loaded game data), 0 for an unknown one.</summary>
+    public static int PictureOf(string itemName) => Pictures?.Invoke(itemName) ?? 0;
+
+    internal static Func<string, int>? Pictures { get; set; }
+
     /// <summary>Every item the catalogue knows (tests, benchmarks).</summary>
     public static IReadOnlyCollection<string> Names => Items().Keys;
 
@@ -131,6 +136,7 @@ public static class ItemCatalog
         // pet goods (data/game/pets.json): whistles, capture foods, kits, medicines, manuals, pet gear
         foreach ((string key, Dictionary<string, object> properties) in PetCatalog.For(settings).ItemProps()) items.TryAdd(key, properties);
         AddNeedSex(items, GeneratedContent.Strings(settings));
+        ItemLooks.Apply(settings, items);
         return items;
     }
 

@@ -30,6 +30,9 @@ public sealed class LoginHandler : IMessageHandler
             session.ClientVersion = ProtocolVersion.V070;
         List<CharacterRecord> characters = session.Context.Accounts.Characters(session.Account);
         session.IsBot = IsBotAccount(session, reader.Data);
+        session.DrawsItemModels = ClientPackets.DrawsItemModels(reader.Data);
+        // the OpenVCO client names its language in the login tail (docs/i18n.md); the original clients send it empty
+        session.Language = ClientPackets.LoginLanguage(reader.Data);
         ProvisionBot(session, reader.Data, characters);
         // rig and base body follow the head's sex (CharacterSex); characters made with older creation tables are corrected
         if (characters.Count(character => CharacterSex.Repair(character, session.Context.Data.Creation)) > 0) session.Context.Accounts.Save();

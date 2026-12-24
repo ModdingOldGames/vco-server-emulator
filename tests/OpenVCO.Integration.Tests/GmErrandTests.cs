@@ -219,7 +219,7 @@ public sealed class GmErrandTests
     [ClientInstallFact]
     public async Task Botstall_brings_bots_that_open_stalls_around_the_gm()
     {
-        string work = Path.Combine(Path.GetTempPath(), "openvco-botstall-" + Guid.NewGuid().ToString("N")[..8]);
+        string work = TestFolders.New("botstall");
         Directory.CreateDirectory(work);
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));

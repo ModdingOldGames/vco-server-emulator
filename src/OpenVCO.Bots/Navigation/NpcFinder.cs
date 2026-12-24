@@ -260,6 +260,8 @@ namespace OpenVCO.Bots.Navigation
         {
             string n = npc.Name ?? "";
             HashSet<string> o = npc.Options;
+            if (n == "Bounty Board") return (NpcGroup.QuestGivers, "Bounties");
+            if (n == "Craft Order Board") return (NpcGroup.QuestGivers, "Craft orders");
             if (o.Contains("SkillTutor") || Has(n, "Skill Tutor", "Instructor")) return (NpcGroup.SkillTutors, "Skill Tutor");
             if (o.Contains("Bank") || Has(n, "Bank")) return (NpcGroup.BankWarehouse, "Bank");
             if (o.Contains("Warehouse") || o.Contains("Mail") || Has(n, "Warehouse")) return (NpcGroup.BankWarehouse, "Warehouse");
@@ -453,6 +455,7 @@ namespace OpenVCO.Bots.Navigation
             _nav = navigator;
             _log = log ?? (_ => { });
             _client.DialogueOpened += OnDialogue;
+            _client.ScriptReceived += OnBoard;
             _client.ActionPlayed += OnAction;
             _client.SystemMessageReceived += OnSystem;
         }
@@ -610,6 +613,7 @@ namespace OpenVCO.Bots.Navigation
         public void Dispose()
         {
             _client.DialogueOpened -= OnDialogue;
+            _client.ScriptReceived -= OnBoard;
             _client.ActionPlayed -= OnAction;
             _client.SystemMessageReceived -= OnSystem;
         }
@@ -807,6 +811,14 @@ namespace OpenVCO.Bots.Navigation
             if (npc != null && _see.DistanceTo(npc) > TalkDistance) return;
             DialogueOpened = true;
             Arrive("Talking to " + Target.Shown);
+        }
+
+        /// <summary>A notice board answers with its sheets instead of a dialogue.</summary>
+        private void OnBoard(ScriptMessage message)
+        {
+            if (State != FindNpcState.Talking || Target == null || message.Command != "BountyBoard") return;
+            DialogueOpened = true;
+            Arrive("Arrived beside " + Target.Shown);
         }
 
         private void OnAction(ActionMessage action)

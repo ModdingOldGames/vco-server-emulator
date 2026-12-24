@@ -66,7 +66,7 @@ public sealed partial class ClientSession
         int total = 0;
         foreach (ItemStack item in worn.Values)
         {
-            if (!Context.Data.Buffs.ItemSkills.TryGetValue(item.Name, out string? key) || Context.Data.Buffs.Find(key) is not { } skill) continue;
+            if (!Context.Data.Buffs.ItemSkills.TryGetValue(item.Name, out string? key) || Context.Data.Buffs.Find(key) is not { } skill || skill.Active) continue;
             if (DurabilityMax(item.Name) > 0 && Durability(item) <= 0) continue;
             total += skill.Effect(stat);
         }

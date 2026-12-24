@@ -154,7 +154,7 @@ public sealed partial class ClientSession
         MonsterState targetState = Context.World.Monster(target, Copy);
         float cx = targetState.X, cz = targetState.Z;
         List<MonsterDefinition> struck = Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && !Context.World.Monster(monster, Copy).Dead)
+            .Where(monster => monster.Scene == Scene && MaySee(monster) && !Context.World.Monster(monster, Copy).Dead)
             .Where(monster => { MonsterState s = Context.World.Monster(monster, Copy); return (s.X - cx) * (s.X - cx) + (s.Z - cz) * (s.Z - cz) <= PoisonRadius * PoisonRadius; })
             .ToList();
         int damage = PoisonTickDamage(level);

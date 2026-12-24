@@ -51,11 +51,13 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
     {
         PvpRules pvp = OnServer(context => context.Data.Rules.Pvp);
         int seconds = pvp.ResipiscenceSeconds;
+        float sight = pvp.GuardSight;
         Assert.Equal(180, seconds); // 0.70 Suspend.ini [Resipiscence1]: "in 3 minutes"
         using GameClient client = await JoinAsync("itrepent");
         try
         {
             pvp.ResipiscenceSeconds = 3;
+            pvp.GuardSight = 0f; // a guard passing the arrival spot would arrest the captain while his name is red or pink
             // a blue name has nothing to repent, a red one cannot
             client.Command("Resipiscence");
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "nothing to repent"), Wait));
@@ -92,6 +94,7 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
         finally
         {
             pvp.ResipiscenceSeconds = seconds;
+            pvp.GuardSight = sight;
             OnServer(_ => { Session("Itrepent").Character.Notoriety = 0; return 0; });
         }
     }

@@ -1,5 +1,6 @@
 using OpenVCO.Formats.Models;
 using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Protocol;
 using VoyageCentury.Core.Sessions;
 using Xunit;
 
@@ -16,7 +17,9 @@ namespace OpenVCO.Integration.Tests;
 [Collection("server")]
 public sealed class WeaponModelTests
 {
-    public WeaponModelTests(ServerFixture fixture) => _ = fixture;
+    private readonly ServerFixture _fixture;
+
+    public WeaponModelTests(ServerFixture fixture) => _fixture = fixture;
 
     [Client070InstallFact]
     public void Every_worn_model_exists_in_the_070_install()
@@ -24,10 +27,11 @@ public sealed class WeaponModelTests
         string root = Path.Combine(TestEnvironment.ClientPath!, "resource", "ini", "objects");
         var missing = new List<string>();
         int checkedItems = 0;
+        ItemModelFallbacks ours = _fixture.Server!.Context.ItemModels;
         foreach (string item in ItemCatalog.Names)
         {
             string prop = ItemCatalog.Text(item, "WearProp");
-            foreach (int model in new[] { ItemCatalog.Number(item, "WearModel"), ItemCatalog.Number(item, "WearModelF") }.Where(m => m > 0).Distinct())
+            foreach (int model in new[] { ItemCatalog.Number(item, "WearModel"), ItemCatalog.Number(item, "WearModelF") }.Where(m => m > 0).Select(ours.For).Distinct())
             {
                 string[] files = prop switch
                 {
@@ -104,7 +108,7 @@ public sealed class WeaponModelTests
         int guns = 0;
         foreach (string item in ItemCatalog.Names.Where(n => ItemCatalog.Number(n, "Kind") == 8 && ItemCatalog.Number(n, "WearModel") > 0))
         {
-            foreach (int model in new[] { ItemCatalog.Number(item, "WearModel"), ItemCatalog.Number(item, "WearModelF") }.Where(m => m > 0).Distinct())
+            foreach (int model in new[] { ItemCatalog.Number(item, "WearModel"), ItemCatalog.Number(item, "WearModelF") }.Where(m => m > 0).Select(_fixture.Server!.Context.ItemModels.For).Distinct())
             {
                 string ini = Path.Combine(resource, "ini", "objects", "weapon", "0", model + ".ini");
                 string mesh = File.ReadAllLines(ini).Select(l => l.Split('=', 2)).Where(p => p.Length == 2 && p[0].Trim() == "MODEL")

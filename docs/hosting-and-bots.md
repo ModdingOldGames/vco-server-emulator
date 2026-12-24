@@ -169,7 +169,9 @@ loop after `Pump()`, so brains need no locking.
     dotnet test tests/OpenVCO.Protocol.Tests
     dotnet test tests/OpenVCO.Integration.Tests      (needs the client install; skipped otherwise)
 
-The integration tests find the client via `VCO_CLIENT_PATH`, `../Voyage Century Online/voyage` or `../voyage`.
+The integration tests find the client via `VCO_CLIENT_PATH`, `../Voyage Century Online 0.70/voyage`,
+`../Voyage Century Online/voyage` or `../voyage`. They are written for 0.70: against beta 1.21 about 30 tests of 0.70 content
+(town guards, courts, treasure maps, shop icons, settled ports) fail, because the server then loads `generated-121`.
 They start `EmbeddedServer` on ephemeral ports with scratch account files, then: server list, login, character
 creation (and a refused bad name), enter world, inventory/tables/NPCs/monsters present, a second player sees the
 first's spawn, movement and chat, NPC dialogue; 3 WanderBrain bots for 10 s (moved, confirmed by the server, server

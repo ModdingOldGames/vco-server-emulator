@@ -222,7 +222,7 @@ public sealed partial class ClientSession
         foreach (var (slot, stack) in Items.ToArray())
         {
             if (ItemCatalog.Text(stack.Name, "GoodsType") != "Logbook" || !Discoveries.Proofs[stack.Name].Any(d => d.AtSea && Character.Discoveries.Contains(d.Id))) continue;
-            int destination = FreeSlot(articles, ViewId.BagSlots);
+            int destination = FreeSlotIn(ViewId.BagArticle);
             if (destination == 0) break;
             articles[destination] = stack;
             Items.Remove(slot);
@@ -234,7 +234,7 @@ public sealed partial class ClientSession
         int photo = Context.Data.PhotoOf(item);
         if (!AtSea) return ReceiveIntoBag(item, photo, 1, "(discovery record)");
         var articles = Bags[ViewId.BagArticle];
-        int slot = FreeSlot(articles, ViewId.BagSlots);
+        int slot = FreeSlotIn(ViewId.BagArticle);
         if (slot == 0) return false;
         var record = new ItemStack { Name = item, Photo = photo, Amount = 1 };
         articles[slot] = record;
@@ -263,7 +263,7 @@ public sealed partial class ClientSession
             Send(UiPackets.ClearDiscoveryGlint(spot.Id), "(discovery glint cleared)");
         if (_lastDiscoveryGlint?.Id == spot.Id) _lastDiscoveryGlint = null;
         GainSkillExperience("SKILL_NAVIGATE", DiscoveryBook.DiscoveryExperience(spot.Grade));
-        if (AtSea && ShipTier >= DiscoveryBook.RequiredShipTier(spot.Grade)) GainShipExperience(ShipAttribute.Move, DiscoveryBook.DiscoveryExperience(spot.Grade));
+        if (AtSea && ShipTier >= DiscoveryBook.RequiredShipTier(spot.Grade)) GainShipExperience(ShipAttribute.Move, DiscoveryBook.DiscoveryManeuver(spot.Grade));
         // "Found" plays soundlist.ini SE3010 ("found object") itself and queues the HUD notice icon
         Send(UiPackets.Found(spot.Catalogue, spot.Section), "(discovery)");
         SendTable(ProgressTables.TaskFinding, [FindingRow(spot)], clear: false);

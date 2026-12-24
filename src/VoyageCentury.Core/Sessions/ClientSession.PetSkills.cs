@@ -199,6 +199,7 @@ public sealed partial class ClientSession
             SystemMessage($"Your pet cannot lead you to {target.Name} there.");
             return false;
         }
+        if (GoodsForbidJourney(target.Scene)) return false;
         (float x, float z) = target.Mover!.Now();
         SystemMessage($"Your pet senses {target.Name} and leads you there.");
         if (target.Scene == Scene) TeleportTo(x + 1, z + 1);

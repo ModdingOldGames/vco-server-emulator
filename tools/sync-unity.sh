@@ -15,3 +15,30 @@ for d in OpenVCO.Protocol OpenVCO.Client OpenVCO.Bots OpenVCO.Formats; do
   [ -f "$OUT/$d.xml" ] && cp "$OUT/$d.xml" "$DEST/" || true
 done
 echo "synced to $DEST"
+
+# Names of the server-only articles (quest items and Reborn gear, OVR/OVS/OVQ keys) the install's namelist lacks:
+# UiText.Get falls back to them (data/game/generated/server-articles.json, written by the content generator).
+if [ -f "$ROOT/data/game/generated/server-articles.json" ]; then
+  mkdir -p "$UNITY/Assets/StreamingAssets/OpenVCO"
+  cp "$ROOT/data/game/generated/server-articles.json" "$UNITY/Assets/StreamingAssets/OpenVCO/"
+fi
+
+# Translation tables the client shows its own text with (docs/i18n.md): English-keyed machine translations from
+# data/i18n/<lang>, the original game's translations (0.70's own Chinese) from data/game/generated/i18n/<lang> as
+# official-*.json.
+I18N="$UNITY/Assets/StreamingAssets/OpenVCO/i18n"
+for lang in de fr es tr zh; do
+  mkdir -p "$I18N/$lang"
+  rm -f "$I18N/$lang"/*.json
+  for f in client-ui names system strings-by-english hover-by-english; do
+    [ -f "$ROOT/data/i18n/$lang/$f.json" ] && cp "$ROOT/data/i18n/$lang/$f.json" "$I18N/$lang/" || true
+  done
+  for f in strings names; do
+    if [ -f "$ROOT/data/game/generated/i18n/$lang/$f.json" ]; then
+      cp "$ROOT/data/game/generated/i18n/$lang/$f.json" "$I18N/$lang/official-$f.json"
+    else
+      rm -f "$I18N/$lang/official-$f.json" "$I18N/$lang/official-$f.json.meta"
+    fi
+  done
+done
+echo "translations synced to $I18N"

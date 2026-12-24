@@ -197,15 +197,14 @@ public sealed partial class ClientSession
     {
         if (HoldRefusal(name, amount, always: true) != null) return false;
         Dictionary<int, ItemStack> cargo = Cargo;
-        int slot = cargo.FirstOrDefault(pair => pair.Value.Name == name).Key;
-        if (slot != 0)
+        int slot = CabinSlotFor(name, bought: false);
+        if (slot == 0) return false;
+        if (cargo.ContainsKey(slot))
         {
             cargo[slot].Amount += amount;
             Send(ViewPackets.UpdateItem(ViewId.Cargo, slot, new PropertyBag { ["Amount"] = cargo[slot].Amount }), "(salvaged cargo)");
             return true;
         }
-        slot = FreeSlot(cargo, ViewId.CargoSlots);
-        if (slot == 0) return false;
         var stack = new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = amount, Cost = 0 };
         cargo[slot] = stack;
         Send(ViewPackets.AddItem(ViewId.Cargo, slot, ItemProperties(stack, slot)), "(salvaged cargo)");

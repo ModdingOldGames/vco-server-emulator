@@ -21,6 +21,9 @@
     <ProjectReference Include="..\..\src\VoyageCentury.Core\VoyageCentury.Core.csproj" />
     <ProjectReference Include="..\..\src\OpenVCO.Client\OpenVCO.Client.csproj" />
     <ProjectReference Include="..\..\src\OpenVCO.Bots\OpenVCO.Bots.csproj" />
+    <ProjectReference Include="..\..\tools\OpenVCO.ContentGen\OpenVCO.ContentGen.csproj" Aliases="contentgen" />
+    <!-- built with the tests (ServerProcessTests starts it as its own process), not referenced -->
+    <ProjectReference Include="..\..\src\VoyageCentury.Server\VoyageCentury.Server.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

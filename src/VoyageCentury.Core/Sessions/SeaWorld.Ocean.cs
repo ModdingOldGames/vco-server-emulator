@@ -78,6 +78,7 @@ public sealed partial class SeaWorld
         if (spawn.Sail > 0) ship.Sail = spawn.Sail;
         if (spawn.Sailors > 0) ship.Sailors = spawn.Sailors;
         if (spawn.Model > 0) ship.Model = spawn.Model;
+        Dress(ship, SeaShipLooks.Pirate, spawn.Prefix, scene, x, z);
         if (spawn.Cannon.Length > 0) ship.Cannon = spawn.Cannon;
         ship.Ai = spawn.Aggressive ? "Hunter" : "Patrol";
         ship.Boss = spawn.Boss;
@@ -115,9 +116,10 @@ public sealed partial class SeaWorld
     {
         captain = captain.EscortCaptain ?? captain;
         SeaNpcDefinition definition = ship.Definition;
-        if (ship.Dead || ship.Gone || ship.Engaged || !captain.OnOcean || captain.SeaSunk) return false;
+        if (ship.Dead || ship.Gone || ship.Engaged || !captain.OnOcean || captain.SeaSunk || !MaySee(captain, definition)) return false;
         string? place = captain.EnterSeaBattle();
         if (place == null) return false;
+        if (definition.Bounty != null) definition.Bounty.Engaged = true;
         ship.Engaged = true;
         ship.Gone = true;
         ship.Target = null;
@@ -145,7 +147,8 @@ public sealed partial class SeaWorld
         copy.Speed = SeaContent.Pirate(Combat, 0, 0, "", Math.Max(1, definition.Rank), definition.Kind.Length > 0 ? definition.Kind : "Armed", 0, 0).Speed;
         copy.LeashRadius = 0;
         copy.WanderRadius = 0;
-        copy.FleePercent = definition.Boss ? 0 : -1;
+        // a pirate with a price on his head fights to the end
+        copy.FleePercent = definition.Boss || definition.Bounty != null ? 0 : -1;
         SeaNpcState fighter = Spawn(copy);
         fighter.Hull = Math.Max(1, ship.Hull);
         fighter.Sailors = Math.Max(1, ship.Sailors);

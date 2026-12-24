@@ -152,7 +152,8 @@ public sealed class SeaTrafficTests
                 _output.WriteLine($"{def.Name}: {entity.Speed:F2} map units/s, turn {entity.Turn}");
                 Assert.InRange(entity.Speed, expected - 0.01f, expected + 0.01f);
                 Assert.Equal(0, entity.Turn);
-                Assert.Equal(SeaNpcDefinition.PearlWhiteSailCloth, entity.Int("S/SailTex"));
+                Assert.Equal(def.SailCloth, entity.Int("S/SailTex"));
+                Assert.Equal((Sea.Looks.Nations[def.Nation].Flag, def.Color), (entity.Int("S/Flag"), entity.Int("S/Color")));
             });
 
             // every lane leg stays on water: sample each leg of every ship's path
@@ -183,9 +184,9 @@ public sealed class SeaTrafficTests
             _output.WriteLine("night: " + string.Join("; ", smugglers.Select(s => $"{s.Definition.Name} ({s.Definition.Nation}) -> {s.Definition.Destination}")));
             Assert.NotEmpty(smugglers);
             Assert.All(smugglers, s => Assert.EndsWith("Smuggling Ship", s.Definition.Name));
-            Assert.All(smugglers, s => Assert.Equal(SeaNpcDefinition.PirateBlackSailCloth, s.Definition.SailCloth));
+            Assert.All(smugglers, s => Assert.Contains(Sea.Looks.Rules, r => r.Role == SeaShipLooks.Pirate && r.Hulls.Contains(s.Definition.Model) && r.Sails.Contains(s.Definition.SailCloth)));
             Assert.True(await client.PumpUntilAsync(() => smugglers.Any(s =>
-                client.World.Find(s.Definition.Id)?.Int("S/SailTex") == SeaNpcDefinition.PirateBlackSailCloth), Wait),
+                client.World.Find(s.Definition.Id)?.Int("S/SailTex") == s.Definition.SailCloth), Wait),
                 "no black-sailed smuggler shown");
             Assert.All(smugglers, s => Assert.NotEmpty(s.Definition.CargoGoods));
             Assert.Contains(smugglers, s => s.Definition.Name.StartsWith("Crete ", StringComparison.Ordinal));
@@ -231,8 +232,8 @@ public sealed class SeaTrafficTests
             Assert.Equal("Ottoman Empire", fighter.Definition.Nation);
             Assert.True(fighter.Definition.TrafficHostile);
             Assert.True(await client.PumpUntilAsync(() =>
-                client.World.Find(fighter.Definition.Id)?.Int("S/SailTex") == SeaNpcDefinition.PearlWhiteSailCloth, Wait),
-                "the patrol's offshore copy did not show white sails");
+                client.World.Find(fighter.Definition.Id)?.Int("S/SailTex") == fighter.Definition.SailCloth, Wait),
+                "the patrol's offshore copy did not show its sails");
             // notoriety alone is enough (0.70 Suspend.ini: notoriety > 0 is attacked by the fleets of the maritime cities)
             OnServer(() => { session.Character.NationAmity.Clear(); session.Character.Notoriety = 1; return 0; });
             Assert.True(OnServer(() => SeaWorld.TrafficHostileTo(patrol.Definition, session)));

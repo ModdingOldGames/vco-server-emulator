@@ -172,7 +172,8 @@ public sealed partial class ClientSession
                 return;
             }
             float distance = SeaDistance(x, z, at.X, at.Z);
-            if (distance <= Pvp.RamContactDistance + 0.75f)
+            float contact = HullContact(npc, player, x, z, at, Pvp.RamContactDistance);
+            if (distance <= contact + 0.75f)
             {
                 RamStrike(serial, level, npc, player, x, z, at);
                 return;
@@ -183,7 +184,7 @@ public sealed partial class ClientSession
                 return;
             }
             float ux = (at.X - x) / distance, uz = (at.Z - z) / distance;
-            (float ax, float az) = (at.X - ux * Pvp.RamContactDistance, at.Z - uz * Pvp.RamContactDistance);
+            (float ax, float az) = (at.X - ux * contact, at.Z - uz * contact);
             if (MovementGrid is { } grid && grid.IsWalkable(x, z) && !grid.LineOfSight(x, z, ax, az))
             {
                 RamMissed(serial, $"Land lies between you and the {enemy}: the ram is broken off.");
@@ -314,12 +315,18 @@ public sealed partial class ClientSession
     /// <summary>The haul is over (boarding fought or the grapple broken): the helm is free again.</summary>
     public void EndHaul(int serial) => ReleaseHelm(serial);
 
-    /// <summary>Where two ships meet when hauled together: each covers half the gap down to the alongside distance.</summary>
+    /// <summary>How far apart the track points are when our hull touches the target's (SeaWorld.Hulls.cs), at least atLeast.</summary>
+    private float HullContact(SeaNpcState? npc, ClientSession? player, float x, float z, (float X, float Z) at, float atLeast)
+        => Sea.HullContact(ActiveShipModel, Mover!.HeadingNow(), x, z, npc?.Definition.Model ?? player!.ActiveShipModel,
+            npc?.Mover.HeadingNow() ?? player!.Mover!.HeadingNow(), at.X, at.Z, atLeast);
+
+    /// <summary>Where two ships meet when hauled together: each covers half the gap down to the alongside distance. Ships that
+    /// lie across each other are fended off the same way.</summary>
     public static ((float X, float Z) A, (float X, float Z) B) HaulPoints(float ax, float az, float bx, float bz, float alongside)
     {
         float dx = bx - ax, dz = bz - az;
         float distance = MathF.Sqrt(dx * dx + dz * dz);
-        if (distance <= alongside || distance < 1e-3f) return ((ax, az), (bx, bz));
+        if (distance < 0.5f) return ((ax, az), (bx, bz));
         float half = (distance - alongside) / 2f / distance;
         return ((ax + dx * half, az + dz * half), (bx - dx * half, bz - dz * half));
     }
@@ -331,7 +338,7 @@ public sealed partial class ClientSession
         Grapples++;
         (float x, float z) = Mover!.Now();
         (float X, float Z) at = StuntTargetNow(npc, player, scene) ?? (x, z);
-        ((float X, float Z) mine, (float X, float Z) theirs) = HaulPoints(x, z, at.X, at.Z, Pvp.BoardAlongsideDistance);
+        ((float X, float Z) mine, (float X, float Z) theirs) = HaulPoints(x, z, at.X, at.Z, HullContact(npc, player, x, z, at, Pvp.BoardAlongsideDistance));
         int targetId = npc != null ? npc.Definition.Id : player!.ObjectId;
         // the hooks fly from our rail, the lines are drawn for both captains
         ShipEffect(ObjectId, this, "hook", at.X, at.Z);
@@ -372,8 +379,12 @@ public sealed partial class ClientSession
     public void GmStunt(string key, int level)
     {
         UniqueSkillEntry? entry = Character.UniqueSkills.FirstOrDefault(u => u.Key == key);
-        if (entry != null) entry.Level = Math.Max(1, level);
-        else Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = Math.Max(1, level) });
+        if (entry != null)
+        {
+            (entry.Paid, entry.Credit) = PaidFor(entry); // the levels given here are free: the tutor refunds none of them
+            entry.Level = Math.Max(1, level);
+        }
+        else Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = Math.Max(1, level), Paid = 0 });
         Save();
         SendSkillState();
         RefreshCannonArcs();

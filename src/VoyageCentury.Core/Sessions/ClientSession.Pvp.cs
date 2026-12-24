@@ -263,6 +263,7 @@ public sealed partial class ClientSession
             target.Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, "Miss", 0xffffff), "(pvp miss)");
             return;
         }
+        UseItemSkills(struck: false);
         WearWeapon();
         int dealt = CombatRules.Damage(rules, Properties.Int("AT"), target.Properties.Int("DF"));
         if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);

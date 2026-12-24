@@ -1,0 +1,219 @@
+{
+ "Note": "Reborn pacing trims (owner decisions 2026-12-23, docs/design/quest-gaps.md section 8): early quests that paid many levels at once, the merchant city chains without a level gate, and quest gear above the stat curve. Applied by Generator.RebornPacing.cs after every other pass; the server reads only the result in generated/.",
+ "QuestRule": {
+  "Why": "a one-time quest pays at most LevelsPerQuest levels of vocation EXP at its gate (vocation EXP: PROFESSION EXP, plus SharePercent of a skill reward; Eloquence 124 %, the Merchant's favoured share), so quest EXP replaces part of a band's grind instead of skipping bands",
+  "LevelsPerQuest": 2,
+  "SharePercent": 74,
+  "FavouredSharePercent": 124,
+  "FavouredSkills": [
+   "SKILL_SPEECHCRAFT"
+  ]
+ },
+ "QuestExperience": [
+  {
+   "Ids": [
+    787,
+    794,
+    795
+   ],
+   "Gate": 20,
+   "Why": "Fleet Quests: 3,000,000 Profession EXP each for 10 level-20 monsters at gate 20 was 12 levels of vocation EXP; now two levels at the gate (the reward item stays)"
+  }
+ ],
+ "MerchantGates": {
+  "Category": "Merchant",
+  "Why": "the merchant city chains had no level gate: a level 1 captain with Purchasing could take 40M+ Eloquence EXP steps; each step now asks the vocation level at which its EXP is LevelsPerQuest levels (the Purchasing gate stays)"
+ },
+ "Gear": [
+  {
+   "Keys": [
+    "ZZB005060"
+   ],
+   "Set": {
+    "AddAT": 49
+   },
+   "Why": "Silver Long Blade (quest 814, req 31): AT 55 against the tier-31 falchion curve 30-45 (1.22x); 1.10x the top"
+  },
+  {
+   "Keys": [
+    "ZZB005228"
+   ],
+   "Set": {
+    "AddAT": 55
+   },
+   "Why": "Hunter's Long Spear (quest 814, req 31): AT 60 against the gun curve 36-50 (1.20x)"
+  },
+  {
+   "Keys": [
+    "ZZB005061"
+   ],
+   "Set": {
+    "AddAT": 77
+   },
+   "Why": "Tungsten Steel Long Blade (quest 827, req 41): AT 86 against 47-70 (1.23x)"
+  },
+  {
+   "Keys": [
+    "ZZB005229"
+   ],
+   "Set": {
+    "AddAT": 110
+   },
+   "Why": "Repeating Long Spear (quest 827, req 41): AT 120 against 56-100 (1.20x)"
+  },
+  {
+   "Keys": [
+    "ZZB001846"
+   ],
+   "Set": {
+    "AddDF": 7
+   },
+   "Scale": true,
+   "Why": "Carol Robe (quest 752, req 15): DF 9 against the NAVIGATE line's 6 (1.50x)"
+  },
+  {
+   "Keys": [
+    "ZZB001017",
+    "ZZB001101",
+    "ZZB001521",
+    "ZZB001605"
+   ],
+   "Set": {
+    "AddDF": 14
+   },
+   "Scale": true,
+   "Why": "Steel Tooth Captain's Uniform / Jackal Hide Armor (quest 810, req 25): DF 17 against 13 (1.31x)"
+  },
+  {
+   "Keys": [
+    "ZZB001035",
+    "ZZB001119",
+    "ZZB001539",
+    "ZZB001623"
+   ],
+   "Set": {
+    "AddDF": 85
+   },
+   "Scale": true,
+   "Why": "Tiger Captain's Uniform / White Tiger Hide Armor (Superior, quest 853, req 65): DF 99 against 77 (1.29x)"
+  },
+  {
+   "Keys": [
+    "ZZB001036",
+    "ZZB001120",
+    "ZZB001540",
+    "ZZB001624"
+   ],
+   "Set": {
+    "AddDF": 111
+   },
+   "Scale": true,
+   "Why": "Skeleton Captain's Uniform / Green Dragon Hide Armor (Superior, quest 864, req 75): DF 129 against 101 (1.28x)"
+  },
+  {
+   "Keys": [
+    "ZZB001707",
+    "ZZB001791"
+   ],
+   "Set": {
+    "AddDF": 98
+   },
+   "Scale": true,
+   "Why": "Iron-blooded Captain's Garment (Superior, quest 853, req 65): DF 109 against the SEABATTLE line's 89 (1.22x)"
+  },
+  {
+   "Keys": [
+    "ZZB001206",
+    "ZZB001290"
+   ],
+   "Set": {
+    "AddDF": 253
+   },
+   "Scale": true,
+   "Why": "Palmer Loricae (Superior, quest 877, req 95): DF 265 against the HAND line's 230 (1.15x)"
+  },
+  {
+   "Keys": [
+    "ZZB001204",
+    "ZZB001288"
+   ],
+   "Set": {
+    "AddDF": 182
+   },
+   "Scale": true,
+   "Why": "Heavy Cavalry Armor (Superior, quest 864, req 75): DF 190 against 165 (1.15x)"
+  },
+  {
+   "Keys": [
+    "ZZB001752",
+    "ZZB001836"
+   ],
+   "Set": {
+    "AddDF": 51
+   },
+   "Scale": true,
+   "Why": "Honored Captain's Hat (Superior, quest 878, req 95): DF 53 against 46 (1.15x)"
+  },
+  {
+   "Keys": [
+    "ZZB001038",
+    "ZZB001122",
+    "ZZB001542",
+    "ZZB001626"
+   ],
+   "Set": {
+    "AddDF": 190
+   },
+   "Scale": true,
+   "Why": "Hades Captain's Uniform / Phantom Lord's War Breastplate (Superior, quest 877, req 95): DF 199 against 173 (1.15x)"
+  },
+  {
+   "Keys": [
+    "EspRes001031"
+   ],
+   "Set": {
+    "AddAT": 12,
+    "AddDF": 18,
+    "AddMaxHP": 448
+   },
+   "Why": "Gold Pendant (quest 830, req 43): 17 / 23 / 465 against 11 / 16 / 407 (1.35x)"
+  },
+  {
+   "Keys": [
+    "EspRes001032"
+   ],
+   "Set": {
+    "AddAT": 15,
+    "AddDF": 21,
+    "AddMaxHP": 556
+   },
+   "Why": "Purple Necklace (quest 844, req 53): 21 / 28 / 558 against 14 / 19 / 505 (1.34x)"
+  },
+  {
+   "Keys": [
+    "EspRes001082"
+   ],
+   "Set": {
+    "AddAT": 11,
+    "AddDF": 14
+   },
+   "Why": "Tungsten Steel Badge (quest 816, req 33): AT 15 DF 19 against 10 / 13 (1.32x)"
+  },
+  {
+   "Keys": [
+    "EspRes001029"
+   ],
+   "Set": {
+    "AddAT": 9,
+    "AddDF": 11
+   },
+   "Why": "Silver Pendant (quest 804, req 23): AT 10 DF 14 against 8 / 10 (1.19x)"
+  }
+ ],
+ "RetiredDrops": [
+  {
+   "Item": "DJ002263",
+   "Why": "Evidence of Hunt: the token of the retired Points Exchanger (quests 437-474, quest-hidden.csv); it no longer drops anywhere (owner 2026-12-23)"
+  }
+ ]
+}

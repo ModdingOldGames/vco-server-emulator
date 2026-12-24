@@ -74,7 +74,7 @@ public sealed partial class ClientSession
         _ => 1f,
     };
 
-    public int ShipLoadMax => FleetLoadMax + 20 * UniqueSkillLevel("US_HALIEUTICS2");
+    public int ShipLoadMax => TradeRules.HoldLoadMax(ActiveShipType.Load, Yard.Rules.StructureLoad, ActiveShip.LevelLoad, FittedFigurehead?.Load ?? 0, UniqueSkillLevel("US_HALIEUTICS2"));
 
     public int ShipLoad => Character.Items == null ? 0
         : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + Bags.Where(pair => IsShipHold(pair.Key))
@@ -106,6 +106,7 @@ public sealed partial class ClientSession
         if (Properties.Text("FightSkill") != fighting) SetKnownProperty("FightSkill", fighting);
         RefreshLoad();
         RefreshLevelQuests();
+        RefreshItemSkills();
     }
 
     public string CityName => Context.Data.CityKeyOf(Scene);
@@ -137,12 +138,14 @@ public sealed partial class ClientSession
         int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
         // the wind model's level and direction at sea (SeaWind: BBO's 5-9 on the high seas), a breeze on land
         (float wind, float orient) = SceneWind(storm);
+        // the city's own weather, unless a GM looks at a fixed WeatherType (/weather <type>, /devstate weather=)
+        (string cityWeather, int? cityType) = WeatherOverride == null && BattlefieldSceneName == null ? CityWeather.Of(Context).SceneState(Scene, Copy) : ("", null);
         // the boarding deck (1016014): its files are a Barcelona instance's and give it no map name, so the ribbon read
         // "Barcelona"; 0.70 names the scene nowhere (map/1016014.ini has no name, switchscene.ini only its loading picture)
         if (Scene == BoardingDirectory.Of(Context).DeckScene)
             return ScenePackets.SceneState(time, weather, "", wind, orient, sceneName: BoardingDirectory.DeckSceneName, snow: false);
-        return ScenePackets.SceneState(time, weather, CityName, wind, orient, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene),
-            snow: HolidaySnowFalls(Context, Scene, Copy));
+        return ScenePackets.SceneState(time, cityType ?? weather, CityName, wind, orient, sceneName: BattlefieldSceneName ?? Context.Data.SceneNameKeyOf(Scene),
+            snow: HolidaySnowFalls(Context, Scene, Copy), cityWeather: cityWeather);
     }
 
     public void TickSecond(long tick)
@@ -214,6 +217,7 @@ public sealed partial class ClientSession
     public void MarkAttacked()
     {
         _attackedAt = GameClock.TickCount64;
+        StopSmoking();
         // being hit breaks a pet capture [IGG 2007 FAQ]
         InterruptCapture("You were attacked: the capture failed.");
         // and Resipiscence (0.70 Suspend.ini [Resipiscence1]: "stopped if the player ... be attacked")
@@ -413,6 +417,11 @@ public sealed partial class ClientSession
             else WarehouseTake(index, int.MaxValue);
             return true;
         }
+        if (view == ViewId.Cargo && Cargo.TryGetValue(index, out ItemStack? goods) && Bought(goods))
+        {
+            SystemMessage("Trade goods can't be stored. Keep them in your ship's cabin.", SystemMessageKind.Prompt);
+            return true;
+        }
         Dictionary<int, ItemStack>? bag = MailBagOf(view);
         if (bag == null || !bag.TryGetValue(index, out ItemStack? item)) return false;
         WarehouseDeposit(view, index, item.Amount);
@@ -535,7 +544,7 @@ public sealed partial class ClientSession
     private void CompactBags()
     {
         var tabs = new List<Dictionary<int, ItemStack>> { Items, Bags[ViewId.BagEquip], Bags[ViewId.BagArticle] };
-        foreach (Dictionary<int, ItemStack> tab in tabs) Compact(tab, ViewId.BagSlots, null);
+        foreach (Dictionary<int, ItemStack> tab in tabs) Compact(tab, BagCapacity, null);
         Compact(Bags[ViewId.Equipped], ViewId.EquippedSlots, Bags[ViewId.BagEquip]);
         SplitGearStacks();
         if (_overflowStored > 0) Log.Info(Tag, $"{Name}: {_overflowStored} stack(s) did not fit the bag and were moved to the warehouse");
@@ -553,7 +562,7 @@ public sealed partial class ClientSession
                 slots[free] = item;
                 continue;
             }
-            free = spill == null ? 0 : FreeSlot(spill, ViewId.BagSlots);
+            free = spill == null ? 0 : FreeSlot(spill, BagCapacity);
             if (free != 0)
             {
                 spill![free] = item;
@@ -569,7 +578,7 @@ public sealed partial class ClientSession
         if (_overflowAnnounced) return;
         _overflowAnnounced = true;
         if (_overflowStored > 0)
-            SystemMessage($"Your bag holds {ViewId.BagSlots} articles per tab. {_overflowStored} stack(s) that did not fit were moved to your warehouse.");
+            SystemMessage($"Your bag holds {BagCapacity} articles per tab. {_overflowStored} stack(s) that did not fit were moved to your warehouse.");
     }
 
     private void StartState(string name, int seconds)
@@ -794,7 +803,9 @@ public sealed partial class ClientSession
         int factor = sailingStorm ? Math.Max(1, StormRule.VoyageExperienceFactor) : 1;
         var tick = Rule.Skills.SailingTick(OnOcean ? ActiveShipType : null);
         GainSkillExperience("SKILL_NAVIGATE", (long)tick.Voyage * factor);
-        GainShipExperience(ShipAttribute.Move, (long)tick.Maneuver * factor);
+        // Maneuverability is trained by sailing, not by riding at anchor (owner 2026-12-23): the anchored ship keeps its
+        // Voyage training (the FAQ above), the helm idles
+        if (moving) GainShipExperience(ShipAttribute.Move, (long)tick.Maneuver * factor);
     }
 
     private static bool InHold(ItemStack item)

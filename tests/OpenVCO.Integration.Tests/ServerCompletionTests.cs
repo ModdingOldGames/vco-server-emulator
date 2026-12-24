@@ -261,6 +261,8 @@ public sealed class ServerCompletionTests
                 {
                     ClientSession captain = Session(a);
                     captain.SetShipHull(captain.ShipHullMax);
+                    // and his crew on its feet: with every sailor wounded the guns fall silent for good
+                    captain.SetSailors(captain.Character.Sailors + captain.Character.SailorsWounded, 0);
                     return 0;
                 });
                 await TeleportAsync(a, barbette.Definition.X + 12f, barbette.Definition.Z);

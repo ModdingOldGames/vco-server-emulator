@@ -77,6 +77,9 @@ public static partial class CityGuards
         public double Milliseconds { get; set; }
     }
 
+    /// <summary>Metres between the first positions of two patrols of a town.</summary>
+    public const float PatrolStartGap = 5f;
+
     private sealed record Anchor(float X, float Z, string Kind, float Room);
 
     /// <summary>
@@ -86,7 +89,7 @@ public static partial class CityGuards
     /// grid, keep to the middle of the street (a cost on cells near a wall), and go round NPCs, the standing guards and the exit
     /// triggers. The stops are cut among the routes by the farthest-apart seeds, so the loops cover different parts of the town.
     /// </summary>
-    private static int InstallPatrols(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules,
+    private static int InstallPatrols(EmulatorSettings settings, SceneLinkData links, Dictionary<int, MonsterDefinition> monsters, PvpRules rules, GuardLooks looks,
         CombatRuleSet combat, IReadOnlyDictionary<int, NpcDefinition>? npcs, IEnumerable<int> scenes, PatrolReport report, ref int id)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -119,19 +122,26 @@ public static partial class CityGuards
                 continue;
             }
             int group = scene / 1000;
-            int model = rules.GuardModelByGroup.TryGetValue(group, out int look) ? look : rules.GuardModel;
+            int model = looks.Of(group);
+            var started = new List<(float X, float Z)>();
             for (int r = 0; r < routes.Count; r++)
             {
                 PatrolRoute route = routes[r];
                 route.Id = routeId++;
                 bool pair = rules.PatrolPairEvery > 0 && r % rules.PatrolPairEvery == rules.PatrolPairEvery - 1;
-                // the routes start at different stops so the patrols of a town are not all at their first stop together
-                float start = route.At[route.Stops.Keys.OrderBy(k => k).ElementAt(r % route.Stops.Count)];
+                // the routes start at different stops so the patrols of a town are not all at their first stop together; routes
+                // may share a stop, so one where another patrol starts is passed over (the stop farthest from them when all are)
+                List<float> starts = route.Stops.Keys.OrderBy(k => k).Select(k => route.At[k]).ToList();
+                starts = starts.Skip(r % starts.Count).Concat(starts.Take(r % starts.Count)).ToList();
+                float Apart(float at) => started.Count == 0 ? float.MaxValue : Enumerable.Range(0, pair ? 2 : 1)
+                    .Select(g => route.Position(at - g * rules.PatrolPairGap)).Min(p => started.Min(o => Distance(o.X, o.Z, p.X, p.Z)));
+                float start = starts.Where(at => Apart(at) >= PatrolStartGap).Append(starts.MaxBy(Apart)).First();
                 int leader = 0;
                 for (int g = 0; g < (pair ? 2 : 1); g++)
                 {
                     float s = route.Wrap(start - g * rules.PatrolPairGap);
                     (float x, float z) = route.Position(s);
+                    started.Add((x, z));
                     MonsterDefinition guard = Guard(id++, scene, model, g == 0 ? "Guard" : "Soldier", x, ground.FloorAt(x, z) ?? 0f, z, rules, -1, -1f);
                     guard.TownGuard = true;
                     guard.Patrol = route;

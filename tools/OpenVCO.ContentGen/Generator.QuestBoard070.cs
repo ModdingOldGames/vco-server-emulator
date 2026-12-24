@@ -58,12 +58,17 @@ public sealed partial class Generator
             if (File.Exists(path))
                 foreach (Match m in Regex.Matches(File.ReadAllText(path), "\"Name\"\\s*:\\s*\"([^\"]+)\"")) seaNames.Add(m.Groups[1].Value);
         }
+        var pirateShips = PirateShipNames(Path.Combine(_gameFolder, "seacombat.json")).Distinct().ToList();
         int? FoeLevel(string name)
         {
             var levels = creatures.Where(c => VoyageCentury.Core.Data.QuestNames.Matches(name, c.Name)).Select(c => c.Level).ToList();
             if (levels.Count > 0) return levels.Min();
-            return seaNames.Any(s => VoyageCentury.Core.Data.QuestNames.Matches(name, s)) ? 0 : null;
+            if (seaNames.Any(s => VoyageCentury.Core.Data.QuestNames.Matches(name, s))) return 0;
+            // a pirate class afloat ("Falcon Armed Ship" = any "... Falcon Armed Ship"): the level of its rank
+            var ships = pirateShips.Where(p => VoyageCentury.Core.Data.QuestNames.Matches(name, p.Name)).Select(p => p.Level).ToList();
+            return ships.Count > 0 ? ships.Min() : null;
         }
+        bool Ship(string name) => FoeLevel(name) == 0 || !creatures.Any(c => VoyageCentury.Core.Data.QuestNames.Matches(name, c.Name)) && pirateShips.Any(p => VoyageCentury.Core.Data.QuestNames.Matches(name, p.Name));
         var instances = new List<(string Word, int Level)>();
         string instancesPath = Path.Combine(_gameFolder, "instances.json");
         if (File.Exists(instancesPath))
@@ -209,7 +214,7 @@ public sealed partial class Generator
                 "Bring" => articles.Select(a => ArticleLevel(a.Name)).DefaultIfEmpty(1).Max(),
                 _ => 1,
             };
-            if (foes.Count > 0 && foes.All(f => FoeLevel(f.Name) == 0)) level = Math.Max(level, 20);   // ships: a fighting ship first
+            if (foes.Count > 0 && foes.All(f => Ship(f.Name))) level = Math.Max(level, 20);   // ships: a fighting ship first
 
             if (unnamed && !inChain)
             {
@@ -336,5 +341,40 @@ public sealed partial class Generator
             default:
                 return $"{opener} {quest.Name}: {(quest.Offer.Length > 0 ? quest.Offer.TrimEnd('.') + "." : "")} Report back to me when it is done.";
         }
+    }
+
+    /// <summary>The pirate ship names the sea really puts afloat (SeaContent.Pirate: "{prefix} {rank} {kind} Ship"): the
+    /// battlefield rings and their smugglers (WorldSpawns), the region encounters (Regions x Encounters.EncounterKinds) and the
+    /// night smugglers of the pirate bases (Traffic smuggler Bases). The names are composed at run time, so the plain
+    /// "Name" fields of seacombat.json hold none of them [server].</summary>
+    private static IEnumerable<(string Name, int Level)> PirateShipNames(string path)
+    {
+        if (!File.Exists(path)) yield break;
+        using System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        System.Text.Json.JsonElement root = doc.RootElement;
+        if (!root.TryGetProperty("Ranks", out System.Text.Json.JsonElement ranksJson)) yield break;
+        var ranks = ranksJson.EnumerateArray().Select(r => (Name: r.GetProperty("Name").GetString() ?? "", Level: r.TryGetProperty("Level", out var lv) && lv.TryGetInt32(out int l) ? l : 1)).ToList();
+        string Rank(int rank) => rank >= 1 && rank <= ranks.Count ? ranks[rank - 1].Name : "";
+        int Level(int rank) => rank >= 1 && rank <= ranks.Count ? ranks[rank - 1].Level : 1;
+        static string Str(System.Text.Json.JsonElement e, string name) => e.TryGetProperty(name, out System.Text.Json.JsonElement v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : "";
+        static int Int(System.Text.Json.JsonElement e, string name) => e.TryGetProperty(name, out System.Text.Json.JsonElement v) && v.TryGetInt32(out int i) ? i : 0;
+        if (root.TryGetProperty("WorldSpawns", out System.Text.Json.JsonElement spawns))
+            foreach (System.Text.Json.JsonElement s in spawns.EnumerateArray())
+                if (Str(s, "Prefix") is { Length: > 0 } prefix && s.TryGetProperty("Ranks", out System.Text.Json.JsonElement rs))
+                    foreach (System.Text.Json.JsonElement r in rs.EnumerateArray())
+                        if (Rank(r.GetInt32()) is { Length: > 0 } name) yield return ($"{prefix} {name} {Str(s, "Kind")} Ship", Level(r.GetInt32()));
+        var kinds = root.TryGetProperty("Encounters", out System.Text.Json.JsonElement enc) && enc.TryGetProperty("EncounterKinds", out System.Text.Json.JsonElement ek)
+            ? ek.EnumerateArray().Select(k => k.GetString() ?? "").ToList() : new List<string>();
+        if (root.TryGetProperty("Regions", out System.Text.Json.JsonElement regions))
+            foreach (System.Text.Json.JsonElement region in regions.EnumerateArray())
+                for (int rank = Int(region, "MinRank"); rank <= Int(region, "MaxRank"); rank++)
+                    foreach (string kind in kinds)
+                        if (Rank(rank) is { Length: > 0 } name) yield return ($"{Str(region, "ShipPrefix")} {name} {kind} Ship", Level(rank));
+        if (root.TryGetProperty("Traffic", out System.Text.Json.JsonElement traffic) && traffic.TryGetProperty("Classes", out System.Text.Json.JsonElement classes))
+            foreach (System.Text.Json.JsonElement c in classes.EnumerateArray())
+                if (Str(c, "Role") == "Smuggler" && c.TryGetProperty("Bases", out System.Text.Json.JsonElement bases))
+                    foreach (System.Text.Json.JsonElement b in bases.EnumerateArray())
+                        for (int rank = Int(b, "MinRank"); rank <= Int(b, "MaxRank"); rank++)
+                            if (Rank(rank) is { Length: > 0 } name) yield return ($"{Str(b, "Prefix")} {name} Smuggling Ship", Level(rank));
     }
 }

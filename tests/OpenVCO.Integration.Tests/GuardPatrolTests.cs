@@ -97,6 +97,31 @@ public sealed class GuardPatrolTests
         }
     }
 
+    /// <summary>Routes may share a stop (Genoa Port): their guards still start apart, not on one spot.</summary>
+    [ClientInstallFact]
+    public void Patrols_of_a_town_start_apart()
+    {
+        foreach (IGrouping<int, PatrolRoute> town in Context.Data.PatrolReport.Routes.GroupBy(r => r.Scene))
+        {
+            List<(int Route, MonsterDefinition Guard)> guards = town.SelectMany(r => r.Guards.Select(id => (r.Id, Context.Data.Monsters[id]))).ToList();
+            foreach ((int route, MonsterDefinition guard) in guards)
+                Assert.All(guards.Where(o => o.Route != route), o => Assert.True(Distance(o.Guard.X, o.Guard.Z, guard.X, guard.Z) >= CityGuards.PatrolStartGap,
+                    $"{town.Key}: routes {route} and {o.Route} start {Distance(o.Guard.X, o.Guard.Z, guard.X, guard.Z):0.0} m apart"));
+        }
+    }
+
+    /// <summary>The survey's facings are tenths of a degree in steps of 5 degrees, and no guard is listed twice.</summary>
+    [ClientInstallFact]
+    public void Guard_posts_have_a_facing_in_tenths_and_are_listed_once()
+    {
+        (List<CityGuards.Post> posts, _) = CityGuards.LoadPosts(_fixture.Server!.Settings);
+        Assert.All(posts, p => Assert.True(p.Facing == -1 || (p.Facing is >= 0 and < 3600 && p.Facing % 50 == 0), $"{p.Scene} ({p.X}, {p.Z}): facing {p.Facing}"));
+        // the BBO spot is in the source text: "... at (84.2, -62.3) facing 350 ..."
+        var spots = posts.Select(p => (p.Scene, Spot: System.Text.RegularExpressions.Regex.Match(p.Source, @"at \([^)]*\)").Value)).ToList();
+        Assert.All(spots, s => Assert.NotEqual("", s.Spot));
+        Assert.Empty(spots.GroupBy(s => s).Where(g => g.Count() > 1).Select(g => g.Key));
+    }
+
     [ClientInstallFact]
     public void A_patrol_loop_closes_and_passes_every_stop_in_turn()
     {

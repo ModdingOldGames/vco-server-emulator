@@ -160,7 +160,9 @@ public sealed class OriginalClientAudit2Tests
         float cx, cz;
         lock (World.Sync)
         {
+            // it stands still for the test: a crab that wandered off between this and the blow faces the player from elsewhere
             MonsterState state = World.Monster(definition, Session(client).Copy);
+            (state.WalkingUntil, state.NextWanderAt) = (0, GameClock.TickCount64 + 120_000);
             (cx, cz) = (state.X, state.Z);
         }
         // east of it: it must look east (900 tenths)

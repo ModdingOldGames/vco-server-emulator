@@ -107,13 +107,14 @@ public sealed class TownLifeTests
     {
         TavernBoard.Reset();
         int cap = TavernBoard.Cap(20, peopleAround: 3);
-        Assert.Equal(3, cap);
-        Assert.Equal(4, TavernBoard.Cap(21, peopleAround: 12));
+        Assert.Equal(4, cap);
+        Assert.Equal(5, TavernBoard.Cap(21, peopleAround: 12));
         Assert.Equal(2, TavernBoard.Cap(10, peopleAround: 0));
         Assert.Equal(3, TavernBoard.Cap(10, peopleAround: 9));
         Assert.True(TavernBoard.TryEnter(7, "a", cap));
         Assert.True(TavernBoard.TryEnter(7, "b", cap));
         Assert.True(TavernBoard.TryEnter(7, "c", cap));
+        Assert.True(TavernBoard.TryEnter(7, "e", cap));
         Assert.False(TavernBoard.TryEnter(7, "d", cap));
         Assert.True(TavernBoard.TryEnter(7, "a", cap));
         TavernBoard.Leave(7, "b");
@@ -145,6 +146,12 @@ public sealed class TownLifeTests
         Assert.Contains("towngosb", reply, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("common", reply);
         Assert.Contains("culture", reply);
+        // the lines of the drunks, the children, the night watch and the rain (docs/city-life.md "Day and night")
+        foreach (string kind in new[] { "drunk", "child", "watch", "rain" }) Assert.Contains(" " + kind + " ", reply);
+        // the taverns fill by the town's hour, not the real one
+        TavernBehaviour.Clock = null;
+        Assert.True(asker.World.SceneProperties.ContainsKey("Hour"), "no hour came with the scene");
+        Assert.Equal(Convert.ToInt32(asker.World.SceneProperties["Hour"]), TavernBehaviour.HourOf(asker));
     }
 
     [ClientInstallFact]
@@ -245,12 +252,156 @@ public sealed class TownLifeTests
     }
 
     [ClientInstallFact]
+    public async Task Seats_out_of_doors_are_drawn_from_the_list_and_hold_one_sitter_each()
+    {
+        using GameClient first = await JoinAsync("towncrata");
+        using GameClient second = await JoinAsync("towncratb");
+        SeatBoard board = SeatBoard.Of(Context);
+        PlacedSeat bench = board.Props(Athens).First(p => SeatProps.Of(p.Prop)!.Places.Length == 2);
+        IReadOnlyList<SeatPlace> seats = board.Seats(Athens);
+        int[] places = SeatProps.Places(bench).Select(p => Enumerable.Range(0, seats.Count).Single(i => MathF.Abs(seats[i].X - p.X) + MathF.Abs(seats[i].Z - p.Z) < 0.01f)).ToArray();
+        foreach (string name in new[] { "towncrata", "towncratb" })
+            OnServer(name, s => { s.EnterScene(Athens, new System.Numerics.Vector3(seats[places[0]].StandX, bench.Y, seats[places[0]].StandZ)); return 0; });
+        await first.PumpUntilAsync(() => first.World.SceneId == Athens, Wait);
+        await second.PumpUntilAsync(() => second.World.SceneId == Athens, Wait);
+
+        string? list = await AskAsync(first, "TownLife Props", "TownProps");
+        Assert.StartsWith("TownProps " + Athens + " " + board.Props(Athens).Count + " ", list);
+        Assert.Contains(" " + bench.Prop + " ", list);
+
+        first.Command("TownLife Sit " + places[0]);
+        Assert.True(await WaitAsync(() => { first.Pump(); return OnServer("towncrata", s => s.SeatIndex == places[0]); }, Wait), "nobody sits on the bench");
+        second.Command("TownLife Sit " + places[0]);
+        await Task.Delay(800);
+        Assert.Equal(-1, OnServer("towncratb", s => s.SeatIndex));
+        // the other half of the bench is free
+        second.Command("TownLife Sit " + places[1]);
+        Assert.True(await WaitAsync(() => { second.Pump(); return OnServer("towncratb", s => s.SeatIndex == places[1]); }, Wait), "the other place of the bench was refused");
+        first.Command("AskSit");
+        second.Command("AskSit");
+        await Task.Delay(500);
+    }
+
+    [ClientInstallFact]
+    public async Task On_a_pier_edge_one_sits_over_the_water_and_gets_up_on_the_pier()
+    {
+        const int port = 1022002;
+        const string account = "pieredge";
+        using GameClient player = await JoinAsync(account);
+        IReadOnlyList<SeatPlace> seats = SeatBoard.Of(Context).Seats(port);
+        SeatPlace edge = seats.First(s => s.Kind.StartsWith("ledge", StringComparison.Ordinal));
+        OnServer(account, s => { s.EnterScene(port, new System.Numerics.Vector3(edge.StandX, edge.Y, edge.StandZ)); return 0; });
+        await player.PumpUntilAsync(() => player.World.SceneId == port, Wait);
+        string? list = await AskAsync(player, "TownLife Seats", "TownSeats");
+        Assert.Contains(" " + edge.Kind + " ", list);
+        // a bot on its way to the tavern leaves the edges alone
+        Assert.DoesNotContain(OpenVCO.Bots.Behaviours.TavernBehaviour.ParseSeats(list!), s => s.Index == edge.Index);
+
+        player.Command("TownLife Sit " + edge.Index);
+        Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => s.Resting && s.SeatIndex == edge.Index); }, Wait), "nobody sits on the edge");
+        // walking off half way down: he is on the pier at once and waits there until he is on his feet
+        player.MoveTo(edge.StandX, edge.StandZ - 6);
+        Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => !s.Resting && s.SeatIndex == -1); }, Wait));
+        await Task.Delay(900);
+        var pos = OnServer(account, s => s.Mover!.Now());
+        Assert.InRange(MathF.Abs(pos.X - edge.StandX) + MathF.Abs(pos.Z - edge.StandZ), 0, .04f);
+        Assert.NotNull(OpenVCO.Formats.Navigation.NavGridCache.Get(Context.Settings.ResourcePath, port));
+        Assert.True(OpenVCO.Formats.Navigation.NavGridCache.Get(Context.Settings.ResourcePath, port)!.IsWalkable(pos.X, pos.Z));
+        Assert.True(await WaitAsync(() =>
+        {
+            player.Pump();
+            var p = OnServer(account, s => s.Mover!.Now());
+            return MathF.Abs(p.X - edge.StandX) + MathF.Abs(p.Z - edge.StandZ + 6) < 1f;
+        }, Wait), "he never walked away");
+    }
+
+    /// <summary>A teleport on the same map (summoned by a friend, called to the arena) lifts him off his seat and frees it.</summary>
+    [ClientInstallFact]
+    public async Task Who_is_teleported_off_a_seat_stands_and_can_sit_down_again()
+    {
+        const int port = 1022002;
+        const string account = "seatedfar";
+        using GameClient player = await JoinAsync(account);
+        SeatPlace edge = SeatBoard.Of(Context).Seats(port).First(s => s.Kind.StartsWith("ledge", StringComparison.Ordinal));
+        OnServer(account, s => { s.EnterScene(port, new System.Numerics.Vector3(edge.StandX, edge.Y, edge.StandZ)); return 0; });
+        await player.PumpUntilAsync(() => player.World.SceneId == port, Wait);
+        for (int round = 0; round < 2; round++)
+        {
+            player.Command("TownLife Sit " + edge.Index);
+            Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => s.Resting && s.SeatIndex == edge.Index); }, Wait), "not seated, round " + round);
+            var at = OnServer(account, s => { s.TeleportTo(edge.StandX, edge.StandZ - 2); return (s.Resting, s.SeatIndex, s.Mover!.Now()); });
+            Assert.False(at.Resting);
+            Assert.Equal(-1, at.SeatIndex);
+            Assert.Equal(edge.StandZ - 2, at.Item3.Z, 2);
+        }
+    }
+
+    /// <summary>Stray dogs and cats are drawn by the client alone: nothing on the server carries one of their models, so nothing can be
+    /// aimed at, hit, tamed or credited.</summary>
+    [ClientInstallFact]
+    public void No_stray_exists_on_the_server()
+    {
+        static bool stray(int model) => model is >= 3324128 and <= 3324143;
+        Assert.DoesNotContain(Context.Data.Monsters.Values, m => stray(m.Model));
+        Assert.DoesNotContain(Context.Data.Npcs.Values, n => stray(n.Model));
+    }
+
+    /// <summary>The low roofs a parasol is folded under (Headroom): some in the towns with arches and awnings, never most of the ground.</summary>
+    [ClientInstallFact]
+    public void Low_roofs_are_found_and_leave_most_of_the_streets_open()
+    {
+        string resource = new OpenVCO.Formats.ResourceLocator(TestEnvironment.ClientPath!).ResourceRoot;
+        int withLow = 0;
+        foreach (int scene in new[] { Athens, 1026001, 1056001, 1058001, 1021001, 1036001 })
+        {
+            NavGrid? grid = SceneNavigation.ForLand(resource, scene);
+            if (grid == null) { _output.WriteLine(scene + ": no walk patch"); continue; }
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            Headroom? room = Headroom.Get(resource, scene);
+            Assert.NotNull(room);
+            int walk = 0, low = 0;
+            for (int cz = 0; cz < grid.Height; cz++)
+                for (int cx = 0; cx < grid.Width; cx++)
+                {
+                    (float x, float z) = grid.Center(cx, cz);
+                    if (!grid.IsWalkable(x, z)) continue;
+                    walk++;
+                    if (room!.LowNear(x, z, 0.45f)) low++;
+                }
+            _output.WriteLine($"{scene}: {100.0 * low / walk:F1} % of {walk} cells low, {clock.ElapsedMilliseconds} ms");
+            Assert.True(low < walk * 0.35, $"{scene}: {100.0 * low / walk:F0} % of the ground counts as low");
+            if (low > 0) withLow++;
+        }
+        Assert.True(withLow >= 3, $"only {withLow} towns have anything low");
+    }
+
+    /// <summary>Wooden steps up a wall or a quay are for walking: the flight in Seville Port gives no seats.</summary>
+    [ClientInstallFact]
+    public void Steps_of_a_stair_are_no_seats()
+    {
+        var seville = SeatBoard.Of(Context).Seats(1012002);
+        Assert.NotEmpty(seville);
+        Assert.DoesNotContain(seville, s => MathF.Abs(s.X - 79.4f) + MathF.Abs(s.Z + 89.2f) < 1.5f);
+        // real benches of a town with stairs all over stay
+        Assert.Contains(SeatBoard.Of(Context).Seats(1026001), s => s.Kind == "bench");
+    }
+
+    [ClientInstallFact]
     public async Task Bench_exit_holds_the_first_step_and_follows_the_latest_click()
     {
         const int port = 1024002;
         const string account = "benchrise";
         using GameClient player = await JoinAsync(account);
-        var bench = SeatBoard.Of(Context).Seats(port).First(s => s.Kind == "bench");
+        NavGrid grid = OpenVCO.Formats.Navigation.NavGridCache.Get(Context.Settings.ResourcePath, port)!;
+        // two places to walk to in a straight line from the open side of the bench
+        List<System.Numerics.Vector2> Ways(SeatPlace b)
+        {
+            var from = new System.Numerics.Vector2(b.StandX, b.StandZ);
+            return Enumerable.Range(0, 16).Select(i => new System.Numerics.Vector2(MathF.Sin(i * MathF.PI / 8), MathF.Cos(i * MathF.PI / 8)))
+                .Where(d => Enumerable.Range(0, 15).All(k => grid.IsWalkable(from.X + d.X * k * .5f, from.Y + d.Y * k * .5f))).Select(d => from + d * 6f).ToList();
+        }
+        var bench = SeatBoard.Of(Context).Seats(port).First(s => s.Kind == "bench" && Ways(s).Count >= 2);
+        System.Numerics.Vector2 early = Ways(bench)[0], latest = Ways(bench)[^1];
         OnServer(account, s =>
         {
             s.EnterScene(port, new System.Numerics.Vector3(bench.StandX, 0, bench.StandZ));
@@ -259,9 +410,9 @@ public sealed class TownLifeTests
         await player.PumpUntilAsync(() => player.World.SceneId == port, Wait);
         player.Command($"TownLife Sit {bench.Index}");
         Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => s.Resting); }, Wait));
-        player.MoveTo(18, -56);
+        player.MoveTo(early.X, early.Y);
         Assert.True(await WaitAsync(() => { player.Pump(); return OnServer(account, s => !s.Resting); }, Wait));
-        player.MoveTo(26, -57);
+        player.MoveTo(latest.X, latest.Y);
         await Task.Delay(750);
         var pos = OnServer(account, s => s.Mover!.Now());
         Assert.InRange(MathF.Abs(pos.X - bench.StandX) + MathF.Abs(pos.Z - bench.StandZ), 0, .04f);
@@ -269,7 +420,7 @@ public sealed class TownLifeTests
         {
             player.Pump();
             var p = OnServer(account, s => s.Mover!.Now());
-            return MathF.Abs(p.X - 26) + MathF.Abs(p.Z + 57) < .6f;
+            return MathF.Abs(p.X - latest.X) + MathF.Abs(p.Z - latest.Y) < .6f;
         }, Wait), "the latest destination was lost");
     }
 
@@ -281,7 +432,7 @@ public sealed class TownLifeTests
         SocialBoard.Reset();
         GroupTalk.Reset();
         TavernBehaviour.Clock = () => DateTime.Today.AddHours(20);
-        var names = new[] { "Tavera", "Taverb", "Taverc", "Taverd" };
+        var names = new[] { "Tavera", "Taverb", "Taverc", "Taverd", "Tavere" };
         var runner = new BotRunner(new BotRunnerOptions { ListPort = server.ListPort, ClientPath = TestEnvironment.ClientPath, Atlas = Atlas, Seed = 7 }, _ => new WanderBrain());
         using var stop = new CancellationTokenSource();
         var brains = new List<PersonaBrain>();
@@ -308,20 +459,20 @@ public sealed class TownLifeTests
             await Task.Delay(2000);
             foreach (PersonaBrain b in brains) b.Brain.Find<TavernBehaviour>()!.Enabled = true;
 
-            Assert.True(await WaitAsync(() => names.Count(n => OnServer(n, s => s.Resting && s.SeatIndex >= 0)) == 3, TimeSpan.FromSeconds(60)),
-                "three bots did not sit down: " + string.Join(", ", names.Select(n => n + " " + OnServer(n, s => s.SeatIndex))));
+            Assert.True(await WaitAsync(() => names.Count(n => OnServer(n, s => s.Resting && s.SeatIndex >= 0)) == 4, TimeSpan.FromSeconds(60)),
+                "four bots did not sit down: " + string.Join(", ", names.Select(n => n + " " + OnServer(n, s => s.SeatIndex))));
             await Task.Delay(3000);
             int[] taken = names.Select(n => OnServer(n, s => s.SeatIndex)).Where(i => i >= 0).ToArray();
-            Assert.Equal(3, taken.Length);
-            Assert.Equal(3, taken.Distinct().Count());
-            Assert.Equal(3, TavernBoard.Count(IstanbulTavern));
+            Assert.Equal(4, taken.Length);
+            Assert.Equal(4, taken.Distinct().Count());
+            Assert.Equal(4, TavernBoard.Count(IstanbulTavern));
             Assert.True(await WaitAsync(() => GroupTalk.Told > 0, TimeSpan.FromSeconds(60)), "nobody at the table told a story");
         }
         finally
         {
             stop.Cancel();
             try { await Task.WhenAll(loops); } catch (OperationCanceledException) { }
-            TavernBehaviour.Clock = () => GameClock.Now;
+            TavernBehaviour.Clock = null;
             TavernBoard.Reset();
         }
     }

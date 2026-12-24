@@ -311,7 +311,7 @@ public sealed class DiscoveryFlowTests
             var owner = ctx.World.FindPlayer("Itapollo")!;
             var article = owner.Bags[ViewId.BagArticle];
             var slot = article.Single(p => p.Value.Name == temple.Item);
-            owner.Items[Enumerable.Range(1, ViewId.BagSlots).First(i => !owner.Items.ContainsKey(i))] = slot.Value;
+            owner.Items[Enumerable.Range(1, ViewId.BagBaseSlots).First(i => !owner.Items.ContainsKey(i))] = slot.Value;
             article.Remove(slot.Key);
             owner.Save();
             return true;

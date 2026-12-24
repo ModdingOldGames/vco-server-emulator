@@ -26,6 +26,8 @@ public sealed class QuestOut
     public string? Item { get; set; }
     public int? Scene { get; set; }
     public int? DiscoveryId { get; set; }
+    /// <summary>Dig quests: the treasure spot of treasures.json (QuestDefinition.Spot).</summary>
+    public int? Spot { get; set; }
     public List<int>? Findings { get; set; }
     public List<int>? Ports { get; set; }
     public int? MoveRequired { get; set; }
@@ -37,11 +39,17 @@ public sealed class QuestOut
     public int Experience { get; set; }
     public string? Skill { get; set; }
     public int Reputation { get; set; }
+    /// <summary>Slots added to every bag tab for good (QuestDefinition.BagSlots).</summary>
+    public int? BagSlots { get; set; }
     public int Amity { get; set; }
     public List<QuestItemOut>? RewardItems { get; set; }
     /// <summary>True when the player gets one of <see cref="RewardItems"/>, not all of them (0.70 NewTask "Choose one of the
     /// following weapons", "1 pig iron weapon for the corresponding profession").</summary>
     public bool? RewardChoice { get; set; }
+    /// <summary>QuestDefinition.ItemsOnce: a repeatable task's articles the first time only.</summary>
+    public bool? ItemsOnce { get; set; }
+    /// <summary>QuestDefinition.Tip: half a sentence of advice on the task page.</summary>
+    public string? Tip { get; set; }
     public List<QuestItemOut>? GiveItems { get; set; }
     public List<int>? Prerequisites { get; set; }
     public List<int>? PrerequisiteAny { get; set; }

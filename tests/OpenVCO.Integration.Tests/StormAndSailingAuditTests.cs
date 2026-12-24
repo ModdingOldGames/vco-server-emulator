@@ -115,15 +115,17 @@ public sealed class StormAndSailingAuditTests
     }
 
     [Theory]
+    // Maneuverability: half the Voyage tick of a battle or merchant ship, the whole adventure tick of an adventure ship
+    // (owner 2026-12-23, docs/design/quest-gaps.md); the starter keeps 5
     [InlineData(0, 0, 50, 5)]
-    [InlineData(1, 0, 103, 5)]
-    [InlineData(1, 2, 309, 5)]
-    [InlineData(3, 0, 371, 15)]
-    [InlineData(3, 1, 371, 15)]
-    [InlineData(3, 2, 1113, 15)]
-    [InlineData(6, 0, 771, 30)]
-    [InlineData(10, 0, 1250, 50)]
-    [InlineData(10, 2, 3751, 50)]
+    [InlineData(1, 0, 103, 51)]
+    [InlineData(1, 2, 309, 309)]
+    [InlineData(3, 0, 371, 185)]
+    [InlineData(3, 1, 371, 185)]
+    [InlineData(3, 2, 1113, 1113)]
+    [InlineData(6, 0, 771, 385)]
+    [InlineData(10, 0, 1250, 625)]
+    [InlineData(10, 2, 3751, 3751)]
     public void High_sea_training_tracks_hull_and_keeps_captain_and_ship_separate(int tier, int kind, int voyage, int move)
     {
         var ship = new ShipDefinition { Tier = tier, Kind = kind };
@@ -133,7 +135,7 @@ public sealed class StormAndSailingAuditTests
     }
 
     [ClientInstallFact]
-    public async Task Provisioned_high_seas_train_voyage_and_the_active_ship_even_at_anchor()
+    public async Task Provisioned_high_seas_train_voyage_even_at_anchor_and_the_active_ship_only_under_way()
     {
         (GameClient client, _) = await JoinAsync("itseaexp", ProtocolVersion.V070);
         using (client)
@@ -145,6 +147,7 @@ public sealed class StormAndSailingAuditTests
             Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001 && client.World.Self.MoveCount > 0, Wait));
             var rules = Context.Data.Rules.Skills;
             int seconds = rules.VoyageExperienceSeconds;
+            int stormMove = 0;
             OnServer(() =>
             {
                 var ship = session.ActiveShip;
@@ -168,7 +171,8 @@ public sealed class StormAndSailingAuditTests
                 Tick(seconds - 1);
                 Assert.Equal(0, ship.ExpMove);
                 Tick(1);
-                Assert.Equal(rules.ManeuverExperience, ship.ExpMove);
+                // at anchor the captain trains Voyage, the ship's helm idles (owner 2026-12-23)
+                Assert.Equal(0, ship.ExpMove);
                 // a tenth of the wiki rate for the 2007 pace: one tick no longer raises Voyage (docs/ship-experience.md)
                 Assert.Equal(1, session.SkillLevel(voyage));
                 Assert.Equal(rules.VoyageExperience, Exp());
@@ -182,12 +186,13 @@ public sealed class StormAndSailingAuditTests
                 Tick(seconds);
                 int factor = session.StormRule.VoyageExperienceFactor;
                 Assert.Equal(before + factor * rules.VoyageExperience, Exp());
-                Assert.Equal((1 + factor) * rules.ManeuverExperience, ship.ExpMove);
+                Assert.Equal(factor * rules.ManeuverExperience, ship.ExpMove);
+                stormMove = factor * rules.ManeuverExperience;
                 Assert.Equal(0, other.ExpMove);
                 return 0;
             });
             Assert.True(await client.PumpUntilAsync(() => Heard(scripts, $"+{rules.VoyageExperience} xp")
-                && Heard(scripts, $"+{rules.ManeuverExperience} xp"), Wait));
+                && Heard(scripts, $"+{stormMove} xp"), Wait));
             Assert.False(Heard(scripts, "Maneuverability EXP"));
             Assert.False(Heard(scripts, "Voyage EXP"));
         }

@@ -140,7 +140,8 @@ namespace OpenVCO.Client
         public async Task<CharacterListMessage> LoginAsync(CancellationToken cancellationToken = default)
         {
             Task<byte[]> reply = Expect(cancellationToken, ServerMsg.CharacterList, ServerMsg.Result);
-            Send(ClientPackets.Login(BetaCredentials.EncodeIdentity(Options.Account, Options.IdentityTail), BetaCredentials.EncodePassword(Options.Password)));
+            Send(ClientPackets.Login(BetaCredentials.EncodeIdentity(Options.Account, Options.IdentityTail), BetaCredentials.EncodePassword(Options.Password),
+                language: Options.Language ?? "", drawsItemModels: Options.DrawsItemModels));
             if (Options.ClientVersion == ProtocolVersion.V070 && Handshake != null) Send(ClientPackets.HandshakeReply(Handshake));
             CharacterListMessage list = CharacterListOrThrow(await reply.ConfigureAwait(false), "login");
             State = ClientState.LoggedIn;
@@ -260,6 +261,17 @@ namespace OpenVCO.Client
         /// <summary>Send any text command via 0x10 (always treated as a command), with an optional target object.</summary>
         public void Command(string text, int targetObjectId = 0) => Send(ClientPackets.Command(text, targetObjectId));
 
+        /// <summary>
+        /// Switches the language of the text the server sends (docs/i18n.md): the next login carries it, and a connected
+        /// client tells the server at once ("Language de").
+        /// </summary>
+        public void SetLanguage(string code)
+        {
+            Options.Language = string.IsNullOrEmpty(code) ? "en" : code;
+            if (State == ClientState.LoggedIn || State == ClientState.EnteringWorld || State == ClientState.InWorld)
+                Command(TextCommands.Language(Options.Language));
+        }
+
         public void Send(byte[] body)
         {
             VcoConnection connection = _connection ?? throw new InvalidOperationException("not connected");
@@ -339,6 +351,7 @@ namespace OpenVCO.Client
                 }
                 case ServerMsg.SceneState:
                     foreach (KeyValuePair<string, object> pair in ServerMessages.Properties(body, _schema).Values) World.SceneProperties[pair.Key] = pair.Value;
+                    World.ReadWeather();
                     break;
                 case ServerMsg.EnterScene:
                 {

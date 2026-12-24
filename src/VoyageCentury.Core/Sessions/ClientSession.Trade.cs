@@ -366,7 +366,7 @@ public sealed partial class ClientSession
             if (held.Amount <= offer.Amount) bag.Remove(offer.BagSlot);
             else bag[offer.BagSlot] = (held.Name, held.Amount - offer.Amount);
         }
-        int gearRoom = FreeSlots(receiver.Bags[ViewId.BagEquip]);
+        int gearRoom = receiver.FreeSlotsIn(ViewId.BagEquip);
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
             var bag = tabs[StackView(offer.Name)];
@@ -380,14 +380,14 @@ public sealed partial class ClientSession
                         gearRoom--;
                         continue;
                     }
-                    int slot = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(free => !bag.ContainsKey(free));
+                    int slot = Enumerable.Range(1, receiver.Capacity(StackView(offer.Name))).FirstOrDefault(free => !bag.ContainsKey(free));
                     if (slot == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
                     bag[slot] = (offer.Name, 1);
                 }
                 continue;
             }
             if (bag.Values.Any(held => held.Name == offer.Name)) continue;
-            int free = Enumerable.Range(1, ViewId.BagSlots).FirstOrDefault(slot => !bag.ContainsKey(slot));
+            int free = Enumerable.Range(1, receiver.Capacity(StackView(offer.Name))).FirstOrDefault(slot => !bag.ContainsKey(slot));
             if (free == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
             bag[free] = (offer.Name, offer.Amount);
         }
@@ -419,7 +419,7 @@ public sealed partial class ClientSession
             if (name == ProvisionItem) RefreshSupplies();
             return true;
         }
-        slot = FreeSlot(slots, ViewId.BagSlots);
+        slot = FreeSlotIn(view);
         if (slot == 0) return false;
         slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = amount }, quality);
         Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);
@@ -444,7 +444,7 @@ public sealed partial class ClientSession
         if (Unstackable(name)) return GearRoom() >= Math.Max(1, amount);
         if (HoldRefusal(name, amount) != null) return false;
         var slots = OwnSlots(StackView(name))!;
-        return slots.Values.Any(item => item.Name == name) || FreeSlot(slots, ViewId.BagSlots) != 0;
+        return slots.Values.Any(item => item.Name == name) || FreeSlotIn(StackView(name)) != 0;
     }
 
     private bool WithinTradeRange(ClientSession other) => Within(other, TradeRange);

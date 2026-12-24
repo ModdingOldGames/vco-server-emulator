@@ -301,6 +301,7 @@ public sealed partial class ClientSession
 
     private void ClearRoute()
     {
+        StopSmoking();
         _routeSerial++;
         _route.Clear();
         _chords.Clear();

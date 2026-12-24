@@ -64,4 +64,26 @@ public static class NpcNames
         }
         return text;
     }
+
+    /// <summary>
+    /// The same for a text already in another language: the first place a role stands in it gets the personal name behind it,
+    /// "Lehrer der Fertigkeiten (Andreas)". A role the sentence inflects, or words another way, stays without a name: the text
+    /// is right as it is.
+    /// </summary>
+    public static string PersonalizeLocal(string text, IEnumerable<NpcDefinition> npcs, OpenVCO.Formats.I18n.Translator language)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        foreach (NpcDefinition npc in npcs.DistinctBy(n => n.Id))
+        {
+            string name = npc.PersonalName.Trim(), role = language.Exact(npc.Name.Trim()) ?? "";
+            if (name.Length == 0 || role.Length < 2 || string.Equals(npc.Name.Trim(), name, StringComparison.OrdinalIgnoreCase)) continue;
+            string shown = language.Exact(name) ?? name;
+            if (text.Contains(name, StringComparison.OrdinalIgnoreCase) || text.Contains(shown, StringComparison.OrdinalIgnoreCase)) continue;
+            bool chinese = language.Language == "zh";
+            string edge = chinese ? "" : @"(?![\w'’-])", start = chinese ? "(?<!（)" : @"(?<![\w(-])"; // in brackets it is another person's title already
+            text = new System.Text.RegularExpressions.Regex(start + System.Text.RegularExpressions.Regex.Escape(role) + edge, System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                .Replace(text, m => m.Value + (chinese ? "（" + shown + "）" : " (" + shown + ")"), 1);
+        }
+        return text;
+    }
 }

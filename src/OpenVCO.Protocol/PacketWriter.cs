@@ -59,7 +59,7 @@ namespace OpenVCO.Protocol
         {
             byte[] field = new byte[size];
             byte[] text = Latin1(value);
-            Array.Copy(text, field, Math.Min(text.Length, size));
+            Array.Copy(text, field, WireText.CutLength(text, size));
             return WriteBytes(field);
         }
 
@@ -68,7 +68,7 @@ namespace OpenVCO.Protocol
         public PacketWriter WriteShortString(string value)
         {
             byte[] text = Latin1(value);
-            int length = Math.Min(text.Length, 255);
+            int length = WireText.CutLength(text, 255);
             return WriteByte((byte)length).WriteBytes(text.AsSpan(0, length));
         }
 

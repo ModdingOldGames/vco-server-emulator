@@ -73,7 +73,7 @@ public sealed class CraftBagPageTests
                     for (int left = part.Amount * 4; left > 0; left -= Math.Min(left, 999))
                         Assert.True(s.GiveItem(part.Name, Math.Min(left, 999)), $"material {part.Name} not given");
                 // the Equipment page full of junk gear, the Item page with room
-                for (int slot = 1; slot <= ViewId.BagSlots; slot++)
+                for (int slot = 1; slot <= ViewId.BagBaseSlots; slot++)
                     s.Bags[ViewId.BagEquip].TryAdd(slot, new ItemStack { Name = "IDName00000342", Amount = 1 });
                 return 0;
             });
@@ -95,7 +95,7 @@ public sealed class CraftBagPageTests
             Assert.Equal(before.Items, OnServer(s => s.Items.Count));
 
             // one slot free: the product lands on the Equipment page
-            OnServer(s => s.Bags[ViewId.BagEquip].Remove(ViewId.BagSlots));
+            OnServer(s => s.Bags[ViewId.BagEquip].Remove(ViewId.BagBaseSlots));
             bool made = false;
             for (int attempt = 0; attempt < 6 && !made; attempt++)
             {
@@ -106,7 +106,7 @@ public sealed class CraftBagPageTests
                 lock (scripts) made = scripts.Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal));
             }
             Assert.True(made, "six composes all failed");
-            Assert.True(OnServer(s => s.Bags[ViewId.BagEquip].GetValueOrDefault(ViewId.BagSlots)?.Name == recipe.Name), "the product is not on the Equipment page");
+            Assert.True(OnServer(s => s.Bags[ViewId.BagEquip].GetValueOrDefault(ViewId.BagBaseSlots)?.Name == recipe.Name), "the product is not on the Equipment page");
             Assert.Equal(0, OnServer(s => s.Items.Values.Count(i => i.Name == recipe.Name)));
         }
     }

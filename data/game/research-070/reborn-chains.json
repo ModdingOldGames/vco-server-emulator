@@ -1,0 +1,4341 @@
+{
+ "_comment": "Reborn quest chains and quest-earned gear (owner task 2026-12-22, docs/design/quest-gaps.md). Read by tools/OpenVCO.ContentGen Generator.RebornChains.cs after the quest rewrites: Items are new server-only articles (OVR keys, English names in strings.json) whose props copy the Like article and then take Set; Model is the 0.70 fallback model (unused models are listed in docs/design/quest-gaps.md); Recipes add Foundry recipes taught by a quest-reward drawing; Quests are added as written (QuestDefinition fields). Rewards are sized to docs/gear-progression.md and the XP budgets of quest-gaps.md. LootDrops add an article to a generated loot table (it then drops always): the Hurricane floor 1 mine silver and hat pattern, the step between the level-95 gear and the Dragon armour (coordinator 2026-12-23).",
+ "Items": [
+  {
+   "Key": "OVR001",
+   "Name": "Ming Officer's Jian",
+   "Like": "IDName_XZB000010",
+   "Set": {
+    "AddAT": 288,
+    "AddMaxHP": 537,
+    "NeedSkill": "SKILL_SWORD",
+    "NeedSkillLevel": 101,
+    "WearModel": 4002140,
+    "WearModelF": 4002140,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 1500000,
+   "Model": "4002140"
+  },
+  {
+   "Key": "OVR002",
+   "Name": "Wokou Dao",
+   "Like": "IDName_XZB000025",
+   "Set": {
+    "AddAT": 312,
+    "AddMaxHP": 537,
+    "NeedSkill": "SKILL_FALCHION",
+    "NeedSkillLevel": 101,
+    "WearModel": 4002137,
+    "WearModelF": 4002137,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 1500000,
+   "Model": "4002137"
+  },
+  {
+   "Key": "OVR003",
+   "Name": "Goto Island Boarding Axe",
+   "Like": "IDName_XZB000040",
+   "Set": {
+    "AddAT": 341,
+    "AddMaxHP": 537,
+    "NeedSkill": "SKILL_AXE",
+    "NeedSkillLevel": 101,
+    "WearModel": 4002136,
+    "WearModelF": 4002136,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 1500000,
+   "Model": "4002136"
+  },
+  {
+   "Key": "OVR004",
+   "Name": "Hirado Horseman's Matchlock",
+   "Like": "IDName_XZB000055",
+   "Set": {
+    "AddAT": 376,
+    "AddMaxHP": 537,
+    "NeedSkill": "SKILL_SHOT",
+    "NeedSkillLevel": 101,
+    "WearModel": 4001390,
+    "WearModelF": 4001390,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 1500000,
+   "Model": "4001390"
+  },
+  {
+   "Key": "OVR005",
+   "Name": "Treasure Fleet Jian",
+   "Like": "IDName_XZB000010",
+   "Set": {
+    "AddAT": 301,
+    "AddMaxHP": 562,
+    "NeedSkill": "SKILL_SWORD",
+    "NeedSkillLevel": 111,
+    "WearModel": 4002133,
+    "WearModelF": 4002133,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 3000000,
+   "Model": "4002133"
+  },
+  {
+   "Key": "OVR006",
+   "Name": "Treasure Fleet Willow-leaf Sabre",
+   "Like": "IDName_XZB000025",
+   "Set": {
+    "AddAT": 327,
+    "AddMaxHP": 562,
+    "NeedSkill": "SKILL_FALCHION",
+    "NeedSkillLevel": 111,
+    "WearModel": 4002141,
+    "WearModelF": 4002141,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 3000000,
+   "Model": "4002141"
+  },
+  {
+   "Key": "OVR007",
+   "Name": "Treasure Fleet Halberd",
+   "Like": "IDName_XZB000040",
+   "Set": {
+    "AddAT": 358,
+    "AddMaxHP": 562,
+    "NeedSkill": "SKILL_AXE",
+    "NeedSkillLevel": 111,
+    "WearModel": 4002098,
+    "WearModelF": 4002098,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 3000000,
+   "Model": "4002098"
+  },
+  {
+   "Key": "OVR008",
+   "Name": "Treasure Fleet Hand Cannon",
+   "Like": "IDName_XZB000055",
+   "Set": {
+    "AddAT": 394,
+    "AddMaxHP": 562,
+    "NeedSkill": "SKILL_SHOT",
+    "NeedSkillLevel": 111,
+    "WearModel": 4001390,
+    "WearModelF": 4001390,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 3000000,
+   "Model": "4001390"
+  },
+  {
+   "Key": "OVR021",
+   "Name": "Wokou Hunter's Brigandine",
+   "Like": "ZZB001206",
+   "Set": {
+    "AddDF": 266,
+    "AddMaxHP": 3180,
+    "AddMaxSP": 240,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 101,
+    "WearModel": 3403221,
+    "WearModelF": 3403228
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3403221/3403228"
+  },
+  {
+   "Key": "OVR022",
+   "Name": "Admiral's Coat of the Eastern Seas",
+   "Like": "ZZB001710",
+   "Set": {
+    "AddDF": 224,
+    "AddMaxHP": 3180,
+    "AddMaxSP": 240,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 101,
+    "WearModel": 3402069,
+    "WearModelF": 3402070
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3402069/3402070"
+  },
+  {
+   "Key": "OVR023",
+   "Name": "Ryukyu Navigator's Robe",
+   "Like": "ZZB001038",
+   "Set": {
+    "AddDF": 223,
+    "AddMaxHP": 3180,
+    "AddMaxSP": 240,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 101,
+    "WearModel": 3403193,
+    "WearModelF": 3403200
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3403193/3403200"
+  },
+  {
+   "Key": "OVR024",
+   "Name": "Quanzhou Silk Merchant's Robe",
+   "Like": "ZZB001374",
+   "Set": {
+    "AddDF": 223,
+    "AddMaxHP": 3180,
+    "AddMaxSP": 240,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 101,
+    "WearModel": 3403249,
+    "WearModelF": 3403256
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3403249/3403256"
+  },
+  {
+   "Key": "OVR025",
+   "Name": "Treasure Fleet Lamellar",
+   "Like": "ZZB001206",
+   "Set": {
+    "AddDF": 278,
+    "AddMaxHP": 3330,
+    "AddMaxSP": 270,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 111,
+    "WearModel": 3403221,
+    "WearModelF": 3403228
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3403221/3403228"
+  },
+  {
+   "Key": "OVR026",
+   "Name": "Treasure Fleet Admiral's Coat",
+   "Like": "ZZB001710",
+   "Set": {
+    "AddDF": 234,
+    "AddMaxHP": 3330,
+    "AddMaxSP": 270,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 111,
+    "WearModel": 3402071,
+    "WearModelF": 3402072
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3402071/3402072"
+  },
+  {
+   "Key": "OVR027",
+   "Name": "Treasure Fleet Pilot's Robe",
+   "Like": "ZZB001542",
+   "Set": {
+    "AddDF": 233,
+    "AddMaxHP": 3330,
+    "AddMaxSP": 270,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 111,
+    "WearModel": 3403235,
+    "WearModelF": 3403242
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3403235/3403242"
+  },
+  {
+   "Key": "OVR028",
+   "Name": "Treasure Fleet Envoy's Robe",
+   "Like": "ZZB001374",
+   "Set": {
+    "AddDF": 233,
+    "AddMaxHP": 3330,
+    "AddMaxSP": 270,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 111,
+    "WearModel": 3403249,
+    "WearModelF": 3403256
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "3403249/3403256"
+  },
+  {
+   "Key": "OVR031",
+   "Name": "Wokou Hunter's Helmet",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 99,
+    "AddMaxHP": 2245,
+    "AddMaxSP": 60,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 101,
+    "WearModel": 4000935,
+    "WearModelF": 4000935
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000935"
+  },
+  {
+   "Key": "OVR032",
+   "Name": "Eastern Seas Admiral's Hat",
+   "Like": "ZZB001752",
+   "Set": {
+    "AddDF": 99,
+    "AddMaxHP": 2245,
+    "AddMaxSP": 60,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 101,
+    "WearModel": 4000896,
+    "WearModelF": 4000896
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000896"
+  },
+  {
+   "Key": "OVR033",
+   "Name": "Ryukyu Navigator's Hat",
+   "Like": "ZZB001080",
+   "Set": {
+    "AddDF": 99,
+    "AddMaxHP": 2245,
+    "AddMaxSP": 60,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 101,
+    "WearModel": 4000939,
+    "WearModelF": 4000939
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000939"
+  },
+  {
+   "Key": "OVR034",
+   "Name": "Quanzhou Merchant's Cap",
+   "Like": "ZZB001416",
+   "Set": {
+    "AddDF": 99,
+    "AddMaxHP": 2245,
+    "AddMaxSP": 60,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 101,
+    "WearModel": 4000953,
+    "WearModelF": 4000953
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000953"
+  },
+  {
+   "Key": "OVR035",
+   "Name": "Treasure Fleet Helmet",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 103,
+    "AddMaxHP": 2350,
+    "AddMaxSP": 70,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 111,
+    "WearModel": 4000936,
+    "WearModelF": 4000936
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000936"
+  },
+  {
+   "Key": "OVR036",
+   "Name": "Treasure Fleet Admiral's Hat",
+   "Like": "ZZB001752",
+   "Set": {
+    "AddDF": 103,
+    "AddMaxHP": 2350,
+    "AddMaxSP": 70,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 111,
+    "WearModel": 4000932,
+    "WearModelF": 4000932
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000932"
+  },
+  {
+   "Key": "OVR037",
+   "Name": "Treasure Fleet Pilot's Hat",
+   "Like": "ZZB001080",
+   "Set": {
+    "AddDF": 103,
+    "AddMaxHP": 2350,
+    "AddMaxSP": 70,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 111,
+    "WearModel": 4000940,
+    "WearModelF": 4000940
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000940"
+  },
+  {
+   "Key": "OVR038",
+   "Name": "Treasure Fleet Envoy's Cap",
+   "Like": "ZZB001416",
+   "Set": {
+    "AddDF": 103,
+    "AddMaxHP": 2350,
+    "AddMaxSP": 70,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 111,
+    "WearModel": 4000954,
+    "WearModelF": 4000954
+   },
+   "Drop": [],
+   "Price": 1500000,
+   "Model": "4000954"
+  },
+  {
+   "Key": "OVR015",
+   "Name": "Treasure Fleet Jian Drawing",
+   "Drawing": true,
+   "Price": 2000000
+  },
+  {
+   "Key": "OVR016",
+   "Name": "Treasure Fleet Willow-leaf Sabre Drawing",
+   "Drawing": true,
+   "Price": 2000000
+  },
+  {
+   "Key": "OVR017",
+   "Name": "Treasure Fleet Halberd Drawing",
+   "Drawing": true,
+   "Price": 2000000
+  },
+  {
+   "Key": "OVR018",
+   "Name": "Treasure Fleet Hand Cannon Drawing",
+   "Drawing": true,
+   "Price": 2000000
+  },
+  {
+   "Key": "OVR101",
+   "Name": "Ajaccio Bill of Sale",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR102",
+   "Name": "Counterfeiter's Die",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR103",
+   "Name": "Wang Zhi's Ledger",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR104",
+   "Name": "Silk Chart of the Treasure Fleet",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR105",
+   "Name": "False Ducat",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR106",
+   "Name": "Corsair Captain's Pennant",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR201",
+   "Name": "Order of the Dragon Pattern: Flame",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR202",
+   "Name": "Order of the Dragon Pattern: Green",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR203",
+   "Name": "Order of the Dragon Pattern: Golden",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR204",
+   "Name": "Order of the Dragon Pattern: White",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR205",
+   "Name": "Order of the Dragon Pattern: Black",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR111",
+   "Name": "Dragon Order Pattern Leaves",
+   "Task": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR501",
+   "Name": "Unminted Silver",
+   "Like": "IDName00004599",
+   "Price": 3000
+  },
+  {
+   "Key": "OVR502",
+   "Name": "Captains' Hats Pattern",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR511",
+   "Name": "Mine-Guard's Morion",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 60,
+    "AddMaxHP": 1150,
+    "AddMaxSP": 57,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 95,
+    "WearModel": 4000943,
+    "WearModelF": 4000943
+   },
+   "Drop": [],
+   "Price": 400000,
+   "Model": "4000943"
+  },
+  {
+   "Key": "OVR512",
+   "Name": "Gold-Coast Corsair's Hat",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 56,
+    "AddMaxHP": 1150,
+    "AddMaxSP": 57,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 95,
+    "WearModel": 4000955,
+    "WearModelF": 4000955
+   },
+   "Drop": [],
+   "Price": 400000,
+   "Model": "4000955"
+  },
+  {
+   "Key": "OVR513",
+   "Name": "Prospector's Felt Hat",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 52,
+    "AddMaxHP": 1150,
+    "AddMaxSP": 57,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 95,
+    "WearModel": 4000929,
+    "WearModelF": 4000929
+   },
+   "Drop": [],
+   "Price": 400000,
+   "Model": "4000929"
+  },
+  {
+   "Key": "OVR514",
+   "Name": "Assayer's Velvet Cap",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 52,
+    "AddMaxHP": 1150,
+    "AddMaxSP": 57,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 95,
+    "WearModel": 4000949,
+    "WearModelF": 4000949
+   },
+   "Drop": [],
+   "Price": 400000,
+   "Model": "4000949"
+  },
+  {
+   "Key": "OVR701",
+   "Name": "Storm-Lizard Hide",
+   "Like": "IDName00004599",
+   "Price": 6000
+  },
+  {
+   "Key": "OVR702",
+   "Name": "Barbarian War-Iron",
+   "Like": "IDName00004599",
+   "Price": 6000
+  },
+  {
+   "Key": "OVR703",
+   "Name": "Hurricane Gold",
+   "Like": "IDName00004599",
+   "Price": 12000
+  },
+  {
+   "Key": "OVR711",
+   "Name": "Storm-Coast Pattern: Arms",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR712",
+   "Name": "Storm-Coast Pattern: Coats and Armour",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR713",
+   "Name": "Storm-Coast Pattern: Hats and Helmets",
+   "Drawing": true,
+   "Price": 1
+  },
+  {
+   "Key": "OVR601",
+   "Name": "Storm-Coast Espada Ropera",
+   "Like": "IDName_XZB000013",
+   "Set": {
+    "AddAT": 329,
+    "AddMaxHP": 593,
+    "NeedSkill": "SKILL_SWORD",
+    "NeedSkillLevel": 120,
+    "WearModel": 4002135,
+    "WearModelF": 4002135,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 4000000,
+   "Model": "4002135"
+  },
+  {
+   "Key": "OVR602",
+   "Name": "Storm-Coast Sabre",
+   "Like": "IDName_XZB000028",
+   "Set": {
+    "AddAT": 357,
+    "AddMaxHP": 593,
+    "NeedSkill": "SKILL_FALCHION",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000209,
+    "WearModelF": 4000209,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 4000000,
+   "Model": "4000209"
+  },
+  {
+   "Key": "OVR603",
+   "Name": "Storm-Coast Boarding Axe",
+   "Like": "IDName_XZB000043",
+   "Set": {
+    "AddAT": 390,
+    "AddMaxHP": 593,
+    "NeedSkill": "SKILL_AXE",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000051,
+    "WearModelF": 4000051,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 4000000,
+   "Model": "4000051"
+  },
+  {
+   "Key": "OVR604",
+   "Name": "Storm-Coast Arquebus",
+   "Like": "IDName_XZB000058",
+   "Set": {
+    "AddAT": 430,
+    "AddMaxHP": 593,
+    "NeedSkill": "SKILL_SHOT",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000161,
+    "WearModelF": 4000161,
+    "LongGun": 1,
+    "DFG": 1500,
+    "DFGMax": 1500
+   },
+   "Drop": [
+    "NeedRank"
+   ],
+   "Price": 4000000,
+   "Model": "4000161"
+  },
+  {
+   "Key": "OVR621",
+   "Name": "Storm-Coast Conquistador's Cuirass",
+   "Like": "ZZB001206",
+   "Set": {
+    "AddDF": 320,
+    "AddMaxHP": 3515,
+    "AddMaxSP": 280,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 120,
+    "WearModel": 3403045,
+    "WearModelF": 3403046
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "3403045/3403046"
+  },
+  {
+   "Key": "OVR622",
+   "Name": "Storm-Coast Capitán's Coat",
+   "Like": "ZZB001710",
+   "Set": {
+    "AddDF": 270,
+    "AddMaxHP": 3515,
+    "AddMaxSP": 280,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 120,
+    "WearModel": 3402077,
+    "WearModelF": 3402078
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "3402077/3402078"
+  },
+  {
+   "Key": "OVR623",
+   "Name": "Storm-Coast Piloto Mayor's Coat",
+   "Like": "ZZB001542",
+   "Set": {
+    "AddDF": 268,
+    "AddMaxHP": 3515,
+    "AddMaxSP": 280,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 120,
+    "WearModel": 3402085,
+    "WearModelF": 3402086
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "3402085/3402086"
+  },
+  {
+   "Key": "OVR624",
+   "Name": "Storm-Coast Factor's Doublet",
+   "Like": "ZZB001374",
+   "Set": {
+    "AddDF": 268,
+    "AddMaxHP": 3515,
+    "AddMaxSP": 280,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 120,
+    "WearModel": 3403051,
+    "WearModelF": 3403052
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "3403051/3403052"
+  },
+  {
+   "Key": "OVR631",
+   "Name": "Storm-Coast Cabasset",
+   "Like": "ZZB001248",
+   "Set": {
+    "AddDF": 118,
+    "AddMaxHP": 2480,
+    "AddMaxSP": 75,
+    "NeedSkill": "SKILL_HAND",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000944,
+    "WearModelF": 4000944
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "4000944"
+  },
+  {
+   "Key": "OVR632",
+   "Name": "Storm-Coast Capitán's Hat",
+   "Like": "ZZB001752",
+   "Set": {
+    "AddDF": 118,
+    "AddMaxHP": 2480,
+    "AddMaxSP": 75,
+    "NeedSkill": "SKILL_SEABATTLE",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000956,
+    "WearModelF": 4000956
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "4000956"
+  },
+  {
+   "Key": "OVR633",
+   "Name": "Storm-Coast Pilot's Cap",
+   "Like": "ZZB001584",
+   "Set": {
+    "AddDF": 118,
+    "AddMaxHP": 2480,
+    "AddMaxSP": 75,
+    "NeedSkill": "SKILL_NAVIGATE",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000950,
+    "WearModelF": 4000950
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "4000950"
+  },
+  {
+   "Key": "OVR634",
+   "Name": "Storm-Coast Factor's Bonnet",
+   "Like": "ZZB001416",
+   "Set": {
+    "AddDF": 118,
+    "AddMaxHP": 2480,
+    "AddMaxSP": 75,
+    "NeedSkill": "SKILL_SPEECHCRAFT",
+    "NeedSkillLevel": 120,
+    "WearModel": 4000959,
+    "WearModelF": 4000959
+   },
+   "Drop": [],
+   "Price": 2000000,
+   "Model": "4000959"
+  }
+ ],
+ "Recipes": [
+  {
+   "Product": "OVR005",
+   "Drawing": "OVR015",
+   "Like": "IDName_XZB000010",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY"
+  },
+  {
+   "Product": "OVR006",
+   "Drawing": "OVR016",
+   "Like": "IDName_XZB000010",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY"
+  },
+  {
+   "Product": "OVR007",
+   "Drawing": "OVR017",
+   "Like": "IDName_XZB000010",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY"
+  },
+  {
+   "Product": "OVR008",
+   "Drawing": "OVR018",
+   "Like": "IDName_XZB000010",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY"
+  },
+  {
+   "Product": "IDName_XZB000011",
+   "Drawing": "OVR201",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 96,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 10,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000026",
+   "Drawing": "OVR201",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 96,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 10,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000041",
+   "Drawing": "OVR201",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 96,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 10,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000056",
+   "Drawing": "OVR201",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 96,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 10,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001081",
+   "Drawing": "OVR201",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 96,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001082",
+   "Drawing": "OVR201",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 96,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001091",
+   "Drawing": "OVR201",
+   "Like": "IDName00000527",
+   "SkillLevel": 96,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 3,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001092",
+   "Drawing": "OVR201",
+   "Like": "IDName00000527",
+   "SkillLevel": 96,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 3,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000012",
+   "Drawing": "OVR202",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 97,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 15,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000027",
+   "Drawing": "OVR202",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 97,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 15,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000042",
+   "Drawing": "OVR202",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 97,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 15,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000057",
+   "Drawing": "OVR202",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 97,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 15,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 10,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001083",
+   "Drawing": "OVR202",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 97,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 10,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001084",
+   "Drawing": "OVR202",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 97,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 10,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001093",
+   "Drawing": "OVR202",
+   "Like": "IDName00000527",
+   "SkillLevel": 97,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001094",
+   "Drawing": "OVR202",
+   "Like": "IDName00000527",
+   "SkillLevel": 97,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 2,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000013",
+   "Drawing": "OVR203",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 98,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000028",
+   "Drawing": "OVR203",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 98,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000043",
+   "Drawing": "OVR203",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 98,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000058",
+   "Drawing": "OVR203",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 98,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 15,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001085",
+   "Drawing": "OVR203",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 98,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 15,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001086",
+   "Drawing": "OVR203",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 98,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 15,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001095",
+   "Drawing": "OVR203",
+   "Like": "IDName00000527",
+   "SkillLevel": 98,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 7,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001096",
+   "Drawing": "OVR203",
+   "Like": "IDName00000527",
+   "SkillLevel": 98,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 7,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000014",
+   "Drawing": "OVR204",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 99,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 25,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000029",
+   "Drawing": "OVR204",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 99,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 25,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000044",
+   "Drawing": "OVR204",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 99,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 25,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000059",
+   "Drawing": "OVR204",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 99,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 25,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 20,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001087",
+   "Drawing": "OVR204",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 99,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 6,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 20,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001088",
+   "Drawing": "OVR204",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 99,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 6,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 20,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001097",
+   "Drawing": "OVR204",
+   "Like": "IDName00000527",
+   "SkillLevel": 99,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 9,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001098",
+   "Drawing": "OVR204",
+   "Like": "IDName00000527",
+   "SkillLevel": 99,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 4,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 9,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000015",
+   "Drawing": "OVR205",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 30,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000030",
+   "Drawing": "OVR205",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 30,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000045",
+   "Drawing": "OVR205",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 30,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB000060",
+   "Drawing": "OVR205",
+   "Like": "IDName_XZB000012",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 30,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 25,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002183",
+     "Amount": 1,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001089",
+   "Drawing": "OVR205",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 7,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 25,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001090",
+   "Drawing": "OVR205",
+   "Like": "IDName_XZB001019",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 70,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 70,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 7,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 25,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001099",
+   "Drawing": "OVR205",
+   "Like": "IDName00000527",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 11,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "IDName_XZB001100",
+   "Drawing": "OVR205",
+   "Like": "IDName00000527",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Replace": true,
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 35,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 35,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 5,
+     "Level": 1
+    },
+    {
+     "Name": "IDName00013026",
+     "Amount": 1,
+     "Level": 1
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 11,
+     "Level": 15
+    }
+   ]
+  },
+  {
+   "Product": "OVR511",
+   "Drawing": "OVR502",
+   "Like": "IDName_XZB001059",
+   "SkillLevel": 95,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR501",
+     "Amount": 15,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR512",
+   "Drawing": "OVR502",
+   "Like": "IDName_XZB001059",
+   "SkillLevel": 95,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR501",
+     "Amount": 15,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR513",
+   "Drawing": "OVR502",
+   "Like": "IDName_XZB001059",
+   "SkillLevel": 95,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR501",
+     "Amount": 15,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR514",
+   "Drawing": "OVR502",
+   "Like": "IDName_XZB001059",
+   "SkillLevel": 95,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR501",
+     "Amount": 15,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR601",
+   "Drawing": "OVR711",
+   "Like": "IDName_XZB000013",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR702",
+     "Amount": 12,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR602",
+   "Drawing": "OVR711",
+   "Like": "IDName_XZB000028",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR702",
+     "Amount": 12,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR603",
+   "Drawing": "OVR711",
+   "Like": "IDName_XZB000043",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR702",
+     "Amount": 12,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR604",
+   "Drawing": "OVR711",
+   "Like": "IDName_XZB000058",
+   "SkillLevel": 100,
+   "Category": "SKILL_FOUNDRY",
+   "Ingredients": [
+    {
+     "Name": "IDName00003833",
+     "Amount": 20,
+     "Level": 10
+    },
+    {
+     "Name": "IDName_CJ002170",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 5,
+     "Level": 15
+    },
+    {
+     "Name": "OVR702",
+     "Amount": 12,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR621",
+   "Drawing": "OVR712",
+   "Like": "IDName_XZB001085",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 80,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 80,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 15,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR622",
+   "Drawing": "OVR712",
+   "Like": "IDName_XZB001085",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 80,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 80,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 15,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR623",
+   "Drawing": "OVR712",
+   "Like": "IDName_XZB001085",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 80,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 80,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 15,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR624",
+   "Drawing": "OVR712",
+   "Like": "IDName_XZB001085",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 80,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 80,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002180",
+     "Amount": 3,
+     "Level": 1
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 15,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 4,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR631",
+   "Drawing": "OVR713",
+   "Like": "IDName_XZB001095",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 7,
+     "Level": 15
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 8,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 2,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR632",
+   "Drawing": "OVR713",
+   "Like": "IDName_XZB001095",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 7,
+     "Level": 15
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 8,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 2,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR633",
+   "Drawing": "OVR713",
+   "Like": "IDName_XZB001095",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 7,
+     "Level": 15
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 8,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 2,
+     "Level": 1
+    }
+   ]
+  },
+  {
+   "Product": "OVR634",
+   "Drawing": "OVR713",
+   "Like": "IDName_XZB001095",
+   "SkillLevel": 100,
+   "Category": "SKILL_SEWING",
+   "Ingredients": [
+    {
+     "Name": "IDName00003844",
+     "Amount": 40,
+     "Level": 10
+    },
+    {
+     "Name": "IDName00003843",
+     "Amount": 40,
+     "Level": 9
+    },
+    {
+     "Name": "IDName_CJ002165",
+     "Amount": 7,
+     "Level": 15
+    },
+    {
+     "Name": "OVR701",
+     "Amount": 8,
+     "Level": 1
+    },
+    {
+     "Name": "OVR703",
+     "Amount": 2,
+     "Level": 1
+    }
+   ]
+  }
+ ],
+ "Quests": [
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 2000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990101,
+   "Name": "The Agia Eleni (1/8): A Ledger at Crete",
+   "Kind": "Talk",
+   "Giver": 28187,
+   "Target": 28056,
+   "MinLevel": 8,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 20000
+   },
+   "Offer": "You pulled me out of the water, captain, and I have nothing to pay you with but the truth. The men who took my ship spoke like Cretans, and they laughed about selling her before the winter storms. Lambros keeps the dock at Crete: nothing with a keel comes in or goes out of that harbour without his ledger knowing. Ask him about a two-masted lateen boat with a blue eye painted on her bow. Her name is the Agia Eleni.",
+   "Done": "The Agia Eleni? Blue eye on the bow... yes. She came in nine days ago with a crew I did not like, paid the harbour fee in Venetian coin and left before dawn. Sit down. If you mean to chase them, you had better learn how the sea out there works first.",
+   "Journal": "Sotiris's ship, the Agia Eleni, was taken by Cretan pirates. Ask Lambros, the dockmaster of Crete, what his ledger says.",
+   "Next": 990102
+  },
+  {
+   "Category": "Reborn",
+   "Count": 6,
+   "Gold": 3000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990102,
+   "Name": "The Agia Eleni (2/8): Breaking the Signal Line",
+   "Kind": "Kill",
+   "Giver": 28056,
+   "TargetName": "Crete Peg Leg Armed Ship",
+   "MinLevel": 8,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 60000
+   },
+   "Offer": "The pirates who run these waters post lookouts: small armed boats, Peg Legs we call them, that hang off the cape and signal the bigger ships with smoke. Sink six of them. Keep your broadside to them and your bow away from their rams, and watch your hull: put in for repairs before you are half sunk, not after. Once their signal line is broken, the big ones will have to come looking for you themselves.",
+   "Done": "Six lookouts on the bottom, and you still have a ship under you. Good: you are learning to fight at range instead of trading blows. While you were out, someone came asking about you.",
+   "Journal": "Sink 6 Crete Peg Leg Armed Ships off Crete to break the pirates' signal line, then return to Lambros at Crete Dock.",
+   "Next": 990103
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 3000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990103,
+   "Name": "The Agia Eleni (3/8): The Goatherd of the South Coves",
+   "Kind": "Talk",
+   "Giver": 28056,
+   "Target": 28071,
+   "MinLevel": 10,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 20000
+   },
+   "Offer": "A goatherd from the hills, Samaris, came down to the dock asking who had sunk the lookouts. He would not tell me why. He watches the coves on the south shore, where no honest ship has any reason to anchor. Go inland and talk to him. Whatever he saw, he will only tell it to the captain who did the sinking.",
+   "Done": "So you are the one. Listen. Three nights ago a boat with a blue eye on her bow anchored in the cove below my pasture, and a heavier ship with a red pennant came alongside. Before they came in, they waited a whole day off Rhodes, where the old Colossus stood: the fallen bronze makes a mark on the seabed that their pilots steer by. If you want to know where they will come from next, find that place yourself.",
+   "Journal": "Lambros sent me inland to Samaris, a goatherd who watches the south coves of Crete.",
+   "Next": 990108
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 3000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990108,
+   "Name": "The Agia Eleni (4/8): The Pilots' Mark",
+   "Kind": "Discovery",
+   "Giver": 28071,
+   "Target": 28071,
+   "TargetName": "The Colossus of Rhodes",
+   "DiscoveryId": 5000077,
+   "Findings": [
+    5000077
+   ],
+   "MinLevel": 10,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 30000,
+    "SKILL_NAVIGATE": 20000
+   },
+   "Offer": "Sail to the waters off Rhodes and look for the place where the Colossus fell: the pirates' pilots steer by it. Take what you find to an authenticator, Pascal in Athens is honest, so that nobody can say you made it up. Then come back and tell me what the place looks like from the sea.",
+   "Done": "You saw it? Bronze ribs under the water, and a channel the pirates use to come in under the cliffs where my lookouts cannot see them. Now I know where to watch. And now you know where the Iron Hands will be.",
+   "Journal": "Discover the fallen Colossus of Rhodes, the pirates' sea mark, have it authenticated, and tell Samaris in Crete Inland.",
+   "Next": 990104
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 5000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990104,
+   "Name": "The Agia Eleni (5/8): The Red Pennant",
+   "Kind": "Board",
+   "Giver": 28071,
+   "TargetName": "Crete Iron Hand Armed Ship",
+   "MinLevel": 12,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 120000
+   },
+   "Offer": "The Iron Hands are tougher than the lookouts: more hull, more guns and more men. Sinking them tells us nothing; I need what one of them carries. Grapple one of their armed ships, take your crew across and beat her captain on his own deck, or smash her wheel, and then search his cabin. Their crews fight like men of fifteen summers at sea, so train your sailors and keep your hull sound before you throw the hooks.",
+   "Done": "You took her on her own deck? Then the cove will be quiet for a while. And look what was in the captain's cabin: a paper sealed in Ajaccio, in a merchant's hand I cannot read. Take it with you.",
+   "Journal": "Board a Crete Iron Hand Armed Ship that uses the south cove, win the fight on her deck and search the captain's cabin, then return to Samaris in Crete Inland.",
+   "Next": 990105
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 2000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990105,
+   "Name": "The Agia Eleni (6/8): A Bill of Sale",
+   "Kind": "Deliver",
+   "Giver": 28071,
+   "Target": 28056,
+   "Item": "OVR101",
+   "GiveItems": [
+    {
+     "Name": "OVR101",
+     "Amount": 1
+    }
+   ],
+   "MinLevel": 12,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 20000
+   },
+   "Offer": "Here is the paper from the Iron Hand captain's cabin. Carry it to Lambros at the dock. He reads ledgers all day; he will make sense of it.",
+   "Done": "A bill of sale, made out in Ajaccio. The Agia Eleni was sold for forty ducats to a fence who calls himself the Steel Tooth, and he paid in Cretan pirate silver. So the ship went to Corsica and the money came back here. The Cretans and the Corsicans are working together.",
+   "Journal": "Carry the bill of sale from the Iron Hand captain's cabin to Lambros at Crete Dock.",
+   "Next": 990106
+  },
+  {
+   "Category": "Reborn",
+   "Count": 4,
+   "Gold": 10000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990106,
+   "Name": "The Agia Eleni (7/8): The Fence's Buyers",
+   "Kind": "Kill",
+   "Giver": 28056,
+   "TargetName": "Corsica Steel Tooth Armed Ship",
+   "MinLevel": 16,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 250000
+   },
+   "Offer": "The Steel Tooth crews sail out of the Corsica battlefield, between Genoa and Barcelona. They take a real warship: more than forty men aboard each, and a hull that shrugs off a small ship's guns. Take a rebuilt warship, stay at range, and sink four of them. Then the fence will have nobody left to sell to.",
+   "Done": "Four Steel Tooth ships sunk. The Corsicans will not buy another stolen keel this year. And their prisoners talk: the Agia Eleni was never sold on. The Cretan pirates kept her and painted over the blue eye. She sails as a tender to their flagship now, a Golden Eye.",
+   "Journal": "Sink 4 Corsica Steel Tooth Armed Ships, the fence's buyers, then return to Lambros at Crete Dock.",
+   "Next": 990107
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 5000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990107,
+   "Name": "The Agia Eleni (8/8): News for Sotiris",
+   "Kind": "Talk",
+   "Giver": 28056,
+   "Target": 28187,
+   "MinLevel": 18,
+   "Next": 1051,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 60000
+   },
+   "Offer": "Go back to Athens and tell the boy what we found. The Golden Eye carries more than fifty men, so do not attack her until your ship can hold that many off: a Light Frigate at least, if you can command one. When you are ready, Sotiris will want to come along.",
+   "Done": "She is still afloat? The Agia Eleni, even under their paint... Then it is not too late. Captain, the Golden Eye anchors off Crete. I will show you the way.",
+   "Journal": "Return to Sotiris at Athens Port with what Lambros learned about the Golden Eye."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 5000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990201,
+   "Name": "The Assayer (1/11): False Ducats",
+   "Kind": "Talk",
+   "Giver": 29111,
+   "Target": 29160,
+   "MinLevel": 43,
+   "SkillRewards": {
+    "PROFESSION": 40000
+   },
+   "Offer": "Captain, a quiet word. Three of my last sales were paid in ducats that ring false: gold on the face, lead in the heart. Someone is passing them on the Rialto, and if the Signoria hears of it from a rival before it hears from me, I am ruined. Judge Matteuzzo hears the cases of the Zecca, the mint. Tell him what I told you, and tell him that I came forward first.",
+   "Done": "False ducats again. Massetto is the third merchant this month. The Zecca's assayers traced the lead to Cretan mines and the gilding to a workshop that is not in Venice at all. Pirates on Crete are striking them, and our own couriers carry them home without knowing it.",
+   "Journal": "Massetto the merchant fears false ducats on the Rialto. Report it to Judge Matteuzzo, who hears the mint's cases in Venice.",
+   "Next": 990202
+  },
+  {
+   "Category": "Reborn",
+   "Count": 12,
+   "Gold": 10000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990202,
+   "Name": "The Assayer (2/11): The Press in the Hills",
+   "Kind": "Bring",
+   "Giver": 29160,
+   "MinLevel": 43,
+   "SkillRewards": {
+    "PROFESSION": 300000
+   },
+   "Offer": "The coin press is in the hills of Crete, guarded by pirates who came ashore to work it. The Signoria cannot send galleys onto another's island without a war, but a private captain is a different matter. Every guard there carries false ducats in his purse; the Zecca's assayers need a dozen of them, struck from the same dies, before the Signoria will believe where the press is. Go to Crete Inland and bring me twelve.",
+   "Done": "Twelve ducats, and the assayer swears they came from one pair of dies: same flaw on the lion's mane, same light gilding. My men followed your trail into the hills and found the press itself. Every false ducat on the Rialto came from there.",
+   "Journal": "Take 12 false ducats from the pirates guarding the counterfeit press in Crete Inland, then bring them to Judge Matteuzzo in Venice.",
+   "Item": "OVR105",
+   "Drops": [
+    {
+     "Item": "OVR105",
+     "Scenes": [
+      1505999
+     ],
+     "ChancePercent": 30
+    }
+   ],
+   "Next": 990210
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990203,
+   "Name": "The Assayer (4/11): Honest Gold",
+   "Kind": "Talk",
+   "Giver": 29160,
+   "Target": 29111,
+   "MinLevel": 43,
+   "SkillRewards": {
+    "PROFESSION": 60000
+   },
+   "RewardItems": [
+    {
+     "Name": "EspRes001005",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001018",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "Take Massetto the news: his name is clear. The Zecca melted the false coin and paid him back in honest gold, and he asked the goldsmiths to make something of it for you.",
+   "Done": "My name is clear and my debts are paid, thanks to you. The goldsmith on the bridge made these from the true metal. Choose one; it was assayed twice.",
+   "Journal": "Tell Massetto in Venice that the counterfeit press is taken.",
+   "Next": 990204
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 20000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990204,
+   "Name": "The Assayer (5/11): The Second Mark",
+   "Kind": "Deliver",
+   "Giver": 29111,
+   "Target": 29119,
+   "Item": "OVR102",
+   "GiveItems": [
+    {
+     "Name": "OVR102",
+     "Amount": 1
+    }
+   ],
+   "MinLevel": 63,
+   "SkillRewards": {
+    "PROFESSION": 100000
+   },
+   "Offer": "Captain, the dies you found have a second mark on them: a crescent and a star. The Judge thinks the gilders had a patron in the Ottoman ports. Admiral Ali in Istanbul has no love for pirates who strike false aspers either. Take him the die; he will know what it means.",
+   "Done": "This is no Ottoman mark: our mint never cut a star with six points. Someone wanted Venice to blame us. The same die has turned up on false aspers in the Levant, and those coins came in on ships flying no flag, by way of the South Sea spice trade.",
+   "Journal": "Carry the counterfeiter's die from Venice to Admiral Ali in Istanbul.",
+   "Next": 990211
+  },
+  {
+   "Category": "Reborn",
+   "Count": 8,
+   "Gold": 40000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990205,
+   "Name": "The Assayer (7/11): Silver on the Spice Route",
+   "Kind": "Kill",
+   "Giver": 29119,
+   "TargetName": "South Sea Tiger Armed Ship",
+   "MinLevel": 63,
+   "SkillRewards": {
+    "PROFESSION": 1200000
+   },
+   "RewardItems": [
+    {
+     "Name": "EspRes001085",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001098",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "The false coin travels with the spice. The ships that carry it sail the South Sea lanes between Malacca and Semarang: Tiger crews, heavily gunned. Sink eight of them and the silver behind the false coin dries up. Sultan or Signoria, every honest port will thank you.",
+   "Done": "Eight Tigers sunk. The asper trade in Galata has been honest for a week, the first time in a year. This is from the Sultan's treasury, as I promised. Choose what suits you.",
+   "Journal": "Sink 8 South Sea Tiger Armed Ships carrying the false coin, then return to Admiral Ali in Istanbul.",
+   "Next": 990206
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990206,
+   "Name": "The Assayer (8/11): What the Prisoners Said",
+   "Kind": "Talk",
+   "Giver": 29119,
+   "Target": 29176,
+   "MinLevel": 73,
+   "SkillRewards": {
+    "PROFESSION": 150000
+   },
+   "Offer": "The captured Tiger crews talked. Their silver came from one man, a Portuguese renegade they call the Assayer, who weighs every coin on the Cape route before it goes east. Kadeer, my chief of guards, questioned the prisoners himself. Hear what he learned.",
+   "Done": "The Assayer keeps no port. He sails with the Skeleton crews off the Cape of Good Hope and does his weighing on the open sea, where no court can reach him. His ships carry the false coin east and bring the real silver back west.",
+   "Journal": "Admiral Ali sent me to Kadeer, the chief of guards in Istanbul, to hear what the prisoners said about the Assayer.",
+   "Next": 990207
+  },
+  {
+   "Category": "Reborn",
+   "Count": 2,
+   "Gold": 60000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990207,
+   "Name": "The Assayer (9/11): The Cape Route",
+   "Kind": "Board",
+   "Giver": 29176,
+   "TargetName": "Cape of Good Hope Skeleton Armed Ship",
+   "MinLevel": 73,
+   "SkillRewards": {
+    "PROFESSION": 2000000
+   },
+   "RewardItems": [
+    {
+     "Name": "EspRes001086",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001099",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001034",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001047",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "Nobody will ever catch the Assayer in a harbour, so we take his ships away from him, and his books with them. His Skeleton ships sail the route around the Cape, and their pursers keep his accounts. Sinking them sends the accounts to the bottom. Board two of them instead: beat their captains on deck or smash their wheels, and bring me the ledgers from their cabins.",
+   "Done": "Two pursers' ledgers, and every page in the Assayer's hand. The Cape route is his no longer. A fisherman from Mozambique brought word that he has fled north, to the cold seas. Before you go after him, take your pay; the Admiral sends it from the treasury.",
+   "Journal": "Board 2 Cape of Good Hope Skeleton Armed Ships on the Assayer's route and win the fights on their decks, then return to Kadeer in Istanbul with their ledgers.",
+   "Next": 990208
+  },
+  {
+   "Category": "Reborn",
+   "Count": 6,
+   "Gold": 40000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990208,
+   "Name": "The Assayer (10/11): Scales on the Ice",
+   "Kind": "Kill",
+   "Giver": 29176,
+   "TargetName": "Baltic Sea Devil Armed Ship",
+   "MinLevel": 83,
+   "SkillRewards": {
+    "PROFESSION": 1800000
+   },
+   "Offer": "The Assayer has gone north to the waters off Stockholm and hired Devil crews to guard him, the worst the Baltic has. It is a long voyage and a hard fight. Sink six of his guard ships, and he will have to find a stronger protector.",
+   "Done": "Six guard ships sunk. The Assayer has run to the only man left in the Baltic who will still hide him: a Hanseatic renegade who sails under the old name of Klaus Störtebeker.",
+   "Journal": "Sink 6 Baltic Sea Devil Armed Ships guarding the Assayer, then return to Kadeer in Istanbul.",
+   "Next": 990209
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 60000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990209,
+   "BagSlots": 2,
+   "Name": "The Assayer (11/11): Störtebeker's Name",
+   "Kind": "Kill",
+   "Giver": 29176,
+   "TargetName": "Klaus Stortebeker",
+   "MinLevel": 83,
+   "SkillRewards": {
+    "PROFESSION": 1500000
+   },
+   "RewardItems": [
+    {
+     "Name": "EspRes001009",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001087",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001035",
+     "Amount": 1
+    },
+    {
+     "Name": "EspRes001022",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "The man who calls himself Störtebeker only hunts ships that carry cargo: load trade goods and sail his waters in the Baltic. When he comes, the Assayer will be aboard. His flagship is far stronger than anything you have fought: repair first, fight at range, and do not chase him into the shallows.",
+   "Done": "A letter came with the Hanseatic post: the Assayer was pulled out of the sea off Stockholm with his scales still in his coat, and the Swedish crown hanged him. Venice and the Sultan both send their thanks, and for once they agree on something. Choose your reward from the treasury.",
+   "Journal": "Carry trade goods to lure the ship of 'Klaus Stortebeker' in the Baltic, sink it, then return to Kadeer in Istanbul."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 50000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990301,
+   "Name": "The Wokou Ledger (1/7): The Sea Ban",
+   "Kind": "Talk",
+   "Giver": 28091,
+   "Target": 29252,
+   "MinLevel": 100,
+   "SkillRewards": {
+    "PROFESSION": 500000
+   },
+   "Offer": "Captain, the court has closed the coast again. 'Not a plank may go to sea', the edict says, and every honest merchant in Quanzhou is starving while the wokou grow rich. Their master is Wang Zhi, a salt merchant from Huizhou who now calls himself the King of Hui and holds court on the Goto islands. He keeps a ledger of every captain and official on his payroll. Kouetu Hattori in Nagasaki knows how to find his ships. Go to him.",
+   "Done": "Wang Zhi. In Hirado they bow to him like a daimyo. His fleet is not one fleet but many: the Scorpion squadrons guard his trade lanes around the Ryukyu islands. If you want his ledger, you will have to empty the sea around him first.",
+   "Journal": "Xu Baiwan in Quanzhou wants Wang Zhi's ledger. Kouetu Hattori in Nagasaki knows where the wokou ships sail.",
+   "Next": 990302
+  },
+  {
+   "Category": "Reborn",
+   "Count": 10,
+   "Gold": 100000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990302,
+   "Name": "The Wokou Ledger (2/7): The Scorpion Squadrons",
+   "Kind": "Kill",
+   "Giver": 29252,
+   "TargetName": "Ryukyu Scorpion Armed Ship",
+   "MinLevel": 100,
+   "SkillRewards": {
+    "PROFESSION": 4000000,
+    "SKILL_SEABATTLE": 3000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR001",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR002",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR003",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR004",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "The Scorpion squadrons are the heaviest ships pirates ever crewed in these waters, with more men aboard than a city watch. Sink ten of them. Take your time: repair between fights, and never let two of them catch you at once. When you come back, the Hattori smiths will have something for you.",
+   "Done": "Ten Scorpions on the bottom off the Ryukyu chain. Wang Zhi has noticed: his clerks are moving the ledger from the Goto islands to his flagship. That is your chance. The smiths forged these from the iron of the wrecks; take whichever suits your hand.",
+   "Journal": "Sink 10 Ryukyu Scorpion Armed Ships guarding Wang Zhi's trade lanes, then return to Kouetu Hattori in Nagasaki.",
+   "Next": 990306
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990303,
+   "Name": "The Wokou Ledger (5/7): Bait for a King",
+   "Kind": "Talk",
+   "Giver": 29252,
+   "Target": 29250,
+   "MinLevel": 100,
+   "SkillRewards": {
+    "PROFESSION": 500000
+   },
+   "Offer": "Wang Zhi does not come out for warships. He comes out for cargo. Chen Wen Ting in Malacca sold him silk for ten years before he turned honest. Ask him how to bait the King of Hui.",
+   "Done": "Silk, porcelain, pepper: fill your hold with trade goods and sail where his lookouts can see you. He cannot resist a loaded hull. And when he comes, he comes himself, with the ledger in his cabin. He trusts no one else to keep it.",
+   "Journal": "Kouetu Hattori sent me to Chen Wen Ting in Malacca, who once traded with Wang Zhi.",
+   "Next": 990304
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 100000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990304,
+   "Name": "The Wokou Ledger (6/7): The King of Hui",
+   "Kind": "Kill",
+   "Giver": 29250,
+   "TargetName": "Wang Zhi",
+   "MinLevel": 100,
+   "SkillRewards": {
+    "PROFESSION": 5000000,
+    "SKILL_SEABATTLE": 3000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR021",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR022",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR023",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR024",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "Load trade goods and sail his waters. When Wang Zhi's flagship comes for you, sink her and fish the ledger out of his cabin before the sea takes it. Do not try to board her; his guard alone outnumbers your whole crew.",
+   "Done": "The ledger! Wet, but readable. Look at these names: prefects, customs officers, a vice-admiral of Zhejiang... The court will have plenty to do. My tailors cut these from the silk in his hold; it seems only fair that it dresses the captain who sank him.",
+   "Journal": "Carry trade goods to lure Wang Zhi's flagship, sink it and recover the ledger, then return to Chen Wen Ting in Malacca.",
+   "Next": 990305
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 300000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990305,
+   "Name": "The Wokou Ledger (7/7): Names for the Court",
+   "Kind": "Deliver",
+   "Giver": 29250,
+   "Target": 28091,
+   "Item": "OVR103",
+   "GiveItems": [
+    {
+     "Name": "OVR103",
+     "Amount": 1
+    }
+   ],
+   "MinLevel": 100,
+   "SkillRewards": {
+    "PROFESSION": 2000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR031",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR032",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR033",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR034",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "This ledger belongs in Quanzhou, with the man who sent you. Carry it to Xu Baiwan. He will know which names to give the court and which to keep to himself.",
+   "Done": "With this the governor can hang every official who sold the coast to the wokou, and perhaps the court will lift the sea ban for honest ships. Quanzhou will remember you, captain. Wear this, so that the harbour masters know who you are.",
+   "Journal": "Carry Wang Zhi's ledger from Malacca to Xu Baiwan in Quanzhou."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990401,
+   "Name": "The Treasure Fleet's Chart (1/7): What Did Not Burn",
+   "Kind": "Talk",
+   "Giver": 28103,
+   "Target": 28145,
+   "MinLevel": 110,
+   "Prerequisites": [
+    990305
+   ],
+   "SkillRewards": {
+    "PROFESSION": 1000000
+   },
+   "Offer": "Malacca owes its sultanate to the treasure fleet of Admiral Zheng He. Sixty great ships anchored here in my great-grandfather's time, and the emperor took the city under his protection. When the voyages ended, the court burned the fleet's charts so that no one could sail that way again. Not all of them burned. Embong the explorer says a copy survived. Ask him.",
+   "Done": "One copy, yes, painted on a long roll of silk: every star bearing from Nanjing to Hormuz and the coast of Africa. Pirates who could not read it carried it off from a temple in Quanzhou, and it passed from crew to crew. The last I heard, the Nightmare squadrons off the Ryukyu chain use it to find their way.",
+   "Journal": "Khatijah, the diplomatic official of Malacca, sent me to Embong the explorer to ask about Zheng He's lost chart.",
+   "Next": 990407
+  },
+  {
+   "Category": "Reborn",
+   "Count": 8,
+   "Gold": 150000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990402,
+   "Name": "The Treasure Fleet's Chart (3/7): The Nightmare Squadrons",
+   "Kind": "Kill",
+   "Giver": 28145,
+   "TargetName": "Ryukyu Nightmare Armed Ship",
+   "MinLevel": 111,
+   "SkillRewards": {
+    "PROFESSION": 8000000,
+    "SKILL_SEABATTLE": 4000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR015",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR016",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR017",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR018",
+     "Amount": 1
+    }
+   ],
+   "Offer": "The Nightmare ships are the end of the pirate world: crews of three hundred and fifty, and hulls like fortresses. Sink eight of them and search the wrecks. One of them carries the chart, rolled up in oilskin.",
+   "Done": "You found it in the last wreck? Of course you did. Let me see... the silk is torn, but the routes are all there. And look at these notes in the margin: the fleet's armourers wrote down how they forged their officers' weapons. I have copied those pages for you, all four of them; a good smith can work from them.",
+   "Journal": "Sink 8 Ryukyu Nightmare Armed Ships and search the wrecks for the chart, then return to Embong in Malacca.",
+   "Next": 990403
+  },
+  {
+   "Category": "Reborn",
+   "Count": 6,
+   "Gold": 150000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990403,
+   "Name": "The Treasure Fleet's Chart (4/7): The Terror Squadrons",
+   "Kind": "Kill",
+   "Giver": 28145,
+   "TargetName": "Ryukyu Terror Armed Ship",
+   "MinLevel": 111,
+   "SkillRewards": {
+    "PROFESSION": 6000000,
+    "SKILL_SEABATTLE": 3000000
+   },
+   "Offer": "Word of the chart has got out. The Terror squadrons who sold it to the Nightmares want it back, and they are hunting every ship that leaves Malacca. Sink six of them before they find our harbour. I will copy the chart in the meantime.",
+   "Done": "Six Terror ships sunk, and my copy of the chart is finished. But the Terror crews were only hired hands, and the margin of the chart has one more note that I must show you.",
+   "Journal": "Sink 6 Ryukyu Terror Armed Ships hunting the chart, then return to Embong in Malacca.",
+   "Next": 990406
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 150000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990405,
+   "Name": "The Treasure Fleet's Chart (6/7): The Magistrate of Nagasaki",
+   "Kind": "Kill",
+   "Giver": 28145,
+   "TargetName": "Murayama Toan",
+   "MinLevel": 111,
+   "SkillRewards": {
+    "PROFESSION": 4000000,
+    "SKILL_SEABATTLE": 2000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR025",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR026",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR027",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR028",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "The Terror crews were paid in Nagasaki silver. Murayama Toan, the magistrate of Nagasaki, wants the chart for his own expedition south, and he has turned pirate to get it. He hunts merchant ships, not warships: load trade goods and let his lookouts see you. Sink his flagship, and nobody will come for the chart again.",
+   "Done": "Murayama's flagship is gone, and with it the last man who wanted the chart for himself. The palace tailors sent these for you, cut in the fashion of the treasure fleet's officers. Now the chart can go home.",
+   "Journal": "Carry trade goods to lure Murayama Toan's flagship, sink it, then return to Embong in Malacca.",
+   "Next": 990404
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 500000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990404,
+   "BagSlots": 2,
+   "Name": "The Treasure Fleet's Chart (7/7): Home to Malacca",
+   "Kind": "Deliver",
+   "Giver": 28145,
+   "Target": 28103,
+   "Item": "OVR104",
+   "GiveItems": [
+    {
+     "Name": "OVR104",
+     "Amount": 1
+    }
+   ],
+   "MinLevel": 111,
+   "SkillRewards": {
+    "PROFESSION": 3000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR035",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR036",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR037",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR038",
+     "Amount": 1
+    }
+   ],
+   "RewardChoice": true,
+   "Offer": "Take the silk chart to Khatijah. She will send it to the Sultan, and the Sultan will send it back to the temple it was stolen from.",
+   "Done": "Admiral Zheng He's chart, back in Malaccan hands. The Sultan asks you to wear this, made by the palace armourers after the helmets of the treasure fleet's officers. Malacca will not forget you.",
+   "Journal": "Carry the silk chart of the treasure fleet from Embong to Khatijah in Malacca."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 5000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990501,
+   "Name": "The Pillars of Hercules (1/5): A Letter for the Navigator",
+   "Kind": "Talk",
+   "Giver": 28153,
+   "Target": 29137,
+   "MinLevel": 25,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 150000
+   },
+   "Offer": "You fight well enough against Cretan rabble, captain. The strait at Gibraltar is another matter: the corsairs there carry real guns, and our merchantmen pay them to pass. Dagama in Lisbon is gathering captains for the Crown to keep the strait open. Go and see him, and tell him Simon of Seville sent you.",
+   "Done": "Simon sent you? Then you can shoot straight, at least. Good. The Crown has more gold than captains this year. Sit down, and I will tell you what we are up against.",
+   "Journal": "Simon, the combat instructor of Seville, sent me to the navigator Dagama in Lisbon, who is hiring captains to keep the strait of Gibraltar open.",
+   "Next": 990502
+  },
+  {
+   "Category": "Reborn",
+   "Count": 5,
+   "Gold": 15000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990502,
+   "Name": "The Pillars of Hercules (2/5): The Outer Watch",
+   "Kind": "Kill",
+   "Giver": 29137,
+   "TargetName": "Gibraltar Golden Eye Raiding Ship",
+   "MinLevel": 28,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 800000
+   },
+   "Offer": "The corsairs keep their fast raiders on the outer watch, west of the strait: Golden Eye crews who board anything that slows down. Do not let them grapple you; keep moving and keep firing. Sink five of them, and the heavier ships behind them will have no warning.",
+   "Done": "Five raiders sunk, and you did not lose a man to their grapples. You have learned to fight at your own distance. Now for the ships that actually hold the strait.",
+   "Journal": "Sink 5 Gibraltar Golden Eye Raiding Ships on the outer watch, then return to Dagama in Lisbon.",
+   "Next": 990503
+  },
+  {
+   "Category": "Reborn",
+   "Count": 5,
+   "Gold": 20000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990503,
+   "Name": "The Pillars of Hercules (3/5): The Jackals of the Strait",
+   "Kind": "Kill",
+   "Giver": 29137,
+   "TargetName": "Gibraltar Jackal Armed Ship",
+   "MinLevel": 32,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 1500000
+   },
+   "Offer": "The Jackal ships are floating batteries: heavy hulls, rams on their bows, more guns than you have. A small ship will not last. Have your warship rebuilt before you go, a level 4 battle ship if the shipyard will build you one, and never let them ram you broadside. Sink five, and the strait is open.",
+   "Done": "Five Jackals at the bottom of the strait. For the first time this year, a fleet of merchantmen from Seville passed the Pillars without paying a single real to the corsairs.",
+   "Journal": "Sink 5 Gibraltar Jackal Armed Ships holding the strait, then return to Dagama in Lisbon.",
+   "Next": 990505
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 10000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990504,
+   "Name": "The Pillars of Hercules (5/5): Report to Seville",
+   "Kind": "Deliver",
+   "Giver": 29137,
+   "Target": 28153,
+   "MinLevel": 32,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 400000
+   },
+   "Offer": "Go back to Simon and tell him the strait is open. Take him this: the pennant we cut from the last Jackal's mast. He will want to hang it in his school, so his pupils can see what a corsair's colours look like. And captain: the Crown pays its debts. Ask him about the reward.",
+   "Done": "A corsair's pennant, cut from the mast by my own pupil! It goes on the wall, where every new captain can see it. The Crown's reward is waiting at the treasury. Remember what you learned out there: keep your distance, keep your ship repaired, and pick your fights.",
+   "Journal": "Carry the corsair captain's pennant from Dagama in Lisbon to Simon in Seville and tell him the strait is open.",
+   "Item": "OVR106",
+   "GiveItems": [
+    {
+     "Name": "OVR106",
+     "Amount": 1
+    }
+   ]
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 10000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990505,
+   "Name": "The Pillars of Hercules (4/5): The Corsairs' Tribute",
+   "Kind": "Dig",
+   "Count": 1,
+   "Giver": 29137,
+   "Spot": 57,
+   "MinLevel": 32,
+   "Next": 990504,
+   "SkillRewards": {
+    "SKILL_SEABATTLE": 300000
+   },
+   "Offer": "One of the Jackal prisoners bargained for his life: the corsairs did not take the merchants' tribute home to Algiers. They buried it on our own shore, outside Lisbon, where their agent could pay the harbour spies. The place is marked by three stones on the hill road. Take a spade, look for the strange ground, and dig where the earth is loose. The prisoner swears that tomb robbers sleep there to guard it; go armed.",
+   "Journal": "Find the corsairs' buried tribute in Lisbon Suburb (use Explore to search the ground until you stand on the spot), defeat its guardians, then return to Dagama in Lisbon.",
+   "Done": "A chest of Seville silver, still sealed with the merchants' wax! The Crown will give it back to the men who paid it, and the corsairs' spies in Lisbon will go unpaid this winter. Now go and tell Simon the strait is open."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 10000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990210,
+   "Name": "The Assayer (3/11): The Buried Dies",
+   "Kind": "Dig",
+   "Count": 1,
+   "Giver": 29160,
+   "Spot": 58,
+   "MinLevel": 43,
+   "Next": 990203,
+   "SkillRewards": {
+    "PROFESSION": 400000
+   },
+   "Offer": "My men took the press, but the dies were gone: no counterfeiter keeps his dies where his press stands. One of the guards talked before he died. They buried them in the hills of Crete Inland, under the old shepherd's cairn, and left their best swordsmen sleeping beside the hole. Go back to Crete, search the ground with care until you find the place, and dig. Without the dies, the Zecca cannot prove whose hand cut them.",
+   "Journal": "Search Crete Inland for the place where the counterfeiters buried their dies (use Explore until you stand on it), defeat the pirate swordsmen who guard it, then return to Judge Matteuzzo in Venice.",
+   "Done": "Two dies, wrapped in oiled leather. The lion on the face, and on the back a crescent and a star cut so finely that only a master did it. The assayers will want days with these. Meanwhile, tell Massetto his name is clear."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 20000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990211,
+   "Name": "The Assayer (6/11): The Temple at Ephesus",
+   "Kind": "Discovery",
+   "Count": 1,
+   "Giver": 29119,
+   "Target": 29119,
+   "TargetName": "Ruins of the Temple of Artemis",
+   "DiscoveryId": 5000009,
+   "Findings": [
+    5000009
+   ],
+   "MinLevel": 63,
+   "Next": 990205,
+   "SkillRewards": {
+    "PROFESSION": 600000,
+    "SKILL_NAVIGATE": 300000
+   },
+   "Offer": "The star on that die is copied from something older than either of our mints. My scribes say the Greeks of Ephesus struck their coins with a bee and a star in the temple of their goddess, and that the forgers of the Levant still go there to copy the ancient marks. The temple is a ruin on the coast below Izmir. Sail there, find what is left of it, and have the find authenticated. If the marks match, we will know the forger was trained in the Levant, not in Venice or Istanbul.",
+   "Journal": "Discover the Ruins of the Temple of Artemis at Ephesus (a grade 4 find: it needs a well-trained Maneuverability), have it authenticated, then return to Admiral Ali in Istanbul.",
+   "Done": "The same star, cut in the same way. So the forger learned his trade from the old Ephesian coins, and he was a Levantine, not one of ours. That clears the Sultan's mint. Now we follow the money: it travels with the spice."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 50000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990306,
+   "Name": "The Wokou Ledger (3/7): Silver on Ulleung",
+   "Kind": "Dig",
+   "Count": 1,
+   "Giver": 29252,
+   "Spot": 106,
+   "MinLevel": 100,
+   "Next": 990307,
+   "SkillRewards": {
+    "PROFESSION": 2500000
+   },
+   "Offer": "The Scorpion crews you sank were paid from a cache on Ulleung, the lonely island off the Korean coast where Wang Zhi's raiders water before they fall on Korea's shores. He buries silver along his routes so that his captains never have to come to port. One of the survivors drew me the place, a slope above the landing with a split rock. The beasts of that island guard it as well as any sentry. Search the ground there until it gives under your feet, dig, and take the silver from him. A king with no silver has no captains.",
+   "Journal": "Search Ulleung Suburb for Wang Zhi's buried silver (use Explore until you stand on the spot), defeat what guards it, then return to Kouetu Hattori in Nagasaki.",
+   "Done": "Chinese sycee, Japanese silver bars, even Portuguese coin: the pay of a whole fleet for a season. His captains will go unpaid and start to wonder whose side to be on. Wang Zhi will have to come out himself now."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 30000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990307,
+   "Name": "The Wokou Ledger (4/7): A Prayer to Mazu",
+   "Kind": "Discovery",
+   "Count": 1,
+   "Giver": 29252,
+   "Target": 29252,
+   "TargetName": "Mazu Temple",
+   "DiscoveryId": 5000080,
+   "Findings": [
+    5000080
+   ],
+   "MinLevel": 100,
+   "Next": 990303,
+   "SkillRewards": {
+    "PROFESSION": 2500000,
+    "SKILL_NAVIGATE": 1500000
+   },
+   "Offer": "Every sailor of Fujian prays to Mazu, the sea goddess, before a voyage, and Wang Zhi's captains are no different. His men meet at her temple before they sail, and the priests hear more than any spy. Find the temple, have the find authenticated so the priests know you come honestly, and listen to what they say about his flagship. It is a grade 5 find; you will need a well-handled ship to reach it.",
+   "Journal": "Discover the Mazu Temple (a grade 5 find), have it authenticated, then return to Kouetu Hattori in Nagasaki with what the priests told you.",
+   "Done": "The priests say Wang Zhi's flagship took on incense and silk for the voyage north, and that he asked the goddess for a full hold. So he means to hunt merchants, not warships. Go and ask Chen Wen Ting how to bait him."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 50000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990407,
+   "Name": "The Treasure Fleet's Chart (2/7): The Emperor Who Sent the Fleet",
+   "Kind": "Discovery",
+   "Count": 1,
+   "Giver": 28145,
+   "Target": 28145,
+   "TargetName": "The Ming Tombs",
+   "DiscoveryId": 5000102,
+   "Findings": [
+    5000102
+   ],
+   "MinLevel": 111,
+   "Next": 990402,
+   "SkillRewards": {
+    "PROFESSION": 3000000,
+    "SKILL_NAVIGATE": 1500000
+   },
+   "Offer": "Before you chase the chart, understand whose chart it is. The Yongle Emperor sent Zheng He to sea, and Yongle lies in the valley of the Ming Tombs, north of Beijing. The fleet's officers swore their oaths before his spirit road. If you are going to carry his admiral's chart, see the place with your own eyes and have it authenticated. It is a grade 6 find, so take your best explorer's ship.",
+   "Journal": "Discover the Ming Tombs (a grade 6 find), have it authenticated, then return to Embong in Malacca.",
+   "Done": "You walked the spirit road between the stone elephants? Then you understand what the chart meant to them. Now, the chart itself: the Nightmare squadrons have it."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 50000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990406,
+   "Name": "The Treasure Fleet's Chart (5/7): The Armourers' Cache",
+   "Kind": "Dig",
+   "Count": 1,
+   "Giver": 28145,
+   "Spot": 50,
+   "MinLevel": 111,
+   "Next": 990405,
+   "SkillRewards": {
+    "PROFESSION": 3000000
+   },
+   "Offer": "The margin of the chart has one more note, in the hand of the fleet's chief armourer. On the last voyage the fleet sailed down the African coast as far as the great island of Madagascar, and when the armourer heard that the court meant to burn the ships, he buried his tools and the officers' spare gear there rather than carry them home to the fire. The island's tigers have had that ground to themselves for a hundred years. Search Madagascar until you find the place, dig it up, and the palace tailors will have the patterns they need.",
+   "Journal": "Search Madagascar for the treasure fleet armourer's cache (use Explore until you stand on the spot), defeat the tigers that guard it, then return to Embong in Malacca.",
+   "Done": "Bronze punches, silk patterns, and a box of lacquered scales: the armourer's whole trade, buried for a hundred years. The palace tailors will be glad of these. But the man who paid the Terror crews is still at sea."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 30000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990601,
+   "Name": "The Order of the Dragon (1/7): A Knight's Order",
+   "Kind": "Talk",
+   "Count": 1,
+   "Giver": 29168,
+   "Target": 20164,
+   "MinLevel": 96,
+   "Next": 990602,
+   "SkillRewards": {
+    "PROFESSION": 500000
+   },
+   "Offer": "You have the look of a captain who has seen every sea, so perhaps you will understand an old book. In the year 1408 King Sigismund of Hungary founded a knightly order sworn against our Sultans: the Order of the Dragon. Its knights wore armour forged to one pattern book, in five ranks of colour, from the flame-red of a new knight to the black of its masters. When the Order broke up after Varna, its armoury was shipped across the Black Sea and lost. Our master armourer has dreamed of that pattern book for thirty years. Go and talk to him at his forge.",
+   "Journal": "Maulvi, the scholar of Istanbul, told me of the lost pattern book of the Order of the Dragon. Talk to the blacksmith of Istanbul, who wants to forge its armour again.",
+   "Done": "Maulvi sent you? Then he has told you about the Order. Listen: I have seen one piece of that armour in my life, and the scales were set so that a blade slid off them like rain. The pattern book is not a legend. I know where the chest went, and I know who has it now."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 60000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990602,
+   "Name": "The Order of the Dragon (2/7): The Chest in the Hold",
+   "Kind": "Board",
+   "Count": 2,
+   "Giver": 20164,
+   "TargetName": "Black Sea Hades Armed Ship",
+   "MinLevel": 96,
+   "Next": 990603,
+   "SkillRewards": {
+    "PROFESSION": 3000000,
+    "SKILL_SEABATTLE": 2000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR201",
+     "Amount": 1
+    }
+   ],
+   "Offer": "The Black Sea pirates took the Order's chest from a Genoese ship off Caffa, and they move it from hold to hold so that nobody can sink the ship that carries it. That is the point: if you sink them, the chest goes to the bottom. You must take them on deck. The Hades crews are the hardest fighters in those waters, so bring every sailor you can berth and a good set of hooks. Board two of their armed ships, beat their captains or smash their wheels, and search the holds.",
+   "Journal": "Board 2 Black Sea Hades Armed Ships and win the fights on their decks to search their holds for the Order's chest, then return to the blacksmith of Istanbul.",
+   "Done": "The chest! But it has been opened: only the armourers' punches are left, and one leaf of the pattern book, the flame-red rank. It is enough to start. Here, I have copied it for you; with Black Gold, Palladium horn and rare iron any master smith or tailor can work from it. The other leaves were taken off before the pirates ever had it."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 40000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990603,
+   "Name": "The Order of the Dragon (3/7): Under the Old Walls",
+   "Kind": "Dig",
+   "Count": 1,
+   "Giver": 20164,
+   "Spot": 87,
+   "Item": "OVR111",
+   "MinLevel": 97,
+   "Next": 990604,
+   "SkillRewards": {
+    "PROFESSION": 2500000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR202",
+     "Amount": 1
+    }
+   ],
+   "Offer": "One of the prisoners you took knew the story. A renegade armourer of the Order sold the chest to the pirates, but he kept the best leaves for himself and buried them outside our city walls, meaning to come back for them. He never did. The ground where they lie is guarded, or so the shepherds say, by things that do not like to be disturbed. Search Istanbul Suburb with care until the ground tells you, and dig the leaves up. Bring them to me.",
+   "Journal": "Search Istanbul Suburb for the renegade armourer's buried pattern leaves (use Explore until you stand on the spot), defeat their guardians, dig them up, and bring them to the blacksmith of Istanbul.",
+   "Done": "Wrapped in waxed linen, and dry after all these years. The green rank is here, written plain; I have copied it for you. But the golden and white leaves are written in Greek letters I cannot read, and the black master's leaf is missing altogether. Maulvi reads Greek."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 20000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990604,
+   "Name": "The Order of the Dragon (4/7): Greek Letters",
+   "Kind": "Deliver",
+   "Count": 1,
+   "Giver": 20164,
+   "Target": 29168,
+   "MinLevel": 97,
+   "Next": 990605,
+   "SkillRewards": {
+    "PROFESSION": 300000
+   },
+   "GiveItems": [
+    {
+     "Name": "OVR111",
+     "Amount": 1
+    }
+   ],
+   "Offer": "Take the leaves to Maulvi. Handle them gently; the linen is all that holds the ink to the vellum. Tell him the green rank is copied and that the rest is in Greek, and ask him to read it for us.",
+   "Journal": "Carry the Order of the Dragon's pattern leaves from the blacksmith to Maulvi, the scholar of Istanbul, so that he can read the Greek.",
+   "Done": "Greek, yes, but not a cipher: these are a gilder's notes. He writes that the golden and white scales are enamelled as the mosaic makers of Saint Sophia did it, gold leaf under glass. He will not say more on paper. I think he meant the reader to go and look."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 40000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990605,
+   "Name": "The Order of the Dragon (5/7): Gold under Glass",
+   "Kind": "Discovery",
+   "Count": 1,
+   "Giver": 29168,
+   "Target": 29168,
+   "TargetName": "St. Sofia Cathedral",
+   "DiscoveryId": 5000100,
+   "Findings": [
+    5000100
+   ],
+   "MinLevel": 98,
+   "Next": 990606,
+   "SkillRewards": {
+    "PROFESSION": 2500000,
+    "SKILL_NAVIGATE": 1500000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR203",
+     "Amount": 1
+    }
+   ],
+   "Offer": "The gilder learned his enamel from the mosaics of a cathedral of Saint Sophia, and the leaf tells which one by the voyage: north across the sea, up the river to the old city of the Rus. Find the cathedral, have the find authenticated, and come back to tell me how the gold lies under the glass. It is a grade 6 find; you will need your best explorer's ship and a well-trained hand at the helm.",
+   "Journal": "Discover the St. Sofia Cathedral (a grade 6 find), have it authenticated, then return to Maulvi in Istanbul to tell him how its mosaics are made.",
+   "Done": "Gold leaf laid on the glass, and the glass set at an angle so that it catches the light: that is the whole secret, and now I can read his notes. The golden rank is plain to me now; here is the copy. The white rank needs one thing more: the black master's leaf, which the pirates' admiral keeps in his own cabin."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 80000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990606,
+   "Name": "The Order of the Dragon (6/7): The Flagship of the Black Sea",
+   "Kind": "Kill",
+   "Count": 1,
+   "Giver": 29168,
+   "TargetName": "The Black Sea Pirate Flagship",
+   "MinLevel": 99,
+   "Next": 990607,
+   "SkillRewards": {
+    "PROFESSION": 4000000,
+    "SKILL_SEABATTLE": 2000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR204",
+     "Amount": 1
+    }
+   ],
+   "Offer": "The Black Sea pirates' admiral bought the master's leaf from the renegade himself and keeps it as a charm. His flagship sails the middle of the Black Sea battlefield, among the Hades rings, and it does not come out alone. Sink it. The leaf is sewn into a banner in his cabin, and banners float.",
+   "Journal": "Sink the Black Sea Pirate Flagship in the Black Sea battlefield and recover the master's leaf, then return to Maulvi in Istanbul.",
+   "Done": "The banner, and the leaf sewn inside it, black ink on black silk. Now the white rank makes sense: the gilder used the master's leaf as his key. Here is the white copy. The black leaf itself belongs at the forge. Take it to the blacksmith and see what he makes of it."
+  },
+  {
+   "Category": "Reborn",
+   "Gold": 100000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "Id": 990607,
+   "Name": "The Order of the Dragon (7/7): The Master's Rank",
+   "Kind": "Talk",
+   "Count": 1,
+   "Giver": 29168,
+   "Target": 20164,
+   "MinLevel": 100,
+   "Next": 0,
+   "SkillRewards": {
+    "PROFESSION": 1000000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR205",
+     "Amount": 1
+    }
+   ],
+   "Offer": "Go back to the forge. The black master's rank was given only to the Order's officers, and I think the blacksmith should be the one to hand it to you. Tell him everything the gilder wrote; he will want to hear it twice.",
+   "Journal": "Return to the blacksmith of Istanbul with the black master's leaf of the Order of the Dragon.",
+   "Done": "The master's rank, the whole book together for the first time in a hundred years. I have copied the black leaf for you. Remember: the pattern makes nothing by itself. You will need Black Gold from the deepest mines, horn from the Palladium beasts of the Imperial Mausoleum, rare iron and rare eaglewood, and a master's hand at the forge and the loom. Wear it well, captain."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "MinLevel": 115,
+   "Id": 990701,
+   "Name": "The Storm Coast (1/5): The Rescued Son",
+   "Kind": "Talk",
+   "Giver": 28000,
+   "Target": 28003,
+   "Next": 990702,
+   "SkillRewards": {
+    "PROFESSION": 500000
+   },
+   "Offer": "You came through the swamp alive, so you can listen. Young Lance, the London guild master's son, is the one we pulled out of the mine cave last spring. He swears this island is the storm coast of the old Spanish pilots' charts, and that the wreck below the cliffs was a treasure galleon carrying an armourer's chest. The barbarians and lizard men up the valley have worn her steel and leather for a generation. He has a plan for that armour and no one mad enough to help him. Go and hear him out; he sits by the fire.",
+   "Journal": "Captain Migna on the Hurricane Island beach wants me to hear out Lance, the rescued son of the London guild master.",
+   "Done": "Migna sent you? Then she thinks you can survive the cliffs. Listen. The wreck was the San Telmo, out of Seville in 1554 with an armourer's chest for the garrison of Cartagena: cuirasses, ropera blades, the pilots' coats. The island took the kit, but the armourer kept his patterns on paper, and paper can be found again. Three men lived through the wreck. One of them sold everything he knew to the corsairs of the Cape route."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "MinLevel": 115,
+   "Id": 990702,
+   "Name": "The Storm Coast (2/5): The Corsairs' Log",
+   "Kind": "Board",
+   "TargetName": "Cape of Good Hope Scorpion Armed Ship",
+   "Giver": 28003,
+   "Next": 990703,
+   "SkillRewards": {
+    "PROFESSION": 1200000
+   },
+   "Offer": "The survivor was the armourer's boy, Tomás. He was taken off the island by a Portuguese carrack bound for the Indies and sold everything he knew to the Scorpion corsairs who hunt the Cape route. Their captains write everything in their logs, prizes and bribes and rumours alike, because their masters count every coin. Grapple one of the Scorpion armed ships off the Cape of Good Hope, beat her captain on his own deck and bring me his log. Sinking her would send the page to the bottom with her.",
+   "Journal": "Board a Cape of Good Hope Scorpion Armed Ship on the Cape route, win the fight on her deck and take her captain's log, then return to Lance on Hurricane Island.",
+   "Done": "Here, in a clerk's hand: 'the boy Tomás, armourer's apprentice of the San Telmo, says his master hid the second copy of the patterns in his workshop in Seville before he sailed, under the forge, for fear of the Inquisition's searchers.' The corsairs never went to look. Seville is a long way from the Cape for a pirate."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 30000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "MinLevel": 115,
+   "Id": 990703,
+   "Name": "The Storm Coast (3/5): Under the Forge",
+   "Kind": "Dig",
+   "Spot": 72,
+   "Giver": 28003,
+   "Next": 990704,
+   "SkillRewards": {
+    "PROFESSION": 1500000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR711",
+     "Amount": 1
+    }
+   ],
+   "Offer": "The armourer was Juan de Orozco, and his shop stood in the street of the swordsmiths in Seville, near the river gate. A dyer works there now and the forge is long cold. Search the ground of the old shop until it gives under your feet and dig. Be quick about it; a man digging in a Spanish town draws questions.",
+   "Journal": "Search Seville City for the buried patterns of the armourer Juan de Orozco (use Explore until you stand on the spot) and dig, then return to Lance on Hurricane Island.",
+   "Done": "An oilcloth bundle, dry after seventy years: the arms pattern of the Seville armoury. The ropera, the sabre, the boarding axe and the arquebus, with the temper of each blade written in the margin. Keep it; any foundry master can work from it. But the coats and the helmets are not here. There is a note in Orozco's hand: 'the cloth patterns to Master Hernando, for safekeeping.'"
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 0,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "MinLevel": 115,
+   "Id": 990704,
+   "Name": "The Storm Coast (4/5): The Tailor's Guild",
+   "Kind": "Deliver",
+   "Giver": 28003,
+   "Target": 20102,
+   "Next": 990705,
+   "SkillRewards": {
+    "PROFESSION": 1000000
+   },
+   "GiveItems": [
+    {
+     "Name": "IDName00004599",
+     "Amount": 1
+    }
+   ],
+   "Offer": "Hernando is a common name among the tailors of Seville, and the guild keeps its masters' papers for a hundred years. Take this strip of lizard hide from the island with you and show it to Hernando the Tailor in Seville. If his guild still holds Orozco's cloth patterns, the hide will tell him who sent you and why.",
+   "Journal": "Take Lance's strip of island hide to Hernando the Tailor in Seville and ask after the cloth patterns of the armourer Juan de Orozco.",
+   "Done": "Orozco's patterns? My great-grandfather kept them; the guild never threw anything away. Here: the conquistador's cuirass and cabasset, the capitán's coat, the piloto mayor's coat, the factor's doublet, the caps and hats to go with them, every piece with its measures. The lining is the hide you carry, boiled in oil and pressed between boards. Nobody in Seville has sewn this since the old king. Take the book to the young man who sent you; he will want to see it."
+  },
+  {
+   "Category": "Reborn",
+   "Count": 1,
+   "Gold": 60000,
+   "Experience": 0,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Amity": 0,
+   "MinLevel": 115,
+   "Id": 990705,
+   "Name": "The Storm Coast (5/5): The Armourer's Book",
+   "Kind": "Talk",
+   "Giver": 20102,
+   "Target": 28003,
+   "SkillRewards": {
+    "PROFESSION": 1800000
+   },
+   "RewardItems": [
+    {
+     "Name": "OVR712",
+     "Amount": 1
+    },
+    {
+     "Name": "OVR713",
+     "Amount": 1
+    }
+   ],
+   "Offer": "Go back to the young man on the storm coast and show him this. Tell him the guild of Seville wants the book back when the island is quiet again; we do not lend for ever.",
+   "Journal": "Bring the tailors' guild book from Hernando in Seville back to Lance on Hurricane Island.",
+   "Done": "Both books, the arms and the cloth. My father will not believe it. Keep them; I am no craftsman. The blades want the barbarians' war-iron and the island's gold, the coats want lizard hide, and all of it is up those cliffs. Bring a good party, and show the smiths of Seville what they have forgotten."
+  }
+ ],
+ "LootDrops": [
+  {
+   "Scenes": [
+    1601020
+   ],
+   "Item": "OVR501",
+   "Amount": 1,
+   "ChancePercent": 50
+  },
+  {
+   "Scenes": [
+    1601020
+   ],
+   "Item": "OVR502",
+   "Amount": 1,
+   "ChancePercent": 2
+  },
+  {
+   "Table": "research:Mountain Samurai",
+   "Item": "OVR501",
+   "Amount": 1,
+   "ChancePercent": 7
+  },
+  {
+   "Table": "research:Mountain Samurai",
+   "Item": "OVR502",
+   "Amount": 1,
+   "ChancePercent": 1
+  },
+  {
+   "Table": "research:Forest Samurai",
+   "Item": "OVR501",
+   "Amount": 1,
+   "ChancePercent": 7
+  },
+  {
+   "Table": "research:Forest Samurai",
+   "Item": "OVR502",
+   "Amount": 1,
+   "ChancePercent": 1
+  },
+  {
+   "Table": "research:Wind Samurai",
+   "Item": "OVR501",
+   "Amount": 1,
+   "ChancePercent": 7
+  },
+  {
+   "Table": "research:Wind Samurai",
+   "Item": "OVR502",
+   "Amount": 1,
+   "ChancePercent": 1
+  },
+  {
+   "Scenes": [
+    1601021
+   ],
+   "Item": "OVR701",
+   "Amount": 1,
+   "ChancePercent": 60
+  },
+  {
+   "Scenes": [
+    1601022
+   ],
+   "Item": "OVR702",
+   "Amount": 1,
+   "ChancePercent": 60
+  },
+  {
+   "Scenes": [
+    1601023,
+    1601024
+   ],
+   "Item": "OVR703",
+   "Amount": 1,
+   "ChancePercent": 30
+  },
+  {
+   "Scenes": [
+    1601023,
+    1601024
+   ],
+   "Item": "OVR711",
+   "Amount": 1,
+   "ChancePercent": 1
+  },
+  {
+   "Scenes": [
+    1601023,
+    1601024
+   ],
+   "Item": "OVR712",
+   "Amount": 1,
+   "ChancePercent": 1
+  },
+  {
+   "Scenes": [
+    1601023,
+    1601024
+   ],
+   "Item": "OVR713",
+   "Amount": 1,
+   "ChancePercent": 1
+  }
+ ]
+}
