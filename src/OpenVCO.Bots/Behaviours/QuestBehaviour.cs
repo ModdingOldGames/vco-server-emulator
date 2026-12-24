@@ -195,7 +195,7 @@ namespace OpenVCO.Bots.Behaviours
                     return Bank(c) != null;
                 case "Bring":
                     return q.Needs.Count > 0 && q.Needs.All(need => c.See.CountOf(need.Item) >= need.Amount
-                        || Seller(c, need.Item) != null || Dropper(c, need.Item) != null);
+                        || Seller(c, need.Item) != null || Dropper(c, need.Item) != null || WildPlant(q, need.Item) is { } plant && PlantScene(c, plant) != 0);
                 default:
                     return false;
             }
@@ -904,6 +904,7 @@ namespace OpenVCO.Bots.Behaviours
             (string item, int amount) = needs.FirstOrDefault(n => Carried(c, q, n.Item) < n.Amount);
             if (item == null) return null;
             int shortBy = amount - Carried(c, q, item);
+            if (WildPlant(q, item) is { } plant && Seller(c, item) == null) return PickPlant(c, plant, shortBy);
             string? dropper = Dropper(c, item);
             if (dropper != null && (preferDrops || Seller(c, item) == null) && _buying != item)
             {
@@ -919,6 +920,62 @@ namespace OpenVCO.Bots.Behaviours
                 return Hunt(c, dropper);
             }
             return Buy(c, q, item, shortBy);
+        }
+
+        /// <summary>The kind of a crop a beginner's task asks for: anyone on it can pick the plant where it grows wild (server
+        /// ClientSession.QuestPlants); null for every other article or task.</summary>
+        private static CropKind? WildPlant(AtlasQuest q, string item) => Crops070.BeginnersTask(q.MaxLevel) ? Crops070.ByCrop(item) : null;
+
+        /// <summary>The nearest land scene where this plant grows wild (0: none within reach).</summary>
+        private static int PlantScene(BotContext c, CropKind plant)
+            => Crops070.WildScenesOf(plant.Seed).Select(scene => (scene, route: c.Atlas.Route(c.See.SceneId, scene))).Where(x => x.route != null)
+                .OrderBy(x => x.route!.Count).Select(x => x.scene).FirstOrDefault();
+
+        private int _plant;
+        private double _plantAt, _noPlantSince;
+
+        /// <summary>Goes to the nearest standing plant of the kind, as the task log's link takes a player, and picks it.</summary>
+        private BehaviourResult PickPlant(BotContext c, CropKind kind, int shortBy)
+        {
+            if (ErrandNpc != null) { CloseDialogue(c, ErrandNpc.Id); EndErrand(); _shop = null; }
+            int scene = PlantScene(c, kind);
+            if (scene == 0) return GiveUp(c, $"no way to where {kind.Crop} grows");
+            if (c.See.SceneId != scene)
+            {
+                _plant = 0;
+                c.Nav.TravelTo(scene);
+                c.Nav.Update();
+                return c.Nav.TravelStatus == NavStatus.Failed ? GiveUp(c, "cannot reach the plants") : BehaviourResult.Running;
+            }
+            Entity? plant = _plant != 0 ? c.World.Find(_plant) : null;
+            if (plant == null || !plant.Visible || plant.Model != kind.Model || c.Time - _plantAt > 90)
+            {
+                plant = c.World.Entities.Values.Where(e => Crops070.IsWildPlantObject(e.Id) && e.Visible && e.Model == kind.Model && e.Id != _plant)
+                    .OrderBy(e => c.See.DistanceTo(e)).FirstOrDefault();
+                _plant = plant?.Id ?? 0;
+                _plantAt = c.Time;
+                _nextPick = 0;
+                if (plant != null) c.Log($"picking {kind.Crop} ({shortBy} to go)");
+            }
+            if (plant == null)
+            {
+                // all picked: they grow again within minutes
+                if (_noPlantSince == 0) _noPlantSince = c.Time;
+                return c.Time - _noPlantSince > 600 ? GiveUp(c, $"no {kind.Crop} grows here") : BehaviourResult.Running;
+            }
+            _noPlantSince = 0;
+            if (c.See.DistanceTo(plant) > 3f)
+            {
+                c.Nav.GoTo(plant.X, plant.Z, 2f);
+                c.Nav.Update();
+                return BehaviourResult.Running;
+            }
+            if (c.Time >= _nextPick)
+            {
+                c.Client.Interact(plant.Id);
+                _nextPick = c.Time + 4;
+            }
+            return BehaviourResult.Running;
         }
 
         private BehaviourResult Buy(BotContext c, AtlasQuest q, string item, int shortBy)

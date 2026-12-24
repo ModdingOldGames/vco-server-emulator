@@ -1,0 +1,787 @@
+{
+  "rcstuckwool": {
+    "Characters": [
+      {
+        "BagLevel": 1,
+        "SlotItemsUsed": [],
+        "BagQuests": {},
+        "Bounties": null,
+        "Buffs": [
+          {
+            "Key": "VIP003",
+            "Until": 0,
+            "Left": 3600,
+            "Stacks": 1
+          }
+        ],
+        "InstanceRuns": {},
+        "ArenaPoints": 0,
+        "ArenaWins": 0,
+        "ArenaLosses": 0,
+        "Name": "Rcstuckwool",
+        "Role": 3001001,
+        "Face": 3101001,
+        "Body": 3401001,
+        "CharModel": "",
+        "Hair": 0,
+        "HairColor": 0,
+        "City": 3,
+        "ShortcutPage": 0,
+        "Titles": [],
+        "Sailors": 10,
+        "Money": 1000,
+        "Bank": 0,
+        "Reputation": 0,
+        "Amity": 0,
+        "Rank": 0,
+        "WarehouseLoad": 0,
+        "LastPort": 1024002,
+        "RulesVersion": 1,
+        "Scene": 1024999,
+        "Position": [
+          238,
+          3.43,
+          -147.4
+        ],
+        "Title": "",
+        "Skills": [
+          {
+            "Id": 0,
+            "Level": 1
+          },
+          {
+            "Id": 1,
+            "Level": 1
+          },
+          {
+            "Id": 2,
+            "Level": 1
+          },
+          {
+            "Id": 3,
+            "Level": 1
+          }
+        ],
+        "Items": {
+          "1": {
+            "Name": "IDName00003637",
+            "Photo": 140101,
+            "Amount": 5,
+            "Cost": 0,
+            "Wear": 0,
+            "MaxLoss": 0,
+            "Bonus": null,
+            "Pet": null
+          },
+          "2": {
+            "Name": "IDName00003649",
+            "Photo": 140201,
+            "Amount": 5,
+            "Cost": 0,
+            "Wear": 0,
+            "MaxLoss": 0,
+            "Bonus": null,
+            "Pet": null
+          },
+          "3": {
+            "Name": "IDName00000248",
+            "Photo": 170317,
+            "Amount": 9,
+            "Cost": 0,
+            "Wear": 0,
+            "MaxLoss": 0,
+            "Bonus": null,
+            "Pet": null
+          }
+        },
+        "Bags": {
+          "1": {
+            "1": {
+              "Name": "IDName00000342",
+              "Photo": 210001,
+              "Amount": 1,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            },
+            "2": {
+              "Name": "IDName00000643",
+              "Photo": 210600,
+              "Amount": 1,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            }
+          },
+          "2": {
+            "1": {
+              "Name": "IDName00000250",
+              "Photo": 170318,
+              "Amount": 5,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            }
+          },
+          "4": {},
+          "6": {},
+          "7": {
+            "1": {
+              "Name": "IDName00004590",
+              "Photo": 140603,
+              "Amount": 300,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            }
+          },
+          "8": {}
+        },
+        "Shortcuts": {
+          "0": {
+            "Kind": 101,
+            "Name": "IDName00006817"
+          },
+          "1": {
+            "Kind": 101,
+            "Name": "IDName00006824"
+          }
+        },
+        "SeaShortcuts": {
+          "0": {
+            "Kind": 101,
+            "Name": "IDName00006825"
+          },
+          "9": {
+            "Kind": 101,
+            "Name": "LayMine"
+          },
+          "10": {
+            "Kind": 101,
+            "Name": "AutoCannon"
+          },
+          "11": {
+            "Kind": 101,
+            "Name": "Other_00000957"
+          }
+        },
+        "Friends": [],
+        "Blacklist": [],
+        "EventProgress": {},
+        "Fleet": [
+          {
+            "Model": 2011001,
+            "Name": "",
+            "Color": 0,
+            "Hull": -1,
+            "Sail": -1,
+            "LevelMove": 1,
+            "LevelFight": 1,
+            "LevelLoad": 1,
+            "ExpMove": 0,
+            "ExpFight": 0,
+            "ExpLoad": 0,
+            "SailCloth": 2900000,
+            "CannonsLeft": 0,
+            "CannonsRight": 0,
+            "CannonName": "",
+            "CannonNameRight": "",
+            "Port": "Athens"
+          }
+        ],
+        "ActiveShip": 0,
+        "Wear": null,
+        "Guild": "",
+        "SeaShortcutPage": 0,
+        "HotbarVersion": 2,
+        "ShortcutsOffered": [
+          "L:IDName00006817",
+          "L:IDName00006824",
+          "S:AutoCannon",
+          "S:IDName00006825",
+          "S:LayMine",
+          "S:Other_00000957"
+        ],
+        "NextLetterId": 1,
+        "Letters": [],
+        "Parcels": [],
+        "NationAmity": {
+          "Ottoman Empire": 30,
+          "Merchant Alliance": 20,
+          "Spain": 20,
+          "Greece": 20,
+          "Tunisia": 20,
+          "Crete Pirates": -100
+        },
+        "AmityVersion": 1,
+        "LearnedSkills": {
+          "SKILL_SWORD": 1
+        },
+        "SkillExperience": {},
+        "Warehouse": {},
+        "GamePoints": 0,
+        "AdvancedSkills": [
+          "SKILL_NAVIGATE"
+        ],
+        "PromotionFees": 0,
+        "PromotionCredit": 0,
+        "TuitionCredit": 0,
+        "UniqueSkills": [],
+        "Drawings": [],
+        "Quests": [
+          {
+            "Id": 745,
+            "Count": 0,
+            "Date": "2026-12-24",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          }
+        ],
+        "CompletedQuests": [
+          {
+            "Id": 740,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 741,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 742,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 743,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 744,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          }
+        ],
+        "ExplorationCounts": {},
+        "ExplorationClaims": [],
+        "Pet": null,
+        "PetOut": "",
+        "PetRoster": [],
+        "PetCapacity": 10,
+        "PkEnabled": false,
+        "Notoriety": 0,
+        "PlayerKills": 0,
+        "PlayerDeaths": 0,
+        "PrisonUntil": 0,
+        "PrisonSecondsLeft": 0,
+        "Bounty": 0,
+        "NotorietyClock": 0,
+        "Discoveries": [
+          5000512
+        ],
+        "AuthenticatedDiscoveries": [
+          5000512
+        ],
+        "ShipRam": "",
+        "ShipHook": "",
+        "ShipRamWear": 0,
+        "ShipHookWear": 0,
+        "ShipNet": null,
+        "SeaBattleReturn": null,
+        "SeaTogglesOnBar": true,
+        "SupplyClock": 0,
+        "ShipName": "",
+        "ShipHull": 400,
+        "ShipSail": 300,
+        "SailorsWounded": 0,
+        "SailCloth": 2900000,
+        "CannonsLeft": 2,
+        "CannonsRight": 2,
+        "CannonName": "IDName00000579",
+        "CannonNameRight": "",
+        "AmmunitionLeft": "IDName00000333",
+        "AmmunitionRight": "IDName00000333",
+        "Ammunition": {
+          "IDName00000333": 100
+        },
+        "ShipsSunk": 0,
+        "ShipRulesVersion": 1,
+        "CrewRestAt": 1798118746,
+        "SeaProtectUntil": 0,
+        "ShipFigurehead": null,
+        "ShipArmour": null,
+        "ShipMine": null,
+        "WorkRoute": 0,
+        "ProfessionLineStarted": false,
+        "VocationExp": 0,
+        "AutoSkills": {},
+        "FleetGroup": "",
+        "PetDictate": 0,
+        "Suits": [
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        ],
+        "QuizCorrect": 0,
+        "QuizAnswered": 0,
+        "QuizDay": "",
+        "QuizToday": 0,
+        "BoatRaceWinnings": 0,
+        "TreasureMaps": [],
+        "TreasurePieceSpots": {}
+      }
+    ],
+    "SharedStorage": {}
+  },
+  "rcstuckflax": {
+    "Characters": [
+      {
+        "BagLevel": 1,
+        "SlotItemsUsed": [],
+        "BagQuests": {},
+        "Bounties": null,
+        "Buffs": [],
+        "InstanceRuns": {},
+        "ArenaPoints": 0,
+        "ArenaWins": 0,
+        "ArenaLosses": 0,
+        "Name": "Rcstuckflax",
+        "Role": 3001001,
+        "Face": 3101001,
+        "Body": 3401001,
+        "CharModel": "",
+        "Hair": 0,
+        "HairColor": 0,
+        "City": 3,
+        "ShortcutPage": 0,
+        "Titles": [],
+        "Sailors": 10,
+        "Money": 1000,
+        "Bank": 0,
+        "Reputation": 0,
+        "Amity": 0,
+        "Rank": 0,
+        "WarehouseLoad": 0,
+        "LastPort": 1024002,
+        "RulesVersion": 1,
+        "Scene": 1024999,
+        "Position": [
+          238,
+          3.43,
+          -147.4
+        ],
+        "Title": "",
+        "Skills": [
+          {
+            "Id": 0,
+            "Level": 1
+          },
+          {
+            "Id": 1,
+            "Level": 1
+          },
+          {
+            "Id": 2,
+            "Level": 1
+          },
+          {
+            "Id": 3,
+            "Level": 1
+          }
+        ],
+        "Items": {
+          "1": {
+            "Name": "IDName00003637",
+            "Photo": 140101,
+            "Amount": 5,
+            "Cost": 0,
+            "Wear": 0,
+            "MaxLoss": 0,
+            "Bonus": null,
+            "Pet": null
+          },
+          "2": {
+            "Name": "IDName00003649",
+            "Photo": 140201,
+            "Amount": 5,
+            "Cost": 0,
+            "Wear": 0,
+            "MaxLoss": 0,
+            "Bonus": null,
+            "Pet": null
+          }
+        },
+        "Bags": {
+          "1": {
+            "1": {
+              "Name": "IDName00000342",
+              "Photo": 210001,
+              "Amount": 1,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            },
+            "2": {
+              "Name": "IDName00000643",
+              "Photo": 210600,
+              "Amount": 1,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            }
+          },
+          "2": {},
+          "4": {},
+          "6": {},
+          "7": {
+            "1": {
+              "Name": "IDName00004590",
+              "Photo": 140603,
+              "Amount": 300,
+              "Cost": 0,
+              "Wear": 0,
+              "MaxLoss": 0,
+              "Bonus": null,
+              "Pet": null
+            }
+          },
+          "8": {}
+        },
+        "Shortcuts": {
+          "0": {
+            "Kind": 101,
+            "Name": "IDName00006817"
+          },
+          "1": {
+            "Kind": 101,
+            "Name": "IDName00006824"
+          }
+        },
+        "SeaShortcuts": {
+          "0": {
+            "Kind": 101,
+            "Name": "IDName00006825"
+          },
+          "9": {
+            "Kind": 101,
+            "Name": "LayMine"
+          },
+          "10": {
+            "Kind": 101,
+            "Name": "AutoCannon"
+          },
+          "11": {
+            "Kind": 101,
+            "Name": "Other_00000957"
+          }
+        },
+        "Friends": [],
+        "Blacklist": [],
+        "EventProgress": {},
+        "Fleet": [
+          {
+            "Model": 2011001,
+            "Name": "",
+            "Color": 0,
+            "Hull": -1,
+            "Sail": -1,
+            "LevelMove": 1,
+            "LevelFight": 1,
+            "LevelLoad": 1,
+            "ExpMove": 0,
+            "ExpFight": 0,
+            "ExpLoad": 0,
+            "SailCloth": 2900000,
+            "CannonsLeft": 0,
+            "CannonsRight": 0,
+            "CannonName": "",
+            "CannonNameRight": "",
+            "Port": "Athens"
+          }
+        ],
+        "ActiveShip": 0,
+        "Wear": null,
+        "Guild": "",
+        "SeaShortcutPage": 0,
+        "HotbarVersion": 2,
+        "ShortcutsOffered": [
+          "L:IDName00006817",
+          "L:IDName00006824",
+          "S:AutoCannon",
+          "S:IDName00006825",
+          "S:LayMine",
+          "S:Other_00000957"
+        ],
+        "NextLetterId": 1,
+        "Letters": [],
+        "Parcels": [],
+        "NationAmity": {
+          "Ottoman Empire": 30,
+          "Merchant Alliance": 20,
+          "Spain": 20,
+          "Greece": 20,
+          "Tunisia": 20,
+          "Crete Pirates": -100
+        },
+        "AmityVersion": 1,
+        "LearnedSkills": {
+          "SKILL_SWORD": 1
+        },
+        "SkillExperience": {},
+        "Warehouse": {},
+        "GamePoints": 0,
+        "AdvancedSkills": [
+          "SKILL_NAVIGATE"
+        ],
+        "PromotionFees": 0,
+        "PromotionCredit": 0,
+        "TuitionCredit": 0,
+        "UniqueSkills": [],
+        "Drawings": [],
+        "Quests": [
+          {
+            "Id": 746,
+            "Count": 0,
+            "Date": "2026-12-24",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          }
+        ],
+        "CompletedQuests": [
+          {
+            "Id": 740,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 741,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 742,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 743,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 744,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          },
+          {
+            "Id": 745,
+            "Count": 1,
+            "Date": "",
+            "Counts": null,
+            "Delivered": 0,
+            "At": 0,
+            "AllianceStep": 0
+          }
+        ],
+        "ExplorationCounts": {},
+        "ExplorationClaims": [],
+        "Pet": null,
+        "PetOut": "",
+        "PetRoster": [],
+        "PetCapacity": 10,
+        "PkEnabled": false,
+        "Notoriety": 0,
+        "PlayerKills": 0,
+        "PlayerDeaths": 0,
+        "PrisonUntil": 0,
+        "PrisonSecondsLeft": 0,
+        "Bounty": 0,
+        "NotorietyClock": 0,
+        "Discoveries": [
+          5000512
+        ],
+        "AuthenticatedDiscoveries": [
+          5000512
+        ],
+        "ShipRam": "",
+        "ShipHook": "",
+        "ShipRamWear": 0,
+        "ShipHookWear": 0,
+        "ShipNet": null,
+        "SeaBattleReturn": null,
+        "SeaTogglesOnBar": true,
+        "SupplyClock": 0,
+        "ShipName": "",
+        "ShipHull": 400,
+        "ShipSail": 300,
+        "SailorsWounded": 0,
+        "SailCloth": 2900000,
+        "CannonsLeft": 2,
+        "CannonsRight": 2,
+        "CannonName": "IDName00000579",
+        "CannonNameRight": "",
+        "AmmunitionLeft": "IDName00000333",
+        "AmmunitionRight": "IDName00000333",
+        "Ammunition": {
+          "IDName00000333": 100
+        },
+        "ShipsSunk": 0,
+        "ShipRulesVersion": 1,
+        "CrewRestAt": 1798118746,
+        "SeaProtectUntil": 0,
+        "ShipFigurehead": null,
+        "ShipArmour": null,
+        "ShipMine": null,
+        "WorkRoute": 0,
+        "ProfessionLineStarted": false,
+        "VocationExp": 0,
+        "AutoSkills": {},
+        "FleetGroup": "",
+        "PetDictate": 0,
+        "Suits": [
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        ],
+        "QuizCorrect": 0,
+        "QuizAnswered": 0,
+        "QuizDay": "",
+        "QuizToday": 0,
+        "BoatRaceWinnings": 0,
+        "TreasureMaps": [],
+        "TreasurePieceSpots": {}
+      }
+    ],
+    "SharedStorage": {}
+  }
+}

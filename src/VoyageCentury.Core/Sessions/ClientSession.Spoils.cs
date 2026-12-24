@@ -169,7 +169,7 @@ public sealed partial class ClientSession
             int slot = Enumerable.Range(1, SpoilsSlots).FirstOrDefault(s => !_spoils.ContainsKey(s));
             if (slot == 0)
             {
-                if (ReceiveIntoBag(item, Context.Data.PhotoOf(item), amount, reason)) AnnounceGain(item, amount);
+                if (ReceiveFound(item, amount, reason)) AnnounceGain(item, amount);
                 continue;
             }
             _spoils[slot] = new Spoil { Item = item, Amount = amount };
@@ -194,9 +194,10 @@ public sealed partial class ClientSession
     {
         if (view != SpoilsView) return false;
         if (!_spoils.TryGetValue(index, out Spoil? spoil) || spoil.Held) return true;
-        if (!ReceiveIntoBag(spoil.Item, Context.Data.PhotoOf(spoil.Item), spoil.Amount, "(spoils taken)"))
+        if (!ReceiveFound(spoil.Item, spoil.Amount, "(spoils taken)"))
         {
-            SystemMessage("Your bag is full.", SystemMessageKind.Prompt);
+            // a full hold was said already, with its numbers
+            if (HoldRefusal(spoil.Item, spoil.Amount) == null) SystemMessage("Your bag is full.", SystemMessageKind.Prompt);
             return true;
         }
         _spoils.Remove(index);

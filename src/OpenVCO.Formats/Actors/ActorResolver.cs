@@ -80,14 +80,14 @@ namespace OpenVCO.Formats.Actors
 
         public string? FindObjectIni(int objectId) => _locator.Find("ini/objects/" + objectId.ToString(CultureInfo.InvariantCulture) + ".ini");
 
-        /// <summary>Resolves an object id. Returns null when ini/objects/&lt;id&gt;.ini does not exist.</summary>
+        /// <summary>Resolves an object id. Returns null when neither ini/objects/&lt;id&gt;.ini nor a plain object's GM exists.</summary>
         /// <param name="objectId">The entity model id (ini/objects/&lt;id&gt;.ini).</param>
         /// <param name="property">Entity property lookup by name (null = not set).</param>
         public ActorRecipe? Resolve(int objectId, Func<string, int?> property)
         {
             string relative = "ini/objects/" + objectId.ToString(CultureInfo.InvariantCulture) + ".ini";
             var ini = LoadIni(relative);
-            if (ini == null) return null;
+            if (ini == null || objectId == IsatisRoot) return PlainObject(objectId);
             var recipe = new ActorRecipe
             {
                 ObjectId = objectId,
@@ -96,6 +96,27 @@ namespace OpenVCO.Formats.Actors
                 IsShip = ini.Global.GetInt("SHIP", 0) != 0,
             };
             Visit(recipe, ini, relative, null, property ?? (_ => null), 0);
+            return recipe;
+        }
+
+        /// <summary>The plant Isatis Root: its GM is the plant (texture banlan), but 4000816.ini is a carrier for another object
+        /// (hidden box 4999999 and 4001803) and draws nothing of it.</summary>
+        private const int IsatisRoot = 4000816;
+
+        /// <summary>
+        /// A plain object (4000001-4009999) whose GM the client ships without a recipe: the 0.70 scenes draw it straight from the
+        /// GM, and 17 of the 24 plant models of the fields (Jute 4000616, Catnip 4000814 ...) are such objects. It is drawn as the
+        /// plants with a recipe are (4000548.ini: one rigid part, MODELTYPE 8, TEX1 object\, TECHNIC 5). Null when no GM exists.
+        /// </summary>
+        private ActorRecipe? PlainObject(int objectId)
+        {
+            if (objectId <= 4000000 || objectId >= 4010000) return null;
+            string? gm = FindGm("object\\" + objectId.ToString(CultureInfo.InvariantCulture));
+            if (gm == null) return null;
+            var recipe = new ActorRecipe { ObjectId = objectId };
+            var part = new ActorPart { Source = "MODELS/object", ModelPath = gm, ModelFolder = "object", Kind = ActorPartKind.Rigid, Technique = 5 };
+            part.TextureFolders.Add("object\\");
+            recipe.Parts.Add(part);
             return recipe;
         }
 

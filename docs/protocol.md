@@ -336,6 +336,7 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `Sell` | `<shopView> <view> <index> <count>` | Sell to shop (shopView = Booth → sell to stall) | impl | handled |
 | `Buy` | `<view> <index> <count>` | Buy from shop / shipyard / booth | impl | handled |
 | `RemoveItem` | `<view> <index>` | Discard bag item | impl | handled |
+| `MoveBagItem` | `<view> <from> <to> <article key>` | OpenVCO only: an article to another slot of its page (bag tabs 1..3, ship pages 6 / 7): empty slot = move, same plain article = one stack, another = the two change places. Refused while the slot is on the cursor, in a trade, on the stall or in the auction's sale slot; ignored when the slot holds another article by then | impl | - |
 | `TakeUp` | `<view> <index> <count>` | Pick item onto cursor; warehouse view = withdraw | impl | handled |
 | `Unlay` | `<slot>` | Unequip slot | impl | handled |
 | `Chuck` | — | Drop/clear cursor item | impl | handled |
@@ -730,7 +731,7 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `3DCT` | object 1 | **[RE]** DLandRole: hides the player's ground/target marker (DIndicator) | C#: `StopAutoAttack` |
 | `3DSE` | `3DSE <effect> <x> <y> <z>` | **[RE]** scene effect at a position (GameProj FUN_100343d0) | defined only (`/script`) |
 | `3DSK` | `3DSK <n>` on a sea object | **[RE]** creates an effect/object by number on a ship (FUN_1003c300) | defined only (`/script`) |
-| `SlotUnlocks` | `SlotUnlocks <bag slots> <most> <ship article slots> <most> <key>,<bag or chest>,<size>,<slots>,<state> ...` | OpenVCO: what each crafted bag and ship chest does for this character. State: `ok`, `used`, `max` (page full), `away` (ship out of reach). Sent at login, on a scene change and after an unlock when something changed; never to an original client | C#: `ClientSession.BagSpace.cs` |
+| `SlotUnlocks` | `SlotUnlocks <bag slots> <most> <ship article slots> <most> <key>,<bag or chest>,<size>,<slots>,<state> ... moves` (`moves`: this server knows `MoveBagItem`) | OpenVCO: what each crafted bag and ship chest does for this character. State: `ok`, `used`, `max` (page full), `away` (ship out of reach). Sent at login, on a scene change and after an unlock when something changed; never to an original client | C#: `ClientSession.BagSpace.cs` |
 | `MakingItemTimer` | `MakingItemTimer <ms>` (0 = stop) | Crafting progress bar | C#: `ClientSession.Crafting.cs`. C++: `game/crafting.cpp` |
 | `MakingItemOK` | `MakingItemOK <recipe>` | Crafting succeeded | same as above |
 | `MakingItemFailed` | `MakingItemFailed <recipe>` | Crafting failed | same as above |

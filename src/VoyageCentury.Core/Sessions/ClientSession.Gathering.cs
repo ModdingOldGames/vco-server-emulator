@@ -261,7 +261,7 @@ public sealed partial class ClientSession
         // does not walk off to stand at the tree ("Tools are necessary Equipment for collection. (You can start collecting
         // Material only after the Tools are equipped.)", 0.70 tooltip Other_00000326 [RE]; no evidence that 0.70 equipped
         // the tool by itself, so it says what to do).
-        if (CannotGather(spot.Node) is { } why)
+        if (CannotGather(spot.Node) is { } why && TaskPlant(spot) == null)
         {
             StopAutoGather();
             PromptOnce(why, SystemMessageKind.Prompt);
@@ -344,7 +344,8 @@ public sealed partial class ClientSession
         ResourceNode node = spot.Node;
         bool able = SkillLevel(node.Skill) > 0 && (node.Tools.Count == 0 || WornTool(node) != null)
             && Sp >= Gameplay.Gathering.SpCost && (node.Skill == PlantingSkill
-                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomFor(y.Item));
+                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomForFind(y.Item));
+        able |= TaskPlant(spot) != null && Sp >= Gameplay.Gathering.SpCost;
         TryGatherAt(node, spot);
         _nextAutoGatherAt = _nextGatherAt;
         if (!able) StopAutoGather();

@@ -264,6 +264,8 @@ half the time, a **crop** as well *(est.)*. Your Planting skill and hoe must rea
 gathering chance above. A picked plant is gone for 3 to 6 minutes *(est.)*, then a new one grows somewhere else in the
 district. Picking costs SP like any gathering attempt.
 
+The Profession Mentor's task [[quest:746|Collect Special Plants]] is an exception for beginners: while it is open, you can pick the Jute and Linen it still needs by hand, without the skill and without a hoe.
+
 ### Sowing and harvesting
 
 1. Stand inside an agricultural district with your hoe worn and **right-click a seed** in your bag. Sowing costs 5 SP

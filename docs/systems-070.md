@@ -506,6 +506,12 @@ What OpenVCO does:
   后，可以摘得种子和农作物" (a click picks seeds and crops). The quest go-to links of Tasks.ini -746 "Collect Special Plants"
   (Jute and Linen in Athens Suburb) are these plants, not NPCs: data/game/npc-hidden.csv keeps them out of the world
   (tester rc8 "Jute and Linen NPCs in suburbs").
+- A beginner's task for plants (746; ClientSession.QuestPlants, tests QuestPlantsTests) [Reborn addition]: while it is open the
+  plants it still lacks are picked by hand, without Planting, level or hoe, and every pick gives the crop itself, no seed and no
+  work EXP, up to the 4 + 4 (stored ones count). Original: the task, its plants, its levels 1-20, and a level limit on *growing*
+  (task.ini 8240301). Ours: the level limit on *picking* (GatheringRules.CanCollect: Jute, level 3, needs Planting 21), for which
+  no source was found, and this exception from it. It holds for tasks with a top level up to Crops070.BeginnerTopLevel that are
+  done once, today 746 alone; the Labour tasks (30 Jute, 40 Linen) keep the ordinary rules.
 - Sowing: right-click a seed (UseItem -> TryPlantSeed) inside a planting node's reach with the hoe worn: the Planting
   stunt Botany Study (US_PLANTING2) >= the seed level L [video: "Special Skill requirement: Botany Study 5"], hoe tier >= L,
   5 SP [video], the gathering chance counted from the Planting level that opens Botany Study L (6L - 5) [estimate]. Success: the crop's work experience and the

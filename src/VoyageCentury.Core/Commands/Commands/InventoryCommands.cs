@@ -171,6 +171,20 @@ public sealed class MoveShipItemCommand : ITextCommand
     }
 }
 
+/// <summary>MoveBagItem &lt;view&gt; &lt;from&gt; &lt;to&gt; &lt;article&gt;: an article to another slot of its page (bag tabs 1..3, ship pages
+/// 6 / 7); the article's key guards against a request that comes too late (ClientSession.BagMoves).</summary>
+public sealed class MoveBagItemCommand : ITextCommand
+{
+    public IEnumerable<string> Names => ["MoveBagItem"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        if (words.Length < 5 || !Arguments.Numbers(words[..4], 3, out int[] values)) return false;
+        session.MoveBagItem(values[0], values[1], values[2], string.Join(' ', words.Skip(4)));
+        return true;
+    }
+}
+
 /// <summary>Cursor commands: HandTo a (wear the held article; i/A/I are not supported) and Chuck (drop the held article back).</summary>
 public sealed class HandToCommand : ITextCommand
 {

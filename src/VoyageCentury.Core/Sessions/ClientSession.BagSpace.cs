@@ -115,14 +115,15 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// Tells the OpenVCO client the capacities and what every bag and chest does for this character, for the tooltips:
-    /// "SlotUnlocks bag bagMax ship shipMax key,kind,size,slots,state ...". Sent when it changed (login, scene, unlock). The
+    /// "SlotUnlocks bag bagMax ship shipMax key,kind,size,slots,state ... moves". The last word says that this server moves
+    /// articles within a page (MoveBagItem); clients up to rc11 skip a word without commas. Sent when it changed (login, scene, unlock). The
     /// 0.70 client has no such command and is not sent one.
     /// </summary>
     private void SendSlotState()
     {
         if (!DrawsItemModels || !_inventorySent) return;
         string line = $"SlotUnlocks {BagCapacity} {ViewId.BagMaxSlots} {BagSpace.ShipCapacity(Character)} {ViewId.ShipArticleMaxSlots} "
-            + string.Join(" ", BagSpace.Unlocks.Select(u => $"{u.Key},{(u.Kind == SlotUnlockKind.Bag ? "bag" : "chest")},{u.Size},{u.Slots},{SlotUnlockState(u)}"));
+            + string.Join(" ", BagSpace.Unlocks.Select(u => $"{u.Key},{(u.Kind == SlotUnlockKind.Bag ? "bag" : "chest")},{u.Size},{u.Slots},{SlotUnlockState(u)}")) + " moves";
         if (line == _slotStateSent) return;
         _slotStateSent = line;
         Send(UiPackets.Custom(line), "(slot unlocks)");

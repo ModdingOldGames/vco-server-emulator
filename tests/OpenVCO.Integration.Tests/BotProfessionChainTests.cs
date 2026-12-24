@@ -15,8 +15,8 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>
 /// A player bot plays the Profession Mentor's chain (0.70 "The Birth of New Hero" 740 to "Slay Pirates" 766) as a player
 /// does: chooses its route, takes lessons, hunts on land and at sea, buys the articles at the shops (another port by sea),
-/// hires sailors, pays in a deposit and hands each step in. Two shortcuts, both logged: 746 asks for Jute a novice cannot
-/// grow (a content gap, reported), so the test hands the plants over; and a sea-battle step (sinking ships: 757, 760, 763,
+/// hires sailors, pays in a deposit and hands each step in. 746's Jute and Linen it picks in the Athens Suburb as any novice
+/// can (ClientSession.QuestPlants). Shortcuts, all logged: a sea-battle step (sinking ships: 757, 760, 763,
 /// 766 and the sea side quests) is credited by the test once the bot has sunk one of its ships, since sinking twenty with
 /// a starter ship (two guns a side, Sea Battle 1) takes hours. 757 and 766 (level 8 and 15 ships) must see a real sinking;
 /// 760's captains and 763's Steel Tooth / Golden Eye ships (level 25 and 35) are beyond a novice and are credited after
@@ -153,7 +153,6 @@ public abstract class BotProfessionChainSegment
         using IDisposable faster = GameClock.Faster(Speed);
         var done = new HashSet<int>();
         DateTime nextState = GameClock.UtcNow;
-        bool plantsGiven = false;
         bool opened = from == First;
         var seaSince = new Dictionary<int, DateTime>();
         var sankFor = new HashSet<int>();
@@ -205,14 +204,6 @@ public abstract class BotProfessionChainSegment
                             $"; {x.p.Id}: kills {x.p.Count}{(x.p.Counts is { Count: > 0 } c ? " (" + string.Join(" ", c.Select(k => $"{k.Key} {k.Value}")) + ")" : "")}"
                             + string.Concat(x.q!.Requires.Select(i => $", {i.Name} {s.Owned(i.Name)}/{i.Amount}")))));
             }
-            // 746 "Collect Special Plants" asks for Jute, a level-3 crop (Botany Study 3: Planting 13) that a novice cannot grow
-            // and nobody sells or drops: a content gap of the chain (reported), so the test hands the plants over
-            lock (server.Context.World.Sync)
-                if (!plantsGiven && s.Character.Quests.Any(q => q.Id == 746))
-                {
-                    plantsGiven = s.GiveItem("IDName00000247", 4) && s.GiveItem("IDName00000245", 4);
-                    Say("746: 4 Jute and 4 Linen given by the test");
-                }
             // sea-battle steps: credited once the bot has sunk one of the ships (see the summary)
             lock (server.Context.World.Sync)
                 foreach (QuestProgress open in s.Character.Quests.ToList())

@@ -123,7 +123,7 @@ public sealed partial class ClientSession
     // Cache homes, not live positions or the player's choice of route. A respawning
     // creature still has a destination and moving changes which home is nearest.
     private sealed record JournalSpot(int Scene, float X, float Z, int MinSeaBattle = 0, bool Encounter = false);
-    private sealed record JournalHunt(string Name, int Amount, int Goal, JournalSpot[] Spots);
+    private sealed record JournalHunt(string Name, int Amount, int Goal, JournalSpot[] Spots, bool Plant = false);
     private readonly Dictionary<(int Target, string Name), JournalSpot[]> _journalHomes = [];
     private readonly Dictionary<string, JournalSpot[]> _journalWaters = [];
 
@@ -134,6 +134,7 @@ public sealed partial class ClientSession
             return Treasures.Spots.TryGetValue(q.Spot, out TreasureSpot? cross)
                 ? [new(DigSiteName(q), p.Count, Math.Max(1, q.Count), [new(cross.Scene, cross.X, cross.Z)])]
                 : [];
+        if (q.Kind == QuestKind.Bring) return JournalPlants(q);
         if (q.Kind is not (QuestKind.Kill or QuestKind.Board)) return [];
         JournalHunt Hunt(string name, int count, int goal)
         {
@@ -303,8 +304,10 @@ public sealed partial class ClientSession
         var named = contacts.Where(n => description.Contains(n.Name, StringComparison.OrdinalIgnoreCase) || description.Contains(n.Called, StringComparison.OrdinalIgnoreCase)).Select(n => n.Id).ToHashSet();
         // the roles the prose names, as players see them (docs/npc-names.md): matched above by their 0.70 names
         description = Personal(description, contacts.Concat(QuestNpcs(q))) + Tr(optional);
+        // a chain step starts by itself, so its tip is read here or nowhere
+        if (q.Tip.Length > 0) description += English ? $" Tip: {q.Tip}" : Tr(" Tip: {0}").Replace("{0}", Tr(q.Tip));
         var steps = q.Targets.Select(t => $"{DialogueText(t.Name)}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
-            .Concat(q.Requires.Select(i => $"{ItemName(i.Name)}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
+            .Concat(q.Requires.Select(i => $"{Tr(TaskArticleName(q, i.Name))}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
         return new
         {
             q.Id, Title = QuestTitle(q), Category = DialogueText(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,

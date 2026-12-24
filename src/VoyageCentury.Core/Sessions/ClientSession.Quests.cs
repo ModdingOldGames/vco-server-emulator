@@ -222,7 +222,7 @@ public sealed partial class ClientSession
             return Objective(template, amount, names);
         }
         ObjectivePart count = Named(quest.Count.ToString()), coins = Named(Silver(quest.Count));
-        IEnumerable<(int, string)> requires = quest.Requires.Select(i => (i.Amount, ItemName(i.Name)));
+        IEnumerable<(int, string)> requires = quest.Requires.Select(i => (i.Amount, TaskArticleName(quest, i.Name)));
         var parts = new List<ObjectivePart>
         {
             quest.Kind switch
@@ -233,7 +233,7 @@ public sealed partial class ClientSession
                 QuestKind.Dig when quest.Item.Length > 0 => Objective("dig up {0} at the {1}", Named(ItemName(quest.Item)), Named(DigSiteName(quest))),
                 QuestKind.Dig => Objective("dig at the {0}", Named(DigSiteName(quest))),
                 QuestKind.Bring when quest.Requires.Count > 0 => Amounts("bring {0} {1}", requires),
-                QuestKind.Bring => Objective("bring {0} {1}", count, Named(ItemName(quest.Item))),
+                QuestKind.Bring => Objective("bring {0} {1}", count, Named(TaskArticleName(quest, quest.Item))),
                 QuestKind.Visit => Objective("travel to {0}", Named(quest.TargetName.Length > 0 ? quest.TargetName : ItemName(Context.Data.SceneNameKeyOf(quest.Scene)))),
                 QuestKind.Discovery when quest.MoveRequired > 0 => Objective(AllianceObjective(quest)),
                 QuestKind.Discovery => Objective("discover and authenticate {0}", Named(quest.TargetName)),
@@ -609,11 +609,12 @@ public sealed partial class ClientSession
     /// counted per article in QuestProgress.Counts [server: makes the quest completable].
     /// </summary>
     public bool OversizeQuest(QuestDefinition quest)
-        => Rule.Economy.PartialQuestDelivery && quest.Kind is QuestKind.Bring or QuestKind.Kill && quest.Requires.Count > 0
+        => Rule.Economy.PartialQuestDelivery && quest.Kind is QuestKind.Bring or QuestKind.Kill or QuestKind.Discovery && quest.Requires.Count > 0
            && (quest.Requires.Sum(item => Unstackable(item.Name) ? Math.Max(1, item.Amount) : 1) > ViewId.BagBaseSlots
                // goods and provisions ride in the hold (Loading Capacity): handed in trip by trip like the carrying quests
                // (a Kill step's goods too: 745 asks 10 Wool of weight 30, the whole hold of a novice's ship)
-               || quest.Requires.Any(item => Math.Max(1, item.Amount) > 1 && InHold(new ItemStack { Name = item.Name })));
+               // and one each of many goods: 65102 asks for nine, 335 loads together
+               || quest.Requires.Where(item => InHold(new ItemStack { Name = item.Name })).Sum(item => Math.Max(1, item.Amount)) > 1);
 
     /// <summary>Articles of an oversize quest (OversizeQuest) already handed in.</summary>
     private static int Handed(QuestProgress? progress, string item) => progress?.Counts?.GetValueOrDefault(item) ?? 0;
@@ -647,7 +648,7 @@ public sealed partial class ClientSession
                 // a Kill step's Count is its kills: only a Bring step counts its articles there
                 if (quest.Kind != QuestKind.Kill)
                 {
-                    progress.Count = Carried(quest, progress);
+                    progress.Count = StandingProgress(quest, progress);
                     ReportProgress(row, progress.Count);
                 }
                 SystemMessage($"{QuestTitle(quest)}: you hand over {string.Join(", ", parts)}.", SystemMessageKind.Prompt);

@@ -15,6 +15,9 @@ public sealed partial class Generator
 {
     private const string GunsTip = "At your level the guns win where the hooks lose; for the Iron Fists, buy a Light Armed Ship at the Athens shipyard.";
 
+    // 746 "Collect Special Plants": where its plants are and that the trader's Linen is another article (ClientSession.QuestPlants)
+    private const string PlantsTip = "Both plants grow wild in the Athens Suburb. Click one to pick it: you need no skill and no hoe. The Linen a Trader sells is cloth, not the plant.";
+
     private void ApplyRepeatableTaskPay070()
     {
         int once = 0, capped = 0;
@@ -39,6 +42,7 @@ public sealed partial class Generator
                 capped++;
             }
         foreach (QuestOut quest in _quests.Where(q => q.Id is 757 or 766)) quest.Tip = GunsTip;
+        foreach (QuestOut quest in _quests.Where(q => q.Id == 746)) quest.Tip = PlantsTip;
         _notes.Add($"repeatable task pay: {once} tasks give their gear the first time only, {capped} sea tasks capped at one level");
     }
 }

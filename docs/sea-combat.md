@@ -702,7 +702,8 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   level, burn 35..1002 a second over 25 s, WikiHouse) and Smoke Thrower series IDName00003614-3623 (range 10 + 3 a level,
   -13..-40 % accuracy for 20..40 s); prices / durability as the hook of the level; sold beside the hooks of the same level. The Grappling stunt (US_HOOK)
   with a thrower fitted throws instead of boarding: fire burns the hull every second (**Greek Fire** +5..25 %); smoke
-  takes its percent off an NPC ship's hit chance (players: 3 stacks of Smoke). The Tracer Thrower series is not served.
+  takes its percent off an NPC ship's hit chance (players: 3 stacks of Smoke). Pictures: the 0.70 set has a row of ten for
+  each kind (190581-190620: Mechanical Hook, Greek Fire, Smoke, Tracer), `data/game/item-pictures.json`. The Tracer Thrower series is not served.
 * **Tooltips**: the mine articles carry the 0.70 / BBO tooltip fields BlastRadius, BlastHarm, DetonateTime (timed),
   TriggerRange (contact), AdhereRange (sticky) and ShowRange (half-submerge).
 * **Bots** (OpenVCO.Bots BotCombatSkills.LayMine): a bot ship with a mine in its cell drops a contact mine across the path

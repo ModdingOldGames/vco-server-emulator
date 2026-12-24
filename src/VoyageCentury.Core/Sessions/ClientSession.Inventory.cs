@@ -17,6 +17,8 @@ public sealed partial class ClientSession
     private int _handSlot;
 
     private const int MostAtOnce = 99;
+    /// <summary>Provisions and rounds of ammunition in one purchase: a crew eats hundreds, 99 at a time was a chore.</summary>
+    private const int SuppliesAtOnce = 10_000;
     private const int EquipmentType = 10;
     private const string CannotAfford = "Sorry, your load or amount of silver coins is not enough to purchase so much goods.";
 
@@ -88,6 +90,16 @@ public sealed partial class ClientSession
         _ => null,
     };
 
+    /// <summary>The picture a stack shows: its own number, or the catalogue's when it has none or was stored with the number
+    /// its kind once shared (every buff article the red potion, every cannon and thrower the plain cannon). Only what is sent
+    /// changes, never the stored stack.</summary>
+    private static int PictureOf(ItemStack item)
+    {
+        int shared = ItemCatalog.Text(item.Name, "GoodsType") is "Cannon" or "Hook" ? SeaWeapons.ThrowerPhoto : GeneratedContent.BuffArticlePhoto;
+        return item.Photo != 0 && item.Photo != shared ? item.Photo
+            : ItemCatalog.PictureOf(item.Name) is not 0 and var picture ? picture : item.Photo;
+    }
+
     /// <remarks>Every item view of every window goes through here (bags, warehouse, stall, auction, trade, parcels). A stack
     /// stored without its picture number takes it from the catalogue; the clients draw a plain disc for picture 0.</remarks>
     public static PropertyBag ItemProperties(ItemStack item, int slot, int? cost = null)
@@ -97,7 +109,7 @@ public sealed partial class ClientSession
             ["Name"] = item.Name,
             ["Index"] = slot,
             ["Amount"] = item.Amount,
-            ["Photo"] = item.Photo != 0 ? item.Photo : ItemCatalog.PictureOf(item.Name),
+            ["Photo"] = PictureOf(item),
             ["Kind"] = 1,
             ["ItemType"] = 1,
         };
@@ -726,10 +738,16 @@ public sealed partial class ClientSession
             SystemMessage("Purchasing Skill Level insufficient, cannot Purchase the Goods!", SystemMessageKind.Prompt);
             return 0;
         }
-        long most = Math.Min(RoomFor(entry.Name), entry.Cost > 0 ? Money / entry.Cost : MostAtOnce);
-        if (most <= 0) SystemMessage(CannotAfford, SystemMessageKind.Prompt);
+        int room = RoomFor(entry.Name);
+        long most = Math.Min(room, entry.Cost > 0 ? Money / entry.Cost : room);
+        if (most <= 0) SystemMessage(entry.Name != ProvisionItem ? PurchaseRefusal(entry, 1)
+            : room <= 0 ? $"Your ship's hold is full: load {ShipLoad}/{ShipLoadMax}." : "You do not have enough silver.", SystemMessageKind.Prompt);
         return (int)Math.Max(0, most);
     }
+
+    /// <summary>Why so many cannot be bought: the ship's load with its numbers when the silver is there, else the client's own words.</summary>
+    private string PurchaseRefusal(ShopEntry entry, int count)
+        => Money >= (long)entry.Cost * count && HoldRefusal(entry.Name, count) is { } full ? full : CannotAfford;
 
     /// <summary>What a trader's buy offer for these goods would allow, without the refusal messages (0: refused, as
     /// MostBuyable; ignores the purse).</summary>
@@ -742,7 +760,7 @@ public sealed partial class ClientSession
         {
             if (!HasRoomFor(name)) return 0;
             float each = ItemCatalog.Weight(name);
-            return each <= 0 ? MostAtOnce : (int)Math.Clamp((ShipLoadMax - ShipLoad) / each, 0, MostAtOnce);
+            return each <= 0 ? SuppliesAtOnce : (int)Math.Clamp((ShipLoadMax - ShipLoad) / each, 0, SuppliesAtOnce);
         }
         if (TradeGoods(name))
         {
@@ -769,7 +787,7 @@ public sealed partial class ClientSession
         if (most <= 0) return true;
         if (count > most)
         {
-            SystemMessage(CannotAfford, SystemMessageKind.Prompt);
+            SystemMessage(PurchaseRefusal(entry, count), SystemMessageKind.Prompt);
             return true;
         }
         if (TradeGoods(entry.Name))

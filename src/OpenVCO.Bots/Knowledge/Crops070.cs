@@ -106,6 +106,14 @@ namespace OpenVCO.Bots.Knowledge
         public static int SkillFor(int level) => Math.Max(1, 6 * StuntFor(level) - 5);
 
         /// <summary>
+        /// A task whose top level is at most this is a beginner's: the wild plants it asks for can be picked without skill, study
+        /// or hoe (server ClientSession.QuestPlants) [Reborn addition: no 0.70, period or BBO source gives a level for picking].
+        /// </summary>
+        public const int BeginnerTopLevel = 20;
+
+        public static bool BeginnersTask(int maxLevel) => maxLevel > 0 && maxLevel <= BeginnerTopLevel;
+
+        /// <summary>
         /// The hoes and the highest seed level each grows (itemprops.json GatherLevelMax; 0 = any): Inferior Hoe 3, Hoe 7,
         /// High-level Hoe any.
         /// </summary>

@@ -34,6 +34,8 @@ public sealed class ThrowerDefinition
     /// <summary>"Fire" (burns the target ship), "Smoke" (lowers its cannon accuracy), "Slow" (a Mechanical Hook: the target
     /// loses speed) or "Tracer" (a Tracer Thrower marks the target: the thrower's own cannons hit better).</summary>
     public string Kind { get; init; } = "";
+    /// <summary>Picture number (item-pictures.json).</summary>
+    public int Photo { get; init; } = SeaWeapons.ThrowerPhoto;
     public int Level { get; init; }
     public float Range { get; init; }
     /// <summary>Fire: hull burnt over <see cref="SeaWeapons.FireSeconds"/>; Smoke: hit rating taken off; Slow: speed taken
@@ -65,6 +67,7 @@ public static class SeaWeapons
     /// (5 series x 10 levels) [estimate: no client table names them; 190101 is the cannonball].</summary>
     public const int MinePhoto = 190524;
     public const int FirstMineKey = 4807;
+    /// <summary>What a thrower shows that item-pictures.json does not list: the plain cannon.</summary>
     public const int ThrowerPhoto = 160101;
     /// <summary>A fire thrower's burn lasts this long (research: "burn/25s").</summary>
     public const int FireSeconds = 25;
@@ -165,6 +168,7 @@ public static class SeaWeapons
             }
         }
         var throwers = new Dictionary<string, ThrowerDefinition>(StringComparer.Ordinal);
+        Dictionary<string, int> pictures = GeneratedContent.ArticlePictures(settings);
         foreach ((string kind, string suffix) in ThrowerSeries)
         {
             List<string> keys = names.Where(pair => pair.Key.StartsWith("IDName", StringComparison.Ordinal)
@@ -177,6 +181,7 @@ public static class SeaWeapons
                 {
                     Key = keys[i],
                     Kind = kind,
+                    Photo = pictures.GetValueOrDefault(keys[i], ThrowerPhoto),
                     Level = level,
                     // fire 25 + 5 a level; smoke, mechanical hook and tracer 10 + 3 a level (WikiHouse) [research high]
                     Range = kind == "Fire" ? 25 + 5 * (level - 1) : 10 + 3 * (level - 1),
@@ -222,7 +227,7 @@ public static class SeaWeapons
         foreach (ThrowerDefinition thrower in Throwers.Values)
             props[thrower.Key] = new Dictionary<string, object>(StringComparer.Ordinal)
             {
-                ["Photo"] = (long)ThrowerPhoto, ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = "Hook", ["Weight"] = (long)ThrowerWeight,
+                ["Photo"] = (long)thrower.Photo, ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = "Hook", ["Weight"] = (long)ThrowerWeight,
                 ["Level"] = (long)thrower.Level, ["DFG"] = (long)thrower.Durability, ["DFGMax"] = (long)thrower.Durability,
                 ["ShipArmType"] = 5L, ["NeedSkill"] = "SKILL_SEABATTLE", ["NeedSkillLevel"] = (long)thrower.Level,
                 ["GrappleRange"] = (long)thrower.Range, ["Thrower"] = thrower.Kind,
@@ -241,7 +246,7 @@ public static class SeaWeapons
         foreach (MineDefinition mine in Mines.Values)
             if (goods.TryAdd(mine.Key, new GoodsDefinition { Photo = MineIcon(mine.Key), Price = mine.Price })) added++;
         foreach (ThrowerDefinition thrower in Throwers.Values)
-            if (goods.TryAdd(thrower.Key, new GoodsDefinition { Photo = ThrowerPhoto, Price = thrower.Price })) added++;
+            if (goods.TryAdd(thrower.Key, new GoodsDefinition { Photo = thrower.Photo, Price = thrower.Price })) added++;
         foreach (NpcDefinition npc in npcs.Values)
         {
             if (npc.Shop == null || !npc.Shop.TryGetValue(18, out List<string>? shelf)) continue;

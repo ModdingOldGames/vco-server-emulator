@@ -164,7 +164,7 @@ no longer be offered.
   any lesson at the [[npc:100|Skill Tutor]] next to Verne. The weapon reward is picked to suit your profession.
 - **Steps 3-6** (seafood, potions, hunting, wool): crabs and turtles on the [[scene:1024002|Athens Port]] beach,
   pheasants, foxes, goats and rams in [[scene:1024999|Athens Suburb]]. Buy the potions in a city shop.
-- **Steps 7-8** (plants and tools): gather or buy the plants, buy or make the tools.
+- **Steps 7-8** (plants and tools): the Jute and Linen of step 7 grow wild in [[scene:1024999|Athens Suburb]]. Click a plant to pick it: on this task you need no skill and no hoe. The Linen a Trader sells is cloth and does not count. Then buy or make the tools.
 - **Steps 9-10**: step 9 asks for Bare-handed Fighting, which you already have, so it completes at once; then beat the [[monster:260|Depressed Poet]] in the suburb - he hits
   back hard, so bring potions.
 - **Steps 11-14** (first business and first voyage): buy goods, load 1,000 provisions and 50 sailors; [[quest:752|The First Order]] and [[quest:753|Hunger Threat]]

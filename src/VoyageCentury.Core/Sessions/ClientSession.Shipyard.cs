@@ -281,7 +281,7 @@ public sealed partial class ClientSession
         if (view == SeaPackets.YardAmmunitionView && Sea.Data.FindAmmunition(name) is { } ammunition)
         {
             price = ammunition.Price * Math.Max(1, ammunition.Lot);
-            most = 99;
+            most = SuppliesAtOnce / Math.Max(1, ammunition.Lot);
         }
         else if (view == SeaPackets.YardEquipmentView && Sea.Data.FindCannon(name) is { } cannon
             && cannon.Grade <= Math.Max(1, UniqueSkillLevel("US_CANNON")) && cannon.Grade <= Math.Max(1, ShipTier))
@@ -338,12 +338,11 @@ public sealed partial class ClientSession
         if (index < 1 || index > shelf.Count) return true;
         EnsureShipState();
         string name = shelf[index - 1];
-        quantity = Math.Clamp(quantity, 1, 99);
-
         if (view == SeaPackets.YardAmmunitionView && Sea.Data.FindAmmunition(name) is { } ammunition)
         {
             int lot = Math.Max(1, ammunition.Lot);
-            int cost = ammunition.Price * lot * quantity;
+            quantity = Math.Clamp(quantity, 1, SuppliesAtOnce / lot);
+            long cost = (long)ammunition.Price * lot * quantity;
             if (!PayShipyard(cost)) return true;
             AddAmmunition(name, lot * quantity);
             SystemMessage($"{lot * quantity} rounds were loaded into the magazine ({Character.Ammunition![name]} aboard).");
@@ -352,6 +351,7 @@ public sealed partial class ClientSession
             return true;
         }
 
+        quantity = Math.Clamp(quantity, 1, 99);
         if (view == SeaPackets.YardEquipmentView && IsShipArm(name))
         {
             BuyShipArm(name);
@@ -628,7 +628,7 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, ShipyardOption.Leave, "Goodbye"),
         ]), "(shipyard dialogue)");
 
-    private bool PayShipyard(int cost)
+    private bool PayShipyard(long cost)
     {
         if (cost <= 0) return true;
         if (Money < cost)

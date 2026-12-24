@@ -25,7 +25,7 @@ public sealed class NoCashShopTests
     /// <summary>Data files and the paths in them that only define articles (no grant): names, item rows, buff links, sources.</summary>
     private static readonly HashSet<string> DefinitionFiles = new(StringComparer.OrdinalIgnoreCase)
     {
-        "strings.json", "buffs.json", "itemprops.json", "no-cash-shop.json", "research070.json", "summary.json", "resources.json",
+        "strings.json", "buffs.json", "itemprops.json", "no-cash-shop.json", "item-pictures.json", "research070.json", "summary.json", "resources.json",
         "catalog-items.json", "catalog-quests.json", "catalog-recipes.json", "catalog-ships.json", "catalog-skills.json", "catalog-tooltips.json",
     };
 

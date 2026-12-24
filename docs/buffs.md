@@ -72,7 +72,10 @@ BF0837-39, BF0843-45).
 **Articles**: a buff whose title is an article's English name (namelist.idres) is applied by using that article (Guardian
 spells DJ003156-58, Physical strengthening / Swiftness / Windspeed medicines DJ003159-63, blessed pellets DJ003164-67,
 Sailor-summoning Flag DJ003168, Scuding / High Wind spells DJ003192-93, phase-3 practice scrolls DJ0036xx, ...). Articles
-the server did not know get medicine item properties, the healing potion icon (140101) and 20,000 silver [server].
+the server did not know get medicine item properties and 20,000 silver [server].
+**Pictures**: `data/game/item-pictures.json` gives each of these articles its picture number, with the source: the picture
+0.70 names for the effect (`Buffs.ini` Image), the stones' pictures from BBO's `ArmHole.ini`, else our choice from the 0.70
+set. Only an article missing there shows the red healing potion (140101); a test fails when the Apothecary sells one.
 Curated mappings for articles the server already sold [server, by meaning]: Rage/Defence/Speedup Liquid Medicine (NEW_004-006)
 -> AT1/DF1/Dodge1, Taibao pills (NEW_007/008) -> MaxHP1 / HuiChunShu1 (Rejuvenation), Low/Secondary/High Incitantia ->
 BF0514 "Incitants Potion" for 60/120/180 s. The **Apothecary** (server NPC 131, Athens city, next to the Alchemist) sells

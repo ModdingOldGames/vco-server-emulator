@@ -1,3 +1,4 @@
+using OpenVCO.Bots.Knowledge;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
@@ -53,9 +54,9 @@ public sealed partial class ClientSession
         var dropped = new List<(string, int)>();
         foreach ((string item, int amount) in RollLoot(monster))
         {
-            if (!ReceiveIntoBag(item, Context.Data.PhotoOf(item), amount, "(loot)"))
+            if (!ReceiveFound(item, amount, "(loot)"))
             {
-                SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
+                if (HoldRefusal(item, amount) == null) SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
                 break;
             }
             dropped.Add((item, amount));
@@ -94,6 +95,8 @@ public sealed partial class ClientSession
     /// </summary>
     public bool TryGather()
     {
+        // a plant a beginner's task asks for, at the player's feet (ClientSession.QuestPlants)
+        if (TaskPlantInReach() is { } wanted) return OnGatherSpotClicked(wanted.Id);
         ResourceNode? node = NodeInReach();
         if (node == null) return false;
         // an agricultural district: harvest a ripe plant, sow a seed, else pick wild plants for seeds (ClientSession.Farming)
@@ -108,7 +111,9 @@ public sealed partial class ClientSession
     {
         GatheringRules rules = Gameplay.Gathering;
         int level = SkillLevel(node.Skill);
-        if (CannotGather(node) is { } why)
+        CropKind? taskPlant = spot != null ? TaskPlant(spot) : null;
+        string? why = CannotGather(node);
+        if (why != null && taskPlant == null)
         {
             // said once, not at every stroke or click (Soldier96 2026-12-18 TOOL-01)
             PromptOnce(why, SystemMessageKind.System);
@@ -132,7 +137,8 @@ public sealed partial class ClientSession
         SetSp(Sp - rules.SpCost);
         // the worker faces the clicked tree, rock or plant, not the way he last walked
         if (spot != null) Mover?.Face(spot.X, spot.Z);
-        PlayAction(Context.Data.Actions.IndexOf(GatherActionCode(node.Skill)) is >= 0 and int work ? work : 0, "(work)");
+        // picked by hand: the plain pick-up, no hoe to swing
+        PlayAction(Context.Data.Actions.IndexOf(GatherActionCode(why == null ? node.Skill : "")) is >= 0 and int work ? work : 0, "(work)");
         if (tool != null) WearGatheringTool(tool, rules);
         if (AtSea && node.Skill == "SKILL_HALIEUTICS") ShowFishingNet();
 
@@ -144,7 +150,9 @@ public sealed partial class ClientSession
         if (node.Skill == PlantingSkill)
         {
             var seeds = yields.Where(y => rules.CanCollect(y.Level, level, study, cap)).ToList();
-            if (seeds.Count == 0) { SystemMessage("Your planting level or hoe is too low for these seeds."); return; }
+            // a task's plant the worker could not pick on his own account
+            if (taskPlant != null && (why != null || !seeds.Any(y => y.Item == taskPlant.Seed))) { PickTaskPlant(spot!, taskPlant); return; }
+            if (seeds.Count == 0) { SystemMessage(CannotPickMessage(spot, yields, cap, tool)); return; }
             var best = seeds.MaxBy(y => y.Level)!;
             yield = CombatRules.Chance(25) ? seeds.Where(y => y.Level < best.Level).MaxBy(y => y.Level) ?? best : best;
         }
@@ -163,17 +171,18 @@ public sealed partial class ClientSession
             if (rules.FailureExperience(Rule.Skills.WorkExperienceAt(yield.Level)) is > 0 and int consolation) GainSkillExperience(node.Skill, consolation);
             return;
         }
-        if (!ReceiveIntoBag(yield.Item, Context.Data.PhotoOf(yield.Item), 1, "(gathered)"))
+        if (!ReceiveFound(yield.Item, 1, "(gathered)"))
         {
-            SystemMessage("Your bag is full.");
+            if (HoldRefusal(yield.Item, 1) == null) SystemMessage("Your bag is full.");
             return;
         }
         AnnounceGain(yield.Item, 1);
         // a wild plant gives "seeds and crops" and is gone once picked (17173 guide 14; WildPlants)
         if (spot != null && WildPlants.IsWildPlant(spot))
         {
-            if (OpenVCO.Bots.Knowledge.Crops070.BySeed(yield.Item) is { } plant && CombatRules.Chance(WildPlants.CropChancePercent)
-                && ReceiveIntoBag(plant.Crop, Context.Data.PhotoOf(plant.Crop), 1, "(gathered)"))
+            // a plant a beginner's task still lacks gives its crop for certain
+            if ((taskPlant ?? Crops070.BySeed(yield.Item)) is { } plant && (taskPlant != null || CombatRules.Chance(WildPlants.CropChancePercent))
+                && ReceiveFound(plant.Crop, 1, "(gathered)"))
                 AnnounceGain(plant.Crop, 1);
             StopAutoGather();
             WildPlants.Of(Context).Picked(spot);

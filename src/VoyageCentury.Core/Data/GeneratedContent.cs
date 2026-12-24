@@ -113,15 +113,37 @@ public static class GeneratedContent
         foreach ((string key, GoodsDefinition definition) in Read<ItemFile>(settings, "items.json")?.Goods ?? [])
             if (goods.TryAdd(key, definition)) added++;
             else if (definition.ShopPrice > 0 && goods[key].ShopPrice == 0) goods[key].ShopPrice = definition.ShopPrice; // NPC price of a hand-made article
-        // Articles that exist for their buff (buffs.json ItemProps): a potion icon and a price [server: the client has neither].
+        // Articles that exist for their buff (buffs.json ItemProps): a picture (item-pictures.json) and a price [server].
         if (BuffItemProps(settings) is { ValueKind: JsonValueKind.Object } buffItems)
+        {
+            Dictionary<string, int> pictures = ArticlePictures(settings);
             foreach (JsonProperty item in buffItems.EnumerateObject())
-                if (goods.TryAdd(item.Name, new GoodsDefinition { Photo = BuffArticlePhoto, Price = BuffArticlePrice })) added++;
+                if (goods.TryAdd(item.Name, new GoodsDefinition { Photo = pictures.GetValueOrDefault(item.Name, BuffArticlePhoto), Price = BuffArticlePrice })) added++;
+        }
         return added;
     }
 
-    /// <summary>Icon of buff articles the client gives no picture (the healing potion's) [server].</summary>
+    /// <summary>The low-level healing potion's icon: what a buff article shows that item-pictures.json does not list [server].</summary>
     public const int BuffArticlePhoto = 140101;
+
+    /// <summary>Picture number per buff article and thrower (hand-made data/game/item-pictures.json, with the source of each number).</summary>
+    public static Dictionary<string, int> ArticlePictures(EmulatorSettings settings)
+    {
+        string path = settings.Resolve("data\\game\\item-pictures.json");
+        var pictures = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (!File.Exists(path)) return pictures;
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+            foreach (JsonElement row in document.RootElement.GetProperty("Pictures").EnumerateArray())
+                if (row.GetProperty("Photo").GetInt32() is > 0 and var photo) pictures[row.GetProperty("Key").GetString()!] = photo;
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException or KeyNotFoundException or InvalidOperationException)
+        {
+            Log.Warn("Content", $"item-pictures.json not read: {exception.Message}");
+        }
+        return pictures;
+    }
 
     /// <summary>Shop price of a buff article (the item mall's points have no silver price) [server].</summary>
     public const int BuffArticlePrice = 20000;

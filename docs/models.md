@@ -28,6 +28,11 @@ They were not traced instruction by instruction in `GameProj.dll`/`Model.dll`. R
 
 ## 2. ini/objects/<id>.ini
 
+Some plain objects (4000001-4009999) have a GM in `MODELS/object` and no ini: the scenes place them directly. 17 of the 24
+plant models are among them (Jute 4000616, Catnip 4000814). `ActorResolver` draws such an id as the plants with an ini are
+drawn (4000548.ini): one rigid part, textures from `TEXTURES/object`, TECHNIC 5. Isatis Root
+(4000816) is drawn the same way: its ini is a carrier for another object (hidden box 4999999 and 4001803).
+
 The generic INI reader applies (formats.md). The global section and the named sections are processed in file order.
 
 * A section with **`MODEL`** is one GM part:

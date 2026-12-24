@@ -58,7 +58,7 @@ public sealed partial class ClientSession
     private int AllianceProgress(QuestDefinition q, QuestProgress p)
     {
         if (q.RaiderTier > 0) return ActiveShipType.Kind == 2 && ShipTier >= q.RaiderTier ? 1 : 0;
-        int carried = q.Requires.Count == 0 ? 0 : Carried(q);
+        int carried = q.Requires.Count == 0 ? 0 : Carried(q, p);
         if (q.Id >= 950000)
         {
             if (q.Id == 950301 && p.AllianceStep == 3 && AuthenticatedDiscoveries.Contains(4000905)) return 3 + carried;

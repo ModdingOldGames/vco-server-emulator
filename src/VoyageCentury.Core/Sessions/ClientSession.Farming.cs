@@ -189,7 +189,7 @@ public sealed partial class ClientSession
             int minutes = Math.Max(1, (left + 59) / 60);
             return $"This {name} belongs to {crop.Owner}. Anyone may harvest it in about {minutes} minute{(minutes == 1 ? "" : "s")}.";
         }
-        if (IsBot && !HasRoomFor(crop.Kind.Crop)) return "Your bag is full.";
+        if (IsBot && !HasRoomForFind(crop.Kind.Crop)) return "Your bag is full.";
         return null;
     }
 
@@ -231,7 +231,7 @@ public sealed partial class ClientSession
         int seeds = Random.Shared.Next(HarvestSeedsMin, Math.Max(HarvestSeedsMin, HarvestSeedsMax) + 1);
         List<(string Item, int Amount)> harvest = [(crop.Kind.Crop, crops)];
         if (seeds > 0) harvest.Add((crop.Kind.Seed, seeds));
-        if (IsBot) foreach ((string item, int amount) in harvest) { if (ReceiveIntoBag(item, Context.Data.PhotoOf(item), amount, "(harvested)")) AnnounceGain(item, amount); }
+        if (IsBot) foreach ((string item, int amount) in harvest) { if (ReceiveFound(item, amount, "(harvested)")) AnnounceGain(item, amount); }
         else OfferSpoils(harvest, "(harvest)");
         OnEventGathered();
         RefreshLoad();

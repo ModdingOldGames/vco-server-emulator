@@ -116,6 +116,7 @@ public sealed class CommandRouter
             .Add(new SiegeCommands())
             .Add(new HandToCommand())
             .Add(new MoveShipItemCommand())
+            .Add(new MoveBagItemCommand())
             .Add(new DiscoveryCommands())
             .Add(new SeaCommands())
             .Add(new Content070Commands())
