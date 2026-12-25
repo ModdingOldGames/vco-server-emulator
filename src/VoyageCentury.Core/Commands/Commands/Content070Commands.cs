@@ -27,7 +27,7 @@ public sealed class Content070Commands : ITextCommand
                     words.Skip(2).Select(w => int.TryParse(w, out int n) ? n : 0).FirstOrDefault(n => n > 0)),
                 // Roman Arena free-for-all (Fri-Sun 20:00-22:00): enter, or the standings.
                 "roman" => words.Length > 2 && words[2].Equals("top", StringComparison.OrdinalIgnoreCase)
-                    ? string.Join(", ", ArenaDirectory.Of(session.Context).RomanRanking().Take(10).Select((r, i) => $"{i + 1}. {r.Name} {r.Kills}")) is { Length: > 0 } roman ? "Roman Arena: " + roman : "Nobody fights in the Roman Arena."
+                    ? ArenaDirectory.Of(session.Context).RomanStandings()
                     : ArenaDirectory.Of(session.Context).EnterRoman(session),
                 // Oslo Fleet Contention: register the fleet, or the standings.
                 "fleet" => words.Length > 2 && words[2].Equals("join", StringComparison.OrdinalIgnoreCase)
@@ -40,7 +40,7 @@ public sealed class Content070Commands : ITextCommand
                 // Arena cups (single elimination): sign up, withdraw, status / bracket (docs/systems-070.md).
                 "cup" => Cup(session, words),
                 _ => string.Join(", ", ArenaDirectory.Of(session.Context).Ranking().Take(10).Select((r, i) => $"{i + 1}. {r.Name} {r.Points}")) is { Length: > 0 } top
-                    ? "Arena heroes: " + top : "Nobody has fought in the arena yet.",
+                    ? $"Heroes of the arena: {top}" : "Nobody has fought in the arena yet.",
             },
             "Colony" => Colony(session, sub, words),
             _ => "",

@@ -39,6 +39,8 @@ public sealed class CodexList
     public string Kind { get; set; } = "";
     public string Group { get; set; } = "";
     public string[] Groups { get; set; } = [];
+    /// <summary>The groups as the player reads them, in his language; <see cref="Groups"/> are the words the client sends back.</summary>
+    public string[] Labels { get; set; } = [];
     public int[] Counts { get; set; } = [];
     public CodexHit[] Hits { get; set; } = [];
 }

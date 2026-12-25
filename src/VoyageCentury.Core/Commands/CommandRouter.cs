@@ -19,7 +19,7 @@ public sealed class CommandRouter
         "Contraband", "CreateCons", "CreateConsDept", "DepositMoney", "display", "DoAction", "EncashMoney", "ERROR",
         "FireSailor", "GetPlayerInfo", "GetRecvItem", "HandToShortcut", "ItemPwdLogin", "ItemPwdSet", "JoinCons",
         "KickOut", "MakingItem", "nt", "QMI", "QueryRebuildShip", "QuerySTObj", "RebuildShip", "RebuildStatuary",
-        "ReferConsTaskItem", "RemoveBlacklist", "RemoveFriend", "RemoveItem", "RemoveShortcut", "RemoveSM", "Repair",
+        "ReferConsTaskItem", "RemoveBlacklist", "RemoveFriend", "RemoveItem", "RemoveShortcut", "RemoveSM", "Repair", "AskRepair", "BoothPrice",
         "rm", "SailDye", "SaveItem", "SaveSM", "SeeMemory", "SeeMemoryNum", "SeeRw_List", "SeeRw_ListNum", "Select",
         "Sell", "SellCard", "SendItem", "SendMoney", "SendSM", "SetConsDept", "SetConsDuty", "SetConsTenet",
         "SetExchange", "SetTitle", "ShipDye", "ShortcutPage", "Skill", "StallBuy", "StallSell", "StartStall", "State",
@@ -38,14 +38,14 @@ public sealed class CommandRouter
 
     /// <summary>
     /// Slash commands every player may use: normal play (PvP, sieges, exploration, the pirates' bribe, leaving and
-    /// entering port), information (/where, /who, /version), the client's own character-pack choice (/charmodel) and /cmd, which
+    /// entering port), information (/where, /who, /version), the client's own character-pack choice (/charmodel), its clicks in our own rooms (/room) and /cmd, which
     /// only runs word commands a client may send anyway (the GM words among them are checked again in &lt;see cref="Execute"/&gt;).
     /// Every other slash command is a GM / QA command (docs/gm-commands.md) and needs EmulatorSettings.Admin.
     /// </summary>
     public static readonly IReadOnlySet<string> PlayerSlashCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/confess", "/guildwar", "/guilddonate", "/guildtask", "/guild", "/siege", "/sieges", "/explore", "/authenticate",
-        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/cmd", "/version",
+        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/room", "/cmd", "/version",
     };
 
     /// <summary>Word commands (sent as text, or through /cmd) that are GM commands: SiegeStart starts a declared siege now,
@@ -76,6 +76,7 @@ public sealed class CommandRouter
             .Add(new SellCommand())
             .Add(new BuyCommand())
             .Add(new RemoveItemCommand())
+            .Add(new DropItemCommand())
             .Add(new ShortcutCommands())
             .Add(new GroupCommands())
             .Add(new BankCommands())

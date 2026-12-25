@@ -56,7 +56,7 @@ public sealed class ItemModelFallbacks
     private static bool IsShip(int id) => id is >= 2019001 and <= 2019999;
 
     /// <summary>The plain 0.70 model of an own id's kind, or 0 for an id outside our ranges (the ranges of the client's
-    /// ItemModelIds: weapons, hats, props, bodies with odd male and even female ids, ships).</summary>
+    /// ItemModelIds: weapons, hats, props, bodies with odd male and even female ids, ships, sail cloths).</summary>
     private static int Default(int id) => id switch
     {
         >= 4900001 and <= 4949999 => 4000039,
@@ -64,6 +64,7 @@ public sealed class ItemModelFallbacks
         >= 4990001 and <= 4994999 => 4000254,
         >= 3490001 and <= 3499999 => id % 2 == 0 ? 3401002 : 3401001,
         >= 2019001 and <= 2019999 => 2011001,
+        >= 2990001 and <= 2990999 => 2900000, // a sail cloth: the plain one
         _ => 0,
     };
 
@@ -127,7 +128,7 @@ public sealed class ItemModelFallbacks
                 case "TexColor": texColor = at; break;
                 case "CapColor": capColor = at; break;
                 case "S/Color" when property.Type == PropertyType.U32: hullColor = at; break;
-                case "Model" or "ModelID" or "LandModel" or "ShipModel" or "BodyType" or "Hat" or "LeftHand" or "RightHand" when property.Type == PropertyType.U32:
+                case "Model" or "ModelID" or "LandModel" or "ShipModel" or "BodyType" or "Hat" or "LeftHand" or "RightHand" or "S/SailTex" when property.Type == PropertyType.U32:
                     byte[] changed = Replace(result, at);
                     if (changed == result) break;
                     hull |= IsShip(BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(at)));

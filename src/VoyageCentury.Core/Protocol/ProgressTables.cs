@@ -79,6 +79,16 @@ public static class ProgressTables
         new("Title", PropertyType.String),
     ]);
 
+    /// <summary>
+    /// OpenVCO: how the room of ours the player is in stands for him (RoomDirectory): each state and its value, such as "gate"
+    /// "open" or a story and its step. Only sent to clients that open rooms, after the scene and again on every change.
+    /// </summary>
+    public static readonly TableDefinition RoomStates = new(44, "Room_States",
+    [
+        new("Name", PropertyType.String),
+        new("Value", PropertyType.String),
+    ]);
+
     public static readonly TableDefinition[] All =
         [SkillAdv, UniqueSkill, TaskAccepted, TaskCompleted, TaskRecord, RwList, Memory, TaskFinding, QuestOffers, NpcPlaces];
 

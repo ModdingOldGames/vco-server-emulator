@@ -63,6 +63,45 @@ namespace OpenVCO.Formats.Navigation
             OpenCells = count;
         }
 
+        public const string RoomSource = "room";
+
+        /// <summary>The walk grid of one of our own rooms: its ground, less walls and what stands on it. Half-metre cells, so that
+        /// one can pass between furniture.</summary>
+        public static NavGrid FromRoom(Scenes.RoomFile room, IReadOnlyList<Scenes.RoomBlock> blocks)
+        {
+            const float cell = 0.5f;
+            float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+            foreach ((Vector3 a, Vector3 b, Vector3 c) in room.Walk)
+                foreach (Vector3 p in new[] { a, b, c })
+                {
+                    minX = Math.Min(minX, p.X); maxX = Math.Max(maxX, p.X); minZ = Math.Min(minZ, p.Z); maxZ = Math.Max(maxZ, p.Z);
+                    minY = Math.Min(minY, p.Y); maxY = Math.Max(maxY, p.Y);
+                }
+            minX -= 1; minZ -= 1; maxX += 1; maxZ += 1;
+            int width = (int)Math.Ceiling((maxX - minX) / cell), height = (int)Math.Ceiling((maxZ - minZ) / cell);
+            var open = new bool[width * height];
+            for (int cz = 0; cz < height; cz++)
+                for (int cx = 0; cx < width; cx++)
+                {
+                    float x = minX + (cx + 0.5f) * cell, z = minZ + (cz + 0.5f) * cell;
+                    if (!(room.HeightAt(x, z) is float ground) || room.InWall(x, z, ground)) continue;
+                    bool free = true;
+                    foreach (Scenes.RoomBlock b in blocks)
+                        if (b.Top > ground + Scenes.RoomFile.StepUp && b.Bottom < ground + Scenes.RoomFile.Headroom && b.Distance(x, z) < Scenes.RoomFile.Shoulder) { free = false; break; }
+                    open[cz * width + cx] = free;
+                }
+            // an edge of more than a high step (a gallery above the floor beside it): the cells along it are closed on the high side
+            const float drop = 0.65f;
+            var floor = new float?[width * height];
+            for (int i = 0; i < open.Length; i++) if (open[i]) floor[i] = room.HeightAt(minX + (i % width + 0.5f) * cell, minZ + (i / width + 0.5f) * cell);
+            for (int cz = 1; cz < height - 1; cz++)
+                for (int cx = 1; cx < width - 1; cx++)
+                    if (floor[cz * width + cx] is float here)
+                        for (int d = 0; d < 9; d++)
+                            if (floor[(cz + d / 3 - 1) * width + cx + d % 3 - 1] is float beside && here - beside > drop) { open[cz * width + cx] = false; break; }
+            return new NavGrid(room.Room, minX, minZ, cell, width, height, open, RoomSource, minY, maxY);
+        }
+
         /// <summary>A copy of the grid with the cells closed whose middle the test names (furniture put down in a town).</summary>
         public NavGrid Without(Func<float, float, bool> closed)
         {
@@ -74,7 +113,201 @@ namespace OpenVCO.Formats.Navigation
                     (float x, float z) = Center(cx, cz);
                     if (closed(x, z)) open[cz * Width + cx] = false;
                 }
-            return new NavGrid(SceneId, MinX, MinZ, CellSize, Width, Height, open, Source, MinHeight, MaxHeight) { _nearLand = _nearLand };
+            var less = new NavGrid(SceneId, MinX, MinZ, CellSize, Width, Height, open, Source, MinHeight, MaxHeight) { _nearLand = _nearLand };
+            if (_ground != null)
+            {
+                less._ground = (bool[])_ground.Clone();
+                for (int i = 0; i < _ground.Length; i++) if (_open[i] && !open[i]) less._ground[i] = false;
+                less._fine = _fine!.ConvertAll(f => f.Without(this, closed));
+            }
+            return less;
+        }
+
+        // ---- small things on a coarse grid (camps) ----------------------------------------------------------------------
+
+        /// <summary>Whole cells of the grid cut into cells of half a metre or less, where small things stand: a tent wall falls
+        /// between the middles of 1 m cells, and big maps have cells of more than 2 m.</summary>
+        private sealed class Fine
+        {
+            public int X, Z, W, H, K, First;
+            public bool[] Open = Array.Empty<bool>();
+            public int Width => W * K;
+            public int Height => H * K;
+            public bool Has(int cx, int cz) => cx >= X && cz >= Z && cx < X + W && cz < Z + H;
+            public bool At(int fx, int fz) => fx >= 0 && fz >= 0 && fx < Width && fz < Height && Open[fz * Width + fx];
+            public (int X, int Z) Cell(NavGrid g, float x, float z) => ((int)Math.Floor((x - g.MinX) / g.CellSize * K) - X * K, (int)Math.Floor((z - g.MinZ) / g.CellSize * K) - Z * K);
+            public (float X, float Z) Center(NavGrid g, int fx, int fz) => (g.MinX + (X + (fx + 0.5f) / K) * g.CellSize, g.MinZ + (Z + (fz + 0.5f) / K) * g.CellSize);
+
+            public Fine Without(NavGrid g, Func<float, float, bool> closed)
+            {
+                var open = (bool[])Open.Clone();
+                for (int i = 0; i < open.Length; i++) if (open[i]) { (float x, float z) = Center(g, i % Width, i / Width); if (closed(x, z)) open[i] = false; }
+                return new Fine { X = X, Z = Z, W = W, H = H, K = K, First = First, Open = open };
+            }
+        }
+
+        private const float FineCell = 0.5f;
+        private List<Fine>? _fine;
+        /// <summary>With fine parts: the cells as the map has them. <see cref="IsOpen"/> then says whether one can stand in the middle.</summary>
+        private bool[]? _ground;
+
+        private Fine? FineAt(int cx, int cz)
+        {
+            if (_fine != null) foreach (Fine f in _fine) if (f.Has(cx, cz)) return f;
+            return null;
+        }
+
+        /// <summary>A copy of the grid with small things put on it, exact to half a metre within the given circles; way finding, lines of
+        /// sight and standing go by it. Cells keep their size and number.</summary>
+        public NavGrid WithSmallThings(IEnumerable<(float X, float Z, float Radius)> areas, Func<float, float, bool> closed)
+        {
+            var open = (bool[])_open.Clone();
+            var fine = new List<Fine>();
+            foreach ((float x, float z, float radius) in areas)
+            {
+                (int x0, int z0) = Cell(x - radius, z - radius);
+                (int x1, int z1) = Cell(x + radius, z + radius);
+                x0 = Math.Max(0, x0); z0 = Math.Max(0, z0); x1 = Math.Min(Width - 1, x1); z1 = Math.Min(Height - 1, z1);
+                if (x1 < x0 || z1 < z0) continue;
+                // two that touch become one
+                for (int i = fine.Count - 1; i >= 0; i--)
+                {
+                    Fine f = fine[i];
+                    if (f.X > x1 || f.Z > z1 || f.X + f.W <= x0 || f.Z + f.H <= z0) continue;
+                    x0 = Math.Min(x0, f.X); z0 = Math.Min(z0, f.Z); x1 = Math.Max(x1, f.X + f.W - 1); z1 = Math.Max(z1, f.Z + f.H - 1);
+                    fine.RemoveAt(i);
+                    i = fine.Count;
+                }
+                fine.Add(new Fine { X = x0, Z = z0, W = x1 - x0 + 1, H = z1 - z0 + 1, K = Math.Max(1, (int)Math.Ceiling(CellSize / FineCell)) });
+            }
+            int first = Width * Height;
+            foreach (Fine f in fine)
+            {
+                f.First = first;
+                f.Open = new bool[f.Width * f.Height];
+                first += f.Open.Length;
+                for (int i = 0; i < f.Open.Length; i++)
+                {
+                    int fx = i % f.Width, fz = i / f.Width;
+                    (float x, float z) = f.Center(this, fx, fz);
+                    f.Open[i] = _open[(f.Z + fz / f.K) * Width + f.X + fx / f.K] && !closed(x, z);
+                }
+                for (int cz = f.Z; cz < f.Z + f.H; cz++)
+                    for (int cx = f.X; cx < f.X + f.W; cx++)
+                    {
+                        (float x, float z) = Center(cx, cz);
+                        (int fx, int fz) = f.Cell(this, x, z);
+                        if (!f.At(fx, fz)) open[cz * Width + cx] = false;
+                    }
+            }
+            return new NavGrid(SceneId, MinX, MinZ, CellSize, Width, Height, open, Source, MinHeight, MaxHeight) { _nearLand = _nearLand, _ground = _open, _fine = fine };
+        }
+
+        /// <summary>The segment inside a fine part: false as soon as the visitor is done; t runs along the whole segment.</summary>
+        private void TraverseFine(Fine f, float ax, float az, float bx, float bz, Func<int, int, float, bool> visit)
+        {
+            float cell = CellSize / f.K, minX = MinX + f.X * CellSize, minZ = MinZ + f.Z * CellSize, dx = bx - ax, dz = bz - az, from = 0, to = 1;
+            bool Clip(float at, float step, float lo, float hi)
+            {
+                if (Math.Abs(step) < 1e-9f) return at >= lo && at <= hi;
+                float t0 = (lo - at) / step, t1 = (hi - at) / step;
+                from = Math.Max(from, Math.Min(t0, t1)); to = Math.Min(to, Math.Max(t0, t1));
+                return from <= to;
+            }
+            if (!Clip(ax, dx, minX, minX + f.W * CellSize) || !Clip(az, dz, minZ, minZ + f.H * CellSize)) return;
+            float start = from, share = to - from;
+            Traverse(ax + dx * from, az + dz * from, ax + dx * to, az + dz * to, minX, minZ, cell,
+                (fx, fz, t0, t1) => fx < 0 || fz < 0 || fx >= f.Width || fz >= f.Height || visit(fx, fz, start + share * t0));
+        }
+
+        /// <summary>A* over cells and, in the fine parts, their small cells; costs in cells. Otherwise as <see cref="FindPath"/>.</summary>
+        private List<(float X, float Z)>? FindPathFine((float X, float Z) start, (float X, float Z) goal, int maxExpanded)
+        {
+            int cells = Width * Height;
+            int Id((float X, float Z) p)
+            {
+                (int cx, int cz) = Cell(p.X, p.Z);
+                if (!(FineAt(cx, cz) is Fine f)) return cz * Width + cx;
+                (int fx, int fz) = f.Cell(this, p.X, p.Z);
+                return f.First + fz * f.Width + fx;
+            }
+            Fine Part(int id) { foreach (Fine f in _fine!) if (id < f.First + f.Open.Length) return f; throw new InvalidOperationException(); }
+            (float X, float Z) At(int id)
+            {
+                if (id < cells) return Center(id % Width, id / Width);
+                Fine f = Part(id);
+                return f.Center(this, (id - f.First) % f.Width, (id - f.First) / f.Width);
+            }
+            float Far((float X, float Z) a, (float X, float Z) b) => (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z)) / CellSize;
+            bool Coarse(int cx, int cz) => cx >= 0 && cz >= 0 && cx < Width && cz < Height && _ground![cz * Width + cx] && FineAt(cx, cz) == null;
+            var near = new List<int>(16);
+            void Neighbours(int id)
+            {
+                near.Clear();
+                if (id < cells)
+                {
+                    int cx = id % Width, cz = id / Width;
+                    for (int dz = -1; dz <= 1; dz++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        if (dx == 0 && dz == 0) continue;
+                        int nx = cx + dx, nz = cz + dz;
+                        if (Coarse(nx, nz)) { if (dx == 0 || dz == 0 || (Coarse(nx, cz) && Coarse(cx, nz))) near.Add(nz * Width + nx); continue; }
+                        if ((dx != 0 && dz != 0) || !(FineAt(nx, nz) is Fine f)) continue;
+                        // the small cells along the edge between the two
+                        for (int i = 0; i < f.K; i++)
+                        {
+                            int fx = (nx - f.X) * f.K + (dx > 0 ? 0 : dx < 0 ? f.K - 1 : i), fz = (nz - f.Z) * f.K + (dz > 0 ? 0 : dz < 0 ? f.K - 1 : i);
+                            if (f.At(fx, fz)) near.Add(f.First + fz * f.Width + fx);
+                        }
+                    }
+                    return;
+                }
+                Fine own = Part(id);
+                int x = (id - own.First) % own.Width, z = (id - own.First) / own.Width;
+                for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (dx == 0 && dz == 0) continue;
+                    int nx = x + dx, nz = z + dz;
+                    if (own.At(nx, nz)) { if (dx == 0 || dz == 0 || (own.At(nx, z) && own.At(x, nz))) near.Add(own.First + nz * own.Width + nx); continue; }
+                    if ((dx != 0 && dz != 0) || (nx >= 0 && nz >= 0 && nx < own.Width && nz < own.Height)) continue;
+                    int cx = own.X + (int)Math.Floor(nx / (float)own.K), cz = own.Z + (int)Math.Floor(nz / (float)own.K);
+                    if (Coarse(cx, cz)) near.Add(cz * Width + cx);
+                }
+            }
+            int from = Id(start), to = Id(goal);
+            var cost = new Dictionary<int, float> { [from] = 0 };
+            var parent = new Dictionary<int, int>();
+            var done = new HashSet<int>();
+            var open = new MinHeap();
+            open.Push(from, Far(At(from), At(to)));
+            while (open.Count > 0)
+            {
+                int current = open.Pop();
+                if (current == to)
+                {
+                    var way = new List<(float X, float Z)>();
+                    for (int i = current; i != from; i = parent[i]) way.Add(At(i));
+                    way.Reverse();
+                    return Smooth(way, start, goal);
+                }
+                if (!done.Add(current)) continue;
+                if (done.Count > maxExpanded) return null;
+                (float X, float Z) here = At(current);
+                Neighbours(current);
+                foreach (int next in near)
+                {
+                    if (done.Contains(next)) continue;
+                    (float X, float Z) there = At(next);
+                    float candidate = cost[current] + Far(here, there);
+                    if (cost.TryGetValue(next, out float known) && known <= candidate) continue;
+                    cost[next] = candidate;
+                    parent[next] = current;
+                    open.Push(next, candidate + Far(there, At(to)));
+                }
+            }
+            return null;
         }
 
         public int SceneId { get; }
@@ -104,14 +337,31 @@ namespace OpenVCO.Formats.Navigation
         public bool IsWalkable(float x, float z)
         {
             (int cx, int cz) = Cell(x, z);
-            return IsOpen(cx, cz);
+            if (!(FineAt(cx, cz) is Fine f)) return IsOpen(cx, cz);
+            (int fx, int fz) = f.Cell(this, x, z);
+            return f.At(fx, fz);
         }
 
         /// <summary>Nearest open cell centre within maxCells rings (or null).</summary>
         public (float X, float Z)? NearestWalkable(float x, float z, int maxCells = 12)
         {
             (int cx, int cz) = Cell(x, z);
-            if (IsOpen(cx, cz)) return (x, z);
+            if (FineAt(cx, cz) is Fine f)
+            {
+                (int fx, int fz) = f.Cell(this, x, z);
+                if (f.At(fx, fz)) return (x, z);
+                (float X, float Z)? small = null;
+                float least = (float)maxCells * maxCells * CellSize * CellSize;
+                for (int i = 0; i < f.Open.Length; i++)
+                {
+                    if (!f.Open[i]) continue;
+                    (float px, float pz) = f.Center(this, i % f.Width, i / f.Width);
+                    float d = (px - x) * (px - x) + (pz - z) * (pz - z);
+                    if (d < least) { least = d; small = (px, pz); }
+                }
+                if (small != null) return small;
+            }
+            else if (IsOpen(cx, cz)) return (x, z);
             for (int ring = 1; ring <= maxCells; ring++)
             {
                 float best = float.MaxValue;
@@ -139,7 +389,10 @@ namespace OpenVCO.Formats.Navigation
         public bool LineOfSight(float ax, float az, float bx, float bz)
         {
             bool clear = true;
-            Traverse(ax, az, bx, bz, (cx, cz, t0, t1) => clear = IsOpen(cx, cz));
+            Traverse(ax, az, bx, bz, (cx, cz, t0, t1) => clear = FineAt(cx, cz) != null || IsOpen(cx, cz));
+            if (clear && _fine != null)
+                foreach (Fine f in _fine)
+                    if (clear) TraverseFine(f, ax, az, bx, bz, (fx, fz, t) => clear = f.At(fx, fz));
             return clear;
         }
 
@@ -153,11 +406,20 @@ namespace OpenVCO.Formats.Navigation
             bool blocked = false;
             Traverse(ax, az, bx, bz, (cx, cz, t0, t1) =>
             {
-                if (IsOpen(cx, cz)) return true;
+                if (FineAt(cx, cz) != null || IsOpen(cx, cz)) return true;
                 blocked = true;
                 stop = t0;
                 return false;
             });
+            if (_fine != null)
+                foreach (Fine f in _fine)
+                    TraverseFine(f, ax, az, bx, bz, (fx, fz, t) =>
+                    {
+                        if (f.At(fx, fz)) return true;
+                        blocked = true;
+                        stop = Math.Min(stop, t);
+                        return false;
+                    });
             if (!blocked) return (bx, bz);
             float dx = bx - ax, dz = bz - az;
             float length = (float)Math.Sqrt(dx * dx + dz * dz);
@@ -173,9 +435,12 @@ namespace OpenVCO.Formats.Navigation
         /// both cells beside the corner are visited as well (conservative).
         /// </summary>
         private void Traverse(float ax, float az, float bx, float bz, Func<int, int, float, float, bool> visit)
+            => Traverse(ax, az, bx, bz, MinX, MinZ, CellSize, visit);
+
+        private static void Traverse(float ax, float az, float bx, float bz, float minX, float minZ, float cell, Func<int, int, float, float, bool> visit)
         {
-            double x0 = (ax - MinX) / CellSize, z0 = (az - MinZ) / CellSize;
-            double x1 = (bx - MinX) / CellSize, z1 = (bz - MinZ) / CellSize;
+            double x0 = (ax - minX) / cell, z0 = (az - minZ) / cell;
+            double x1 = (bx - minX) / cell, z1 = (bz - minZ) / cell;
             int cx = (int)Math.Floor(x0), cz = (int)Math.Floor(z0);
             int ex = (int)Math.Floor(x1), ez = (int)Math.Floor(z1);
             double dx = x1 - x0, dz = z1 - z0;
@@ -225,6 +490,7 @@ namespace OpenVCO.Formats.Navigation
             if (start == null || goal == null) return null;
             if (LineOfSightClear(start.Value.X, start.Value.Z, goal.Value.X, goal.Value.Z))
                 return new List<(float, float)> { goal.Value };
+            if (_fine != null) return FindPathFine(start.Value, goal.Value, maxExpanded);
 
             (int scx, int scz) = Cell(start.Value.X, start.Value.Z);
             (int gcx, int gcz) = Cell(goal.Value.X, goal.Value.Z);
@@ -436,6 +702,7 @@ namespace OpenVCO.Formats.Navigation
         /// rocks, piers; helper, camera-patch and water models skipped), world frame. At sea this is the land.</summary>
         public static List<(Vector3 A, Vector3 B, Vector3 C)> LandTriangles(ResourceLocator locator, int sceneId)
         {
+            if (Scenes.Rooms.Get(sceneId) is Scenes.RoomFile room) return new List<(Vector3 A, Vector3 B, Vector3 C)>(room.Walk);
             var result = new List<(Vector3, Vector3, Vector3)>();
             string? sceneFile = locator.FindScene(sceneId);
             if (sceneFile == null) return result;
@@ -743,6 +1010,23 @@ namespace OpenVCO.Formats.Navigation
 
         private static float Cross(Vector2 p, Vector2 a, Vector2 b) => (p.X - b.X) * (a.Y - b.Y) - (a.X - b.X) * (p.Y - b.Y);
 
+        /// <summary>The faces of the walk patch, for the height of the ground at a point (camps).</summary>
+        public static List<(Vector3 A, Vector3 B, Vector3 C)> WalkSurface(ResourceLocator locator, int sceneId)
+        {
+            var result = new List<(Vector3, Vector3, Vector3)>();
+            string? file = locator.FindScene(sceneId);
+            SceneModelEntry? patch = file == null ? null : SceneDefinition.Load(file).WalkPatch;
+            if (patch == null || locator.FindSceneModel(patch) is not (string, string) found) return result;
+            GmModel model = GmModel.Load(found.Item1);
+            foreach (GmObject obj in model.Objects)
+            {
+                if (obj.BufferIndex < 0 || obj.BufferIndex >= model.Buffers.Length) continue;
+                Vector3[] at = model.Buffers[obj.BufferIndex].Positions;
+                foreach ((int a, int b, int c) in model.ObjectTriangles(obj)) if (a < at.Length && b < at.Length && c < at.Length) result.Add((at[a], at[b], at[c]));
+            }
+            return result;
+        }
+
         private static List<(Vector2, Vector2, Vector2)> WalkTriangles(ResourceLocator locator, int sceneId, float minNormalY, out float minY, out float maxY)
         {
             minY = float.MaxValue;
@@ -851,8 +1135,10 @@ namespace OpenVCO.Formats.Navigation
         private static readonly ConcurrentDictionary<string, ResourceLocator> Locators = new ConcurrentDictionary<string, ResourceLocator>(StringComparer.OrdinalIgnoreCase);
         private static readonly ConcurrentDictionary<(string, int), Lazy<NavGrid?>> Grids = new ConcurrentDictionary<(string, int), Lazy<NavGrid?>>();
 
-        public static NavGrid? Get(string? clientPath, int sceneId)
+        /// <param name="camps">False: the 0.70 map as it is, for a client that does not show our camps.</param>
+        public static NavGrid? Get(string? clientPath, int sceneId, bool camps = true)
         {
+            if (Scenes.RoomFile.IsRoom(sceneId)) return Scenes.Rooms.Get(sceneId)?.Grid();
             if (string.IsNullOrEmpty(clientPath) || sceneId <= 0) return null;
             string root = clientPath!;
             Lazy<NavGrid?> lazy = Grids.GetOrAdd((root.ToLowerInvariant(), sceneId), key => new Lazy<NavGrid?>(() =>
@@ -860,7 +1146,8 @@ namespace OpenVCO.Formats.Navigation
                 ResourceLocator locator = Locators.GetOrAdd(root, path => new ResourceLocator(path));
                 lock (locator) return NavGrid.Build(locator, sceneId);
             }));
-            return lazy.Value;
+            NavGrid? grid = lazy.Value;
+            return camps && grid != null ? Scenes.Camps.Close(grid) : grid;
         }
     }
 }

@@ -93,6 +93,28 @@ City weather changes nothing but the view and the sound: rain and thunder do not
 
 In the Control Panel (Ctrl+Q) under Display Settings, **Weather effects** draws less on a slow computer. **Lightning flashes** set to No keeps every flash off the screen if your eyes are sensitive to light; you still hear the thunder.
 
+## Talking to people
+
+Click a townsperson to talk. The conversation window shows who it is, what they say, and your answers underneath with a number each. Choose with the mouse, with the keys **1** to **9**, or with the arrow keys and **Enter**. **Esc** goes back one step, and on the first page it says goodbye. After a shop, bank or shipyard window, **Back** or **Esc** brings you back to the talk.
+
+A yellow **!** marks a new task, a yellow **?** one you can hand in, a grey **?** one you are still working on. Before you accept, the page shows the task, its requirements and the reward; hover an article to read its details, and click a blue name to look it up in the Codex. After you accept, **Take me there** walks or sails you to the place. When a task lets you choose between articles, you pick one yourself, and the window tells you which suits your profession or your weapon skill.
+
+The captains of the Ares Warrior Alliance keep their harder tasks for experienced fighters. Such a task is listed in grey, with what you still lack: "needs Sea Battle 31 and a weapon skill of 31". Any one weapon skill is enough; bare-handed fighting does not count. A task you have already taken can always be finished.
+
+Shops, the bank, the warehouse, the Skill Tutor, the auction house and the shipyard open windows in the same style. Up and Down choose a row and **Enter** buys it; when you can buy several, a box asks how many. **All** in that box fills in the most you can buy at once, and for provisions it says whether your silver or your ship's hold sets the limit. At the bank, **Tab** goes to the other box and **Enter** pays in, takes out or sends.
+
+**Repair** in a shop: click it, then click an article in your bag or one you wear. The merchant names the price before you agree. To sell, put an article down anywhere on the shop window; in the amount box, nothing typed means all of them. At your own booth you can sell gear from the Equipment page too, and the price box names the most people in town pay.
+
+**Larger text** at the bottom of the window makes its letters bigger. If you prefer the small window of the original game, open the Control Panel (Ctrl+Q), choose Game Controls, and set **Classic talk and shop windows** to Yes; it switches at once. In the small window the game picks the "choose one" article for you.
+
+## Putting things down
+
+Drag an article out of your bag onto the ground (or pick it up with a click and click the ground) to put it down. The game asks once: **Drop** lays it at your feet, **Destroy** gets rid of it for good, and for a stack you type how many. What you drop lies there for everyone to see. Click it to take it again, or use **Pick Up** in the Command window for the nearest one.
+
+For the first two minutes only you can take it; after that anyone can. After ten minutes it is gone, and a minute before that you get a message if you are online. You can have ten articles lying about, and a place holds sixty. Quest articles, discovery logbooks, trade goods and provisions cannot be put down, nor can the whistle of a pet that is out or has something in its bag. At sea, on ships, in battlefields and in instances you can only destroy.
+
+You can hear the people of the towns: a laugh, a sigh or a hum as you pass or click somebody, and a greeting when you begin a talk. In many towns they greet you in the language of the country: Spanish in Seville, Arabic in Aden. These phrases are spoken by voices made with AI. Where there is no voice for a language, the people have sounds without words. In the Control Panel (Ctrl+Q), on the page with the sound volume, **Voices** makes them quieter; at the left end they are off.
+
 ## The Voyage Log and the Quest Guide
 
 **Voyage Log (Ctrl+F)** lists every quest you hold, on the tabs Main, Branch and Daily. Select one to see:
@@ -102,6 +124,8 @@ In the Control Panel (Ctrl+Q) under Display Settings, **Weather effects** draws 
 - the people involved, with **Travel to** / **Go to** links that walk or sail you there;
 - for hunting quests, a hint to the nearest spot ("Go to the nearest ...", "Search nearby waters for ..."); boarding
   quests (board and take a named ship) point to her waters the same way, and dig quests to their marked spot.
+
+Some steps of the storylines take time: a ship has to be built, or a letter answered. The Voyage Log then shows how long is left, for example "Come back in 34 minutes", and **Ready to turn in** when the time is over. It goes on running while you are offline.
 
 Tick **Track task** to pin a quest's progress to your screen, or **Auto-track new tasks** to pin every new one.
 **Tracked only** hides the rest. **Abandon** drops a quest after you confirm (a few quests cannot be dropped; the first profession quest can). The same window also holds your exploration journal - see [[guide:exploration|Exploration]].

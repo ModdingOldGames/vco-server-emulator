@@ -241,6 +241,7 @@ public sealed partial class ClientSession
         pet.Name = name.Length > LongestPetName ? name[..LongestPetName] : name;
         Save();
         if (pet == ActivePet) UpdatePet(new PropertyBag { ["Name"] = pet.Name }, everyone: true);
+        ShowOnWhistle(pet);
         SendPetInfo(pet);
         SystemMessage($"Your pet is now called {pet.Name}.");
     }
@@ -515,8 +516,16 @@ public sealed partial class ClientSession
         {
             pet.Hp = PetStats(pet).MaxHp;
             UpdatePet(PetProperties(pet), everyone: true);
+            ShowOnWhistle(pet);
             Save();
         }
+    }
+
+    /// <summary>A pet's new name or level on its whistle in the bag.</summary>
+    private void ShowOnWhistle(PetRecord pet)
+    {
+        foreach ((int slot, ItemStack item) in Items.Where(pair => pair.Value.Pet == pet))
+            Send(ViewPackets.UpdateItem(ViewId.BagItems, slot, new PropertyBag { ["WhistlePet"] = pet.Name, ["WhistlePetLevel"] = pet.Level }), "(whistle)");
     }
 
     public readonly record struct PetStatLine(int MaxHp, int Attack, int Defence, int Hit, int Dodge, int HpGrowth, int AttackGrowth, int DefenceGrowth, int HitGrowth, int DodgeGrowth);
@@ -632,7 +641,7 @@ public sealed partial class ClientSession
         int deadMinutes = pet.DeadUntil > now ? (int)Math.Ceiling(TimeSpan.FromTicks(pet.DeadUntil - now).TotalMinutes) : 0;
         string skills = string.Join("|", pet.Skills.Values.Select(key => key + ":" + (PetBook.SkillsByKey.GetValueOrDefault(key)?.Name ?? key)));
         string gear = string.Join("|", pet.Equipment.Select(pair => pair.Key + ":" + pair.Value.Name + ":" + pair.Value.Photo));
-        string bag = string.Join("|", pet.Bag.Select(pair => pair.Key + ":" + pair.Value.Name + ":" + pair.Value.Photo + ":" + pair.Value.Amount));
+        string bag = string.Join("|", pet.Bag.Select(pair => pair.Key + ":" + pair.Value.Name + ":" + PictureOf(pair.Value) + ":" + pair.Value.Amount));
         string states = string.Join("|", pet.StateUntil.Where(p => p.Value > now).Select(p => p.Key + ":" + (int)TimeSpan.FromTicks(p.Value - now).TotalSeconds));
         string cooling = string.Join("|", pet.ReadyAt.Where(p => p.Value > now).Select(p => p.Key + ":" + (int)TimeSpan.FromTicks(p.Value - now).TotalSeconds));
         string[] fields =

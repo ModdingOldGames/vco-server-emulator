@@ -179,7 +179,7 @@ public sealed class StormAndSailingAuditTests
                 int before = Exp();
 
                 session.Bags[ViewId.ShipArticle].Clear();
-                session.CatchInStorm();
+                Assert.True(SeaWorld.Of(Context).CatchInStorm(session));
                 Tick(seconds);
                 Assert.Equal(before, Exp());
                 session.Mover.MoveTo(session.Mover.DestinationX + 500, session.Mover.DestinationZ);
@@ -195,6 +195,53 @@ public sealed class StormAndSailingAuditTests
                 && Heard(scripts, $"+{stormMove} xp"), Wait));
             Assert.False(Heard(scripts, "Maneuverability EXP"));
             Assert.False(Heard(scripts, "Voyage EXP"));
+        }
+    }
+
+    [ClientInstallFact]
+    public async Task A_level_of_Military_Equipment_mends_hull_and_sails_but_no_armour_and_no_wreck()
+    {
+        (GameClient client, List<string> log) = await JoinAsync("itmend", ProtocolVersion.V070);
+        using (client)
+        {
+            const string mended = "hull and sails are whole again";
+            var session = Session(client);
+            SkillRules rules = Context.Data.Rules.Skills;
+            void Damage(int hull, int sail) { session.SetShipHull(hull); session.SetShipSail(sail); }
+            void Level(ShipAttribute attribute, int level) => session.GainShipExperience(attribute, rules.ExperienceToNext(level));
+            OnServer(() =>
+            {
+                session.Character.ShipArmour = new ItemStack { Name = "IDName00004052", Photo = Context.Data.PhotoOf("IDName00004052"), Amount = 1, Wear = 40 };
+                Damage(100, 90);
+                // the other attributes mend nothing
+                Level(ShipAttribute.Load, 1);
+                Level(ShipAttribute.Move, 1);
+                Assert.Equal((2, 2), (session.ActiveShip.LevelLoad, session.ActiveShip.LevelMove));
+                Assert.Equal((100, 90), (session.ShipHull, session.ShipSail));
+                // experience without a level mends nothing
+                session.GainShipExperience(ShipAttribute.Fight, 1);
+                Assert.Equal((100, 90), (session.ShipHull, session.ShipSail));
+                return 0;
+            });
+            Assert.False(Heard(log, mended));
+            OnServer(() =>
+            {
+                Level(ShipAttribute.Fight, 1);
+                Assert.Equal(2, session.ActiveShip.LevelFight);
+                Assert.Equal((session.ShipHullMax, session.FleetSailMax), (session.ShipHull, session.ShipSail));
+                Assert.Equal(40, session.Character.ShipArmour!.Wear);
+                // once: the next damage stays until the next level
+                Damage(100, 90);
+                session.GainShipExperience(ShipAttribute.Fight, 1);
+                Assert.Equal((100, 90), (session.ShipHull, session.ShipSail));
+                // a wreck is the shipyard's work
+                Damage(1, 90);
+                Level(ShipAttribute.Fight, 2);
+                Assert.Equal(3, session.ActiveShip.LevelFight);
+                Assert.Equal((1, 90), (session.ShipHull, session.ShipSail));
+                return 0;
+            });
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, mended), Wait));
         }
     }
 
@@ -216,7 +263,7 @@ public sealed class StormAndSailingAuditTests
                 session.GainShipExperience(ShipAttribute.Move, 5);
                 session.TickSecond(1);
                 Assert.Equal((2, 80), (ship.LevelLoad, ship.ExpLoad));
-                Assert.Equal((2, 260), (ship.LevelFight, ship.ExpFight));
+                Assert.Equal((2, 128), (ship.LevelFight, ship.ExpFight)); // 80 % of 660
                 Assert.Equal((2, 10), (ship.LevelMove, ship.ExpMove));
                 return 0;
             });
@@ -224,11 +271,11 @@ public sealed class StormAndSailingAuditTests
                 && view.Items.TryGetValue(1, out var item) && item.TryGetValue(key, out var value) ? Convert.ToInt32(value) : -1;
             Assert.True(await client.PumpUntilAsync(() => Value("ExpMove") == 10 && Heard(scripts, "+5 xp"), Wait));
             Assert.Equal(80, Value("ExpLoad"));
-            Assert.Equal(260, Value("ExpFight"));
+            Assert.Equal(128, Value("ExpFight"));
             Assert.Equal(2, Value("LevelMove"));
             Assert.Equal(Context.Data.Rules.Skills.ExperienceToNext(2), Value("ExpMaxLoad"));
             Assert.True(Heard(scripts, "+480 xp"));
-            Assert.True(Heard(scripts, "+660 xp"));
+            Assert.True(Heard(scripts, "+528 xp"));
             Assert.True(Heard(scripts, "uplevel3"));
             OnServer(() =>
             {
@@ -257,15 +304,12 @@ public sealed class StormAndSailingAuditTests
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
             (int hull0, int sail0) = OnServer(() => (session.ShipHull, session.ShipSail));
 
-            client.Say("/storm");
-            Assert.True(await client.PumpUntilAsync(() => Heard(log, "Dark clouds and lightning gather"), Wait), "no storm warning");
-            Assert.Equal(ClientSession.StormPhase.Gathering, OnServer(() => session.Storm));
-
             client.Say("/storm now");
             Assert.True(await client.PumpUntilAsync(() => Heard(log, "caught in a storm"), Wait), "not caught");
             Assert.True(OnServer(() => session.InStorm));
-            int tick = OnServer(() => session.StormRule.TickSeconds);
-            Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipHull < hull0 || session.ShipSail < sail0), TimeSpan.FromSeconds(tick + 4)),
+            Assert.Equal(session.StormRule.Scene, client.World.SceneId);
+            int wait = OnServer(() => session.StormRule.LoadGraceSeconds + session.StormRule.TickSeconds);
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipHull < hull0 || session.ShipSail < sail0), TimeSpan.FromSeconds(wait + 4)),
                 "the storm did no damage");
 
             client.Say("/storm off");

@@ -888,8 +888,7 @@ public static class GuildDirectory
         if (_guilds == null || _path.Length == 0) return;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(new GuildStore { Guilds = _guilds }, EmulatorSettings.Json));
+            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(new GuildStore { Guilds = _guilds }, EmulatorSettings.Json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

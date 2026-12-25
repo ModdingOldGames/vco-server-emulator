@@ -206,7 +206,12 @@ namespace OpenVCO.Bots.Perception
         /// <summary>Other players' ships in a sea scene (object kind SeaPlayer).</summary>
         public IEnumerable<Entity> PlayerShips => World.Entities.Values.Where(e => e.Visible && (e.Kind == ObjectKind.SeaPlayer || e.Kind == ObjectKind.OceanPlayer));
 
-        public IEnumerable<Entity> SeaNpcs => World.Entities.Values.Where(e => e.Visible && (e.Kind == ObjectKind.SeaNpc || e.Kind == ObjectKind.OceanNpc));
+        public IEnumerable<Entity> SeaNpcs => World.Entities.Values.Where(e => e.Visible && (e.Kind == ObjectKind.SeaNpc || e.Kind == ObjectKind.OceanNpc) && !IsStorm(e));
+
+        /// <summary>The storms adrift on the world map (server SeaWorld.Storms): to be sailed round, never a target.</summary>
+        public IEnumerable<Entity> Storms => World.Entities.Values.Where(e => e.Visible && IsStorm(e));
+
+        private static bool IsStorm(Entity e) => (e.Model != 0 ? e.Model : e.Int("Model")) == Navigation.PortDirectory.StormCloud;
 
         public Entity? NearestPlayer(float within = float.MaxValue)
             => Players.Where(p => DistanceTo(p) <= within).OrderBy(DistanceTo).FirstOrDefault();

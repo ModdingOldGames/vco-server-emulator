@@ -108,6 +108,43 @@ public sealed class BotShipRebuildTests
         }
     }
 
+    [ClientInstallFact]
+    public async Task An_overloaded_bot_unloads_before_it_logs_off_and_a_closed_events_article_goes_too()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipDefinition freighter = Ship(ShipCatalog.Load(server.Context.Settings), ShipRebuildRules.Merchant, 1);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "grinder", freighter.Model, 5_000, "Genoa");
+        GameData data = server.Context.Data;
+        QuestBook book = QuestBook.For(server.Context.Settings);
+        // an article only a quest of an event that is not on asks for (whatever day the test runs)
+        string item = book.Quests.First(q => q.Event.Length > 0 && !ClientSession.EventWindowOpen(data.Rules.Pvp, q.Event, GameClock.Now)
+            && q.Drops.Any(d => ItemCatalog.Weight(d.Item) > 0 && data.PriceOf(d.Item) > 0
+                && !book.Quests.Any(o => (o.Event.Length == 0 || ClientSession.EventWindowOpen(data.Rules.Pvp, o.Event, GameClock.Now)) && o.Drops.Any(x => x.Item == d.Item))))
+            .Drops.First(d => ItemCatalog.Weight(d.Item) > 0 && data.PriceOf(d.Item) > 0).Item;
+        lock (server.Context.World.Sync)
+        {
+            int many = (int)(population.Progress.LoadMax(record) * 0.95f / ItemCatalog.Weight(item));
+            record.Items = new() { [1] = new ItemStack { Name = item, Photo = data.PhotoOf(item), Amount = many } };
+            Assert.True(population.Progress.Load(record) * 100 > population.Progress.LoadMax(record) * data.Rules.Character.RunLoadPercent, "not overloaded");
+            // in the middle of a hunt when the session ends
+            bot.Activity!.Kind = ActivitySimulator.Idle;
+            bot.Activity.End = population.Now + 3600;
+            bot.SessionEnd = population.Now + 60;
+        }
+        population.Advance(TimeSpan.FromMinutes(20), TimeSpan.FromMinutes(1));
+        lock (server.Context.World.Sync)
+        {
+            List<string> history = bot.History.ToList();
+            foreach (string line in history) Say(line);
+            Say($"{item}: {population.Progress.Count(record, item)} left, load {population.Progress.Load(record)}/{population.Progress.LoadMax(record)}");
+            int unloaded = history.FindIndex(h => h.Contains("unloaded the bag")), off = history.FindIndex(h => h.Contains("logs off"));
+            Assert.True(unloaded >= 0 && off > unloaded, "logged off without unloading");
+            Assert.False(bot.Online, "still online");
+            Assert.True(population.Progress.Load(record) <= population.Progress.LoadMax(record) * ActivitySimulator.UnloadTo, "the event's article stayed in the bag");
+        }
+    }
+
     private static ShipDefinition Ship(ShipCatalogData yard, int kind, int tier) => yard.FindAll(kind, tier).First(s => s.Profession == 0);
 
     private static T Locked<T>(EmbeddedServer server, Func<T> read)
@@ -242,7 +279,7 @@ public sealed class BotShipRebuildTests
     /// <summary>
     /// Level 2 takes 10 Level 2 Timber and 10 Pure Iron, which no shop sells: a trader with neither skill and nobody selling
     /// them learns Lumber and Mining, trains them at the districts (Level 2 Timber: Lumber 11 and level 2 logs; Pure Iron:
-    /// Mining 11 and level 3 ore, which takes Mining 21 to dig), saws and smelts the raw logs and ore himself and rebuilds:
+    /// Mining 11 and Iron Ore, level 2), saws and smelts the raw logs and ore himself and rebuilds:
     /// weeks of play, not an afternoon.
     /// </summary>
     [ClientInstallFact]
@@ -287,6 +324,37 @@ public sealed class BotShipRebuildTests
         // the slow game: days of work, not an afternoon. His dice follow the clock: 23 of 24 runs on 2026-12-22 took 5-14
         // days (median 10); the other never did, his bag full of odd finds (ActivitySimulator.Crowded)
         Assert.True(day >= 3, $"rebuilt on day {day}");
+    }
+
+    /// <summary>What a bot carries for an open quest is not worked up: three Impure Minerals make a Pig Iron, unless quest 12
+    /// asks for them; what it holds beyond the quest's need it may smelt.</summary>
+    [ClientInstallFact]
+    public async Task A_bot_does_not_smelt_the_ore_its_quest_asks_for()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        ShipDefinition freighter = Ship(ShipCatalog.Load(server.Context.Settings), ShipRebuildRules.Merchant, 1);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "gatherer", freighter.Model, 5_000, "Genoa", ("SKILL_MINING", 5));
+        const string ore = "IDName00004591";
+        QuestDefinition quest = QuestBook.For(server.Context.Settings).Find(12)!;
+        Assert.Equal((QuestKind.Bring, ore, 60), (quest.Kind, quest.Item, quest.Count));
+        var work = typeof(ActivitySimulator).GetMethod("ProcessHarvest", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        lock (server.Context.World.Sync)
+        {
+            void Smelt() => work.Invoke(population.Simulator, [bot, record, population.Now, new Random(5)]);
+            void Carry(int amount) => record.Items = new() { [1] = new ItemStack { Name = ore, Photo = server.Context.Data.PhotoOf(ore), Amount = amount } };
+            record.Quests.Clear();
+            Carry(3);
+            Smelt();
+            Assert.True(population.Progress.Count(record, ore) < 3, "nothing was smelted without a quest: the test proves nothing");
+            record.Quests.Add(new QuestProgress { Id = quest.Id });
+            Carry(60);
+            Smelt();
+            Assert.Equal(60, population.Progress.Count(record, ore));
+            Carry(90);
+            Smelt();
+            Assert.InRange(population.Progress.Count(record, ore), 60, 89);
+        }
     }
 
     /// <summary>
@@ -356,9 +424,11 @@ public sealed class BotShipRebuildTests
         BotPopulation population = server.Population!;
         ShipCatalogData yard = ShipCatalog.Load(server.Context.Settings);
         RebuildStep two = yard.FindRebuild(2)!;
-        Assert.DoesNotContain("Athens", two.Cities);
+        // the Almanac bands (SHIP-15): the starting ports rebuild levels 1-4, Seville 5-8, so a level-2 rebuild waits for a
+        // port of the 1-4 / 2-5 rings
+        Assert.DoesNotContain("Seville", two.Cities);
         ShipDefinition armed = Ship(yard, ShipRebuildRules.Battle, 1), patrol = Ship(yard, ShipRebuildRules.Battle, 2);
-        (PopulationBot bot, CharacterRecord record) = Captain(server, "pirate", armed.Model, 300_000, "Athens",
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "pirate", armed.Model, 300_000, "Seville",
             ("SKILL_NAVIGATE", patrol.Voyage + 2), ("SKILL_SEABATTLE", patrol.SecondSkill + 2));
         lock (server.Context.World.Sync)
         {
@@ -377,10 +447,10 @@ public sealed class BotShipRebuildTests
         }
         var after = Locked(server, () => (Model: record.Fleet![record.ActiveShip].Model, bot.ShipsRebuilt));
         foreach (string line in history) Say(line);
-        // level 2 rebuilds in Genoa and, as BBO's Istanbul yard did for the tester (docs/research/bbo-deep/sea.md), in Istanbul
-        Assert.Contains(history, line => line.Contains("sails for Genoa") || line.Contains("sails for Istanbul"));
+        // level 2 rebuilds in the 1-4 and 2-5 rings (Athens ... Genoa), not in Seville
+        Assert.Contains(history, line => two.Cities.Any(city => line.Contains("sails for " + city)));
         Assert.Equal(patrol.Model, after.Model);
-        Assert.Contains(history, line => line.Contains("rebuilt the") && (line.Contains("in Genoa") || line.Contains("in Istanbul")));
+        Assert.Contains(history, line => line.Contains("rebuilt the") && two.Cities.Any(city => line.Contains("in " + city)));
     }
 
     [ClientInstallFact]
@@ -403,6 +473,13 @@ public sealed class BotShipRebuildTests
             OwnedShip owned = record.Fleet![record.ActiveShip];
             Assert.Equal(server.Context.Settings.World.ShipModel, owned.Model);
             Assert.True(owned.LevelFight > 1, "Sea Battle experience raises Military Equipment");
+            // a level of it mends hull and sails; a wreck stays one
+            (record.ShipHull, record.ShipSail) = (50, 60);
+            population.Progress.GainShipExperience(record, ShipAttribute.Fight, population.Progress.Rules.ExperienceToNext(owned.LevelFight));
+            Assert.Equal((-1, -1), (record.ShipHull, record.ShipSail));
+            (record.ShipHull, record.ShipSail) = (1, 60);
+            population.Progress.GainShipExperience(record, ShipAttribute.Fight, population.Progress.Rules.ExperienceToNext(owned.LevelFight));
+            Assert.Equal((1, 60), (record.ShipHull, record.ShipSail));
             Assert.Equal(1, owned.LevelLoad);
             // a beginner ship's attributes stop at the cap of its level
             population.Progress.GainShipExperience(record, ShipAttribute.Move, long.MaxValue / 4);

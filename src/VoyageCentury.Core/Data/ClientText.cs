@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using OpenVCO.Formats.I18n;
 using VoyageCentury.Core.Logging;
 
 namespace VoyageCentury.Core.Data;
@@ -37,7 +38,7 @@ public sealed class ClientText
         foreach ((string section, string key, string value) in Read(Path.Combine(folder, "NpcMenuStr.ini")))
             if (key.Equals("fmt", StringComparison.OrdinalIgnoreCase)) _npc[section] = value;
         foreach ((string section, string key, string value) in Read(Path.Combine(folder, "task.ini")))
-            if (section.Length == 0 && int.TryParse(key, out int id)) _task[id] = value;
+            if (section.Length == 0 && int.TryParse(key, out int id)) _task[id] = TextFixes.Title(id) ?? value;
         foreach ((string section, string key, string value) in Read(Path.Combine(folder, "newplayertask.ini")))
             if (key.Equals("text", StringComparison.OrdinalIgnoreCase) && int.TryParse(section, out int step)) _tutorial[step] = value;
         // 0.70 Quest Guide (DlgTaskNavigation) [RE]: [NewTask-<group>] name=..., [NewTask-<group>-<task>] name=... (+ -T/-N/-B texts).
@@ -148,12 +149,15 @@ public sealed class ClientText
             int equals = line.IndexOf('=');
             if (equals <= 0) continue;
             string value = line[(equals + 1)..].Trim();
+            // a GBK multiplication sign cut to its first byte ("Diamonds\xD7365", the list of 74303): no Chinese text
+            for (int cut = value.IndexOf('\u00D7'); cut >= 0; cut = value.IndexOf('\u00D7', cut + 1))
+                if (cut + 1 < value.Length && char.IsAsciiDigit(value[cut + 1])) value = value[..cut] + " x " + value[(cut + 1)..];
             if (value.Any(c => c > 0x7e))
             {
                 if (keepEmptyValues) yield return (section, line[..equals].Trim(), "");
                 continue;
             }
-            yield return (section, line[..equals].Trim(), value);
+            yield return (section, line[..equals].Trim(), TextFixes.Apply(value));
         }
     }
 }

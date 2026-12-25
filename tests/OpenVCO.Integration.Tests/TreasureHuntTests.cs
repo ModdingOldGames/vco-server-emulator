@@ -105,6 +105,53 @@ public sealed class TreasureHuntTests
         lock (_messages) return string.Join(" / ", _messages.Skip(from));
     }
 
+    /// <summary>The scenes whose monsters and treasure spots moved with the corrected doors: everything there is reached on foot from
+    /// where a captain steps in, and a map record holds the spot's number only, so an older map leads to the new place.</summary>
+    [Client070InstallFact]
+    public void Moved_spots_and_monsters_are_reached_on_foot()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        TreasureBook book = TreasureBook.For(context.Settings);
+        var links = SceneLinks.Load(context.Settings);
+        Assert.Equal(1503018, book.Spots[44].Scene);
+        Assert.Equal(1505006, book.Spots[81].Scene);
+        var bad = new List<string>();
+        foreach (int scene in new[] { 1503018, 1505006 })
+        {
+            var grid = ContentFixes.LandGrid(context.Settings, scene)!;
+            var doors = links.Links.Where(l => l.TargetScene == scene).Select(l => (l.TargetX, l.TargetZ)).Distinct().ToList();
+            Assert.NotEmpty(doors);
+            var points = book.Spots.Values.Where(s => s.Scene == scene).Select(s => ($"spot {s.Id}", s.X, s.Z))
+                .Concat(context.Data.Monsters.Values.Where(m => m.Scene == scene).Select(m => ($"{m.Name} {m.Id}", m.X, m.Z))).ToList();
+            foreach ((string what, float x, float z) in points)
+            {
+                if (!grid.IsWalkable(x, z)) bad.Add($"{scene} {what} ({x}, {z}) off open ground");
+                else if (!doors.Any(d => grid.FindPath(d.TargetX, d.TargetZ, x, z)?.LastOrDefault() is { } end && MathF.Abs(end.X - x) + MathF.Abs(end.Z - z) < 3f)) bad.Add($"{scene} {what} ({x}, {z}) not reached");
+            }
+            _output.WriteLine($"{scene}: {points.Count} points, {doors.Count} arrival points");
+        }
+        foreach (string b in bad) _output.WriteLine(b);
+        Assert.Empty(bad);
+    }
+
+    [ClientInstallTheory]
+    [InlineData(44)]
+    [InlineData(81)]
+    public async Task A_map_held_before_the_spot_moved_is_dug_at_the_new_place(int id)
+    {
+        TreasureBook book = TreasureBook.For(_fixture.Server!.Settings);
+        TreasureSpot spot = book.Spots[id];
+        _player = "Itoldmap" + id;
+        using GameClient hunter = await JoinAsync(_player.ToLowerInvariant());
+        int level = book.ByKey[spot.Treasure].Level;
+        hunter.Say($"/give {book.Rules.MapItems[level - 1]} 1");
+        Assert.True(await hunter.PumpUntilAsync(() => OnServer(s => s.TreasureMaps.Count) == 1, Wait), "map not recorded");
+        OnServer(s => { TreasureMapRecord m = s.TreasureMaps.Single(); (m.Spot, m.Treasure, m.Authenticated) = (spot.Id, spot.Treasure, true); return 0; });
+        await GoAsync(hunter, spot.Scene);
+        await TeleportAsync(hunter, spot.X, spot.Z);
+        Assert.Contains("guardians rise", await ExploreAsync(hunter));
+    }
+
     [ClientInstallFact]
     public async Task Pieces_make_a_map_that_is_authenticated_explored_dug_up_guarded_and_paid_for()
     {

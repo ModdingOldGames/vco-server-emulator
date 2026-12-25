@@ -62,81 +62,44 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// Why <paramref name="amount"/> of the article cannot come aboard, or null: provisions and goods (and with
-    /// <paramref name="always"/> anything stowed on the ship's pages) count toward the ship's load, which never goes past
-    /// Loading Capacity (Soldier96 2026-12-18 SHIP-10: cargo stood at 357/300).
+    /// Why <paramref name="amount"/> of the article cannot come aboard, or null: provisions (and with <paramref name="always"/>
+    /// anything that goes onto the ship's pages or into the cabin) count toward the ship's load, which never goes past
+    /// Loading Capacity (Soldier96 2026-12-18 SHIP-10: cargo stood at 357/300). Trade goods that go into the bag weigh on the
+    /// captain, not on the ship (Soldier96 2026-12-25: 11 Wool in the bag filled a hold of 330).
     /// </summary>
     public string? HoldRefusal(string name, int amount, bool always = false)
     {
-        if (!always && (_holdUncapped || !InHold(new ItemStack { Name = name }))) return null;
+        if (!always && (_holdUncapped || name != ProvisionItem)) return null;
         float weight = ItemCatalog.Weight(name) * Math.Max(0, amount);
         if (weight <= 0 || ShipLoad + weight <= ShipLoadMax) return null;
         string reason = TradeGoods(name)
-            ? $"Your ship cannot carry {amount} x {ItemLabel(name)}: its load is {ShipLoad}/{ShipLoadMax}, {ShipLoad + weight - ShipLoadMax:0} too much. Trade goods count as ship's load, also those in your bag."
+            ? $"Your ship cannot carry {amount} x {ItemLabel(name)}: its load is {ShipLoad}/{ShipLoadMax}, {ShipLoad + weight - ShipLoadMax:0} too much. Only what lies in the ship counts, not what is in your bag."
             : $"Your ship cannot carry {amount} x {ItemLabel(name)}: load {ShipLoad}/{ShipLoadMax}.";
         return PartTaskHolding() is { } task ? $"{reason} {PartHint(task)}" : reason;
     }
 
     private string PartHint(QuestDefinition task) => $"You can hand in what you carry for the task {QuestTitle(task)} to its quest giver, also in parts.";
 
+    /// <summary>Pieces of the article on the ship's pages and in the cabin.</summary>
+    private int Aboard(string name)
+        => Bags.Where(pair => IsShipHold(pair.Key)).SelectMany(pair => pair.Value.Values).Where(stack => stack.Name == name).Sum(stack => stack.Amount);
+
     /// <summary>An open task that takes its goods in parts and still lacks some that lie aboard: handing them in frees the hold.</summary>
     private QuestDefinition? PartTaskHolding()
     {
         foreach (QuestProgress progress in Character.Quests)
         {
-            if (QuestBook.Find(progress.Id) is not { } quest) continue;
-            if (CarryingQuest(quest) && progress.Delivered < quest.Count && Owned(quest.Item) > 0) return quest;
+            if (QuestBook.TaskOf(progress) is not { } quest) continue;
+            if (CarryingQuest(quest) && progress.Delivered < quest.Count && Aboard(quest.Item) > 0) return quest;
             if (OversizeQuest(quest) && quest.Requires.Any(item => InHold(new ItemStack { Name = item.Name })
-                    && Handed(progress, item.Name) < Math.Max(1, item.Amount) && Owned(item.Name) > 0)) return quest;
+                    && Handed(progress, item.Name) < Math.Max(1, item.Amount) && Aboard(item.Name) > 0)) return quest;
         }
         return null;
     }
 
-    /// <summary>
-    /// How far past Loading Capacity task goods the player finds may take the ship: one starter hold, enough for all ten Wool of
-    /// 745 on a full ship. Larger tasks go in parts, so an accepted and dropped task never gives a free hold of cargo [server].
-    /// </summary>
-    public const int TaskGoodsOverload = 300;
-
-    /// <summary>
-    /// How many pieces of these trade goods the open tasks still lack (carried and handed in ones count). Merchant orders are
-    /// cargo by design (up to 500 pieces of weight 50) and keep the hold's limit.
-    /// </summary>
-    public int TaskGoodsMissing(string goods)
-    {
-        if (!TradeGoods(goods)) return 0;
-        int wanted = 0;
-        foreach (QuestProgress progress in Character.Quests)
-        {
-            if (QuestBook.Find(progress.Id) is not { } quest || quest.Category == "Merchant") continue;
-            foreach (QuestItem item in quest.Requires)
-                if (item.Name == goods) wanted += Math.Max(1, item.Amount) - Handed(progress, goods);
-            if (quest.Requires.Count == 0 && quest.Kind == QuestKind.Bring && quest.Item == goods) wanted += quest.Count - progress.Delivered;
-        }
-        return wanted <= 0 ? 0 : Math.Max(0, wanted - Owned(goods));
-    }
-
-    /// <summary>
-    /// Takes in what the player finds himself (spoils, a harvest, a gathered piece). Trade goods an open task still lacks are not
-    /// refused for the hold's Loading Capacity: some articles are both a bale of cargo and a single find, and 745 "Warm Cloth"
-    /// asks for 10 Wool of weight 30 where a starter ship (300) with its provisions has room for 9 [server: keeps the tasks
-    /// completable; the weight in trade stays]. Bought, traded and mailed goods keep the limit.
-    /// </summary>
-    private bool ReceiveFound(string name, int amount, string note)
-        => TaskFind(name, amount) ? ReceiveUncapped(name, Context.Data.PhotoOf(name), amount, note)
-            : ReceiveIntoBag(name, Context.Data.PhotoOf(name), amount, note);
-
-    private bool TaskFind(string name, int amount)
-        => amount <= TaskGoodsMissing(name) && ShipLoad + ItemCatalog.Weight(name) * amount <= ShipLoadMax + TaskGoodsOverload;
-
-    /// <summary>Whether one piece found now would be taken in (<see cref="ReceiveFound"/>).</summary>
-    private bool HasRoomForFind(string name)
-    {
-        bool before = _holdUncapped;
-        _holdUncapped |= TaskFind(name, 1);
-        try { return HasRoomFor(name); }
-        finally { _holdUncapped = before; }
-    }
+    /// <summary>Takes in what the player finds himself (spoils, a harvest, a gathered piece): into the bag, and trade goods among it
+    /// at the weight of a single find (<see cref="ItemCatalog.FoundGoodsWeight"/>), so no hold is ever too full for it.</summary>
+    private bool ReceiveFound(string name, int amount, string note) => ReceiveIntoBag(name, Context.Data.PhotoOf(name), amount, note);
 
     /// <summary>MoveShipItem: a stack from the bag onto the ship (toView 6 or 7) or from the ship into the bag (toView 0..3).
     /// Always handled (refusals are said); false only for views that are neither.</summary>

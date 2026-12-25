@@ -1,0 +1,127 @@
+{
+ "Rooms": [
+  {
+   "Room": 1998999,
+   "Name": "Grey Dungeon",
+   "Door": {
+    "Scene": 1018004,
+    "X": 2,
+    "Y": 0.09,
+    "Z": -14,
+    "Model": 4000190
+   },
+   "Outside": {
+    "Scene": 1018004,
+    "X": 0,
+    "Y": 0.09,
+    "Z": -14
+   },
+   "Exits": {
+    "exit_back": {
+     "Scene": 1018001,
+     "X": 30,
+     "Y": 3.91,
+     "Z": -11.94
+    }
+   },
+   "Monsters": {
+    "guard": "Jackal",
+    "walker": "Wild Wolf",
+    "late": "Coyote"
+   },
+   "Finds": {
+    "chest": {
+     "Silver": 25
+    }
+   }
+  },
+  {
+   "Room": 1998998,
+   "Name": "Grey Hall",
+   "Door": {
+    "Scene": 1018004,
+    "X": -2,
+    "Y": 0.09,
+    "Z": -14,
+    "Model": 4000190
+   },
+   "Finds": {
+    "chest": {
+     "Silver": 10
+    }
+   }
+  },
+  {
+   "Room": 1997999,
+   "Name": "Grey Camp of Istanbul",
+   "Finds": {
+    "chest": {
+     "Silver": 15
+    }
+   },
+   "People": [
+    {
+     "Place": "keeper",
+     "Model": 3201071,
+     "Name": "Grey Keeper of Istanbul",
+     "Greeting": "Sit down by the fire."
+    },
+    {
+     "Place": "quest",
+     "Model": 3205136,
+     "Name": "Grey Porter of Istanbul",
+     "Greeting": "That is one load less.",
+     "When": "loads=1|2"
+    }
+   ]
+  },
+  {
+   "Room": 1997998,
+   "Name": "Grey Camp of Alexandria",
+   "Finds": {
+    "chest": {
+     "Silver": 15
+    }
+   },
+   "People": [
+    {
+     "Place": "keeper",
+     "Model": 3201071,
+     "Name": "Grey Keeper of Alexandria",
+     "Greeting": "Sit down by the fire."
+    },
+    {
+     "Place": "quest",
+     "Model": 3205136,
+     "Name": "Grey Porter of Alexandria",
+     "Greeting": "That is one load less.",
+     "When": "loads=1|2"
+    }
+   ]
+  },
+  {
+   "Room": 1997997,
+   "Name": "Grey Camp of Corsica",
+   "Finds": {
+    "chest": {
+     "Silver": 15
+    }
+   },
+   "People": [
+    {
+     "Place": "keeper",
+     "Model": 3201071,
+     "Name": "Grey Keeper of Corsica",
+     "Greeting": "Sit down by the fire."
+    },
+    {
+     "Place": "quest",
+     "Model": 3205136,
+     "Name": "Grey Porter of Corsica",
+     "Greeting": "That is one load less.",
+     "When": "loads=1|2"
+    }
+   ]
+  }
+ ]
+}

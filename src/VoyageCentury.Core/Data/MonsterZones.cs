@@ -3,7 +3,7 @@ namespace VoyageCentury.Core.Data;
 /// <summary>
 /// Where the monsters of a scene are (owner decision 2026-12-21: city life and guard patrols only in settled ground clear of
 /// every monster; docs/city-life.md "Settled ground"). Each land monster's spawn point with a radius of its wander beat
-/// (its own WanderRadius, else CombatRuleSet.MonsterWanderRadius), the aggro radius (CombatRuleSet.AggroRadius) and a margin;
+/// (CombatRuleSet.RoamOf), the aggro radius (CombatRuleSet.AggroRadius) and a margin;
 /// the BBO spawn regions of 2e75c3d are scattered into single spawn points (Generator.BboSpawns070), so every one is covered.
 /// The town guards, a boarding deck's actors and the adds a boss summons when fought (they rise beside it) are left out.
 /// </summary>
@@ -22,8 +22,7 @@ public static class MonsterZones
         => !monster.Guard && monster.SummonedBy.Length == 0 && monster.Hp > 0;
 
     public static float RadiusOf(MonsterDefinition monster, CombatRuleSet rules)
-        => Math.Max(0f, monster.WanderRadius > 0f ? monster.WanderRadius : monster.WanderRadius < 0f ? 0f : rules.MonsterWanderRadius)
-           + rules.AggroRadius + Margin;
+        => Math.Max(0f, rules.RoamOf(monster)) + rules.AggroRadius + Margin;
 
     /// <summary>The monster zones of a scene.</summary>
     public static List<Zone> Of(IEnumerable<MonsterDefinition> monsters, int scene, CombatRuleSet rules)

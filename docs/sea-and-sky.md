@@ -100,6 +100,11 @@ OpenVCO makes it a place: **while the Christmas event runs (EventDirectory: the 
   `object\flags\<S/Flag>\5.tga`) at label `s`, reflection 6011NNNa.gm at label `x` (matrix rotates 180 deg about Z: an upside-down
   copy under the water, textures `object\sails\reflection\<S/SailTex>\` pre-darkened teal). Without S/SailTex the sails fall back to
   the white `sails\0`. Camera: at the default distance 20 the audit view fits a 61 deg pitch, zoomed in (~12.5) ~40-45 deg.
+* Tilted view (client setting "Free camera", 3..85 deg; the original view is the default): it shows sky the original never drew
+  on the world map, so OpenVCO chooses it **(estimate)**: `weather/1000001.ini` has one noon sky for 06:00-20:00, therefore the
+  evening (17-21) comes from `weather/ocean/0` and the dawn from the map's own region set; near a storm the sky, clouds and light
+  follow the storm. The map's evening COL sets are its noon set again (ratio 1, 1, 1; night 0.41, 0.62, 0.91), so the coasts
+  darken with the hour towards the night set and take a warm tint at sunset.
 
 ## Ships **[data]**
 
@@ -208,7 +213,7 @@ These are Storm's sea-AI cannon rules (STORM_ENGINE_ANALYSIS.md 2.16), written f
 
 * The open ocean scenes (group 1000) are not flagged SEA in the client INIs, so the emulator spawns the player there as a walking
   character (object kind 1) instead of a ship; sailing on works because moves still go through, but the player is drawn as a person.
-* Losing a ship also loses its mounted cannons (rules `LoseCannonsOnSinking`); ships can only be repaired at a shipyard.
+* A sunk ship keeps her mounted cannons (`seanpcs.json` Rules `LoseCannonsOnSinking` false since commit 5ccec330); ships can only be repaired at a shipyard.
 
 ## Playthrough fixes (2026-12-04)
 

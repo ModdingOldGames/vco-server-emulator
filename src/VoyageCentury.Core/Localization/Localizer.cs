@@ -76,7 +76,7 @@ public sealed class Localizer
             foreach (string file in Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal))
             {
                 string name = Path.GetFileNameWithoutExtension(file);
-                if (name is "provenance" or HoverText.Table) continue;   // hover texts are the client's own
+                if (name is "provenance" or TextFixes.GoodsTable) continue;   // goods descriptions are the client's own
                 Dictionary<string, string> table;
                 try
                 {
@@ -88,7 +88,7 @@ public sealed class Localizer
                     continue;
                 }
                 files++;
-                if (name is Strings or ClientTextTable) all.AddKeyed(name, table);
+                if (name is Strings or ClientTextTable or HoverText.Table) all.AddKeyed(name, table);
                 else
                 {
                     all.AddTable(table);
@@ -129,7 +129,7 @@ public sealed class Localizer
         foreach ((string section, string key, string value) in Ini(Path.Combine(window, "NpcMenuStr.ini"), gbk))
             if (key.Equals("fmt", StringComparison.OrdinalIgnoreCase)) table[section] = value;
         foreach ((string section, string key, string value) in Ini(Path.Combine(window, "task.ini"), gbk))
-            if (section.Length == 0 && int.TryParse(key, out _)) table["task:" + key] = value;
+            if (section.Length == 0 && int.TryParse(key, out int task)) table["task:" + key] = TextFixes.Title(task, chinese: true) ?? value;
         foreach ((string section, string key, string value) in Ini(Path.Combine(window, "newplayertask.ini"), gbk))
             if (key.Equals("text", StringComparison.OrdinalIgnoreCase) && int.TryParse(section, out _)) table["tutorial:" + section] = value;
         foreach ((string section, string key, string value) in Ini(Path.Combine(_resourcePath, "ui_template", "lang", "china", "mapped", "NewTask.idres"), gbk))
@@ -168,7 +168,7 @@ public sealed class Localizer
             }
             int equals = line.IndexOf('=');
             if (equals <= 0) continue;
-            yield return (section, line[..equals].Trim(), line[(equals + 1)..].Trim());
+            yield return (section, line[..equals].Trim(), TextFixes.Apply(line[(equals + 1)..].Trim()));
         }
     }
 

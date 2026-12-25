@@ -7,16 +7,11 @@ namespace OpenVCO.Integration.Tests;
 /// <summary>The log file: level filter, packet dumps kept out, no file for an empty path or NUL, rotation at MaxFileMB, and a
 /// path that cannot be opened (a warning, never an exception).</summary>
 [Collection("server")] // Log is static: run beside the fixture's tests, not across them
-public sealed class LogFileTests : IDisposable
+public sealed class LogFileTests
 {
     private readonly string _work = TestFolders.New("log");
 
     public LogFileTests() => Directory.CreateDirectory(_work);
-
-    public void Dispose()
-    {
-        try { Directory.Delete(_work, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-    }
 
     [Theory]
     [InlineData("")]

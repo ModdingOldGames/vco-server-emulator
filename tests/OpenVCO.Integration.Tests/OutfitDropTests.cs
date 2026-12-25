@@ -1,0 +1,68 @@
+using OpenVCO.Client;
+using OpenVCO.Protocol;
+using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Sessions;
+using Xunit;
+
+namespace OpenVCO.Integration.Tests;
+
+/// <summary>The profession outfits of the dungeon bosses (data/game/outfit-drops.json).</summary>
+[Collection("server")]
+public sealed class OutfitDropTests(ServerFixture fixture)
+{
+    private GameplayData Gameplay => GameplayData.For(fixture.Server!.Settings);
+
+    [Client070InstallFact]
+    public void Every_piece_exists_for_a_boss_that_stands_there()
+    {
+        GameData data = fixture.Server!.Context.Data;
+        Assert.Equal(4, Gameplay.Outfits.Count);
+        foreach (OutfitDrop drop in Gameplay.Outfits)
+        {
+            MonsterDefinition boss = Assert.Single(data.Monsters.Values, m => m.Scene == drop.Scene && m.Name == drop.Monster);
+            Assert.Same(drop, Gameplay.OutfitsOf(boss));
+            Assert.InRange(drop.ChancePercent, 1, 5);   // far under the weapons there (20-30 %): the quests of Verne stay the main way
+            foreach (string piece in drop.Items)
+            {
+                Assert.NotNull(ItemCatalog.NeedSex(piece));
+                Assert.DoesNotContain("(Superior)", data.NameOf(piece));   // those are Verne's
+                Assert.True(ItemCatalog.Number(piece, "AddDF") > 0, piece + " has no stats");
+            }
+            Assert.Equal(5, drop.For(female: false).Count);
+            Assert.Equal(drop.Monster == "Phantom Lord" ? 4 : 5, drop.For(female: true).Count);   // no female Sapphire Headdress
+        }
+    }
+
+    [Client070InstallFact]
+    public async Task A_kill_gives_a_piece_of_the_finders_sex_at_the_rate()
+    {
+        ServerContext context = fixture.Server!.Context;
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = fixture.Server!.ListPort, Account = "outfitdrops", Password = "secret", ClientVersion = ProtocolVersion.V070 });
+        await client.JoinAsync("outfitdrops");
+        ClientSession? session = null;
+        Assert.True(await client.PumpUntilAsync(() =>
+        {
+            lock (context.World.Sync) session = context.World.Sessions.LastOrDefault(s => s.InWorld && s.Name.Equals("outfitdrops", StringComparison.OrdinalIgnoreCase));
+            return session != null && client.World.Self.MoveCount > 0;
+        }, TimeSpan.FromSeconds(10)), "not in the world");
+        lock (context.World.Sync)
+        {
+            ClientSession s = session!;
+            int face = s.Character.Face, body = s.Character.Body;
+            try
+            {
+                foreach (bool female in new[] { false, true })
+                {
+                    (s.Character.Face, s.Character.Body) = female ? (2, 2) : (1, 1);
+                    Assert.Equal(female, s.IsFemale);
+                    OutfitDrop drop = Gameplay.Outfits.Single(o => o.Monster == "Dragon Lizard");
+                    MonsterDefinition boss = context.Data.Monsters.Values.Single(m => m.Scene == drop.Scene && m.Name == drop.Monster);
+                    var found = Enumerable.Range(0, 20_000).SelectMany(_ => s.RollLoot(boss)).Select(l => l.Item).Where(drop.Items.Contains).ToList();
+                    Assert.InRange(found.Count, 850, 1150);   // 5 % of 20,000, six standard deviations either way are 185
+                    Assert.Equal(drop.For(female).Order(), found.Distinct().Order());
+                }
+            }
+            finally { (s.Character.Face, s.Character.Body) = (face, body); }
+        }
+    }
+}

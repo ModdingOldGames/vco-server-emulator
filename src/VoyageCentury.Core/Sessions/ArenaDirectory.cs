@@ -50,12 +50,13 @@ public sealed partial class ArenaDirectory
         public List<ClientSession> SecondSide { get; init; } = [];
         public ClientSession First => FirstSide[0];
         public ClientSession Second => SecondSide[0];
-        public Dictionary<ClientSession, int> Origins { get; } = [];
         /// <summary>Fighters knocked out of a team match (sent home; their side fights on).</summary>
         public HashSet<ClientSession> Out { get; } = [];
         public long EndsAt { get; set; }
         /// <summary>No blows count before this (GameClock.TickCount64): the round's preparation.</summary>
         public long FightFrom { get; set; }
+        /// <summary>Seconds of the preparation last called out (CountDown); 0 = the fight has begun.</summary>
+        public int Called { get; set; }
         public bool Over { get; set; }
         /// <summary>Damage each side has dealt the other in the round (time-out: the higher total wins the round).</summary>
         public long DamageA { get; set; }
@@ -115,6 +116,31 @@ public sealed partial class ArenaDirectory
     public bool Opponents(ClientSession a, ClientSession b)
         => RomanOpponents(a, b) || MatchOf(a) is { } match && match.OtherSide(a)!.Contains(b) && match.Standing(a) && match.Standing(b) && GameClock.TickCount64 >= match.FightFrom;
 
+    /// <summary>True from "Fight!" to the end of the round, while the fighter stands (the battle music).</summary>
+    public bool RoundOn(ClientSession session)
+        => MatchOf(session) is { } match && match.Standing(session) && GameClock.TickCount64 >= match.FightFrom;
+
+    /// <summary>Seconds of the preparation left before these two may strike each other (0: they may, or are no opponents).</summary>
+    public int PrepLeft(ClientSession a, ClientSession b)
+        => MatchOf(a) is { } match && match.OtherSide(a)!.Contains(b) && match.Standing(a) && match.Standing(b)
+            ? (int)Math.Max(0, (match.FightFrom - GameClock.TickCount64 + 999) / 1000) : 0;
+
+    /// <summary>Calls out the end of the preparation: at 30 and 10 seconds, the last five one by one, then the start (ARENA-01: a
+    /// player who struck during the preparation was only told that he could not).</summary>
+    private static void CountDown(ArenaMatch match, long now)
+    {
+        int left = (int)Math.Max(0, (match.FightFrom - now + 999) / 1000);
+        if (left == match.Called) return;
+        bool call = left is 30 or 10 or <= 5;
+        if (left > 0 && !call) return;
+        match.Called = left;
+        foreach (ClientSession fighter in match.Fighters.Where(match.Standing))
+        {
+            fighter.SystemMessage(left > 0 ? $"The fight begins in {left} s." : "Fight!", SystemMessageKind.Prompt);
+            if (left == 0) fighter.RefreshSelectionFunctions();
+        }
+    }
+
     /// <summary>Counts damage between opponents (the time-out tiebreak: highest total damage, research secE #2 [high]).</summary>
     public void Damage(ClientSession attacker, ClientSession victim, int amount)
     {
@@ -147,7 +173,7 @@ public sealed partial class ArenaDirectory
                 {
                     string reply = JoinTeam(leader, sea, 0);
                     if (reply.Length > 0) leader.SystemMessage(reply, SystemMessageKind.System);
-                }, out string looking)) return looking;
+                }, out string looking, sea)) return looking;
         }
         if (!Available(sea)) return "There is no arena in this world.";
         if (TeamRefusal(session, out Team? team) is { } refusal) return refusal;
@@ -163,7 +189,7 @@ public sealed partial class ArenaDirectory
         {
             waiting.Add(entry);
             foreach (ClientSession member in team.Members)
-                if (member != session) member.SystemMessage($"{session.Name} entered your party ({entry.Label}) in the {(sea ? "Sea" : "Land")} Battle Arena team queue.", SystemMessageKind.System);
+                if (member != session) member.SystemMessage(EnteredText(session.Name, entry.Label, sea), SystemMessageKind.System);
             return $"{entry.Label} ({team.Members.Count}) waits for a rival party of the same size.";
         }
         waiting.Remove(rival);
@@ -190,7 +216,7 @@ public sealed partial class ArenaDirectory
         if (opponent == null)
         {
             waiting.Add(session);
-            return $"You wait for an opponent in the {(sea ? "Sea" : "Land")} Battle Arena.";
+            return sea ? "You wait for an opponent in the Sea Battle Arena." : "You wait for an opponent in the Land Battle Arena.";
         }
         waiting.Remove(opponent);
         Start(opponent, session, sea);
@@ -210,36 +236,50 @@ public sealed partial class ArenaDirectory
         return queued ? "You leave the arena queue." : "You are not waiting for the arena.";
     }
 
+    /// <summary>The Arena Manager's city: where anybody left over in a closed arena copy is put.</summary>
+    private int ManagerScene => _context.Data.Npcs.Values.FirstOrDefault(npc => npc.Extra.Any(option => option.Option == ClientSession.ArenaLandOption))?.Scene
+        ?? _context.Settings.World.StartScene;
+
+    /// <summary>"Return home" inside an arena gives up the match and leads back to where the fighter went in (ARENA-02: it led to
+    /// the start town). False outside an arena.</summary>
+    public bool LeaveForWayIn(ClientSession session)
+    {
+        if (LeaveRoman(session)) return true;
+        if (MatchOf(session) is not { } match || !match.Standing(session)) return false;
+        Leave(session);
+        return true;
+    }
+
     private void Start(ClientSession first, ClientSession second, bool sea) => Start([first], [second], sea);
 
     private ArenaMatch Start(List<ClientSession> firstSide, List<ClientSession> secondSide, bool sea, string labelA = "", string labelB = "")
     {
         ClientSession first = firstSide[0], second = secondSide[0];
         int scene = sea ? SeaArena : LandArena;
-        var definition = new InstanceDefinition { Key = sea ? "arena-sea" : "arena-land", Name = sea ? "Sea Battle Arena" : "Land Battle Arena", Entry = 1024002, Floors = [scene] };
+        var definition = new InstanceDefinition { Key = sea ? "arena-sea" : "arena-land", Name = sea ? "Sea Battle Arena" : "Land Battle Arena", Entry = ManagerScene, Floors = [scene] };
         InstanceCopy copy = InstanceDirectory.Of(_context).Open(definition, "arena", managed: true);
         long start = GameClock.TickCount64;
         var match = new ArenaMatch
         {
             Copy = copy, Sea = sea, FirstSide = firstSide, SecondSide = secondSide, FightFrom = start + PrepSeconds * 1000L,
-            EndsAt = start + (PrepSeconds + MatchSeconds) * 1000L, LabelA = labelA, LabelB = labelB,
+            EndsAt = start + (PrepSeconds + MatchSeconds) * 1000L, LabelA = labelA, LabelB = labelB, Called = PrepSeconds,
         };
         _matches.Add(match);
         var spawn = _context.Data.Scenes.SpawnPoint(scene);
-        string title = match.Team ? $"{(labelA.Length > 0 ? labelA : first.Name + "'s party")} ({firstSide.Count}) against {(labelB.Length > 0 ? labelB : second.Name + "'s party")} ({secondSide.Count})" : $"{first.Name} against {second.Name}";
+        string title = match.Team ? $"{(labelA.Length > 0 ? labelA : $"{first.Name}'s party")} ({firstSide.Count}) against {(labelB.Length > 0 ? labelB : $"{second.Name}'s party")} ({secondSide.Count})" : $"{first.Name} against {second.Name}";
         int index = 0;
         foreach (ClientSession fighter in match.Fighters.ToList())
         {
             int side = firstSide.Contains(fighter) ? -1 : 1;
             float row = (index++ % 5) * 2f;
-            match.Origins[fighter] = fighter.Scene;
+            fighter.NoteArenaWayIn();
             InstanceDirectory.Of(_context).Send(fighter, copy);
             fighter.ForceLand = !sea;
             fighter.Travel(scene);
             fighter.ForceLand = false;
             System.Numerics.Vector3 ground = fighter.OnOpenGround(scene, new System.Numerics.Vector3(spawn.X + side * 6f, spawn.Y, spawn.Z + row));
             fighter.TeleportTo(ground.X, ground.Z);
-            fighter.SystemMessage($"Arena match: {title}! {(PrepSeconds > 0 ? $"{PrepSeconds} seconds to prepare, then " : "")}{MatchSeconds / 60} minutes{(match.Team ? "" : $", best of {SoloRounds} rounds")}; nobody dies here.", SystemMessageKind.System);
+            fighter.SystemMessage(StartText(title, match.Team), SystemMessageKind.System);
         }
         Log.Info("Arena", $"{title} ({definition.Name}, copy {copy.Id})");
         return match;
@@ -255,6 +295,33 @@ public sealed partial class ArenaDirectory
         else RoundWon(match, attacker, $"{attacker.Name} defeats {victim.Name}");
         return true;
     }
+
+    // ---- lines put together from several facts: each a whole sentence, since a table cannot translate a piece of one
+    // (docs/i18n.md "Templates"; ArenaTextLanguageTests goes over them in every language)
+
+    /// <summary>The line every fighter reads when a match starts.</summary>
+    public static string StartText(string title, bool team)
+        => (PrepSeconds > 0, team) switch
+        {
+            (true, false) => $"Arena match: {title}! {PrepSeconds} seconds to prepare, then {MatchSeconds / 60} minutes, best of {SoloRounds} rounds; nobody dies here.",
+            (true, true) => $"Arena match: {title}! {PrepSeconds} seconds to prepare, then {MatchSeconds / 60} minutes; nobody dies here.",
+            (false, false) => $"Arena match: {title}! {MatchSeconds / 60} minutes, best of {SoloRounds} rounds; nobody dies here.",
+            _ => $"Arena match: {title}! {MatchSeconds / 60} minutes; nobody dies here.",
+        };
+
+    /// <summary>The end of a solo round that was not the last (<paramref name="next"/>: the round that follows; no winner: even damage).</summary>
+    public static string RoundText(string how, int next, string? winner, string score)
+        => (PrepSeconds > 0, winner != null) switch
+        {
+            (true, true) => $"{how}: round {next - 1} goes to {winner} ({score}). Round {next} in {PrepSeconds} seconds!",
+            (true, false) => $"{how}: round {next - 1} goes to nobody ({score}). Round {next} in {PrepSeconds} seconds!",
+            (false, true) => $"{how}: round {next - 1} goes to {winner} ({score}). Round {next} now!",
+            _ => $"{how}: round {next - 1} goes to nobody ({score}). Round {next} now!",
+        };
+
+    /// <summary>What the other members read when their leader enters the party in a team queue.</summary>
+    public static string EnteredText(string leader, string label, bool sea)
+        => sea ? $"{leader} entered your party ({label}) in the Sea Battle Arena team queue." : $"{leader} entered your party ({label}) in the Land Battle Arena team queue.";
 
     /// <summary>A solo round is decided (knock-out or time-out); the first to a majority of SoloRounds wins the match, else a new round.</summary>
     private void RoundWon(ArenaMatch match, ClientSession? winner, string how)
@@ -275,10 +342,11 @@ public sealed partial class ArenaDirectory
         long now = GameClock.TickCount64;
         match.FightFrom = now + PrepSeconds * 1000L;
         match.EndsAt = match.FightFrom + MatchSeconds * 1000L;
+        match.Called = PrepSeconds;
         foreach (ClientSession fighter in match.Fighters.Where(f => f.InWorld && f.Copy == match.Copy.Id))
         {
             fighter.RestoreAfterArena();
-            fighter.SystemMessage($"{how}: round {match.Round - 1} goes to {(winner?.Name ?? "nobody")} ({score}). Round {match.Round} {(PrepSeconds > 0 ? $"in {PrepSeconds} seconds" : "now")}!", SystemMessageKind.System);
+            fighter.SystemMessage(RoundText(how, match.Round, winner?.Name, score), SystemMessageKind.System);
         }
     }
 
@@ -296,10 +364,7 @@ public sealed partial class ArenaDirectory
         {
             fighter.RestoreAfterArena();
             if (fighter.Copy == match.Copy.Id)
-            {
-                fighter.ForceLand = false;
-                fighter.Travel(match.Origins.GetValueOrDefault(fighter, 1024002));
-            }
+                fighter.LeaveArena();
         }
         List<ClientSession> side = match.SideOf(fighter)!;
         if (side.All(m => !match.Standing(m)))
@@ -330,10 +395,7 @@ public sealed partial class ArenaDirectory
             if (match.Out.Contains(fighter)) { fighter.Save(); continue; }
             fighter.RestoreAfterArena();
             if (fighter.Copy == match.Copy.Id)
-            {
-                fighter.ForceLand = false;
-                fighter.Travel(match.Origins.GetValueOrDefault(fighter, 1024002));
-            }
+                fighter.LeaveArena();
             fighter.Save();
         }
         // History for the 0.70 arena windows (docs/systems-070.md "Window feeds"): type 0/1 solo land/sea, 2/3 team.
@@ -345,6 +407,13 @@ public sealed partial class ArenaDirectory
         InstanceDirectory.Of(_context).Close(match.Copy, "");
         Log.Info("Arena", text);
         if (match.Cup > 0) ReportCupMatch(match, side, knockOutsA, knockOutsB, result.Id);
+    }
+
+    /// <summary>The countdowns, on the quick combat clock: the one-second clock drifts past whole seconds and skipped numbers.</summary>
+    public void TickCountDowns()
+    {
+        long now = GameClock.TickCount64;
+        foreach (ArenaMatch match in _matches) CountDown(match, now);
     }
 
     public void Tick()

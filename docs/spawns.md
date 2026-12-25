@@ -203,7 +203,7 @@ they can walk to (a straight line on the walk grid or a short way round: `World.
 | 1060999 | Ulleung Suburb | suburb | Guarding Elftiger x10 | 1 | 64 | walk patch | - |
 | 1501001 | Sardinia | island | Tamable Jackal x3, Green Frog x4, Bull Frog x4, Poisonous Frog x4, Toad x4 | 5 | 15-23 | walk patch | - |
 | 1502001 | Thassos Island | island | Coyote x4, Jackal x10, Wild Wolf x4, Wolf Lord | 4 | 15 | walk patch | 1 off blocked ground, 7 out of town |
-| 1503001 | Madagascar | island | Spotted Tiger x16, Striped Tiger x4, Tamable Grained Tiger x3, White Tiger x4, White-eyed Tiger | 7 | 74 | walk patch | - |
+| 1503001 | Madagascar | island | Spotted Tiger x4, Striped Tiger x16, Tamable Grained Tiger x3, White Tiger x4, White-eyed Tiger | 7 | 74 | walk patch | - |
 | 1503018 | Madagascar Cave | instance | Caveman Champion x4, Caveman Chieftain, Caveman Hero x4, Caveman Sorcerer, Caveman Warrior x7 | 6 | 77 | walk patch | - |
 | 1505001 | Crete Bandit Camp | island | Black Widow x7 | 1 | 25 | walk patch | 2 off blocked ground, 3 spread |
 | 1505005 | First Floor of Crete Maze | instance | Dry Skeleton x4, Poisonous Scorpion x4, Single Arm Skeleton x4, Skeleton Swordsman | 4 | 47 | walk patch | - |

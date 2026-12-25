@@ -20,6 +20,7 @@ public sealed partial class ClientSession
     private long _duelAskedUntil;
     private long _duelUntil;
     private long _pvpNoticeAt;
+    private int _pvpNoticeCopy;
     private int _protectionSent = -1;
 
     private PvpRules Pvp => Rule.Pvp;
@@ -72,10 +73,17 @@ public sealed partial class ClientSession
 
     public void ReportPvpStatus()
     {
-        string prison = Imprisoned ? $", in prison for {(PrisonSecondsLeft + 59) / 60} more minute(s) online" : "";
-        SystemMessage($"PK {(PkEnabled ? "on" : "off")}, notoriety {Notoriety}{(IsPirate ? " (wanted: pirate)" : "")}, player kills {Character.PlayerKills}, "
-            + $"deaths {Character.PlayerDeaths}, reward on your head {Character.Bounty}{prison}{(Protected ? ", protected (low level)" : "")}. "
-            + $"PK here: {(PkOpenHere ? "allowed" : "forbidden")}.");
+        // whole sentences, joined: each has its own translation
+        var lines = new List<string>
+        {
+            PkEnabled ? "Your PK switch is on." : "Your PK switch is off.",
+            PkOpenHere ? "PK is allowed here." : "PK is forbidden here.",
+            $"Notoriety {Notoriety}, player kills {Character.PlayerKills}, deaths {Character.PlayerDeaths}, reward on your head {Character.Bounty}.",
+        };
+        if (IsPirate) lines.Add("You are wanted as a pirate.");
+        if (Imprisoned) lines.Add($"You are in prison, minutes left online: {(PrisonSecondsLeft + 59) / 60}.");
+        if (Protected) lines.Add("Your low level protects you from other players.");
+        SystemMessage(string.Join(" ", lines));
     }
 
     public void OfferBounty(string name, int amount)
@@ -124,6 +132,7 @@ public sealed partial class ClientSession
         if (Imprisoned || target.Imprisoned) return Refuse(out reason, "Nobody fights in prison.");
         if (DuelPartner == target && !AtSea) return true;
         if (ArenaDirectory.Of(Context).Opponents(this, target)) return target.Hp > 0 && !(AtSea && target.SeaSunk);
+        if (ArenaDirectory.Of(Context).PrepLeft(this, target) is > 0 and int wait) return Refuse(out reason, $"The fight has not begun yet: {wait} s to go.");
         // A colony siege: besiegers and owners fight in the colony's scenes, safe town or not [server].
         if (ColonyDirectory.Of(Context).SiegeBetween(this, target) != null) return target.Hp > 0;
         // Guild war: members of warring guilds may attack each other without the PK switch (still not in safe scenes).
@@ -153,7 +162,7 @@ public sealed partial class ClientSession
     public bool OnPlayerAttackClick(ClientSession target, int modifier)
     {
         bool arena = ArenaDirectory.Of(Context).Opponents(this, target);
-        bool intent = PkEnabled || modifier != 0 || DuelPartner == target || AtWarWith(target) || arena;
+        bool intent = PkEnabled || modifier != 0 || DuelPartner == target || AtWarWith(target) || arena || ArenaDirectory.Of(Context).PrepLeft(this, target) > 0;
         if (!intent) return false;
         if (!MayAttackPlayer(target, out string reason))
         {
@@ -290,12 +299,8 @@ public sealed partial class ClientSession
         string hit = parried ? "ward" : "wound";
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{dealt}", 0xff0000, hit, x, GroundAt(x, z, Height), z), "(pvp damage)");
         ToOthersHit(ChatPackets.FloatingText(ObjectId, $"-{dealt}", 0xff0000, hit, x, GroundAt(x, z, Height), z), ChatPackets.Effect(ObjectId, hit, x, GroundAt(x, z, Height), z), attacker, "(pvp damage)");
-        long now = GameClock.TickCount64;
-        if (now - _pvpNoticeAt > 10000)
-        {
-            _pvpNoticeAt = now;
+        if (PvpNoticeDue(attacker))
             SystemMessage(DuelPartner == attacker ? $"{attacker.Name} strikes at you in the duel." : $"{attacker.Name} attacks you!", SystemMessageKind.System);
-        }
         if (Hp - dealt > 0)
         {
             SetHp(Hp - dealt);
@@ -312,6 +317,24 @@ public sealed partial class ClientSession
         DieByPlayer(attacker);
     }
 
+    /// <summary>Seconds before a player's attack is announced to the struck player again.</summary>
+    public static int PvpNoticeSeconds { get; set; } = 10;
+
+    /// <summary>Whether to name the attacker now: again after a while, but in an arena only once per visit (both came to fight).</summary>
+    private bool PvpNoticeDue(ClientSession attacker)
+    {
+        if (Copy != 0 && ArenaDirectory.Of(Context).Opponents(attacker, this))
+        {
+            if (_pvpNoticeCopy == Copy) return false;
+            _pvpNoticeCopy = Copy;
+            return true;
+        }
+        long now = GameClock.TickCount64;
+        if (now - _pvpNoticeAt < PvpNoticeSeconds * 1000L) return false;
+        _pvpNoticeAt = now;
+        return true;
+    }
+
     private void DieByPlayer(ClientSession killer)
     {
         Character.PlayerDeaths++;
@@ -324,13 +347,15 @@ public sealed partial class ClientSession
     private void DropArticleTo(ClientSession killer)
     {
         var loose = PersonalTabs.SelectMany(view => OwnSlots(view)!.Where(pair => !TradeGoods(pair.Value.Name)
-            && (view == ViewId.BagItems || IsMaterial(pair.Value.Name))).Select(pair => (view, pair.Key, pair.Value))).ToList();
+            && (view == ViewId.BagItems || IsMaterial(pair.Value.Name))
+            && (pair.Value.Pet == null || pair.Value.Pet != ActivePet)).Select(pair => (view, pair.Key, pair.Value))).ToList();
         if (loose.Count == 0) return;
         (int view, int slot, ItemStack item) = loose[Random.Shared.Next(loose.Count)];
-        if (!killer.HasRoomFor(item.Name, item.Amount)) return;
+        if (!killer.HasRoomFor(item.Name, item.Amount, item)) return;
         int amount = item.Amount;
+        ItemStack dropped = WithReadings(item.Clone());
         TakeFrom(view, slot, amount, "(dropped on death)");
-        killer.ReceiveIntoBag(item.Name, item.Photo, amount, "(picked up from the fallen)");
+        killer.ReceiveIntoBag(item.Name, item.Photo, amount, "(picked up from the fallen)", dropped);
         killer.AnnounceGain(item.Name, amount);
         SystemMessage($"You dropped {amount} {Context.Data.NameOf(item.Name)}.");
         killer.SystemMessage($"{Name} dropped {amount} {Context.Data.NameOf(item.Name)}; you pick it up.");

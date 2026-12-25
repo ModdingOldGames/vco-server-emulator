@@ -60,6 +60,7 @@ The high seas are two world charts: [[scene:1000001|High Seas (West)]] and [[sce
 sail between them around the Cape of Good Hope or through the Magellan Strait.
 
 - **Click the sea** to sail there. Your ship steers around land by herself and stops at the coast if you click on land.
+- **Tilt the view** by dragging with the camera button of your mouse (the right one, unless you changed it), from straight down almost to the horizon. Your angle stays when you zoom, and the camera rises by itself over a near coast. **Home** brings the usual view back.
 - **Ports** are marked with an anchor ring at the harbour, and with a beacon over the town if the port has an offshore
   dock.
   - Click the **beacon**: you sail up and put in directly at the port's dock.
@@ -114,18 +115,15 @@ half as long again; before a strong wind it is two thirds faster.
 
 ## Weather and storms
 
-The weather is fair across the world, and day and night follow the game clock. The weather that matters is the
-**storm**, which happens only on the world map.
+Storms drift over the world map as black clouds with lightning, above a dark patch of sea with a pale rim. Every captain sees the same storms, and they move slowly on a straight course.
 
-- **When:** after 10 minutes on the world map without a storm, there is a 4% chance each minute you sail that one
-  gathers *(est.)*.
-- **Warning:** dark clouds and lightning gather ahead of you, on your course. Steer clear and the storm breaks up after
-  90 s.
-- **Caught:** sail into it and every 5 s your hull loses 2% and your sails 3% of their maximum, and each time there is
-  a 35% chance that a sailor is wounded *(est.)*. At anchor you suffer only 30% of that. A storm can sink you.
-- **Escape:** hold one course (within 30°) for 2 minutes, or lie still for 3 minutes.
-- **Reward:** Voyage EXP is doubled while you sail through a storm, even without provisions *(guide)*. At anchor you
-  earn the normal rate.
+- **Where:** along the sea lanes, but not near ports and not in the waters around Crete and Corsica, where new captains sail.
+- **Warning:** a storm on your course is announced with its direction about half a minute before you reach it. Steer round it. Auto Navigate does so by itself, and a ship lying at anchor is passed over.
+- **Caught:** sail into it and you are in the storm itself, with high waves, rain and lightning. Party members sailing near you come along.
+- **Damage:** every 10 s under sail your hull loses 4% and your sails 6% of their maximum, and a sailor may be wounded *(est.)*. A damaged ship can sink.
+- **Drop anchor:** stop the ship and she takes only 30% of that, nobody is hurt, and she cannot sink.
+- **Escape:** hold one course (within 30°) for 2 minutes, wait 5 minutes at anchor, or press Leave after 30 s. You come back to the same place on the chart, and storms leave you alone for 2 minutes.
+- **Reward:** Voyage EXP is doubled while you sail through a storm, even without provisions *(guide)*, for 2 minutes in every 40. After that you earn the usual rate. At anchor in a storm you earn none.
 
 Figureheads with storm resistance soften the damage.
 
@@ -151,7 +149,7 @@ Every 10 s at sea you earn Voyage EXP, and your ship earns Maneuverability EXP.
   most.
 - **In offshore waters** you earn it only while moving (with provisions aboard), and always at the starter rate: 50
   Voyage and 5 Maneuverability EXP.
-- **Sailing through a storm** doubles the rate.
+- **Sailing through a storm** doubles the rate for a while.
 
 <!-- gen:sea-voyage-exp -->
 | Ship level | Voyage EXP (battle / merchant) | Voyage EXP (adventure) | Maneuverability EXP (battle / merchant) | Maneuverability EXP (adventure) | Voyage EXP per hour (battle / merchant) |

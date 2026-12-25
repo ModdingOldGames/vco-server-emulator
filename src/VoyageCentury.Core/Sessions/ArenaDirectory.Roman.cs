@@ -25,7 +25,6 @@ public sealed partial class ArenaDirectory
         public InstanceCopy Copy { get; init; } = null!;
         public Dictionary<string, int> Kills { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, int> SkillSum { get; } = new(StringComparer.OrdinalIgnoreCase);
-        public Dictionary<ClientSession, int> Origins { get; } = [];
         public bool Forced { get; init; }
     }
 
@@ -49,7 +48,7 @@ public sealed partial class ArenaDirectory
     {
         if (_roman != null) return "The Roman Arena is open already.";
         if (!Available(false)) return "There is no arena in this world.";
-        var definition = new InstanceDefinition { Key = "arena-roman", Name = "Roman Arena", Entry = 1024002, Floors = [LandArena] };
+        var definition = new InstanceDefinition { Key = "arena-roman", Name = "Roman Arena", Entry = ManagerScene, Floors = [LandArena] };
         _roman = new RomanSession { Copy = InstanceDirectory.Of(_context).Open(definition, "roman", managed: true), Forced = forced };
         Announce($"The Roman Arena opens its gates: fight everybody until {RomanRule.EndHour:00}:00, no notoriety, nothing lost! Ask the Arena Manager in Seville.");
         Log.Info("Arena", "Roman Arena opened" + (forced ? " (GM)" : ""));
@@ -64,7 +63,7 @@ public sealed partial class ArenaDirectory
         if (MatchOf(session) != null) return "You are fighting in another arena match.";
         if (session.Copy == _roman.Copy.Id) return "You are in the Roman Arena already.";
         if (session.Copy != 0 || session.Imprisoned) return "You cannot enter the arena from here.";
-        _roman.Origins[session] = session.Scene;
+        session.NoteArenaWayIn();
         _roman.Kills.TryAdd(session.Name, 0);
         _roman.SkillSum[session.Name] = LandCombatSkills.Sum(session.SkillLevel);
         InstanceDirectory.Of(_context).Send(session, _roman.Copy);
@@ -84,13 +83,12 @@ public sealed partial class ArenaDirectory
         session.TeleportTo(ground.X, ground.Z);
     }
 
-    /// <summary>Back to where the fighter came from, before the arena closes (ClientSession.ReturnHome with goods aboard).</summary>
+    /// <summary>Back to where the fighter came from, before the arena closes (ClientSession.ReturnHome).</summary>
     public bool LeaveRoman(ClientSession session)
     {
         if (!InRoman(session)) return false;
         session.RestoreAfterArena();
-        session.ForceLand = false;
-        session.Travel(_roman!.Origins.GetValueOrDefault(session, 1024002));
+        session.LeaveArena();
         return true;
     }
 
@@ -117,6 +115,16 @@ public sealed partial class ArenaDirectory
         => _roman == null ? [] : _roman.Kills.Select(k => (k.Key, k.Value, _roman.SkillSum.GetValueOrDefault(k.Key)))
             .OrderByDescending(r => r.Value).ThenBy(r => r.Item3).ThenBy(r => r.Key, StringComparer.OrdinalIgnoreCase).ToList();
 
+    /// <summary>The last announcement of a Roman Arena evening (<paramref name="tieSkills"/>: the skill sum that broke a tie).</summary>
+    public static string RomanCloseText(string champion, string title, int kills, int? tieSkills)
+        => tieSkills is int skills
+            ? $"The Roman Arena closes: {champion} is the {title} with {kills} knock-outs (tie broken by the lower land combat skills, {skills})!"
+            : $"The Roman Arena closes: {champion} is the {title} with {kills} knock-outs!";
+
+    /// <summary>The first of the open session, at the Arena Manager and for "Arena roman top".</summary>
+    public string RomanStandings(int count = 10)
+        => string.Join(", ", RomanRanking().Take(count).Select((r, i) => $"{i + 1}. {r.Name} {r.Kills}")) is { Length: > 0 } top ? $"Roman Arena standings: {top}" : "Nobody fights in the Roman Arena.";
+
     public string CloseRoman()
     {
         if (_roman == null) return "The Roman Arena is closed.";
@@ -129,7 +137,7 @@ public sealed partial class ArenaDirectory
         {
             (string champion, int kills, int skills) = ranking[0];
             bool tie = ranking.Count > 1 && ranking[1].Kills == kills;
-            text = $"The Roman Arena closes: {champion} is the {RomanRule.Title} with {kills} knock-outs" + (tie ? $" (tie broken by the lower land combat skills, {skills})" : "") + "!";
+            text = RomanCloseText(champion, RomanRule.Title, kills, tie ? skills : null);
             ClientSession? online = _context.World.FindPlayer(champion);
             if ((online?.Character ?? _context.Accounts.FindCharacter(champion)) is { } record)
             {
@@ -144,8 +152,7 @@ public sealed partial class ArenaDirectory
         foreach (ClientSession fighter in _context.World.Sessions.Where(s => s.InWorld && s.Copy == session.Copy.Id).ToList())
         {
             fighter.RestoreAfterArena();
-            fighter.ForceLand = false;
-            fighter.Travel(session.Origins.GetValueOrDefault(fighter, 1024002));
+            fighter.LeaveArena();
         }
         InstanceDirectory.Of(_context).Close(session.Copy, "");
         Announce(text);

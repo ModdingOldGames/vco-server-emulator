@@ -4,6 +4,7 @@ using OpenVCO.Protocol;
 using VoyageCentury.Core.Economy;
 using VoyageCentury.Core.Hosting;
 using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol.Packets;
 using VoyageCentury.Core.Sessions;
 using Xunit;
 
@@ -80,6 +81,11 @@ public sealed class BagMoveTests(ServerFixture fixture)
             client.Command($"MoveBagItem 3 {plain} 11 {Plain}");
             client.Command($"MoveBagItem 3 11 {other} {Plain}");
             Assert.True(await client.PumpUntilAsync(() => On(account, s => Content(s, 3)) == $"{other}:{Plain}x5|11:{Other}x2", Wait), On(account, s => Content(s, 3)));
+            // an article the client still shows and the bag no longer holds: the refused move takes its picture away
+            On(account, s => { Put(s, 3, 5, Third); s.Send(ViewPackets.AddItem(3, 5, ClientSession.ItemProperties(s.Items[5], 5)), "test"); s.Items.Remove(5); return 0; });
+            Assert.True(await client.PumpUntilAsync(() => client.World.View(3)!.Items.ContainsKey(5), Wait), "no ghost");
+            client.Command($"MoveBagItem 3 5 6 {Third}");
+            Assert.True(await client.PumpUntilAsync(() => !client.World.View(3)!.Items.ContainsKey(5), Wait), "the ghost stays");
             // a request that comes too late: the slot holds another article by now
             client.Command($"MoveBagItem 3 11 4 {Plain}");
             client.Command($"MoveBagItem 3 {other} 18 {Plain}");
@@ -176,7 +182,7 @@ public sealed class BagMoveTests(ServerFixture fixture)
     }
 
     [ClientInstallFact]
-    public async Task What_is_held_or_offered_stays_where_it_is()
+    public async Task What_is_offered_stays_where_it_is_and_the_hand_locks_nothing()
     {
         const string account = "movepromise", partner = "movepartner";
         var (client, notices, _) = await JoinAsync(account);
@@ -216,13 +222,15 @@ public sealed class BagMoveTests(ServerFixture fixture)
             });
             client.Command("Select 3 0 12");
             Assert.True(await client.PumpUntilAsync(() => On(account, s => s.Hand != null), Wait), "nothing in the hand");
+            // the hand of the 0.70 protocol, which our client never shows, does not lock the article (UI-06)
             On(account, s =>
             {
-                Assert.False(s.MoveBagItem(3, 12, 13, Third));
-                Assert.False(s.MoveBagItem(3, 10, 12, Plain));
+                Assert.True(s.MoveBagItem(3, 12, 13, Third));
+                Assert.Null(s.Hand);
+                Assert.True(s.MoveBagItem(3, 10, 12, Plain));
                 return 0;
             });
-            Assert.True(await client.PumpUntilAsync(() => { lock (notices) return notices.Any(n => n.Contains("offered in your trade")) && notices.Any(n => n.Contains("holding first")); }, Wait),
+            Assert.True(await client.PumpUntilAsync(() => { lock (notices) return notices.Any(n => n.Contains("offered in your trade")); }, Wait),
                 string.Join(" | ", notices));
         }
     }
@@ -239,13 +247,28 @@ public sealed class BagMoveTests(ServerFixture fixture)
             Assert.True(await client.PumpUntilAsync(() => (client.World.View(14)?.Items.Count ?? 0) == 1, Wait), "not on the stall");
             On(account, s =>
             {
-                Assert.False(s.MoveBagItem(3, 1, 9, Plain));
-                Assert.False(s.MoveBagItem(3, 2, 1, Other));
+                // listed, the stall not open: the list goes with the article (UI-06)
+                Assert.True(s.MoveBagItem(3, 1, 9, Plain));
+                Assert.True(s.MoveBagItem(3, 2, 9, Other));
+                Assert.Equal($"2:{Plain}x5|9:{Other}x5", Content(s, 3));
+                s.StartStall(0, "");
+                Assert.True(s.StallOpen);
+                Assert.False(s.MoveBagItem(3, 2, 10, Plain));
+                Assert.False(s.MoveBagItem(3, 9, 2, Other));
+                Assert.True(s.MoveBagItem(3, 9, 11, Other));
+                s.StopStall();
+                Assert.True(s.MoveBagItem(3, 2, 10, Plain));
+                // onto a stack of its kind: one entry, on the stack that is left
+                Put(s, 3, 4, Plain, 3);
+                Assert.True(s.MoveBagItem(3, 10, 4, Plain));
+                s.StartStall(0, "");
+                Assert.False(s.MoveBagItem(3, 4, 5, Plain));
+                s.StopStall();
                 return 0;
             });
             client.Command("CancelStallItem 1");
             Assert.True(await client.PumpUntilAsync(() => (client.World.View(14)?.Items.Count ?? 0) == 0, Wait), "still on the stall");
-            Assert.True(On(account, s => s.MoveBagItem(3, 1, 9, Plain)));
+            Assert.Equal($"4:{Plain}x8|11:{Other}x5", On(account, s => Content(s, 3)));
         }
     }
 

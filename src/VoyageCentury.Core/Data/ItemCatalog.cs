@@ -21,6 +21,11 @@ public static class ItemCatalog
 
     internal static Func<string, int>? Pictures { get; set; }
 
+    private static HashSet<string> _decided = [];
+
+    /// <summary>The picture was decided for this article (GeneratedContent.DecidedPictures): stored copies follow it.</summary>
+    public static bool PictureDecided(string itemName) => _decided.Contains(itemName);
+
     /// <summary>Every item the catalogue knows (tests, benchmarks).</summary>
     public static IReadOnlyCollection<string> Names => Items().Keys;
 
@@ -30,6 +35,17 @@ public static class ItemCatalog
     /// <summary>Weight of one unit: a float, as the original's tooltips show it ("Weight 0.10" on a seed, the video reference).</summary>
     public static float Weight(string itemName)
         => Find(itemName) is { } properties && properties.TryGetValue("Weight", out object? value) && value is not string ? Convert.ToSingle(value) : 0f;
+
+    /// <summary>
+    /// Weight of one trade good carried by hand, in the bag. The catalogue weight (Wool 30) is a bale in a ship's cabin; a piece
+    /// found on land is a single article. BBO knows both forms of the same article: Wool from an animal lies in the bag and
+    /// weighs 0.5, Wool from a trader lies in the cabin and weighs 30 (docs/values/code-constants.csv).
+    /// </summary>
+    public const float FoundGoodsWeight = 0.5f;
+
+    /// <summary>Weight of one unit in a bag: the catalogue's, for trade goods at most <see cref="FoundGoodsWeight"/>.</summary>
+    public static float CarriedWeight(string itemName)
+        => Number(itemName, "ItemType") == Protocol.Packets.SeaPackets.ItemTypeGoods ? Math.Min(FoundGoodsWeight, Weight(itemName)) : Weight(itemName);
 
     public static int Number(string itemName, string property, int fallback = 0)
         => Find(itemName) is { } properties && properties.TryGetValue(property, out object? value) && value is not string
@@ -137,6 +153,10 @@ public static class ItemCatalog
         foreach ((string key, Dictionary<string, object> properties) in PetCatalog.For(settings).ItemProps()) items.TryAdd(key, properties);
         AddNeedSex(items, GeneratedContent.Strings(settings));
         ItemLooks.Apply(settings, items);
+        Dictionary<string, int> decided = GeneratedContent.DecidedPictures(settings);
+        foreach ((string key, int photo) in decided)
+            if (items.TryGetValue(key, out Dictionary<string, object>? properties) && properties.ContainsKey("Photo")) properties["Photo"] = (long)photo;
+        _decided = [.. decided.Keys];
         return items;
     }
 

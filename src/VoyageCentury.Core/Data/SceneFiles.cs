@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Text;
 using OpenVCO.Formats.Models;
+using OpenVCO.Formats.Scenes;
 
 namespace VoyageCentury.Core.Data;
 
@@ -42,7 +43,7 @@ public sealed class SceneFiles
 
     public string ResourcePath => _resourcePath;
 
-    public bool Exists(int scene) => File.Exists(IniPath(scene));
+    public bool Exists(int scene) => RoomFile.IsRoom(scene) ? Rooms.Get(scene) != null : File.Exists(IniPath(scene));
 
     /// <summary>Sea scenes: the client's SEA flag, plus the open ocean (group 1000: high seas, prologue battle sea), whose
     /// scene INIs carry no SEA flag but are always sailed.</summary>
@@ -50,6 +51,7 @@ public sealed class SceneFiles
 
     public Vector3 SpawnPoint(int scene)
     {
+        if (Rooms.Get(scene)?.Place("entrance") is { } entrance) return new Vector3(entrance.X, entrance.Y, entrance.Z);
         lock (_spawnPoints)
         {
             if (!_spawnPoints.TryGetValue(scene, out Vector3? point))

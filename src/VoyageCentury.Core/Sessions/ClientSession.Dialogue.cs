@@ -56,12 +56,28 @@ public sealed partial class ClientSession
 
     public void Talk(NpcDefinition npc)
     {
-        if (!Events.Visible(npc) || IsHiddenVaultChest(npc)) return;
+        if (!Events.Visible(npc) || IsHiddenVaultChest(npc))
+        {
+            ForgetTalk();
+            return;
+        }
         StopSmoking();
         CloseMenu();
+        TalkingTo = npc.Id;
+        _rewardLater.Clear();
+        _rewardPage = null;
+        // tasks just handed in and rewards to choose come before his own page
+        if (!NextTalkPage(npc.Id)) FirstPage(npc);
+    }
+
+    /// <summary>The NPC's own page: his greeting and everything he can do.</summary>
+    private void FirstPage(NpcDefinition npc)
+    {
         if (npc.Shop?.ContainsKey(ViewId.Shipyard) == true && OpenShipyardMenu(npc.Id)) return;
         TalkingTo = npc.Id;
-        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, npc.Greeting) };
+        // someone who has to be left time says how long still (QuestDefinition.WaitDays)
+        string greeting = TooEarly(npc.Id) is { Length: > 0 } early ? "I need more time. " + early : npc.Greeting;
+        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, greeting) };
         if (IsLairEntrance(npc)) entries.Add((DialogueEntry.Option, PirateLairOption, "Enter the Pirate Lair (Bare-handed Fighting 98)"));
         foreach (NpcOption extra in npc.Extra) entries.Add((DialogueEntry.Option, extra.Option, extra.Text));
         // findings authenticators (Pascal and the port authenticators: IsIdentifier) authenticate discovery records
@@ -90,11 +106,12 @@ public sealed partial class ClientSession
                 entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, SharedStorageLabel));
             entries.Add((DialogueEntry.Option, (int)option.Action, option.Action == DialogueAction.Sail ? "Set sail" : option.Text));
         }
-        Send(NpcMenuPacket(npc.Id, entries), "(npc dialogue)");
+        SendFirstPage(npc, entries, greeting);
     }
 
     public void ChooseOption(int target, DialogueAction action)
     {
+        if (HandleTalkOption(target, (int)action)) return;
         if ((int)action == AuthenticateDiscoveriesOption)
         {
             if (Context.Data.Npcs.TryGetValue(target, out NpcDefinition? identifier) && IsIdentifier(identifier)) Authenticate(target);
@@ -135,6 +152,7 @@ public sealed partial class ClientSession
                 break;
             case DialogueAction.Trade when npc?.Shop != null:
                 OpenShop(npc.Shop);
+                if (TalkPages) break; // the shop takes the window's place; its page would never be seen
                 Send(NpcMenuPacket(target,
                 [
                     (DialogueEntry.Text, 0, npc.Shop.ContainsKey(ViewId.TradeGoods)
@@ -175,6 +193,7 @@ public sealed partial class ClientSession
                 CloseMenu();
                 break;
             default:
+                if (TalkPages) { TalkMenu(target); break; }
                 CloseShop();
                 CloseWarehouse();
                 Send(NpcMenuPacket(target, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(npc dialogue)");
@@ -228,7 +247,7 @@ public sealed partial class ClientSession
         var entries = new List<(DialogueEntry, int, string)>();
         if (court == null)
         {
-            entries.Add((DialogueEntry.Text, 0, CourtDirections()));
+            entries.AddRange(CourtDirections().Select(line => (DialogueEntry.Text, 0, line)));
             entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
             Send(NpcMenuPacket(target, entries), "(nobility directions)");
             return;
@@ -239,14 +258,16 @@ public sealed partial class ClientSession
         if (next > rules.MaxRank)
         {
             // NpcMenuStr NpcTxt00000137 (0.70)
-            entries.Add((DialogueEntry.Text, 0, $"You are a {held}. There is no other higher-Level Title that you can apply for now."));
+            entries.Add((DialogueEntry.Text, 0, $"You are a {held}. No higher title is open to you for now."));
         }
         else
         {
             string title = rules.Title(next, ladder);
-            entries.Add((DialogueEntry.Text, 0, $"You are a {held} with {Character.Reputation} reputation and {NationAmity(court.Nation)} amity with {court.Nation}. "
-                + $"The title of {title} asks for {rules.Reputation(next)} reputation"
-                + (rules.RequireAmity ? $", {rules.Amity(next)} amity with {court.Nation}" : "") + $" and a fee of {rules.Fee(next)} silver coins."));
+            // whole sentences, one text each: a sentence glued from pieces cannot be translated (word order differs per language)
+            entries.Add((DialogueEntry.Text, 0, $"You are a {held} with {Character.Reputation} reputation and {NationAmity(court.Nation)} amity with {court.Nation}."));
+            entries.Add((DialogueEntry.Text, 0, rules.RequireAmity
+                ? $"The title of {title} asks for {rules.Reputation(next)} reputation, {rules.Amity(next)} amity with {court.Nation} and a fee of {rules.Fee(next)} silver coins."
+                : $"The title of {title} asks for {rules.Reputation(next)} reputation and a fee of {rules.Fee(next)} silver coins."));
             entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {title}"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
@@ -254,14 +275,14 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Where this city's nation grants titles [server text; the 0.70 hint is NpcTxt1642/1643 "go to the Governor General Hussein"].</summary>
-    private string CourtDirections()
+    private List<string> CourtDirections()
     {
         string nation = NationOfScene(Scene);
         List<NobleCourt> courts = Rule.Nobility.Courts.Where(court => court.Nation == nation).ToList();
         if (courts.Count == 0) courts = Rule.Nobility.Courts.Where(court => court.Nation == Rule.Nobility.HomeNation).ToList();
-        string where = string.Join(" or ", courts.Select(court => $"{court.Name} in {court.City}"));
-        return courts.Count == 0 ? "Titles of nobility are granted by the rulers of the nations."
-            : $"Titles of nobility are granted by the rulers of the nations, not by this office. Apply to {where}; your amity with {courts[0].Nation} decides.";
+        if (courts.Count == 0) return ["Titles of nobility are granted by the rulers of the nations."];
+        return [$"Titles of nobility are granted by the rulers of the nations, not by this office. Your amity with {courts[0].Nation} decides.",
+            .. courts.Select(court => $"Apply to {court.Name} in {court.City}.")];
     }
 
     /// <summary>Applies for the next title at a ruler (target: the ruler's NPC id): reputation, amity with the ruler's nation, fee.</summary>
@@ -271,7 +292,7 @@ public sealed partial class ClientSession
         NobleCourt? court = CourtOf(target);
         if (court == null)
         {
-            SystemMessage(CourtDirections());
+            foreach (string line in CourtDirections()) SystemMessage(line);
             return;
         }
         int next = Character.Rank + 1;
@@ -290,7 +311,7 @@ public sealed partial class ClientSession
         if (Money < rules.Fee(next))
         {
             // NpcMenuStr NpcTxt00000139 (0.70)
-            SystemMessage($"I cannot promote you if you don't have enough money to pay for the title application ({rules.Fee(next)} silver coins).");
+            SystemMessage($"This title has a fee, and your silver does not cover it ({rules.Fee(next)} silver coins).");
             return;
         }
         string title = rules.Title(next, rules.Ladder(court.Nation));
@@ -338,7 +359,7 @@ public sealed partial class ClientSession
         SetProperty("BankMoney", Character.Bank);
         Log.Info(Tag, $"{Name} {what} (bank {Character.Bank}, carried {Money})");
         // a Deposit task (0.70 755 "deposit at least 1 Silver Coin") shows ready at its giver
-        if (Character.Quests.Any(p => QuestBook.Find(p.Id)?.Kind == QuestKind.Deposit)) RefreshQuestMarks();
+        if (Character.Quests.Any(p => QuestBook.TaskOf(p)?.Kind == QuestKind.Deposit)) RefreshQuestMarks();
     }
 
     /// <summary>

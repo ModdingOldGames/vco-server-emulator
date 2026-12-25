@@ -105,6 +105,8 @@ public sealed class BotClothesTests
 
     private static string? Undressed(CharacterRecord record, CreationData creation)
     {
+        // the starter clothes are an article for real players only: a bot that had received them could be undressed
+        if (record.HasStarterClothes) return "counts as having received the starter clothes as an article";
         WornLook look = WornLook.Of(record);
         bool female = CharacterSex.IsFemale(record);
         // the rig (role) is of the head's sex, and the drawn body is its creation body or a worn garment's cut for that sex

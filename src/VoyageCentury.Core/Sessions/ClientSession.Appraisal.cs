@@ -39,7 +39,7 @@ public sealed partial class ClientSession
     }
 
     private bool IsQuestProof(string item) =>
-        Character.Quests.Any(p => QuestBook.Find(p.Id) is { } q && (q.Requires.Any(r => r.Name == item) || q.Item == item));
+        Character.Quests.Any(p => QuestBook.TaskOf(p) is { } q && (q.Requires.Any(r => r.Name == item) || q.Item == item));
 
     private bool HandleAppraisal(int target, int action)
     {

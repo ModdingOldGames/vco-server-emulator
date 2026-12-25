@@ -42,7 +42,7 @@ public sealed class Research070V3Tests
         JsonElement dates = Assert.Single(barter.GetProperty("RewardItems").EnumerateArray());
         Assert.Equal(("IDName00003427", 10), (Text(dates, "Name"), Int(dates, "Amount")));
         // Typo guard and ambiguous rows: unchanged.
-        Assert.Equal(80_000_000, Int(quests[74102], "Gold"));
+        Assert.Equal(8_000_000, Int(quests[74102], "Gold"));   // guild-quests-070.csv: Snail's own site against IGG's 80,000,000
         Assert.DoesNotContain("quests_found_v3", Text(quests[85101], "Source"));
         // Every quest the pass touched still pays something.
         foreach (JsonElement q in quests.Values.Where(q => Text(q, "Source").Contains("_v3 #", StringComparison.Ordinal)))

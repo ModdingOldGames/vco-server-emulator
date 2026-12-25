@@ -53,6 +53,10 @@ public static class CombatRules
 
     public static int Reduced(int value, int percent) => Math.Max(0, value * Math.Max(0, 100 - percent) / 100);
 
+    /// <summary>A value raised by a skill's percent, the gain rounded up: a small value still rises by 1 (Soldier96 2026-12-25: Launch
+    /// Stab level 1 gave +2 % of 6 attack, which whole numbers lost). Reduced rounds its loss up in the same way.</summary>
+    public static int Raised(int value, int percent) => value <= 0 || percent <= 0 ? value : value + (value * percent + 99) / 100;
+
     public static int MonsterHit(CombatRuleSet rules, MonsterDefinition monster)
         => monster.Hit > 0 ? monster.Hit : rules.MonsterHitBase + rules.MonsterRatingPerTier * monster.Level;
 

@@ -15,7 +15,7 @@ The [2009 StrategyWiki adventurer guide](https://strategywiki.org/wiki/Voyage_Ce
 | Item (3) | Seeds, medicine, drawings and other ordinary items |
 | Ship supplies (7) and Cargo (8) | Provisions and trade goods respectively |
 
-**Estimate, medium confidence.** Based on the player report and localization, use the catalogue's `GoodsType = Material` except for seeds. The catalogue contains reconstructed classifications. Matching numeric ItemType 11 alone would also catch ship parts. The Turtle model 3300006 has a Turtle Shell drop in the emulator's model loot table. Its icon is still an approximate match.
+**Estimate, medium confidence.** Based on the player report and localization, use the catalogue's `GoodsType = Material` except for seeds. The catalogue contains reconstructed classifications. All dyes and Paint are materials: BBO lists them on the material shelf, and 0.70 has no separate class for them. The green, black, white and yellow dyes and Paint had no class until 2026-12-24 and fell on the Item page; login moves them. Matching numeric ItemType 11 alone would also catch ship parts. The Turtle model 3300006 has a Turtle Shell drop in the emulator's model loot table. Its icon is still an approximate match.
 
 At login, move legacy material stacks from Item to Article, combining ordinary stacks where possible. If there is no space, keep the old stack in Item. Recipes and quest hand-ins count both locations. A full destination leaves new loot in the pickup window. The server tracks both the tab and the slot when a player sells or transfers a stack.
 

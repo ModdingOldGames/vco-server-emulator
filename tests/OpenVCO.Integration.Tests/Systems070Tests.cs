@@ -79,6 +79,12 @@ public sealed class Systems070Tests
         Assert.True(QuestNames.Matches("Falcon Armed Ship", "Cape of Good Hope Falcon Armed Ship"));
         Assert.False(QuestNames.Matches("Bullfrogs", "Poisonous Frog"));
         Assert.False(QuestNames.Matches("Siren", "Siren Queen"));
+        // quest 1005: any Peg Leg ship, not her captain and no other rank (SEA-07)
+        foreach (string kind in new[] { "Smuggling", "Raiding", "Armed" })
+            Assert.True(QuestNames.Matches("Peg Leg Ship", $"Crete Peg Leg {kind} Ship"), kind);
+        Assert.False(QuestNames.Matches("Peg Leg Ship", "Crete Peg Leg Ship Captain"));
+        Assert.False(QuestNames.Matches("Peg Leg Ship", "Crete Iron Hand Raiding Ship"));
+        Assert.False(QuestNames.Matches("Peg Leg Ship", "Light Pirate Ship"));
     }
 
     [Client070InstallFact]

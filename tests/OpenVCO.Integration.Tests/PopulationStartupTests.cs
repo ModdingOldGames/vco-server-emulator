@@ -101,6 +101,5 @@ public sealed class PopulationStartupTests
             lock (again.Context.World.Sync)
                 Assert.All(loaded.Bots, bot => Assert.True(loaded.Now - bot.Clock < 120, $"{bot.Name} clock {loaded.Now - bot.Clock} s behind"));
         }
-        try { Directory.Delete(work, true); } catch (IOException) { }
     }
 }

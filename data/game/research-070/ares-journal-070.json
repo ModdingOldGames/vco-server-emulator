@@ -19,6 +19,75 @@
   ]
  },
  {
+  "Id": 60102,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6010201,
+    "Kind": "Bring",
+    "Npc": "master",
+    "Requires": [
+     "IDName00003447*2",
+     "IDName00003444*1"
+    ],
+    "Offer": "Go to Bordeaux and buy 2 barrels of Brandy and 1 of Champagne. Bring them to me here in Oslo.",
+    "Done": "Two of Brandy and one of Champagne, straight from Bordeaux. Our members will drink to your health.",
+    "OwnText": true
+   }
+  ],
+  "Notes": [
+   "Journal: 2 Brandy and 1 Champagne from Bordeaux. Its hint to buy them with a hired merchant is left out."
+  ]
+ },
+ {
+  "Id": 60301,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6030101,
+    "Kind": "Kill",
+    "Npc": "master",
+    "Target": "North Sea Golden Eye Armed Ship",
+    "Count": 5,
+    "ReturnNpc": "King",
+    "ReturnScene": 1038004,
+    "Offer": "On your way to Dakar, sink 5 North Sea Golden Eye Armed Ships. Then find King in the tavern of Dakar and ask him what he knows about the pirates.",
+    "Done": "Five of them on the bottom? Then you can be trusted. I have written down all I know about the pirates."
+   },
+   {
+    "Key": 6030101,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004572",
+    "Offer": "Take my report on the pirates back to your master in Hamburg.",
+    "Done": "Five ships sunk, and a full report from King. Now we know what waits for us off Africa."
+   }
+  ],
+  "Notes": [
+   "One journal line, two steps: sink five on the way, then ask King in Dakar and bring his report (17173 #605 the same). The report is the 0.70 article 'Investigation on Pirates'."
+  ]
+ },
+ {
+  "Id": 60302,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6030201,
+    "Kind": "Deliver",
+    "Npc": "Mutassar",
+    "Scene": 1040999,
+    "Item": "IDName00004573",
+    "Offer": "Mutassar lives in the Congo Jungle and keeps the drawing of a fine weapon. Give him this letter, and he will let you have it. The jungle is closed without a Congo Jungle Passport.",
+    "Done": "So the master of Hamburg speaks well of you. The drawing is yours, captain. Use it wisely.",
+    "OwnText": true
+   }
+  ],
+  "Notes": [
+   "The English journal writes 'Mudahsa'; its Chinese name is namelist IDName00005491, which the English namelist calls Mutassar. He has a 0.70 world pin in the Congo Jungle (map2/1040999.ini). The letter is 'Reference Letter for Mutassar'.",
+   "The drawing is paid at Mutassar, as the journal says. The fine of 100,000 silver for a second passport is not built: a new passport has to be found or bought anyway."
+  ]
+ },
+ {
   "Id": 60303,
   "Steps": [
    {
@@ -36,6 +105,32 @@
   ],
   "Notes": [
    "Kinds from the 17173 table (鬼影蝠, 黑翼蝙蝠, 狐蝠, 吸血蝙蝠 = Ghost, Black, Fox, Vampire Bat), all in Mallorca Caves 1508018."
+  ]
+ },
+ {
+  "Id": 60403,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6040301,
+    "Kind": "Deliver",
+    "Npc": "Leo",
+    "Scene": 1011001,
+    "Item": "IDName00004570",
+    "Offer": "The old tailor Leo in Lisbon has finished the watches I ordered. Take him this letter, so that he knows who sends you.",
+    "Done": "From Reykjavik, all that way? The watches are packed and ready for you."
+   },
+   {
+    "Key": 6040301,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00003491",
+    "Offer": "Take these watches to Reykjavik, and keep them dry on the way.",
+    "Done": "The watches, and every one of them still ticking. Leo does good work, and so do you."
+   }
+  ],
+  "Notes": [
+   "Leo: 0.70 world pin map2/1011001.ini IDName00005314; model from the BBO atlas (3201069 on the same spot)."
   ]
  },
  {
@@ -98,6 +193,57 @@
   ]
  },
  {
+  "Id": 61001,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6100101,
+    "Kind": "Kill",
+    "Npc": "master",
+    "Target": "Tomb Raider Leader",
+    "Count": 1,
+    "Requires": [
+     "IDName00004510*1",
+     "IDName00004569*1"
+    ],
+    "Gives": "IDName00004569*1",
+    "ReturnNpc": "Grace",
+    "ReturnScene": 1038002,
+    "Offer": "A scholar in Dakar, Grace, studies the pyramid near Alexandria. Kill the Tomb Raider Leader in Alexandria's suburb and take the Key of the Pyramid from him. Then bring the key and this letter to Grace.",
+    "Done": "The key itself, and a letter about the pyramid! With these I can finally begin my work. Thank you, captain."
+   }
+  ],
+  "Notes": [
+   "The Key of the Pyramid drops from the Tomb Raider Leader; key and letter are handed to Grace in Dakar, who pays (17173 #594 the same)."
+  ]
+ },
+ {
+  "Id": 61002,
+  "KeepId": true,
+  "Reward": {
+   "Gold": 60000,
+   "Experience": 250000,
+   "Skill": "SKILL_SEABATTLE",
+   "Reputation": 280,
+   "Amity": 6,
+   "Source": "17173 alliance table '采购货物' of Bordeaux (quests_found.csv, http://hhsj.17173.com/mission/zhanmeng_1.htm) [high]: silver 60,000, Sea Battle 250,000, reputation 280, France +6"
+  },
+  "Steps": [
+   {
+    "Key": 6100201,
+    "Kind": "Bring",
+    "Npc": "master",
+    "Item": "IDName00003435",
+    "Count": 2,
+    "Offer": "We need pepper, and the market of Accra has the best. Buy 2 baskets of Pepper there and bring them to me.",
+    "Done": "Two baskets of Pepper, all the way from Accra. The cooks of Bordeaux will thank you, and so do I."
+   }
+  ],
+  "Notes": [
+   "Paid 3,000,000 silver and 3,000,000 Eloquence EXP until 2026-12-25: the row of the Merchant Guild task of the same English name in Aden (quests_found #73), matched by a wrong id."
+  ]
+ },
+ {
   "Id": 61003,
   "Steps": [
    {
@@ -133,6 +279,93 @@
   ]
  },
  {
+  "Id": 61202,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6120201,
+    "Kind": "Kill",
+    "Npc": "master",
+    "Target": "Gibraltar Steel Tooth Armed Ship",
+    "Count": 1,
+    "Requires": [
+     "IDName00003431*1"
+    ],
+    "Offer": "Buy 1 Fruit Jam in Reykjavik for us, and sink 1 Gibraltar Steel Tooth Armed Ship. Then come back to me.",
+    "Done": "The Fruit Jam bought and a Steel Tooth Armed Ship sunk. A fine day's work for the Alliance."
+   }
+  ]
+ },
+ {
+  "Id": 61203,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6120301,
+    "Kind": "Bring",
+    "Npc": "Jone",
+    "Scene": 1007001,
+    "Item": "IDName00003501",
+    "Count": 2,
+    "Offer": "Jone serves the Queen in London, and she loves fine mirrors. Buy 2 Mirrors and bring them to her in London.",
+    "Done": "Two mirrors, and such clear ones! I must write a few lines to thank your Alliance."
+   },
+   {
+    "Key": 6120301,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004568",
+    "Offer": "Please take my reply to your master in Seville.",
+    "Done": "Jone's own hand. A friend at the court of London is worth more than two mirrors."
+   }
+  ],
+  "Notes": [
+   "The two mirrors are the captain's to buy; the journal does not say that the master hands them out [server reading]."
+  ]
+ },
+ {
+  "Id": 61602,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6160201,
+    "Kind": "Bring",
+    "Npc": "Ilene",
+    "Scene": 1012004,
+    "Item": "IDName00003429",
+    "Count": 2,
+    "Offer": "Buy 2 Lobsters from the trader and take them to Ilene in the tavern of Seville.",
+    "Done": "Lobsters from Barcelona, and still fresh. I owe your Alliance an answer, wait a moment."
+   },
+   {
+    "Key": 6160201,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004566",
+    "Offer": "Here is my letter for the Alliance. Take it to your master in Barcelona.",
+    "Done": "Ilene's letter at last. The lobsters were money well spent."
+   }
+  ],
+  "Notes": [
+   "'Irahnan' of the journal is Ilene of the Seville tavern (one Chinese name; BBO sends the captain to her too)."
+  ]
+ },
+ {
+  "Id": 61603,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6160301,
+    "Kind": "Kill",
+    "Npc": "master",
+    "Target": "Tomb Raider Swordsman",
+    "Count": 3,
+    "Offer": "Tomb raiders gather near the pyramid outside Alexandria. Kill 3 Tomb Raider Swordsmen there and tell me what you learned about them.",
+    "Done": "Tomb Raider swordsmen killed near Alexandria. Good information on them, and a good fight too."
+   }
+  ]
+ },
+ {
   "Id": 62203,
   "Steps": [
    {
@@ -153,6 +386,96 @@
   ]
  },
  {
+  "Id": 62402,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6240201,
+    "Kind": "Talk",
+    "Npc": "Dysseus",
+    "Scene": 1032001,
+    "Offer": "Dysseus in Alexandria has written a letter for us. Go to him and ask for it.",
+    "Done": "You come from Athens for my letter? It is ready."
+   },
+   {
+    "Key": 6240202,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004562",
+    "Offer": "Take this letter to the Alliance in Athens, and give it to nobody else.",
+    "Done": "The letter from Dysseus, with its seal unbroken. Well done."
+   }
+  ],
+  "Notes": [
+   "Dysseus: 0.70 world pin map2/1032001.ini IDName00005442; model from the BBO atlas (3202043, 9 units beside the pin)."
+  ]
+ },
+ {
+  "Id": 62403,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6240301,
+    "Kind": "Bring",
+    "Npc": "Mahmoud",
+    "Scene": 1032001,
+    "Item": "IDName00004662",
+    "Count": 1,
+    "Offer": "Mahmoud in Alexandria makes battle uniforms for us from the hides of Red Foxes. Get 1 Worn Hide and take it to him.",
+    "Done": "A fox hide from Athens. A little worn, but it will make a good collar. This is for your trouble."
+   }
+  ]
+ },
+ {
+  "Id": 62404,
+  "Reward": {
+   "Items": [
+    "IDName_XZB003001*4"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #545) [high], BBO pays the same (docs/research/bbo-deep/quests.md)"
+  },
+  "Steps": [],
+  "Notes": [
+   "17173's 铸铁火炮 is taken as the 0.70 Forging Cannon (铸铁加农炮), the grade 1 gun a level 1 founder casts."
+  ]
+ },
+ {
+  "Id": 62406,
+  "Reward": {
+   "Items": [
+    "IDName00004697*1"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #547) [high], BBO pays the same (docs/research/bbo-deep/quests.md)"
+  },
+  "Steps": []
+ },
+ {
+  "Id": 62407,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6240701,
+    "Kind": "Deliver",
+    "Npc": "Simbara",
+    "Scene": 1033001,
+    "Item": "IDName00004560",
+    "Offer": "Simbara in Tripoli was once a prisoner of the pirates and knows their ways. Take him this gift, and he will tell us what he saw.",
+    "Done": "A gift from Athens? You are kind. I have put down in writing what I saw among the pirates."
+   },
+   {
+    "Key": 6240702,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004572",
+    "Offer": "Take my notes on the pirates to your master in Athens. They would pay well to stop you, so keep a sharp lookout.",
+    "Done": "So that is how they work. Simbara's notes will save many of our ships."
+   }
+  ],
+  "Notes": [
+   "A gift and a letter; the journal's pirates on the way stay a warning in the words."
+  ]
+ },
+ {
   "Id": 62601,
   "Steps": [
    {
@@ -167,6 +490,42 @@
   "Notes": [
    "Hare (Istanbul Suburb 1026999) drops Rabbit hair IDName00000246 every time."
   ]
+ },
+ {
+  "Id": 62602,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6260201,
+    "Kind": "Bring",
+    "Npc": "Maroondah",
+    "Scene": 1032002,
+    "Item": "IDName00004658",
+    "Count": 20,
+    "Offer": "Maroondah in Alexandria helps captains who are new to sea battles. He needs 20 Crab Pincers. Bring them to him.",
+    "Done": "Twenty pincers, thank you. Word from your Alliance has just come in: there is work for you at sea."
+   },
+   {
+    "Key": 6260202,
+    "Kind": "Kill",
+    "Npc": "Maroondah",
+    "Scene": 1032002,
+    "Target": "Crete Peg Leg Smuggling Ship",
+    "Count": 5,
+    "ReturnNpc": "master",
+    "Offer": "Load your guns and sink 5 Crete Peg Leg Smuggling Ships. Then report to your master in Istanbul.",
+    "Done": "Five smugglers sunk on your first trip out. Maroondah told me you would do well.",
+    "OwnText": true
+   }
+  ],
+  "Notes": [
+   "The journal lets the captain report to any alliance master; ours is the one of Istanbul [deviation]."
+  ],
+  "Reward": {
+   "Experience": 4000,
+   "Skill": "SKILL_SEABATTLE",
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #552) [high]"
+  }
  },
  {
   "Id": 62604,
@@ -185,6 +544,99 @@
   ]
  },
  {
+  "Id": 62606,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6260601,
+    "Kind": "Deliver",
+    "Npc": "Arrigo",
+    "Scene": 1033001,
+    "Item": "IDName00004562",
+    "Offer": "Our wounded need medicine. Take this letter to Doctor Arrigo in Tripoli. He will know what to do.",
+    "Done": "So many wounded? Then there is no time to lose. I will pack what I have."
+   },
+   {
+    "Key": 6260601,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004564",
+    "Offer": "Here is the medicine. Take it to your master in Istanbul, and do not linger on the way.",
+    "Done": "The medicine from Tripoli! Our wounded will be on their feet again soon, thanks to you and the doctor."
+   }
+  ]
+ },
+ {
+  "Id": 63001,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6300101,
+    "Kind": "Bring",
+    "Npc": "master",
+    "Item": "IDName00004662",
+    "Count": 1,
+    "Offer": "A tailor here makes battle uniforms from the hides of Red Foxes. There are plenty of foxes in the suburb. Bring me 1 Worn Hide for him.",
+    "Done": "A good hide. The tailor will start sewing today."
+   }
+  ]
+ },
+ {
+  "Id": 63002,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6300201,
+    "Kind": "Deliver",
+    "Npc": "Helen",
+    "Scene": 1024004,
+    "Item": "IDName00004571",
+    "Offer": "Helen has her birthday in a few days. You will find her in the tavern of Athens. Take her this gift from me.",
+    "Done": "He remembered my birthday! Please wait while I write to him."
+   },
+   {
+    "Key": 6300202,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004562",
+    "Offer": "Take this letter to Beirut, please, and tell him the gift is lovely.",
+    "Done": "A letter from Helen! Then the gift came in time. I am in your debt, captain."
+   }
+  ]
+ },
+ {
+  "Id": 63006,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6300601,
+    "Kind": "Deliver",
+    "Npc": "Abba Bakery",
+    "Scene": 1026002,
+    "Item": "IDName00004561",
+    "Offer": "These goods are for Abba Bakery in Istanbul, and they are urgent. Carry them there for me.",
+    "Done": "The goods from Beirut, and just in time. I will write a receipt for your master."
+   },
+   {
+    "Key": 6300602,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004562",
+    "Offer": "Take this letter to the Alliance in Beirut, so that they know everything has arrived.",
+    "Done": "Everything arrived, says the letter. You can be relied on."
+   }
+  ],
+  "Reward": {
+   "Gold": 10000,
+   "Experience": 0,
+   "Clear": true,
+   "Items": [
+    "IDName00004697*1"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #539) [high]; its Repair Kit does nothing here and is left out; 63005's EXP had been put here"
+  }
+ },
+ {
   "Id": 63007,
   "Steps": [
    {
@@ -198,7 +650,20 @@
   ],
   "Notes": [
    "Journal 6300701: buy some Beef (IDName00003425) in Tripoli for a frightened merchant. The title rule had made it a kill of 6 Greedy Merchants. The journal gives no count: 20 baskets as in the Merchant Guild's own Tripoli beef order 72202 [estimate: count]."
-  ]
+  ],
+  "Reward": {
+   "Gold": 0,
+   "Experience": 30000,
+   "Skill": "SKILL_SEABATTLE",
+   "Reputation": 80,
+   "Clear": true,
+   "OneOf": [
+    "IDName00003712*1",
+    "IDName00003722*1",
+    "IDName00003742*1"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #540) [high]: a random weapon drawing of foundry level 12; here one of the three plain weapon drawings of that tier, by choice [server]; the pay of 63006 had been put here"
+  }
  },
  {
   "Id": 63008,
@@ -214,7 +679,44 @@
   ],
   "Notes": [
    "Greedy Merchant spawns in the Beirut Suburb 1030999 (the scene the old visit sent the player to was Beirut Instance 9)."
-  ]
+  ],
+  "Reward": {
+   "Gold": 40000,
+   "Experience": 0,
+   "Reputation": 100,
+   "Clear": true,
+   "Items": [
+    "IDName00003637*5"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #541) [high]; the EXP belongs to 63007"
+  }
+ },
+ {
+  "Id": 63009,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6300901,
+    "Kind": "Kill",
+    "Npc": "master",
+    "Target": "Crete Peg Leg Smuggling Ship",
+    "Count": 5,
+    "Offer": "Is your ship fitted for battle? Then put it to use: sink 5 Crete Peg Leg Smuggling Ships and come back to me.",
+    "Done": "Five smugglers fewer off Crete. Your ship was worth every plank."
+   }
+  ],
+  "Notes": [
+   "17173 has this task as #536 (4 ships); the 0.70 journal's five win. The Greedy Merchant belongs to 63008."
+  ],
+  "Reward": {
+   "Gold": 20000,
+   "Experience": 0,
+   "Clear": true,
+   "Items": [
+    "IDName00000333*200"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #536) [high]; its articles had been given to 63004, and those of 63008 here"
+  }
  },
  {
   "Id": 63201,
@@ -233,6 +735,21 @@
   ]
  },
  {
+  "Id": 63203,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6320301,
+    "Kind": "Bring",
+    "Npc": "master",
+    "Item": "IDName00000248",
+    "Count": 2,
+    "Offer": "A tailor will make clothes for our members for free, if we bring him the wool. Fetch me 2 baskets of Wool.",
+    "Done": "Two baskets of Wool. Our members will not freeze at sea this winter."
+   }
+  ]
+ },
+ {
   "Id": 63204,
   "Steps": [
    {
@@ -246,6 +763,29 @@
   ],
   "Notes": [
    "Journal 6320401: kill two wolves in another city; the 17173 table: '杀野狼2只' (two Wild Wolves). The title rule had made it a Stinky Mummy of the Pyramid. Nearest Wild Wolves: Tripoli Suburb 1033999 and Cyprus Island 1506001 [deviation: places named in the offer]."
+  ]
+ },
+ {
+  "Id": 63207,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6320701,
+    "Kind": "Deliver",
+    "Npc": "Kadeer",
+    "Scene": 1026001,
+    "Item": "IDName00004562",
+    "Offer": "We want to hunt the pirates together with Istanbul. Take this letter to Kadeer there. The pirates would love to read it, so be careful.",
+    "Done": "Alexandria wants to join forces? That is good news. I will answer at once."
+   },
+   {
+    "Key": 6320701,
+    "Kind": "Deliver",
+    "Npc": "master",
+    "Item": "IDName00004563",
+    "Offer": "Take my reply to your master in Alexandria.",
+    "Done": "Kadeer agrees. From today the pirates have two enemies instead of one."
+   }
   ]
  },
  {
@@ -413,6 +953,23 @@
   ]
  },
  {
+  "Id": 64802,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6480201,
+    "Kind": "Kill",
+    "Npc": "master",
+    "Targets": [
+     "Animated Wood Buddha*1",
+     "Animated Stone Buddha*1"
+    ],
+    "Offer": "Find Borobudur and defeat its guards: 1 Animated Wood Buddha and 1 Animated Stone Buddha.",
+    "Done": "You found Borobudur and beat both its guards, wood and stone. That is a tale worth telling."
+   }
+  ]
+ },
+ {
   "Id": 64901,
   "Steps": [
    {
@@ -444,6 +1001,52 @@
   ],
   "Notes": [
    "Journal 'Nanyang Tiger Armed Ships' = South Sea Tiger Armed Ship: Nanyang is the South Sea battlefield (prefix South Sea in seacombat.json)."
+  ]
+ },
+ {
+  "Id": 65001,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6500101,
+    "Kind": "Talk",
+    "Npc": "Nalin",
+    "Scene": 1045002,
+    "Offer": "Nalin at the port of Suez has books that nobody there can read. Go and help him.",
+    "Done": "You want to help? These books come from the East, and I cannot read a word of them."
+   },
+   {
+    "Key": 6500102,
+    "Kind": "Deliver",
+    "Npc": "Scholar Li",
+    "Scene": 1058004,
+    "Item": "IDName00004586",
+    "Offer": "Scholar Li knows many languages. People say he sits in the tavern of Beijing. Take the books to him.",
+    "Done": "I can translate these. But my mind is not on books: my bride went to the suburb and has not come back."
+   },
+   {
+    "Key": 6500104,
+    "Kind": "Kill",
+    "Npc": "Scholar Li",
+    "Scene": 1058004,
+    "Target": "Black Fox Spirit",
+    "Count": 1,
+    "Offer": "I fear a Black Fox Spirit is behind it. Kill 1 of them in the Beijing suburb while I work on your books.",
+    "Done": "The spirit is dead? Then I can hope again. Your books are finished."
+   },
+   {
+    "Key": 6500105,
+    "Kind": "Deliver",
+    "Npc": "Nalin",
+    "Scene": 1045002,
+    "Item": "IDName00004587",
+    "Offer": "Take the translated books to Nalin in Suez. He must be waiting for them.",
+    "Done": "At last I can read them! Tell your Alliance that Nalin does not forget his friends."
+   }
+  ],
+  "Notes": [
+   "Journal step 6500103 (the scholar wants two days) is not modelled: waiting times are an open question for the owner [deviation].",
+   "Scholar Li: 0.70 world pin in the Beijing Restaurant, map2/1058004.ini IDName00005582 [high]."
   ]
  },
  {
@@ -527,6 +1130,80 @@
   ]
  },
  {
+  "Id": 65202,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6520201,
+    "Kind": "Deliver",
+    "Npc": "Jone",
+    "Scene": 1007001,
+    "Item": "IDName00004583",
+    "Offer": "This is a letter from the Emperor of China to the Queen of Britain. Nobody simply walks in to her. Ask Jone, who serves her in London.",
+    "Done": "The Emperor of China? For this Her Majesty will make time. I have announced you."
+   },
+   {
+    "Key": 6520202,
+    "Kind": "Deliver",
+    "Npc": "Elizabeth",
+    "Scene": 1007001,
+    "Item": "IDName00004583",
+    "Offer": "Go in and hand the letter to the Queen yourself. And do not forget to bow.",
+    "Done": "A letter from so far away, and with so much courtesy. The Emperor shall have an answer."
+   },
+   {
+    "Key": 6520203,
+    "Kind": "Deliver",
+    "Npc": "Imperial",
+    "Scene": 1058001,
+    "Item": "IDName00004584",
+    "Offer": "Carry my reply to the Emperor in Beijing.",
+    "Done": "The Queen's reply, from the other end of the world. You have done both our countries a great service."
+   }
+  ],
+  "Notes": [
+   "17173 asks a bribe of 50,000 silver at Jone unless 'Acquaint with British Handmaiden' is done; the 0.70 journal does not name it: left out [deviation]."
+  ]
+ },
+ {
+  "Id": 65301,
+  "KeepId": true,
+  "Steps": [
+   {
+    "Key": 6530101,
+    "Kind": "Talk",
+    "Npc": "Grandma Li",
+    "Scene": 1058001,
+    "Offer": "Grandma Li in Beijing asks every sailor for news of her son. Go to her and see if you can help.",
+    "Done": "You are a captain? My son went to sea with a man named Chen, and I have heard nothing since."
+   },
+   {
+    "Key": 6530102,
+    "Kind": "Deliver",
+    "Npc": "Chen Wen Ting",
+    "Scene": 1050002,
+    "Item": "IDName00004588",
+    "Offer": "Chen Wen Ting lives in Malacca now. Show him this keepsake and ask him about my son.",
+    "Done": "I know this keepsake. Her son is dead, captain. A Ryukyu Tiger Armed Ship caught us, and only I got away."
+   },
+   {
+    "Key": 6530103,
+    "Kind": "Kill",
+    "Npc": "Chen Wen Ting",
+    "Scene": 1050002,
+    "Target": "Ryukyu Tiger Armed Ship",
+    "Count": 5,
+    "ReturnNpc": "Grandma Li",
+    "ReturnScene": 1058001,
+    "Offer": "Sink 5 Ryukyu Tiger Armed Ships for him. Then go to his mother in Beijing and tell her, as gently as you can.",
+    "Done": "So he will not come home. Thank you for telling me the truth, and for what you did for him."
+   }
+  ],
+  "Notes": [
+   "17173 also lets the captain lie to her and leave 100,000 silver for a bead: not built, only the truth."
+  ]
+ },
+ {
   "Id": 65501,
   "Steps": [
    {
@@ -588,5 +1265,69 @@
   "Notes": [
    "King Kong spawns in the Congo Jungle 1040999."
   ]
+ },
+ {
+  "Id": 72610,
+  "Reward": {
+   "Gold": 15000,
+   "Experience": 15000,
+   "Skill": "SKILL_SPEECHCRAFT",
+   "Reputation": 10,
+   "Amity": 3,
+   "Source": "17173 merchant table (sec5_17173_alliance_quests_2005_2007.csv #239) [high]; the pay of 72609 had been put here"
+  },
+  "Steps": []
+ },
+ {
+  "Id": 258,
+  "Reward": {
+   "Gold": 10000,
+   "Experience": 400000,
+   "Skill": "PROFESSION",
+   "Reputation": 0,
+   "Source": "Tasks.ini 258 (0.70 client) [high]; the pay of the Athens Ares task of the same name, 62404, had been put here"
+  },
+  "Steps": []
+ },
+ {
+  "Id": 63004,
+  "Reward": {
+   "Gold": 15000,
+   "Experience": 500,
+   "Skill": "SKILL_HAND",
+   "Clear": true,
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #537) [high]; the pay of 63009 had been put here"
+  },
+  "Steps": []
+ },
+ {
+  "Id": 62202,
+  "Reward": {
+   "Experience": 50000,
+   "Skill": "SKILL_SEABATTLE",
+   "Items": [
+    "IDName00004697*3"
+   ],
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #568) [high]"
+  },
+  "Steps": []
+ },
+ {
+  "Id": 63202,
+  "Reward": {
+   "Experience": 30000,
+   "Skill": "SKILL_SEABATTLE",
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #560) [high]"
+  },
+  "Steps": []
+ },
+ {
+  "Id": 63302,
+  "Reward": {
+   "Experience": 100000,
+   "Skill": "SKILL_SEABATTLE",
+   "Source": "17173 alliance table (sec5_17173_alliance_quests_2005_2007.csv #572) [high]"
+  },
+  "Steps": []
  }
 ]

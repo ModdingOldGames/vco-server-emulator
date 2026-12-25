@@ -5,133 +5,125 @@ using VoyageCentury.Core.Protocol;
 namespace VoyageCentury.Core.Sessions;
 
 /// <summary>
-/// Sea storms on the high seas (StormRules: IGG "Sea Storm" guide, 2009). While a captain sails a world map a storm may
-/// gather ahead of him ("dark clouds and lightning": a warning with its direction); steering clear of it avoids it. Sailing
-/// into it catches the ship: the scene state turns to the storm sky (WeatherType 5, gale wind; OpenVCO draws rain,
-/// lightning and thunder), hull and sail lose durability and sailors are wounded every few seconds (less at anchor), the
-/// ship can sink, and voyage experience runs faster. Sailing one course for a few minutes, or lying still for a while,
-/// brings her out. Each captain has his own storm [server simplification: the storm is not shared with other ships].
+/// The ship in a sea storm (SeaWorld.Storms takes her into the storm scene; StormRules has the sources): every few seconds
+/// hull and sail lose durability and sailors may be wounded. At anchor she loses far less, nobody is hurt and she cannot sink.
+/// One course held for a few minutes, waiting at anchor or the Leave button brings her back to the chart. Nothing happens
+/// before the scene has loaded, and nothing at all while the captain is logged out.
 /// </summary>
 public sealed partial class ClientSession
 {
-    public enum StormPhase { None, Gathering, Caught }
-
-    public StormPhase Storm { get; private set; }
-    private float _stormX, _stormZ;
-    private long _stormGatherUntil, _stormCalmUntil, _stormNextTick;
+    private long _stormEnteredAt, _stormLoadedAt, _stormNextTick;
     private int _stormSteadySeconds, _stormStillSeconds, _stormCourse = -1;
+    private bool _stormLessonTold;
 
-    public bool InStorm => Storm == StormPhase.Caught;
+    public bool InStorm => Sea.InStormScene(this);
 
     public StormRules StormRule => Sea.Data.Rules.Storm;
 
-    /// <summary>Once a second at sea (TickSecond).</summary>
-    private void TickStorm()
-    {
-        StormRules rules = StormRule;
-        if (!OnOcean || SeaSunk || Mover == null || !rules.Enabled)
-        {
-            if (Storm != StormPhase.None) EndStorm(null);
-            return;
-        }
-        long now = GameClock.TickCount64;
-        (float x, float z) = Mover.Now();
-        bool moving = MathF.Abs(x - Mover.DestinationX) >= 0.01f || MathF.Abs(z - Mover.DestinationZ) >= 0.01f;
-        switch (Storm)
-        {
-            case StormPhase.None:
-                if (_stormCalmUntil == 0) _stormCalmUntil = now + rules.CalmSeconds * 1000L;
-                if (!moving || now < _stormCalmUntil) return;
-                if (Random.Shared.NextDouble() * 100.0 >= rules.ChancePercentPerMinute / 60.0) return;
-                GatherStormAhead();
-                return;
-            case StormPhase.Gathering:
-                if (SeaDistance(x, z, _stormX, _stormZ) <= rules.Radius)
-                {
-                    CatchInStorm();
-                    return;
-                }
-                if (now >= _stormGatherUntil) EndStorm("The dark clouds break up: the storm has passed you by.");
-                return;
-            case StormPhase.Caught:
-                int course = Mover.HeadingNow();
-                if (moving)
-                {
-                    _stormStillSeconds = 0;
-                    int turn = _stormCourse < 0 ? 0 : Math.Abs(((course - _stormCourse) % 3600 + 5400) % 3600 - 1800);
-                    if (_stormCourse < 0 || turn > rules.SteadyCourseDegrees * 10)
-                    {
-                        _stormCourse = course;
-                        _stormSteadySeconds = 0;
-                    }
-                    else _stormSteadySeconds++;
-                }
-                else
-                {
-                    _stormSteadySeconds = 0;
-                    _stormCourse = -1;
-                    _stormStillSeconds++;
-                }
-                if (_stormSteadySeconds >= rules.EscapeSailSeconds)
-                {
-                    EndStorm("You sail out of the storm. The sea calms down.");
-                    return;
-                }
-                if (_stormStillSeconds >= rules.EscapeAnchorSeconds)
-                {
-                    EndStorm("The storm has blown over.");
-                    return;
-                }
-                if (now < _stormNextTick) return;
-                _stormNextTick = now + Math.Max(1, rules.TickSeconds) * 1000L;
-                BatterInStorm(anchored: !moving);
-                return;
-        }
-    }
+    private bool ShipUnderWay => Mover!.SpeedNow > 0f || RouteLegsLeft > 0;
 
-    /// <summary>A storm gathers AheadDistance ahead of the ship, on the line to where she is sailing (her heading when she lies
-    /// still: the heading can lag behind the course while she still turns onto it).</summary>
-    public void GatherStormAhead()
-    {
-        (float x, float z) = Mover!.Now();
-        float dx = Mover.DestinationX - x, dz = Mover.DestinationZ - z, length = MathF.Sqrt(dx * dx + dz * dz);
-        if (length < 0.5f)
-        {
-            double heading = Mover.HeadingNow() * Math.PI / 1800.0;
-            (dx, dz, length) = ((float)Math.Sin(heading), (float)Math.Cos(heading), 1f);
-        }
-        float ahead = StormRule.AheadDistance;
-        GatherStorm(x + dx / length * ahead, z + dz / length * ahead);
-    }
-
-    /// <summary>A storm gathers at (x, z): the warning with its direction.</summary>
-    public void GatherStorm(float x, float z)
-    {
-        StormRules rules = StormRule;
-        (float sx, float sz) = Mover!.Now();
-        Storm = StormPhase.Gathering;
-        _stormX = x;
-        _stormZ = z;
-        _stormGatherUntil = GameClock.TickCount64 + rules.GatherSeconds * 1000L;
-        SystemMessage($"Dark clouds and lightning gather to the {Compass(x - sx, z - sz)}! Keep away from the storm, or it will engulf your ship.",
+    public void WarnOfStorm(float dx, float dz)
+        => SystemMessage($"Dark clouds and lightning gather to the {Compass(dx, dz)}! Keep away from the storm, or it will engulf your ship.",
             SystemMessageKind.Prompt);
-        Log.Info(Tag, $"{Name}: storm gathers at ({x:F0}, {z:F0}) in {Scene}");
-    }
 
-    /// <summary>The ship is caught: storm sky and wind, the battering starts.</summary>
-    public void CatchInStorm()
+    /// <summary>The ship has come into the storm scene.</summary>
+    public void EnterStorm()
     {
-        Storm = StormPhase.Caught;
+        _stormEnteredAt = GameClock.TickCount64;
+        _stormLoadedAt = _stormNextTick = 0;
         _stormSteadySeconds = _stormStillSeconds = 0;
         _stormCourse = -1;
-        _stormNextTick = GameClock.TickCount64 + Math.Max(1, StormRule.TickSeconds) * 1000L;
-        SendSceneState(Context.World.Time);
-        SystemMessage("Your ship is caught in a storm! Hull and sails are battered and sailors may be hurt. Drop anchor to ride it out, "
-            + "or hold one course for a few minutes to escape.", SystemMessageKind.System);
-        Log.Info(Tag, $"{Name} is caught in a storm in {Scene}");
+        _stormLessonTold = false;
+        TellStorm();
     }
 
-    private void BatterInStorm(bool anchored)
+    /// <summary>0x0f in the storm scene: the storm begins, and the advice again (sent while the client was loading it is lost).</summary>
+    public void OnStormLoaded()
+    {
+        if (!InStorm || _stormLoadedAt != 0) return;
+        StartStorm();
+        TellStorm();
+    }
+
+    private void StartStorm()
+    {
+        _stormLoadedAt = GameClock.TickCount64;
+        _stormNextTick = _stormLoadedAt + Math.Max(1, StormRule.TickSeconds) * 1000L;
+    }
+
+    private void TellStorm()
+    {
+        StormRules rules = StormRule;
+        SystemMessage("Your ship is caught in a storm! Drop anchor: at anchor she takes far less damage and cannot sink.", SystemMessageKind.Prompt);
+        SystemMessage($"To get out, hold one course for {rules.EscapeSailSeconds / 60} minutes, wait {rules.EscapeAnchorSeconds / 60} minutes at anchor, or press Leave after {rules.LeaveSeconds} seconds.",
+            SystemMessageKind.System);
+        TellStormLesson();
+    }
+
+    /// <summary>Says so when this storm raises no experience (once a storm, twice at most with the loading).</summary>
+    private void TellStormLesson()
+    {
+        int wait = Sea.StormLessonWait(this, SeaWorld.Now);
+        if (wait == 0) return;
+        _stormLessonTold = true;
+        SystemMessage($"No more extra voyage experience from storms for {(wait + 59) / 60} minutes.", SystemMessageKind.System);
+    }
+
+    /// <summary>Seconds until the Leave button works.</summary>
+    public int StormLeaveWait(long now)
+    {
+        if (_stormLoadedAt == 0) return StormRule.LeaveSeconds;
+        long left = StormRule.LeaveSeconds * 1000L - (now - _stormLoadedAt);
+        return left <= 0 ? 0 : (int)((left + 999) / 1000);
+    }
+
+    /// <summary>Once a second (TickSecond).</summary>
+    private void TickStorm()
+    {
+        if (!InStorm || SeaSunk || Mover == null) return;
+        StormRules rules = StormRule;
+        long now = GameClock.TickCount64;
+        if (_stormLoadedAt == 0)
+        {
+            if (now - _stormEnteredAt < rules.LoadGraceSeconds * 1000L) return;
+            StartStorm();
+        }
+        bool moving = ShipUnderWay;
+        if (moving)
+        {
+            _stormStillSeconds = 0;
+            int course = Mover.HeadingNow();
+            int turn = _stormCourse < 0 ? 0 : Math.Abs(((course - _stormCourse) % 3600 + 5400) % 3600 - 1800);
+            if (_stormCourse < 0 || turn > rules.SteadyCourseDegrees * 10)
+            {
+                _stormCourse = course;
+                _stormSteadySeconds = 0;
+            }
+            else _stormSteadySeconds++;
+        }
+        else
+        {
+            _stormSteadySeconds = 0;
+            _stormCourse = -1;
+            _stormStillSeconds++;
+        }
+        if (_stormSteadySeconds >= rules.EscapeSailSeconds)
+        {
+            Sea.LeaveStorm(this, "You sail out of the storm. The sea calms down.");
+            return;
+        }
+        if (_stormStillSeconds >= rules.EscapeAnchorSeconds)
+        {
+            Sea.LeaveStorm(this, "The storm has blown over.");
+            return;
+        }
+        if (now < _stormNextTick) return;
+        _stormNextTick = now + Math.Max(1, rules.TickSeconds) * 1000L;
+        BatterInStorm(anchored: !moving);
+    }
+
+    /// <summary>One blow of the storm. At anchor it never takes the last of the hull.</summary>
+    public void BatterInStorm(bool anchored)
     {
         StormRules rules = StormRule;
         EnsureShipState();
@@ -141,28 +133,19 @@ public sealed partial class ClientSession
         int hullLoss = Math.Max(1, (int)MathF.Round(ShipHullMax * rules.HullPercentPerTick / 100f * share));
         int sailLoss = Math.Max(1, (int)MathF.Round(FleetSailMax * rules.SailPercentPerTick / 100f * share));
         SetShipSail(ShipSail - sailLoss);
-        if (Character.Sailors > 0 && Random.Shared.NextDouble() * 100.0 < rules.WoundChancePercent * share)
+        if (!anchored && Character.Sailors > 0 && Random.Shared.NextDouble() * 100.0 < rules.WoundChancePercent * share)
         {
             SetSailors(Character.Sailors - 1, Character.SailorsWounded + 1);
             SystemMessage("A sailor is hurt by the storm.", SystemMessageKind.Prompt);
         }
+        if (anchored) hullLoss = Math.Min(hullLoss, Math.Max(0, ShipHull - 1));
+        if (hullLoss == 0) return;
         if (ShipHull - hullLoss <= 0)
         {
-            Storm = StormPhase.None;
-            _stormCalmUntil = GameClock.TickCount64 + rules.CalmSeconds * 1000L;
+            Log.Info(Tag, $"{Name} is lost in a storm");
             LoseShip("storm");
             return;
         }
         SetShipHull(ShipHull - hullLoss);
-    }
-
-    /// <summary>The storm is over (message null: silently, e.g. on leaving the high seas).</summary>
-    public void EndStorm(string? message)
-    {
-        bool caught = Storm == StormPhase.Caught;
-        Storm = StormPhase.None;
-        _stormCalmUntil = GameClock.TickCount64 + StormRule.CalmSeconds * 1000L;
-        if (caught && InWorld) SendSceneState(Context.World.Time);
-        if (message != null) SystemMessage(message, SystemMessageKind.Prompt);
     }
 }

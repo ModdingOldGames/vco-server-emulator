@@ -116,6 +116,7 @@ public sealed partial class CodexBook
         _pets = PetCatalog.For(settings);
         _clientText = ClientText.For(settings.ResourcePath);
         _battlefields = battlefields;
+        _sea = SeaContent.Load(settings);
         try { _instances = InstanceData.Load(settings, data.Scenes); }
         catch (Exception e) { Log.Warn("Codex", "instances not read: " + e.Message); }
         ReadScenes();
@@ -130,11 +131,16 @@ public sealed partial class CodexBook
         IndexPets();
         IndexGuides();
         IndexSources();
+        IndexShipLoot();
+        IndexOtherSources();
+        IndexUncataloguedItems();
     }
 
     public int Count => _entries.Values.Sum(kind => kind.Count);
 
     public int CountOf(string kind) => _entries.TryGetValue(kind, out var map) ? map.Count : 0;
+
+    public IReadOnlyCollection<string> Ids(string kind) => _entries.TryGetValue(kind, out var map) ? map.Keys : [];
 
     /// <summary>Whether the entry exists (and is shown in this world).</summary>
     public bool Has(string kind, string id) => Find(kind, id) != null;
@@ -167,7 +173,33 @@ public sealed partial class CodexBook
         };
     }
 
-    private static string Fold(string text) => text.ToLowerInvariant().Replace('\u0003', ' ');
+    /// <summary>Lower case without accents: "cekic" finds "Çekiç".</summary>
+    private static string Fold(string text)
+    {
+        text = text.Replace('\u0003', ' ');
+        if (System.Text.Ascii.IsValid(text)) return text.ToLowerInvariant();
+        var folded = new System.Text.StringBuilder(text.Length);
+        foreach (char c in text.Normalize(System.Text.NormalizationForm.FormD))
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                folded.Append(c switch { 'ı' => "i", 'ß' => "ss", 'œ' or 'Œ' => "oe", '\u00a0' => " ", _ => char.ToLowerInvariant(c).ToString() });
+        return folded.ToString();
+    }
+
+    private readonly ConcurrentDictionary<string, Task<Dictionary<Entry, (string Name, string Extra)>>> _localNames = new();
+
+    /// <summary>The names and lines of every entry in another language, for its search; null while they are made (once per
+    /// language, beside the game).</summary>
+    private Dictionary<Entry, (string Name, string Extra)>? LocalNames(OpenVCO.Formats.I18n.Translator text)
+    {
+        var task = _localNames.GetOrAdd(text.Language, _ => Task.Run(() => _entries.Values.SelectMany(m => m.Values).Distinct().ToDictionary(e => e,
+            e => (Fold(Localization.CodexText.Line(e.Hit.Name, text)), Fold(Localization.CodexText.Line(e.Hit.Sub, text))))));
+        if (!task.IsFaulted) return task.IsCompletedSuccessfully ? task.Result : null;
+        Log.Error("Codex", task.Exception!.GetBaseException());
+        return [];
+    }
+
+    /// <summary>Whether a search in the reader's language can be answered now; the first call starts its preparation.</summary>
+    public bool ReadyFor(OpenVCO.Formats.I18n.Translator text) => text.IsEnglish || LocalNames(text) != null;
 
     // ---- names ---------------------------------------------------------------------------------------------------
 
@@ -191,8 +223,10 @@ public sealed partial class CodexBook
     // ---- search and lists -----------------------------------------------------------------------------------------
 
     /// <summary>Every entry whose name or words hold all the words of the query, best first, grouped by kind.</summary>
-    public CodexFound Search(string query, int perKind = HitsPerKind)
+    /// <param name="text">The reader's language: his words are looked for in the names he sees and in the English ones.</param>
+    public CodexFound Search(string query, int perKind = HitsPerKind, OpenVCO.Formats.I18n.Translator? text = null)
     {
+        var local = text is { IsEnglish: false } ? LocalNames(text) : null;
         string q = Fold(query).Trim();
         string[] words = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var found = new CodexFound { Query = query };
@@ -204,7 +238,8 @@ public sealed partial class CodexBook
             var scored = new List<(Entry Entry, double Score)>();
             foreach (Entry e in map.Values)
             {
-                double score = Score(e, q, words);
+                double score = Score(e.Name, e.Extra, q, words);
+                if (local != null && local.TryGetValue(e, out var own)) score = Math.Max(score, Score(own.Name, own.Extra, q, words));
                 if (score > 0) scored.Add((e, score));
             }
             if (scored.Count == 0) continue;
@@ -220,16 +255,16 @@ public sealed partial class CodexBook
         return found;
     }
 
-    private static double Score(Entry e, string q, string[] words)
+    private static double Score(string name, string extra, string q, string[] words)
     {
         foreach (string w in words)
-            if (!e.Name.Contains(w, StringComparison.Ordinal) && !e.Extra.Contains(w, StringComparison.Ordinal)) return 0;
-        if (e.Name == q) return 1000;
-        if (e.Name.StartsWith(q, StringComparison.Ordinal)) return 600;
-        if (e.Name.Contains(" " + q, StringComparison.Ordinal)) return 400;
-        if (e.Name.Contains(q, StringComparison.Ordinal)) return 300;
-        if (words.All(w => e.Name.Contains(w, StringComparison.Ordinal))) return 200;
-        return 10 + words.Count(w => e.Name.Contains(w, StringComparison.Ordinal)) * 20;
+            if (!name.Contains(w, StringComparison.Ordinal) && !extra.Contains(w, StringComparison.Ordinal)) return 0;
+        if (name == q) return 1000;
+        if (name.StartsWith(q, StringComparison.Ordinal)) return 600;
+        if (name.Contains(" " + q, StringComparison.Ordinal)) return 400;
+        if (name.Contains(q, StringComparison.Ordinal)) return 300;
+        if (words.All(w => name.Contains(w, StringComparison.Ordinal))) return 200;
+        return 10 + words.Count(w => name.Contains(w, StringComparison.Ordinal)) * 20;
     }
 
     /// <summary>A kind's groups, and the entries of one group (the first group when none is given).</summary>
@@ -239,6 +274,7 @@ public sealed partial class CodexBook
         if (!_entries.TryGetValue(kind, out var map)) return list;
         var groups = map.Values.GroupBy(e => e.Group).OrderBy(g => g.Min(e => e.Order)).ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
         list.Groups = groups.Select(g => g.Key).ToArray();
+        list.Labels = list.Groups;
         list.Counts = groups.Select(g => g.Count()).ToArray();
         var chosen = groups.FirstOrDefault(g => g.Key.Equals(group, StringComparison.OrdinalIgnoreCase)) ?? groups.FirstOrDefault();
         if (chosen == null) return list;
@@ -259,8 +295,8 @@ public sealed partial class CodexBook
         if (text.IsEnglish) return PageJson(kind, id);
         Entry? entry = kind == "home" ? null : Find(kind, id);
         string key = entry?.Hit.Id ?? id;
-        return _localPages.GetOrAdd((text.Language, kind, key), k => Localization.LocalizedText.Json(
-            JsonSerializer.Serialize(Page(k.Kind, k.Id, md => Localization.LocalizedText.Markdown(md, text)), Wire), text));
+        return _localPages.GetOrAdd((text.Language, kind, key), k => Localization.LocalizedText.Codex(
+            JsonSerializer.Serialize(Page(k.Kind, k.Id, md => Localization.LocalizedText.Markdown(md, text)), Wire), text, k.Kind == "guide"));
     }
 
     public string PageJson(string kind, string id)
@@ -292,7 +328,7 @@ public sealed partial class CodexBook
                 case "scene": ScenePage(entry.Hit.Id, blocks); break;
                 case "quest": QuestPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks); break;
                 case "ship": ShipPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks); break;
-                case "skill": SkillPage(entry.Hit.Id, blocks); break;
+                case "skill": SkillPage(entry.Hit.Id, blocks, markdown == null); break;
                 case "pet": PetPage(entry.Hit.Id, blocks); break;
             }
         }

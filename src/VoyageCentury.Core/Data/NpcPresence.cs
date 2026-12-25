@@ -71,6 +71,7 @@ public static class NpcPresence
         foreach (QuestDefinition quest in book.Quests)
         {
             Add(quest.Giver, quest);
+            Add(quest.ReturnNpc, quest);
             if (quest.Kind is QuestKind.Talk or QuestKind.Deliver || quest.Kind == QuestKind.Bring && quest.Target != 0) Add(quest.Target != 0 ? quest.Target : quest.Giver, quest);
         }
         int hidden = 0, windowed = 0;

@@ -77,16 +77,21 @@ public sealed partial class ClientSession
             if (!IsCityLandmark(site) && SeaDistance(x, z, site.X, site.Z) <= 6) Sight(site);
     }
 
+    /// <summary>The proof the last kill gave outside a task (monster, article): its spoils do not hold a second one.</summary>
+    private (int Monster, string Item)? _specimen;
+
     public void DiscoverCreature(MonsterDefinition monster)
     {
+        _specimen = null;
         if (!Discoveries.Creatures.TryGetValue(monster.Name, out var d)) return;
         Sight(d);
         // Delivery tasks need multiple specimens. Keep ordinary trophies uncommon [estimates].
-        bool needed = Character.Quests.Any(p => QuestBook.Find(p.Id)?.Requires.Any(i =>
+        bool needed = Character.Quests.Any(p => QuestBook.TaskOf(p)?.Requires.Any(i =>
             i.Name == d.Item && Owned(i.Name) < i.Amount + (AuthenticatedDiscoveries.Contains(d.Id) ? 0 : 1)) == true);
         if (!needed && (AuthenticatedDiscoveries.Contains(d.Id) || Owned(d.Item) > 0)) return;
         if (CombatRules.Chance(needed ? 35 : 8) && GiveDiscoveryRecord(d.Item))
         {
+            if (!needed) _specimen = (monster.Id, d.Item);
             AnnounceGain(d.Item, 1);
             Save();
         }

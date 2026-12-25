@@ -11,7 +11,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// </summary>
 public sealed class SeaCommands : ITextCommand
 {
-    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity", "SetupTorpedo", "csPutDownBomb", "SailorAi"];
+    public IEnumerable<string> Names => [SeaWorld.PirateAnswerCommand, "SeaInstances", "Amity", "SetupTorpedo", "csPutDownBomb", "SailorAi", ClientSession.ThrowerFunction];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -32,6 +32,9 @@ public sealed class SeaCommands : ITextCommand
                 return true;
             case "SetupTorpedo":
                 session.BeginMineAim();
+                return true;
+            case ClientSession.ThrowerFunction:
+                session.UseShipThrower();
                 return true;
             case "csPutDownBomb" when words.Length >= 3
                 && float.TryParse(words[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x)

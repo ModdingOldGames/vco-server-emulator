@@ -116,7 +116,7 @@ public sealed partial class ArenaDirectory
 
     /// <summary>The label a team leader enters under: the team a guild leader named him to lead, else "&lt;name&gt;'s party".</summary>
     public string TeamLabel(ClientSession leader)
-        => Store.TeamLedBy(leader.Name) is { } led ? led.Team : leader.Name + "'s party";
+        => Store.TeamLedBy(leader.Name) is { } led ? led.Team : $"{leader.Name}'s party";
 
     /// <summary>A named team leader (or the party leader) may enter his party (2-5) in team matches and cups.</summary>
     private string? TeamRefusal(ClientSession session, out Team? team)
@@ -143,7 +143,7 @@ public sealed partial class ArenaDirectory
                 {
                     string entered = SignUp(leader, type);
                     if (entered.Length > 0) leader.SystemMessage(entered, SystemMessageKind.System);
-                }, out string looking)) return looking;
+                }, out string looking, type % 2 == 1)) return looking;
             if (TeamRefusal(session, out _) is { } refusal) return refusal;
             label = TeamLabel(session);
         }
@@ -355,7 +355,7 @@ public sealed partial class ArenaDirectory
         Reward(cup, cup.Third, CupSemiPoints, 0);
         Reward(cup, cup.Fourth, CupSemiPoints, 0);
         Store.Save();
-        Announce($"{cup.Champion} wins the {TypeName(cup.Type)} arena cup{(cup.RunnerUp.Length > 0 ? $", {cup.RunnerUp} is runner-up" : "")}!");
+        Announce(CupWonText(cup.Champion, TypeName(cup.Type), cup.RunnerUp));
         Log.Info("Arena", $"cup {cup.Id} champion {cup.Champion}");
     }
 
@@ -375,7 +375,7 @@ public sealed partial class ArenaDirectory
                 if (online != null) online.SetMoney(online.Money + silver);
                 else record.Bank = (int)Math.Min(int.MaxValue, (long)record.Bank + silver);
             }
-            online?.SystemMessage($"Arena cup prize: {points} arena points{(silver > 0 ? $" and {silver} silver coins" : "")}.", SystemMessageKind.System);
+            online?.SystemMessage(silver > 0 ? $"Arena cup prize: {points} arena points and {silver} silver coins." : $"Arena cup prize: {points} arena points.", SystemMessageKind.System);
             online?.Save();
         }
         _context.Accounts.Save();
@@ -396,6 +396,10 @@ public sealed partial class ArenaDirectory
         foreach (ClientSession session in _context.World.Sessions.Where(s => s.InWorld).ToList())
             session.SystemMessage(text, SystemMessageKind.System);
     }
+
+    /// <summary>The announcement of a cup's champion.</summary>
+    public static string CupWonText(string champion, string type, string runnerUp)
+        => runnerUp.Length > 0 ? $"{champion} wins the {type} arena cup, {runnerUp} is runner-up!" : $"{champion} wins the {type} arena cup!";
 
     /// <summary>Text summary of a cup (status command).</summary>
     public string CupStatus(int type)

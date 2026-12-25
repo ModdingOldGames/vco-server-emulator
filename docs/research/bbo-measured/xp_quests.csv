@@ -1,0 +1,61 @@
+quest_id,track,stated_xp,counter_xp,estimated_xp,measured_xp,difference,method,estimate_basis,popup_xp
+1940,profession,10000,,,,,"profession level changed, raw movement only",,
+1941,profession,20000,,,,,"profession level changed, raw movement only",,
+1942,profession,250000,250000,,250000,0,profession rollover using prior maximum,,
+1943,SKILL_SEABATTLE,150000,,300000,300000,,level changed without complete caps,shared skill and ship caps,300000
+1943,profession,250000,280000,,280000,30000,profession rollover using prior maximum,,300000
+1943,ship/ExpFight,,,309250,309250,,ship level changed without complete caps,shared skill and ship caps,300000
+1944,profession,250000,250000,,250000,0,counter,,
+1945,profession,300000,300000,,300000,0,profession rollover using prior maximum,,
+1946,profession,300000,300000,,300000,0,profession rollover using prior maximum,,
+1947,profession,400000,400000,,400000,0,counter,,
+1948,profession,500000,500000,,500000,0,profession rollover using prior maximum,,
+1949,profession,800000,800000,,800000,0,profession rollover using prior maximum,,
+1954,profession,40000,,,,,"profession level changed, raw movement only",,
+1955,SKILL_SPEECHCRAFT,100000,,200000,200000,,level changed without complete caps,shared skill and ship caps,200000
+1955,profession,50000,,,,,"profession level changed, raw movement only",,200000
+1955,ship/ExpLoad,,,226150,226150,,ship level changed without complete caps,shared skill and ship caps,200000
+1956,SKILL_SPEECHCRAFT,50000,100000,,100000,50000,one level rollover using prior maximum,,100000
+1956,profession,50000,100000,,100000,50000,profession rollover using prior maximum,,100000
+1956,ship/ExpLoad,,80000,,80000,,ship level rollover using prior maximum,,100000
+1957,SKILL_SPEECHCRAFT,100000,,200000,200000,,level changed without complete caps,shared skill and ship caps,200000
+1957,profession,150000,,,,,"profession level changed, raw movement only",,200000
+1957,ship/ExpLoad,,160000,,160000,,ship level rollover using prior maximum,,200000
+1958,profession,150000,150000,,150000,0,profession rollover using prior maximum,,
+62402,SKILL_SEABATTLE,40000,,80000,80000,,level changed without complete caps,shared skill and ship caps,80000
+62402,profession,,8000,,8000,,counter,,80000
+62402,ship/ExpFight,,,89650,89650,,ship level changed without complete caps,shared skill and ship caps,80000
+72401,SKILL_SPEECHCRAFT,3500,7000,,7000,3500,counter,,7000
+72401,profession,,3500,,3500,,counter,,7000
+72401,ship/ExpLoad,,5600,,5600,,counter,,7000
+72402,SKILL_SPEECHCRAFT,3000,6000,,6000,3000,counter,,6000
+72402,profession,,3000,,3000,,counter,,6000
+72402,ship/ExpLoad,,4800,,4800,,counter,,6000
+72403,SKILL_SPEECHCRAFT,2000,4000,,4000,2000,one level rollover using prior maximum,,4000
+72403,profession,,2000,,2000,,counter,,4000
+72403,ship/ExpLoad,,3200,,3200,,counter,,4000
+72404,SKILL_SPEECHCRAFT,3000,6000,,6000,3000,counter,,6000
+72404,profession,,3000,,3000,,counter,,6000
+72404,ship/ExpLoad,,4800,,4800,,counter,,6000
+72405,SKILL_SPEECHCRAFT,20000,40000,,40000,20000,counter,,40000
+72405,profession,,20000,,20000,,counter,,40000
+72405,ship/ExpLoad,,32000,,32000,,counter,,40000
+72406,SKILL_SPEECHCRAFT,30000,60000,,60000,30000,counter,,60000
+72406,profession,,30000,,30000,,counter,,60000
+72406,ship/ExpLoad,,48000,,48000,,ship level rollover using prior maximum,,60000
+72407,SKILL_SPEECHCRAFT,40000,80000,,80000,40000,counter,,80000
+72407,profession,,40000,,40000,,counter,,80000
+72407,ship/ExpLoad,,64000,,64000,,counter,,80000
+72408,SKILL_SPEECHCRAFT,100000,200000,,200000,100000,counter,,200000
+72408,profession,,100000,,100000,,profession rollover using prior maximum,,200000
+72408,ship/ExpLoad,,160000,,160000,,counter,,200000
+72409,SKILL_SPEECHCRAFT,150000,300000,,300000,150000,one level rollover using prior maximum,,300000
+72409,profession,,150000,,150000,,profession rollover using prior maximum,,300000
+72409,ship/ExpLoad,,240000,,240000,,ship level rollover using prior maximum,,300000
+92401,ship/ExpMove,,1870,,1870,,counter,,
+92402,ship/ExpMove,,1870,,1870,,ship level rollover using prior maximum,,
+92403,ship/ExpMove,,1870,,1870,,ship level rollover using prior maximum,,
+92404,ship/ExpMove,,1870,,1870,,counter,,
+92405,ship/ExpMove,,1870,,1870,,counter,,
+92406,ship/ExpMove,,1870,,1870,,counter,,
+92408,ship/ExpMove,,1870,,1870,,counter,,

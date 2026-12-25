@@ -235,6 +235,7 @@ public sealed class WorldMapPortsAndDriftersTests
             }
         }
         _output.WriteLine($"{exits.Length} world-map links, {returns} return trips and {docks} direct docks checked, {shoreMarkers} shoreline rings and {raised} raised city beacons");
+        foreach (string failure in failures) _output.WriteLine(failure);
         Assert.True(docks >= 40);
         Assert.True(shoreMarkers >= 61);
         Assert.True(returns >= 62);
@@ -244,7 +245,7 @@ public sealed class WorldMapPortsAndDriftersTests
         async Task<bool> ShowMarkers(SceneLink link)
         {
             client.Say("/ship " + link.Scene);
-            if (await client.PumpUntilAsync(() => client.World.SceneId == link.Scene && client.World.Entities.ContainsKey(link.Id), Wait))
+            if (await client.PumpUntilAsync(() => client.World.SceneId == link.Scene && client.World.Entities.TryGetValue(link.Id, out var mark) && (mark.X != 0f || mark.Z != 0f), Wait)) // created first, placed by the next packet
                 return true;
             failures.Add($"{link.Scene} {link.Name}: marker missing");
             return false;

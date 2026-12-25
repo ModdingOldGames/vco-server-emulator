@@ -47,6 +47,23 @@ public static class Nations
         record.AmityVersion = Version;
         return true;
     }
+
+    /// <summary>
+    /// The noble titles of the ranks a record has already risen to: a rank none of whose titles is in the list (records from
+    /// before the titles were kept) gets the home nation's title, free of charge. A title the record holds from any court
+    /// counts, so nobody gets a second one for the same rank. True when the record changed.
+    /// </summary>
+    public static bool EnsureTitles(CharacterRecord record, NobilityRules rules)
+    {
+        bool changed = false;
+        for (int rank = 1; rank <= Math.Min(record.Rank, rules.MaxRank); rank++)
+        {
+            if (rules.TitlesOfRank(rank).Any(record.Titles.Contains)) continue;
+            record.Titles.Add(rules.Title(rank, rules.Ladder(rules.HomeNation)));
+            changed = true;
+        }
+        return changed;
+    }
 }
 
 /// <summary>

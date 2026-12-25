@@ -94,11 +94,15 @@ public sealed partial class ClientSession
             $"You find treasure and the key to Treasure Chest {opened.Count}.";
     }
 
-    /// <summary>After an arena match: full health, the ship repaired (nobody dies in the arena).</summary>
+    /// <summary>After an arena match and between its rounds: full health; at sea hull and sails repaired and the wounded sailors
+    /// fit again, else the loser of a round had no gunner for the next (nobody dies in the arena).</summary>
     public void RestoreAfterArena()
     {
         SetHp(MaxHp);
-        if (AtSea && ShipHull < ShipHullMax) SetShipHull(ShipHullMax);
+        if (!AtSea) return;
+        if (ShipHull < ShipHullMax) SetShipHull(ShipHullMax);
+        if (ShipSail < FleetSailMax) SetShipSail(FleetSailMax);
+        if (Character.SailorsWounded > 0) SetSailors(Character.Sailors + Character.SailorsWounded, 0);
     }
 
     private ArenaDirectory Arenas => ArenaDirectory.Of(Context);
@@ -150,7 +154,7 @@ public sealed partial class ClientSession
                 if (IsV070) ShowArenaHistory(0);
                 var top = Arenas.Ranking().Take(5).ToList();
                 reply = top.Count == 0 ? "Nobody has fought in the arena yet."
-                    : "Arena heroes: " + string.Join(", ", top.Select((r, i) => $"{i + 1}. {r.Name} {r.Points} pts ({r.Wins}-{r.Losses})")) + ".";
+                    : $"Heroes of the arena: {string.Join(", ", top.Select((r, i) => $"{i + 1}. {r.Name} {r.Points} ({r.Wins}-{r.Losses})"))}";
                 break;
             case ColonyVisitOption:
                 ColonyRecord? own = GuildDirectory.Of(Context, Name) is { } guild ? ColonyBook.OfGuild(guild.Name) : null;

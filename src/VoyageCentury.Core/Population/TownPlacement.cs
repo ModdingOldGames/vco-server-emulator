@@ -227,7 +227,7 @@ public sealed class TownPlacement
         bool Reachable(float x, float z)
         {
             (int cx, int cz) = grid.Cell(x, z);
-            return grid.IsOpen(cx, cz) && (!anyReach || reach[cz * grid.Width + cx]);
+            return grid.IsOpen(cx, cz) && (!anyReach || reach[cz * grid.Width + cx]) && !OpenVCO.Formats.Scenes.Camps.Inside(scene, x, z);
         }
         // Open air: nothing within 2 m rises more than 3 m above the feet (not under a roof, an arcade or a tree crown).
         bool OpenAir(float x, float z)

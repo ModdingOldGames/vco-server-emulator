@@ -41,6 +41,7 @@ public sealed class PlayerBotHost : IAsyncDisposable
 
         WorldAtlas atlas = WorldAtlas.Load(settings.Resolve(Path.Combine("data", "game")),
             Path.GetFileName(VoyageCentury.Core.Data.GeneratedContent.Folder(settings)));
+        atlas.ShopMadeCaps = server.Context.Data.ShopMadeCaps;
         foreach (string problem in atlas.Problems) Log.Debug(Tag, "atlas: " + problem);
         string? clientPath = null;
         if (options.Navigation)

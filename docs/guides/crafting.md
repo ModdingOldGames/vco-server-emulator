@@ -20,10 +20,10 @@ Crafting turns gathered materials into things captains need. There are four maki
 <!-- gen:crafting-skills -->
 | Skill | Recipes | Recipe levels | Base success | Need a drawing | Needs a tool |
 |---|---|---|---|---|---|
-| Foundry | 228 | 1-100 | 60% / 70% | 169 | yes |
+| Foundry | 228 | 1-100 | 60% / 70% | 172 | yes |
 | Sewing | 273 | 1-100 | 60% / 70% | 112 | yes |
-| Alchemy | 15 | 1-85 | 70% / 60% | 13 | yes |
-| Ship-building | 101 | 1-91 | 60% | 42 | no |
+| Alchemy | 15 | 1-85 | 60% | 13 | yes |
+| Ship-building | 101 | 1-91 | 60% | 42 | yes |
 | Mining | 10 | 1-91 | always | 0 | no |
 | Timber-felling | 10 | 1-91 | always | 0 | no |
 <!-- /gen -->
@@ -40,13 +40,15 @@ gathering skill:
 | Sewing | Planting 5 |
 | Ship-building | nothing |
 
-On learning Foundry, Sewing or Alchemy the tutor also gives you the craft's Inferior tool, if you own none. On learning
-any of the four crafts you also get the drawing of its lowest recipe, if you do not know it or carry it already.
+On learning any of the four crafts the tutor also gives you its Inferior tool (Foundry and Ship-building share the
+hammer), if you own none, and the drawing of its lowest recipe, if you do not know it or carry it already.
 
 ## How to make something
 
-1. Have the materials in your bag. Foundry, Sewing and Alchemy also need their tool worn in your **weapon hand**
-   (hammer, sewing kit or vessel). Smelting, sawing, weaving cloth and ship-building need no tool.
+1. Have the materials in your bag. All four crafts also need their tool worn:
+   the hammer in your **weapon hand**, the sewing kit or the vessel in one of the two **badge slots**. It can stay
+   there beside a badge or an amulet.
+   New: Ship-building needs a hammer too, as in 2008. Smelting, sawing and weaving cloth need no tool.
 2. Open the **Command window** (Ctrl+A), go to the **On Land** tab and right-click the craft's icon (or drag it to
    the shortcut bar) to open its **Compose** window, then pick a recipe. Only recipes you know are listed.
 3. Composing takes 3 to 8 seconds depending on the recipe and costs 5 SP *(est.)*.
@@ -59,10 +61,12 @@ run out of the one the recipe asks for. **Auto-compound** keeps composing while 
 |---|---|
 | SP per compose | 5 |
 | Success above the recipe's level | +10% per skill level, at most 95% |
+| Success of potions and ship parts | 60% at every skill level |
 | Materials lost on a failure | 50% of each (Ship-building: 100%) |
+| The same for clothes and arms made only of shop goods | nothing |
 | EXP on a failure | a quarter of the recipe's work EXP |
 | Tool wear per compose | 1 durability |
-| Crafts that need a tool | Foundry, Sewing, Alchemy |
+| Crafts that need a tool | Foundry, Ship-building, Sewing, Alchemy |
 | Skill levels per product level | 10 |
 | Fine work bonus | up to 1 point per 3 skill levels above the recipe, at most +20 |
 | Success stunts | Optimizing and Refining (Alchemy) +1% per level, Optimize manufacturing (Ship-building) +1% per level |
@@ -75,6 +79,7 @@ run out of the one the recipe asks for. **Auto-compound** keeps composing while 
 - **Success chance** = the recipe's base success (60% or 70%) + 10% for each skill level above the recipe's level,
   at most 95% *(guide)*. Optimizing and Refining (Alchemy) and Optimize manufacturing (Ship-building) add 1% per
   stunt level on top.
+- **Potions and ship parts** are the exception: they succeed 60% of the time at every skill level, as on BBO. Only the stunts and the Knowledge of the craft raise that. Ship Chests follow the rule above.
 - Smelting and sawing never fail. Weaving cloth (Sewing) can fail like any other recipe.
 - A **failure** destroys half of each material (all of it in Ship-building) and gives a quarter of the EXP.
 - A **success** gives the work EXP of the recipe's level.
@@ -106,9 +111,12 @@ compose *(est.)* and cannot be repaired.
 <!-- gen:crafting-tools -->
 | Skill | Tool | Levels | Skill to use | Durability | Price | Sold by |
 |---|---|---|---|---|---|---|
-| Foundry | [[item:IDName00003406\|Inferior Hammer]] | 1-3 | 1 | 250 | 80 | Blacksmith, Weapon Merchant |
+| Foundry | [[item:IDName00003406\|Inferior Hammer]] | 1-3 | 1 | 250 | 80 | Blacksmith, Dockmaster, General Merchant, Weapon Merchant |
 | Foundry | [[item:IDName00003408\|Hammer]] | 1-7 | 31 | 350 | 17,000 | Blacksmith, Weapon Merchant |
 | Foundry | [[item:IDName00003409\|High-Level Hammer]] | all | 61 | 500 | 70,000 | Blacksmith, General Merchant, Weapon Merchant |
+| Ship-building | [[item:IDName00003406\|Inferior Hammer]] | 1-3 | 1 | 250 | 80 | Blacksmith, Dockmaster, General Merchant, Weapon Merchant |
+| Ship-building | [[item:IDName00003408\|Hammer]] | 1-7 | 31 | 350 | 17,000 | Blacksmith, Weapon Merchant |
+| Ship-building | [[item:IDName00003409\|High-Level Hammer]] | all | 61 | 500 | 70,000 | Blacksmith, General Merchant, Weapon Merchant |
 | Sewing | [[item:IDName00003703\|Inferior Sewing Kit]] | 1-3 | 1 | 250 | 80 | General Merchant, Tailor |
 | Sewing | [[item:IDName00003705\|Sewing Kit]] | 1-7 | 31 | 350 | 17,000 | Black Market Merchant, General Merchant, Tailor |
 | Sewing | [[item:IDName00003707\|High-Level Sewing Kit]] | all | 61 | 500 | 70,000 | Black Market Merchant, General Merchant, Tailor |
@@ -116,6 +124,8 @@ compose *(est.)* and cannot be repaired.
 | Alchemy | [[item:IDName00003687\|Vessel]] | 1-7 | 31 | 350 | 17,000 | Alchemist, General Merchant |
 | Alchemy | [[item:IDName00003689\|High-level Vessel]] | all | 61 | 500 | 70,000 | Alchemist, General Merchant |
 <!-- /gen -->
+
+Every city with a shipyard sells the Inferior Hammer; where there is no smith, ask the Dockmaster.
 
 ## Drawings
 
@@ -142,7 +152,7 @@ Recipes without a drawing, and recipes whose drawing cannot be had anywhere, are
 <!-- gen:crafting-drawing-drops -->
 | Sunk ship | Chance | Drawings | For example |
 |---|---|---|---|
-| Pirate of rank 1 | 2% | 5 | Fire Swordfish Figurehead Drawing, Command Officer Sword Drawing, Officer Battle-axe Drawing, ... |
+| Pirate of rank 1 | 2% | 6 | Fire Swordfish Figurehead Drawing, Command Officer Sword Drawing, Command Officer Falchion Drawing, ... |
 | Pirate of rank 2 | 2% | 6 | Fire Dolphin Figurehead Drawing, Ensign Command Sword  Drawing, Ensign Command Falchion Drawing, ... |
 | Pirate of rank 3 | 2% | 5 | Fire Sea Horse Figurehead Drawing, Lieutenant, Junior Grade Command Sword  Drawing, Lieutenant, Junior Grade Command Falchion Drawing, ... |
 | Pirate of rank 4 | 2% | 6 | Fire Lion Figurehead Drawing, Lieutenant Command Sword  Drawing, Lieutenant Command Falchion Drawing, ... |
@@ -150,7 +160,7 @@ Recipes without a drawing, and recipes whose drawing cannot be had anywhere, are
 | Pirate of rank 6 | 2% | 6 | Fire Falcon Figurehead Drawing, Lieutenant Colonel Command Sword  Drawing, Lieutenant Colonel Command Falchion Drawing, ... |
 | Pirate of rank 7 | 2% | 5 | Fire Mermaid Figurehead Drawing, Captain Command Sword  Drawing, Captain Command Falchion Drawing, ... |
 | Pirate of rank 8 | 2% | 5 | Fire Angel Figurehead Drawing, Rear Admiral Command Sword  Drawing, Rear Admiral Command Falchion Drawing, ... |
-| Pirate of rank 9 | 2% | 3 | Fire Titan Figurehead Drawing, Vice Admiral Battle-axe Drawing, Vice Admiral Gun Drawing |
+| Pirate of rank 9 | 2% | 5 | Fire Titan Figurehead Drawing, Vice Admiral Command Sword Drawing, Vice Admiral Command Falchion Drawing, ... |
 | Pirate of rank 10 | 2% | 5 | Fire Neptune Figurehead Drawing, Admiral Command Sword  Drawing, Admiral Command Falchion Drawing, ... |
 | Pirate of rank 11 | 2% | 4 | Admiral Command Sword  Drawing, Admiral Command Falchion Drawing, Admiral Battle-axe Drawing, ... |
 | Pirate of rank 12 | 2% | 4 | Admiral Command Sword  Drawing, Admiral Command Falchion Drawing, Admiral Battle-axe Drawing, ... |
@@ -170,14 +180,14 @@ Recipes without a drawing, and recipes whose drawing cannot be had anywhere, are
 | General Cruz | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
 | Gibraltar Pirate Flagship | 10% | 10 | Fire Lion Figurehead Drawing, Wind Lion Figurehead Drawing, Water Lion Figurehead Drawing, ... |
 | Gothenburg | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
-| Hilton Laces | 10% | 9 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
+| Hilton Laces | 10% | 11 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
 | John Hawkins | 10% | 24 | Flame Dragon Sacred Sword Drawing, Green Dragon Sacred Sword Drawing, Golden Dragon Sacred Sword Drawing, ... |
 | Klaus Stortebeker | 10% | 11 | Fire Mermaid Figurehead Drawing, Wind Mermaid Figurehead Drawing, Water Mermaid Figurehead Drawing, ... |
-| Murayama Toan | 10% | 9 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
+| Murayama Toan | 10% | 11 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
 | The Black Sea Pirate Flagship | 10% | 11 | Fire Neptune Figurehead Drawing, Wind Neptune Figurehead Drawing, Water Neptune Figurehead Drawing, ... |
 | The Gulf of Aden Pirate Flagship | 10% | 11 | Fire Mermaid Figurehead Drawing, Wind Mermaid Figurehead Drawing, Water Mermaid Figurehead Drawing, ... |
 | The North Sea Pirate Flagship | 10% | 10 | Fire Beluga Figurehead Drawing, Wind Beluga Figurehead Drawing, Water Beluga Figurehead Drawing, ... |
-| The Ryukyu Islands Pirate Flagship | 10% | 9 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
+| The Ryukyu Islands Pirate Flagship | 10% | 11 | Fire Titan Figurehead Drawing, Wind Titan Figurehead Drawing, Water Titan Figurehead Drawing, ... |
 | The South Sea Pirate Flagship | 10% | 11 | Fire Angel Figurehead Drawing, Wind Angel Figurehead Drawing, Water Angel Figurehead Drawing, ... |
 | Thomas Tew | 10% | 11 | Fire Angel Figurehead Drawing, Wind Angel Figurehead Drawing, Water Angel Figurehead Drawing, ... |
 | Tokisada Amakusa Shiro | 10% | 11 | Fire Neptune Figurehead Drawing, Wind Neptune Figurehead Drawing, Water Neptune Figurehead Drawing, ... |
@@ -319,12 +329,12 @@ drawing to find. How they work: [[guide:banking|Bank, warehouse and mail]], unde
 <!-- gen:crafting-recipes SKILL_ALCHEMY -->
 | Product | Skill level | Materials | Drawing | Base success | Seconds |
 |---|---|---|---|---|---|
-| [[item:IDName00003637\|Low-level Healing Potion]] | 1 | 2 Sage | Low-level Healing Potion Recipe | 60% | 3 |
+| [[item:IDName00003637\|Low-level Healing Potion]] | 1 | 2 Sage (Affine Cudweed) | Low-level Healing Potion Recipe | 60% | 3 |
 | [[item:IDName00003643\|Low-level Poison]] | 4 | 5 Langdu | Low-level Poison Recipe | 60% | 3 |
 | [[item:IDName00003649\|Low-Level Recovery Potion]] | 8 | 20 Mystic Fruit | Low-level Recovery Potion Recipe | 60% | 3 |
 | [[item:IDName00003655\|Low-level Antidote]] | 12 | 4 Catnip | Low-level Antidote Recipe | 60% | 3 |
 | [[item:IDName00003661\|Low-level Incitantia]] | 16 | 3 Rosemary | Low-level Incitantia Recipe | 60% | 3 |
-| [[item:IDName00003639\|Secondary Healing Potion]] | 32 | 4 Thymus vulgaris | Secondary Healing Potion Recipe | 70% | 4 |
+| [[item:IDName00003639\|Secondary Healing Potion]] | 32 | 4 Thymus vulgaris | Secondary Healing Potion Recipe | 60% | 4 |
 | [[item:IDName00003645\|Secondary Poison]] | 36 | 10 Graceful Jessamine Herb, 3 Scorpion Tail | Secondary Poison Recipe | 60% | 4 |
 | [[item:IDName00003651\|Secondary Recovery Potion]] | 40 | 20 Recovery Leaf | Secondary Recovery Potion Recipe | 60% | 5 |
 | [[item:IDName00003657\|Secondary Antidote recipe]] | 44 | 8 Notoginseng | Secondary Antidote Recipe | 60% | 5 |
@@ -428,6 +438,8 @@ Urgent Repair need the skill at 60 at least (see [[guide:skills|Skills]]).
 
 - A crafter whose skill reaches an article's recipe level repairs it fully at their stall, lost maximum durability
   included (see [[guide:trading|Trading]]).
-- Craft a few levels above a recipe before you make it for sale: the chance is higher and the fine-work bonus bigger.
+- Mend your own work for free: click the **Repair** icon in the Command window (Ctrl+A), then a worn article that you could make yourself. Every 10 seconds it gets back as much durability as your level in the craft; lost maximum durability comes back last. It does not work while you move, during a fight or right beside a townsperson *(guide)*.
+- The plain weapons and the tools sold in shops cannot be repaired *(0.70)*; weapons made by a crafter can.
+- Craft weapons and clothes a few levels above their recipe before you make them for sale: the chance is higher and the fine-work bonus bigger.
 - Keep materials in the account storage so your gatherer and your crafter can share them (see
   [[guide:banking|Banking]]).

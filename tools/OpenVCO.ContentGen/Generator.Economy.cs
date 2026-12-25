@@ -129,6 +129,12 @@ public sealed partial class Generator
 
     private void WriteGameplay(Func<string, string> Out)
     {
+        // A recipe shows and makes its product with the product's final picture. The recipe was built before the item research
+        // gave rams their 1302xx icons and cloth its own pictures, so 75 recipes kept a stale one (SHIP-13, Cod 2026-12-24: a
+        // crafted ram showed the cannon picture 160101 in the bag until it was fitted).
+        foreach (RecipeOut recipe in _recipes)
+            if (PhotoOfItem(recipe.Name) is > 0 and int photo) recipe.Photo = photo;
+        ApplyFlatSuccess();
         Json.Write(Out("recipes.json"), new
         {
             Header = Header("resource/ini/window/makingitem.ini (skill, level, materials)", "resource/ini/window/stuff.ini, stuffmap.ini (materials, photos)", "Generator.Gameplay.cs (success rule)"),

@@ -52,6 +52,19 @@ public sealed class ShipFittingTests
     private static int BagSlot(ClientSession session, string item)
         => session.Items.Where(pair => pair.Value.Name == item).Select(pair => pair.Key).FirstOrDefault();
 
+    [ClientInstallFact]
+    public void Every_figurehead_costs_what_its_table_says_and_its_drawing_at_most_half_as_much_again()
+    {
+        GameData data = _fixture.Server!.Context.Data;
+        foreach (FigureheadRow row in ShipFittingTables.Figureheads)
+        {
+            string key = ShipFittingTables.FigureheadKey(row);
+            Assert.Equal(row.Price, data.PriceOf(key));
+            string drawing = "IDName" + (int.Parse(key["IDName".Length..]) - 1).ToString("D8");
+            Assert.InRange(data.PriceOf(drawing), 1, row.Price * 3L / 2 + 1); // two water ones are a plain 1,000
+        }
+    }
+
     [Fact]
     public void Tables_carry_the_0_70_numbers_and_tooltip_properties()
     {
@@ -126,14 +139,15 @@ public sealed class ShipFittingTests
         VolleyDamage armoured = CombatRules.Volley(4, 60, ball, 6, 5);
         Assert.True(armoured.Hull < bare.Hull, $"armour took nothing off: {armoured.Hull} vs {bare.Hull}");
 
-        // One durability point a ball; a broken armour protects no more until repaired.
+        // A fifth of the hull damage received (ShipArmourWearTests); at 0 the armour breaks apart and is lost (owner 2026-12-25).
         int max = OnServer(_ => ClientSession.MaxDurability(s.Character.ShipArmour!));
         Assert.Equal(1385, max);
-        OnServer(_ => { s.WearArmour(5); return 0; });
+        OnServer(_ => { s.WearArmour(25); return 0; });
         Assert.Equal(max - 5, OnServer(_ => ClientSession.Durability(s.Character.ShipArmour!)));
-        OnServer(_ => { s.WearArmour(max); return 0; });
+        Assert.True(OnServer(_ => s.ShipArmWear) >= 5, "the shipyard repair bill does not count the armour");
+        OnServer(_ => { s.Character.ShipArmour!.Wear = max - 1; s.WearArmour(25); return 0; });
+        Assert.Null(OnServer(_ => s.Character.ShipArmour));
         Assert.Equal((0, 0), OnServer(_ => (s.ArmourHullReduction, s.ArmourSailReduction)));
-        Assert.True(OnServer(_ => s.ShipArmWear) >= max, "the shipyard repair bill does not count the armour");
 
         // Ram Proof: DDBump comes off every ram.
         OnServer(_ => { s.Character.ShipArmour = new ItemStack { Name = RamProof, Amount = 1 }; return 0; });

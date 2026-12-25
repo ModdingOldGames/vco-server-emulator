@@ -123,7 +123,7 @@ are a crafting goal rather than a gift.
 
 Fallback models: the 0.70 models no item used before are 4002133, 4002137, 4002140, 4002141, 4002098, 4002136,
 bodies 3402069-3402072, and hats 4000896, 4000932, 4000935, 4000936, 4000939, 4000940, 4000953 and 4000954. The rest wear
-the model of the 0.70 article they copy. The unique-model brief is `NEW-ITEM-MODELS-PROMPT.md`
+the model of the 0.70 article they copy. The unique-model brief is `<workspace>/VCO/NEW-ITEM-MODELS-PROMPT.md`
 ("New items" table).
 
 Objective types the owner asked for that the server does not support as a quest objective (none was small enough to add
@@ -135,10 +135,10 @@ here):
 
 ## 5. The Wandering Soul spike (BBO data point)
 
-In BBO, research character (vocation about 41, a level-2 Armed Patrol Ship with 68 sailors and hull 8,720) hit quest
+In BBO, the research character (vocation about 41, a level-2 Armed Patrol Ship with 68 sailors and hull 8,720) hit quest
 1026 -> 1032 "sink Crete Wandering Soul". That ship has npc level 30, hull 3,735, crew 303 and a Leak debuff dealing 100-200
-hull a second. It came right after a Crete Peg Leg (hull 400, crew 20). Grappling failed (68 against 303), and the tester had to
-grind Military Equipment. Sources: the field research log JOURNAL.md S275-S291, research.sqlite ship_observations, read-only.
+hull a second. It came right after a Crete Peg Leg (hull 400, crew 20). Grappling failed (68 against 303), and the research character had to
+grind Military Equipment. Sources: BBO-DeepResearch JOURNAL.md S275-S291, research.sqlite ship_observations, read-only.
 
 Our 0.70 data has neither the quest nor the ship; only the name Realship9067 exists. We have the same kind of cliff,
 though. **Main quest 1051 "The Threshold of Destiny"** had no gate and asked for a rank-4 Golden Eye (crew 56, which
@@ -168,7 +168,7 @@ share the sailing wall of section 3.
 the same European hulls as Baltic pirates. All six world bosses share one hull, and all 15 nations' patrols share another.
 The client already supports sail-cloth, hull-colour and flag tints, so recolouring per faction is a cheap first step that
 needs only server data. 37 unused 0.70 hulls exist, among them a ghost ship (2011024), a Chinese treasure ship (2011031)
-and oared galleys. The modelling brief is `NEW-SHIP-MODELS-PROMPT.md`.
+and oared galleys. The modelling brief is `<workspace>/VCO/NEW-SHIP-MODELS-PROMPT.md`.
 
 ## 7. Bots, tests and translations
 
@@ -378,13 +378,13 @@ The tank in the 120 set with the Superior body (ZZB001206, DF 253 + Hidden Drago
 DF 296, EHP 11,127, or 14,333 with Hidden Dragon (+2000 HP, +200 DF, -20 % damage) up 30 s of every 120 s; with the cuirass
 HP 9088, DF 350, EHP 17,708 (+24 %). The trade stays: the 120 body has less DF than the Superior body with its +200 and far more HP.
 
-**Models.** Fallbacks from unused 0.70 models (OpenVCO-ItemModels/unused-models.csv): weapons
+**Models.** Fallbacks from unused 0.70 models (<workspace>/VCO/OpenVCO-ItemModels/unused-models.csv): weapons
 4002135 (thin sword 1.18 m) and, for the axe, 4000051 (a long-hafted great axe: the in-game check of 2026-12-23 showed
 it is no sabre); the sabre and the arquebus use used 0.70 models after the in-game checks of 2026-12-23 (4000120 is the farmer's
 hoe, 4002139 a two-handed sword, not a gun; 4001430 the wide two-hand sword of the Giant Sword family): 4000209 (the 0.70
 military sabre, long thin curved blade) and 4000161 (the 0.70 Long-barrel Gun); bodies 3403045/3403046,
 3402077/3402078 and 3402085/3402086 (captain's coat family), 3403051/3403052; hats 4000944, 4000956, 4000950, 4000959.
-(Earlier draft of this section: AT 351-458 to fit the old 180/120 min.) Rows for original models are in NEW-ITEM-MODELS-PROMPT.md.
+(Earlier draft of this section: AT 351-458 to fit the old 180/120 min.) Rows for original models are in <workspace>/VCO/NEW-ITEM-MODELS-PROMPT.md.
 
 **PvP** (BossBalanceTests.Pvp_steps_between_the_95_111_and_120_gear_stay_small; expected auto-attack duel time, ClientSession.Pvp
 rules, mirror weapons, each captain at his level in the best gear up to it). The gear step of the set alone (level 120, 111 set

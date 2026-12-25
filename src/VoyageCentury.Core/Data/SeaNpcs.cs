@@ -150,6 +150,14 @@ public sealed class CannonDefinition
     public int Price { get; set; } = 50;
     public int Photo { get; set; } = 160101;
     public bool Sold { get; set; }
+
+    /// <summary>The shipyards (ShipyardPort.Place) that sell it; empty = every shipyard (the grade-1 Cannon). SHOP-02 (Soldier96
+    /// 2026-12-24 "the cannons are all level 1"): only the grade-1 gun was sold, everywhere; the higher grades go to the ports
+    /// the period sources name (docs/values/sea.csv, "cannon shelves").</summary>
+    public List<string> Ports { get; set; } = [];
+
+    /// <summary>Whether the shipyard of <paramref name="place"/> sells it.</summary>
+    public bool SoldAt(string? place) => Sold && (Ports.Count == 0 || (place != null && Ports.Contains(place, StringComparer.OrdinalIgnoreCase)));
 }
 
 public sealed class SailClothDefinition
@@ -167,7 +175,7 @@ public sealed class ShipRules
     public int StartCannonsPerSide { get; set; } = 2;
     public int StartAmmunition { get; set; } = 100;
     /// <summary>Silver a recruit costs at a Docker or tavern (treating a wounded one costs half that at the docks, a quarter at a
-    /// tavern: WoundedSailorCost). BBO charged 300 a recruit and 150 a treatment (the tester, 10 hires, 13 treated for 1,950;
+    /// tavern: WoundedSailorCost). BBO charged 300 a recruit and 150 a treatment (BBO live, 10 hires, 13 treated for 1,950;
     /// docs/research/bbo-deep/econ.md); Reborn takes half: 150 and 75 [owner decision 2026-12-21]. Was 20 [estimate].</summary>
     public int SailorPrice { get; set; } = 150;
     public int SailorsMax { get; set; } = 30;
@@ -232,6 +240,10 @@ public sealed class ShipRules
     public int SurvivorPercent { get; set; } = 25;
     public int SinkReputationLossPercent { get; set; } = 1;
     public int FreeServiceTier { get; set; }
+    /// <summary>Ships up to this level have hull and sails repaired free (the starter ship's sailors are free as well:
+    /// FreeServiceTier). IGG forum 2013: "free for level 1 ships" [later era, low]; keeps a beginner who was sunk in his first
+    /// rebuilt ship from being worse off than before (SEA-07).</summary>
+    public int FreeRepairTier { get; set; } = 1;
     public float MinimumSpeed { get; set; } = 3f;
     public int OverloadPercent { get; set; } = 70;
     public int ReferencePropulsion { get; set; } = 60;
@@ -275,46 +287,70 @@ public sealed class ShipRules
 }
 
 /// <summary>
-/// Sea storms on the high seas (the world maps). Source: IGG "Sea Storm" guide (vc.igg.com getting aid=113, Wayback
-/// 2009-02-28; research-070 igg-site/rules_found.csv row 89, v4/rules_found_v4.csv row 23): dark clouds and lightning on
-/// the high seas, keep away; caught in it, hull and sail durability fall sharply, sailors may be wounded, the ship may
-/// sink, voyage experience rises a lot; dropping anchor (stopping) lowers the damage; sailing one way for a few minutes or
-/// staying in place a while escapes it. Every number here is a [server estimate]: the guide gives none.
+/// Sea storms on the high seas (docs/audit-discoveries-sea.md section 5). They drift over the world maps as clouds everybody
+/// sees; a ship that sails into one enters the 0.70 storm scene 1900003 (its own rain, waves and dark sky in
+/// ini/weather/1900003.ini), in a copy for her and her party. Sources: IGG "Sea Storm" guide (vc.igg.com aid=113, Wayback
+/// 2009-02-28; research-070 igg-site/rules_found.csv row 89): keep away from dark clouds and lightning; hull and sails fall
+/// sharply, sailors are wounded, the ship may sink, voyage experience rises; anchoring lowers the damage; one course for a
+/// few minutes or waiting gets her out. 0.70 Suspend.ini ("HighSea or storm Scene"), names IDName00000330-332, chart object
+/// 4000259. BBO recording of 2026-12-20 ("Wild storm", one visit, 11 hits) for the numbers marked [BBO].
 /// </summary>
 public sealed class StormRules
 {
     public bool Enabled { get; set; } = true;
-    /// <summary>Chance per minute of sailing on a world map that a storm gathers ahead [server estimate].</summary>
-    public float ChancePercentPerMinute { get; set; } = 4f;
-    /// <summary>No new storm for this long after one ended (or after entering the high seas) [server estimate].</summary>
-    public int CalmSeconds { get; set; } = 600;
-    /// <summary>The storm gathers this far ahead of the ship (world-map units; a ship makes about 8 a second) [server estimate].</summary>
-    public float AheadDistance { get; set; } = 70f;
-    /// <summary>Within this distance of the storm's centre the ship is caught [server estimate].</summary>
-    public float Radius { get; set; } = 35f;
-    /// <summary>A gathering storm that catches nobody breaks up after this long [server estimate].</summary>
-    public int GatherSeconds { get; set; } = 90;
-    /// <summary>Damage period while caught.</summary>
-    public int TickSeconds { get; set; } = 5;
-    /// <summary>Hull and sail durability lost per period, percent of the maximum ("decrease largely") [server estimate].</summary>
-    public float HullPercentPerTick { get; set; } = 2f;
-    public float SailPercentPerTick { get; set; } = 3f;
-    /// <summary>Chance per period that a healthy sailor is wounded [server estimate].</summary>
-    public int WoundChancePercent { get; set; } = 35;
-    /// <summary>Damage taken at anchor (ship stopped), percent of the sailing damage ("will decrease") [server estimate].</summary>
+    /// <summary>The storm scene: 1900003 [0.70 client; BBO opens the same number].</summary>
+    public int Scene { get; set; } = 1900003;
+    /// <summary>The name key of the scene and of the cloud on the chart, "Wild storm" [0.70 client].</summary>
+    public string NameKey { get; set; } = "IDName00000330";
+    /// <summary>The cloud on the world map, 0.70 object 4000259 (particles blackcloud, blackcloud_flash, blackcloud_light).</summary>
+    public int CloudModel { get; set; } = 4000259;
+    /// <summary>Storms adrift on each world map while somebody sails it, along its sea lanes [server estimate].</summary>
+    public int PerMap { get; set; } = 28;
+    /// <summary>Drift of a storm, world-map units a second [BBO: 151 measurements, 0.196-0.203].</summary>
+    public float DriftSpeed { get; set; } = 0.2f;
+    /// <summary>A storm blows itself out after this long and another rises elsewhere [server estimate].</summary>
+    public int LifeMinSeconds { get; set; } = 600;
+    public int LifeMaxSeconds { get; set; } = 1200;
+    /// <summary>A ship under way this close to the centre is drawn in [server estimate; BBO ships passed at 4.6 unharmed].</summary>
+    public float Radius { get; set; } = 4.5f;
+    /// <summary>The captain is warned of a storm on his course within this distance (about 28 s of sailing) [server estimate].</summary>
+    public float WarnDistance { get; set; } = 45f;
+    /// <summary>Storms keep this far from ports, and half of it from battlefield marks and drifters [server estimate].</summary>
+    public float PortClearance { get; set; } = 25f;
+    /// <summary>No storms in the regions whose pirates start at this rank or below (Crete and Corsica: the first voyages) [server].</summary>
+    public int QuietRegionRank { get; set; } = 1;
+    /// <summary>Party members within this distance on the chart go in together [server estimate].</summary>
+    public float PartyDistance { get; set; } = 30f;
+    /// <summary>No storm takes the ship again for this long after she got out [server estimate].</summary>
+    public int CalmSeconds { get; set; } = 120;
+    /// <summary>The storm starts this long after the scene change when the client does not report the loaded scene (0x0f) [server].</summary>
+    public int LoadGraceSeconds { get; set; } = 12;
+    /// <summary>Damage period in the storm [BBO 10.3 s].</summary>
+    public int TickSeconds { get; set; } = 10;
+    /// <summary>Hull and sail durability lost per period under way, percent of the maximum [server estimate].</summary>
+    public float HullPercentPerTick { get; set; } = 4f;
+    public float SailPercentPerTick { get; set; } = 6f;
+    /// <summary>Chance per period that a healthy sailor is wounded under way [server estimate; BBO 0-2 a hit]. None at anchor [BBO].</summary>
+    public int WoundChancePercent { get; set; } = 60;
+    /// <summary>Damage at anchor (ship stopped), percent of the sailing damage [server estimate; BBO about 10]. It never sinks her.</summary>
     public int AnchoredDamagePercent { get; set; } = 30;
     /// <summary>Seconds of sailing on one course that bring the ship out ("a few minutes") [server estimate].</summary>
     public int EscapeSailSeconds { get; set; } = 120;
     /// <summary>Course changes within this many degrees still count as one direction [server estimate].</summary>
     public int SteadyCourseDegrees { get; set; } = 30;
-    /// <summary>Seconds at anchor after which the storm has passed ("a period of time") [server estimate].</summary>
-    public int EscapeAnchorSeconds { get; set; } = 180;
-    /// <summary>Voyage experience factor in a storm: "double EXP under storms; four times Voyage EXP" (mmorpg.com forum,
-    /// May 2007, hearsay - research-070 forums-en/rules_found.csv row 34); the slower double is used.</summary>
+    /// <summary>Seconds at anchor after which the storm has passed [BBO: "waiting for 5 minutes"].</summary>
+    public int EscapeAnchorSeconds { get; set; } = 300;
+    /// <summary>Seconds before the Leave button takes the ship out [BBO: about 31 s].</summary>
+    public int LeaveSeconds { get; set; } = 30;
+    /// <summary>Voyage experience factor while sailing in a storm: "double EXP under storms; four times Voyage EXP" (mmorpg.com
+    /// forum, May 2007, hearsay - research-070 forums-en/rules_found.csv row 34); the slower double is used.</summary>
     public int VoyageExperienceFactor { get; set; } = 2;
-    /// <summary>The scene state sent while caught: WeatherType 5 (heavy cloud, the darkest sky set the 0.70 client knows) and a
-    /// gale WindLevel, the top of the 0.70 0-12 scale (was 4, the top of a 0..4 scale, before the wind model put the high
-    /// seas at BBO's 5-9); OpenVCO's client draws rain, lightning and thunder for it.</summary>
+    /// <summary>Seconds of the raised experience per captain in every ExperienceWindowSeconds, so that chasing storms trains no
+    /// faster than the storms before (about 1.7 an hour of 2 minutes each) [server choice].</summary>
+    public int ExperienceSeconds { get; set; } = 120;
+    public int ExperienceWindowSeconds { get; set; } = 2400;
+    /// <summary>The scene state in the storm: WeatherType 5 (heavy cloud) and a gale, the top of the 0.70 0-12 wind scale;
+    /// OpenVCO's client draws rain, lightning and thunder for it.</summary>
     public int WeatherType { get; set; } = 5;
     public float WindLevel { get; set; } = 12f;
 }
@@ -350,6 +386,9 @@ public static class SeaNpcs
             _data = File.Exists(path)
                 ? JsonSerializer.Deserialize<SeaData>(File.ReadAllText(path), EmulatorSettings.Json) ?? new SeaData()
                 : new SeaData();
+            Dictionary<string, int> decided = GeneratedContent.DecidedPictures(settings);
+            foreach (CannonDefinition cannon in _data.Cannons)
+                if (decided.TryGetValue(cannon.Name, out int photo)) cannon.Photo = photo;
             return _data;
         }
     }

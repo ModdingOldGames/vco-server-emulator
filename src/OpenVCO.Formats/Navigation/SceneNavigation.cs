@@ -16,9 +16,10 @@ namespace OpenVCO.Formats.Navigation
     public static class SceneNavigation
     {
         /// <summary>The grid that bounds movement in the scene, or null when movement is not constrained there.</summary>
-        public static NavGrid? ForMovement(string? clientPath, int sceneId, bool atSea)
+        public static NavGrid? ForMovement(string? clientPath, int sceneId, bool atSea, bool camps = true)
         {
-            NavGrid? grid = NavGridCache.Get(clientPath, sceneId);
+            NavGrid? grid = NavGridCache.Get(clientPath, sceneId, camps);
+            if (grid != null && grid.Source == NavGrid.RoomSource) return atSea || grid.OpenCells == 0 ? null : grid;
             if (grid == null || !grid.Source.StartsWith("walk_patch", System.StringComparison.Ordinal) || grid.OpenCells == 0) return null;
             return grid.IsWaterLevel == atSea ? grid : null;
         }

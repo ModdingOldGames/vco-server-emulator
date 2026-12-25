@@ -133,7 +133,7 @@ sells all three.
 
 Without a telescope you can only find grade 1 discoveries. Each grade above that needs three things at once: a
 telescope of high enough level worn, a ship of high enough level, and enough ship Maneuverability (see
-[[guide:ship-stats|Ship stats]]).
+[[guide:ship-stats|Ship stats]]). A telescope is worn in one of the two badge slots, also beside a badge.
 
 <!-- gen:exploration-grades -->
 | Grade | Telescope | Ship level | Maneuverability | Sea discoveries | Authentication pays | Navigation EXP |

@@ -117,7 +117,8 @@ public sealed class QuestTextTargetConsistencyTests
         foreach (QuestDefinition q in book.Quests)
         {
             var texts = new List<(string Where, string Text)> { ("title", q.Name), ("offer", q.Offer), ("journal", q.Journal), ("done", q.Done) };
-            if (q.Id is >= 60000 and < 80000 && client.Resolve($"task:{q.Id}01") is { Length: > 0 } step) texts.Add(("0.70 journal", step));
+            // the first line of a task of several steps belongs to its first step
+            if (q.Id is >= 60000 and < 80000 && !book.Quests.Any(s => s.StepOf == q.Id) && client.Resolve($"task:{q.Id}01") is { Length: > 0 } step) texts.Add(("0.70 journal", step));
             var targets = Targets(q);
             Incidental.TryGetValue(q.Id, out string[]? aside);
             bool Aside(string name) => aside?.Any(a => Covers(a, name)) == true;

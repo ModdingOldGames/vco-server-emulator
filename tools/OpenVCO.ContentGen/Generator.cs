@@ -49,9 +49,12 @@ public sealed partial class Generator
         BuildLinks();
         ApplyResearchEntrances();
         AddInstancePortals070();
+        RemoveBoardingDeckDoors();
+        PlaceMadagascarCaveDoor();
         KeepDoorsOnOpenGround();
         BuildItems();
         if (Is070) ApplyWorld070TraderGoods();
+        AddGoodsOnSale070();
         BuildNpcs();
         BuildMonsters();
         if (Is070)
@@ -104,6 +107,8 @@ public sealed partial class Generator
             RescaleTutorialVocation070();
             RebuildLabourQuests070();
             ApplyCityTaskObjectives070();
+            ApplySwappedMonsterNames070();
+            SwapMummyStats070();
             ApplyTreasureGuide2008();
             ApplyPlantingVideo2007();
             ApplyGearBboWiki070();
@@ -112,6 +117,8 @@ public sealed partial class Generator
             ApplyDiscoveryDirectory();
             ApplyGatheringDistricts();
             ApplyAlmanac109();
+            ApplySkeletonTrophies070();
+            ApplyTrophies070();
             PlaceQuestNpcsAtWorldPins070();
             // Append the port officials after quest NPCs to preserve their assigned ids.
             AddPracticeFields070();
@@ -124,6 +131,7 @@ public sealed partial class Generator
             RebuildStoryChains070();
             ApplyAresJournal070();
             GateShortenedSourcedQuests070();
+            ApplyGuildQuests070();
             ApplyQuestLines070();
             ApplyQuestNpcNames070();
             ApplyQuestRewrites070();
@@ -150,17 +158,25 @@ public sealed partial class Generator
         }
         FillLabourTwinArticles();
         ApplyBotEconomyGatherables();
+        if (Is070) ApplyRebornClothes();
+        if (Is070) SellShipbuilderHammers();
         ApplyWearableAppearance070();
         ApplyItemModelAudit070();
         ApplyShopIconAudit070();
         ApplyBboAtlas070();
+        ApplyPictureFixes070();
+        ApplyDiscoveryPictures070();
         // personal names and titles, after every NPC pass (docs/npc-names.md)
         NameNpcs070();
         // the owner's pacing trims, after every pass that writes quests and item stats (docs/design/quest-gaps.md)
         ApplyRebornPacing();
+        ApplyAresGates();
+        // nothing placed above depends on it: people and monsters keep their places when an exit moves to its 0.70 pin
+        PlaceExitsAtWorldPins070();
         // last: nothing placed above depends on the metre or two a marker steps out of its wall
         StandMarkersOnTheGround();
         if (Is070) ApplyRepeatableTaskPay070();
+        if (Is070) GradeMonsterDrops(); // every loot table is final
         if (Is070) AddPartnerReward(752, "ZZB001846", "ZZB001352"); // Carol Robe (Ordinary): the reward text names the woman's only
         WriteAll();
     }
@@ -184,7 +200,13 @@ public sealed partial class Generator
     private void LoadFan()
     {
         string faq = Path.Combine(_fanFolder, "gamefaqs-vken85.json");
-        if (File.Exists(faq)) _faq = Json.Read<FanGameFaqs>(faq);
+        if (File.Exists(faq))
+        {
+            _faq = Json.Read<FanGameFaqs>(faq);
+            foreach (FanPort port in _faq?.Ports ?? new List<FanPort>())
+                foreach (FanEntry good in port.Goods)
+                    if (Curated.FaqPriceSlips.TryGetValue((port.Name, good.Name), out int price)) good.Price = price;
+        }
         else _notes.Add("fan table gamefaqs-vken85.json missing: shops, goods prices and enemies fall back to defaults");
         string fandom = Path.Combine(_fanFolder, "fandom-trade-goods.json");
         if (File.Exists(fandom)) _fandom = Json.Read<FanFandomGoods>(fandom);

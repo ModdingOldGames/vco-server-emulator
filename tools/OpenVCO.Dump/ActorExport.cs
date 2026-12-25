@@ -43,7 +43,12 @@ public static class ActorExport
         var models = new List<(ActorPart Part, GmModel Model)>();
         foreach (var part in recipe.Parts)
         {
-            try { models.Add((part, GmModel.Load(part.ModelPath))); }
+            try
+            {
+                GmModel gm = GmModel.Load(part.ModelPath);
+                HeadRepairs.Apply(part.ModelPath, gm);
+                models.Add((part, gm));
+            }
             catch (Exception e) when (e is IOException or FormatException) { Console.Error.WriteLine($"  {part.ModelPath}: {e.Message}"); }
         }
         var glb = new Glb();

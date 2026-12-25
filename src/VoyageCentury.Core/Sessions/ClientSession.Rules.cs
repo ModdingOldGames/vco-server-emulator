@@ -76,8 +76,10 @@ public sealed partial class ClientSession
 
     public int ShipLoadMax => TradeRules.HoldLoadMax(ActiveShipType.Load, Yard.Rules.StructureLoad, ActiveShip.LevelLoad, FittedFigurehead?.Load ?? 0, UniqueSkillLevel("US_HALIEUTICS2"));
 
+    /// <summary>What lies in the ship: her pages and the cabin (and provisions an old save still has in the bag, which are stowed at
+    /// world entry). Trade goods in the bag weigh on the captain (RefreshLoad).</summary>
     public int ShipLoad => Character.Items == null ? 0
-        : (int)MathF.Round(Items.Values.Where(InHold).Sum(Weight) + Bags.Where(pair => IsShipHold(pair.Key))
+        : (int)MathF.Round(Items.Values.Where(item => item.Name == ProvisionItem).Sum(Weight) + Bags.Where(pair => IsShipHold(pair.Key))
             .SelectMany(pair => pair.Value.Values).Sum(Weight));
 
     public void SetSp(int sp)
@@ -131,10 +133,9 @@ public sealed partial class ClientSession
             string name = ColonyDirectory.DisplayName(colony);
             return ScenePackets.SceneState(time, WeatherOverride ?? WorldSettings.Weather, name, WindLevelOverride ?? Sea.Data.Rules.Wind.LandLevel, sceneName: name);
         }
-        // caught in a storm (ClientSession.Storm): the storm sky and a gale, unless a GM override says otherwise
-        // only on the world map: a ship that sails out of the storm into a coastal scene (Sicily Beach) gets that scene's
-        // own weather at once, not the storm's heavy cloud (the land fog of WeatherType 5 washed the beach out white)
-        bool storm = InStorm && OnOcean;
+        // in the storm scene (ClientSession.Storm): the storm sky and a gale, unless a GM override says otherwise; every
+        // other scene keeps its own weather (the land fog of WeatherType 5 once washed Sicily Beach out white)
+        bool storm = InStorm;
         int weather = WeatherOverride ?? (storm ? StormRule.WeatherType : WorldSettings.Weather);
         // the wind model's level and direction at sea (SeaWind: BBO's 5-9 on the high seas), a breeze on land
         (float wind, float orient) = SceneWind(storm);
@@ -206,8 +207,8 @@ public sealed partial class ClientSession
         if (_chatAt.TryGetValue(channel, out long last) && now - last < rule.Milliseconds - ChatSlackMilliseconds)
         {
             long wait = (rule.Milliseconds - (now - last) + 999) / 1000;
-            SystemMessage($"In the {rule.Label} channel, messages can be sent at intervals of {rule.Milliseconds / 1000} seconds. "
-                + $"Please wait {wait} more second{(wait == 1 ? "" : "s")} to speak.", SystemMessageKind.Prompt);
+            SystemMessage($"In the {rule.Label} channel you can write once every {rule.Milliseconds / 1000} seconds. "
+                + (wait == 1 ? "Please wait 1 more second to speak." : $"Please wait {wait} more seconds to speak."), SystemMessageKind.Prompt);
             return false;
         }
         _chatAt[channel] = now;
@@ -226,6 +227,10 @@ public sealed partial class ClientSession
 
     /// <summary>When the player was last attacked (GameClock.TickCount64; 0 = not since the scene was entered).</summary>
     public long AttackedAt => _attackedAt;
+
+    /// <summary>How long it still takes until he may leave after the last attack on him.</summary>
+    private TimeSpan LockedFor
+        => _attackedAt == 0 ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Math.Max(0, LeaveSceneLockSeconds * 1000L - (GameClock.TickCount64 - _attackedAt)));
 
     public bool SceneLocked()
     {
@@ -275,14 +280,29 @@ public sealed partial class ClientSession
         return true;
     }
 
+    private bool _tooHeavySaid;
+
+    /// <summary>Why the captain walks: said once when his load passes the running limit, also at world entry, and again only after he
+    /// was under it. Not at sea, where nobody walks: there it waits for the landing.</summary>
+    private void SayTooHeavy()
+    {
+        if (!Overloaded) _tooHeavySaid = false;
+        else if (!_tooHeavySaid && !IsBot && !AtSea && InWorld)
+        {
+            _tooHeavySaid = true;
+            SystemMessage("You carry too much to run. Sell or throw away some of it.", SystemMessageKind.Prompt);
+        }
+    }
+
     public void RefreshLoad()
     {
         if (Character.Items == null || Character.Bags == null) return;
-        float carried = Items.Values.Where(item => !InHold(item)).Sum(Weight)
-            + Bags.Where(pair => !IsShipHold(pair.Key)).SelectMany(pair => pair.Value.Values).Sum(Weight);
+        float carried = Items.Values.Where(item => item.Name != ProvisionItem).Sum(CarriedWeight)
+            + Bags.Where(pair => !IsShipHold(pair.Key)).SelectMany(pair => pair.Value.Values).Sum(CarriedWeight);
         float most = Rule.Character.BaseLoad + Rule.Character.LoadPerPracticeStuntLevel * StuntLevels(LoadStunts) + WornSum("AddMaxLoad");
         if (Convert.ToSingle(Properties.GetValueOrDefault("Load", -1f)) != carried) SetProperty("Load", carried);
         if (Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", -1f)) != most) SetProperty("LoadMax", most);
+        SayTooHeavy();
         int hold = ShipLoad;
         int holdMax = ShipLoadMax;
         if (hold == _shipLoadSent && holdMax == _shipLoadMaxSent) return;
@@ -380,8 +400,10 @@ public sealed partial class ClientSession
         {
             Send(NpcMenuPacket(npc,
             [
-                (DialogueEntry.Text, 0, $"Your account storage: every character of your account can open it at any banker or warehouse keeper. Click something in your bag "
-                    + $"to store it here, click something in the box to take it back. It holds {Rule.Economy.SharedStorageSlots} stacks{(Rule.Economy.SharedStorageLoad > 0 ? $" within {Rule.Economy.SharedStorageLoad:N0} loads" : ", with no weight limit")}."),
+                (DialogueEntry.Text, 0, "Your account storage: every character of your account can open it at any banker or warehouse keeper. "
+                    + "Click something in your bag to store it here, click something in the box to take it back. "
+                    + (Rule.Economy.SharedStorageLoad > 0 ? $"It holds {Rule.Economy.SharedStorageSlots} stacks within {Rule.Economy.SharedStorageLoad:N0} loads."
+                        : $"It holds {Rule.Economy.SharedStorageSlots} stacks, with no weight limit.")),
                 (DialogueEntry.Option, (int)DialogueAction.Warehouse, "Open my own warehouse instead"),
                 (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
             ]), "(npc dialogue)");
@@ -434,11 +456,12 @@ public sealed partial class ClientSession
         if (!_warehouseOpen || !store.TryGetValue(index, out ItemStack? stored) || amount <= 0) return;
         amount = Math.Min(amount, stored.Amount);
         int view = ItemCatalog.Number(stored.Name, "ItemType") == SeaPackets.ItemTypeEquipment ? ViewId.BagEquip : ViewId.BagItems;
-        if (!MailStore(view, new ItemStack { Name = stored.Name, Photo = stored.Photo, Amount = amount, Wear = stored.Wear, MaxLoss = stored.MaxLoss, Bonus = stored.Bonus }, "(taken from warehouse)"))
+        if (!MailStore(view, Part(stored, amount), "(taken from warehouse)"))
         {
             SystemMessage("Your bag is full.");
             return;
         }
+        stored.Maps?.RemoveRange(0, Math.Min(amount, stored.Maps.Count));
         stored.Amount -= amount;
         if (stored.Amount > 0)
         {
@@ -478,11 +501,12 @@ public sealed partial class ClientSession
     {
         Dictionary<int, ItemStack> stored = openBox ? OpenStore : Character.Warehouse;
         bool shown = _warehouseOpen && ReferenceEquals(stored, OpenStore);
-        bool stacks = ItemCatalog.Number(item.Name, "ItemType") != SeaPackets.ItemTypeEquipment && item.Pet == null;
-        int slot = stacks ? stored.FirstOrDefault(pair => pair.Value.Name == item.Name).Key : 0;
+        bool stacks = ItemCatalog.Number(item.Name, "ItemType") != SeaPackets.ItemTypeEquipment && !Economy.ItemQuality.Distinct(item);
+        int slot = stacks ? stored.FirstOrDefault(pair => pair.Value.Name == item.Name && !Economy.ItemQuality.Distinct(pair.Value)).Key : 0;
         if (slot != 0)
         {
             stored[slot].Amount += item.Amount;
+            if (item.Maps != null) (stored[slot].Maps ??= []).AddRange(item.Maps);
             if (shown)
                 Send(ViewPackets.UpdateItem(ViewId.Warehouse, slot, new PropertyBag { ["Amount"] = stored[slot].Amount }), "(warehouse item)");
             return true;
@@ -503,10 +527,28 @@ public sealed partial class ClientSession
             WarehouseDeposit(view, slot, held.Amount);
     }
 
+    /// <summary><paramref name="amount"/> pieces of a stack with everything the copy carries: bonus, wear and a whistle's pet.</summary>
+    private static ItemStack Part(ItemStack stack, int amount)
+    {
+        ItemStack part = stack.Clone();
+        part.Amount = amount;
+        if (part.Maps != null) part.Maps = part.Maps.Take(amount).ToList();
+        return part;
+    }
+
+    /// <summary>The whistle of the pet that is out stays with its owner (trade, stall, mail, warehouse): says so when true.</summary>
+    private bool PetIsOut(ItemStack item)
+    {
+        if (item.Pet == null || item.Pet != ActivePet) return false;
+        SystemMessage("Call your pet back before you give its whistle away.", SystemMessageKind.Prompt);
+        return true;
+    }
+
     private void WarehouseDeposit(int view, int index, int amount)
     {
         Dictionary<int, ItemStack> bag = MailBagOf(view)!;
         ItemStack item = bag[index];
+        if (PetIsOut(item)) return;
         amount = Math.Clamp(amount, 1, item.Amount);
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
         float room = OpenStoreLoadMax - OpenStore.Values.Sum(Weight);
@@ -520,8 +562,10 @@ public sealed partial class ClientSession
                 return;
             }
         }
-        if (!WarehouseStore(new ItemStack { Name = item.Name, Photo = item.Photo, Amount = amount, Wear = item.Wear, MaxLoss = item.MaxLoss, Bonus = item.Bonus }, openBox: true))
+        ItemStack part = WithReadings(Part(item, amount));
+        if (!WarehouseStore(part, openBox: true))
         {
+            KeepReadings(part);
             SystemMessage(_sharedStore ? "Your shared storage is full." : "Your warehouse is full.");
             return;
         }
@@ -579,6 +623,15 @@ public sealed partial class ClientSession
         _overflowAnnounced = true;
         if (_overflowStored > 0)
             SystemMessage($"Your bag holds {BagCapacity} articles per tab. {_overflowStored} stack(s) that did not fit were moved to your warehouse.");
+        foreach ((string item, bool bag) in _takenOff)
+        {
+            string name = ItemLabel(item);
+            if (ItemCatalog.Text(item, "WearProp") == "Badge" && !Auxiliary(item))
+                SystemMessage(bag ? $"You can wear only one badge at a time. {name} was moved to your bag." : $"You can wear only one badge at a time. {name} was moved to your warehouse.");
+            else
+                SystemMessage(bag ? $"{name} has no free cell on your character any more and was moved to your bag." : $"{name} has no free cell on your character any more and was moved to your warehouse.");
+        }
+        _takenOff.Clear();
     }
 
     private void StartState(string name, int seconds)
@@ -630,6 +683,7 @@ public sealed partial class ClientSession
         if (slot == SeaPackets.RightCannonSlot) return Character.CannonsRight > 0 ? SeaPackets.CannonArmType : -1;
         if (slot == RamItemSlot) return Character.ShipRam.Length > 0 ? RamArmType : -1;
         if (slot == HookSlot) return Character.ShipHook.Length > 0 ? ShipArmHook : -1;
+        if (slot == ThrowerSlot) return Character.ShipThrower.Length > 0 ? ShipArmHook : -1;
         return -1;
     }
 
@@ -792,7 +846,12 @@ public sealed partial class ClientSession
         // VKen85's Jan 2007 FAQ (Maneuverability, Experience & Skills): a provisioned
         // ship can train at anchor on the high seas. The storm exception requires movement.
         bool moving = Mover!.SpeedNow > 0;
-        bool sailingStorm = OnOcean && InStorm && moving;
+        // A storm teaches a ship under way only (BBO: nothing at anchor), at the raised rate for a while (StormRules); after
+        // that at the ordinary rate of the high seas.
+        bool storm = InStorm;
+        long now = SeaWorld.Now;
+        bool sailingStorm = storm && moving && Sea.StormLessonWait(this, now) == 0;
+        if (storm && moving && !sailingStorm && !_stormLessonTold) TellStormLesson();
         if ((!OnOcean && !moving) || (!sailingStorm && ProvisionsAboard <= 0))
         {
             _voyageClock = 0;
@@ -801,15 +860,19 @@ public sealed partial class ClientSession
         if (++_voyageClock < Math.Max(1, Rule.Skills.VoyageExperienceSeconds)) return;
         _voyageClock = 0;
         int factor = sailingStorm ? Math.Max(1, StormRule.VoyageExperienceFactor) : 1;
-        var tick = Rule.Skills.SailingTick(OnOcean ? ActiveShipType : null);
+        if (sailingStorm) Sea.SpendStormLesson(this, Math.Max(1, Rule.Skills.VoyageExperienceSeconds), now);
+        var tick = Rule.Skills.SailingTick(OnOcean || storm ? ActiveShipType : null);
         GainSkillExperience("SKILL_NAVIGATE", (long)tick.Voyage * factor);
         // Maneuverability is trained by sailing, not by riding at anchor (owner 2026-12-23): the anchored ship keeps its
         // Voyage training (the FAQ above), the helm idles
         if (moving) GainShipExperience(ShipAttribute.Move, (long)tick.Maneuver * factor);
     }
 
+    /// <summary>Provisions and trade goods: the kinds of article a ship carries as cargo, wherever this stack lies.</summary>
     private static bool InHold(ItemStack item)
         => item.Name == ProvisionItem || ItemCatalog.Number(item.Name, "ItemType") == SeaPackets.ItemTypeGoods;
 
     private static float Weight(ItemStack item) => ItemCatalog.Weight(item.Name) * item.Amount;
+
+    private static float CarriedWeight(ItemStack item) => ItemCatalog.CarriedWeight(item.Name) * item.Amount;
 }

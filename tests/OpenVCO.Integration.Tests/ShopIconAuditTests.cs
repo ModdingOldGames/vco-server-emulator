@@ -49,11 +49,13 @@ public sealed class ShopIconAuditTests
         Assert.NotNull(_fixture.Server);
         var wrong = new List<string>();
         int fixedRows = 0, okRows = 0;
+        Dictionary<string, int> decided = GeneratedContent.DecidedPictures(_fixture.Server!.Settings); // these win over the audit
         foreach (var row in Rows())
         {
             if (row["verdict"] is not ("wrong icon" or "ok")) continue;
             if (row["verdict"] == "ok") okRows++; else fixedRows++;
             int photo = Served(row["item_key"]);
+            if (decided.TryGetValue(row["item_key"], out int later)) { Assert.Equal(later, photo); continue; }
             // an article that already wore one of the identical pictures keeps it
             var same = row["same_picture"].Split(' ', StringSplitOptions.RemoveEmptyEntries).Append(row["photo"]);
             if (!same.Contains(photo.ToString()))

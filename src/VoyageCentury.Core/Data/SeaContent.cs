@@ -103,9 +103,23 @@ public sealed class EncounterRules
     public bool WantedMeetNavy { get; set; } = true;
     /// <summary>Players under this total level are never ambushed (0 = off).</summary>
     public int ProtectedBelowTotalLevel { get; set; }
-    /// <summary>Ship types that turn up in encounters: smugglers and raiders roam; "Armed Ships spawn only in the Sea
-    /// Battlefields and Adventure Island offshores, never on the high seas" (17173 zt2, research table sec2).</summary>
-    public List<string> EncounterKinds { get; set; } = ["Smuggling", "Raiding"];
+    /// <summary>Ship types that attack in encounters: raiders only (BBO; owner's decision 2026-12-25). Smugglers sail at night
+    /// and near the pirate bases and leave captains alone; "Armed Ships spawn only in the Sea Battlefields and Adventure Island
+    /// offshores, never on the high seas" (17173 zt2, research table sec2).</summary>
+    public List<string> EncounterKinds { get; set; } = ["Raiding"];
+    /// <summary>Ship types a captain can sight because an open task of his asks for them (SeaWorld.QuestShipFor): the task's
+    /// ship keeps her distance and fights only when he gives chase, whatever his own ship's level [server].</summary>
+    public List<string> QuestShipKinds { get; set; } = ["Raiding", "Smuggling"];
+    /// <summary>Such a ship keeps the name and look the task asks for, but fights, pays and drops as a pirate of at most the
+    /// captain's ship level (a starter ship counts as 1), so a task can be finished with the ship its captain sails [server].</summary>
+    public bool QuestShipRankCappedByShip { get; set; } = true;
+    /// <summary>Chance (percent per 100 units, times the region's danger, whatever the hold carries) to sight such a ship. A little
+    /// above the attacks' own 2.5: a group of 1-3 raiders or smugglers used to bring 1.14 raiders a time, one ship comes now, so
+    /// no task takes longer than it did [server].</summary>
+    public double QuestShipChancePercentPer100Units { get; set; } = 3;
+    /// <summary>Attackers are never of a higher rank than the captain's ship level (a starter ship counts as 1), whatever the
+    /// region's lowest rank and the goods aboard (BBO; owner's decision 2026-12-25).</summary>
+    public bool RankCappedByShip { get; set; } = true;
     /// <summary>The Negotiation stunt (US_NEGOTIATE, 交涉术) "reduces the silver bribe demanded by NPC pirate raiders":
     /// percent off per stunt level, at most MaxNegotiationPercent [server numbers].</summary>
     public int NegotiationPercentPerLevel { get; set; } = 5;
@@ -116,8 +130,9 @@ public sealed class EncounterRules
     /// (ships.json tier, 0 = starter ship) + this, from his Sea Battle level (1 + level / 12), and the region's lowest rank is
     /// not enforced (the IGG FAQ ties the rank to the goods; with none aboard the rank is ours) [server].</summary>
     public int NoCargoRankAboveShipTier { get; set; } = 1;
-    /// <summary>Encounters below this rank are a single ship; from it on 1-3 ships [server].</summary>
-    public int GroupsFromRank { get; set; } = 3;
+    /// <summary>Encounters from this rank on are 1-3 ships, below it a single one [server]; 0 = always a single ship (BBO;
+    /// owner's decision 2026-12-25).</summary>
+    public int GroupsFromRank { get; set; } = 0;
 }
 
 /// <summary>One rank of the pirate ladder (client ship-captain names, IDName00005019-5031) with its ship's numbers.</summary>
@@ -144,6 +159,9 @@ public sealed class PirateRank
     /// sails follow BBO's (docs/research/pirate-ship-hp.md) and fights are shorter: this keeps the experience per minute of
     /// fighting where the older, sturdier ladder had it [server].</summary>
     public int ExperiencePercent { get; set; } = 100;
+    /// <summary>Hull share under which this rank's pirates run (0 = they fight to the end, -1 = Ai.FleeHullPercent). Rank 1 stays:
+    /// a beginner's guns cannot finish a ship that runs, and only sunk ships count for his first sea tasks (SEA-07) [server].</summary>
+    public int FleePercent { get; set; } = -1;
 }
 
 /// <summary>Ship type of a pirate (client task names: Smuggling, Raiding, Armed Ship) as multipliers on its rank.</summary>
@@ -342,6 +360,8 @@ public sealed class BattlefieldRules
     public int HostScene { get; set; } = 1900001;
     /// <summary>World-map reach of an entrance (world-map units, about 1/20 of a sea scene).</summary>
     public float EntranceRadius { get; set; } = 3f;
+    /// <summary>A player's ship lying still on an entrance this long is told to click the anchor (0 = never) [server].</summary>
+    public int EntranceHintSeconds { get; set; } = 6;
     /// <summary>Radius of the pirate waters in the host scene; ships are placed in three bands around the centre (the wreck).</summary>
     public float Radius { get; set; } = 220f;
     /// <summary>Ships per band (inner, middle, outer): the inner band is the smallest, so the pirates are thickest there
@@ -489,6 +509,7 @@ public static class SeaContent
             Rams = k.Rams,
             Boards = k.Boards,
             CarriesCargo = k.Cargo,
+            FleePercent = r.FleePercent,
             ExperiencePercent = grade.ExperiencePercent,
             HitExperiencePercent = Math.Max(0, r.ExperiencePercent),
             SailCloth = SeaNpcDefinition.PirateBlackSailCloth,

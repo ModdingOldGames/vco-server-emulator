@@ -28,6 +28,8 @@ public sealed partial class CodexBook
     // reverse indexes for the item pages
     private readonly Dictionary<string, List<(int Npc, int Price)>> _soldBy = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<(string Group, int Chance, int Amount, int AmountMax)>> _droppedBy = new(StringComparer.Ordinal);
+    /// <summary>Outfit piece -> the bosses that drop it, with its own share of their one roll for a finder of its sex.</summary>
+    private readonly Dictionary<string, List<(string Group, double Chance)>> _outfitDrops = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<(string Group, int Chance)>> _drawingDrops = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<int>> _rewardOf = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<(int Quest, QuestDrop Drop)>> _questDrops = new(StringComparer.Ordinal);
@@ -139,17 +141,34 @@ public sealed partial class CodexBook
 
     private void IndexItems()
     {
-        foreach (string key in ItemCatalog.Names)
-        {
-            if (!ItemShown(key)) continue;
-            string goods = ItemCatalog.Text(key, "GoodsType");
-            (string group, int order) = ItemGroups.TryGetValue(goods, out var g) ? g : (goods.Length > 0 ? goods : "Other", 99);
-            int level = ItemCatalog.Number(key, "Level");
-            string need = ItemCatalog.Text(key, "NeedSkill");
-            string sub = group + (level > 0 ? " · Lv " + level : "") + (need.Length > 0 && _skills.TryGetValue(need, out var s) ? " · " + s.Name : "");
-            Add("item", key, Name(key), sub, group, order * 1000 + level, Photo(key), goods);
-        }
+        foreach (string key in ItemCatalog.Names) IndexItem(key);
     }
+
+    /// <summary>Articles the server hands out although the client's item table does not know them (the festivals' foods and
+    /// clothes, the sea bosses' cannons): they have a name, so they get a page like any other.</summary>
+    private void IndexUncataloguedItems()
+    {
+        foreach (string key in _soldBy.Keys.Concat(_droppedBy.Keys).Concat(_rewardOf.Keys).Concat(_shipLoot.Keys).Concat(_otherSources.Keys).Distinct().ToList())
+            if (ItemCatalog.Find(key) == null) IndexItem(key);
+    }
+
+    private void IndexItem(string key)
+    {
+        if (!ItemShown(key)) return;
+        string goods = GoodsTypeOf(key);
+        (string group, int order) = ItemGroups.TryGetValue(goods, out var g) ? g : (goods.Length > 0 ? goods : "Other", 99);
+        int level = LevelOf(key);
+        string need = ItemCatalog.Text(key, "NeedSkill");
+        string sub = group + (level > 0 ? " · Lv " + level : "") + (need.Length > 0 && _skills.TryGetValue(need, out var s) ? " · " + s.Name : "");
+        Add("item", key, Name(key), sub, group, order * 1000 + level, Photo(key), goods);
+    }
+
+    /// <summary>An article's kind; the bosses' cannons, unknown to the client's item table, are cannons like the shipyards'.</summary>
+    private string GoodsTypeOf(string item) => ItemCatalog.Text(item, "GoodsType") is { Length: > 0 } type ? type : BossCannon(item) != null ? "Cannon" : "";
+
+    private int LevelOf(string item) => BossCannon(item)?.Grade ?? ItemCatalog.Number(item, "Level");
+
+    private CannonDefinition? BossCannon(string item) => _sea.Cannons.FirstOrDefault(c => c.Name == item);
 
     private int Photo(string item)
     {
@@ -325,8 +344,11 @@ public sealed partial class CodexBook
         {
             MonsterDefinition m = spawns[0];
             if (m.Guard) continue;
-            foreach (LootDrop drop in _gameplay.LootFor(m))
-                if (Shown(drop.Item) && drop.Item.Length > 0) Push(_droppedBy, drop.Item, (id, drop.ChancePercent, drop.Amount, drop.AmountMax));
+            foreach (var drop in LootTablesOf(spawns).SelectMany(t => t.Table).Select(d => (d.Item, d.ChancePercent, d.Amount, d.AmountMax)).Distinct())
+                if (drop.Item.Length > 0 && Shown(drop.Item)) Push(_droppedBy, drop.Item, (id, drop.ChancePercent, drop.Amount, drop.AmountMax));
+            if (_gameplay.OutfitsOf(m) is { } outfits)
+                foreach (string piece in outfits.Items.Where(Shown))
+                    Push(_outfitDrops, piece, (id, outfits.ChancePercent / (double)Math.Max(1, outfits.For(ItemCatalog.NeedSex(piece) == ItemSex.Female).Count)));
             string name = Name(m.Name);
             foreach (DrawingDrop d in _recipes.DrawingDrops)
                 if (d.Target.Equals(name, StringComparison.OrdinalIgnoreCase) || d.Target.Equals(m.Name, StringComparison.OrdinalIgnoreCase))
@@ -344,8 +366,8 @@ public sealed partial class CodexBook
             Push(_madeBy, r.Name, r);
             foreach (RecipeIngredient i in r.Ingredients) Push(_usedIn, i.Name, r);
         }
-        foreach (ResourceNode node in _gameplay.Nodes)
-            foreach (NodeYield y in node.Yields)
+        foreach (ResourceNode node in _gameplay.GatherPlaces())
+            foreach (NodeYield y in node.Gives)
                 Push(_gatheredAt, y.Item, node);
     }
 }

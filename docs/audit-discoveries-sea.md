@@ -149,6 +149,45 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
 
 ## 5. Storms
 
+### 5a. The storm scene (2026-12-24, after a player's report)
+
+"the storm doesnt seem to work, it doesnt enter in sea battle scene". The storm of 5b was only weather round one captain on
+the world map. It is replaced: storms are clouds on the chart that everybody sees, and sailing into one opens the storm scene.
+
+| Rule | Value | Source |
+|---|---|---|
+| Scene | 1900003, copy per ship or party | 0.70 ini/scenes and ini/weather/1900003.ini (rain, waves, fog, music 1029_1), BBO opens the same number [certain] |
+| Name, cloud | IDName00000330 "Wild storm"; object 4000259 with blackcloud, blackcloud_flash, blackcloud_light | 0.70 client, BBO chart [certain] |
+| Drift | 0.2 chart units a second, straight | BBO, 151 measurements [high] |
+| Taken in | within 4.5 units, under way only | BBO ships passed at 4.6 [estimate]; the anchor rule is ours |
+| How many | 28 a map along the sea lanes, 10-20 minutes each: 1.0 met an hour in the first world map and 0.6 in 1000003 by a ship that never steers away (14: 0.5 and 0.3; 40: 1.4 and 0.9) | [estimate], measured over 1,500 draws |
+| Closed waters | 25 round ports, 12.5 round battlefield marks and drifters, the regions of rank 1 pirates (Crete, Corsica) | [server] |
+| Period | 10 s | BBO 10.3 s, 11 hits [high] |
+| Damage | 4 % hull, 6 % sail, wounded 60 %; the same per minute as before | [estimate] |
+| At anchor | 30 %, nobody wounded, never below 1 hull | lower: IGG guide, BBO (about a tenth), 52pk 2005 (about a seventh); the amount and the floor are ours |
+| Way out | 120 s on one course, 300 s at anchor, Leave after 30 s | IGG guide; BBO "waiting for 5 minutes", Leave after about 31 s; 52pk 40-50 s under full sail |
+| Voyage EXP | x2 under way, for 120 s in 2400 s; then the usual rate; none at anchor | factor as before (hearsay); none at anchor BBO; the limit is ours |
+| Party | members within 30 units go in together | 0.70 item "Sea Mermaid" needs the whole team [strong hint] |
+
+Voyage EXP per hour of sailing, in minutes of the ordinary rate: before, a storm every 35 minutes on average (10 calm, then
+4 % a minute) with 2 minutes at double rate gave about +3.4 (and without end to a captain who kept turning inside it); now at
+most +3.0, however many storms he looks for.
+
+Three strengths are known (Wild, Desperate/Ultimate, Perfect storm: 52pk 2005-01-13 [low]; names IDName00000330-332; scenes
+1900004 and 1900005 share the sea file). Only the Wild storm is built; the others are for later ship levels [open].
+
+Server SeaWorld.Storms.cs and ClientSession.Storm.cs; whoever logs out inside wakes in his last port with the ship at the
+dock, as after a logout anywhere at sea (ClientSession.Position), and nothing happens before the scene has loaded. Bots and Auto Navigate steer
+round storms (Navigator.AimRoundStorms); a bot that is caught leaves as soon as it can. Client: World/Sky/StormCloud.cs.
+Tests: StormSceneTests, StormAndSailingAuditTests. **[game]** 2026-12-25: cloud by day, dusk and night, entry by sailing in, scene, damage, Leave, both ways out by themselves
+(2 minutes on one course, 5 minutes at anchor), a party (each member leaves for himself), sinking, lightning, flashes off,
+German and Turkish texts. Auto Navigate and bots sail round a storm: on the chart the server steers to a port mark, so the
+client sends the ship to a point beside the storm and to the mark again from there (Navigator.SailToMark).
+The client holds the scene's fog to a haze and gives it shorter, higher seas (SceneEnvironment), as the sea camera stands some
+290 units off.
+
+### 5b. Before (2026-12-12, replaced by 5a)
+
 - Before this audit storms did not exist: the client drew rain and lightning only with the ExtendedWeather option (off; since replaced by the city weather, docs/city-weather.md),
   and the server never sent a storm.
 - Sources: IGG "Sea Storm" page (igg-site rules_found row 89 / v4 row 23): dark clouds and lightning on the high seas,
@@ -181,7 +220,6 @@ Legend: **[game]** checked in play mode, **[code]** checked in code/data only, *
   (74-sicily-beach-after-storm.png; the client log shows the stale weather 5 replaced by 3 at once). Test:
   Leaving_the_world_map_in_a_storm_brings_the_coast_its_own_weather (it also passes without the change, so the original
   whiteout needed a timing the test does not hit).
-- Tests: StormAndSailingAuditTests.A_storm_catches_the_ship_batters_hull_and_sail_and_blows_over.
 
 ## 6. Mining
 

@@ -79,6 +79,7 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 | [[item:IDName00013050\|Low-level Healing Potion (instant)]] | 100 |  | at once |
 | [[item:IDName00013051\|Secondary Healing Potion (instant)]] | 200 |  | at once |
 | [[item:IDName00013052\|High-level Healing Potion (instant)]] | 500 |  | at once |
+| [[item:DJ007040\|Christmas Cake]] | 1,500 |  | at once |
 <!-- /gen -->
 
 ## Attack
@@ -122,8 +123,8 @@ When you swing, your chance to hit is your hit rating minus the target's dodge, 
 **Load = 100 + 5 x levels of your Practice special skills + gear load bonus**
 
 The Practice skills are Muscle Promotion (Bare-handed), Timber Felling Practice, Mining practice and Planting Practice.
-Everything in your bag weighs something. Above 90 % of your load you can only walk, not run. Trade goods and provisions
-travel in your ship's hold and do not count.
+Everything in your bag weighs something. Above 90 % of your load you can only walk, not run. Provisions and
+everything in your ship's cabin do not count. Trade goods you find on land weigh only 0.5 each while they are in your bag.
 
 ## The other rows of the window
 
@@ -148,6 +149,16 @@ defence, hit, dodge, HP and the chances above.
 Weapons, armour and accessories (rings, pendants, badges) add attack, defence, hit, dodge, HP, SP or load as their
 description says. Gear wears out as you fight: at **0 durability** a piece gives nothing until it is repaired. You
 need the skill level a piece asks for to wear it.
+
+## Starter clothes
+
+Your character starts in simple clothes: the [[item:OVR321|European Starter Clothes]] or the
+[[item:OVR322|Arabian Starter Clothes]], cut for a man or a woman. They are an ordinary article:
+
+- Right-click them on the character window to take them off, and in your bag to put them on again. Without any clothes you stand there in your underwear.
+- They give no bonuses, weigh nothing and never wear out.
+- You can store them, trade them with other players or throw them away. No shop pays for them, and they cannot go up for auction. Lost yours? Any tailor sells them for 100 silver.
+- A character from before this change gets them once at the next login: worn if you wear no other clothes, otherwise in your bag. If the Equipment page is full, they come as soon as a slot is free.
 
 ## Falling in battle
 

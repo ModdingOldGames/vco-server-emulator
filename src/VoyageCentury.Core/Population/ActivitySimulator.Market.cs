@@ -49,8 +49,11 @@ public sealed partial class ActivitySimulator
 
     /// <summary>The recipes the bot can make now from what it carries.</summary>
     private List<RecipeDefinition> CraftableRecipes(CharacterRecord record)
-        => _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null && !SlotItemGlut(record, r.Name)
-                                     && r.Ingredients.All(i => _progress.Count(record, i.Name) >= i.Amount)).ToList();
+    {
+        Func<string, int> spare = SpareArticles(record);
+        return _world.Recipes.Where(r => _progress.SkillLevel(record, r.Category) >= r.SkillLevel && KnowsRecipe(record, r) && OwnedTool(record, r) != null && !SlotItemGlut(record, r.Name)
+                                     && r.Ingredients.All(i => spare(i.Name) >= i.Amount)).ToList();
+    }
 
     /// <summary>The recipe of the bot's market focus among <paramref name="recipes"/> (null: no craft focus or none makes it).</summary>
     private static RecipeDefinition? FocusRecipe(PopulationBot bot, IEnumerable<RecipeDefinition> recipes)

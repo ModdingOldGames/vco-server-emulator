@@ -90,6 +90,8 @@ public sealed partial class Generator
             {
                 Vector2 p = centre + Vector2.Transform(away, Matrix3x2.CreateRotation(turn * MathF.PI / 180f)) * step;
                 if (!grid.IsWalkable(p.X, p.Y) || !grid.LineOfSight(door.X, door.Z, p.X, p.Y)) continue;
+                // not into somebody (the Cruz Docker stands by his gate)
+                if (_npcs.Any(n => n.Scene == back.TargetScene && Vector2.Distance(new(n.X, n.Z), p) < 1.5f)) continue;
                 Vector3 ground = scene.Ground(p.X, p.Y, back.TargetY);
                 (back.TargetX, back.TargetY, back.TargetZ) = (R2(ground.X), R2(ground.Y), R2(ground.Z));
                 back.Evidence += "; arrival outside the moved door circle [our addition]";

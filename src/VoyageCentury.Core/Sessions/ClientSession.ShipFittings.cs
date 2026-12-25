@@ -13,8 +13,8 @@ namespace VoyageCentury.Core.Sessions;
 /// S/ArmStatuary (figurehead) [client]. Stats: Data/ShipFittingTables.cs. A figurehead adds hull and sail durability, load,
 /// sailors and cannon ports (half on each side) and lowers burn damage, smoke and storm damage by its percentages; armour
 /// takes its hull / sail / ramming reduction off every volley or ram the ship receives (the same rule as the NPC ships'
-/// armour, CombatRules.Volley) and wears one point a ball that hits [estimate], doing nothing once worn out until the
-/// shipyard repairs it with the hull. Both are fitted and taken off in port only, need a ship of their level
+/// armour, CombatRules.Volley) and wears by a share of the hull damage received (WearArmour): repaired with the hull at the
+/// shipyard, it breaks apart and is lost at 0 (owner 2026-12-25). Both are fitted and taken off in port only, need a ship of their level
 /// ("Equipment Requirements need ship Level N", BBO live tooltip) and go back to the bag with their wear.
 /// Not modelled: figurehead experience and reconstruction at the shipyard (RebuildStatuary; 0.70 gives no costs).
 /// </summary>
@@ -56,15 +56,115 @@ public sealed partial class ClientSession
     /// <summary>Ramming damage after the Ram Proof armour (DDBump).</summary>
     public int ArmourRamTaken(int hull) => hull <= 0 ? hull : Math.Max(1, hull - ArmourRamReduction);
 
-    /// <summary>The armour takes the hits of a volley (one point a ball) [estimate].</summary>
-    public void WearArmour(int hits)
+    /// <summary>Hundredths of an armour point the blows so far left over (WearArmour).</summary>
+    private int _armourWearHundredths;
+    /// <summary>Points the armour lost in the present fight, and when the last blow landed (a fight ends after
+    /// FleetRules.ArmourBattleGapSeconds without a blow).</summary>
+    private int _armourBattleWear;
+    private long _armourBattleBlowAt;
+
+    /// <summary>Tests and GM tools: the next blow starts a new fight.</summary>
+    public void ForgetArmourBattle() => _armourBattleWear = 0;
+
+    /// <summary>
+    /// The armour takes its share of the hull damage that reached the ship (FleetRules.ArmourWearPercentOfHull; the fraction
+    /// of a point is carried to the next blow, so a second of fire costs no more than its share): broadsides, rams, mines, throwers and the fire they start, from players, pirates and sea monsters alike
+    /// (Fandom Ship Armor "durability decreases proportional to damage received" [medium]; the share is an estimate). The
+    /// captain is warned at 25 % and 10 %; at 0 the armour breaks apart and is lost (owner's decision 2026-12-25).
+    /// </summary>
+    public void WearArmour(int hullTaken)
     {
-        if (hits <= 0 || Character.ShipArmour is not { } armour || Durability(armour) <= 0) return;
+        FleetRules rules = Yard.Rules;
+        if (hullTaken <= 0 || rules.ArmourWearPercentOfHull <= 0 || Character.ShipArmour is not { } armour) return;
+        int max = MaxDurability(armour);
+        if (max <= 0) return;
         int before = Durability(armour);
-        armour.Wear = Math.Min(MaxDurability(armour), armour.Wear + hits);
-        if (before > 0 && Durability(armour) <= 0)
-            SystemMessage($"Your {Context.Data.NameOf(armour.Name)} is broken. Have it repaired at a shipyard.", SystemMessageKind.Prompt);
+        _armourWearHundredths += hullTaken * rules.ArmourWearPercentOfHull;
+        int points = _armourWearHundredths / 100;
+        _armourWearHundredths %= 100;
+        if (points <= 0) return;
+        // one fight takes at most ArmourBattleMaxPercent of a new set: even a boss, a fleet or a long PvP battle leaves it whole
+        long now = GameClock.TickCount64;
+        if (now - _armourBattleBlowAt > rules.ArmourBattleGapSeconds * 1000L) _armourBattleWear = 0;
+        _armourBattleBlowAt = now;
+        if (rules.ArmourBattleMaxPercent > 0) points = Math.Min(points, Math.Max(0, max * rules.ArmourBattleMaxPercent / 100 - _armourBattleWear));
+        if (points <= 0) return;
+        _armourBattleWear += points;
+        armour.Wear = Math.Min(max, armour.Wear + points);
+        int after = Durability(armour);
+        if (after <= 0 && rules.ArmourBreaksAtZero)
+        {
+            BreakShipArmour(armour);
+            return;
+        }
+        if (after <= 0)
+        {
+            if (before > 0) SystemMessage($"Your {Context.Data.NameOf(armour.Name)} is broken. Have it repaired at a shipyard.", SystemMessageKind.Prompt);
+            ShowShipFitting(ArmourSlot);
+            return;
+        }
+        // each mark crossed is told, the higher first, even when one blow passes both
+        foreach (int warn in rules.ArmourWarnPercents.Where(p => 100 * before > max * p && 100 * after <= max * p).OrderByDescending(p => p))
+            SystemMessage($"Your {Context.Data.NameOf(armour.Name)} is down to {warn} % durability. Have it repaired at a shipyard: at 0 it breaks apart and is lost.",
+                SystemMessageKind.Prompt);
         ShowShipFitting(ArmourSlot);
+    }
+
+    /// <summary>The armour's last point is gone: it leaves cell 1 for good (not into the bag), with its protection and the
+    /// plates on the ship model, for everyone in sight. Several blows landing together break it once (the copy check).</summary>
+    private void BreakShipArmour(ItemStack armour)
+    {
+        if (!ReferenceEquals(Character.ShipArmour, armour)) return;
+        Character.ShipArmour = null;
+        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, ArmourSlot), "(ship armour broken)");
+        ShipFittingChanged();
+        SystemMessage($"Your {Context.Data.NameOf(armour.Name)} has broken apart under the blows and is lost.", SystemMessageKind.Prompt);
+        Save();
+        Log.Info(Tag, $"{Name}'s ship armour {armour.Name} broke apart");
+    }
+
+    /// <summary>
+    /// Entering the world: ship armour from before the wear rule (CharacterRecord.ShipArmourWearVersion 0) starts with full
+    /// durability, fitted or carried, so nobody loses a set through the update. A fitted armour found at 0 later (any path)
+    /// is kept at its last point with a warning when the ship views are sent (KeepArmoursLastPoint), never silently gone.
+    /// </summary>
+    private void MigrateShipArmourWear()
+    {
+        if (Character.ShipArmourWearVersion < 1)
+        {
+            IEnumerable<ItemStack> stacks = DurabilityViews.Select(DurabilitySlots).Where(slots => slots != null).SelectMany(slots => slots!.Values)
+                .Concat(OwnSlots(ViewId.ShipEquip)?.Values ?? Enumerable.Empty<ItemStack>())
+                .Concat(OwnSlots(ViewId.ShipArticle)?.Values ?? Enumerable.Empty<ItemStack>())
+                .Concat(Character.Warehouse.Values);
+            if (Character.ShipArmour != null) stacks = stacks.Append(Character.ShipArmour);
+            foreach (ItemStack stack in stacks.Distinct())
+                if (ItemCatalog.Text(stack.Name, "GoodsType") == ArmourGoodsType) stack.Wear = 0;
+            Character.ShipArmourWearVersion = 1;
+        }
+    }
+
+    /// <summary>A fitted armour at 0 (fitted that way, or stored so) keeps one point: it breaks only under fire.</summary>
+    private void KeepArmoursLastPoint()
+    {
+        if (Character.ShipArmour is not { } armour || MaxDurability(armour) <= 0 || Durability(armour) > 0) return;
+        armour.Wear = MaxDurability(armour) - 1;
+        SystemMessage($"Your {Context.Data.NameOf(armour.Name)} is about to break apart. Have it repaired at a shipyard before you sail into battle.",
+            SystemMessageKind.Prompt);
+    }
+
+    /// <summary>Silver for mending the fitted armour: RepairPricePerPoint a point, but a full repair never above
+    /// ArmourRepairPricePercent of its price (the level-1 plates cost 1,300 new and 1,385 points).</summary>
+    public int ShipArmourRepairCost
+    {
+        get
+        {
+            int wear = ShipArmourWear;
+            if (wear <= 0 || Character.ShipArmour is not { } armour) return 0;
+            int plain = wear * Yard.Rules.RepairPricePerPoint;
+            if (FittedArmour is not { } row || row.Price <= 0) return plain;
+            int capped = (int)Math.Ceiling(wear * (double)row.Price * Math.Max(0, Yard.Rules.ArmourRepairPricePercent) / 100.0 / Math.Max(1, MaxDurability(armour)));
+            return Math.Max(1, Math.Min(plain, capped));
+        }
     }
 
     private bool FitShipFitting(int view, int index, ItemStack item)
@@ -91,7 +191,11 @@ public sealed partial class ClientSession
         fitted.Amount = 1;
         TakeFrom(view, index, 1, figurehead ? "(figurehead fitted)" : "(ship armour fitted)");
         if (figurehead) Character.ShipFigurehead = fitted;
-        else Character.ShipArmour = fitted;
+        else
+        {
+            Character.ShipArmour = fitted;
+            KeepArmoursLastPoint();
+        }
         if (previous != null) ReturnFittingToBag(previous, figurehead);
         ShowShipFitting(figurehead ? FigureheadSlot : ArmourSlot);
         ShipFittingChanged();
@@ -177,9 +281,7 @@ public sealed partial class ClientSession
     /// figurehead / armour models are refreshed.</summary>
     private void ShipFittingChanged()
     {
-        EnsureShipState();
-        Character.CannonsLeft = Math.Min(Character.CannonsLeft, FleetCannonsPerSide);
-        Character.CannonsRight = Math.Min(Character.CannonsRight, FleetCannonsPerSide);
+        StowCannonsOverPorts();
         if (Character.ShipHull > ShipHullMax) Character.ShipHull = ShipHullMax;
         if (Character.ShipSail > FleetSailMax) Character.ShipSail = FleetSailMax;
         SendFleetShip();
@@ -247,12 +349,11 @@ public sealed partial class ClientSession
     /// Athens Shipyard Boss Lv 1-2, Hamburg Lv 7-8; WikiHouse 2007: Lv 3-4 at Algiers) [BBO pattern; server]. The other
     /// armour families and all figureheads are made with Ship Building from their drawings (0.70 makingitem.ini, task.ini
     /// 8240401: "Have you got the Fire Swordfish Figurehead drawing from the Skill Tutor?").</summary>
-    private IEnumerable<string> ShipArmourSoldHere()
-    {
-        int maxTier = Math.Max(1, Gameplay.ShipyardOf(Scene)?.MaxTier ?? 10);
-        return ShipFittingTables.Armours.Where(a => a.Family == 0 && (a.Level == 1 || (a.Level <= maxTier && a.Level >= maxTier - 1)))
-            .Select(ShipFittingTables.ArmourKey).Where(key => Context.Data.Items.Goods.ContainsKey(key)).Distinct();
-    }
+    private IEnumerable<string> ShipArmourSoldHere() => YardArmourShelf(Context.Data, Math.Max(1, Gameplay.ShipyardOf(Scene)?.MaxTier ?? 10));
+
+    public static IEnumerable<string> YardArmourShelf(GameData data, int maxTier)
+        => ShipFittingTables.Armours.Where(a => a.Family == 0 && (a.Level == 1 || (a.Level <= maxTier && a.Level >= maxTier - 1)))
+            .Select(ShipFittingTables.ArmourKey).Where(data.Items.Goods.ContainsKey).Distinct();
 
     /// <summary>
     /// The shipyard sells a figurehead or armour and fits it at once, as it does rams and hooks; the one it replaces goes onto
@@ -276,6 +377,7 @@ public sealed partial class ClientSession
         }
         if (!PayShipyard(Context.Data.PriceOf(name))) return;
         if (!StowOnShip(stack, "(ship fitting bought)")) return;
+        PurchaseSound();
         Log.Info(Tag, $"{Name} buys {name}");
         int slot = ShipEquipSlotOf(stack);
         if (slot != 0) FitShipFitting(page, slot, stack);

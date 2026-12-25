@@ -43,6 +43,8 @@ public sealed class ShipOut
     public int MastFront { get; set; }
     public int MastMiddle { get; set; }
     public int MastBack { get; set; }
+    /// <summary>Sail cloth from the yard when not the plain one (Curated.ShipSailCloths); null = plain.</summary>
+    public int? SailCloth { get; set; }
     public List<string> Ports { get; set; } = new();
     public string Source { get; set; } = "";
     // Own stats of ships outside the hand-made class table (0.70 tiers 11-12; null = the class table's)
@@ -123,10 +125,12 @@ public sealed partial class Generator
             foreach (JsonElement ship in handShips.EnumerateArray())
                 handModel[ship.GetProperty("Name").GetString() ?? ""] = ship.GetProperty("Model").GetInt32();
 
-        // Hull pool: shipinfo.ini models not used by a hand-made ship, ordinary speeds first, then by size [low].
+        // Curated hulls (Curated.ShipHulls) for the types ships.json leaves open; ships.json wins.
+        var curated = Curated.ShipHulls.Where(pair => !handModel.ContainsKey(pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value);
+        // Hull pool: shipinfo.ini models not used by a hand-made or curated ship, ordinary speeds first, then by size [low].
         var hulls = new List<(int Model, float Size, float Speed)>();
         foreach (IniSection section in _client.Ini("ini/shipinfo.ini").Sections.Skip(1))
-            if (int.TryParse(section.Name, out int model) && model != StarterShip && !handModel.ContainsValue(model))
+            if (int.TryParse(section.Name, out int model) && model != StarterShip && !handModel.ContainsValue(model) && !curated.Values.Any(hull => hull.Model == model))
                 if (model is < ResearchHullFirst or > ResearchHullLast) // the 0.70 tier 11-12 hulls are placed by AddResearchShips070
                     hulls.Add((model, section.GetFloat("ShipSize") ?? 0f, section.GetFloat("speedmax") ?? 0f));
 
@@ -143,7 +147,7 @@ public sealed partial class Generator
             }
             wanted.Add((ship, key, kind));
         }
-        int need = wanted.Count(w => !handModel.ContainsKey(w.Key));
+        int need = wanted.Count(w => !handModel.ContainsKey(w.Key) && !curated.ContainsKey(w.Key));
         var pool = hulls.OrderBy(h => h.Speed > 21f ? 1 : 0).ThenBy(h => h.Size).ThenBy(h => h.Model).Take(need)
             .OrderBy(h => h.Size).ThenBy(h => h.Model).Select(h => h.Model).ToQueue();
 
@@ -168,8 +172,15 @@ public sealed partial class Generator
                 if (place == null) _notes.Add($"fandom ship port '{location}' ({ship.Name}) is not a 1.21 place");
                 else if (!ports.Contains(place)) ports.Add(place);
             }
+            if (Is070 && ship.Level is >= 1 and <= 10)
+            {
+                ports = AlmanacPorts(ship.Level, ports);
+                portSource += "; ports of the Almanac 1.09 rebuild bands (research-070/almanac-109/ship_rebuild.csv) [medium-high]";
+            }
             bool known = handModel.TryGetValue(key, out int model);
-            if (!known)
+            string? hullSource = null;
+            if (!known && curated.TryGetValue(key, out (int Model, string Source) pick)) (model, hullSource) = pick;
+            else if (!known)
             {
                 if (pool.Count == 0)
                 {
@@ -191,9 +202,10 @@ public sealed partial class Generator
                 MastFront = front,
                 MastMiddle = middle,
                 MastBack = back,
+                SailCloth = Curated.ShipSailCloths.TryGetValue(key, out int cloth) ? cloth : null,
                 Ports = ports,
                 Source = $"namelist {key} [high]; class and level: fandom Ship table [medium]; ports: {portSource}"
-                    + (known ? "; hull model of hand-made ships.json" : $"; hull {model}: shipinfo.ini hull assigned by size order [low]")
+                    + (known ? "; hull model of hand-made ships.json" : $"; hull {model}: {hullSource ?? "shipinfo.ini hull assigned by size order [low]"}")
                     + $"; price 2 x rebuild silver {silver}, min 3000 [server]",
             });
         }
@@ -207,7 +219,35 @@ public sealed partial class Generator
             .Select(part => part.Trim()).Where(part => part.Length > 0 && !part.Contains(' ') || part is "Cape Town" or "Las Palmas" or "Sri Lanka" or "Tortue City")
             .Distinct().ToList();
 
-    /// <summary>Mast parts in the hull's model folder: fore 22111NN/22112NN, main 22114NN, mizzen 22117NN (missing ones repeat the fore mast).</summary>
+    /// <summary>
+    /// SHIP-15 (Cod 2026-12-24: "ships from lvl 1 to 5 were buildable in Athens and starting ports; each port had a range"):
+    /// the ship levels each shipyard rebuilds, from the Almanac 1.09 (research-070/almanac-109/ship_rebuild.csv, every level's
+    /// port list): a window of four levels per region that slides up the map. The IGG 2007 city pages name each window's
+    /// highlight (Athens 1, Genoa 2, Algiers 3-4, Seville 5-6, Hamburg 7-8, Muscat 9, Zhigu 10). Ports the Almanac does not
+    /// list keep their wiki ports.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, (int Low, int High)> AlmanacRebuildBands = new Dictionary<string, (int, int)>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Athens"] = (1, 4), ["Istanbul"] = (1, 4), ["Beirut"] = (1, 4), ["Alexander"] = (1, 4),
+        ["Tripoli"] = (2, 5), ["Venice"] = (2, 5), ["Barcelona"] = (2, 5), ["Genoa"] = (2, 5),
+        ["Algiers"] = (3, 6), ["Lisbon"] = (3, 6),
+        ["Seville"] = (5, 8), ["Las Palmas"] = (5, 8), ["Madeira"] = (5, 8), ["Bordeaux"] = (5, 8), ["London"] = (5, 8), ["Amsterdam"] = (5, 8),
+        ["Hamburg"] = (7, 10), ["Oslo"] = (7, 10), ["Stockholm"] = (7, 10), ["Reykjavik"] = (7, 10), ["Accra"] = (7, 10),
+        ["Cape Town"] = (7, 10), ["Mogadishu"] = (7, 10), ["Aden"] = (7, 10), ["Suez"] = (7, 10), ["Muscat"] = (7, 10),
+        ["Basra"] = (7, 10), ["Malacca"] = (7, 10), ["Bombay"] = (7, 10), ["Dakar"] = (7, 10), ["Luanda"] = (7, 10),
+        ["Mozambique"] = (7, 10), ["Sri Lanka"] = (7, 10), ["Semarang"] = (7, 10), ["Tourane"] = (7, 10), ["Quanzhou"] = (7, 10),
+        ["Zhigu"] = (7, 10), ["Nagasaki"] = (7, 10), ["Edo"] = (7, 10), ["Seoul"] = (7, 10), ["Tortue"] = (7, 10),
+    };
+
+    /// <summary>The ports that rebuild a level-<paramref name="level"/> ship: the Almanac's bands, plus the wiki ports the
+    /// Almanac does not list (Jejudo, Ulleung, Corsica ...).</summary>
+    private static List<string> AlmanacPorts(int level, List<string> wiki)
+        => AlmanacRebuildBands.Where(b => level >= b.Value.Low && level <= b.Value.High).Select(b => b.Key)
+            .Concat(wiki.Where(p => !AlmanacRebuildBands.ContainsKey(p))).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Mast parts in the hull's model folder: fore 22111NN/22112NN, main 22114NN, mizzen 22117NN; a step the folder has no
+    /// mast for is 0, no mast there, as the BBO server sends it (shipyard offers, export/shipyard-models: Light Freighter 0 aft,
+    /// Light Raiding Ship 0 fore, Minglun gunboat 0 fore) and as the client draws it (ShipFactory: S/Mast* 0 = no mast).</summary>
     private (int Front, int Middle, int Back) Masts(int model)
     {
         var parts = new HashSet<int>();
@@ -220,10 +260,10 @@ public sealed partial class Generator
         {
         }
         int nn = model % 100;
+        if (parts.Count == 0) return (2211100 + nn, 2211400 + nn, 2211700 + nn); // no folder read: the hull's own numbers
         int front = new[] { 2211100 + nn, 2211200 + nn }.FirstOrDefault(parts.Contains);
-        if (front == 0) front = 2211100 + nn;
-        int middle = parts.Contains(2211400 + nn) ? 2211400 + nn : front;
-        int back = parts.Contains(2211700 + nn) ? 2211700 + nn : front;
+        int middle = parts.Contains(2211400 + nn) ? 2211400 + nn : 0;
+        int back = parts.Contains(2211700 + nn) ? 2211700 + nn : 0;
         return (front, middle, back);
     }
 

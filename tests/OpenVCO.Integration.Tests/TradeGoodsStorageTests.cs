@@ -172,29 +172,83 @@ public sealed class TradeGoodsStorageTests
         Assert.Equal(exp, On("goodsell", Eloquence));
     }
 
+    /// <summary>A save of rc12 with goods in the bag and an overfull cabin: nothing is lost, the bag no longer weighs on the ship,
+    /// and the captain can sell from both.</summary>
+    [Fact]
+    public async Task Goods_of_an_older_save_stay_where_they_lay()
+    {
+        var (client, _) = await JoinAsync("goodsold");
+        On("goodsold", s =>
+        {
+            Give(s, 500);
+            s.Cargo[1] = new ItemStack { Name = Beer, Photo = s.Context.Data.PhotoOf(Beer), Amount = 200, Cost = 100 };
+            s.Cargo[2] = new ItemStack { Name = Coffee, Photo = s.Context.Data.PhotoOf(Coffee), Amount = 7 };
+            s.Save();
+            return 0;
+        });
+        client.Dispose();
+        await Task.Delay(500);
+        (client, _) = await JoinAsync("goodsold");
+        using var _c = client;
+        On("goodsold", s =>
+        {
+            Assert.Equal((500, 7, 200), (InBag(s, Coffee), InCabin(s, Coffee), InCabin(s, Beer)));
+            float aboard = s.Bags.Where(p => ClientSession.IsShipHold(p.Key)).SelectMany(p => p.Value.Values).Sum(i => ItemCatalog.Weight(i.Name) * i.Amount);
+            Assert.Equal(aboard, s.ShipLoad, 0.51f);
+            Assert.True(Convert.ToSingle(s.Properties["Load"]) > Convert.ToSingle(s.Properties["LoadMax"]), "not overloaded: the test proves nothing");
+            OpenTrader(s);
+            return 0;
+        });
+        int slot = On("goodsold", s => s.Items.First(p => p.Value.Name == Coffee).Key);
+        client.Command($"Sell {ViewId.TradeGoods} {ViewId.BagItems} {slot} 500");
+        client.Command($"Sell {ViewId.TradeGoods} {ViewId.Cargo} 1 200");
+        Assert.True(await client.PumpUntilAsync(() => On("goodsold", s => InBag(s, Coffee) + InCabin(s, Beer)) == 0, Wait), "goods could not be sold");
+    }
+
+    /// <summary>A simulated bot's finds lie in its bag at the same light weight and leave its hold free; goods an older record has
+    /// in the hold still count and can be handed in.</summary>
+    [Fact]
+    public void A_bots_finds_weigh_as_a_players()
+    {
+        var progress = new VoyageCentury.Core.Population.RecordProgress(Context.Data, v070: true);
+        var record = new CharacterRecord { Name = "goodsbot" };
+        progress.EnsureBags(record);
+        float before = progress.Load(record);
+        Assert.True(progress.AddItem(record, Coffee, 11));
+        Assert.Equal(before + 11 * ItemCatalog.FoundGoodsWeight, progress.Load(record), 2);
+        Assert.Equal(0, VoyageCentury.Core.Population.RecordProgress.HoldWeight(record));
+        record.Bags![ViewId.Cargo][1] = new ItemStack { Name = Coffee, Amount = 5 };
+        Assert.Equal(16, progress.Count(record, Coffee));
+        Assert.Equal(14, progress.RemoveItem(record, Coffee, 14));
+        Assert.Equal(2, progress.Count(record, Coffee));
+    }
+
     private static long Eloquence(ClientSession s)
     {
         return s.SkillLevel("SKILL_SPEECHCRAFT") * 1000000L + s.Character.SkillExperience.GetValueOrDefault("SKILL_SPEECHCRAFT");
     }
 
     [Fact]
-    public async Task The_original_client_finds_its_goods_in_the_cabin_and_may_take_them_out_again()
+    public async Task The_original_client_finds_its_goods_in_the_cabin_as_many_as_the_ship_can_load()
     {
         var (client, _) = await JoinAsync("goods070", openVco: false);
         using var _c = client;
+        int loaded = 0;
         int slot = On("goods070", s =>
         {
-            Give(s, 4);
+            int fits = (int)((s.ShipLoadMax - s.ShipLoad) / ItemCatalog.Weight(Coffee));
+            Give(s, fits + 4);
             OpenTrader(s);
-            Assert.Equal(0, InBag(s, Coffee));
+            Assert.Equal((4, fits), (InBag(s, Coffee), InCabin(s, Coffee)));
+            loaded = fits;
+            Assert.True(s.ShipLoad <= s.ShipLoadMax);
             s.CloseShop();
             GoToDocker(s);
             return s.Cargo.First(p => p.Value.Name == Coffee).Key;
         });
         client.Command($"Select {ViewId.Cargo} 2 {slot}");
         await Pump(client, 400);
-        Assert.Equal(4, On("goods070", s => InBag(s, Coffee)));
-        Assert.Equal(0, On("goods070", s => InCabin(s, Coffee)));
+        Assert.Equal((loaded + 4, 0), On("goods070", s => (InBag(s, Coffee), InCabin(s, Coffee))));
     }
 
     [Fact]

@@ -38,7 +38,7 @@ public sealed partial class ClientSession
         }
         foreach (QuestProgress progress in Character.Quests)
         {
-            if (QuestBook.Find(progress.Id) is not { } quest || quest.ReturnTo == 0 || !QuestSatisfied(quest, progress)) continue;
+            if (QuestBook.TaskOf(progress) is not { } quest || quest.ReturnTo == 0 || !QuestSatisfied(quest, progress)) continue;
             marks.Add((quest.ReturnTo, quest.Id, QuestMarkReady, QuestTitle(quest)));
         }
         return marks;
@@ -69,5 +69,5 @@ public sealed partial class ClientSession
     private bool NeedsQuestsOption(NpcDefinition npc)
         => npc.Options.All(option => option.Action != OpenVCO.Protocol.DialogueAction.Quests)
            && npc.Extra.All(option => option.Option != QuestsOption)
-           && OfferedBy(npc.Id).Any();
+           && (OfferedBy(npc.Id).Any() || LockedAt(npc.Id).Any());
 }

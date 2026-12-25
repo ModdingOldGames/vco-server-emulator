@@ -131,6 +131,7 @@ public sealed partial class PartySummonTests
         int heal = Locked(server, () =>
         {
             Assert.True(leader.GiveItem("DJ007091", 3));
+            leader.Character.WorkRoute = 5; // "Requires Level 1 Armed Businessman"
             leader.GrantSkill("SKILL_LEECHCRAFT", 80);
             leader.RefreshStats();
             leader.SetSp(leader.MaxSp);
@@ -155,6 +156,7 @@ public sealed partial class PartySummonTests
             medic.RefreshStats();
             medic.SetSp(medic.MaxSp);
             Assert.True(medic.GiveItem("DJ007091", 5));
+            medic.Character.WorkRoute = 5;
             Teach(medic, "JIJIU");
             Teach(medic, "HL");
             return true;

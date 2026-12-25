@@ -187,6 +187,7 @@ public sealed partial class ClientSession
             SystemMessage("That cannot be mailed.");
             return;
         }
+        if (PetIsOut(item)) return;
         CharacterRecord? target = MailDirectory.Find(Context, recipient);
         if (target == null)
         {
@@ -204,7 +205,7 @@ public sealed partial class ClientSession
             return;
         }
         if (message.Length > ParcelMessageLength) message = message[..ParcelMessageLength];
-        var sent = new ItemStack { Name = item.Name, Photo = item.Photo, Amount = amount, Wear = item.Wear, MaxLoss = item.MaxLoss, Bonus = item.Bonus };
+        var sent = WithReadings(Part(item, amount));
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
         MailTake(view, index, amount, "(item mailed)");
         target.Parcels.Add(new ParcelEntry { Sender = Name, Date = MailDate(), Message = message, View = view, Item = sent });
@@ -310,11 +311,12 @@ public sealed partial class ClientSession
         if (Unstackable(item.Name)) return ReceiveGear(item.Name, item.Photo, item.Amount, note, item);
         if (IsMaterial(item.Name)) view = ViewId.BagArticle;
         Dictionary<int, ItemStack> slots = MailBagOf(view)!;
-        if ((view == ViewId.BagItems || IsMaterial(item.Name)) && item.Pet == null)
+        if ((view == ViewId.BagItems || IsMaterial(item.Name)) && !Economy.ItemQuality.Distinct(item))
         {
             foreach ((int used, ItemStack stack) in slots)
             {
-                if (stack.Name != item.Name) continue;
+                if (stack.Name != item.Name || Economy.ItemQuality.Distinct(stack)) continue;
+                KeepReadings(item);
                 stack.Amount += item.Amount;
                 Send(ViewPackets.UpdateItem(view, used, new PropertyBag { ["Amount"] = stack.Amount }), note);
                 return true;
@@ -322,6 +324,7 @@ public sealed partial class ClientSession
         }
         int slot = FreeSlot(slots, Capacity(view));
         if (slot == 0) return false;
+        KeepReadings(item);
         slots[slot] = item;
         Send(ViewPackets.AddItem(view, slot, ItemProperties(item, slot)), note);
         return true;

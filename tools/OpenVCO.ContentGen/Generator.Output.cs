@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using OpenVCO.Formats.I18n;
 using OpenVCO.Formats.Ini;
 
 namespace OpenVCO.ContentGen;
@@ -18,6 +19,9 @@ public sealed partial class Generator
                 "resource/UI/lang/china/mapped/namelist.idres (English names)", "resource/ini/window/switchscene.ini [selectpic]"),
             Scenes = _scenes.Values.OrderBy(s => s.Id),
         });
+        KeepGatesOnOpenGround();
+        ArriveInTheOpen();
+        AlignInstancePortals();
         Json.Write(Out("scenelinks.json"), new
         {
             Header = Header("map marks (exits, buildings, world-map ports)", "scene kinds", "Curated.cs exit tables", "see Evidence per link"),
@@ -59,9 +63,10 @@ public sealed partial class Generator
             Strings = Renamed(Merged(new SortedDictionary<string, string>(_client.Names, StringComparer.Ordinal), _extraStrings)),
         });
         // the names of the server-only articles (OVR, OVS, OVQ keys) for the OpenVCO client, which only knows the install's
-        // namelist: tools/sync-unity.sh copies the file to StreamingAssets/OpenVCO, UiText.Get reads it
+        // namelist: tools/sync-unity.sh copies the file to StreamingAssets/OpenVCO, UiText.Get reads it. The corrected names
+        // (NameFixes) too, or the client shows the install's name beside the server's texts
         Json.Write(Out("server-articles.json"), new SortedDictionary<string, string>(
-            _extraStrings.Where(p => _client.Name(p.Key) == null).ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal));
+            _extraStrings.Where(p => _client.Name(p.Key) == null).Concat(NameFixes).ToDictionary(p => p.Key, p => p.Value), StringComparer.Ordinal));
         WriteCatalogs(Out);
         WriteGameplay(Out);
         WriteResearch070(Out);
@@ -114,7 +119,7 @@ public sealed partial class Generator
         var titles = new SortedDictionary<int, string>();
         string placeholder = "$" + "{";
         foreach (IniEntry entry in _client.Ini("ini/window/task.ini").Global.Entries)
-            if (int.TryParse(entry.Key, out int id) && entry.Value is { Length: > 0 and < 90 } value && !value.Contains(placeholder)) titles[id] = Clean(value);
+            if (int.TryParse(entry.Key, out int id) && entry.Value is { Length: > 0 and < 90 } value && !value.Contains(placeholder)) titles[id] = TextFixes.Title(id) ?? Clean(value);
         Json.Write(Out("catalog-quests.json"), new { Header = Header("resource/ini/window/Tasks.ini", "resource/ini/window/task.ini (short titles only)"), Journal = journal, Titles = titles });
 
         // Recipes: makingitem.ini requirement lines per craftable item.
@@ -163,14 +168,21 @@ public sealed partial class Generator
     /// US_ALCHEMY4 (Alchemy's active stunt) and US_TOXIC (Medicine's passive) are both "Poisoning" in namelist.idres; the
     /// Suspend.ini hover title of US_ALCHEMY4 reads "Poison" [client]. The instant healing potions IDName00013050-13052 (治疗药水,
     /// suspend_goods.ini "Recover 100 points of HP ... for once") share their English names with the lasting ones 3637/3639/3641
-    /// (治愈药水): they are told apart by "(instant)" [server].
+    /// (治愈药水): they are told apart by "(instant)" [server]. IDName00000255 (鼠尾草, the herb sage) is "Affine Cudweed" in
+    /// English, while the recipes ask for "Sage": the English name of a wise man, IDName00006670. The herb carries both names [server].
+    /// Three command-weapon drawings lost the word "Drawing" in the English namelist and so had the name of a sword; mapped.ini
+    /// calls them drawings like the other 37 (NamelessDrawings) [client].
     /// </summary>
     private static readonly Dictionary<string, string> NameFixes = new(StringComparer.Ordinal)
     {
         ["US_ALCHEMY4"] = "Poison",
+        ["IDName00000255"] = "Sage (Affine Cudweed)",
         ["IDName00013050"] = "Low-level Healing Potion (instant)",
         ["IDName00013051"] = "Secondary Healing Potion (instant)",
         ["IDName00013052"] = "High-level Healing Potion (instant)",
+        ["IDName_XDJ001017"] = "Vice Admiral Command Sword Drawing",
+        ["IDName_XDJ001019"] = "Command Officer Falchion Drawing",
+        ["IDName_XDJ001027"] = "Vice Admiral Command Falchion Drawing",
     };
 
     private static SortedDictionary<string, string> Renamed(SortedDictionary<string, string> names)

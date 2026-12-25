@@ -108,6 +108,62 @@ public sealed class TitlesReputationTests
         Assert.Equal(20, fresh.NationAmity["Greece"]);
     }
 
+    /// <summary>Player report 2026-12-24: rank 5, but no title to choose. Ranks older than the title list get their titles.</summary>
+    [Fact]
+    public void A_rank_without_its_titles_gets_them_once_and_other_courts_titles_count()
+    {
+        var rules = new NobilityRules { FactionTitles = new() { ["Japanese"] = ["Samurai", "Ninja", "Rojin"] } };
+        var record = new CharacterRecord { Rank = 5, Titles = ["Merchant", "Ninja"] };
+        Assert.True(Nations.EnsureTitles(record, rules));
+        Assert.Equal(["Merchant", "Ninja", "Warrior", "Knight", "Chevalier", "Baronet"], record.Titles);
+        Assert.False(Nations.EnsureTitles(record, rules));
+        Assert.False(Nations.EnsureTitles(new CharacterRecord(), rules));
+    }
+
+    /// <summary>The Society tab's title box: only held titles, seen by others, kept over a new login, and "no title" again.</summary>
+    [ClientInstallFact]
+    public async Task The_title_is_chosen_from_the_held_ones_and_kept()
+    {
+        const string Name = "Ittitlepick";
+        static string Shown(GameClient client) => client.World.Self.Properties.TryGetValue("Title", out object? title) ? Convert.ToString(title) ?? "" : "";
+        using (GameClient first = await JoinAsync(Name))
+            OnServer(_ =>
+            {
+                // as in the report: raised to rank 5, the titles never stored; one from another court
+                Session(Name).Character.Rank = 5;
+                Session(Name).Character.Titles.Clear();
+                Session(Name).Character.Titles.Add("Samurai");
+                Session(Name).Save();
+                return 0;
+            });
+        using (GameClient noble = await JoinAsync(Name))
+        {
+            List<string> List() => noble.World.Table("TitleList")?.Rows.Select(row => Convert.ToString(row[0]) ?? "").ToList() ?? [];
+            Assert.True(await noble.PumpUntilAsync(() => List().Contains("Baronet"), Wait), "titles: " + string.Join(", ", List()));
+            Assert.Equal(["Samurai", "Hero", "Knight", "Chevalier", "Baronet"], List());
+            noble.Command("SetTitle Duke");
+            Assert.True(await HearAsync(noble, "You do not hold this title"));
+            Assert.Equal("", OnServer(_ => Session(Name).Character.Title));
+            noble.Command("SetTitle Baronet");
+            Assert.True(await noble.PumpUntilAsync(() => Shown(noble) == "Baronet", Wait));
+            using GameClient other = await JoinAsync("Ittitlewatch");
+            OnServer(_ =>
+            {
+                ClientSession me = Session(Name), viewer = Session("Ittitlewatch");
+                viewer.EnterScene(me.Scene);
+                (float x, float z) = me.Mover!.Now();
+                viewer.TeleportTo(x + 2, z);
+                return 0;
+            });
+            Assert.True(await other.PumpUntilAsync(() => other.World.Entities.Values.Any(e => e.Properties.TryGetValue("Name", out object? n) && Equals(n, Name)
+                && e.Properties.TryGetValue("Title", out object? t) && Equals(t, "Baronet")), Wait), "another captain does not see the title");
+        }
+        using GameClient again = await JoinAsync(Name);
+        Assert.True(await again.PumpUntilAsync(() => Shown(again) == "Baronet", Wait), "the title was not kept");
+        again.Command("SetTitle");
+        Assert.True(await again.PumpUntilAsync(() => Shown(again) == "" && OnServer(_ => Session(Name).Character.Title) == "", Wait), "no way back to no title");
+    }
+
     [ClientInstallFact]
     public void Quests_credit_the_nation_their_reward_names()
     {

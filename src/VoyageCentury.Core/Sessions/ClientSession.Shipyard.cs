@@ -35,7 +35,12 @@ public sealed partial class ClientSession
 
     public int ShipDamage => Math.Max(0, ShipHullMax - ShipHull) + Math.Max(0, FleetSailMax - ShipSail);
 
-    public int ShipRepairCost => ShipServiceFree ? 0 : ShipDamage * Sea.Data.Rules.RepairPricePerPoint + ShipArmWear * Yard.Rules.RepairPricePerPoint;
+    /// <summary>Hull and sails are mended for nothing on ships up to FreeRepairTier; crew, rams, hooks and armour still cost.</summary>
+    public bool ShipRepairFree => ShipServiceFree || ShipTier <= Sea.Data.Rules.FreeRepairTier;
+
+    public int ShipRepairCost => ShipServiceFree ? 0
+        : (ShipRepairFree ? 0 : ShipDamage * Sea.Data.Rules.RepairPricePerPoint)
+            + (ShipArmWear - ShipArmourWear) * Yard.Rules.RepairPricePerPoint + ShipArmourRepairCost;
 
     /// <summary>Hull, sail and the fitted ram / hook (their lost durability, ClientSession.SeaPvp.cs) the shipyard repairs.</summary>
     private bool ShipNeedsRepair => ShipDamage > 0 || ShipArmWear > 0;
@@ -62,8 +67,8 @@ public sealed partial class ClientSession
                 return true;
             }
             if (ProvisionsAboard >= need) return true;
-            SystemMessage($"Not enough provisions to set sail: your {Character.Sailors + Character.SailorsWounded} sailors need at least {need} "
-                + $"provisions aboard, you have {ProvisionsAboard}. A Docker sells provisions.", SystemMessageKind.Prompt);
+            SystemMessage($"Not enough provisions to set sail: your {Character.Sailors + Character.SailorsWounded} sailors need at least {need} provisions aboard, you have {ProvisionsAboard}. "
+                + "A Docker sells provisions.", SystemMessageKind.Prompt);
             return false;
         }
         SystemMessage("Your ship is a wreck. You have to have it repaired at the shipyard before you can sail off.", SystemMessageKind.Prompt);
@@ -85,12 +90,26 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, ShipyardOption.Buy, "Buy cannons, ammunition and ships"),
             (DialogueEntry.Option, ShipyardOption.Repair, ShipRepairCost > 0 ? $"Repair hull and sail ({ShipRepairCost} silver)" : "Repair hull and sail"),
             (DialogueEntry.Option, ShipyardOption.Rename, $"Rename the ship ({rules.RenamePrice} gold)"),
-            (DialogueEntry.Option, ShipyardOption.Sails, "Change the sails"),
             (DialogueEntry.Option, FleetOption.Menu, "Rebuild and refit"),
             (DialogueEntry.Option, ShipyardOption.SailOff, "Sail off"),
             (DialogueEntry.Option, ShipyardOption.Leave, "Goodbye"),
         };
-        Send(NpcMenuPacket(npcId, entries), "(shipyard menu)");
+        SendTalk(new TalkPage
+        {
+            Npc = npcId, Kind = "services", Back = 0, Speech = "Welcome to the shipyard. What does she need?", FactsTitle = "Your ship",
+            Facts =
+            [
+                new("Name", ShipName), new("Hull", $"{ShipHull} / {ShipHullMax}"), new("Sail", $"{ShipSail} / {FleetSailMax}"),
+                new("Sailors", $"{Character.Sailors} / {FleetSailorsMax}"), new("Wounded", $"{Character.SailorsWounded}"),
+                new("Cannons", $"{Character.CannonsLeft + Character.CannonsRight}"),
+            ],
+            Answers =
+            [
+                new(ShipyardOption.Buy, Note: "shop"),
+                new(ShipyardOption.Repair, Text: "Repair hull and sail", Note: ShipRepairCost > 0 ? $"{Silver(ShipRepairCost)} silver" : "", Why: ShipNeedsRepair ? "" : "nothing to repair"),
+                new(ShipyardOption.Rename, Text: "Rename the ship", Note: $"{Silver(rules.RenamePrice)} silver"),
+            ],
+        }, entries, "(shipyard menu)");
         return true;
     }
 
@@ -102,6 +121,7 @@ public sealed partial class ClientSession
         {
             case ShipyardOption.Buy:
                 OpenShipyard();
+                if (TalkPages) break;
                 ShipyardSay(npcId, "Cannons are on the first shelf, ammunition on the second. Click an item to buy it.");
                 break;
             case ShipyardOption.Repair:
@@ -111,7 +131,8 @@ public sealed partial class ClientSession
                 AskRenameShip();
                 break;
             case ShipyardOption.Sails:
-                ShowSailCloths(npcId);
+                // the old "Change the sails" (silver, no dye) is gone: sails are dyed in the dye window (ClientSession.OpenDye)
+                OpenDye(npcId);
                 break;
             case ShipyardOption.SailOff:
                 CloseShipyard();
@@ -119,17 +140,14 @@ public sealed partial class ClientSession
                 break;
             case ShipyardOption.Leave:
                 CloseShipyard();
+                if (TalkPages) { CloseMenu(); break; }
                 Send(NpcMenuPacket(npcId, [(DialogueEntry.Text, 0, $"Fair winds, {Name}.")]), "(shipyard goodbye)");
                 break;
             case ShipyardOption.Menu:
                 OpenShipyardMenu(npcId);
                 break;
             default:
-                int cloth = option - ShipyardOption.FirstSail;
-                if (cloth < 0 || cloth >= Sea.Data.SailCloths.Count) return false;
-                DyeSail(Sea.Data.SailCloths[cloth]);
-                ShowSailCloths(npcId);
-                break;
+                return false;
         }
         return true;
     }
@@ -143,7 +161,9 @@ public sealed partial class ClientSession
         var cannons = new List<string>();
         _yard[SeaPackets.YardEquipmentView] = cannons;
         Send(ViewPackets.Create(SeaPackets.YardEquipmentView, ViewId.ShopSlots), "(shipyard equipment)");
-        foreach (CannonDefinition cannon in data.Cannons.Where(entry => entry.Sold).Take(ViewId.ShopSlots))
+        // the grade-1 Cannon everywhere, higher grades where the period sources sell them (CannonDefinition.Ports, SHOP-02)
+        string? place = Gameplay.ShipyardOf(Scene)?.Place;
+        foreach (CannonDefinition cannon in data.Cannons.Where(entry => entry.SoldAt(place)).Take(ViewId.ShopSlots))
         {
             cannons.Add(cannon.Name);
             var item = new PropertyBag
@@ -162,6 +182,10 @@ public sealed partial class ClientSession
                 ["Flight"] = Sea.CannonReach(cannon),
             };
             ItemCatalog.Extend(item, cannon.Name);
+            // SHOP-02: a grade-N gun needs a level-N ship and Cannon Fight N (the purchase check below); the client's shop cell
+            // turns red and its tooltip names the need from NeedShipLevel (ItemUsability: ship level and US_CANNON for cannons).
+            // itemprops.json carries it for every shop gun already; it is set from the grade so cell and check cannot differ.
+            item["NeedShipLevel"] = cannon.Grade;
             item["Cost"] = cannon.Price;
             item["ShowPrice"] = cannon.Price;
             Send(ViewPackets.AddItem(SeaPackets.YardEquipmentView, cannons.Count, SeaPackets.Known(item)), "(shipyard cannon)");
@@ -347,6 +371,7 @@ public sealed partial class ClientSession
             AddAmmunition(name, lot * quantity);
             SystemMessage($"{lot * quantity} rounds were loaded into the magazine ({Character.Ammunition![name]} aboard).");
             Save();
+            PurchaseSound();
             Log.Info(Tag, $"{Name} buys {lot * quantity} x {name} for {cost}");
             return true;
         }
@@ -402,6 +427,7 @@ public sealed partial class ClientSession
             }
             RefreshLoad();
             Save();
+            PurchaseSound();
             Log.Info(Tag, $"{Name} buys {quantity} x {name} for {cost}");
             return true;
         }
@@ -441,6 +467,7 @@ public sealed partial class ClientSession
             SendShipDetails();
             SystemMessage($"{mounted} cannon(s) mounted: {Character.CannonsLeft} to port, {Character.CannonsRight} to starboard.");
             Save();
+            PurchaseSound();
             Log.Info(Tag, $"{Name} mounts {mounted} x {name}");
         }
         return true;
@@ -490,8 +517,17 @@ public sealed partial class ClientSession
     private void EmergencyRepair()
     {
         ShipRules rules = Sea.Data.Rules;
+        if (ShipRepairFree)
+        {
+            // only the worn ram, hook or armour is beyond his purse: hull and sails cost nothing
+            SetShipHull(ShipHullMax);
+            SetShipSail(FleetSailMax);
+            SystemMessage("Your ship has been repaired free of charge.");
+            Save();
+            return;
+        }
         int target = Math.Max(rules.SunkDurability + 1, ShipHullMax * Math.Clamp(rules.EmergencyRepairPercent, 1, 100) / 100);
-        int paid = ShipServiceFree ? 0 : Math.Min(Money, Math.Max(0, target - ShipHull) * rules.RepairPricePerPoint);
+        int paid = Math.Min(Money, Math.Max(0, target - ShipHull) * rules.RepairPricePerPoint);
         if (paid > 0) SetMoney(Money - paid);
         SetShipHull(Math.Max(ShipHull, target));
         if (ShipSail < FleetSailMax / 4) SetShipSail(FleetSailMax / 4);
@@ -577,47 +613,6 @@ public sealed partial class ClientSession
         Save();
         Log.Info(Tag, $"{Name} renames the ship to {name}");
         return true;
-    }
-
-    public bool DyeSail(string what)
-    {
-        SailClothDefinition? cloth = Sea.Data.SailCloths.FirstOrDefault(entry =>
-            entry.Cloth.ToString() == what
-            || (entry.Item.Length > 0 && entry.Item == what)
-            || entry.Name.Equals(what, StringComparison.OrdinalIgnoreCase));
-        if (cloth == null) return false;
-        DyeSail(cloth);
-        return true;
-    }
-
-    public void DyeSail(SailClothDefinition cloth)
-    {
-        if (cloth.Cloth == Character.SailCloth)
-        {
-            SystemMessage("Your ship already carries those sails.");
-            return;
-        }
-        if (!PayShipyard(cloth.Price)) return;
-        Character.SailCloth = cloth.Cloth;
-        Properties["S/SailTex"] = cloth.Cloth;
-        SendShipDetails();
-        if (AtSea) SetProperty("S/SailTex", cloth.Cloth, visibleToOthers: true);
-        SystemMessage($"New sails were bent on: {cloth.Name}. You will see them when you next put to sea.");
-        Save();
-        Log.Info(Tag, $"{Name} changes sails to {cloth.Cloth}");
-    }
-
-    private void ShowSailCloths(int npcId)
-    {
-        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, "Which sails shall we bend on, captain?") };
-        List<SailClothDefinition> cloths = Sea.Data.SailCloths;
-        for (int i = 0; i < cloths.Count && ShipyardOption.FirstSail + i <= ShipyardOption.Last; i++)
-        {
-            string mark = cloths[i].Cloth == Character.SailCloth ? " (current)" : cloths[i].Price > 0 ? $" ({cloths[i].Price} gold)" : "";
-            entries.Add((DialogueEntry.Option, ShipyardOption.FirstSail + i, cloths[i].Name + mark));
-        }
-        entries.Add((DialogueEntry.Option, ShipyardOption.Menu, "Back"));
-        Send(NpcMenuPacket(npcId, entries), "(sail cloths)");
     }
 
     private void ShipyardSay(int npcId, string text)

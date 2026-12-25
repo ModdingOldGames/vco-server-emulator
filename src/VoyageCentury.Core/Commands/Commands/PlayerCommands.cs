@@ -86,16 +86,21 @@ public sealed class AdjShipSpeedCommand : ITextCommand
     }
 }
 
+/// <summary>"SetTitle &lt;title&gt;" (the Society tab's title box): one of the titles the captain holds; "SetTitle" alone is
+/// the box's first entry and shows no title [RE wn_3dwnd CDlgRole: entry 0 sends an empty name].</summary>
 public sealed class SetTitleCommand : ITextCommand
 {
-    private const int LongestTitle = 30;
 
     public IEnumerable<string> Names => ["SetTitle"];
 
     public bool Execute(ClientSession session, string[] words)
     {
         string title = string.Join(' ', words.Skip(1));
-        if (title.Length > LongestTitle) title = title[..LongestTitle];
+        if (title.Length > 0 && !session.Character.Titles.Contains(title))
+        {
+            session.SystemMessage("You do not hold this title.");
+            return true;
+        }
         session.Character.Title = title;
         session.SetProperty("Title", title, visibleToOthers: true);
         session.Save();
@@ -269,7 +274,7 @@ public sealed class TakeUpCommand : ITextCommand
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["VoyageLog", "Bounty", "Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
+    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -277,6 +282,9 @@ public sealed class WorldActionCommands : ITextCommand
         {
             case "VoyageLog":
                 session.VoyageLog(words);
+                return true;
+            case "Talk":
+                session.TalkCommand(words);
                 return true;
             case "Bounty":
                 session.BountyCommand(words);
@@ -325,6 +333,18 @@ public sealed class SlashCommands
         {
             case "/prologue":
                 session.StartPrologue();
+                break;
+            case "/room" when words.Length == 3 && words[1] == "use":
+                session.UseInRoom(words[2]);
+                break;
+            case "/room" when words.Length == 2 && words[1] == "nocamps":
+                session.ShowsCamps = false; // his files are damaged: what he does not see must not stop him
+                break;
+            case "/roomstate" when words.Length is 1 or 3:
+                session.SetRoomState(words.Length > 1 ? words[1] : "", words.Length > 1 ? words[2] : "");
+                break;
+            case "/room" when words.Length == 2 && words[1] == "out":
+                session.LeaveUnreadableRoom();
                 break;
             case "/charmodel" when words.Length == 2:
                 session.SetCharacterModel(words[1]);
@@ -542,12 +562,25 @@ public sealed class SlashCommands
                     string.Join(' ', words.Skip(1)).Replace("\\n", "\n")), "(script test)");
                 break;
             case "/storm":
-                // GM: /storm (gather one ahead) | /storm now (caught at once) | /storm off
-                if (!session.OnOcean) { session.SystemMessage("Storms happen on the high seas (world map) only."); break; }
-                if (words.Length > 1 && words[1] == "off") session.EndStorm("storm off");
-                else if (words.Length > 1 && words[1] == "now") session.CatchInStorm();
-                else session.GatherStormAhead();
+            {
+                // GM: /storm (one drifts 25 units ahead) | /storm now (caught at once) | /storm off (out of it)
+                SeaWorld sea = SeaWorld.Of(session.Context);
+                if (session.InStorm)
+                {
+                    if (words.Length > 1 && words[1] == "off") sea.LeaveStorm(session, "storm off");
+                    break;
+                }
+                if (!session.OnOcean || session.Mover == null) { session.SystemMessage("Storms happen on the high seas (world map) only."); break; }
+                if (words.Length > 1 && words[1] == "now") sea.CatchInStorm(session);
+                else if (words.Length == 1)
+                {
+                    (float shipX, float shipZ) = session.Mover.Now();
+                    double bow = session.Mover.HeadingNow() * Math.PI / 1800.0;
+                    float cloudX = shipX + (float)Math.Sin(bow) * 25f, cloudZ = shipZ + (float)Math.Cos(bow) * 25f;
+                    sea.RaiseStorm(session.Scene, cloudX, cloudZ, cloudX + 60f, cloudZ, SeaWorld.Now);
+                }
                 break;
+            }
             case "/weather" when words.Length == 1 || words[1] is "auto" or "hour" || words[1].Length > 0 && char.IsLetter(words[1][0]) && words[1] != "off":
             {
                 // GM: /weather (show) | /weather <state> [city] (held for everybody in the city) | /weather auto [city] (its

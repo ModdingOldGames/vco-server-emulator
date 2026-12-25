@@ -119,6 +119,7 @@ public sealed partial class ClientSession
     public void Save()
     {
         if (!Persistent) return;
+        GiveWaitingStarterClothes();
         SnapshotPosition();
         StoreBuffs();
         Context.Accounts.Save();

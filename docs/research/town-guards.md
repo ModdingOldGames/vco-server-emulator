@@ -4,7 +4,7 @@ Owner decision 2026-12-21: guards in the cities, docks and suburbs attack PvP-ma
 server does it. Code: `Data/CityGuards.cs` (posts), `Sessions/ClientSession.Guards.cs` (talk, cursor, arrest),
 `Sessions/World.cs` `TickMonsters` (sight, pursuit, leash), `Sessions/ClientSession.Pvp.cs` `CheckGuards` (entry),
 `OpenVCO.Bots` (`WorldAtlas.GuardedTown`, `Navigator`, `LeaveGuardedTownBehaviour`). Rules: `PvpRules.Guard*`,
-`TownGuards`, `GuardLeash`, `GuardPursuit` (rules.json "Pvp"). Player guide: docs/guides/pvp.md "City guards".
+`TownGuards`, `GuardLeash`, `GuardPursuit` (the defaults in `src/VoyageCentury.Core/Data/PvpRules.cs`; rules.json has no "Pvp" section, though one would override them). Player guide: docs/guides/pvp.md "City guards".
 Tests: `tests/OpenVCO.Integration.Tests/TownGuardsTests.cs`.
 
 ## Sources
@@ -76,7 +76,7 @@ walk 3 m or more, a beat of that size (at most 20 m); the rest hold their posts.
 ## Patrols
 
 Owner decision 2026-12-21: besides the standing posts, guards walk the streets and docks. Code: `Data/CityGuards.Patrols.cs`
-(layout at load), `Sessions/World.Patrol.cs` (walking), rules `PvpRules.GuardPatrols` and `Patrol*` (rules.json "Pvp"). No data
+(layout at load), `Sessions/World.Patrol.cs` (walking), rules `PvpRules.GuardPatrols` and `Patrol*` (`PvpRules.cs` defaults; no "Pvp" section in rules.json). No data
 file: the loops are laid out from the walk grid at load (about 0.2-0.3 s for all towns, in parallel). Tests:
 `tests/OpenVCO.Integration.Tests/GuardPatrolTests.cs`.
 
@@ -137,6 +137,8 @@ as town guards, in guarded towns).
 One city, one soldier: posts, patrols, gates and suburb (`GuardLooks`). A city where BBO shows guards keeps the model most of
 its posts have [bbo-live]; the others take the soldier of their culture (`PvpRules.GuardModelByCulture`, the culture from
 `data/game/town-chatter.json` "Cities"). Until 2026-12-23 patrols and gates went by region: red coats walked Istanbul.
+The night watch among the townsfolk took one of five European coats at random until 2026-12-24 (a red coat in Oslo); it now wears
+the city's look as well (`TownLife.WatchOf`, script "TownWatch").
 
 | Culture | Model | Cities | Basis |
 |---|---|---|---|

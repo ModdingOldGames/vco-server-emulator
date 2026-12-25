@@ -382,7 +382,7 @@ public sealed class DiscoveryFlowTests
         Assert.Equal(1, OnServer(_ => session.DiscoveryGrade)); // still the starter ship
         var (x, z) = OnServer(context =>
         {
-            session.ActiveShip.Model = 2011002; // level 2
+            session.ActiveShip.Model = 2011034; // level 2 (Armed Patrol Ship)
             session.ActiveShip.LevelMove = 11;
             var grid = SceneNavigation.ForMovement(context.Settings.ResourcePath, whale.Scene, atSea: true)!;
             return ClientSession.Afloat(grid, whale.X, whale.Z)!.Value;

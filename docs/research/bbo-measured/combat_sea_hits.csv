@@ -1,0 +1,12 @@
+direction,enemy_key,hits,mean_hull,min_hull,max_hull,mean_sails,min_sails,max_sails,mean_crew,min_crew,max_crew
+enemy_to_player,IDName00000288IDName00005653,10,0,0,0,0.4,0,1,0.2,0,1
+enemy_to_player,IDName00000290IDName00005640,41,1.414634,0,30,4.463415,0,10,0.219512,0,1
+enemy_to_player,IDName00000290IDName00005641,24,2.291667,0,50,9.875,0,19,0.125,0,1
+enemy_to_player,IDName00005683,201,2.348259,0,8,3.199005,0,8,0.20398,0,1
+enemy_to_player,IDName00005684,250,6.036,1,12,7.032,2,13,0.192,0,1
+enemy_to_player,IDName00005693,6,73.666667,73,75,6,6,6,0,0,0
+player_to_enemy,IDName00000288IDName00005653,13,59.769231,17,107,59.769231,17,107,0.923077,0,2
+player_to_enemy,IDName00000290IDName00005640,17,24.352941,15,44,24.352941,15,44,0.529412,0,1
+player_to_enemy,IDName00000290IDName00005641,13,28.538462,16,44,28.538462,16,44,0.461538,0,1
+player_to_enemy,IDName00005683,27,74.925926,21,329,74.925926,21,329,1.333333,0,7
+player_to_enemy,IDName00005684,18,141,61,335,141,61,335,2.555556,1,7

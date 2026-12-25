@@ -34,9 +34,11 @@ public sealed class FleetGroup
 public sealed class AuctionLot
 {
     public int Id { get; set; }
+    private string _item = "";
+    private int _photo;
     public string Seller { get; set; } = "";
-    public string Item { get; set; } = "";
-    public int Photo { get; set; }
+    public string Item { get => _item; set => _item = MistakenArticles.NameOf(value); }
+    public int Photo { get => MistakenArticles.PhotoOf(_item, _photo); set => _photo = value; }
     public int Amount { get; set; }
     /// <summary>Price of one piece (the buyer chooses how many of the lot to buy).</summary>
     public long Price { get; set; }
@@ -50,12 +52,18 @@ public sealed class AuctionLot
     public Dictionary<string, int>? Bonus { get; set; }
     public int Wear { get; set; }
     public int MaxLoss { get; set; }
+    /// <summary>ItemStack.FullPrice of the piece put up: it stays a full-price piece for the buyer, or back with the seller.</summary>
+    public bool FullPrice { get; set; }
+    /// <summary>The pet in a whistle put up for auction: it goes to the buyer, or back to the seller.</summary>
+    public PetRecord? Pet { get; set; }
+    /// <summary>What the treasure maps of the lot show (ItemStack.Maps).</summary>
+    public List<TreasureMapRecord>? Maps { get; set; }
 
     public bool HasQuality => Bonus is { Count: > 0 } || Wear > 0 || MaxLoss > 0;
 
     /// <summary>&lt;paramref name="amount"/&gt; pieces of the lot as bag articles, bonus and wear included.</summary>
     public ItemStack Copy(int amount)
-        => new() { Name = Item, Photo = Photo, Amount = amount, Bonus = Bonus == null ? null : new(Bonus), Wear = Wear, MaxLoss = MaxLoss };
+        => new() { Name = Item, Photo = Photo, Amount = amount, Bonus = Bonus == null ? null : new(Bonus), Wear = Wear, MaxLoss = MaxLoss, FullPrice = FullPrice, Pet = Pet?.Clone(), Maps = Maps?.Take(amount).ToList() };
 }
 
 /// <summary>A finished arena match (0.70 dlgBattleQuery / dlgHeroQuery / dlgConfrontQuery feeds).</summary>
@@ -84,8 +92,13 @@ public sealed class ArenaResult
     public string Token => DateTimeOffset.FromUnixTimeSeconds(At).ToLocalTime().ToString("MMdd-HHmm", System.Globalization.CultureInfo.InvariantCulture) + "#" + Id;
 }
 
-public sealed class Systems070Store
+public sealed class Systems070Store : System.Text.Json.Serialization.IJsonOnDeserializing
 {
+    /// <summary>Step of OwnedFullPrice the lots are at; a file without the field is from before.</summary>
+    public int FullPriceVersion { get; set; } = OwnedFullPrice.Current;
+
+    void System.Text.Json.Serialization.IJsonOnDeserializing.OnDeserializing() => FullPriceVersion = 0;
+
     public List<ArenaResult> Arena { get; set; } = [];
     public int NextMatch { get; set; } = 1;
     public List<FleetGroup> Fleets { get; set; } = [];
@@ -127,6 +140,7 @@ public sealed class Systems070Directory
         {
             Log.Error("Systems070", $"Load failed: {exception.Message}");
         }
+        if (OwnedFullPrice.Apply(_store, seller => context.Accounts.AccountOf(seller) is { } account && context.Settings.IsBotAccount(account))) Save();
     }
 
     public static Systems070Directory Of(ServerContext context) => Directories.GetValue(context, key => new Systems070Directory(key));
@@ -135,8 +149,7 @@ public sealed class Systems070Directory
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
+            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -297,7 +310,8 @@ public sealed class Systems070Directory
         {
             Id = _store.NextLot++, Seller = seller, Item = item, Photo = photo, Amount = amount, Price = price, ListedAt = now,
             ExpiresAt = now + hours * 3600L, Password = password,
-            Bonus = copy?.Bonus is { Count: > 0 } bonus ? new(bonus) : null, Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0,
+            Bonus = copy?.Bonus is { Count: > 0 } bonus ? new(bonus) : null, Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0, FullPrice = copy?.FullPrice == true,
+            Pet = copy?.Pet?.Clone(), Maps = copy?.Maps,
         };
         _store.Lots.Add(lot);
         if (save) Save(); else _dirty = true;
@@ -313,6 +327,7 @@ public sealed class Systems070Directory
     {
         Economy.MarketLedger.Of(_context).Record(Economy.MarketLedger.Auction, lot.Item, Math.Min(amount, lot.Amount), lot.Price, 0, lot.Seller, buyer, at,
             lot.HasQuality ? lot.Copy(1) : null);
+        lot.Maps?.RemoveRange(0, Math.Min(amount, lot.Maps.Count));
         lot.Amount -= amount;
         if (lot.Amount <= 0) _store.Lots.Remove(lot);
         if (save) Save(); else _dirty = true;

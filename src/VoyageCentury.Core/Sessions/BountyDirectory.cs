@@ -637,8 +637,9 @@ public sealed partial class BountyDirectory
         Sea.Dress(ship, SeaShipLooks.Pirate, sheet.Prefix, sheet.Scene, sheet.X, sheet.Z, SeaShipLooks.Seed(sheet.Name));
         if (sheet.SailCloth != 0) ship.SailCloth = sheet.SailCloth;
         ship.Flag = sheet.Flag;
-        // half an ordinary ship's experience in the fight and no prize money: the poster pays the rest
-        ship.HitExperiencePercent /= 2;
+        // half an ordinary ship's experience in the fight and no prize money: the poster pays the rest. Experience comes from the
+        // hull shot away, so the hull he was given on top is left out: it makes him harder, not richer
+        ship.HitExperiencePercent = ship.HitExperiencePercent * 50 / Math.Max(100, sheet.HullPercent);
         ship.Gold = 0;
         return ship;
     }
@@ -707,12 +708,12 @@ public sealed partial class BountyDirectory
         MarketPricing pricing = MarketPricing.Of(_context);
         long purse = 600 + 160L * level;
         // the hardest things he can make, the ones an order can ask several of before the single masterpieces
-        List<RecipeDefinition> recipes = RecipesFor(session, craft).OrderBy(r => pricing.Reference(r.Name) * 2 > purse).ThenByDescending(r => r.SkillLevel)
+        List<RecipeDefinition> recipes = RecipesFor(session, craft).OrderBy(r => _context.Data.PriceOf(r.Name) * 2L > purse).ThenByDescending(r => r.SkillLevel)
             .ThenBy(r => r.Name, StringComparer.Ordinal).Take(8).ToList();
         if (recipes.Any(r => r.SkillLevel >= level - 40)) recipes.RemoveAll(r => r.SkillLevel < level - 40);
         if (recipes.Count == 0) return null;
         RecipeDefinition recipe = Pick(recipes, random);
-        long price = Math.Max(1, pricing.Reference(recipe.Name));
+        long price = Math.Max(1, _context.Data.PriceOf(recipe.Name));
         int amount = Math.Clamp((int)(purse * (0.7 + 0.6 * random.NextDouble()) / price), purse >= 2 * price ? 2 : 1,
             ClientSession.Unstackable(recipe.Name) ? Rules.MaxWearables : Rules.MaxOrderAmount); // clothes and arms take a slot each
         // trade goods go into the hold: no more than a starter ship carries
@@ -734,7 +735,8 @@ public sealed partial class BountyDirectory
     {
         MarketPricing pricing = MarketPricing.Of(_context);
         MarketLedger ledger = MarketLedger.Of(_context);
-        double cheapest = Math.Min(pricing.NpcSell(item) is > 0 and long shop ? shop : double.MaxValue, ledger.PriceOf(item));
+        double cheapest = Math.Min(pricing.NpcSell(item) is > 0 and long shop ? shop : double.MaxValue,
+            pricing.ShopMade(item) ? double.MaxValue : ledger.PriceOf(item)); // bots sell one of these at the full price only: an offer counts, their low bid does not
         foreach (MarketOffer offer in ledger.Offers(item)) if (!offer.Buying) cheapest = Math.Min(cheapest, offer.Unit);
         return (int)Math.Min(int.MaxValue, amount * Math.Min(pricing.NpcBuyBack(item), cheapest * 0.9));
     }

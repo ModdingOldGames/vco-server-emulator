@@ -98,8 +98,7 @@ public sealed class ColonyDirectory
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
+            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

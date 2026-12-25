@@ -475,7 +475,8 @@ namespace OpenVCO.Bots.Knowledge
                 foreach (object? t in MiniJson.AsList(q.Get("Targets")))
                     if (t is Dictionary<string, object?> target && target.Str("Name").Length > 0) quest.Targets.Add((target.Str("Name"), Math.Max(1, target.Int("Amount"))));
                 quest.Gated = q.Str("Event").Length > 0 || (quest.Kind != "Kill" && quest.Kind != "Bring" && MiniJson.AsList(q.Get("Requires")).Count > 0)
-                    || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || q.Get("Repeatable") is true;
+                    || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || q.Int("MinWeapon") > 1 || q.Int("WaitDays") > 0
+                    || q.Get("Repeatable") is true;
                 Quests[id] = quest;
             }
         }
@@ -680,6 +681,10 @@ namespace OpenVCO.Bots.Knowledge
 
         /// <summary>Base price of an article (items.json Goods Price; hand-made first, then generated); 0 = unknown.</summary>
         public int PriceOf(string item) => _prices.TryGetValue(item, out int price) ? price : 0;
+
+        /// <summary>Articles made cheaply of shop goods -> the most a merchant, and so a bot, pays for one (the server's
+        /// GameData.ShopMadeCaps, handed over by the bots' host); empty when the bots run without one.</summary>
+        public IReadOnlyDictionary<string, int> ShopMadeCaps { get; set; } = new Dictionary<string, int>();
 
         /// <summary>What an NPC shop (and the shipyard's supply list) charges for an article: items.json Goods ShopPrice when
         /// set (gatherables at the BBO live price, docs/market-prices.md section 8), else the base price; 0 = unknown.</summary>

@@ -85,9 +85,10 @@ public sealed partial class ClientSession
         GuildMember? self = guild?.Member(Name);
         if (guild != null && self != null)
         {
-            entries.Add((DialogueEntry.Text, 0,
-                $"You serve the guild {guild.Name} as {GuildDuty.Name(self.Duty)}. It has {guild.Members.Count} of {guild.MemberLimit} members. "
-                + GuildProgress.Status(Context, guild) + " Commercialization tasks (metals or timbers of one level) raise it."));
+            // one entry per sentence group: glued together the guild's name in the middle kept every language in English
+            entries.Add((DialogueEntry.Text, 0, $"You serve the guild {guild.Name} as {GuildDuty.Name(self.Duty)}. It has {guild.Members.Count} of {guild.MemberLimit} members."));
+            entries.Add((DialogueEntry.Text, 0, GuildProgress.Status(Context, guild)));
+            entries.Add((DialogueEntry.Text, 0, "Commercialization tasks (metals or timbers of one level) raise it."));
             for (int i = 0; i < GuildDonations.Length; i++)
                 if (Money >= GuildDonations[i]) entries.Add((DialogueEntry.Option, GuildDonateOption + i, $"Give {GuildDonations[i]:N0} silver to the guild fund"));
             if (GuildProgress.BestTask(this) is { } task)

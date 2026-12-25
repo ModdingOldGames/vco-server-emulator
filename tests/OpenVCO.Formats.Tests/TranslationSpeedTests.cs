@@ -28,7 +28,7 @@ public class TranslationSpeedTests
         foreach (string path in Directory.GetFiles(Folder(lang), "*.json").Order(StringComparer.Ordinal))
         {
             string name = Path.GetFileNameWithoutExtension(path);
-            if (name is "provenance" or "strings" or "official-strings" or "hover-by-english") continue;
+            if (name is "provenance" or "strings" or "official-strings" or "hover-by-english" or "goods") continue;
             var table = FlatJson.Parse(File.ReadAllText(path));
             forward.AddTable(table);
             var turned = new Dictionary<string, string>(StringComparer.Ordinal);

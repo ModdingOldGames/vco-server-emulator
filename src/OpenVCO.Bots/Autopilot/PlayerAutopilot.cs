@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Client;
@@ -104,6 +105,8 @@ namespace OpenVCO.Bots.Autopilot
         public bool StartHarvest(string node)
         {
             Profile.Harvest.Node = node;
+            // an agricultural district is farmed, not just searched: rows, hoe, harvest (no seed chosen: the field's wild seeds)
+            if (Context.Atlas.Nodes.FirstOrDefault(n => n.Id == node)?.Skill == Crops070.Skill) return StartPlanting("", node);
             return Begin(AutopilotMode.Harvest, Harvest);
         }
 

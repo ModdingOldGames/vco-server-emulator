@@ -11,11 +11,18 @@ public static class LocalizedText
     private static readonly HashSet<string> Keep = new(StringComparer.Ordinal)
     {
         "Kind", "Id", "T", "Mark", "Query", "Icon", "Group", "Groups", "Key", "Keys", "Command", "Scene", "Model", "File", "Shot",
-        "Npc", "Target", "Item", "Items", "Skill", "Link", "Url", "Picture", "Category", "State",
+        "Npc", "Props", "Target", "Item", "Items", "Skill", "Link", "Url", "Picture", "Category", "State",
     };
 
     /// <summary>The JSON with every display string translated (fields in <see cref="Keep"/> stay as they are).</summary>
-    public static string Json(string json, Translator text)
+    public static string Json(string json, Translator text) => Json(json, text, (line, _) => text.Translate(line));
+
+    /// <summary>A Codex page, list or search result: its lines are put together from names and links (<see cref="CodexText"/>).
+    /// The body of a guide comes translated (<see cref="Markdown"/>), only the names of its links are still English.</summary>
+    public static string Codex(string json, Translator text, bool guide = false)
+        => Json(json, text, (line, body) => guide && body ? CodexText.Links(line, text) : CodexText.Line(line, text));
+
+    private static string Json(string json, Translator text, Func<string, bool, string> translate)
     {
         if (text.IsEnglish || json.Length == 0) return json;
         JsonNode? root;
@@ -28,11 +35,11 @@ public static class LocalizedText
             return json;
         }
         if (root == null) return json;
-        Walk(root, text, "");
+        Walk(root, translate, false);
         return root.ToJsonString(VoyageCentury.Core.Data.Codex.CodexBook.Wire);
     }
 
-    private static void Walk(JsonNode node, Translator text, string field)
+    private static void Walk(JsonNode node, Func<string, bool, string> translate, bool body)
     {
         switch (node)
         {
@@ -40,9 +47,10 @@ public static class LocalizedText
                 foreach (string name in obj.Select(p => p.Key).ToList())
                 {
                     JsonNode? child = obj[name];
-                    if (child == null || Keep.Contains(name)) continue;
-                    if (child is JsonValue value && value.TryGetValue(out string? s)) obj[name] = Translate(s, text);
-                    else Walk(child, text, name);
+                    // "Groups" of a list are names the client sends back; those of a search result hold the hits
+                    if (child == null || Keep.Contains(name) && !(name == "Groups" && child is JsonArray { Count: > 0 } a && a[0] is JsonObject)) continue;
+                    if (child is JsonValue value && value.TryGetValue(out string? s)) obj[name] = s.Length == 0 ? s : translate(s, body);
+                    else Walk(child, translate, body || name == "Blocks");
                 }
                 break;
             case JsonArray array:
@@ -50,14 +58,12 @@ public static class LocalizedText
                 {
                     JsonNode? child = array[i];
                     if (child == null) continue;
-                    if (child is JsonValue value && value.TryGetValue(out string? s)) array[i] = Translate(s, text);
-                    else Walk(child, text, field);
+                    if (child is JsonValue value && value.TryGetValue(out string? s)) array[i] = s.Length == 0 ? s : translate(s, body);
+                    else Walk(child, translate, body);
                 }
                 break;
         }
     }
-
-    private static string Translate(string s, Translator text) => s.Length == 0 ? s : text.Translate(s);
 
     /// <summary>
     /// A guide's Markdown in another language, unit by unit as tools/i18n/extract.py cuts it (the keys of
@@ -78,9 +84,10 @@ public static class LocalizedText
             else foreach (string line in paragraph) output.Append(line).Append('\n');
             paragraph.Clear();
         }
-        foreach (string raw in markdown.Replace("\r", "").Split('\n'))
+        string[] lines = markdown.Replace("\r", "").Split('\n');
+        for (int i = 0; i < lines.Length; i++)
         {
-            string line = raw.TrimEnd();
+            string raw = lines[i], line = raw.TrimEnd();
             if (line.StartsWith("```", StringComparison.Ordinal))
             {
                 Flush();
@@ -103,6 +110,10 @@ public static class LocalizedText
             {
                 Flush();
                 string unit = line.Trim();
+                // a list item goes on in the indented lines under it (CodexMarkdown): one sentence, one key
+                if (Item.IsMatch(line))
+                    while (i + 1 < lines.Length && lines[i + 1].StartsWith("  ", StringComparison.Ordinal) && lines[i + 1].Trim().Length > 0 && !Item.IsMatch(lines[i + 1]))
+                        unit += " " + lines[++i].Trim();
                 string indent = line[..(line.Length - line.TrimStart().Length)];
                 output.Append(Separator.IsMatch(line) ? line : indent + (text.Exact(unit) ?? unit)).Append('\n');
                 continue;
@@ -114,5 +125,6 @@ public static class LocalizedText
     }
 
     private static readonly System.Text.RegularExpressions.Regex Unit = new(@"^\s*(#{1,6}\s|[-*+]\s|\d+\.\s|\|)");
+    private static readonly System.Text.RegularExpressions.Regex Item = new(@"^\s*([-*+]\s|\d+[.)]\s)");
     private static readonly System.Text.RegularExpressions.Regex Separator = new(@"^\s*\|[\s:|-]+\|?\s*$");
 }

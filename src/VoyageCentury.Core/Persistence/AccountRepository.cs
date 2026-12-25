@@ -33,6 +33,49 @@ public sealed class AccountRepository
             _accounts = migrated;
             SaveLocked();
         }
+        MigrateShipHulls(backend);
+    }
+
+    /// <summary>Owned ships onto the current hulls (ShipHullMigration), once, with a backup of the store first.</summary>
+    private void MigrateShipHulls(IAccountBackend backend)
+    {
+        if (!_accounts.Values.SelectMany(account => account.Characters ?? []).Any(character => character.ShipHullsVersion < ShipHullMigration.Current))
+            return;
+        try
+        {
+            backend.Backup("pre-shiphulls");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Accounts", $"Backup before the ship hull migration failed, ships left on their old hulls: {exception.Message}");
+            return;
+        }
+        int moved = ShipHullMigration.Apply(_accounts.Values);
+        Log.Info("Accounts", $"Ship hulls brought up to step {ShipHullMigration.Current} for {moved} characters");
+        SaveLocked();
+    }
+
+    /// <summary>Clothes and arms the players owned before the crafting prices, marked once as full-price pieces
+    /// (OwnedFullPrice), with a backup of the store first. The marks and the step go into one file, written whole or not at
+    /// all: a start that breaks off leaves the old store and the next start does it. Needs the item catalogue loaded.</summary>
+    public void MarkOwnedFullPrice(Func<string, bool> isBot)
+    {
+        lock (_gate)
+        {
+            if (!_accounts.Values.Any(OwnedFullPrice.Due)) return;
+            try
+            {
+                _backend.Backup("pre-fullprice");
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Log.Error("Accounts", $"Backup before marking owned clothes and arms failed, left for the next start: {exception.Message}");
+                return;
+            }
+            int marked = OwnedFullPrice.Apply(_accounts, isBot);
+            Log.Info("Accounts", $"{marked} clothes and arms owned before the crafting prices keep their full shop price");
+            SaveLocked();
+        }
     }
 
     /// <summary>
@@ -120,6 +163,13 @@ public sealed class AccountRepository
             AccountRecord record = _accounts[account];
             return record.SharedStorage ??= [];
         }
+    }
+
+    /// <summary>The key of the account a character belongs to, null when there is none.</summary>
+    public string? AccountOf(string character)
+    {
+        lock (_gate)
+            return _accounts.FirstOrDefault(account => account.Value.Characters.Any(c => c.Name.Equals(character, StringComparison.OrdinalIgnoreCase))).Key;
     }
 
     public CharacterRecord? FindCharacter(string name)
@@ -210,11 +260,17 @@ public sealed class AccountRepository
         }
     }
 
+    /// <summary>How often the account file was written: a change made before the number rose is on the disk.</summary>
+    public long Writes { get { lock (_gate) return _writes; } }
+
+    private long _writes;
+
     private void SaveLocked()
     {
         try
         {
             _backend.Save(_accounts);
+            _writes++;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

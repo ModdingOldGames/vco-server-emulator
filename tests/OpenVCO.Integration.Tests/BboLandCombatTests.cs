@@ -8,7 +8,7 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// Land combat, experience and recovery rules taken from the tester's BBO live research log (docs/research/bbo-deep/land.md, research
+/// Land combat, experience and recovery rules taken from the research character's BBO live research log (docs/research/bbo-deep/land.md, research
 /// checkpoint 20261221T1420Z): swing intervals, hit ratings and the hit floor, fast monsters, the Bare-handed share, the killing
 /// blow's experience, dodge from the weapon skill, attack without the weapon skill up to level 11, early damage and the HP / SP
 /// recovery (twice BBO's, owner decision 2026-12-21).
@@ -60,7 +60,7 @@ public sealed class BboLandCombatTests
         Assert.Equal(121, combat.BaseAttack + combat.SkillAttack(120));
         MonsterDefinition Mob(string name) => Context.Data.Monsters.Values.Where(m => m.Name == name).OrderBy(m => m.Id).First();
         double Blow(int addAt, string monster) => Math.Max(1, CombatRules.Raw(combat, combat.BaseAttack + addAt, Mob(monster).Defence));
-        // BBO means (the tester, research checkpoint 20261221T1420Z): Short Gun (AddAT 7) on a Crab 4.48 (n=56), on a Red Fox 4.47
+        // BBO means (BBO live, research checkpoint 20261221T1420Z): Short Gun (AddAT 7) on a Crab 4.48 (n=56), on a Red Fox 4.47
         // (n=247); Cutlass (4) on a Pheasant or Hedgehog 2.0 (n=127); falchion (5) on a Pheasant 2.82 (n=65); bare hands 1
         Assert.InRange(Blow(7, "Crab"), 4.0, 5.0);
         Assert.InRange(Blow(7, "Red Fox"), 3.8, 5.0);
@@ -86,7 +86,7 @@ public sealed class BboLandCombatTests
     public void Recovery_is_twice_BBO_flat_or_a_share_of_the_maximum_whichever_is_larger()
     {
         CharacterRules body = Context.Data.Rules.Character;
-        // BBO: 1 HP every 3.005 s at the tester's max HP (harmonic mean 396.6) and 1 SP every 4.998 s at max SP 210.9, 150 % sitting;
+        // BBO: 1 HP every 3.005 s at the research character's max HP (harmonic mean 396.6) and 1 SP every 4.998 s at max SP 210.9, 150 % sitting;
         // Reborn: twice that, the larger of a flat 1 HP / 1.5 s (1 SP / 2.5 s) and the same rate as a share of the maximum
         // (owner decision 2026-12-21)
         Assert.Equal(1500, body.HpRegenerationMilliseconds);
@@ -94,7 +94,7 @@ public sealed class BboLandCombatTests
         Assert.Equal(0.1678, body.HpRegenerationPercentPerSecond, 6);
         Assert.Equal(0.1897, body.SpRegenerationPercentPerSecond, 6);
         Assert.Equal(150, body.RestRegenerationPercent);
-        // at the tester's maxima: one point every 1.50 s and 2.50 s, twice BBO's
+        // at the research character's maxima: one point every 1.50 s and 2.50 s, twice BBO's
         Assert.InRange(6.0 / body.HpPerTick(397), 1.49, 1.51);
         Assert.InRange(6.0 / body.SpPerTick(211), 2.49, 2.51);
         // below the break-even the flat floor: 4 HP and 2.4 SP a 6 s tick (a starting character)
@@ -126,10 +126,10 @@ public sealed class BboLandCombatTests
             s.Character.Bags[ViewId.Equipped] = new Dictionary<int, ItemStack> { [4] = new ItemStack { Name = "IDName00000347", Amount = 1 } };
             s.RefreshStats();
             Assert.Equal("SKILL_SWORD", s.FightingSkill());
-            // as the tester with a sword at 4 and Bare-handed at 6-7 (her dodge 9 = the dress's 5 + 4): dodge 4, hit 100 (80 + 4 + 16)
+            // as the research character with a sword at 4 and Bare-handed at 6-7 (her dodge 9 = the dress's 5 + 4): dodge 4, hit 100 (80 + 4 + 16)
             Assert.Equal(4, s.Properties.Int("DodgeRatio"));
             Assert.Equal(100, s.Properties.Int("HitRatio"));
-            // attack 2 + the Cutlass's 4: the sword level adds nothing yet (the tester's AT stayed 5 + AddAT up to skill 11)
+            // attack 2 + the Cutlass's 4: the sword level adds nothing yet (the research character's AT stayed 5 + AddAT up to skill 11)
             Assert.Equal(6, s.Properties.Int("AT"));
             Research070Helpers.SetSkill(Context, s, "SKILL_SWORD", 20);
             s.RefreshStats();

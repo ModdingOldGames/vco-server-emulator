@@ -10,9 +10,14 @@ namespace VoyageCentury.Core.Sessions;
 /// sunk, and an NPC ship is after her or she was attacked within LeaveSceneLockSeconds; off when that ends, when she sinks or
 /// leaves the scene. [client data: the tracks; server: when a battle counts. The original client's DSceneMan never switched
 /// to SOUNDATTACK in the traces of docs/original-client-reference.md, so this is an OpenVCO addition on 0.70 data.]
+/// In an arena match, land or sea, the battle track plays from "Fight!" to the end of each round (ARENA-01; the owner's choice of
+/// 2026-12-24, a player remembers land PvP music); the Land Battle Arena's own ini names 1002_1 and 1012_1.
 /// </summary>
 public sealed partial class ClientSession
 {
+    /// <summary>Arena rounds play the scene's battle track (the piece is 0.70's, playing it then is our choice).</summary>
+    public const bool ArenaRoundMusic = true;
+
     private bool _battleMusic;
     private (int Scene, int Copy) _battleMusicScene;
 
@@ -34,7 +39,7 @@ public sealed partial class ClientSession
     /// new scene, where the client starts with the peace track).</summary>
     public void TickBattleMusic()
     {
-        bool on = InSeaBattle;
+        bool on = InSeaBattle || ArenaRoundMusic && ArenaDirectory.Of(Context).RoundOn(this);
         bool moved = _battleMusicScene != (Scene, Copy);
         if (moved)
         {

@@ -30,7 +30,7 @@ public sealed partial class CodexBook
     private string ItemLink(string key) => LinkTo("item", key, Name(key));
     private string SceneLink(int scene) => LinkTo("scene", scene.ToString(CultureInfo.InvariantCulture), SceneName(scene));
     private string QuestLink(int id) => _quests.Find(id) is { } q && QuestShown(q) ? LinkTo("quest", id.ToString(CultureInfo.InvariantCulture), QuestTitle(q)) : "";
-    private string SkillName(string key) => _skills.TryGetValue(key, out SkillInfo? s) ? s.Name : key is "" or "PROFESSION" ? "Profession" : Name(key);
+    private string SkillName(string key) => _skills.TryGetValue(key, out SkillInfo? s) ? s.Name : key == "SHIP_MOVE" ? "ship Maneuverability" : key is "" or "PROFESSION" ? "Profession" : Name(key);
     private string SkillLink(string key) => LinkTo("skill", key, SkillName(key));
 
     private CodexGo NpcGo(NpcDefinition n) => new() { Name = NpcLabel(n), Id = n.Id, Scene = n.Scene, X = n.X, Z = n.Z };
@@ -66,19 +66,22 @@ public sealed partial class CodexBook
     private static readonly Dictionary<string, string> WornOn = new()
     {
         ["BodyType"] = "Body", ["Hat"] = "Head", ["RightHand"] = "Right hand", ["LeftHand"] = "Left hand",
-        ["Badge"] = "Amulet", ["Necklace"] = "Neck", ["Ring"] = "Finger",
+        ["Badge"] = "Badge slot", ["Necklace"] = "Neck", ["Ring"] = "Finger",
     };
 
     private void ItemPage(string key, List<CodexBlock> b)
     {
-        string goods = ItemCatalog.Text(key, "GoodsType");
-        int level = ItemCatalog.Number(key, "Level");
-        Kv(b, "Type", ItemGroups.TryGetValue(goods, out var g) ? g.Group : goods);
+        string goods = GoodsTypeOf(key);
+        int level = LevelOf(key);
+        Kv(b, "Type", ItemGroups.TryGetValue(goods, out var g) ? g.Group : goods.Length > 0 ? goods : "Other");
         if (level > 0) Kv(b, "Level", level.ToString(CultureInfo.InvariantCulture));
         string need = ItemCatalog.Text(key, "NeedSkill");
         if (need.Length > 0) Kv(b, "Requires", SkillLink(need) + " " + ItemCatalog.Number(key, "NeedSkillLevel"));
+        else if (ItemCatalog.Text(key, "CraftSkill").Length > 0 && ItemCatalog.Number(key, "NeedAnySkillLevel") is > 0 and var any) // a hammer: either craft
+            Kv(b, "Requires", string.Join(" / ", ItemCatalog.Text(key, "NeedAnySkill").Split(',').Select(SkillLink)) + " " + any);
         if (ItemCatalog.Number(key, "NeedShipLevel") is > 0 and var shipLevel) Kv(b, "Ship level", shipLevel.ToString(CultureInfo.InvariantCulture));
-        if (WornOn.TryGetValue(ItemCatalog.Text(key, "WearProp"), out string? slot)) Kv(b, "Worn on", slot);
+        if (Sessions.ClientSession.Auxiliary(key)) Kv(b, "Worn on", "Either badge slot");
+        else if (WornOn.TryGetValue(ItemCatalog.Text(key, "WearProp"), out string? slot)) Kv(b, "Worn on", slot);
         int? sex = ItemCatalog.NeedSex(key);
         if (sex != null) Kv(b, "For", sex == ItemSex.Male ? "Men" : "Women");
         foreach ((string prop, string label) in ItemStats)
@@ -88,7 +91,7 @@ public sealed partial class CodexBook
         if (ItemCatalog.Number(key, "DFGMax") is > 0 and var dur) Kv(b, "Durability", N(dur));
         float weight = ItemCatalog.Weight(key);
         if (weight > 0) Kv(b, "Weight", weight.ToString("0.##", CultureInfo.InvariantCulture));
-        Kv(b, "Base price", N(_data.PriceOf(key)) + " silver");
+        if (!StarterClothes.Is(key)) Kv(b, "Base price", N(_data.PriceOf(key)) + " silver");
 
         if (BagSpace.Find(key) is { } unlock)
         {
@@ -99,6 +102,13 @@ public sealed partial class CodexBook
             P(b, "Made by players and never sold in a shop. One you have already used can still be sold or traded.");
         }
 
+        if (StarterClothes.Is(key))
+        {
+            H(b, "How to use it");
+            P(b, "Every character starts in these clothes. Right-click them to take them off or to put them on again; without any clothes you stand there in your underwear.");
+            P(b, "They have no bonuses and never wear out. You can store, trade or throw them away, but no shop pays for them and they cannot go up for auction.");
+        }
+
         if (goods == "Trade Goods")
             Note(b, "Bought from a Trader, trade goods stay in the ship's cabin until you sell them: they can't be stored, mailed or auctioned, and you can't return home with them aboard. Gathered, looted or quest goods lie in your bag and can be stored.");
 
@@ -106,12 +116,8 @@ public sealed partial class CodexBook
         if (_soldBy.TryGetValue(key, out var sellers))
         {
             H(b, "Sold by");
-            foreach (var group in sellers.GroupBy(s => PlaceOf(_data.Npcs[s.Npc].Scene)).OrderBy(x => x.Key, StringComparer.Ordinal).Take(40))
-            {
-                var first = group.First();
-                Li(b, string.Join(", ", group.Select(s => NpcLink(s.Npc)).Distinct()) + " - " + group.Key + " (" + N(first.Price) + " silver)");
-                sources++;
-            }
+            sources += Lines(b, sellers.GroupBy(s => PlaceOf(_data.Npcs[s.Npc].Scene)).OrderBy(x => x.Key, StringComparer.Ordinal).Select(group =>
+                $"{string.Join(", ", group.Select(s => NpcLink(s.Npc)).Distinct())} - {group.Key} ({N(group.First().Price)} silver)"));
         }
         var producers = _gameplay.ProducersOf(key);
         if (goods == "Trade Goods" && producers.Count > 0)
@@ -120,59 +126,53 @@ public sealed partial class CodexBook
             foreach (MarketPort port in producers.OrderBy(p => p.Place, StringComparer.Ordinal))
             {
                 int group = port.Groups.FirstOrDefault();
-                Li(b, (group > 0 ? LinkTo("scene", (group * 1000 + 2).ToString(CultureInfo.InvariantCulture), port.Place) : port.Place)
-                      + (port.Produces.TryGetValue(key, out int price) && price > 0 ? " (" + N(price) + " silver)" : ""));
+                string place = group > 0 ? LinkTo("scene", (group * 1000 + 2).ToString(CultureInfo.InvariantCulture), port.Place) : port.Place;
+                Li(b, port.Produces.TryGetValue(key, out int price) && price > 0 ? $"{place} ({N(price)} silver)" : place);
                 sources++;
             }
         }
         if (_droppedBy.TryGetValue(key, out var drops))
         {
             H(b, "Dropped by");
-            foreach (var d in drops.OrderByDescending(d => d.Chance).ThenBy(d => _monsterGroups[d.Group][0].Level).Take(40))
-            {
-                MonsterDefinition m = _monsterGroups[d.Group][0];
-                Li(b, LinkTo("monster", d.Group) + " (Lv " + m.Level + ") - " + d.Chance + "%" + (d.AmountMax > d.Amount ? ", " + d.Amount + "-" + d.AmountMax : d.Amount > 1 ? ", x" + d.Amount : ""));
-                sources++;
-            }
+            sources += Lines(b, drops.OrderByDescending(d => d.Chance).ThenBy(d => _monsterGroups[d.Group][0].Level).Select(d =>
+                LinkTo("monster", d.Group) + " (Lv " + _monsterGroups[d.Group][0].Level + ") - " + d.Chance + "%" + (d.AmountMax > d.Amount ? ", " + d.Amount + "-" + d.AmountMax : d.Amount > 1 ? ", x" + d.Amount : "")));
+        }
+        if (_outfitDrops.TryGetValue(key, out var outfitDrops))
+        {
+            H(b, "Found on");
+            foreach (var d in outfitDrops) { Li(b, LinkTo("monster", d.Group) + " - " + d.Chance.ToString("0.#", CultureInfo.InvariantCulture) + "%"); sources++; }
         }
         if (_drawingDrops.TryGetValue(key, out var drawingDrops))
         {
             H(b, "Found on");
-            foreach (var d in drawingDrops.Take(30)) { Li(b, LinkTo("monster", d.Group) + " - " + d.Chance + "%"); sources++; }
+            sources += Lines(b, drawingDrops.Select(d => LinkTo("monster", d.Group) + " - " + d.Chance + "%"));
         }
+        if (ShipLootOf(key, b)) sources++;
         if (_gatheredAt.TryGetValue(key, out var nodes))
         {
             H(b, "Gathered");
-            foreach (var group in nodes.GroupBy(n => (n.Skill, n.Scene)).Take(30))
-            {
-                ResourceNode node = group.First();
-                int lv = node.Yields.Where(y => y.Item == key).Select(y => y.Level).DefaultIfEmpty(1).Min();
-                Li(b, SkillLink(node.Skill) + " (material level " + lv + ") at " + SceneLink(node.Scene));
-                sources++;
-            }
+            sources += Lines(b, nodes.GroupBy(n => (n.Skill, n.Scene)).Select(group => SkillLink(group.Key.Skill) + " (material level "
+                + group.First().Gives.Where(y => y.Item == key).Select(y => y.Level).DefaultIfEmpty(1).Min() + ") at " + SceneLink(group.Key.Scene)));
             ResourceNode near = nodes[0];
             Go(b, new CodexGo { Name = Name(key), Spots = nodes.Take(60).Select(n => new CodexSpot { Scene = n.Scene, X = n.X, Z = n.Z, Name = Name(key) }).ToArray() }, "Go to the nearest spot");
         }
         if (_madeBy.TryGetValue(key, out var recipes))
         {
             H(b, "Crafted");
-            foreach (RecipeDefinition r in recipes.Take(6))
-            {
-                Li(b, SkillLink(r.Category) + " " + r.SkillLevel + ": " + string.Join(", ", r.Ingredients.Select(i => i.Amount + " x " + ItemLink(i.Name)))
-                      + (r.Drawing.Length > 0 && Shown(r.Drawing) ? " (recipe: " + ItemLink(r.Drawing) + ")" : ""));
-                sources++;
-            }
+            sources += Lines(b, recipes.Select(r => SkillLink(r.Category) + " " + r.SkillLevel + ": " + string.Join(", ", r.Ingredients.Select(i => i.Amount + " x " + ItemLink(i.Name)))
+                + (r.Drawing.Length > 0 && Shown(r.Drawing) ? " (recipe: " + ItemLink(r.Drawing) + ")" : "")), 6);
         }
         if (_rewardOf.TryGetValue(key, out var quests))
         {
             H(b, "Quest reward");
-            foreach (int q in quests.Distinct().Take(20)) { Li(b, QuestLink(q)); sources++; }
+            sources += Lines(b, quests.Distinct().Select(QuestLink));
         }
         if (_questDrops.TryGetValue(key, out var questDrops))
         {
             H(b, "Quest item");
-            foreach (var (q, drop) in questDrops.Where(x => _quests.Find(x.Quest) is { } qd && QuestShown(qd)).Take(10))
-                Li(b, "While on " + QuestLink(q) + ": " + drop.ChancePercent + "% from creatures in " + string.Join(", ", drop.Scenes.Distinct().Take(4).Select(SceneLink)));
+            Lines(b, questDrops.Where(x => _quests.Find(x.Quest) is { } qd && QuestShown(qd)).Select(x =>
+                x.Drop.Scenes.Count > 0 ? $"While on {QuestLink(x.Quest)}: {x.Drop.ChancePercent}% from creatures in {Some(x.Drop.Scenes.Distinct().Select(SceneLink), 4)}"
+                    : $"While on {QuestLink(x.Quest)}: {x.Drop.ChancePercent}% from the creatures of the task"));
         }
         if (_pets.Item(key) is { } petItem && petItem.Sold && _pets.Merchants.Count > 0)
         {
@@ -183,13 +183,12 @@ public sealed partial class CodexBook
         if (_recipes.IsDrawing(key))
         {
             H(b, "Teaches");
-            foreach (RecipeDefinition r in _recipes.TaughtBy(key).Take(20)) Li(b, ItemLink(r.Name) + " (" + SkillName(r.Category) + " " + r.SkillLevel + ")");
+            Lines(b, _recipes.TaughtBy(key).Select(r => ItemLink(r.Name) + " (" + SkillName(r.Category) + " " + r.SkillLevel + ")"));
         }
         if (_usedIn.TryGetValue(key, out var uses))
         {
             H(b, "Used to make");
-            foreach (RecipeDefinition r in uses.DistinctBy(r => r.Name).OrderBy(r => r.SkillLevel).Take(25))
-                Li(b, ItemLink(r.Name) + " (" + SkillName(r.Category) + " " + r.SkillLevel + ")");
+            Lines(b, uses.DistinctBy(r => r.Name).OrderBy(r => r.SkillLevel).Select(r => ItemLink(r.Name) + " (" + SkillName(r.Category) + " " + r.SkillLevel + ")"));
         }
         // the Rare Gold jewel exchange (JewelExchangeCatalog, docs/research/rare-gold.md)
         JewelExchangeCatalog exchange = _data.JewelExchange;
@@ -209,12 +208,15 @@ public sealed partial class CodexBook
         if (exchange.Fishing.FirstOrDefault(f => f.Item == key) is { Permille: > 0 } fished)
         {
             H(b, "Fished");
-            Li(b, SkillLink("SKILL_HALIEUTICS") + " at sea: comes up with about " + (fished.Permille / 10.0).ToString("0.#", CultureInfo.InvariantCulture) + "% of the catches");
+            Li(b, $"{SkillLink("SKILL_HALIEUTICS")} at sea: comes up with about {(fished.Permille / 10.0).ToString("0.#", CultureInfo.InvariantCulture)}% of the catches");
             sources++;
         }
-        if (sources == 0 && !_questDrops.ContainsKey(key))
-            Note(b, "No shop, creature, recipe or quest in this world gives this article.");
+        if (OtherSourcesOf(key, b)) sources++;
+        if (sources == 0 && !_questDrops.ContainsKey(key)) Note(b, NoSource);
     }
+
+    /// <summary>Under an article nothing gives.</summary>
+    public const string NoSource = "Nothing in this world gives this article.";
 
     private string JewelNpcLink(string npcKey)
         => _data.JewelExchange.NpcByKey(npcKey) is { } npc ? (NpcLink(npc.Id) is { Length: > 0 } link ? link : _data.Npcs.TryGetValue(npc.Id, out NpcDefinition? made) ? NpcLabel(made) : npc.Name) + " (" + SceneLink(npc.Scene) + ")" : npcKey;
@@ -223,6 +225,12 @@ public sealed partial class CodexBook
         => string.Join(", ", offer.Needs.Select(n => N(n.Value) + " x " + ItemLink(n.Key))) + (offer.Silver > 0 ? " and " + N(offer.Silver) + " silver" : "");
 
     // ---- monsters ------------------------------------------------------------------------------------------------
+
+    /// <summary>The loot tables of a creature's spawns: usually one, but the same creature can carry other things elsewhere.</summary>
+    private List<(List<LootDrop> Table, List<int> Scenes)> LootTablesOf(List<MonsterDefinition> spawns)
+        => spawns.Where(m => !m.Guard).Select(m => (m.Scene, Table: _gameplay.LootFor(m))).Where(m => m.Table.Count > 0)
+            .GroupBy(m => string.Join(';', m.Table.Select(d => $"{d.Item},{d.ChancePercent},{d.Amount},{d.AmountMax}")))
+            .Select(g => (g.First().Table, g.Select(m => m.Scene).Distinct().ToList())).ToList();
 
     private void MonsterPage(string id, List<CodexBlock> b)
     {
@@ -247,14 +255,33 @@ public sealed partial class CodexBook
         if (respawn > 0) Kv(b, "Returns after", most > respawn ? Span(respawn) + " to " + Span(most) : Span(respawn));
         if (m.Boss.Length > 0) Kv(b, "Boss", m.SummonedBy.Length > 0 ? "summoned in a boss fight" : "yes");
 
-        var loot = m.Guard ? [] : _gameplay.LootFor(m).Where(d => d.Item.Length > 0 && Shown(d.Item)).ToList();
         H(b, "Drops");
-        if (loot.Count == 0) P(b, "Nothing but silver.");
-        else Table(b, ["Item", "Chance", "Amount"], loot.OrderByDescending(d => d.ChancePercent)
-            .Select(d => new[] { ItemLink(d.Item), d.ChancePercent + "%", d.AmountMax > d.Amount ? d.Amount + "-" + d.AmountMax : d.Amount.ToString(CultureInfo.InvariantCulture) }));
+        var tables = LootTablesOf(spawns);
+        foreach ((List<LootDrop> table, List<int> scenes) in tables)
+        {
+            var loot = table.Where(d => d.Item.Length > 0 && Shown(d.Item)).ToList();
+            if (tables.Count > 1) P(b, $"Those that live in {Some(scenes.Select(SceneLink), 6)} carry:");
+            if (loot.Count == 0) P(b, "Nothing but silver.");
+            else Table(b, ["Item", "Chance", "Amount"], loot.OrderByDescending(d => d.ChancePercent)
+                .Select(d => new[] { ItemLink(d.Item), d.ChancePercent + "%", d.AmountMax > d.Amount ? d.Amount + "-" + d.AmountMax : d.Amount.ToString(CultureInfo.InvariantCulture) }));
+        }
+        if (tables.Count == 0) P(b, "Nothing but silver.");
         var drawings = _recipes.DrawingDrops.Where(d => d.Target.Equals(Name(m.Name), StringComparison.OrdinalIgnoreCase) || d.Target.Equals(m.Name, StringComparison.OrdinalIgnoreCase)).ToList();
         foreach (DrawingDrop d in drawings)
-            Li(b, "Recipe: " + string.Join(", ", d.Drawings.Where(Shown).Take(6).Select(ItemLink)) + " - " + d.ChancePercent + "%");
+            Li(b, $"A recipe in {d.ChancePercent}% of cases: {Some(d.Drawings.Where(Shown).Select(ItemLink), 6)}");
+        foreach ((InstanceDefinition instance, MonsterDefinition boss) in FloorBosses().Where(f => spawns.Any(s => s.Id == f.Boss.Id)))
+            foreach (LootDrop d in instance.FloorBossLoot) Li(b, $"In a team copy of the {Name(instance.Name)} also {ItemLink(d.Item)}: {d.ChancePercent}%");
+        if (_data.Events.MonsterIds.TryGetValue(m.Id, out var festive) && festive.Event.KillDrops.Count > 0)
+            Li(b, $"During {festive.Event.Title} it leaves one of these gifts: {string.Join(", ", festive.Event.KillDrops.Keys.Where(Shown).Select(ItemLink))}");
+        if (!m.Guard && m.SummonedBy.Length == 0 && Treasures.Rules is { LandPieceDropPercent: > 0 } pieces && m.Level >= pieces.LandPieceMinLevel && pieces.PieceItems.Any(ItemShown))
+            Li(b, $"A treasure map piece in {Percent(pieces.LandPieceDropPercent)} of cases: {string.Join(", ", pieces.PieceItems.Where(ItemShown).Select(ItemLink))}");
+
+        if (!m.Guard && _gameplay.OutfitsOf(m) is { } outfits)
+        {
+            H(b, "Profession outfits");
+            Kv(b, "One of these, in your size", outfits.ChancePercent + "%");
+            foreach (string piece in outfits.Items.Where(Shown)) Li(b, ItemLink(piece));
+        }
 
         H(b, "Where");
         foreach (var scene in spawns.GroupBy(s => s.Scene).OrderBy(s => s.Key))
@@ -264,11 +291,11 @@ public sealed partial class CodexBook
         }
         string name = Name(m.Name);
         var hunts = _quests.Quests.Where(q => QuestShown(q) && q.Kind == QuestKind.Kill
-            && (q.Target == m.Id || QuestNames.Matches(q.TargetName, name) || q.Targets.Any(t => QuestNames.Matches(t.Name, name)))).Take(15).ToList();
+            && (q.Target == m.Id || QuestNames.Matches(q.TargetName, name) || q.Targets.Any(t => QuestNames.Matches(t.Name, name)))).ToList();
         if (hunts.Count > 0)
         {
             H(b, "Quests");
-            foreach (QuestDefinition q in hunts) Li(b, QuestLink(q.Id));
+            Lines(b, hunts.Select(q => QuestLink(q.Id)));
         }
     }
 
@@ -326,12 +353,13 @@ public sealed partial class CodexBook
             {
                 H(b, "Sells");
                 Table(b, ["Item", "Price"], stock.Take(120).Select(k => new[] { ItemLink(k), N(_data.ShopPriceOf(k)) }));
+                More(b, stock.Count, 120);
             }
         }
         var gives = _quests.ByGiver[id].Where(QuestShown).ToList();
-        if (gives.Count > 0) { H(b, "Gives quests"); foreach (QuestDefinition q in gives.Take(40)) Li(b, QuestLink(q.Id) + (q.MinLevel > 0 ? " (Lv " + q.MinLevel + ")" : "")); }
-        var takes = _quests.Quests.Where(q => QuestShown(q) && q.ReturnTo == id && q.Giver != id).Take(30).ToList();
-        if (takes.Count > 0) { H(b, "Takes back quests"); foreach (QuestDefinition q in takes) Li(b, QuestLink(q.Id)); }
+        if (gives.Count > 0) { H(b, "Gives quests"); Lines(b, gives.Select(q => QuestLink(q.Id) + (q.MinLevel > 0 ? " (Lv " + q.MinLevel + ")" : ""))); }
+        var takes = _quests.Quests.Where(q => QuestShown(q) && q.ReturnTo == id && q.Giver != id).ToList();
+        if (takes.Count > 0) { H(b, "Takes back quests"); Lines(b, takes.Select(q => QuestLink(q.Id))); }
         if (_pets.Merchants.Any(m => m.Id == id))
         {
             H(b, "Pet merchant");
@@ -357,6 +385,7 @@ public sealed partial class CodexBook
                 Go(b, new CodexGo { Name = Name(field.NameKey) is { Length: > 0 } nm && nm != field.NameKey ? nm : field.MarkName, Scene = field.Map, X = easiest.X, Z = easiest.Z }, "Sail to the easiest entrance");
             }
             if (field.Flagship != null) Kv(b, "Flagship", Name(field.Flagship.Name));
+            BattlefieldLoot(field, b);
             return;
         }
         int scene = int.Parse(id, CultureInfo.InvariantCulture);
@@ -384,22 +413,22 @@ public sealed partial class CodexBook
         if (_gameplay.PortOf(scene) is { } port && port.Produces.Count > 0 && scene % 1000 == 2)
         {
             H(b, "Market: local goods");
-            foreach ((string item, int price) in port.Produces.Where(p => ItemShown(p.Key)).OrderBy(p => Name(p.Key), StringComparer.Ordinal).Take(30))
-                Li(b, ItemLink(item) + (price > 0 ? " (" + N(price) + ")" : ""));
+            Lines(b, port.Produces.Where(p => ItemShown(p.Key)).OrderBy(p => Name(p.Key), StringComparer.Ordinal).Select(p => ItemLink(p.Key) + (p.Value > 0 ? " (" + N(p.Value) + ")" : "")));
         }
         var npcs = _data.Npcs.Values.Where(n => n.Scene == scene && NpcShown(n)).OrderBy(n => NpcLabel(n), StringComparer.Ordinal).ToList();
-        if (npcs.Count > 0) { H(b, "Characters"); foreach (NpcDefinition n in npcs.Take(80)) Li(b, NpcLink(n.Id) + (Services(n).FirstOrDefault() is { } sv && sv != "Quests" ? " - " + sv : "")); }
+        if (npcs.Count > 0) { H(b, "Characters"); Lines(b, npcs.Select(n => NpcLink(n.Id) + (Services(n).FirstOrDefault() is { } sv && sv != "Quests" ? " - " + sv : "")), 80); }
         var creatures = _monsterGroups.Where(g => g.Value.Any(m => m.Scene == scene)).OrderBy(g => g.Value[0].Level).ToList();
         if (creatures.Count > 0)
         {
             H(b, "Creatures");
-            foreach (var (gid, list) in creatures.Take(60)) Li(b, LinkTo("monster", gid) + " (Lv " + list[0].Level + ") x" + list.Count(m => m.Scene == scene));
+            Lines(b, creatures.Select(g => LinkTo("monster", g.Key) + " (Lv " + g.Value[0].Level + ") x" + g.Value.Count(m => m.Scene == scene)), 60);
         }
-        var gathering = _gameplay.Nodes.Where(n => n.Scene == scene).GroupBy(n => n.Skill).ToList();
+        SeaInstanceLoot(scene, b);
+        var gathering = _gameplay.GatherPlaces().Where(n => n.Scene == scene).GroupBy(n => n.Skill).ToList();
         if (gathering.Count > 0)
         {
             H(b, "Gathering");
-            foreach (var g in gathering) Li(b, SkillLink(g.Key) + ": " + string.Join(", ", g.SelectMany(n => n.Yields).Select(y => y.Item).Distinct().Where(ItemShown).Take(8).Select(ItemLink)));
+            foreach (var g in gathering) Li(b, SkillLink(g.Key) + ": " + Some(g.SelectMany(n => n.Gives).Select(y => y.Item).Distinct().Where(ItemShown).Select(ItemLink), 8));
         }
         var pets = _pets.Species.Where(p => p.Scene == scene).ToList();
         if (pets.Count > 0) { H(b, "Tamable pets"); foreach (PetSpecies p in pets) Li(b, LinkTo("pet", p.Key)); }
@@ -419,10 +448,12 @@ public sealed partial class CodexBook
             QuestKind.Talk => "Talk to " + (NpcLink(q.Target != 0 ? q.Target : q.ReturnTo) is { Length: > 0 } t ? t : "the contact"),
             QuestKind.Deliver => "Deliver " + Join(q.GiveItems.Select(i => ItemLink(i.Name))) + " to " + NpcLink(q.Target),
             QuestKind.Visit => "Travel to " + (q.Scene > 0 ? SceneLink(q.Scene) : q.TargetName),
+            QuestKind.Earn when q.Gain => "Earn " + N(q.Count) + " silver coins more than when you took the task",
             QuestKind.Earn => "Carry " + N(q.Count) + " silver coins",
             QuestKind.Deposit => "Keep " + N(q.Count) + " silver coins in the bank",
             QuestKind.Skill => "Reach " + SkillLink(q.Skill) + (q.Count > 1 ? " " + q.Count : ""),
             QuestKind.Learn => "Learn " + SkillLink(q.Skill),
+            QuestKind.Discovery when q.MoveRequired > 0 => q.TargetName,   // a sentence of its own ("Find Tomeu in Seville.")
             QuestKind.Discovery => "Discover and authenticate " + q.TargetName,
             QuestKind.Board => "Board and take " + q.Count + " " + q.TargetName,
             QuestKind.Dig => "Dig " + (q.Item.Length > 0 ? "up " + ItemLink(q.Item) + " " : "") + "at a marked spot" + (TreasureBook.For(_settings).Spots.TryGetValue(q.Spot, out TreasureSpot? spot) ? " in " + SceneLink(spot.Scene) : ""),
@@ -460,7 +491,9 @@ public sealed partial class CodexBook
         foreach (int pre in q.Prerequisites) if (QuestLink(pre) is { Length: > 0 } l) needs.Add("finish " + l);
         if (q.PrerequisiteAny.Count > 0) needs.Add("finish one of " + string.Join(", ", q.PrerequisiteAny.Select(QuestLink).Where(l => l.Length > 0)));
         foreach ((string skill, int level) in q.MinSkills) needs.Add(SkillLink(skill) + " " + level);
+        if (q.MinWeapon > 0) needs.Add("one weapon skill " + q.MinWeapon);
         if (q.Fee > 0) needs.Add("a fee of " + N(q.Fee) + " silver");
+        if (q.ExactSilver > 0) needs.Add("exactly " + N(q.ExactSilver) + " silver in the purse");
         if (needs.Count > 0) { H(b, "Requires"); foreach (string n in needs) Li(b, n); }
         var chain = new List<string>();
         foreach (int prev in _quests.Predecessors[id]) if (QuestLink(prev) is { Length: > 0 } l) chain.Add("Before: " + l);
@@ -507,27 +540,27 @@ public sealed partial class CodexBook
                 r.Tier.ToString(CultureInfo.InvariantCulture), N(r.Silver),
                 string.Join(", ", new[] { r.Timber.Count > 0 ? r.Count + " x timber (level " + string.Join("/", r.Timber) + ")" : "", r.Metal.Count > 0 ? r.Count + " x metal (level " + string.Join("/", r.Metal) + ")" : "" }
                     .Concat(r.Items.Select(i => i.Value + " x " + ItemLink(i.Key))).Where(x => x.Length > 0)),
-                string.Join(", ", r.Cities.Take(6)),
+                Some(r.Cities, 6),
             }));
         }
     }
 
     // ---- skills --------------------------------------------------------------------------------------------------
 
-    private void SkillPage(string key, List<CodexBlock> b)
+    private void SkillPage(string key, List<CodexBlock> b, bool english)
     {
         SkillInfo s = _skills[key];
         Kv(b, "Kind", SkillGroup(s.Category).TrimEnd('s'));
-        foreach (string line in s.Lines) P(b, line);
+        foreach (string line in s.Lines) P(b, english ? Localization.CodexText.Tidy(line) : line);   // the tables have the game's own spelling
         var tutors = _data.Npcs.Values.Where(n => NpcShown(n) && n.Options.Any(o => o.Action == DialogueAction.SkillTutor)).ToList();
         if (tutors.Count > 0 && s.Category == "special")
         {
             H(b, "Learn it at a Skill Tutor");
-            foreach (var city in tutors.GroupBy(n => PlaceOf(n.Scene)).OrderBy(g => g.Key, StringComparer.Ordinal).Take(20))
+            Lines(b, tutors.GroupBy(n => PlaceOf(n.Scene)).OrderBy(g => g.Key, StringComparer.Ordinal).Select(city =>
             {
                 NpcDefinition n = city.OrderByDescending(t => t.StuntCap).First();
-                Li(b, NpcLink(n.Id) + " - " + city.Key + " (up to level " + n.StuntCap + ")");
-            }
+                return NpcLink(n.Id) + " - " + city.Key + " (up to level " + n.StuntCap + ")";
+            }));
             P(b, "Every Skill Tutor also erases it again, for free: the points and the price of the lessons come back.");
         }
         var recipes = _recipes.All.Where(r => r.Category == key).ToList();
@@ -535,20 +568,20 @@ public sealed partial class CodexBook
         {
             H(b, "Crafting");
             P(b, recipes.Count + " recipes, skill level " + recipes.Min(r => r.SkillLevel) + " to " + recipes.Max(r => r.SkillLevel) + ".");
-            foreach (RecipeDefinition r in recipes.OrderBy(r => r.SkillLevel).DistinctBy(r => r.Name).Take(12)) Li(b, r.SkillLevel + ": " + ItemLink(r.Name));
+            Lines(b, recipes.OrderBy(r => r.SkillLevel).DistinctBy(r => r.Name).Select(r => r.SkillLevel + ": " + ItemLink(r.Name)), 12);
         }
-        var nodes = _gameplay.Nodes.Where(n => n.Skill == key).ToList();
+        var nodes = _gameplay.GatherPlaces().Where(n => n.Skill == key).ToList();
         if (nodes.Count > 0)
         {
             H(b, "Where to gather");
-            foreach (var g in nodes.GroupBy(n => n.Scene).Take(20)) Li(b, SceneLink(g.Key) + ": " + string.Join(", ", g.SelectMany(n => n.Yields).Select(y => y.Item).Distinct().Where(ItemShown).Take(5).Select(ItemLink)));
+            Lines(b, nodes.GroupBy(n => n.Scene).Select(g => SceneLink(g.Key) + ": " + Some(g.SelectMany(n => n.Gives).Select(y => y.Item).Distinct().Where(ItemShown).Select(ItemLink), 5)), 20);
         }
-        var gear = ItemCatalog.Names.Where(k => ItemCatalog.Text(k, "NeedSkill") == key && ItemShown(k)).OrderBy(k => ItemCatalog.Number(k, "NeedSkillLevel")).ToList();
+        var gear = ItemCatalog.Names.Where(k => (ItemCatalog.Text(k, "NeedSkill") == key || ItemCatalog.Number(k, "NeedAnySkillLevel") > 0 && RecipeBook.Serves(k, key)) && ItemShown(k))
+            .OrderBy(RecipeBook.ToolSkillLevel).ToList();
         if (gear.Count > 0)
         {
             H(b, "Items that need it");
-            foreach (string k in gear.Take(20)) Li(b, ItemCatalog.Number(k, "NeedSkillLevel") + ": " + ItemLink(k));
-            if (gear.Count > 20) P(b, "... and " + (gear.Count - 20) + " more.");
+            Lines(b, gear.Select(k => RecipeBook.ToolSkillLevel(k) + ": " + ItemLink(k)), 20);
         }
     }
 
@@ -578,12 +611,12 @@ public sealed partial class CodexBook
         {
             H(b, "Pet items");
             foreach (var g in items.GroupBy(i => i.Kind).OrderBy(g => g.Key))
-                Li(b, g.Key + ": " + string.Join(", ", g.Take(10).Select(i => ItemLink(i.Key))));
+                Li(b, g.Key + ": " + Some(g.Select(i => ItemLink(i.Key)), 10));
         }
         if (_pets.Skills.Count > 0)
         {
             H(b, "Pet skills");
-            P(b, string.Join(", ", _pets.Skills.Select(s => Name(s.Name)).Where(s => s.Length > 0).Distinct().Take(30)) + ". Pets learn them from skill books.");
+            P(b, Some(_pets.Skills.Select(s => Name(s.Name)).Where(s => s.Length > 0).Distinct(), 30) + ". Pets learn them from skill books.");
         }
         if (_pets.Merchants.Count > 0)
         {

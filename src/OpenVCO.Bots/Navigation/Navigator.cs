@@ -46,6 +46,14 @@ namespace OpenVCO.Bots.Navigation
         private int _retries;
         private double _issuedAt;
         private int _reissues;
+        // the point last ordered: the waypoint, or a point beside a storm that lies in between
+        private float _aimX, _aimZ;
+        private double _stormLookAt;
+        /// <summary>Distance kept from a storm's centre on the world map (it takes ships within 4.5).</summary>
+        private const float StormClearance = 9f;
+        private const float StormLookAhead = 22f;
+        // the point beside a storm the ship is sent to on her way to a port mark
+        private (float X, float Z)? _roundStorm;
 
         // cross-scene travel
         private int _travelScene;
@@ -215,11 +223,81 @@ namespace OpenVCO.Bots.Navigation
             return Math.Max(link.Radius, gap + 12f);
         }
 
+        /// <summary>The current waypoint, or a point beside the nearest storm that lies on the way to it.</summary>
+        private (float X, float Z) AimRoundStorms()
+        {
+            (float wx, float wz) = _path[_waypoint];
+            if (!PortDirectory.IsHighSeas(_see.SceneId)) return (wx, wz);
+            (float x, float z) = _see.Position;
+            List<(float X, float Z)> storms = StormsNear();
+            if (storms.Count == 0) return (wx, wz);
+            // a corner of the route inside a storm is cut
+            while (_waypoint < _path.Count - 1 && storms.Any(s => Distance(wx, wz, s.X, s.Z) < StormClearance)) (wx, wz) = _path[++_waypoint];
+            return RoundStorm(storms, wx, wz, 0f) ?? (wx, wz);
+        }
+
+        private List<(float X, float Z)> StormsNear()
+        {
+            (float x, float z) = _see.Position;
+            return _see.Storms.Select(s => s.PositionAt(GameClient.Now)).Where(s => Distance(x, z, s.X, s.Z) < 45f)
+                .Select(s => (X: (float)s.X, Z: (float)s.Z)).OrderBy(s => Distance(x, z, s.X, s.Z)).ToList();
+        }
+
+        /// <summary>A point beside the first storm on the way to a point (looking at least so far ahead); null when the way is clear.</summary>
+        private (float X, float Z)? RoundStorm(List<(float X, float Z)> storms, float toX, float toZ, float lookAhead)
+        {
+            (float x, float z) = _see.Position;
+            float dx = toX - x, dz = toZ - z, length = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (length < 0.5f) return null;
+            dx /= length;
+            dz /= length;
+            NavGrid? grid = Grid;
+            foreach ((float sx, float sz) in storms)
+            {
+                float ahead = (sx - x) * dx + (sz - z) * dz, across = (sx - x) * dz - (sz - z) * dx;
+                if (ahead < -1f || ahead > Math.Max(length + StormClearance, lookAhead) || Math.Abs(across) >= StormClearance) continue;
+                // pass on the side the course already lies on; the other one when land is in the way
+                float side = across > 0f ? -1f : 1f;
+                foreach (float way in new[] { side, -side })
+                {
+                    float px = sx + dz * way * (StormClearance + 4f), pz = sz - dx * way * (StormClearance + 4f);
+                    if (grid == null || grid.IsWalkable(px, pz) && grid.LineOfSight(x, z, px, pz)) return (px, pz);
+                }
+            }
+            return null;
+        }
+
+        /// <summary>On the chart the server steers the ship to the port mark, straight through storms: with one ahead she is sent
+        /// to a point beside it, and to the mark again from there.</summary>
+        private void SailToMark(AtlasLink link, double now)
+        {
+            bool resume = _linkStage == 0 || now - _issuedAt > 6 && !_see.IsMoving;
+            if (_roundStorm is { } beside && (_see.DistanceTo(beside.X, beside.Z) <= 3f || now - _issuedAt > 2 && !_see.IsMoving)) resume = true;
+            if (!resume && now >= _stormLookAt)
+            {
+                _stormLookAt = now + 1.0;
+                Entity self = _see.Self;
+                if (_see.IsMoving && RoundStorm(StormsNear(), self.DestX, self.DestZ, StormLookAhead) is { } round
+                    && (_roundStorm is not { } before || Distance(round.X, round.Z, before.X, before.Z) > 2.5f))
+                {
+                    _roundStorm = round;
+                    _client.MoveTo(round.X, round.Z);
+                    _issuedAt = now;
+                    MovesIssued++;
+                }
+            }
+            if (!resume) return;
+            _roundStorm = null;
+            _client.Interact(link.Id);
+            _issuedAt = now;
+            _linkStage = 1;
+        }
+
         private void Issue()
         {
             if (_waypoint >= _path.Count) return;
-            (float x, float z) = _path[_waypoint];
-            _client.MoveTo(x, z);
+            (_aimX, _aimZ) = AimRoundStorms();
+            _client.MoveTo(_aimX, _aimZ);
             _issuedAt = _see.Now;
             _reissues = 0;
             MovesIssued++;
@@ -246,6 +324,18 @@ namespace OpenVCO.Bots.Navigation
             if (_waypoint < _path.Count)
             {
                 (float wx, float wz) = _path[_waypoint];
+                if (now >= _stormLookAt && PortDirectory.IsHighSeas(_see.SceneId))
+                {
+                    _stormLookAt = now + 1.0;
+                    (float ax, float az) = AimRoundStorms();
+                    if (Distance(ax, az, _aimX, _aimZ) > 2.5f)
+                    {
+                        _lastProgressAt = now;
+                        _lastDistance = float.MaxValue;
+                        Issue();
+                        return Status;
+                    }
+                }
                 float left = Distance(x, z, wx, wz);
                 if (left <= WaypointReach && _waypoint < _path.Count - 1)
                 {
@@ -258,7 +348,7 @@ namespace OpenVCO.Bots.Navigation
                 // cell, a stall, a wall): arrive instead of asking again (each refusal printed "You cannot get there from
                 // here"). Other dropped moves are asked again at most twice, then the stuck logic re-plans.
                 Entity self = _see.Self;
-                bool dropped = Math.Abs(self.DestX - wx) > 0.3f || Math.Abs(self.DestZ - wz) > 0.3f;
+                bool dropped = Math.Abs(self.DestX - _aimX) > 0.3f || Math.Abs(self.DestZ - _aimZ) > 0.3f;
                 if (dropped && now - _issuedAt > 1.0 && !_see.IsMoving && _waypoint >= _path.Count - 1
                     && Distance(x, z, _goalX, _goalZ) <= Math.Max(_arrive * 2f, 4f))
                 {
@@ -346,6 +436,15 @@ namespace OpenVCO.Bots.Navigation
             int scene = _see.SceneId;
             if (scene == 0) return;
             double now = _see.Now;
+            if (scene == PortDirectory.StormScene && _travelScene != scene)
+            {
+                // the server takes the ship back to her place on the chart; the journey is planned anew from there
+                _hasGoal = false;
+                _link = null;
+                _finalLeg = false;
+                _travelSceneAtPlan = -1;
+                return;
+            }
             if (scene == _travelScene)
             {
                 if (_travelX == null || _travelZ == null)
@@ -418,15 +517,7 @@ namespace OpenVCO.Bots.Navigation
             if (link.Id < 0) ComeAshore(link, now);
             else if (link.Sail && !_see.AtSea && _see.ShipWrecked) FailTravel(WreckFailure);
             else if (link.Sail && !_see.AtSea) SailOff(link, now);
-            else if (sailingToMark)
-            {
-                if (_linkStage == 0 || now - _issuedAt > 6 && !_see.IsMoving)
-                {
-                    _client.Interact(link.Id);
-                    _issuedAt = now;
-                    _linkStage = 1;
-                }
-            }
+            else if (sailingToMark) SailToMark(link, now);
             else WalkInto(link, now);
         }
 
@@ -443,7 +534,7 @@ namespace OpenVCO.Bots.Navigation
                     if (inside <= radius + 0.3f && link.Id > 0)
                     {
                         _client.Interact(link.Id);
-                        _issuedAt = now;
+                        _issuedAt = _doorAskedAt = now;
                         _linkStage = 4;
                     }
                     // The server only fires a link when a move ends inside it from outside: step out first if needed.
@@ -459,6 +550,7 @@ namespace OpenVCO.Bots.Navigation
                     else
                     {
                         GoTo(link.X, link.Z, Math.Min(radius * 0.5f, 1.5f));
+                        _doorAskedAt = now;
                         _linkStage = 2;
                     }
                     break;
@@ -493,7 +585,8 @@ namespace OpenVCO.Bots.Navigation
                     // "Passing costs ..."): stop at once with its reason instead of trying the door until the 240 s give-up.
                     // A door that neither opens nor answers (a server older than the client's data) is given up after a
                     // few tries.
-                    if (_see.LastSystemTextAt >= _issuedAt && _see.RecentSystemText.Count > 0
+                    // The answer can come at the step into the door already: the server does not repeat it to the click.
+                    if (_see.LastSystemTextAt >= _doorAskedAt && _see.RecentSystemText.Count > 0
                         && IsDoorRefusal(_see.RecentSystemText[_see.RecentSystemText.Count - 1]))
                     {
                         FailTravel($"{link.Name}: {_see.RecentSystemText[_see.RecentSystemText.Count - 1]}");
@@ -514,6 +607,9 @@ namespace OpenVCO.Bots.Navigation
 
         private const int DoorTries = 4;
         private int _doorTries;
+
+        /// <summary>When this try of the door began (the walk into it, or the click from inside).</summary>
+        private double _doorAskedAt;
 
         /// <summary>The server's answers to a door or exit it does not let the player through (ClientSession.UseLink).</summary>
         public static bool IsDoorRefusal(string text)

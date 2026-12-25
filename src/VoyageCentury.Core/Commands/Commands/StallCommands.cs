@@ -4,7 +4,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 
 public sealed class StallCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["StartStall", "StopStall", "StallSell", "StallBuy", "CheckStallBuy", "CancelStallItem"];
+    public IEnumerable<string> Names => ["StartStall", "StopStall", "StallSell", "StallBuy", "CheckStallBuy", "CancelStallItem", "BoothPrice"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -30,6 +30,9 @@ public sealed class StallCommands : ITextCommand
                 return true;
             case "CancelStallItem" when Arguments.Numbers(words, 1, out int[] cancelled):
                 session.CancelStallItem(cancelled[0]);
+                return true;
+            case "BoothPrice" when Arguments.Numbers(words, 2, out int[] asked):
+                session.TellBoothPrice(asked[0], asked[1]);
                 return true;
             default:
                 return false;

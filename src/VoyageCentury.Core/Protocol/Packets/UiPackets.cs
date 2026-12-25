@@ -27,7 +27,8 @@ public static class UiPackets
     public static byte[] NumberInputBox(int first, int second, string textA, string textB, string textC, string rest)
         => Custom($"NIBox {first} {second} {Token(textA)} {Token(textB)} {Token(textC)} {Command(rest)}");
 
-    public static byte[] Request(string text) => Custom("Request " + Token(text));
+    /// <param name="noFirst">A second word tells the client that No is the default answer.</param>
+    public static byte[] Request(string text, bool noFirst = false) => Custom("Request " + Token(text) + (noFirst ? " No" : ""));
 
     public static byte[] ShowRequest(int requesterObjectId, string text, string kind)
         => Custom($"ShowRequest {Token(text)} {Token(kind)}", requesterObjectId);

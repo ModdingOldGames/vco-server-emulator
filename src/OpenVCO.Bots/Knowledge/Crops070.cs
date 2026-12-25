@@ -105,6 +105,9 @@ namespace OpenVCO.Bots.Knowledge
         /// (SkillRules.StuntSkillLevel) [server rule].</summary>
         public static int SkillFor(int level) => Math.Max(1, 6 * StuntFor(level) - 5);
 
+        /// <summary>Planting level a wild plant of this level needs to be picked (server GatheringRules: ten levels a grade).</summary>
+        public static int PickSkillFor(int level) => 1 + (Math.Max(1, level) - 1) * 10;
+
         /// <summary>
         /// A task whose top level is at most this is a beginner's: the wild plants it asks for can be picked without skill, study
         /// or hoe (server ClientSession.QuestPlants) [Reborn addition: no 0.70, period or BBO source gives a level for picking].

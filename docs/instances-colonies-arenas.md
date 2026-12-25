@@ -26,7 +26,8 @@ both clients; scenes a client lacks are ignored) and `data/game/generated` (0.70
   a personal copy without checks. A character saved inside a floor logs back in at the instance's entry scene.
 * **Lifetime and reset**: a copy closes `LifetimeMinutes` after it opened (warning 5 minutes before; players are put out
   at the entry scene) or after `EmptyMinutes` with nobody inside; closing forgets its monster states. Captain Migna
-  offers "Reset our party's instance" (only with nobody inside).
+  offers "Reset our party's instance" (only with nobody inside). `LifetimeMinutes` 0 = no time limit (our own dungeons,
+  docs/models.md section 11).
 
 | Instance | Entry | Floors | Rule | Sources |
 |---|---|---|---|---|
@@ -76,6 +77,13 @@ They confirm every 0.70 lower entry level (the e-book's levels stay) and fill th
   (`FloorBossLoot`: Mallorca and Crete 20 %, Madagascar and Taj Mahal 25 %, Mausoleum 30 % [estimate]); a lone player's
   copy and the shared open-world floors do not. BBO's instance lists are no longer applied to the old copies, and on
   Hurricane / Mayan ordinary monsters their candidates drop 1 % (was 5 %) and never a prize of 100,000+ silver.
+* **Profession outfits** (data/game/outfit-drops.json, 2026-12-24): the handbook lists them for Mallorca, Taj Mahal, the
+  Mausoleum and Maya without rates or monsters. Only pieces with a look and stats drop: Mallorca's Vampire Bat 2 % (ordinary
+  clothes 25), Giant Lizard 2 % (35), Dragon Lizard 5 % (45), Taj Mahal's Phantom Lord 5 % (ordinary hats 55) [estimate].
+  One roll a kill, on the shared floor and in every copy, solo or team; the piece fits the finder's sex, its line is random,
+  and it can be traded like the quest ones. Not built, because the articles have no stats or do not exist: ordinary clothes
+  55-95, other ordinary hats, the female Sapphire Headdress, everything of 85 and 105+, the outfit designs. The superior
+  pieces of the Mausoleum's level stay Verne's rewards (coordinator 2026-12-24).
 
 **Solo entry and the Leave button (rc10, owner decision 2026-12-19).** Every land instance can be entered alone: the
 e-book's "team state" (EB040701-EB040706) is not enforced (`TeamRequired` false); a team still shares one copy (owner key =
@@ -417,9 +425,20 @@ map2 marks for IDName00005001. Their models are estimates. Their sea practice di
 queue [server]. Separate port practice instances are unverified. Server rules [server]: 1-v-1 queues (land, sea); a match is its own copy of the arena
 scene, 5 minutes; opponents attack each other without the PK switch, notoriety or safe-scene rules; the blow that would
 kill (land) or sink (sea) wins instead; the winner gets 10 arena points and 10,000 silver, the loser 1 point; both are
-healed/repaired and sent back where they came from; "Arena heroes" lists the ranking. Team matches, named team leaders, the arena windows and **arena cups** (single-elimination
+healed/repaired and come out at the spot they went in from (`ClientSession.ArenaReturn.cs`; kept with the character, so also after
+"Return home", a logout or a crash inside; unknown = beside the Arena Manager in Seville). During the preparation a strike is answered with the
+seconds left; 30, 10 and 5 to 1 seconds are called, then "Fight!" [server]. From then to the end of the round
+the scene's battle track plays (1012_1 on land, 0.70 scenes/1602401.ini SOUNDATTACK), else its calm one (1002_1); when to switch is our
+choice (the audit never saw the original do it). "Arena heroes" lists the ranking. Team matches, named team leaders, the arena windows and **arena cups** (single-elimination
 brackets of 2-16 entrants with byes, rounds, a champion; solo and team, land and sea): docs/systems-070.md. Not modelled:
 the "European War God" title, a third-place match.
+
+**Owner's decision, 2026-12-25: both of these stay as they are, do not raise them again.** Reason: the game is meant to be
+played single player, so two players helping each other to them is no concern ("thats fine, its meant to be single player").
+
+- A player who leaves a match, in the preparation too, hands the other one the win with its 10 arena points and 10,000 silver;
+  there is no daily limit.
+- Blows on other players in arenas (land, sea, team, Roman) and in duels give fight experience like any other blow on a player.
 
 ### 0.70 research import (2026-12-05)
 

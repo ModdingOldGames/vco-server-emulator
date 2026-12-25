@@ -12,9 +12,13 @@ namespace OpenVCO.Integration.Tests;
 [Collection("server")]
 public sealed class ItemWeightTests
 {
-    /// <summary>Articles the original data gives weight 0, with the source. None: no 0.70 or 2007-2009 source shows a
-    /// weightless carryable article. Add one here only with its source.</summary>
-    private static readonly Dictionary<string, string> WeightlessBySource = new(StringComparer.Ordinal);
+    /// <summary>Articles the original data gives weight 0, with the source. No 0.70 or 2007-2009 source shows a
+    /// weightless carryable article; the two here are our own. Add one only with its source.</summary>
+    private static readonly Dictionary<string, string> WeightlessBySource = new(StringComparer.Ordinal)
+    {
+        ["OVR321"] = "European Starter Clothes: the look of a new character, by design without weight (research-070/reborn-clothes.json)",
+        ["OVR322"] = "Arabian Starter Clothes, likewise",
+    };
 
     private readonly ServerFixture _fixture;
 

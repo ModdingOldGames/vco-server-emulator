@@ -1,0 +1,337 @@
+location,name,value,what_it_does,suspected_origin
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:123,WorldSettings.RunSpeed,4.0,land running speed (units/s),probably estimate
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:124,WorldSettings.ShipSpeed,14.0,base ship speed of the starter ship at full sail,maybe the 0.70 starter ship speed
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:126,WorldSettings.StartMoney,1000,silver a new character starts with,probably estimate
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:132,WorldSettings.SeaExpeditionBaseSeconds,120,Reference duration for a high-seas expedition; crew size and discovery grade affect the wait.,probably estimate
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:147,WorldSettings.ShipDecelerationSeconds,3,Seconds a ship's way takes to die away (to 5%) with the sails let fly; the braking distance is speed x this / 3.,probably estimate
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:150,WorldSettings.ShipTurnAccelerationSeconds,1.2,Seconds the bow takes to reach (95% of) the rate of turn once the helm is put over.,probably estimate
+src/VoyageCentury.Core/Configuration/EmulatorSettings.cs:153,WorldSettings.ShipTurnDecelerationSeconds,0.9,Seconds the bow's swing takes to die away once the helm is centred.,probably estimate
+src/VoyageCentury.Core/Data/BagSpace.cs:22,BagSpace.Levels,"[30, 60, 90, 120]",Vocation levels that each add LevelSlots slots to every bag tab.,"maybe research secA #7 (bag unlock every 30 levels, IGG 0.46-0.48)"
+src/VoyageCentury.Core/Data/BagSpace.cs:24,BagSpace.LevelSlots,2,bag slots added per tab at each BagSpace.Levels vocation level,"maybe research secA #7 (bag unlock every 30 levels, IGG 0.46-0.48)"
+src/VoyageCentury.Core/Data/BagSpace.cs:27,BagSpace.QuestSlotsMax,4,Most slots per tab quests give in all (two rewards of 2).,probably estimate
+src/VoyageCentury.Core/Data/BountyRules.cs:37,BountyRules.GearSharePercent,25,Share of the best gear ever owned in the fighting strength; the rest is the weapon skill.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:45,BountyRules.TravelSharePercent,33,Share of the way out a reward pays for: three bounties can be done on one trip.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:55,BountyRules.SeaDuels,24,sea duels (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:57,BountyRules.SeaSearchSeconds,180,"Seconds between two ordinary fights at sea: finding the next ship, repairs.","reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:59,BountyRules.HuntKillSeconds,12,Seconds an ordinary land kill takes in the comparison (InstanceBalanceTests: 6-15 s).,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:60,BountyRules.SettleSeconds,30,settle seconds (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:62,BountyRules.OrderExperiencePercent,50,"Order experience, percent of making the articles.","reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:63,BountyRules.MaxOrderAmount,20,max order amount (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:64,BountyRules.MaxWearables,5,max wearables (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:65,BountyRules.MaxOrderWeight,250,max order weight (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:66,BountyRules.ClaimRange,9,claim range (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:68,BountyRules.EntryDistance,30,"Metres between a land target and any way into its scene, or any NPC.","reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:69,BountyRules.NpcDistance,20,npc distance (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:71,BountyRules.PortDistance,45,"World-map units between a sea target and any port mark, and how far off its port it may lie.","reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:72,BountyRules.PortSearchRadius,110,port search radius (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/BountyRules.cs:73,BountyRules.SeaAggroRadius,40,sea aggro radius (BountyRules),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Data/CityClimate.cs:13,CityWeatherRules.SlotMinutes,32,Each stretch of this many real minutes holds at most one shower or cloudy spell.,probably estimate
+src/VoyageCentury.Core/Data/CityClimate.cs:14,CityWeatherRules.ShowerMinMinutes,4,shower min minutes (CityWeatherRules),probably estimate
+src/VoyageCentury.Core/Data/CityClimate.cs:15,CityWeatherRules.ShowerMaxMinutes,12,shower max minutes (CityWeatherRules),probably estimate
+src/VoyageCentury.Core/Data/CityClimate.cs:17,CityWeatherRules.MostRain,0.22,Most of the time that rain may take in any month.,probably estimate
+src/VoyageCentury.Core/Data/Colonies.cs:49,ColonyRules.GuildLevel,5,guild level (ColonyRules),probably estimate
+src/VoyageCentury.Core/Data/ExpeditionRules.cs:17,ExpeditionRules.RescueSilver,35000,rescue silver (ExpeditionRules),probably estimate
+src/VoyageCentury.Core/Data/ExpeditionRules.cs:17,ExpeditionRules.RescueKits,6,rescue kits (ExpeditionRules),probably estimate
+src/VoyageCentury.Core/Data/Gameplay.cs:59,GatheringRules.LevelsPerMaterialLevel,10,skill levels per material grade,probably estimate
+src/VoyageCentury.Core/Data/Gameplay.cs:60,GatheringRules.BaseChancePercent,60,gathering success at the needed level,maybe the crafting rule of research rules_found (60 % at the recipe level) [medium]
+src/VoyageCentury.Core/Data/Gameplay.cs:61,GatheringRules.ChancePerLevelPercent,4,gathering success per level above,probably estimate
+src/VoyageCentury.Core/Data/Gameplay.cs:62,GatheringRules.MaxChancePercent,95,gathering success cap,maybe the crafting rule of research rules_found (cap 95 %) [medium]
+src/VoyageCentury.Core/Data/Gameplay.cs:85,GatheringRules.CooldownMilliseconds,12000,time between gathering strokes,maybe BBO 300 strokes an hour (docs/research/bbo-deep/econ.md)
+src/VoyageCentury.Core/Data/Gameplay.cs:159,MarketRules.SaturationPermillePerUnit,2,price move per unit sold or bought,probably estimate
+src/VoyageCentury.Core/Data/Gameplay.cs:160,MarketRules.SaturationMaxPercent,40,cap on saturation,probably estimate
+src/VoyageCentury.Core/Data/Gameplay.cs:162,MarketRules.RecoveryUnitsPerMinute,20,market pressure decay,probably estimate
+src/VoyageCentury.Core/Data/Gameplay.cs:164,MarketRules.AmityMaxPercent,10,cap on the amity price bonus,probably estimate
+src/VoyageCentury.Core/Data/GameRules.cs:16,SkillRules.TotalLevelCap,1700,cap on the sum of all skill levels,maybe 17 skills x 100 (PhaseTwoCap); probably estimate
+src/VoyageCentury.Core/Data/GameRules.cs:17,SkillRules.StuntPointsAtLearning,1,stunt points at learning (SkillRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:19,SkillRules.StuntLevelStep,6,stunt level step (SkillRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:21,SkillRules.StuntLevelMax,10,stunt level max (SkillRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:22,SkillRules.UltimateStuntLevelMax,1,ultimate stunt level max (SkillRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:23,SkillRules.UltimateStuntSkillLevel,40,ultimate stunt skill level (SkillRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:24,SkillRules.LateStuntSkillLevel,60,late stunt skill level (SkillRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:55,SkillRules.CombatExperiencePerDamage,10,land combat skill EXP per point of damage,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:56,SkillRules.VoyageExperience,50,Voyage EXP per tick on the starter ship / offshore,rules.json Sources: Starter/offshore VoyageExperience 50 [estimate]
+src/VoyageCentury.Core/Data/GameRules.cs:57,SkillRules.VoyageExperienceSeconds,10,seconds between Voyage EXP ticks,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:84,SkillRules.MedicineExperiencePerPoint,5,Medicine EXP per point healed,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:131,CharacterRules.BaseSp,100,SP before skills,"maybe Tristan stats, like BaseHp"
+src/VoyageCentury.Core/Data/GameRules.cs:132,CharacterRules.SpPerMedicineLevel,10,SP per Medicine level,"maybe Tristan stats, like HpPerBareHandedLevel"
+src/VoyageCentury.Core/Data/GameRules.cs:133,CharacterRules.SpPerSpiritStuntLevel,5,sp per spirit stunt level (CharacterRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:134,CharacterRules.BaseLoad,100,carry load before stunts,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:135,CharacterRules.LoadPerPracticeStuntLevel,5,load per practice stunt level (CharacterRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:136,CharacterRules.RunLoadPercent,90,load share above which a character cannot run,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:141,CharacterRules.SpRegenerationPermille,50,sp regeneration permille (CharacterRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:245,CombatRuleSet.DebuffPercentPerLevel,2,debuff percent per level (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:246,CombatRuleSet.BuffPercentPerLevel,2,buff percent per level (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:247,CombatRuleSet.PassiveChancePercentPerLevel,3,passive chance percent per level (CombatRuleSet),"rules.json overrides; probably estimate (no rules.json Sources entry); BBO live: 11.1 % at rank 1 (362 of 3,247), 19.5 % at rank 2 (16 of 82), checkpoint 20261225T0655Z (docs/research/bbo-deep/land.md)"
+src/VoyageCentury.Core/Data/GameRules.cs:249,CombatRuleSet.SecondHitPercent,50,second hit percent (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:250,CombatRuleSet.BlockDamagePercent,50,block damage percent (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:256,CombatRuleSet.CounterDamagePercent,50,counter damage percent (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:257,CombatRuleSet.RageOfGodPercent,300,rage of god percent (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:258,CombatRuleSet.SnipingBonusPercentPerLevel,10,sniping bonus percent per level (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:259,CombatRuleSet.SwordDanceHits,5,sword dance hits (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:260,CombatRuleSet.StuntSeconds,20,stunt seconds (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:261,CombatRuleSet.HolyGunSeconds,30,holy gun seconds (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:262,CombatRuleSet.DefensiveStanceDefencePerLevel,2,defensive stance defence per level (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:268,CombatRuleSet.MeleeReach,2.5,"How close the player must be to swing a melee weapon (units, centre to centre).",rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:275,CombatRuleSet.ChaseLimit,60,Auto-attack gives up on a target farther away than this.,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:277,CombatRuleSet.MonsterReach,14,distance a monster keeps a target,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:280,CombatRuleSet.AggroRadius,10,monster aggro radius (m),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:293,CombatRuleSet.FleeHpPercent,25,flee hp percent (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:294,CombatRuleSet.FleeDistance,25,flee distance (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:295,CombatRuleSet.FleeSpeed,5,flee speed (CombatRuleSet),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:296,CombatRuleSet.MonsterHitBase,85,monster base hit,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:297,CombatRuleSet.MonsterDodgeBase,5,monster base dodge,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:298,CombatRuleSet.MonsterRatingPerTier,9,monster hit/dodge rating per tier,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:400,EconomyRules.SilverCap,2100000000,most silver a character can hold,"maybe the 2,100,000,000 stall cap (research secA #3, 52pk 2008-01-29)"
+src/VoyageCentury.Core/Data/GameRules.cs:404,EconomyRules.WarehouseLoadLot,10,warehouse load lot (EconomyRules),rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:418,EconomyRules.TradePriceCapFactor,20,cap on trade price as a multiple of base,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:419,EconomyRules.SellBackPercent,50,shop buy-back share of price,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:420,EconomyRules.PirateReputationPerLevel,10,reputation per level for sinking pirates,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/GameRules.cs:435,GuildRules.MemberLimit,20,guild member limit,rules.json overrides; probably estimate (no rules.json Sources entry)
+src/VoyageCentury.Core/Data/PetCatalog.cs:238,PetRuleSet.FullDefencePercent,90,full defence percent (PetRuleSet),pets.json Rules overrides; not in RuleSources: probably estimate
+src/VoyageCentury.Core/Data/PetCatalog.cs:239,PetRuleSet.HungryAttackPercent,80,hungry attack percent (PetRuleSet),pets.json Rules overrides; not in RuleSources: probably estimate
+src/VoyageCentury.Core/Data/PetCatalog.cs:240,PetRuleSet.HungryDefencePercent,80,hungry defence percent (PetRuleSet),pets.json Rules overrides; not in RuleSources: probably estimate
+src/VoyageCentury.Core/Data/PetCatalog.cs:242,PetRuleSet.HpGrowthMax,52,hp growth max (PetRuleSet),pets.json Rules overrides; not in RuleSources: probably estimate
+src/VoyageCentury.Core/Data/PetCatalog.cs:246,PetRuleSet.FollowStopWithin,1,follow stop within (PetRuleSet),pets.json Rules overrides; not in RuleSources: probably estimate
+src/VoyageCentury.Core/Data/PetCatalog.cs:248,PetRuleSet.AttackSeconds,2,attack seconds (PetRuleSet),pets.json Rules overrides; not in RuleSources: probably estimate
+src/VoyageCentury.Core/Data/PvpRules.cs:82,PvpRules.GuardLevel,80,guard level (PvpRules),"maybe BBO-Atlas guards (docs/research/bbo-atlas-spawns.md), else estimate"
+src/VoyageCentury.Core/Data/PvpRules.cs:90,PvpRules.GuardHit,400,guard hit (PvpRules),"maybe BBO-Atlas guards (docs/research/bbo-atlas-spawns.md), else estimate"
+src/VoyageCentury.Core/Data/PvpRules.cs:91,PvpRules.GuardDodge,60,guard dodge (PvpRules),"maybe BBO-Atlas guards (docs/research/bbo-atlas-spawns.md), else estimate"
+src/VoyageCentury.Core/Data/PvpRules.cs:92,PvpRules.GuardRespawnSeconds,300,guard respawn seconds (PvpRules),"maybe BBO-Atlas guards (docs/research/bbo-atlas-spawns.md), else estimate"
+src/VoyageCentury.Core/Data/PvpRules.cs:126,PvpRules.PatrolPauseMinSeconds,3,patrol pause min seconds (PvpRules),probably estimate
+src/VoyageCentury.Core/Data/PvpRules.cs:127,PvpRules.PatrolPauseMaxSeconds,7,patrol pause max seconds (PvpRules),probably estimate
+src/VoyageCentury.Core/Data/PvpRules.cs:210,PvpRules.PinkNotoriety,1,"Notoriety of a captain who attacked an ordinary (Blue) player: Pink name, cleared at a church priest.","maybe research v4 notoriety (+1 attack / +2 kill, IGG 2008-2009)"
+src/VoyageCentury.Core/Data/PvpRules.cs:213,PvpRules.RedNotoriety,2,"Notoriety after killing a Blue player (Red name, a murderer); a Red killer gains +1 per further Blue victim.","maybe research v4 notoriety (+1 attack / +2 kill, IGG 2008-2009)"
+src/VoyageCentury.Core/Data/PvpRules.cs:216,PvpRules.AttackReputationPercent,5,An attack on a Blue player of lower reputation costs this percent of the reputation difference.,probably estimate
+src/VoyageCentury.Core/Data/PvpRules.cs:219,PvpRules.KillReputationDestroyedPercent,3,A player killed by a player loses this percent of reputation to the system ...,maybe 17173 zt2-1 (3 % like the death loss)
+src/VoyageCentury.Core/Data/PvpRules.cs:222,PvpRules.KillReputationTransferPercent,5,...,probably estimate
+src/VoyageCentury.Core/Data/Recipes.cs:55,RecipeRules.SuccessPerLevelPercent,5,success per level percent (RecipeRules),generated recipes.json Rules overrides (research rules_found: +10 %/level) - check
+src/VoyageCentury.Core/Data/SceneLinks.cs:46,SceneLinkData.UseRange,6,use range (SceneLinkData),probably estimate
+src/VoyageCentury.Core/Data/SeaContent.cs:13,SeaAiRules.PatrolSpeedPercent,55,Patrolling ships sail at this share of their speed; chasing and fleeing ships at full speed.,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:15,SeaAiRules.AggroRadiusBase,70,Default aggro radius of an aggressive ship: base + per rank (sea units).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:16,SeaAiRules.AggroRadiusPerRank,6,aggro radius per rank (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:18,SeaAiRules.LeashRadius,240,A chase breaks off when the ship is this far from its home (instance and patrol ships).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:20,SeaAiRules.WanderRadius,80,"Patrol: wander within this radius of home, pausing between legs.",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:21,SeaAiRules.WanderPauseMinSeconds,3,wander pause min seconds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:22,SeaAiRules.WanderPauseMaxSeconds,10,wander pause max seconds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:24,SeaAiRules.FleeHullPercent,20,Below this hull share the ship stops fighting and runs (bosses never run).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:28,SeaAiRules.SteerSeconds,1.5,Seconds between two steering orders while chasing (a new order is sent sooner when the goal moved far).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:30,SeaAiRules.RepairAtHomeSeconds,20,"Back home after a broken-off chase, a ship is repaired to full after this many seconds.",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:32,SeaAiRules.TurnRate,180,Turn rate of NPC ships (tenths of a degree per second; players' ships turn at 150-240).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:33,SeaAiRules.RamReach,12,ram reach (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:36,SeaAiRules.RamSeconds,20,ram seconds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:38,SeaAiRules.RamHullPerLevel,3,"Ram damage: hull per rank level of the rammer x speed factor, recoil a tenth.",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:43,SeaAiRules.RamTurnPercent,200,ram turn percent (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:47,SeaAiRules.BoardReach,14,board reach (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:52,SeaAiRules.BoardSeconds,30,board seconds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:53,SeaAiRules.BoardingRounds,3,boarding rounds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:72,EncounterRules.ChancePercentPer100Units,2.5,"Chance (percent) per 100 units sailed, before the region's danger and the cargo factor.",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:74,EncounterRules.OpenSeaDangerPercent,40,Danger of waters outside every battlefield region (percent of the base chance).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:77,EncounterRules.WithoutCargoPercent,20,The 2007 task texts: (text).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:78,EncounterRules.CooldownSeconds,120,cooldown seconds (EncounterRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:82,EncounterRules.SpawnDistance,75,spawn distance (EncounterRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:84,EncounterRules.EscapeDistance,320,Encounter ships give up when their quarry is this far away (it escaped).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:86,EncounterRules.DespawnSeconds,300,Encounter ships left without a fight vanish after this long.,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:89,EncounterRules.BribeSilverPerLevel,25,bribe silver per level (EncounterRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:90,EncounterRules.AnswerSeconds,20,answer seconds (EncounterRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:93,EncounterRules.ThreatenLevelMargin,20,(text): pirates this many levels below the captain's Sea Battle level turn away on their own.,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:344,BattlefieldRules.EntranceRadius,3,"World-map reach of an entrance (world-map units, about 1/20 of a sea scene).",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:346,BattlefieldRules.Radius,220,Radius of the pirate waters in the host scene; ships are placed in three bands around the centre (the wreck).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:349,BattlefieldRules.InnerShips,3,"Ships per band (inner, middle, outer): the inner band is the smallest, so the pirates are thickest there (2004 Crete guide: ""the closer to the wrec...",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:350,BattlefieldRules.MiddleShips,3,middle ships (BattlefieldRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:351,BattlefieldRules.OuterShips,2,outer ships (BattlefieldRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:353,BattlefieldRules.RespawnSeconds,90,A sunk pirate comes back after a time drawn between these (endless spawning).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:354,BattlefieldRules.RespawnMaxSeconds,180,respawn max seconds (BattlefieldRules),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:360,BattlefieldRules.ArrivalDistance,320,"Captains arrive this far from the centre, on its south side, facing it.",probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:402,SeaCombatData.OceanAggroRadius,8,World-map NPC ships: aggro and wander radius in world-map units (the map is about 1/20 of a sea scene).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:403,SeaCombatData.OceanWanderRadius,4,ocean wander radius (SeaCombatData),probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:414,SeaCombatData.OceanReturnSeconds,60,A captain who escapes from a world-map ship's battle sees it back on the map after this long.,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:422,SeaCombatData.MaterialPercent,30,Chance (percent) that a sunk Raiding or Armed ship yields materials of its level (cloth).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaContent.cs:424,SeaCombatData.SinkExperiencePercentOfHull,50,Sea Battle experience for a sinking: the ship's hull x this / 100 (elite and boss grades multiply it).,probably estimate; described in docs/sea-combat.md without a source
+src/VoyageCentury.Core/Data/SeaNpcs.cs:165,ShipRules.HullMax,400,fallback hull max,maybe 0.70 starter ship (ships.json)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:166,ShipRules.CannonsPerSide,2,cannons per side (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:167,ShipRules.StartCannonsPerSide,2,start cannons per side (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:168,ShipRules.StartAmmunition,100,start ammunition (ShipRules),probably estimate
+src/VoyageCentury.Core/Data/SeaNpcs.cs:173,ShipRules.SailorsMax,30,fallback crew limit,maybe 0.70 starter ship (ships.json)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:174,ShipRules.RepairPricePerPoint,2,silver per hull point repaired,probably estimate
+src/VoyageCentury.Core/Data/SeaNpcs.cs:175,ShipRules.RenamePrice,50,rename price (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:177,ShipRules.SinkSeconds,30,sink seconds (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:178,ShipRules.AggroSeconds,30,aggro seconds (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:179,ShipRules.BroadsideScatter,6,broadside scatter (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:184,ShipRules.SupplyDaySeconds,1440,One game day in real seconds (24 game hours of rules.json Clock.HourSeconds = 60): the unit of the ship sheet's (text) (Suspend.i...,probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:216,ShipRules.PursuitSpeedFactor,1.25,pursuit speed factor (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:217,ShipRules.FullSpeedFactor,1.5,full speed factor (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:218,ShipRules.BaseHitPercent,60,base hit percent (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:219,ShipRules.HitPercentPerCannonFightLevel,3,hit percent per cannon fight level (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:220,ShipRules.GuardDamagePercent,120,guard damage percent (ShipRules),"maybe BBO-Atlas guards (docs/research/bbo-atlas-spawns.md), else estimate"
+src/VoyageCentury.Core/Data/SeaNpcs.cs:221,ShipRules.GuardHullTakenPercent,80,guard hull taken percent (ShipRules),"maybe BBO-Atlas guards (docs/research/bbo-atlas-spawns.md), else estimate"
+src/VoyageCentury.Core/Data/SeaNpcs.cs:222,ShipRules.PursuitHullTakenPercent,120,pursuit hull taken percent (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:223,ShipRules.PursuitHitPenalty,15,pursuit hit penalty (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:224,ShipRules.FullSpeedSailPercent,60,full speed sail percent (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:226,ShipRules.SunkDurability,1,sunk durability (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:235,ShipRules.MinimumSpeed,3,minimum speed (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:236,ShipRules.OverloadPercent,70,overload percent (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:237,ShipRules.ReferencePropulsion,60,reference propulsion (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:238,ShipRules.PropulsionWeight,0.5,propulsion weight (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:239,ShipRules.NoSailSpeedFactor,0.3,no sail speed factor (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:240,ShipRules.NoCrewSpeedFactor,0.3,no crew speed factor (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:241,ShipRules.FullLoadSpeedFactor,0.5,full load speed factor (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:242,ShipRules.WreckedTurnFactor,0.7,wrecked turn factor (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:244,ShipRules.SailSlowdownPercent,66,Sail durability share (percent) below which the ship starts to slow down (see CombatRules.ShipSpeed).,probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:246,ShipRules.FullSpeedCrewPercent,42,"Share of the crew limit (percent, plus one sailor) that sails the ship at full speed.",probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:247,ShipRules.TurnRatePerPoint,30,turn rate per point (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:253,ShipRules.FireArcSlackDegrees,3,Degrees added to half a cannon's FireAngle when the server checks a player's broadside: the client's turning ship and the server's dead reckoning d...,probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:268,ShipRules.CrewRecoveryCalmSeconds,20,No recovery at sea within this many seconds of being hit.,probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaTraffic.cs:14,SeaTrafficRules.TickSeconds,5,How often each world map's traffic is topped up (seconds).,probably estimate
+src/VoyageCentury.Core/Data/SeaTraffic.cs:16,SeaTrafficRules.LaunchSeconds,20,At most one new ship of a class per map this often (seconds).,probably estimate
+src/VoyageCentury.Core/Data/SeaTraffic.cs:21,SeaTrafficRules.MaxPerMap,30,All traffic ships on one world map at most (performance) [server].,probably estimate
+src/VoyageCentury.Core/Data/SeaWeapons.cs:108,SeaWeapons.ArmPrice,"[50, 400, 1500, 3500, 6800, 12000, 18000, 25000, 35000, 45000]",arm price (SeaWeapons),maybe WikiHouse ShipItem/Grapple like ArmDurability
+src/VoyageCentury.Core/Data/ShipCatalog.cs:121,FleetRules.FleetMax,4,fleet max (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:124,FleetRules.AttributeLevelsPerTier,10,attribute levels per tier (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:125,FleetRules.ManeuverSail,20,maneuver sail (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:126,FleetRules.WeaponSail,10,weapon sail (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:127,FleetRules.WeaponHull,10,weapon hull (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:128,FleetRules.StructureHull,40,structure hull (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:129,FleetRules.StructureLoad,5,structure load (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:133,FleetRules.WearChance,0.25,wear chance (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:134,FleetRules.WearAlertPercent,20,wear alert percent (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:135,FleetRules.RepairPricePerPoint,2,repair price per point (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SiegeRules.cs:59,SiegeRules.BarbetteHull,30000,barbette hull (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:60,SiegeRules.BarbetteSailors,300,barbette sailors (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:61,SiegeRules.BarbetteCannons,12,barbette cannons (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:62,SiegeRules.BarbetteHitPercent,70,barbette hit percent (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:67,SiegeRules.DefenderHull,4500,defender hull (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:68,SiegeRules.DefenderSail,1500,defender sail (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:69,SiegeRules.DefenderSailors,70,defender sailors (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:70,SiegeRules.DefenderCannons,6,defender cannons (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/SiegeRules.cs:78,SiegeRules.TaxPaySeconds,3600,tax pay seconds (SiegeRules),probably server choice (estimate)
+src/VoyageCentury.Core/Data/Treasures.cs:40,TreasureRules.PieceSpotHours,24,piece spot hours (TreasureRules),"generated treasures.json; maybe the 2008 treasure guide, else estimate"
+src/VoyageCentury.Core/Persistence/CharacterRecord.Progress.cs:119,CharacterRecord.PetCapacity,10,pet capacity (CharacterRecord),probably estimate
+src/VoyageCentury.Core/Population/PopulationSettings.cs:131,PopulationSettings.MaxStallPurchasesPerHour,6,Most purchases population bots make at one player's stall per hour.,probably estimate
+src/VoyageCentury.Core/Population/PopulationSettings.cs:134,PopulationSettings.FairPriceFactor,1.25,A stall price above this factor of the article's market value is overpriced: no bot buys it.,probably estimate
+src/VoyageCentury.Core/Sessions/ArenaDirectory.cs:20,ArenaDirectory.WinPoints,10,win points (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.cs:23,ArenaDirectory.WinSilver,10000,win silver (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.cs:30,ArenaDirectory.DefaultPrepSeconds,60,"The game's preparation time and rounds; the guide tables print these, not the values a test fixture set.",probably research secE #2 (Honor Arena prep 60 s)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.cs:30,ArenaDirectory.DefaultSoloRounds,3,"The game's preparation time and rounds; the guide tables print these, not the values a test fixture set.",probably research secE #2 (Honor Arena 3 rounds)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.Cups.cs:99,ArenaDirectory.CupChampionPoints,50,cup champion points (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.Cups.cs:99,ArenaDirectory.CupRunnerUpPoints,25,cup runner up points (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.Cups.cs:99,ArenaDirectory.CupSemiPoints,10,cup semi points (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.Cups.cs:100,ArenaDirectory.CupChampionSilver,100000,cup champion silver (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.Cups.cs:100,ArenaDirectory.CupRunnerUpSilver,50000,cup runner up silver (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ArenaDirectory.Roman.cs:18,ArenaDirectory.RomanChampionSilver,1000000,roman champion silver (ArenaDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:43,BountyDirectory.SeaReturnSeconds,45,Seconds before a pirate who was escaped from lies in wait again.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:205,BountyDirectory.RunSpeed,6,run speed (BountyDirectory),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:205,BountyDirectory.OffshoreSpeed,12,offshore speed (BountyDirectory),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:205,BountyDirectory.OceanSpeed,9,ocean speed (BountyDirectory),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:206,BountyDirectory.SceneChangeSeconds,6,scene change seconds (BountyDirectory),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:275,BountyDirectory.LevelAbove,6,How much stronger or weaker than the target the locals and its own kind may be.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:275,BountyDirectory.SmallGameBelow,15,How much stronger or weaker than the target the locals and its own kind may be.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:275,BountyDirectory.WanderersFrom,8,How much stronger or weaker than the target the locals and its own kind may be.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:277,BountyDirectory.WeekDays,7,Days in which a board does not name the same kind at the same place again.,"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:278,BountyDirectory.EnoughHaunts,24,enough haunts (BountyDirectory),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:278,BountyDirectory.EnoughGrounds,4,enough grounds (BountyDirectory),"reborn addition (bounty boards, docs/design/bounty-boards.md)"
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:373,ClientSession.MonsterPoisonPercent,15,monster poison percent (ClientSession),"probably estimate; BBO live: Poisonous Tarantula 111 of 113 landed blows, checkpoint 20261225T0655Z (docs/research/bbo-deep/land.md)"
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:374,ClientSession.MonsterSlowPercent,15,monster slow percent (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:375,ClientSession.BossDebuffPercent,10,boss debuff percent (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:376,ClientSession.BossDebuffSeconds,15,boss debuff seconds (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:377,ClientSession.BossStunSeconds,3,boss stun seconds (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:394,ClientSession.SeaDebuffMinRank,6,sea debuff min rank (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:395,ClientSession.SeaDebuffPercent,10,sea debuff percent (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:396,ClientSession.SeaDebuffSeconds,60,sea debuff seconds (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs:418,ClientSession.EventBuffSeconds,3600,event buff seconds (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.CraftStunts.cs:23,ClientSession.PoisonRadius,8,poison radius (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.CraftStunts.cs:24,ClientSession.PoisonTicks,5,poison ticks (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Dialogue.cs:11,ClientSession.BankStep,100,bank step (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:21,ClientSession.ExploreRadius,45,explore radius (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:22,ClientSession.IdentifierReach,10,identifier reach (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:25,ClientSession.ExploreCooldownMs,6000,explore cooldown ms (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:28,ClientSession.GlintExploreRange,8,glint explore range (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:29,ClientSession.GlintBurstMs,3500,glint burst ms (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:104,ClientSession.PlainTelescopeManeuverability,11,plain telescope maneuverability (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.ExplorationLog.cs:87,ClientSession.ExplorationPayout,18000,exploration payout (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.FishingNet.cs:18,ClientSession.FishingNetIdleMilliseconds,150000,How long the net stays out after the last fishing attempt.,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Fleet.cs:58,ClientSession.DockSlots,8,dock slots,maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.Fleet.cs:59,ClientSession.RebuildSlots,12,rebuild window slots,maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.Gathering.cs:35,ClientSession.SpotsPerNode,4,spots per node (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Gathering.cs:36,ClientSession.GatherReach,2.5,gather reach (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Guild.cs:14,ClientSession.GuildDonations,"[10000, 100000, 1000000]",guild donations (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Inventory.cs:19,ClientSession.MostAtOnce,99,most at once (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Mail.cs:50,ClientSession.ParcelSlots,3,parcel slots (ClientSession),maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.Mail.cs:51,ClientSession.MostLetters,30,most letters (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Mail.cs:52,ClientSession.MostParcels,12,most parcels (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Mail.cs:53,ClientSession.MostRecipients,10,most recipients (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.OffshoreDock.cs:38,ClientSession.DockReach,14,How close to the water in front of the pier a ship has to come to put in.,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Outfits070.cs:11,Feeds070Tables.SuitCount,3,suit count (Feeds070Tables),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Outfits070.cs:12,Feeds070Tables.SuitSlots,11,suit slots (Feeds070Tables),maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.PetRoster.cs:12,ClientSession.MaxRoster,36,BBO numtostring.ini [PetHelp] starts with ten shared places.,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Rules.cs:15,ClientSession.LeaveSceneLockSeconds,30,leave scene lock seconds (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Scene.cs:599,ClientSession.SailLowest,0.3,sail lowest (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Scene.cs:600,ClientSession.SailStep,0.0875,sail step (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Scene.cs:601,ClientSession.SailLevels,8,sail levels (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaCombat.cs:668,ClientSession.SunkReturnSeconds,4,"Seconds a sunk bot, or a captain who lost a boarding at sea, lies on the wreck before going back to port.",probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaRam.cs:29,ClientSession.SeaStuntStep,0.15,sea stunt step (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaRam.cs:143,ClientSession.RamBowOnTenths,400,The target within 40 degrees of the bow: the charge proper.,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaRam.cs:144,ClientSession.RamTurningShare,0.4,ram turning share (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Seats.cs:10,ClientSession.SeatReach,3.5,How far (m) from a seat a player may sit down on it (the client walks him to its stand point first).,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:27,ClientSession.SkillReach,12,skill reach (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Spoils.cs:24,ClientSession.SpoilsSlots,18,The window's gridItems shows 6 x 3 cells (the dlgDepot grid art).,0.70 dlgDepot grid 6 x 3 (comment)
+src/VoyageCentury.Core/Sessions/ClientSession.Stall.cs:26,ClientSession.StallSlots,18,stall slots,maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.Systems070.cs:30,ClientSession.AutoSkillSlots,4,auto skill slots (ClientSession),maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.Team.cs:10,ClientSession.FriendLimit,50,friend list size,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Trade.cs:21,ClientSession.TradeSlots,6,player trade window slots,maybe the 0.70 client window layout
+src/VoyageCentury.Core/Sessions/ClientSession.Trade.cs:22,ClientSession.TradeRange,20,trade range (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Treasure.cs:28,ClientSession.TreasureNpcReach,12,treasure npc reach (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.WorldPorts.cs:31,ClientSession.WorldExitReach,0.85,world exit reach (ClientSession),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.WorldPorts.cs:33,ClientSession.WorldSalvageReach,4,How close a ship has to come to a world-map drifter to break it up (world-map units).,probably estimate
+src/VoyageCentury.Core/Sessions/ColonyDirectory.cs:309,ColonyDirectory.MaxTaxPercent,10,max tax percent (ColonyDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ColonyDirectory.cs:313,ColonyDirectory.SiegeCooldownHours,24,siege cooldown hours (ColonyDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ColonyDirectory.cs:314,ColonyDirectory.SiegePlunderPercent,20,siege plunder percent (ColonyDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/ColonyDirectory.cs:315,ColonyDirectory.SiegeFee,1000000,siege fee (ColonyDirectory),probably server choice (estimate)
+src/VoyageCentury.Core/Sessions/FleetBattleDirectory.cs:21,FleetBattleDirectory.CaptureRadius,30,capture radius (FleetBattleDirectory),probably estimate
+src/VoyageCentury.Core/Sessions/GuildDirectory.cs:105,GuildDirectory.ApplicantLimit,30,applicant limit (GuildDirectory),probably estimate
+src/VoyageCentury.Core/Sessions/GuildDirectory.cs:106,GuildDirectory.DepartmentLimit,5,department limit (GuildDirectory),probably estimate
+src/VoyageCentury.Core/Sessions/GuildDirectory.cs:110,GuildDirectory.FounderContribution,100,founder contribution (GuildDirectory),probably estimate
+src/VoyageCentury.Core/Sessions/TeamDirectory.cs:38,TeamDirectory.MaxMembers,5,party size,probably 0.70 team size 5 (research070 Instances TeamMax 5)
+src/VoyageCentury.Core/Sessions/TeamDirectory.cs:39,TeamDirectory.InviteSeconds,60,invite seconds (TeamDirectory),probably estimate
+src/VoyageCentury.Core/Data/GameRules.cs:89,SkillRules.WorkExperience,"[792, 1781, 2854, 3929, 5004, 6052, 7017, 7921, 8789, 9618]",gathering EXP per stroke by material grade 1-10,docs/research/bbo-deep/econ.md table (BBO); maybe bbo
+src/VoyageCentury.Core/Data/Research070.cs:114,ColonyRule070.TaxDecreasePercent,"[3, 6]",tax decrease percent (ColonyRule070),maybe 0.70 Suspend.ini BusDevRoute_TaxDes (research secD #4) [client]
+src/VoyageCentury.Core/Data/Discoveries.cs:127,discovery fallback reward,1348 x grade silver; 89 x grade reputation,silver and reputation of a finding without its own price,comment: old estimate kept for the beta 1.21 catalogue
+src/VoyageCentury.Core/Data/ExpeditionRules.cs:31,expedition base chance,92 - 7 x (grade - 1) + 6 with a clue,first-try odds of a high-seas expedition by discovery grade,comment: estimate (about 30 % at grade 10)
+src/VoyageCentury.Core/Data/ExpeditionRules.cs:56,expedition loss protection cap,80,most percent of expedition losses that protection removes,probably estimate
+src/VoyageCentury.Core/Data/GameEvents.cs:151,event monster gold,100-150 x level,gold an event monster drops,probably estimate
+src/VoyageCentury.Core/Data/SeaContent.cs:479,pirate crew floor,5,fewest sailors an NPC pirate ship has after grade scaling,probably estimate
+src/VoyageCentury.Core/Data/SeaWeapons.cs:149,mine radius,MineBlast / 4; Cross Wave x1.25,blast radius of a mine from the WikiHouse blast figure,probably estimate (scale to scene units)
+src/VoyageCentury.Core/Sessions/BoardingDirectory.cs:326,fallback deck sailor stats,HP 6L+10; attack L+2; defence L/4; kill EXP 70L,sailor stats when no land monster of the level exists,probably estimate
+src/VoyageCentury.Core/Sessions/BoatRaceDirectory.cs:197,boat race speed factor,2.2,boat speed = strength x luck x 2.2,probably estimate (fits the 300 course)
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:432,land bounty traits,"HP 120/85/90 %, attack 90/112 %, defence 125 %",strength shifts of land bounty targets,reborn addition (bounty boards)
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:450,bounty EXP floor,0.1,bounty pays at least a tenth of the hour EXP,reborn addition (bounty boards)
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:600,sea bounty traits,"hull 115/88/90 %, cannons 90/112 %, hit +5, crew 125 %",strength shifts of sea bounty captains,reborn addition (bounty boards)
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:616,sea bounty silver floor,20,least silver a sea bounty pays,reborn addition (bounty boards)
+src/VoyageCentury.Core/Sessions/BountyDirectory.cs:708,craft order purse,600 + 160 x level,silver budget of a crafting order,reborn addition (bounty boards)
+src/VoyageCentury.Core/Sessions/ClientSession.Bosses.cs:53,boss control resist,"attribute / 4, at most 50 %",chance to resist a boss stun or curse from Willpower/Physique,"probably estimate (0.70 sheet text names the attribute, not the rate)"
+src/VoyageCentury.Core/Sessions/ClientSession.Combat.cs:62,US_HAND3 regeneration bonus,+25 % a level,HP regeneration bonus of the bare-hand stunt,"maybe 0.70 Suspend.ini stunt text, else estimate"
+src/VoyageCentury.Core/Sessions/ClientSession.DeckSupport.cs:91,deck first aid heal,(10 + 2 x level) % of power; (5 + level) / 5,sailor heal of the support stunts on deck,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Effects.cs:129,debuff cap,90,most percent a stat debuff takes off a monster,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Fleet.cs:99,Fishing Study load,+20 a level,ship load per US_HALIEUTICS2 level,maybe 0.70 Suspend.ini stunt text
+src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs:112,revive HP,max HP / 5,HP a revived player stands up with,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs:133,group heal,power x (5 + level) / 5 or / 10,party HP restored by the support stunts,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs:138,SP buff,+300 x level max SP for 900 s,BF2038 support buff,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs:160,crew loss buffs,-3 % x level for 900 s,BF2012 and siblings: sailors lost reduction,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs:177,SP transfer,5 + 15 x level,HP/SP given by the transfer stunts,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaCombat.cs:509,reload floor,25 %,fastest reload after buffs (also ClientSession.SeaPvp.cs:399),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaPvp.cs:564,calculated boarding power,100 + 5 x Sea Battle + 10 x level,strength of a side in a calculated (no-deck) boarding,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaPvp.cs:571,calculated boarding losses,10-25 % a round,share of sailors a side loses each round,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaPvp.cs:584,boarding EXP,(sailors killed x 20 + 50) x SeaBattleExperiencePerDamage,Sea Battle EXP of a won calculated boarding,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaRam.cs:238,player ram damage,force x (1 + speed / 4) x (100 + 10 x level) %,hull damage of a player ram,probably estimate (the wiki says damage grows with speed)
+src/VoyageCentury.Core/Sessions/ClientSession.SeaRam.cs:239,ram crew loss,hull / 25,sailors lost to a ram,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs:81,route stunt resist,20 x level,accident / grapple resist of active route stunts (also line 84),maybe 0.70 route tree text
+src/VoyageCentury.Core/Sessions/ClientSession.SeaWeapons.cs:339,mine crew loss,hull / 50,sailors lost to a mine,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.SeaWeapons.cs:463,thrower EXP,(amount + 20) x SeaBattleExperiencePerDamage,Sea Battle EXP of a thrower hit,probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:615,guard stance length,30 + 5 x level seconds,sea guard stance duration,"maybe 0.70 Suspend.ini, else estimate"
+src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:703,stunt proc chance,20 + 5 x level %,chance of a sea stunt effect (also line 720),probably estimate
+src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:779,weaken cap,90,most percent a weakening stunt takes off,probably estimate
+src/VoyageCentury.Core/Sessions/SeaWorld.Ai.cs:466,NPC ram damage,"RamHullPerLevel x level x (1 + speed / 10), at least 5",hull damage of an NPC ram (also SeaBattleSim.cs:123),probably estimate
+src/VoyageCentury.Core/Sessions/SeaWorld.Ai.cs:514,NPC boarding power,100 + 5 x Sea Battle level,defender strength in an NPC boarding,probably estimate
+src/VoyageCentury.Core/Sessions/SeaWorld.Ai.cs:518,NPC boarding losses,12-24 % a round,sailors lost per boarding round,probably estimate
+src/VoyageCentury.Core/Sessions/SeaWorld.Encounters.cs:464,no-cargo pirate rank,1 + Sea Battle / 12,rank of opportunist pirates (EncounterRules.NoCargoRankAboveShipTier comment: [server]),server choice
+src/VoyageCentury.Core/Sessions/SeaWorld.Battlefields.cs:309,battlefield AI radii,"aggro 0.6 x, leash 1.6 x, wander 0.2 x radius (max 35)",NPC ship radii in battlefields (instances: SeaWorld.Instances.cs:62-84),probably estimate
+src/VoyageCentury.Core/Sessions/TradeRules.cs:26,Fishing Study load,+20 a level,ship load per US_HALIEUTICS2 level,maybe 0.70 Suspend.ini stunt text

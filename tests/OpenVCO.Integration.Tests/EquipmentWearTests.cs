@@ -197,6 +197,179 @@ public sealed class EquipmentWearTests
         Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.BagItems, loose) == Max(Sword) - 40, Wait), "migrated wear not shown");
     }
 
+    private const string Badge = "EspRes000401";
+    private const string OtherBadge = "EspRes000422";      // Thorned Amulet
+    /// <summary>Another badge that asks for no skill.</summary>
+    private static string PlainBadge => ItemCatalog.Names.First(n => n != Badge && ItemCatalog.Text(n, "GoodsType") == "Badge"
+        && ItemCatalog.Text(n, "NeedSkill").Length == 0 && ItemCatalog.Text(n, "NeedAnySkill").Length == 0 && ItemCatalog.Number(n, "NeedRank") == 0 && ItemCatalog.NeedSex(n) == null);
+    private const string Telescope = "IDName00004799";     // Pilot
+    private const string InferiorVessel = "IDName00003685";
+    private const string InferiorSewingKit = "IDName00003703";
+
+    private static readonly string[] BadgeTools = [InferiorVessel, "IDName00003687", "IDName00003689", InferiorSewingKit, "IDName00003705", "IDName00003707"];
+
+    // Up to rc12 vessels and sewing kits were worn in the weapon hand; an old save's copy moves with its wear.
+    [ClientInstallFact]
+    public async Task An_rc12_save_keeps_each_vessel_and_sewing_kit_when_they_leave_the_hand()
+    {
+        foreach (string where in new[] { "second badge slot", "bag", "warehouse" })
+            foreach (string tool in BadgeTools)
+            {
+                using GameClient client = await JoinWithAsync($"itslot{where[..3].Trim()}{tool[^4..]}", record =>
+                {
+                    Dictionary<int, ItemStack> worn = record.Bags![ViewId.Equipped];
+                    worn[1] = new ItemStack { Name = tool, Amount = 1, Wear = 17 };
+                    worn[4] = new ItemStack { Name = Badge, Amount = 1 };
+                    if (where == "second badge slot") return;
+                    worn[9] = new ItemStack { Name = Telescope, Amount = 1 };
+                    if (where != "warehouse") return;
+                    for (int slot = 1; slot <= BagSpace.Capacity(record); slot++)
+                    {
+                        record.Items!.TryAdd(slot, new ItemStack { Name = Badge, Amount = 1 });
+                        record.Bags[ViewId.BagEquip].TryAdd(slot, new ItemStack { Name = Badge, Amount = 1 });
+                    }
+                });
+                var (hand, badge, second, bag, store) = OnServer(client, s => (
+                    s.Bags[ViewId.Equipped].GetValueOrDefault(1)?.Name,
+                    s.Bags[ViewId.Equipped].GetValueOrDefault(4),
+                    s.Bags[ViewId.Equipped].GetValueOrDefault(9),
+                    s.Bags[ViewId.BagEquip].Values.Concat(s.Items.Values).Where(i => i.Name == tool).ToList(),
+                    s.Character.Warehouse.Values.Where(i => i.Name == tool).ToList()));
+                Assert.Null(hand);
+                Assert.Equal(Badge, badge?.Name);
+                Assert.Equal(where == "second badge slot" ? tool : Telescope, second?.Name);
+                List<ItemStack> copies = [.. bag, .. store];
+                if (second?.Name == tool) copies.Add(second);
+                Assert.Equal(17, Assert.Single(copies).Wear);
+                Assert.Equal(where == "bag" ? 1 : 0, bag.Count);
+                Assert.Equal(where == "warehouse" ? 1 : 0, store.Count);
+                if (where == "warehouse") Assert.True(await client.PumpUntilAsync(() => Heard(client, "moved to your warehouse"), Wait), "the player was not told");
+                await LeaveAsync(client);
+            }
+    }
+
+    // The second badge cell (RoleEquip8): a vessel, sewing kit or telescope beside a badge, never two badges (owner 2026-12-25).
+    [Fact]
+    public void The_badge_cells_hold_one_badge_and_one_tool_or_telescope()
+    {
+        Assert.NotNull(_fixture.Server);
+        ItemStack Of(string name) => new() { Name = name, Amount = 1 };
+        Dictionary<int, ItemStack> worn = [];
+        Assert.Equal(4, ClientSession.WearCell(worn, Badge));
+        foreach (string aux in BadgeTools.Append(Telescope)) Assert.Equal(9, ClientSession.WearCell(worn, aux));
+        worn[4] = Of(Badge);
+        Assert.Equal(4, ClientSession.WearCell(worn, OtherBadge));
+        Assert.Equal(9, ClientSession.WearCell(worn, Telescope));
+        // both taken: a badge replaces the badge, a tool the telescope, never the badge
+        worn[9] = Of(Telescope);
+        Assert.Equal((4, 9), (ClientSession.WearCell(worn, OtherBadge), ClientSession.WearCell(worn, InferiorVessel)));
+        // without a badge a tool and a telescope can be worn together, one of each kind
+        worn[4] = Of(InferiorVessel);
+        Assert.Equal((4, 9), (ClientSession.WearCell(worn, "IDName00003689"), ClientSession.WearCell(worn, "IDName00004800")));
+        Assert.False(ClientSession.MovesAside(worn, Badge));
+        worn.Remove(9);
+        Assert.True(ClientSession.MovesAside(worn, Badge));
+        // every article for the paperdoll has a cell of its own: nothing ends up in the outfit's cell 8
+        foreach (string name in ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "GoodsType") is "Badge" or "Telescope" or "Ring" or "Necklace"))
+            Assert.DoesNotContain(ClientSession.WearCell(new Dictionary<int, ItemStack>(), name), new[] { 0, 8 });
+    }
+
+    // Before, a second badge and a telescope landed in the outfit's cell 8 and both badges counted.
+    [ClientInstallFact]
+    public async Task An_older_save_with_two_badges_or_a_telescope_in_cell_8_is_put_right()
+    {
+        using (GameClient client = await JoinWithAsync("ittwobadges", record =>
+        {
+            record.Bags![ViewId.Equipped][4] = new ItemStack { Name = Badge, Amount = 1 };
+            record.Bags[ViewId.Equipped][8] = new ItemStack { Name = OtherBadge, Amount = 1 };
+        }))
+        {
+            Assert.Equal([(4, Badge)], WornBy(client));
+            Assert.Equal(1, OnServer(client, s => s.Bags[ViewId.BagEquip].Values.Concat(s.Items.Values).Count(i => i.Name == OtherBadge)));
+            Assert.True(await client.PumpUntilAsync(() => Heard(client, "Thorned Amulet was moved to your bag"), Wait), "the player was not told where the badge went");
+            lock (_notices[client]) Assert.Single(_notices[client], n => n.Contains("only one badge at a time"));
+            await LeaveAsync(client);
+        }
+        using (GameClient client = await JoinWithAsync("itscopecell", record =>
+        {
+            record.Bags![ViewId.Equipped][4] = new ItemStack { Name = InferiorVessel, Amount = 1 };
+            record.Bags[ViewId.Equipped][8] = new ItemStack { Name = OtherBadge, Amount = 1 };
+        }))
+        {
+            Assert.Equal([(4, OtherBadge), (9, InferiorVessel)], WornBy(client));
+            Assert.False(Heard(client, "was moved to your"));
+            await LeaveAsync(client);
+        }
+        using GameClient last = await JoinWithAsync("itscopecell2", record =>
+        {
+            record.Bags![ViewId.Equipped][4] = new ItemStack { Name = Badge, Amount = 1 };
+            record.Bags[ViewId.Equipped][8] = new ItemStack { Name = Telescope, Amount = 1 };
+        });
+        Assert.Equal([(4, Badge), (9, Telescope)], WornBy(last));
+    }
+
+    private List<(int, string)> WornBy(GameClient client)
+        => OnServer(client, s => s.Bags[ViewId.Equipped].Where(p => p.Key is 4 or 8 or 9).OrderBy(p => p.Key).Select(p => (p.Key, p.Value.Name)).ToList());
+
+    // Vessel and sewing kit lie beside the badge and leave the weapon in the hand (BBO: vessels ArmType 6, hammers 1).
+    [ClientInstallFact]
+    public async Task A_vessel_or_sewing_kit_goes_beside_the_badge_and_the_weapon_stays_in_the_hand()
+    {
+        using GameClient client = await JoinWithAsync("itbadgetool", record =>
+        {
+            record.Bags![ViewId.Equipped][1] = new ItemStack { Name = Sword, Amount = 1 };
+            record.Bags[ViewId.Equipped][4] = new ItemStack { Name = Badge, Amount = 1 };
+            record.Items![FreeSlot(record.Items)] = new ItemStack { Name = PlainBadge, Amount = 1 };
+            foreach (string tool in new[] { InferiorVessel, InferiorSewingKit })
+                record.Items![FreeSlot(record.Items)] = new ItemStack { Name = tool, Amount = 1 };
+        });
+        client.Say("/skill sword 5");
+        client.Say("/skill alchemy 3");
+        client.Say("/skill sewing 3");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_SEWING is now level"), Wait), "no /skill answer");
+        List<(int, string)> Worn() => OnServer(client, s => s.Bags[ViewId.Equipped].OrderBy(p => p.Key).Select(p => (p.Key, p.Value.Name)).ToList());
+        void Wear(string item) => OnServer(client, s =>
+        {
+            foreach (int view in new[] { ViewId.BagItems, ViewId.BagEquip })
+            {
+                int slot = (view == ViewId.BagItems ? s.Items : s.Bags[view]).FirstOrDefault(p => p.Value.Name == item).Key;
+                if (slot != 0) return s.MoveGear(view, slot);
+            }
+            throw new InvalidOperationException(item + " is not in the bag");
+        });
+        int blade = OnServer(client, s => WornLook.Of(s.Character).RightHand);
+        foreach (string tool in new[] { InferiorVessel, InferiorSewingKit, InferiorVessel })
+        {
+            Wear(tool);
+            Assert.Equal([(1, Sword), (4, Badge), (9, tool)], Worn());
+            Assert.Equal((0, blade), OnServer(client, s => (WornLook.Of(s.Character).LeftHand, WornLook.Of(s.Character).RightHand)));
+        }
+        // a second badge takes the first one's place
+        Wear(PlainBadge);
+        Assert.Equal([(1, Sword), (4, PlainBadge), (9, InferiorVessel)], Worn());
+        // alone in the first cell (an older save), the tool makes room for a badge
+        OnServer(client, s => { s.MoveGear(ViewId.Equipped, 4); Dictionary<int, ItemStack> w = s.Bags[ViewId.Equipped]; w[4] = w[9]; return w.Remove(9); });
+        Wear(Badge);
+        Assert.Equal([(1, Sword), (4, Badge), (9, InferiorVessel)], Worn());
+        Assert.True(await client.PumpUntilAsync(() => client.World.View(ViewId.Equipped)?.Items.GetValueOrDefault(9)?.GetValueOrDefault("Name") as string == InferiorVessel, Wait), "the client does not show the tool in the second cell");
+        OnServer(client, s => s.MoveGear(ViewId.Equipped, 9));
+        // a compose asks for the badge slot, then wears the vessel, not the sword
+        RecipeDefinition potion = RecipeBook.For(_fixture.Server!.Settings).All.Where(r => r.Category == "SKILL_ALCHEMY").OrderBy(r => r.SkillLevel).First();
+        OnServer(client, s =>
+        {
+            if (potion.Drawing.Length > 0) s.Character.Drawings.Add(potion.Drawing);
+            foreach (RecipeIngredient need in potion.Ingredients) Assert.True(s.GiveItem(need.Name, need.Amount));
+            s.SetSp(s.MaxSp);
+            return 0;
+        });
+        client.Command("MakingItem " + potion.Name);
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "in the badge slot"), Wait), "composed without the vessel worn");
+        Wear(InferiorVessel);
+        client.Command("MakingItem " + potion.Name);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(client, s => s.Bags[ViewId.Equipped][9].Wear) == 1, TimeSpan.FromSeconds(20)), "the vessel did not wear");
+        Assert.Equal(0, OnServer(client, s => s.Bags[ViewId.Equipped][1].Wear));
+    }
+
     // S7: the weapon wears on hits dealt, the clothes and the hat on hits taken.
     [ClientInstallFact]
     public async Task Weapon_wears_on_hits_dealt_and_clothes_and_hat_on_hits_taken()
@@ -337,6 +510,140 @@ public sealed class EquipmentWearTests
         }
     }
 
+    /// <summary>The Command window's Repair ("Repair view view index", Cod 2026-12-24 UI-07): a craftsman mends what he can make by
+    /// his craft level, every SelfRepairSeconds, free, lost maximum last; others are told where to go and nothing changes.</summary>
+    [ClientInstallFact]
+    public async Task The_repair_function_mends_what_the_captain_can_make_himself()
+    {
+        using GameClient client = await JoinAsync("itselfrep");
+        RecipeDefinition recipe = RecipeBook.For(_fixture.Server!.Settings).ByName.Values
+            .Where(r => r.Category.Length > 0 && r.SkillLevel is > 1 and < 60 && Max(r.Name) > 100 && ItemCatalog.Number(r.Name, "Unrepairable") == 0)
+            .OrderBy(r => r.SkillLevel).ThenBy(r => r.Name, StringComparer.Ordinal).First();
+        const int cell = 5;
+        ItemStack Piece(ClientSession s) => s.Bags[ViewId.BagEquip][cell];
+        OnServer(client, s =>
+        {
+            s.Character.LearnedSkills.Remove(recipe.Category);
+            s.Bags[ViewId.BagEquip][cell] = new ItemStack { Name = recipe.Name, Amount = 1, Wear = 70, MaxLoss = 4 };
+            s.SetMoney(500);
+            StandAlone(s);
+            return 0;
+        });
+        string repair = $"Repair {ViewId.BagEquip} {ViewId.BagEquip} {cell}";
+        client.Command(repair);
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "what you can make yourself"), Wait), "no refusal without the craft");
+        Assert.Equal((70, 4), OnServer(client, s => (Piece(s).Wear, Piece(s).MaxLoss)));
+
+        OnServer(client, s => { s.Character.LearnedSkills[recipe.Category] = 60; return 0; });
+        client.Command(repair);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(client, s => Piece(s).Wear) == 10, Wait), "not mended by the craft level");
+        Assert.Equal((4, 500), OnServer(client, s => (Piece(s).MaxLoss, s.Money)));
+        client.Command(repair);
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "You can repair again in"), Wait), "no wait between two repairs");
+        Assert.Equal(10, OnServer(client, s => Piece(s).Wear));
+
+        ShipCatalogData yard = ShipCatalog.Load(_fixture.Server!.Settings);
+        int wait = yard.Rules.SelfRepairSeconds;
+        Assert.Equal(10, wait);
+        try
+        {
+            yard.Rules.SelfRepairSeconds = 0;
+            OnServer(client, s => { typeof(ClientSession).GetField("_nextSelfRepair", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(s, DateTime.MinValue); return 0; });
+            client.Command(repair);
+            Assert.True(await client.PumpUntilAsync(() => OnServer(client, s => (Piece(s).Wear, Piece(s).MaxLoss)) == (0, 0), Wait), "the lost maximum did not come back");
+        }
+        finally
+        {
+            yard.Rules.SelfRepairSeconds = wait;
+        }
+        client.Command(repair);
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "does not need repairing"), Wait), "a whole article was repaired");
+    }
+
+    /// <summary>Puts the captain on the nearest spot no NPC stands within 5 m of (the Repair function refuses beside one).</summary>
+    private static void StandAlone(ClientSession s)
+    {
+        (float x, float z) = s.Mover!.Now();
+        List<NpcDefinition> npcs = s.Context.Data.Npcs.Values.Where(n => n.Scene == s.Scene).ToList();
+        for (float r = 0; r < 200; r += 2)
+            for (int a = 0; a < 16; a++)
+            {
+                float px = x + r * MathF.Cos(a * MathF.PI / 8), pz = z + r * MathF.Sin(a * MathF.PI / 8);
+                if (npcs.Any(n => (n.X - px) * (n.X - px) + (n.Z - pz) * (n.Z - pz) < 25)) continue;
+                s.TeleportTo(px, pz);
+                return;
+            }
+        Assert.Fail("no spot without an NPC");
+    }
+
+    /// <summary>IGG Repairing guide (tid 5869): no Repair function on the move, in a fight or beside an NPC. A refusal mends
+    /// nothing and starts no wait; the same click works once the captain stands alone and still.</summary>
+    [ClientInstallFact]
+    public async Task The_repair_function_waits_for_a_quiet_spot()
+    {
+        using GameClient client = await JoinAsync("itquietrep");
+        RecipeDefinition recipe = RecipeBook.For(_fixture.Server!.Settings).ByName.Values
+            .Where(r => r.Category.Length > 0 && r.SkillLevel is > 1 and < 60 && Max(r.Name) > 100 && ItemCatalog.Number(r.Name, "Unrepairable") == 0)
+            .OrderBy(r => r.SkillLevel).ThenBy(r => r.Name, StringComparer.Ordinal).First();
+        const int cell = 5;
+        int Wear(ClientSession s) => s.Bags[ViewId.BagEquip][cell].Wear;
+        OnServer(client, s =>
+        {
+            s.Character.LearnedSkills[recipe.Category] = 60;
+            s.Bags[ViewId.BagEquip][cell] = new ItemStack { Name = recipe.Name, Amount = 1, Wear = 70 };
+            NpcDefinition npc = s.Context.Data.Npcs.Values.First(n => n.Scene == s.Scene);
+            s.TeleportTo(npc.X + 1f, npc.Z);
+            s.RepairMyself(ViewId.BagEquip, cell);
+            Assert.Equal(70, Wear(s));
+
+            StandAlone(s);
+            (float x, float z) = s.Mover!.Now();
+            s.Mover.MoveTo(x + 30f, z);
+            s.RepairMyself(ViewId.BagEquip, cell);
+            Assert.Equal(70, Wear(s));
+
+            s.TeleportTo(x, z);
+            s.MarkInCombat();
+            s.RepairMyself(ViewId.BagEquip, cell);
+            Assert.Equal(70, Wear(s));
+
+            typeof(ClientSession).GetField("_combatUntil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(s, 0L);
+            s.RepairMyself(ViewId.BagEquip, cell);
+            Assert.Equal(10, Wear(s));
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "beside a townsperson") && Heard(client, "Stand still") && Heard(client, "during a fight"), Wait), "a refusal without its reason");
+    }
+
+    /// <summary>The client calls the plain shop weapons and the tools unrepairable, never an article a craftsman makes: a High-level
+    /// Cutlass copied from the shop's Cutlass once kept its mark and no one could mend it.</summary>
+    [ClientInstallFact]
+    public async Task What_a_craftsman_makes_can_be_repaired()
+    {
+        using GameClient client = await JoinAsync("itcraftrep");
+        List<RecipeDefinition> recipes = RecipeBook.For(_fixture.Server!.Settings).ByName.Values.ToList();
+        Assert.Empty(recipes.Where(r => ItemCatalog.Number(r.Name, "Unrepairable") != 0).Select(r => r.Name));
+        Assert.True(recipes.Count(r => ItemCatalog.Text(r.Name, "GoodsType") is "Sword" or "Falchion" or "Axe" or "Gun") >= 100, "crafted weapons missing");
+        const string shopCutlass = "IDName00000347", pickaxe = "IDName00003397";
+        Assert.Equal((1, 1), (ItemCatalog.Number(shopCutlass, "Unrepairable"), ItemCatalog.Number(pickaxe, "Unrepairable")));
+
+        RecipeDefinition weapon = recipes.Single(r => r.Name == "IDName00000344");   // a quality variant of the shop's Cutlass
+        const int cell = 5;
+        OnServer(client, s =>
+        {
+            s.Character.LearnedSkills[weapon.Category] = 60;
+            StandAlone(s);
+            s.Bags[ViewId.BagEquip][cell] = new ItemStack { Name = weapon.Name, Amount = 1, Wear = 70 };
+            s.RepairMyself(ViewId.BagEquip, cell);
+            Assert.Equal(10, s.Bags[ViewId.BagEquip][cell].Wear);
+
+            s.Bags[ViewId.BagEquip][cell] = new ItemStack { Name = shopCutlass, Amount = 1, Wear = 70 };
+            s.RepairMyself(ViewId.BagEquip, cell);
+            Assert.Equal(70, s.Bags[ViewId.BagEquip][cell].Wear);
+            return 0;
+        });
+    }
+
     // 0.70 item research (equipment_rules.csv): guns do not wear (pre-Atlantis), FleetRules.GunsWear turns it back on.
     [ClientInstallFact]
     public async Task A_gun_in_hand_does_not_wear_unless_the_rules_say_so()
@@ -420,5 +727,24 @@ public sealed class EquipmentWearTests
         Assert.Equal(InferiorPickaxe, OnServer(client, s => s.Bags[ViewId.Equipped].GetValueOrDefault(1)?.Name));
         Assert.True(await client.PumpUntilAsync(() => { pilot.Tick(); return Gear.WearWeapon(pilot.Context); }, TimeSpan.FromSeconds(15)), "the bot did not take its sword back");
         Assert.Equal(Sword, OnServer(client, s => s.Bags[ViewId.Equipped].GetValueOrDefault(1)?.Name));
+    }
+
+    // A crafting bot keeps its weapon in hand and its badge on.
+    [ClientInstallFact]
+    public async Task A_bot_wears_its_vessel_beside_the_badge()
+    {
+        using GameClient client = await JoinWithAsync("itwearvessel", record =>
+        {
+            record.Bags![ViewId.Equipped][1] = new ItemStack { Name = Sword, Amount = 1 };
+            record.Bags[ViewId.Equipped][4] = new ItemStack { Name = Badge, Amount = 1 };
+            record.Items![FreeSlot(record.Items)] = new ItemStack { Name = InferiorVessel, Amount = 1 };
+        });
+        client.Say("/skill alchemy 3");
+        client.Say("/skill sword 5");
+        await Pump(client);
+        var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 7);
+        Assert.True(await client.PumpUntilAsync(() => { pilot.Tick(); return Gear.WearTool(pilot.Context, [InferiorVessel]); }, TimeSpan.FromSeconds(15)), "the bot did not wear the vessel");
+        Assert.Equal((Sword, Badge, InferiorVessel), OnServer(client, s => (s.Bags[ViewId.Equipped][1].Name, s.Bags[ViewId.Equipped][4].Name, s.Bags[ViewId.Equipped][9].Name)));
+        Assert.Equal(Sword, OnServer(client, s => s.Bags[ViewId.Equipped][1].Name));
     }
 }

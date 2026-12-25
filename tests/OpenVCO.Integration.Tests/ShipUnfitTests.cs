@@ -290,6 +290,59 @@ public sealed class ShipUnfitTests
 
     private static SeaData Sea(ServerContext context) => SeaWorld.Of(context).Data;
 
+    /// <summary>
+    /// SHIP-14: a grappling hook (cell 6) and a thrower (cell 7) are fitted together and both show; fitting one no longer
+    /// takes the other off, a second thrower takes the first one's place and says which; the thrower gets its own sea-bar
+    /// action (Throw); a thrower an older save kept in the grappling cell moves to cell 7 with its wear.
+    /// </summary>
+    [Client070InstallFact]
+    public async Task A_grappling_hook_and_a_thrower_are_fitted_together_and_the_thrower_gets_its_own_cell_and_action()
+    {
+        const string Fire = "IDName00003604"; // Greek Fire Thrower, level 1
+        const string Smoke = "IDName00003614"; // Smoke Thrower
+        using GameClient captain = await JoinAsync("itthrowercell");
+        captain.Say("/exp SKILL_SEABATTLE 6000000");
+        await Pump(captain, 600);
+        ClientSession s = Session("Itthrowercell");
+        OnServer(_ =>
+        {
+            s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_HOOK", Level = 10 });
+            foreach (string item in new[] { Hook, Fire, Smoke }) Assert.True(s.GiveItem(item, 1), $"could not give {item}");
+            return 0;
+        });
+        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Hook), BagSlot(s, Hook))));
+        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Fire), BagSlot(s, Fire))));
+        Assert.Equal((Hook, Fire), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
+        Assert.False(Heard(captain, "was taken off"), "fitting the thrower took the hook off");
+        Assert.True(await captain.PumpUntilAsync(() => Equals(CannonCell(captain, ClientSession.HookSlot, "Name"), Hook)
+            && Equals(CannonCell(captain, ClientSession.ThrowerSlot, "Name"), Fire), Wait), "the ship window does not show the hook in cell 6 and the thrower in cell 7");
+        Assert.True(OnServer(_ => s.Character.SeaShortcuts?.Values.Any(entry => entry.Name == ClientSession.ThrowerFunction) == true), "Throw was not put on the sea bar");
+
+        // a second thrower takes the first one's place, and the message says which one came off
+        Forget(captain);
+        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Smoke), BagSlot(s, Smoke))));
+        Assert.True(await HearAsync(captain, "was taken off"), "no word of the thrower taken off");
+        Assert.Equal((Hook, Smoke), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
+        Assert.Equal(1, OnServer(_ => Owned(s, Fire)));
+
+        // the thrower cell comes off on its own in port; the hook stays
+        Assert.True(OnServer(_ => s.UnfitShipArm(ClientSession.ThrowerSlot)));
+        Assert.Equal((Hook, ""), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
+        Assert.Equal(1, OnServer(_ => Owned(s, Smoke)));
+
+        // an older save: the thrower in the grappling cell moves to cell 7 with its wear
+        var send = typeof(ClientSession).GetMethod("SendShipArms", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        OnServer(_ =>
+        {
+            s.Character.ShipHook = Fire;
+            s.Character.ShipHookWear = 3;
+            send.Invoke(s, null);
+            return 0;
+        });
+        Assert.Equal(("", 0, Fire, 3), OnServer(_ => (s.Character.ShipHook, s.Character.ShipHookWear, s.Character.ShipThrower, s.Character.ShipThrowerWear)));
+        Assert.Same(SeaWeapons.Thrower(Fire), OnServer(_ => s.FittedThrower));
+    }
+
     [Client070InstallFact]
     public async Task Ram_hook_net_armour_and_figurehead_come_off_and_go_back_on_and_worn_armour_is_repaired()
     {
@@ -301,6 +354,8 @@ public sealed class ShipUnfitTests
         string[] gear = [Ram, Hook, Net, ShipArmour, FireSwordfish];
         OnServer(_ =>
         {
+            Stunt(s, "US_BUMP", 1);
+            Stunt(s, "US_HOOK", 1);
             s.SetMoney(1_000_000);
             foreach (string item in gear) Assert.True(s.GiveItem(item, 1), $"could not give {item}");
             return 0;
@@ -320,7 +375,7 @@ public sealed class ShipUnfitTests
 
         // worn armour: the shipyard repairs it with the hull
         int max = OnServer(_ => ClientSession.MaxDurability(s.Character.ShipArmour!));
-        OnServer(_ => { s.WearArmour(50); return 0; });
+        OnServer(_ => { s.WearArmour(250); return 0; });
         Assert.Equal(max - 50, OnServer(_ => ClientSession.Durability(s.Character.ShipArmour!)));
         Assert.True(OnServer(_ => s.ShipArmWear) >= 50, "the armour wear is not on the repair bill");
         bool free = OnServer(_ => s.ShipServiceFree);
@@ -348,5 +403,68 @@ public sealed class ShipUnfitTests
             Assert.True(OnServer(_ => s.FitShipArm(ViewId.ShipEquip, s.Bags[ViewId.ShipEquip].First(p => p.Value.Name == item).Key)), $"{item} was not fitted again");
         Assert.Equal((Ram, Hook, Net, ShipArmour, FireSwordfish), OnServer(_ => (s.Character.ShipRam, s.Character.ShipHook, s.Character.ShipNet?.Name,
             s.Character.ShipArmour?.Name, s.Character.ShipFigurehead?.Name)));
+    }
+
+    private static void Stunt(ClientSession s, string key, int level)
+    {
+        s.Character.UniqueSkills.RemoveAll(entry => entry.Key == key);
+        if (level > 0) s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = level });
+    }
+
+    /// <summary>
+    /// SHIP-13 (Cod 2026-12-24: the ram "equipped even though I didn't learn ramming"): a level-N ram needs the Ramming stunt
+    /// at N, a level-N grappling hook or thrower the Grappling stunt at N, before it goes on the ship (52pk; BBO tooltips
+    /// "Usage Requirements Ramming N"). Sea Battle alone is not enough; the item's NeedSkill names the stunt for the tooltip.
+    /// </summary>
+    [Client070InstallFact]
+    public async Task A_ram_or_hook_needs_its_stunt_at_the_item_level_to_be_fitted()
+    {
+        const string IronRam = "IDName00000924";
+        using GameClient captain = await JoinAsync("itarmstunt");
+        captain.Say("/exp SKILL_SEABATTLE 6000000");
+        await Pump(captain, 600);
+        ClientSession s = Session("Itarmstunt");
+        Assert.Equal(("US_BUMP", 1, "US_HOOK", 1), (ItemCatalog.Text(Ram, "NeedSkill"), ItemCatalog.Number(Ram, "NeedSkillLevel"),
+            ItemCatalog.Text(Hook, "NeedSkill"), ItemCatalog.Number(Hook, "NeedSkillLevel")));
+        Assert.Equal(3, ItemCatalog.Number(IronRam, "Level"));
+        OnServer(_ => { Assert.True(s.GiveItem(Ram, 1)); Assert.True(s.GiveItem(Hook, 1)); Assert.True(s.GiveItem(IronRam, 1)); return 0; });
+
+        // Sea Battle only: refused, the item stays in the bag
+        OnServer(_ => s.FitShipArm(BagView(s, Ram), BagSlot(s, Ram)));
+        Assert.True(await HearAsync(captain, "You need the Ramming stunt at level 1"), "a ram went on without the Ramming stunt");
+        OnServer(_ => s.FitShipArm(BagView(s, Hook), BagSlot(s, Hook)));
+        Assert.True(await HearAsync(captain, "You need the Grappling stunt at level 1"), "a hook went on without the Grappling stunt");
+        Assert.Equal(("", ""), OnServer(_ => (s.Character.ShipRam, s.Character.ShipHook)));
+
+        // Ramming 1: the level-1 ram fits, the level-3 Iron Ram not yet
+        OnServer(_ => { Stunt(s, "US_BUMP", 1); Stunt(s, "US_HOOK", 1); return 0; });
+        OnServer(_ => s.FitShipArm(BagView(s, Ram), BagSlot(s, Ram)));
+        OnServer(_ => s.FitShipArm(BagView(s, Hook), BagSlot(s, Hook)));
+        Assert.Equal((Ram, Hook), OnServer(_ => (s.Character.ShipRam, s.Character.ShipHook)));
+        Forget(captain);
+        OnServer(_ => s.FitShipArm(BagView(s, IronRam), BagSlot(s, IronRam)));
+        Assert.True(await HearAsync(captain, "Ramming stunt at level 3"), "the level-3 ram went on with Ramming 1");
+        Assert.Equal(Ram, OnServer(_ => s.Character.ShipRam));
+        OnServer(_ => { Stunt(s, "US_BUMP", 3); return 0; });
+        OnServer(_ => s.FitShipArm(BagView(s, IronRam), BagSlot(s, IronRam)));
+        Assert.Equal(IronRam, OnServer(_ => s.Character.ShipRam));
+    }
+
+    /// <summary>
+    /// SHIP-13 (Cod 2026-12-24: "the Ram icon shows as a cannon in the menu, and only looks correct once equipped"): the ram
+    /// recipes carried the generic ship-arm picture 160101 (a cannon), so a crafted ram came into the bag with it. Every recipe
+    /// now makes its product with the article's own picture (a ram already stored with 160101: drawing-pictures' OnceShared).
+    /// </summary>
+    [Fact]
+    public void Crafted_articles_and_stored_rams_show_the_article_picture()
+    {
+        GameData data = _fixture.Server!.Context.Data;
+        Assert.Equal(130201, data.PhotoOf(Ram));
+        // figureheads take their picture from the server's own table at start (ShipFittingTables), after the generator: the
+        // crafted copy gets that one (CraftProduct asks the catalogue first)
+        var stale = RecipeBook.For(_fixture.Server!.Settings).All.Where(r => data.PhotoOf(r.Name) is not 0 and int p && r.Photo != p
+                && ItemCatalog.Text(r.Name, "GoodsType") != "Figurehead")
+            .Select(r => $"{r.Name} {r.Photo} vs {data.PhotoOf(r.Name)}").ToList();
+        Assert.True(stale.Count == 0, "recipes with another picture than their product: " + string.Join(", ", stale.Take(10)));
     }
 }

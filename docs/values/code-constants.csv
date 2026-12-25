@@ -1,0 +1,482 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+arenas,src/VoyageCentury.Core/Sessions/ArenaDirectory.cs,TeamMin,2,unknown,unknown,unknown,estimate,ArenaDirectory.cs comment [server],team match size,-
+arenas,src/VoyageCentury.Core/Sessions/ArenaDirectory.cs,TeamWinPoints,15,unknown,unknown,unknown,estimate,ArenaDirectory.cs comment [server],team match points,-
+arenas,src/VoyageCentury.Core/Sessions/ArenaDirectory.Cups.cs,CupMaxEntrants,16,unknown,unknown,unknown,estimate,ArenaDirectory.Cups.cs comment [server],cup bracket size,-
+arenas,src/VoyageCentury.Core/Sessions/BoatRaceDirectory.cs,Course,300,300,-,-,original-0.70,0.70 client [RE: constant 300.0],boat race course length,-
+arenas,src/VoyageCentury.Core/Sessions/BoatRaceDirectory.cs,MaxPointsPerRace,1000,1000,-,-,original-0.70,0.70 client [RE: bet window],most points per race,-
+arenas,src/VoyageCentury.Core/Sessions/BoatRaceDirectory.cs,PointStep,20,20,-,-,original-0.70,0.70 client [RE: (combo index + 1) * 20],bet step,-
+arenas,src/VoyageCentury.Core/Sessions/BoatRaceDirectory.cs,SilverPerPoint,1000,-,-,-,reborn-addition,BoatRaceDirectory.cs comment [server],silver per point without chips,-
+colonies,src/VoyageCentury.Core/Sessions/ColonyDirectory.cs,RouteItemMax,3,-,-,-,reborn-addition,ColonyDirectory.cs comment [server],route item fallback,-
+combat,src/VoyageCentury.Core/Sessions/ClientSession.Buffs.cs,MaxBuffStacks,3,-,-,-,reborn-addition,ClientSession.Buffs.cs comment [server],buff stack cap,-
+combat,src/VoyageCentury.Core/Sessions/CombatRules.cs,MaxDamageReducePercent,75,unknown,unknown,unknown,reborn-addition,"CombatRules.cs comment [server rule, 2026-12-23]",cap on stacked damage reduction,-
+crafting,src/VoyageCentury.Core/Economy/ItemQuality.cs,AttackExponent,1.6,1.61 (fit),-,-,original-0.70,"ItemQuality.cs comment: log-log fit of 0.70 shop prices (items.json, itemprops)",weapon value exponent derived from 0.70 prices,-
+crafting,src/VoyageCentury.Core/Economy/ItemQuality.cs,ItemQuality.DefenceExponent,1.8,1.82 (fit),-,-,original-0.70,ItemQuality.cs comment: fit of 0.70 clothes/hat prices,defence value exponent derived from 0.70 prices,-
+crafting,src/VoyageCentury.Core/Economy/ItemQuality.cs,MaxBonusMarkup,1.0,-,-,-,estimate,ItemQuality.cs comment [estimate],cap on crafted bonus value,-
+crafting,src/VoyageCentury.Core/Economy/ItemQuality.cs,WornValue,0.5,unknown,-,-,estimate,ItemQuality.cs comment [estimate]; 0.70 shops pay the same for worn copies,value of a worn copy,-
+crafting,src/VoyageCentury.Core/Sessions/ClientSession.CraftStunts.cs,HarvestingRadius,15,unknown,unknown,unknown,estimate,ClientSession.CraftStunts.cs comment [estimate],Harvesting reach,-
+economy,src/VoyageCentury.Core/Economy/MarketLedger.cs,Elasticity,0.4,-,-,-,estimate,MarketLedger.cs comment [estimate],price elasticity,-
+economy,src/VoyageCentury.Core/Economy/MarketLedger.cs,Damping,20,-,-,-,estimate,MarketLedger.cs comment [estimate],price damping,-
+economy,src/VoyageCentury.Core/Economy/MarketLedger.cs,TargetLow,0.35,-,-,-,estimate,MarketLedger.cs comment [estimate],target bounds,-
+economy,src/VoyageCentury.Core/Economy/MarketLedger.cs,TargetHigh,3.0,-,-,-,estimate,MarketLedger.cs comment [estimate],target bounds,-
+economy,src/VoyageCentury.Core/Sessions/ClientSession.Trade.cs,WalkAwayRange,30,unknown,unknown,unknown,estimate,ClientSession.Trade.cs comment [estimate]; Soldier96 rc6 UI-03,stall window walk-away range,-
+economy,src/VoyageCentury.Core/Sessions/Systems070Directories.cs,LotsPerSeller,10,-,-,-,reborn-addition,Systems070Directories.cs comment [server],lots per seller,-
+economy,src/VoyageCentury.Core/Sessions/Systems070Directories.cs,AuctionCutPercent,5,unknown,unknown,unknown,estimate,Systems070Directories.cs comment [server],auction house cut,-
+exploration,src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs,GlintSightRange,24,unknown,unknown,unknown,estimate,ClientSession.Discovery.cs comment (estimates),glint sight range,-
+exploration,src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs,GlintRepeatMs,60000,unknown,unknown,unknown,estimate,ClientSession.Discovery.cs comment (estimates),glint repeat interval,-
+misc,src/VoyageCentury.Core/Sessions/ClientSession.TownServices.cs,PriestHealingPointsPerSilver,2,unknown,unknown,unknown,estimate,ClientSession.TownServices.cs comment [estimate] (no amount in 0.70),priest healing price,-
+pvp,src/VoyageCentury.Core/Sessions/ClientSession.Guards.cs,TalkReach,6,unknown,unknown,unknown,reborn-change,ClientSession.Guards.cs comment (owner bug 2026-12-21),talk distance with room for lag,-
+sailor bar,src/VoyageCentury.Core/Sessions/ClientSession.Systems070.cs,WorkStuntSilverPerLevel,50000,-,-,-,reborn-addition,ClientSession.Systems070.cs comment [server],legacy text command price,-
+sailor bar,src/VoyageCentury.Core/Sessions/ClientSession.Systems070.cs,AuctionMaxPrice,999999999,-,-,-,reborn-addition,ClientSession.Systems070.cs comment [server],auction price cap,-
+sailor bar,src/VoyageCentury.Core/Sessions/ClientSession.Systems070.cs,QuizSilver,1000,unknown,unknown,unknown,estimate,ClientSession.Systems070.cs comment [server],quiz silver,-
+sailor bar,src/VoyageCentury.Core/Sessions/ClientSession.Systems070.cs,QuizQuestions,20,20,unknown,unknown,original-0.70,0.70 client [RE: dlgSailorBar counts 20],quiz questions,-
+sailor bar,src/VoyageCentury.Core/Sessions/ClientSession.Systems070.cs,QuizSeconds,15,15,unknown,unknown,original-0.70,0.70 client [RE: scQuizText default 15],quiz seconds,-
+sea npcs,src/VoyageCentury.Core/Sessions/SeaWorld.OpenSea.cs,ClearSeconds,5,unknown,unknown,unknown,estimate,SeaWorld.OpenSea.cs comment [estimate],clear waters before sailing out,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,FireSeconds,25,unknown,25,unknown,period-source,research (burn 25 s),fire thrower burn time,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,ContactMineSeconds,180,unknown,unknown,unknown,estimate,SeaWeapons.cs comment [server],contact mine lifetime,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,ArmSeconds,2,unknown,unknown,unknown,estimate,SeaWeapons.cs comment [server],mine arming time,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,LayIntervalSeconds,5,unknown,unknown,unknown,estimate,SeaWeapons.cs comment [server],mine lay interval,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,TriggerPercent,50,unknown,unknown,unknown,estimate,SeaWeapons.cs comment [server],trigger radius share,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,AdherePercent,200,unknown,unknown,unknown,estimate,SeaWeapons.cs comment [server],sticky mine adherence,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,ShowPercent,100,unknown,unknown,unknown,estimate,SeaWeapons.cs comment [server],half-submerge mine discovery,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,MechanicalSlowPercent,50,unknown,unknown,unknown,estimate,SeaWeapons.cs comment: WikiHouse gives the effect [high]; amount [estimate],mechanical hook slow,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,ThrowerWeight,50,unknown,50,unknown,period-source,WikiHouse [research high],thrower weight,-
+sea weapons,src/VoyageCentury.Core/Sessions/ClientSession.SeaWeapons.cs,SplashPercent,50,unknown,unknown,unknown,reborn-addition,ClientSession.SeaWeapons.cs comment [server],splash share,-
+sea weapons,src/VoyageCentury.Core/Sessions/ClientSession.SeaWeapons.cs,IronWallPercentPerLevel,15,15,unknown,unknown,original-0.70,"0.70 stunt tree text, Iron Wall (TB)",mine and ram damage -15 % a level,-
+sea weapons,src/VoyageCentury.Core/Sessions/ClientSession.SeaWeapons.cs,PotshotTargets,8,8,unknown,unknown,original-0.70,"0.70 stunt text, Potshot",Potshot targets,-
+sea weapons,src/VoyageCentury.Core/Sessions/SeaWorld.Weapons.cs,SeaAccident.MaxStacks,5,-,-,-,reborn-addition,SeaWorld.Weapons.cs comment [server],accident stacks,-
+sea weapons,src/VoyageCentury.Core/Sessions/SeaWorld.Weapons.cs,SeaAccident.Seconds,10,unknown,unknown,unknown,estimate,SeaWorld.Weapons.cs comment [server],accident length,-
+sea weapons,src/VoyageCentury.Core/Sessions/SeaWorld.Weapons.cs,FleeingMineSeconds,15,-,-,-,reborn-addition,SeaWorld.Weapons.cs comment [server],fleeing raider mines,-
+ships,src/VoyageCentury.Core/Data/ShipFittingTables.cs,FigureheadUpgradeFailures,5,unknown,unknown,5,bbo,ShipFittingTables.cs comment (BBO live tooltip) [BBO],figurehead upgrade failures,-
+ships,src/VoyageCentury.Core/Sessions/ClientSession.Cabin.cs,CabinReach,8,-,-,-,reborn-addition,ClientSession.Cabin.cs comment [server],cabin reach,-
+ships,src/VoyageCentury.Core/Sessions/ClientSession.Salvage.cs,SalvageCrateReach,18,unknown,unknown,unknown,estimate,ClientSession.Salvage.cs comment [estimate],crate reach,-
+shops,src/VoyageCentury.Core/Data/GeneratedContent.cs,BuffArticlePrice,20000,-,-,-,reborn-addition,GeneratedContent.cs comment [server],item mall buff articles get a silver shop price,-
+skills,src/VoyageCentury.Core/Sessions/ClientSession.ItemSkills.cs,ItemSkillGuardPercent,70,-,-,-,reborn-addition,ClientSession.ItemSkills.cs comment [server rule],bots use guard item skills below 70 % HP,-
+skills,src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs,LessonPrice,1000,1200-18000 by skill (NpcMenuStr.ini),unknown,1000,bbo,BBO-Wiki observation #389 (2026-12-15); docs/research/bbo-wiki-crossref-skills.md; 0.70 NpcMenuStr.ini fees,one fee for every lesson (user decision),2026-12-17
+skills,src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs,CombatRepairPermillePerLevel,5,unknown,unknown,unknown,estimate,0.70 Suspend.ini US_SHIPBUILDING3 text [client]; amount [server estimate],combat repair per level,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.InstanceLeave.cs,InstanceLeaveQuietSeconds,10,unknown,unknown,unknown,estimate,ClientSession.InstanceLeave.cs comment [server estimate],instance Leave wait,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,ComboStepDamage,3,3,unknown,unknown,original-0.70,"0.70 Suspend.ini tree text, Combo Hit (WORK_USKILL_LD)",Combo Hit step,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,SwiftKeepPercent,50,50,unknown,unknown,original-0.70,"0.70 Suspend.ini tree text, Swift",Swift keep chance,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,MoraleHpPerSp,2,2,unknown,unknown,original-0.70,"0.70 Suspend.ini tree text, Morale (WORK_USKILL_DZ)",Morale ratio,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,TornadoRadius,6,unknown,unknown,unknown,estimate,ClientSession.LandStunts.cs comment [server],Tornado Slash radius,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,WoundingHoldSeconds,3,unknown,3,unknown,period-source,research sec3 (3 s+ debuff); [server],Wounding Shot hold,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,ParalysisSeconds,2,unknown,unknown,unknown,estimate,ClientSession.LandStunts.cs comment [server],paralysis time,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,LaunchStabSlowPercent,50,unknown,unknown,unknown,estimate,research sec3 (attack speed down); [server],Launch Stab slow amount,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.LandStunts.cs,WoundingHoldSecondsPerLevel,0.2,unknown,unknown,unknown,estimate,docs/research/bbo-wiki-crossref-skills.md [estimate],0.70 and BBO texts name no number,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs,AidRange,15,unknown,unknown,unknown,estimate,ClientSession.PartySupport.cs comment: ranges are estimates,targeted aid range,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs,ShipAidRange,60,unknown,unknown,unknown,estimate,ClientSession.PartySupport.cs comment: ranges are estimates,ship aid range,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.PartySupport.cs,GroupReach,5,5,unknown,unknown,original-0.70,"0.70 Suspend.ini profession 5 tree, Group Healing radius",group stunt reach,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.ProfessionStunts.cs,BoardingFightSeconds,30,-,-,-,reborn-addition,ClientSession.ProfessionStunts.cs comment [server],boarding fight window,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.ProfessionStunts.cs,UrgentRepairSeconds,10,unknown,10,unknown,period-source,research_2007 sec3_stunts (5 % hull a second for 10 s; fandom / Sina 2005 / 17173) [high],Urgent Repair length,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.ProfessionStunts.cs,StallBaseLimit,4,-,-,-,reborn-addition,ClientSession.ProfessionStunts.cs comment [server],stall articles without Vendition,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.ProfessionStunts.cs,AntidoteWardSecondsPerLevel,10,unknown,unknown,unknown,estimate,ClientSession.ProfessionStunts.cs comment [estimate],antidote ward,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.ProfessionStunts.cs,BloodRageSecondsPerLevel,10,unknown,10,unknown,period-source,research_2007 sec3_stunts (10 s a level) [medium]; 0.70 Suspend.ini US_EXCITE text,Blood Rage per level,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,CommanderResistPerLevel,20,20,unknown,unknown,original-0.70,0.70 route tree text WORK_USKILL_ZHG1 (20 / 40 / 60 %),Commander resistance per level,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,LongShotRange,25,25,unknown,unknown,original-0.70,0.70 short text of Long Shot,Long Shot range,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,FusilladeReloadPercent,10,10,unknown,unknown,original-0.70,0.70 BF2003 buff text (Fusillade),Fusillade reload,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,ManeuverabilityDodge,10,10,unknown,unknown,original-0.70,0.70 BF2010 buff text (Maneuverability),Maneuverability dodge,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,IronWallDodgePerLevel,15,15,unknown,unknown,original-0.70,"0.70 route tree text, Iron Wall levels 1-5",Iron Wall dodge,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,GrappleBaseSuccessPercent,100,unknown,unknown,unknown,estimate,ClientSession.SeaRouteStunts.cs comment [server]: 0.70 gives no number,grapple base success,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,PursuitSteerSeconds,1.5,-,-,-,reborn-addition,ClientSession.SeaRouteStunts.cs comment [server],chase update interval,-
+stunts and instances,src/VoyageCentury.Core/Sessions/ClientSession.SeaRouteStunts.cs,PursuitCloseTo,20,-,-,-,reborn-addition,ClientSession.SeaRouteStunts.cs comment [server],chase distance,-
+treasure,src/VoyageCentury.Core/Sessions/ClientSession.Treasure.cs,FluteRadius,35,unknown,35,unknown,period-source,treasure guide 2008-02-17 line 213 [medium]; 52pk 2005-04-29 [medium]; docs/systems-070.md,Magical Flute lure range,-
+treasure,src/VoyageCentury.Core/Sessions/ClientSession.Treasure.cs,FluteCoolSeconds,5,unknown,5,unknown,period-source,treasure guide 2008-02-17 line 213 [medium]; 52pk 2005-04-29 [medium]; docs/systems-070.md,Magical Flute cooling,-
+treasure,src/VoyageCentury.Core/Sessions/ClientSession.Treasure.cs,FlaskHeal,100,unknown,100,unknown,period-source,ClientSession.Treasure.cs comment: treasure guide 2008-02-17 line 223 [medium]; 52pk 2005-04-29 [medium],Devil's Flask heal,-
+treasure,src/VoyageCentury.Core/Sessions/ClientSession.Treasure.cs,FlaskCoolSeconds,5,unknown,unknown,unknown,estimate,ClientSession.Treasure.cs comment [estimate] (as the flute),Devil's Flask cooling,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,MinLevel,100,unknown,100,unknown,period-source,"data/game/generated/research070.json Arenas.Honor: research secE_arenas_070 #2 (vc.woniu.com/jjzl/ryjjc.html, 2009-09) [high]",Honor Arena level,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,Fee,5000000,unknown,5000000,unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2 [high],Honor Arena fee,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,LandDay,4,unknown,4 (Thursday),unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2; secA #10 [high],land cup day,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,LandHour,19,unknown,19,unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2; secA #10 [high],land cup hour,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,SeaHour,14,unknown,14,unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2; secA #10 [high],sea cup hour,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,Rounds,3,unknown,3,unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2 [high],rounds,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,PrepSeconds,60,unknown,60,unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2 [high],preparation time,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,RoundSeconds,300,unknown,300,unknown,period-source,data/game/generated/research070.json Arenas.Honor: research secE #2 [high],round time,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,RomanArenaRule.Days,"[5, 6, 0]",unknown,"[5, 6, 0]",unknown,period-source,data/game/generated/research070.json Arenas.Roman: research secE #0 (vc.woniu.com/jjzl) [high],Roman Arena days,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,StartHour,20,unknown,20,unknown,period-source,data/game/generated/research070.json Arenas.Roman: research secE #0 (vc.woniu.com/jjzl) [high],Roman Arena start,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,EndHour,22,unknown,22,unknown,period-source,data/game/generated/research070.json Arenas.Roman: research secE #0 (vc.woniu.com/jjzl) [high],Roman Arena end,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,GloryArenaRule.Days,"[3, 6]",unknown,unknown,unknown,estimate,Research070.cs comment [server] (research: midweek and weekend evenings),Glory cup days,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,Hour,20,unknown,unknown,unknown,estimate,Research070.cs comment [server] (research: midweek and weekend evenings),team cup hour,-
+arenas,src/VoyageCentury.Core/Data/Research070.cs,Bracket,16,unknown,16,unknown,period-source,data/game/generated/research070.json Arenas.Glory: research secE #1 (vc.woniu.com/jjzl/grjjc.html) [high],Glory bracket,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,SailorsPerSide,5,unknown,5,unknown,period-source,17173 skills page (five sailors per captain) [high],five sailor representatives per side,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,MusterSeconds,12,-,-,-,reborn-addition,BoardingRules.cs comment [Reborn choice],deck line-up timing of our boarding scene,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,StatLevelBand,2,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],no 0.70 deck actor stats; sailors borrow land monster stats,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,CaptainHpPercent,400,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate] 0.70 elite/normal ratios,captain vs own sailors HP from 0.70 elite ratios,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,CaptainAttackPercent,160,unknown,unknown,unknown,reborn-change,"BoardingRules.cs comment [Reborn tuning, in-game check 2026-12-19]",softened from the elite 220 % so a starter swordsman survives,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,CaptainDefencePercent,200,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate] 0.70 elite ratios,captain defence vs own sailors,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,CaptainKillExpPercent,500,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate] 0.70 elite ratios,captain kill EXP vs own sailors,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,SoldierHpPerSailor,3,unknown,unknown,3 (x healthy crew),bbo,docs/research/bbo-deep/sea.md (7 boardings) [high]; docs/research/boarding.md,BBO deck crew rule adopted,2026-12-21
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,SoldierAttackPercent,50,unknown,unknown,50,bbo,docs/research/bbo-deep/sea.md (7 boardings) [high]; docs/research/boarding.md,"sailor attack half the captain's, as BBO",2026-12-21
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,ReferenceSailorsPerRep,6,unknown,unknown,unknown,estimate,BoardingRules.cs comment; 17173 says strength depends on healthy crew [estimate: the scale],starter 30-crew ship fights at 100 %,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,ShareFloorPercent,50,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],floor of a representative's crew share,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,ShareCapPercent,250,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],cap of a representative's crew share,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,CrewAttackPercentPerCaptainLevel,1,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],captain's level drills his sailors,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,KilledPercent,25,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],killed vs wounded split,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,PlayerSailorMinLevel,1,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],player sailors' level bounds,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,PlayerSailorCaptainLevelPercent,50,unknown,unknown,unknown,estimate,BoardingRules.cs comment [Reborn estimate],level-15 swordsman crew meets Peg Leg crew evenly,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,PlayerSailorMaxLevel,120,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],player sailors' level bounds,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,WheelHitPermille,6,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate]; BBO deck-169 (wheel HP = hull),wheel damage per blow,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,HookBasePoints,300,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate]; four lines as BBO's four pothooks,keeps total hook points of the old 3 x (400 + 100/grade),-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,HookPointsPerGrade,75,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],hook points per grade,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,HookMinDurabilityPercent,25,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],hook durability floor,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,HookBlowPoints,12,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate; in-game check 2026-12-19],about 50 s for five reps to cut free,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,NpcCutHooksPercent,34,-,-,-,reborn-addition,BoardingRules.cs comment [Reborn AI],NPC defender AI threshold,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,SimDeckSeconds,60,unknown,unknown,unknown,estimate,BoardingRules.cs comment [estimate],balance model only; measured 73-74 s deck fights,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,ExitSeconds,10,unknown,10,unknown,period-source,17173 tactics guide 2.4 (about 10 s) [medium],exit delay after boarding,-
+boarding,src/VoyageCentury.Core/Data/BoardingRules.cs,MaxFightSeconds,900,-,-,-,reborn-addition,BoardingRules.cs comment [server],safety cut-off for endless fights,-
+character,src/VoyageCentury.Core/Data/GameRules.cs,BaseHp,100,unknown,100 (110 at creation),unknown,period-source,data/game/rules.json Sources Character.BaseHp: Tristan Alexandria stats [high],HP 110 = 100 + 10 for Bare-handed 1,-
+character,src/VoyageCentury.Core/Data/GameRules.cs,HpPerBareHandedLevel,10,unknown,10,unknown,period-source,data/game/rules.json Sources: Tristan Alexandria stats [high],HP per Bare-handed level,-
+character,src/VoyageCentury.Core/Data/GameRules.cs,HpRegenerationPercentPerSecond,0.1678,unknown,unknown,0.0839,reborn-change,docs/research/bbo-deep/land.md (311 ticks),twice BBO's standing HP rate,2026-12-21
+character,src/VoyageCentury.Core/Data/GameRules.cs,SpRegenerationPercentPerSecond,0.1897,unknown,unknown,0.0949,reborn-change,docs/research/bbo-deep/land.md (928 ticks),twice BBO's standing SP rate,2026-12-21
+character,src/VoyageCentury.Core/Data/GameRules.cs,HpRegenerationMilliseconds,1500,unknown,unknown,3000,reborn-change,docs/research/bbo-deep/land.md,twice BBO's 1 HP / 3.0 s floor,2026-12-21
+character,src/VoyageCentury.Core/Data/GameRules.cs,SpRegenerationMilliseconds,2500,unknown,unknown,5000,reborn-change,docs/research/bbo-deep/land.md,twice BBO's 1 SP / 5.0 s floor,2026-12-21
+character,src/VoyageCentury.Core/Data/GameRules.cs,RestRegenerationPercent,150,unknown,unknown,"150 at small maxima only: seated = the larger of 1 and 0.5 % of the maximum per 2.0 s (HP) and 3.33 s (SP), checkpoint 20261225T0655Z (docs/research/bbo-deep/land.md)",bbo,docs/research/bbo-deep/land.md (BBO live seated ticks),sitting 150 % of standing as in BBO,-
+character,src/VoyageCentury.Core/Data/GameRules.cs,CombatRegenPauseSeconds,8,-,-,-,reborn-addition,GameRules.cs comment (owner decision),no passive regeneration in a fight,2026-12-21
+character,src/VoyageCentury.Core/Data/GameRules.cs,PotionPerSecond,5,unknown,5,unknown,period-source,"data/game/rules.json Sources Research v3/v4: 17173 newbie guide [medium], IGG 2008-2009",lasting potion per second,-
+character,src/VoyageCentury.Core/Data/GameRules.cs,PotionPerHealingLevel,1,unknown,1,unknown,period-source,"data/game/rules.json Sources Research v3/v4: 17173 newbie guide [medium], IGG 2008-2009",+1 per Healing level,-
+character,src/VoyageCentury.Core/Data/GameRules.cs,DeathReputationLossPercent,3,unknown,3,unknown,period-source,17173 zt2-1 (2005-2007) [high],death destroys 3 % reputation,-
+clock,src/VoyageCentury.Core/Data/GameRules.cs,HourSeconds,60,unknown,60,unknown,period-source,data/game/rules.json Sources Clock.HourSeconds: research sec7 [high],1 game hour = 1 real minute,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,FoundingDeadlineHours,48,unknown,48,unknown,period-source,data/game/generated/research070.json Colony: research secD #0-5 (vc.woniu.com/2j/zmsd_1.htm; gamesindustry.biz 2008-12-09) [high],new colony deadline,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,UnpaidHours,48,unknown,48,unknown,period-source,data/game/generated/research070.json Colony: research secD (gamesindustry.biz 2008-12-09) [high],unpaid upkeep limit,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,HourlyUpkeepPerLevel,5000,unknown,unknown,unknown,estimate,Research070.cs comment [server: amount not documented],colony upkeep,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,CornerstonePrice,50000000,unknown,50000000,unknown,period-source,data/game/generated/research070.json Colony: research secD (vc.woniu.com/2j/zmsd_1.htm) [high],cornerstone price,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,SiegeMinutes,120,unknown,120,unknown,period-source,data/game/generated/research070.json Colony: research secD (vc.woniu.com) [high],colony siege length,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,SiegeDays,"[6, 0]",unknown,weekend,unknown,period-source,Research070.cs comment: research secD #5 [high] weekend only,colony siege days,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,SiegeHour,20,unknown,unknown,unknown,estimate,Research070.cs comment [server: no source gives the hour],colony siege hour,-
+colonies,src/VoyageCentury.Core/Data/Research070.cs,Sites,33,unknown,33,unknown,period-source,data/game/generated/research070.json Colony: research secD; secA #1 (vc.woniu.com) [high],colony sites,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,BaseAttack,2,unknown,unknown,5 (BBO units; 2 in 0.70 units),bbo,"docs/research/bbo-deep/land.md (BBO live, the research character)","BBO AT before weapon, scaled to 0.70 units; was 1",-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,WeaponSkillAttackFromLevel,11,unknown,unknown,11,bbo,docs/research/bbo-deep/land.md (BBO live: skills 1-11 leave AT unchanged),weapon skill adds no attack up to 11,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,WeaponSkillAttackPercent,110,-,-,-,estimate,GameRules.cs comment,derived so level 120 keeps the old attack (2 + 109 x 1.1 = 121),-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,HitFloorPercent,5,unknown,unknown,"5 near the own level, up to 48 % from monsters far above it, checkpoint 20261225T0655Z (docs/research/bbo-deep/land.md)",bbo,docs/research/bbo-deep/land.md (36 of 721 swings),was 33,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,DamageFloorPercent,30,unknown,30 (page text 25),unknown,period-source,Woniu2012 damage calculator [low],damage floor share of 0.9 A,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,DefenceOffset,9,unknown,unknown,9 (fit),bbo,GameRules.cs comment: fit to BBO 1.9 Crab hand readings,fits BBO level-1 damage readings,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,DamagePercent,100,unknown,unknown,unknown,estimate,GameRules.cs comment [fit],alternative fit 50 halves every blow and breaks instance balance,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,ParryDamagePercent,50,50,unknown,"69.4 left of the damage (2,262 blows), checkpoint 20261225T0655Z (docs/research/bbo-deep/land.md)",original-0.70,0.70 Suspend.ini Other_000010481 (parry tooltip: half damage) [client],parry lets half through,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,ParryCapPercent,50,unknown,unknown,"72 % chance at Ward rating 225 (2,262 of 3,134); a parried blow leaves 69.4 %",estimate,GameRules.cs comment [estimate],parry chance cap,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,MonsterChaseSpeed,3.5,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],monster chase speed,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,MonsterWanderRadius,7,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],idle wander radius,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,MonsterWalkSpeed,1.4,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],idle walking pace,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,MonsterWanderPauseMinSeconds,6,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],wander pause,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,MonsterWanderPauseMaxSeconds,16,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],wander pause,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,MonsterWanderChancePercent,60,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],wander chance,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbAnimalWanderRadius,12,unknown,unknown,about 30,estimate,docs/monster-movement.md (recorded BBO positions),BBO levels off near 30 m; kept shorter so hunting keeps its pace,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,BellwetherRadius,9,unknown,unknown,about 30,estimate,docs/monster-movement.md (simulation),keeps the loss of kills there under 5%,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbWalkSpeed,1.8,unknown,unknown,2.2,bbo,docs/monster-movement.md (recorded BBO positions),2.2 x 0.8 (BBO player runs 5.0; ours 4.0),-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,HarePace,0.4,unknown,unknown,0.5,bbo,docs/monster-movement.md,hare and hedgehog: bbo x 0.8,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,ToadPace,0.8,unknown,unknown,unknown,estimate,docs/monster-movement.md,toad and frog: from the pace of the 0.70 walk clip,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,ScorpionPace,1,unknown,unknown,unknown,estimate,docs/monster-movement.md,scorpion: from the pace of the 0.70 walk clip,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,GoatPace,1.2,unknown,unknown,unknown,estimate,docs/monster-movement.md,goat and lizard: from the pace of the 0.70 walk clip,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,GoblinPace,1.5,unknown,unknown,unknown,estimate,docs/monster-movement.md,dart goblin: from the pace of the 0.70 walk clip,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,FoxPace,1.6,unknown,unknown,unknown,estimate,docs/monster-movement.md,fox and rhinoceros and zebra: from the pace of the 0.70 walk clip,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbLegMean,7,unknown,unknown,median 6-7 planned,bbo,docs/monster-movement.md (recorded BBO positions),mean of the exponential part of a leg (m),-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbLegMaxSeconds,8,unknown,unknown,90% under 5-8,bbo,docs/monster-movement.md (recorded BBO positions),longest leg,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbRestPercent,42,unknown,unknown,about half,estimate,docs/monster-movement.md (recorded BBO positions),legs followed by a rest; fitted to the share of time walking (BBO 25-38%),-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbRestMinSeconds,5,unknown,unknown,mostly 3-16,estimate,docs/monster-movement.md (recorded BBO positions),rest,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbRestMaxSeconds,20,unknown,unknown,tail to about 40,estimate,docs/monster-movement.md (recorded BBO positions),rest,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,SuburbShortPauseMaxSeconds,3,unknown,unknown,0-1 in half the cases,estimate,docs/monster-movement.md (recorded BBO positions),pause between two legs of a row,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,CorpseSeconds,20,unknown,17-23 s (beach crabs),unknown,period-source,research gaps3_respawn stopwatch,corpse time; other monsters [estimate],-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,OwnershipSeconds,20,unknown,unknown,unknown,period-source,"research gaps3_respawn #8, 17173 2007-03-14 [high]",kill ownership window,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,RespawnPercentPerExtraPlayer,10,unknown,unknown,unknown,estimate,"GameRules.cs comment: 17173 2007-03-14 [high] says spawns speed up, no rate [estimate]",respawn speed-up per extra player,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,RespawnMinPercent,50,unknown,unknown,unknown,estimate,GameRules.cs comment [estimate],respawn speed-up floor,-
+combat,src/VoyageCentury.Core/Data/GameRules.cs,RespawnRunResetMinutes,10,-,-,-,reborn-addition,GameRules.cs comment [server],reset of run-limited spawns,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,SpCost,5,unknown,5,unknown,period-source,"vc.woniu.com mining guide, IGG 2008 Mining (5 SP a smelt) [high]; other crafts [estimate]",5 SP per smelt,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,FailureLossPercent,50,unknown,unknown,unknown,estimate,Recipes.cs comment [estimate],half the materials lost on a failed compose,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,ShopMadeFailureLossPercent,0,unknown,unknown,unknown,reborn-addition,ShopMadePrices.cs,"a failed try at clothes or arms made only of shop goods spoils nothing (was 50): merchants pay little more than the materials, so any loss would cost a crafter at the recipe's own level silver",approved 2026-12-25
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,KnowledgeSuccessPercent,5,unknown,unknown,unknown,reborn-addition,Recipes.cs comment [server],knowledge stunt success bonus,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,LevelsPerProductLevel,10,unknown,10,unknown,period-source,vc.woniu.com tool series 2008 [medium],product level per 10 skill levels,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,ToolWearPerCompose,1,unknown,unknown,unknown,estimate,Recipes.cs comment [estimate],craft tool wear,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,BonusLevelsPerPoint,3,unknown,unknown,unknown,estimate,ru-forum 2007-06/07 [low-medium]; the step is an estimate,bonus step,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,BonusMax,20,unknown,20,unknown,period-source,ru-forum 2007-06/07 (+20 attack seen) [low-medium],crafted bonus cap,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,TimerMillisecondsByLevel,"[10000, 5000, 3000, 2000, 2000, 1000]",unknown,unknown,"[10000, 5000, 3000, 2000, 2000, 1000]",bbo,"docs/research/bbo-deep/econ.md (BBO live, MakingItemTimer) [bbo-live]",BBO compose timer by skill level,-
+crafting,src/VoyageCentury.Core/Data/Recipes.cs,TimerSkills,"[""SKILL_MINING"",""SKILL_LUMBER"",""SKILL_ALCHEMY"",""SKILL_SHIPBUILDING""]",unknown,unknown,the same four,bbo,docs/research/bbo-deep/econ.md checkpoint 20261225 (20 ship-building crafts) [bbo-live],crafts that use the timer table; ship-building added 2026-12-25; foundry and sewing not measured,-
+economy,src/VoyageCentury.Core/Data/Gameplay.cs,SellBackPercent,50,unknown,unknown,32-71 (mean 48),bbo,docs/research/bbo-deep/econ.md [bbo-live],rounded BBO mean; was 80 [estimate],2026-12-21
+economy,src/VoyageCentury.Core/Data/Gameplay.cs,PremiumBasePercent,10,unknown,unknown,unknown,bbo,"docs/research/bbo-deep/econ.md, least-squares fit of 21 BBO pairs [bbo-live]",fit +741 %/1000 units through 1x at producer,2026-12-21
+economy,src/VoyageCentury.Core/Data/Gameplay.cs,PremiumPer1000Percent,700,unknown,unknown,741 (fit),bbo,docs/research/bbo-deep/econ.md [bbo-live],rounded BBO fit,2026-12-21
+economy,src/VoyageCentury.Core/Data/Gameplay.cs,PremiumMaxPercent,330,unknown,unknown,unknown,bbo,"docs/research/bbo-deep/econ.md [bbo-live], max 4.27x seen",cap near BBO's highest premium,2026-12-21
+economy,src/VoyageCentury.Core/Data/Gameplay.cs,TrendMinutes,72,unknown,72,72,period-source,"research sec4, Sina 223534 (2005) [high]; BBO: docs/research/bbo-deep/quests.md",new fashionable good every 3 game days,-
+economy,src/VoyageCentury.Core/Data/Gameplay.cs,TrendBonusPercent,50,unknown,unknown,unknown,estimate,"Gameplay.cs comment: premium not published, 50 % [low]",trend premium,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,WarehouseSlots,18,unknown,18,unknown,period-source,data/game/rules.json Sources: Sina 223460 + VKen85 [high]; research v3/v4,warehouse slots,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,WarehouseLoad,500,unknown,500,unknown,period-source,data/game/rules.json Sources: Sina 223460 + VKen85 [high]; research v3/v4,warehouse load,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,WarehouseLoadPrice,500,unknown,500,unknown,period-source,data/game/rules.json Sources Research v3: 17173 newbie guide hhsj.17173.com/guide/14.htm [medium],price of extra load,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,SharedStorageSlots,120,unknown,120,unknown,period-source,"IGG Newbie Guide vc.igg.com aid=112 (2008) [high], research v4 #10",bank coffer slots,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,SharedStorageLoad,50000,unknown,50000,unknown,period-source,data/game/rules.json Sources Research v4: IGG Newbie Guide vc.igg.com aid=112 (2008) [high],bank coffer load,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,TradeDiscountPercent,10,10,10 (VKen85 Feb 2007),unknown,original-0.70,0.70 numtostring.ini [DlgBuyBale] 7 (10 % discount); VKen85 Feb 2007,eloquent captain's discount,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,TradeBonusPercent,10,unknown,10,unknown,period-source,data/game/rules.json Sources: VKen85 Feb 2007 [medium],trade bonus,-
+economy,src/VoyageCentury.Core/Data/GameRules.cs,TradeTaxPercent,1,unknown,1,unknown,period-source,data/game/rules.json Sources: VKen85 Feb 2007 [medium],base port tax,-
+economy,src/VoyageCentury.Core/Data/Research070.cs,StallSilverCap,2100000000,unknown,2100000000,unknown,period-source,data/game/generated/research070.json Market: research secF #3 (vc.woniu.com 2009-09-17) [high]; secA #3 (52pk 2008-01-29),stall silver cap,-
+economy,src/VoyageCentury.Core/Data/Research070.cs,PointConsignmentCap,750,unknown,750,unknown,period-source,data/game/generated/research070.json Market: research secF #3 (vc.woniu.com 2009-09-17) [high],point consignment cap,-
+exploration,src/VoyageCentury.Core/Data/Discoveries.cs,ManoeuvrabilityByGrade,"[0, 0, 11, 24, 31, 41, 51, 61, 71, 81, 91]","[0, 0, 11, 24, 31, 41, 51, 61, 71, 81, 91]",unknown,unknown,original-0.70,0.70 handbook EB030210; 2008 sfvc guide,Maneuverability needed per discovery grade,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,CreateFee,100000,unknown,100000,unknown,period-source,"data/game/generated/research070.json Fleets: research secF_systems_070_rules #0 (vc.woniu.com/jjzl/jd.html, 2008-05) [high]",captain fleet fee,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,MaxMembers,20,unknown,20,unknown,period-source,data/game/generated/research070.json Fleets: research secF #0 (vc.woniu.com) [high]; secA #5,fleet size,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,MaxPerGuild,10,unknown,10,unknown,period-source,data/game/generated/research070.json Fleets: research secF #0 (vc.woniu.com) [high]; secA #5,fleets per guild,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,DailyUpkeep,10000,unknown,10000,unknown,period-source,data/game/generated/research070.json Fleets: research secF #0-1 (vc.woniu.com) [high],fleet upkeep,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,UpkeepHour,20,unknown,20,unknown,period-source,data/game/generated/research070.json Fleets: research secF #0-1 (vc.woniu.com) [high],upkeep hour,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,UnpaidDays,3,unknown,3,unknown,period-source,data/game/generated/research070.json Fleets: research secF #0-1 (vc.woniu.com) [high],days unpaid before disband,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,Bases,20,unknown,20,unknown,period-source,research secF #1 [high],Oslo Fleet Contention bases,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,DevilPoints,1,unknown,1,unknown,period-source,research secF #1 [high],Devil base points,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,HadesPoints,5,unknown,5,unknown,period-source,research secF #1 [high],Hades base points,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,HadesBases,4,unknown,unknown,unknown,estimate,Research070.cs comment [server],number of Hades bases,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,ScoreSeconds,60,unknown,unknown,unknown,estimate,Research070.cs comment [server],scoring tick,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,ContentionDays,[0],unknown,unknown,unknown,estimate,Research070.cs comment [server],fleet contention day,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,ContentionHour,21,unknown,unknown,unknown,estimate,Research070.cs comment [server],weekly slot,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,ContentionMinutes,60,unknown,unknown,unknown,estimate,Research070.cs comment [server],contention length,-
+fleets,src/VoyageCentury.Core/Data/Research070.cs,WinnerFund,1000000,unknown,unknown,unknown,estimate,Research070.cs comment [server],winner's fund prize,-
+gathering,src/VoyageCentury.Core/Data/Gameplay.cs,MinChancePercent,80,unknown,unknown,"75 to 95 on grades 1-3, rises with skill; 69 on Seville timber",bbo,"docs/research/bbo-deep/econ.md (BBO live, about 11,000 strokes)",floor so that gathering is never slower; BBO is lower on grade 4,-
+gathering,src/VoyageCentury.Core/Data/Gameplay.cs,SpCost,4,unknown,unknown,4,bbo,"docs/research/bbo-deep/econ.md (BBO live, 1,200 strokes) [bbo-live]",was 2; owner took BBO's 4,2026-12-21
+gathering,src/VoyageCentury.Core/Data/Gameplay.cs,ToolWear,1,unknown,unknown,unknown,estimate,Gameplay.cs comment [estimate],tool lifetime set by DFGMax,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,FounderSkillLevel,11,unknown,11,unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],any skill Lv 11 to found,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,CreationFee,100000,unknown,100000,unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],guild fee,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,Supporters,4,unknown,4 (5-person party),unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],founder + 4 in the party,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,SilverPerContribution,500,unknown,500,unknown,period-source,Zephyrus guild forum 2008-02-16 [medium],one contribution point per 500 silver,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,TaskBase,16,unknown,unknown,unknown,period-source,Zephyrus forum tables (mark03 2008-02-29) [medium: worked out],task size 16 - n,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,TaskContributionPerLevel,50,unknown,50,unknown,period-source,Zephyrus forum 2008-02-29 [medium],50 n contribution per task level,-
+nobility,src/VoyageCentury.Core/Data/GameRules.cs,ReputationFactor,50,unknown,50 (Rep 50R^4),unknown,period-source,data/game/rules.json Sources Nobility: research sec3_nobility_ranks (Sina 1406224144 + Tristan) [high],reputation per rank,-
+nobility,src/VoyageCentury.Core/Data/GameRules.cs,AmityStep,8,unknown,8 (Amity 4+8R),unknown,period-source,data/game/rules.json Sources Nobility [high],amity per rank,-
+nobility,src/VoyageCentury.Core/Data/GameRules.cs,AmityBase,4,unknown,4 (Amity 4+8R),unknown,period-source,data/game/rules.json Sources Nobility [high],amity base,-
+nobility,src/VoyageCentury.Core/Data/GameRules.cs,FeeFactor,200,unknown,200 (fee 200R^4),unknown,period-source,data/game/rules.json Sources Nobility [high],title fee,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,CatchSeconds,60,unknown,60,62.9 (one capture),period-source,data/game/pets.json RuleSources: [Snail 2006],only capture time found,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,CatchRange,10,unknown,unknown,unknown,estimate,data/game/pets.json RuleSources: [estimate] same as feeding,capture range,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,CatchRespawnSeconds,1800,unknown,unknown,unknown,estimate,data/game/pets.json RuleSources: [estimate] 30-60 min,tamable respawn,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,CatchRespawnMaxSeconds,3600,unknown,unknown,unknown,estimate,data/game/pets.json RuleSources: CatchRespawnSeconds [estimate] 30-60 min,tamable respawn,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,TamablesPerSpot,3,unknown,unknown,unknown,estimate,data/game/pets.json RuleSources: [estimate],tamables per spot,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,SatiationPerMinute,1,unknown,1,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],satiation loss,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,SatiationOnDismiss,1,unknown,1,unknown,period-source,data/game/pets.json RuleSources: [IGG 2007],satiation on dismiss,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,FoodSatiation,1,unknown,1,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] pet food restores 1,food satiation,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,FeedRange,10,unknown,10,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],feed range,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,FullFrom,70,unknown,70,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] 70-100 full,full threshold,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,HungryBelow,50,unknown,50,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] 0-49 hungry,hungry threshold,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,FullLoyaltyMinutes,30,unknown,30,unknown,period-source,data/game/pets.json RuleSources: [IGG 2007],loyalty gain when full,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,HungryLoyaltyMinutes,5,unknown,5,unknown,period-source,data/game/pets.json RuleSources: [IGG 2007],loyalty loss when hungry,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,HealthLossMinutes,15,unknown,15,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] 1 per 15 min,health loss,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,StartGorge,80,unknown,unknown,50 (one Red Fox),estimate,data/game/pets.json RuleSources: [estimate],start satiation,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,StartHealth,100,unknown,unknown,60 (one Red Fox),estimate,data/game/pets.json RuleSources: [estimate],start health,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,StartFealty,60,unknown,unknown,30 (one Red Fox),estimate,data/game/pets.json RuleSources: [estimate],start loyalty,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,ObedientFealty,30,unknown,unknown,unknown,estimate,data/game/pets.json RuleSources: [estimate],obedience threshold,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,LevelUpFealty,10,unknown,10,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],loyalty per level up,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,MaxLevel,100,unknown,100,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],pet level cap,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,ExperiencePerMinute,1,unknown,1,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],pet EXP per minute,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,ExperienceMultiplier,12,unknown,12 (next = level*12+6),unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],pet EXP curve,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,ExperienceAdd,6,unknown,6 (next = level*12+6),unknown,period-source,data/game/pets.json RuleSources: ExperienceMultiplier [IGG 2008],pet EXP curve,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,BattleExperienceBase,1000,unknown,1000,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] (monster exp + 1000)/250 - level,pet battle EXP,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,BattleExperienceDivisor,250,unknown,250,unknown,period-source,data/game/pets.json RuleSources: BattleExperienceBase [IGG 2008],pet battle EXP,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,BattleExperienceMax,5,unknown,5,unknown,period-source,data/game/pets.json RuleSources: BattleExperienceBase [IGG 2008] 0..5 a second,pet battle EXP cap,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,DeathFealtyLoss,12,unknown,12,unknown,period-source,data/game/pets.json RuleSources: [IGG 2007] and [IGG 2008],loyalty lost on death,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,DeathWaitSeconds,300,unknown,300,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] 5 min,revival wait,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,HpRegenSeconds,3,unknown,3,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008] 1 HP per 3 s,pet regeneration,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,FullAttackPercent,120,unknown,120,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],attack when full,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,HpGrowthMin,40,unknown,46 (IGG 2008 typical),"31 (one Red Fox, level 1 to 2)",estimate,data/game/pets.json RuleSources: [estimate] around the 46 HP per level of IGG 2008,HP growth range,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,StatGrowthTenthsMax,40,unknown,0-4 per level,unknown,estimate,data/game/pets.json RuleSources: [estimate] 0-4 per level [IGG 2008],stat growth,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,FollowRunBeyond,5,unknown,5,unknown,period-source,data/game/pets.json RuleSources: [IGG 2008],pet runs to catch up,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,ActiveRange,10,10,10,unknown,original-0.70,data/game/pets.json RuleSources: [IGG 2008] / [client] 10 m,pet active range,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,MaxBagSlots,10,10,unknown,unknown,original-0.70,data/game/pets.json RuleSources: [client] 10,pet bag slots,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,AutoFeedBelow,12,12,unknown,unknown,original-0.70,data/game/pets.json RuleSources: [client] AutoRecover.ini AutoFeedPet warningline 12,auto feed threshold,-
+pets,src/VoyageCentury.Core/Data/PetCatalog.cs,AutoHealthBelow,64,64,unknown,unknown,original-0.70,data/game/pets.json RuleSources: [client] AutoRecover.ini AutoHealthPet warningline 64,auto health threshold,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,ProtectedBelowLevel,20,unknown,unknown,unknown,estimate,PvpRules.cs comment (FAQ; value: server rule),PvP protection threshold,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,NotorietyPerMurder,1,unknown,1,unknown,period-source,PvpRules.cs comment (FAQ); research v4 (+1 attack / +2 kill),notoriety per murder,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PirateAtNotoriety,3,unknown,unknown,unknown,estimate,PvpRules.cs comment (FAQ; value: server rule),notoriety that makes a pirate,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,NotorietyDecayMinutes,120,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rule],notoriety decay,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PrisonMinutesPerMurder,120,unknown,120,unknown,period-source,"PvpRules.cs comment (FAQ: at least two hours, squared); BBO 203 EBookInfo.ini line 78 (online time)",prison minutes per murder,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,ResipiscenceSeconds,180,180,unknown,unknown,original-0.70,0.70 Suspend.ini [Resipiscence1] (3 minutes) [client],pink to blue by standing still,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardShotReach,10,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],guard shot reach inside players' 12 m,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardHp,10000,unknown,unknown,20000,reborn-change,"docs/research/bbo-atlas-spawns.md (BBO-Atlas MaxHP 20,000) [bbo-live / 2]",BBO land figures are about 2x 0.70,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardAttack,1000,unknown,unknown,2000,reborn-change,"docs/research/bbo-atlas-spawns.md (BBO-Atlas AT 2,000) [bbo-live / 2]",BBO land figures are about 2x 0.70,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardDefence,1250,unknown,unknown,2500,reborn-change,"docs/research/bbo-atlas-spawns.md (BBO-Atlas DF 2,500) [bbo-live / 2]",BBO land figures are about 2x 0.70,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardPatrolDistance,18,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],guard pair placement,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardSight,16,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],guard sight,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardLeash,30,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],guard leash,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PatrolArea,9000,-,-,-,reborn-addition,"PvpRules.cs comment (owner decision); docs/research/town-guards.md ""Patrols""",guard patrol loops per town area,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PatrolsMin,2,-,-,-,reborn-addition,"PvpRules.cs comment (owner decision); docs/research/town-guards.md ""Patrols""",fewest patrol loops,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PatrolsMax,4,-,-,-,reborn-addition,"PvpRules.cs comment (owner decision); docs/research/town-guards.md ""Patrols""",most patrol loops,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PatrolStopsMax,5,-,-,-,reborn-addition,"PvpRules.cs comment (owner decision); docs/research/town-guards.md ""Patrols""",stops per loop,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PatrolSpeed,1.2,-,-,-,reborn-addition,"PvpRules.cs comment (owner decision); docs/research/town-guards.md ""Patrols""",patrol walking pace,2026-12-21
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GuardPursuit,24,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],guard pursuit,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,PirateHunterReputationPercent,5,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rule],bounty hunter reputation,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,MinimumBounty,1000,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rule],smallest bounty,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,MeleeReach,3.5,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rule],PvP melee reach,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,ShootingReach,14,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rule],PvP shooting reach,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,DuelRequestSeconds,30,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rules],duel request lifetime,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,DuelSeconds,180,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rules],duel time limit,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,DuelLeash,60,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rules],duel forfeit distance,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamReach,18,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rules],ram reach,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GrappleReach,25,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rules],grapple reach,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,BoardingRounds,5,unknown,unknown,unknown,reborn-addition,PvpRules.cs comment [server rules],boarding rounds,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamWearPercentOfDamage,100,unknown,unknown,unknown,estimate,52pk (ram durability drops per ram); amount [estimate],level-1 ram lasts about 8 rams,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,HookWearPerBoarding,65,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],level-1 hook lasts 10 boardings,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamChargeSpeedPercent,160,unknown,unknown,unknown,estimate,PvpRules.cs comment: 0.70 Bumping state [client]; the numbers [estimate],ram charge speed,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamTurnPercent,200,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],ram turn rate,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamAccelerationSeconds,0.8,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],ram acceleration,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamContactDistance,7,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate]; 0.70 ship inis RADIUS 6,ram contact distance,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamChargeSeconds,10,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],ram charge limit,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamRecoilDistance,3,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],ram recoil,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,RamRecoilSeconds,1.5,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate],ram recoil,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,GrapplePullSeconds,2.5,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate: no 0.70 number],grapple haul time,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,BoardAlongsideDistance,6,unknown,unknown,unknown,estimate,PvpRules.cs comment [estimate: no 0.70 number],grapple haul distance,-
+pvp,src/VoyageCentury.Core/Data/PvpRules.cs,ConfessionFee,1000,unknown,unknown,unknown,estimate,17173 zt2-1 2005 (church clears a pink name); fee [server],confession fee,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,KeepClearDistance,4,unknown,unknown,unknown,estimate,SeaContent.cs comment [estimate],NPC ship spacing,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,RamChargeSpeedPercent,160,unknown,unknown,unknown,estimate,"SeaContent.cs comment [estimate, as PvpRules]",NPC ram charge speed,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,RamAccelerationSeconds,0.8,unknown,unknown,unknown,estimate,"SeaContent.cs comment [estimate, as PvpRules]",NPC ram acceleration,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,RamContactDistance,7,unknown,unknown,unknown,estimate,"SeaContent.cs comment [estimate, as PvpRules]",NPC ram contact distance,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,RamChargeSeconds,10,unknown,unknown,unknown,estimate,"SeaContent.cs comment [estimate, as PvpRules]",NPC ram charge limit,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,GrapplePullSeconds,2.5,unknown,unknown,unknown,estimate,"SeaContent.cs comment [estimate, as PvpRules]",NPC grapple haul time,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,BoardAlongsideDistance,6,unknown,unknown,unknown,estimate,"SeaContent.cs comment [estimate, as PvpRules]",NPC grapple haul distance,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,BoardCrewAdvantagePercent,130,unknown,unknown,unknown,reborn-addition,SeaContent.cs comment [server],raiders board with a third more crew,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,BoardAfterSeconds,45,unknown,unknown,unknown,reborn-addition,SeaContent.cs comment [server],guns before grapples,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,BoardTargetHullPercent,50,unknown,unknown,unknown,reborn-addition,SeaContent.cs comment [server],hull share that allows early boarding,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,FireArcSlackDegrees,3,-,-,-,reborn-addition,SeaContent.cs comment [server],arc check slack,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,NegotiationPercentPerLevel,5,unknown,unknown,unknown,estimate,SeaContent.cs comment (US_NEGOTIATE; numbers [server]),Negotiation stunt bribe reduction,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,MaxNegotiationPercent,50,unknown,unknown,unknown,estimate,SeaContent.cs comment (US_NEGOTIATE; numbers [server]),Negotiation cap,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,NoCargoRankAboveShipTier,1,unknown,unknown,unknown,reborn-addition,SeaContent.cs comment [server],no-cargo pirates sized to the captain,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,GroupsFromRank,0,unknown,unknown,"always one ship (119 battles, ranks 1-3)",bbo,docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z),"owner's decision 2026-12-25: always one attacker (0 = never a group; was 1-3 ships from rank 3)",2026-12-25
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,LeaveQuietSeconds,10,10,30 (Chinese closed-test patch note),10,original-0.70,0.70 tooltip Other_00001057; docs/research/bbo-deep/sea.md (LeaveState 10.1-10.5 s),Leave button wait,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,OceanContactRadius,3,unknown,unknown,unknown,reborn-change,SeaContent.cs comment; Soldier96 2026-12-18 SEA-05,battle started from too far away,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,OceanPursuitRadius,120,unknown,unknown,unknown,estimate,SeaContent.cs comment [estimate],world-map pursuit radius,-
+sea npcs,src/VoyageCentury.Core/Data/SeaContent.cs,OceanPursuitSeconds,180,unknown,unknown,unknown,estimate,SeaContent.cs comment [estimate],world-map pursuit time,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,NearCaptainsRadius,260,-,-,-,reborn-addition,SeaTraffic.cs comment [server],traffic near captains,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,NightFromHour,18,unknown,18,unknown,period-source,Zephyrus forum 2008 [medium],smugglers sail 18:00-05:00,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,NightUntilHour,5,unknown,5,unknown,period-source,Zephyrus forum 2008 [medium],smugglers sail 18:00-05:00,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,AmityFloor,-100,unknown,-100,unknown,period-source,17173 zt2-1 [high],amity floor,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,EnemyAmityTimes,10,unknown,10 (Tristan: +5 up to 50),unknown,period-source,17173 zt2-1; Tristan,enemy amity cap per kill,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,DrawingPercent,15,unknown,unknown,unknown,estimate,SeaTraffic.cs comment: woniu captain tables say they drop; rate [estimate],drawing drop rate,-
+sea npcs,src/VoyageCentury.Core/Data/SeaTraffic.cs,Importance,1,unknown,unknown,unknown,estimate,SeaTraffic.cs comment [estimate] (Tristan Agate +5),importance = rank,-
+sea weapons,src/VoyageCentury.Core/Data/SeaNpcs.cs,AccidentPercent,10,unknown,unknown,unknown,estimate,SeaNpcs.cs comment [server],ammunition accident chance,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,MineDamage,"[41, 67, 98, 148, 195, 281, 435, 636, 914, 1286]",unknown,"[41, 67, 98, 148, 195, 281, 435, 636, 914, 1286]",unknown,period-source,WikiHouse ShipItem/Mine (IGG English 2007-01-18) [research high],mine damage by level,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,MineBlast,"[92, 101, 109, 118, 126, 134, 143, 151, 160, 168]",unknown,"[92, 101, 109, 118, 126, 134, 143, 151, 160, 168]",unknown,period-source,WikiHouse ShipItem/Mine (IGG English 2007-01-18) [research high],mine blast by level,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,MinePrice,"[420, 720, 990, 1260, 1500, 1830, 2130, 2430, 2880, 3300]",unknown,"[420, 720, 990, 1260, 1500, 1830, 2130, 2430, 2880, 3300]",unknown,period-source,WikiHouse ShipItem/Mine (IGG English 2007-01-18) [research high],mine price by level,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,FireBurn,"[35, 51, 75, 108, 153, 219, 339, 495, 714, 1002]",unknown,"[35, 51, 75, 108, 153, 219, 339, 495, 714, 1002]",unknown,period-source,WikiHouse ShipItem/Grappling (IGG 2007) [research high]; docs/research/bbo-wiki-crossref-ships.md,fire burn by level,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,SmokeSeconds,"[20, 22, 24, 26, 28, 30, 32, 34, 37, 40]",unknown,"[20, 22, 24, 26, 28, 30, 32, 34, 37, 40]",unknown,period-source,WikiHouse (IGG 2007) [research high],smoke thrower seconds,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,TracerPercent,"[10, 11, 12, 13, 14, 15, 16, 17, 18, 20]",unknown,"[10, 11, 12, 13, 14, 15, 16, 17, 18, 20]",unknown,period-source,WikiHouse ShipItem/Grappling (IGG 2007-02-16) [research high],tracer hit bonus,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,TracerSeconds,"[20, 22, 24, 26, 28, 30, 32, 34, 37, 40]",unknown,"[20, 22, 24, 26, 28, 30, 32, 34, 37, 40]",unknown,period-source,WikiHouse ShipItem/Grappling (IGG 2007-02-16) [research high],tracer seconds,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,MechanicalSeconds,"[4, 4, 4, 5, 5, 5, 5, 6, 6, 6]",unknown,about 6 s (level 1 seen 4 s),unknown,estimate,"SeaWeapons.cs comment: WikiHouse about 6 s, level 1 seen 4 s; spread [estimate]",mechanical hook seconds,-
+sea weapons,src/VoyageCentury.Core/Data/SeaWeapons.cs,ArmDurability,"[300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000]",unknown,"[300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000]",unknown,period-source,WikiHouse ShipItem/Grapple [research high],hook durability 300 a level,-
+ships,src/VoyageCentury.Core/Configuration/EmulatorSettings.cs,ShipAccelerationSeconds,4,unknown,-,unknown,estimate,"docs/sea-and-sky.md ""Ship inertia""","Storm engine mechanic; VCO data has no ship script parameters, so server tuning",-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,SailorPrice,150,unknown,unknown,300,reborn-change,"docs/research/bbo-deep/econ.md (BBO live, 10 hires)",half BBO's price; was 20 [estimate],2026-12-21
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,SupplyMealSeconds,30,30,unknown,unknown,period-source,hhsj.17173.com 2007-11-17 (research-070 extra_world_facts.csv row 238),a meal every 30 s,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,SailorsPerProvision,1,unknown,1,1,period-source,17173 2007 (each time = current sailors); docs/research/bbo-deep/sea.md (628 meals),one provision per sailor a meal; was 10 [estimate],-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,SupplyDayMeals,2,unknown,unknown,2,bbo,"docs/research/bbo-deep/sea.md (1,748 of 1,749 readings)",meals per ship-sheet day,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,LowSailSupplyPercent,9,unknown,9,unknown,period-source,17173 2007 (sails lowered x 0.09); IGG 2009,sails down eat 9 %,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,MinProvisionMeals,6,unknown,6,unknown,period-source,17173 2007 (minimum = sailors x 6); Soldier96 rc6 SHIP-04,meals needed to leave port,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,BotProvisionDays,2,-,-,-,reborn-addition,SeaNpcs.cs comment [server rule],bot rations top-up,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,EmergencyRepairPercent,25,unknown,unknown,unknown,reborn-addition,SeaNpcs.cs comment [server rule]; 2007 FAQ wreck at durability 1,free emergency patch,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,SurvivorPercent,25,unknown,unknown,unknown,reborn-addition,SeaNpcs.cs comment [server rule],survivors after a sinking,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,MineReach,100,unknown,unknown,unknown,estimate,SeaNpcs.cs comment [server]; BBO 203 DPutSeaBomb takes reach from server,mine placing reach,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,CrewRecoverySeconds,30,unknown,unknown,unknown,estimate,SeaNpcs.cs comment [server],wounded recovery period,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,CrewRecoveryPercentAtSea,5,unknown,unknown,unknown,estimate,SeaNpcs.cs comment [server],wounded recovery share,-
+ships,src/VoyageCentury.Core/Data/SeaNpcs.cs,CrewRecoveryPercentPerDoctorLevel,1,unknown,unknown,unknown,estimate,SeaNpcs.cs comment [server],Medicine bonus to recovery,-
+ships,src/VoyageCentury.Core/Data/ShipCatalog.cs,RepairMaxLossPercent,5,unknown,unknown,unknown,estimate,Fandom Weapon/Hat/Clothes (blacksmith repair lowers max durability) [medium]; amount [estimate],NPC repair max-durability loss,-
+ships,src/VoyageCentury.Core/Data/ShipCatalog.cs,SelfRepairSeconds,10,unknown,10,unknown,period-source,docs/content-sources.md research v4 timed self-repair [medium],seconds between two repairs with the Repair function; each gives the craft skill level in durability,2026-12-25
+ships,src/VoyageCentury.Core/Data/ShipCatalog.cs,SelfRepairNpcDistance,3,unknown,near an NPC (no distance),unknown,estimate,IGG forum Repairing guide tid 5869 [medium]; distance [estimate],no Repair function within this many metres of an NPC; moving and a fight stop it too,2026-12-25
+ships,src/VoyageCentury.Core/Sessions/ShipManeuver.cs,AccelerationSeconds,4,unknown,-,unknown,estimate,"docs/sea-and-sky.md ""Ship inertia""",server tuning of the Storm inertia model,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,WarDeclareFee,50000,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],war declaration fee,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,WarHours,72,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],war length,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,SiegeFee,200000,unknown,unknown,unknown,estimate,SiegeRules.cs comment (default: server),default siege bid,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,MinBid,10000,unknown,10000,unknown,period-source,RESEARCH_GAPS_ANSWERS Q5 (IGG archive) [medium],lowest siege bid,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,MaxBid,2000000000,unknown,2000000000,unknown,period-source,RESEARCH_GAPS_ANSWERS Q5 (IGG archive) [medium],highest siege bid,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,SiegeMinGuildLevel,5,unknown,5 (3 on the 2005 test server),unknown,period-source,RESEARCH_GAPS_ANSWERS Q5 (IGG archive) [medium],guild level to bid,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,SiegeDelayMinutes,30,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],siege delay,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,SiegeHour,20,unknown,Saturday (hour unknown),unknown,estimate,SiegeRules.cs comment: research 6.2 Sina 215950 / 17173 zt8 [high]; hour [server],siege hour,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,SiegeMinutes,120,unknown,120,unknown,period-source,research 6.2 [high],siege length 2 h,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,PlunderPercent,50,unknown,50,unknown,period-source,research 6.2 [high],plunder share,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,DefeatCommerceIndustryLossPercent,30,unknown,30,unknown,period-source,research 6.2 [high],defender commerce/industry loss,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,SiegeCooldownMinutes,1440,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],siege cooldown,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,DefenderShips,3,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],defender ships,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,DefenceRange,120,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],barbette fire range,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,TaxPercent,1,unknown,1,unknown,period-source,RESEARCH_GAPS_ANSWERS Q5 (IGG archive + 1.21 trade window Tax 1%) [medium],port tax to holding guild,-
+siege,src/VoyageCentury.Core/Data/SiegeRules.cs,CaptureReputation,500,unknown,unknown,unknown,estimate,SiegeRules.cs comment [server],reputation for the barbette,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,ExperienceFactor,50,unknown,50,unknown,period-source,data/game/rules.json Sources Skills.ExperienceFactor: research sec3_skill_xp_curve (17173) [high],XP(L->L+1) = 50(L+1)^3,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,PhaseOneCap,31,unknown,31,unknown,period-source,data/game/rules.json Sources Skills.PhaseOneCap: research sec3_skills_and_promotions [high],first skill phase cap,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,PhaseTwoCap,100,unknown,100 (VKen85 Feb 2007: 99),unknown,period-source,data/game/rules.json Sources Skills.PhaseTwoCap: research sec3_skills_and_promotions [high],second phase cap; 0.30+ patch note says 120 (PatchRule070.SkillCap),-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,PaidPromotionFee,5000000,unknown,5000000,unknown,period-source,data/game/rules.json Sources: research sec3_skills_and_promotions + Fandom [high],7th promoted skill fee,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,LevelsPerStuntPoint,4,unknown,4,unknown,period-source,data/game/rules.json Sources: Sina 197911 + 17173 guide/07 [high],1 stunt point per 4 skill levels,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,StuntPrices,"[200, 2700, 20200]",unknown,unknown,"[200, 2700, 20200]",bbo,"docs/research/bbo-deep/econ.md (BBO live, 33 purchases) [bbo-live]",BBO Skill Tutor prices; was 300 x N,2026-12-21
+skills,src/VoyageCentury.Core/Data/GameRules.cs,StuntCurveBase,200,-,-,200 (level 1 price),estimate,GameRules.cs StuntPrices doc [estimate]; docs/research/bbo-deep/econ.md,curve fitted through BBO's three prices,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,StuntCurveStep,2500,-,-,2700 / 20200 fit,estimate,GameRules.cs StuntPrices doc [estimate]; docs/research/bbo-deep/econ.md,curve fitted through BBO's three prices,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,OldStuntPrice,300,-,-,unknown,reborn-change,GameRules.cs comment,"legacy 300 x N price, used only for refunds of old purchases",2026-12-21
+skills,src/VoyageCentury.Core/Data/GameRules.cs,BareHandedSharePercent,80,unknown,160 (tristansguide ~1.6x),80,bbo,"docs/research/bbo-deep/land.md (BBO live, 98 fights)",BBO 0.78-0.80 of weapon EXP,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,VoyageByTier,"[103, 232, 371, 511, 651, 771, 891, 1011, 1130, 1250]",unknown,unknown,unknown,estimate,data/game/rules.json Sources Skills.VoyageByTier; docs/ship-experience.md [estimate],a tenth of later IGG wiki hull rates for the 2007 pace,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,AdventureVoyageByTier,"[309, 695, 1113, 1533, 1952, 2312, 2672, 3032, 3391, 3751]",unknown,unknown,unknown,estimate,data/game/rules.json Sources Skills.AdventureVoyageByTier; docs/ship-experience.md [estimate],about 3x standard tiers,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,ManeuverSharePercent,50,unknown,5 x ship tier (Sina 2005-01-14),unknown,reborn-change,rules.json Sources Skills.ManeuverSharePercent [server choice],"old rate made Maneuverability 31 a 3,900-hour wall",2026-12-23
+skills,src/VoyageCentury.Core/Data/GameRules.cs,AdventureManeuverSharePercent,100,unknown,5 x ship tier (Sina 2005-01-14),unknown,reborn-change,rules.json Sources Skills.ManeuverSharePercent [server choice],explorer's ship trains Maneuverability faster,2026-12-23
+skills,src/VoyageCentury.Core/Data/GameRules.cs,SeaBattleExperiencePerDamage,5,unknown,unknown,share of the hull taken x a fixed value per ship: 2772 / 7222 / 13180 at ranks 1-3 and the full value for the sinking hit,estimate,"data/game/rules.json Sources: existing estimates (Snail hhcs_1, Sina 2005-04-28 confirm the source, not the multiplier); docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z)",sea battle EXP per damage,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,EloquenceExperiencePerProfit,10,unknown,unknown,unknown,estimate,data/game/rules.json Sources: existing estimates; docs/ship-experience.md,eloquence EXP per profit,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,ManeuverExperience,5,unknown,5 x ship tier (Sina 2005-01-14),unknown,period-source,data/game/rules.json Sources Skills.ManeuverExperience,starter and offshore tick keeps Sina's 5 per tick,2026-12-23
+skills,src/VoyageCentury.Core/Data/GameRules.cs,StructureSharePercent,80,unknown,unknown,80 (75 of 75 pairs),estimate,data/game/rules.json Sources: existing estimates; docs/ship-experience.md; docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z),structure EXP share,-
+skills,src/VoyageCentury.Core/Data/GameRules.cs,PartyExperiencePercent,30,unknown,30,unknown,period-source,17173 2005-07-23 [high],+30 % per teammate,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.Scene,1900003,1900003,unknown,unknown,original-0.70,0.70 ini/weather/1900003.ini; docs/audit-discoveries-sea.md 5a,storm scene,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.CloudModel,4000259,model 259,unknown,unknown,original-0.70,0.70 ini/objects/4000259.ini; docs/audit-discoveries-sea.md 5a,cloud on the chart,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.PerMap,28,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a (measured in StormSceneTests),storms on a world map: about one met an hour of blind sailing,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.DriftSpeed,0.2,unknown,unknown,0.2,bbo,docs/audit-discoveries-sea.md 5a (151 measurements),drift of a storm,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.LifeMinSeconds,600,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,shortest life of a storm,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.LifeMaxSeconds,1200,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,longest life of a storm,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.Radius,4.5,unknown,unknown,below 4.6,estimate,docs/audit-discoveries-sea.md 5a,a ship this near is taken in,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.WarnDistance,45,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,storm warning,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.PortClearance,25,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,no storms round ports,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.PartyDistance,30,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,party goes in together,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.CalmSeconds,120,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,no storm after getting out,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.LoadGraceSeconds,12,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,start without a load report,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.TickSeconds,10,unknown,unknown,10.3,bbo,docs/audit-discoveries-sea.md 5a (11 hits),damage period,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.HullPercentPerTick,4,unknown,"hull falls sharply (IGG), amount not given",unknown,estimate,docs/audit-discoveries-sea.md 5a (same per minute as before),storm hull damage,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.SailPercentPerTick,6,unknown,"sails fall sharply (IGG), amount not given",unknown,estimate,docs/audit-discoveries-sea.md 5a (same per minute as before),storm sail damage,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.WoundChancePercent,60,unknown,sailors may be wounded (IGG),0-2 wounded a hit,estimate,docs/audit-discoveries-sea.md 5a,storm wound chance,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.AnchoredDamagePercent,30,unknown,anchoring lowers damage (IGG),about 10,estimate,docs/audit-discoveries-sea.md 5a,storm damage at anchor,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.EscapeSailSeconds,120,unknown,a few minutes on one course (IGG),unknown,estimate,docs/audit-discoveries-sea.md 5a,storm escape by sailing,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.SteadyCourseDegrees,30,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,steady course tolerance,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.EscapeAnchorSeconds,300,unknown,a period of time at anchor (IGG),300,bbo,docs/audit-discoveries-sea.md 5a,storm escape at anchor,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.LeaveSeconds,30,unknown,unknown,about 31,bbo,docs/audit-discoveries-sea.md 5a,Leave button,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.VoyageExperienceFactor,2,unknown,2 (hearsay: 2 or 4),unknown,period-source,"mmorpg.com forum May 2007, hearsay (research-070 forums-en rules_found.csv row 34)",the slower double is used,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.ExperienceSeconds,120,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,raised experience per window,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.ExperienceWindowSeconds,2400,unknown,unknown,unknown,estimate,docs/audit-discoveries-sea.md 5a,window of the raised experience,-
+storms,src/VoyageCentury.Core/Data/SeaNpcs.cs,StormRules.WindLevel,12,unknown,unknown,8-9,estimate,docs/audit-discoveries-sea.md 5a; top of the 0.70 0-12 wind scale,gale shown in a storm,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,QuizMinLevel,20,unknown,20,unknown,period-source,data/game/generated/research070.json SailorBar: research secF #4 (vc.woniu.com/jjzl/slz.html) [high],quiz level,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,StakeStep,20,unknown,20,unknown,period-source,data/game/generated/research070.json SailorBar: research secF #4 (vc.woniu.com) [high],boat race stake step,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,StakeMax,200,unknown,200,unknown,period-source,data/game/generated/research070.json SailorBar: research secF #4 (vc.woniu.com) [high],boat race stake cap,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,HeartsPerKey,4,unknown,4,unknown,period-source,data/game/generated/research070.json Keys: research secC #3 (hhsj.52pk.com 2008-03) [high],Guardian's Hearts per Key,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,Chests,5,unknown,5,unknown,period-source,data/game/generated/research070.json Keys: research secC #6 (hhsj.52pk.com 2008-03) [high],6F chests,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,ChestFailPercent,25,unknown,unknown,unknown,estimate,data/game/generated/research070.json Keys: failure chance 25 % [server],chest failure chance,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,AoeRadius,12,unknown,unknown,unknown,estimate,Research070.cs comment [server],boss storm area,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,AoeWarningSeconds,3,unknown,unknown,unknown,estimate,Research070.cs comment [server],boss storm warning,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,SkillCap,120,unknown,120,unknown,period-source,"data/game/generated/research070.json Patches: research secA #2 (Wikipedia, 2008-01-19 v0.30) [high]",skill cap after Doom Treasure,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,CannonHitCap,250,unknown,250,unknown,period-source,data/game/generated/research070.json Patches: research secA #10 (vc.woniu.com 2009-09-17) [high],cannon hit cap,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,PyramidBossDropMultiplier,2,unknown,2,unknown,period-source,data/game/generated/research070.json Patches: research secA #10 (vc.woniu.com 2009-09-17) [high],Pyramid boss drops doubled,-
+stunts and instances,src/VoyageCentury.Core/Data/Research070.cs,MayanTicketPrice,17500000,unknown,17500000,unknown,period-source,data/game/generated/research070.json Patches: research secA #10 (vc.woniu.com 2009-09-17) [high],Mayan ticket halved 35M -> 17.5M,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,MinPieces,6,unknown,6,unknown,period-source,"docs/systems-070.md ""Treasure hunting"": IGG forum TREASURES GUIDE (EmptySun 2008-02-17) lines 20-32 [medium]",6 pieces make a map,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,MaxPieces,60,unknown,60,100,period-source,"docs/systems-070.md ""Treasure hunting"": TREASURES GUIDE 2008 lines 20-32 [medium]; docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z)",at most 60 pieces,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,LevelThresholds,"[6, 12, 24, 50]",unknown,"[6, 12, 24, 50]","[6, 12, 24, 50, 80, 100]",period-source,"docs/systems-070.md ""Treasure hunting"": TREASURES GUIDE 2008 lines 20-32 [medium]; docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z)",map level thresholds,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,CostPerPieceSquared,1500,unknown,"1500 (6 = 54k ... 60 = 5,400k)",land map 54000 (6 pieces) / 216000 (12) / 864000 (24) / 2.8 million (50); sea map 108000 / 432000 / 1728000 / 7.5 million,period-source,"docs/systems-070.md ""Treasure hunting"": TREASURES GUIDE 2008 lines 20-32 [medium]; docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z)","combine cost 1,500 x pieces^2",-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,UpgradeChanceBase,26,unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": the rest of the curve [estimate]",upgrade chance at threshold,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,UpgradeChancePerPiece,23,unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": the rest of the curve [estimate]",upgrade chance per extra piece,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,UpgradeChanceMax,95,unknown,about 95 (15 pieces),unknown,period-source,"docs/systems-070.md: RU forum 2007-04-04, FR wikibook 2009-02-11",upgrade chance cap,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,AuthenticateCost,200000,unknown,200000,unknown,period-source,"docs/systems-070.md ""Treasure hunting"": TREASURES GUIDE 2008 lines 41-44 [medium]",map reading fee,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,ExploreSp,20,unknown,20,20 (2 maps),period-source,"docs/systems-070.md ""Treasure hunting"": TREASURES GUIDE 2008 lines 47-54 [medium]; docs/research/bbo-deep/sea.md (checkpoint 20261225T0655Z)",SP per explore,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,DigRadius,3,unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": radii [estimate]",dig reach,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,HintRadius,25,unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": radii [estimate]",hint reach,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,TreasureLevelPercents,"[50, 30, 15, 5]",unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": split [estimate]",treasure level split,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,LandPieceDropPercent,1.0,unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": rates [estimate, low on purpose]",land piece drop,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,LandPieceMinLevel,5,unknown,unknown,unknown,estimate,Treasures.cs comment [estimate]; docs/systems-070.md,no pieces from beach crabs,-
+treasure,src/VoyageCentury.Core/Data/Treasures.cs,SeaPieceDropPercent,3.0,unknown,unknown,unknown,estimate,"docs/systems-070.md ""Treasure hunting"": rates [estimate, low on purpose]",sea piece drop,-
+vocation,src/VoyageCentury.Core/Data/Research070.cs,HpPerLevel,10,unknown,10,unknown,period-source,"data/game/generated/research070.json Patches row CN Ch.4 / 0.42: research secA #5 (vc.woniu.com/5d/5d.htm, 2008-05) [high]",+10 HP per profession level,-
+vocation,src/VoyageCentury.Core/Data/Research070.cs,SpPerLevel,5,unknown,5,unknown,period-source,"data/game/generated/research070.json Patches row CN Ch.4 / 0.42: research secA #5 (vc.woniu.com/5d/5d.htm, 2008-05) [high]",+5 SP per profession level,-
+vocation,src/VoyageCentury.Core/Data/VocationRules.cs,MaxLevel,120,120,120 (150 from CN Atlantis 2009-05),unknown,original-0.70,data/game/rules.json Sources Vocation.MaxLevel: ebooktask EB0407xx [client],0.70 vocation cap,-
+vocation,src/VoyageCentury.Core/Data/VocationRules.cs,SkillSharePercent,74,unknown,unknown,100-150 (fit to BBO chat log),reborn-change,data/game/rules.json Sources Vocation.SkillSharePercent [estimate],74 keeps the old pace (slow journey),2026-12-21
+vocation,src/VoyageCentury.Core/Data/VocationRules.cs,KillPercent,30,unknown,unknown,40,reborn-change,BBO live 2026-12-13 (Pheasant 132/330); rules.json Sources,30 keeps levels 1-20 at the old pace,2026-12-21
+vocation,src/VoyageCentury.Core/Data/VocationRules.cs,QuizExperience,200,unknown,unknown,unknown,estimate,0.70 numtostring.ini RiddleQuizHelp (no amount) [client]; amount [server estimate],quiz vocation EXP,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,ReferenceLevel,6,unknown,unknown,6,bbo,WindRules.cs comment (BBO readings),commonest BBO level is the rated speed,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,SpeedCapLevel,8,unknown,unknown,8,bbo,WindRules.cs comment (BBO: level 9 barely faster),BBO speed flattens above 8,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,HeadingBonus,0.23,unknown,unknown,0.23 (0.17-0.23),bbo,WindRules.cs comment (BBO 18 controlled reversals),wind heading bonus,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,OceanLevels,"[5, 6, 7, 8, 9]",unknown,unknown,"[5, 6, 7, 8, 9]",bbo,WindRules.cs comment (BBO 1000001 readings),high-seas wind levels,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,LevelWeights,"[26, 34, 33, 5, 1]",unknown,unknown,1158 / 1550 / 1490 / 245 / 52 readings,bbo,WindRules.cs comment (BBO 1000001 readings),level weights from BBO counts,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,LevelChangeMinSeconds,60,unknown,unknown,about 100 s,bbo,WindRules.cs comment (BBO: 85 changes),wind level change spread around BBO's ~100 s,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,LevelChangeMaxSeconds,140,unknown,unknown,about 100 s,bbo,WindRules.cs comment (BBO: 85 changes),wind level change spread around BBO's ~100 s,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,DirectionHoldMinHours,5,unknown,unknown,5-15 h,bbo,"WindRules.cs comment (BBO: 15 h, 5.5 h, 5 h+)",wind direction hold,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,DirectionHoldMaxHours,15,unknown,unknown,5-15 h,bbo,"WindRules.cs comment (BBO: 15 h, 5.5 h, 5 h+)",wind direction hold,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,OffshoreLevel,7,unknown,unknown,7,bbo,"WindRules.cs comment (BBO: 7 on Crete, Istanbul offshore, 1900001)",offshore wind level,-
+wind,src/VoyageCentury.Core/Data/WindRules.cs,LandLevel,3,3,unknown,unknown,original-0.70,WindRules.cs: 0.70 Login.ini WINDLEVEL 3,land wind level,-
+quests,src/OpenVCO.Bots/Knowledge/Crops070.cs,BeginnerTopLevel,20,unknown,unknown,unknown,reborn-addition,docs/systems-070.md Planting (a beginner's task for plants); task 746's own level window 1-20 [client],"a novice had no way to get the Jute of 746: wild plants of such a task are picked without skill, level or hoe",2026-12-24
+items,src/VoyageCentury.Core/Data/ItemCatalog.cs,FoundGoodsWeight,0.5,unknown,unknown,0.5 (Wool; Fine Wool and Reishi 0.5; Pilose Antler 1; Sisal Hemp 2),reborn-change,"BBO research-20261225T0655Z: Wool looted on land lies in the bag at 0.5 (personal load 141.7 to 142.2 for one piece), bought from a trader in the cabin at 30 (31 records)","Most a trade good weighs in the bag; the catalogue weight (Wool 30) stays for the cabin. Found goods weigh on the captain, not on the ship: 11 Wool filled a hold of 330 (player report). One light weight for all goods, so weights only get lighter. Replaces TaskGoodsOverload 300",2026-12-25
+gathering,src/VoyageCentury.Core/Sessions/ClientSession.Gathering.cs,StrokesPerFind,3,unknown,3 (a player of 0.70 from memory),unknown,period-source,BUG-REPORTS 2026-12-24 GATHER-01,working strokes for one ore or log; the time for it stays 12 s,2026-12-24
+gathering,src/VoyageCentury.Core/Sessions/ClientSession.Gathering.cs,MoreLilies,2,unknown,unknown,unknown,reborn-addition,our value; coordinator 2026-12-25,"two more places for the wild Crinum Lily in the Semarang Suburb: 3 in all, was 1; the other plants of levels 7-9 have 1 to 20 places in a suburb; guild orders 74803 and 75601 ask 99 and 80 of it",2026-12-25
+farming,src/VoyageCentury.Core/Sessions/FarmDirectory.cs,GrowSeconds,20,unknown,20 minutes in real time (17173 guide 14; the 2007 planting video's sowing line),unknown,period-source,docs/systems-070.md Planting,"minutes (x 60 in the code): a crop ripens by real time, also while the server is off (crops.json)",2026-12-24
+farming,src/VoyageCentury.Core/Sessions/FarmDirectory.cs,ProtectSeconds,5,unknown,unknown,unknown,estimate,docs/systems-070.md Planting,"minutes (x 60 in the code): the owner alone may harvest for so long after ripening; runs on while the server is off",2026-12-24
+farming,src/VoyageCentury.Core/Sessions/FarmDirectory.cs,WitherSeconds,30,unknown,"an overdue crop is lost, no time given (the 2007 planting video)",unknown,estimate,docs/systems-070.md Planting,"minutes (x 60 in the code): runs on while the server is off, as on the original's always running servers; the owner is told at his next login",2026-12-24
+farming,src/VoyageCentury.Core/Sessions/FarmDirectory.Save.cs,SaveSeconds,5,unknown,unknown,unknown,reborn-addition,docs/systems-070.md Planting,"changed crops are written at most this often, so a crash loses a few seconds and hundreds of planters cost one small file",2026-12-24
+arenas,src/VoyageCentury.Core/Sessions/ClientSession.BattleMusic.cs,ArenaRoundMusic,true,"the piece: scenes/1602401.ini SOUNDATTACK 1012_1.ogg; when it plays: unknown",unknown,unknown,reborn-addition,"0.70 client scene file; BUG-REPORTS 2026-12-24 ARENA-01 (a player remembers land PvP music)","our choice: the scene's battle track from the start to the end of a round, its calm one otherwise; the audit never saw the original switch",2026-12-24
+arenas,src/VoyageCentury.Core/Population/ActivitySimulator.Fighters.cs,FighterBand,0.2,unknown,unknown,unknown,reborn-addition,BUG-REPORTS 2026-12-24 ARENA-01,"arena bots on land: health and weapon skill within 20% of the player's (was: total level only, 140 against 388 health)",2026-12-24
+crafting,tools/OpenVCO.ContentGen/Generator.FlatSuccess070.cs,FlatSuccessPercent,60,unknown,unknown,"about 60 at every level: 47 of 77, 7 of 17 and 12 of 20",bbo,docs/research/bbo-deep/econ.md checkpoint 20261225T0655Z [bbo-live],"potions and ship parts, owner's decision 2026-12-25; was 60 and 10 more a level up to 95 (a player guide written after 2010); ship chests, Foundry and Sewing keep that rule",2026-12-25
+crafting,data/game/generated/recipes.json,Recipes{Name=IDName00003639}.SuccessPercent,60,unknown,unknown,unknown,bbo,docs/research/bbo-deep/econ.md checkpoint 20261225T0655Z (two other potions),"Secondary Healing Potion: was 70, our first guess; now the flat rate of all potions, owner's decision 2026-12-25",2026-12-25

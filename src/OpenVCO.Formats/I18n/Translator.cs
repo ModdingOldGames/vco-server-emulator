@@ -27,6 +27,7 @@ namespace OpenVCO.Formats.I18n
         private readonly Dictionary<string, string> _exact = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, Dictionary<string, string>> _keyed = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
         private readonly List<Template> _templates = new List<Template>();
+        private readonly Dictionary<string, string> _templateText = new Dictionary<string, string>(StringComparer.Ordinal);
         private bool _sorted = true;
 
         public Translator(string language) => Language = Languages.Normalize(language);
@@ -36,6 +37,16 @@ namespace OpenVCO.Formats.I18n
         public bool IsEnglish => Language == Languages.English;
 
         /// <summary>English-keyed entries (exact texts and templates).</summary>
+        // published entries under the hash of a text setup cannot find (HiddenKey.Late); hashed is only a text of a listed length
+        private readonly Dictionary<string, string> _late = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly HashSet<int> _lateLengths = new HashSet<int>();
+
+        private bool Known(string english, out string text)
+        {
+            if (_exact.TryGetValue(english, out text!)) return true;
+            return _lateLengths.Contains(english.Length) && _late.TryGetValue(HiddenKey.Late(english), out text!);
+        }
+
         public int Count => _exact.Count + _templates.Count;
 
         public int TemplateCount => _templates.Count;
@@ -49,6 +60,12 @@ namespace OpenVCO.Formats.I18n
                 var slots = new Dictionary<string, string>(StringComparer.Ordinal);
                 foreach (var entry in table)
                 {
+                    if (entry.Key.StartsWith(HiddenKey.LatePrefix, StringComparison.Ordinal) && !string.IsNullOrEmpty(entry.Value) &&
+                        entry.Key.IndexOf(':', HiddenKey.LatePrefix.Length) is > 0 and int colon && int.TryParse(entry.Key.Substring(HiddenKey.LatePrefix.Length, colon - HiddenKey.LatePrefix.Length), out int length))
+                    {
+                        _late[entry.Key] = entry.Value;
+                        _lateLengths.Add(length);
+                    }
                     if (entry.Key.Length == 0 || string.IsNullOrEmpty(entry.Value) || entry.Key[0] == '_') continue;
                     if (IsTemplate(entry.Key)) replaced.Add(entry.Key);
                     else _exact[entry.Key] = entry.Value;
@@ -59,8 +76,8 @@ namespace OpenVCO.Formats.I18n
                 _composed.Clear();
                 if (replaced.Count == 0 && slots.Count == 0) return;
                 _templates.RemoveAll(t => replaced.Contains(t.Key) || slots.ContainsKey(t.Key));
-                foreach (string key in replaced) _templates.Add(new Template(key, table[key]));
-                foreach (var slot in slots) _templates.Add(new Template(slot.Key, slot.Value));
+                foreach (string key in replaced) { _templates.Add(new Template(key, table[key])); _templateText[key] = table[key]; }
+                foreach (var slot in slots) { _templates.Add(new Template(slot.Key, slot.Value)); _templateText[slot.Key] = slot.Value; }
                 _sorted = false;
             }
         }
@@ -110,7 +127,7 @@ namespace OpenVCO.Formats.I18n
             {
                 if (keyed.ContainsKey(entry.Key) || string.IsNullOrEmpty(entry.Value)) continue;
                 string english = Collapse(entry.Value);
-                if (_exact.TryGetValue(english, out var text)) { keyed[entry.Key] = text; filled++; }
+                if (Known(english, out var text)) { keyed[entry.Key] = text; filled++; }
             }
             return filled;
         }
@@ -121,12 +138,12 @@ namespace OpenVCO.Formats.I18n
         public static bool IsTemplate(string key) => key.IndexOf('{') >= 0 && Hole.IsMatch(key);
 
         /// <summary>The exact entry of an English text, or null.</summary>
-        public string? Exact(string english) => english != null && _exact.TryGetValue(english, out var text) ? text : null;
+        public string? Exact(string english) => english != null && Known(english, out var text) ? text : null;
 
         /// <summary>The text of a template as it stands, holes and all, or null: for a caller that fills the holes itself.</summary>
         public string? TemplateText(string key)
         {
-            lock (_templates) return _templates.Find(t => t.Key == key)?.Text;
+            lock (_templates) return _templateText.TryGetValue(key, out var text) ? text : null;
         }
 
         /// <summary>The text in this language; English (unchanged) when nothing matches.</summary>
@@ -156,10 +173,10 @@ namespace OpenVCO.Formats.I18n
         {
             text = english ?? "";
             if (IsEnglish || string.IsNullOrEmpty(english)) return false;
-            if (_exact.TryGetValue(english!, out var found)) { text = found; return true; }
+            if (Known(english!, out var found)) { text = found; return true; }
             string trimmed = english!.Trim();
             if (trimmed.Length == 0) return false;
-            if (trimmed.Length != english.Length && _exact.TryGetValue(trimmed, out found))
+            if (trimmed.Length != english.Length && Known(trimmed, out found))
             {
                 text = Keep(english, trimmed, found);
                 return true;
@@ -173,6 +190,12 @@ namespace OpenVCO.Formats.I18n
                         return true;
                     }
             if (FromParts && Labelled(trimmed, out found))
+            {
+                text = Keep(english, trimmed, found);
+                return true;
+            }
+            // before the templates: "150 Leather, 150 Level 4 Timber" also fits "{0}{1} Level {2}"
+            if (depth > 0 && CountedGoods(trimmed, out found))
             {
                 text = Keep(english, trimmed, found);
                 return true;
@@ -217,6 +240,22 @@ namespace OpenVCO.Formats.I18n
             return true;
         }
 
+        /// <summary>The articles a task asks for: "40 Mutton, 40 Beef, 1 Merchant Prince Hat". Every one must be known.</summary>
+        private bool CountedGoods(string english, out string text)
+        {
+            text = english;
+            if (!CountedList.IsMatch(english)) return false;
+            bool all = true, zh = Language == "zh";
+            string list = Counted.Replace(english, m =>
+            {
+                if (!_exact.TryGetValue(m.Groups[2].Value, out var article)) { all = false; return m.Value; }
+                return (m.Index > 0 ? zh ? "、" : ", " : "") + m.Groups[1].Value + (zh ? "份" : " ") + article;
+            });
+            if (!all) return false;
+            text = list;
+            return true;
+        }
+
         /// <summary>Inside a sentence: a list of articles, a list of short lines, or a person with a title ("Verne the
         /// Profession Mentor", shown as "Verne (Berufsmentor)" like the name plates).</summary>
         private bool NameWithTitle(string english, out string text)
@@ -257,6 +296,10 @@ namespace OpenVCO.Formats.I18n
         }
 
         private static readonly Regex Amounts = new Regex(@"(?<=^|, )(\d[\d,.]* x )(.+?)( \(\d+/\d+(?: delivered)?\))?(?=, \d|$)", RegexOptions.CultureInvariant);
+
+        /// <summary>Articles with their numbers and nothing else; a name may have a comma of its own ("Lieutenant, Junior Grade Gun").</summary>
+        private static readonly Regex CountedList = new Regex(@"^\d+ (?!x )\p{Lu}[^.;:!?]*$", RegexOptions.CultureInvariant);
+        private static readonly Regex Counted = new Regex(@"(?:^|, )(\d+) (?!x )(.+?)(?=, \d|$)", RegexOptions.CultureInvariant);
 
         private static readonly string[] Articles = { "a ", "an ", "the ", "your " };
 
@@ -315,6 +358,8 @@ namespace OpenVCO.Formats.I18n
                     Match match = Try(template.Start, english.Substring(position));
                     if (!match.Success || match.Length <= length || Loose(template, match)) continue;
                     if (match.Length == english.Length) continue;
+                    int stop = position + match.Length;   // "{0} sold" is no part of "Plano de armadura de soldado"
+                    if (stop < english.Length && char.IsLetterOrDigit(english[stop - 1]) && char.IsLetterOrDigit(english[stop])) continue;
                     length = match.Length;
                     part = Fill(template, match, depth);
                 }
@@ -421,11 +466,24 @@ namespace OpenVCO.Formats.I18n
             for (int n = 0; n < template.Holes; n++)
             {
                 string value = match.Groups["h" + n].Value;
-                if (value.Length > 40 && template.Literal < 16) return true;
+                if (value.Length > 40 && template.Literal < 16 && !CountedList.IsMatch(value)) return true;
                 if (template.Literal < 30 && SentenceEnd.IsMatch(value)) return true;
             }
             return false;
         }
+
+        /// <summary>A hole holds the end of one sentence and the start of the next, and is no text of its own.</summary>
+        private bool Swallowed(Template template, Match match)
+        {
+            for (int n = 0; n < template.Holes; n++)
+            {
+                string value = match.Groups["h" + n].Value;
+                if (NextSentence.IsMatch(value) && !_exact.ContainsKey(value)) return true;
+            }
+            return false;
+        }
+
+        private static readonly Regex NextSentence = new Regex(@"[a-z0-9)][.!?] +[A-Z]", RegexOptions.CultureInvariant);
 
         private static readonly Regex SentenceEnd = new Regex(@"[a-z)][.!?] +[A-Z]", RegexOptions.CultureInvariant);
 
@@ -467,6 +525,9 @@ namespace OpenVCO.Formats.I18n
                 if (Spent) return false;
                 Match match = Try(template.Pattern, english);
                 if (!match.Success || Loose(template, match)) continue;
+                // "..., you have {0}." also fits "..., you have 12. A Docker sells provisions.": the hole took the next sentence
+                // along. Sentence by sentence reads right; when that does not cover the text, the template stands as before.
+                if (FromParts && depth == 0 && Swallowed(template, match) && TryParts(english, depth, out text)) return true;
                 text = Fill(template, match, depth);
                 return true;
             }

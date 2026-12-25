@@ -58,14 +58,15 @@ public sealed partial class ClientSession
         var entries = new List<(DialogueEntry, int, string)>
         {
             // NpcTxt00000277 (tavern) / NpcTxt00000008 (docker)
-            (DialogueEntry.Text, 0, (tavern ? "We have many strong sailors here. Would you like to recruit some? "
-                : "During navigation and sea battles, you'll need good support from your crew. ")
-                + $"The {ShipName} has {Character.Sailors} of {FleetSailorsMax} sailors aboard{(wounded > 0 ? $", {wounded} of them wounded" : "")}."),
+            (DialogueEntry.Text, 0, (tavern ? "There are able sailors here looking for work. Shall I sign some on? "
+                : "A captain needs a good crew, under sail and in battle. ")
+                + (wounded > 0 ? $"The {ShipName} has {Character.Sailors} of {FleetSailorsMax} sailors aboard, {wounded} of them wounded."
+                    : $"The {ShipName} has {Character.Sailors} of {FleetSailorsMax} sailors aboard.")),
         };
         if (room > 0)
         {
             entries.Add((DialogueEntry.Option, TownServiceOption.HireFull,
-                $"Recruit the full capacity of my ship ({room} sailors{(SailorCost > 0 ? $", {room * SailorCost} silver" : "")})"));
+                $"Fill my ship with sailors ({room} sailors{(SailorCost > 0 ? $", {room * SailorCost} silver" : "")})"));
             entries.Add((DialogueEntry.Option, TownServiceOption.Hire,
                 SailorCost > 0 ? $"Recruit a stated number of sailors ({SailorCost} silver each)" : "Recruit a stated number of sailors"));
         }

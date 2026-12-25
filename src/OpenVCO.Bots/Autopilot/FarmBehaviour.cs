@@ -354,6 +354,10 @@ namespace OpenVCO.Bots.Autopilot
         /// <summary>The spoils window of a kill (dlgCollect, item view 25): a player's kills wait there until taken.</summary>
         public const int SpoilsView = 25;
 
+        /// <summary>An article a captain put on the ground (docs/ground-items.md): it may be meant for somebody, or be the
+        /// player's own, so the autopilot leaves it to a click. The server names its owner, "" once anyone may take it.</summary>
+        public static bool PutDownByCaptain(Entity e) => e.Properties.ContainsKey("StallPlayerName");
+
         private bool Loot(BotContext c)
         {
             if (c.Time < _nextLoot) return false;
@@ -368,7 +372,7 @@ namespace OpenVCO.Bots.Autopilot
             float bestD = float.MaxValue;
             foreach (Entity e in c.World.Entities.Values)
             {
-                if (e.Kind != ObjectKind.Goods || !e.Visible || _skipGoods.Contains(e.Id)) continue;
+                if (e.Kind != ObjectKind.Goods || !e.Visible || PutDownByCaptain(e) || _skipGoods.Contains(e.Id)) continue;
                 (float x, float z) = e.PositionAt(GameClient.Now);
                 if (Distance((x, z), Anchor) > _s.Radius) continue;
                 float d = c.See.DistanceTo(x, z);

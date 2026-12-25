@@ -49,7 +49,7 @@ public sealed partial class ClientSession
             if (ship != null) Sea.AddAccident(ship, key, stacks, SeaAccident.Seconds, this);
             else if (player != null)
             {
-                for (int i = 0; i < Math.Min(stacks, MaxBuffStacks); i++) player.ApplyBuff(key, SeaAccident.Seconds, "ammunition of " + Name, stack: true);
+                for (int i = 0; i < Math.Min(stacks, MaxBuffStacks); i++) player.ApplyBuff(key, SeaAccident.Seconds, "ammunition of " + Name, stack: true, byPlayer: true);
                 foreach (ClientSession sailor in Sea.Sailors(Scene, Copy))
                     sailor.SeaEvent(sailor == player ? ProtocolConstants.SelfObjectId : player.ObjectId, "Accident", key, player.BuffStacks(key), SeaAccident.Seconds);
             }
@@ -86,6 +86,8 @@ public sealed partial class ClientSession
         int hull = h == 0 ? 0 : Math.Max(1, (int)Math.Round(h * stacks * scale));
         int sail = s == 0 ? 0 : Math.Max(1, (int)Math.Round(s * stacks * scale));
         int sailors = c == 0 ? 0 : Math.Max(1, (int)Math.Round(c * stacks * scale));
+        // the fire a thrower or a fire shot started burns the plates too; a leak is water below them
+        if (key != SeaAccident.Leak) WearArmour(hull);
         if (HarmShip(hull, sail, sailors, boarding: false)) LoseShip(key == SeaAccident.Leak ? "leak" : "fire");
     }
 
@@ -347,12 +349,63 @@ public sealed partial class ClientSession
             TakeShipDamage(layer, 0, 0, 1, hull, 0, sailors, mine.X, mine.Z);
             return;
         }
+        WearArmour(hull);
         if (HarmShip(hull, 0, sailors, boarding: false)) LoseShip(mine.OwnerName, mine.NpcOwner?.Definition.Id ?? 0);
     }
 
     // ---------------------------------------------------------------- throwers
 
-    public ThrowerDefinition? FittedThrower => SeaWeapons.Thrower(Character.ShipHook);
+    /// <summary>The thrower of cell 7 (SHIP-14); an older save's thrower in the grappling cell counts until it is moved.</summary>
+    public ThrowerDefinition? FittedThrower => SeaWeapons.Thrower(Character.ShipThrower) ?? SeaWeapons.Thrower(Character.ShipHook);
+
+    /// <summary>A real grappling hook (not a thrower of an older save) in cell 6.</summary>
+    public bool GrapplingHookFitted => Character.ShipHook.Length > 0 && SeaWeapons.Thrower(Character.ShipHook) == null;
+
+    private bool _throwerAsked;
+
+    /// <summary>
+    /// SHIP-14 (a grappling hook and a thrower bought together could not both be fitted: they shared cell 6): the
+    /// thrower's own action, the sea bar's Throw (ThrowerFunction) or a right-click on cell 7 at sea. It is the Grappling
+    /// stunt's throw, with its level, SP and cooldown: a captain cannot slow or burn a ship and board her in one cooldown,
+    /// so two items fitted do not double the stunt [server rule, balance].
+    /// </summary>
+    public bool UseShipThrower()
+    {
+        if (FittedThrower == null)
+        {
+            SystemMessage("Your ship has no thrower fitted.");
+            return true;
+        }
+        int row = Character.UniqueSkills.FindIndex(stunt => stunt.Key == "US_HOOK");
+        if (row < 0)
+        {
+            SystemMessage($"You need the Grappling stunt to use the {Context.Data.NameOf(FittedThrower.Key)}.");
+            return true;
+        }
+        _throwerAsked = true;
+        try
+        {
+            UseUniqueSkill(row);
+        }
+        finally
+        {
+            _throwerAsked = false;
+        }
+        return true;
+    }
+
+    /// <summary>SHIP-14: a thrower an older save kept in the grappling cell (6) moves to cell 7 with its wear, leaving cell 6
+    /// free for a grappling hook.</summary>
+    private void MoveThrowerToItsCell()
+    {
+        if (Character.ShipThrower.Length > 0 || Character.ShipHook.Length == 0 || SeaWeapons.Thrower(Character.ShipHook) == null) return;
+        Character.ShipThrower = Character.ShipHook;
+        Character.ShipThrowerWear = Character.ShipHookWear;
+        Character.ShipHook = "";
+        Character.ShipHookWear = 0;
+        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, HookSlot), "(the thrower moves to its own cell)");
+        Log.Info(Tag, $"{Name}: {Character.ShipThrower} moved from the grappling cell to cell {ThrowerSlot}");
+    }
 
     private long _hookedUntil, _tracerUntil;
     private int _hookedPercent, _tracerPercent;
@@ -457,7 +510,7 @@ public sealed partial class ClientSession
             else
             {
                 player!.MarkAttacked();
-                for (int i = 0; i < player.SmokeStacksTaken(MaxBuffStacks); i++) player.ApplyBuff(SeaAccident.Smoke, thrower.Seconds, "smoke thrower of " + Name, stack: true);
+                for (int i = 0; i < player.SmokeStacksTaken(MaxBuffStacks); i++) player.ApplyBuff(SeaAccident.Smoke, thrower.Seconds, "smoke thrower of " + Name, stack: true, byPlayer: true);
             }
         }
         GainSkillExperience("SKILL_SEABATTLE", (long)(thrower.Amount + 20) * Rule.Skills.SeaBattleExperiencePerDamage);

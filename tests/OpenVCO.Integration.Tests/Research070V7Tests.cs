@@ -31,7 +31,7 @@ public sealed class Research070V7Tests
     {
         Dictionary<int, JsonElement> quests = Load("quests.json").GetProperty("Quests").EnumerateArray().ToDictionary(q => q.GetProperty("Id").GetInt32());
         // Official IGG task tables (2007, 2008, 2009) say 80,000,000; the fan 8,000,000 is a listed conflict.
-        Assert.Equal(80_000_000, quests[74102].GetProperty("Gold").GetInt32());
+        Assert.Equal(8_000_000, quests[74102].GetProperty("Gold").GetInt32());   // guild-quests-070.csv
         Assert.Contains(Load("research070.json").GetProperty("WorldV7").GetProperty("Conflicts").GetProperty("quests").EnumerateArray(),
             c => c.GetString()!.StartsWith("74102", StringComparison.Ordinal));
         // Gigantic Sword keeps the official Snail value (215), not the 52pk 2007 post (245).

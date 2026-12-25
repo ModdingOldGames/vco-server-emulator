@@ -23,6 +23,9 @@ namespace OpenVCO.Bots.Behaviours
     /// </summary>
     public sealed class QuestBehaviour : ErrandBehaviour
     {
+        /// <summary>Memory key of the profession (int, 1-5) the population drew for the bot.</summary>
+        public const string ProfessionKey = "Profession";
+
         private enum Stage { Pick, ToGiver, Choose, Confirm, Work, Sailors, HandIn, Repair }
 
         private Stage _stage;
@@ -571,7 +574,7 @@ namespace OpenVCO.Bots.Behaviours
             // route by persona as the population's characters choose it (ActivitySimulator)
             if (_quest!.Kind == "Talk" && _quest.Skill == "PROFESSION" && c.Self.Int("WorkType", -1) == 0)
             {
-                int route = c.Persona?.Key switch { "grinder" => 1, "socialite" => 2, "pirate" => 3, "adventurer" => 4, _ => 5 };
+                int route = c.Memory.TryGetValue(ProfessionKey, out object? drawn) && drawn is int profession ? profession : c.Persona?.Key switch { "grinder" => 1, "socialite" => 2, "pirate" => 3, "adventurer" => 4, _ => 5 };
                 c.Log($"choosing development route {route}");
                 c.Client.Command("SelectWork " + route);
             }

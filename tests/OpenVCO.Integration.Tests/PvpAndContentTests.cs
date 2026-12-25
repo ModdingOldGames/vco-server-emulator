@@ -369,19 +369,24 @@ public sealed class PvpAndContentTests
     {
         using GameClient captain = await JoinAsync("itwreck");
         await GoAsync(captain, 1024002);
-        int freeTier = OnServer(context => SeaWorld.Of(context).Data.Rules.FreeServiceTier);
+        (int freeTier, int freeRepair) = OnServer(context => (SeaWorld.Of(context).Data.Rules.FreeServiceTier, SeaWorld.Of(context).Data.Rules.FreeRepairTier));
         OnServer(context =>
         {
             ClientSession session = Session("Itwreck");
             session.EnsureShipState();
             SeaWorld.Of(context).Data.Rules.FreeServiceTier = -1;
+            SeaWorld.Of(context).Data.Rules.FreeRepairTier = -1;
             session.Character.ShipHull = 1;
             session.SetMoney(0);
             session.RepairShipHull();
             return 0;
         });
         await Pump(captain, 300);
-        OnServer(context => SeaWorld.Of(context).Data.Rules.FreeServiceTier = freeTier);
+        OnServer(context =>
+        {
+            SeaWorld.Of(context).Data.Rules.FreeServiceTier = freeTier;
+            return SeaWorld.Of(context).Data.Rules.FreeRepairTier = freeRepair;
+        });
         Assert.True(OnServer(_ => Session("Itwreck").ShipHull) > 1, "no emergency repair");
         lock (_messages[captain]) _output.WriteLine("wreck: " + string.Join(" | ", _messages[captain].TakeLast(6)));
         Assert.True(Heard(captain, "patched"));

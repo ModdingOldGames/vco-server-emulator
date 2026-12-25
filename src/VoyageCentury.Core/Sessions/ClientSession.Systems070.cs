@@ -590,6 +590,8 @@ public sealed partial class ClientSession
     private readonly Dictionary<int, int> _auctionResults = [];
     private readonly Dictionary<int, int> _auctionOwn = [];
     private (int View, int Slot, string Item)? _consign;
+    /// <summary>The copy on the sale slot: another whistle or worn piece that has come to its bag slot since is not sold for it.</summary>
+    private ItemStack? _consigned;
     private int _auctionModify;
 
     /// <summary>The bag slot of the article in view 40, if any (tests).</summary>
@@ -601,9 +603,10 @@ public sealed partial class ClientSession
         if (view != AuctionConsignView) return false;
         if (Hand != null)
         {
-            string item = Hand.Name;
+            // the very copy in the hand: of two whistles each has its own pet
+            (string item, int fromView, int fromSlot) = (Hand.Name, _handView, _handSlot);
             SetHand(null);
-            return Consign(item);
+            return Consign(item, fromView, fromSlot);
         }
         ClearConsign();
         return true;
@@ -637,6 +640,7 @@ public sealed partial class ClientSession
         }
         ClearConsign();
         _consign = (view, index, stack.Name);
+        _consigned = stack;
         Send(ViewPackets.AddItem(AuctionConsignView, 1, ItemProperties(stack, 1)), "(consigned article)");
         return true;
     }
@@ -652,6 +656,7 @@ public sealed partial class ClientSession
         if (type == "Task") return $"{name} is a quest article and cannot go up for auction.";
         if (type == "Logbook") return $"{name} is a discovery logbook and cannot go up for auction.";
         if (stack.Name == ProvisionItem) return "Provisions cannot go up for auction.";
+        if (Data.StarterClothes.Is(stack.Name)) return "Starter clothes cannot go up for auction: any tailor sells them.";
         if (stack.Pet != null && stack.Pet == ActivePet) return "Call your pet back before you put its whistle up for auction.";
         if (stack.Amount <= 0) return "Choose an article from your bag.";
         return null;
@@ -713,7 +718,6 @@ public sealed partial class ClientSession
     {
         string[] c = _auctionCriteria;
         if (c.Length == 0) return true;
-        string text = Context.Data.NameOf(lot.Item);
         if (c[0] == "1")
         {
             int Number(int i) => c.Length > i && int.TryParse(c[i], out int n) ? n : 0;
@@ -722,11 +726,11 @@ public sealed partial class ClientSession
             if (Data.ItemCatalog.Number(lot.Item, "Quality") < quality) return false;
             if (from > 0 && level < from) return false;
             if (to > 0 && level > to) return false;
-            string name = string.Join(' ', c.Skip(4)).Replace('\u0003', ' ').Trim();
-            return name.Length == 0 || text.Contains(name, StringComparison.OrdinalIgnoreCase);
+            string name = Commands.TypedText.Of(c.Skip(4));
+            return name.Length == 0 || ArticleMatches(lot.Item, name);
         }
-        string wanted = string.Join(' ', c.Skip(c[0] == "0" ? 1 : 0)).Replace('\u0003', ' ').Trim();
-        return wanted.Length == 0 || text.Contains(wanted, StringComparison.OrdinalIgnoreCase);
+        string wanted = Commands.TypedText.Of(c.Skip(c[0] == "0" ? 1 : 0));
+        return wanted.Length == 0 || ArticleMatches(lot.Item, wanted);
     }
 
     /// <summary>Search page: view 39 (Index = grid position + 1), table 40 rows Index, name, -, price, amount, password, seller; PsSearchPage.</summary>
@@ -820,7 +824,8 @@ public sealed partial class ClientSession
                 if (price == 0) return Refuse("Enter a price in silver coins first.");
                 if (price > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice} silver coins.");
                 if (OwnLots().Count >= Systems070Directory.LotsPerSeller) return Refuse($"You can have {Systems070Directory.LotsPerSeller} lots up at once: take one back or wait until one sells.");
-                if (_consign is not { } consigned || OwnSlots(consigned.View) is not { } bag || !bag.TryGetValue(consigned.Slot, out ItemStack? item) || item.Name != consigned.Item)
+                if (_consign is not { } consigned || OwnSlots(consigned.View) is not { } bag || !bag.TryGetValue(consigned.Slot, out ItemStack? item) || item.Name != consigned.Item
+                    || (Economy.ItemQuality.Distinct(item) || Economy.ItemQuality.Distinct(_consigned)) && !ReferenceEquals(item, _consigned))
                 {
                     ClearConsign();
                     return Refuse("Put an article into the sale slot first: pick it up in your bag and drop it on the slot.");
@@ -831,7 +836,7 @@ public sealed partial class ClientSession
                     return Refuse(refusal);
                 }
                 ClearConsign();
-                AuctionLot lot = Systems.List(Name, item.Name, item.Photo, item.Amount, price, hours, password, copy: item);
+                AuctionLot lot = Systems.List(Name, item.Name, item.Photo, item.Amount, price, hours, password, copy: WithReadings(Part(item, item.Amount)));
                 if (Hand != null && Hand.Name == item.Name) SetHand(null);
                 TakeFrom(consigned.View, consigned.Slot, item.Amount, "(put up for auction)");
                 Save();
@@ -842,9 +847,9 @@ public sealed partial class ClientSession
             {
                 AuctionLot? lot = _auctionOwn.TryGetValue(Number(0), out int id) ? Systems.Lot(id) : null;
                 if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("Choose one of your own lots first.");
-                if (!HasRoomFor(lot.Item, lot.Amount)) return Refuse($"Your bag has no room for {lot.Amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
+                if (!HasRoomFor(lot.Item, lot.Amount, lot.Copy(1))) return Refuse($"Your bag has no room for {lot.Amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
                 Systems.Remove(lot);
-                ReceiveIntoBag(lot.Item, lot.Photo, lot.Amount, "(auction lot withdrawn)", lot.Copy(1));
+                ReceiveIntoBag(lot.Item, lot.Photo, lot.Amount, "(auction lot withdrawn)", lot.Copy(lot.Amount));
                 Save();
                 SendOwnLots();
                 return $"You take your {Context.Data.NameOf(lot.Item)} back.";
@@ -885,9 +890,9 @@ public sealed partial class ClientSession
                 long cost = lot.Price * amount;
                 if (Money < cost)
                     return Refuse($"Not enough silver: {amount} x {Context.Data.NameOf(lot.Item)} cost {cost} silver coins and you carry {Money}.");
-                if (!HasRoomFor(lot.Item, amount)) return Refuse($"Your bag has no room for {amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
+                if (!HasRoomFor(lot.Item, amount, lot.Copy(1))) return Refuse($"Your bag has no room for {amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
                 SetMoney(Money - cost);
-                ItemStack bought = lot.Copy(1);
+                ItemStack bought = lot.Copy(amount);
                 Systems.Sell(lot, amount, buyer: Name);
                 ReceiveIntoBag(lot.Item, lot.Photo, amount, "(bought at auction)", bought);
                 Systems.PaySeller(lot, cost);

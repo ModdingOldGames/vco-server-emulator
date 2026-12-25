@@ -35,9 +35,34 @@ yourself, empty that side first.
 The shipyard sells one cannon: the grade-1 [[item:IDName00000579|Cannon]].
 
 <!-- gen:sea-cannons shop -->
-| Cannon | Grade | Attack | Range | Arc | Reload (s) | Price |
-|---|---|---|---|---|---|---|
-| [[item:IDName00000579\|Cannon]] | 1 | 10 | 150 | 90 | 5 | 50 |
+| Cannon | Grade | Attack | Range | Arc | Reload (s) | Price | Shipyards |
+|---|---|---|---|---|---|---|---|
+| [[item:IDName00000579\|Cannon]] | 1 | 10 | 150 | 90 | 5 | 50 | every shipyard |
+| [[item:IDName00000585\|Light Howitzer]] | 2 | 11 | 195 | 60 | 5 | 400 | Athens |
+| [[item:IDName00000600\|Light Quick Firer]] | 2 | 8 | 150 | 90 | 3 | 400 | Athens |
+| [[item:IDName00000589\|Medium Howitzer]] | 3 | 12 | 195 | 60 | 5 | 1,500 | Algiers |
+| [[item:IDName00000592\|Medium Cannon]] | 3 | 12 | 150 | 90 | 5 | 1,500 | Algiers |
+| [[item:IDName00000601\|Medium Quick Firer]] | 3 | 6 | 150 | 90 | 2 | 1,500 | Algiers |
+| [[item:IDName00000618\|Medium Buckshot Cannon]] | 3 | 12 | 150 | 160 | 5 | 1,500 | Algiers |
+| [[item:IDName00000586\|Heavy Buckshot Cannon]] | 4 | 13 | 150 | 160 | 5 | 3,500 | Algiers |
+| [[item:IDName00000593\|Heavy Howitzer]] | 4 | 13 | 195 | 60 | 5 | 3,500 | Algiers |
+| [[item:IDName00000596\|Heavy Cannon]] | 4 | 13 | 150 | 90 | 5 | 3,500 | Algiers |
+| [[item:IDName00000613\|Heavy Quick Firer]] | 4 | 10 | 150 | 90 | 3 | 3,500 | Algiers |
+| [[item:IDName00000590\|Thunder Buckshot Cannon]] | 5 | 14 | 150 | 160 | 5 | 6,800 | Seville |
+| [[item:IDName00000597\|Thunder Howitzer]] | 5 | 14 | 195 | 60 | 5 | 6,800 | Seville |
+| [[item:IDName00000602\|Thunder Cannon]] | 5 | 14 | 150 | 90 | 5 | 6,800 | Seville |
+| [[item:IDName00000616\|Thunder Quick Firer]] | 5 | 7 | 150 | 90 | 2 | 6,800 | Seville |
+| [[item:IDName00000594\|Lightning Buckshot Cannon]] | 6 | 15 | 150 | 160 | 5 | 12,000 | Seville |
+| [[item:IDName00000603\|Lightning Howitzer]] | 6 | 15 | 195 | 60 | 5 | 12,000 | Seville |
+| [[item:IDName00000605\|Lightning Cannon]] | 6 | 15 | 150 | 90 | 5 | 12,000 | Seville |
+| [[item:IDName00000619\|Lightning Quick Firer]] | 6 | 11 | 150 | 90 | 3 | 12,000 | Seville |
+| [[item:IDName00000587\|Victory Quick Firer]] | 7 | 8 | 150 | 90 | 2 | 18,000 | Seville, Tortue |
+| [[item:IDName00000598\|Victory Buckshot Cannon]] | 7 | 16 | 150 | 160 | 5 | 18,000 | Seville |
+| [[item:IDName00000606\|Victory Howitzer]] | 7 | 16 | 195 | 60 | 5 | 18,000 | Seville, Tortue |
+| [[item:IDName00000608\|Victory Cannon]] | 7 | 16 | 150 | 90 | 5 | 18,000 | Seville, Hamburg |
+| [[item:IDName00000611\|Hurricane Cannon]] | 8 | 17 | 150 | 90 | 5 | 25,000 | Hamburg |
+| [[item:IDName00000614\|Annihilator Cannon]] | 9 | 18 | 150 | 90 | 5 | 35,000 | Muscat |
+| [[item:IDName00000617\|Dictator Cannon]] | 10 | 19 | 150 | 90 | 5 | 45,000 | Zhigu, Cruz, San Francisco |
 <!-- /gen -->
 
 Better guns are forged with Foundry, a new grade every ten levels (level 1, 11, 21 ... 91). There are three lines:
@@ -209,7 +234,8 @@ When the hooks hold against a pirate ship, the ships are hauled alongside and yo
 - Your sailors on deck are on your side. The mouse shows the plain arrow over them, and a click selects them: you see
   their health and buffs, and you cannot hit them. Your healing skills work on them as on a teammate: First Aid, Quick
   Heal and Purify on the one you select, Group Healing and Shield on those within 5 m of you, and Basic dressing with
-  a medicine cabinet. You cannot heal or buff the enemy's sailors. Buffs on sailors end with the fight.
+  a medicine cabinet (Armed Businessmen only). You cannot heal or buff the enemy's sailors. Buffs on sailors end with
+  the fight.
 - On the right of the screen, portraits show both crews with their health: **Your crew** (you and your sailors) at the
   top, **Enemy** (their captain and his sailors) below. A fallen sailor stays greyed out in his place. Click one of your
   own portraits to choose him for a heal or buff (your own portrait: yourself). Click an enemy portrait to attack him, as
@@ -221,7 +247,7 @@ The fight ends in one of these ways:
 - **You are defeated.** The boarding is lost, and that counts as your ship sunk: her durability drops to 1, you lose
   reputation as in a sinking, and you are taken back to your last port (not back to sea). Have her repaired before you
   sail again.
-- **A mast comes down.** Her sails are in shreds and she cannot get away. Nobody wins the ship, but a quest that asks
+- **Her steering wheel is smashed.** She drifts helpless and cannot get away. Nobody wins the ship, but a quest that asks
   you to board and take her counts her as taken.
 - **All hooks are cut.** The ships drift apart and the sea fight goes on.
 
@@ -267,7 +293,7 @@ Mines are sold on the shipyard's item tab.
 
 Pirates come in thirteen ranks, from Peg Leg up to Nightmare. Each rank is one of three kinds:
 - **Smuggling** ships are weaker (80% hull, 75% guns) but carry cargo and 130% silver.
-- **Raiding** ships are fast (115% speed) and try to board you.
+- **Raiding** ships are light (78% hull) and fast (115% speed), and try to board you.
 - **Armed** ships are tough (130% hull, 125% guns, 150% armour) and ram.
 
 **Elite** ships have twice the hull, x1.5 guns, and give three times the silver and EXP. **Bosses** have five times the
@@ -297,7 +323,7 @@ ranks 2-6): a minute of fighting pays about what it did *(est.)*.
 
 How pirate ships behave:
 - They notice you within 70 + 6 x rank units.
-- They flee at 20% hull (bosses never do).
+- They flee at 20% hull (bosses and Peg Leg pirates never do).
 - A raider boards you when it has at least 130% of your healthy crew, after 45 s of fighting or once your hull is
   below half. You then fight its boarders on your own deck, as above.
 
@@ -312,12 +338,12 @@ How pirate ships behave:
 - The chance is 2.5% per 100 units sailed, times the danger of the waters (40% on the open sea).
 - If you carry no trade goods, the chance drops to a fifth.
 - After an encounter there is a 120 s quiet spell before the next one.
-- Only Smuggling and Raiding ships turn up.
-- With cargo aboard, their rank follows the level of your goods. Without cargo, it follows your Sea Battle level and
-  your ship's level.
+- Only Raiding ships attack, and always one at a time. Smugglers leave you alone.
+- With cargo aboard, their rank follows the level of your goods. Without cargo, it follows your Sea Battle level.
+- Their rank is never higher than your ship's level. A starter ship meets rank 1 only.
 
 When they hail you, you may **pay them off** within 20 s:
-- Bribe = 25 x their level x the number of ships.
+- Bribe = 25 x their level.
 - Negotiation takes 5% off per level, up to 50%.
 
 Pirates 20 or more levels below your Sea Battle level turn away instead. To escape, put 320 units between you and them.
@@ -325,12 +351,14 @@ Encounter ships you leave untouched sail off after 300 s.
 
 Wanted pirate captains meet the navy instead.
 
+**Ships for your tasks.** Some tasks ask for a pirate that would not attack you, such as a smuggler or a rank above your ship's level. While such a task is open, you may sight that ship in its own waters, with or without cargo. It keeps its distance and demands nothing. Give chase to fight it, or let it sail on. If you do not answer, it sails on. It bears the name your task asks for, but it is never stronger than a pirate of your ship's level, and its experience and loot are those of that level.
+
 **Sea battlefields** are pirate strongholds marked on the world map. Their entrances lead to waters of different pirate
 ranks:
 - 8 ships per entrance, which come back 90-180 s after they sink;
 - an Armed flagship in the hardest waters.
 
-You can leave a battlefield after 30 s without being attacked.
+You can leave a battlefield after 10 s without being attacked.
 
 <!-- gen:sea-battlefields -->
 | Battlefield | Pirates | Entrance ranks | Flagship |
@@ -376,8 +404,8 @@ A ship whose hull reaches 0 sinks. Her spoils go straight into your bag, or into
 When someone sinks a boss, the whole server is told.
 
 Every point of hull and sail damage you deal gives **5 Sea Battle EXP** x the pirate rank's EXP % (other ships 100%),
-except against drifting wrecks. Sea Battle EXP
-also trains your ship's Military Equipment (see [[guide:ship-stats|Ship stats]]).
+except against drifting wrecks. 80% of your Sea
+Battle EXP also trains your ship's Military Equipment (see [[guide:ship-stats|Ship stats]]).
 
 ## Wrecks and salvage
 

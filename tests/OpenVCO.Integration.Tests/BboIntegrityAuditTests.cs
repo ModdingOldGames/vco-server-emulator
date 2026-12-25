@@ -79,6 +79,12 @@ public sealed class BboIntegrityAuditTests
             foreach (LootDrop drop in drops) offers.Add(new Offer("drop", "loot table " + table, drop.Item));
         foreach ((string table, List<SeaLootDrop> drops) in SeaContent.Load(settings).Loot)
             foreach (SeaLootDrop drop in drops) offers.Add(new Offer("drop", "sea loot " + table, drop.Item));
+        // the captains of the traffic ships and smugglers draw one of four drawings of their level; three of the 40 were no
+        // articles, and a draw that hit one gave nothing
+        for (int level = 1; level <= 10; level++)
+            foreach (string item in SeaWorld.CaptainDrawings(level)) offers.Add(new Offer("drop", "captain of level " + level, item));
+        foreach (DrawingDrop drop in RecipeBook.For(settings).DrawingDrops)
+            foreach (string item in drop.Drawings) offers.Add(new Offer("drop", "sea drawings " + drop.Target, item));
         QuestBook book = QuestBook.For(settings);
         foreach (QuestDefinition quest in book.Quests.Where(quest => !book.IsHidden(quest.Id)))
         {

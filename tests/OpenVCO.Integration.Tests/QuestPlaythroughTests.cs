@@ -95,8 +95,9 @@ public sealed class QuestPlaythroughTests
             if (!key.StartsWith("US_", StringComparison.Ordinal)) Research070Helpers.SetSkill(context, s, key, level);
             else if (c.UniqueSkills.FirstOrDefault(u => u.Key == key) is { } unique) unique.Level = Math.Max(unique.Level, level);
             else c.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = level });
+        if (quest.MinWeapon > 0) Research070Helpers.SetSkill(context, s, "SKILL_FALCHION", quest.MinWeapon);
         c.WorkRoute = Math.Max(1, c.WorkRoute);
-        s.SetMoney(Math.Max(quest.Fee, 0) + 1_000);
+        s.SetMoney(quest.ExactSilver > 0 ? quest.ExactSilver : Math.Max(quest.Fee, 0) + 1_000);
         // the bag holds ViewId.BagBaseSlots stacks; weapons and gear take a slot each (85702 asks 10 x three Kryss: 30 slots)
         int slots = quest.Kind != QuestKind.Bring ? 0 : (quest.Requires.Count > 0 ? quest.Requires.Select(i => (i.Name, Math.Max(1, i.Amount))) : [(quest.Item, quest.Count)])
             .Sum(n => Unstackable(s, n.Item1) ? n.Item2 : 1);
@@ -107,6 +108,7 @@ public sealed class QuestPlaythroughTests
         if (quest.Giver != 0) s.AcceptQuest(quest.Giver, quest);
         else s.StartQuest(quest);
         if (!s.QuestActive(quest.Id)) return "fail: not accepted";
+        if (quest.WaitDays > 0) c.Quests.First(p => p.Id == quest.Id).ReadyAt = 0; // its time is over (AresGateAndWaitTests)
         var given = new List<(string Item, int Amount)>();
         void Give(string item, int amount)
         {
@@ -145,7 +147,7 @@ public sealed class QuestPlaythroughTests
                 s.OnSceneVisited(quest.Scene);
                 break;
             case QuestKind.Earn:
-                s.SetMoney(quest.Count + Math.Max(quest.Fee, 0));
+                s.SetMoney(quest.Gain ? s.Money + quest.Count : quest.Count + Math.Max(quest.Fee, 0));
                 break;
             case QuestKind.Skill:
                 // a stunt (758 Grappling, US_HOOK) is a unique skill

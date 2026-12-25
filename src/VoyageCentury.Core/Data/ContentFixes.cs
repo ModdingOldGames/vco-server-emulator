@@ -20,10 +20,6 @@ public static class ContentFixes
     {
         foreach (var npc in npcs.Where(n => n.Name == "Docker" && links.SailFrom(n.Scene) != null))
         {
-            // The generated Crete task position is on a cliff above the landing.
-            // Stand beside the arrival point, facing passengers [estimate].
-            if (npc.Scene == 1505002 && npc.Id == 28056)
-                (npc.X, npc.Y, npc.Z, npc.Facing) = (77.5f, 8.24f, 8.25f, 1350);
             if (npc.Options.Any(o => o.Action == DialogueAction.Sail)) continue;
             npc.Options.Insert(0, new DialogueOption { Action = DialogueAction.Sail, Text = "Set sail" });
             if (npc.Shop == null && !npc.Options.Any(o => o.Action == DialogueAction.Trade))

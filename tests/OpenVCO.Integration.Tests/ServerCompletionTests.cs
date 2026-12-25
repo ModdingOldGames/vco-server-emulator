@@ -117,8 +117,13 @@ public sealed class ServerCompletionTests
         GameplayData gameplay = GameplayData.For(Context.Settings);
         ShipyardPort athens = gameplay.Shipyards.First(yard => yard.Place == "Athens");
         ShipyardPort amsterdam = gameplay.Shipyards.First(yard => yard.Place == "Algiers");
-        // 2007 rebuild ports (research section 4.2): Athens the level-1 ships, Algiers levels 2-4, Tortue up to 10.
-        Assert.Equal(4, athens.Ships.Count);
+        // rebuild ports by the Almanac's bands (SHIP-15): the starter and levels 1-4 at Athens, 3-6 at Algiers, 7-10 at Tortue
+        int[] Levels(ShipyardPort yard) => yard.Ships.Select(model => catalog.Find(model)!.Tier).Distinct().Order().ToArray();
+        Assert.Equal([0, 1, 2, 3, 4], Levels(athens));
+        Assert.Equal([0, 3, 4, 5, 6], Levels(amsterdam));
+        Assert.Contains(2011001, athens.Ships);
+        Assert.All(catalog.Ships.Where(ship => ship.Tier == 1), ship => Assert.Contains(ship.Model, athens.Ships));
+        Assert.All(athens.Ships, model => Assert.InRange(catalog.Find(model)!.Tier, 0, 4));
         Assert.True(amsterdam.Ships.Count >= 7, $"Algiers sells {amsterdam.Ships.Count} ships");
         Assert.True(gameplay.Shipyards.First(yard => yard.Place == "Tortue").Ships.Count >= 10);
         Assert.NotEqual(athens.Ships.OrderBy(m => m).ToList(), amsterdam.Ships.OrderBy(m => m).ToList());

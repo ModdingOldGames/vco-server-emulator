@@ -1,4 +1,5 @@
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
@@ -39,54 +40,193 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
         lock (World.Sync) return action(World.Sessions.Single(s => s.Name == client.Options.Account));
     }
 
+    /// <summary>A player's film (rc12, 2026-12-25): eleven Wool in the bag filled a ship of 330. What he finds weighs on him, and
+    /// lightly; the ship keeps her room for what is bought.</summary>
     [Client070InstallFact]
-    public async Task A_starter_finds_all_ten_wool_and_bought_wool_keeps_its_weight()
+    public async Task Eleven_wool_in_the_bag_leave_the_ship_empty()
     {
         (GameClient client, List<string> said) = await Join("Itloadwool");
         using GameClient _ = client;
-        On(client, s =>
+        (int slot, float before) = On(client, s =>
         {
             s.StartQuest(Book.Find(WarmCloth)!);
-            for (int n = 1; n <= 10; n++) Find(s, Wool);
-            Assert.Equal(10, s.Owned(Wool));
-            Assert.True(s.ShipLoad > s.ShipLoadMax, "the ten did not go past the hold: the test proves nothing");
-            for (int n = 0; n < 5; n++) Find(s, FineWool);
-            Assert.Equal(5, s.Owned(FineWool));
-            // the eleventh is cargo like any other, and so is wool that is not found but given
-            Assert.Equal(0, s.TaskGoodsMissing(Wool));
-            Find(s, Wool);
-            Assert.Equal(10, s.Owned(Wool));
-            Assert.False(s.GiveItem(Wool, 1));
-            Assert.Equal(30f, ItemCatalog.Weight(Wool));
-            // dropped: no more room than any other captain has
-            s.Character.Quests.RemoveAll(q => q.Id == WarmCloth);
-            Assert.Equal(0, s.TaskGoodsMissing(Wool));
-            s.TakeOwned(Wool, 1, "(test)");
-            Assert.False(s.GiveItem(Wool, 1));
-            return 0;
+            foreach (Dictionary<int, ItemStack> page in new[] { s.Bags[ViewId.ShipEquip], s.Bags[ViewId.ShipArticle], s.Cargo }) page.Clear();
+            s.RefreshLoad();
+            float load = Load(s);
+            Assert.Equal(0, s.ShipLoad);
+            for (int n = 1; n <= 11; n++) Find(s, Wool);
+            s.RefreshLoad();
+            Assert.Equal((11, 0), (s.Owned(Wool), s.ShipLoad));
+            Assert.Equal(load + 11 * ItemCatalog.FoundGoodsWeight, Load(s), 2);
+            Assert.Equal(30f, ItemCatalog.Weight(Wool)); // in trade it stays a bale
+            // bought goods fill the ship with their full weight
+            s.Cargo[1] = new ItemStack { Name = Wool, Photo = s.Context.Data.PhotoOf(Wool), Amount = s.ShipLoadMax / 30, Cost = 100 };
+            Assert.Equal(s.ShipLoadMax / 30 * 30, s.ShipLoad);
+            Assert.StartsWith("Your ship cannot carry 1 x Wool: its load is ", s.HoldRefusal(Wool, 1, always: true));
+            Find(s, Wool); // a full ship keeps nobody from picking up the twelfth
+            Assert.Equal(12, s.Items.Values.Where(i => i.Name == Wool).Sum(i => i.Amount));
+            return (s.Items.First(i => i.Value.Name == Wool).Key, load);
         });
-        Assert.True(await client.PumpUntilAsync(() => { lock (said) return said.Any(l => l.StartsWith("Your ship cannot carry 1 x Wool: its load is 330/300, 60 too much.", StringComparison.Ordinal)); }, Wait), "no reason given");
-        lock (said) Assert.DoesNotContain(said, l => l.StartsWith("Your bag is full", StringComparison.Ordinal));
+        Assert.True(await client.PumpUntilAsync(() => client.World.View(ViewId.BagItems)?.Items.GetValueOrDefault(slot)?.GetValueOrDefault("Weight") is { } shown
+            && Math.Abs(Convert.ToSingle(shown) - ItemCatalog.FoundGoodsWeight) < 0.01f, Wait), "the bag does not show the weight that counts");
+        lock (said) Assert.DoesNotContain(said, l => l.StartsWith("Your ship cannot carry", StringComparison.Ordinal) || l.StartsWith("Your bag is full", StringComparison.Ordinal));
     }
 
-    /// <summary>An accepted task is no free hold: 300 past the limit at most, and nothing for a Merchant's order.</summary>
+    private static float Load(ClientSession s) => Convert.ToSingle(s.Properties["Load"]);
+
+    /// <summary>Light goods in the bag are no second hold: what was bought stays in the cabin by every way out, salvaged goods come
+    /// out in port and not at sea, and a task counts them where they lie.</summary>
     [Client070InstallFact]
-    public async Task Task_goods_never_go_far_past_the_hold()
+    public async Task Only_salvaged_goods_come_out_of_the_cabin_and_only_in_port()
     {
-        (GameClient client, List<string> _) = await Join("Itloadabuse");
+        (GameClient client, List<string> said) = await Join("Itloadabuse");
         using GameClient __ = client;
         On(client, s =>
         {
-            s.StartQuest(Book.Find(80302)!); // 60 Coffee of weight 20
-            string asked = Book.Find(80302)!.Requires.Count > 0 ? Book.Find(80302)!.Requires[0].Name : Book.Find(80302)!.Item;
-            for (int n = 0; n < 60; n++) Find(s, asked);
-            Assert.InRange(s.ShipLoad, s.ShipLoadMax + 1, s.ShipLoadMax + ClientSession.TaskGoodsOverload);
-            Assert.True(s.TaskGoodsMissing(asked) > 0);
-            s.StartQuest(Book.Find(70304)!); // Merchant: 500 antlers of weight 50
-            string cargo = Book.Find(70304)!.Requires.Count > 0 ? Book.Find(70304)!.Requires[0].Name : Book.Find(70304)!.Item;
-            Assert.Equal(0, s.TaskGoodsMissing(cargo));
+            s.Cargo.Clear();
+            s.Cargo[1] = new ItemStack { Name = Wool, Photo = s.Context.Data.PhotoOf(Wool), Amount = 3, Cost = 100 };
+            NpcDefinition docker = s.Context.Data.Npcs.Values.First(n => n.Scene == s.Scene && n.Options.Any(o => o.Action == DialogueAction.Sail));
+            s.TeleportTo(docker.X, docker.Z);
+            Assert.True(s.NearOwnShip());
+            Assert.True(s.TakeFromCabin(ViewId.Cargo, 1));
+            s.OpenWarehouse(0);
+            Assert.True(s.OnWarehouseSelect(ViewId.Cargo, 0, 1));
             return 0;
         });
+        client.Command("AskPostSellOpen");
+        client.Command($"AskPostSellPut {ViewId.Cargo} 1");
+        client.Command("AskPostSellSell 3 500 24");
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(800));
+        On(client, s =>
+        {
+            Assert.Equal(3, s.Cargo[1].Amount);
+            Assert.DoesNotContain(s.Items.Values.Concat(s.Character.Warehouse.Values), i => i.Name == Wool);
+            Assert.Equal(3, s.Owned(Wool)); // a task still counts them
+            // salvaged: no cost
+            s.Cargo[1].Cost = 0;
+            System.Reflection.PropertyInfo sea = typeof(ClientSession).GetProperty(nameof(ClientSession.AtSea))!;
+            sea.SetValue(s, true);
+            Assert.True(s.TakeFromCabin(ViewId.Cargo, 1));
+            sea.SetValue(s, false);
+            Assert.Equal(3, s.Cargo[1].Amount);
+            Assert.True(s.TakeFromCabin(ViewId.Cargo, 1));
+            Assert.Equal((0, 3), (s.Cargo.Count, s.Items.Values.Where(i => i.Name == Wool).Sum(i => i.Amount)));
+            return 0;
+        });
+        lock (said) Assert.Contains(said, l => l.StartsWith("Trade goods stay in the ship's cabin", StringComparison.Ordinal));
+    }
+
+    /// <summary>200 Wool in the bag (a save from before 0.2.0, or a long hunt): he walks instead of running, and can still sell, store and
+    /// throw away; and what the tasks ask to be found on foot never brings him there.</summary>
+    [Client070InstallFact]
+    public async Task Two_hundred_wool_slow_a_captain_and_never_stop_him()
+    {
+        (GameClient client, List<string> _) = await Join("Itloadtwohundred");
+        using GameClient __ = client;
+        int slot = On(client, s =>
+        {
+            s.RefreshLoad();
+            float own = Load(s), most = Convert.ToSingle(s.Properties["LoadMax"]);
+            output.WriteLine($"MEAS starter carries {own}/{most}; runs with {(int)((most * 0.9f - own) / 0.5f)} more goods");
+            for (int n = 0; n < 200; n++) Assert.True(s.GiveItem(Wool, 1));
+            s.RefreshLoad();
+            Assert.True(s.Overloaded);
+            output.WriteLine($"MEAS with 200 Wool {Load(s)}/{most}");
+            Assert.True(s.GiveItem(FineWool, 1), "an overloaded captain cannot pick up");
+            (float x, float z) = s.Mover!.Now();
+            s.MoveTo(x + 3, z);
+            if (s.Mover.SecondsLeft <= 0) s.MoveTo(x, z + 3);
+            Assert.True(s.Mover.SecondsLeft > 0 && s.Mover.Speed > 0, "he stands still");
+            output.WriteLine($"MEAS speed {s.Mover.Speed} for {s.Mover.SecondsLeft} s");
+            return s.Items.First(i => i.Value.Name == Wool).Key;
+        });
+        client.DestroyItem(ViewId.BagItems, slot, 10, Wool);
+        Assert.True(await client.PumpUntilAsync(() => On(client, s => s.Owned(Wool)) == 190, Wait), "not thrown away");
+        On(client, s => { s.OpenWarehouse(0); return 0; });
+        client.Command($"Select {ViewId.BagItems} 0 {slot}");
+        Assert.True(await client.PumpUntilAsync(() => On(client, s => s.Owned(Wool)) < 190, Wait), "not stored");
+        output.WriteLine($"MEAS stored {190 - On(client, s => s.Owned(Wool))} in the warehouse");
+        On(client, s =>
+        {
+            NpcDefinition trader = s.Context.Data.Npcs.Values.First(n => n.Scene / 1000 == 1024 && n.Shop?.ContainsKey(ViewId.TradeGoods) == true);
+            s.OpenShop(trader.Shop!);
+            return 0;
+        });
+        int left = On(client, s => s.Owned(Wool)), money = On(client, s => s.Money);
+        client.Command($"Sell {ViewId.TradeGoods} {ViewId.BagItems} {slot} {left}");
+        Assert.True(await client.PumpUntilAsync(() => On(client, s => s.Owned(Wool)) == 0, Wait), "not sold");
+        On(client, s =>
+        {
+            Assert.True(s.Money > money);
+            s.RefreshLoad();
+            Assert.False(s.Overloaded);
+            // everything a task wants found on foot, all of it at once
+            var heaviest = Book.Quests.Where(q => q.Category != "Merchant").Select(q => (q, Load: (q.Requires.Count > 0
+                    ? q.Requires.Select(i => (i.Name, Amount: Math.Max(1, i.Amount))) : [(Name: q.Item, Amount: Math.Max(1, q.Count))])
+                .Where(i => ItemCatalog.Number(i.Name, "ItemType") == 14).Sum(i => i.Amount * ItemCatalog.CarriedWeight(i.Name)))).OrderByDescending(x => x.Load).Take(8).ToList();
+            foreach ((QuestDefinition q, float load) in heaviest) output.WriteLine($"MEAS task {q.Id} {q.Category} {q.Name} level {q.MinLevel}: goods weigh {load} in the bag");
+            foreach (QuestDefinition q in Book.Quests.Where(q => q.Requires.Any(i => i.Name is Wool or FineWool) || q.Item is Wool or FineWool))
+                output.WriteLine($"MEAS wool task {q.Id} {q.Category} {q.Name} level {q.MinLevel}: {string.Join(", ", q.Requires.Where(i => i.Name is Wool or FineWool).Select(i => i.Amount + " " + i.Name))} {(q.Requires.Count == 0 ? q.Count : 0)}");
+            RecipeBook recipes = RecipeBook.For(s.Context.Settings);
+            foreach (var pair in recipes.ByName.Values.SelectMany(r => r.Ingredients.Where(i => ItemCatalog.Number(i.Name, "ItemType") == 14).Select(i => (r.Category, i.Name))).GroupBy(p => p.Name))
+                output.WriteLine($"MEAS ingredient {s.Context.Data.NameOf(pair.Key)} level {ItemCatalog.Number(pair.Key, "Level", 1)}: {pair.Count()} recipes ({string.Join(",", pair.Select(p => p.Category).Distinct())})");
+            return 0;
+        });
+    }
+
+    /// <summary>He is told once why he walks: when his load passes the limit, again only after he was under it, and at world entry.</summary>
+    [Client070InstallFact]
+    public async Task A_captain_is_told_once_why_he_walks()
+    {
+        const string why = "You carry too much to run. Sell or throw away some of it.";
+        (GameClient client, List<string> said) = await Join("Itloadwalks");
+        int Told(List<string> lines) { lock (lines) return lines.Count(l => l == why); }
+        Task Listen(GameClient c) => c.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(1500));
+        await Listen(client);
+        Assert.Equal(0, Told(said));
+        On(client, s => { while (!s.Overloaded) { Find(s, Wool); s.RefreshLoad(); } return 0; });
+        await Listen(client);
+        Assert.Equal(1, Told(said));
+        On(client, s => { for (int n = 0; n < 5; n++) { Find(s, Wool); s.RefreshLoad(); } (float x, float z) = s.Mover!.Now(); s.MoveTo(x + 2, z); return 0; });
+        await Listen(client);
+        Assert.Equal(1, Told(said));
+        On(client, s => { s.TakeOwned(Wool, 20, "(test)"); s.RefreshLoad(); Assert.False(s.Overloaded); return 0; });
+        On(client, s => { while (!s.Overloaded) { Find(s, Wool); s.RefreshLoad(); } s.Save(); return 0; });
+        await Listen(client);
+        Assert.Equal(2, Told(said));
+        client.Dispose();
+        await Task.Delay(500);
+        (client, said) = await Join("Itloadwalks");
+        using GameClient _ = client;
+        await Listen(client);
+        Assert.Equal(1, Told(said));
+    }
+
+    /// <summary>One article without room does not take the other spoils with it (chests, playerbots, corpses that vanish).</summary>
+    [Client070InstallFact]
+    public async Task An_article_without_room_leaves_the_other_spoils()
+    {
+        (GameClient client, List<string> said) = await Join("Itloadspoils");
+        using GameClient __ = client;
+        On(client, s =>
+        {
+            Dictionary<string, List<LootDrop>> tables = GameplayData.For(s.Context.Settings).LootTables;
+            tables["load-test"] = [new() { Item = FineWool, ChancePercent = 100, Amount = 1 }, new() { Item = Wool, ChancePercent = 100, Amount = 1 }];
+            try
+            {
+                Find(s, Wool);
+                string[] odd = ItemCatalog.Names.Where(n => ItemCatalog.Number(n, "ItemType") == 14 && n != Wool && n != FineWool).Take(200).ToArray();
+                for (int slot = 1, n = 0; slot <= s.BagCapacity; slot++)
+                    if (!s.Items.ContainsKey(slot)) s.Items[slot] = new ItemStack { Name = odd[n++], Amount = 1 };
+                var article = s.Bags[ViewId.BagArticle];
+                for (int slot = 1, n = 100; slot <= 90; slot++) if (!article.ContainsKey(slot)) article[slot] = new ItemStack { Name = odd[n++ % odd.Length], Amount = 1 };
+                Assert.Equal([(Wool, 1)], s.DropLoot(new MonsterDefinition { Name = "Test", Loot = "load-test", Scene = s.Scene }));
+                Assert.Equal((2, 0), (s.Owned(Wool), s.Owned(FineWool)));
+            }
+            finally { tables.Remove("load-test"); }
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => { lock (said) return said.Contains("Your bag is full: some of the spoils are lost."); }, Wait), "nothing said");
     }
 
     /// <summary>Tasks that ask for one each of many goods, or for goods beside findings, go in parts and finish.</summary>
@@ -107,19 +247,58 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
             QuestProgress progress = s.Character.Quests.Single(q => q.Id == id);
             s.Character.AuthenticatedDiscoveries ??= [];
             foreach (int finding in quest.Findings) s.Character.AuthenticatedDiscoveries.Add(finding);
-            int trips = 0;
+            // a full cabin says that handing in what lies there makes room
+            string first = quest.Requires.Select(i => i.Name).First(n => ItemCatalog.Number(n, "ItemType") == VoyageCentury.Core.Protocol.Packets.SeaPackets.ItemTypeGoods);
+            s.Cargo[1] = new ItemStack { Name = first, Amount = s.ShipLoadMax };
+            Assert.EndsWith("to its quest giver, also in parts.", s.HoldRefusal(first, 1, always: true));
+            s.Cargo.Remove(1);
+            int trips = 0, load = s.ShipLoad;
             for (; trips < 20 && !s.QuestCompleted(id); trips++)
             {
+                int left = Math.Max(1, quest.Requires.Sum(i => Math.Max(1, i.Amount)) / 2);
                 foreach (QuestItem item in quest.Requires)
-                    while (s.Owned(item.Name) + (progress.Counts?.GetValueOrDefault(item.Name) ?? 0) < Math.Max(1, item.Amount) && s.GiveItem(item.Name, 1)) { }
-                Assert.True(s.ShipLoad <= s.ShipLoadMax, "past the hold");
-                if (trips == 0)
-                    Assert.EndsWith("to its quest giver, also in parts.", quest.Requires.Select(i => s.HoldRefusal(i.Name, 1)).First(refusal => refusal != null));
+                    while (left > 0 && s.Owned(item.Name) + (progress.Counts?.GetValueOrDefault(item.Name) ?? 0) < Math.Max(1, item.Amount) && s.GiveItem(item.Name, 1)) left--;
+                Assert.Equal(load, s.ShipLoad);
                 s.OnNpcTalked(quest.ReturnTo);
             }
             Assert.True(s.QuestCompleted(id), $"{id} is still open after {trips} trips");
             Assert.True(trips > 1, "one trip was enough: the test proves nothing");
             foreach (QuestItem item in quest.Requires) Assert.Equal(0, s.Owned(item.Name));
+            return 0;
+        });
+    }
+
+    /// <summary>The voyage log counts what is already with the giver, and a hunting task names its articles beside its prey
+    /// (a player's report, 2026-12-24: the counts of 745 fell back to 0 after a part was handed in).</summary>
+    [Client070InstallFact]
+    public async Task The_log_counts_articles_handed_in_by_parts()
+    {
+        (GameClient client, List<string> _) = await Join("Itloadlog");
+        using GameClient __ = client;
+        QuestDefinition quest = Book.Find(WarmCloth)!;
+        On(client, s =>
+        {
+            s.StartQuest(quest);
+            QuestProgress progress = s.Character.Quests.Single(q => q.Id == WarmCloth);
+            System.Text.Json.JsonElement Log() => System.Text.Json.JsonSerializer.SerializeToElement(typeof(ClientSession)
+                .GetMethod("JournalTask", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(s, [quest, progress]));
+            int[] Amounts() => Log().GetProperty("Articles").EnumerateArray().Select(a => a.GetProperty("Amount").GetInt32()).ToArray();
+            int[] goals = Log().GetProperty("Articles").EnumerateArray().Select(a => a.GetProperty("Goal").GetInt32()).ToArray();
+            Assert.Equal(quest.Requires.Select(i => i.Amount), goals);
+            Assert.All(Amounts(), n => Assert.Equal(0, n));
+            Assert.True(Log().GetProperty("Hunts").GetArrayLength() > 0, "no prey: the test proves nothing");
+            for (int n = 0; n < 4; n++) Find(s, Wool);
+            for (int n = 0; n < 2; n++) Find(s, FineWool);
+            int[] before = Amounts();
+            Assert.Equal(6, before.Sum());
+            s.OnNpcTalked(quest.ReturnTo);
+            Assert.Equal((0, 0), (s.Owned(Wool), s.Owned(FineWool)));
+            Assert.Equal(before, Amounts());
+            string steps = Log().GetProperty("Steps").ToString();
+            Assert.Contains("4/10", steps);
+            Assert.Contains("2/5", steps);
+            Find(s, Wool);
+            Assert.Equal(7, Amounts().Sum());
             return 0;
         });
     }
@@ -180,7 +359,7 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
         settings.Logging.File = Path.Combine(folder, "emulator.log");
         settings.Admin.AllAccountsAreAdmins = true;
         File.Copy(Path.Combine(root, "tests", "OpenVCO.Integration.Tests", "Saves", "rc11-stuck.json"), settings.AccountsFile);
-        await using EmbeddedServer server = await EmbeddedServer.StartAsync(settings);
+        await using EmbeddedServer server = await EmbeddedServer.StartAsync(settings, default, new EmbeddedServerOptions { ConfigureLogging = false }); // the fixture keeps its log file
         foreach (string name in new[] { "Rcstuckwool", "Rcstuckflax" })
         {
             using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = server.ListPort, Account = name, Password = "secret" });
@@ -193,7 +372,7 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
                 lock (server.Context.World.Sync)
                 {
                     ClientSession s = Me();
-                    Assert.Equal((9, 300), (s.Owned(Wool), s.ShipLoad));
+                    Assert.Equal((9, 30), (s.Owned(Wool), s.ShipLoad)); // the wool in his bag no longer fills the ship
                     Find(s, Wool);
                     Assert.Equal(10, s.Owned(Wool));
                     QuestProgress wool = s.Character.Quests.Single(q => q.Id == WarmCloth);

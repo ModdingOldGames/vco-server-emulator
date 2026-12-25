@@ -121,6 +121,20 @@ public sealed class CodexTests(ServerFixture fixture)
         Assert.Contains(mp.Blocks, b => b.T == "kv" && b.Text == "HP");
     }
 
+    /// <summary>The fields' Yields are the client's discovery list; the Codex sent players to them for plants no field gives.</summary>
+    [ClientInstallFact]
+    public void Fields_are_listed_only_for_the_seeds_and_crops_they_give()
+    {
+        bool Gathered(string item) => Book.Page("item", item)!.Blocks.Any(b => b.T == "h3" && b.Text == "Gathered");
+        Assert.False(Gathered("IDName00002796")); // an orchid of finding_plant.ini
+        foreach (int scene in GameplayData.For(fixture.Server!.Settings).Nodes.Where(n => n.Skill == "SKILL_PLANTING").Select(n => n.Scene).Distinct())
+            foreach (var kind in OpenVCO.Bots.Knowledge.Crops070.WildIn(scene))
+                Assert.True(Gathered(kind.Seed) && Gathered(kind.Crop), $"{kind.Seed} at {scene}");
+        // a plant that grows only outside the districts, with the places where it stands
+        Assert.Contains(Book.Page("item", "IDName00000255")!.Blocks, b => b.Go != null && b.Go.Spots.Length >= 10 && b.Go.Spots.All(s => s.Scene == 1030999));
+        Assert.False(Gathered("IDName00006670")); // a quest's wise man, no plant
+    }
+
     [Fact]
     public void Low_level_quests_link_existing_guides()
     {

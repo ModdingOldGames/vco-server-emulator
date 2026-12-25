@@ -5,7 +5,7 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// The economy, crafting and gathering rules matched to the tester's BBO field data (checkpoint 20261221T1420Z,
+/// The economy, crafting and gathering rules matched to the research character's BBO field data (checkpoint 20261221T1420Z,
 /// docs/research/bbo-deep/econ.md): felling and mining succeed at least 80% on a grade the worker may collect, sowing and
 /// picking wild plants always succeed, Ore / Lumber Study alone open a grade, a failed stroke gives no work EXP, and the
 /// Compose timer of processing and alchemy drops to 2 s at level 4 and 1 s at level 6. Owner rule: gathering never gets

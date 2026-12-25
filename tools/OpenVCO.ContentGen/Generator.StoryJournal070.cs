@@ -59,6 +59,13 @@ public sealed partial class Generator
         public string? DropItem { get; set; }
         public List<int>? DropScenes { get; set; }
         public int DropChance { get; set; } = 25;
+        /// <summary>Kill steps of the Ares errands: who takes the report, and where he is ("master" or empty: the giver).</summary>
+        public string? ReturnNpc { get; set; }
+        public int ReturnScene { get; set; }
+        /// <summary>Ares errands: the 0.70 line asks for something not built (an escort, any master); the log shows the offer.</summary>
+        public bool OwnText { get; set; }
+        /// <summary>Game days the 0.70 line makes one wait before the step can be handed in (QuestDefinition.WaitDays).</summary>
+        public int WaitDays { get; set; }
     }
 
     /// <summary>Marks a rebuilt story step in Source (the reward gate reads it, GateShortenedSourcedQuests070).</summary>
@@ -106,14 +113,24 @@ public sealed partial class Generator
         }
         _npcs.Add(new NpcOut
         {
-            Id = id, Scene = scene, Model = StoryPersonModels[StableHash(name) % StoryPersonModels.Length], Name = name,
+            Id = id, Scene = scene, Model = KnownPersonModels.TryGetValue((scene, name), out int seen) || CourtPersonModels.TryGetValue((scene, name), out seen) ? seen : StoryPersonModels[StableHash(name) % StoryPersonModels.Length], Name = name,
             X = R2(at.X), Y = R2(at.Y), Z = R2(at.Z), Greeting = "Ah, a captain. I have been waiting for someone like you.", Role = "story",
             Options = new List<OptionOut> { new() { Action = "Quests", Text = "Tasks" }, new() { Action = "Bye", Text = "Goodbye" } },
-            Source = $"task.ini story {story} names '{name}' ({why}) [high]; {where}; model [low]",
+            Source = $"task.ini story {story} names '{name}' ({why}) [high]; {where}; model {(KnownPersonModels.ContainsKey((scene, name)) ? "from the BBO atlas (research-070/bbo/bbo_atlas_npcs_070.csv, same name key and place) [high]" : "[low]")}",
         });
         _storyNpcsCreated070++;
         return id;
     }
+
+    /// <summary>A ruler who also grants titles keeps the model he has there (rules.json Nobility.Courts points at the story NPC).</summary>
+    private static readonly Dictionary<(int Scene, string Name), int> CourtPersonModels = new() { [(1058001, "Imperial")] = 3201022 };
+
+    /// <summary>Models of persons BBO shows under the same name key within ten units of the 0.70 pin (bbo_atlas_npcs_070.csv).</summary>
+    private static readonly Dictionary<(int Scene, string Name), int> KnownPersonModels = new()
+    {
+        [(1032001, "Dysseus")] = 3202043,
+        [(1011001, "Leo")] = 3201069,
+    };
 
     private int _storyNpcsCreated070;
 
@@ -257,6 +274,7 @@ public sealed partial class Generator
                     log.Add($"{s.Key}: {q.Kind} asked by {s.Npc}, but the previous step ends elsewhere: talk");
                     q.Kind = "Talk"; q.Giver = previous; q.Target = npc; q.Scene = null; q.TargetName = null; objective = "talk"; fallbacks++;
                 }
+                if (s.WaitDays > 0) { q.WaitDays = s.WaitDays; objective += $", {s.WaitDays} game day(s) after it was taken"; }
                 if (s.Fee > 0) { q.Fee = s.Fee; objective += $", pay {s.Fee} silver"; }
                 if (s.Gives is { Length: > 0 } gives) q.RewardItems = new List<QuestItemOut> { new() { Name = Article(gives, s.Key), Amount = 1 } };
                 q.JournalKey = $"task:{s.Key}";
@@ -281,6 +299,8 @@ public sealed partial class Generator
             for (int i = 0; i + 1 < built.Count; i++) built[i].Next = built[i + 1].Id;
             built[0].Prerequisites = old.FirstOrDefault(q => q.Id == story)?.Prerequisites;
             SpreadStoryRewards(story, built, table.Steps, oldByKey, log);
+            // a wait of its own (5430350) has no 0.70 line: the log shows its offer
+            foreach (QuestOut q in built.Where(q => q.WaitDays > 0 && q.Journal is not { Length: > 0 })) (q.JournalKey, q.Journal) = (null, null);
             before += old.Count;
             after += built.Count;
             chains++;

@@ -1,5 +1,6 @@
 using System.Numerics;
 using OpenVCO.Formats.Navigation;
+using OpenVCO.Formats.Scenes;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
@@ -81,6 +82,8 @@ public sealed partial class ClientSession
         // per-nation amity: starting amity, and the old single amity moved to the home nation (once; docs/titles-reputation.md)
         if (Nations.EnsureStart(character, Context.Data.Rules.Nobility))
             Log.Info(Tag, $"Amity of '{character.Name}' set up per nation: {string.Join(", ", character.NationAmity.Select(pair => $"{pair.Key} {pair.Value}"))}");
+        if (Nations.EnsureTitles(character, Context.Data.Rules.Nobility))
+            Log.Info(Tag, $"Noble titles of '{character.Name}' (rank {character.Rank}) completed: {string.Join(", ", character.Titles)}");
 
         Fallen = false;
         _reviveDeadline = 0;
@@ -172,19 +175,26 @@ public sealed partial class ClientSession
         foreach (TableDefinition table in GameTables.All.Concat(ProgressTables.All).Concat(MailTables.All).Concat(CraftingTables.All).Concat(FleetTables.All).Concat(Feeds070Tables.All))
             Send(LoginPackets.TableCreate(table), $"({table.Name} table)");
 
-        bool legacyScene = character.Scene / 1000 == 1001;
-        int scene = character.Scene != 0 && !legacyScene && Context.Data.Scenes.Exists(character.Scene) ? character.Scene : WorldSettings.StartScene;
+        int scene = character.Scene != 0 && Context.Data.Scenes.Exists(character.Scene) ? character.Scene : WorldSettings.StartScene;
         // Instance copies, arena matches and colonies do not outlive a session: come back at the instance's entry.
         Vector3? battleExit = null;
+        // a room of ours that is not there any more, that this client cannot open, or whose copy is gone: outside its door
+        if (OutsideOf(character.Scene, login: true) is { } door) (scene, battleExit) = (door.Scene, OnOpenGround(door.Scene, door.At));
         // SEA-03: a relog inside an open-sea battle comes back on the High Seas where that battle began
-        if (scene == Sea.OpenSeaHost && character.SeaBattleReturn is { Length: 3 } back && Context.Data.Scenes.Exists((int)back[0]))
+        else if (scene == Sea.OpenSeaHost && character.SeaBattleReturn is { Length: 3 } back && Context.Data.Scenes.Exists((int)back[0]))
         {
             scene = (int)back[0];
             battleExit = new Vector3(back[1], 0f, back[2]);
             character.SeaBattleReturn = null;
         }
-        else if (InstanceDirectory.Of(Context).LoginScene(scene) is int entry) scene = entry;
-        else if (scene == Rule.Boarding.DeckScene || scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena || scene / 1000 is >= 1701 and <= 1704 || Sea.IsBattlefieldHost(scene)) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
+        else if (InstanceDirectory.Of(Context).LoginPlace(scene) is { } entry) (scene, battleExit) = entry;
+        // ARENA-02: out of an arena where the fighter went in, not in his last port
+        else if (scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena)
+        {
+            (scene, battleExit) = ArenaWayOut();
+            character.ArenaReturn = null;
+        }
+        else if (scene == Rule.Boarding.DeckScene || scene / 1000 is >= 1701 and <= 1704 || Sea.IsBattlefieldHost(scene)) scene = Character.LastPort != 0 && Context.Data.Scenes.Exists(Character.LastPort) ? Character.LastPort : WorldSettings.StartScene;
         Vector3? position = battleExit ?? (character.Position is { Length: 3 } saved && scene == character.Scene
             ? new Vector3(saved[0], saved[1], saved[2])
             : null);
@@ -201,6 +211,7 @@ public sealed partial class ClientSession
         EnterWorldFeeds070();
         AnnounceOverflow();
         AnnounceSlotNews();
+        AnnounceStarterClothes();
         Log.Info(Tag, $"{Name} entered the world in scene {scene}{(persistent ? "" : " (not saved)")}");
     }
 
@@ -247,6 +258,7 @@ public sealed partial class ClientSession
 
     public void EnterScene(int scene, Vector3? position = null)
     {
+        if (OutsideOf(scene, login: false) is { } door) (scene, position) = (door.Scene, OnOpenGround(door.Scene, door.At));
         Vector3 at = position ?? (scene == WorldSettings.StartScene ? StartPosition
             : (Context.Data.Scenes.IsSea(scene) && !ForceLand ? null : LandArrival(scene)) ?? Context.Data.Scenes.SpawnPoint(scene));
         if (position == null && !(Context.Data.Scenes.IsSea(scene) && !ForceLand)) at = OnOpenGround(scene, at);
@@ -270,6 +282,8 @@ public sealed partial class ClientSession
         Scene = scene;
         Copy = InstanceDirectory.Of(Context).CopyFor(this, scene);
         Send(ScenePackets.EnterScene(scene), $"(enter scene {scene})");
+        SendRoomStates();
+        if (Rooms.Get(scene) is { } room) RoomStates.WakeEnemies(room, Copy);
         AtSea = Context.Data.Scenes.IsSea(scene) && !ForceLand;
         if (AtSea)
         {
@@ -306,6 +320,7 @@ public sealed partial class ClientSession
         SendSceneLinks();
         SendGatherSpots();
         SendCrops();
+        SendGroundItems();
         SendSlotState();
         SendNpcPlaces(); // Find NPC: where this city group's NPCs stand (ClientSession.NpcPlaces)
         OnEventSceneEntered(previousScene);
@@ -327,6 +342,7 @@ public sealed partial class ClientSession
             OfferGuideTask();
             SendMail();
             SendRecipes();
+            if (Character.Fleet != null) StowCannonsOverPorts(); // guns over the ports of a type that has fewer now
         }
         // the land and sea bars swap as the player sails off or comes ashore (CharacterRecord.SeaShortcuts)
         else if (AtSea != _seaShortcutsShown) SendShortcuts();
@@ -355,7 +371,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Running speed on land with buffs: a "point" of movement speed is 0.1 unit/s [server reading of the text].</summary>
-    public float LandRunSpeed => MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
+    public float LandRunSpeed => MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f + BuffEffect("MoveSpeedHundredths") * 0.001f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
 
     public float ShipSpeed
     {
@@ -381,6 +397,7 @@ public sealed partial class ClientSession
         StopSmoking();
         StopAutoAttack();
         StopAutoGather();
+        StopGroundPick();
         CancelTradeAndStall();
         LeaveSeaCombat();
         ToOthers(ScenePackets.RemoveObject(ObjectId), $"(player {Name} leaves)");

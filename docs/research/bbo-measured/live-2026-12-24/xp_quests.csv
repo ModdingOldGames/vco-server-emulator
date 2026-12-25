@@ -1,0 +1,218 @@
+quest_id,track,stated_xp,counter_xp,estimated_xp,measured_xp,difference,method,estimate_basis,popup_xp
+1016,SKILL_AXE,,,100000,100000,,level changed without complete caps,shared skill and ship caps,
+1016,SKILL_FALCHION,,,100000,100000,,level changed without complete caps,shared skill and ship caps,
+1016,SKILL_HAND,,20000,,20000,,counter,,
+1016,SKILL_SHOT,,100000,,100000,,one level rollover using prior maximum,,
+1016,SKILL_SWORD,,,100000,100000,,level changed without complete caps,shared skill and ship caps,
+1016,profession,1500000,,,,,"profession level changed, raw movement only",,
+1022,profession,2500000,,,,,"profession level changed, raw movement only",,
+1023,SKILL_SPEECHCRAFT,200000,,800000,800000,,level changed without complete caps,shared skill and ship caps,800000
+1023,profession,2500000,,,,,"profession level changed, raw movement only",,800000
+1023,ship/ExpLoad,,,691350,691350,,ship level changed without complete caps,shared skill and ship caps,800000
+1024,profession,3000000,,,,,"profession level changed, raw movement only",,
+1025,profession,3000000,3000000,,3000000,0,profession rollover using prior maximum,,
+1026,profession,1000000,1000000,,1000000,0,profession rollover using prior maximum,,
+1940,profession,10000,,,,,"profession level changed, raw movement only",,
+1941,profession,20000,,,,,"profession level changed, raw movement only",,
+1942,profession,250000,250000,,250000,0,profession rollover using prior maximum,,
+1943,SKILL_SEABATTLE,150000,,300000,300000,,level changed without complete caps,shared skill and ship caps,300000
+1943,profession,250000,280000,,280000,30000,profession rollover using prior maximum,,300000
+1943,ship/ExpFight,,,309250,309250,,ship level changed without complete caps,shared skill and ship caps,300000
+1944,profession,250000,250000,,250000,0,counter,,
+1945,profession,300000,300000,,300000,0,profession rollover using prior maximum,,
+1946,profession,300000,300000,,300000,0,profession rollover using prior maximum,,
+1947,profession,400000,400000,,400000,0,counter,,
+1948,profession,500000,500000,,500000,0,profession rollover using prior maximum,,
+1949,profession,800000,800000,,800000,0,profession rollover using prior maximum,,
+1950,profession,900000,900000,,900000,0,profession rollover using prior maximum,,
+1953,profession,1000000,1000000,,1000000,0,profession rollover using prior maximum,,
+1954,profession,40000,,,,,"profession level changed, raw movement only",,
+1955,SKILL_SPEECHCRAFT,100000,,200000,200000,,level changed without complete caps,shared skill and ship caps,200000
+1955,profession,50000,,,,,"profession level changed, raw movement only",,200000
+1955,ship/ExpLoad,,,226150,226150,,ship level changed without complete caps,shared skill and ship caps,200000
+1956,SKILL_SPEECHCRAFT,50000,100000,,100000,50000,one level rollover using prior maximum,,100000
+1956,profession,50000,100000,,100000,50000,profession rollover using prior maximum,,100000
+1956,ship/ExpLoad,,80000,,80000,,ship level rollover using prior maximum,,100000
+1957,SKILL_SPEECHCRAFT,100000,,200000,200000,,level changed without complete caps,shared skill and ship caps,200000
+1957,profession,150000,,,,,"profession level changed, raw movement only",,200000
+1957,ship/ExpLoad,,160000,,160000,,ship level rollover using prior maximum,,200000
+1958,profession,150000,150000,,150000,0,profession rollover using prior maximum,,
+60102,SKILL_SEABATTLE,200000,400000,,400000,200000,one level rollover using prior maximum,,400000
+60102,profession,,40000,,40000,,counter,,400000
+60102,ship/ExpFight,,320000,,320000,,counter,,400000
+61002,SKILL_SEABATTLE,250000,500000,,500000,250000,counter,,500000
+61002,profession,,50000,,50000,,counter,,500000
+61002,ship/ExpFight,,400000,,400000,,ship level rollover using prior maximum,,500000
+61103,SKILL_SEABATTLE,180000,360000,,360000,180000,counter,,360000
+61103,profession,,36000,,36000,,counter,,360000
+61103,ship/ExpFight,,288000,,288000,,counter,,360000
+61203,SKILL_SEABATTLE,105000,210000,,210000,105000,counter,,210000
+61203,profession,,21000,,21000,,counter,,210000
+61203,ship/ExpFight,,168000,,168000,,ship level rollover using prior maximum,,210000
+61601,SKILL_SEABATTLE,105000,210000,,210000,105000,counter,,210000
+61601,profession,,21000,,21000,,counter,,210000
+61601,ship/ExpFight,,168000,,168000,,ship level rollover using prior maximum,,210000
+61602,SKILL_SEABATTLE,50000,100000,,100000,50000,counter,,100000
+61602,profession,,10000,,10000,,counter,,100000
+61602,ship/ExpFight,,80000,,80000,,counter,,100000
+61603,SKILL_SEABATTLE,50000,100000,,100000,50000,counter,,100000
+61603,profession,,10000,,10000,,counter,,100000
+61603,ship/ExpFight,,80000,,80000,,counter,,100000
+62203,SKILL_SEABATTLE,40000,80000,,80000,40000,counter,,80000
+62203,profession,,8000,,8000,,counter,,80000
+62203,ship/ExpFight,,64000,,64000,,counter,,80000
+62402,SKILL_SEABATTLE,40000,,80000,80000,,level changed without complete caps,shared skill and ship caps,80000
+62402,profession,,8000,,8000,,counter,,80000
+62402,ship/ExpFight,,,89650,89650,,ship level changed without complete caps,shared skill and ship caps,80000
+62406,SKILL_SEABATTLE,14400,28800,,28800,14400,counter,,28800
+62406,profession,,2880,,2880,,counter,,28800
+62406,ship/ExpFight,,23040,,23040,,counter,,28800
+70701,SKILL_SPEECHCRAFT,330000,660000,,660000,330000,one level rollover using prior maximum,,660000
+70701,profession,,330000,,330000,,counter,,660000
+70701,ship/ExpLoad,,528000,,528000,,ship level rollover using prior maximum,,660000
+72201,SKILL_SPEECHCRAFT,100000,200000,,200000,100000,counter,,200000
+72201,profession,,100000,,100000,,counter,,200000
+72201,ship/ExpLoad,,160000,,160000,,counter,,200000
+72202,SKILL_SPEECHCRAFT,50000,100000,,100000,50000,counter,,100000
+72202,profession,,50000,,50000,,counter,,100000
+72202,ship/ExpLoad,,80000,,80000,,counter,,100000
+72401,SKILL_SPEECHCRAFT,3500,7000,,7000,3500,counter,,7000
+72401,profession,,3500,,3500,,counter,,7000
+72401,ship/ExpLoad,,5600,,5600,,counter,,7000
+72402,SKILL_SPEECHCRAFT,3000,6000,,6000,3000,counter,,6000
+72402,profession,,3000,,3000,,counter,,6000
+72402,ship/ExpLoad,,4800,,4800,,counter,,6000
+72403,SKILL_SPEECHCRAFT,2000,4000,,4000,2000,one level rollover using prior maximum,,4000
+72403,profession,,2000,,2000,,counter,,4000
+72403,ship/ExpLoad,,3200,,3200,,counter,,4000
+72404,SKILL_SPEECHCRAFT,3000,6000,,6000,3000,counter,,6000
+72404,profession,,3000,,3000,,counter,,6000
+72404,ship/ExpLoad,,4800,,4800,,counter,,6000
+72405,SKILL_SPEECHCRAFT,20000,40000,,40000,20000,counter,,40000
+72405,profession,,20000,,20000,,counter,,40000
+72405,ship/ExpLoad,,32000,,32000,,counter,,40000
+72406,SKILL_SPEECHCRAFT,30000,60000,,60000,30000,counter,,60000
+72406,profession,,30000,,30000,,counter,,60000
+72406,ship/ExpLoad,,48000,,48000,,ship level rollover using prior maximum,,60000
+72407,SKILL_SPEECHCRAFT,40000,80000,,80000,40000,counter,,80000
+72407,profession,,40000,,40000,,counter,,80000
+72407,ship/ExpLoad,,64000,,64000,,counter,,80000
+72408,SKILL_SPEECHCRAFT,100000,200000,,200000,100000,counter,,200000
+72408,profession,,100000,,100000,,profession rollover using prior maximum,,200000
+72408,ship/ExpLoad,,160000,,160000,,counter,,200000
+72409,SKILL_SPEECHCRAFT,150000,300000,,300000,150000,one level rollover using prior maximum,,300000
+72409,profession,,150000,,150000,,profession rollover using prior maximum,,300000
+72409,ship/ExpLoad,,240000,,240000,,ship level rollover using prior maximum,,300000
+92401,ship/ExpMove,,1870,,1870,,counter,,
+92402,ship/ExpMove,,1870,,1870,,ship level rollover using prior maximum,,
+92403,ship/ExpMove,,1870,,1870,,ship level rollover using prior maximum,,
+92404,ship/ExpMove,,1870,,1870,,counter,,
+92405,ship/ExpMove,,1870,,1870,,counter,,
+92406,ship/ExpMove,,1870,,1870,,counter,,
+92408,ship/ExpMove,,1870,,1870,,counter,,
+5030001,SKILL_SPEECHCRAFT,3000,6000,,6000,3000,counter,,6000
+5030001,profession,,3000,,3000,,counter,,6000
+5030001,ship/ExpLoad,,4800,,4800,,counter,,6000
+5040001,SKILL_NAVIGATE,100000,200000,,200000,100000,counter,,
+5040001,SKILL_SEABATTLE,80000,160000,,160000,80000,counter,,
+5040001,SKILL_SPEECHCRAFT,80000,160000,,160000,80000,counter,,
+5040001,profession,,106000,,106000,,counter,,
+5040001,ship/ExpFight,,128000,,128000,,counter,,
+5040001,ship/ExpLoad,,128000,,128000,,ship level rollover using prior maximum,,
+5040001,ship/ExpMove,,2000,,2000,,counter,,
+5050001,SKILL_SPEECHCRAFT,1000,2000,,2000,1000,counter,,2000
+5050001,profession,,1000,,1000,,counter,,2000
+5050001,ship/ExpLoad,,1600,,1600,,counter,,2000
+5050002,SKILL_NAVIGATE,50000,100000,,100000,50000,counter,,100000
+5050002,profession,,5000,,5000,,counter,,100000
+5050002,ship/ExpMove,,1000,,1000,,counter,,100000
+5050003,SKILL_SPEECHCRAFT,50000,100000,,100000,50000,counter,,100000
+5050003,profession,,50000,,50000,,counter,,100000
+5050003,ship/ExpLoad,,80000,,80000,,counter,,100000
+5060001,SKILL_NAVIGATE,50000,100000,,100000,50000,counter,,
+5060001,SKILL_SEABATTLE,100000,200000,,200000,100000,one level rollover using prior maximum,,
+5060001,SKILL_SPEECHCRAFT,50000,100000,,100000,50000,counter,,
+5060001,profession,,75000,,75000,,counter,,
+5060001,ship/ExpFight,,160000,,160000,,ship level rollover using prior maximum,,
+5060001,ship/ExpLoad,,80000,,80000,,counter,,
+5060001,ship/ExpMove,,1000,,1000,,counter,,
+5070001,SKILL_SEABATTLE,200000,400000,,400000,200000,counter,,400000
+5070001,profession,,40000,,40000,,counter,,400000
+5070001,ship/ExpFight,,320000,,320000,,ship level rollover using prior maximum,,400000
+5100001,SKILL_SPEECHCRAFT,50000,100000,,100000,50000,counter,,100000
+5100001,profession,,50000,,50000,,counter,,100000
+5100001,ship/ExpLoad,,80000,,80000,,counter,,100000
+5110001,SKILL_NAVIGATE,150000,300000,,300000,150000,one level rollover using prior maximum,,300000
+5110001,profession,,15000,,15000,,counter,,300000
+5110001,ship/ExpMove,,3000,,3000,,counter,,300000
+5120001,SKILL_NAVIGATE,40000,80000,,80000,40000,counter,,
+5120001,SKILL_SEABATTLE,40000,80000,,80000,40000,one level rollover using prior maximum,,
+5120001,SKILL_SPEECHCRAFT,40000,80000,,80000,40000,counter,,
+5120001,profession,,52000,,52000,,counter,,
+5120001,ship/ExpFight,,64000,,64000,,counter,,
+5120001,ship/ExpLoad,,64000,,64000,,ship level rollover using prior maximum,,
+5120001,ship/ExpMove,,800,,800,,counter,,
+5130001,SKILL_SEABATTLE,30000,60000,,60000,30000,counter,,60000
+5130001,profession,,6000,,6000,,counter,,60000
+5130001,ship/ExpFight,,48000,,48000,,counter,,60000
+5160001,SKILL_SPEECHCRAFT,100000,200000,,200000,100000,counter,,200000
+5160001,profession,,100000,,100000,,counter,,200000
+5160001,ship/ExpLoad,,,183450,183450,,ship level changed without complete caps,same track,200000
+5180001,SKILL_SPEECHCRAFT,150000,300000,,300000,150000,counter,,300000
+5180001,profession,,150000,,150000,,counter,,300000
+5180001,ship/ExpLoad,,240000,,240000,,ship level rollover using prior maximum,,300000
+5190001,SKILL_SPEECHCRAFT,30000,60000,,60000,30000,counter,,60000
+5190001,profession,,30000,,30000,,counter,,60000
+5190001,ship/ExpLoad,,48000,,48000,,counter,,60000
+5200001,SKILL_NAVIGATE,5000000,,10000000,10000000,,level changed without complete caps,shared skill and ship caps,
+5200001,SKILL_SPEECHCRAFT,300000,600000,,600000,300000,counter,,
+5200001,profession,,800000,,800000,,counter,,
+5200001,ship/ExpLoad,,480000,,480000,,counter,,
+5210001,SKILL_SPEECHCRAFT,30000,60000,,60000,30000,one level rollover using prior maximum,,60000
+5210001,profession,,30000,,30000,,counter,,60000
+5210001,ship/ExpLoad,,48000,,48000,,counter,,60000
+5210002,SKILL_NAVIGATE,100000,200000,,200000,100000,counter,,200000
+5210002,profession,,10000,,10000,,counter,,200000
+5210002,ship/ExpMove,,2000,,2000,,counter,,200000
+5220001,SKILL_SPEECHCRAFT,100000,200000,,200000,100000,counter,,200000
+5220001,profession,,100000,,100000,,counter,,200000
+5220001,ship/ExpLoad,,160000,,160000,,counter,,200000
+5220002,SKILL_SPEECHCRAFT,100000,200000,,200000,100000,counter,,200000
+5220002,profession,,100000,,100000,,counter,,200000
+5220002,ship/ExpLoad,,160000,,160000,,counter,,200000
+5260001,SKILL_NAVIGATE,150000,300000,,300000,150000,counter,,
+5260001,SKILL_SEABATTLE,150000,300000,,300000,150000,counter,,
+5260001,profession,,45000,,45000,,counter,,
+5260001,ship/ExpFight,,240000,,240000,,counter,,
+5260001,ship/ExpMove,,3000,,3000,,counter,,
+5290001,SKILL_SEABATTLE,100000,200000,,200000,100000,one level rollover using prior maximum,,200000
+5290001,profession,,20000,,20000,,counter,,200000
+5290001,ship/ExpFight,,160000,,160000,,ship level rollover using prior maximum,,200000
+5370002,SKILL_NAVIGATE,1500000,,3000000,3000000,,level changed without complete caps,shared skill and ship caps,
+5370002,SKILL_SEABATTLE,1500000,,3000000,3000000,,level changed without complete caps,shared skill and ship caps,
+5370002,SKILL_SPEECHCRAFT,1500000,,3000000,3000000,,level changed without complete caps,shared skill and ship caps,
+5370002,profession,,1950000,,1950000,,profession rollover using prior maximum,,
+5370002,ship/ExpFight,,,2572900,2572900,,ship level changed without complete caps,shared skill and ship caps,
+5370002,ship/ExpLoad,,,2648850,2648850,,ship level changed without complete caps,shared skill and ship caps,
+5370002,ship/ExpMove,,30000,,30000,,ship level rollover using prior maximum,,
+5370100,SKILL_NAVIGATE,1000000,2000000,,2000000,1000000,one level rollover using prior maximum,,
+5370100,SKILL_SEABATTLE,1000000,,2000000,2000000,,level changed without complete caps,shared skill and ship caps,
+5370100,SKILL_SPEECHCRAFT,1000000,,2000000,2000000,,level changed without complete caps,shared skill and ship caps,
+5370100,profession,,1300000,,1300000,,counter,,
+5370100,ship/ExpFight,,,1817400,1817400,,ship level changed without complete caps,shared skill and ship caps,
+5370100,ship/ExpLoad,,,1858250,1858250,,ship level changed without complete caps,shared skill and ship caps,
+5370100,ship/ExpMove,,20000,,20000,,counter,,
+5430001,SKILL_SPEECHCRAFT,150000,300000,,300000,150000,one level rollover using prior maximum,,300000
+5430001,profession,,150000,,150000,,counter,,300000
+5430001,ship/ExpLoad,,240000,,240000,,ship level rollover using prior maximum,,300000
+5430002,SKILL_NAVIGATE,1000000,2000000,,2000000,1000000,one level rollover using prior maximum,,2000000
+5430002,profession,,100000,,100000,,counter,,2000000
+5430002,ship/ExpMove,,20000,,20000,,ship level rollover using prior maximum,,2000000
+5440001,SKILL_SEABATTLE,500000,1000000,,1000000,500000,one level rollover using prior maximum,,1000000
+5440001,profession,,100000,,100000,,counter,,1000000
+5440001,ship/ExpFight,,,938250,938250,,ship level changed without complete caps,shared skill and ship caps,1000000
+5440002,SKILL_NAVIGATE,2500000,,,,,level changed without complete caps,missing cap,
+5440002,SKILL_SEABATTLE,2500000,,5000000,5000000,,level changed without complete caps,shared skill and ship caps,
+5440002,profession,,750000,,750000,,profession rollover using prior maximum,,
+5440002,ship/ExpFight,,,4535600,4535600,,ship level changed without complete caps,shared skill and ship caps,
+5440002,ship/ExpMove,,50000,,50000,,ship level rollover using prior maximum,,

@@ -257,7 +257,7 @@ public sealed class BuffTests
     }
 
     [Client070InstallFact]
-    public async Task Blessed_pellet_doubles_experience_and_guardian_spell_is_real_time()
+    public async Task Blessed_pellet_gives_no_extra_experience_and_guardian_spell_is_real_time()
     {
         GameClient client = await JoinAsync("bufftester9");
         long before = OnServer(client, s => (long)s.Character.SkillExperience.GetValueOrDefault("SKILL_HAND"));
@@ -268,7 +268,8 @@ public sealed class BuffTests
         OnServer(client, s => { s.GainSkillExperience("SKILL_HAND", 10); return 0; });
         long doubled = OnServer(client, s => (long)s.Character.SkillExperience.GetValueOrDefault("SKILL_HAND")) - before;
         _output.WriteLine($"plain {plain}, blessed {doubled}");
-        Assert.Equal(2 * plain, doubled);
+        // an item-mall booster (no-cash-shop.json): even when a GM applies it, no extra experience (AGENTS.md)
+        Assert.Equal(plain, doubled);
         OnServer(client, s => s.ApplyBuff("BF0501", 0, "test"));
         Assert.True(OnServer(client, s => s.KeepsItemsOnDeath));
         Assert.InRange(OnServer(client, s => s.BuffSecondsLeft("BF0501")), 3590, 3600);

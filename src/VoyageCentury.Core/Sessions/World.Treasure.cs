@@ -51,7 +51,7 @@ public sealed partial class World
             if (!Reaches(definition, state, lurer)) continue;
             // stop a step short of him, on the side it came from, on open ground
             float stopX = x + dx / distance * 1.2f, stopZ = z + dz / distance * 1.2f;
-            if (GroundOf(definition.Scene)?.Grid is { } grid && grid.IsWalkable(state.X, state.Z)) (stopX, stopZ) = grid.ClipToOpen(state.X, state.Z, stopX, stopZ);
+            if (GroundOf(definition.Scene, lurer.Copy)?.Grid is { } grid && grid.IsWalkable(state.X, state.Z)) (stopX, stopZ) = grid.ClipToOpen(state.X, state.Z, stopX, stopZ);
             if (distance > 1.5f) Walk(definition, state, stopX, stopZ, fled: false, lurer.Copy);
             state.Fled = false;
             if (state.Target == null) state.NextAttackAt = now + _context.Data.Rules.Combat.MonsterAttackMilliseconds;

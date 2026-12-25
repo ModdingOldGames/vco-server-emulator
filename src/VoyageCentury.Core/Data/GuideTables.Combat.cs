@@ -98,6 +98,7 @@ public static partial class GuideTables
             ["A timid monster runs away below", $"{combat.FleeHpPercent}% HP, {CombatMetres(combat.FleeDistance)} away"],
             ["Out of a fight it recovers", $"10% of its HP every {context.Rules.Character.RegenerationSeconds} s"],
             ["Idle monsters wander up to", CombatMetres(combat.MonsterWanderRadius) + " from their spot"],
+            ["Peaceful animals in the suburbs wander up to", CombatMetres(combat.SuburbAnimalWanderRadius) + " from their spot"],
             ["Your claim on a monster (yellow name) lasts", $"{combat.OwnershipSeconds} s after your last hit"],
             ["A corpse (and its spoils) stays", $"{combat.CorpseSeconds} s (some monsters longer)"],
             ["Respawn is faster with more players in the area", $"-{combat.RespawnPercentPerExtraPlayer}% per extra player, at most -{fastest}%"],

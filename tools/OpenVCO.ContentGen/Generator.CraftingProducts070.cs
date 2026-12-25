@@ -100,6 +100,7 @@ public sealed partial class Generator
             else if (!KnownItem(row.BaseKey)) return false;
         }
         props ??= new Dictionary<string, object>();
+        props.Remove("Unrepairable");   // the shop weapon's own mark, see DropShopWeaponMark
         foreach ((string name, string value) in row.Props)
             props[name] = long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long n) ? n : value;
         // no base article and no values: nothing to build an article from (the row expects data another source adds)

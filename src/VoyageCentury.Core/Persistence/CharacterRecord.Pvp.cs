@@ -29,11 +29,17 @@ public sealed partial class CharacterRecord
     /// <summary>Durability points the fitted ram / hook has lost (its DFG is DFGMax - wear; 0 = as new).</summary>
     public int ShipRamWear { get; set; }
     public int ShipHookWear { get; set; }
+    /// <summary>SHIP-14: the thrower (Greek Fire, Smoke, Tracer, Mechanical Hook) in the second assistant cell (7), fitted
+    /// beside the grappling hook of cell 6, and the durability points it has lost; empty = none.</summary>
+    public string ShipThrower { get; set; } = "";
+    public int ShipThrowerWear { get; set; }
     /// <summary>The fishing net fitted to the ship's net cell (SHIP-06; its own wear kept on the copy); null = none.</summary>
     public ItemStack? ShipNet { get; set; }
     /// <summary>SEA-03: the world map and spot (map, x, z) an open-sea battle began at; a relog inside the battle comes back
     /// there. Null outside open-sea battles.</summary>
     public float[]? SeaBattleReturn { get; set; }
+    /// <summary>ARENA-02: where the fighter went into an arena (scene, x, height, z); he comes out there, also after a relog.</summary>
+    public float[]? ArenaReturn { get; set; }
     /// <summary>SHIP-08: seconds at sea since the crew's last meal (ClientSession.ConsumeSupplies), kept over a relog.</summary>
     /// <summary>Auto fire and Pick Up were put on the sea bar once (ClientSession.SeaToggles).</summary>
     public bool SeaTogglesOnBar { get; set; }

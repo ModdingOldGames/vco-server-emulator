@@ -23,10 +23,14 @@ public sealed partial class ClientSession
         foreach (LootDrop drop in Gameplay.LootFor(monster))
         {
             if (drop.Item.Length == 0 || !CombatRules.Chance(DropChance(Math.Clamp(drop.ChancePercent, 0, 100)))) continue;
+            if (_specimen == (monster.Id, drop.Item)) { _specimen = null; continue; } // this kill's proof is already in the bag (DiscoverCreature)
             int amount = drop.AmountMax > drop.Amount ? Random.Shared.Next(Math.Max(1, drop.Amount), drop.AmountMax + 1) : Math.Max(1, drop.Amount);
             rolled.Add((drop.Item, amount));
         }
         rolled.AddRange(RollFloorBossLoot(monster));
+        // a dungeon boss's profession outfit, cut for the captain the kill belongs to (outfit-drops.json)
+        if (Gameplay.OutfitsOf(monster) is { } outfits && outfits.For(IsFemale) is { Count: > 0 } pieces
+            && CombatRules.Chance(DropChance(Math.Clamp(outfits.ChancePercent, 0, 100)))) rolled.Add((pieces[Random.Shared.Next(pieces.Count)], 1));
         // a treasure map piece now and then (ClientSession.Treasure)
         rolled.AddRange(TreasurePieceLoot(monster));
         return rolled;
@@ -52,16 +56,19 @@ public sealed partial class ClientSession
     public List<(string Item, int Amount)> DropLoot(MonsterDefinition monster)
     {
         var dropped = new List<(string, int)>();
+        bool full = false;
         foreach ((string item, int amount) in RollLoot(monster))
         {
             if (!ReceiveFound(item, amount, "(loot)"))
             {
-                if (HoldRefusal(item, amount) == null) SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
-                break;
+                // one article without room takes nothing else with it: the next one may have a stack or a page of its own
+                full |= HoldRefusal(item, amount) == null;
+                continue;
             }
             dropped.Add((item, amount));
             AnnounceGain(item, amount);
         }
+        if (full) SystemMessage(dropped.Count > 0 ? "Your bag is full: some of the spoils are lost." : "Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
         if (dropped.Count > 0) Log.Info(Tag, $"{Name} loots {string.Join(", ", dropped.Select(d => $"{d.Item1} x{d.Item2}"))} from {monster.Name}");
         return dropped;
     }
@@ -121,6 +128,13 @@ public sealed partial class ClientSession
             return;
         }
         ItemStack? tool = node.Tools.Count > 0 ? WornTool(node) : null;
+        // a plant above the worker's reach is refused before it costs a stroke: a fitting one can be clicked at once
+        if (taskPlant == null && spot != null && node.Skill == PlantingSkill && KindOf(spot) is { } clicked && !CanPick(clicked, tool))
+        {
+            PromptOnce(CannotPickMessage(node, clicked, tool));
+            StopAutoGather();
+            return;
+        }
         long now = GameClock.TickCount64;
         // A recast before the deadline can redeploy the net, never spend SP or roll early.
         if (now < _nextGatherAt)
@@ -138,7 +152,9 @@ public sealed partial class ClientSession
         // the worker faces the clicked tree, rock or plant, not the way he last walked
         if (spot != null) Mover?.Face(spot.X, spot.Z);
         // picked by hand: the plain pick-up, no hoe to swing
-        PlayAction(Context.Data.Actions.IndexOf(GatherActionCode(why == null ? node.Skill : "")) is >= 0 and int work ? work : 0, "(work)");
+        int action = Context.Data.Actions.IndexOf(GatherActionCode(why == null ? node.Skill : "")) is >= 0 and int work ? work : 0;
+        PlayAction(action, "(work)");
+        PlanStrokes(node.Skill, action, now);
         if (tool != null) WearGatheringTool(tool, rules);
         if (AtSea && node.Skill == "SKILL_HALIEUTICS") ShowFishingNet();
 
@@ -152,7 +168,7 @@ public sealed partial class ClientSession
             var seeds = yields.Where(y => rules.CanCollect(y.Level, level, study, cap)).ToList();
             // a task's plant the worker could not pick on his own account
             if (taskPlant != null && (why != null || !seeds.Any(y => y.Item == taskPlant.Seed))) { PickTaskPlant(spot!, taskPlant); return; }
-            if (seeds.Count == 0) { SystemMessage(CannotPickMessage(spot, yields, cap, tool)); return; }
+            if (seeds.Count == 0) { SystemMessage(CannotPickMessage(node, Crops070.BySeed(yields.MinBy(y => y.Level)!.Item)!, tool)); return; }
             var best = seeds.MaxBy(y => y.Level)!;
             yield = CombatRules.Chance(25) ? seeds.Where(y => y.Level < best.Level).MaxBy(y => y.Level) ?? best : best;
         }
@@ -198,7 +214,7 @@ public sealed partial class ClientSession
         return;
     }
 
-    /// <summary>The prompt for a stroke that rolled a grade above the worker's Study or tool: BBO's wording (the tester, 115 strokes,
+    /// <summary>The prompt for a stroke that rolled a grade above the worker's Study or tool: BBO's wording (BBO live, 115 strokes,
     /// docs/research/bbo-deep/econ.md) [bbo-live].</summary>
     public const string AdvancedResourceMessage = "Your collection level is too low, and you are not able to collect any advanced resources.";
 

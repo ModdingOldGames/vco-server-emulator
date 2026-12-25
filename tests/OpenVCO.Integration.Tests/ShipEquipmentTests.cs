@@ -187,6 +187,10 @@ public sealed class ShipEquipmentTests
         bool free = OnServer(_ => Session("Itshipgear").ShipServiceFree);
         Assert.True(OnServer(_ => Session("Itshipgear").ShipArmWear) > 0, "the ship's worn ram and hook do not count as wear");
         if (!free) Assert.True(OnServer(_ => Session("Itshipgear").ShipRepairCost) > 0, "worn ship arms cost nothing to repair");
+        // a level 1 ship has hull and sails mended free, only the worn arms are on the bill (FreeRepairTier, SEA-07)
+        (bool Mended, int Bill, int Arms) bill = OnServer(_ => (Session("Itshipgear").ShipRepairFree, Session("Itshipgear").ShipRepairCost,
+            Session("Itshipgear").ShipArmWear * ShipCatalog.Load(_fixture.Server!.Context.Settings).Rules.RepairPricePerPoint));
+        if (!free && bill.Mended) Assert.Equal(bill.Arms, bill.Bill);
         OnServer(_ => { Session("Itshipgear").RepairShipHull(); return 0; });
         Assert.Equal(ramMax, OnServer(_ => Session("Itshipgear").ShipArmDurability(true)));
         Assert.Equal(hookMax, OnServer(_ => Session("Itshipgear").ShipArmDurability(false)));

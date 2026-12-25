@@ -257,6 +257,40 @@ public sealed class BotCombatSkillsTests
         Assert.Equal(0, sa.SpRefusals + sb.SpRefusals);
     }
 
+    /// <summary>A hunting bot ship whose armour is down to a fifth heads home and has it mended with the hull before it breaks
+    /// apart (ship armour is lost at 0, owner's decision 2026-12-25).</summary>
+    [ClientInstallFact]
+    public async Task A_bot_ship_has_its_worn_armour_mended_before_it_breaks()
+    {
+        (GameClient client, _, _) = await JoinAsync("itarmourbot");
+        using GameClient owned = client;
+        await GoAsync(client, 1024003, ship: true);
+        lock (World.Sync)
+        {
+            ClientSession s = Session("itarmourbot");
+            var armour = new ItemStack { Name = "IDName00004052", Amount = 1 };
+            s.Character.ShipArmour = armour;
+            s.Character.ShipArmourWearVersion = 1;
+            int max = ClientSession.MaxDurability(armour);
+            armour.Wear = max - max / 5;
+            s.SetShipHull(s.ShipHullMax);
+            // a blow of 5 hull (one point) sends cell 1 with its durability
+            s.WearArmour(5);
+        }
+        using PlayerAutopilot pilot = Pilot(client);
+        BotContext c = pilot.Context;
+        Assert.True(await client.PumpUntilAsync(() => Gear.ShipArmourWorn(c), Wait), "the bot does not see the worn armour");
+        var hunter = new PirateBehaviour();
+        pilot.Tick();
+        hunter.Start(c);
+        bool mended = await DriveAsync([(client, pilot)], () => hunter.Tick(c), () =>
+        {
+            lock (World.Sync) return Session("itarmourbot").Character.ShipArmour is { Wear: 0 };
+        }, TimeSpan.FromSeconds(150));
+        Say($"armour mended: {mended}; scene {c.See.SceneId}, hull {c.See.ShipHullRatio:P0}");
+        Assert.True(mended, "the bot never had its worn armour mended");
+    }
+
     [ClientInstallFact]
     public async Task A_bot_ship_loads_armour_piercing_repairs_under_way_and_rams_the_pirate()
     {

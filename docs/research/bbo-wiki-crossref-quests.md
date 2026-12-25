@@ -409,7 +409,8 @@ The Ares Warrior Alliance (6xxyy) and Merchant Guild (7xxyy) city tasks whose ob
   unsourced "Conchostraca incense".
 
 Still rough: 56 Ares and 61 Merchant tasks keep the title rule. Their step is a Deliver or Visit errand, names no count, or
-names goods that are not 0.70 items (Cordial, Fell, Sweat-proof Cotton Cloth, Chinaware).
+names goods that are not 0.70 items (Cordial, Fell, Sweat-proof Cotton Cloth, Chinaware). (2026-12-25: 25 of the Ares
+tasks now follow their journal, `docs/research/bbo-deep/quests.md`, "Repairs".)
 
 A multi-article Bring quest counts one per article carried (`ClientSession.Carried`), so its Count is the number of
 articles. The Labour pass had set it to the sum of the amounts, which made its multi-article tasks impossible to hand in.

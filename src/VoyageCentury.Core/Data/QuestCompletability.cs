@@ -109,16 +109,9 @@ public sealed class QuestCompletability
         foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Shop != null))
             foreach (List<string> page in npc.Shop!.Values)
                 foreach (string item in page) Have(item, npc.Event.Length > 0 ? $"event shop ({npc.Event})" : "shop");
-        foreach (ResourceNode node in gameplay.Nodes.Where(n => Reachable(data, n.Scene)))
-        {
-            foreach (NodeYield y in node.Yields) Have(y.Item, $"gather {node.Skill}");
-            // agricultural districts: the wild plants give their seeds (ClientSession.Farming WildSeedYields)
-            if (node.Skill == Crops070.Skill)
-                foreach (CropKind kind in Crops070.WildIn(node.Scene)) Have(kind.Seed, $"wild seed {node.Scene}");
-        }
-        // the wild plant spots seen on the BBO server, also in scenes without a district (ClientSession.WildPlantSpots)
-        foreach (int scene in gameplay.WildPlants.Select(w => w.Scene).Distinct().Where(s => Reachable(data, s)))
-            foreach (CropKind kind in Crops070.WildIn(scene)) Have(kind.Seed, $"wild seed {scene}");
+        // what a place gives, not its Yields: a field's list the client's 516 plants to discover, of which 31 kinds grow
+        foreach (ResourceNode place in gameplay.GatherPlaces().Where(n => Reachable(data, n.Scene)))
+            foreach (NodeYield y in place.Gives) Have(y.Item, $"gather {place.Skill} {place.Scene}");
         bool fields = gameplay.Nodes.Any(n => n.Skill == Crops070.Skill && Reachable(data, n.Scene));
         foreach (MonsterDefinition monster in landMonsters)
             foreach (LootDrop drop in gameplay.LootFor(monster).Where(d => d.ChancePercent > 0)) Have(drop.Item, $"loot {monster.Name}");
@@ -159,6 +152,8 @@ public sealed class QuestCompletability
                 if (target != 0 && !data.Npcs.TryGetValue(target, out turnIn)) Fail(q, $"turn-in NPC {target} does not exist");
                 else if (turnIn is { Hidden.Length: > 0 }) Fail(q, $"turn-in NPC {turnIn.Name} is kept out of the world ({turnIn.Hidden})");
             }
+            if (q.ReturnNpc != 0 && (!data.Npcs.TryGetValue(q.ReturnNpc, out NpcDefinition? reportTo) || reportTo.Hidden.Length > 0))
+                Fail(q, $"turn-in NPC {q.ReturnNpc} does not exist or is kept out of the world");
             if (q.Kind == QuestKind.Kill)
             {
                 var wanted = q.Targets.Count > 0 ? q.Targets.Select(t => t.Name).ToList()
@@ -189,6 +184,7 @@ public sealed class QuestCompletability
             if (q.Kind == QuestKind.Deposit && !data.Npcs.Values.Any(n => n.Options.Any(o => o.Action == DialogueAction.Bank) && Reachable(data, n.Scene)))
                 Fail(q, "no Bank Clerk stands in a reachable scene");
             foreach ((string skill, int level) in q.MinSkills.Where(s => s.Value > skillCap)) Fail(q, $"needs {skill} {level}, over the cap {skillCap}");
+            if (q.MinWeapon > skillCap) Fail(q, $"needs a weapon skill {q.MinWeapon}, over the cap {skillCap}");
             if (q.MinLevel > 0 && q.MaxLevel > 0 && q.MinLevel > q.MaxLevel) Fail(q, $"level window {q.MinLevel}-{q.MaxLevel} is empty");
             if (q.Event.Length > 0 && data.Events.Find(q.Event) == null && !EventWindow(q.Event)) Fail(q, $"event window '{q.Event}' is neither an event nor MM-DD..MM-DD");
             foreach (int pre in q.Prerequisites.Where(p => !byId.ContainsKey(p) && !(p == 93208))) Fail(q, $"prerequisite {pre} does not exist");
@@ -236,7 +232,8 @@ public sealed class QuestCompletability
                 if (Completable.Contains(q.Id) || staticFail.ContainsKey(q.Id)) continue;
                 if (!q.Prerequisites.All(p => Completable.Contains(p) || p == 93208)) continue;
                 if (q.PrerequisiteAny.Count > 0 && !q.PrerequisiteAny.Any(Completable.Contains)) continue;
-                bool items = Needs(q).All(n => Obtainable.Contains(n.Item) || QuestDrops(q, n.Item, landMonsters));
+                // what the giver hands over with the task (61001's letter) need not be found
+                bool items = Needs(q).All(n => Obtainable.Contains(n.Item) || q.GiveItems.Any(i => i.Name == n.Item && i.Amount >= n.Amount) || QuestDrops(q, n.Item, landMonsters));
                 if (!items) continue;
                 Completable.Add(q.Id);
                 foreach (QuestItem item in q.RewardItems.Concat(q.GiveItems)) Have(item.Name, $"quest {q.Id}");
@@ -284,9 +281,10 @@ public sealed class QuestCompletability
         SeaCombatData data = SeaContent.Load(settings);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string Ship(string prefix, int rank, string kind) => $"{(prefix.Length > 0 ? prefix + " " : "")}{data.RankOf(rank).Name} {kind} Ship";
-        // a region's random encounters are of the encounter kinds only (Smuggling, Raiding): its Armed ships sail in the
-        // battlefields and world spawns, which the walk below counts
-        var kinds = data.Kinds.Select(k => k.Name).Where(k => data.Encounters.EncounterKinds.Count == 0 || data.Encounters.EncounterKinds.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
+        // a region's ships at sea are the attackers (Raiding) and those sighted for an open task (Raiding, Smuggling:
+        // SeaWorld.QuestShipFor): its Armed ships sail in the battlefields and world spawns, which the walk below counts
+        var kinds = data.Kinds.Select(k => k.Name).Where(k => data.Encounters.EncounterKinds.Count == 0
+            || data.Encounters.EncounterKinds.Concat(data.Encounters.QuestShipKinds).Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
         foreach (SeaRegion region in data.Regions)
             for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
                 foreach (string kind in kinds) names.Add(Ship(region.ShipPrefix, rank, kind));

@@ -143,6 +143,7 @@ public sealed class CharacterSexTests
         Assert.Equal(3001002, session.Properties.Int("Model"));
         lock (_fixture.Server.Context.World.Sync)
         {
+            session.MoveGear(ViewId.Equipped, 2); // off with the starter clothes
             Equip(session.Character, OfficerUniform);
             session.RefreshAppearance();
         }

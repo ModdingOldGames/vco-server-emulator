@@ -53,6 +53,20 @@ namespace OpenVCO.Bots.Knowledge
         /// default (50) [server rule], for the full bots that only know the base price (atlas).</summary>
         public const int NpcSellBackPercent = 50;
 
+        /// <summary>The drawings of the command sword, falchion, battle-axe and gun, levels 1 to 10: IDName_XDJ001009 to 1048.</summary>
+        public static bool IsCommandDrawing(string item)
+            => item.StartsWith("IDName_XDJ", StringComparison.Ordinal) && int.TryParse(item.Substring(10), out int number) && number >= 1009 && number <= 1048;
+
+        /// <summary>The most a bot pays for a command weapon drawing of any level: twice what a shop pays (the server's
+        /// EconomyRules.CommandDrawingSellBack, 975), for the full bots that only know the base price (atlas).</summary>
+        public const int CommandDrawingWorth = 1950;
+
+        /// <summary>Whether a bot pays <paramref name="price"/> for a drawing no shop sells (captains and bosses drop them often, and
+        /// their base prices reach millions): no more than a shop does, half of <paramref name="basePrice"/>, or
+        /// <see cref="CommandDrawingWorth"/> when that is more; for a command weapon drawing the latter only. True for anything else.</summary>
+        public static bool MayPayForDrawing(string item, string goodsType, long basePrice, long price)
+            => price <= CommandDrawingWorth || (!IsCommandDrawing(item) && (goodsType != "Drawing" || price <= NpcBuyBack(basePrice)));
+
         /// <summary>NPC buy-back price of an article of base price <paramref name="basePrice"/>.</summary>
         public static long NpcBuyBack(long basePrice) => Math.Max(1, basePrice * NpcSellBackPercent / 100);
 

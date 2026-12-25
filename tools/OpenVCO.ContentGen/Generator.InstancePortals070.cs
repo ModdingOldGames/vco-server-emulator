@@ -87,6 +87,16 @@ public sealed partial class Generator
         _notes.Add($"0.70 old-copy instances: {portals} portals, {moved} invented entrances moved to their pins, {_instanceGivers.Count} quest givers pinned");
     }
 
+    /// <summary>An instance portal arrives where the open entrance beside it arrives. The server sets that when it loads the links
+    /// (SceneLinks.AlignInstancePortals); Auto Navigate and the bots read the file, so it says the same. Done after the last exit
+    /// has moved.</summary>
+    private void AlignInstancePortals()
+    {
+        foreach (LinkOut portal in _links.Where(l => !string.IsNullOrEmpty(l.Instance)))
+            if (_links.FirstOrDefault(l => string.IsNullOrEmpty(l.Instance) && l.Scene == portal.Scene && l.TargetScene == portal.TargetScene) is { } open)
+                (portal.TargetX, portal.TargetY, portal.TargetZ) = (open.TargetX, open.TargetY, open.TargetZ);
+    }
+
     /// <summary>Where an instance quest giver stands: three metres from his pin (the portal shares it) towards the scene's
     /// spawn, so the door and the NPC can both be clicked.</summary>
     private (int Scene, Vector3 At, string Source)? InstanceGiverSpot(string name)

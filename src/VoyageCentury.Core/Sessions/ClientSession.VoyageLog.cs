@@ -20,11 +20,15 @@ public sealed partial class ClientSession
         {
             if (now < _logTasksAt) return;
             _logTasksAt = now + 200;
-            var rows = Character.Quests.Select(p => QuestBook.Find(p.Id) is { } q ? JournalTask(q, p) : null)
+            var rows = Character.Quests.Select(p => QuestBook.TaskOf(p) is { } q ? JournalTask(q, p) : null)
                 .Where(q => q != null).Concat(BountyTasks()).ToArray();
             string json = JsonSerializer.Serialize(new { Tasks = rows });
-            if (words[1] == "refresh" || json != _lastTasks) SendJournal("Tasks", json);
-            _lastTasks = json;
+            // the client counts a wait down by itself: the seconds passing are no news
+            string news = Regex.Replace(json, "\"Wait\":[1-9]\\d*", "\"Wait\":1");
+            if (words[1] == "refresh" || news != _lastTasks) SendJournal("Tasks", json);
+            // a wait that ran out makes a task ready without anything else happening: the mark over the person follows
+            if (news != _lastTasks) SendQuestMarks();
+            _lastTasks = news;
             return;
         }
         if (words[1] == "stories")
@@ -168,7 +172,7 @@ public sealed partial class ClientSession
         foreach (var region in sea.Combat.Regions)
         {
             bool Possible(PirateKind kind) => kind.Weight > 0 &&
-                (rules.EncounterKinds.Count == 0 || rules.EncounterKinds.Contains(kind.Name, StringComparer.OrdinalIgnoreCase)) &&
+                (rules.EncounterKinds.Count == 0 || rules.EncounterKinds.Concat(rules.QuestShipKinds).Contains(kind.Name, StringComparer.OrdinalIgnoreCase)) &&
                 sea.Combat.Ranks.Any(r => r.Rank >= region.MinRank && r.Rank <= region.MaxRank &&
                     NameMatches(wanted, $"{region.ShipPrefix} {r.Name} {kind.Name} Ship"));
             if (!sea.Combat.Kinds.Any(Possible)) continue;
@@ -306,14 +310,24 @@ public sealed partial class ClientSession
         description = Personal(description, contacts.Concat(QuestNpcs(q))) + Tr(optional);
         // a chain step starts by itself, so its tip is read here or nowhere
         if (q.Tip.Length > 0) description += English ? $" Tip: {q.Tip}" : Tr(" Tip: {0}").Replace("{0}", Tr(q.Tip));
+        // what is with the giver already counts too (745 "Warm Cloth" handed in by parts, a player's report of 2026-12-24)
+        var articles = q.Requires.Select(i => (Key: i.Name, Name: Tr(TaskArticleName(q, i.Name)), Goal: Math.Max(1, i.Amount), Amount: Math.Min(ArticlesHeld(q, p, i), Math.Max(1, i.Amount)))).ToArray();
+        // the silver an order takes besides its goods (75303 "Expanding Navy Base": 3,000,000)
+        if (q.Kind == QuestKind.Bring && q.Requires.Count > 0 && q.Fee > 0)
+            articles = [.. articles, (Key: "", Name: Tr("Silver coins"), Goal: q.Fee, Amount: Math.Min(Money, q.Fee))];
         var steps = q.Targets.Select(t => $"{DialogueText(t.Name)}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
-            .Concat(q.Requires.Select(i => $"{Tr(TaskArticleName(q, i.Name))}  {Math.Min(Owned(i.Name), i.Amount)}/{i.Amount}")).ToArray();
+            .Concat(articles.Select(a => $"{a.Name}  {a.Amount}/{a.Goal}")).ToArray();
         return new
         {
             q.Id, Title = QuestTitle(q), Category = DialogueText(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
             Description = description, Objective = Sentence(said), Short = Sentence(said.Take(1)), Reward = QuestReward(q, own: true), q.MinLevel, p.Date, Steps = steps,
             Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
+            // real seconds until the step can be handed in (QuestDefinition.WaitDays); 0 = no wait, or over
+            Wait = QuestWaitLeft(p),
             Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
+            // the tracker lists the hunts instead of the steps, so it needs a hunting task's articles by themselves (the plants
+            // of a beginner's task are hunts already: JournalPlants)
+            Articles = articles.Where(a => q.Kind != QuestKind.Bring || OpenVCO.Bots.Knowledge.Crops070.ByCrop(a.Key) == null).Select(a => new { a.Name, a.Amount, a.Goal }).ToArray(),
             // the Codex guide of a low-level quest (CodexQuestLinks): an extra "Codex: <guide>" line under the 0.70 text
             Codex = JournalGuide(q.Id)?.Id ?? "", CodexTitle = JournalGuide(q.Id)?.Title ?? "",
             Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z, n.PersonalName, n.Title, n.Label,

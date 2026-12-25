@@ -67,11 +67,17 @@ public sealed partial class ArenaDirectory
 
     // ---------------------------------------------------------------- making bots
 
-    /// <summary>Levels for <paramref name="count"/> bots around a real player's total level (the crowd's band rule).</summary>
-    private List<int> Levels(BotPopulation population, ClientSession player, int count)
+    /// <summary>What one bot is grown to: a total level and, for a fight on land, the player it is to match.</summary>
+    private readonly record struct Order(int Level, FighterMark? Like);
+
+    /// <summary>Orders for <paramref name="count"/> bots around a real player: his total level by the crowd's band rule, on land also his
+    /// health and weapon skill (ActivitySimulator.ShapeFighter).</summary>
+    private static List<Order> Levels(BotPopulation population, ClientSession player, int count, bool sea = false)
     {
         (int level, int range) = population.LevelBand(player.Character);
-        return Enumerable.Range(0, count).Select(_ => Math.Max(1, level + Random.Shared.Next(-range, range + 1))).ToList();
+        FighterMark? mark = sea ? null : new FighterMark(player.MaxHp, player.SkillLevel(player.FightingSkill()), player.SkillLevel("SKILL_LEECHCRAFT"),
+            player.Character.WorkRoute != 0 ? player.ProfessionPoints070Level : 0);
+        return Enumerable.Range(0, count).Select(_ => new Order(Math.Max(1, level + Random.Shared.Next(-range, range + 1)), mark)).ToList();
     }
 
     /// <summary>Where a bot made for a player logs in: beside the player in the open world, else the world's start town.</summary>
@@ -90,13 +96,13 @@ public sealed partial class ArenaDirectory
 
     /// <summary>Starts a fill: <paramref name="levels"/>.Count bots for <paramref name="purpose"/>; <paramref name="ready"/> runs
     /// (under the world lock) once all of them are in the world.</summary>
-    private BotFill? Fill(string purpose, ClientSession player, IReadOnlyList<int> levels, Action<List<ClientSession>> ready)
+    private BotFill? Fill(string purpose, ClientSession player, IReadOnlyList<Order> levels, Action<List<ClientSession>> ready)
     {
         if (FillPopulation is not { } population || levels.Count == 0) return null;
         if (_fills.FirstOrDefault(f => f.Purpose == purpose && !f.Fired) is { } running) return running;
         var fill = new BotFill { Purpose = purpose, For = player.Name, Wanted = levels.Count, Ready = ready };
         _fills.Add(fill);
-        Log.Info("Arena", $"{purpose}: making {levels.Count} bot(s) of level {string.Join("/", levels)} for {player.Name}");
+        Log.Info("Arena", $"{purpose}: making {levels.Count} bot(s) of level {string.Join("/", levels.Select(o => o.Level))} for {player.Name}");
         string real = player.Name;
         for (int i = 0; i < levels.Count; i++)
         {
@@ -104,7 +110,8 @@ public sealed partial class ArenaDirectory
             population.SpawnEphemeral(new BotPopulation.EphemeralOrder
             {
                 For = real,
-                Level = levels[i],
+                Level = levels[i].Level,
+                Like = levels[i].Like,
                 Memory = new Dictionary<string, object> { [Pvp.IntelKey] = Intel },
                 Place = () => _fills.Contains(fill) && !fill.Fired ? PlaceFor(_context.World.FindPlayer(real) ?? player, index) : null,
                 Kit = (bot, record) => Kit(population, record),
@@ -127,7 +134,9 @@ public sealed partial class ArenaDirectory
 
     /// <summary>
     /// A fighter's kit on top of what its head start bought (weapon and armour of its level from the shops, stunts, ship with
-    /// its cannons): a few HP potions of the best kind it can afford from the shops, paid with its own silver.
+    /// its cannons): <see cref="BotPotions"/> HP potions, the missing ones of the best kind it can afford from the shops, paid
+    /// with its own silver. More than that stays at home, the weakest first: a bot that grew by hunting brought up to 23,
+    /// and fighters of one level then healed faster than they were hit.
     /// </summary>
     private void Kit(BotPopulation population, CharacterRecord record)
     {
@@ -138,6 +147,14 @@ public sealed partial class ArenaDirectory
         if (pick.Key == null) pick = potions[0];
         int have = record.Items?.Values.Where(s => _context.Data.HealOf(s.Name) > 0).Sum(s => s.Amount) ?? 0;
         int buy = (int)Math.Min(BotPotions - have, record.Money / Math.Max(1, pick.Value.Price));
+        foreach ((int slot, ItemStack stack) in (record.Items ?? []).Where(i => _context.Data.HealOf(i.Value.Name) > 0).OrderBy(i => _context.Data.HealOf(i.Value.Name)).ToList())
+        {
+            int less = Math.Min(stack.Amount, have - BotPotions);
+            if (less <= 0) break;
+            have -= less;
+            stack.Amount -= less;
+            if (stack.Amount <= 0) record.Items!.Remove(slot);
+        }
         if (buy <= 0) return;
         if (!population.Progress.AddItem(record, pick.Key, buy)) return;
         population.Progress.AddMoney(record, -(long)buy * pick.Value.Price);
@@ -209,7 +226,7 @@ public sealed partial class ArenaDirectory
                 if (tick - since < wait || Filling("solo:" + waiting.Name)) continue;
                 bool seaMatch = sea;
                 ClientSession player = waiting;
-                Fill("solo:" + waiting.Name, waiting, Levels(population, waiting, 1), bots =>
+                Fill("solo:" + waiting.Name, waiting, Levels(population, waiting, 1, sea), bots =>
                 {
                     if (!_queues[seaMatch].Contains(player) || MatchOf(player) != null) return;
                     string reply = Join(bots[0], seaMatch);
@@ -225,7 +242,7 @@ public sealed partial class ArenaDirectory
                 if (tick - since < wait || Filling(purpose)) continue;
                 ClientSession anchor = entry.Party.Members.FirstOrDefault(Real) ?? entry.Leader;
                 // one rival per member, in the band of that member if real, else of the real player (bot mates were made in his band)
-                List<int> levels = entry.Party.Members.SelectMany(m => Levels(population, Real(m) ? m : anchor, 1)).ToList();
+                List<Order> levels = entry.Party.Members.SelectMany(m => Levels(population, Real(m) ? m : anchor, 1, sea)).ToList();
                 bool seaMatch = sea;
                 TeamEntry rival = entry;
                 Fill(purpose, anchor, levels, bots =>
@@ -257,7 +274,7 @@ public sealed partial class ArenaDirectory
     /// A real player without a full party asks for a team match (or a team cup): bots of their band join the player's party
     /// until it has <paramref name="size"/> members, then <paramref name="then"/> runs for the player. False when no bots can be made.
     /// </summary>
-    public bool FillMates(ClientSession player, int size, Action<ClientSession> then, out string reply)
+    public bool FillMates(ClientSession player, int size, Action<ClientSession> then, out string reply, bool sea = false)
     {
         reply = "";
         if (FillPopulation is not { } population) return false;
@@ -266,7 +283,7 @@ public sealed partial class ArenaDirectory
         int missing = size - (team?.Members.Count ?? 1);
         if (missing <= 0) return false;
         string name = player.Name;
-        BotFill? fill = Fill("mates:" + name, player, Levels(population, player, missing), bots =>
+        BotFill? fill = Fill("mates:" + name, player, Levels(population, player, missing, sea), bots =>
         {
             ClientSession? leader = _context.World.FindPlayer(name);
             if (leader is not { InWorld: true } || leader.Copy != 0 || MatchOf(leader) != null) return;
@@ -300,7 +317,7 @@ public sealed partial class ArenaDirectory
             if (real == null) continue;
             int size = cup.Team ? Math.Max(TeamMin, real.Team?.Members.Count ?? TeamMin) : 1;
             int entrants = fillTo - cup.Entrants.Count;
-            List<int> levels = Enumerable.Range(0, entrants).SelectMany(_ => Levels(population, real, size)).ToList();
+            List<Order> levels = Enumerable.Range(0, entrants).SelectMany(_ => Levels(population, real, size, cup.Sea)).ToList();
             int cupId = cup.Id;
             Fill(purpose, real, levels, bots =>
             {

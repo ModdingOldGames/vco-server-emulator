@@ -4,7 +4,7 @@ using Xunit.Sdk;
 
 namespace OpenVCO.Integration.Tests;
 
-/// <summary>The clean-up of the tests' own scratch folders (TestFolders): after a run without a failure, and only what it made.</summary>
+/// <summary>The clean-up of the tests' own scratch folders (TestFolders): after a test without a failure, and only what it made.</summary>
 public sealed class TestFoldersTests
 {
     private sealed class Sink : Xunit.LongLivedMarshalByRefObject, IMessageSink
@@ -34,6 +34,36 @@ public sealed class TestFoldersTests
         Assert.Null(failed);
         watcher.OnMessage(new TestAssemblyFinished([], null, 0, 0, 0, 0));
         Assert.Equal(fails, failed);
+    }
+
+    [Fact]
+    public async Task A_passed_test_takes_its_folders_with_it_and_a_failed_one_leaves_them()
+    {
+        static async Task<(string Folder, string File, bool Failed)> RunAsync(bool fail)
+        {
+            string folder = TestFolders.New("folders");
+            await Task.Yield(); // the folder still belongs to this test after a change of thread
+            string second = TestFolders.New("folders", ".json");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "emulator.log"), "log");
+            File.WriteAllText(second, "{}");
+            return (folder, second, fail);
+        }
+        if (Environment.GetEnvironmentVariable("OPENVCO_KEEP_TEST_FOLDERS") == "1") return;
+        string mine = TestFolders.New("folders");
+        Directory.CreateDirectory(mine);
+        var passing = TestFolders.PerTestAsync(() => RunAsync(false), r => r.Failed, wait: 0);
+        var recent = TestFolders.PerTestAsync(() => RunAsync(false), r => r.Failed);
+        var failing = TestFolders.PerTestAsync(() => RunAsync(true), r => r.Failed);
+        var passed = await passing;
+        var failed = await failing;
+        Assert.True(Directory.Exists((await recent).Folder)); // its server may still be saving
+        Assert.False(Directory.Exists(passed.Folder));
+        Assert.False(File.Exists(passed.File));
+        Assert.True(File.Exists(Path.Combine(failed.Folder, "emulator.log")));
+        Assert.True(File.Exists(failed.File));
+        Assert.True(Directory.Exists(mine));
+        TestFolders.Delete([failed.Folder, failed.File]);
     }
 
     [Fact]

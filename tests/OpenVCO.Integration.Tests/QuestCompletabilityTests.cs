@@ -89,6 +89,10 @@ public sealed class QuestCompletabilityTests
         Assert.True(quest.ItemsOnce, "814 hands out its weapon every day");
         Assert.True(book.Find(842)!.ItemsOnce, "842 hands out its weapon every day");
         Assert.Contains("guns", book.Find(766)!.Tip);
+        Assert.Equal(("Peg Leg Ship", 10), (book.Find(1005)!.TargetName, book.Find(1005)!.Count));
+        // the first fights against Peg Leg Armed Ships send the captain to the shipyard first (SEA-07)
+        Assert.Contains("Light Armed Ship", book.Find(617)!.Tip);
+        Assert.Contains("Light Armed Ship", book.Find(62406)!.Tip);
         // the sea tasks keep their 0.70 pay, but never more than one level at their gate (quest-reward-caps.csv)
         Assert.Equal(5_000_000, book.Find(415)!.Experience);
         Assert.True(book.Find(804)!.Experience <= context.Data.Rules.Vocation.ToNext(20), "804 lifts more than one level at its gate");

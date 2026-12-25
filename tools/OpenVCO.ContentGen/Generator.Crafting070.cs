@@ -64,6 +64,8 @@ public sealed partial class Generator
         _recipeFamilies["Timber"] = Ladder("ConsResWood");
         _recipeFamilies["Cloth"] = Enumerable.Range(1, 10).Select(i => KeyOf($"Level {i} Cloth")).OfType<string>().ToList();
         _recipeFamilies["Ore"] = _ores.OrderBy(o => o.Level).Select(o => o.Key).ToList();
+        // The generic Ore still held from before 2026-12-25 keeps its place above Impure Mineral, so it still stands in for it.
+        if (KeyOf(GenericOre) is { } generic && _recipeFamilies["Ore"].Count > 0) _recipeFamilies["Ore"].Insert(1, generic);
         _recipeFamilies["Log"] = _logs.OrderBy(o => o.Level).Select(o => o.Key).ToList();
         _recipeFamilies["Crop"] = _crops.Select((c, i) => (c, i)).OrderBy(p => p.c.Level).ThenBy(p => p.i).Select(p => p.c.Key).Distinct().ToList();
         foreach (string family in _recipeFamilies.Where(p => p.Value.Count == 0).Select(p => p.Key).ToList()) _recipeFamilies.Remove(family);
@@ -85,6 +87,18 @@ public sealed partial class Generator
         n = DrawingVariantWords.Replace(n, " ");
         return Regex.Replace(n, @"[^a-z0-9]+", " ").Trim();
     }
+
+    /// <summary>
+    /// Drawings whose English name lacks the word "Drawing", so no name search finds them: the level 9 command sword and the level 1
+    /// and 9 command falchions (weapon -> drawing). The Chinese mapped.ini names them (中将指挥剑设计图, 仕官指挥刀设计图,
+    /// 中将指挥刀设计图), suspend_goods.ini has their "Right click to use", and the key order is that of the weapons [client].
+    /// </summary>
+    private static readonly Dictionary<string, string> NamelessDrawings = new(StringComparer.Ordinal)
+    {
+        ["IDName_XZB000009"] = "IDName_XDJ001017",
+        ["IDName_XZB000016"] = "IDName_XDJ001019",
+        ["IDName_XZB000024"] = "IDName_XDJ001027",
+    };
 
     /// <summary>
     /// The drawing of each Foundry / Sewing / Alchemy / Shipbuilding recipe (vc.woniu.com cjwt: "learn the drawing before you
@@ -115,7 +129,7 @@ public sealed partial class Generator
                 string before = "IDName" + (int.Parse(id.Groups[1].Value) - 1).ToString("D8");
                 if (_client.Name(before) is { } name && DrawingWords.IsMatch(name) && DrawingNorm(name) == DrawingNorm(product)) drawing = before;
             }
-            drawing ??= byNorm.GetValueOrDefault(DrawingNorm(product));
+            drawing ??= NamelessDrawings.GetValueOrDefault(recipe.Name) ?? byNorm.GetValueOrDefault(DrawingNorm(product));
             if (drawing == null) { if (!reborn) open++; continue; }
             if (reborn) (recipe.AlsoTaughtBy ??= new()).Add(drawing);
             else recipe.Drawing = drawing;

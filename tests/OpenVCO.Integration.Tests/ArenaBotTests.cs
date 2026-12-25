@@ -189,6 +189,16 @@ public sealed class ArenaBotTests
             Say($"{bot.Name}: level {botLevel} (player {level} +-{range}), weapon {run.Locked(() => run.Population.Progress.WornWeapon(bot.Character)) ?? "-"}, potions {run.Locked(() => bot.Character.Items?.Values.Where(s => run.Context.Data.HealOf(s.Name) > 0).Sum(s => s.Amount) ?? 0)}");
             Assert.True(botLevel >= Math.Max(1, level - range) && botLevel <= level + range,
                 $"{bot.Name} level {botLevel} outside {level}+-{range}: {string.Join(" | ", run.Locked(() => run.Population.Bot(bot.Name)?.History ?? []))}");
+            if (match.Sea) continue;
+            // on land also his health and weapon skill (ARENA-01: 140 against 388 health at the same total level)
+            (int hp, int skill, int botHp, int botSkill) = run.Locked(() =>
+            {
+                ClientSession me = run.Session(player);
+                return (me.MaxHp, me.SkillLevel(me.FightingSkill()), bot.MaxHp, bot.SkillLevel(bot.FightingSkill()));
+            });
+            Say($"{bot.Name}: health {botHp} (player {hp}), weapon skill {botSkill} (player {skill})");
+            Assert.InRange(botHp, hp * (1 - ActivitySimulator.FighterBand), hp * (1 + ActivitySimulator.FighterBand));
+            Assert.InRange(botSkill, skill - Math.Max(1, skill * ActivitySimulator.FighterBand), skill + Math.Max(1, skill * ActivitySimulator.FighterBand));
         }
         return match;
     }
@@ -239,6 +249,70 @@ public sealed class ArenaBotTests
         Say($"winner side {result.Winner}: {(playerWon ? "the player" : "the bot")}");
         Assert.True(await WaitAsync(() => run.Locked(() => run.Session("Gladius").Copy == 0), TimeSpan.FromSeconds(10), client), "the player was not sent home");
         await AssertVanishedAsync(run, [bot], client);
+    }
+
+    /// <summary>ARENA-01: a player strong in body for his total level gets a rival like him; the battle track plays from "Fight!"
+    /// to the end, not in the preparation.</summary>
+    [Client070InstallFact]
+    public async Task A_strong_land_fighter_gets_a_rival_of_his_health_and_battle_music_from_the_start()
+    {
+        using var clock = new ArenaClock(prep: 6, rounds: 1, match: 120);
+        await using Run run = await StartAsync();
+        (GameClient client, _) = await JoinAsync(run, "pvpfair1", "Brawny");
+        using GameClient owner = client;
+        run.Locked(() =>
+        {
+            ClientSession me = run.Session("Brawny");
+            me.GrantSkill("SKILL_HAND", 28);
+            me.GrantSkill("SKILL_SWORD", 12);
+            me.GrantSkill("SKILL_MINING", 40);
+            string sword = run.Population.World.Weapons.Where(w => w.Skill == "SKILL_SWORD" && w.Level <= 1).OrderBy(w => w.Price).First().Item;
+            run.Population.Progress.Wear(me.Character, sword);
+            me.RefreshStats();
+            Assert.Equal("SKILL_SWORD", me.FightingSkill());
+            Assert.True(me.MaxHp >= 380, $"health {me.MaxHp}");
+            return 0;
+        });
+        client.Say("/cmd Arena land");
+        ArenaDirectory.ArenaMatch match = await MatchAsync(run, "Brawny", client, TimeSpan.FromSeconds(150));
+        string bot = run.Locked(() => match.OtherSide(run.Session("Brawny"))![0].Name);
+        Assert.False(run.Locked(() => GameClock.TickCount64 < match.FightFrom - 1000 && run.Session("Brawny").BattleMusicOn), "battle music in the preparation");
+        Assert.True(await WaitAsync(() => run.Locked(() => run.Session("Brawny").BattleMusicOn), TimeSpan.FromSeconds(12), client), "no battle music in the round");
+        Assert.True(run.Locked(() => GameClock.TickCount64 >= match.FightFrom));
+        client.Say("/cmd Arena leave");
+        Assert.True(await WaitAsync(() => run.Locked(() => match.Over && !run.Session("Brawny").BattleMusicOn), TimeSpan.FromSeconds(15), client), "the battle music did not stop");
+        await AssertVanishedAsync(run, [bot], client);
+    }
+
+    /// <summary>High-level fighters: the first skill cap (31) must not hold the rival down, nor a player's profession health.</summary>
+    [Client070InstallFact]
+    public async Task A_veteran_gets_a_rival_of_his_health()
+    {
+        await using Run run = await StartAsync();
+        (GameClient client, _) = await JoinAsync(run, "pvpvet1", "Veteran");
+        using GameClient owner = client;
+        for (int i = 0; i < 4; i++) await RivalAsync(run, client, 380, 12, 0);
+        await RivalAsync(run, client, 700, 60, 0);
+        await RivalAsync(run, client, 2300, 100, 100);
+    }
+
+    private async Task RivalAsync(Run run, GameClient client, int hp, int weapon, int profession)
+    {
+        var made = new TaskCompletionSource<PopulationBot?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var world = run.Context.Settings.World;
+        run.Population.SpawnEphemeral(new BotPopulation.EphemeralOrder
+        {
+            For = "Veteran", Level = 40, Like = new FighterMark(hp, weapon, 20, profession),
+            Place = () => (world.StartScene, world.StartX, world.StartY, world.StartZ), Done = bot => made.TrySetResult(bot),
+        });
+        PopulationBot? rival = await made.Task.WaitAsync(TimeSpan.FromMinutes(3));
+        Assert.NotNull(rival);
+        Assert.True(await WaitAsync(() => run.Locked(() => run.Context.World.FindPlayer(rival.Name) is { InWorld: true }), TimeSpan.FromSeconds(30), client), "the rival did not log in");
+        (int botHp, int skill) = run.Locked(() => { ClientSession s = run.Session(rival.Name); return (s.MaxHp, s.SkillLevel(s.FightingSkill())); });
+        Say($"{rival.Name}: health {botHp} (wanted {hp}), weapon skill {skill} (wanted {weapon})");
+        run.Locked(() => { run.Population.Dismiss(rival.Name); return 0; });
+        Assert.InRange(botHp, hp * (1 - ActivitySimulator.FighterBand), hp * (1 + ActivitySimulator.FighterBand));
+        Assert.InRange(skill, weapon * (1 - ActivitySimulator.FighterBand), weapon * (1 + ActivitySimulator.FighterBand));
     }
 
     [Client070InstallFact]
@@ -406,6 +480,8 @@ public sealed class ArenaBotTests
         Assert.True(await WaitAsync(() => run.Locked(() => run.Context.World.Sessions.Count(s => s.IsBot && run.Arenas.InRoman(s))) >= 3, TimeSpan.FromSeconds(150), client), "no bots in the Roman Arena");
         List<string> bots = PvpBots(run);
         Say($"Roman Arena bots: {string.Join(", ", bots)}");
+        // the kit is the number of potions BotPotions says, not what a bot gathered on top (it brought 5 to 23)
+        Assert.All(bots, b => Assert.InRange(run.Locked(() => run.Session(b).Character.Items!.Values.Where(s => run.Context.Data.HealOf(s.Name) > 0).Sum(s => s.Amount)), 0, ArenaDirectory.BotPotions));
         // a weakened fighter is the prey the others should pick
         string prey = bots[0];
         run.Locked(() => { ClientSession s = run.Session(prey); s.SetHp(Math.Max(1, s.MaxHp / 5)); return 0; });

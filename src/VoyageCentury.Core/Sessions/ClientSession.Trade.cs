@@ -13,7 +13,7 @@ public sealed class TradeOffer
     public int Photo { get; init; }
     public int Amount { get; set; }
     /// <summary>The offered bag copy as it was put in (its crafted bonus and wear travel with it).</summary>
-    public ItemStack? Copy { get; init; }
+    public ItemStack? Copy { get; set; }
 }
 
 public sealed partial class ClientSession
@@ -107,7 +107,12 @@ public sealed partial class ClientSession
             SystemMessage("Untick Confirm before changing your offer.");
             return;
         }
-        if (!TryBagStack(view, index, out var item)) return;
+        if (!TryTradeStack(view, index, out var item))
+        {
+            SystemMessage("That cannot be traded.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (PetIsOut(item)) return;
 
         int slot = _tradeOffer.FirstOrDefault(pair => pair.Value.BagView == view && pair.Value.BagSlot == index).Key;
         int offered = slot == 0 ? 0 : _tradeOffer[slot].Amount;
@@ -316,8 +321,8 @@ public sealed partial class ClientSession
         if (problem != null)
         {
             ResetTradeConfirmation();
-            SystemMessage(problem);
-            partner.SystemMessage(problem);
+            SystemMessage(problem, SystemMessageKind.Prompt);
+            partner.SystemMessage(problem, SystemMessageKind.Prompt);
             return;
         }
 
@@ -329,6 +334,8 @@ public sealed partial class ClientSession
         EndTrade();
         partner.EndTrade();
 
+        foreach (TradeOffer offer in mine) if (offer.Copy != null) offer.Copy = WithReadings(Part(offer.Copy, offer.Amount));
+        foreach (TradeOffer offer in theirs) if (offer.Copy != null) offer.Copy = partner.WithReadings(Part(offer.Copy, offer.Amount));
         foreach (TradeOffer offer in mine) TakeFrom(offer.BagView, offer.BagSlot, offer.Amount, "(traded away)");
         foreach (TradeOffer offer in theirs) partner.TakeFrom(offer.BagView, offer.BagSlot, offer.Amount, "(traded away)");
         foreach (TradeOffer offer in mine) partner.ReceiveIntoBag(offer.Name, offer.Photo, offer.Amount, "(traded item)", offer.Copy);
@@ -353,11 +360,13 @@ public sealed partial class ClientSession
         if ((long)receiver.Money - receiver._tradeMoney + _tradeMoney > int.MaxValue) return $"The trade failed: {receiver.Name} cannot carry that much money.";
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
-            if (offer.Amount <= 0 || !TryBagStack(offer.BagView, offer.BagSlot, out var item) || item.Name != offer.Name || item.Amount < offer.Amount)
+            if (offer.Amount <= 0 || !TryTradeStack(offer.BagView, offer.BagSlot, out var item) || item.Name != offer.Name || item.Amount < offer.Amount
+                || ((Unstackable(offer.Name) || offer.Copy?.Pet != null) && !SameCopy(item, offer.Copy))
+                || (item.Pet != null && item.Pet == ActivePet))
                 return $"The trade failed: {Name} no longer has the offered articles.";
         }
 
-        var tabs = new[] { ViewId.BagItems, ViewId.BagArticle, ViewId.ShipArticle }.ToDictionary(view => view,
+        var tabs = new[] { ViewId.BagEquip, ViewId.BagItems, ViewId.BagArticle, ViewId.ShipArticle }.ToDictionary(view => view,
             view => receiver.OwnSlots(view)!.ToDictionary(pair => pair.Key, pair => (pair.Value.Name, pair.Value.Amount)));
         foreach (TradeOffer offer in receiver._tradeOffer.Values)
         {
@@ -366,27 +375,18 @@ public sealed partial class ClientSession
             if (held.Amount <= offer.Amount) bag.Remove(offer.BagSlot);
             else bag[offer.BagSlot] = (held.Name, held.Amount - offer.Amount);
         }
-        int gearRoom = receiver.FreeSlotsIn(ViewId.BagEquip);
+        // gear only goes onto the Equipment page (ReceiveGear), and what the receiver gives from it makes room there
+        int gearRoom = receiver.Capacity(ViewId.BagEquip) - tabs[ViewId.BagEquip].Count;
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
             var bag = tabs[StackView(offer.Name)];
             if (Unstackable(offer.Name))
             {
-                // gear arrives one copy per slot: the equipment tab first, then the item tab (ReceiveGear)
-                for (int copy = 0; copy < offer.Amount; copy++)
-                {
-                    if (gearRoom > 0)
-                    {
-                        gearRoom--;
-                        continue;
-                    }
-                    int slot = Enumerable.Range(1, receiver.Capacity(StackView(offer.Name))).FirstOrDefault(free => !bag.ContainsKey(free));
-                    if (slot == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
-                    bag[slot] = (offer.Name, 1);
-                }
+                gearRoom -= offer.Amount;
+                if (gearRoom < 0) return $"The trade failed: the bag of {receiver.Name} is full.";
                 continue;
             }
-            if (bag.Values.Any(held => held.Name == offer.Name)) continue;
+            if (!Economy.ItemQuality.Distinct(offer.Copy) && bag.Values.Any(held => held.Name == offer.Name)) continue;
             int free = Enumerable.Range(1, receiver.Capacity(StackView(offer.Name))).FirstOrDefault(slot => !bag.ContainsKey(slot));
             if (free == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
             bag[free] = (offer.Name, offer.Amount);
@@ -399,6 +399,12 @@ public sealed partial class ClientSession
     /// never merges into a plain stack.</summary>
     private bool ReceiveIntoBag(string name, int photo, int amount, string note, ItemStack? quality = null)
     {
+        if (quality?.Maps is { } maps)
+        {
+            if (!ReceiveIntoBag(name, photo, amount, note)) return false;
+            Character.TreasureMaps.AddRange(maps.Take(amount));
+            return true;
+        }
         // a whistle with its pet (docs/pets.md) takes its own slot and keeps the pet
         if (quality?.Pet != null) return ReceiveWhistle(quality.Pet.Clone(), note);
         // provisions and goods are ship's load: never past Loading Capacity (SHIP-10)
@@ -407,11 +413,13 @@ public sealed partial class ClientSession
             SystemMessage(full, SystemMessageKind.Prompt);
             return false;
         }
+        // what comes from nobody's hands (spoils, rewards) was not made by a crafter: shops pay the usual share for it
+        bool fullPrice = quality == null || quality.FullPrice;
         if (!Economy.ItemQuality.Distinct(quality)) quality = null;
-        if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality);
+        if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality, fullPrice);
         int view = StackView(name);
         var slots = OwnSlots(view)!;
-        int slot = quality != null ? 0 : slots.FirstOrDefault(pair => pair.Value.Name == name && pair.Value.Pet == null).Key;
+        int slot = quality != null ? 0 : slots.FirstOrDefault(pair => pair.Value.Name == name && !Economy.ItemQuality.Distinct(pair.Value)).Key;
         if (slot != 0)
         {
             slots[slot].Amount += amount;
@@ -434,17 +442,25 @@ public sealed partial class ClientSession
         stack.Bonus = quality.Bonus == null ? null : new(quality.Bonus);
         stack.Wear = quality.Wear;
         stack.MaxLoss = quality.MaxLoss;
+        stack.Pet = quality.Pet?.Clone();
         return stack;
     }
 
+    /// <summary>The same pet, crafted bonus and wear: the copy the partner saw in the trade window.</summary>
+    private static bool SameCopy(ItemStack item, ItemStack? shown)
+        => shown != null && item.Pet?.Id == shown.Pet?.Id && item.Wear == shown.Wear && item.MaxLoss == shown.MaxLoss
+            && (item.Bonus ?? []).OrderBy(pair => pair.Key).SequenceEqual((shown.Bonus ?? []).OrderBy(pair => pair.Key));
+
     /// <summary>True when <paramref name="amount"/> of the article fit the bag: a stack or a free item slot, for gear (which
     /// never stacks) that many single slots.</summary>
-    private bool HasRoomFor(string name, int amount = 1)
+    /// <param name="copy">The copy that comes, when it may carry something of its own (a pet, a bonus): it needs a slot to itself.</param>
+    private bool HasRoomFor(string name, int amount = 1, ItemStack? copy = null)
     {
         if (Unstackable(name)) return GearRoom() >= Math.Max(1, amount);
         if (HoldRefusal(name, amount) != null) return false;
+        if (Economy.ItemQuality.Distinct(copy)) return FreeSlotIn(copy!.Pet != null ? ViewId.BagItems : StackView(name)) != 0;
         var slots = OwnSlots(StackView(name))!;
-        return slots.Values.Any(item => item.Name == name) || FreeSlotIn(StackView(name)) != 0;
+        return slots.Values.Any(item => item.Name == name && !Economy.ItemQuality.Distinct(item)) || FreeSlotIn(StackView(name)) != 0;
     }
 
     private bool WithinTradeRange(ClientSession other) => Within(other, TradeRange);

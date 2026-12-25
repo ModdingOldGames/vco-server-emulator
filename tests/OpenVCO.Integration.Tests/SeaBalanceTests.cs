@@ -37,6 +37,26 @@ public sealed class SeaBalanceTests
     private int WinPercent(SeaDuelCaptain captain, int rank, string kind, int seed, int duels = 200)
         => 100 * SeaBattleSim.Wins(_sea, _combat, captain, () => Pirate(rank, kind), seed, duels) / duels;
 
+    /// <summary>SEA-07: the first sea tasks count sunk ships, so rank 1 fights to the end; higher ranks still run.</summary>
+    [Fact]
+    public void Peg_Leg_pirates_never_run_and_a_light_armed_ship_sinks_them()
+    {
+        SeaDuelCaptain starter = SeaDuelCaptain.OnClass(_sea, Warship(0), seaBattleLevel: 1);
+        SeaDuelCaptain rebuilt = SeaDuelCaptain.OnClass(_sea, Warship(1), seaBattleLevel: 1);
+        int Sunk(SeaDuelCaptain me, string kind)
+        {
+            var random = new Random(5);
+            return Enumerable.Range(0, 200).Count(_ => SeaBattleSim.Duel(_sea, _combat, me, Pirate(1, kind), random).Outcome == SeaDuelOutcome.Sank) / 2;
+        }
+        foreach (string kind in new[] { "Smuggling", "Raiding", "Armed" })
+        {
+            Assert.Equal(0, Pirate(1, kind).FleePercent);
+            Assert.Equal(-1, Pirate(2, kind).FleePercent);
+            Assert.True(Sunk(rebuilt, kind) >= 95, $"a Light Armed Ship does not sink the Peg Leg {kind} Ship");
+        }
+        Assert.True(Sunk(starter, "Smuggling") >= 90 && Sunk(starter, "Raiding") >= 90, "the starter ship cannot sink smugglers and raiders");
+    }
+
     [Fact]
     public void A_fresh_captain_on_the_starter_ship_wins_early_encounters()
     {

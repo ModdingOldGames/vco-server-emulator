@@ -90,6 +90,19 @@ public sealed class SeaTransitionTests
         => SceneLinks.Load(context.Settings).Links.Select(link => link.Scene).Distinct()
             .Where(scene => context.Data.Scenes.IsSea(scene) && !SeaWorld.IsOceanScene(scene) && scene / 100000 != 19).Order();
 
+    /// <summary>Auto path and the bots read the link file themselves (WorldAtlas): every exit and arrival must lie where the
+    /// server has it. The Semarang suburb and Mogadishu port still had their map marks there, 90 and 290 m off the ground.</summary>
+    [Client070InstallFact]
+    public void Auto_path_knows_every_exit_where_the_server_has_it()
+    {
+        var atlas = OpenVCO.Bots.Knowledge.WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"))
+            .Links.Where(l => l.Id > 0).ToDictionary(l => l.Id);
+        var apart = SceneLinks.Load(Context.Settings).Links.Where(l => l.TargetScene > 0 && atlas.TryGetValue(l.Id, out var a)
+            && (MathF.Abs(a.X - l.X) + MathF.Abs(a.Z - l.Z) > 1 || MathF.Abs(a.TargetX - l.TargetX) + MathF.Abs(a.TargetZ - l.TargetZ) > 1))
+            .Select(l => $"{l.Id} {l.Scene} -> {l.TargetScene}").ToList();
+        Assert.True(apart.Count == 0, string.Join(" / ", apart));
+    }
+
     [Client070InstallFact]
     public void Escape_routes_from_every_scene()
     {
@@ -100,6 +113,9 @@ public sealed class SeaTransitionTests
         var errors = new List<string>();
         var paths = new Dictionary<int, List<int>>();
         var instances = InstanceDirectory.Of(Context).Data;
+        // The boarding deck is entered from a ship and left when the fight ends (BoardingDirectory): no door leads in or out.
+        int deck = new BoardingRules().DeckScene;
+        Assert.DoesNotContain(links.Links, l => l.Scene == deck || l.TargetScene == deck);
         // Check the merged links against the actual 0.70 walk patches, including every
         // incoming landing. A sail-only link needs an accessible, permanent Docker.
         foreach (var scene in scenes.Values)
@@ -145,7 +161,7 @@ public sealed class SeaTransitionTests
                 if (pair.Value.Any(safe.Contains)) safe.Add(pair.Key);
             if (count == safe.Count) break;
         }
-        foreach (var id in scenes.Keys.Except(safe)) errors.Add($"{id} {scenes[id].Name} -> {string.Join(",",paths[id])}");
+        foreach (var id in scenes.Keys.Except(safe).Where(id => id != deck)) errors.Add($"{id} {scenes[id].Name} -> {string.Join(",",paths[id])}");
         Assert.True(errors.Count == 0, string.Join(" / ", errors));
     }
 

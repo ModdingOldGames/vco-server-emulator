@@ -117,7 +117,7 @@ public sealed partial class ClientSession
     {
         if (role is not ("Medic" or "Guard")) return;
         // A medic stocks small cabinets from the local shop at its listed price.
-        if (role == "Medic" && !AtSea && Scene % 1000 is 1 or 2 && Owned(Cabinets[0]) < 3)
+        if (role == "Medic" && !AtSea && Scene % 1000 is 1 or 2 && Owned(Cabinets[0]) < 3 && MeetsProfession(Cabinets[0]))
         {
             int price = Math.Max(1, Context.Data.PriceOf(Cabinets[0]));
             int count = (int)Math.Min(10, Money / price);

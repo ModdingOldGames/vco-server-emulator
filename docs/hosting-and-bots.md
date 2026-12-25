@@ -106,7 +106,11 @@ using var server = await ServerProcess.StartAsync(new ServerProcessOptions
 var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "me", Password = "pw" });
 ```
 
-`ServerProcess.Stop()` types `quit` on the server console (accounts are saved) and kills it after 5 s.
+`ServerProcess.Stop()` types `quit` on the server console (accounts are saved) and kills it after 60 s.
+With `StopWithParent` the server gets `--parent <pid>`: when the game is gone, however it ended (crash, Task Manager), the
+server saves and stops by itself. The world goes to the disk before the bots are ended, and a stop that hangs ends after 90 s.
+Only one server runs a world folder (`data/world.lock`): a second one waits up to 60 s for one that is still saving, and ends
+at once when the other takes players.
 `EmbeddedServer` is the in-process path for .NET 9 hosts: tests, tools, a dedicated-server wrapper, or a future
 CoreCLR-based Unity. Multi-targeting Core to netstandard2.1 would allow in-process hosting inside Unity; it is not done
 (see "Known gaps").

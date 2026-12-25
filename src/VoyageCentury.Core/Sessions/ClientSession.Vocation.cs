@@ -44,7 +44,7 @@ public sealed partial class ClientSession
     private void ShareSkillExperience(string skill, long taken)
     {
         if (_fightExperience) return;
-        long share = VocationRule.SkillShare(skill, Character.WorkRoute, taken);
+        long share = VocationRule.SkillShare(skill, Character.PaidRoute, taken);
         if (share > 0) GainVocationExperience(share, announce: false);
     }
 

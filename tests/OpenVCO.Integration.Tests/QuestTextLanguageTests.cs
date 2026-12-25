@@ -21,6 +21,43 @@ public sealed class QuestTextLanguageTests(ServerFixture fixture, ITestOutputHel
 
     private static string Field(object task, string name) => (string)task.GetType().GetProperty(name)!.GetValue(task)!;
 
+    /// <summary>What a task asks for as a bare list ("Bring me 40 Mutton, 40 Beef.") has one sentence with a hole in the tables.</summary>
+    [ClientInstallFact]
+    public async Task Bare_lists_of_wanted_goods_are_said_in_every_language()
+    {
+        using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = fixture.Server!.ListPort, Account = "itlistlang", Password = "secret" });
+        await client.JoinAsync("Itlistlang");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
+        ServerContext context = fixture.Server.Context;
+        var failures = new List<string>();
+        lock (context.World.Sync)
+        {
+            ClientSession me = context.World.FindPlayer("Itlistlang")!;
+            var lists = QuestBook.For(context.Settings).Quests.Select(q => q.Offer ?? "")
+                .Where(o => System.Text.RegularExpressions.Regex.IsMatch(o, @"^(Bring me \d+ [A-Z][^.;:!?]*|Earn \d+ silver coins more than you have now, then come back to me)\.$")).Distinct().ToList();
+            Assert.True(lists.Count >= 50, "bare lists: " + lists.Count);
+            // a list with a translation of its own may bend the names as its language wants ("Äpfel")
+            using JsonDocument table = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "i18n", "en", "quests.json")));
+            var own = table.RootElement.EnumerateObject().Select(p => p.Name).ToHashSet();
+            foreach (string language in new[] { "de", "fr", "es", "tr", "zh" })
+            {
+                me.Language = language;
+                foreach (string offer in lists)
+                {
+                    string said = me.Tr(offer);
+                    if (said == offer || said.Contains("Bring me") || said.Contains('{')) { failures.Add($"{language}: {offer} -> {said}"); continue; }
+                    if (own.Contains(offer)) continue;
+                    foreach (System.Text.RegularExpressions.Match article in System.Text.RegularExpressions.Regex.Matches(offer, @"(?<=\d )\p{Lu}.+?(?=, \d|\.$)"))
+                        if (me.Tr(article.Value) != article.Value && !said.Contains(me.Tr(article.Value))) failures.Add($"{language}: {article.Value} stays in {said}");
+                }
+                output.WriteLine($"{language}: {string.Join(" | ", lists.Where(o => !own.Contains(o)).Select(me.Tr))}");
+            }
+            me.Language = "en";
+        }
+        foreach (string failure in failures) output.WriteLine(failure);
+        Assert.Empty(failures);
+    }
+
     [ClientInstallFact]
     public async Task Quest_texts_with_personal_names_and_objectives_are_said_in_every_language()
     {
@@ -62,8 +99,12 @@ public sealed class QuestTextLanguageTests(ServerFixture fixture, ITestOutputHel
                     Check("offer", english[quest.Id].Offer, me.QuestOffer(quest));
                     Check("description", Field(english[quest.Id].Task, "Description"), Field(task, "Description"));
                     Check("objective", Field(english[quest.Id].Task, "Objective"), Field(task, "Objective"));
+                    // the skill of the experience too ("4,000,000 Eloquence EXP" stood in every language)
+                    string reward = Field(task, "Reward");
+                    if (System.Text.RegularExpressions.Regex.IsMatch(reward, @"\d [A-Z][A-Za-z\- ]* EXP\b|\b(Eloquence|Sea Battle|total skill|ship Maneuverability|Mining|Sewing)\b")) failures.Add($"{language} {quest.Id} reward half: {reward}");
+                    if (me.Tr(reward) != reward) failures.Add($"{language} {quest.Id} reward changes when it is sent: {reward} -> {me.Tr(reward)}");
                 }
-                output.WriteLine($"{language}: {failures.Count - before} of {quests.Count} quests x 3 texts");
+                output.WriteLine($"{language}: {failures.Count - before} of {quests.Count} quests x 4 texts; " + string.Join(" | ", quests.Where(q => q.Skill.Length > 0).GroupBy(q => q.Skill).Select(g => me.QuestReward(g.First(), own: true))));
                 output.WriteLine($"   {Field(Log(me, quests.First(q => q.Id == 741)), "Objective")} | {Field(Log(me, quests.First(q => q.Id == 741)), "Description")} | {me.Tr("Verne, Profession Mentor")} | {me.Tr("Andreas, Skill Tutor")}");
             }
             me.Language = "en";

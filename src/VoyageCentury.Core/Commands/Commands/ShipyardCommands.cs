@@ -32,13 +32,10 @@ public sealed class ShipServiceCommands : ITextCommand
             case ClientSession.RenameShipCommand:
                 if (words.Length < 2) return false;
                 return session.RenameShip(string.Join(' ', words.Skip(1)));
-            case "SailDye":
+            case "SailDye" or "ShipDye":
+                // the dye window's click (ClientSession.OpenDye): the pattern costs its dye from the bag or the hold
                 if (words.Length < 2) return false;
-                if (!session.DyeSail(string.Join(' ', words.Skip(1))))
-                    session.SystemMessage("The shipwright has no such sail cloth.");
-                return true;
-            case "ShipDye":
-                session.SystemMessage("The shipyard cannot repaint this hull.");
+                session.FleetDye(words[0] == "SailDye", string.Join(' ', words.Skip(1)));
                 return true;
             case "BuyShip":
                 if (words.Length < 3 || !int.TryParse(words[1], out _) || !int.TryParse(words[2], out _)) return false;

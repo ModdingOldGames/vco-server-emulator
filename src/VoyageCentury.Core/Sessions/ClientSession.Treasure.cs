@@ -41,13 +41,33 @@ public sealed partial class ClientSession
             {
                 int owned = Owned(book.Rules.MapItems[level - 1]);
                 int recorded = maps.Count(m => m.Level == level);
-                for (; recorded > owned; recorded--) maps.Remove(maps.Last(m => m.Level == level));
+                for (; recorded > owned; recorded--) maps.Remove(maps.Where(m => m.Level == level).OrderBy(m => m.Authenticated).First());
                 for (; recorded < owned; recorded++)
                     if (NewTreasureMap(level, Random.Shared.Next(Math.Max(1, book.Rules.PieceItems.Count))) is { } made) maps.Add(made);
                     else break;
             }
             return maps;
         }
+    }
+
+    /// <summary>A treasure map that leaves the character takes along what it shows, read or not (a reading costs
+    /// AuthenticateCost silver). Of several of one level the unread ones go first. Call it right before the maps are taken
+    /// out of the bag.</summary>
+    private ItemStack WithReadings(ItemStack part)
+    {
+        int level = Treasures.Present ? Treasures.MapLevel(part.Name) : 0;
+        if (level <= 0) return part;
+        part.Maps = TreasureMaps.Where(m => m.Level == level).OrderBy(m => m.Authenticated).Take(part.Amount).ToList();
+        foreach (TreasureMapRecord map in part.Maps) Character.TreasureMaps.Remove(map);
+        return part;
+    }
+
+    /// <summary>Maps arrived in the bag: their records are the character's now.</summary>
+    private void KeepReadings(ItemStack arrived)
+    {
+        if (arrived.Maps == null) return;
+        Character.TreasureMaps.AddRange(arrived.Maps.Take(arrived.Amount));
+        arrived.Maps = null;
     }
 
     // guide: "Level of map does not equate level of treasure": own level, else lower [estimate: the split] (TreasureBook.NewMap,
@@ -92,10 +112,10 @@ public sealed partial class ClientSession
         TreasureRules rules = Treasures.Rules;
         var entries = new List<(DialogueEntry, int, string)>
         {
-            (DialogueEntry.Text, 0, $"Bring me at least {rules.MinPieces} pieces of one kind and I put them together: {rules.MinPieces} make a level 1 map, "
-                + $"{rules.LevelThresholds.ElementAtOrDefault(1)} or more may make a level 2 map, {rules.LevelThresholds.ElementAtOrDefault(2)} or more level 3, "
-                + $"{rules.LevelThresholds.ElementAtOrDefault(3)} or more level 4. I take at most {rules.MaxPieces}, and my price grows with the pieces: "
-                + $"{rules.MinPieces} cost {rules.Cost(rules.MinPieces):N0}, {rules.MaxPieces} cost {rules.Cost(rules.MaxPieces):N0}."),
+            (DialogueEntry.Text, 0, $"Bring me at least {rules.MinPieces} pieces of one kind and I put them together to a level 1 map. "
+                + $"With {rules.LevelThresholds.ElementAtOrDefault(1)} pieces or more it may be a level 2 map, with {rules.LevelThresholds.ElementAtOrDefault(2)} level 3, with {rules.LevelThresholds.ElementAtOrDefault(3)} level 4. "
+                + $"I take at most {rules.MaxPieces} pieces. "
+                + $"My price grows with the pieces: {rules.Cost(rules.MinPieces):N0} silver for {rules.MinPieces}, {rules.Cost(rules.MaxPieces):N0} silver for {rules.MaxPieces}."),
         };
         for (int kind = 0; kind < rules.PieceItems.Count; kind++)
         {

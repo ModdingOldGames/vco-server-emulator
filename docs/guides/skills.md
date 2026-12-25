@@ -55,7 +55,7 @@ New skills are taught by a **Skill Tutor** - there is one in nearly every city, 
 | [[skill:SKILL_FOUNDRY\|Foundry]] |  | 1,000 silver | Mining level 5 | [[item:IDName00003406\|Inferior Hammer]], its first recipe drawing |
 | [[skill:SKILL_ALCHEMY\|Alchemy]] |  | 1,000 silver | Planting level 3 | [[item:IDName00003685\|Inferior Vessel]], its first recipe drawing |
 | [[skill:SKILL_SEWING\|Sewing]] |  | 1,000 silver | Planting level 5 | [[item:IDName00003703\|Inferior Sewing Kit]], its first recipe drawing |
-| [[skill:SKILL_SHIPBUILDING\|Ship-building]] |  | 1,000 silver |  | its first recipe drawing |
+| [[skill:SKILL_SHIPBUILDING\|Ship-building]] |  | 1,000 silver |  | [[item:IDName00003406\|Inferior Hammer]], its first recipe drawing |
 | [[skill:SKILL_FALCHION\|Falchion-playing]] |  | 1,000 silver |  |  |
 | [[skill:SKILL_AXE\|Axe-playing]] |  | 1,000 silver |  |  |
 | [[skill:SKILL_SHOT\|Shooting]] |  | 1,000 silver |  |  |

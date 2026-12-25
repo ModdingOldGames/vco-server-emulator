@@ -112,7 +112,7 @@ Reading:
   experience per minute of *fighting* rose (up to 2.4x at ranks 2-6); the per-minute decision below brings it back.
 * **Difficulty** order is kept: the starter ship still wins 100 % against Peg Leg Smuggling / Raiding and 0 % against
   ranks 2-4; every warship level still wins 100 % against the rank it meets. Peg Leg Armed (battlefield rings) is now 30 %
-  for the starter ship (was 1 %). The top ranks are easier for a level-9 warship: Scorpion Armed 22 -> 100 %, Terror Raiding
+  for the starter ship (was 1 %): **driven off, not sunk** (docs/sea-combat.md 6c; quests count sunk ships only). The top ranks are easier for a level-9 warship: Scorpion Armed 22 -> 100 %, Terror Raiding
   88 -> 100 %, Nightmare Raiding 0 -> 93 % (Terror / Nightmare Armed stay 0 %).
 * Pirates deal the same damage per volley; shorter fights mean less hull lost per fight (lower repair bills).
 
@@ -157,8 +157,9 @@ What follows:
 
 ## Boarding, silver, drops
 
-* Boarding deck: a blow at the mast is MastMax x MastHitPermille (BoardingRules), so a mast with more sails takes the same
-  number of blows: deck fights are as long as before. The mast bar shows the higher sails.
+* Boarding deck: a blow at the steering wheel is WheelMax x WheelHitPermille (BoardingRules; the wheel has the hull's points,
+  BBO, since 2026-12-21: it was the mast with the sails' points), so a sturdier ship takes the same number of blows: deck
+  fights are as long as before.
 * Raiders still board on crew (130 % of yours) and time (45 s) or your hull below 50 %: since fights are shorter, fewer
   raiders reach the 45 s mark before they sink or flee.
 * Silver, reputation, cloth / goods / drawing / treasure-map drops and the elite / boss loot tables are per sinking:

@@ -507,8 +507,20 @@ public sealed class Content070Tests
             ClientSession sa = Session(a), sb = Session(b);
             Assert.False(sa.PkEnabled);
             Assert.True(sa.MayAttackPlayer(sb, out string reason), reason);
-            sb.TakePlayerHit(sa, 1_000_000);
         }
+        // the attack is announced once in the arena, however long the fight lasts
+        int notice = ClientSession.PvpNoticeSeconds;
+        int Announced() { lock (_notices[b]) return _notices[b].Count(text => text.Contains("attacks you!", StringComparison.Ordinal)); }
+        void StrikeTwice() { lock (World.Sync) for (int i = 0; i < 2; i++) Session(b).TakePlayerHit(Session(a), 1); }
+        try
+        {
+            ClientSession.PvpNoticeSeconds = 0;
+            StrikeTwice();
+            await Pump(b);
+            Assert.Equal(1, Announced());
+        }
+        finally { ClientSession.PvpNoticeSeconds = notice; }
+        lock (World.Sync) Session(b).TakePlayerHit(Session(a), 1_000_000);
         Assert.True(await HearAsync(a, "defeats"), "no result");
         Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == manager.Scene, Wait), "A not sent back");
         Assert.True(await b.PumpUntilAsync(() => b.World.SceneId == manager.Scene, Wait), "B not sent back");
@@ -521,6 +533,75 @@ public sealed class Content070Tests
             Assert.Equal(0, sb.Character.Notoriety);
             Assert.Equal(0, sa.Copy);
             Assert.Contains(ArenaDirectory.Of(Context).Ranking(), r => r.Name.Equals("itarena1", StringComparison.OrdinalIgnoreCase));
+        }
+        // outside, every attack after the pause is announced as before
+        try
+        {
+            ClientSession.PvpNoticeSeconds = 0;
+            StrikeTwice();
+            await Pump(b);
+            Assert.Equal(3, Announced());
+        }
+        finally { ClientSession.PvpNoticeSeconds = notice; }
+    }
+
+    /// <summary>ARENA-01 / ARENA-02 (players' report 2026-12-24): a strike during the preparation is answered with the seconds
+    /// left, the start is called, and a fighter comes out where he went in: by Return home and after a logout inside.</summary>
+    [Client070InstallFact]
+    public async Task An_arena_calls_the_start_and_leads_back_to_the_way_in()
+    {
+        int prep = ArenaDirectory.PrepSeconds;
+        NpcDefinition manager = Data.Npcs.Values.First(n => n.Extra.Any(o => o.Option == ClientSession.ArenaLandOption));
+        async Task<(float X, float Z)> EnterAsync(GameClient a, GameClient b)
+        {
+            foreach (GameClient c in new[] { a, b })
+            {
+                await GoAsync(c, manager.Scene);
+                OnServer(s => { var at = s.OnOpenGround(manager.Scene, new System.Numerics.Vector3(manager.X, manager.Y, manager.Z + 3f)); s.TeleportTo(at.X, at.Z); return 0; }, c);
+            }
+            (float X, float Z) from = OnServer(s => s.Mover!.Now(), a);
+            OnServer(s => ArenaDirectory.Of(Context).Join(s, false), a);
+            OnServer(s => ArenaDirectory.Of(Context).Join(s, false), b);
+            Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == ArenaDirectory.LandArena && a.World.Self.MoveCount > 0, Wait), "A not in the arena");
+            Assert.True(await b.PumpUntilAsync(() => b.World.SceneId == ArenaDirectory.LandArena && b.World.Self.MoveCount > 0, Wait), "B not in the arena");
+            return from;
+        }
+        void AssertBack(GameClient c, (float X, float Z) from)
+        {
+            (float x, float z) = OnServer(s => s.Mover!.Now(), c);
+            Assert.Equal(manager.Scene, OnServer(s => s.Scene, c));
+            Assert.True(MathF.Abs(x - from.X) < 1f && MathF.Abs(z - from.Z) < 1f, $"came out at {x},{z}, went in at {from}");
+        }
+        using GameClient b = await JoinAsync("itarenaway2");
+        GameClient a = await JoinAsync("itarenaway1");
+        try
+        {
+            ArenaDirectory.PrepSeconds = 6;
+            (float X, float Z) from = await EnterAsync(a, b);
+            int opponent = OnServer(s => s.ObjectId, b);
+            Assert.Contains(SelectionFunction.ForceAttack, OnServer(s => s.SelectionFunctionsFor(World.Sessions.First(o => o.ObjectId == opponent)).ToList(), a));
+            a.Interact(opponent);
+            Assert.True(await HearAsync(a, "The fight has not begun yet"), "no word about the preparation");
+            for (int left = 5; left > 0; left--) Assert.True(await HearAsync(a, $"The fight begins in {left} s."), $"{left} was not called");
+            Assert.True(await HearAsync(a, "Fight!"), "the start was not called");
+            a.Interact(opponent);
+            Assert.True(await a.PumpUntilAsync(() => OnServer(s => s.AutoAttackTarget, a) == opponent, Wait), "no attack after the start");
+
+            OnServer(s => { s.ReturnHome(); return 0; }, a);
+            Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == manager.Scene, Wait), "Return home did not lead back");
+            AssertBack(a, from);
+            await b.PumpUntilAsync(() => b.World.SceneId == manager.Scene, Wait);
+
+            from = await EnterAsync(a, b);
+            a.Dispose();
+            Assert.True(await b.PumpUntilAsync(() => b.World.SceneId == manager.Scene, TimeSpan.FromSeconds(30)), "B still in the arena");
+            a = await JoinAsync("itarenaway1");
+            AssertBack(a, from);
+        }
+        finally
+        {
+            ArenaDirectory.PrepSeconds = prep;
+            a.Dispose();
         }
     }
 

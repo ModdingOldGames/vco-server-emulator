@@ -159,6 +159,7 @@ public sealed class EmbeddedServer : IAsyncDisposable
         var accounts = new AccountRepository(new JsonAccountBackend(
             settings.Resolve(settings.AccountsFile),
             settings.Resolve(settings.LegacyCharactersFile)));
+        accounts.MarkOwnedFullPrice(settings.IsBotAccount);
         var context = new ServerContext(settings, data, accounts);
         CommandRouter commands = CommandRouter.CreateDefault();
 
@@ -199,6 +200,13 @@ public sealed class EmbeddedServer : IAsyncDisposable
             await _completion.ConfigureAwait(false);
             return;
         }
+        // The world goes to the disk before anything is tidied up: ending the bots' clients can take seconds, and a host
+        // that loses patience in them must not cost a minute of play. The save at the end adds what changes meanwhile.
+        if (Population != null)
+        {
+            Population.Save();
+            Log.Info(Tag, "World saved; stopping.");
+        }
         if (Population != null) await Population.DisposeAsync().ConfigureAwait(false);
         _stopping.Cancel();
         try
@@ -208,6 +216,7 @@ public sealed class EmbeddedServer : IAsyncDisposable
         finally
         {
             Context.Accounts.Flush();
+            FarmDirectory.Of(Context).Flush();
             Log.Info(Tag, "Stopped.");
         }
     }

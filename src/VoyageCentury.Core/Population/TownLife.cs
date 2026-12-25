@@ -72,6 +72,16 @@ public static class TownLife
         return ChatterOf(context).CultureOf(CityOf(context, scene));
     }
 
+    /// <summary>The model of the night watch among the townsfolk: the soldier who guards this city (CityGuards, GuardLooks), so the watch
+    /// never wears another town's coat; in a town without guards the soldier of its culture, 0 where there is none.</summary>
+    public static int WatchOf(ServerContext context, int scene)
+    {
+        var guards = context.Data.Monsters.Values.Where(m => m.Guard && m.Scene / 1000 == scene / 1000).GroupBy(m => m.Model)
+            .OrderByDescending(g => g.Count()).ThenBy(g => g.Key).FirstOrDefault();
+        if (guards != null) return guards.Key;
+        return context.Data.Rules.Pvp.GuardModelByCulture.GetValueOrDefault(CultureOf(context, scene));
+    }
+
     // A city's map number is not a reliable class. Salinas ends in 003
     // and Las Palmas has a named tavern with seats but no keeper mark.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, Dictionary<int, string>> Places = new();

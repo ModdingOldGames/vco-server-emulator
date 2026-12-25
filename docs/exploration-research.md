@@ -59,7 +59,7 @@ The generated JSON has 1,395 records. Plant section 384 (Toona ciliata) appears 
 
 The six missing grade 1–4 sea prices are Spotted Seal, Hmnpback, Dolphin, Spirulina, LitChi and Royal Palaces of Abomey. Flag Ethiopian Wolf, Baobab and Keet for unusual reward bands. The ten high-paying grade-two finds cluster by ID, including Budapest Palace. VIPMMO agrees on Budapest's 8,820 / 140. Preserve these exceptions. Of the 64 VIPMMO table rows checked, 61 agree, one fills a blank, and two conflict. Metasequoia is 114 vs 144 reputation and Temple of Crocodile is 7,718 vs 7,713 silver. The 2009 figures follow the other bands.
 
-Shell values in the JP sample are 500 / 40, 758 / 80 and 967 / 120 for grades 1–3. Land evidence varies even within grade. Bellwether and Reindeer yield 597 / 35, Athens Amphitheatre 400 / 32 and Anubis 1,351 / 137. There is no basis for a universal grade multiplier or for applying these amounts to first-on-server awards. I found no verified additional global-first, complete-collection, or repeat-authentication bonus.
+Shell values in the JP sample are 500 / 40, 758 / 80 and 967 / 120 for grades 1–3. Land evidence varies even within grade. Bellwether and Reindeer yield 597 / 35, Athens Amphitheatre 400 / 32 and Anubis 1,351 / 137. Eight land finds without a period price take the pay measured in BBO (`bbo/bbo_authentications_1225.csv`, 2026-12-25); the rest keep the estimated bands. There is no basis for a universal grade multiplier or for applying these amounts to first-on-server awards. I found no verified additional global-first, complete-collection, or repeat-authentication bonus.
 
 ## Alliance rewards and titles
 

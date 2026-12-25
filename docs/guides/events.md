@@ -107,6 +107,7 @@ Turkey Pie or a Pumpkin Soup.
   Wand (once per year).
 - Colin in Stockholm, the Priest in Athens and Cles Mance in Venice swap two meals of a kind for a Christmas Cake,
   Pudding or Gingerbread.
+- The cake restores 1,500 health at once. Gingerbread keeps harmful effects off you for 60 seconds, but not those of other players. The pudding is a treat without an effect.
 - **Snow in Athens Port.** While the hunt runs, snow falls in Athens Port (and nowhere else). Standing in it gives you the
   Snowflake state for an hour; it has no other effect.
 
@@ -133,7 +134,7 @@ come from the original game's event quests *(guide)*.
 |---|---|---|---|
 | Feb 7 - Feb 21 | 14 | Self-revealing Letter, Exchange 12 Female Self-revealing Letters for Attractive Chest badge, Exchange 12 Female Self-revealing Letters for Attractive Pendant, Exchange 12 Female Self-revealing Letters for Attractive Finger Ring | [[npc:28174\|Loukas, Love Envoy]] (Athens City), [[npc:28175\|Annetje, Diamond Seller]] (Amsterdam City), [[npc:28176\|Evangelos, Spring Festival Ceremony Master]] (Athens City), [[npc:28177\|Hu, Benefactor]] (Athens City), [[npc:28178\|Lu Jinfa, Taoist Fortune Teller]] (Athens City) and 1 more |
 | Apr 1 - Apr 3 | 1 | April Fish | [[npc:28188\|Faesi]] (Athens City) |
-| May 1 - May 7 | 19 | Wild Stone, Silver Stone, Fire Stone, Power Stone | [[npc:28085\|Pantelis, Friendship Ambassador]] (Athens City), [[npc:29182\|Valerio, Sea Magnate]] (Venice City), [[npc:29183\|Klaus, Miner]] (Hamburg City), [[npc:28086\|Nicolau, Peasant]] (Barcelona City), [[npc:29184\|Simao, Lumberjack]] (Lisbon City) and 2 more |
+| May 1 - May 7 | 20 | Wild Stone, Silver Stone, Fire Stone, Power Stone | [[npc:28085\|Pantelis, Friendship Ambassador]] (Athens City), [[npc:29182\|Valerio, Sea Magnate]] (Venice City), [[npc:29183\|Klaus, Miner]] (Hamburg City), [[npc:28086\|Nicolau, Peasant]] (Barcelona City), [[npc:29184\|Simao, Lumberjack]] (Lisbon City) and 2 more |
 | May 25 - Jun 15 | 4 | Tsung-tse, Bamboo Leaves, Hemp String, Glutinous Rice | [[npc:28180\|Dimitrios, Dumpling King]] (Athens City), [[npc:29185\|Joen, Fisherman]] (Stockholm Dock), [[npc:28181\|Todd]] (San Francisco), [[npc:28182\|Ronaldo]] (Magellan Supply Station) |
 | Jul 1 - Jul 14 | 15 | Exchange prize (Anchovy), Exchange prize (Sardine), Exchange prize (Cod), Exchange prize (Herring) | [[npc:28050\|Konstantinos, Fishing Contest Judge]] (Athens City) |
 | Sep 1 - Oct 15 | 15 | Seafood Mooncake, Fruit Mooncake, Meat Mooncake, Assorted Mooncake | [[npc:28051\|Fotios, Mid-Autumn Festival Envoy]] (Athens City), [[npc:28183\|Smaragda, Beggar Event Envoy]] (Athens City) |

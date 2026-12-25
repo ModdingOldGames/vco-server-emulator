@@ -85,9 +85,13 @@ public static partial class GuideTables
                 "forged" => c.Name.StartsWith("IDName_XZB", StringComparison.Ordinal),
                 _ => c.Sold || c.Name.StartsWith("IDName_XZB", StringComparison.Ordinal),
             });
-        return Table(["Cannon", "Grade", "Attack", "Range", "Arc", "Reload (s)", "Price"],
-            cannons.OrderBy(c => c.Name.StartsWith("IDName_XZB", StringComparison.Ordinal) ? c.Name : "").ThenBy(c => c.Grade).Select(c => new object?[]
-            {
+        bool shop = which == "shop";
+        string[] header = shop
+            ? ["Cannon", "Grade", "Attack", "Range", "Arc", "Reload (s)", "Price", "Shipyards"]
+            : ["Cannon", "Grade", "Attack", "Range", "Arc", "Reload (s)", "Price"];
+        return Table(header,
+            cannons.OrderBy(c => c.Name.StartsWith("IDName_XZB", StringComparison.Ordinal) ? c.Name : "").ThenBy(c => c.Grade).Select(object?[] (c) =>
+            [
                 which == "boss" ? context.Name(c.Name) : Link("item", c.Name, context.Name(c.Name)),
                 c.Grade,
                 c.Attack,
@@ -95,7 +99,8 @@ public static partial class GuideTables
                 c.FireAngle,
                 c.ReloadSeconds,
                 c.Price,
-            }));
+                .. (shop ? [c.Ports.Count == 0 ? "every shipyard" : string.Join(", ", c.Ports)] : Array.Empty<object?>()),
+            ]));
     }
 
     private static string SeaAccidentName(string buff) => buff switch
@@ -197,21 +202,22 @@ public static partial class GuideTables
                 context.Data.PriceOf(ShipFittingTables.ArmourKey(a)),
             }));
 
-    /// <summary>Hull colours and sail cloths of the shipyard's dye window: silver and dye.</summary>
+    /// <summary>Hull colours and sail cloths of the shipyard's dye window: silver, paint and dyes, and the cloth sails take.</summary>
     [GuideTable("sea-dyes")]
     private static string SeaDyes(Context context, string args)
-        => Table(["Colour", "Part", "Silver", "Dye"],
+        => Table(["Colour", "Part", "Silver", "Paint and dyes", "Cloth"],
             context.Ships.Dyes.Select(d => new object?[]
             {
                 d.Label,
                 d.Sail ? "Sails" : "Hull",
                 d.Price,
-                d.Item.Length > 0 ? $"{d.ItemCount} x {context.Name(d.Item)}" : "-",
+                string.Join(", ", d.Dyes.Select(m => $"{m.Count} x {context.Name(m.Item)}")) is { Length: > 0 } list ? list : "-",
+                d.Cloth > 0 ? $"{d.Cloth} x cloth of the ship's level" : "-",
             }));
 
     /// <summary>The shipyard's supplies (paint, dyes, rebuild timber and metal) and their prices.</summary>
     [GuideTable("sea-supplies")]
     private static string SeaSupplies(Context context, string args)
         => Table(["Article", "Price"],
-            context.Ships.Supplies.Select(s => new object?[] { context.Name(s.Item) is { Length: > 0 } name ? name : s.Label, s.Price }));
+            context.Ships.Supplies.Where(s => s.Sold).Select(s => new object?[] { context.Name(s.Item) is { Length: > 0 } name ? name : s.Label, s.Price }));
 }

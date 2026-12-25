@@ -27,13 +27,20 @@ public sealed class CodexCommands : ITextCommand
             session.Send(UiPackets.Custom("CodexBusy"), "(codex busy)");
             return true;
         }
-        string Rest(int from) => string.Join(' ', words.Skip(from)).Replace('\u0003', ' ').Trim();
+        // the names in the reader's language are made beside the game from the first page on; a search waits for them
+        bool ready = book.ReadyFor(session.Text);
+        string Rest(int from) => TypedText.Of(words.Skip(from));
         switch (words[1])
         {
             case "Search":
+                if (!ready)
+                {
+                    session.Send(UiPackets.Custom("CodexBusy"), "(codex busy)");
+                    return true;
+                }
                 string query = Rest(2);
                 if (query.Length > 60) query = query[..60];
-                Send(session, "Found", Localization.LocalizedText.Json(System.Text.Json.JsonSerializer.Serialize(book.Search(query), CodexBook.Wire), session.Text));
+                Send(session, "Found", Localization.LocalizedText.Codex(System.Text.Json.JsonSerializer.Serialize(book.Search(query, text: session.Text), CodexBook.Wire), session.Text));
                 return true;
             case "Page" when words.Length >= 4:
                 Send(session, "Page", book.PageJson(words[2], words[3], session.Text));
@@ -42,7 +49,7 @@ public sealed class CodexCommands : ITextCommand
                 Send(session, "Page", book.PageJson("home", "home", session.Text));
                 return true;
             case "List" when words.Length >= 3:
-                Send(session, "List", Localization.LocalizedText.Json(System.Text.Json.JsonSerializer.Serialize(book.List(words[2], Rest(3)), CodexBook.Wire), session.Text));
+                Send(session, "List", Localization.LocalizedText.Codex(System.Text.Json.JsonSerializer.Serialize(book.List(words[2], Rest(3)), CodexBook.Wire), session.Text));
                 return true;
             default:
                 return false;

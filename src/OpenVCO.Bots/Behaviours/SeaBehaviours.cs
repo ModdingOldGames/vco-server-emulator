@@ -62,6 +62,7 @@ namespace OpenVCO.Bots.Behaviours
         private int _sailOffsBefore;
         private readonly Dictionary<int, int> _lowestHull = new Dictionary<int, int>();
         private double _repairAt;
+        private double _armourHomeAt = -1000;
         private int _aimedAt;
         private float _lastDistance;
 
@@ -144,6 +145,15 @@ namespace OpenVCO.Bots.Behaviours
                     if (c.See.ShipHullRatio < RetreatBelow)
                     {
                         c.Log($"hull at {c.See.ShipHullRatio:P0}, heading home for repairs");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
+                    // the armour breaks apart and is lost at 0: home to the yard while it holds (once in ten minutes, so a captain
+                    // without the silver for it keeps hunting)
+                    if (_target == 0 && c.Time - _armourHomeAt > 600 && Gear.ShipArmourWorn(c))
+                    {
+                        _armourHomeAt = c.Time;
+                        c.Log("ship armour badly worn, heading home for repairs");
                         _stage = Stage.Home;
                         return BehaviourResult.Running;
                     }

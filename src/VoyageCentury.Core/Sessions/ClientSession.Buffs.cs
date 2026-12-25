@@ -1,3 +1,4 @@
+using OpenVCO.Formats.I18n;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
@@ -40,9 +41,6 @@ public sealed partial class ClientSession
 
     /// <summary>Most stacks of one buff (repeated doses add up to this many times the effect) [server].</summary>
     public const int MaxBuffStacks = 3;
-
-    /// <summary>Skill experience an automatic practice buff gives per minute: this share of the next level's need [server].</summary>
-    public const int PracticePermillePerMinute = 5;
 
     public IReadOnlyCollection<string> BuffKeys => _buffs.Keys;
 
@@ -90,13 +88,14 @@ public sealed partial class ClientSession
     /// <summary>
     /// Applies a buff. A debuff is refused while an "Immune" buff runs; a "Cleanse" buff removes every debuff first. The same
     /// buff again refreshes the duration (the longer of the two) and adds a stack up to <see cref="MaxBuffStacks"/> when
-    /// <paramref name="stack"/> [server rule]; different buffs on the same stat add up.
+    /// <paramref name="stack"/> [server rule]; different buffs on the same stat add up. <paramref name="byPlayer"/>: another
+    /// player causes it, against whom a "NotInPvp" immunity (Gingerbread) does not help.
     /// </summary>
-    public bool ApplyBuff(string key, int seconds = 0, string source = "", bool stack = false)
+    public bool ApplyBuff(string key, int seconds = 0, string source = "", bool stack = false, bool byPlayer = false)
     {
         BuffDefinition? definition = Context.Data.Buffs.Find(key);
         if (definition == null || !InWorld) return false;
-        if (definition.Debuff && BuffFlag("Immune")) return false;
+        if (definition.Debuff && _buffs.Values.Any(b => b.Definition.Has("Immune") && !(byPlayer && b.Definition.Has("NotInPvp")))) return false;
         // an antidote's ward (Poisoning, US_TOXIC) keeps new poison off
         if (definition.Debuff && definition.Has("Poison") && Detoxed) return false;
         // Same-line buffs (one title, different ranks: "Deadly Sword (Rank 3)"): a stronger or equal rank replaces the active
@@ -126,8 +125,13 @@ public sealed partial class ClientSession
             int bonus = source.StartsWith("article", StringComparison.Ordinal)
                 ? stat is "HP" or "Sailors" ? BuffEffect("MedicKitPercent") : stat is "Hull" or "Sail" ? BuffEffect("RepairKitPercent") : 0
                 : source.Contains("stunt", StringComparison.Ordinal) && stat == "HP" ? BuffEffect("HealingPercent") : 0;
+            if (amount < 0) bonus = 0; // a price in health (Poisoning Potion), nothing a medic's skill raises
+            int hp = Hp, sp = Sp;
             ApplyBuffAmount(stat, amount * (100 + bonus) / 100);
+            if (Hp > hp) ShowHeal(Hp - hp);
+            if (Sp > sp) ShowHeal(Sp - sp, sp: true);
         }
+        if (definition.InstantOnly) return true;
         if (_buffs.TryGetValue(definition.Key, out ActiveBuff? active))
         {
             if (stack) active.Stacks = Math.Min(MaxBuffStacks, active.Stacks + 1);
@@ -183,17 +187,43 @@ public sealed partial class ClientSession
             SystemMessage("This can only be used on your ship at sea.");
             return true;
         }
+        if (definition.Instant.TryGetValue("HP", out int health) && health < 0 && Hp <= -health)
+        {
+            SystemMessage("You do not have enough health for this article.", SystemMessageKind.Prompt);
+            return true;
+        }
+        // nothing to restore: the kit stays in the bag, as a potion does at full health
+        if (definition.InstantOnly && definition.Instant.Keys.All(stat => stat == "HP") && Hp >= MaxHp)
+        {
+            SystemMessage("You are already at full health.");
+            return true;
+        }
+        if (definition.InstantOnly && definition.Instant.ContainsKey("Hull") && ShipHull >= ShipHullMax && ShipSail >= FleetSailMax)
+        {
+            SystemMessage("Your ship needs no repairs.");
+            return true;
+        }
         if (ItemCooling(item.Name)) return true;
         int seconds = BuffSecondsFor(item.Name, definition);
         // Blood Rage (US_EXCITE): Incitantia last longer (ClientSession.ProfessionStunts).
         if (seconds > 0) seconds += BloodRageSecondsPerLevel * UniqueSkillLevel("US_EXCITE");
         ApplyBuff(definition.Key, seconds, "article " + item.Name);
-        SystemMessage($"{(definition.Title.Length > 0 ? definition.Title.TrimEnd('.') : definition.Key)}: {(definition.Text.Length > 0 ? definition.Text : "in effect")}");
+        if (definition.Has("Party")) SharePartyBuff(definition, item.Name);
+        SystemMessage($"{BuffName(definition)}: {(definition.Text.Length > 0 ? EffectText(definition.Text) : Tr("in effect"))}");
         StartItemCooling(item.Name);
         TakeFromBag(index, 1, "(buff article used)");
         Save();
         Log.Info(Tag, $"{Name} uses {item.Name} -> buff {definition.Key}");
         return true;
+    }
+
+    /// <summary>Windspeed Medicine works for "all teammates ... in the same scene" [article text]: the same instance copy, on
+    /// land or at sea like the user, and alive.</summary>
+    private void SharePartyBuff(BuffDefinition definition, string article)
+    {
+        foreach (ClientSession mate in Team?.Members.Where(m => m != this && m.InWorld && m.Hp > 0 && m.Scene == Scene && m.Copy == Copy && m.AtSea == AtSea).ToList() ?? [])
+            if (mate.ApplyBuff(definition.Key, 0, "article " + article))
+                mate.SystemMessage($"{Name} shares {mate.BuffName(definition)} with the party.");
     }
 
     /// <summary>Incitantia come in three strengths of one buff: the stronger the longer [server].</summary>
@@ -224,13 +254,16 @@ public sealed partial class ClientSession
                 if (tick.Every > 0 && buff.Age % tick.Every == 0) ApplyBuffAmount(tick.Stat, tick.Amount * buff.Stacks);
             // Ignite / Chaos / Leak (sea battle accidents) hurt the ship every second (ClientSession.SeaWeapons.cs).
             SeaAccidentTick(buff.Definition.Key, buff.Stacks);
-            if (buff.Definition.Practice is { } skill && buff.Age % 60 == 0 && SkillLevel(skill) > 0)
-                GainSkillExperience(skill, Math.Max(1, Rule.Skills.ExperienceToNext(SkillLevel(skill)) * PracticePermillePerMinute / 1000), floating: false);
             if (Hp <= 0) break;
         }
     }
 
-    private static string BuffName(BuffDefinition definition) => definition.Title.Length > 0 ? definition.Title.TrimEnd('.') : definition.Key;
+    /// <summary>An effect's title in this player's language.</summary>
+    private string BuffName(BuffDefinition definition) => definition.Title.Length > 0 ? EffectText(definition.Title).TrimEnd('.', '。') : definition.Key;
+
+    /// <summary>A title or description out of the 0.70 effect list. Those are kept in the hover table, by their text with a hole
+    /// for every number, as the client looks them up for the effect's tip.</summary>
+    private string EffectText(string english) => English ? english : HoverText.Translate(Text, english, _ => "") ?? Text.Translate(english);
 
     private void ApplyBuffAmount(string stat, int amount)
     {
@@ -328,7 +361,8 @@ public sealed partial class ClientSession
         foreach (SavedBuff saved in Character.Buffs ?? [])
         {
             BuffDefinition? definition = Context.Data.Buffs.Find(saved.Key);
-            if (definition == null) continue;
+            // saves from before 2026-12-24 kept a cell for instant kits ("LH" of the Large high level first-aid kit)
+            if (definition == null || definition.InstantOnly) continue;
             long ends = definition.RealTime ? saved.Until : GameClock.TickCount64 + saved.Left * 1000L;
             if (definition.RealTime ? saved.Until <= now : saved.Left <= 0) continue;
             _buffs[definition.Key] = new ActiveBuff { Definition = definition, Ends = ends, Stacks = Math.Clamp(saved.Stacks, 1, MaxBuffStacks), Source = "saved" };

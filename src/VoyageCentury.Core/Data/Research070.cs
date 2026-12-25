@@ -66,8 +66,8 @@ public sealed class ProfessionRule
     public List<int> Land { get; set; } = [];
     public List<int> Sea { get; set; } = [];
     public List<int> Make { get; set; } = [];
-    public int HpPerLevel { get; set; } = 10;
-    public int SpPerLevel { get; set; } = 5;
+    public int HpPerLevel { get; set; } = 10; // +10 HP a profession level, research secA #5 (vc.woniu.com/5d/5d.htm, 2008-05) [high]
+    public int SpPerLevel { get; set; } = 5; // +5 SP a profession level, research secA #5 (vc.woniu.com/5d/5d.htm, 2008-05) [high]
     public List<int> FreeResetLevels { get; set; } = [];
     public string Source { get; set; } = "";
 
@@ -103,35 +103,35 @@ public sealed class ColonyTalentRule
 public sealed class ColonyRule070
 {
     /// <summary>A new level-0 colony must reach level 1 within this many hours or it vanishes.</summary>
-    public int FoundingDeadlineHours { get; set; } = 48;
+    public int FoundingDeadlineHours { get; set; } = 48; // research secD (gamesindustry.biz 2008-12-09; vc.woniu.com/2j/zmsd_1.htm) [high]
     /// <summary>A colony whose fund cannot pay its upkeep for this many hours in a row vanishes.</summary>
-    public int UnpaidHours { get; set; } = 48;
+    public int UnpaidHours { get; set; } = 48; // research secD (gamesindustry.biz 2008-12-09) [high]
     /// <summary>Upkeep taken from the fund every hour, per colony level [server: the amount is not documented].</summary>
     public long HourlyUpkeepPerLevel { get; set; } = 5000;
     public int IndexPerLevel { get; set; } = 100;
     public int IndexMax { get; set; } = 1000;
-    public long CornerstonePrice { get; set; } = 50_000_000;
+    public long CornerstonePrice { get; set; } = 50_000_000; // research secD (vc.woniu.com/2j/zmsd_1.htm) [high]
     public List<int> TaxDecreasePercent { get; set; } = [3, 6];
     /// <summary>Level 12 colony materials that raise each development index when delivered.</summary>
     public Dictionary<string, List<string>> IndexMaterials { get; set; } = [];
     public int IndexPerMaterial { get; set; } = 1;
-    public int SiegeMinutes { get; set; } = 120;
+    public int SiegeMinutes { get; set; } = 120; // research secD (vc.woniu.com) [high]
     /// <summary>Days (0 Sunday .. 6 Saturday) of the weekend siege window (research secD #5 [high]: weekend only) and its
     /// start hour [server: no source gives the hour; the port sieges' Saturday 20:00].</summary>
     public List<int> SiegeDays { get; set; } = [6, 0];
     public int SiegeHour { get; set; } = 20;
-    public int Sites { get; set; } = 33;
+    public int Sites { get; set; } = 33; // research secD; secA #1 (vc.woniu.com) [high]
     public string Source { get; set; } = "";
 }
 
 public sealed class FleetRule070
 {
-    public long CreateFee { get; set; } = 100_000;
-    public int MaxMembers { get; set; } = 20;
-    public int MaxPerGuild { get; set; } = 10;
-    public long DailyUpkeep { get; set; } = 10_000;
-    public int UpkeepHour { get; set; } = 20;
-    public int UnpaidDays { get; set; } = 3;
+    public long CreateFee { get; set; } = 100_000; // research secF #0 (vc.woniu.com/jjzl/jd.html, 2008-05) [high]
+    public int MaxMembers { get; set; } = 20; // research secF #0 (vc.woniu.com) [high]
+    public int MaxPerGuild { get; set; } = 10; // research secF #0 (vc.woniu.com) [high]
+    public long DailyUpkeep { get; set; } = 10_000; // research secF #0-1 (vc.woniu.com) [high]
+    public int UpkeepHour { get; set; } = 20; // research secF #0-1 (vc.woniu.com) [high]
+    public int UnpaidDays { get; set; } = 3; // research secF #0-1 (vc.woniu.com) [high]
     /// <summary>Oslo Fleet Contention (research secF #1 [high]): 20 bases; a Devil base scores 1 point a tick, a Hades base 5.</summary>
     public int Bases { get; set; } = 20;
     public int DevilPoints { get; set; } = 1;
@@ -149,17 +149,17 @@ public sealed class FleetRule070
 
 public sealed class SailorBarRule070
 {
-    public int QuizMinLevel { get; set; } = 20;
+    public int QuizMinLevel { get; set; } = 20; // research secF #4 (vc.woniu.com/jjzl/slz.html) [high]
     public List<string> BoatNames { get; set; } = [];
-    public int StakeStep { get; set; } = 20;
-    public int StakeMax { get; set; } = 200;
+    public int StakeStep { get; set; } = 20; // research secF #4 (vc.woniu.com/jjzl/slz.html) [high]
+    public int StakeMax { get; set; } = 200; // research secF #4 (vc.woniu.com/jjzl/slz.html) [high]
     public string Source { get; set; } = "";
 }
 
 public sealed class MarketRule070
 {
-    public long StallSilverCap { get; set; } = 2_100_000_000;
-    public int PointConsignmentCap { get; set; } = 750;
+    public long StallSilverCap { get; set; } = 2_100_000_000; // research secF #3 (vc.woniu.com 2009-09-17) [high]
+    public int PointConsignmentCap { get; set; } = 750; // research secF #3 (vc.woniu.com 2009-09-17) [high]
     public string Source { get; set; } = "";
 }
 
@@ -187,16 +187,16 @@ public sealed class ArenaRules070
 /// <summary>Seville Honor Arena (Sep 2009 v0.70): the weekly 1-v-1 cups.</summary>
 public sealed class HonorArenaRule
 {
-    public int MinLevel { get; set; } = 100;
-    public long Fee { get; set; } = 5_000_000;
+    public int MinLevel { get; set; } = 100; // research secE #2 (vc.woniu.com/jjzl/ryjjc.html, 2009-09) [high]
+    public long Fee { get; set; } = 5_000_000; // research secE #2 [high]
     /// <summary>Weekday (0 Sunday .. 6 Saturday) and hour of the land and sea cups.</summary>
     public int LandDay { get; set; } = 4;
     public int LandHour { get; set; } = 19;
     public int SeaDay { get; set; }
     public int SeaHour { get; set; } = 14;
-    public int Rounds { get; set; } = 3;
-    public int PrepSeconds { get; set; } = 60;
-    public int RoundSeconds { get; set; } = 300;
+    public int Rounds { get; set; } = 3; // research secE #2 [high]
+    public int PrepSeconds { get; set; } = 60; // research secE #2 [high]
+    public int RoundSeconds { get; set; } = 300; // research secE #2 [high]
     public bool TimeoutByDamage { get; set; } = true;
     public bool PetsOnLand { get; set; } = true;
     public string Source { get; set; } = "";
@@ -205,8 +205,8 @@ public sealed class HonorArenaRule
 public sealed class RomanArenaRule
 {
     public List<int> Days { get; set; } = [5, 6, 0];
-    public int StartHour { get; set; } = 20;
-    public int EndHour { get; set; } = 22;
+    public int StartHour { get; set; } = 20; // research secE #0 (vc.woniu.com/jjzl) [high]
+    public int EndHour { get; set; } = 22; // research secE #0 (vc.woniu.com/jjzl) [high]
     public string Title { get; set; } = "European War God";
     public string TieBreak { get; set; } = "";
     public string Source { get; set; } = "";
@@ -219,7 +219,7 @@ public sealed class GloryArenaRule
     public List<int> Days { get; set; } = [3, 6];
     public int Hour { get; set; } = 20;
     public int LosePoints { get; set; }
-    public int Bracket { get; set; } = 16;
+    public int Bracket { get; set; } = 16; // research secE #1 (vc.woniu.com/jjzl/grjjc.html) [high]
     public string Source { get; set; } = "";
 }
 
@@ -237,12 +237,12 @@ public sealed class InstanceRule070
 public sealed class KeyRule070
 {
     public string HeartItem { get; set; } = "propDJ3133";
-    public int HeartsPerKey { get; set; } = 4;
+    public int HeartsPerKey { get; set; } = 4; // research secC #3 (hhsj.52pk.com 2008-03) [high]
     public string KeyItem { get; set; } = "Prop00018";
     public int ChestScene { get; set; } = 1601025;
     public string ChestKey { get; set; } = "Prop00021";
-    public int Chests { get; set; } = 5;
-    public int ChestFailPercent { get; set; } = 25;
+    public int Chests { get; set; } = 5; // research secC #6 (hhsj.52pk.com 2008-03) [high]
+    public int ChestFailPercent { get; set; } = 25; // [server]
     public string Source { get; set; } = "";
 }
 
@@ -287,10 +287,10 @@ public sealed class BossRule
 
 public sealed class PatchRule070
 {
-    public int SkillCap { get; set; } = 120;
-    public int CannonHitCap { get; set; } = 250;
-    public int PyramidBossDropMultiplier { get; set; } = 2;
-    public long MayanTicketPrice { get; set; } = 17_500_000;
+    public int SkillCap { get; set; } = 120; // research secA #2 (0.30 Doom Treasure, 2008-01-19) [high]
+    public int CannonHitCap { get; set; } = 250; // research secA #10 (vc.woniu.com 2009-09-17) [high]
+    public int PyramidBossDropMultiplier { get; set; } = 2; // research secA #10 (vc.woniu.com 2009-09-17) [high]
+    public long MayanTicketPrice { get; set; } = 17_500_000; // research secA #10: halved 35M -> 17.5M (vc.woniu.com 2009-09-17) [high]
     public string Source { get; set; } = "";
 }
 

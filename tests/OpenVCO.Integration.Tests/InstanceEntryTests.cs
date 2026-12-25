@@ -1,6 +1,7 @@
 using System.Reflection;
 using OpenVCO.Client;
 using OpenVCO.Protocol;
+using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -164,6 +165,11 @@ public sealed class InstanceEntryTests
     [Client070InstallFact]
     public void Instance_portals_arrive_at_the_start_of_the_first_floor()
     {
+        // a server with a rooms folder of its own in the same process keeps its doors to itself (RoomTests ran first: failed here)
+        EmulatorSettings other = EmulatorSettings.Load(TestEnvironment.RepositoryRoot, Path.Combine(TestEnvironment.RepositoryRoot, "config", "emulator.json"));
+        other.World.RoomsFolder = Path.Combine("tests", "no-such-rooms");
+        Assert.NotSame(SceneLinks.Load(Context.Settings), SceneLinks.Load(other));
+        Assert.Same(SceneLinks.Load(Context.Settings), SceneLinks.Load(Context.Settings));
         var instances = InstanceDirectory.Of(Context);
         SceneLinkData links = SceneLinks.Load(Context.Settings);
         int checkedPortals = 0;

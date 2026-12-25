@@ -47,6 +47,49 @@ public sealed class HotbarLandSeaTests
         lock (World.Sync) return action(Find(account)!);
     }
 
+    /// <summary>Cod 2026-12-24 UI-07: an icon put on a used cell must not delete the one that lies there.</summary>
+    [ClientInstallFact]
+    public async Task An_icon_on_a_used_cell_never_deletes_the_other()
+    {
+        using GameClient client = await JoinAsync("hbswap");
+        OnServer("hbswap", s =>
+        {
+            s.Character.Shortcuts.Clear();
+            for (int cell = 0; cell < 3; cell++) s.Character.Shortcuts[cell] = new ShortcutEntry { Kind = 3, Name = "Item" + cell };
+            s.SendShortcuts();
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).Count == 3, Wait), Show(client));
+
+        // onto a used cell: the two change places; onto an empty one (another page): it moves
+        client.Command("MoveShortcut 0 2");
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(2) == "Item0", Wait), Show(client));
+        Assert.Equal("Item2", Bar(client)[0]);
+        client.Command("MoveShortcut 0 30");
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(30) == "Item2", Wait), Show(client));
+        Assert.Equal(3, Bar(client).Count);
+        // an empty source, its own cell, cells that do not exist: nothing is lost
+        foreach (string odd in new[] { "MoveShortcut 5 1", "MoveShortcut 1 1", "MoveShortcut 1 48", "MoveShortcut 1 -1" }) client.Command(odd);
+
+        // a new icon from a window: the old one goes to the first free cell of that page
+        client.Command("AddShortcut 1 3 New");
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(1) == "New", Wait), Show(client));
+        Assert.Equal("Item1", Bar(client)[0]);
+        Assert.Equal(4, Bar(client).Count);
+
+        // a full bar takes nothing over another icon
+        OnServer("hbswap", s =>
+        {
+            for (int cell = 0; cell < ClientSession.HotbarCells; cell++) s.Character.Shortcuts.TryAdd(cell, new ShortcutEntry { Kind = 3, Name = "Fill" + cell });
+            s.SendShortcuts();
+            return 0;
+        });
+        client.Command("AddShortcut 1 3 Newer");
+        await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(0.5));
+        Assert.Equal("New", Bar(client)[1]);
+        Assert.Equal(ClientSession.HotbarCells, Bar(client).Count);
+    }
+
     /// <summary>The client's Shortcut table as cell -> name.</summary>
     private static Dictionary<int, string> Bar(GameClient client)
     {
@@ -268,16 +311,22 @@ public sealed class HotbarLandSeaTests
             s.EnterScene(AthensSuburb);
             return 0;
         });
-        // the land bar never takes it
+        // the land bar never takes it: dropped there it goes to the sea bar (Cod 2026-12-24), here to the cell asked for
         Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(0) == ClientSession.LandAttackFunction, Wait), Show(client));
+        OnServer("hbmine", s => s.Character.SeaShortcuts!.Remove(ClientSession.LayMineSlot));
         client.Command("AddShortcut 6 101 " + LayMine);
         await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(0.5));
         Assert.DoesNotContain(LayMine, Bar(client).Values);
         OnServer("hbmine", s =>
         {
             Assert.DoesNotContain(s.Character.Shortcuts.Values, e => e.Name == LayMine);
+            Assert.Equal(LayMine, s.Character.SeaShortcuts![6].Name);
             return 0;
         });
+        // again: it is there already, no second one
+        client.Command("AddShortcut 7 101 " + LayMine);
+        await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(0.5));
+        Assert.Equal(1, OnServer("hbmine", s => s.Character.SeaShortcuts!.Values.Count(e => e.Name == LayMine)));
 
         OnServer("hbmine", s =>
         {

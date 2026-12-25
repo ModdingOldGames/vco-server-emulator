@@ -158,7 +158,7 @@ public sealed class ShipsReputationTests
             session.ApplyForNobility(aiolia);
             return 0;
         });
-        Assert.True(await HearAsync(noble, "enough money to pay for the title application"), "no 0.70 fee refusal");
+        Assert.True(await HearAsync(noble, "your silver does not cover it"), "no 0.70 fee refusal");
         OnServer(_ =>
         {
             ClientSession session = Session("Itnobletitle");

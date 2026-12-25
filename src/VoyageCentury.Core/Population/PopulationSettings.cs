@@ -35,6 +35,10 @@ public sealed class PopulationSettings
     /// </summary>
     public bool IdleSpells { get; set; } = true;
 
+    /// <summary>New bots draw a profession and a weapon that mostly fits it (BotProfession). False: the profession by persona
+    /// and the weapon by chance, as before.</summary>
+    public bool ProfessionWeapons { get; set; } = true;
+
     /// <summary>Most full (client-driven) bots at once.</summary>
     public int MaxFullBots { get; set; } = 20;
 

@@ -45,6 +45,24 @@ Research comes from many eras of the game. Every value must keep its source and 
 
 Never invent a number without marking it as an estimate.
 
+### Write the original beside every value you change or add
+
+The 0.70 server's numbers were never available. So for every value, the repository must say where it came from. Whoever
+changes or adds a gameplay value records it in the same commit:
+
+- **A row in the value ledger** (`docs/values/*.csv`, see `docs/values/README.md`). It gives our value; the 0.70 client
+  value, the 2005-2009 value and the BBO value (`unknown` where nobody knows, never a guess); the class (original 0.70 /
+  period source / BBO / estimate / Reborn change / Reborn addition); the source; the reason; and the date of the owner's
+  decision.
+- **For a constant in code**, a short comment with its source as well, in the style of the file (`[client]`, `[high]`,
+  `[estimate]`, `[BBO live]`, owner date).
+- **The BBO value is always recorded**, even when we choose another one. Measured BBO data goes into
+  `docs/research/bbo-measured/` through its import, with the date of the data.
+- **No names of real players** in sources. Write "BBO live measurement" and the checkpoint, not the character's name.
+
+`ValueLedgerTests` fails when a ledger key no longer exists or its file holds a different value. Update the row when you
+change the value.
+
 ## Assets
 
 No original or BBO game assets go into git. The client reads them from the user's own 0.70 install

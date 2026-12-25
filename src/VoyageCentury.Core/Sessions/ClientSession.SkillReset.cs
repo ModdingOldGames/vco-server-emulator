@@ -194,7 +194,7 @@ public sealed partial class ClientSession
     private bool GearHolds(string skill, int level)
     {
         IEnumerable<string> worn = (Character.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Select(item => item.Name) ?? [])
-            .Concat([Character.ShipRam, Character.ShipHook, Character.ShipNet?.Name ?? ""]);
+            .Concat([Character.ShipRam, Character.ShipHook, Character.ShipThrower, Character.ShipNet?.Name ?? ""]);
         foreach (string name in worn.Where(name => name.Length > 0))
         {
             if (ItemCatalog.Find(name) is not { } item) continue;

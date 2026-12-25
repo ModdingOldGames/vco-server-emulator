@@ -29,6 +29,7 @@ public sealed class ItemModelFallbackTests
             new() { Name = "Hat", Type = PropertyType.U32 }, new() { Name = "CapColor", Type = PropertyType.U8 },
             new() { Name = "RightHand", Type = PropertyType.U32 }, new() { Name = "Desc", Type = PropertyType.LongString },
             new() { Name = "ShipModel", Type = PropertyType.U32 }, new() { Name = "S/Color", Type = PropertyType.U32 },
+            new() { Name = "S/SailTex", Type = PropertyType.U32 },
         ]);
         return schema;
     }
@@ -92,6 +93,18 @@ public sealed class ItemModelFallbackTests
         PropertySchema schema = Schema();
         byte[] got = Table.Rewrite(ServerPackets.ObjectProperties(schema, 7, new Dictionary<string, object> { ["ShipModel"] = model, ["S/Color"] = colour }), schema);
         Assert.Equal(ServerPackets.ObjectProperties(schema, 7, new Dictionary<string, object> { ["ShipModel"] = Table.For(model), ["S/Color"] = expected }), got);
+    }
+
+    [Theory]
+    [InlineData(2990003, 2910004)] // the Black Pennant's cloth: 0.70's red one
+    [InlineData(2990888, 2900000)] // not in the table: plain cloth
+    [InlineData(2920003, 2920003)]
+    public void A_sail_cloth_of_ours_is_sent_as_a_070_cloth(int cloth, int expected)
+    {
+        PropertySchema schema = Schema();
+        var table = new ItemModelFallbacks(new Dictionary<int, int> { [2990003] = 2910004 });
+        byte[] got = table.Rewrite(ServerPackets.ObjectProperties(schema, 7, new Dictionary<string, object> { ["ShipModel"] = 2011032, ["S/Color"] = 2, ["S/SailTex"] = cloth }), schema);
+        Assert.Equal(ServerPackets.ObjectProperties(schema, 7, new Dictionary<string, object> { ["ShipModel"] = 2011032, ["S/Color"] = 2, ["S/SailTex"] = expected }), got);
     }
 
     [Fact]

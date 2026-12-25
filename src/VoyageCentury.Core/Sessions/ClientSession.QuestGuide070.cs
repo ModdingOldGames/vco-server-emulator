@@ -69,7 +69,7 @@ public sealed partial class ClientSession
     {
         int group = IsV070 ? GuideGroupOf(progress.Id) : 0;
         if (group <= 0) return 1;
-        QuestDefinition? quest = QuestBook.Find(progress.Id);
+        QuestDefinition? quest = QuestBook.TaskOf(progress);
         int state = quest != null && QuestSatisfied(quest, progress) ? GuideDone : GuideOpen;
         return int.Parse($"{state}{GuideKind(group):00}00{group}", System.Globalization.CultureInfo.InvariantCulture);
     }

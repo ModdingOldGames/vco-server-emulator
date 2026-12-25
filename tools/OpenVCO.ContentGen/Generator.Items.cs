@@ -1,3 +1,4 @@
+using OpenVCO.Formats.I18n;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -51,10 +52,13 @@ public sealed partial class Generator
 
         // Prices: the FAQ's observed buy prices (median over ports); levels from the wiki, else the bale icon tier.
         var prices = new Dictionary<string, List<int>>();
+        var aliased = new Dictionary<string, int>();
         foreach (FanPort port in _faq?.Ports ?? new List<FanPort>())
             foreach (FanEntry good in port.Goods)
                 if (good.Price is int p && FindBale(good.Name) is { } bale)
                 {
+                    // a good known by an alias has its own price, but does not move the prices guessed from its level
+                    if (Curated.GoodsAliases.ContainsKey(good.Name)) { aliased.TryAdd(bale.Key, p); continue; }
                     if (!prices.TryGetValue(bale.Key, out List<int>? list)) prices[bale.Key] = list = new List<int>();
                     list.Add(p);
                 }
@@ -64,6 +68,10 @@ public sealed partial class Generator
         int LevelOf(string key, int icon) => levels.TryGetValue(key, out int l) ? l : Math.Max(1, icon / 100 % 100);
         var perLevel = prices.GroupBy(p => LevelOf(p.Key, _bales.Values.First(b => b.Key == p.Key).Icon))
             .ToDictionary(g => g.Key, g => Median(g.SelectMany(x => x.Value).ToList()));
+
+        foreach ((string key, int p) in aliased)
+            if (prices.TryGetValue(key, out List<int>? others)) others.Add(p);
+            else prices[key] = new List<int> { p };
 
         foreach ((string key, int icon) in _bales.Values.OrderBy(b => b.Key))
         {
@@ -76,6 +84,10 @@ public sealed partial class Generator
                 {
                     price = Median(seen);
                     source = $"price: median of {seen.Count} FAQ buy price(s) [gamefaqs-vken85, medium]";
+                }
+                else if (Curated.BboGoodsPrices.TryGetValue(key, out price))
+                {
+                    source = "price: BBO trader shelf, checkpoint 20261225T0655Z [bbo-live], owner's decision 2026-12-25 (no 2007 price)";
                 }
                 else
                 {
@@ -119,11 +131,13 @@ public sealed partial class Generator
 
     private (string Key, int Icon)? FindBale(string name)
     {
-        string n = ItemNorm(name);
+        string n = ItemNorm(TextFixes.Apply(Curated.GoodsAliases.GetValueOrDefault(name.Trim(), name)));
         if (_bales.TryGetValue(n, out var hit)) return hit;
         if (n.EndsWith("s") && _bales.TryGetValue(n[..^1], out hit)) return hit;
         if (_bales.TryGetValue(n + "s", out hit)) return hit;
-        return null;
+        // "Lichee(Lychee)": the FAQ's second spelling
+        int bracket = name.IndexOf('(');
+        return bracket > 0 ? FindBale(name[..bracket]) : null;
     }
 
     private static int Median(List<int> values)

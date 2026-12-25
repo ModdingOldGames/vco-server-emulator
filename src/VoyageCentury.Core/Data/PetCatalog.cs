@@ -205,51 +205,51 @@ public sealed class PetCatalog
 /// <summary>pets.json "Rules": the chosen ruleset (sources in "RuleSources" and docs/pets.md).</summary>
 public sealed class PetRuleSet
 {
-    public int CatchSeconds { get; set; } = 60;
-    public float CatchRange { get; set; } = 10;
-    public int CatchRespawnSeconds { get; set; } = 1800;
-    public int CatchRespawnMaxSeconds { get; set; } = 3600;
-    public int TamablesPerSpot { get; set; } = 3;
-    public int SatiationPerMinute { get; set; } = 1;
-    public int SatiationOnDismiss { get; set; } = 1;
-    public int FoodSatiation { get; set; } = 1;
-    public float FeedRange { get; set; } = 10;
-    public int FullFrom { get; set; } = 70;
-    public int HungryBelow { get; set; } = 50;
-    public int FullLoyaltyMinutes { get; set; } = 30;
-    public int HungryLoyaltyMinutes { get; set; } = 5;
-    public int HealthLossMinutes { get; set; } = 15;
-    public int StartGorge { get; set; } = 80;
-    public int StartHealth { get; set; } = 100;
-    public int StartFealty { get; set; } = 60;
-    public int ObedientFealty { get; set; } = 30;
-    public int LevelUpFealty { get; set; } = 10;
-    public int MaxLevel { get; set; } = 100;
-    public int ExperiencePerMinute { get; set; } = 1;
-    public int ExperienceMultiplier { get; set; } = 12;
-    public int ExperienceAdd { get; set; } = 6;
-    public int BattleExperienceBase { get; set; } = 1000;
-    public int BattleExperienceDivisor { get; set; } = 250;
-    public int BattleExperienceMax { get; set; } = 5;
-    public int DeathFealtyLoss { get; set; } = 12;
-    public int DeathWaitSeconds { get; set; } = 300;
-    public int HpRegenSeconds { get; set; } = 3;
-    public int FullAttackPercent { get; set; } = 120;
+    public int CatchSeconds { get; set; } = 60; // [Snail 2006] (pets.json RuleSources)
+    public float CatchRange { get; set; } = 10; // [estimate] (pets.json RuleSources)
+    public int CatchRespawnSeconds { get; set; } = 1800; // [estimate] 30-60 min (pets.json RuleSources)
+    public int CatchRespawnMaxSeconds { get; set; } = 3600; // [estimate] 30-60 min (pets.json RuleSources)
+    public int TamablesPerSpot { get; set; } = 3; // [estimate] (pets.json RuleSources)
+    public int SatiationPerMinute { get; set; } = 1; // [IGG 2008] (pets.json RuleSources)
+    public int SatiationOnDismiss { get; set; } = 1; // [IGG 2007] (pets.json RuleSources)
+    public int FoodSatiation { get; set; } = 1; // [IGG 2008] (pets.json RuleSources)
+    public float FeedRange { get; set; } = 10; // [IGG 2008] (pets.json RuleSources)
+    public int FullFrom { get; set; } = 70; // [IGG 2008] (pets.json RuleSources)
+    public int HungryBelow { get; set; } = 50; // [IGG 2008] (pets.json RuleSources)
+    public int FullLoyaltyMinutes { get; set; } = 30; // [IGG 2007] (pets.json RuleSources)
+    public int HungryLoyaltyMinutes { get; set; } = 5; // [IGG 2007] (pets.json RuleSources)
+    public int HealthLossMinutes { get; set; } = 15; // [IGG 2008] (pets.json RuleSources)
+    public int StartGorge { get; set; } = 80; // [estimate] (pets.json RuleSources)
+    public int StartHealth { get; set; } = 100; // [estimate] (pets.json RuleSources)
+    public int StartFealty { get; set; } = 60; // [estimate] (pets.json RuleSources)
+    public int ObedientFealty { get; set; } = 30; // [estimate] (pets.json RuleSources)
+    public int LevelUpFealty { get; set; } = 10; // [IGG 2008] (pets.json RuleSources)
+    public int MaxLevel { get; set; } = 100; // [IGG 2008] (pets.json RuleSources)
+    public int ExperiencePerMinute { get; set; } = 1; // [IGG 2008] (pets.json RuleSources)
+    public int ExperienceMultiplier { get; set; } = 12; // [IGG 2008] next = level x 12 + 6 (pets.json RuleSources)
+    public int ExperienceAdd { get; set; } = 6; // [IGG 2008] next = level x 12 + 6 (pets.json RuleSources)
+    public int BattleExperienceBase { get; set; } = 1000; // [IGG 2008] (pets.json RuleSources)
+    public int BattleExperienceDivisor { get; set; } = 250; // [IGG 2008] (pets.json RuleSources)
+    public int BattleExperienceMax { get; set; } = 5; // [IGG 2008] (pets.json RuleSources)
+    public int DeathFealtyLoss { get; set; } = 12; // [IGG 2007] [IGG 2008] (pets.json RuleSources)
+    public int DeathWaitSeconds { get; set; } = 300; // [IGG 2008] (pets.json RuleSources)
+    public int HpRegenSeconds { get; set; } = 3; // [IGG 2008] (pets.json RuleSources)
+    public int FullAttackPercent { get; set; } = 120; // [IGG 2008] (pets.json RuleSources)
     public int FullDefencePercent { get; set; } = 90;
     public int HungryAttackPercent { get; set; } = 80;
     public int HungryDefencePercent { get; set; } = 80;
-    public int HpGrowthMin { get; set; } = 40;
+    public int HpGrowthMin { get; set; } = 40; // [estimate] around IGG 2008 46 (pets.json RuleSources)
     public int HpGrowthMax { get; set; } = 52;
     public int StatGrowthTenthsMin { get; set; }
-    public int StatGrowthTenthsMax { get; set; } = 40;
-    public float FollowRunBeyond { get; set; } = 5;
+    public int StatGrowthTenthsMax { get; set; } = 40; // [estimate] 0-4 a level, IGG 2008 (pets.json RuleSources)
+    public float FollowRunBeyond { get; set; } = 5; // [IGG 2008] (pets.json RuleSources)
     public float FollowStopWithin { get; set; } = 1;
-    public float ActiveRange { get; set; } = 10;
+    public float ActiveRange { get; set; } = 10; // [IGG 2008] [client] (pets.json RuleSources)
     public int AttackSeconds { get; set; } = 2;
-    public int MaxBagSlots { get; set; } = 10;
+    public int MaxBagSlots { get; set; } = 10; // [client] (pets.json RuleSources)
     public int MaxPets { get; set; }
-    public int AutoFeedBelow { get; set; } = 12;
-    public int AutoHealthBelow { get; set; } = 64;
+    public int AutoFeedBelow { get; set; } = 12; // [client] AutoRecover.ini (pets.json RuleSources)
+    public int AutoHealthBelow { get; set; } = 64; // [client] AutoRecover.ini (pets.json RuleSources)
 
     /// <summary>EXP from level L to L+1: L * 12 + 6 [IGG 2008].</summary>
     public int ExperienceToNext(int level) => level * ExperienceMultiplier + ExperienceAdd;

@@ -18,14 +18,68 @@ public sealed partial class Generator
     private sealed class AresTable070
     {
         public int Id { get; set; }
+        /// <summary>
+        /// The 25 errands of 2026-12-25 (they were a guessed parcel to another master, or a wrong target): the last step keeps
+        /// the task's id, pay and follow-ups, and the steps before it are new ids (StepOf). So a save that has the task open or
+        /// done stays right. The expeditions before them number the other way round: the first step has the id.
+        /// </summary>
+        public bool KeepId { get; set; }
+        /// <summary>Pay that replaces a wrong one, with its source.</summary>
+        public AresReward070? Reward { get; set; }
         public List<StoryStep070> Steps { get; set; } = new();
         public List<string>? Notes { get; set; }
+    }
+
+    private sealed class AresReward070
+    {
+        public int? Gold { get; set; }
+        public int? Experience { get; set; }
+        public string? Skill { get; set; }
+        public int? Reputation { get; set; }
+        public int? Amity { get; set; }
+        /// <summary>Articles added to the pay ("key*amount").</summary>
+        public List<string>? Items { get; set; }
+        /// <summary>The articles paid before belong to another task: only Items and OneOf are paid.</summary>
+        public bool Clear { get; set; }
+        /// <summary>One of these, as the captain chooses (the source gives a random one).</summary>
+        public List<string>? OneOf { get; set; }
+        public string Source { get; set; } = "";
+    }
+
+    private void ApplyAresReward070(QuestOut quest, AresReward070 pay)
+    {
+        string was = $"{quest.Gold} silver, {quest.Experience} {quest.Skill}, reputation {quest.Reputation}, amity {quest.Amity}";
+        quest.Gold = pay.Gold ?? quest.Gold;
+        quest.Experience = pay.Experience ?? quest.Experience;
+        quest.Skill = pay.Skill ?? quest.Skill;
+        quest.Reputation = pay.Reputation ?? quest.Reputation;
+        quest.Amity = pay.Amity ?? quest.Amity;
+        if (pay.Clear) (quest.RewardItems, quest.RewardChoice) = (null, null);
+        if (pay.Items is { Count: > 0 } items)
+            foreach ((string name, int amount) in ParseStoryAmounts(items))
+            {
+                if (!KnownItem(name) && _client.Name(name) == null) throw new FormatException($"Ares pay of {quest.Id}: {name} is no article");
+                (quest.RewardItems ??= []).RemoveAll(i => i.Name == name);
+                quest.RewardItems.Add(new QuestItemOut { Name = name, Amount = amount });
+            }
+        if (pay.OneOf is { Count: > 0 } choice)
+        {
+            foreach ((string name, int amount) in ParseStoryAmounts(choice))
+            {
+                if (!KnownItem(name) && _client.Name(name) == null) throw new FormatException($"Ares pay of {quest.Id}: {name} is no article");
+                (quest.RewardItems ??= []).Add(new QuestItemOut { Name = name, Amount = amount, Choice = pay.Items is { Count: > 0 } ? true : null });
+            }
+            quest.RewardChoice = true;
+        }
+        quest.Source += $"; pay {pay.Source} (was {was}) (ares-journal-070.json)";
     }
 
     /// <summary>First step of a split expedition -&gt; its last step, where the rewards are paid (the drawing pass reads it).</summary>
     private readonly Dictionary<int, int> _rewardStep070 = new();
 
     private static readonly Regex ExpeditionVisit = new(@"objective: visit \d+ [^;|]*\(expedition title\) \[low\]");
+
+    private static readonly Regex GuessedParcel = new(@"objective: deliver a parcel to [^;|]* \[low\]");
 
     private void ApplyAresJournal070()
     {
@@ -36,19 +90,23 @@ public sealed partial class Generator
         List<HandNpc> hand = HandNpcs();
         var log = new List<string>();
         int done = 0, steps = 0, created0 = _storyNpcsCreated070;
-        foreach (AresTable070 table in tables.Where(t => t.Steps.Count > 0))
+        // the expeditions first, so the persons placed for them keep their ids
+        foreach (AresTable070 table in tables.OrderBy(t => t.KeepId))
         {
-            QuestOut? quest = _quests.FirstOrDefault(q => q.Id == table.Id && q.Category == "Ares");
+            QuestOut? quest = _quests.FirstOrDefault(q => q.Id == table.Id && (q.Category == "Ares" || table.Steps.Count == 0));
             if (quest == null) { log.Add($"{table.Id}: no Ares quest"); continue; }
+            if (table.Reward is { } pay) ApplyAresReward070(quest, pay);
+            if (table.Steps.Count == 0) continue;
             int master = quest.Giver;
             int previous = master;
             var built = new List<QuestOut>();
             for (int i = 0; i < table.Steps.Count; i++)
             {
                 StoryStep070 s = table.Steps[i];
-                QuestOut q = i == 0 ? quest : new QuestOut
+                bool own = table.KeepId ? i == table.Steps.Count - 1 : i == 0;
+                QuestOut q = own ? quest : new QuestOut
                 {
-                    Id = s.Id ?? s.Key, Name = quest.Name, Category = quest.Category, Skill = quest.Skill, MinLevel = quest.MinLevel,
+                    Id = s.Id ?? s.Key, StepOf = table.KeepId ? table.Id : null, Name = quest.Name, Category = quest.Category, Skill = quest.Skill, MinLevel = quest.MinLevel,
                     MaxLevel = quest.MaxLevel, MinSkills = quest.MinSkills, AllianceGroup = quest.AllianceGroup,
                 };
                 int npc = s.Npc is "" or "master" ? master : PlaceStoryPerson070(table.Id, s.Npc, s.Scene, $"Ares {table.Id} step {s.Key}", hand, log);
@@ -74,6 +132,14 @@ public sealed partial class Generator
                         {
                             q.Requires = ParseStoryAmounts(along).Select(w => new QuestItemOut { Name = w.Name, Amount = w.Amount }).ToList();
                             objective += ", bring " + string.Join(", ", q.Requires.Select(r => $"{r.Amount} {NameOf(r.Name)}"));
+                        }
+                        if (s.Gives is { Length: > 0 } handed)
+                            q.GiveItems = ParseStoryAmounts([handed]).Select(w => new QuestItemOut { Name = w.Name, Amount = w.Amount }).ToList();
+                        if (s.ReturnNpc is { Length: > 0 } to)
+                        {
+                            q.ReturnNpc = to == "master" ? master : PlaceStoryPerson070(table.Id, to, s.ReturnScene, $"Ares {table.Id} step {s.Key}", hand, log);
+                            if (q.ReturnNpc == 0) throw new FormatException($"Ares {s.Key}: no NPC '{to}' in {s.ReturnScene}");
+                            objective += $", report to {(to == "master" ? "the alliance master" : to)}";
                         }
                         break;
                     case "Bring":
@@ -117,21 +183,45 @@ public sealed partial class Generator
                 q.Offer = s.Offer.Trim();
                 q.Done = s.Done.Trim();
                 q.OfferKey = null;
-                q.JournalKey = $"task:{s.Key}";
-                q.Journal = raw.TryGetValue(s.Key, out string? line) ? JournalMarkup.Plain(line) : "";
-                if (q.Journal.Length == 0) log.Add($"{s.Key}: no journal line");
+                if (s.OwnText || table.KeepId && table.Steps.Take(i).Any(b => b.Key == s.Key))
+                    // the log shows the offer: the line tells an earlier step of this errand, or asks for something not built
+                    (q.JournalKey, q.Journal) = (null, null);
+                else
+                {
+                    q.JournalKey = $"task:{s.Key}";
+                    q.Journal = raw.TryGetValue(s.Key, out string? line) ? JournalMarkup.Plain(line) : "";
+                    if (q.Journal.Length == 0) log.Add($"{s.Key}: no journal line");
+                }
                 string why = $"objective from the 0.70 journal task.ini {s.Key} (ares-journal-070.json) [client]: {objective}"
                              + (s.Note is { Length: > 0 } note ? $" ({note})" : "") + "; dialogue [written: from journal]";
-                if (i == 0)
-                    q.Source = ExpeditionVisit.IsMatch(q.Source) ? ExpeditionVisit.Replace(q.Source, why) : q.Source + "; " + why;
+                if (own)
+                    q.Source = GuessedParcel.IsMatch(q.Source) ? GuessedParcel.Replace(q.Source, why, 1) : ExpeditionVisit.IsMatch(q.Source) ? ExpeditionVisit.Replace(q.Source, why) : q.Source + "; " + why;
                 else
                     q.Source = $"task.ini {table.Id} '{quest.Name}' step {s.Key} (Ares expedition, step {i + 1} of {table.Steps.Count}) [client]; " + why;
                 built.Add(q);
-                previous = q.Kind == "Kill" ? q.Giver : q.Target;
+                previous = q.Kind == "Kill" ? q.ReturnNpc ?? q.Giver : q.Target;
                 steps++;
             }
             if (built.Count == 0) continue;
-            if (built.Count > 1)
+            if (table.KeepId)
+            {
+                if (built.Count != table.Steps.Count) throw new FormatException($"Ares {table.Id}: {built.Count} of {table.Steps.Count} steps built: " + string.Join("; ", log));
+                // the errand begins where the task did; the task itself follows its last step before
+                if (built.Count > 1)
+                {
+                    (built[0].Prerequisites, built[0].PrerequisiteAny) = (quest.Prerequisites, quest.PrerequisiteAny);
+                    quest.Prerequisites = new List<int> { built[^2].Id };
+                    quest.PrerequisiteAny = null;
+                }
+                for (int i = 0; i + 1 < built.Count; i++)
+                {
+                    built[i].Next = built[i + 1].Id;
+                    if (i > 0) built[i].Prerequisites = new List<int> { built[i - 1].Id };
+                    built[i].Source += $"; paid with the last step, {quest.Id}";
+                }
+                _quests.InsertRange(_quests.IndexOf(quest), built.Take(built.Count - 1));
+            }
+            else if (built.Count > 1)
             {
                 // the rewards and the follow-up belong to the end of the expedition
                 QuestOut first = built[0], last = built[^1];

@@ -132,13 +132,14 @@ local quest raises. Ports that are not listed (pirate camps and the like) belong
 | [[quest:62\|Hunted and killed the chief mate of a Spanish armed merchant ship]] | Caribbean Pirates +5 |
 | [[quest:65\|Improve relationship]] | Caribbean Pirates +1 |
 | [[quest:66\|Ameliorate relationship]] | Caribbean Pirates +5 |
-| [[quest:258\|Strike Smugglers]] | Greece +4 |
 | [[quest:507\|Rampant pirates: Innocent Montreuil]] | Greece +5 |
 | [[quest:509\|Counterattack Spain.]] | Portugal +10 |
 | [[quest:519\|Visiting merchant]] | Portugal +5 |
 | [[quest:531\|The war between politics and religion]] | Ottoman Empire +5 |
 | [[quest:536\|The Koran in the Blue Mosque]] | Ottoman Empire +10 |
+| [[quest:60301\|Going to Africa]] | Holy Roman Empire +8 |
 | [[quest:60801\|Task of the Port]] | Dutch Republic +8 |
+| [[quest:62606\|Fetching Medicine]] | Ottoman Empire +4 |
 | [[quest:65301\|Help the Old Woman]] | Ming Empire +15 |
 | [[quest:65401\|Unite against Japanese Pirates]] | Korea +20 |
 | [[quest:70704\|War Preparations]] | England +14 |
@@ -147,6 +148,8 @@ local quest raises. Ports that are not listed (pirate camps and the like) belong
 | [[quest:75801\|Tea Ceremony]] | Ming Empire +10 |
 | [[quest:5060400\|Venice's spices (4/4)]] | Merchant Alliance +5 |
 | [[quest:5100500\|The alliance with Britain (3/3)]] | Portugal +10 |
+| [[quest:5110650\|Increase the taxation on affiliated countries: Tyranny (7/7)]] | Ottoman Empire +5 |
+| [[quest:5120450\|Increase the taxes for affiliated nations: Combat violence against violence (5/5)]] | Ottoman Empire +5 |
 | [[quest:5131500\|Helpless Love (2/2)]] | Merchant Alliance +5 |
 | [[quest:5151500\|Fall in Love with a Stranger (7/7)]] | Ottoman Empire +5 |
 | [[quest:5160350\|The story of Jarolim (5/5)]] | Greece +5 |
@@ -154,9 +157,13 @@ local quest raises. Ports that are not listed (pirate camps and the like) belong
 | [[quest:5180250\|Valuable Artwork (2/2)]] | Greece +5 |
 | [[quest:5200250\|Opening new sea route: Dagama's wish (3/3)]] | Portugal +10 |
 | [[quest:5210800\|The reason behind inferior wine (5/5)]] | Ottoman Empire +10, England +5 |
+| [[quest:5260250\|Change of fate (4/4)]] | Portugal -5 |
 | [[quest:5270250\|Seek for rare treasure (2/2)]] | Ottoman Empire +10 |
 | [[quest:5300600\|Ambition to Venice (5/5)]] | Merchant Alliance +5, Ottoman Empire -2 |
+| [[quest:5370600\|The struggle under Kiz Kulesi (6/6)]] | Ottoman Empire +15 |
 | [[quest:5380300\|Stonehenge (2/2)]] | England +5 |
+| [[quest:5430700\|The carnival in Venice (7/7)]] | Merchant Alliance +10, England +5 |
+| [[quest:5440900\|Comprehensive war of Europe (9/9)]] | England +3 |
 <!-- /gen -->
 
   In a quest chain each step pays only the amity shown in its own reward.
@@ -215,7 +222,7 @@ your amity with his nation and what the next rank asks for.
 | [[npc:29246\|Gustav]] | [[scene:1035001\|Stockholm City]] | Sweden | European |
 | [[npc:29251\|Takahisa Tokugawa]] | [[scene:1056002\|Edo Dock]] | Japan | Japanese |
 | [[npc:958014\|Li He]] | [[scene:1054001\|Seoul Port]] | Korea | Korean |
-| [[npc:958015\|Emperor]] | [[scene:1058001\|Beijing City]] | Ming Empire | Chinese |
+| [[npc:29260\|Emperor]] | [[scene:1058001\|Beijing City]] | Ming Empire | Chinese |
 | [[npc:958016\|Babarosa II]] | [[scene:1505001\|Crete Bandit Camp]] | Crete Pirates | Pirate |
 <!-- /gen -->
 

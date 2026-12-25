@@ -34,14 +34,20 @@ Event NPCs are listed with a note on when they stand there.
 
 | Kind | Shows |
 |---|---|
-| Item | type, level, requirements, stats, price; sold by (NPC, place, price), produced at (trade goods), dropped by (chance, amount), recipe drops, gathered (skill, place), crafted (skill, ingredients, recipe), quest rewards and quest drops, pet merchants; what a recipe teaches and what the item is used to make |
-| Monster | level, HP, attack, defence, hit, dodge, behaviour, kill EXP, silver, respawn; drops with chances; spawn places with Go there; kill quests |
+| Item | type, level, requirements, stats, price; sold by (NPC, place, price), produced at (trade goods), dropped by (chance, amount), recipe drops, gathered (skill, place), crafted (skill, ingredients, recipe), quest rewards and quest drops, pet merchants; looted from ships (named pirates, pirate ranks, merchant ships, convoys and night smugglers, with rank, chance and amount), shipyards, treasure hunting, festivals, instance bosses and chests, rewards, gifts of tutors and tasks, farming, exploring, taking apart, taming; what a recipe teaches and what the item is used to make |
+| Monster | level, HP, attack, defence, hit, dodge, behaviour, kill EXP, silver, respawn; drops with chances (per place when the creature carries different things), treasure map pieces, instance and festival extras; spawn places with Go there; kill quests |
 | NPC | place, position, Go there, event note, services, stock with prices, quests given and taken back |
-| Place | kind, city, Go there; instance rules; shipyard tier; local market goods; characters, creatures, gathering, tamable pets. Sea battlefields: pirates, entrances by rank, Go there to the easiest entrance |
+| Place | kind, city, Go there; instance rules; shipyard tier; local market goods; characters, creatures, gathering, tamable pets. Sea battlefields: pirates, entrances by rank, what the pirates of each rank and the flagship carry, Go there to the easiest entrance. Sea instances list their ships' loot the same way |
 | Quest | level, giver (Go there), turn-in, objective, offer text, rewards, requirements, chain, repeat, guide |
 | Ship | class, tier, price, stats, skills needed, shipyards, rebuild steps |
 | Skill | kind, description, Skill Tutors (special skills), recipes, gathering places, items that need it |
 | Pet | taming ground (Go there), capture food, whistle, catch chance, wild and tamed stats, growth, pet items, pet skills, pet merchants |
+
+Where an article comes from is read from the data the server rolls with (`CodexSeaLoot.cs`, `CodexItemSources.cs`; the sinking
+shares `SeaSpoils`). A new way to hand out an article needs a line there: `CodexSourceTests` fails when something the
+server gives has no page or no source. Articles the client's item table does not know (festival foods, boss cannons) get a page
+too. A list that is cut ends with "... and N more.". Links stand as one sign in a sentence while it is translated
+(`LocalizedText.Translate`), so they are never cut and carry their label in the reader's language.
 
 ## Models
 

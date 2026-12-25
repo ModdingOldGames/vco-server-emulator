@@ -11,13 +11,16 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// <summary>
 /// City life (OpenVCO addition, docs/city-life.md; docs/protocol.md "City life"). Client words:
 /// "TownLife Gossip" answers the script "TownGossip &lt;culture&gt; &lt;place&gt; &lt;count&gt; (&lt;kind&gt; &lt;tok line&gt;)..." (<see cref="TownLife"/>);
+/// before it comes "TownWatch &lt;scene&gt; &lt;model&gt;": the look of the night watch, the soldier of this city (0 = the client's own choice);
 /// "TownLife Seats" answers "TownSeats &lt;scene&gt; &lt;count&gt; (&lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;heading&gt; &lt;kind&gt; &lt;standX&gt; &lt;standZ&gt; &lt;held 0|1&gt;)..."
 /// (<see cref="SeatBoard"/>); "TownLife Sit &lt;index&gt;" sits the player on that seat (a system message says why not);
 /// "TownLife Props" answers "TownProps &lt;scene&gt; &lt;count&gt; (&lt;prop&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;heading&gt;)...": the benches, stools, stumps and crates
 /// put down in a town (SeatProps), which only our own client asks for and draws;
 /// "TownLife Zones" answers "TownZones &lt;scene&gt; &lt;count&gt; (&lt;x&gt; &lt;z&gt; &lt;radius&gt;)...": the monster zones of the scene
 /// (MonsterZones), where townsfolk neither stand nor walk (docs/city-life.md "Settled ground");
-/// "TownLife Devout" answers "TownDevout ..." with the beggars, monks and worshippers of the scene (<see cref="TownDevout"/>).
+/// "TownLife Devout" answers "TownDevout ..." with the beggars, monks and worshippers of the scene (<see cref="TownDevout"/>);
+/// "TownLife Voices" answers "TownVoices &lt;scene&gt; &lt;tongue|-&gt; &lt;count&gt; (&lt;npc&gt; &lt;tongue&gt; &lt;seller 0|1&gt;)...": the language of the townsfolk and of
+/// the NPCs of a scene, as far as there are recorded words for it (<see cref="TownVoices"/>).
 /// </summary>
 public sealed class TownLifeCommands : ITextCommand
 {
@@ -35,6 +38,8 @@ public sealed class TownLifeCommands : ITextCommand
                 string place = TownLife.PlaceOf(session.Context, session.Scene, session.AtSea);
                 var reply = new StringBuilder("TownGossip ").Append(UiPackets.Token(culture.Length > 0 ? culture : "-")).Append(' ').Append(place).Append(' ').Append(lines.Count);
                 foreach ((string kind, string text) in lines) reply.Append(' ').Append(kind).Append(' ').Append(UiPackets.Token(session.Tr(text)));
+                // before the gossip, which lets the crowd in
+                session.Send(ChatPackets.Script(0, FormattableString.Invariant($"TownWatch {session.Scene} {TownLife.WatchOf(session.Context, session.Scene)}")), "(night watch)");
                 session.Send(ChatPackets.Script(0, reply.ToString()), "(town gossip)");
                 return true;
             }
@@ -70,6 +75,15 @@ public sealed class TownLifeCommands : ITextCommand
             case "Devout":
                 session.Send(ChatPackets.Script(0, Devout(session)), "(beggars, monks, worshippers)");
                 return true;
+            case "Voices":
+            {
+                List<TownVoices.Speaker> speakers = TownVoices.Speakers(session.Context, session.Scene);
+                string town = TownVoices.TongueOf(session.Context, session.Scene);
+                var reply = new StringBuilder("TownVoices ").Append(session.Scene.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(town.Length > 0 ? town : "-").Append(' ').Append(speakers.Count);
+                foreach (TownVoices.Speaker s in speakers) reply.Append(' ').Append(s.Npc.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(s.Tongue).Append(s.Seller ? " 1" : " 0");
+                session.Send(ChatPackets.Script(0, reply.ToString()), "(tongues)");
+                return true;
+            }
             case "Sit" when words.Length >= 3 && int.TryParse(words[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int index):
             {
                 string? why = session.SitOnSeat(index);

@@ -43,7 +43,7 @@ Each bot has a **persona** that sets what it likes to do:
 <!-- gen:bots-personas -->
 | Persona | Share | Mostly |
 |---|---|---|
-| Grinder | 22 % | hunts monsters, sells the loot, learns Medicine and the falchion |
+| Grinder | 22 % | hunts monsters, sells the loot, learns Medicine |
 | Trader | 18 % | buys and sells trade goods between ports, builds ships |
 | Gatherer | 14 % | fells, mines, fishes and plants, then crafts with it |
 | Adventurer | 14 % | does quests, explores, hunts treasure, keeps pets |
@@ -55,6 +55,8 @@ Each bot has a **persona** that sets what it likes to do:
 Across the population you will see bots:
 
 - **Quest, hunt and level** with the same quests, monsters, skill trainers and shop gear as you.
+- **Fight for a profession**: each takes one of the five professions, and most carry a weapon it is good at. They level no
+  faster for it.
 - **Gather and craft**: fell, mine, plant, fish with nets from the shipyard, and craft from what they gathered.
 - **Trade**: buy goods at one port and sell them at another. Their trades move the market prices just like yours.
 - **Sell**: list loot and crafts at the auction house, and open stalls in town that restock and reprice.

@@ -363,8 +363,11 @@ public sealed partial class Generator
                 if (Str(s, "Prefix") is { Length: > 0 } prefix && s.TryGetProperty("Ranks", out System.Text.Json.JsonElement rs))
                     foreach (System.Text.Json.JsonElement r in rs.EnumerateArray())
                         if (Rank(r.GetInt32()) is { Length: > 0 } name) yield return ($"{prefix} {name} {Str(s, "Kind")} Ship", Level(r.GetInt32()));
-        var kinds = root.TryGetProperty("Encounters", out System.Text.Json.JsonElement enc) && enc.TryGetProperty("EncounterKinds", out System.Text.Json.JsonElement ek)
-            ? ek.EnumerateArray().Select(k => k.GetString() ?? "").ToList() : new List<string>();
+        // the kinds that attack and those sighted for an open task (SeaWorld.QuestShipFor)
+        var kinds = new List<string>();
+        if (root.TryGetProperty("Encounters", out System.Text.Json.JsonElement enc))
+            foreach (string list in new[] { "EncounterKinds", "QuestShipKinds" })
+                if (enc.TryGetProperty(list, out System.Text.Json.JsonElement ek)) kinds.AddRange(ek.EnumerateArray().Select(k => k.GetString() ?? "").Where(k => !kinds.Contains(k)));
         if (root.TryGetProperty("Regions", out System.Text.Json.JsonElement regions))
             foreach (System.Text.Json.JsonElement region in regions.EnumerateArray())
                 for (int rank = Int(region, "MinRank"); rank <= Int(region, "MaxRank"); rank++)

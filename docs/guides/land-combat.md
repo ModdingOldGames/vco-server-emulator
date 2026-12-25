@@ -171,6 +171,7 @@ items remove them. Bosses of instances have stronger tricks of their own - see [
 | A timid monster runs away below | 25% HP, 25 m away |
 | Out of a fight it recovers | 10% of its HP every 6 s |
 | Idle monsters wander up to | 7 m from their spot |
+| Peaceful animals in the suburbs wander up to | 12 m from their spot |
 | Your claim on a monster (yellow name) lasts | 20 s after your last hit |
 | A corpse (and its spoils) stays | 20 s (some monsters longer) |
 | Respawn is faster with more players in the area | -10% per extra player, at most -50% |

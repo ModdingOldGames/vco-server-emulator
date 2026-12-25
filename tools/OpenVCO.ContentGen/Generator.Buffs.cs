@@ -130,9 +130,35 @@ public sealed partial class Generator
         ("DJ003656", "BF0831", 0), ("DJ003657", "BF0832", 0), ("DJ003658", "BF0833", 0),
         ("DJ003662", "BF0837", 0), ("DJ003663", "BF0838", 0), ("DJ003664", "BF0839", 0),
         ("DJ003668", "BF0843", 0), ("DJ003669", "BF0844", 0), ("DJ003670", "BF0845", 0),
+        // Gingerbread: one minute of immunity to harmful effects [article text]
+        ("DJ007038", "BF0751", 0),
+    };
+
+    /// <summary>
+    /// Where our effect knowingly differs from what the parser reads (owner 2026-12-25; docs/values/world.csv). The Poisoning
+    /// Potion and the High-level Carronade order follow their article's text, which is lower than the effect's; the two
+    /// weaker assault potions get the movement bonus the parser rounds away (hundredths of a point); Windspeed Medicine works
+    /// for "all teammates ... in the same scene" as its article says; Gingerbread does not help against other players.
+    /// </summary>
+    private static readonly Dictionary<string, Action<BuffOut>> BuffChanges = new(StringComparer.Ordinal)
+    {
+        ["BF0513"] = b => { b.Effects["AT"] = 30; b.Text = b.Text.Replace("150", "30"); },
+        ["BF0842"] = b => { b.Effects["ShipHitPercent"] = 30; b.Text = b.Text.Replace("40%", "30%"); },
+        ["BF0831"] = b => b.Effects["MoveSpeedHundredths"] = 25,
+        ["BF0832"] = b => b.Effects["MoveSpeedHundredths"] = 50,
+        ["BF0515"] = b => b.Flags.Add("Party"),
+        ["BF0751"] = b => { b.Title = "Gingerbread"; b.Flags.Add("NotInPvp"); },
     };
 
     private const int DefaultBuffSeconds = 300;
+
+    /// <summary>
+    /// Articles named like a buff that are not taken like a medicine: the socket stones ("Right click to fill an item socket",
+    /// "Usable on weapons ...") and Release Curfew, whose speech ban this server does not have. Drinking one would only
+    /// waste it (Soldier96 ITEM-07).
+    /// </summary>
+    private static bool NoBuffOnUse(string item, string articleText)
+        => item == "DJ003194" || Regex.IsMatch(articleText, @"fill\s*an\s*item\s*socket|usable\s*on\s*weapons", RegexOptions.IgnoreCase);
 
     private static int EditDistance(string a, string b)
     {
@@ -178,6 +204,7 @@ public sealed partial class Generator
         }
 
         var buffs = new List<BuffOut>();
+        var unusable = new List<string>();
         var itemProps = new SortedDictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
         foreach (IniSection section in _client.Ini(iniFile).Sections)
         {
@@ -196,20 +223,22 @@ public sealed partial class Generator
                 Text = string.Join(" ", lines.Skip(1)),
             };
             if (itemsByName.TryGetValue(Norm(buff.Title), out List<string>? items) && buff.Title.Length > 0)
-                buff.Items.AddRange(items.OrderBy(k => k, StringComparer.Ordinal));
+                foreach (string item in items.OrderBy(k => k, StringComparer.Ordinal))
+                    if (goodsText.Count > 0 && goodsText.GetValueOrDefault(item, "").Length == 0) continue; // an NPC or a prop of that name ("Guard", "Treasure Chest", "Chip"), no article
+                    else if (NoBuffOnUse(item, goodsText.GetValueOrDefault(item, ""))) unusable.Add(item);
+                    else buff.Items.Add(item);
+            // before the text is read: the article's own hover text states the duration ("over 10 minutes")
+            foreach ((string item, string buffKey, int _) in CuratedBuffItems)
+                if (buffKey == key && !buff.Items.Contains(item)) buff.Items.Add(item);
             ParseBuff(buff, buff.Items.Select(k => goodsText.GetValueOrDefault(k) ?? "").FirstOrDefault(t => t.Length > 0) ?? "");
             ApplyResearch070Buff(buff);
+            if (BuffChanges.TryGetValue(key, out Action<BuffOut>? change)) change(buff);
             buffs.Add(buff);
         }
-        foreach ((string item, string buffKey, int seconds) in CuratedBuffItems)
-        {
-            BuffOut? buff = buffs.FirstOrDefault(b => b.Key == buffKey);
-            if (buff == null || buff.Items.Contains(item)) continue;
-            buff.Items.Add(item);
-        }
         // Articles that only exist for their buff get item properties (a medicine-like consumable) when the server lacks them.
-        foreach (BuffOut buff in buffs)
-            foreach (string item in buff.Items)
+        // The ones that no longer give a buff keep theirs: a player may still own one.
+        foreach (IEnumerable<string> articles in buffs.Select(b => (IEnumerable<string>)b.Items).Append(unusable))
+            foreach (string item in articles)
                 if (!HandHasProps(item) && (!_itemProps.TryGetValue(item, out Dictionary<string, object>? had) || (had.GetValueOrDefault("GoodsType") is "Task" || _itemResearchRetyped.Contains(item)) && _itemProps.Remove(item) && DropQuestGoods(item)))
                     itemProps[item] = new Dictionary<string, object> { ["Kind"] = 1, ["ItemType"] = 12, ["GoodsType"] = "Medicine", ["Weight"] = 1, ["Level"] = 1, ["UseCount"] = 1 };
 
@@ -317,6 +346,15 @@ public sealed partial class Generator
         // Instant effects.
         foreach (Match m in Regex.Matches(lower, @"instantly recover (\d+) (hp|sp)"))
             buff.Instant[m.Groups[2].Value.ToUpperInvariant()] = int.Parse(m.Groups[1].Value);
+        // The article's own text where the effect's text leaves it out: the infantry first-aid kits "Restores 350 health and
+        // 100 SP", the Poisoning Potion "at a cost of 2000 health".
+        if (Regex.Match(articleText, @"restores\s*(\d+)\s*health\s*and\s*(\d+)\s*sp", RegexOptions.IgnoreCase) is { Success: true } restores)
+        {
+            buff.Instant["HP"] = int.Parse(restores.Groups[1].Value);
+            buff.Instant["SP"] = int.Parse(restores.Groups[2].Value);
+        }
+        if (Regex.Match(articleText, @"at\s*a\s*cost\s*of\s*(\d+)\s*health", RegexOptions.IgnoreCase) is { Success: true } cost)
+            buff.Instant["HP"] = -int.Parse(cost.Groups[1].Value);
         if (Regex.Match(lower, @"ship durability and sail durability\s*(?:both\s*)?by (\d+)") is { Success: true } repair)
         {
             buff.Instant["Hull"] = int.Parse(repair.Groups[1].Value);
@@ -330,7 +368,7 @@ public sealed partial class Generator
         if (Regex.IsMatch(lower, @"immune")) buff.Flags.Add("Immune");
         if (Regex.IsMatch(lower, @"no loss of any inventory items|will not drop|not los[et] any items") || Regex.IsMatch(articleText, @"willnotlostanyitems|articleswillnotdrop", RegexOptions.IgnoreCase)) buff.Flags.Add("KeepItems");
         if (Regex.IsMatch(lower, @"double experience") || Regex.IsMatch(articleText, @"doubleexperience", RegexOptions.IgnoreCase)) buff.Effects["ExpPercent"] = 100;
-        if (Regex.IsMatch(lower, @"\bpoison")) buff.Flags.Add("Poison");
+        if (buff.Debuff && Regex.IsMatch(lower, @"\bpoison")) buff.Flags.Add("Poison"); // the Poisoning Potion strengthens, no antidote ends it
         bool slow = lower.StartsWith("slow down") || Regex.IsMatch(lower, @"movement speed decrease");
         if (slow) buff.Flags.Add("Slow");
 

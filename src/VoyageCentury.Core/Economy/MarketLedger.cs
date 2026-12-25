@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using OpenVCO.Bots.Knowledge;
+using OpenVCO.Formats.I18n;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
@@ -44,6 +45,10 @@ public sealed class MarketItemState
 {
     public double Price { get; set; }
     public long Updated { get; set; }
+    /// <summary>The base price <see cref="Price"/> was built on (0 in an older file).</summary>
+    public long Reference { get; set; }
+    /// <summary>Trades up to this time were made at an older base price and no longer move the price.</summary>
+    public long RebasedAt { get; set; }
     public double Supply { get; set; }
     public double Demand { get; set; }
     /// <summary>Average bid of the bots that want it at the last update (0 = none wants it).</summary>
@@ -155,7 +160,25 @@ public sealed class MarketLedger
         // trade goods have no player market (older ledgers recorded port trades of them)
         foreach (string goods in _store.Items.Keys.Where(TradeGood).ToList()) _store.Items.Remove(goods);
         _store.Trades.RemoveAll(trade => TradeGood(trade.Item));
+        foreach ((string item, MarketItemState state) in _store.Items) Rebase(item, state);
         _store.ExtraDemand = _store.ExtraDemand.Where(pair => !TradeGood(pair.Key)).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// An article whose base price was changed keeps its place in the market, not its silver: the market price moves with the
+    /// base price, and trades at the old one stop counting. Without this the bots would go on paying about 1,100 silver for a
+    /// Worn Hide (27 since 2026-12-25). An older file names no base price: there only a price that supply and demand cannot
+    /// reach (over <see cref="TargetHigh"/> times the base) is reset.
+    /// </summary>
+    private void Rebase(string item, MarketItemState state)
+    {
+        long reference = Pricing.Reference(item), was = state.Reference;
+        state.Reference = reference;
+        if (was == reference || state.Price <= 0 || (was == 0 && state.Price <= reference * TargetHigh * 1.01)) return;
+        state.Price = Lawful(item, was > 0 ? state.Price * reference / was : reference);
+        state.RebasedAt = Math.Max(state.Updated, _store.Trades.Where(t => t.Item == item).Select(t => t.At).DefaultIfEmpty(0).Max());
+        state.Bid = 0;
+        _dirty = true;
     }
 
     /// <summary>
@@ -240,6 +263,7 @@ public sealed class MarketLedger
         if (!ItemQuality.Distinct(copy)) return 1;
         double ratio = _store.Items.TryGetValue(copy.Name, out MarketItemState? state) ? state.QualityRatio : 1;
         double bonus = Math.Clamp((ItemQuality.BonusFactor(copy.Name, copy.Bonus) - 1) * ratio, -0.9, ItemQuality.MaxBonusMarkup);
+        if (Pricing.ShopMade(copy.Name)) bonus = Math.Min(bonus, 0); // no way round what a merchant pays (MarketPricing.ShopMade)
         return (1 + bonus) * ItemQuality.ConditionFactor(copy);
     }
 
@@ -381,11 +405,13 @@ public sealed class MarketLedger
         (double units, double bid) = Participants?.Demand(item, state.Price) ?? (0, 0);
         double sold = recent.Sum(t => (double)t.Amount);
         double demand = units + wanted + 0.5 * sold + _store.ExtraDemand.GetValueOrDefault(item);
+        state.Reference = Pricing.Reference(item);
         double target = reference * Math.Pow((demand + Damping) / (supply + Damping), Elasticity);
         target = Math.Clamp(target, reference * TargetLow, reference * TargetHigh);
-        if (recent.Count >= 3)
+        List<MarketTrade> priced = recent.Where(t => t.At > state.RebasedAt).ToList();
+        if (priced.Count >= 3)
         {
-            double average = recent.Sum(t => (double)t.Unit * t.Amount) / Math.Max(1, sold);
+            double average = priced.Sum(t => (double)t.Unit * t.Amount) / Math.Max(1, priced.Sum(t => (double)t.Amount));
             target = 0.75 * target + 0.25 * average;
         }
         target = Lawful(item, target);
@@ -552,10 +578,11 @@ public sealed class MarketLedger
     }
 
     /// <summary>
-    /// Articles whose English name contains <paramref name="text"/>, best first: names that start with it, then traded or
+    /// Articles whose name contains <paramref name="text"/> (the English one, or the one <paramref name="shown"/> gives for a
+    /// player who reads another language), best first: names that start with it, then traded or
     /// offered articles, then shorter names; logbook pages and quest articles left out.
     /// </summary>
-    public List<(string Item, string Name)> Search(string text, int most = 12)
+    public List<(string Item, string Name)> Search(string text, int most = 12, Func<string, string>? shown = null)
     {
         text = text.Trim();
         if (text.Length == 0) return [];
@@ -565,11 +592,13 @@ public sealed class MarketLedger
         foreach (string key in Data.Items.Goods.Keys.Concat(ItemCatalog.Names))
         {
             string name = Data.NameOf(key);
-            if (name == key || name.Length == 0 || name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if (name == key || name.Length == 0) continue;
+            string read = shown?.Invoke(key) ?? name;
+            if (!SearchText.Contains(name, read, text)) continue;
             string type = ItemCatalog.Text(key, "GoodsType");
             if (type is "Logbook" or "Task" || TradeGood(key)) continue;
             if (!seen.Add(name)) continue;
-            int rank = (name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 4) + (offered.Contains(key) || _store.Items.ContainsKey(key) ? 0 : 2);
+            int rank = (name.StartsWith(text, StringComparison.OrdinalIgnoreCase) || read.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 4) + (offered.Contains(key) || _store.Items.ContainsKey(key) ? 0 : 2);
             found.Add((key, name, rank));
         }
         return found.OrderBy(f => f.Rank).ThenBy(f => f.Name.Length).ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Take(most).Select(f => (f.Item, f.Name)).ToList();

@@ -35,6 +35,24 @@ public sealed class TranslatorTests
     }
 
     [Fact]
+    public void A_counted_list_in_a_hole_is_said_article_by_article()
+    {
+        Translator de = German();
+        de.AddTable(new Dictionary<string, string>
+        {
+            ["Bring me {0}."] = "Bringt mir {0}.",
+            ["Mutton"] = "Hammelfleisch",
+            ["Level 4 Timber"] = "Holz der Stufe 4",
+            ["{0}{1} Level {2}"] = "{0}{1} Stufe {2}",
+            ["Lieutenant, Junior Grade Gun"] = "Oberleutnantspistole",
+            ["Bring me 1 Mutton."] = "Bringt mir ein Stück Hammelfleisch.",
+        });
+        Assert.Equal("Bringt mir 40 Hammelfleisch, 1 Oberleutnantspistole, 2 Unreines Erz.", de.Translate("Bring me 40 Mutton, 1 Lieutenant, Junior Grade Gun, 2 Impure Mineral."));
+        Assert.Equal("Bringt mir 5 Hammelfleisch, 150 Holz der Stufe 4.", de.Translate("Bring me 5 Mutton, 150 Level 4 Timber."));
+        Assert.Equal("Bringt mir ein Stück Hammelfleisch.", de.Translate("Bring me 1 Mutton."));
+    }
+
+    [Fact]
     public void Templates_fill_their_holes_and_translate_names_in_them()
     {
         Translator de = German();
@@ -43,6 +61,22 @@ public sealed class TranslatorTests
         // a hole used twice must hold the same text both times
         Assert.Equal("Ann gibt sich selbst Rum.", de.Translate("Ann gives Rum to Ann."));
         Assert.Equal("Ann gives Rum to Bob.", de.Translate("Ann gives Rum to Bob."));
+    }
+
+    [Fact]
+    public void A_hole_at_the_end_does_not_take_the_next_sentence_along()
+    {
+        var de = new Translator("de");
+        de.AddTable(new Dictionary<string, string>
+        {
+            ["Your sailors need {0} provisions, you have {1}."] = "Eure Matrosen brauchen {0} Proviant, Ihr habt {1}.",
+            ["A Docker sells provisions."] = "Ein Hafenarbeiter verkauft Proviant.",
+        });
+        Assert.Equal("Eure Matrosen brauchen 40 Proviant, Ihr habt 12. Ein Hafenarbeiter verkauft Proviant.",
+            de.Translate("Your sailors need 40 provisions, you have 12. A Docker sells provisions."));
+        // a second sentence nobody translated: the template stands, as before
+        Assert.Equal("Eure Matrosen brauchen 40 Proviant, Ihr habt 12. Something entirely unknown follows here, and it is long.",
+            de.Translate("Your sailors need 40 provisions, you have 12. Something entirely unknown follows here, and it is long."));
     }
 
     [Fact]
@@ -179,6 +213,15 @@ public sealed class TranslatorTests
         t.FromParts = false;
         const string line = "lol Sink it within 20 minutes to take the port.";
         Assert.Equal(line, t.Translate(line));
+    }
+
+    [Fact]
+    public void A_template_does_not_end_inside_a_word()
+    {
+        var t = new Translator("es");
+        t.AddTable(new Dictionary<string, string> { ["{0} sold"] = "{0} vend." });
+        const string own = "800,000 de plata, 1 Plano de armadura de soldado raso";   // looked at again by the client
+        Assert.Equal(own, t.Translate(own));
     }
 
     [Fact]

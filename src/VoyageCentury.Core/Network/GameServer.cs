@@ -9,6 +9,7 @@ public sealed class GameServer
     private readonly string _name;
     private readonly IPEndPoint _endPoint;
     private readonly Func<GameConnection, CancellationToken, Task> _handleClient;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Task, bool> _serving = new();
     private TcpListener? _listener;
 
     public GameServer(string name, IPEndPoint endPoint, Func<GameConnection, CancellationToken, Task> handleClient)
@@ -31,6 +32,8 @@ public sealed class GameServer
         Log.Info(_name, $"Listening on {listener.LocalEndpoint}");
     }
 
+    /// <summary>Serves until cancelled; returns when the listener is closed and the sessions have ended (they save their
+    /// characters then), at the latest after 5 s.</summary>
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         Start();
@@ -40,7 +43,9 @@ public sealed class GameServer
             while (!cancellationToken.IsCancellationRequested)
             {
                 TcpClient client = await listener.AcceptTcpClientAsync(cancellationToken);
-                _ = ServeAsync(client, cancellationToken);
+                Task serving = ServeAsync(client, cancellationToken);
+                _serving[serving] = true;
+                _ = serving.ContinueWith(done => _serving.TryRemove(done, out _), TaskScheduler.Default);
             }
         }
         catch (OperationCanceledException)
@@ -49,6 +54,7 @@ public sealed class GameServer
         finally
         {
             listener.Stop();
+            await Task.WhenAny(Task.WhenAll(_serving.Keys), Task.Delay(TimeSpan.FromSeconds(5)));
             Log.Info(_name, "Stopped.");
         }
     }

@@ -58,12 +58,21 @@ public sealed class SceneLinkData
     public SceneLink? SailFrom(int scene) => Links.FirstOrDefault(link => link.Sail && link.Scene == scene);
 
     public SceneLink? SailBackFrom(int scene) => Links.FirstOrDefault(link => link.Sail && link.TargetScene == scene);
+
+    /// <summary>
+    /// Where a captain stands who comes back from the sea to this berth: the arrival of the way ashore, beside the Docker. The
+    /// berth itself is the Docker's own spot, and whoever logged out at sea or was sunk came back standing inside him.
+    /// </summary>
+    public (float X, float Y, float Z) AshoreAt(SceneLink berth)
+        => Links.FirstOrDefault(link => !link.Sail && link.Scene == berth.TargetScene && link.TargetScene == berth.Scene) is { } way
+            ? (way.TargetX, way.TargetY, way.TargetZ) : (berth.X, berth.Y, berth.Z);
 }
 
 public static class SceneLinks
 {
     private static readonly object Gate = new();
-    private static SceneLinkData? _data;
+    // one list for each set of rooms: a second server in the process with rooms of its own must not leave its doors in the first one's
+    private static readonly Dictionary<RoomCatalog, SceneLinkData> Loaded = [];
 
     // 0.70 [estimated positions on the measured walk patches]. These map marks are
     // outside the playable surface. Move both ends of a bad landing, keeping the
@@ -138,27 +147,29 @@ public static class SceneLinks
     {
         lock (Gate)
         {
-            if (_data != null) return _data;
+            RoomCatalog rooms = RoomCatalog.Load(settings);
+            if (Loaded.TryGetValue(rooms, out SceneLinkData? data)) return data;
             string path = settings.Resolve("data\\game\\scenelinks.json");
             try
             {
-                _data = File.Exists(path)
+                data = File.Exists(path)
                     ? JsonSerializer.Deserialize<SceneLinkData>(File.ReadAllText(path), EmulatorSettings.Json) ?? new SceneLinkData()
                     : new SceneLinkData();
             }
             catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
             {
                 Log.Error("SceneLinks", $"Could not read {path}: {exception.Message}");
-                _data = new SceneLinkData();
+                data = new SceneLinkData();
             }
-            _data.Links = _data.Links.Where(link => link.Id > 0 && link.Scene > 0).DistinctBy(link => link.Id).ToList();
-            int hand = _data.Links.Count;
-            int generated = GeneratedContent.MergeLinks(settings, _data);
-            CloseUnbuiltStandIns(_data);
-            CorrectLandExits(_data);
-            AlignInstancePortals(_data);
-            Log.Info("SceneLinks", $"{_data.Links.Count} scene link(s) loaded ({hand} hand-made, {generated} generated)");
-            return _data;
+            data.Links = data.Links.Where(link => link.Id > 0 && link.Scene > 0).DistinctBy(link => link.Id).ToList();
+            int hand = data.Links.Count;
+            int generated = GeneratedContent.MergeLinks(settings, data);
+            CloseUnbuiltStandIns(data);
+            CorrectLandExits(data);
+            AlignInstancePortals(data);
+            rooms.AddLinks(data);
+            Log.Info("SceneLinks", $"{data.Links.Count} scene link(s) loaded ({hand} hand-made, {generated} generated)");
+            return Loaded[rooms] = data;
         }
     }
 }

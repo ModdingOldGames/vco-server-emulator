@@ -48,6 +48,12 @@ namespace OpenVCO.Client
         /// 0.70 fallbacks (docs/models.md section 10). Off when standing in for an original client.
         /// </summary>
         public bool DrawsItemModels { get; set; } = true;
+
+        /// <summary>
+        /// Tells the server that this client can open the project's own rooms (docs/models.md section 11). Without it the hall
+        /// doors stay shut and a doorkeeper outside offers the same.
+        /// </summary>
+        public bool OpensRooms { get; set; }
     }
 
     public sealed class CharacterCreation

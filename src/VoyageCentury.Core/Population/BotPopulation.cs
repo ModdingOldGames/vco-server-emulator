@@ -147,7 +147,7 @@ public sealed class BotPopulation : IAsyncDisposable
             try
             {
                 return (FullBotHost?)new FullBotHost(_context.Settings, listPort, gamePort, LocatePlayer, MarketPrice, IsFriendOf, SummonToLeader,
-                    LocalChatModel.Create(_context.Settings.Bots.LocalModel));
+                    LocalChatModel.Create(_context.Settings.Bots.LocalModel), _context.Data.ShopMadeCaps);
             }
             catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
             {
@@ -696,7 +696,7 @@ public sealed class BotPopulation : IAsyncDisposable
             double angle = random.NextDouble() * Math.PI * 2;
             double r = _settings.CrowdSpawnMin + random.NextDouble() * Math.Max(0, _settings.CrowdSpawnMax - _settings.CrowdSpawnMin);
             float x = cx + (float)(Math.Cos(angle) * r), z = cz + (float)(Math.Sin(angle) * r);
-            if (!grid.IsWalkable(x, z)) continue;
+            if (!grid.IsWalkable(x, z) || OpenVCO.Formats.Scenes.Camps.Inside(grid.SceneId, x, z)) continue;
             if (watchers.Any(w => (w.X - x) * (w.X - x) + (w.Z - z) * (w.Z - z) < _settings.CrowdSpawnMin * _settings.CrowdSpawnMin)) continue;
             if (watchers.All(w => !grid.LineOfSightClear(w.X, w.Z, x, z))) return (x, z);
             fallback ??= (x, z);
@@ -806,6 +806,7 @@ public sealed class BotPopulation : IAsyncDisposable
         var memory = new Dictionary<string, object>(bot.Memory ?? new Dictionary<string, object>())
         {
             [OpenVCO.Bots.Behaviours.ShipRebuildBehaviour.ClassKey] = ShipClasses.ForPersona(bot.Persona, bot.Seed),
+            [OpenVCO.Bots.Behaviours.QuestBehaviour.ProfessionKey] = bot.Profession > 0 ? bot.Profession : BotProfession.Former(bot.Persona),
             // what it did in the abstract tier, for small talk (docs/bots.md "Interactivity")
             [OpenVCO.Bots.Behaviours.BotDiary.StoriesKey] = BotStories.From(bot),
         };
@@ -914,6 +915,11 @@ public sealed class BotPopulation : IAsyncDisposable
                 sea.LeaveOpenSeaBattle(session, clear: true);
                 if (sea.InOpenSeaBattle(session)) return false;
             }
+            if (sea.StormSceneOf(session) is { } ownStorm && sea.StormSceneOf(leader) != ownStorm)
+            {
+                sea.LeaveStorm(session, "You sail out of the storm. The sea calms down.");
+                if (sea.InStormScene(session)) return false;
+            }
             if (sea.BattlefieldOf(session) != null)
             {
                 sea.LeaveBattlefield(session);
@@ -928,6 +934,10 @@ public sealed class BotPopulation : IAsyncDisposable
                 // SEA-03: the party's escorts sail into their captain's open-sea battle copy with him (it is a managed copy,
                 // which the admission below refuses), as they followed him into the offshore scene before
                 if (!session.OnOcean || !sea.EnterOpenSeaBattle(session, openSea)) return false;
+            }
+            else if (sea.StormSceneOf(leader) is { } storm)
+            {
+                if (!session.OnOcean || !sea.EnterStormScene(session, storm)) return false;
             }
             else if (session.Scene != leader.Scene || session.Copy != leader.Copy || session.AtSea != leader.AtSea)
             {
@@ -1170,6 +1180,8 @@ public sealed class BotPopulation : IAsyncDisposable
         public string For { get; init; } = "";
         /// <summary>Total level to grow it to (the player's band, LevelBand).</summary>
         public int Level { get; init; } = 1;
+        /// <summary>The player a land fighter is to match in health and weapon skill (null: as it grew).</summary>
+        public FighterMark? Like { get; init; }
         /// <summary>Where it logs in; called under the world lock once it is grown (null: not wanted any more).</summary>
         public Func<(int Scene, float X, float Y, float Z)?> Place { get; init; } = () => null;
         /// <summary>Its brain's blackboard (the PvP intel).</summary>
@@ -1210,6 +1222,7 @@ public sealed class BotPopulation : IAsyncDisposable
             lock (_context.World.Sync)
             {
                 if (Host == null || order.Place() is not { } at) return;
+                if (order.Like is { } mark) Simulator.ShapeFighter(bot, record, mark, random);
                 order.Kit?.Invoke(bot, record);
                 long now = Now, tick = GameClock.TickCount64;
                 bot.Clock = now;

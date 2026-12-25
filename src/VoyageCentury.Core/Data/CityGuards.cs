@@ -211,6 +211,11 @@ public static partial class CityGuards
                 }
                 (x, z, y) = (outside.X, outside.Z, outside.Y);
             }
+            // nobody arrives face to face with a guard (Tripoli Port: the step out of the gate ended on the arrival beside it)
+            bool onArrival(float ax, float az) => links.Links.Any(link => link.TargetScene == post.Scene && Distance(link.TargetX, link.TargetZ, ax, az) < ArrivalClearance);
+            if (onArrival(x, z) && MonsterGround.Of(settings, post.Scene)?.Nearest(x, z, MonsterGround.Clearance(heights, model), (qx, qz) => !onArrival(qx, qz)
+                    && !links.Links.Any(link => link.Scene == post.Scene && !link.Sail && Distance(link.X, link.Z, qx, qz) < Edge(link)), TownPostSlack) is { } aside)
+                (x, z, y) = (aside.X, aside.Z, aside.Y);
             NpcDefinition? npc = npcs?.Values.FirstOrDefault(n => n.Scene == post.Scene && Distance(n.X, n.Z, x, z) < 1.5f);
             if (npc != null)
             {
@@ -238,6 +243,9 @@ public static partial class CityGuards
 
     /// <summary>Metres between an exit's trigger and a guard beside it.</summary>
     public const float ExitClearance = 1f;
+
+    /// <summary>Metres between where a traveller arrives and a guard.</summary>
+    public const float ArrivalClearance = 1.8f;
 
     private static float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 

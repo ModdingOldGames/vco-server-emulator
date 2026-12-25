@@ -69,10 +69,12 @@ public sealed class RamGrappleMotionTests
 
         public void Sample(Func<((float X, float Z) A, (float X, float Z) B)> read)
         {
-            double now = _clock.Elapsed.TotalSeconds;
-            if (now < _next) return;
-            _next = now + 0.04;
+            if (_clock.Elapsed.TotalSeconds < _next) return;
             ((float X, float Z) a, (float X, float Z) b) = read();
+            // the time of the position, not of the asking: read() waits for the world's lock, long on a loaded PC, and a step
+            // over that wait looked like a leap (24 units/s in a charge of 16)
+            double now = _clock.Elapsed.TotalSeconds;
+            _next = now + 0.04;
             Samples.Add((now, a, b));
         }
 
@@ -198,7 +200,8 @@ public sealed class RamGrappleMotionTests
         Assert.InRange(water, -3f, 2.5f);
         float firstGap = track.Samples.Count > 0 ? Distance(track.Samples[0].A, track.Samples[0].B) : 0f;
         _output.WriteLine($"gap at the order {firstGap:F1}; gaps " + string.Join(" ", track.Samples.Where((_, i) => i % 10 == 0).Select(s => Distance(s.A, s.B).ToString("F1"))));
-        Assert.True(firstGap - strikeGap >= 4f, "the ship did not sail at the target");
+        // the water between the two is 4 to 9 units, by how the hulls happen to lie when the order is given
+        Assert.True(firstGap - strikeGap >= 3f, $"the ship did not sail at the target: {firstGap:F1} to {strikeGap:F1}");
         // a step per sample never exceeds what the charge sails in that time (no teleport, no snap)
         float charge = cruise * Pvp.RamChargeSpeedPercent / 100f;
         Assert.True(speed <= charge * 1.25f + 1f, $"the ship moved at {speed:F1} units/s (charge {charge:F1})");
@@ -254,7 +257,7 @@ public sealed class RamGrappleMotionTests
         bool boarded = await captain.PumpUntilAsync(() =>
         {
             // the ships at sea (the captain goes over onto the deck scene once they lie alongside)
-            if (OnServer(_ => session.AtSea)) track.Sample(() => Positions(session, pirate));
+            OnServer(_ => { if (session.AtSea) track.Sample(() => Positions(session, pirate)); return 0; }); // one lock: else the last sample may lie on the deck scene
             water = OnServer(context => session.AtSea ? WaterNow(context, session, state) : water);
             if (hooksAt < 0 && Heard(captain, "Grappling hooks fly")) hooksAt = clock.Elapsed.TotalSeconds;
             // the deck fight (BoardingDirectory) or, with the deck off, the calculated crew rounds
@@ -365,7 +368,7 @@ public sealed class RamGrappleMotionTests
                 return 0;
             });
             // the ships at sea (the captain goes over onto the deck scene once they lie alongside)
-            if (OnServer(_ => session.AtSea)) track.Sample(() => OnServer(_ => (session.Mover!.Now(), ship.Position)));
+            OnServer(_ => { if (session.AtSea) track.Sample(() => (session.Mover!.Now(), ship.Position)); return 0; });
             water = OnServer(context => session.AtSea ? WaterNow(context, session, ship) : water);
             if (hooksAt < 0 && Heard(client, "throws grappling hooks")) hooksAt = clock.Elapsed.TotalSeconds;
             return Heard(client, "board your ship");

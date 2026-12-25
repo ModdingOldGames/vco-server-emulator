@@ -518,7 +518,15 @@ public sealed partial class Generator
             item.Props["DFG"] = durability;
             item.Props["DFGMax"] = durability;
         }
-        if (int.TryParse(table["price"], out int price) && price > 0)
+        // a figurehead keeps ShipFittingTables' price, the 52pk value over ten: merchants paid about 120,000 for a level 6 one
+        // in 2008 (forums-en/items_found.csv) and 3,784 for a Fire Dolphin in BBO, where 52pk lists 1,206,430 and 37,836
+        VoyageCentury.Core.Data.FigureheadRow? figurehead = VoyageCentury.Core.Data.ShipFittingTables.Figurehead(item.Key);
+        if (figurehead != null)
+        {
+            item.Price = figurehead.Price;
+            item.PriceTag = "price " + figurehead.Price + " (a tenth of the 52pk value, ShipFittingTables)";
+        }
+        else if (int.TryParse(table["price"], out int price) && price > 0)
         {
             item.Price = price;
             item.PriceTag = "price " + price + " " + table.Cite("ship_equipment_tables.csv");

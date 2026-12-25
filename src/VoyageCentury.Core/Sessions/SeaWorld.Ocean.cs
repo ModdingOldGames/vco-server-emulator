@@ -147,8 +147,9 @@ public sealed partial class SeaWorld
         copy.Speed = SeaContent.Pirate(Combat, 0, 0, "", Math.Max(1, definition.Rank), definition.Kind.Length > 0 ? definition.Kind : "Armed", 0, 0).Speed;
         copy.LeashRadius = 0;
         copy.WanderRadius = 0;
-        // a pirate with a price on his head fights to the end
-        copy.FleePercent = definition.Boss || definition.Bounty != null ? 0 : -1;
+        // a pirate with a price on his head fights to the end; the others by their rank (a world-map ship itself never runs)
+        copy.FleePercent = definition.Boss || definition.Bounty != null ? 0
+            : IsTraffic(definition) ? definition.FleePercent : Combat.RankOf(definition.Rank).FleePercent;
         SeaNpcState fighter = Spawn(copy);
         fighter.Hull = Math.Max(1, ship.Hull);
         fighter.Sailors = Math.Max(1, ship.Sailors);

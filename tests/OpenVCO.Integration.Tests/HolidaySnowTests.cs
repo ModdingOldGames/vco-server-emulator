@@ -63,12 +63,19 @@ public sealed class HolidaySnowTests
     [ClientInstallFact]
     public async Task Christmas_snow_and_the_snowflake_come_from_athens_port_only()
     {
-        GameClient client = await JoinAsync("snowfall");
         try
         {
-            using (client)
+            // a new player starts in Athens Port, in the snow while Christmas runs: log in from a scene without snow
+            Event(true);
+            using (GameClient first = await JoinAsync("snowfall"))
             {
-                Event(true);
+                await GoAsync(first, 1024001);
+                OnServer(first, s => s.RemoveBuff(ClientSession.SnowflakeBuff));
+            }
+            Assert.True(SpinWait.SpinUntil(() => Find("snowfall") == null, Wait), "still in the world");
+            using (GameClient client = await JoinAsync("snowfall"))
+            {
+                Assert.Equal(1024001, OnServer(client, s => s.Scene));
                 Assert.False(OnServer(client, s => s.HasBuff(ClientSession.SnowflakeBuff)), "the Snowflake came with the login");
 
                 // Athens Port: snow and the Snowflake for its full time

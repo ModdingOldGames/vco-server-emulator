@@ -1,6 +1,7 @@
 using System.Text.Json;
 using OpenVCO.Client;
 using OpenVCO.Client.Hosting;
+using VoyageCentury.Core.Hosting;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -38,6 +39,75 @@ public sealed class ServerProcessTests
         // GM commands are closed in the shipped configuration.
         Assert.False(settings.Admin.AllAccountsAreAdmins);
         Assert.Empty(settings.Admin.Accounts);
+    }
+
+    [Fact]
+    public async Task Only_one_server_takes_a_world_folder_and_the_next_one_waits_for_it()
+    {
+        string folder = TestFolders.New("lock");
+        using WorldLock first = Assert.IsType<WorldLock>(WorldLock.TryTake(folder));
+        Assert.Null(WorldLock.TryTake(folder));
+        // the other one takes players: no waiting
+        Assert.Null(await WorldLock.TakeAsync(folder, TimeSpan.FromSeconds(30), () => true, CancellationToken.None));
+        Task<WorldLock?> next = WorldLock.TakeAsync(folder, TimeSpan.FromSeconds(30), () => false, CancellationToken.None);
+        await Task.Delay(400);
+        Assert.False(next.IsCompleted);
+        first.Dispose();
+        using WorldLock? second = await next;
+        Assert.NotNull(second);
+    }
+
+    [Fact]
+    public void A_save_swaps_the_file_and_leaves_nothing_beside_it()
+    {
+        string path = Path.Combine(TestFolders.New("atomic"), "deep", "guilds.json");
+        VoyageCentury.Core.Persistence.AtomicFile.WriteAllText(path, "one");
+        VoyageCentury.Core.Persistence.AtomicFile.WriteAllText(path, "two");
+        Assert.Equal("two", File.ReadAllText(path));
+        Assert.Equal([path], Directory.GetFiles(Path.GetDirectoryName(path)!));
+    }
+
+    /// <summary>The game crashed or was ended in Task Manager: nobody types "quit", the server saves and goes by itself.</summary>
+    [ClientInstallFact]
+    public async Task A_server_whose_game_is_gone_saves_and_stops()
+    {
+        string work = TestFolders.New("parent");
+        Directory.CreateDirectory(work);
+        string config = Path.Combine(work, "emulator.json");
+        await File.WriteAllTextAsync(config, JsonSerializer.Serialize(new
+        {
+            AccountsFile = Path.Combine(work, "accounts.json"),
+            GuildsFile = Path.Combine(work, "guilds.json"),
+            LegacyCharactersFile = Path.Combine(work, "none.json"),
+            Logging = new { ConsoleLevel = "Info", File = Path.Combine(work, "emulator.log") },
+            Bots = new { Enabled = false },
+        }));
+        // stands in for the game: a process that does nothing until it is ended
+        using var game = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c pause") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true })!;
+        try
+        {
+            using ServerProcess server = await ServerProcess.StartAsync(new ServerProcessOptions
+            {
+                ServerPath = ServerDll,
+                StartTimeout = TimeSpan.FromMinutes(3),
+                Root = TestEnvironment.RepositoryRoot,
+                ClientPath = TestEnvironment.ClientPath,
+                ExtraArguments = "--config \"" + config + "\" --parent " + game.Id,
+            });
+            Assert.True(server.WatchesParent);
+            using var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "gone", Password = "pw" });
+            await client.JoinAsync("GoneCaptain");
+            Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)));
+            game.Kill();
+            for (int i = 0; i < 300 && !server.HasExited; i++) await Task.Delay(100);
+            Assert.True(server.HasExited, "the server outlived its game");
+            Assert.Contains("GoneCaptain", await File.ReadAllTextAsync(Path.Combine(work, "accounts.json")));
+            Assert.False(File.Exists(Path.Combine(work, WorldLock.FileName)));
+        }
+        finally
+        {
+            if (!game.HasExited) game.Kill();
+        }
     }
 
     [ClientInstallFact]

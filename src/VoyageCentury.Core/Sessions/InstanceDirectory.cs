@@ -234,13 +234,20 @@ public sealed class InstanceDirectory
 
     private void Welcome(ClientSession session, InstanceCopy copy)
     {
+        if (copy.Definition.LifetimeMinutes <= 0)
+        {
+            session.SystemMessage($"You enter the {copy.Definition.Name}.", SystemMessageKind.Prompt);
+            return;
+        }
         long left = copy.Definition.LifetimeMinutes * 60000L - (Now - copy.OpenedAt);
         session.SystemMessage($"You enter the {copy.Definition.Name} (copy {copy.Id} of {copy.Owner}'s party; it closes in {Math.Max(1, left / 60000)} minutes).", SystemMessageKind.Prompt);
     }
 
     /// <summary>The boss of a floor: its strongest monster (most hit points) [server].</summary>
-    public MonsterDefinition? BossOf(int scene)
-        => scene == Vault ? null : _context.Data.Monsters.Values.Where(m => m.Scene == scene && m.Bounty == null && m.Boss != World.ExecutionerMarker
+    public MonsterDefinition? BossOf(int scene) => BossOf(_context.Data, scene);
+
+    public static MonsterDefinition? BossOf(GameData data, int scene)
+        => scene == Vault ? null : data.Monsters.Values.Where(m => m.Scene == scene && m.Bounty == null && m.Boss != World.ExecutionerMarker
                 && (m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey))
             .OrderByDescending(m => m.Boss.Length > 0).ThenByDescending(m => m.Hp).ThenBy(m => m.Id).FirstOrDefault();
 
@@ -280,8 +287,10 @@ public sealed class InstanceDirectory
         return copy.Id;
     }
 
-    /// <summary>Where a character saved inside an instance floor comes back into the world: the instance's entry scene.</summary>
-    public int? LoginScene(int scene) => Data.Of(scene) is { SharedFloors: false } definition ? definition.Entry : null;
+    /// <summary>Where a character saved inside an instance floor comes back into the world: at the instance's portal, as by the
+    /// Leave button (null place: the entry scene's own arrival).</summary>
+    public (int Scene, System.Numerics.Vector3? At)? LoginPlace(int scene)
+        => Data.Of(scene) is { SharedFloors: false } definition ? (definition.Entry, ExitOf(definition)) : null;
 
     public void Tick()
     {

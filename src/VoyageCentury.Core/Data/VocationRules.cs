@@ -26,7 +26,7 @@ public sealed class VocationRules
     /// Extra share for the skills a profession "is good at" (ebooktask EB040901-905: "... which will grant higher leveling
     /// speed"): 50 [BBO live: Armed Businessman with a gun 56-62 % of KillExp a fight, other weapons 20-42 %].
     /// </summary>
-    public int FavouredSkillBonusPercent { get; set; }
+    public int FavouredSkillBonusPercent { get; set; } = 50;
 
     /// <summary>The skills each profession (WorkType 1-5) is good at (ebooktask EB040901-905 [client]).</summary>
     public Dictionary<int, List<string>> FavouredSkills { get; set; } = [];

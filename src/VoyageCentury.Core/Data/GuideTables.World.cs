@@ -390,7 +390,7 @@ public static partial class GuideTables
     {
         var what = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["grinder"] = "hunts monsters, sells the loot, learns Medicine and the falchion",
+            ["grinder"] = "hunts monsters, sells the loot, learns Medicine",
             ["trader"] = "buys and sells trade goods between ports, builds ships",
             ["gatherer"] = "fells, mines, fishes and plants, then crafts with it",
             ["crafter"] = "crafts from its own materials and sells the results",

@@ -23,6 +23,8 @@ trader sells a handful of local goods at a local price; every trader buys every 
   be stored in the warehouse or account storage, put on a stall, consigned, mailed or handed over in an exchange.
 - Some goods are also gathered, grown, looted or given for a task (coffee, ginseng, fish, hide, wool and others). Those
   pieces stay in your bag, where a Trader buys them too (click them), and can be stored and traded like other articles.
+  They do not fill your ship's load. Goods salvaged from a sunk ship lie in the cabin; in port, beside the Docker,
+  a right-click takes them into your bag.
 - With goods you bought aboard, *Return home* and the pet skill Sense do not take you to another city. Sell them or sail.
 - Each good has a **level** from 1 to 10. Goods of level 2 and up need the Eloquence stunt **Purchasing** at that level
   or higher *(0.70)*; level 1 goods are open to everybody. Without it the trader answers "Purchasing Skill Level
@@ -37,53 +39,53 @@ trader sells a handful of local goods at a local price; every trader buys every 
 <!-- gen:trading-ports -->
 | Port | Goods (level, local price) |
 |---|---|
-| Accra | Date (L1, 28), Lemon (L2, 117), Pepper (L3, 111), Scorpion Venom (L4, 226), Snake Gall (L5, 198), Amber (L7, 345) |
-| Aden | Olive (L1, 26), Cinnamon (L3, 111), Spices (L4, 130), Coffee (L4, 421), Tobacco (L5, 198), Sword Ornaments (L7, 345) |
+| Accra | Date (L1, 28), Lemon (L2, 117), Pepper (L3, 111), Scorpion Venom (L4, 226), Snake Gall (L5, 248), Amber (L7, 791) |
+| Aden | Olive (L1, 26), Cinnamon (L3, 111), Coffee (L4, 128), Spices (L4, 130), Tobacco (L5, 141), Sword Ornaments (L7, 514) |
 | Alexander | Wheat (L1, 24), Mutton (L1, 28), Dye (L2, 116), Marble (L2, 187), Ironware (L3, 139), Antiques (L4, 320) |
-| Algiers | Grape (L2, 116), Soybean (L2, 119), Cotton Fabric (L3, 197), Oil Painting (L4, 194), Velvet (L5, 198), Ivory Carving (L6, 300) |
-| Amsterdam | Canvas (L3, 167), Mirror (L3, 224), Carvings (L4, 384), Velvet (L5, 198), Pilose Antler (L6, 300), Pure White Lotus (L7, 345) |
+| Algiers | Grape (L2, 116), Soybean (L2, 119), Cotton Fabric (L3, 197), Oil Painting (L4, 194), Velvet (L5, 211), Ivory Carving (L6, 491) |
+| Amsterdam | Canvas (L3, 167), Mirror (L3, 224), Carvings (L4, 384), Velvet (L5, 211), Pilose Antler (L6, 377), Pure White Lotus (L7, 277) |
 | Athens | Banana (L1, 26), Seafood (L1, 26), Salt (L2, 98), Linen (L2, 161), Glassware (L3, 252), Oil Painting (L4, 194) |
-| Barcelona | Lobster (L2, 118), Apple (L2, 121), Whale Oil (L3, 139), Whiskey (L4, 191), Antiques (L4, 320), Bronzeware (L6, 300) |
-| Basra | Rice (L3, 140), Olive Oil (L3, 140), Datura (L4, 224), Leather (L4, 256), Isatis Root (L5, 198), Hide (L5, 198) |
-| Beirut | Date (L1, 28), Granulated Sugar (L2, 94), Beer (L2, 117), Porcelain (L3, 253) |
+| Barcelona | Lobster (L2, 118), Apple (L2, 121), Whale Oil (L3, 139), Whiskey (L4, 191), Antiques (L4, 320), Bronzeware (L6, 377) |
+| Basra | Rice (L3, 140), Olive Oil (L3, 140), Datura (L4, 224), Leather (L4, 256), Isatis Root (L5, 198), Hide (L5, 247) |
+| Beirut | Tomato (L1, 26), Date (L1, 28), Granulated Sugar (L2, 94), Beer (L2, 117), Porcelain (L3, 253), Jewelry (L4, 256) |
 | Bombay | Linen (L2, 161), Marble (L2, 187), Olive Oil (L3, 140), Cotton Fabric (L3, 197), Spices (L4, 130), Ivory (L7, 345) |
-| Bordeaux | Beef (L2, 122), Champagne (L3, 92), Brandy (L3, 168), Watch (L3, 225), Saffron (L4, 170), Tulip (L6, 300) |
+| Bordeaux | Beef (L2, 122), Champagne (L3, 92), Brandy (L3, 168), Watch (L3, 225), Saffron (L4, 170), Tulip (L6, 340) |
 | Cape Town | Corn (L2, 116), Beer (L2, 117), Coffee (L4, 128), Wool (L4, 192), Violin (L4, 224), Gold (L10, 480) |
 | Cruz | Salt (L2, 98), Beer (L2, 117), Pepper (L3, 111), Chest (L3, 418), Isatis Root (L5, 198) |
-| Dakar | Fish (L1, 27), Fruit Jam (L3, 122), Canvas (L3, 167), Marijuana (L5, 198), Hide (L5, 198), Snake Gall (L5, 198) |
-| Edo | Vegetables (L3, 136), Rice Wine (L3, 138), Antiques (L4, 320), Reishi (L6, 300) |
-| Genoa | Pear (L1, 26), Dye (L2, 116), Cotton Fabric (L3, 197), Leather (L4, 256), Tulip (L6, 300) |
-| Hamburg | Salt (L2, 93), Glassware (L3, 252), Rum (L4, 192), Carpet (L4, 303), Antiques (L4, 320), Bear's Gallbladder (L6, 300) |
+| Dakar | Fish (L1, 27), Fruit Jam (L3, 122), Canvas (L3, 167), Hide (L5, 247), Marijuana (L5, 248), Snake Gall (L5, 248) |
+| Edo | Vegetables (L3, 136), Rice Wine (L3, 138), Lichee (L3, 143), Kimono (L4, 256), Antiques (L4, 320), Reishi (L6, 300) |
+| Genoa | Pear (L1, 26), Dye (L2, 116), Cotton Fabric (L3, 197), Leather (L4, 256), Jewelry (L4, 256), Tulip (L6, 340) |
+| Hamburg | Salt (L2, 93), Glassware (L3, 252), Rum (L4, 192), Carpet (L4, 303), Antiques (L4, 320), Bear's Gallbladder (L6, 302) |
 | Istanbul | Olive (L1, 26), Fish (L1, 27), Honey (L2, 91), Wool Fabric (L2, 162), Brandy (L3, 168), Violin (L4, 224) |
-| Las Palmas | Wheat (L1, 26), Cinnamon (L3, 111), Whale Oil (L3, 139), Vodka (L4, 198), Carpet (L4, 288), Ivory Carving (L6, 300) |
-| Lisbon | Wool Fabric (L2, 162), Whale Oil (L3, 139), Brandy (L3, 168), Watch (L3, 225), Glassware (L3, 252), Antler Decoration (L6, 300) |
-| London | Beef (L2, 162), Ironware (L3, 139), Tableware (L3, 168), Whiskey (L4, 191), Sculpture (L6, 300), Sword Ornaments (L7, 345) |
+| Las Palmas | Wheat (L1, 26), Cinnamon (L3, 111), Whale Oil (L3, 139), Vodka (L4, 198), Carpet (L4, 288), Ivory Carving (L6, 491) |
+| Lisbon | Wool Fabric (L2, 162), Whale Oil (L3, 139), Brandy (L3, 168), Watch (L3, 225), Glassware (L3, 252), Antler Decoration (L6, 490) |
+| London | Beef (L2, 162), Ironware (L3, 139), Tableware (L3, 168), Whiskey (L4, 191), Sculpture (L6, 566), Sword Ornaments (L7, 514) |
 | Luanda | Granulated Sugar (L2, 94), Cinnamon (L3, 111), Coffee (L4, 128), Vodka (L4, 193), Scorpion Venom (L4, 226), Emerald (L8, 570) |
-| Madeira | Seafood (L1, 26), Cinnamon (L3, 111), Brandy (L3, 168), Tableware (L3, 170), Carpet (L4, 288), Hide (L5, 198) |
-| Magellan Supply Station | Seafood (L1, 26), Beer (L2, 117), Lobster (L2, 118), Tobacco (L5, 198), Ambergris (L5, 198) |
-| Malacca | Tomato (L1, 26), Honey (L2, 91), Rose Oil (L4, 191), Pearl (L9, 435) |
-| Mogadishu | Date (L1, 28), Lemon (L2, 117), Cabinet (L3, 421), Spices (L4, 180), Lizard Tail (L4, 227), Goldware (L8, 390) |
-| Mozambique | Honey (L2, 91), Dye (L2, 116), Corn (L2, 116), Lizard Tail (L4, 227), Jewelry (L4, 256), Pilose Antler (L6, 300) |
+| Madeira | Seafood (L1, 26), Cinnamon (L3, 111), Brandy (L3, 168), Tableware (L3, 170), Carpet (L4, 288), Hide (L5, 247) |
+| Magellan Supply Station | Seafood (L1, 26), Beer (L2, 117), Lobster (L2, 118), Tobacco (L5, 141), Ambergris (L5, 198) |
+| Malacca | Tomato (L1, 26), Honey (L2, 91), Lichee (L3, 143), Rose Oil (L4, 191), Marijuana (L5, 248), Pearl (L9, 435) |
+| Mogadishu | Date (L1, 28), Lemon (L2, 117), Cabinet (L3, 421), Spices (L4, 180), Lizard Tail (L4, 227), Goldware (L8, 610) |
+| Mozambique | Honey (L2, 91), Dye (L2, 116), Corn (L2, 116), Lizard Tail (L4, 227), Jewelry (L4, 256), Pilose Antler (L6, 377) |
 | Muscat | Rice (L3, 140), Chest (L3, 418), Cabinet (L3, 421), Datura (L4, 224), Leather (L4, 256), Diamond (L8, 390) |
-| Nagasaki | Pear (L1, 26), Linen (L2, 161), Canvas (L3, 183), Ambergris (L5, 198), Crystal (L9, 435) |
-| Oslo | Whale Oil (L3, 139), Wool (L4, 192), Oil Painting (L4, 194), Carpet (L4, 288), Hide (L5, 198), Amber (L7, 345) |
+| Nagasaki | Pear (L1, 26), Linen (L2, 161), Canvas (L3, 183), Kimono (L4, 256), Ambergris (L5, 198), Crystal (L9, 435) |
+| Oslo | Whale Oil (L3, 139), Wool (L4, 192), Oil Painting (L4, 194), Carpet (L4, 288), Hide (L5, 247), Amber (L7, 791) |
 | Quanzhou | Longan (L3, 143), Tea (L4, 128), Silk Fabric (L5, 198), Silk (L6, 300), Handicraft (L7, 345), Stone Carving (L9, 435) |
-| Reykjavik | Fruit Jam (L3, 122), Rum (L4, 192), Pendant Lamp (L4, 194), Violin (L4, 224), Western Medical Liquor (L5, 198), Antler Decoration (L6, 300) |
-| Salinas | Dye (L2, 116), Corn (L2, 116), Fruit Jam (L3, 122), Porcelain (L3, 258), Goldware (L8, 390) |
-| San Diego | Coffee (L4, 128), Rum (L4, 192), Marijuana (L5, 198), Aloe (L5, 198), Handicraft (L7, 345), Emerald (L8, 570) |
-| San Francisco | Corn (L2, 116), Marble (L2, 187), Spices (L4, 130), Whiskey (L4, 191), Tobacco (L5, 198), Gold (L10, 480) |
-| Semarang | Wheat (L1, 26), Pollen (L3, 139), Marijuana (L5, 198), Ambergris (L5, 198), Aloe (L5, 198), Silverware (L7, 345) |
-| Seoul | Kite (L4, 159), Korean dress (L5, 198), Lacquered work (L6, 300), Korean Ginseng (L7, 345), Amethyst (L8, 390) |
-| Seville | Lobster (L2, 118), Marble (L2, 187), Mirror (L3, 224), Vodka (L4, 193), Ginseng (L6, 300), Bronzeware (L6, 300) |
-| Seward | Honey (L2, 91), Dye (L2, 116), Pollen (L3, 139), Hide (L5, 198) |
-| Sri Lanka | Wheat (L1, 26), Beer (L2, 117), Spices (L4, 130), Isatis Root (L5, 198), Ivory (L7, 345) |
-| Stockholm | Vegetables (L3, 136), Olive Oil (L3, 140), Cabinet (L3, 421), Rose Oil (L4, 191), Wood Carving (L5, 198), Pilose Antler (L6, 300) |
-| Suez | Mutton (L1, 28), Marble (L2, 187), Almond (L3, 142), Ironware (L3, 230), Wool (L4, 198), Pilose Antler (L6, 300) |
-| Tortue | Beef (L2, 162), Ironware (L3, 139), Tableware (L3, 168), Whiskey (L4, 191), Sculpture (L6, 300), Sword Ornaments (L7, 345) |
-| Tourane | Pork (L1, 27), Chest (L3, 418), Tobacco (L5, 198), Ambergris (L5, 198), Aloe (L5, 198), Silverware (L7, 345) |
+| Reykjavik | Fruit Jam (L3, 122), Rum (L4, 192), Violin (L4, 224), Pendant Lamp (L4, 416), Western Medical Liquor (L5, 246), Antler Decoration (L6, 490) |
+| Salinas | Dye (L2, 116), Corn (L2, 116), Fruit Jam (L3, 122), Porcelain (L3, 258), Goldware (L8, 610) |
+| San Diego | Coffee (L4, 128), Rum (L4, 192), Aloe (L5, 198), Marijuana (L5, 248), Handicraft (L7, 345), Emerald (L8, 570) |
+| San Francisco | Corn (L2, 116), Marble (L2, 187), Spices (L4, 130), Whiskey (L4, 191), Tobacco (L5, 141), Gold (L10, 480) |
+| Semarang | Wheat (L1, 26), Pollen (L3, 139), Ambergris (L5, 198), Aloe (L5, 198), Marijuana (L5, 248), Silverware (L7, 345) |
+| Seoul | Kimchi (L3, 142), Kite (L4, 159), Korean dress (L5, 198), Lacquered work (L6, 300), Korean Ginseng (L7, 345), Amethyst (L8, 390) |
+| Seville | Lobster (L2, 118), Marble (L2, 187), Mirror (L3, 224), Vodka (L4, 193), Ginseng (L6, 226), Bronzeware (L6, 377) |
+| Seward | Honey (L2, 91), Dye (L2, 116), Pollen (L3, 139), Hide (L5, 247) |
+| Sri Lanka | Wheat (L1, 26), Beer (L2, 117), Lichee (L3, 143), Spices (L4, 130), Isatis Root (L5, 198), Ivory (L7, 345) |
+| Stockholm | Vegetables (L3, 136), Olive Oil (L3, 140), Cabinet (L3, 421), Rose Oil (L4, 191), Wood Carving (L5, 198), Pilose Antler (L6, 377) |
+| Suez | Mutton (L1, 28), Marble (L2, 187), Almond (L3, 142), Ironware (L3, 230), Wool (L4, 198), Pilose Antler (L6, 377) |
+| Tortue | Beef (L2, 162), Ironware (L3, 139), Tableware (L3, 168), Whiskey (L4, 191), Sculpture (L6, 566), Sword Ornaments (L7, 514) |
+| Tourane | Pork (L1, 27), Chest (L3, 418), Tobacco (L5, 141), Ambergris (L5, 198), Aloe (L5, 198), Silverware (L7, 345) |
 | Tripoli | Beef (L2, 122), Linen (L2, 161), Wool Fabric (L2, 162), Marble (L2, 187), Wool (L4, 192), Carvings (L4, 384) |
 | Venice | Orange (L1, 27), Pork (L1, 27), Olive Oil (L3, 140), Cotton Fabric (L3, 197), Watch (L3, 225), Whiskey (L4, 191) |
-| Zhigu | Porcelain (L3, 258), Kite (L4, 159), Yellow Wine (L4, 160), Silk Fabric (L5, 198), Silver (L9, 435) |
+| Zhigu | Porcelain (L3, 258), Kite (L4, 159), Yellow Wine (L4, 160), Silk Fabric (L5, 198), Chinese Medical Liquor (L7, 345), Silver (L9, 435) |
 <!-- /gen -->
 
 ### Goods by level
@@ -93,11 +95,11 @@ trader sells a handful of local goods at a local price; every trader buys every 
 |---|---|---|---|---|
 | 1 | 11 | none | 6 | Banana, Date, Fish, Mutton, ... |
 | 2 | 15 | Purchasing 2 | 16 | Apple, Beef, Beer, Corn, ... |
-| 3 | 23 | Purchasing 3 | 26 | Almond, Brandy, Cabinet, Canvas, ... |
-| 4 | 22 | Purchasing 4 | 36 | Antiques, Carpet, Carvings, Coffee, ... |
+| 3 | 25 | Purchasing 3 | 26 | Almond, Brandy, Cabinet, Canvas, ... |
+| 4 | 23 | Purchasing 4 | 36 | Antiques, Carpet, Carvings, Coffee, ... |
 | 5 | 12 | Purchasing 5 | 46 | Aloe, Ambergris, Hide, Isatis Root, ... |
 | 6 | 11 | Purchasing 6 | 56 | Antler Decoration, Bear's Gallbladder, Bronzeware, Ginseng, ... |
-| 7 | 7 | Purchasing 7 | 66 | Amber, Handicraft, Ivory, Korean Ginseng, ... |
+| 7 | 8 | Purchasing 7 | 66 | Amber, Chinese Medical Liquor, Handicraft, Ivory, ... |
 | 8 | 4 | Purchasing 8 | 76 | Amethyst, Diamond, Emerald, Goldware |
 | 9 | 4 | Purchasing 9 | 86 | Crystal, Pearl, Silver, Stone Carving |
 | 10 | 1 | Purchasing 10 | 96 | Gold |
@@ -119,6 +121,8 @@ trader sells a handful of local goods at a local price; every trader buys every 
 | Trade tax on a sale | 1% |
 | Highest sale price | 20 x the good's base price |
 | Other articles sold to a shop | 50% of the base price |
+| Clothes and arms made only of shop goods, sold to a shop | at most the materials and a wage; pieces bought, found or given as other articles |
+| Command weapon drawings sold to a shop | at most 975 silver |
 <!-- /gen -->
 
 **Buying.** Price = local price x market factor x (100 - amity bonus)% , and 10% less again if you are eloquent for the

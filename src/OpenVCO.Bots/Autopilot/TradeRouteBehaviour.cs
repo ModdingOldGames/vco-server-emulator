@@ -269,7 +269,7 @@ namespace OpenVCO.Bots.Autopilot
             // recomputed when the stock changes, so a fresh login read the default 10 days and never restocked)
             if (ProvisionDays > 0 && ProvisionsNeeded(c) > 0) _tasks.Enqueue(new Task(Job.Provisions));
             int repairBelow = s.RepairBelow > 0 ? s.RepairBelow : _route!.RepairBelow;
-            if (repairBelow > 0 && Supplies.Percent(c, SupplyKind.Hull) < repairBelow) _tasks.Enqueue(new Task(Job.Repair));
+            if (repairBelow > 0 && (Supplies.Percent(c, SupplyKind.Hull) < repairBelow || Gear.ShipArmourWorn(c))) _tasks.Enqueue(new Task(Job.Repair));
             Note(c, $"stop {_stop + 1} {s.Name}: " + (_tasks.Count > 0 ? string.Join(", ", _tasks) : "nothing to do"));
         }
 

@@ -2,23 +2,23 @@
   "buffs.json": {
     "Counts": {
       "Buffs": 856,
-      "ItemProps": 69,
+      "ItemProps": 63,
       "ItemSkills": 506
     },
-    "Digest": "5dd9a960d194f81ba29ca4d427696062"
+    "Digest": "6575e4bee357d3b3e28a143d57e14a68"
   },
   "discoveries.json": {
     "Counts": {
       "Discoveries": 1388
     },
-    "Digest": "ad986e8f61f96849084da82f001ee81d"
+    "Digest": "48d48684c6c7ace67ce7f6455c641cfe"
   },
   "economy.json": {
     "Counts": {
       "Rules": 10,
       "Ports": 47
     },
-    "Digest": "470e5bea8b80172dccf2512f94259619"
+    "Digest": "8bd081238cfaa58bb17a3d1a50e8438b"
   },
   "guards.json": {
     "Counts": {
@@ -29,41 +29,41 @@
   },
   "items.json": {
     "Counts": {
-      "Goods": 3722,
-      "ItemProps": 3708,
+      "Goods": 3749,
+      "ItemProps": 3735,
       "ItemPropsResearch": 799
     },
-    "Digest": "6512e29489dbeae9c89fcceed64d1adf"
+    "Digest": "a358a8afbe8ed8f2b3e8bab35bd2a32c"
   },
   "monsters.json": {
     "Counts": {
       "Creatures": 296,
       "Spawns": 2108
     },
-    "Digest": "aa819db185f644c75df8af54c04e3d22"
+    "Digest": "46afe4d6285e607cd617193d119c2322"
   },
   "npcs.json": {
     "Counts": {
-      "Npcs": 1102
+      "Npcs": 1107
     },
-    "Digest": "cfb62b934a7f2d115a2626c89f2fa65f"
+    "Digest": "6bbee638fa4d411a75c46020156e231a"
   },
   "quests.json": {
     "Counts": {
-      "Quests": 1598
+      "Quests": 1617
     },
-    "Digest": "95728319e9e5c2cda6fd8e6178b07311"
+    "Digest": "3b1cf8644186d217088113e904b54860"
   },
   "recipes.json": {
     "Counts": {
       "Rules": 3,
       "Families": 6,
-      "Drawings": 299,
-      "DrawingSources": 160,
+      "Drawings": 302,
+      "DrawingSources": 163,
       "DrawingDrops": 43,
       "Recipes": 637
     },
-    "Digest": "a2feacb3376c5c66367c767b74bb7dc6"
+    "Digest": "c0ca584c0bab68b6335803e3a71ea1d6"
   },
   "research070.json": {
     "Counts": {
@@ -94,23 +94,23 @@
       "Nodes": 159,
       "WildPlants": 493
     },
-    "Digest": "6811f7f6fd99eadc35ae3d428c410b46"
+    "Digest": "7e248d63b385e157ac7f45207aa7d11d"
   },
   "scenelinks.json": {
     "Counts": {
-      "Links": 564
+      "Links": 557
     },
-    "Digest": "cc2148f905763ba38add73c6ab1ed836"
+    "Digest": "e428d9bd99bdba1b6d45d031cc629617"
   },
   "scenes.json": {
     "Counts": {
       "Scenes": 289
     },
-    "Digest": "b59616b7fcbd9b452b80fb13c2a67f0c"
+    "Digest": "c05cfa27c50f978794e92c746c51c275"
   },
   "server-articles.json": {
     "Counts": {},
-    "Digest": "4a43eaf08fa8fae283dccbd93ae0f0c6"
+    "Digest": "5be7fb2affbce847f459b7f53fdb0775"
   },
   "shipyards.json": {
     "Counts": {
@@ -118,7 +118,7 @@
       "Ships": 40,
       "Rebuilds": 2
     },
-    "Digest": "6ecef62fba7054d42d15d40ea6dc2b86"
+    "Digest": "658a46cc7714839764841fae86e24033"
   },
   "skills.json": {
     "Counts": {
@@ -130,9 +130,9 @@
   },
   "strings.json": {
     "Counts": {
-      "Strings": 14939
+      "Strings": 14941
     },
-    "Digest": "fd180f8be1c7b1b3ee8123fdd55ab5b0"
+    "Digest": "d47c61102f2304392a64ca63d9358108"
   },
   "treasures.json": {
     "Counts": {
@@ -142,6 +142,6 @@
       "Spots": 139,
       "PieceSpots": 87
     },
-    "Digest": "bfbfc32cb33d573f23a9127143eb7e7a"
+    "Digest": "dd49caf2e71efae9f9b547626706b094"
   }
 }

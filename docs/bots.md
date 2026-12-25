@@ -335,15 +335,42 @@ itself plays by:
 | Auction | a city | up to 3 bag stacks listed for 24 h, asking 110-150 % of its price or 5 % under the cheapest lot when lower, never under 90 % of its price; lots listed during a head start or catch-up are dated on the simulated timeline (expire 24 h after that) |
 | Arena | a city | a match against the field by total level: ArenaPoints, wins, losses |
 | Event | an NPC of a running world event | event experience (Population.WorldEvents) |
-| Errand | a city (Skill Tutor) | bank and parcels in; (0.70) a development route by persona at total level 30 (grinder Regius Army, socialite Cross Army, pirate Sea Rover, adventurer Hunter, others Weapon Dealer); the persona's next lesson (tutor prices and prerequisites), phase-two promotion at 31, stunts of the weapon (StuntPrice, stunt points), a better shop weapon (AddAT, NeedSkillLevel), the ship (below), nobility (reputation, amity, fee), guild, mail |
+| Errand | a city (Skill Tutor) | bank and parcels in; (0.70) the profession drawn for the bot at total level 30 (below, "Weapons and professions"); the persona's next lesson (tutor prices and prerequisites), phase-two promotion at 31, stunts of the weapon (StuntPrice, stunt points), a better shop weapon (AddAT, NeedSkillLevel), the ship (below), nobility (reputation, amity, fee), guild, mail |
 | Ship | the errand's city, else a voyage to a rebuild port | the players' rules (ShipRebuildRules, as ClientSession.RebuildShip): a shipyard sells only FleetRules.SoldTiers (the beginner ship), so the flagship is rebuilt level by level into the next ship of the bot's class (ShipClasses by persona). The step's silver, timber, metal, Voyage and the class's second skill, and the ship attribute of the class (Structure from a share of Eloquence experience, Maneuverability from sailing, Military Equipment from Sea Battle experience, capped per level) at the step's level. While it qualifies, the fee and the materials to buy are set aside from gear money and the materials are kept (never sold); crafters make, and gatherers gather the raw stuff of, what is missing first. Materials: shop price (supply list, NPC shelves), else other sellers' auction lots; quiet head starts (ephemeral bots) buy the rest at 130 % of the base price. Ready in a port whose yard cannot do the level: a voyage to the nearest that can, and the rebuild there. What is bought at the yard goes straight into the ship, so a full bag does not stop the rebuild |
 | Idle | a city | idle spells (below, "Idle time and manners"): HP back at the regeneration rate; nothing else |
 | Rest, Settle, Offline | a city / where it stands | HP back at the regeneration rate; nothing else |
 
 The choice follows the persona's behaviour weights (the same `Persona` the full brain plays), the bot's wallet and level
-(rest under half HP, errands when something is affordable). Persona plans: grinders learn Medicine and the falchion, traders
+(rest under half HP, errands when something is affordable). Persona plans: grinders learn Medicine, traders
 shipbuilding, gatherers and crafters a gathering skill and the craft it feeds (mining -> foundry, planting -> sewing or
-alchemy, lumber -> shipbuilding), pirates the gun.
+alchemy, lumber -> shipbuilding).
+
+**Weapons and professions** (`BotProfession`, owner decision 2026-12-24). A new bot draws its profession and its weapon once,
+from its seed; it holds the weapon from the start and takes the profession at total level 30.
+
+| Persona | Professions |
+|---|---|
+| Grinder | Imperial Guardian 65 %, Royal Military Officer 35 % |
+| Trader | Armed Businessman 45 %, Royal Military Officer 30 %, Imperial Guardian 20 %, Treasure Hunter 5 % |
+| Gatherer, Crafter | Armed Businessman 35 %, Imperial Guardian 35 %, Caribbean Pirate 30 % |
+| Adventurer | Treasure Hunter 45 %, Caribbean Pirate 35 %, Imperial Guardian 20 % |
+| Socialite | Imperial Guardian 55 %, Royal Military Officer 30 %, Armed Businessman 15 % |
+| Pirate | Caribbean Pirate |
+
+Four in five carry a weapon the profession is good at (rules.json `Vocation.FavouredSkills`, 0.70): the Officer a sword, the
+Guardian a sword, falchion or axe, the Pirate a falchion or axe, the Treasure Hunter and the Armed Businessman a gun. The
+fifth has another one; with a Caribbean Pirate that is a gun. Treasure Hunters and Armed Businessmen together are about 26 % of
+the new bots, and about a third of all new bots carry a gun (owner decision 2026-12-24; with the first shares, 42 % and 43 %).
+
+A fitting weapon pays 45 % instead of 30 % of a kill's EXP to the profession. Bots are not to level faster for it, so a new
+bot's record keeps the profession and weapon it would have had before (`CharacterRecord.PaceRoute`, `PaceWeapon`), and its
+profession experience is paid by those, in the abstract tier and in the full one. Players are paid by what they wear. Bots
+from before keep their weapon and profession. `Population.ProfessionWeapons` false gives new bots the old draw.
+Measured 2026-12-24 (`BotProfessionTests`, the same names, personas and seeds with the old draw and the new one, 6 simulated
+days): 280 fresh bots in two worlds, average profession level 18.8 -> 18.7, total skill level 56.1 -> 55.7; 33 % of all new bots
+with a gun. What each brings to the markets, old -> new: a gatherer 700 -> 747 pieces gathered and 13.0 -> 12.8 lots listed, a
+crafter 131 -> 157 articles made and 11.8 -> 12.6 lots, a trader 111,500 -> 129,500 silver trade profit and 6.5 -> 6.0 lots. Two runs of one
+draw differ by up to 4 % with 48 bots.
 
 **Pacing.** `Population.Pacing` multiplies every rate: 1.0 is a focused player doing only that activity, the default 0.6 a
 player's mix of focus, chat, menus and idling. Measured (test, 24 fresh bots, 3 simulated days of a presence curve that keeps
@@ -414,9 +441,11 @@ promotion at sea on the world map.
 * fights the captain's current opponent on land or at sea. Ship targets use the team object ID and normal
   broadside steering, ammunition, range and reload rules. Free sailing switches off escort movement and automatic
   entry into sea fights. A named `stay` order also disables the delayed summon for that member.
-* falls back when hurt. The first bot defaults to Medic, the second to Guard and later bots to Attack.
+* falls back when hurt. An Armed Businessman (else the first bot) defaults to Medic, the next to
+  Guard and later bots to Attack.
   The leader can select a bot in Ctrl+X and click the role to cycle it. A guard draws nearby regular monsters off
-  allies, respecting bosses that choose the lowest HP. A medic buys small cabinets with its own silver in port.
+  allies, respecting bosses that choose the lowest HP. A medic buys small cabinets with its own silver in port,
+  if it is an Armed Businessman of their level: nobody else can use them (0.70 article text).
   When the character has chosen a profession, support training spends its existing route points through the same
   prerequisite checks as manual training. A low-level companion can run out of supplies or SP.
 * Click a teammate's portrait to select them before casting. You can also use a targeted support skill and then
@@ -429,7 +458,8 @@ promotion at sea on the world map.
   The personal ship kill record and reputation stay with the ship that sank the enemy.
 * The skill keys and base descriptions come from the supplied 0.70 profession trees and Suspend.ini. Bot role
   decisions, loot rotation, proximity (40 land / 120 sea), cast distances (15 / 60), the 20-second revival window,
-  one cabinet per cast, 150 HP per cabinet tier and half strength basic aid every 10 seconds are server rules.
+  one cabinet per cast and half strength basic aid every 10 seconds are server rules. A cabinet
+  heals the 250 / 500 / 1,000 HP of its article text.
   Tests in PartyExpeditionTests use real invited bot sessions. The six-floor test stages the party at each boss
   with isolated one-HP bosses for admission, kill and loot checks. A separate live test checks a guard
   taking threat on a full-strength boss. InstanceBalanceTests and BossBalanceTests simulate geared parties.
@@ -475,6 +505,7 @@ a promoted grinder walking past a player's stall bought a potion within 4 s.
 | PersonaMix | grinder .22, trader .18, gatherer .14, adventurer .14, socialite .12, crafter .10, pirate .10 | share per persona |
 | Pacing | 0.6 | abstract progress multiplier |
 | IdleSpells | true | idle spells in town in the abstract tier ("Idle time and manners") |
+| ProfessionWeapons | true | new bots draw a profession and a weapon that mostly fits it ("Weapons and professions") |
 | MaxFullBots / FullBots | 20 / true | full-tier budget, or abstract only |
 | DemoteGraceSeconds / FollowSummonSeconds | 45 / 40 | LOD timings |
 | MinBotsAroundPlayer / CrowdSpawnMin / CrowdSpawnMax | 5 / 55 / 110 | town crowd around real players (0 = off) |
@@ -890,8 +921,8 @@ template line, and memory surviving a restart.
   - On land: a slot of its own 2.5 m from the leader, moved to the nearest walkable cell of the leader's walk grid.
   - At sea: 14 m from the leader's ship, on water. Each member gets its own angle.
 - **Already close** (same scene, within 12 m): the bot only answers ("I'm right here.").
-- **In a fight:** it has been hit recently, a monster is in melee reach, or the party's attack target is alive within
-  25 m during a fight behaviour (Defend, Grind, Party, Pirate, Guard).
+- **In a fight:** it has been hit recently, a monster is in melee reach, or the party's attack target or the
+  monster it is shooting at is alive within 25 m during a fight behaviour (Defend, Grind, Party, Pirate, Guard).
   - It says so in team chat, with wording by persona ("finishing a fight, be right there", "1 sec, killing this", "busy
     sinking someone, hold on").
   - It finishes the fight, then is placed ("Done, here now.").
@@ -951,12 +982,18 @@ player can join) and **fleet contention** (open-world guild events). Duels are a
 * **Level:** the crowd's band rule `BotPopulation.LevelBand` gives the real player's total level plus or minus a range,
   and each bot gets a random level within it. A rival party uses one level per member, taken from that member's band, or
   from the real player's band for a bot mate.
+* **Fair fighters on land** (`ActivitySimulator.ShapeFighter`; players' report 2026-12-24, ARENA-01: 140 against 388 health at
+  the same total level): after growing, the bot's health and the skill of its weapon are set within `FighterBand` (20 %) of the
+  player's, its Medicine and other weapon skills no higher than his, its profession level his (none if he has none), and its weapon follows its skill. Its other skills give or
+  take the difference, so the total level stays in the band, except against a player who has little but
+  fighting skills (a fist fighter: the bot needs a weapon skill beside its health). This holds for solo, team, cup, Roman Arena and siege bots; at sea
+  the bot stays as it grew. Gear is not compared: a bot wears what its silver bought.
 * **Growth:** the bot is grown like the crowd's ephemeral bots. A quiet, pinned head-start simulation runs until it reaches
   the target level (`GrowTo`); any overshoot from a quest reward is trimmed. So its skills, its weapon class and its gear are
   what the activity simulator buys and loots on the way: shop weapons, uniforms and hats of its level, and the flagship it
   rebuilt on the way (the same rebuild path as the persistent bots; materials no shop sells come from "other players").
   Nothing later-era is added.
-* **Kit:** the bot buys up to 8 of the best shop HP potions with its own money. No repair items are known in the 0.70 data,
+* **Kit:** the bot buys up to 8 of the best shop HP potions with its own money, and leaves home what it has beyond 8 (the weakest first; fighters used to bring up to 23). No repair items are known in the 0.70 data,
   so a ship bot carries none.
 * **Login:** the bot logs in next to the player (in the open world) or at the start town. FullBotHost starts it with the
   errand `Arena`: only the PvP behaviours, Defend and Rest remain, so it waits where it was put. Its `KeepFullUntil` keeps it

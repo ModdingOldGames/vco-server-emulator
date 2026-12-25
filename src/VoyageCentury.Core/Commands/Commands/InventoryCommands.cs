@@ -108,15 +108,34 @@ public sealed class RemoveItemCommand : ITextCommand
 
     public bool Execute(ClientSession session, string[] words)
     {
+        // OpenVCO names the amount and the article too, so that a question answered late never destroys something else
+        if (words.Length == 5 && int.TryParse(words[1], out int view) && int.TryParse(words[2], out int slot) && int.TryParse(words[3], out int amount))
+        {
+            session.Destroy(view, slot, amount, words[4]);
+            return true;
+        }
         if (!Arguments.Numbers(words, 2, out int[] values)) return false;
         session.ThrowAway(values[1], values[0]);
         return true;
     }
 }
 
+/// <summary>OpenVCO: "DropItem view slot amount article", an article put on the ground (ClientSession.GroundItems).</summary>
+public sealed class DropItemCommand : ITextCommand
+{
+    public IEnumerable<string> Names => ["DropItem"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        if (words.Length != 5 || !int.TryParse(words[1], out int view) || !int.TryParse(words[2], out int slot) || !int.TryParse(words[3], out int amount)) return false;
+        session.DropItem(view, slot, amount, words[4]);
+        return true;
+    }
+}
+
 public sealed class ShortcutCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["HandToShortcut", "AddShortcut", "RemoveShortcut", "ShortcutPage"];
+    public IEnumerable<string> Names => ["HandToShortcut", "AddShortcut", "MoveShortcut", "RemoveShortcut", "ShortcutPage"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -147,6 +166,9 @@ public sealed class ShortcutCommands : ITextCommand
                 session.SetShortcut(slot, kind, name);
                 return true;
             }
+            case "MoveShortcut" when words.Length == 3 && int.TryParse(words[1], out int from) && int.TryParse(words[2], out int to):
+                session.MoveShortcut(from, to);
+                return true;
             case "RemoveShortcut" when words.Length == 2 && int.TryParse(words[1], out int row):
                 List<int> keys = session.ShownShortcuts.Keys.Order().ToList();
                 if (row >= 0 && row < keys.Count) session.ShownShortcuts.Remove(keys[row]);

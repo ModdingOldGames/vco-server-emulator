@@ -586,6 +586,8 @@ public sealed partial class ActivitySimulator
 
     private bool QuestDoableRest(CharacterRecord record, QuestDefinition quest) => quest.Kind switch
     {
+        // a simulated captain worth twice the sum has earned it on the way (nothing notes his wealth when he takes the task)
+        QuestKind.Earn when quest.Gain => (long)record.Money + record.Bank >= 2L * quest.Count,
         QuestKind.Earn => record.Money >= quest.Count,
         QuestKind.Skill => QuestSkillLevel(record, quest.Skill) >= quest.Count,
         QuestKind.Level => (quest.Skill == "TOTAL" ? _progress.TotalLevel(record) : _progress.VocationLevel(record)) >= quest.Count,

@@ -23,6 +23,17 @@ public sealed class QuestProgress
     /// <summary>Completed entries: when (Unix seconds), for quests with a cooldown (daily / 8-hour quests); 0 = unknown.</summary>
     public long At { get; set; }
     public int AllianceStep { get; set; }
+    /// <summary>Which demands the captain took the task with: 0 = before the Merchant Guild's tasks went back to the 0.70 text
+    /// (2026-12-24), 1 = before 25 Ares errands went back to the 0.70 journal (2026-12-25), so an old one asks for what it
+    /// asked then (QuestBook.TaskOf); <see cref="CurrentTerms"/> = today's.</summary>
+    public int Terms { get; set; }
+
+    public const int CurrentTerms = 2;
+    /// <summary>Silver carried and banked when the task was taken (QuestDefinition.Gain).</summary>
+    public long Wealth { get; set; }
+    /// <summary>When a step that has to wait (QuestDefinition.WaitDays) can be handed in, in Unix seconds. 0 = at once: steps
+    /// without a wait, and those taken before there were waits (2026-12-25).</summary>
+    public long ReadyAt { get; set; }
 }
 
 /// <summary>

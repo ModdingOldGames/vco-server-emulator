@@ -47,7 +47,9 @@ public sealed class BuffDefinition
     public List<BuffTick> Ticks { get; set; } = [];
     public Dictionary<string, int> Instant { get; set; } = [];
     public List<string> Flags { get; set; } = [];
-    /// <summary>Skill key the buff practises on its own (automatic practice scrolls, combat drills).</summary>
+    /// <summary>Skill key the buff practises on its own (automatic practice scrolls, combat drills). Parsed for the tooltips
+    /// only: those are item-mall articles (no-cash-shop.json), so the server gives no practice EXP for it (AGENTS.md). The
+    /// same holds for the "ExpPercent" effect of the double-EXP pellets and scrolls.</summary>
     public string? Practice { get; set; }
     public List<string> Items { get; set; } = [];
     public List<BuffProc>? Procs { get; set; }
@@ -58,6 +60,10 @@ public sealed class BuffDefinition
     public bool Active => Cooldown > 0;
 
     public bool Has(string flag) => Flags.Contains(flag);
+
+    /// <summary>Everything it does happens at once ("Instantly recover 500 HP", the ship repair kits): no effect runs on, so it
+    /// takes no cell in the state view and is not saved.</summary>
+    public bool InstantOnly => Instant.Count > 0 && Effects.Count == 0 && Ticks.Count == 0 && Flags.Count == 0 && (Procs?.Count ?? 0) == 0 && Practice == null;
 
     public int Effect(string stat) => Effects.TryGetValue(stat, out int value) ? value : 0;
 }

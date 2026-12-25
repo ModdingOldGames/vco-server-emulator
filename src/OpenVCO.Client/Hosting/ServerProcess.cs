@@ -28,6 +28,10 @@ namespace OpenVCO.Client.Hosting
 
         public string? ExtraArguments { get; set; }
 
+        /// <summary>The server watches this process and, when it is gone, saves and stops by itself (<see cref="ServerProcess.WatchesParent"/>
+        /// says whether the server knows how).</summary>
+        public bool StopWithParent { get; set; }
+
         public TimeSpan StartTimeout { get; set; } = TimeSpan.FromSeconds(30);
     }
 
@@ -53,6 +57,12 @@ namespace OpenVCO.Client.Hosting
         public bool HasExited => _process.HasExited;
         public int ProcessId => _process.Id;
 
+        /// <summary>The server has said that it watches the process that started it (older servers do not).</summary>
+        public bool WatchesParent { get; private set; }
+
+        /// <summary>How long <see cref="Stop"/> waits for the server to save. The server itself gives up after 90 s.</summary>
+        public static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(60);
+
         /// <summary>Server console output lines (raised on a thread-pool thread).</summary>
         public event Action<string>? Output;
 
@@ -63,6 +73,11 @@ namespace OpenVCO.Client.Hosting
             if (options.Root != null) arguments.AddRange(new[] { "--root", Quote(options.Root) });
             if (options.ClientPath != null) arguments.AddRange(new[] { "--client-path", Quote(options.ClientPath) });
             if (options.Bots.HasValue) arguments.AddRange(new[] { "--bots", options.Bots.Value.ToString() });
+            if (options.StopWithParent)
+            {
+                using Process self = Process.GetCurrentProcess();
+                arguments.AddRange(new[] { "--parent", self.Id.ToString() });
+            }
             if (!string.IsNullOrWhiteSpace(options.ExtraArguments)) arguments.Add(options.ExtraArguments!);
 
             bool dll = options.ServerPath.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
@@ -80,12 +95,14 @@ namespace OpenVCO.Client.Hosting
             var process = new Process { StartInfo = info, EnableRaisingEvents = true };
             var ready = new TaskCompletionSource<(int, int)>(TaskCreationOptions.RunContinuationsAsynchronously);
             ServerProcess? server = null;
+            bool watches = false;
             var early = new List<string>();
             void OnLine(object sender, DataReceivedEventArgs e)
             {
                 if (e.Data == null) return;
                 if (server != null) server.Output?.Invoke(e.Data);
                 else lock (early) early.Add(e.Data);
+                if (e.Data.Contains("Watching the game, process ")) watches = true;
                 Match match = ReadyLine.Match(e.Data);
                 if (match.Success) ready.TrySetResult((int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value)));
             }
@@ -103,7 +120,7 @@ namespace OpenVCO.Client.Hosting
                 try
                 {
                     (int list, int game) = await ready.Task.ConfigureAwait(false);
-                    server = new ServerProcess(process, list, game);
+                    server = new ServerProcess(process, list, game) { WatchesParent = watches };
                     return server;
                 }
                 catch
@@ -122,7 +139,7 @@ namespace OpenVCO.Client.Hosting
             }
         }
 
-        /// <summary>Stops the server gracefully ("quit" on its console, which saves accounts); kills it after 5 s.</summary>
+        /// <summary>Stops the server gracefully ("quit" on its console, which saves accounts); kills it after <see cref="StopTimeout"/>.</summary>
         public void Stop()
         {
             try
@@ -136,7 +153,7 @@ namespace OpenVCO.Client.Hosting
                 catch (IOException)
                 {
                 }
-                if (!_process.WaitForExit(5000))
+                if (!_process.WaitForExit((int)StopTimeout.TotalMilliseconds))
                 {
                     _process.Kill();
                     _process.WaitForExit(5000);

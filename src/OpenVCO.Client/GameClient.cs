@@ -141,7 +141,7 @@ namespace OpenVCO.Client
         {
             Task<byte[]> reply = Expect(cancellationToken, ServerMsg.CharacterList, ServerMsg.Result);
             Send(ClientPackets.Login(BetaCredentials.EncodeIdentity(Options.Account, Options.IdentityTail), BetaCredentials.EncodePassword(Options.Password),
-                language: Options.Language ?? "", drawsItemModels: Options.DrawsItemModels));
+                language: Options.Language ?? "", drawsItemModels: Options.DrawsItemModels, opensRooms: Options.OpensRooms));
             if (Options.ClientVersion == ProtocolVersion.V070 && Handshake != null) Send(ClientPackets.HandshakeReply(Handshake));
             CharacterListMessage list = CharacterListOrThrow(await reply.ConfigureAwait(false), "login");
             State = ClientState.LoggedIn;

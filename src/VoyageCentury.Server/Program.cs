@@ -17,6 +17,7 @@ using VoyageCentury.Server;
 //   --full-bots <n>      most population bots played by in-process clients at once (Population.MaxFullBots)
 //   --population-sync    build the population before "Ready" (default: Ready at once, population warms up in the background)
 //   Stop: Ctrl+C, "quit" on the console, closing the window, or the named event OpenVCO.Server.Stop.<list port> (Stop-Server.cmd)
+//   --parent <pid>       the game that started this server: when that process is gone, however it ended, save and stop
 //   --no-console         do not read commands from stdin (for hosts that spawn the exe)
 //   --local-cheats       GM commands for the players connected from this machine (not bots); docs/gm-commands.md
 //   --local-cheats-file <file>  the same, switched on and off live by "EnableCheats" in that JSON file (the client's openvco.json)
@@ -96,6 +97,30 @@ void OnSignal(System.Runtime.InteropServices.PosixSignalContext context)
 using var hangUp = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGHUP, OnSignal);
 using var terminate = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGTERM, OnSignal);
 
+// A stop that hangs must not leave a process nobody sees: 90 s for saving, then the end.
+stopping.Token.Register(() =>
+{
+    var last = new Thread(() =>
+    {
+        Thread.Sleep(TimeSpan.FromSeconds(90));
+        Log.Error("Server", "The stop took longer than 90 s; ending now.");
+        Environment.Exit(3);
+    }) { IsBackground = true, Name = "stop limit" };
+    last.Start();
+});
+
+if (Number("--parent") is { } parentId) WatchParent(parentId);
+
+// One server per world folder; an earlier one that is still saving gets its time.
+string worldFolder = Path.GetDirectoryName(settings.Resolve(settings.AccountsFile)) ?? ".";
+using WorldLock? world = await WorldLock.TakeAsync(worldFolder, TimeSpan.FromSeconds(60), () => Listens(settings.ListPort), stopping.Token);
+if (world == null)
+{
+    if (stopping.IsCancellationRequested) return 0;
+    Log.Error("Server", $"Another server already runs the world in {worldFolder}.");
+    return 1;
+}
+
 EmbeddedServer server;
 try
 {
@@ -107,6 +132,10 @@ catch (SocketException exception)
 {
     Log.Error("Server", $"Could not listen: {exception.Message} (is another copy of the server running?)");
     return 1;
+}
+catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+{
+    return 0; // asked to stop before it had loaded: nothing has changed yet
 }
 catch (InvalidOperationException exception) when (exception.Message.StartsWith("No scene files", StringComparison.Ordinal))
 {
@@ -155,3 +184,41 @@ finally
     saved.Set();
 }
 return 0;
+
+bool Listens(int port)
+{
+    if (port <= 0) return false;
+    try
+    {
+        using var probe = new TcpClient();
+        return probe.ConnectAsync("127.0.0.1", port).Wait(500) && probe.Connected;
+    }
+    catch (Exception exception) when (exception is AggregateException or SocketException)
+    {
+        return false;
+    }
+}
+
+void WatchParent(int id)
+{
+    System.Diagnostics.Process? parent = null;
+    try
+    {
+        parent = System.Diagnostics.Process.GetProcessById(id);
+        _ = parent.Handle; // held open: the number cannot go to another process meanwhile
+    }
+    catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+    {
+        Log.Warn("Server", $"The game that started this server (process {id}) is not there: {exception.Message}");
+        if (exception is not System.ComponentModel.Win32Exception) stopping.Cancel();
+        return;
+    }
+    Log.Info("Server", $"Watching the game, process {id}: this server saves and stops when it is gone.");
+    var watch = new Thread(() =>
+    {
+        parent.WaitForExit();
+        Log.Info("Server", "The game is gone; saving and stopping.");
+        stopping.Cancel();
+    }) { IsBackground = true, Name = "parent watch" };
+    watch.Start();
+}

@@ -47,7 +47,7 @@ public static class ShipRebuildRules
 
     /// <summary>
     /// Adds ship attribute experience (the session's GainShipExperience without packets): Maneuverability from sailing,
-    /// Military Equipment from Sea Battle experience, Structure from a share of Eloquence experience. True when a level was
+    /// Military Equipment from a share of Sea Battle experience, Structure from a share of Eloquence experience. True when a level was
     /// gained.
     /// </summary>
     public static bool GainExperience(OwnedShip owned, ShipAttribute attribute, long amount, int cap, SkillRules skills)

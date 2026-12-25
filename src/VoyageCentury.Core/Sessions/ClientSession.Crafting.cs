@@ -12,6 +12,7 @@ public static class CraftingTables
     [
         new("Name", PropertyType.String),
         new("Kind", PropertyType.String),
+        new("Level", PropertyType.U16),   // [server]: the skill level the recipe needs, for the Compose window (UI-08)
     ]);
 
     public static readonly TableDefinition[] All = [MakingItem];
@@ -29,7 +30,7 @@ public sealed partial class ClientSession
 
     public void SendRecipes()
     {
-        List<object[]> rows = Recipes.All.Where(KnowsRecipe).Select(recipe => new object[] { recipe.Name, recipe.Category }).ToList();
+        List<object[]> rows = Recipes.All.Where(KnowsRecipe).Select(recipe => new object[] { recipe.Name, recipe.Category, (ushort)Math.Max(1, recipe.SkillLevel) }).ToList();
         if (rows.Count > 0) Send(TablePackets.Rows(CraftingTables.MakingItem, rows), "(recipes)");
     }
 
@@ -52,6 +53,9 @@ public sealed partial class ClientSession
     /// <summary>A craft tool (hammer, sewing kit, vessel): CraftSkill in its item properties names the craft it serves.</summary>
     public static bool CraftTool(string name) => ItemCatalog.Text(name, "CraftSkill").Length > 0;
 
+    /// <summary>The hammer: a craft tool held in the weapon hand. The vessel and the sewing kit go to the badge slot.</summary>
+    public static bool HandCraftTool(string name) => CraftTool(name) && ItemCatalog.Text(name, "WearProp") == "LeftHand";
+
     /// <summary>Highest product level the craft tool reaches (CraftLevelMax; 0 = any): Inferior 3, plain 7, High-level 10.</summary>
     public static int CraftToolCap(string tool) => ItemCatalog.Number(tool, "CraftLevelMax");
 
@@ -60,7 +64,7 @@ public sealed partial class ClientSession
     {
         if (Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return (0, null);
         KeyValuePair<int, ItemStack> best = worn
-            .Where(pair => ItemCatalog.Text(pair.Value.Name, "CraftSkill") == skill)
+            .Where(pair => RecipeBook.Serves(pair.Value.Name, skill))
             .Where(pair => DurabilityMax(pair.Value.Name) <= 0 || Durability(pair.Value) > WearFloor(pair.Value.Name))
             .OrderByDescending(pair => CraftToolCap(pair.Value.Name) is 0 ? int.MaxValue : CraftToolCap(pair.Value.Name))
             .FirstOrDefault();
@@ -89,9 +93,10 @@ public sealed partial class ClientSession
             return true;
         }
         Character.Drawings.Add(item.Name);
-        TakeFromBag(index, 1, "(drawing learned)");
         string made = string.Join(", ", taught.Select(recipe => ItemLabel(recipe.Name)));
-        SystemMessage($"You have learned the {ItemLabel(item.Name)}: {made}.", SystemMessageKind.Gain);
+        // Said while the drawing is still in the bag: the client's notice box takes the picture of the article in [brackets] from there.
+        SystemMessage($"You have learned the [{ItemLabel(item.Name)}]: {made}.", SystemMessageKind.Gain);
+        TakeFromBag(index, 1, "(drawing learned)");
         ResendRecipes();
         Save();
         return true;
@@ -173,7 +178,7 @@ public sealed partial class ClientSession
         if (!success)
         {
             Send(ChatPackets.Script(0, $"MakingItemFailed {ProductLabel(recipe.Name)}"), "(crafting failed)");
-            SystemMessage(loss >= 100 ? "The work failed and the materials are lost." : "The work failed and part of the materials is spoiled.");
+            SystemMessage(loss >= 100 ? "The work failed and the materials are lost." : loss == 0 ? "The work failed, but the materials are still good." : "The work failed and part of the materials is spoiled.");
             GainSkillExperience(recipe.Category, Rule.Skills.WorkExperienceAt(Math.Max(1, recipe.SkillLevel)) / 4);
             if (_recipeShown) SendRecipeNeeds(recipe);
             Save();
@@ -239,7 +244,7 @@ public sealed partial class ClientSession
         }
         if (!KnowsRecipe(recipe))
         {
-            SystemMessage($"You have not learned the {ItemLabel(recipe.Drawing)} yet.", SystemMessageKind.Prompt);
+            SystemMessage($"You have not learned the {ItemLabel(recipe.Drawing)} yet. The Codex (Ctrl+G) shows where to find it.", SystemMessageKind.Prompt);
             return false;
         }
         if (Recipes.NeedsTool(recipe))
@@ -247,7 +252,9 @@ public sealed partial class ClientSession
             (_, ItemStack? tool) = WornCraftTool(recipe.Category);
             if (tool == null)
             {
-                SystemMessage($"You need your craft tool ({ToolNameFor(recipe.Category)} or better) in your hand to compose this.", SystemMessageKind.Prompt);
+                SystemMessage(Rule.Skills.GrantedTools.TryGetValue(recipe.Category, out string? own) && !HandCraftTool(own)
+                    ? $"You need your craft tool ({ToolNameFor(recipe.Category)} or better) in the badge slot to compose this."
+                    : $"You need your craft tool ({ToolNameFor(recipe.Category)} or better) in your hand to compose this.", SystemMessageKind.Prompt);
                 return false;
             }
             int level = Recipes.ProductLevel(recipe);
@@ -286,7 +293,7 @@ public sealed partial class ClientSession
     private string ToolNameFor(string skill)
         => Rule.Skills.GrantedTools.TryGetValue(skill, out string? tool) ? ItemLabel(tool) : "tool";
 
-    /// <summary>Recipe success: SuccessPercent at the required level plus the recipe rules' bonus a level above, plus the craft's
+    /// <summary>Recipe success: SuccessPercent at the required level plus the recipe rules' bonus a level above (none for potions and ship parts), plus the craft's
     /// success stunt (Optimize refine / Optimized Manufacture) at RecipeRules.SuccessStuntPercentPerLevel a level.</summary>
     public int CraftChance(RecipeDefinition recipe)
     {
@@ -324,19 +331,32 @@ public sealed partial class ClientSession
     private ItemStack CraftProduct(RecipeDefinition recipe) => new()
     {
         Name = recipe.Name,
-        Photo = recipe.Photo != 0 ? recipe.Photo : Context.Data.PhotoOf(recipe.Name),
+        // the article's own picture first: a recipe's Photo can be older than the catalogue's (SHIP-13: rams came out with the
+        // cannon picture)
+        Photo = Context.Data.PhotoOf(recipe.Name) is not 0 and int photo ? photo : recipe.Photo,
         Amount = Math.Max(1, recipe.Amount),
     };
 
     private void CraftStore(ItemStack product)
         => ReceiveIntoBag(product.Name, product.Photo, product.Amount, "(crafted item)", product);
 
+    /// <summary>
+    /// The level shown with a recipe's material: the article's own, as its tooltip says. RecipeIngredient.Level is its place on
+    /// the ladder of all crops, ores, logs ... (Pure White Lotus: 323), which stands in only for an article without a level.
+    /// 0 (nothing shown) when the name says another level than the ladder: "Level 5 log" is the ladder's 6th.
+    /// </summary>
+    public static int NeedLevel(RecipeIngredient ingredient, Func<string, string> nameOf)
+    {
+        int own = ItemCatalog.Number(ingredient.Name, "Level", ingredient.Level);
+        return own != ingredient.Level && nameOf(ingredient.Name).TrimStart().StartsWith("Level", StringComparison.OrdinalIgnoreCase) ? 0 : own;
+    }
+
     private void SendRecipeNeeds(RecipeDefinition recipe)
     {
         // MIRes tokens fill formatstring.ini [compose_condition1] "Need${0}Level${1}${2}(lack${3})" verbatim, split at plain
         // spaces [RE]: the material goes as its display name with 0x03 (the English client's shown space) for spaces.
         IEnumerable<string> needs = recipe.Ingredients.Select(ingredient =>
-            $"{ingredient.Level} {ingredient.Amount} {MaterialLabel(ingredient.Name, ingredient.Level)} {Math.Max(0, ingredient.Amount - CraftCarried(ingredient.Name))}");
+            $"{NeedLevel(ingredient, Context.Data.NameOf)} {ingredient.Amount} {MaterialLabel(ingredient.Name, NeedLevel(ingredient, Context.Data.NameOf))} {Math.Max(0, ingredient.Amount - CraftCarried(ingredient.Name))}");
         Send(ChatPackets.Script(0, ("MIRes " + string.Join(' ', needs)).TrimEnd()), "(recipe materials)");
     }
 }

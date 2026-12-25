@@ -217,7 +217,7 @@ public sealed class BattlefieldTests
         // Leave: refused right after an attack, allowed once quiet; back on the world map at the entrance, not taken in again
         OnServer(() => { session.MarkAttacked(); return 0; });
         client.Command("LeaveGroup");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "You can't leave this scene until you have not been under attack for 10 seconds"), Wait), "no refusal");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "You can leave once nobody has attacked you for 10 seconds"), Wait), "no refusal");
         Assert.Equal(copy.Scene, client.World.SceneId);
         Assert.True(await client.PumpUntilAsync(() => Last(client, "CanLeaveGroup") == "CanLeaveGroup -1", Wait), $"leave button not greyed: {Last(client, "CanLeaveGroup")}");
         OnServer(() => { session.ResetSceneState(); return 0; });
@@ -258,6 +258,22 @@ public sealed class BattlefieldTests
         await EnterAsync(mate, corsica, 2);
         Assert.Equal(copyA.Copy.Id, OnServer(() => c.Copy));
         Assert.True(await mate.PumpUntilAsync(() => mate.World.Entities.ContainsKey(a.ObjectId), Wait), "the team mate does not see his leader");
+    }
+
+    /// <summary>SEA-07: a player who stops on an anchor without clicking it stays on the world map and is told once what to do.</summary>
+    [ClientInstallFact]
+    public async Task A_ship_lying_on_an_anchor_is_told_once_to_click_it()
+    {
+        const string hint = "Click the blue anchor to sail into the Crete Battlefield.";
+        SeaBattlefield crete = Sea.Battlefield("crete")!;
+        using GameClient client = await JoinAsync("bfhint");
+        await ShipAsync(client, 1000001);
+        (float x, float z) = OnServer(() => Sea.EntranceAt(crete, 0));
+        client.Say(FormattableString.Invariant($"/tp {x} {z}"));
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, hint), TimeSpan.FromSeconds(20)), "no hint at the anchor");
+        await Pump(client, 8000);
+        Assert.Equal(1000001, client.World.SceneId);
+        lock (_log[client]) Assert.Single(_log[client], line => line.Contains(hint, StringComparison.Ordinal));
     }
 
     [ClientInstallFact]

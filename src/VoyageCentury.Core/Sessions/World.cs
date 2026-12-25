@@ -184,6 +184,7 @@ public sealed partial class World
         if (copy == 0) return;
         foreach ((int Id, int Copy) key in _monsters.Keys.Where(key => key.Copy == copy).ToList()) _monsters.Remove(key);
         _rescues.Remove(copy);
+        RoomDirectory.Of(_context).Forget(copy);
     }
 
     /// <summary>Living monsters of one copy of a scene.</summary>
@@ -472,14 +473,23 @@ public sealed partial class World
 
     private void TickCombat()
     {
+        try
+        {
+            ArenaDirectory.Of(_context).TickCountDowns();
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Arena", exception);
+        }
         foreach (ClientSession session in _sessions.ToList())
         {
-            if (session.AutoAttackTarget == 0 && !session.Gathering && !session.LootPending && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
+            if (session.AutoAttackTarget == 0 && !session.Gathering && !session.LootPending && !session.GroundPickPending && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
             try
             {
                 session.TickAutoAttack();
                 session.TickAutoGather();
                 session.TickLootWalk();
+                session.TickGroundPick();
                 session.TickSeaAutoFire();
                 session.TickAutoBatteries();
                 session.TickOceanPursuit();
@@ -547,10 +557,12 @@ public sealed partial class World
         {
             BountyDirectory.Of(_context).Tick();
             InstanceDirectory.Of(_context).Tick();
+            RoomDirectory.Of(_context).Tick();
             ArenaDirectory.Of(_context).Tick();
             ColonyDirectory.Of(_context).Tick();
             BoatRaceDirectory.Of(_context).Tick();
             FarmDirectory.Of(_context).Tick();
+            GroundDirectory.Of(_context).Tick();
             FleetBattleDirectory.Of(_context).Tick();
             EventDirectory.Of(_context).Tick();
             if (_tick % 60 == 0) Systems070Directory.Of(_context).TickFleets();
@@ -620,7 +632,8 @@ public sealed partial class World
                 // a deck fight's sailors follow their captain's order (BoardingDirectory), not the land monster AI
                 if (BoardingDirectory.IsDeckSailor(definition)) continue;
                 List<ClientSession> players = definition.Bounty is { } bounty ? everybody.Where(bounty.Sees).ToList() : everybody;
-                if (!definition.Aggressive && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
+                bool hostile = definition.RoomEnemy == null ? definition.Aggressive : RoomDirectory.Of(_context).Hostile(definition, copy);
+                if (!hostile && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;
                 if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > (definition.Guard ? _context.Data.Rules.Pvp.GuardPursuit : rules.MonsterReach)
@@ -650,9 +663,10 @@ public sealed partial class World
                         state.Target.GuardsSetOn(definition);
                     }
                 }
-                else if (state.Target == null && definition.Aggressive && !state.Fled)
+                else if (state.Target == null && hostile && !state.Fled)
                 {
-                    List<ClientSession> near = players.Where(player => Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).ToList();
+                    List<ClientSession> near = players.Where(player => definition.RoomEnemy is { Sight: not null } watch ? Sees(watch, definition, state, player)
+                        : Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).ToList();
                     state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player) * player.ThreatDistance);
                     if (state.Target != null) state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
                 }
@@ -683,7 +697,7 @@ public sealed partial class World
                     float fx = state.X + dx / length * rules.FleeDistance, fz = state.Z + dz / length * rules.FleeDistance;
                     // never flee into a rock or a wall: stop at the last open ground on the way (the monsters' walk grid, which
                     // also bounds the sea-level island scenes players walk unchecked)
-                    if (GroundOf(definition.Scene)?.Grid is { } grid && grid.IsWalkable(state.X, state.Z))
+                    if (GroundOf(definition.Scene, copy)?.Grid is { } grid && grid.IsWalkable(state.X, state.Z))
                         (fx, fz) = grid.ClipToOpen(state.X, state.Z, fx, fz);
                     Walk(definition, state, fx, fz, fled: true, copy);
                     continue;
@@ -725,7 +739,7 @@ public sealed partial class World
         float dx = x - state.X, dz = z - state.Z;
         float reach = definition.Reach > 0 ? definition.Reach : _context.Data.Rules.Combat.MeleeReach;
         if (dx * dx + dz * dz > reach * reach) return false;
-        var grid = GroundOf(definition.Scene)?.Grid;
+        var grid = GroundOf(definition.Scene, player.Copy)?.Grid;
         return grid == null || !grid.IsWalkable(state.X, state.Z) || !grid.IsWalkable(x, z)
             || grid.LineOfSight(state.X, state.Z, x, z);
     }
@@ -736,7 +750,7 @@ public sealed partial class World
     {
         var rules = _context.Data.Rules.Combat;
         float gap = returning ? 0f : (definition.Reach > 0 ? definition.Reach * 0.8f : rules.MeleeReach * 0.6f);
-        var grid = GroundOf(definition.Scene)?.Grid;
+        var grid = GroundOf(definition.Scene, copy)?.Grid;
         if (grid != null && grid.IsWalkable(state.X, state.Z) && grid.IsWalkable(x, z) && !grid.LineOfSight(state.X, state.Z, x, z))
         {
             var path = grid.FindPath(state.X, state.Z, x, z, maxExpanded: 2048);
@@ -775,8 +789,9 @@ public sealed partial class World
     }
 
     /// <summary>The monsters' walk ground of a land scene (MonsterGround), null with collision off or without a walk patch.</summary>
-    private OpenVCO.Formats.Navigation.SpawnGround? GroundOf(int scene)
-        => _context.Settings.World.Collision ? MonsterGround.Of(_context.Settings, scene) : null;
+    private OpenVCO.Formats.Navigation.SpawnGround? GroundOf(int scene, int copy = 0)
+        => !_context.Settings.World.Collision ? null
+            : OpenVCO.Formats.Scenes.RoomFile.IsRoom(scene) ? RoomDirectory.Of(_context).Ground(scene, copy) : MonsterGround.Of(_context.Settings, scene);
 
     /// <summary>Metres of detour round a small obstacle (a rock, a post) a monster still counts as reaching across.</summary>
     public const float ReachDetour = 6f;
@@ -788,7 +803,7 @@ public sealed partial class World
     /// </summary>
     public bool Reaches(MonsterDefinition definition, MonsterState state, ClientSession player)
     {
-        if (player.Mover == null || GroundOf(definition.Scene) is not { } ground) return true;
+        if (player.Mover == null || GroundOf(definition.Scene, player.Copy) is not { } ground) return true;
         (float x, float z) = player.Mover.Now();
         return Reaches(ground, state.X, state.Z, x, z);
     }
@@ -809,6 +824,14 @@ public sealed partial class World
     {
         (float x, float z) = Home(definition, state);
         return MathF.Sqrt((state.X - x) * (state.X - x) + (state.Z - z) * (state.Z - z));
+    }
+
+    /// <summary>A watchman of a room of ours with a sight of his own: distance, the way he faces, and what stands between.</summary>
+    private bool Sees(OpenVCO.Formats.Scenes.RoomEnemy watch, MonsterDefinition definition, MonsterState state, ClientSession player)
+    {
+        if (player.Mover == null) return false;
+        (float x, float z) = player.Mover.Now();
+        return watch.Sees(state.X, state.Z, HeadingOf(state) / 10f, x, z, GroundOf(definition.Scene, player.Copy)?.Grid);
     }
 
     private static float Apart(MonsterState state, ClientSession session)

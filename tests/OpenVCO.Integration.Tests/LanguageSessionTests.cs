@@ -3,6 +3,7 @@ using OpenVCO.Client;
 using OpenVCO.Formats.I18n;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
 using VoyageCentury.Core.Localization;
 using VoyageCentury.Core.Protocol.Packets;
@@ -117,6 +118,27 @@ public sealed class LanguageSessionTests
         // a template: the hole's text is kept, the sentence translated
         Tell("i18nde", de.Template.Replace("{0}", "Quintus"));
         await Hears(german, de.Filled, "German template");
+
+        // an effect's title and description come out of the hover table, its number in the right place
+        lock (server.Context.World.Sync)
+        {
+            ClientSession s = Session("i18nde");
+            BuffDefinition order = server.Context.Data.Buffs.ForItem("DJ003667")!;
+            Assert.True(s.GiveItem("DJ003667", 1));
+            Assert.True(s.UseItem(s.Items.Single(p => p.Value.Name == "DJ003667").Key));
+            Assert.True(s.HasBuff(order.Key));
+        }
+        Assert.True(await german.PumpUntilAsync(() => { lock (heard[german]) return heard[german].Any(t => t.Contains("Trefferchance der Kanonen um 30%")); }, Wait),
+            "German effect text, heard: " + string.Join(" | ", heard[german].TakeLast(5)));
+        Assert.DoesNotContain(heard[german], t => t.Contains("Increases cannon"));
+
+        // a name that is in the player's language already stays whole inside a sentence translated on the way out
+        string gingerbread;
+        lock (server.Context.World.Sync) gingerbread = Session("i18nzh").Tr("Gingerbread");
+        Assert.Contains(gingerbread, c => c > 0xFF);
+        Tell("i18nzh", gingerbread + " has worn off.");
+        Assert.True(await chinese.PumpUntilAsync(() => { lock (heard[chinese]) return heard[chinese].Any(t => t.Contains(gingerbread) && !t.Contains("worn off")); }, Wait),
+            "Chinese name in a Chinese sentence, heard: " + string.Join(" | ", heard[chinese].TakeLast(3)));
 
         // switching while playing: the next text is French
         german.SetLanguage("fr");

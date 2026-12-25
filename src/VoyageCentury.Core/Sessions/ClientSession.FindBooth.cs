@@ -33,7 +33,7 @@ public sealed partial class ClientSession
         }
         else
         {
-            _findBoothName = string.Join(' ', args).Replace('\u0003', ' ').Trim();
+            _findBoothName = Commands.TypedText.Of(args);
             _findBoothBuying = buying;
             _findBoothPage = 0;
             _findBoothAsked = true;
@@ -65,7 +65,7 @@ public sealed partial class ClientSession
 
     private List<(ClientSession Owner, StallEntry Entry, float X, float Z)> FindStallEntries(string name, bool buying)
     {
-        string wanted = name.ToLowerInvariant();
+        string wanted = name;
         var found = new List<(ClientSession, StallEntry, float, float)>();
         foreach (ClientSession owner in Context.World.Sessions.Where(s => s.InWorld && s.StallOpen).OrderBy(s => s.Scene == Scene ? 0 : 1).ThenBy(s => s.Name, StringComparer.Ordinal))
         {
@@ -73,8 +73,7 @@ public sealed partial class ClientSession
             foreach (StallEntry entry in owner._stall.OrderBy(p => p.Key).Select(p => p.Value))
             {
                 if (entry.Buying != buying || entry.Remaining <= 0) continue;
-                string article = Context.Data.NameOf(entry.Name);
-                if (article.Contains(wanted, StringComparison.OrdinalIgnoreCase) || entry.Name.Contains(wanted, StringComparison.OrdinalIgnoreCase))
+                if (ArticleMatches(entry.Name, wanted) || entry.Name.Contains(wanted, StringComparison.OrdinalIgnoreCase))
                     found.Add((owner, entry, x, z));
             }
         }

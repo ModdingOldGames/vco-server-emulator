@@ -42,6 +42,34 @@ public sealed class StallVisits
     /// <summary>Market value of an article: its market price (Economy.MarketLedger: supply and demand around the base price).</summary>
     public long Value(string item) => Math.Max(1, (long)Math.Round(Economy.MarketLedger.Of(_context).PriceOf(item)));
 
+    private static double Quality(ServerContext context, ItemStack? copy)
+        => copy != null ? Economy.MarketLedger.Of(context).QualityFactor(copy) : 1;
+
+    private static long Worth(ServerContext context, string item, double quality)
+        => Math.Max(1, (long)Math.Round(Math.Max(1, (long)Math.Round(Economy.MarketLedger.Of(context).PriceOf(item))) * quality));
+
+    /// <summary>Whether a bot pays <paramref name="price"/> for one piece: at most FairPriceFactor x its worth, and the hard rule,
+    /// never over the NPC shop price + the convenience premium for a shop article.</summary>
+    private static bool Pays(ServerContext context, string item, double quality, long price)
+        => price / (double)Worth(context, item, quality) <= context.Settings.Population.FairPriceFactor
+            && Economy.MarketPricing.Of(context).BotMayPay(item, (long)Math.Round(price / quality),
+                Math.Max(1, (long)Math.Round(Economy.MarketLedger.Of(context).PriceOf(item))));
+
+    /// <summary>The highest price a bot pays at a player's stall for one piece of this copy; 0 when no bot buys at stalls.</summary>
+    public static long HighestPrice(ServerContext context, ItemStack copy)
+    {
+        PopulationSettings settings = context.Settings.Population;
+        if (!settings.Enabled || settings.StallDemand <= 0 || settings.MaxStallPurchasesPerHour <= 0) return 0;
+        double quality = Quality(context, copy);
+        long low = 0, high = (long)Math.Ceiling(Worth(context, copy.Name, quality) * settings.FairPriceFactor) + 1;
+        while (high - low > 1) // both limits hold for every lower price
+        {
+            long middle = low + (high - low) / 2;
+            if (Pays(context, copy.Name, quality, middle)) low = middle; else high = middle;
+        }
+        return low;
+    }
+
     /// <summary>Whether a bot wants an article (and how many at most).</summary>
     public int Wants(PopulationBot bot, CharacterRecord record, string item)
     {
@@ -84,13 +112,9 @@ public sealed class StallVisits
                 // a copy with a crafted bonus or wear is worth its value factor times the article (ItemQuality): bots pay the
                 // bonus markup, and the premium cap binds the base part (the price over that factor)
                 ItemStack? copy = stall.StallCopy(slot);
-                double quality = copy != null ? Economy.MarketLedger.Of(_context).QualityFactor(copy) : 1;
-                long value = Math.Max(1, (long)Math.Round(Value(item) * quality));
-                if (value <= 0) continue;
-                double ratio = price / (double)value;
-                if (ratio > _settings.FairPriceFactor) continue;
-                // the hard rule: no bot pays over the NPC shop price + the convenience premium for a shop article
-                if (!Economy.MarketPricing.Of(_context).BotMayPay(item, (long)Math.Round(price / quality), Value(item))) continue;
+                double quality = Quality(_context, copy);
+                if (!Pays(_context, item, quality, price)) continue;
+                double ratio = price / (double)Worth(_context, item, quality);
                 var wanting = buyers.Select(b => (b.Bot, b.Record, Most: Wants(b.Bot, b.Record, item))).Where(b => b.Most > 0).ToList();
                 double demand = wanting.Count + 0.1 * (buyers.Count - wanting.Count);
                 double perMinute = _settings.StallDemand * Math.Min(1, demand / 8) * (_settings.FairPriceFactor - ratio) / _settings.FairPriceFactor;

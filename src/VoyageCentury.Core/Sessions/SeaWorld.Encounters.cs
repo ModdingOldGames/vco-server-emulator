@@ -18,6 +18,12 @@ public sealed class PendingEncounter
     public IReadOnlyList<string> Kinds { get; init; } = [];
     public int Count { get; init; } = 1;
     public bool Navy { get; init; }
+    /// <summary>A ship an open task asks for, sighted at a distance: no demand; she fights only when the captain gives chase, and
+    /// no answer lets her go.</summary>
+    public bool Quarry { get; init; }
+    /// <summary>The rank whose name and look a <see cref="Quarry"/> shows, the one the task asks for; <see cref="Rank"/> is how strong
+    /// she is. 0 = the same.</summary>
+    public int NamedRank { get; init; }
     public int Bribe { get; init; }
     public long Deadline { get; init; }
     /// <summary>Scene and place where the pirates were sighted (a scene change or a run of EscapeDistance ends the demand).</summary>
@@ -32,8 +38,9 @@ public sealed class PendingEncounter
 /// Random encounters (docs/sea-combat.md). While a captain sails the high seas or an offshore scene, every 100 units roll
 /// a chance scaled by the battlefield region's danger and by cargo (2007 task texts: pirates come for trade goods). The
 /// pirates' rank follows the average level of the goods aboard (IGG support FAQ), clamped to the region's ranks; without
-/// cargo it follows the captain's Sea Battle level. Pirates far below the captain turn away (threaten); otherwise they
-/// demand a bribe (IGG Newbie FAQ: bribe or fight). A fight on the high seas moves to the offshore scene of the nearest port
+/// cargo it follows the captain's Sea Battle level; it is never above his ship's level. One raider attacks at a time. A ship
+/// an open task asks for that would not attack him is sighted instead and waits for his word (QuestShipFor). Pirates far
+/// below the captain turn away (threaten); otherwise they demand a bribe (IGG Newbie FAQ: bribe or fight). A fight on the high seas moves to the offshore scene of the nearest port
 /// ("it will turn into the scene in offing"); in an offshore scene the pirates close in where the captain is. Wanted
 /// captains meet navy patrol warships instead.
 /// </summary>
@@ -42,10 +49,14 @@ public sealed partial class SeaWorld
     public const string PirateAnswerCommand = "PirateAnswer";
     private const int FirstTransientId = 960_000;
     private const int LastTransientId = 989_999;
+    /// <summary>Navy patrols hunting a wanted captain come 1-3 strong from this rank on (the pirates' own number is
+    /// EncounterRules.GroupsFromRank).</summary>
+    private const int NavyGroupsFromRank = 3;
 
     private readonly Dictionary<ClientSession, (int Scene, float X, float Z)> _lastSeen = [];
     private readonly Dictionary<ClientSession, double> _travelled = [];
     private readonly Dictionary<ClientSession, long> _encounterQuiet = [];
+    private readonly Dictionary<ClientSession, long> _quarryQuiet = [];
     private readonly Dictionary<ClientSession, PendingEncounter> _pending = [];
     private int _nextTransientId = FirstTransientId;
 
@@ -84,7 +95,10 @@ public sealed partial class SeaWorld
             ClientSession captain = pending.Session;
             if (!captain.InWorld) _pending.Remove(captain);
             else if (!captain.AtSea || captain.Scene != pending.Scene || captain.SeaSunk)
-                Withdraw(pending, "SceneChange", "The pirates lose sight of you.");
+                Withdraw(pending, "SceneChange", pending.Quarry ? "You lose sight of the ship you are looking for." : "The pirates lose sight of you.");
+            else if (pending.Quarry && (now >= pending.Deadline || captain.AttackedAt != pending.AttackedMark
+                || (captain.Mover != null && Distance(pending.X, pending.Z, captain.Mover.Now().X, captain.Mover.Now().Z) > Combat.Encounters.EscapeDistance)))
+                Withdraw(pending, "Quarry", "The ship you are looking for sails out of sight.");
             else if (captain.AttackedAt != pending.AttackedMark)
             {
                 // Shots were exchanged before an answer came: the demand is off and the pirates join the battle.
@@ -121,7 +135,7 @@ public sealed partial class SeaWorld
             while (_travelled.GetValueOrDefault(session) >= 100.0)
             {
                 _travelled[session] -= 100.0;
-                if (RollEncounter(session, now)) break;
+                if (RollEncounter(session, now) || RollQuestShip(session, now)) break;
             }
         }
     }
@@ -142,6 +156,72 @@ public sealed partial class SeaWorld
         if (Random.NextDouble() * 100.0 >= EncounterChance(session)) return false;
         BeginEncounter(session, now);
         return true;
+    }
+
+    /// <summary>A sighting of a ship an open task asks for, rolled beside the ordinary encounters: the same chance with a full
+    /// and an empty hold, with a quiet time of its own, so an open task neither adds attacks nor wards them off.</summary>
+    private bool RollQuestShip(ClientSession session, long now)
+    {
+        if (!MaySight(session) || (_quarryQuiet.TryGetValue(session, out long quiet) && now < quiet)) return false;
+        EncounterRules rules = Combat.Encounters;
+        if (Random.NextDouble() * 100.0 >= rules.QuestShipChancePercentPer100Units * (RegionAt(session)?.DangerPercent ?? 0) / 100.0) return false;
+        return SightQuestShip(session, now) != null;
+    }
+
+    private bool MaySight(ClientSession session)
+        => !session.SeaSunk && session.EscortCaptain == null && !_pending.ContainsKey(session) && !EncounterShipsOf(session).Any();
+
+    /// <summary>
+    /// The pirate ship an unfinished task of this captain asks for that the waters he is in hold, but that would not attack
+    /// him: above his ship's level, of a kind that attacks nobody (smugglers), or too weak to dare. Null when no task asks for
+    /// one, or when the ships that do attack him here count for it anyway. Read from the open tasks, so tasks taken before the
+    /// rank limit are served too.
+    /// </summary>
+    public (int Rank, string Kind)? QuestShipFor(ClientSession session)
+    {
+        if (RegionAt(session) is not { } region) return null;
+        List<string> wanted = session.OpenShipTargets().ToList();
+        if (wanted.Count == 0) return null;
+        EncounterRules rules = Combat.Encounters;
+        string Name(int rank, string kind) => $"{region.ShipPrefix} {Combat.RankOf(rank).Name} {kind} Ship";
+        if (!(rules.WantedMeetNavy && session.IsPirate))
+        {
+            int usual = EncounterRank(session, region, false);
+            if (!TradeRules.TurnsAway(rules, session.SkillLevel("SKILL_SEABATTLE"), Combat.RankOf(usual).Level))
+                wanted.RemoveAll(w => rules.EncounterKinds.Any(kind => QuestNames.Matches(w, Name(usual, kind))));
+        }
+        var ships = new List<(int Rank, string Kind)>();
+        for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
+            foreach (string kind in rules.QuestShipKinds)
+                if (wanted.Any(w => QuestNames.Matches(w, Name(rank, kind)))) ships.Add((rank, kind));
+        return ships.Count == 0 ? null : ships[Random.Next(ships.Count)];
+    }
+
+    /// <summary>Sights the task's ship now (the dice already said yes, or a test asked for one) and asks the captain whether he
+    /// gives chase.</summary>
+    public PendingEncounter? SightQuestShip(ClientSession session, long now = 0)
+    {
+        if (now == 0) now = Now;
+        if (!MaySight(session) || QuestShipFor(session) is not { } ship) return null;
+        EncounterRules rules = Combat.Encounters;
+        string prefix = RegionAt(session)!.ShipPrefix;
+        string name = $"the {prefix} {Combat.RankOf(ship.Rank).Name} {ship.Kind} Ship";
+        // the name the task counts, the strength (and with it experience and loot) of a pirate his ship can meet
+        int strength = TradeRules.QuestShipRank(rules, ship.Rank, session.ShipTier);
+        _quarryQuiet[session] = now + rules.CooldownSeconds * 1000L;
+        var pending = new PendingEncounter
+        {
+            Session = session, Prefix = prefix, Group = name, Rank = strength, NamedRank = ship.Rank, Kind = ship.Kind, Quarry = true,
+            Deadline = now + Math.Max(1, rules.AnswerSeconds) * 1000L, Scene = session.Scene,
+            X = session.Mover?.Now().X ?? 0f, Z = session.Mover?.Now().Z ?? 0f, AttackedMark = session.AttackedAt,
+        };
+        _pending[session] = pending;
+        Log.Info("Sea", $"quest ship: {session.Name} sights {name} (strength of rank {strength}) in scene {session.Scene}");
+        session.SystemMessage($"A sail for your task: {name} is in sight. She keeps her distance.", SystemMessageKind.Prompt);
+        session.SeaEvent(0, "Quarry", strength, name);
+        session.Send(UiPackets.ShowQuestionBox($"{Capital(name)} is in sight, a ship your task asks for. Give chase and fight?",
+            PirateAnswerCommand + " 0", PirateAnswerCommand + " 1"), "(a task's ship is in sight)");
+        return pending;
     }
 
     /// <summary>Whether the dice may roll an encounter for this captain now (none pending or afloat, cooldown over, not a
@@ -172,7 +252,7 @@ public sealed partial class SeaWorld
         int rank = EncounterRank(session, region, navy);
         bool forced = kinds is { Count: > 0 };
         string kind = navy ? "Armed" : forced ? kinds![0] : PickKind();
-        int count = forced ? kinds!.Count : rank >= Math.Max(1, rules.GroupsFromRank) ? 1 + Random.Next(0, 3) : 1;
+        int count = forced ? kinds!.Count : navy ? (rank >= NavyGroupsFromRank ? 1 + Random.Next(0, 3) : 1) : TradeRules.Attackers(rules, rank, Random);
         string prefix = navy ? "" : region?.ShipPrefix ?? Combat.OpenSeaPrefix;
         PirateRank pirate = Combat.RankOf(rank);
         string single = navy ? Combat.NavyShipName : $"{(prefix.Length > 0 ? prefix + " " : "")}{pirate.Name} {kind} Ship";
@@ -234,6 +314,18 @@ public sealed partial class SeaWorld
             if (!fromBox) session.SystemMessage("No pirates are demanding anything from you.");
             return;
         }
+        if (pending.Quarry)
+        {
+            if (pay)
+            {
+                Withdraw(pending, "Quarry", "You let her sail on.", box: !fromBox);
+                return;
+            }
+            session.SystemMessage("You give chase: she turns to fight!", SystemMessageKind.System);
+            session.SeaEvent(0, "Fight", pending.Rank, pending.Count);
+            StartFight(pending, Now, fromBox ? null : "You give chase: she turns to fight!");
+            return;
+        }
         if (pay && session.Money >= pending.Bribe)
         {
             _pending.Remove(session);
@@ -252,18 +344,18 @@ public sealed partial class SeaWorld
     /// <summary>The captain opened fire (or was fired on) while the pirates waited for an answer: battle is joined.</summary>
     public void OnCaptainEngages(ClientSession session)
     {
-        if (!_pending.TryGetValue(session, out PendingEncounter? pending)) return;
+        if (!_pending.TryGetValue(session, out PendingEncounter? pending) || pending.Quarry) return;
         session.SystemMessage("You open fire: the pirates attack!", SystemMessageKind.System);
         session.SeaEvent(0, "Fight", pending.Rank, pending.Count);
         StartFight(pending, Now, "You opened fire: the pirates attack!");
     }
 
     /// <summary>The demand lapses without a fight (scene change, the captain got away).</summary>
-    private void Withdraw(PendingEncounter pending, string reason, string line, bool afterLoad = false)
+    private void Withdraw(PendingEncounter pending, string reason, string line, bool afterLoad = false, bool box = true)
     {
         _pending.Remove(pending.Session);
         pending.Session.SystemMessage(line);
-        CloseBribeBox(pending.Session, reason, line, afterLoad);
+        if (box) CloseBribeBox(pending.Session, reason, line, afterLoad);
         Log.Info("Sea", $"{pending.Session.Name}: {pending.Group} demand ends ({reason})");
     }
 
@@ -291,7 +383,7 @@ public sealed partial class SeaWorld
     public void OnSceneChange(ClientSession session, int scene)
     {
         if (_pending.TryGetValue(session, out PendingEncounter? pending) && scene != pending.Scene)
-            Withdraw(pending, "SceneChange", "The pirates lose sight of you.", afterLoad: true);
+            Withdraw(pending, "SceneChange", pending.Quarry ? "You lose sight of the ship you are looking for." : "The pirates lose sight of you.", afterLoad: true);
     }
 
     /// <summary>0x0f SceneLoaded: a bribe box resolution held back over a scene change is shown now.</summary>
@@ -299,6 +391,7 @@ public sealed partial class SeaWorld
     {
         if (_closeAfterLoad.Remove(session, out var held)) session.Send(UiPackets.MessageBox(held.Line), "(bribe box resolved)");
         ResendBattlefieldLeave(session);
+        session.OnStormLoaded();
     }
 
     private void StartFight(PendingEncounter pending, long now, string? closeLine = null)
@@ -326,16 +419,12 @@ public sealed partial class SeaWorld
             float distance = Combat.Encounters.SpawnDistance + i * 12f;
             float sx = x + (float)Math.Sin(angle) * distance, sz = z + (float)Math.Cos(angle) * distance;
             (sx, sz) = Afloat(session.Scene, sx, sz);
-            SeaNpcDefinition definition = pending.Navy
-                ? SeaContent.Pirate(Combat, NextTransientId(), session.Scene, "", pending.Rank, "Armed", sx, sz, Combat.NavyShipName)
-                : SeaContent.Pirate(Combat, NextTransientId(), session.Scene, pending.Prefix, pending.Rank,
-                    pending.Kinds.Count > 0 ? pending.Kinds[i % pending.Kinds.Count] : pending.Kind, sx, sz);
+            SeaNpcDefinition definition = EncounterShip(pending.Navy, pending.Prefix, pending.Rank,
+                pending.Kinds.Count > 0 ? pending.Kinds[i % pending.Kinds.Count] : pending.Kind, NextTransientId(), session.Scene, sx, sz,
+                pending.Scene, pending.X, pending.Z, pending.NamedRank);
             definition.Ai = "Hunter";
             definition.Transient = true;
             definition.Copy = session.Copy;
-            definition.Navy = pending.Navy;
-            if (definition.Navy) definition.SailCloth = SeaNpcDefinition.PearlWhiteSailCloth;
-            Dress(definition, pending.Navy ? SeaShipLooks.Navy : SeaShipLooks.Pirate, pending.Prefix, pending.Scene, pending.X, pending.Z);
             definition.RespawnSeconds = 0;
             definition.AggroRadius = Combat.Encounters.EscapeDistance;
             definition.Heading = (int)(Math.Atan2(x - sx, z - sz) * 1800.0 / Math.PI + 3600) % 3600;
@@ -349,6 +438,32 @@ public sealed partial class SeaWorld
             ship.NextShotAt = now + 2500;
         }
         session.MarkAttacked();
+    }
+
+    /// <summary>A ship of an encounter: a pirate of the rank and kind (a navy ship: Armed, white sails) at (x, z), dressed for the
+    /// waters where the encounter began (SpawnEncounter, and the handbook's roster SeaWorld.Roster).</summary>
+    private SeaNpcDefinition EncounterShip(bool navy, string prefix, int rank, string kind, int id, int scene, float x, float z,
+        int metScene, float metX, float metZ, int namedRank = 0)
+    {
+        SeaNpcDefinition definition = navy
+            ? SeaContent.Pirate(Combat, id, scene, "", rank, "Armed", x, z, Combat.NavyShipName)
+            : SeaContent.Pirate(Combat, id, scene, prefix, rank, kind, x, z);
+        // a quest's pirate sized to the captain keeps the name and looks of the rank the quest names
+        int looksLike = namedRank > 0 ? namedRank : definition.Rank;
+        if (looksLike != definition.Rank)
+        {
+            PirateRank named = Combat.RankOf(looksLike);
+            definition.Name = $"{(prefix.Length > 0 ? prefix + " " : "")}{named.Name} {definition.Kind} Ship";
+            definition.Model = named.Model;
+        }
+        definition.Navy = navy;
+        if (definition.Navy) definition.SailCloth = SeaNpcDefinition.PearlWhiteSailCloth;
+        // the looks go by rank: dressed as the rank her name says
+        int strength = definition.Rank;
+        definition.Rank = looksLike;
+        Dress(definition, navy ? SeaShipLooks.Navy : SeaShipLooks.Pirate, prefix, metScene, metX, metZ);
+        definition.Rank = strength;
+        return definition;
     }
 
     private int NextTransientId()
@@ -459,10 +574,10 @@ public sealed partial class SeaWorld
         if (navy) return Math.Clamp(2 + session.Notoriety, 2, Math.Max(2, Combat.Ranks.Count));
         int min = region?.MinRank ?? 1, max = region?.MaxRank ?? 4;
         double cargo = CargoLevel(session);
-        if (cargo > 0) return TradeRules.LadenRank(cargo, min, max);
+        if (cargo > 0) return TradeRules.CapByShip(Combat.Encounters, TradeRules.LadenRank(cargo, min, max), session.ShipTier);
         // No goods aboard: opportunists sized to the captain (his Sea Battle level and his ship), never above the region's top.
         int wanted = Math.Min(1 + session.SkillLevel("SKILL_SEABATTLE") / 12, session.ShipTier + Math.Max(0, Combat.Encounters.NoCargoRankAboveShipTier));
-        return Math.Clamp(wanted, 1, Math.Max(1, max));
+        return TradeRules.CapByShip(Combat.Encounters, Math.Clamp(wanted, 1, Math.Max(1, max)), session.ShipTier);
     }
 
     private string PickKind()

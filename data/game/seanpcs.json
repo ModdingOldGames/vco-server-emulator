@@ -31,6 +31,7 @@
     "SunkDurability": 1,
     "SinkReputationLossPercent": 1,
     "FreeServiceTier": 0,
+    "FreeRepairTier": 1,
     "MinimumSpeed": 3.0,
     "OverloadPercent": 70,
     "ReferencePropulsion": 60,
@@ -224,7 +225,8 @@
       "Weight": 3,
       "Price": 400,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Athens"]
     },
     {
       "Name": "IDName00000588",
@@ -252,7 +254,8 @@
       "Weight": 3,
       "Price": 400,
       "Photo": 160102,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Athens"]
     },
     {
       "Name": "IDName00000589",
@@ -266,7 +269,8 @@
       "Weight": 3,
       "Price": 1500,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000592",
@@ -280,7 +284,8 @@
       "Weight": 3,
       "Price": 1500,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000601",
@@ -294,7 +299,8 @@
       "Weight": 3,
       "Price": 1500,
       "Photo": 160102,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000618",
@@ -308,7 +314,8 @@
       "Weight": 3,
       "Price": 1500,
       "Photo": 160103,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000586",
@@ -322,7 +329,8 @@
       "Weight": 3,
       "Price": 3500,
       "Photo": 160103,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000593",
@@ -336,7 +344,8 @@
       "Weight": 3,
       "Price": 3500,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000596",
@@ -350,7 +359,8 @@
       "Weight": 3,
       "Price": 3500,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000613",
@@ -364,7 +374,8 @@
       "Weight": 3,
       "Price": 3500,
       "Photo": 160102,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Algiers"]
     },
     {
       "Name": "IDName00000590",
@@ -378,7 +389,8 @@
       "Weight": 3,
       "Price": 6800,
       "Photo": 160103,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000597",
@@ -392,7 +404,8 @@
       "Weight": 3,
       "Price": 6800,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000602",
@@ -406,7 +419,8 @@
       "Weight": 3,
       "Price": 6800,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000616",
@@ -420,7 +434,8 @@
       "Weight": 3,
       "Price": 6800,
       "Photo": 160102,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000594",
@@ -434,7 +449,8 @@
       "Weight": 3,
       "Price": 12000,
       "Photo": 160103,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000603",
@@ -448,7 +464,8 @@
       "Weight": 3,
       "Price": 12000,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000605",
@@ -462,7 +479,8 @@
       "Weight": 3,
       "Price": 12000,
       "Photo": 160101,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000619",
@@ -476,7 +494,8 @@
       "Weight": 3,
       "Price": 12000,
       "Photo": 160102,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000587",
@@ -490,7 +509,8 @@
       "Weight": 3,
       "Price": 18000,
       "Photo": 160102,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville", "Tortue"]
     },
     {
       "Name": "IDName00000598",
@@ -504,7 +524,8 @@
       "Weight": 3,
       "Price": 18000,
       "Photo": 160103,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville"]
     },
     {
       "Name": "IDName00000606",
@@ -518,7 +539,8 @@
       "Weight": 3,
       "Price": 18000,
       "Photo": 160105,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville", "Tortue"]
     },
     {
       "Name": "IDName00000608",
@@ -532,7 +554,8 @@
       "Weight": 3,
       "Price": 18000,
       "Photo": 160101,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Seville", "Hamburg"]
     },
     {
       "Name": "IDName00000591",
@@ -588,7 +611,8 @@
       "Weight": 3,
       "Price": 25000,
       "Photo": 160101,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Hamburg"]
     },
     {
       "Name": "IDName00000595",
@@ -644,7 +668,8 @@
       "Weight": 3,
       "Price": 35000,
       "Photo": 160101,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Muscat"]
     },
     {
       "Name": "IDName00000599",
@@ -700,7 +725,8 @@
       "Weight": 3,
       "Price": 45000,
       "Photo": 160101,
-      "Sold": false
+      "Sold": true,
+      "Ports": ["Zhigu", "Cruz", "San Francisco"]
     },
     {
       "Name": "IDName_XZB003001",

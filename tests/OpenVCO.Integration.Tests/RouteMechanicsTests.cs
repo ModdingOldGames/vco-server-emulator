@@ -358,6 +358,64 @@ public sealed class RouteMechanicsTests
         }
     }
 
+    /// <summary>
+    /// SHIP-14 balance (owner's condition): with a grappling hook (cell 6) and a thrower (cell 7) fitted together, the thrower's
+    /// Throw is the Grappling stunt's throw: one cooldown for both, so a captain cannot burn or slow a ship and board her in
+    /// the same cooldown. The duel sum below is the comparison sent to the owner: the same ship and captain, hook only /
+    /// thrower only / both, counted in Grappling uses over a three-minute duel.
+    /// </summary>
+    [Client070InstallFact]
+    public async Task A_hook_and_a_thrower_fitted_together_share_the_grappling_cooldown_at_sea()
+    {
+        (GameClient client, ClientSession s, List<string> log) = await JoinAsync("routeboth");
+        using GameClient _ = client;
+        await ShipAsync(client, 1024003);
+        SeaNpcState pirate = OnServer(() => SpawnPirate(s, 957_402, 20f));
+        try
+        {
+            ThrowerDefinition fire = SeaWeapons.Throwers.Values.First(t => t.Kind == "Fire" && t.Level == 1);
+            int row = OnServer(() =>
+            {
+                Learn(s, "US_HOOK", 10);
+                Spirit(s);
+                s.Character.ShipHook = "IDName00003584"; // grappling hook, level 1
+                s.Character.ShipThrower = fire.Key;
+                s.SeaTarget = pirate.Definition.Id;
+                return s.Character.UniqueSkills.FindIndex(e => e.Key == "US_HOOK");
+            });
+            Assert.True(OnServer(() => s.GrapplingHookFitted && s.FittedThrower == fire), "hook and thrower are not both fitted");
+
+            // Throw: the fire is on the pirate, and the Grappling stunt is now waiting
+            OnServer(() => { s.UseShipThrower(); });
+            Assert.True(OnServer(() => pirate.Accidents.ContainsKey(SeaAccident.Fire)), "the thrower did not throw: " + string.Join(" | ", log.TakeLast(4)));
+            OnServer(() => { s.UseUniqueSkill(row); });
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "ready again in"), Wait), "the hook could board in the thrower's cooldown");
+            // and the other way round: Throw waits as well
+            lock (log) log.Clear();
+            OnServer(() => { s.UseShipThrower(); });
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "ready again in"), Wait), "Throw fired twice in one cooldown");
+
+            // the duel sum (same captain and ship; 0.70 hover texts: Grappling 100 SP; cooldown a server rule)
+            UniqueSkillDefinition hook = ClientSession.UniqueSkills.First(d => d.Key == "US_HOOK");
+            const int Duel = 180;
+            int uses = 1 + Duel / hook.CooldownSeconds;
+            int burn = OnServer(() => s.FireBurnPerSecond(fire)) * fire.Seconds;
+            int hull = OnServer(() => s.FleetHullMax);
+            string Line(string who, int boardings, int throws) =>
+                $"{who}: {boardings} boarding tries + {throws} throws = {boardings + throws} Grappling uses; fire {throws * burn} hull ({100.0 * throws * burn / hull:F0} % of a hull of {hull})";
+            _output.WriteLine($"SHIP-14 duel of {Duel} s, Grappling cooldown {hook.CooldownSeconds} s, {hook.SpCost} SP a use, {fire.Key} level {fire.Level}: {burn} hull a throw");
+            _output.WriteLine(Line("hook only", uses, 0));
+            _output.WriteLine(Line("thrower only", 0, uses));
+            _output.WriteLine(Line("both, burn first and board last", 1, uses - 1));
+            _output.WriteLine(Line("both without the shared cooldown (not built)", uses, uses));
+            Assert.True(uses > 1);
+        }
+        finally
+        {
+            OnServer(() => Sea.Despawn(pirate.Definition.Id));
+        }
+    }
+
     [Client070InstallFact]
     public async Task Combo_morale_launch_stab_and_moving_stances_follow_their_passives()
     {

@@ -7,8 +7,8 @@ namespace VoyageCentury.Core.Sessions;
 
 /// <summary>
 /// Unloading the ship's cabin (bag tab "Sail", view 8) into the item bag: a right-click on a cabin slot aboard, or on land
-/// beside the port's Docker (the NPC offering "Sail"), moves the stack into the item bag. Goods bought from a Trader stay in
-/// the cabin; salvaged goods and other articles kept there (seeds, materials) come out this way [server: the 0.70 cabin
+/// beside the port's Docker (the NPC offering "Sail"), moves the stack into the item bag. Bought goods stay in
+/// the cabin; salvaged ones come out beside the Docker, other articles kept there (seeds, materials) at sea too [server: the 0.70 cabin
 /// rules for non-goods are not known].
 /// </summary>
 public sealed partial class ClientSession
@@ -16,8 +16,8 @@ public sealed partial class ClientSession
     /// <summary>How near the Docker a player on land has to stand to reach the ship's cabin [server].</summary>
     public const float CabinReach = 8f;
 
-    /// <summary>Bought goods leave the cabin only by a sale to a Trader (docs/guides/trading.md): the bag, and with it the
-    /// warehouse, the account storage, the mail and the auction house, would take them to another city without the ship.</summary>
+    /// <summary>Bought goods leave the cabin only by a sale to a Trader or a hand-in (docs/guides/trading.md): the bag, and with it
+    /// the warehouse, the account storage, the mail and the auction house, would take them to another city without the ship.</summary>
     private const string GoodsStayAboard = "Trade goods stay in the ship's cabin: sell them at a Trader.";
 
     /// <summary>On the ship, or on land beside a Docker of this scene.</summary>
@@ -39,14 +39,14 @@ public sealed partial class ClientSession
             SystemMessage(GoodsStayAboard, SystemMessageKind.Prompt);
             return true;
         }
-        if (!NearOwnShip())
+        // salvaged goods are for crafting, the storage or a friend, in port: at sea the light bag would be a second hold
+        if (!NearOwnShip() || AtSea && TradeGoods(stack.Name))
         {
             SystemMessage("The ship's cabin is out of reach: go to the Docker of the port.", SystemMessageKind.Prompt);
             return true;
         }
         cabin.Remove(index);
         Send(ViewPackets.RemoveItem(ViewId.Cargo, index), "(out of the cabin)");
-        // goods weigh on the ship in the bag as in the cabin: the hold's limit is no reason to keep them there
         if (!ReceiveUncapped(stack.Name, stack.Photo != 0 ? stack.Photo : Context.Data.PhotoOf(stack.Name), stack.Amount, "(out of the cabin)"))
         {
             cabin[index] = stack;

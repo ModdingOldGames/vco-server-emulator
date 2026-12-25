@@ -43,13 +43,13 @@ public sealed class WorldDensityTests
         const int IstanbulSuburb = 1026999;
         var server = _fixture.Server!;
         CombatRuleSet rules = server.Context.Data.Rules.Combat;
-        (int min, int max, int chance) = (rules.MonsterWanderPauseMinSeconds, rules.MonsterWanderPauseMaxSeconds, rules.MonsterWanderChancePercent);
+        int rest = rules.SuburbRestPercent;
         var client = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "wanderwatch", Password = "pw" });
         var walks = new List<(int Id, int Action)>();
         client.EntityMoved += e => { if (e.Category == EntityCategory.Monster) lock (walks) walks.Add((e.Id, e.Action)); };
         try
         {
-            (rules.MonsterWanderPauseMinSeconds, rules.MonsterWanderPauseMaxSeconds, rules.MonsterWanderChancePercent) = (1, 1, 100);
+            rules.SuburbRestPercent = 0;
             await client.JoinAsync("WanderWatch");
             Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, TimeSpan.FromSeconds(10)), "not in the world");
             var animals = server.Context.Data.Monsters.Values.Where(m => m.Scene == IstanbulSuburb && !m.Aggressive && m.Boss.Length == 0).ToList();
@@ -65,13 +65,13 @@ public sealed class WorldDensityTests
                     MonsterState state = server.Context.World.Monster(m);
                     if (state.Target != null || state.Dead) continue;
                     float off = MathF.Sqrt((state.X - m.X) * (state.X - m.X) + (state.Z - m.Z) * (state.Z - m.Z));
-                    Assert.True(off <= rules.MonsterWanderRadius + 0.5f, $"{m.Name} {m.Id} strayed {off:0.0} m from its spawn");
+                    Assert.True(off <= rules.RoamOf(m) + 0.5f, $"{m.Name} {m.Id} strayed {off:0.0} m from its spawn");
                     if (m.Name.Contains("Scarecrow")) Assert.True(off < 0.01f, $"scarecrow {m.Id} walked");
                 }
         }
         finally
         {
-            (rules.MonsterWanderPauseMinSeconds, rules.MonsterWanderPauseMaxSeconds, rules.MonsterWanderChancePercent) = (min, max, chance);
+            rules.SuburbRestPercent = rest;
             client.Dispose();
         }
     }

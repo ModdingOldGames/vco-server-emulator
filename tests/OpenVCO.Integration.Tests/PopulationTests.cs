@@ -2,6 +2,7 @@ using OpenVCO.Client;
 using OpenVCO.Client.World;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
@@ -357,6 +358,51 @@ public sealed class PopulationTests
         Assert.All(rows, r => Assert.NotNull(server.Context.Accounts.FindCharacter(r.Bot.Name)));
         Assert.Equal(rows.Count(r => r.Bot.Online), Locked(server, () => population.OnlineAbstractNames().Count()));
         Assert.True(population.Health.SimTick.P99 < 250, $"abstract tick too slow: {population.Health.SimTick}");
+    }
+
+    /// <summary>
+    /// The profession outfits of the dungeon bosses (outfit-drops.json) and the simulated bots: how many pieces 96 bots bring home
+    /// (VCO_OUTFIT_DAYS, 3 days without it), beside the hours they spend at those bosses.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task Bots_do_not_flood_the_market_with_dungeon_outfits()
+    {
+        (EmbeddedServer server, string work) = await StartAsync(p =>
+        {
+            p.Size = 96;
+            p.FullBots = false;
+            p.TickMilliseconds = 60_000;
+        });
+        await using EmbeddedServer owner = server;
+        BotPopulation population = server.Population!;
+        GameplayData gameplay = GameplayData.For(server.Settings);
+        var pieces = gameplay.Outfits.SelectMany(o => o.Items).ToHashSet();
+        foreach (OutfitDrop drop in gameplay.Outfits)
+            Say($"{drop.Monster}: on a hunting ground of the simulator: {population.World.Grounds.Any(g => g.Scene == drop.Scene && g.Monsters.Any(m => m.Name == drop.Monster))}");
+        int Held(CharacterRecord r) => (r.Items?.Values ?? Enumerable.Empty<ItemStack>()).Concat(r.Bags?.Values.SelectMany(v => v.Values) ?? []).Concat(r.Warehouse.Values).Where(i => pieces.Contains(i.Name)).Sum(i => Math.Max(1, i.Amount));
+        var before = Locked(server, () => population.Bots.ToDictionary(b => b.Name, b => Held(population.Record(b)!)));
+        int start = before.Values.Sum(), found = 0, bossHours = 0, grindHours = 0;
+        int days = int.TryParse(Environment.GetEnvironmentVariable("VCO_OUTFIT_DAYS"), out int set) ? set : 3; // measured 2026-12-24 over 30
+        for (int hour = 0; hour < days * 24; hour++)
+        {
+            population.Advance(TimeSpan.FromHours(1), TimeSpan.FromMinutes(10));
+            Locked(server, () =>
+            {
+                foreach (PopulationBot b in population.Bots)
+                {
+                    int now = Held(population.Record(b)!);
+                    found += Math.Max(0, now - before.GetValueOrDefault(b.Name));
+                    before[b.Name] = now;
+                    if (b.Activity is not { Kind: ActivitySimulator.Grind } a) continue;
+                    grindHours++;
+                    if (int.TryParse(a.Target, out int id) && server.Context.Data.Monsters.TryGetValue(id, out MonsterDefinition? prey) && gameplay.OutfitsOf(prey) != null) bossHours++;
+                }
+                return 0;
+            });
+        }
+        double each = found / (double)population.Bots.Count / days;
+        Say($"{population.Bots.Count} bots, {days} days: {start} pieces held at the start, {found} came in, {before.Values.Sum()} held at the end ({each:F4} a bot and day); {bossHours} of {grindHours} hunting hours at the four bosses");
+        Assert.True(each < 0.05, $"{each:F3} outfit pieces a bot and day");
     }
 
     /// <summary>
@@ -776,9 +822,13 @@ public sealed class PopulationTests
         lock (server.Context.World.Sync)
             foreach (PopulationBot other in population.Bots) { other.Online = false; other.SessionEnd = 0; other.NextPresenceCheck = population.Now + 86400; }
         PopulationBot bot = population.Bots[0];
-        lock (server.Context.World.Sync) population.Record(bot)!.Money = 20_000;
         const string fair = "IDName00003637";
         int price = server.Context.Data.PriceOf(fair);
+        // two articles made of shop goods, bargains by their list price: one a silver over what a merchant pays, one at just that
+        GameData data = server.Context.Data;
+        string[] made = data.ShopMadeCaps.Where(c => c.Value + 1 <= data.PriceOf(c.Key) * 0.7).OrderBy(c => c.Value).Take(2).Select(c => c.Key).ToArray();
+        Assert.Equal(2, made.Length);
+        lock (server.Context.World.Sync) population.Record(bot)!.Money = Math.Max(20_000, data.ShopMadeCaps[made[1]] * 10);
         using GameClient player = await JoinAsync(server, "popbooth", "Booth");
         player.Say("/go 1024001");
         Assert.True(await WaitAsync(() => player.World.SceneId == 1024001, TimeSpan.FromSeconds(15), player));
@@ -787,13 +837,22 @@ public sealed class PopulationTests
             ClientSession me = server.Context.World.FindPlayer("Booth")!;
             me.Items.Clear();
             me.Items[1] = new ItemStack { Name = fair, Photo = server.Context.Data.PhotoOf(fair), Amount = 3 };
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.True(me.GiveItem(made[i], 1));
+                me.StallSell(ViewId.BagEquip, me.Bags[ViewId.BagEquip].Single(p => p.Value.Name == made[i]).Key, 1, data.ShopMadeCaps[made[i]] + 1 - i);
+            }
             me.StallSell(ViewId.BagItems, 1, 3, price);
             me.StartStall(0, "Potions");
+            Assert.Equal(3, me.StallOffers.Count);
         }
         (float px, float pz) = Locked(server, () => server.Context.World.FindPlayer("Booth")!.Mover!.Now());
         Pin(server, bot, 1024001, px + 4, pz + 4);
         Assert.True(await WaitAsync(() => Locked(server, () => server.Context.World.FindPlayer("Booth")!.Items.Values.Where(i => i.Name == fair).Sum(i => i.Amount)) < 3,
             TimeSpan.FromSeconds(120), player), $"{bot.Name} bought nothing ({bot.Tier})");
+        int Kept(string item) => Locked(server, () => server.Context.World.FindPlayer("Booth")!.Bags[ViewId.BagEquip].Values.Count(i => i.Name == item));
+        Assert.True(await WaitAsync(() => Kept(made[1]) == 0, TimeSpan.FromSeconds(30), player), "a bot refuses the merchant's price");
+        Assert.Equal(1, Kept(made[0]));
         Say($"{bot.Name} bought at the player's stall: {population.Host!.Handle(bot.Name)?.Stats?.StallBuys} purchase(s)");
         player.Disconnect();
     }

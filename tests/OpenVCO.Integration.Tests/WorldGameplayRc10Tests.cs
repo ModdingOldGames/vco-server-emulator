@@ -123,7 +123,8 @@ public sealed class WorldGameplayRc10Tests
         var experience = OnServer(_ => (Session("Itguardhitter").SkillLevel("SKILL_HAND"), Session("Itguardhitter").Character.SkillExperience.GetValueOrDefault("SKILL_HAND")));
         await TeleportAsync(client, guard.X + 1f, guard.Z);
         // a plain click talks to a guard (TownGuardsTests); the force attack (Ctrl+click) attacks it
-        for (int i = 0; i < 10 && !Heard(client, "your name turns pink"); i++)
+        // only a blow that lands offends, and a blow can miss: ten clicks were three or four punches, now and then all missed
+        for (int i = 0; i < 60 && !Heard(client, "your name turns pink"); i++)
         {
             client.ForceAttack(guard.Id);
             await Pump(client, 600);

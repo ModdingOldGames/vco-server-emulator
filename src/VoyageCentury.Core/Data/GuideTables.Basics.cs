@@ -140,6 +140,7 @@ public static partial class GuideTables
                 ? $"learn the special skill {context.Name(quest.Skill)}"
                 : $"raise {context.Name(quest.Skill)} to level {quest.Count}",
             QuestKind.Deposit => $"keep at least {Cell(quest.Count)} silver in the bank",
+            QuestKind.Earn when quest.Gain => $"earn {Cell(quest.Count)} silver more than when the task was taken",
             QuestKind.Earn => $"carry {Cell(quest.Count)} silver",
             QuestKind.Visit => $"go to {context.Scene(quest.Scene)}",
             QuestKind.Board => $"board and take {quest.Count} {quest.TargetName}",
@@ -147,6 +148,7 @@ public static partial class GuideTables
             _ => "",
         };
         if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0) text += " and bring " + Items(quest.Requires);
+        if (quest.ExactSilver > 0) text += $", with exactly {Cell(quest.ExactSilver)} silver in the purse";
         if (quest.Sailors > 0) text += $", with {quest.Sailors} sailors aboard";
         if (quest.Id == ClientSession.ProfessionQuestId) text = "optional: choose a profession (Ctrl+S) when you are ready, then " + text;
         return text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text;

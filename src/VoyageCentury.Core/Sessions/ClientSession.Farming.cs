@@ -59,14 +59,14 @@ public sealed partial class ClientSession
     /// <summary>Botany Study level a seed of this level needs (Crops070.StuntFor: the seed level).</summary>
     public static int BotanyStudyFor(int level) => Crops070.StuntFor(level);
 
-    /// <summary>Seeds the wild plants of an agricultural district give: the clicked plant's kind when it is one of them and
-    /// the skill reaches it, else any of the district's.</summary>
+    /// <summary>Seeds the wild plants of an agricultural district give: a clicked plant its own kind's and no other (Cod
+    /// 2026-12-24 GATHER-01: Catnip gave Linen seeds), work without a clicked plant any of the district's.</summary>
     private static List<NodeYield> WildSeedYields(ResourceNode field, GatherSpot? spot)
     {
         IReadOnlyList<CropKind> wild = Crops070.WildIn(field.Scene);
         List<NodeYield> all = wild.Select(kind => new NodeYield { Item = kind.Seed, Level = kind.Level }).ToList();
         if (spot == null || wild.FirstOrDefault(kind => kind.Model == spot.Model) is not { } own) return all;
-        return [new NodeYield { Item = own.Seed, Level = own.Level }, .. all.Where(y => y.Item != own.Seed && y.Level < own.Level)];
+        return [new NodeYield { Item = own.Seed, Level = own.Level }];
     }
 
     /// <summary>The crops growing in the scene, to a player who enters it.</summary>
@@ -74,6 +74,7 @@ public sealed partial class ClientSession
     {
         if (AtSea) return;
         foreach (PlantedCrop crop in Farm.InScene(Scene)) Farm.ShowTo(crop, this);
+        if (!IsBot) Farm.TellWithered(this);
     }
 
     /// <summary>Why this seed cannot be sown here now (null: it can), and the worn hoe.</summary>
@@ -156,7 +157,7 @@ public sealed partial class ClientSession
             Save();
             return true;
         }
-        PlantedCrop? crop = Farm.Sow(kind, field!, Scene, spot.X, Height, spot.Z, Name);
+        PlantedCrop? crop = Farm.Sow(kind, field!, Scene, spot.X, Height, spot.Z, Name, saved: !IsBot);
         if (crop == null)
         {
             SystemMessage("The fields are full.", SystemMessageKind.Prompt);
@@ -189,7 +190,7 @@ public sealed partial class ClientSession
             int minutes = Math.Max(1, (left + 59) / 60);
             return $"This {name} belongs to {crop.Owner}. Anyone may harvest it in about {minutes} minute{(minutes == 1 ? "" : "s")}.";
         }
-        if (IsBot && !HasRoomForFind(crop.Kind.Crop)) return "Your bag is full.";
+        if (IsBot && !HasRoomFor(crop.Kind.Crop)) return "Your bag is full.";
         return null;
     }
 
@@ -241,7 +242,7 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// "Gather" in an agricultural district (the Harvest script's work step, OpenVCO): harvest the player's ripe plant
-    /// nearest by, else sow a seed the player may grow, else pick wild plants for seeds. True when it did one of the first two.
+    /// nearest by, else (playerbots) sow a seed they may grow, else pick wild plants for seeds. True when it did one of the first two.
     /// </summary>
     private bool TryFarmStep(ResourceNode field)
     {
@@ -257,6 +258,9 @@ public sealed partial class ClientSession
             OnCropClicked(ripe.Id);
             return true;
         }
+        // a player sows by using the seed (or his Planting script does): "Gather" and "Search" must not put the first seed of the
+        // bag into the ground where he happens to stand (FARM-01)
+        if (!IsBot) return false;
         foreach ((int slot, ItemStack stack) in Items.OrderBy(pair => pair.Key).ToList())
         {
             if (Crops070.BySeed(stack.Name) is not { } kind || CannotSow(kind, out _, out _) != null) continue;

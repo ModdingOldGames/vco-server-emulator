@@ -1,6 +1,7 @@
 using System.Text.Json;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
 
 namespace VoyageCentury.Core.Data;
 
@@ -113,6 +114,12 @@ public sealed class QuestDefinition
     public List<int> PrerequisiteAny { get; set; } = [];
     /// <summary>Skill levels needed to accept, e.g. the merchant tasks' Purchasing (US_TRADE) level.</summary>
     public Dictionary<string, int> MinSkills { get; set; } = [];
+    /// <summary>Any one weapon skill (<see cref="QuestRewards.WeaponSkills"/>) at this level: the Ares tasks of the 17173 table
+    /// (ares-gates-17173.csv). 0 = none asked.</summary>
+    public int MinWeapon { get; set; }
+    /// <summary>Game days (24 real minutes each) before the step can be handed in, counted from taking it, online or not: the
+    /// "come back in two days" of the 0.70 journal (story-journal-070.json). 0 = none.</summary>
+    public int WaitDays { get; set; }
     /// <summary>Quest received automatically when this one is completed (questlines).</summary>
     public int Next { get; set; }
     public bool Repeatable { get; set; }
@@ -128,6 +135,12 @@ public sealed class QuestDefinition
     public List<QuestItem> Targets { get; set; } = [];
     /// <summary>Silver taken on completion ("Pay 25,000,000 silver coins"); Earn quests check it is carried.</summary>
     public int Fee { get; set; }
+    /// <summary>The silver carried must be exactly this at hand-in; it is judged, not taken (74403 "Wise man's Test": 8,128, the
+    /// number after 6, 28 and 496 that is the sum of its divisors). 0 = no such test.</summary>
+    public int ExactSilver { get; set; }
+    /// <summary>An Earn quest that counts what the captain has gained since taking it, purse and bank together (72203 "Test of
+    /// Merchants": 250,000 more than now), against QuestProgress.Wealth.</summary>
+    public bool Gain { get; set; }
     /// <summary>Repeatable again this many hours after completion (0.70 daily quests 24, "once every 8 hours" 8); 0 = never
     /// (unless &lt;see cref="Repeatable"/&gt;).</summary>
     public int CooldownHours { get; set; }
@@ -160,8 +173,16 @@ public sealed class QuestDefinition
     /// <summary>Where the facts come from, with a confidence mark (see docs/content-sources.md).</summary>
     public string Source { get; set; } = "";
 
+    /// <summary>Step of another task: its id when this is an earlier step of it (an alliance errand of several steps keeps its
+    /// own id for the last one, which pays). Not offered once that task is done or open, so a captain who took or finished it
+    /// while it was one errand is not sent round again.</summary>
+    public int StepOf { get; set; }
+    /// <summary>Who takes the report of a Kill quest when it is not the giver ("sink five, then ask King in Dakar"); 0 = the giver.</summary>
+    public int ReturnNpc { get; set; }
+
     public int ReturnTo => Kind switch
     {
+        QuestKind.Kill when ReturnNpc != 0 => ReturnNpc,
         QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level or QuestKind.Learn or QuestKind.Deposit => Giver,
         _ => Target != 0 ? Target : Giver,
     };
@@ -180,12 +201,14 @@ public sealed class QuestBook
 
     private readonly Dictionary<int, QuestDefinition> _byId;
 
-    private QuestBook(List<QuestDefinition> quests)
+    private QuestBook(List<QuestDefinition> quests, Dictionary<int, FormerDemand> former)
     {
         Quests = quests;
         _byId = quests.ToDictionary(quest => quest.Id);
         ByGiver = quests.Where(quest => quest.Giver != 0).ToLookup(quest => quest.Giver);
         Predecessors = ChainPredecessors(quests, _byId);
+        foreach ((int id, FormerDemand demand) in former)
+            if (_byId.TryGetValue(id, out QuestDefinition? quest)) _former[id] = (demand.Until, demand.Of(quest));
     }
 
     /// <summary>
@@ -230,9 +253,17 @@ public sealed class QuestBook
                || !done(quest.Id) && quest.Prerequisites.Concat(Predecessors[quest.Id]).Any(id => done(id) && Find(id)?.Next == quest.Id);
     }
 
+    /// <summary>The skills a quest asks for: each of MinSkills, and the best weapon skill for MinWeapon (Key "").</summary>
+    public static IEnumerable<(string Key, int Have, int Want)> SkillGates(QuestDefinition quest, Func<string, int> level)
+    {
+        foreach ((string key, int want) in quest.MinSkills) yield return (key, level(key), want);
+        if (quest.MinWeapon > 0) yield return ("", QuestRewards.WeaponSkills.Max(level), quest.MinWeapon);
+    }
+
     public bool StepReached(QuestDefinition quest, Func<int, bool> done)
     {
         // 93208 (the alliance's first expedition) also counts as done once its 0.70 alias 93605 is
+        if (quest.StepOf != 0 && done(quest.StepOf)) return false;
         if (quest.Prerequisites.Any(id => !done(id) && !(id == 93208 && done(93605)))) return false;
         if (quest.PrerequisiteAny.Count > 0 && !quest.PrerequisiteAny.Any(done)) return false;
         return !Predecessors.Contains(quest.Id) || Predecessors[quest.Id].Any(done);
@@ -243,6 +274,82 @@ public sealed class QuestBook
     public ILookup<int, QuestDefinition> ByGiver { get; }
 
     public QuestDefinition? Find(int id) => _byId.GetValueOrDefault(id);
+
+    private readonly Dictionary<int, (int Until, QuestDefinition Quest)> _former = [];
+
+    /// <summary>
+    /// The task as this captain took it: today's definition, or for one taken before its demand went back to the 0.70 text
+    /// (QuestProgress.Terms not above FormerDemand.Until) the same task with its former demand (data/game/quest-former-demands.json).
+    /// Use it for every open task; <see cref="Find"/> is for offers and finished ones.
+    /// </summary>
+    public QuestDefinition? TaskOf(QuestProgress progress)
+        => _former.TryGetValue(progress.Id, out (int Until, QuestDefinition Quest) former) && progress.Terms <= former.Until ? former.Quest : Find(progress.Id);
+
+    /// <summary>What a task asked for before its demand changed (data/game/quest-former-demands.json); the pay is today's.</summary>
+    private sealed class FormerDemand
+    {
+        /// <summary>The last QuestProgress.Terms with this demand: 0 the Merchant Guild's (2026-12-24), 1 the Ares errands' (2026-12-25).</summary>
+        public int Until { get; set; }
+        public string Name { get; set; } = "";
+        /// <summary>Giver and target of then, where they are not today's giver.</summary>
+        public int Giver { get; set; }
+        public int Target { get; set; }
+        public string TargetName { get; set; } = "";
+        public List<QuestItem> GiveItems { get; set; } = [];
+        public string Done { get; set; } = "";
+        public QuestKind Kind { get; set; } = QuestKind.Bring;
+        public string Item { get; set; } = "";
+        public int Count { get; set; } = 1;
+        public List<QuestItem> Requires { get; set; } = [];
+        public int Fee { get; set; }
+        public string Offer { get; set; } = "";
+
+        public QuestDefinition Of(QuestDefinition quest)
+        {
+            QuestDefinition former = JsonSerializer.Deserialize<QuestDefinition>(JsonSerializer.Serialize(quest, EmulatorSettings.Json), EmulatorSettings.Json)!;
+            former.Kind = Kind;
+            if (Name.Length > 0) former.Name = Name;
+            if (Giver != 0) former.Giver = Giver;
+            former.Target = Target != 0 ? Target : former.Giver;
+            former.ReturnNpc = 0;
+            former.Item = Item;
+            former.TargetName = TargetName.Length > 0 ? TargetName : Item;
+            former.Targets = [];
+            former.GiveItems = GiveItems;
+            if (Done.Length > 0) (former.Done, former.DoneKey) = (Done, "");
+            former.Count = Count;
+            former.Requires = Requires;
+            former.Fee = Fee;
+            former.ExactSilver = 0;
+            former.Gain = false;
+            former.Offer = Offer;
+            // the client's text names today's goods
+            former.OfferKey = "";
+            former.JournalKey = "";
+            former.Journal = "";
+            return former;
+        }
+    }
+
+    private sealed class FormerFile
+    {
+        public Dictionary<int, FormerDemand> Quests { get; set; } = [];
+    }
+
+    private static Dictionary<int, FormerDemand> FormerDemands(EmulatorSettings settings)
+    {
+        string path = Path.Combine(settings.Root, "data", "game", "quest-former-demands.json");
+        if (!File.Exists(path)) return [];
+        try
+        {
+            return JsonSerializer.Deserialize<FormerFile>(File.ReadAllText(path), EmulatorSettings.Json)?.Quests ?? [];
+        }
+        catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)
+        {
+            Log.Warn("Quests", $"Could not read {path}: {exception.Message}");
+            return [];
+        }
+    }
 
     /// <summary>Quests that cannot be completed in the loaded world (QuestCompletability), with the reasons: never offered.</summary>
     public IReadOnlyDictionary<int, string> Hidden => _hidden;
@@ -302,7 +409,7 @@ public sealed class QuestBook
                 }
             }
             Log.Info("Quests", $"{hand} hand-made + {quests.Count - hand} generated quest(s)");
-            return Loaded[path] = new QuestBook(quests);
+            return Loaded[path] = new QuestBook(quests, FormerDemands(settings));
         }
     }
 }

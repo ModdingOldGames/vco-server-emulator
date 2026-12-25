@@ -302,7 +302,7 @@ namespace OpenVCO.Bots.Behaviours
                 (float px, float pz) = p.PositionAt(GameClient.Now);
                 if ((px - x) * (px - x) + (pz - z) * (pz - z) < min * min) return false;
             }
-            return SocialBoard.SpotFree(c.See.Name, c.See.SceneId, x, z, spacing);
+            return !OpenVCO.Formats.Scenes.Camps.Inside(c.See.SceneId, x, z) && SocialBoard.SpotFree(c.See.Name, c.See.SceneId, x, z, spacing);
         }
 
         /// <summary>A standing spot near (x, z) (within <paramref name="radius"/>), or null.</summary>

@@ -33,8 +33,11 @@ public sealed class RecipeDefinition
     /// <summary>A learned drawing teaches it (or it needs none).</summary>
     public bool KnownWith(ICollection<string> learned) => Drawing.Length == 0 || learned.Contains(Drawing) || AlsoTaughtBy.Any(learned.Contains);
     /// <summary>Base success chance at the required skill level (0: always succeeds). Each skill level above adds
-    /// <see cref="RecipeRules.SuccessPerLevelPercent"/> up to <see cref="RecipeRules.MaxSuccessPercent"/>; a failed attempt uses half of each material.</summary>
+    /// <see cref="RecipeRules.SuccessPerLevelPercent"/> up to <see cref="RecipeRules.MaxSuccessPercent"/>, unless <see cref="FlatSuccess"/>; a failed attempt uses half of each material.</summary>
     public int SuccessPercent { get; set; }
+    /// <summary>The success stays at <see cref="SuccessPercent"/> at every skill level: potions and ship parts since 2026-12-25
+    /// (generated, Generator.FlatSuccess070.cs: measured on BBO, owner's decision).</summary>
+    public bool FlatSuccess { get; set; }
     public string Source { get; set; } = "";
 }
 
@@ -68,6 +71,10 @@ public sealed class RecipeRules
     /// sources only say an item "sometimes does not assemble").</summary>
     public int FailureLossPercent { get; set; } = 50;
 
+    /// <summary>[OpenVCO] The same for clothes and arms made of shop goods alone. A merchant pays little more than their materials
+    /// (ShopMadePrices), so with any loss a crafter at the recipe's own level would lose silver by his work.</summary>
+    public int ShopMadeFailureLossPercent { get; set; } = 0;
+
     /// <summary>Passive stunts that raise a craft's success: Optimize refine (US_ALCHEMY2, "+1% alchemy success a level"
     /// [client text]) and Optimized Manufacture (US_SHIPBUILDING2, "increase the success of ship building" [client text, 1 %
     /// a level estimate]).</summary>
@@ -89,10 +96,12 @@ public sealed class RecipeRules
     /// High-level 500: wikihouse shop lists [medium]) and wear with use like the gathering tools].</summary>
     public int ToolWearPerCompose { get; set; } = 1;
 
-    /// <summary>Crafts that need their tool worn in the weapon hand (an item whose CraftSkill names the skill): Foundry the
-    /// hammer, Sewing the sewing kit, Alchemy the vessel (vc.woniu.com tool series 2008 [medium]; RU forum 2007-07: "hammer in
-    /// hands, then press F" [medium]). Ship building, mining (smelting) and timber felling (processing) name no tool.</summary>
-    public List<string> ToolSkills { get; set; } = ["SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY"];
+    /// <summary>Crafts that need their tool worn (an item whose CraftSkill names the skill): Foundry the hammer in the weapon
+    /// hand (RU forum 2007-07: "hammer in hands, then press F" [medium]; BBO item records: ArmType 1), Sewing the sewing kit
+    /// and Alchemy the vessel in the badge slot (seen live in BBO, reported by the owner 2026-12-24; BBO item records: vessels
+    /// ArmType 6). Their earlier place in the weapon hand was our estimate. Ship building takes the same hammers (Almanac 1.09, 2008:
+    /// "Foundry or Ship-building"; BBO: the worn hammer loses 1 DFG with a figurehead). Mining (smelting) and timber felling (processing) name no tool.</summary>
+    public List<string> ToolSkills { get; set; } = ["SKILL_FOUNDRY", "SKILL_SHIPBUILDING", "SKILL_SEWING", "SKILL_ALCHEMY"];
 
     /// <summary>Crafted gear bonus: per this many skill levels above the recipe's, one more point may roll onto the article's
     /// main stat (weapons AddAT, clothes and hats AddDF), up to &lt;see cref="BonusMax"/&gt; (ru-forum 2007-06/07: "the higher the
@@ -102,7 +111,7 @@ public sealed class RecipeRules
 
     /// <summary>
     /// The Compose timer by the worker's level in the craft skill (index 0 = level 1; the last entry holds above): BBO
-    /// (the tester, checkpoint 20261221T1420Z, docs/research/bbo-deep/econ.md) sent MakingItemTimer 10000, 5000 and 3000 ms at
+    /// (BBO live, checkpoint 20261221T1420Z, docs/research/bbo-deep/econ.md) sent MakingItemTimer 10000, 5000 and 3000 ms at
     /// Alchemy 1, 2 and 3, 2000 at 4-5 and 1000 from 6 (Low-level Healing Potion, 46 attempts); Pig Iron and Level 1 Timber
     /// took 2000 at Mining or Timber-felling 4-5 and 1000 from 7 (213 crafts), and the level-11 grade-2 metal and Level 2
     /// Timber 1000 at 11-17 (54 crafts) [bbo-live]. A craft never takes longer than its own recipe time: the early BBO timers are slower than
@@ -110,8 +119,9 @@ public sealed class RecipeRules
     /// </summary>
     public List<int> TimerMillisecondsByLevel { get; set; } = [10000, 5000, 3000, 2000, 2000, 1000];
 
-    /// <summary>The crafts BBO showed that timer for; the others (foundry, sewing, ship building) keep their recipe time.</summary>
-    public List<string> TimerSkills { get; set; } = ["SKILL_MINING", "SKILL_LUMBER", "SKILL_ALCHEMY"];
+    /// <summary>The crafts BBO showed that timer for; the others (foundry, sewing) keep their recipe time. Ship building since
+    /// 2026-12-25: the same table at Ship-building 1 to 16 (20 Fire Swordfish Figureheads, checkpoint 20261225T0655Z) [bbo-live].</summary>
+    public List<string> TimerSkills { get; set; } = ["SKILL_MINING", "SKILL_LUMBER", "SKILL_ALCHEMY", "SKILL_SHIPBUILDING"];
 
     /// <summary>Milliseconds one compose of this recipe takes at this level of its craft skill (see <see cref="TimerMillisecondsByLevel"/>).</summary>
     public int CraftMilliseconds(RecipeDefinition recipe, int skillLevel)
@@ -160,10 +170,11 @@ public sealed class RecipeBook
     }
 
     /// <summary>Success chance in percent at a skill level: 100 for SuccessPercent 0, else SuccessPercent at the required
-    /// level plus Rules.SuccessPerLevelPercent a level above it, capped at Rules.MaxSuccessPercent.</summary>
+    /// level plus Rules.SuccessPerLevelPercent a level above it, capped at Rules.MaxSuccessPercent; a FlatSuccess recipe stays at its SuccessPercent.</summary>
     public int Chance(RecipeDefinition recipe, int skillLevel)
     {
         if (recipe.SuccessPercent <= 0) return 100;
+        if (recipe.FlatSuccess) return Math.Min(100, recipe.SuccessPercent);
         int above = Math.Max(0, skillLevel - recipe.SkillLevel);
         return Math.Clamp(recipe.SuccessPercent + Rules.SuccessPerLevelPercent * above, 0, Math.Max(recipe.SuccessPercent, Rules.MaxSuccessPercent));
     }
@@ -205,20 +216,29 @@ public sealed class RecipeBook
     }
 
     /// <summary>Share of each material a failed compose of this recipe destroys.</summary>
-    public int FailureLossPercent(RecipeDefinition recipe) => Rules.FailureLossPercentBySkill.GetValueOrDefault(recipe.Category, Rules.FailureLossPercent);
+    public int FailureLossPercent(RecipeDefinition recipe) => MadeOfShopGoods.Contains(recipe.Name) ? Rules.ShopMadeFailureLossPercent : Rules.FailureLossPercentBySkill.GetValueOrDefault(recipe.Category, Rules.FailureLossPercent);
 
-    /// <summary>True when the recipe's craft needs its tool in hand (RecipeRules.ToolSkills).</summary>
+    /// <summary>[OpenVCO] Clothes and arms whose materials all stand on merchants' shelves (ShopMadePrices.Of fills it at the load).</summary>
+    public IReadOnlySet<string> MadeOfShopGoods { get; internal set; } = new HashSet<string>();
+
+    /// <summary>True when the recipe's craft needs its tool worn (RecipeRules.ToolSkills).</summary>
     /// Processing materials (cloth from fibre, metal from metal) needs none [estimate: the tool texts say "for composition / for
     /// sewing", and the 2007 guides hold the hammer to make weapons].
     public bool NeedsTool(RecipeDefinition recipe) => Rules.ToolSkills.Contains(recipe.Category) && ItemCatalog.Text(recipe.Name, "GoodsType") != "Material";
 
+    /// <summary>True when this article is a tool of the craft: CraftSkill names one or more skills, comma-separated (hammers serve two).</summary>
+    public static bool Serves(string tool, string skill) => ItemCatalog.Text(tool, "CraftSkill").Split(',').Contains(skill) && skill.Length > 0;
+
+    /// <summary>Skill level a tool asks for, of its one skill or of any of its skills (0: none).</summary>
+    public static int ToolSkillLevel(string tool) => Math.Max(ItemCatalog.Number(tool, "NeedSkillLevel"), ItemCatalog.Number(tool, "NeedAnySkillLevel"));
+
     /// <summary>True when this craft tool serves the recipe: its CraftSkill is the recipe's and its tier reaches the product.</summary>
     public bool ToolFits(string tool, RecipeDefinition recipe)
-        => ItemCatalog.Text(tool, "CraftSkill") == recipe.Category && ItemCatalog.Number(tool, "CraftLevelMax") is var cap && (cap == 0 || cap >= ProductLevel(recipe));
+        => Serves(tool, recipe.Category) && ItemCatalog.Number(tool, "CraftLevelMax") is var cap && (cap == 0 || cap >= ProductLevel(recipe));
 
     /// <summary>The craft tools of a skill (item properties CraftSkill), cheapest tier first.</summary>
     public static IEnumerable<string> ToolsOf(string skill)
-        => ItemCatalog.Names.Where(name => ItemCatalog.Text(name, "CraftSkill") == skill).OrderBy(name => ItemCatalog.Number(name, "CraftLevelMax") is 0 ? int.MaxValue : ItemCatalog.Number(name, "CraftLevelMax"));
+        => ItemCatalog.Names.Where(name => Serves(name, skill)).OrderBy(name => ItemCatalog.Number(name, "CraftLevelMax") is 0 ? int.MaxValue : ItemCatalog.Number(name, "CraftLevelMax"));
 
     /// <summary>True for a drawing (or recipe book) some recipe needs.</summary>
     public bool IsDrawing(string item) => item.Length > 0 && DrawingBases.ContainsKey(item);
@@ -286,7 +306,15 @@ public sealed class RecipeBook
 
     public static RecipeBook For(EmulatorSettings settings)
     {
-        lock (Gate) return _current ??= Read(settings.Resolve("data\\game\\recipes.json"), Path.Combine(GeneratedContent.Folder(settings), "recipes.json"));
+        lock (Gate)
+        {
+            if (_current != null) return _current;
+            _current = Read(settings.Resolve("data\\game\\recipes.json"), Path.Combine(GeneratedContent.Folder(settings), "recipes.json"));
+            Dictionary<string, int> decided = GeneratedContent.DecidedPictures(settings);
+            foreach (var recipe in _current.All)
+                if (decided.TryGetValue(recipe.Name, out int photo)) recipe.Photo = photo;
+            return _current;
+        }
     }
 
     private sealed class GeneratedFile

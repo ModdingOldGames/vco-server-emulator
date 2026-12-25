@@ -58,7 +58,8 @@ public sealed partial class ClientSession
     {
         var list = new List<int>(4);
         if (player == this) return list;
-        if (MayAttackPlayer(player, out _)) list.Add(SelectionFunction.ForceAttack);
+        // during an arena's preparation too: the attack is then refused with the seconds left, not by the greyed icon (ARENA-01)
+        if (MayAttackPlayer(player, out _) || ArenaDirectory.Of(Context).PrepLeft(this, player) > 0) list.Add(SelectionFunction.ForceAttack);
         bool busyTrading = (Trading && _tradePartner != player) || (player.Trading && player._tradePartner != this);
         if (!StallOpen && !player.StallOpen && !busyTrading) list.Add(SelectionFunction.Exchange);
         if (!Character.Friends.Any(name => name.Equals(player.Name, StringComparison.OrdinalIgnoreCase))) list.Add(SelectionFunction.MakeFriends);

@@ -19,6 +19,8 @@ public sealed class PlantedCrop
     public float Y { get; init; }
     public float Z { get; init; }
     public string Owner { get; init; } = "";
+    /// <summary>A player's crop, kept in crops.json over a restart (a playerbot's is not).</summary>
+    public bool Saved { get; init; }
     /// <summary>GameClock.TickCount64 at sowing.</summary>
     public long SownAt { get; set; }
     /// <summary>Growth stage last shown: 0 just sown, 1 growing, 2 ripe (the model stays the same).</summary>
@@ -28,13 +30,13 @@ public sealed class PlantedCrop
 /// <summary>
 /// The crops growing in the agricultural districts of the world (Planting, Bots.Knowledge.Crops070): every player in the
 /// scene sees them; each second they move on a growth stage, the owner's protection runs out, and a ripe crop nobody
-/// harvests withers. Crops live while the server runs (not saved) [server].
+/// harvests withers. The players' crops outlive the server (FarmDirectory.Save.cs).
 /// Video reference (docs/systems-070.md, Planting): a crop shows the ripe plant's model from the moment it is sown, named
 /// "[Owner]'s foliage" while it grows and when ripe; only a click tells ("needs another 1minutes to become ripe"). The owner
 /// gets no "ripe" notice. The object's RatioHP carries the growth (0, 33, 100 = ripe) for OpenVCO's Harvest script [server;
 /// the client draws no HP bar on pick-up objects].
 /// </summary>
-public sealed class FarmDirectory
+public sealed partial class FarmDirectory
 {
     /// <summary>Object ids of crops: 930000-939999 (gathering objects 900000+, ocean 940000+, sea instances 950000+).</summary>
     public const int FirstCropId = Crops070.FirstCropId, CropIdCount = Crops070.CropIdCount;
@@ -58,7 +60,12 @@ public sealed class FarmDirectory
     private readonly Dictionary<int, PlantedCrop> _crops = [];
     private int _next;
 
-    private FarmDirectory(ServerContext context) => _context = context;
+    private FarmDirectory(ServerContext context)
+    {
+        _context = context;
+        _path = Path.Combine(Path.GetDirectoryName(context.Settings.Resolve(context.Settings.GuildsFile)) ?? ".", "crops.json");
+        Load();
+    }
 
     public static FarmDirectory Of(ServerContext context) => Directories.GetValue(context, key => new FarmDirectory(key));
 
@@ -100,7 +107,7 @@ public sealed class FarmDirectory
     /// as ripe ones) [high for Sisal].</summary>
     public static int ModelOf(PlantedCrop crop, int stage) => crop.Kind.Model;
 
-    public PlantedCrop? Sow(CropKind kind, ResourceNode field, int scene, float x, float y, float z, string owner)
+    public PlantedCrop? Sow(CropKind kind, ResourceNode field, int scene, float x, float y, float z, string owner, bool saved = true)
     {
         PlantedCrop crop;
         lock (_gate)
@@ -112,8 +119,9 @@ public sealed class FarmDirectory
                 if (!_crops.ContainsKey(candidate)) id = candidate;
             }
             if (id == 0) return null;
-            crop = new PlantedCrop { Id = id, Kind = kind, Field = field, Scene = scene, X = x, Y = y, Z = z, Owner = owner, SownAt = Now };
+            crop = new PlantedCrop { Id = id, Kind = kind, Field = field, Scene = scene, X = x, Y = y, Z = z, Owner = owner, Saved = saved, SownAt = Now };
             _crops[id] = crop;
+            _dirty |= saved;
         }
         Show(crop);
         return crop;
@@ -126,6 +134,7 @@ public sealed class FarmDirectory
         {
             List<PlantedCrop> mine = _crops.Values.Where(crop => crop.Owner == owner).ToList();
             foreach (PlantedCrop crop in mine) crop.SownAt -= seconds * 1000L;
+            _dirty |= mine.Any(crop => crop.Saved);
             return mine.Count;
         }
     }
@@ -135,6 +144,7 @@ public sealed class FarmDirectory
         lock (_gate)
         {
             if (!_crops.Remove(crop.Id)) return false;
+            _dirty |= crop.Saved;
         }
         byte[] gone = ScenePackets.RemoveObject(crop.Id);
         foreach (ClientSession session in _context.World.InScene(crop.Scene)) session.Send(gone, "(crop gone)");
@@ -202,8 +212,12 @@ public sealed class FarmDirectory
             if (now - crop.SownAt >= (GrowSeconds + ProtectSeconds + WitherSeconds) * 1000L && Remove(crop))
             {
                 Log.Info("Farm", $"{crop.Owner}'s {crop.Kind.Crop} withered in {crop.Scene}");
-                _context.World.FindPlayer(crop.Owner)?.SystemMessage($"Your {_context.Data.Strings.GetValueOrDefault(crop.Kind.Crop, crop.Kind.Crop)} withered: nobody harvested it.", SystemMessageKind.Prompt);
+                if (_context.World.FindPlayer(crop.Owner) is { } owner)
+                    owner.SystemMessage($"Your {_context.Data.Strings.GetValueOrDefault(crop.Kind.Crop, crop.Kind.Crop)} withered: nobody harvested it.", SystemMessageKind.Prompt);
+                else if (crop.Saved)
+                    lock (_gate) NoteWithered(crop.Owner, crop.Kind.Crop); // told when he comes back
             }
         }
+        if (now - _savedAt >= SaveSeconds * 1000L) Flush();
     }
 }

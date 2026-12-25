@@ -1,0 +1,33 @@
+{
+  "$comment": "Profession outfits the dungeon bosses drop. One roll a kill at ChancePercent; the piece is one of Items cut for the sex of the captain the kill belongs to. Bosses there drop weapons at 20-30 %: these are far rarer, because the quests of Verne stay the main way to an outfit.",
+  "Drops": [
+    {
+      "Scene": 1508018,
+      "Monster": "Vampire Bat",
+      "ChancePercent": 2,
+      "Items": ["ZZB001017", "ZZB001101", "ZZB001185", "ZZB001269", "ZZB001353", "ZZB001437", "ZZB001521", "ZZB001605", "ZZB001689", "ZZB001773"],
+      "Source": "0.70 handbook, ebooktask.ini [EB040701] Mallorca Cave: new profession clothes, hats (ordinary), levels 5-45 [high: place, levels]; monster and rate are ours [estimate]: ordinary clothes of skill level 25"
+    },
+    {
+      "Scene": 1508018,
+      "Monster": "Giant Lizard",
+      "ChancePercent": 2,
+      "Items": ["ZZB001018", "ZZB001102", "ZZB001186", "ZZB001270", "ZZB001354", "ZZB001438", "ZZB001522", "ZZB001606", "ZZB001690", "ZZB001774"],
+      "Source": "0.70 handbook, ebooktask.ini [EB040701] [high: place, levels]; monster and rate are ours [estimate]: ordinary clothes of skill level 35"
+    },
+    {
+      "Scene": 1508018,
+      "Monster": "Dragon Lizard",
+      "ChancePercent": 5,
+      "Items": ["ZZB001019", "ZZB001103", "ZZB001187", "ZZB001271", "ZZB001355", "ZZB001439", "ZZB001523", "ZZB001607", "ZZB001691", "ZZB001775"],
+      "Source": "0.70 handbook, ebooktask.ini [EB040701] [high: place, levels]; monster and rate are ours [estimate]: ordinary clothes of skill level 45"
+    },
+    {
+      "Scene": 1048020,
+      "Monster": "Phantom Lord",
+      "ChancePercent": 5,
+      "Items": ["ZZB001062", "ZZB001146", "ZZB001230", "ZZB001314", "ZZB001398", "ZZB001566", "ZZB001650", "ZZB001734", "ZZB001818"],
+      "Source": "0.70 handbook, ebooktask.ini [EB040704] Taj Mahal: profession clothes and hats (ordinary) 55-85 [high: place, levels]; monster and rate are ours [estimate]: ordinary hats of skill level 55, the only pieces of that range with stats (the female Sapphire Headdress is missing)"
+    }
+  ]
+}

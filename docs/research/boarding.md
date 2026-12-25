@@ -1,6 +1,6 @@
 # Boarding: the deck fight
 
-Status: implemented on the server (`BoardingDirectory`, `BoardingRules` in `data/game/rules.json` → `Boarding`) and the
+Status: implemented on the server (`BoardingDirectory`, `BoardingRules`: the defaults in `src/VoyageCentury.Core/Data/BoardingRules.cs`; `data/game/rules.json` has no `Boarding` section, though one would override them) and the
 client (`BoardingPanel`). Research input: `VCO/BBO-REA-Stats/boarding/` (HANDOVER.md, EVIDENCE.md, deck.json,
 captains.csv), read-only.
 
@@ -66,7 +66,7 @@ captains.csv), read-only.
 |---|---|---|
 | Deck scene | 1016014, map type 6 | map/1016014.ini, scene INI |
 | Spawn / crew points | start, start1, man01–10 | deck.json |
-| Orders | `SailorAi 0/1/2` = sailors / mast / hooks | wn_3dwnd RE, control.ini 6714/6735/6756 |
+| Orders | `SailorAi 0/1/2` = sailors / mast (Reborn: the steering wheel, BBO) / hooks | wn_3dwnd RE, control.ini 6714/6735/6756 |
 | Panel art | part13.tga rects above | draw.ini 6562 |
 | Sailors per side | 5 | 17173 skills page "each captain with five sailors", the two sets of five man labels; BBO 7/7 boardings |
 | Sailor stats (BBO) | HP 3 × healthy crew each; attack ½ captain's; defence, hit, dodge = captain's | the field research log, 7 boardings both sides (bbo-deep/sea.md) |
@@ -78,7 +78,7 @@ captains.csv), read-only.
 | Raid / Tough Defense | + attack and accuracy / + defence and dodge of the own sailors, once | Suspend.ini tree texts 7065 / 7105 |
 | Urgent Repair (US_SHIPBUILDING4) | usable on deck, repairs the held hull | Suspend.ini "during a boarding fight" |
 
-## Reborn estimates (configurable, `Boarding` in rules.json)
+## Reborn estimates (configurable: `BoardingRules.cs` defaults, overridable by a `Boarding` section in rules.json, which does not exist today)
 
 Since 2026-12-21 the sailors follow BBO's crew rule (`CrewFromCaptain`, `SoldierHpPerSailor` 3, `SoldierAttackPercent`
 50, see "Adopted from evidence"); the NPC **captain** keeps the estimate below (0.70 land monsters of the ship's level,
@@ -95,16 +95,16 @@ grade (the same total as the old 3 × (400 + 100)). The old sailor numbers below
 | ShareFloor / ShareCap | 50 % / 250 % | HP and attack scale with the share between these |
 | CrewAttackPercentPerCaptainLevel | 1 | +1 % crew attack and hit per captain level |
 | KilledPercent | 25 | of fallen reps' crew dead, the rest wounded |
-| Mast HP | current sail durability | mast blow = MastMax × 6 ‰ × share |
-| Hook HP | (400 + 100 × grade) × durability (≥ 25 %) per line, 3 lines | hook blow = 12 × share |
+| Wheel HP | the ship's current hull (was the mast: sail durability) | wheel blow = WheelMax × 6 ‰ × share (`WheelHitPermille`) |
+| Hook HP | (300 + 75 × grade) × durability (≥ 25 %) per line, 4 lines (`HookBasePoints`, `HookPointsPerGrade`; was 3 × (400 + 100 × grade)) | hook blow = 12 × share |
 | NpcCutHooksPercent | 34 | the NPC switches to hooks when losing the sailor fight |
 | SimDeckSeconds | 60 | the duel simulator's guns stay silent this long per boarding |
 | ExitSeconds / MaxFightSeconds | 10 / 900 | |
 
 Measured at Peg Leg (L8): the captain has 160 HP, 14 AT and 4 DF. NPC sailor reps have 40 HP and 9 AT (33 HP / 7 AT
 with a smaller crew). A level-20 swordsman with a crew of 30 gets L10 reps with 40 HP and 10 AT. With a crew of 7 they
-fall to the 50 % floor: 20 HP and 4 AT. The mast has about 286–300 points. The hooks are 3 × 390: grade 1 at 78 %
-durability.
+fall to the 50 % floor: 20 HP and 4 AT. The wheel has the hull's points (400 on a starter ship). The hooks are 4 × 293: grade 1 at 78 %
+durability. (Before 2026-12-21: a mast of about 286–300 points and 3 hooks of 390.)
 
 Pacing (slow, 30–90 s target):
 - Integration test: five sound reps smash the wheel (6 ‰ of the hull a blow, as the mast took of the sails) or cut the hooks in about 50–75 s.

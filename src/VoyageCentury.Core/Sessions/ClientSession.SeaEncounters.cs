@@ -32,7 +32,8 @@ public sealed partial class ClientSession
     public void TakeSeaNpcBlow(SeaNpcState ship, int hull, int sail, int sailors, string text, bool boarding = false, int boardersLost = 0)
     {
         if (Mover == null || !AtSea || SeaSunk) return;
-        if (!boarding) hull = RamTaken(hull);
+        // Ram Proof armour (DDBump) takes its part off an NPC's ram as off a player's (SeaRam: ArmourRamTaken)
+        if (!boarding) hull = Yard.Rules.RamProofAgainstNpcRams ? ArmourRamTaken(RamTaken(hull)) : RamTaken(hull);
         MarkAttacked();
         SystemMessage(text, SystemMessageKind.System);
         if (boarding)
@@ -48,6 +49,7 @@ public sealed partial class ClientSession
             Send(number, "(rammed)");
             ToOthers(SeaPackets.Volley(ObjectId, 1, 1, 1f, x, z), $"({Name} rammed)");
         }
+        if (!boarding) WearArmour(hull);
         if (HarmShip(hull, sail, sailors, boarding)) LoseShip(ship.Definition.Name, ship.Definition.Id, boarded: boarding && ShipHull - hull > 0);
     }
 
@@ -160,17 +162,14 @@ public sealed partial class ClientSession
         // drawings of pirate captains and sea bosses (recipes.json DrawingDrops: woniu captain pages, 52pk boss table) [rates estimated]
         if (Recipes.RollSeaDrawing(definition.Name, definition.Rank, SeaWorld.IsTraffic(definition), sea.Random) is { } drawing)
             spoils.Add((drawing, 1, 0));
-        int level = Math.Clamp(definition.Rank, 1, 10);
         if (definition.Rank > 0 && definition.CarriesCargo)
         {
-            List<string> goods = Context.Data.Items.Goods.Keys
-                .Where(name => TradeGoods(name) && ItemCatalog.Number(name, "Level", 1) == level)
-                .OrderBy(name => name, StringComparer.Ordinal).ToList();
-            if (goods.Count > 0) spoils.Add((goods[sea.Random.Next(goods.Count)], 1 + sea.Random.Next(3), 0));
+            List<string> goods = SeaSpoils.GoodsOf(Context.Data, definition.Rank);
+            if (goods.Count > 0) spoils.Add((goods[sea.Random.Next(goods.Count)], 1 + sea.Random.Next(SeaSpoils.GoodsMax), 0));
         }
         else if (definition.Rank > 0 && !SeaWorld.IsTraffic(definition) && sea.Random.Next(100) < combat.MaterialPercent)
         {
-            spoils.Add(("IDName" + (3834 + level).ToString("00000000"), 1 + sea.Random.Next(2), 0));
+            spoils.Add((SeaSpoils.ClothOf(definition.Rank), 1 + sea.Random.Next(SeaSpoils.ClothMax), 0));
         }
 
         // treasure map pieces: "board ships, kill captain - random drop" (treasure guide 2008) [estimate: rate]

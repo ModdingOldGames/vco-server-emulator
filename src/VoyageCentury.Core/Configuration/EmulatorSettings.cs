@@ -159,6 +159,9 @@ public sealed class WorldSettings
     /// <summary>High-seas display speed as a percentage of normal cruise speed for all ships. Keeps the original config key.</summary>
     public float WorldMapPlayerSpeedPercent { get; set; } = WorldMapSpeed.DefaultCruisePercent;
 
+    /// <summary>A second folder with rooms of our own beside data/game/rooms, for trying one out (docs/models.md section 11); empty = none.</summary>
+    public string RoomsFolder { get; set; } = "";
+
     public float WorldMapCoordinateSpeed(float cruiseSpeed)
         => WorldMapSpeed.ToCoordinateSpeed(cruiseSpeed * MathF.Max(1f, WorldMapPlayerSpeedPercent) / 100f);
 }
@@ -308,6 +311,10 @@ public sealed class EmulatorSettings
         AllowTrailingCommas = true,
         Converters = { new JsonStringEnumConverter() },
     };
+
+    /// <summary>An account of the bots: named with Bots.AccountPrefix or the population's own prefix.</summary>
+    public bool IsBotAccount(string account)
+        => new[] { Bots.AccountPrefix, Population.AccountPrefix }.Any(prefix => prefix.Length > 0 && account.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
     public static EmulatorSettings Load() => Load(null, null);
 

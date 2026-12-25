@@ -93,7 +93,7 @@ namespace OpenVCO.Formats.Misc
         }
 
         /// <summary>RFC 4180 records (quoted cells may hold commas, quotes and line breaks).</summary>
-        private static List<List<string>> Records(string text)
+        internal static List<List<string>> Records(string text)
         {
             var records = new List<List<string>>();
             var record = new List<string>();

@@ -86,7 +86,7 @@ public static class GuildProgress
     {
         GuildRules rules = context.Data.Rules.Guild;
         int next = NextLevelCommerce(rules, guild);
-        return $"{guild.Name} is a level {guild.Level} guild with a fund of {guild.Fund:N0} silver and {guild.Commerce:N0} commercialization"
-            + (next > 0 ? $"; level {guild.Level + 1} needs {next:N0}." : "; it is at the top level.");
+        return $"{guild.Name} is a level {guild.Level} guild with a fund of {guild.Fund:N0} silver and {guild.Commerce:N0} commercialization. "
+            + (next > 0 ? $"Level {guild.Level + 1} needs {next:N0} commercialization." : "The guild is at the top level.");
     }
 }

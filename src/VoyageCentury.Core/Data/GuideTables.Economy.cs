@@ -69,6 +69,8 @@ public static partial class GuideTables
             new object?[] { "Trade tax on a sale", $"{economy.TradeTaxPercent}%" },
             new object?[] { "Highest sale price", $"{economy.TradePriceCapFactor} x the good's base price" },
             new object?[] { "Other articles sold to a shop", $"{economy.SellBackPercent}% of the base price" },
+            new object?[] { "Clothes and arms made only of shop goods, sold to a shop", economy.CraftSilverPerHour.Count > 0 ? "at most the materials and a wage; pieces bought, found or given as other articles" : $"{economy.SellBackPercent}% of the base price" },
+            new object?[] { "Command weapon drawings sold to a shop", $"at most {Cell(economy.CommandDrawingSellBack)} silver" },
         };
         return Table(["Rule", "Value"], rows);
     }
@@ -188,11 +190,11 @@ public static partial class GuideTables
             }
         var rows = new List<object?[]>();
         foreach (string skill in skills)
-            foreach (string tool in ItemCatalog.Names.Where(n => ItemCatalog.Text(n, prop) == skill)
+            foreach (string tool in ItemCatalog.Names.Where(n => ItemCatalog.Text(n, prop).Split(',').Contains(skill))
                          .OrderBy(n => ItemCatalog.Number(n, capProp) is var c && c > 0 ? c : 99).ThenBy(n => n, StringComparer.Ordinal))
             {
                 int cap = ItemCatalog.Number(tool, capProp);
-                int need = ItemCatalog.Number(tool, "NeedSkillLevel");
+                int need = RecipeBook.ToolSkillLevel(tool);
                 string sold = skill == "SKILL_HALIEUTICS" ? "Shipyard"
                     : sellers.TryGetValue(tool, out var who) ? string.Join(", ", who) : "";
                 rows.Add([EconSkill(context, skill), EconItem(context, tool), cap > 0 ? $"1-{cap}" : "all",
@@ -277,7 +279,9 @@ public static partial class GuideTables
         {
             new object?[] { "SP per compose", r.SpCost },
             new object?[] { "Success above the recipe's level", $"+{r.SuccessPerLevelPercent}% per skill level, at most {r.MaxSuccessPercent}%" },
+            new object?[] { "Success of potions and ship parts", $"{string.Join(" / ", RecipeBook.For(context.Settings).All.Where(x => x.FlatSuccess).Select(x => x.SuccessPercent).Distinct())}% at every skill level" },
             new object?[] { "Materials lost on a failure", $"{r.FailureLossPercent}% of each" + string.Concat(r.FailureLossPercentBySkill.Select(p => $" ({context.Name(p.Key)}: {p.Value}%)")) },
+            new object?[] { "The same for clothes and arms made only of shop goods", r.ShopMadeFailureLossPercent == 0 ? "nothing" : $"{r.ShopMadeFailureLossPercent}% of each" },
             new object?[] { "EXP on a failure", "a quarter of the recipe's work EXP" },
             new object?[] { "Tool wear per compose", $"{r.ToolWearPerCompose} durability" },
             new object?[] { "Crafts that need a tool", string.Join(", ", r.ToolSkills.Select(context.Name)) },
@@ -335,7 +339,7 @@ public static partial class GuideTables
 
     [GuideTable("crafting-tools")]
     private static string CraftingTools(Context context, string args)
-        => EconTools(context, "CraftSkill", "CraftLevelMax", ["SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_ALCHEMY"]);
+        => EconTools(context, "CraftSkill", "CraftLevelMax", ["SKILL_FOUNDRY", "SKILL_SHIPBUILDING", "SKILL_SEWING", "SKILL_ALCHEMY"]);
 
     /// <summary>Recipes of one skill (args: the skill key and optionally a band width, default 10): the first recipes of each
     /// band of levels, at most 3 a band; every recipe when the skill has 20 or fewer.</summary>

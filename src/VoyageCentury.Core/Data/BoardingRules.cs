@@ -50,11 +50,11 @@ public sealed class BoardingRules
     public bool AttackerOnStart { get; set; } = true;
 
     /// <summary>The two ships of 1016014: man01-05 and man06-10 crew marks, tested for clearance and links (research deck.json)
-    /// [client + probe], and the same ten places BBO's server gives the two crews (the field research log deck-169-*.json, sessions
+    /// [client + probe], and the same ten places BBO's server gives the two crews (BBO-DeepResearch deck-169-*.json, sessions
     /// 169-250). Starts: where BBO puts the boarding captain in all 7 fresh deck entries, (24.51, 2.77, -25.09) by his own
     /// steering wheel at the stern, and the enemy captain, (0.35, 2.78, -14.6) by hers (docs/research/bbo-deep/sea.md; before:
     /// the 0.70 locators start / start1, nudged off the geometry). Wheel points: BBO's "steering wheel" objects (model
-    /// 4000274, the 0.70 objects/4000274.ini helm marker, kind 8), [the tester]'s at (24.42, 2.72, -24.24) with his hull's 2,088/2,090
+    /// 4000274, the 0.70 objects/4000274.ini helm marker, kind 8), the research character's at (24.42, 2.72, -24.24) with his hull's 2,088/2,090
     /// HP and the Crete Peg Leg captain's at (-0.01, 4.72, -13.79) with 400/400, his hull (deck-169 snapshots) [BBO]. Before
     /// 2026-12-21 the sailors' order 1 went for the mast foot (23.5, -4.8) / (-0.7, -3.2) with the sails' points.</summary>
     public List<DeckShipLayout> Layouts { get; set; } =

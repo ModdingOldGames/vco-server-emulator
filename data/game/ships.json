@@ -39,6 +39,16 @@
     "WearChance": 0.25,
     "WearAlertPercent": 20,
     "RepairPricePerPoint": 2,
+    "ArmourWearPercentOfHull": 20,
+    "ArmourWarnPercents": [
+      25,
+      10
+    ],
+    "ArmourRepairPricePercent": 50,
+    "ArmourBreaksAtZero": true,
+    "ArmourBattleMaxPercent": 33,
+    "ArmourBattleGapSeconds": 120,
+    "RamProofAgainstNpcRams": true,
     "SoldTiers": [
       0
     ]
@@ -495,9 +505,9 @@
       "AttributeLevel": 1,
       "Cities": [
         "Athens",
+        "Istanbul",
         "Beirut",
-        "Alexander",
-        "Istanbul"
+        "Alexander"
       ]
     },
     {
@@ -514,8 +524,14 @@
       ],
       "AttributeLevel": 10,
       "Cities": [
-        "Genoa",
-        "Istanbul"
+        "Athens",
+        "Istanbul",
+        "Beirut",
+        "Alexander",
+        "Tripoli",
+        "Venice",
+        "Barcelona",
+        "Genoa"
       ]
     },
     {
@@ -534,7 +550,16 @@
       ],
       "AttributeLevel": 20,
       "Cities": [
-        "Algiers"
+        "Athens",
+        "Istanbul",
+        "Beirut",
+        "Alexander",
+        "Tripoli",
+        "Venice",
+        "Barcelona",
+        "Genoa",
+        "Algiers",
+        "Lisbon"
       ]
     },
     {
@@ -553,7 +578,16 @@
       ],
       "AttributeLevel": 30,
       "Cities": [
-        "Algiers"
+        "Athens",
+        "Istanbul",
+        "Beirut",
+        "Alexander",
+        "Tripoli",
+        "Venice",
+        "Barcelona",
+        "Genoa",
+        "Algiers",
+        "Lisbon"
       ]
     },
     {
@@ -572,7 +606,18 @@
       ],
       "AttributeLevel": 40,
       "Cities": [
-        "Seville"
+        "Tripoli",
+        "Venice",
+        "Barcelona",
+        "Genoa",
+        "Algiers",
+        "Lisbon",
+        "Seville",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam"
       ]
     },
     {
@@ -591,7 +636,14 @@
       ],
       "AttributeLevel": 50,
       "Cities": [
-        "Seville"
+        "Algiers",
+        "Lisbon",
+        "Seville",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam"
       ]
     },
     {
@@ -610,7 +662,36 @@
       ],
       "AttributeLevel": 60,
       "Cities": [
+        "Seville",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam",
         "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Accra",
+        "Cape Town",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Malacca",
+        "Bombay",
+        "Dakar",
+        "Luanda",
+        "Mozambique",
+        "Sri Lanka",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Zhigu",
+        "Nagasaki",
+        "Edo",
+        "Seoul",
         "Tortue"
       ]
     },
@@ -630,7 +711,36 @@
       ],
       "AttributeLevel": 70,
       "Cities": [
+        "Seville",
+        "Las Palmas",
+        "Madeira",
+        "Bordeaux",
+        "London",
+        "Amsterdam",
         "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Accra",
+        "Cape Town",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Malacca",
+        "Bombay",
+        "Dakar",
+        "Luanda",
+        "Mozambique",
+        "Sri Lanka",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Zhigu",
+        "Nagasaki",
+        "Edo",
+        "Seoul",
         "Tortue"
       ]
     },
@@ -650,7 +760,29 @@
       ],
       "AttributeLevel": 80,
       "Cities": [
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Accra",
+        "Cape Town",
+        "Mogadishu",
+        "Aden",
+        "Suez",
         "Muscat",
+        "Basra",
+        "Malacca",
+        "Bombay",
+        "Dakar",
+        "Luanda",
+        "Mozambique",
+        "Sri Lanka",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
+        "Zhigu",
+        "Nagasaki",
+        "Edo",
         "Seoul",
         "Tortue"
       ]
@@ -671,10 +803,32 @@
       ],
       "AttributeLevel": 90,
       "Cities": [
-        "Beijing",
-        "Seoul",
+        "Hamburg",
+        "Oslo",
+        "Stockholm",
+        "Reykjavik",
+        "Accra",
+        "Cape Town",
+        "Mogadishu",
+        "Aden",
+        "Suez",
+        "Muscat",
+        "Basra",
+        "Malacca",
+        "Bombay",
+        "Dakar",
+        "Luanda",
+        "Mozambique",
+        "Sri Lanka",
+        "Semarang",
+        "Tourane",
+        "Quanzhou",
         "Zhigu",
+        "Nagasaki",
+        "Edo",
+        "Seoul",
         "Tortue",
+        "Beijing",
         "Ulleung",
         "Jejudo"
       ]
@@ -693,48 +847,48 @@
       "MastFront": 2211101,
       "MastMiddle": 2211401,
       "MastBack": 2211101,
-      "Dyeable": false
+      "Dyeable": true
     },
     {
-      "Model": 2011006,
+      "Model": 2011032,
       "Name": "IDName00004715",
       "Label": "Light Armed Ship",
-      "Photo": 200106,
+      "Photo": 200132,
       "Kind": 0,
       "Tier": 1,
       "Price": 0,
       "Sold": false,
-      "MastFront": 2211106,
-      "MastMiddle": 2211406,
-      "MastBack": 2211706,
+      "MastFront": 2211132,
+      "MastMiddle": 2211432,
+      "MastBack": 2211732,
       "Dyeable": true
     },
     {
-      "Model": 2011002,
+      "Model": 2011034,
       "Name": "IDName00004716",
       "Label": "Armed Patrol Ship",
-      "Photo": 200102,
+      "Photo": 200134,
       "Kind": 0,
       "Tier": 2,
       "Price": 0,
       "Sold": false,
-      "MastFront": 2211102,
-      "MastMiddle": 2211402,
-      "MastBack": 2211702,
+      "MastFront": 2211134,
+      "MastMiddle": 2211434,
+      "MastBack": 2211734,
       "Dyeable": true
     },
     {
-      "Model": 2011014,
+      "Model": 2011028,
       "Name": "IDName00004717",
       "Label": "Light Frigate Ship",
-      "Photo": 200114,
+      "Photo": 200128,
       "Kind": 0,
       "Tier": 3,
       "Price": 0,
       "Sold": false,
-      "MastFront": 2211114,
-      "MastMiddle": 2211414,
-      "MastBack": 2211714,
+      "MastFront": 2211128,
+      "MastMiddle": 2211428,
+      "MastBack": 2211728,
       "Dyeable": true
     },
     {
@@ -762,35 +916,35 @@
       "Sold": false,
       "MastFront": 2211117,
       "MastMiddle": 2211417,
-      "MastBack": 2211117,
+      "MastBack": 0,
       "Dyeable": true
     },
     {
-      "Model": 2011019,
+      "Model": 2011018,
       "Name": "IDName00004737",
       "Label": "Light Merchant Ship",
-      "Photo": 200119,
+      "Photo": 200118,
       "Kind": 1,
       "Tier": 2,
       "Price": 0,
       "Sold": false,
-      "MastFront": 2211119,
-      "MastMiddle": 2211419,
-      "MastBack": 2211719,
+      "MastFront": 2211118,
+      "MastMiddle": 2211418,
+      "MastBack": 0,
       "Dyeable": true
     },
     {
-      "Model": 2011008,
+      "Model": 2011004,
       "Name": "IDName00004725",
       "Label": "Light Raiding Ship",
-      "Photo": 200108,
+      "Photo": 200104,
       "Kind": 2,
       "Tier": 1,
       "Price": 0,
       "Sold": false,
-      "MastFront": 2211208,
-      "MastMiddle": 2211408,
-      "MastBack": 2211708,
+      "MastFront": 0,
+      "MastMiddle": 2211404,
+      "MastBack": 2211704,
       "Dyeable": true
     }
   ],
@@ -801,8 +955,36 @@
       "Sail": false,
       "Label": "Hull colour 1",
       "Price": 300,
-      "Item": "IDName00000918",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000918",
+          "Count": 20
+        },
+        {
+          "Item": "IDName00000914",
+          "Count": 20
+        },
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000917",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 4
+        }
+      ]
     },
     {
       "Name": "2",
@@ -810,8 +992,36 @@
       "Sail": false,
       "Label": "Hull colour 2",
       "Price": 300,
-      "Item": "IDName00000918",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000918",
+          "Count": 20
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 20
+        },
+        {
+          "Item": "IDName00000914",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000917",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 4
+        }
+      ]
     },
     {
       "Name": "3",
@@ -819,8 +1029,36 @@
       "Sail": false,
       "Label": "Hull colour 3",
       "Price": 300,
-      "Item": "IDName00000918",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000918",
+          "Count": 20
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 20
+        },
+        {
+          "Item": "IDName00000914",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000917",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        }
+      ]
     },
     {
       "Name": "2900001",
@@ -828,8 +1066,13 @@
       "Sail": true,
       "Label": "Blue strip sail",
       "Price": 200,
-      "Item": "IDName00000916",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900002",
@@ -837,8 +1080,17 @@
       "Sail": true,
       "Label": "Yellow sail with red grid",
       "Price": 200,
-      "Item": "IDName00000921",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000921",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900003",
@@ -846,8 +1098,17 @@
       "Sail": true,
       "Label": "Blue strip sail with red cross",
       "Price": 200,
-      "Item": "IDName00000916",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900004",
@@ -855,8 +1116,21 @@
       "Sail": true,
       "Label": "Tri-coloured sail",
       "Price": 200,
-      "Item": "IDName00000919",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000919",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900005",
@@ -864,8 +1138,17 @@
       "Sail": true,
       "Label": "Dual-coloured sail with blue strip",
       "Price": 200,
-      "Item": "IDName00000916",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900006",
@@ -873,8 +1156,17 @@
       "Sail": true,
       "Label": "Dual-colour on red sail",
       "Price": 300,
-      "Item": "IDName00000919",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000919",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900007",
@@ -882,8 +1174,21 @@
       "Sail": true,
       "Label": "Tri-colour on red sail",
       "Price": 300,
-      "Item": "IDName00000919",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000919",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900008",
@@ -891,8 +1196,25 @@
       "Sail": true,
       "Label": "Faithful cross",
       "Price": 500,
-      "Item": "IDName00000920",
-      "ItemCount": 2
+      "Materials": [
+        {
+          "Item": "IDName00000920",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000916",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900009",
@@ -900,8 +1222,25 @@
       "Sail": true,
       "Label": "Royal crown",
       "Price": 500,
-      "Item": "IDName00000921",
-      "ItemCount": 2
+      "Materials": [
+        {
+          "Item": "IDName00000916",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000919",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 4
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2900010",
@@ -909,8 +1248,21 @@
       "Sail": true,
       "Label": "Mighty dragon",
       "Price": 500,
-      "Item": "IDName00000917",
-      "ItemCount": 2
+      "Materials": [
+        {
+          "Item": "IDName00000919",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000920",
+          "Count": 8
+        },
+        {
+          "Item": "IDName00000921",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2920001",
@@ -918,8 +1270,13 @@
       "Sail": true,
       "Label": "Bleached sail",
       "Price": 150,
-      "Item": "IDName00000920",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000920",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     },
     {
       "Name": "2920003",
@@ -927,8 +1284,13 @@
       "Sail": true,
       "Label": "Black sail",
       "Price": 150,
-      "Item": "IDName00000914",
-      "ItemCount": 1
+      "Materials": [
+        {
+          "Item": "IDName00000914",
+          "Count": 4
+        }
+      ],
+      "Cloth": 4
     }
   ],
   "Supplies": [
@@ -936,43 +1298,50 @@
       "Item": "IDName00000918",
       "Label": "Paint",
       "Photo": 190840,
-      "Price": 120
+      "Price": 120,
+      "Sold": false
     },
     {
       "Item": "IDName00000914",
       "Label": "Black dye",
       "Photo": 190834,
-      "Price": 80
+      "Price": 80,
+      "Sold": false
     },
     {
       "Item": "IDName00000916",
       "Label": "Blue dye",
       "Photo": 190838,
-      "Price": 80
+      "Price": 80,
+      "Sold": false
     },
     {
       "Item": "IDName00000917",
       "Label": "Green dye",
       "Photo": 190839,
-      "Price": 80
+      "Price": 80,
+      "Sold": false
     },
     {
       "Item": "IDName00000919",
       "Label": "Red dye",
       "Photo": 190835,
-      "Price": 80
+      "Price": 80,
+      "Sold": false
     },
     {
       "Item": "IDName00000920",
       "Label": "White dye",
       "Photo": 190837,
-      "Price": 80
+      "Price": 80,
+      "Sold": false
     },
     {
       "Item": "IDName00000921",
       "Label": "Yellow dye",
       "Photo": 190836,
-      "Price": 80
+      "Price": 80,
+      "Sold": false
     },
     {
       "Item": "IDName00003846",

@@ -483,6 +483,7 @@ public sealed partial class SeaWorld
         TickInstances(byScene, now);
         TickBattlefields(sailors, now);
         TickOpenSea(sailors, now);
+        TickStorms(byScene, now);
         TickTraffic(byScene, now);
         BoardingDirectory decks = BoardingDirectory.Of(_context);
         if (_tick % 10 == 0)

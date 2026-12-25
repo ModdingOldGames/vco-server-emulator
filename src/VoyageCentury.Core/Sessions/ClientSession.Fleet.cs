@@ -57,7 +57,6 @@ public sealed partial class ClientSession
 {
     private const int DockSlots = 8;
     private const int RebuildSlots = 12;
-    private const int DyeRows = 12;
 
     private readonly List<ShipDefinition> _market = [];
     private readonly List<int> _dock = [];
@@ -147,9 +146,23 @@ public sealed partial class ClientSession
         FlushExperienceFloater();
         ShowLevelUp(ship: true);
         SystemMessage($"Your ship's {label} reached level {level}.", SystemMessageKind.Upgrade);
+        if (attribute == ShipAttribute.Fight) MendShipOnLevel();
         SendFleetShip();
         Save();
         Log.Info(Tag, $"{Name}: ship {label} level {level}");
+    }
+
+    /// <summary>A new level of Military Equipment mends hull and sails to the full [bbo-live: 11 of 11 damaged hulls, 15 of 15
+    /// sails; owner 2026-12-25]. Structure mends nothing, Maneuverability is not clear in the data and mends nothing here. The
+    /// ship's armour keeps its wear (owner), and a sunk ship stays a wreck for the shipyard. A level comes once, so no fight can
+    /// be stretched with it.</summary>
+    private void MendShipOnLevel()
+    {
+        if (!Rule.Skills.MilitaryLevelMendsShip || SeaSunk || ShipHull <= Sea.Data.Rules.SunkDurability) return;
+        if (ShipHull >= ShipHullMax && ShipSail >= FleetSailMax) return;
+        SetShipHull(ShipHullMax);
+        SetShipSail(FleetSailMax);
+        SystemMessage("Your crew has mended the ship: hull and sails are whole again.", SystemMessageKind.Upgrade);
     }
 
     public void EnsureFleet()
@@ -257,12 +270,13 @@ public sealed partial class ClientSession
         ShipDefinition type = ActiveShipType;
         var entries = new List<(DialogueEntry, int, string)>
         {
-            (DialogueEntry.Text, 0, $"Your flagship is the {ShipName}, a {type.Label} of level {type.Tier}: hull {ShipHull}/{FleetHullMax}, "
-                + $"{FleetCannonsPerSide} gun ports a side, room for {FleetSailorsMax} sailors. You own {Character.Fleet!.Count} of {Yard.Rules.FleetMax} ships."),
+            (DialogueEntry.Text, 0, $"Your flagship is the {ShipName}, a {type.Label} of level {type.Tier}. "
+                + $"Hull {ShipHull}/{FleetHullMax}, {FleetCannonsPerSide} gun ports a side, room for {FleetSailorsMax} sailors. "
+                + $"You own {Character.Fleet!.Count} of {Yard.Rules.FleetMax} ships."),
             // the ships for sale are on the trade window's ship tab, the dock is the Docker's (0.70 gnnpc001 -40001)
             (DialogueEntry.Option, FleetOption.Rebuild, "Rebuild my ship"),
             (DialogueEntry.Option, FleetOption.Dye, "Paint the hull or dye the sails"),
-            (DialogueEntry.Option, FleetOption.Supplies, "Buy dyes and shipbuilding materials"),
+            (DialogueEntry.Option, FleetOption.Supplies, "Buy shipbuilding materials"),
             (DialogueEntry.Option, ShipyardOption.Menu, "Back"),
         };
         Send(NpcMenuPacket(npcId, entries), "(fleet menu)");
@@ -292,7 +306,7 @@ public sealed partial class ClientSession
                 // NpcMenuStr NpcTxt00000009 (0.70 Docker)
                 Send(NpcMenuPacket(target,
                 [
-                    (DialogueEntry.Text, 0, "When you are at sea, you can only sail one ship at a time. You can leave your other ships here and we'll take good care of them. When you want to sail one of your other ships, come back here and we'll have her ready for you."),
+                    (DialogueEntry.Text, 0, "You sail with one ship at a time. The others stay here, safe with us. Come back when you want another one, and she will be ready."),
                     (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
                 ]), "(docker dock)");
                 break;
@@ -421,9 +435,10 @@ public sealed partial class ClientSession
             Model = type.Model,
             Name = name,
             Port = HerePort,
-            SailCloth = 2900000,
+            SailCloth = Yard.Rules.SailClothOf(type),
             CannonName = Character.CannonName,
         });
+        PurchaseSound();
         Log.Info(Tag, $"{Name} buys a {type.Label} called {name} for {type.Price}");
         if (flagship && !AtSea && HoldTooHeavyFor(fleet[^1]) is { } heavy)
         {
@@ -548,7 +563,7 @@ public sealed partial class ClientSession
         }
         if (!YardRebuilds(step))
         {
-            string where = step.Cities.Count > 0 ? string.Join(", ", step.Cities) : "another port";
+            string where = step.Cities.Count > 0 ? RebuildPortsText(step) : "another port";
             FleetSay(npcId, $"This yard cannot rebuild a ship to level {next}. Sail to {where}.");
             return;
         }
@@ -627,8 +642,31 @@ public sealed partial class ClientSession
             lines.Add($"{Mark(have >= count)}{count} x {Context.Data.NameOf(item)} ({have})");
         }
         if (!Discoveries.CanRefitRaider(target, Character.Discoveries)) lines.Add("-Requires 100 grade 10 sea discoveries");
-        if (!YardRebuilds(step)) lines.Add($"-Only at {string.Join(", ", step.Cities)}");
+        if (!YardRebuilds(step)) lines.Add($"-Only at {RebuildPortsText(step)}");
         return lines;
+    }
+
+    /// <summary>The rebuild ports of a step for a message, nearest first from the port the captain is in (the world-map
+    /// distance of the market ports; ports on the other world map and unknown ones after those). With the Almanac's bands
+    /// (SHIP-15) a level can have 30 ports, so six are named and the rest counted.</summary>
+    private string RebuildPortsText(RebuildStep step)
+    {
+        GameplayData gameplay = Gameplay;
+        MarketPort? here = gameplay.PortOf(Scene);
+        float Distance(string city)
+        {
+            MarketPort? port = gameplay.Ports.FirstOrDefault(p => p.Place.Equals(city, StringComparison.OrdinalIgnoreCase));
+            if (here == null || port == null) return float.MaxValue;
+            if (port.Map != here.Map) return gameplay.Market.CrossMapDistance + 1f;
+            return MathF.Sqrt((port.X - here.X) * (port.X - here.X) + (port.Z - here.Z) * (port.Z - here.Z));
+        }
+        List<string> cities = step.Cities.Where(city => here == null || !city.Equals(here.Place, StringComparison.OrdinalIgnoreCase))
+            .Select((city, order) => (city, order)).OrderBy(c => Distance(c.city)).ThenBy(c => c.order).Select(c => c.city).ToList();
+        if (cities.Count == 0) cities = step.Cities;
+        string nearest = here != null ? " (nearest first)" : "";
+        return cities.Count <= 6
+            ? string.Join(", ", cities) + nearest
+            : $"{string.Join(", ", cities.Take(6))} and {cities.Count - 6} more ports{nearest}";
     }
 
     public void RebuildShip(int index)
@@ -699,11 +737,12 @@ public sealed partial class ClientSession
         foreach ((string item, int count) in extras) TakeItems(item, count, "(rebuild material)");
         SetMoney(Money - step.Silver);
         owned.Model = target.Model;
-        Character.SailCloth = rules.PlainSailCloth;
-        owned.SailCloth = rules.PlainSailCloth;
-        Properties["S/SailTex"] = rules.PlainSailCloth;
-        Character.CannonsLeft = Math.Min(Math.Max(0, Character.CannonsLeft), FleetCannonsPerSide);
-        Character.CannonsRight = Math.Min(Math.Max(0, Character.CannonsRight), FleetCannonsPerSide);
+        Character.SailCloth = rules.SailClothOf(target);
+        owned.SailCloth = rules.SailClothOf(target);
+        Properties["S/SailTex"] = rules.SailClothOf(target);
+        Character.CannonsLeft = Math.Max(0, Character.CannonsLeft);
+        Character.CannonsRight = Math.Max(0, Character.CannonsRight);
+        StowCannonsOverPorts();
         SetShipHull(FleetHullMax);
         SetShipSail(FleetSailMax);
         SendFleetShip();
@@ -729,31 +768,74 @@ public sealed partial class ClientSession
     /// <summary>The ship parts a rebuild to <paramref name="tier"/> consumes (ShipRebuildRules.Parts: the level's mast and helm).</summary>
     public IEnumerable<KeyValuePair<string, int>> RebuildParts(int tier) => ShipRebuildRules.Parts(Yard.Rules, Context.Data, tier);
 
+    /// <summary>
+    /// The dye window (OpenVCO addition; 0.70's dlgShipDecorate is the figurehead window and the beta's ShowShipDye reached no
+    /// client): both pages, the hull's paints and the sails' patterns, each with its price, the dye it takes and how many
+    /// the captain has in the bag and the ship's hold together; the client previews the pattern on the ship and marks what is
+    /// missing in red. Sent as scripts: "DyeShipList dyeable hull sails", one "DyeShipRow page key value price item need have
+    /// photo label" a pattern (page 0 hull, 1 sails; item "-" for none), then "ShowDyeShip". A click sends ShipDye / SailDye.
+    /// </summary>
     public void OpenDye(int npcId)
     {
         EnsureFleet();
         _dyeScene = Scene;
-        // The colour lists go to the shipyard dialogue: the beta's ShowShipDye window (tables ShipDye / SailDye) has no
-        // counterpart the clients open (0.70 dlgShipDecorate is the figurehead window), so the script reached nobody.
-        if (!FleetTables.Usable || !SendDyeTables)
-        {
-            ShowDyeChoices(npcId);
-            return;
-        }
-        SendFleetShip();
-        foreach ((TableDefinition table, bool sail) in new[] { (FleetTables.ShipDye, false), (FleetTables.SailDye, true) })
-        {
-            Send(TablePackets.Clear(table), $"(clear {table.Name})");
-            List<object[]> rows = Yard.Dyes.Where(dye => dye.Sail == sail).Take(DyeRows)
-                .Select(dye => new object[] { dye.Key, dye.Value.ToString(), dye.Item.Length > 0 ? $"{dye.Item} {dye.ItemCount}" : "" })
-                .ToList();
-            if (rows.Count > 0) Send(TablePackets.Rows(table, rows), $"({table.Name})");
-        }
-        Send(SeaPackets.ShowShipDye(), "(dye dialog)");
+        TalkingTo = npcId;
+        SendDyeWindow(show: true);
     }
 
-    /// <summary>Send the beta's dye tables and ShowShipDye script instead of the dialogue list (off: no client opens it).</summary>
-    public static bool SendDyeTables { get; set; }
+    private void SendDyeWindow(bool show)
+    {
+        OwnedShip owned = ActiveShip;
+        Send(ChatPackets.Script(0, $"DyeShipList {(ActiveShipType.Dyeable ? 1 : 0)} {owned.Color} {Character.SailCloth}"), "(dye list)");
+        foreach (DyeDefinition dye in Yard.Dyes.Where(d => !d.Sail).Concat(Yard.Dyes.Where(d => d.Sail)))
+        {
+            List<(string Item, int Count)> needs = DyeNeeds(dye);
+            string Group((string Item, int Count) need)
+                => $"{need.Item} {need.Count} {DyeMaterialCount(need.Item)} {Yard.FindSupply(need.Item)?.Photo ?? Context.Data.PhotoOf(need.Item)}";
+            string first = needs.Count > 0 ? Group(needs[0]) : "- 0 0 0";
+            string label = dye.Label.Length > 0 ? dye.Label : dye.Key;
+            // "DyeShipRow page key value price item need have photo label [item need have photo]...": the first material
+            // where the one-dye window read it, every further one after the label
+            Send(ChatPackets.Script(0, $"DyeShipRow {(dye.Sail ? 1 : 0)} {SeaPackets.OneWord(dye.Key)} {dye.Value} {dye.Price} {first} {SeaPackets.OneWord(label)}"
+                + string.Concat(needs.Skip(1).Select(need => " " + Group(need)))), "(dye row)");
+        }
+        if (show) Send(ChatPackets.Script(0, "ShowDyeShip"), "(dye window)");
+        else Send(ChatPackets.Script(0, "DyeShipDone"), "(dye window refresh)");
+    }
+
+    /// <summary>The ship's own pages (hold, articles) and the bag's: dyes and paint count from all of them.</summary>
+    private static readonly int[] DyeTabs = [ViewId.BagArticle, ViewId.BagItems, ViewId.ShipArticle, ViewId.Cargo];
+
+    /// <summary>What a pattern takes from this captain: its paint and dyes, and for sails its cloth of the ship's level.</summary>
+    private List<(string Item, int Count)> DyeNeeds(DyeDefinition dye)
+    {
+        var needs = dye.Dyes.Where(m => m.Item.Length > 0 && m.Count > 0).Select(m => (m.Item, m.Count)).ToList();
+        if (dye.Cloth > 0) needs.Add((ClothOfLevel(Math.Clamp(ShipTier, 1, 10)), dye.Cloth));
+        return needs;
+    }
+
+    /// <summary>0.70 Level N Cloth (IDName00003835 + N - 1), the cloth pirates drop (ClientSession.ReceiveSeaSpoils).</summary>
+    public static string ClothOfLevel(int level) => "IDName" + (3834 + Math.Clamp(level, 1, 10)).ToString("00000000");
+
+    private int DyeMaterialCount(string item) => DyeTabs.Sum(view =>
+        OwnSlots(view)?.Values.Where(stack => stack.Name == item).Sum(stack => stack.Amount) ?? 0);
+
+    /// <summary>Takes the dye from the bag first, then from the ship.</summary>
+    private void TakeDyeMaterials(string item, int count)
+    {
+        foreach (int view in DyeTabs)
+        {
+            if (count <= 0) return;
+            if (OwnSlots(view) is not { } slots) continue;
+            foreach ((int slot, ItemStack stack) in slots.Where(pair => pair.Value.Name == item).OrderBy(pair => pair.Key).ToList())
+            {
+                if (count <= 0) return;
+                int take = Math.Min(count, stack.Amount);
+                TakeFrom(view, slot, take, "(dye used)");
+                count -= take;
+            }
+        }
+    }
 
     public void FleetDye(bool sail, string key)
     {
@@ -780,14 +862,16 @@ public sealed partial class ClientSession
             SystemMessage(sail ? "Your ship already carries those sails." : "Your ship already has that colour.");
             return;
         }
-        if (dye.Item.Length > 0 && BagCount(dye.Item) < dye.ItemCount)
+        List<(string Item, int Count)> needs = DyeNeeds(dye);
+        foreach ((string item, int count) in needs)
         {
-            string label = Yard.FindSupply(dye.Item)?.Label ?? dye.Item;
-            SystemMessage($"You need {dye.ItemCount} x {label} for that.");
+            if (DyeMaterialCount(item) >= count) continue;
+            string label = Yard.FindSupply(item)?.Label ?? Context.Data.NameOf(item);
+            SystemMessage($"You need {count} x {label} for that, in your bag or your ship's hold.");
             return;
         }
         if (!PayShipyard(dye.Price)) return;
-        if (dye.Item.Length > 0) TakeItems(dye.Item, dye.ItemCount, "(dye used)");
+        foreach ((string item, int count) in needs) TakeDyeMaterials(item, count);
 
         if (sail)
         {
@@ -802,6 +886,7 @@ public sealed partial class ClientSession
         SendFleetShip();
         string what = dye.Label.Length > 0 ? dye.Label : dye.Key;
         SystemMessage(sail ? $"New sails were bent on: {what}." : $"The hull was painted: {what}.");
+        SendDyeWindow(show: false);
         Save();
         Log.Info(Tag, $"{Name} dyes the {(sail ? "sails" : "hull")} of {ShipName}: {dye.Value}");
     }
@@ -836,13 +921,12 @@ public sealed partial class ClientSession
 
         Character.ActiveShip = index;
         OwnedShip now = fleet[index];
-        int ports = FleetCannonsPerSide;
         Character.ShipName = now.Name;
         Character.ShipHull = now.Hull < 0 ? FleetHullMax : Math.Min(now.Hull, FleetHullMax);
         Character.ShipSail = now.Sail < 0 ? FleetSailMax : Math.Min(now.Sail, FleetSailMax);
         Character.SailCloth = now.SailCloth;
-        Character.CannonsLeft = Math.Clamp(now.CannonsLeft, 0, ports);
-        Character.CannonsRight = Math.Clamp(now.CannonsRight, 0, ports);
+        Character.CannonsLeft = Math.Max(0, now.CannonsLeft);
+        Character.CannonsRight = Math.Max(0, now.CannonsRight);
         if (now.CannonName.Length > 0) Character.CannonName = now.CannonName;
         Character.CannonNameRight = now.CannonNameRight;
         Properties["S/SailTex"] = Character.SailCloth;
@@ -853,6 +937,7 @@ public sealed partial class ClientSession
             SetProperty("NumSailor", Character.Sailors);
             SetProperty("NumSailorBad", Character.SailorsWounded);
         }
+        StowCannonsOverPorts();
         SetShipCannons(Character.CannonsLeft, Character.CannonsRight);
         SendFleetShip();
         Save();
@@ -866,21 +951,24 @@ public sealed partial class ClientSession
 
     private void ShowSupplies(int npcId)
     {
-        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, $"Dyes, paint and timber, captain. You carry {Money} gold.") };
-        List<SupplyDefinition> supplies = Yard.Supplies;
+        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, $"Timber and metal for a rebuild, captain. Dyes and paint are sold by the alchemists and item sellers of some ports. You carry {Money} silver.") };
+        List<SupplyDefinition> supplies = SoldSupplies;
         for (int i = 0; i < supplies.Count && FleetOption.FirstSupply + i <= FleetOption.LastSupply; i++)
         {
             int owned = BagCount(supplies[i].Item);
             entries.Add((DialogueEntry.Option, FleetOption.FirstSupply + i,
-                $"{supplies[i].Label} ({supplies[i].Price} gold{(owned > 0 ? $", you have {owned}" : "")})"));
+                $"{supplies[i].Label} ({supplies[i].Price} silver{(owned > 0 ? $", you have {owned}" : "")})"));
         }
         entries.Add((DialogueEntry.Option, FleetOption.Menu, "Back"));
         Send(NpcMenuPacket(npcId, entries), "(shipyard supplies)");
     }
 
+    /// <summary>What the shipyard's supplies menu sells (timber and metal; dyes and paint are the Alchemists' and Item Sellers').</summary>
+    private List<SupplyDefinition> SoldSupplies => Yard.Supplies.Where(supply => supply.Sold).ToList();
+
     private void BuySupply(int index)
     {
-        List<SupplyDefinition> supplies = Yard.Supplies;
+        List<SupplyDefinition> supplies = SoldSupplies;
         if (index < 0 || index >= supplies.Count) return;
         SupplyDefinition supply = supplies[index];
         if (!HasRoomFor(supply.Item))
@@ -891,6 +979,7 @@ public sealed partial class ClientSession
         if (!PayShipyard(supply.Price)) return;
         ReceiveIntoBag(supply.Item, supply.Photo, 1, "(shipyard supply)");
         Save();
+        PurchaseSound();
         Log.Info(Tag, $"{Name} buys {supply.Label} for {supply.Price}");
     }
 
@@ -909,7 +998,7 @@ public sealed partial class ClientSession
             bool current = dye.Sail ? Character.SailCloth == dye.Value : owned.Color == dye.Value;
             string need = dye.Item.Length > 0 ? $" + {dye.ItemCount} {Yard.FindSupply(dye.Item)?.Label ?? dye.Item}" : "";
             entries.Add((DialogueEntry.Option, FleetOption.FirstDye + i,
-                $"{(dye.Sail ? "Sails" : "Hull")}: {dye.Label}{(current ? " (current)" : $" ({dye.Price} gold{need})")}"));
+                $"{(dye.Sail ? "Sails" : "Hull")}: {dye.Label}{(current ? " (current)" : $" ({dye.Price} silver{need})")}"));
         }
         entries.Add((DialogueEntry.Option, FleetOption.Menu, "Back"));
         Send(NpcMenuPacket(npcId, entries), "(dye choices)");

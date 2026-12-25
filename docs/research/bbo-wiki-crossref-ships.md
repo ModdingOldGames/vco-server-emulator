@@ -38,7 +38,8 @@ cannons, 11 + 60 = 71 square sail, 15 fore-and-aft, 2 + 5 = 7 turning: all eight
 tiers 1-10, 234 of 240 values match exactly. **No 2x factor** (unlike BBO monster HP): BBO ship numbers are usable as
 0.70-era values where no period source exists.
 
-The six differences (17173 kept, [high]):
+The six differences (17173 kept, [high]; the BBO shipyard offer previews of sessions 812-819, BBO-DeepResearch
+export/shipyard-models, show BBO's totals again; 2005 source kept, the owner left the choice to the main session, 2026-12-25):
 
 | Ship (class, tier) | Field | Ours = 17173 | BBO total |
 |---|---|---:|---:|

@@ -31,6 +31,10 @@ files, then period guides (IGG, Snail/17173, Almanac 1.09, 2005-2009), then BBO 
   server does not model (see "Open questions").
 - Shown: the rank number in the character window (0.70 interface_main.ini RoleWorldAttrib2 attrib=Rank); the title name
   in the title box once chosen from the Society tab (TitleList); other players' info shows the current noble title.
+- Choosing: the title box of the Society tab is a drop-down list, as in 0.70 (wn_3dwnd CDlgRole: entry 0 sends an empty
+  `SetTitle`, entry n the n-th row of TitleList) [client, high]. The server only accepts titles the captain holds. The
+  title is kept with the character and shown before the name over the head. A captain whose rank is older than his title
+  list gets the missing titles of his ranks at login, free of charge (`Nations.EnsureTitles`, European names).
 - **Rewards:** no 0.70 or period source names a salary, item or access reward for a rank, so none is given. The title is
   cosmetic, apart from what the reputation and amity themselves open.
 
@@ -79,7 +83,7 @@ says the Official sells amity ("You can buy Amity there"). That investment featu
 | Gustav | Stockholm (1035001) | 75.77, -64.66 | Sweden | European | existing NPC 29246 | Almanac 1.09 + 0.70 pin [medium] |
 | Takahisa Tokugawa | Edo (1056002) | 17.02, 70.25 | Japan | Japanese | existing NPC 29251 | Almanac 1.09 + 0.70 pin [medium] |
 | Li He | Seoul (1054001) | -7.29, -32.35 | Korea | Korean | added, id 958014 | Almanac 1.09 + 0.70 pin [medium] |
-| Emperor | Beijing (1058001) | 9.33, -272 | Ming Empire | Chinese | added, id 958015 | Almanac 1.09 + 0.70 pin [medium] |
+| Emperor | Beijing (1058001) | 9.33, -272 | Ming Empire | Chinese | task 65202, id 29260 | Almanac 1.09 + 0.70 pin [medium] |
 | Babarosa II | Crete Bandit Camp (1505001) | 78.24, -131.95 | Crete Pirates | Pirate | added, id 958016 | 0.70 menu [client, high]; who the leader is [low] |
 
 The court NPCs are listed in rules.json `Nobility.Courts` and installed by `GameData.AddNobleCourts`:

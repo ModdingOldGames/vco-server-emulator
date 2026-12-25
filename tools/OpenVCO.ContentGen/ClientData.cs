@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using OpenVCO.Formats;
+using OpenVCO.Formats.I18n;
 using OpenVCO.Formats.Ini;
 
 namespace OpenVCO.ContentGen;
@@ -42,10 +43,11 @@ public sealed class ClientData
         var copy = (byte[])data.Clone();
         for (int i = 0; i < copy.Length; i++)
             if (copy[i] == 3) copy[i] = (byte)' ';
-        return copy;
+        string text = Encoding.Latin1.GetString(copy), ours = TextFixes.Apply(text);
+        return ours == text ? copy : Encoding.Latin1.GetBytes(ours);
     }
 
-    public static string Text(string? value) => (value ?? "").Replace('\u0003', ' ').Trim();
+    public static string Text(string? value) => TextFixes.Quotes((value ?? "").Replace('\u0003', ' ').Trim());
 
     private Dictionary<string, string> ReadNameList(string relative)
     {
@@ -63,7 +65,7 @@ public sealed class ClientData
                 continue;
             }
             if (section != null && line.StartsWith("name=", StringComparison.OrdinalIgnoreCase))
-                names[section] = line[5..].Trim();
+                names[section] = TextFixes.Quotes(line[5..].Trim());
         }
         return names;
     }

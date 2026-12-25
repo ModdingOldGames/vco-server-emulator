@@ -9,6 +9,8 @@ public sealed partial class ClientSession
     // strength and charges are estimates. The tree gives a 5 m radius for Group Healing.
     private const float AidRange = 15, ShipAidRange = 60;
     private static readonly string[] Cabinets = ["DJ007091", "DJ007092", "DJ007093"];
+    /// <summary>"Healing amount: 250 / 500 / 1000" (suspend_goods.ini article texts; owner 2026-12-25, before 150 a grade).</summary>
+    private static readonly int[] CabinetHealing = [250, 500, 1000];
     private long _aidReady, _reviveDeadline;
     private int _sacrificeTicks;
 
@@ -34,17 +36,38 @@ public sealed partial class ClientSession
         ShowHeal(actual);
     }
 
+    /// <summary>The best cabinet carried that the character may use: 0.70 "Requires Level 1 / 51 / 101 Armed Businessman".</summary>
     private int CabinetStrength()
     {
         for (int i = Cabinets.Length - 1; i >= 0; i--)
-            if (Owned(Cabinets[i]) > 0) return i + 1;
+            if (Owned(Cabinets[i]) > 0 && MeetsProfession(Cabinets[i])) return i + 1;
         return 0;
+    }
+
+    /// <summary>The profession and its level an article asks for (itemprops NeedWork / NeedWorkLevel, after the 0.70 names of
+    /// suspend_goods.ini "Profession Requirement" / "Profession Level"); true without a requirement.</summary>
+    public bool MeetsProfession(string name)
+        => ItemCatalog.Number(name, "NeedWork") is var work && (work == 0 || Character.WorkRoute == work)
+           && VocationLevel >= ItemCatalog.Number(name, "NeedWorkLevel");
+
+    internal bool MayHeal => MeetsProfession(Cabinets[0]);
+
+    private void RefuseProfession(string name)
+        => SystemMessage($"You must be an Armed Businessman of level {Math.Max(1, ItemCatalog.Number(name, "NeedWorkLevel"))} or higher to use this article.", SystemMessageKind.Prompt);
+
+    /// <summary>A right-click on a Medicine Cabinet: it is spent by the healing stunts, never on its own.</summary>
+    private bool TryUseCabinet(string name)
+    {
+        if (!Cabinets.Contains(name)) return false;
+        if (!MeetsProfession(name)) RefuseProfession(name);
+        else SystemMessage("First Aid, Quick Heal and Group Healing use up a Medicine Cabinet each time. It is not used on its own.");
+        return true;
     }
 
     private int UseCabinet(int strength)
     {
         TakeOwned(Cabinets[strength - 1], 1, "(medicine cabinet)");
-        return 150 * strength * (100 + BuffEffect("HealingPercent")) / 100;
+        return CabinetHealing[strength - 1] * (100 + BuffEffect("HealingPercent")) / 100;
     }
 
     // Basic dressing lets a character without the doctor's route spend a cabinet on one ally.
@@ -69,7 +92,8 @@ public sealed partial class ClientSession
 
     private bool NeedCabinet()
     {
-        SystemMessage("Buy a Medicine Cabinet from an Alchemist or Items Store.");
+        if (Cabinets.FirstOrDefault(cabinet => Owned(cabinet) > 0) is { } carried) RefuseProfession(carried);
+        else SystemMessage("Buy a Medicine Cabinet from an Alchemist or Items Store.");
         return false;
     }
 

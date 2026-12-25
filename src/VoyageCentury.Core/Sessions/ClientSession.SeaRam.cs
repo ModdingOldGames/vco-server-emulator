@@ -400,11 +400,10 @@ public sealed partial class ClientSession
             SystemMessage($"/shiparm: {name} is no ram or grappling hook.");
             return;
         }
-        bool ram = type == RamGoodsType;
-        if (ram) Character.ShipRam = name;
-        else Character.ShipHook = name;
-        SetArmWear(ram, 0);
-        ShowShipArm(ram ? RamItemSlot : HookSlot, name, ram ? RamArmType : ShipArmHook);
+        int cell = ArmSlotOf(name);
+        SetArmName(cell, name);
+        SetArmWear(cell, 0);
+        ShowShipArm(cell, name, ArmTypeOf(cell));
         Save();
         SystemMessage($"{Context.Data.NameOf(name)} fitted.");
     }

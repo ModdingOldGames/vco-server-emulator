@@ -152,7 +152,19 @@ public sealed class Almanac109Tests
                 Assert.DoesNotContain(loot, d => d.Item == "IDName00003637");
             }
             if (row["field"].Length == 0) continue;
-            Assert.Contains(loot, d => d.Item == row["field"] && d.Chance == int.Parse(row["value"]));
+            // the Almanac gives some monsters the trophy of their family (one skeleton head, one giant fragment, one ape ear, one
+            // bell for all); they drop their own of the discovery catalogue (Generator.MonsterNames070.cs)
+            string item = row["key"] switch
+            {
+                "Skeleton Swordsman" when row["field"] == "IDName00001004" => "IDName00001005",
+                "Yellow Stone Golem" when row["field"] == "IDName00001017" => "IDName00001015",
+                "Green Stone Golem" when row["field"] == "IDName00001017" => "IDName00001016",
+                "Giant Lord" when row["field"] == "IDName00001017" => "IDName00001018",
+                "Gorilla" when row["field"] == "IDName00001027" => "IDName00001026",
+                "Animated Buddha Guard" when row["field"] == "IDName00001042" => "IDName00001044",
+                _ => row["field"],
+            };
+            Assert.Contains(loot, d => d.Item == item && d.Chance == int.Parse(row["value"]));
             Assert.True(HasData(row["field"]), row["field"] + " has no item data");
             Assert.DoesNotContain(""" + row["field"] + """, noCashShop);
             // [estimate] rates: no higher than the BuildResearchLoot model (own part 60 %, other parts 30 %, boss gear 20 %)

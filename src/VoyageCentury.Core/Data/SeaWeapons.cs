@@ -229,7 +229,7 @@ public static class SeaWeapons
             {
                 ["Photo"] = (long)thrower.Photo, ["Kind"] = 0L, ["ItemType"] = 13L, ["GoodsType"] = "Hook", ["Weight"] = (long)ThrowerWeight,
                 ["Level"] = (long)thrower.Level, ["DFG"] = (long)thrower.Durability, ["DFGMax"] = (long)thrower.Durability,
-                ["ShipArmType"] = 5L, ["NeedSkill"] = "SKILL_SEABATTLE", ["NeedSkillLevel"] = (long)thrower.Level,
+                ["ShipArmType"] = 5L, ["NeedSkill"] = "US_HOOK", ["NeedSkillLevel"] = (long)thrower.Level,
                 ["GrappleRange"] = (long)thrower.Range, ["Thrower"] = thrower.Kind,
             };
         return props;

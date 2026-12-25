@@ -24,6 +24,13 @@ namespace OpenVCO.Formats.I18n
             return text.ToString();
         }
 
+        public const string LatePrefix = "_l:";
+
+        /// <summary>The key of a text that holds a run of the game's words but is none of its sentences, so that setup cannot
+        /// find it: the translator compares the hash itself when it meets a text of that length. A sentence of seven words and
+        /// more is not guessed from its hash; who has the sentence learns nothing from it.</summary>
+        public static string Late(string english) => LatePrefix + english.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Of(english).Substring(Prefix.Length);
+
         public static bool Is(string key) => key.StartsWith(Prefix, StringComparison.Ordinal);
     }
 }

@@ -96,7 +96,7 @@ public sealed class SupplyPurchaseTests
 
         // a full hold says so
         OnServer(() => s.AskToBuy(ViewId.ShopItem, 1));
-        Assert.True(await client.PumpUntilAsync(() => buyer.Messages.Any(t => t.StartsWith("Your ship's hold is full")), Wait), "nothing about the full hold");
+        Assert.True(await client.PumpUntilAsync(() => buyer.Messages.Any(t => t.StartsWith("Your ship cannot carry 1 x ")), Wait), "nothing about the full hold");
 
         // selling them back gains nothing
         int slot = OnServer(() => s.Bags[ViewId.ShipArticle].First(p => p.Value.Name == Provisions).Key);

@@ -7,7 +7,7 @@ public readonly record struct WornLook(int Body, int TexColor, int Hat, int CapC
 {
     public static WornLook Of(CharacterRecord character)
     {
-        var look = new WornLook(character.Body, 0, 0, 0, 0, 0);
+        var look = new WornLook(StarterClothes.BodyWithoutGarment(character), 0, 0, 0, 0, 0);
         if (character.Bags == null || !character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return look;
         bool female = CharacterSex.IsFemale(character);
         foreach (ItemStack item in worn.OrderBy(pair => pair.Key).Select(pair => pair.Value))

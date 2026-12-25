@@ -1,0 +1,9 @@
+{
+  "_comment": "The clothes a new character starts in, as articles (VoyageCentury.Core/Data/StarterClothes.cs, docs/guides/character-stats.md 'Starter clothes'). OpenVCO content [written]: 0.70 has the look only (scenes/Login.ini [RoleN] BodyType), never the article. One per body group, a man's and a woman's cut in each. No stats, no weight, no wear; Price 0 because no shop pays for them, ShopPrice is what a tailor asks. Photo is a 0.70 picture of the men's cut no other article uses as its own goods picture; PhotoF the woman's cut (client ApparelIcons).",
+  "ShopPrice": 100,
+  "Shelf": 15,
+  "Items": [
+    { "Key": "OVR321", "Name": "European Starter Clothes", "Photo": 210341, "PhotoF": 210312, "WearModel": 3401001, "WearModelF": 3401002 },
+    { "Key": "OVR322", "Name": "Arabian Starter Clothes", "Photo": 210303, "PhotoF": 210304, "WearModel": 3402001, "WearModelF": 3402002 }
+  ]
+}

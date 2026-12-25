@@ -37,8 +37,8 @@ profession's own special skills on land, at sea and in production.
 | Armed Businessman | [[skill:SKILL_SHOT\|Shooting]], [[skill:SKILL_SPEECHCRAFT\|Eloquence]], [[skill:SKILL_LEECHCRAFT\|Medicine]], [[skill:SKILL_MINING\|Mining]], [[skill:SKILL_LUMBER\|Timber-felling]], [[skill:SKILL_HALIEUTICS\|Fishing]], [[skill:SKILL_PLANTING\|Planting]] | 28 | 28 | 5 | +10 max HP, +5 max SP |
 <!-- /gen -->
 
-"Good at" lists the skills each profession is known for *(0.70)*. In Reborn this is flavour for now: those skills do
-not level faster yet.
+"Good at" lists the skills each profession is known for *(0.70)*. Using them raises your profession level faster (see
+"Earning profession EXP" below). The skills themselves level no faster.
 
 - **Royal Military Officer** - the most sea points: built for ship-to-ship battle.
 - **Imperial Guardian** - the most land points: built for fighting on foot.

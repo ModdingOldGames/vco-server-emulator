@@ -203,7 +203,7 @@ public sealed class OwnModelLookTests
         string key = ItemCatalog.Names.First(n => ItemCatalog.Text(n, "WearProp") == "Hat" && ItemCatalog.NeedSex(n) == null && ItemCatalog.Number(n, "WearModel") > 0);
         var article = (Dictionary<string, object>)ItemCatalog.Find(key)!;
         var before = new Dictionary<string, object>(article);
-        string root = Directory.CreateTempSubdirectory("hatlooks").FullName;
+        string root = Directory.CreateDirectory(TestFolders.New("hatlooks")).FullName;
         try
         {
             Directory.CreateDirectory(Path.Combine(root, "data", "game"));
@@ -222,7 +222,6 @@ public sealed class OwnModelLookTests
         {
             article.Clear();
             foreach ((string name, object value) in before) article[name] = value;
-            Directory.Delete(root, true);
         }
         var table = new ItemModelFallbacks(new Dictionary<int, int> { [man] = 4000939, [woman] = 4000940 });
         Assert.Equal((4000939, 4000940), (table.For(man), table.For(woman)));

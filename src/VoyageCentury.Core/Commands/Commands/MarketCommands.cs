@@ -37,8 +37,8 @@ public sealed class MarketCommands : ITextCommand
             }
             case "Search":
             {
-                string text = string.Join(' ', words.Skip(2)).Replace('\u0003', ' ');
-                List<(string Item, string Name)> found = ledger.Search(text);
+                string text = TypedText.Of(words.Skip(2));
+                List<(string Item, string Name)> found = ledger.Search(text, shown: session.English ? null : session.ArticleShown);
                 var reply = new StringBuilder("MarketItems ").Append(found.Count);
                 foreach ((string item, string name) in found) reply.Append(' ').Append(UiPackets.Token(item)).Append(' ').Append(UiPackets.Token(name));
                 session.Send(ChatPackets.Script(0, reply.ToString()), "(market search)");

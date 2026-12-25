@@ -15,6 +15,12 @@ public sealed partial class Generator
             string key = $"DJ00709{level}";
             EnsureItem(key, 140101, 100 * level * level, "Medicine", 12, level,
                 "0.70 Medicine Cabinet, namelist DJ007091-3 [price, icon, healing and consumption estimated]");
+            if (!HandHasProps(key))
+            {
+                // suspend_goods.ini: "Requires Level 1 / 51 / 101 Armed Businessman" [high]
+                _itemProps[key]["NeedWork"] = 5;
+                _itemProps[key]["NeedWorkLevel"] = 50 * (level - 1) + 1;
+            }
             foreach (var shop in _npcs.Where(n => n.Name is "Alchemist" or "Items Store" && n.Shop?.ContainsKey(17) == true))
             {
                 if (!shop.Shop![17].Contains(key)) shop.Shop[17].Add(key);
@@ -36,6 +42,9 @@ public sealed partial class Generator
             (yard.ShopSources ??= new())["CrewKit"] = "0.70 medic kits, shipyard availability estimated";
         }
         var prices = ExplorationRows("appraisals").ToDictionary(r => r.Int("id")!.Value);
+        // Authentication pay seen in the later live game, for the finds no period price list has.
+        string livePay = Path.Combine(_gameFolder, "research-070", "bbo", "bbo_authentications_1225.csv");
+        var live = File.Exists(livePay) ? ItemCsv.Read(livePay).ToDictionary(r => r.Int("discovery")!.Value) : new Dictionary<int, ItemCsv.Row>();
         var pilot = ExplorationRows("pilot-tier").Select(r => r.Int("id")!.Value).ToHashSet();
         if (prices.Count == 0) throw new InvalidDataException("Missing exploration/appraisals.csv");
         var seen = new HashSet<int>();
@@ -91,6 +100,13 @@ public sealed partial class Generator
                 d.Silver = silver;
                 d.Reputation = reputation;
                 d.PriceSource = $"exploration/appraisals.csv #{d.Id}, {row["evidence"]}, JP row {row["jp_rows"]} [regional]";
+            }
+            else if (live.TryGetValue(d.Id, out ItemCsv.Row? paid) && paid.Int("bbo_silver") is int liveSilver && paid.Int("bbo_reputation") is int liveReputation)
+            {
+                // No period price: what the later live game paid for this find comes before our own band.
+                d.Silver = liveSilver;
+                d.Reputation = liveReputation;
+                d.PriceSource = $"bbo/bbo_authentications_1225.csv #{d.Id}: paid in BBO, checkpoint 20261225T0655Z (n {paid["times"]})";
             }
             else
             {

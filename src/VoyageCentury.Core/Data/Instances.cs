@@ -77,7 +77,11 @@ public sealed class InstanceData
         string path = settings.Resolve("data\\game\\instances.json");
         lock (Gate)
         {
-            if (Loaded.TryGetValue(path + "|" + settings.ResourcePath, out InstanceData? data)) return data;
+            if (Loaded.TryGetValue(path + "|" + settings.ResourcePath, out InstanceData? data))
+            {
+                RoomCatalog.Load(settings).AddInstances(data);
+                return data;
+            }
             data = new InstanceData();
             try
             {
@@ -89,6 +93,7 @@ public sealed class InstanceData
             }
             data.Instances = data.Instances.Where(instance => instance.Floors.Count > 0 && scenes.Exists(instance.Entry)
                 && instance.Floors.All(scenes.Exists)).ToList();
+            RoomCatalog.Load(settings).AddInstances(data);
             Log.Info("Instances", $"{data.Instances.Count} land instance(s)");
             return Loaded[path + "|" + settings.ResourcePath] = data;
         }

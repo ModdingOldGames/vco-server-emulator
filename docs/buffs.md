@@ -100,7 +100,8 @@ their evidence and `CashShopPolicy` takes them off every shelf (AGENTS.md "No ti
 * **Stat effects** feed `ComputeStats` (flat, then percent): MaxHP, MaxSP, AT, DF, HitRatio, DodgeRatio; attack speed
   shortens the swing interval, DamagePercent scales dealt damage, Hp/SpRegenPercent scale regeneration, MoveSpeed (one point
   = 0.1 unit/s) and MoveSpeedPercent the land running speed, ShipHitPercent/ShipDodgePercent the cannon hit chance (NPC and
-  PvP volleys), ExpPercent all skill experience.
+  PvP volleys). ExpPercent (double-EXP pellets and scrolls) and Practice (automatic practice scrolls) are parsed for the
+  tooltips only: only item-mall articles carry them, so the server gives no extra or practice experience (AGENTS.md).
 * **Ticks** run every second of the buff's age: HP (never below 1), SP, hull (can sink the ship), sail, sailors
   (wounded, never the last man; positive = recruited).
 * **Practice** buffs give the skill 0.5 % of its next level's experience per minute.
@@ -108,6 +109,24 @@ their evidence and `CashShopPolicy` takes them off every shelf (AGENTS.md "No ti
 * **Expiry**: "<title> has worn off." + `dt`. **Persistence**: active buffs are saved with the character (real-time
   ones as an end time, others as seconds left) and shown again on login and after every scene change (`ct` + `ut` rows).
 * **Watchers**: rows of a player go to himself (object 1), his team members and whoever has him selected (object = his id).
+
+* **Instant articles** (kits, repair kits, sailor calls) change the value once and leave no row; at full health, or on a ship
+  without damage, the article is kept. A row such an article left in an older save is dropped at login
+  (BuffDefinition.InstantOnly).
+* **Requirements**: only the three Medicine Cabinets (DJ007091-93) name a profession in 0.70 ("Requires Level 1 / 51 / 101
+  Armed Businessman", suspend_goods.ini): NeedWork 5 and NeedWorkLevel in itemprops, checked by the healing stunts, basic
+  dressing and bots, red in the client. The First-aid Kits for Low / Mid / High-level Infantry name none: anybody can use them.
+* **Where we differ from the effect's text** (Generator.Buffs.cs `BuffChanges`, owner 2026-12-25): the Poisoning Potion gives 30 attack
+  and the High-level Carronade order 30 % cannon hits, as their article texts say (the effect texts say 150 and 40). The
+  Low-level and Secondary Assault Potions add 0.25 and 0.5 movement (`MoveSpeedHundredths`). Windspeed Medicine (flag `Party`)
+  also reaches the living team members in the same scene and copy. The client shows the corrected numbers (RebornTips).
+* **Christmas foods** (Christmas Elk Hunt only, never on a shelf): the cake restores 1,500 HP at once; Gingerbread gives BF0751,
+  60 s immune, but debuffs another player causes get through (flag `NotInPvp`, `ApplyBuff(byPlayer)`); the pudding does nothing,
+  and its tooltip says so instead of promising that nothing is lost on death.
+* **Medicine Cabinets** heal 250 / 500 / 1,000 (their article text) before the stunt's own factor.
+* **Maltese Glory** (300,000 profession and Sea Battle EXP) is on no shelf (no-cash-shop.json). Pieces already owned still work.
+* **Not drinkable**: the socket stones, Release Curfew, and names that are also a buff title but no article of 0.70 ("Guard",
+  "Chip", "Treasure Chest", "Sailors") give no buff. Tests: ConsumableTests.
 
 ## 3a. Route passives, procs and combat effects
 

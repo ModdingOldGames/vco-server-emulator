@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace VoyageCentury.Core.Persistence;
 
 /// <summary>0.70 dialog systems (docs/systems-070.md): work route, auto skills, captain fleet, sailor bar quiz.</summary>
@@ -5,6 +7,16 @@ public sealed partial class CharacterRecord
 {
     /// <summary>Skill development route chosen in the client's SelectWork dialog (1-5; 0 = none).</summary>
     public int WorkRoute { get; set; }
+    /// <summary>
+    /// Population bots only (BotProfession): the profession and weapon skill their profession experience is paid by, so that
+    /// a weapon that fits the profession does not make a bot level faster. Never set for a player's character.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int PaceRoute { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? PaceWeapon { get; set; }
+    /// <summary>The profession whose good-at skills raise the profession experience (none before one is chosen).</summary>
+    [JsonIgnore] public int PaidRoute => WorkRoute > 0 && PaceRoute > 0 ? PaceRoute : WorkRoute;
+    /// <summary>The weapon skill a kill with this one is paid as.</summary>
+    public string PaidWeapon(string skill) => PaceWeapon != null && skill != "SKILL_HAND" ? PaceWeapon : skill;
     /// <summary>
     /// "The Birth of New Hero" (740) was put in the journal once on entering the world (ClientSession.OfferGuideTask). The
     /// profession is optional: a player who abandons or ignores the task is not given it again.

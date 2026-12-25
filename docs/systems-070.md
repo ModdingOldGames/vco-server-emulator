@@ -82,8 +82,8 @@ invented. Gathering, crafting, trading and voyage EXP reach the vocation only th
 
 `csAddAutoSkill <key> <slot>` / `csRemoveAutoSkill <slot>` [RE: "%s %d" / "%d"] belong to **dlgPetShortCut** (4 slots
 0-3), not to player auto-play. The server keeps the four slots (a learned special skill each), confirms with
-`scSkillSet 1` and `scSkillUpdate a,b,c,d`, and still uses the first ready one while the player auto-attacks [server]. Automatic skill practice itself is the practice
-buffs (docs/buffs.md).
+`scSkillSet 1` and `scSkillUpdate a,b,c,d`, and still uses the first ready one while the player auto-attacks [server]. Automatic skill practice came from
+item-mall practice scrolls only, so the server gives no practice experience (docs/buffs.md).
 
 ## Captain fleets
 
@@ -124,10 +124,26 @@ bought in another city would carry them there without the ship (`TradeGoodsStora
 
 - A stack that was **bought** from a Trader has a cost (`ItemStack.Cost` > 0, `ClientSession.Bought`); gathered, looted,
   crafted and quest goods have none. Merging never makes a bought stack free (`MixedCost`).
-- Bought goods lie in the cabin and leave it only by sale. Goods without a cost stay in the bag, where the Trader buys them
-  at the same price and without Eloquence experience; those in the cabin may be taken out aboard or beside the Docker.
+- Bought goods lie in the cabin and leave it only by sale or a hand-in. Salvaged ones have no cost: they may be sold and handed
+  in from the cabin, or taken into the bag beside the Docker (for crafting, the storage, the mail, a trade), but not at sea
+  [server, 2026-12-25]. Goods found on land stay in the bag, where the Trader buys them at the same price and without
+  Eloquence experience.
   Exception: the original 0.70 client sells from the cabin cells of its Trader window only, so there the goods in the bag
-  still move into the cabin when the window opens.
+  move into the cabin when the window opens, as many as the ship can still load.
+- **What weighs on whom** (0.2.0): the ship's load is what lies in the ship: Equip, Article (with the provisions) and cabin
+  (`ClientSession.ShipLoad`). Whatever is in the bag weighs on the captain; a trade good there at most 0.5 a piece
+  (`ItemCatalog.FoundGoodsWeight`), in the cabin its full weight (Wool 30). Up to rc12 goods in the bag filled the ship:
+  a player's 11 Wool made 330/330 and stopped his spoils. 0.70 left no source for the rule. BBO has both forms of the same
+  article: Wool from an animal is a material in the bag of weight 0.5 (one piece picked up raised the captain's load
+  from 141.7 to 142.2), Wool from a trader is cargo in the cabin of weight 30 (31 records). Reishi weighs 0.5 there,
+  Pilose Antler 1.0, Sisal Hemp 2.
+- Because goods in the bag are light, bought ones may not come out of the cabin, and salvaged ones not at sea: the bag would be
+  a second hold. Crafting takes materials from the bag alone (Gold is in 90 recipes), so salvage must reach it in port.
+- A captain above 90 % of his load walks, is told why once per crossing and at world entry (`SayTooHeavy`, not bots, not at
+  sea), and never stands still; no weight keeps him from picking up, selling, storing or
+  throwing away. A starter carries 40 of 100 himself and runs with 100 trade goods in the bag; 200 make 140
+  (`QuestLoadTests.Two_hundred_wool_slow_a_captain_and_never_stop_him`).
+- A bot's finds lie in its bag at the same weight (`RecordProgress`); its cargo counts against the hold as a player's.
 - *Return home* and the pet's Sense are refused with bought goods aboard, except inside the same city
   (`ClientSession.GoodsTravel.cs`). Nobody is trapped by it: from an instance or the Roman Arena the captain comes out
   where he went in, and where no way on foot leads to a Docker or a berth he goes home with his goods.
@@ -499,8 +515,10 @@ What OpenVCO does:
 - Wild plants: the gathering spots of a planting node use the district's plant models and give that district's seeds
   (Crops070.WildIn: Athens Linen/Catnip/Jute, Alexandria Langdu/Catnip/Jute, Istanbul Mystic Fruit/Rosemary/Thyme,
   Reykjavik Pure White Lotus, Semarang Ginseng/Reishi/Bloodthirsty [high]; the other suburbs [estimate]). Action 303.
-  Each wild plant carries its plant's name (Jute, Linen, Catnip...) on its name tab. One pick gives its seed and, half
-  the time, one of its crops [estimate], and the plant is gone for everyone; 3-6 minutes later [estimate] it grows again at
+  Each wild plant carries its plant's name (Jute, Linen, Catnip...) on its name tab. One pick gives the seed of its own kind
+  and no other (until 2026-12-24 a plant could give a lower seed of the district) and, half the time, one of its crops
+  [estimate]; a plant above the worker (Planting 1 + 10 (L - 1), hoe) is refused before it costs SP or time, with what is
+  missing and a plant he can pick here. A picked plant is gone for everyone; 3-6 minutes later [estimate] it grows again at
   another spot of the same fields (Sessions/WildPlants.cs). Source: 17173 guide 14 [high] "野生植物会在城市郊外随机产生，
   时间和具体地点不固定，需要时常的收集" (wild plants appear at random in the suburbs, at no fixed time or place) and "左键点击
   后，可以摘得种子和农作物" (a click picks seeds and crops). The quest go-to links of Tasks.ini -746 "Collect Special Plants"
@@ -527,9 +545,15 @@ What OpenVCO does:
   ripe." [video text]; others get "belongs to X" during the protection. Owner protection 5 minutes [estimate]; a ripe plant
   nobody harvests withers 30 minutes after that [estimate]; at most 150 plants a character [estimate; the video shows a field
   of some 120 plants of one owner].
-- "Gather" at a planting node (the Harvest script's work step): harvest an own ripe plant, else sow a seed, else pick wild
-  plants. The Harvest script therefore farms on its own; it stores crops and keeps seeds.
-- Crops live while the server runs (not saved). No progress bar: 0.70 shows none for gathering.
+- "Gather" at a planting node: harvest an own ripe plant, else (playerbots only) sow a seed at the feet, else pick wild
+  plants. For a player it never sows: until 2026-12-24 the Harvest script without a chosen seed stood in the middle of the
+  field and "Gather" put whatever seed came first in the bag into the ground there (FARM-01). Without a chosen seed the
+  script now farms as with one (below), with the seeds of the field's own wild plants; other seeds in the bag stay there.
+- The players' crops are saved (crops.json beside the guilds file, FarmDirectory.Save.cs: seed, owner, district, place, seconds
+  grown; written at most every 5 seconds when something changed, and when the server stops). The original's servers always ran
+  and a crop ripened "in real time twenty minutes later" (17173 guide 14), so the time the server was off counts: the crop
+  ripens, loses its protection and withers as if it had run. What withered while the owner was away he is told at his next
+  login. Playerbots' crops are not saved [server]. No progress bar: 0.70 shows none for gathering.
 - Items: data/game/items.json + itemprops.json give all seeds (photo 110402, the seed basket; price 20 x level [estimate]) and
   the crops the generated catalogue lacked (245, 253, 255, 256, 265, 272, 276, 277, 278; photos by look [estimate]).
 - Test: tests/OpenVCO.Integration.Tests/FarmingTests.cs. GM "/growcrops [seconds]" moves the own plants on (default one stage).

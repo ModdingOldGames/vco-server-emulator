@@ -162,9 +162,20 @@ public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper ou
             .Concat(s.Items.Select(i => (View: ViewId.BagItems, Slot: i.Key, i.Value.Name))).Where(i => i.Name == InferiorHoe).Select(i => (i.View, i.Slot)).First());
         client.UseItem(view, slot);
         await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1));
-        // the worker reaches level 1: a Jute plant gives him no Jute, only what he can pick (Linen), as before
-        await Pick(client, Jute);
-        Assert.Equal(0, On(client, s => s.Owned(Jute)));
+        // the worker reaches level 1: Jute (level 3) is refused before it costs SP, and he is told what he lacks and can pick
+        string linenSeed = Crops070.ByCrop(Linen)!.Seed, juteSeed = Crops070.ByCrop(Jute)!.Seed;
+        Assert.False(await Pick(client, Jute), "picked a plant above the worker");
+        Assert.Equal(0, On(client, s => s.Owned(Jute) + s.Owned(juteSeed) + s.Owned(linenSeed)));
+        lock (said) Assert.Contains("To pick Jute you need Planting level 21; yours is 1. You can pick Linen here.", said);
+        // Linen gives Linen seeds; the stroke can miss
+        for (int n = 0; n < 12 && On(client, s => s.Owned(linenSeed)) == 0; n++) await Pick(client, Linen);
+        Assert.True(On(client, s => s.Owned(linenSeed)) > 0, "a beginner got no Linen seed from Linen");
+        // with the level every plant gives its own seed and none of a lower kind
+        int linenSeeds = On(client, s => { s.GrantSkill(ClientSession.PlantingSkill, 40); return s.Owned(linenSeed); });
+        for (int n = 0; n < 30 && On(client, s => s.Owned(juteSeed)) < 5; n++) await Pick(client, Jute);
+        Assert.True(On(client, s => s.Owned(juteSeed)) >= 5, "Jute gave no seeds of its own");
+        Assert.Equal(linenSeeds, On(client, s => s.Owned(linenSeed)));
+        On(client, s => { s.GrantSkill(ClientSession.PlantingSkill, 1); return 0; });
         // where every plant is above him he is told what is missing
         On(client, s => { s.Character.Quests.Clear(); return 0; });
         client.Say("/go " + TripoliSuburb);
@@ -211,6 +222,7 @@ public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper ou
         output.WriteLine(task.ToString()[..Math.Min(1500, task.ToString().Length)]);
         JsonElement[] hunts = task.GetProperty("Hunts").EnumerateArray().ToArray();
         Assert.Equal([jute, linen], hunts.Select(h => h.GetProperty("Name").GetString()!));
+        Assert.Equal(0, task.GetProperty("Articles").GetArrayLength()); // not a second time in the tracker
         // the client makes its links where the name stands in the text
         string steps = task.GetProperty("Steps").ToString();
         Assert.Contains(jute, JsonSerializer.Deserialize<string[]>(steps)!.First());
@@ -226,13 +238,49 @@ public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper ou
     }
 
     [Client070InstallFact]
-    public void The_suburbs_jute_and_linen_can_be_walked_to()
+    public void The_suburbs_jute_and_linen_can_be_walked_to() => CanBeWalkedTo(Suburb, Jute, Linen);
+
+    private const string Sage = "IDName00000255", WiseMan = "IDName00006670", HealingPotion = "IDName00003637";
+
+    /// <summary>The first potion of Alchemy asked for "Sage" the wise man, an article nobody gives (a player's report,
+    /// 2026-12-24). The Chinese recipe names the herb: level 1, wild in Beirut Suburb.</summary>
+    [Client070InstallFact]
+    public void The_first_healing_potion_is_brewed_from_a_herb_that_grows_wild()
+    {
+        RecipeDefinition potion = RecipeBook.For(fixture.Server!.Settings).ByName[HealingPotion];
+        Assert.Equal([(Sage, 2)], potion.Ingredients.Select(i => (i.Name, i.Amount)));
+        CropKind herb = Crops070.ByCrop(Sage)!;
+        Assert.Equal(1, herb.Level);
+        int[] scenes = Crops070.WildScenesOf(herb.Seed).ToArray();
+        Assert.NotEmpty(scenes);
+        foreach (int scene in scenes) CanBeWalkedTo(scene, Sage);
+        Assert.DoesNotContain(GameplayData.For(fixture.Server!.Settings).Nodes, n => n.Yields.Any(y => y.Item == WiseMan));
+    }
+
+    /// <summary>Copies of the wise man that bots gathered and sold become the herb, one for one, wherever they were saved.</summary>
+    [Fact]
+    public void Saved_copies_of_the_wrong_sage_become_the_herb()
+    {
+        var bag = JsonSerializer.Deserialize<Dictionary<int, ItemStack>>($$$"""{"3":{"Name":"{{{WiseMan}}}","Photo":170116,"Amount":17},"4":{"Name":"{{{Jute}}}","Photo":170116,"Amount":2}}""")!;
+        Assert.Equal((Sage, 110414, 17), (bag[3].Name, bag[3].Photo, bag[3].Amount));
+        Assert.Equal((Jute, 170116, 2), (bag[4].Name, bag[4].Photo, bag[4].Amount));
+        var lot = JsonSerializer.Deserialize<AuctionLot>($$"""{"Item":"{{WiseMan}}","Photo":170116,"Amount":5,"Price":40}""")!;
+        Assert.Equal((Sage, 110414, 5, 40L), (lot.Item, lot.Photo, lot.Amount, lot.Price));
+        Assert.Contains(Sage, JsonSerializer.Serialize(bag));
+        Assert.DoesNotContain(WiseMan, JsonSerializer.Serialize(bag));
+    }
+
+    private void CanBeWalkedTo(int scene, params string[] crops)
     {
         GameplayData gameplay = GameplayData.For(fixture.Server!.Settings);
-        NavGrid grid = SceneNavigation.ForMovement(fixture.Server!.Settings.ResourcePath, Suburb, false)!;
-        // everything a walker reaches from the city's gate
-        SceneLink gate = SceneLinks.Load(fixture.Server.Settings).Links.First(l => l.TargetScene == Suburb);
-        (float X, float Z) start = grid.NearestWalkable(gate.TargetX, gate.TargetZ, 20)!.Value;
+        NavGrid grid = SceneNavigation.ForMovement(fixture.Server!.Settings.ResourcePath, scene, false)!;
+        // everything a walker reaches from each gate: the city's, the port's
+        foreach (SceneLink gate in SceneLinks.Load(fixture.Server.Settings).Links.Where(l => l.TargetScene == scene && l.Scene / 1000 == scene / 1000))
+            CanBeWalkedTo(gameplay, grid, scene, grid.NearestWalkable(gate.TargetX, gate.TargetZ, 20)!.Value, crops);
+    }
+
+    private static void CanBeWalkedTo(GameplayData gameplay, NavGrid grid, int scene, (float X, float Z) start, string[] crops)
+    {
         var reached = new HashSet<(int, int)>();
         var next = new Queue<(int X, int Z)>();
         next.Enqueue(grid.Cell(start.X, start.Z));
@@ -242,10 +290,10 @@ public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper ou
             if (!grid.IsOpen(x, z) || !reached.Add((x, z))) continue;
             foreach ((int dx, int dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) next.Enqueue((x + dx, z + dz));
         }
-        foreach (string crop in new[] { Jute, Linen })
+        foreach (string crop in crops)
         {
-            List<WildPlantSpot> spots = gameplay.WildPlants.Where(w => w.Scene == Suburb && w.Crop == crop).ToList();
-            Assert.True(spots.Count >= 8, $"{spots.Count} {crop}");
+            List<WildPlantSpot> spots = gameplay.WildPlants.Where(w => w.Scene == scene && w.Crop == crop).ToList();
+            Assert.True(spots.Count >= 8, $"{spots.Count} {crop} in {scene}");
             Assert.All(spots, w => Assert.True(reached.Any(c => { var p = grid.Center(c.Item1, c.Item2); return MathF.Abs(p.X - w.X) < 2.5f && MathF.Abs(p.Z - w.Z) < 2.5f; }),
                 $"{crop} at ({w.X:F1}, {w.Z:F1}) cannot be walked to"));
         }

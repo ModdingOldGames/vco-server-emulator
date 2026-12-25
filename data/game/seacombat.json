@@ -49,13 +49,19 @@
     "ProtectedBelowTotalLevel": 0,
     "Seed": 0,
     "EncounterKinds": [
-      "Smuggling",
       "Raiding"
     ],
+    "QuestShipKinds": [
+      "Raiding",
+      "Smuggling"
+    ],
+    "QuestShipRankCappedByShip": true,
+    "QuestShipChancePercentPer100Units": 3,
+    "RankCappedByShip": true,
     "NegotiationPercentPerLevel": 5,
     "MaxNegotiationPercent": 50,
     "NoCargoRankAboveShipTier": 1,
-    "GroupsFromRank": 3
+    "GroupsFromRank": 0
   },
   "Ranks": [
     {
@@ -76,7 +82,8 @@
       "Speed": 9,
       "Gold": 150,
       "Reputation": 10,
-      "ExperiencePercent": 95
+      "ExperiencePercent": 95,
+      "FleePercent": 0
     },
     {
       "Rank": 2,
@@ -334,7 +341,7 @@
     },
     {
       "Name": "Raiding",
-      "HullPercent": 100,
+      "HullPercent": 78,
       "CannonsPercent": 100,
       "SpeedPercent": 115,
       "GoldPercent": 100,
@@ -2629,6 +2636,7 @@
     "Enabled": true,
     "HostScene": 1900001,
     "EntranceRadius": 3,
+    "EntranceHintSeconds": 6,
     "Radius": 220,
     "InnerShips": 3,
     "MiddleShips": 3,
@@ -3099,7 +3107,7 @@
             "Name": "Freedom Patroling Ship",
             "NameKey": "IDName00005632",
             "Rank": 6,
-            "Model": 2011002,
+            "Model": 2011034,
             "Importance": 6,
             "Weight": 3,
             "Nations": [
@@ -3123,7 +3131,7 @@
             "Name": "Glory Cruiser",
             "NameKey": "IDName00005755",
             "Rank": 10,
-            "Model": 2011002,
+            "Model": 2011034,
             "Importance": 10,
             "Weight": 1,
             "Nations": [
@@ -3147,7 +3155,7 @@
             "Name": "Chasten Patrolling Ship of 7-Sea Merchant Guild",
             "NameKey": "IDName00005634",
             "Rank": 10,
-            "Model": 2011002,
+            "Model": 2011034,
             "Importance": 10,
             "Weight": 1,
             "Nations": [
@@ -3374,7 +3382,7 @@
             "Name": "Arbitral Cruiser",
             "NameKey": "IDName_10004786",
             "Rank": 10,
-            "Model": 2011002,
+            "Model": 2011034,
             "Importance": 10,
             "Weight": 1
           }

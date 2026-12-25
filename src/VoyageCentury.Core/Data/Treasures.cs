@@ -17,24 +17,24 @@ public sealed class TreasureRules
     public List<string> PieceItems { get; set; } = [];
     public List<string> MapItems { get; set; } = [];
     public List<int> MapMaterials { get; set; } = [];
-    public int MinPieces { get; set; } = 6;
-    public int MaxPieces { get; set; } = 60;
+    public int MinPieces { get; set; } = 6; // treasure guide 2008-02-17 lines 20-32 [medium] (docs/systems-070.md)
+    public int MaxPieces { get; set; } = 60; // treasure guide 2008-02-17 lines 20-32 [medium] (docs/systems-070.md)
     public List<int> LevelThresholds { get; set; } = [6, 12, 24, 50];
-    public int CostPerPieceSquared { get; set; } = 1500;
-    public int UpgradeChanceBase { get; set; } = 26;
-    public int UpgradeChancePerPiece { get; set; } = 23;
-    public int UpgradeChanceMax { get; set; } = 95;
-    public int AuthenticateCost { get; set; } = 200_000;
-    public int ExploreSp { get; set; } = 20;
-    public float DigRadius { get; set; } = 3f;
-    public float HintRadius { get; set; } = 25f;
+    public int CostPerPieceSquared { get; set; } = 1500; // treasure guide 2008-02-17: 6 = 54k ... 60 = 5,400k [medium] (docs/systems-070.md)
+    public int UpgradeChanceBase { get; set; } = 26; // [estimate] (docs/systems-070.md: the rest of the curve)
+    public int UpgradeChancePerPiece { get; set; } = 23; // [estimate] (docs/systems-070.md: the rest of the curve)
+    public int UpgradeChanceMax { get; set; } = 95; // 15 pieces ~95 %: RU forum 2007-04-04, FR wikibook 2009-02-11 (docs/systems-070.md)
+    public int AuthenticateCost { get; set; } = 200_000; // treasure guide 2008-02-17 lines 41-44 [medium] (docs/systems-070.md)
+    public int ExploreSp { get; set; } = 20; // treasure guide 2008-02-17 lines 47-54 [medium] (docs/systems-070.md)
+    public float DigRadius { get; set; } = 3f; // [estimate] (docs/systems-070.md)
+    public float HintRadius { get; set; } = 25f; // [estimate] (docs/systems-070.md)
     /// <summary>Chance of a treasure of the map's own level, one lower, two lower, three lower (clamped at level 1).</summary>
     public List<int> TreasureLevelPercents { get; set; } = [50, 30, 15, 5];
-    public double LandPieceDropPercent { get; set; } = 1.0;
+    public double LandPieceDropPercent { get; set; } = 1.0; // [estimate, low on purpose] (docs/systems-070.md)
     /// <summary>Land monsters below this level drop no pieces (the sources name goats, wolves, reindeer, coyotes, boars, killer
     /// bees and tomb raiders, never the beach crabs of the first hours) [estimate].</summary>
     public int LandPieceMinLevel { get; set; } = 5;
-    public double SeaPieceDropPercent { get; set; } = 3.0;
+    public double SeaPieceDropPercent { get; set; } = 3.0; // [estimate, low on purpose] (docs/systems-070.md)
     /// <summary>The floating wreckage at sea that gives pieces ("Drifters, especially Wreckage Drifters have TONS").</summary>
     public List<TreasureDrifter> Drifters { get; set; } = [];
     public int PieceSpotHours { get; set; } = 24;

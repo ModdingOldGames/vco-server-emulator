@@ -27,12 +27,16 @@ public sealed partial class ClientSession
         int capacity = Capacity(view);
         if (from < 1 || to < 1 || from > capacity || to > capacity) return false;
         Dictionary<int, ItemStack> slots = OwnSlots(view)!;
-        if (!slots.TryGetValue(from, out ItemStack? moved) || moved.Name != name) return false;
-        if (Hand != null && _handView == view && (_handSlot == from || _handSlot == to))
+        if (!slots.TryGetValue(from, out ItemStack? moved) || moved.Name != name)
         {
-            SystemMessage("Put down the article you are holding first.", SystemMessageKind.Prompt);
+            // the client shows another article there than the bag holds: show it the truth, or its picture stays stuck
+            Send(ViewPackets.RemoveItem(view, from), "(slot shown again)");
+            if (moved != null) ShowMoved(view, from, moved);
             return false;
         }
+        // The "hand" of the 0.70 protocol: a click on a bag article outside every window mode fills it, and our client shows
+        // nothing of it. It let the article rest in its slot for the whole session (UI-06, 2026-12-24): the move empties it.
+        if (Hand != null && _handView == view && (_handSlot == from || _handSlot == to)) SetHand(null);
         if (SlotPromised(view, from) || SlotPromised(view, to))
         {
             SystemMessage(SlotOffered, SystemMessageKind.Prompt);
@@ -40,6 +44,7 @@ public sealed partial class ClientSession
         }
 
         const string note = "(moved in the bag)";
+        bool piled = false;
         if (slots.TryGetValue(to, out ItemStack? other) && Piles(moved, other))
         {
             int put = Math.Min(moved.Amount, int.MaxValue - other.Amount);
@@ -47,6 +52,7 @@ public sealed partial class ClientSession
             other.Amount += put;
             Send(ViewPackets.UpdateItem(view, to, new PropertyBag { ["Amount"] = other.Amount }), note);
             TakeFrom(view, from, put, note);
+            piled = true;
         }
         else
         {
@@ -58,6 +64,7 @@ public sealed partial class ClientSession
             ShowMoved(view, to, moved);
             if (other != null) ShowMoved(view, from, other);
         }
+        StallFollows(view, from, to, piled);
         Save();
         return true;
     }
@@ -74,16 +81,40 @@ public sealed partial class ClientSession
         => a.Name == b.Name && !Unstackable(a.Name) && a.Cost == b.Cost && !Economy.ItemQuality.Distinct(a) && !Economy.ItemQuality.Distinct(b);
 
     /// <summary>
-    /// A trade offer, a stall entry or the auction's sale slot points at this bag slot: its article has to stay there. An
-    /// entry left over from before (its article is gone, or the auction window is closed) is dropped instead.
+    /// The list of a stall that is not open yet names bag slots: it goes with the article. The list outlives its window, so
+    /// a stall that was set up and never opened held its articles in their slots until logout (UI-06, 2026-12-24).
+    /// </summary>
+    private void StallFollows(int view, int from, int to, bool piled)
+    {
+        if (StallOpen) return;
+        List<KeyValuePair<int, StallEntry>> At(int slot)
+            => _stall.Where(pair => !pair.Value.Buying && pair.Value.BagView == view && pair.Value.BagSlot == slot).ToList();
+        List<KeyValuePair<int, StallEntry>> moved = At(from), other = At(to);
+        if (piled)
+        {
+            if (OwnSlots(view)!.ContainsKey(from)) return;
+            foreach ((int listed, StallEntry entry) in moved)
+            {
+                if (other.Count > 0) RemoveStallEntry(listed);
+                else entry.BagSlot = to;
+            }
+            return;
+        }
+        foreach ((_, StallEntry entry) in moved) entry.BagSlot = to;
+        foreach ((_, StallEntry entry) in other) entry.BagSlot = from;
+    }
+
+    /// <summary>
+    /// A trade offer, an entry of the open stall or the auction's sale slot points at this bag slot: its article has to stay
+    /// there. An entry left over from before (its article is gone, or the auction window is closed) is dropped instead.
     /// </summary>
     private bool SlotPromised(int view, int slot)
     {
         if (Trading && _tradeOffer.Values.Any(offer => offer.BagView == view && offer.BagSlot == slot)) return true;
         foreach ((int listed, StallEntry entry) in _stall.Where(pair => !pair.Value.Buying && pair.Value.BagView == view && pair.Value.BagSlot == slot).ToList())
         {
-            if (StallOpen || StillValid(entry)) return true;
-            RemoveStallEntry(listed);
+            if (StallOpen) return true;
+            if (!StillValid(entry)) RemoveStallEntry(listed);
         }
         if (_consign is not { } sale || sale.View != view || sale.Slot != slot) return false;
         if (_auctionOpen) return true;

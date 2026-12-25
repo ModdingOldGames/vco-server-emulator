@@ -33,6 +33,8 @@ public sealed class RecordProgress
     {
         int id = _data.Creation.Skills.IndexOf(key);
         if (id >= 0) return record.Skills.FirstOrDefault(skill => skill.Id == id)?.Level ?? 0;
+        // a stunt as an item's NeedSkill (rams US_BUMP, hooks US_HOOK), as ClientSession.SkillLevel
+        if (key.StartsWith("US_", StringComparison.Ordinal)) return record.UniqueSkills.FirstOrDefault(entry => entry.Key == key)?.Level ?? 0;
         return record.LearnedSkills.GetValueOrDefault(key);
     }
 
@@ -107,14 +109,14 @@ public sealed class RecordProgress
         int level = SkillLevel(record, key);
         if (amount <= 0 || level <= 0) return 0;
         VocationExperience(record);
-        // the flagship learns with its captain (ClientSession.GainSkillExperience): Sea Battle -> Military Equipment,
-        // a share of Eloquence -> Structure
-        if (key == "SKILL_SEABATTLE") GainShipExperience(record, ShipAttribute.Fight, amount);
+        // the flagship learns with its captain (ClientSession.GainSkillExperience): a share of Sea Battle -> Military
+        // Equipment, a share of Eloquence -> Structure
+        if (key == "SKILL_SEABATTLE") GainShipExperience(record, ShipAttribute.Fight, amount * Rules.MilitarySharePercent / 100);
         if (key == "SKILL_SPEECHCRAFT") GainShipExperience(record, ShipAttribute.Load, amount * Rules.StructureSharePercent / 100);
         int cap = Cap(record, key);
         if (level >= cap) return 0;
         // the vocation learns with the skill, as for a player (ClientSession.ShareSkillExperience)
-        if (vocationShare) GainVocation(record, Vocation.SkillShare(key, record.WorkRoute, amount));
+        if (vocationShare) GainVocation(record, Vocation.SkillShare(key, record.PaidRoute, amount));
         long experience = record.SkillExperience.GetValueOrDefault(key) + amount;
         int gained = 0;
         while (level < cap && experience >= Rules.ExperienceToNext(level))
@@ -171,7 +173,7 @@ public sealed class RecordProgress
     public static int GearClass(string item) => ItemCatalog.Number(item, "Kind") switch
     {
         >= 5 and <= 8 => 1,
-        _ when ClientSession.GatheringTool(item) || ClientSession.CraftTool(item) => 1,
+        _ when ClientSession.GatheringTool(item) || ClientSession.HandCraftTool(item) => 1,
         3 => 2,
         4 => 3,
         _ => 0,
@@ -202,10 +204,12 @@ public sealed class RecordProgress
             removed.Add(worn[slot].Name);
             worn.Remove(slot);
         }
-        int[]? cells = Sessions.ClientSession.AccessorySlots(item);
+        int cell = Sessions.ClientSession.WearCell(worn, item);
+        if (cell != 0 && Sessions.ClientSession.MovesAside(worn, item) && worn.Remove(Sessions.ClientSession.BadgeSlot, out ItemStack? aside))
+            worn[Sessions.ClientSession.SecondBadgeSlot] = aside;
         int target = gear != 0 ? gear
-            : cells != null ? cells.Where(s => !worn.ContainsKey(s)).DefaultIfEmpty(cells[0]).First()
-            : Enumerable.Range(4, Math.Max(0, ViewId.EquippedSlots - 3)).FirstOrDefault(s => !worn.ContainsKey(s) && !Sessions.ClientSession.RingSlots.Contains(s) && !Sessions.ClientSession.NecklaceSlots.Contains(s));
+            : cell != 0 ? cell
+            : Enumerable.Range(4, Math.Max(0, ViewId.EquippedSlots - 3)).FirstOrDefault(s => !worn.ContainsKey(s) && !Sessions.ClientSession.AccessoryCell(s));
         if (target == 0) return removed;
         if (worn.Remove(target, out ItemStack? displaced)) removed.Add(displaced.Name);
         worn[target] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = 1, Bonus = copy?.Bonus == null ? null : new(copy.Bonus), Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0 };
@@ -233,42 +237,19 @@ public sealed class RecordProgress
         foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipArticle, ViewId.Cargo })
             record.Bags.TryAdd(view, []);
         if (record.Items.Values.Any(s => s.Name == ClientSession.ProvisionItem)) ClientSession.StowProvisions(record);
-        // trade goods ride in the ship's hold, not the bag (a player's goods go to the hold, ClientSession.ShipHold): goods
-        // a bot got before 2026-12-19 (quest rewards, deliveries) move there so they stop weighing on the walker
-        foreach ((int slot, ItemStack stack) in record.Items.Where(pair => IsGoods(pair.Value.Name)).ToList())
-        {
-            record.Items.Remove(slot);
-            AddTo(record.Bags[ViewId.Cargo], stack.Name, stack.Amount, stack.Photo);
-        }
     }
 
-    /// <summary>A trade good (item type 14): carried in the ship's hold.</summary>
+    /// <summary>A trade good (item type 14): in the ship's hold when bought, in the bag when found (as a player's).</summary>
     public static bool IsGoods(string item) => ItemCatalog.Number(item, "ItemType") == Protocol.Packets.SeaPackets.ItemTypeGoods;
 
     /// <summary>Weight of the goods in the hold (the hold's own Loading Capacity rule, ClientSession.ShipHold).</summary>
     public static float HoldWeight(CharacterRecord record)
         => (record.Bags?.GetValueOrDefault(ViewId.Cargo)?.Values ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
 
-    /// <summary>Stacks of trade goods a simulated bot keeps in its hold.</summary>
-    private const int BotHoldStacks = 18;
-
-    private bool AddTo(Dictionary<int, ItemStack> slots, string item, int amount, int photo = 0)
-    {
-        if (slots.Values.FirstOrDefault(s => s.Name == item && !Economy.ItemQuality.Distinct(s)) is { } stack)
-        {
-            stack.Amount += amount;
-            return true;
-        }
-        int free = Enumerable.Range(1, BotHoldStacks).FirstOrDefault(slot => !slots.ContainsKey(slot));
-        if (free == 0) return false;
-        slots[free] = new ItemStack { Name = item, Photo = photo != 0 ? photo : _data.PhotoOf(item), Amount = amount };
-        return true;
-    }
-
     private Dictionary<int, ItemStack> ItemSlots(CharacterRecord record, string item)
     {
         EnsureBags(record);
-        return item == ClientSession.ProvisionItem ? record.Bags![ViewId.ShipArticle] : IsGoods(item) ? record.Bags![ViewId.Cargo] : record.Items!;
+        return item == ClientSession.ProvisionItem ? record.Bags![ViewId.ShipArticle] : record.Items!;
     }
 
     public int Count(CharacterRecord record, string item)
@@ -294,7 +275,7 @@ public sealed class RecordProgress
             return true;
         }
         int capacity = ReferenceEquals(slots, record.Items) ? BagSpace.Capacity(record)
-            : ReferenceEquals(slots, record.Bags!.GetValueOrDefault(ViewId.ShipArticle)) ? BagSpace.ShipCapacity(record) : BotHoldStacks;
+            : ReferenceEquals(slots, record.Bags!.GetValueOrDefault(ViewId.ShipArticle)) ? BagSpace.ShipCapacity(record) : BagSpace.Capacity(record);
         int free = Enumerable.Range(1, capacity).FirstOrDefault(slot => !slots.ContainsKey(slot));
         if (free == 0) return false;
         slots[free] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = amount };
@@ -317,8 +298,8 @@ public sealed class RecordProgress
 
     /// <summary>Weight carried, as ClientSession.RefreshLoad counts it: the bag and every bag view but the ship's hold.</summary>
     public float Load(CharacterRecord record)
-        => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(s => s.Name != ClientSession.ProvisionItem).Sum(Weight)
-           + (record.Bags?.Where(pair => pair.Key is not (ViewId.ShipEquip or ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values) ?? Enumerable.Empty<ItemStack>()).Sum(Weight);
+        => (record.Items?.Values ?? Enumerable.Empty<ItemStack>()).Where(s => s.Name != ClientSession.ProvisionItem).Sum(CarriedWeight)
+           + (record.Bags?.Where(pair => pair.Key is not (ViewId.ShipEquip or ViewId.ShipArticle or ViewId.Cargo)).SelectMany(pair => pair.Value.Values) ?? Enumerable.Empty<ItemStack>()).Sum(CarriedWeight);
 
     /// <summary>Most a character carries and still runs (ClientSession.RefreshLoad): base load, the load stunts, worn AddMaxLoad.</summary>
     public float LoadMax(CharacterRecord record)
@@ -330,6 +311,9 @@ public sealed class RecordProgress
     }
 
     public static float Weight(ItemStack item) => ItemCatalog.Weight(item.Name) * item.Amount;
+
+    /// <summary>What a stack weighs in the bag (trade goods as single finds, ItemCatalog.CarriedWeight).</summary>
+    public static float CarriedWeight(ItemStack item) => ItemCatalog.CarriedWeight(item.Name) * item.Amount;
 
     /// <summary>Moves a bag stack into the character's warehouse (onto the same article, else a free slot), within its slots
     /// and load; false when it does not fit.</summary>
@@ -362,6 +346,16 @@ public sealed class RecordProgress
             if (stack.Amount <= 0) slots.Remove(slot);
             if (taken >= amount) break;
         }
+        // goods an older record still has in the hold
+        if (taken < amount && IsGoods(item) && record.Bags?.GetValueOrDefault(ViewId.Cargo) is { } hold && !ReferenceEquals(slots, hold))
+            foreach ((int slot, ItemStack stack) in hold.Where(pair => pair.Value.Name == item).OrderBy(pair => pair.Key).ToList())
+            {
+                int take = Math.Min(stack.Amount, amount - taken);
+                stack.Amount -= take;
+                taken += take;
+                if (stack.Amount <= 0) hold.Remove(slot);
+                if (taken >= amount) break;
+            }
         return taken;
     }
 
@@ -380,7 +374,10 @@ public sealed class RecordProgress
         if (Yard == null || amount <= 0) return false;
         OwnedShip owned = ActiveShip(record, StarterShip, Yard.Rules.Port);
         int tier = Yard.Find(owned.Model)?.Tier ?? 0;
-        return ShipRebuildRules.GainExperience(owned, attribute, amount, ShipRebuildRules.AttributeCap(Yard.Rules, tier), Rules);
+        bool raised = ShipRebuildRules.GainExperience(owned, attribute, amount, ShipRebuildRules.AttributeCap(Yard.Rules, tier), Rules);
+        // mended by the level, as for a player (ClientSession.MendShipOnLevel); a wreck (hull 1) stays one
+        if (raised && attribute == ShipAttribute.Fight && Rules.MilitaryLevelMendsShip && record.ShipHull is < 0 or > 1) (record.ShipHull, record.ShipSail) = (-1, -1);
+        return raised;
     }
 
     public OwnedShip ActiveShip(CharacterRecord record, int starterModel, string port)

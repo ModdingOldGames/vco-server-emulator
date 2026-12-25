@@ -98,13 +98,13 @@ a captain whose next rebuild is in reach except for timber and metal he cannot b
 than he has) learns Lumber and/or Mining, trains them at the districts, saws and smelts the logs and ore himself and
 rebuilds (`ActivitySimulator.ShipSkillsWanted`, gather weight +1.5 [server choice]; gatherers and crafters always, two in
 three of the others by seed; buying wins whenever the silver covers it). Materials stored in the warehouse count and are
-taken at the yard. Level 2 takes Lumber 11 (level 2 logs) and Mining 21 (level 3 ore for Pure Iron): about two to four
+taken at the yard. Level 2 takes Lumber 11 (level 2 logs) and Mining 11 (Pure Iron; its Iron Ore was grade 3 until 2026-12-25, now grade 2): about two to four
 weeks of play for a trader who has neither skill (BotShipRebuildTests: rebuilt on day 16 in one run). Playing bots do the
 same: `ShipRebuildBehaviour` notes the missing timber / metal (`Ship.Needs`), `GatherBehaviour` learns the skill and
 works the districts, `CraftBehaviour` smelts / saws from the bag and keeps the product.
 
 30-day run (96 bots), ship levels at day 30: before 94 x level 1, 2 x level 2; after 92 x level 1, 4 x level 2, with 7
-more ready to rebuild in Genoa and 25 lacking only Pure Iron (Mining 21 is the long pole). No bot reached level 3 in 30
+more ready to rebuild in Genoa and 25 lacking only Pure Iron (its ore was the long pole then: counted one grade too high until 2026-12-25). No bot reached level 3 in 30
 days in either run (level 3 also needs Structure / Military 20 and Level 3 Timber + Bronze). Level 4 Cloth is a sewing product that is also a fishing
 salvage yield: it keeps its 0.70 price like the rest of the cloth ladder.
 
@@ -122,11 +122,11 @@ The surveyed trader panels (about 45 ports) list the same goods as our gamefaqs-
 |---|---|---|---|
 | Amsterdam | Canvas, Mirror, Carvings, Velvet, Pilose Antler, Pure White Lotus | Cabinet, Olive Oil, Rose Oil, Vegetables, Wood Carving, Pilose Antler | kept (period source, user decision 2026-12-17); BBO shows Amsterdam and Stockholm **swapped** |
 | Stockholm | Vegetables, Olive Oil, Cabinet, Rose Oil, Wood Carving, Pilose Antler | Canvas, Carvings, Mirror, Pure White Lotus, Velvet, Pilose Antler | same |
-| Beirut | Date, Granulated Sugar, Beer, Porcelain | + Jewelry, Tomato | kept (BBO addition) |
-| Genoa | Pear, Dye, Cotton Fabric, Leather, Tulip | + Jewelry | kept |
+| Beirut | Date, Granulated Sugar, Beer, Porcelain | + Jewelry, Tomato | **added 2026-12-25**: the 2007 list has both ("Jewellery", "Tomatoes"); we had missed them because of the spelling |
+| Genoa | Pear, Dye, Cotton Fabric, Leather, Tulip | + Jewelry | **added 2026-12-25**: in the 2007 list ("Jewellery") |
 | Edo / Nagasaki | ... | + Kimono (Edo + Lichee) | kept |
-| Malacca / Sri Lanka | ... | + Lichee, Marijuana / + Lichee | kept |
-| Seoul | ... | + Kimchi | kept |
+| Malacca / Sri Lanka | ... | + Lichee, Marijuana / + Lichee | Marijuana **added 2026-12-25** in Malacca: in the 2007 list ("Mariuana") |
+| Seoul | ... | + Kimchi | **added 2026-12-25**: in the 2007 list ("Kimichi", 142) |
 
 Prices: where the OCR read a slot, BBO's Buy Price equals our local price (Banana 26, Salt 93-98, Date 28) or is within
 the market drift (Beef 122-133 vs 162 in London). No changes. Tax: the survey did not read the tax column (all blank).

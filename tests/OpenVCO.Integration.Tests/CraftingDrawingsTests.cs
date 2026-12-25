@@ -2,6 +2,7 @@ using OpenVCO.Bots.Knowledge;
 using OpenVCO.Client;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Economy;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -90,6 +91,9 @@ public sealed class CraftingDrawingsTests
         Assert.True(await client.PumpUntilAsync(() => AmountIn(client, ViewId.BagItems, slot) == 1, Wait), "the bag still shows two drawings");
         Assert.True(await client.PumpUntilAsync(() => client.World.Table("MakingItem")?.Rows.Any(row => Equals(row[0], recipe.Name)) == true, Wait), "the recipe did not join the Compose window");
         Assert.True(Heard(client, "You have learned"));
+        // the Compose window names the skill level the recipe needs (Cod 2026-12-24, UI-08)
+        object[] shown = client.World.Table("MakingItem")!.Rows.First(row => Equals(row[0], recipe.Name));
+        Assert.Equal(Math.Max(1, recipe.SkillLevel), Convert.ToInt32(shown[client.World.Table("MakingItem")!.ColumnIndex("Level")]));
         lock (World.Sync)
         {
             ClientSession s = Find(account)!;
@@ -186,7 +190,7 @@ public sealed class CraftingDrawingsTests
             {
                 // "Drawing", or "Task" for a few quest drawings of the client (Ares Helmet Drawing, Low-level Poison Recipe)
                 Assert.Contains(ItemCatalog.Text(item.Name, "GoodsType"), new[] { "Drawing", "Task" });
-                Assert.True(QuestRewards.Granted(q, chooser).Any(g => g.Name == item.Name), $"quest {q.Id} lists {item.Name} but does not grant it");
+                Assert.True(QuestRewards.Granted(q, chooser, q.RewardChoice ? item : null).Any(g => g.Name == item.Name), $"quest {q.Id} lists {item.Name} but does not grant it");
             }
         // one in play: a hunt quest done and reported, the drawing reaches the bag
         QuestDefinition quest = rewarding.Where(q => q.Kind == QuestKind.Kill && q.ReturnTo != 0 && !q.RewardChoice && q.Fee == 0 && q.Requires.Count == 0)
@@ -210,6 +214,72 @@ public sealed class CraftingDrawingsTests
     private sealed class Always(int value) : Random
     {
         public override int Next(int maxValue) => Math.Min(value, maxValue - 1);
+    }
+
+    [Client070InstallFact] // generated 0.70 recipes
+    public void Every_command_weapon_drawing_of_a_captain_is_an_article_that_teaches_its_weapon()
+    {
+        var taught = new HashSet<string>(StringComparer.Ordinal);
+        for (int level = 1; level <= 10; level++)
+        {
+            string[] drawings = SeaWorld.CaptainDrawings(level);
+            Assert.Equal(4, drawings.Length);
+            foreach (string drawing in drawings)
+            {
+                Assert.True(ItemCatalog.Find(drawing) != null && Data.Items.Goods.ContainsKey(drawing), $"level {level}: {drawing} is no article");
+                Assert.Contains("Drawing", Data.NameOf(drawing));
+                RecipeDefinition weapon = Assert.Single(Book.TaughtBy(drawing));
+                Assert.True(taught.Add(weapon.Name), $"{weapon.Name} is taught twice");
+                Assert.Equal(Math.Max(1, (level - 1) * 10 + 1), weapon.SkillLevel); // the level is asked when the weapon is made
+            }
+            // the four drawings of a level cost the same
+            Assert.Single(drawings.Select(Data.PriceOf).Distinct());
+        }
+    }
+
+    [Client070InstallFact] // generated 0.70 recipes and quests
+    public async Task The_three_weapons_whose_drawings_were_missing_are_asked_of_nobody_without_a_way_to_make_them_and_old_ones_stay_usable()
+    {
+        string[] weapons = ["IDName_XZB000009", "IDName_XZB000016", "IDName_XZB000024"];
+        var have = Obtainable();
+        QuestBook quests = QuestBook.For(_fixture.Server!.Settings);
+        foreach (string weapon in weapons)
+        {
+            RecipeDefinition recipe = Assert.Single(Book.All, r => r.Name == weapon);
+            Assert.True(recipe.Drawing.Length > 0 && have.Contains(recipe.Drawing), $"nobody can get the drawing of {Data.NameOf(weapon)}");
+            // a quest that asks for the weapon must leave a way to it
+            foreach (QuestDefinition q in quests.Quests.Where(q => !quests.IsHidden(q.Id) && (q.Item == weapon || q.Requires.Concat(q.Targets).Any(i => i.Name == weapon))))
+                Assert.True(have.Contains(weapon), $"quest {q.Id} asks for {Data.NameOf(weapon)}");
+        }
+
+        const string account = "itdrawowner";
+        GameClient client = await JoinAsync(account);
+        lock (World.Sync)
+        {
+            ClientSession s = Find(account)!;
+            s.GrantSkill("SKILL_FOUNDRY", 120);
+            MarketPricing pricing = MarketPricing.Of(_fixture.Server!.Context);
+            foreach (string weapon in weapons)
+            {
+                RecipeDefinition recipe = Book.ByName[weapon];
+                Assert.DoesNotContain(recipe.Drawing, s.Character.Drawings);
+                Assert.False(s.KnowsRecipe(recipe));
+                // a craft order asks for it only with the drawing known, or on sale
+                if (!pricing.ShopSells(recipe.Drawing)) Assert.DoesNotContain(BountyDirectory.Of(_fixture.Server!.Context).RecipesFor(s, "SKILL_FOUNDRY"), r => r.Name == weapon);
+
+                // one made before the drawing existed is still worn
+                string skill = ItemCatalog.Text(weapon, "NeedSkill");
+                if (skill.Length > 0) s.GrantSkill(skill, Math.Max(1, ItemCatalog.Number(weapon, "NeedSkillLevel")));
+                foreach (string any in ItemCatalog.Text(weapon, "NeedAnySkill").Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    s.GrantSkill(any, Math.Max(1, ItemCatalog.Number(weapon, "NeedAnySkillLevel")));
+                s.Character.Rank = Math.Max(s.Character.Rank, ItemCatalog.Number(weapon, "NeedRank")); // the title it always asked for
+                Assert.True(s.GiveItem(weapon, 1));
+                (int view, int index) = s.Bags.Where(b => b.Key != ViewId.Equipped).SelectMany(b => b.Value.Where(i => i.Value.Name == weapon).Select(i => (b.Key, i.Key))).Single();
+                s.MoveGear(view, index);
+                Assert.True(s.Bags[ViewId.Equipped].Values.Any(i => i.Name == weapon), $"{Data.NameOf(weapon)} made earlier cannot be worn");
+            }
+        }
+        client.Dispose();
     }
 
     [Client070InstallFact] // generated 0.70 recipes

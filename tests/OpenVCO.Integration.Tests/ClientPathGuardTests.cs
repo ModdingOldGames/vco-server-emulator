@@ -35,16 +35,9 @@ public sealed class ClientPathGuardTests
     {
         string work = TestFolders.New("guard");
         Directory.CreateDirectory(work);
-        try
-        {
-            var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                EmbeddedServer.StartAsync(Settings(work), default, new EmbeddedServerOptions { ConfigureLogging = false }));
-            Assert.StartsWith("No scene files", error.Message);
-        }
-        finally
-        {
-            try { Directory.Delete(work, true); } catch (IOException) { }
-        }
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            EmbeddedServer.StartAsync(Settings(work), default, new EmbeddedServerOptions { ConfigureLogging = false }));
+        Assert.StartsWith("No scene files", error.Message);
     }
 
     [Fact]

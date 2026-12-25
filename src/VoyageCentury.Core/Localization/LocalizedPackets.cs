@@ -74,6 +74,7 @@ public static class LocalizedPackets
             case "MBox":
             case "Request" when script.IndexOf(' ', 8) < 0:
                 return Rest(script, command.Length + 1, text, token: command == "Request");
+            case "Request" when script.EndsWith(" No", StringComparison.Ordinal): // UiPackets.Request, noFirst
             case "QBox":
                 return Tokens(script, text, 1);
             case "ShowQBox":
@@ -195,5 +196,7 @@ public static class LocalizedPackets
         return null;
     }
 
-    private static string Raw(byte[] body, int offset, int length) => Latin1.GetStringRaw(body.AsSpan(offset, length));
+    // a name the sender put in the receiver's language already is UTF-8: read byte for char, it was encoded a second time
+    // with the sentence around it ("姜饼的效果已消失。" came out garbled)
+    private static string Raw(byte[] body, int offset, int length) => WireText.Decode(body.AsSpan(offset, length));
 }

@@ -22,7 +22,7 @@ def tables(language):
     exact, patterns = set(), []
     for folder in (os.path.join(ROOT, 'data', 'game', 'generated', 'i18n', language), os.path.join(ROOT, 'data', 'i18n', language)):
         for path in glob.glob(os.path.join(folder, '*.json')):
-            if os.path.basename(path) in ('strings.json', 'clienttext.json', 'provenance.json'): continue
+            if os.path.basename(path) in ('strings.json', 'clienttext.json', 'goods.json', 'provenance.json'): continue
             for key, value in json.load(open(path, encoding='utf-8')).items():
                 if not isinstance(value, str) or not value: continue
                 if HOLE.search(key):

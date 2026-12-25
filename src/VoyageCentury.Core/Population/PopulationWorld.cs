@@ -1,3 +1,4 @@
+using OpenVCO.Bots.Knowledge;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
@@ -64,6 +65,24 @@ public sealed class PopulationWorld
     public ShipCatalogData Yard { get; private set; } = new();
     public HashSet<int> ReachableScenes { get; } = [];
 
+    /// <summary>The bots' fields: one place a scene, with the seeds and crops of the plants that really grow there; also scenes
+    /// without a district, whose plants stand in the open country (sage in the suburb of Beirut).</summary>
+    private static IEnumerable<ResourceNode> Fields(GameplayData gameplay)
+    {
+        List<ResourceNode> districts = gameplay.Nodes.Where(n => n.Skill == Crops070.Skill).ToList();
+        if (districts.Count == 0) yield break;
+        foreach (var places in gameplay.GatherPlaces().Where(p => p.Skill == Crops070.Skill).GroupBy(p => p.Scene))
+        {
+            ResourceNode at = districts.FirstOrDefault(d => d.Scene == places.Key) ?? places.First();
+            yield return new ResourceNode
+            {
+                Id = at.Id.Length > 0 ? at.Id : "plants-" + places.Key, Scene = places.Key, Name = at.Name, Skill = Crops070.Skill,
+                Tools = districts[0].Tools, X = at.X, Y = at.Y, Z = at.Z, Reach = at.Reach,
+                Yields = places.SelectMany(p => p.Gives).DistinctBy(y => y.Item).ToList(),
+            };
+        }
+    }
+
     public static PopulationWorld Build(ServerContext context)
     {
         EmulatorSettings settings = context.Settings;
@@ -114,7 +133,8 @@ public sealed class PopulationWorld
             if (quest.Gold <= 0 && quest.Experience <= 0 && quest.SkillRewards.Count == 0 && quest.Reputation <= 0) continue;
             world.Quests.Add((quest, giver.Scene, giver.X, giver.Z));
         }
-        world.Nodes.AddRange(world.Gameplay.Nodes.Where(node => node.Yields.Count > 0 && node.Skill.Length > 0));
+        world.Nodes.AddRange(world.Gameplay.Nodes.Where(node => node.Yields.Count > 0 && node.Skill.Length > 0 && node.Skill != Crops070.Skill));
+        world.Nodes.AddRange(Fields(world.Gameplay));
         world.Recipes.AddRange(RecipeBook.For(settings).All.Where(recipe => recipe.Category.StartsWith("SKILL_", StringComparison.Ordinal) && recipe.Ingredients.Count > 0));
         var sold = new HashSet<string>();
         foreach (NpcDefinition npc in data.Npcs.Values.Where(npc => npc.Shop != null && npc.Event.Length == 0))

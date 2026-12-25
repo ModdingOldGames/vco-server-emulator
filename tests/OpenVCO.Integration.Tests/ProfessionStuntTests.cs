@@ -220,6 +220,64 @@ public sealed class ProfessionStuntTests
         }
     }
 
+    /// <summary>A felled log takes three strokes (Cod, 2026-12-24): the pause between two finds is filled with them. The first log
+    /// comes at the first stroke and the next one after the same interval as ever.</summary>
+    [ClientInstallFact]
+    public async Task Felling_strikes_three_times_a_log_and_gives_it_no_later()
+    {
+        using GameClient client = await JoinAsync("itpsstrokes");
+        GatheringRules rules = Gameplay.Gathering;
+        (int cooldown, int floor) = (rules.CooldownMilliseconds, rules.MinChancePercent);
+        var strokes = new List<DateTime>();
+        var finds = new List<DateTime>();
+        ResourceNode? node = null;
+        List<NodeYield> yields = [];
+        try
+        {
+            // every attempt finds its log: no failure, no grade above the worker's study
+            (rules.CooldownMilliseconds, rules.MinChancePercent) = (6000, 100);
+            GatherSpot tree = OnServer(client, s =>
+            {
+                s.GrantSkill("SKILL_LUMBER", 60);
+                s.Bags.TryAdd(ViewId.Equipped, []);
+                GatherSpot found = s.GatherSpots.First(p => p.Node.Scene == 1024999 && p.Node.Skill == "SKILL_LUMBER");
+                s.Bags[ViewId.Equipped][5] = new ItemStack { Name = found.Node.Tools[0], Amount = 1 };
+                (node, yields) = (found.Node, found.Node.Yields);
+                node.Yields = [yields.MinBy(y => y.Level)!];
+                return found;
+            });
+            client.Say("/go 1024999");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024999 && client.World.Self.MoveCount > 0, Wait), "not in the suburb");
+            client.Say(FormattableString.Invariant($"/tp {tree.X + 1.5f} {tree.Z}"));
+            Assert.True(await client.PumpUntilAsync(() => client.World.Find(tree.Id) != null, Wait), "the tree is not shown");
+            client.ActionPlayed += a => { if (a.ObjectId == OpenVCO.Protocol.ProtocolConstants.SelfObjectId) strokes.Add(GameClock.UtcNow); };
+            int held = -1;
+            client.Interact(tree.Id);
+            DateTime until = GameClock.UtcNow.AddSeconds(27);
+            while (GameClock.UtcNow < until && (finds.Count < 3 || strokes.Count < 7))
+            {
+                await Pump(client, 100);
+                int now = OnServer(client, s => tree.Node.Yields.Select(y => y.Item).Distinct().Sum(s.Owned));
+                if (held >= 0 && now > held) finds.Add(GameClock.UtcNow);
+                held = now;
+                Assert.True(OnServer(client, s => s.Gathering), "stopped felling");
+            }
+        }
+        finally
+        {
+            rules.CooldownMilliseconds = cooldown;
+            rules.MinChancePercent = floor;
+            if (node != null) node.Yields = yields;
+        }
+        _output.WriteLine($"strokes {string.Join(" ", strokes.Select(t => (t - strokes[0]).TotalSeconds.ToString("F1")))}; finds {string.Join(" ", finds.Select(t => (t - strokes[0]).TotalSeconds.ToString("F1")))}");
+        Assert.True(finds.Count >= 2, "fewer than two logs");
+        // from one attempt to the next: two strokes between, about 2 s apart
+        Assert.True(strokes.Count >= 7, $"{strokes.Count} strokes");
+        for (int i = 1; i < strokes.Count; i++) Assert.InRange((strokes[i] - strokes[i - 1]).TotalSeconds, 1.2, 3.2);
+        // a find comes with the first stroke of its attempt, never later
+        Assert.All(finds, f => Assert.Contains(Enumerable.Range(0, strokes.Count).Where(i => i % ClientSession.StrokesPerFind == 0), i => (f - strokes[i]).TotalSeconds is > -0.6 and < 0.8));
+    }
+
     [ClientInstallFact]
     public async Task Poisoning_lengthens_poison_and_antidotes_and_Blood_Rage_lengthens_Incitantia()
     {

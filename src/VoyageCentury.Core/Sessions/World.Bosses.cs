@@ -108,6 +108,17 @@ public sealed partial class World
         if (next != null) state.Target = next;
     }
 
+    /// <summary>Lets one that was away come, at its place (the enemies of our own rooms).</summary>
+    public void Wake(MonsterDefinition monster, int copy)
+    {
+        MonsterState state = Monster(monster, copy);
+        if (!state.Dead) return;
+        (state.Hp, state.Dead, state.Fled, state.X, state.Z, state.Target) = (monster.Hp, false, false, monster.X, monster.Z, null);
+        state.Weakened.Clear();
+        ClearCorpse(monster, copy);
+        foreach (ClientSession session in InScene(monster.Scene, copy)) session.SendMonster(monster, "(comes)");
+    }
+
     /// <summary>Wakes the dead adds of a boss rule in one copy (at their places beside the boss); returns how many rose.</summary>
     public int Summon(MonsterDefinition boss, BossRule rule, int copy, ClientSession? target)
     {

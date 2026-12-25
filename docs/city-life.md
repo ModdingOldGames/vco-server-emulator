@@ -59,6 +59,7 @@ What must be shared or real comes from the server:
 | `TownLife Seats` | `TownSeats <scene> <count> (<x> <y> <z> <heading> <kind> <standX> <standZ> <held>)...` | seats and who holds them (`Sessions/SeatBoard.cs`) |
 | `TownLife Props` | `TownProps <scene> <count> (<prop> <x> <y> <z> <heading>)...` | the benches, stools and crates put down out of doors, for the client to draw |
 | `TownLife Devout` | `TownDevout <scene> <people> (<kind> <model> <dye> <size> <legs> <hands> <lift> <props> <speech> <x> <y> <z> <heading>)... <lines> (<speech> <plea> <tok line>)...` | beggars, monks, worshippers and their words (`Population/TownDevout.cs`, `data/game/devout.json`); `-` = none, props with commas, a walking monk has legs `-` and no place; `carpet` with the variant as model is followed by its three `smoker`s |
+| `TownLife Voices` | `TownVoices <scene> <tongue or -> <count> (<npc> <tongue> <seller 0 or 1>)...`: who greets in recorded words (docs/voices.md) |
 | `TownLife Sit <i>` | (placement + 401 / 105) or a system message | sit on seat i (`ClientSession.Seats.cs`). AskSit again stands up. |
 
 Place is one of `city`, `dock`, `suburb`, `tavern`, `interior` or `sea`. Culture is the key of
@@ -72,8 +73,8 @@ figures or head-only meshes are used. The tables are in `Assets/OpenVCO/Runtime/
 
 | Range | Culture | Used for |
 |---|---|---|
-| 3201xxx | European | townsmen, women, sailors and porters (3201077-084), gentry, guards (3201011, 043-046), children (3201009/010/057-061) |
-| 3202xxx | Levant, Ottoman, Arab, Persian | turbaned men, veiled women, dancers (3202019, 3202037), guards (3202035/036) |
+| 3201xxx | European | townsmen, women, sailors and porters (3201077-084), gentry, guards (by city, "Watch" below), children (3201009/010/057-061) |
+| 3202xxx | Levant, Ottoman, Arab, Persian | turbaned men, veiled women, dancers (3202019, 3202037), guards (3202010) |
 | 3203xxx | Sub-Saharan Africa | men, women, child |
 | 3205xxx + 3206xxx / 3207xxx | India, South-East Asia, China, Korea, Japan | 3206 and 3207 are the 3205 meshes in other clothes (texture sets misc\1, misc\2) |
 
@@ -233,7 +234,7 @@ people live and no monster roams.
   and their docks, the Sicily, Mallorca, Faial and Santa Maria beaches, Hurricane Island Beach and the colonies' first stage.
 * **Monster zones** (`Data/MonsterZones.cs`): every land monster's spawn point (the BBO spawn regions of 2e75c3d/2b65560 are
   scattered into single spawn points, so each is covered) with its wander beat (`WanderRadius`, else
-  `MonsterWanderRadius` 7 m) + `AggroRadius` (10 m) + 5 m; guards, deck actors and summoned adds are left out. In a settled
+  `MonsterWanderRadius` 7 m; peaceful suburb animals `SuburbAnimalWanderRadius` 12 m) + `AggroRadius` (10 m) + 5 m; guards, deck actors and summoned adds are left out. In a settled
   town that has monsters (the crabs on the Athens Port beach, Beirut and Alexander Port, the colonies'
   second stage) the client asks "TownLife Zones" and gets "TownZones <scene> <count> (<x> <z> <radius>)...": no townsfolk spawn,
   stop or route inside a zone (`OpenSpot`, `Near`, `Spawn`, `Plan` in the client's TownLife).
@@ -459,7 +460,9 @@ Every 1.5-4.5 s at most one person decides to go home. They walk to a gate or do
 go in; where none can be reached they walk out of sight. Nobody appears or disappears in view. Service NPCs, quest givers,
 merchants, stalls and notice boards are not part of the crowd and stay at all hours.
 
-**Watch.** Guards of the crowd without a rifle hold a lantern in the right hand after dark (own prop, a glow, and a small point
+**Watch.** The watchmen of the crowd wear the coat of the city's own guards: the server names the model ("TownWatch",
+`TownLife.WatchOf`, docs/research/town-guards.md "Looks"). Towns without guards and without a culture (Cruz, Tortue, colonies) get the blue
+coat. Seoul's pike is part of his mesh and is left out of the watchman's (`TownHandItems`). Guards of the crowd without a rifle hold a lantern in the right hand after dark (own prop, a glow, and a small point
 light with the client option Lighting). A guard with a rifle has none. **Drunks** sway and weave, sing and mumble; they are
 as harmless as everybody else.
 

@@ -21,5 +21,12 @@ It also writes two files that keep a release honest:
   `summary.json`, `catalog-*.json` and the report part of `research070.json` are left out; the server's rules in
   `research070.json` are compared.
 
+**The value ledger and the measured BBO tables** (`docs/values/`, `docs/research/bbo-measured/`) are not release data.
+The server publish copies only `data/game` and the player guides in `docs/guides` (`VoyageCentury.Server.csproj`), so a
+release does not carry them. The repository itself is public, though, so they hold only numbers, key ids and our own words:
+no game texts, no names of real players, no session data or positions. `ValueLedgerTests` checks the measured tables'
+columns. If one of them ever moves into `data/`, it needs no rule in `PublishedTables` as long as it keeps to keys and
+numbers.
+
 **A new research table:** nothing to do if it holds only our own numbers and words. Does it quote the original game? Give it a
 rule in `PublishedTables.Publish`. `PublishedTablesTests` publishes, generates and compares.

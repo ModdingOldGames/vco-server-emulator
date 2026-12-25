@@ -14,7 +14,8 @@ keys. Catalogues:
   chatter    town chatter (data/game/town-chatter.json), what beggars and monks say (devout.json "Speech") and the gossip templates of TownLife.cs
   codex      Codex pages and guide tables (Data/Codex, Data/GuideTables.*.cs)
   guides     the Captain's Handbook guides shown in the Codex (docs/guides/*.md), one key per paragraph
-  client-ui  hard-coded client UI text (OpenVCO2007Client Assets/OpenVCO), when --client is given
+  client-ui  hard-coded client UI text (OpenVCO2007Client Assets/OpenVCO) and the texts of the player's own scripts
+             (PLAYER_SCRIPTS), when --client is given
 The keyed tables (strings: namelist keys; clienttext: NpcMenuStr/task.ini keys) are not built here: their English is
 data/game/generated/strings.json and the user's 0.70 install.
 """
@@ -167,14 +168,27 @@ def add(cat, text):
         t = text.strip()
         if t and re.search('[A-Za-z]', t): cat[t] = t
 
+# what a task asks for as a bare list: the articles' names are translated already, so one sentence with a hole does for all
+# (Translator.CountedList). A list that has a translation of its own keeps it.
+COUNTED = ((re.compile(r'Bring me \d+ [A-Z][^.;:!?]*\.$'), 'Bring me {0}.'),
+           (re.compile(r'Earn \d+ silver coins more than you have now, then come back to me\.$'), 'Earn {0} silver coins more than you have now, then come back to me.'))
+
 def quests_catalogue():
     cat = {}
+    had = load('data/i18n/en/quests.json') or {}
     for path in ('data/game/generated/quests.json', 'data/game/quests.json'):
         d = load(path)
         if not d: continue
         for q in items(d, 'Quests'):
             for f in ('Name', 'Offer', 'Done', 'Journal', 'Ending', 'RewardTitle', 'Tip'):
-                add(cat, q.get(f))
+                text = q.get(f)
+                hole = next((key for form, key in COUNTED if isinstance(text, str) and text not in had and form.match(text)), None)
+                add(cat, hole or text)
+    # what an errand said before its demand changed: a captain who took it then still reads it (QuestBook.TaskOf); the Merchant
+    # Guild's older ones have no name of their own here and were never in the tables
+    for q in (load('data/game/quest-former-demands.json') or {}).get('Quests', {}).values():
+        if q.get('Name'):
+            for f in ('Name', 'Offer', 'Done'): add(cat, q.get(f))
     return cat
 
 def names_catalogue():
@@ -220,6 +234,7 @@ def data_names(cat):
         'rules.json': [('Courts', 'Nation'), ('Courts', 'Name')],
         'events.json': [('Events', 'Title'), ('Npcs', 'Name'), ('Npcs', 'Greeting'), ('TurnIns', 'Text')],
         'instances.json': [('Instances', 'Name')],
+        'rooms/rooms.json': [('Rooms', 'Name'), ('People', 'Name'), ('People', 'Greeting')],
         'colonies.json': [('Styles', 'Name'), ('Sites', 'Area')],
         'jewel-exchange.json': [('Npcs', 'Greeting')],
         'pets.json': [('Species', 'Name'), ('SeaSpecies', 'Name')],
@@ -233,6 +248,24 @@ def data_names(cat):
                  'Here is a beachhead of [{0}]. Be careful of battleship ambushes.', 'Christmas Elk', 'agricultural district', 'mining district',
                  'timber felling district', 'fishing ground', 'High Seas (East)', 'High Seas (West)', 'High Seas (practice)'):
         add(cat, text)
+
+# the player's own autopilot, Auto Navigate and Find NPC run in the client: their status and messages are client text
+PLAYER_SCRIPTS = ('Autopilot/*.cs', 'Navigation/VoyagePilot.cs', 'Navigation/NpcFinder.cs')
+
+SCRIPT_WORDS = ('Planting', 'Hunting', 'Ashore', 'Stopped')   # single words that are a whole status; the others are event names
+
+def player_scripts():
+    bots = os.path.join(ROOT, 'src', 'OpenVCO.Bots')
+    found = literals(sorted(p for g in PLAYER_SCRIPTS for p in glob.glob(os.path.join(bots, g))))
+    keep = {}
+    for text, where in found.items():
+        t = text.strip()
+        if 'NpcFinder' in where and re.fullmatch(r"[A-Z][a-z]+|King of|Sailor Bar|Black Market|Craft orders", t): continue   # words it looks for in titles
+        if t in ('/bribe pay', '/bribe fight', 'TakeUp {0}') or re.fullmatch(r'[A-Z][a-z]+', t) and t not in SCRIPT_WORDS or t.startswith('stopped (') or t.startswith('{0} #') or re.match(r'\{0\} \(\{1\}', t): continue
+        # log lines begin small; pieces of a status begin with a colon or a blank
+        if re.match(r'[a-z(]', t) and text[0] != ' ': continue
+        keep[text] = text
+    return keep
 
 def words(system):
     """What the server puts into its sentences as single words, and lines too short for literals()."""
@@ -290,10 +323,13 @@ def guides_catalogue():
     return cat
 
 def paragraphs(md):
-    """One key per paragraph, heading, list item or table row (the unit the Codex translates)."""
-    out, buf, fence = [], [], False
+    """One key per paragraph, heading, list item (with its indented lines) or table row (the unit the Codex translates)."""
+    out, buf, fence, item = [], [], False, False
     for line in md.split('\n'):
         s = line.rstrip()
+        if item and s.startswith('  ') and s.strip() and not re.match(r'^\s*([-*+]\s|\d+[.)]\s)', s):
+            out[-1] += ' ' + s.strip(); continue
+        item = not fence and re.match(r'^\s*([-*+]\s|\d+[.)]\s)', s) is not None
         if s.startswith('```'):
             fence = not fence; continue
         if fence: continue
@@ -333,7 +369,7 @@ def main():
     write('codex', {**{k: k for k in codex}, **shown('codex')}, 'Codex and guide tables')
     bots = literals(cs_files(os.path.join(ROOT, 'src', 'OpenVCO.Bots')))
     write('bots', {k: k for k in bots}, 'bot chat')
-    write('names', names_catalogue(), 'NPC, monster names')
+    write('names', {**names_catalogue(), **shown('names')}, 'NPC, monster names')
     write('dialogue', dialogue_catalogue(), 'NPC greetings, options')
     write('quests', quests_catalogue(), 'quests')
     chatter = chatter_catalogue()
@@ -342,8 +378,8 @@ def main():
     write('guides', guides_catalogue(), 'docs/guides paragraphs')
     client = os.path.join(a.client, 'Assets', 'OpenVCO')
     if os.path.isdir(client):
-        ui = literals(cs_files(client), skip_files=('/Editor/',))
-        write('client-ui', {**{k: k for k in ui}, **shown('client-ui')}, 'client C# literals')
+        ui = literals(cs_files(client), skip_files=('/Editor/', '/CharacterAudit'))
+        write('client-ui', {**player_scripts(), **{k: k for k in ui}, **shown('client-ui')}, 'client C# literals')
 
 if __name__ == '__main__':
     main()

@@ -1,0 +1,208 @@
+{
+  "label": "live 2026-12-24",
+  "imported_utc": "2026-12-24T06:40:07Z",
+  "script_version": "1.0.0",
+  "source_file": "research.sqlite",
+  "copied_files": [
+    "research.sqlite",
+    "research.sqlite-wal",
+    "research.sqlite-shm"
+  ],
+  "copy_stable": true,
+  "source_rows_read": {
+    "armour_trials": 3008,
+    "boarding_attempts": 16,
+    "boarding_comparison": 18,
+    "boarding_loot": 13,
+    "boarding_sailors": 116,
+    "combat_xp": 12706,
+    "craft_rates": 89,
+    "crop_rates": 26,
+    "demand_ships": 57,
+    "expeditions": 38,
+    "facts(WorkExpMax)": 46342,
+    "gathering_rates": 63,
+    "gathering_xp": 4567,
+    "guild_payments": 40,
+    "healing_pulses": 88,
+    "hp_recovery_ticks": 1976,
+    "hunting_drops": 158,
+    "hunting_trials": 658,
+    "items": 1301,
+    "land_impacts": 9440,
+    "land_misses": 22397,
+    "naval_damage": 1236,
+    "npc_prices": 5220,
+    "outcomes": 1358,
+    "piracy_rates": 7,
+    "pirate_demands": 57,
+    "provision_usage": 2254,
+    "quest_xp": 217,
+    "recipe_book": 1306,
+    "resource_yields": 209,
+    "sailor_treatment": 155,
+    "sea_loot": 149,
+    "sea_xp": 696,
+    "search_pulses": 59,
+    "search_results": 40,
+    "ship_observations": 253,
+    "ship_rebuilds": 11,
+    "shipyard_offers": 204,
+    "sp_recovery_ticks": 2420,
+    "speed": 37058,
+    "weapon_trials": 658,
+    "wind_pairs": 264,
+    "xp_caps": 316
+  },
+  "tables": {
+    "boarding_hooks": {
+      "topic": "boarding",
+      "rows": 16
+    },
+    "boarding_loot": {
+      "topic": "boarding",
+      "rows": 13
+    },
+    "boarding_sailors": {
+      "topic": "boarding",
+      "rows": 38
+    },
+    "boarding_sides": {
+      "topic": "boarding",
+      "rows": 18
+    },
+    "combat_land_armour": {
+      "topic": "formulas",
+      "rows": 165
+    },
+    "combat_land_hits": {
+      "topic": "formulas",
+      "rows": 134
+    },
+    "combat_land_weapons": {
+      "topic": "formulas",
+      "rows": 173
+    },
+    "combat_sea_hits": {
+      "topic": "formulas",
+      "rows": 24
+    },
+    "craft_rates": {
+      "topic": "crafting",
+      "rows": 89
+    },
+    "crop_rates": {
+      "topic": "crops",
+      "rows": 26
+    },
+    "drops_land": {
+      "topic": "drops",
+      "rows": 158
+    },
+    "drops_sea": {
+      "topic": "drops",
+      "rows": 66
+    },
+    "expeditions": {
+      "topic": "expeditions",
+      "rows": 38
+    },
+    "first_aid_pulses": {
+      "topic": "formulas",
+      "rows": 7
+    },
+    "gathering_rates": {
+      "topic": "gathering",
+      "rows": 63
+    },
+    "gathering_xp": {
+      "topic": "xp",
+      "rows": 126
+    },
+    "gathering_yields": {
+      "topic": "gathering",
+      "rows": 209
+    },
+    "guild_payments": {
+      "topic": "guild",
+      "rows": 40
+    },
+    "npc_prices": {
+      "topic": "trade",
+      "rows": 4592
+    },
+    "outcomes": {
+      "topic": "formulas",
+      "rows": 435
+    },
+    "piracy_rates": {
+      "topic": "piracy",
+      "rows": 7
+    },
+    "pirate_demands": {
+      "topic": "piracy",
+      "rows": 57
+    },
+    "provision_use": {
+      "topic": "formulas",
+      "rows": 70
+    },
+    "recipe_materials": {
+      "topic": "crafting",
+      "rows": 41
+    },
+    "regen_hp_ticks": {
+      "topic": "formulas",
+      "rows": 10
+    },
+    "regen_sp_ticks": {
+      "topic": "formulas",
+      "rows": 2
+    },
+    "sailor_treatment": {
+      "topic": "formulas",
+      "rows": 1
+    },
+    "search_pulses": {
+      "topic": "expeditions",
+      "rows": 3
+    },
+    "ship_rebuilds": {
+      "topic": "ships",
+      "rows": 11
+    },
+    "ship_speed": {
+      "topic": "wind",
+      "rows": 273
+    },
+    "shipyard_offers": {
+      "topic": "ships",
+      "rows": 24
+    },
+    "wind_pairs": {
+      "topic": "wind",
+      "rows": 264
+    },
+    "xp_land_kills": {
+      "topic": "xp",
+      "rows": 176
+    },
+    "xp_quests": {
+      "topic": "xp",
+      "rows": 217
+    },
+    "xp_sea_kills": {
+      "topic": "xp",
+      "rows": 30
+    },
+    "xp_skill_caps": {
+      "topic": "xp",
+      "rows": 316
+    },
+    "xp_vocation_caps": {
+      "topic": "xp",
+      "rows": 33
+    }
+  },
+  "skipped": {}
+}

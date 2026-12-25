@@ -83,7 +83,7 @@ public sealed class VocationTests
         Assert.Equal([30L, 239L, 808L, 1915L, 3740L], Rules.ExperienceToNext.Take(5));
         Assert.Equal((long)Math.Round(119.0 * 119 * 119 * 389 / 13), Rules.ToNext(119));
         Assert.Equal(0, Rules.ToNext(120));
-        // WorkExpMax the BBO server sent to the tester (research checkpoint 20261221T1420Z): exact, or 1 off at 15, 18 and 28
+        // WorkExpMax the BBO server sent to the research character (research checkpoint 20261221T1420Z): exact, or 1 off at 15, 18 and 28
         var live = new Dictionary<int, long> { [4] = 1915, [6] = 6463, [8] = 15321, [10] = 29923, [13] = 65741, [14] = 82109,
             [15] = 100991, [17] = 147012, [18] = 174512, [19] = 205242, [20] = 239385, [21] = 277118, [22] = 318621,
             [23] = 364074, [24] = 413657, [25] = 467548, [26] = 525928, [27] = 588976, [28] = 656872, [29] = 729794 };
@@ -121,7 +121,7 @@ public sealed class VocationTests
         Assert.Equal(30, Rules.KillPercent);
         Assert.Equal(99, Rules.KillShare(330, "SKILL_SHOT", 3));
         Assert.Equal(58, Rules.KillShare(196, "SKILL_SHOT", 3)); // rounded down
-        // the "good at" weapons take FavouredSkillBonusPercent (50) on top: the tester, an Armed Businessman (WorkType 5), with a gun
+        // the "good at" weapons take FavouredSkillBonusPercent (50) on top: the research character, an Armed Businessman (WorkType 5), with a gun
         // drew 56-62 % of the 0.70 KillExp over a fight, 20-42 % with the other weapons (docs/research/bbo-deep/land.md)
         Assert.Equal(50, Rules.FavouredSkillBonusPercent);
         Assert.Equal(148, Rules.KillShare(330, "SKILL_SHOT", 5));

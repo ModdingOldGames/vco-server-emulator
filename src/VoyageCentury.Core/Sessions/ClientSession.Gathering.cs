@@ -33,6 +33,12 @@ public sealed partial class ClientSession
     /// <summary>Crop models preloaded in the agricultural districts (object\\40005xx, CJ* gathering textures).</summary>
     private static readonly int[] CropModels = [4000548, 4000550, 4000551, 4000552, 4000553];
     private const int SpotsPerNode = 4;
+
+    /// <summary>More places for one plant of a district, by scene: the Crinum Lily grows wild in the Semarang Suburb only and stood
+    /// there once, while the guild orders 74803 and 75601 ask 80 to 99 of it. Three places in all, within what other plants of
+    /// levels 7-9 have in a suburb (1 to 20) [our value; coordinator 2026-12-25].</summary>
+    private const int MoreLilies = 2;
+    private static readonly Dictionary<int, (string Crop, int Count)> MorePlants = new() { [1051999] = ("IDName00000272", MoreLilies) };
     private const float GatherReach = 2.5f;
     /// <summary>
     /// Where the worker stands, from the gathering object's centre: at a tree the trunk (about 0.4 m in radius in the 0.70
@@ -49,6 +55,34 @@ public sealed partial class ClientSession
 
     private GatherSpot? _autoGather;
     private long _nextAutoGatherAt;
+
+    /// <summary>Strokes a worker makes for one ore or log (a player of the original, Cod 2026-12-24 GATHER-01: three, the find on
+    /// the third) [player report].</summary>
+    public const int StrokesPerFind = 3;
+
+    // the strokes left before the next attempt, their action and the time of the next one
+    private int _strokesLeft, _strokeAction;
+    private long _nextStrokeAt;
+
+    /// <summary>Mining and felling: the pause up to the next attempt is filled with strokes. The first attempt keeps its moment, the
+    /// very first stroke, so nobody waits longer than before; every later find comes after three strokes.</summary>
+    private void PlanStrokes(string skill, int action, long now)
+    {
+        bool swings = !AtSea && skill is "SKILL_MINING" or "SKILL_LUMBER";
+        _strokesLeft = swings && Gameplay.Gathering.Interval(skill) >= 6000 ? StrokesPerFind - 1 : 0;
+        _strokeAction = action;
+        _nextStrokeAt = now + Gameplay.Gathering.Interval(skill) / StrokesPerFind;
+    }
+
+    private void TickStroke(GatherSpot spot, long now)
+    {
+        if (_strokesLeft <= 0 || now < _nextStrokeAt) return;
+        _strokesLeft--;
+        _nextStrokeAt = now + Gameplay.Gathering.Interval(spot.Node.Skill) / StrokesPerFind;
+        if (WornTool(spot.Node) == null) return;
+        Mover?.Face(spot.X, spot.Z);
+        PlayAction(_strokeAction, "(work)");
+    }
     private bool _gatherFinalStep;
 
     private static float StandOffFor(GatherSpot spot) => spot.SelectState == TreeSelectState ? TrunkStandOff : SpotStandOff;
@@ -117,6 +151,14 @@ public sealed partial class ClientSession
                 (float sx, float sy, float sz) = OnDistrictFloor(scenes, node, node.X + radius * (float)Math.Cos(angle), node.Z + radius * (float)Math.Sin(angle));
                 spots.Add(new GatherSpot(id++, node, model, state, sx, sy, sz));
             }
+            // two more places for a plant that would stand here only once
+            if (node.Skill == PlantingSkill && MorePlants.TryGetValue(node.Scene, out var more) && OpenVCO.Bots.Knowledge.Crops070.ByCrop(more.Crop) is { } rare)
+                for (int i = 0; i < more.Count; i++)
+                {
+                    double angle = Math.PI * 2 * (i + 0.5) / more.Count + Math.PI / 4;
+                    (float sx, float sy, float sz) = OnDistrictFloor(scenes, node, node.X + 2 * radius * (float)Math.Cos(angle), node.Z + 2 * radius * (float)Math.Sin(angle));
+                    spots.Add(new GatherSpot(id++, node, rare.Model, state, sx, sy, sz));
+                }
         }
         id = WildPlantSpots(gameplay, spots, id);
         return spots;
@@ -223,14 +265,15 @@ public sealed partial class ClientSession
     /// <summary>
     /// One gathering object to this player. A wild plant carries its plant's name (Linen, Catnip, Jute ...: the crop it is of,
     /// Crops070.WildIn), not the district's ("Agricultural District"), so its name tab tells what grows there; ore heaps and
-    /// trees keep the district's name ("Ore stack" in the Planting video reference) [server].
+    /// trees carry the 0.70 names of the objects, "Ore stack" and "Tree" (namelist IDName00004409 / IDName00004861; BBO shows "Ore
+    /// stack", "Rock" and "Small Tree"); the district's name stays on the map [client].
     /// </summary>
     public void SendGatherSpot(GatherSpot spot)
     {
         if (AtSea || spot.Node.Scene != Scene) return;
         string note = $"(gathering object {spot.Node.Name})";
         string name = WildPlants.IsWildPlant(spot) && OpenVCO.Bots.Knowledge.Crops070.WildIn(spot.Node.Scene).FirstOrDefault(kind => kind.Model == spot.Model) is { } plant
-            ? Context.Data.NameOf(plant.Crop) : Context.Data.NameOf(spot.Node.Name);
+            ? Context.Data.NameOf(plant.Crop) : GatherObjectName(spot.Node);
         Send(ScenePackets.CreateObject(spot.Id, ObjectKind.Npc, spot.Model), note);
         Send(ScenePackets.ObjectProperties(spot.Id, new PropertyBag
         {
@@ -243,6 +286,14 @@ public sealed partial class ClientSession
         Send(ScenePackets.PlaceObject(spot.Id, spot.X, spot.Y, spot.Z), note);
         Send(ScenePackets.ShowObject(spot.Id), note);
     }
+
+    /// <summary>What an ore heap or a tree is called: its 0.70 object name; any other place keeps its own.</summary>
+    private string GatherObjectName(ResourceNode node) => Context.Data.NameOf(node.Skill switch
+    {
+        "SKILL_MINING" => "IDName00004409", // Ore stack
+        "SKILL_LUMBER" => "IDName00004861", // Tree
+        _ => node.Name,
+    });
 
     public bool OnGatherSpotClicked(int objectId)
     {
@@ -281,6 +332,7 @@ public sealed partial class ClientSession
     {
         _autoGather = null;
         _gatherFinalStep = false;
+        _strokesLeft = 0;
         HideFishingNet();
         _approachX = _approachZ = float.NaN;
     }
@@ -333,7 +385,11 @@ public sealed partial class ClientSession
             }
         }
         long now = GameClock.TickCount64;
-        if (now < _nextAutoGatherAt) return;
+        if (now < _nextAutoGatherAt)
+        {
+            TickStroke(spot, now);
+            return;
+        }
         if (FarmDirectory.IsCropId(spot.Id))
         {
             // a planted crop (ClientSession.Farming): one harvest, then the plant is gone
@@ -344,7 +400,7 @@ public sealed partial class ClientSession
         ResourceNode node = spot.Node;
         bool able = SkillLevel(node.Skill) > 0 && (node.Tools.Count == 0 || WornTool(node) != null)
             && Sp >= Gameplay.Gathering.SpCost && (node.Skill == PlantingSkill
-                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomForFind(y.Item));
+                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomFor(y.Item));
         able |= TaskPlant(spot) != null && Sp >= Gameplay.Gathering.SpCost;
         TryGatherAt(node, spot);
         _nextAutoGatherAt = _nextGatherAt;

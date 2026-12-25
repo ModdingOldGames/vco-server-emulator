@@ -44,6 +44,10 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>The high seas: the world maps 1000001 (west), 1000002 (birthplace sea) and 1000003 (east).</summary>
         public static bool IsHighSeas(int scene) => scene >= 1000001 && scene <= 1000003;
 
+        /// <summary>The storm scene a ship is taken into (server SeaWorld.Storms) and the storm's cloud on the world map.</summary>
+        public const int StormScene = 1900003;
+        public const int StormCloud = 4000259;
+
         /// <summary>How far from the docker the voyage ends (metres, towards the berth's arrival point).</summary>
         public const float DockerStandOff = 2.5f;
 
@@ -197,6 +201,8 @@ namespace OpenVCO.Bots.Navigation
         Failed,
         Sunk,
         Cancelled,
+        /// <summary>Caught in a storm: the voyage waits until the ship is out of it.</summary>
+        Storm,
     }
 
     /// <summary>
@@ -325,6 +331,12 @@ namespace OpenVCO.Bots.Navigation
                 Interrupt(VoyageStop.Sunk, "Your ship sank: Auto Navigate ended.");
                 return;
             }
+            if (_see.SceneId == PortDirectory.StormScene)
+            {
+                Interrupt(VoyageStop.Storm, "Caught in a storm: Auto Navigate stopped. Your ship lies at anchor; resume once you are out.");
+                _lastHull = -1;
+                return;
+            }
             if (_see.AtSea)
             {
                 int hull = Hull(self);
@@ -370,7 +382,7 @@ namespace OpenVCO.Bots.Navigation
             {
                 State = VoyageState.Arrived;
                 StopKind = VoyageStop.None;
-                Reason = "Arrived in " + Destination.Name;
+                Reason = $"Arrived in {Destination.Name}";
                 _log(Reason);
                 Changed?.Invoke(this);
                 return;
@@ -390,6 +402,11 @@ namespace OpenVCO.Bots.Navigation
         {
             why = "";
             Entity self = _see.Self;
+            if (_see.SceneId == PortDirectory.StormScene)
+            {
+                why = "Auto Navigate waits until your ship is out of the storm.";
+                return false;
+            }
             if (!_see.AtSea && _see.SceneId != Destination!.DockScene)
             {
                 why = "Auto Navigate works only at sea.";

@@ -156,6 +156,8 @@ public sealed partial class ClientSession
     {
         int id = Context.Data.Creation.Skills.IndexOf(key);
         if (id >= 0) return Character.Skills.FirstOrDefault(skill => skill.Id == id)?.Level ?? 0;
+        // a stunt as an item's NeedSkill (rams US_BUMP, hooks and throwers US_HOOK): its level in the UniqueSkill table
+        if (key.StartsWith("US_", StringComparison.Ordinal)) return UniqueSkillLevel(key);
         return Character.LearnedSkills.GetValueOrDefault(key);
     }
 
@@ -182,9 +184,6 @@ public sealed partial class ClientSession
             .Sum(entry => entry.Level);
         return Math.Max(0, Rule.Skills.StuntPoints(level) - spent);
     }
-
-    /// <summary>Most extra experience buffs give together (two blessed pills do not make quadruple experience) [server].</summary>
-    public const int BuffMaxExpPercent = 100;
 
     /// <summary>Work skills (gathering and crafting): their level-ups flash the profession button (FlashWorkButton).</summary>
     private static readonly HashSet<string> WorkSkills =
@@ -227,10 +226,9 @@ public sealed partial class ClientSession
     {
         int level = SkillLevel(key);
         if (amount <= 0 || level <= 0) return;
-        if (BuffEffect("ExpPercent") > 0) amount = amount * (100 + Math.Min(BuffMaxExpPercent, BuffEffect("ExpPercent"))) / 100;
         SkillRules rules = Rule.Skills;
         int cap = SkillCap(key);
-        if (key == "SKILL_SEABATTLE") GainShipExperience(ShipAttribute.Fight, amount);
+        if (key == "SKILL_SEABATTLE") GainShipExperience(ShipAttribute.Fight, amount * rules.MilitarySharePercent / 100);
         if (key == "SKILL_SPEECHCRAFT") GainShipExperience(ShipAttribute.Load, amount * rules.StructureSharePercent / 100);
         if (level >= cap) return;
         long experience = Character.SkillExperience.GetValueOrDefault(key) + amount;
@@ -719,7 +717,7 @@ public sealed partial class ClientSession
         PlayAction(Context.Data.Actions.Attack, "(hammer)", attack: true);
         if (Random.Shared.Next(100) < 20 + 5 * level)
         {
-            target.ApplyBuff("BF0553", 3, "hammer of " + Name);
+            target.ApplyBuff("BF0553", 3, "hammer of " + Name, byPlayer: true);
             Send(ChatPackets.FloatingText(target.ObjectId, "Stunned", 0xffff00), "(hammer stun)");
             SystemMessage("The hammer blow stuns your target.");
         }
@@ -1089,12 +1087,12 @@ public sealed partial class ClientSession
         SkillRules rules = Rule.Skills;
         if (level < rules.PhaseOneCap)
         {
-            SystemMessage($"This skill has not reached Level {rules.PhaseOneCap}, cannot be promoted to phase 2 skill.");
+            SystemMessage($"This skill must reach level {rules.PhaseOneCap} before phase 2.");
             return;
         }
         if (Character.AdvancedSkills.Count >= rules.PromotedSkillLimit)
         {
-            SystemMessage("Phase 2 skills have reached maximum amount. So this skill cannot be promoted to phase 2 skill!");
+            SystemMessage("You already have as many phase 2 skills as you can.");
             return;
         }
         int cost = PromotionCost(), place = PlaceFee(Character.AdvancedSkills.Count);
@@ -1131,7 +1129,7 @@ public sealed partial class ClientSession
         }
         if (SkillPoints(definition.Skill) < 1)
         {
-            SystemMessage("Not enough skill points to learn and upgrade special skill!");
+            SystemMessage("You need more skill points for this special skill!");
             return;
         }
         if (Money < UniqueSkillCost(key))
@@ -1161,7 +1159,7 @@ public sealed partial class ClientSession
         }
         if (NextSkillTitle(key) is not { } step)
         {
-            SystemMessage("There is no other higher-Level Title that you can apply now.");
+            SystemMessage("No higher title is open to you at present.");
             return;
         }
         if (SkillLevel(key) < step.Level)

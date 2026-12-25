@@ -28,8 +28,10 @@ public sealed class FullBotHost : IAsyncDisposable
 
     /// <param name="marketPrice">Market price of an article key lately (0 = unknown), for bots' answers (docs/bots.md "Interactivity").</param>
     /// <param name="friendOf">(player, bot): whether the player has the bot on its friend list.</param>
+    /// <param name="shopMadeCaps">GameData.ShopMadeCaps: what the bots pay at most for articles made cheaply of shop goods.</param>
     public FullBotHost(EmulatorSettings settings, int listPort, int gamePort, Func<string, int?> locate,
-        Func<string, long>? marketPrice = null, Func<string, string, bool>? friendOf = null, Func<string, string>? summon = null, OpenVCO.Bots.Behaviours.IChatComposer? composer = null)
+        Func<string, long>? marketPrice = null, Func<string, string, bool>? friendOf = null, Func<string, string>? summon = null, OpenVCO.Bots.Behaviours.IChatComposer? composer = null,
+        IReadOnlyDictionary<string, int>? shopMadeCaps = null)
     {
         _locate = locate;
         _composer = composer;
@@ -40,6 +42,7 @@ public sealed class FullBotHost : IAsyncDisposable
         string candidate = Path.GetFullPath(Path.Combine(settings.Root, settings.ClientPath));
         if (Directory.Exists(Path.Combine(candidate, "resource"))) clientPath = candidate;
         WorldAtlas atlas = WorldAtlas.Load(settings.Resolve(Path.Combine("data", "game")), Path.GetFileName(GeneratedContent.Folder(settings)));
+        atlas.ShopMadeCaps = shopMadeCaps ?? atlas.ShopMadeCaps;
         string host = settings.BindAddress is "0.0.0.0" or "::" or "" ? "127.0.0.1" : settings.BindAddress;
         _runner = new BotRunner(new BotRunnerOptions
         {

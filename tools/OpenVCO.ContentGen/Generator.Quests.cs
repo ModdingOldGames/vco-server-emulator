@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using OpenVCO.Formats.I18n;
 using OpenVCO.Formats.Ini;
 
 namespace OpenVCO.ContentGen;
@@ -54,8 +55,16 @@ public sealed class QuestOut
     public List<int>? Prerequisites { get; set; }
     public List<int>? PrerequisiteAny { get; set; }
     public SortedDictionary<string, int>? MinSkills { get; set; }
+    /// <summary>QuestDefinition.MinWeapon: any one weapon skill at this level.</summary>
+    public int? MinWeapon { get; set; }
+    /// <summary>QuestDefinition.WaitDays: game days before the step can be handed in.</summary>
+    public int? WaitDays { get; set; }
     public int? Next { get; set; }
     public int? TravelTo { get; set; }
+    /// <summary>QuestDefinition.StepOf: the task whose earlier step this is (that task keeps its id for the last step).</summary>
+    public int? StepOf { get; set; }
+    /// <summary>QuestDefinition.ReturnNpc: who takes the report of a Kill quest when it is not the giver.</summary>
+    public int? ReturnNpc { get; set; }
     public string Offer { get; set; } = "";
     public string Done { get; set; } = "";
     public string? OfferKey { get; set; }
@@ -71,6 +80,10 @@ public sealed class QuestOut
     public bool? Repeatable { get; set; }
     public List<QuestItemOut>? Targets { get; set; }
     public int? Fee { get; set; }
+    /// <summary>QuestDefinition.ExactSilver: the silver the captain must carry at hand-in, judged and not taken.</summary>
+    public int? ExactSilver { get; set; }
+    /// <summary>QuestDefinition.Gain: an Earn quest counts what was gained since it was taken.</summary>
+    public bool? Gain { get; set; }
     /// <summary>Sailors aboard at hand-in (QuestDefinition.Sailors).</summary>
     public int? Sailors { get; set; }
     public int? CooldownHours { get; set; }
@@ -90,12 +103,13 @@ public sealed partial class Generator
     private FanFandomTasks? _merchantTasks;
 
     private readonly Dictionary<string, string> _taskTitles = new();
+
     private readonly Dictionary<string, Dictionary<string, string>> _menus = new(StringComparer.OrdinalIgnoreCase);
 
     private void ReadQuestSources()
     {
         foreach (IniEntry entry in _client.Ini("ini/window/task.ini").Global.Entries)
-            if (int.TryParse(entry.Key, out _)) _taskTitles[entry.Key.Trim()] = Clean(entry.Value);
+            if (int.TryParse(entry.Key, out int task)) _taskTitles[entry.Key.Trim()] = TextFixes.Title(task) ?? Clean(entry.Value);
         foreach (string file in _client.Files("ini/window/npc_menu", "*.ini"))
         {
             var menu = new Dictionary<string, string>();
@@ -262,12 +276,14 @@ public sealed partial class Generator
         voyage.Count = 11;
         _quests.Add(voyage);
         QuestOut pirates = Line(1005, "Sink 10 Pirate Ships", "Kill", langer.Id, 0, new[] { 40, 41, 42 }, new[] { 49, 50, 51 }, 1006, "Sink 10 pirate ships.");
-        pirates.TargetName = "Light Pirate Ship";
+        // the menu's own words: "Try to sink 10 Peg Leg Ships now" (any kind of them: TargetNames.ShipClasses); was our "Light Pirate Ship"
+        pirates.TargetName = "Peg Leg Ship";
+        pirates.Tip = "Look for their smugglers and raiders on the high seas; cargo in your hold draws them. Leave the Armed Ships of the Crete Battlefield alone until the shipyard has rebuilt your ship.";
         pirates.Count = 10;
         pirates.Reputation = 200;
         pirates.Experience = 5000;
         pirates.Skill = "SKILL_SEABATTLE";
-        pirates.Source += "; the menu names Peg Leg Ships, the server's nearest sea NPC is 'Light Pirate Ship' [low]";
+        pirates.Source += "; target and number from the menu ('10 Peg Leg Ships') [high]; any Peg Leg kind counts and the tip are ours [server]";
         _quests.Add(pirates);
         QuestOut rank = Line(1006, "Apply for a Social Status", "Rank", langer.Id, 0, new[] { 53 }, new[] { 55, 56 }, 0, "Apply for a Social Status at the Official, then come back.");
         rank.Count = 1;
@@ -437,7 +453,14 @@ public sealed partial class Generator
                 .OrderBy(p => here is { } h && p.Map == h.Map ? MathF.Sqrt((p.X - h.X) * (p.X - h.X) + (p.Z - h.Z) * (p.Z - h.Z)) : 100000f).ThenBy(p => p.Place, StringComparer.Ordinal)
                 .Skip((index - 1) % 3).FirstOrDefault();
             if (other == null) return null;
-            key = other.Produces.Keys.ElementAt((index - 1) % other.Produces.Count);
+            // a guess by position: goods put on sale since 2026-12-24 must not move the goods of the other tasks
+            var added = GoodsOnSale070().Select(r => r["item"]).Append(KeyOf("Lichee") ?? "").ToHashSet();
+            // nor do the goods four traders regained on 2026-12-25 (Curated.GoodsAliases); elsewhere those goods count as before
+            var regained = (_faq?.Ports ?? new List<FanPort>()).Where(p => (FindPlace(p.Name) ?? FindPlace(Curated.PlaceAliases.GetValueOrDefault(Norm(p.Name), p.Name))) == other.Place)
+                .SelectMany(p => p.Goods).Where(g => Curated.GoodsAliases.ContainsKey(g.Name)).Select(g => FindBale(g.Name)?.Key).ToHashSet();
+            var goods = other.Produces.Keys.Where(k => !added.Contains(k) && !regained.Contains(k)).ToList();
+            if (goods.Count == 0) return null;
+            key = goods[(index - 1) % goods.Count];
             from = other.Place;
         }
         quest.Kind = "Bring";

@@ -146,6 +146,8 @@ public sealed class TownLifeTests
         Assert.Contains("towngosb", reply, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("common", reply);
         Assert.Contains("culture", reply);
+        string? watch = await AskAsync(asker, "TownLife Gossip", "TownWatch");
+        Assert.Equal(["TownWatch", Athens.ToString(), OnServer("towngosa", s => VoyageCentury.Core.Population.TownLife.WatchOf(s.Context, Athens)).ToString()], watch!.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         // the lines of the drunks, the children, the night watch and the rain (docs/city-life.md "Day and night")
         foreach (string kind in new[] { "drunk", "child", "watch", "rain" }) Assert.Contains(" " + kind + " ", reply);
         // the taverns fill by the town's hour, not the real one

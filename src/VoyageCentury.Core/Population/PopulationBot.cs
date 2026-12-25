@@ -70,6 +70,8 @@ public sealed class PopulationBot
     /// <summary>Close to the run load, or past it, after an unload that found nothing more to part with (worn gear, tools,
     /// quest articles): no further try before this time.</summary>
     public long OverloadedUntil { get; set; }
+    /// <summary>The session end that was put off for a trip to unload an overfull bag (one trip a session).</summary>
+    public long LogoffUnload { get; set; }
     /// <summary>When the next idle spell in town is due (ActivitySimulator.IdleSpell; 0 = not drawn yet).</summary>
     public long NextIdle { get; set; }
     /// <summary>No errand check (lessons, gear, ships: scans of shops and auction lots) before this.</summary>
@@ -81,6 +83,11 @@ public sealed class PopulationBot
     public long Clock { get; set; }
     public string Skill { get; set; } = "";
     public string Craft { get; set; } = "";
+    /// <summary>The weapon skill the bot fights with and the profession (WorkRoute 1-5) it takes at total level 30, drawn once
+    /// for a new character (<see cref="BotProfession"/>). Empty / 0: a bot from before 2026-12-24, which keeps the weapon of
+    /// its seed and the profession of its persona.</summary>
+    public string Weapon { get; set; } = "";
+    public int Profession { get; set; }
     public string HomePort { get; set; } = "";
 
     public int Kills { get; set; }

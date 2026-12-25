@@ -83,11 +83,13 @@ public sealed partial class SeaWorld
     /// drawing of their rank; client IDName_XDJ0010xx: sword 09-18, falchion 19-28, battle-axe 29-38, gun 39-48).</summary>
     public static string? CaptainDrawing(int level, Random random)
     {
-        level = Math.Clamp(level, 1, 10);
-        int[] bases = [8, 18, 28, 38];
-        int number = 1000 + bases[random.Next(bases.Length)] + level;
-        return $"IDName_XDJ00{number}";
+        string[] drawings = CaptainDrawings(level);
+        return drawings[random.Next(drawings.Length)];
     }
+
+    /// <summary>The four drawings (sword, falchion, axe, gun) of a captain's level.</summary>
+    public static string[] CaptainDrawings(int level)
+        => new[] { 1008, 1018, 1028, 1038 }.Select(first => $"IDName_XDJ00{first + Math.Clamp(level, 1, 10)}").ToArray();
 
     private void TickTraffic(Dictionary<int, List<ClientSession>> byScene, long now)
     {
@@ -232,6 +234,23 @@ public sealed partial class SeaWorld
         int id = NextTrafficId();
         if (id == 0) return null;
 
+        SeaNpcDefinition ship = TrafficShip(type, tier, rank, prefix, nation, cargo, destination, map, sx, sz, id);
+        if (path.Count > 0)
+        {
+            (float fx, float fz) = path[0];
+            ship.Heading = (int)(Math.Atan2(fx - sx, fz - sz) * 1800.0 / Math.PI + 3600) % 3600;
+        }
+        SeaNpcState state = Spawn(ship);
+        _voyages[id] = new TrafficVoyage { Path = path, Start = (sx, sz), Class = type };
+        Log.Debug("Sea", $"traffic: {ship.Name} of {nation} sails from {(origin.Length > 0 ? origin : "the open sea")} for {(destination.Length > 0 ? destination : "the open sea")} ({path.Count} legs) on {map}");
+        return state;
+    }
+
+    /// <summary>The ship of a traffic class and tier (or a smuggler of a rank) as it puts to sea at (sx, sz): its name, stats,
+    /// looks, nation and hold (LaunchTraffic, and the handbook's roster SeaWorld.Roster).</summary>
+    private SeaNpcDefinition TrafficShip(SeaTrafficClass type, SeaTrafficTier? tier, int rank, string prefix, string nation, List<string> cargo,
+        string destination, int map, float sx, float sz, int id)
+    {
         string name = tier?.Name ?? "";
         if (tier != null && tier.NameKey.Length > 0 && _context.Data.NameOf(tier.NameKey) is { Length: > 0 } client && client != tier.NameKey) name = client.Trim();
         if (type.Role == RoleSmuggler) name = $"{prefix} {Combat.RankOf(rank).Name} Smuggling Ship";
@@ -274,7 +293,8 @@ public sealed partial class SeaWorld
         ship.AggroRadius = type.ChaseRadius > 0 ? type.ChaseRadius : Combat.OceanAggroRadius;
         ship.WanderRadius = Combat.OceanWanderRadius;
         ship.LeashRadius = 100_000f;
-        ship.FleePercent = -1;
+        // a smuggler keeps his pirate rank's rule (rank 1 stands); the nations' ships run as ever
+        if (type.Role != RoleSmuggler) ship.FleePercent = -1;
         ship.Rams = type.Kind == "Armed";
         ship.Boards = false;
         ship.CarriesCargo = false;
@@ -283,15 +303,7 @@ public sealed partial class SeaWorld
         ship.Destination = destination;
         ship.RespawnSeconds = 0;
         ship.Speed *= Math.Max(10, type.SpeedPercent) / 100f;
-        if (path.Count > 0)
-        {
-            (float fx, float fz) = path[0];
-            ship.Heading = (int)(Math.Atan2(fx - sx, fz - sz) * 1800.0 / Math.PI + 3600) % 3600;
-        }
-        SeaNpcState state = Spawn(ship);
-        _voyages[id] = new TrafficVoyage { Path = path, Start = (sx, sz), Class = type };
-        Log.Debug("Sea", $"traffic: {ship.Name} of {nation} sails from {(origin.Length > 0 ? origin : "the open sea")} for {(destination.Length > 0 ? destination : "the open sea")} ({path.Count} legs) on {map}");
-        return state;
+        return ship;
     }
 
     private SeaTrafficTier? PickTier(SeaTrafficClass type, string port, string nation)

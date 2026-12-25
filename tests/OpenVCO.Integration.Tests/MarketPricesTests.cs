@@ -23,7 +23,7 @@ public sealed class MarketPricesTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
     // test articles: plants and fish no NPC shop sells, and the Olive, which shops sell
-    private const string Mullet = "IDName00003527", Clove = "IDName00002725", Violet = "IDName00002794", Sage = "IDName00006670", Olive = "IDName00002706";
+    private const string Mullet = "IDName00003527", Clove = "IDName00002725", Violet = "IDName00002794", Sage = "IDName00000255", Olive = "IDName00002706";
     private readonly ServerFixture _fixture;
     private readonly ITestOutputHelper _output;
 
@@ -316,7 +316,10 @@ public sealed class MarketPricesTests
             foreach (AuctionLot lot in botLots)
             {
                 Assert.True(lot.Price >= pricing.NpcBuyBack(lot.Item), $"{lot.Item} at {lot.Price} under the NPC floor {pricing.NpcBuyBack(lot.Item)}");
-                Assert.True(lot.Price <= pricing.Cap(lot.Item), $"{lot.Item} at {lot.Price} over the cap {pricing.Cap(lot.Item)}");
+                // a drawing no shop sells, clothes and arms made of shop goods: bots pay little for one and ask its full price
+                // (CommandDrawingPriceTests, ShopMadePriceTests)
+                if (pricing.CappedDrawing(lot.Item) || pricing.ShopMade(lot.Item)) Assert.True(lot.Price >= Context.Data.PriceOf(lot.Item), $"{lot.Item} given away at {lot.Price}");
+                else Assert.True(lot.Price <= pricing.Cap(lot.Item), $"{lot.Item} at {lot.Price} over the cap {pricing.Cap(lot.Item)}");
             }
             Assert.All(trades.Where(t => t.BotBuyer && pricing.ShopSells(t.Item)), t => Assert.True(t.Unit <= pricing.Cap(t.Item), $"a bot paid {t.Unit} for {t.Item}"));
         }

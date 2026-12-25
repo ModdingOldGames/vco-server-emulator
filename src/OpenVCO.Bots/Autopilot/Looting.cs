@@ -20,8 +20,8 @@ namespace OpenVCO.Bots.Autopilot
     public sealed class Looting
     {
         /// <summary>numtostring.ini [OTHER] 6, 7 and 8 (spaces restored).</summary>
-        public const string LoadWarning = "Your package load has reached the alert value of load. Pick the item up after clearing your package or modifying the alert value of load.";
-        public const string SpaceWarning = "Your package doesn't have enough space. Pick the item up after clearing your package or changing auto pickup settings.";
+        public const string LoadWarning = "Your load is at the limit set for auto pickup. Clear some room or raise the limit, then pick this up.";
+        public const string SpaceWarning = "No room in your bag for this. Clear some space or change the auto pickup settings first.";
         public const string BothWarning = "Not enough spaces or loads available!";
 
         public const int EquipmentType = 10, GoodsType = 12;

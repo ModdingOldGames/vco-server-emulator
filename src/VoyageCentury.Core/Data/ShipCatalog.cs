@@ -56,6 +56,9 @@ public sealed class ShipDefinition
     public int MastFront { get; set; } = 2211101;
     public int MastMiddle { get; set; } = 2211401;
     public int MastBack { get; set; } = 2211101;
+    /// <summary>Sail cloth (S/SailTex) the ship comes with from the yard; 0 = the plain one (FleetRules.PlainSailCloth). The BBO
+    /// server's offers give the Zheng He ships and the turtle ship 2920000 (generated shipyards.json).</summary>
+    public int SailCloth { get; set; }
     public bool Dyeable { get; set; } = true;
 
     public int CannonsPerSide => Math.Max(0, Cannons / 2);
@@ -102,10 +105,27 @@ public sealed class DyeDefinition
     public bool Sail { get; set; }
     public string Label { get; set; } = "";
     public int Price { get; set; }
+    /// <summary>One dye (older data); Materials, when set, replace it.</summary>
     public string Item { get; set; } = "";
     public int ItemCount { get; set; } = 1;
+    /// <summary>Paint and dyes the pattern takes (GameFAQs VKen85 2007: hull 20 Paint + 20 of the main dye + 4 of each other;
+    /// sails 4 to 24 dyes by pattern).</summary>
+    public List<DyeMaterial> Materials { get; set; } = [];
+    /// <summary>Cloth of the ship's level the sails take (VKen85: "4 Level 2 Canvas"; igg-site rules_found row 77: "canvas
+    /// level by ship level"; 0.70 Level N Cloth, IDName00003835-3844, dropped by pirates).</summary>
+    public int Cloth { get; set; }
 
     public string Key => Name.Length > 0 ? Name : Value.ToString();
+
+    /// <summary>The dyes and paint, without the cloth.</summary>
+    public IEnumerable<DyeMaterial> Dyes => Materials.Count > 0 ? Materials
+        : Item.Length > 0 ? [new DyeMaterial { Item = Item, Count = ItemCount }] : [];
+}
+
+public sealed class DyeMaterial
+{
+    public string Item { get; set; } = "";
+    public int Count { get; set; } = 1;
 }
 
 public sealed class SupplyDefinition
@@ -114,6 +134,9 @@ public sealed class SupplyDefinition
     public string Label { get; set; } = "";
     public int Photo { get; set; }
     public int Price { get; set; } = 10;
+    /// <summary>The shipyard's supplies menu sells it. Dyes and paint are listed for their pictures and names only: Alchemists
+    /// and Item Sellers of some cities sell them (Almanac 1.09 dyes.csv; igg-site rules_found row 77; owner 2026-12-25).</summary>
+    public bool Sold { get; set; } = true;
 }
 
 public sealed class FleetRules
@@ -128,11 +151,33 @@ public sealed class FleetRules
     public int StructureHull { get; set; } = 40;
     public int StructureLoad { get; set; } = 5;
     public int PlainSailCloth { get; set; } = 2900000;
+
+    /// <summary>The sail cloth a new or rebuilt ship of this type comes with.</summary>
+    public int SailClothOf(ShipDefinition type) => type.SailCloth > 0 ? type.SailCloth : PlainSailCloth;
     public List<string> Timber { get; set; } = [];
     public List<string> Metal { get; set; } = [];
     public double WearChance { get; set; } = 0.25;
     public int WearAlertPercent { get; set; } = 20;
     public int RepairPricePerPoint { get; set; } = 2;
+    /// <summary>The fitted ship armour loses this share (percent, at least 1 point a blow) of the hull damage that reaches the
+    /// ship: broadsides, rams, mines, throwers and the fire they start (Fandom Ship Armor "durability decreases proportional to
+    /// damage received", equipment_rules.csv [medium]; the share is an estimate).</summary>
+    public int ArmourWearPercentOfHull { get; set; } = 20;
+    /// <summary>Durability percentages at which the captain is warned that the armour will soon break apart.</summary>
+    public List<int> ArmourWarnPercents { get; set; } = [25, 10];
+    /// <summary>A full armour repair costs at most this percent of the armour's price (RepairPricePerPoint otherwise), so the
+    /// cheap level-1 plates never cost more to mend than to buy [estimate].</summary>
+    public int ArmourRepairPricePercent { get; set; } = 50;
+    /// <summary>At 0 the armour breaks apart and leaves the ship for good (owner's decision 2026-12-25); false: it stays fitted
+    /// and protects nothing until mended (the rule before).</summary>
+    public bool ArmourBreaksAtZero { get; set; } = true;
+    /// <summary>One fight wears at most this percent of the armour's maximum (0 = no limit), so no single fight, however long,
+    /// destroys a whole set; a fight ends after ArmourBattleGapSeconds without a blow [estimate, coordinator 2026-12-25].</summary>
+    public int ArmourBattleMaxPercent { get; set; } = 33;
+    public int ArmourBattleGapSeconds { get; set; } = 120;
+    /// <summary>Ram Proof armour (DDBump) takes its part off an NPC ship's ram as off a player's (before 2026-12-25 only the
+    /// player rams met it).</summary>
+    public bool RamProofAgainstNpcRams { get; set; } = true;
     /// <summary>Guns lose durability in use. 0.70 is pre-Atlantis: "originally guns did not lose durability; changed in the
     /// Atlantis version" (Fandom Weapon, equipment_rules.csv gun_durability_pre_atlantis [medium]).</summary>
     public bool GunsWear { get; set; }
@@ -140,6 +185,12 @@ public sealed class FleetRules
     /// DFGMax for good (Fandom Weapon/Hat/Clothes "repairing at the Blacksmith permanently decreases maximum durability"
     /// [medium]; the amount is not documented [estimate]). 0 = repairs are free of loss. Stall (player) repairs lose nothing.</summary>
     public int RepairMaxLossPercent { get; set; } = 5;
+    /// <summary>Seconds between two repairs with the Repair function (docs/content-sources.md research v4: "durability equal to
+    /// the craft skill level every 10 s" [medium]).</summary>
+    public int SelfRepairSeconds { get; set; } = 10;
+    /// <summary>Within this many metres of an NPC nobody repairs with the Repair function (IGG Repairing guide, tid 5869: "standing
+    /// near an NPC" blocks it [medium]; the distance is not documented [estimate]: a step more than the 2.5 m one talks at).</summary>
+    public int SelfRepairNpcDistance { get; set; } = 3;
     /// <summary>
     /// Ship parts a rebuild consumes: rebuilding to level N takes this many "Level N Mast" and "Level N Helm" (generated
     /// GoodsType "Ship Part"). 0 = rebuilds take no parts, the default: every source on the 0.70 rebuild names silver, the

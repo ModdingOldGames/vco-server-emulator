@@ -1,0 +1,23 @@
+# made by ItemModelCheck room; do not edit
+room 1 1997999 grey-istanbul camp
+map 1026999 156.5 -67.5 8
+state fire copy burning|cold
+state chest player full|empty
+state loads player 0|1|2
+place keeper 158.886 -2.25 -66.568 230 0
+place quest 154.018 -2.152 -67.799 120 0
+place banner 159 1.775 -63.17 30 0
+place fire 156.5 -2.194 -67.5 30 0
+place story_loads 151.652 -2.152 -69.897 300 0
+trigger chest use 159.291 -2.152 -70.266 1.5 chest=full - keep chest=empty - chest -
+trigger load use 151.652 -2.152 -69.897 1.5 chest=empty&loads=0|1 - keep loads=+1 - dig -
+trigger douse use 155.85 -2.176 -68.626 1.5 fire=burning - keep fire=cold - look -
+trigger kindle use 155.85 -2.176 -68.626 1.5 fire=cold - keep fire=burning - look -
+block closed 156.5 -67.5 0.45 0.45 30 0 2 -
+block closed 150.18 -69.047 0.9 0.5 30 0 2 -
+block tent 156.214 -62.721 0.05 1.5 190 -2.292 0.208 -
+block tent 153.358 -62.217 0.05 1.5 190 -2.292 0.208 -
+block tent 155.038 -61.041 1.5 0.05 190 -2.292 0.208 -
+block table 161.281 -66.219 0.8 0.4 50 -2.611 -1.511 -
+block banner 159 -63.17 0.06 0.06 30 -2.525 1.775 -
+block chest 160.33 -70.866 0.4 0.25 300 -2.452 -1.552 -

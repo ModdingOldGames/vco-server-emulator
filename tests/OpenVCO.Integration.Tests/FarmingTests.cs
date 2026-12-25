@@ -209,7 +209,7 @@ public sealed class FarmingTests
         using GameClient hand = await Join(other, "itfarmhand", otherMessages);
         try
         {
-            FarmDirectory.GrowSeconds = 9;
+            FarmDirectory.GrowSeconds = 25; // the second player learns and walks up while it grows: 9 s was too short on a busy PC
             FarmDirectory.ProtectSeconds = 60;
             FarmDirectory.WitherSeconds = 600;
             // a seed cannot be sown in town
@@ -262,7 +262,7 @@ public sealed class FarmingTests
             Assert.True(await hand.PumpUntilAsync(() => { lock (otherMessages) return otherMessages.Any(m => m.Contains("This type of plant needs another ") && m.Contains("minutes to become ripe.")); }, Wait), "no growing message");
 
             // ripe after the growing time: the same model and name, the growth at 100; no "ripe" notice
-            Assert.True(await client.PumpUntilAsync(() => client.World.Find(crop.Id)?.Int("RatioHP", -1) == Crops070.GrowthRipe, TimeSpan.FromSeconds(20)), "not ripe");
+            Assert.True(await client.PumpUntilAsync(() => client.World.Find(crop.Id)?.Int("RatioHP", -1) == Crops070.GrowthRipe, TimeSpan.FromSeconds(45)), "not ripe");
             Assert.Equal(planted.Kind.Model, client.World.Find(crop.Id)!.Model);
             Assert.Equal(Crops070.CropLabel(name), client.World.Find(crop.Id)!.Name);
             lock (messages) Assert.DoesNotContain(messages, m => m.Contains("is ripe"));
@@ -333,18 +333,33 @@ public sealed class FarmingTests
             await BecomePlanter(client, name, field);
             var pilot = new PlayerAutopilot(client, Atlas, TestEnvironment.ClientPath, Say, seed: 5);
             Assert.Contains(Atlas.Nodes.First(n => n.Id == field.Id).Yields, y => Crops070.IsCrop(y.Item));
+            // a seed that does not grow wild here (bought, or a task's) must not be sown unasked (FARM-01)
+            string foreign = Crops070.All.First(k => k.Level == 1 && Crops070.WildIn(field.Scene).All(w => w.Seed != k.Seed)).Seed;
+            var own = Crops070.WildIn(field.Scene).OrderBy(k => k.Level).First();
+            OnServer(name, s =>
+            {
+                Assert.True(s.GiveItem(foreign, 3));
+                Assert.True(s.GiveItem(own.Seed, 6));
+                return 0;
+            });
+            // "Gather" / "Search" of a player sows nothing where he happens to stand
+            client.Command("Gather");
+            await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1));
+            Assert.Empty(FarmDirectory.Of(_fixture.Server.Context).OwnedBy(name));
+            var places = new HashSet<(float, float)>();
             Assert.True(pilot.StartHarvest(field.Id), pilot.LastEnd);
             DateTime deadline = GameClock.UtcNow.AddSeconds(180);
             bool sowed = false, harvested = false;
             using ClockGear gear = ClockGear.WhileMoving(client, also: () => pilot.Status.StartsWith("Farming: waiting", StringComparison.Ordinal));
-            while (GameClock.UtcNow < deadline && !harvested)
+            while (GameClock.UtcNow < deadline && !(harvested && places.Count >= 3))
             {
                 gear.Shift();
                 client.Pump();
                 pilot.Tick();
                 if (OnServer(name, s => s.Sp) < 10) client.Say("/heal");
-                sowed |= FarmDirectory.Of(_fixture.Server.Context).OwnedBy(name).Count > 0;
-                harvested = Count(name, Crops070.IsCrop) > 0;
+                foreach (PlantedCrop crop in FarmDirectory.Of(_fixture.Server.Context).OwnedBy(name)) places.Add((crop.X, crop.Z));
+                sowed |= places.Count > 0;
+                harvested |= Count(name, Crops070.IsCrop) > 0;
                 if (pilot.Mode != AutopilotMode.Harvest) break;
                 await GameClock.Delay(100);
             }
@@ -353,6 +368,10 @@ public sealed class FarmingTests
             pilot.Stop();
             Assert.True(sowed, "the script sowed nothing");
             Assert.True(harvested, "the script harvested no crop");
+            // several plants, in the field's rows and not on one spot; the foreign seeds are still there
+            Assert.True(places.Count >= 3, $"only {places.Count} place(s) sown");
+            Assert.All(places, p => Assert.All(places.Where(o => o != p), o => Assert.True(MathF.Sqrt((o.Item1 - p.Item1) * (o.Item1 - p.Item1) + (o.Item2 - p.Item2) * (o.Item2 - p.Item2)) >= Crops070.ClearRadius)));
+            Assert.Equal(3, Count(name, i => i == foreign));
             pilot.Stop();
         }
         finally

@@ -24,6 +24,10 @@ namespace OpenVCO.Client
         public static void SellItem(this GameClient c, int shopView, int view, int index, int count) => c.Command(TextCommands.Sell(shopView, view, index, count));
 
         public static void DiscardItem(this GameClient c, int view, int index) => c.Command("RemoveItem " + I(view) + " " + I(index));
+        /// <summary>Destroys pieces of a stack; the server checks that the article is still the one named.</summary>
+        public static void DestroyItem(this GameClient c, int view, int index, int amount, string article) => c.Command("RemoveItem " + I(view) + " " + I(index) + " " + I(amount) + " " + article);
+        /// <summary>Puts pieces of a stack on the ground.</summary>
+        public static void DropItem(this GameClient c, int view, int index, int amount, string article) => c.Command("DropItem " + I(view) + " " + I(index) + " " + I(amount) + " " + article);
 
         public static void TakeUp(this GameClient c, int view, int index, int count) => c.Command("TakeUp " + I(view) + " " + I(index) + " " + I(count));
 

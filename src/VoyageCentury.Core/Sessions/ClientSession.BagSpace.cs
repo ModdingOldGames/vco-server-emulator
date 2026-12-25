@@ -123,7 +123,7 @@ public sealed partial class ClientSession
     {
         if (!DrawsItemModels || !_inventorySent) return;
         string line = $"SlotUnlocks {BagCapacity} {ViewId.BagMaxSlots} {BagSpace.ShipCapacity(Character)} {ViewId.ShipArticleMaxSlots} "
-            + string.Join(" ", BagSpace.Unlocks.Select(u => $"{u.Key},{(u.Kind == SlotUnlockKind.Bag ? "bag" : "chest")},{u.Size},{u.Slots},{SlotUnlockState(u)}")) + " moves";
+            + string.Join(" ", BagSpace.Unlocks.Select(u => $"{u.Key},{(u.Kind == SlotUnlockKind.Bag ? "bag" : "chest")},{u.Size},{u.Slots},{SlotUnlockState(u)}")) + " drops moves";
         if (line == _slotStateSent) return;
         _slotStateSent = line;
         Send(UiPackets.Custom(line), "(slot unlocks)");

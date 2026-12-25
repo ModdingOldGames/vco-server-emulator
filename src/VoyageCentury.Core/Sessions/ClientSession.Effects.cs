@@ -158,7 +158,7 @@ public sealed partial class ClientSession
             }
             else if (player != null && Context.Data.Buffs.Find("BF2023") != null)
             {
-                player.ApplyBuff("BF2023", 5, "route " + key + " of " + Name);
+                player.ApplyBuff("BF2023", 5, "route " + key + " of " + Name, byPlayer: true);
                 LastProc = "HeartImpairing:" + key;
             }
         }
@@ -174,7 +174,7 @@ public sealed partial class ClientSession
             LastProc = proc.Kind + ":" + buff;
             if (proc.Kind == "Bleed") extra += Math.Max(1, proc.Amount);
             else if (proc.Kind == "Double") extra += dealt;
-            else if (proc.Kind == "Stun") target.ApplyBuff("BF0553", Math.Max(1, proc.Seconds), "proc of " + Name);
+            else if (proc.Kind == "Stun") target.ApplyBuff("BF0553", Math.Max(1, proc.Seconds), "proc of " + Name, byPlayer: true);
         }
         RouteProcsOnHit(target);
         return extra;

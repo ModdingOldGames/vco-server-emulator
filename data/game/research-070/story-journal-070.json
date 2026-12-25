@@ -130,7 +130,8 @@
    }
   ],
   "Notes": [
-   "Journal 'Corsica Golden Eye Smuggling Ship': Corsica's smugglers sail at ranks 1-3 only (seacombat.json traffic bases), Golden Eye is rank 4: the highest Corsica smuggler, Steel Tooth, stands in [deviation].", "Journal 'Adatolin Seville' = Adatol in Seville: pin 'Adatol' (Seville Tavern 1012004).",
+   "Journal 'Corsica Golden Eye Smuggling Ship': Corsica's smugglers sail at ranks 1-3 only (seacombat.json traffic bases), Golden Eye is rank 4: the highest Corsica smuggler, Steel Tooth, stands in [deviation].",
+   "Journal 'Adatolin Seville' = Adatol in Seville: pin 'Adatol' (Seville Tavern 1012004).",
    "'Hannibal War Diary' = 0.70 'Tome of Hannibal' IDName00000899, a level-3 treasure (the 2008 guide: Seville Port, Lisbon suburb, Barcelona city).",
    "task.ini has no 4049000 ending."
   ]
@@ -312,7 +313,8 @@
   ],
   "Notes": [
    "Journal 'Amboin Istanbul' = Ambo in Istanbul: pin Istanbul City 1026001.",
-   "Lamp of Aladdin IDName00004400 is a level-2 treasure (treasures.json).", "Journal 'Nanyang Tiger Armed Ships' = South Sea Tiger Armed Ship (the South Sea battlefield).",
+   "Lamp of Aladdin IDName00004400 is a level-2 treasure (treasures.json).",
+   "Journal 'Nanyang Tiger Armed Ships' = South Sea Tiger Armed Ship (the South Sea battlefield).",
    "task.ini has no 4139000 ending."
   ]
  },
@@ -574,7 +576,8 @@
     "Scene": 1024001,
     "Offer": "Give me two days with this glass, then call on me again here in Athens.",
     "Done": "I have watched every night. Galileo is right, and the Church will not forgive him for it.",
-    "Note": "wait step (2 days); no object named"
+    "Note": "the 0.70 line names the wait (2 game days)",
+    "WaitDays": 2
    },
    {
     "Key": 5050300,
@@ -858,7 +861,8 @@
     "Scene": 1011001,
     "Offer": "Give the English two days, then call on me again here in Lisbon.",
     "Done": "Britain sent an envoy, but he seems cold to the alliance.",
-    "Note": "wait step (2 days)"
+    "Note": "the 0.70 line names the wait (2 game days)",
+    "WaitDays": 2
    },
    {
     "Key": 5100700,
@@ -1091,7 +1095,8 @@
     "Scene": 1022001,
     "Offer": "I cannot rest until she answers. Call on Gisippus again in a day or so and ask if she has written.",
     "Done": "Ah, you again, and welcome. My sister has written back, and gladly.",
-    "Note": "'One day later' wait not modelled; plain return visit."
+    "Note": "the 0.70 line names the wait (1 game days)",
+    "WaitDays": 1
    },
    {
     "Key": 5130600,
@@ -1309,7 +1314,8 @@
     "Scene": 1007001,
     "Offer": "Wait two days in London and I shall have the Crown's answer.",
     "Done": "London has sent Istanbul its reply. Go and tell Sir Ali.",
-    "Note": "Two-day wait not modelled."
+    "Note": "the 0.70 line names the wait (2 game days)",
+    "WaitDays": 2
    },
    {
     "Key": 5150700,
@@ -1669,7 +1675,8 @@
     "Scene": 1011001,
     "Offer": "The ship will take some twelve days to build. Come back then and see me off.",
     "Done": "She is ready, and so am I. Fair winds to you, my friend.",
-    "Note": "Twelve-day wait not modelled."
+    "Note": "the 0.70 line names the wait (12 game days)",
+    "WaitDays": 12
    }
   ],
   "Ending": 5209000,
@@ -3101,7 +3108,17 @@
     "Count": 1,
     "Note": "Porcelain sold by Traders; story article 4523 Chinese China has no source",
     "Offer": "A Venetian sold Her Majesty a fake antique. A true Chinese porcelain might soften her; bring one.",
-    "Done": "We will test it for a day. If it is genuine, I will answer you."
+    "Done": "Thank you. We will test it for a day, then I will answer you."
+   },
+   {
+    "Key": 5430350,
+    "Kind": "Talk",
+    "Npc": "Edward",
+    "Scene": 1007001,
+    "WaitDays": 1,
+    "Offer": "The porcelain is being tested. Come back to me in London in a day, and I will tell you what they found.",
+    "Done": "It is genuine, and Her Majesty is pleased.",
+    "Note": "the wait of line 5430300: one game day after the porcelain; no line of its own"
    },
    {
     "Key": 5430400,
@@ -3187,9 +3204,10 @@
     "Kind": "Talk",
     "Npc": "Drake",
     "Scene": 1007001,
-    "Note": "three-day wait",
+    "Note": "the 0.70 line names the wait (3 game days)",
     "Offer": "Wait three days, and I will have new orders for you.",
-    "Done": "The plans are made. Listen well."
+    "Done": "The plans are made. Listen well.",
+    "WaitDays": 3
    },
    {
     "Key": 5440550,

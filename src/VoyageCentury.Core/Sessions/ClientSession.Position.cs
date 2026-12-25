@@ -39,7 +39,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>The port to come ashore in (the last port sailed from, else the port this sea belongs to, else the start
-    /// scene) and the spot beside its Docker (the dock's sail link), or null for the scene's spawn point.</summary>
+    /// scene) and the spot beside its Docker (SceneLinkData.AshoreAt), or null for the scene's spawn point.</summary>
     private (int Scene, float[]? Position) PortLanding(int? seaScene = null)
     {
         int sea = seaScene ?? Scene;
@@ -50,6 +50,7 @@ public sealed partial class ClientSession
         if (port == 0 || !Context.Data.Scenes.Exists(port)) port = WorldSettings.StartScene;
         SceneLink? dock = Links.SailFrom(port) ?? Links.Links.FirstOrDefault(link => link.Sail && link.Scene / 1000 == port / 1000 && Context.Data.Scenes.Exists(link.Scene));
         if (dock == null) return (port, null);
-        return (dock.Scene, [dock.X, dock.Y, dock.Z]);
+        (float x, float y, float z) = Links.AshoreAt(dock);
+        return (dock.Scene, [x, y, z]);
     }
 }

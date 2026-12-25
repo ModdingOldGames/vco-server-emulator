@@ -290,8 +290,14 @@ public sealed partial class ClientSession
         }
         ItemStack piece = item.Clone();
         piece.Amount = 1;
+        // the piece worn so far needs a place: the one this piece leaves, or another
+        if (pet.Equipment.TryGetValue(gear.Slot, out ItemStack? worn) && !(item.Amount == 1 && !Unstackable(worn.Name)) && !HasRoomFor(worn.Name, 1, worn))
+        {
+            SystemMessage("Your bag is full.", SystemMessageKind.Prompt);
+            return false;
+        }
         TakeFromBag(index, 1, "(pet gear on)");
-        if (pet.Equipment.Remove(gear.Slot, out ItemStack? old)) ReceiveIntoBag(old.Name, old.Photo, 1, "(pet gear off)");
+        if (pet.Equipment.Remove(gear.Slot, out ItemStack? old)) ReceiveIntoBag(old.Name, old.Photo, 1, "(pet gear off)", old);
         pet.Equipment[gear.Slot] = piece;
         Save();
         UpdatePet(PetProperties(pet));
@@ -305,13 +311,13 @@ public sealed partial class ClientSession
     {
         PetRecord? pet = ActivePet;
         if (pet == null || !pet.Equipment.TryGetValue(cell, out ItemStack? piece)) return false;
-        if (!HasRoomFor(piece.Name))
+        if (!HasRoomFor(piece.Name, 1, piece))
         {
             SystemMessage("Your bag is full.");
             return false;
         }
         pet.Equipment.Remove(cell);
-        ReceiveIntoBag(piece.Name, piece.Photo, 1, "(pet gear off)");
+        ReceiveIntoBag(piece.Name, piece.Photo, 1, "(pet gear off)", piece);
         Save();
         UpdatePet(PetProperties(pet));
         SendPetInfo(pet);
@@ -325,7 +331,7 @@ public sealed partial class ClientSession
     {
         if (ActivePet != null)
         {
-            SystemMessage("Before you can use it you must first take your pet back.");
+            SystemMessage("Call your pet back first, then use it.");
             return false;
         }
         pet ??= OwnedPets().Where(p => p.BagSlots < PetRule.MaxBagSlots).OrderBy(p => p.BagSlots).FirstOrDefault();
@@ -362,7 +368,7 @@ public sealed partial class ClientSession
             SystemMessage(pet.BagSlots == 0 ? $"{pet.Name} has no bag yet: use a pet enlargement bag." : $"{pet.Name}'s bag is full.");
             return false;
         }
-        pet.Bag[slot] = item.Clone();
+        pet.Bag[slot] = WithReadings(item.Clone());
         TakeFromBag(index, item.Amount, "(into the pet bag)");
         Save();
         RefreshLoad();
@@ -376,7 +382,7 @@ public sealed partial class ClientSession
     {
         PetRecord? pet = ActivePet;
         if (pet == null || !pet.Bag.TryGetValue(slot, out ItemStack? item)) return false;
-        if (!HasRoomFor(item.Name, item.Amount))
+        if (!HasRoomFor(item.Name, item.Amount, item))
         {
             SystemMessage("Your bag is full.");
             return false;

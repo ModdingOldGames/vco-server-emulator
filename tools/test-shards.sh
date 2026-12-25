@@ -10,8 +10,8 @@
 # 5 s. Heavy classes go first, each onto the lightest shard. Every test has a hard limit (OPENVCO_TEST_HANG, default 15
 # minutes, a dotnet test --blame-hang-timeout): a test that hangs past it ends its shard's test host instead of holding
 # the run. Needs VCO_CLIENT_PATH (or the usual client install lookup) as the tests do. Exit code: 0 when every
-# shard passed. A shard without a failure deletes its own scratch folders (openvco-* in the temp folder, TestFolders); after a
-# failure they stay for their server logs. OPENVCO_KEEP_TEST_FOLDERS=1 keeps them always.
+# shard passed. A passed test's own scratch folders (openvco-* in the temp folder, TestFolders) are deleted soon after it; a failed test's
+# stay for their server logs, with the shared server's of that shard. OPENVCO_KEEP_TEST_FOLDERS=1 keeps them all.
 set -euo pipefail
 
 shards=4

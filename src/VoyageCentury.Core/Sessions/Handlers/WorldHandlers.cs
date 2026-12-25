@@ -21,6 +21,7 @@ public sealed class MoveHandler : IMessageHandler
             session.StopAutoAttack();
             session.StopAutoGather();
             session.StopLootWalk();
+            session.StopGroundPick();
             session.OnSeaSteered();
             if (session.Resting) session.StopResting();
             session.MoveTo(x, z);
@@ -69,6 +70,8 @@ public sealed class InteractHandler : IMessageHandler
         if (session.OnLinkClicked(target)) return;
 
         if (session.OnGatherSpotClicked(target)) return;
+        if (session.OnGroundItemClicked(target)) return;
+        session.StopGroundPick();
 
         if (data.Monsters.TryGetValue(target, out MonsterDefinition? monster) && monster.Scene == session.Scene && session.MaySee(monster))
         {
@@ -199,6 +202,7 @@ public sealed class TextCommandHandler : IMessageHandler
             session.StopAutoAttack();
             session.StopAutoGather();
             session.StopLootWalk();
+            session.StopGroundPick();
             session.OnSeaSteered();
             if (session.Resting) session.StopResting();
             session.FollowPath(points);

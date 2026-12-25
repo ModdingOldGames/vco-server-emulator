@@ -25,6 +25,13 @@ namespace OpenVCO.Bots.Behaviours
 
         public static int Engaged(BotContext c) => c.Memory.TryGetValue(EngagedKey, out object? id) && id is int value ? value : 0;
 
+        /// <summary>Memory key: the monster the bot last struck or shot at, and when.</summary>
+        private const string SwingKey = "last-swing";
+
+        /// <summary>The monster the bot is striking or shooting at now (its last swing under three seconds ago), else 0.</summary>
+        public static int Striking(BotContext c)
+            => c.Memory.TryGetValue(SwingKey, out object? value) && value is ValueTuple<int, double> swing && c.Time - swing.Item2 < 3 ? swing.Item1 : 0;
+
         /// <summary>Highest monster level the bot dares to fight: grows with the total skill level.</summary>
         public static int MaxMonsterLevel(BotContext c) => Math.Max(0, c.See.TotalLevel / 6);
 
@@ -55,6 +62,7 @@ namespace OpenVCO.Bots.Behaviours
             if (c.Time >= nextSwing)
             {
                 c.Client.Attack(monster.Id);
+                c.Memory[SwingKey] = (monster.Id, c.Time);
                 nextSwing = c.Time + 0.9;
                 return; // the click selects the target on the server (SkillTarget) before a stunt follows
             }

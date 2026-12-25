@@ -114,6 +114,10 @@ and bosses (the Hurricane Island vault and the Mayan rescue chests above are the
 five smaller instances each floor boss can also drop [[item:DJ007069|Rare Gold]] (see the table at the top); a copy
 you entered alone gives none. There is no limit on how often you can go in.
 
+Two of them hold profession outfits, very rarely. In the Mallorca Caves the Vampire Bat, the Giant Lizard and the Dragon
+Lizard can drop ordinary clothes of skill level 25, 35 and 45. In the Taj Mahal the Phantom Lord can drop a hat of
+level 55. The piece is always cut for you, but it may belong to any profession. Verne's quests remain the surer way.
+
 The instance quests add to that:
 
 <!-- gen:instances-quests 86 118 119 90150 623 624 625 -->

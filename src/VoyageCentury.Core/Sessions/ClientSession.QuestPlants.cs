@@ -28,7 +28,7 @@ public sealed partial class ClientSession
     {
         int wanted = 0;
         foreach (QuestProgress progress in Character.Quests)
-            if (QuestBook.Find(progress.Id) is { } quest && BeginnersPlantTask(quest))
+            if (QuestBook.TaskOf(progress) is { } quest && BeginnersPlantTask(quest))
                 wanted += quest.Requires.Where(i => i.Name == crop).Sum(i => i.Amount) + (quest.Requires.Count == 0 && quest.Item == crop ? quest.Count : 0);
         return wanted == 0 ? 0 : Math.Max(0, wanted - Owned(crop) - StoredAmount(crop));
     }
@@ -46,7 +46,7 @@ public sealed partial class ClientSession
     /// <summary>The nearest standing plant an open beginners' task lacks, within reach of the Search command.</summary>
     private GatherSpot? TaskPlantInReach()
     {
-        if (Mover == null || AtSea || !Character.Quests.Any(p => QuestBook.Find(p.Id) is { } q && BeginnersPlantTask(q))) return null;
+        if (Mover == null || AtSea || !Character.Quests.Any(p => QuestBook.TaskOf(p) is { } q && BeginnersPlantTask(q))) return null;
         (float x, float z) = Mover.Now();
         return StandingPlants(Scene).Where(spot => TaskPlant(spot) != null)
             .Select(spot => (spot, distance: MathF.Sqrt((spot.X - x) * (spot.X - x) + (spot.Z - z) * (spot.Z - z))))
@@ -98,16 +98,27 @@ public sealed partial class ClientSession
         }).ToArray();
     }
 
-    /// <summary>Why nothing can be picked here: the clicked plant (without one, the easiest of the district), what it needs and
-    /// what the worker has.</summary>
-    private string CannotPickMessage(GatherSpot? spot, List<NodeYield> yields, int cap, ItemStack? tool)
+    /// <summary>Highest plant level this hoe reaches.</summary>
+    private int PlantLevelCap(ItemStack? hoe) => hoe != null && ToolLevelCap(hoe.Name) is > 0 and int max ? max : int.MaxValue;
+
+    private bool CanPick(CropKind kind, ItemStack? hoe)
+        => Gameplay.Gathering.CanCollect(kind.Level, SkillLevel(PlantingSkill), GatherStudyLevel(PlantingSkill), PlantLevelCap(hoe));
+
+    /// <summary>Why this plant cannot be picked: what it needs, what the worker has, and the best plant of the district that he
+    /// can pick.</summary>
+    private string CannotPickMessage(ResourceNode field, CropKind wanted, ItemStack? hoe)
     {
-        CropKind? clicked = spot == null ? null : KindOf(spot);
-        NodeYield wanted = yields.FirstOrDefault(y => y.Item == clicked?.Seed) ?? yields.MinBy(y => y.Level)!;
-        string plant = ItemName(Crops070.BySeed(wanted.Item)?.Crop ?? wanted.Item);
-        int need = 1 + (wanted.Level - 1) * Gameplay.Gathering.LevelsPerMaterialLevel, level = SkillLevel(PlantingSkill);
-        return level < need
-            ? $"To pick {plant} you need Planting level {need}; yours is {level}. Picking and sowing easier plants raises it."
-            : $"Your {ItemLabel(tool?.Name ?? "")} is good for plants up to level {cap}; {plant} is level {wanted.Level}. You need a better hoe.";
+        string plant = ItemName(wanted.Crop);
+        CropKind? fitting = Crops070.WildIn(field.Scene).Where(kind => CanPick(kind, hoe)).MaxBy(kind => kind.Level);
+        string? other = fitting == null ? null : ItemName(fitting.Crop);
+        // picking goes by the Planting level (GatheringRules.CanCollect), sowing by Botany Study (CannotSow)
+        int need = 1 + (wanted.Level - 1) * Gameplay.Gathering.LevelsPerMaterialLevel, level = SkillLevel(PlantingSkill), cap = PlantLevelCap(hoe);
+        if (level < need)
+            return other == null
+                ? $"To pick {plant} you need Planting level {need}; yours is {level}. Picking and sowing easier plants raises it."
+                : $"To pick {plant} you need Planting level {need}; yours is {level}. You can pick {other} here.";
+        return other == null
+            ? $"Your {ItemLabel(hoe?.Name ?? "")} is good for plants up to level {cap}; {plant} is level {wanted.Level}. You need a better hoe."
+            : $"Your {ItemLabel(hoe?.Name ?? "")} is good for plants up to level {cap}; {plant} is level {wanted.Level}. You need a better hoe. You can pick {other} here.";
     }
 }

@@ -72,7 +72,7 @@ namespace OpenVCO.Formats.Ui
         }
 
         /// <summary>Replaces the 0x03 space marker and trims.</summary>
-        public static string Clean(string text) => text.Replace('\u0003', ' ').Trim();
+        public static string Clean(string text) => I18n.TextFixes.Quotes(I18n.TextFixes.Apply(text.Replace('\u0003', ' ').Trim()));
 
         /// <summary>
         /// Loads the standard tables of an install: English idres (TextList, ui, namelist), then Language.ini.

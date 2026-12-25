@@ -71,6 +71,22 @@ public sealed class CraftingAuditTests
         lock (_scripts[client]) return _scripts[client].ToList();
     }
 
+    // The compose window's "Need 12 Level 7 Pure White Lotus": the article's own level, not its place among all crops (323).
+    [ClientInstallFact]
+    public void A_recipe_names_its_materials_with_their_own_level()
+    {
+        var wrong = new List<string>();
+        foreach (RecipeIngredient ingredient in Book.ByName.Values.SelectMany(r => r.Ingredients))
+        {
+            int shown = ClientSession.NeedLevel(ingredient, Data.NameOf), own = ItemCatalog.Number(ingredient.Name, "Level");
+            if (shown > 0 && own > 0 && shown != own) wrong.Add($"{Data.NameOf(ingredient.Name)}: {shown}, not {own}");
+            if (shown > 20) wrong.Add($"{Data.NameOf(ingredient.Name)}: level {shown}");
+        }
+        Assert.True(wrong.Count == 0, string.Join("; ", wrong.Distinct()));
+        RecipeIngredient lotus = Book.ByName["IDName00003659"].Ingredients.Single();
+        Assert.Equal(7, ClientSession.NeedLevel(lotus, Data.NameOf));
+    }
+
     private static async Task Pump(GameClient client, int ms = 400) => await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(ms));
 
     private static async Task GoAsync(GameClient client, int scene)
@@ -124,6 +140,7 @@ public sealed class CraftingAuditTests
 
         client.Command("MakingItem " + recipe.Name);
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "have not learned"), Wait), "crafted without the drawing");
+        Assert.True(Heard(client, "shows where to find it"), "the message does not say where to look for the drawing");
 
         int slot = SlotOf(client, ViewId.BagItems, drawing);
         Assert.NotEqual(0, slot);
@@ -177,6 +194,77 @@ public sealed class CraftingAuditTests
         Assert.True(Heard(client, "You receive"), "no [Gain] line for the product");
     }
 
+    // Cod 2026-12-24 SHIP-13: ship building takes the smith's hammers (Almanac 1.09, 2008: "Foundry or Ship-building").
+    [ClientInstallFact]
+    public void Every_craft_that_needs_a_tool_can_buy_one_its_worker_may_hold()
+    {
+        var sold = Data.Npcs.Values.Where(n => n.Shop != null && n.Event.Length == 0).SelectMany(n => n.Shop!.Values.SelectMany(v => v)).ToHashSet();
+        var stuck = Book.All.Where(r => Book.NeedsTool(r) && !RecipeBook.ToolsOf(r.Category)
+            .Any(t => sold.Contains(t) && Book.ToolFits(t, r) && RecipeBook.ToolSkillLevel(t) <= Math.Max(1, r.SkillLevel))).Select(r => r.Name).ToList();
+        Assert.True(stuck.Count == 0, "no tool for " + string.Join(", ", stuck));
+        Assert.All(Book.All.Where(r => r.Category == "SKILL_SHIPBUILDING"), r => Assert.True(Book.NeedsTool(r)));
+        // the full bots carry the same list
+        foreach (string skill in Book.Rules.ToolSkills)
+            Assert.Equal(RecipeBook.ToolsOf(skill).ToArray(), OpenVCO.Bots.Behaviours.CraftBehaviour.CraftTools[skill]);
+    }
+
+    [ClientInstallFact]
+    public void Every_city_with_a_shipyard_sells_a_first_hammer()
+    {
+        var inUse = Data.Npcs.Values.Where(n => n.Event.Length == 0).ToList();
+        var sells = inUse.Where(n => n.Shop != null && n.Shop.Values.Any(v => v.Contains("IDName00003406"))).Select(n => n.Scene / 1000).ToHashSet();
+        var yards = inUse.Where(n => n.Name == "Shipyard Boss").Select(n => n.Scene / 1000).Distinct().Where(c => c != 1900).ToList(); // 1900: the prologue
+        Assert.True(yards.Count > 40, yards.Count + " cities with a shipyard");
+        Assert.Equal([], yards.Where(c => !sells.Contains(c)));
+    }
+
+    [ClientInstallFact]
+    public async Task Ship_building_needs_the_hammer_in_hand_and_wears_it()
+    {
+        using GameClient client = await JoinAsync("itcrafthammer");
+        await GoAsync(client, 1024001);
+        RecipeDefinition recipe = Book.ByName["IDName00003992"]; // Fire Swordfish Figurehead, the first ship-building task
+        const string hammer = "IDName00003406";
+        lock (World.Sync)
+        {
+            ClientSession s = Session(client);
+            s.GrantSkill("SKILL_SHIPBUILDING", 90); // well above the recipe: at most a few failures
+            Assert.Equal(1, s.Bags[ViewId.BagEquip].Values.Concat(s.Items.Values).Count(i => i.Name == hammer)); // the tutor's gift
+            if (recipe.Drawing.Length > 0) s.Character.Drawings.Add(recipe.Drawing);
+            foreach (RecipeIngredient ingredient in recipe.Ingredients) Assert.True(s.GiveItem(ingredient.Name, ingredient.Amount));
+            s.SetSp(s.MaxSp);
+        }
+        Forget(client);
+        client.Command("MakingItem " + recipe.Name);
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "in your hand to compose this"), Wait), "built without the hammer in hand");
+        lock (World.Sync)
+        {
+            ClientSession s = Session(client);
+            foreach (RecipeIngredient ingredient in recipe.Ingredients) Assert.True(Carried(s, ingredient.Name) >= ingredient.Amount, "materials taken");
+            s.MoveGear(ViewId.BagEquip, s.Bags[ViewId.BagEquip].First(p => p.Value.Name == hammer).Key);
+        }
+        Forget(client);
+        client.Command("MakingItem " + recipe.Name);
+        Assert.True(await client.PumpUntilAsync(() => Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal) || m.Text.StartsWith("MakingItemFailed", StringComparison.Ordinal)),
+            TimeSpan.FromSeconds(recipe.Seconds + 8)), "no compose result");
+        lock (World.Sync) Assert.Equal(1, Session(client).Bags[ViewId.Equipped].Values.Single(i => i.Name == hammer).Wear);
+    }
+
+    // Cod 2026-12-24 GATHER-01: ore and trees carry the 0.70 names of the objects, not the district's.
+    [ClientInstallFact]
+    public async Task Ore_heaps_and_trees_are_called_what_they_are()
+    {
+        using GameClient client = await JoinAsync("itcraftnames");
+        await GoAsync(client, 1024999);
+        var names = new HashSet<string>();
+        await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        foreach (Entity e in client.World.Entities.Values.Where(e => e.Id >= ClientSession.FirstGatherSpotId && e.Id < FarmDirectory.FirstCropId)) names.Add(e.Name);
+        Assert.Contains("Ore stack", names);
+        Assert.Contains("Tree", names);
+        Assert.DoesNotContain("Mining District", names);
+        Assert.DoesNotContain("Timber Felling District", names);
+    }
+
     [ClientInstallFact]
     public async Task Failed_ship_building_loses_every_material_and_out_of_SP_refuses()
     {
@@ -191,8 +279,10 @@ public sealed class CraftingAuditTests
                 ClientSession s = Session(client);
                 s.GrantSkill("SKILL_SHIPBUILDING", Math.Max(1, recipe.SkillLevel));
                 if (recipe.Drawing.Length > 0) s.Character.Drawings.Add(recipe.Drawing);
+                s.MoveGear(ViewId.BagEquip, s.Bags[ViewId.BagEquip].First(p => RecipeBook.Serves(p.Value.Name, recipe.Category)).Key); // the tutor's hammer
                 foreach (RecipeIngredient ingredient in recipe.Ingredients) Assert.True(s.GiveItem(ingredient.Name, ingredient.Amount));
                 s.SetSp(Book.Rules.SpCost - 1);
+                s.MarkInCombat(); // no natural recovery before the command arrives (about once in 300 runs it gave the missing SP)
             }
             client.Command("MakingItem " + recipe.Name);
             Assert.True(await client.PumpUntilAsync(() => Heard(client, "enough SP"), Wait), "composed without SP");

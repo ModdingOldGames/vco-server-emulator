@@ -145,6 +145,28 @@ public static class GeneratedContent
         return pictures;
     }
 
+    /// <summary>The articles whose picture was decided after everything else (item-pictures.json "Articles"): the number the BBO server
+    /// sends for the article where it was seen, else the row it belongs to or our choice; Class and Source say which. It wins over
+    /// items.json, itemprops.json and seanpcs.json, and over the number a stored stack carries.</summary>
+    public static Dictionary<string, int> DecidedPictures(EmulatorSettings settings)
+    {
+        string path = settings.Resolve("data\\game\\item-pictures.json");
+        var pictures = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (!File.Exists(path)) return pictures;
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+            if (document.RootElement.TryGetProperty("Articles", out JsonElement rows))
+                foreach (JsonElement row in rows.EnumerateArray())
+                    if (row.GetProperty("Photo").GetInt32() is > 0 and var photo) pictures[row.GetProperty("Key").GetString()!] = photo;
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException or KeyNotFoundException or InvalidOperationException)
+        {
+            Log.Warn("Content", $"item-pictures.json not read: {exception.Message}");
+        }
+        return pictures;
+    }
+
     /// <summary>Shop price of a buff article (the item mall's points have no silver price) [server].</summary>
     public const int BuffArticlePrice = 20000;
 

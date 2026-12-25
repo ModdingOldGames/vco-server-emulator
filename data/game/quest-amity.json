@@ -29,13 +29,6 @@
       },
       "Source": "0.70 ebooktask [EB030803] (Tortue Pirate Quests) [client, high]; BBO quest rewards (research-070/bbo/bbo_quest_rewards.csv rows 15-20: 'Caribbean Pirate Amity +1/+5') [high]: 'To Improve Relations: Trade Voucher*100, Friendship with Caribbean pirate +5' (our 66 asks 100 vouchers)"
     },
-    "258": {
-      "Quest": "Strike Smugglers",
-      "Nations": {
-        "Greece": 4
-      },
-      "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 87 'Strike Smugglers': Greece +4; https://web.archive.org/web/20090216162914/http://vc.igg.com/getting/index.php?ac=36) [high]; on the chain's last step 258 [server]"
-    },
     "507": {
       "Quest": "Rampant pirates: Innocent Montreuil",
       "Nations": {
@@ -71,12 +64,26 @@
       },
       "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 46 'The Koran in the Blue Mosque': Ottoman +10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 536 [server]"
     },
+    "60301": {
+      "Quest": "Going to Africa",
+      "Nations": {
+        "Holy Roman Empire": 8
+      },
+      "Source": "17173 alliance table sec5 #605 (http://hhsj.17173.com/mission/zhanmeng_1.htm, 2005-2007) [high]: Holy Roman Empire +8; the last step starts at King in Dakar, so the nation is named here [server]"
+    },
     "60801": {
       "Quest": "Task of the Port",
       "Nations": {
         "Dutch Republic": 8
       },
       "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 152 'Task of the Port': Holland +8; https://web.archive.org/web/20090216162914/http://vc.igg.com/getting/index.php?ac=36) [high]; on the chain's last step 60801 [server]"
+    },
+    "62606": {
+      "Quest": "Fetching Medicine",
+      "Nations": {
+        "Ottoman Empire": 4
+      },
+      "Source": "17173 alliance table sec5 #556 (http://hhsj.17173.com/mission/zhanmeng_1.htm, 2005-2007) [high]: Ottoman Empire +4; the last step starts at Doctor Arrigo in Tripoli, so the nation is named here [server]"
     },
     "65301": {
       "Quest": "Help the Old Woman",
@@ -135,6 +142,20 @@
       },
       "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 29 'The alliance with Britain : Queen's regret': Portugal 10; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5100500 [server]"
     },
+    "5110650": {
+      "Quest": "Increase the taxation on affiliated countries: Tyranny (7/7)",
+      "Nations": {
+        "Ottoman Empire": 5
+      },
+      "Source": "BBO live log 2026-12, checkpoint 20261225T0655Z (session 511, 20 -> 25) [n=1]; no 0.70 or 2005-2009 source names an amity for it; owner 2026-12-25"
+    },
+    "5120450": {
+      "Quest": "Increase the taxes for affiliated nations: Combat violence against violence (5/5)",
+      "Nations": {
+        "Ottoman Empire": 5
+      },
+      "Source": "BBO live log 2026-12, checkpoint 20261225T0655Z (session 522, 30 -> 35) [n=1]; no 0.70 or 2005-2009 source names an amity for it; owner 2026-12-25"
+    },
     "5131500": {
       "Quest": "Helpless Love (2/2)",
       "Nations": {
@@ -185,6 +206,13 @@
       },
       "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 60 'The reason for inferior wine: Investigate the truth of inferior wine': Ottoman +10, Britain +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5210800 [server]"
     },
+    "5260250": {
+      "Quest": "Change of fate (4/4)",
+      "Nations": {
+        "Portugal": -5
+      },
+      "Source": "BBO live log 2026-12, checkpoint 20261225T0655Z (session 606, 20 -> 15) [n=1]; no 0.70 or 2005-2009 source names an amity for it; owner 2026-12-25"
+    },
     "5270250": {
       "Quest": "Seek for rare treasure (2/2)",
       "Nations": {
@@ -200,12 +228,34 @@
       },
       "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 39 'Ambition to Venice : Choice': Marchant Alliance +5, Ottoman -2, Merchant Alliance +5, Ottoman -2; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5300600 [server]"
     },
+    "5370600": {
+      "Quest": "The struggle under Kiz Kulesi (6/6)",
+      "Nations": {
+        "Ottoman Empire": 15
+      },
+      "Source": "BBO live log 2026-12, checkpoint 20261225T0655Z (sessions 545 and 551, +5 and +10 for the two halves BBO makes of it) [n=1]; no 0.70 or 2005-2009 source names an amity for it; owner 2026-12-25"
+    },
     "5380300": {
       "Quest": "Stonehenge (2/2)",
       "Nations": {
         "England": 5
       },
       "Source": "IGG quest table 2009 (data/game/research-070/igg-site/quests_found.csv line 31 'Stonehenge': Britain +5; https://web.archive.org/web/20090206232917/http://vc.igg.com/getting/index.php?ac=35) [high]; on the chain's last step 5380300 [server]"
+    },
+    "5430700": {
+      "Quest": "The carnival in Venice (7/7)",
+      "Nations": {
+        "Merchant Alliance": 10,
+        "England": 5
+      },
+      "Source": "BBO live log 2026-12, checkpoint 20261225T0655Z (sessions 559 and 582, Merchant +5 twice for the two halves, England +5 in the first) [n=1]; no 0.70 or 2005-2009 source names an amity for it; owner 2026-12-25"
+    },
+    "5440900": {
+      "Quest": "Comprehensive war of Europe (9/9)",
+      "Nations": {
+        "England": 3
+      },
+      "Source": "BBO live log 2026-12, checkpoint 20261225T0655Z (session 586, 9 -> 12, in the English alliance half) [n=1]; no 0.70 or 2005-2009 source names an amity for it; owner 2026-12-25"
     }
   }
 }

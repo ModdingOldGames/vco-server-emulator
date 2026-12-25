@@ -7,11 +7,11 @@ the research tables, then fixed in the server, the content generator, the bots a
 
 ## 1. What 0.70 has
 
-| Craft (skill) | Compose icon (fun.ini, commandtype 1) | makingitem.ini sections | Recipes the server builds | Tool in hand |
+| Craft (skill) | Compose icon (fun.ini, commandtype 1) | makingitem.ini sections | Recipes the server builds | Tool worn |
 |---|---|---|---|---|
-| Sewing (SKILL_SEWING): clothes, hats, cloth, sails | fun6-9 (the four crafts) | 327 | 198 | sewing kit (Inferior / plain / High-level) |
-| Forging / Foundry (SKILL_FOUNDRY): weapons, cannons, anchors, metal | fun6-9 | 220 (+20 "level 100 Foundry") | 164 | hammer (Inferior / plain / High-level) |
-| Alchemy (SKILL_ALCHEMY): potions, poisons | fun6-9 | 23 | 12 | vessel (Inferior / plain / High-level) |
+| Sewing (SKILL_SEWING): clothes, hats, cloth, sails | fun6-9 (the four crafts) | 327 | 198 | sewing kit (Inferior / plain / High-level), badge slot |
+| Forging / Foundry (SKILL_FOUNDRY): weapons, cannons, anchors, metal | fun6-9 | 220 (+20 "level 100 Foundry") | 164 | hammer (Inferior / plain / High-level), weapon hand |
+| Alchemy (SKILL_ALCHEMY): potions, poisons | fun6-9 | 23 | 12 | vessel (Inferior / plain / High-level), badge slot |
 | Ship building (SKILL_SHIPBUILDING): ship parts, figureheads, armour | fun6-9 | 118 | 30 | none |
 | Mining (SKILL_MINING): smelting ore into metal | fun10 | 12 | 10 | none |
 | Timber felling (SKILL_LUMBER): logs into timber | fun11 | 10 | 10 | none |
@@ -30,8 +30,19 @@ in-game processing; it is not emulated.
 - UILogic_Main.dll sends `QMI <item>` for the needs and `MakingItem <item>` / `MakingItem <item> 1` (cbxRecover ticked) [RE].
 - formatstring.ini [client]: compose_condition1 "Need${2}Level${0}${1}(lack${3})", compose_ok "${0} Assembly succeed!",
   compose_error "${0} Assembly failed!".
-- No NPC or workbench: compose anywhere, with the drawing learned and the tool in hand (vc.woniu.com cjwt FAQ, 17173 guide
-  13 [medium]; ru-forum 2007-07 craft guide "hammer in hands, right-click the recipe, press F" [medium]).
+- No NPC or workbench: compose anywhere, with the drawing learned and the tool worn (vc.woniu.com cjwt FAQ, 17173 guide
+  13 [medium]). The hammer is held in the weapon hand (ru-forum 2007-07 craft guide "hammer in hands, right-click the
+  recipe, press F" [medium]; BBO's item records give all three hammers ArmType 1, as the pickaxe).
+- The sewing kit and the vessel go to the **badge slot** (cell 4), not the hand: seen live in BBO, reported by the owner
+  2026-12-24; BBO's item records give all three vessels ArmType 6 (no record of a sewing kit), and Sina's equipment guide
+  (games.sina.com.cn, 2005-04-26) names a cell for auxiliary articles, "sewing kit, telescope", beside the weapon cell for
+  weapons, hoe, pickaxe, axe and hammer. Up to rc12 they went to the
+  weapon hand, which was our estimate from the hammer. An older save's copy moves to the badge slot, else to the bag, else
+  to the warehouse with a notice (RehomeWornAccessories).
+- Second badge cell (cell 9, RoleEquip8): 0.70's interface_main.ini draws it with the badge cell's picture and Suspend.ini gives both
+  the hover text "Auxiliary Articles Equipped Here". A vessel, sewing kit or telescope goes there and leaves the badge on; a
+  badge goes to cell 4 only, never two at once (owner 2026-12-25). Until then a second badge or a telescope landed in cell 8,
+  the outfit's (RoleEquip7 "ChangeSuite"); an older save's copy moves to its own cell, the bag or the warehouse.
 - Animation: ActGroup.ini has no compose action; the craft tools' weapon models (ini/objects/weapon/0/4001220-4001280)
   all point to object\4999999, a hidden carrier [client]. So the 0.70 character shows no craft clip and no visible tool:
   nothing to fix in the client beyond the window. The timer (MakingItemTimer) is the only feedback.
@@ -43,7 +54,7 @@ in-game processing; it is not emulated.
 | 1 | `MakingItem <item> 1` (cbxRecover) was refused: the command took 2 words only, so the original client could not compose with the box ticked | 3-word form accepted; with "1" higher-level materials of the same family stand in, nearest first | CraftingCommands.cs, ClientSession.Crafting.cs MaterialPlan |
 | 2 | No material families | generated recipes.json "Families": Metal / Timber (stuffmap.ini), Cloth, Ore, Log, Crop; ingredient Level = place on its ladder (the needs box now says "Need Timber Level 2 3" like the 2007 error text) | Generator.Crafting070.cs |
 | 3 | No SP cost | 5 SP a compose, refused below ("You do not have enough SP to compose.") | RecipeRules.SpCost; smelting 5 SP [high], others [estimate] |
-| 4 | No tool check; no craft tool items at all (Inferior Hammer was a "UseCount" article) | 9 tools (hammer / sewing kit / vessel x Inferior, plain, High-level): worn in the weapon hand, DFG 250/350/500, unrepairable, CraftLevelMax 3/7/any, plain needs skill 31, High-level 61; product level = (recipe level - 1) / 10 + 1; 1 DFG a compose | items.json, itemprops.json, ClientSession.Crafting.cs |
+| 4 | No tool check; no craft tool items at all (Inferior Hammer was a "UseCount" article) | 9 tools (hammer / sewing kit / vessel x Inferior, plain, High-level): worn (hammer in the weapon hand, sewing kit and vessel in the badge slot), DFG 250/350/500, unrepairable, CraftLevelMax 3/7/any, plain needs skill 31, High-level 61; product level = (recipe level - 1) / 10 + 1; 1 DFG a compose | items.json, itemprops.json, ClientSession.Crafting.cs |
 | 5 | Tools sold nowhere | the fan shop lists already name "Hammer", "Sewing Kit", "Vessel" and tiers: with the items known they fill 8-45 shops each (smiths, tailors, item stores, alchemists) | generator (no code change) |
 | 6 | Learning a craft gave nothing | Foundry, Sewing, Alchemy give the Inferior tool and the drawing of the craft's first recipe (ru-forum 2007-07: "a sledgehammer and a recipe drop into the bag" [medium]) | rules.json GrantedTools, ClientSession.Skills.cs GrantSkill |
 | 7 | No drawings: every recipe of every craft was known | recipes carry their drawing (namelist key before the product, else the family name: "Cutlass Drawing" teaches Broad / Light / High-level Cutlass); right-click learns it (consumed [estimate]), the Compose list shows only learned recipes; drawings are sold on the shop pages that sell their article (wikihouse Athens Blacksmith [medium]), price 1.5x the article [estimate]. 153 drawings matched; 40 have a seller and gate 97 recipes (Foundry 82, Sewing 7, Ship building 5, Alchemy 3); the 113 nobody sells (clothes and hats are in no 0.70 shop) gate nothing, so nothing became uncraftable | Generator.Crafting070.cs, Recipes.cs PlaceDrawings, ClientSession.Crafting.cs TryLearnDrawing, CharacterRecord.Drawings |

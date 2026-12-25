@@ -5,17 +5,17 @@ namespace VoyageCentury.Core.Data;
 
 public sealed class SkillRules
 {
-    public int ExperienceFactor { get; set; } = 50;
-    public int PhaseOneCap { get; set; } = 31;
-    public int PhaseTwoCap { get; set; } = 100;
-    public int PromotedSkillLimit { get; set; } = 8;
-    public int FreePromotions { get; set; } = 7;
+    public int ExperienceFactor { get; set; } = 50; // 17173 research sec3_skill_xp_curve [high] (rules.json Sources)
+    public int PhaseOneCap { get; set; } = 31; // research sec3_skills_and_promotions [high] (rules.json Sources)
+    public int PhaseTwoCap { get; set; } = 100; // research sec3_skills_and_promotions [high]; VKen85 Feb 2007: 99 (rules.json Sources)
+    public int PromotedSkillLimit { get; set; } = 7; // 7 phase-2 skills incl. Voyage, EN 2007 (8 in CN Ch.2 Pt.2): research sec3_skills_and_promotions + Fandom [high] (rules.json Sources)
+    public int FreePromotions { get; set; } = 6; // the 7th promotion costs PaidPromotionFee: research sec3_skills_and_promotions [high] (rules.json Sources)
     public int PromotionFee { get; set; }
-    public int PaidPromotionFee { get; set; } = 5000000;
+    public int PaidPromotionFee { get; set; } = 5000000; // research sec3_skills_and_promotions + Fandom [high] (rules.json Sources)
     public string BornPromoted { get; set; } = "SKILL_NAVIGATE";
     public int TotalLevelCap { get; set; } = 1700;
     public int StuntPointsAtLearning { get; set; } = 1;
-    public int LevelsPerStuntPoint { get; set; } = 4;
+    public int LevelsPerStuntPoint { get; set; } = 4; // Sina 197911 + 17173 guide/07 [high] (rules.json Sources)
     public int StuntLevelStep { get; set; } = 6;
     public int StuntLevelOffset { get; set; } = 5;
     public int StuntLevelMax { get; set; } = 10;
@@ -23,7 +23,7 @@ public sealed class SkillRules
     public int UltimateStuntSkillLevel { get; set; } = 40;
     public int LateStuntSkillLevel { get; set; } = 60;
     /// <summary>
-    /// Skill Tutor price of special-skill level 1, 2, 3 ...: BBO charged 200, 2,700 and 20,200 (the tester, 33 purchases of Ore and
+    /// Skill Tutor price of special-skill level 1, 2, 3 ...: BBO charged 200, 2,700 and 20,200 (BBO live, 33 purchases of Ore and
     /// Lumber Study, Purchasing, Botany Study, Optimizing and Refining and others; docs/research/bbo-deep/econ.md) [bbo-live,
     /// owner decision 2026-12-21]. Was 300 x N. Levels past the list follow the curve those three fit exactly:
     /// <see cref="StuntCurveBase"/> + <see cref="StuntCurveStep"/> x (N - 1)^3 [estimate].
@@ -40,7 +40,7 @@ public sealed class SkillRules
         long n = level - 1;
         return (int)Math.Min(int.MaxValue, StuntCurveBase + (long)StuntCurveStep * n * n * n);
     }
-    public int TitlePrice { get; set; } = 500;
+    public int TitlePrice { get; set; } = 3500; // = TitleFees[11], StrategyWiki Skills via research [high] (rules.json Sources)
     /// <summary>Skill title milestones (research sec3_skills_and_promotions, StrategyWiki "Skills", uniform across the 17
     /// skills): skill level -> silver fee and the reputation the title brings. Each milestone has its own title per skill
     /// (Data/SkillTitles.cs, the 0.70 client's title strings), applied for in order at the Skill Tutor's Title tab.</summary>
@@ -49,7 +49,7 @@ public sealed class SkillRules
     /// <summary>Special-skill level N cost this x N until BBO's prices came in (2026-12-21): what a level without a record of its
     /// price counts as (ClientSession.SkillReset).</summary>
     public int OldStuntPrice { get; set; } = 300;
-    /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience: 80 % in BBO live (the tester, 98 fights, every
+    /// <summary>Bare-handed Fighting gains this share of the weapon's combat experience: 80 % in BBO live (98 fights, every
     /// hit and kill 0.78-0.80 of the weapon's amount, docs/research/bbo-deep/land.md); was 160 (tristansguide ~1.6x).</summary>
     public int BareHandedSharePercent { get; set; } = 80;
     public int CombatExperiencePerDamage { get; set; } = 10;
@@ -84,6 +84,11 @@ public sealed class SkillRules
     public int MedicineExperiencePerPoint { get; set; } = 5;
     public int ManeuverExperience { get; set; } = 5;
     public int StructureSharePercent { get; set; } = 80;
+    /// <summary>Military Equipment EXP of the flagship, in percent of the Sea Battle EXP its captain earns (was all of it)
+    /// [bbo-live: 316 of 316 pairs, owner 2026-12-25].</summary>
+    public int MilitarySharePercent { get; set; } = 80;
+    /// <summary>A new level of Military Equipment mends the flagship's hull and sails, not her armour [bbo-live, owner 2026-12-25].</summary>
+    public bool MilitaryLevelMendsShip { get; set; } = true;
     /// <summary>Each teammate in the scene gets this share of a kill's EXP (17173 2005-07-23: +30 % a teammate [high]).</summary>
     public int PartyExperiencePercent { get; set; } = 30;
     public List<int> WorkExperience { get; set; } = [792, 1781, 2854, 3929, 5004, 6052, 7017, 7921, 8789, 9618];
@@ -104,6 +109,7 @@ public sealed class SkillRules
         // ru-forum 2007-07 craft guide: learning the weaponsmith skill "drops a sledgehammer and a recipe into the bag" [medium];
         // the sewing kit and the vessel follow the same rule [estimate].
         ["SKILL_FOUNDRY"] = "IDName00003406",
+        ["SKILL_SHIPBUILDING"] = "IDName00003406", // the same hammers (Almanac 1.09, 2008); the gift follows the foundry's [estimate]
         ["SKILL_SEWING"] = "IDName00003703",
         ["SKILL_ALCHEMY"] = "IDName00003685",
     };
@@ -126,8 +132,8 @@ public sealed class SkillRules
 
 public sealed class CharacterRules
 {
-    public int BaseHp { get; set; } = 100;
-    public int HpPerBareHandedLevel { get; set; } = 10;
+    public int BaseHp { get; set; } = 100; // Tristan Alexandria stats: HP 110 at creation = 100 + 10 [high] (rules.json Sources)
+    public int HpPerBareHandedLevel { get; set; } = 10; // Tristan Alexandria stats [high] (rules.json Sources)
     public int BaseSp { get; set; } = 100;
     public int SpPerMedicineLevel { get; set; } = 10;
     public int SpPerSpiritStuntLevel { get; set; } = 5;
@@ -141,7 +147,7 @@ public sealed class CharacterRules
     public int SpRegenerationPermille { get; set; } = 50;
     /// <summary>
     /// A player recovers this share of his max HP a second, standing: twice BBO's rate (owner decision 2026-12-21). BBO gave
-    /// +1 HP every 3.005 s standing (311 ticks, docs/research/bbo-deep/land.md) at the tester's max HP of 320-612 (harmonic mean
+    /// +1 HP every 3.005 s standing (311 ticks, docs/research/bbo-deep/land.md) at the research character's max HP of 320-612 (harmonic mean
     /// 396.6; the 5,752-5,772 HP of an HP robe left out), i.e. 0.0839 % a second; doubled 0.1678 %. 0 = the permille rule.
     /// </summary>
     public double HpRegenerationPercentPerSecond { get; set; } = 0.1678;
@@ -175,8 +181,8 @@ public sealed class CharacterRules
         if (flat <= 0 && share <= 0) return Math.Max(1, (long)max * permille / 1000);
         return Math.Max(flat, share);
     }
-    public int PotionPerSecond { get; set; } = 5;
-    public int PotionPerHealingLevel { get; set; } = 1;
+    public int PotionPerSecond { get; set; } = 5; // 17173 newbie guide [medium], IGG 2008-2009 (rules.json Sources, research v3/v4)
+    public int PotionPerHealingLevel { get; set; } = 1; // 17173 newbie guide [medium], IGG 2008-2009 (rules.json Sources, research v3/v4)
     /// <summary>A death destroys this share of the reputation (17173 zt2-1, 2005-2007: 3% [high]).</summary>
     public int DeathReputationLossPercent { get; set; } = 3;
 }
@@ -194,8 +200,8 @@ public sealed class CombatRuleSet
 
     /// <summary>Attack the fighting skill adds at this level (see <see cref="WeaponSkillAttackFromLevel"/>).</summary>
     public int SkillAttack(int level) => Math.Max(0, level - WeaponSkillAttackFromLevel) * Math.Max(0, WeaponSkillAttackPercent) / 100;
-    public int BaseHitRatio { get; set; } = 80;
-    /// <summary>Lowest hit chance, whatever the dodge (BBO live in a dodge-240 robe: 36 of 721 swings of level 20-25
+    public int BaseHitRatio { get; set; } = 80; // BBO character sheet: 80 + skill bare-handed or with an axe [bbo, high] (docs/research/bbo-deep/land.md)
+    /// <summary>Lowest hit chance, whatever the dodge (BBO live, the research character in a dodge-240 robe: 36 of 721 swings of level 20-25
     /// monsters landed, 5 %; was 33).</summary>
     public int HitFloorPercent { get; set; } = 5;
     public int DamageSpreadPercent { get; set; } = 10;
@@ -214,7 +220,8 @@ public sealed class CombatRuleSet
     /// where A^2 / (A + D) alone gives 2 / 9 / 8 / 7 / 6. It halves a beginner's blow and fades as attack and defence grow
     /// (A 100 vs D 100: -4 %). BBO doubled the monsters' HP but kept the weapons, so the 0.70 blow is taken to be the BBO blow
     /// and a 0.70 kill takes half as many blows as in BBO (docs/content-sources.md "Land damage calibration") [fit, low].
-    /// 0 = the formula as written (Woniu2012 reproduces the 2012 calculator only at 0).
+    /// 0 = the formula as written (Woniu2012 reproduces the 2012 calculator only at 0). BaseAttack is 2 since 2026-12-21; where
+    /// each part of the formula comes from: docs/content-sources.md "The formula players have".
     /// </summary>
     public int DefenceOffset { get; set; } = 9;
     /// <summary>Share of the formula's value a land blow deals. The alternative BBO 1.9 fit is 50 with DefenceOffset 0: it fits
@@ -233,7 +240,7 @@ public sealed class CombatRuleSet
     };
     public Dictionary<string, int> AttackMilliseconds { get; set; } = new()
     {
-        // BBO live (docs/research/bbo-deep/land.md): intervals between two plain swings, gun 2.06 s (731), sword 1.38 s (215),
+        // BBO live, the research character (docs/research/bbo-deep/land.md): intervals between two plain swings, gun 2.06 s (731), sword 1.38 s (215),
         // axe 1.72 s (523), falchion 1.38 s (1,223); bare hands not logged, taken as the light blades. Was 0.7 / 0.7 / 0.7 / 1.0 / 1.5 s.
         ["SKILL_HAND"] = 1400,
         ["SKILL_SWORD"] = 1400,
@@ -290,6 +297,51 @@ public sealed class CombatRuleSet
     public int MonsterWanderChancePercent { get; set; } = 60;
     /// <summary>Kinds that never wander (name contains): scarecrows are training posts.</summary>
     public List<string> StationaryMonsters { get; set; } = ["Scarecrow"];
+
+    // The suburbs of the cities (1001999 Oslo to 1060999 Ulleung) have their own rhythm, after recorded BBO monster positions (docs/monster-movement.md):
+    // several straight legs in a row, then a longer rest. BBO speeds are scaled by 0.8 (its player runs 5.0 m/s, ours 4.0).
+    // Dungeons, adventure islands (Crete and Corsica Inland, 15xx999), guards and bosses keep the values above.
+    /// <summary>How far a peaceful suburb monster roams from its spawn. BBO's level off near 30 m; kept shorter so hunting keeps
+    /// its pace. Aggressive ones keep <see cref="MonsterWanderRadius"/>, so no safe place becomes dangerous [estimate].</summary>
+    public float SuburbAnimalWanderRadius { get; set; } = 12f;
+    /// <summary>Grounds where a peaceful kind roams less, because its hunters would lose more than 5 % of their kills: the
+    /// bellwethers of Alexandria (simulated 6 % fewer at 12 m, 3 % at 9 m) [estimate].</summary>
+    public List<RoamGround> SuburbRoamGrounds { get; set; } = [new(1032999, "Bellwether", BellwetherRadius)];
+    /// <summary>The Alexandria bellwethers' ground (m) and the slower paces (m/s) of SuburbSlowWalkers.</summary>
+    public const float BellwetherRadius = 9f;
+    public const float HarePace = 0.4f, ToadPace = 0.8f, ScorpionPace = 1f, GoatPace = 1.2f, GoblinPace = 1.5f, FoxPace = 1.6f;
+    /// <summary>Walking pace in the suburbs (BBO 2.2 m/s x 0.8).</summary>
+    public float SuburbWalkSpeed { get; set; } = 1.8f;
+    /// <summary>Kinds that walk slower (name contains, the first match counts): hare and hedgehog BBO 0.5 m/s x 0.8; the others so
+    /// that the 0.70 walk clip needs no more than about twice its own pace [estimate].</summary>
+    public List<SlowWalker> SuburbSlowWalkers { get; set; } =
+    [
+        new("Hare", HarePace), new("Hedgehog", HarePace), new("Toad", ToadPace), new("Frog", ToadPace), new("Scorpion", ScorpionPace), new("Goat", GoatPace),
+        new("Lizard", GoatPace), new("Dart Goblin", GoblinPace), new("Fox", FoxPace), new("Rhinoceros", FoxPace), new("Zebra", FoxPace),
+    ];
+    /// <summary>A leg is 1 m plus an exponential draw with this mean (m); it never takes longer than SuburbLegMaxSeconds.</summary>
+    public float SuburbLegMean { get; set; } = 7f;
+    public float SuburbLegMaxSeconds { get; set; } = 8f;
+    /// <summary>Share of the legs followed by a rest of SuburbRestMinSeconds to SuburbRestMaxSeconds; after the others it walks on
+    /// within SuburbShortPauseMaxSeconds.</summary>
+    public int SuburbRestPercent { get; set; } = 42;
+    public int SuburbRestMinSeconds { get; set; } = 5;
+    public int SuburbRestMaxSeconds { get; set; } = 20;
+    public int SuburbShortPauseMaxSeconds { get; set; } = 3;
+
+    /// <summary>Whether the monster walks in the suburb rhythm.</summary>
+    public static bool SuburbWalker(MonsterDefinition monster) => monster.Scene % 1000 == 999 && monster.Scene < 1_500_000 && !monster.Guard && monster.Boss.Length == 0;
+
+    /// <summary>How far the monster may wander from its spawn (m): its own radius, else the rule for its place and temper.</summary>
+    public float RoamOf(MonsterDefinition monster)
+        => monster.WanderRadius > 0f ? monster.WanderRadius
+            : monster.WanderRadius < 0f ? 0f
+            : MonsterWanderRadius > 0f && SuburbWalker(monster) && !monster.Aggressive
+                ? SuburbRoamGrounds.FirstOrDefault(ground => ground.Scene == monster.Scene && ground.Name == monster.Name)?.Radius ?? SuburbAnimalWanderRadius
+            : MonsterWanderRadius;
+
+    public float SuburbSpeedOf(MonsterDefinition monster)
+        => Math.Max(0.1f, SuburbSlowWalkers.FirstOrDefault(slow => monster.Name.Contains(slow.Name, StringComparison.OrdinalIgnoreCase))?.Speed ?? SuburbWalkSpeed);
     public int FleeHpPercent { get; set; } = 25;
     public float FleeDistance { get; set; } = 25f;
     public float FleeSpeed { get; set; } = 5f;
@@ -313,17 +365,17 @@ public sealed class CombatRuleSet
 
 public sealed class ClockRules
 {
-    public int HourSeconds { get; set; } = 60;
+    public int HourSeconds { get; set; } = 60; // 1 game hour = 1 real minute, research sec7 [high] (rules.json Sources)
     public int StartYear { get; set; } = 1500;
     public string Epoch { get; set; } = "2026-01-01";
 }
 
 public sealed class NobilityRules
 {
-    public int ReputationFactor { get; set; } = 50;
-    public int AmityStep { get; set; } = 8;
-    public int AmityBase { get; set; } = 4;
-    public int FeeFactor { get; set; } = 200;
+    public int ReputationFactor { get; set; } = 50; // Rep 50R^4: research sec3_nobility_ranks (Sina 1406224144 + Tristan) [high]
+    public int AmityStep { get; set; } = 8; // Amity 4 + 8R: research sec3_nobility_ranks [high]
+    public int AmityBase { get; set; } = 4; // Amity 4 + 8R: research sec3_nobility_ranks [high]
+    public int FeeFactor { get; set; } = 200; // fee 200R^4: research sec3_nobility_ranks [high]
     public bool RequireAmity { get; set; } = true;
     public List<string> Titles { get; set; } =
     [
@@ -398,9 +450,9 @@ public sealed class NobleCourt
 public sealed class EconomyRules
 {
     public int SilverCap { get; set; } = 2100000000;
-    public int WarehouseSlots { get; set; } = 18;
-    public int WarehouseLoad { get; set; } = 500;
-    public int WarehouseLoadPrice { get; set; } = 500;
+    public int WarehouseSlots { get; set; } = 18; // Sina 223460 + VKen85 [high] (rules.json Sources)
+    public int WarehouseLoad { get; set; } = 500; // Sina 223460 + VKen85 [high] (rules.json Sources)
+    public int WarehouseLoadPrice { get; set; } = 500; // 17173 newbie guide hhsj.17173.com/guide/14.htm [medium] (rules.json Sources, research v3)
     public int WarehouseLoadLot { get; set; } = 10;
     /// <summary>Slots of the account's shared storage (every character of the account, at a banker): the bank coffer of IGG's
     /// Newbie Guide (vc.igg.com/getting aid=112, 2008), 120 slots within 50,000 loads [high] (research v4 rules #10). Stacks a character already keeps above the
@@ -413,10 +465,16 @@ public sealed class EconomyRules
     /// <summary>[OpenVCO] Discount per trade good (item key -&gt; percent) instead of TradeDiscountPercent; empty by default,
     /// as 0.70 only knows 10 %.</summary>
     public Dictionary<string, int> TradeDiscountByGood { get; set; } = new(StringComparer.Ordinal);
-    public int TradeBonusPercent { get; set; } = 10;
-    public int TradeTaxPercent { get; set; } = 1;
+    public int TradeBonusPercent { get; set; } = 10; // VKen85 Feb 2007 [medium] (rules.json Sources)
+    public int TradeTaxPercent { get; set; } = 1; // base port tax, VKen85 Feb 2007 [medium] (rules.json Sources)
     public int TradePriceCapFactor { get; set; } = 20;
     public int SellBackPercent { get; set; } = 50;
+    /// <summary>[OpenVCO] The most an NPC shop pays for a command weapon drawing of any level (0 = no limit): what it pays for one
+    /// of level 1. A smuggler's captain drops one of his rank 15 % of the time, and at half price one of level 10 paid 900,000.</summary>
+    public int CommandDrawingSellBack { get; set; } = 975;
+    /// <summary>[OpenVCO] Silver an hour a crafter earns at most by making clothes and arms of shop goods and selling them to a
+    /// merchant, by the level of the recipe: what hunting pays at that level (ShopMadePrices). Empty = no limit.</summary>
+    public Dictionary<int, int> CraftSilverPerHour { get; set; } = [];
     public int PirateReputationPerLevel { get; set; } = 10;
     /// <summary>
     /// [OpenVCO] Carrying quests: a Bring quest for trade goods (cargo) may be handed in over several trips. Each talk to
@@ -428,9 +486,9 @@ public sealed class EconomyRules
 
 public sealed class GuildRules
 {
-    public int FounderSkillLevel { get; set; } = 11;
-    public int CreationFee { get; set; } = 100000;
-    public int Supporters { get; set; } = 4;
+    public int FounderSkillLevel { get; set; } = 11; // any skill Lv 11, Sina 215950 [high] (rules.json Sources)
+    public int CreationFee { get; set; } = 100000; // Sina 215950 [high] (rules.json Sources)
+    public int Supporters { get; set; } = 4; // a 5-person party, Sina 215950 [high] (rules.json Sources)
     public bool RequireSupporters { get; set; } = true;
     public int MemberLimit { get; set; } = 20;
     /// <summary>Commercialization (BusinessDegree) a guild needs for each level, by level (index 0 and 1 unused): level 2 500,
@@ -497,3 +555,9 @@ public readonly record struct GameTime(int Year, int Month, int Day, int Hour)
 
     public bool Night => Hour < 6 || Hour >= 20;
 }
+
+/// <summary>A kind of monster that walks slower than the others (CombatRuleSet.SuburbSlowWalkers), metres per second.</summary>
+public sealed record SlowWalker(string Name, float Speed);
+
+/// <summary>How far a kind roams on one ground (CombatRuleSet.SuburbRoamGrounds), metres.</summary>
+public sealed record RoamGround(int Scene, string Name, float Radius);

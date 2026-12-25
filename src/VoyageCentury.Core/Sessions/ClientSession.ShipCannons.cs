@@ -68,6 +68,40 @@ public sealed partial class ClientSession
         return "your ship's Equip page";
     }
 
+    /// <summary>
+    /// Guns over the gun ports come off into the ship's Equip page, or the warehouse when that has no room, with a message:
+    /// a type with fewer ports than the saved guns (a figure changed, an old save), a rebuild into a smaller ship, a figurehead
+    /// taken off, or a docked ship taken out. Before, they were clamped away. Called at login and wherever the ports change.
+    /// </summary>
+    private void StowCannonsOverPorts()
+    {
+        EnsureShipState();
+        int ports = FleetCannonsPerSide;
+        bool moved = false;
+        for (int side = 0; side < 2; side++)
+        {
+            int extra = CannonCount(side) - ports;
+            if (extra <= 0) continue;
+            string name = SideCannon(side).Name;
+            string place = StowCannons(name, extra, "(guns over the ports taken off)") ?? StoreCannonsInWarehouse(name, extra);
+            if (side == 0) Character.CannonsLeft = ports;
+            else Character.CannonsRight = ports;
+            moved = true;
+            SystemMessage($"{extra} x {Context.Data.NameOf(name)} taken off the {SideLabel(side)} side and put in {place}: she has only {ports} gun ports a side now.");
+            Log.Info(Tag, $"{Name}: {extra} x {name} over the {ports} ports of the {SideLabel(side)} side taken off ({place})");
+        }
+        if (!moved) return;
+        SetShipCannons(Character.CannonsLeft, Character.CannonsRight);
+        RefreshLoad();
+        Save();
+    }
+
+    private string StoreCannonsInWarehouse(string name, int amount)
+    {
+        WarehouseStore(new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = amount }, anySlot: true);
+        return "your warehouse";
+    }
+
     /// <summary>Re-sends a side's cell from scratch (its type changed).</summary>
     private void RecastCannonCell(int side)
     {

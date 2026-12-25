@@ -45,6 +45,7 @@ namespace OpenVCO.Bots.Behaviours
             NavGrid? grid = c.Nav.Grid;
             (float X, float Z)? open = grid?.NearestWalkable(tx, tz, 8);
             if (open != null) (tx, tz) = (open.Value.X, open.Value.Z);
+            if (OpenVCO.Formats.Scenes.Camps.Inside(c.See.SceneId, tx, tz)) return false; // not among other people's tents
             c.Nav.GoTo(tx, tz, 1.5f);
             return true;
         }

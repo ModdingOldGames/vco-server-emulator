@@ -40,6 +40,27 @@ public sealed class GuardLooksTests(ServerFixture fixture, ITestOutputHelper out
         Assert.True(cities >= 25, $"only {cities} guarded cities");
     }
 
+    /// <summary>The night watch of the townsfolk (client TownLife, "TownWatch") wears the coat of the city's own guards.</summary>
+    [Fact]
+    public void The_night_watch_wears_what_the_guards_of_its_city_wear()
+    {
+        var context = fixture.Server!.Context;
+        int towns = 0;
+        foreach (var scene in VoyageCentury.Core.Data.GeneratedContent.SceneSummaries(context.Settings).Values.Where(s => s.Kind is "city" or "dock").OrderBy(s => s.Id))
+        {
+            string culture = TownLife.CultureOf(context, scene.Id);
+            int watch = TownLife.WatchOf(context, scene.Id);
+            output.WriteLine($"{scene.Id} {scene.Name} [{culture}] {watch}");
+            int[] guards = context.Data.Monsters.Values.Where(m => m.Guard && m.Scene / 1000 == scene.Id / 1000).Select(m => m.Model).Distinct().ToArray();
+            if (guards.Length > 0) Assert.Contains(watch, guards);
+            if (culture.Length == 0) continue;
+            Assert.True(Home.TryGetValue(watch, out string[]? home), $"{watch} in {scene.Name}: whose soldier is this?");
+            Assert.Contains(culture, home!);
+            towns++;
+        }
+        Assert.True(towns >= 40, $"only {towns} towns");
+    }
+
     [Fact]
     public void Every_culture_has_its_soldier()
     {

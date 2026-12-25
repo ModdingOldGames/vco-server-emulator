@@ -31,12 +31,12 @@ namespace OpenVCO.Protocol
         /// 16-byte NUL-terminated string at 0x46 (meaning unknown; the original clients send it empty). The OpenVCO client puts
         /// its language there ("OVL:de", <see cref="LanguageTag"/>); a server that does not know the tag ignores it.
         /// </summary>
-        public static byte[] Login(byte[] identityField, byte[] passwordField, uint version = BetaClientVersion, string language = "", bool drawsItemModels = false)
+        public static byte[] Login(byte[] identityField, byte[] passwordField, uint version = BetaClientVersion, string language = "", bool drawsItemModels = false, bool opensRooms = false)
         {
             if (identityField.Length != BetaCredentials.FieldSize || passwordField.Length != BetaCredentials.FieldSize)
                 throw new ArgumentException("credential fields must be 32 bytes");
             return new PacketWriter(ClientMsg.Login).WriteBytes(identityField).WriteBytes(passwordField).WriteUInt32(version)
-                .WriteBytes(LoginTail(language, drawsItemModels)).ToArray();
+                .WriteBytes(LoginTail(language, drawsItemModels, opensRooms)).ToArray();
         }
 
         /// <summary>Prefix of the language tag in the login tail (docs/i18n.md "The client's language").</summary>
@@ -56,10 +56,17 @@ namespace OpenVCO.Protocol
             return message[LoginTailOffset] == 0 || LoginLanguage(message).Length > 0;
         }
 
-        private static byte[] LoginTail(string language, bool drawsItemModels)
+        /// <summary>
+        /// True when that client can also open the project's own rooms (docs/models.md section 11): the byte before the last is 1.
+        /// Older servers do not look at it; a language tag never reaches it.
+        /// </summary>
+        public static bool OpensRooms(byte[] message) => DrawsItemModels(message) && message[LoginTailOffset + 14] == 1;
+
+        private static byte[] LoginTail(string language, bool drawsItemModels, bool opensRooms)
         {
             byte[] tail = new byte[16];
             tail[15] = drawsItemModels ? (byte)1 : (byte)0;
+            tail[14] = drawsItemModels && opensRooms ? (byte)1 : (byte)0;
             if (string.IsNullOrEmpty(language) || language == "en") return tail;
             string tag = LanguageTag + language;
             for (int i = 0; i < tag.Length && i < 14; i++) tail[i] = (byte)(tag[i] < 128 ? tag[i] : '?');

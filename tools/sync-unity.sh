@@ -23,6 +23,10 @@ if [ -f "$ROOT/data/game/generated/server-articles.json" ]; then
   cp "$ROOT/data/game/generated/server-articles.json" "$UNITY/Assets/StreamingAssets/OpenVCO/"
 fi
 
+# The list of the townsfolk's voices (docs/voices.md); the clips themselves lie in the client only.
+mkdir -p "$UNITY/Assets/StreamingAssets/OpenVCO/voices"
+cp "$ROOT/data/voices/voices.csv" "$UNITY/Assets/StreamingAssets/OpenVCO/voices/"
+
 # Translation tables the client shows its own text with (docs/i18n.md): English-keyed machine translations from
 # data/i18n/<lang>, the original game's translations (0.70's own Chinese) from data/game/generated/i18n/<lang> as
 # official-*.json.
@@ -30,7 +34,7 @@ I18N="$UNITY/Assets/StreamingAssets/OpenVCO/i18n"
 for lang in de fr es tr zh; do
   mkdir -p "$I18N/$lang"
   rm -f "$I18N/$lang"/*.json
-  for f in client-ui names system strings-by-english hover-by-english; do
+  for f in client-ui names system strings-by-english hover-by-english goods; do
     [ -f "$ROOT/data/i18n/$lang/$f.json" ] && cp "$ROOT/data/i18n/$lang/$f.json" "$I18N/$lang/" || true
   done
   for f in strings names; do

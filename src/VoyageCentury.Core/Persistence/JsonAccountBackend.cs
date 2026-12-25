@@ -61,7 +61,7 @@ public sealed class JsonAccountBackend : IAccountBackend
         JsonNode? root = JsonNode.Parse(File.ReadAllText(path));
         if (root is JsonArray list)
         {
-            accounts[AccountRepository.Unclaimed] = new AccountRecord { Characters = list.Select(ImportCharacter).ToList() };
+            accounts[AccountRepository.Unclaimed] = new AccountRecord { Characters = list.Select(ImportCharacter).ToList(), FullPriceVersion = 0 };
         }
         else if (root is JsonObject byAccount)
         {
@@ -90,6 +90,7 @@ public sealed class JsonAccountBackend : IAccountBackend
             Money = Number("money", -1),
             Bank = Number("bank", 0),
             Scene = Number("scene", 0),
+            FullPriceVersion = 0,
         };
         if (source["pos"] is JsonArray position && position.Count >= 2)
         {

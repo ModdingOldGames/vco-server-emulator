@@ -52,7 +52,15 @@ namespace OpenVCO.Bots.Behaviours
                 see.Question = null;
                 bool party = question.Text.IndexOf("team", StringComparison.OrdinalIgnoreCase) >= 0;
                 bool duel = question.YesCommand.StartsWith("DuelAnswer", StringComparison.Ordinal);
-                if (question.YesCommand.StartsWith("PirateAnswer", StringComparison.Ordinal))
+                if (question.YesCommand.StartsWith("PirateAnswer 0", StringComparison.Ordinal))
+                {
+                    // A ship the bot's own task asks for is in sight: give chase on a sound hull, else let her go.
+                    bool chase = c.See.ShipHullRatio > 0.8;
+                    c.Client.Command(chase ? question.YesCommand : question.NoCommand);
+                    c.Log(chase ? "gave chase to a ship of the task" : "let a ship of the task go");
+                    question = new PendingQuestion("", "", "", 0);
+                }
+                else if (question.YesCommand.StartsWith("PirateAnswer", StringComparison.Ordinal))
                 {
                     // Pirates demand a bribe: traders and weak ships pay, a sea hunter on a sound hull fights.
                     bool fight = (c.Persona?.Weight("Pirate") ?? 0) >= 0.8 && c.See.ShipHullRatio > 0.6;

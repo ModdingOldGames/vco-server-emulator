@@ -118,10 +118,12 @@ Every ship you own has three attributes. Each starts at level 1 and levels up on
 | Attribute | Trained by | Effect per level above 1 |
 |---|---|---|
 | **Maneuverability** | Sailing (see below), sea discoveries and appraisals | +20 sails |
-| **Military Equipment** | All the Sea Battle EXP you earn | +10 hull, +10 sails |
+| **Military Equipment** | 80% of the Sea Battle EXP you earn | +10 hull, +10 sails |
 | **Structure** | 80% of the Eloquence EXP you earn | +40 hull, +5 load |
 
 An attribute can go no higher than 10 x ship level + 1 (11 on a starter or level-1 ship).
+
+When Military Equipment gains a level, your crew mends hull and sails completely. Ship armour keeps its wear, and a wreck still needs the shipyard.
 
 Your ship's real maximums are:
 
@@ -164,15 +166,15 @@ Rebuilding turns your ship into one of the next level. To rebuild you need:
 | To level | Silver | Timber and metal | Other materials | Main attribute | Other attributes | Where |
 |---|---|---|---|---|---|---|
 | 1 | 500 | 2 of each: Timber level 1, metal level 1 | - | 1 | - | Any shipyard |
-| 2 | 10,000 | 10 of each: Timber level 1-2, metal level 1-2 | - | 10 | - | Genoa, Istanbul |
-| 3 | 45,000 | 25 of each: Timber level 1-3, metal level 1-3 | - | 20 | - | Algiers |
-| 4 | 150,000 | 40 of each: Timber level 2-4, metal level 2-4 | - | 30 | - | Algiers |
-| 5 | 350,000 | 60 of each: Timber level 3-5, metal level 3-5 | - | 40 | - | Seville |
-| 6 | 720,000 | 80 of each: Timber level 4-6, metal level 4-6 | - | 50 | - | Seville |
-| 7 | 1,250,000 | 110 of each: Timber level 5-7, metal level 5-7 | - | 60 | - | Hamburg, Tortue |
-| 8 | 2,000,000 | 150 of each: Timber level 6-8, metal level 6-8 | - | 70 | - | Hamburg, Tortue |
-| 9 | 3,000,000 | 170 of each: Timber level 7-9, metal level 7-9 | - | 80 | - | Muscat, Seoul, Tortue |
-| 10 | 45,000,000 | 200 of each: Timber level 8-10, metal level 8-10 | - | 90 | - | Beijing, Seoul, Zhigu, Tortue, Ulleung, Jejudo |
+| 2 | 10,000 | 10 of each: Timber level 1-2, metal level 1-2 | - | 10 | - | Athens, Istanbul, Beirut, Alexander, Tripoli, Venice, Barcelona, Genoa |
+| 3 | 45,000 | 25 of each: Timber level 1-3, metal level 1-3 | - | 20 | - | Athens, Istanbul, Beirut, Alexander, Tripoli, Venice, Barcelona, Genoa, Algiers, Lisbon |
+| 4 | 150,000 | 40 of each: Timber level 2-4, metal level 2-4 | - | 30 | - | Athens, Istanbul, Beirut, Alexander, Tripoli, Venice, Barcelona, Genoa, Algiers, Lisbon |
+| 5 | 350,000 | 60 of each: Timber level 3-5, metal level 3-5 | - | 40 | - | Tripoli, Venice, Barcelona, Genoa, Algiers, Lisbon, Seville, Las Palmas, Madeira, Bordeaux, London, Amsterdam |
+| 6 | 720,000 | 80 of each: Timber level 4-6, metal level 4-6 | - | 50 | - | Algiers, Lisbon, Seville, Las Palmas, Madeira, Bordeaux, London, Amsterdam |
+| 7 | 1,250,000 | 110 of each: Timber level 5-7, metal level 5-7 | - | 60 | - | Seville, Las Palmas, Madeira, Bordeaux, London, Amsterdam, Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue |
+| 8 | 2,000,000 | 150 of each: Timber level 6-8, metal level 6-8 | - | 70 | - | Seville, Las Palmas, Madeira, Bordeaux, London, Amsterdam, Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue |
+| 9 | 3,000,000 | 170 of each: Timber level 7-9, metal level 7-9 | - | 80 | - | Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue |
+| 10 | 45,000,000 | 200 of each: Timber level 8-10, metal level 8-10 | - | 90 | - | Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue, Beijing, Ulleung, Jejudo |
 | 11 | 50,000,000 | 220 of each: Timber level 9-10, metal level 9-10 | 20 x Norland Timber, 20 x Truesilver Ore | 100 | - | Seward, San Francisco, San Diego |
 | 12 | 50,000,000 | 250 of each: Timber level 10, metal level 10 | 40 x Dutch Angle Timber, 40 x Titaniumgold Ore | 100 | 61 | Seward, San Francisco, San Diego |
 <!-- /gen -->
@@ -238,10 +240,14 @@ waits on your ship's Equip page, not in your bag.
   - Ship Armour protects hull and sails;
   - Cannonproof protects mostly the hull;
   - Sail Shield protects mostly the sails;
-  - Ram Proof protects against rams (and a little against shot).
+  - Ram Proof protects against rams, both a pirate's and another captain's (and a little against shot).
 
-  Armour loses 1 durability for each ball that hits, and it is mended with the hull. The shipyard sells level-1 Ship
-  Armour and the top two levels it builds.
+  Armour loses durability whenever your ship takes hull damage: a fifth of the damage from every broadside, ram, mine
+  or fire, from players, pirates and sea monsters alike. Boarding parties don't wear it. One fight never takes more
+  than a third of a set, however long it lasts. You are warned at 25 % and 10 %. **At 0 the armour breaks apart and is lost for good**, so have it mended at a shipyard first. The shipyard
+  mends it with the hull, at 2 silver a point, and a full repair never costs more than half the price of a new set.
+  Sea repair kits mend the hull and sails, not the armour. The shipyard sells level-1 Ship Armour and the top two
+  levels it builds.
 
 <!-- gen:sea-armour -->
 | Armour | Type | Level | Hull | Sails | Ram | Durability | Price |
@@ -295,34 +301,40 @@ waits on your ship's Equip page, not in your bag.
 ## Repair
 
 The shipyard repairs your ship for **2 silver per missing point** of hull and sails, plus the wear on the ram, the hook
-and the armour. Repairs (and sailors) are free while you sail the starter ship.
+and the armour. Repairs (and sailors) are free while you sail the starter ship. Hull and
+sails of a level 1 ship are repaired free as well.
 
 At sea, the Ship-building stunts Battle Repairing and Urgent Repair patch her up in combat (see
 [[guide:sea-combat|Sea combat]]).
 
 ## Dyes and sails
 
-At the shipyard you can paint the hull or bend on new sails. You pay silver and dye: Paint for the hull, coloured dyes
-for the sails. The starter ship cannot be painted.
+At the shipyard you can paint the hull or bend on new sails in the dye window. You bring the materials yourself:
+- **Hull:** 20 Paint, 20 of the main dye and 4 of each other dye.
+- **Sails:** 4 to 24 dyes by pattern, plus 4 cloth of your ship's level (pirates drop it).
+
+The dyes and the cloth count from your bag and your ship's hold. Alchemists and item sellers of some ports sell the dyes
+(5,000 silver each) and Paint (20,000), each port its own colours. Shipyards don't sell them. Every ship can be painted,
+the starter ship too.
 
 <!-- gen:sea-dyes -->
-| Colour | Part | Silver | Dye |
-|---|---|---|---|
-| Hull colour 1 | Hull | 300 | 1 x Paint |
-| Hull colour 2 | Hull | 300 | 1 x Paint |
-| Hull colour 3 | Hull | 300 | 1 x Paint |
-| Blue strip sail | Sails | 200 | 1 x Blue Dye |
-| Yellow sail with red grid | Sails | 200 | 1 x Yellow Dye |
-| Blue strip sail with red cross | Sails | 200 | 1 x Blue Dye |
-| Tri-coloured sail | Sails | 200 | 1 x Red Dye |
-| Dual-coloured sail with blue strip | Sails | 200 | 1 x Blue Dye |
-| Dual-colour on red sail | Sails | 300 | 1 x Red Dye |
-| Tri-colour on red sail | Sails | 300 | 1 x Red Dye |
-| Faithful cross | Sails | 500 | 2 x White Dye |
-| Royal crown | Sails | 500 | 2 x Yellow Dye |
-| Mighty dragon | Sails | 500 | 2 x Green Dye |
-| Bleached sail | Sails | 150 | 1 x White Dye |
-| Black sail | Sails | 150 | 1 x Black Dye |
+| Colour | Part | Silver | Paint and dyes | Cloth |
+|---|---|---|---|---|
+| Hull colour 1 | Hull | 300 | 20 x Paint, 20 x Black Dye, 4 x Blue Dye, 4 x Green Dye, 4 x Red Dye, 4 x White Dye, 4 x Yellow Dye | - |
+| Hull colour 2 | Hull | 300 | 20 x Paint, 20 x Red Dye, 4 x Black Dye, 4 x Blue Dye, 4 x Green Dye, 4 x White Dye, 4 x Yellow Dye | - |
+| Hull colour 3 | Hull | 300 | 20 x Paint, 20 x Yellow Dye, 4 x Black Dye, 4 x Blue Dye, 4 x Green Dye, 4 x Red Dye, 4 x White Dye | - |
+| Blue strip sail | Sails | 200 | 4 x Blue Dye | 4 x cloth of the ship's level |
+| Yellow sail with red grid | Sails | 200 | 8 x Yellow Dye, 4 x Red Dye | 4 x cloth of the ship's level |
+| Blue strip sail with red cross | Sails | 200 | 4 x Blue Dye, 4 x Red Dye | 4 x cloth of the ship's level |
+| Tri-coloured sail | Sails | 200 | 4 x Red Dye, 4 x White Dye, 4 x Blue Dye | 4 x cloth of the ship's level |
+| Dual-coloured sail with blue strip | Sails | 200 | 4 x Blue Dye, 4 x White Dye | 4 x cloth of the ship's level |
+| Dual-colour on red sail | Sails | 300 | 8 x Red Dye, 4 x White Dye | 4 x cloth of the ship's level |
+| Tri-colour on red sail | Sails | 300 | 8 x Red Dye, 4 x White Dye, 4 x Yellow Dye | 4 x cloth of the ship's level |
+| Faithful cross | Sails | 500 | 8 x White Dye, 8 x Red Dye, 4 x Yellow Dye, 4 x Blue Dye | 4 x cloth of the ship's level |
+| Royal crown | Sails | 500 | 8 x Blue Dye, 4 x Red Dye, 4 x Yellow Dye, 4 x White Dye | 4 x cloth of the ship's level |
+| Mighty dragon | Sails | 500 | 8 x Red Dye, 8 x White Dye, 4 x Yellow Dye | 4 x cloth of the ship's level |
+| Bleached sail | Sails | 150 | 4 x White Dye | 4 x cloth of the ship's level |
+| Black sail | Sails | 150 | 4 x Black Dye | 4 x cloth of the ship's level |
 <!-- /gen -->
 
 The shipyard sells these supplies:
@@ -330,13 +342,6 @@ The shipyard sells these supplies:
 <!-- gen:sea-supplies -->
 | Article | Price |
 |---|---|
-| Paint | 120 |
-| Black Dye | 80 |
-| Blue Dye | 80 |
-| Green Dye | 80 |
-| Red Dye | 80 |
-| White Dye | 80 |
-| Yellow Dye | 80 |
 | Level 1 Timber | 2,000 |
 | Pig Iron | 2,000 |
 <!-- /gen -->

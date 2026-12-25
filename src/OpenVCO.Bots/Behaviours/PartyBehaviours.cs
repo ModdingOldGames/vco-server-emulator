@@ -59,8 +59,8 @@ namespace OpenVCO.Bots.Behaviours
         }
 
         /// <summary>
-        /// Fighting: hit in the last seconds (perception's attack memory), or a living monster in melee reach while a fight
-        /// behaviour runs. A summon waits for the end of it (docs/bots.md "Party summon").
+        /// Fighting: hit in the last seconds (perception's attack memory), or, while a fight behaviour runs, a living monster in
+        /// melee reach or the one it is shooting at. A summon waits for the end of it (docs/bots.md "Party summon").
         /// </summary>
         public static bool InFight(BotContext c)
         {
@@ -68,9 +68,10 @@ namespace OpenVCO.Bots.Behaviours
             string behaviour = c.Stats.Behaviour ?? "";
             bool fighting = behaviour == "Defend" || behaviour == "Grind" || behaviour == "Party" || behaviour == "Pirate" || behaviour == "Guard";
             if (!fighting) return false;
-            // the monster the party was told to attack, still alive and in sight; or one in melee reach
+            // the monster the party was told to attack or the one it is shooting at, still alive and in sight; or one in melee reach
+            int struck = Fighting.Striking(c);
             return c.See.Monsters.Any(m => m.Int("Dead", 0) == 0 && m.Int("HP", 1) > 0
-                                           && (m.Id == c.Orders.PartyTarget && c.See.DistanceTo(m) <= 25f || c.See.DistanceTo(m) <= 5f));
+                                           && ((m.Id == c.Orders.PartyTarget || m.Id == struck) && c.See.DistanceTo(m) <= 25f || c.See.DistanceTo(m) <= 5f));
         }
 
         /// <summary>The "summon" order: the host places the bot next to the leader (BotContext.SummonToLeader); without a host

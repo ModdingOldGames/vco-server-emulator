@@ -20,11 +20,16 @@ public static class MonsterGround
     {
         string root = settings.ResourcePath ?? "";
         if (root.Length == 0 || scene <= 0) return null;
-        return Cache.GetOrAdd((root.ToLowerInvariant(), scene), _ => new Lazy<SpawnGround?>(() =>
+        Lazy<SpawnGround?> Made() => new(() =>
         {
             try { return SpawnGround.Build(root, scene, Entries(settings, scene)); }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException or UnauthorizedAccessException) { return null; }
-        })).Value;
+        });
+        SpawnGround? ground = Cache.GetOrAdd((root.ToLowerInvariant(), scene), _ => Made()).Value;
+        // a camp was put on the map since (Camps)
+        if (ground != null && OpenVCO.Formats.Scenes.Camps.On(scene).Count > 0 && SceneNavigation.ForLand(root, scene) is { } grid && grid != ground.Grid)
+            ground = (Cache[(root.ToLowerInvariant(), scene)] = Made()).Value;
+        return ground;
     }
 
     /// <summary>Where players come into a scene: link arrivals, walk-in exits and the scene's spawn point.</summary>

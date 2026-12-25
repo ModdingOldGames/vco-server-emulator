@@ -99,7 +99,7 @@ bytes; servers ignore the content and answer 0x31 on the game port / 0x28 on the
 | 0x02 | 32 bytes | Account name field, encrypted (below). |
 | 0x22 | 32 bytes | Password field: lower-case hex MD5 of the password (32 chars); the first 16 chars encrypted. **[RE]** In "auto-login from command line" mode GameProj passes a stored value instead of hashing. |
 | 0x42 | u32 | **[RE]** client version; VoyClient writes 0x74 (116). |
-| 0x46 | 16 bytes | **[RE]** NUL-terminated string from the login-info structure; meaning **unknown** (empty in normal logins). OpenVCO clients write `OVL:<language>` here (`OVL:de`, `OVL:zh`; nothing for English); the server then sends that session its text in that language. Anything else reads as English (docs/i18n.md). The last byte (0x55) is 1 when the client draws our own item models (docs/models.md section 10). |
+| 0x46 | 16 bytes | **[RE]** NUL-terminated string from the login-info structure; meaning **unknown** (empty in normal logins). OpenVCO clients write `OVL:<language>` here (`OVL:de`, `OVL:zh`; nothing for English); the server then sends that session its text in that language. Anything else reads as English (docs/i18n.md). The last byte (0x55) is 1 when the client draws our own item models (docs/models.md section 10), the byte before it (0x54) is 1 when it can also open our own rooms (section 11 there). |
 
 Field cipher (as in the C++ reference `identity.cpp`/`password.cpp`, confirmed by **[RE]** of VoyClient): the field is
 XORed with a fixed per-position mask, then each 16-byte block goes through DES-ECB(K1) encrypt, swap bytes 4..7 with 8..11,
@@ -344,10 +344,11 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `UseTo` | `<view> <index>` (+target u32 from 0x10) | Use item on target object | listed-not-impl | handled (self bag items only) |
 | `UseToBoxItem` | 4 args | Use item on another item | listed-not-impl | handled (stub msg) |
 | `HandToShortcut` | `<slot>` | Put held item on shortcut bar | impl | handled |
-| `AddShortcut` | `<slot> <kind> <name...>` | Set shortcut | impl | handled |
+| `AddShortcut` | `<slot> <kind> <name...>` | Set shortcut; another one on that cell goes to the first free cell | impl | handled |
+| `MoveShortcut` | `<from> <to>` (cells) | Move a shortcut; one on the target cell changes places with it (OpenVCO addition: 0.70 sends Remove + Add, which overwrites) | impl | absent |
 | `RemoveShortcut` | `<row>` | Remove n-th shortcut | impl | handled |
 | `ShortcutPage` | `<page>` | Switch shortcut page | impl | handled |
-| `Repair` | none, or `<toolView> <view> <index>` | No args: ship repair quote; 3 args: repair item with tool | impl (`FleetCommands`) | handled (views 10/11 → ship repair, else equipment) |
+| `Repair` | none, or `<toolView> <view> <index>` | No args: ship repair quote; 3 args: repair an article: first number 16 (Booth) = at the stall, the article's own view = the Repair function (a craftsman mends what he can make), else at the merchant | impl (`FleetCommands`) | handled (views 10/11 → ship repair, else equipment) |
 | `Contraband` | ? | (inferred) contraband goods handling | listed-not-impl | absent |
 | `SaveItem` | ? | (inferred) store item (warehouse) | listed-not-impl | absent |
 | `SellCard` | ? | (inferred) sell point card | listed-not-impl | absent |
@@ -366,7 +367,7 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 
 - Defaults, once per character on an empty bar: land F1 attack (`IDName00006817`), F2 rest (`IDName00006824`); sea F1
   attack (`IDName00006825`), F10 Lay mine (`LayMine`, OpenVCO / BBO-derived: the client sends `SetupTorpedo`; sea bar
-  only, `AddShortcut` refuses it ashore; offered once to older characters when mines are loaded), F11 Auto fire, F12 Pick
+  only, dropped on the land bar it goes to the sea bar; offered once to older characters when mines are loaded), F11 Auto fire, F12 Pick
   Up. Kind 101 = a Command window function.
 - A newly learned active stunt goes to the first free cell of its bar (by its 0.70 scenes: land, sea or both; work stunts by
   their side), the next page when one is full, never over another shortcut; passives never. Each goes once
@@ -399,7 +400,7 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `AddBlacklist` | `<name>` | Add to blacklist | impl | handled |
 | `RemoveBlacklist` | `<name>` | Remove from blacklist | impl | handled |
 | `GetPlayerInfo` | `[<name>]` | Request profile → `UpdatePlayerInfo` | impl | handled (social service) |
-| `SetTitle` | `<title...>` (≤30 chars) | Set displayed title | impl | handled |
+| `SetTitle` | `<title...>` (one of the TitleList; nothing = no title) | Set displayed title | impl | handled |
 | `Answer` | `Y\|N` | Answer a pending `Request` prompt | impl (nothing issues `Request`) **[0x10-only]** | listed, unhandled |
 
 ### Team
@@ -433,6 +434,7 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `StartStall` | `[<repairPrice>] <title...>` | Open stall | impl | handled |
 | `StopStall` | — | Close stall | impl **[0x10-only]** | handled |
 | `StallSell` | `<view> <index> <amount> <price>` | List item for sale | impl | handled |
+| `BoothPrice` | `<view> <index>` | OpenVCO client: the highest price a bot pays for this article at a booth; answered by the script `BoothPrice <view> <index> <price>` (0 = none known), shown in the price box | impl | handled |
 | `StallBuy` | `<index> <amount> <price>` | List a buy order | impl | handled |
 | `CheckStallBuy` | `<index> <text...>` | Check/confirm a buy-order row | impl | handled |
 | `CancelStallItem` | `<index>` | Remove stall row | impl | handled |
@@ -662,10 +664,11 @@ the beta is assumed to drop script verbs it does not know (not verified by RE). 
 | Kind | Arguments | Object | Line it mirrors / when |
 |---|---|---|---|
 | `Ambush` | `<rank> <ships> <bribe> <navy 0\|1> <tok group>` | 0 | "Pirates! ... bears down on you" (bribe box follows; bribe 0 = no box, the fight starts) |
+| `Quarry` | `<rank> <tok ship>` | 0 | "A sail for your task: ..."; rank = her strength, which may be below the rank in her name (a box follows: `PirateAnswer 0` gives chase, `PirateAnswer 1` lets her go) |
 | `Threatened` | `<rank> <ships> <tok group>` | 0 | "... sights your colours and turns away" |
 | `Bribed` | `<silver>` | 0 | bribe paid |
 | `Fight` | `<rank> <ships>` | 0 | bribe refused or unaffordable, no answer in time, battle joined before the answer |
-| `BribeClosed` | `<reason>` (Paid, Fight, Fled, SceneChange) | 0 | the demand ended without the bribe box's own buttons; an `MBox` with the outcome follows (it replaces the question in the 0.70 dlgMessageBox, live) |
+| `BribeClosed` | `<reason>` (Paid, Fight, Fled, SceneChange, Quarry) | 0 | the demand ended without the bribe box's own buttons; an `MBox` with the outcome follows (it replaces the question in the 0.70 dlgMessageBox, live) |
 | `BattleMoved` | `<scene> <tok port>` | 0 | "The battle moves to the waters off X" |
 | `Engaged` | `<scene> <tok port> <level> <tok name>` | battle copy | a world-map ship engages |
 | `Aggro` | `<level> <rank> <tok name>` | ship | "turns toward you and runs out her guns" |
@@ -701,6 +704,22 @@ client never sends them. C#: `MarketCommands` (words), `MarketLedger.Script` (ch
 | `MarketPrices Item <key> <1\|7\|30>` | `MarketPrices <key> <tok name> <days> <pointSeconds> <now>` then lines (LF) | `m <price> <bestAsk> <bestBid> <npcSell> <npcBuyBack> <cap> <supply> <demand> <provision 0\|1> <trades24>` (0 = none; cap 0 = no cap); one `p <start> <trades> <amount> <avg> <low> <high> <ask> <bid>` per chart point (24 hourly / 28 six-hour / 30 daily points, oldest first; ask / bid = mean of the samples taken in the point, 0 = none); `o <S\|B> <unit> <amount> <tok who> <tok place> <bot 0\|1>` per open offer (S = sells, B = buys); `t <at> <unit> <amount> <tok kind> <tok place> <botSeller> <botBuyer> <paid> <tok quality>` per recent trade (latest last; a crafted-bonus or worn copy has `unit` normalised to a plain copy, `paid` what it sold for and its quality words, else paid 0 and `-`); `Q <ratio> <samples>` the article's learned bonus-premium ratio; one `q <tok quality> <markup> <total>` per row of the quality premium table (+1 / +2 / +3 / +5 on the bonus stat, worn to half; none for articles without). Times are the server's market clock (unix seconds; population runs may run it ahead), so the client shows them relative to `<now>` |
 | `MarketPrices Search <text>` | `MarketItems <n> (<key> <tok name>)...` | up to 12 articles whose name contains the text: name prefix first, then traded / offered ones, then shorter names; logbooks and task articles left out |
 | `MarketPrices Quote <key>...` (at most 24) | `MarketQuote (<key> <price> <trades24> <seen 0\|1> <markup> <tok quality>)...` | the tooltip line: market price, sales in 24 h, whether the market has seen the article (chart history or lots on offer); neither and no sale in 24 h = "(no recent trades)". A key is an article, or one copy as its tip shows it, `<item>~<AddAT>.<AddDF>.<DFG>.<DFGMax>` (-1 = not shown): the server reads the crafted bonus (shown stat over the catalogue's) and the wear from it and answers the copy's markup (negative when worn) and quality words; a plain copy has markup 0 and `-` |
+
+### Conversation pages (`NpcPage`, OpenVCO addition)
+
+OpenVCO's conversation window. The client says once per session, with a 0x0b text command, which window it shows:
+`Talk window new` or `Talk window classic`. For the new one every talk page goes out twice: first the script
+`NpcPage Page <offset> <length> <base64>` (JSON in pieces, as the other JSON scripts), then the ordinary 0x16 message with
+the same answers. A client that never says `Talk window new` gets only the 0x16 message. C#: `ClientSession.TalkPage.cs`.
+
+JSON fields: `Serial`, `Npc`, `Kind` (`talk`, `tasks`, `offer`, `running`, `accepted`, `reward`, `done`, `services`), `Back` (the option Esc sends),
+`Heading`, `Speech`, `Quest`, `FactsTitle` + `Facts` (table rows), `Needs` (requirements with have / want), `Rewards` (texts),
+`Articles` (item, amount, one of a choice or not, why it suits, tooltip properties), `Notes`, `Warning`, `Answers` (option, mark,
+text, note, why it is closed). Options 694 and 695 lead back to the first page and to the next one.
+
+`Talk reward <serial> <quest> <article>` hands a finished task in with the article the player chose. The server accepts it only
+for the page it sent last, for a task that is ready with this NPC and for an article of that task's choice, and once. The classic
+window hands in as before: `QuestRewards.Choose` picks the article.
 
 ### Codex (`Codex`, OpenVCO addition, docs/codex.md)
 
@@ -1000,7 +1019,8 @@ Same verbs, object id 0, key = column 0 (table 12: key column 7). Layouts and tr
 | item view 33 (`FindSellItem`/`FindBuyItem`) | dlgFindBooth gridGoods | items with StallPlayerName, StallPlayerPosX/Z, Amount, AmountStall, ShowPrice |
 | `_Ask*List` | dlgCelebrityList | after the client table Top10List |
 
-Client tables (0x22) added by the server: OneKeySuit (id 31, 11 String cells, rows = suits 0-2) and Top10List (id 32:
-Rank, Name, Low, High). Properties appended to properties.json: WorkType, SeaPoints, LandPoints, MakePoints, dictate,
+Client tables (0x22) added by the server: OneKeySuit (id 31, 11 String cells, rows = suits 0-2), Top10List (id 32:
+Rank, Name, Low, High) and, only for clients that open our own rooms, Room_States (id 44: Name, Value; the states of the room
+one is in, sent whole on entry and at every change). Properties appended to properties.json: WorkType, SeaPoints, LandPoints, MakePoints, dictate,
 AutoSkillLock (U32), ADD_US_YLZS/YHCS/QD/JJ/XFZ/SSLK (U8), AutoSkillList (String), StallPlayerName (String),
 StallPlayerPosX/StallPlayerPosZ (U32, booth finder rows).

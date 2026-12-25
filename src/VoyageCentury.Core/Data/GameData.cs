@@ -110,6 +110,8 @@ public sealed class NpcDefinition
     public int Id { get; set; }
     public int Scene { get; set; }
     public int Model { get; set; }
+    /// <summary>Stands outside one of our own halls and offers what is inside, only shown to clients that cannot open rooms.</summary>
+    public bool Doorkeeper { get; set; }
     /// <summary>Dialogue portrait id (interface/icon/&lt;Photo&gt;.tga); 0 = the model id, which has its own icon for almost every
     /// person. Set by the generator for models that reuse another id's look (NpcPortraits).</summary>
     public int Photo { get; set; }
@@ -152,6 +154,11 @@ public sealed class NpcDefinition
     public List<string> QuestWindows { get; set; } = [];
     /// <summary>A bounty board ("combat" or "crafting", BountyBoards); "" = a person. A board opens no dialogue.</summary>
     public string Board { get; set; } = "";
+    /// <summary>The room or camp of ours he belongs to, and the states in which a player finds him there (RoomCatalog).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int Room { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public OpenVCO.Formats.Scenes.RoomWhen When { get; set; } = OpenVCO.Formats.Scenes.RoomWhen.Always;
 }
 
 public sealed class NpcOption
@@ -232,6 +239,27 @@ public sealed class MonsterDefinition
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
+
+    /// <summary>The enemy of one of our own rooms this is (RoomCatalog); null = none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public OpenVCO.Formats.Scenes.RoomEnemy? RoomEnemy { get; private set; }
+
+    /// <summary>The same kind of monster at an enemy's place in a room of ours: stands or walks its round, comes back only with a
+    /// new copy. One with a condition is away until the condition holds (RoomDirectory).</summary>
+    public MonsterDefinition At(int id, int room, OpenVCO.Formats.Scenes.RoomEnemy enemy)
+    {
+        var monster = (MonsterDefinition)MemberwiseClone();
+        (monster.Id, monster.Scene, monster.X, monster.Y, monster.Z, monster.RoomEnemy) = (id, room, enemy.X, enemy.Y, enemy.Z, enemy);
+        monster.Facing = (int)(((enemy.Facing % 360) + 360) % 360 * 10);
+        monster.RespawnInCopies = false;
+        monster.SummonedBy = enemy.When.IsAlways ? "" : "room:" + enemy.Id;
+        monster.Boss = "";
+        monster.WanderRadius = -1;
+        monster.Patrol = enemy.Path.Count > 1 ? PatrolRoute.Through(room, enemy.Path) : null;
+        monster.PatrolStart = 0;
+        monster.PatrolLeader = 0;
+        return monster;
+    }
 }
 
 public sealed class BotData
@@ -282,6 +310,9 @@ public sealed class GameData
     /// <summary>NPC id of the Athens Apothecary (server-made: the item mall that sold these articles is not served).</summary>
     public const int ApothecaryId = 131;
 
+    /// <summary>Buff articles only an event gives (events.json), never a shelf: Gingerbread of the Christmas Elk Hunt.</summary>
+    private static readonly HashSet<string> EventArticles = ["DJ007038"];
+
     /// <summary>
     /// The Athens Apothecary sells the articles whose effect is a buff (buffs.json Items: strengthening medicines, guardian
     /// spells, battle kits...). In the original game many came from the item mall: those (blessed pellets, guardian spells,
@@ -292,7 +323,7 @@ public sealed class GameData
     {
         if (npcs.ContainsKey(ApothecaryId)) return;
         // no item-mall or timed articles (blessed pellets, guardian spells, practice scrolls, socket gems: no-cash-shop.json)
-        List<string> stock = buffs.ByItem.Keys.Where(key => key.StartsWith("DJ", StringComparison.Ordinal) && items.Goods.ContainsKey(key) && !cashShop.IsBlocked(key))
+        List<string> stock = buffs.ByItem.Keys.Where(key => key.StartsWith("DJ", StringComparison.Ordinal) && items.Goods.ContainsKey(key) && !cashShop.IsBlocked(key) && !EventArticles.Contains(key))
             .Order(StringComparer.Ordinal).Take(48).ToList();
         if (stock.Count == 0) return;
         npcs[ApothecaryId] = new NpcDefinition
@@ -379,7 +410,7 @@ public sealed class GameData
     public static GameData Load(EmulatorSettings settings)
     {
         string folder = settings.Resolve("data\\game");
-        GeneratedContent.RequireGenerated(settings);
+        RoomCatalog.Load(settings); // our own rooms and camps exist from here on, before any walk grid is read
         PropertyTable.Define(Read<List<PropertyDefinition>>(folder, "properties.json"));
         ItemData items = Read<ItemData>(folder, "items.json");
         Dictionary<int, NpcDefinition> npcs = Read<List<NpcDefinition>>(folder, "npcs.json").ToDictionary(npc => npc.Id);
@@ -421,6 +452,12 @@ public sealed class GameData
         SeaWeapons.Build(settings);
         SeaWeapons.Register(items.Goods, npcs);
         ShipFittings.Register(items.Goods);
+        // the pirate bosses' own cannons stand only in seacombat.json: without this a merchant paid the 5 silver of an unknown
+        // article for them, and they lost their picture when they came off the ship
+        foreach (CannonDefinition cannon in SeaContent.Load(settings).Cannons)
+            items.Goods.TryAdd(cannon.Name, new GoodsDefinition { Price = cannon.Price, Photo = cannon.Photo });
+        foreach ((string key, int photo) in GeneratedContent.DecidedPictures(settings)) // last: every article exists now
+            if (items.Goods.TryGetValue(key, out GoodsDefinition? decided)) decided.Photo = photo;
         AddWindowOptions(npcs);
         cashShop.Strip(npcs.Values, items);
         // 0.70 NPC menus (npc_menu/*.ini) and who stands in the world (docs/npc-presence.md)
@@ -448,9 +485,12 @@ public sealed class GameData
         int named = NpcNames.Apply(settings, npcs, events);
         if (named > 0) Log.Info("Content", $"{named} of {npcs.Count} NPCs named ({NpcNames.TablePath(settings)})");
         BountyBoards.Install(settings, npcs, sceneFiles.Exists);
+        RoomCatalog.Load(settings).AddMonsters(monsters);
+        RoomCatalog.Load(settings).AddPeople(npcs, monsters.Values, rules.Combat);
         var data = new GameData
         {
             Courts = courts,
+            RoomNames = RoomCatalog.Load(settings).Entries.Where(e => OpenVCO.Formats.Scenes.Rooms.Get(e.Room) != null).ToDictionary(e => e.Room, e => e.Name),
             Creation = Read<CreationData>(folder, "creation.json"),
             Items = items,
             Npcs = npcs,
@@ -472,6 +512,7 @@ public sealed class GameData
             CityKeys = cityKeys,
             SceneNameKeys = GeneratedContent.SceneNameKeys(settings),
         };
+        data.ShopMadeCaps = ShopMadePrices.Of(rules.Economy, RecipeBook.For(settings), items, npcs.Values);
         // Quests nobody can complete in this world (QuestCompletability) are not offered.
         QuestBook book = QuestBook.For(settings);
         if (sceneFiles.SceneCount == 0)
@@ -495,7 +536,12 @@ public sealed class GameData
     /// minimap ribbon (DlgMap lblSenceName) shows the scene state's Name property [RE]; without it the label keeps its XML
     /// default, IDName00005872 "Athens Port".
     /// </summary>
-    public string SceneNameKeyOf(int scene) => SceneNameKeys.TryGetValue(scene, out string? key) ? key : "";
+    public string SceneNameKeyOf(int scene) => OpenVCO.Formats.Scenes.RoomFile.IsRoom(scene) ? RoomName(scene) : SceneNameKeys.TryGetValue(scene, out string? key) ? key : "";
+
+    /// <summary>English names of our own rooms.</summary>
+    public Dictionary<int, string> RoomNames { get; init; } = [];
+
+    private string RoomName(int scene) => RoomNames.GetValueOrDefault(scene, "");
 
     /// <summary>English name of a client string key (namelist), else the key.</summary>
     public string NameOf(string key) => Strings.TryGetValue(key, out string? name) ? name : key;
@@ -510,6 +556,22 @@ public sealed class GameData
 
     /// <summary>What an NPC shop charges for the article: its ShopPrice when set, else its base price.</summary>
     public int ShopPriceOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? (goods.ShopPrice > 0 ? goods.ShopPrice : goods.Price) : 10;
+
+    /// <summary>Clothes and arms made of shop goods alone: the most a merchant pays for one (ShopMadePrices).</summary>
+    public IReadOnlyDictionary<string, int> ShopMadeCaps { get; private set; } = new Dictionary<string, int>();
+
+    /// <summary>What an NPC shop pays for an ordinary article (trade goods go to the port market). A piece bought, found or
+    /// given (<paramref name="fullPrice"/>, ItemStack.FullPrice) brings its usual share of the price, also where anybody could make it cheaply (ShopMadeCaps).</summary>
+    public int SellBackOf(string name, bool fullPrice = false)
+    {
+        EconomyRules rules = Rules.Economy;
+        int pays = (int)((long)PriceOf(name) * rules.SellBackPercent / 100);
+        if (!fullPrice && ShopMadeCaps.TryGetValue(name, out int most)) pays = Math.Min(pays, most);
+        return rules.CommandDrawingSellBack > 0 && IsCommandDrawing(name) ? Math.Min(pays, rules.CommandDrawingSellBack) : pays;
+    }
+
+    /// <summary>The drawings of the command sword, falchion, battle-axe and gun, levels 1 to 10: IDName_XDJ001009 to 1048.</summary>
+    public static bool IsCommandDrawing(string name) => OpenVCO.Bots.Knowledge.MarketPriceRules.IsCommandDrawing(name);
 
     public int HealOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? goods.Heal : 0;
 

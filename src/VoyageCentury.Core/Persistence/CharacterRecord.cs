@@ -1,9 +1,30 @@
 namespace VoyageCentury.Core.Persistence;
 
+/// <summary>
+/// Articles our data took for others, turned into the right one wherever a saved copy is read, one for one. "Sage": two 0.70
+/// names read so in English, IDName00006670 (Chinese for a wise man, no plant) and the crop IDName00000255 (Chinese for the
+/// herb, "Affine Cudweed" in English). The recipe of the Low-level Healing Potion names the herb
+/// (window_template/makingitem.ini), ours asked for the wise man until 2026-12-24.
+/// </summary>
+public static class MistakenArticles
+{
+    private static readonly Dictionary<string, (string Name, int Photo)> Right = new() { ["IDName00006670"] = ("IDName00000255", 110414) };
+
+    public static string NameOf(string article) => article != null && Right.TryGetValue(article, out var right) ? right.Name : article!;
+
+    /// <summary>The right article's picture for a saved copy that carries the mistaken one's.</summary>
+    public static int PhotoOf(string article, int saved) => saved == WisePhoto && Right.Values.FirstOrDefault(r => r.Name == article) is { Photo: > 0 } right ? right.Photo : saved;
+
+    /// <summary>The olive the generator gave the mistaken Sage for want of a picture.</summary>
+    private const int WisePhoto = 170116;
+}
+
 public sealed class ItemStack
 {
-    public string Name { get; set; } = "";
-    public int Photo { get; set; }
+    private string _name = "";
+    private int _photo;
+    public string Name { get => _name; set => _name = MistakenArticles.NameOf(value); }
+    public int Photo { get => MistakenArticles.PhotoOf(_name, _photo); set => _photo = value; }
     public int Amount { get; set; } = 1;
     public int Cost { get; set; }
     /// <summary>
@@ -20,10 +41,18 @@ public sealed class ItemStack
     /// on top of the catalogue's values; null for an ordinary copy.</summary>
     public Dictionary<string, int>? Bonus { get; set; }
 
+    /// <summary>Clothes and arms bought from a merchant, found as spoils or given as a reward: a merchant pays the usual share of
+    /// the price, however cheaply the article can be made (GameData.SellBackOf). A home-made piece never has it.</summary>
+    public bool FullPrice { get; set; }
+
     /// <summary>The pet a whistle holds (docs/pets.md): it travels with the whistle through trades, mail and storage.</summary>
     public PetRecord? Pet { get; set; }
 
-    public ItemStack Clone() => new() { Name = Name, Photo = Photo, Amount = Amount, Cost = Cost, Wear = Wear, MaxLoss = MaxLoss, Bonus = Bonus == null ? null : new(Bonus), Pet = Pet?.Clone() };
+    /// <summary>What treasure maps of this stack show while they are not carried (warehouse, mail, trade, stall, auction): the
+    /// character keeps the records of the maps carried (CharacterRecord.TreasureMaps), so there this is null.</summary>
+    public List<TreasureMapRecord>? Maps { get; set; }
+
+    public ItemStack Clone() => new() { Name = Name, Photo = Photo, Amount = Amount, Cost = Cost, Wear = Wear, MaxLoss = MaxLoss, FullPrice = FullPrice, Bonus = Bonus == null ? null : new(Bonus), Pet = Pet?.Clone(), Maps = Maps == null ? null : [.. Maps] };
 }
 
 public sealed class ShortcutEntry
@@ -79,7 +108,7 @@ public sealed partial class CharacterRecord
     public SortedSet<string> Blacklist { get; set; } = [];
 }
 
-public sealed class AccountRecord
+public sealed partial class AccountRecord
 {
     public List<CharacterRecord> Characters { get; set; } = [];
     /// <summary>Shared storage of the account: one box every character of the account opens at a banker (server feature).</summary>

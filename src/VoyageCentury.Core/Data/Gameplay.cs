@@ -14,6 +14,20 @@ public sealed class LootDrop
     public int ChancePercent { get; set; } = 100;
 }
 
+/// <summary>The profession outfits a dungeon boss drops (data/game/outfit-drops.json): one roll a kill, and then one of
+/// <see cref="Items"/> cut for the sex of the captain the kill belongs to.</summary>
+public sealed class OutfitDrop
+{
+    public int Scene { get; set; }
+    public string Monster { get; set; } = "";
+    public int ChancePercent { get; set; }
+    public List<string> Items { get; set; } = [];
+    public string Source { get; set; } = "";
+
+    /// <summary>The pieces a finder of this sex can get.</summary>
+    public List<string> For(bool female) => Items.Where(item => ItemSex.Fits(ItemCatalog.NeedSex(item), female)).ToList();
+}
+
 public sealed class NodeYield
 {
     public string Item { get; set; } = "";
@@ -35,6 +49,16 @@ public sealed class ResourceNode
     public float Z { get; set; }
     public float Reach { get; set; } = 25f;
     public List<NodeYield> Yields { get; set; } = [];
+
+    /// <summary>What a player really takes home here. The fields of a suburb carry the plants of the client's discovery list
+    /// (finding_plant.ini) as Yields, but the server gives the seeds and crops of the wild plants that grow in the scene.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IEnumerable<NodeYield> Gives => Skill != OpenVCO.Bots.Knowledge.Crops070.Skill ? Yields
+        : (Plants ?? OpenVCO.Bots.Knowledge.Crops070.WildIn(Scene)).SelectMany(kind => new[] { new NodeYield { Item = kind.Seed, Level = kind.Level }, new NodeYield { Item = kind.Crop, Level = kind.Level } });
+
+    /// <summary>The plants that grow at this very place (<see cref="GameplayData.GatherPlaces"/>); null = those of the scene.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<OpenVCO.Bots.Knowledge.CropKind>? Plants { get; init; }
     public string Source { get; set; } = "";
 }
 
@@ -61,15 +85,16 @@ public sealed class GatheringRules
     public int ChancePerLevelPercent { get; set; } = 4;
     public int MaxChancePercent { get; set; } = 95;
     /// <summary>
-    /// Lowest success of a felling or mining stroke on a grade the worker may collect. BBO (the tester, checkpoint 20261221T1420Z,
+    /// Lowest success of a felling or mining stroke on a grade the worker may collect. BBO live (checkpoint 20261221T1420Z,
     /// docs/research/bbo-deep/econ.md): 1,085 felling and mining strokes on collectable grades succeeded about 80% of the time
     /// at every skill level from 1 to 17 (84% of 76 at levels 1-7, 76% of 610 at 8-14, 82% of 399 at 15-17), with no climb
-    /// with skill. The old 60% start stays as the formula's base, so the chance never falls below what it was [bbo-live].
+    /// with skill. Checkpoint 20261225T0655Z (about 11,000 strokes) does show a climb on grades 1-3 (75% at levels 1-7 to 95% at 33-36)
+    /// and 69% on Seville's grade-4 timber: the floor stays, so that gathering is never slower. The old 60% start stays as the formula's base, so the chance never falls below what it was [bbo-live].
     /// </summary>
     public int MinChancePercent { get; set; } = 80;
     /// <summary>
     /// Lowest success per skill above <see cref="MinChancePercent"/>: BBO never failed a sowing (113 sowings, Planting 1-15)
-    /// or a wild-plant pick (28 picks), so planting and picking always succeed [bbo-live]. The tester did not fish: fishing keeps the
+    /// or a wild-plant pick (28 picks), so planting and picking always succeed [bbo-live]. The research character did not fish: fishing keeps the
     /// old formula (no floor) until there is evidence.
     /// </summary>
     public Dictionary<string, int> MinChancePercentBySkill { get; set; } = new() { ["SKILL_PLANTING"] = 100, ["SKILL_HALIEUTICS"] = 0 };
@@ -122,7 +147,7 @@ public sealed class GatheringRules
             if ((draw -= probability) < 0) return yield;
         return yields[^1];
     }
-    /// <summary>SP one felling, mining, fishing or picking stroke costs: 4 as on BBO (the tester, 1,200 strokes, debit 4, mean 3.9 with a
+    /// <summary>SP one felling, mining, fishing or picking stroke costs: 4 as on BBO live (1,200 strokes, debit 4, mean 3.9 with a
     /// regeneration tick in the same update; docs/research/bbo-deep/econ.md) [bbo-live, owner decision 2026-12-21]. Was 2. With
     /// regeneration at twice BBO's (CharacterRules: 1 SP every 2.5 s standing, 0.40 SP/s) a worker still never runs dry at one
     /// stroke per 12 s (0.33 SP/s), so strokes per hour stay where they were (BboEconomyRulesTests).</summary>
@@ -135,7 +160,7 @@ public sealed class GatheringRules
 public sealed class MarketRules
 {
     /// <summary>
-    /// Selling a good where it is produced pays this share of the local price. BBO (the tester, checkpoint 20261221T1420Z,
+    /// Selling a good where it is produced pays this share of the local price. BBO live (checkpoint 20261221T1420Z,
     /// docs/research/bbo-deep/econ.md) paid 32-71% at producers, 18 city-good pairs in two groups (about 35% and 66%) with no
     /// pattern by grade or city, mean 48%: 50 [bbo-live, owner decision 2026-12-21]. Was 80 [estimate].
     /// </summary>
@@ -154,7 +179,7 @@ public sealed class MarketRules
     public int PremiumPercent(float? distance) => distance == null ? PremiumBasePercent
         : Math.Min(PremiumMaxPercent, PremiumBasePercent + (int)(PremiumPer1000Percent * distance.Value / 1000f));
     /// <summary>Distance used between the western and the eastern world map (no common coordinates).</summary>
-    public float CrossMapDistance { get; set; } = 4000f;
+    public float CrossMapDistance { get; set; } = 1500f; // [estimate] as generated economy.json (Generator.Economy.cs); kept by docs/research/bbo-deep/econ.md
     /// <summary>Each unit sold (bought) moves that port's price of the good down (up) by this many permille.</summary>
     public int SaturationPermillePerUnit { get; set; } = 2;
     public int SaturationMaxPercent { get; set; } = 40;
@@ -211,6 +236,25 @@ public sealed class GameplayData
     public List<ResourceNode> Nodes { get; set; } = [];
     /// <summary>Wild plant spots by the BBO observation (resources.json WildPlants).</summary>
     public List<WildPlantSpot> WildPlants { get; set; } = [];
+
+    /// <summary>Every place where something is gathered, for the Codex: the districts, and each wild plant where it stands. A
+    /// district keeps only the plants of its scene that have no spots of their own.</summary>
+    public IEnumerable<ResourceNode> GatherPlaces()
+    {
+        const string planting = OpenVCO.Bots.Knowledge.Crops070.Skill;
+        var seen = WildPlants.Select(w => (w.Scene, w.Crop)).ToHashSet();
+        foreach (ResourceNode node in Nodes)
+        {
+            if (node.Skill != planting) { yield return node; continue; }
+            var rest = OpenVCO.Bots.Knowledge.Crops070.WildIn(node.Scene).Where(kind => !seen.Contains((node.Scene, kind.Crop))).ToList();
+            if (rest.Count > 0) yield return new ResourceNode { Id = node.Id, Scene = node.Scene, Name = node.Name, Skill = planting, X = node.X, Y = node.Y, Z = node.Z, Plants = rest };
+        }
+        foreach (WildPlantSpot w in WildPlants)
+            if (OpenVCO.Bots.Knowledge.Crops070.ByCrop(w.Crop) is { } kind)
+                yield return new ResourceNode { Scene = w.Scene, Skill = planting, X = w.X, Y = w.Y, Z = w.Z, Plants = [kind] };
+    }
+    /// <summary>The bosses that drop profession outfits (outfit-drops.json, hand-made).</summary>
+    public List<OutfitDrop> Outfits { get; set; } = [];
     public GatheringRules Gathering { get; set; } = new();
     public MarketRules Market { get; set; } = new();
     public List<MarketPort> Ports { get; set; } = [];
@@ -236,6 +280,7 @@ public sealed class GameplayData
                 data.WildPlants = resources.WildPlants ?? [];
                 data.Gathering = resources.Rules ?? new GatheringRules();
             }
+            data.Outfits = Read<OutfitFile>(Path.Combine(folder, ".."), "outfit-drops.json")?.Drops ?? [];
             if (Read<EconomyFile>(folder, "economy.json") is { } economy)
             {
                 data.Ports = economy.Ports;
@@ -282,6 +327,10 @@ public sealed class GameplayData
             .GroupBy(pair => pair.item).ToDictionary(group => group.Key, group => group.Select(pair => pair.port).ToList());
     }
 
+    /// <summary>The outfits this monster drops (null for nearly all).</summary>
+    public OutfitDrop? OutfitsOf(MonsterDefinition monster)
+        => Outfits.Find(o => o.Scene == monster.Scene && o.Monster.Equals(monster.Name, StringComparison.OrdinalIgnoreCase));
+
     public MarketPort? PortOf(int scene) => _portByGroup.GetValueOrDefault(scene / 1000);
 
     public ShipyardPort? ShipyardOf(int scene) => _yardByGroup.GetValueOrDefault(scene / 1000);
@@ -325,6 +374,11 @@ public sealed class GameplayData
             Log.Warn("Content", $"Could not read {path}: {exception.Message}");
             return null;
         }
+    }
+
+    private sealed class OutfitFile
+    {
+        public List<OutfitDrop> Drops { get; set; } = [];
     }
 
     private sealed class ResourceFile

@@ -186,7 +186,7 @@ public sealed class Research2007Tests
 
         using GameClient client = await JoinAsync("itrscargo");
         (int empty, int loadMax) = OnServer(session => (session.ShipLoad, session.ShipLoadMax), client);
-        Assert.True(OnServer(session => session.GiveItem(banana, 4), client), "could not load bananas");
+        OnServer(session => session.Cargo[1] = new VoyageCentury.Core.Persistence.ItemStack { Name = banana, Amount = 4 }, client);
         Assert.Equal(empty + 4 * 25, OnServer(session => session.ShipLoad, client));
 
         ShipRules rules = SeaNpcs.Load(_fixture.Server!.Settings).Rules;
@@ -258,7 +258,7 @@ public sealed class Research2007Tests
 
         using GameClient client = await JoinAsync("itrspyramid");
         await GoAsync(client, 1032999);
-        client.Say(FormattableString.Invariant($"/tp {pyramid.X - 6f} {pyramid.Z}"));
+        client.Say(FormattableString.Invariant($"/tp {pyramid.X - 4f} {pyramid.Z - 4f}"));
         await Pump(client, 400);
         client.MoveTo(pyramid.X, pyramid.Z);
         await Pump(client, 2500);
@@ -266,7 +266,7 @@ public sealed class Research2007Tests
         Assert.True(Heard(client, "Key of the Pyramid"), "no refusal message");
 
         Assert.True(OnServer(session => session.GiveItem("IDName00004510", 1), client), "could not give the key");
-        client.Say(FormattableString.Invariant($"/tp {pyramid.X - 6f} {pyramid.Z}"));
+        client.Say(FormattableString.Invariant($"/tp {pyramid.X - 4f} {pyramid.Z - 4f}"));
         await Pump(client, 400);
         client.MoveTo(pyramid.X, pyramid.Z);
         bool entered = await client.PumpUntilAsync(() => client.World.SceneId == 1032021, Wait);

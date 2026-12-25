@@ -362,11 +362,12 @@ namespace OpenVCO.Bots.Behaviours
 
         public int MinimumMoney { get; set; } = 40;
 
-        /// <summary>The craft tools a craft needs in the weapon hand, Inferior first (mirrors data/game/itemprops.json CraftSkill:
-        /// hammers, sewing kits, vessels; ship building, smelting and timber processing need none).</summary>
+        /// <summary>The craft tools a craft needs worn, Inferior first (mirrors data/game/itemprops.json CraftSkill:
+        /// hammers, sewing kits, vessels; ship building takes the hammers too, smelting and timber processing need none).</summary>
         public static readonly Dictionary<string, string[]> CraftTools = new Dictionary<string, string[]>
         {
             ["SKILL_FOUNDRY"] = new[] { "IDName00003406", "IDName00003408", "IDName00003409" },
+            ["SKILL_SHIPBUILDING"] = new[] { "IDName00003406", "IDName00003408", "IDName00003409" },
             ["SKILL_SEWING"] = new[] { "IDName00003703", "IDName00003705", "IDName00003707" },
             ["SKILL_ALCHEMY"] = new[] { "IDName00003685", "IDName00003687", "IDName00003689" },
         };
@@ -625,7 +626,7 @@ namespace OpenVCO.Bots.Behaviours
                         if (_made == 0 && _batch >= BatchSize + 2) return BehaviourResult.Failed;
                         return BehaviourResult.Running;
                     }
-                    // the tool in the weapon hand ("hammer in hands, then press F": ru-forum 2007-07)
+                    // the tool worn: the hammer in the weapon hand, the sewing kit and the vessel in the badge slot
                     if (ToolsFor(recipe) is { } needed)
                     {
                         if (!Gear.HasTool(c, needed)) { _stage = Stage.Procure; return BehaviourResult.Running; }
@@ -1231,9 +1232,12 @@ namespace OpenVCO.Bots.Behaviours
                 int value = c.Atlas.PriceOf(slot.Name);
                 int left = slot.Amount - slot.Number("AmountStall");
                 if (price <= 0 || value <= 0 || left <= 0 || price > c.See.Money / 4) continue;
+                if (c.Atlas.ShopMadeCaps.TryGetValue(slot.Name, out int most) && price > most) continue;
                 bool fair = price <= value * FairFactor && Wants(c, slot.Name);
                 bool bargain = price <= value * BargainFactor;
                 if (!fair && !bargain) continue;
+                if (!c.Atlas.Npcs.Any(npc => npc.Sells(slot.Name))
+                    && !OpenVCO.Bots.Knowledge.MarketPriceRules.MayPayForDrawing(slot.Name, slot.Text("GoodsType"), value, price)) continue;
                 // the hard rule: never over an NPC shop's price + the convenience premium for what a shop sells
                 if (c.Atlas.Npcs.Any(npc => npc.Sells(slot.Name)) && !OpenVCO.Bots.Knowledge.MarketPriceRules.MayPay(price, value)) continue;
                 c.Client.Command(OpenVCO.Protocol.TextCommands.Select(BoothView, 0, pair.Key));

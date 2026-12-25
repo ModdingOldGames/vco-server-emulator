@@ -26,8 +26,9 @@ public sealed class Team
     {
         if (Roles.TryGetValue(member, out string? role)) return role;
         if (!member.IsBot) return "Player";
-        int slot = Members.Where(m => m.IsBot).ToList().IndexOf(member);
-        return slot switch { 0 => "Medic", 1 => "Guard", _ => "Attack" };
+        // the medic is a bot who may use a Medicine Cabinet (an Armed Businessman), else the first one: he still revives and shields
+        List<ClientSession> bots = Members.Where(m => m.IsBot).OrderBy(m => m.MayHeal ? 0 : 1).ToList();
+        return bots.IndexOf(member) switch { 0 => "Medic", 1 => "Guard", _ => "Attack" };
     }
 
     public ClientSession Leader => Members[0];

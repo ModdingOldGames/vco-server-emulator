@@ -16,7 +16,7 @@ namespace OpenVCO.ContentGen;
 public static class I18nTables
 {
     private static readonly string[] Content = ["names", "dialogue", "quests"];
-    internal static readonly string[] HoverFiles = ["Buffs_suspend.ini", "Suspend.ini", "suspend_goods.ini"];
+    public static readonly string[] HoverFiles = ["Buffs_suspend.ini", "Suspend.ini", "suspend_goods.ini"];
 
     public static void Generate(string voyage, string repository, string output)
     {
@@ -51,8 +51,9 @@ public static class I18nTables
         Console.WriteLine($"translations: {official} original Chinese texts; {restored} entries matched to the 0.70 English, {missing} without a match");
     }
 
-    /// <summary>Writes the published copy of data/i18n to <paramref name="target"/>; returns the number of entries left out.</summary>
-    public static int Publish(string voyage, string repository, string output, string target, string? baseline)
+    /// <summary>Writes the published copy of data/i18n to <paramref name="target"/>; returns the translations players of the
+    /// release lose, per language. There should be none: word a text of ours so that it shares no run of words with the game.</summary>
+    public static SortedDictionary<string, List<string>> Publish(string voyage, string repository, string output, string target, string? baseline)
     {
         var install = new InstallText(voyage);
         var known = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -63,7 +64,8 @@ public static class I18nTables
         var chinese = new OriginalWords();
         foreach (string text in install.ChineseTexts()) chinese.Learn(text);
         TextAudit.ForgetPublished(english, baseline);
-        int left = 0;
+        var lost = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (string language in Languages.All.Select(l => l.Code).Where(c => c != Languages.English)) lost[language] = [];
         foreach (string folder in Directory.GetDirectories(Path.Combine(repository, "data", "i18n")))
         {
             string language = Path.GetFileName(folder);
@@ -80,18 +82,27 @@ public static class I18nTables
                     if (HiddenKey.Is(key)) { table[key] = value; continue; }
                     string hash = HiddenKey.Of(key);
                     bool original = known.ContainsKey(hash) && !ours.Contains(key) || !names && english.Overlaps(key);
-                    if (original && !known.ContainsKey(hash)) { dropped++; Console.WriteLine($"  left out {language}/{Path.GetFileName(file)}: {key}"); continue; }
-                    if (language != "en" && !names && english.Overlaps(value)) { dropped++; Console.WriteLine($"  left out {language}/{Path.GetFileName(file)} (English value): {key}"); continue; }
-                    if (language == "zh" && chinese.Overlaps(value)) { dropped++; Console.WriteLine($"  left out zh/{Path.GetFileName(file)} (official Chinese): {key}"); continue; }   // the player's own files have it
+                    void Drop(string why)
+                    {
+                        dropped++;
+                        if (language == "en" || value == key) return;   // nothing a player misses
+                        lost[language].Add(Path.GetFileName(file) + ": " + key);
+                        Console.WriteLine($"  LOST {language}/{Path.GetFileName(file)} ({why}): {key}");
+                    }
+                    bool late = original && !known.ContainsKey(hash);
+                    if (late && (language == "en" || Translator.IsTemplate(key))) { Drop("shares words with the game, and has holes"); continue; }
+                    if (language != "en" && !names && english.Overlaps(value)) { Drop("the translation holds the game's English"); continue; }
+                    if (language == "zh" && chinese.Overlaps(value)) { Drop("the translation holds the game's Chinese"); continue; }
+                    if (late) hash = HiddenKey.Late(key);
                     if (original) hidden++;
                     table[original ? hash : key] = language == "en" && original ? "" : value;
                 }
                 Write(to, table);
-                left += dropped;
                 Console.WriteLine($"{language}/{Path.GetFileName(file)}: {table.Count} entries, {hidden} hashed, {dropped} left out");
             }
         }
-        return left;
+        foreach ((string language, List<string> texts) in lost) Console.WriteLine($"lost in the release, {language}: {texts.Count}");
+        return lost;
     }
 
     /// <summary>Two different sentences with one hash would show a wrong text: stop.</summary>
@@ -213,6 +224,9 @@ public sealed class InstallText
         _gbk = Encoding.GetEncoding(936);
     }
 
+    /// <summary>A multiplication sign cut to its first byte (ClientText.Read).</summary>
+    private static readonly Regex CutSign = new("\u00D7(?=[0-9])", RegexOptions.CultureInvariant);
+
     public IEnumerable<string> EnglishTexts() => Texts("resource/ini/window", "resource/UI/lang/china/mapped", _latin, false);
 
     public IEnumerable<string> ChineseTexts() => Texts("resource/ini/window_template", "resource/ui_template/lang/china/mapped", _gbk, true)
@@ -227,17 +241,44 @@ public sealed class InstallText
             foreach (string file in Directory.GetFiles(path).OrderBy(f => f, StringComparer.Ordinal))
                 if (Path.GetExtension(file).ToLowerInvariant() is ".ini" or ".idres")
                     foreach ((_, _, string value) in Ini(file, encoding))
-                        if (chinese ? I18nTables.IsChinese(value) : value.Any(char.IsAsciiLetter)) yield return value;
+                        if (chinese ? I18nTables.IsChinese(value) : value.Any(char.IsAsciiLetter))
+                        {
+                            yield return value;
+                            // still the game's sentence: with our wording, and with its quotation marks and signs mended
+                            string ours = TextFixes.Apply(value), quoted = TextFixes.Quotes(ours), whole = CutSign.Replace(quoted, " x ");
+                            if (ours != value) yield return ours;
+                            if (quoted != ours) yield return quoted;
+                            if (whole != quoted) yield return whole;
+                        }
         }
     }
 
-    /// <summary>The pieces of a hover text file between two colour codes.</summary>
+    /// <summary>The pieces of a hover text file between two colour codes: its "n.item" lines and its article descriptions.</summary>
     public IEnumerable<string> HoverPieces(string file)
     {
-        foreach ((_, string key, string value) in Ini("resource/ini/window/suspend/data/" + file, _gbk))
-            if (key.EndsWith(".item", StringComparison.Ordinal))
-                foreach (string piece in Regex.Split(value, @"\\1c\d*#?")) yield return piece;
+        foreach ((string section, string key, string value) in Ini("resource/ini/window/suspend/data/" + file, _gbk))
+            if (key.EndsWith(".item", StringComparison.Ordinal) && !IsArticles(section))
+                foreach (string piece in Pieces(value)) yield return piece;
+        foreach ((_, string piece) in ArticlePieces(file)) yield return piece;
     }
+
+    /// <summary>The article descriptions of a hover text file, section [only]: "DJ003159.0=...". The article key is in lower
+    /// case.</summary>
+    public IEnumerable<(string Article, string Piece)> ArticlePieces(string file)
+    {
+        foreach ((string section, string key, string value) in Ini("resource/ini/window/suspend/data/" + file, _gbk))
+            if (IsArticles(section) && key.LastIndexOf('.') is > 0 and int dot)
+                foreach (string piece in Pieces(value)) yield return (key[..dot], piece);
+    }
+
+    /// <summary>The trade goods' descriptions (buyview.ini BaleIntro) by goods key, as the client shows them in English.</summary>
+    public Dictionary<string, string> GoodsTexts()
+        => Ini("resource/ini/window/buyview.ini", _latin).Where(e => e.Key == "baleintro" && e.Value.Length > 0)
+            .GroupBy(e => e.Section).ToDictionary(g => g.Key, g => TextFixes.Goods(g.Key, g.First().Value));
+
+    private static bool IsArticles(string section) => section.Equals("only", StringComparison.OrdinalIgnoreCase);
+
+    private static string[] Pieces(string value) => Regex.Split(value, @"\\1c\d*#?");
 
     /// <summary>namelist, TextList and ui: key -> name.</summary>
     public Dictionary<string, string> Names(string _, bool chinese)
@@ -246,7 +287,7 @@ public sealed class InstallText
         string folder = chinese ? "resource/ui_template/lang/china/mapped/" : "resource/UI/lang/china/mapped/";
         foreach (string file in new[] { chinese ? "resource/ini/window/MAPPED/namelist.idres" : folder + "namelist.idres", folder + "TextList.idres", folder + "ui.idres" })
             foreach ((string section, string key, string value) in Ini(file, chinese ? _gbk : _latin))
-                if (key == "name" && section.Length > 0 && value.Length > 0) names[section] = Translator.Collapse(value);
+                if (key == "name" && section.Length > 0 && value.Length > 0) names[section] = Translator.Collapse(TextFixes.Quotes(TextFixes.Apply(value)));
         return names;
     }
 
@@ -256,11 +297,11 @@ public sealed class InstallText
         Encoding encoding = chinese ? _gbk : _latin;
         string folder = chinese ? "resource/ini/window_template/" : "resource/ini/window/";
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach ((string section, string key, string value) in Ini(folder + "NpcMenuStr.ini", encoding)) if (key == "fmt") texts[section] = Translator.Collapse(value);
-        foreach ((string section, string key, string value) in Ini(folder + "task.ini", encoding)) if (section.Length == 0 && int.TryParse(key, out _)) texts["task:" + key] = Translator.Collapse(value);
-        foreach ((string section, string key, string value) in Ini(folder + "newplayertask.ini", encoding)) if (key == "text" && int.TryParse(section, out _)) texts["tutorial:" + section] = Translator.Collapse(value);
+        foreach ((string section, string key, string value) in Ini(folder + "NpcMenuStr.ini", encoding)) if (key == "fmt") texts[section] = Translator.Collapse(TextFixes.Quotes(TextFixes.Apply(value)));
+        foreach ((string section, string key, string value) in Ini(folder + "task.ini", encoding)) if (section.Length == 0 && int.TryParse(key, out int task)) texts["task:" + key] = TextFixes.Title(task, chinese) ?? Translator.Collapse(TextFixes.Quotes(TextFixes.Apply(value)));
+        foreach ((string section, string key, string value) in Ini(folder + "newplayertask.ini", encoding)) if (key == "text" && int.TryParse(section, out _)) texts["tutorial:" + section] = Translator.Collapse(TextFixes.Quotes(TextFixes.Apply(value)));
         foreach ((string section, string key, string value) in Ini((chinese ? "resource/ui_template" : "resource/UI") + "/lang/china/mapped/NewTask.idres", encoding))
-            if (key == "name" && section.StartsWith("NewTask-", StringComparison.Ordinal)) texts[section] = Translator.Collapse(value);
+            if (key == "name" && section.StartsWith("NewTask-", StringComparison.Ordinal)) texts[section] = Translator.Collapse(TextFixes.Quotes(TextFixes.Apply(value)));
         return texts;
     }
 
@@ -272,7 +313,7 @@ public sealed class InstallText
         var english = new Dictionary<(string, string), string>();
         foreach ((string section, string key, string value) in Ini("resource/ini/window/Tasks.ini", _latin)) english[(section, key)] = value;
         foreach (((string, string) key, string value) in english)
-            if (value.Length > 0 && chinese.TryGetValue(key, out string? text)) yield return (Translator.Collapse(value), Translator.Collapse(text));
+            if (value.Length > 0 && chinese.TryGetValue(key, out string? text)) yield return (Translator.Collapse(TextFixes.Quotes(TextFixes.Apply(value))), Translator.Collapse(TextFixes.Apply(text)));
     }
 
     /// <summary>[section] key=value; 0x03 is a blank, keys in lower case.</summary>

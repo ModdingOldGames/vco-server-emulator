@@ -170,7 +170,7 @@ public sealed class JewelExchangeTests(ServerFixture fixture, ITestOutputHelper 
         string ring = Text(book.Page("item", "EspRes001013"));
         Assert.Contains("Exchanged at", ring);
         Assert.Contains("600 x", ring);
-        Assert.DoesNotContain("No shop, creature, recipe or quest", ring);
+        Assert.DoesNotContain(VoyageCentury.Core.Data.Codex.CodexBook.NoSource, ring);
         string pearl = Text(book.Page("item", BlackPearl));
         Assert.Contains("Fished", pearl);
     }

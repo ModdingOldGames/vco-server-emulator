@@ -49,7 +49,7 @@ public sealed partial class CodexBook
         [
             Prop("Model", type.Model), Prop("ShipModel", type.Model), Prop("S/Level", type.Tier), Prop("S/Color", 0),
             Prop("S/MastFront", type.MastFront), Prop("S/MastMiddle", type.MastMiddle), Prop("S/MastBack", type.MastBack),
-            Prop("S/SailTex", _ships.Rules.PlainSailCloth), Prop("S/Flag", 0), Prop("RatioSailHP", 100), Prop("HaveConsTask", 0),
+            Prop("S/SailTex", _ships.Rules.SailClothOf(type)), Prop("S/Flag", 0), Prop("RatioSailHP", 100), Prop("HaveConsTask", 0),
         ],
     };
 

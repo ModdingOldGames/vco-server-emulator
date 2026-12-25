@@ -702,6 +702,7 @@ public sealed class BoardingDeckTests
         OnServer(_ =>
         {
             Assert.True(session.GiveItem("DJ007091", 10));
+            session.Character.WorkRoute = 5; // the cabinets are an Armed Businessman's
             session.GrantSkill("SKILL_LEECHCRAFT", 80);
             session.RefreshStats();
         });
@@ -902,6 +903,7 @@ public sealed class BoardingDeckTests
         OnServer(context =>
         {
             Assert.True(session.GiveItem("DJ007091", 5));
+            session.Character.WorkRoute = 5;
             session.GrantSkill("SKILL_LEECHCRAFT", 80);
             session.RefreshStats();
             (float x, float z) = session.Mover!.Now();

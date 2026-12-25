@@ -25,6 +25,16 @@ TOKEN = re.compile(r'\{\d+\}|\{[A-Za-z_]+\}|%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?[sdif
 def read(path):
     return json.load(open(path, encoding='utf-8-sig')) if os.path.exists(path) else {}
 
+def fixed(text):
+    """The wordings TextFixes.cs replaces: the tables are keyed by ours."""
+    if not PHRASES:
+        source = open(os.path.join(ROOT, 'src', 'OpenVCO.Formats', 'I18n', 'TextFixes.cs'), encoding='utf-8').read()
+        PHRASES.extend(re.findall(r'^\s*\("([^"]+)", "([^"]+)"\),', source, re.M))
+    for old, ours in PHRASES: text = text.replace(old, ours)
+    return text
+
+PHRASES = []
+
 def english(client):
     """English sources: data/i18n/en/*.json, generated/strings.json, and the install's client text."""
     cats = {f[:-5]: read(f) for f in glob.glob(os.path.join(ROOT, 'data', 'i18n', 'en', '*.json'))}
@@ -35,7 +45,9 @@ def english(client):
         for name in ('TextList', 'ui'):
             for k, v in official.idres(client, f'resource/UI/lang/china/mapped/{name}.idres', 'latin-1').items():
                 cats['strings'].setdefault(k, official.clean(v))
-        cats['clienttext'] = official.clienttext(client, 'resource/ini/window', 'resource/UI/lang/china/mapped', '', 'latin-1')
+        # as the server reads them (ClientText.Read): no line with a sign beyond plain English, our wording in place of TextFixes'
+        cats['clienttext'] = {k: fixed(v) for k, v in official.clienttext(client, 'resource/ini/window', 'resource/UI/lang/china/mapped', '', 'latin-1').items()
+                              if all(ord(c) < 0x7f for c in v)}
         cats['hover'] = hover.texts(client)
     return cats
 

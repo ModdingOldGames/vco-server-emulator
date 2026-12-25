@@ -325,6 +325,7 @@ public sealed partial class Generator
         ["Anna"] = new(NpcKind.Person, "Anna", ""),
         ["Colin"] = new(NpcKind.Person, "Colin", ""),
         ["Cles Mance"] = new(NpcKind.Person, "Cles Mance", ""),
+        ["Imperial"] = new(NpcKind.Person, "Emperor", "Ruler of the Ming Empire"),
     };
 
     /// <summary>
@@ -342,7 +343,6 @@ public sealed partial class Generator
         ["958010"] = new(NpcKind.Person, "Drich", "Ruler of Hamburg"),
         ["958011"] = new(NpcKind.Person, "Bull", "Ruler of Oslo"),
         ["958014"] = new(NpcKind.Person, "Li He", "Ruler of Seoul"),
-        ["958015"] = new(NpcKind.Person, "Emperor", "Ruler of the Ming Empire"),
         ["958016"] = new(NpcKind.Person, "Babarosa II", "Ruler of the Crete Pirates"),
     };
 }

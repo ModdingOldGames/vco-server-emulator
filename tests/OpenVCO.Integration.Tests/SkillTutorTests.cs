@@ -208,7 +208,13 @@ public sealed class SkillTutorTests
 
             return 0;
         });
-        string list = await NextList(client, scripts, "laUSkill", text => text.Contains("US_HAND1"));
+        // each lesson sends the list: wait for the one after the second lesson, the first may arrive alone on a busy machine
+        string list = await NextList(client, scripts, "laUSkill", text =>
+        {
+            ScriptCommand sent = ScriptCommand.Parse(text);
+            int hand = Array.IndexOf(sent.Words, "US_HAND1");
+            return hand > 0 && sent.Int(hand + 1) == 2;
+        });
         ScriptCommand cmd = ScriptCommand.Parse(list);
         int at = Array.IndexOf(cmd.Words, "US_HAND1");
         Assert.Equal("SKILL_HAND", cmd.Words[at - 1]);

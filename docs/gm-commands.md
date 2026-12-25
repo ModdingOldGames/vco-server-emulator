@@ -75,6 +75,9 @@ Open to every player:
 | `/sail`, `/land` | leave port / come ashore |
 | `/bribe`, `/amity` | answer a pirate demand, nation amity |
 | `/charmodel` | the client's character-pack choice |
+| `/room use <trigger>` | what the client sends for a click on a lever, chest or ladder in one of our own rooms (docs/models.md section 11) |
+| `/room out` | what the client sends when it cannot show the room it has just entered: outside again, rooms shut until the next login; only within a minute of coming in |
+| `/room nocamps` | what the client sends when it cannot show a camp of ours on this map: nothing of our camps stands in its way until the next login |
 | `/cmd <word command>` | run a word command the client could send anyway (its GM words are still checked) |
 
 Chat, whisper, team, guild, market, trade, stall, mail, emotes and the rest of normal play are word commands the client
@@ -89,13 +92,14 @@ GM / QA (need `Admin`):
 | `/rep <n>`, `/notoriety <n>`, `/release` | reputation, notoriety, leave prison |
 | `/give <item> [n]`, `/buff <key> [s]\|off\|list`, `/heal`, `/hull <n>`, `/shiparm <item>` | items, buffs, HP/SP, hull, ram/hook |
 | `/guildlevel <n>`, `/questdone <id>`, `/growcrops [s]` | guild level, quest flag, farm growth |
+| `/roomstate`, `/roomstate <name> <value>` | list the states of the room or camp of ours you are at, set one |
 | `/go <scene>`, `/ship <scene>`, `/tp <x> <z> [hold]`, `/bring <player>` | travel and teleport |
 | `/talk <npc>`, `/opt <n> [target]`, `/prologue` | talk to any NPC from anywhere, dialogue options, start the prologue |
 | `/as <player> <command>` | run a command as another player |
 | `/prop <name> <value>`, `/script <text>`, `/helm arcs\|straight`, `/devstate ...` | raw properties and scripts, QA switches, the client's Quick Start state |
 | `/weather`, `/weather <clear\|cloudy\|gathering\|drizzle\|rain\|heavy\|thunder\|clearing\|mist> [city]`, `/weather auto [city]` | show, hold or release a city's weather, for everybody there (docs/city-weather.md) |
 | `/weather hour <0-23\|off>`, `/weather <type\|off> [wind] [hour]` | for you alone: time of day; raw sky override (wind on the 0-12 scale, display only) |
-| `/storm [now\|off]` | storms on the world map |
+| `/storm [now\|off]` | a storm 25 units ahead on the world map; `now` takes the ship into it, `off` out of it |
 | `/wind [level] [degrees]` | show the sea wind and its speed factor on your course; on the high seas set its level and direction (it drifts on from there; SeaWind) |
 | `/event force\|off\|clear\|list`, `/roman open\|close`, `/fleetbattle start\|stop\|status`, `/siegestart <port>` | events and battles out of schedule |
 | `/encounter [kinds]`, `/traffic ...` | pirate encounter now, ambient sea traffic |

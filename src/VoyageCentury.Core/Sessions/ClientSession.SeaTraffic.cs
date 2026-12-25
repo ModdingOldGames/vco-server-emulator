@@ -87,7 +87,8 @@ public sealed partial class ClientSession
             Character.Notoriety = Math.Max(Pvp.PinkNotoriety, Character.Notoriety) + Math.Max(1, Pvp.NotorietyPerMurder);
             Character.NotorietyClock = 0;
             SetProperty("Notoriety", Character.Notoriety, visibleToOthers: true);
-            SystemMessage($"Sinking a ship of the {definition.Nation} fleet raises your notoriety to {Character.Notoriety}{(IsPirate ? ": you are wanted as a pirate" : "")}.", SystemMessageKind.System);
+            SystemMessage(IsPirate ? $"Sinking a ship of the {definition.Nation} fleet raises your notoriety to {Character.Notoriety}: you are wanted as a pirate."
+                : $"Sinking a ship of the {definition.Nation} fleet raises your notoriety to {Character.Notoriety}.", SystemMessageKind.System);
         }
         if (definition.CargoGoods.Count > 0 && definition.CargoAmount > 0)
         {

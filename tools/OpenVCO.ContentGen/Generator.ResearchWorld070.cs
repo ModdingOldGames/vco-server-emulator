@@ -756,6 +756,12 @@ public sealed partial class Generator
             if (row.Int("quest_id") is int id && _quests.Where(q => q.Id == id).ToList() is { Count: 1 } byId)
             {
                 if (Norm(byId[0].Name) != Norm(row.Text("quest_name"))) { Unmatched("quests", row, $"id {id} '{row.Text("quest_name")}' is '{byId[0].Name}' here"); continue; }
+                // an id the sheet's maker took from a task of the same English name in another city or guild (61002 "Purchase Goods"
+                // of the Bordeaux Ares alliance had the 3,000,000 of Aden's Merchant Guild)
+                string here = CityOf(byId[0]), there = GiverCity(row), guild = row.Text("giver");
+                bool otherCity = id >= 60000 && here.Length > 0 && FindPlace(there) is { } a && FindPlace(here) is { } b && a != b;
+                bool otherGuild = id >= 60000 && (guild.Contains("Merchant", StringComparison.Ordinal) && id / 10000 != 7 || guild.Contains("Ares", StringComparison.Ordinal) && id / 10000 != 6);
+                if (otherCity || otherGuild) { Unmatched("quests", row, $"id {id} '{row.Text("quest_name")}' is a task of {here}, the row is {guild}'s"); continue; }
                 (hits, how) = (byId, "id");
             }
             else if (Regex.Match(row.Text("notes"), @"CN=([^;]+)") is { Success: true } cn && sec5.TryGetValue(cn.Groups[1].Value.Trim(), out var byTitle))

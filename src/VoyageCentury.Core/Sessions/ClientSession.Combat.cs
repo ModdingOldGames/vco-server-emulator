@@ -210,7 +210,7 @@ public sealed partial class ClientSession
 
         // BBO live: the weapon skill adds no attack at levels 1-11 (CombatRuleSet.SkillAttack).
         int attack = combat.BaseAttack + combat.SkillAttack(skill) + WornSum("AddAT");
-        if (StateActive("IsUSSword3")) attack = attack * (100 + combat.BuffPercentPerLevel * UniqueSkillLevel("US_SWORD3")) / 100;
+        if (StateActive("IsUSSword3")) attack = CombatRules.Raised(attack, combat.BuffPercentPerLevel * UniqueSkillLevel("US_SWORD3"));
 
         // Armor Knowledge: the gun stance's defence coefficient becomes at least 0.5 / 0.75 / 1.0 (StanceDefenceCoefficient).
         int stancePenalty = (int)Math.Round(StanceDefenceCoefficient(fight) * 100) - 100;
@@ -466,7 +466,7 @@ public sealed partial class ClientSession
 
     /// <summary>Vocation experience of a kill (VocationRules.KillShare: 40 % of KillExp [BBO live]), with its line and floater.</summary>
     public void GainKillVocation(MonsterDefinition monster, int percent = 100)
-        => GainVocationExperience(VocationRule.KillShare(monster.KillExp, FightingSkill(), Character.WorkRoute) * percent / 100);
+        => GainVocationExperience(VocationRule.KillShare(monster.KillExp, Character.PaidWeapon(FightingSkill()), Character.PaidRoute) * percent / 100);
 
     /// <summary>The kill of a monster credited to this player: silver, kill EXP (teammates in the scene get PartyExperiencePercent
     /// of it each, 17173 2005-07-23 [high]), spoils, quest and event kills.</summary>

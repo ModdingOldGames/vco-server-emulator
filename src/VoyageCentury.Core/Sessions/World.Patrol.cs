@@ -68,7 +68,7 @@ public sealed partial class World
             {
                 state.PatrolHeld = true;
                 int low = Math.Max(1, rules.PatrolPauseMinSeconds), high = Math.Max(low, rules.PatrolPauseMaxSeconds);
-                long pause = 1000L * (low + _wander.Next(high - low + 1));
+                long pause = 1000L * (route.Waits.TryGetValue(route.StopAt(s), out int wait) ? wait : low + _wander.Next(high - low + 1));
                 state.PatrolPauseUntil = now + pause - 250;
                 state.PatrolLooks = 0;
                 state.PatrolLookAt = now + 600;

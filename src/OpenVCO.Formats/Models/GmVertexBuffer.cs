@@ -30,6 +30,9 @@ namespace OpenVCO.Formats.Models
         public float[]? BlendWeights { get; set; }
         /// <summary>Skinned only: 4 bytes per vertex; bytes 0 and 1 are skeleton bone indices (2-bone skinning).</summary>
         public byte[]? BoneIndices { get; set; }
+        /// <summary>The weights of all four <see cref="BoneIndices"/> of each vertex, strongest first, or null: only our own models
+        /// have them. A 0.70 file holds two bones, and <see cref="BlendWeights"/> stays the share of the first of the two strongest.</summary>
+        public float[]? FourWeights { get; set; }
         /// <summary>The untouched vertex bytes.</summary>
         public byte[] Raw { get; set; } = Array.Empty<byte>();
 

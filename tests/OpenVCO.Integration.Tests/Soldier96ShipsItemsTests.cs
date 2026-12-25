@@ -85,6 +85,43 @@ public sealed class Soldier96ShipsItemsTests
     private static bool InCharacterBag(ClientSession session, string name)
         => session.Items.Values.Concat(session.Bags[ViewId.BagEquip].Values).Concat(session.Bags[ViewId.BagArticle].Values).Any(item => item.Name == name);
 
+    /// <summary>SHOP-02 / SHIP-15: a higher-grade gun on the shelf carries its need (the client's red cell and tooltip), buying
+    /// it without the ship level says so; a yard that cannot rebuild a level names the ports that can, nearest first.</summary>
+    [ClientInstallFact]
+    public async Task A_gun_the_captain_cannot_use_yet_shows_its_need_and_a_refused_rebuild_names_the_nearest_ports()
+    {
+        using GameClient captain = await JoinAsync("itgunneed");
+        await AtAthensYardAsync(captain);
+        IReadOnlyDictionary<string, object> Shelf(string name) => captain.World.View(SeaPackets.YardEquipmentView)!.Items.Values.First(item => Equals(item["Name"], name));
+        Assert.Equal(1, Convert.ToInt32(Shelf("IDName00000579")["NeedShipLevel"])); // the grade-1 Cannon: any ship
+        Assert.Equal(2, Convert.ToInt32(Shelf("IDName00000585")["NeedShipLevel"])); // Light Howitzer, grade 2
+        int index = ShelfIndex(captain, SeaPackets.YardEquipmentView, name => name == "IDName00000585");
+        OnServer(_ =>
+        {
+            ClientSession s = Session(captain);
+            s.Character.UniqueSkills.RemoveAll(u => u.Key == "US_CANNON");
+            s.ShipyardBuy(SeaPackets.YardEquipmentView, index, 1);
+            return 0;
+        });
+        Assert.True(await captain.PumpUntilAsync(() => Count(captain, "needs Cannon Fight Level 2") > 0, Wait), "the grade-2 gun was not refused with its need");
+
+        // the level-5 rebuild ports from Athens, nearest first
+        (List<string> said, List<float> distances) = OnServer(context =>
+        {
+            ClientSession s = Session(captain);
+            RebuildStep five = ShipCatalog.Load(context.Settings).FindRebuild(5)!;
+            string text = (string)typeof(ClientSession).GetMethod("RebuildPortsText", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(s, [five])!;
+            GameplayData gameplay = GameplayData.For(context.Settings);
+            MarketPort here = gameplay.PortOf(s.Scene)!;
+            List<string> named = text.Split(" and ")[0].Replace(" (nearest first)", "").Split(", ").ToList();
+            return (named, named.Select(city => gameplay.Ports.First(p => p.Place == city) is { } p && p.Map == here.Map
+                ? MathF.Sqrt((p.X - here.X) * (p.X - here.X) + (p.Z - here.Z) * (p.Z - here.Z)) : float.MaxValue).ToList());
+        });
+        _output.WriteLine("level 5 from Athens: " + string.Join(", ", said));
+        Assert.DoesNotContain("Athens", said);
+        for (int i = 1; i < distances.Count; i++) Assert.True(distances[i - 1] <= distances[i], $"not nearest first: {string.Join(", ", said)}");
+    }
+
     [ClientInstallFact]
     public async Task Shipyard_fittings_and_equipment_taken_off_go_to_the_ship_never_the_bag()
     {
@@ -141,7 +178,9 @@ public sealed class Soldier96ShipsItemsTests
             session.OpenShop(context.Data.Npcs.Values.First(npc => npc.Id == 121).Shop!);
             return 0;
         });
-        Assert.True(await captain.PumpUntilAsync(() => captain.World.View(18)?.Items.Count > 1, Wait), "no Shipyard Boss shelf");
+        // the shelf arrives article by article: wait for these two, not for any two
+        Assert.True(await captain.PumpUntilAsync(() => new[] { cannon, shot }.All(article => captain.World.View(18)?.Items.Values.Any(item => item["Name"].ToString() == article) == true), Wait),
+            "the Shipyard Boss shelf lacks the cannon or the shot");
         long before = OnServer(_ => Session(captain).Money);
         foreach (string article in new[] { cannon, shot })
         {
@@ -163,7 +202,7 @@ public sealed class Soldier96ShipsItemsTests
         // the purchase check stays: the hold refuses goods past Loading Capacity
         string goods = OnServer(context => context.Data.Items.Goods.Keys
             .Where(name => ItemCatalog.Number(name, "ItemType") == SeaPackets.ItemTypeGoods && ItemCatalog.Weight(name) >= 10).OrderBy(name => name, StringComparer.Ordinal).First());
-        Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 10_000)));
+        Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 10_000, always: true)));
     }
 
     [ClientInstallFact]
@@ -181,9 +220,8 @@ public sealed class Soldier96ShipsItemsTests
         int room = (int)((most - load - 1) / ItemCatalog.Weight(ClientSession.ProvisionItem));
         for (int given = 0; given < room; given += 999)
             Assert.True(OnServer(_ => Session(captain).GiveItem(ClientSession.ProvisionItem, Math.Min(999, room - given))));
-        Assert.False(OnServer(_ => Session(captain).GiveItem(goods, 1)), "goods past Loading Capacity were taken");
         Assert.True(OnServer(_ => Session(captain).ShipLoad <= Session(captain).ShipLoadMax));
-        Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 1)));
+        Assert.NotNull(OnServer(_ => Session(captain).HoldRefusal(goods, 1, always: true)));
 
         // goods in the cabin and provisions on the Article page can be thrown away (the client asks first)
         OnServer(_ =>

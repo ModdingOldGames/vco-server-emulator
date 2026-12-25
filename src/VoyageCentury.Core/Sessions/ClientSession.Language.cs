@@ -31,6 +31,13 @@ public sealed partial class ClientSession
     /// (<see cref="Protocol.ItemModelFallbacks"/>).</summary>
     public bool DrawsItemModels { get; set; }
 
+    /// <summary>The client said at login that it can open the project's own rooms (ClientPackets.OpensRooms).</summary>
+    public bool OpensRooms { get; set; }
+
+    /// <summary>He sees the camps of our own on 0.70 maps, so they stand in his way too. For an older one the map is as it was.</summary>
+    public bool ShowsCamps { get => _showsCamps || IsBot; set => _showsCamps = value; }
+    private bool _showsCamps;
+
     public bool English => _language == Languages.English;
 
     /// <summary>The session's text tables (an empty English translator for English sessions).</summary>
@@ -40,6 +47,17 @@ public sealed partial class ClientSession
 
     /// <summary>An English text in the session's language (unchanged when no table knows it).</summary>
     public string Tr(string english) => English ? english : Text.Translate(english);
+
+    /// <summary>An article's name as this player reads it, for his searches (found under the English name too).</summary>
+    public string ArticleShown(string key)
+    {
+        if (English) return Context.Data.NameOf(key);
+        return Text.Key(Localizer.Strings, key) ?? Text.Exact(Context.Data.NameOf(key)) ?? Context.Data.NameOf(key);
+    }
+
+    /// <summary>Does the article's name, in English or in the player's language, hold what he typed?</summary>
+    public bool ArticleMatches(string key, string wanted)
+        => OpenVCO.Formats.I18n.SearchText.Contains(Context.Data.NameOf(key), wanted) || !English && OpenVCO.Formats.I18n.SearchText.Contains(ArticleShown(key), wanted);
 
     /// <summary>The name of a client string key (namelist IDName..., SKILL_...) in the session's language.</summary>
     public string NameOfKey(string key)

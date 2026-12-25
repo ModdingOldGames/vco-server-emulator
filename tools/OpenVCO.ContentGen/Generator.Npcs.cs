@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text;
 using System.Text.Json;
 
 namespace OpenVCO.ContentGen;
@@ -144,6 +145,7 @@ public sealed partial class Generator
             if (role.Shop != null)
             {
                 (SortedDictionary<int, List<string>>? shop, string source) = ShopFor(role, scene.Place, Athens, telescopeSeller);
+                if (role.Shop == "alchemist" && shop != null && SellDyesByAlmanac(shop, scene.Place) is { } dyeNote) source += dyeNote;
                 if (shop != null && shop.Values.Any(v => v.Count > 0))
                 {
                     npc.Shop = shop;
@@ -214,6 +216,49 @@ public sealed partial class Generator
                 return (Copy(athens(athensRole)?.Shop), $"fallback: copy of hand-made Athens {athensRole} stock (no matching fan list) [low]");
             }
         }
+    }
+
+    /// <summary>Dyes and paint (0.70 IDName00000914-921): the Alchemists and Item Sellers of the cities the Almanac 1.09
+    /// dyes.csv names sell each, on the Materials tab (23), and nobody else (igg-site rules_found row 77: dyestuff from an Item
+    /// Seller or an Alchemist; owner 2026-12-25). The shipyards no longer sell them.</summary>
+    private static readonly Dictionary<string, string> DyeKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Black Dye"] = "IDName00000914", ["Blue Dye"] = "IDName00000916", ["Green Dye"] = "IDName00000917", ["Paint"] = "IDName00000918",
+        ["Red Dye"] = "IDName00000919", ["White Dye"] = "IDName00000920", ["Yellow Dye"] = "IDName00000921",
+    };
+
+    private Dictionary<string, List<string>>? _dyeCities;
+
+    /// <summary>Dye keys by city, from the Almanac (its spellings Athen, Zighu read as Athens, Zhigu).</summary>
+    private Dictionary<string, List<string>> DyeCities()
+    {
+        if (_dyeCities != null) return _dyeCities;
+        _dyeCities = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        string path = Path.Combine(_gameFolder, "research-070", "almanac-109", "dyes.csv");
+        if (!File.Exists(path)) return _dyeCities;
+        foreach (List<string> row in ResearchWorld070Tables.ReadCsv(File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF')).Skip(1))
+        {
+            if (row.Count < 4 || !DyeKeys.TryGetValue(row[2].Trim(), out string? key)) continue;
+            foreach (string raw in row[3].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                string city = raw switch { "Athen" => "Athens", "Zighu" => "Zhigu", _ => raw };
+                if (!_dyeCities.TryGetValue(city, out List<string>? keys)) _dyeCities[city] = keys = new List<string>();
+                if (!keys.Contains(key)) keys.Add(key);
+            }
+        }
+        return _dyeCities;
+    }
+
+    /// <summary>Takes every dye off the shop, then puts this city's on the Materials tab; the note for the shop's source.</summary>
+    private string? SellDyesByAlmanac(SortedDictionary<int, List<string>> shop, string place)
+    {
+        var dyes = new HashSet<string>(DyeKeys.Values);
+        foreach (List<string> tab in shop.Values) tab.RemoveAll(dyes.Contains);
+        if (!DyeCities().TryGetValue(place, out List<string>? here) || here.Count == 0)
+            return "; dyes: none here (Almanac 1.09 dyes.csv) [medium]";
+        if (!shop.TryGetValue(23, out List<string>? materials)) shop[23] = materials = new List<string>();
+        materials.InsertRange(0, here.OrderBy(k => k, StringComparer.Ordinal));
+        return $"; dyes: {here.Count} by the Almanac 1.09 dyes.csv [medium]";
     }
 
     private static SortedDictionary<int, List<string>>? Copy(SortedDictionary<int, List<string>>? shop)

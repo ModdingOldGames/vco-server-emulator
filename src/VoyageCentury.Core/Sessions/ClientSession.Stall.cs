@@ -10,12 +10,15 @@ public sealed class StallEntry
 {
     public bool Buying { get; init; }
     public int BagView { get; init; }
-    public int BagSlot { get; init; }
+    public int BagSlot { get; set; }
     public string Name { get; init; } = "";
     public int Photo { get; init; }
     public int Amount { get; set; }
     public int Done { get; set; }
     public int Price { get; set; }
+
+    /// <summary>The bag stack put on sale. Gear is sold copy by copy: another copy laid into its slot is not the one offered.</summary>
+    public ItemStack? Stock { get; init; }
 
     public int Remaining => Amount - Done;
 }
@@ -52,21 +55,21 @@ public sealed partial class ClientSession
         if (StallRefused()) return;
         if (price < 0 || amount <= 0)
         {
-            SystemMessage("Enter a selling price and a selling amount.");
+            SystemMessage("Enter a selling price and a selling amount.", SystemMessageKind.Prompt);
             return;
         }
 
         if (view == StallView)
         {
             if (!_stall.TryGetValue(index, out StallEntry? listed) || listed.Buying) return;
-            if (!TryBagStack(listed.BagView, listed.BagSlot, out var stock) || stock.Name != listed.Name)
+            if (!OfferedStock(listed, out var stock))
             {
                 RemoveStallEntry(index);
                 return;
             }
             if (amount > stock.Amount)
             {
-                SystemMessage("You do not have this much amount!");
+                SystemMessage("You do not have this much amount!", SystemMessageKind.Prompt);
                 return;
             }
             listed.Amount = amount;
@@ -76,10 +79,15 @@ public sealed partial class ClientSession
             return;
         }
 
-        if (!TryBagStack(view, index, out var item)) return;
+        if (!TryTradeStack(view, index, out var item))
+        {
+            SystemMessage("That cannot be sold in a booth.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (PetIsOut(item)) return;
         if (amount > item.Amount)
         {
-            SystemMessage("You do not have this much amount!");
+            SystemMessage("You do not have this much amount!", SystemMessageKind.Prompt);
             return;
         }
 
@@ -95,12 +103,12 @@ public sealed partial class ClientSession
         }
         if (_stall.Values.Count(entry => !entry.Buying) >= Properties.Int("StallSellMax", 4))
         {
-            SystemMessage("You have reached the upper limit of the selling amount.");
+            SystemMessage("Your stall cannot offer any more goods.", SystemMessageKind.Prompt);
             return;
         }
         slot = FreeStallSlot();
         if (slot == 0) return;
-        var added = new StallEntry { BagView = view, BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Price = price };
+        var added = new StallEntry { BagView = view, BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Price = price, Stock = item };
         _stall[slot] = added;
         Send(ViewPackets.AddItem(StallView, slot, StallProperties(added, slot, Economy.ItemQuality.Distinct(item) ? item : null)), "(stall item)");
     }
@@ -123,7 +131,7 @@ public sealed partial class ClientSession
         }
         if (_stall.Values.Count(entry => entry.Buying) >= Properties.Int("StallBuyMax", 4))
         {
-            SystemMessage("You have reached the upper limit of the purchased amount.");
+            SystemMessage("Your stall cannot ask for any more goods.");
             return;
         }
         var wanted = new StallEntry { Buying = true, Name = name, Photo = Context.Data.PhotoOf(name), Amount = 1, Price = Context.Data.PriceOf(name) };
@@ -163,19 +171,19 @@ public sealed partial class ClientSession
         if (StallOpen) return;
         if (AtSea)
         {
-            SystemMessage("This function cannot be used at sea.");
+            SystemMessage("This function cannot be used at sea.", SystemMessageKind.Prompt);
             return;
         }
         if (Trading)
         {
-            SystemMessage("You cannot open a stall while trading.");
+            SystemMessage("You cannot open a stall while trading.", SystemMessageKind.Prompt);
             return;
         }
         foreach (int slot in _stall.Where(pair => !StillValid(pair.Value)).Select(pair => pair.Key).ToList())
             RemoveStallEntry(slot);
         if (_stall.Count == 0)
         {
-            SystemMessage("Put at least one article on sale or on the purchase list first.");
+            SystemMessage("Put at least one article on sale or on the purchase list first.", SystemMessageKind.Prompt);
             return;
         }
 
@@ -256,7 +264,7 @@ public sealed partial class ClientSession
             return;
         }
         amount = Math.Clamp(amount, 1, entry.Remaining);
-        if (!owner.TryBagStack(entry.BagView, entry.BagSlot, out var stock) || stock.Name != entry.Name || stock.Amount < amount)
+        if (!owner.OfferedStock(entry, out var stock) || stock.Amount < amount)
         {
             entry.Done = entry.Amount;
             owner.StallProgress(index, entry);
@@ -274,13 +282,13 @@ public sealed partial class ClientSession
             SystemMessage($"{owner.Name} cannot carry more money.");
             return;
         }
-        if (!HasRoomFor(entry.Name, amount))
+        if (!HasRoomFor(entry.Name, amount, stock))
         {
             SystemMessage("Your bag is full.");
             return;
         }
 
-        ItemStack sold = stock.Clone();
+        ItemStack sold = owner.WithReadings(Part(stock, amount));
         owner.TakeFrom(entry.BagView, entry.BagSlot, amount, "(stall item sold)");
         ReceiveIntoBag(entry.Name, entry.Photo, amount, "(bought from stall)", sold);
         SetMoney(Money - (int)cost);
@@ -290,6 +298,7 @@ public sealed partial class ClientSession
         Save();
         owner.Save();
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, owner.Name, Name, copy: sold);
+        PurchaseSound();
         Log.Info(Tag, $"{Name} buys {amount} x {entry.Name} for {cost} from the stall of {owner.Name}");
     }
 
@@ -300,7 +309,7 @@ public sealed partial class ClientSession
 
     /// <summary>The bag copy a sale entry of the open stall sells, when it has a crafted bonus or wear (null: a plain copy).</summary>
     public ItemStack? StallCopy(int slot)
-        => _stall.TryGetValue(slot, out StallEntry? entry) && !entry.Buying && TryBagStack(entry.BagView, entry.BagSlot, out var stock) && stock.Name == entry.Name
+        => _stall.TryGetValue(slot, out StallEntry? entry) && !entry.Buying && OfferedStock(entry, out var stock)
            && Economy.ItemQuality.Distinct(stock) ? stock : null;
 
     /// <summary>The open stall's purchase entries (article, price, still wanted); empty when no stall is open (market offers).</summary>
@@ -321,7 +330,7 @@ public sealed partial class ClientSession
     {
         if (!StallOpen || !_stall.TryGetValue(index, out StallEntry? entry) || entry.Buying || entry.Remaining <= 0) return 0;
         amount = Math.Clamp(amount, 1, entry.Remaining);
-        if (!TryBagStack(entry.BagView, entry.BagSlot, out var stock) || stock.Name != entry.Name || stock.Amount < amount) return 0;
+        if (!OfferedStock(entry, out var stock) || stock.Amount < amount) return 0;
         long cost = (long)entry.Price * amount;
         if (cost > buyer.Money || Money + cost > int.MaxValue) return 0;
         ItemStack sold = stock.Clone();
@@ -342,7 +351,7 @@ public sealed partial class ClientSession
     {
         ClientSession? owner = BoothOwner();
         if (owner == null) return;
-        if (!TryBagStack(view, index, out var item)) return;
+        if (!TryTradeStack(view, index, out var item)) return;
         (int slot, StallEntry? entry) = owner._stall.FirstOrDefault(pair => pair.Value.Buying && pair.Value.Name == item.Name && pair.Value.Remaining > 0);
         if (entry == null)
         {
@@ -357,7 +366,7 @@ public sealed partial class ClientSession
             return;
         }
         if (Money + cost > int.MaxValue) return;
-        if (!owner.HasRoomFor(item.Name, amount))
+        if (!owner.HasRoomFor(item.Name, amount, item))
         {
             SystemMessage($"The bag of {owner.Name} is full.");
             return;
@@ -365,7 +374,7 @@ public sealed partial class ClientSession
 
         string name = item.Name;
         int photo = item.Photo;
-        ItemStack sold = item.Clone();
+        ItemStack sold = WithReadings(Part(item, amount));
         TakeFrom(view, index, amount, "(sold to stall)");
         owner.ReceiveIntoBag(name, photo, amount, "(stall purchase)", sold);
         owner.SetMoney(owner.Money - (int)cost);
@@ -431,14 +440,28 @@ public sealed partial class ClientSession
     private bool StallRefused()
     {
         if (!StallOpen) return false;
-        SystemMessage("Vending, unable to operate.");
+        SystemMessage("Vending, unable to operate.", SystemMessageKind.Prompt);
         return true;
     }
 
     private bool StillValid(StallEntry entry)
         => entry.Buying
             ? entry.Price > 0 && entry.Amount > 0
-            : TryBagStack(entry.BagView, entry.BagSlot, out var item) && item.Name == entry.Name && item.Amount >= entry.Remaining && entry.Remaining > 0;
+            : OfferedStock(entry, out var item) && item.Amount >= entry.Remaining && entry.Remaining > 0;
+
+    /// <summary>"BoothPrice &lt;view&gt; &lt;index&gt;": the highest price a bot pays for this article at a booth, for the price box
+    /// ("BoothPrice &lt;view&gt; &lt;index&gt; &lt;price&gt;"; 0 = nothing to say).</summary>
+    public void TellBoothPrice(int view, int index)
+    {
+        long most = TryTradeStack(view, index, out ItemStack? item) ? Population.StallVisits.HighestPrice(Context, item) : 0;
+        Send(ChatPackets.Script(0, $"BoothPrice {view} {index} {most}"), "(what a booth price may be)");
+    }
+
+    /// <summary>The bag stack an entry sells, when it is still the one offered.</summary>
+    private bool OfferedStock(StallEntry entry, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ItemStack? stock)
+        => TryTradeStack(entry.BagView, entry.BagSlot, out stock) && stock.Name == entry.Name
+            && (!(Unstackable(entry.Name) || Economy.ItemQuality.Distinct(entry.Stock)) || ReferenceEquals(stock, entry.Stock))
+            && (stock.Pet == null || stock.Pet != ActivePet);
 
     private int FreeStallSlot()
     {

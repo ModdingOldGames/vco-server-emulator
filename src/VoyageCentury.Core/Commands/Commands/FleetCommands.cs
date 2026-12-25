@@ -6,7 +6,7 @@ public sealed class FleetCommands : ITextCommand
 {
     public IEnumerable<string> Names =>
     [
-        "BuyShip", "ChangeShip", "QueryRebuildShip", "RebuildShip", "RebuildStatuary", "ShipDye", "SailDye", "Repair", "NextAmmo",
+        "BuyShip", "ChangeShip", "QueryRebuildShip", "RebuildShip", "RebuildStatuary", "ShipDye", "SailDye", "Repair", "AskRepair", "NextAmmo",
     ];
 
     public bool Execute(ClientSession session, string[] words)
@@ -45,6 +45,10 @@ public sealed class FleetCommands : ITextCommand
                 }
                 if (!Arguments.Numbers(words, 3, out int[] repair)) return false;
                 session.RepairItem(repair[0], repair[1], repair[2]);
+                return true;
+            case "AskRepair":
+                if (!Arguments.Numbers(words, 2, out int[] worn)) return false;
+                session.AskRepair(worn[0], worn[1]);
                 return true;
             case "NextAmmo":
                 if (words.Length != 3 || words[1] is not ("L" or "R") || !int.TryParse(words[2], out int ammunition)) return false;

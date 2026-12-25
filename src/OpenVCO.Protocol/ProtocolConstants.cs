@@ -224,7 +224,8 @@ namespace OpenVCO.Protocol
         /// <summary>The ship's Article page before any ship chest, and with all three.</summary>
         public const int ShipArticleBaseSlots = 18;
         public const int ShipArticleMaxSlots = 36;
-        public const int EquippedSlots = 8;
+        /// <summary>Cells of the 0.70 paperdoll the server uses: RoleEquip0-8 (interface_main.ini [Role]).</summary>
+        public const int EquippedSlots = 9;
         public const int ShopSlots = 18;
         public const int CargoSlots = 6;
         /// <summary>The ship's Equipment page: the 9 x 4 page of 0.70 dlgShipGoods grid_Arms.</summary>

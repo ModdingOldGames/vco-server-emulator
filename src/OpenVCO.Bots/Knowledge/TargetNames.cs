@@ -33,9 +33,18 @@ namespace OpenVCO.Bots.Knowledge
             ["Guard Beast"] = "Guardian Beast",
         };
 
+        /// <summary>Ships of one rank whatever their kind: "Peg Leg Ship" counts the Smuggling, Raiding and Armed ones of every
+        /// region (quest 1005), but not their captain ("Crete Peg Leg Ship Captain").</summary>
+        public static readonly IReadOnlyDictionary<string, string> ShipClasses = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Peg Leg Ship"] = "Peg Leg ",
+        };
+
         public static bool Matches(string wanted, string name)
         {
             if (wanted.Length == 0 || name.Length == 0) return false;
+            if (ShipClasses.TryGetValue(wanted.Trim(), out string? rank))
+                return name.Contains(rank, StringComparison.OrdinalIgnoreCase) && name.EndsWith(" Ship", StringComparison.OrdinalIgnoreCase);
             if (Same(wanted, name)) return true;
             if (Aliases.TryGetValue(wanted.Trim(), out string? alias) && Same(alias, name)) return true;
             return false;

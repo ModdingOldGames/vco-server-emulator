@@ -100,6 +100,7 @@ public sealed partial class ClientSession
             if (!SeaSunk && !StallOpen && Copy == 0) SailToWorldExit(link, dock: false);
             return true;
         }
+        _askedAt = link;
         (float x, float z) = Mover.Now();
         if (link.DistanceTo(x, z) <= LinkReach(link, Links.UseRange))
         {
@@ -115,6 +116,8 @@ public sealed partial class ClientSession
     public void OnMoveRequested(float x, float z)
     {
         _linkSerial++;
+        _askedAt = null;
+        if (_refusedAt is { } refused && refused.Link.DistanceTo(x, z) > RefusalLeave) _refusedAt = null;
         InterruptResipiscence("you moved");
         if (Mover == null || OnOcean || (AtSea && SeaSunk)) return;
         (float fromX, float fromZ) = Mover.Now();
@@ -133,7 +136,8 @@ public sealed partial class ClientSession
             if (home == null || !Context.Data.Scenes.Exists(home.Scene)) return false;
             _linkSerial++;
             Log.Info(Tag, $"{Name} comes ashore in scene {home.Scene}");
-            GoTo(home.Scene, home.X, home.Y, home.Z);
+            (float ashoreX, float ashoreY, float ashoreZ) = Links.AshoreAt(home);
+            GoTo(home.Scene, ashoreX, ashoreY, ashoreZ);
             return true;
         }
         SceneLink? link = Links.SailFrom(Scene);
@@ -151,19 +155,20 @@ public sealed partial class ClientSession
         if (OnBoardingDeck) return;
         if (link.TargetScene <= 0 || !Context.Data.Scenes.Exists(link.TargetScene))
         {
-            SystemMessage(link.Message.Length > 0 ? link.Message : "This way is closed.");
+            RefuseAt(link, link.Message.Length > 0 ? link.Message : "This way is closed.", SystemMessageKind.Information);
             return;
         }
+        if (DoorStaysShut(link)) return;
         if (link.RequiredItem.Length > 0 && OwnedAnywhere(link.RequiredItem) <= 0)
         {
-            SystemMessage(link.Message.Length > 0 ? link.Message : $"You need the {Context.Data.NameOf(link.RequiredItem)} to pass.", SystemMessageKind.Prompt);
+            RefuseAt(link, link.Message.Length > 0 ? link.Message : $"You need the {Context.Data.NameOf(link.RequiredItem)} to pass.");
             return;
         }
         // AUDIT 60: colony scenes are a guild's own copy; from outside they are only reached through the Colonial Minister
         // ("Go to our colony" / Colony visit), which checks membership and the lock. GM /go stays free.
         if (link.TargetScene / 1000 is >= 1701 and <= 1704 && Scene / 1000 is < 1701 or > 1704)
         {
-            SystemMessage("Colonies are reached through a Colonial Minister (\"Go to our colony\").", SystemMessageKind.Prompt);
+            RefuseAt(link, "Colonies are reached through a Colonial Minister (\"Go to our colony\").");
             return;
         }
         if (!InstanceDirectory.Of(Context).Admit(this, link.TargetScene, link.Instance)) return;
@@ -171,7 +176,7 @@ public sealed partial class ClientSession
         {
             if (Money < link.Fee)
             {
-                SystemMessage(link.Message.Length > 0 ? link.Message : $"Passing costs {link.Fee} silver coins.", SystemMessageKind.Prompt);
+                RefuseAt(link, link.Message.Length > 0 ? link.Message : $"Passing costs {link.Fee} silver coins.");
                 return;
             }
             SetMoney(Money - link.Fee);
@@ -186,6 +191,35 @@ public sealed partial class ClientSession
             return;
         }
         GoTo(link.TargetScene, link.TargetX, link.TargetY, link.TargetZ);
+    }
+
+    private (SceneLink Link, string Text, long At)? _refusedAt;
+
+    /// <summary>Metres from a portal that end the visit: coming back, the traveller is told again why it stays shut [server].</summary>
+    private const float RefusalLeave = 12f;
+
+    /// <summary>Milliseconds after which a player still standing there is told again [server].</summary>
+    private const long RefusalAgain = 30_000;
+
+    /// <summary>A click on the portal asks for an answer: only a repeat within this time (ms) is left out [server].</summary>
+    private const long RefusalClickAgain = 5_000;
+
+    /// <summary>The portal the player clicked last, until he walks somewhere else.</summary>
+    private SceneLink? _askedAt;
+
+    /// <summary>
+    /// Says why a portal does not let the player through: once a visit to who steps into it, and again to who clicks it. Every
+    /// step back into its circle tries the portal again, and each try wrote the line again ("You need the Key of the Pyramid
+    /// to enter" four times, players' report 2026-12-24). Auto Navigate clicks a shut door to hear the reason.
+    /// </summary>
+    private void RefuseAt(SceneLink link, string text, SystemMessageKind kind = SystemMessageKind.Prompt)
+    {
+        long now = GameClock.TickCount64;
+        long again = _askedAt == link ? RefusalClickAgain : RefusalAgain;
+        _askedAt = null;
+        if (_refusedAt is { } last && last.Link == link && last.Text == text && now - last.At < again) return;
+        _refusedAt = (link, text, now);
+        SystemMessage(text, kind);
     }
 
     private void GoTo(int scene, float x, float y, float z)
@@ -219,6 +253,7 @@ public sealed partial class ClientSession
                         if (link.DistanceTo(x, z) <= reach)
                         {
                             UseLink(link);
+                            if (Scene == scene) WaitOnSill(link);
                             return;
                         }
                         (float endX, float endZ) = RouteEnd;
@@ -227,6 +262,49 @@ public sealed partial class ClientSession
                     }
                     catch (Exception exception)
                     {
+                        Log.Error(Tag, exception);
+                        return;
+                    }
+                }
+            }
+        });
+    }
+
+    private SceneLink? _sill;
+
+    /// <summary>A room of ours may have no other ground to wait on: who was held back on its sill because he is under attack goes out
+    /// as soon as he may. He may fight, turn or pick something up meanwhile; stepping off the sill ends it.</summary>
+    private void WaitOnSill(SceneLink link)
+    {
+        if (!OpenVCO.Formats.Scenes.RoomFile.IsRoom(Scene) || LockedFor <= TimeSpan.Zero || _sill == link) return;
+        _sill = link;
+        int scene = Scene;
+        _ = Task.Run(async () =>
+        {
+            while (true)
+            {
+                TimeSpan wait;
+                lock (Context.World.Sync) wait = LockedFor;
+                await GameClock.Delay(TimeSpan.FromMilliseconds(Math.Clamp(wait.TotalMilliseconds, 100, 1000)));
+                lock (Context.World.Sync)
+                {
+                    try
+                    {
+                        if (_sill != link) return;
+                        bool there = Mover != null && Scene == scene && Hp > 0 && !StallOpen;
+                        if (there)
+                        {
+                            (float x, float z) = Mover!.Now();
+                            there = link.DistanceTo(x, z) <= LinkReach(link, ArrivalSlack);
+                        }
+                        if (there && LockedFor > TimeSpan.Zero) continue;
+                        _sill = null;
+                        if (there) UseLink(link);
+                        return;
+                    }
+                    catch (Exception exception)
+                    {
+                        _sill = null;
                         Log.Error(Tag, exception);
                         return;
                     }

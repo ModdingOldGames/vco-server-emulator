@@ -172,7 +172,7 @@ glTF-Binary model and fits of the stock outfits. Nothing about a particular pack
 ## 10. Our own item, ship and prop models
 
 Models made for OpenVCO have ids no 0.70 file uses: weapons 4900001-4949999, hats 4950001-4989999, props
-4990001-4994999, bodies 3490001-3499999 (odd male, even female), ships 2019001-2019999. The format, the folders and the
+4990001-4994999, bodies 3490001-3499999 (odd male, even female), ships 2019001-2019999, sail cloths (`S/SailTex`) 2990001-2990999. The format, the folders and the
 check tool are described in the client repo, docs/item-models.md. For the server:
 
 - **Data and saves hold the real id**, in the same fields as a 0.70 id (`WearModel`, `WearModelF`, `Model` ...).
@@ -199,6 +199,71 @@ check tool are described in the client repo, docs/item-models.md. For the server
   (client docs/item-models.md, "Icons"): run its tools/item-icons after a change here.
 - A client that draws them but lacks one model (or has a damaged file) falls back by itself.
 - Known limit: a dye number sent in a message of its own, without the garment, is passed on as it is.
+
+## 11. Our own rooms
+
+Halls and dungeons made for OpenVCO: scene ids 1990001-1998999, no 0.70 scene has one. The 3D artist's folder (shell, pieces,
+places.json) is only for the client (its docs/item-models.md, "Rooms"). The server reads one small text file for each room,
+`data/game/rooms/<name>.room`, which the client's check tool makes (`ItemModelCheck room <folder> --out <name>.room`):
+walk triangles, solid parts, blocking boxes, places, states, triggers, enemies (`OpenVCO.Formats/Scenes/RoomFile.cs`; the
+format is our own, so nothing of the GPL client is needed here). `World.RoomsFolder` in emulator.json adds a second folder for
+rooms being tested. In the game data: `eic-london` (1990001, the East India House in London), `astrolabe-lisbon` (1990002, the Astrolabe
+Society's house in Lisbon) and `blackpennant-genoa` (1990003, the House of the Black Pennant in Genoa), without a door and without
+people until the companies' quests come, so no player gets in yet (`/go <number>` for a GM). Their exits lead to where one comes
+out of the tavern in each city, until a door has its place. The grey test rooms are in
+tests/OpenVCO.Integration.Tests/TestRooms.
+
+- **rooms.json** beside them hangs the rooms in the world: `Room`, `Name` (English), `Door` (a scene link: `Scene`, `X`, `Y`,
+  `Z`, `Model`; without it the room is reached from a story only), `Outside` (where one comes out, else the door), `Exits` (by
+  place name, `exit_back`), `MinLevel`, `TeamMax` (5), `EmptyMinutes` (10), `Monsters` (enemy id -> the name of a monster that
+  stands elsewhere in the world), `Finds` (trigger id -> `Silver`, `Items`, `Text`; each player once).
+- **Walking.** NavGrid makes 0.5 m cells from the walk triangles, one grid for each set of standing blocks: opening a gate
+  changes the grid and everybody under way is routed again. Ways must be 1.3 m wide or more.
+- **Kinds.** A `hall` is one shared place. A `dungeon` and a `scene` are private copies for a party or a single player, without
+  a time limit, forgotten ten minutes after the last one left. Enemies in them do not come back while the copy lives; one with a `sight` notices players only that far, within its `view`
+  and with nothing in between, and starts no fight while its `calm` holds. Who logs
+  in again stands outside the door of a dungeon, but where he was in a hall.
+- **States** (`RoomDirectory`) belong to the copy or to a player (`CharacterRecord.RoomStates`, saved). They change by triggers
+  (used, entered, enemies beaten) and by the server's own code (`Set`, `SetStory`). The client gets the values that hold for
+  this player as table 44 `Room_States` (docs/protocol.md) and shows pieces and lights by them.
+- **Clicks.** The client sends `/room use <trigger>`. The server decides: it checks the state, walks him there and only then acts.
+- **Who may enter.** The login byte "opens rooms" (docs/protocol.md, offset 0x46). For every other client the door stays shut,
+  it says so, and the doorkeeper NPC (`NpcDefinition.Doorkeeper`) is sent to those clients only. A character saved in a room
+  who comes back with such a client stands outside the door. A client that can open rooms but finds its files missing or
+  damaged sends `/room out` within a minute of coming in and is treated the same until its next login.
+
+## 12. Our own camps on 0.70 maps
+
+Tents, a fire, a banner, people and things to click at a spot of an existing map. A camp is a `.room` file like a room, kind `camp`,
+number 1997001-1997999 (tests from 1997900), with a line `map <scene> <x> <z> <radius>` and everything in that map's coordinates;
+`ItemModelCheck room <folder> --out <name>.room` makes it. rooms.json holds its `Room`, `Name`, `Finds` and `People`. None is in
+the game yet; three grey ones are in tests/OpenVCO.Integration.Tests/TestRooms (`CampTests`).
+
+- **Ground.** What of a camp stands in the way never comes or goes, so `NavGridCache.Get` cuts it out of the map's walk grid once
+  (`Camps.Close`, `NavGrid.WithSmallThings`). Players, bots and monsters all go by that grid. The grid keeps its cells (1 m, 2.3 m in
+  Alexandria's suburb); round the camp they are cut into cells of half a metre or less, which walking, lines of sight and way finding
+  use. `camps: false` gives the map as it was, for clients that do not show camps.
+- **Bots** do not choose places to stand inside a camp's circle (`Camps.Inside`). **Monsters** walk round it; the server warns in the
+  log when one that wanders or attacks reaches the circle, since a camp should be out of their way.
+- **People** (`People` in rooms.json, for rooms too): `Place`, `Model`, `Name`, `Greeting`, and `When` ("loads=1|2"): the states in which
+  a player finds him there. They are ordinary NPCs with numbers from 897000, or give `Id` when quests name him.
+- **States.** The client gets, in the same table `Room_States`, a row `<camp>` = "here" and rows `<camp>/<state>`; it shows only camps
+  so named. Clicks come as `/room use <camp>/<trigger>`. A story is each player's own, other states are the map's.
+- A client that says nothing of rooms at login (an older version) sees the people and walks through the rest. One whose files are
+  damaged sends `/room nocamps` and is treated the same until its next login.
+- `/roomstate <name> <value>` (GM) sets a state of the room or camp one is at; without words it lists them.
+
+## 13. Discovery pictures as item pictures
+
+The bag shows a discovered animal, plant, shell, treasure, relic or sight with the 64 x 64 picture the 0.70 discovery catalogue
+names for it (`image` in ini/window/finding_*.ini, TEXTURES/interface/finding/<number>.bmp.tx; 1,035 articles). The content
+generator only stores the number (231000 to 235999) as the article's Photo (Generator.DiscoveryPictures070.cs); the client
+reads the picture from the player's own install when a window first shows it (`FindingCatalog.Thumbnail`). No picture is in git.
+
+- An article with a picture of its own keeps it; only the shared book (140803) and basket (170116) are replaced. Olives keep the basket.
+- A picture the install lacks: the entry's large picture or stand-in, else the shared book or basket again, with one line in the log.
+- Each picture is loaded once and takes 16 KB; all of them together would take about 17 MB.
+- Articles saved with the shared number show the new one (`ClientSession.PictureOf`).
 
 ## Open points
 

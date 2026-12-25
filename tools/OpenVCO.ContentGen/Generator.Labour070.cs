@@ -192,6 +192,7 @@ public sealed partial class Generator
                 _itemProps[key] = props.EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.Clone());
             else if (_itemProps.TryGetValue(baseKey, out Dictionary<string, object>? made))
                 _itemProps[key] = new Dictionary<string, object>(made);
+            DropShopWeaponMark(key);
         }
         return true;
     }

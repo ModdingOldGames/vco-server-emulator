@@ -30,6 +30,14 @@ public sealed class PublishedTranslationTests
         Assert.Equal("Not enough money.", translator.Translate("Not enough money."));   // English, never an empty text
         Assert.Equal(0, translator.Count);
         Assert.Empty(translator.Keyed("strings"));
+        // a text setup cannot find is compared by the translator itself
+        string late = HiddenKey.Late("A soldier was hurt and now waits for the healer.");
+        Assert.False(HiddenKey.Is(late));
+        translator.AddTable(new Dictionary<string, string> { [late] = "Ein Soldat wurde verletzt und wartet nun auf den Heiler." });
+        Assert.Equal("Ein Soldat wurde verletzt und wartet nun auf den Heiler.", translator.Translate("A soldier was hurt and now waits for the healer."));
+        Assert.Equal("Ein Soldat wurde verletzt und wartet nun auf den Heiler.", translator.Exact("A soldier was hurt and now waits for the healer."));
+        Assert.Null(translator.Exact("A soldier was hurt and now waits for the healer!"));
+        Assert.Equal(0, translator.Count);
     }
 
     [ClientInstallFact]
@@ -40,8 +48,10 @@ public sealed class PublishedTranslationTests
         string generated = Path.Combine(Root, "data", "game", "generated");
         Directory.CreateDirectory(output);
         foreach (string file in Directory.GetFiles(generated, "*.json")) File.Copy(file, Path.Combine(output, Path.GetFileName(file)));
-        int left = I18nTables.Publish(TestEnvironment.ClientPath!, Root, generated, published, null);
-        Assert.InRange(left, 0, 400);   // texts that mix the original with ours, in all six folders
+        var lost = I18nTables.Publish(TestEnvironment.ClientPath!, Root, generated, published, null);
+        Assert.Equal(5, lost.Count);
+        // a text of ours that repeats seven words of the game stays English in a release: word it differently
+        Assert.True(lost.Values.All(l => l.Count == 0), "translations lost in the release:\n" + string.Join("\n", lost.SelectMany(l => l.Value.Select(t => l.Key + "/" + t)).Take(40)));
         I18nTables.Generate(TestEnvironment.ClientPath!, work, output);
         // the audit finds nothing (the names of pirate ships are longer than a run of words, but no sentences)
         Assert.Equal(0, TextAudit.Run(TestEnvironment.ClientPath!, null, Directory.GetFiles(published, "*.json", SearchOption.AllDirectories)
@@ -55,11 +65,14 @@ public sealed class PublishedTranslationTests
                 string name = Path.GetFileName(file);
                 var open = Read(Path.Combine(published, language, name));
                 var own = Read(Path.Combine(output, "i18n-own", language, name));
+                var translator = new Translator(language);
+                translator.AddTable(open);
                 foreach ((string key, string text) in Read(file))
                 {
                     if (HiddenKey.Is(key)) continue;
+                    if (open.ContainsKey(HiddenKey.Late(key))) Assert.Equal(text, translator.Exact(key));   // the game finds it by itself
                     all++;
-                    if ((own.GetValueOrDefault(key) ?? open.GetValueOrDefault(key)) == text) same++;
+                    if ((own.GetValueOrDefault(key) ?? open.GetValueOrDefault(key) ?? open.GetValueOrDefault(HiddenKey.Late(key))) == text) same++;
                 }
             }
             Assert.True(same >= all * 0.995, $"{language}: {same} of {all} texts came back");

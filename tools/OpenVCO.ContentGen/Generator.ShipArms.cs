@@ -65,7 +65,9 @@ public sealed partial class Generator
             props["DFG"] = durability;
             props["DFGMax"] = durability;
             props["ShipArmType"] = armType;
-            props["NeedSkill"] = "SKILL_SEABATTLE";
+            // SHIP-13: the Ramming / Grappling stunt at the item's level (52pk; BBO tooltip "Usage Requirements Ramming N"),
+            // as cannons need Cannon Fight; it was Sea Battle
+            props["NeedSkill"] = type == "Ram" ? "US_BUMP" : "US_HOOK";
             props["NeedSkillLevel"] = level;
             if (force > 0) props["S/BumpPower"] = force;
             if (range > 0) props["GrappleRange"] = range;

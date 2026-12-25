@@ -18,6 +18,8 @@ public sealed partial class ClientSession
     public const string HookGoodsType = "Hook";
     public const int RamArmType = 2;
     public const int HookSlot = 6;
+    /// <summary>SHIP-14: the second assistant cell, for a thrower beside the grappling hook.</summary>
+    public const int ThrowerSlot = 7;
     private const int RamItemSlot = 2;
 
     // ---------------------------------------------------------------- fitting rams and hooks
@@ -47,21 +49,27 @@ public sealed partial class ClientSession
             SystemMessage(refusal);
             return true;
         }
-        bool ram = type == RamGoodsType;
-        string previous = ram ? Character.ShipRam : Character.ShipHook;
-        if (previous.Length > 0 && ArmWear(ram) > 0 && CarriesCopy(previous))
+        int cell = ArmSlotOf(item.Name);
+        string previous = ArmName(cell);
+        if (previous.Length > 0 && ArmWear(cell) > 0 && CarriesCopy(previous))
         {
             SystemMessage($"Have the worn {Context.Data.NameOf(previous)} repaired at a shipyard before you take it off.");
             return true;
         }
+        if (previous.Length > 0 && FreeSlot(OwnSlots(ViewId.ShipEquip)!, ViewId.ShipEquipSlots) == 0
+            && !(view == ViewId.ShipEquip && item.Amount == 1) && !HasRoomFor(previous))
+        {
+            SystemMessage("The ship's Equip page is full.", SystemMessageKind.Prompt);
+            return true;
+        }
         int wear = item.Wear;
         TakeFrom(view, index, 1, "(fitted to the ship)");
-        if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(ram));
-        if (ram) Character.ShipRam = item.Name;
-        else Character.ShipHook = item.Name;
-        SetArmWear(ram, wear);
-        ShowShipArm(ram ? RamItemSlot : HookSlot, item.Name, ram ? RamArmType : ShipArmHook);
-        SystemMessage($"The {Context.Data.NameOf(item.Name)} is fitted to your ship.");
+        if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(cell));
+        SetArmName(cell, item.Name);
+        SetArmWear(cell, wear);
+        ShowShipArm(cell, item.Name, ArmTypeOf(cell));
+        SystemMessage(FittedMessage(item.Name, previous));
+        if (cell == ThrowerSlot) OfferThrowerShortcut();
         Save();
         return true;
     }
@@ -79,10 +87,11 @@ public sealed partial class ClientSession
         if (slot == MineSlot) return UseShipMineCell();
         if (slot is ArmourSlot or FigureheadSlot) return UnfitShipFitting(slot);
         if (slot is SeaPackets.LeftCannonSlot or SeaPackets.RightCannonSlot) return UnfitCannons(slot);
-        if (slot != RamItemSlot && slot != HookSlot) return false;
-        bool ram = slot == RamItemSlot;
-        string fitted = ram ? Character.ShipRam : Character.ShipHook;
+        if (slot != RamItemSlot && slot != HookSlot && slot != ThrowerSlot) return false;
+        string fitted = ArmName(slot);
         if (fitted.Length == 0) return true;
+        // at sea a right-click on the thrower cell throws, as one on the mine cell lays a mine
+        if (AtSea && slot == ThrowerSlot) return UseShipThrower();
         if (AtSea)
         {
             SystemMessage("Ship equipment can only be taken off in port.");
@@ -93,15 +102,14 @@ public sealed partial class ClientSession
             SystemMessage(HoldRefusal(fitted, 1, always: true) ?? "The ship's Equip page is full.", SystemMessageKind.Prompt);
             return true;
         }
-        if (ArmWear(ram) > 0 && CarriesCopy(fitted))
+        if (ArmWear(slot) > 0 && CarriesCopy(fitted))
         {
             SystemMessage($"Have the worn {Context.Data.NameOf(fitted)} repaired at a shipyard before you take it off.");
             return true;
         }
-        int wear = ArmWear(ram);
-        if (ram) Character.ShipRam = "";
-        else Character.ShipHook = "";
-        SetArmWear(ram, 0);
+        int wear = ArmWear(slot);
+        SetArmName(slot, "");
+        SetArmWear(slot, 0);
         Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, slot), "(ship arm taken off)");
         ReturnArmToBag(fitted, wear);
         RefreshLoad();
@@ -112,17 +120,20 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// Why a ram or hook cannot be fitted, or null. The requirement is the item's NeedSkill / NeedSkillLevel (generated:
-    /// Sea Battle at the item's level), falling back to Sea Battle at its Level. 0.70 also ties a level-N ram or hook to the
-    /// Ramming / Grappling stunt at level N (52pk): that is checked when the stunt is used (ShipArmStuntRefusal).
+    /// Why a ram, grappling hook or thrower cannot be fitted (or bought and fitted at a shipyard), or null: a level-N ram needs
+    /// the Ramming stunt (US_BUMP) at level N, a level-N hook or thrower the Grappling stunt (US_HOOK) at level N, as a
+    /// grade-N cannon needs Cannon Fight N (ShipCannons). SHIP-13 (Cod 2026-12-24: "it equipped even though I didn't learn
+    /// ramming"): it used to ask only for Sea Battle. Sources: 52pk "levels 1-10 need Ramming 1-10"; the BBO tooltips give rams,
+    /// hooks and throwers "Usage Requirements Ramming / Grappling N", the same line as the cannons' "Cannon Fight N" [bbo].
     /// </summary>
     private string? ShipArmRefusal(string name, string verb)
     {
-        string skill = ItemCatalog.Text(name, "NeedSkill");
-        if (skill.Length == 0) skill = "SKILL_SEABATTLE";
-        int needed = ItemCatalog.Number(name, "NeedSkillLevel", ItemCatalog.Number(name, "Level", 1));
-        if (SkillLevel(skill) >= needed) return null;
-        return $"You need {ItemLabel(skill)} level {needed} to {verb} the {Context.Data.NameOf(name)}.";
+        bool ram = ItemCatalog.Text(name, "GoodsType") == RamGoodsType;
+        string stunt = ram ? "US_BUMP" : "US_HOOK";
+        int needed = Math.Max(1, ItemCatalog.Number(name, "Level", 1));
+        int have = UniqueSkillLevel(stunt);
+        if (have >= needed) return null;
+        return $"You need the {(ram ? "Ramming" : "Grappling")} stunt at level {needed} to {verb} the {Context.Data.NameOf(name)} (yours is {(have > 0 ? "level " + have : "not learned")}).";
     }
 
     /// <summary>
@@ -170,24 +181,65 @@ public sealed partial class ClientSession
     public int ShipArmWear
         => (Character.ShipRam.Length > 0 && DurabilityMax(Character.ShipRam) > 0 ? DurabilityMax(Character.ShipRam) - ArmDurability(Character.ShipRam, true) : 0)
            + (Character.ShipHook.Length > 0 && DurabilityMax(Character.ShipHook) > 0 ? DurabilityMax(Character.ShipHook) - ArmDurability(Character.ShipHook, false) : 0)
+           + (Character.ShipThrower.Length > 0 && DurabilityMax(Character.ShipThrower) > 0 ? DurabilityMax(Character.ShipThrower) - ArmDurability(Character.ShipThrower, ThrowerSlot) : 0)
            + ShipArmourWear;
 
-    private int ArmWear(bool ram) => ram ? Character.ShipRamWear : Character.ShipHookWear;
+    private int ArmWear(bool ram) => ArmWear(ram ? RamItemSlot : HookSlot);
+
+    /// <summary>Wear of the ship arm in a cell: 2 the ram, 6 the grappling hook, 7 the thrower (SHIP-14).</summary>
+    private int ArmWear(int cell) => cell switch
+    {
+        RamItemSlot => Character.ShipRamWear,
+        ThrowerSlot => Character.ShipThrowerWear,
+        _ => Character.ShipHookWear,
+    };
+
+    private string ArmName(int cell) => cell switch
+    {
+        RamItemSlot => Character.ShipRam,
+        ThrowerSlot => Character.ShipThrower,
+        _ => Character.ShipHook,
+    };
+
+    private void SetArmName(int cell, string name)
+    {
+        if (cell == RamItemSlot) Character.ShipRam = name;
+        else if (cell == ThrowerSlot) Character.ShipThrower = name;
+        else Character.ShipHook = name;
+    }
+
+    private void SetArmWear(int cell, int wear)
+    {
+        if (cell == RamItemSlot) Character.ShipRamWear = Math.Max(0, wear);
+        else if (cell == ThrowerSlot) Character.ShipThrowerWear = Math.Max(0, wear);
+        else Character.ShipHookWear = Math.Max(0, wear);
+    }
+
+    /// <summary>The cell a ram (2), grappling hook (6) or thrower (7, SHIP-14) is fitted to.</summary>
+    public static int ArmSlotOf(string name)
+        => ItemCatalog.Text(name, "GoodsType") == RamGoodsType ? RamItemSlot : SeaWeapons.Thrower(name) != null ? ThrowerSlot : HookSlot;
+
+    private static int ArmTypeOf(int cell) => cell == RamItemSlot ? RamArmType : ShipArmHook;
+
+    /// <summary>"The X is fitted to your ship", and which one was taken off for it (SHIP-14: a hook no longer pushes a
+    /// thrower out, but a second hook or a second thrower still takes the first one's place).</summary>
+    private string FittedMessage(string name, string previous)
+        => previous.Length > 0
+            ? $"The {Context.Data.NameOf(name)} is fitted to your ship; the {Context.Data.NameOf(previous)} was taken off."
+            : $"The {Context.Data.NameOf(name)} is fitted to your ship.";
 
     /// <summary>DFG of the fitted ram (true) or hook (false).</summary>
     public int ShipArmDurability(bool ram) => ArmDurability(ram ? Character.ShipRam : Character.ShipHook, ram);
 
-    private void SetArmWear(bool ram, int wear)
-    {
-        if (ram) Character.ShipRamWear = Math.Max(0, wear);
-        else Character.ShipHookWear = Math.Max(0, wear);
-    }
+    private void SetArmWear(bool ram, int wear) => SetArmWear(ram ? RamItemSlot : HookSlot, wear);
 
     /// <summary>DFG of the fitted ram or hook (0 for one without durability).</summary>
-    private int ArmDurability(string name, bool ram)
+    private int ArmDurability(string name, bool ram) => ArmDurability(name, ram ? RamItemSlot : HookSlot);
+
+    private int ArmDurability(string name, int cell)
     {
         int max = DurabilityMax(name);
-        return max <= 0 ? 0 : Math.Clamp(max - ArmWear(ram), 0, max);
+        return max <= 0 ? 0 : Math.Clamp(max - ArmWear(cell), 0, max);
     }
 
     private bool CarriesCopy(string name)
@@ -216,6 +268,7 @@ public sealed partial class ClientSession
     {
         Character.ShipRamWear = 0;
         Character.ShipHookWear = 0;
+        Character.ShipThrowerWear = 0;
         RepairShipArmour();
         SendShipArms();
     }
@@ -229,23 +282,26 @@ public sealed partial class ClientSession
     /// <summary>The shipyard sells and fits a ram or hook in one go (the old one goes back to the bag).</summary>
     private void BuyShipArm(string name)
     {
-        if (ShipArmRefusal(name, "use") is { } refusal)
+        if (ShipArmRefusal(name, "fit") is { } refusal)
         {
             SystemMessage(refusal);
             return;
         }
         if (!PayShipyard(Context.Data.PriceOf(name))) return;
-        bool ram = ItemCatalog.Text(name, "GoodsType") == RamGoodsType;
-        string previous = ram ? Character.ShipRam : Character.ShipHook;
+        int cell = ArmSlotOf(name);
+        string previous = ArmName(cell);
         // The new one is at full durability; the old one goes to the bag with its wear (repaired first if a copy is carried).
-        if (previous.Length > 0 && ArmWear(ram) > 0 && CarriesCopy(previous)) SetArmWear(ram, 0);
-        if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(ram));
-        if (ram) Character.ShipRam = name;
-        else Character.ShipHook = name;
-        SetArmWear(ram, 0);
-        ShowShipArm(ram ? RamItemSlot : HookSlot, name, ram ? RamArmType : ShipArmHook);
-        SystemMessage($"The shipyard fits the {Context.Data.NameOf(name)} to your ship.");
+        if (previous.Length > 0 && ArmWear(cell) > 0 && CarriesCopy(previous)) SetArmWear(cell, 0);
+        if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(cell));
+        SetArmName(cell, name);
+        SetArmWear(cell, 0);
+        ShowShipArm(cell, name, ArmTypeOf(cell));
+        SystemMessage(previous.Length > 0
+            ? $"The shipyard fits the {Context.Data.NameOf(name)} to your ship; the {Context.Data.NameOf(previous)} was taken off."
+            : $"The shipyard fits the {Context.Data.NameOf(name)} to your ship.");
+        if (cell == ThrowerSlot) OfferThrowerShortcut();
         Save();
+        PurchaseSound();
         Log.Info(Tag, $"{Name} buys and fits {name}");
     }
 
@@ -266,7 +322,7 @@ public sealed partial class ClientSession
         int max = DurabilityMax(name);
         if (max > 0)
         {
-            int now = ArmDurability(name, slot == RamItemSlot);
+            int now = ArmDurability(name, slot);
             item["DFG"] = now;
             item["DFGMax"] = max;
             item["DFGAlert"] = 100 * now <= max * Yard.Rules.WearAlertPercent ? 1 : 0;
@@ -276,8 +332,10 @@ public sealed partial class ClientSession
 
     private void SendShipArms()
     {
+        MoveThrowerToItsCell();
         ShowShipArm(RamItemSlot, Character.ShipRam, RamArmType);
         ShowShipArm(HookSlot, Character.ShipHook, ShipArmHook);
+        ShowShipArm(ThrowerSlot, Character.ShipThrower, ShipArmHook);
         ShowShipNet();
         SendShipFittings();
     }
@@ -415,21 +473,19 @@ public sealed partial class ClientSession
             int counted = Math.Min(damage.Hull, target.ShipHull) + Math.Min(damage.Sail, target.ShipSail);
             if (InWorld && hits > 0) GainSkillExperience("SKILL_SEABATTLE", (long)counted * Rule.Skills.SeaBattleExperiencePerDamage);
             target.TakeShipDamage(this, ammunition.ShellType, balls, hits, damage.Hull, damage.Sail, damage.Sailors, x, z);
-            target.WearArmour(hits);
             if (hits > 0 && target.InWorld && target.AtSea && !target.SeaSunk) AmmunitionAccidents(ammunition, null, target);
         });
     }
 
     private void NoticeSeaAttacker(ClientSession attacker)
     {
-        long now = GameClock.TickCount64;
-        if (now - _pvpNoticeAt < 10000) return;
-        _pvpNoticeAt = now;
-        SystemMessage($"{attacker.Name} attacks your ship!", SystemMessageKind.System);
+        if (PvpNoticeDue(attacker)) SystemMessage($"{attacker.Name} attacks your ship!", SystemMessageKind.System);
     }
 
-    /// <summary>Damage from another player's ship; sinking counts as a kill by that player.</summary>
-    public void TakeShipDamage(ClientSession attacker, int shellType, int balls, int hits, int hull, int sail, int sailors, float fromX, float fromZ)
+    /// <summary>Damage from another player's ship; sinking counts as a kill by that player. The armour wears by the hull
+    /// damage of every blow (broadside, ram, mine, thrower fire), not by a boarding party (<paramref name="wearsArmour"/>).</summary>
+    public void TakeShipDamage(ClientSession attacker, int shellType, int balls, int hits, int hull, int sail, int sailors, float fromX, float fromZ,
+        bool wearsArmour = true)
     {
         if (!AtSea || SeaSunk) return;
         string text = hits > 0 ? $"-{hull}" : "Miss";
@@ -441,6 +497,7 @@ public sealed partial class ClientSession
         }
         if (hits <= 0) return;
         ArenaDirectory.Of(Context).Damage(attacker, this, hull + sail + sailors);
+        if (wearsArmour) WearArmour(hull);
         if (!HarmShip(hull, sail, sailors, boarding: false)) return;
         if (ArenaDirectory.Of(Context).KnockOut(attacker, this)) return;
         attacker.OnPlayerKilled(this, atSea: true);
@@ -489,8 +546,9 @@ public sealed partial class ClientSession
     private bool GrappleStunt(int level)
     {
         if (Mover == null) return false;
-        // A Greek Fire / Smoke Thrower in the grappling slot throws instead of boarding (ClientSession.SeaWeapons.cs).
-        if (FittedThrower is { } thrower) return ThrowerStunt(thrower);
+        // SHIP-14: the thrower has its own cell (7) and bar action (UseShipThrower, ClientSession.SeaWeapons.cs). The Grappling
+        // stunt throws when that action asked for it, or when no grappling hook is fitted beside the thrower.
+        if (FittedThrower is { } thrower && (_throwerAsked || !GrapplingHookFitted)) return ThrowerStunt(thrower);
         if (SeaTargetPosition(SeaTarget, out SeaNpcState? npc, out ClientSession? player) is not { } at)
         {
             SystemMessage("Grappling needs a target: attack a ship first.");
@@ -593,7 +651,7 @@ public sealed partial class ClientSession
         {
             player!.MarkAttacked();
             player.SystemMessage($"{Name} boards your ship! {lostTheirs} of your sailors are wounded.", SystemMessageKind.System);
-            player.TakeShipDamage(this, 0, 0, 1, theirs <= 0 ? player.ShipHull : 0, 0, lostTheirs, x, z);
+            player.TakeShipDamage(this, 0, 0, 1, theirs <= 0 ? player.ShipHull : 0, 0, lostTheirs, x, z, wearsArmour: false);
         }
     }
 }

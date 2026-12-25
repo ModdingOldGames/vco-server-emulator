@@ -9,6 +9,7 @@ namespace OpenVCO.Integration.Tests;
 /// The player guides (docs/guides/*.md, format in docs/guides/README.md): front matter, cross links that point at real
 /// entities, and generated tables that match the server's data. Run with UPDATE_GUIDES=1 to rewrite the generated blocks.
 /// </summary>
+[Collection("server")] // some tests change the shared rules for a while (faster gathering): the tables must not be read then
 public sealed class GuideTests
 {
     private static readonly string Folder = Path.Combine(TestEnvironment.RepositoryRoot, "docs", "guides");

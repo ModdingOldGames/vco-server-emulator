@@ -29,6 +29,19 @@ public static class TradeRules
     public static int LadenRank(double cargoLevel, int minRank, int maxRank)
         => Math.Clamp((int)Math.Round(cargoLevel), minRank, Math.Max(minRank, maxRank));
 
+    /// <summary>The highest rank that attacks a captain with a ship of this level (EncounterRules.RankCappedByShip).</summary>
+    public static int CapByShip(EncounterRules rules, int rank, int shipTier)
+        => rules.RankCappedByShip ? Math.Min(rank, Math.Max(1, shipTier)) : rank;
+
+    /// <summary>The rank a ship sighted for a task really has (EncounterRules.QuestShipRankCappedByShip); her name keeps the
+    /// rank the task asks for.</summary>
+    public static int QuestShipRank(EncounterRules rules, int rank, int shipTier)
+        => rules.QuestShipRankCappedByShip ? Math.Min(rank, Math.Max(1, shipTier)) : rank;
+
+    /// <summary>How many pirates attack together (EncounterRules.GroupsFromRank).</summary>
+    public static int Attackers(EncounterRules rules, int rank, Random random)
+        => rules.GroupsFromRank > 0 && rank >= rules.GroupsFromRank ? 1 + random.Next(0, 3) : 1;
+
     /// <summary>Pirates whose level is this far below the captain's Sea Battle turn away (SeaWorld.BeginEncounter).</summary>
     public static bool TurnsAway(EncounterRules rules, int seaBattle, int pirateLevel)
         => seaBattle >= pirateLevel + Math.Max(1, rules.ThreatenLevelMargin);

@@ -10,7 +10,7 @@ public sealed partial class ClientSession
     private const int AbandonAlliance = 693;
 
     private QuestDefinition? AllianceAssignment(int npc) =>
-        Character.Quests.Select(p => QuestBook.Find(p.Id)).FirstOrDefault(q => q is { MoveRequired: > 0 } && q.Giver == npc);
+        Character.Quests.Select(p => QuestBook.TaskOf(p)).FirstOrDefault(q => q is { MoveRequired: > 0 } && q.Giver == npc);
 
     private bool CancelAlliance(int npc)
     {
@@ -104,7 +104,7 @@ public sealed partial class ClientSession
                 || (p.AllianceStep == 3 && Scene == 1509011 && name.Contains("Sea Serpent", StringComparison.OrdinalIgnoreCase))))
                 p.AllianceStep++;
             else continue;
-            SystemMessage(StoryInstruction(p, QuestBook.Find(p.Id)!));
+            SystemMessage(StoryInstruction(p, QuestBook.TaskOf(p)!));
             SendQuestState();
             Save();
         }
@@ -114,7 +114,7 @@ public sealed partial class ClientSession
     {
         foreach (var p in Character.Quests)
         {
-            if (QuestBook.Find(p.Id) is not { MoveRequired: > 0 } q) continue;
+            if (QuestBook.TaskOf(p) is not { MoveRequired: > 0 } q) continue;
             long now = GameClock.UnixSeconds;
             bool advance = (p.Id, p.AllianceStep, npc) switch
             {

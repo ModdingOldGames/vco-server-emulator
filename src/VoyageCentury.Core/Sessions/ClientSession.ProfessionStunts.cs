@@ -119,8 +119,8 @@ public sealed partial class ClientSession
     /// plants / medical herbs / catch high-level aquatic products" and "Enables you to produce falchions, swords and axes / guns,
     /// cannons and ammunitions / amours, rams and grapplings / figureheads, sails ... / heavy armor / light armor / potions /
     /// chemical products" [client]. The client gives no numbers; Reborn reads them as [server]: a gathering knowledge opens one
-    /// material level above the study stunt (the top ore Black Gold Ore, level 11, needs Ore Study 10 plus Metal Mine
-    /// Knowledge), a crafting knowledge adds RecipeRules.KnowledgeSuccessPercent to that craft's success.
+    /// material level above the study stunt (with Metal Mine Knowledge, Ore Study 9 is enough for the top ore, Black Gold
+    /// Ore, level 10), a crafting knowledge adds RecipeRules.KnowledgeSuccessPercent to that craft's success.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string[]> KnowledgeStunts = new Dictionary<string, string[]>
     {

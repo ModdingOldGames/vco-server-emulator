@@ -47,8 +47,10 @@ public static class Program
                 case "publish-i18n":
                 {
                     string root = Option(args, "--repo") ?? FindRepository();
-                    return I18nTables.Publish(Client(args), root, Path.Combine(root, "data", "game", "generated"),
-                        Option(args, "--out") ?? throw new ArgumentException("--out <folder> is required"), Option(args, "--baseline")) >= 0 ? 0 : 1;
+                    var lost = I18nTables.Publish(Client(args), root, Path.Combine(root, "data", "game", "generated"),
+                        Option(args, "--out") ?? throw new ArgumentException("--out <folder> is required"), Option(args, "--baseline"));
+                    // a translation that does not reach the players stops the release (docs/i18n.md, "Published tables")
+                    return lost.Values.Sum(l => l.Count) <= int.Parse(Option(args, "--allow-lost") ?? "0") ? 0 : 1;
                 }
                 case "audit-text":
                     return TextAudit.Run(Client(args), Option(args, "--baseline"), args.Skip(1).Where((a, i) => !a.StartsWith("--") && !args[i].StartsWith("--")));
@@ -80,7 +82,7 @@ public static class Program
     {
         Console.Error.WriteLine("usage:");
         Console.Error.WriteLine("  OpenVCO.ContentGen generate --client <voyage folder> [--repo <repo>] [--out <dir>] [--fan <dir>] [--game <dir>] [--version 0.70|1.21]");
-        Console.Error.WriteLine("  OpenVCO.ContentGen publish-i18n --client <voyage folder> --out <dir>   (data/i18n without the original sentences)");
+        Console.Error.WriteLine("  OpenVCO.ContentGen publish-i18n --client <voyage folder> --out <dir> [--allow-lost <n>]   (data/i18n without the original sentences; fails when a translation is lost)");
         Console.Error.WriteLine("  OpenVCO.ContentGen audit-text --client <voyage folder> [--baseline <dir>] <dir> ...   (original sentences in files)");
         Console.Error.WriteLine("    default --out: data/game/generated for the 0.70 client, data/game/generated-121 for beta 1.21");
         Console.Error.WriteLine("  OpenVCO.ContentGen fan-gamefaqs <faq.txt> <out.json>        (VKen85 GameFAQs FAQ, plain text)");

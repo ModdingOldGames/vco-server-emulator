@@ -93,7 +93,10 @@ namespace OpenVCO.Bots.Autopilot
             double now = _clock();
             if (command == "ShowQBox" || command == "QBox")
             {
-                if ((message.Text ?? "").IndexOf("PirateAnswer", StringComparison.Ordinal) >= 0)
+                // "PirateAnswer 0" as the yes: a ship of an open task is in sight. No demand; the player answers, or she sails on.
+                string box = message.Text ?? "";
+                int answer = box.IndexOf("PirateAnswer", StringComparison.Ordinal);
+                if (answer >= 0 && string.CompareOrdinal(box, answer, "PirateAnswer 0", 0, 14) != 0)
                 {
                     BribeBoxOpen = true;
                     BribeAt = now;

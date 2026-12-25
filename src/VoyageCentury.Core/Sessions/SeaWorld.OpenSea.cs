@@ -102,7 +102,7 @@ public sealed partial class SeaWorld
         int wait = clear ? 0 : LeaveWait(session, Now);
         if (wait > 0)
         {
-            session.SystemMessage($"You can't leave this scene until you have not been under attack for {Combat.BattlefieldRules.LeaveQuietSeconds} seconds ({wait} to go).",
+            session.SystemMessage($"You can leave once nobody has attacked you for {Combat.BattlefieldRules.LeaveQuietSeconds} seconds ({wait} to go).",
                 SystemMessageKind.Prompt);
             RefreshLeaveButton(session, Now);
             return true;

@@ -19,10 +19,20 @@ namespace OpenVCO.Formats.I18n
         private static readonly Regex Value = new Regex(@"\$\d?\{([^}]*)\}|\d+(?:[.,]\d+)*", RegexOptions.CultureInvariant);
         private static readonly Regex Hole = new Regex(@"\{(\d+)\}", RegexOptions.CultureInvariant);
 
+        /// <summary>The Windows and Chinese signs in the English hover texts, whether the file was read as Latin-1 (the client)
+        /// or as GBK (the tools): "your target's skills", "After Binding an Item: You can't ...".</summary>
+        public static string Clean(string raw)
+        {
+            bool any = false;
+            foreach (char c in raw)
+                if (c > '~') { any = true; break; }
+            return !any ? raw : TextFixes.Quotes(raw.Replace("\u62af", "'s").Replace("\u00a3\u00ba", ": ").Replace("\uff1a", ": ").Replace("\u0085", "").Replace("\ufffd", ""));
+        }
+
         /// <summary>The table key of a piece, and the numbers and ${properties} that stood in its holes.</summary>
         public static string Key(string raw, List<string> values)
         {
-            string text = Translator.Collapse(raw);
+            string text = Translator.Collapse(Clean(raw));
             return Value.Replace(text, m =>
             {
                 values.Add(m.Value);

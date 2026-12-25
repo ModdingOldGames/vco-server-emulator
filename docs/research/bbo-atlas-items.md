@@ -230,9 +230,39 @@ No new items were added.
 ## Open
 - **Hoes**: 4000050 (rc10, owner-approved) vs BBO 4000120. Owner to decide.
 - **Hand-made icon conflicts**: 13 Superior quest jewellery icons (EspRes001008/9/10/12/34/35/37/85/87/98/100/101/103) and
-  Starry Night (190650 vs 190649) differ from BBO; ours were set by hand from other evidence. Left as is.
+  Starry Night (190650 vs 190649) differed from BBO; ours were set by hand. Since 2026-12-25 they show BBO's number (next section).
 - **Items referenced but missing** (would take the scan icon if ever added): event rewards in events.json (DJ007136, ZB005019,
   DJ007200-7203, DJ007104, propDJ3210/3212/3223/3226/3227, DJ007038-040, the propDJ3187-3191 vouchers, PropDJ3198,
   IDName00004557/4558) currently get placeholder icon 140817 at runtime; catalog-recipes refers to IDName_DJ001556…, seanpcs to
   IDName00013259 Shrapnel, research070.json to ZB005xxx rank weapons and ZZB Superior lines. Most lack server properties in
   the scan; not added (no stats to source, several are BBO-era).
+
+## 2026-12-25: for pictures the BBO server decides
+
+Owner's rule: where the BBO server sends a picture number for an article of ours, we take it, also against the older audits and the
+"conflict" rows above. It is about pictures only, not prices, stats or worn models.
+
+- `data/game/research-070/bbo/bbo_server_icons_070.csv` (key, photo): the 690 articles of ours seen there, now or in the Atlas export above. Every number has the same
+  picture file in 0.70, byte for byte. `ItemPictureTests` checks that all of them are what we serve.
+- `data/game/item-pictures.json` "Articles": what changed, with the number before (`Was`) and a class: `bbo-server` (sent for this
+  article), `bbo-name` (sent for an article of the same name), `bbo-row` (the rest of a row whose first members were seen),
+  `bbo-screenshot` (BBO by screenshot: seen in its shop, no number sent; owner's decision 2026-12-25), `chosen`
+  (our choice, not seen). The server applies it last, over items.json, itemprops.json, seanpcs.json and recipes.json, and stored
+  copies show it too (`GeneratedContent.DecidedPictures`). Original, BBO's and our number are in docs/values/item-pictures.csv.
+- Superior jewellery: the server gives rings, necklaces, badges and amulets one picture a level. The 13 it was seen sending and nine
+  unseen ones between or beside them (`bbo-row`) follow that; one of our hand-set necklaces had shown a ring.
+- Pilose Antler keeps 170412: the server sells it as a trade good (item type 14) with that number eleven times; 110249 was one
+  sighting of it as a material (type 15).
+- Screenshots go by article, never by name alone: `bbo/bbo_screenshot_icons_070.csv` (key, level, photo, number of places, sure) matches a
+  shop tooltip by name and required level. `items/bbo_hover_icons_070.csv` and `items/shop_icon_audit_070.csv` go by name and mixed up
+  the two Flintlocks and the two Male and Female Warrior Hats; read their counts, and the "BBO shows icon" remarks of
+  item_model_audit_070.csv, with that in mind. The red highlight of a slot is one fixed blend (each channel times 0.46 to 0.48, red plus 114), so with
+  it taken out the colour of a picture can be told as well.
+- BBO sells many clothes and hats in up to three colours under one name, a different one per port. If ours is one of them it stays.
+  Eight articles were only seen in another colour than ours and follow BBO (each matched by name and level, one article of that name):
+  Male Tycoon Hat, Female Sailor, First Mate and Plutocrat Hat, Male Cannon Operator Uniform, Female Deputy Captain Uniform, Male
+  Trader Dress, Female Captain Uniform. The worn models keep their colour. For the Tycoon and the Plutocrat Hat three colours fit the
+  screenshot nearly equally well (error 3.8 to 4.9 and 3.9 to 6.4), so the closest one is likely, not certain.
+- Changed by screenshot: Superfine Mould (showed a drawing), Female Helmsman Hat (the 2008 Almanac shows our old 190343; the worn hat
+  still follows that), Male and Female Warrior Hat for Sea Battle 51 (worn hats unchanged) and both Falcon hats.
+- Level 1 Timber: 0.70's own list (ini/window/stuff.ini) says 190182, the BBO server 190192; the server's number is used.

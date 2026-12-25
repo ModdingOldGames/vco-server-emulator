@@ -50,6 +50,13 @@ public sealed class ZoneMarkerGroundTests
                 Interlocked.Add(ref bare, scene.Count());
                 return;
             }
+            if (OpenVCO.Formats.Scenes.RoomFile.IsRoom(scene.Key))
+            {
+                // one of our own rooms has no 0.70 scene file to measure, only its walk grid: the way out lies open on it
+                foreach (SceneLink link in scene)
+                    if (!ground.Grid.IsWalkable(link.X, link.Z)) faults.Add($"{scene.Key} {link.Id} '{link.Name}': not on the room's floor");
+                return;
+            }
             var shape = new TownSeatPlacementTests.Geometry(Settings.ResourcePath!, scene.Key);
             foreach (SceneLink link in scene)
             {

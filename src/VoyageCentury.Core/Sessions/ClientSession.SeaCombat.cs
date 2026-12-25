@@ -64,6 +64,8 @@ public sealed partial class ClientSession
         if (!HasAmmunition(Character.AmmunitionRight)) Character.AmmunitionRight = FirstAmmunition();
         if (Character.ShipHull < 0) Character.ShipHull = FleetHullMax;
         if (Character.ShipSail < 0) Character.ShipSail = FleetSailMax;
+        // a maximum below the saved sail (a figure or fitting changed, an old save) leaves a full ship full, not over the top
+        if (Character.ShipSail > FleetSailMax) Character.ShipSail = FleetSailMax;
         Character.SailorsWounded = Math.Clamp(Character.SailorsWounded, 0, FleetSailorsMax);
         Character.Sailors = Math.Clamp(Character.Sailors, 0, FleetSailorsMax - Character.SailorsWounded);
     }
@@ -106,6 +108,7 @@ public sealed partial class ClientSession
         Sea.EnsureWorldSpawns(Scene);
         Sea.EnsureDrifters(Scene);
         Sea.SendBattlefieldMarks(this);
+        Sea.SendStorms(this);
         SendWorldPortMarks();
         foreach (SeaNpcState ship in Sea.SeenBy(this))
         {
@@ -185,6 +188,12 @@ public sealed partial class ClientSession
         if (!AtSea || Mover == null) return false;
         // a world-map port beacon: put in at the dock directly (ClientSession.WorldPorts)
         if (OnWorldPortBeaconClicked(objectId)) return true;
+        if (OnOcean && Sea.StormAt(objectId) is { } storm)
+        {
+            (float x, float z) = Mover.Now();
+            WarnOfStorm(storm.At.X - x, storm.At.Z - z);
+            return true;
+        }
         SeaNpcState? ship = Sea.FindFor(this, objectId);
         if (ship == null) return false;
         // The selection event with its function list: Force Attack (6) enables the At Sea icon and the Ctrl crosshair.
@@ -436,7 +445,7 @@ public sealed partial class ClientSession
             Send(SeaPackets.Volley(ProtocolConstants.SelfObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ, text), "(volley lands)");
             ToOthers(SeaPackets.Volley(ObjectId, ammunition.ShellType, balls, fraction, shipX, shipZ), $"(volley lands on {Name})");
             if (hits <= 0) return;
-            WearArmour(hits);
+            WearArmour(hull);
             if (HarmShip(hull, damage.Sail, damage.Sailors, boarding: false)) LoseShip(definition.Name, definition.Id);
             else SeaNpcAccidents(ammunition, definition);
         });
@@ -713,6 +722,7 @@ public sealed partial class ClientSession
     {
         if (_shipViewsSent) return;
         _shipViewsSent = true;
+        KeepArmoursLastPoint();
         Send(ViewPackets.Create(SeaPackets.AmmunitionView, Math.Max(8, Sea.Data.Ammunition.Count)), "(ammunition view)");
         Send(ViewPackets.Create(SeaPackets.ShipEquipmentView, 12), "(ship equipment view)");
         foreach (string name in Character.Ammunition!.Keys.ToList()) RefreshAmmunition(name);

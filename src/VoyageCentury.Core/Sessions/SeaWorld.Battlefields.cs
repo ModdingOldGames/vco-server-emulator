@@ -100,10 +100,14 @@ public sealed partial class SeaWorld
             {
                 if (_leaveButton.Remove(session)) session.Send(UiPackets.CanLeaveGroup(LeaveGroupState.Hidden), "(leave button hidden)");
                 if (session.IsBot) CheckEntrances(session);
-                else session.CheckBattlefieldCourse();
+                else
+                {
+                    session.CheckBattlefieldCourse();
+                    session.HintAtBattlefield(now);
+                }
                 continue;
             }
-            if (BattlefieldOf(session) == null && !InOpenSeaBattle(session))
+            if (BattlefieldOf(session) == null && !InOpenSeaBattle(session) && !InStormScene(session))
             {
                 if (_leaveButton.Remove(session)) session.Send(UiPackets.CanLeaveGroup(LeaveGroupState.Hidden), "(leave button hidden)");
                 continue;
@@ -116,7 +120,7 @@ public sealed partial class SeaWorld
     /// battlefield is lost, as offshore: ClientSession.ResendLeaveGroup).</summary>
     public void ResendBattlefieldLeave(ClientSession session)
     {
-        if (!_leaveButton.Remove(session) || !(InBattlefield(session) || InOpenSeaBattle(session))) return;
+        if (!_leaveButton.Remove(session) || !(InBattlefield(session) || InOpenSeaBattle(session) || InStormScene(session))) return;
         RefreshLeaveButton(session, Now);
     }
 
@@ -133,15 +137,28 @@ public sealed partial class SeaWorld
         }
         else _leaveSentAt[session] = (now, 0);
         _leaveButton[session] = (int)state;
-        session.Send(UiPackets.CanLeaveGroup(state), state == LeaveGroupState.Scene ? "(leave button)" : "(leave button greyed: under attack)");
+        session.Send(UiPackets.CanLeaveGroup(state), state == LeaveGroupState.Scene ? "(leave button)" : "(leave button greyed: not yet)");
     }
 
     /// <summary>Seconds until the captain may leave (0 = now).</summary>
     public int LeaveWait(ClientSession session, long now)
     {
+        if (InStormScene(session)) return session.StormLeaveWait(now);
         if (session.AttackedAt == 0) return 0;
         long left = Combat.BattlefieldRules.LeaveQuietSeconds * 1000L - (now - session.AttackedAt);
         return left <= 0 ? 0 : (int)((left + 999) / 1000);
+    }
+
+    /// <summary>The battlefield whose entrance lies within reach of a point of the world map (null elsewhere).</summary>
+    public SeaBattlefield? EntranceNear(int map, float x, float z)
+    {
+        foreach (SeaBattlefield battlefield in Combat.Battlefields)
+        {
+            if (battlefield.Map != map) continue;
+            for (int i = 0; i < battlefield.Entrances.Count; i++)
+                if (EntranceAt(battlefield, i) is var at && Distance(x, z, at.X, at.Z) <= Combat.BattlefieldRules.EntranceRadius) return battlefield;
+        }
+        return null;
     }
 
     private void CheckEntrances(ClientSession session)
@@ -186,6 +203,7 @@ public sealed partial class SeaWorld
         BattlefieldCopy copy = TeamCopy(session, battlefield) ?? CopyFor(battlefield, entranceIndex);
         (float x, float z) = session.Mover?.Now() ?? (ex, ez);
         _battlefieldReturn[session] = (session.Scene, x, z, battlefield.Key, entranceIndex);
+        session.KnowsBattlefieldAnchors();
         InstanceDirectory.Of(_context).Send(session, copy.Copy);
         float ax = copy.X, az = copy.Z - Combat.BattlefieldRules.ArrivalDistance;
         (ax, az) = Afloat(copy.Scene, ax, az);
@@ -223,7 +241,7 @@ public sealed partial class SeaWorld
         int wait = LeaveWait(session, Now);
         if (wait > 0)
         {
-            session.SystemMessage($"You can't leave this scene until you have not been under attack for {Combat.BattlefieldRules.LeaveQuietSeconds} seconds ({wait} to go).",
+            session.SystemMessage($"You can leave once nobody has attacked you for {Combat.BattlefieldRules.LeaveQuietSeconds} seconds ({wait} to go).",
                 SystemMessageKind.Prompt);
             RefreshLeaveButton(session, Now);
             return true;
@@ -275,6 +293,28 @@ public sealed partial class SeaWorld
         return copy;
     }
 
+    /// <summary>A ring ship of a battlefield: the pirate of the rank in the battlefield's kind, dressed for its waters (also the
+    /// handbook's roster, SeaWorld.Roster).</summary>
+    private SeaNpcDefinition BattlefieldShip(SeaBattlefield battlefield, int id, int scene, int rank, float x, float z)
+    {
+        SeaNpcDefinition ship = SeaContent.Pirate(Combat, id, scene, battlefield.Prefix, rank, battlefield.Kind, x, z);
+        Dress(ship, SeaShipLooks.Pirate, battlefield.Prefix, scene, x, z);
+        return ship;
+    }
+
+    /// <summary>A battlefield's flagship: an elite of its rank with its loot, hull and guns (also SeaWorld.Roster).</summary>
+    private SeaNpcDefinition BattlefieldFlagship(SeaBattlefield battlefield, SeaInstanceBoss flag, int id, int scene, float x, float z)
+    {
+        SeaNpcDefinition ship = SeaContent.Pirate(Combat, id, scene, battlefield.Prefix, flag.Rank, flag.Kind, x, z, flag.Name, Combat.Elite);
+        ship.Elite = true;
+        ship.Loot = flag.Loot;
+        ship.FleePercent = 0;
+        if (flag.Model > 0) ship.Model = flag.Model;
+        Dress(ship, SeaShipLooks.Pirate, battlefield.Prefix, scene, x, z);
+        if (flag.Cannon.Length > 0) ship.Cannon = flag.Cannon;
+        return ship;
+    }
+
     /// <summary>
     /// Pirates of a copy: InnerShips / MiddleShips / OuterShips in three bands (to 35 %, 70 % and 100 % of the radius), the
     /// entrance's rank in the two inner bands and one rank lower outside; the flagship at the centre of the hardest entrance's
@@ -299,8 +339,7 @@ public sealed partial class SeaWorld
                 double angle = 2 * Math.PI * (i + 0.5 * band) / Math.Max(1, count);
                 float distance = radius * (from + (to - from) * (float)Random.NextDouble());
                 float x = copy.X + (float)Math.Sin(angle) * distance, z = copy.Z + (float)Math.Cos(angle) * distance;
-                SeaNpcDefinition ship = SeaContent.Pirate(Combat, _nextBattlefieldShipId++, copy.Scene, battlefield.Prefix, rank, battlefield.Kind, x, z);
-                Dress(ship, SeaShipLooks.Pirate, battlefield.Prefix, copy.Scene, x, z);
+                SeaNpcDefinition ship = BattlefieldShip(battlefield, _nextBattlefieldShipId++, copy.Scene, rank, x, z);
                 ship.Copy = copy.Copy.Id;
                 ship.Ai = "Hunter";
                 ship.Instance = "battlefield:" + battlefield.Key;
@@ -317,18 +356,12 @@ public sealed partial class SeaWorld
         int hardest = battlefield.Entrances.Select((e, i) => (e.Rank, i)).OrderByDescending(e => e.Rank).ThenBy(e => e.i).First().i;
         if (battlefield.Flagship is { } flag && copy.Entrance == hardest)
         {
-            SeaNpcDefinition ship = SeaContent.Pirate(Combat, _nextBattlefieldShipId++, copy.Scene, battlefield.Prefix, flag.Rank, flag.Kind, copy.X, copy.Z, flag.Name, Combat.Elite);
+            SeaNpcDefinition ship = BattlefieldFlagship(battlefield, flag, _nextBattlefieldShipId++, copy.Scene, copy.X, copy.Z);
             ship.Copy = copy.Copy.Id;
             ship.Ai = "Hunter";
             ship.Instance = "battlefield:" + battlefield.Key;
-            ship.Elite = true;
-            ship.Loot = flag.Loot;
-            ship.FleePercent = 0;
             ship.RespawnSeconds = Math.Max(10, flag.RespawnSeconds);
             ship.RespawnMaxSeconds = battlefield.FlagshipRespawnMaxSeconds;
-            if (flag.Model > 0) ship.Model = flag.Model;
-            Dress(ship, SeaShipLooks.Pirate, battlefield.Prefix, copy.Scene, copy.X, copy.Z);
-            if (flag.Cannon.Length > 0) ship.Cannon = flag.Cannon;
             ship.AggroRadius = radius * 0.5f;
             ship.LeashRadius = radius * 1.2f;
             ship.WanderRadius = 20f;

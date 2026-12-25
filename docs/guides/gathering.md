@@ -153,7 +153,7 @@ trees are marked by their district's name. Raw ore and logs can be refined by th
 | [[scene:1018999\|Genoa Suburb]] | 1-3 | 2-4 |  |
 | [[scene:1003001\|Hamburg City]] | 3-5 |  |  |
 | [[scene:1003999\|Hamburg Suburb]] | 3-5 | 2-4 | Coffee, Chamomile |
-| [[scene:1601020\|Hurricane Island Beach]] |  | 10-11 |  |
+| [[scene:1601020\|Hurricane Island Beach]] |  | 10 |  |
 | [[scene:1026001\|Istanbul City]] | 1-3 |  |  |
 | [[scene:1026999\|Istanbul Suburb]] | 1-3 | 1-3 | Mystic Fruit, Rosemary, Thymus vulgaris |
 | [[scene:1059999\|Jejudo Suburb]] | 6-8 | 7-9 |  |
@@ -259,8 +259,9 @@ Fishing is done from your ship in the offshore waters around the ports.
 ### Picking wild plants
 
 Agricultural districts in some suburbs grow **wild plants**. With a hoe in hand, click one: you get its **seed** and,
-half the time, a **crop** as well *(est.)*. Your Planting skill and hoe must reach the seed's level (skill 1 + (L - 1) x
-10, as for ore); if they do not, you may get a lower-level seed of the district instead. The success chance is the
+half the time, a **crop** as well *(est.)*. A plant gives the seed of
+its own kind only. Your Planting skill and hoe must reach the seed's level (skill 1 + (L - 1) x 10); a
+plant above you is refused at no cost, and you are told what is missing and which plant of the district you can pick. The success chance is the
 gathering chance above. A picked plant is gone for 3 to 6 minutes *(est.)*, then a new one grows somewhere else in the
 district. Picking costs SP like any gathering attempt.
 
@@ -282,11 +283,11 @@ ripe plants within 15 m in one go (your own, or others' once their protection is
 <!-- gen:gathering-crops -->
 | Crop | Seed | Level | Botany Study | Planting for 60% | Grows wild in |
 |---|---|---|---|---|---|
-| Affine Cudweed | [[item:IDName00004422\|Affine Cudweed seed]] | 1 | 1 | 1 | [[scene:1030999\|Beirut Suburb]] |
 | Langdu | [[item:IDName00004423\|Langdu seeds]] | 1 | 1 | 1 | [[scene:1032999\|Alexander Suburb]] |
 | Linen | [[item:IDName00004413\|Linen seed]] | 1 | 1 | 1 | [[scene:1024999\|Athens Suburb]], [[scene:1001999\|Oslo Suburb]], [[scene:1007999\|London Suburb]] |
 | Mystic Fruit | [[item:IDName00004424\|Seed of Mystic Fruit]] | 1 | 1 | 1 | [[scene:1026999\|Istanbul Suburb]] |
 | Poisonous mushroom | [[item:IDName00004427\|Seed of Poisonous Mushroom]] | 1 | 1 | 1 |  |
+| Sage (Affine Cudweed) | [[item:IDName00004422\|Affine Cudweed seed]] | 1 | 1 | 1 | [[scene:1030999\|Beirut Suburb]] |
 | Catnip | [[item:IDName00004425\|Catnip Seed]] | 2 | 2 | 7 | [[scene:1024999\|Athens Suburb]], [[scene:1032999\|Alexander Suburb]], [[scene:1502001\|Thassos Island]] |
 | Rosemary | [[item:IDName00004426\|Rosemary Seed]] | 2 | 2 | 7 | [[scene:1026999\|Istanbul Suburb]], [[scene:1030999\|Beirut Suburb]], [[scene:1506001\|Cyprus Island]], [[scene:1508001\|Sicily Island Inland]] |
 | Holy Fruit | [[item:IDName00004428\|Seed of Holy Fruit]] | 3 | 3 | 13 | [[scene:1022999\|Venice Suburb]] |
@@ -337,12 +338,12 @@ ripe plants within 15 m in one go (your own, or others' once their protection is
 - **Practice** stunts raise your carrying load, the **Spirit** stunts your maximum SP.
 - The **study** stunts open higher levels: Ore Study and Log Study for gathering, Botany Study for sowing. Like all stunts, level L needs the skill at 6 x L - 5.
 - The profession **Knowledge** special skills of mining and timber-felling open one material level above your study
-  stunt: Black Gold Ore needs Mining 101, Ore Study 10 and Metal Mine Knowledge. The planting and fishing knowledge
+  stunt: with Metal Mine Knowledge, Ore Study 9 is enough for Black Gold Ore (level 10). The planting and fishing knowledge
   skills have no effect yet.
 
 ## Tips
 
-- Raise the study stunt as soon as the skill allows it: Ore Study 3 (Mining 13) opens level 3 ore.
+- Raise the study stunt as soon as the skill allows it: Ore Study 2 (Mining 7) opens Iron Ore, Ore Study 3 (Mining 13) level 3 ore.
 - Gather where the top material is at your level: higher-level draws you cannot take only waste SP.
 - Fishing and farming go well with trading: fish in the offshore waters of the ports you visit, and sow before a short
   run so the plants are ripe when you come back (20 minutes, plus 5 minutes when only you may harvest them).

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using OpenVCO.Formats.Ini;
@@ -21,6 +22,8 @@ public sealed class RecipeOut
     public int SkillLevel { get; set; } = 1;
     public List<IngredientOut> Ingredients { get; set; } = new();
     public int SuccessPercent { get; set; }
+    /// <summary>True: no rise with the skill (Generator.FlatSuccess070.cs); null = the usual rule.</summary>
+    public bool? FlatSuccess { get; set; }
     public string Source { get; set; } = "";
     /// <summary>Drawing that must be learned first (Generator.Crafting070.cs); null = none.</summary>
     public string? Drawing { get; set; }
@@ -111,6 +114,10 @@ public sealed partial class Generator
             }
     }
 
+    /// <summary>The herb sage: the namelist's English calls it "Affine Cudweed" and gives the word "Sage" to IDName00006670, a wise
+    /// man. The Chinese recipe of IDName00003637 (window_template/makingitem.ini) names the herb [high].</summary>
+    private const string SageHerb = "IDName00000255";
+
     private bool KnownItem(string key) => HandHasGoods(key) || HandHasProps(key) || _goods.ContainsKey(key);
 
     private string? KeyOf(string name)
@@ -150,7 +157,8 @@ public sealed partial class Generator
             _itemProps[key] = new Dictionary<string, object> { ["Kind"] = kind, ["ItemType"] = itemType, ["GoodsType"] = goodsType, ["Weight"] = 1, ["Level"] = Math.Max(1, level) };
     }
 
-    private static readonly string[] OreNames = { "Impure Mineral", "Ore", "Iron Ore", "Impure Copper Ore", "Brass Ore", "Copper Ore", "Impure Silver Ore", "Silver Ore", "Gold Ore", "Violet Gold Ore", "Black Gold Ore" };
+    private static readonly string[] OreNames = { "Impure Mineral", "Iron Ore", "Impure Copper Ore", "Brass Ore", "Copper Ore", "Impure Silver Ore", "Silver Ore", "Gold Ore", "Violet Gold Ore", "Black Gold Ore" };
+    private const string GenericOre = "Ore";
     private readonly List<(string Key, int Level)> _ores = new();
     private readonly List<(string Key, int Level)> _logs = new();
     private readonly List<(string Key, int Level)> _crops = new();
@@ -171,14 +179,20 @@ public sealed partial class Generator
             if (KeyOf($"Level {i} Cloth") is { } cloth)
                 EnsureItem(cloth, _stuffPhotos.GetValueOrDefault(cloth, 190101), 40 + 30 * (i - 1), "Material", 11, i, $"cloth level {i}; price 40+30*(L-1) [low]");
 
-        // Ores: the eleven names in client key order; photo of the metal of the same level [low].
+        // Ores: the ten named kinds in client key order, one grade each. The 2008 ore list (Almanac 1.09, almanac-109/ores_timber.csv)
+        // gives the same ten grades [medium] and BBO live the first four (docs/research/bbo-deep/econ.md, checkpoint 20261225) [bbo-live].
+        // The generic "Ore" (IDName00004592) is no kind of ore, like the generic "Log": no district gives it since 2026-12-25 (it was
+        // counted as grade 2, which put every later ore one grade too high). It stays an article for the bags that hold it.
+        // Photo of the metal of the same level [low].
         for (int i = 0; i < OreNames.Length; i++)
         {
             if (KeyOf(OreNames[i]) is not { } ore) continue;
             string metal = i < metals.Count ? metals[i] : metals.LastOrDefault() ?? "";
-            EnsureItem(ore, PhotoOfItem(metal), Math.Max(10, PriceOfItem(metal) / 3), "Material", 11, i + 1, $"ore level {i + 1} (namelist key order); photo of {NameOf(metal)} [low]; price 1/3 of the metal [low]");
+            EnsureItem(ore, PhotoOfItem(metal), Math.Max(10, PriceOfItem(metal) / 3), "Material", 11, i + 1, $"ore level {i + 1} (Almanac 1.09 2008 ore list [medium], BBO live to level 4); photo of {NameOf(metal)} [low]; price 1/3 of the metal [low]");
             _ores.Add((ore, i + 1));
         }
+        if (KeyOf(GenericOre) is { } generic && metals.Count > 1)
+            EnsureItem(generic, PhotoOfItem(metals[1]), Math.Max(10, PriceOfItem(metals[1]) / 3), "Material", 11, 2, $"generic ore of the namelist, given by no district since 2026-12-25; photo of {NameOf(metals[1])} [low]; price 1/3 of the metal [low]");
         for (int level = 1; level <= 10; level++)
         {
             if (KeyOf($"Level {level} log") is not { } log) continue;
@@ -187,9 +201,9 @@ public sealed partial class Generator
             _logs.Add((log, level));
         }
 
-        // Crops: Sage (the first alchemy crop) plus the plants of finding_plant.ini with their grade.
+        // Crops: Sage (the first alchemy crop; the herb, not the namelist's wise man) plus the plants of finding_plant.ini with their grade.
         int cropPhoto = PhotoOfItem("IDName00002706");
-        if (KeyOf("Sage") is { } sage) _crops.Add((sage, 1));
+        _crops.Add((SageHerb, 1));
         if (_client.Exists("ini/window/finding_plant.ini"))
             foreach (IniSection plant in _client.Ini("ini/window/finding_plant.ini").Sections)
             {
@@ -324,8 +338,16 @@ public sealed partial class Generator
                 _itemProps[key] = props.EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.Clone());
             else if (_itemProps.TryGetValue(baseKey, out Dictionary<string, object>? made))
                 _itemProps[key] = new Dictionary<string, object>(made);
+            DropShopWeaponMark(key);
         }
         return true;
+    }
+
+    /// <summary>"This article is unrepairable" stands in the client's data on the plain shop weapon, never on what a craftsman
+    /// makes of it (suspend_goods.ini): props copied from that weapon must not carry the mark over.</summary>
+    private void DropShopWeaponMark(string product)
+    {
+        if (_itemProps.TryGetValue(product, out Dictionary<string, object>? copied)) copied.Remove("Unrepairable");
     }
 
     /// <summary>makingitem.ini sections no recipe was built from in the first pass (product or a material unknown then): the
@@ -393,7 +415,7 @@ public sealed partial class Generator
                 }
                 string raw = phrase.Trim().TrimEnd('.', ',', ';').Trim();
                 phrase = MaterialPhrase(phrase);
-                string? key = aliases != null && (aliases.TryGetValue(raw, out string? a) || aliases.TryGetValue(phrase, out a)) ? a : KeyOf(phrase);
+                string? key = aliases != null && (aliases.TryGetValue(raw, out string? a) || aliases.TryGetValue(phrase, out a)) ? a : phrase.Equals("Sage", StringComparison.OrdinalIgnoreCase) ? SageHerb : KeyOf(phrase);
                 if (key == null)
                 {
                     unknownMaterials[phrase] = unknownMaterials.GetValueOrDefault(phrase) + 1;
@@ -482,16 +504,22 @@ public sealed partial class Generator
     private void BuildLoot()
     {
         int generic = PhotoOfItem("IDName00003468");
-        string? Drop(string name, int level)
+        var tierDrops = new HashSet<string>(StringComparer.Ordinal);
+        // tier: the monster's level / 10. The creature tables passed the level itself and took the first creature of a keyword,
+        // so the Red Fox's Worn Hide got the numbers of the Fox Spirit (92): level 47, 1,119 silver. Grade and price now come
+        // from the lowest monster at the end (GradeMonsterDrops; owner 2026-12-25).
+        string? Drop(string name, int tier, bool byCreature = false)
         {
             string? key = KeyOf(name);
             if (key == null) return null;
-            if (!KnownItem(key)) EnsureItem(key, generic > 0 ? generic : 190101, 15 + 12 * level, "Material", 11, Math.Max(1, level / 2 + 1), $"monster drop; photo of Hide [low]; price 15+12*L [low]");
+            if (!KnownItem(key)) EnsureItem(key, generic > 0 ? generic : 190101, 15 + 12 * tier, "Material", 11, DropGrade(tier * 10), $"{MonsterDropSource}; photo of Hide [low]; price 15+12*L [low]");
+            if (byCreature && _goodsSources.GetValueOrDefault(key)?.StartsWith(MonsterDropSource + "; photo", StringComparison.Ordinal) == true && !tierDrops.Contains(key)) _creatureDrops.Add(key);
             return key;
         }
 
         // Tier tables: generic animal parts and a healing potion, by monster level.
         string? meat = Drop("Meat", 0), small = Drop("Small Hide", 0), hide = Drop("Advanced Hide", 4);
+        tierDrops.UnionWith(new[] { meat, small, hide }.OfType<string>()); // priced by their own tier above
         string potion = "IDName00003637";
         for (int tier = 0; tier <= 10; tier++)
         {
@@ -516,15 +544,77 @@ public sealed partial class Generator
                     && Regex.IsMatch(p.Value, @"(Fang|Sting|teeth|Tooth|leg|Bandage|tongue|cobweb|Hide|Shell)$", RegexOptions.IgnoreCase))
                 .Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();
             for (int i = 0; i < match.Drops.Length; i++)
-                if (Drop(match.Drops[i], level) is { } key && table.All(t => t.Item != key))
+                if (Drop(match.Drops[i], level / 10, byCreature: true) is { } key && table.All(t => t.Item != key))
                     table.Add(new LootOut { Item = key, ChancePercent = table.Count == 0 ? 60 : 30 });
-            if (own != null && Drop(NameOf(own), level) is { } ownKey && table.All(t => t.Item != ownKey)) table.Add(new LootOut { Item = ownKey, ChancePercent = 30 });
+            if (own != null && Drop(NameOf(own), level / 10, byCreature: true) is { } ownKey && table.All(t => t.Item != ownKey)) table.Add(new LootOut { Item = ownKey, ChancePercent = 30 });
             if (table.Count == 0) continue;
             string tableName = "model" + creature.Model;
             _lootTables[tableName] = table;
             _lootByModel[creature.Model] = tableName;
         }
-        BuildResearchLoot(Drop);
+        BuildResearchLoot((name, tier) => Drop(name, tier));
+    }
+
+    private const string MonsterDropSource = "monster drop";
+
+    /// <summary>The body parts BuildLoot's creature tables brought in: priced by the lowest monster that drops them.</summary>
+    private readonly HashSet<string> _creatureDrops = new(StringComparer.Ordinal);
+
+    /// <summary>Silver of a body part [server]: 15 + 12 for every ten levels of its lowest monster, at least one step (27).</summary>
+    private static int DropPrice(int monsterLevel) => 15 + 12 * Math.Max(1, monsterLevel / 10);
+
+    /// <summary>Material grade of a body part by its monster's level [low]: 1 below level 20, 6 at 100, inside the 1-11 of the
+    /// Almanac's hunting list.</summary>
+    private static int DropGrade(int monsterLevel) => Math.Max(1, monsterLevel / 10 / 2 + 1);
+
+    /// <summary>
+    /// The grade (Level) of the materials monsters drop, once every loot table is final: the VCO Almanac 1.09 hunting list
+    /// names twelve of them (Worn Hide 1, Pilose Antler 2 ... Perfect Hide 11) [medium]; any other body part takes the grade
+    /// of the lowest monster that drops it [low], whatever creature the keyword tables met first.
+    /// </summary>
+    private void GradeMonsterDrops()
+    {
+        var lowest = new Dictionary<string, (int Level, string Name)>(StringComparer.Ordinal);
+        void Meet(string? loot, int model, int level, string name)
+        {
+            string table = !string.IsNullOrEmpty(loot) ? loot : _lootByModel.GetValueOrDefault(model) ?? "tier" + Math.Clamp(level / 10, 0, 10);
+            foreach (LootOut drop in _lootTables.GetValueOrDefault(table) ?? new List<LootOut>())
+                if (!lowest.TryGetValue(drop.Item, out var had) || level < had.Level) lowest[drop.Item] = (level, name);
+        }
+        foreach (MonsterOut m in _monsters) Meet(m.Loot, m.Model, m.Level, m.Name);
+        foreach (JsonElement m in _handMonsters.EnumerateArray())
+            Meet(m.TryGetProperty("Loot", out JsonElement loot) ? loot.GetString() : null, m.GetProperty("Model").GetInt32(), m.GetProperty("Level").GetInt32(), m.GetProperty("Name").GetString() ?? "");
+
+        var almanac = new Dictionary<string, int>(StringComparer.Ordinal);
+        string path = Path.Combine(_gameFolder, "research-070", "almanac-109", "hunting_items.csv");
+        if (File.Exists(path))
+            foreach (ItemCsv.Row row in ItemCsv.Read(path))
+                foreach (string name in row["name"].Split('+', StringSplitOptions.RemoveEmptyEntries))
+                    if (KeyOf(name == "Fur" ? "Fur of Palladium" : name) is { } key && row.Int("level_n") is int grade) almanac[key] = grade;
+
+        int changed = 0;
+        foreach (string key in lowest.Keys.Concat(almanac.Keys).Distinct().OrderBy(k => k, StringComparer.Ordinal))
+        {
+            // trade goods of the same name (Pilose Antler) keep their trade level
+            if (HandHasProps(key) || !_itemProps.TryGetValue(key, out Dictionary<string, object>? props) || props.GetValueOrDefault("GoodsType")?.ToString() != "Material") continue;
+            string source = _goodsSources.GetValueOrDefault(key) ?? "";
+            bool listed = almanac.TryGetValue(key, out int grade);
+            if (!listed)
+            {
+                if (!source.StartsWith(MonsterDropSource, StringComparison.Ordinal)) continue;
+                grade = DropGrade(lowest[key].Level);
+            }
+            int was = Convert.ToInt32(props.GetValueOrDefault("Level") is JsonElement e ? e.GetInt32() : props.GetValueOrDefault("Level", 1), CultureInfo.InvariantCulture);
+            if (was == grade) continue;
+            _itemProps[key] = props = new Dictionary<string, object>(props) { ["Level"] = grade };
+            if (_goodsSources.ContainsKey(key))
+                _goodsSources[key] = source + (listed ? $" | level {grade} (was {was}): {AlmanacCite} hunting items [medium]" : $" | level {grade} (was {was}): lowest monster {lowest[key].Name}, level {lowest[key].Level} [low]");
+            changed++;
+        }
+        if (KeyOf("Money") is { } money) _creatureDrops.Add(money); // 75 from the monster's level 50, but level 10 monsters drop it
+        foreach (string key in _creatureDrops.Where(lowest.ContainsKey))
+            if (_goods.TryGetValue(key, out GoodsOut? goods)) goods.Price = Math.Min(goods.Price, DropPrice(lowest[key].Level)); // only the faulty ones, none gets dearer
+        _notes.Add($"monster drops: {changed} material grade(s) set by the Almanac's hunting list or the lowest monster");
     }
 
     // ---------------------------------------------------------------- gathering nodes

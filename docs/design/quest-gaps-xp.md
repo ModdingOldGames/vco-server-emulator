@@ -82,7 +82,7 @@ Totals: grind-only (best combat) **1205 h** for 1 -> 120; with every one-time qu
   quests). The 1.15 "Anneal / Peak of Advancement" weapon quests (403-406, 417-420: 4-5 M weapon EXP each) do the same at 31-50.
   Those bands already exceed the slow-journey budget before any new chain.
 - **F5. No on-level land prey above ~55.** The best land target from vocation 50 to 120 stays a level 41-53 monster (Poisonous Lizard,
-  Poisonous Tarantula, Skeletal Archer): open-world monsters above level 60 are few per scene (Spotted Tiger L74: 16 spawns), and the
+  Poisonous Tarantula, Skeletal Archer): open-world monsters above level 60 are few per scene (Striped Tiger L74: 16 spawns), and the
   level 85-124 instance monsters have 20,000-190,000 HP for 20,000-30,000 KillExp (1-2 EXP a HP point against 7-10 below level 60).
   From 61 up, sea combat (Tiger .. Terror) is 1.5-3x the land rate, so the land-only player is the slowest (land column).
 - **F6. Repeatables.** Daily (24 h cooldown) instance quests pay 0.3-6 M Profession EXP (812/817 300 k; 848 1.2 M; 858 3.5 M; 868 6 M;
@@ -157,10 +157,10 @@ Mining 81) and pay 0-5 M skill EXP: reachable by gathering / crafting grind only
 
 ## 7. Sea-battle difficulty spike (Wandering Soul)
 
-Owner data point (BBO, research character, vocation ~41, level-2 Armed Patrol Ship, 68 sailors, hull 8,720): quest 1026 -> 1032
+Owner data point (BBO, the research character, vocation ~41, level-2 Armed Patrol Ship, 68 sailors, hull 8,720): quest 1026 -> 1032
 "sink Crete Wandering Soul" (BBO: npc level 30, ship level 2, hull 3,735 / sail 4,931, **crew 303**, Leak debuff BF2053 100-200 hull/s)
-right after a Crete Peg Leg (hull 400, crew 20). Grappling fails (303 vs 68) and the tester must now grind Military Equipment / Sea Battle.
-Source: the field research log JOURNAL.md S275-S291, research.sqlite (not opened here; numbers as reported). **Our 0.70 data has no 1026 /
+right after a Crete Peg Leg (hull 400, crew 20). Grappling fails (303 vs 68) and the research character must now grind Military Equipment / Sea Battle.
+Source: BBO-DeepResearch JOURNAL.md S275-S291, research.sqlite (not opened here; numbers as reported). **Our 0.70 data has no 1026 /
 1032 and no Wandering Soul** (only the name Realship9067), so the check is on our own ladder.
 
 Our ships (ships.json Classes, battle kind): tier 0 hull 400 / crew 30 / 4 guns; tier 1 1,660 / 40 / 18; tier 2 3,060 / 55 / 32;

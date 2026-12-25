@@ -16,6 +16,8 @@ public sealed partial class ClientSession
     /// <summary>Sends an NPC the player may see (event NPCs only while their event runs).</summary>
     public void ShowNpc(NpcDefinition npc)
     {
+        // a doorkeeper of one of our halls is only there for those whose client cannot go in
+        if (npc.Doorkeeper && OpensRooms || !RoomStates.Finds(this, npc)) return;
         if (Events.Visible(npc) && !IsHiddenVaultChest(npc)) SendNpc(npc);
     }
 
@@ -46,7 +48,7 @@ public sealed partial class ClientSession
                 var ranking = ArenaDirectory.Of(Context).RomanRanking().Take(5).ToList();
                 reply = ArenaDirectory.Of(Context).Roman == null ? $"The Roman Arena opens {ArenaDirectory.Of(Context).RomanSchedule()}."
                     : ranking.Count == 0 ? "Nobody fights in the Roman Arena yet."
-                    : "Roman Arena: " + string.Join(", ", ranking.Select((r, i) => $"{i + 1}. {r.Name} {r.Kills}")) + ".";
+                    : ArenaDirectory.Of(Context).RomanStandings(5);
                 break;
             case EventOptions.FleetRegister:
                 reply = FleetBattleDirectory.Of(Context).Register(this);

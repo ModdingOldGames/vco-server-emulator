@@ -85,6 +85,13 @@ namespace OpenVCO.Formats.Navigation
             return new SpawnGround(sceneId, grid, StandingGround.ForGrid(resourcePath, sceneId, grid), entries);
         }
 
+        /// <summary>The ground of one of our own rooms as its gates stand now.</summary>
+        public static SpawnGround ForRoom(string resourcePath, Scenes.RoomFile room, NavGrid grid)
+        {
+            Scenes.RoomPlace entrance = room.Place("entrance")!;
+            return new SpawnGround(room.Room, grid, StandingGround.ForGrid(resourcePath, room.Room, grid), new[] { (entrance.X, entrance.Z) });
+        }
+
         /// <summary>Room a creature needs around its spot (m), by the model's height: 1 m, 2 m over 3 m, 3 m over 6 m.</summary>
         public static float Clearance(float height) => height > 6f ? 3f : height > 3f ? 2f : 1f;
 

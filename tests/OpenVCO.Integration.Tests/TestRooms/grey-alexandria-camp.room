@@ -1,0 +1,23 @@
+# made by ItemModelCheck room; do not edit
+room 1 1997998 grey-alexandria camp
+map 1032999 108.8 3.4 8
+state fire copy burning|cold
+state chest player full|empty
+state loads player 0|1|2
+place keeper 106.254 6.82 3.117 65 0
+place quest 111.275 6.823 3.046 315 0
+place banner 105.265 10.844 -0.136 225 0
+place fire 108.8 6.82 3.4 225 0
+place story_loads 114.103 6.827 4.461 135 0
+trigger chest use 106.82 6.82 6.794 1.5 chest=full - keep chest=empty - chest -
+trigger load use 114.103 6.827 4.461 1.5 chest=empty&loads=0|1 - keep loads=+1 - dig -
+trigger douse use 109.719 6.82 4.319 1.5 fire=burning - keep fire=cold - look -
+trigger kindle use 109.719 6.82 4.319 1.5 fire=cold - keep fire=burning - look -
+block closed 108.8 3.4 0.45 0.45 225 0 2 -
+block closed 115.305 3.259 0.9 0.5 225 0 2 -
+block tent 107.839 -1.291 0.05 1.5 385 6.524 9.024 -
+block tent 110.468 -2.516 0.05 1.5 385 6.524 9.024 -
+block tent 108.541 -3.217 1.5 0.05 385 6.524 9.024 -
+block table 103.85 3.4 0.8 0.4 245 6.52 7.62 -
+block banner 105.265 -0.136 0.06 0.06 225 6.544 10.844 -
+block chest 105.972 7.643 0.4 0.25 495 6.52 7.42 -

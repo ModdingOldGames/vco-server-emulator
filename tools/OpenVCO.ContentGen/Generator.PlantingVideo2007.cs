@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Globalization;
 
 namespace OpenVCO.ContentGen;
@@ -38,6 +39,14 @@ public sealed partial class Generator
         _goodsSources[key] = _goodsSources.TryGetValue(key, out string? old) && old.Length > 0 ? old + " | " + line : line;
     }
 
+    /// <summary>The Level a seed or crop has so far, hand-made articles first (0: none).</summary>
+    private int SeedLevel(string key)
+    {
+        if (_handProps.TryGetProperty(key, out JsonElement hand) && hand.TryGetProperty("Level", out JsonElement own)) return own.GetInt32();
+        return _itemProps.TryGetValue(key, out Dictionary<string, object>? props) && props.TryGetValue("Level", out object? level)
+            ? Convert.ToInt32(level is JsonElement e ? e.GetInt32() : level, CultureInfo.InvariantCulture) : 0;
+    }
+
     private void ApplyPlantingVideo2007()
     {
         // the hoes: Inferior Hoe, Hoe (shown), High-level Hoe
@@ -70,6 +79,11 @@ public sealed partial class Generator
             Research(seedKey, "Weight", 0.1, sisal ? PlantingVideoTag + " (1:34 Sisal Seed tooltip)" : PlantingVideoTag + " Sisal Seed 0.10 [estimate: same for every seed]");
             if (!tradeGood) Research(cropKey, "Weight", 0.5, sisal ? PlantingVideoTag + " (10:06 Sisal Hemp tooltip, single unit weight)" : PlantingVideoTag + " Sisal Hemp 0.50 [estimate: same for every crop]");
             if (sisal) Research(cropKey, "Level", 5, PlantingVideoTag + " (10:06 Sisal Hemp tooltip)");
+            // The video's Sisal seed and crop show one level, and so do the crops BBO live showed (Rosemary and Catnip 2, Thymus and Jute 3,
+            // Recovery Leaf and Graceful Jessamine 4, Spun Gold 8): a crop shows its seed's level. Trade goods keep their trade grade,
+            // which the trader's access rule reads.
+            else if (!tradeGood && SeedLevel(seedKey) is > 0 and int level && level != SeedLevel(cropKey))
+                Research(cropKey, "Level", level, "the level of its seed; BBO live shows the same for seven crops (docs/research/bbo-deep/econ.md) [medium]");
         }
         _notes.Add($"planting video 2007: research item properties for {_researchProps.Count} articles (hoes, seeds, crops) in items.json ItemPropsResearch");
     }

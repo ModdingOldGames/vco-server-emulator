@@ -84,6 +84,17 @@ and drift down while nobody buys.
 
 If the cap and the floor ever cross, the floor wins.
 
+5. **Drawings no shop sells** (spoils of captains and bosses, quest rewards). A bot pays no more for one than a shop does, or
+   1,950 silver when that is more, at booths or the auction. For the 40 command weapon drawings a shop pays 975 whatever
+   the level (`EconomyRules.CommandDrawingSellBack`), so bots pay 1,950 at most; for the others it is half the base price. A
+   bot that has one to sell asks the full price, so nobody can buy one cheaply from a bot. Players trade them with each
+   other at any price.
+6. **Articles made cheaply of shop goods** (`GameData.ShopMadeCaps`, `ShopMadePrices`: a merchant pays the materials and a
+   wage for one). A bot pays at most what a merchant pays for a self-made piece, at booths and at the auction, also when a
+   shop sells the article; a crafted bonus adds nothing to that. A bot that has one to sell asks at least the full list
+   price. So bots get these articles from shops, not from each other. Craft orders on the bounty boards go by the list price
+   for the amount and pay what a merchant pays.
+
 ## 5. Market drive (prices feed back into what bots do)
 
 Profit-driven bots (by market drive above) estimate silver per hour of what they can produce: gathering at the nodes their
@@ -211,6 +222,12 @@ before the next trip. The 30-day price spike, 60 bots, mean of 8 runs each (lowe
 
 Bots craft about twice as much and use up more of the raw goods themselves. (Gathered, crafted and trips count from each
 bot's creation, up to 20 days before day 1.)
+
+**Overfull bags (2026-12-24).** Bots logged off in the middle of a hunt with a bag past the run load, and kept it until their
+next session: nine in ten overloaded bots were offline. A bot past the run load now makes one trip to unload before it logs off.
+Articles of event quests count as quest articles only while the event is on; before, bots kept up to 48 Anchovies all year for
+the July fishing contest. In 12 runs of three days with 24 bots, looked at every hour from the second day, the overloaded
+share fell from 4.4 % to 0.2 % (614 and 29 of 13,824).
 
 ## 8. Gatherables: bots supply them, merchants sell them dear (OpenVCO design, revised 2026-12-17)
 

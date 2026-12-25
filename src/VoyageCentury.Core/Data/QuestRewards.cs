@@ -44,34 +44,61 @@ public static class QuestRewards
     ];
 
     /// <summary>The rewards a completed quest hands out: all of them, or for a choice quest the fixed ones plus one option.</summary>
-    public static List<QuestItem> Granted(QuestDefinition quest, Chooser who)
+    public static List<QuestItem> Granted(QuestDefinition quest, Chooser who, QuestItem? chosen = null)
     {
         if (!quest.RewardChoice || quest.RewardItems.Count < 2) return quest.RewardItems;
-        bool marked = quest.RewardItems.Any(reward => reward.Choice);
-        List<QuestItem> granted = quest.RewardItems.Where(reward => marked && !reward.Choice).ToList();
-        if (Choose(quest.RewardItems.Where(reward => !marked || reward.Choice).ToList(), who) is { } pick) granted.Add(pick);
+        List<QuestItem> granted = Fixed(quest).ToList();
+        if ((chosen ?? Choose(ChoiceOf(quest), who)) is { } pick) granted.Add(pick);
         return granted;
     }
 
-    /// <summary>The option the character gets (see the class summary for the order); null for no options.</summary>
-    public static QuestItem? Choose(IReadOnlyList<QuestItem> options, Chooser who)
+    /// <summary>The rewards that need no choice: all of them, or for a choice quest the ones beside the choice.</summary>
+    public static IEnumerable<QuestItem> Fixed(QuestDefinition quest)
+        => !quest.RewardChoice || quest.RewardItems.Count < 2 ? quest.RewardItems
+            : quest.RewardItems.Where(reward => !reward.Choice && quest.RewardItems.Any(other => other.Choice));
+
+    private static List<QuestItem> ChoiceOf(QuestDefinition quest)
+        => !quest.RewardChoice || quest.RewardItems.Count < 2 ? []
+            : quest.RewardItems.Any(reward => reward.Choice) ? quest.RewardItems.Where(reward => reward.Choice).ToList() : quest.RewardItems;
+
+    /// <summary>The articles this character may choose from: those of the character's sex, or all when none fits.</summary>
+    public static IReadOnlyList<QuestItem> Options(QuestDefinition quest, Chooser who) => Fitting(ChoiceOf(quest), who);
+
+    private static IReadOnlyList<QuestItem> Fitting(IReadOnlyList<QuestItem> options, Chooser who)
     {
-        if (options.Count == 0) return null;
         List<QuestItem> fitting = options.Where(option => ItemSex.Fits(SexOf(option.Name, who), who.Female)).ToList();
-        if (fitting.Count > 0) options = fitting;
+        return fitting.Count > 0 ? fitting : options;
+    }
+
+    /// <summary>The option the character gets (see the class summary for the order); null for no options.</summary>
+    public static QuestItem? Choose(IReadOnlyList<QuestItem> options, Chooser who) => Choose(options, who, out _);
+
+    /// <summary>As above, with the reason: "profession", "skill" or "" (nothing speaks for it, it is only the first).</summary>
+    public static QuestItem? Choose(IReadOnlyList<QuestItem> options, Chooser who, out string reason)
+    {
+        reason = "";
+        if (options.Count == 0) return null;
+        options = Fitting(options, who);
         foreach ((string profession, string weapon, Regex outfit) in Professions)
         {
             if (who.Profession.Length == 0 || !who.Profession.Contains(profession, StringComparison.OrdinalIgnoreCase)) continue;
             QuestItem? own = options.FirstOrDefault(option => outfit.IsMatch(who.NameOf(option.Name)))
                 ?? options.FirstOrDefault(option => WeaponSkillOf(option.Name, who.NameOf) == weapon);
-            if (own != null) return own;
+            if (own == null) continue;
+            reason = "profession";
+            return own;
         }
         if (Array.IndexOf(WeaponSkills, who.FightingSkill) >= 0
             && options.FirstOrDefault(option => WeaponSkillOf(option.Name, who.NameOf) == who.FightingSkill) is { } held)
+        {
+            reason = "skill";
             return held;
+        }
         foreach (string skill in WeaponSkills.Where(skill => who.SkillLevel(skill) > 0).OrderByDescending(who.SkillLevel))
         {
-            if (options.FirstOrDefault(option => WeaponSkillOf(option.Name, who.NameOf) == skill) is { } trained) return trained;
+            if (options.FirstOrDefault(option => WeaponSkillOf(option.Name, who.NameOf) == skill) is not { } trained) continue;
+            reason = "skill";
+            return trained;
         }
         return options[0];
     }

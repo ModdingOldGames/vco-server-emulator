@@ -19,6 +19,22 @@ public sealed class PatrolRoute
     public float[] At { get; init; } = [];
     /// <summary>Corners where the patrol stops and looks around, with what is there ("gate", "quay", "market", "square").</summary>
     public IReadOnlyDictionary<int, string> Stops { get; init; } = new Dictionary<int, string>();
+    /// <summary>How long it stands at a stop (s), where that is laid down (our own rooms); else PvpRules.PatrolPause.</summary>
+    public IReadOnlyDictionary<int, int> Waits { get; init; } = new Dictionary<int, int>();
+
+    /// <summary>A loop through given points, back to the first.</summary>
+    public static PatrolRoute Through(int scene, IReadOnlyList<(float X, float Z, float Wait)> path)
+    {
+        var at = new float[path.Count + 1];
+        for (int i = 0; i < path.Count; i++)
+        {
+            var (a, b) = (path[i], path[(i + 1) % path.Count]);
+            at[i + 1] = at[i] + MathF.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Z - a.Z) * (b.Z - a.Z));
+        }
+        var waits = Enumerable.Range(0, path.Count).Where(i => path[i].Wait > 0).ToDictionary(i => i, i => Math.Max(1, (int)path[i].Wait));
+        return new PatrolRoute { Scene = scene, Points = path.Select(p => (p.X, p.Z)).ToList(), At = at, Waits = waits, Stops = waits.Keys.ToDictionary(i => i, _ => "post") };
+    }
+
     public float Length => At[^1];
     /// <summary>Guards walking the loop (one, or a pair: the second keeps PvpRules.PatrolPairGap behind the first).</summary>
     public List<int> Guards { get; } = [];

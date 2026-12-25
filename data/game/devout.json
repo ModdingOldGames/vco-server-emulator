@@ -1350,17 +1350,17 @@
         },
         {
           "Look": "europe-a",
-          "X": 27.03,
-          "Y": 3.91,
-          "Z": 58.77,
-          "Heading": 2250
-        },
-        {
-          "Look": "europe-b",
           "X": 6.94,
           "Y": 4.91,
           "Z": 42.69,
           "Heading": 2250
+        },
+        {
+          "Look": "europe-b",
+          "X": 63.33,
+          "Y": 3.9,
+          "Z": 5.87,
+          "Heading": 300
         }
       ],
       "Walkers": [
@@ -1517,10 +1517,10 @@
       "People": [
         {
           "Look": "levant-a",
-          "X": 33.51,
-          "Y": 4.52,
-          "Z": 51.28,
-          "Heading": 2700
+          "X": 32.68,
+          "Y": 4.5,
+          "Z": 57.54,
+          "Heading": 2550
         },
         {
           "Look": "levant-b",
@@ -1536,10 +1536,10 @@
       "Carpets": [
         {
           "Variant": 0,
-          "X": 3.42,
-          "Y": 4.29,
-          "Z": 37.28,
-          "Heading": 2700,
+          "X": 16.36,
+          "Y": 4.53,
+          "Z": 41.28,
+          "Heading": 900,
           "Men": [
             "carpet-old",
             "carpet-red",
@@ -1980,10 +1980,10 @@
       "People": [
         {
           "Look": "africa-b",
-          "X": 15.63,
-          "Y": 7.9,
-          "Z": 44.89,
-          "Heading": 1800
+          "X": -12.04,
+          "Y": 11.9,
+          "Z": -59.89,
+          "Heading": 3150
         }
       ],
       "Walkers": [],
@@ -2368,16 +2368,16 @@
       "People": [
         {
           "Look": "japan-b",
-          "X": 11.58,
+          "X": -14.31,
           "Y": 3.81,
-          "Z": 121.65,
-          "Heading": 2850
+          "Z": 93.45,
+          "Heading": 1800
         },
         {
           "Look": "sit-japanese",
           "X": 12.62,
           "Y": 3.81,
-          "Z": 131.62,
+          "Z": 133.62,
           "Heading": 2700
         },
         {
@@ -2428,24 +2428,24 @@
         },
         {
           "Look": "china-b",
-          "X": 1.45,
-          "Y": 0.04,
-          "Z": 299.89,
-          "Heading": 1800
-        },
-        {
-          "Look": "sit-chinese",
           "X": 27.11,
           "Y": 0.04,
           "Z": 41.86,
           "Heading": 2700
         },
         {
-          "Look": "sit-chinese-b",
-          "X": -8.55,
+          "Look": "sit-chinese",
+          "X": -357.93,
           "Y": 0.04,
-          "Z": 299.89,
-          "Heading": 1800
+          "Z": 26.49,
+          "Heading": 450
+        },
+        {
+          "Look": "sit-chinese-b",
+          "X": 14.57,
+          "Y": 0.04,
+          "Z": 86.08,
+          "Heading": 2100
         }
       ],
       "Walkers": [

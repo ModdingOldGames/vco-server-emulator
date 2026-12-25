@@ -242,7 +242,7 @@ public sealed class ShipManoeuvreTests
         using GameClient _ = client;
         OnServer(() =>
         {
-            session.ActiveShip.Model = 2011010;
+            session.ActiveShip.Model = 2011016; // Armoured Battleship (SHIP-12: BBO's hull for the type)
             session.SetShipHull(session.ShipHullMax);
             session.SetShipSail(session.FleetSailMax);
             session.SetSailors(170, 0);

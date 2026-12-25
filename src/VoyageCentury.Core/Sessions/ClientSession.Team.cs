@@ -86,6 +86,13 @@ public sealed partial class ClientSession
         Send(UiPackets.Request(text), "(request)");
     }
 
+    /// <summary>A question whose Yes can cost something for good: the client answers No on Enter unless Yes was chosen with the arrows.</summary>
+    public void AskNoFirst(string text, Action<bool> answer)
+    {
+        _pendingAnswer = answer;
+        Send(UiPackets.Request(text, noFirst: true), "(request, No first)");
+    }
+
     public bool Answer(bool yes)
     {
         Action<bool>? answer = _pendingAnswer;

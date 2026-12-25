@@ -131,7 +131,8 @@ attack. The clock runs every `TickMilliseconds` (500) under the world lock, only
   the higher number gives way early, the other only when it gets close; a captain may sail as close as he likes. A ship
   that appears where another lies is put down beside it. Nothing of this applies on the world map, and a player's ship is
   never stopped by a hull. A new ship model needs a line in ship-sizes.json (test `Every_hull_in_the_game_has_a_size`).
-* **Flee**: under `FleeHullPercent` (20 %; bosses never) the ship runs straight away; past 2 x aggro (encounter ships:
+* **Flee**: under `FleeHullPercent` (20 %; bosses and rank 1 pirates, `Ranks[].FleePercent` 0, never [server, SEA-07: a sunk
+  ship is what the first sea tasks count]) the ship runs straight away; past 2 x aggro (encounter ships:
   past `EscapeDistance`) it is gone: "The X escapes." A ship still chasing when the captain gets `EscapeDistance` away
   reads "You have outrun the X." (the outrun line used to follow a pirate's own flight too).
 * **Leash / return**: a chase ends past `LeashRadius` (240; instance ships 1.6 x radius) from home; the ship sails home
@@ -147,7 +148,7 @@ Dictator Cannon), round / armour-piercing / quality AP shot, hit 55 % + 2/rank, 
 speed 9-15, silver 150 x rank^1.6, models the warship line 2011001..2011016.
 
 Kinds [client names, server numbers]: **Smuggling** (80 % hull, 75 % guns, faster, 130 % silver, cargo), **Raiding**
-(boards, 115 % speed), **Armed** (130 % hull, 125 % guns, 150 % armour, rams). **Elite** x2 hull, x1.5 guns, x3 silver
+(78 % hull, boards, 115 % speed), **Armed** (130 % hull, 125 % guns, 150 % armour, rams). **Elite** x2 hull, x1.5 guns, x3 silver
 and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experience, never flees.
 
 ## 4. Random encounters (`SeaWorld.Encounters.cs`, `Encounters`)
@@ -163,8 +164,23 @@ and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experienc
 * Rank: the **average level of the trade goods aboard** (IGG FAQ), clamped to the region. Without goods the pirates are
   opportunists sized to the captain: min(1 + Sea Battle / 12, ship level + `NoCargoRankAboveShipTier` (1)), capped by the
   region's top rank but not raised to its bottom [server] (before, a Sea Battle 12+ captain on a starter ship met rank 2+
-  and could not win). Kind by weight 3/4/3; below `GroupsFromRank` (3) a single ship, from it 1-3 ships ("the X Ship",
-  "the Peg Leg Pirate Flotilla", "the ... Pirate Gang").
+  and could not win). Either way the rank is **never above the ship's level** (`RankCappedByShip`; a starter ship counts as
+  1), below the region's lowest rank too, and a **single Raiding ship** comes (`GroupsFromRank` 0 = no groups, before 1-3
+  ships from rank 3; before, 3 of 7 were smugglers). Owner's decision 2026-12-25 after BBO; what was left out of BBO's rules
+  (ramming raiders, no attack on an empty hold, sturdier smugglers) and the figures stand in
+  docs/research/bbo-deep/sea.md section 15. The passages of the offline captains (ActivitySimulator) follow the same rules.
+* **Ships for tasks** (`SeaWorld.QuestShipFor`, [server]): when an unfinished hunt in the journal names a Raiding or Smuggling ship
+  that belongs to the region's ranks and the ship that would attack here does not count for it (too high a rank for the
+  captain's ship, a smuggler, or so weak that she turns away), every 100 units also roll `QuestShipChancePercentPer100Units` (3 %) x
+  region danger, with any hold, on a quiet time of their own. The ship **does not attack**: SeaEvent `Quarry` and a ShowQBox "... Give
+  chase and fight?" whose yes is `PirateAnswer 0` and whose no is `PirateAnswer 1` (0 = fight, 1 = let sail, as with a demand).
+  No answer, a fight with somebody else, sailing away or another scene let her go. An open task therefore neither adds
+  attacks nor wards them off. The open journal is read each time, so tasks taken before this rule are served too.
+  She has the **name and look of the task's rank but the strength of a pirate of at most the captain's ship level**
+  (`QuestShipRankCappedByShip`, `TradeRules.QuestShipRank`; a starter ship counts as 1, and she is never stronger than her
+  name): level, hull, guns, crew, silver, experience, drawings and goods all follow the rank that comes [server, 2026-12-25].
+  Win shares per ship: docs/research/bbo-deep/sea.md section 15. The autopilot
+  leaves the box to the player; a playerbot gives chase on a sound hull. The sea chart's "where" marks count these waters.
 * **Protecting Flag** (SeaProtect): while one flies no encounter rolls (navy patrols for wanted captains excepted).
   Reborn hands out none (rc10): every flag is a timed article, so `no-cash-shop.json` takes them off all sources.
 * **Threaten**: pirates `ThreatenLevelMargin` (20) levels below the captain's Sea Battle turn away.
@@ -185,7 +201,7 @@ and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experienc
   up past `EscapeDistance` (320: "You have outrun the X", or "The X escapes" when it was the one running), vanish when he
   leaves or sinks or after `DespawnSeconds` (300) untouched ("loses interest and sails off"), and never respawn.
 * **Wanted** captains meet navy Patrol Warships (rank 2 + notoriety, no bribe).
-* Kinds: Smuggling and Raiding only (`EncounterKinds`); the bribe is cut by `NegotiationPercentPerLevel` (5 %) per level
+* Kinds: Raiding only (`EncounterKinds`); the bribe is cut by `NegotiationPercentPerLevel` (5 %) per level
   of the Negotiation stunt (US_NEGOTIATE), at most 50 %.
 * GM / QA **`/encounter`** (SeaCommands.Slash): an encounter for the captain now, through `BeginEncounter` (bribe box,
   fight, navy for wanted captains), whatever the dice, cooldown or newcomer protection say; refused when not afloat at
@@ -374,9 +390,10 @@ The rules:
   * No 0.70 shipwreck prop exists for the markers: ini/objects holds only the cargo wrecks 4000198 / 4000276 (沉船货物,
     "Goods in Wreck", already the salvage drifters), so the markers keep the anchor ring (docs/backlog.md).
   * Guide points that fall on land move onto the nearest water (`EntranceAt`, up to 4 units).
-  * A captain goes in when his ship stops at the anchor (3 units) or his course ends in it. A ship sailing past is not
-    pulled in.
-  * Clicking an anchor sails the ship there.
+  * A player goes in by **clicking the anchor**: the ship sails there and enters within 3 units of it. Stopping on the anchor
+    by any other course, or sailing past it, does not take him in. After 6 s of lying there he is told once a visit to click it
+    (`EntranceHintSeconds`; no more once he has gone in since his login) [server].
+  * A bot goes in when its ship stops at the anchor or its course ends in it.
   * After leaving, the entrance is held until the ship has sailed out of it.
 * **Scene.** Every battlefield uses the 0.70 open-sea scene 1900001 (`HostScene`): a round open sea of about 50,000
   units with one island in the middle. The scene state's `Name` (the minimap ribbon) is the battlefield's 0.70 name key
@@ -407,7 +424,7 @@ The rules:
     LeaveState; was 30 per the Chinese patch note);
   * `LeaveGroup` takes the ship back to the world map where she entered.
 
-  A refused click says "You can't leave this scene until you have not been under attack for 30 seconds (N to go)."
+  A refused click says "You can't leave this scene until you have not been under attack for 10 seconds (N to go)." (the number is LeaveQuietSeconds)
   Logging out inside a battlefield brings the captain back at his last port. The offshore Leave
   (`ClientSession.OffshoreDock`) stays off in instance copies.
 * **Bots (OpenVCO.Bots).** `WorldAtlas` turns each entrance into a sea hunting ground, at the level of its rank less
@@ -450,10 +467,10 @@ forts.
 
 | Class | Names (rank = level of its captain) | Where and when | Count / map [estimate] | Attacks first? | Hold and drops |
 |---|---|---|---|---|---|
-| Short-range trade ship 短程贸易船 | Coral / Jade / Agate Trading Ship (5635-5637), ranks 3/4/5: the chief mates of level 3/4/5 [woniu npc_0_3, medium-high]. Models Light Double Mast Lateen 2011001 / Light Freighter 2011017 / Light Merchant Ship 2011019 [estimate] | Leaves a national port by day for one of its two nearest ports and vanishes there; 3 tiers [zt2 high]. Agate ships outside Las Palmas [Tristan medium] | 8 day / 3 night | Only captains with notoriety or negative amity with its nation, inside firing range ("all national NPCs attack red names and negative amity", zt2 [high]) | Goods of its origin port, up to rank x1; silver by rank; the captain's command-weapon drawing of its level (15 % [estimate]) |
+| Short-range trade ship 短程贸易船 | Coral / Jade / Agate Trading Ship (5635-5637), ranks 3/4/5: the chief mates of level 3/4/5 [woniu npc_0_3, medium-high]. Models 2011001 (the starter's hull) / 2011017 (Light Freighter) / 2011019 [estimate] | Leaves a national port by day for one of its two nearest ports and vanishes there; 3 tiers [zt2 high]. Agate ships outside Las Palmas [Tristan medium] | 8 day / 3 night | Only captains with notoriety or negative amity with its nation, inside firing range ("all national NPCs attack red names and negative amity", zt2 [high]) | Goods of its origin port, up to rank x1; silver by rank; the captain's command-weapon drawing of its level (15 % [estimate]) |
 | Long-range trade ship 远程贸易船 (armed merchant convoy) | Pearl (rank 6) / Diamond (rank 10) Armed Merchant Ship (5638/5639); mates level 6-12 [woniu npc_0_4]. Models 2011006 / 2011013 [estimate] | Shuttles between a trade centre and its nation's capital; 2 tiers [zt2 high]. Every nation's convoys pass the Cape and Malacca, Pearl easy, Diamond hard [woniu hhcs_9, IGG aid=89 high]. Lanes Lisbon / London / Amsterdam / Seville - Cape Town, Quanzhou / Edo - Malacca [estimate] | 3 / 2 | As above ("escorts and armed merchantmen attack hostile ships", zt2) | Goods of its home port, up to rank x2; silver; drawing |
-| Patrol ship 巡逻船 | Freedom Patroling Ship (5632, rank 6), Glory Cruiser (5755, rank 10); Merchant Alliance ports: Chasten Patrolling Ship of 7-Sea Merchant Guild (5634, rank 10). Patrol captains level 6 and 10 [woniu npc_0_5]. Model Armed Patrol Ship 2011002 | National port to neighbouring port, carries nothing, fast [zt2 high]; "much less active at night" [zt2-1 high] | 5 / 2 | Chases (24 world-map units, 3x the firing reach [estimate]) captains with notoriety or negative amity with its nation | Silver; drawing (patrol captains drop navy uniform drawings [woniu]; no such items exist, so a command-weapon drawing of the level) |
-| Escort frigate 护卫舰 | Glory Frigate (5633, rank 10; frigate captain level 10 [woniu]). Model Light Frigate Ship 2011014 | National port to neighbouring port, no cargo [zt2 high] | 3 / 1 | Hostile captains inside its firing range [zt2 high] | Silver; drawing |
+| Patrol ship 巡逻船 | Freedom Patroling Ship (5632, rank 6), Glory Cruiser (5755, rank 10); Merchant Alliance ports: Chasten Patrolling Ship of 7-Sea Merchant Guild (5634, rank 10). Patrol captains level 6 and 10 [woniu npc_0_5]. Model Armed Patrol Ship 2011034 (SHIP-12: the hull BBO's server sends for that type; 2011002 in rc12) | National port to neighbouring port, carries nothing, fast [zt2 high]; "much less active at night" [zt2-1 high] | 5 / 2 | Chases (24 world-map units, 3x the firing reach [estimate]) captains with notoriety or negative amity with its nation | Silver; drawing (patrol captains drop navy uniform drawings [woniu]; no such items exist, so a command-weapon drawing of the level) |
+| Escort frigate 护卫舰 | Glory Frigate (5633, rank 10; frigate captain level 10 [woniu]). Model 2011014 [estimate] | National port to neighbouring port, no cargo [zt2 high] | 3 / 1 | Hostile captains inside its firing range [zt2 high] | Silver; drawing |
 | Smuggler 走私船 (black sails) | "<Faction> <Rank> Smuggling Ship" (task.ini names, Peg Leg..Hades), black sail dye 2920003 [client] | From the 8 pirate bases (Crete, Corsica, Gibraltar at Faial, North Sea, Cape, Aden, South Sea, Ryukyu; Tristan's smuggler coordinates) to a neighbouring port, **only at night**: 18:00-05:00 game time [Zephyrus forum medium; "not out in the day time", IGG aid=101 high]; those still at sea at dawn are gone | 0 / 6 | No (they replace the old static world-map smugglers of 4b) | Goods of the nearby ports, up to rank x1; silver; drawing (smuggler captains drop rank drawings [woniu npc_0_1]) |
 | Caribbean armed merchants | Pearl, Ruby, Sapphire, Gold, Diamond, Darkdiamond (ranks 6, 7, 8, 9, 10, 12) [names client; Gold = "L9 captains" Tristan] | Cruise near Tortuga (radius 90 [estimate]); Spanish ships [Tasks.ini -61] | 4 / 4 | As convoys | Goods; silver; drawing. The chief mate's Trade Voucher [client Tasks.ini -46] is not an item in the data yet |
 | Caribbean patrol | Arbitral Cruiser (10004786, rank 10) | Near Tortuga | 1 / 1 | As patrols | Silver |
@@ -646,6 +663,20 @@ after; the duel also counts the pirate's sails and the experience). Results (100
 | starter ship, Sea Battle 1 | Peg Leg Smuggling / Raiding | 100 % / 99 % |
 | starter ship | Iron Hand (rank 2) and up | 0 % (out of reach; no-cargo encounters never give it) |
 | warship level t (t = 1..9) | rank t + 1 (the no-cargo cap) | 100 % |
+
+"Won" in this table and in `SeaBattleSim` means sunk **or driven off**. A quest counts sunk ships only, so read the outcomes
+apart for quests. With pirates running under 20 % hull (2,000 seeded duels each, 30 sailors, SEA-07, 2026-12-24):
+
+| Captain | Pirate | Sunk | Driven off | Lost | Sunk if nobody runs |
+|---|---|---|---|---|---|
+| starter ship | Peg Leg Smuggling | 0 % | 100 % | 0 % | 100 % |
+| starter ship | Peg Leg Raiding | 0 % | 100 % | 0 % | 99 % |
+| starter ship | Peg Leg Armed | 0 % | 33 % | 67 % | 2 % |
+| starter ship | Light Pirate Ship | 0 % | 92 % | 8 % | 54 % |
+| Light Armed Ship | Peg Leg Smuggling / Raiding / Armed | 45 / 14 / 6 % | 55 / 86 / 94 % | 0 % | 100 % |
+
+A duel ends when the pirate runs; in the game a captain can chase it, so the "sunk" shares of the faster, stronger ship are too
+low (a Light Armed Ship sank five Armed ships in one visit to the Crete Battlefield).
 
 The pirate ladder is lenient against warships from level 1 up (their broadsides are far larger than the ladder's guns);
 with cargo the region's ranks apply and a starter ship carrying level-3 goods into the Gibraltar band still meets rank 3.

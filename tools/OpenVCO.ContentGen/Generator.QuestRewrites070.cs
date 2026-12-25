@@ -57,7 +57,11 @@ public sealed partial class Generator
                 q.Count = kills.Sum(k => k.Amount);
                 q.Item = null; q.Requires = null; q.GiveItems = null; q.Drops = null;
             }
-            if (r.Name.Length > 0) q.Name = r.Name;
+            if (r.Name.Length > 0)
+            {
+                q.Name = r.Name;
+                foreach (QuestOut step in _quests.Where(s => s.StepOf == q.Id)) step.Name = r.Name;
+            }
             if (r.Offer is { Length: > 0 } offer) { q.Offer = offer; q.OfferKey = null; }
             if (r.Journal is { Length: > 0 } journal) { q.Journal = journal; q.JournalKey = null; }
             if (r.Done is { Length: > 0 } done) { q.Done = done; q.DoneKey = null; }

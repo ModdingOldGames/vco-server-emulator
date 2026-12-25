@@ -168,12 +168,132 @@ public sealed partial class ClientSession
             AskShipRepair();
             return;
         }
+        // the Command window's Repair names the article's own view first [RE wn_3dwnd 1017d9b0: no shop or stall in repair mode]
+        if (toolView == view)
+        {
+            RepairMyself(view, index);
+            return;
+        }
         if (toolView == ViewId.Booth || BrowsingStall)
         {
             RepairAtStall(view, index);
             return;
         }
         RepairAtNpc(view, index);
+    }
+
+    /// <summary>
+    /// The client's Repair click (AskRepair): names the price and what the repair costs in durability, and repairs on Yes.
+    /// The shop or stall, the article and its wear are checked again then.
+    /// </summary>
+    public void AskRepair(int view, int index)
+    {
+        ClientSession? owner = BrowsingStall ? BoothOwner() : null;
+        if (owner == null && !ShopOpen && !ShipyardOpen)
+        {
+            SystemMessage("Find a merchant or a stall that repairs equipment.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (owner is { StallRepairPrice: < 0 })
+        {
+            SystemMessage("This stall does not offer repairs.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (WornItem(view, index) is not { } item) return;
+        int cost = owner?.StallRepairPrice ?? NpcRepairCost(item);
+        if (Money < cost)
+        {
+            SystemMessage($"You need {cost} silver for this repair.", SystemMessageKind.Prompt);
+            return;
+        }
+        int max = MaxDurability(item);
+        int after = owner == null ? Math.Max(1, max - RepairLoss(item)) : owner.CanMake(item.Name) ? DurabilityMax(item.Name) : Math.Max(1, max - RepairLoss(item));
+        string label = ItemLabel(item.Name);
+        int wear = item.Wear;
+        Ask(after < max ? $"Repair {label} for {cost} silver? Durability {Durability(item)} of {max} becomes {after}, which is then its highest value."
+            : $"Repair {label} for {cost} silver? Durability {Durability(item)} of {max} becomes {after}.", yes =>
+        {
+            if (!yes) return;
+            // another article in the slot, more wear, another stall or a new fee since the question: ask again, never charge something else
+            bool same = DurabilitySlots(view)?.GetValueOrDefault(index) == item && item.Wear == wear
+                && (owner == null ? !BrowsingStall : _browsing == owner && owner.StallRepairPrice == cost);
+            if (!same)
+            {
+                SystemMessage("Something changed in the meantime. Nothing was repaired.", SystemMessageKind.Prompt);
+                return;
+            }
+            RepairItem(owner == null ? 0 : ViewId.Booth, view, index);
+        });
+    }
+
+    private int NpcRepairCost(ItemStack item) => Math.Max(1, (MaxDurability(item) - Durability(item)) * Yard.Rules.RepairPricePerPoint);
+
+    /// <summary>Points of maximum durability a repair by someone who cannot make the article takes off for good.</summary>
+    private int RepairLoss(ItemStack item) => Yard.Rules.RepairMaxLossPercent > 0
+        ? Math.Max(1, (MaxDurability(item) - Durability(item)) * Yard.Rules.RepairMaxLossPercent / 100) : 0;
+
+    private bool CanMake(string name) => Recipes.ByName.TryGetValue(name, out RecipeDefinition? recipe)
+        && (recipe.Category.Length == 0 || SkillLevel(recipe.Category) >= recipe.SkillLevel);
+
+    private DateTime _nextSelfRepair = DateTime.MinValue;
+
+    /// <summary>
+    /// The Repair function: a craftsman mends an article he can make himself, free of charge. One go gives as many points as his
+    /// level in that craft and takes FleetRules.SelfRepairSeconds (period rule "durability equal to the craft skill level every
+    /// 10 s", docs/content-sources.md research v4 [medium]). As at a craftsman's stall no maximum durability is lost, and
+    /// points an NPC repair took off it come back once the wear is gone. Not on the move, in a fight or beside an NPC
+    /// (<see cref="SelfRepairRefusal"/>).
+    /// </summary>
+    public void RepairMyself(int view, int index)
+    {
+        if (DurabilitySlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item) || DurabilityMax(item.Name) <= 0
+            || item.Wear > 0 || item.MaxLoss <= 0)
+        {
+            if (WornItem(view, index) is not { } worn) return;
+            item = worn;
+        }
+        int level = Recipes.ByName.TryGetValue(item.Name, out RecipeDefinition? recipe) && recipe.Category.Length > 0 ? SkillLevel(recipe.Category) : 0;
+        if (level <= 0 || !CanMake(item.Name))
+        {
+            SystemMessage("You can only repair what you can make yourself. Merchants and repair stalls mend the rest.", SystemMessageKind.Prompt);
+            return;
+        }
+        if (SelfRepairRefusal() is { } refusal)
+        {
+            SystemMessage(refusal, SystemMessageKind.Prompt);
+            return;
+        }
+        DateTime now = DateTime.UtcNow;
+        if (now < _nextSelfRepair)
+        {
+            SystemMessage($"You can repair again in {(int)Math.Ceiling((_nextSelfRepair - now).TotalSeconds)} s.", SystemMessageKind.Prompt);
+            return;
+        }
+        _nextSelfRepair = now.AddSeconds(Yard.Rules.SelfRepairSeconds);
+        int mended = Math.Min(level, item.Wear);
+        item.Wear -= mended;
+        item.MaxLoss -= Math.Min(level - mended, item.MaxLoss);
+        RefreshDurability(view, index);
+        SystemMessage($"You repaired {ItemLabel(item.Name)}. Durability {Durability(item)} of {MaxDurability(item)}.");
+        Save();
+        Log.Info(Tag, $"{Name} repairs {item.Name} by {level}");
+    }
+
+    /// <summary>Why the Repair function does not work here and now, or null. IGG Repairing guide, tid 5869 [medium]: moving,
+    /// the combat stance and an NPC nearby stop it. The guide's zone exits are left out on purpose.</summary>
+    private string? SelfRepairRefusal()
+    {
+        if (InCombat || InBoardingFight) return "You cannot repair during a fight.";
+        if (ShipMoving) return "Stand still to repair.";
+        return BesideNpc(Yard.Rules.SelfRepairNpcDistance) ? "You cannot repair right beside a townsperson. Step aside a little." : null;
+    }
+
+    private bool BesideNpc(float distance)
+    {
+        if (Mover == null) return false;
+        (float x, float z) = Mover.Now();
+        return Context.Data.Npcs.Values.Any(npc => npc.Scene == Scene
+            && (npc.X - x) * (npc.X - x) + (npc.Z - z) * (npc.Z - z) <= distance * distance);
     }
 
     public void RepairAtNpc(int view, int index)
@@ -184,20 +304,19 @@ public sealed partial class ClientSession
             return;
         }
         if (WornItem(view, index) is not { } item) return;
-        int lost = MaxDurability(item) - Durability(item);
-        int cost = Math.Max(1, lost * Yard.Rules.RepairPricePerPoint);
+        int cost = NpcRepairCost(item);
         if (Money < cost)
         {
-            SystemMessage($"Not enough money: the repair costs {cost} gold.");
+            SystemMessage($"Not enough money: the repair costs {cost} silver.");
             return;
         }
         SetMoney(Money - cost);
+        int loss = RepairLoss(item);
         item.Wear = 0;
-        int loss = Yard.Rules.RepairMaxLossPercent > 0 ? Math.Max(1, lost * Yard.Rules.RepairMaxLossPercent / 100) : 0;
         int catalogueMax = DurabilityMax(item.Name);
         if (loss > 0) item.MaxLoss = Math.Min(Math.Max(0, catalogueMax - 1), item.MaxLoss + loss);
         RefreshDurability(view, index);
-        SystemMessage(loss > 0 ? $"Your equipment was repaired for {cost} gold. Its maximum durability is now {MaxDurability(item)}." : $"Your equipment was repaired for {cost} gold.");
+        SystemMessage(loss > 0 ? $"Your equipment was repaired for {cost} silver. Its maximum durability is now {MaxDurability(item)}." : $"Your equipment was repaired for {cost} silver.");
         Save();
         Log.Info(Tag, $"{Name} has {item.Name} repaired for {cost}");
     }
@@ -215,7 +334,7 @@ public sealed partial class ClientSession
         if (WornItem(view, index) is not { } item) return;
         if (Money < price)
         {
-            SystemMessage($"Not enough money: the repair costs {price} gold.");
+            SystemMessage($"Not enough money: the repair costs {price} silver.");
             return;
         }
         if ((long)owner.Money + price > int.MaxValue)
@@ -228,17 +347,15 @@ public sealed partial class ClientSession
         // IGG rule (research v4 rules #25, IGG forum Repairing guide tid 5869 [medium]): a craftsman who can make the article repairs it fully, the lost
         // maximum too; one who cannot (no recipe, or the skill below the recipe's level) repairs it as an NPC does, at the
         // cost of maximum durability (FleetRules.RepairMaxLossPercent).
-        int lost = MaxDurability(item) - Durability(item);
-        bool canMake = Recipes.ByName.TryGetValue(item.Name, out RecipeDefinition? recipe)
-            && (recipe.Category.Length == 0 || owner.SkillLevel(recipe.Category) >= recipe.SkillLevel);
-        int loss = !canMake && Yard.Rules.RepairMaxLossPercent > 0 ? Math.Max(1, lost * Yard.Rules.RepairMaxLossPercent / 100) : 0;
+        bool canMake = owner.CanMake(item.Name);
+        int loss = canMake ? 0 : RepairLoss(item);
         item.Wear = 0;
         if (canMake) item.MaxLoss = 0;
         else if (loss > 0) item.MaxLoss = Math.Min(Math.Max(0, DurabilityMax(item.Name) - 1), item.MaxLoss + loss);
         RefreshDurability(view, index);
-        SystemMessage(loss > 0 ? $"{owner.Name} repaired your equipment for {price} gold. Not being able to make it, they lowered its maximum durability to {MaxDurability(item)}."
-            : $"{owner.Name} repaired your equipment for {price} gold.");
-        owner.SystemMessage($"You repaired equipment for {Name} and earned {price} gold.");
+        SystemMessage(loss > 0 ? $"{owner.Name} repaired your equipment for {price} silver. Not being able to make it, they lowered its maximum durability to {MaxDurability(item)}."
+            : $"{owner.Name} repaired your equipment for {price} silver.");
+        owner.SystemMessage($"You repaired equipment for {Name} and earned {price} silver.");
         Save();
         owner.Save();
         Log.Info(Tag, $"{Name} has {item.Name} repaired at the stall of {owner.Name} for {price}");
@@ -248,17 +365,17 @@ public sealed partial class ClientSession
     {
         if (DurabilitySlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item) || DurabilityMax(item.Name) <= 0)
         {
-            SystemMessage("That item cannot be repaired.");
+            SystemMessage("That item cannot be repaired.", SystemMessageKind.Prompt);
             return null;
         }
         if (ItemCatalog.Number(item.Name, "Unrepairable") != 0)
         {
-            SystemMessage("This article is unrepairable.");
+            SystemMessage("This article is unrepairable.", SystemMessageKind.Prompt);
             return null;
         }
         if (item.Wear <= 0 || Durability(item) >= MaxDurability(item))
         {
-            SystemMessage("That item does not need repairing.");
+            SystemMessage("That item does not need repairing.", SystemMessageKind.Prompt);
             return null;
         }
         return item;

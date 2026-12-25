@@ -9,6 +9,10 @@ namespace OpenVCO.ContentGen;
 /// Merchant: every good and count the order names, the goods sold on the way left out ("sell 20 baskets of Wheat ... then buy
 /// 12 baskets of Olives" asks for the Olives). Only steps whose every number the parse accounted for are in the table; the
 /// rewards stay as the research passes set them. docs/research/bbo-wiki-crossref-quests.md section 9.
+/// "SILVER*n" among the items is silver to pay (Fee); alone it makes the task a purchase from the guild (73003, whose text the
+/// client lacks: IGG's and 17173's task tables). "EXACTSILVER*n": the silver to have in the purse, judged and not taken (74403,
+/// whose three tests the server asks at once; the riddles' answers are those of the IGG guide). Kind Earn: silver to gain since the task was taken (72203). Column step: the journal step that names the goods, when it is not the first
+/// (74303: the list of goods comes in the second).
 /// </summary>
 public sealed partial class Generator
 {
@@ -29,7 +33,19 @@ public sealed partial class Generator
             quest.GiveItems = null;
             quest.Drops = null;
             quest.TravelTo = null;
-            if (row["kind"] == "Kill")
+            if (row["kind"] == "Earn")
+            {
+                quest.Kind = "Earn";
+                quest.Gain = true;
+                quest.Target = 0;
+                quest.Item = null;
+                quest.TargetName = null;
+                quest.Targets = null;
+                quest.Requires = null;
+                quest.Count = Parse(row["items"])[0].Amount;
+                quest.Offer = $"Earn {quest.Count} silver coins more than you have now, then come back to me.";
+            }
+            else if (row["kind"] == "Kill")
             {
                 List<QuestItemOut> targets = Parse(row["targets"]);
                 quest.Kind = "Kill";
@@ -45,6 +61,24 @@ public sealed partial class Generator
             else
             {
                 List<QuestItemOut> items = Parse(row["items"]);
+                quest.Fee = items.FirstOrDefault(i => i.Name == "SILVER")?.Amount;
+                quest.ExactSilver = items.FirstOrDefault(i => i.Name == "EXACTSILVER")?.Amount;
+                items.RemoveAll(i => i.Name is "SILVER" or "EXACTSILVER");
+                if (items.Count == 0)
+                {
+                    quest.Kind = "Talk";
+                    quest.Target = quest.Giver;
+                    quest.Item = null;
+                    quest.TargetName = null;
+                    quest.Targets = null;
+                    quest.Requires = null;
+                    quest.Count = 1;
+                    quest.Offer = row["client_text"];
+                    quest.OfferKey = null;
+                    quest.Source += $"; objective: buy from the guild for {quest.Fee} silver (city_task_objectives_070.csv; IGG and 17173 task tables) (was {before}, title rule)";
+                    applied++;
+                    continue;
+                }
                 quest.Kind = "Bring";
                 quest.Target = quest.Giver;
                 quest.Targets = null;
@@ -52,11 +86,15 @@ public sealed partial class Generator
                 quest.TargetName = items[0].Name;
                 quest.Count = items.Count == 1 ? items[0].Amount : items.Count;   // with Requires: one per article carried (ClientSession.Carried)
                 quest.Requires = items.Count > 1 ? items : null;
+                // the ten beads of 75803: named by the client, in no catalogue
+                foreach (string key in items.Select(i => i.Name).Where(k => !KnownItem(k)))
+                    EnsureItem(key, 190101, 1000, "Task", 13, 1, $"0.70 namelist {key} '{NameOf(key)}' (quest article) [high: name]; photo, price [low]");
                 quest.Offer = "Bring me " + string.Join(", ", items.Select(i => $"{i.Amount} {NameOf(i.Name)}")) + ".";
             }
-            quest.OfferKey = $"task:{id}01";
+            string step = row["step"].Length > 0 ? row["step"] : "01";
+            quest.OfferKey = $"task:{id}{step}";
             quest.Source = quest.Source.Replace("objective kept from the title rule", "objective from the journal (city_task_objectives_070.csv)")
-                + $"; objective: task.ini {id}01 '{row["client_text"]}' [client] (was {before}, title rule)";
+                + $"; objective: task.ini {id}{step} '{row["client_text"]}' [client] (was {before}, title rule)";
             applied++;
         }
         _notes.Add($"city task objectives: {applied} Ares/Merchant tasks take their objective from the 0.70 journal ({rows.Count} rows)");

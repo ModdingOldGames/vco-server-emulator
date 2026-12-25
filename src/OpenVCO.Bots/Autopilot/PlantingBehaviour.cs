@@ -46,12 +46,14 @@ namespace OpenVCO.Bots.Autopilot
     /// </summary>
     public sealed class PlantingBehaviour : ErrandBehaviour, IResumable
     {
-        private enum Stage { Plan, ToBox, Box, ToDock, Dock, ToField, Farm, Rest }
+        private enum Stage { Plan, ToBox, Box, ToDock, Dock, ToShop, Buy, ToField, Farm, Rest }
 
         private readonly HarvestSettings _s;
         private readonly StorageMemory _memory;
         private Stage _stage;
         private CropKind? _kind;
+        /// <summary>No seed chosen ("wild seeds"): sow the seeds of the field's own wild plants, whichever are in the bag.</summary>
+        private bool _wild;
         private AtlasNode? _field;
         private AtlasNpc? _docker;
         private double _next, _stageAt, _boxOpenedAt, _wildAt;
@@ -82,6 +84,7 @@ namespace OpenVCO.Bots.Autopilot
             _plants.Clear();
             _tried.Clear();
             _sowAt = null;
+            _wild = _s.Seed.Length == 0;
             _kind = Crops070.BySeed(_s.Seed);
             _field = null;
             _docker = null;
@@ -163,7 +166,8 @@ namespace OpenVCO.Bots.Autopilot
         {
             string self = SelfName(c);
             var own = c.World.Entities.Values.Where(e => Crops070.IsCropObject(e.Id) && e.Visible && Crops070.IsOwnCropName(e.Name, self)).ToList();
-            foreach (Entity e in own) if (!_plants.ContainsKey(e.Id)) _plants[e.Id] = c.Time;
+            // a plant sown before the script started (or before the game was restarted) has grown for a while already
+            foreach (Entity e in own) if (!_plants.ContainsKey(e.Id)) _plants[e.Id] = c.Time - Crops070.GrowSeconds * Math.Max(0, Math.Min(100, e.Int("RatioHP", 0))) / 100.0;
             foreach (int gone in _plants.Keys.Where(id => own.All(e => e.Id != id)).ToList()) _plants.Remove(gone);
             return own;
         }
@@ -178,7 +182,7 @@ namespace OpenVCO.Bots.Autopilot
             AtlasNode? chosen = fields.FirstOrDefault(n => n.Id == _s.Node);
             if (chosen != null) return chosen;
             int scene = c.See.SceneId;
-            var wild = new HashSet<int>(Crops070.WildScenesOf(_kind!.Seed));
+            var wild = new HashSet<int>(_kind == null ? Array.Empty<int>() : Crops070.WildScenesOf(_kind.Seed));
             return fields.Select(n => (n, route: c.Atlas.Route(scene, n.Scene, false) ?? c.Atlas.Route(scene, n.Scene, true)))
                 .Where(x => x.route != null)
                 .OrderBy(x => wild.Contains(x.n.Scene) ? 0 : 1)
@@ -194,6 +198,12 @@ namespace OpenVCO.Bots.Autopilot
         public override BehaviourResult Tick(BotContext c)
         {
             _memory.Watch(c, _s.SharedStorage);
+            if (_wild)
+            {
+                _field ??= ChooseField(c);
+                if (_field == null) return End(c, "No agricultural district can be reached");
+                _kind = WildKind(c, _field);
+            }
             if (_kind == null) return End(c, "Choose a seed to sow first");
             int skill = c.See.SkillLevel(Crops070.Skill);
             if (skill <= 0) return End(c, "You need the Planting skill (a Skill Tutor teaches it)");
@@ -214,6 +224,8 @@ namespace OpenVCO.Bots.Autopilot
                 case Stage.Box: return Box(c);
                 case Stage.ToDock:
                 case Stage.Dock: return Dock(c);
+                case Stage.ToShop:
+                case Stage.Buy: return BuyHoe(c);
                 case Stage.ToField: return ToField(c);
                 case Stage.Farm: return Farm(c);
                 case Stage.Rest:
@@ -225,6 +237,18 @@ namespace OpenVCO.Bots.Autopilot
                 }
             }
             return BehaviourResult.Running;
+        }
+
+        /// <summary>Of the field's wild kinds that the player can grow: the one being sown while its seeds last, else the first in
+        /// the bag, else the easiest. Other seeds in the bag (bought ones, a task's) are never sown without being chosen.</summary>
+        private CropKind? WildKind(BotContext c, AtlasNode field)
+        {
+            int botany = BotanyLevel(c), cap = BestHoeCap(c);
+            List<CropKind> kinds = Crops070.WildIn(field.Scene).OrderBy(k => k.Level).ToList();
+            List<CropKind> grown = kinds.Where(k => botany >= Crops070.StuntFor(k.Level) && (cap < 0 || CapAllows(cap, k.Level))).ToList();
+            bool InBag(CropKind k) => c.See.Bag.Any(s => s.Name == k.Seed);
+            if (_kind != null && grown.Contains(_kind) && (_sowAt != null || InBag(_kind))) return _kind;
+            return grown.FirstOrDefault(InBag) ?? grown.FirstOrDefault() ?? kinds.FirstOrDefault();
         }
 
         private double _startedAt;
@@ -242,10 +266,17 @@ namespace OpenVCO.Bots.Autopilot
                 {
                     if (BeginBox(c, seeds: false, hoe: true)) return BehaviourResult.Running;
                 }
+                if (_s.BuyTools && ToolShops.Find(c, HoesFor(_kind!)) is { } shop)
+                {
+                    c.Client.Stop();
+                    BeginErrand(shop);
+                    Set(c, Stage.ToShop, "Buying a tool");
+                    return BehaviourResult.Running;
+                }
                 return End(c, cap < 0 ? "No hoe in the bag or the storage: a Skill Tutor or a shop has one"
                     : $"Your hoe is too poor for {SeedName(c)}: a better hoe is needed");
             }
-            if (BagSeeds(c) == 0 && OwnPlants(c).Count < MostPlants)
+            if (!_wild && BagSeeds(c) == 0 && OwnPlants(c).Count < MostPlants)
             {
                 if (CabinSeeds(c) > 0) { BeginDock(c); return BehaviourResult.Running; }
                 if (_memory.CountOf(_kind!.Seed) != 0 && BeginBox(c, seeds: true, hoe: false)) return BehaviourResult.Running;
@@ -382,20 +413,35 @@ namespace OpenVCO.Bots.Autopilot
             }
             if (seeds == 0 && own.Count < MostPlants)
             {
-                if (CabinSeeds(c) > 0) { BeginDock(c); return BehaviourResult.Running; }
-                if (_memory.CountOf(_kind!.Seed) != 0 && BeginBox(c, seeds: true, hoe: false)) return BehaviourResult.Running;
-                if (own.Count == 0 && !(_s.PickWildPlants && Crops070.WildIn(field.Scene).Any(k => k.Seed == _kind!.Seed)))
+                if (!_wild && CabinSeeds(c) > 0) { BeginDock(c); return BehaviourResult.Running; }
+                if (!_wild && _memory.CountOf(_kind!.Seed) != 0 && BeginBox(c, seeds: true, hoe: false)) return BehaviourResult.Running;
+                if (own.Count == 0 && !(_s.PickWildPlants && Crops070.WildIn(field.Scene).Any(k => k.Seed == _kind!.Seed)
+                        && c.See.SkillLevel(Crops070.Skill) >= Crops070.PickSkillFor(_kind!.Level)))
                     return End(c, $"Out of {SeedName(c)}: none in the bag, the storage or the ship's cabin");
             }
             // the crops grow: pick wild plants for seeds meanwhile
             double left = own.Count == 0 ? 0 : own.Min(e => Math.Max(0, Crops070.GrowSeconds - (c.Time - _plants[e.Id])));
             string wait = own.Count == 0 ? "Farming: picking wild plants for seeds"
                 : $"Farming: waiting for crops {(int)(left / 60)}:{(int)(left % 60):00} ({own.Count} growing, {Harvested} harvested)";
+            if (_wild && _s.PickWildPlants)
+            {
+                // no seed chosen: search the whole district for seeds at the gathering pace, as the Harvest script does elsewhere
+                if (!Gear.WearTool(c, field.Tools)) { Status = "Farming: taking the hoe in hand"; return BehaviourResult.Running; }
+                c.Client.Command("Gather");
+                Status = wait;
+                _next = c.Time + 2.8;
+                return BehaviourResult.Running;
+            }
             if (_s.PickWildPlants && c.Time >= _wildAt && sp * 100 >= Math.Max(1, c.See.Self.Int("MaxSP", 1)) * 30)
             {
+                // a plant gives its own seed only, and the server refuses one above the worker: the wanted kind first
+                IReadOnlyList<CropKind> wild = Crops070.WildIn(field.Scene);
+                int planting = c.See.SkillLevel(Crops070.Skill), hoeCap = BestHoeCap(c);
+                bool Fits(CropKind? kind) => kind == null || planting >= Crops070.PickSkillFor(kind.Level) && CapAllows(hoeCap, kind.Level);
                 Entity? plant = c.World.Entities.Values.Where(e => Crops070.IsWildPlantObject(e.Id) && e.Visible
                         && (e.X - field.X) * (e.X - field.X) + (e.Z - field.Z) * (e.Z - field.Z) <= field.Reach * field.Reach)
-                    .OrderBy(e => c.See.DistanceTo(e)).FirstOrDefault();
+                    .Select(e => (Plant: e, Kind: wild.FirstOrDefault(k => k.Model == e.Model))).Where(p => Fits(p.Kind))
+                    .OrderBy(p => p.Kind?.Seed == _kind!.Seed ? 0 : 1).ThenBy(p => c.See.DistanceTo(p.Plant)).Select(p => p.Plant).FirstOrDefault();
                 if (plant != null)
                 {
                     if (!Gear.WearTool(c, field.Tools)) { Status = "Farming: taking the hoe in hand"; return BehaviourResult.Running; }
@@ -477,6 +523,30 @@ namespace OpenVCO.Bots.Autopilot
             CloseDialogue(c, ErrandNpc.Id);
             EndErrand();
             Set(c, Stage.Plan, "");
+            return BehaviourResult.Running;
+        }
+
+        // ---- a new hoe from a shop ------------------------------------------------------------------------------------
+
+        private static List<string> HoesFor(CropKind kind) => Crops070.Hoes.Where(h => CapAllows(h.Value, kind.Level)).Select(h => h.Key).ToList();
+
+        private BehaviourResult BuyHoe(BotContext c)
+        {
+            List<string> hoes = HoesFor(_kind!);
+            if (BestHoeCap(c) is int cap && cap >= 0 && CapAllows(cap, _kind!.Level) || ErrandNpc == null)
+            {
+                if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
+                EndErrand();
+                Set(c, Stage.Plan, "Farming: planning");
+                return BehaviourResult.Running;
+            }
+            if (_stage == Stage.Buy) return c.Time - _stageAt > 5 ? End(c, "Could not buy a tool") : BehaviourResult.Running;
+            AtlasNpc seller = ErrandNpc;
+            BehaviourResult r = Errand(c, visit => ToolShops.Option(seller, visit, hoes), () => hoes.Any(hoe => Shopping.Find(c, hoe) != null));
+            if (r == BehaviourResult.Failed) return End(c, "Cannot reach a tool shop");
+            if (r != BehaviourResult.Done) return BehaviourResult.Running;
+            if (Shopping.Buy(c, hoes.First(hoe => Shopping.Find(c, hoe) != null), 1) == 0) return End(c, "Cannot afford a tool for the " + FieldLabel(c));
+            Set(c, Stage.Buy, "Buying a tool");
             return BehaviourResult.Running;
         }
 

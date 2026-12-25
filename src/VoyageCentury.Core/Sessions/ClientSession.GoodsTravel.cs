@@ -46,15 +46,16 @@ public sealed partial class ClientSession
         return true;
     }
 
-    /// <summary>"Return home" (GoHome): to the start city, unless bought goods are aboard. From an instance or the Roman Arena
-    /// such a captain comes out where he went in; where no way leads to a harbour he may go home with them.</summary>
+    /// <summary>"Return home" (GoHome): to the start city, unless bought goods are aboard. From an arena anybody comes out where he
+    /// went in, from an instance such a captain; where no way leads to a harbour he may go home with them.</summary>
     public void ReturnHome()
     {
+        if (ArenaDirectory.Of(Context).LeaveForWayIn(this)) return;
         int home = Context.Settings.World.StartScene;
         if (BoughtGoodsAboard && !AtSea && !OnBoardingDeck)
         {
-            if (InstanceDirectory.Of(Context).Leave(this) || ArenaDirectory.Of(Context).LeaveRoman(this)) return;
-            if (ArenaDirectory.Of(Context).MatchOf(this) == null && !HarbourWithinReach())
+            if (InstanceDirectory.Of(Context).Leave(this)) return;
+            if (!HarbourWithinReach())
             {
                 Log.Info(Tag, $"{Name} goes home with goods aboard: no way from scene {Scene} to a harbour");
                 ForceLand = false;

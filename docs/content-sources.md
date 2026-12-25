@@ -52,6 +52,26 @@ The catalogues (`catalog-*.json`, `strings.json`) are reference tables; the serv
   "Go to the City", "go ashore" -> the dock, "Sail Off" -> offshore). The traveller arrives 4.5 units from the mark in
   the target scene that leads back. Exits whose text names no scene (caves, maze floors, the Beijing mausoleum) are in
   `Curated.ExitText`/`ExitIndex`.
+* **Exits at their world pins** (`Generator.ExitPins070.cs`): the town map leaves out part of the exits; the world chart
+  (`ini/window/map2/<scene>.ini`: `wx`, `wz`) pins them exactly (the pyramid entrance, the gates of Beirut Suburb, the exit of
+  Goree). An exit with neither a mark nor a pin must be named in `Curated.ExitsWithoutPlace`, or the generator stops. Who comes
+  through a gate arrives beside the gate back, who comes from the sea beside the Docker [our rule: the client files hold no
+  arrival points]. A town-map mark is a whole number read off a small picture: more than 3 m from the pin of the same exit, the
+  pin counts. Where several gates join two places, each has its own gate back (`Curated.GatePairs`; Beijing's by their names).
+* **Arrivals in the open** (`Curated.ArrivalSpots`, 37 ways): the visible geometry shows bushes, stalls and walls the walk patch
+  does not know. Nobody arrives inside one, in the light of a door or face to face with someone, and the gate he came out of is
+  in sight (`ArrivalViewTests`; three arrivals stand free but do not see it). Town guards keep 1.8 m off every arrival
+  (`CityGuards.ArrivalClearance`) [estimated]. Semarang Suburb: 12 m from the gate, toward BBO's spot [estimated].
+* **Rings on the minimap and the town map** (`src/OpenVCO.Formats/Ui/ExitRings.cs`, client `UI/MapGates.cs`): 0.70 draws the exits
+  from the marks of `ini/window/map`. The client compares them with the gates the server sends: a gate without a mark gets a
+  ring (Istanbul City's southern gate, the pyramid, Beirut Suburb), a mark more than 3 m off moves to its gate (Semarang
+  Suburb 96 m, Mogadishu Port 376 m). A tavern or church icon or the Docker beside the door is its sign. The original client
+  shows its own marks unchanged.
+* **Checked against BBO** (2026-12-25, `docs/research/bbo-exits.csv`): the BBO server sends the position of every door, and the
+  first position after a scene change is the arrival. Of our 239 exits from town-map marks 153 have a BBO door: 128 within 3 m,
+  144 within 6 m. In 38 of 55 ports people come ashore within 10 m of where we land them; where BBO lands them elsewhere (Genoa,
+  Alexandria, Tripoli, Crete, Bordeaux, Semarang, Quanzhou, Zhigu) we keep the Docker, as the 0.70 player asked who reported it.
+  BBO is another edition: 0.70's own marks and pins come first.
 * **Buildings**: a city's "Tavern" mark leads into its `xx004` interior, "Church"/"Mosque" into `xx006`.
 * **Sea**: the docker sails off to the offshore scene (a `Sail` link; sailing back comes ashore at the docker). The
   offshore berth is the "go ashore" mark, else the origin where the server already puts ships; 150 units out to sea
@@ -821,7 +841,7 @@ becomes a conflict; a sourced record only gets what it lacks (items, skill exper
 |---|---|---|---|---|
 | Quests | 170 | 141 | 6 | rewards by id: silver, EXP + skill ("Maneuver" = SKILL_NAVIGATE, eloquence = SKILL_SPEECHCRAFT), reputation, amity (from the notes: "AM+n", "no amity" = 0), items with counts, "Drawing of level N (a, b, c)" as a RewardChoice set; a row that lists EXP or items but no silver pays none (72401, 73203, 534). Not applied: 245 event/patch quests not in the 2007 sheets, 85101 and 63207 (ambiguous rows), 74102 silver 80,000,000 (typo guard at 50,000,000; ours was already that value from 17173, kept), 85202 reputation -200 (a loss is not modelled; its silver 20,000,000 and EXP were applied as written), titles, amity with another nation, and about 50 distinct reward items the server has no record of (hat/dress drawings, dungeon passports, charts, Telescope, Pilot, Islam koran, ...) |
 | Story chains | 24 ids | - | - | 22 chains whose sheet stage count differs from our ids. Stages map in order and proportionally: stage i of k pays on id ceil(i*n/k) of n (the last stage on the last id; stages landing on one id add up); a stage lists the whole reward (no "S+" = no silver; E = Speechcraft, V = Voyage, SB = Sea battle: the largest is the EXP, the others SkillRewards). Choose-one stages between currency bundles are skipped (RewardChoice picks items only). Notes only: 503 (choice, already [high]), Ambition to Venice and Comprehensive war of Europe (alternative endings, not consecutive stages), Revival of Mongolia, Combat violence, Crete, bullfighter (all choices), Jarolim (the sheet's 516 is "Caroline" with a conditional second reward). research070.json `WorldV3.Chains` lists each mapping |
-| Monsters | 0 | 232 | 13 | every Snail stat equals ours except 13 monsters whose stats come from StrategyWiki/17173 [medium] (mostly swapped pairs: Dry/Bewitched Mummy, Viking Axeman/Gunner, Spotted/Striped Tiger, the three Barbarians, Scimitar/Polearm Golum, Queen Bee defence 110) and are kept; the Viking/Barbarian variant guesses are tagged [low]. IGG aggressive flags all match; IGG looks are notes only (models stay) |
+| Monsters | 0 | 232 | 13 | every Snail stat equals ours except 13 monsters whose stats come from StrategyWiki/17173 [medium] (mostly swapped pairs: Dry/Bewitched Mummy, Viking Axeman/Gunner, Spotted/Striped Tiger, the three Barbarians, Scimitar/Polearm Golum, Queen Bee defence 110) and are kept (the Vikings, tigers and mummies were put right on 2026-12-25, `Generator.MonsterNames070.cs`, docs/research/bbo-deep/land.md); the Viking/Barbarian variant guesses are tagged [low]. IGG aggressive flags all match; IGG looks are notes only (models stay) |
 | Drops | 36 | 92 | 41 | Snail lists (no chances): guessed keyword/tier tables become own tables (chances [low], the world-pass rule); sourced tables get the listed items they lack ([low] chances); items of other sources stay (conflict note). Not applied: medals/rings/pendants and "special" recipe books with no namelist item, unknown equipment, Viking/Barbarian variant rows |
 | Items | 16 | 16 | 0 | where-obtained text added to the goods Source of 16 materials; every named monster drops them after the drop pass. Fur/Horn of Palladium (= guardian beast, [low] guess): note only |
 | Discoveries | 50 | 3 | 23 | the client grade (finding_*.ini [high]) stays (23 IGG grades differ); a spot still guessed ("spot near X ... [low]") moves near the IGG birth-place port with the BuildDiscoveries rule, still [low] (no coordinates); dungeons/islands use the nearest port (Pyramid = Alexander, Crete = Athens, Mallorca = Barcelona, ...). Sicily, Santa Maria Island, Congo Jungle, Emperor Mausoleum: no port, spot kept |
@@ -858,13 +878,15 @@ conflict and note in `research070.json` `WorldV4` (with `Chains`, `Shops`, `Rule
 Rules implemented in code/data:
 - **Bank coffer = shared storage, 120 slots / 50,000 load** (IGG Newbie Guide, vc.igg.com/getting aid=112, 2008 [high]). This settles the v3 conflict: our 240-slot, unlimited box was a server choice ([server]), and the v3 row (120 / 50,000, 17173 [medium]) now has a [high] English source behind it. `Economy.SharedStorageSlots` 240 -> 120 and new `Economy.SharedStorageLoad` 50000 (rules.json and `GameRules` defaults). Nothing is deleted. Stacks already kept in slots above 120 still show and can be taken out, or topped up in place. A box already over 50,000 loads keeps its contents. New stacks need a free slot within 120 and room within the load (`ClientSession.WarehouseDeposit`, `OpenStoreLoadMax`).
 - **Stall repair by someone who cannot make the article lowers its max durability** (IGG forum Repairing guide, tid 5869 [medium]). In `ClientSession.RepairAtStall`, a stall owner with the recipe and the skill level restores the lost maximum too (MaxLoss 0). Otherwise the stall repair costs maximum durability, as an NPC repair does (`FleetRules.RepairMaxLossPercent`).
-- **Purified/Refined gear cannot be repaired by normal means** [medium]. Eleven generated Purified/Refined articles with durability are marked `Unrepairable` (items.json ItemProps); the server already refuses repairs of such articles.
+- **Purified/Refined gear cannot be repaired by normal means** [medium]. Eleven generated Purified/Refined articles with durability are marked `Unrepairable` (items.json ItemProps); the server already refuses repairs of such articles. The mark belongs to them, to the 40 plain shop weapons and to the tools (0.70 suspend_goods.ini), not to what a craftsman makes of a shop weapon: `DropShopWeaponMark` takes it off the copied data (120 weapons, 2026-12-25).
 
 Rules confirmed: warehouse 18 slots / 500 loads / 500 silver a load; SP regen 5/s +1 per Healing level; right-click equips gear; gathering tools stop at durability 1; smelting and timber 3:1 with no failure; notoriety +1 for an attack, +2 for a kill; logbook hand-in at an identifier for silver and reputation; ship repair at the Shipyard Boss; the bank pays no interest; skill stages and stunt points.
 
 Conflict: skill cap 120 (v0.30 patch list [high]) against `Skills.PhaseTwoCap` 100 [high]. Ours is kept, because the cap moves every skill curve and item requirement.
 
-Listed only (no close mechanism): timed self-repair (durability equal to the craft skill level every 10 s); fishing success of 40 % at level 1 (gathering never fails in the server, and the source gives no curve); extra warehouses in other cities; booth models; amity-dependent trade tax; storms; the equipment-loss rate with notoriety; jewellery self-repair; the refined White Dragon skill 119; holy water; black-market amity for Trade Vouchers; client-side SP/load warnings; gear stopping at durability 1 instead of 0.
+Built 2026-12-24: timed self-repair (durability equal to the craft skill level every 10 s), the Repair function on articles the captain can make himself (ClientSession.RepairMyself), not on the move, in a fight or beside an NPC (the guide's zone exits are left out).
+
+Listed only (no close mechanism): fishing success of 40 % at level 1 (gathering never fails in the server, and the source gives no curve); extra warehouses in other cities; booth models; amity-dependent trade tax; storms; the equipment-loss rate with notoriety; jewellery self-repair; the refined White Dragon skill 119; holy water; black-market amity for Trade Vouchers; client-side SP/load warnings; gear stopping at durability 1 instead of 0.
 
 # 0.70 research v5 (2026-12-11)
 
@@ -1223,6 +1245,36 @@ read midpoint|):
   ~4; a flat 50 % would give 81/11/2 = 3.7, so the two models only separate with more attack: a later reading with A ~ 30
   on a crab should be ~23 with the offset, 15 with x 50 %); the Wild Wolf / Jackal at the same weapon and skill.
 
+## The formula players have, and where each part comes from (2026-12-24)
+
+What the server uses for every land blow (`CombatRules.Raw`, `rules.json` Combat; monsters on players, PvP, pets and the
+simulations as well):
+
+  damage = A^2 / (A + D + 9) x 100 %, then a 10 % spread, at least 1
+
+- **The form A^2 / (A + D)** ("Classic"): [estimate]. It is an older server rule. No 0.70 ini file prints a formula, and no
+  2005-2009 source gives one.
+- **D + 9** (`DefenceOffset` 9): a fit to the BBO 1.9 hand readings on a Crab above [fit, low].
+- **A = 2 + the weapon's AddAT up to weapon skill 11, then + 1.1 a skill level** (`BaseAttack` 2,
+  `WeaponSkillAttackFromLevel` 11, `WeaponSkillAttackPercent` 110). In BBO, weapon skill adds no attack at levels 1-11
+  [bbo]. The term above 11 is ours and keeps level 120 where the old rule had it (owner decision 2026-12-21,
+  docs/research/bbo-deep/land.md).
+- **100 %** (`DamagePercent`) and the 10 % spread (`DamageSpreadPercent`): [estimate].
+- The wielder's defence while holding a gun -70 %, an axe -20 % or a falchion +20 % (`DefencePercent`): from the 0.70 skill
+  texts [client].
+
+**The "Woniu2012" option**, 0.9 A^2 / (A + 2D) with a floor of 30 % of 0.9 A, is the vc.woniu.com 2012 damage calculator
+(equipment_rules.csv `combat_damage_formula` [medium]). That is a later rebalance. It is in the code
+(`Combat.DamageFormula`), but no data file switches it on.
+
+**BBO as measured** (research checkpoint 20261221T1420Z, docs/research/bbo-deep/land.md "Early damage check";
+`docs/research/bbo-measured/combat_land_weapons.csv`, `combat_land_hits.csv`):
+- A free fit over 1,305 blows of 26 weapon and monster pairs prefers A = 3 + AddAT with D + 19 (mean error 18 %), against
+  19 % for A = 2 + AddAT with D + 15. With D + 9 our A = 2 + AddAT still meets every early target, so the offset stays.
+- BBO's monsters have their own, higher defence (6 at level 1, 10 at 10-15, 20-24 at 20-25) and twice the 0.70 attack and HP.
+  We keep the 0.70 monsters, so we keep our constants: they meet every early BBO blow within the spread (Short Gun on a Crab:
+  ours 4.50, BBO 4.48 over 56 blows; on a Red Fox: 4.05 against 4.47 over 247).
+
 # BBO 1.9 client facts (2026-12-10)
 
 `data/game/research-070/bbo/` holds facts taken from the **Bounty Bay Online 1.9 English client** (Snail Games USA), the
@@ -1467,7 +1519,7 @@ The step runs after the sfvc pass and before the BBO step and the refit; details
 - Confirmed: 184 quest rewards, 103 recipes, 13 equipment prices, 31 ship classes (ships.json), 10 colony levels
   (colonies.json: funds, cooling, indices), 71 route skills (client tooltips), 54 trader lists. The IGG table also
   confirms 74102 'Plantation Expansion' at 80,000,000 silver (the fan web sites and sfvc read 8,000,000).
-- Conflicts (kept): 4 quest rewards whose values come from the client ([high]: 509, 61002, 72408/72409 amity 6 vs 1),
+- Conflicts (kept): 4 quest rewards whose values come from the client ([high]: 509, 72408/72409 amity 6 vs 1; 61002 was wrongly in this list, see docs/research/bbo-deep/quests.md, "Repairs"),
   33 recipes (Ensign weapons 1 pig iron vs the client's 2, warrior hats level 51 vs 11, ...), 12 route skills (cooldowns,
   e.g. Tornado Slash 30 s vs the tooltip's 3 s), 20 trader lists, 6 later-era (2012) tool prices.
 - Notes only: the rules (load above 70% slows the ship, recruit half the max sailors, 1700 total skill levels, 7
@@ -1737,11 +1789,11 @@ What the shipyard sells goes onto the ship, never into a bag page (Soldier96 SHI
 
 Goods of a Kill step go in trip by trip like a Bring step's (`ClientSession.OversizeQuest`): 745 asks 10 Wool of weight 30, the whole hold of a novice's ship, so what is aboard is handed in and the rest counted (`QuestProgress.Counts`) [server].
 
-Trade goods a player finds himself (spoils, a harvest, a gathered piece) while an open task still lacks them are not refused
-for the ship's load, up to 300 past Loading Capacity (`ClientSession.ReceiveFound`, `TaskGoodsOverload`) [server]. Wool is
-one article: a bale of weight 30 at the traders and a single find of a Goat, so ten of them never fitted a starter ship. Its
-weight stays. Merchant orders are cargo and keep the limit, as does everything bought, traded or mailed. The one refusal
-that is left names the load, what is too much and, for a task that takes parts, the hand-in (`HoldRefusal`; `QuestLoadTests`).
+Trade goods a player finds himself (spoils, a harvest, a gathered piece) never fill the ship: they lie in his bag at the
+weight of a single find (docs/systems-070.md "Trade goods: bag, cabin and travel"; `QuestLoadTests`). Wool is one article: a
+bale of weight 30 at the traders and a single find of a Goat, so ten of them never fitted a starter ship. This replaces the
+300 of overload task goods had until 0.2.0. Bought goods keep their weight and the limit; the refusal names the load, what
+is too much and, for a task that takes parts, the hand-in (`HoldRefusal`).
 One each of many goods (31, 65102) and the goods beside the findings of an Adventurer task (94403: 1,100 loads) go in parts
 too; `QuestLoadTests.No_task_asks_for_more_than_its_player_can_carry` checks every task against a ship of its level.
 
@@ -1799,8 +1851,8 @@ Problems found while writing the player guides, each checked against the 0.70 cl
   500 silver a point, mining and timber bots hand in tasks). `GuildProgress`, guide table `guilds-levels`.
 * **Pirate amity.** See titles-reputation.md "Pirate ladder (resolved)": `Traffic.PirateForces` and the Tortuga quests.
 * **Knowledge stunts (WORK_MAKE_*).** The 0.70 tooltips only say "Enables you to ..." with "Highest Level:1". Reborn
-  [server]: a gathering knowledge opens one material level above Ore/Lumber Study, so Black Gold Ore (ore level 11,
-  namelist order) needs Mining 101, Ore Study 10 and Metal Mine Knowledge; a crafting knowledge adds
+  [server]: a gathering knowledge opens one material level above Ore/Lumber Study, so with Metal Mine Knowledge
+  Ore Study 9 opens Black Gold Ore (level 10; until 2026-12-25 it counted as level 11 and needed the knowledge); a crafting knowledge adds
   `RecipeRules.KnowledgeSuccessPercent` (5 %) to its craft. Planting and fishing have no material above their ladder, so
   their knowledge has no effect yet.
 * **Profession choice.** `SelectWork` (window or chat word) refuses a second route once one is chosen.
@@ -1829,3 +1881,11 @@ Problems found while writing the player guides, each checked against the 0.70 cl
   animal ..."). A capture food used on a wild animal (or on nothing) now goes to the nearest living tamable animal that
   wants that food within 3 m of the clicked one (or the catch range of the player) (`ClientSession.TamableNear`).
 * **Boss cannons** priced (sea-combat.md). **Protecting Flags** blocked as timed articles (sea-combat.md, no-cash-shop.json).
+
+## Merchant Guild tasks back to their 0.70 text (2026-12-24)
+
+- Goods and amounts of 56 tasks (7xxyy) come from the task's own journal text in the client (city_task_objectives_070.csv); before, the server asked for the first known good or a guess. GuildQuestDemandTests compares every offered task with its text. Where the text and IGG's forum guide (2007-02-21) differ, the text counts: 70405 Pilose Antler (IGG: Velvet), 74102 five Level 5 Timber (IGG and Snail: 50).
+- Purchasing levels of 42 tasks: IGG's forum guide (guild-quests-070.csv).
+- 74102 pays 8,000,000 silver: Snail's own site (vc.woniu.com, 2007-12-31), IGG's forum (2007-02-21), 52pk (2007-03-11), sfvc, the Almanac and BBO; IGG's official task table and 17173 print 80,000,000. This replaces the decision of the earlier passes above.
+- Pay: 154 of 164 tasks have the silver of at least one list. 72610 pays 17173's 15,000 since 2026-12-25 (before: 200,000, the pay of 72609), the retired 72415 has none; 72601 and 73002 pay 900 and 1,000 for "more than 10 baskets"; the other six pay no silver.
+- Not offered, and why: data/game/quest-hidden.csv; the games and journeys are in docs/backlog.md. A captain who took a task before the change keeps its old demand (quest-former-demands.json, QuestBook.TaskOf).

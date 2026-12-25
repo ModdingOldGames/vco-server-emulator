@@ -16,6 +16,7 @@
   },
   {
     "Id": 62401,
+    "MinWeapon": 1,
     "Name": "Collect Crab Pincers",
     "Category": "Ares",
     "Kind": "Kill",
@@ -50,6 +51,8 @@
   },
   {
     "Id": 62405,
+    "MinSkills": { "SKILL_SEABATTLE": 10 },
+    "MinWeapon": 8,
     "Name": "Find Pilose Antler",
     "Category": "Ares",
     "Kind": "Kill",
@@ -57,16 +60,19 @@
     "Target": 250,
     "TargetName": "Reindeer",
     "Count": 1,
-    "Gold": 300,
-    "Experience": 500,
+    "Gold": 10000,
+    "Experience": 0,
     "Offer": "A soldier of Battle Alliance was injured during a task. Now we need to help them to find a Pilose Antler to cure him. There are many reindeers in the suburb. They must have Pilose Antlers.",
     "Done": "A Pilose Antler. The soldier will recover now.",
     "Skill": "SKILL_HAND",
-    "Reputation": 50,
-    "Amity": 0
+    "Reputation": 80,
+    "Amity": 0,
+    "RewardItems": [{ "Name": "IDName00003637", "Amount": 1 }]
   },
   {
     "Id": 62409,
+    "MinSkills": { "SKILL_SEABATTLE": 10 },
+    "MinWeapon": 15,
     "Name": "Kill Depressed Poet",
     "Category": "Ares",
     "Kind": "Kill",
@@ -74,13 +80,14 @@
     "Target": 260,
     "TargetName": "Depressed Poet",
     "Count": 1,
-    "Gold": 800,
-    "Experience": 2000,
+    "Gold": 50000,
+    "Experience": 0,
     "Offer": "There is a Depressed Poet in the suburb. He frequently attacks passersby and many people have been attacked by him. Now Battle Alliance has received a task to destroy him. He is very strong, so you should bring Healing Potion.",
     "Done": "The road through the suburb is safe again. Well fought.",
     "Skill": "SKILL_HAND",
-    "Reputation": 50,
-    "Amity": 0
+    "Reputation": 100,
+    "Amity": 4,
+    "RewardItems": [{ "Name": "IDName_XDJ001041", "Amount": 1 }]
   },
   {
     "Id": 13,

@@ -65,8 +65,13 @@ are modeling assumptions. No Adventure multiplier is assumed for passive ship XP
 
 ## Unresolved coefficients
 
-The server retains 5 Sea Battle XP per credited damage point and equal Military Equipment XP,
-10 Eloquence XP per unit of qualifying profit and 80% of Eloquence as Structure.
-These ratios remain estimates. Generic skill awards can also feed the ship through those two skill hooks.
+The server retains 5 Sea Battle XP per credited damage point and 10 Eloquence XP per unit of qualifying profit; both
+remain estimates. The ship learns 80% of either: Structure from Eloquence, Military Equipment from Sea Battle, both as
+measured in BBO (75 and 316 pairs, docs/research/bbo-deep/sea.md section 9). Military Equipment took all of the Sea Battle
+XP until 2026-12-25 (owner's decision); levels and XP earned before that stay.
+
+A new level of Military Equipment also mends hull and sails completely (BBO, owner 2026-12-25). The ship's armour keeps its
+wear, a sunk ship stays a wreck, and the other two attributes mend nothing. A level comes only once and an attribute stops at
+10 x ship level + 1, so a fight cannot be stretched with it. Generic skill awards can also feed the ship through those two skill hooks.
 Discovery, appraisal and alliance awards are separate from passive ticks. See [exploration research](exploration-research.md).
 Change the per-tier arrays in [rules.json](../data/game/rules.json) when direct 0.70 measurements become available.

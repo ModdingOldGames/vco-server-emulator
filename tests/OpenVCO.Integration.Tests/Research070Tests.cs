@@ -353,6 +353,42 @@ public sealed class Research070Tests
         }
     }
 
+    /// <summary>The loser of a sea round began the next one with torn sails and nobody fit to man a gun.</summary>
+    [Client070InstallFact]
+    public async Task E_a_new_round_at_sea_begins_with_whole_ships_and_fit_crews()
+    {
+        using GameClient a = await JoinAsync("r70seaa");
+        using GameClient b = await JoinAsync("r70seab");
+        ArenaDirectory arenas = ArenaDirectory.Of(Context);
+        try
+        {
+            ArenaDirectory.SoloRounds = 3;
+            lock (World.Sync)
+            {
+                arenas.Join(Session(a), true);
+                arenas.Join(Session(b), true);
+            }
+            Assert.True(await b.PumpUntilAsync(() => b.World.SceneId == ArenaDirectory.SeaArena && OnServer(b, s => s.AtSea && arenas.Opponents(Session(a), s)), Wait), "no match at sea");
+            lock (World.Sync)
+            {
+                ClientSession loser = Session(b);
+                int crew = loser.Character.Sailors + loser.Character.SailorsWounded;
+                Assert.True(crew > 0, "a ship without a crew shows nothing");
+                loser.SetShipHull(1);
+                loser.SetShipSail(1);
+                loser.SetSailors(0, crew);
+                Assert.True(arenas.KnockOut(Session(a), loser));
+                Assert.Equal(2, arenas.MatchOf(loser)!.Round);
+                Assert.Equal((loser.ShipHullMax, loser.FleetSailMax, crew, 0), (loser.ShipHull, loser.ShipSail, loser.Character.Sailors, loser.Character.SailorsWounded));
+                arenas.Leave(loser);
+            }
+        }
+        finally
+        {
+            ArenaDirectory.SoloRounds = 1;
+        }
+    }
+
     // ---------------------------------------------------------------- F) fleets, sailor bar, buffs
 
     [ClientInstallFact]

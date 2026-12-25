@@ -75,7 +75,7 @@ public sealed partial class ClientSession
     }
 
     // Server balance for 0.70. Rare Gold is the original DJ007069 item.
-    private static readonly (int Goal, string Label, int Silver, int Gold)[] Milestones =
+    internal static readonly (int Goal, string Label, int Silver, int Gold)[] Milestones =
     [
         (25, "500 silver", 500, 0), (100, "2,000 silver", 2000, 0), (250, "Rare Gold (3)", 0, 3),
         (500, "Rare Gold (8)", 0, 8), (1000, "Rare Gold (20)", 0, 20)

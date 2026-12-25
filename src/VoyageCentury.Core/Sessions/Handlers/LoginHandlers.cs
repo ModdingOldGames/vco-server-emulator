@@ -31,6 +31,7 @@ public sealed class LoginHandler : IMessageHandler
         List<CharacterRecord> characters = session.Context.Accounts.Characters(session.Account);
         session.IsBot = IsBotAccount(session, reader.Data);
         session.DrawsItemModels = ClientPackets.DrawsItemModels(reader.Data);
+        session.OpensRooms = session.ShowsCamps = ClientPackets.OpensRooms(reader.Data);
         // the OpenVCO client names its language in the login tail (docs/i18n.md); the original clients send it empty
         session.Language = ClientPackets.LoginLanguage(reader.Data);
         ProvisionBot(session, reader.Data, characters);

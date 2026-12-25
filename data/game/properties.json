@@ -909,5 +909,9 @@
   { "Name": "PersonalName", "Type": "String" },
   { "Name": "NpcTitle", "Type": "String" },
   { "Name": "CityWeather", "Type": "String" },
-  { "Name": "Smoking", "Type": "U8" }
+  { "Name": "Smoking", "Type": "U8" },
+  { "Name": "NeedWork", "Type": "U32" },
+  { "Name": "NeedWorkLevel", "Type": "U32" },
+  { "Name": "WhistlePet", "Type": "String" },
+  { "Name": "WhistlePetLevel", "Type": "U32" }
 ]

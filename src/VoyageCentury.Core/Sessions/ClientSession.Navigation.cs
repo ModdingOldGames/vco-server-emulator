@@ -33,7 +33,9 @@ public sealed partial class ClientSession
     public NavGrid? MovementGrid => InWorld ? MovementGridOf(Scene, AtSea) : null;
 
     private NavGrid? MovementGridOf(int scene, bool atSea)
-        => Context.Settings.World.Collision ? SceneNavigation.ForMovement(Context.Settings.ResourcePath, scene, atSea) : null;
+        => !Context.Settings.World.Collision ? null
+            : OpenVCO.Formats.Scenes.RoomFile.IsRoom(scene) ? RoomStates.Grid(scene, scene == Scene ? Copy : 0)
+            : SceneNavigation.ForMovement(Context.Settings.ResourcePath, scene, atSea, camps: ShowsCamps);
 
     /// <summary>Where the current move ends: the last leg of a route, else the mover's destination.</summary>
     public (float X, float Z) RouteEnd
@@ -483,7 +485,8 @@ public sealed partial class ClientSession
     {
         float reach = MathF.Max(link.Radius, slack);
         NavGrid? grid = MovementGrid;
-        if (grid == null || link.Scene != Scene) return reach;
+        // our own rooms place their exits on open ground; a shut gate may cut them off, which must not widen them
+        if (grid == null || link.Scene != Scene || OpenVCO.Formats.Scenes.RoomFile.IsRoom(Scene)) return reach;
         return MathF.Max(reach, Widened(link, LinkGap(grid, link)));
     }
 

@@ -56,6 +56,15 @@ namespace OpenVCO.Bots.Behaviours
 
         private const int ShipEquipmentView = 10;
 
+        /// <summary>The ship armour fitted in cell 1 of view 10 is down to <paramref name="share"/> of its durability or less: it
+        /// breaks apart and is lost at 0, so the bot has it mended at the yard with the hull first.</summary>
+        public static bool ShipArmourWorn(BotContext c, double share = 0.3)
+        {
+            ItemSlot? armour = c.See.Items(ShipEquipmentView).FirstOrDefault(slot => slot.Index == 1);
+            int max = armour?.Number("DFGMax", 0) ?? 0;
+            return max > 0 && armour!.Number("DFG", max) <= max * share;
+        }
+
         /// <summary>
         /// True when one of the tools is worn and usable. Otherwise right-clicks the best one carried (the later in the node's
         /// list, Inferior first) so the server puts it in the weapon hand, remembers the weapon it replaces, and returns false.
@@ -65,11 +74,21 @@ namespace OpenVCO.Bots.Behaviours
             if (tools.Count == 0 || c.See.Worn.Any(slot => tools.Contains(slot.Name) && Usable(slot))) return true;
             ItemSlot? best = Carried(c).Where(slot => tools.Contains(slot.Name) && Usable(slot)).OrderByDescending(slot => tools.IndexOf(slot.Name)).FirstOrDefault();
             if (best == null || !MaySwap(c)) return false;
+            if (IsBadgeTool(best.Name))
+            {
+                // a vessel or sewing kit goes into the second badge cell: the badge and the weapon stay on
+                Swap(c, best);
+                return false;
+            }
             ItemSlot? weapon = c.See.Worn.FirstOrDefault(IsWeapon);
             if (weapon != null) c.Memory[WeaponKey] = weapon.Name;
             Swap(c, best);
             return false;
         }
+
+        /// <summary>The vessels and the sewing kits, which are worn in a badge cell; the hammers go in the weapon hand.</summary>
+        private static bool IsBadgeTool(string name)
+            => CraftBehaviour.CraftTools["SKILL_ALCHEMY"].Contains(name) || CraftBehaviour.CraftTools["SKILL_SEWING"].Contains(name);
 
         /// <summary>
         /// Before a fight: when a gathering tool is in the weapon hand, takes the weapon back (the one the tool replaced, else

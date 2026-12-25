@@ -72,6 +72,11 @@ and start `voyage\Core.exe` (`play-local.bat` does both).
     dotnet test tests/OpenVCO.Formats.Tests        # needs a client install
     dotnet test tests/OpenVCO.Integration.Tests    # needs generated content and a client install
 
+Eight translation tests (in SeaScriptTextTests, I18nTableTests, PublishedTranslationTests, QuestTextLanguageTests and
+PlayerTextLanguageTests) fail in this public repository, and that is expected. They look up English sentences in data/i18n,
+but sentences of the original game are stored here as hashes, because they may not be published (docs/i18n.md, "Published
+tables"). The game is not affected: tools/build-content writes the readable entries to data/game/generated/i18n-own.
+
 ## Cheats / admin commands
 
 The GM chat commands (`/money`, `/go`, `/skill`, ...) are off for everybody by default. To allow them, list the login

@@ -87,6 +87,221 @@ public sealed class ItemPictureTests
         ]);
 
     [ClientInstallFact]
+    public Task Logs_and_timber_stored_with_a_shared_number_show_their_own_in_every_window()
+        => ShowsInEveryWindow("oldshared",
+        [
+            ("IDName00004604", 190183, 110310), // Level 2 log, once the timber's
+            ("IDName00003847", 190183, 190183), // Level 2 Timber, whose picture it is
+            ("IDName00003846", 190182, 190192), // Level 1 Timber: the BBO server's number
+        ]);
+
+    [ClientInstallFact]
+    public Task Drawings_and_a_ram_stored_with_a_shared_number_show_their_own_in_every_window()
+        => ShowsInEveryWindow("oldshared2",
+        [
+            ("IDName00004211", 140802, 190122), // a drawing, once the letter
+            ("IDName00000922", SeaWeapons.ThrowerPhoto, 130201), // a ram, once the cannon
+        ]);
+
+    [ClientInstallFact]
+    public Task Treasures_and_story_articles_stored_with_the_book_or_medal_show_their_own_in_every_window()
+        => ShowsInEveryWindow("oldshared3",
+        [
+            ("IDName00000881", 140803, 235126), // a painting, once the book
+            ("IDName00004379", 140817, 142037), // a sea chart, once the medal
+            ("IDName00004466", 140817, 140803), // a story book: the book is its picture
+        ]);
+
+    /// <summary>The number the BBO server sends for an article decides (owner, 2026-12-25): bbo_server_icons_070.csv lists every article
+    /// of ours seen there, with a picture file 0.70 has as well.</summary>
+    [ClientInstallFact]
+    public void Every_article_seen_on_the_BBO_server_shows_the_number_it_sends()
+    {
+        string root = Environment.GetEnvironmentVariable("VCO_CLIENT_PATH") ?? _fixture.Server!.Settings.ClientPath;
+        string table = Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "research-070", "bbo", "bbo_server_icons_070.csv");
+        string[][] rows = [.. File.ReadLines(table).Skip(1).Where(l => l.Length > 0).Select(l => l.Split(','))];
+        Assert.True(rows.Length >= 690, rows.Length + " articles");
+        var wrong = new List<string>();
+        foreach (string[] row in rows)
+        {
+            int photo = int.Parse(row[1]);
+            int served = Data.PhotoOf(row[0]) is not 0 and var own ? own : ItemCatalog.Number(row[0], "Photo");
+            object? bag = ClientSession.ItemProperties(new ItemStack { Name = row[0], Photo = served, Amount = 1 }, 1)["Photo"];
+            if (served != photo || Convert.ToInt32(bag) != photo) wrong.Add($"{row[0]} {Data.NameOf(row[0])}: catalogue {served}, bag {bag}, BBO {photo}");
+            if (!HasPicture(root, photo)) wrong.Add($"{row[0]}: 0.70 has no picture {photo}");
+        }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    /// <summary>What BBO's shops show in screenshots goes by article (name and level), never by name alone: bbo_screenshot_icons_070.csv.
+    /// The server's number wins over a screenshot.</summary>
+    [ClientInstallFact]
+    public void An_article_seen_in_a_BBO_shop_shows_that_picture()
+    {
+        string folder = Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "research-070", "bbo");
+        string[][] Rows(string file) => [.. File.ReadLines(Path.Combine(folder, file)).Skip(1).Where(l => l.Length > 0).Select(l => l.Split(','))];
+        HashSet<string> sent = [.. Rows("bbo_server_icons_070.csv").Select(r => r[0])];
+        var seen = Rows("bbo_screenshot_icons_070.csv").GroupBy(r => r[0]).ToDictionary(g => g.Key, g => g.Select(r => int.Parse(r[2])).ToHashSet());
+        Assert.True(seen.Count >= 400, seen.Count + " articles");
+        Assert.Empty(seen.Where(s => !sent.Contains(s.Key) && !s.Value.Contains(Data.PhotoOf(s.Key))).Select(s => s.Key).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>Two articles of one name keep their own pictures (2026-12-25: one table by name gave the Shooting 71 Flintlock the
+    /// picture of the Shooting 11 one, and both Male Warrior Hats a third).</summary>
+    [ClientInstallTheory]
+    [InlineData("Flintlock", "IDName00003546", 210104, "IDName00003570", 210108)]
+    [InlineData("Male Warrior Hat", "IDName00000503", 190365, "IDName00000515", 190381)]
+    [InlineData("Female Warrior Hat", "IDName00000533", 190317, "IDName00000545", 190331)]
+    public void Two_articles_of_one_name_keep_their_own_pictures(string name, string low, int lowPhoto, string high, int highPhoto)
+    {
+        foreach ((string key, int photo) in new[] { (low, lowPhoto), (high, highPhoto) })
+        {
+            Assert.Equal(name, Data.NameOf(key));
+            Assert.Equal(photo, Data.PhotoOf(key));
+            Assert.Equal(photo, Convert.ToInt32(ClientSession.ItemProperties(new ItemStack { Name = key, Photo = Data.PhotoOf(key), Amount = 1 }, 1)["Photo"]));
+        }
+    }
+
+    /// <summary>item-pictures.json "Articles" wins everywhere: catalogue, tooltip, and a copy stored with the number it had before.</summary>
+    [ClientInstallFact]
+    public void A_decided_picture_shows_in_the_catalogue_the_tooltip_and_on_stored_copies()
+    {
+        string root = Environment.GetEnvironmentVariable("VCO_CLIENT_PATH") ?? _fixture.Server!.Settings.ClientPath;
+        Dictionary<string, int> decided = GeneratedContent.DecidedPictures(_fixture.Server!.Settings);
+        Assert.True(decided.Count >= 180, decided.Count + " articles");
+        Assert.All(decided, d =>
+        {
+            Assert.True(Data.PhotoOf(d.Key) == d.Value, $"{d.Key}: catalogue {Data.PhotoOf(d.Key)}, decided {d.Value}");
+            Assert.Equal(d.Value, Convert.ToInt32(ClientSession.ItemProperties(new ItemStack { Name = d.Key, Photo = 190150, Amount = 1 }, 1)["Photo"]));
+            Assert.True(HasPicture(root, d.Value), $"{d.Key}: no picture {d.Value}");
+        });
+    }
+
+    /// <summary>One picture per article: the bag's number (itemprops.json) never differs from the catalogue's (items.json).</summary>
+    [ClientInstallFact]
+    public void The_bag_and_the_shop_show_the_same_picture()
+    {
+        List<string> two = [.. Data.Items.Goods.Where(g => g.Value.Photo != 0 && ItemCatalog.Number(g.Key, "Photo", g.Value.Photo) != g.Value.Photo)
+            .Select(g => $"{g.Key} {Data.NameOf(g.Key)}: shop {g.Value.Photo}, bag {ItemCatalog.Number(g.Key, "Photo")}")];
+        Assert.True(two.Count == 0, string.Join("\n", two));
+    }
+
+    [ClientInstallFact]
+    public Task Articles_stored_before_the_pictures_were_decided_show_them_in_every_window()
+        => ShowsInEveryWindow("olddecided",
+        [
+            ("IDName00000438", 210023, 210150), // Axe, once a hoe
+            ("IDName00003898", 190150, 190222), // Level 1 Anchor, once pig iron
+            ("NEW_004", 190150, 191117), // Rage Liquid Medicine
+        ]);
+
+    private static bool HasPicture(string client, int photo)
+        => new[] { "prop", Path.Combine("interface", "icon"), Path.Combine("interface", "finding") }.Any(folder => new[] { ".tga.tx", ".bmp.tx" }
+            .Any(end => File.Exists(Path.Combine(client, "resource", "TEXTURES", folder, photo + end))));
+
+    /// <summary>The bag shows an animal, plant, shell, treasure or relic with the picture the discovery catalogue names for it.</summary>
+    [ClientInstallFact]
+    public void Discovered_articles_show_the_picture_of_their_entry_in_the_catalogue()
+    {
+        string root = Environment.GetEnvironmentVariable("VCO_CLIENT_PATH")!;
+        var byPhoto = new Dictionary<int, string>();
+        int missing = 0;
+        foreach ((string key, GoodsDefinition goods) in Data.Items.Goods.Where(g => g.Value.Photo is >= 231000 and < 236000))
+        {
+            if (key is "IDName00001019" or "IDName00001020" or "IDName00001021" or "IDName00001022" or "IDName00001023" or "IDName00003537") continue; // sea serpent trophies, squid: no picture of their own, they show the creature
+            Assert.True(byPhoto.TryAdd(goods.Photo, key), $"{key} and {byPhoto[goods.Photo]} share {goods.Photo}");
+            if (!File.Exists(Path.Combine(root, "resource", "TEXTURES", "interface", "finding", goods.Photo + ".bmp.tx"))) missing++;
+        }
+        Assert.True(byPhoto.Count > 1000, byPhoto.Count + " articles");
+        Assert.True(missing <= 1, missing + " pictures are not in the install"); // Salmon, Trout: the client takes the trout's
+        Assert.Equal(170116, Data.PhotoOf("IDName00002706")); // olives: the plant picture is theirs
+        Assert.DoesNotContain(TreasureBook.For(_fixture.Server!.Settings).Spots.Values, s => s.Treasure.Length > 0 && Data.PhotoOf(s.Treasure) == 140803
+            && s.Treasure is not ("IDName00004397" or "IDName00004400" or "IDName00004404")); // three without an entry
+    }
+
+    /// <summary>Player report 2026-12-24: Turtle Shell and Crab Shell showed the striped hide.</summary>
+    [ClientInstallFact]
+    public void A_shell_never_shows_a_hide()
+    {
+        int[] hides = [170318, 190405, 190406, 190412, 190424, 110203, 110209, 110210, 110211, 110212];
+        var shells = Data.Items.Goods.Keys.Where(k => System.Text.RegularExpressions.Regex.IsMatch(Data.NameOf(k), @"\bshells?\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToList();
+        Assert.Contains("IDName00004657", shells);
+        Assert.All(shells, k => Assert.DoesNotContain(Data.PhotoOf(k), hides));
+        Assert.Equal((190407, 190409, 190412), (Data.PhotoOf("IDName00004657"), Data.PhotoOf("IDName00004659"), Data.PhotoOf("IDName00004662"))); // the last one: Worn Hide
+        Assert.Equal(190407, ClientSession.ItemProperties(new ItemStack { Name = "IDName00004657", Photo = 170318, Amount = 1 }, 1)["Photo"]); // a stored one
+    }
+
+    /// <summary>The borrowed pictures of the monster drops (the striped hide, the first cloth roll, the plain fish) are only left on
+    /// the articles they belong to, and a stack stored with one of them shows its own picture.</summary>
+    [ClientInstallFact]
+    public void Monster_drops_do_not_borrow_a_picture()
+    {
+        string[] With(int photo) => Data.Items.Goods.Keys.Where(k => Data.PhotoOf(k) == photo).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(["IDName00003468"], With(170318));
+        Assert.Equal(["IDName00003422"], With(170112));
+        Assert.Equal(["CJ001272", "IDName00003835"], With(190162)); // both cloth
+        Assert.Equal(190416, ClientSession.ItemProperties(new ItemStack { Name = "IDName00000967", Photo = 170318, Amount = 1 }, 1)["Photo"]);
+        Assert.Equal(190641, ClientSession.ItemProperties(new ItemStack { Name = "IDName00000984", Photo = 190162, Amount = 1 }, 1)["Photo"]);
+        Assert.Equal(110511, ClientSession.ItemProperties(new ItemStack { Name = "IDName00003532", Photo = 170112, Amount = 1 }, 1)["Photo"]);
+        Assert.Equal(191417, ClientSession.ItemProperties(new ItemStack { Name = "IDName_CJ002161", Photo = 191445, Amount = 1 }, 1)["Photo"]);
+        Assert.Equal(110317, ClientSession.ItemProperties(new ItemStack { Name = "IDName_CJ002166", Photo = 191454, Amount = 1 }, 1)["Photo"]);
+        Assert.Equal(191445, ClientSession.ItemProperties(new ItemStack { Name = "CJ001173", Photo = 191445, Amount = 1 }, 1)["Photo"]); // the crystals are its own
+    }
+
+    [ClientInstallFact]
+    public void Logs_and_timber_look_different()
+    {
+        int[] Numbered(string name) => [.. Enumerable.Range(1, 10).Select(n => Data.PhotoOf(Data.Items.Goods.Keys.Single(k => Data.NameOf(k) == string.Format(name, n))))];
+        Assert.Equal(Enumerable.Range(190183, 9).Prepend(190192), Numbered("Level {0} Timber")); // the BBO server sends 190192 for level 1
+        Assert.Equal([110309, 110310, 110311, 110312, 110313, 110314, 110315, 110316, 110319, 110320], Numbered("Level {0} log")); // 1 to 4: BBO server
+    }
+
+    [ClientInstallFact]
+    public void The_kinds_of_drawings_look_different()
+    {
+        RecipeBook book = RecipeBook.For(_fixture.Server!.Settings);
+        var kinds = new Dictionary<string, int> { ["Axe"] = 190134, ["Cannon"] = 190120, ["Clothes"] = 190131, ["Falchion"] = 190133, ["Gun"] = 190121, ["Hat"] = 190123, ["Ram"] = 190122, ["Sword"] = 190119 };
+        var wrong = new List<string>();
+        foreach (var drawing in book.All.Where(r => r.Drawing.Length > 0).GroupBy(r => r.Drawing))
+        {
+            List<string> teaches = [.. drawing.Select(r => ItemCatalog.Text(r.Name, "GoodsType")).Distinct()];
+            if (!teaches.Any(kinds.ContainsKey)) continue;
+            int fits = teaches.Count > 1 ? 190123 : kinds[teaches[0]]; // a book of several kinds: lines of writing
+            if (Data.PhotoOf(drawing.Key) != fits) wrong.Add($"{drawing.Key} {Data.PhotoOf(drawing.Key)} teaches {string.Join('+', teaches)}");
+        }
+        Assert.True(wrong.Count == 0, string.Join("; ", wrong));
+        Assert.DoesNotContain(book.All, r => Data.PhotoOf(r.Drawing) is 140802 or 140817);
+    }
+
+    /// <summary>Cod, 2026-12-24: the tooltip of a Greek Fire Thrower said "Hook". It still goes into the hook cell.</summary>
+    [ClientInstallFact]
+    public void A_thrower_is_called_a_thrower_and_a_hook_a_hook()
+    {
+        string Type(string item) => (string)ClientSession.ItemProperties(new ItemStack { Name = item, Amount = 1 }, 1)["GoodsType"];
+        foreach (string item in SeaWeapons.Throwers.Keys)
+            Assert.Equal(Data.NameOf(item).Contains("Thrower") ? "Thrower" : "Hook", Type(item));
+        Assert.True(ClientSession.IsShipArm("IDName00003604"));
+    }
+
+    /// <summary>The notice box looks the picture of the [article] up in the client's views, so the line comes before the drawing goes.</summary>
+    [ClientInstallFact]
+    public async Task The_line_of_a_learned_drawing_names_it_in_brackets_while_it_is_still_in_the_bag()
+    {
+        using GameClient client = await JoinAsync("ramlearner");
+        bool? held = null;
+        client.SystemMessageReceived += m => { if (m.Text.StartsWith("You have learned the [")) held = client.World.View(ViewId.BagItems)!.Items.Values.Any(i => Equals(i.GetValueOrDefault("Name"), "IDName00004211")); };
+        On("ramlearner", s =>
+        {
+            s.Character.LearnedSkills["SKILL_SHIPBUILDING"] = 5;
+            Assert.True(s.GiveItem("IDName00004211", 1));
+            (int slot, ItemStack drawing) = s.Items.First(i => i.Value.Name == "IDName00004211");
+            return s.TryLearnDrawing(slot, drawing);
+        });
+        Assert.True(await client.PumpUntilAsync(() => held != null, Wait), "no line");
+        Assert.True(held);
+    }
+
+    [ClientInstallFact]
     public async Task Fitted_cannons_and_throwers_show_their_picture_in_the_ship_window()
     {
         using GameClient client = await JoinAsync("fittedguns");

@@ -114,8 +114,18 @@ public sealed class BountyBoardTests
         await Until(player, () => player.Client.World.SceneId == scene && On(() => player.Session.InWorld && player.Session.Scene == scene && player.Session.Mover != null), $"did not reach {scene}");
         if (ship)
         {
+            // /tp puts a ship that would land ashore on the nearest water (ClientSession.OntoWater), which can be more than
+            // a few units from the point asked for; a hunter that engages the captain takes him off to the battle scene. So
+            // the teleport counts once he is near the point or well away from where he arrived, or has left the scene.
+            (float ax, float az) = On(() => player.Session.Mover!.Now());
             player.Client.Say(FormattableString.Invariant($"/tp {x} {z}"));
-            await Until(player, () => On(() => { var at = player.Session.Mover!.Now(); return Math.Abs(at.Item1 - x) + Math.Abs(at.Item2 - z) < 12; }) || On(() => player.Session.Scene != scene), "not moved");
+            await Until(player, () => On(() =>
+            {
+                if (player.Session.Scene != scene) return true;
+                if (player.Session.Mover is not { } mover) return false;
+                (float nx, float nz) = mover.Now();
+                return Math.Abs(nx - x) + Math.Abs(nz - z) < 12 || Math.Abs(nx - ax) + Math.Abs(nz - az) > 12;
+            }), "not moved");
         }
     }
 
