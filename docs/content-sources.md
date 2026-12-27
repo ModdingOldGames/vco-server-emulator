@@ -126,7 +126,8 @@ files:
   isles 4, Far East 6, instances band + 2), plus 0-2 along the FAQ's strength order. The last enemy of a list of four or
   more is a boss (1 spawn, x3 HP). Stats: `HP = 25 + 20L + 6L^2`, `Attack = 4 + 5L`, `Defence = L`, `Hit = 85 + 4L`,
   `Dodge = 5 + 4L`, `Gold = 10 + 15L + 5L^2` (anchored on the hand-made Athens monsters).
-* **Spawn counts**: 4 per enemy type (premodel hints 3, bosses 1).
+* **Spawn counts**: 4 per enemy type (premodel hints 3, bosses 1). Dungeons and suburbs have more since 2026-12-26: "Fuller dungeons and
+  suburbs" at the end.
 * **Aggression**: creatures in `Curated.Passive` (small animals) never attack first; others do from level 2.
 * **Where enemies live**: the port's suburb; crabs and turtles on the dock; ports without suburb in `Curated.EnemyScene`.
 
@@ -1611,7 +1612,7 @@ without one and BBO-only names are listed in the NPC's `ShopSources.Stock` ("BBO
 [bbo-live, medium] (was: ...)") and in `research070.json` `BboLive` (per shop: tabs, not sold, added, removed).
 
 Applied so far: Beirut Blacksmith (17 equipment, 24 materials: 7 metals, 7 timbers at the BBO live price (see "Gatherables at the merchants" below) and 10 moulds; 4 drawings) and Beirut Alchemist (adds the High-level
-Vessel). Not sold: the nine telescopes (0.70 names, no item records), Sax Drawing (no Sax in 0.70), Crystal Vessel, Melting
+Vessel). Not sold: Sax Drawing (no Sax in 0.70), Crystal Vessel, Melting
 Activator, Timber Agglutinant (0.70 names, no server article), Small/Medium/Big Medicine Kit (BBO names; 0.70 has
 Low-level/Secondary/High-level Medic Kit, not server articles), No-weight Potion (0.70 item-mall pack DJ007129).
 
@@ -1639,7 +1640,16 @@ generated items.json (hand-made Pig Iron and Level 1 Timber: data/game/items.jso
 figurehead_survey.csv. `Generator.BboSurvey070` (after `Generator.BboLive070`) adds to each surveyed NPC shop the 0.70
 server articles the survey shows there and that NPC lacks, and never removes anything; source `ShopSources.BboSurvey`,
 details (added, not seen, not taken) in research070.json `BboSurvey`. The hand-made Athens Blacksmith, Alchemist and
-Tailor (data/game/npcs.json) got the same additions by hand. `Generator.ServicePins070` moves service NPCs placed at a
+Tailor (data/game/npcs.json) got the same additions by hand. The nine telescopes were left out at first (they had no item
+records then); since the owner's decision of 2026-12-25 every Blacksmith and Weapon Store where BBO shows them sells all
+nine at the BBO prices: the 33 of the survey, Beirut (the user's observation), London and Dakar (the server's price lists
+in docs/research/bbo-measured). BBO's smiths in the New World sell none, and a shop that only copies the Athens stock
+(Reykjavik, the colonies) does not get them. The same day the Athens Tailor got the Sewing Kit (17,000 silver). Not the
+Sailor Uniform, Vendor Dress and Sail-controler Dress Drawings (no item record) nor the Battle and Warrior Uniform
+Drawings: they teach nothing, because everybody with the Sewing level can make those clothes without a drawing
+(`RecipeBook.PlaceDrawings`); making them work would take that right away.
+The Battle and Warrior Uniform, Peddler Dress and Battle, Sailor, Peddler and Warrior Hat Drawings cost 10 silver at every
+tailor, as in BBO; other drawings keep their prices. `Generator.ServicePins070` moves service NPCs placed at a
 town-map building icon to their 0.70 map2 world pin when 5-40 m off (five NPCs). Rebuild silver of ship tiers 11 and 12 is
 the survey's 50,000,000 (`Generator.Ships070` Silver070; was a server guess). Full cross-reference and decisions:
 docs/research/bbo-wiki-crossref-merchants-world.md.
@@ -1889,3 +1899,87 @@ Problems found while writing the player guides, each checked against the 0.70 cl
 - 74102 pays 8,000,000 silver: Snail's own site (vc.woniu.com, 2007-12-31), IGG's forum (2007-02-21), 52pk (2007-03-11), sfvc, the Almanac and BBO; IGG's official task table and 17173 print 80,000,000. This replaces the decision of the earlier passes above.
 - Pay: 154 of 164 tasks have the silver of at least one list. 72610 pays 17173's 15,000 since 2026-12-25 (before: 200,000, the pay of 72609), the retired 72415 has none; 72601 and 73002 pay 900 and 1,000 for "more than 10 baskets"; the other six pay no silver.
 - Not offered, and why: data/game/quest-hidden.csv; the games and journeys are in docs/backlog.md. A captain who took a task before the change keeps its old demand (quest-former-demands.json, QuestBook.TaskOf).
+
+## Fuller dungeons and suburbs (`Generator.MonsterDensity070`, 2026-12-26)
+
+**Owner's decision 2026-12-26**, after a player's report that the Crete Maze "used to be completely full" (it replaces the decision of
+2026-12-25 to leave the mazes at four of each kind). `data/game/monster-density.json` holds, for eleven dungeon floors and 26 suburbs, how many
+ordinary monsters of each kind stand there in the end. The numbers are ours [estimate]; BBO has 11 to 28 of each kind in the maze.
+
+* **Places.** `MonsterGroups` puts groups of three or four on the emptiest ground: away from gates (60 m in the open, 26 m in a dungeon),
+  people, the ways between the gates, seats, plants, finds and planned camps, and off walls and the edge of the map. Where a scene has kinds of
+  different levels, a new group stands in the part its kind already lives in.
+* **What stays.** Elites, bosses, treasure guardians and every monster that stood there before keep their place and values. Only the respawn
+  of the ordinary ones grows.
+* **Respawn.** Three times as long is the rule. Where a lone captain or a party of five would earn more than about 5 % less an hour, the
+  factor is smaller (decided by the coordinator within the owner's yes). Calculated, not played: skill and shop gear at the monster's level, 8 s between fights,
+  rest when a fight could be lost, the real walking ways.
+* **Not counted elsewhere.** The added monsters carry `Further`: bounties and deck pirates take the usual strength of a level from the
+  monsters that were there before, or a fuller field would change every bounty. Athens' animals are hand-made (`data/game/monsters.json`,
+  respawn written there); the further ones stand beside them.
+* **Oslo and Hamburg** get one group each. With three, a captain far above their level would earn over a third more an hour; a longer respawn
+  hardly changes that and costs a party a quarter.
+* **Left for later:** other open land and Taiwan. Jejudo has its own section below.
+
+| Scene | Place | Ordinary monsters | Respawn times |
+|---|---|---|---|
+| 1505005 | First Floor of Crete Maze | 24 | 3 |
+| 1505006 | Second Floor of Crete Maze | 29 | 3 |
+| 1505007 | Third Floor of Crete Maze | 32 | 1.75 |
+| 1503018 | Madagascar Cave | 53 | 1 |
+| 1038020 | Goree Island Dungeon | 34 | 1.5 |
+| 1508008 | Sicily Caves | 21 | 2 |
+| 1508018 | Mallorca Caves | 30 | 1.5 |
+| 1048020 | Inside Taj Mahal | 24 | 3 |
+| 1056020 | Shogun's Residence | 21 | 1.5 |
+| 1032021 | Pyramid Passage | 26 | 1 |
+| 1032022 | Pyramid Top Level | 39 | 1 |
+| 1001999 | Oslo Suburb | 16 | 1 |
+| 1003999 | Hamburg Suburb | 16 | 1 |
+| 1004999 | Reykjavik Suburb | 66 | 2 |
+| 1007999 | London Suburb | 36 | 2 |
+| 1011999 | Lisbon Suburb | 84 | 1.25 |
+| 1012999 | Seville Suburb | 43 | 2 |
+| 1016999 | Barcelona Suburb | 36 | 2 |
+| 1018999 | Genoa Suburb | 58 | 1.5 |
+| 1022999 | Venice Suburb | 58 | 3 |
+| 1024999 | Athens Suburb | 37 | 3 |
+| 1026999 | Istanbul Suburb | 92 | 3 |
+| 1030999 | Beirut Suburb | 83 | 3 |
+| 1032999 | Alexander Suburb | 162 | 3 |
+| 1033999 | Tripoli Suburb | 48 | 3 |
+| 1034999 | Algiers Suburb | 51 | 2 |
+| 1035999 | Stockholm Suburb | 28 | 1 |
+| 1036999 | Madeira Suburb | 18 | 1.25 |
+| 1037999 | Las Palmas Suburb | 32 | 2.5 |
+| 1040999 | Congo Jungle | 32 | 1 |
+| 1041999 | Cape Town Suburb | 24 | 3 |
+| 1043999 | Mogadishu Suburb | 45 | 1.5 |
+| 1047999 | Basra Suburb | 72 | 1.5 |
+| 1048999 | Bombay Suburb | 48 | 3 |
+| 1051999 | Semarang Suburb | 44 | 1.5 |
+| 1058999 | Beijing Suburb | 36 | 2.5 |
+| 1060999 | Ulleung Suburb | 16 | 1 |
+
+## Slow hunting quests (`Generator.QuestMonsters070`, 2026-12-26)
+
+**Owner's decision 2026-12-26.** Three tasks were mostly waiting. Their texts, numbers and rewards are unchanged.
+
+* **63501 "Mummy"** asks for five Stinky Mummies, and the only one came back once an hour. Seven ordinary ones now stand on the Pyramid's Top
+  Level in BBO's two spots (four and three), with the values, silver and respawn of the other mummies there and the 60 % trophy. The rare one in the
+  Passage keeps its 1,035 HP, weapons, hour and limit. Either counts.
+* **60701 "Anubis"**: his head is sure for everybody of the party who has the task and still needs it (`QuestDrop.Monster`). Otherwise 30 % as before;
+  his hour and his limit of three stay.
+* **122 "Costume Day"** asks for ten Poison Dart Goblins, and one came back every 20 minutes. Four ordinary ones stand beside the strong one,
+  with the values and pay of the Dart Goblin (level 71) and the strong one's poison. BBO has seven at once.
+
+## Fury Wolves of Jejudo (`Generator.JejudoWolves070`, 2026-12-26)
+
+**Owner's decision 2026-12-26.** The suburb had only its three tamable White Tigers. Now 24 wolves stand there, eight of each kind, in pairs.
+
+* **Kinds and fighting values**: VCO Almanac 1.09 (2008) #130-132, Fury Grey, White and Silver Wolf, level 97 [medium]. The names are in the 0.70 client.
+* **Places**: the 17173 guide of 2007-01-25 [medium]: at the entrance (4), most at 11 o'clock on the map (10), around the centre (8), few at 7 o'clock (2),
+  "scattered, two at a time". The gate stays clear by 60 m.
+* **Ours** [estimate]: number, 5,000 health, 3,900 to 4,500 silver, 90 seconds. Experience follows our curve by level (about 24,200); the Almanac's 45,165
+  would make Jejudo the best ground of that level by far.
+* **Look and spoils**: the Wild Wolf's (model 3300028), as no own model is known. The client brightens the fur of the white and the silver one (`FurTint`).

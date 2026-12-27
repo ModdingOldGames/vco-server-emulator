@@ -2826,6 +2826,240 @@
   "Treasure": {
    "t": "Trésor",
    "src": "ai"
+  },
+  "East India Company": {
+   "t": "Compagnie des Indes orientales",
+   "src": "new"
+  },
+  "Astrolabe Society": {
+   "t": "Société de l'Astrolabe",
+   "src": "new"
+  },
+  "Black Pennant Company": {
+   "t": "Compagnie du Fanion noir",
+   "src": "new",
+   "note": "short: le Fanion noir; pennant = fanion"
+  },
+  "Apprentice Clerk": {
+   "t": "Apprenti commis",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Writer": {
+   "t": "Écrivain",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Supercargo": {
+   "t": "Subrécargue",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Factor": {
+   "t": "Facteur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Senior Factor": {
+   "t": "Premier facteur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Agent": {
+   "t": "Agent",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Chief of Factory": {
+   "t": "Chef de comptoir",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Committee Member": {
+   "t": "Membre du Comité",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Deputy Governor": {
+   "t": "Vice-gouverneur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Lamp Carrier": {
+   "t": "Porte-lampe",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Chainman": {
+   "t": "Porte-chaîne",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Sounder": {
+   "t": "Sondeur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Surveyor": {
+   "t": "Arpenteur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Pathfinder": {
+   "t": "Éclaireur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Chartmaker": {
+   "t": "Cartographe",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Antiquary": {
+   "t": "Antiquaire",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Expedition Leader": {
+   "t": "Chef d'expédition",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Fellow of the Astrolabe": {
+   "t": "Sociétaire de l'Astrolabe",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "President of the Society": {
+   "t": "Président de la Société",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Powder Hand": {
+   "t": "Porte-poudre",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Boarder": {
+   "t": "Abordeur",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Gun Captain": {
+   "t": "Chef de pièce",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Ensign": {
+   "t": "Enseigne",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Lieutenant": {
+   "t": "Lieutenant",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Shipmaster": {
+   "t": "Maître de navire",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Flag Captain": {
+   "t": "Capitaine de pavillon",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Commodore": {
+   "t": "Commodore",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Marshal of the Fleet": {
+   "t": "Maréchal de la flotte",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Captain-General": {
+   "t": "Capitaine général",
+   "src": "new",
+   "note": "company rank, also the form of address"
+  },
+  "Governor of the Company": {
+   "t": "Gouverneur de la Compagnie",
+   "src": "new",
+   "note": "company rank 10 of the player, generic form"
+  },
+  "Governor at East India House": {
+   "t": "Gouverneure à la Maison des Indes",
+   "src": "new",
+   "note": "title of Honor Whitlock, feminine; in dialogue \"Gouverneur\" / \"Madame le Gouverneur\""
+  },
+  "factory (trading post)": {
+   "t": "comptoir",
+   "src": "new"
+  },
+  "short weight": {
+   "t": "faux poids",
+   "src": "new"
+  },
+  "weigh-house": {
+   "t": "Maison du Poids",
+   "src": "new"
+  },
+  "Committee": {
+   "t": "Comité",
+   "src": "new",
+   "note": "of the East India Company"
+  },
+  "brass plate": {
+   "t": "plaque de laiton",
+   "src": "new",
+   "note": "of the astrolabe"
+  },
+  "Star Well": {
+   "t": "Puits aux étoiles",
+   "src": "new"
+  },
+  "Walled Shore": {
+   "t": "Côte aux Remparts",
+   "src": "new"
+  },
+  "Cave of Flames": {
+   "t": "Grotte des Flammes",
+   "src": "new"
+  },
+  "Green Valley": {
+   "t": "Vallée verte",
+   "src": "new"
+  },
+  "Two Sisters": {
+   "t": "les Deux Sœurs",
+   "src": "new",
+   "note": "hulk at Genoa"
+  },
+  "Pay House": {
+   "t": "Maison de paie",
+   "src": "new"
+  },
+  "ring with a bar through it": {
+   "t": "petit anneau barré",
+   "src": "new",
+   "note": "Quint's mark"
+  },
+  "bishop (chess)": {
+   "t": "fou",
+   "src": "new"
+  },
+  "my dear friend": {
+   "t": "ma chère âme",
+   "src": "new",
+   "note": "Penhale to the player; leaves the player's gender open"
+  },
+  "standing (with a company)": {
+   "t": "estime",
+   "src": "new",
+   "note": "counted apart from reputation (réputation); never \"votre estime\", but \"vous gagnez {n} points d'estime\""
   }
  }
 }

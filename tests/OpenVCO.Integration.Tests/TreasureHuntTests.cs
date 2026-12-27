@@ -186,7 +186,8 @@ public sealed class TreasureHuntTests
         hunter.Say($"/give {book.Rules.MapItems[2]} 1");
         Assert.True(await hunter.PumpUntilAsync(() => OnServer(s => s.TreasureMaps.Count) == 2, Wait), "level 3 map not recorded");
         // the test digs a guarded art treasure in a suburb
-        TreasureSpot spot = book.Spots.Values.Where(s => s.Guarded && s.Scene % 1000 == 999 && book.ByKey[s.Treasure].Kind == "art" && book.ByKey[s.Treasure].Discovery != 0)
+        // (never the place of the first map, which is drawn at random: the dig would then use up that map)
+        TreasureSpot spot = book.Spots.Values.Where(s => s.Id != combined.Spot && s.Guarded && s.Scene % 1000 == 999 && book.ByKey[s.Treasure].Kind == "art" && book.ByKey[s.Treasure].Discovery != 0)
             .OrderBy(s => s.Id).First();
         TreasureDefinition treasure = book.ByKey[spot.Treasure];
         OnServer(s => { TreasureMapRecord m = s.TreasureMaps.Single(x => x.Level == 3); m.Spot = spot.Id; m.Treasure = spot.Treasure; return 0; });
@@ -391,7 +392,7 @@ public sealed class TreasureHuntTests
         Assert.Equal(1000, OnServer(s => s.Money));
 
         // 4. the map's own place, shown at once; Explore at the cross digs (an unguarded level 1 art treasure in a town)
-        TreasureSpot spot = book.Spots.Values.Where(s => !s.Guarded && book.ByKey[s.Treasure].Level == 1 && book.ByKey[s.Treasure].Kind == "art"
+        TreasureSpot spot = book.Spots.Values.Where(s => !s.Guarded && s.Treasure.Length > 0 && book.ByKey[s.Treasure].Level == 1 && book.ByKey[s.Treasure].Kind == "art"
             && book.ByKey[s.Treasure].Discovery != 0).OrderBy(s => s.Id).First();
         TreasureDefinition treasure = book.ByKey[spot.Treasure];
         OnServer(s => { s.TreasureMaps.Single().Spot = spot.Id; s.TreasureMaps.Single().Treasure = spot.Treasure; return 0; });

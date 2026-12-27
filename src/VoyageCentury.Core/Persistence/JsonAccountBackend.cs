@@ -18,9 +18,9 @@ public sealed class JsonAccountBackend : IAccountBackend
 
     public Dictionary<string, AccountRecord> Load()
     {
-        if (File.Exists(_path))
+        if (AtomicFile.Read(_path) is { } saved)
         {
-            return JsonSerializer.Deserialize<Dictionary<string, AccountRecord>>(File.ReadAllText(_path), EmulatorSettings.Json) ?? [];
+            return JsonSerializer.Deserialize<Dictionary<string, AccountRecord>>(saved, SavedText.Json) ?? [];
         }
         if (_legacyPath != null && File.Exists(_legacyPath))
         {
@@ -39,19 +39,16 @@ public sealed class JsonAccountBackend : IAccountBackend
         return [];
     }
 
-    public void Save(Dictionary<string, AccountRecord> accounts)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        string temporary = _path + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(accounts, EmulatorSettings.Json));
-        File.Move(temporary, _path, overwrite: true);
-    }
+    public void Save(Dictionary<string, AccountRecord> accounts) => Save(accounts, []);
+
+    public void Save(Dictionary<string, AccountRecord> accounts, IReadOnlyList<(string Path, string Text)> others)
+        => AtomicFile.WriteTogether(_path, [(_path, JsonSerializer.Serialize(accounts, EmulatorSettings.Json)), .. others]);
 
     public void Backup(string tag)
     {
-        if (!File.Exists(_path)) return;
+        if (AtomicFile.Read(_path) is not { } saved) return;
         string copy = $"{_path}.{tag}-{DateTime.Now:yyyyMMdd-HHmmss}.bak";
-        File.Copy(_path, copy, overwrite: true);
+        File.WriteAllText(copy, saved);
         Log.Info("Accounts", $"Backed up the account file to {copy}");
     }
 
@@ -91,6 +88,7 @@ public sealed class JsonAccountBackend : IAccountBackend
             Bank = Number("bank", 0),
             Scene = Number("scene", 0),
             FullPriceVersion = 0,
+            DrawingRefundVersion = 0,
         };
         if (source["pos"] is JsonArray position && position.Count >= 2)
         {

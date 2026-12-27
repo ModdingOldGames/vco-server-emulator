@@ -359,6 +359,9 @@ public sealed class OriginalClientAudit2Tests
         Assert.True(await client.PumpUntilAsync(() => { lock (raw) return raw.Any(m => m.Id == ServerMsg.TableCreate && Encoding.Latin1.GetString(m.Body, 2, 16).TrimEnd('\0') == "MakingItem"); }, Wait),
             "MakingItem was not announced again after learning");
         Assert.Contains(client.World.Table("MakingItem")!.Rows, row => Equals(row[1], "SKILL_SEWING"));
+        // the Compose window lists the crafts of the Skill table: a normal lesson puts Sewing there at once, no new login needed
+        var skills = client.World.Table("Skill")!;
+        Assert.Contains(skills.Rows, row => Equals(row[skills.ColumnIndex("Name")], "SKILL_SEWING") && Convert.ToInt32(row[skills.ColumnIndex("Level")]) > 0);
 
         client.Command("QMI IDName00003835");
         ScriptMessage? needs = null;

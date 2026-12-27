@@ -41,6 +41,7 @@ public sealed partial class ClientSession
         // with SkillAdv and UniqueSkill already populated. Replace their rows so
         // each UseUniqueSkill index still matches the saved skill list.
         SendSkillState();
+        if (Character.WorkRoute > 0) SendRouteTree();
         Send(ChatPackets.Script(0, "PopSelectWorkWnd"), "(route window)");
     }
 
@@ -113,6 +114,28 @@ public sealed partial class ClientSession
 
     public int WorkPoints(string pool) => Math.Max(0, WorkPointsEarned(pool) - WorkPointsSpent(pool));
 
+    /// <summary>The levels of the special skills bought with profession points.</summary>
+    private Dictionary<string, int> WorkStuntLevels()
+        => Character.UniqueSkills.Where(e => WorkStuntCatalog.Find(e.Key) != null).GroupBy(e => WorkStuntCatalog.Find(e.Key)!.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Max(e => e.Level), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The tree of the character's profession for the route window, before it opens: "usRoute" (it replaces the list) and
+    /// "usRoute+" with four words a skill: "&lt;key&gt; &lt;highest level&gt; &lt;points to spend on its page first&gt; &lt;key=level,...&gt;" ("-" for
+    /// none). The 0.70 client does not know the word and ignores it.
+    /// </summary>
+    private void SendRouteTree()
+    {
+        var parts = new List<string> { "" };
+        foreach (WorkStuntNode node in WorkStuntCatalog.Nodes.Values.Where(n => n.Profession == Character.WorkRoute))
+        {
+            string entry = $" {node.Key} {node.MaxLevel} {node.Points} {(node.Requires.Count == 0 ? "-" : string.Join(",", node.Requires.Select(r => $"{r.Key}={r.Level}")))}";
+            if (parts[^1].Length + entry.Length > TutorListLength) parts.Add("");
+            parts[^1] += entry;
+        }
+        for (int i = 0; i < parts.Count; i++) Send(ChatPackets.Script(0, (i == 0 ? "usRoute" : "usRoute+") + parts[i]), "(profession tree)");
+    }
+
     /// <summary>WorkType, SeaPoints / LandPoints / MakePoints and the ADD_US_* bonuses (0 [server]) of the route windows.</summary>
     public void RefreshWorkProperties()
     {
@@ -137,7 +160,8 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// The route window's btnSure: "WorkUSKill &lt;KEY&gt; &lt;levels&gt; &lt;KEY&gt; &lt;levels&gt; ..." [RE]. All raises are checked first
-    /// (route chosen, known key, highest level, prerequisites, one point of the key's pool per level); then applied together.
+    /// (route chosen, a skill of this profession's tree, highest level, one point of the key's pool per level, and what the tree asks
+    /// for: other skills and points already spent on the page, in whatever order it can be learned); then applied together.
     /// </summary>
     public string RaiseWorkStunts(IReadOnlyList<(string Key, int Levels)> raises)
         => RaiseWorkStunts(raises, out _);
@@ -155,23 +179,25 @@ public sealed partial class ClientSession
             wanted[stunt.Key] = wanted.GetValueOrDefault(stunt.Key) + levels;
         }
         if (wanted.Count == 0) return "Nothing to learn.";
-        int After(string key) => WorkStuntLevel(key) + wanted.GetValueOrDefault(key);
         foreach ((string key, int levels) in wanted)
         {
             WorkStunt stunt = WorkStuntCatalog.Find(key)!;
-            if (After(key) > stunt.MaxLevel) return $"{stunt.Title} is at its highest level ({stunt.MaxLevel}).";
-            foreach ((string need, int needLevel) in stunt.Requires)
-            {
-                int have = need.StartsWith("SKILL_", StringComparison.Ordinal) ? SkillLevel(need) : After(need);
-                if (have < needLevel)
-                    return $"{stunt.Title} needs {(WorkStuntCatalog.Find(need)?.Title ?? need)} level {needLevel} (you have {have}).";
-            }
+            if (WorkStuntCatalog.Node(Character.WorkRoute, key) is not { } node) return $"{stunt.Title} is not a special skill of your profession.";
+            if (WorkStuntLevel(key) + levels > node.MaxLevel) return $"{stunt.Title} is at its highest level ({node.MaxLevel}).";
         }
         foreach (IGrouping<string, KeyValuePair<string, int>> pool in wanted.GroupBy(pair => WorkStuntCatalog.Find(pair.Key)!.Pool))
         {
             int need = pool.Sum(pair => pair.Value);
             if (need > WorkPoints(pool.Key))
                 return $"That needs {need} {pool.Key.ToLowerInvariant()} point(s); you have {WorkPoints(pool.Key)}.";
+        }
+        if (WorkStuntTree.Raise(Character.WorkRoute, WorkStuntLevels(), wanted) is { } lack)
+        {
+            string title = WorkStuntCatalog.Find(lack.Key)!.Title;
+            if (lack.Reason == "skill") return $"{title} needs {WorkStuntCatalog.Find(lack.Other)!.Title} level {lack.Want} (you have {lack.Have}).";
+            return WorkStuntCatalog.Find(lack.Key)!.Sea
+                ? $"{title} needs {lack.Want} points spent on Sea Battle skills first ({lack.Have} so far)."
+                : $"{title} needs {lack.Want} points spent on Land Battle skills first ({lack.Have} so far).";
         }
         foreach ((string key, int levels) in wanted)
         {
@@ -376,7 +402,7 @@ public sealed partial class ClientSession
     }
 
     private string NationOf(CharacterRecord? record)
-        => record == null ? "" : Context.World.FindPlayer(record.Name)?.Properties.Text("CountryName") ?? "";
+        => record == null ? "" : Nations.NationOf(record, Rule.Nobility);
 
     public string FleetCommand(string verb, string[] args)
     {
@@ -825,6 +851,7 @@ public sealed partial class ClientSession
                 if (price > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice} silver coins.");
                 if (OwnLots().Count >= Systems070Directory.LotsPerSeller) return Refuse($"You can have {Systems070Directory.LotsPerSeller} lots up at once: take one back or wait until one sells.");
                 if (_consign is not { } consigned || OwnSlots(consigned.View) is not { } bag || !bag.TryGetValue(consigned.Slot, out ItemStack? item) || item.Name != consigned.Item
+                    || item.Found != (_consigned?.Found == true)
                     || (Economy.ItemQuality.Distinct(item) || Economy.ItemQuality.Distinct(_consigned)) && !ReferenceEquals(item, _consigned))
                 {
                     ClearConsign();

@@ -35,7 +35,7 @@ public sealed class NpcNamesTests(ServerFixture fixture)
         finally { File.Delete(path); }
         Assert.Equal("Nico, Skill Tutor", NpcNameTable.Label("Nico", "Skill Tutor", "Skill Tutor"));
         Assert.Equal("Nico the Skill Tutor", NpcNameTable.Called("Nico", "Skill Tutor", "Skill Tutor"));
-        Assert.Equal("Caroline", NpcNameTable.Label("Caroline", "", "Caroline"));
+        Assert.Equal("Jarolim", NpcNameTable.Label("Jarolim", "", "Jarolim"));
         Assert.Equal("Skill Tutor", NpcNameTable.Label("", "", "Skill Tutor"));
     }
 
@@ -64,7 +64,8 @@ public sealed class NpcNamesTests(ServerFixture fixture)
     {
         GameData data = fixture.Server!.Context.Data;
         var rows = Table.ToDictionary(r => r.Id);
-        foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Board.Length == 0)) // the bounty boards are things, not persons
+        // the bounty boards are things, not persons; the people of the companies' stories (898...) bring name and title along in companies.json
+        foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Board.Length == 0 && n.Id / 1000 != 898))
         {
             Assert.True(npc.Name.Length > 0);
             string id = data.Events.NpcIds.TryGetValue(npc.Id, out var e) ? "event:" + e.Npc.Key : npc.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);

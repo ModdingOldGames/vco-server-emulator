@@ -106,6 +106,35 @@ public sealed class ShipServiceTests
         foreach (string line in Log(client)) _output.WriteLine(line);
     }
 
+    /// <summary>A new name costs nothing at the Shipyard Boss and in the ship window, and no line names a price (Soldier96).</summary>
+    [ClientInstallFact]
+    public async Task A_new_name_for_the_ship_is_free_at_the_shipyard_and_in_the_ship_window()
+    {
+        using GameClient client = await JoinAsync("shipname");
+        ClientSession session = Session(client);
+        client.Say("/go 1024002");
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024002 && client.World.Self.MoveCount > 0, Wait), "not in Athens Port");
+        await Pump(client, 500);
+        long money = OnServer(() => { session.SetMoney(7); return session.Money; });
+
+        // the ship window: the command alone
+        client.RenameShip("Sea Horse");
+        Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipName) == "Sea Horse", Wait), "not renamed: " + string.Join(" | ", Log(client).TakeLast(8)));
+        Assert.Equal(money, OnServer(() => session.Money));
+
+        // the Shipyard Boss: the line, the box, the same command
+        var yard = Context.Data.Npcs.Values.First(n => n.Scene == 1024002 && n.Name == "Shipyard Boss");
+        client.Interact(yard.Id);
+        Assert.True(await client.PumpUntilAsync(() => client.World.Dialogue?.Entries.Any(line => line.Number == ShipyardOption.Rename) == true, Wait), "no shipyard menu");
+        Assert.Equal("Rename the ship", client.World.Dialogue!.Entries.First(line => line.Number == ShipyardOption.Rename).Text);
+        client.ChooseOption(yard.Id, ShipyardOption.Rename);
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "script ShowRenameShip"), Wait), "no box for the name");
+        client.RenameShip("Sea Star");
+        Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipName) == "Sea Star", Wait), "not renamed: " + string.Join(" | ", Log(client).TakeLast(8)));
+        Assert.Equal(money, OnServer(() => session.Money));
+        Assert.False(Heard(client, "not enough money"));
+    }
+
     /// <summary>SHIP-02/03: the ship has its own Equip page; gear and articles move between bag and ship within the loads.</summary>
     [ClientInstallFact]
     public async Task Articles_move_between_the_bag_and_the_ships_own_pages()

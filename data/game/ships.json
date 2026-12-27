@@ -1,6 +1,8 @@
 {
   "Rules": {
-    "FleetMax": 4,
+    "FleetMax": 8,
+    "BotFleetMax": 4,
+    "ShipSalePercent": 20,
     "Port": "Athens",
     "RebuildTiers": [
       1
@@ -49,6 +51,8 @@
     "ArmourBattleMaxPercent": 33,
     "ArmourBattleGapSeconds": 120,
     "RamProofAgainstNpcRams": true,
+    "MastSailPercent": 3,
+    "HelmTurnPercent": 3,
     "SoldTiers": [
       0
     ]

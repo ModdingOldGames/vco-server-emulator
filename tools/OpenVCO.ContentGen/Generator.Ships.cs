@@ -61,6 +61,8 @@ public sealed class ShipOut
     public int? SecondSkill { get; set; }
     /// <summary>Profession (0.70 skill route 1-5) a profession flagship needs; null = anybody.</summary>
     public int? Profession { get; set; }
+    /// <summary>A hull only NPC ships sail: no yard sells it or rebuilds to it; a captain who owns one keeps it.</summary>
+    public bool? NpcOnly { get; set; }
 }
 
 /// <summary>A rebuild step the generator adds (0.70 tiers 11-12): silver, material levels, extra items, ports.</summary>

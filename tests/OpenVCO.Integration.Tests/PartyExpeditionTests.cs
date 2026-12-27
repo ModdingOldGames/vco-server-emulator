@@ -13,14 +13,14 @@ public sealed partial class PartySummonTests
 {
     private static readonly TimeSpan PartyWait = TimeSpan.FromSeconds(15);
 
-    private async Task<(EmbeddedServer Server, GameClient Client, ClientSession Leader, ClientSession[] Bots)> InviteCrew(int count = 2)
+    private async Task<(EmbeddedServer Server, GameClient Client, ClientSession Leader, ClientSession[] Bots)> InviteCrew(int count = 2, int summonSeconds = 900)
     {
         (EmbeddedServer server, _) = await StartAsync(p =>
         {
             p.Size = 4;
             p.MaxFullBots = 4;
             p.InitialAgeDaysMax = 0; // keep recruits in range of the new captain's level for invitations
-            p.FollowSummonSeconds = 900; // no delayed teleport can mask an entry failure
+            p.FollowSummonSeconds = summonSeconds; // 900: no delayed teleport can mask an entry failure
         });
         try
         {
@@ -60,6 +60,7 @@ public sealed partial class PartySummonTests
         Assert.Equal((6.25f, 17f), PartyFormation.Slot(10, 20, 900, 4, false));
         Assert.Equal((8.5f, 14f), PartyFormation.Slot(10, 20, 0, 1, false, retreat: true));
         Assert.Equal((18.4f, 6f), PartyFormation.Slot(10, 20, 0, 2, true));
+        Assert.Equal((12.1f, 16.5f), PartyFormation.Slot(10, 20, 0, 2, true, ocean: true));
     }
 
     [ClientInstallFact]

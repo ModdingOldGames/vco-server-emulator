@@ -50,7 +50,7 @@ public static class Nations
 
     /// <summary>
     /// The noble titles of the ranks a record has already risen to: a rank none of whose titles is in the list (records from
-    /// before the titles were kept) gets the home nation's title, free of charge. A title the record holds from any court
+    /// before the titles were kept) gets its own nation's title, free of charge. A title the record holds from any court
     /// counts, so nobody gets a second one for the same rank. True when the record changed.
     /// </summary>
     public static bool EnsureTitles(CharacterRecord record, NobilityRules rules)
@@ -59,12 +59,71 @@ public static class Nations
         for (int rank = 1; rank <= Math.Min(record.Rank, rules.MaxRank); rank++)
         {
             if (rules.TitlesOfRank(rank).Any(record.Titles.Contains)) continue;
-            record.Titles.Add(rules.Title(rank, rules.Ladder(rules.HomeNation)));
+            record.Titles.Add(rules.Title(rank, rules.Ladder(NationOf(record, rules))));
             changed = true;
         }
         return changed;
     }
+
+    /// <summary>The nation a character belongs to: the one it joined at a ruler, else the home nation every character starts with.</summary>
+    public static string NationOf(CharacterRecord record, NobilityRules rules) => record.Nation.Length > 0 ? record.Nation : rules.HomeNation;
+
+    /// <summary>
+    /// A bot's own nation: that of its home port, else one that keeps by its name, a quarter of them Greek and the rest spread
+    /// over the courts (no pirates). Only for show (a captain's info, the guild list): it costs and changes nothing else. A bot
+    /// that has a nation keeps it. Returns true when something changed.
+    /// </summary>
+    public static bool SettleBot(CharacterRecord record, string homeNation, NobilityRules rules)
+    {
+        if (record.Nation.Length > 0) return false;
+        List<string> courts = rules.Courts.Select(court => court.Nation).Where(nation => rules.Ladder(nation) != "Pirate").ToList();
+        uint hash = 2166136261;
+        foreach (char letter in record.Name) hash = (hash ^ char.ToLowerInvariant(letter)) * 16777619;
+        hash ^= hash >> 15;
+        record.Nation = homeNation.Length > 0 ? homeNation
+            : hash % 4 == 0 || courts.Count == 0 ? rules.HomeNation : courts[(int)(hash / 4 % (uint)courts.Count)];
+        return true;
+    }
+
+    /// <summary>
+    /// The noble titles a record holds, of any ladder. "Doctor" is a rank of the Chinese ladder and a skill title as well: with
+    /// the skill's lower titles in the list it is the skill's (they are applied for in order).
+    /// </summary>
+    public static List<string> NobleTitles(CharacterRecord record, NobilityRules rules)
+    {
+        var noble = Enumerable.Range(1, rules.MaxRank).SelectMany(rules.TitlesOfRank).ToHashSet(StringComparer.Ordinal);
+        return record.Titles.Where(title => noble.Contains(title) && !SkillTitles.Skills.Any(skill =>
+        {
+            int rung = SkillTitles.Of(skill).ToList().IndexOf(title);
+            return rung >= 0 && SkillTitles.Of(skill).Take(rung).All(record.Titles.Contains);
+        })).ToList();
+    }
+
+    /// <summary>What keeps a captain from joining a nation now.</summary>
+    public static CitizenRefusal MayJoin(CharacterRecord record, string nation, long silver, NobilityRules rules)
+        => nation.Length == 0 || NationOf(record, rules) == nation ? CitizenRefusal.Same
+            : Of(record, nation) < rules.CitizenAmity(nation) ? CitizenRefusal.Amity
+            : silver < rules.CitizenFee ? CitizenRefusal.Silver : CitizenRefusal.None;
+
+    /// <summary>
+    /// Makes the record a citizen of another nation: rank 0, no noble title any more (the one worn included), and the amity with
+    /// the nation it leaves at 0; an amity below 0 stays, so that leaving is no pardon. Reputation, skill titles and the amity
+    /// with the others stay. The caller has asked <see cref="MayJoin"/> and takes the fee. Returns the lost titles.
+    /// </summary>
+    public static List<string> ChangeNation(CharacterRecord record, string nation, NobilityRules rules)
+    {
+        string old = NationOf(record, rules);
+        List<string> lost = NobleTitles(record, rules);
+        if (Of(record, old) > 0) record.NationAmity[old] = 0;
+        record.Titles.RemoveAll(lost.Contains);
+        if (lost.Contains(record.Title)) record.Title = "";
+        record.Rank = 0;
+        record.Nation = nation;
+        return lost;
+    }
 }
+
+public enum CitizenRefusal { None, Same, Amity, Silver }
 
 /// <summary>
 /// data/game/quest-amity.json: the nations a quest's reward raises or lowers amity with (IGG 2009 quest guide, matched by

@@ -43,6 +43,14 @@ public sealed class WorldGameplayRc10Tests
         lock (list) return list.Any(text => text.Contains(fragment, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Beaten down by a guard: waits for the fall and presses the arrest window's button.</summary>
+    private static async Task<bool> LedToPrisonAsync(GameClient client)
+    {
+        if (!await client.PumpUntilAsync(() => client.World.Self.Int("Dead") == 1, TimeSpan.FromSeconds(60))) return false;
+        client.Command("GoHome Dead");
+        return await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, Wait);
+    }
+
     private static async Task Pump(GameClient client, int ms = 400) => await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(ms));
 
     private static async Task GoAsync(GameClient client, int scene)
@@ -106,7 +114,7 @@ public sealed class WorldGameplayRc10Tests
         OnServer(_ => { ClientSession s = Session("Itguardrogue"); s.Character.Notoriety = PvpRules.Default.PinkNotoriety; return 0; });
         await TeleportAsync(rogue, guard.X + 3f, guard.Z);
         Assert.True(await rogue.PumpUntilAsync(() => Heard(rogue, "in the name of the law"), Wait), "the guard did not set on a pink name");
-        Assert.True(await rogue.PumpUntilAsync(() => rogue.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "not arrested");
+        Assert.True(await LedToPrisonAsync(rogue), "not arrested");
         Assert.True(OnServer(_ => Session("Itguardrogue").Imprisoned && Session("Itguardrogue").Hp > 0), "knocked out instead of arrested");
         rogue.Say("/release");
         await Pump(rogue, 500);
@@ -123,7 +131,7 @@ public sealed class WorldGameplayRc10Tests
         var experience = OnServer(_ => (Session("Itguardhitter").SkillLevel("SKILL_HAND"), Session("Itguardhitter").Character.SkillExperience.GetValueOrDefault("SKILL_HAND")));
         await TeleportAsync(client, guard.X + 1f, guard.Z);
         // a plain click talks to a guard (TownGuardsTests); the force attack (Ctrl+click) attacks it
-        // only a blow that lands offends, and a blow can miss: ten clicks were three or four punches, now and then all missed
+        // the first blow offends, whether it lands or not
         for (int i = 0; i < 60 && !Heard(client, "your name turns pink"); i++)
         {
             client.ForceAttack(guard.Id);
@@ -132,7 +140,7 @@ public sealed class WorldGameplayRc10Tests
         Assert.True(Heard(client, "your name turns pink"), "attacking a guard went unpunished");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("Notoriety") == PvpRules.Default.PinkNotoriety, Wait));
         Assert.Equal(experience, OnServer(_ => (Session("Itguardhitter").SkillLevel("SKILL_HAND"), Session("Itguardhitter").Character.SkillExperience.GetValueOrDefault("SKILL_HAND"))));
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "the guards did not arrest the attacker");
+        Assert.True(await LedToPrisonAsync(client), "the guards did not arrest the attacker");
         client.Say("/release");
         await Pump(client, 500);
     }

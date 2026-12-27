@@ -71,7 +71,8 @@ follows in an update.
 |---|---|
 | Supercargo's Coat, Treasure Fleet Lamellar | in |
 | Sounder's Vest 3490061/3490062 with the new heels | in since bundle-4 (branch `vest-heels`); no article wears it yet |
-| Gun Captain, Chainman, Lamp Carrier, Powder Hand, Boarder's Jerkin | later, unless packaged in time |
+| The companies' outfits for ranks 1 to 6, 3490051-3490086 (18 pairs) | after bundle-5 (branch `company-outfits-1226`); no article wears them yet |
+| The companies' six hats (4950021-026, 521-526), nine outside doors (4990021-029) | the same branch; no article and no door in a town uses them yet |
 
 Halls of the companies in London and Genoa: in since bundle-4 (branch `halls-1225`), no door leads in yet.
 

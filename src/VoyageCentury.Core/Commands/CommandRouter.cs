@@ -19,13 +19,13 @@ public sealed class CommandRouter
         "Contraband", "CreateCons", "CreateConsDept", "DepositMoney", "display", "DoAction", "EncashMoney", "ERROR",
         "FireSailor", "GetPlayerInfo", "GetRecvItem", "HandToShortcut", "ItemPwdLogin", "ItemPwdSet", "JoinCons",
         "KickOut", "MakingItem", "nt", "QMI", "QueryRebuildShip", "QuerySTObj", "RebuildShip", "RebuildStatuary",
-        "ReferConsTaskItem", "RemoveBlacklist", "RemoveFriend", "RemoveItem", "RemoveShortcut", "RemoveSM", "Repair", "AskRepair", "BoothPrice",
+        "ReferConsTaskItem", "RemoveBlacklist", "RemoveFriend", "RemoveItem", "RemoveShortcut", "RemoveSM", "Repair", "AskRepair", "BoothPrice", "BoothFind",
         "rm", "SailDye", "SaveItem", "SaveSM", "SeeMemory", "SeeMemoryNum", "SeeRw_List", "SeeRw_ListNum", "Select",
         "Sell", "SellCard", "SendItem", "SendMoney", "SendSM", "SetConsDept", "SetConsDuty", "SetConsTenet",
         "SetExchange", "SetTitle", "ShipDye", "ShortcutPage", "Skill", "StallBuy", "StallSell", "StartStall", "State",
         "StatueSetMessage", "TakeUp", "TeamInvite", "TeamObj", "TransferConsProffer", "Unlay", "UseTo",
         "UseToBoxItem", "UseUniqueSkill", "WarCitySetting",
-        "ChangePetName", "NoviceToNext", "PetCmd", "PetSkill", "ShowRewardInfo", "RecvSM", "RepairShip", "RenameShip", "ChangeShip", "NextAmmo",
+        "ChangePetName", "NoviceToNext", "PetCmd", "PetSkill", "ShowRewardInfo", "RecvSM", "RepairShip", "RenameShip", "ChangeShip", "FleetList", "SellShip", "NextAmmo",
         "ConsQuit", "ConsDismiss", "HandTo", "Chuck", "CloseConsApply", "ProcessConsApply", "ChangeConsWarState", "BeforeConsBid",
         // the offshore window dlgExitOffing (UILogic_Main [RE])
         "GoPort", "LeaveGroup",
@@ -38,14 +38,14 @@ public sealed class CommandRouter
 
     /// <summary>
     /// Slash commands every player may use: normal play (PvP, sieges, exploration, the pirates' bribe, leaving and
-    /// entering port), information (/where, /who, /version), the client's own character-pack choice (/charmodel), its clicks in our own rooms (/room) and /cmd, which
+    /// entering port), information (/where, /who, /version, /help), the client's own character-pack choice (/charmodel), its clicks in our own rooms (/room) and /cmd, which
     /// only runs word commands a client may send anyway (the GM words among them are checked again in &lt;see cref="Execute"/&gt;).
     /// Every other slash command is a GM / QA command (docs/gm-commands.md) and needs EmulatorSettings.Admin.
     /// </summary>
     public static readonly IReadOnlySet<string> PlayerSlashCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "/where", "/who", "/pk", "/duel", "/bounty", "/pvp", "/confess", "/guildwar", "/guilddonate", "/guildtask", "/guild", "/siege", "/sieges", "/explore", "/authenticate",
-        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/room", "/cmd", "/version",
+        "/sail", "/land", "/bribe", "/amity", "/charmodel", "/room", "/cmd", "/version", "/help", "/cheats",
     };
 
     /// <summary>Word commands (sent as text, or through /cmd) that are GM commands: SiegeStart starts a declared siege now,
@@ -112,6 +112,7 @@ public sealed class CommandRouter
             .Add(new GuildCommands())
             .Add(new GuildChatCommand())
             .Add(new FleetCommands())
+            .Add(new CompanyShipCommands())
             .Add(new EventCommands())
             .Add(new PvpCommands())
             .Add(new SiegeCommands())
@@ -147,10 +148,16 @@ public sealed class CommandRouter
         return command.Execute(session, words);
     }
 
-    /// <summary>A chat line starting with "/": GM commands (all but &lt;see cref="PlayerSlashCommands"/&gt;) only for admins.</summary>
+    /// <summary>A chat line starting with "/": only words in <see cref="CommandHelp.All"/>, and GM commands (all but &lt;see cref="PlayerSlashCommands"/&gt;) only for admins.</summary>
     public void Slash(ClientSession session, string[] words)
     {
         if (words.Length == 0) return;
+        if (CommandHelp.Find(words[0]) is not { } command)
+        {
+            CommandHelp.Unknown(session, words[0]);
+            return;
+        }
+        words = [command.Word, .. words[1..]]; // "/Give" is "/give"
         if (IsGmSlashCommand(words[0]) && !IsAdmin(session))
         {
             Refuse(session, string.Join(' ', words));

@@ -77,5 +77,6 @@ public sealed partial class CharacterRecord : IJsonOnDeserializing
     {
         ShipHullsVersion = 0;
         FullPriceVersion = 0;
+        DrawingRefundVersion = 0;
     }
 }

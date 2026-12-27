@@ -51,7 +51,7 @@ Sail to [[scene:1601002|Hurricane Island Beach]]. Captain Migna's crew, shipwrec
 
 - [[npc:28001|Tom]] sells the [[item:Prop00017|swamp map]] in his shop, the map you need to cross the marsh into the island. Each entry uses
   one map up. You need Bare-handed Fighting at 91 or more.
-- [[npc:28000|Captain Migna]] asks you to avenge her crew on the first floor's boss, and can reset your party's copy
+- [[npc:28000|Captain Migna]] asks you to avenge his crew on the first floor's boss, and can reset your party's copy
   when nobody is inside.
 - The island goes six floors deep. On the third floor the [[npc:28004|Old grave keeper]] trades a
   [[item:Prop00018|Key to grave]] for four [[item:propDJ3133|Guardian's Hearts]]; only one Cliff Valley Guardian lives in

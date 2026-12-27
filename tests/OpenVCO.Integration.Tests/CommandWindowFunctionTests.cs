@@ -114,8 +114,14 @@ public sealed class CommandWindowFunctionTests
             // Nothing for oneself.
             lock (Context.World.Sync) Assert.DoesNotContain(SelectionFunction.Exchange, Session(a).SelectionFunctionsFor(Session(a)));
 
-            // An NPC selection clears the functions.
-            Entity? npc = a.World.Nearest(EntityCategory.Npc, GameClient.Now);
+            // An NPC selection clears the functions. Not a guard: he keeps Force Attack (SendGuardSelection), and his patrol may
+            // make him the nearest one.
+            (float x, float z) = a.World.Self.PositionAt(GameClient.Now);
+            Entity? npc = a.World.Npcs.Where(e => Context.Data.Npcs.ContainsKey(e.Id)).MinBy(e =>
+            {
+                (float ex, float ez) = e.PositionAt(GameClient.Now);
+                return (ex - x) * (ex - x) + (ez - z) * (ez - z);
+            });
             if (npc != null)
             {
                 a.Interact(npc);

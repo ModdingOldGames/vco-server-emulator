@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using System.Text;
+using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Network;
@@ -36,14 +37,20 @@ public sealed class BotDirector
             }
             while (_bots.Count < count)
             {
-                List<string> names = _context.Data.Bots.Names;
                 int index = _bots.Count;
-                string name = EnterWorldHandler.BotPrefix + names[index % names.Count] + (index < names.Count ? "" : index.ToString());
+                string name = NameOf(_context.Settings, _context.Data, index);
                 var stop = CancellationTokenSource.CreateLinkedTokenSource(serverStopping);
                 _bots.Add((name, stop));
                 _ = RunBotAsync(name, index, stop.Token);
             }
         }
+    }
+
+    /// <summary>The name of hosted bot number index.</summary>
+    public static string NameOf(EmulatorSettings settings, GameData data, int index)
+    {
+        List<string> names = data.Bots.Names;
+        return EnterWorldHandler.BotPrefix + names[index % names.Count] + (index < names.Count ? "" : index.ToString());
     }
 
     private async Task RunBotAsync(string name, int index, CancellationToken cancellationToken)

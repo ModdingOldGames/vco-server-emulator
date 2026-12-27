@@ -93,6 +93,17 @@ public sealed class SkillTutorTests
         Assert.StartsWith("9% chance to block", StuntEffects.Effect("US_AXE2", 3, inputs));
         Assert.StartsWith("for 40 s:", StuntEffects.Effect("US_ATTACK", 2, inputs));
         Assert.Equal(1, all.Single(info => info.Key == "US_SWORD4").MaxLevel);
+        // Rapid Repair: weapons and clothes by name, 300 s at level 1 and 20 s less with every further one
+        foreach (string repair in new[] { "US_FOUNDRY3", "US_SEWING3" })
+        {
+            StuntEffects.Info info = all.Single(i => i.Key == repair);
+            Assert.Equal(200, info.SpCost);
+            Assert.Equal(10, info.MaxLevel);
+            Assert.All(info.Levels, line => Assert.Contains(repair == "US_FOUNDRY3" ? "all weapons" : "clothes and hats", line));
+            Assert.Equal(Enumerable.Range(0, 10).Select(i => $"after {300 - 20 * i} s"), info.Levels.Select(line => line[line.IndexOf("after", StringComparison.Ordinal)..]));
+        }
+        Assert.Equal("Rapid Repair: Weapons", _fixture.Server!.Context.Data.NameOf("US_FOUNDRY3"));
+        Assert.Equal("Rapid Repair: Clothes", _fixture.Server!.Context.Data.NameOf("US_SEWING3"));
         // Wounding Shot's level now lengthens the hold (0.2 s a level above 1)
         Assert.Equal(4.8, ClientSession.WoundingHoldFor(10, 0), 3);
         Assert.Equal(3.0, ClientSession.WoundingHoldFor(1, 0), 3);

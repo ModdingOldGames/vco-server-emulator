@@ -68,7 +68,8 @@ lower than yours also costs you 5 % of the difference.
 - Notoriety fades by one point for every two hours you spend online (time in prison does not count).
 - **Resipiscence** turns a **Pink** name Blue for free: click the Resipiscence icon in the Command window and keep still
   for three minutes. Moving, or being attacked (even by a monster), stops it and you have to start again. Only a Pink
-  name can be repented; a Red one is paid for in prison or fades with time.
+  name can be repented; a Red one is paid for in prison or fades with time. Do it well away from any guard, also those
+  at a suburb's gate: one who sees a Pink name takes you to prison.
 - In a hurry, a priest forgives a Pink name at once for 1,000 silver: stand within a few metres of one (for example the
   [[npc:130|Priest]] in [[scene:1024006|Athens Church]] or the [[npc:20108|Priest]] in [[scene:1012001|Seville City]])
   and type `/confess`.
@@ -112,8 +113,9 @@ to his post (a patrol to its round, which it walks on). Tortue's guards leave pi
 <!-- /gen -->
 
 The guard numbers are server values *(est.)*. A guard's blow never kills you: the blow that would knock you out arrests
-you instead, and you are taken to prison with a quarter of your HP. Striking a guard (Ctrl+click, the force attack, on an
-honest name) makes you Pink, and then he fights you. Guards give no EXP and no spoils.
+you instead. You lie there and a window tells you why and for how long; press "To the prison", or the guards take you after
+60 seconds. Attacking a guard (Ctrl+click, the force attack, on an honest name) makes you Pink even if the blow misses, and
+then he fights you. Guards give no EXP and no spoils.
 
 ![A guard at the Athens suburb gate](shot:pvp-suburb-guards.png)
 
@@ -129,16 +131,16 @@ to [[scene:1024005|Athens Prison]] and the iron door stays locked until your ter
 | 1 | none (attack only) | 2 h |
 | 2 | 1 | 2 h |
 | 3 | 2 | 8 h |
-| 4 | 3 | 18 h |
-| 5 | 4 | 32 h |
-| 6 | 5 | 50 h |
+| 4 | 3 | 8 h |
+| 5 | 4 | 8 h |
+| 6 | 5 | 8 h |
 <!-- /gen -->
 
-Term = 120 minutes x murders x murders, where murders = notoriety - 1 (at least 1). **Only time you spend online counts:**
-log out and the term waits for you. On arrest your notoriety goes back to 0 and your PK switch is turned off; an arrest
+Term = 120 minutes x murders x murders, where murders = notoriety - 1 (at least 1), but never more than 8 hours.
+**Only time you spend online counts:** log out and the term waits for you. On arrest your notoriety goes back to 0 and your PK switch is turned off; an arrest
 for a nation's hostility resets that standing to 0 too. When you are released you are set down in
-[[scene:1024001|Athens City]]. There is no way to break out: the *(BBO)* help's jailbreak with mouse teeth has no
-counterpart in the *(0.70)* game, which has no mice to catch.
+[[scene:1024001|Athens City]]. There is no way to break out: the first Chinese version of
+2005 had rats whose teeth opened a way out, but the *(0.70)* game keeps only their names.
 
 ![Inside Athens Prison](shot:pvp-athens-prison.png)
 

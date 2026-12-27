@@ -127,7 +127,8 @@ public sealed partial class SeaWorld
 
     /// <summary>Any enemy ship left in a battle copy: NPC ships not sunk nor gone, or a captain at war with this one.</summary>
     private bool EnemiesLeft(OpenSeaBattle battle)
-        => _ships.Values.Any(ship => ship.Definition.Copy == battle.Copy.Id && ship.Definition.Scene == battle.Scene && !ship.Dead && !ship.Gone);
+        => QuestBattleHolds(battle) || _ships.Values.Any(ship => ship.Definition.Copy == battle.Copy.Id && ship.Definition.Scene == battle.Scene && !ship.Dead && !ship.Gone
+            && ship.Definition.BattleSide != SeaBattleSide.Ally && !ship.Definition.Protected);
 
     private void TickOpenSea(List<ClientSession> sailors, long now)
     {

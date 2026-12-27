@@ -45,6 +45,13 @@ public sealed class ItemStack
     /// the price, however cheaply the article can be made (GameData.SellBackOf). A home-made piece never has it.</summary>
     public bool FullPrice { get; set; }
 
+    /// <summary>Trade goods and high-level gear that dropped or came as a reward (FoundGoods): a Trader pays half for such goods, a shop
+    /// a tenth for such gear, whoever holds them. Never set on what was bought or made, nor on anything from saves older than the mark.</summary>
+    public bool Found { get; set; }
+
+    /// <summary>A profession outfit got in exchange for another (ProfessionOutfits): a merchant pays at most what he paid for that one; 0 = as usual.</summary>
+    public int SellsFor { get; set; }
+
     /// <summary>The pet a whistle holds (docs/pets.md): it travels with the whistle through trades, mail and storage.</summary>
     public PetRecord? Pet { get; set; }
 
@@ -52,7 +59,7 @@ public sealed class ItemStack
     /// character keeps the records of the maps carried (CharacterRecord.TreasureMaps), so there this is null.</summary>
     public List<TreasureMapRecord>? Maps { get; set; }
 
-    public ItemStack Clone() => new() { Name = Name, Photo = Photo, Amount = Amount, Cost = Cost, Wear = Wear, MaxLoss = MaxLoss, FullPrice = FullPrice, Bonus = Bonus == null ? null : new(Bonus), Pet = Pet?.Clone(), Maps = Maps == null ? null : [.. Maps] };
+    public ItemStack Clone() => new() { Name = Name, Photo = Photo, Amount = Amount, Cost = Cost, Wear = Wear, MaxLoss = MaxLoss, FullPrice = FullPrice, Found = Found, SellsFor = SellsFor, Bonus = Bonus == null ? null : new(Bonus), Pet = Pet?.Clone(), Maps = Maps == null ? null : [.. Maps] };
 }
 
 public sealed class ShortcutEntry
@@ -87,6 +94,8 @@ public sealed partial class CharacterRecord
     public int Reputation { get; set; }
     public int Amity { get; set; }
     public int Rank { get; set; }
+    /// <summary>The Profession Mentor has exchanged this captain's outfits of other professions (once, ClientSession.OutfitExchange).</summary>
+    public bool OutfitsExchanged { get; set; }
     public int WarehouseLoad { get; set; }
     public int LastPort { get; set; }
     public int RulesVersion { get; set; }

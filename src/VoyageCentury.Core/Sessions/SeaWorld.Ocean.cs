@@ -128,7 +128,7 @@ public sealed partial class SeaWorld
         captain.SystemMessage($"The {definition.Name} engages you: {ClientSession.BattleMovedText(place)}.", SystemMessageKind.System);
 
         (float x, float z) = captain.Mover!.Now();
-        double angle = Random.NextDouble() * Math.PI * 2;
+        double angle = StartBearing(captain);
         float sx = x + (float)Math.Sin(angle) * Combat.Encounters.SpawnDistance, sz = z + (float)Math.Cos(angle) * Combat.Encounters.SpawnDistance;
         (sx, sz) = Afloat(captain.Scene, sx, sz);
         SeaNpcDefinition copy = definition.Clone();

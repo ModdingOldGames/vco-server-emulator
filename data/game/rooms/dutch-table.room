@@ -1,0 +1,55 @@
+# made by ItemModelCheck room; do not edit
+room 1 1990013 dutch-table dungeon
+state dress copy dinner|books
+state course copy 0|1|2|3
+state study copy shut|open
+place entrance 4.5 0 1.6 0 0
+place exit 4.5 0 0.45 180 0.7
+place seat_guest 4.5 0 8.95 0 0
+place story_host 4.5 0 15.25 180 0
+place look_1 2.4 0 15.9 315 0
+place look_2 7.4 0 8 90 0
+place look_3 13.9 0 11.9 90 0
+place story_servant 1.2 0 8.2 60 0
+block hall_bench 6.705 2.4 0.692 0.227 270 0 0.487 -
+block hall_cupboard 2.55 3.9 0.605 0.475 90 0 1.07 -
+block dining_table 4.5 12.001 0.675 2.574 0 0 0.8 -
+block chair_1 3.45 10.6 0.225 0.245 90 0 1.29 -
+block chair_2 3.45 12 0.225 0.245 90 0 1.29 -
+block chair_3 3.45 13.4 0.225 0.245 90 0 1.29 -
+block chair_4 5.55 10.6 0.225 0.245 270 0 1.29 -
+block chair_5 5.55 12 0.225 0.245 270 0 1.29 -
+block chair_6 5.55 13.4 0.225 0.245 270 0 1.29 -
+block fireplace 0.66 12 1.8 0.8 90 0 4.8 -
+block tall_clock 8.75 15.6 0.29 0.24 270 0 2.64 -
+block model_cupboard 8.5 7.9 0.605 0.475 270 0 1.07 -
+block sideboard 8.713 14.2 0.85 0.288 270 0 1.419 -
+block tea_chest 1.459 16.62 0.42 0.33 20 0 0.562 -
+block study_door 9.5 12 1 0.07 90 0 2.8 study=shut
+block study_desk 12.5 14.3 0.575 0.575 180 0 0.91 -
+block study_armchair 12.5 13.2 0.39 0.42 0 0 1.18 -
+block ledger_shelf_south 12.5 8.258 1.1 0.203 0 0 2.34 -
+block ledger_shelf_west 10.258 9.6 1.1 0.203 90 0 2.34 -
+walk 2 0 0 7 0 0 7 0 5
+walk 2 0 0 7 0 5 2 0 5
+walk 3 0 5 6 0 5 6 0 6
+walk 3 0 5 6 0 6 3 0 6
+walk 0 0 6 9 0 6 9 0 18
+walk 0 0 6 9 0 18 0 0 18
+walk 9 0 11 10 0 11 10 0 13
+walk 9 0 11 10 0 13 9 0 13
+walk 10 0 8 15 0 8 15 0 15
+walk 10 0 8 15 0 15 10 0 15
+solid
+tri 0.9 0 13.8 0.9 4.8 13.8 0.9 4.8 10.2
+tri 0.9 0 13.8 0.9 4.8 10.2 0.9 0 10.2
+tri 0 0 10.2 0 4.8 10.2 0 4.8 13.8
+tri 0 0 10.2 0 4.8 13.8 0 0 13.8
+tri 0 4.8 10.2 0.9 4.8 10.2 0.9 4.8 13.8
+tri 0 4.8 10.2 0.9 4.8 13.8 0 4.8 13.8
+tri 0 0 13.8 0.9 0 13.8 0.9 0 10.2
+tri 0 0 13.8 0.9 0 10.2 0 0 10.2
+tri 0 4.8 13.8 0.9 4.8 13.8 0.9 0 13.8
+tri 0 4.8 13.8 0.9 0 13.8 0 0 13.8
+tri 0 0 10.2 0.9 0 10.2 0.9 4.8 10.2
+tri 0 0 10.2 0.9 4.8 10.2 0 4.8 10.2

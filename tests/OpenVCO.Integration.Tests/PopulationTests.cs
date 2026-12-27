@@ -828,7 +828,11 @@ public sealed class PopulationTests
         GameData data = server.Context.Data;
         string[] made = data.ShopMadeCaps.Where(c => c.Value + 1 <= data.PriceOf(c.Key) * 0.7).OrderBy(c => c.Value).Take(2).Select(c => c.Key).ToArray();
         Assert.Equal(2, made.Length);
-        lock (server.Context.World.Sync) population.Record(bot)!.Money = Math.Max(20_000, data.ShopMadeCaps[made[1]] * 10);
+        lock (server.Context.World.Sync)
+        {
+            population.Record(bot)!.Money = Math.Max(20_000, data.ShopMadeCaps[made[1]] * 10);
+            bot.Hp = 1; // its simulated past (by the hour of the run) may end wounded, and a wounded bot rests for minutes first
+        }
         using GameClient player = await JoinAsync(server, "popbooth", "Booth");
         player.Say("/go 1024001");
         Assert.True(await WaitAsync(() => player.World.SceneId == 1024001, TimeSpan.FromSeconds(15), player));

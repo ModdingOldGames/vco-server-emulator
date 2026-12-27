@@ -409,7 +409,7 @@ public sealed partial class ArenaDirectory
         return cup.State switch
         {
             ArenaCup.Signup => $"{TypeName(type)} arena cup {cup.Id}: {cup.Entrants.Count} entrants ({string.Join(", ", cup.Entrants.Select(e => e.Label))}), starts in {Math.Max(0, cup.StartsAt - Now)} s.",
-            ArenaCup.Running => $"{TypeName(type)} arena cup {cup.Id} is under way: " + string.Join("; ", Enumerable.Range(1, cup.Size - 1).Where(u => cup.Units[u].A.Length > 0 && cup.Units[u].B.Length > 0 && cup.Units[u].Winner == 0).Select(u => $"{RoundName(cup, u)} {cup.Units[u].A} - {cup.Units[u].B}")),
+            ArenaCup.Running => $"{TypeName(type)} arena cup {cup.Id} is under way: " + string.Join(", ", Enumerable.Range(1, cup.Size - 1).Where(u => cup.Units[u].A.Length > 0 && cup.Units[u].B.Length > 0 && cup.Units[u].Winner == 0).GroupBy(u => RoundName(cup, u)).Select(g => g.Key + " " + string.Join(", ", g.Select(u => $"{cup.Units[u].A} - {cup.Units[u].B}")))),
             _ => $"{TypeName(type)} arena cup {cup.Id}: champion {cup.Champion}, runner-up {cup.RunnerUp}" + (cup.Third.Length > 0 ? $", third {cup.Third}, fourth {cup.Fourth}." : "."),
         };
     }

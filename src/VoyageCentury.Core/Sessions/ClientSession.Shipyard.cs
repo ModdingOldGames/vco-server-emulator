@@ -89,8 +89,9 @@ public sealed partial class ClientSession
             // Docker's. The trade window holds the ships for sale on its ship tab.
             (DialogueEntry.Option, ShipyardOption.Buy, "Buy cannons, ammunition and ships"),
             (DialogueEntry.Option, ShipyardOption.Repair, ShipRepairCost > 0 ? $"Repair hull and sail ({ShipRepairCost} silver)" : "Repair hull and sail"),
-            (DialogueEntry.Option, ShipyardOption.Rename, $"Rename the ship ({rules.RenamePrice} gold)"),
+            (DialogueEntry.Option, ShipyardOption.Rename, rules.RenamePrice > 0 ? $"Rename the ship ({rules.RenamePrice} gold)" : "Rename the ship"),
             (DialogueEntry.Option, FleetOption.Menu, "Rebuild and refit"),
+            (DialogueEntry.Option, FleetOption.Sell, "Sell a ship"),
             (DialogueEntry.Option, ShipyardOption.SailOff, "Sail off"),
             (DialogueEntry.Option, ShipyardOption.Leave, "Goodbye"),
         };
@@ -107,7 +108,7 @@ public sealed partial class ClientSession
             [
                 new(ShipyardOption.Buy, Note: "shop"),
                 new(ShipyardOption.Repair, Text: "Repair hull and sail", Note: ShipRepairCost > 0 ? $"{Silver(ShipRepairCost)} silver" : "", Why: ShipNeedsRepair ? "" : "nothing to repair"),
-                new(ShipyardOption.Rename, Text: "Rename the ship", Note: $"{Silver(rules.RenamePrice)} silver"),
+                new(ShipyardOption.Rename, Text: "Rename the ship", Note: rules.RenamePrice > 0 ? $"{Silver(rules.RenamePrice)} silver" : ""),
             ],
         }, entries, "(shipyard menu)");
         return true;
@@ -271,9 +272,9 @@ public sealed partial class ClientSession
     /// Net where the yard reaches tier 4, the High-level one from tier 8: mmorpg.com 2007 "L2 Venice/Genoa/Barcelona/Lisbon,
     /// L3 higher towns" [low], the tier step [estimate]). The masts and helms (generated GoodsType "Ship Part") are no longer
     /// sold here (rc10 player feedback "the mast and sail thing still in the shop although its not needed"): in 0.70 they are
-    /// Ship Building products of makingitem.ini, no 0.70 shipyard list sells them, and nothing consumes them since rebuilds
-    /// take silver, timber and metal only (FleetRules.RebuildShipParts 0, Soldier96 2026-12-18 SHIP-11). The articles and
-    /// their recipes stay in the data.
+    /// Ship Building products of makingitem.ini, no 0.70 shipyard list sells them, and rebuilds
+    /// take silver, timber and metal only (FleetRules.RebuildShipParts 0, Soldier96 2026-12-18 SHIP-11). Captains have them
+    /// fitted for a small bonus (Data/ShipParts.cs), so shipbuilders have buyers.
     /// </summary>
     private IEnumerable<string> ShipPartsSoldHere() => YardItemShelf(Context.Data, Gameplay.ShipyardOf(Scene)?.MaxTier ?? 10);
 
@@ -320,6 +321,8 @@ public sealed partial class ClientSession
         }
         else if (view == YardPartsView)
         {
+            // a mine this ship cannot lay: no question how many, the purchase itself gives the reason
+            if (SeaWeapons.Mine(name) is { } mine && MineRefusal(mine) != null) return ShipyardBuy(view, index, 1);
             price = Context.Data.PriceOf(name);
             most = 99;
         }
@@ -393,6 +396,12 @@ public sealed partial class ClientSession
         {
             // Soldier96 2026-12-18 SHIP-09: what the shipyard sells goes to the ship, never into the character's bag. Mines
             // load into the mine cell (ClientSession.ShipMine), a net is fitted, the rest waits on the ship's pages.
+            if (SeaWeapons.Mine(name) is { } wanted && MineRefusal(wanted) is { } unfit)
+            {
+                // a battle ship took 99 Time Mines it could never lay (Soldier96 2026-12-26)
+                SystemMessage(unfit, SystemMessageKind.Prompt);
+                return true;
+            }
             bool net = FishingNet(name);
             if (net) quantity = 1;
             int cost = Context.Data.PriceOf(name) * quantity;
@@ -599,7 +608,7 @@ public sealed partial class ClientSession
     public bool RenameShip(string name)
     {
         name = name.Trim();
-        if (name.Length == 0 || name.Length > ShipNameLimit || name.Any(letter => letter < ' ' || letter > 0xff))
+        if (name.Length == 0 || name.Length > ShipNameLimit || !name.All(letter => Commands.TypedText.InName(letter, spaces: true)))
         {
             SystemMessage($"A ship name must be 1 to {ShipNameLimit} letters long.");
             return true;

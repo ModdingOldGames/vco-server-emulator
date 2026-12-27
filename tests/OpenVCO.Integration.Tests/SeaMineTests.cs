@@ -122,7 +122,7 @@ public sealed class SeaMineTests
         Assert.True(half.Contact);
         Assert.True(half.ShowRange > 0f);
         Assert.Equal(0f, contact.ShowRange);
-        Assert.Equal(time.Radius * 1.25f, cross.Radius, 3);
+        Assert.Equal(time.Radius, cross.Radius, 3); // no wider than the others (decision 2026-12-26)
         Dictionary<string, Dictionary<string, object>> props = SeaWeapons.ItemProps();
         Assert.Equal(20L, props[time.Key]["DetonateTime"]);
         Assert.Equal((long)time.Damage, props[time.Key]["BlastHarm"]);
@@ -175,6 +175,42 @@ public sealed class SeaMineTests
         client.UseItem(SeaPackets.ShipEquipmentView, ClientSession.MineSlot);
         Assert.True(await client.PumpUntilAsync(() => Count(log, aim) == 2, Wait), "the mine cell did not start the aiming");
         OnServer(() => { foreach (SeaMine m in Sea.MinesIn(s.Scene).Where(m => m.Owner == s).ToList()) Sea.Explode(m); });
+    }
+
+    /// <summary>The ship decides who lays mines: a battle ship is told why not and keeps its charge; a merchant ship of the mine's
+    /// level lays it, and one of a lower level does not.</summary>
+    [Client070InstallFact]
+    public async Task A_merchant_ship_lays_mines_of_its_level_and_a_battle_ship_none()
+    {
+        (GameClient client, ClientSession s, List<string> log) = await JoinAsync("minesship");
+        using GameClient _ = client;
+        const string levelOne = "IDName00004817", levelTwo = "IDName00004818";
+        Assert.Equal((1, 2), (SeaWeapons.Mine(levelOne)!.Level, SeaWeapons.Mine(levelTwo)!.Level));
+        await ShipAsync(client, 1024003);
+        async Task<bool> LaysAsync(int model, string mine)
+        {
+            int laid = Count(log, "SeaEvent MineLaid"), refused = Count(log, "merchant ship");
+            (float x, float z) = OnServer(() =>
+            {
+                s.ActiveShip.Model = model;
+                s.Character.ShipMine = new ItemStack { Name = mine, Amount = 3 };
+                typeof(ClientSession).GetField("_mineReadyAt", Hidden)!.SetValue(s, 0L);
+                (float px, float pz) = s.Mover!.Now();
+                s.MoveTo(px, pz);
+                return s.Mover.Now();
+            });
+            client.Command($"csPutDownBomb {F(x - 30f)} {F(z)}");
+            Assert.True(await client.PumpUntilAsync(() => Count(log, "SeaEvent MineLaid") > laid || Count(log, "merchant ship") > refused, Wait), "neither laid nor refused");
+            bool done = Count(log, "SeaEvent MineLaid") > laid;
+            Assert.Equal(done ? 2 : 3, OnServer(() => s.Character.ShipMine!.Amount));
+            OnServer(() => { foreach (SeaMine m in Sea.MinesIn(s.Scene).Where(m => m.Owner == s).ToList()) Sea.Explode(m); });
+            return done;
+        }
+        const int battle = 2011032, merchant = 2011017, merchantTwo = 2011018;
+        Assert.False(await LaysAsync(battle, levelOne));
+        Assert.True(await LaysAsync(merchant, levelOne));
+        Assert.False(await LaysAsync(merchant, levelTwo));
+        Assert.True(await LaysAsync(merchantTwo, levelTwo));
     }
 
     /// <summary>A contact mine goes off when a ship crosses its trigger radius, not its blast radius; the blast then hits every

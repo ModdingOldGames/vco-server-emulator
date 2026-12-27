@@ -84,6 +84,7 @@ public sealed partial class ClientSession
     {
         _combatUntil = GameClock.TickCount64 + Math.Max(0, Rule.Character.CombatRegenPauseSeconds) * 1000L;
         StopSmoking();
+        SwiftStrideFightBegins();
     }
 
     /// <summary>Adds a fractional amount to a carry and takes out the whole points.</summary>
@@ -185,12 +186,21 @@ public sealed partial class ClientSession
     private int WornSum(string property)
     {
         if (Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return 0;
-        return worn.Values
+        return StatGear(worn)
             .Where(item => DurabilityMax(item.Name) <= 0 || Durability(item) > 0)
             .Sum(item => ItemCatalog.Number(item.Name, property) + (item.Bonus?.GetValueOrDefault(property) ?? 0));
     }
 
     private void ComputeStats()
+    {
+        // the sheet is the main hand's, also when a level gained by an off-hand blow asks for it
+        bool offHand = _offHandBlow;
+        _offHandBlow = false;
+        try { ComputeSheet(); }
+        finally { _offHandBlow = offHand; }
+    }
+
+    private void ComputeSheet()
     {
         CharacterRules body = Rule.Character;
         CombatRuleSet combat = Rule.Combat;
@@ -210,10 +220,13 @@ public sealed partial class ClientSession
 
         // BBO live: the weapon skill adds no attack at levels 1-11 (CombatRuleSet.SkillAttack).
         int attack = combat.BaseAttack + combat.SkillAttack(skill) + WornSum("AddAT");
-        if (StateActive("IsUSSword3")) attack = CombatRules.Raised(attack, combat.BuffPercentPerLevel * UniqueSkillLevel("US_SWORD3"));
+        int plain = attack;
+        if (StateActive("IsUSSword3")) attack = CombatRules.Raised(attack, combat.LaunchStabGain(UniqueSkillLevel("US_SWORD3"), WorkStuntLevel("WORK_USKILL_XLCS") > 0));
 
         // Armor Knowledge: the gun stance's defence coefficient becomes at least 0.5 / 0.75 / 1.0 (StanceDefenceCoefficient).
         int stancePenalty = (int)Math.Round(StanceDefenceCoefficient(fight) * 100) - 100;
+        bool pair = OffHandWeapon != null;
+        if (pair) stancePenalty = Math.Min(0, stancePenalty); // no falchion bonus beside a second weapon
         int percent = 100 + stancePenalty + combat.DefencePromotionPercentPerLevel * UniqueSkillLevel("US_HAND2");
         int flat = 0;
         if (StateActive("IsUSAxe3"))
@@ -234,10 +247,12 @@ public sealed partial class ClientSession
         MaxHp = Math.Max(1, (MaxHp + BuffEffect("MaxHP")) * (100 + BuffEffect("MaxHPPercent")) / 100);
         MaxSp = Math.Max(1, (MaxSp + BuffEffect("MaxSP")) * (100 + BuffEffect("MaxSPPercent")) / 100);
         attack = (attack + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100;
+        _plainAttack = Math.Max(1, (plain + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100);
         hit = (hit + BuffEffect("Hit")) * (100 + BuffEffect("HitPercent")) / 100;
         // Dodge grows with the fighting skill in hand, not with Bare-handed Fighting (BBO live: 5 from the dress + the
         // sword / axe / falchion / gun level at every level change, whatever her Bare-handed level; docs/research/bbo-deep/land.md)
         int dodge = (skill + WornSum("AddDodgeRatio") + BuffEffect("Dodge")) * (100 + BuffEffect("DodgePercent")) / 100;
+        if (pair) defence = defence * combat.PairArmourPercent / 100;
         int defended = (defence * Math.Max(0, percent) / 100 + flat + BuffEffect("DF")) * (100 + BuffEffect("DFPercent")) / 100;
 
         Properties["MaxHP"] = MaxHp;
@@ -264,12 +279,24 @@ public sealed partial class ClientSession
         Properties["DoubleDamage0_"] = 0;
         Properties["AddDamageScope"] = Math.Max(0, BuffEffect("DamagePercent"));
         Properties["AddDamageSco0_"] = ward > 0 ? 100 - BlockTakenPercent() : 0;
-        Properties["Ward"] = ward + BuffEffect("Parry");
-        Properties["SkillHap"] = skill + combat.HitBonus.GetValueOrDefault(fight) + BuffEffect("Technique");
-        Properties["Physique"] = bare + BuffEffect("Physique");
-        Properties["Response"] = Math.Max(0, dodge) + BuffEffect("Reaction");
-        Properties["Backbone"] = SkillLevel(Medicine) + BuffEffect("Willpower");
+        // these five are unsigned on the wire: a gun's hit bonus is -17, so below Shooting 17 Technique read 4294967283
+        // (Soldier96 2026-12-26, UI-11). Display only: HitRatio above already keeps its own floor.
+        Properties["Ward"] = Math.Max(0, ward + BuffEffect("Parry"));
+        Properties["SkillHap"] = Math.Max(0, skill + combat.HitBonus.GetValueOrDefault(fight) + BuffEffect("Technique"));
+        Properties["Physique"] = Math.Max(0, bare + BuffEffect("Physique"));
+        Properties["Response"] = Math.Max(0, Math.Max(0, dodge) + BuffEffect("Reaction"));
+        Properties["Backbone"] = Math.Max(0, SkillLevel(Medicine) + BuffEffect("Willpower"));
     }
+
+    /// <summary>Attack without Launch Stab's gain.</summary>
+    private int _plainAttack = 1;
+
+    /// <summary>The attack of a special skill's blow: Launch Stab raises ordinary blows only. With its gain on Sword Dance's five
+    /// blows the pair gave +83 % damage over a minute against a boss and beat an equal player in one go (measured 2026-12-26).</summary>
+    public int StrikeAttack => _offHandBlow ? OffHandAttack() : StateActive("IsUSSword3") ? Math.Min(_plainAttack, Properties.Int("AT")) : Properties.Int("AT");
+
+    /// <summary>The damage of an ordinary blow against a defence (Launch Stab: CombatRules.RaisedDamage).</summary>
+    private int BlowDamage(int defence, int percent = 100, bool player = false) => CombatRules.RaisedDamage(Rule.Combat, _offHandBlow ? StrikeAttack : Properties.Int("AT"), StrikeAttack, defence, PairPercent(percent, player));
 
     private int MonsterDefence(MonsterDefinition monster, MonsterState state)
         => CombatRules.Reduced(monster.Defence, state.WeakenedBy("DF"));
@@ -288,11 +315,12 @@ public sealed partial class ClientSession
         if (Boarding.Friendly(this, monster) || !MaySee(monster)) return;
         long now = GameClock.TickCount64;
         if (now < _nextAttackAt || Stunned) return;
+        // the loaded pistol of the off hand takes the place of this swing (ClientSession.DualWield.cs)
+        if (TryOffHandShot(monster, state, 0)) return;
         CombatRuleSet rules = Rule.Combat;
         string fight = FightingSkill();
-        _nextAttackAt = now + LaunchStabDelay(rules.AttackMilliseconds.GetValueOrDefault(fight) * 100 / Math.Max(25, 100 + BuffEffect("AttackSpeedPercent")));
-        EndState("IsUSAxe3");
-        bool hits = StateActive("IsUSShot4") || CombatRules.Hits(rules, Properties.Int("HitRatio"), MonsterDodge(monster, state));
+        _nextAttackAt = now + StanceDelay(rules.AttackMilliseconds.GetValueOrDefault(fight) * 100 / Math.Max(25, 100 + BuffEffect("AttackSpeedPercent")));
+        bool hits = HolyGunBlow || CombatRules.Hits(rules, Properties.Int("HitRatio"), MonsterDodge(monster, state));
         // Critical Stab (US_SWORD2, the sword's passive): its blow is the stunt clip skill4_2 (ActGroup.ini 310), whose
         // .ani event zskill4_2 shows sub_yyshine04 (spec48 effect\yyshine04.drm) on s_body [approx: clip choice read from
         // the data, the 0.70 roll site not decoded]. Was the plain swing, so the effect never showed.
@@ -310,7 +338,7 @@ public sealed partial class ClientSession
         UseItemSkills(struck: false);
         WearWeapon();
         // Combo Hit: the damage built up by the blows before (ClientSession.LandStunts.cs).
-        int dealt = CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state)) + ComboHit();
+        int dealt = BlowDamage(MonsterDefence(monster, state)) + ComboHit();
         if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);
         uint colour = 0xffff00;
         if (criticalStab || RollCritical())
@@ -332,7 +360,7 @@ public sealed partial class ClientSession
         };
         if (second.Length == 0 || (fight == "SKILL_SHOT" && HolyGunStopsRapidFire)) return;
         if (!CombatRules.Chance(PassiveChance(rules.PassiveChancePercentPerLevel * UniqueSkillLevel(second)))) return;
-        Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), SecondHitPercent(fight)), 0xff8000);
+        Wound(monster, state, BlowDamage(MonsterDefence(monster, state), SecondHitPercent(fight)), 0xff8000);
     }
 
     /// <summary>To the others in sight who may know of the monster (a private bounty target is not mentioned to strangers).</summary>
@@ -373,13 +401,14 @@ public sealed partial class ClientSession
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(damage number)");
         ToOthers(ChatPackets.Effect(ObjectId, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(wound)");
         if (taken > 0) MarkInCombat();
+        if (taken > 0) WorkGoesOn();
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
             MonsterDebuff(monster);
             // Soul of Sabre: the counter blow earns no experience, nor does a kill it makes (17173 2007-03-31 [high]).
             if (StateActive("IsUSFalchion4") && !state.Dead)
-                Wound(monster, state, CombatRules.Damage(rules, Properties.Int("AT"), MonsterDefence(monster, state), rules.CounterDamagePercent), 0xff8000, experience: false);
+                Wound(monster, state, BlowDamage(MonsterDefence(monster, state), rules.CounterDamagePercent), 0xff8000, experience: false);
             return;
         }
 
@@ -447,7 +476,7 @@ public sealed partial class ClientSession
     {
         if (amount <= 0) return;
         SkillRules rules = Rule.Skills;
-        string fight = FightingSkill();
+        string fight = BlowSkill;
         // fighting experience does not count toward the vocation again: kills pay it directly (CreditKill)
         _fightExperience = true;
         try
@@ -464,9 +493,26 @@ public sealed partial class ClientSession
     /// <summary>Set while fighting experience is paid (ShareSkillExperience skips it).</summary>
     private bool _fightExperience;
 
-    /// <summary>Vocation experience of a kill (VocationRules.KillShare: 40 % of KillExp [BBO live]), with its line and floater.</summary>
-    public void GainKillVocation(MonsterDefinition monster, int percent = 100)
-        => GainVocationExperience(VocationRule.KillShare(monster.KillExp, Character.PaidWeapon(FightingSkill()), Character.PaidRoute) * percent / 100);
+    /// <summary>Places where this visit's captain was told that the monsters are far below him.</summary>
+    private readonly HashSet<int> _levelGapTold = [];
+
+    /// <summary>
+    /// The share of the monster's experience for the level of the weapon in use (SkillRules.LevelGapPercent, Reborn's own rule).
+    /// Whole for a bounty's target, whose sheet was written for this captain, and on a boarding deck, where the sailors fight
+    /// with his own strength. Said once in each place, with the figures.
+    /// </summary>
+    private int LevelGapPercent(MonsterDefinition monster)
+    {
+        if (monster.Guard || monster.Bounty != null || Boarding.ActorOf(monster) != null) return 100;
+        int level = SkillLevel(BlowSkill), percent = Rule.Skills.LevelGapPercent(level, monster.Level);
+        if (percent < 100 && _levelGapTold.Add(monster.Scene))
+            SystemMessage($"The {monster.Name} is {level - Math.Max(1, monster.Level)} levels below your weapon skill and gives only {percent} % of its experience. Silver, spoils and quests stay the same.");
+        return percent;
+    }
+
+    /// <summary>Vocation experience of a kill (VocationRules.KillShare: 40 % of KillExp [BBO live]), with a chat line and one floating sum for a run of kills.</summary>
+    public void GainKillVocation(MonsterDefinition monster, int share = 100, int of = 100)
+        => GainVocationExperience(VocationRule.KillShare(monster.KillExp, Character.PaidWeapon(FightingSkill()), Character.PaidRoute) * share / of, kill: true);
 
     /// <summary>The kill of a monster credited to this player: silver, kill EXP (teammates in the scene get PartyExperiencePercent
     /// of it each, 17173 2005-07-23 [high]), spoils, quest and event kills.</summary>
@@ -484,14 +530,17 @@ public sealed partial class ClientSession
         }
         if (experience && monster.KillExp > 0)
         {
-            GainFightExperience(monster.KillExp);
-            GainKillVocation(monster);
+            int own = LevelGapPercent(monster);
+            GainFightExperience((long)monster.KillExp * own / 100);
+            GainKillVocation(monster, own);
             if (party.Count > 1)
                 foreach (ClientSession mate in party.Where(m => m != this))
                 {
-                    mate.GainFightExperience((long)monster.KillExp * Rule.Skills.PartyExperiencePercent / 100);
+                    // each by the level of his own weapon
+                    int share = Rule.Skills.PartyExperiencePercent * mate.LevelGapPercent(monster);
+                    mate.GainFightExperience((long)monster.KillExp * share / 10000);
                     // teammates get the same share of the kill's vocation experience as of its kill EXP [server]
-                    mate.GainKillVocation(monster, Rule.Skills.PartyExperiencePercent);
+                    mate.GainKillVocation(monster, share, 10000);
                 }
         }
         if (monster.Bounty == null)
@@ -528,7 +577,7 @@ public sealed partial class ClientSession
         }
         // The killing blow pays the kill's EXP only (CreditKill), not a share of the HP it took as well (BBO live: the
         // lethal hit's counter rose by exactly 2 x the 0.70 KillExp, the BBO kill value; docs/research/bbo-deep/land.md).
-        if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage));
+        if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage) * LevelGapPercent(monster) / 100);
         state.Hp -= dealt;
         if (dealt > 0) MarkInCombat();
         List<ClientSession> everyone = [this, .. Others().Where(other => other.MaySee(monster))];

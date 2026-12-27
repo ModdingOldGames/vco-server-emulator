@@ -7,7 +7,7 @@ using VoyageCentury.Core.Protocol.Packets;
 namespace VoyageCentury.Core.Sessions;
 
 public sealed record UniqueSkillDefinition(string Key, string Skill, int Scenes = 0, string FightSkill = "", int Equipment = 0,
-    int CooldownSeconds = 0, int SpCost = 0)
+    int CooldownSeconds = 0, int SpCost = 0, int CooldownStep = 0)
 {
     public const int OnLand = 1;
     public const int Offshore = 2;
@@ -16,6 +16,12 @@ public sealed record UniqueSkillDefinition(string Key, string Skill, int Scenes 
     public const int Boarding = 16;
 
     public bool Active => CooldownSeconds > 0;
+
+    /// <summary>The wait after a use at this level: every level above the first takes CooldownStep off.</summary>
+    public int CooldownAt(int level) => CooldownSeconds - CooldownStep * (Math.Max(1, level) - 1);
+
+    /// <summary>"300 s", or "300 to 120 s" where the level shortens it.</summary>
+    public string CooldownText(int topLevel) => CooldownStep > 0 ? $"{CooldownSeconds} to {CooldownAt(topLevel)} s" : $"{CooldownSeconds} s";
 }
 
 /// <summary>A Skill Tutor lesson: its price, what it builds on and the 0.70 client's fee for it (NpcMenuStr.ini, kept for the
@@ -62,6 +68,11 @@ public sealed partial class ClientSession
     /// <summary>The Skill Tutor's lessons (price, prerequisite), read by the population simulation.</summary>
     public static IReadOnlyList<SkillLesson> LessonCatalog => Lessons;
 
+    /// <summary>Rapid Repair (US_FOUNDRY3 weapons, US_SEWING3 clothes and hats): seconds between two uses at level 1, and what every
+    /// further level takes off. 0.70 promises "The higher the level is, the better the effect is" without a number [server].</summary>
+    public const int RapidRepairWait = 300;
+    public const int RapidRepairWaitStep = 20;
+
     private static readonly UniqueSkillDefinition[] UniqueSkillCatalog =
     [
         // SP costs as the 0.70 English hover texts state them (Suspend.ini US_*: "Costs 100 SP", ultimates "Costs 200 SP",
@@ -86,9 +97,9 @@ public sealed partial class ClientSession
         new("US_BUMP", "SKILL_SEABATTLE", 2, "", 2, 20, 100),
         new("US_HOOK", "SKILL_SEABATTLE", 2, "", 7, 20, 100),
         new("US_PLANTING3", "SKILL_PLANTING", 1, "", 0, 10, 10),
-        new("US_SEWING3", "SKILL_SEWING", 9, "", 0, 300, 200),
+        new("US_SEWING3", "SKILL_SEWING", 9, "", 0, RapidRepairWait, 200, RapidRepairWaitStep),
         new("US_SEWING4", "SKILL_SEWING", 9, "", 0, 10, 100),
-        new("US_FOUNDRY3", "SKILL_FOUNDRY", 9, "", 0, 300, 200),
+        new("US_FOUNDRY3", "SKILL_FOUNDRY", 9, "", 0, RapidRepairWait, 200, RapidRepairWaitStep),
         new("US_SHIPBUILDING3", "SKILL_SHIPBUILDING", 2, "", 0, 300, 100),
         new("US_SHIPBUILDING4", "SKILL_SHIPBUILDING", 16, "", 0, 900, 100),
         new("US_FOUNDRY4", "SKILL_FOUNDRY", 1, "", 0, 180, 100),
@@ -196,6 +207,7 @@ public sealed partial class ClientSession
     // Aggregate by track so a broadside or a batch sale produces only one line per attribute.
     private void FlushExperienceFloater()
     {
+        SumKillVocation();
         FlushVocationFloater();
         if (_floatExperience > 0) FloatExp(_floatExperience, "EXP", 0xfdfd66);
         if (_floatVoyage > 0) FloatExp(_floatVoyage, "xp", 0xfdfd66);
@@ -356,7 +368,7 @@ public sealed partial class ClientSession
         if (!IsBot && _inventorySent && PlaceLearnedStunts()) SendShortcuts();
     }
 
-    private readonly HashSet<string> _stuntEffectsSent = [];
+    private readonly Dictionary<string, int> _stuntEffectsSent = [];
 
     /// <summary>The stunt effect lines (StuntEffects) the tooltips show, for the inputs this server runs with.</summary>
     public StuntEffects.Inputs StuntEffectInputs
@@ -371,14 +383,15 @@ public sealed partial class ClientSession
     private void SendStuntEffects()
     {
         StuntEffects.Inputs inputs = StuntEffectInputs;
-        foreach (UniqueSkillDefinition definition in UniqueSkillCatalog.Where(d => !_stuntEffectsSent.Contains(d.Key) && SkillLevel(d.Skill) > 0))
+        // the wait that goes with the own level: sent again when that changes
+        foreach (UniqueSkillDefinition definition in UniqueSkillCatalog.Where(d => _stuntEffectsSent.GetValueOrDefault(d.Key, -1) != d.CooldownAt(UniqueSkillLevel(d.Key)) && SkillLevel(d.Skill) > 0))
         {
             if (StuntEffects.For(definition.Key, inputs) is not { } info) continue;
-            _stuntEffectsSent.Add(definition.Key);
+            _stuntEffectsSent[definition.Key] = definition.CooldownAt(UniqueSkillLevel(definition.Key));
             string needs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => StuntSkillLevelFor(definition.Key, level)));
             string costs = string.Join(",", Enumerable.Range(1, info.MaxLevel).Select(level => Rule.Skills.StuntPrice(level)));
             string effects = string.Concat(info.Levels.Select(line => " " + OpenVCO.Protocol.ScriptText.Token(line)));
-            Send(ChatPackets.Script(0, $"usEffect {definition.Key} {definition.Skill} {info.SpCost} {info.CooldownSeconds} {info.MaxLevel} {needs} {costs}{effects}"), "(stunt effects)");
+            Send(ChatPackets.Script(0, $"usEffect {definition.Key} {definition.Skill} {info.SpCost} {definition.CooldownAt(UniqueSkillLevel(definition.Key))} {info.MaxLevel} {needs} {costs}{effects}"), "(stunt effects)");
         }
     }
 
@@ -512,7 +525,14 @@ public sealed partial class ClientSession
             StuntRefusal(StuntSceneRefusal(definition));
             return;
         }
-        if (definition.FightSkill.Length > 0 && FightingSkill() != definition.FightSkill)
+        // Shooting's special skills work with a pistol in the off hand too (ClientSession.DualWield.cs)
+        bool offHand = definition.FightSkill == Shooting && FightingSkill() != Shooting && OffHandWeapon != null;
+        if (offHand && Broken(OffHandWeapon!))
+        {
+            StuntRefusal($"The {Context.Data.NameOf(OffHandWeapon!.Name)} in your off hand is broken.");
+            return;
+        }
+        if (definition.FightSkill.Length > 0 && !offHand && FightingSkill() != definition.FightSkill)
         {
             StuntRefusal($"You are not holding the weapon that special skill needs ({Context.Data.NameOf(definition.FightSkill)}).");
             return;
@@ -534,11 +554,13 @@ public sealed partial class ClientSession
             SystemMessage($"That special skill needs {definition.SpCost} SP.");
             return;
         }
-        if (!PerformStunt(definition, entry.Level, itemView, itemIndex)) return;
+        if (!(offHand ? WithOffHand(() => PerformStunt(definition, entry.Level, itemView, itemIndex)) : PerformStunt(definition, entry.Level, itemView, itemIndex))) return;
+        if (offHand && definition.Key != "US_SHOT4") OffHandStuntCostsSwing(); // the stance fires nothing
 
         SetSp(Sp - definition.SpCost);
-        _skillReady[entry.Key] = GameClock.UtcNow.AddSeconds(definition.CooldownSeconds);
-        Send(ChatPackets.Script(0, $"UniqueSkillReload {entry.Key} {definition.CooldownSeconds * 1000}"), "(special skill cooldown)");
+        int wait = definition.CooldownAt(entry.Level);
+        _skillReady[entry.Key] = GameClock.UtcNow.AddSeconds(wait);
+        Send(ChatPackets.Script(0, $"UniqueSkillReload {entry.Key} {wait * 1000}"), "(special skill cooldown)");
         Log.Info(Tag, $"{Name} uses {entry.Key} (level {entry.Level})");
     }
 
@@ -590,7 +612,7 @@ public sealed partial class ClientSession
                 return StrikeStunt(level, "", "", percent: RoutePercent("WORK_USKILL_JJ", 100 + combat.SnipingBonusPercentPerLevel * level), key: definition.Key);
             case "US_SWORD4":
                 bool steady = WorkStuntLevel("WORK_USKILL_SJZW") > 0;
-                return StrikeStunt(level, "", "", hits: combat.SwordDanceHits, percent: steady ? 110 : 100, spread: steady ? 0.5 : 1, key: definition.Key);
+                return StrikeStunt(level, "", "", hits: combat.SwordDanceHits, percent: steady ? 110 : 100, spread: steady ? 0.5 : 1, key: definition.Key, mayMiss: combat.SwordDanceCanMiss);
             case "US_AXE4":
                 return StrikeStunt(level, "", "", percent: RouteFixedPercent("WORK_USKILL_TFZL", combat.RageOfGodPercent, 10), ignoreDefence: true, key: definition.Key);
             case "US_SWORD3":
@@ -692,7 +714,7 @@ public sealed partial class ClientSession
         if (monster == null)
         {
             if (HammerPlayer(level)) return true;
-            SystemMessage("There is no enemy within reach.");
+            SystemMessage(NoSkillTarget());
             return false;
         }
         MonsterState state = Context.World.Monster(monster, Copy);
@@ -710,8 +732,8 @@ public sealed partial class ClientSession
 
     private bool HammerPlayer(int level)
     {
-        if (AutoAttackPlayer is not { InWorld: true } target || Mover == null || target.Mover == null || !MayAttackPlayer(target, out _)) return false;
-        (float x, float z) = Mover.Now();
+        if (SkillOpponent() is not { Mover: not null } target) return false;
+        (float x, float z) = Mover!.Now();
         (float tx, float tz) = target.Mover.Now();
         if (MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z)) > SkillReach) return false;
         PlayAction(Context.Data.Actions.Attack, "(hammer)", attack: true);
@@ -760,13 +782,13 @@ public sealed partial class ClientSession
     }
 
     private bool StrikeStunt(int level, string targetState, string weakens, int hits = 1, int percent = 100, bool ignoreDefence = false, int weakenPercent = 100, double spread = 1,
-        Action<MonsterDefinition, MonsterState>? after = null, string key = "")
+        Action<MonsterDefinition, MonsterState>? after = null, string key = "", bool mayMiss = false)
     {
         MonsterDefinition? monster = SkillTarget();
         if (monster == null)
         {
-            if (StrikePlayerStunt(hits, percent, ignoreDefence, spread)) return true;
-            SystemMessage("There is no enemy within reach.");
+            if (StrikePlayerStunt(hits, percent, ignoreDefence, spread, key, mayMiss)) return true;
+            SystemMessage(NoSkillTarget());
             return false;
         }
         CombatRuleSet combat = Rule.Combat;
@@ -789,7 +811,12 @@ public sealed partial class ClientSession
         PlayAction(key.Length > 0 ? StuntAction(key) : Context.Data.Actions.Attack, "(special skill)", attack: true, faceAt: (state.X, state.Z));
         for (int hit = 0; hit < hits; hit++)
         {
-            int dealt = CombatRules.Damage(combat, Properties.Int("AT"), ignoreDefence ? 0 : MonsterDefence(monster, state), percent, spread);
+            if (mayMiss && !CombatRules.Hits(combat, BlowHit, MonsterDodge(monster, state)))
+            {
+                ShowMiss(monster.Id);
+                continue;
+            }
+            int dealt = CombatRules.Damage(combat, StrikeAttack, ignoreDefence ? 0 : MonsterDefence(monster, state), StuntPercent(percent, player: false), spread);
             if (!Wound(monster, state, dealt, 0xff8000)) break;
         }
         return true;
@@ -800,17 +827,23 @@ public sealed partial class ClientSession
     /// SkillReach): the stunt's damage as against a monster, the target's DF and damage reduction applying; the stunt's
     /// debuffs and marks are monster-only on this server [server].
     /// </summary>
-    private bool StrikePlayerStunt(int hits, int percent, bool ignoreDefence, double spread)
+    private bool StrikePlayerStunt(int hits, int percent, bool ignoreDefence, double spread, string key, bool mayMiss)
     {
-        if (AutoAttackPlayer is not { InWorld: true } target || Mover == null || target.Mover == null || !MayAttackPlayer(target, out _)) return false;
-        (float x, float z) = Mover.Now();
+        if (SkillOpponent() is not { Mover: not null } target) return false;
+        (float x, float z) = Mover!.Now();
         (float tx, float tz) = target.Mover.Now();
-        if (MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z)) > SkillReach) return false;
+        if (MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z)) > StuntReach) return false;
         CombatRuleSet combat = Rule.Combat;
-        PlayAction(Context.Data.Actions.Attack, "(special skill)", attack: true);
+        PlayAction(key.Length > 0 ? StuntAction(key) : Context.Data.Actions.Attack, "(special skill)", attack: true, faceAt: (tx, tz));
         for (int hit = 0; hit < hits && target.Hp > 0; hit++)
         {
-            int dealt = target.ReduceTaken(CombatRules.Damage(combat, Properties.Int("AT"), ignoreDefence ? 0 : target.Properties.Int("DF"), percent, spread));
+            if (mayMiss && !CombatRules.Hits(combat, BlowHit, target.Properties.Int("DodgeRatio")))
+            {
+                Send(ChatPackets.FloatingText(target.ObjectId, "Miss", 0xffffff), "(pvp miss)");
+                target.Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, "Miss", 0xffffff), "(pvp miss)");
+                continue;
+            }
+            int dealt = target.ReduceTaken(CombatRules.Damage(combat, StrikeAttack, ignoreDefence ? 0 : target.Properties.Int("DF"), StuntPercent(percent, player: true), spread));
             if (dealt > 0) target.TakePlayerHit(this, dealt);
         }
         return true;
@@ -821,7 +854,7 @@ public sealed partial class ClientSession
         if (!Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return NothingToRepair();
         List<KeyValuePair<int, ItemStack>> damaged = worn
             .Where(pair => pair.Value.Wear > 0 && ItemCatalog.Number(pair.Value.Name, "Unrepairable") == 0)
-            .Where(pair => kind == 3 ? ItemCatalog.Number(pair.Value.Name, "Kind") == 3 : ItemCatalog.Number(pair.Value.Name, "Kind") is >= 5 and <= 8)
+            .Where(pair => kind == 3 ? SewnGear(pair.Value.Name) : ItemCatalog.Number(pair.Value.Name, "Kind") is >= 5 and <= 8)
             .Where(pair => itemView != ViewId.Equipped || itemIndex == pair.Key)
             .ToList();
         if (damaged.Count == 0) return NothingToRepair();
@@ -890,7 +923,7 @@ public sealed partial class ClientSession
     public string FightingSkill()
     {
         if (Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return BareHands;
-        foreach (ItemStack item in worn.Values)
+        if (MainWeapon(worn) is { } item)
         {
             // a fishing net is no weapon: bare hands [server]
             if (GatheringTool(item.Name)) return FishingNet(item.Name) ? BareHands : "SKILL_AXE";
@@ -1196,12 +1229,37 @@ public sealed partial class ClientSession
         else if (Character.LearnedSkills.ContainsKey(key)) Character.LearnedSkills[key] = level;
     }
 
+    /// <summary>The player a skill is meant for: the one this player keeps attacking, else, in a duel or the arena, the opponent
+    /// he attacked last and still has as his target (he stepped back in between). Null when he fights no player.</summary>
+    private ClientSession? SkillOpponent()
+    {
+        ClientSession? foe = AutoAttackPlayer
+            ?? (CombatTarget == 0 ? null : Context.World.InScene(Scene, Copy).FirstOrDefault(s => s.ObjectId == CombatTarget && (DuelPartner == s || ArenaDirectory.Of(Context).Opponents(this, s))));
+        return foe is { InWorld: true, Mover: not null } && Mover != null && MayAttackPlayer(foe, out _) ? foe : null;
+    }
+
+    /// <summary>
+    /// A skill picks its enemy itself (the nearest, or all around): a city guard is one only for a captain the guards are after,
+    /// or who set on this guard with the force attack. A skill used beside a guard struck him, turned the name pink and ended in
+    /// prison (Soldier96 2026-12-26).
+    /// </summary>
+    private bool SkillMayStrike(MonsterDefinition monster)
+        => !monster.Guard || _autoAttack == monster || GuardSelectState(monster) == HostileSelectState;
+
+    /// <summary>Why a skill found nobody: the selected player is of the own team, or no enemy stands near.</summary>
+    private string NoSkillTarget()
+        => Team is { } team && team.Members.Any(m => m != this && m.ObjectId == SelectedPlayerId && m.Scene == Scene)
+            ? "You cannot attack a member of your team."
+            : "There is no enemy within reach.";
+
     private MonsterDefinition? SkillTarget()
     {
+        // against a player the skill is his: a monster within reach took it instead (measured 2026-12-25)
+        if (SkillOpponent() != null) return null;
         (float x, float z) = Mover!.Now();
-        List<MonsterDefinition> near = Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && MaySee(monster) && !Context.World.Monster(monster, Copy).Dead)
-            .Where(monster => Distance(monster, x, z) <= SkillReach)
+        List<MonsterDefinition> near = Context.Data.Monsters.InScene(Scene)
+            .Where(monster => MaySee(monster) && !Context.World.Monster(monster, Copy).Dead && SkillMayStrike(monster))
+            .Where(monster => Distance(monster, x, z) <= StuntReach)
             .ToList();
         return near.FirstOrDefault(monster => monster.Id == CombatTarget) ?? near.MinBy(monster => Distance(monster, x, z));
     }

@@ -114,6 +114,9 @@ namespace OpenVCO.Bots.Behaviours
                 case "near":
                     c.TeamSay(c.Random.NextDouble() < 0.5 ? "I'm right here." : "Already here.");
                     break;
+                case "prison":
+                    c.TeamSay("The guards let nobody in there. I'll come as soon as you are out.");
+                    break;
                 case "placed":
                     c.Nav.Stop();
                     c.TeamSay(afterFight ? "Done, here now." : c.Random.NextDouble() < 0.5 ? "On my way... here." : "Here.");
@@ -254,10 +257,10 @@ namespace OpenVCO.Bots.Behaviours
     /// <summary>Shared by walking, sailing and summons. The captain is row zero in the team table.</summary>
     public static class PartyFormation
     {
-        public static (float X, float Z) Slot(float x, float z, int heading, int index, bool atSea, bool retreat = false, NavGrid? grid = null)
+        public static (float X, float Z) Slot(float x, float z, int heading, int index, bool atSea, bool retreat = false, NavGrid? grid = null, bool ocean = false)
         {
             if (grid == null || atSea || index < 1 || index > 4)
-                return Offset(x, z, heading, index, atSea, retreat);
+                return Offset(x, z, heading, index, atSea, retreat, ocean);
 
             // Compute earlier places in team order. Two blocked slots may otherwise resolve to
             // the same open cell. Using live bot positions here would bring back moving targets.
@@ -270,6 +273,12 @@ namespace OpenVCO.Bots.Behaviours
             }
             return places[index];
         }
+
+        /// <summary>
+        /// How far astern of the captain the escorts sail. On the world map ships are drawn small (about 2 long) and sail about
+        /// 1.6 a second: the 14 of the open sea put the escorts nine seconds behind him there (SEA-11).
+        /// </summary>
+        public static float Astern(bool ocean) => ocean ? 3.5f : 14f;
 
         private static (float X, float Z) OpenPlace(NavGrid grid, (float X, float Z) ideal, ReadOnlySpan<(float X, float Z)> taken)
         {
@@ -298,15 +307,15 @@ namespace OpenVCO.Bots.Behaviours
             return nearest < float.MaxValue ? best : grid.NearestWalkable(ideal.X, ideal.Z, 6) ?? taken[0];
         }
 
-        private static (float X, float Z) Offset(float x, float z, int heading, int index, bool atSea, bool retreat)
+        private static (float X, float Z) Offset(float x, float z, int heading, int index, bool atSea, bool retreat, bool ocean = false)
         {
             // Heading is in tenths of a degree, clockwise from +Z. Never use a follower's
             // own bearing as the reference frame: every step would rotate its destination.
             double angle = heading * Math.PI / 1800.0;
             float forwardX = (float)Math.Sin(angle), forwardZ = (float)Math.Cos(angle);
             int rank = (index + 1) / 2;
-            float side = (index % 2 == 1 ? -1 : 1) * rank * (atSea ? 8.4f : 1.5f);
-            float back = atSea ? 14f : (retreat ? 6f : 2.5f) + (rank - 1) * 1.25f;
+            float side = (index % 2 == 1 ? -1 : 1) * rank * (ocean ? 2.1f : atSea ? 8.4f : 1.5f);
+            float back = atSea ? Astern(ocean) : (retreat ? 6f : 2.5f) + (rank - 1) * 1.25f;
             return (x - forwardX * back + forwardZ * side, z - forwardZ * back - forwardX * side);
         }
     }
@@ -330,9 +339,16 @@ namespace OpenVCO.Bots.Behaviours
         private bool _settled;
         private int _currentTarget;
         private int _scene;
+        private bool _leaderJailed;
+        private double _nextCourse;
+
+        /// <summary>Seconds of the captain's course an escort steers ahead of her place, and between two orders to her helm.</summary>
+        private const float CourseAhead = 6f, CourseEvery = 1f;
 
         /// <summary>HP ratio under which the bot stops fighting and falls back behind the leader (and fights again above 0.6).</summary>
         public double RetreatBelow { get; set; } = 0.3;
+        /// <summary>At sea: hull ratio under which she leaves the fight and falls back astern of the captain (back above 0.6).</summary>
+        public double RetreatHullBelow { get; set; } = 0.45;
 
         public override double Score(BotContext c) => c.Orders.PartyLeader != null ? 1.05 : 0;
 
@@ -361,21 +377,25 @@ namespace OpenVCO.Bots.Behaviours
             if (leader == null) return FindLeader(c, name);
             _chase = null;
             _travelScene = 0;
+            _leaderJailed = false;
             _lastSeen = c.Time;
             _lastScene = c.See.SceneId;
             (_lastX, _lastZ) = leader.PositionAt(GameClient.Now);
 
             // Hurt: fall back behind the leader until the HP has come back.
             if (_retreating && c.See.HpRatio > 0.6) _retreating = false;
-            if (!_retreating && c.See.HpRatio < RetreatBelow && c.See.OnLand)
+            if (!_retreating && (c.See.OnLand ? c.See.HpRatio < RetreatBelow : c.See.HpRatio < RetreatHullBelow && c.See.PartyFocus > 0))
             {
                 _retreating = true;
                 c.Stats.Retreats++;
-                c.TeamSay("I'm hurt - falling back!");
+                c.TeamSay(c.See.OnLand ? "I'm hurt - falling back!" : "My ship is badly hit - falling back behind you!");
             }
             if (_retreating)
             {
-                BotCombatSkills.Sustain(c, fighting: true);
+                // at sea her own order takes the helm from the gunnery: the batteries still fire when they bear
+                if (c.See.OnLand) BotCombatSkills.Sustain(c, fighting: true);
+                else if (c.See.PartyFocus > 0) BotCombatSkills.Sea(c, new SeaPicture { Retreating = true, InFormation = true, Ammunition = false, Mines = false });
+                _currentTarget = 0;
                 KeepSlot(c, leader, retreat: true);
                 return BehaviourResult.Running;
             }
@@ -442,17 +462,34 @@ namespace OpenVCO.Bots.Behaviours
             int index = 1;
             while (index < members.Count && !string.Equals(members[index], c.See.Name, StringComparison.OrdinalIgnoreCase)) index++;
             if (index >= members.Count) return; // still waiting for the local team row
-            bool sea = c.See.AtSea;
+            bool sea = c.See.AtSea, ocean = sea && PortDirectory.IsHighSeas(c.See.SceneId);
             var grid = c.Nav.Grid;
-            var slot = PartyFormation.Slot(_lastX, _lastZ, leader.Heading, index, sea, retreat, grid);
+            var slot = PartyFormation.Slot(_lastX, _lastZ, leader.Heading, index, sea, retreat, grid, ocean);
             if (sea && grid != null && grid.NearestWalkable(slot.X, slot.Z, 6) is { } open) slot = open;
 
             bool moving = leader.IsMoving(GameClient.Now);
-            float tolerance = sea ? 8f : moving ? 1.5f : _settled ? 0.9f : 0.6f;
+            if (sea && moving)
+            {
+                // Under way she steers for where her place will be, on his course: aiming at the place itself she was always
+                // late and turned for it anew several times a second. The server gives her his speed (ClientSession.EscortSpeed).
+                if (c.Time >= _nextCourse)
+                {
+                    _nextCourse = c.Time + CourseEvery;
+                    double angle = leader.Heading * Math.PI / 1800.0;
+                    float ahead = leader.Speed * CourseAhead;
+                    (float X, float Z) aim = (slot.X + (float)Math.Sin(angle) * ahead, slot.Z + (float)Math.Cos(angle) * ahead);
+                    if (grid != null && !(grid.IsWalkable(aim.X, aim.Z) && grid.LineOfSight(slot.X, slot.Z, aim.X, aim.Z))) aim = slot;
+                    c.Nav.GoTo(aim.X, aim.Z, ocean ? 0.5f : 2f);
+                }
+                c.Nav.Update();
+                return;
+            }
+            _nextCourse = 0;
+            float tolerance = sea ? PartyFormation.Astern(ocean) * 0.55f : moving ? 1.5f : _settled ? 0.9f : 0.6f;
             if (PartyReflex.Distance(c.See.Position, slot) > tolerance)
             {
                 _settled = false;
-                c.Nav.GoTo(slot.X, slot.Z, sea ? 4f : 0.4f);
+                c.Nav.GoTo(slot.X, slot.Z, sea ? PartyFormation.Astern(ocean) * 0.3f : 0.4f);
                 c.Nav.Update();
                 return;
             }
@@ -481,6 +518,17 @@ namespace OpenVCO.Bots.Behaviours
                 _lastScene = c.See.SceneId;
             }
             int? reported = c.LocatePlayer?.Invoke(name);
+            // in prison: no way in, so wait here; the server brings the bot back to him when he is let out
+            if (reported == WorldAtlas.PrisonScene)
+            {
+                if (!_leaderJailed) c.TeamSay($"The guards took you, {name}? I can't get in there. I'll wait outside until they let you out.");
+                _leaderJailed = true;
+                _chase = null;
+                _travelScene = 0;
+                c.Nav.Stop();
+                return BehaviourResult.Running;
+            }
+            _leaderJailed = false;
             if (reported is int scene && scene != c.See.SceneId)
             {
                 if (_travelScene != scene)

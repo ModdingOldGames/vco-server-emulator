@@ -41,6 +41,11 @@ empty or the same as the name.
   including those only the server makes (Apothecary, pet merchants, rulers, jewel exchange, fleet envoy, event NPCs), so an
   edit to the CSV takes effect on the next server start without a regeneration.
 
+Looks: the 0.70 client has no table of NPC models. Most come from BBO's dialogue portraits; the rest were a rotation over eight people, so
+some women were men. `data/game/npc-looks.csv` (person, scene, name, model, sex, source, reason) replaces such guesses
+(`Generator.NpcLooks.cs`, before the names): `bbo` where BBO shows the person, else our choice by name and quest texts. It refuses to
+replace a sourced model. The portrait and the voice (`VoicePeople`) follow the model, and a pooled name is a woman's when the model is.
+
 To rename an NPC, edit his row in the CSV. To rename a whole culture, edit `NpcNamePools.cs`, then delete the rows you want
 regenerated.
 
@@ -69,3 +74,20 @@ title option on the story NPC, who keeps his tasks. Toulson 29206 (Istanbul), Ma
 The 0.70 data has some people in two scenes of one port, which is not a duplicate: Ramesses (Alexander Tavern 28248 and the
 Alliance agent 29501 in Alexander City), Dagama (the authenticator 28205 in Lisbon Port and the story NPC 29137 in Lisbon
 City) and Icarus (the story NPC 29231 in Lisbon Port and the Alliance agent 29502 in Lisbon City).
+
+## People the 0.70 map spells differently
+
+The generator looks up a person's map2 pin by name, so a second spelling means "no world pin". `PinSpellings`
+(`Generator.StoryJournal070.cs`) lists the pairs in use: Najibu = "Najipu", Ohitte = "Osite" (both in the Alexandria suburb)
+and Albert = "Albertus" (Athens City, story 516). The whole world was checked on 2026-12-25: every NPC of ours without a sure
+place against every pin of his city without an NPC. Caroline 29127 (Athens City, story 516) is Jarolim: the
+title, the ending and the whole Chinese file (加洛林) name one man, so he has that name now, and with it the look BBO shows (`TextFixes`).
+His pin is (96.3, -36.8) in Athens Suburb; he stays in the city, where the story sends the player.
+
+Coceres and Coseres in Amsterdam City were one man, "Coceres(Evaluation Master)", standing twice at one pin. He is 29248 now,
+the id of story 545, and authenticates discoveries as well; 28202 still leads to him (`FormerIds`, `GameData.FindNpc`).
+
+Some people were put into the first scene of their city although their only pin is in another one (`PinQuarters`,
+`Generator.QuestGivers070.cs`): Ross Schwimmer 28111, the Seville instructors 28153-28156 and Tomeu 29503 are in Seville Port;
+Joseph Book 28116 and the London instructors 28157-28160 at London Dock; Russell 28125 in Lisbon Port; Mellace 28124 at Crete
+Dock. Their quests name them by id. No beginner step leads to them, and city and port are free of monsters.

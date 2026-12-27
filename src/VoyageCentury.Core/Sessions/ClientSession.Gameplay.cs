@@ -23,13 +23,14 @@ public sealed partial class ClientSession
         foreach (LootDrop drop in Gameplay.LootFor(monster))
         {
             if (drop.Item.Length == 0 || !CombatRules.Chance(DropChance(Math.Clamp(drop.ChancePercent, 0, 100)))) continue;
+            if (SureTrophy(monster, drop.Item)) continue;
             if (_specimen == (monster.Id, drop.Item)) { _specimen = null; continue; } // this kill's proof is already in the bag (DiscoverCreature)
             int amount = drop.AmountMax > drop.Amount ? Random.Shared.Next(Math.Max(1, drop.Amount), drop.AmountMax + 1) : Math.Max(1, drop.Amount);
             rolled.Add((drop.Item, amount));
         }
         rolled.AddRange(RollFloorBossLoot(monster));
         // a dungeon boss's profession outfit, cut for the captain the kill belongs to (outfit-drops.json)
-        if (Gameplay.OutfitsOf(monster) is { } outfits && outfits.For(IsFemale) is { Count: > 0 } pieces
+        if (Gameplay.OutfitsOf(monster) is { } outfits && (IsBot ? outfits.For(IsFemale, Character.WorkRoute) : outfits.For(IsFemale)) is { Count: > 0 } pieces
             && CombatRules.Chance(DropChance(Math.Clamp(outfits.ChancePercent, 0, 100)))) rolled.Add((pieces[Random.Shared.Next(pieces.Count)], 1));
         // a treasure map piece now and then (ClientSession.Treasure)
         rolled.AddRange(TreasurePieceLoot(monster));

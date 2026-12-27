@@ -6,6 +6,15 @@ namespace VoyageCentury.Core.Commands.Commands;
 
 internal static class Arguments
 {
+    /// <summary>OpenVCO names the article behind the numbers, so that a question answered late never takes another one; "" without it.</summary>
+    public static string Named(ref string[] words, int count)
+    {
+        if (words.Length != count + 2) return "";
+        string name = words[^1];
+        words = words[..^1];
+        return name;
+    }
+
     public static bool Numbers(string[] words, int count, out int[] values)
     {
         values = new int[count];
@@ -73,7 +82,9 @@ public sealed class SellCommand : ITextCommand
 
     public bool Execute(ClientSession session, string[] words)
     {
+        string named = Arguments.Named(ref words, 4);
         if (!Arguments.Numbers(words, 4, out int[] values)) return false;
+        if (named.Length > 0 && !session.StandsInBag(values[1], values[2], named)) return true;
         if (values[0] == ViewId.Booth)
         {
             session.SellToStall(values[1], values[2], values[3]);
@@ -90,7 +101,9 @@ public sealed class BuyCommand : ITextCommand
 
     public bool Execute(ClientSession session, string[] words)
     {
+        string named = Arguments.Named(ref words, 3);
         if (!Arguments.Numbers(words, 3, out int[] values)) return false;
+        if (named.Length > 0 && !session.StandsOnShelf(values[0], values[1], named)) return true;
         if (values[0] == ViewId.Booth)
         {
             session.BuyFromStall(values[1], values[2]);

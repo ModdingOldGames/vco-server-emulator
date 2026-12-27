@@ -12,7 +12,7 @@ public sealed partial class World
         int woken = 0;
         long now = GameClock.TickCount64;
         string key = spot.GuardianKey;
-        foreach (MonsterDefinition guard in _context.Data.Monsters.Values.Where(m => m.SummonedBy == key && m.Scene == spot.Scene).OrderBy(m => m.Id).ToList())
+        foreach (MonsterDefinition guard in _context.Data.Monsters.InScene(spot.Scene).Where(m => m.SummonedBy == key).OrderBy(m => m.Id).ToList())
         {
             MonsterState state = Monster(guard, copy);
             if (!state.Dead) continue;
@@ -40,7 +40,7 @@ public sealed partial class World
         (float x, float z) = lurer.Mover.Now();
         long now = GameClock.TickCount64;
         int lured = 0;
-        foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(m => m.Scene == lurer.Scene && lurer.MaySee(m)).ToList())
+        foreach (MonsterDefinition definition in _context.Data.Monsters.InScene(lurer.Scene).Where(lurer.MaySee).ToList())
         {
             MonsterState state = Monster(definition, lurer.Copy);
             if (state.Dead) continue;
@@ -65,6 +65,6 @@ public sealed partial class World
     public int TreasureGuardiansAlive(TreasureSpot spot, int copy)
     {
         string key = spot.GuardianKey;
-        return _context.Data.Monsters.Values.Count(m => m.SummonedBy == key && m.Scene == spot.Scene && !Monster(m, copy).Dead);
+        return _context.Data.Monsters.InScene(spot.Scene).Count(m => m.SummonedBy == key && !Monster(m, copy).Dead);
     }
 }

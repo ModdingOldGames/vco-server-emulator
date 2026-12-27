@@ -176,7 +176,7 @@ public sealed class Feeds070Tests
     [Client070InstallFact]
     public async Task The_route_window_opens_spends_sea_points_and_shows_the_stunt_levels()
     {
-        WorkStunt stunt = WorkStuntCatalog.Stunts.Values.First(s => s.Pool == "Sea" && s.Requires.Count == 0 && s.MaxLevel >= 2);
+        WorkStunt stunt = WorkStuntCatalog.Stunts.Values.First(s => s.Pool == "Sea" && WorkStuntCatalog.Node(3, s.Key) is { Requires.Count: 0, Points: 0, MaxLevel: >= 2 });
         Assert.Contains(WorkStuntCatalog.Stunts.Values, s => s.Make);
         Assert.Same(WorkStuntCatalog.Find("WORK_USKILL_PJGL"), WorkStuntCatalog.Find("WORK_USKILL_PJGL3"));
         using GameClient client = await JoinAsync("feedroute");

@@ -189,12 +189,14 @@ public sealed partial class World
 
     /// <summary>Living monsters of one copy of a scene.</summary>
     public int Alive(int scene, int copy)
-        => _context.Data.Monsters.Values.Count(m => m.Scene == scene && m.Bounty == null && !Monster(m, copy).Dead);
+        => _context.Data.Monsters.InScene(scene).Count(m => m.Bounty == null && !Monster(m, copy).Dead);
 
     public void Provoke(MonsterDefinition definition, ClientSession attacker)
     {
         MonsterState state = Monster(definition, attacker.Copy);
         if (state.Dead || state.Fled || !attacker.MaySee(definition)) return;
+        // the blow counts, not whether it lands: against a player the attack itself turns the name pink too (OnAttackInitiated)
+        if (definition.Guard) attacker.OffendGuards(definition);
         long now = GameClock.TickCount64;
         if (state.Target == null)
         {
@@ -323,8 +325,8 @@ public sealed partial class World
 
     /// <summary>True once the monster whose death stops this spot's returns (RespawnUntil: Harold VII) is dead in this copy.</summary>
     private bool RespawnStopped(MonsterDefinition definition, int copy)
-        => definition.RespawnUntil.Length > 0 && _context.Data.Monsters.Values.Any(m => m.Scene == definition.Scene
-               && m.Name.Equals(definition.RespawnUntil, StringComparison.OrdinalIgnoreCase) && Monster(m, copy).Dead);
+        => definition.RespawnUntil.Length > 0 && _context.Data.Monsters.InScene(definition.Scene).Any(m =>
+               m.Name.Equals(definition.RespawnUntil, StringComparison.OrdinalIgnoreCase) && Monster(m, copy).Dead);
 
     private void Respawn(MonsterDefinition definition, MonsterState state, int copy)
     {
@@ -527,6 +529,7 @@ public sealed partial class World
             Log.Error("Weather", exception);
         }
         TickMonsters();
+        RememberLooks();
         if (_tick % 5 == 0) TickExhausted();
         try
         {
@@ -627,7 +630,7 @@ public sealed partial class World
         {
             List<ClientSession> everybody = scene.Where(session => session.Hp > 0).ToList();
             int copy = scene.Key.Copy;
-            foreach (MonsterDefinition definition in _context.Data.Monsters.Values.Where(monster => monster.Scene == scene.Key.Scene).ToList())
+            foreach (MonsterDefinition definition in _context.Data.Monsters.InScene(scene.Key.Scene))
             {
                 // a deck fight's sailors follow their captain's order (BoardingDirectory), not the land monster AI
                 if (BoardingDirectory.IsDeckSailor(definition)) continue;
@@ -661,14 +664,20 @@ public sealed partial class World
                     {
                         state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
                         state.Target.GuardsSetOn(definition);
+                        state.Target.SwiftStrideFightBegins();
                     }
                 }
                 else if (state.Target == null && hostile && !state.Fled)
                 {
+                    // the look takes the stretch run since the last one (World.SwiftStride.cs): a fast runner is seen too
                     List<ClientSession> near = players.Where(player => definition.RoomEnemy is { Sight: not null } watch ? Sees(watch, definition, state, player)
-                        : Apart(state, player) <= rules.AggroRadius && Reaches(definition, state, player)).ToList();
+                        : NoticesPassing(definition, state, player, rules.AggroRadius)).ToList();
                     state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player) * player.ThreatDistance);
-                    if (state.Target != null) state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
+                    if (state.Target != null)
+                    {
+                        state.NextAttackAt = now + rules.MonsterAttackMilliseconds / 2;
+                        state.Target.SwiftStrideFightBegins();
+                    }
                 }
                 // AI target priority 血少 (2005 17173 table): in a fight the monster turns on the lowest-HP player in reach.
                 else if (state.Target != null && definition.TargetLowestHp && !state.Fled

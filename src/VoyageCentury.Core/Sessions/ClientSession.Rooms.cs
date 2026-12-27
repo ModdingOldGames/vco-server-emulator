@@ -96,7 +96,11 @@ public sealed partial class ClientSession
     /// <summary>GM: a state of the room or camp he is at, for looking at it.</summary>
     public void SetRoomState(string name, string value)
     {
-        foreach (RoomFile room in RoomDirectory.Around(this))
+        // like "/room use": "loads", or "digcamp/loads" where several stand on the same map
+        int slash = name.IndexOf('/');
+        string only = slash < 0 ? "" : name[..slash];
+        name = name[(slash + 1)..];
+        foreach (RoomFile room in RoomDirectory.Around(this).Where(r => only.Length == 0 || r.Name == only))
             if (room.State(name) != null)
             {
                 RoomStates.Set(this, room, Copy, [(name, value)]);

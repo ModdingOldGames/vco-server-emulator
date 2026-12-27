@@ -97,6 +97,8 @@ namespace OpenVCO.Bots.Behaviours
         public bool Pvp { get; set; }
         /// <summary>The bot is breaking off (running for port or opening the range).</summary>
         public bool Retreating { get; set; }
+        /// <summary>Breaking off to a place behind the party's captain, not running from the field: no Full Speed.</summary>
+        public bool InFormation { get; set; }
         /// <summary>The target is pulling away (distance growing outside the guns' range).</summary>
         public bool TargetFleeing { get; set; }
         /// <summary>The bot means to board (grapple) this target: shoot the crew down first.</summary>
@@ -193,6 +195,9 @@ namespace OpenVCO.Bots.Behaviours
             /// <summary>Target id -> time its debuff strike lands (Stab / Power Slash / Thunder Hack last 20 s).</summary>
             internal readonly Dictionary<int, double> Debuffed = new Dictionary<int, double>();
             internal double NextAny;
+            /// <summary>The off-hand pistol's blow counter as last seen, and when it changed: the pistol is empty from then on.</summary>
+            internal int OffHandBlow;
+            internal double OffHandShotAt = double.MinValue;
             internal double NextPotion;
             internal double NextAmmo;
             internal double NextMine;
@@ -328,6 +333,12 @@ namespace OpenVCO.Bots.Behaviours
 
         public static bool Gun(BotContext c) => Weapon(c) == "SKILL_SHOT";
 
+        /// <summary>Reach of the pistol in the off hand (server Combat.OffHandReach 6), a little inside it.</summary>
+        public const float OffHandReach = 5.5f;
+
+        /// <summary>A Shooting special skill from the off hand starts the pistol's reload again (14 s): it costs least right after a shot.</summary>
+        public const double OffHandWindow = 4;
+
         public static int Sp(BotContext c) => c.Self.Int("SP");
 
         public static int MaxSp(BotContext c) => Math.Max(1, c.Self.Int("MaxSP", 100));
@@ -384,7 +395,7 @@ namespace OpenVCO.Bots.Behaviours
             if (s.ReadyAt.TryGetValue(key, out double at) && c.Time < at) return false;
             if (info.Sea != c.See.AtSea) return false;
             if (info.OffshoreOnly && c.See.SceneKind == SceneKind.Ocean) return false;
-            if (info.Weapon.Length > 0 && info.Weapon != Weapon(c)) return false;
+            if (info.Weapon.Length > 0 && info.Weapon != Weapon(c) && !(info.Weapon == "SKILL_SHOT" && Gear.OffHandPistol(c) != null)) return false;
             if (info.Role == StuntRole.Area && (Gun(c) || Weapon(c) == "SKILL_HAND")) return false;
             return Sp(c) - spReserve >= info.Sp;
         }
@@ -467,6 +478,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             if (!c.See.OnLand || f.Target == null) return false;
             State s = Of(c);
+            if (c.Self.Int("OffHandBlow") is int blows && blows != s.OffHandBlow) (s.OffHandBlow, s.OffHandShotAt) = (blows, c.Time);
             if (c.Time < s.NextAny) return false;
             Entity target = f.Target;
             if (target.Int("Dead") != 0) return false;
@@ -527,6 +539,13 @@ namespace OpenVCO.Bots.Behaviours
             }
 
             if (!f.Tough) return false;
+
+            // a pistol in the off hand has just fired: Wounding Shot and Sniping while it is empty anyway
+            if (distance <= OffHandReach && ratio > 20 && c.Time - s.OffHandShotAt < OffHandWindow)
+            {
+                if (f.Pvp && Ready(c, "US_SHOT1", reserve + 30)) return Use(c, "US_SHOT1", "off hand: hold the foe");
+                if (Ready(c, "US_SHOT3", reserve)) return Use(c, "US_SHOT3", "off hand");
+            }
 
             // 7. opener: the debuff strike on a fresh tough target (it lasts 20 s; renewed when it has run out)
             bool canUlt = ultimate != null && Row(c, ultimate) >= 0 && MaxSp(c) >= 200;
@@ -659,7 +678,7 @@ namespace OpenVCO.Bots.Behaviours
             if (inBattle && own < 0.5 && Ready(c, "WORK_USKILL_TB")) return Use(c, "WORK_USKILL_TB", $"iron wall, hull {own:P0}");
             if (inBattle && own < 0.7 && Ready(c, "WORK_USKILL_JD")) return Use(c, "WORK_USKILL_JD", $"manoeuvre, hull {own:P0}");
             if (p.Retreating)
-                return Ready(c, "US_SPEEDUP") && Use(c, "US_SPEEDUP", "running");
+                return !p.InFormation && Ready(c, "US_SPEEDUP") && Use(c, "US_SPEEDUP", "running");
             if (t == null || t.Int("Dead") != 0) return false;
             float distance = c.See.DistanceTo(t);
             double theirs = t.Int("RatioShipHP", 100) / 100.0;

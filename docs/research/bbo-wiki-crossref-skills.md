@@ -219,6 +219,6 @@ stance numbers (confirmed by the BBO live skill hovers) set the balance; the per
 
 ## Open
 
-- Fury Slash's "attack speed ... increased" (0.70 and BBO text) is not modelled; only hit and defence are.
+- Fury Slash's "attack speed ... increased" (0.70 and BBO text): 15 % since 2026-12-25 [estimate], no source names the amount.
 - Rapid Repair (clothes / weapons) is the same at every level although the text says "the higher the level, the better".
 - Stunt learn / upgrade prices have no source in either client; 300 x level is our own [server].

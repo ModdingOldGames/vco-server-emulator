@@ -81,9 +81,20 @@ quest. Both bonuses are worked out from your profession level, so choosing later
 | Ctrl+G | Codex (guides, items, monsters, places) |
 | Ctrl+E | E-book |
 | Ctrl+M | Map |
+| Ctrl+D | Swift Stride on or off |
 | F1-F12 | Shortcut bar |
 
 The item mall button (Ctrl+B) only tells you that there is no mall on this server.
+
+## Swift Stride
+
+**Swift Stride** lets you run twice as fast on land. Switch it on or off with **Ctrl+D**, with F3 on the shortcut bar of a new character, or with its boot in the Command window (Ctrl+A) under On Land, which you can drag onto the bar. A right-click on its boot among your state icons switches it off. It costs nothing and has no waiting time.
+
+A fight ends it at once, and you cannot switch it on during one: wait until no enemy is after you any more, then switch it on again. It does nothing at sea, and it is off on a boarding deck and in the arena. Doors, new places, talking and trading keep it on, and so does logging out. A speed potion does not add to it: the faster of the two counts.
+
+While it is on, the edge of the screen darkens a little and the view widens. In the Control Panel (Ctrl+Q) under Operation, **Swift Stride (Ctrl+D) view effect** set to No keeps both away; the boot among your state icons stays.
+
+Swift Stride is an addition of this server, not of the original game; the idea came from Lorântes.
 
 ## Rain and fair weather
 
@@ -146,7 +157,7 @@ your profession level is 20 or lower.
 
 [[scene:1024002|Athens Port]] is where you start. Crabs and turtles crawl along the sand next to the docks - weak,
 harmless, and good for your first few levels of Sword-playing. One exit of the port leads out to
-[[scene:1024999|Athens Suburb]], with pheasants, foxes, goats and rams, and the
+[[scene:1024999|Athens Suburb]], with pheasants, foxes, Goats and Bellwethers, and the
 [[monster:260|Depressed Poet]], who attacks on sight. The other exit leads into
 [[scene:1024001|Athens City]] - shops, the bank, the Skill Tutor and the Profession Mentor.
 

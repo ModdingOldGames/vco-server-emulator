@@ -62,7 +62,7 @@ public sealed partial class ClientSession
     {
         if (Context.Data.Buffs.ItemSkills.Count == 0 || Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return 0;
         int total = 0;
-        foreach (ItemStack item in worn.Values)
+        foreach (ItemStack item in StatGear(worn))
         {
             if (!Context.Data.Buffs.ItemSkills.TryGetValue(item.Name, out string? key) || Context.Data.Buffs.Find(key) is not { } skill || skill.Active) continue;
             if (DurabilityMax(item.Name) > 0 && Durability(item) <= 0) continue;

@@ -34,18 +34,20 @@ namespace OpenVCO.Bots.Behaviours
 
         // ClientSession FleetOption: the fleet menu's "Rebuild my ship", "Buy dyes and shipbuilding materials", first supply
         private const int RebuildOption = 243, SuppliesOption = 245;
+        // the page "Rebuild and refit" with the lines "Fit a Level N Mast (+3 % ...)" and "... Helm", open to who carries the part
+        private const int RefitOption = 240, FitMastOption = 248, FitHelmOption = 249;
         // ClientSession ShipyardOption.Buy: the shipyard window (cannons, the item tab with mines and nets, ammunition, ships)
         private const int YardShopOption = 120;
         /// <summary>The rebuild offers (SeaPackets.RebuildView).</summary>
         public const int RebuildView = 28;
 
-        private enum Stage { Open, Query, Needs, Supplies, Parts, Rebuild, Result }
+        private enum Stage { Open, Query, Needs, Supplies, Parts, Rebuild, Result, Refit }
 
         private readonly string _persona;
         private Stage _stage;
         private int _offer;
         private double _sentAt, _nextLook = double.NegativeInfinity;
-        private int _rounds;
+        private int _rounds, _fitted;
         private readonly List<(string Name, string Key, int Count)> _shopping = new List<(string, string, int)>();
 
         public ShipRebuildBehaviour(string persona = "") => _persona = persona;
@@ -70,7 +72,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             _nextLook = c.Time + LookEvery;
             _stage = Stage.Open;
-            _rounds = 0;
+            _rounds = _fitted = 0;
             _shopping.Clear();
             AtlasNpc? yard = Yard(c);
             if (yard != null) BeginErrand(yard);
@@ -130,6 +132,8 @@ namespace OpenVCO.Bots.Behaviours
                     c.Client.Command("RebuildShip 0 " + _offer.ToString(CultureInfo.InvariantCulture));
                     _stage = Stage.Result;
                     return BehaviourResult.Running;
+                case Stage.Refit:
+                    return Refit(c);
                 default:
                 {
                     if (c.See.RebuildResultAt < _sentAt) return c.Time - _sentAt > 6 ? Finish(c, "no rebuild answer") : BehaviourResult.Running;
@@ -285,10 +289,46 @@ namespace OpenVCO.Bots.Behaviours
             return BehaviourResult.Running;
         }
 
-        /// <summary>Ends the visit (a look that finds nothing to do is not a failure: the next one comes after LookEvery).</summary>
+        /// <summary>The look at the rebuild is over: before leaving, a carried mast and helm of the ship's level are fitted, free
+        /// of charge, as a player has them fitted.</summary>
         private BehaviourResult Finish(BotContext c, string why)
         {
             c.Log("rebuild: " + why);
+            _stage = Stage.Refit;
+            _sentAt = 0;
+            return CarriesPart(c) ? BehaviourResult.Running : Leave(c);
+        }
+
+        private static bool CarriesPart(BotContext c) => c.See.Bag.Any(slot => slot.Amount > 0 && slot.Text("GoodsType") == "Ship Part");
+
+        private BehaviourResult Refit(BotContext c)
+        {
+            if (ErrandNpc == null) return BehaviourResult.Done;
+            if (_sentAt <= 0)
+            {
+                c.Client.ChooseOption(ErrandNpc.Id, RefitOption);
+                _sentAt = c.Time;
+                return BehaviourResult.Running;
+            }
+            if (c.Time - _sentAt < 1) return BehaviourResult.Running;
+            NpcDialogueMessage? page = c.World.Dialogue;
+            int option = 0;
+            // a line that says why not ends with the reason, not with the gain in brackets
+            if (_fitted < 2 && page != null && page.ObjectId == ErrandNpc.Id)
+                foreach (DialogueLine line in page.Entries)
+                    if (option == 0 && line.Type == DialogueEntry.Option && (line.Number == FitMastOption || line.Number == FitHelmOption)
+                        && line.Text.EndsWith(")", StringComparison.Ordinal)) option = line.Number;
+            if (option == 0) return Leave(c);
+            c.Client.ChooseOption(ErrandNpc.Id, option);
+            c.Log(option == FitMastOption ? "has a mast fitted" : "has a helm fitted");
+            _fitted++;
+            _sentAt = c.Time;
+            return BehaviourResult.Running;
+        }
+
+        /// <summary>Ends the visit (a look that finds nothing to do is not a failure: the next one comes after LookEvery).</summary>
+        private BehaviourResult Leave(BotContext c)
+        {
             if (ErrandNpc != null) CloseDialogue(c, ErrandNpc.Id);
             EndErrand();
             return BehaviourResult.Done;

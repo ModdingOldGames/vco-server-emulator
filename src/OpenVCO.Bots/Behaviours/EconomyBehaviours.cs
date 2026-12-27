@@ -1233,6 +1233,8 @@ namespace OpenVCO.Bots.Behaviours
                 int left = slot.Amount - slot.Number("AmountStall");
                 if (price <= 0 || value <= 0 || left <= 0 || price > c.See.Money / 4) continue;
                 if (c.Atlas.ShopMadeCaps.TryGetValue(slot.Name, out int most) && price > most) continue;
+                // found goods and found high-level gear: never over what a shop pays for them (the server's CostIn; IsOk 1 = full price)
+                if (slot.Number("CostIn") > 0 && slot.Number("IsOk") != 1 && price > slot.Number("CostIn")) continue;
                 bool fair = price <= value * FairFactor && Wants(c, slot.Name);
                 bool bargain = price <= value * BargainFactor;
                 if (!fair && !bargain) continue;

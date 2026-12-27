@@ -90,7 +90,9 @@ public sealed class PlaythroughFixTests
     [ClientInstallFact]
     public void No_walk_in_entrances_to_the_prologue_the_test_copy_or_the_prison()
     {
-        List<SceneLink> intoInstances = Links.Links.Where(l => l.TargetScene >= 1900000 || l.TargetScene == 1999001).ToList();
+        List<SceneLink> intoInstances = Links.Links.Where(l => (l.TargetScene >= 1900000 || l.TargetScene == 1999001)
+            // but our own rooms and the Walled Shore of the Astrolabe Society's story are walked into
+            && !OpenVCO.Formats.Scenes.RoomFile.IsRoom(l.TargetScene) && l.TargetScene != 1900123).ToList();
         Assert.Empty(intoInstances.Select(l => $"{l.Id} {l.Name} in {l.Scene}"));
         Assert.Empty(Links.Links.Where(l => l.TargetScene == 1024005).Select(l => $"{l.Id} {l.Name} in {l.Scene}"));
         Assert.Empty(Links.InScene(1024002).Where(l => l.Radius > 0f && l.DistanceTo(31f, -43f) < 6f).Select(l => $"{l.Id} {l.Name}"));
@@ -122,7 +124,7 @@ public sealed class PlaythroughFixTests
         using GameClient client = await JoinAsync("itpfgmskill");
         await Pump(client);
         client.Say("/skill shot 5");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_SHOT is now level 5"), Wait), "no /skill answer");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "Shooting is now level 5"), Wait), "no /skill answer");
         Assert.Equal(5, OnServer(session => session.SkillLevel("SKILL_SHOT"), client));
         Assert.True(OnServer(session => session.GiveItem("IDName00003542", 1), client), "gun not given");
         int set = OnServer(session =>
@@ -136,7 +138,7 @@ public sealed class PlaythroughFixTests
         Assert.Equal(5, set);
         // a long gun (the Long-barrel Gun family, LongGun 1) takes the shouldered long-gun stance, ActGroup.ini [6]
         client.Say("/skill shot 40");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_SHOT is now level 40"), Wait), "no /skill answer");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "Shooting is now level 40"), Wait), "no /skill answer");
         Assert.True(OnServer(session => session.GiveItem("IDName00003551", 1), client), "long gun not given");
         int longSet = OnServer(session =>
         {
@@ -147,7 +149,7 @@ public sealed class PlaythroughFixTests
         }, client);
         Assert.Equal(6, longSet);
         client.Say("/skill sword 100");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_SWORD is now level 100"), Wait), "no promotion past the phase-one cap");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "Sword-playing is now level 100"), Wait), "no promotion past the phase-one cap");
         client.Say("/skill nonsense");
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "no skill SKILL_NONSENSE"), Wait), "unknown skill accepted");
     }

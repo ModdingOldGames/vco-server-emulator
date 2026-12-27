@@ -19,6 +19,17 @@ public sealed class OwnedShip
     public string CannonName { get; set; } = "";
     public string CannonNameRight { get; set; } = "";
     public string Port { get; set; } = "";
+    /// <summary>The level she had when she was given for nothing (a captain's first ship, a gift); -1: bought, or from a save of
+    /// before 2026-12-26. Those levels bring nothing when she is sold (Data/ShipSale.cs).</summary>
+    public int GiftTier { get; set; } = -1;
+    /// <summary>Level of the mast and of the helm fitted since her last rebuild, 0 = none (Data/ShipParts.cs).</summary>
+    public int Mast { get; set; }
+    public int Helm { get; set; }
+    /// <summary>The company that built her ("" = a normal ship), her grade there, and the silver really paid for her grades
+    /// (Data/CompanyShips.cs). Ships of older saves are normal ones.</summary>
+    public string Company { get; set; } = "";
+    public int Grade { get; set; }
+    public long SilverPaid { get; set; }
 }
 
 public sealed partial class CharacterRecord

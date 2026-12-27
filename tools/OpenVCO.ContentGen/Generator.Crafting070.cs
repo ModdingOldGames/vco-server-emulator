@@ -101,6 +101,32 @@ public sealed partial class Generator
     };
 
     /// <summary>
+    /// Articles whose drawing has another English word than they ("Cannoneer Hat Drawing", "Male Cannon Operator Hat"), so no name
+    /// search finds it: product -> drawing, joined by the Chinese 0.70 names (商人装 商人男装, 舵手装 舵手男装, 火炮手装 火炮手男装,
+    /// 庸兵皮甲, 王者战甲, 经贸家服 经贸家男装, 圣殿骑士甲, 火炮手帽, 庸兵帽, 勇者帽, 王者战盔, 圣殿骑士盔, 舰长帽, 大斧) [client];
+    /// 17173 and IGG name the same drawings for these recipes (research-070 recipes_found.csv). A drawing of this list teaches only
+    /// the articles listed: "Broad Axe Drawing" (大斧) is not that of the level 1 Broad Axe (板斧), and the level 51 "Warrior Hat"
+    /// (勇者帽) not that of the level 11 one (战士帽).
+    /// </summary>
+    private static readonly Dictionary<string, string> DrawingsByChineseName = new(StringComparer.Ordinal)
+    {
+        ["IDName00000679"] = "IDName00003765", ["IDName00000680"] = "IDName00003765", // Merchant Suit
+        ["IDName00000681"] = "IDName00003766", ["IDName00000682"] = "IDName00003766", // Helmsman Uniform
+        ["IDName00000689"] = "IDName00003769", ["IDName00000690"] = "IDName00003769", // Cannon Operator Uniform
+        ["IDName00000693"] = "IDName00003770", ["IDName00000694"] = "IDName00003770", // High-Level Private Armor
+        ["IDName00000741"] = "IDName00003782", ["IDName00000742"] = "IDName00003782", // High-Level Warrior Lord Armor
+        ["IDName00000745"] = "IDName00003783", ["IDName00000746"] = "IDName00003783", // Economist Dress
+        ["IDName00000510"] = "IDName00003801", ["IDName00000540"] = "IDName00003801", // Cannon Operator Hat
+        ["IDName00000512"] = "IDName00003803", ["IDName00000542"] = "IDName00003803", // Private Hat
+        ["IDName00000515"] = "IDName00003806", ["IDName00000545"] = "IDName00003806", // Warrior Hat of level 51
+        ["IDName00000524"] = "IDName00003815", ["IDName00000554"] = "IDName00003815", // Lord Helmet
+        ["IDName00000729"] = "IDName00003779", ["IDName00000730"] = "IDName00003779", // High-Level Paladin Armor
+        ["IDName00000521"] = "IDName00003812", ["IDName00000551"] = "IDName00003812", // Knight Templar Helmet
+        ["IDName00000525"] = "IDName00003816", ["IDName00000555"] = "IDName00003816", // Admiral Hat
+        ["IDName00000446"] = "IDName00003733", ["IDName00000447"] = "IDName00003733", ["IDName00000448"] = "IDName00003733", // Broadaxe
+    };
+
+    /// <summary>
     /// The drawing of each Foundry / Sewing / Alchemy / Shipbuilding recipe (vc.woniu.com cjwt: "learn the drawing before you
     /// compose" [medium]): the 0.70 namelist key just before the product when it is a drawing or recipe book (alchemy: recipe book
     /// N, potion N+1 [high, key order]), else the drawing whose name is the product's family name ("Cutlass Drawing" for Broad,
@@ -129,7 +155,8 @@ public sealed partial class Generator
                 string before = "IDName" + (int.Parse(id.Groups[1].Value) - 1).ToString("D8");
                 if (_client.Name(before) is { } name && DrawingWords.IsMatch(name) && DrawingNorm(name) == DrawingNorm(product)) drawing = before;
             }
-            drawing ??= NamelessDrawings.GetValueOrDefault(recipe.Name) ?? byNorm.GetValueOrDefault(DrawingNorm(product));
+            drawing ??= NamelessDrawings.GetValueOrDefault(recipe.Name) ?? DrawingsByChineseName.GetValueOrDefault(recipe.Name);
+            if (drawing == null && byNorm.GetValueOrDefault(DrawingNorm(product)) is { } alike && !DrawingsByChineseName.ContainsValue(alike)) drawing = alike;
             if (drawing == null) { if (!reborn) open++; continue; }
             if (reborn) (recipe.AlsoTaughtBy ??= new()).Add(drawing);
             else recipe.Drawing = drawing;
@@ -141,7 +168,7 @@ public sealed partial class Generator
         }
         foreach ((string drawing, string baseKey) in _drawingBases)
         {
-            int price = (int)Math.Min(int.MaxValue / 4, Math.Max(100L, PriceOfItem(baseKey) * 3L / 2));
+            int price = (int)Math.Min(int.MaxValue / 4, Math.Max(100L, (ShipPartDrawingBase(baseKey) ?? PriceOfItem(baseKey)) * 3L / 2));
             EnsureItem(drawing, 140802, price, "Drawing", 15, 1, $"drawing of {NameOf(baseKey)} ({baseKey}): paper icon [estimate], price 1.5x the base article [estimate]");
         }
         _notes.Add($"drawings: {matched} recipe(s) need one of {_drawingBases.Count} drawing(s); {open} craft recipe(s) without a drawing in the namelist");

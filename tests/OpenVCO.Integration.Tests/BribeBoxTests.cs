@@ -126,11 +126,11 @@ public sealed class BribeBoxTests
             Clear(Session(captain.Client));
         }
         SeaWorld sea = SeaWorld.Of(Context);
-        float escape = sea.Combat.Encounters.EscapeDistance;
+        float escape = sea.Combat.Encounters.SlipDistance;
         try
         {
             using Captain runner = await AmbushedAsync("bribeflee");
-            sea.Combat.Encounters.EscapeDistance = 5f;
+            sea.Combat.Encounters.SlipDistance = 5f;
             (float x, float z) = (runner.Client.World.Self.X, runner.Client.World.Self.Z);
             runner.Client.Say(FormattableString.Invariant($"/tp {x + 30:F1} {z:F1} hold"));
             Assert.True(await runner.Client.PumpUntilAsync(() => runner.Has("MBox", "slip away"), Wait), "no MBox after getting away");
@@ -138,7 +138,7 @@ public sealed class BribeBoxTests
         }
         finally
         {
-            sea.Combat.Encounters.EscapeDistance = escape;
+            sea.Combat.Encounters.SlipDistance = escape;
         }
         using (Captain captain = await AmbushedAsync("bribeleave"))
         {

@@ -70,8 +70,8 @@ public sealed partial class Generator
         ["Beijing Olympic Receptionist"] = "Olympic Receptionist",
     };
 
-    /// <summary>Portraits of women (TEXTURES/interface/icon, checked by eye 2026-12-20): their NPCs get a woman's name.</summary>
-    private static readonly HashSet<int> FemalePortraits = new() { 3201002, 3201004, 3201008, 3201027, 3201042, 3201065, 3203004, 3205012 };
+    /// <summary>Portraits of women get a woman's name: the same table that gives them a woman's voice.</summary>
+    private static bool IsWoman(int portrait) => OpenVCO.Formats.Audio.VoicePeople.InTalk(portrait) is OpenVCO.Formats.Audio.VoiceBody.Woman or OpenVCO.Formats.Audio.VoiceBody.OldWoman;
 
     /// <summary>Words that mark a 0.70 name as a role rather than a person (for NPCs no table names).</summary>
     private static readonly string[] NpcRoleWords =
@@ -143,7 +143,7 @@ public sealed partial class Generator
                     var key = (city, Key(s.Original));
                     int k = ordinal.GetValueOrDefault(key);
                     ordinal[key] = k + 1;
-                    bool female = FemalePortraits.Contains(s.Portrait);
+                    bool female = IsWoman(s.Portrait);
                     row.Name = PickNpcName(culture, female, $"{NpcSeedCity(s.Place)}|{key.Item2}|{k}", Taken(city));
                     row.Source = "pool: " + culture + (female ? " (woman)" : "");
                     pooled++;

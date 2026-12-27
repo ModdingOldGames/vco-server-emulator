@@ -213,7 +213,9 @@ public sealed partial class Generator
                             + (telescopeSeller ? "; telescope stock from the Item Store / Pro Merchant list [medium]" : ""));
                 }
                 string athensRole = role.Shop switch { "smithy" => "Blacksmith", "alchemist" => "Alchemist", _ => "Tailor" };
-                return (Copy(athens(athensRole)?.Shop), $"fallback: copy of hand-made Athens {athensRole} stock (no matching fan list) [low]");
+                SortedDictionary<int, List<string>>? copy = Copy(athens(athensRole)?.Shop);
+                if (copy != null) foreach (List<string> shelf in copy.Values) shelf.RemoveAll(AthensOnly.Contains);
+                return (copy, $"fallback: copy of hand-made Athens {athensRole} stock (no matching fan list) [low]");
             }
         }
     }

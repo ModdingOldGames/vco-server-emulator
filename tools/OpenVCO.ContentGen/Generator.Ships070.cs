@@ -84,7 +84,11 @@ public sealed partial class Generator
             string label = ship.NameKey.Length > 0 ? _client.Name(ship.NameKey) ?? ship.Fallback : ship.Fallback;
             if (label.Length > 0) label = char.ToUpperInvariant(label[0]) + label[1..];
             var ports = new List<string>();
-            foreach (string place in ship.Model is 2011069 or 2011070 ? new[] { "San Francisco", "San Diego" } : ship.Profession == 3 ? NewWorldYards.Append("Tortue") : NewWorldYards)
+            // the Caraoelle Sailboat (2011070): no 0.70 or BBO source gives it a tier; its 31.6 m hull carries the starter's lateen
+            // rig and BBO's Crete Battlefield gives it the starter's 400 hull. Out of the yards, an NPC hull only (coordinator's
+            // decision 2026-12-26, Soldier96 SHIP-18); a captain who owns one keeps it.
+            bool npcOnly = ship.Model == 2011070;
+            foreach (string place in npcOnly ? Array.Empty<string>() : ship.Model is 2011069 ? new[] { "San Francisco", "San Diego" } : ship.Profession == 3 ? NewWorldYards.Append("Tortue") : NewWorldYards)
                 if (FindPlace(place) is { } found && !ports.Contains(found)) ports.Add(found);
             (int front, int middle, int back) = Masts(ship.Model);
             _shipTypes.Add(new ShipOut
@@ -112,12 +116,14 @@ public sealed partial class Generator
                 Voyage = ship.SkillLevel,
                 SecondSkill = ship.SkillLevel,
                 Profession = ship.Profession,
+                NpcOnly = npcOnly ? true : null,
                 Source = (row != null ? $"research {row.Cite()}" : "research secG (row not found)")
                     + $"; name: 0.70 namelist {(ship.NameKey.Length > 0 ? ship.NameKey : "(none: research name)")} [client wins over the research class]"
                     + (hulls.Contains(ship.Model) ? "; shipinfo.ini hull [high]" : "; objects ini only (no shipinfo.ini section: default sailing figures)")
                     + $"; stats: {ship.StatSource}; skill level {ship.SkillLevel} [medium]"
                     + (ship.Profession is int p ? $"; flagship of profession {p} [medium: research names it after the profession]" : "")
-                    + $"; ports: New World shipyards [high: research secG], price 2 x rebuild silver [server]",
+                    + (npcOnly ? "; NPC hull only, sold and rebuilt nowhere (decision 2026-12-26: no source gives its tier) [server]"
+                        : "; ports: New World shipyards [high: research secG], price 2 x rebuild silver [server]"),
             });
             added++;
         }

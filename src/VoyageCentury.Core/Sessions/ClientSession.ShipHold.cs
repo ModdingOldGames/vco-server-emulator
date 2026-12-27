@@ -37,10 +37,10 @@ public sealed partial class ClientSession
     /// A task article or reward the quest itself hands over: not refused for the hold's Loading Capacity (the capacity check
     /// is for what the player buys or picks up, SHIP-10), so no quest stalls on a small ship [server: keeps quests completable].
     /// </summary>
-    private bool ReceiveUncapped(string name, int photo, int amount, string note)
+    private bool ReceiveUncapped(string name, int photo, int amount, string note, ItemStack? copy = null)
     {
         _holdUncapped = true;
-        try { return ReceiveIntoBag(name, photo, amount, note); }
+        try { return ReceiveIntoBag(name, photo, amount, note, copy); }
         finally { _holdUncapped = false; }
     }
 
@@ -131,7 +131,7 @@ public sealed partial class ClientSession
             // provisions carried in the bag (old saves) are ship's load already (InHold)
             if (stack.Name != ProvisionItem && ShipLoad + weight > ShipLoadMax)
             {
-                SystemMessage($"Your ship cannot carry {stack.Amount} x {label}: load {ShipLoad}/{ShipLoadMax}.", SystemMessageKind.Prompt);
+                SystemMessage($"Your ship cannot carry {stack.Amount} x {label}: together they weigh {weight:0}, and its load is {ShipLoad}/{ShipLoadMax}.", SystemMessageKind.Prompt);
                 return true;
             }
             int page = stack.Name == ProvisionItem ? ViewId.ShipArticle : ShipPageFor(stack.Name);
@@ -183,7 +183,7 @@ public sealed partial class ClientSession
         {
             foreach ((int used, ItemStack other) in slots)
             {
-                if (other.Name != stack.Name || other.Pet != null || Economy.ItemQuality.Distinct(other) || other.Amount > int.MaxValue - stack.Amount) continue;
+                if (!Economy.ItemQuality.TakesMore(other, stack.Name, stack.Found) || other.Amount > int.MaxValue - stack.Amount) continue;
                 other.Amount += stack.Amount;
                 Send(ViewPackets.UpdateItem(view, used, new PropertyBag { ["Amount"] = other.Amount }), note);
                 return true;

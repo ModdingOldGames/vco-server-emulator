@@ -27,7 +27,7 @@ public sealed partial class Generator
     {
         const int cave = 1503018;
         if (!_scenes.TryGetValue(cave, out SceneInfo? scene)) return;
-        NavGrid? grid = SceneNavigation.ForMovement(_client.Resources.ResourceRoot, cave, atSea: false);
+        NavGrid? grid = SceneNavigation.ForMovement(_client.Resources.ResourceRoot, cave, atSea: false, camps: false);
         Vector3 arrive = scene.Ground(1.9f, 189.1f, scene.SpawnY), exit = scene.Ground(-6.28f, 206.64f, scene.SpawnY);
         LinkOut? old = _links.FirstOrDefault(l => l.TargetScene == cave);
         if (grid == null || old == null) return;

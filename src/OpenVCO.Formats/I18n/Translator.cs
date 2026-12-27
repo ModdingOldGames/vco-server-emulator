@@ -301,7 +301,7 @@ namespace OpenVCO.Formats.I18n
         private static readonly Regex CountedList = new Regex(@"^\d+ (?!x )\p{Lu}[^.;:!?]*$", RegexOptions.CultureInvariant);
         private static readonly Regex Counted = new Regex(@"(?:^|, )(\d+) (?!x )(.+?)(?=, \d|$)", RegexOptions.CultureInvariant);
 
-        private static readonly string[] Articles = { "a ", "an ", "the ", "your " };
+        private static readonly string[] Articles = { "a ", "an ", "the ", "your ", "The " };
 
         private const int MostComposed = 512, LongestComposed = 1200;
 

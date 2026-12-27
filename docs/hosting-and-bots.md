@@ -44,7 +44,8 @@ next to it. Accounts and logs are written next to the exe. Run it with `--client
 override). Client install: `-ClientPath`, else `ClientPath` of the player's openvco.json
 (next to the player in an installed game, else `%USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client`), else
 the config. The same openvco.json is passed as `--local-cheats-file`: its `EnableCheats` (the client's "Enable cheats
-(local game only)") gives the players on this computer the GM commands while it is on (docs/gm-commands.md). It
+(local game only)") gives the players on this computer the GM commands while it is on (docs/gm-commands.md), and its `OutfitVendors` (the
+launcher's "Profession outfits in shops", read at the start) puts those on the shelves (docs/outfit-vendors.md). It
 refuses to start a second copy
 when 3000 is taken. "Ready" comes within seconds; the population warms up behind it (docs/bots.md). Stop: Ctrl+C, `quit`,
 closing the window (SIGHUP/SIGTERM handlers wait up to 4.5 s for the save) or `Stop-Server.cmd`, which sets the named
@@ -91,6 +92,31 @@ await server.StopAsync();                                             // also on
 - The older `"FileEnabled": false` still turns the file off; leave the key out otherwise.
 
 Console output is controlled separately.
+
+### Save files
+
+All save files go through `Persistence/AtomicFile`: the new version is written whole beside the old one and then takes its
+place, one writer at a time.
+
+- **Held by another program.** Windows refuses to replace a file that any other program has open, even only for reading (owner's
+  log 2026-12-26: 26 failed saves in 40 seconds). The new version then stays beside it (`guilds.json.<number>.new`, with a
+  list `<number>.save` that marks it complete) and takes its place when the file is free, tried once a second. Nothing is lost
+  meanwhile: a start after a crash or a normal stop reads the newer version.
+- **Files of one moment.** The auction house and fleets (`systems070.json`), the guilds, the colonies and the crops join the characters'
+  file (`AccountRepository.Join`) and are always written with it, under one list. After a crash of the server all of them are new or all
+  are old, so an article is either in a bag or in the auction house. The write waits until the running change is finished
+  (`Synchronize`, the world lock), and many changes make one write.
+- **A write that fails altogether** (disk full) stays due and is tried again every second; the last one, at the stop, ten times.
+- **A file that cannot be read at the start** is tried for 5 seconds. If the server goes on without it, the next save keeps
+  the old file as `name.unreadable-date` and does not write over it. (0.2.0 tried once, and the next save wrote over the old file.)
+  By hand, for the auction house (`SaveRetryTests.An_auction_house_nobody_could_read_at_the_start_comes_back_by_hand`): close the
+  game and the server. In `Server\data` of the installation (server only: `data`) copy the whole folder somewhere first. Rename
+  `systems070.json` to `systems070.json.aside`, rename `systems070.json.unreadable-date` to `systems070.json`, start again.
+  What was put up for auction in between is only in the `.aside` file. Without an `.unreadable` file nothing was
+  written over: a new start is enough.
+- **Not covered:** `market.json` and `population.json` are written on their own and more rarely; a crash can cost the last
+  minutes of them. A power cut can cost what Windows had not put on the disk yet.
+- To delete a world by hand, delete the `.new` and `.save` files with it.
 
 ### Which path Unity uses
 
@@ -153,8 +179,12 @@ the tick health. See [bots.md](bots.md) "Population".
 
 **Auto-provisioning** (server config `Bots.AutoProvision`, default true; `Bots.AccountPrefix`, default `ovbot`): when an
 account whose decoded name starts with the prefix logs in with no character, the server creates one named after the
-account, or `Bots.CharacterNames[account]` when set (first role, matching face/body, first city). Client bots therefore need no registration or creation step.
+account, or `Bots.CharacterNames[account]` when set (sex and people by the account's name, clothes to match, first city). Client bots therefore need no registration or creation step.
 (The emulator has no registration anyway - any login opens an account - so provisioning is about the character.)
+Every kind of bot, simulated ones too, has a sex, face and hair colour that keep by his name (`Data/BotLooks.cs`); bots of older saves
+change to theirs once, players' characters never. Which first names are women's and which men's is in `Data/BotNames.cs`, half and
+half; a new built-in name must be added there. White hair is rare (one in ten). BotDirector's characters also wear one of a few simple
+level 1 clothes.
 Keep the prefix different from `bot`, which BotDirector's temporary characters use on EnterWorld.
 
 ```csharp

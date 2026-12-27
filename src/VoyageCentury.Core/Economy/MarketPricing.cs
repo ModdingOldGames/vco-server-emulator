@@ -25,6 +25,8 @@ public sealed class MarketPricing
         foreach (NpcDefinition npc in context.Data.Npcs.Values.Where(npc => npc.Shop != null && npc.Event.Length == 0))
             foreach (List<string> shelf in npc.Shop!.Values)
                 _shopItems.UnionWith(shelf);
+        // the optional outfits keep the market they have without the setting: nobody trades on the merchant's dear price
+        if (context.Data.Outfits is { } outfits) _shopItems.ExceptWith(outfits.Items);
         _gatherables = Gatherables(context.Settings);
     }
 
@@ -118,5 +120,5 @@ public sealed class MarketPricing
     /// no shop sells, never over twice the market price [estimate] (a bot is not fooled by an absurd lot).
     /// </summary>
     public bool BotMayPay(string item, long price, double marketPrice)
-        => !NoResale(item) && price <= Cap(item) && (Cap(item) != long.MaxValue || price <= Math.Max(2 * marketPrice, Reference(item) * 1.25));
+        => !NoResale(item) && (Data.Outfits?.Sells(item) != true || price < Data.ShopPriceOf(item) * 9L / 10) && price <= Cap(item) && (Cap(item) != long.MaxValue || price <= Math.Max(2 * marketPrice, Reference(item) * 1.25));
 }

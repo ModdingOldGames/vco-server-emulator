@@ -19,6 +19,12 @@ public sealed partial class ClientSession
     /// <summary>Vocation experience earned since the last floater ("+N Vocation EXP", flushed with the EXP floater).</summary>
     private long _floatVocation;
 
+    /// <summary>Vocation experience of kills, summed into one number: it floats after this lull, or at the latest after the longer
+    /// time (Soldier96 2026-12-26 AUDIO-05: a box and a sound for every kill were too much) [OpenVCO].</summary>
+    private const int KillSumLullMs = 3000;
+    private const int KillSumMostMs = 15000;
+    private long _killVocation, _killVocationFirst, _killVocationLast;
+
     /// <summary>All vocation experience (counted from the skills for a record from before the vocation system).</summary>
     public long VocationExperience
     {
@@ -51,10 +57,11 @@ public sealed partial class ClientSession
     /// <summary>
     /// Adds vocation experience. announce: a direct grant (quest "Profession Exp", articles, the quiz) prints
     /// "[Upgrade] You have gained N Vocation experience." and floats "+N Vocation EXP" (BBO wording [BBO chat]).
+    /// kill: the experience of a kill: the line is a plain chat line (no notice box, no sound) and the number waits for the sum.
     /// Each new level prints its route point lines, "Your Vocation level has been improved to N." and, with a profession,
     /// "[maximum HP]+10" / "Upper limit of SP +5" (BBO chat order) [BBO].
     /// </summary>
-    public void GainVocationExperience(long amount, bool announce = true)
+    public void GainVocationExperience(long amount, bool announce = true, bool kill = false)
     {
         if (amount <= 0) return;
         EnsureVocation();
@@ -65,13 +72,30 @@ public sealed partial class ClientSession
         int after = VocationRule.LevelOf(Character.VocationExp);
         if (announce)
         {
-            SystemMessage($"You have gained {amount} Vocation experience.", SystemMessageKind.Upgrade);
-            _floatVocation += amount;
+            SystemMessage($"You have gained {amount} Vocation experience.", kill ? SystemMessageKind.Information : SystemMessageKind.Upgrade);
+            if (kill)
+            {
+                _killVocationLast = GameClock.TickCount64;
+                if (_killVocation == 0) _killVocationFirst = _killVocationLast;
+                _killVocation += amount;
+            }
+            else _floatVocation += amount;
         }
+        if (after > before) SumKillVocation(now: true);
         if (after > before) VocationLevelsGained(before, after);
         else SendVocationProperties();
         // the number floats at once, also without a level (a level-up flushes it before its effect)
-        if (announce && InWorld) FlushVocationFloater();
+        if (announce && !kill && InWorld) FlushVocationFloater();
+    }
+
+    /// <summary>Hands the kills' sum to the floater once the fighting paused (or now, at a level-up).</summary>
+    private void SumKillVocation(bool now = false)
+    {
+        if (_killVocation == 0) return;
+        long time = GameClock.TickCount64;
+        if (!now && time - _killVocationLast < KillSumLullMs && time - _killVocationFirst < KillSumMostMs) return;
+        _floatVocation += _killVocation;
+        _killVocation = 0;
     }
 
     /// <summary>GM / tests: sets the vocation level (the start of that level), with the level-up lines when it rises.</summary>
@@ -93,6 +117,7 @@ public sealed partial class ClientSession
     private void VocationLevelsGained(int before, int after)
     {
         ProfessionRule? profession = Context.Data.Research070.Profession(Character.WorkRoute);
+        bool points = false;
         for (int level = before + 1; level <= after; level++)
         {
             if (profession != null)
@@ -101,7 +126,10 @@ public sealed partial class ClientSession
                 // wording [estimate]
                 foreach ((string pool, string words) in new[] { ("Land", "land battle"), ("Sea", "sea battle"), ("Make", "production") })
                     if (profession.Points(pool, level) > profession.Points(pool, level - 1))
+                    {
+                        points = true;
                         SystemMessage($"Increases {words} by 1", SystemMessageKind.Upgrade);
+                    }
             }
             SystemMessage($"Your Vocation level has been improved to {level}.", SystemMessageKind.Upgrade);
             if (profession != null)
@@ -110,6 +138,9 @@ public sealed partial class ClientSession
                 SystemMessage($"Upper limit of SP +{profession.SpPerLevel}", SystemMessageKind.Prompt);
             }
         }
+        // where to spend it: the window's key was found only by trial (Soldier96 2026-12-26 UI-12); chat only, once a level-up
+        if (points && !IsBot && WorkPools.Sum(WorkPoints) is > 0 and int free)
+            SystemMessage(free == 1 ? "You have a new profession point: Ctrl+S" : $"You have {free} profession points to spend: Ctrl+S", SystemMessageKind.Information);
         Log.Info(Tag, $"{Name} reaches vocation level {after}");
         FlushExperienceFloater();
         if (InWorld) ShowLevelUp();

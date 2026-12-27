@@ -112,7 +112,7 @@ public sealed class MonsterGroundTests
         int checkedSpots = 0;
         foreach (TreasureSpot spot in book.Spots.Values.OrderBy(s => s.Id))
         {
-            if (Server.Context.Data.Scenes.IsSea(spot.Scene)) continue;
+            if (Server.Context.Data.Scenes.IsSea(spot.Scene) || OpenVCO.Formats.Scenes.RoomFile.IsRoom(spot.Scene)) continue;   // our rooms: RoomTests
             SpawnGround? ground = MonsterGround.Of(Server.Settings, spot.Scene);
             if (ground == null) continue;
             checkedSpots++;

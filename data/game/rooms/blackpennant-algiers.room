@@ -1,0 +1,42 @@
+# made by ItemModelCheck room; do not edit
+room 1 1990008 blackpennant-algiers hall
+state letter player unopened|opened
+place entrance 5 0 1.6 0 0
+place exit 5 0 0.45 180 0.7
+place keeper 7.4 0 12.4 200 0
+place quest 3 0 8.2 120 0
+place outfitter 8.7 0 10.6 270 0
+place contracts 14 0 6.3 180 0
+place banner 5 2.6 12.9 0 0
+place fire 1.5 0 12 300 0
+place story_hasan 5 0 12.2 180 0
+block fountain 5 6.4 0.8 0.8 0 0 0.95 -
+block weapons 5 10.6 1.5 1 0 0.029 0.085 -
+block low_table 2.4 3.4 0.6 0.6 0 0 0.42 -
+block stool_w 1.4 3.4 0.17 0.17 0 0 0.47 -
+block stool_e 3.4 3.4 0.17 0.17 0 0 0.47 -
+block stool_n 2.4 4.4 0.17 0.17 0 0 0.47 -
+block settle 5 13.016 0.905 0.276 180 0 1.285 -
+block weapon_rack 9.795 10.6 1 0.155 270 0 2.469 -
+block gear_shelves 9.704 3.2 1.503 0.269 270 0 2.09 -
+block hearth 0.36 12.673 0.873 0.33 90 0 1.3 -
+block hearth_hood 0.402 12.75 1.14 0.402 90 0 4.92 -
+block column_0 3.3 5 0.2 0.2 0 0 1.83 -
+block column_1 6.7 5 0.2 0.2 0 0 1.83 -
+block column_2 3.3 7.8 0.2 0.2 0 0 1.83 -
+block column_3 6.7 7.8 0.2 0.2 0 0 1.83 -
+block flag_rack 8 0.25 1.35 0.2 0 0 2.1 -
+block chest_a 7.6 2.5 0.5 0.285 200 0 0.5 -
+block chest_b 8.7 2 0.455 0.29 160 0 0.64 -
+block chest_c 7.2 1.5 0.45 0.28 100 0 0.64 -
+block sacks 1.2 1.2 0.665 0.32 30 0 0.76 -
+block chart_table 13.999 5.118 1.065 0.649 0 -0.015 0.927 -
+block book_post 16.4 7 0.41 0.36 270 0 1.293 -
+block barrel_counter 14.002 9.48 1.362 0.456 180 0.12 0.888 -
+block chest 12 9.1 0.49 0.424 0 0 0.917 -
+walk 0 0 0 10 0 0 10 0 14
+walk 0 0 0 10 0 14 0 0 14
+walk 10 0 5.8 11 0 5.8 11 0 8.2
+walk 10 0 5.8 11 0 8.2 10 0 8.2
+walk 11 0 4 17 0 4 17 0 10
+walk 11 0 4 17 0 10 11 0 10

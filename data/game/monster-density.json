@@ -1,0 +1,633 @@
+{
+ "Scenes": [
+  {
+   "Scene": 1505005,
+   "Name": "First Floor of Crete Maze",
+   "Kinds": {
+    "Poisonous Scorpion": 11,
+    "Single Arm Skeleton": 5,
+    "Dry Skeleton": 8
+   },
+   "Respawn": 3,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1505006,
+   "Name": "Second Floor of Crete Maze",
+   "Kinds": {
+    "Dead Skin Spider": 11,
+    "Giant Tarantula": 8,
+    "Poisonous Tarantula": 10
+   },
+   "Respawn": 3,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1505007,
+   "Name": "Third Floor of Crete Maze",
+   "Kinds": {
+    "Skeletal Swordsman": 11,
+    "Skeletal Axeman": 7,
+    "Skeletal Archer": 14
+   },
+   "Respawn": 1.75,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1503018,
+   "Name": "Madagascar Cave",
+   "Kinds": {
+    "Caveman Warrior": 18,
+    "Caveman Champion": 17,
+    "Caveman Hero": 18
+   },
+   "Respawn": 1,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1038020,
+   "Name": "Goree Island Dungeon",
+   "Kinds": {
+    "Spanish Slave-monger": 15,
+    "Portuguese Slave-monger": 9,
+    "Jailer": 10
+   },
+   "Respawn": 1.5,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1508008,
+   "Name": "Sicily Caves",
+   "Kinds": {
+    "Bull Frog": 7,
+    "Toad": 7,
+    "Poisonous Frog": 7
+   },
+   "Respawn": 2,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1508018,
+   "Name": "Mallorca Caves",
+   "Kinds": {
+    "Ghost Bat": 5,
+    "Black Bat": 5,
+    "Fox Bat": 5,
+    "Lizard": 5,
+    "Cave Lizard": 5,
+    "Poisonous Lizard": 5
+   },
+   "Respawn": 1.5,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1048020,
+   "Name": "Inside Taj Mahal",
+   "Kinds": {
+    "Siren": 8,
+    "Siren Queen": 8,
+    "Phantom": 8
+   },
+   "Respawn": 3,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1056020,
+   "Name": "Shogun's Residence",
+   "Kinds": {
+    "Mountain Samurai": 7,
+    "Forest Samurai": 7,
+    "Wind Samurai": 7
+   },
+   "Respawn": 1.5,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1032021,
+   "Name": "Pyramid Passage",
+   "Kinds": {
+    "Bewitched Mummy": 9,
+    "Giant Arm Mummy": 8,
+    "Dry Mummy": 9
+   },
+   "Respawn": 1,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1032022,
+   "Name": "Pyramid Top Level",
+   "Kinds": {
+    "Bewitched Mummy": 7,
+    "Giant Arm Mummy": 16,
+    "Dry Mummy": 16
+   },
+   "Respawn": 1,
+   "Gates": 26,
+   "People": 24,
+   "Ways": 0,
+   "Edge": 2.4,
+   "Spacing": 20,
+   "Finds": 6
+  },
+  {
+   "Scene": 1001999,
+   "Name": "Oslo Suburb",
+   "Kinds": {
+    "Viking Axeman": 8,
+    "Viking Gunner": 4,
+    "Viking Swordsman": 4
+   },
+   "Respawn": 1,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "At": [
+    [
+     132,
+     -121
+    ]
+   ]
+  },
+  {
+   "Scene": 1003999,
+   "Name": "Hamburg Suburb",
+   "Kinds": {
+    "Viking Axeman": 8,
+    "Viking Gunner": 4,
+    "Viking Swordsman": 4
+   },
+   "Respawn": 1,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1004999,
+   "Name": "Reykjavik Suburb",
+   "Kinds": {
+    "Wild Boar": 4,
+    "Killer Bee": 8,
+    "Poison Stinger": 4,
+    "Pirate Swordsman": 8,
+    "Pirate Saberer": 8,
+    "Pirate Sharp Shooter": 5,
+    "Skeletal Swordsman": 4,
+    "Skeletal Axeman": 4,
+    "Skeletal Archer": 4,
+    "Viking Swordsman": 4,
+    "Viking Axeman": 4,
+    "Viking Gunner": 4,
+    "Reykjavik Monster": 5
+   },
+   "Respawn": 2,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "Territories": true
+  },
+  {
+   "Scene": 1007999,
+   "Name": "London Suburb",
+   "Kinds": {
+    "Viking Swordsman": 12,
+    "Viking Axeman": 12,
+    "Viking Gunner": 12
+   },
+   "Respawn": 2,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1011999,
+   "Name": "Lisbon Suburb",
+   "Kinds": {
+    "Bull Frog": 8,
+    "Toad": 9,
+    "Poisonous Frog": 4,
+    "Tomb Raider Swordsman": 10,
+    "Tomb Raider Axeman": 4,
+    "Tomb Raider Musketeer": 4,
+    "Grizzly Bear": 9,
+    "Brown Bear": 8,
+    "Black Bear": 8,
+    "Tomb Raider": 4,
+    "Jackal": 8,
+    "Coyote": 1,
+    "Wild Wolf": 7
+   },
+   "Respawn": 1.25,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "Territories": true,
+   "GroupSize": 3,
+   "Radius": 10,
+   "Apart": 7,
+   "Spacing": 42
+  },
+  {
+   "Scene": 1012999,
+   "Name": "Seville Suburb",
+   "Kinds": {
+    "Jackal": 15,
+    "Coyote": 14,
+    "Wild Wolf": 14
+   },
+   "Respawn": 2,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "GroupSize": 3,
+   "Radius": 9,
+   "Apart": 6
+  },
+  {
+   "Scene": 1016999,
+   "Name": "Barcelona Suburb",
+   "Kinds": {
+    "Jackal": 12,
+    "Coyote": 12,
+    "Wild Wolf": 12
+   },
+   "Respawn": 2,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "GroupSize": 3,
+   "Radius": 10,
+   "Apart": 7
+  },
+  {
+   "Scene": 1018999,
+   "Name": "Genoa Suburb",
+   "Kinds": {
+    "Jackal": 20,
+    "Coyote": 20,
+    "Wild Wolf": 18
+   },
+   "Respawn": 1.5,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "GroupSize": 3,
+   "Radius": 10,
+   "Apart": 7
+  },
+  {
+   "Scene": 1022999,
+   "Name": "Venice Suburb",
+   "Kinds": {
+    "Jackal": 18,
+    "Coyote": 21,
+    "Wild Wolf": 19
+   },
+   "Respawn": 3,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1024999,
+   "Name": "Athens Suburb",
+   "Kinds": {
+    "Pheasant": 8,
+    "Red Fox": 8,
+    "Goat": 7,
+    "Bellwether": 7,
+    "Reindeer": 7
+   },
+   "Respawn": 3,
+   "Gates": 35,
+   "People": 22,
+   "Ways": 8
+  },
+  {
+   "Scene": 1026999,
+   "Name": "Istanbul Suburb",
+   "Kinds": {
+    "Hare": 13,
+    "Pheasant": 14,
+    "Red Fox": 14,
+    "Hedgehog": 13,
+    "Goat": 14,
+    "Bellwether": 14,
+    "Reindeer": 10
+   },
+   "Respawn": 3,
+   "Gates": 35,
+   "People": 22,
+   "Ways": 8,
+   "KeepClear": [
+    [
+     156.5,
+     -67.5
+    ]
+   ]
+  },
+  {
+   "Scene": 1030999,
+   "Name": "Beirut Suburb",
+   "Kinds": {
+    "Hare": 13,
+    "Pheasant": 10,
+    "Red Fox": 10,
+    "Hedgehog": 13,
+    "Goat": 13,
+    "Bellwether": 14,
+    "Reindeer": 10
+   },
+   "Respawn": 3,
+   "Gates": 35,
+   "People": 22,
+   "Ways": 8
+  },
+  {
+   "Scene": 1032999,
+   "Name": "Alexander Suburb",
+   "Kinds": {
+    "Hare": 17,
+    "Pheasant": 18,
+    "Red Fox": 14,
+    "Hedgehog": 17,
+    "Goat": 16,
+    "Bellwether": 16,
+    "Reindeer": 16,
+    "Tomb Raider Swordsman": 16,
+    "Tomb Raider Axeman": 16,
+    "Tomb Raider Musketeer": 16
+   },
+   "Respawn": 3,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "Territories": true,
+   "Reach": 420,
+   "KeepClear": [
+    [
+     108.8,
+     3.4
+    ]
+   ]
+  },
+  {
+   "Scene": 1033999,
+   "Name": "Tripoli Suburb",
+   "Kinds": {
+    "Jackal": 16,
+    "Coyote": 18,
+    "Wild Wolf": 14
+   },
+   "Respawn": 3,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1034999,
+   "Name": "Algiers Suburb",
+   "Kinds": {
+    "Jackal": 17,
+    "Coyote": 18,
+    "Wild Wolf": 16
+   },
+   "Respawn": 2,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1035999,
+   "Name": "Stockholm Suburb",
+   "Kinds": {
+    "Viking Swordsman": 8,
+    "Viking Axeman": 12,
+    "Viking Gunner": 8
+   },
+   "Respawn": 1,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "KeepClear": [
+    [
+     152.1,
+     58.9
+    ]
+   ]
+  },
+  {
+   "Scene": 1036999,
+   "Name": "Madeira Suburb",
+   "Kinds": {
+    "Wild Boar": 4,
+    "Killer Bee": 8,
+    "Poison Stinger": 6
+   },
+   "Respawn": 1.25,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "GroupSize": 3,
+   "Radius": 9,
+   "Apart": 6
+  },
+  {
+   "Scene": 1037999,
+   "Name": "Las Palmas Suburb",
+   "Kinds": {
+    "Wild Wolf": 12,
+    "Jackal": 11,
+    "Coyote": 9
+   },
+   "Respawn": 2.5,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1040999,
+   "Name": "Congo Jungle",
+   "Kinds": {
+    "Rhinoceros": 12,
+    "Zebra": 8,
+    "Gorilla": 12
+   },
+   "Respawn": 1,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "KeepClear": [
+    [
+     -48.1,
+     2.4
+    ]
+   ]
+  },
+  {
+   "Scene": 1041999,
+   "Name": "Cape Town Suburb",
+   "Kinds": {
+    "Wild Wolf": 8,
+    "Jackal": 8,
+    "Coyote": 8
+   },
+   "Respawn": 3,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1043999,
+   "Name": "Mogadishu Suburb",
+   "Kinds": {
+    "Jackal": 14,
+    "Coyote": 16,
+    "Wild Wolf": 15
+   },
+   "Respawn": 1.5,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  },
+  {
+   "Scene": 1047999,
+   "Name": "Basra Suburb",
+   "Kinds": {
+    "Goblin Spearman": 24,
+    "Jungle Goblin": 24,
+    "Dart Goblin": 24
+   },
+   "Respawn": 1.5,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "GroupSize": 3,
+   "Radius": 10,
+   "Apart": 7
+  },
+  {
+   "Scene": 1048999,
+   "Name": "Bombay Suburb",
+   "Kinds": {
+    "Tomb Raider Swordsman": 5,
+    "Tomb Raider Axeman": 8,
+    "Tomb Raider Musketeer": 8,
+    "Jackal": 7,
+    "Coyote": 1,
+    "Wild Boar": 5,
+    "Syren Queen": 1,
+    "Phantom": 8,
+    "Hedgehog": 5
+   },
+   "Respawn": 3,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "Territories": true
+  },
+  {
+   "Scene": 1051999,
+   "Name": "Semarang Suburb",
+   "Kinds": {
+    "Lizard": 4,
+    "Cave Lizard": 4,
+    "Poisonous Lizard": 4,
+    "Poisonous Scorpion": 4,
+    "Single Arm Skeleton": 4,
+    "Dry Skeleton": 4,
+    "Animated Wood Buddha": 4,
+    "Animated Stone Buddha": 8,
+    "Animated Bronze Buddha": 8
+   },
+   "Respawn": 1.5,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "Territories": true,
+   "Reach": 380,
+   "KeepClear": [
+    [
+     3,
+     -430
+    ]
+   ]
+  },
+  {
+   "Scene": 1058999,
+   "Name": "Beijing Suburb",
+   "Kinds": {
+    "Fox Spirit": 8,
+    "Fox Devil": 8,
+    "Black Fox Spirit": 12,
+    "Imperial's Grave Robber": 8
+   },
+   "Respawn": 2.5,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22,
+   "Territories": true,
+   "Reach": 380
+  },
+  {
+   "Scene": 1060999,
+   "Name": "Ulleung Suburb",
+   "Kinds": {
+    "Guarding Elftiger": 16
+   },
+   "Respawn": 1,
+   "Gates": 60,
+   "People": 30,
+   "Ways": 22
+  }
+ ]
+}

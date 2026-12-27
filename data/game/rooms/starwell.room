@@ -1,0 +1,109 @@
+# made by ItemModelCheck room; do not edit
+room 1 1990015 starwell dungeon
+state ring_a copy 1|2|3
+state ring_b copy 1|2|3
+state ring_c copy 1|2|3
+state star_door copy shut|open
+state rubble copy closed|cleared
+state plate copy there|gone
+state lamps copy cold|lit
+place entrance 10.5 -0.27 1.6 0 0
+place exit 10.5 -0.08 0.5 180 0.8
+place basin 10.5 -2 19.6 0 0
+place ring_a 6.4 -2 17.4 225 0
+place ring_b 15.6 -2 17.4 135 0
+place ring_c 10.5 -2 27.4 0 0
+place tablet 26.3 -2 22.5 90 0
+place broken_wall 2.6 -2 22.5 270 0
+place voss -5.5 -2 22.5 90 0
+place star_door 10.5 -2 30.6 0 0
+place plate 10.5 -4.5 51.4 0 0
+trigger turn_ring_a_from_1 use 6.4 -2 17.4 1.4 ring_a=1 - keep ring_a=2 - lever -
+trigger turn_ring_a_from_2 use 6.4 -2 17.4 1.4 ring_a=2 - keep ring_a=3 - lever -
+trigger turn_ring_a_from_3 use 6.4 -2 17.4 1.4 ring_a=3 - keep ring_a=1 - lever -
+trigger turn_ring_b_from_1 use 15.6 -2 17.4 1.4 ring_b=1 - keep ring_b=2 - lever -
+trigger turn_ring_b_from_2 use 15.6 -2 17.4 1.4 ring_b=2 - keep ring_b=3 - lever -
+trigger turn_ring_b_from_3 use 15.6 -2 17.4 1.4 ring_b=3 - keep ring_b=1 - lever -
+trigger turn_ring_c_from_1 use 10.5 -2 27.4 1.4 ring_c=1 - keep ring_c=2 - lever -
+trigger turn_ring_c_from_2 use 10.5 -2 27.4 1.4 ring_c=2 - keep ring_c=3 - lever -
+trigger turn_ring_c_from_3 use 10.5 -2 27.4 1.4 ring_c=3 - keep ring_c=1 - lever -
+trigger read_tablet use 27 -2 22.5 1.5 - - keep - - look -
+trigger clear_rubble use 2.6 -2 22.5 1.5 rubble=closed - keep rubble=cleared - dig -
+trigger take_maps use 2.6 -2 22.5 1.6 rubble=closed - keep - - look -
+trigger light_lamp_w use 5.4 -2 26.8 1.4 lamps=cold - keep lamps=lit - lever -
+trigger light_lamp_e use 15.6 -2 26.8 1.4 lamps=cold - keep lamps=lit - lever -
+trigger dig_plate use 10.5 -4.5 52.5 1.5 plate=there - keep plate=gone - dig -
+block basin 10.5 22.5 1.82 1.82 0 -2 -1.5 -
+block drum_a 5.5 16.5 0.4 0.4 0 -2 -1.35 -
+block drum_b 16.5 16.5 0.4 0.4 0 -2 -1.35 -
+block drum_c 10.5 28.5 0.4 0.4 0 -2 -1.35 -
+block star_door 10.5 32.3 1.5 0.2 0 -2 0.8 star_door=shut
+block star_leaf_w 9.1 31.15 0.2 0.75 180 -2 0.8 star_door=open
+block star_leaf_e 11.9 31.15 0.2 0.75 180 -2 0.8 star_door=open
+block rubble 0.723 22.442 0.91 1.735 0 -2.041 0.9 rubble=closed
+block rubble_cleared 2.406 19.582 0.909 0.826 0 -2.037 -1.145 rubble=cleared
+block lamp_stone_w 4.6 27.4 0.2 0.2 0 -2 -1.1 -
+block lamp_stone_e 16.4 27.4 0.2 0.2 0 -2 -1.1 -
+block dig_crates -6.8 24 0.875 0.83 0 -2 -0.23 -
+block dig_shovels -7.3 21.6 0.75 0.495 90 -2 -0.72 -
+block dig_barrow -2.89 24.067 0.325 0.911 70 -2 -1.32 -
+block dig_spoil -5.001 20.781 0.909 0.826 20 -2.037 -1.145 -
+block dig_bucket -3.6 20.6 0.25 0.25 0 -2 -1.31 -
+block dig_lantern -4.4 24.5 0.2 0.19 0 -2 -1.55 -
+block tablet 27.776 22.5 0.45 0.426 270 -2 -0.686 -
+block shelf_n 25 26.7 0.86 0.265 180 -2 0.6 -
+block shelf_n2 27 26.7 0.86 0.265 180 -2 0.6 -
+block shelf_s 25 18.3 0.86 0.265 0 -2 0.6 -
+block shelf_s2 23.4 18.3 0.86 0.265 0 -2 0.6 -
+block shelf_n3 23 26.7 0.86 0.265 180 -2 0.6 -
+block case 22.2 19.7 0.8 0.4 90 -2 -0.71 -
+block book_stand 22.102 25.299 0.36 0.265 120 -2 -0.75 -
+block star_globe 27.3 19.8 0.86 0.86 0 -2 -0.055 -
+walk 19.881 -2 21 19.881 -2 24 10.5 -2 22.5
+walk 19.881 -2 24 19.366 -2 25.913 10.5 -2 22.5
+walk 19.366 -2 25.913 18.465 -2 27.678 10.5 -2 22.5
+walk 18.465 -2 27.678 17.218 -2 29.218 10.5 -2 22.5
+walk 17.218 -2 29.218 15.678 -2 30.465 10.5 -2 22.5
+walk 15.678 -2 30.465 13.913 -2 31.366 10.5 -2 22.5
+walk 13.913 -2 31.366 12 -2 31.881 10.5 -2 22.5
+walk 12 -2 31.881 9 -2 31.881 10.5 -2 22.5
+walk 9 -2 31.881 7.087 -2 31.366 10.5 -2 22.5
+walk 7.087 -2 31.366 5.322 -2 30.465 10.5 -2 22.5
+walk 5.322 -2 30.465 3.782 -2 29.218 10.5 -2 22.5
+walk 3.782 -2 29.218 2.535 -2 27.678 10.5 -2 22.5
+walk 2.535 -2 27.678 1.634 -2 25.913 10.5 -2 22.5
+walk 1.634 -2 25.913 1.119 -2 24 10.5 -2 22.5
+walk 1.119 -2 24 1.119 -2 21 10.5 -2 22.5
+walk 1.119 -2 21 1.634 -2 19.087 10.5 -2 22.5
+walk 1.634 -2 19.087 2.535 -2 17.322 10.5 -2 22.5
+walk 2.535 -2 17.322 3.782 -2 15.782 10.5 -2 22.5
+walk 3.782 -2 15.782 5.322 -2 14.535 10.5 -2 22.5
+walk 5.322 -2 14.535 7.087 -2 13.634 10.5 -2 22.5
+walk 7.087 -2 13.634 9 -2 13.119 10.5 -2 22.5
+walk 9 -2 13.119 12 -2 13.119 10.5 -2 22.5
+walk 12 -2 13.119 13.913 -2 13.634 10.5 -2 22.5
+walk 13.913 -2 13.634 15.678 -2 14.535 10.5 -2 22.5
+walk 15.678 -2 14.535 17.218 -2 15.782 10.5 -2 22.5
+walk 17.218 -2 15.782 18.465 -2 17.322 10.5 -2 22.5
+walk 18.465 -2 17.322 19.366 -2 19.087 10.5 -2 22.5
+walk 19.366 -2 19.087 19.881 -2 21 10.5 -2 22.5
+walk 9 -2 12 12 -2 12 12 -2 13.2
+walk 9 -2 12 12 -2 13.2 9 -2 13.2
+walk -0.02 -2 21 1.2 -2 21 1.2 -2 24
+walk -0.02 -2 21 1.2 -2 24 -0.02 -2 24
+walk -8 -2 20 0 -2 20 0 -2 25
+walk -8 -2 20 0 -2 25 -8 -2 25
+walk 19.8 -2 21 21 -2 21 21 -2 24
+walk 19.8 -2 21 21 -2 24 19.8 -2 24
+walk 21 -2 18 29 -2 18 29 -2 27
+walk 21 -2 18 29 -2 27 21 -2 27
+walk 9 -2 31.8 12 -2 31.8 12 -2 33
+walk 9 -2 31.8 12 -2 33 9 -2 33
+walk 9 -4.5 42 12 -4.5 42 12 -4.5 43
+walk 9 -4.5 42 12 -4.5 43 9 -4.5 43
+walk 4 -4.5 43 17 -4.5 43 17 -4.5 55
+walk 4 -4.5 43 17 -4.5 55 4 -4.5 55
+walk 9 0 0 12 0 0 12 -2 12
+walk 9 0 0 12 -2 12 9 -2 12
+walk 9 -2 33 12 -2 33 12 -4.5 42
+walk 9 -2 33 12 -4.5 42 9 -4.5 42

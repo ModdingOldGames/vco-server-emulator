@@ -308,7 +308,7 @@ public static partial class GuideTables
                 [
                     context.Name(stunt.Key),
                     context.Name(skill),
-                    stunt.Active ? $"{stunt.SpCost} SP, every {stunt.CooldownSeconds} s" : "passive",
+                    stunt.Active ? $"{stunt.SpCost} SP, every {stunt.CooldownText(top)}" : "passive",
                     top,
                     top > 1 ? $"{needFirst} / {needTop}" : Cell(needFirst),
                     info.Levels.Count > 0 ? info.Levels[0] : "",

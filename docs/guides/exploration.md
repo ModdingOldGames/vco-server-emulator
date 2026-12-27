@@ -135,6 +135,10 @@ Without a telescope you can only find grade 1 discoveries. Each grade above that
 telescope of high enough level worn, a ship of high enough level, and enough ship Maneuverability (see
 [[guide:ship-stats|Ship stats]]). A telescope is worn in one of the two badge slots, also beside a badge.
 
+Blacksmiths and weapon stores in most cities sell all nine telescopes, from 300 silver for the plain Telescope to 73,100
+for Starry Night. A telescope alone is not enough: on a level 1 ship even Starry Night shows you only grade 1, so buy
+the next one when your ship is ready for it.
+
 <!-- gen:exploration-grades -->
 | Grade | Telescope | Ship level | Maneuverability | Sea discoveries | Authentication pays | Navigation EXP |
 |---|---|---|---|---|---|---|
@@ -159,15 +163,15 @@ telescope of high enough level worn, a ship of high enough level, and enough shi
 <!-- gen:exploration-telescopes -->
 | Telescope | Level | Sees up to grade | Needs | Where to get it |
 |---|---|---|---|---|
-| [[item:IDName00004798\|Telescope]] | 1 | 2 | ship level 2, Maneuverability 11 | reward of [[quest:92408\|Collecting Sea Shells]], [[quest:92602\|Historical Miniature]], [[quest:93002\|unveil the mystic old-aged veil]] ...; salvage from Drifters / Wreckage Drifters |
-| [[item:IDName00004799\|Pilot]] | 2 | 3 |  | reward of [[quest:91802\|Sending Information]], [[quest:92202\|Information Transfer]], [[quest:93302\|Information Transfer]]; salvage from Drifters / Wreckage Drifters |
-| [[item:IDName00004800\|Guerrilla]] | 3 | 4 |  | salvage from Wreckage Drifters |
-| [[item:IDName00004801\|Look Over]] | 4 | 5 |  | salvage from Wreckage Drifters |
-| [[item:IDName00004802\|High Wind]] | 5 | 6 |  | salvage from Wreckage Drifters |
-| [[item:IDName00004803\|Nightingale]] | 6 | 7 |  | Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004804\|Dawn]] | 7 | 8 |  | Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004805\|Dark Pupil]] | 8 | 9 |  | Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004806\|Starry Night]] | 9 | 10 |  | salvage from Wreckage Drifters |
+| [[item:IDName00004798\|Telescope]] | 1 | 2 | ship level 2, Maneuverability 11 | blacksmiths and weapon stores in 36 cities; reward of [[quest:92408\|Collecting Sea Shells]], [[quest:92602\|Historical Miniature]], [[quest:93002\|unveil the mystic old-aged veil]] ...; salvage from Drifters / Wreckage Drifters |
+| [[item:IDName00004799\|Pilot]] | 2 | 3 |  | blacksmiths and weapon stores in 36 cities; reward of [[quest:91802\|Sending Information]], [[quest:92202\|Information Transfer]], [[quest:93302\|Information Transfer]]; salvage from Drifters / Wreckage Drifters |
+| [[item:IDName00004800\|Guerrilla]] | 3 | 4 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004801\|Look Over]] | 4 | 5 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004802\|High Wind]] | 5 | 6 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004803\|Nightingale]] | 6 | 7 |  | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004804\|Dawn]] | 7 | 8 |  | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004805\|Dark Pupil]] | 8 | 9 |  | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004806\|Starry Night]] | 9 | 10 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
 | [[item:IDName00004404\|Golden Compasses]] | 9 | 10 | Maneuverability 91; +50 % search chance | level 1 treasure (see Treasure maps) |
 <!-- /gen -->
 
@@ -214,7 +218,7 @@ exploring at the same spot again (it no longer sparkles) recovers the record wit
 | [[npc:28212\|Charlotte, Authenticator]] | [[scene:1044002\|Aden Port]] |
 | [[npc:28195\|Artes, Authenticator]] | [[scene:1032001\|Alexander City]] |
 | [[npc:28196\|Geremi, Authenticator]] | [[scene:1034001\|Algiers City]] |
-| [[npc:28202\|Coseres, Authenticator]] | [[scene:1008001\|Amsterdam City]] |
+| [[npc:29248\|Coceres, Authenticator]] | [[scene:1008001\|Amsterdam City]] |
 | [[npc:29108\|Pascal, Authenticator]] | [[scene:1024001\|Athens City]] |
 | [[npc:28203\|Tyrja, Authenticator]] | [[scene:1016001\|Barcelona City]] |
 | [[npc:28213\|Tony, Authenticator]] | [[scene:1047002\|Basra Port]] |
@@ -311,7 +315,7 @@ master who gave it. Discoveries you authenticated before taking the assignment c
 | [[npc:20014\|Ivar, Adventurer Alliance Envoy]] | [[scene:1001002\|Oslo Dock]] | 5 | 31-37 | 18,000 |
 | [[npc:20044\|Pall, Adventurer Alliance Envoy]] | [[scene:1004002\|Reykjavik Dock]] | 5 | 31-36 | 24,000 |
 | [[npc:20250\|Hakan, Adventurer Alliance Envoy]] | [[scene:1035002\|Stockholm Dock]] | 5 | 31-40 | 24,000 |
-| [[npc:29500\|Ohitte]] | [[scene:1032001\|Alexander City]] | 1 | 35 | 1,000,000 |
+| [[npc:29500\|Ohitte]] | [[scene:1032999\|Alexander Suburb]] | 1 | 35 | 1,000,000 |
 | [[npc:20302\|Ashitey, Adventurer Alliance Envoy]] | [[scene:1039002\|Accra Port]] | 5 | 41-48 | 60,000 |
 | [[npc:20323\|Olivier, Adventurer Alliance Envoy]] | [[scene:1041002\|Cape Town Dock]] | 4 | 41-47 | 72,000 |
 | [[npc:20290\|Bara, Adventurer Alliance Envoy]] | [[scene:1038002\|Dakar Dock]] | 5 | 41-47 | 60,000 |

@@ -78,7 +78,7 @@ public sealed partial class ClientSession
         int hull = FleetHullMax, sailors = FleetSailorsMax, cannons = FleetCannonsPerSide;
         foreach (OwnedShip ship in Character.Fleet ?? [])
         {
-            ShipDefinition type = ShipTypeOf(ship.Model);
+            ShipDefinition type = ShipTypeOf(ship);
             hull = Math.Max(hull, type.Hull);
             sailors = Math.Max(sailors, type.Sailors);
             cannons = Math.Max(cannons, type.CannonsPerSide);
@@ -224,7 +224,7 @@ public sealed partial class ClientSession
     /// <summary>What the poster's portrait wears: the kind's weapon, or the plain rig of the ship (CodexViews).</summary>
     private object[] BountyLook(Bounty b)
     {
-        if (b.Kind == "land") return MonsterArms.Of(b.Species) is { } arms ? [new { Key = "RightHand", V = arms.RightHand }, new { Key = "ActionSet", V = arms.ActionSet }] : [];
+        if (b.Kind == "land") return MonsterArms.Of(b.Species) is { } arms ? [.. arms.Properties().Select(p => (object)new { p.Key, V = p.Value })] : [];
         if (b.Kind != "sea") return [];
         SeaNpcDefinition ship = Bounties.ShipOf(b);
         ShipDefinition type = Yard.Find(ship.Model) ?? new ShipDefinition { Model = ship.Model, MastFront = 2211101, MastMiddle = 2211401, MastBack = 2211101 };

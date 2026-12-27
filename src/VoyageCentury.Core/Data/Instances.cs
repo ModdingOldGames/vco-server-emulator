@@ -63,7 +63,8 @@ public sealed class InstanceDefinition
 public sealed class InstanceData
 {
     private static readonly object Gate = new();
-    private static readonly Dictionary<string, InstanceData> Loaded = [];
+    // one list for each set of rooms, as SceneLinks: the dungeons of a second server in the process stay out of the first one's
+    private static readonly Dictionary<(string, RoomCatalog), InstanceData> Loaded = [];
 
     public List<InstanceDefinition> Instances { get; set; } = [];
 
@@ -77,11 +78,8 @@ public sealed class InstanceData
         string path = settings.Resolve("data\\game\\instances.json");
         lock (Gate)
         {
-            if (Loaded.TryGetValue(path + "|" + settings.ResourcePath, out InstanceData? data))
-            {
-                RoomCatalog.Load(settings).AddInstances(data);
-                return data;
-            }
+            RoomCatalog rooms = RoomCatalog.Load(settings);
+            if (Loaded.TryGetValue((path + "|" + settings.ResourcePath, rooms), out InstanceData? data)) return data;
             data = new InstanceData();
             try
             {
@@ -93,9 +91,9 @@ public sealed class InstanceData
             }
             data.Instances = data.Instances.Where(instance => instance.Floors.Count > 0 && scenes.Exists(instance.Entry)
                 && instance.Floors.All(scenes.Exists)).ToList();
-            RoomCatalog.Load(settings).AddInstances(data);
+            rooms.AddInstances(data);
             Log.Info("Instances", $"{data.Instances.Count} land instance(s)");
-            return Loaded[path + "|" + settings.ResourcePath] = data;
+            return Loaded[(path + "|" + settings.ResourcePath, rooms)] = data;
         }
     }
 }

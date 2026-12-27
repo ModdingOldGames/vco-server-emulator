@@ -2855,6 +2855,198 @@
   "Your bag is full.": {
    "t": "Çantanız dolu.",
    "src": "new"
+  },
+  "East India Company": {
+   "t": "Doğu Hindistan Kumpanyası",
+   "src": "new",
+   "note": "\"the Company\" = Kumpanya"
+  },
+  "Astrolabe Society": {
+   "t": "Usturlap Cemiyeti",
+   "src": "new",
+   "note": "\"the Society\" = Cemiyet"
+  },
+  "Black Pennant Company": {
+   "t": "Kara Flama Bölüğü",
+   "src": "new",
+   "note": "mercenary company = bölük; \"the Black Pennant\" = Kara Flama"
+  },
+  "Apprentice Clerk": {
+   "t": "Çırak Kâtip",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Writer": {
+   "t": "Yazman",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Supercargo": {
+   "t": "Yük Emini",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Factor": {
+   "t": "Vekil",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Senior Factor": {
+   "t": "Kıdemli Vekil",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Agent": {
+   "t": "Temsilci",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Chief of Factory": {
+   "t": "Ticarethane Başı",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Committee Member": {
+   "t": "Kurul Üyesi",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Deputy Governor": {
+   "t": "Vali Yardımcısı",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Governor of the Company": {
+   "t": "Kumpanya Valisi",
+   "src": "new",
+   "note": "company rank, East India Company"
+  },
+  "Lamp Carrier": {
+   "t": "Lambacı",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Chainman": {
+   "t": "Zincirci",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Sounder": {
+   "t": "İskandilci",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Surveyor": {
+   "t": "Ölçümcü",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Pathfinder": {
+   "t": "Yol Bulucu",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Chartmaker": {
+   "t": "Haritacı",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Antiquary": {
+   "t": "Eski Eser Bilgini",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Expedition Leader": {
+   "t": "Sefer Önderi",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Fellow of the Astrolabe": {
+   "t": "Usturlap Azası",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "President of the Society": {
+   "t": "Cemiyet Başkanı",
+   "src": "new",
+   "note": "company rank, Astrolabe Society"
+  },
+  "Powder Hand": {
+   "t": "Barut Eri",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Boarder": {
+   "t": "Rampacı",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Gun Captain": {
+   "t": "Topçubaşı",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Ensign": {
+   "t": "Sancaktar",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Lieutenant": {
+   "t": "Teğmen",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Shipmaster": {
+   "t": "Gemi Kaptanı",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Flag Captain": {
+   "t": "Sancak Kaptanı",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Commodore": {
+   "t": "Komodor",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Marshal of the Fleet": {
+   "t": "Filo Mareşali",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "Captain-General": {
+   "t": "Başkumandan",
+   "src": "new",
+   "note": "company rank, Black Pennant Company"
+  },
+  "factory (trading post)": {
+   "t": "Ticarethane",
+   "src": "new",
+   "note": "the Company's house in Bombay"
+  },
+  "Pay House": {
+   "t": "Ulufe Evi",
+   "src": "new",
+   "note": "Quint's; pay box = ulufe kutusu"
+  },
+  "pennant": {
+   "t": "flama",
+   "src": "new"
+  },
+  "Warder": {
+   "t": "Gardiyan",
+   "src": "new",
+   "note": "Jailer = Zindancı"
+  },
+  "Quartermaster": {
+   "t": "İkmal Zabiti",
+   "src": "new"
+  },
+  "Paymaster": {
+   "t": "Veznedar",
+   "src": "new"
   }
  }
 }

@@ -7,6 +7,7 @@ public sealed class FleetCommands : ITextCommand
     public IEnumerable<string> Names =>
     [
         "BuyShip", "ChangeShip", "QueryRebuildShip", "RebuildShip", "RebuildStatuary", "ShipDye", "SailDye", "Repair", "AskRepair", "NextAmmo",
+        ClientSession.FleetListCommand, ClientSession.SellShipCommand,
     ];
 
     public bool Execute(ClientSession session, string[] words)
@@ -20,6 +21,13 @@ public sealed class FleetCommands : ITextCommand
             case "ChangeShip":
                 if (!Arguments.Numbers(words, 1, out int[] change)) return false;
                 session.ChangeShip(change[0]);
+                return true;
+            case ClientSession.FleetListCommand:
+                session.ShowOwnShips();
+                return true;
+            case ClientSession.SellShipCommand:
+                if (!Arguments.Numbers(words, 2, out int[] sale)) return false;
+                session.SellShip(sale[0], sale[1]);
                 return true;
             case "QueryRebuildShip":
                 if (!Arguments.Numbers(words, 2, out int[] query)) return false;

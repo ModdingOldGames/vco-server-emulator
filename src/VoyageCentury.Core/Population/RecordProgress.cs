@@ -144,7 +144,7 @@ public sealed class RecordProgress
     public string FightSkill(CharacterRecord record)
     {
         if (record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn))
-            foreach (ItemStack item in worn.Values)
+            foreach (ItemStack item in ClientSession.StatGear(worn))
                 if (ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8 && ItemCatalog.Text(item.Name, "NeedSkill") is { Length: > 0 } skill)
                     return skill;
         return new[] { "SKILL_SWORD", "SKILL_FALCHION", "SKILL_AXE", "SKILL_SHOT" }.Where(key => SkillLevel(record, key) > 0)
@@ -154,18 +154,18 @@ public sealed class RecordProgress
     /// <summary>Attack of the worn weapon (0 bare-handed).</summary>
     public int WeaponAttack(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? worn.Values.Where(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8).Select(item => ItemCatalog.Number(item.Name, "AddAT")).DefaultIfEmpty(0).Max()
+            ? ClientSession.StatGear(worn).Where(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8).Select(item => ItemCatalog.Number(item.Name, "AddAT")).DefaultIfEmpty(0).Max()
             : 0;
 
     /// <summary>The worn articles' AddDF (ClientSession.ComputeStats' WornSum("AddDF")).</summary>
     public int WornDefence(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? worn.Values.Sum(item => ItemCatalog.Number(item.Name, "AddDF"))
+            ? ClientSession.StatGear(worn).Sum(item => ItemCatalog.Number(item.Name, "AddDF"))
             : 0;
 
     public string? WornWeapon(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? worn.Values.FirstOrDefault(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8)?.Name
+            ? ClientSession.StatGear(worn).FirstOrDefault(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8)?.Name
             : null;
 
     /// <summary>Gear class of a wearable as ClientSession.MoveGear sorts it: 1 weapon hand (weapons and gathering tools),
@@ -199,7 +199,9 @@ public sealed class RecordProgress
         Dictionary<int, ItemStack> worn = record.Bags![ViewId.Equipped];
         int gear = GearClass(item);
         var removed = new List<string>();
-        foreach (int slot in worn.Where(pair => gear != 0 && GearClass(pair.Value.Name) == gear).Select(pair => pair.Key).ToList())
+        // a pistol in the off hand stays beside a new blade it may be paired with
+        foreach (int slot in worn.Where(pair => gear != 0 && GearClass(pair.Value.Name) == gear && !(pair.Key == ViewId.OffHandSlot && MayHoldPair(record, item, pair.Value.Name)))
+            .Select(pair => pair.Key).ToList())
         {
             removed.Add(worn[slot].Name);
             worn.Remove(slot);
@@ -209,18 +211,36 @@ public sealed class RecordProgress
             worn[Sessions.ClientSession.SecondBadgeSlot] = aside;
         int target = gear != 0 ? gear
             : cell != 0 ? cell
-            : Enumerable.Range(4, Math.Max(0, ViewId.EquippedSlots - 3)).FirstOrDefault(s => !worn.ContainsKey(s) && !Sessions.ClientSession.AccessoryCell(s));
+            : Enumerable.Range(4, Math.Max(0, ViewId.EquippedSlots - 3)).FirstOrDefault(s => !worn.ContainsKey(s) && !Sessions.ClientSession.AccessoryCell(s) && s != ViewId.OffHandSlot);
         if (target == 0) return removed;
         if (worn.Remove(target, out ItemStack? displaced)) removed.Add(displaced.Name);
-        worn[target] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = 1, Bonus = copy?.Bonus == null ? null : new(copy.Bonus), Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0 };
+        worn[target] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = 1, Bonus = copy?.Bonus == null ? null : new(copy.Bonus), Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0, Found = copy?.Found == true };
         return removed;
+    }
+
+    /// <summary>These two may be worn as a pair, and the record has both skills at the level a pair asks for.</summary>
+    public bool MayHoldPair(CharacterRecord record, string main, string off)
+        => ClientSession.MayPair(main, off) && SkillLevel(record, ItemCatalog.Text(main, "NeedSkill")) >= _data.Rules.Combat.OffHandSkillLevel
+            && SkillLevel(record, "SKILL_SHOT") >= _data.Rules.Combat.OffHandSkillLevel;
+
+    /// <summary>Puts a pistol into the off hand beside the worn sword or falchion, as ClientSession.MoveGear does for a player.
+    /// False when the two are no pair or a skill is too low; <paramref name="removed"/> is the pistol it replaces.</summary>
+    public bool WearOffHand(CharacterRecord record, string item, ItemStack? copy, out string? removed)
+    {
+        removed = null;
+        EnsureBags(record);
+        Dictionary<int, ItemStack> worn = record.Bags![ViewId.Equipped];
+        if (ClientSession.MainWeapon(worn) is not { } main || !MayHoldPair(record, main.Name, item)) return false;
+        if (worn.Remove(ViewId.OffHandSlot, out ItemStack? before)) removed = before.Name;
+        worn[ViewId.OffHandSlot] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = 1, Bonus = copy?.Bonus == null ? null : new(copy.Bonus), Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0 };
+        return true;
     }
 
     /// <summary>Puts one copy with a crafted bonus or wear into a slot of its own (it never stacks onto a plain one); a plain
     /// copy goes the usual way (&lt;see cref="AddItem"/&gt;). False when the bag is full.</summary>
     public bool AddCopy(CharacterRecord record, ItemStack copy)
     {
-        if (!Economy.ItemQuality.Distinct(copy)) return AddItem(record, copy.Name, copy.Amount);
+        if (!Economy.ItemQuality.Distinct(copy)) return AddItem(record, copy.Name, copy.Amount, copy.Found);
         EnsureBags(record);
         int free = Enumerable.Range(1, BagSpace.Capacity(record)).FirstOrDefault(slot => !record.Items!.ContainsKey(slot));
         if (free == 0) return false;
@@ -264,11 +284,14 @@ public sealed class RecordProgress
 
     public int FreeSlots(CharacterRecord record) => BagSpace.Capacity(record) - (record.Items?.Count ?? 0);
 
-    /// <summary>Puts items in the bag (stacks onto the same article, else a free slot); false when the bag is full.</summary>
-    public bool AddItem(CharacterRecord record, string item, int amount)
+    /// <summary>Puts items in the bag (stacks onto the same article, else a free slot); false when the bag is full.
+    /// <paramref name="found"/>: ItemStack.Found of the pieces; left out, a bot's Wool or Hide counts as found (FoundGoods),
+    /// but not its high-level gear, which it may have made or bought.</summary>
+    public bool AddItem(CharacterRecord record, string item, int amount, bool? found = null)
     {
+        bool mark = found ?? FoundGoods.Is(item) && !FoundGoods.IsGear(item);
         var slots = ItemSlots(record, item);
-        ItemStack? stack = slots.Values.FirstOrDefault(s => s.Name == item && !Economy.ItemQuality.Distinct(s));
+        ItemStack? stack = slots.Values.FirstOrDefault(s => Economy.ItemQuality.TakesMore(s, item, mark));
         if (stack != null)
         {
             stack.Amount += amount;
@@ -278,7 +301,7 @@ public sealed class RecordProgress
             : ReferenceEquals(slots, record.Bags!.GetValueOrDefault(ViewId.ShipArticle)) ? BagSpace.ShipCapacity(record) : BagSpace.Capacity(record);
         int free = Enumerable.Range(1, capacity).FirstOrDefault(slot => !slots.ContainsKey(slot));
         if (free == 0) return false;
-        slots[free] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = amount };
+        slots[free] = new ItemStack { Name = item, Photo = _data.PhotoOf(item), Amount = amount, Found = mark };
         return true;
     }
 
@@ -306,7 +329,7 @@ public sealed class RecordProgress
     {
         int stunts = record.UniqueSkills.Where(entry => ClientSession.LoadStunts.Contains(entry.Key)).Sum(entry => entry.Level);
         int worn = record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? gear)
-            ? gear.Values.Sum(item => ItemCatalog.Number(item.Name, "AddMaxLoad")) : 0;
+            ? ClientSession.StatGear(gear).Sum(item => ItemCatalog.Number(item.Name, "AddMaxLoad")) : 0;
         return _data.Rules.Character.BaseLoad + _data.Rules.Character.LoadPerPracticeStuntLevel * stunts + worn;
     }
 
@@ -321,9 +344,9 @@ public sealed class RecordProgress
     {
         if (record.Items == null || !record.Items.TryGetValue(bagSlot, out ItemStack? stack)) return false;
         record.Warehouse ??= [];
-        float stored = record.Warehouse.Values.Sum(Weight);
-        if (stored + Weight(stack) > _data.Rules.Economy.WarehouseLoad + record.WarehouseLoad) return false;
-        if (record.Warehouse.Values.FirstOrDefault(s => s.Name == stack.Name) is { } same) same.Amount += stack.Amount;
+        float stored = record.Warehouse.Values.Sum(CarriedWeight);
+        if (stored + CarriedWeight(stack) > _data.Rules.Economy.WarehouseLoad + record.WarehouseLoad) return false;
+        if (record.Warehouse.Values.FirstOrDefault(s => s.Name == stack.Name && s.Found == stack.Found) is { } same) same.Amount += stack.Amount;
         else
         {
             int free = Enumerable.Range(1, _data.Rules.Economy.WarehouseSlots).FirstOrDefault(slot => !record.Warehouse.ContainsKey(slot));
@@ -380,11 +403,26 @@ public sealed class RecordProgress
         return raised;
     }
 
+    /// <summary>A simulated captain's new flagship. At <paramref name="most"/> ships (FleetRules.BotFleetMax) the oldest docked one
+    /// goes, so the harbours stay as full as they were.</summary>
+    public static void AddFlagship(CharacterRecord record, OwnedShip ship, int most)
+    {
+        record.Fleet ??= [];
+        while (record.Fleet.Count >= Math.Max(1, most))
+        {
+            int drop = Enumerable.Range(0, record.Fleet.Count).FirstOrDefault(i => i != record.ActiveShip);
+            record.Fleet.RemoveAt(drop);
+            if (record.ActiveShip > drop) record.ActiveShip--;
+        }
+        record.Fleet.Add(ship);
+        record.ActiveShip = record.Fleet.Count - 1;
+    }
+
     public OwnedShip ActiveShip(CharacterRecord record, int starterModel, string port)
     {
         if (record.Fleet is not { Count: > 0 })
         {
-            record.Fleet = [new OwnedShip { Model = starterModel, Port = port }];
+            record.Fleet = [new OwnedShip { Model = starterModel, Port = port, GiftTier = 0 }];
             record.ActiveShip = 0;
         }
         if (record.ActiveShip < 0 || record.ActiveShip >= record.Fleet.Count) record.ActiveShip = 0;

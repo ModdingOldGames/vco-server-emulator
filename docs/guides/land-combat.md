@@ -40,6 +40,22 @@ leave you thinly protected; axes are slow but hit hard enough to make up for it.
 Reach against players is a little longer than the reach against monsters, to make up for players moving. Swing times
 follow the BBO live game (Bounty Bay Online, 2026 log; bare hands as the light blades), reach is a server value *(est.)*.
 
+## Two weapons
+
+With [[skill:SKILL_SHOT|Shooting]] 40 and Sword-playing or Falchion-playing 40 you can hold a pistol in the off hand
+beside a one-handed sword or falchion. Put on the blade first, then the pistol. This style is Reborn's own; the
+original game had none.
+
+- **The pistol fires by itself** once you are within 6 m of your target, in place of one swing, and is loaded again
+  after 14 s. The shot can miss.
+- **The special skills of both weapons work.** Those of Shooting reach 6 m from the off hand, do less than with a gun
+  alone, least of all against players, and start the reload afresh.
+- **The price:** the blade does 90 % of its damage to monsters (against players: 110 % with ordinary blows, 90 % with
+  special skills), your armour counts 90 %, and a falchion loses its extra armour. The pistol gives no HP, hit rating
+  or other bonus, and its attack counts at most as much as the blade's.
+- Axes, long guns, giant swords and long blades need both hands: put one on and the pistol goes back to your bag.
+- Each blow trains the skill of the weapon that dealt it.
+
 ## Your attack, defence, hit and dodge
 
 All four are worked out from your skill level and your gear (see [[guide:character-stats|Character stats]] for the full
@@ -117,15 +133,15 @@ Ultimates have one level and need the weapon skill at 40.
 | [[skill:US_HAND3\|Restore concentration]] | Bare-handed Fighting | passive | 10 | HP recovery +25% | HP recovery +250% |
 | [[skill:US_SWORD1\|Stab]] | Sword-playing | 100 SP, every 30 s | 10 | one ordinary blow; the target's hit rate -2% for 20 s | one ordinary blow; the target's hit rate -20% for 20 s |
 | [[skill:US_SWORD2\|Critical Stab]] | Sword-playing | passive | 10 | 3% chance that a sword blow is a Critical Stab (200% damage) | 30% chance that a sword blow is a Critical Stab (200% damage) |
-| [[skill:US_SWORD3\|Launch Stab]] | Sword-playing | 100 SP, every 30 s | 10 | attack +2% for 20 s; attacks 50% slower meanwhile | attack +20% for 20 s; attacks 50% slower meanwhile |
+| [[skill:US_SWORD3\|Launch Stab]] | Sword-playing | 100 SP, every 30 s | 10 | attack +22% for 20 s; attacks 20% slower meanwhile (with Enhanced Launch Stab: attack +18%, not slower) | attack +40% for 20 s; attacks 20% slower meanwhile (with Enhanced Launch Stab: attack +27%, not slower) |
 | [[skill:US_SWORD4\|Sword Dance]] | Sword-playing | 200 SP, every 120 s | 1 | 5 blows at once, each an ordinary attack |  |
 | [[skill:US_FALCHION1\|Power Slash]] | Falchion-playing | 100 SP, every 30 s | 10 | one ordinary blow; the target's defence -2% for 20 s | one ordinary blow; the target's defence -20% for 20 s |
 | [[skill:US_FALCHION2\|Lightning Slash]] | Falchion-playing | passive | 10 | 3% chance of a second falchion blow at 50% damage | 30% chance of a second falchion blow at 50% damage |
-| [[skill:US_FALCHION3\|Fury Slash]] | Falchion-playing | 100 SP, every 30 s | 10 | hit rating +2, own defence -2% for 20 s | hit rating +20, own defence -20% for 20 s |
+| [[skill:US_FALCHION3\|Fury Slash]] | Falchion-playing | 100 SP, every 30 s | 10 | attacks 15% faster, hit rating +2, own defence -2% for 20 s | attacks 15% faster, hit rating +20, own defence -20% for 20 s |
 | [[skill:US_FALCHION4\|Soul of Sabre]] | Falchion-playing | 200 SP, every 120 s | 1 | for 20 s every blow taken is struck back at 50% damage (no experience) |  |
 | [[skill:US_AXE1\|Thunder Hack]] | Axe-playing | 100 SP, every 30 s | 10 | one ordinary blow; the target's dodge -2% for 20 s | one ordinary blow; the target's dodge -20% for 20 s |
 | [[skill:US_AXE2\|Block]] | Axe-playing | passive | 10 | 3% chance to block a blow with an axe: it does 50% damage | 30% chance to block a blow with an axe: it does 50% damage |
-| [[skill:US_AXE3\|Defensive Stance]] | Axe-playing | 100 SP, every 30 s | 10 | for 20 s the axe's defence penalty is gone; moving or attacking ends it | for 20 s the axe's defence penalty is gone and defence +18; moving or attacking ends it |
+| [[skill:US_AXE3\|Defensive Stance]] | Axe-playing | 100 SP, every 30 s | 10 | for 20 s the axe's defence penalty is gone; moving ends it | for 20 s the axe's defence penalty is gone and defence +18; moving ends it |
 | [[skill:US_AXE4\|Rage of God]] | Axe-playing | 200 SP, every 120 s | 1 | one blow at 300% damage that ignores defence |  |
 | [[skill:US_SHOT1\|Wounding Shot]] | Shooting | 100 SP, every 30 s | 10 | one ordinary shot; the target cannot move for 3 s | one ordinary shot; the target cannot move for 4.8 s |
 | [[skill:US_SHOT2\|Rapid Fire]] | Shooting | passive | 10 | 3% chance of a second shot at 50% damage | 30% chance of a second shot at 50% damage |
@@ -135,9 +151,9 @@ Ultimates have one level and need the weapon skill at 40.
 
 SP costs are *(0.70)*; cooldowns are server values *(est.)*. A few notes the table cannot hold:
 
-- **Launch Stab** raises your attack but slows your swings by half unless you have its enhanced form.
-- **Defensive Stance** ends as soon as you move or attack; it also cancels the axe's defence penalty while it lasts.
-- **Fury Slash** costs you defence for extra hit rating.
+- **Launch Stab** raises your attack, slows your swings a little and rules out Critical Stab while it lasts. Its enhanced form keeps your speed but raises your attack less. Only your ordinary blows gain from it, not Sword Dance or Stab, and a very strong defence does not raise the gain any further.
+- **Defensive Stance** ends as soon as you move, not when you strike; it also cancels the axe's defence penalty while it lasts.
+- **Fury Slash** costs you defence for faster swings and extra hit rating.
 - **Kiss of Holy Gun** makes every shot land for 30 s but turns off Rapid Fire unless enhanced.
 - **Rage of God** strikes for triple damage and ignores defence.
 
@@ -205,6 +221,10 @@ The first monsters you will meet live on the docks and in the suburbs of Athens:
   of every fight, whatever weapon you hold, so your HP grows with any style.
 - Your profession gets 30 % of the kill EXP (45 % with a weapon your profession is good at).
 - Teammates within about 40 m get 30 % of the kill EXP and of the profession share.
+- **Far below your level** monsters teach you less *(est.)*: from weapon skill 30 on, a monster more than 8 levels below the
+  skill of the weapon in your hand gives 5 points less for each further level: 90 % of its EXP at 10 levels, 65 % at 15,
+  40 % at 20, never under 10 %. In a team each counts with their own weapon. Silver, spoils, quest kills, bounty targets
+  and fights on deck pay in full.
 - The monster's silver goes straight into the purse of whoever gets its spoils.
 
 When a monster dies its corpse stays for about 20 s, and the **spoils** window (up to 18 slots) opens as soon as you

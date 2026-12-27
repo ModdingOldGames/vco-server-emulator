@@ -160,7 +160,7 @@ public sealed partial class CodexBook
         foreach (NpcDefinition npc in _data.Npcs.Values.Where(n => NpcShown(n) && n.Extra.Any(o => o.Option == ClientSession.GraveKeyOption)))
             Source(keys.KeyItem, ByInstance, $"{NpcLink(npc.Id)} gives it for {keys.HeartsPerKey} x {ItemLink(keys.HeartItem)}");
         foreach (RoomEntry room in RoomCatalog.Load(_settings).Entries)
-            foreach (LootDrop find in room.Finds.Values.SelectMany(f => f.Items)) Source(find.Item, ByInstance, $"To be found in the {room.Name}");
+            foreach (LootDrop find in room.Finds.Values.SelectMany(f => f.Items)) Source(find.Item, ByInstance, InstanceDirectory.HasArticle(room.Name) ? $"To be found in {room.Name}" : $"To be found in the {room.Name}");
     }
 
     private void IndexGifts()

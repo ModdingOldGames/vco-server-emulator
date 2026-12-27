@@ -102,6 +102,10 @@ skills - one point raises one skill by one level. Every profession gets its firs
 sea points from level 18 and production points from level 21; after that each profession grows towards its own
 strength *(0.70)*.
 
+Some special skills ask for more: another skill at a certain level, or a number of points already spent on the same
+page. What a skill asks for differs from profession to profession; its tip in the window tells you. A locked skill is
+faded and its tip says in red what is missing. What you have learned stays yours.
+
 Points earned by profession level (land / sea / production):
 
 <!-- gen:professions-points 3 15 18 30 45 60 90 120 -->
@@ -163,7 +167,7 @@ no longer be offered.
 - **Steps 1-2** ([[quest:740|The Birth of New Hero]], [[quest:741|Skill Master]]): choose your profession (the chain waits until you do), then take
   any lesson at the [[npc:100|Skill Tutor]] next to Verne. The weapon reward is picked to suit your profession.
 - **Steps 3-6** (seafood, potions, hunting, wool): crabs and turtles on the [[scene:1024002|Athens Port]] beach,
-  pheasants, foxes, goats and rams in [[scene:1024999|Athens Suburb]]. Buy the potions in a city shop.
+  pheasants, foxes, Goats and Bellwethers in [[scene:1024999|Athens Suburb]]. Goats and Bellwethers carry both kinds of wool, Fine Wool less often. Buy the potions in a city shop.
 - **Steps 7-8** (plants and tools): the Jute and Linen of step 7 grow wild in [[scene:1024999|Athens Suburb]]. Click a plant to pick it: on this task you need no skill and no hoe. The Linen a Trader sells is cloth and does not count. Then buy or make the tools.
 - **Steps 9-10**: step 9 asks for Bare-handed Fighting, which you already have, so it completes at once; then beat the [[monster:260|Depressed Poet]] in the suburb - he hits
   back hard, so bring potions.
@@ -174,6 +178,28 @@ no longer be offered.
   special skill of Sea Battle, buy a grappling hook, then sink Crete pirate ships and their captains.
 - **Steps 22-25**: the wolves near Genoa and their leader, more pirates, and a letter paper from the Alchemist.
 - **Steps 26-27**: extra goat and pirate hunts for profession EXP.
+
+## Profession outfits from merchants
+
+Every profession has its own outfits: clothes for skill level 25, 35, 45, 55, 65, 75 and 95, and hats for level
+55 and 95. You earn them in quests, Verne's above all, or find one in two dungeons, very rarely.
+
+An outfit can only be put on by its own profession. Its tooltip names the profession, in red when it is not yours,
+and quests offer you your own profession's pieces. If you wear a piece of another profession from earlier, it stays
+on until you take it off. [[npc:28047|Verne]] in Athens exchanges such pieces in your bag for your own
+profession's, of the same level and free of charge, but only once.
+
+If you would rather pay for them, switch on **Profession outfits in shops** in the launcher's Options and start the
+game again. Merchants then sell them for silver, and other captains buy them too. The switch is off unless you choose
+it. What you bought stays yours if you switch it off again.
+
+London, Seville and Lisbon sell to the Royal Military Officer; Genoa, Venice and Beirut to the Imperial Guardian;
+Tortue, Algiers and Madeira to the Caribbean Pirate; Alexandria, Las Palmas and Athens to the Treasure Hunter;
+Amsterdam, Venice and Quanzhou to the Armed Businessman. Lisbon, Beirut, Madeira and Athens only have level 25 to 55.
+
+Clothes cost 154,200 silver at level 25, 393,000 at 35, 900,000 at 45, 2,700,000 at 55, 4,567,500 at 65, 6,750,000 at
+75 and 12,150,000 at 95; hats cost 903,000 at level 55 and 6,075,000 at 95. A merchant pays far less when you sell one
+back, and you need the skill level to wear it.
 
 ## Related
 

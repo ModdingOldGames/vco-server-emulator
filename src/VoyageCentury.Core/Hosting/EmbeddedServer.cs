@@ -160,7 +160,14 @@ public sealed class EmbeddedServer : IAsyncDisposable
             settings.Resolve(settings.AccountsFile),
             settings.Resolve(settings.LegacyCharactersFile)));
         accounts.MarkOwnedFullPrice(settings.IsBotAccount);
+        accounts.SettleDrawings(settings.IsBotAccount, data.Rules.Economy.SilverCap,
+            (character, craft) => data.Creation.Skills.IndexOf(craft) is >= 0 and var id ? character.Skills.FirstOrDefault(skill => skill.Id == id)?.Level ?? 0 : character.LearnedSkills.GetValueOrDefault(craft),
+            RecipeBook.For(settings));
         var context = new ServerContext(settings, data, accounts);
+        accounts.Synchronize = write => { lock (context.World.Sync) write(); };
+        // Its own steps for old lots (OwnedFullPrice, DrawingRefund), before anybody can log in; under the lock the saves wait for,
+        // so that no other thread writes halfway through them.
+        lock (context.World.Sync) Systems070Directory.Of(context);
         CommandRouter commands = CommandRouter.CreateDefault();
 
         Log.Info(Tag, $"{PropertyTable.Definitions.Count} properties, {data.Npcs.Count} NPCs, {data.Monsters.Count} monsters, " +
@@ -215,8 +222,15 @@ public sealed class EmbeddedServer : IAsyncDisposable
         }
         finally
         {
-            Context.Accounts.Flush();
-            FarmDirectory.Of(Context).Flush();
+            lock (Context.World.Sync)
+            {
+                FarmDirectory.Of(Context).Touch();
+                Context.Accounts.FlushLast();
+                GroundDirectory.Of(Context).Flush();
+                Economy.MarketLedger.Of(Context).SaveIfDirty();
+            }
+            if (!AtomicFile.Settle(TimeSpan.FromSeconds(2)))
+                Log.Warn(Tag, "A save file is held by another program. Its new version lies beside it and is read at the next start.");
             Log.Info(Tag, "Stopped.");
         }
     }

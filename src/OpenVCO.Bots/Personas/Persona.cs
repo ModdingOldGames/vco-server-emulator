@@ -199,6 +199,8 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new UnloadBehaviour(), persona.Weights.TryGetValue("Unload", out double unload) ? unload : 1.0);
             brain.Add(new RepairBehaviour(), persona.Weight("Repair"));
             brain.Add(new ShipRebuildBehaviour(persona.Key), persona.Weight("Rebuild"));
+            // its profession's outfit, where the server sells them; a GM errand sets "Outfit" to 0
+            brain.Add(new OutfitBehaviour(), persona.Weights.TryGetValue("Outfit", out double outfit) ? outfit : 1.0);
             brain.Add(new PirateBehaviour(), persona.Weight("Pirate"));
             brain.Add(new SocializeBehaviour(), persona.Weight("Socialize"));
             brain.Add(new StallBehaviour(), persona.Weight("Stall"));

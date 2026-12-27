@@ -5,6 +5,18 @@ public sealed partial class Generator
     private List<ItemCsv.Row> ExplorationRows(string file) =>
         ItemCsv.Read(Path.Combine(_gameFolder, "research-070", "exploration", file + ".csv"));
 
+    /// <summary>
+    /// Landmarks found where the building is really in view [our choice: neither the 0.70 files nor BBO place them]: the nearest
+    /// open spot before it that no attacking monster reaches (roaming 7 m, attack from 10 m, 6 m for the sighting itself) and
+    /// that can be walked to outside their reach. Pyramid: 51 m from its gate, below the slope. Taj Mahal: the middle of the
+    /// causeway, 145 m before the front; tomb raiders hold everything nearer.
+    /// </summary>
+    private static readonly Dictionary<int, (float X, float Z)> LandmarkViews = new()
+    {
+        [5000903] = (1242f, 1225f),
+        [5000911] = (-317f, -50f),
+    };
+
     // Source comparisons and ID matching procedure in docs/exploration-research.md.
     // Compile once. The server and offline population consume the same generated prices.
     private void ApplyDiscoveryDirectory()
@@ -68,11 +80,13 @@ public sealed partial class Generator
                     _ => throw new InvalidDataException(d.Name)
                 };
                 var land = _scenes[scene];
-                var point = land.Ground(land.SpawnX + (d.Category == "plant" ? -8 : 8), land.SpawnZ + 3, land.SpawnY);
+                bool viewed = LandmarkViews.TryGetValue(d.Id, out var view);
+                var point = viewed ? land.Ground(view.X, view.Z, land.SpawnY)
+                    : land.Ground(land.SpawnX + (d.Category == "plant" ? -8 : 8), land.SpawnZ + 3, land.SpawnY);
                 d.Scene = scene;
                 d.X = R2(point.X);
                 d.Z = R2(point.Z);
-                d.Source = $"0.70 {d.Category} directory, {land.Place} {land.Kind} search site [location estimated near entrance]";
+                d.Source = $"0.70 {d.Category} directory, {land.Place} {land.Kind} search site [location {(viewed ? "our choice: the building in view, out of the raiders' reach" : "estimated near entrance")}]";
             }
             if (pilot.Contains(d.Id)) d.PilotTier = true;
             if (d.Id == 5000013)

@@ -99,7 +99,7 @@ public static class ShipRebuildRules
     /// profession flagships (tier 12) only to captains of that profession.</summary>
     public static IEnumerable<ShipDefinition> Offers(ShipCatalogData yard, int tier, int workRoute)
         => Enumerable.Range(0, Kinds).SelectMany(kind => yard.FindAll(kind, tier))
-            .Where(ship => ship.Profession == 0 || ship.Profession == workRoute);
+            .Where(ship => !ship.NpcOnly && (ship.Profession == 0 || ship.Profession == workRoute));
 
     /// <summary>
     /// Why a captain may not command <paramref name="type"/> ("" = he may): a profession flagship of another profession,

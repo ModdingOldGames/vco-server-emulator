@@ -25,14 +25,17 @@ public sealed class FullBotHost : IAsyncDisposable
     private readonly Func<string, string, bool>? _friendOf;
     private readonly Func<string, string>? _summon;
     private readonly OpenVCO.Bots.Behaviours.IChatComposer? _composer;
+    private readonly Func<string, OpenVCO.Bots.Behaviours.OutfitWish?>? _nextOutfit;
 
     /// <param name="marketPrice">Market price of an article key lately (0 = unknown), for bots' answers (docs/bots.md "Interactivity").</param>
     /// <param name="friendOf">(player, bot): whether the player has the bot on its friend list.</param>
     /// <param name="shopMadeCaps">GameData.ShopMadeCaps: what the bots pay at most for articles made cheaply of shop goods.</param>
+    /// <param name="nextOutfit">The outfit piece a bot would buy now; null while the merchants sell none (docs/outfit-vendors.md).</param>
     public FullBotHost(EmulatorSettings settings, int listPort, int gamePort, Func<string, int?> locate,
         Func<string, long>? marketPrice = null, Func<string, string, bool>? friendOf = null, Func<string, string>? summon = null, OpenVCO.Bots.Behaviours.IChatComposer? composer = null,
-        IReadOnlyDictionary<string, int>? shopMadeCaps = null)
+        IReadOnlyDictionary<string, int>? shopMadeCaps = null, Func<string, OpenVCO.Bots.Behaviours.OutfitWish?>? nextOutfit = null)
     {
+        _nextOutfit = nextOutfit;
         _locate = locate;
         _composer = composer;
         _summon = summon;
@@ -102,6 +105,7 @@ public sealed class FullBotHost : IAsyncDisposable
                 played.Weights["Browse"] = 0.0001;
                 played.Weights["Unload"] = 0;
                 played.Weights["Loiter"] = 0;
+                played.Weights["Outfit"] = 0;
             }
             // "HangAround": the bot keeps a town scene a player is in from looking empty: it walks to its anchor (a shop, an
             // NPC or a spot of the town, BotPopulation.CrowdArrival) and idles around it (stands at the shop or strolls,
@@ -110,6 +114,7 @@ public sealed class FullBotHost : IAsyncDisposable
             {
                 foreach (string key in played.Weights.Keys.ToList()) played.Weights[key] = 0;
                 played.Weights["HangAround"] = 1.0;
+                played.Weights["Outfit"] = 0; // it keeps to its place; what it wears it bought before it came
                 played.Weights["Socialize"] = 0.4;
                 played.Weights["Browse"] = 0.3;
                 played.Weights["Rest"] = 0.5;
@@ -130,6 +135,7 @@ public sealed class FullBotHost : IAsyncDisposable
                 played.Weights["Browse"] = 0.0001;
                 played.Weights["Unload"] = 0;
                 played.Weights["Loiter"] = 0;
+                played.Weights["Outfit"] = 0;
             }
             PersonaBrain brain = PersonaBrain.Create(played);
             if (brain.Brain.Find<OpenVCO.Bots.Behaviours.StallBehaviour>() is { } stall)
@@ -146,6 +152,7 @@ public sealed class FullBotHost : IAsyncDisposable
                 if (_friendOf != null) context.FriendOf = player => _friendOf(player, self);
                 if (_summon != null) context.SummonToLeader = () => _summon(self);
                 context.ChatComposer = _composer;
+                if (_nextOutfit != null) context.NextOutfit = () => _nextOutfit(self);
                 if (foes != null) context.Memory[OpenVCO.Bots.Behaviours.GuardBehaviour.FoesKey] = new HashSet<string>(foes, StringComparer.OrdinalIgnoreCase);
                 if (anchor is { } a) context.Memory[OpenVCO.Bots.Behaviours.HangAroundBehaviour.AnchorKey] = (a.Scene, a.X, a.Z);
                 if (anchor != null && bot.HangRadius > 0) context.Memory[OpenVCO.Bots.Behaviours.HangAroundBehaviour.RadiusKey] = bot.HangRadius;

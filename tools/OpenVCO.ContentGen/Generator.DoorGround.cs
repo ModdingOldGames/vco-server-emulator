@@ -23,7 +23,7 @@ public sealed partial class Generator
                      .GroupBy(l => l.Scene).OrderBy(g => g.Key).ToList())
         {
             NavGrid? grid;
-            try { grid = SceneNavigation.ForMovement(resources, group.Key, atSea: false); }
+            try { grid = SceneNavigation.ForMovement(resources, group.Key, atSea: false, camps: false); }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException) { continue; }
             if (grid == null) continue;
             SceneInfo scene = _scenes[group.Key];

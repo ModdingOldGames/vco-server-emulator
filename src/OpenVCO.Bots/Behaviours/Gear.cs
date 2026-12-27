@@ -80,7 +80,7 @@ namespace OpenVCO.Bots.Behaviours
                 Swap(c, best);
                 return false;
             }
-            ItemSlot? weapon = c.See.Worn.FirstOrDefault(IsWeapon);
+            ItemSlot? weapon = MainWeapon(c);
             if (weapon != null) c.Memory[WeaponKey] = weapon.Name;
             Swap(c, best);
             return false;
@@ -99,7 +99,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             // a weapon already in hand; with the hand empty the strongest carried one is taken up (a novice whose quest reward
             // lay in the bag fought 749's Depressed Poet bare-handed, 1 point a blow)
-            if (!c.See.Worn.Any(slot => IsTool(c, slot)) && c.See.Worn.Any(IsWeapon)) return true;
+            if (!c.See.Worn.Any(slot => IsTool(c, slot)) && MainWeapon(c) != null) return WearPistol(c);
             string remembered = c.Memory.TryGetValue(WeaponKey, out object? name) ? name as string ?? "" : "";
             ItemSlot? weapon = Carried(c).Where(slot => IsWeapon(slot) && Usable(slot) && MayWield(c, slot.Name))
                 .OrderByDescending(slot => slot.Name == remembered ? 1 : 0).ThenByDescending(slot => slot.Number("AddAT")).FirstOrDefault();
@@ -120,6 +120,35 @@ namespace OpenVCO.Bots.Behaviours
             return false;
         }
 
+        /// <summary>The weapon in the weapon hand (the off hand's pistol is not it).</summary>
+        private static ItemSlot? MainWeapon(BotContext c) => c.See.Worn.FirstOrDefault(slot => slot.Index != ViewId.OffHandSlot && IsWeapon(slot));
+
+        /// <summary>The usable pistol in the off hand beside a sword or falchion, null when there is none.</summary>
+        public static ItemSlot? OffHandPistol(BotContext c)
+            => MainWeapon(c) is { } main && main.Number("Kind") is 5 or 6 ? c.See.Worn.FirstOrDefault(slot => slot.Index == ViewId.OffHandSlot && slot.Number("Kind") == 8 && Usable(slot)) : null;
+
+        /// <summary>Level of both weapon skills a pistol in the off hand asks for (server rules.json Combat.OffHandSkillLevel).</summary>
+        private const int OffHandLevel = 40;
+
+        /// <summary>A pistol back into the off hand (a gathering tool had sent it to the bag): right-clicked, the server puts it beside
+        /// a one-handed sword or falchion. False while it changes hands.</summary>
+        private static bool WearPistol(BotContext c)
+        {
+            if (c.See.Worn.FirstOrDefault(slot => slot.Index == ViewId.OffHandSlot) is { } held) Refused(c).Remove(OffHandTry + held.Name);
+            if (c.See.Worn.Any(slot => slot.Index == ViewId.OffHandSlot) || !(MainWeapon(c) is { } main)) return true;
+            string blade = main.Number("Kind") switch { 5 => "SKILL_SWORD", 6 => "SKILL_FALCHION", _ => "" };
+            if (blade.Length == 0 || main.Number("TwoHanded") != 0 || c.See.SkillLevel(blade) < OffHandLevel || c.See.SkillLevel("SKILL_SHOT") < OffHandLevel) return true;
+            ItemSlot? pistol = Carried(c).Where(slot => slot.Number("Kind") == 8 && slot.Number("TwoHanded") == 0 && Usable(slot) && MayWield(c, slot.Name))
+                .OrderByDescending(slot => slot.Number("AddAT")).FirstOrDefault();
+            if (pistol == null || !MaySwap(c)) return true;
+            // not twice in vain: a server without the rule would put it into the weapon hand
+            if (!Refused(c).Add(OffHandTry + pistol.Name)) return true;
+            c.Log($"taking up {pistol.Name} in the off hand");
+            Swap(c, pistol);
+            return false;
+        }
+
+        private const string OffHandTry = "off hand ";
         private const string TriesKey = "gear-weapon-tries";
         private const string RefusedKey = "gear-weapon-refused";
 
@@ -136,6 +165,17 @@ namespace OpenVCO.Bots.Behaviours
             if (!(c.Atlas.WeaponOf(weapon) is { } need)) return true;
             int level = c.See.SkillLevel(need.Skill);
             return level > 0 && level >= need.Level;
+        }
+
+        /// <summary>The article in one of the bag tabs, null when it is not carried.</summary>
+        public static ItemSlot? CarriedPiece(BotContext c, string item) => Carried(c).FirstOrDefault(slot => slot.Name == item);
+
+        /// <summary>Right-clicks a carried garment so the server puts it on; false while another swap is under way.</summary>
+        public static bool PutOn(BotContext c, ItemSlot slot)
+        {
+            if (!MaySwap(c)) return false;
+            Swap(c, slot);
+            return true;
         }
 
         private static bool MaySwap(BotContext c)

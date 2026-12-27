@@ -458,14 +458,22 @@ public sealed class RouteMechanicsTests
             s.SetSp(10);
             Assert.Equal(50, s.ReduceTaken(100));
 
-            // Launch Stab slows the swings by half; Enhanced Launch Stab keeps the speed.
+            // Launch Stab makes the swings 20 % longer; Enhanced Launch Stab keeps the speed.
             s.StartCombatState("IsUSSword3", 20);
-            Assert.Equal(1500, s.LaunchStabDelay(1000));
+            Assert.Equal(1200, s.LaunchStabDelay(1000));
             Learn(s, "WORK_USKILL_XLCS", 1);
             Assert.Equal(1000, s.LaunchStabDelay(1000));
 
-            // Defensive Stance and Kiss of the Holy Gun end on a move unless enhanced.
+            // Fury Slash quickens the swings by 15 %, also under Launch Stab.
+            Assert.Equal(1000, s.StanceDelay(1000));
+            s.StartCombatState("IsUSFalchion3", 20);
+            Assert.Equal(869, s.StanceDelay(1000));
+
+            // Defensive Stance and Kiss of the Holy Gun end on a move unless enhanced, the stance not on a blow.
             s.StartCombatState("IsUSAxe3", 20);
+            MonsterDefinition struck = Context.Data.Monsters.Values.First(m => m.Boss.Length == 0);
+            s.Attack(struck);
+            Assert.True(s.CombatStateActive("IsUSAxe3"), "Defensive Stance ended on a blow");
             s.StartCombatState("IsUSShot4", 20);
             (float x, float z) = s.Mover!.Now();
             s.MoveTo(x + 3f, z + 3f);

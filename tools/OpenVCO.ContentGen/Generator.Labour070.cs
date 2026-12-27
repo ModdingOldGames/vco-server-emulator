@@ -101,7 +101,14 @@ public sealed partial class Generator
                 quest.Offer = "Come back to me when the guild's requests are done.";
             }
             int minSkill = Math.Max(gate, make);
-            if (skill.Length > 0 && minSkill > 0) quest.MinSkills = new SortedDictionary<string, int> { [skill] = Math.Max(1, minSkill) };
+            string[] others = row["any_skill"].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (others.Length > 0)
+            {
+                // any one of the crafts will do (the 2008 guide on 85802: "Sewing or Forging or Ship Building skill above level 89")
+                quest.MinAnySkill = new SortedDictionary<string, int>(others.Append(skill).ToDictionary(s => s, _ => minSkill), StringComparer.Ordinal);
+                quest.Tip = $"Level {minSkill} in one of these crafts is enough: {string.Join(", ", quest.MinAnySkill.Keys.Select(NameOf))}.";
+            }
+            else if (skill.Length > 0 && minSkill > 0) quest.MinSkills = new SortedDictionary<string, int> { [skill] = Math.Max(1, minSkill) };
             else if (gate > 0) quest.MinLevel = gate; // "any skill N" (IGG): the profession level, the highest skill
             if (row["give"].Length > 0) quest.GiveItems = Items(row["give"]);
             if (row["rewards"].Length > 0) quest.RewardItems = Items(row["rewards"]);

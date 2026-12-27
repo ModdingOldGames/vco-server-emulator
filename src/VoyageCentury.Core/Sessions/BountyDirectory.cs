@@ -461,7 +461,7 @@ public sealed partial class BountyDirectory
     /// square of the level, the rest with its power 1.5) instead of turning to the monsters made for parties in the instances.</summary>
     public WildStats WildAt(double level)
     {
-        _wild ??= Grounds.SelectMany(g => g.Spawns).Where(m => !m.Name.StartsWith("Tamable", StringComparison.Ordinal)).GroupBy(m => m.Level).Where(g => g.Count() >= 5)
+        _wild ??= Grounds.SelectMany(g => g.Spawns).Where(m => !m.Further && !m.Name.StartsWith("Tamable", StringComparison.Ordinal)).GroupBy(m => m.Level).Where(g => g.Count() >= 5)
             .OrderBy(g => g.Key).Select(g =>
             {
                 double Median(Func<MonsterDefinition, double> pick) => g.Select(pick).Order().ElementAt(g.Count() / 2);

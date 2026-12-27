@@ -58,7 +58,7 @@ public sealed partial class ClientSession
     public void DamageSeaNpc(SeaNpcState ship, int hull, int sail = 0, int sailors = 0) => ApplySeaNpcDamage(ship, hull, sail, sailors);
 
     /// <summary>The ship's crew is beaten to the last man: the prize is this captain's.</summary>
-    public void SinkSeaNpcBy(SeaNpcState ship) => ApplySeaNpcDamage(ship, Math.Max(1, ship.Hull), 0, Math.Max(1, ship.Sailors));
+    public void SinkSeaNpcBy(SeaNpcState ship, bool finishing = false) => ApplySeaNpcDamage(ship, Math.Max(1, ship.Hull), 0, Math.Max(1, ship.Sailors), finishing: finishing);
 
     /// <summary>Moves an encounter on the high seas into the offshore scene of the nearest port ("it will turn into the scene
     /// in offing"); returns the port's name, or null when there is none to go to.</summary>
@@ -196,7 +196,7 @@ public sealed partial class ClientSession
     {
         if (HoldRefusal(name, amount, always: true) != null) return false;
         Dictionary<int, ItemStack> cargo = Cargo;
-        int slot = CabinSlotFor(name, bought: false);
+        int slot = CabinSlotFor(name, bought: false, found: false);
         if (slot == 0) return false;
         if (cargo.ContainsKey(slot))
         {

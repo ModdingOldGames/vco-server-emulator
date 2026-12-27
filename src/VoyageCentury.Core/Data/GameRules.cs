@@ -91,6 +91,25 @@ public sealed class SkillRules
     public bool MilitaryLevelMendsShip { get; set; } = true;
     /// <summary>Each teammate in the scene gets this share of a kill's EXP (17173 2005-07-23: +30 % a teammate [high]).</summary>
     public int PartyExperiencePercent { get; set; } = 30;
+
+    // Less experience far below one's own level: Reborn's own addition, in no 0.70, period or BBO source (owner 2026-12-26,
+    // docs/systems-070.md "Hunting far below one's level").
+    /// <summary>Weapon skill level from which the rule holds; beginners never meet it.</summary>
+    public int LevelGapFromLevel { get; set; } = 30;
+    /// <summary>A monster this many levels below the weapon skill still pays in full.</summary>
+    public int LevelGapFree { get; set; } = 8;
+    /// <summary>Points of a hundred each further level takes off.</summary>
+    public int LevelGapPercentPerLevel { get; set; } = 5;
+    /// <summary>What is always left.</summary>
+    public int LevelGapLeastPercent { get; set; } = 10;
+
+    /// <summary>The share of a monster's experience a captain gets whose weapon skill stands at <paramref name="skillLevel"/>.</summary>
+    public int LevelGapPercent(int skillLevel, int monsterLevel)
+    {
+        int over = skillLevel - Math.Max(1, monsterLevel) - LevelGapFree;
+        return skillLevel < LevelGapFromLevel || over <= 0 ? 100 : Math.Clamp(100 - over * LevelGapPercentPerLevel, Math.Clamp(LevelGapLeastPercent, 0, 100), 100);
+    }
+
     public List<int> WorkExperience { get; set; } = [792, 1781, 2854, 3929, 5004, 6052, 7017, 7921, 8789, 9618];
     public List<string> InitialSkills { get; set; } = ["SKILL_NAVIGATE", "SKILL_SEABATTLE", "SKILL_SPEECHCRAFT", "SKILL_HAND"];
     public Dictionary<string, string> GrantedStunts { get; set; } = new()
@@ -267,6 +286,25 @@ public sealed class CombatRuleSet
     public int StuntSeconds { get; set; } = 20;
     public int HolyGunSeconds { get; set; } = 30;
     public int DefensiveStanceDefencePerLevel { get; set; } = 2;
+    /// <summary>Launch Stab: attack +20 % and BuffPercentPerLevel more a level, swings 20 % longer. The direction (more attack, slower,
+    /// not with Critical Stab) is the 0.70 text's, the amounts are ours [estimate]; +2 % a level with swings 50 % longer cost 18-40 %
+    /// of the damage at every level (measured 2026-12-25).</summary>
+    public int LaunchStabAttackPercent { get; set; } = 20;
+    public int LaunchStabSlowPercent { get; set; } = 20;
+    /// <summary>Launch Stab once Enhanced Launch Stab is learned: no slower swings (0.70 text), so a smaller gain, +17 % and 1 % more
+    /// a level [estimate]: with the full gain it gave +55 % damage over a minute together with Sword Dance at level 10.</summary>
+    public int EnhancedLaunchStabAttackPercent { get; set; } = 17;
+    public int EnhancedLaunchStabAttackPercentPerLevel { get; set; } = 1;
+    /// <summary>The attack Launch Stab adds at a level, in per cent.</summary>
+    public int LaunchStabGain(int level, bool enhanced)
+        => enhanced ? EnhancedLaunchStabAttackPercent + EnhancedLaunchStabAttackPercentPerLevel * level : LaunchStabAttackPercent + BuffPercentPerLevel * level;
+    /// <summary>Launch Stab's gain on a blow counts the target's defence only up to this share of the user's own attack: the damage
+    /// formula squares the attack, so a boss's defence turned +40 % attack into +70 % damage. Ordinary monsters stay below it [estimate].</summary>
+    public int LaunchStabDefencePercent { get; set; } = 20;
+    /// <summary>Sword Dance's blows can miss as ordinary ones do ("five times normal damage" in the 0.70 text says nothing of it) [estimate].</summary>
+    public bool SwordDanceCanMiss { get; set; } = true;
+    /// <summary>Fury Slash: swings this much faster (0.70 text: attack speed and accuracy up, defence down; the amount is ours [estimate]).</summary>
+    public int FurySlashSpeedPercent { get; set; } = 15;
     public int MonsterAttackMilliseconds { get; set; } = 2000;
     /// <summary>Monsters that strike faster than MonsterAttackMilliseconds, by name (BBO live: Red Fox, Bellwether and
     /// Coyote every 1.03 s, every other land monster every 2.06 s; docs/research/bbo-deep/land.md).</summary>
@@ -278,6 +316,26 @@ public sealed class CombatRuleSet
     {
         ["SKILL_SHOT"] = 12f,
     };
+    /// <summary>Two weapons (docs/design/dual-wielding.md; 0.70 has none, all of it is ours): the level both weapon skills need.</summary>
+    public int OffHandSkillLevel { get; set; } = 40;
+    /// <summary>How far the off-hand pistol fires, by itself and with Shooting's special skills (a gun alone reaches 12 m).</summary>
+    public float OffHandReach { get; set; } = 6f;
+    public int OffHandReloadSeconds { get; set; } = 14;
+    /// <summary>The pistol's attack counts at most this share of the blade's beside it (0: no limit). Pistols of one level carry 1.2 to 1.7
+    /// times a sword's attack, which made the pair weak at one level and too strong at the next (simulated 2026-12-26).</summary>
+    public int OffHandAttackCapPercent { get; set; } = 100;
+    /// <summary>The automatic shot's share of an ordinary pistol blow, on monsters and on players. Owner's limit between equals: one shot
+    /// at most a quarter of the health, with one special skill (Sword Dance is the strongest) at most 40 %.</summary>
+    public int OffHandShotPercent { get; set; } = 150;
+    public int OffHandShotPlayerPercent { get; set; } = 140;
+    /// <summary>The share a blow of Shooting's special skills deals from the off hand, on monsters and on players.</summary>
+    public int OffHandStuntPercent { get; set; } = 90;
+    public int OffHandStuntPlayerPercent { get; set; } = 60;
+    /// <summary>What the main hand's blows and the worn armour are worth beside an off-hand weapon. Its ordinary blows on players have a
+    /// share of their own: critical blows do not work there, so the pair would lose more than on monsters.</summary>
+    public int PairDamagePercent { get; set; } = 90;
+    public int PairDamagePlayerPercent { get; set; } = 110;
+    public int PairArmourPercent { get; set; } = 90;
     /// <summary>Auto-attack gives up on a target farther away than this.</summary>
     public float ChaseLimit { get; set; } = 60f;
     /// <summary>Maximum distance to retain a target. Normal attacks use MeleeReach.</summary>
@@ -391,8 +449,17 @@ public sealed class NobilityRules
     public Dictionary<string, string> RankZero { get; set; } = [];
     /// <summary>Amity a new character starts with per nation (research sec7, Tristan + Sina 2005 [high]).</summary>
     public Dictionary<string, int> StartingAmity { get; set; } = [];
-    /// <summary>Nation of every character (CountryName; nationality is not modelled): the old single amity moves here.</summary>
+    /// <summary>Nation every character starts with (CountryName, until it joins another one: Nations.ChangeNation); the old single
+    /// amity moves here.</summary>
     public string HomeNation { get; set; } = "Greece";
+    /// <summary>Silver a ruler asks for making a captain a citizen of his nation [ours: no source names a price].</summary>
+    public int CitizenFee { get; set; } = 5000;
+    /// <summary>Amity with the new nation from which its ruler takes a captain in. 0: a player went over to Holland with an amity
+    /// of 0 (IGG forum, topic 20153, 1 October 2007) [medium].</summary>
+    public int CitizenMinAmity { get; set; } = 0;
+    /// <summary>The same for the pirates, whose friendship "must be over 0" (0.70 handbook, ebooktask.ini EB030802) [client, high].</summary>
+    public int PirateCitizenMinAmity { get; set; } = 1;
+    public int CitizenAmity(string nation) => Ladder(nation) == "Pirate" ? PirateCitizenMinAmity : CitizenMinAmity;
     /// <summary>Nations of scene groups that are no market port (Beijing, Jejudo, Ulleung): NationOfScene falls back to these.</summary>
     public Dictionary<int, string> GroupNations { get; set; } = [];
     /// <summary>The rulers who grant titles, one court per row (docs/titles-reputation.md).</summary>

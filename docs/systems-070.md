@@ -30,6 +30,39 @@ Tests: `Systems070Tests.cs`, `Content070Tests` (colony), `BuffTests`.
   trailing digit: the windows name tooltip variants (suspend="WORK_USKILL_PJGL3"), the server strips the digit. Learned stunts are UniqueSkill rows: active ones get a Command-window icon (land or sea grid by
   their text) and `UseUniqueSkill <row>` uses them: SP, cooldown (`UniqueSkillReload`), and the **buff of the same title**
   (e.g. Fusillade -> BF0030, First Aid -> BF0311) for the stunt's duration. Stunts without a buff of their title only cost SP.
+* Ways to the route window: Ctrl+S (0.70 HOTKEY_SKILL; the client's keys are fixed), since 2026-12-26 a "Profession skills"
+  button in the Skills window (the wheel's Skills) with the key in its tooltip, and one chat line at a level-up that brings a
+  point (Soldier96 UI-12) [server / OpenVCO].
+
+### What the trees ask for (SKILL-11, 2026-12-26)
+
+Each profession has its **own** variant of a skill's text (`WORK_USKILL_X1`-`X5` = WorkType 1-5), and they differ in the
+requirement and the highest level (Damage Control goes to 5, 5, 3, 3, 2; Mind's Eye asks for 10, 10, 15, 5 points).
+`Data/WorkStuntTree.cs` reads all 180 variants [0.70 client text, parsed]; the route windows show exactly those skills.
+
+* "10 points Land Battle skill", "10 Sea Battle points", "Sea fight Skill 15" are **points**, not the level of the Sea Battle
+  skill: the Chinese texts say 陆战技能点 / 海战技能点 throughout [0.70]. They must be **spent on that page** before the level being
+  bought; points merely earned do not count [server reading: that is how such a tree works, 0.70 does not say it outright].
+* A confirmation is checked as a whole, a level at a time in whatever order the tree allows, so the order of the clicks does not
+  matter. If anything in it stays locked, nothing is learned and the message says what is missing.
+* Learned levels stay, also those above the profession's highest level or below a requirement; only the next level asks.
+* Two texts of the Armed Businessman (Improved Fortification CTQH, Strengthen Sailor SSQH) name the skill itself; the Chinese ones
+  name the one before it (FQH 5, CTQH 5), which is used.
+* The production page asks for nothing.
+* `usRoute` tells our client the tree, which fades locked skills and names the reason. The 0.70 client ignores it; the server refuses.
+* Party bots with the Medic or Guard part learn by the same rule.
+
+Points to be spent on the page first, per skill:
+
+| Profession | Skills |
+|---|---|
+| Royal Military Officer | SJJQ 15, XLPJ 30, PJGL 10, JS 15, MZJ 30, YJCL 10, SGZS 15, ZHG 30, SJZW 10, XY 10, ZZ 10, DBJ 5, CX 10, XZ 10, LD 15 |
+| Imperial Guardian | TJ 1, JIANSHOU 10, YJCL 5, SGZS 10, TB 15, SJZW 10, DHZJ 10, TFZL 10, XY 10, ZZ 10, DBJ 10, CX 10, CJ 10, NM 10, NUMANG 20, LD 30, QD 20, DZ 30 |
+| Caribbean Pirate | PJGL 5, SJJQ 10, LS 20, QHZJ 20, YJCL 10, SGZS 15, DHZJ 10, TFZL 10, JZ 10, XY 15, ZZ 15, NUMANG 10, XFZ 20, CZ 25, CJ 15, NM 15, BJ 20, ZH 25 |
+| Treasure Hunter | SJJQ 10, QHSL 5, CJB 10, SLYS 15, QHQS 20, YJCL 10, SGZS 15, XY 5, ZZ 5, SQZW 10, SCZY 15, WXSJ 20, SP 10, KB 15, MH 20 |
+| Armed Businessman | YJCL 5, SGZS 10, SQZW 10, WXSJ 15, QTZL 15, XZ 5, SP 10, WW 20, SH 20, NJ 25, YY 10 |
+
+Tests: `SkillPointGateTests`.
 
 ## Vocation level (profession level with its own experience) (2026-12-13)
 
@@ -46,6 +79,7 @@ Tests: `VocationTests`. Research: `docs/research-vocation-070.md`, `data/game/re
 | Curve | rules.json `Vocation.ExperienceToNext` (119 steps): 1->2 = 50, then cost(L->L+1) = 50·(L-1)³; total to 120 = 2,464,722,100 | **[estimate]**, see below |
 | Quest "Profession Exp" | quest key `PROFESSION` -> vocation EXP (before: the highest skill) | [client: NewTask.idres reward strings list Profession EXP next to Eloquence EXP] |
 | Monster kills | the killer gets `KillPercent` 40 % of the monster's KillExp (rounded down) with the gain line and floater; teammates in the scene get PartyExperiencePercent of that, as of kill EXP; `FavouredSkillBonusPercent` on top when the killing weapon's skill is one the profession is good at | [BBO live 2026-12-13: Caribbean Pirate with a gun (base rate), Pheasant 132/330, Hedgehog 77/196; 40 % gives 78 for the Hedgehog, the 1 off is unexplained]; party share [server]; favoured rate **[not measured yet]** |
+| Hunting far below one's level | **Reborn's own addition, not 0.70**: no 0.70, period or BBO source has it (BBO paid a level 41-43 captain a level 1 Hare in full). Owner's decision 2026-12-26. From weapon skill 30, a monster more than 8 levels below the skill of the weapon in use pays 5 points less of its skill and vocation EXP a level, never under 10 % (rules.json `Skills.LevelGap*`). Each party member by his own weapon; bots the same. Silver, spoils, quest kills and a pet's own battle EXP stay whole. Left out: bounty targets (the sheet is written for the captain) and boarding decks (the crew fights with his own strength). Told once in chat per place and visit | **[server, owner]** |
 | Skill EXP share | every point a skill takes (not when capped, not fighting EXP: kills pay directly) also counts, `SkillSharePercent` 100; `FavouredSkillBonusPercent` 0 ("good at" skills listed per profession, bonus unknown) | **[estimate: BBO chat fit]**: ChatInfo1.txt lines 58-72, a 100,000 Eloquence quest reward alone took Vocation 11 -> 13 with no Vocation line; 40-80 % gives only 12, so the coordinator's 40 % suggestion was not taken for non-kill skill EXP |
 | Items | `Exp:PROFESSION` buff instants (Maltese Glory BF3061 "300000 Profession Exp") | [client Buffs_suspend.ini] |
 | Sailor bar quiz | `Vocation.QuizExperience` 200 per right answer (was Navigation EXP) | [client: RiddleQuizHelp "a certain Profession Exps"]; amount **[estimate]** |
@@ -126,10 +160,25 @@ bought in another city would carry them there without the ship (`TradeGoodsStora
   crafted and quest goods have none. Merging never makes a bought stack free (`MixedCost`).
 - Bought goods lie in the cabin and leave it only by sale or a hand-in. Salvaged ones have no cost: they may be sold and handed
   in from the cabin, or taken into the bag beside the Docker (for crafting, the storage, the mail, a trade), but not at sea
-  [server, 2026-12-25]. Goods found on land stay in the bag, where the Trader buys them at the same price and without
-  Eloquence experience.
+  [server, 2026-12-25]. Goods found on land stay in the bag, where the Trader buys them too, without Eloquence experience.
+- **Found goods at half price** (owner's decision 2026-12-26, `FoundGoods`): Wool, Pilose Antler, Hide, Rhinoceros Horn and
+  Beer that dropped or came as a reward carry a mark (`ItemStack.Found`). A Trader pays half the list price for them (96, 188,
+  123, 217, 58), without distance premium, fashion, amity, Eloquence bonus or tax. The mark goes along through trade, booth,
+  auction, mail, warehouse, account storage, pet bag, ground and cabin, and marked and unmarked pieces never share a slot. No
+  mark and so the full price: goods from a Trader (they never leave the cabin), cargo salvaged at sea, and everything in saves
+  from before the mark. Buying at a booth does not remove it: a purchase list beside the Trader would turn found Wool into
+  bought Wool. The tooltip names the price (`CostIn`, with `IsOk` 1 for a piece without the mark). Bots pay at most that price.
+  Wool may stand on a booth's purchase list; the other trade goods may not.
   Exception: the original 0.70 client sells from the cabin cells of its Trader window only, so there the goods in the bag
   move into the cabin when the window opens, as many as the ship can still load.
+- **Found high-level gear at a tenth** (owner's decision 2026-12-26, `FoundGoods`): the 59 high-level weapons and clothes (49 drop from
+  monsters) follow the same mark. A shop pays a tenth of the normal piece's price for a found one (Panheaded Axe 58,500, before
+  585,000), but at least what a full repair costs and never more than before. The floor counts for finds of skill level 17 and
+  below; Cutlass, Infantry Falchion and Broad Axe stay at 1,300, which never covered a repair. Drop rates and monsters are
+  unchanged. Pieces bought, made by players or from saves before the mark keep their price. The tooltip names the price of a find
+  (`CostIn`, `IsOk` 2), also at a booth, in the auction house and in a trade. Bots pay no more than a shop, at a booth and in the
+  auction house (`FoundGoods.BotMayPay`). BBO paid 10 % of the normal price for High-Level Espandon Sword, Accurate Breech-loading
+  Gun and Light Western Sword. `FoundGearTests` reckons every number again from the catalogue.
 - **What weighs on whom** (0.2.0): the ship's load is what lies in the ship: Equip, Article (with the provisions) and cabin
   (`ClientSession.ShipLoad`). Whatever is in the bag weighs on the captain; a trade good there at most 0.5 a piece
   (`ItemCatalog.FoundGoodsWeight`), in the cabin its full weight (Wool 30). Up to rc12 goods in the bag filled the ship:
@@ -137,6 +186,12 @@ bought in another city would carry them there without the ship (`TradeGoodsStora
   article: Wool from an animal is a material in the bag of weight 0.5 (one piece picked up raised the captain's load
   from 141.7 to 142.2), Wool from a trader is cargo in the cabin of weight 30 (31 records). Reishi weighs 0.5 there,
   Pilose Antler 1.0, Sisal Hemp 2.
+- Both storages and a pet's bag count a trade good at its bag weight too (next version after 0.2.0; until then at the full weight, so the
+  basic warehouse was full with 4 pieces of Gold). Nothing gets heavier, so what is stored stays. Gold (weight 125) is both a
+  Trader's bale and the level 8 metal a player smelts; the rebuilds to tiers 8, 9 and 10 take 150, 170 and 200 pieces from
+  the bag. Bought Gold stays in the cabin at 125 and cannot become light Gold
+  (`FoundGoodsTests.Bought_gold_never_becomes_light_gold`). In recipes as well: Wool, Hide, Ginseng, Reishi, Coffee and
+  Pure White Lotus.
 - Because goods in the bag are light, bought ones may not come out of the cabin, and salvaged ones not at sea: the bag would be
   a second hold. Crafting takes materials from the bag alone (Gold is in 90 recipes), so salvage must reach it in port.
 - A captain above 90 % of his load walks, is told why once per crossing and at world entry (`SayTooHeavy`, not bots, not at
@@ -227,6 +282,7 @@ client, asserts the exact lines, table rows and views).
 | property WorkType | route chosen | 1 Regius Army, 2 Cross Army, 3 Sea Rover, 4 Hunter, 5 Weapon Dealer |
 | properties SeaPoints / LandPoints / MakePoints | world entry, window open, after learning | free points of the page (rule above) |
 | properties ADD_US_<YLZS,YHCS,QD,JJ,XFZ,SSLK> | same | bonus levels shown as "level+bonus": 0 [server] |
+| `usRoute` / `usRoute+` | before `PopSelectWorkWnd` once a profession is chosen (ours; the 0.70 client ignores it) | four words a skill of the profession: key, highest level, points to spend on its page first, `key=level,...` or `-` |
 | client table UniqueSkill (18) | after learning (SendSkillState) | col 0 Name = WORK_USKILL_*/WORK_MAKE_* key, col 1 Level (no row = 0) |
 
 Client words: `SelectWork 1..5` (sets WorkType, answers PopSelectWorkWnd), `WorkUSKill <KEY> <levels> <KEY> <levels> ...`
@@ -550,10 +606,12 @@ What OpenVCO does:
   field and "Gather" put whatever seed came first in the bag into the ground there (FARM-01). Without a chosen seed the
   script now farms as with one (below), with the seeds of the field's own wild plants; other seeds in the bag stay there.
 - The players' crops are saved (crops.json beside the guilds file, FarmDirectory.Save.cs: seed, owner, district, place, seconds
-  grown; written at most every 5 seconds when something changed, and when the server stops). The original's servers always ran
-  and a crop ripened "in real time twenty minutes later" (17173 guide 14), so the time the server was off counts: the crop
-  ripens, loses its protection and withers as if it had run. What withered while the owner was away he is told at his next
-  login. Playerbots' crops are not saved [server]. No progress bar: 0.70 shows none for gathering.
+  grown), always together with the characters (docs/hosting-and-bots.md "Save files"), so a crash neither costs a seed nor gives
+  a harvest twice. A crop ripens "in real time twenty minutes later" (17173 guide 14), also while the server is off. Once ripe
+  it waits for its owner: protection and withering run only while he is in the game, on any server, and nobody else may
+  harvest it meanwhile [owner's decision 2026-12-26, ours; the original's servers always ran]. Leaving and coming back does not
+  start the clock again. After 7 days of running server without its owner a ripe plant goes and he is told at his next login
+  (World.AbandonedCropDays, 0 = never), so abandoned plants do not take a shared server's fields for ever. Playerbots' crops are not saved and never wait [server]. No progress bar: 0.70 shows none for gathering.
 - Items: data/game/items.json + itemprops.json give all seeds (photo 110402, the seed basket; price 20 x level [estimate]) and
   the crops the generated catalogue lacked (245, 253, 255, 256, 265, 272, 276, 277, 278; photos by look [estimate]).
 - Test: tests/OpenVCO.Integration.Tests/FarmingTests.cs. GM "/growcrops [seconds]" moves the own plants on (default one stage).

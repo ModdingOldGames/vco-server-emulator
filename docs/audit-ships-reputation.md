@@ -14,11 +14,12 @@ Numbers that no source gives are marked **estimate**.
 | Shipyard sales | The shipwright sells the beginner ship only; better hulls come from rebuilding | UITEXT40, 2007 FAQ, IGG 2008 city pages |
 | Buy dialogue | dlgBuyShipAsk: price question, name (16 letters, UITEXT41), "Change the new ship to flagship?" (UITEXT42) | DlgBuyShipAsk.xml, formatstring [BuyShip] |
 | Selling a ship | There is no ship sale or trade-in in 0.70 (no NPC menu entry, no window, no formatstring) | npc_menu/*.ini, NpcMenuStr.ini |
+| Selling a ship here | Ours (owner's decision 2026-12-26): the Shipyard Boss buys a docked ship for 20 % of the silver spent on her. Materials and ships received for free bring nothing; never the flagship, only in the port where she lies. Old saves do not say that a captain's first ship was free: she may bring up to 200 silver too much | ClientSession.ShipSale.cs, Data/ShipSale.cs |
 | Dock | The Docker (gnnpc001.ini -40001 "Dock", NpcTxt00000028) keeps the other ships; dlgDock shows "Current Ship" and the docked ships, "Take out Ship"; a ship is taken out in the port where she was left | DlgDock.xml, NpcTxt00000009, formatstring [shipplace] "X is located at Y" |
 | Rebuild | dlgShipRebuild: class radios Battle / Merchant / Adventure, 3D model (current / after), up to five ships, "Requirement for reconstruction", "Rebuild Effect" | DlgShipRebuild.xml |
 | Rebuild requirement | Silver, timber and metal of three levels, the mast and helm of the new level, Voyage (and Eloquence / Sea Battle) skill, and the ship attribute of the new ship's class: Structure (merchant), Maneuverability (adventure), Military Equipment (warship) | IGG aid=1073/1074 (2009), 17173 / Tristan 2007 |
 | Rebuild ports | Levels 1: Athens, Beirut, Alexander, Istanbul (and any yard for level 1); 2 Genoa; 3-4 Algiers; 5-6 Seville; 7-8 Hamburg, Tortue; 9 Muscat, Seoul, Tortue; 10 Beijing, Seoul, Zhigu, Tortue, Ulleung, Jejudo | sfvc table, swichblade levels by port, igg-site ship_rebuild |
-| Fleet size | Up to four ships | FleetRules.FleetMax (era guides) |
+| Fleet size | Up to four ships in the original; **eight** here (owner's decision 2026-12-26). Simulated captains keep four | FleetRules.FleetMax, BotFleetMax (era guides) |
 | Figurehead | Separate window dlgShipDecorate (figurehead upgrade) | dlgShipDecorate.xml |
 
 ### What OpenVCO did and what changed

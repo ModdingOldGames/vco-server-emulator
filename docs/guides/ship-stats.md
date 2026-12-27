@@ -3,7 +3,7 @@ id: ship-stats
 title: Ships and their stats
 category: Sea
 order: 90
-related: [guide:sea-combat, guide:sailing, guide:crafting, skill:SKILL_NAVIGATE, skill:SKILL_SHIPBUILDING]
+related: [guide:company-ships, guide:sea-combat, guide:sailing, guide:crafting, skill:SKILL_NAVIGATE, skill:SKILL_SHIPBUILDING]
 summary: Ship classes and levels, hull, sails, crew, load, speed and turning, rebuilding, fittings, repair and dyes.
 ---
 
@@ -15,11 +15,17 @@ level by level as you and she gain experience. This is a slow road, and it is me
 
 ## Your fleet
 
-- You can own up to **4 ships**. Only the active one sails. The others wait in the dock where you left them.
+- You can own up to **8 ships**. Only the active one sails. The others wait in the dock where you left them.
+- **My ships** on the Ship window (Ctrl+Z) lists them all: where each one lies, her hull, sails, hold and cannons, and how
+  many places are free.
 - You change ships in port, through the Docker's **Dock**, for example [[npc:120|the Docker of Athens]]. A docked ship can
   only be taken out in the port where you left her.
 - Shipyards sell only the starter ship (1,000 silver). Every larger ship comes from a rebuild.
-- Renaming your ship costs 50 silver.
+- A Shipyard Boss buys a ship you no longer want: **Sell a ship**, in the port where she lies. He pays 20 % of the silver
+  spent on her, that is the purchase and the fee of each rebuild. Timber and metal bring nothing, and neither does a ship
+  you got for free, like your first one. Your flagship can't be sold. Her cannons go onto your flagship's Equip page, her
+  attribute levels are lost, and a sale can't be undone.
+- Renaming your ship is free, at a Shipyard Boss as well as in the ship window.
 
 ![The shipyard window with its equipment, powder, item and sail tabs](shot:ship-stats-shipyard.png)
 
@@ -186,10 +192,42 @@ A rebuild does three things to your ship:
 - it puts plain sails back on;
 - it takes off cannons the new ship has no ports for.
 
+It also uses up the old ship's mast and helm, if she had any fitted.
+
 Timber and metal come from lumbering and mining (see [[guide:gathering|Gathering]]). The shipyard sells
 [[item:IDName00003846|Level 1 Timber]] and [[item:IDName00003823|Pig Iron]] for 2,000 silver each.
 
 ![The shipyard's rebuild and refit menu](shot:ship-stats-rebuild.png)
+
+### Masts and helms
+
+New: a shipwright can fit a better mast and a better helm. You never need them, not for a rebuild either.
+
+- **Mast:** 3% more sail health.
+- **Helm:** 3% faster turn.
+
+How it works:
+- Carry a mast or helm of your ship's level in your bag, talk to the Shipyard Boss and choose *Rebuild and refit*. Fitting is free.
+- Level 11 and 12 ships take the Level 10 parts. The beginner ship takes none.
+- The part is used up and belongs to that ship, one mast and one helm each. Your other ships need their own.
+- It lasts until her next rebuild. If you carry parts for the new ship, the shipwright offers them right after it.
+
+Shipbuilders make them, without a drawing. No shop sells them: build them yourself or buy them from players and bots.
+
+<!-- gen:sea-ship-parts -->
+| Ship level | Mast | Helm | Ship-building | Materials for each |
+|---|---|---|---|---|
+| 1 | [[item:IDName00003918\|Level 1 Mast]] | [[item:IDName00003938\|Level 1 Helm]] | 1 | 1 Pig Iron, 1 Level 1 Timber |
+| 2 | [[item:IDName00003920\|Level 2  Mast]] | [[item:IDName00003940\|Level 2 Helm]] | 11 | 1 Pure Iron, 1 Level 2 Timber, 1 Pig Iron, 1 Level 1 Timber |
+| 3 | [[item:IDName00003922\|Level 3  Mast]] | [[item:IDName00003942\|Level 3 Helm]] | 21 | 1 Bronze, 1 Level 3 Timber, 1 Pure Iron, 1 Level 2 Timber, 1 Pig Iron, 1 Level 1 Timber |
+| 4 | [[item:IDName00003924\|Level 4  Mast]] | [[item:IDName00003944\|Level 4 Helm]] | 31 | 1 Brass, 1 Level 4 Timber, 1 Bronze, 1 Level 3 Timber, 1 Pure Iron, 1 Level 2 Timber |
+| 5 | [[item:IDName00003926\|Level 5  Mast]] | [[item:IDName00003946\|Level 5 Helm]] | 41 | 1 Copper, 1 Level 5 Timber, 1 Brass, 1 Level 4 Timber, 1 Bronze, 1 Level 3 Timber |
+| 6 | [[item:IDName00003928\|Level 6  Mast]] | [[item:IDName00003948\|Level 6 Helm]] | 51 | 1 Green Silver, 1 Level 6 Timber, 1 Copper, 1 Level 5 Timber, 1 Brass, 1 Level 4 Timber |
+| 7 | [[item:IDName00003930\|Level 7  Mast]] | [[item:IDName00003950\|Level 7 Helm]] | 61 | 1 Pure Silver, 1 Level 7 Timber, 1 Green Silver, 1 Level 6 Timber, 1 Copper, 1 Level 5 Timber |
+| 8 | [[item:IDName00003932\|Level 8 Mast]] | [[item:IDName00003952\|Level 8 Helm]] | 71 | 1 Gold, 1 Level 8 Timber, 1 Pure Silver, 1 Level 7 Timber, 1 Green Silver, 1 Level 6 Timber |
+| 9 | [[item:IDName00003934\|Level 9 Mast]] | [[item:IDName00003954\|Level 9 Helm]] | 81 | 1 Purple Gold, 1 Level 9 Timber, 1 Gold, 1 Level 8 Timber, 1 Pure Silver, 1 Level 7 Timber |
+| 10-12 | [[item:IDName00003936\|Level 10 Mast]] | [[item:IDName00003956\|Level 10 Helm]] | 91 | 1 Black Gold, 1 Level 10 Timber, 1 Purple Gold, 1 Level 9 Timber, 1 Gold, 1 Level 8 Timber |
+<!-- /gen -->
 
 ## Equipment and fittings
 

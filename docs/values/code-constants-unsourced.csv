@@ -153,7 +153,7 @@ src/VoyageCentury.Core/Data/SeaNpcs.cs:167,ShipRules.StartCannonsPerSide,2,start
 src/VoyageCentury.Core/Data/SeaNpcs.cs:168,ShipRules.StartAmmunition,100,start ammunition (ShipRules),probably estimate
 src/VoyageCentury.Core/Data/SeaNpcs.cs:173,ShipRules.SailorsMax,30,fallback crew limit,maybe 0.70 starter ship (ships.json)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:174,ShipRules.RepairPricePerPoint,2,silver per hull point repaired,probably estimate
-src/VoyageCentury.Core/Data/SeaNpcs.cs:175,ShipRules.RenamePrice,50,rename price (ShipRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/SeaNpcs.cs:175,ShipRules.RenamePrice,0,rename price (ShipRules),our decision 2026-12-26: free (docs/values/sea.csv); was 50
 src/VoyageCentury.Core/Data/SeaNpcs.cs:177,ShipRules.SinkSeconds,30,sink seconds (ShipRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:178,ShipRules.AggroSeconds,30,aggro seconds (ShipRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:179,ShipRules.BroadsideScatter,6,broadside scatter (ShipRules),probably estimate (docs/sea-combat.md)
@@ -185,13 +185,12 @@ src/VoyageCentury.Core/Data/SeaTraffic.cs:14,SeaTrafficRules.TickSeconds,5,How o
 src/VoyageCentury.Core/Data/SeaTraffic.cs:16,SeaTrafficRules.LaunchSeconds,20,At most one new ship of a class per map this often (seconds).,probably estimate
 src/VoyageCentury.Core/Data/SeaTraffic.cs:21,SeaTrafficRules.MaxPerMap,30,All traffic ships on one world map at most (performance) [server].,probably estimate
 src/VoyageCentury.Core/Data/SeaWeapons.cs:108,SeaWeapons.ArmPrice,"[50, 400, 1500, 3500, 6800, 12000, 18000, 25000, 35000, 45000]",arm price (SeaWeapons),maybe WikiHouse ShipItem/Grapple like ArmDurability
-src/VoyageCentury.Core/Data/ShipCatalog.cs:121,FleetRules.FleetMax,4,fleet max (FleetRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/ShipCatalog.cs:124,FleetRules.AttributeLevelsPerTier,10,attribute levels per tier (FleetRules),probably estimate (docs/sea-combat.md)
-src/VoyageCentury.Core/Data/ShipCatalog.cs:125,FleetRules.ManeuverSail,20,maneuver sail (FleetRules),probably estimate (docs/sea-combat.md)
-src/VoyageCentury.Core/Data/ShipCatalog.cs:126,FleetRules.WeaponSail,10,weapon sail (FleetRules),probably estimate (docs/sea-combat.md)
-src/VoyageCentury.Core/Data/ShipCatalog.cs:127,FleetRules.WeaponHull,10,weapon hull (FleetRules),probably estimate (docs/sea-combat.md)
-src/VoyageCentury.Core/Data/ShipCatalog.cs:128,FleetRules.StructureHull,40,structure hull (FleetRules),probably estimate (docs/sea-combat.md)
-src/VoyageCentury.Core/Data/ShipCatalog.cs:129,FleetRules.StructureLoad,5,structure load (FleetRules),probably estimate (docs/sea-combat.md)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:125,FleetRules.ManeuverSail,20,maneuver sail (FleetRules),BBO measured (docs/research/bbo-deep/sea.md: 66 level-ups; high)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:126,FleetRules.WeaponSail,10,weapon sail (FleetRules),BBO measured (docs/research/bbo-deep/sea.md: 66 level-ups; high)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:127,FleetRules.WeaponHull,10,weapon hull (FleetRules),BBO measured (docs/research/bbo-deep/sea.md: 66 level-ups; high)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:128,FleetRules.StructureHull,40,structure hull (FleetRules),BBO measured (docs/research/bbo-deep/sea.md: 66 level-ups; high)
+src/VoyageCentury.Core/Data/ShipCatalog.cs:129,FleetRules.StructureLoad,5,structure load (FleetRules),BBO measured (docs/research/bbo-deep/sea.md: 66 level-ups; high)
 src/VoyageCentury.Core/Data/ShipCatalog.cs:133,FleetRules.WearChance,0.25,wear chance (FleetRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/ShipCatalog.cs:134,FleetRules.WearAlertPercent,20,wear alert percent (FleetRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/ShipCatalog.cs:135,FleetRules.RepairPricePerPoint,2,repair price per point (FleetRules),probably estimate (docs/sea-combat.md)

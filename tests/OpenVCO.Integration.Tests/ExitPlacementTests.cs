@@ -46,13 +46,15 @@ public sealed class ExitPlacementTests
     [Client070InstallFact]
     public void Istanbuls_southern_gate_gets_the_ring_the_town_map_lacks()
     {
-        const int city = 1026001, gate = 50573;
+        const int city = 1026001, port = 1026002;
         IniSection map = IniFile.Load(Path.Combine(Settings.ResourcePath!, "ini", "window", "map", city + ".ini")).Global;
         var marks = Enumerable.Range(0, map.GetInt("mark_count", 0)).Select(i => (
             OpenVCO.Formats.Ui.ExitRings.IconOf(map.Get($"mark{i}.image") ?? "", (map.Get($"mark{i}.rect") ?? "0").Split(',').Select(v => int.Parse(v, CultureInfo.InvariantCulture)).ToArray()),
             map.GetFloat($"mark{i}.x", 0f), map.GetFloat($"mark{i}.y", 0f), "")).ToList();
         SceneLink[] gates = Links.InScene(city).Where(l => !l.Sail && l.TargetScene > 0).ToArray();
         var changes = OpenVCO.Formats.Ui.ExitRings.Arrange(marks, gates.Select(g => (g.X, g.Z, "")).ToList());
+        // known by its place: the numbers of generated links move when one before them goes
+        int gate = Assert.Single(gates, g => g.TargetScene == port && Math.Abs(g.X + 3.7f) < 0.1f && Math.Abs(g.Z - 20.2f) < 0.1f).Id;
         Assert.Equal(new[] { gate }, changes.Where(c => c.Mark < 0).Select(c => gates[c.Gate].Id));
     }
 

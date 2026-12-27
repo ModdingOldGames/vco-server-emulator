@@ -56,6 +56,9 @@ public sealed class SeaNpcState
 
     public long AggroUntil { get; set; }
 
+    /// <summary>A quest battle's ship she is fighting (SeaWorld.QuestBattles: allies against enemies and back).</summary>
+    public SeaNpcState? ShipTarget { get; set; }
+
     /// <summary>Immobile / grounded by a proc ("chance of forcing a boat to become immobile"): no sailing until then.</summary>
     public long HeldUntil { get; set; }
 
@@ -126,6 +129,8 @@ public sealed class SeaNpcState
     public long HomeSince { get; set; }
 
     public long SpawnedAt { get; set; } = GameClock.TickCount64;
+    /// <summary>A ship to be boarded that reached her floor (SeaWorld.KeepAfloat): she lies still until boarded.</summary>
+    public bool Helpless { get; set; }
 
     /// <summary>Broadsides fired, legs sailed (diagnostics and tests).</summary>
     public int VolleysFired { get; set; }
@@ -392,11 +397,16 @@ public sealed partial class SeaWorld
     }
 
     /// <summary>A ship's hull, sails and crew to everybody sailing with her (after a deck fight).</summary>
+    /// <summary>The cursor of a ship at sea: the friendly arrow for an ally or a protected ship of a quest battle, else the gun.</summary>
+    public static int SelectStateOf(SeaNpcDefinition definition) =>
+        definition.BattleSide == SeaBattleSide.Ally || definition.Protected ? BoardingDirectory.FriendlySelectState : ClientSession.SeaHostileSelectState;
+
     public void SendShipState(SeaNpcState ship)
     {
         SeaNpcDefinition definition = ship.Definition;
         byte[] state = ScenePackets.ObjectProperties(definition.Id, SeaPackets.Known(new PropertyBag
         {
+            ["SelectState"] = IsDrifter(definition) ? ClientSession.PickUpSelectState : SelectStateOf(definition),
             ["RatioShipHP"] = ship.RatioHull,
             ["RatioHP"] = ship.RatioHull,
             ["RatioSailorHP"] = ship.RatioSailors,
@@ -483,6 +493,7 @@ public sealed partial class SeaWorld
         TickInstances(byScene, now);
         TickBattlefields(sailors, now);
         TickOpenSea(sailors, now);
+        TickQuestBattles(sailors, now);
         TickStorms(byScene, now);
         TickTraffic(byScene, now);
         BoardingDirectory decks = BoardingDirectory.Of(_context);

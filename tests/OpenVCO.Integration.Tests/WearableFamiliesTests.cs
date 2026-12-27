@@ -124,6 +124,7 @@ public sealed class WearableFamiliesTests
             {
                 session.Character.Face = article.Sex == ItemSex.Female ? FemaleFace : MaleFace;
                 session.Character.Rank = Math.Max(session.Character.Rank, article.Rank);
+                if (ProfessionOutfits.RouteOf(article.Name) is > 0 and var route) session.Character.WorkRoute = route; // a profession outfit is worn by its profession
                 // Golden Compasses need ship Maneuverability 91 (33e5c08, ClientSession.MayWear)
                 if (article.Name == ExpeditionRules.Compass) session.ActiveShip.LevelMove = Math.Max(session.ActiveShip.LevelMove, 91);
                 if (!session.GiveItem(article.Name, 1)) return (0, 0);

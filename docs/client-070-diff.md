@@ -160,7 +160,7 @@ New key prefixes include `CJ6xxxxx` (0.70 instance names), `NPC0xxxx` (named NPC
 
 ## Sound and music
 
-- 7 new music tracks `1046_1.ogg`-`1052_1.ogg` (the colonies play 1046-1048 as SOUNDPEACE) and 43 new effects
+- 7 new music tracks `1046_1.ogg`-`1052_1.ogg` (only 1046 is used, by the colonies of styles 1 to 3; the others by no scene) and 43 new effects
   `5371_1.wav`-`5413_1.wav`.
 - `ini/sound.ini` 196 -> 211 sections; `Soundeffect.ini` 360 -> 407 lines.
 

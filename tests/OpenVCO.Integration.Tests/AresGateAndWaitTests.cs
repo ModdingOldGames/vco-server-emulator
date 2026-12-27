@@ -45,7 +45,8 @@ public sealed class AresGateAndWaitTests(ServerFixture fixture)
             Assert.Equal((row[0], row[1], row[2]), (row[0], first.MinSkills.GetValueOrDefault("SKILL_SEABATTLE"), first.MinWeapon));
             gated.Add(first.Id);
         }
-        Assert.DoesNotContain(Book.Quests, q => q.MinWeapon > 0 && !gated.Contains(q.Id));
+        // (the companies' tasks of ours ask for a weapon skill by a table of their own)
+        Assert.DoesNotContain(Book.Quests, q => q.MinWeapon > 0 && q.Company.Length == 0 && !gated.Contains(q.Id));
     }
 
     [Client070InstallFact]

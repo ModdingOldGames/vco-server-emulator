@@ -1,6 +1,7 @@
 # made by ItemModelCheck room; do not edit
 room 1 1990002 astrolabe-lisbon hall
-state five_plates player 0|1|2|3|4|5
+state great_astrolabe player 0|1|2|3|4|5
+state names player 0|1
 place entrance 0 0 2.4 0 0
 place exit 0 0 0.7 180 1
 place quest 2 0 14.84 205 0
@@ -11,7 +12,7 @@ place leader_seat -2.15 0 17.34 180 0
 place book 2.15 0 17.44 180 0
 place banner -2.15 0 18.89 180 0
 place outfitter 9.04 0 10.54 285 0
-place story_five_plates 0 0 24.19 0 0
+place story_great_astrolabe 0 0 23.3 0 0
 block globe 0 15.24 0.86 0.86 180 0 1.945 -
 block chart_table -3.6 14.04 1.3 0.7 315 0 1.054 -
 block keeper_desk 5.92 8.3 0.825 0.458 315 0 0.9 -
@@ -41,10 +42,11 @@ block work_bucket -9.24 9.34 0.25 0.25 0 0 0.69 -
 block work_wheel -10.04 8.94 0.55 0.155 0 0 1.48 -
 block work_cloth -12.34 14.24 0.555 0.31 180 0 0.39 -
 block lecture_lectern 2.15 24.24 0.35 0.35 205 0 1.22 -
-block lecture_pew_1 -1.4 22.14 1.05 0.345 0 0 1.16 -
-block lecture_pew_2 1.4 22.14 1.05 0.345 0 0 1.16 -
-block lecture_pew_3 -1.4 20.84 1.05 0.345 0 0 1.16 -
-block lecture_pew_4 1.4 20.84 1.05 0.345 0 0 1.16 -
+block lecture_pew_1 -1.95 21.7 1.05 0.345 0 0 1.16 -
+block lecture_pew_2 1.95 21.7 1.05 0.345 0 0 1.16 -
+block lecture_pew_3 -1.95 20.4 1.05 0.345 0 0 1.16 -
+block lecture_pew_4 1.95 20.4 1.05 0.345 0 0 1.16 -
+block great_astrolabe 0 24.98 1.2 0.43 180 0 2.62 -
 walk -7.243 0 8.743 -3 0 4.5 3 0 4.5
 walk 3 0 4.5 7.243 0 8.743 7.243 0 14.743
 walk 7.243 0 14.743 3 0 18.985 -3 0 18.985

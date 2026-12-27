@@ -55,6 +55,8 @@ public sealed class QuestOut
     public List<int>? Prerequisites { get; set; }
     public List<int>? PrerequisiteAny { get; set; }
     public SortedDictionary<string, int>? MinSkills { get; set; }
+    /// <summary>QuestDefinition.MinAnySkill: at least one of these skills at its level.</summary>
+    public SortedDictionary<string, int>? MinAnySkill { get; set; }
     /// <summary>QuestDefinition.MinWeapon: any one weapon skill at this level.</summary>
     public int? MinWeapon { get; set; }
     /// <summary>QuestDefinition.WaitDays: game days before the step can be handed in.</summary>

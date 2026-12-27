@@ -185,6 +185,8 @@ public sealed partial class ClientSession
         long now = FarmDirectory.Now;
         string name = Context.Data.Strings.GetValueOrDefault(crop.Kind.Crop, crop.Kind.Crop);
         if (!FarmDirectory.Ripe(crop, now)) return NotRipeMessage(FarmDirectory.SecondsToRipe(crop, now));
+        if (crop.Owner != Name && Farm.WaitsForOwner(crop))
+            return $"This {name} belongs to {crop.Owner}, who is away: it waits for its planter.";
         if (crop.Owner != Name && FarmDirectory.ProtectionLeft(crop, now) is > 0 and int left)
         {
             int minutes = Math.Max(1, (left + 59) / 60);

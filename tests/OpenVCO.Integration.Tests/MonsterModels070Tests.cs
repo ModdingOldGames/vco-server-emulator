@@ -78,6 +78,39 @@ public sealed class MonsterModels070Tests
         }
     }
 
+    /// <summary>Each creature of the Voyage Log has the model of its picture (Soldier96, 2026-12-26: every bear was brown). The
+    /// ANIMATION names of a family are numbered in the order of the log, which is what tells its models apart.</summary>
+    [Client070InstallFact]
+    public void Creatures_wear_the_model_of_their_log_picture()
+    {
+        var locator = new ResourceLocator(TestEnvironment.ClientPath!);
+        (string Animation, string[] Names)[] families =
+        [
+            ("feng", ["Killer Bee", "", "Poison Stinger", "Queen Bee"]),
+            ("toad", ["Bull Frog", "Toad", "Poisonous Frog", "Gobbling Frog", "Mutant Frog"]),
+            ("bear", ["Grizzly Bear", "Brown Bear", "Black Bear", "Frenzied Bear"]),
+            ("spearman", ["Cannibal Warrior", "Cannibal Champion", "Cannibal Javeliner", "Cannibal Hero"]),
+            ("bat", ["Ghost Bat", "Black Bat", "Fox Bat", "Vampire Bat"]),
+            ("lizard", ["Lizard", "", "Cave Lizard", "Poisonous Lizard", "Giant Lizard", "Dragon Lizard"]),
+            ("spider", ["Dead Skin Spider", "Giant Tarantula", "Poisonous Tarantula", "Black Spider"]),
+            ("fishman", ["Herculean Sea Serpent", "Armoured Sea Serpent", "Swift Sea Serpent", "Great Sea Serpent", "King Sea Serpent"]),
+            ("tiger", ["Striped Tiger", "White Tiger", "Spotted Tiger", "White-eyed Tiger"]),
+        ];
+        var spawns = Spawns();
+        var wrong = new List<string>();
+        foreach ((string animation, string[] names) in families)
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (names[i].Length == 0) continue;
+                List<int> models = spawns.Where(s => s.Name == names[i]).Select(s => s.Model).Distinct().ToList();
+                if (models.Count != 1) { wrong.Add($"{names[i]}: models {string.Join(", ", models)}"); continue; }
+                string? found = IniFile.Load(locator.Find($"ini/objects/{models[0]}.ini")!).Global.Get("ANIMATION")?.Trim();
+                string expected = i == 0 ? animation : animation + i;
+                if (!expected.Equals(found, StringComparison.OrdinalIgnoreCase)) wrong.Add($"{names[i]}: {models[0]} has {found}, expected {expected}");
+            }
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
     [Client070InstallFact]
     public void Every_spawn_model_resolves_to_drawable_parts()
     {

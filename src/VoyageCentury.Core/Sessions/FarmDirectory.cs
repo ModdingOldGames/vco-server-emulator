@@ -23,6 +23,8 @@ public sealed class PlantedCrop
     public bool Saved { get; init; }
     /// <summary>GameClock.TickCount64 at sowing.</summary>
     public long SownAt { get; set; }
+    /// <summary>Milliseconds of running server the ripe crop has waited for an owner who is away (since he was last here).</summary>
+    public long Waited { get; set; }
     /// <summary>Growth stage last shown: 0 just sown, 1 growing, 2 ripe (the model stays the same).</summary>
     public int Shown { get; set; } = -1;
 }
@@ -30,7 +32,7 @@ public sealed class PlantedCrop
 /// <summary>
 /// The crops growing in the agricultural districts of the world (Planting, Bots.Knowledge.Crops070): every player in the
 /// scene sees them; each second they move on a growth stage, the owner's protection runs out, and a ripe crop nobody
-/// harvests withers. The players' crops outlive the server (FarmDirectory.Save.cs).
+/// harvests withers. The players' crops outlive the server and wait, once ripe, for an owner who is away (FarmDirectory.Save.cs).
 /// Video reference (docs/systems-070.md, Planting): a crop shows the ripe plant's model from the moment it is sown, named
 /// "[Owner]'s foliage" while it grows and when ripe; only a click tells ("needs another 1minutes to become ripe"). The owner
 /// gets no "ripe" notice. The object's RatioHP carries the growth (0, 33, 100 = ripe) for OpenVCO's Harvest script [server;
@@ -64,6 +66,8 @@ public sealed partial class FarmDirectory
     {
         _context = context;
         _path = Path.Combine(Path.GetDirectoryName(context.Settings.Resolve(context.Settings.GuildsFile)) ?? ".", "crops.json");
+        _file = context.Accounts.Join(_path, Text);
+        _lastTick = Now;
         Load();
     }
 
@@ -121,7 +125,7 @@ public sealed partial class FarmDirectory
             if (id == 0) return null;
             crop = new PlantedCrop { Id = id, Kind = kind, Field = field, Scene = scene, X = x, Y = y, Z = z, Owner = owner, Saved = saved, SownAt = Now };
             _crops[id] = crop;
-            _dirty |= saved;
+            if (saved) _file.Touch();
         }
         Show(crop);
         return crop;
@@ -134,7 +138,7 @@ public sealed partial class FarmDirectory
         {
             List<PlantedCrop> mine = _crops.Values.Where(crop => crop.Owner == owner).ToList();
             foreach (PlantedCrop crop in mine) crop.SownAt -= seconds * 1000L;
-            _dirty |= mine.Any(crop => crop.Saved);
+            if (mine.Any(crop => crop.Saved)) _file.Touch();
             return mine.Count;
         }
     }
@@ -144,7 +148,7 @@ public sealed partial class FarmDirectory
         lock (_gate)
         {
             if (!_crops.Remove(crop.Id)) return false;
-            _dirty |= crop.Saved;
+            if (crop.Saved) _file.Touch();
         }
         byte[] gone = ScenePackets.RemoveObject(crop.Id);
         foreach (ClientSession session in _context.World.InScene(crop.Scene)) session.Send(gone, "(crop gone)");
@@ -198,26 +202,61 @@ public sealed partial class FarmDirectory
         session.Send(ScenePackets.ShowObject(crop.Id), note);
     }
 
+    /// <summary>The crop is a player's and he is not in the game: once ripe it waits for him, and nobody else may harvest it.</summary>
+    public bool WaitsForOwner(PlantedCrop crop) => crop.Saved && _context.World.FindPlayer(crop.Owner) is not { InWorld: true };
+
+    /// <summary>Holds the clock of the ripe crops whose owners are away: the time since the last tick does not count, except
+    /// what a crop still needed to ripen. True when the clock of a player's ripe crop runs.</summary>
+    private bool WaitForOwners(List<PlantedCrop> all, long now)
+    {
+        long passed = Math.Max(0, now - _lastTick);
+        _lastTick = now;
+        bool runs = false;
+        foreach (IGrouping<string, PlantedCrop> owned in all.Where(crop => crop.Saved && Ripe(crop, now)).GroupBy(crop => crop.Owner))
+        {
+            if (!WaitsForOwner(owned.First()))
+            {
+                runs = true;
+                foreach (PlantedCrop crop in owned) crop.Waited = 0;
+                continue;
+            }
+            foreach (PlantedCrop crop in owned)
+            {
+                long held = Math.Min(passed, now - crop.SownAt - GrowSeconds * 1000L);
+                crop.SownAt += held;
+                crop.Waited += held;
+            }
+        }
+        return runs;
+    }
+
     /// <summary>Once a second (World.Tick): growth stages, withering.</summary>
     public void Tick()
     {
         long now = Now;
         List<PlantedCrop> all;
         lock (_gate) all = _crops.Values.ToList();
+        if (WaitForOwners(all, now) && now - _savedAt >= ClockSaveSeconds * 1000L) _file.Touch();
+        if (now - _savedAt >= WaitSaveSeconds * 1000L && all.Any(crop => crop.Waited > 0)) _file.Touch();
+        double longest = _context.Settings.World.AbandonedCropDays * 86_400_000.0;
         foreach (PlantedCrop crop in all)
         {
             int stage = Stage(crop, now);
             // no "ripe" notice: the video's planter checks plants by clicking them
             if (stage != crop.Shown) Show(crop);
-            if (now - crop.SownAt >= (GrowSeconds + ProtectSeconds + WitherSeconds) * 1000L && Remove(crop))
+            if ((now - crop.SownAt >= (GrowSeconds + ProtectSeconds + WitherSeconds) * 1000L || longest > 0 && crop.Waited >= longest) && Remove(crop))
             {
                 Log.Info("Farm", $"{crop.Owner}'s {crop.Kind.Crop} withered in {crop.Scene}");
-                if (_context.World.FindPlayer(crop.Owner) is { } owner)
-                    owner.SystemMessage($"Your {_context.Data.Strings.GetValueOrDefault(crop.Kind.Crop, crop.Kind.Crop)} withered: nobody harvested it.", SystemMessageKind.Prompt);
-                else if (crop.Saved)
-                    lock (_gate) NoteWithered(crop.Owner, crop.Kind.Crop); // told when he comes back
+                bool here = _context.World.FindPlayer(crop.Owner) != null;
+                lock (_gate)
+                {
+                    // told below, or when he comes back
+                    if (here || crop.Saved) NoteWithered(crop.Owner, crop.Kind.Crop);
+                    if (here) _witheredSince.TryAdd(crop.Owner, now);
+                }
             }
         }
-        if (now - _savedAt >= SaveSeconds * 1000L) Flush();
+        if (_witheredSince.Count > 0) TellWitheredHere(all, now);
+        if (_file.Due && now - _savedAt >= SaveSeconds * 1000L) _file.Save();
     }
 }

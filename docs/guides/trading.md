@@ -25,6 +25,14 @@ trader sells a handful of local goods at a local price; every trader buys every 
   pieces stay in your bag, where a Trader buys them too (click them), and can be stored and traded like other articles.
   They do not fill your ship's load. Goods salvaged from a sunk ship lie in the cabin; in port, beside the Docker,
   a right-click takes them into your bag.
+- For **Wool, Pilose Antler, Hide, Rhinoceros Horn and Beer** that somebody looted or got for a task,
+  every Trader pays half the list price (Wool 96, Pilose Antler 188), near or far. The tooltip says so
+  before you buy such a piece from another player. It never shares a slot with goods that bring the full
+  price.
+- For **high-level weapons and clothes** that somebody looted or got for a task, a shop pays about a
+  tenth of what the normal piece costs (Panheaded Axe 58,500 silver). For beginners' pieces it is more,
+  mostly what a full repair costs. The tooltip says so before you buy such a piece from another player.
+  Pieces made by players, and those you had before this rule, bring what they always did.
 - With goods you bought aboard, *Return home* and the pet skill Sense do not take you to another city. Sell them or sail.
 - Each good has a **level** from 1 to 10. Goods of level 2 and up need the Eloquence stunt **Purchasing** at that level
   or higher *(0.70)*; level 1 goods are open to everybody. Without it the trader answers "Purchasing Skill Level
@@ -189,8 +197,12 @@ requests off to refuse them all. You cannot trade while a stall is open.
 On land, use **Set a Booth** to open a stall where you stand.
 
 - A stall has a **sell list** and a **buy list** of 4 articles each, plus 1 per level of the Eloquence stunt
-  **Vendition**, up to 18. Only bag articles can be listed (no trade goods).
-- Give it a title of up to 64 characters. You put an article on the buy list by typing its name.
+  **Vendition**, but only 18 places in all. Only bag articles can be listed (no trade goods).
+- An Eloquence outfit adds places to both lists while you wear it: as many as its level, from 1 to 10. If you take it off,
+  an open stall keeps its lists; the next one needs shorter ones.
+- Give it a title of up to 64 characters. Click a free place to buy an article: type its name, then the price and the
+  amount. Your silver and your bag are checked when somebody sells to you. When you close the stall you read what it
+  sold and bought.
 - You can also offer **repairs** at a price you set. A customer's gear comes back fully repaired if your crafting skill
   is high enough to make that article; otherwise it loses a little maximum durability, as with a shop repair.
 - The stall stays open until you close it or leave the area. A customer's stall window

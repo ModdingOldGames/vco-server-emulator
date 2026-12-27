@@ -41,7 +41,7 @@ public sealed partial class ClientSession
     {
         var skills = new List<(BuffDefinition, string)>();
         if (Context.Data.Buffs.ItemSkills.Count == 0 || Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return skills;
-        foreach ((int _, ItemStack item) in worn.OrderBy(pair => pair.Key))
+        foreach ((int _, ItemStack item) in worn.Where(pair => pair.Key != ViewId.OffHandSlot).OrderBy(pair => pair.Key))
         {
             if (!Context.Data.Buffs.ItemSkills.TryGetValue(item.Name, out string? key) || Context.Data.Buffs.Find(key) is not { Active: true } skill) continue;
             if (DurabilityMax(item.Name) > 0 && Durability(item) <= 0) continue;

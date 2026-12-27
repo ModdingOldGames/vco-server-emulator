@@ -138,7 +138,7 @@ public sealed class OwnModelLookTests
     public void Our_weapons_are_on_their_articles_in_their_colours()
     {
         Dictionary<string, ItemLook> looks = ItemLooks.Load(_fixture.Server!.Settings).Where(l => l.Value.Model is >= 4900001 and < 4950001).ToDictionary();
-        Assert.Equal(Enumerable.Range(4900001, 21), looks.Values.Select(l => l.Model).Distinct().Order());
+        Assert.Equal(Enumerable.Range(4900001, 21).Concat(Enumerable.Range(4900030, 5)), looks.Values.Select(l => l.Model).Distinct().Order());
         foreach ((string key, ItemLook look) in looks)
         {
             Assert.Equal("RightHand", ItemCatalog.Text(key, "WearProp"));
@@ -152,13 +152,13 @@ public sealed class OwnModelLookTests
         Assert.Equal(4949901, ItemModelFallbacks.ModelOf(4949901)); // a test model is no colour of another
     }
 
-    /// <summary>The 25 outfits: the woman's cut one id higher; an article for one sex has a partner for the other in the same clothes
+    /// <summary>The 25 outfits and the companies' 27 coats, one for each of nine ranks: the woman's cut one id higher; an article for one sex has a partner for the other in the same clothes
     /// and colour, except the sets anybody wears.</summary>
     [Fact]
     public void Our_clothes_are_on_their_articles_with_a_cut_for_each_sex()
     {
         Dictionary<string, ItemLook> looks = ItemLooks.Load(_fixture.Server!.Settings).Where(l => l.Value.Model is >= 3490001 and <= 3499999).ToDictionary();
-        Assert.Equal(Enumerable.Range(0, 25).Select(i => 3490001 + 2 * i), looks.Values.Select(l => l.Model).Distinct().Order());
+        Assert.Equal(Enumerable.Range(0, 25 + 27).Select(i => 3490001 + 2 * i), looks.Values.Select(l => l.Model).Distinct().Order());
         foreach ((string key, ItemLook look) in looks)
         {
             Assert.Equal("BodyType", ItemCatalog.Text(key, "WearProp"));
@@ -171,13 +171,13 @@ public sealed class OwnModelLookTests
             Assert.Equal([0, 1], same.Select(l => ItemCatalog.NeedSex(l.Key)!.Value).Distinct().Order());
     }
 
-    /// <summary>The 20 hats: each sex has its own cut, and the caps of the officers differ by rank, the same for the man's and the
+    /// <summary>The 20 hats and the companies' nine: each sex has its own cut, and the caps of the officers differ by rank, the same for the man's and the
     /// woman's article.</summary>
     [Fact]
     public void Our_hats_are_on_their_articles_with_a_cut_for_each_sex()
     {
         Dictionary<string, ItemLook> looks = ItemLooks.Load(_fixture.Server!.Settings).Where(l => l.Value.Model is >= 4950001 and <= 4989999).ToDictionary();
-        Assert.Equal(Enumerable.Range(4950001, 20), looks.Values.Select(l => l.Model).Distinct().Order());
+        Assert.Equal(Enumerable.Range(4950001, 20 + 9), looks.Values.Select(l => l.Model).Distinct().Order());
         foreach ((string key, ItemLook look) in looks)
         {
             Assert.Equal("Hat", ItemCatalog.Text(key, "WearProp"));

@@ -396,6 +396,21 @@ public sealed partial class ClientSession
                 || ArenaDirectory.Of(Context).Opponents(this, other) || AtWarWith(other))
             && MayAttackPlayer(other, out _);
 
+    /// <summary>The ship the grappling hook takes when none is targeted: the nearest within a generous reach (the hook's own
+    /// reach is checked after) that may be boarded, a ship named by an open Board step of this captain first.</summary>
+    private SeaNpcState? NearestBoardable()
+    {
+        if (Mover == null) return null;
+        (float x, float z) = Mover.Now();
+        List<string> wanted = OpenBattleTargets().ToList();
+        float around = Pvp.GrappleReach * 3f;
+        return Sea.InScene(Scene, Copy)
+            .Where(ship => !ship.Dead && !ship.Gone && SeaDistance(x, z, ship.Position.X, ship.Position.Z) <= around && Boarding.Refusal(this, ship) == null)
+            .OrderByDescending(ship => wanted.Any(name => QuestNames.Matches(name, ship.Definition.Name)))
+            .ThenBy(ship => SeaDistance(x, z, ship.Position.X, ship.Position.Z))
+            .FirstOrDefault();
+    }
+
     private (float X, float Z)? SeaTargetPosition(int objectId, out SeaNpcState? npc, out ClientSession? player)
     {
         npc = Sea.FindFor(this, objectId);
@@ -448,7 +463,7 @@ public sealed partial class ClientSession
         }
         AmmunitionDefinition ammunition = Sea.Data.FindAmmunition(ammunitionName) ?? Sea.Data.DefaultAmmunition;
         int balls = Math.Min(cannons, stock);
-        int chance = CombatRules.CannonHitPercent(CannonAccuracy(rules), target.BuffEffect("ShipDodgePercent"));
+        int chance = target.HitPercentAgainstMe(CannonAccuracy(rules));
         int hits = CombatRules.SeaHits(balls, chance);
         // Reserving Cannon Hit spends itself on this broadside (ClientSession.SeaRouteStunts.cs)
         VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, target.ArmourHullReduction, target.ArmourSailReduction,
@@ -549,10 +564,19 @@ public sealed partial class ClientSession
         // SHIP-14: the thrower has its own cell (7) and bar action (UseShipThrower, ClientSession.SeaWeapons.cs). The Grappling
         // stunt throws when that action asked for it, or when no grappling hook is fitted beside the thrower.
         if (FittedThrower is { } thrower && (_throwerAsked || !GrapplingHookFitted)) return ThrowerStunt(thrower);
+        // no ship chosen by a broadside: the hook goes for the nearest ship alongside that may be boarded, a ship a quest of his
+        // asks to board first. A boarding quest must not need a broadside at the ship it wants taken whole (quest proof
+        // 2026-12-26: one broadside sank the Merry Widow before the hook could fly).
         if (SeaTargetPosition(SeaTarget, out SeaNpcState? npc, out ClientSession? player) is not { } at)
         {
-            SystemMessage("Grappling needs a target: attack a ship first.");
-            return false;
+            if (NearestBoardable() is not { } near)
+            {
+                SystemMessage("Grappling needs a target: attack a ship first.");
+                return false;
+            }
+            SeaTarget = near.Definition.Id;
+            npc = near;
+            at = near.Position;
         }
         if (player != null && !MayAttackPlayer(player, out string reason))
         {
@@ -645,7 +669,7 @@ public sealed partial class ClientSession
         if (npc != null)
         {
             Sea.Provoke(npc, this);
-            ApplySeaNpcDamage(npc, theirs <= 0 ? npc.Hull : 0, 0, lostTheirs);
+            ApplySeaNpcDamage(npc, theirs <= 0 ? npc.Hull : 0, 0, lostTheirs, finishing: true);
         }
         else
         {

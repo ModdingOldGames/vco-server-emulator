@@ -59,6 +59,13 @@ public sealed partial class ClientSession
     public bool ArticleMatches(string key, string wanted)
         => OpenVCO.Formats.I18n.SearchText.Contains(Context.Data.NameOf(key), wanted) || !English && OpenVCO.Formats.I18n.SearchText.Contains(ArticleShown(key), wanted);
 
+    /// <summary>Is this the article's whole name, in English or in the player's language?</summary>
+    public bool ArticleIs(string key, string wanted)
+        => Same(Context.Data.NameOf(key), wanted) || !English && Same(ArticleShown(key), wanted);
+
+    private static bool Same(string name, string wanted)
+        => OpenVCO.Formats.I18n.SearchText.Contains(name, wanted) && OpenVCO.Formats.I18n.SearchText.Contains(wanted, name);
+
     /// <summary>The name of a client string key (namelist IDName..., SKILL_...) in the session's language.</summary>
     public string NameOfKey(string key)
         => !English && Text.Key(Localizer.Strings, key) is { } name ? name : Context.Data.NameOf(key);

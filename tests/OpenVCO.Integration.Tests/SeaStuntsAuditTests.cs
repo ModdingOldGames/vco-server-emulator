@@ -120,9 +120,9 @@ public sealed class SeaStuntsAuditTests
         Assert.Equal("BF2003", WorkStuntCatalog.Find("WORK_USKILL_SS")!.Buff);
         Assert.Equal(15, WorkStuntCatalog.Find("WORK_USKILL_TB")!.DurationSeconds);
         Assert.Equal(20, WorkStuntCatalog.Find("WORK_USKILL_WGSJ")!.ValueAt(2));
-        Assert.Contains(("WORK_USKILL_SSQH", 5), WorkStuntCatalog.Find("WORK_USKILL_QMQH")!.Requires);
-        Assert.Contains(WorkStuntCatalog.Find("WORK_USKILL_MZJ")!.Requires, r => r.Key == "WORK_USKILL_QHJB");
-        Assert.DoesNotContain(WorkStuntCatalog.Find("WORK_USKILL_CTQH")!.Requires, r => r.Key == "WORK_USKILL_CTQH");
+        Assert.Contains(("WORK_USKILL_SSQH", 5), WorkStuntCatalog.Node(5, "WORK_USKILL_QMQH")!.Requires);
+        Assert.Contains(WorkStuntCatalog.Node(1, "WORK_USKILL_MZJ")!.Requires, r => r.Key == "WORK_USKILL_QHJB");
+        Assert.DoesNotContain(WorkStuntCatalog.Node(5, "WORK_USKILL_CTQH")!.Requires, r => r.Key == "WORK_USKILL_CTQH");
         foreach (string key in new[] { "WORK_USKILL_PS", "WORK_USKILL_SJJQ", "WORK_USKILL_JD", "WORK_USKILL_QLTZ", "WORK_USKILL_FHW", "WORK_USKILL_TB" })
             Assert.False(string.IsNullOrEmpty(WorkStuntCatalog.Find(key)!.Buff), key + " has no buff icon");
     }

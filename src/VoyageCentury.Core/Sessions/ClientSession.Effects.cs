@@ -58,7 +58,7 @@ public sealed partial class ClientSession
         foreach (UniqueSkillEntry learned in Character.UniqueSkills)
         {
             if (!RoutePassives.TryGetValue(learned.Key, out var passive) || Array.IndexOf(passive.Stats, stat) < 0) continue;
-            if (passive.Weapon.Length > 0 && (fight ??= FightingSkill()) != passive.Weapon) continue;
+            if (passive.Weapon.Length > 0 && (fight ??= BlowSkill) != passive.Weapon) continue;
             WorkStunt? stunt = WorkStuntCatalog.Find(learned.Key);
             if (stunt == null) continue;
             total += stunt.ValueAt(learned.Level) * passive.Scale;

@@ -13,18 +13,35 @@ namespace VoyageCentury.Core.Sessions;
 /// a right-click on it at sea is SetupTorpedo (the aiming disc, ClientSession.BeginMineAim; as using a mine from the bag)
 /// and takes the stack off onto the ship's Equip page in port. The cell's own 0.70 art is an empty slot: the icon is the loaded mine's. [server: which 0.70 action filled the
 /// cell is not recorded]
+/// Mounted mines do not count toward the ship's load, as mounted cannons and the rounds in the magazine do not [OpenVCO, decision
+/// 2026-12-26]; on a ship page each weighs 10. So as many come off as the hold can carry, and a shop buys them from the cell.
 /// </summary>
 public sealed partial class ClientSession
 {
     public const int MineSlot = 9;
 
+    /// <summary>What a mounted mine adds to the ship's load (on a ship page it weighs 10).</summary>
+    public const int MountedMineWeight = 0;
+
     /// <summary>Loads a stack of mines into the mine cell (in port; at sea a mine from the bag is laid instead).</summary>
     private bool FitShipMine(int view, int index, ItemStack item)
     {
         if (AtSea) return false;
+        if (SeaWeapons.Mine(item.Name) is { } mine && MineRefusal(mine) is { } unfit)
+        {
+            SystemMessage(unfit, SystemMessageKind.Prompt);
+            return true;
+        }
         ItemStack? loaded = Character.ShipMine;
         if (loaded != null && loaded.Name != item.Name)
         {
+            // what comes off must fit into the hold, less the stack that leaves it for the cell
+            float room = ShipLoadMax - ShipLoad + (IsShipHold(view) ? Weight(item) : 0);
+            if (Weight(loaded) > room && HoldRefusal(loaded.Name, loaded.Amount, always: true) is { } full)
+            {
+                SystemMessage(full, SystemMessageKind.Prompt);
+                return true;
+            }
             if (!PlaceStack(ViewId.ShipEquip, loaded, "(mines off the mine cell)"))
             {
                 SystemMessage("The ship's Equip page is full.", SystemMessageKind.Prompt);
@@ -49,29 +66,69 @@ public sealed partial class ClientSession
     {
         if (Character.ShipMine is not { } mines) return true;
         if (AtSea) return BeginMineAim(mines.Name, fromCell: true);
-        if (HoldRefusal(mines.Name, mines.Amount, always: true) is { } full)
+        string label = Context.Data.NameOf(mines.Name);
+        float unit = ItemCatalog.Weight(mines.Name);
+        int fits = unit <= 0 ? mines.Amount : (int)Math.Clamp((ShipLoadMax - ShipLoad) / unit, 0, mines.Amount);
+        if (fits == 0)
         {
-            SystemMessage(full, SystemMessageKind.Prompt);
+            SystemMessage($"All {mines.Amount} x {label} stay in the mine cell: your ship's hold has no room left for even one. A shipyard buys them straight from the cell.", SystemMessageKind.Prompt);
             return true;
         }
-        if (!PlaceStack(ShipPageFor(mines.Name), mines, "(mines off the mine cell)"))
+        ItemStack off = mines.Clone();
+        off.Amount = fits;
+        if (!PlaceStack(ShipPageFor(mines.Name), off, "(mines off the mine cell)"))
         {
             SystemMessage("The ship's Equip page is full.", SystemMessageKind.Prompt);
             return true;
         }
-        Character.ShipMine = null;
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, MineSlot), "(mine cell emptied)");
+        TakeFromMineCell(fits);
         RefreshLoad();
-        SystemMessage($"The {Context.Data.NameOf(mines.Name)} were taken off the mine cell and put on your ship's Equip page.");
+        SystemMessage(Character.ShipMine is { } rest
+            ? $"{fits} x {label} taken off onto your ship's Equip page; {rest.Amount} stay in the mine cell, for the hold can carry no more."
+            : $"The {label} were taken off the mine cell and put on your ship's Equip page.");
         Save();
         return true;
     }
 
-    /// <summary>One mine laid from the cell.</summary>
-    private void TakeFromMineCell()
+    /// <summary>A sale straight from the mine cell (Soldier96 2026-12-26 SHOP-03): mounted mines weigh nothing, so a cell can hold
+    /// more than the hold could take back. The other ship equipment has to come off first.</summary>
+    private bool SellFromShipCell(int slot, int quantity)
+    {
+        if (slot != MineSlot)
+        {
+            SystemMessage("Take the article off before you sell it.", SystemMessageKind.Prompt);
+            return true;
+        }
+        if (Character.ShipMine is not { } mines) return true;
+        if (!Sellable(mines.Name))
+        {
+            SystemMessage("The Trader only deals in trade goods.", SystemMessageKind.Prompt);
+            return true;
+        }
+        if (quantity < 1)
+        {
+            SystemMessage("You must have at least 1 item to sell.", SystemMessageKind.Prompt);
+            return true;
+        }
+        if (quantity > mines.Amount)
+        {
+            SystemMessage("You do not have that many to sell.", SystemMessageKind.Prompt);
+            return true;
+        }
+        long price = (long)SalePrice(mines) * quantity;
+        TakeFromMineCell(quantity);
+        CreditSale(price, quantity);
+        MarketTraded(mines.Name, quantity, sold: true);
+        Save();
+        Log.Info(Tag, $"{Name} sells {quantity} x {mines.Name} for {price} from the mine cell");
+        return true;
+    }
+
+    /// <summary>Mines laid, taken off or sold from the cell.</summary>
+    private void TakeFromMineCell(int count = 1)
     {
         if (Character.ShipMine is not { } mines) return;
-        mines.Amount--;
+        mines.Amount -= count;
         if (mines.Amount > 0)
         {
             Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, MineSlot, new PropertyBag { ["Amount"] = mines.Amount }), "(mine laid)");

@@ -9,10 +9,13 @@ public static class ViewPackets
     public static byte[] AddItem(int view, int index, IReadOnlyDictionary<string, object> values)
         => ServerPackets.ViewAddItem(PropertyTable.Schema, view, index, AsCarried(view, values));
 
-    /// <summary>Trade goods in the bag and in the spoils window show what they weigh there, not a bale's weight.</summary>
+    /// <summary>Trade goods in the bag, the storages, the spoils window, a booth and the auction house show what they weigh there and
+    /// in the bag of whoever buys them, not a bale's weight.</summary>
     private static IReadOnlyDictionary<string, object> AsCarried(int view, IReadOnlyDictionary<string, object> values)
     {
-        if (view is not (ViewId.BagEquip or ViewId.BagArticle or ViewId.BagItems or Sessions.ClientSession.SpoilsView)
+        if (view is not (ViewId.BagEquip or ViewId.BagArticle or ViewId.BagItems or ViewId.Warehouse or Sessions.ClientSession.SpoilsView
+                or Sessions.ClientSession.StallView or Sessions.ClientSession.FindBoothView or Sessions.ClientSession.AuctionResultsView
+                or Sessions.ClientSession.AuctionConsignView or Sessions.ClientSession.AuctionOwnView)
             || !values.TryGetValue("Name", out object? name) || name is not string item || !values.ContainsKey("Weight")) return values;
         float carried = Data.ItemCatalog.CarriedWeight(item);
         return carried >= Data.ItemCatalog.Weight(item) ? values : new Dictionary<string, object>(values) { ["Weight"] = carried };

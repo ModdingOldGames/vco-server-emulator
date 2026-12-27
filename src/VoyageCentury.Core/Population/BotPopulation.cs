@@ -26,7 +26,7 @@ public sealed class BotPopulation : IAsyncDisposable
 
     private static readonly ConditionalWeakTable<ServerContext, BotPopulation> Instances = new();
 
-    private static readonly string[] FirstNames =
+    public static readonly string[] FirstNames =
     [
         "Marco", "Helena", "Diego", "Ines", "Hendrik", "Sofia", "Tomas", "Ingrid", "Rafael", "Lucia", "Anders", "Beatriz", "Willem",
         "Chiara", "Nuno", "Astrid", "Lorenzo", "Mariana", "Pieter", "Elena", "Joao", "Freya", "Matteo", "Carmen", "Bruno", "Isabel",
@@ -53,6 +53,7 @@ public sealed class BotPopulation : IAsyncDisposable
     private readonly List<Task> _loops = [];
     private Task<FullBotHost?>? _hostLoading;
     private long _offset;
+    private Action<Action>? _synchronizeBefore;
 
     private BotPopulation(ServerContext context)
     {
@@ -71,11 +72,33 @@ public sealed class BotPopulation : IAsyncDisposable
             Log.Info(Tag, $"{dressed} bot(s) on a bare-chested body put into their starter clothes");
             context.Accounts.Save();
         }
+        // bots from before captains could change their nation are not all Greek (Nations.SettleBot)
+        int settled = _store.Bots.Count(bot => Record(bot) is { } record && Settle(bot, record));
+        if (settled > 0)
+        {
+            Log.Info(Tag, $"{settled} bot(s) got a nation");
+            context.Accounts.Save();
+        }
+        // bots from before they had a face, hair colour and sex by their name (BotLooks); the guild lists keep a copy of the portrait
+        int faced = _store.Bots.Count(bot => Record(bot) is { } record && BotLooks.Settle(record, context.Data, context.Settings.CharacterModels));
+        if (faced > 0)
+        {
+            Log.Info(Tag, $"{faced} bot(s) got a face of their own");
+            context.Accounts.Save();
+            GuildDirectory.SetPhotos(context, name => Bot(name) is { } bot ? Record(bot)?.Face : null);
+        }
         int remembered = OpenVCO.Bots.Behaviours.Acquaintances.Import(_store.Acquaintances);
         if (remembered > 0) Log.Info(Tag, $"bots remember {remembered} player acquaintance(s)");
         World = PopulationWorld.Build(context);
         Progress = new RecordProgress(context.Data, context.Settings.EffectiveClientVersion == "0.70") { Yard = World.Yard, StarterShip = context.Settings.World.ShipModel };
         Simulator = new ActivitySimulator(context, World, _settings, Progress) { IsPopulation = name => _byName.ContainsKey(name), Peers = AbstractPeers };
+        // bots from before the outfits asked for their profession
+        int changed = _store.Bots.Count(bot => Record(bot) is { } record && Simulator.WearOwnProfession(record));
+        if (changed > 0)
+        {
+            Log.Info(Tag, $"{changed} bot(s) in another profession's outfit changed clothes");
+            context.Accounts.Save();
+        }
         Stalls = new StallVisits(context, World, Simulator, Progress, _settings);
         // the market model runs on the simulation clock and asks the population who is a bot and what bots want
         Economy.MarketLedger market = Economy.MarketLedger.Of(context);
@@ -119,7 +142,9 @@ public sealed class BotPopulation : IAsyncDisposable
         Instances.AddOrUpdate(context, population);
         // Hundreds of characters make the account file large: coalesce the sessions' saves to one write every 2 s.
         context.Accounts.MinSaveInterval = TimeSpan.FromSeconds(2);
-        context.Accounts.Synchronize = write => { lock (context.World.Sync) write(); };
+        Action<Action>? synchronize = context.Accounts.Synchronize;
+        population._synchronizeBefore = synchronize;
+        context.Accounts.Synchronize = synchronize ?? (write => { lock (context.World.Sync) write(); });
         var watch = Stopwatch.StartNew();
         if (warmUpInBackground)
         {
@@ -147,7 +172,7 @@ public sealed class BotPopulation : IAsyncDisposable
             try
             {
                 return (FullBotHost?)new FullBotHost(_context.Settings, listPort, gamePort, LocatePlayer, MarketPrice, IsFriendOf, SummonToLeader,
-                    LocalChatModel.Create(_context.Settings.Bots.LocalModel), _context.Data.ShopMadeCaps);
+                    LocalChatModel.Create(_context.Settings.Bots.LocalModel), _context.Data.ShopMadeCaps, _context.Data.Outfits == null ? null : NextOutfit);
             }
             catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
             {
@@ -362,6 +387,7 @@ public sealed class BotPopulation : IAsyncDisposable
         return "adventurer";
     }
 
+    /// <summary>A free name.</summary>
     private string? NewName()
     {
         for (int attempt = 0; attempt < 400; attempt++)
@@ -390,8 +416,8 @@ public sealed class BotPopulation : IAsyncDisposable
         random = null;
         string? name = NewName();
         if (name == null) return null;
-        string account = Prefix + _store.NextIndex.ToString("000", System.Globalization.CultureInfo.InvariantCulture);
-        _store.NextIndex++;
+        int ordinal = _store.NextIndex++;
+        string account = Prefix + ordinal.ToString("000", System.Globalization.CultureInfo.InvariantCulture);
         string persona = PickPersona();
         string gather = GatherSkills[_random.Next(GatherSkills.Length)];
         string craft = gather switch
@@ -410,6 +436,7 @@ public sealed class BotPopulation : IAsyncDisposable
         if (characters.Count == 0) { characters.Add(NewRecord(name)); Simulator.Arm(bot, characters[0], now); }
         record = characters[0];
         bot.Name = record.Name;
+        Settle(bot, record);
         _byName[bot.Name] = bot;
         // A head start: up to InitialAgeDaysMax days of simulated play (more young characters than old ones).
         double age = Math.Pow(_random.NextDouble(), 1.6) * Math.Max(0, _settings.InitialAgeDaysMax) * 86400;
@@ -425,6 +452,9 @@ public sealed class BotPopulation : IAsyncDisposable
         bot.Note($"joins the world ({bot.Persona})", now);
         _store.Bots.Add(bot);
     }
+
+    private bool Settle(PopulationBot bot, CharacterRecord record)
+        => Nations.SettleBot(record, SeaContent.Load(_context.Settings).Traffic.Nations.GetValueOrDefault(bot.HomePort, ""), _context.Data.Rules.Nobility);
 
     private CharacterRecord NewRecord(string name)
     {
@@ -446,6 +476,7 @@ public sealed class BotPopulation : IAsyncDisposable
             Scene = world.StartScene,
             Position = [world.StartX, world.StartY, world.StartZ],
         };
+        BotLooks.Settle(record, data, _context.Settings.CharacterModels);
         Nations.EnsureStart(record, data.Rules.Nobility);
         record.CharModel = CharacterModels.ForBot(_context.Settings.CharacterModels, CharacterSex.IsFemale(record), _random);
         for (int i = 0; i < creation.Skills.Count; i++)
@@ -805,8 +836,8 @@ public sealed class BotPopulation : IAsyncDisposable
         // the ship class its abstract timeline rebuilds towards (socialites draw theirs from the seed)
         var memory = new Dictionary<string, object>(bot.Memory ?? new Dictionary<string, object>())
         {
-            [OpenVCO.Bots.Behaviours.ShipRebuildBehaviour.ClassKey] = ShipClasses.ForPersona(bot.Persona, bot.Seed),
-            [OpenVCO.Bots.Behaviours.QuestBehaviour.ProfessionKey] = bot.Profession > 0 ? bot.Profession : BotProfession.Former(bot.Persona),
+            [OpenVCO.Bots.Behaviours.ShipRebuildBehaviour.ClassKey] = Simulator.ShipClass(bot),
+            [OpenVCO.Bots.Behaviours.QuestBehaviour.ProfessionKey] = Simulator.ProfessionDue(bot),
             // what it did in the abstract tier, for small talk (docs/bots.md "Interactivity")
             [OpenVCO.Bots.Behaviours.BotDiary.StoriesKey] = BotStories.From(bot),
         };
@@ -856,12 +887,14 @@ public sealed class BotPopulation : IAsyncDisposable
         bot.Note("back to the abstract tier", now);
     }
 
-    /// <summary>A party bot that could not reach its leader's scene by itself within FollowSummonSeconds is brought there.</summary>
+    /// <summary>A party bot that could not reach its leader's scene by itself within FollowSummonSeconds is brought there. A fight she
+    /// was left behind in does not start the wait anew: among the skeletons of a maze it never ended (Soldier96, 2026-12-26). With
+    /// every ship on her own (OceanMode 1) she keeps to herself while he is at sea, and comes ashore after him.</summary>
     private void Summon(PopulationBot bot, ClientSession session, long tick)
     {
         ClientSession leader = session.Team!.Leader;
-        if (leader == session || session.PartyHold || session.Hp <= 0 || session.SeaSunk || session.AutoAttackTarget != 0 ||
-            (session.Team.OceanMode == 1 && (leader.AtSea || session.AtSea)) ||
+        if (leader == session || leader.Imprisoned || session.Imprisoned || session.PartyHold || session.Hp <= 0 || session.SeaSunk ||
+            (session.Team.OceanMode == 1 && leader.AtSea) ||
             leader.Scene == session.Scene && leader.Copy == session.Copy && leader.AtSea == session.AtSea || leader.Mover == null)
         {
             bot.LeaderApartSince = 0;
@@ -870,14 +903,15 @@ public sealed class BotPopulation : IAsyncDisposable
         if (bot.LeaderApartSince == 0) bot.LeaderApartSince = tick;
         if (tick - bot.LeaderApartSince < _settings.FollowSummonSeconds * 1000L) return;
         bot.LeaderApartSince = 0;
-        PlaceNear(session, leader);
-        Log.Info(Tag, $"{bot.Name} catches up with {leader.Name} in scene {leader.Scene}");
+        session.StopAutoAttack();
+        bool there = PlaceNear(session, leader);
+        Log.Info(Tag, $"{bot.Name} {(there ? "catches up with" : "cannot get to")} {leader.Name} in scene {leader.Scene}");
     }
 
     /// <summary>
     /// The party "summon" command (docs/bots.md "Party summon"): brings the full bot to its party leader now, into the leader's
     /// scene and instance copy like the FollowSummonSeconds fallback, on walkable ground behind the leader (a slot per
-    /// party member), or at sea 14 m aft of the leader's ship. Returns what happened: "placed", "near" (already within 12 m of
+    /// party member), or at sea aft of the leader's ship (PartyFormation). Returns what happened: "placed", "near" (already within 12 m of
     /// the leader in the same scene), or why not ("not in a party", "gone").
     /// </summary>
     public string SummonToLeader(string botName)
@@ -887,11 +921,13 @@ public sealed class BotPopulation : IAsyncDisposable
             ClientSession? session = _context.World.FindPlayer(botName);
             if (session is not { InWorld: true, IsBot: true, Mover: not null }) return "gone";
             if (session.Team?.Leader is not { InWorld: true, Mover: not null } leader || leader == session) return "not in a party";
+            if (leader.Imprisoned || session.Imprisoned) return "prison";
             if (leader.Scene == session.Scene && leader.Copy == session.Copy && leader.AtSea == session.AtSea)
             {
                 (float lx, float lz) = leader.Mover.Now();
                 (float bx, float bz) = session.Mover.Now();
-                if ((lx - bx) * (lx - bx) + (lz - bz) * (lz - bz) <= 12f * 12f) return "near";
+                float near = leader.OnOcean ? 5f : 12f;
+                if ((lx - bx) * (lx - bx) + (lz - bz) * (lz - bz) <= near * near) return "near";
             }
             if (!PlaceNear(session, leader)) return "cannot enter";
             if (Bot(botName) is { } bot) bot.LeaderApartSince = 0;
@@ -900,9 +936,21 @@ public sealed class BotPopulation : IAsyncDisposable
         }
     }
 
+    /// <summary>What outfit piece of its profession a playing bot would buy now, by the rule of the simulated captains, and who sells it.</summary>
+    public OpenVCO.Bots.Behaviours.OutfitWish? NextOutfit(string botName)
+    {
+        lock (_context.World.Sync)
+        {
+            if (_context.Data.Outfits is not { } outfits || Bot(botName) is not { } bot || Record(bot) is not { } record) return null;
+            return Simulator.OutfitWanted(bot, record) is { } piece && piece.Price <= record.Money ? new(piece.Item, piece.Price, outfits.MerchantsOf(piece.Item)) : null;
+        }
+    }
+
     /// <summary>Puts a party member next to its leader: same scene and copy, a slot of its own around the leader.</summary>
     internal static bool PlaceNear(ClientSession session, ClientSession leader)
     {
+        // nobody follows a captain into prison, and an arrested bot serves its own term
+        if (leader.Imprisoned || session.Imprisoned || leader.Scene == session.Context.Data.Rules.Pvp.PrisonScene) return false;
         int slot = Math.Max(1, leader.Team?.Members.IndexOf(session) ?? 1);
         if (leader.Scene != session.Scene || leader.Copy != session.Copy || leader.AtSea != session.AtSea)
         {
@@ -955,7 +1003,7 @@ public sealed class BotPopulation : IAsyncDisposable
         }
         (float x, float z) = leader.Mover!.Now();
         var spot = PartyFormation.Slot(x, z, leader.Mover.Heading, slot, leader.AtSea,
-            grid: leader.AtSea ? null : leader.MovementGrid);
+            grid: leader.AtSea ? null : leader.MovementGrid, ocean: leader.OnOcean);
         session.TeleportTo(spot.X, spot.Z);
         return true;
     }
@@ -1270,11 +1318,11 @@ public sealed class BotPopulation : IAsyncDisposable
     private PopulationBot? ReserveEphemeral(out CharacterRecord? record)
     {
         record = null;
-        string? name = NewName();
-        if (name == null) return null;
         string account;
         do account = EphemeralPrefix + (++_ephemeralIndex).ToString("0000", System.Globalization.CultureInfo.InvariantCulture);
         while (_context.Accounts.Characters(AccountKey(account)).Count > 0);
+        string? name = NewName();
+        if (name == null) return null;
         string gather = GatherSkills[_random.Next(GatherSkills.Length)];
         var bot = new PopulationBot
         {
@@ -1445,11 +1493,12 @@ public sealed class BotPopulation : IAsyncDisposable
     {
         try
         {
-            if (File.Exists(path)) return JsonSerializer.Deserialize<PopulationStore>(File.ReadAllText(path), EmulatorSettings.Json) ?? new PopulationStore();
+            if (AtomicFile.Read(path) is { } saved) return JsonSerializer.Deserialize<PopulationStore>(saved, EmulatorSettings.Json) ?? new PopulationStore();
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
             Log.Error(Tag, $"Load failed: {exception.Message}");
+            AtomicFile.Keep(path);
         }
         return new PopulationStore();
     }
@@ -1460,8 +1509,6 @@ public sealed class BotPopulation : IAsyncDisposable
         Systems070Directory.Of(_context).Flush();
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            string temporary = _path + ".tmp";
             var persistent = new PopulationStore
             {
                 Bots = _store.Bots.Where(b => !b.Ephemeral).ToList(),
@@ -1469,8 +1516,7 @@ public sealed class BotPopulation : IAsyncDisposable
                 // pruned: expired memories and those of bots no longer in the population are dropped
                 Acquaintances = OpenVCO.Bots.Behaviours.Acquaintances.Export(name => _byName.TryGetValue(name, out PopulationBot? b) && !b.Ephemeral),
             };
-            File.WriteAllText(temporary, JsonSerializer.Serialize(persistent, EmulatorSettings.Json));
-            File.Move(temporary, _path, overwrite: true);
+            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(persistent, EmulatorSettings.Json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -1535,7 +1581,7 @@ public sealed class BotPopulation : IAsyncDisposable
         lock (_context.World.Sync) DiscardLeftEphemerals();
         Save();
         _context.Accounts.MinSaveInterval = TimeSpan.Zero;
-        _context.Accounts.Synchronize = null;
+        _context.Accounts.Synchronize = _synchronizeBefore;
         Instances.Remove(_context);
         _stopping.Dispose();
     }

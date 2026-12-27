@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol.Packets;
 
 namespace VoyageCentury.Core.Sessions;
@@ -111,6 +112,9 @@ public static class GuildDirectory
 
     private static List<Guild>? _guilds;
     private static string _path = "";
+    // the characters the guild file is written with: those of the server that asked last
+    private static Persistence.AccountRepository? _accounts;
+    private static Persistence.AccountRepository.Companion? _file;
 
     public static void Configure(ServerContext context)
     {
@@ -160,6 +164,16 @@ public static class GuildDirectory
         {
             foreach (GuildDepartmentRequest request in guild.DepartmentRequests) ShowDepartmentRequest(session, request);
         }
+    }
+
+    /// <summary>A member's nation or title is another one: his guild's list shows it at once.</summary>
+    public static void Known(ClientSession session)
+    {
+        if (!session.GuildEntered || Of(session.Context, session.Name) is not { } guild || guild.Member(session.Name) is not { } self || !Snapshot(self, session)) return;
+        Save();
+        byte[][] row = GuildPackets.Rows(GuildList.Members, [MemberRow(session.Context, self, null)]).ToArray();
+        Send(session, row, $"(guild member {self.Name})");
+        foreach (ClientSession other in Online(session.Context, guild, session)) Send(other, row, $"(guild member {self.Name})");
     }
 
     public static void Refresh(ClientSession session)
@@ -832,6 +846,19 @@ public static class GuildDirectory
 
     public static void SaveAll() => Save();
 
+    /// <summary>The member lists take these portraits (null: this member keeps his).</summary>
+    public static void SetPhotos(ServerContext context, Func<string, int?> photoOf)
+    {
+        bool changed = false;
+        foreach (GuildMember member in Guilds(context).SelectMany(guild => guild.Members))
+        {
+            if (photoOf(member.Name) is not { } photo || photo == member.Photo) continue;
+            member.Photo = photo;
+            changed = true;
+        }
+        if (changed) Save();
+    }
+
     /// <summary>Whether a player holds at least the given duty in a guild; null when he has no guild.</summary>
     public static Guild? GuildWithDuty(ClientSession session, int duty, string denied)
         => Require(session, duty, denied, out Guild guild, out _) ? guild : null;
@@ -868,33 +895,32 @@ public static class GuildDirectory
 
     private static List<Guild> Guilds(ServerContext context)
     {
-        if (_guilds != null) return _guilds;
-        _path = context.Settings.Resolve(context.Settings.GuildsFile);
-        _guilds = [];
-        try
+        if (_guilds == null)
         {
-            if (File.Exists(_path))
-                _guilds = JsonSerializer.Deserialize<GuildStore>(File.ReadAllText(_path), EmulatorSettings.Json)?.Guilds ?? [];
+            _path = context.Settings.Resolve(context.Settings.GuildsFile);
+            _guilds = [];
+            try
+            {
+                if (Persistence.AtomicFile.Read(_path) is { } saved)
+                    _guilds = JsonSerializer.Deserialize<GuildStore>(saved, SavedText.Json)?.Guilds ?? [];
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+            {
+                Log.Error("Guilds", $"Load failed: {exception.Message}");
+                Persistence.AtomicFile.Keep(_path);
+            }
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        if (_accounts != context.Accounts)
         {
-            Log.Error("Guilds", $"Load failed: {exception.Message}");
+            _accounts = context.Accounts;
+            _file = _accounts.Join(_path, () => JsonSerializer.Serialize(new GuildStore { Guilds = _guilds }, EmulatorSettings.Json));
         }
         return _guilds;
     }
 
-    private static void Save()
-    {
-        if (_guilds == null || _path.Length == 0) return;
-        try
-        {
-            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(new GuildStore { Guilds = _guilds }, EmulatorSettings.Json));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Guilds", $"Save failed: {exception.Message}");
-        }
-    }
+    /// <summary>Written soon, many changes in one write, and together with the characters: a gift to the guild has left the
+    /// purse and is in the fund, or neither.</summary>
+    private static void Save() => _file?.Save();
 
     private static bool Require(ClientSession session, int duty, string denied, out Guild guild, out GuildMember self)
     {
@@ -913,12 +939,11 @@ public static class GuildDirectory
     }
 
     private static bool ValidName(string name)
-        => name.Length is > 0 and <= NameLength && name.All(letter => letter > ' ' && letter != '%' && letter != 0x7f);
+        => name.Length is > 0 and <= NameLength && name.All(letter => letter != '%' && Commands.TypedText.InName(letter, spaces: false));
 
     private static string Text(string text, int limit)
     {
-        string cleaned = UiPackets.Line(text).Trim();
-        return cleaned.Length > limit ? cleaned[..limit] : cleaned;
+        return Commands.TypedText.Cut(UiPackets.Line(text).Trim(), limit);
     }
 
     private static bool Snapshot(GuildMember member, ClientSession session)

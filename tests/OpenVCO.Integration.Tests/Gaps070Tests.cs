@@ -85,7 +85,9 @@ public sealed class Gaps070Tests
     public async Task Ships_of_tiers_11_and_12_are_sold_and_rebuilt_at_the_New_World_shipyards()
     {
         ShipCatalogData yard = ShipCatalog.Load(_fixture.Server!.Settings);
-        for (int model = 2011061; model <= 2011070; model++)
+        // 2011070, the Caraoelle Sailboat, is an NPC hull only (SoldierSeaTests)
+        Assert.False(yard.Find(2011070)!.Sold, "the Caraoelle Sailboat is sold again");
+        for (int model = 2011061; model <= 2011069; model++)
         {
             ShipDefinition ship = yard.Find(model) ?? throw new Xunit.Sdk.XunitException($"ship {model} missing");
             Assert.True(ship.Sold, $"{model} not sold");

@@ -12,7 +12,7 @@ public sealed record QuestProblem(int Quest, string Name, string Category, strin
 /// the turn-in NPC exist in a scene the world reaches (scene links, sea), the requirements can be met (skill and level gates under
 /// the caps, prerequisites that exist, are completable and form no cycle, the event exists), the targets exist (monsters or sea
 /// NPCs of that name somewhere reachable, visit scenes that exist) and every article asked for can be had: sold, gathered,
-/// looted, crafted from obtainable materials, dropped by the quest itself or handed out by another completable quest (a fixpoint
+/// looted, won at sea or in a dungeon (DropSources), crafted from obtainable materials, dropped by the quest itself or handed out by another completable quest (a fixpoint
 /// over quests and articles). Reward articles must be known items. Quests that fail are not offered (QuestBook.Hidden).
 /// </summary>
 public sealed class QuestCompletability
@@ -42,7 +42,8 @@ public sealed class QuestCompletability
     /// <summary>
     /// Quests retired by an owner decision: the rows of quest-hidden.csv whose reason starts with "retired" (level, skill-total,
     /// voucher and chat giveaways with no objective of their own, docs/design/quest-gaps.md). They stay in the data and are
-    /// never offered; the other rows of the file only record what this check finds by itself.
+    /// never offered; the other rows of the file only record what this check finds by itself. A reason that starts with "held"
+    /// keeps back a quest that could be done, until the owner has decided about it.
     /// </summary>
     public static Dictionary<int, string> Retired(EmulatorSettings settings)
     {
@@ -54,7 +55,7 @@ public sealed class QuestCompletability
             List<string> cells = CsvCells(line);
             if (cells.Count < 4 || !int.TryParse(cells[0], out int id)) continue;
             string reason = cells[^1].Trim();
-            if (reason.StartsWith("retired", StringComparison.OrdinalIgnoreCase)) list[id] = reason;
+            if (reason.StartsWith("retired", StringComparison.OrdinalIgnoreCase) || reason.StartsWith("held", StringComparison.OrdinalIgnoreCase)) list[id] = reason;
         }
         return list;
     }
@@ -100,7 +101,10 @@ public sealed class QuestCompletability
         }
         GameplayData gameplay = GameplayData.For(settings);
         RecipeBook recipes = RecipeBook.For(settings);
-        List<string> sea = SeaNpcs.Load(settings).Ships.Select(s => s.Name).Concat(SeaShipNames(settings)).Concat(DeckCaptainNames(settings)).Distinct().ToList();
+        SeaBattleBook battles = SeaBattleBook.For(settings);
+        // the named ships of the quest battles (Halcyon, Good Intent, ...) sail to be boarded too
+        List<string> sea = SeaNpcs.Load(settings).Ships.Select(s => s.Name).Concat(SeaShipNames(settings)).Concat(DeckCaptainNames(settings))
+            .Concat(battles.ShipNames).Distinct().ToList();
         // instance and dungeon scenes are entered by passport or NPC, not by a link: a monster spawned in a scene file counts,
         // summoned ones too (the Mayan King rises after the 3F rescue)
         var landMonsters = data.Monsters.Values.Where(m => m.Hp > 0 && data.Scenes.Exists(m.Scene)).ToList();
@@ -121,6 +125,8 @@ public sealed class QuestCompletability
         if (treasures.Present)
             foreach (TreasureDefinition t in treasures.Treasures.Where(t => t.Spots.Any(treasures.Spots.ContainsKey))) Have(t.Key, "treasure dig");
         foreach (DiscoveryDefinition d in DiscoveryBook.For(settings).ById.Values.Where(d => d.Item.Length > 0)) Have(d.Item, $"discovery {d.Name}");
+        // what is won: pirates and sea bosses, wrecks, dungeon bosses, chests, festivals
+        foreach ((string item, string how) in DropSources.Of(settings, data)) Have(item, how);
 
         var quests = book.Quests.ToList();
         var byId = quests.ToDictionary(q => q.Id);
@@ -134,9 +140,14 @@ public sealed class QuestCompletability
         ClientText text = ClientText.For(settings.ResourcePath);
         int skillCap = Math.Max(120, data.Research070.Patches.SkillCap);
         Dictionary<int, string> retired = Retired(settings);
+        IReadOnlyDictionary<int, DiscoveryDefinition> finds = DiscoveryBook.For(settings).ById;
         foreach (QuestDefinition q in quests)
         {
             if (retired.TryGetValue(q.Id, out string? retiredWhy)) Fail(q, retiredWhy);
+            if (q.WaitsFor.Length > 0) Fail(q, "waits for " + q.WaitsFor);
+            // a quest battle at sea (SeaWorld.QuestBattles): its name must be a battle of data/game/sea-battles.json
+            if (q.Kind == QuestKind.Battle && (q.TargetName.Length == 0 || battles.Find(q.TargetName) is not { Board: false }))
+                Fail(q, $"no quest battle named '{q.TargetName}' in sea-battles.json");
             if (q.Giver != 0)
             {
                 if (!data.Npcs.TryGetValue(q.Giver, out NpcDefinition? giver)) Fail(q, $"giver NPC {q.Giver} does not exist");
@@ -160,16 +171,25 @@ public sealed class QuestCompletability
                     : [data.Monsters.TryGetValue(q.Target, out MonsterDefinition? byId2) ? byId2.Name : q.TargetName];
                 foreach (string name in wanted)
                 {
-                    bool eventMonster = q.Event.Length > 0 && data.Events.Find(q.Event)?.Monsters.Any(m => QuestNames.Matches(name, m.Name)) == true;
+                    bool Meant(string creature) => q.Targets.Count > 0 ? QuestNames.CountsFor(q, name, creature) : QuestNames.Matches(name, creature);
+                    bool eventMonster = q.Event.Length > 0 && data.Events.Find(q.Event)?.Monsters.Any(m => Meant(m.Name)) == true;
                     if (name.Length == 0) Fail(q, "kill target has no name");
-                    else if (!eventMonster && !landMonsters.Any(m => QuestNames.Matches(name, m.Name)) && !sea.Any(s => QuestNames.Matches(name, s)))
+                    else if (!eventMonster && !landMonsters.Any(m => Meant(m.Name)) && !sea.Any(Meant))
                         Fail(q, $"no monster or sea NPC named '{name}' is spawned");
                 }
+            }
+            if (q.Kind == QuestKind.Sell)
+            {
+                if (!data.Npcs.TryGetValue(q.Target, out NpcDefinition? buyer) || buyer.Shop?.ContainsKey(ViewId.TradeGoods) != true) Fail(q, $"{q.Target} is no Trader");
+                if (!KnownItem(data, q.Item)) Fail(q, $"article to sell {q.Item} is not an item");
             }
             if (q.Kind == QuestKind.Visit && !data.Scenes.Exists(q.Scene) && !data.Scenes.IsSea(q.Scene)) Fail(q, $"visit scene {q.Scene} does not exist");
             // a boarding is won against an NPC ship: one of that name must sail (a region's pirates, a world-map captain)
             if (q.Kind == QuestKind.Board && (q.TargetName.Length == 0 || !sea.Any(s => QuestNames.Matches(q.TargetName, s))))
                 Fail(q, $"no sea NPC named '{q.TargetName}' sails to be boarded");
+            // a company's story cannot go on without its find: it must be on the catalogue's map
+            if (q.Kind == QuestKind.Discovery && q.Company.Length > 0 && (!finds.TryGetValue(q.DiscoveryId, out DiscoveryDefinition? find) || !QuestNames.Matches(q.TargetName, find.Name)))
+                Fail(q, $"no discovery {q.DiscoveryId} '{q.TargetName}'");
             if (q.Kind == QuestKind.Dig)
             {
                 if (!TreasureBook.For(settings).Spots.TryGetValue(q.Spot, out TreasureSpot? cross)) Fail(q, $"treasure spot {q.Spot} does not exist");
@@ -184,6 +204,7 @@ public sealed class QuestCompletability
             if (q.Kind == QuestKind.Deposit && !data.Npcs.Values.Any(n => n.Options.Any(o => o.Action == DialogueAction.Bank) && Reachable(data, n.Scene)))
                 Fail(q, "no Bank Clerk stands in a reachable scene");
             foreach ((string skill, int level) in q.MinSkills.Where(s => s.Value > skillCap)) Fail(q, $"needs {skill} {level}, over the cap {skillCap}");
+            if (q.MinAnySkill.Count > 0 && q.MinAnySkill.Values.Min() > skillCap) Fail(q, $"needs one of {string.Join(", ", q.MinAnySkill.Keys)} at {q.MinAnySkill.Values.Min()}, over the cap {skillCap}");
             if (q.MinWeapon > skillCap) Fail(q, $"needs a weapon skill {q.MinWeapon}, over the cap {skillCap}");
             if (q.MinLevel > 0 && q.MaxLevel > 0 && q.MinLevel > q.MaxLevel) Fail(q, $"level window {q.MinLevel}-{q.MaxLevel} is empty");
             if (q.Event.Length > 0 && data.Events.Find(q.Event) == null && !EventWindow(q.Event)) Fail(q, $"event window '{q.Event}' is neither an event nor MM-DD..MM-DD");
@@ -193,6 +214,17 @@ public sealed class QuestCompletability
             // ClientSession counts a Bring quest with Requires one per article carried, a Kill quest with Targets one per kill
             if (q.Kind == QuestKind.Bring && q.Requires.Count > 0 && q.Count > q.Requires.Count) Fail(q, $"count {q.Count} exceeds its {q.Requires.Count} required articles");
             if (q.Kind == QuestKind.Kill && q.Targets.Count > 0 && q.Count > q.Targets.Sum(t => Math.Max(1, t.Amount))) Fail(q, $"count {q.Count} exceeds its targets' kills");
+        }
+        // a company's story is told as a whole: a step that cannot be done holds back the steps that lead to it
+        for (bool more = true; more;)
+        {
+            more = false;
+            foreach (QuestDefinition q in quests.Where(q => q.Company.Length > 0 && q.Next != 0 && !staticFail.ContainsKey(q.Id)))
+            {
+                if (byId.ContainsKey(q.Next) && !staticFail.ContainsKey(q.Next)) continue;
+                Fail(q, $"its next step {q.Next} cannot be done");
+                more = true;
+            }
         }
         // prerequisite cycles
         var state = new Dictionary<int, int>();
@@ -328,5 +360,5 @@ public sealed class QuestCompletability
     }
 
     private static bool QuestDrops(QuestDefinition q, string item, List<MonsterDefinition> monsters)
-        => q.Drops.Any(d => d.Item == item && d.ChancePercent > 0 && (d.Scenes.Count == 0 || monsters.Any(m => d.Scenes.Contains(m.Scene))));
+        => q.Drops.Any(d => d.Item == item && d.ChancePercent > 0 && monsters.Any(m => (d.Scenes.Count == 0 || d.Scenes.Contains(m.Scene)) && (d.Monster.Length == 0 || TargetNames.SameCreature(d.Monster, m.Name))));
 }

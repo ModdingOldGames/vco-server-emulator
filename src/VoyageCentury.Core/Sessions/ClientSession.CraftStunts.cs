@@ -140,7 +140,7 @@ public sealed partial class ClientSession
         MonsterDefinition? target = SkillTarget();
         if (target == null)
         {
-            SystemMessage("There is no enemy within reach.");
+            SystemMessage(NoSkillTarget());
             return false;
         }
         string? poison = StuntPoisons.FirstOrDefault(key => CraftCarried(key) > 0);
@@ -153,8 +153,8 @@ public sealed partial class ClientSession
         PlayAction(StuntAction("US_ALCHEMY4"), "(poison)", attack: true);
         MonsterState targetState = Context.World.Monster(target, Copy);
         float cx = targetState.X, cz = targetState.Z;
-        List<MonsterDefinition> struck = Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && MaySee(monster) && !Context.World.Monster(monster, Copy).Dead)
+        List<MonsterDefinition> struck = Context.Data.Monsters.InScene(Scene)
+            .Where(monster => MaySee(monster) && !Context.World.Monster(monster, Copy).Dead && SkillMayStrike(monster))
             .Where(monster => { MonsterState s = Context.World.Monster(monster, Copy); return (s.X - cx) * (s.X - cx) + (s.Z - cz) * (s.Z - cz) <= PoisonRadius * PoisonRadius; })
             .ToList();
         int damage = PoisonTickDamage(level);

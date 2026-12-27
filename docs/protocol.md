@@ -390,6 +390,8 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `Skill` | `<kind> <key>`; kind 1 learn, 2 promote, 3 learn special, 4 title, 5 demote, 6 erase special skills (a special skill, a skill or `ALL`), 7 take profession points back (`Sea`, `Land`, `Make` or `ALL`; OpenVCO addition) | Skill-tutor action | impl (`TutorCommand`) | handled (`tutor`) |
 | `UseUniqueSkill` | `<row>` or `<stunt> <view> <index>` | Use special skill (optionally on item). The Command window's "Enable special Skills" grids send `<row>` (the UniqueSkill table row) [RE] | impl | handled |
 | `NextAmmo` | `L\|R <ammoIndex>` | Pick ammunition per broadside | impl | handled |
+| `FleetList` | - | Ask for the list of the own ships (`scFleetList`, mode `own`; OpenVCO addition) | impl | - |
+| `SellShip` | `<serial> <index>` | Sell a docked ship at the Shipyard Boss, from the `scFleetList` of that serial (OpenVCO addition) | impl | - |
 
 ### Social
 
@@ -435,8 +437,9 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `StopStall` | — | Close stall | impl **[0x10-only]** | handled |
 | `StallSell` | `<view> <index> <amount> <price>` | List item for sale | impl | handled |
 | `BoothPrice` | `<view> <index>` | OpenVCO client: the highest price a bot pays for this article at a booth; answered by the script `BoothPrice <view> <index> <price>` (0 = none known), shown in the price box | impl | handled |
-| `StallBuy` | `<index> <amount> <price>` | List a buy order | impl | handled |
-| `CheckStallBuy` | `<index> <text...>` | Check/confirm a buy-order row | impl | handled |
+| `StallBuy` | `<index> <amount> <price>` | Amount (at most 9999) and price of a buy order; money and bag space are checked when somebody sells | impl | handled |
+| `CheckStallBuy` | `<index> <text...>` | Put an article (key or English name) on the purchase list, at its fair price; only articles of the bag that can change hands | impl | handled |
+| `BoothFind` | `<text...>` | OpenVCO client: articles of that name in the player's language, for the purchase window; answered by the script `BoothArticles <count> (<key> <tok name> <photo>)...` (at most 12; -1 = the names are still being made, ask again) | impl | — |
 | `CancelStallItem` | `<index>` | Remove stall row | impl | handled |
 
 ### Mail
@@ -456,6 +459,7 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 |---|---|---|---|---|
 | `QMI` | `[<recipe>]` | Query recipe materials → `MIRes` | impl | handled |
 | `MakingItem` | `<recipe>` | Craft item | impl | handled |
+| `Workshop` | `[<recipe>]` | OpenVCO: the Workshop window. Without a recipe the list of all, with one what it needs from this character → script `Workshop` | `ClientSession.Workshop.cs` | - |
 
 ### Ship / fleet
 
@@ -616,6 +620,7 @@ Paths: C# files are under `vco-server-emulator/src/VoyageCentury.Core/` (`Sessio
 | Verb | Argument layout | Meaning | Emitted by |
 |---|---|---|---|
 | `MBox` | `MBox <line>` | OK message box | C#: `UiPackets.MessageBox`/`ChatPackets.MessageBox` defined only. C++: none |
+| `Arrested` | `Arrested <line>` | the arrest window with one button, To the prison (sends `GoHome Dead`) | OpenVCO only: `ClientSession.LieArrested` |
 | `QBox` | `QBox <tok text> <cmd yes...>` | Yes/No box; Yes sends `<cmd>` | C#: `UiPackets.QuestionBox` defined only. C++: none |
 | `ShowQBox` | `ShowQBox <line>\b<cmd yes>\b<cmd no>` | Yes/No box with both reply commands (team invite: `Team 1` / `Team 0`) | C#: `Sessions/TeamDirectory.cs` (default path). C++: `protocol/social_packets.cpp` ← `social/team_invitations.cpp` |
 | `IBox` | `IBox <tok cmd> <tok title> <tok info>` | Text input box; client replies `<cmd> <typed>` | C#: `UiPackets.InputBox` defined only. C++: none |
@@ -754,6 +759,10 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `MakingItemTimer` | `MakingItemTimer <ms>` (0 = stop) | Crafting progress bar | C#: `ClientSession.Crafting.cs`. C++: `game/crafting.cpp` |
 | `MakingItemOK` | `MakingItemOK <recipe>` | Crafting succeeded | same as above |
 | `MakingItemFailed` | `MakingItemFailed <recipe>` | Crafting failed | same as above |
+| `Workshop` | `Workshop <List\|Recipe> <offset> <length> <piece>`: JSON in base64 pieces, as `Codex`. `Soon` in a recipe: the places are still being looked up, ask again | OpenVCO: answer to `Workshop` | C#: `ClientSession.Workshop.cs` |
+| `scCraftExp` | `scCraftExp <amount>` | OpenVCO: skill EXP of the piece whose result follows. Only to a client that asked for `Workshop` | same as above |
+| `scCraftEnd` | `scCraftEnd <skill\|drawing\|tool\|weak\|sp\|material\|bag>` | OpenVCO: why the piece was refused. Only to such a client | same as above |
+| `scCraftAttack` | `scCraftAttack` | OpenVCO: hit while making something; the work goes on. Only to such a client | same as above |
 
 ### Mail
 
@@ -779,6 +788,7 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `UpdateTaskState` | `UpdateTaskState <row> <amount>` | Quest progress notice | C#: `ClientSession.Quests.cs`. C++: `game/quests.cpp` |
 | `OpenPetWnd` | `OpenPetWnd`; object = pet object | Open pet window | C#: `ClientSession.Pets.cs`. C++: `game/pet_projection.cpp` |
 | `scPetRoster` | 0x08-separated capacity, selected ID, summoned ID and rows of `id,sea,photo,level,quality,name` | Roster snapshot, followed by selected pet details if present | C# `ClientSession.SendPetRoster` |
+| `scFleetList` | 0x08-separated: `serial,mode,places,port`, then a row a ship `index,model,photo,tier,active,here,hull,max,sail,max,load,max,cannons,move,fight,structure,sale price,refusal,port,type,colour,sail cloth,name`; mode `own`, `dock` or `sell`; refusal `active`, `last`, `port`, `guns`, `purse`, `yard` or empty | The captain's whole fleet (server verb, OpenVCO addition) | C#: `ClientSession.ShipSale.cs` |
 | `scPetInfo` | fields split on 0x08: name, species, level, exp, next, hp, maxhp, satiation, health, loyalty, load, minutes, at, df, hit, dodge, 5 growths, state, bag slots, 3 recover thresholds, skills `key:name\|...`, gear `cell:item:photo\|...`, bag `slot:item:photo:amount\|...`, states, cooldowns, photo, pet ID, model, tier, sea flag, revealed flag | dlgPet data (server verb) | C#: `ClientSession.SendPetInfo` |
 | `scUseTarget` | `scUseTarget <view> <index> <photo>` | the item wants a target: cursor = item icon, the click sends `UseTo` (server verb) | C#: `ClientSession.PetTaming.cs` |
 | `scPetCatch` / `scPetCatchEnd` | `scPetCatch <seconds> <species>`; object = the animal | taming cast bar (server verbs) | same |

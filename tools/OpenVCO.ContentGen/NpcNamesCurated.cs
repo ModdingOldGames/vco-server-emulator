@@ -58,7 +58,7 @@ public sealed partial class Generator
         ["Captain of the Fleet of the Seven Seas."] = new(NpcKind.Role, "", "Seven Seas Fleet Captain"),
         ["Carlina"] = new(NpcKind.Person, "Carlina", ""),
         ["Carlos"] = new(NpcKind.Person, "Carlos", "Tailor"),
-        ["Caroline"] = new(NpcKind.Person, "Caroline", ""),
+        ["Jarolim"] = new(NpcKind.Person, "Jarolim", ""),
         ["Cathelin"] = new(NpcKind.Person, "Cathelin", "Treasure Map Appraiser"),
         ["Cervantes"] = new(NpcKind.Person, "Cervantes", "Authenticator"),
         ["Charlotte"] = new(NpcKind.Person, "Charlotte", "Authenticator"),

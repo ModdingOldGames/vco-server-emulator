@@ -10,7 +10,10 @@ public sealed partial class ClientSession
     /// <summary>This captain's cannon accuracy rating (CombatRules.CannonAccuracy, capped at the 0.70 cannon hit cap 250).</summary>
     public int CannonAccuracy(ShipRules rules)
         => CombatRules.CannonAccuracy(rules, UniqueSkillLevel("US_CANNON"), SeaStance == SeaStancePursuit ? rules.PursuitHitPenalty : 0,
-            BuffEffect("ShipHitPercent") + TracerHitBonus, Context.Data.Research070.Patches.CannonHitCap);
+            BuffEffect("ShipHitPercent") + TracerHitBonus - SmokeHitPenalty, Context.Data.Research070.Patches.CannonHitCap);
+
+    /// <summary>The chance (0-100) that a ball of a gunner with this accuracy hits this captain's ship (her dodge bonuses off).</summary>
+    public int HitPercentAgainstMe(int accuracy) => CombatRules.CannonHitPercent(accuracy, BuffEffect("ShipDodgePercent"));
 
     private const int SeaNoticeGap = 2500;
 
@@ -146,7 +149,12 @@ public sealed partial class ClientSession
             ["ShipModel"] = definition.Model,
             ["Level"] = definition.Level,
             // the cannon crosshair over a ship, the pick-up hand over a drifter or a salvage crate (MouseShape.ini [12])
-            ["SelectState"] = SeaWorld.IsDrifter(definition) ? PickUpSelectState : SeaHostileSelectState,
+            // an ally or a protected ship of a quest battle: the friendly arrow, so the client's auto fire, Tab and the bots
+            // leave it out (a7c220 2026-12-26)
+            ["SelectState"] = SeaWorld.IsDrifter(definition) ? PickUpSelectState : SeaWorld.SelectStateOf(definition),
+            // 1 = a ship that is this captain's enemy anyway (pirates, his bounty targets, traffic hostile to him), 0 = peaceful
+            // traffic and nations at peace with him: the game's auto battle hunts only the first (coordinator 2026-12-27)
+            ["Notoriety"] = HostileToMe(definition) ? 1 : 0,
             ["Dead"] = ship.Dead ? 1 : 0,
             ["RatioShipHP"] = ship.RatioHull,
             ["RatioSailHP"] = ship.RatioSail,
@@ -217,11 +225,36 @@ public sealed partial class ClientSession
         // Idempotent: the client's own auto fire clicks the target again and again. A click on the ship already under fire
         // changes nothing (no extra broadside, no reset of the steering the player took over); the combat clock keeps firing.
         if (objectId == _seaAutoFire && !ship.Dead && !ship.Gone) return true;
+        bool redirected = false;
         if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out string refusal))
         {
-            SystemMessage(refusal, SystemMessageKind.Prompt);
-            return true;
+            redirected = true;
+            // an ally or a protected ship of a quest battle (the client's auto fire and the auto battle take the nearest ship,
+            // and allies look like enemies to them: a7c220 2026-12-26): the gunners turn to the nearest enemy instead, told once
+            if ((ship.Definition.BattleSide == SeaBattleSide.Ally || ship.Definition.Protected) && NearestAutoFireEnemy() is { } enemy)
+            {
+                if (_seaAllyRedirected != objectId)
+                {
+                    _seaAllyRedirected = objectId;
+                    SystemMessage($"The {ship.Definition.Name} sails with you: your gunners turn to the {enemy.Definition.Name}.");
+                }
+                ship = enemy;
+                objectId = enemy.Definition.Id;
+                SendSelection(objectId, HostileFunctions(true), $"(select {ship.Definition.Name})");
+                if (objectId == _seaAutoFire) return true;
+            }
+            else
+            {
+                // an ally with no enemy left: said once, the auto fire stops instead of asking again and again
+                bool friend = ship.Definition.BattleSide == SeaBattleSide.Ally || ship.Definition.Protected;
+                if (!friend || _seaAllyRedirected != objectId) SystemMessage(refusal, SystemMessageKind.Prompt);
+                if (friend) _seaAllyRedirected = objectId;
+                if (_seaAutoFire == objectId) _seaAutoFire = 0;
+                return true;
+            }
         }
+        // a target picked by hand: the next click on an ally is told again
+        if (!redirected) _seaAllyRedirected = 0;
         SeaTarget = objectId;
         _seaAutoFire = objectId;
         _seaAutoFirePlayer = null;
@@ -418,7 +451,7 @@ public sealed partial class ClientSession
         int side = BroadsideSide(ship.Heading, x - shipX, z - shipZ);
         int balls = Math.Max(1, definition.Cannons);
         // Smoke (accident) and a smoke thrower's cloud spoil her gunners' aim (SeaWorld.Weapons.cs).
-        int hits = CombatRules.SeaHits(balls, Math.Clamp(definition.HitPercent - ship.HitPenalty - BuffEffect("ShipDodgePercent"), 0, 100));
+        int hits = CombatRules.SeaHits(balls, HitPercentAgainstMe(definition.HitPercent - ship.HitPenalty));
         SeaDebuff(definition);
         // The ship armour (ClientSession.ShipFittings.cs) takes its reduction off, like an NPC ship's own armour.
         VolleyDamage damage = CombatRules.Volley(hits, cannon.Attack, ammunition, ArmourHullReduction, ArmourSailReduction);
@@ -562,9 +595,11 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Damages a sea NPC (broadside, ram, boarding); sinks it and pays the salvage when its hull or crew is gone.</summary>
-    private void ApplySeaNpcDamage(SeaNpcState ship, int hull, int sail, int sailors, List<ClientSession>? watchers = null)
+    private void ApplySeaNpcDamage(SeaNpcState ship, int hull, int sail, int sailors, List<ClientSession>? watchers = null, bool finishing = false)
     {
         if (ship.Dead) return;
+        // a ship a quest wants boarded is left afloat by fire, rams and mines; only the boarding itself finishes her
+        if (!finishing) (hull, sailors) = Sea.KeepAfloat(ship, hull, sailors, this);
         // held alongside while its crew fights on the boarding deck: out of the sea battle until the fight is settled
         if (Boarding.Holds(ship) || !SeaWorld.MaySee(this, ship.Definition)) return;
         if (!SiegeDirectory.Of(Context).MayAttack(this, ship, out _)) return;
@@ -611,7 +646,14 @@ public sealed partial class ClientSession
         var party = PartyRecipients();
         var recipient = RewardRecipient(party);
         recipient.SetMoney(recipient.Money + definition.Gold);
-        recipient.SystemMessage($"You sank the {definition.Name} and salvaged {definition.Gold} silver coins.");
+        // a ship taken by boarding is taken, not sunk (a7c220 2026-12-27); a name with an owner ("Quint's Hired Ship") takes no "the"
+        bool owned = definition.Name.Contains("'s ", StringComparison.Ordinal);
+        if (finishing)
+            recipient.SystemMessage(owned ? $"You take {definition.Name} and salvage {definition.Gold} silver coins."
+                : $"You take the {definition.Name} and salvage {definition.Gold} silver coins.");
+        else
+            recipient.SystemMessage(owned ? $"You sank {definition.Name} and salvaged {definition.Gold} silver coins."
+                : $"You sank the {definition.Name} and salvaged {definition.Gold} silver coins.");
         SeaEvent(definition.Id, "Sank", definition.Gold, definition.Rank, definition.Level);
         GainReputation(definition.Reputation > 0 ? definition.Reputation : Rule.Economy.PirateReputationPerLevel * definition.Level);
         foreach (var mate in party) mate.OnSeaNpcSunk(definition.Name);
@@ -852,6 +894,17 @@ public sealed partial class ClientSession
         if (now - _seaNoticeAt < SeaNoticeGap) return;
         _seaNoticeAt = now;
         SystemMessage(text, SystemMessageKind.Prompt);
+    }
+
+    private int _seaAllyRedirected;
+
+    /// <summary>The nearest ship the auto fire may take (IsAutoFireEnemy), for a click on an ally.</summary>
+    private SeaNpcState? NearestAutoFireEnemy()
+    {
+        if (Mover == null) return null;
+        (float x, float z) = Mover.Now();
+        return Sea.InScene(Scene, Copy).Where(IsAutoFireEnemy)
+            .OrderBy(s => SeaDistance(x, z, s.Position.X, s.Position.Z)).FirstOrDefault();
     }
 
     private static float SeaDistance(float fromX, float fromZ, float toX, float toZ)

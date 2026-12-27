@@ -52,13 +52,29 @@ public sealed partial class ClientSession
     /// <summary>Its wanted cell on the sea bar (F9), else the first free one.</summary>
     public const int ThrowerBarSlot = 8;
 
-    /// <summary>The hotbar layout version: 1 two bars, 2 the Lay mine action offered.</summary>
-    public const int HotbarLayoutVersion = 2;
+    /// <summary>
+    /// "Swift Stride" (ours, ClientSession.SwiftStride.cs): the client sends the word as a command. Land bar only; a new
+    /// character has it in F3, an older save gets it there once if F3 is free.
+    /// </summary>
+    public const string SwiftStrideFunction = "SwiftStride";
+
+    /// <summary>Its cell on the land bar (F3).</summary>
+    public const int SwiftStrideSlot = 2;
+
+    /// <summary>
+    /// "Fish" (ours, ClientSession.FishHere): the Command window's At Sea action that fishes the offshore water the ship lies
+    /// in; the client sends the word as a command. Sea bar only.
+    /// </summary>
+    public const string FishFunction = "Fish";
+
+    /// <summary>The hotbar layout version: 1 two bars, 2 the Lay mine action offered, 3 Swift Stride offered.</summary>
+    public const int HotbarLayoutVersion = 3;
 
     private static readonly (int Slot, int Kind, string Name)[] LandDefaults =
     [
         (0, CommandShortcutKind, LandAttackFunction),
         (1, CommandShortcutKind, RestFunction),
+        (SwiftStrideSlot, CommandShortcutKind, SwiftStrideFunction),
     ];
 
     private static readonly (int Slot, int Kind, string Name)[] SeaDefaults =
@@ -71,13 +87,13 @@ public sealed partial class ClientSession
 
     /// <summary>0.70 window/fun.ini functions marked ".Sea" (the At Sea page only).</summary>
     private static readonly HashSet<string> SeaOnlyFunctions =
-        ["IDName00006826", "IDName00006827", SeaAttackFunction, "IDName00006828", AutoCannonFunction, "OceanRob", "disposal", "AutoAim", LayMineFunction, ThrowerFunction];
+        ["IDName00006826", "IDName00006827", SeaAttackFunction, "IDName00006828", AutoCannonFunction, "OceanRob", "disposal", "AutoAim", LayMineFunction, ThrowerFunction, FishFunction];
 
     /// <summary>0.70 window/fun.ini functions with neither ".All" nor ".Sea" (the On Land page only).</summary>
     private static readonly HashSet<string> LandOnlyFunctions =
     [
         "SKILL_FOUNDRY", "SKILL_SHIPBUILDING", "SKILL_ALCHEMY", "SKILL_SEWING", "SKILL_MINING", "SKILL_LUMBER",
-        RestFunction, "IDName00006823", LandAttackFunction, "scan", "PortBrowser", "AutoRecover", "AutoCollect", "Blog", "War",
+        RestFunction, SwiftStrideFunction, "IDName00006823", LandAttackFunction, "scan", "PortBrowser", "AutoRecover", "AutoCollect", "Blog", "War",
     ];
 
     /// <summary>Where a special skill works: the 0.70 UniqueSkill scenes (on land; offshore, high seas, boarding) or the work
@@ -138,7 +154,10 @@ public sealed partial class ClientSession
             if (c.HotbarVersion < HotbarLayoutVersion)
             {
                 // an existing character: Lay mine goes on the sea bar now if a mine is loaded, else when one is fitted
-                if (c.ShipMine is { Amount: > 0 }) OfferLayMineShortcut();
+                if (c.HotbarVersion < 2 && c.ShipMine is { Amount: > 0 }) OfferLayMineShortcut();
+                // an existing character: Swift Stride goes into F3 of the land bar once, only if F3 is free
+                if (c.HotbarVersion < 3 && c.ShortcutsOffered.Add(OfferTag(false, SwiftStrideFunction)) && !c.Shortcuts.ContainsKey(SwiftStrideSlot))
+                    PlaceShortcut(c.Shortcuts, CommandShortcutKind, SwiftStrideFunction, SwiftStrideSlot);
                 c.HotbarVersion = HotbarLayoutVersion;
             }
             return;

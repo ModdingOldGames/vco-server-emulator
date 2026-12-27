@@ -47,11 +47,12 @@ namespace OpenVCO.Formats.Misc
             return string.IsNullOrWhiteSpace(title) || string.Equals(title.Trim(), shown, StringComparison.OrdinalIgnoreCase) ? shown : shown + ", " + title.Trim();
         }
 
-        /// <summary>In a sentence: "Nico the Skill Tutor"; the shown name alone without a title.</summary>
+        /// <summary>In a sentence: "Nico the Skill Tutor"; the shown name alone without a title, and for a name that is a
+        /// description itself ("A Gentleman in Grey").</summary>
         public static string Called(string name, string title, string original)
         {
             string shown = Shown(name, original);
-            return string.IsNullOrWhiteSpace(title) || string.Equals(title.Trim(), shown, StringComparison.OrdinalIgnoreCase) ? shown : shown + " the " + title.Trim();
+            return string.IsNullOrWhiteSpace(title) || shown.StartsWith("A ", StringComparison.Ordinal) || string.Equals(title.Trim(), shown, StringComparison.OrdinalIgnoreCase) ? shown : shown + " the " + title.Trim();
         }
 
         public static List<NpcNameRow> Read(string path) => File.Exists(path) ? Parse(File.ReadAllText(path, Encoding.UTF8)) : new List<NpcNameRow>();

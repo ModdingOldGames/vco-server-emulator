@@ -1,19 +1,623 @@
 {
  "Rooms": [
   {
-   "Room": 1990002,
-   "Name": "Astrolabe Society House",
-   "Outside": { "Scene": 1011001, "X": -2.31, "Y": 9.86, "Z": -26.55 }
-  },
-  {
    "Room": 1990001,
    "Name": "East India House",
-   "Outside": { "Scene": 1007001, "X": -44.66, "Y": 9.2, "Z": -48.55 }
+   "Door": {
+    "Scene": 1007001,
+    "Name": "East India House",
+    "Model": 4990030,
+    "X": -52.88,
+    "Y": 9.39,
+    "Z": -34.56,
+    "Radius": 1.8,
+    "Orient": 90
+   },
+   "Outside": {
+    "Scene": 1007001,
+    "X": -49.9,
+    "Y": 9.04,
+    "Z": -34.56
+   },
+   "Follows": {
+    "empty_hold": [
+     "q9610204",
+     "q9610703",
+     "q9611404"
+    ]
+   }
+  },
+  {
+   "Room": 1990002,
+   "Name": "Astrolabe Society House",
+   "Door": {
+    "Scene": 1011001,
+    "Name": "Astrolabe Society House",
+    "Model": 4990031,
+    "X": 20.98,
+    "Y": 11.86,
+    "Z": 11.05,
+    "Radius": 1.8,
+    "Orient": 90
+   },
+   "Outside": {
+    "Scene": 1011001,
+    "X": 23.8,
+    "Y": 11.87,
+    "Z": 11.05
+   },
+   "Follows": {
+    "great_astrolabe": [
+     "q9620202",
+     "q9620602",
+     "q9620703",
+     "q9620902",
+     "q9621302"
+    ],
+    "names": [
+     "q9620102"
+    ]
+   }
   },
   {
    "Room": 1990003,
    "Name": "House of the Black Pennant",
-   "Outside": { "Scene": 1018001, "X": 36.07, "Y": 3.91, "Z": -11.94 }
+   "Door": {
+    "Scene": 1018001,
+    "Name": "House of the Black Pennant",
+    "Model": 4990021,
+    "X": -34,
+    "Y": 3.91,
+    "Z": -6.2,
+    "Radius": 1.8,
+    "Orient": 46
+   },
+   "Outside": {
+    "Scene": 1018001,
+    "X": -31.3,
+    "Y": 3.91,
+    "Z": -3.6
+   },
+   "Follows": {
+    "pennants": [
+     "q9630102",
+     "q9630201",
+     "q9630402",
+     "q9630501",
+     "q9631001"
+    ],
+    "names": [
+     "q9631504"
+    ],
+    "cushion": [
+     "q9631403"
+    ]
+   }
+  },
+  {
+   "Room": 1990005,
+   "Name": "The Bombay Factory",
+   "Door": {
+    "Scene": 1048002,
+    "Name": "East India Factory",
+    "Model": 4990024,
+    "X": -98.9,
+    "Y": 16.49,
+    "Z": 2.8,
+    "Radius": 1.8,
+    "Orient": 0
+   },
+   "Outside": {
+    "Scene": 1048002,
+    "X": -98.9,
+    "Y": 16.49,
+    "Z": 5.6
+   },
+   "Follows": {
+    "step": [
+     "q9610901",
+     "q9610902",
+     "q9610903"
+    ]
+   }
+  },
+  {
+   "Room": 1990008,
+   "Name": "House of Algiers",
+   "Door": {
+    "Scene": 1034001,
+    "Name": "House of Algiers",
+    "Model": 4990022,
+    "X": 37.6,
+    "Y": 31.4,
+    "Z": 24.9,
+    "Radius": 1.8,
+    "Orient": 315
+   },
+   "Outside": {
+    "Scene": 1034001,
+    "X": 35.2,
+    "Y": 31.4,
+    "Z": 27.3
+   },
+   "Follows": {
+    "letter": [
+     "q9630601"
+    ]
+   }
+  },
+  {
+   "Room": 1990009,
+   "Name": "The Three Rules",
+   "Door": {
+    "Scene": 1521001,
+    "Name": "The Three Rules",
+    "Model": 4990023,
+    "X": -40,
+    "Y": 22.76,
+    "Z": 12.4,
+    "Radius": 1.8,
+    "Orient": 180
+   },
+   "Outside": {
+    "Scene": 1521001,
+    "X": -40,
+    "Y": 22.76,
+    "Z": 9.6
+   }
+  },
+  {
+   "Room": 1990010,
+   "Name": "The Weigh-House",
+   "Door": {
+    "Scene": 1007002,
+    "Name": "Weigh-House",
+    "X": -20,
+    "Y": 15.4,
+    "Z": -85,
+    "Radius": 1.8,
+    "Orient": 90,
+    "When": [
+     "a9611403",
+     "q9611403"
+    ],
+    "Message": "The weigh-house is shut. The tide is in."
+   },
+   "Outside": {
+    "Scene": 1007002,
+    "X": -23,
+    "Y": 15.39,
+    "Z": -85
+   },
+   "Looks": [
+    {
+     "States": {
+      "dress": "low_tide",
+      "gate": "open",
+      "vault_door": "open",
+      "vault_lamp": "on"
+     }
+    }
+   ]
+  },
+  {
+   "Room": 1990011,
+   "Name": "The Two Sisters",
+   "Door": {
+    "Scene": 1018002,
+    "Name": "Boat to the Two Sisters",
+    "X": 69.3,
+    "Y": 6.12,
+    "Z": -30.8,
+    "Radius": 1.5
+   },
+   "Outside": {
+    "Scene": 1018002,
+    "X": 65.5,
+    "Y": 5.29,
+    "Z": -30
+   },
+   "Monsters": {
+    "w1": "Powder Watchman",
+    "w2": "Powder Watchman",
+    "warder_1": "Warder",
+    "warder_2": "Warder",
+    "warder_3": "Warder"
+   },
+   "Kinds": [
+    {
+     "Model": 3205066,
+     "Name": "Powder Watchman",
+     "Level": 20,
+     "Hp": 150,
+     "KillExp": 1472,
+     "Attack": 16,
+     "Defence": 4,
+     "Hit": 110,
+     "Dodge": 20,
+     "Aggressive": true,
+     "Gold": 127,
+     "GoldMax": 148
+    },
+    {
+     "Model": 3205065,
+     "Name": "Warder",
+     "Level": 20,
+     "Hp": 150,
+     "KillExp": 1472,
+     "Attack": 16,
+     "Defence": 4,
+     "Hit": 110,
+     "Dodge": 20,
+     "Aggressive": true,
+     "Gold": 127,
+     "GoldMax": 148
+    }
+   ],
+   "Finds": {
+    "open_keg_1": {
+     "Text": "Good black powder, and no mark on the lid."
+    },
+    "open_keg_2": {
+     "Items": [
+      {
+       "Item": "OVR407",
+       "Amount": 1
+      }
+     ],
+     "When": [
+      "q9630302",
+      "!q9630303"
+     ],
+     "Text": "Half of it is sand. A small ring with a bar through it is burnt into the lid."
+    },
+    "open_keg_3": {
+     "Text": "Good black powder, and no mark on the lid."
+    }
+   },
+   "Looks": [
+    {
+     "When": [
+      "a9630901"
+     ],
+     "States": {
+      "dress": "prison"
+     }
+    }
+   ]
+  },
+  {
+   "Room": 1990012,
+   "Name": "The Captain's Cabin",
+   "Door": {
+    "Scene": 1007002,
+    "Name": "Boat to the Halcyon",
+    "X": -55.5,
+    "Y": 7.76,
+    "Z": -85,
+    "Radius": 1.8,
+    "Orient": 90,
+    "When": [
+     "a9610602"
+    ],
+    "Message": "Nobody is waiting for you out there."
+   },
+   "Outside": {
+    "Scene": 1007002,
+    "X": -52.5,
+    "Y": 7.79,
+    "Z": -85
+   }
+  },
+  {
+   "Room": 1990013,
+   "Name": "The Dutch Table",
+   "Door": {
+    "Scene": 1008001,
+    "Name": "Dirk van Almonde's House",
+    "X": 43.5,
+    "Y": 4.58,
+    "Z": 9,
+    "Radius": 1.8,
+    "Orient": 90
+   },
+   "Outside": {
+    "Scene": 1008001,
+    "X": 46.5,
+    "Y": 4.58,
+    "Z": 9
+   },
+   "Looks": [
+    {
+     "When": [
+      "q9611101"
+     ],
+     "States": {
+      "dress": "books",
+      "study": "open"
+     }
+    },
+    {
+     "States": {
+      "dress": "dinner",
+      "course": "1"
+     }
+    }
+   ]
+  },
+  {
+   "Room": 1990014,
+   "Name": "The Pay House",
+   "Door": {
+    "Scene": 1504999,
+    "Name": "Door in the Cliff",
+    "Model": 4990028,
+    "X": -51.6,
+    "Y": 7.17,
+    "Z": 51.6,
+    "Radius": 1.8,
+    "Orient": 296,
+    "When": [
+     "a9631201",
+     "a9631202",
+     "a9631402",
+     "q9631402"
+    ],
+    "Message": "The door is barred from inside. There is light under it."
+   },
+   "Outside": {
+    "Scene": 1504999,
+    "X": -54.2,
+    "Y": 7.17,
+    "Z": 53.1
+   },
+   "Looks": [
+    {
+     "When": [
+      "a9631402"
+     ],
+     "States": {
+      "dress": "stormed"
+     }
+    },
+    {
+     "When": [
+      "q9631402"
+     ],
+     "States": {
+      "dress": "over",
+      "gate": "up"
+     }
+    },
+    {
+     "States": {
+      "dress": "quiet"
+     }
+    }
+   ],
+   "Monsters": {
+    "sentry_west": "Pay House Sentry",
+    "sentry_east": "Pay House Sentry",
+    "guard_captain": "Quint's Guard Captain",
+    "hired_1": "Hired Man",
+    "hired_2": "Hired Man",
+    "hired_3": "Hired Man",
+    "hired_4": "Hired Man"
+   },
+   "Kinds": [
+    {
+     "Model": 3300047,
+     "Name": "Pay House Sentry",
+     "Level": 24,
+     "Hp": 230,
+     "KillExp": 2100,
+     "PoisonLevel": 0,
+     "RespawnSeconds": 45,
+     "Attack": 21,
+     "Defence": 5,
+     "Hit": 118,
+     "Dodge": 24,
+     "Aggressive": true,
+     "Gold": 0,
+     "GoldMax": 0
+    },
+    {
+     "Model": 3205070,
+     "Name": "Quint's Guard Captain",
+     "Level": 34,
+     "Hp": 480,
+     "KillExp": 5200,
+     "PoisonLevel": 0,
+     "RespawnSeconds": 45,
+     "Attack": 31,
+     "Defence": 8,
+     "Hit": 132,
+     "Dodge": 34,
+     "Aggressive": true,
+     "Gold": 800,
+     "GoldMax": 940
+    },
+    {
+     "Model": 3205069,
+     "Name": "Hired Man",
+     "Level": 24,
+     "Hp": 230,
+     "KillExp": 2100,
+     "PoisonLevel": 0,
+     "RespawnSeconds": 45,
+     "Attack": 21,
+     "Defence": 5,
+     "Hit": 118,
+     "Dodge": 24,
+     "Aggressive": false,
+     "Gold": 180,
+     "GoldMax": 210
+    }
+   ]
+  },
+  {
+   "Room": 1990015,
+   "Name": "The Star Well",
+   "Door": {
+    "Scene": 1900123,
+    "Name": "Low Door in the Court",
+    "Model": 4990029,
+    "X": 15.9,
+    "Y": 9.25,
+    "Z": 6.9,
+    "Radius": 1.8,
+    "Orient": 270,
+    "When": [
+     "q9621102"
+    ],
+    "Message": "The stones are smooth here, and there is no handle."
+   },
+   "Outside": {
+    "Scene": 1900123,
+    "X": 13.1,
+    "Y": 9.25,
+    "Z": 6.9
+   },
+   "Looks": [
+    {
+     "When": [
+      "q9621211"
+     ],
+     "States": {
+      "rubble": "cleared",
+      "lamps": "lit"
+     }
+    },
+    {
+     "States": {
+      "lamps": "cold"
+     }
+    }
+   ],
+   "Moves": [
+    {
+     "When": "ring_a=3&ring_b=2&ring_c=1&star_door=shut",
+     "Set": {
+      "star_door": "open"
+     },
+     "Text": "The fish, the tree and the lamp are lit. The star door opens."
+    }
+   ]
+  },
+  {
+   "Room": 1990016,
+   "Name": "The Hold of the Good Intent",
+   "Door": {
+    "Scene": 1007002,
+    "Name": "Boat to the Good Intent",
+    "X": -45,
+    "Y": 10.05,
+    "Z": -91,
+    "Radius": 1.8,
+    "Orient": 90,
+    "When": [
+     "a9611402"
+    ],
+    "Message": "Nobody is waiting for you out there."
+   },
+   "Outside": {
+    "Scene": 1007002,
+    "X": -42,
+    "Y": 10.97,
+    "Z": -91
+   }
+  },
+  {
+   "Room": 1990017,
+   "Name": "Salgado's Haven",
+   "Door": {
+    "Scene": 1602303,
+    "Name": "Passage behind the Fire",
+    "X": -20,
+    "Y": 2.5,
+    "Z": 0,
+    "Radius": 1.8,
+    "Orient": 90,
+    "When": [
+     "q9621401"
+    ],
+    "Message": "Something is breathing in there. Not while the guardian lives."
+   },
+   "Outside": {
+    "Scene": 1602303,
+    "X": -15,
+    "Y": 2.78,
+    "Z": -3
+   }
+  },
+  {
+   "Room": 1997001,
+   "Name": "The Company's camp outside Istanbul",
+   "Follows": {
+    "loads": [
+     "q9610402"
+    ]
+   }
+  },
+  {
+   "Room": 1997002,
+   "Name": "First dig camp",
+   "Follows": {
+    "trench": [
+     "q9620301",
+     "q9620502",
+     "q9621002"
+    ]
+   }
+  },
+  {
+   "Room": 1997003,
+   "Name": "Lookout camp on Corsica",
+   "Follows": {
+    "basket": [
+     "q9630402",
+     "q9631303"
+    ]
+   }
+  },
+  {
+   "Room": 1997004,
+   "Name": "The winter camp at Stockholm",
+   "Follows": {
+    "grain": [
+     "q9631602",
+     "q9631604"
+    ],
+    "second_tent": [
+     "q9631604"
+    ]
+   }
+  },
+  {
+   "Room": 1997005,
+   "Name": "Cardoso's camp in the Congo",
+   "Follows": {
+    "guides": [
+     "q9620703"
+    ]
+   }
+  },
+  {
+   "Room": 1997006,
+   "Name": "The spice station at Semarang",
+   "Follows": {
+    "shed": [
+     "q9611201"
+    ]
+   }
+  },
+  {
+   "Room": 1997011,
+   "Name": "The jackal well"
+  },
+  {
+   "Room": 1997013,
+   "Name": "The cleaner stone"
   }
  ]
 }

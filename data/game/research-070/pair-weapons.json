@@ -1,0 +1,10 @@
+{
+ "_comment": "Five weapons of ours for two hands (owner 2026-12-26: ordinary shop and craft weapons of fitting levels, values as the 0.70 weapon of the same level, no stronger). Read by tools/OpenVCO.ContentGen Generator.PairWeapons.cs: props, price and icon number of Like (a 0.70 shop weapon) and, with Shop, a place beside it in the Blacksmiths' shops; all made by Foundry with materials, time, level and drawing of Recipe (the crafted 0.70 weapon of that level); Model is the 0.70 look for clients without our models, item-looks.json has ours. 0.70 has no ordinary crafted or sold one-handed gun from Shooting 31 to 60 (three stronger ones are quest rewards and stay so).",
+ "Items": [
+  {"Key": "OVR801", "Name": "Sailor's Pistol", "Like": "IDName00003554", "Recipe": "IDName00003551", "Model": 4001390, "Shop": true},
+  {"Key": "OVR802", "Name": "Ship Officer's Pistol", "Like": "IDName00003558", "Recipe": "IDName00003555", "Model": 4001390, "Shop": true},
+  {"Key": "OVR803", "Name": "Duellist's Wheel-lock Pistol", "Like": "IDName00003562", "Recipe": "IDName00003559", "Model": 4001390},
+  {"Key": "OVR804", "Name": "Sea Rapier", "Like": "IDName00000363", "Recipe": "IDName00000360", "Model": 4002135},
+  {"Key": "OVR805", "Name": "Duellist's Rapier", "Like": "IDName00000367", "Recipe": "IDName00000364", "Model": 4002135}
+ ]
+}

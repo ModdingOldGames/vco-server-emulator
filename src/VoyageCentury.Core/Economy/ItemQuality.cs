@@ -61,6 +61,10 @@ public static class ItemQuality
     public static bool Distinct(ItemStack? copy)
         => copy != null && (copy.Bonus is { Count: > 0 } && copy.Bonus.Values.Any(v => v != 0) || copy.Wear > 0 || copy.MaxLoss > 0 || copy.Pet != null);
 
+    /// <summary>More pieces of an article go onto this stack: a plain one of the same article and origin. Found goods never mix with
+    /// others (FoundGoods), so nobody's full-price pieces lose value and no found piece gains any.</summary>
+    public static bool TakesMore(ItemStack held, string name, bool found) => held.Name == name && held.Found == found && !Distinct(held);
+
     /// <summary>Value factor of the bonus alone (1 = none): the product of ((stat + bonus) / stat) ^ exponent, uncapped.</summary>
     public static double BonusFactor(string item, IReadOnlyDictionary<string, int>? bonus)
     {

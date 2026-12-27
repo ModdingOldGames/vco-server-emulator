@@ -48,10 +48,10 @@ public sealed class StallVisits
     private static long Worth(ServerContext context, string item, double quality)
         => Math.Max(1, (long)Math.Round(Math.Max(1, (long)Math.Round(Economy.MarketLedger.Of(context).PriceOf(item))) * quality));
 
-    /// <summary>Whether a bot pays <paramref name="price"/> for one piece: at most FairPriceFactor x its worth, and the hard rule,
-    /// never over the NPC shop price + the convenience premium for a shop article.</summary>
-    private static bool Pays(ServerContext context, string item, double quality, long price)
-        => price / (double)Worth(context, item, quality) <= context.Settings.Population.FairPriceFactor
+    /// <summary>Whether a bot pays <paramref name="price"/> for one piece: at most FairPriceFactor x its worth, and the hard rules,
+    /// never over the NPC shop price + the convenience premium for a shop article, never over what a Trader or shop pays for what was found.</summary>
+    private static bool Pays(ServerContext context, string item, double quality, long price, bool found)
+        => FoundGoods.BotMayPay(item, found, price) && price / (double)Worth(context, item, quality) <= context.Settings.Population.FairPriceFactor
             && Economy.MarketPricing.Of(context).BotMayPay(item, (long)Math.Round(price / quality),
                 Math.Max(1, (long)Math.Round(Economy.MarketLedger.Of(context).PriceOf(item))));
 
@@ -65,7 +65,7 @@ public sealed class StallVisits
         while (high - low > 1) // both limits hold for every lower price
         {
             long middle = low + (high - low) / 2;
-            if (Pays(context, copy.Name, quality, middle)) low = middle; else high = middle;
+            if (Pays(context, copy.Name, quality, middle, copy.Found)) low = middle; else high = middle;
         }
         return low;
     }
@@ -113,7 +113,7 @@ public sealed class StallVisits
                 // bonus markup, and the premium cap binds the base part (the price over that factor)
                 ItemStack? copy = stall.StallCopy(slot);
                 double quality = Quality(_context, copy);
-                if (!Pays(_context, item, quality, price)) continue;
+                if (!Pays(_context, item, quality, price, copy?.Found == true)) continue;
                 double ratio = price / (double)Worth(_context, item, quality);
                 var wanting = buyers.Select(b => (b.Bot, b.Record, Most: Wants(b.Bot, b.Record, item))).Where(b => b.Most > 0).ToList();
                 double demand = wanting.Count + 0.1 * (buyers.Count - wanting.Count);

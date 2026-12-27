@@ -27,7 +27,8 @@ namespace OpenVCO.Formats.I18n
             return false;
         }
 
-        private static string Plain(string text)
+        /// <summary>The text in small letters without marks.</summary>
+        public static string Plain(string text)
         {
             var plain = new StringBuilder(text.Length);
             foreach (char c in text.Normalize(NormalizationForm.FormD))

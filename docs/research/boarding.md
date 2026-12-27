@@ -115,7 +115,10 @@ Pacing (slow, 30–90 s target):
 
 **Now (2026-12-21):** the 0.70 people models BBO's server gives its deck actors (BoardingRules.NpcCaptainModel /
 NpcCaptainModelByRank / NpcSailorModels / PlayerSailorModels), each with a weapon of BBO's deck kit (falchion 4000048,
-sword 4000039, gun 4000160, axe 4001230; captains the pistol 4000161), portraits from their own icons. The text below is
+sword 4000039, pistol 4000160, axe 4001230), portraits from their own icons. **Captain's weapon (corrected 2026-12-26):**
+BBO's captains hold the Long-barrel Gun 4000161 (1.21 m, a long gun) in the left hand with the long-gun set 6 (11 of 11
+sightings). We called it a pistol and gave it the pistol set 5, so he held it upright by the middle and the shot came out above
+his head. By the owner's wish our captains now have a real pistol, the 0.70 Short Gun 4000160 (0.45 m), set 5. The text below is
 the earlier choice, kept for the record.
 
 0.70 has no deck-sailor creature (the 32010xx people models were missed). The searches found:

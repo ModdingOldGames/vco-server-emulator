@@ -138,6 +138,7 @@ public sealed partial class ClientSession
             SystemMessage(missing.Length > 0 ? $"For later: {QuestTitle(quest)} ({missing})." : "That task is not available.");
             return;
         }
+        if (quest.OfferTalk.Count > 0) { OfferStory(npc, quest); return; }
         if (TalkPages) { ShowOfferPage(npc, quest); return; }
         // each piece in the player's language: no table can know the whole page
         string text = QuestOffer(quest).Trim();
@@ -243,6 +244,8 @@ public sealed partial class ClientSession
                 QuestKind.Dig => Objective("dig at the {0}", Named(DigSiteName(quest))),
                 QuestKind.Bring when quest.Requires.Count > 0 => Amounts("bring {0} {1}", requires),
                 QuestKind.Bring => Objective("bring {0} {1}", count, Named(TaskArticleName(quest, quest.Item))),
+                QuestKind.Sell => Objective("sell {0} {1} to {2} for more than you paid", count, Named(ItemName(quest.Item)), Person(quest.Target)),
+                QuestKind.Battle => Objective("win the battle: {0}", Named(quest.TargetName)),
                 QuestKind.Visit => Objective("travel to {0}", Named(quest.TargetName.Length > 0 ? quest.TargetName : ItemName(Context.Data.SceneNameKeyOf(quest.Scene)))),
                 QuestKind.Discovery when quest.MoveRequired > 0 => Objective(AllianceObjective(quest)),
                 QuestKind.Discovery => Objective("discover and authenticate {0}", Named(quest.TargetName)),
@@ -310,7 +313,7 @@ public sealed partial class ClientSession
     public IReadOnlyList<(string Nation, int Amount)> QuestAmity(QuestDefinition quest)
     {
         string giverNation = NationOfScene(Context.Data.Npcs.TryGetValue(quest.Giver, out NpcDefinition? giver) ? giver.Scene : Scene);
-        if (giverNation.Length == 0) giverNation = Rule.Nobility.HomeNation;
+        if (giverNation.Length == 0) giverNation = Nation;
         return QuestAmityTable.For(Context.Settings).Credits(quest, giverNation);
     }
 
@@ -347,6 +350,7 @@ public sealed partial class ClientSession
         SendQuestState();
         SystemMessage($"Task accepted: {QuestTitle(quest)}.", SystemMessageKind.Prompt);
         Log.Info(Tag, $"{Name} accepts quest {quest.Id} ({quest.Name})");
+        if (quest.Company.Length > 0) RoomStates.StoryPeople(this);
         if (quest.TravelTo != 0 && quest.TravelTo != Scene && Context.Data.Scenes.Exists(quest.TravelTo))
         {
             ForceLand = false;
@@ -406,25 +410,41 @@ public sealed partial class ClientSession
         RefreshQuestMarks();
     }
 
-    /// <summary>Open Bring steps whose article drops from this monster (its scene among the drop's scenes, or any land monster).</summary>
+    /// <summary>Open steps whose article drops from this monster (its scene among the drop's scenes, or any land monster; or that one
+    /// monster by name): Bring steps, and the trophy a Kill step wants to see. Each of the party who needs it gets his own.</summary>
     private void RollQuestDrops(MonsterDefinition monster)
     {
         foreach (QuestProgress progress in Character.Quests.ToList())
         {
-            if (QuestBook.TaskOf(progress) is not { Kind: QuestKind.Bring, Drops.Count: > 0 } quest) continue;
+            if (QuestBook.TaskOf(progress) is not { Kind: QuestKind.Bring or QuestKind.Kill, Drops.Count: > 0 } quest) continue;
             foreach (QuestDrop drop in quest.Drops)
             {
                 if (drop.Scenes.Count > 0 && !drop.Scenes.Contains(monster.Scene)) continue;
+                if (drop.Monster.Length > 0 && !DroppedBy(drop, monster)) continue;
                 int wanted = quest.Requires.Count > 0
                     ? quest.Requires.Where(item => item.Name == drop.Item).Select(item => Math.Max(1, item.Amount)).DefaultIfEmpty(0).Max()
                     : quest.Item == drop.Item ? quest.Count : 0;
                 if (Owned(drop.Item) >= wanted || !CombatRules.Chance(Math.Clamp(drop.ChancePercent, 0, 100))) continue;
-                if (!ReceiveUncapped(drop.Item, Context.Data.PhotoOf(drop.Item), 1, "(task article)")) continue;
+                if (!ReceiveUncapped(drop.Item, Context.Data.PhotoOf(drop.Item), 1, "(task article)"))
+                {
+                    // no room: a trophy one waits an hour for lies with the spoils until there is some
+                    if (drop.Monster.Length > 0) AddSpoil(monster, drop.Item);
+                    continue;
+                }
                 AnnounceGain(drop.Item, 1);
-                progress.Count = StandingProgress(quest, progress);
+                if (quest.Kind == QuestKind.Bring) progress.Count = StandingProgress(quest, progress); // a Kill step counts its kills
             }
         }
     }
+
+    private static bool DroppedBy(QuestDrop drop, MonsterDefinition monster)
+        => drop.Monster.Length == 0 || OpenVCO.Bots.Knowledge.TargetNames.SameCreature(drop.Monster, monster.Name);
+
+    /// <summary>This kill hands the article over as a sure trophy (RollQuestDrops), so the spoils hold no second one.</summary>
+    private bool SureTrophy(MonsterDefinition monster, string item)
+        => Character.Quests.Any(progress => QuestBook.TaskOf(progress) is { Kind: QuestKind.Bring or QuestKind.Kill } quest
+            && quest.Drops.Any(d => d.Item == item && d.Monster.Length > 0 && d.ChancePercent >= 100 && DroppedBy(d, monster) && (d.Scenes.Count == 0 || d.Scenes.Contains(monster.Scene)))
+            && quest.Requires.Any(r => r.Name == item && Owned(item) < Math.Max(1, r.Amount)));
 
     public void OnSeaNpcSunk(string name) => CountKill(0, name);
 
@@ -436,23 +456,40 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} wins the boarding of the {ship}");
     }
 
-    private void CountBoarding(string ship)
+    /// <summary>Battle quests: a quest battle at sea won (SeaWorld.QuestBattles: its ships that must fall are gone), for the
+    /// captain and his party in the sea copy, counted like a boarding.</summary>
+    public void OnBattleWon(string battle)
+    {
+        foreach (ClientSession mate in PartyRecipients()) mate.CountBoarding(battle, QuestKind.Battle);
+        Log.Info(Tag, $"{Name} wins the battle: {battle}");
+    }
+
+    /// <summary>The names of the open Battle and Board steps (the quest battles of data/game/sea-battles.json answer them).</summary>
+    public IEnumerable<string> OpenBattleTargets()
+    {
+        foreach ((QuestDefinition quest, QuestProgress progress) in RecordedQuests())
+            if (quest.Kind is QuestKind.Battle or QuestKind.Board && progress.Count < Math.Max(1, quest.Count) && quest.TargetName.Length > 0)
+                yield return quest.TargetName;
+    }
+
+    private void CountBoarding(string ship, QuestKind kind = QuestKind.Board)
     {
         var recorded = RecordedQuests().ToList();
         bool changed = false;
         for (int row = 0; row < recorded.Count; row++)
         {
             (QuestDefinition quest, QuestProgress progress) = recorded[row];
-            if (quest.Kind != QuestKind.Board || progress.Count >= quest.Count || !NameMatches(quest.TargetName, ship)) continue;
+            if (quest.Kind != kind || progress.Count >= quest.Count || !NameMatches(quest.TargetName, ship)) continue;
             progress.Count++;
             ReportProgress(row, progress.Count);
-            SystemMessage(progress.Count >= quest.Count ? $"{QuestTitle(quest)}: done. Return for your reward."
-                : $"{QuestTitle(quest)}: {progress.Count}/{quest.Count} ships taken.", SystemMessageKind.Prompt);
+            SystemMessage(progress.Count >= quest.Count ? StepDone(quest)
+                : $"{progress.Count}/{quest.Count} ships taken: {QuestTitle(quest)}.", SystemMessageKind.Prompt);
             changed = true;
         }
         if (!changed) return;
         RefreshQuestMarks();
         Save();
+        FinishOnTheSpot();
     }
 
     /// <summary>"marked spot in Lisbon Suburb": a Dig quest's place, as its objective, journal link and tracker name it.</summary>
@@ -508,10 +545,11 @@ public sealed partial class ClientSession
         progress.Count = quest.Count;
         int row = RecordedQuests().ToList().FindIndex(p => p.Progress == progress);
         if (row >= 0) ReportProgress(row, progress.Count);
-        SystemMessage($"{QuestTitle(quest)}: you dig it up. Return for your reward.", SystemMessageKind.Prompt);
+        SystemMessage(quest.OnTheSpot ? $"{QuestTitle(quest)}: you dig it up." : $"{QuestTitle(quest)}: you dig it up. Return for your reward.", SystemMessageKind.Prompt);
         RefreshQuestMarks();
         Save();
         Log.Info(Tag, $"{Name} digs up quest {quest.Id}'s find at treasure spot {spot.Id}");
+        FinishOnTheSpot();
     }
 
     /// <summary>Learn quests: a lesson bought from a Skill Tutor (a new skill or a stunt level) counts.</summary>
@@ -545,10 +583,12 @@ public sealed partial class ClientSession
             if (quest.Kind != QuestKind.Visit || progress.Count >= quest.Count || quest.Scene != scene) continue;
             progress.Count = quest.Count;
             ReportProgress(row, progress.Count);
-            SystemMessage($"{QuestTitle(quest)}: done. Return for your reward.", SystemMessageKind.Prompt);
+            SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
             changed = true;
         }
-        if (changed) Save();
+        if (!changed) return;
+        Save();
+        FinishOnTheSpot();
     }
 
     private bool QuestHunts(QuestDefinition quest, int monsterId, string name)
@@ -563,13 +603,17 @@ public sealed partial class ClientSession
     /// say "Falcon Armed Ship" for the "Cape of Good Hope Falcon Armed Ship").</summary>
     private static bool NameMatches(string wanted, string name) => QuestNames.Matches(wanted, name);
 
+    /// <summary>A ship a company's open task asks for, by that task's words.</summary>
+    public bool CompanyShip(string wanted) => RecordedQuests().Any(row => row.Quest.Company.Length > 0
+        && (row.Quest.TargetName == wanted || row.Quest.Targets.Any(target => target.Name == wanted)));
+
     /// <summary>The names the unfinished hunts in the captain's journal still ask for (SeaWorld.QuestShipFor looks for pirate
     /// ships among them).</summary>
     public IEnumerable<string> OpenShipTargets()
     {
         foreach ((QuestDefinition quest, QuestProgress progress) in RecordedQuests())
         {
-            if (quest.Kind != QuestKind.Kill || progress.Count >= quest.Count) continue;
+            if (quest.Kind is not (QuestKind.Kill or QuestKind.Board) || progress.Count >= quest.Count) continue;
             if (quest.Targets.Count == 0)
             {
                 if (quest.TargetName.Contains("Ship", StringComparison.OrdinalIgnoreCase)) yield return quest.TargetName;
@@ -590,7 +634,9 @@ public sealed partial class ClientSession
             if (quest.Kind != QuestKind.Kill || progress.Count >= quest.Count) continue;
             if (quest.Targets.Count > 0)
             {
-                QuestItem? hit = quest.Targets.FirstOrDefault(t => NameMatches(t.Name, name)
+                // the target that names it best, also when that one is full: a Viking Lord is no "Viking" (quest 849)
+                List<string> meant = QuestNames.Best(quest, name);
+                QuestItem? hit = quest.Targets.FirstOrDefault(t => meant.Contains(t.Name)
                     && (progress.Counts?.GetValueOrDefault(t.Name) ?? 0) < Math.Max(1, t.Amount));
                 if (hit == null) continue;
                 progress.Counts ??= [];
@@ -600,9 +646,10 @@ public sealed partial class ClientSession
             progress.Count++;
             ReportProgress(row, progress.Count);
             if (progress.Count >= quest.Count)
-                SystemMessage($"{QuestTitle(quest)}: done. Return for your reward.", SystemMessageKind.Prompt);
+                SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
         }
         Save();
+        FinishOnTheSpot();
     }
 
     public void OnNpcTalked(int npcId)
@@ -624,7 +671,7 @@ public sealed partial class ClientSession
             QuestDefinition? quest = QuestBook.TaskOf(progress);
             if (quest == null || quest.ReturnTo != npcId || !QuestSatisfied(quest, progress)) continue;
             // the new window asks which article it shall be (ClientSession.TalkPage)
-            if (ChoosesReward(quest)) continue;
+            if (quest.DoneTalk.Count > 0 || ChoosesReward(quest)) continue;
             CompleteQuest(quest, progress);
         }
     }
@@ -751,7 +798,7 @@ public sealed partial class ClientSession
 
     private bool QuestAvailable(QuestDefinition quest, bool lockedToo)
     {
-        if (!QuestOpen(quest) || QuestBook.IsHidden(quest.Id)) return false;
+        if (!QuestOpen(quest) || QuestBook.IsHidden(quest.Id) || !CompanyAllows(quest)) return false;
         if (quest.StepOf != 0 && QuestActive(quest.StepOf)) return false;
         if (quest.MoveRequired > 0 && (ActiveShip.LevelMove < quest.MoveRequired ||
             Character.Quests.Any(p => QuestBook.TaskOf(p)?.MoveRequired > 0) ||
@@ -770,12 +817,13 @@ public sealed partial class ClientSession
 
     /// <summary>The Ares tasks an NPC would give this captain if only his skills were higher: listed with what is missing.</summary>
     public IEnumerable<QuestDefinition> LockedAt(int npc)
-        => QuestBook.ByGiver[npc].Where(quest => quest.Category == "Ares" && MissingSkills(quest).Count > 0 && QuestAvailable(quest, lockedToo: true));
+        => QuestBook.ByGiver[npc].Where(quest => (quest.Category == "Ares" || quest.Company.Length > 0) && MissingSkills(quest).Count > 0 && QuestAvailable(quest, lockedToo: true));
 
     /// <summary>What is missing for a task, in words ("needs Sea Battle 31 and a weapon skill of 31").</summary>
     public string MissingWords(QuestDefinition quest)
     {
         var missing = MissingSkills(quest);
+        if (quest.Company.Length > 0) return "needs " + string.Join(", ", missing.Select(gate => $"{(gate.Key.Length == 0 ? "Weapon skill" : QuestSkillName(gate.Key))} {gate.Want}"));
         int sea = missing.FirstOrDefault(gate => gate.Key == "SKILL_SEABATTLE").Want, weapon = missing.FirstOrDefault(gate => gate.Key.Length == 0).Want;
         if (sea > 0 && weapon > 0) return $"needs Sea Battle {sea} and a weapon skill of {weapon}";
         if (sea > 0) return $"needs Sea Battle {sea}";
@@ -955,7 +1003,7 @@ public sealed partial class ClientSession
     /// 0.70 role names in the text become "Nico the Skill Tutor", NpcNames.Personalize).</summary>
     public IEnumerable<NpcDefinition> QuestNpcs(QuestDefinition quest)
     {
-        bool npcTarget = quest.Kind is QuestKind.Talk or QuestKind.Deliver || quest.Kind == QuestKind.Bring && quest.Target != 0;
+        bool npcTarget = quest.Kind is QuestKind.Talk or QuestKind.Deliver or QuestKind.Sell || quest.Kind == QuestKind.Bring && quest.Target != 0;
         foreach (int id in new[] { quest.Giver, npcTarget ? quest.Target : 0, quest.ReturnTo }.Distinct())
             if (id > 0 && Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc)) yield return npc;
     }
@@ -1012,7 +1060,7 @@ public sealed partial class ClientSession
         string words = ClosingWords(quest);
         string ending = quest.EndingKey.Length > 0 || quest.Ending.Length > 0 ? Personal(QuestText(quest.EndingKey, quest.Ending), QuestNpcs(quest)) : "";
         // the new window shows them as a page of its own (RememberDone, below)
-        if (!TalkPages) SystemMessage(words);
+        if (!TalkPages && quest.ReturnTo != 0) SystemMessage(words);
         // the last step of a 0.70 story: its ending summary (task.ini <story>9000)
         if (!TalkPages && ending.Length > 0) SystemMessage(ending, SystemMessageKind.Information);
         // soundlist.ini SE3011 "task completed"; the line itself goes to the notice box without the skill-up sound
@@ -1028,6 +1076,9 @@ public sealed partial class ClientSession
         if (quest.RewardTitle.Length > 0) GrantTitle(quest.RewardTitle);
         if (quest.Reputation > 0) GainReputation(quest.Reputation);
         GrantQuestSlots(quest);
+        GrantCompany(quest);
+        RoomStates.QuestDone(this);
+        if (quest.Company.Length > 0) RoomStates.StoryPeople(this);
         foreach ((string nation, int amount) in QuestAmity(quest))
         {
             ChangeNationAmity(nation, amount);
@@ -1048,7 +1099,7 @@ public sealed partial class ClientSession
             else if (next.MinLevel > ProfessionLevel && QuestOpen(next))
                 SystemMessage($"The story goes on at profession level {next.MinLevel}: {(Context.Data.Npcs.TryGetValue(next.Giver, out NpcDefinition? by) ? by.Called : "its giver")} will have the next task for you then.", SystemMessageKind.Information);
         }
-        if (TalkPages) RememberDone(quest, rewards.Select(item => Article(item, false, "")).ToList(), paid, words, ending);
+        if (TalkPages && quest.ReturnTo != 0) RememberDone(quest, rewards.Select(item => Article(item, false, "")).ToList(), paid, words, ending);
         return true;
     }
 

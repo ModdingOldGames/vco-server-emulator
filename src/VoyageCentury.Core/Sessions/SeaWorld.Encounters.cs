@@ -97,7 +97,7 @@ public sealed partial class SeaWorld
             else if (!captain.AtSea || captain.Scene != pending.Scene || captain.SeaSunk)
                 Withdraw(pending, "SceneChange", pending.Quarry ? "You lose sight of the ship you are looking for." : "The pirates lose sight of you.");
             else if (pending.Quarry && (now >= pending.Deadline || captain.AttackedAt != pending.AttackedMark
-                || (captain.Mover != null && Distance(pending.X, pending.Z, captain.Mover.Now().X, captain.Mover.Now().Z) > Combat.Encounters.EscapeDistance)))
+                || (captain.Mover != null && Distance(pending.X, pending.Z, captain.Mover.Now().X, captain.Mover.Now().Z) > Combat.Encounters.SlipDistance)))
                 Withdraw(pending, "Quarry", "The ship you are looking for sails out of sight.");
             else if (captain.AttackedAt != pending.AttackedMark)
             {
@@ -106,7 +106,7 @@ public sealed partial class SeaWorld
                 captain.SeaEvent(0, "Fight", pending.Rank, pending.Count);
                 StartFight(pending, now, "Battle is joined: the pirates attack!");
             }
-            else if (captain.Mover != null && Distance(pending.X, pending.Z, captain.Mover.Now().X, captain.Mover.Now().Z) > Combat.Encounters.EscapeDistance)
+            else if (captain.Mover != null && Distance(pending.X, pending.Z, captain.Mover.Now().X, captain.Mover.Now().Z) > Combat.Encounters.SlipDistance)
                 Withdraw(pending, "Fled", "You slip away before the pirates close in.");
             else if (now >= pending.Deadline)
             {
@@ -188,7 +188,8 @@ public sealed partial class SeaWorld
         {
             int usual = EncounterRank(session, region, false);
             if (!TradeRules.TurnsAway(rules, session.SkillLevel("SKILL_SEABATTLE"), Combat.RankOf(usual).Level))
-                wanted.RemoveAll(w => rules.EncounterKinds.Any(kind => QuestNames.Matches(w, Name(usual, kind))));
+                // a company's task has no goods along, and raiders seldom trouble an empty hold: its ship is sighted all the same
+                wanted.RemoveAll(w => !session.CompanyShip(w) && rules.EncounterKinds.Any(kind => QuestNames.Matches(w, Name(usual, kind))));
         }
         var ships = new List<(int Rank, string Kind)>();
         for (int rank = region.MinRank; rank <= region.MaxRank; rank++)
@@ -208,6 +209,12 @@ public sealed partial class SeaWorld
         string name = $"the {prefix} {Combat.RankOf(ship.Rank).Name} {ship.Kind} Ship";
         // the name the task counts, the strength (and with it experience and loot) of a pirate his ship can meet
         int strength = TradeRules.QuestShipRank(rules, ship.Rank, session.ShipTier);
+        // a company sends traders and scholars too: she fights as her captain can, whatever flag she flies
+        if (session.OpenShipTargets().Any(w => session.CompanyShip(w) && QuestNames.Matches(w, name)))
+        {
+            int able = (session.SkillLevel("SKILL_SEABATTLE") + session.SkillLevel("SKILL_NAVIGATE")) / 2;
+            while (strength > 1 && Combat.RankOf(strength).Level > able) strength--;
+        }
         _quarryQuiet[session] = now + rules.CooldownSeconds * 1000L;
         var pending = new PendingEncounter
         {
@@ -409,14 +416,31 @@ public sealed partial class SeaWorld
         SpawnEncounter(session, pending, now);
     }
 
+    /// <summary>Where a fight's first ship appears, seen from the captain: ahead of him or abeam (within 100 degrees of his
+    /// course), never behind his back (Soldier96 2026-12-26).</summary>
+    private double StartBearing(ClientSession session)
+    {
+        double heading = (session.Mover?.HeadingNow() ?? 0) * Math.PI / 1800.0;
+        return heading + (Random.NextDouble() * 2 - 1) * (100.0 * Math.PI / 180.0);
+    }
+
+    /// <summary>The i-th ship of a group: the first at the start distance, the others fanned out behind it, alternately left and
+    /// right, 30 further and about 25 aside each.</summary>
+    private (double Angle, float Distance) GroupPlace(double baseAngle, int i)
+    {
+        float distance = Combat.Encounters.SpawnDistance + i * 30f;
+        int side = i % 2 == 1 ? 1 : -1;
+        double angle = baseAngle + side * ((i + 1) / 2) * (25.0 / Math.Max(1f, distance));
+        return (angle, distance);
+    }
+
     private void SpawnEncounter(ClientSession session, PendingEncounter pending, long now)
     {
         (float x, float z) = session.Mover!.Now();
-        double baseAngle = Random.NextDouble() * Math.PI * 2;
+        double baseAngle = StartBearing(session);
         for (int i = 0; i < Math.Max(1, pending.Count); i++)
         {
-            double angle = baseAngle + i * 0.45;
-            float distance = Combat.Encounters.SpawnDistance + i * 12f;
+            (double angle, float distance) = GroupPlace(baseAngle, i);
             float sx = x + (float)Math.Sin(angle) * distance, sz = z + (float)Math.Cos(angle) * distance;
             (sx, sz) = Afloat(session.Scene, sx, sz);
             SeaNpcDefinition definition = EncounterShip(pending.Navy, pending.Prefix, pending.Rank,

@@ -113,6 +113,8 @@ always accept; others join captains of a reasonable level; a bot keeping a stall
 In the party:
 
 - Bots follow you in a V behind you on foot, and spread out astern of your ship at sea. They follow you between areas.
+- At sea they keep your speed while they follow, whatever ship they sail. In a fight each sails as her own ship can, and one
+  that is badly hit falls back behind you. A Medic mends your ship with the hull of his own, but only while his is the sounder.
 - Team chat orders (from the leader): **follow**, **stay**, **attack** (your target), **assist**, **leave**, **status**,
   **help** and **summon** (or "tp"). Start with "all", "bots" or a bot's name to address them.
 - **summon** brings a bot to your side; a bot in a fight finishes it first (at most 45 seconds) and says so.

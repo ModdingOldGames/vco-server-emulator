@@ -116,13 +116,14 @@ public sealed partial class Generator
     private void AddPartnerReward(int questId, string reward, string partner)
     {
         QuestOut? quest = _quests.FirstOrDefault(q => q.Id == questId);
-        if (quest?.RewardItems is not { Count: 1 } rewards || rewards[0].Name != reward || _client.Name(partner) is not { } name) return;
+        if (quest?.RewardItems is not { } rewards || rewards.FindIndex(r => r.Name == reward) is not (>= 0 and var at) || rewards.Any(r => r.Name == partner)
+            || _client.Name(partner) is not { } name) return;
         EnsureItem(partner, PlaceholderPhoto, 1000, "Task", 13, 1, $"0.70 namelist {partner} '{name}' [high: name]; the other sex's cut of {reward}, the same in every number [design]");
         // the same article in every number, whatever pass gave it
         _goods[partner] = new GoodsOut { Photo = _goods[reward].Photo, Price = _goods[reward].Price, Heal = _goods[reward].Heal, ShopPrice = _goods[reward].ShopPrice };
         _itemProps[partner] = new Dictionary<string, object>(_itemProps[reward]);
         if (_researchProps.TryGetValue(reward, out var researched)) _researchProps[partner] = new(researched);
-        rewards.Add(new QuestItemOut { Name = partner, Amount = 1 });
+        rewards.Insert(at + 1, new QuestItemOut { Name = partner, Amount = 1, Choice = rewards[at].Choice });
         quest.RewardChoice = true;
         quest.Source += $"; the man's or the woman's cut, {partner} added [design]";
     }

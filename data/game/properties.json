@@ -913,5 +913,15 @@
   { "Name": "NeedWork", "Type": "U32" },
   { "Name": "NeedWorkLevel", "Type": "U32" },
   { "Name": "WhistlePet", "Type": "String" },
-  { "Name": "WhistlePetLevel", "Type": "U32" }
+  { "Name": "WhistlePetLevel", "Type": "U32" },
+  { "Name": "AddStallSellMax", "Type": "U32" },
+  { "Name": "AddStallBuyMax", "Type": "U32" },
+  { "Name": "NoUse", "Type": "U32" },
+  { "Name": "FitCells", "Type": "String" },
+  { "Name": "PetGear", "Type": "String" },
+  { "Name": "ShipParts", "Type": "String" },
+  { "Name": "TwoHanded", "Type": "U32" },
+  { "Name": "OffHandReady", "Type": "U32" },
+  { "Name": "OffHandBlow", "Type": "U32" },
+  { "Name": "S/Company", "Type": "U32" }
 ]

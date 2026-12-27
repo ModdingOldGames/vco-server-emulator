@@ -325,6 +325,41 @@ public sealed class CraftingAuditTests
             Assert.Contains(tool, sold);
     }
 
+    [Client070InstallFact]
+    public void No_shop_sells_a_drawing_or_recipe_that_teaches_nothing()
+    {
+        bool Paper(string key) => Data.NameOf(key) is var name && (name.Contains("Drawing", StringComparison.Ordinal) || name.EndsWith("Recipe", StringComparison.Ordinal));
+        List<(NpcDefinition Npc, string Key)> papers = Data.Npcs.Values.Where(npc => npc.Shop != null)
+            .SelectMany(npc => npc.Shop!.Values.SelectMany(page => page).Where(key => Book.IsDrawing(key) || Paper(key)).Select(key => (npc, key))).ToList();
+        Assert.True(papers.Count > 100, $"only {papers.Count} drawings on the shelves");
+        var useless = papers.Where(p => !Book.IsDrawing(p.Key) || !Book.TaughtBy(p.Key).Any()).Select(p => $"{p.Npc.Id} {p.Npc.Name} in {p.Npc.Scene}: {Data.NameOf(p.Key)} {p.Key}").ToList();
+        Assert.True(useless.Count == 0, string.Join("\n", useless));
+        // off the shelves since 2026-12-26; players may own some, so names and prices stay
+        foreach (string key in new[] { "IDName00003658", "IDName00003664", "IDName00003758", "IDName00003761" })
+            Assert.True(Data.NameOf(key) != key && Data.ShopPriceOf(key) > 0 && Data.SellBackOf(key) > 0, key);
+        // what the four belong to is still made with the skill alone
+        foreach (string made in new[] { "IDName00003659", "IDName00003665", "IDName00000655", "IDName00000667" })
+            Assert.Equal("", Book.ByName[made].Drawing);
+    }
+
+    [Client070InstallFact]
+    public void No_shop_shows_a_drawing_under_two_tabs_or_twice_and_every_family_has_its_drawing()
+    {
+        List<NpcDefinition> shops = Data.Npcs.Values.Where(npc => npc.Shop != null).ToList();
+        Assert.True(shops.Count > 100, $"only {shops.Count} shops");
+        var twice = shops.SelectMany(npc => npc.Shop!.Values.SelectMany(page => page)
+            .Where(key => Book.IsDrawing(key) || Data.NameOf(key).EndsWith("Drawing", StringComparison.Ordinal) || Data.NameOf(key).EndsWith("Recipe", StringComparison.Ordinal))
+            .GroupBy(key => key).Where(same => same.Count() > 1).Select(same => $"{npc.Id} {npc.Name} in {npc.Scene}: {Data.NameOf(same.Key)}")).ToList();
+        Assert.True(twice.Count == 0, string.Join("\n", twice));
+        // no shop lost one over it: whoever sells an article of the family still sells the drawing
+        foreach ((string drawing, string baseItem) in Book.DrawingBases)
+        {
+            var family = Book.TaughtBy(drawing).Select(recipe => recipe.Name).Append(baseItem).ToHashSet();
+            Assert.All(shops.Where(npc => npc.Shop!.Values.Any(page => page.Any(family.Contains))), npc =>
+                Assert.True(npc.Shop!.Values.Any(page => page.Contains(drawing)), $"{npc.Id} {npc.Name} in {npc.Scene}: no {Data.NameOf(drawing)}"));
+        }
+    }
+
     [ClientInstallFact]
     public async Task Harvesting_takes_several_ripe_plants_and_Split_takes_an_outfit_apart()
     {
@@ -397,5 +432,83 @@ public sealed class CraftingAuditTests
             Assert.Equal(5 + 30 / 2, s.PoisonTickDamage(1));
         }
         await Pump(client, ClientSession.PoisonTickMilliseconds + 500);
+    }
+
+    /// <summary>Rapid Repair of Foundry and of Sewing: each mends its own kind only, all of it at every level, and every level
+    /// above the first takes 20 s off the wait (300 s to 120 s) for the same 200 SP.</summary>
+    [ClientInstallTheory]
+    [InlineData("US_FOUNDRY3", "SKILL_FOUNDRY", "itrepairarms")]
+    [InlineData("US_SEWING3", "SKILL_SEWING", "itrepairwear")]
+    public async Task Rapid_repair_mends_its_own_kind_and_waits_less_with_each_level(string key, string skill, string account)
+    {
+        using GameClient client = await JoinAsync(account);
+        Dictionary<string, DateTime> ready;
+        lock (World.Sync) // the server lists a captain only after it has sent him the scene; without the lock he may be missing
+            ready = (Dictionary<string, DateTime>)typeof(ClientSession)
+                .GetField("_skillReady", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(Session(client))!;
+        bool weapons = key == "US_FOUNDRY3";
+        string Piece(Func<int, bool> kind) => Data.Items.Goods.Keys.First(name => kind(ItemCatalog.Number(name, "Kind"))
+            && ItemCatalog.Number(name, "DFGMax") > 20 && ItemCatalog.Number(name, "Unrepairable") == 0);
+        string clothes = Piece(kind => kind == 3), hat = Piece(kind => kind == 4);
+        string[] arms = [Piece(kind => kind == 5), Piece(kind => kind == 7)];
+        for (int level = 1; level <= 10; level++)
+            lock (World.Sync)
+            {
+                ClientSession s = Session(client);
+                s.GrantSkill(skill, 60);
+                s.Character.UniqueSkills.RemoveAll(e => e.Key == key);
+                s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = level });
+                var worn = new Dictionary<int, ItemStack> { [1] = new() { Name = clothes, Amount = 1, Wear = 20 }, [2] = new() { Name = hat, Amount = 1, Wear = 20 }, [5] = new() { Name = arms[0], Amount = 1, Wear = 20 }, [6] = new() { Name = arms[1], Amount = 1, Wear = 20 } };
+                s.Bags[ViewId.Equipped] = worn;
+                ready.Remove(key);
+                typeof(ClientSession).GetProperty("MaxSp")!.SetValue(s, Math.Max(s.MaxSp, 250));
+                s.SetSp(s.MaxSp);
+                int sp = s.Sp;
+                Assert.True(sp >= 200, "SP " + sp);
+                s.UseUniqueSkill(s.Character.UniqueSkills.FindIndex(e => e.Key == key));
+                Assert.Equal(weapons ? 20 : 0, worn[1].Wear);
+                Assert.Equal(weapons ? 20 : 0, worn[2].Wear); // the hat goes with the clothes
+                Assert.Equal(weapons ? 0 : 20, worn[5].Wear);
+                Assert.Equal(weapons ? 0 : 20, worn[6].Wear);
+                Assert.Equal(200, sp - s.Sp);
+                int wait = 300 - 20 * (level - 1);
+                Assert.InRange((ready[key] - GameClock.UtcNow).TotalSeconds, wait - 3, wait + 1); // game time: other tests jump the clock
+                // not again before that
+                worn[1].Wear = worn[5].Wear = 20;
+                s.SetSp(s.MaxSp);
+                s.UseUniqueSkill(s.Character.UniqueSkills.FindIndex(e => e.Key == key));
+                Assert.Equal(40, worn[1].Wear + worn[5].Wear);
+            }
+        await Pump(client);
+        Assert.Contains(Scripts(client), m => m.Text.Contains($"UniqueSkillReload {key} 300000"));
+        Assert.Contains(Scripts(client), m => m.Text.Contains($"UniqueSkillReload {key} 120000"));
+    }
+
+    /// <summary>Armor Maintenance (US_SEWING2) spares clothes and hats 5 % of the wear a level, and no weapon.</summary>
+    [ClientInstallFact]
+    public async Task Armor_maintenance_spares_clothes_and_hats()
+    {
+        using GameClient client = await JoinAsync("ithatcare");
+        var wearDown = typeof(ClientSession).GetMethod("WearDown", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        lock (World.Sync)
+        {
+            ClientSession s = Session(client);
+            s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_SEWING2", Level = 10 });
+            foreach (int kind in new[] { 3, 4, 5 })
+            {
+                string name = Data.Items.Goods.Keys.First(n => ItemCatalog.Number(n, "Kind") == kind && ItemCatalog.Number(n, "DFGMax") > 20 && ItemCatalog.Number(n, "Unrepairable") == 0);
+                var piece = new ItemStack { Name = name, Amount = 1 };
+                s.Bags[ViewId.Equipped] = new Dictionary<int, ItemStack> { [1] = piece };
+                int lost = 0;
+                for (int i = 0; i < 600; i++)
+                {
+                    piece.Wear = 0;
+                    wearDown.Invoke(s, [1, piece, 1, ViewId.Equipped]);
+                    lost += piece.Wear;
+                }
+                if (kind == 5) Assert.Equal(600, lost);
+                else Assert.InRange(lost, 210, 390);
+            }
+        }
     }
 }

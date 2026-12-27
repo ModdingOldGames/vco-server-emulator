@@ -120,6 +120,17 @@ their evidence and `CashShopPolicy` takes them off every shelf (AGENTS.md "No ti
   and the High-level Carronade order 30 % cannon hits, as their article texts say (the effect texts say 150 and 40). The
   Low-level and Secondary Assault Potions add 0.25 and 0.5 movement (`MoveSpeedHundredths`). Windspeed Medicine (flag `Party`)
   also reaches the living team members in the same scene and copy. The client shows the corrected numbers (RebornTips).
+* **Bombardment Evading** (BF0021, 20 navy hats): "Bombardment Hitting Rate reduced by 15%" is the enemy's rate, so it is
+  `ShipDodgePercent` 15. Until 2026-12-26 it was -15 on the wearer's own guns (Soldier96).
+* **Skills of articles in the tooltip** (506 articles, 106 skills): the client writes under "Skill: ..." what the skill does and how it
+  is used, from the effect values (`article-skills.json`, OpenVCO.Formats `ArticleSkill`; test ArticleSkillTests). Where 0.70
+  promises more than the server does, the sentence keeps to what the server does:
+  - The debuff chance of 12 weapon skills (BF0783-0785, 0789, 0791, 0793, 0798-0800, 0804-0806: 10 % to weaken the target for 15 s) and
+    the immunity of BF0180 and BF0190 do not work while worn: a worn skill gives its stats only.
+  - Physique, Willpower and Reaction (Dragon's Stamina, BF2129-2136) stand on the character sheet, no fight reads them.
+  - BF0100 lacks its 100 % HP recovery: its 0.70 text says "revovery" and the parser misses it.
+  - BF2132 and BF2136 have Physique 200 and 400 where the row of ranks gives 20 and 40; the 0.70 text has the slip.
+  - Attack speed does not count against players.
 * **Christmas foods** (Christmas Elk Hunt only, never on a shelf): the cake restores 1,500 HP at once; Gingerbread gives BF0751,
   60 s immune, but debuffs another player causes get through (flag `NotInPvp`, `ApplyBuff(byPlayer)`); the pudding does nothing,
   and its tooltip says so instead of promising that nothing is lost on death.
@@ -161,8 +172,9 @@ Code: `Sessions/ClientSession.Effects.cs`, `Data/WorkStunts.cs` (`Passive`, `Lev
   Splash Attack (a volley also hits ships within N units of its target for 50 % [server]), Aim (Potshot under way), Greek
   Fire (Fire Thrower burn +N %), Waterproof Cabin (mine damage taken -N %), Rapidly Lay Mines (lay interval 5 s [server]
   -N s), Enhanced Water Mines (+50/100/150 %), Shock Wave (radius +10/30/50 %) - all in docs/sea-combat.md section 6d;
-  land (`Sessions/ClientSession.LandStunts.cs`) - Enhanced Launch Stab (Launch Stab slows the swings by 50 % [server]
-  unless learned), Swift (Combo Hit, 20 s: +3 damage a landed blow, a miss clears it - 50 % chance to keep it with
+  land (`Sessions/ClientSession.LandStunts.cs`) - Enhanced Launch Stab (Launch Stab slows the swings by 20 % [server]
+  unless learned; learned, it raises attack by 17 % + 1 % a level instead of 20 % + 2 %; the gain counts for ordinary
+  blows only, not for skill blows, and counts the target's defence up to 20 % of the own attack [server]), Swift (Combo Hit, 20 s: +3 damage a landed blow, a miss clears it - 50 % chance to keep it with
   Swift), Enhanced Defensive Stance / Enhanced Kiss of the Holy Gun (the stance / Holy Gun state holds while moving; the
   Holy Gun stops the gun's Rapid Fire second hit unless enhanced), Courage (Morale, 60 s: damage paid with SP at 2 HP a
   point, Courage 3/4/5), Proficiency (Tornado Slash: every enemy within 6 units [server] for 70/80/90 %, +3/6/9 % with a
@@ -188,7 +200,7 @@ Code: `Sessions/ClientSession.Effects.cs`, `Data/WorkStunts.cs` (`Passive`, `Lev
 | source | buffs |
 |---|---|
 | articles (right-click in the bag) | see section 2 |
-| antidotes (Low/Secondary/High Antidote) | cure every Poison-flagged debuff |
+| antidotes (Low/Secondary/High Antidote; also IDName00003657, the Secondary Antidote that Alchemy makes) | cure every Poison-flagged debuff |
 | land monsters (a landed blow) | snakes, spiders, scorpions, widows, toads...: Poisoned (ZhongDu1) 15 %; crabs, turtles, frogs, slime...: Slow down (HuanMan1) 15 %; instance/floor bosses (Leader, King, Chieftain, Dante, Harold, Minotaur, T-Rex...): Ripping / wounded / Armor Broken / Vertigo blow (3 s) 10 % [server: the client names these debuffs, not their casters] |
 | sea | ships of rank 6+ hitting you: Billow attack (hull) or Cyclone attack (sail) Lv1-3 by rank, 10 %, 60 s |
 | food | a crew with no provisions left catches scurvy: Blood poisoning Lv1 (2 sailors wounded / 30 s, 10 min) |

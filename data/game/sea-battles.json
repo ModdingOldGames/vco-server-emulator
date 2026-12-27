@@ -1,0 +1,553 @@
+{
+  "_comment": "Quest battles at sea (SeaWorld.QuestBattles): the Battle steps of the company quests and the named ships of their Board steps. A captain with the step open who sails within Radius of (X, Z) on the world map Map is asked; yes takes him and his party into a private open-sea copy. Ship stats: SeaContent.Pirate of Rank and Kind (seacombat.json), HullPercent/CannonsPercent/Sailors/Level overrides listed in docs/values/sea.csv. Winnable alone: SeaQuestBattleTests (fleet simulation, numbers in docs/sea-combat.md).",
+  "Battles": [
+    {
+      "Name": "Halcyon",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": 190,
+      "Z": -512,
+      "Radius": 30,
+      "Question": "The Halcyon is in sight, sailing for the coast of Portugal with nothing much aboard. Close in on her?",
+      "Begin": "You close in on the Halcyon. She has no guns run out. Throw your hooks and take her: if she sinks, what you came for sinks with her.",
+      "Sunk": "The Halcyon goes down, and what you came for with her. Her kind sails these waters often: come back in a few minutes.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Halcyon",
+              "MustFall": true,
+              "Rank": 1,
+              "Kind": "Smuggling",
+              "Fights": false,
+              "Level": 8,
+              "Sailors": 12,
+              "Captain": "Crowe",
+              "CaptainModel": 3201013,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9610601 (EIC); merchant, no guns: Grappling needs Sea Battle 2 and a hook [server]"
+    },
+    {
+      "Name": "Good Intent",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": 232,
+      "Z": -452,
+      "Radius": 30,
+      "Question": "The Good Intent is in sight, running south with all her sails up. Close in on her?",
+      "Begin": "You close in on the Good Intent. Penhale will not fight with guns. Throw your hooks and take her.",
+      "Sunk": "The Good Intent goes down with everything in her hold. Come back in a few minutes: another sail like her will come by.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Good Intent",
+              "MustFall": true,
+              "Rank": 3,
+              "Kind": "Smuggling",
+              "Fights": false,
+              "Level": 18,
+              "Sailors": 24,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9611401 (EIC) [server]"
+    },
+    {
+      "Name": "Prudence",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": 182,
+      "Z": -524,
+      "Radius": 30,
+      "Question": "The brig Prudence is in sight, working her way along the coast. Close in on her?",
+      "Begin": "You close in on the Prudence. The box is in her captain's cabin: throw your hooks and take her.",
+      "Sunk": "The Prudence goes down, and the box with her. Come back in a few minutes.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Prudence",
+              "MustFall": true,
+              "Rank": 2,
+              "Kind": "Smuggling",
+              "Fights": false,
+              "Level": 12,
+              "Sailors": 16,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9611603 (EIC rank 5) [server]"
+    },
+    {
+      "Name": "Bella Fortuna",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": -60,
+      "Z": -385,
+      "Radius": 30,
+      "Question": "The Bella Fortuna is in sight, a figurehead lashed under canvas on her deck. Close in on her?",
+      "Begin": "You close in on the Bella Fortuna. Her captain has been paid to hand the figurehead to nobody: throw your hooks and take it.",
+      "Sunk": "The Bella Fortuna goes down, and the figurehead with her. Come back in a few minutes.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Bella Fortuna",
+              "MustFall": true,
+              "Rank": 2,
+              "Kind": "Smuggling",
+              "Fights": false,
+              "Level": 14,
+              "Sailors": 18,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9621703 (Astrolabe rank 7) [server]"
+    },
+    {
+      "Name": "Belle Marguerite",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": 1390,
+      "Z": 36,
+      "Radius": 30,
+      "Question": "The Belle Marguerite is in sight off Tortue, Armand Dufresne at her wheel. Close in on her?",
+      "Begin": "The Belle Marguerite runs out her guns. Marguerite wants her husband alive: board her and take him on deck.",
+      "Sunk": "The Belle Marguerite goes down. Tortue will hear of it. Come back in a few minutes: Dufresne has another ship of that name.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Belle Marguerite",
+              "MustFall": true,
+              "Rank": 5,
+              "Kind": "Raiding",
+              "Level": 28,
+              "Sailors": 45,
+              "Captain": "Armand Dufresne",
+              "CaptainModel": 3201056,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9630801 (Sea Battle 60) [server]"
+    },
+    {
+      "Name": "Kornblume",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": -119,
+      "Z": -697,
+      "Radius": 30,
+      "Question": "The Kornblume lies in the sound, low in the water with rye. Close in on her?",
+      "Begin": "You close in on the Kornblume. The rye must stay dry: board her, do not sink her.",
+      "Sunk": "The Kornblume goes down, and the rye with her. Come back in a few minutes.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Kornblume",
+              "MustFall": true,
+              "Rank": 4,
+              "Kind": "Smuggling",
+              "CannonsPercent": 50,
+              "Level": 20,
+              "Sailors": 30,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9631603 (Sea Battle about 50) [server]"
+    },
+    {
+      "Name": "Merry Widow",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": 1378,
+      "Z": 44,
+      "Radius": 30,
+      "Question": "The Merry Widow is in sight off Tortue, an old man at her wheel and six others hardly younger. Close in on her?",
+      "Begin": "The Merry Widow comes about to meet you. Crane wants an honest fight: go across to his deck.",
+      "Sunk": "The Merry Widow goes down. Come back in a few minutes: Crane will not leave these waters.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Merry Widow",
+              "MustFall": true,
+              "Rank": 6,
+              "Kind": "Armed",
+              "CannonsPercent": 60,
+              "Level": 25,
+              "Sailors": 7,
+              "Captain": "Old Crane",
+              "CaptainModel": 3201012,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9631703 (Sea Battle about 72); a crew of seven [server]"
+    },
+    {
+      "Name": "the salt fleet off Corsica",
+      "Kind": "Battle",
+      "Map": 1000001,
+      "X": 12,
+      "Z": -356,
+      "Radius": 30,
+      "Question": "The salt fleet off Corsica is in sight, and four raiders are waiting for it. Hoist the black pennant and begin?",
+      "Begin": "Two Black Pennant ships take station on your flanks, and three salt boats from Ajaccio hold their course behind you. Two raiders are coming out of the haze.",
+      "Won": "The last raider is gone. The salt boats sail on to Genoa.",
+      "ReturnSeconds": 60,
+      "AllyDamagePercent": 50,
+      "Allies": [
+        {
+          "Name": "Black Pennant Gull",
+          "Rank": 3,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Wren",
+          "Rank": 3,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Ajaccio Salt Boat",
+          "Rank": 1,
+          "Kind": "Smuggling",
+          "Fights": false,
+          "Count": 3
+        }
+      ],
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Corsica Steel Tooth Raiding Ship",
+              "Rank": 3,
+              "Kind": "Raiding",
+              "Count": 2
+            }
+          ],
+          "StaggerSeconds": 15
+        },
+        {
+          "Message": "Two more raiders come round the cape.",
+          "Ships": [
+            {
+              "Name": "Corsica Steel Tooth Raiding Ship",
+              "Rank": 3,
+              "Kind": "Raiding",
+              "Count": 2
+            }
+          ],
+          "StaggerSeconds": 15
+        }
+      ],
+      "Source": "company quest 9630501 (Sea Battle 40, Navigate 20): 2 allies, 3 salt boats, 4 raiders; lost salt boats do not lose it [owner order 2026-12-26; strength server]"
+    },
+    {
+      "Name": "the blockade of Gibraltar",
+      "Kind": "Battle",
+      "Map": 1000001,
+      "X": 280,
+      "Z": -234,
+      "Radius": 30,
+      "Question": "Seven ships without a flag lie across the Strait of Gibraltar. Break the blockade?",
+      "Begin": "Three Black Pennant ships follow your mast. The small ships without a flag come first.",
+      "Won": "The big ship strikes and the Strait is open again.",
+      "ReturnSeconds": 60,
+      "AllyDamagePercent": 50,
+      "Allies": [
+        {
+          "Name": "Black Pennant Heron",
+          "Rank": 4,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Kestrel",
+          "Rank": 3,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Tern",
+          "Rank": 3,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        }
+      ],
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Unflagged Sloop",
+              "Rank": 2,
+              "Kind": "Raiding",
+              "Count": 3
+            }
+          ]
+        },
+        {
+          "Message": "Three more small ships close in.",
+          "Ships": [
+            {
+              "Name": "Unflagged Sloop",
+              "Rank": 2,
+              "Kind": "Raiding",
+              "Count": 3
+            }
+          ]
+        },
+        {
+          "Message": "The big ship without a flag comes out from under the rock.",
+          "Ships": [
+            {
+              "Name": "Unflagged Man-of-War",
+              "Rank": 4,
+              "Kind": "Armed"
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9630701 (Sea Battle 50, Navigate 25): 3 allies, 6 small then 1 big, all 7 must go [owner order 2026-12-26; strength server]"
+    },
+    {
+      "Name": "the line in the North Sea",
+      "Kind": "Battle",
+      "Map": 1000001,
+      "X": 112,
+      "Z": -602,
+      "Radius": 30,
+      "Question": "Eight hired ships bear down on the herring boats in the North Sea. Take your place in the line?",
+      "Begin": "Five Black Pennant ships stand in line with you, Nilde on your left, the herring boats behind. Eight hired ships come on, their flagship among them.",
+      "Won": "The hired flagship strikes her colours, and the others turn away. The herring boats go on fishing.",
+      "ReturnSeconds": 60,
+      "AllyDamagePercent": 50,
+      "Allies": [
+        {
+          "Name": "Black Pennant Nilde",
+          "Rank": 5,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Osprey",
+          "Rank": 4,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Shrike",
+          "Rank": 4,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Plover",
+          "Rank": 4,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Swift",
+          "Rank": 4,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Herring Boat",
+          "Rank": 1,
+          "Kind": "Smuggling",
+          "Fights": false,
+          "Count": 3
+        }
+      ],
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Hired Flagship",
+              "Rank": 5,
+              "Kind": "Armed",
+              "MustFall": true
+            },
+            {
+              "Name": "Hired Ship",
+              "Rank": 3,
+              "Kind": "Smuggling",
+              "Count": 7
+            }
+          ]
+        },
+        {
+          "Message": "The flagship strikes, but a second line comes out of the rain under another flag: the herring boats are not safe yet.",
+          "Ships": [
+            {
+              "Name": "Hired Flagship",
+              "Rank": 4,
+              "Kind": "Armed",
+              "MustFall": true
+            },
+            {
+              "Name": "Hired Ship",
+              "Rank": 3,
+              "Kind": "Smuggling",
+              "Count": 4
+            }
+          ],
+          "StaggerSeconds": 15
+        }
+      ],
+      "Source": "company quest 9631001 (Sea Battle 72, Navigate 36): 5 allies, Nilde on the left, herring boats behind, 8 hired ships, then a second line of a rank-4 flagship and 4 hired ships, one every 15 s (rank 5 + 5 at once: the weaker captain lost both tries) (the battle took a usual captain 33 s with full hull: coordinator 2026-12-26); won when the second flagship strikes [owner order 2026-12-26; strength server]"
+    },
+    {
+      "Name": "the fleet without friends off Sicily",
+      "Kind": "Battle",
+      "Map": 1000001,
+      "X": -52,
+      "Z": -292,
+      "Radius": 30,
+      "Question": "The fleet without friends lies off Sicily, and the guns are loaded. Begin?",
+      "Begin": "No ship sails with you. Ahead lie a few boats with brown sails.",
+      "Won": "The last escort ship is gone. The fishing boats from Algiers make for home.",
+      "ReturnSeconds": 60,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Algiers Fishing Boat",
+              "Rank": 1,
+              "Kind": "Smuggling",
+              "Fights": false,
+              "Count": 4,
+              "HullPercent": 300
+            }
+          ]
+        },
+        {
+          "AfterSeconds": 30,
+          "OnFirstHit": true,
+          "Protect": true,
+          "Message": "The last page is here. Under 'against whom' it says: forty boats of fishermen from Algiers. Their escort turns on you.",
+          "Ships": [
+            {
+              "Name": "Hired Escort",
+              "Rank": 4,
+              "Kind": "Raiding",
+              "Count": 1
+            },
+            {
+              "Name": "Hired Escort",
+              "Rank": 4,
+              "Kind": "Raiding",
+              "Count": 1
+            }
+          ],
+          "StaggerSeconds": 50
+        }
+      ],
+      "Source": "company quest 9631121 (Sea Battle 82, Navigate 41): no allies; the page after the first hit or 30 s; the boats can no longer be hit; won when the escort of 2 is gone; the escort comes one ship every 50 s, so the fight lasts about one minute for a usual captain and two to two and a half for a weaker one (quest proof 2026-12-26: a usual captain won in 58 s with 94 % hull; a captain one tier lower lost to all 4 at once, and to 4 coming one by one in half the runs; then 1 rank 5 + 2 rank 4 still lost both tries in one run of three; 3 rank 4 one every 30 s won 4 of 8 single tries on the merged state with the start at 220 (a2a92 2026-12-27); one every 50 s still lost both tries in the full run on a busy computer, so the escort is 2 rank 4 (coordinator 2026-12-27)) [owner order 2026-12-26; strength server]"
+    },
+    {
+      "Name": "Quint's fleet",
+      "Kind": "Battle",
+      "Map": 1000001,
+      "X": 34,
+      "Z": -340,
+      "Radius": 30,
+      "Question": "Quint's fleet is off Corsica under false black pennants. Sail against it?",
+      "Begin": "Four ships with patched pennants follow you, the Santa Marta among them with Renzi at the wheel. The first of Quint's ships come on, their pennants new.",
+      "Won": "Quint's fleet is broken. He withdraws to his Pay House in the cliff.",
+      "ReturnSeconds": 60,
+      "AllyDamagePercent": 50,
+      "Allies": [
+        {
+          "Name": "Santa Marta",
+          "Rank": 6,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Petrel",
+          "Rank": 5,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Curlew",
+          "Rank": 5,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        },
+        {
+          "Name": "Black Pennant Merlin",
+          "Rank": 5,
+          "Kind": "Raiding",
+          "HullPercent": 200
+        }
+      ],
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Quint's Hired Ship",
+              "Rank": 3,
+              "Kind": "Raiding",
+              "Count": 3
+            }
+          ]
+        },
+        {
+          "Message": "A second wave comes on under new black cloth.",
+          "Ships": [
+            {
+              "Name": "Quint's Hired Ship",
+              "Rank": 4,
+              "Kind": "Raiding",
+              "Count": 3
+            }
+          ]
+        },
+        {
+          "AllyOut": "Santa Marta",
+          "AllyOutMessage": "The Santa Marta is hit hard and falls out of the line. One word is passed from ship to ship until it reaches you: \"Yours.\"",
+          "Message": "Quint's own ships come on, the last wave.",
+          "Ships": [
+            {
+              "Name": "Quint's Own Ship",
+              "Rank": 5,
+              "Kind": "Raiding",
+              "Count": 2
+            }
+          ]
+        }
+      ],
+      "Source": "company quest 9631401 (Sea Battle 100, Navigate 50): 4 allies with the Santa Marta, waves 3 + 3 + 2; the Santa Marta drops out before the last [owner order 2026-12-26; strength server]"
+    }
+  ]
+}

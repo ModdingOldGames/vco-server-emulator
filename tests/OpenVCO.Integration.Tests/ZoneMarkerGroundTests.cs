@@ -62,6 +62,12 @@ public sealed class ZoneMarkerGroundTests
             {
                 Interlocked.Increment(ref seen);
                 string who = $"{scene.Key} {link.Id} '{link.Name}' at {link.X}, {link.Y}, {link.Z}";
+                if (OpenVCO.Formats.Scenes.RoomFile.IsRoom(link.TargetScene))
+                {
+                    // the door of one of our own houses is a leaf in the wall: one opens it from the ground before it
+                    if (!DoorstepOf(link, ground)) faults.Add($"{who}: nobody can stand before it");
+                    continue;
+                }
                 // the client sets a marker on the walk patch under it: without one it could only trust the server's height
                 if ((shape.Floor(link.X, link.Z) ?? ground.FloorAt(link.X, link.Z)) is not { } floor) { faults.Add($"{who}: no walk patch under it"); continue; }
                 if (MathF.Abs(link.Y - floor) > HeightSlack) faults.Add($"{who}: {link.Y - floor:+0.00;-0.00} m off the ground");
@@ -76,6 +82,19 @@ public sealed class ZoneMarkerGroundTests
         foreach (string fault in faults.Order()) _output.WriteLine(fault);
         Assert.True(seen > 300, $"only {seen} markers checked");
         Assert.True(faults.IsEmpty, string.Join("\n", faults.Order()));
+    }
+
+    /// <summary>Whether there is open ground within the reach of a door that one can walk to from where one comes in.</summary>
+    private static bool DoorstepOf(SceneLink door, SpawnGround ground)
+    {
+        for (float r = 0; r <= door.Radius * 0.9f; r += 0.3f)
+            for (int turn = 0; turn < 24; turn++)
+            {
+                (float x, float z) = (door.X + r * MathF.Sin(turn * MathF.PI / 12), door.Z + r * MathF.Cos(turn * MathF.PI / 12));
+                if (ground.Grid.IsWalkable(x, z) && ground.Reachable(x, z) && ground.FloorAt(x, z) is { } floor && MathF.Abs(floor - door.Y) < 1.5f
+                    && ground.Body.Check(x, z, floor) is StandingGround.Fault.None or StandingGround.Fault.Tight) return true;
+            }
+        return false;
     }
 
     [Client070InstallFact]

@@ -78,6 +78,30 @@ public sealed class AccountRepository
         }
     }
 
+    /// <summary>The drawings and recipes that teach nothing, bought back once (DrawingRefund), and the recipes of the drawings that
+    /// teach something again, kept by whoever could make them (ConnectedDrawings), with a backup of the store first and written
+    /// whole or not at all, as above.</summary>
+    public void SettleDrawings(Func<string, bool> isBot, int silverCap, Func<CharacterRecord, string, int>? skillLevel = null, Data.RecipeBook? book = null)
+    {
+        lock (_gate)
+        {
+            if (!_accounts.Values.Any(DrawingRefund.Due)) return;
+            try
+            {
+                _backend.Backup("pre-drawingrefund");
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Log.Error("Accounts", $"Backup before the step for drawings failed, left for the next start: {exception.Message}");
+                return;
+            }
+            int kept = 0;
+            int taken = DrawingRefund.Apply(_accounts, isBot, silverCap, character => { if (skillLevel != null && book != null) kept += ConnectedDrawings.Keep(character, skillLevel, book); });
+            Log.Info("Accounts", $"{taken} drawings and recipes without a use bought back at their full shop price; {kept} drawings given to those who could already make their articles");
+            SaveLocked();
+        }
+    }
+
     /// <summary>
     /// Re-keys pre-2026-12-06 accounts (hex of the encrypted identity bytes) by account name
     /// (&lt;see cref="AccountIdentity"/&gt;, docs/protocol.md section 4). Keys that decode to the same name are merged when
@@ -148,7 +172,7 @@ public sealed class AccountRepository
                 else if (_accounts.Remove(Unclaimed, out AccountRecord? unclaimed)) record = unclaimed;
                 else record = new AccountRecord();
                 _accounts[account] = record;
-                SaveLocked();
+                Save();
             }
             return record.Characters;
         }
@@ -202,40 +226,96 @@ public sealed class AccountRepository
     }
 
     /// <summary>
-    /// Shortest time between two writes of the account file (zero = every Save writes, the default). A Save inside the
-    /// interval marks the store dirty and one delayed write follows, run through <see cref="Synchronize"/> (the world lock),
-    /// so a busy server with many characters (the population, docs/bots.md) does not rewrite the whole file on every kill.
+    /// Shortest time between two writes of the account file (zero = no waiting, the default). A Save inside the interval marks
+    /// the store dirty and one delayed write follows, so a busy server with many characters (the population, docs/bots.md)
+    /// does not rewrite the whole file on every kill.
     /// </summary>
     public TimeSpan MinSaveInterval { get; set; } = TimeSpan.Zero;
 
-    /// <summary>Runs the delayed write under the lock that guards the records (null: no lock).</summary>
+    /// <summary>
+    /// Runs a write under the lock that guards the records. With it every Save is written by another thread as soon as the
+    /// lock is free, so never in the middle of what the caller is doing: a file cannot show an article that has left the bag
+    /// and is not in the auction house yet. Null (tools and tests without a running world): Save writes at once.
+    /// </summary>
     public Action<Action>? Synchronize { get; set; }
 
+    /// <summary>Another save file of the same moment as the characters: it is always written together with them.</summary>
+    public sealed class Companion
+    {
+        private readonly AccountRepository _owner;
+
+        internal Companion(AccountRepository owner, string path, Func<string> text)
+        {
+            _owner = owner;
+            Path = path;
+            Text = text;
+        }
+
+        internal string Path { get; }
+        internal Func<string> Text { get; }
+        private volatile bool _due;
+        /// <summary>Changed since the last write.</summary>
+        public bool Due { get => _due; internal set => _due = value; }
+
+        /// <summary>Something changed: it goes to the disk with the next write of the characters. Takes no lock.</summary>
+        public void Touch() => _due = true;
+
+        /// <summary>Something changed: write it soon, together with the characters.</summary>
+        public void Save()
+        {
+            Touch();
+            _owner.Save();
+        }
+    }
+
+    private readonly List<Companion> _companions = [];
+
+    /// <summary>Joins a save file to the characters' (auction house, guilds, colonies). Joining the same path again replaces it.</summary>
+    public Companion Join(string path, Func<string> text)
+    {
+        lock (_gate)
+        {
+            var joined = new Companion(this, path, text);
+            int old = _companions.FindIndex(c => c.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
+            if (old < 0) _companions.Add(joined);
+            else
+            {
+                joined.Due = _companions[old].Due;
+                _companions[old] = joined;
+            }
+            return joined;
+        }
+    }
+
+    /// <summary>After a failed write the next try follows so soon.</summary>
+    private const int RetryMilliseconds = 1000;
+    private const int FailureLogMilliseconds = 60_000;
+
     private long _lastWrite = long.MinValue / 2;
-    private bool _pending;
+    private bool _pending, _scheduled;
+    private int _failures;
+    private long _failureTold;
 
     public void Save()
     {
-        int delay;
         lock (_gate)
         {
-            long now = GameClock.TickCount64;
-            long interval = (long)MinSaveInterval.TotalMilliseconds;
-            if (interval <= 0 || now - _lastWrite >= interval)
-            {
-                _pending = false;
-                SaveLocked();
-                _lastWrite = now;
-                return;
-            }
-            if (_pending) return;
             _pending = true;
-            delay = (int)Math.Max(1, interval - (now - _lastWrite));
+            if (_scheduled) return;
+            long wait = Math.Max(0, (long)MinSaveInterval.TotalMilliseconds - (GameClock.TickCount64 - _lastWrite));
+            if (Synchronize == null && wait == 0) WriteLocked();
+            else Schedule((int)wait);
         }
+    }
+
+    private void Schedule(int milliseconds)
+    {
+        if (_scheduled) return;
+        _scheduled = true;
         _ = Task.Run(async () =>
         {
-            await Task.Delay(delay).ConfigureAwait(false);
-            if (Synchronize != null) Synchronize(FlushPending);
+            if (milliseconds > 0) await Task.Delay(milliseconds).ConfigureAwait(false);
+            if (Synchronize is { } synchronize) synchronize(FlushPending);
             else FlushPending();
         });
     }
@@ -244,20 +324,36 @@ public sealed class AccountRepository
     {
         lock (_gate)
         {
-            if (!_pending) return;
-            Flush();
+            _scheduled = false;
+            if (_pending) WriteLocked();
         }
     }
 
-    /// <summary>Writes the account file now (shutdown, explicit saves).</summary>
-    public void Flush()
+    /// <summary>Writes the account file now (explicit saves); false when it failed and will be tried again.</summary>
+    public bool Flush()
     {
-        lock (_gate)
+        lock (_gate) return WriteLocked();
+    }
+
+    /// <summary>The last write of a server that stops: tried several times, for there is no later one.</summary>
+    public bool FlushLast()
+    {
+        for (int attempt = 1; ; attempt++)
         {
-            _pending = false;
-            SaveLocked();
-            _lastWrite = GameClock.TickCount64;
+            if (Flush()) return true;
+            if (attempt == 10) return false;
+            Thread.Sleep(300);
         }
+    }
+
+    private bool WriteLocked()
+    {
+        _pending = true;
+        bool saved = SaveLocked();
+        _lastWrite = GameClock.TickCount64;
+        _pending = !saved;
+        if (!saved) Schedule(RetryMilliseconds);
+        return saved;
     }
 
     /// <summary>How often the account file was written: a change made before the number rose is on the disk.</summary>
@@ -265,16 +361,30 @@ public sealed class AccountRepository
 
     private long _writes;
 
-    private void SaveLocked()
+    private bool SaveLocked()
     {
+        List<Companion> due = _companions.Where(companion => companion.Due).ToList();
         try
         {
-            _backend.Save(_accounts);
+            // before the texts are made: what changes from here on is due again
+            foreach (Companion companion in due) companion.Due = false;
+            _backend.Save(_accounts, due.Select(companion => (companion.Path, companion.Text())).ToList());
             _writes++;
+            if (_failures > 0) Log.Info("Accounts", $"Saved again after {_failures} failed tries");
+            _failures = 0;
+            return true;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        // whatever went wrong, the save stays due
+        catch (Exception exception)
         {
-            Log.Error("Accounts", $"Save failed: {exception.Message}");
+            foreach (Companion companion in due) companion.Due = true;
+            long now = Environment.TickCount64;
+            if (_failures++ == 0 || now - _failureTold >= FailureLogMilliseconds)
+            {
+                _failureTold = now;
+                Log.Error("Accounts", $"Save failed, it is tried again every second: {exception.Message}");
+            }
+            return false;
         }
     }
 }

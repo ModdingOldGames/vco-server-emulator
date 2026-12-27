@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using OpenVCO.Bots.Util;
@@ -300,6 +301,7 @@ namespace OpenVCO.Bots.Knowledge
             atlas.LoadMarkets(Path.Combine(generated, "economy.json"));
             atlas.LoadPets(Path.Combine(dataFolder, "pets.json"));
             atlas.AddLandings();
+            atlas.LoadGuards(Path.Combine(generated, "guards.json"));
             foreach (AtlasLink link in atlas.Links)
             {
                 if (!atlas._linksByScene.TryGetValue(link.Scene, out List<AtlasLink>? list))
@@ -347,11 +349,54 @@ namespace OpenVCO.Bots.Knowledge
         /// </summary>
         public static bool GuardedTown(int scene, bool pirate)
         {
+            // the suburbs have guards too, but only at their gates: GuardedGate
             int group = scene / 1000;
             if (group == 1900 || group == 1999 || (pirate && group == 1521)) return false;
             int suffix = scene % 1000;
             return suffix == 1 || suffix == 2 || suffix == 11 || suffix == 12;
         }
+
+        /// <summary>Where guards stand (server CityGuards): the posts of guards.json, and the four of a suburb gate without one.
+        /// Spread: how far from the point they may stand. Patrols are not here: they are only known by sight.</summary>
+        public IReadOnlyList<(float X, float Z, float Spread)> GuardPosts(int scene)
+            => _guardPosts.TryGetValue(scene, out var posts) ? posts : (IReadOnlyList<(float, float, float)>)Array.Empty<(float, float, float)>();
+
+        /// <summary>A suburb whose guards stand where one walks in: they shoot a marked captain before he has taken ten steps.</summary>
+        public bool GuardedGate(int scene) => _guardedGates.Contains(scene);
+
+        private readonly Dictionary<int, List<(float X, float Z, float Spread)>> _guardPosts = new Dictionary<int, List<(float X, float Z, float Spread)>>();
+        private readonly HashSet<int> _guardedGates = new HashSet<int>();
+
+        private void LoadGuards(string path)
+        {
+            if (!(Read(path) is Dictionary<string, object?> root)) return;
+            void Add(int scene, float x, float z, float spread)
+            {
+                int group = scene / 1000;
+                if (group == 1900 || group == 1999 || group == 1521) return; // server PvpRules.SafeGroups and PirateHavenGroups
+                if (!_guardPosts.TryGetValue(scene, out var posts)) _guardPosts[scene] = posts = new List<(float X, float Z, float Spread)>();
+                posts.Add((x, z, spread));
+            }
+            var surveyed = new HashSet<int>();
+            if (root.TryGetValue("Surveyed", out object? list) && list is List<object?> scenes)
+                foreach (object? scene in scenes) surveyed.Add(Convert.ToInt32(scene, CultureInfo.InvariantCulture));
+            if (root.TryGetValue("Posts", out object? rows) && rows is List<object?> all)
+                foreach (object? row in all)
+                    if (row is Dictionary<string, object?> post) Add(post.Int("Scene"), (float)post.Num("X"), (float)post.Num("Z"), Math.Max(0f, (float)post.Num("WanderRadius")));
+            // the server's own guess for the suburbs without such a post (CityGuards.Install, step 2)
+            foreach (var gate in Links.Where(link => !link.Sail && (link.Scene % 1000 == 1 || link.Scene % 1000 == 2) && link.TargetScene == link.Scene / 1000 * 1000 + 999
+                         && link.Name.IndexOf("Suburb", StringComparison.OrdinalIgnoreCase) >= 0 && !surveyed.Contains(link.TargetScene)).GroupBy(link => link.TargetScene))
+            {
+                AtlasLink first = gate.OrderBy(link => link.Scene).First();
+                Add(first.TargetScene, first.TargetX, first.TargetZ, 18f);
+            }
+            foreach (AtlasLink link in Links.Where(link => !link.Sail && link.TargetScene % 1000 == 999))
+                if (GuardPosts(link.TargetScene).Any(post => Math.Sqrt((post.X - link.TargetX) * (post.X - link.TargetX) + (post.Z - link.TargetZ) * (post.Z - link.TargetZ)) < post.Spread + 25))
+                    _guardedGates.Add(link.TargetScene);
+        }
+
+        /// <summary>Athens Prison (server PvpRules.PrisonScene): only the guards take anybody in.</summary>
+        public const int PrisonScene = 1024005;
 
         public string NameOf(int scene) => Scenes.TryGetValue(scene, out AtlasScene? info) && info.Name.Length > 0 ? info.Name : scene.ToString();
 
@@ -475,7 +520,7 @@ namespace OpenVCO.Bots.Knowledge
                 foreach (object? t in MiniJson.AsList(q.Get("Targets")))
                     if (t is Dictionary<string, object?> target && target.Str("Name").Length > 0) quest.Targets.Add((target.Str("Name"), Math.Max(1, target.Int("Amount"))));
                 quest.Gated = q.Str("Event").Length > 0 || (quest.Kind != "Kill" && quest.Kind != "Bring" && MiniJson.AsList(q.Get("Requires")).Count > 0)
-                    || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || q.Int("MinWeapon") > 1 || q.Int("WaitDays") > 0
+                    || (q.Get("MinSkills") is Dictionary<string, object?> skills && skills.Count > 0) || (q.Get("MinAnySkill") is Dictionary<string, object?> any && any.Count > 0) || q.Int("MinWeapon") > 1 || q.Int("WaitDays") > 0
                     || q.Get("Repeatable") is true;
                 Quests[id] = quest;
             }

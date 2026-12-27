@@ -149,7 +149,8 @@ public static class SeaWeapons
             {
                 int level = i + 1;
                 bool contact = series is "Mechanical" or "Half-submerge";
-                float radius = MineBlast[i] / 4f * (series == "Cross Wave" ? 1.25f : 1f);
+                // Cross Wave: the tables' blast like the others (its own 25 % wider blast had no source; decision 2026-12-26)
+                float radius = MineBlast[i] / 4f;
                 mines[keys[i]] = new MineDefinition
                 {
                     Key = keys[i],
@@ -157,6 +158,9 @@ public static class SeaWeapons
                     Level = level,
                     Damage = MineDamage[i],
                     Radius = radius,
+                    // Sticky 10 s: it clings to a passing hostile ship and goes off after 10 seconds (fandom "Sea mine" page, as
+                    // Soldier96 sent it 2026-12-26; the 2007/2009 tables give every series 20 s). Cross Wave: that page says
+                    // "20 seconds after being triggered", a lone source: it keeps the tables' plain 20 s fuse.
                     FuseSeconds = contact ? 0 : series == "Sticky" ? 10 : 20,
                     Contact = contact,
                     Sticky = series == "Sticky",

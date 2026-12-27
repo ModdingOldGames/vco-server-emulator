@@ -315,6 +315,7 @@ public sealed partial class SeaWorld
             return;
         }
         // The one who set her ablaze has gone: the damage still runs, nobody earns the sinking.
+        (hull, sailors) = KeepAfloat(ship, hull, sailors, null);
         ship.Hull -= hull;
         ship.Sail = Math.Max(0, ship.Sail - sail);
         ship.Sailors = Math.Max(0, ship.Sailors - sailors);

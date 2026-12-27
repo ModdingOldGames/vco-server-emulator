@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the English source catalogues of the translation tables (docs/i18n.md).
 
-  python tools/i18n/extract.py [--client <OpenVCO2007Client repo>]
+  python tools/i18n/extract.py [--client <OpenVCO2007Client repo>] [--only company-quests]
 
 Writes data/i18n/en/<catalogue>.json: flat JSON objects, key = the English text the game shows (or a template with
 {0}, {1} holes for text built at run time), value = the same English. Translations in data/i18n/<lang>/ use the same
@@ -11,6 +11,9 @@ keys. Catalogues:
   names      NPC names and titles, monster names, quest categories (data/game, generated)
   dialogue   NPC greetings and menu options (data/game/npcs.json, generated/npcs.json)
   quests     quest names, offers, journal, turn-in and ending texts (data/game/quests.json, generated/quests.json)
+  company-quests  the companies one joins: quests with their conversations, people, ranks, articles, doors, opponents and ships
+             (data/game/company-quests.json, companies.json, company-articles.json, story-monsters.json, sea-battles.json and the rooms and ways
+             of the stories); a text another catalogue has stays there
   chatter    town chatter (data/game/town-chatter.json), what beggars and monks say (devout.json "Speech") and the gossip templates of TownLife.cs
   codex      Codex pages and guide tables (Data/Codex, Data/GuideTables.*.cs)
   guides     the Captain's Handbook guides shown in the Codex (docs/guides/*.md), one key per paragraph
@@ -128,6 +131,11 @@ def literals(paths, skip_files=()):
             text, holes = template(pieces)
             # a sentence is shown even when the line also compares something ("if (!a.Equals(b, ...)) return Refuse("Choose ...")")
             if SKIP_LINE.search(code) and not (SENTENCE.search(text) and not SKIP_LINE.search(COMPARES.sub('', code))): continue
+            # the help's table: command words and examples stay English, the blanks to be filled in do not (CommandHelp.All, Blank)
+            if code.lstrip().startswith('new("/') and not text.endswith('.'):
+                for blank in re.findall(r'<[a-z][a-z ]+>|\[(?!hold\])[a-z][a-z .]+\]', text):
+                    found.setdefault(blank, os.path.relpath(path, ROOT).replace('\\', '/') + ':' + str(line))
+                continue
             # concatenation: "a" + x + "b" on one line is one template; only the literal pieces are kept here
             if visible(text, holes):
                 found.setdefault(text, os.path.relpath(path, ROOT).replace('\\', '/') + ':' + str(line))
@@ -279,7 +287,9 @@ def words(system):
                  'restores every worn weapon and armour piece at once', 'restores every worn piece of clothing at once',
                  'takes a worn outfit or hat apart into half its materials', '+{0} silver coins. Sold {1} to {2}.',
                  'Your amity with {0} rises by {1}.', 'Your amity with {0} falls by {1}.',
-                 'Turning to bring the port battery to bear.', 'The target is outside the firing arc of your port battery.'):
+                 'Turning to bring the port battery to bear.', 'The target is outside the firing arc of your port battery.',
+                 # the shipwright's lines about mast and helm (ClientSession.ShipParts.cs)
+                 'Fit a Level {0} Mast (+{1} % sail health)', 'Fit a Level {0} Helm (+{1} % rate of turn)', 'Fit a Level {0} Mast: {1}', 'Fit a Level {0} Helm: {1}', 'Level {0}, +{1} % sail health', 'Level {0}, +{1} % rate of turn', 'only in port', 'she must be of level 1 first', 'already fitted', 'none in your bag', 'none fitted', 'Level {0} Mast fitted to {1}: +{2} % sail health, until her next rebuild.', 'Level {0} Helm fitted to {1}: +{2} % rate of turn, until her next rebuild.'):
         system[text] = system.get(text, 0)
 
 def dialogue_catalogue():
@@ -306,6 +316,52 @@ def chatter_catalogue():
     for words in ((load('data/game/devout.json') or {}).get('Speech') or {}).values():
         for line in words.get('Pleas', []) + words.get('Lines', []): add(cat, line)
     return cat
+
+def company_catalogue():
+    cat = {}
+    def talk(nodes):
+        for node in nodes or []:
+            add(cat, node.get('Says'))
+            for answer in node.get('Answers') or []: add(cat, answer.get('Text'))
+            for other in node.get('Instead') or []: add(cat, other.get('Says'))
+    for q in items(load('data/game/company-quests.json') or [], 'Quests'):
+        for f in ('Name', 'Category', 'TargetName', 'TooSoon', 'TooPoor', 'Waiting', 'Journal', 'Done', 'Tip'): add(cat, q.get(f))
+        for target in q.get('Targets') or []: add(cat, target.get('Name'))
+        talk(q.get('OfferTalk')); talk(q.get('DoneTalk'))
+    for c in items(load('data/game/companies.json') or {}, 'Companies'):
+        add(cat, c.get('Name')); add(cat, c.get('JoinHint'))
+        for rank in c.get('Ranks') or []: add(cat, rank.get('Title'))
+        talk(c.get('OathTalk')); add(cat, c.get('ShortOfStanding'))
+        for person in c.get('People') or []:
+            add(cat, person.get('Name')); add(cat, person.get('Title'))
+            for line in person.get('Lines') or []: add(cat, line.get('Text'))
+    for line in (load('data/game/company-ships.json') or {}).get('Lines', []):
+        person = line.get('Shipwright') or {}
+        add(cat, person.get('Name')); add(cat, person.get('Title'))
+        for words in person.get('Lines') or []: add(cat, words.get('Text'))
+    for article in (load('data/game/company-articles.json') or {}).get('Articles', {}).values():
+        add(cat, article.get('Name')); add(cat, article.get('Note'))
+    for group in load('data/game/story-monsters.json') or []: add(cat, (group.get('Kind') or {}).get('Name'))
+    for room in (load('data/game/rooms/rooms.json') or {}).get('Rooms', []):
+        door = room.get('Door') or {}
+        add(cat, room.get('Name')); add(cat, door.get('Name')); add(cat, door.get('Message'))
+        for name in (room.get('Monsters') or {}).values(): add(cat, name)
+        for kind in room.get('Kinds') or []: add(cat, kind.get('Name'))
+        for move in room.get('Moves') or []: add(cat, move.get('Text'))
+    for battle in (load('data/game/sea-battles.json') or {}).get('Battles', []):   # its sentences stand in system
+        add(cat, battle.get('Name'))
+        for group in [battle] + (battle.get('Waves') or []):
+            for ship in (group.get('Allies') or []) + (group.get('Ships') or []): add(cat, ship.get('Name'))
+    for link in items(load('data/game/scenelinks.json') or {}, 'Links'):
+        if link.get('Id') in STORY_WAYS: add(cat, link.get('Name')); add(cat, link.get('Message'))
+    cat.update(shown('company-quests'))
+    # a second row for the same text would change it for the whole game (Localizer: the later table wins)
+    for path in glob.glob(os.path.join(ROOT, 'data', 'i18n', 'en', '*.json')):
+        if os.path.basename(path) != 'company-quests.json':
+            for key in json.load(open(path, encoding='utf-8')): cat.pop(key, None)
+    return cat
+
+STORY_WAYS = range(720, 726)   # scenelinks.json: the ways of the companies' stories
 
 def guides_catalogue():
     cat = {}
@@ -359,17 +415,21 @@ def shown(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--client', default=os.path.join(ROOT, '..', '..', 'OpenVCO2007Client'))
+    ap.add_argument('--only', choices=['company-quests'], help='write this catalogue alone')
     a = ap.parse_args()
+    company = company_catalogue()
+    write('company-quests', company, "the companies' quests, people, ranks and articles")
+    if a.only: return
     core = os.path.join(ROOT, 'src', 'VoyageCentury.Core')
     codex_dirs = ('/Data/Codex/', '/Data/GuideTables')
     system = literals(cs_files(core), skip_files=codex_dirs)
     words(system)
-    write('system', {**{k: k for k in system}, **shown('system')}, 'server C# literals')
+    write('system', {**{k: k for k in system if k not in company}, **shown('system')}, 'server C# literals')
     codex = literals([p for p in cs_files(core) if any(s in p.replace('\\', '/') for s in codex_dirs)])
     write('codex', {**{k: k for k in codex}, **shown('codex')}, 'Codex and guide tables')
     bots = literals(cs_files(os.path.join(ROOT, 'src', 'OpenVCO.Bots')))
     write('bots', {k: k for k in bots}, 'bot chat')
-    write('names', {**names_catalogue(), **shown('names')}, 'NPC, monster names')
+    write('names', {**{k: k for k in names_catalogue() if k not in company}, **shown('names')}, 'NPC, monster names')
     write('dialogue', dialogue_catalogue(), 'NPC greetings, options')
     write('quests', quests_catalogue(), 'quests')
     chatter = chatter_catalogue()

@@ -1,3 +1,4 @@
+using OpenVCO.Formats.Navigation;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol;
@@ -54,7 +55,7 @@ public sealed partial class ClientSession
             SystemMessage("There is no enemy within reach.");
             return;
         }
-        if (PetBook.ByTamable.ContainsKey(monster.Id) && CombatTarget != monster.Id)
+        if ((monster.Guard || PetBook.ByTamable.ContainsKey(monster.Id)) && CombatTarget != monster.Id)
         {
             SystemMessage("Select the enemy your pet should attack.");
             return;
@@ -107,9 +108,22 @@ public sealed partial class ClientSession
         FollowOwner(pet, ox, oz);
     }
 
+    /// <summary>m/s a pet runs at (its walk is half of it).</summary>
+    private const float PetRunSpeed = 6f;
+
     private void FollowOwner(PetRecord pet, float ox, float oz)
     {
-        // follow: run beyond 5 m, walk within, stop at 1-2 m behind the owner [IGG 2008]
+        // follow: run beyond 5 m, walk within, stop at 1-2 m behind the owner [IGG 2008]. The pet moves once a second, so it goes
+        // for where its owner will be by the next one: aimed at where he is now, it stayed a whole second behind him
+        if (!AtSea && Mover is { SecondsLeft: > 0f } mover)
+        {
+            float wayX = mover.DestinationX - ox, wayZ = mover.DestinationZ - oz, way = MathF.Sqrt(wayX * wayX + wayZ * wayZ);
+            if (way > 0.01f)
+            {
+                float ahead = MathF.Min(1f, mover.Speed / way);
+                (ox, oz) = (ox + wayX * ahead, oz + wayZ * ahead);
+            }
+        }
         float dx = ox - _petX, dz = oz - _petZ;
         float distance = MathF.Sqrt(dx * dx + dz * dz);
         if (distance <= (AtSea ? 7f : Math.Max(PetRule.FollowStopWithin, 2f))) return;
@@ -122,7 +136,8 @@ public sealed partial class ClientSession
             return;
         }
         float keep = (AtSea ? 6f : 1.5f) / distance;
-        StepPetTowards(pet, ox - dx * keep, oz - dz * keep, 0.2f);
+        // no slower than an owner who runs faster than usual, and a little more to catch up; a sick pet still falls behind
+        StepPetTowards(pet, ox - dx * keep, oz - dz * keep, 0.2f, AtSea ? PetRunSpeed : MathF.Max(PetRunSpeed, LandRunSpeed * 1.15f));
     }
 
     /// <summary>Who the pet fights on its own: Stay (near the pet), Frenzy (within 10 m), Defend and Alert (an enemy that
@@ -134,8 +149,8 @@ public sealed partial class ClientSession
         bool guard = Character.PetDictate == PetDictateDefend || PetStateOn(pet, "1*Pet_D");
         if (!_petStay && !frenzy && !guard) return null;
         (float cx, float cz) = _petStay ? (_petX, _petZ) : (ox, oz);
-        return Context.Data.Monsters.Values
-            .Where(m => m.Scene == Scene && MaySee(m) && !PetBook.ByTamable.ContainsKey(m.Id))
+        return Context.Data.Monsters.InScene(Scene)
+            .Where(m => MaySee(m) && !PetBook.ByTamable.ContainsKey(m.Id))
             .Select(m => (Monster: m, State: Context.World.Monster(m, Copy)))
             .Where(p => !p.State.Dead && !p.State.Fled)
             .Where(p => (p.State.X - cx) * (p.State.X - cx) + (p.State.Z - cz) * (p.State.Z - cz) <= range * range)
@@ -153,19 +168,57 @@ public sealed partial class ClientSession
 
     /// <summary>Moves the pet up to one second's run toward (x, z), stopping <paramref name="within"/> short; true when it is
     /// there.</summary>
-    private bool StepPetTowards(PetRecord pet, float x, float z, float within)
+    private bool StepPetTowards(PetRecord pet, float x, float z, float within, float run = PetRunSpeed)
     {
         float dx = x - _petX, dz = z - _petZ;
         float distance = MathF.Sqrt(dx * dx + dz * dz);
-        if (distance <= within + 0.05f) return true;
+        // a wall or a fence in between: round it on the players' walk grid, as the monsters go (World.StepTowards)
+        bool detour = false;
+        float whole = distance;
+        if (!AtSea && MovementGrid is { } grid && grid.IsWalkable(_petX, _petZ) && grid.IsWalkable(x, z) && !grid.LineOfSight(_petX, _petZ, x, z)
+            && grid.FindPath(_petX, _petZ, x, z, maxExpanded: 2048) is { Count: > 0 } path)
+        {
+            (float X, float Z) corner = FarthestInSight(grid, path, run * PetSpeedPercent(pet) / 100f) ?? (x, z);
+            detour = corner != (x, z);
+            if (detour)
+            {
+                (dx, dz, within) = (corner.X - _petX, corner.Z - _petZ, 0f);
+                distance = MathF.Sqrt(dx * dx + dz * dz);
+            }
+        }
+        if (!detour && distance <= within + 0.05f) return true;
         // run speed of the owner beyond 5 m, a walk within [IGG 2008], slowed by poor health [IGG 2008]
-        float speed = (distance > PetRule.FollowRunBeyond ? 6f : 3f) * PetSpeedPercent(pet) / 100f;
+        float speed = (whole > PetRule.FollowRunBeyond ? run : 3f) * PetSpeedPercent(pet) / 100f;
         float step = MathF.Min(speed, distance - within);
         float tx = _petX + dx / distance * step, tz = _petZ + dz / distance * step;
         BroadcastPetMove(_petX, _petZ, tx, tz, speed);
         _petX = tx;
         _petZ = tz;
-        return distance - step <= within + 0.05f;
+        return !detour && distance - step <= within + 0.05f;
+    }
+
+    /// <summary>The farthest point of a path, up to <paramref name="reach"/> metres along it, the pet can walk straight to. The next corner
+    /// alone is not enough: beside a rock the path has one every few steps, and the pet spent a second on each.</summary>
+    private (float X, float Z)? FarthestInSight(NavGrid grid, List<(float X, float Z)> path, float reach)
+    {
+        (float X, float Z)? best = null;
+        (float X, float Z) at = (_petX, _petZ);
+        float gone = 0f;
+        foreach ((float X, float Z) corner in path)
+        {
+            float dx = corner.X - at.X, dz = corner.Z - at.Z, length = MathF.Sqrt(dx * dx + dz * dz);
+            int steps = Math.Max(1, (int)MathF.Ceiling(length / 0.5f));
+            for (int i = 1; i <= steps; i++)
+            {
+                if (gone + length * i / steps > reach + 0.5f) return best;
+                (float X, float Z) point = (at.X + dx * i / steps, at.Z + dz * i / steps);
+                float fromPet = (point.X - _petX) * (point.X - _petX) + (point.Z - _petZ) * (point.Z - _petZ);
+                if (fromPet > 0.04f && (best == null || grid.LineOfSight(_petX, _petZ, point.X, point.Z))) best = point;
+            }
+            gone += length;
+            at = corner;
+        }
+        return best;
     }
 
     private void BroadcastPetMove(float fromX, float fromZ, float toX, float toZ, float speed)

@@ -134,9 +134,9 @@ public sealed class Systems070Tests
         WorkStunt aid = WorkStuntCatalog.Find("WORK_USKILL_JIJIU")!;
         Assert.Equal("First Aid", aid.Title);
         Assert.True(aid.Active);
-        WorkStunt stunt = WorkStuntCatalog.Stunts.Values.First(s => s.Active && !s.Sea && s.Buff.Length > 0 && s.Requires.Count == 0);
+        WorkStunt stunt = WorkStuntCatalog.Stunts.Values.First(s => s.Active && !s.Sea && s.Buff.Length > 0 && WorkStuntCatalog.Node(2, s.Key) is { Requires.Count: 0, Points: <= 10 });
         _output.WriteLine($"{stunt.Key} {stunt.Title} -> {stunt.Buff}, SP {stunt.SpCost}, cooldown {stunt.CooldownSeconds}");
-        WorkStunt gated = WorkStuntCatalog.Stunts.Values.First(s => s.Requires.Any(r => r.Key.StartsWith("WORK_USKILL_")));
+        WorkStunt gated = WorkStuntCatalog.Stunts.Values.First(s => WorkStuntCatalog.Node(2, s.Key) is { Requires.Count: > 0 });
 
         using GameClient client = await JoinAsync("sysworker");
         OnServer(client, s => { s.SetMoney(10_000_000); return 0; });
@@ -147,11 +147,23 @@ public sealed class Systems070Tests
         client.Command("WorkSkill " + stunt.Key);
         Assert.True(await HearAsync(client, "land point"), "learned without points");
         // route points come with the vocation (profession) level (docs/systems-070.md "Vocation level")
-        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 20); return 0; });
+        OnServer(client, s => { Research070Helpers.SetVocation(Context, s, 120); return 0; });
+        Assert.Contains("needs", OnServer(client, s => s.LearnWorkStunt(gated.Key)));
+        // the points its page asks for first (SkillPointGateTests)
+        OnServer(client, s =>
+        {
+            var levels = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            while (WorkStuntTree.Next(2, levels, stunt.Key) != null)
+            {
+                string below = WorkStuntCatalog.Nodes.Values.First(n => n.Profession == 2 && n.Key != stunt.Key && WorkStuntCatalog.Find(n.Key)!.Pool == stunt.Pool && WorkStuntTree.Next(2, levels, n.Key) == null).Key;
+                Assert.StartsWith("You learn", s.LearnWorkStunt(below));
+                levels[below] = levels.GetValueOrDefault(below) + 1;
+            }
+            return 0;
+        });
         client.Command("WorkSkill " + stunt.Key);
         Assert.True(await HearAsync(client, "You learn " + stunt.Title), "not learned");
         Assert.Equal(1, OnServer(client, s => s.WorkStuntLevel(stunt.Key)));
-        Assert.Contains("needs", OnServer(client, s => s.LearnWorkStunt(gated.Key)));
 
         int row = OnServer(client, s => s.Character.UniqueSkills.FindIndex(e => e.Key == stunt.Key));
         Assert.Equal(ClientSession.GridOnLand, ClientSession.CommandGrid(stunt.Key));

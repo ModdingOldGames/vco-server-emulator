@@ -1,4 +1,6 @@
 using System.Text;
+using OpenVCO.Formats.I18n;
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol;
@@ -30,9 +32,12 @@ public sealed partial class ClientSession
     public const int StallState = 21;
     public const int StallBuyEntry = 255;
     public const int StallInfoLength = 64;
+    public const int StallMostWanted = 9999;
+    private static readonly string StallFull = $"The booth has {StallSlots} places in all, for selling and buying together, and every one is taken.";
 
     private static readonly object ArticleNamesLock = new();
     private static Dictionary<string, List<string>>? _articleNames;
+    private static readonly Dictionary<string, Dictionary<string, string>> ShownNames = [];
 
     private readonly Dictionary<int, StallEntry> _stall = [];
     private bool _stallViewOpen;
@@ -101,13 +106,17 @@ public sealed partial class ClientSession
             Send(ViewPackets.UpdateItem(StallView, slot, StallProperties(same, slot)), "(stall item changed)");
             return;
         }
-        if (_stall.Values.Count(entry => !entry.Buying) >= Properties.Int("StallSellMax", 4))
+        if (_stall.Values.Count(entry => !entry.Buying) >= StallSellLimit)
         {
             SystemMessage("Your stall cannot offer any more goods.", SystemMessageKind.Prompt);
             return;
         }
         slot = FreeStallSlot();
-        if (slot == 0) return;
+        if (slot == 0)
+        {
+            SystemMessage(StallFull, SystemMessageKind.Prompt);
+            return;
+        }
         var added = new StallEntry { BagView = view, BagSlot = index, Name = item.Name, Photo = item.Photo, Amount = amount, Price = price, Stock = item };
         _stall[slot] = added;
         Send(ViewPackets.AddItem(StallView, slot, StallProperties(added, slot, Economy.ItemQuality.Distinct(item) ? item : null)), "(stall item)");
@@ -124,12 +133,17 @@ public sealed partial class ClientSession
             SystemMessage($"There is no article called '{typed.Replace('\u0003', ' ')}'.");
             return;
         }
+        if (!BoothArticle(Context, name))
+        {
+            SystemMessage("That cannot be sold in a booth.", SystemMessageKind.Prompt);
+            return;
+        }
         if (_stall.TryGetValue(index, out StallEntry? old))
         {
             if (!old.Buying) return;
             RemoveStallEntry(index);
         }
-        if (_stall.Values.Count(entry => entry.Buying) >= Properties.Int("StallBuyMax", 4))
+        if (_stall.Values.Count(entry => entry.Buying) >= StallBuyLimit)
         {
             SystemMessage("Your stall cannot ask for any more goods.");
             return;
@@ -151,6 +165,11 @@ public sealed partial class ClientSession
         if (amount <= 0 || price <= 0)
         {
             SystemMessage("Enter the marked price and the amount of the purchased article.");
+            return;
+        }
+        if (amount > StallMostWanted || (long)amount * price > int.MaxValue)
+        {
+            SystemMessage($"A booth buys at most {StallMostWanted} of an article, for at most {int.MaxValue.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} silver in all.", SystemMessageKind.Prompt);
             return;
         }
         wanted.Amount = amount;
@@ -187,6 +206,13 @@ public sealed partial class ClientSession
             return;
         }
 
+        // without the outfit that made the room (or Vendition unlearned) a list stays as it is, but no new booth opens with it
+        if (_stall.Values.Count(entry => !entry.Buying) > StallSellLimit || _stall.Values.Count(entry => entry.Buying) > StallBuyLimit)
+        {
+            SystemMessage($"Your booth now takes {StallSellLimit} articles to sell and {StallBuyLimit} to buy. Right-click the ones too many to take them out.", SystemMessageKind.Prompt);
+            return;
+        }
+
         CloseBooth();
         CloseShop();
         SetHand(null);
@@ -198,7 +224,7 @@ public sealed partial class ClientSession
         }
         _linkSerial++;   // forget the door the owner was walking to (ClientSession.Travel WatchArrival)
         info = info.Replace('\u0003', ' ').Trim();
-        if (info.Length > StallInfoLength) info = info[..StallInfoLength];
+        info = Commands.TypedText.Cut(info, StallInfoLength);
         if (info.Length == 0) info = $"{Name}'s stall";
         StopSmoking();
         StallOpen = true;
@@ -216,6 +242,7 @@ public sealed partial class ClientSession
         foreach (ClientSession visitor in StallVisitors()) visitor.CloseBooth();
         SetProperty("SelectState", 0, visibleToOthers: true);
         SetProperty("StallInfo", "", visibleToOthers: true);
+        TellStallTakings();
         foreach ((int slot, StallEntry entry) in _stall.ToList())
         {
             if (entry.Remaining <= 0 || !StillValid(entry))
@@ -307,10 +334,10 @@ public sealed partial class ClientSession
         => StallOpen ? _stall.Where(pair => !pair.Value.Buying && pair.Value.Remaining > 0)
             .Select(pair => (pair.Key, pair.Value.Name, pair.Value.Price, pair.Value.Remaining)).ToList() : [];
 
-    /// <summary>The bag copy a sale entry of the open stall sells, when it has a crafted bonus or wear (null: a plain copy).</summary>
+    /// <summary>The bag copy a sale entry of the open stall sells, when it has a crafted bonus or wear or is found goods (null: a plain copy).</summary>
     public ItemStack? StallCopy(int slot)
         => _stall.TryGetValue(slot, out StallEntry? entry) && !entry.Buying && OfferedStock(entry, out var stock)
-           && Economy.ItemQuality.Distinct(stock) ? stock : null;
+           && (Economy.ItemQuality.Distinct(stock) || stock.Found) ? stock : null;
 
     /// <summary>The open stall's purchase entries (article, price, still wanted); empty when no stall is open (market offers).</summary>
     public IReadOnlyList<(string Item, int Price, int Remaining)> StallWants
@@ -363,12 +390,14 @@ public sealed partial class ClientSession
         if (cost > owner.Money)
         {
             SystemMessage($"{owner.Name} does not have enough money.");
+            owner.TellStallMissed(Name, slot, $"{Name} wanted to sell you {amount} x {Context.Data.NameOf(item.Name)}, but you do not have the {cost} silver.");
             return;
         }
         if (Money + cost > int.MaxValue) return;
         if (!owner.HasRoomFor(item.Name, amount, item))
         {
             SystemMessage($"The bag of {owner.Name} is full.");
+            owner.TellStallMissed(Name, slot, $"{Name} wanted to sell you {amount} x {Context.Data.NameOf(item.Name)}, but your bag is full.");
             return;
         }
 
@@ -383,9 +412,66 @@ public sealed partial class ClientSession
         owner.StallProgress(slot, entry);
         Save();
         owner.Save();
-        owner.SystemMessage($"{Name} sold you {amount} articles for {cost} silver.");
+        owner.SystemMessage($"{Name} sold you {amount} x {Context.Data.NameOf(name)} for {cost} silver.");
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.BuyStall, name, amount, entry.Price, Scene, Name, owner.Name, copy: sold);
         Log.Info(Tag, $"{Name} sells {amount} x {name} for {cost} to the stall of {owner.Name}");
+    }
+
+    private readonly Dictionary<(string, int, string), long> _stallMissed = [];
+
+    /// <summary>A sale to this booth that failed on the owner's side, told to him once a minute for each seller, article and reason.</summary>
+    private void TellStallMissed(string seller, int slot, string text)
+    {
+        long now = Environment.TickCount64;
+        var key = (seller, slot, text[text.LastIndexOf(',')..]);
+        if (_stallMissed.TryGetValue(key, out long told) && now - told < 60_000) return;
+        _stallMissed[key] = now;
+        SystemMessage(text);
+    }
+
+    /// <summary>What the booth sold and bought and for how much, told when it closes.</summary>
+    private void TellStallTakings()
+    {
+        _stallMissed.Clear();
+        long earned = 0, spent = 0;
+        foreach (StallEntry entry in _stall.OrderBy(pair => pair.Key).Select(pair => pair.Value).Where(entry => entry.Done > 0))
+        {
+            long silver = (long)entry.Done * entry.Price;
+            string article = Context.Data.NameOf(entry.Name);
+            SystemMessage(entry.Buying ? $"Your booth bought {entry.Done} x {article} for {silver} silver." : $"Your booth sold {entry.Done} x {article} for {silver} silver.");
+            if (entry.Buying) spent += silver;
+            else earned += silver;
+        }
+        if (earned > 0 || spent > 0) SystemMessage($"Your booth is closed: {earned} silver earned, {spent} silver spent.");
+    }
+
+    /// <summary>What a purchase list may ask for: an article of the bag that a player can hold and hand over.</summary>
+    public static bool BoothArticle(ServerContext context, string name)
+        => context.Data.Items.Goods.ContainsKey(name)
+           && (name == FoundGoods.Wool || ItemCatalog.Text(name, "GoodsType") is not ("Logbook" or "Task" or "Trade Goods"))
+           && !context.Data.CashShop.IsBlocked(name);
+
+    /// <summary>"BoothFind &lt;text&gt;": the articles of that name in the player's language, for the purchase list
+    /// ("BoothArticles &lt;count&gt; (&lt;key&gt; &lt;tok name&gt; &lt;photo&gt;)..."; count -1: the names are still being made, ask again).</summary>
+    public void FindBoothArticles(string text)
+    {
+        var book = Data.Codex.CodexBook.Of(Context);
+        if (book == null || !book.ReadyFor(Text))
+        {
+            Send(ChatPackets.Script(0, "BoothArticles -1"), "(booth articles: not ready)");
+            return;
+        }
+        if (text.Length > 60) text = text[..60];
+        var found = book.Search(text, 60, Text).Groups.Where(group => group.Kind == "item").SelectMany(group => group.Hits)
+            .Where(hit => BoothArticle(Context, hit.Id)).Take(12).ToList();
+        // articles that share a name (25 names do) tell themselves apart by their kind and level
+        string Shown(Data.Codex.CodexHit hit) => hit.Sub.Length > 0 && found.Count(other => other.Name == hit.Name) > 1 ? $"{hit.Name} ({hit.Sub})" : hit.Name;
+        // what a Trader pays for a found piece, for the price box: "TraderPays <key> <silver>", ahead of the list; "gear" at the end: any shop pays it
+        foreach (var hit in found.Where(article => FoundGoods.Is(article.Id)))
+            Send(ChatPackets.Script(0, $"TraderPays {hit.Id} {FoundGoods.PriceOf(hit.Id)}{(FoundGoods.IsGear(hit.Id) ? " gear" : "")}"), "(what a Trader pays)");
+        var reply = new System.Text.StringBuilder("BoothArticles ").Append(found.Count);
+        foreach (var hit in found) reply.Append(' ').Append(UiPackets.Token(hit.Id)).Append(' ').Append(UiPackets.Token(Shown(hit))).Append(' ').Append(Context.Data.PhotoOf(hit.Id));
+        Send(ChatPackets.Script(0, reply.ToString()), "(booth articles)");
     }
 
     public void CloseBooth()
@@ -459,7 +545,7 @@ public sealed partial class ClientSession
 
     /// <summary>The bag stack an entry sells, when it is still the one offered.</summary>
     private bool OfferedStock(StallEntry entry, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ItemStack? stock)
-        => TryTradeStack(entry.BagView, entry.BagSlot, out stock) && stock.Name == entry.Name
+        => TryTradeStack(entry.BagView, entry.BagSlot, out stock) && stock.Name == entry.Name && stock.Found == (entry.Stock?.Found == true)
             && (!(Unstackable(entry.Name) || Economy.ItemQuality.Distinct(entry.Stock)) || ReferenceEquals(stock, entry.Stock))
             && (stock.Pet == null || stock.Pet != ActivePet);
 
@@ -472,9 +558,15 @@ public sealed partial class ClientSession
         return 0;
     }
 
+    /// <summary>What a Trader pays for the pieces of a booth entry (FoundGoods), for buyer and seller to see before the deal. What
+    /// a purchase list brings in is found goods: those from a Trader never leave the cabin.</summary>
+    private static void ShowTraderPrice(PropertyBag bag, StallEntry entry)
+        => FoundGoods.Show(bag, new ItemStack { Name = entry.Name, Found = entry.Buying || entry.Stock?.Found == true });
+
     private static PropertyBag StallProperties(StallEntry entry, int slot, ItemStack? copy = null)
     {
         PropertyBag bag = ItemProperties(WithQuality(new ItemStack { Name = entry.Name, Photo = entry.Photo, Amount = entry.Amount }, copy), slot, entry.Price);
+        ShowTraderPrice(bag, entry);
         bag["AmountStall"] = entry.Done;
         bag["SelectState"] = entry.Buying ? StallBuyEntry : 0;
         return bag;
@@ -487,7 +579,23 @@ public sealed partial class ClientSession
         string? direct = Context.Data.Items.Goods.Keys.FirstOrDefault(key => ArticleKey(key) == wanted);
         if (direct != null) return direct;
         // Several keys share a display name (namelist.idres has two "Linen", for instance); take the first one that is an article.
-        return ArticleNames().TryGetValue(wanted, out List<string>? names) ? names.FirstOrDefault(Context.Data.Items.Goods.ContainsKey) : null;
+        if (ArticleNames().TryGetValue(wanted, out List<string>? names)) return names.FirstOrDefault(Context.Data.Items.Goods.ContainsKey);
+        // the name in the player's language stands for the English one, so both lead to the same article
+        return !English && ShownArticles().TryGetValue(SearchText.Plain(wanted), out string? english) && ArticleNames().TryGetValue(english, out names)
+            ? names.FirstOrDefault(Context.Data.Items.Goods.ContainsKey) : null;
+    }
+
+    /// <summary>The articles' names in the player's language (without spaces, capitals and marks) and their English names.</summary>
+    private Dictionary<string, string> ShownArticles()
+    {
+        lock (ArticleNamesLock)
+        {
+            if (ShownNames.TryGetValue(Language, out Dictionary<string, string>? known)) return known;
+            var shown = new Dictionary<string, string>();
+            foreach (string key in Context.Data.Items.Goods.Keys)
+                shown.TryAdd(SearchText.Plain(ArticleKey(ArticleShown(key))), ArticleKey(Context.Data.NameOf(key)));
+            return ShownNames[Language] = shown;
+        }
     }
 
     private Dictionary<string, List<string>> ArticleNames()

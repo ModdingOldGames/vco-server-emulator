@@ -142,6 +142,9 @@ public sealed class PvpAndContentTests
 
         // Guards arrest the murderer in the city: prison, the door is locked, a pardon lets him out.
         await GoAsync(killer, 1024001);
+        // beaten down by a guard on the spot he lies there until his button (Soldier96 2026-12-26)
+        Assert.True(await killer.PumpUntilAsync(() => OnServer(_ => Session("Itpkiller").Imprisoned), Wait), "not arrested");
+        killer.Command("GoHome Dead");
         Assert.True(await killer.PumpUntilAsync(() => killer.World.SceneId == 1024005, Wait), "not taken to prison");
         Assert.True(Heard(killer, "prison"));
         Assert.True(OnServer(_ => Session("Itpkiller").Imprisoned));

@@ -173,6 +173,7 @@ public sealed partial class BoardingDirectory
         if (EncounterOf(player) != null) return "Your crew is already fighting a boarding.";
         if (Holds(npc)) return $"The {npc.Definition.Name} is already grappled by another ship.";
         if (npc.Sailors <= 0) return $"Nobody is left aboard the {npc.Definition.Name} to fight.";
+        if (npc.Definition.BattleSide == SeaBattleSide.Ally || npc.Definition.Protected) return $"The {npc.Definition.Name} is not your enemy.";
         return null;
     }
 
@@ -303,7 +304,7 @@ public sealed partial class BoardingDirectory
         // not the floors of the team instances (Hurricane Island, the Mayan Ruins): their monsters carry a party's HP (a level-91
         // bug 41,512 HP against 4,805 for the open-world Fox Spirit), which made every deck captain from level 100 on a raid boss
         var teamFloors = InstanceDirectory.Of(_context).Data.Instances.Where(i => !i.SharedFloors).SelectMany(i => i.Floors).ToHashSet();
-        List<MonsterDefinition> land = _context.Data.Monsters.Values.Where(m => m.Hp > 0 && m.KillExp > 0 && m.Boss.Length == 0 && !m.Guard
+        List<MonsterDefinition> land = _context.Data.Monsters.Values.Where(m => m.Hp > 0 && m.KillExp > 0 && m.Boss.Length == 0 && !m.Guard && !m.Further
             && m.SummonedBy.Length == 0 && !_context.Data.Scenes.IsSea(m.Scene) && !teamFloors.Contains(m.Scene)).ToList();
         double scale = 1;
         // above the highest open-world monsters (about level 100) the ships of rank Terror and Nightmare (110, 120) take the top
@@ -392,7 +393,7 @@ public sealed partial class BoardingDirectory
         var stats = LandStats(level);
         var captainStats = (stats.Hp * rules.CaptainHpPercent / 100, stats.Attack * rules.CaptainAttackPercent / 100,
             stats.Defence * rules.CaptainDefencePercent / 100, stats.Hit, stats.Dodge, stats.KillExp * rules.CaptainKillExpPercent / 100);
-        int captainModel = rules.NpcCaptainModelByRank.TryGetValue(ship.Rank, out int byRank) ? byRank : rules.NpcCaptainModel;
+        int captainModel = ship.CaptainModel > 0 ? ship.CaptainModel : rules.NpcCaptainModelByRank.TryGetValue(ship.Rank, out int byRank) ? byRank : rules.NpcCaptainModel;
         side.Captain = Actor(encounter, side, true, CaptainName(ship), captainModel, level, captainStats, side.Layout.Start);
         Arm(side.Captain, rules.CaptainWeapon);
         side.Shares.AddRange(SplitCrew(npc.Sailors, rules.SailorsPerSide));
@@ -485,6 +486,7 @@ public sealed partial class BoardingDirectory
     /// </summary>
     public string CaptainName(SeaNpcDefinition ship)
     {
+        if (ship.Captain.Length > 0) return ship.Captain;
         PirateRank? rank = ship.Rank > 0 ? Sea.Combat.Ranks.FirstOrDefault(r => r.Rank == ship.Rank) : null;
         if (rank == null || rank.Name.Length == 0) return $"Captain of the {ship.Name}";
         string label = rank.NameKey.Length > 0 && _context.Data.NameOf(rank.NameKey) is { Length: > 0 } named && named != rank.NameKey ? named : $"{rank.Name} Ship Captain";
@@ -999,10 +1001,10 @@ public sealed partial class BoardingDirectory
                 enemy.Player?.SystemMessage($"The {ship.Definition.Name} drifts with her wheel smashed: she cannot get away from your guns.", SystemMessageKind.System);
             if (beaten && !ship.Dead && !ship.Gone && enemy.Player is { InWorld: true, AtSea: true } victor)
             {
-                victor.SystemMessage($"You take the {ship.Definition.Name}.", SystemMessageKind.System);
-                // one settlement: the prize of a beaten ship is the sinking's (silver, Sea Battle experience, spoils, ship-kill
+                // "You take the X and salvage N silver coins." (ApplySeaNpcDamage, finishing): one line, not "You sank" after it.
+                // One settlement: the prize of a beaten ship is the sinking's (silver, Sea Battle experience, spoils, ship-kill
                 // credit), never paid a second time; the captain's own credit was given on deck
-                victor.SinkSeaNpcBy(ship);
+                victor.SinkSeaNpcBy(ship, finishing: true);
             }
             else if (beaten && !ship.Dead && !ship.Gone) Sea.Sink(ship);
             else if (!ship.Dead && !ship.Gone) Sea.SendShipState(ship);

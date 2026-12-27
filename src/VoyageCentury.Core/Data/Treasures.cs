@@ -217,6 +217,21 @@ public sealed class TreasureBook
         if (moved > 0) Log.Debug("Treasures", $"{moved} flashing place(s) on land moved to the nearest water");
     }
 
+    /// <summary>Dig spots of our own stories (data/game/story-spots.json); no treasure map leads to them.</summary>
+    private static List<TreasureSpot> StorySpots(EmulatorSettings settings)
+    {
+        string path = Path.Combine(settings.Resolve(Path.Combine("data", "game")), "story-spots.json");
+        try
+        {
+            return File.Exists(path) ? JsonSerializer.Deserialize<List<TreasureSpot>>(File.ReadAllText(path), EmulatorSettings.Json) ?? [] : [];
+        }
+        catch (Exception exception) when (exception is JsonException or IOException)
+        {
+            Log.Warn("Treasures", $"Could not read {path}: {exception.Message}");
+            return [];
+        }
+    }
+
     public static TreasureBook For(EmulatorSettings settings)
     {
         string path = Path.Combine(GeneratedContent.Folder(settings), "treasures.json");
@@ -235,6 +250,7 @@ public sealed class TreasureBook
                     Log.Warn("Treasures", $"Could not read {path}: {exception.Message}");
                 }
             }
+            file.Spots.AddRange(StorySpots(settings));
             book = new TreasureBook(file);
             if (settings.World.Collision) FloatPieceSpots(settings, file.PieceSpots);
             Log.Info("Treasures", $"{book.Treasures.Count} treasure(s), {book.Spots.Count} dig spot(s), {book.PieceSpots.Count} piece place(s) at sea");

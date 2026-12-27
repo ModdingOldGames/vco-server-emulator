@@ -135,6 +135,11 @@ public sealed class WorldSettings
     /// around land (see ClientSession.Navigation). Off only for debugging.</summary>
     public bool Collision { get; set; } = true;
 
+    /// <summary>Merchants sell the profession outfits for silver, and the population buys them too (docs/outfit-vendors.md). Off, as
+    /// in 2007, unless this, --outfit-vendors or the launcher's switch (openvco.json "OutfitVendors", <see cref="EmulatorSettings.FileSwitch"/>)
+    /// says otherwise; read once at the start.</summary>
+    public bool OutfitVendors { get; set; }
+
     /// <summary>Ships sail manoeuvres: the bow swings at the ship's rate of turn, she moves along her bow (arcs between the
     /// legs of a route), gathers and loses way (ShipManeuver, docs/protocol.md "Ship movement"). Off: straight legs.</summary>
     public bool ShipManoeuvres { get; set; } = true;
@@ -155,6 +160,10 @@ public sealed class WorldSettings
     /// <summary>Cannon balls fly a ballistic arc that land stops: a broadside whose arc meets the collision mesh of the
     /// scene's visible geometry (islands, piers, forts) is not fired (SeaWorld.CannonPathClear).</summary>
     public bool CannonLineOfSight { get; set; } = true;
+
+    /// <summary>A ripe plant whose planter stays away goes after so many days of running server (0 = never): abandoned plants
+    /// would take the fields of a shared server for ever. A server that is off does not count (FarmDirectory.Save.cs).</summary>
+    public float AbandonedCropDays { get; set; } = 7f;
 
     /// <summary>High-seas display speed as a percentage of normal cruise speed for all ships. Keeps the original config key.</summary>
     public float WorldMapPlayerSpeedPercent { get; set; } = WorldMapSpeed.DefaultCruisePercent;
@@ -315,6 +324,23 @@ public sealed class EmulatorSettings
     /// <summary>An account of the bots: named with Bots.AccountPrefix or the population's own prefix.</summary>
     public bool IsBotAccount(string account)
         => new[] { Bots.AccountPrefix, Population.AccountPrefix }.Any(prefix => prefix.Length > 0 && account.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A top-level switch of a JSON file that another program writes (the client's openvco.json). Missing or unreadable = off.
+    /// Nothing else of the file is kept.</summary>
+    public static bool FileSwitch(string path, string key)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty(key, out JsonElement value) && value.ValueKind == JsonValueKind.True;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return false;
+        }
+    }
 
     public static EmulatorSettings Load() => Load(null, null);
 

@@ -155,9 +155,17 @@ article, 10 paid other silver than the sources, and 9 paid nothing. They are rep
   uniforms, the Warrior Lord Armor and the Secondary Antidote now have their makingitem.ini recipes (their namelist names
   did not match a known base article). The Low-level Recovery Potion recipe reads "Mysterious Fruit" as Mystic Fruit. Three
   seeds no source places grow wild where the plant is native [estimate]: Affine Cudweed (Alexandria), Graceful Jessamine
-  (Beijing), Crinum Lily (Semarang). Beijing's "Mystic Drawing" and "Return" ask for drawings nobody can get yet (Water Titan
-  and Water Neptune figurehead drawings, the Naval Captain Hat drawing), so they are hidden until those drawings get a source
-  (see Completability).
+  (Beijing), Crinum Lily (Semarang). Beijing's "Mystic Drawing" and "Return" ask for the Water Titan and Water
+  Neptune figurehead drawings, which sea bosses drop; they can be done and are offered since 2026-12-26 (owner's yes) with
+  the silver of the 2008 guide (sfvc "Master of Alliance - Guide", 2008-04-22): 5,000,000 and 25,000,000, once per character.
+  "Mystic Drawing" takes any one of Foundry, Sewing and Ship-building at 89, as that guide says (`any_skill` in
+  labour_quests_070.csv, `QuestDefinition.MinAnySkill`). Our own: the 10 % drop chance, the four quests before "Return", the hint.
+* **Drawings on the wrong quests (corrected 2026-12-26, owner's yes):** the archived IGG page numbers its quests 1, 2, 3 ...,
+  and drawing_sources_070.csv held those numbers as quest ids. 21 drawings and recipes sat on 19 quests that never gave them
+  (20, 40, 52, 55, 66, 71 twice, 72, 83, 112, 116, 135, 146, 152, 162 twice, 165, 180, 182, 183, 185). The rows carry the 0.70
+  ids now, and a row of that page counts for an id below 10000 only when the quest has the row's name. Nothing took their
+  place. 75103 gives the First Mate Hat Drawing, 75303 the Captain Hat Drawing, 75401 only the Deputy Captain Hat Drawing;
+  75703 (hidden) has the High-level Recovery Potion Recipe. Every one of them can still be had (`QuestDrawingRewardTests`).
 * **Bots:** the population still takes Labour tasks (ActivitySimulator: Bring with MinSkills, the article held or bought).
 * **Tests:** `QuestCompletabilityTests.Labour_quests_pay_the_producing_skill_within_their_band` checks the skill against the
   article's producer, the gate, and that silver stays within 1/20 to 12 times the median of its gate band (medians: 1-20 10,000;
@@ -355,7 +363,8 @@ The large sourced rewards are kept as the sources give them: Stockholm 8,000,000
   quest's window is a real event or an `MM-DD..MM-DD` window.
 * **Targets:** kill targets are spawned somewhere: land monsters (summoned ones too) or sea ships. The sea ships are the
   region pirates "prefix rank kind Ship", plus named fleets, flagships and bosses (seacombat.json). Visit scenes exist.
-* **Articles:** every article asked for can be had: shops, gathering nodes, wild seeds and planting, loot, crafting
+* **Articles:** every article asked for can be had: shops, gathering nodes, wild seeds and planting, loot, drops of ships that
+  sail, wrecks, dungeon bosses and chests (DropSources), crafting
   from obtainable materials (with an obtainable or lifted drawing), the quest's own drops, or another completable quest's
   reward. This is a fixpoint over quests and articles.
 * **Rewards:** reward articles are items.

@@ -416,6 +416,29 @@ public sealed partial class ClientSession
     /// <summary>Cannon accuracy a Tracer Thrower's mark adds to this captain's guns (0 when none runs).</summary>
     public int TracerHitBonus => GameClock.TickCount64 < _tracerUntil ? _tracerPercent : 0;
 
+    /// <summary>Cannon accuracy a smoke thrower's cloud takes from this captain's guns (0 when none hangs over his ship).</summary>
+    public int SmokeHitPenalty => GameClock.TickCount64 < _smokeUntil ? _smokePercent : 0;
+
+    private int _smokePercent;
+    private long _smokeUntil;
+
+    /// <summary>
+    /// A smoke thrower's cloud over this ship: as against an NPC ship (SeaWorld.HitPenalty, the thrower's percent, 13 + 3 a
+    /// level) it costs the cannons the thrower's percent for its seconds, less the figurehead's "Withstand smoke effects"; the
+    /// Smoke state icon (BF2056) shows it. Before, a player took three Smoke stacks of -2 whatever the thrower's level
+    /// (coordinator's decision 2026-12-26).
+    /// </summary>
+    public void TakeSmoke(ClientSession by, int percent, int seconds)
+    {
+        MarkAttacked();
+        int taken = (int)Math.Round(Math.Max(0, percent) * (100 - SmokeResistPercent) / 100.0);
+        if (taken <= 0) return;
+        // the state icon's own stack (-2) counts toward the cloud's percent
+        ApplyBuff(SeaAccident.Smoke, seconds, "smoke thrower of " + by.Name, stack: false, byPlayer: true);
+        _smokePercent = Math.Max(SmokeHitPenalty, Math.Max(0, taken - 2));
+        _smokeUntil = Math.Max(_smokeUntil, GameClock.TickCount64 + seconds * 1000L);
+    }
+
     /// <summary>A Mechanical Hook catches this ship: it loses the percent of its speed for the seconds.</summary>
     public void TakeHook(ClientSession by, int percent, int seconds)
     {
@@ -510,7 +533,7 @@ public sealed partial class ClientSession
             else
             {
                 player!.MarkAttacked();
-                for (int i = 0; i < player.SmokeStacksTaken(MaxBuffStacks); i++) player.ApplyBuff(SeaAccident.Smoke, thrower.Seconds, "smoke thrower of " + Name, stack: true, byPlayer: true);
+                player.TakeSmoke(this, thrower.Amount, thrower.Seconds);
             }
         }
         GainSkillExperience("SKILL_SEABATTLE", (long)(thrower.Amount + 20) * Rule.Skills.SeaBattleExperiencePerDamage);

@@ -309,6 +309,19 @@ public sealed partial class Generator
 
     private static readonly Regex VariantPrefix = new(@"^(High-level|High-quality|Rapid-fire|Light|Broad|Refined|Fine|Accurate|Sturdy)\s+(.+)$", RegexOptions.IgnoreCase);
 
+    /// <summary>Level 9 Mast and Helm: makingitem.ini says 11 in a row of 1, 11, 21 ... 71, 11, 91 for
+    /// the levels 1 to 10. Taken as a typo for 81 [ours, 2026-12-26].</summary>
+    private static readonly Dictionary<string, int> SkillLevelTypos = new(StringComparer.Ordinal) { ["IDName00003934"] = 81, ["IDName00003954"] = 81 };
+
+    /// <summary>What the drawing of a mast or helm is priced by: the piece's price from before it had a use (150 to 1230), so the
+    /// drawings (225 to 1845) did not become dearer with the pieces.</summary>
+    private static int? ShipPartDrawingBase(string piece)
+        => int.TryParse(piece.AsSpan(6), out int number) && number is >= 3918 and <= 3956 && number % 2 == 0 ? 150 + 120 * ((number - 3918) / 2 % 10) : null;
+
+    /// <summary>Masts and helms of level 1-10: twice the list price of their timber and metal. At 60 % success a piece costs 1.67 times
+    /// its materials, so a builder earns a little from a captain, and nothing from an NPC shop, which pays half [ours, 2026-12-26].</summary>
+    private static readonly int[] ShipPartPrices = [300, 670, 1190, 1560, 2010, 2460, 2910, 3640, 4090, 4540];
+
     /// <summary>Makes a crafted item known: hand-made data, else a quality variant of a known base item (same photo and props).</summary>
     private bool EnsureProduct(string key, string skill)
     {
@@ -322,7 +335,7 @@ public sealed partial class Generator
             Match part = Regex.Match(name, @"^Level\s*(\d+)\s+", RegexOptions.IgnoreCase);
             if (skill != "SKILL_SHIPBUILDING" || !part.Success) return EnsureLabourProduct(key, name, skill);
             int level = int.Parse(part.Groups[1].Value);
-            EnsureItem(key, 190101, 150 + 120 * (level - 1), "Ship Part", 11, level, $"shipbuilding product '{name}': generic photo [low], price 150+120*(L-1) [low]");
+            EnsureItem(key, 190101, ShipPartPrices[Math.Clamp(level, 1, ShipPartPrices.Length) - 1], "Ship Part", 11, level, $"shipbuilding product '{name}': generic photo [low], price 2 x its materials [ours]");
             return true;
         }
         double factor = variant.Groups[1].Value.ToLowerInvariant() switch { "light" => 1.3, "broad" => 1.6, "refined" => 3.0, "accurate" or "rapid-fire" => 1.8, _ => 2.0 };
@@ -438,6 +451,8 @@ public sealed partial class Generator
         if ((!ok || ingredients.Count == 0) && ChineseIngredients(section.Name) is { Count: > 0 } chinese) { ingredients = chinese; ok = true; recovered++; }
         if (!ok || ingredients.Count == 0) { why = $"recipe materials not resolved: {section.Name} '{_client.Name(section.Name)}'"; return RecipeBuild.Unresolved; }
         int required = Math.Max(1, int.Parse(level.Groups[1].Value));
+        bool typo = SkillLevelTypos.TryGetValue(product, out int meant);
+        if (typo) required = meant;
         _recipes.Add(new RecipeOut
         {
             Name = product,
@@ -449,7 +464,7 @@ public sealed partial class Generator
             Ingredients = ingredients,
             SuccessPercent = 70,
             Source = product == section.Name.Trim()
-                ? "makingitem.ini (skill, level, materials) [high]; success 70% +5%/level [low]"
+                ? $"makingitem.ini (skill, level, materials) [high]{(typo ? $", skill level {level.Groups[1].Value} there taken as a typo for {meant} [ours]" : "")}; success 70% +5%/level [low]"
                 : $"makingitem.ini [{section.Name}] (skill, level, materials) [high], makes {product} (Generator.CraftingProducts070); success 70% +5%/level [low]",
         });
         return RecipeBuild.Built;

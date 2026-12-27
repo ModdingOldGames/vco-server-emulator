@@ -286,21 +286,23 @@ public sealed partial class ClientSession
         if (Character.ShipSail > FleetSailMax) Character.ShipSail = FleetSailMax;
         SendFleetShip();
         RefreshLoad();
-        var looks = SeaPackets.Known(new PropertyBag
-        {
-            ["S/ArmStatuary"] = FittedFigurehead is { } f ? ShipFittingTables.FigureheadModel(f) : 0,
-            ["S/ArmArmor"] = FittedArmour is { } a ? ShipFittingTables.ArmourModel(a) : 0,
-        });
+        PropertyBag looks = ShipFittingLooks();
         if (looks.Count == 0) return;
         Send(ScenePackets.ObjectProperties(ProtocolConstants.SelfObjectId, looks), "(ship fittings look)");
         ToOthers(ScenePackets.ObjectProperties(ObjectId, looks), $"({Name} ship fittings look)");
     }
 
-    /// <summary>The figurehead and armour models on the ship object (ShipFactory: S/ArmStatuary, S/ArmArmor).</summary>
+    /// <summary>The figurehead and armour models of the ship (ShipFactory: S/ArmStatuary, S/ArmArmor), 0 for none: the ship at
+    /// sea and the fleet view (the ship at anchor in port, the picture in the ship window) show the same ones.</summary>
+    private PropertyBag ShipFittingLooks() => SeaPackets.Known(new PropertyBag
+    {
+        ["S/ArmStatuary"] = FittedFigurehead is { } f ? ShipFittingTables.FigureheadModel(f) : 0,
+        ["S/ArmArmor"] = FittedArmour is { } a ? ShipFittingTables.ArmourModel(a) : 0,
+    });
+
     private void ApplyShipFittingLooks(PropertyBag ship)
     {
-        if (FittedFigurehead is { } f && PropertyTable.Has("S/ArmStatuary")) ship["S/ArmStatuary"] = ShipFittingTables.FigureheadModel(f);
-        if (FittedArmour is { } a && PropertyTable.Has("S/ArmArmor")) ship["S/ArmArmor"] = ShipFittingTables.ArmourModel(a);
+        foreach ((string name, object value) in ShipFittingLooks()) ship[name] = value;
     }
 
     private void ShowShipFitting(int slot)

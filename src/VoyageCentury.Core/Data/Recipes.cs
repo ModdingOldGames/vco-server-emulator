@@ -249,9 +249,9 @@ public sealed class RecipeBook
     private bool _drawingsPlaced;
 
     /// <summary>
-    /// Drawings go on sale beside their family: every shop page that sells the base article (or one of the products) gets the
-    /// drawing too (wikihouse: the Athens Blacksmith sells "Cutlass / Infantry Falchion / Sax / Short Gun Drawing" beside those
-    /// weapons [medium]). A drawing no shop carries keeps gating its recipes when it can be had elsewhere (<paramref
+    /// Drawings go on sale beside their family: every shop that sells the base article (or one of the products) gets the
+    /// drawing too, on that page unless the shop's own list already has it on another one (wikihouse: the Athens Blacksmith
+    /// sells "Cutlass / Infantry Falchion / Sax / Short Gun Drawing" beside those weapons [medium]). A drawing no shop carries keeps gating its recipes when it can be had elsewhere (<paramref
     /// name="elsewhere"/>: a quest reward, a monster or sea loot table, a pirate drop: "high drawings come from quests and
     /// pirates", vc.woniu.com cjwt [medium]); one that can be had nowhere gates nothing: its recipes are known with the skill
     /// [server], so nothing becomes uncraftable. Returns (drawings on sale, drawings dropped).
@@ -264,15 +264,18 @@ public sealed class RecipeBook
             bool first = !_drawingsPlaced;
             _drawingsPlaced = true;
             if (DrawingBases.Count == 0) return (0, 0);
-            var pages = npcs.Where(npc => npc.Shop != null).SelectMany(npc => npc.Shop!.Values).ToList();
+            var shops = npcs.Where(npc => npc.Shop != null).Select(npc => npc.Shop!.OrderBy(page => page.Key).Select(page => page.Value).ToList()).ToList();
             int sold = 0, dropped = 0;
             foreach ((string drawing, string baseItem) in DrawingBases.ToList())
             {
                 var family = TaughtBy(drawing).Select(recipe => recipe.Name).Append(baseItem).ToHashSet();
                 bool any = false;
-                foreach (List<string> page in pages.Where(page => page.Any(family.Contains)))
+                foreach (List<List<string>> shop in shops)
                 {
-                    if (!page.Contains(drawing)) page.Add(drawing);
+                    // a drawing on a shelf of its own can be had, whether or not a shop sells what it teaches
+                    any |= shop.Any(page => page.Contains(drawing));
+                    if (shop.FirstOrDefault(page => page.Any(family.Contains)) is not { } beside) continue;
+                    if (!shop.Any(page => page.Contains(drawing))) beside.Add(drawing);
                     any = true;
                 }
                 if (any) { sold++; continue; }

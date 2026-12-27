@@ -40,6 +40,45 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
         lock (World.Sync) return action(World.Sessions.Single(s => s.Name == client.Options.Account));
     }
 
+    /// <summary>745 says which animals carry its wool and where the nearest are (a player's report, 2026-12-25), and it is true.</summary>
+    [Client070InstallFact]
+    public void Warm_Cloth_names_the_animals_that_carry_its_wool()
+    {
+        string tip = Book.Find(WarmCloth)!.Tip;
+        GameplayData gameplay = GameplayData.For(fixture.Server!.Settings);
+        foreach (string animal in new[] { "Goat", "Bellwether" })
+        {
+            Assert.Contains(animal, tip);
+            var herd = fixture.Server!.Context.Data.Monsters.Values.Where(m => m.Scene == 1024999 && m.Name == animal && m.SummonedBy.Length == 0).ToList();
+            Assert.NotEmpty(herd);
+            foreach (MonsterDefinition one in herd)
+            {
+                int Chance(string item) => gameplay.LootFor(one).Where(d => d.Item == item).Select(d => d.ChancePercent).FirstOrDefault();
+                Assert.InRange(Chance(FineWool), 1, Chance(Wool) - 1);
+            }
+        }
+    }
+
+    /// <summary>The armour tasks name the craft level (and the drawing) their armour really needs.</summary>
+    [Client070InstallFact]
+    public void The_armour_tasks_name_the_tailors_level()
+    {
+        foreach ((int id, string armour, string drawing) in new[] { (83603, "IDName00000685", ""), (84802, "IDName00000717", "Royal Knight Armor Drawing") })
+        {
+            string tip = Book.Find(id)!.Tip;
+            RecipeDefinition recipe = RecipeBook.For(fixture.Server!.Settings).ByName[armour];
+            Assert.Contains($"Sewing level {recipe.SkillLevel}", tip);
+            Assert.Equal(drawing.Length > 0, recipe.Drawing.Length > 0);
+            Assert.Contains(drawing, tip);
+        }
+        // the drawing can be had: the Master of Alliance in Malacca gives it to an alchemist (85001 "Mystic Gift")
+        QuestCompletability check = QuestCompletability.Check(fixture.Server!.Settings, fixture.Server.Context.Data, Book);
+        Assert.Contains("IDName00003776", check.Obtainable);
+        Assert.Contains(85001, check.Completable);
+        Assert.Contains("Master of Alliance in Malacca", Book.Find(84802)!.Tip);
+        Assert.Contains(84802, check.Completable);
+    }
+
     /// <summary>A player's film (rc12, 2026-12-25): eleven Wool in the bag filled a ship of 330. What he finds weighs on him, and
     /// lightly; the ship keeps her room for what is bought.</summary>
     [Client070InstallFact]
@@ -144,8 +183,13 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
         Assert.True(await client.PumpUntilAsync(() => On(client, s => s.Owned(Wool)) == 190, Wait), "not thrown away");
         On(client, s => { s.OpenWarehouse(0); return 0; });
         client.Command($"Select {ViewId.BagItems} 0 {slot}");
-        Assert.True(await client.PumpUntilAsync(() => On(client, s => s.Owned(Wool)) < 190, Wait), "not stored");
-        output.WriteLine($"MEAS stored {190 - On(client, s => s.Owned(Wool))} in the warehouse");
+        Assert.True(await client.PumpUntilAsync(() => On(client, s => s.Owned(Wool)) == 0, Wait), "not all stored");
+        slot = On(client, s =>
+        {
+            s.WarehouseTake(s.Character.Warehouse.Single(p => p.Value.Name == Wool).Key, 190);
+            Assert.Equal(190, s.Owned(Wool));
+            return s.Items.First(i => i.Value.Name == Wool).Key;
+        });
         On(client, s =>
         {
             NpcDefinition trader = s.Context.Data.Npcs.Values.First(n => n.Scene / 1000 == 1024 && n.Shop?.ContainsKey(ViewId.TradeGoods) == true);

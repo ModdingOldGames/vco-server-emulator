@@ -1,3 +1,4 @@
+using OpenVCO.Bots.Knowledge;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
@@ -251,7 +252,7 @@ public sealed partial class ActivitySimulator
         }
         if (_progress.FreeSlots(record) <= 0) return;
         string mapItem = book.Rules.MapItems[Math.Clamp(map.Level, 1, book.Rules.MapItems.Count) - 1];
-        if (!_progress.AddItem(record, treasure.Key, 1)) return;
+        if (!_progress.AddItem(record, treasure.Key, 1, FoundGoods.Is(treasure.Key))) return;
         record.TreasureMaps.Remove(map);
         _progress.RemoveItem(record, mapItem, 1);
         if (treasure.Discovery != 0) record.Discoveries.Add(treasure.Discovery);
@@ -517,9 +518,11 @@ public sealed partial class ActivitySimulator
         {
             if (name.Length == 0) return null;
             (MonsterDefinition[] lands, SeaNpcDefinition[] ships) = PreyNamed(name);
-            MonsterDefinition? land = lands.FirstOrDefault(m => m.Level <= max);
+            // only what counts for this target, not for another one of the quest (849: no Viking Lords for the "Vikings")
+            bool Meant(string prey) => quest.Targets.Count < 2 || QuestNames.CountsFor(quest, name, prey);
+            MonsterDefinition? land = lands.FirstOrDefault(m => m.Level <= max && Meant(m.Name));
             if (land != null) { result.Add((land, null, count)); continue; }
-            SeaNpcDefinition? ship = ships.FirstOrDefault(s => s.Level <= sea);
+            SeaNpcDefinition? ship = ships.FirstOrDefault(s => s.Level <= sea && Meant(s.Name));
             if (ship == null) return null;
             result.Add((null, ship, count));
         }
@@ -536,7 +539,7 @@ public sealed partial class ActivitySimulator
         QuestDrop? drop = quest.Drops.FirstOrDefault(d => d.Item == item && d.ChancePercent > 0);
         if (drop != null)
             return _world.Grounds.Where(g => drop.Scenes.Count == 0 || drop.Scenes.Contains(g.Scene)).SelectMany(g => g.Monsters)
-                .Where(m => m.Level <= max).OrderByDescending(m => m.Level).FirstOrDefault() is { } prey ? (prey, Math.Max(1, drop.ChancePercent)) : null;
+                .Where(m => m.Level <= max && (drop.Monster.Length == 0 || TargetNames.SameCreature(drop.Monster, m.Name))).OrderByDescending(m => m.Level).FirstOrDefault() is { } prey ? (prey, Math.Max(1, drop.ChancePercent)) : null;
         // the monsters' own loot (742 Crab Pincers from the crabs, 745 wool from the goats): the weakest in reach that drops it
         return _world.Grounds.SelectMany(g => g.Monsters).Where(m => m.Level <= max)
             .Select(m => (Monster: m, Drop: _world.Gameplay.LootFor(m).FirstOrDefault(d => d.Item == item && d.ChancePercent > 0)))
@@ -644,6 +647,9 @@ public sealed partial class ActivitySimulator
                     if (land != null ? !KillOne(bot, record, land, Fight(record, land).DamagePerKill / Math.Max(1, MaxHp(record)), skill, at, random)
                                      : !SinkOne(bot, record, ship!, at, random))
                         return false;
+            // the target's own trophy comes with the kill (60701: the head of Anubis)
+            foreach (QuestDrop drop in quest.Drops.Where(d => d.Monster.Length > 0 && random.Next(100) < d.ChancePercent && _progress.Count(record, d.Item) == 0))
+                _progress.AddItem(record, drop.Item, 1, FoundGoods.Is(drop.Item));
             // the articles to bring along (742 Crab Pincers, 745 wool) are had like a Bring quest's
             if (quest.Requires.Count == 0) return true;
         }
@@ -816,7 +822,7 @@ public sealed partial class ActivitySimulator
         }
         if (gifts.Count > 0 && _progress.FreeSlots(record) < gifts.Count) return;
         foreach ((string item, int count) in chosen.Needs) _progress.RemoveItem(record, item, count);
-        foreach ((string item, int count) in gifts) _progress.AddItem(record, item, count);
+        foreach ((string item, int count) in gifts) _progress.AddItem(record, item, count, FoundGoods.Is(item));
         if (chosen.Silver > 0)
         {
             _progress.AddMoney(record, chosen.Silver);

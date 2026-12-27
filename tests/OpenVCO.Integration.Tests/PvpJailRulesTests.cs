@@ -132,6 +132,41 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
         }
     }
 
+    /// <summary>120 minutes x murders squared [2007], at most 480 [Reborn 2026-12-26]; 300 notoriety once gave 20 years.</summary>
+    [Theory]
+    [InlineData(1, 120)]
+    [InlineData(2, 120)]
+    [InlineData(3, 480)]
+    [InlineData(300, 480)]
+    public void A_prison_term_is_eight_hours_at_most(int notoriety, int minutes)
+        => Assert.Equal(minutes, PvpRules.PrisonMinutes(PvpRules.Default, PvpRules.Murders(PvpRules.Default, notoriety)));
+
+    [Fact]
+    public void Without_a_cap_the_term_grows_with_the_square_of_the_murders()
+    {
+        var rules = new PvpRules { PrisonMinutesMax = 0 };
+        Assert.Equal(1080, PvpRules.PrisonMinutes(rules, 3));
+        Assert.True(PvpRules.PrisonMinutes(rules, 1_000_000) > 0, "an overflow");
+    }
+
+    [ClientInstallFact]
+    public async Task A_longer_term_from_before_the_cap_comes_down_to_eight_hours()
+    {
+        using GameClient client = await JoinAsync("itlongterm");
+        try
+        {
+            OnServer(_ => { Session("Itlongterm").Character.PrisonSecondsLeft = 643_687_200; return 0; });
+            Assert.True(await client.PumpUntilAsync(() => OnServer(_ => Session("Itlongterm").Character.PrisonSecondsLeft <= 480 * 60), Wait), "the long term stayed");
+            Assert.InRange(OnServer(_ => Session("Itlongterm").Character.PrisonSecondsLeft), 480 * 60 - 10, 480 * 60);
+            Assert.True(OnServer(_ => Session("Itlongterm").Imprisoned));
+        }
+        finally
+        {
+            OnServer(_ => { Session("Itlongterm").Release("test pardon"); return 0; });
+            await Pump(client, 500);
+        }
+    }
+
     [ClientInstallFact]
     public async Task A_legacy_prison_deadline_becomes_the_online_seconds_left()
     {
@@ -195,6 +230,7 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
         var server = fixture.Server!;
         PvpRules pvp = OnServer(context => context.Data.Rules.Pvp);
         int seconds = pvp.ResipiscenceSeconds;
+        float sight = pvp.GuardSight;
         Persona persona = PersonaCatalog.Adventurer();
         foreach (string key in persona.Weights.Keys.ToList()) if (key is not ("Defend" or "Rest")) persona.Weights[key] = 0;
         persona = persona.Clone("Penitent");
@@ -208,6 +244,7 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
         try
         {
             pvp.ResipiscenceSeconds = 5;
+            pvp.GuardSight = 0f; // a guard on patrol by the arrival spot would arrest the bot on its way out of town
             Assert.True(await WaitAsync(() => OnServer(context => context.World.FindPlayer("Penitent") is { InWorld: true }), TimeSpan.FromSeconds(30)), "the bot never came in");
             await GameClock.Delay(2000);
             OnServer(context =>
@@ -217,12 +254,15 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
                 bot.SetProperty("Notoriety", pvp.PinkNotoriety, visibleToOthers: true);
                 return 0;
             });
-            Assert.True(await WaitAsync(() => OnServer(context => context.World.FindPlayer("Penitent")!.Repenting), TimeSpan.FromSeconds(20)), "the bot did not begin Resipiscence");
+            Assert.True(await WaitAsync(() => OnServer(context => context.World.FindPlayer("Penitent")!.Repenting), TimeSpan.FromSeconds(20)),
+                "the bot did not begin Resipiscence: " + OnServer(context => context.World.FindPlayer("Penitent") is { } bot
+                    ? $"scene {bot.Scene}, notoriety {bot.Notoriety}, HP {bot.Hp}/{bot.MaxHp}, imprisoned {bot.Imprisoned}" : "gone"));
             Assert.True(await WaitAsync(() => OnServer(context => context.World.FindPlayer("Penitent")!.Notoriety == 0), TimeSpan.FromSeconds(30)), "the bot's name did not turn blue");
         }
         finally
         {
             pvp.ResipiscenceSeconds = seconds;
+            pvp.GuardSight = sight;
             stop.Cancel();
             try { await running; } catch (OperationCanceledException) { }
         }

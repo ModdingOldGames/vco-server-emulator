@@ -11,8 +11,7 @@ namespace VoyageCentury.Core.Data;
 /// 1. the cut for the character's sex (<see cref="ItemSex"/>; Carol Robe "Corresponding Gender");
 /// 2. the article of the character's profession, once one is chosen (WorkRoute): its weapon from the 740 text (Cutlass "suitable
 ///    for Royal Military Officer", Coutel "for Imperial Guardian and Caribbean Pirate", Gun "for Treasure Hunter and Armed
-///    Businessman") [high], its outfit line by name (web research: Ship Captain = pirate, plate / cavalry / loricae =
-///    guardian, gowns and gem armour = businessman, hide = hunter, Captain's Garment = officer) [medium];
+///    Businessman") [high], its outfit piece (data/game/outfit-professions.csv), and then no other is offered;
 /// 3. the weapon of the class the character fights with now (FightingSkill), then of its highest weapon skill;
 /// 4. the first option.
 /// </summary>
@@ -23,14 +22,8 @@ public static class QuestRewards
     /// <summary>What the pick looks at: sex, profession name ("" none), worn weapon skill, skill levels, English names.</summary>
     public sealed record Chooser(bool Female, string Profession, string FightingSkill, Func<string, int> SkillLevel, Func<string, string> NameOf);
 
-    private static readonly (string Profession, string Weapon, Regex Outfit)[] Professions =
-    [
-        ("Royal Military Officer", "SKILL_SWORD", new(@"(?<!Ship )Captain's (?:Garment|Hat)", RegexOptions.IgnoreCase)),
-        ("Imperial Guardian", "SKILL_FALCHION", new(@"\b(?:Plate|Cavalry|Knight|Loricae|Palmer|Silver Helmet)\b", RegexOptions.IgnoreCase)),
-        ("Caribbean Pirate", "SKILL_FALCHION", new(@"\bShip Captain", RegexOptions.IgnoreCase)),
-        ("Treasure Hunter", "SKILL_SHOT", new(@"\b(?:Hide|Phantom Lord)", RegexOptions.IgnoreCase)),
-        ("Armed Businessman", "SKILL_SHOT", new(@"\b(?:Gown|Robe|Manteau|Silk|Agate|Jade|Emerald|Sapphire|Topaz|Rube|Headdress)\b", RegexOptions.IgnoreCase)),
-    ];
+    /// <summary>The weapon of each profession (WorkRoute 1-5).</summary>
+    private static readonly string[] ProfessionWeapons = ["", "SKILL_SWORD", "SKILL_FALCHION", "SKILL_FALCHION", "SKILL_SHOT", "SKILL_SHOT"];
 
     /// <summary>Weapon class by name for reward articles without Kind / NeedSkill [estimate]: 0.70 English names "Cutlass",
     /// "Giant Sword" (CN 剑), "Coutel"/"Cutely", "Falchion", "Long Blade", "Knife" (CN 刀), "Axe", and "Gun", "Rifle" and the
@@ -61,13 +54,17 @@ public static class QuestRewards
         => !quest.RewardChoice || quest.RewardItems.Count < 2 ? []
             : quest.RewardItems.Any(reward => reward.Choice) ? quest.RewardItems.Where(reward => reward.Choice).ToList() : quest.RewardItems;
 
-    /// <summary>The articles this character may choose from: those of the character's sex, or all when none fits.</summary>
+    /// <summary>The articles this character may choose from: those of the character's sex, or all when none fits; with a profession only
+    /// its own outfit pieces, when the choice has one (owner's decision 2026-12-26: nobody is offered what he cannot wear).</summary>
     public static IReadOnlyList<QuestItem> Options(QuestDefinition quest, Chooser who) => Fitting(ChoiceOf(quest), who);
 
     private static IReadOnlyList<QuestItem> Fitting(IReadOnlyList<QuestItem> options, Chooser who)
     {
         List<QuestItem> fitting = options.Where(option => ItemSex.Fits(SexOf(option.Name, who), who.Female)).ToList();
-        return fitting.Count > 0 ? fitting : options;
+        if (fitting.Count == 0) fitting = options.ToList();
+        int route = ProfessionOutfits.RouteNamed(who.Profession);
+        List<QuestItem> own = route == 0 ? [] : fitting.Where(option => ProfessionOutfits.RouteOf(option.Name) == route).ToList();
+        return own.Count > 0 ? own : fitting;
     }
 
     /// <summary>The option the character gets (see the class summary for the order); null for no options.</summary>
@@ -79,12 +76,10 @@ public static class QuestRewards
         reason = "";
         if (options.Count == 0) return null;
         options = Fitting(options, who);
-        foreach ((string profession, string weapon, Regex outfit) in Professions)
+        if (ProfessionOutfits.RouteNamed(who.Profession) is > 0 and var route
+            && (options.FirstOrDefault(option => ProfessionOutfits.RouteOf(option.Name) == route)
+                ?? options.FirstOrDefault(option => WeaponSkillOf(option.Name, who.NameOf) == ProfessionWeapons[route])) is { } own)
         {
-            if (who.Profession.Length == 0 || !who.Profession.Contains(profession, StringComparison.OrdinalIgnoreCase)) continue;
-            QuestItem? own = options.FirstOrDefault(option => outfit.IsMatch(who.NameOf(option.Name)))
-                ?? options.FirstOrDefault(option => WeaponSkillOf(option.Name, who.NameOf) == weapon);
-            if (own == null) continue;
             reason = "profession";
             return own;
         }

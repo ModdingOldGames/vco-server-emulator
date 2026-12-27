@@ -77,7 +77,7 @@ Reputation is never taken by time, only by misfortune and misdeeds; besides ques
 ### Where you start
 
 Every new captain starts with the same amity: the values the 2005 guides give for a captain who starts in Alexandria
-*(guide)*. The Society tab lists Greece as every captain's nation; there is no choice or change of nationality.
+*(guide)*. Every captain starts as a Greek; the Society tab shows your nation. You can change it at a ruler (see below).
 
 <!-- gen:reputation-starting-amity -->
 | Nation or faction | Starting amity |
@@ -264,8 +264,26 @@ A title is an honour: it brings no salary, item or other reward. Your rank shows
 and every title you earn (noble titles and skill titles alike) goes into your title list there, where you choose the one
 shown above your head.
 
-> Prison does not take a rank away, and there is no change of nationality: any ruler may grant you his nation's title if
-> you meet his amity requirement.
+> Prison does not take a rank away. Any ruler may grant you his nation's title if you meet his amity requirement; you need not
+> belong to his country.
+
+### Changing your nation
+
+Every ruler in the table above also takes captains in as citizens of his country: choose "Become a citizen of ..." in
+his conversation. The Society tab, your captain's info and the guild list then show the new nation.
+
+- **Condition:** your amity with the new country must not be below 0 *(guide)*. The Crete pirates only take friends:
+  more than 0 *(0.70)*.
+- **Fee:** 5,000 silver each time *(est.)*. There is no waiting time.
+- **Lost for good:** your noble rank and all noble titles, and your amity with the country you leave falls to 0
+  *(guide)*. If it is below 0, it stays there. Returning later does not bring anything back.
+- **Kept:** reputation, skill titles, skills, quests, ships, guild, colony, and your amity with all other nations.
+
+You start again as a Commoner and climb the ladder with the new country's titles, each with its fee. Swords, axes and
+guns that ask for a noble title must be taken off first and can only be used again once you hold that title anew.
+
+The ruler shows you what you would lose, with your own numbers, and asks twice. Nobody has to change: rulers still grant
+their titles to captains of any country.
 
 ## Tips
 

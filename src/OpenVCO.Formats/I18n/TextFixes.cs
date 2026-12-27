@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace OpenVCO.Formats.I18n
 {
     /// <summary>
-    /// Wordings of the 0.70 text files that Reborn does not repeat: insults and disparaging words for a people. The files are
+    /// Wordings of the 0.70 text files that Reborn does not repeat: insults and disparaging words for a people, and a man under a woman's name. The files are
     /// the player's own and are read at run time, so every reader (content generator, server, client) passes its text through
     /// here; the translation tables are keyed by the corrected English. Only these words change (docs/values/world.csv).
     /// </summary>
@@ -38,6 +38,9 @@ namespace OpenVCO.Formats.I18n
             ("$Aboriginals$", "$Local people$"),
             ("$Aboriginal$", "$Local man$"),
             ("the Orientals write", "the Chinese write"),
+            // the man of "The story of Jarolim": the English step texts give him a woman's name, the title, the ending and the Chinese file do not
+            ("Caroline", "Jarolim"),
+            ("Carolino", "Jarolim"),
             ("土著的秘方", "秘方"),
             ("土著的手工艺品", "当地的手工艺品"),
             ("土著木雕", "当地木雕"),
@@ -96,7 +99,7 @@ namespace OpenVCO.Formats.I18n
         /// <summary>The text with the wordings above replaced. A blank may still be the files' 0x03.</summary>
         public static string Apply(string text)
         {
-            if (text.IndexOf("borigin", StringComparison.Ordinal) < 0 && text.IndexOf("Orientals", StringComparison.Ordinal) < 0
+            if (text.IndexOf("borigin", StringComparison.Ordinal) < 0 && text.IndexOf("Orientals", StringComparison.Ordinal) < 0 && text.IndexOf("Carolin", StringComparison.Ordinal) < 0
                 && text.IndexOf('土') < 0 && text.IndexOf('\u502d') < 0) return text;
             foreach ((string old, string ours) in Phrases)
             {

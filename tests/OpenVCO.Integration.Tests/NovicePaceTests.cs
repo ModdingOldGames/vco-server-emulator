@@ -120,7 +120,7 @@ public sealed class NovicePaceTests
                 foreach ((string name, int count) in targets)
                 {
                     MonsterDefinition? land = quest.Target != 0 && quest.Targets.Count == 0 ? context.Data.Monsters.GetValueOrDefault(quest.Target)
-                        : context.Data.Monsters.Values.Where(mon => QuestNames.Matches(name, mon.Name)).OrderBy(mon => mon.Id).FirstOrDefault();
+                        : context.Data.Monsters.Values.Where(mon => quest.Targets.Count > 0 ? QuestNames.CountsFor(quest, name, mon.Name) : QuestNames.Matches(name, mon.Name)).OrderBy(mon => mon.Id).FirstOrDefault();
                     for (int i = 0; i < count; i++)
                         if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
                 }

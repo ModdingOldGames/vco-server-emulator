@@ -9,7 +9,7 @@ namespace OpenVCO.Integration.Tests;
 
 /// <summary>Who greets in words (docs/voices.md): everybody only in the language he speaks by birth, and nobody in another's instead.</summary>
 [Collection("server")]
-public sealed class TownVoicesTests(ServerFixture fixture)
+public sealed class TownVoicesTests(ServerFixture fixture, Xunit.Abstractions.ITestOutputHelper output)
 {
     private const int Barcelona = 1016001, Athens = 1024001, London = 1007001;
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
@@ -63,14 +63,41 @@ public sealed class TownVoicesTests(ServerFixture fixture)
         Assert.True(voiced * 10 > people * 6, $"only {voiced} of {people} have a voice");
     }
 
+    /// <summary>In Quanzhou the weapon merchant sounded like the Docker (28 m off) and the general merchant (17 m).</summary>
+    [ClientInstallFact]
+    public void Neighbours_have_places_of_their_own()
+    {
+        Dictionary<int, int> quanzhou = TownVoices.Places(Context, Context.Data.Npcs[20461].Scene);
+        Assert.NotEqual(quanzhou[20461], quanzhou[20467]);
+        Assert.NotEqual(quanzhou[20462], quanzhou[20467]);
+        int near = 0, alike = 0;
+        foreach (var scene in Context.Data.Npcs.Values.Where(n => VoicePeople.InTalk(n.Model) != VoiceBody.None).GroupBy(n => n.Scene))
+        {
+            Dictionary<int, int> places = TownVoices.Places(Context, scene.Key);
+            Dictionary<int, string> tongues = TownVoices.Speakers(Context, scene.Key).ToDictionary(s => s.Npc, s => s.Tongue);
+            string town = TownVoices.TongueOf(Context, scene.Key) is { Length: > 0 } own ? own : "en";
+            string Group(NpcDefinition n) => tongues.GetValueOrDefault(n.Id, town) + (VoicePeople.InTalk(n.Model) is VoiceBody.Woman or VoiceBody.OldWoman);
+            NpcDefinition[] all = [.. scene];
+            for (int i = 0; i < all.Length; i++)
+                for (int j = 0; j < i; j++)
+                    if (Group(all[i]) == Group(all[j]) && Math.Pow(all[i].X - all[j].X, 2) + Math.Pow(all[i].Z - all[j].Z, 2) <= 900)
+                    {
+                        near++;
+                        if (places[all[i].Id] == places[all[j].Id]) alike++;
+                    }
+        }
+        output.WriteLine($"{alike} of {near} pairs of neighbours share a place");
+        Assert.True(alike * 20 <= near, $"{alike} of {near} pairs of neighbours share a place");
+    }
+
     [ClientInstallFact]
     public async Task The_client_is_told_the_tongues_of_a_scene()
     {
         using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = fixture.Server!.ListPort, Account = "townvoicea", Password = "secret" });
         await client.JoinAsync("townvoicea");
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0, Wait), "not in the world");
-        string? reply = null;
-        client.ScriptReceived += m => { if (m.Command == "TownVoices") reply = m.Text; };
+        string? reply = null, places = null;
+        client.ScriptReceived += m => { if (m.Command == "TownVoices") reply = m.Text; else if (m.Command == "TownVoicePlaces") places = m.Text; };
         async Task<string[]> ask() { reply = null; client.Command("TownLife Voices"); await client.PumpUntilAsync(() => reply != null, Wait); return reply!.Split(' ', StringSplitOptions.RemoveEmptyEntries); }
         void go(int scene) { lock (Context.World.Sync) Context.World.Sessions.Last(s => s.InWorld && s.Name.Equals("townvoicea", StringComparison.OrdinalIgnoreCase)).EnterScene(scene); }
         go(Barcelona);
@@ -82,5 +109,9 @@ public sealed class TownVoicesTests(ServerFixture fixture)
         Assert.Equal(["TownVoices", London.ToString(), "en"], w[..3]);
         Assert.Equal(4 + 3 * int.Parse(w[3]), w.Length);
         Assert.True(int.Parse(w[3]) > 5);
+        string[] p = places!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(["TownVoicePlaces", London.ToString()], p[..2]);
+        Assert.Equal(3 + 2 * int.Parse(p[2]), p.Length);
+        Assert.True(int.Parse(p[2]) >= int.Parse(w[3]) / 2);
     }
 }

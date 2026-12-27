@@ -32,8 +32,23 @@ namespace OpenVCO.Bots.Behaviours
         public static int Striking(BotContext c)
             => c.Memory.TryGetValue(SwingKey, out object? value) && value is ValueTuple<int, double> swing && c.Time - swing.Item2 < 3 ? swing.Item1 : 0;
 
-        /// <summary>Highest monster level the bot dares to fight: grows with the total skill level.</summary>
-        public static int MaxMonsterLevel(BotContext c) => Math.Max(0, c.See.TotalLevel / 6);
+        /// <summary>Highest monster level the bot dares to fight: grows with the total skill level; a trained fighter (weapon skill
+        /// 30) dares at least what still pays him in full, 8 levels below his weapon (server SkillRules.LevelGap*).</summary>
+        public static int MaxMonsterLevel(BotContext c)
+        {
+            int weapon = WeaponLevel(c);
+            return Math.Max(c.See.TotalLevel / 6, weapon >= 30 ? weapon - 8 : 0);
+        }
+
+        private static int WeaponLevel(BotContext c)
+            => Math.Max(Math.Max(c.See.SkillLevel("SKILL_SWORD"), c.See.SkillLevel("SKILL_FALCHION")), Math.Max(c.See.SkillLevel("SKILL_AXE"), c.See.SkillLevel("SKILL_SHOT")));
+
+        /// <summary>Still pays half of its experience or more: 18 levels below the weapon (server SkillRules.LevelGap*).</summary>
+        public static bool Pays(BotContext c, int level)
+        {
+            int weapon = WeaponLevel(c);
+            return weapon < 30 || level >= weapon - 18;
+        }
 
         public static bool Fightable(BotContext c, Entity monster)
             => monster.Visible && monster.Int("Level") <= MaxMonsterLevel(c) && monster.Int("HP", 1) > 0 && !IsCityGuard(monster);
@@ -103,10 +118,10 @@ namespace OpenVCO.Bots.Behaviours
             int port = WorldAtlas.PortOf(c.See.SceneId);
             return c.Atlas.Monsters
                 .Where(m => m.Level <= max && WorldAtlas.PortOf(m.Scene) == port && m.Scene != c.See.SceneId && !WorldAtlas.IsSeaKind(c.Atlas.KindOf(m.Scene)))
-                .Select(m => m.Scene).Distinct()
-                .Select(scene => (scene, route: c.Atlas.Route(c.See.SceneId, scene, allowSea: false)))
+                .GroupBy(m => m.Scene)
+                .Select(g => (scene: g.Key, pays: g.Any(m => Fighting.Pays(c, m.Level)), route: c.Atlas.Route(c.See.SceneId, g.Key, allowSea: false)))
                 .Where(x => x.route != null)
-                .OrderBy(x => x.route!.Count)
+                .OrderBy(x => x.pays ? 0 : 1).ThenBy(x => x.route!.Count)
                 .Select(x => x.scene).FirstOrDefault();
         }
 
@@ -124,7 +139,7 @@ namespace OpenVCO.Bots.Behaviours
             if (target == null)
             {
                 Entity? attacker = c.See.Attacker;
-                target = attacker ?? c.See.Monsters.Where(m => Fighting.Fightable(c, m)).OrderBy(c.See.DistanceTo).FirstOrDefault();
+                target = attacker ?? c.See.Monsters.Where(m => Fighting.Fightable(c, m)).OrderBy(m => Fighting.Pays(c, m.Int("Level")) ? 0 : 1).ThenBy(c.See.DistanceTo).FirstOrDefault();
                 if (target == null)
                 {
                     if (_ground == 0) _ground = HuntingGround(c);

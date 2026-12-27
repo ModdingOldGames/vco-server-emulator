@@ -120,7 +120,18 @@ Stone Golem, Giant (3.6-4x), King Sea Serpent, Dart Goblin (1.5x), Poison Dart G
 "documented" values are BBO readings already). BBO raised whole zones after 0.70 (the level-20 suburbs and the Alexandria tombs);
 only the low open-world animals keep the 2x. Full table below.
 
-Models (BBO model differs from ours; ours kept, 61 species/scene rows in research070.json BboSpawns.Notes): Jackal (BBO 3300058,
+Models, since 2026-12-26 (Soldier96: "every bear is brown"): 43 creatures have the model of their Voyage Log picture
+(`Generator.CreatureLooks070.cs`, table `data/game/research-070/bbo/creature_models_070_vs_ours.csv`). Three sources agree: the 0.70
+pictures (interface/finding), the 0.70 ANIMATION names, numbered in the order of the log within a family (bear, bear1, bear2, bear3 =
+Grizzly, Brown, Black, Frenzied), and BBO's numbers for every one of them seen there. The MODELNAMEs do not
+decide: 3300033 and 3205138 both say Wolf Lord; the log shows the first, white, as the Wild Wolf, as BBO does. Only the look changed: places,
+numbers, temper and spoils are the same. Still different from BBO, without a log picture to decide by: Bewitched Mummy (BBO 3204001,
+ours 3205143, which fits the picture), the goblins (BBO spearman 3205118, jungle 3205058, dart 3205097; ours 3205149, 3205118, 3205058)
+and the samurai (BBO 3205086 / 3205087 / 3205090; ours 3205090 / 3205090 / 3205091).
+Armed skeletons, in BBO and now ours: Skeleton Swordsman 4000039 (stance 10), Skeletal Swordsman 4000819 (11), Skeletal Axeman 4001270
+in the left hand (1), Skeletal Knight 4000041 (9) (`MonsterArms`).
+
+Before that (BBO model differs from ours; 61 species/scene rows in research070.json BboSpawns.Notes): Jackal (BBO 3300058,
 ours 3300034), Coyote (BBO 3300028, ours 3300058), Wild Wolf (BBO 3300033, ours 3300028), Wolf Lord (BBO 3205138, ours 3300033:
 the 0.70 ini MODELNAME says Wolf Lord), the Crete pirates (BBO 3201017/3201101/3201018 human models, ours the red European
 3205066/3205069/3205070 by design), Poison Stinger (BBO 3205139), Black Bear (BBO 3205147).

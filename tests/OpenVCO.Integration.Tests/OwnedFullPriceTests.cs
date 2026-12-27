@@ -52,7 +52,7 @@ public sealed class OwnedFullPriceTests(ServerFixture fixture, Xunit.Abstraction
     private static ItemStack Dress() => new() { Name = TycoonDress };
 
     /// <summary>Puts a dress into every place of a record that can hold an article, also places added later.</summary>
-    private static void Fill(object record, int pets = 1)
+    internal static void Fill(object record, int pets = 1, string article = TycoonDress)
     {
         foreach (PropertyInfo property in record.GetType().GetProperties().Where(p => p is { CanWrite: true, CanRead: true }))
         {
@@ -66,7 +66,7 @@ public sealed class OwnedFullPriceTests(ServerFixture fixture, Xunit.Abstraction
                 && entry != typeof(string) && entry.Namespace == typeof(CharacterRecord).Namespace)
             {
                 object one = Activator.CreateInstance(entry)!;
-                Fill(one, pets);
+                Fill(one, pets, article);
                 var list = (IList)Activator.CreateInstance(type)!;
                 list.Add(one);
                 property.SetValue(record, list);
@@ -74,15 +74,15 @@ public sealed class OwnedFullPriceTests(ServerFixture fixture, Xunit.Abstraction
             else if (type == typeof(PetRecord) && pets > 0)
             {
                 var pet = new PetRecord();
-                Fill(pet, 0);
+                Fill(pet, 0, article);
                 property.SetValue(record, pet);
             }
         }
 
         ItemStack Whistle()
         {
-            ItemStack stack = Dress();
-            if (pets > 0) { stack.Pet = new PetRecord(); Fill(stack.Pet, 0); }
+            var stack = new ItemStack { Name = article };
+            if (pets > 0) { stack.Pet = new PetRecord(); Fill(stack.Pet, 0, article); }
             return stack;
         }
     }

@@ -126,6 +126,8 @@ public sealed class NpcOut
     public string Source { get; set; } = "";
     public Dictionary<string, string>? ShopSources { get; set; }
     public List<ExtraOptionOut>? Extra { get; set; }
+    /// <summary>Ids this person also had before two entries became one (Generator.StoryJournal070 MergeDoubledPersons070).</summary>
+    public List<int>? FormerIds { get; set; }
 }
 
 public sealed class MonsterOut
@@ -162,6 +164,8 @@ public sealed class MonsterOut
     public int Hit { get; set; }
     public int Dodge { get; set; }
     public bool Aggressive { get; set; }
+    /// <summary>Added to fill the wilds (MonsterDefinition.Further); absent = no.</summary>
+    public bool? Further { get; set; }
     public bool Flees { get; set; }
     public int Gold { get; set; }
     /// <summary>Upper end of the silver drop (research ranges); the server rolls Gold..GoldMax.</summary>

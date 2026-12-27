@@ -139,5 +139,15 @@ public sealed class SupplyPurchaseTests
         OnServer(() => s.ShipyardBuy(View, index, 500));
         Assert.Equal(had + rounds, OnServer(() => s.Character.Ammunition!.GetValueOrDefault(name)));
         Assert.Equal(kind.Price * lot - 1, OnServer(() => s.Money));
+
+        // OpenVCO names the kind behind the numbers: another one on that place is refused, the right one bought by the lot
+        OnServer(() => { s.SetMoney(kind.Price * lot * 2); return 0; });
+        buyer.Messages.Clear();
+        client.Command(TextCommands.Buy(View, index, 2) + " " + Potion);
+        Assert.True(await client.PumpUntilAsync(() => buyer.Messages.Any(m => m.Contains("no longer in this slot")), Wait), "another article was not refused");
+        Assert.Equal(kind.Price * lot * 2, OnServer(() => s.Money));
+        client.Command(TextCommands.Buy(View, index, 2) + " " + name);
+        Assert.True(await client.PumpUntilAsync(() => OnServer(() => s.Money) == 0, Wait), "the named kind was refused");
+        Assert.Equal(had + rounds + 2 * lot, OnServer(() => s.Character.Ammunition!.GetValueOrDefault(name)));
     }
 }

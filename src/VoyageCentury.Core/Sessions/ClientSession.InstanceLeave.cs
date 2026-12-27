@@ -29,9 +29,8 @@ public sealed partial class ClientSession
         {
             if (_attackedAt != 0 && GameClock.TickCount64 - _attackedAt < InstanceLeaveQuietSeconds * 1000L) return true;
             if (AutoAttackTarget != 0) return true;
-            foreach (MonsterDefinition monster in Context.Data.Monsters.Values)
+            foreach (MonsterDefinition monster in Context.Data.Monsters.InScene(Scene))
             {
-                if (monster.Scene != Scene) continue;
                 MonsterState state = Context.World.Monster(monster, Copy);
                 if (!state.Dead && state.Target == this) return true;
             }

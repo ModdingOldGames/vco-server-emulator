@@ -172,10 +172,14 @@ public sealed partial class Generator
     /// English, while the recipes ask for "Sage": the English name of a wise man, IDName00006670. The herb carries both names [server].
     /// Three command-weapon drawings lost the word "Drawing" in the English namelist and so had the name of a sword; mapped.ini
     /// calls them drawings like the other 37 (NamelessDrawings) [client].
+    /// US_FOUNDRY3 (Foundry, the weapons) and US_SEWING3 (Sewing, the clothes) are both "Rapid Repair" in the hover texts and share
+    /// one picture; the namelist has "Rapid Repair" and "Rapid Repairing": they are named after what they mend [server].
     /// </summary>
     private static readonly Dictionary<string, string> NameFixes = new(StringComparer.Ordinal)
     {
         ["US_ALCHEMY4"] = "Poison",
+        ["US_FOUNDRY3"] = "Rapid Repair: Weapons",
+        ["US_SEWING3"] = "Rapid Repair: Clothes",
         ["IDName00000255"] = "Sage (Affine Cudweed)",
         ["IDName00013050"] = "Low-level Healing Potion (instant)",
         ["IDName00013051"] = "Secondary Healing Potion (instant)",

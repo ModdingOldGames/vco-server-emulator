@@ -115,6 +115,23 @@ public sealed class ItemModelFallbackTests
         Assert.Equal(ServerPackets.CharacterList([Slot(3403093, 0, 4000192, 0), Slot(3401001, 1, 4000192, 2)]), Table.Rewrite(sent, Schema()));
     }
 
+    /// <summary>The outfits of the three companies for ranks 1 to 9, a man's and a woman's cut each.</summary>
+    [Fact]
+    public void Every_company_outfit_has_its_stand_in()
+    {
+        ItemModelFallbacks shipped = ItemModelFallbacks.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", ItemModelFallbacks.File));
+        for (int id = 3490051; id <= 3490104; id++) Assert.Equal(id % 2 == 1 ? 3403093 : 3403094, shipped.For(id));
+    }
+
+    /// <summary>The companies' six hats, a man's and a woman's cut each, and the nine outside doors of their halls and places.</summary>
+    [Fact]
+    public void Every_company_hat_and_door_has_its_stand_in()
+    {
+        ItemModelFallbacks shipped = ItemModelFallbacks.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", ItemModelFallbacks.File));
+        for (int id = 4950021; id <= 4950029; id++) Assert.Equal((4000896, 4000896), (shipped.For(id), shipped.For(id + 500)));
+        for (int id = 4990021; id <= 4990031; id++) Assert.Equal(4000254, shipped.For(id));
+    }
+
     [ClientInstallFact]
     public async Task Each_client_is_sent_what_it_can_draw()
     {

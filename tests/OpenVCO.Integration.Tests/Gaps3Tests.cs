@@ -88,7 +88,8 @@ public sealed class Gaps3Tests
             string what = $"{folder} {Text(s, "Name")} ({row.Monster})";
             Assert.True(row.Hp == s.GetProperty("Hp").GetInt32(), what + " HP");
             Assert.True(row.KillExp == Number(s, "KillExp"), what + " kill EXP");
-            Assert.True(row.Poison == Number(s, "PoisonLevel"), what + " poison");
+            // the ordinary Poison Dart Goblins of quest 122 have the Dart Goblin's values and the poison of their name (owner 2026-12-26)
+            Assert.True(Text(s, "Source").StartsWith("quest 122:", StringComparison.Ordinal) ? Number(s, "PoisonLevel") == 7 : row.Poison == Number(s, "PoisonLevel"), what + " poison");
             Assert.True(row.LowestHp == (s.TryGetProperty("TargetLowestHp", out JsonElement low) && low.GetBoolean()), what + " target");
         }
         _output.WriteLine($"{folder}: {covered.Count} of 137 rows on spawns");

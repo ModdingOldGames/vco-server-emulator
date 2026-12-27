@@ -64,9 +64,10 @@ walk 3 m or more, a beat of that size (at most 20 m); the rest hold their posts.
 * **Heavy damage, no kill**: 10,000 HP, attack 1,000, defence 1,250 (level 80). With the Classic formula a shot takes
   about 900 HP from a middle-game captain (defence ~50-100), so a marked low-level captain is down in a few shots, and his
   own blows (attack 200: about 27 a hit) cannot fight through 10,000 HP. The shot that would knock him out arrests him
-  instead (a quarter of his HP left, prison 1.5 s later, the usual term by notoriety).
+  instead (since 2026-12-26 he falls and lies there under arrest until he presses "To the prison", at the latest after 60 s;
+  the usual term by notoriety, docs/pvp.md).
 * **Fightable**: a marked captain's click on a guard attacks it (no PK switch needed). An honest captain can attack a
-  guard only with the force attack (Ctrl+click: the Interact's option byte); the first blow turns his name pink, and from
+  guard only with the force attack (Ctrl+click: the Interact's option byte); the first blow, also one that misses, turns his name pink, and from
   then on the guard fights him. Guards give no EXP, silver or spoils.
 * **Entering a town**: where town guards stand, a marked captain is no longer arrested at the gate; he is told "Guards
   keep this town ..." and the guards take him when they see him. In a guarded town where every BBO post was skipped (or
@@ -115,7 +116,13 @@ file: the loops are laid out from the walk grid at load (about 0.2-0.3 s for all
 * A marked bot keeps out of guarded towns: the navigator fails a journey whose goal is one ("marked name: the guards of X
   would arrest") and routes round them (`WorldAtlas.Route` with `GuardedTown` avoided; no route = no journey).
 * A marked bot that stands in a guarded town leaves it first (`LeaveGuardedTownBehaviour`, score 0.97, ahead of
-  Resipiscence): to the nearest scene the guards do not keep, a suburb by land if there is one, else the sea.
+  Resipiscence): to the nearest scene the guards do not keep, a suburb by land if no guards stand at its gate
+  (`WorldAtlas.GuardedGate`), else the sea, from a city through its own dock. Before 2026-12-26 every pink bot of Athens
+  went to the suburb and was arrested at its gate within two seconds.
+* It repents (`RepentBehaviour`) only 40 m or more from every guard it sees or knows a post of (`WorldAtlas.GuardPosts`), else
+  it walks to such a spot first, not past a guard, a beast or an exit; a guard within 26 m makes it break off and move on.
+  Without a way out (no ship) it does so in a quiet corner of the town. A patrol round a corner may still catch it.
+  Test: `BotRepentTests`.
 
 ## Tests
 

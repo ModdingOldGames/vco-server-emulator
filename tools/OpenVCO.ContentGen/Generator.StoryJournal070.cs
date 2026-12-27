@@ -85,11 +85,11 @@ public sealed partial class Generator
         if (hand.FirstOrDefault(h => h.Scene == scene && Same(h.Name)) is { } h0) return h0.Id;
         if (_npcs.Where(x => x.Scene == scene && Same(x.Name)).OrderBy(x => x.Role == "story" ? 1 : 0).ThenBy(x => x.Id).FirstOrDefault() is { } g0) return g0.Id;
         if (!_scenes.TryGetValue(scene, out SceneInfo? info)) { log.Add($"{story}: no scene {scene} for {name}"); return 0; }
-        while (_npcs.Any(x => x.Id == _nextStoryNpc) || hand.Any(x => x.Id == _nextStoryNpc)) _nextStoryNpc++;
+        while (RetiredStoryNpcs.Contains(_nextStoryNpc) || _npcs.Any(x => x.Id == _nextStoryNpc) || hand.Any(x => x.Id == _nextStoryNpc)) _nextStoryNpc++;
         int id = _nextStoryNpc++;
         System.Numerics.Vector3 at;
         string where;
-        if (ReadWorldChart(scene).TryGetValue(name, out System.Numerics.Vector3 pin))
+        if (PersonPin(scene, name, out System.Numerics.Vector3 pin, out string label))
         {
             // the server drops a generated NPC within 6 units of a hand-made one: step off the pin if one stands there
             System.Numerics.Vector3 spot = pin;
@@ -103,8 +103,8 @@ public sealed partial class Generator
                     if (!Crowded(next)) { spot = next; break; }
                 }
             at = info.Ground(spot.X, spot.Z, 0f);
-            where = spot == pin ? $"position: the 0.70 world pin map2/{scene}.ini '{name}' [high]"
-                : $"position: beside the 0.70 world pin map2/{scene}.ini '{name}' ({spot.X - pin.X:0}, {spot.Z - pin.Z:0} off: a hand-made NPC stands on it) [medium]";
+            where = spot == pin ? $"position: the 0.70 world pin map2/{scene}.ini {label} [high]"
+                : $"position: beside the 0.70 world pin map2/{scene}.ini {label} ({spot.X - pin.X:0}, {spot.Z - pin.Z:0} off: a hand-made NPC stands on it) [medium]";
         }
         else
         {
@@ -124,6 +124,50 @@ public sealed partial class Generator
 
     /// <summary>A ruler who also grants titles keeps the model he has there (rules.json Nobility.Courts points at the story NPC).</summary>
     private static readonly Dictionary<(int Scene, string Name), int> CourtPersonModels = new() { [(1058001, "Imperial")] = 3201022 };
+
+    /// <summary>
+    /// Persons the 0.70 texts and the 0.70 map write differently: our name (task.ini, 2007 guides) to the map2 pin's name.
+    /// The pin lookup goes by name, so without this row such a person has "no world pin". Najibu / Najipu (story 517: both in
+    /// the Alexandria suburb), Ohitte / Osite (tasks 9506nn; the 2008 almanac 1.09 lists "Alexander suburb, Osite" as the
+    /// giver of that quest's recipe), Albert / Albertus (story 516, Athens). The key goes into Source, so the BBO facing and model of the same key are taken too.
+    /// </summary>
+    private static readonly Dictionary<(int Scene, string Name), (string Pin, string Key)> PinSpellings = new()
+    {
+        [(1032999, "Najibu")] = ("Najipu", "IDName00005430"),
+        [(1032999, "Ohitte")] = ("Osite", "IDName00005441"),
+        [(1024001, "Albert")] = ("Albertus", "IDName00005393"),
+    };
+
+    /// <summary>A person's 0.70 world pin, also when the map spells him differently, and the words for Source.</summary>
+    private bool PersonPin(int scene, string name, out System.Numerics.Vector3 pin, out string label)
+    {
+        bool other = PinSpellings.TryGetValue((scene, name), out var spelled);
+        label = other ? $"'{spelled.Pin}' ({spelled.Key}, the map's spelling of {name})" : $"'{name}'";
+        return ReadWorldChart(scene).TryGetValue(other ? spelled.Pin : name, out pin);
+    }
+
+    /// <summary>
+    /// One man under two spellings: Coceres of Amsterdam, IDName00005282 "Coceres(Evaluation Master)", was the authenticator
+    /// 28202 "Coseres" (StrategyWiki's spelling) and the story person 29248 at the same pin. The quests' id stays and takes over
+    /// the authenticating; the other id leads to him (FormerIds). Runs after the BBO pass, so no id after them moves.
+    /// </summary>
+    private void MergeDoubledPersons070()
+    {
+        foreach ((int keep, int drop) in new[] { (29248, 28202) })
+        {
+            if (_npcs.FirstOrDefault(n => n.Id == keep) is not { } one || _npcs.FirstOrDefault(n => n.Id == drop) is not { } other || one.Scene != other.Scene) continue;
+            foreach (ExtraOptionOut option in other.Extra ?? [])
+                if ((one.Extra ??= []).All(o => o.Option != option.Option)) one.Extra.Add(option);
+            one.Greeting = other.Greeting;
+            (one.FormerIds ??= []).Add(drop);
+            one.Source += $"; also {drop} '{other.Name}': {other.Source}";
+            _npcs.Remove(other);
+        }
+    }
+
+    /// <summary>Ids of story persons that turned out to be somebody else; never given again, so the ids after them stay.
+    /// 29210: "Malouda" of story 517 is Maroondah at the port (29202).</summary>
+    private static readonly HashSet<int> RetiredStoryNpcs = new() { 29210 };
 
     /// <summary>Models of persons BBO shows under the same name key within ten units of the 0.70 pin (bbo_atlas_npcs_070.csv).</summary>
     private static readonly Dictionary<(int Scene, string Name), int> KnownPersonModels = new()

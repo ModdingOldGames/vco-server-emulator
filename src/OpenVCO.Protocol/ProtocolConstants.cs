@@ -224,8 +224,11 @@ namespace OpenVCO.Protocol
         /// <summary>The ship's Article page before any ship chest, and with all three.</summary>
         public const int ShipArticleBaseSlots = 18;
         public const int ShipArticleMaxSlots = 36;
-        /// <summary>Cells of the 0.70 paperdoll the server uses: RoleEquip0-8 (interface_main.ini [Role]).</summary>
-        public const int EquippedSlots = 9;
+        /// <summary>Cells of the 0.70 paperdoll the server uses: RoleEquip0-9 (interface_main.ini [Role]).</summary>
+        public const int EquippedSlots = 10;
+        /// <summary>The off hand (docs/design/dual-wielding.md): RoleEquip9, the cell 0.70 calls "belief" and this server left
+        /// unused. Its article is held in the left hand and gives no stats of its own.</summary>
+        public const int OffHandSlot = 10;
         public const int ShopSlots = 18;
         public const int CargoSlots = 6;
         /// <summary>The ship's Equipment page: the 9 x 4 page of 0.70 dlgShipGoods grid_Arms.</summary>

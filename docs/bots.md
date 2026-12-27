@@ -85,13 +85,13 @@ record what the bot did; `Stats.Behaviour` is the current one.
 | Follow | a player whispered "follow"/"come"/"assist" | Keeps 2 units behind the player, hits monsters attacking it; when the player vanishes next to an exit it takes that exit and looks for him in the next scene; stops when told or the player is out of sight 15 s |
 | Defend | a monster hit the bot (not the one it is grinding) | Fights back; below 25% HP runs 18 units away |
 | Rest | HP < 50% and safe | Stands still until 95% (server regeneration) |
-| Grind | on land, HP ≥ 50%, a monster of level ≤ total level / 6 is in sight or in a scene of this port | Picks the nearest, walks into reach, attacks every 0.9 s (the server paces swings), 4 kills per session; travels to a hunting ground otherwise. Gold is looted on kill |
+| Grind | on land, HP ≥ 50%, a monster of level ≤ total level / 6 (from weapon skill 30 at least the weapon - 8, so that a specialist gets full experience: systems-070.md "Hunting far below one's level") is in sight or in a scene of this port | Picks the nearest that still pays half of its experience, else the nearest, walks into reach, attacks every 0.9 s (the server paces swings), 4 kills per session; travels to a hunting ground otherwise. Gold is looted on kill |
 | SellLoot | 2+ stacks the bot picked up or made (never its starting kit, reserved materials or tools) | Walks to a shop of this port, opens it, sells what the shop prices (ShowPrice) |
 | Repair | the server warned that equipment is worn, or refused to sail because the ship is a wreck | Opens a merchant's shop and repairs each worn slot (`Repair 0 4 <slot>`); for a wreck goes to a shipyard, picks "Repair hull and sail" and sends `RepairShip` (the navigator gives up a sail-off after the wreck notice or 3 refusals instead of asking the docker again) |
 | Trade | money ≥ 150 (or cargo aboard) | Plans: this port's trader → nearest other port (world-map distance) whose trader does not stock the goods. Travels to the trader, clicks the goods (`Select` → `BuyInfo` tells how many fit the hold and purse), buys only goods its trading skill allows (`GoodsInfo`), walks to the docker, sails off, sails across the high seas, lands, sells the cargo at the destination trader |
 | Craft | money ≥ 40 | Reads the MakingItem table, asks the materials of a few recipes per craft (`QMI` → `MIRes`), picks one whose materials a shop of this port sells, learns the craft at a skill tutor if needed, buys the materials, makes the item (`MakingItem`, retries after a failed attempt), sells the products |
 | Gather | bag has room | Works a gathering district of this port: learns the gathering skill at the tutor when it can afford the lesson (prices from `laSkill`), buys the tool, walks into the district and gathers (`Gather`) 8 times; without a usable district it searches the suburb ground (`Search`) |
-| Rebuild | on land in a port with a shipyard, silver ≥ 500, at most every 30 min | Picks "Rebuild my ship" at the shipwright, the offer of its class (`ShipClasses`: traders, gatherers, crafters merchant; pirates, grinders battle; adventurers adventure; socialites by seed; the population passes its own choice in Memory `Ship.Class`), `QueryRebuildShip 0 <n>` and reads the `RebuildShipNeed` lines. All met: `RebuildShip 0 <n>`. Only materials missing and the silver covers them and the fee: buys level 1 timber and pig iron from the supply list (one per option click), then asks again (no rebuild asks for a mast or helm: FleetRules.RebuildShipParts 0). Timber and metal it cannot buy (no yard sells them, or the silver does not cover them) are noted as its own work (Memory `Ship.Needs`): Gather learns and works Mining / Lumber, Craft smelts and saws them and keeps the product (BotShipMaterialsTests). Anything else (Voyage, the class's ship attribute, another port's yard) waits for the next look. A look under way keeps its score, so other wants do not cut off the walk to the shipwright |
+| Rebuild | on land in a port with a shipyard, silver ≥ 500, at most every 30 min | Picks "Rebuild my ship" at the shipwright, the offer of its class (`BotProfession.ShipClass`, by profession, "Weapons and professions"; the population passes its own choice in Memory `Ship.Class`), `QueryRebuildShip 0 <n>` and reads the `RebuildShipNeed` lines. All met: `RebuildShip 0 <n>`. Only materials missing and the silver covers them and the fee: buys level 1 timber and pig iron from the supply list (one per option click), then asks again (no rebuild asks for a mast or helm: FleetRules.RebuildShipParts 0). Before leaving, a mast or helm of the ship's level from the bag is fitted (Data/ShipParts.cs). Timber and metal it cannot buy (no yard sells them, or the silver does not cover them) are noted as its own work (Memory `Ship.Needs`): Gather learns and works Mining / Lumber, Craft smelts and saws them and keeps the product (BotShipMaterialsTests). Anything else (Voyage, the class's ship attribute, another port's yard) waits for the next look. A look under way keeps its score, so other wants do not cut off the walk to the shipwright |
 | Pirate | the atlas knows sea NPCs | Sails to their offshore scene, closes to cannon range, sails across the line of sight so the target is abeam, fires broadsides by clicking it when it is inside the arc (range shrinks on "out of range"); goes home to the shipyard ("Repair hull and sail") below 35% hull |
 | Socialize | players nearby not yet greeted, or 25 s since the last line | Walks up to a player, greets by name, small talk about the place/the city's weather (docs/city-weather.md)/its own doings, sometimes invites the player to a team |
 | Quest | a quest of the server's quest book (atlas: data/game quests.json + generated) is open at an NPC of this port, or one is in the journal | Talk, Deliver, Visit and land Kill quests: walks to the giver, picks Quests and the quest's line, does the objective (talks to the target / enters the scene / hunts monsters of that name, counted from "You defeated the X"), hands it in; reads progress from the Task_Accepted/Task_Completed tables, so it resumes quests of earlier sessions; gives up (15 min) on quests it cannot finish |
@@ -326,7 +326,7 @@ itself plays by:
 
 | Activity | Where | Outcome (per the server's rules) |
 |---|---|---|
-| Grind | a land scene with monsters the bot dares (level <= total level / 6, as full grinders) | kill time = monster HP / (hit chance x CombatRules.Raw(BaseAttack + skill + worn AddAT, DF) / weapon swing) + 8 s overhead (Q3 kills an hour, docs/content-sources.md "Gaps 3 import"); per kill 2 x the monster's kill EXP (per hit + kill; HP x (level+1) x CombatExperiencePerDamage without one) to the fighting skill (160 % to bare hands), Gold..GoldMax silver, the monster's loot table; damage taken from its attack, knock-out when a fight goes wrong (3 % reputation, rest) |
+| Grind | a land scene with monsters the bot dares (level <= total level / 6 or weapon skill - 8, as full grinders) | kill time = monster HP / (hit chance x CombatRules.Raw(BaseAttack + skill + worn AddAT, DF) / weapon swing) + 8 s overhead (Q3 kills an hour, docs/content-sources.md "Gaps 3 import"); per kill 2 x the monster's kill EXP (per hit + kill; HP x (level+1) x CombatExperiencePerDamage without one) to the fighting skill (160 % to bare hands), Gold..GoldMax silver, the monster's loot table; damage taken from its attack, knock-out when a fight goes wrong (3 % reputation, rest) |
 | Quest | the giver's spot | the quest's silver, experience (quest.Skill, PROFESSION = highest skill), SkillRewards, reputation, amity, items; prerequisites, MinSkills, level window, cooldowns respected; Kill quests only for land monsters in reach, Bring quests only with the items (or shop-sold ones, paid for); rewards above 20,000 x level skipped (0.70 chains whose conditions the data does not hold) |
 | Gather | a gathering node of a learned skill (tool owned) | attempts every max(cooldown, SP cost / SP regeneration) + 4 s; TryGatherAt's chance and WorkExperienceAt |
 | Craft | a city | a recipe the bag holds materials for, success SuccessPercent + 5 %/level, failures use half the materials (MakingItem) |
@@ -336,7 +336,7 @@ itself plays by:
 | Arena | a city | a match against the field by total level: ArenaPoints, wins, losses |
 | Event | an NPC of a running world event | event experience (Population.WorldEvents) |
 | Errand | a city (Skill Tutor) | bank and parcels in; (0.70) the profession drawn for the bot at total level 30 (below, "Weapons and professions"); the persona's next lesson (tutor prices and prerequisites), phase-two promotion at 31, stunts of the weapon (StuntPrice, stunt points), a better shop weapon (AddAT, NeedSkillLevel), the ship (below), nobility (reputation, amity, fee), guild, mail |
-| Ship | the errand's city, else a voyage to a rebuild port | the players' rules (ShipRebuildRules, as ClientSession.RebuildShip): a shipyard sells only FleetRules.SoldTiers (the beginner ship), so the flagship is rebuilt level by level into the next ship of the bot's class (ShipClasses by persona). The step's silver, timber, metal, Voyage and the class's second skill, and the ship attribute of the class (Structure from a share of Eloquence experience, Maneuverability from sailing, Military Equipment from Sea Battle experience, capped per level) at the step's level. While it qualifies, the fee and the materials to buy are set aside from gear money and the materials are kept (never sold); crafters make, and gatherers gather the raw stuff of, what is missing first. Materials: shop price (supply list, NPC shelves), else other sellers' auction lots; quiet head starts (ephemeral bots) buy the rest at 130 % of the base price. Ready in a port whose yard cannot do the level: a voyage to the nearest that can, and the rebuild there. What is bought at the yard goes straight into the ship, so a full bag does not stop the rebuild |
+| Ship | the errand's city, else a voyage to a rebuild port | the players' rules (ShipRebuildRules, as ClientSession.RebuildShip): a shipyard sells only FleetRules.SoldTiers (the beginner ship), so the flagship is rebuilt level by level into the next ship of the bot's class (BotProfession.ShipClass; before by persona). The step's silver, timber, metal, Voyage and the class's second skill, and the ship attribute of the class (Structure from a share of Eloquence experience, Maneuverability from sailing, Military Equipment from Sea Battle experience, capped per level) at the step's level. While it qualifies, the fee and the materials to buy are set aside from gear money and the materials are kept (never sold); crafters make, and gatherers gather the raw stuff of, what is missing first. Materials: shop price (supply list, NPC shelves), else other sellers' auction lots; quiet head starts (ephemeral bots) buy the rest at 130 % of the base price. Ready in a port whose yard cannot do the level: a voyage to the nearest that can, and the rebuild there. What is bought at the yard goes straight into the ship, so a full bag does not stop the rebuild |
 | Idle | a city | idle spells (below, "Idle time and manners"): HP back at the regeneration rate; nothing else |
 | Rest, Settle, Offline | a city / where it stands | HP back at the regeneration rate; nothing else |
 
@@ -345,22 +345,57 @@ The choice follows the persona's behaviour weights (the same `Persona` the full 
 shipbuilding, gatherers and crafters a gathering skill and the craft it feeds (mining -> foundry, planting -> sewing or
 alchemy, lumber -> shipbuilding).
 
-**Weapons and professions** (`BotProfession`, owner decision 2026-12-24). A new bot draws its profession and its weapon once,
-from its seed; it holds the weapon from the start and takes the profession at total level 30.
+**Weapons and professions** (`BotProfession`, `BotPlan`; owner decisions 2026-12-24 and 2026-12-26; Reborn's own, not 0.70).
+A new bot draws its profession and its weapon once, from its seed; it holds the weapon from the start and takes the profession
+at total level 30 (one in twenty at 60, one in fifty never).
 
 | Persona | Professions |
 |---|---|
-| Grinder | Imperial Guardian 65 %, Royal Military Officer 35 % |
-| Trader | Armed Businessman 45 %, Royal Military Officer 30 %, Imperial Guardian 20 %, Treasure Hunter 5 % |
-| Gatherer, Crafter | Armed Businessman 35 %, Imperial Guardian 35 %, Caribbean Pirate 30 % |
+| Grinder | Imperial Guardian 60 %, Royal Military Officer 40 % |
+| Trader | Armed Businessman 70 %, Royal Military Officer 20 %, Treasure Hunter 10 % |
+| Gatherer, Crafter | Imperial Guardian 40 %, Caribbean Pirate 35 %, Armed Businessman 25 % |
 | Adventurer | Treasure Hunter 45 %, Caribbean Pirate 35 %, Imperial Guardian 20 % |
-| Socialite | Imperial Guardian 55 %, Royal Military Officer 30 %, Armed Businessman 15 % |
+| Socialite | Imperial Guardian 55 %, Royal Military Officer 35 %, Armed Businessman 10 % |
 | Pirate | Caribbean Pirate |
 
-Four in five carry a weapon the profession is good at (rules.json `Vocation.FavouredSkills`, 0.70): the Officer a sword, the
-Guardian a sword, falchion or axe, the Pirate a falchion or axe, the Treasure Hunter and the Armed Businessman a gun. The
-fifth has another one; with a Caribbean Pirate that is a gun. Treasure Hunters and Armed Businessmen together are about 26 % of
-the new bots, and about a third of all new bots carry a gun (owner decision 2026-12-24; with the first shares, 42 % and 43 %).
+The profession decides what the bot trains, what its profession points go to and which class of ship it rebuilds towards:
+
+| Profession | Weapon | Other lessons | Land points | Sea points | Ship |
+|---|---|---|---|---|---|
+| Royal Military Officer | sword | Medicine | sword, Focus | cannon | battle ship |
+| Imperial Guardian | falchion, axe or sword | Medicine | weapon, Pray, Haleness | hull and crew | adventure ship |
+| Caribbean Pirate | falchion or axe | - | weapon, Haleness, Impertinence | ramming, dodging, cannon | battle ship 60 %, adventure ship 40 % |
+| Treasure Hunter | gun | Medicine | gun, shot range | shot range, sails, dodging | adventure ship |
+| Armed Businessman | gun | Medicine, a gathering trade | gun, healing | hull, repairs, crew | merchant ship |
+
+The class of ship is that of the profession's level-12 flagship; pirates, who live on sinking others, mostly take the battle ship.
+Production points go to the trades the bot knows, its best one first. The work itself (hunting, trading, gathering, sea hunting) stays
+the persona's and leans only a little towards the profession (`BotPlan.Lean`), so the markets keep their suppliers: most gatherers
+are no Businessmen and gather as a second trade.
+
+- **Deviations**, about a fifth of the bots, fixed by the seed: one in ten carries another weapon (mostly a gun), a trader of another
+  profession keeps his merchant ship, one in twenty sails another class, and a few differ in several respects.
+- **Points** follow the players' rules: as many as the profession level has earned, only special skills of the profession's own tree,
+  with their requirements. They are in the character's record, so a bot near a player has the same ones. The abstract tier's fights do
+  not count them. A bot asked to be a party's medic or guard takes points back for that part, as a player can at the Skill Tutor.
+- **Clothes and badges**: the best it can buy, make or find. Profession outfits only from the bosses that drop them, badges only from
+  quests and finds.
+- **Bots from before** keep profession, ship and gear. Lessons, points and the next rebuild follow the plan; a ship that is not fit for
+  the new class yet goes on in its old one. They take up a fitting weapon only while their weapon skill is below 30.
+
+**Two weapons** (`ActivitySimulator.Pairs.cs`; owner decision 2026-12-26, docs/design/dual-wielding.md; Reborn's own). Of the
+Caribbean Pirates 30 % mean to hold a pistol beside their sword or falchion, of the Treasure Hunters 25 %, of the Royal Military
+Officers 10 %, of the others 8 % (`BotProfession.PairPercent`, fixed by the seed). A bot from before joins in only when it
+fights with a sword or falchion already.
+
+- **Training.** From blade level 25 on such a bot goes hunting with a gun between two errands now and then, until Shooting is 40;
+  the blade waits in its warehouse meanwhile.
+- **The pistol.** Once both skills are 40 it takes a one-handed blade (at most 15 % weaker than a two-handed one it had) and the best
+  pistol its skills, a quarter of its silver and at least 40 % of the blade's attack allow: carried, from a shop, or from the auction
+  house, where bots leave the last 3 pistol lots to the players.
+- **Fighting.** The abstract tier counts the shot, the blade's and the armour's share and each weapon's training by the players' rules
+  (rules.json Combat). A bot near a player uses the special skills of both weapons: Sniping, and against players Wounding Shot,
+  right after the pistol has fired, because they start its loading again. After gathering it takes the blade up again, then the pistol.
 
 A fitting weapon pays 45 % instead of 30 % of a kill's EXP to the profession. Bots are not to level faster for it, so a new
 bot's record keeps the profession and weapon it would have had before (`CharacterRecord.PaceRoute`, `PaceWeapon`), and its
@@ -369,8 +404,14 @@ from before keep their weapon and profession. `Population.ProfessionWeapons` fal
 Measured 2026-12-24 (`BotProfessionTests`, the same names, personas and seeds with the old draw and the new one, 6 simulated
 days): 280 fresh bots in two worlds, average profession level 18.8 -> 18.7, total skill level 56.1 -> 55.7; 33 % of all new bots
 with a gun. What each brings to the markets, old -> new: a gatherer 700 -> 747 pieces gathered and 13.0 -> 12.8 lots listed, a
-crafter 131 -> 157 articles made and 11.8 -> 12.6 lots, a trader 111,500 -> 129,500 silver trade profit and 6.5 -> 6.0 lots. Two runs of one
-draw differ by up to 4 % with 48 bots.
+crafter 131 -> 157 articles made and 11.8 -> 12.6 lots, a trader 111,500 -> 129,500 silver trade profit and 6.5 -> 6.0 lots.
+Measured again 2026-12-27 with the lessons, special skills and two weapons (140 fresh bots, 6 simulated days): profession level
+18.3 -> 18.9, total skill level 53.6 -> 57.0, the same as without the two weapons; most of the rise is the gathering trade a
+Businessman now learns. Markets (`BotSupplyTests`, 100 bots, 10 days, the same six seeds): gathered 36,400 pieces before,
+37,600 after, auction lots 460 and 467. One seed run twice differs by up to 17 %, so compare several.
+
+**Growers.** A bot whose own trade is planting stays at its fields until Planting 21 (`ActivitySimulator.PlanGather`), so that
+crops of level 2 reach the markets too: 1.3 lots a run before the professions, 0.1 to 0.9 with them, 1.2 with this rule [estimate].
 
 **Pacing.** `Population.Pacing` multiplies every rate: 1.0 is a focused player doing only that activity, the default 0.6 a
 player's mix of focus, chat, menus and idling. Measured (test, 24 fresh bots, 3 simulated days of a presence curve that keeps
@@ -406,7 +447,9 @@ rotates as sessions end (the cap applies to the live clock only; head starts and
   spot near the player (errand "HangAround": HangAroundBehaviour strolls and pauses, chats, browses stalls, rests).
 * **Demote** a full bot nobody has watched for `DemoteGraceSeconds` (45). Its client logs out; the abstract tier resumes.
 * A full party bot that has not reached its leader's scene by itself within `FollowSummonSeconds` is moved there by the
-  server (a fallback for instances and teleports; walking is the norm, the test checks it walks).
+  server (a fallback for instances and teleports; walking is the norm, the test checks it walks). A fight she was left
+  behind in does not start the wait anew. When the captain lands, every bot sailing with him in the same waters lands with
+  him, at any distance; with each ship on her own (ocean mode 1) she comes ashore after the wait.
 
 ### Handover
 
@@ -434,7 +477,16 @@ promotion at sea on the world map.
   speaker), `assist`, `leave`, `status`, `help`; "all"/"bots"/the bot's name may come first; the loot words the bots
   name are the server's team-chat shortcuts (below), not bot orders;
 * holds a fixed place in a V behind the captain on foot. Team order assigns each place and the captain's heading
-  sets the direction. At sea the ships spread out 14 m astern. Summons use the same positions as following.
+  sets the direction. At sea the ships spread out 14 m astern, on the world map 3.5 (ships are small there and sail about 1.6 a second). Summons
+  use the same positions as following.
+* at sea an escort steers for where her place will be in 6 s and gets the captain's cruise from the server while both sail
+  (`ClientSession.EscortSpeed`, up to a quarter more or less to close up or drop back [server; Soldier96 SEA-11: a team sails
+  at its leader's speed]). Never in a fight: once anyone fires, or was hit in the last 10 s, it is her own speed. Before,
+  a slower ship fell behind for good, and all of them aimed at a place the captain had already left. A pirate that is
+  after a bot is fought only within 60 m of the captain, so nobody stays behind with it;
+* a hull under 45 % leaves the fight and falls back astern until it is above 60 % (BOTS-04), using Combat Repairing, Iron
+  Wall and Maneuverability when learned; her guns still fire when they bear. A Medic gives hull (Reinforcement takes it from
+  his own ship) only above 60 % and while his share is 10 points above the patient's: he used to give his ship away.
 * follows across scenes through the
   exit the leader took or to the scene the host reports (`BotContext.LocatePlayer`, set by the in-process population host),
   so teleports and instances do not lose it;
@@ -505,7 +557,7 @@ a promoted grinder walking past a player's stall bought a potion within 4 s.
 | PersonaMix | grinder .22, trader .18, gatherer .14, adventurer .14, socialite .12, crafter .10, pirate .10 | share per persona |
 | Pacing | 0.6 | abstract progress multiplier |
 | IdleSpells | true | idle spells in town in the abstract tier ("Idle time and manners") |
-| ProfessionWeapons | true | new bots draw a profession and a weapon that mostly fits it ("Weapons and professions") |
+| ProfessionWeapons | true | new bots draw a profession and a weapon that mostly fits it, and all bots learn, spend points and sail by it ("Weapons and professions") |
 | MaxFullBots / FullBots | 20 / true | full-tier budget, or abstract only |
 | DemoteGraceSeconds / FollowSummonSeconds | 45 / 40 | LOD timings |
 | MinBotsAroundPlayer / CrowdSpawnMin / CrowdSpawnMax | 5 / 55 / 110 | town crowd around real players (0 = off) |
@@ -518,7 +570,7 @@ a promoted grinder walking past a player's stall bought a potion within 4 s.
 | Seed / File | 0 (random) / population.json | |
 
 With the population running the account store coalesces writes (`AccountRepository.MinSaveInterval` 2 s, written under the
-world lock): 200 characters make accounts.json ~1.8 MB, and rewriting it on every kill of every full bot cost the world lock
+world lock; how the files are written: docs/hosting-and-bots.md "Save files"): 200 characters make accounts.json ~1.8 MB, and rewriting it on every kill of every full bot cost the world lock
 30-300 ms spikes.
 
 ### Performance (soak test)

@@ -48,7 +48,7 @@ public sealed partial class World
 
     private RescueState? StartRescue(int copy)
     {
-        List<MonsterDefinition> guards = _context.Data.Monsters.Values.Where(m => m.Scene == MayanRescueFloor && m.Boss == ExecutionerMarker).ToList();
+        List<MonsterDefinition> guards = _context.Data.Monsters.InScene(MayanRescueFloor).Where(m => m.Boss == ExecutionerMarker).ToList();
         if (guards.Count == 0) return null;
         float cx = guards.Average(m => m.X), cz = guards.Average(m => m.Z);
         // Clockwise seen from above (+z north, +x east): the compass bearing grows clockwise.
@@ -96,7 +96,7 @@ public sealed partial class World
     private void FinishRescue(int copy, RescueState rescue)
     {
         rescue.Done = true;
-        List<MonsterDefinition> risen = _context.Data.Monsters.Values.Where(m => m.Scene == MayanRescueFloor && m.SummonedBy == RescueSummonKey).OrderBy(m => m.Id).ToList();
+        List<MonsterDefinition> risen = _context.Data.Monsters.InScene(MayanRescueFloor).Where(m => m.SummonedBy == RescueSummonKey).OrderBy(m => m.Id).ToList();
         MonsterDefinition? king = risen.FirstOrDefault(m => m.Boss.Length > 0);
         List<MonsterDefinition> bonus = risen.Where(m => m != king).ToList();
         int bonusCount = rescue.Rescued >= rescue.Order.Count ? 2 : rescue.Rescued >= 2 ? 1 : 0;

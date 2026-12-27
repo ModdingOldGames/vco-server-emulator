@@ -21,6 +21,7 @@ using VoyageCentury.Server;
 //   --no-console         do not read commands from stdin (for hosts that spawn the exe)
 //   --local-cheats       GM commands for the players connected from this machine (not bots); docs/gm-commands.md
 //   --local-cheats-file <file>  the same, switched on and off live by "EnableCheats" in that JSON file (the client's openvco.json)
+//   --outfit-vendors     merchants sell profession outfits (docs/outfit-vendors.md); also "OutfitVendors": true in the --local-cheats-file
 //   --merge-config <defaults> <config>  add the settings <config> lacks from <defaults>, keep the rest, and exit
 //   -v                   echo packets to the console
 string? Option(string name)
@@ -59,6 +60,8 @@ VoyageCentury.Core.Data.ItemCatalog.Load(settings);
 if (Option("--bind") is { } bindAddress) settings.BindAddress = bindAddress;
 if (args.Contains("--local-cheats")) settings.Admin.LocalCheats = true;
 if (Option("--local-cheats-file") is { } cheatsFile) settings.Admin.LocalCheatsFile = Path.GetFullPath(cheatsFile);
+if (args.Contains("--outfit-vendors") || settings.Admin.LocalCheatsFile is { } playerFile && EmulatorSettings.FileSwitch(playerFile, "OutfitVendors"))
+    settings.World.OutfitVendors = true;
 if (Number("--list-port") is { } listPort) settings.ListPort = listPort;
 if (Number("--game-port") is { } gamePort) settings.GamePort = gamePort;
 if (Number("--bots") is { } botCount)

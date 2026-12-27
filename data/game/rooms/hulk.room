@@ -1,0 +1,190 @@
+# made by ItemModelCheck room; do not edit
+room 1 1990011 hulk dungeon
+state dress copy powder|prison
+state lamp_1 copy on|off
+state lamp_2 copy on|off
+state lamp_3 copy on|off
+state lamp_4 copy on|off
+state keg_1 copy shut|open
+state keg_2 copy shut|open
+state keg_3 copy shut|open
+state talks copy open|done
+state alarm copy quiet|raised
+state cages copy shut|open
+place entrance 9.3 0 12 270 0
+place exit 10.9 0 12 90 0.7
+place watch_table 5.5 0 3.9 180 0
+place hatch 5.5 0 20.3 0 0
+place bridge_foot 5.5 -2.4 31.6 0 0
+place lamp_3 1.3 -2.4 46 270 0
+place lower_hatch 2.5 -2.4 52.3 0 0
+place kegs 8.3 -4.4 65.6 90 0
+place warder_deck 5.5 0 16 180 0
+place warder_long_deck 5.5 -2.4 40 180 0
+place prisoner_1 2.1 -2.4 36.75 90 0
+place prisoner_2 2.1 -2.4 47.75 90 0
+place prisoner_3 9.2 -2.4 40.8 270 0
+place prisoner_4 9.2 -2.4 46.9 270 0
+place pay_table 4.4 -4.4 66.2 90 0
+trigger put_out_lamp_1 use 8.7 0 20.1 1.5 dress=powder&lamp_1=on - keep lamp_1=off - lever -
+trigger put_out_lamp_2 use 6.4 -2.4 30.5 1.5 dress=powder&lamp_2=on - keep lamp_2=off - lever -
+trigger put_out_lamp_3 use 1.4 -2.4 46 1.5 dress=powder&lamp_3=on - keep lamp_3=off - lever -
+trigger put_out_lamp_4 use 1.4 -2.4 51.6 1.5 dress=powder&lamp_4=on - keep lamp_4=off - lever -
+trigger open_keg_1 use 7.45 -4.4 64.6 1 dress=powder&keg_1=shut - keep keg_1=open - lever -
+trigger open_keg_2 use 8.15 -4.4 66.2 1 dress=powder&keg_2=shut - keep keg_2=open - lever -
+trigger open_keg_3 use 7.15 -4.4 67.9 1 dress=powder&keg_3=shut - keep keg_3=open - lever -
+trigger speak_prisoner_1 use 4.5 -2.4 36.75 1.4 dress=prison - keep - - look -
+trigger speak_prisoner_2 use 4.5 -2.4 47.75 1.4 dress=prison - keep - - look -
+trigger speak_prisoner_3 use 6.5 -2.4 40.8 1.4 dress=prison - keep - - look -
+trigger speak_prisoner_4 use 6.5 -2.4 46.9 1.4 dress=prison - keep - - look -
+trigger compare_coins use 5.5 0 3.9 1.4 dress=prison&talks=open - keep talks=done - look -
+enemy w1 ? 4.2 0 13 180 dress=powder 4.2 13 0 5.5 8.6 12 4.2 13 0 4 19.2 6
+sight 9 120 -
+enemy w2 ? 5.5 -2.4 35.5 0 dress=powder 5.5 35.5 0 5.5 36 8 5.5 48.5 0 5.5 48 8
+sight 9 120 -
+enemy warder_1 ? 5.5 0 16 180 dress=prison&alarm=raised 5.5 16 0
+sight 9 120 -
+enemy warder_2 ? 5.5 -2.4 40 180 dress=prison&alarm=raised 5.5 40 0
+sight 9 120 -
+enemy warder_3 ? 5.5 -2.4 33 0 dress=prison&alarm=raised 5.5 33 0
+sight 9 120 -
+block mast_stump 5.5 14.2 0.56 0.56 0 0 1.3 -
+block grating_lifted 7.953 20.084 0.881 0.088 90 -0.015 1.535 -
+block stanchion_1 3 34 0.805 0.21 0 -2.4 2.4 -
+block stanchion_2 3 39.5 0.805 0.21 0 -2.4 2.4 -
+block stanchion_3 3 45 0.805 0.21 0 -2.4 2.4 -
+block stanchion_4 3 50.5 0.805 0.21 0 -2.4 2.4 -
+block stanchion_5 8 34 0.805 0.21 0 -2.4 2.4 -
+block stanchion_6 8 39.5 0.805 0.21 0 -2.4 2.4 -
+block stanchion_7 8 45 0.805 0.21 0 -2.4 2.4 -
+block stanchion_8 8 50.5 0.805 0.21 0 -2.4 2.4 -
+block keg_shelf_east 10.48 66 0.455 2.165 0 -4.4 -2 dress=powder
+block keg_shelf_north 5.5 70.48 0.455 2.165 270 -4.4 -2 dress=powder
+block keg_1_shut 8.2 64.6 0.29 0.305 200 -4.4 -3.62 dress=powder&keg_1=shut
+block keg_1_open 7.968 64.618 0.514 0.368 200 -4.4 -3.62 dress=powder&keg_1=open
+block keg_2_shut 8.9 66.2 0.29 0.305 240 -4.4 -3.62 dress=powder&keg_2=shut
+block keg_2_open 8.734 66.363 0.514 0.368 240 -4.4 -3.62 dress=powder&keg_2=open
+block keg_3_shut 7.9 67.9 0.29 0.305 280 -4.4 -3.62 dress=powder&keg_3=shut
+block keg_3_open 7.877 68.131 0.514 0.368 280 -4.4 -3.62 dress=powder&keg_3=open
+block bar_wall_gate_1 3 36.75 0.035 2.635 0 -2.4 1 dress=prison
+block iron_gate_1 3 36.753 0.72 0.035 90 -2.35 0.942 dress=prison&cages=shut
+block iron_gate_1_open 2.278 37.47 0.72 0.035 0 -2.35 0.942 dress=prison&cages=open
+block bar_wall_gate_2 3 42.25 0.035 2.635 0 -2.4 1 dress=prison
+block iron_gate_2 3 42.253 0.72 0.035 90 -2.35 0.942 dress=prison&cages=shut
+block iron_gate_2_open 2.278 42.97 0.72 0.035 0 -2.35 0.942 dress=prison&cages=open
+block bar_wall_gate_3 3 47.75 0.035 2.635 0 -2.4 1 dress=prison
+block iron_gate_3 3 47.753 0.72 0.035 90 -2.35 0.942 dress=prison&cages=shut
+block iron_gate_3_open 2.278 48.47 0.72 0.035 0 -2.35 0.942 dress=prison&cages=open
+block bar_wall_gate_4 8 36.75 0.035 2.635 0 -2.4 1 dress=prison
+block iron_gate_4 8 36.753 0.72 0.035 90 -2.35 0.942 dress=prison&cages=shut
+block iron_gate_4_open 8.718 37.47 0.72 0.035 0 -2.35 0.942 dress=prison&cages=open
+block bar_wall_gate_5 8 42.25 0.035 2.635 0 -2.4 1 dress=prison
+block iron_gate_5 8 42.253 0.72 0.035 90 -2.35 0.942 dress=prison&cages=shut
+block iron_gate_5_open 8.718 42.97 0.72 0.035 0 -2.35 0.942 dress=prison&cages=open
+block bar_wall_gate_6 8 47.75 0.035 2.635 0 -2.4 1 dress=prison
+block iron_gate_6 8 47.753 0.72 0.035 90 -2.35 0.942 dress=prison&cages=shut
+block iron_gate_6_open 8.718 48.47 0.72 0.035 0 -2.35 0.942 dress=prison&cages=open
+block bar_wall_bay_1 1.5 34 1.505 0.035 0 -2.4 1 dress=prison
+block bar_wall_bay_2 9.5 34 1.505 0.035 0 -2.4 1 dress=prison
+block bar_wall_bay_3 1.5 50.5 1.505 0.035 0 -2.4 1 dress=prison
+block bar_wall_bay_4 9.5 50.5 1.505 0.035 0 -2.4 1 dress=prison
+block chest_captain_1 8.2 4.9 0.595 0.37 270 0 0.86 dress=powder
+block barrels_two_1 3.4 5 1.055 0.63 5 0 1.03 dress=powder
+block table_prison_1 5.5 2.4 1.725 0.92 0 0 1.31 dress=prison
+block bench_prison_1 5.5 0.95 1.09 0.365 0 0 0.51 dress=prison
+block gun_1 1.6 10.2 0.82 1.505 270 0 1.13 -
+block gun_2 1.6 17.6 0.82 1.505 270 0 1.13 -
+block gun_3 8 15.8 0.82 1.505 0 0 1.13 -
+block rope_coil_1 9.3 8.4 0.74 0.715 0 0 0.5 -
+block rope_coil_2 2 19.6 0.74 0.715 0 0 0.5 -
+block bales_1 3.15 36.7 1.05 0.97 0 -2.4 -0.45 dress=powder
+block bales_2 3.15 42.2 1.05 0.97 0 -2.4 -0.45 dress=powder
+block bales_3 3.15 46.2 1.05 0.97 0 -2.4 -0.45 dress=powder
+block keg_powder_1 2.5 34.6 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_2 3.1 34.6 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_3 2.5 39.4 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_4 3.1 39.4 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_5 2.5 40 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_6 2.5 44.3 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_7 3.1 44.3 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_8 10.2 34.6 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_9 9.5 34.6 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_10 10.2 35.3 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_11 10.2 39.9 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_12 9.5 45.2 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_13 10.2 45.2 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_14 10.2 45.9 0.305 0.305 0 -2.4 -1.62 dress=powder
+block keg_powder_15 9.6 50.2 0.305 0.305 0 -2.4 -1.62 dress=powder
+block barrels_two_2 9.6 38 1.055 0.63 90 -2.4 -1.37 dress=powder
+block barrels_two_3 9.5 42.6 1.055 0.63 90 -2.4 -1.37 dress=powder
+block barrel_open_1 2.6 48.6 0.21 0.21 0 -2.4 -1.79 dress=powder
+block rope_coil_3 9.4 48 0.74 0.715 0 -2.4 -1.9 dress=powder
+block bench_prison_2 9.3 31.5 1.09 0.365 0 -2.4 -1.89 dress=prison
+block bench_prison_3 8.8 51.9 1.09 0.365 0 -2.4 -1.89 dress=prison
+block keg_powder_16 6.4 69.4 0.305 0.305 0 -4.4 -3.62 dress=powder
+block keg_powder_17 7.1 69.5 0.305 0.305 0 -4.4 -3.62 dress=powder
+block keg_powder_18 9.4 69.3 0.305 0.305 0 -4.4 -3.62 dress=powder
+block keg_powder_19 0.9 66 0.305 0.305 0 -4.4 -3.62 dress=powder
+block keg_powder_20 0.9 66.7 0.305 0.305 0 -4.4 -3.62 dress=powder
+block table_prison_2 7.2 66.2 1.725 0.92 90 -4.4 -3.09 dress=prison
+block chest_captain_2 9.6 66.2 0.595 0.37 270 -4.4 -3.54 dress=prison
+block bench_prison_4 5.4 66.2 1.09 0.365 90 -4.4 -3.89 dress=prison
+walk 2 0 0 9 0 0 9 0 6
+walk 2 0 0 9 0 6 2 0 6
+walk 4 0 6 7 0 6 7 0 7
+walk 4 0 6 7 0 7 4 0 7
+walk 0 0 7 11 0 7 11 0 21
+walk 0 0 7 11 0 21 0 0 21
+walk 4 0 21 7 0 21 7 0 22
+walk 4 0 21 7 0 22 4 0 22
+walk 4 0 22 7 0 22 7 -2.4 30
+walk 4 0 22 7 -2.4 30 4 -2.4 30
+walk 4 -2.4 30 7 -2.4 30 7 -2.4 31
+walk 4 -2.4 30 7 -2.4 31 4 -2.4 31
+walk 0 -2.4 31 11 -2.4 31 11 -2.4 53
+walk 0 -2.4 31 11 -2.4 53 0 -2.4 53
+walk 1 -2.4 53 4 -2.4 53 4 -2.4 54
+walk 1 -2.4 53 4 -2.4 54 1 -2.4 54
+walk 1 -2.4 54 4 -2.4 54 4 -4.4 61
+walk 1 -2.4 54 4 -4.4 61 1 -4.4 61
+walk 1 -4.4 61 4 -4.4 61 4 -4.4 62
+walk 1 -4.4 61 4 -4.4 62 1 -4.4 62
+walk 0 -4.4 62 11 -4.4 62 11 -4.4 71
+walk 0 -4.4 62 11 -4.4 71 0 -4.4 71
+solid
+tri 0 0 21 0 1.4 21 0 1.4 7
+tri 0 0 21 0 1.4 7 0 0 7
+tri -0.4 0 7 -0.4 1.4 7 -0.4 1.4 21
+tri -0.4 0 7 -0.4 1.4 21 -0.4 0 21
+tri -0.4 1.4 7 0 1.4 7 0 1.4 21
+tri -0.4 1.4 7 0 1.4 21 -0.4 1.4 21
+tri -0.4 0 21 0 0 21 0 0 7
+tri -0.4 0 21 0 0 7 -0.4 0 7
+tri -0.4 1.4 21 0 1.4 21 0 0 21
+tri -0.4 1.4 21 0 0 21 -0.4 0 21
+tri -0.4 0 7 0 0 7 0 1.4 7
+tri -0.4 0 7 0 1.4 7 -0.4 1.4 7
+tri 11.4 0 11 11.4 1.4 11 11.4 1.4 7
+tri 11.4 0 11 11.4 1.4 7 11.4 0 7
+tri 11 0 7 11 1.4 7 11 1.4 11
+tri 11 0 7 11 1.4 11 11 0 11
+tri 11 1.4 7 11.4 1.4 7 11.4 1.4 11
+tri 11 1.4 7 11.4 1.4 11 11 1.4 11
+tri 11 0 11 11.4 0 11 11.4 0 7
+tri 11 0 11 11.4 0 7 11 0 7
+tri 11 1.4 11 11.4 1.4 11 11.4 0 11
+tri 11 1.4 11 11.4 0 11 11 0 11
+tri 11 0 7 11.4 0 7 11.4 1.4 7
+tri 11 0 7 11.4 1.4 7 11 1.4 7
+tri 11.4 0 21 11.4 1.4 21 11.4 1.4 13
+tri 11.4 0 21 11.4 1.4 13 11.4 0 13
+tri 11 0 13 11 1.4 13 11 1.4 21
+tri 11 0 13 11 1.4 21 11 0 21
+tri 11 1.4 13 11.4 1.4 13 11.4 1.4 21
+tri 11 1.4 13 11.4 1.4 21 11 1.4 21
+tri 11 0 21 11.4 0 21 11.4 0 13
+tri 11 0 21 11.4 0 13 11 0 13
+tri 11 1.4 21 11.4 1.4 21 11.4 0 21
+tri 11 1.4 21 11.4 0 21 11 0 21
+tri 11 0 13 11.4 0 13 11.4 1.4 13
+tri 11 0 13 11.4 1.4 13 11 1.4 13

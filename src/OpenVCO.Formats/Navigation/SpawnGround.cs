@@ -77,10 +77,11 @@ namespace OpenVCO.Formats.Navigation
         }
 
         /// <summary>The spawn ground of a land scene, or null without a walk patch. <paramref name="entries"/>: where players
-        /// come into the scene (link arrivals, the scene's spawn point).</summary>
-        public static SpawnGround? Build(string resourcePath, int sceneId, IEnumerable<(float X, float Z)> entries)
+        /// come into the scene (link arrivals, the scene's spawn point). <paramref name="camps"/>: false = the map as 0.70 has it
+        /// (the generated tables must not depend on the camps this process has loaded).</summary>
+        public static SpawnGround? Build(string resourcePath, int sceneId, IEnumerable<(float X, float Z)> entries, bool camps = true)
         {
-            NavGrid? grid = SceneNavigation.ForLand(resourcePath, sceneId);
+            NavGrid? grid = SceneNavigation.ForLand(resourcePath, sceneId, camps);
             if (grid == null) return null;
             return new SpawnGround(sceneId, grid, StandingGround.ForGrid(resourcePath, sceneId, grid), entries);
         }

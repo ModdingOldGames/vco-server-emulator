@@ -273,4 +273,31 @@ public sealed class SeaEncounterRankTests
         On(() => { session.Character.Quests.Add(new QuestProgress { Id = 62202 }); return 0; });
         Assert.Null(On(() => Sea.QuestShipFor(session)));
     }
+
+    /// <summary>A company's task sends a captain out with an empty hold, which raiders seldom trouble: its ship is sighted, to sink or
+    /// to board, also when she is the usual raider, and fights no harder than he can.</summary>
+    [ClientInstallTheory]
+    [InlineData(9611001, "Cape")]
+    [InlineData(9630101, "Corsica")]
+    [InlineData(9630201, "Corsica")]
+    [InlineData(9630402, "Corsica")]
+    [InlineData(9631502, "Corsica")]
+    public async Task The_ship_of_a_companys_task_is_sighted(int quest, string region)
+    {
+        (GameClient client, ClientSession session, _) = await AfloatAsync("company" + quest, region);
+        using GameClient _1 = client;
+        On(() => { session.Character.Quests.Add(new QuestProgress { Id = quest }); return 0; });
+        Assert.Equal("Raiding", On(() => Sea.QuestShipFor(session))?.Kind);
+        Assert.Equal(1, On(() => Sea.SightQuestShip(session))?.Rank);
+        Clear(session);
+    }
+
+    [Fact]
+    public void Every_open_sea_ship_of_the_companies_is_in_that_test()
+    {
+        int[] tested = GetType().GetMethod(nameof(The_ship_of_a_companys_task_is_sighted))!.GetCustomAttributes(typeof(InlineDataAttribute), false)
+            .Select(a => (int)((InlineDataAttribute)a).GetData(null!).Single()[0]).Order().ToArray();
+        Assert.Equal(QuestBook.For(Context.Settings).Quests.Where(q => q.Company.Length > 0 && q.Kind is QuestKind.Kill or QuestKind.Board && q.Company.Length > 0
+            && (q.TargetName.EndsWith(" Ship") || q.Targets.Any(t => t.Name.EndsWith(" Ship")))).Select(q => q.Id).Order(), tested);
+    }
 }

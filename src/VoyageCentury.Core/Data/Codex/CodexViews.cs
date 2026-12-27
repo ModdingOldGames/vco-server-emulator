@@ -37,7 +37,7 @@ public sealed partial class CodexBook
     private static CodexView MonsterView(MonsterDefinition m)
     {
         var view = new CodexView { Kind = "actor", Model = m.Model };
-        if (MonsterArms.Of(m.Name) is { } arms) view.Props = [Prop("RightHand", arms.RightHand), Prop("ActionSet", arms.ActionSet)];
+        if (MonsterArms.Of(m.Name) is { } arms) view.Props = [.. arms.Properties().Select(p => Prop(p.Key, p.Value))];
         return view;
     }
 
@@ -94,6 +94,7 @@ public sealed partial class CodexBook
     {
         if (ClientSession.GatheringTool(key))
             return ClientSession.FishingNet(key) ? 0 : ItemCatalog.Text(key, "GatherSkill") == "SKILL_LUMBER" ? 1 : 3;
+        if (ClientSession.HandCraftTool(key)) return ClientSession.HammerStance;
         return ItemCatalog.Number(key, "Kind") switch
         {
             5 => 4,

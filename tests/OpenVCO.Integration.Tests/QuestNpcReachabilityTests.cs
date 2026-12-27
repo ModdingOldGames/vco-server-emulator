@@ -43,6 +43,8 @@ public sealed class QuestNpcReachabilityTests
         foreach (NpcDefinition npc in npcIds.Select(id => context.Data.Npcs.GetValueOrDefault(id)).OfType<NpcDefinition>().OrderBy(n => n.Scene))
         {
             if (context.Data.Scenes.IsSea(npc.Scene)) continue;
+            // behind a door or a wall of stones that the story opens; both are talked to through it or after it (docs/design/company-quests-facts.md)
+            if (npc.Id is 898021 or 898112) continue;
             NavGrid? grid = NavGridCache.Get(context.Settings.ResourcePath, npc.Scene);
             if (grid == null || grid.OpenCells == 0) { noGrid++; continue; }
             checkedNpcs++;

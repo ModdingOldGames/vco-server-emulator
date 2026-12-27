@@ -1521,6 +1521,11 @@
    "t": "声望",
    "src": "0.70"
   },
+  "standing": {
+   "t": "资历",
+   "src": "new",
+   "note": "with one of the three companies; counted apart from reputation 声望"
+  },
   "rank": {
    "t": "爵位",
    "src": "0.70",
@@ -2861,6 +2866,614 @@
   "Leave Team": {
    "t": "离队",
    "src": "0.70"
+  },
+  "East India Company": {
+   "t": "东印度公司",
+   "src": "new",
+   "note": "the player's company; short 公司"
+  },
+  "Astrolabe Society": {
+   "t": "星盘学会",
+   "src": "new",
+   "note": "short 学会"
+  },
+  "Black Pennant Company": {
+   "t": "黑旌团",
+   "src": "new",
+   "note": "mercenary company; its flag = 黑旌旗"
+  },
+  "Apprentice Clerk": {
+   "t": "见习文员",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Writer": {
+   "t": "文书",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Supercargo": {
+   "t": "货监",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Factor": {
+   "t": "主事",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Senior Factor": {
+   "t": "高级主事",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Agent": {
+   "t": "代理人",
+   "src": "new",
+   "note": "company rank; also the title of the Gentleman in Grey"
+  },
+  "Chief of Factory": {
+   "t": "商馆馆长",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Committee Member": {
+   "t": "委员",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Deputy Governor": {
+   "t": "副总督",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Governor of the Company": {
+   "t": "公司总督",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Lamp Carrier": {
+   "t": "提灯人",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Chainman": {
+   "t": "测链员",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Sounder": {
+   "t": "测深员",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Surveyor": {
+   "t": "测量师",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Pathfinder": {
+   "t": "探路者",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Chartmaker": {
+   "t": "制图师",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Antiquary": {
+   "t": "古物学者",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Expedition Leader": {
+   "t": "探险领队",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Fellow of the Astrolabe": {
+   "t": "星盘院士",
+   "src": "new",
+   "note": "company rank"
+  },
+  "President of the Society": {
+   "t": "学会会长",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Powder Hand": {
+   "t": "火药手",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Boarder": {
+   "t": "接舷手",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Gun Captain": {
+   "t": "炮长",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Ensign": {
+   "t": "掌旗官",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Lieutenant": {
+   "t": "上尉",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Shipmaster": {
+   "t": "舰长",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Flag Captain": {
+   "t": "旗舰舰长",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Commodore": {
+   "t": "分舰队司令",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Marshal of the Fleet": {
+   "t": "舰队元帅",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Captain-General": {
+   "t": "团长",
+   "src": "new",
+   "note": "company rank"
+  },
+  "Company Agent": {
+   "t": "公司代理人",
+   "src": "new"
+  },
+  "Quartermaster": {
+   "t": "军需官",
+   "src": "new"
+  },
+  "Paymaster": {
+   "t": "军饷官",
+   "src": "new"
+  },
+  "Warder": {
+   "t": "看守",
+   "src": "new"
+  },
+  "Broker": {
+   "t": "经纪人",
+   "src": "new"
+  },
+  "factory": {
+   "t": "商馆",
+   "src": "new",
+   "note": "trading house of the Company: 孟买商馆"
+  },
+  "Pay House": {
+   "t": "发饷所",
+   "src": "new"
+  },
+  "weigh-house": {
+   "t": "秤房",
+   "src": "new"
+  },
+  "harbour book": {
+   "t": "港口簿",
+   "src": "new"
+  },
+  "letter of credit": {
+   "t": "信用状",
+   "src": "new"
+  },
+  "pennant": {
+   "t": "旌旗",
+   "src": "new",
+   "note": "of the companies; a taken pirate pennant = 三角旗"
+  },
+  "brass plate": {
+   "t": "铜盘",
+   "src": "new",
+   "note": "of the great astrolabe 大星盘"
+  },
+  "Goree": {
+   "t": "格雷岛",
+   "src": "new"
+  },
+  "Walled Shore": {
+   "t": "城墙海岸",
+   "src": "new"
+  },
+  "Star Well": {
+   "t": "星井",
+   "src": "new"
+  },
+  "Dey": {
+   "t": "德伊",
+   "src": "new",
+   "note": "of Algiers"
+  },
+  "Peg Leg / Iron Hand / Steel Tooth / Tiger": {
+   "t": "木腿 / 铁手 / 钢牙 / 猛虎",
+   "src": "new",
+   "note": "pirate flags"
+  },
+  "Constance": {
+   "t": "康斯坦斯号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Halcyon": {
+   "t": "翠鸟号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Good Intent": {
+   "t": "善意号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Prudence": {
+   "t": "审慎号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Bella Fortuna": {
+   "t": "美运号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Belle Marguerite": {
+   "t": "美人玛格丽特号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Kornblume": {
+   "t": "矢车菊号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Merry Widow": {
+   "t": "风流寡妇号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Two Sisters": {
+   "t": "两姊妹号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Santa Marta": {
+   "t": "圣玛尔塔号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Santa Caterina": {
+   "t": "圣卡特琳娜号",
+   "src": "new",
+   "note": "ship; in quotes “” in prose"
+  },
+  "Fenn": {
+   "t": "芬恩",
+   "src": "new",
+   "note": "person"
+  },
+  "Penhale": {
+   "t": "彭黑尔",
+   "src": "new",
+   "note": "person"
+  },
+  "Honor Whitlock": {
+   "t": "奥娜·惠特洛克",
+   "src": "new",
+   "note": "person"
+  },
+  "Amira Haddad": {
+   "t": "阿米拉·哈达德",
+   "src": "new",
+   "note": "person"
+  },
+  "Dirk van Almonde": {
+   "t": "迪尔克·范阿尔蒙德",
+   "src": "new",
+   "note": "person"
+  },
+  "Ramchand Seth": {
+   "t": "拉姆昌德·塞特",
+   "src": "new",
+   "note": "person"
+  },
+  "Ruth Thorne": {
+   "t": "露丝·索恩",
+   "src": "new",
+   "note": "person"
+  },
+  "Sir Edmund Vane": {
+   "t": "埃德蒙·文恩爵士",
+   "src": "new",
+   "note": "person"
+  },
+  "Mistress Alder": {
+   "t": "奥尔德夫人",
+   "src": "new",
+   "note": "person"
+  },
+  "Captain Roake": {
+   "t": "罗克船长",
+   "src": "new",
+   "note": "person"
+  },
+  "Silas Crowe": {
+   "t": "塞拉斯·克罗",
+   "src": "new",
+   "note": "person"
+  },
+  "Cornelia Bos": {
+   "t": "科妮莉亚·博斯",
+   "src": "new",
+   "note": "person"
+  },
+  "Beatriz Arroyo": {
+   "t": "贝亚特丽斯·阿罗约",
+   "src": "new",
+   "note": "person"
+  },
+  "Paiva": {
+   "t": "派瓦",
+   "src": "new",
+   "note": "person"
+  },
+  "Ibrahim al-Falaki": {
+   "t": "易卜拉欣·法拉基",
+   "src": "new",
+   "note": "person"
+  },
+  "Inês Cardoso": {
+   "t": "伊内斯·卡多索",
+   "src": "new",
+   "note": "person"
+  },
+  "Cornelius Voss": {
+   "t": "科尼利厄斯·沃斯",
+   "src": "new",
+   "note": "person"
+  },
+  "Duarte Lobato": {
+   "t": "杜阿尔特·洛巴托",
+   "src": "new",
+   "note": "person"
+  },
+  "Nsimba": {
+   "t": "恩辛巴",
+   "src": "new",
+   "note": "person"
+  },
+  "Idris": {
+   "t": "伊德里斯",
+   "src": "new",
+   "note": "person"
+  },
+  "Donna Olimpia Ruspi": {
+   "t": "奥林匹娅·鲁斯皮夫人",
+   "src": "new",
+   "note": "person"
+  },
+  "Ottavio Morosco": {
+   "t": "奥塔维奥·莫罗斯科",
+   "src": "new",
+   "note": "person"
+  },
+  "Nilde": {
+   "t": "尼尔德",
+   "src": "new",
+   "note": "person"
+  },
+  "Berto": {
+   "t": "贝尔托",
+   "src": "new",
+   "note": "person"
+  },
+  "Hasan Reis": {
+   "t": "哈桑·雷斯",
+   "src": "new",
+   "note": "person"
+  },
+  "Marguerite Dufresne": {
+   "t": "玛格丽特·迪弗雷纳",
+   "src": "new",
+   "note": "person"
+  },
+  "Battista Renzi": {
+   "t": "巴蒂斯塔·伦齐",
+   "src": "new",
+   "note": "person"
+  },
+  "Gennaro": {
+   "t": "真纳罗",
+   "src": "new",
+   "note": "person"
+  },
+  "Signe": {
+   "t": "西格妮",
+   "src": "new",
+   "note": "person"
+  },
+  "Tobias Crane": {
+   "t": "托拜厄斯·克兰",
+   "src": "new",
+   "note": "person"
+  },
+  "A Gentleman in Grey": {
+   "t": "灰衣先生",
+   "src": "new",
+   "note": "person"
+  },
+  "Lazaro Quint": {
+   "t": "拉萨罗·昆特",
+   "src": "new",
+   "note": "person"
+  },
+  "Josiah Penhale": {
+   "t": "乔赛亚·彭黑尔",
+   "src": "new",
+   "note": "person"
+  },
+  "John Thorne": {
+   "t": "约翰·索恩",
+   "src": "new",
+   "note": "person"
+  },
+  "Kit Thorne": {
+   "t": "基特·索恩",
+   "src": "new",
+   "note": "person"
+  },
+  "Tomé Salgado": {
+   "t": "托梅·萨尔加多",
+   "src": "new",
+   "note": "person"
+  },
+  "Awa": {
+   "t": "阿娃",
+   "src": "new",
+   "note": "person"
+  },
+  "Karim": {
+   "t": "卡里姆",
+   "src": "new",
+   "note": "person"
+  },
+  "Sami": {
+   "t": "萨米",
+   "src": "new",
+   "note": "person"
+  },
+  "Matteo Carrega": {
+   "t": "马泰奥·卡雷加",
+   "src": "new",
+   "note": "person"
+  },
+  "Armand Dufresne": {
+   "t": "阿尔芒·迪弗雷纳",
+   "src": "new",
+   "note": "person"
+  },
+  "Pippo": {
+   "t": "皮波",
+   "src": "new",
+   "note": "person"
+  },
+  "Jens": {
+   "t": "延斯",
+   "src": "new",
+   "note": "person"
+  },
+  "Peder": {
+   "t": "佩德尔",
+   "src": "new",
+   "note": "person"
+  },
+  "Antoinette": {
+   "t": "安托瓦内特",
+   "src": "new",
+   "note": "person"
+  },
+  "Harker": {
+   "t": "哈克",
+   "src": "new",
+   "note": "person"
+  },
+  "Tristram": {
+   "t": "特里斯特拉姆",
+   "src": "new",
+   "note": "person"
+  },
+  "Nathaniel": {
+   "t": "纳撒尼尔",
+   "src": "new",
+   "note": "person"
+  },
+  "Ellen": {
+   "t": "埃伦",
+   "src": "new",
+   "note": "person"
+  },
+  "Theodora": {
+   "t": "狄奥多拉",
+   "src": "new",
+   "note": "person"
+  },
+  "Ahmed": {
+   "t": "艾哈迈德",
+   "src": "new",
+   "note": "person"
+  },
+  "Daniel": {
+   "t": "丹尼尔",
+   "src": "new",
+   "note": "person"
+  },
+  "Kalyan": {
+   "t": "卡利安",
+   "src": "new",
+   "note": "person"
+  },
+  "Mavji": {
+   "t": "马夫吉",
+   "src": "new",
+   "note": "person"
+  },
+  "Pieter": {
+   "t": "彼得",
+   "src": "new",
+   "note": "person"
+  },
+  "Clement": {
+   "t": "克莱门特",
+   "src": "new",
+   "note": "person"
+  },
+  "Busu": {
+   "t": "布苏",
+   "src": "new",
+   "note": "person"
+  },
+  "Gesche": {
+   "t": "格舍",
+   "src": "new",
+   "note": "person"
+  },
+  "Balthasar": {
+   "t": "巴尔塔萨",
+   "src": "new",
+   "note": "person"
+  },
+  "Valerio": {
+   "t": "瓦莱里奥",
+   "src": "new",
+   "note": "person"
+  },
+  "Onofre": {
+   "t": "奥诺弗雷",
+   "src": "new",
+   "note": "person"
+  },
+  "Tahir": {
+   "t": "塔希尔",
+   "src": "new",
+   "note": "person"
+  },
+  "Santa Quitéria": {
+   "t": "圣基特里亚岛",
+   "src": "new",
+   "note": "island that does not exist"
   }
  }
 }

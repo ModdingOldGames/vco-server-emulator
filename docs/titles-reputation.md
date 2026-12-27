@@ -27,14 +27,14 @@ files, then period guides (IGG, Snail/17173, Almanac 1.09, 2005-2009), then BBO 
   untitled rank. Its top titles (Royal Highness, Tenno, Tai Shi, Bu Jiang, Pirate King) are rank 12 here too.
 - Names are the 0.70 client's own spellings (namelist.idres IDName00006768-6803, ebooktask.ini) [client, high].
 - The rank is one number per character. Each court grants the next rank in its own ladder. A captain raised to Knight in
-  Athens who applies in Edo next gets the Japanese rank 4 title. The 0.70 client ties titles to a nationality, which the
-  server does not model (see "Open questions").
+  Athens who applies in Edo next gets the Japanese rank 4 title. The 0.70 client ties titles to a nationality; a
+  captain may belong to any nation and still be raised at any court (see "Changing nation").
 - Shown: the rank number in the character window (0.70 interface_main.ini RoleWorldAttrib2 attrib=Rank); the title name
   in the title box once chosen from the Society tab (TitleList); other players' info shows the current noble title.
 - Choosing: the title box of the Society tab is a drop-down list, as in 0.70 (wn_3dwnd CDlgRole: entry 0 sends an empty
   `SetTitle`, entry n the n-th row of TitleList) [client, high]. The server only accepts titles the captain holds. The
   title is kept with the character and shown before the name over the head. A captain whose rank is older than his title
-  list gets the missing titles of his ranks at login, free of charge (`Nations.EnsureTitles`, European names).
+  list gets the missing titles of his ranks at login, free of charge (`Nations.EnsureTitles`, his nation's names).
 - **Rewards:** no 0.70 or period source names a salary, item or access reward for a rank, so none is given. The title is
   cosmetic, apart from what the reputation and amity themselves open.
 
@@ -93,6 +93,35 @@ The court NPCs are listed in rules.json `Nobility.Courts` and installed by `Game
 - A placed ruler uses the Athens king's model 3201022 [low].
 
 The Almanac's coordinates are minimap read-outs, and its Athens sign is flipped. The pins decide.
+
+## Changing nation
+
+Every ruler who grants titles also takes a captain in as a citizen of his nation (`ClientSession.Nationality`,
+`Nations.ChangeNation`). The nation is kept with the character (`CharacterRecord.Nation`; empty = Greece, as in every older
+save) and shown as `CountryName` in the Society tab, in other captains' info and in the guild list.
+
+| Rule | Value | Source |
+|---|---|---|
+| Where | any ruler with a court | Almanac 1.09 tip #17: in every main town, at the city's ruler [medium] |
+| Lost: rank and noble titles | all, whichever court gave them | Almanac tip #17; IGG forum, topic 20153, 1 October 2007 [medium] |
+| Lost: amity with the nation one leaves | back to 0 | IGG forum, topic 20153 ("goes from lets say 50 to 0") [medium] |
+| Amity below 0 with that nation | stays | ours: leaving is no pardon |
+| Amity asked for by the new nation | 0 or more | IGG forum, topic 20153: a player went to Holland with an amity of 0 [medium] |
+| Amity asked for by the pirates | more than 0 | 0.70 handbook, ebooktask.ini EB030802 [client, high] |
+| Reputation | stays | IGG forum, topic 20153 [medium] |
+| Fee | `Nobility.CitizenFee`, 5,000 silver each time | ours: no source names one |
+| Waiting time | none | ours: no source names one |
+| Worn articles that ask for a noble title (`NeedRank`) | must be taken off first | ours, as before a skill reset |
+
+The ruler shows the captain what he would lose, with his own numbers; "no" is the first answer, and a second question
+follows whose yes stands in another place. Nobody has to change: any court still raises any captain. Player kills cost
+amity with the victim's own nation.
+
+Bots get a nation for show (`Nations.SettleBot`): that of the home port, else one by name, a quarter of them Greek.
+
+Not modelled: the pirates' own jewellery and the articles for "non-pirate nationality" (0.70 tooltips
+IDName_EspRes000116-118), a better figurehead upgrade in a city of one's own nation (Almanac tip #1), and the leaders of the
+Corsica and Caribbean pirates (EB030802), who hold no court here.
 
 ## Amity per nation
 
@@ -154,10 +183,6 @@ The bot's diary names the ruler and the city. Live bots do not apply for titles.
 Neither source is good enough, so the rank stays after prison.
 
 ## Open questions
-
-- **Nationality.** Almanac tip #17 and an IGG 2007 forum post [medium] say that changing nationality at a ruler resets the
-  titles and the old nation's amity. Nationality is not modelled: every character is Greek, and anyone may apply at any
-  court.
 - **Pirate ladder (resolved, rc10).** It needs Crete pirate amity of at least 12 and characters start at -100. The 0.70
   handbook (ebooktask EB030802) names three pirate forces, the Crete Pirates, the Corsica Pirates and the Caribbean
   pirates, each joined with friendship above 0. Sinking a nation's ship now credits the force of its waters

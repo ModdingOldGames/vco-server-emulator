@@ -23,8 +23,23 @@
     <None Include="..\..\data\game\*.csv" Link="data\game\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\docs\guides\*.md" Exclude="..\..\docs\guides\README.md" Link="data\guides\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\game\generated\*.json" Link="data\game\generated\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <!-- our own halls: rooms.json and the .room files; and the translations (Localization/Localizer.cs) -->
+    <None Include="..\..\data\game\rooms\*.json;..\..\data\game\rooms\*.room" Link="data\game\rooms\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <None Include="..\..\data\i18n\**\*.json" Exclude="..\..\data\i18n\glossary\**;..\..\data\i18n\en\**" Link="data\i18n\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <None Include="..\..\data\game\generated\i18n\**\*.json" Link="data\game\generated\i18n\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <None Include="..\..\data\game\generated\i18n-own\**\*.json" Link="data\game\generated\i18n-own\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <!-- Start-Server.cmd / Stop-Server.cmd (+ .ps1): the offline server is started on its own, then the player -->
     <None Include="..\..\tools\server-scripts\*.*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
   </ItemGroup>
+
+  <!-- A file under data/game or data/i18n that is neither copied above nor listed here as a source stops the publish. The
+       .room files were once left out without a word, and the halls stayed shut. -->
+  <Target Name="KnownServerData" BeforeTargets="PrepareForPublish">
+    <ItemGroup>
+      <_LeftOutData Include="..\..\data\game\**\*;..\..\data\i18n\**\*" Exclude="..\..\data\game\research\**;..\..\data\game\research-070\**;..\..\data\game\fan\**;..\..\data\game\generated-121\**;..\..\data\i18n\glossary\**;..\..\data\i18n\en\**" />
+      <_LeftOutData Remove="@(None)" />
+    </ItemGroup>
+    <Error Condition="'@(_LeftOutData)' != ''" Text="The published server would lack data files. Copy them in VoyageCentury.Server.csproj, or list them there as sources: @(_LeftOutData)" />
+  </Target>
 
 </Project>

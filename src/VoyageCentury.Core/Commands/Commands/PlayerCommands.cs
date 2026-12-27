@@ -274,7 +274,7 @@ public sealed class TakeUpCommand : ITextCommand
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "GoHome", "AutoDrive", "scan", "AskSit"];
+    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "Fish", "GoHome", "AutoDrive", "scan", "AskSit", "SwiftStride"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -291,6 +291,10 @@ public sealed class WorldActionCommands : ITextCommand
                 return true;
             case "Gather":
                 if (!session.TryGather()) session.SystemMessage("There is nothing to gather here. Look for a mining, timber-felling or agricultural district.");
+                return true;
+            case "Fish":
+                // the Command window's At Sea "Fish" (bots and the Harvest script keep sending "Gather")
+                session.FishHere();
                 return true;
             case "Search":
             case "scan":
@@ -316,6 +320,10 @@ public sealed class WorldActionCommands : ITextCommand
                 // The On Land "Rest" icon (window/fun.ini fun12); audit 3 logged it as MISSING.
                 session.AskSit();
                 return true;
+            case "SwiftStride":
+                // ours (ClientSession.SwiftStride.cs): "SwiftStride" switches, "SwiftStride 1" / "SwiftStride 0" set it
+                session.ToggleSwiftStride(words.Length > 1 ? words[1] == "1" : null);
+                return true;
             case "AutoDrive":
                 session.SetProperty("AutoDrive", words.Length > 1 && words[1] == "1" ? 1 : 0);
                 return true;
@@ -331,6 +339,18 @@ public sealed class SlashCommands
     {
         switch (words[0])
         {
+            case "/help" or "/cheats":
+                CommandHelp.Show(session, words);
+                break;
+            case "/giveship" when words.Length >= 2:
+                session.GiveShip(string.Join(' ', words[1..]));
+                break;
+            case "/company":
+                if (words.Length != 3 || !int.TryParse(words[2], out int companyRank) || !session.GiveCompanyRank(words[1], companyRank)) CommandHelp.Show(session, ["/help", "company"]);
+                break;
+            case "/companyship":
+                if (words.Length != 3 || !int.TryParse(words[2], out int shipGrade) || !session.GiveCompanyShip(words[1], shipGrade)) CommandHelp.Show(session, ["/help", "companyship"]);
+                break;
             case "/prologue":
                 session.StartPrologue();
                 break;
@@ -350,7 +370,7 @@ public sealed class SlashCommands
                 session.SetCharacterModel(words[1]);
                 break;
             case "/talk" when words.Length == 2 && int.TryParse(words[1], out int npcId)
-                && session.Context.Data.Npcs.TryGetValue(npcId, out Data.NpcDefinition? npc):
+                && session.Context.Data.FindNpc(npcId) is { } npc:
                 if (npc.Board.Length > 0) { session.OpenBountyBoard(npc); break; }
                 session.OnNpcTalked(npc.Id);
                 session.Talk(npc);
@@ -449,8 +469,7 @@ public sealed class SlashCommands
                 bool counted = words.Length > 2 && int.TryParse(words[^1], out _);
                 int giveAmount = counted ? int.Parse(words[^1]) : 1;
                 string asked = string.Join(' ', words[1..(counted ? ^1 : ^0)]);
-                string? key = session.Context.Data.Items.Goods.ContainsKey(asked) || VoyageCentury.Core.Data.ItemCatalog.Find(asked) != null ? asked
-                    : session.Context.Data.Items.Goods.Keys.FirstOrDefault(k => session.Context.Data.NameOf(k).Equals(asked, StringComparison.OrdinalIgnoreCase));
+                string? key = ArticleKey(session, asked);
                 if (key == null) session.SystemMessage($"No article is called '{asked}'. Use an item key or the article's name.");
                 else if (!session.GiveItem(key, giveAmount)) session.SystemMessage("Your bag has no room for it.");
                 break;
@@ -485,7 +504,7 @@ public sealed class SlashCommands
                 // AUDIT 60: "/exp 60" printed the help. One number goes to the skill of the weapon in hand.
                 string skill = session.FightingSkill();
                 session.GainSkillExperience(skill, fightExperience);
-                session.SystemMessage($"+{fightExperience} experience to {skill} (level {session.SkillLevel(skill)}).");
+                session.SystemMessage($"+{fightExperience} experience to {session.Context.Data.NameOf(skill)} (level {session.SkillLevel(skill)}).");
                 break;
             }
             case "/exp" when words.Length == 3 && int.TryParse(words[2], out int experience) && experience > 0:
@@ -497,7 +516,7 @@ public sealed class SlashCommands
                     break;
                 }
                 session.GainSkillExperience(skill, experience);
-                session.SystemMessage($"+{experience} experience to {skill} (level {session.SkillLevel(skill)}).");
+                session.SystemMessage($"+{experience} experience to {session.Context.Data.NameOf(skill)} (level {session.SkillLevel(skill)}).");
                 break;
             }
             case "/skill" when words.Length is 2 or 3:
@@ -518,7 +537,7 @@ public sealed class SlashCommands
                 session.SendSkillState();
                 session.RefreshStats();
                 session.RefreshActionSet();
-                session.SystemMessage($"{skill} is now level {session.SkillLevel(skill)}.");
+                session.SystemMessage($"{session.Context.Data.NameOf(skill)} is now level {session.SkillLevel(skill)}.");
                 break;
             }
             case "/stunt" when words.Length is 2 or 3 && (words[1].StartsWith("US_", StringComparison.OrdinalIgnoreCase) || words[1].StartsWith("WORK_USKILL_", StringComparison.OrdinalIgnoreCase)):
@@ -526,9 +545,10 @@ public sealed class SlashCommands
                 // bonus of Cannon Frame Improvement, WORK_USKILL_PJGL)
                 session.GmStunt(words[1].ToUpperInvariant(), words.Length == 3 && int.TryParse(words[2], out int stuntLevel) ? stuntLevel : 1);
                 break;
-            case "/shiparm" when words.Length == 2:
-                // GM: fit a ram or grappling hook (item id) at sea or in port, no shipyard (QA: ram charge, grapple)
-                session.GmFitShipArm(words[1]);
+            case "/shiparm" when words.Length >= 2:
+                // GM: fit a ram or grappling hook (by name or key) at sea or in port, no shipyard (QA: ram charge, grapple)
+                string arm = string.Join(' ', words[1..]);
+                session.GmFitShipArm(ArticleKey(session, arm, ClientSession.IsShipArm) ?? arm);
                 break;
             case "/buff" when words.Length >= 2:
                 if (words[1] == "off" && words.Length == 3) session.SystemMessage(session.RemoveBuff(words[2]) ? $"{words[2]} removed" : $"no buff {words[2]}");
@@ -730,10 +750,16 @@ public sealed class SlashCommands
                 session.SystemMessage($"Remaining Point: {points}");
                 break;
             default:
-                session.SystemMessage("commands: /go <scene id>, /ship <scene id>, /sail, /land, /where, /who, /talk <npc id>, /opt <n>, /tp <x> <z>, /cmd <command>, /as <player> <command>, /bring <player>, /script <text>, /prop <name> <value>, /weather [state|auto] [city], /weather hour <0-23|off>, /weather <type|off> [wind] [hour], /heal, /hull <n> (0 at sea sinks), /helm arcs|straight, /devstate scene= pos=x,z sea= hour= weather= level= money= repair=, /exp [skill] <amount>, /money <amount>, /points <amount>, /buff <key> [seconds] | off <key> | list, /guildlevel <n>, /questdone <id>");
+                if (CommandHelp.Find(words[0]) is { } typed) CommandHelp.Explain(session, typed);
+                else CommandHelp.Unknown(session, words[0]);
                 break;
         }
     }
+
+    /// <summary>The article a GM means: its key, or its name in English or in his language.</summary>
+    private static string? ArticleKey(ClientSession session, string asked, Func<string, bool>? fits = null)
+        => session.Context.Data.Items.Goods.ContainsKey(asked) || VoyageCentury.Core.Data.ItemCatalog.Find(asked) != null ? asked
+            : session.Context.Data.Items.Goods.Keys.FirstOrDefault(k => (fits == null || fits(k)) && session.ArticleIs(k, asked));
 
     /// <summary>Weapon words QA reaches for that are no skill key: every gun (Short Gun to the Long-barrel Gun, musket
     /// model 4001350) asks for SKILL_SHOT (itemprops NeedSkill).</summary>

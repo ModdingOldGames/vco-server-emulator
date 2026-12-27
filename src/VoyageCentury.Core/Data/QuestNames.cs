@@ -4,7 +4,7 @@ namespace VoyageCentury.Core.Data;
 /// Matching a journal's kill target against a killed monster's or sunk ship's name: the rules live with the bots
 /// (OpenVCO.Bots.Knowledge.TargetNames), which count their own kills against the same targets.
 /// </summary>
-public static class QuestNames
+public static partial class QuestNames
 {
     /// <summary>Journal names with no monster of that name -> the monster that stands in [server].</summary>
     public static IReadOnlyDictionary<string, string> Aliases => OpenVCO.Bots.Knowledge.TargetNames.Aliases;

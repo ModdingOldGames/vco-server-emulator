@@ -1,0 +1,428 @@
+{
+ "Note": "Articles of the companies' quests, all our own (reborn additions). The generator makes game articles of them (Generator.CompanyArticles.cs).",
+ "Articles": {
+  "OVR401": {
+   "Name": "Sealed Letter to London",
+   "Photo": 190994,
+   "Note": "A letter with the Company's seal. Amira Haddad has asked you not to open it."
+  },
+  "OVR402": {
+   "Name": "Harbour Book",
+   "Photo": 140803,
+   "Note": "Nathaniel's harbour book from London. Two hands have written in it."
+  },
+  "OVR403": {
+   "Name": "First Brass Plate",
+   "Photo": 140817,
+   "Note": "A round plate from a great astrolabe, engraved with great care. Its numbers fit no place on earth."
+  },
+  "OVR404": {
+   "Name": "Ship's Slate",
+   "Photo": 191542,
+   "Note": "A slate from Tomé Salgado's tender. Under the smugglers' chalk there is older writing."
+  },
+  "OVR405": {
+   "Name": "Duarte's New Chart",
+   "Photo": 142037,
+   "Note": "The Society's best chart, drawn once more. There is water where there is water."
+  },
+  "OVR406": {
+   "Name": "Peg Leg Pennant",
+   "Photo": 170306,
+   "Note": "The pennant of a raider off Corsica. Salt, powder, one hole."
+  },
+  "OVR407": {
+   "Name": "Marked Keg Lid",
+   "Photo": 130332,
+   "Note": "The lid of a powder keg. A small ring with a bar through it is burnt into the wood."
+  },
+  "OVR408": {
+   "Name": "Iron Pay Box",
+   "Photo": 191711,
+   "Note": "An iron box with two lists in it, written by one hand."
+  },
+  "OVR411": {
+   "Name": "Clerk's Coat",
+   "Outfit": true,
+   "Rank": 1,
+   "Defence": 9,
+   "Health": 45,
+   "Sp": 0
+  },
+  "OVR412": {
+   "Name": "Writer's Coat",
+   "Outfit": true,
+   "Rank": 2,
+   "Defence": 19,
+   "Health": 95,
+   "Sp": 0
+  },
+  "OVR413": {
+   "Name": "Supercargo's Coat",
+   "Outfit": true,
+   "Rank": 3,
+   "Defence": 38,
+   "Health": 140,
+   "Sp": 0
+  },
+  "OVR414": {
+   "Name": "Factor's Doublet",
+   "Outfit": true,
+   "Rank": 4,
+   "Defence": 57,
+   "Health": 190,
+   "Sp": 0
+  },
+  "OVR415": {
+   "Name": "Senior Factor's Doublet",
+   "Outfit": true,
+   "Rank": 5,
+   "Defence": 76,
+   "Health": 318,
+   "Sp": 84
+  },
+  "OVR416": {
+   "Name": "Agent's Doublet",
+   "Outfit": true,
+   "Rank": 6,
+   "Defence": 109,
+   "Health": 363,
+   "Sp": 140
+  },
+  "OVR417": {
+   "Name": "Factory Chief's Robe",
+   "Outfit": true,
+   "Rank": 7,
+   "Defence": 131,
+   "Health": 382,
+   "Sp": 152
+  },
+  "OVR418": {
+   "Name": "Committee Robe",
+   "Outfit": true,
+   "Rank": 8,
+   "Defence": 153,
+   "Health": 408,
+   "Sp": 171
+  },
+  "OVR419": {
+   "Name": "Deputy Governor's Robe",
+   "Outfit": true,
+   "Rank": 9,
+   "Defence": 159,
+   "Health": 425,
+   "Sp": 178
+  },
+  "OVR421": {
+   "Name": "Lamp Carrier's Shirt",
+   "Outfit": true,
+   "Rank": 1,
+   "Defence": 3,
+   "Health": 0,
+   "Sp": 0
+  },
+  "OVR422": {
+   "Name": "Chainman's Vest",
+   "Outfit": true,
+   "Rank": 2,
+   "Defence": 7,
+   "Health": 32,
+   "Sp": 12
+  },
+  "OVR423": {
+   "Name": "Sounder's Vest",
+   "Outfit": true,
+   "Rank": 3,
+   "Defence": 13,
+   "Health": 68,
+   "Sp": 21
+  },
+  "OVR424": {
+   "Name": "Surveyor's Coat",
+   "Outfit": true,
+   "Rank": 4,
+   "Defence": 23,
+   "Health": 68,
+   "Sp": 21
+  },
+  "OVR425": {
+   "Name": "Pathfinder's Coat",
+   "Outfit": true,
+   "Rank": 5,
+   "Defence": 43,
+   "Health": 178,
+   "Sp": 47
+  },
+  "OVR426": {
+   "Name": "Chartmaker's Coat",
+   "Outfit": true,
+   "Rank": 6,
+   "Defence": 69,
+   "Health": 232,
+   "Sp": 90
+  },
+  "OVR427": {
+   "Name": "Antiquary's Longcoat",
+   "Outfit": true,
+   "Rank": 7,
+   "Defence": 81,
+   "Health": 237,
+   "Sp": 95
+  },
+  "OVR428": {
+   "Name": "Expedition Longcoat",
+   "Outfit": true,
+   "Rank": 8,
+   "Defence": 105,
+   "Health": 282,
+   "Sp": 119
+  },
+  "OVR429": {
+   "Name": "Fellow's Longcoat",
+   "Outfit": true,
+   "Rank": 9,
+   "Defence": 123,
+   "Health": 282,
+   "Sp": 119
+  },
+  "OVR431": {
+   "Name": "Powder Hand's Jerkin",
+   "Outfit": true,
+   "Rank": 1,
+   "Defence": 4,
+   "Health": 0,
+   "Sp": 0
+  },
+  "OVR432": {
+   "Name": "Boarder's Jerkin",
+   "Outfit": true,
+   "Rank": 2,
+   "Defence": 7,
+   "Health": 0,
+   "Sp": 0
+  },
+  "OVR433": {
+   "Name": "Gun Captain's Jerkin",
+   "Outfit": true,
+   "Rank": 3,
+   "Defence": 20,
+   "Health": 99,
+   "Sp": 30
+  },
+  "OVR434": {
+   "Name": "Ensign's Half-Armour",
+   "Outfit": true,
+   "Rank": 4,
+   "Defence": 27,
+   "Health": 99,
+   "Sp": 30
+  },
+  "OVR435": {
+   "Name": "Lieutenant's Half-Armour",
+   "Outfit": true,
+   "Rank": 5,
+   "Defence": 55,
+   "Health": 99,
+   "Sp": 30
+  },
+  "OVR436": {
+   "Name": "Shipmaster's Half-Armour",
+   "Outfit": true,
+   "Rank": 6,
+   "Defence": 78,
+   "Health": 258,
+   "Sp": 101
+  },
+  "OVR437": {
+   "Name": "Flag Captain's Plate",
+   "Outfit": true,
+   "Rank": 7,
+   "Defence": 93,
+   "Health": 272,
+   "Sp": 108
+  },
+  "OVR438": {
+   "Name": "Commodore's Plate",
+   "Outfit": true,
+   "Rank": 8,
+   "Defence": 133,
+   "Health": 355,
+   "Sp": 149
+  },
+  "OVR439": {
+   "Name": "Marshal's Plate",
+   "Outfit": true,
+   "Rank": 9,
+   "Defence": 152,
+   "Health": 355,
+   "Sp": 149
+  },
+  "OVR441": {
+   "Name": "Thorne's Sea Chest",
+   "Photo": 191711,
+   "Note": "A captain's log, a child's drawing of a ship, and a hollow weight of polished brass."
+  },
+  "OVR442": {
+   "Name": "Thorne's Box",
+   "Photo": 191017,
+   "Note": "A captain's share, his razor, and a letter to his wife."
+  },
+  "OVR443": {
+   "Name": "Letter of Credit",
+   "Photo": 192420,
+   "Note": "So many guns, so much silver, payable in Semarang. The seal sits a little to the left."
+  },
+  "OVR444": {
+   "Name": "Penhale's Strongbox",
+   "Photo": 191711,
+   "Note": "A fourth seal, letters of seven years, and a list of names with prices."
+  },
+  "OVR451": {
+   "Name": "Dealer's Tag",
+   "Photo": 192423,
+   "Note": "A number, a price and the letters C. V."
+  },
+  "OVR452": {
+   "Name": "Mended Clay Cup",
+   "Photo": 170312,
+   "Note": "Two handles, one of them mended with pine resin three thousand years ago."
+  },
+  "OVR453": {
+   "Name": "Tin from the Coral Boat",
+   "Photo": 191017,
+   "Note": "A page from a boat's book, written by seven men for their captain."
+  },
+  "OVR455": {
+   "Name": "Fourth Brass Plate",
+   "Photo": 140817,
+   "Note": "It hung on the jailer's wall at Goree. Beatriz Arroyo will want to wash it."
+  },
+  "OVR456": {
+   "Name": "Salgado's Logbook",
+   "Photo": 140803,
+   "Note": "Half its pages have been smoked. The rest are covered in a hurried hand."
+  },
+  "OVR457": {
+   "Name": "Fifth Brass Plate",
+   "Photo": 140817,
+   "Note": "It lay in the Star Well, under the one star that did not tremble."
+  },
+  "OVR458": {
+   "Name": "Letter to Beatriz",
+   "Photo": 190994,
+   "Note": "It has been lying on a desk for thirteen years. It begins with \"Bia\"."
+  },
+  "OVR459": {
+   "Name": "Carved Door",
+   "Photo": 170308,
+   "Note": "The door of a house by the Congo. It belongs where it was always open."
+  },
+  "OVR460": {
+   "Name": "Village Drum",
+   "Photo": 191677,
+   "Note": "He is beaten when a child is born. Hold him by the sides, not by the skin."
+  },
+  "OVR461": {
+   "Name": "Letter from Genoa",
+   "Photo": 190994,
+   "Note": "Two pages on Genoa's excellent health."
+  },
+  "OVR462": {
+   "Name": "Letter from Algiers",
+   "Photo": 190994,
+   "Note": "Algiers is in excellent health, too. Bishop to the fourth square."
+  },
+  "OVR463": {
+   "Name": "Medicine Chest",
+   "Photo": 191017,
+   "Note": "From Nilde, for the winter camp at Stockholm."
+  },
+  "OVR464": {
+   "Name": "Nicked Coin",
+   "Photo": 140832,
+   "Note": "Good silver, with a small nick in the rim."
+  },
+  "OVR465": {
+   "Name": "Quint's Book",
+   "Photo": 140803,
+   "Note": "Eleven years of wars, who ordered them and what they cost. In three columns."
+  },
+  "OVR466": {
+   "Name": "Village Figurehead",
+   "Photo": 190628,
+   "Note": "From the bow of a boat by the Congo. It has looked ahead through nine years in the wrong places."
+  },
+  "OVR471": {
+   "Name": "Clerk's Cap",
+   "Hat": "eic",
+   "Rank": 1,
+   "Defence": 4,
+   "Health": 10,
+   "Sp": 3
+  },
+  "OVR472": {
+   "Name": "Lamp Carrier's Headscarf",
+   "Hat": "astrolabe",
+   "Rank": 1,
+   "Defence": 4,
+   "Health": 10,
+   "Sp": 3
+  },
+  "OVR473": {
+   "Name": "Powder Hand's Cap",
+   "Hat": "blackpennant",
+   "Rank": 1,
+   "Defence": 4,
+   "Health": 10,
+   "Sp": 3
+  },
+  "OVR474": {
+   "Name": "Factor's Hat",
+   "Hat": "eic",
+   "Rank": 4,
+   "Defence": 11,
+   "Health": 28,
+   "Sp": 8
+  },
+  "OVR475": {
+   "Name": "Surveyor's Field Hat",
+   "Hat": "astrolabe",
+   "Rank": 4,
+   "Defence": 11,
+   "Health": 28,
+   "Sp": 8
+  },
+  "OVR476": {
+   "Name": "Ensign's Broad Hat",
+   "Hat": "blackpennant",
+   "Rank": 4,
+   "Defence": 11,
+   "Health": 28,
+   "Sp": 8
+  },
+  "OVR477": {
+   "Name": "Governor's Hat",
+   "Hat": "eic",
+   "Rank": 10,
+   "Defence": 49,
+   "Health": 1090,
+   "Sp": 54
+  },
+  "OVR478": {
+   "Name": "President's Hat",
+   "Hat": "astrolabe",
+   "Rank": 10,
+   "Defence": 49,
+   "Health": 1090,
+   "Sp": 54
+  },
+  "OVR479": {
+   "Name": "Captain-General's Helmet",
+   "Hat": "blackpennant",
+   "Rank": 10,
+   "Defence": 49,
+   "Health": 1090,
+   "Sp": 54
+  }
+ }
+}

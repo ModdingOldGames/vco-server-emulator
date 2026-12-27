@@ -126,6 +126,33 @@ public sealed class WeaponModelTests
         Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
+    /// <summary>What the server itself puts into a hand (armed monsters, deck captains and sailors, guards): a gun goes with the
+    /// stance its length shows, 5 for a pistol and 6 for a long gun, and nothing else takes those stances. The boarding captain
+    /// held the 1.21 m Long-barrel Gun as a pistol (Soldier96 2026-12-26).</summary>
+    [Client070InstallFact]
+    public void Every_gun_the_server_hands_out_goes_with_its_stance()
+    {
+        string objects = Path.Combine(TestEnvironment.ClientPath!, "resource", "MODELS", "object");
+        var boarding = new BoardingRules();
+        var pvp = _fixture.Server!.Context.Data.Rules.Pvp;
+        var handed = MonsterArms.All.Select(a => (Who: a.Key, Model: a.Value.RightHand != 0 ? a.Value.RightHand : a.Value.LeftHand, Set: a.Value.ActionSet))
+            .Concat(boarding.SailorWeapons.Select(w => (Who: "deck sailor", w.Model, Set: w.ActionSet)))
+            .Append((Who: "deck captain", boarding.CaptainWeapon.Model, Set: boarding.CaptainWeapon.ActionSet))
+            .Append((Who: "guard", Model: pvp.GuardWeapon, Set: pvp.GuardActionSet)).ToList();
+        var wrong = new List<string>();
+        int guns = 0;
+        foreach ((string who, int model, int set) in handed)
+        {
+            GmModel mesh = GmModel.Load(Directory.GetFiles(objects).First(f => Path.GetFileName(f).Equals(model + ".gm", StringComparison.OrdinalIgnoreCase)));
+            bool gun = mesh.Labels.Any(l => l.Name.Equals("gun1", StringComparison.OrdinalIgnoreCase)); // the muzzle
+            float length = Math.Max(mesh.BoundsSize.X, Math.Max(mesh.BoundsSize.Y, mesh.BoundsSize.Z));
+            if (gun ? set != (length > 0.9f ? 6 : 5) : set is 5 or 6) wrong.Add($"{who}: {(gun ? "gun" : "weapon")} {model}, {length:F2} m, in stance {set}");
+            if (gun) guns++;
+        }
+        Assert.True(guns >= 6, $"only {guns} guns");
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
     [Fact]
     public void No_cutlass_shows_the_rapier()
     {

@@ -144,6 +144,8 @@ public sealed class NpcDefinition
     /// <summary>Options beyond the DialogueAction set (0.70 instance envoys, arena manager, colonial ministers): raw option
     /// numbers handled by ClientSession.HandleContent070Option.</summary>
     public List<NpcOption> Extra { get; set; } = [];
+    /// <summary>Ids this person also had before two entries became one; an old link or save still leads to him (GameData.FindNpc).</summary>
+    public List<int> FormerIds { get; set; } = [];
     /// <summary>Key of the 2008-2009 event this NPC belongs to ("" = always there; data/game/events.json).</summary>
     public string Event { get; set; } = "";
     /// <summary>Why the server keeps this NPC out of the world ("" = shown): data/game/npc-hidden.csv, or NpcPresence (every
@@ -159,6 +161,9 @@ public sealed class NpcDefinition
     public int Room { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public OpenVCO.Formats.Scenes.RoomWhen When { get; set; } = OpenVCO.Formats.Scenes.RoomWhen.Always;
+    /// <summary>One of the companies' people who is there only for a captain at that point of the story (ClientSession.RememberedAny).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public List<string> Story { get; set; } = [];
 }
 
 public sealed class NpcOption
@@ -202,6 +207,10 @@ public sealed class MonsterDefinition
     public int Hit { get; set; }
     public int Dodge { get; set; }
     public bool Aggressive { get; set; }
+    /// <summary>One of those added in 2026-12 to fill the wilds (data/game/monster-density.json, the three hunting tasks, Jejudo): stands beside the
+    /// hand-made ones of its model instead of giving way to them, and does not count where the usual strength of a level is measured
+    /// (bounties, deck pirates), or more monsters in a field would make every bounty stronger or weaker.</summary>
+    public bool Further { get; set; }
     public bool Flees { get; set; }
     public int Gold { get; set; }
     /// <summary>Upper end of the silver drop (2007 research ranges): the killer finds Gold..GoldMax; 0 = always Gold.</summary>
@@ -274,7 +283,10 @@ public sealed class GameData
     public CreationData Creation { get; private init; } = new();
     public ItemData Items { get; private init; } = new();
     public Dictionary<int, NpcDefinition> Npcs { get; private init; } = [];
-    public Dictionary<int, MonsterDefinition> Monsters { get; private init; } = [];
+    /// <summary>The NPC with this id, or the one who took the id over (NpcDefinition.FormerIds).</summary>
+    public NpcDefinition? FindNpc(int id) => Npcs.TryGetValue(id, out NpcDefinition? npc) ? npc : Npcs.Values.FirstOrDefault(n => n.FormerIds.Contains(id));
+    /// <summary>The land monsters; <see cref="MonsterTable.InScene"/> gives those of one scene.</summary>
+    public MonsterTable Monsters { get; private init; } = new();
 
     /// <summary>Load-time placement repairs of monsters (ContentFixes; the spawn report docs/spawns.md lists them).</summary>
     public IReadOnlyList<ContentFixes.PlacementFix> PlacementFixes { get; private init; } = [];
@@ -485,16 +497,21 @@ public sealed class GameData
         int named = NpcNames.Apply(settings, npcs, events);
         if (named > 0) Log.Info("Content", $"{named} of {npcs.Count} NPCs named ({NpcNames.TablePath(settings)})");
         BountyBoards.Install(settings, npcs, sceneFiles.Exists);
+        StoryMonsters.Install(settings, sceneFiles, monsters);
         RoomCatalog.Load(settings).AddMonsters(monsters);
         RoomCatalog.Load(settings).AddPeople(npcs, monsters.Values, rules.Combat);
+        CompanyBook.For(settings).AddPeople(npcs);
+        OutfitVendors? outfits = OutfitVendors.Install(settings, npcs, items); // before anything reads the shelves
+        CompanyShipBook.For(settings).AddOffers(npcs);
         var data = new GameData
         {
             Courts = courts,
             RoomNames = RoomCatalog.Load(settings).Entries.Where(e => OpenVCO.Formats.Scenes.Rooms.Get(e.Room) != null).ToDictionary(e => e.Room, e => e.Name),
             Creation = Read<CreationData>(folder, "creation.json"),
             Items = items,
+            Outfits = outfits,
             Npcs = npcs,
-            Monsters = monsters,
+            Monsters = new MonsterTable(monsters),
             PlacementFixes = fixes,
             TownGuardReport = townGuards,
             PatrolReport = patrols,
@@ -512,6 +529,7 @@ public sealed class GameData
             CityKeys = cityKeys,
             SceneNameKeys = GeneratedContent.SceneNameKeys(settings),
         };
+        ItemUse.Define(settings, data);
         data.ShopMadeCaps = ShopMadePrices.Of(rules.Economy, RecipeBook.For(settings), items, npcs.Values);
         // Quests nobody can complete in this world (QuestCompletability) are not offered.
         QuestBook book = QuestBook.For(settings);
@@ -549,6 +567,9 @@ public sealed class GameData
     /// <summary>CityName of a scene: its own rules.json entry, else the city of its port group, else "" (open ocean).</summary>
     public string CityKeyOf(int scene)
         => Rules.CityNames.TryGetValue(scene, out string? key) ? key : CityKeys.TryGetValue(scene / 1000, out key) ? key : "";
+
+    /// <summary>The profession outfits the merchants sell; null while the setting is off (the default).</summary>
+    public OutfitVendors? Outfits { get; init; }
 
     public int PhotoOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? goods.Photo : 0;
 

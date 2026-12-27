@@ -256,7 +256,8 @@ source was known; that was wrong.
 * Attack speed: saber-class monsters keep 2.0 s (BBO 1.03 s). Sword XP an hour -38 % at level 20, -41 % at 44; gun wins at 44: 99 % to 21 %.
 * Drop rates: trophies stay 60 / 30 % (BBO 18 %), leather 60 / 30 % (BBO 12 %). Quest 63701 17 to 56 kills, quest 123 83 to 417 kills.
 * Poison: stays 15 % a blow and 240 HP (BBO's tarantula 98 % and 6 HP). Tarantula, sword: 142 HP of poison a kill, with BBO's chance 193.
-* Monsters in the mazes: stay 4 of each ordinary kind (BBO 11-28). With 8 a party of five gains 14-42 % an hour, a lone captain nothing.
+* Monsters in the mazes: stayed 4 of each ordinary kind (BBO 11-28) until the owner's decision of 2026-12-26 for more of them with a longer
+  respawn (docs/content-sources.md, "Fuller dungeons and suburbs"). With 8 and the old respawn a party of five gains 14-42 % an hour, a lone captain nothing.
 
 **Calculations** with our formulas: skill, Bare-handed Fighting and shop gear at the monster's level, no profession, stunts, critical hits
 or pets; 8 s between two fights; rest seated to full when a fight could be lost; potions of 150 HP below level 30, else 500 HP.

@@ -100,15 +100,72 @@ namespace OpenVCO.Bots.Behaviours
         public override void Stop(BotContext c) => c.Nav.Stop();
     }
 
+    /// <summary>The town guards a marked bot knows of: the standing posts from the atlas, and those it has seen in this scene, kept
+    /// where they were last (patrols are known only by sight).</summary>
+    public sealed class GuardWatch
+    {
+        /// <summary>The 16 m a guard sees (server PvpRules.GuardSight), and two more.</summary>
+        public const float Sight = 18f;
+
+        private int _scene;
+        private readonly Dictionary<int, (float X, float Z)> _guards = new Dictionary<int, (float X, float Z)>();
+
+        public void Look(BotContext c)
+        {
+            if (_scene != c.See.SceneId) _guards.Clear();
+            _scene = c.See.SceneId;
+            // to an honest captain a guard is somebody to talk to, so he may stand in the client's list of NPCs, not of monsters
+            foreach (Entity guard in c.See.World.Entities.Values.Where(e => e.Visible && e.IsCityGuard)) _guards[guard.Id] = guard.PositionAt(GameClient.Now);
+        }
+
+        /// <summary>Distance to the next guard seen.</summary>
+        public float Seen(float x, float z)
+        {
+            float nearest = float.MaxValue;
+            foreach (var guard in _guards.Values) nearest = Math.Min(nearest, Distance(guard.X, guard.Z, x, z));
+            return nearest;
+        }
+
+        /// <summary>Distance to the next guard seen or post known.</summary>
+        public float Nearest(BotContext c, float x, float z)
+        {
+            float nearest = Seen(x, z);
+            foreach (var post in c.Atlas.GuardPosts(c.See.SceneId)) nearest = Math.Min(nearest, Distance(post.X, post.Z, x, z) - post.Spread);
+            return nearest;
+        }
+
+        /// <summary>Whether a way from here comes nearer to a guard than that.</summary>
+        public bool LeadsPast(BotContext c, IEnumerable<(float X, float Z)> way, float metres)
+        {
+            var from = c.See.Position;
+            foreach (var corner in way)
+            {
+                int steps = 1 + (int)(Distance(from.X, from.Z, corner.X, corner.Z) / 4);
+                for (int s = 1; s <= steps; s++)
+                    if (Nearest(c, from.X + (corner.X - from.X) * s / steps, from.Z + (corner.Z - from.Z) * s / steps) < metres) return true;
+                from = corner;
+            }
+            return false;
+        }
+
+        public static float Distance(float ax, float az, float bx, float bz) => (float)Math.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
+    }
+
     /// <summary>
     /// A marked captain (pink or red name) standing in a guarded town leaves it for the nearest scene the guards do not keep
-    /// (a suburb, else the sea): the town guards set on him on sight (server CityGuards, docs/research/town-guards.md). Ahead of
+    /// (a suburb without guards at its gate, else the sea): the town guards set on him on sight (server CityGuards, docs/research/town-guards.md). Ahead of
     /// Resipiscence, which a guard's shot would only interrupt.
     /// </summary>
     public sealed class LeaveGuardedTownBehaviour : Behaviour
     {
+        /// <summary>No way out (no ship, a wreck): long enough to repent in a quiet corner of the town instead (RepentBehaviour).</summary>
+        private const double StayHiddenSeconds = 260;
+
         private int _from;
         private double _nextTry = double.NegativeInfinity;
+        /// <summary>The town in which the bot has already waited once because its way out leads past a guard.</summary>
+        private int _hidIn;
+        private readonly GuardWatch _watch = new GuardWatch();
 
         private static bool Marked(BotContext c, out bool pirate)
         {
@@ -134,6 +191,17 @@ namespace OpenVCO.Bots.Behaviours
                 c.Log("marked name in a guarded town, and no way out the guards do not keep");
                 return;
             }
+            // a pink name can be repented here, out of sight; only when that failed does the bot dare to walk past a guard
+            _watch.Look(c);
+            if (!pirate && c.Self.Int("Notoriety") == 1 && _hidIn != _from
+                && Navigator.MarkedRoute(c.Atlas, _from, exit, pirate) is { Count: > 1 } route && route[0].Link is { } first
+                && c.Nav.Grid?.FindPath(c.See.Position.X, c.See.Position.Z, first.X, first.Z, 60000) is { } way && _watch.LeadsPast(c, way, GuardWatch.Sight))
+            {
+                _hidIn = _from;
+                c.Log($"marked name: a guard stands on the way out of {c.Atlas.NameOf(_from)}, staying out of sight");
+                return;
+            }
+            _hidIn = 0;
             c.Log($"marked name: leaving {c.Atlas.NameOf(_from)} for {c.Atlas.NameOf(exit)} before the guards see it");
             c.Nav.TravelTo(exit);
         }
@@ -154,6 +222,7 @@ namespace OpenVCO.Bots.Behaviours
                     if (!allowSea && (link.Sail || WorldAtlas.IsSeaKind(c.Atlas.KindOf(next)))) continue;
                     SceneKind kind = c.Atlas.KindOf(next);
                     if (kind == SceneKind.Interior || kind == SceneKind.Instance) continue;
+                    if (c.Atlas.GuardedGate(next)) continue; // the gate guards would have him at once
                     if (!WorldAtlas.GuardedTown(next, pirate)) return next;
                     queue.Enqueue(next);
                 }
@@ -166,13 +235,13 @@ namespace OpenVCO.Bots.Behaviours
             if (!Marked(c, out bool pirate) || !WorldAtlas.GuardedTown(c.See.SceneId, pirate)) return BehaviourResult.Done;
             if (!c.Nav.Travelling)
             {
-                _nextTry = c.Time + 30;
+                _nextTry = c.Time + StayHiddenSeconds;
                 return BehaviourResult.Failed;
             }
             c.Nav.Update();
             if (c.Nav.TravelStatus == NavStatus.Failed)
             {
-                _nextTry = c.Time + 30;
+                _nextTry = c.Time + StayHiddenSeconds;
                 return BehaviourResult.Failed;
             }
             return BehaviourResult.Running;
@@ -183,10 +252,12 @@ namespace OpenVCO.Bots.Behaviours
 
     /// <summary>
     /// A pink name (notoriety 1, after attacking an innocent captain or a guard) is a prison term waiting at the next port:
-    /// the bot stops where it is and uses the Command window's Resipiscence (server ClientSession.StartResipiscence: three
-    /// minutes still and unattacked turn the name blue, 0.70 Suspend.ini [Resipiscence1]). Not in a fight, a duel or an
-    /// arena match; after an interruption it tries again a minute later. A red name cannot be repented: the bot lives with
-    /// it (the guards of the next port take it to prison, as any captain).
+    /// the bot walks to a quiet spot well out of the sight of every guard it sees or knows of and uses the Command window's
+    /// Resipiscence there (server ClientSession.StartResipiscence: three minutes still and unattacked turn the name blue, 0.70
+    /// Suspend.ini [Resipiscence1]). When a guard comes near meanwhile it breaks off and looks for another spot; one who comes
+    /// round a corner may still catch it. Not in a fight, a duel or an arena match; after an interruption it tries again a
+    /// minute later. A red name cannot be repented: the bot lives with it (the guards of the next port take it to prison, as
+    /// any captain).
     /// </summary>
     public sealed class RepentBehaviour : Behaviour
     {
@@ -196,8 +267,18 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>Wait after an interrupted try.</summary>
         public double RetrySeconds { get; set; } = 60;
 
+        /// <summary>A spot this far from every guard is quiet: his 16 m of sight and some twenty seconds of a patrol's walk.</summary>
+        public const float QuietDistance = 40f;
+
+        /// <summary>A guard this near ends it: ten metres before he can see the bot.</summary>
+        public const float AlarmDistance = 26f;
+
         private double _since;
         private double _nextTry = double.NegativeInfinity;
+        private bool _walking;
+        private int _moves;
+        private float _alarm;
+        private readonly GuardWatch _watch = new GuardWatch();
 
         public override double Score(BotContext c)
         {
@@ -209,11 +290,76 @@ namespace OpenVCO.Bots.Behaviours
 
         public override void Start(BotContext c)
         {
+            _moves = 0;
+            c.Nav.Stop();
+            c.Client.Stop();
+            Settle(c);
+        }
+
+        /// <summary>Repents here when it is quiet, else walks to where it is; false when there is no such place.</summary>
+        private bool Settle(BotContext c)
+        {
             _since = c.Time;
+            _watch.Look(c);
+            var here = c.See.Position;
+            if (!c.See.OnLand || _watch.Nearest(c, here.X, here.Z) >= QuietDistance)
+            {
+                Repent(c);
+                return true;
+            }
+            _walking = true;
+            if (++_moves > 6 || QuietSpot(c) is not { } spot)
+            {
+                c.Log($"pink name, and no quiet spot out of the guards' sight: at {here.X:0},{here.Z:0}, {_watch.Nearest(c, here.X, here.Z):0} m from the next guard, try {_moves}");
+                _since = double.NegativeInfinity; // Tick gives up
+                return false;
+            }
+            c.Log($"pink name: to a quiet spot at {spot.X:0},{spot.Z:0}, {_watch.Nearest(c, spot.X, spot.Z):0} m from the next guard");
+            c.Nav.GoTo(spot.X, spot.Z, 1.5f);
+            return true;
+        }
+
+        private void Repent(BotContext c)
+        {
+            _walking = false;
+            _since = c.Time;
+            _alarm = Math.Min(AlarmDistance, _watch.Nearest(c, c.See.Position.X, c.See.Position.Z) - 4); // where no spot is really quiet it does not run in circles
             c.Nav.Stop();
             c.Client.Stop();
             c.Client.Command("Resipiscence");
             c.Log("pink name: Resipiscence");
+        }
+
+        private static float Distance(float ax, float az, float bx, float bz) => GuardWatch.Distance(ax, az, bx, bz);
+
+        /// <summary>The nearest reachable open ground away from guards, beasts and exits, on a way that does not lead past a guard.</summary>
+        private (float X, float Z)? QuietSpot(BotContext c)
+        {
+            if (c.Nav.Grid is not { } grid) return null;
+            var here = c.See.Position;
+            float now = _watch.Nearest(c, here.X, here.Z);
+            var beasts = c.See.Monsters.Where(m => !m.IsCityGuard).Select(m => m.PositionAt(GameClient.Now)).ToList();
+            var exits = c.Atlas.LinksFrom(c.See.SceneId);
+            var spots = new List<(float X, float Z, float Far)>();
+            for (float ring = 12; ring <= 180; ring += 12)
+                for (int i = 0; i < 16; i++)
+                {
+                    double angle = (i + c.Random.NextDouble()) * Math.PI / 8;
+                    float x = here.X + ring * (float)Math.Cos(angle), z = here.Z + ring * (float)Math.Sin(angle);
+                    if (!grid.IsWalkable(x, z)) continue;
+                    if (beasts.Any(b => Distance(b.Item1, b.Item2, x, z) < 18) || exits.Any(e => Distance(e.X, e.Z, x, z) < e.Radius + 8)) continue;
+                    spots.Add((x, z, _watch.Nearest(c, x, z)));
+                }
+            // quiet ones by the way, then the farthest from the guards that is still out of their sight, then any that is farther off
+            foreach (var spot in spots.Where(s => s.Far >= QuietDistance).Take(14)
+                         .Concat(spots.Where(s => s.Far >= AlarmDistance + 4 && s.Far < QuietDistance).OrderByDescending(s => s.Far).Take(6))
+                         .Concat(spots.Where(s => s.Far >= now + 8 && s.Far < AlarmDistance + 4).OrderByDescending(s => s.Far).Take(6)))
+            {
+                var path = grid.FindPath(here.X, here.Z, spot.X, spot.Z, 60000);
+                if (path == null || path.Count == 0) continue;
+                if (!_watch.LeadsPast(c, path, Math.Min(now, 20f) - 1)) return (spot.X, spot.Z);
+            }
+            return null;
         }
 
         public override BehaviourResult Tick(BotContext c)
@@ -225,15 +371,30 @@ namespace OpenVCO.Bots.Behaviours
             }
             if (c.Self.Int("Notoriety") != 1 || c.See.UnderAttack || c.Time - _since > GiveUpSeconds)
             {
-                _nextTry = c.Time + RetrySeconds;
+                // with a guard in the way soon again, he walks on; after an interruption a minute later
+                _nextTry = c.Time + (double.IsNegativeInfinity(_since) ? 10 : RetrySeconds);
                 return BehaviourResult.Failed;
+            }
+            _watch.Look(c);
+            if (_walking)
+            {
+                c.Nav.Update();
+                if (c.Nav.Status == NavStatus.Arrived || c.Nav.Status == NavStatus.Failed) Settle(c);
+                return BehaviourResult.Running;
+            }
+            var here = c.See.Position;
+            if (c.See.OnLand && _watch.Seen(here.X, here.Z) < _alarm)
+            {
+                c.Log("a guard comes near: away from here");
+                Settle(c);
             }
             return BehaviourResult.Running;
         }
 
         public override void Stop(BotContext c)
         {
-            if (c.Self.Int("Notoriety") != 0) _nextTry = Math.Max(_nextTry, c.Time + RetrySeconds);
+            c.Nav.Stop();
+            if (c.Self.Int("Notoriety") != 0 && _nextTry <= c.Time) _nextTry = c.Time + RetrySeconds;
         }
     }
 

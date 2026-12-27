@@ -4,6 +4,7 @@ using OpenVCO.Protocol;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Hosting;
+using VoyageCentury.Core.Localization;
 using VoyageCentury.Core.Sessions;
 using Xunit;
 using Xunit.Abstractions;
@@ -72,7 +73,7 @@ public sealed class RoomTests(ITestOutputHelper output)
     [InlineData(1990001, "eic-london", 1007001)]
     [InlineData(1990002, "astrolabe-lisbon", 1011001)]
     [InlineData(1990003, "blackpennant-genoa", 1018001)]
-    public void A_company_house_is_there_and_no_door_leads_into_it_yet(int number, string name, int city)
+    public void A_company_house_is_there_and_its_door_leads_in_from_its_city(int number, string name, int city)
     {
         string root = TestEnvironment.RepositoryRoot;
         EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
@@ -80,10 +81,23 @@ public sealed class RoomTests(ITestOutputHelper output)
         RoomEntry house = Assert.Single(RoomCatalog.Load(settings).Entries, entry => entry.Room == number);
         RoomFile room = RoomCatalog.File(house.Room)!;
         Assert.Equal((name, "hall"), (room.Name, room.Kind));
-        Assert.Null(house.Door);
+        Assert.Equal(city, house.Door!.Scene);
         Assert.Equal(city, house.Way!.Scene);
         Assert.NotNull(room.Place("entrance"));
         Assert.Contains(room.Places, place => place.IsExit);
+    }
+
+    /// <summary>rooms.json and the delivered halls may be of different days: a state the hall lacks is named in the log and passed over.</summary>
+    [Fact]
+    public void A_state_the_room_does_not_have_is_told_and_passed_over()
+    {
+        var room = new RoomFile();
+        room.States.Add(new RoomState { Name = "plates", Personal = true, Values = ["0", "1", "2"] });
+        var entry = new RoomEntry { Room = 1990002, Name = "House", Follows = new() { ["plates"] = ["q1", "q2"], ["gone"] = ["q1"] } };
+        Assert.Contains("\"gone\"", Assert.Single(RoomCatalog.Unfollowed(entry, room)), StringComparison.Ordinal);
+        entry.Follows["plates"].Add("q3");
+        Assert.Equal(2, RoomCatalog.Unfollowed(entry, room).Count());
+        Assert.Null(room.Start("gone"));
     }
 
     private static T On<T>(EmbeddedServer server, Func<T> action) { lock (server.Context.World.Sync) return action(); }
@@ -247,6 +261,30 @@ public sealed class RoomTests(ITestOutputHelper output)
         await Until(a, () => a.State("gate") == "shut" && a.State("chest") == "empty", "not a new copy");
         Assert.False(On(server, () => context.World.Monster(Foe("guard"), a.Session.Copy).Dead));
         output.WriteLine(string.Join(" | ", a.Heard.TakeLast(12)));
+    }
+
+    /// <summary>Who attacks walks straight at his man. Quint's Guard Captain stood behind his table, and a stool stopped everybody who
+    /// came from the door 2.7 m short of him. The check tool's places.json still has the old places: move them there before a new .room.</summary>
+    [Fact]
+    public void Who_is_fought_in_the_stormed_Pay_House_has_free_ground_round_him()
+    {
+        RoomFile room = RoomFile.Parse(File.ReadAllLines(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "rooms", "payhouse.room")));
+        foreach (string gate in new[] { "down", "up" })
+        {
+            var grid = room.Grid(state => state == "dress" ? "stormed" : state == "gate" ? gate : room.Start(state));
+            foreach (RoomEnemy foe in room.Enemies.Where(e => e.Id == "guard_captain" || e.Id.StartsWith("hired_", StringComparison.Ordinal)))
+            {
+                float reach = foe.Id == "guard_captain" ? 3f : 2.7f;
+                for (int i = 0; i < 32; i++)
+                {
+                    double way = i * Math.PI / 16;
+                    Assert.True(grid.LineOfSight(foe.X + (float)Math.Sin(way) * reach, foe.Z + (float)Math.Cos(way) * reach, foe.X, foe.Z), $"{foe.Id}, gate {gate}: something stands {i * 360 / 32} degrees from him");
+                }
+            }
+            RoomEnemy captain = room.Enemies.Single(e => e.Id == "guard_captain");
+            foreach (string from in new[] { "tunnel_mouth", "portcullis" })
+                Assert.True(grid.LineOfSight(room.Place(from)!.X, room.Place(from)!.Z, captain.X, captain.Z), $"no straight way from {from} to the captain");
+        }
     }
 
     [Fact]
@@ -413,6 +451,17 @@ public sealed class RoomTests(ITestOutputHelper output)
         a.Client.Say("/room out"); // and it is no way out of anywhere else
         await Pump(a, 500);
         Assert.Equal(Tavern, On(server, () => a.Session.Scene));
+    }
+
+    /// <summary>Rooms like "The Two Sisters" bring their article along; the log once said "You enter the The Two Sisters."</summary>
+    [Theory]
+    [InlineData("The Two Sisters", "You enter The Two Sisters.", "Ihr betretet: Die Zwei Schwestern.")]
+    [InlineData("Grey Dungeon", "You enter the Grey Dungeon.", "Ihr betretet: Grey Dungeon.")]
+    public void ARoomsNameHasOneArticle(string room, string english, string german)
+    {
+        Assert.Equal(english, InstanceDirectory.EnterText(room));
+        var de = Localizer.ForRoot(TestEnvironment.RepositoryRoot, "", new Dictionary<string, string>()).Of("de");
+        Assert.Equal(german, de.Translate(english));
     }
 
     /// <summary>What we ship: no test room or test camp (their numbers are the last hundred of each range) and no people, doors or finds of one.</summary>

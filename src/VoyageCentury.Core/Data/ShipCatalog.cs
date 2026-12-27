@@ -53,6 +53,9 @@ public sealed class ShipDefinition
     public int SecondSkill { get; set; }
     /// <summary>Profession (0.70 skill route 1-5) a profession flagship needs (tier 12, research secG); 0 = anybody.</summary>
     public int Profession { get; set; }
+
+    /// <summary>A hull only NPC ships sail (the Caraoelle Sailboat): no yard sells it or rebuilds to it; an owner keeps it.</summary>
+    public bool NpcOnly { get; set; }
     public int MastFront { get; set; } = 2211101;
     public int MastMiddle { get; set; } = 2211401;
     public int MastBack { get; set; } = 2211101;
@@ -141,7 +144,15 @@ public sealed class SupplyDefinition
 
 public sealed class FleetRules
 {
-    public int FleetMax { get; set; } = 4;
+    /// <summary>Ships a captain may own, the flagship included. Up to four in the era's guides; eight is ours (owner's decision
+    /// 2026-12-26).</summary>
+    public int FleetMax { get; set; } = 8;
+    /// <summary>Ships a simulated captain of the population keeps: still the old four, so harbours and economy stay as they
+    /// were.</summary>
+    public int BotFleetMax { get; set; } = 4;
+    /// <summary>A docked ship sells for this share (percent) of the silver her purchase and rebuild steps cost
+    /// (<see cref="ShipSale"/>). 0.70 has no ship sale: ours (owner's decision 2026-12-26).</summary>
+    public int ShipSalePercent { get; set; } = 20;
     public string Port { get; set; } = "Athens";
     public List<int> RebuildTiers { get; set; } = [1];
     public int AttributeLevelsPerTier { get; set; } = 10;
@@ -201,6 +212,10 @@ public sealed class FleetRules
     /// (makingitem.ini), which no shop sells (rc10).
     /// </summary>
     public int RebuildShipParts { get; set; }
+    /// <summary>What a fitted mast adds to the ship's sail health and a fitted helm to her rate of turn, in percent
+    /// (Data/ShipParts.cs) [ours, owner's decision 2026-12-26].</summary>
+    public int MastSailPercent { get; set; } = 3;
+    public int HelmTurnPercent { get; set; } = 3;
     /// <summary>
     /// Ship levels a shipyard sells as new hulls. 0.70 sells only the beginner ship: the client's purchase question is the
     /// fixed text UITEXT40 "Do you want to buy Light Double Mast Lateen Sail Ship? 1000 coins each." (ui.idres), the 2007 FAQ
@@ -271,7 +286,7 @@ public static class ShipCatalog
                 }
                 continue;
             }
-            generated.Sold = generated.Price > 0;
+            generated.Sold = generated.Price > 0 && !generated.NpcOnly;
             data.Ships.Add(generated);
         }
     }

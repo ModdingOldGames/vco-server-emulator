@@ -196,7 +196,7 @@ public sealed class JournalObjectivesTests
             s.StartQuest(virus);
             foreach (QuestItem target in virus.Targets)
             {
-                MonsterDefinition? monster = Context.Data.Monsters.Values.FirstOrDefault(m => QuestNames.Matches(target.Name, m.Name));
+                MonsterDefinition? monster = Context.Data.Monsters.Values.FirstOrDefault(m => QuestNames.CountsFor(virus, target.Name, m.Name));
                 Assert.True(monster != null, $"nobody places a {target.Name}");
                 for (int i = 0; i < target.Amount + 3; i++) s.OnMonsterKilled(monster!.Id);
             }

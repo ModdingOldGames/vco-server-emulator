@@ -10,7 +10,7 @@ namespace OpenVCO.ContentGen;
 /// version, so a list is applied only to the NPC it was seen at: all rows of one city + NPC role make up that NPC's whole
 /// shop (tabs Equipment 15, Material 23, Item 17; tabs not listed are emptied), and only 0.70 server articles are kept.
 /// Names are matched to the 0.70 namelist (case-insensitive) after the BBO-to-0.70 renames below; tier groups ("Ore 7 tiers",
-/// "Wood (timber) 7 tiers", "Moulds Lv1-Lv10") expand to the 0.70 ladders. Telescope stock follows the earlier sources.
+/// "Wood (timber) 7 tiers", "Moulds Lv1-Lv10") expand to the 0.70 ladders, "Telescopes all tiers" to the nine telescopes (owner 2026-12-25).
 /// A name that is only a 0.70 namelist text without a server article (Crystal Vessel, Melting Activator, ...) or
 /// not a 0.70 name at all is listed, never added. Runs last, so no later pass edits these shops. Source of every applied
 /// shop: ShopSources.Stock "BBO live 2026-12-13 (user observation) ..."; counts in summary.json notes "BBO live shops",
@@ -157,7 +157,7 @@ public sealed partial class Generator
             for (int level = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture); level <= int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture); level++)
                 BboLiveByName($"Level {level} Mould", byName, oldStock, AddKey, dropped);
         else if (Regex.IsMatch(raw, @"^telescopes?\b.*\ball tiers", RegexOptions.IgnoreCase))
-            dropped.Add(raw + " (later BBO stock; 0.70 handbook routes and the Tortue item-store list take precedence)");
+            foreach (string key in Telescopes070) AddKey(key);
         else
         {
             string name = BboLiveRenames.GetValueOrDefault(raw, raw);

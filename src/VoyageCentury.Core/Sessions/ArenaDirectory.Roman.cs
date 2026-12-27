@@ -81,6 +81,7 @@ public sealed partial class ArenaDirectory
         float angle = (float)(Random.Shared.NextDouble() * Math.PI * 2), radius = 4f + (float)Random.Shared.NextDouble() * 10f;
         Vector3 ground = session.OnOpenGround(LandArena, new Vector3(spawn.X + MathF.Cos(angle) * radius, spawn.Y, spawn.Z + MathF.Sin(angle) * radius));
         session.TeleportTo(ground.X, ground.Z);
+        session.LoadOffHand(); // an off-hand pistol starts loaded for everybody
     }
 
     /// <summary>Back to where the fighter came from, before the arena closes (ClientSession.ReturnHome).</summary>

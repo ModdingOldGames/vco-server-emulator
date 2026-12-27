@@ -47,6 +47,7 @@ public sealed partial class ClientSession
         foreach ((ClientSession owner, StallEntry entry, float x, float z) in found.Skip(_findBoothPage * FindBoothRows).Take(FindBoothRows))
         {
             PropertyBag bag = ItemProperties(new ItemStack { Name = entry.Name, Photo = entry.Photo, Amount = entry.Amount }, row, entry.Price);
+            ShowTraderPrice(bag, entry);
             bag["AmountStall"] = entry.Done;
             bag["StallPlayerName"] = owner.Name;
             bag["StallPlayerPosX"] = (int)MathF.Round(x);

@@ -51,6 +51,7 @@ public sealed partial class ActivitySimulator
             record.VocationExp = _progress.Vocation.TotalAt(Math.Min(_progress.Vocation.MaxLevel, mark.Profession));
         }
         else record.WorkRoute = 0; // its profession's health alone could exceed that of a player without one
+        WearOwnProfession(record);
         CharacterRules body = Data.Rules.Character;
         Set(hand, (mark.MaxHp * Vary() - body.BaseHp - GearHp(record) - ProfessionHp(record)) / Math.Max(1, body.HpPerBareHandedLevel));
 
@@ -92,7 +93,7 @@ public sealed partial class ActivitySimulator
 
     /// <summary>Health of the worn gear, as ClientSession.ComputeStats counts it.</summary>
     private static int GearHp(CharacterRecord record)
-        => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn) ? worn.Values.Sum(item => Worn(item, "AddMaxHP")) : 0;
+        => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn) ? ClientSession.StatGear(worn).Sum(item => Worn(item, "AddMaxHP")) : 0;
 
     /// <summary>Health of the chosen profession, as ClientSession.ComputeStats counts it.</summary>
     private double ProfessionHp(CharacterRecord record)

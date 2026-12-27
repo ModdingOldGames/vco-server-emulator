@@ -43,7 +43,11 @@ def main():
     files = [f for r in a.reports for f in (sorted(glob.glob(os.path.join(r, '*.json'))) if os.path.isdir(r) else [r])]
     count, sample = collections.Counter(), {}
     for path in files:
-        for key, n in json.load(open(path, encoding='utf-8')).items():
+        try: report = json.load(open(path, encoding='utf-8'))
+        except ValueError:
+            print('not a whole report, left out:', path, file=sys.stderr)  # its process was stopped while writing
+            continue
+        for key, n in report.items():
             kind, text, place = (key.split('\t') + ['', ''])[:3]
             same = (kind, re.sub(r'\d+', '#', text), re.sub(r'(?<!\{)\b\d+\b(?!\})', '#', place))
             count[same] += n

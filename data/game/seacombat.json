@@ -37,8 +37,9 @@
       1000003
     ],
     "InOffshoreScenes": true,
-    "SpawnDistance": 75,
-    "EscapeDistance": 320,
+    "SpawnDistance": 220,
+    "EscapeDistance": 465,
+    "SlipDistance": 320,
     "DespawnSeconds": 300,
     "BribeEnabled": true,
     "BribeSilverPerLevel": 25,
@@ -1980,7 +1981,7 @@
         8
       ],
       "Kind": "Armed",
-      "Aggressive": true,
+      "Aggressive": false,
       "RespawnSeconds": 150,
       "RespawnMaxSeconds": 300,
       "Loot": "",
@@ -2001,7 +2002,7 @@
         8
       ],
       "Kind": "Armed",
-      "Aggressive": true,
+      "Aggressive": false,
       "RespawnSeconds": 150,
       "RespawnMaxSeconds": 300,
       "Loot": "",

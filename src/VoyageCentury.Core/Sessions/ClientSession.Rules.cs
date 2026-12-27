@@ -80,7 +80,7 @@ public sealed partial class ClientSession
     /// world entry). Trade goods in the bag weigh on the captain (RefreshLoad).</summary>
     public int ShipLoad => Character.Items == null ? 0
         : (int)MathF.Round(Items.Values.Where(item => item.Name == ProvisionItem).Sum(Weight) + Bags.Where(pair => IsShipHold(pair.Key))
-            .SelectMany(pair => pair.Value.Values).Sum(Weight));
+            .SelectMany(pair => pair.Value.Values).Sum(Weight)) + (Character.ShipMine?.Amount ?? 0) * MountedMineWeight;
 
     public void SetSp(int sp)
     {
@@ -107,6 +107,7 @@ public sealed partial class ClientSession
         string fighting = FightingSkill();
         if (Properties.Text("FightSkill") != fighting) SetKnownProperty("FightSkill", fighting);
         RefreshLoad();
+        RefreshStallLimits();   // the Eloquence outfits
         RefreshLevelQuests();
         RefreshItemSkills();
     }
@@ -163,6 +164,7 @@ public sealed partial class ClientSession
         if (SeaStance != 0 && now >= _seaStanceUntil) ClearSeaStance();
         PulsePotions();
         TickBuffs();
+        TickSwiftStride();
         TickHolidaySnow();
         if (AtSea && !SeaSunk)
         {
@@ -199,7 +201,7 @@ public sealed partial class ClientSession
     {
         if (text.Length > ChatLength)
         {
-            text = text[..ChatLength];
+            text = Commands.TypedText.Cut(text, ChatLength);
             SystemMessage($"You can only enter {ChatLength} letters in the Chat Text Box, so your message was shortened.", SystemMessageKind.Prompt);
         }
         if (!ChatIntervals.TryGetValue(channel, out (string Label, int Milliseconds) rule)) return true;
@@ -502,7 +504,7 @@ public sealed partial class ClientSession
         Dictionary<int, ItemStack> stored = openBox ? OpenStore : Character.Warehouse;
         bool shown = _warehouseOpen && ReferenceEquals(stored, OpenStore);
         bool stacks = ItemCatalog.Number(item.Name, "ItemType") != SeaPackets.ItemTypeEquipment && !Economy.ItemQuality.Distinct(item);
-        int slot = stacks ? stored.FirstOrDefault(pair => pair.Value.Name == item.Name && !Economy.ItemQuality.Distinct(pair.Value)).Key : 0;
+        int slot = stacks ? stored.FirstOrDefault(pair => Economy.ItemQuality.TakesMore(pair.Value, item.Name, item.Found)).Key : 0;
         if (slot != 0)
         {
             stored[slot].Amount += item.Amount;
@@ -551,8 +553,8 @@ public sealed partial class ClientSession
         if (PetIsOut(item)) return;
         amount = Math.Clamp(amount, 1, item.Amount);
         if (Hand != null && Hand.Name == item.Name) SetHand(null);
-        float room = OpenStoreLoadMax - OpenStore.Values.Sum(Weight);
-        float unit = ItemCatalog.Weight(item.Name);
+        float room = OpenStoreLoadMax - OpenStore.Values.Sum(CarriedWeight);
+        float unit = ItemCatalog.CarriedWeight(item.Name);
         if (unit > 0 && unit * amount > room)
         {
             amount = (int)(room / unit);
@@ -577,8 +579,9 @@ public sealed partial class ClientSession
 
     private void SendWarehouseLoad()
     {
-        SetKnownProperty("BoxLoad", (float)OpenStore.Values.Sum(Weight));
-        SetKnownProperty("BoxMaxLoad", _sharedStore ? Math.Max(OpenStoreLoadMax == float.MaxValue ? OpenStore.Values.Sum(Weight) + 100000f : OpenStoreLoadMax, OpenStore.Values.Sum(Weight)) : WarehouseLoadMax);
+        float load = OpenStore.Values.Sum(CarriedWeight); // as in the bag, where everything in a box came from
+        SetKnownProperty("BoxLoad", load);
+        SetKnownProperty("BoxMaxLoad", _sharedStore ? Math.Max(OpenStoreLoadMax == float.MaxValue ? load + 100000f : OpenStoreLoadMax, load) : WarehouseLoadMax);
     }
 
     /// <summary>Load limit of the open box: the warehouse's, or the shared storage's (Economy.SharedStorageLoad; 0 = none).

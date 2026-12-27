@@ -20,7 +20,8 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// (MonsterZones), where townsfolk neither stand nor walk (docs/city-life.md "Settled ground");
 /// "TownLife Devout" answers "TownDevout ..." with the beggars, monks and worshippers of the scene (<see cref="TownDevout"/>);
 /// "TownLife Voices" answers "TownVoices &lt;scene&gt; &lt;tongue|-&gt; &lt;count&gt; (&lt;npc&gt; &lt;tongue&gt; &lt;seller 0|1&gt;)...": the language of the townsfolk and of
-/// the NPCs of a scene, as far as there are recorded words for it (<see cref="TownVoices"/>).
+/// the NPCs of a scene, as far as there are recorded words for it (<see cref="TownVoices"/>); before it
+/// "TownVoicePlaces &lt;scene&gt; &lt;count&gt; (&lt;npc&gt; &lt;place&gt;)...", which keeps neighbours from sharing a voice.
 /// </summary>
 public sealed class TownLifeCommands : ITextCommand
 {
@@ -79,6 +80,10 @@ public sealed class TownLifeCommands : ITextCommand
             {
                 List<TownVoices.Speaker> speakers = TownVoices.Speakers(session.Context, session.Scene);
                 string town = TownVoices.TongueOf(session.Context, session.Scene);
+                Dictionary<int, int> places = TownVoices.Places(session.Context, session.Scene);
+                var where = new StringBuilder("TownVoicePlaces ").Append(session.Scene.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(places.Count);
+                foreach ((int npc, int place) in places) where.Append(' ').Append(npc.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(place.ToString(CultureInfo.InvariantCulture));
+                session.Send(ChatPackets.Script(0, where.ToString()), "(voices of neighbours)");
                 var reply = new StringBuilder("TownVoices ").Append(session.Scene.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(town.Length > 0 ? town : "-").Append(' ').Append(speakers.Count);
                 foreach (TownVoices.Speaker s in speakers) reply.Append(' ').Append(s.Npc.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(s.Tongue).Append(s.Seller ? " 1" : " 0");
                 session.Send(ChatPackets.Script(0, reply.ToString()), "(tongues)");

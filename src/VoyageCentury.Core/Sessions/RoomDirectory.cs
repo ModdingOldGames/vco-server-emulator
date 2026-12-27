@@ -51,7 +51,7 @@ public sealed class RoomDirectory
 
     /// <summary>Whether this player finds the person there now (a story he has not come to, or is past).</summary>
     public bool Finds(ClientSession session, NpcDefinition npc)
-        => npc.When.IsAlways || RoomCatalog.File(npc.Room) is not { } room || npc.When.Holds(name => StateFor(session, room, name));
+        => (npc.Story.Count == 0 || session.RememberedAny(npc.Story)) && (npc.When.IsAlways || RoomCatalog.File(npc.Room) is not { } room || npc.When.Holds(name => StateFor(session, room, name)));
 
     /// <summary>A copy's states, or the room's first ones; a character's own states are not among them.</summary>
     private Func<string, string?> StatesOf(RoomFile room, int copy)
@@ -66,7 +66,10 @@ public sealed class RoomDirectory
         if (room.State(name) is not { Personal: true } own) return StatesOf(room, session.Copy)(name);
         string? value = session.Character.RoomStates.GetValueOrDefault(room.Name + "." + name);
         // a value a later version of the room no longer has begins anew
-        return value != null && Array.IndexOf(own.Values, value) >= 0 ? value : room.Start(name);
+        int at = value == null ? -1 : Array.IndexOf(own.Values, value);
+        if (Catalog.Of(room.Room)?.Follows.GetValueOrDefault(name) is { } steps)
+            at = Math.Max(at, Math.Min(steps.FindLastIndex(session.Remembered) + 1, own.Values.Length - 1));
+        return at >= 0 ? own.Values[at] : room.Start(name);
     }
 
     public IEnumerable<(string Name, string Value)> StatesFor(ClientSession session, RoomFile room)
@@ -111,7 +114,7 @@ public sealed class RoomDirectory
             {
                 bool Caught(float x, float z) => was.IsWalkable(x, z) && !will.IsWalkable(x, z);
                 bool stands = _context.World.InScene(room.Scene, copy).Any(s => s.Mover != null && Caught(s.Mover.Now().X, s.Mover.Now().Z))
-                    || _context.Data.Monsters.Values.Any(m => m.Scene == room.Room && _context.World.Monster(m, copy) is { Dead: false } state && Caught(state.X, state.Z));
+                    || _context.Data.Monsters.InScene(room.Room).Any(m => _context.World.Monster(m, copy) is { Dead: false } state && Caught(state.X, state.Z));
                 if (stands)
                 {
                     by?.SystemMessage("Something stands in the way.", SystemMessageKind.Prompt);
@@ -121,6 +124,13 @@ public sealed class RoomDirectory
             foreach ((string name, string value) in shared) At(room.Room, copy).States[name] = value;
             Log.Info("Rooms", $"{room.Name} (copy {copy}): {string.Join(", ", shared.Select(s => s.Key + " = " + s.Value))}{(by == null ? "" : " by " + by.Name)}");
             if (!room.IsCamp) WakeEnemies(room, copy);
+            foreach (RoomFollow move in Catalog.Of(room.Room)?.Moves ?? [])
+                if (RoomWhen.Parse(move.When).Holds(StatesOf(room, copy)) && move.Set.Any(s => StatesOf(room, copy)(s.Key) != s.Value))
+                {
+                    foreach ((string name, string value) in move.Set) At(room.Room, copy).States[name] = value;
+                    Log.Info("Rooms", $"{room.Name} (copy {copy}): {move.When}, so {string.Join(", ", move.Set.Select(s => s.Key + " = " + s.Value))}");
+                    if (move.Text.Length > 0) foreach (ClientSession session in told) session.SystemMessage(move.Text);
+                }
         }
         foreach ((string name, string value) in own) by!.Character.RoomStates[room.Name + "." + name] = value;
         if (own.Count > 0) _context.Accounts.Save();
@@ -139,6 +149,45 @@ public sealed class RoomDirectory
         return true;
     }
 
+    /// <summary>He comes into a private copy where nobody is: it looks as his story wants it (RoomEntry.Looks).</summary>
+    public void Dress(ClientSession session)
+    {
+        if (!RoomCatalog.Private(session.Scene) || Rooms.Get(session.Scene) is not { } room || Catalog.Of(room.Room) is not { Looks.Count: > 0 } entry) return;
+        if (_context.World.InScene(room.Room, session.Copy).Any(other => other != session)) return;
+        if (entry.Looks.Find(look => look.When.Count == 0 || session.RememberedAny(look.When)) is not { } mine) return;
+        foreach ((string name, string value) in mine.States)
+            if (room.State(name) is { Personal: false } state && Array.IndexOf(state.Values, value) >= 0) At(room.Room, session.Copy).States[name] = value;
+    }
+
+    /// <summary>He has taken or finished a step of a company's story: who is there only for it comes or goes.</summary>
+    public void StoryPeople(ClientSession session)
+    {
+        if (!session.InWorld || session.AtSea) return;
+        List<NpcDefinition> people = _context.Data.Npcs.Values.Where(n => n.Story.Count > 0 && n.Scene == session.Scene).ToList();
+        foreach (NpcDefinition npc in people)
+            if (Finds(session, npc)) session.ShowNpc(npc);
+            else session.Send(Protocol.Packets.ScenePackets.RemoveObject(npc.Id), "(he is no longer there)");
+        session.SendNpcPlaces();
+    }
+
+    /// <summary>He has finished a quest: what follows it where he stands is shown to him at once.</summary>
+    public void QuestDone(ClientSession session)
+    {
+        foreach (RoomFile room in Around(session).ToList())
+        {
+            if (Catalog.Of(room.Room) is not { Follows.Count: > 0 }) continue;
+            session.SendRoomStates();
+            bool some = false;
+            foreach (NpcDefinition npc in _context.Data.Npcs.Values.Where(n => n.Room == room.Room && !n.When.IsAlways).ToList())
+            {
+                some = true;
+                if (Finds(session, npc)) session.ShowNpc(npc);
+                else session.Send(Protocol.Packets.ScenePackets.RemoveObject(npc.Id), "(he is no longer there)");
+            }
+            if (some) session.SendNpcPlaces();
+        }
+    }
+
     /// <summary>The next step of a player's own story (quests): the value itself, or "+1".</summary>
     public void SetStory(ClientSession session, int roomNumber, string story, string value)
     {
@@ -153,7 +202,7 @@ public sealed class RoomDirectory
     public void WakeEnemies(RoomFile room, int copy)
     {
         Func<string, string?> state = StatesOf(room, copy);
-        foreach (MonsterDefinition enemy in _context.Data.Monsters.Values.Where(m => m.Scene == room.Room && m.RoomEnemy is { When.IsAlways: false }).ToList())
+        foreach (MonsterDefinition enemy in _context.Data.Monsters.InScene(room.Room).Where(m => m.RoomEnemy is { When.IsAlways: false }).ToList())
             if (enemy.RoomEnemy!.When.Holds(state) && At(room.Room, copy).Done.Add("enemy " + enemy.RoomEnemy.Id)) _context.World.Wake(enemy, copy);
     }
 
@@ -171,7 +220,8 @@ public sealed class RoomDirectory
         }
         string found = room.Name + ".!" + trigger.Id;
         RoomFind? find = Catalog.Of(room.Room)?.Finds.GetValueOrDefault(trigger.Id);
-        bool finds = find != null && !session.Character.RoomStates.ContainsKey(found);
+        bool finds = find != null && (find.When.Count == 0 ? !session.Character.RoomStates.ContainsKey(found)
+            : find.When.All(session.Remembered) && find.Items.All(item => session.OwnedAnywhereOf(item.Item) <= 0));
         if (finds && !session.HasRoomForAll(find!.Items))
         {
             session.SystemMessage("Your bag is full.", SystemMessageKind.Prompt);
@@ -206,7 +256,7 @@ public sealed class RoomDirectory
             foreach (RoomTrigger trigger in room.Triggers.Where(t => t.On == "beaten"))
             {
                 if (At(room.Room, group.Key.Copy).Done.Contains(trigger.Id) || !trigger.When.Holds(StatesOf(room, group.Key.Copy))) continue;
-                List<MonsterDefinition> foes = _context.Data.Monsters.Values.Where(m => m.Scene == room.Room && m.RoomEnemy != null && trigger.Enemies.Contains(m.RoomEnemy.Id)).ToList();
+                List<MonsterDefinition> foes = _context.Data.Monsters.InScene(room.Room).Where(m => m.RoomEnemy != null && trigger.Enemies.Contains(m.RoomEnemy.Id)).ToList();
                 // one that has not come yet is not beaten
                 if (foes.Count == 0 || foes.Any(m => !_context.World.Monster(m, group.Key.Copy).Dead
                     || !m.RoomEnemy!.When.IsAlways && !At(room.Room, group.Key.Copy).Done.Contains("enemy " + m.RoomEnemy.Id))) continue;

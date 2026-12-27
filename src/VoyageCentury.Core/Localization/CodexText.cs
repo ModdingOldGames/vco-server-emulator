@@ -125,6 +125,13 @@ public static class CodexText
             done = part.Replace(trimmed, trimmed[0] + (text.Language switch { "zh" => "，", "de" => " in ", _ => ", " }) + trimmed[5]);
             return true;
         }
+        // "[[npc]] in East India House": a place without a page of its own
+        if (trimmed.Length > 5 && trimmed[0] is >= First and <= '\uF8FF' && trimmed[1..5] == " in ")
+        {
+            bool all = Part(trimmed[5..], text, 0, out string place);
+            done = part.Replace(trimmed, trimmed[0] + (text.Language == "zh" ? "，" : ", ") + place);
+            return all;
+        }
         if (Numbered(trimmed, text) is { } numbered) { done = part.Replace(trimmed, numbered); return true; }
         if (Opening.Match(trimmed) is { Success: true } opening && text.TemplateText(opening.Groups[1].Value + " {0}") is { } sentence)
         {

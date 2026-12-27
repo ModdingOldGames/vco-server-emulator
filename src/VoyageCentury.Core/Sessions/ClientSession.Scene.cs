@@ -16,7 +16,7 @@ public sealed partial class ClientSession
     [
         "Name", "Model", "ActionSet", "Dead", "CollideRadius", "Face", "Photo", "BodyType", "Hair", "HairColor",
         "TexColor", "Hat", "CapColor", "LeftHand", "RightHand", "ArmToxicLevel", CharacterModels.Property, "HP", "MaxHP", "Level", "Title", "RatioHP", "RatioSP",
-        "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
+        "OffHandBlow", "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
         // profession (route 1-5) and vocation level: shown when the mouse is over a player or playerbot (Soldier96 rc8 BOTS-01)
         "WorkType", "WorkLevel",
         SmokingProperty,
@@ -46,7 +46,7 @@ public sealed partial class ClientSession
     private static readonly string[] RiggingProperties =
     [
         "S/ModelCannonL", "S/ModelCannonR", "S/NumCannonL", "S/NumCannonR", "S/SailTex", "S/Flag", "RatioSailHP", "S/RandSeed",
-        "S/MastFront", "S/MastMiddle", "S/MastBack", "S/Level",
+        "S/MastFront", "S/MastMiddle", "S/MastBack", "S/Level", "S/Company",
     ];
 
     private WorldSettings WorldSettings => Context.Settings.World;
@@ -125,7 +125,7 @@ public sealed partial class ClientSession
             ["HitRatio"] = 80,
             ["DodgeRatio"] = 10,
             ["Rank"] = character.Rank,
-            ["CountryName"] = "Greece",
+            ["CountryName"] = Nations.NationOf(character, Context.Data.Rules.Nobility),
             ["TeamNum"] = 0,
             ["EnableExchange"] = 1,
             ["SelectState"] = 0,
@@ -270,8 +270,11 @@ public sealed partial class ClientSession
         CloseFleetViews();
         ForgetSelection();
         RecallDiscoveryParty("Your sailors abandon the search and return.");
+        bool landing = ForceLand || !Context.Data.Scenes.IsSea(scene);
         var followers = !IsBot && InWorld && Team is { } team && team.Leader == this && (!AtSea || team.OceanMode == 0)
-            ? team.Members.Where(m => m.IsBot && !m.PartyHold && m.Hp > 0 && !m.SeaSunk && m.AutoAttackTarget == 0 && InPartyRange(m, AtSea ? 100 : 35)).ToArray()
+            ? team.Members.Where(m => m.IsBot && !m.PartyHold && m.Hp > 0 && !m.SeaSunk && m.AutoAttackTarget == 0
+                // whoever sails with him lands with him, however far astern: the fleet waits at the pier
+                && (AtSea && landing ? SamePartyArea(m) : InPartyRange(m, AtSea ? 100 : 35))).ToArray()
             : Array.Empty<ClientSession>();
         _partyFocus = 0;
         if (InWorld) Sea.OnSceneChange(this, scene);
@@ -282,6 +285,7 @@ public sealed partial class ClientSession
         Scene = scene;
         Copy = InstanceDirectory.Of(Context).CopyFor(this, scene);
         Send(ScenePackets.EnterScene(scene), $"(enter scene {scene})");
+        RoomStates.Dress(this);
         SendRoomStates();
         if (Rooms.Get(scene) is { } room) RoomStates.WakeEnemies(room, Copy);
         AtSea = Context.Data.Scenes.IsSea(scene) && !ForceLand;
@@ -313,7 +317,7 @@ public sealed partial class ClientSession
         _guardLookSent.Clear();
         Bounties.SceneEntered(this);
         if (!IsBot) Bounties.Warm();
-        foreach (MonsterDefinition monster in Context.Data.Monsters.Values.Where(monster => monster.Scene == scene && monster.Bounty == null))
+        foreach (MonsterDefinition monster in Context.Data.Monsters.InScene(scene).Where(monster => monster.Bounty == null))
         {
             if (!Context.World.Monster(monster, Copy).Dead) SendMonster(monster, "(monster)");
         }
@@ -322,6 +326,7 @@ public sealed partial class ClientSession
         SendCrops();
         SendGroundItems();
         SendSlotState();
+        SendOffHandReady();
         SendNpcPlaces(); // Find NPC: where this city group's NPCs stand (ClientSession.NpcPlaces)
         OnEventSceneEntered(previousScene);
 
@@ -341,6 +346,7 @@ public sealed partial class ClientSession
             SendProgress();
             OfferGuideTask();
             SendMail();
+            AnnounceDrawingRefund();
             SendRecipes();
             if (Character.Fleet != null) StowCannonsOverPorts(); // guns over the ports of a type that has fewer now
         }
@@ -365,13 +371,22 @@ public sealed partial class ClientSession
         OnSceneVisited(scene);
         CheckGuards(scene);
         SendBuffs();
+        SendSwiftStride();
         foreach (var follower in followers)
             if (follower.Scene != Scene || follower.Copy != Copy || follower.AtSea != AtSea)
                 Population.BotPopulation.PlaceNear(follower, this);
     }
 
-    /// <summary>Running speed on land with buffs: a "point" of movement speed is 0.1 unit/s [server reading of the text].</summary>
-    public float LandRunSpeed => MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f + BuffEffect("MoveSpeedHundredths") * 0.001f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
+    /// <summary>Running speed on land with buffs: a "point" of movement speed is 0.1 unit/s [server reading of the text]. Swift
+    /// Stride (ClientSession.SwiftStride.cs) runs at twice the base run, or at the buffed speed when that is faster.</summary>
+    public float LandRunSpeed
+    {
+        get
+        {
+            float speed = MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f + BuffEffect("MoveSpeedHundredths") * 0.001f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
+            return SwiftStrideApplies ? MathF.Max(speed, WorldSettings.RunSpeed * SwiftStrideFactor) : speed;
+        }
+    }
 
     public float ShipSpeed
     {
@@ -381,14 +396,14 @@ public sealed partial class ClientSession
                 : CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed,
                     ActiveShipType.Triangular + ActiveShipType.Square + ActiveShipType.Oar + BuffEffect("SailPower"),
                     EffectiveSail, ShipSail, FleetSailMax, Character.Sailors, FleetSailorsMax, ShipLoad, ShipLoadMax, SeaStanceSpeedFactor);
-            speed *= HookedSpeedFactor;
+            speed = EscortSpeed(speed) * HookedSpeedFactor;
             return OnOcean ? WorldSettings.WorldMapCoordinateSpeed(speed) : speed;
         }
     }
 
     private int SteeringTurnRate => OnOcean ? 0 : ShipTurnRate;
 
-    public int ShipTurnRate => CombatRules.TurnRate(Sea.Data.Rules, ActiveShipType.Turning, ShipHull, ShipHullMax);
+    public int ShipTurnRate => CombatRules.TurnRate(Sea.Data.Rules, ActiveShipType.Turning, ShipHull, ShipHullMax, ShipParts.TurnPercent(Yard.Rules, ActiveShip));
 
     public int SceneType => !AtSea ? 0 : Scene / 1000 == 1000 ? 2 : 1;
 
@@ -591,6 +606,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         ClearRoute();
         Mover.MoveTo(x, z);
+        if (_offHandBlow) AnnounceOffHandBlow(attack);
         if ((faceAt ?? (attack ? CombatTargetAt() : null)) is { } target) Mover.Face(target.X, target.Z);
         int facing = Mover.HeadingNow();
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, x, Height, z, orient: facing), note);
@@ -688,7 +704,7 @@ public sealed partial class ClientSession
     {
         Send(ScenePackets.CreateObject(monster.Id, ObjectKind.Npc, monster.Model), note);
         // a city guard carries the long gun of its rules (CityGuards: the Dungeon Guards' musket), others by name
-        var arms = monster.Guard ? (Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Bounty?.Kin ?? monster.Name);
+        MonsterArms.Arms? arms = monster.Guard ? new(Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Bounty?.Kin ?? monster.Name);
         // a guard is talked to by an honest captain and fought by a marked one (ClientSession.Guards)
         int selectState = monster.Guard ? GuardSelectState(monster) : Boarding.SelectStateFor(this, monster);
         if (monster.Guard) GuardLookSent(monster, selectState);
@@ -707,7 +723,8 @@ public sealed partial class ClientSession
             ["Level"] = monster.Level,
         };
         // a humanoid's weapon on s_weapon (NPC-01), drawn like a player's worn weapon
-        if (arms is { } hand) properties["RightHand"] = hand.RightHand;
+        if (arms is { } held)
+            foreach ((string hand, int value) in held.Properties()) properties[hand] = value;
         // a deck actor's look: a pirate's weapon by model, the own sailors' face, uniform, hat and scimitar (BoardingDirectory)
         if (Boarding.LookOf(monster) is { } look)
             foreach ((string name, object value) in look) properties[name] = value;

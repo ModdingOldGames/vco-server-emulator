@@ -81,6 +81,14 @@ public sealed class TownGuardsTests
         }
     }
 
+    /// <summary>Beaten down by a guard: waits for the fall and presses the arrest window's button.</summary>
+    private static async Task<bool> LedToPrisonAsync(GameClient client)
+    {
+        if (!await client.PumpUntilAsync(() => client.World.Self.Int("Dead") == 1, TimeSpan.FromSeconds(60))) return false;
+        client.Command("GoHome Dead");
+        return await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, Wait);
+    }
+
     private static async Task Pump(GameClient client, int ms = 400) => await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(ms));
 
     private static async Task GoAsync(GameClient client, int scene)
@@ -151,6 +159,15 @@ public sealed class TownGuardsTests
     {
         using GameClient honest = await JoinAsync("ittownhonest");
         MonsterDefinition guard = LoneAthensGuard();
+        // another test of the shared server may have fought this guard (Soldier96Dec26Tests): he starts whole and at peace
+        _output.WriteLine(OnServer(context =>
+        {
+            MonsterState state = context.World.Monster(guard);
+            string found = $"guard {guard.Id} found with {state.Hp} of {guard.Hp} HP, target {state.Target?.Name ?? "none"}";
+            state.Hp = guard.Hp;
+            state.Target = null;
+            return found;
+        }));
         await GoAsync(honest, AthensCity);
         await TeleportAsync(honest, guard.X + 2f, guard.Z);
         Assert.True(await honest.PumpUntilAsync(() => honest.World.Find(guard.Id) is { } seen && seen.Int("SelectState") == ClientSession.NpcSelectState, Wait),
@@ -165,7 +182,8 @@ public sealed class TownGuardsTests
         Assert.False(Heard(honest, "turns pink"), "talking to a guard turned the name pink");
         Assert.Equal(0, honest.World.Self.Int("Notoriety"));
         Assert.True(OnServer(_ => Session("Ittownhonest").Hp == Session("Ittownhonest").MaxHp), "a guard struck an honest captain");
-        Assert.True(OnServer(context => context.World.Monster(guard).Hp == guard.Hp && context.World.Monster(guard).Target == null), "the click attacked the guard");
+        string guardState = OnServer(context => $"{context.World.Monster(guard).Hp} HP, target {context.World.Monster(guard).Target?.Name ?? "none"}");
+        Assert.True(guardState == $"{guard.Hp} HP, target none", "the click attacked the guard: " + guardState);
         Assert.Equal(AthensCity, honest.World.SceneId);
         // the service NPCs of the town are still the nearest NPC one talks to (the guards stay out of the NPC list)
         Assert.All(honest.World.Npcs.Where(n => n.IsCityGuard), n => Assert.True(CityGuards.In(Context.Data, AthensCity).Any(g => g.Id == n.Id)));
@@ -184,7 +202,7 @@ public sealed class TownGuardsTests
         // a guard who has him in sight sets on him (one at the arrival may already have: then he is not moved any more)
         OnServer(_ => { ClientSession s = Session("Ittownrogue"); if (s.Scene == AthensCity && s.Hp == s.MaxHp) s.TeleportTo(guard.X + 4f, guard.Z); return 0; });
         // heavy shots: arrested, not knocked out
-        Assert.True(await rogue.PumpUntilAsync(() => rogue.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "not arrested");
+        Assert.True(await LedToPrisonAsync(rogue), "not arrested");
         List<string> heard = _messages[rogue];
         int recognised = heard.FindIndex(text => text.Contains("in the name of the law")), taken = heard.FindIndex(text => text.Contains("The guards overpower you"));
         Assert.True(recognised >= 0 && taken > recognised, "no guard set on the pink name before the arrest: " + string.Join(" | ", heard));
@@ -289,8 +307,7 @@ public sealed class TownGuardsTests
     public async Task Force_attacking_a_town_guard_turns_an_honest_name_pink_and_makes_it_fight()
     {
         using GameClient client = await JoinAsync("ittownhitter");
-        // a trained fist: a new captain's blows mostly miss a guard (high dodge), and only a blow that lands turns the name
-        // pink (Wound): with the 1.4 s swing the test sometimes waited out its time on misses alone
+        // a trained fist, so that the guard is struck as well as swung at
         client.Say("/exp SKILL_HAND 6000000");
         await Pump(client, 600);
         MonsterDefinition guard = LoneAthensGuard();
@@ -313,7 +330,7 @@ public sealed class TownGuardsTests
             return $"guard hp {state.Hp} dead {state.Dead} at ({state.X:F1}, {state.Z:F1}); me at ({x:F1}, {z:F1}) notoriety {me.Character.Notoriety}";
         });
         Assert.True(Heard(client, "your name turns pink"), "force attacking a guard went unpunished: " + GuardState() + "; heard " + string.Join(" | ", _messages[client].TakeLast(8)));
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, TimeSpan.FromSeconds(60)), "the guards did not arrest the attacker");
+        Assert.True(await LedToPrisonAsync(client), "the guards did not arrest the attacker");
         AssertHostileUntilPrison(client, guard);
         client.Say("/release");
         await Pump(client, 500);

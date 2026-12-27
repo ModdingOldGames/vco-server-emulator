@@ -74,7 +74,7 @@ public static partial class GuideTables
                 [
                     Link("skill", stunt.Key, context.Name(stunt.Key)),
                     context.Name(skill),
-                    stunt.Active ? $"{stunt.SpCost} SP, every {stunt.CooldownSeconds} s" : "passive",
+                    stunt.Active ? $"{stunt.SpCost} SP, every {stunt.CooldownText(info.MaxLevel)}" : "passive",
                     info.MaxLevel,
                     info.Levels.Count > 0 ? info.Levels[0] : "",
                     info.Levels.Count > 1 ? info.Levels[^1] : "",
@@ -221,6 +221,18 @@ public static partial class GuideTables
         return Table(["Guard", "Value"], rows);
     }
 
+    // ------------------------------------------------------------------ companies.md
+
+    /// <summary>The ranks of one company (companies.json): title, skills and standing.</summary>
+    [GuideTable("company-ranks")]
+    private static string CompanyRanks(Context context, string args)
+    {
+        CompanyDefinition company = CompanyBook.For(context.Settings).Find(args.Trim())!;
+        string second = company.SecondSkill == "WEAPON" ? "Best weapon skill" : context.Name(company.SecondSkill);
+        return Table(["Rank", "Title", context.Name(company.MainSkill), second, "Standing"],
+            company.Ranks.Select((r, i) => new object?[] { i + 1, r.Title, r.Main, r.Second, r.Standing }));
+    }
+
     // ------------------------------------------------------------------ instances.md
 
     /// <summary>The land instances: way in, floors, entry rules, ticket, copy lifetime.</summary>
@@ -229,7 +241,8 @@ public static partial class GuideTables
     {
         InstanceData data = InstanceData.Load(context.Settings, context.Data.Scenes);
         return Table(["Instance", "Way in", "Floors", "Level", "Party", "Ticket", "Floor bosses also drop (team copy)", "Copy closes after"],
-            data.Instances.Select(i =>
+            // the rooms of the companies' stories close with their task: nothing to plan for
+            data.Instances.Where(i => i.LifetimeMinutes > 0).Select(i =>
             {
                 string what = i.Skill.Length > 0 ? context.Name(i.Skill) : "Profession";
                 string level = i.MaxLevel > 0 ? $"{what} {i.MinLevel}-{i.MaxLevel}" : $"{what} {i.MinLevel}+";

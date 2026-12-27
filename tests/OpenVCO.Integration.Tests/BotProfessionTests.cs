@@ -18,10 +18,10 @@ public sealed class BotProfessionTests
     private static readonly string[] Personas = ["grinder", "trader", "gatherer", "adventurer", "socialite", "crafter", "pirate"];
     private static VocationRules Rules => GameRules.Load(EmulatorSettings.Load(TestEnvironment.RepositoryRoot, Path.Combine(TestEnvironment.RepositoryRoot, "config", "emulator.json"))).Vocation;
 
-    private static bool Fits(PopulationBot bot, VocationRules rules) => rules.FavouredSkills[bot.Profession].Contains(bot.Weapon);
+    private static bool Fits(PopulationBot bot, VocationRules rules) => BotProfession.FitsWeapon(bot, rules);
 
     [Fact]
-    public void Four_in_five_weapons_fit_and_every_persona_keeps_its_main_profession()
+    public void Nine_in_ten_weapons_fit_and_every_persona_keeps_its_main_profession()
     {
         VocationRules rules = Rules;
         var seeds = new Random(7);
@@ -33,14 +33,14 @@ public sealed class BotProfessionTests
             foreach (PopulationBot bot in bots) BotProfession.Draw(bot, rules);
             foreach ((int profession, int percent) in BotProfession.Mix(persona))
                 Assert.InRange(bots.Count(b => b.Profession == profession) / 20.0, percent - 4, percent + 4);
-            Assert.InRange(bots.Count(b => Fits(b, rules)) / 20.0, BotProfession.FittingPercent - 4, BotProfession.FittingPercent + 4);
+            Assert.InRange(bots.Count(b => Fits(b, rules)) / 20.0, BotProfession.FittingPercent - 4, BotProfession.FittingPercent + 7); // a bot with two weapons has two that may fit
             all.AddRange(bots);
             _output.WriteLine($"{persona}: {string.Join(", ", bots.GroupBy(b => b.Weapon).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count() / 20} %"))}");
         }
         // pirates mostly falchion or axe, a few with a gun, none with a sword
         var pirates = all.Where(b => b.Persona == "pirate").ToList();
-        Assert.InRange(pirates.Count(b => b.Weapon == "SKILL_SHOT") / 20.0, 16, 24);
-        Assert.DoesNotContain(pirates, b => b.Weapon == "SKILL_SWORD");
+        Assert.InRange(pirates.Count(b => b.Weapon == "SKILL_SHOT") / 20.0, 4, 10);
+        Assert.InRange(pirates.Count(b => b.Weapon == "SKILL_SWORD") / 20.0, 1, 6);
         // the same seed draws the same again
         var again = new PopulationBot { Persona = all[0].Persona, Seed = all[0].Seed };
         BotProfession.Draw(again, rules);
@@ -54,16 +54,19 @@ public sealed class BotProfessionTests
     {
         VocationRules rules = Rules;
         var seeds = new Random(13);
-        double guns = 0, gunProfessions = 0;
+        double guns = 0, pairs = 0, gunProfessions = 0;
         foreach ((string persona, double share) in new PopulationSettings().PersonaMix)
         {
             var bots = Enumerable.Range(0, 4000).Select(_ => new PopulationBot { Persona = persona, Seed = seeds.Next() }).ToList();
             foreach (PopulationBot bot in bots) BotProfession.Draw(bot, rules);
             guns += share * bots.Count(b => b.Weapon == "SKILL_SHOT") / bots.Count;
+            pairs += share * bots.Count(b => b.Pair) / bots.Count; // a pistol beside a blade, once both skills are at 40
             gunProfessions += share * bots.Count(b => b.Profession is BotProfession.Hunter or BotProfession.Businessman) / bots.Count;
         }
-        _output.WriteLine($"guns {guns:P1}, Treasure Hunters and Armed Businessmen {gunProfessions:P1}");
-        Assert.InRange(guns, 0.30, 0.36);
+        _output.WriteLine($"guns {guns:P1}, pistol beside a blade {pairs:P1}, Treasure Hunters and Armed Businessmen {gunProfessions:P1}");
+        // a third shoots (owner 2026-12-24); a few of those take a blade with a pistol instead (owner 2026-12-26)
+        Assert.InRange(guns, 0.27, 0.36);
+        Assert.InRange(pairs, 0.10, 0.20);
         Assert.InRange(gunProfessions, 0.23, 0.28);
     }
 
@@ -104,7 +107,7 @@ public sealed class BotProfessionTests
     public async Task New_bots_level_no_faster_than_before()
     {
         int Number(string name, int fallback) => int.TryParse(Environment.GetEnvironmentVariable(name), out int n) ? n : fallback;
-        int days = Number("VCO_BOT_WEAPON_DAYS", 6), size = Number("VCO_BOT_WEAPON_BOTS", 48), seed = Number("VCO_BOT_WEAPON_SEED", 4242);
+        int days = Number("VCO_BOT_WEAPON_DAYS", 6), size = Number("VCO_BOT_WEAPON_BOTS", 120), seed = Number("VCO_BOT_WEAPON_SEED", 4242);
         var before = await MeasureAsync(false, size, days, seed);
         var after = await MeasureAsync(true, size, days, seed);
         foreach (string persona in Personas)
@@ -128,7 +131,7 @@ public sealed class BotProfessionTests
         _output.WriteLine($"all {size} over {days} days: profession level {levelBefore:F2} -> {levelAfter:F2}, total skill level {totalBefore:F1} -> {totalAfter:F1}; weapons " +
             string.Join(", ", after.GroupBy(r => r.Weapon).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")) + " (before " +
             string.Join(", ", before.GroupBy(r => r.Weapon).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")) + ")");
-        // two runs of the same draw differ by up to 4 % with 48 bots
+        // with 48 bots chance alone went over the limit (+14 %) where 140 bots measure +6 % (docs/bots.md)
         Assert.True(levelAfter <= levelBefore * 1.1, $"profession level {levelBefore:F2} -> {levelAfter:F2}");
         Assert.True(totalAfter <= totalBefore * 1.1, $"total skill level {totalBefore:F1} -> {totalAfter:F1}");
         Assert.True(after.Count(r => r.Holds) >= after.Count * 9 / 10, "new bots hold the weapon they drew");

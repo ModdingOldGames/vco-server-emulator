@@ -15,6 +15,15 @@ public sealed partial class ArenaDirectory
 {
     public const int LandArena = 1602401;
     public const int SeaArena = 1602400;
+
+    /// <summary>At sea the two sides start this far apart, bow to bow, and the ships of a side lie abreast with this much between
+    /// their middles [server]. Before, it was 12 and 2 as on land, and the hulls (up to 90 long, 30 broad) lay in each other.</summary>
+    public const float SeaStartApart = 140f, SeaStartAbreast = 35f;
+
+    /// <summary>Where a ship starts: <paramref name="side"/> -1 or 1, <paramref name="index"/> of <paramref name="count"/> ships of
+    /// that side, evenly about the middle, so that neither side has the better place.</summary>
+    public static (float X, float Z) SeaStart(float middleX, float middleZ, int side, int index, int count)
+        => (middleX + side * SeaStartApart / 2f, middleZ + (index - (count - 1) / 2f) * SeaStartAbreast);
     /// <summary>Length of a round (5 minutes [server]); tests shorten it.</summary>
     public static int MatchSeconds { get; set; } = 300;
     public const int WinPoints = 10;
@@ -137,7 +146,11 @@ public sealed partial class ArenaDirectory
         foreach (ClientSession fighter in match.Fighters.Where(match.Standing))
         {
             fighter.SystemMessage(left > 0 ? $"The fight begins in {left} s." : "Fight!", SystemMessageKind.Prompt);
-            if (left == 0) fighter.RefreshSelectionFunctions();
+            if (left == 0)
+            {
+                fighter.RefreshSelectionFunctions();
+                fighter.LoadOffHand(); // an off-hand pistol starts loaded for everybody
+            }
         }
     }
 
@@ -277,6 +290,16 @@ public sealed partial class ArenaDirectory
             fighter.ForceLand = !sea;
             fighter.Travel(scene);
             fighter.ForceLand = false;
+            if (sea)
+            {
+                List<ClientSession> own = side < 0 ? firstSide : secondSide;
+                (float x, float z) = SeaStart(spawn.X, spawn.Z, side, own.IndexOf(fighter), own.Count);
+                (float nowX, float nowZ) = fighter.Mover?.Now() ?? (x, z);
+                fighter.Mover?.Face(nowX - side, nowZ); // bow towards the other side; the teleport keeps the heading
+                fighter.TeleportTo(x, z);
+                fighter.SystemMessage(StartText(title, match.Team), SystemMessageKind.System);
+                continue;
+            }
             System.Numerics.Vector3 ground = fighter.OnOpenGround(scene, new System.Numerics.Vector3(spawn.X + side * 6f, spawn.Y, spawn.Z + row));
             fighter.TeleportTo(ground.X, ground.Z);
             fighter.SystemMessage(StartText(title, match.Team), SystemMessageKind.System);

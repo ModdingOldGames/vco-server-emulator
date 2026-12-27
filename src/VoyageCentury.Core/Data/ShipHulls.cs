@@ -40,6 +40,10 @@ public sealed class ShipHulls
         {
             Log.Warn("Sea", $"{File} unreadable: {exception.Message}");
         }
+        // a company ship whose model has not been measured yet is as large as the 0.70 hull that stands in for it
+        foreach (CompanyShipLine line in CompanyShipBook.For(settings).Lines)
+            foreach ((int model, int stock) in line.Hulls.Zip(line.Stock))
+                if (!hulls.ContainsKey(model) && hulls.TryGetValue(stock, out ShipHull size)) hulls[model] = size;
         return new ShipHulls(hulls);
     }
 

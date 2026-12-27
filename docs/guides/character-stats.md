@@ -88,7 +88,7 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 
 The weapon in your hand decides the skill: a sword trains and uses Sword-playing, a falchion Falchion-playing, an axe
 Axe-playing, a gun Shooting, and empty hands Bare-handed Fighting. A gathering tool held as a weapon swings like an axe;
-a fishing net counts as bare hands. The sword special skill Launch Stab raises attack by 2 % a level while it lasts.
+a fishing net counts as bare hands. The sword special skill Launch Stab raises attack by 20 % and 2 % more a level while it lasts.
 
 ## Defence
 
@@ -108,7 +108,7 @@ raises the share to 50, 75 or 100 %.
 
 - The axe special skill Defensive Stance cancels the axe's defence penalty while it lasts and adds 2 defence per level
   above 1.
-- The falchion special skill Fury Slash trades defence for hit rating while it lasts.
+- The falchion special skill Fury Slash trades defence for faster swings and hit rating while it lasts.
 
 ## Hit and dodge
 
@@ -124,7 +124,8 @@ When you swing, your chance to hit is your hit rating minus the target's dodge, 
 
 The Practice skills are Muscle Promotion (Bare-handed), Timber Felling Practice, Mining practice and Planting Practice.
 Everything in your bag weighs something. Above 90 % of your load you can only walk, not run. Provisions and
-everything in your ship's cabin do not count. Trade goods you find on land weigh only 0.5 each while they are in your bag.
+everything in your ship's cabin do not count. Trade goods you find on land weigh only 0.5 each, in your bag
+as in both storages.
 
 ## The other rows of the window
 

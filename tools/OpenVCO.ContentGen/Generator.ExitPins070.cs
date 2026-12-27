@@ -279,7 +279,7 @@ public sealed partial class Generator
     private SpawnGround? GroundOf(SceneInfo scene)
     {
         if (_exitGround.TryGetValue(scene.Id, out SpawnGround? ground)) return ground;
-        try { ground = SpawnGround.Build(_client.Resources.ResourceRoot, scene.Id, _links.Where(l => l.Scene == scene.Id && FromTownMap(l)).Select(l => (l.X, l.Z)).ToList()); }
+        try { ground = SpawnGround.Build(_client.Resources.ResourceRoot, scene.Id, _links.Where(l => l.Scene == scene.Id && FromTownMap(l)).Select(l => (l.X, l.Z)).ToList(), camps: false); }
         catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException) { }
         return _exitGround[scene.Id] = ground;
     }

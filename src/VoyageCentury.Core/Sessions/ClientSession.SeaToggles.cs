@@ -97,6 +97,16 @@ public sealed partial class ClientSession
         return true;
     }
 
+    /// <summary>A ship that is this captain's enemy without his doing: not peaceful traffic, not a navy at peace with him, not an
+    /// ally or protected ship (the NPC ship's Notoriety property, read by the auto battle).</summary>
+    public bool HostileToMe(SeaNpcDefinition definition)
+    {
+        if (SeaWorld.IsDrifter(definition) || definition.BattleSide == SeaBattleSide.Ally || definition.Protected) return false;
+        if (SeaWorld.IsTraffic(definition)) return SeaWorld.TrafficHostileTo(definition, this);
+        if (definition.Navy) return IsPirate;
+        return true;
+    }
+
     /// <summary>Firing order of the auto fire's enemies: the ship under fire, the selected ship, ships hunting the captain,
     /// then the rest; nearest first within each.</summary>
     private int AutoFirePreference(SeaNpcState ship)

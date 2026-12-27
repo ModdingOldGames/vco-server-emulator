@@ -75,6 +75,7 @@ namespace OpenVCO.Bots.Autopilot
             _grapples0 = _watch.Grapples;
             _crew0 = Math.Max(1, c.Self.Int("NumSailor"));
             _quietSince = c.Time;
+            _battleScene = WorldMap(c) ? 0 : c.World.SceneId;
             EndReason = "";
             Outclassed = false;
             c.Log($"sea battle: {Strategy}, own Sea Battle level {SeaLevel(c)}{(Escort ? " (escort)" : "")}");
@@ -91,11 +92,26 @@ namespace OpenVCO.Bots.Autopilot
             c.Log("sea battle: resumed");
         }
 
+        private int _battleScene;
+
+        /// <summary>The world maps (1000xxx): their ships are traffic, merchants among them; the auto battle hunts there only
+        /// ships the server marks as his enemies (Notoriety 1), and each fight moves to an open-sea battle of its own.</summary>
+        private static bool WorldMap(BotContext c) => c.World.SceneId / 1000 == 1000;
+
         private static bool Afloat(Entity? e) => e != null && e.Visible && e.Int("Dead") == 0 && HullOf(e) > 0;
 
         private static int HullOf(Entity e) => e.Properties.ContainsKey("RatioHP") ? e.Int("RatioHP", 100) : e.Int("RatioShipHP", 100);
 
-        private IEnumerable<Entity> Hostiles(BotContext c) => c.See.SeaNpcs.Where(Afloat);
+        /// <summary>SelectState of an ally or a protected ship of a quest battle (server SeaWorld.SelectStateOf): the friendly arrow.</summary>
+        public const int FriendlySelectState = 28;
+
+        /// <summary>Ships the auto battle may fight or run from: not allies, and on a world map only the server's enemies of this
+        /// captain (Notoriety 1: pirates, his bounty targets, traffic hostile to him), never peaceful traffic.</summary>
+        private IEnumerable<Entity> Hostiles(BotContext c)
+        {
+            bool map = WorldMap(c);
+            return c.See.SeaNpcs.Where(e => Afloat(e) && e.Int("SelectState", 3) != FriendlySelectState && (!map || e.Int("Notoriety", 1) > 0));
+        }
 
         private BehaviourResult End(BotContext c, string why, bool done)
         {
@@ -122,6 +138,10 @@ namespace OpenVCO.Bots.Autopilot
                 return End(c, c.Self.Int("Dead") != 0 || c.See.ShipWrecked ? "The ship sank: sea battle stopped." : "Sea battle works at sea only.", false);
             }
             if (c.Self.Int("Dead") != 0) return End(c, "The ship sank: sea battle stopped.", false);
+            // a battle off the world map is over once the captain is back on it: the auto battle stops there instead of turning
+            // on the traffic (a7c220 / coordinator 2026-12-27: it sailed on and attacked a peaceful merchant, reputation lost)
+            if (!WorldMap(c)) _battleScene = c.World.SceneId;
+            else if (_battleScene != 0 && !Escort) return End(c, "The battle is over: sea battle stopped.", true);
             if (!Escort && (_watch.BribeDemand > 0 || _watch.BribeBoxOpen))
             {
                 if (!_watch.AnswerBribe(c, _s.Bribe, _s.MaxBribe, true, out bool paid))
@@ -210,6 +230,7 @@ namespace OpenVCO.Bots.Autopilot
             bool attacked = c.Time - _hitAt < 15 || _watch.RecentBattle(20);
             float within = Escort || Strategy == SeaStrategy.Defensive || _s.HuntRadius <= 0 ? (attacked ? Clear : 0) : _s.HuntRadius;
             if (within <= 0) return null;
+            // on a world map Hostiles holds only his enemies anyway; peaceful traffic and nations at peace never (coordinator 2026-12-27)
             var list = Hostiles(c).Where(s => c.See.DistanceTo(s) <= within && !(_skip.TryGetValue(s.Id, out double until) && c.Time < until));
             // what attacks us is fought whatever its level (unless the avoid rule runs from it); prey must be in the window
             if (!attacked) list = list.Where(s => s.Int("Level") <= own + _s.LevelsAbove);

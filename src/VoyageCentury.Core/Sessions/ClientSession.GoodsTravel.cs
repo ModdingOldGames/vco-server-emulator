@@ -28,13 +28,13 @@ public sealed partial class ClientSession
     }
 
     /// <summary>The cabin slot more of an article goes to: a stack of the same origin (bought or not), else a free slot, else
-    /// the other stack of the article; 0 = no room.</summary>
-    private int CabinSlotFor(string name, bool bought)
+    /// the other stack of the article; 0 = no room. Found goods (ItemStack.Found) share a slot with found ones only.</summary>
+    private int CabinSlotFor(string name, bool bought, bool found)
     {
-        int same = Cargo.Where(pair => pair.Value.Name == name && pair.Value.Cost > 0 == bought).Select(pair => pair.Key).DefaultIfEmpty(0).Min();
+        int same = Cargo.Where(pair => pair.Value.Name == name && pair.Value.Found == found && pair.Value.Cost > 0 == bought).Select(pair => pair.Key).DefaultIfEmpty(0).Min();
         if (same != 0) return same;
         int free = FreeSlot(Cargo, ViewId.CargoSlots);
-        return free != 0 ? free : Cargo.Where(pair => pair.Value.Name == name).Select(pair => pair.Key).DefaultIfEmpty(0).Min();
+        return free != 0 ? free : Cargo.Where(pair => pair.Value.Name == name && pair.Value.Found == found).Select(pair => pair.Key).DefaultIfEmpty(0).Min();
     }
 
     /// <summary>True (and said) when bought goods keep the captain from a journey without the ship to <paramref name="scene"/>.

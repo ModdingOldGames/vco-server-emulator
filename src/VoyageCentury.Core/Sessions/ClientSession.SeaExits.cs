@@ -65,7 +65,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>The walk-in exits of the ship's scene (not the docker's sail link).</summary>
-    private List<SceneLink> SeaExits() => Links.InScene(Scene).Where(link => !link.Sail && link.Radius > 0f && link.TargetScene > 0).ToList();
+    private List<SceneLink> SeaExits() => ArenaShut ? [] : Links.InScene(Scene).Where(link => !link.Sail && link.Radius > 0f && link.TargetScene > 0).ToList();
 
     /// <summary>A player's ship in an offshore scene (a sea scene off the world maps; not the prologue and instance seas
     /// 19xxxxx, whose ways out are scripted) is asked where to go (dlgExitOffing).</summary>

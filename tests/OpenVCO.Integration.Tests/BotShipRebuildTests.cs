@@ -326,6 +326,34 @@ public sealed class BotShipRebuildTests
         Assert.True(day >= 3, $"rebuilt on day {day}");
     }
 
+    /// <summary>A simulated captain in a port with a shipyard has the mast he holds fitted at once, a helm from the auction house now
+    /// and then, and keeps both until the next rebuild (Data/ShipParts.cs).</summary>
+    [ClientInstallFact]
+    public async Task A_captain_has_the_mast_he_holds_fitted_and_buys_a_helm_now_and_then()
+    {
+        await using EmbeddedServer server = await StartPopulationAsync();
+        BotPopulation population = server.Population!;
+        GameData data = server.Context.Data;
+        ShipDefinition ship = Ship(ShipCatalog.Load(server.Context.Settings), ShipRebuildRules.Battle, 3);
+        (PopulationBot bot, CharacterRecord record) = Captain(server, "pirate", ship.Model, 60_000, "Genoa");
+        string mast = ShipParts.KeyFor(data, ShipParts.Mast, 3)!, helm = ShipParts.KeyFor(data, ShipParts.Helm, 3)!;
+        AuctionLot lot;
+        lock (server.Context.World.Sync)
+        {
+            Assert.True(population.Progress.AddItem(record, mast, 2));
+            lot = Systems070Directory.Of(server.Context).List("SomeBuilder", helm, data.PhotoOf(helm), 5, data.PriceOf(helm), listedAt: population.Now, save: false);
+        }
+        for (int visit = 0; visit < 40 && Locked(server, () => record.Fleet![record.ActiveShip].Helm) == 0; visit++)
+        {
+            Locked(server, () => { record.Money = 60_000; return 0; });
+            Errand(server, bot, "Genoa");
+            population.Advance(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1));
+            if (visit == 0) Assert.Equal((3, 1), Locked(server, () => (record.Fleet![record.ActiveShip].Mast, population.Progress.Count(record, mast) + (record.Warehouse?.Values.Where(s => s.Name == mast).Sum(s => s.Amount) ?? 0))));
+        }
+        foreach (string line in Locked(server, () => bot.History.ToList())) Say(line);
+        Assert.Equal((3, 3, 4), Locked(server, () => (record.Fleet![record.ActiveShip].Mast, record.Fleet[record.ActiveShip].Helm, lot.Amount)));
+    }
+
     /// <summary>What a bot carries for an open quest is not worked up: three Impure Minerals make a Pig Iron, unless quest 12
     /// asks for them; what it holds beyond the quest's need it may smelt.</summary>
     [ClientInstallFact]
@@ -432,6 +460,14 @@ public sealed class BotShipRebuildTests
             ("SKILL_NAVIGATE", patrol.Voyage + 2), ("SKILL_SEABATTLE", patrol.SecondSkill + 2));
         lock (server.Context.World.Sync)
         {
+            // a pirate by trade whose plan is the battle ship: the bot was born with another persona, its plan with it
+            VocationRules rules = server.Context.Data.Rules.Vocation;
+            do
+            {
+                bot.Seed++;
+                BotProfession.Draw(bot, rules);
+            }
+            while (BotProfession.ShipClass(bot, rules) != ShipClasses.Battle);
             record.Fleet![0].LevelFight = two.AttributeLevel;
             // everything the yard takes is in the bag already (gathered and processed, bought earlier)
             foreach ((string item, int count) in ShipRebuildRules.Materials(yard.Rules, server.Context.Data, two, 2))
@@ -518,6 +554,8 @@ public sealed class BotShipRebuildTests
             session.SetMoney(12_000); // 500 silver + 2 x 2,000 timber + 2 x 2,000 pig iron + mast and helm at the yard
             session.Character.Fleet = [new OwnedShip { Model = server.Context.Settings.World.ShipModel, Port = "Athens" }];
             session.Character.ActiveShip = 0;
+            // and a mast he came by: the shipwright fits it onto the new ship before the bot leaves
+            Assert.True(session.GiveItem(ShipParts.KeyFor(server.Context.Data, ShipParts.Mast, 1)!, 1));
         }
         bool rebuilt = false;
         deadline = GameClock.UtcNow.AddSeconds(150);
@@ -528,11 +566,18 @@ public sealed class BotShipRebuildTests
         }
         // the server rebuilds before the bot reads the answer: give it a moment to count the rebuild
         for (int i = 0; rebuilt && i < 40 && (runner.Bots[0].Stats?.ShipsRebuilt ?? 0) == 0; i++) await Task.Delay(250);
+        int mast = 0;
+        for (int i = 0; rebuilt && i < 60 && mast == 0; i++)
+        {
+            await Task.Delay(250);
+            lock (server.Context.World.Sync) mast = session.ActiveShip.Mast;
+        }
         stop.Cancel();
         try { await running; } catch (OperationCanceledException) { }
         Say("stats: " + runner.Bots[0].Stats);
         Assert.True(rebuilt, "the bot did not rebuild its ship");
         Assert.True(runner.Bots[0].Stats!.ShipsRebuilt >= 1);
+        Assert.Equal(1, mast);
         // timber and pig iron, two of each (a rebuild asks for no mast or helm since SHIP-11)
         Assert.True(runner.Bots[0].Stats!.ShipMaterialsBought >= 4, "the bot should have bought timber and pig iron");
         lock (server.Context.World.Sync) Assert.True(session.Money <= 12_000 - 500 - 4 * 2000, $"silver left {session.Money}: the yard's timber and metal cost 2,000 each");

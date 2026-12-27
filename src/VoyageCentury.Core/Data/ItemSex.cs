@@ -24,4 +24,23 @@ public static class ItemSex
 
     /// <summary>True when a character of this sex may wear an article that needs <paramref name="needSex"/> (null: anyone).</summary>
     public static bool Fits(int? needSex, bool female) => needSex == null || needSex == (female ? Female : Male);
+
+    /// <summary>The same article in the cut of the other sex, when this one does not fit a character of this sex; null when it
+    /// fits or has no twin. The twin has the same stats and the same name but for the sex, or the same pair of models ("Male
+    /// Battling Hat", "Female Battle Hat"); of several the one with the nearest key.</summary>
+    public static string? OtherCut(string item, bool female, Func<string, string> nameOf)
+    {
+        if (ItemCatalog.NeedSex(item) is not { } sex || Fits(sex, female)) return null;
+        string Plain(string key) => string.Join(' ', FemaleWord.Replace(MaleWord.Replace(nameOf(key), " "), " ").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        static long Number(string key) => long.TryParse(new string(key.Where(char.IsAsciiDigit).ToArray()), out long number) ? number : 0;
+        string name = Plain(item);
+        return ItemCatalog.Names.Where(key => ItemCatalog.NeedSex(key) is { } other && other != sex && ItemCatalog.Text(key, "NeedSkill") == ItemCatalog.Text(item, "NeedSkill")
+                && Stats.All(stat => ItemCatalog.Number(key, stat) == ItemCatalog.Number(item, stat)))
+            .Select(key => (Key: key, Named: string.Equals(Plain(key), name, StringComparison.OrdinalIgnoreCase)))
+            .Where(twin => twin.Named || Models.All(model => ItemCatalog.Number(twin.Key, model) == ItemCatalog.Number(item, model)))
+            .OrderByDescending(twin => twin.Named).ThenBy(twin => Math.Abs(Number(twin.Key) - Number(item))).ThenBy(twin => twin.Key, StringComparer.Ordinal)
+            .Select(twin => twin.Key).FirstOrDefault();
+    }
+
+    private static readonly string[] Stats = ["Kind", "ItemType", "Level", "NeedSkillLevel", "AddDF"], Models = ["WearModel", "WearModelF", "WearColor"];
 }

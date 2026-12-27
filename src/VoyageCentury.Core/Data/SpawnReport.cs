@@ -168,7 +168,8 @@ public static class SpawnReport
     {
         Dictionary<int, float> heights = GeneratedContent.CreatureHeights(settings);
         var result = new List<(int, int, List<SpawnAudit.Problem>)>();
-        foreach (var scene in data.Monsters.Values.Where(m => !data.Scenes.IsSea(m.Scene)).GroupBy(m => m.Scene).OrderBy(g => g.Key))
+        // our own rooms have gates that open and shut: RoomTests look after them
+        foreach (var scene in data.Monsters.Values.Where(m => !data.Scenes.IsSea(m.Scene) && !OpenVCO.Formats.Scenes.RoomFile.IsRoom(m.Scene)).GroupBy(m => m.Scene).OrderBy(g => g.Key))
         {
             SpawnGround? ground = MonsterGround.Of(settings, scene.Key);
             if (ground == null) continue;

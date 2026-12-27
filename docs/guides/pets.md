@@ -272,7 +272,9 @@ Skills and their numbers are the 0.70 client's *(0.70)*; book prices are Reborn'
 ## Pet gear
 
 A pet wears up to four pieces. Call the pet and right-click the piece; the pet's level must reach the piece's. The piece
-it wore before goes back to your bag.
+it wore before goes back to your bag. The article's tooltip says what it gives and from which pet level; the pet window
+shows the gear's part in green below each value, which already contains it. A full pet makes more of its attack gear and
+a little less of its defence gear.
 
 <!-- gen:pets-equipment -->
 | Cell | Pet level | Piece | Normal | Price (silver) | Good grade | Worn grade |

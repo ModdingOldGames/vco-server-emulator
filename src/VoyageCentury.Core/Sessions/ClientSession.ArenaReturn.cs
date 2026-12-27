@@ -30,6 +30,10 @@ public sealed partial class ClientSession
         return (port, Context.Data.Scenes.SpawnPoint(port));
     }
 
+    /// <summary>A match is on: the arena's way out (generated for visitors, "To Athens Port", 10 units from the start) is shut, so
+    /// that nobody leaves the match by sailing or walking across it. "Return home" still gives it up.</summary>
+    private bool ArenaShut => Scene is ArenaDirectory.LandArena or ArenaDirectory.SeaArena && ArenaDirectory.Of(Context).MatchOf(this) != null;
+
     /// <summary>Out of the arena, back to the way in.</summary>
     public void LeaveArena()
     {

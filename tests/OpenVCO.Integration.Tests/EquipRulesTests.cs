@@ -109,7 +109,7 @@ public sealed class EquipRulesTests
         using GameClient gunner = await JoinAsync("iteqgun");
         await Pump(gunner);
         gunner.Say("/skill shot 30");
-        Assert.True(await gunner.PumpUntilAsync(() => Heard(gunner, "SKILL_SHOT is now level 30"), Wait), "no /skill answer");
+        Assert.True(await gunner.PumpUntilAsync(() => Heard(gunner, "Shooting is now level 30"), Wait), "no /skill answer");
         string[] got = OnServer(session =>
         {
             Complete(session, quest);
@@ -244,6 +244,75 @@ public sealed class EquipRulesTests
             return session.Bags[ViewId.Equipped].Values.Any(item => item.Name == FemaleCasualDress);
         }, client);
         Assert.True(worn, "a woman could not wear the female cut");
+    }
+
+    private const string FemaleWarriorArmor = "IDName00000706", MaleWarriorArmor = "IDName00000705";
+
+    /// <summary>The two cuts of an article are the same thing: same page, cell, requirement, values and price. The High-Level Female Warrior
+    /// Armor was a task article nobody could wear (2026-12-26).</summary>
+    [Client070InstallFact]
+    public void Male_and_female_cuts_are_the_same_kind_of_article()
+    {
+        string[] same = ["Kind", "ItemType", "GoodsType", "WearProp", "NeedSkill", "NeedSkillLevel", "NeedAnySkill", "NeedAnySkillLevel", "NeedRank", "Level",
+            "AddDF", "AddDodgeRatio", "AddAT", "DFGMax", "Weight", "Price"];
+        string Of(string key, string property) => property == "Price" ? Data.PriceOf(key).ToString() : ItemCatalog.Text(key, property) is { Length: > 0 } text ? text : ItemCatalog.Number(key, property).ToString();
+        var byName = ItemCatalog.Names.Where(Data.Strings.ContainsKey).ToLookup(key => Data.Strings[key], StringComparer.OrdinalIgnoreCase);
+        int pairs = 0;
+        var wrong = new List<string>();
+        foreach (IGrouping<string, string> male in byName.Where(g => ItemSex.Of(g.Key) == ItemSex.Male))
+        {
+            string name = System.Text.RegularExpressions.Regex.Replace(male.Key, @"\bmale\b", "Female", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            foreach (string key in male)
+            {
+                if (!byName.Contains(name)) continue;
+                pairs++;
+                // a name used twice (Male Warrior Hat) needs one twin like it
+                if (!byName[name].Any(twin => same.All(p => Of(key, p) == Of(twin, p))))
+                    wrong.Add($"{male.Key} {key}: " + string.Join(" | ", byName[name].Select(twin => twin + " " + string.Join(", ", same.Where(p => Of(key, p) != Of(twin, p)).Select(p => $"{p} {Of(key, p)}/{Of(twin, p)}")))));
+            }
+        }
+        Assert.True(pairs > 150, $"only {pairs} pairs");
+        Assert.Empty(wrong);
+        // raised to the stronger cut (owner's side, 2026-12-26)
+        foreach ((string key, int defence, int dodge, int price) in new[] { ("IDName00000730", 125, 40, 2_600_000), ("IDName00000741", 160, 45, 3_600_000) })
+            Assert.Equal((defence, dodge, 2520, price), (ItemCatalog.Number(key, "AddDF"), ItemCatalog.Number(key, "AddDodgeRatio"), ItemCatalog.Number(key, "DFGMax"), Data.PriceOf(key)));
+        // its own values (crafting_products_070.csv), picture and model of its cut
+        foreach ((string property, int value) in new[] { ("AddDF", 70), ("AddDodgeRatio", 30), ("DFGMax", 2520), ("NeedSkillLevel", 51), ("Weight", 10), ("Photo", 210372), ("WearModelF", 3401024) })
+            Assert.Equal(value, ItemCatalog.Number(FemaleWarriorArmor, property));
+        Assert.Equal(ItemCatalog.Number(MaleWarriorArmor, "WearModelF"), ItemCatalog.Number(FemaleWarriorArmor, "WearModelF"));
+    }
+
+    /// <summary>Pieces owned from the time it was a task article lie as a pile on the Item page or in the warehouse: none is lost, each
+    /// becomes a piece of its own, and a woman puts one on.</summary>
+    [Client070InstallFact]
+    public async Task Owned_female_warrior_armours_become_wearable_and_none_is_lost()
+    {
+        await LeaveAsync(await JoinAsync("iteqarmour"));
+        CharacterRecord record = _fixture.Server!.Context.Accounts.FindCharacter("iteqarmour")!;
+        lock (World.Sync)
+        {
+            record.Face = 3101002; // a woman (CharacterSex)
+            (record.Items ??= [])[20] = new ItemStack { Name = FemaleWarriorArmor, Photo = 210600, Amount = 3 };
+            (record.Warehouse ??= [])[1] = new ItemStack { Name = FemaleWarriorArmor, Photo = 210600, Amount = 2 };
+        }
+        using GameClient client = await JoinAsync("iteqarmour");
+        client.Say("/skill seabattle 51");
+        await Pump(client);
+        OnServer(session =>
+        {
+            Assert.Equal(51, session.SkillLevel("SKILL_SEABATTLE"));
+            Assert.Equal(3, Carried(session, FemaleWarriorArmor).Count());
+            session.OpenWarehouse(0);
+            session.WarehouseTake(1, int.MaxValue);
+            Assert.Empty(session.Character.Warehouse);
+            Assert.Equal(5, Carried(session, FemaleWarriorArmor).Count());
+            Assert.All(Carried(session, FemaleWarriorArmor), piece => Assert.Equal((1, 2520), (piece.Amount, ClientSession.Durability(piece))));
+            int slot = session.Items.First(pair => pair.Value.Name == FemaleWarriorArmor).Key; // where the pile lay
+            Assert.True(session.MoveGear(ViewId.BagItems, slot));
+            Assert.Contains(session.Bags[ViewId.Equipped].Values, piece => piece.Name == FemaleWarriorArmor);
+            Assert.Equal(4, Carried(session, FemaleWarriorArmor).Count());
+            return 0;
+        }, client);
     }
 
     // P3: wearing with no cell left for the article, and taking off into a full bag, say why instead of doing nothing. A tool

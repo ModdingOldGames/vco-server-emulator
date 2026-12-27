@@ -78,6 +78,17 @@ public sealed partial class ClientSession
         Send(ChatPackets.Script(0, "HaveRecvItem"), "(parcel waiting)");
     }
 
+    /// <summary>Tells once what DrawingRefund bought back and what ConnectedDrawings kept while the character was away.</summary>
+    private void AnnounceDrawingRefund()
+    {
+        if (Character is { RefundedPieces: <= 0, KeptDrawings: <= 0 } || IsBot) return;
+        if (Character.KeptDrawings > 0)
+            SystemMessage($"Some clothes, hats and axes now need their drawing before they can be made. You keep the recipes you already had ({Character.KeptDrawings} drawings), so nothing is lost.", SystemMessageKind.Upgrade);
+        if (Character.RefundedPieces > 0) SystemMessage($"Some drawings and recipes that taught nothing are no longer sold. Yours ({Character.RefundedPieces}) were taken back and paid at the full shop price: you receive {Character.RefundedSilver} silver coins.", SystemMessageKind.Upgrade);
+        (Character.RefundedPieces, Character.RefundedSilver, Character.KeptDrawings) = (0, 0, 0);
+        Save();
+    }
+
     public void AnnounceLetters()
     {
         int waiting = Character.Letters.Count(letter => !letter.Delivered);
@@ -145,7 +156,7 @@ public sealed partial class ClientSession
         }
         if (content.Length > LetterPaper.MaxLength)
         {
-            content = content[..LetterPaper.MaxLength];
+            content = Commands.TypedText.Cut(content, LetterPaper.MaxLength);
             SystemMessage($"Input no more than {LetterPaper.MaxLength} characters: your letter was shortened.");
         }
         foreach (CharacterRecord target in targets)
@@ -315,7 +326,7 @@ public sealed partial class ClientSession
         {
             foreach ((int used, ItemStack stack) in slots)
             {
-                if (stack.Name != item.Name || Economy.ItemQuality.Distinct(stack)) continue;
+                if (!Economy.ItemQuality.TakesMore(stack, item.Name, item.Found)) continue;
                 KeepReadings(item);
                 stack.Amount += item.Amount;
                 Send(ViewPackets.UpdateItem(view, used, new PropertyBag { ["Amount"] = stack.Amount }), note);

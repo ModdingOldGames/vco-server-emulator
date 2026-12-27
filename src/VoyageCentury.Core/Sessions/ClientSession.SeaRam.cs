@@ -388,14 +388,13 @@ public sealed partial class ClientSession
         Save();
         SendSkillState();
         RefreshCannonArcs();
-        SystemMessage($"{key} is now level {Math.Max(1, level)}.");
+        SystemMessage($"{Context.Data.NameOf(key)} is now level {Math.Max(1, level)}.");
     }
 
     /// <summary>GM /shiparm: fits a ram or grappling hook (GoodsType Ram / Hook) wherever the ship is.</summary>
     public void GmFitShipArm(string name)
     {
-        string type = ItemCatalog.Text(name, "GoodsType");
-        if (type is not (RamGoodsType or HookGoodsType))
+        if (!IsShipArm(name))
         {
             SystemMessage($"/shiparm: {name} is no ram or grappling hook.");
             return;

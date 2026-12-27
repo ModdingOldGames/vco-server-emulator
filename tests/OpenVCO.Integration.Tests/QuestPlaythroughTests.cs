@@ -77,6 +77,7 @@ public sealed class QuestPlaythroughTests
     private string Play(ServerContext context, ClientSession s, QuestDefinition quest)
     {
         if (quest.MoveRequired > 0) return "skip: alliance escort";
+        if (quest.Company.Length > 0) return "skip: played by CompanyStoryTests";
         if (quest.Kind == QuestKind.Discovery) return "skip: discovery";
         if (quest.Event.Length > 0 && !s.EventActive(quest.Event) && context.Data.Events.Find(quest.Event) == null) return "skip: event window closed";
         CharacterRecord c = s.Character;
@@ -91,7 +92,7 @@ public sealed class QuestPlaythroughTests
         foreach (int pre in quest.Prerequisites.Concat(quest.PrerequisiteAny.Take(1)).Concat(QuestBook.For(context.Settings).Predecessors[quest.Id].Take(1)))
             c.CompletedQuests.Add(new QuestProgress { Id = pre, Date = "2007-01-01" });
         Research070Helpers.SetVocation(context, s, Math.Max(1, quest.MinLevel));
-        foreach ((string key, int level) in quest.MinSkills)
+        foreach ((string key, int level) in quest.MinSkills.Concat(quest.MinAnySkill.Take(1)))
             if (!key.StartsWith("US_", StringComparison.Ordinal)) Research070Helpers.SetSkill(context, s, key, level);
             else if (c.UniqueSkills.FirstOrDefault(u => u.Key == key) is { } unique) unique.Level = Math.Max(unique.Level, level);
             else c.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = level });
@@ -126,7 +127,7 @@ public sealed class QuestPlaythroughTests
                 foreach ((string name, int count) in targets)
                 {
                     MonsterDefinition? land = quest.Target != 0 && quest.Targets.Count == 0 ? context.Data.Monsters.GetValueOrDefault(quest.Target)
-                        : context.Data.Monsters.Values.Where(mon => QuestNames.Matches(name, mon.Name)).OrderBy(mon => mon.Id).FirstOrDefault();
+                        : context.Data.Monsters.Values.Where(mon => quest.Targets.Count > 0 ? QuestNames.CountsFor(quest, name, mon.Name) : QuestNames.Matches(name, mon.Name)).OrderBy(mon => mon.Id).FirstOrDefault();
                     for (int i = 0; i < count; i++)
                         if (land != null) s.OnMonsterKilled(land.Id); else s.OnSeaNpcSunk(name);
                 }

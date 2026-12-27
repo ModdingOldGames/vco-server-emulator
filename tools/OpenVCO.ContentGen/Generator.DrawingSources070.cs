@@ -89,6 +89,11 @@ public sealed partial class Generator
             if (type == "quest")
             {
                 if (!int.TryParse(row["quest_id_or_monster"], out int id) || !byId.TryGetValue(id, out QuestOut? quest)) continue;
+                // Low ids are the running numbers of a page (IGG's quest list), not 0.70 quest ids: they hit other quests ("Wolf Fang
+                // Jewelry" 138, our "Costume Day"). A row of that list, and any row of the drawings connected on 2026-12-26, wants
+                // the quest's name too. The rows of 21 rewards that went to a wrong quest carry the right 0.70 id now.
+                if (id < 10000 && (DrawingsByChineseName.ContainsValue(drawing) || row["evidence"].StartsWith("data/game/research-070/igg-site/quests_found.csv", StringComparison.Ordinal))
+                    && !quest.Name.Equals(row["quest_or_monster_name"], StringComparison.OrdinalIgnoreCase)) continue;
                 // an expedition split into journal steps (Generator.AresJournal070) pays on its last step
                 if (_rewardStep070.TryGetValue(id, out int last) && byId.TryGetValue(last, out QuestOut? end)) quest = end;
                 if (confidence is not ("medium" or "high" or "medium-high")) { skippedLow++; continue; }

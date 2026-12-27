@@ -1,0 +1,1276 @@
+{
+ "OathRank": 7,
+ "Companies": [
+  {
+   "Key": "eic",
+   "Name": "East India Company",
+   "Hall": 1990001,
+   "MainSkill": "SKILL_SPEECHCRAFT",
+   "SecondSkill": "SKILL_NAVIGATE",
+   "Ranks": [
+    {
+     "Title": "Apprentice Clerk",
+     "Main": 10,
+     "Second": 0,
+     "Standing": 0
+    },
+    {
+     "Title": "Writer",
+     "Main": 20,
+     "Second": 5,
+     "Standing": 60
+    },
+    {
+     "Title": "Supercargo",
+     "Main": 30,
+     "Second": 10,
+     "Standing": 150
+    },
+    {
+     "Title": "Factor",
+     "Main": 40,
+     "Second": 20,
+     "Standing": 270
+    },
+    {
+     "Title": "Senior Factor",
+     "Main": 50,
+     "Second": 25,
+     "Standing": 420
+    },
+    {
+     "Title": "Agent",
+     "Main": 60,
+     "Second": 30,
+     "Standing": 600
+    },
+    {
+     "Title": "Chief of Factory",
+     "Main": 72,
+     "Second": 36,
+     "Standing": 820
+    },
+    {
+     "Title": "Committee Member",
+     "Main": 82,
+     "Second": 41,
+     "Standing": 1080
+    },
+    {
+     "Title": "Deputy Governor",
+     "Main": 92,
+     "Second": 46,
+     "Standing": 1380
+    },
+    {
+     "Title": "Governor of the Company",
+     "Main": 100,
+     "Second": 50,
+     "Standing": 1440
+    }
+   ],
+   "JoinHint": "Amira Haddad signs people on in the Company's camp outside Istanbul.",
+   "People": [
+    {
+     "Id": 898001,
+     "Name": "Fenn",
+     "Title": "Counting Clerk",
+     "Room": 1990001,
+     "Place": "keeper",
+     "Lines": [
+      {
+       "Text": "This is the East India Company. The Merchant Guild is the loud one in the street: they pay you for errands, we pay you for being trusted. Ours takes longer. Amira Haddad signs people on, in the camp outside Istanbul. We don't hire at the door. The door is for leaving."
+      },
+      {
+       "MinRank": 1,
+       "Text": "Good day, Clerk. Your stool is the one that wobbles. It goes by rank."
+      },
+      {
+       "MinRank": 2,
+       "Text": "Good day, Writer. You may use the good ink now. Please don't tell the clerks there is one."
+      },
+      {
+       "MinRank": 3,
+       "Text": "Good day, Supercargo. The chair by the fire is yours, when Mr. Penhale isn't in it."
+      },
+      {
+       "Text": "Good day, Factor. Your coat peg is the third from the left. The second is Mr. Penhale's. He has never said so.",
+       "MinRank": 4
+      },
+      {
+       "Text": "Senior Factor. I've ruled you a page of your own. I hope you don't mind, I did the lines twice.",
+       "MinRank": 5
+      },
+      {
+       "Text": "I heard about Mrs. Thorne's share. I've written it in myself, in the good ink. I pressed rather hard.",
+       "After": 9611604
+      },
+      {
+       "Text": "Eight silver, it said. Beside my name. I wasn't asked, you know. I'd like to think that I'd have said no.",
+       "After": 9611202
+      },
+      {
+       "Text": "Good morning, Governor. I've moved the wobbling stool. I sit on it now. It keeps one awake.",
+       "MinRank": 10
+      }
+     ],
+     "Model": 3201063
+    },
+    {
+     "Id": 898002,
+     "Name": "Penhale",
+     "Title": "Deputy Governor",
+     "Room": 1990001,
+     "Place": "fire",
+     "Model": 3201036,
+     "When": [
+      "!q9611304"
+     ],
+     "Lines": [
+      {
+       "Text": "Come in, come in, my dear friend! Don't let Honor frighten you. She only looks like a closed ledger."
+      },
+      {
+       "MinRank": 1,
+       "Text": "Our new clerk! I never forget a face, and I am told yours is honest. How refreshing that must be for you."
+      },
+      {
+       "After": 9610204,
+       "Text": "I hear you have been asking after the poor Constance. A dreadful business. I wrote to the widows myself."
+      },
+      {
+       "MinRank": 2,
+       "Text": "A Writer already! It took me two years, and I had an uncle. And an old harbour book, all the way from Athens? How thorough. Do tell me if it turns out to be interesting."
+      },
+      {
+       "MinRank": 3,
+       "Text": "A profit, on plates, in Istanbul! Sit, sit. You must tell me whom you met there. I collect names."
+      },
+      {
+       "Text": "A Factor! We must dine. I know a man in Amsterdam, but you will know him already, I expect. One always arrives second with you.",
+       "MinRank": 4
+      },
+      {
+       "Text": "The Cape! And back so soon. You look tired, my dear friend. Do be careful what you dig up. One gets so dusty.",
+       "After": 9610703
+      },
+      {
+       "Text": "Bombay, open again. Three years I tried, you know. In my way. Do sit down. You make me feel quite industrious.",
+       "MinRank": 6
+      }
+     ]
+    },
+    {
+     "Id": 898003,
+     "Name": "Honor Whitlock",
+     "Title": "Governor at East India House",
+     "Room": 1990001,
+     "Place": "quest",
+     "Lines": [
+      {
+       "Text": "If you are here to sell me something, Fenn says no. If you are here to work, Amira Haddad says yes or no. I only read the result."
+      },
+      {
+       "MinRank": 1,
+       "Text": "Yes, Clerk?"
+      },
+      {
+       "MinRank": 2,
+       "Text": "Yes, Writer? Sit, if it is long. Stand, if it is bad."
+      },
+      {
+       "MinRank": 3,
+       "Text": "You have been useful, Supercargo. I say that to few people. The post above yours is not open. When it is, I shall not have to shout."
+      },
+      {
+       "Text": "Yes, Factor?",
+       "MinRank": 4
+      },
+      {
+       "Text": "I have put eleven shells on the mantelpiece. If anybody asks, they are ugly and they stay.",
+       "After": 9610703
+      },
+      {
+       "Text": "Yes, Agent? You need not stand any more, whatever it is.",
+       "MinRank": 6
+      },
+      {
+       "Text": "Sit with me for a moment. No, there is nothing. I only want to have looked at somebody whom I need not check.",
+       "After": 9611202
+      },
+      {
+       "Text": "Don't get up. I am a visitor. I only came to see whether you lift the lids.",
+       "MinRank": 10
+      }
+     ],
+     "Model": 3201065
+    },
+    {
+     "Id": 898011,
+     "Name": "Amira Haddad",
+     "Title": "Company Agent",
+     "Room": 1997001,
+     "Place": "keeper",
+     "Lines": [
+      {
+       "Text": "Look, touch, smell. Asking the price is also free. After that it gets expensive."
+      },
+      {
+       "MinRank": 1,
+       "Text": "Ah, Whitlock kept you! She sends most of them back with a note. The notes are not blank."
+      },
+      {
+       "MinRank": 3,
+       "Text": "Supercargo. It suits you. Stand a little further from my scales, please, it is only a habit."
+      },
+      {
+       "Text": "Factor! You weigh more now. I mean it as praise.",
+       "MinRank": 4
+      },
+      {
+       "Text": "Governor. I signed you on for a stool and a pot of ink. I should have asked for a percentage.",
+       "MinRank": 10
+      }
+     ],
+     "Model": 3202041
+    },
+    {
+     "Id": 898012,
+     "Name": "Dirk van Almonde",
+     "Title": "Merchant of the Dutch Company",
+     "Model": 3201064,
+     "Room": 1990013,
+     "Place": "story_host",
+     "Lines": [
+      {
+       "Text": "Good day. You have not made an appointment. I tell you so only because my clerk will tell you as well."
+      },
+      {
+       "Text": "Sit down. You are the only guest who asks what something means before asking what it costs.",
+       "After": 9610502
+      },
+      {
+       "Text": "It says here that you owe me a favour. I looked it up only because I was pleased to see you.",
+       "When": "dutch-debt"
+      },
+      {
+       "Text": "You owe me nothing. I looked it up. It is a very clean page.",
+       "When": "dutch-refused"
+      },
+      {
+       "Text": "I have decided about the favour. Once a year you come to dinner, and you tell me one thing that I do not want to hear. It is written in the book. You cannot get out of it.",
+       "MinRank": 10,
+       "When": "dutch-debt"
+      }
+     ]
+    },
+    {
+     "Id": 898013,
+     "Name": "Ramchand Seth",
+     "Title": "Broker",
+     "Model": 3205003,
+     "Scene": 1048002,
+     "X": -60,
+     "Y": 16.49,
+     "Z": 22,
+     "Facing": 450,
+     "Lines": [
+      {
+       "Text": "You are from the Company. I write down your visit. That is all I do for the Company."
+      },
+      {
+       "Text": "Please come in. The grandmother of the fourth lane has asked whether you have eaten.",
+       "After": 9610802
+      }
+     ]
+    },
+    {
+     "Id": 898014,
+     "Name": "Ruth Thorne",
+     "Title": "Seamstress",
+     "Model": 3201039,
+     "Scene": 1007001,
+     "X": 46,
+     "Y": 12.04,
+     "Z": -86,
+     "Facing": 220,
+     "Lines": [
+      {
+       "Text": "If it's a hem, I can do it by Friday. If it's from the Company, you know where the door is."
+      },
+      {
+       "Text": "Kit's drawn you. You've got a very big sun behind you. He says that it was sunny.",
+       "After": 9611604
+      }
+     ]
+    },
+    {
+     "Id": 898015,
+     "Name": "Sir Edmund Vane",
+     "Title": "Committee Member",
+     "Model": 3201073,
+     "Room": 1990001,
+     "Place": "contracts",
+     "When": [
+      "a9611301",
+      "a9611302",
+      "a9611303",
+      "a9611304"
+     ],
+     "Lines": [
+      {
+       "Text": "Come round to this side. That ear has retired."
+      }
+     ]
+    },
+    {
+     "Id": 898016,
+     "Name": "Mistress Alder",
+     "Title": "Member of the Committee",
+     "Model": 3201066,
+     "Room": 1990001,
+     "Place": "shipwright",
+     "When": [
+      "a9611301",
+      "a9611302",
+      "a9611303",
+      "a9611304"
+     ],
+     "Lines": [
+      {
+       "Text": "I've lit the candle. You're talking on it."
+      }
+     ]
+    },
+    {
+     "Id": 898017,
+     "Name": "Captain Roake",
+     "Title": "Committee Member",
+     "Model": 3201045,
+     "Room": 1990001,
+     "Place": "book",
+     "When": [
+      "a9611301",
+      "a9611302",
+      "a9611303",
+      "a9611304"
+     ],
+     "Lines": [
+      {
+       "Text": "If it's long, we can walk up and down. I can't think in a chair."
+      }
+     ]
+    },
+    {
+     "Id": 898018,
+     "Name": "Penhale",
+     "Title": "Fugitive",
+     "Model": 3201036,
+     "Room": 1990016,
+     "Place": "penhale",
+     "Lines": [
+      {
+       "Text": "Is that you? Do mind the step, it's the only honest plank in here."
+      }
+     ]
+    },
+    {
+     "Id": 898019,
+     "Name": "Silas Crowe",
+     "Title": "Captain of the Halcyon",
+     "Model": 3201013,
+     "Room": 1990012,
+     "Place": "story_table",
+     "Lines": [
+      {
+       "Text": "I've got papers. I've got papers for everything."
+      }
+     ]
+    },
+    {
+     "Id": 898020,
+     "Name": "Cornelia Bos",
+     "Title": "Dutch Agent",
+     "Model": 3201075,
+     "Scene": 1050002,
+     "X": 4,
+     "Y": 3.54,
+     "Z": -8,
+     "Facing": 900,
+     "Lines": [
+      {
+       "Text": "English? If it's about the anchor, I've already looked at it apologetically."
+      },
+      {
+       "Text": "It's wood again. I sat on it this morning, with my feet over the edge. Don't tell my captains.",
+       "When": "malacca-shared"
+      },
+      {
+       "Text": "You were in the right. I tell my captains so every evening. It doesn't make the roads any smoother.",
+       "When": "malacca-london"
+      }
+     ]
+    },
+    {
+     "Id": 898021,
+     "Name": "Honor Whitlock",
+     "Title": "Governor at East India House",
+     "Model": 3201065,
+     "Room": 1990010,
+     "Place": "whitlock_vault",
+     "Lines": [
+      {
+       "Text": "It smells of tea, even down here. I never noticed it from above."
+      }
+     ]
+    }
+   ],
+   "OpenRanks": 10,
+   "Leader": 898003,
+   "OathTalk": [
+    {
+     "Id": "release",
+     "Says": "You want to be released. I did say that you could be, and I keep what I say, it is cheaper. You go back to the rank below the oath. Your coats, your money and your good name here remain yours, and the other two companies may give you tasks again. If you return, you have the post you left. Shall I strike out the line?",
+     "Answers": [
+      {
+       "Text": "Yes. Strike it out.",
+       "To": "let-go"
+      },
+      {
+       "Text": "Not yet.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "released",
+     "Says": "There. One line, and the ink isn't even dry on the rest. The door is where it always was.",
+     "Answers": [
+      {
+       "Text": "Thank you.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "return",
+     "Says": "You again. I left the line as it was, with a little room beside it. Swear, and you have the post you left. From then on the other two companies have no new tasks for you. Do you swear?",
+     "Answers": [
+      {
+       "Text": "I swear.",
+       "To": "swear"
+      },
+      {
+       "Text": "Not yet.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "sworn",
+     "Says": "Good. I never gave away your peg. Hang your coat on it.",
+     "Answers": [
+      {
+       "Text": "Thank you.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "elsewhere",
+     "Says": "You have sworn to another house. I don't take a captain out of somebody else's book. Let them strike you out first, and then come and see me.",
+     "Answers": [
+      {
+       "Text": "I'll talk to them first.",
+       "To": "leave"
+      }
+     ]
+    }
+   ],
+   "ShortOfStanding": "I have work for you, but the Committee reads the standing before it reads the name. Yours is not high enough yet. {0} has something for you to do meanwhile."
+  },
+  {
+   "Key": "astrolabe",
+   "Name": "Astrolabe Society",
+   "Hall": 1990002,
+   "MainSkill": "SKILL_NAVIGATE",
+   "SecondSkill": "WEAPON",
+   "Ranks": [
+    {
+     "Title": "Lamp Carrier",
+     "Main": 10,
+     "Second": 0,
+     "Standing": 0
+    },
+    {
+     "Title": "Chainman",
+     "Main": 20,
+     "Second": 5,
+     "Standing": 60
+    },
+    {
+     "Title": "Sounder",
+     "Main": 30,
+     "Second": 10,
+     "Standing": 150
+    },
+    {
+     "Title": "Surveyor",
+     "Main": 40,
+     "Second": 20,
+     "Standing": 270
+    },
+    {
+     "Title": "Pathfinder",
+     "Main": 50,
+     "Second": 25,
+     "Standing": 420
+    },
+    {
+     "Title": "Chartmaker",
+     "Main": 60,
+     "Second": 30,
+     "Standing": 600
+    },
+    {
+     "Title": "Antiquary",
+     "Main": 72,
+     "Second": 36,
+     "Standing": 820
+    },
+    {
+     "Title": "Expedition Leader",
+     "Main": 82,
+     "Second": 41,
+     "Standing": 1080
+    },
+    {
+     "Title": "Fellow of the Astrolabe",
+     "Main": 92,
+     "Second": 46,
+     "Standing": 1380
+    },
+    {
+     "Title": "President of the Society",
+     "Main": 100,
+     "Second": 50,
+     "Standing": 1440
+    }
+   ],
+   "OpenRanks": 10,
+   "JoinHint": "Beatriz Arroyo takes people on in the Society's house in Lisbon.",
+   "People": [
+    {
+     "Id": 898101,
+     "Name": "Beatriz Arroyo",
+     "Title": "President of the Astrolabe Society",
+     "Model": 3201076,
+     "Room": 1990002,
+     "Place": "quest",
+     "Lines": [
+      {
+       "Text": "Mind Iceland. And don't whisper, nobody's asleep here, they're only reading. If you want work, say so. If you want to look, look. That's work, too."
+      },
+      {
+       "Text": "Ah, the one who found nothing, and said so. Come in, come in.",
+       "MinRank": 1
+      },
+      {
+       "Text": "Hold this end, would you? No, there's nothing to measure. I just like to see somebody hold the end.",
+       "MinRank": 2
+      },
+      {
+       "Text": "Do you know what I do in the evenings now? I put little hats on my sevens. It's harder than it looks.",
+       "MinRank": 3
+      },
+      {
+       "Text": "Sit down where the chart isn't. There's a corner of Norway free.",
+       "MinRank": 4
+      },
+      {
+       "Text": "Fifty-eight and nine. I say it to myself when I go up the stairs. It comes out exactly, there are sixty-seven steps.",
+       "After": 9620802
+      },
+      {
+       "Text": "He wrote that I'd be cross. I've been trying to be something else, but it doesn't come easily after so long.",
+       "After": 9621002
+      },
+      {
+       "Text": "She sails on Thursday. I've packed three times. President, would you have a look at this knee, and say something encouraging?",
+       "MinRank": 10
+      }
+     ]
+    },
+    {
+     "Id": 898102,
+     "Name": "Paiva",
+     "Title": "Keeper of the Lamps",
+     "Model": 3201074,
+     "Room": 1990002,
+     "Place": "keeper",
+     "Lines": [
+      {
+       "Text": "Good day! Lamps on the left, charts on the right. Please don't mix them up, it only happened once. You'd have to speak to the President, if you want to join. She doesn't bite. She sighs a bit."
+      },
+      {
+       "Text": "You've got hook number nine. It's a good one, it's near the window. I've oiled it.",
+       "MinRank": 1
+      },
+      {
+       "Text": "Oh, it's you. I've trimmed your lamp. And another one, in case the first gets lonely.",
+       "MinRank": 3
+      },
+      {
+       "Text": "The whale's hanging by the door now. People ask about her. I let them ask twice, it's so nice to tell.",
+       "After": 9621504
+      },
+      {
+       "Text": "President! I mean, good day. I mean, both.",
+       "MinRank": 10
+      },
+      {
+       "Text": "They've been coming with their charts since we drew the valley. With all kinds of places where people got away. I've had to order another cupboard.",
+       "When": "haven-open"
+      },
+      {
+       "Text": "Somebody asked me why there's a white patch by the old mountain. I said that we hadn't got round to it. I was quite good, I think.",
+       "When": "haven-hidden"
+      }
+     ]
+    },
+    {
+     "Id": 898105,
+     "Name": "Ibrahim al-Falaki",
+     "Title": "Astronomer",
+     "Model": 3202001,
+     "Room": 1997002,
+     "Place": "quest",
+     "Lines": [
+      {
+       "Text": "Please stand to the left. You are on the fourteenth century."
+      },
+      {
+       "Text": "Ah. The person with the plate. You may stand on the thirteenth, it is already finished.",
+       "MinRank": 2
+      },
+      {
+       "Text": "I have written to Beatriz that I have been wrong for forty years about false numbers. She has answered: \"At last.\" I do not know which of the two she means.",
+       "After": 9621001
+      }
+     ]
+    },
+    {
+     "Id": 898106,
+     "Name": "Inês Cardoso",
+     "Title": "Expedition Captain",
+     "Model": 3201037,
+     "Room": 1997005,
+     "Place": "quest",
+     "Lines": [
+      {
+       "Text": "Boots off the sacks. What do you need?"
+      },
+      {
+       "Text": "He nodded this morning. I've written it down. Then I crossed it out. Some things aren't for the list.",
+       "After": 9620802
+      }
+     ]
+    },
+    {
+     "Id": 898107,
+     "Name": "Cornelius Voss",
+     "Title": "Dealer in Antiquities",
+     "Model": 3202027,
+     "Scene": 1032001,
+     "X": 18,
+     "Y": 3.28,
+     "Z": 8,
+     "Facing": 2700,
+     "Lines": [
+      {
+       "Text": "Come in, come in! Everything you see has a price. I have one as well, but nobody has ever asked for it."
+      },
+      {
+       "Text": "There on the shelf, that's the cup. It's not for sale. I had a buyer here yesterday, and I heard myself say it. We were both startled.",
+       "After": 9620602
+      },
+      {
+       "Text": "Ah, the bad businessman. Sit down. I've thought it over. I don't owe you anything, you said. It's keeping me awake.",
+       "When": "voss-freed"
+      },
+      {
+       "Text": "You've got my maps. It was a fair deal, I made it myself. Forgive me if I don't get up, I've got to keep the lamp in sight.",
+       "When": "voss-maps"
+      }
+     ]
+    },
+    {
+     "Id": 898108,
+     "Name": "Duarte Lobato",
+     "Title": "Retired Mapmaker",
+     "Model": 3201069,
+     "Scene": 1037001,
+     "X": -30,
+     "Y": -5.7,
+     "Z": -12,
+     "Facing": 0,
+     "Lines": [
+      {
+       "Text": "There's a bench, if you're out of breath. Everybody who comes up here is out of breath. I count on it, it gives me the first word."
+      },
+      {
+       "Text": "I went down to the water this morning. There were birds, far out. I didn't write it down. I just waved.",
+       "After": 9621504
+      }
+     ]
+    },
+    {
+     "Id": 898109,
+     "Name": "Nsimba",
+     "Title": "Guide",
+     "Model": 3205011,
+     "Scene": 1040002,
+     "X": 18,
+     "Y": 1.79,
+     "Z": 30,
+     "Facing": 2000,
+     "Lines": [
+      {
+       "Text": "The river is low. Who wants to cross, waits."
+      },
+      {
+       "Text": "She sits in front of my house now. She doesn't say anything. It is much better.",
+       "After": 9620802
+      }
+     ]
+    },
+    {
+     "Id": 898110,
+     "Name": "Idris",
+     "Title": "Net-mender",
+     "Model": 3202020,
+     "Scene": 1033004,
+     "X": 39.5,
+     "Y": -0.44,
+     "Z": 5.5,
+     "Facing": 2700,
+     "Lines": [
+      {
+       "Text": "If you want a net, that one's done."
+      },
+      {
+       "Text": "I straightened the stones. It took me all morning. Then I sat in the boat for a bit. She'd still float, you know.",
+       "After": 9621604
+      }
+     ]
+    },
+    {
+     "Id": 898111,
+     "Name": "Donna Olimpia Ruspi",
+     "Title": "Collector of Venice",
+     "Model": 3201042,
+     "Scene": 1022001,
+     "X": 12,
+     "Y": -0.01,
+     "Z": 30,
+     "Facing": 1800,
+     "Lines": [
+      {
+       "Text": "Room one is on your left, room forty is at the end, and there is lemonade in room twelve!"
+      },
+      {
+       "Text": "I've got nineteen rooms left. I've never slept so well. It echoes so beautifully.",
+       "After": 9621704
+      }
+     ]
+    },
+    {
+     "Id": 898112,
+     "Name": "Cornelius Voss",
+     "Title": "Dealer in Antiquities",
+     "Model": 3202027,
+     "Scene": 1990015,
+     "X": -2.5,
+     "Y": -2,
+     "Z": 22.5,
+     "Facing": 900,
+     "When": [
+      "!q9621211&!q9621221"
+     ],
+     "Lines": [
+      {
+       "Text": "Hello? Is there somebody? I can hear breathing. It could be mine, of course."
+      }
+     ]
+    }
+   ],
+   "Leader": 898101,
+   "OathTalk": [
+    {
+     "Id": "release",
+     "Says": "You want your word back? Of course. A word that can't be taken back is only a lock. You drop to the rank below the oath. Everything you've earned here stays with you, coats too, and the other two companies may give you tasks again. If you come home, you have your old post. Shall I let you go?",
+     "Answers": [
+      {
+       "Text": "Yes. Let me go.",
+       "To": "let-go"
+      },
+      {
+       "Text": "Not yet.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "released",
+     "Says": "Gone. That was quicker than the swearing. Send me a line if you see something interesting. With the depth.",
+     "Answers": [
+      {
+       "Text": "I will.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "return",
+     "Says": "I knew it. No, I didn't, but I'd hoped. The same oath, and the post you left. And again no new tasks from the other two companies. Do you want it back?",
+     "Answers": [
+      {
+       "Text": "I want it back.",
+       "To": "swear"
+      },
+      {
+       "Text": "Not yet.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "sworn",
+     "Says": "Good. Then you're ours again. Your log's still lying where you left it, I only moved it twice.",
+     "Answers": [
+      {
+       "Text": "Only twice?",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "elsewhere",
+     "Says": "You've given your word to another house, and I don't read over other people's shoulders. Let them release you first. I'll still be here, probably looking for my pen.",
+     "Answers": [
+      {
+       "Text": "I'll talk to them first.",
+       "To": "leave"
+      }
+     ]
+    }
+   ],
+   "ShortOfStanding": "I've got the next thing lying here already, and I'm bursting to tell you. But you need a little more standing with us first. {0} has something for you."
+  },
+  {
+   "Key": "blackpennant",
+   "Name": "Black Pennant Company",
+   "Hall": 1990003,
+   "MainSkill": "SKILL_SEABATTLE",
+   "SecondSkill": "SKILL_NAVIGATE",
+   "Ranks": [
+    {
+     "Title": "Powder Hand",
+     "Main": 10,
+     "Second": 0,
+     "Standing": 0
+    },
+    {
+     "Title": "Boarder",
+     "Main": 20,
+     "Second": 5,
+     "Standing": 60
+    },
+    {
+     "Title": "Gun Captain",
+     "Main": 30,
+     "Second": 10,
+     "Standing": 150
+    },
+    {
+     "Title": "Ensign",
+     "Main": 40,
+     "Second": 20,
+     "Standing": 270
+    },
+    {
+     "Title": "Lieutenant",
+     "Main": 50,
+     "Second": 25,
+     "Standing": 420
+    },
+    {
+     "Title": "Shipmaster",
+     "Main": 60,
+     "Second": 30,
+     "Standing": 600
+    },
+    {
+     "Title": "Flag Captain",
+     "Main": 72,
+     "Second": 36,
+     "Standing": 820
+    },
+    {
+     "Title": "Commodore",
+     "Main": 82,
+     "Second": 41,
+     "Standing": 1080
+    },
+    {
+     "Title": "Marshal of the Fleet",
+     "Main": 92,
+     "Second": 46,
+     "Standing": 1380
+    },
+    {
+     "Title": "Captain-General",
+     "Main": 100,
+     "Second": 50,
+     "Standing": 1440
+    }
+   ],
+   "OpenRanks": 10,
+   "JoinHint": "Ottavio Morosco signs people on in the house of the Black Pennant in Genoa.",
+   "People": [
+    {
+     "Id": 898201,
+     "Name": "Ottavio Morosco",
+     "Title": "Captain-General",
+     "Model": 3201053,
+     "Room": 1990003,
+     "Place": "quest",
+     "Lines": [
+      {
+       "Text": "We fight for money, and we write down for whom, against whom and until when. If you're after glory, that's further along, by the church."
+      },
+      {
+       "Text": "Powder Hand. Walk. Don't run.",
+       "MinRank": 1
+      },
+      {
+       "Text": "Boarder. How are your knees? Enjoy them.",
+       "MinRank": 2
+      },
+      {
+       "Text": "Gun Captain. If you find out whose war it is, tell me first. And then the others, but me first.",
+       "MinRank": 3
+      },
+      {
+       "Text": "Ensign. You're standing straight. It's making me nervous, sit down.",
+       "MinRank": 4
+      },
+      {
+       "Text": "Lieutenant. The soup's on. It's an order, more or less.",
+       "MinRank": 5
+      },
+      {
+       "Text": "Shipmaster. Is that the hat? Hm. It's a hat.",
+       "MinRank": 6
+      },
+      {
+       "Text": "Flag Captain. I've had the lamp by the door filled. You're the last one now.",
+       "MinRank": 7
+      },
+      {
+       "Text": "I've reached the end of the third column. It took me nine nights. I'd like to talk about something else, please. Anything.",
+       "After": 9631202
+      },
+      {
+       "Text": "Captain-General. No, don't look round. That's you. Is there soup?",
+       "MinRank": 10
+      }
+     ]
+    },
+    {
+     "Id": 898202,
+     "Name": "Nilde",
+     "Title": "Quartermaster of the Pennant",
+     "Model": 3201018,
+     "Room": 1990003,
+     "Place": "outfitter",
+     "Lines": [
+      {
+       "Text": "Don't touch the guns. If you want to join, ask Ottavio. If you want to leave, the door's behind you. If you want to help, hold this."
+      },
+      {
+       "Text": "Is it itching? It's supposed to. The one before you scorched it, that's the bit under the arm.",
+       "MinRank": 1
+      },
+      {
+       "Text": "You look for sand in the powder now, before you load? Good. So does everybody. Pippo's eyebrows have grown back. One of them.",
+       "After": 9630304
+      },
+      {
+       "Text": "The B is still crooked. I look at it every day. Leave it like that.",
+       "After": 9631504
+      },
+      {
+       "Text": "He came. He stood there like a wet dog, exactly as I said. I gave him soup. We haven't talked. We've cleaned eleven guns.",
+       "After": 9631504,
+       "When": "renzi-asked"
+      },
+      {
+       "Text": "Nobody went. I've carved it into gun four. Small. You have to know where.",
+       "After": 9631001
+      },
+      {
+       "Text": "Captain-General? You're standing on my rag.",
+       "MinRank": 10
+      }
+     ]
+    },
+    {
+     "Id": 898203,
+     "Name": "Berto",
+     "Title": "Coast Watch",
+     "Model": 3201016,
+     "Room": 1997003,
+     "Place": "keeper",
+     "Lines": [
+      {
+       "Text": "Blankets? No? Then you're only passing through."
+      },
+      {
+       "Text": "They've come! The blankets! They're wool. Do you know how wool scratches?",
+       "MinRank": 3
+      },
+      {
+       "Text": "I saw the lights, and I wrote about them. Me. Without one word about blankets. I hope that was noticed.",
+       "After": 9631202
+      }
+     ]
+    },
+    {
+     "Id": 898204,
+     "Name": "Hasan Reis",
+     "Title": "Master of the Algiers House",
+     "Model": 3202017,
+     "Room": 1990008,
+     "Place": "story_hasan",
+     "Lines": [
+      {
+       "Text": "Tea first. After that we may find out who we are."
+      },
+      {
+       "Text": "Mint today. You take it without sugar. I have noticed.",
+       "After": 9630603
+      },
+      {
+       "Text": "One of the families has asked whether you would eat with them. You should go. It will be hard, and there will be fish.",
+       "When": "war-signed"
+      },
+      {
+       "Text": "The small boat with your name has caught her first fish. It was also small. They have framed the tail.",
+       "When": "war-refused"
+      }
+     ]
+    },
+    {
+     "Id": 898205,
+     "Name": "Marguerite Dufresne",
+     "Title": "Mistress of Tortue",
+     "Model": 3201030,
+     "Room": 1990009,
+     "Place": "story_dufresne",
+     "Lines": [
+      {
+       "Text": "Three rules. If you don't know them, you've broken one already."
+      },
+      {
+       "Text": "Never seen you before. What are you drinking?",
+       "After": 9630801
+      },
+      {
+       "Text": "Four rules. The fourth's from you, so you pay for the first round.",
+       "After": 9631303
+      }
+     ]
+    },
+    {
+     "Id": 898207,
+     "Name": "Battista Renzi",
+     "Title": "Net-mender",
+     "Model": 3201080,
+     "Scene": 1508012,
+     "X": 6,
+     "Y": 1.02,
+     "Z": -5,
+     "Facing": 900,
+     "Lines": [
+      {
+       "Text": "The boat leaks a bit, on the left. Sit on the right."
+      },
+      {
+       "Text": "Nilde's written. It's two words. \"Not yet.\" I've read it quite often. There's a \"yet\" in it.",
+       "After": 9631504
+      },
+      {
+       "Text": "Nilde's written. It's two words. \"Come. Eat.\" I've mended the same net three times today.",
+       "After": 9631504,
+       "When": "renzi-asked"
+      }
+     ]
+    },
+    {
+     "Id": 898208,
+     "Name": "Gennaro",
+     "Title": "Warder",
+     "Model": 3201084,
+     "Room": 1990011,
+     "Place": "watch_table",
+     "When": [
+      "a9630901",
+      "q9630901"
+     ],
+     "Lines": [
+      {
+       "Text": "Letter? No letter, no visit. I don't make the rules, I only sleep badly over them."
+      }
+     ]
+    },
+    {
+     "Id": 898209,
+     "Name": "Signe",
+     "Title": "Leader of the Winter Camp",
+     "Model": 3201002,
+     "Room": 1997004,
+     "Place": "quest",
+     "Lines": [
+      {
+       "Text": "It's all right."
+      },
+      {
+       "Text": "It really is. Have some bread.",
+       "After": 9631604
+      }
+     ]
+    },
+    {
+     "Id": 898210,
+     "Name": "Tobias Crane",
+     "Title": "Retired Pirate",
+     "Model": 3201012,
+     "Scene": 1521004,
+     "X": -24.5,
+     "Y": 3.33,
+     "Z": 5.5,
+     "Facing": 2700,
+     "Lines": [
+      {
+       "Text": "You're standing in my view."
+      },
+      {
+       "Text": "By the ladder! Did I tell you about the ladder? Sit down.",
+       "After": 9631704
+      }
+     ]
+    },
+    {
+     "Id": 898211,
+     "Name": "A Gentleman in Grey",
+     "Title": "Agent",
+     "Model": 3201062,
+     "Scene": 1018004,
+     "X": 5.5,
+     "Y": 0,
+     "Z": -14.5,
+     "Facing": 1800,
+     "When": [
+      "a9631101",
+      "q9631101&!q9631111&!q9631121"
+     ],
+     "Lines": [
+      {
+       "Text": "Not today, thank you. I am waiting for somebody who is worth it."
+      }
+     ]
+    },
+    {
+     "Id": 898212,
+     "Name": "Lazaro Quint",
+     "Title": "Paymaster",
+     "Model": 3201072,
+     "Room": 1990014,
+     "Place": "quint",
+     "When": [
+      "a9631402",
+      "q9631402&!q9631403"
+     ],
+     "Lines": [
+      {
+       "Text": "Take a number, please. Oh. It is you. Then not."
+      }
+     ]
+    }
+   ],
+   "Leader": 898201,
+   "OathTalk": [
+    {
+     "Id": "release",
+     "Says": "You want out. I said to my face, and this is my face. You go back to the rank below the oath. What you've earned you keep, coats too. The other two can give you work again. You come back, you get your post back. No hard words. Do you want out?",
+     "Answers": [
+      {
+       "Text": "I want out.",
+       "To": "let-go"
+      },
+      {
+       "Text": "Not yet.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "released",
+     "Says": "Then you're out. Eat something before you go. Nobody leaves here hungry.",
+     "Answers": [
+      {
+       "Text": "I'll eat something.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "return",
+     "Says": "So. The door was open, and I saw you standing in it. Same oath. You get the post you left, and the other two have no new work for you. Do you swear?",
+     "Answers": [
+      {
+       "Text": "I swear.",
+       "To": "swear"
+      },
+      {
+       "Text": "Not yet.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "sworn",
+     "Says": "Good. Sit down. There's a plate there. There was always a plate there.",
+     "Answers": [
+      {
+       "Text": "I'm back.",
+       "To": "leave"
+      }
+     ]
+    },
+    {
+     "Id": "elsewhere",
+     "Says": "You've sworn to somebody else. I don't steal captains. Ships, sometimes. Let them release you, and then come back.",
+     "Answers": [
+      {
+       "Text": "I'll talk to them first.",
+       "To": "leave"
+      }
+     ]
+    }
+   ],
+   "ShortOfStanding": "Not yet. The crews have to know you better before I send you there. Raise your standing with us. {0} has work for you."
+  }
+ ]
+}

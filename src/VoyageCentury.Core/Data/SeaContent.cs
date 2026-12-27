@@ -79,9 +79,16 @@ public sealed class EncounterRules
     /// <summary>Encounters only in these scene kinds: the high seas (1000001/1000003) and offshore scenes.</summary>
     public List<int> OceanScenes { get; set; } = [1000001, 1000003];
     public bool InOffshoreScenes { get; set; } = true;
-    public float SpawnDistance { get; set; } = 75f;
-    /// <summary>Encounter ships give up when their quarry is this far away (it escaped).</summary>
-    public float EscapeDistance { get; set; } = 320f;
+    /// <summary>How far from the captain a fight's ships appear: beyond every ordinary gun (Cannon 150, Howitzer 195), so both
+    /// sides see one another and sail a few seconds before the first shot (Soldier96 2026-12-26: 75 started in the middle of
+    /// the fire). The first ship ahead of him or abeam, never behind his back; the rest of a group fanned out behind it.</summary>
+    public float SpawnDistance { get; set; } = 220f;
+    /// <summary>Encounter ships give up when their quarry is this far away (it escaped): the start distance plus the same way to
+    /// flee as before (320 - 75 = 245).</summary>
+    public float EscapeDistance { get; set; } = 465f;
+    /// <summary>Pirates sighted but not yet engaged: the captain slips away this far from where they were sighted (unchanged
+    /// by the start distance).</summary>
+    public float SlipDistance { get; set; } = 320f;
     /// <summary>Encounter ships left without a fight vanish after this long.</summary>
     public int DespawnSeconds { get; set; } = 300;
     /// <summary>IGG Newbie FAQ: "You can choose to bribe, or you can choose to attack."</summary>

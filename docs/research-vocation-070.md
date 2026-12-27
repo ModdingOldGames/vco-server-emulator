@@ -242,13 +242,19 @@ lines in the reconstructed Athens Tailor shop (NPC 106 in `data/game/npcs.json`)
 This list predates the five professions. No evidence found for selling their sets at
 that shop in 0.70.
 
+**Owner's decision, 2026-12-26: shops sell profession outfits only as an option that is off by default.** Off, they stay quest
+rewards and rare finds: the 2007 Athens shop list has none. On (the launcher's "Profession outfits in shops", asked for by
+Soldier96), merchants of a few cities sell them dearly: [outfit-vendors.md](outfit-vendors.md). BBO's Athens Blacksmith and
+Tailor sell articles of this kind too (pictures of both shelves, 2026-12); its shops have only the weaker "(Old)" grade.
+**The glowing (tiered) weapons stay out of the shops**, with the option too: do not propose them again without a new 0.70 source.
+
 **Quest rewards [high].** The [2009 IGG profession guide](https://www.mmorpg.com/voyage-century-online/news/profession-guide-2000068085)
 confirms gear rewards during the introductory profession chain. Separately, the
 0.70 `NewTask.idres` instance quest records list outfit options for both sexes
 across five lines. See the generated quest reward lists for 810, 820 and 841
 (ordinary clothes), 847 and 877 (superior clothes), and 848 and 878 (headgear).
 Reborn's [reward selection](../src/VoyageCentury.Core/Data/QuestRewards.cs)
-tries to match one piece by sex and profession, with a fallback if no name matches. The mapping below is inferred from names [medium].
+offers the piece of the captain's sex and profession; which piece belongs to whom: [outfit-professions.md](outfit-professions.md).
 The original server's exact selection algorithm is unknown.
 
 | Profession | Examples of the outfit line |

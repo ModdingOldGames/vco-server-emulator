@@ -15,6 +15,7 @@ documented yet. It does not mean the value is original.
 | `rules.csv` | `data/game/rules.json`: regeneration, combat, skills, vocation curve and shares, nobility, economy, guild, clock |
 | `quests.csv` | quest reward caps, daily gear once, Reborn pacing trims, Reborn chain gear, bags and ship chests, the cash-shop list |
 | `sea.csv` | sea combat, encounters and bribes, battlefields and world spawns, boarding, provisions, wind, ships, guards, bounties |
+| `company-ships.csv` | the ships the companies build for their members: rank, skills, size, silver and materials of each grade |
 | `item-pictures.csv` | picture numbers of the buff articles, the throwers and the cannons of the higher grades |
 | `world.csv` | prices, buffs, bag and warehouse slots, weather, city life, pets, colonies, events |
 | `code-constants.csv` | constants in the C# code that hold a gameplay value |

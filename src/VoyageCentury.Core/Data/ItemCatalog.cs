@@ -43,7 +43,8 @@ public static class ItemCatalog
     /// </summary>
     public const float FoundGoodsWeight = 0.5f;
 
-    /// <summary>Weight of one unit in a bag: the catalogue's, for trade goods at most <see cref="FoundGoodsWeight"/>.</summary>
+    /// <summary>Weight of one unit in a bag (a pet's too), a warehouse or the account storage: the catalogue's, for trade goods at most
+    /// <see cref="FoundGoodsWeight"/>. Goods bought from a Trader reach none of them.</summary>
     public static float CarriedWeight(string itemName)
         => Number(itemName, "ItemType") == Protocol.Packets.SeaPackets.ItemTypeGoods ? Math.Min(FoundGoodsWeight, Weight(itemName)) : Weight(itemName);
 

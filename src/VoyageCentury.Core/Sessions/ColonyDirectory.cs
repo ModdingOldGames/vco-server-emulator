@@ -3,6 +3,7 @@ using System.Text.Json;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol;
 
 namespace VoyageCentury.Core.Sessions;
@@ -65,6 +66,7 @@ public sealed class ColonyDirectory
     private readonly ServerContext _context;
     private readonly string _path;
     private readonly ColonyStore _store = new();
+    private readonly Persistence.AccountRepository.Companion _file;
     private readonly Dictionary<string, InstanceCopy> _copies = new(StringComparer.OrdinalIgnoreCase);
 
     private ColonyDirectory(ServerContext context)
@@ -74,12 +76,14 @@ public sealed class ColonyDirectory
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "colonies.json");
         try
         {
-            if (File.Exists(_path)) _store = JsonSerializer.Deserialize<ColonyStore>(File.ReadAllText(_path), EmulatorSettings.Json) ?? new ColonyStore();
+            if (Persistence.AtomicFile.Read(_path) is { } saved) _store = JsonSerializer.Deserialize<ColonyStore>(saved, SavedText.Json) ?? new ColonyStore();
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
             Log.Error("Colonies", $"Load failed: {exception.Message}");
+            Persistence.AtomicFile.Keep(_path);
         }
+        _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_store, EmulatorSettings.Json));
     }
 
     public static ColonyDirectory Of(ServerContext context) => Directories.GetValue(context, key => new ColonyDirectory(key));
@@ -94,17 +98,8 @@ public sealed class ColonyDirectory
 
     private static long Now => GameClock.UnixSeconds;
 
-    private void Save()
-    {
-        try
-        {
-            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Colonies", $"Save failed: {exception.Message}");
-        }
-    }
+    /// <summary>Written soon and together with the characters.</summary>
+    private void Save() => _file.Save();
 
     /// <summary>Founds a colony for the session's guild (leader of a level-5 guild, Cornerstone, a free site).</summary>
     /// <summary>Why the session cannot found a colony now ("" = it can): the checks of Found before style, site and name.</summary>

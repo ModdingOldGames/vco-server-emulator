@@ -110,7 +110,7 @@ Merchant 164, Ares 48/32/19, Prologue/Novice 9. They are short and fit the task;
 - 506 'Alexandria' in 5060150 is the city (Alexander City), not the person pinned in Athens Suburb.
 - 506 Abba Bakery pinned at Istanbul Port (generated NPCs place copies in Istanbul City and Venice City).
 - 507 The old mother is Ursula (Athens City pin, named in the ending); Montreuil is dead and gets no step.
-- 507 Caroline has no pin; generated NPC Caroline in Athens City 1024001 used (named in ending 5079000).
+- 507 Jarolim ("Caroline" in the English file) has no pin in the city; generated NPC in Athens City 1024001 used (named in ending 5079000).
 - 507 Crete Iron Hand Armed Ship is a sea ship class (seacombat.json), not in monsters.json.
 - 508 'The mayor' = Alk (Athens City pin, ending 5089000); first giver Ursula per the ending.
 - 508 Crete Jackal Armed Ship is a sea ship class (seacombat.json), not in monsters.json.
@@ -133,9 +133,9 @@ Merchant 164, Ares 48/32/19, Prologue/Novice 9. They are short and fit the task;
 - 515 Pin name 'Toulson' (Istanbul City) used for journal 'Prince Toulson'; our generated 'Prince Toulson' in Beirut City is wrong.
 - 515 Story has three chains (titles 0001-0003); chain starts at Ali (5150550) and Rustam (5150900) don't match the previous step's target, so the Offer carries an extra 'OfferBy' field naming the real speaker.
 - 515 Imin has no pin (generated NPC in Beirut City). All Talk except the ornament and the two letters: no objects, purchases or kills in the journal.
-- 516 Caroline (also 'Carolino' in 5160400) has no pin; generated NPC 29127 in Athens City. The ending text calls him Jarolim (pin Athens Suburb), so Caroline and Jarolim are probably the same man.
+- 516 Caroline (also 'Carolino' in 5160400) has no pin; generated NPC 29127 in Athens City. The ending text calls him Jarolim (pin Athens Suburb), and so does the whole Chinese file: one man, named Jarolim in Reborn since 2026-12-26.
 - 516 Albert has no pin (generated NPC in Athens City).
-- 517 Najibu and Malouda have no pins and no generated NPC for Najibu; Najibu placed in Alexander Suburb (ending: met in the Alexandria Suburbs).
+- 517 Najibu's pin is spelled 'Najipu' (IDName00005430, Alexander Suburb). 'Malouda' is Maroondah (IDName00005432, Alexander Port): 0.70 knows no Malouda, and the IGG guide (2007) and the VCO Almanac (2008) both name Maroondah for this step. The journal line keeps the 0.70 wording.
 - 517 Dump pin 'Alexandria' -> Athens Suburb is the NPC Alexandria, not the city; ignored.
 - 518 Giver 'King of Athens' = pin Aiolia (Athens City; generated name 'Aiolia, King of Athens'). Dump pin 'King' -> Dakar Tavern is a different NPC.
 - 518 Abdullah is not a named monster; mapped to Pirate King (Crete Inland, Aegean).

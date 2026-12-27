@@ -2,6 +2,32 @@
 
 Planned work that is decided but not yet scheduled into a build.
 
+## The version after bundle-5
+
+1. **City Official investment (0.70 feature, not modelled).** The 0.70 Official menus (npc_menu gnnpc008 / npc01108; NpcTxt00000263/264/266/267/269) offer "Investment" in local businesses or local defense: raises Amity with that country and lowers the player's tax rate in that city. Build the 0.70 version (amounts, Amity per silver, tax floor, decay from period sources, else marked estimates); bots on fixed trade routes invest in their home ports. Exclude BBO's later shares/voting/dividend texts (NpcTxt00000918-925, BBO only). Owner, 2026-12-26: moved up to the top of this version (on 2026-12-17 it was put off until after rc8). Decided the same day: investment raises amity up to 60. In work by a61c014ea0c25589f on a branch of its own, not for bundle-5.
+2. **Prison life: rats and a dice game (idea of Soldier96 and the owner, 2026-12-26).** Something to do while a captain sits in prison. Decided by the owner the same day: the dice are played for silver only, never for prison time; teeth: yes. In work by a61c014ea0c25589f on a branch of its own, not for bundle-5.
+3. **A livelier sea arena (owner, 2026-12-26).** Buoys, spectator ships, sounds, battle music, and the arena nearer to the temples. In work by a53c15766e2428d4e on `sea-arena-look`, not for bundle-5.
+4. **Fish shoals one can see (2026-12-26).** In every offshore water, clickable: the ship sails there and casts by itself. Fishing must not get slower, and bots and the Harvest script keep working. With a5207a9cff634cdae, not for bundle-5.
+5. **Wreck loot (owner's yes to SEA-11, 2026-12-26).** A wreck stays where the ship went down, for 3 minutes and only for the sinker and his group; one click or the Pick Up toggle sails there and takes everything, and what does not fit stays in it. Silver, reputation, experience and the quest kill come at once. Bots and auto battle pick it up by themselves, and a short warning comes before a wreck with goods goes under. A player who stays near may lose nothing compared with today. With a5207a9cff634cdae on `wreck-loot`, not for bundle-5.
+6. **Saving without stopping the world (2026-12-27, first of all).** The server writes the characters while it holds the game's lock, so a slow disk stops everybody; most likely a Windows restore point did so for 13 seconds. Plan, crash rule for articles on the ground and tests: docs/design/saving.md.
+7. **"Vegetables is all the rage" (seen 2026-12-27).** The fashion news puts "is" behind every ware; plural wares need "are".
+8. **Quint's Guard Captain drops "Advanced Hide" (seen 2026-12-27).** He is a man; his spoils should fit.
+
+## Bundle-5: ships in port
+
+- **The own ship at anchor wears her fittings (Soldier96 2026-12-26, done).** The fleet view (ClientSession.Fleet.cs FleetShipDetails), from
+  which the client builds the ship at anchor and the ship window's picture, carried neither the figurehead nor the armour; the ship at sea
+  did. The ship at anchor was also built only when the place loaded. *For the release notes:* "Your ship at anchor in port and her picture
+  in the ship window show her figurehead and armour, as at sea, and change as soon as you refit, paint or rebuild her. Reported by Soldier96."
+
+## Bundle-5: people who looked like somebody else
+
+- **Women who were men and men who were women (Soldier96 2026-12-26, done on `npc-looks-1226`).** Nina of Seville, Alse's lover, had a
+  man's model, portrait and voice. 25 guessed models are replaced (data/game/npc-looks.csv, docs/npc-names.md), 8 of them by what BBO shows;
+  the veiled tavern keepers of eight Ottoman and Arab towns have women's names. *For the release notes, thanks to Soldier96:* "Nina of
+  Seville is a woman at last, in looks, portrait and voice, and so are Mila, Katty, Grandma Li and others; Cervantes, Priest Spike and
+  a few more are men again."
+
 ## Next release (after rc8)
 
 - **Date, Linen and Ivory in server messages.** The server writes a sentence in English with the name in it, and the translator looks the name up by the word. "Date" is also the day of a letter, Linen and Ivory are people as well, so a German captain can read "Datum" where "Dattel" is meant ("You buy 3 x Date."). The trader's window looks these names up by goods number (goods.json, "<key>.name"); the messages would need the number inside the text, at about 200 places that call NameOf or ItemLabel, taken out again for each receiver.
@@ -16,11 +42,9 @@ Planned work that is decided but not yet scheduled into a build.
 - **Hair under hats, character packs.** Native stock faces take their 0.70 cut-down head under a hat (client ActorFactory.HatCut, 2026-12-19). Character packs have no hat-hair meshes in their manifest, only `hatOffset` (lifts the native hat onto the pack's hair; two packs have [0,0,0]); a per-pack "hair under hat" mesh regex would be needed to do the same there.
 - **"Bots running naked" (Cod rc8, owner rc10 Bordeaux screenshot): fixed 2026-12-21.** The creation table (data/game/creation.json) also lists 3401003 / 3402003, the 0.70 dock workers' shorts (torso, arms and feet on the skin texture hand.bmp), and the population drew a man's body at random from it: about a third of the bot men were bare-chested under their garments, and the ones without a bought garment (new crowd and PvP bots at low level) ran around naked. Those two are now flagged `Bare` and never given (CreationData.DressedBodies / BodyFor); bots already on one are put into their starter clothes when the population loads. BotClothesTests measures bare skin on the model (chest and feet on hand*.bmp) for the whole wardrobe, every creation role and every kind of bot including the town crowd; the OpenVCO client draws a body it cannot find in the starter clothes and logs it.
 - **Medicines NEW_004 to NEW_008, Abrader, ten Anchors, seven ores:** not seen on the BBO server; their pictures are our choice from the 0.70 set (data/game/item-pictures.json "Articles", class `chosen`). Replace them when the server shows one.
-- **Mayan Grave Robber portrait (Soldier96 2026-12-18 NPC-01).** Model 3324246 (black and gold armour) has no portrait in 0.70 or BBO and no look-alike monster icon; its target frame stays empty. Needs a period capture or a picture to make.
 - **Crete pirate models (NPC-01).** No 0.70 table names the Crete pirates' models. They now wear the unused red-shirted 0.70 fighters 3205066/3205069/3205070 and the captain 3205180 [estimate]; replace them if a period screenshot of the Crete pirates turns up.
 
 - **Ultimate and Perfect storm (2026-12-24).** Only the Wild storm is built (docs/audit-discoveries-sea.md 5a). 0.70 names two stronger ones (IDName00000331 / 332), scenes 1900004 and 1900005 share the storm sea, and a 2005 player report gives their damage (52pk 2005-01-13 [low]). For later ship levels.
-- **City Official investment (0.70 feature, not modelled).** The 0.70 Official menus (npc_menu gnnpc008 / npc01108; NpcTxt00000263/264/266/267/269) offer "Investment" in local businesses or local defense: raises Amity with that country and lowers the player's tax rate in that city. Build the 0.70 version (amounts, Amity per silver, tax floor, decay from period sources, else marked estimates); bots on fixed trade routes invest in their home ports. Exclude BBO's later shares/voting/dividend texts (NpcTxt00000918-925, BBO only). Decided 2026-12-17: deferred to the release after rc8.
 
 ## Next release (after rc11)
 
@@ -122,6 +146,10 @@ Planned work that is decided but not yet scheduled into a build.
   (one gun seen 5000 -> 3686).
 - **Five Linen for one Cloth: as in 0.70** (makingitem.ini and the original client's window).
 - **Ore on the beach of Crete: as in 2008** (IGG thread 27038, April 2008: Crete beach, ore of level 3-5).
+- **Purchase list of the own booth and the Eloquence outfits' booth places (2026-12-25, owner's yes):** built. The ten outfits add
+  1 to 10 places for selling and as many for buying while worn (Almanac 1.09 says only "Booth Slots"; 0.70 has a tooltip line for
+  each side, so both). 18 places in all, as the 0.70 window. Only players sell to a purchase list, bots do not. A booth is not
+  saved: articles stay in the bag, a restart loses only the list.
 - **Bots buy at a player's booth:** built (StallVisits: up to 1.25 times the fair price, 6 purchases an hour).
 
 ## Monster names and trophies still mixed up (land, 2026-12-25)
@@ -132,8 +160,11 @@ The wrong and missing trophies and the two mummies are put right (docs/research/
   ours calls that row Polearm Golum, as the English lists do. Not swapped: the two Chinese pages carry the developer's own table and are no
   two witnesses, and there are no BBO figures and no player's test. One measured Golum would settle it. The three Barbarians have one
   Chinese name; the order cannot be settled.
-- Not open: trophy and leather rates, attack speed, poison and the number of monsters in the mazes stay as they are (owner's decision
-  2026-12-25, land.md). The 2005 table gives every monster one discovery article at 5 % (gaps3_land_monster_hp, 发现物/5%/1-1).
+- Not open: trophy and leather rates, attack speed and poison stay as they are (owner's decision 2026-12-25, land.md). The 2005 table gives
+  every monster one discovery article at 5 % (gaps3_land_monster_hp, 发现物/5%/1-1).
+- **Fuller wilds, what is left** (content-sources.md "Fuller dungeons and suburbs", 2026-12-26): other open land and Taiwan.
+- **Asian Tiger and Guardian Firewolf in Jejudo** (Almanac 1.09) are left out for now (owner, 2026-12-26): the tiger has no values in any
+  source, and our Firewolf stands in the Beijing Mausoleum by another one.
 - **Fox Spirits that guard treasures** (3, table model3205055) drop hides and no nail. The Rhinoceros drops two articles called Rhinoceros
   Horn: its trophy and the trade good IDName_Tw0129, which has no other source.
 - **The Armoured and the Great Sea Serpent** (1020, 1022) drop their name article instead of the trophy, which the authenticator accepts; task
@@ -177,6 +208,86 @@ Silver an hour from the drawings, simulated (200 duels a rank, 3 minutes to find
 With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes about a third.
 ## The version after the big one
 
+- **Prices of gathered goods (done on `fish-prices-1226`, owner's decision 2026-12-26).** Eleven fish, crops and Cold Iron, and the two
+  hawsers of Sisal Hemp, had placeholder prices (`Generator.DecidedPrices.cs`; value ledger). *For the release notes:* "Merchants
+  pay less for Anchovy, Cod, Herring, Mackerel, Electric Ray, Sturgeon, Cold Iron, Thymus, Sisal Hemp, Holy light leaves, Chamomile and
+  the Level 7 and 8 Hawsers. Their old prices were placeholders, far above similar goods. Rewards of tasks stay the same."
+- **Workshop window (built on `crafting-window-1226`, owner's decision 2026-12-26).** *For the release notes:* "New Workshop window for all six
+  crafts: every recipe in one list with a search and a mark for what you can make now, the chance, EXP and time of each piece, where to get a
+  missing material, and one, ten or as many pieces as your bag allows. The work goes on while the window is closed. The rules of crafting are
+  unchanged, and the small Compose window stays under 'Classic talk and shop windows'. Thanks to Lorântes for the suggestion."
+- **Pictures of crafted sails and hawsers (done).** Every level has its own numbered 0.70 picture now: Sails the canvas row 190202-190211,
+  Hawsers the ropes 190212-190221, as the Anchors have had 190222-190231 already. Ours: BBO has not shown any of these articles so far, and
+  its number counts as soon as it does. *For the release notes:* "Crafted sails and hawsers show the number of their level in their picture."
+- **Prison term of 8 hours at most (done on `soldier-items-1226`, 2026-12-26).** 120 minutes x murders squared stays, the cap is ours
+  (`PvpRules.PrisonMinutesMax`). *For the release notes:* "A prison term is never longer than 8 hours of play. Whoever sits longer
+  comes down to 8 hours at the next login."
+- **High-Level Female Warrior Armor (done on `warrior-armor-1226`, 2026-12-26).** *For the release notes:* "The High-Level Female Warrior
+  Armor can be worn now, like the male one. Pieces you already own come along; a pile becomes single pieces." It was a bare task article
+  of the Labour quests, which kept its row of crafting_products_070.csv from being read. `EquipRulesTests` compares all male and female
+  cuts, their values too. *For the release notes:* "The High-Level Female Paladin Armor and the High-Level Male Warrior Lord Armor are now
+  as strong as the other cut (defence, dodge, durability, price); pieces you own improve by themselves." Defence 110 to 125 and 140 to 160,
+  dodge 40 and 45 (none before), durability 1890 to 2520, list price 1.3 to 2.6 and 2.34 to 3.6 million. A found one still brings a tenth of
+  the normal piece. *No item data at all, not built:* IDName00000726, IDName_ZB003302, ZZB001482, ZZB001216.
+- **Found high-level gear at a tenth (done on `found-gear-1226`, owner's decision 2026-12-26).** *For the release notes:* "Shops now pay about a
+  tenth of the normal piece's price for high-level weapons and clothes that you find, as such finds brought far too much silver.
+  For beginners' pieces it is more. The tooltip names the price. What you already own, what you buy and what players
+  make keeps its price, and the pieces drop as often as before."
+- **Secondary Healing Potion (open, 2026-12-26).** Four Thymus make one at 60 %, and merchants pay 1,250 for it. A grower of Thymus who
+  brews it still earns about 80,000 silver an hour (calculated, not measured); its price of 2,500 was not looked at yet.
+- **Secondary Antidote from Alchemy (done on `buy-by-name-1226`, 2026-12-26).** `IDName00003657` cures poison like its twin. *For the
+  release notes:* "The Secondary Antidote that Alchemy makes cures poison now. It did nothing before."
+- **Buying and selling by name (done on `buy-by-name-1226`, 2026-12-26).** The window asks about the article that was clicked, and the
+  server refuses when another one lies in that place. *For the release notes:* "A late answer from a shop can no longer replace the
+  question on your screen, and a shop or stall never sells or takes another article than the one you clicked."
+- **Company ships (done on `company-ships`, owner's decision 2026-12-26).** Five grades for each company, at the shipwright of its head hall
+  (`docs/design/company-ships-protocol.md`, `data/game/company-ships.json`; guide "Company ships"). Prices are a starting point. *For the
+  release notes:* "Company ships: from rank 2 on, the shipwright in your company's house in London, Lisbon or Genoa builds you a ship of the
+  company, with its sails and colours. Five grades grow with your rank. She is as strong as a normal ship of her level, takes one of your
+  eight places and levels like any other. The Captain's Handbook has the prices."
+- **Weapon poisons (decided by the owner, 2026-12-26; branch `weapon-poison`).** Low-level, Secondary and High-Level Poison on the worn
+  weapon: a little damage over time on monsters. Our own values.
+- **Attack, Dodge, Defense and Accuracy Shortbread, and the celebration fireworks (open, 2026-12-26).** Event articles without a use. No
+  source gives a value for the shortbread; the fireworks would be for show only.
+- **Home network switch (declined by the owner, 2026-12-26).** A setting that opens a game to other computers at home was offered. The
+  game stays single player only.
+
+- **More idle movement with a weapon in hand (idea, 2026-12-26).** Soldier96 finds the armed standing pose stiff (ANIM-04). 0.70 has one standing
+  clip for each stance, so more movement would be our own addition. Not in work.
 - **Ambience for the other places.** Owner, 2026-12-25: "I like the ideas of city ambience sounds - I think other zones need it too (open sea,
   sea battle scenes, dungeons, suburbs etc.) - I want that in the next version tho". Plan: docs/design/ambience.md; nothing is built. First the
   open sea and the ship's deck, then caves and tombs, then suburbs and islands without sounds. Open for the owner: an own slider "Surroundings", and the list of CC0 recordings.
+- **Letters of players in Turkish and Chinese (in work on `system-texts-1225`, 2026-12-25).** Found while checking the searches of 0.2.0;
+  the same in rc12.
+  - *Limits.* Chat, stall signs, letters and the names of pets, guilds, fleets and ships were limited in bytes: Chinese got a third of
+    the length, and a cut inside a letter could spoil the whole line. Now they count letters and cut between them.
+  - *A stall's purchase list* knew an article only by its English name; now also by the name the player reads.
+  - *The Electronic Book* did not find chapters by their translated names and showed about 100 of its 265 titles in English or half
+    translated. Now it searches the names and pages as they are shown, and every title has a translation (not checked by native speakers).
+
+- **Soldier96's pack of 26 December, night (done on `soldier-night-1226`).** *For the release notes, thanks to Soldier96:*
+  - "The navy hats with Bombardment Evading protect your ship now: enemy cannons hit it less often. Until now they made your own guns miss."
+  - "Articles with a skill say in their tooltip what the skill does, with numbers, and whether it works by itself or is used from the skill bar."
+  - "Cave and maze doors look like ordinary gates again. The light with the turning ribbons marks only the entrance to an instance of your own."
+  - "A field that withers is told in one line per crop, with the number."
+  - "43 creatures look as the Voyage Log shows them: black bears are black, tigers striped, white and spotted, and each bat, lizard, frog, spider and sea serpent has its own colours. The Skeleton Swordsman and three other skeletons carry their weapons. Tamed animals follow."
+  - "Bot team mates land with their captain, however far astern they sailed, and one left behind in a fight comes after you."
+
+- **Bots' faces and pet gear (done on `soldier-faces-pets-1226`).** *For the release notes, thanks to Soldier96:*
+  - "Every bot has a face and a hair colour of his own and keeps them. Bots of an existing world change once; your own characters stay as they are."
+  - "Pet gear says what it gives: the tooltip names the bonus and the pet level, and the pet window shows the gear's part in green. The bonus always counted; nothing said so."
+  - *Open:* pet gear for pet level 50 and higher and all Good and Worn grades are neither sold nor dropped anywhere. They need a source (drops of the matching monsters, or crafting).
+  - "A bot's name fits: Anna is a woman and Henrik a man, about half and half. White hair is rare, and the hosted bots no longer all wear the same dress. Bots of an existing world change once, with their gear in the right cut."
+- **Masts and helms (done on `ship-parts-1226`).** Decided by the owner on 2026-12-26 after Soldier96 asked what they are for. *For the release notes, thanks to Soldier96:*
+  - "The masts and helms of Ship-building have a use: a shipwright fits a mast (+3 % sail health) and a helm (+3 % rate of turn) of your ship's level, free of charge, in port. They last until her next rebuild and are never needed for one."
+  - Our own rule: no 0.70 source says what the finished parts were for. Price: twice the materials, before that a piece cost less than its timber and metal.
+  - "The Level 9 Mast and Helm need Ship-building 81, between level 8 (71) and level 10 (91). The original list says 11, a typo."
+- **Profession outfits in shops, as an option (done on `outfit-vendors-1226`, owner's decision 2026-12-26).** Off by default; docs/outfit-vendors.md.
+  *For the release notes, thanks to Soldier96:* "New option in the launcher: 'Profession outfits in shops'. It is off unless you choose
+  it. Switched on, merchants in fourteen cities sell the outfits of the five professions for silver, at a high price, and other
+  captains buy them too. Outfits you own stay yours when you switch it off again."
+- **Profession outfits ask for their profession (done on `outfit-professions-1226`, owner's decision 2026-12-26).** docs/outfit-professions.md.
+  *For the release notes, thanks to Lorântes:* "Outfits and hats of the five professions can now only be put on by their own
+  profession; the tooltip says which one, in red when it is not yours. Quests offer you your own profession's piece. What you
+  wear stays on until you take it off, and Verne in Athens exchanges the pieces of other professions in your bag for your own,
+  free, once."

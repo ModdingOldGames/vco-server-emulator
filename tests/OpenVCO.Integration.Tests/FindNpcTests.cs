@@ -445,19 +445,39 @@ public sealed class FindNpcTests
                     ?.Find(spawn.X, spawn.Z, walkable: (x, z) => grid.IsWalkable(x, z));
                 entries = [(open?.X ?? spawn.X, open?.Z ?? spawn.Z)];
             }
+            else if (OpenVCO.Formats.Scenes.Rooms.Get(scene) is { } room)
+            {
+                // a room of our own has no link in the atlas either: its door leads to the place "entrance"
+                if (room.Place("entrance") is { } door) entries.Add((door.X, door.Z));
+            }
             else if (Atlas.Scenes.TryGetValue(scene, out AtlasScene? s)) entries.Add((s.SpawnX, s.SpawnZ));
             var starts = entries.Select(e => grid.NearestWalkable(e.X, e.Z, 40)).Where(e => e != null).Select(e => e!.Value).Distinct().ToList();
+            float Nearest(OpenVCO.Formats.Navigation.NavGrid ground, NpcDefinition npc)
+            {
+                float best = float.MaxValue;
+                foreach (var start in starts)
+                {
+                    var path = ground.FindPath(start.X, start.Z, npc.X, npc.Z);
+                    if (path == null) continue;
+                    var end = path.Count > 0 ? path[^1] : start;
+                    best = MathF.Min(best, MathF.Sqrt((end.X - npc.X) * (end.X - npc.X) + (end.Z - npc.Z) * (end.Z - npc.Z)));
+                }
+                return best;
+            }
             foreach (NpcDefinition npc in group)
             {
                 checkedNpcs++;
                 if (starts.Count == 0) { problems.Add($"{Atlas.NameOf(scene)} ({scene}): no open arrival point"); break; }
-                float best = float.MaxValue;
-                foreach (var start in starts)
+                float best = Nearest(grid, npc);
+                if (best == float.MaxValue && OpenVCO.Formats.Scenes.Rooms.Get(scene) is { } own)
                 {
-                    var path = grid.FindPath(start.X, start.Z, npc.X, npc.Z);
-                    if (path == null) continue;
-                    var end = path.Count > 0 ? path[^1] : start;
-                    best = MathF.Min(best, MathF.Sqrt((end.X - npc.X) * (end.X - npc.X) + (end.Z - npc.Z) * (end.Z - npc.Z)));
+                    // behind a door or a wall that the story opens: one of the room's own states must let him through
+                    foreach (Dictionary<string, string> states in StatesOf(own))
+                        if ((best = Nearest(own.Grid(states.GetValueOrDefault), npc)) != float.MaxValue)
+                        {
+                            _output.WriteLine($"{Atlas.NameOf(scene)} ({scene}): {npc.Name} can be reached with {string.Join(", ", states.Select(s => s.Key + "=" + s.Value))}");
+                            break;
+                        }
                 }
                 // a notice board hangs on its wall, behind the ground before it (as the test above)
                 float slack = npc.Name.EndsWith("Board", StringComparison.Ordinal) ? 0.05f : 0.5f;
@@ -473,6 +493,15 @@ public sealed class FindNpcTests
         // 245 m off the walk patch (ContentGen Generator.MarkTypos)
         NpcDefinition joost = data.Npcs.Values.Single(n => n.Scene == 1702004 && n.Name == "Guild Manager");
         Assert.True(joost.Z < 0, $"Guild Manager 1702004 at {joost.X},{joost.Z}");
+    }
+
+    /// <summary>Every combination of a room's states, as it begins first.</summary>
+    private static IEnumerable<Dictionary<string, string>> StatesOf(OpenVCO.Formats.Scenes.RoomFile room)
+    {
+        IEnumerable<Dictionary<string, string>> all = [[]];
+        foreach (OpenVCO.Formats.Scenes.RoomState state in room.States)
+            all = all.SelectMany(so => state.Values.Select(value => new Dictionary<string, string>(so) { [state.Name] = value }));
+        return all;
     }
 }
 

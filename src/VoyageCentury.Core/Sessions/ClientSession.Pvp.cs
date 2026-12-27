@@ -135,13 +135,14 @@ public sealed partial class ClientSession
         if (ArenaDirectory.Of(Context).PrepLeft(this, target) is > 0 and int wait) return Refuse(out reason, $"The fight has not begun yet: {wait} s to go.");
         // A colony siege: besiegers and owners fight in the colony's scenes, safe town or not [server].
         if (ColonyDirectory.Of(Context).SiegeBetween(this, target) != null) return target.Hp > 0;
+        // before the PK switch: "turn it on" is no advice against a team mate (Soldier96 2026-12-26)
+        if (Team != null && target.Team == Team) return Refuse(out reason, "You cannot attack a member of your team.");
         // Guild war: members of warring guilds may attack each other without the PK switch (still not in safe scenes).
         bool war = AtWarWith(target);
         if (Pvp.RequirePkSwitch && !PkEnabled && !war) return Refuse(out reason, "Turn on your PK switch to attack players.");
         if (!PkOpenHere) return Refuse(out reason, "PK is forbidden here. You can only attack players outside cities and ports.");
         if (Protected) return Refuse(out reason, $"You are below total skill level {Pvp.ProtectedBelowLevel} and protected: you cannot attack players.");
         if (target.Protected) return Refuse(out reason, $"{target.Name} is below total skill level {Pvp.ProtectedBelowLevel} and protected.");
-        if (Team != null && target.Team == Team) return Refuse(out reason, "You cannot attack a member of your team.");
         if (target.Hp <= 0 || (AtSea && target.SeaSunk)) return Refuse(out reason, "");
         return true;
     }
@@ -194,7 +195,7 @@ public sealed partial class ClientSession
             Character.Notoriety = Pvp.PinkNotoriety;
             Character.NotorietyClock = 0;
             SetProperty("Notoriety", Character.Notoriety, visibleToOthers: true);
-            SystemMessage($"You attacked an innocent captain: your name turns pink. Resipiscence (Command window) turns it blue after {ResipiscenceText} standing still; guards arrest you meanwhile.", SystemMessageKind.System);
+            SystemMessage($"You attacked an innocent captain: your name turns pink. Resipiscence (Command window) turns it blue after {ResipiscenceText} standing still; guards arrest you meanwhile.", SystemMessageKind.Prompt);
         }
         long gap = (long)Character.Reputation - target.Character.Reputation;
         if (gap > 0)
@@ -255,6 +256,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         (float tx, float tz) = target.Mover.Now();
         float distance = MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z));
+        if (TryOffHandShot(target, distance)) return;
         string fight = FightingSkill();
         float reach = fight == "SKILL_SHOT" ? Pvp.ShootingReach + GunReachBonus : Pvp.MeleeReach;
         if (distance > reach)
@@ -264,7 +266,7 @@ public sealed partial class ClientSession
             return;
         }
         CombatRuleSet rules = Rule.Combat;
-        _nextAttackAt = now + LaunchStabDelay(rules.AttackMilliseconds.GetValueOrDefault(fight, 700));
+        _nextAttackAt = now + StanceDelay(rules.AttackMilliseconds.GetValueOrDefault(fight, 700));
         PlayAction(Context.Data.Actions.Attack, "(attack swing)", attack: true);
         if (!CombatRules.Hits(rules, Properties.Int("HitRatio"), target.Properties.Int("DodgeRatio")))
         {
@@ -274,10 +276,16 @@ public sealed partial class ClientSession
         }
         UseItemSkills(struck: false);
         WearWeapon();
-        int dealt = CombatRules.Damage(rules, Properties.Int("AT"), target.Properties.Int("DF"));
+        int dealt = BlowDamage(target.Properties.Int("DF"), player: true);
         if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);
         if (RollCritical(target.BuffEffect("CritResistPercent"))) dealt = Math.Max(1, dealt * rules.CriticalDamagePercent / 100);
         dealt += ProcsOnPlayer(target, dealt);
+        LandPlayerBlow(target, dealt);
+    }
+
+    /// <summary>A blow of either hand that hit a player: his defence, its experience, the wound.</summary>
+    private void LandPlayerBlow(ClientSession target, int dealt)
+    {
         // the defender's Block or parry halves a landed blow as against a monster's (DefendBlow)
         dealt = target.DefendBlow(dealt, out bool parried);
         dealt = target.ReduceTaken(dealt);
@@ -301,6 +309,7 @@ public sealed partial class ClientSession
         ToOthersHit(ChatPackets.FloatingText(ObjectId, $"-{dealt}", 0xff0000, hit, x, GroundAt(x, z, Height), z), ChatPackets.Effect(ObjectId, hit, x, GroundAt(x, z, Height), z), attacker, "(pvp damage)");
         if (PvpNoticeDue(attacker))
             SystemMessage(DuelPartner == attacker ? $"{attacker.Name} strikes at you in the duel." : $"{attacker.Name} attacks you!", SystemMessageKind.System);
+        if (dealt > 0) WorkGoesOn();
         if (Hp - dealt > 0)
         {
             SetHp(Hp - dealt);
@@ -403,9 +412,7 @@ public sealed partial class ClientSession
         {
             Character.PlayerKills++;
             // Amity with the victim's nation falls by the victim's noble rank (17173 zt2-1, research sec6 [high]).
-            string victimNation = victim.Properties.Text("CountryName", "") is { Length: > 0 } country && Sea.Combat.Traffic.Nations.ContainsValue(country)
-                ? country : Rule.Nobility.HomeNation;
-            if (victim.Character.Rank > 0) ChangeNationAmity(victimNation, -victim.Character.Rank);
+            if (victim.Character.Rank > 0) ChangeNationAmity(victim.Nation, -victim.Character.Rank);
             // Blue or Pink kills Blue: Red (notoriety 2); a Red killer gains +1 per Blue victim [17173 zt2-1, high].
             Character.Notoriety = Character.Notoriety >= Pvp.RedNotoriety
                 ? Character.Notoriety + Math.Max(1, Pvp.NotorietyPerMurder)
@@ -433,6 +440,19 @@ public sealed partial class ClientSession
         if (Imprisoned)
         {
             if (scene != Pvp.PrisonScene) Sea.Later(0.5, () => { if (InWorld && Scene == scene && Imprisoned) GoToPrison(); });
+            // the arrest's own line went by behind the loading picture: say it again where he can read it
+            else Sea.Later(2.0, () =>
+            {
+                if (!InWorld || Scene != scene || !Imprisoned) return;
+                RecallPetForPrison(); // imprisoned before the arrest did it: a pet still out at the login
+                SystemMessage($"You are in prison, minutes left online: {(PrisonSecondsLeft + 59) / 60}.", SystemMessageKind.System);
+            });
+            return;
+        }
+        // nobody is held without a term: a player walks out by the Iron Door, a bot is let out
+        if (scene == Pvp.PrisonScene)
+        {
+            Sea.Later(1.0, () => { if (IsBot && InWorld && Scene == scene && !Imprisoned) LeavePrison(); });
             return;
         }
         // an enemy of the port's nation (negative amity) is arrested too (ClientSession.SeaTraffic)
@@ -452,7 +472,8 @@ public sealed partial class ClientSession
         });
     }
 
-    public void Arrest(string why)
+    /// <summary>Sets the term and takes the captain to prison: at once, or (lying: beaten down by a guard) when he is ready.</summary>
+    public void Arrest(string why, bool lying = false)
     {
         int minutes = PvpRules.PrisonMinutes(Pvp, PvpRules.Murders(Pvp, Character.Notoriety));
         // served in online time (TickPrison): the term's seconds, not a deadline that runs on while logged out
@@ -465,16 +486,23 @@ public sealed partial class ClientSession
         Character.NotorietyClock = 0;
         Character.PkEnabled = false;
         if (PropertyTable.Has("PKEnable")) SetProperty("PKEnable", 0, visibleToOthers: true);
-        SetProperty("Notoriety", 0, visibleToOthers: true);
+        // one who lies there keeps his colour to look at until he is led off (GoToPrison)
+        if (!lying) SetProperty("Notoriety", 0, visibleToOthers: true);
         EndDuelQuietly();
-        SystemMessage($"{why} and throw you into prison for {minutes} minutes. Only time you spend online counts.", SystemMessageKind.System);
+        RecallPetForPrison();
+        string sentence = $"You have been arrested. {why} and throw you into prison for {minutes} minutes. Only time you spend online counts.";
+        SystemMessage(sentence, SystemMessageKind.System);
         Log.Info(Tag, $"{Name} is imprisoned for {minutes} minutes");
         Save();
-        GoToPrison();
+        if (lying) LieArrested(sentence);
+        else GoToPrison();
     }
 
     private void GoToPrison()
     {
+        if (Fallen) StandUp(MaxHp);
+        SetProperty("Notoriety", Character.Notoriety, visibleToOthers: true);
+        _prisonTickAt = GameClock.TickCount64; // the time he lay there is not served
         if (!Context.Data.Scenes.Exists(Pvp.PrisonScene)) return;
         ForceLand = true;
         Travel(Pvp.PrisonScene);
@@ -487,13 +515,22 @@ public sealed partial class ClientSession
         // a pardon (GM /release) of a knocked-out captain stands him up too: travelling on with Fallen set left him lying in
         // the corpse pose at the release point (Soldier96 2026-12-18)
         if (Fallen) StandUp(MaxHp);
+        SetProperty("Notoriety", Character.Notoriety, visibleToOthers: true);
         Save();
         SystemMessage(why, SystemMessageKind.System);
-        if (Scene == Pvp.PrisonScene && Context.Data.Scenes.Exists(Pvp.ReleaseScene))
-        {
-            ForceLand = false;
-            Travel(Pvp.ReleaseScene);
-        }
+        if (Scene != Pvp.PrisonScene) return;
+        LeavePrison();
+        // the bots that waited outside come back to their captain at once
+        if (!IsBot && Team is { } team && team.Leader == this)
+            foreach (ClientSession mate in team.Members.Where(m => m.IsBot && m.InWorld && !m.PartyHold && m.Hp > 0 && m.AutoAttackTarget == 0).ToArray())
+                Population.BotPopulation.PlaceNear(mate, this);
+    }
+
+    private void LeavePrison()
+    {
+        if (!Context.Data.Scenes.Exists(Pvp.ReleaseScene)) return;
+        ForceLand = false;
+        Travel(Pvp.ReleaseScene);
     }
 
     private bool PrisonLocked()
@@ -530,6 +567,7 @@ public sealed partial class ClientSession
     /// Serves the prison term in online time: every tick the prisoner is logged in takes the game time since the last one off
     /// PrisonSecondsLeft (at most a minute at once, so a stalled server does not free anybody); logged out, nothing ticks
     /// [BBO 203 help line 78 "online hours"; adopted]. A legacy absolute deadline (PrisonUntil) becomes what was left of it.
+    /// A term longer than PrisonMinutesMax (from before the cap) is brought down to it.
     /// </summary>
     private void TickPrison()
     {
@@ -547,6 +585,12 @@ public sealed partial class ClientSession
             }
         }
         if (Character.PrisonSecondsLeft <= 0) return;
+        if (Pvp.PrisonMinutesMax > 0 && Character.PrisonSecondsLeft > Pvp.PrisonMinutesMax * 60L)
+        {
+            Character.PrisonSecondsLeft = Pvp.PrisonMinutesMax * 60L;
+            SystemMessage($"You are in prison, minutes left online: {Pvp.PrisonMinutesMax}.", SystemMessageKind.System);
+            Save();
+        }
         _prisonMilliseconds += elapsed;
         long seconds = _prisonMilliseconds / 1000;
         _prisonMilliseconds -= seconds * 1000;
@@ -709,6 +753,9 @@ public sealed partial class ClientSession
         challenger._duelWith = this;
         long until = GameClock.TickCount64 + Pvp.DuelSeconds * 1000L;
         _duelUntil = challenger._duelUntil = until;
+        // an off-hand pistol starts loaded for both
+        LoadOffHand();
+        challenger.LoadOffHand();
         string text = $"The duel between {challenger.Name} and {Name} begins! ({Pvp.DuelSeconds} seconds)";
         SystemMessage(text, SystemMessageKind.System);
         challenger.SystemMessage(text, SystemMessageKind.System);

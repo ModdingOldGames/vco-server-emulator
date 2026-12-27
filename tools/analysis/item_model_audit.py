@@ -214,8 +214,8 @@ def apparel(rows, hover, table):
             (739, 3403083, 191063, 'Officer suit with a formal tailcoat and pale waistcoat')]:
         for sex in (0, 1):
             fit(regular(first + sex), sex, model, photo + sex, look)
-    # Only the male article is in the wearable catalogue.
-    fit(regular(705), 0, 3401023, 210371, 'Brown armoured coat for the upgraded leather armour', dye=1)
+    for sex in (0, 1):
+        fit(regular(705 + sex), sex, 3401023, 210371 + sex, 'Brown armoured coat for the upgraded leather armour', dye=1)
 
     # The Chinese names pair the four 高级 bodies with the 真 helmets, even
     # where the English client calls the Templar body a Paladin. The helmet

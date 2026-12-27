@@ -254,7 +254,16 @@ public sealed partial class ClientSession
             (TreasureSpot Spot, float Distance)? near = here.Count > 0 ? (here[0].Spot, here[0].Distance) : null;
             if (digs.Count > 0 && (near == null || quested.Distance < near.Value.Distance)) near = (quested.Spot, quested.Distance);
             SystemMessage(near == null ? "Seems to be nothing here."
-                : near.Value.Distance <= book.Rules.HintRadius ? $"Something is strange in the {Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z)}." : "Right location, try again.");
+                : near.Value.Distance <= book.Rules.HintRadius ? $"Something is strange in the {Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z)}."
+                // a task's cross has no map to look at: which way to go on
+                : digs.Count > 0 && near.Value.Spot == quested.Spot ? Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z) switch
+                {
+                    "north" => "Not here. It must be farther to the north.",
+                    "south" => "Not here. It must be farther to the south.",
+                    "east" => "Not here. It must be farther to the east.",
+                    _ => "Not here. It must be farther to the west.",
+                }
+                : "Right location, try again.");
             return true;
         }
         PlayAction(Context.Data.Actions.IndexOf("302") is >= 0 and int dig ? dig : 0, "(dig)");

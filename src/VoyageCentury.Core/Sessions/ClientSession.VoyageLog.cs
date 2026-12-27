@@ -31,6 +31,11 @@ public sealed partial class ClientSession
             _lastTasks = news;
             return;
         }
+        if (words[1] == "companies")
+        {
+            SendJournal("Companies", JsonSerializer.Serialize(CompaniesPage()));
+            return;
+        }
         if (words[1] == "stories")
         {
             // the "Finished stories" page: read again what the chat line of the last turn-in showed once
@@ -138,11 +143,19 @@ public sealed partial class ClientSession
             return Treasures.Spots.TryGetValue(q.Spot, out TreasureSpot? cross)
                 ? [new(DigSiteName(q), p.Count, Math.Max(1, q.Count), [new(cross.Scene, cross.X, cross.Z)])]
                 : [];
+        // a company task's find at sea: one link, to where it is seen
+        if (q.Kind == QuestKind.Discovery && q.Company.Length > 0)
+            return Discoveries.ById.TryGetValue(q.DiscoveryId, out var find) && find.Route == "sea"
+                ? [new(q.TargetName, p.Count, Math.Max(1, q.Count), [new(find.Scene, find.X, find.Z, Encounter: true)])]
+                : [];
         if (q.Kind == QuestKind.Bring) return JournalPlants(q);
+        // a quest battle or a named ship (data/game/sea-battles.json): one link, to the spot where the captain is asked
+        if (q.Kind is QuestKind.Battle or QuestKind.Board && SeaWorld.Of(Context).QuestBattleBook.Find(q.TargetName) is { } battle)
+            return [new(q.TargetName, p.Count, Math.Max(1, q.Count), [new(battle.Map, battle.X, battle.Z, Encounter: true)])];
         if (q.Kind is not (QuestKind.Kill or QuestKind.Board)) return [];
         JournalHunt Hunt(string name, int count, int goal)
         {
-            var key = (q.Targets.Count == 0 ? q.Target : 0, name);
+            var key = (q.Targets.Count == 0 ? q.Target : -q.Id, name); // a target's creatures depend on the quest's other targets
             if (!_journalHomes.TryGetValue(key, out var spots))
             {
                 spots = JournalSpawns(q, name).Distinct().ToArray();
@@ -190,7 +203,7 @@ public sealed partial class ClientSession
         bool Match(string name)
         {
             if (!matches.TryGetValue(name, out bool ok))
-                matches[name] = ok = q.Targets.Count == 0 ? QuestHunts(q, 0, name) : NameMatches(wanted, name);
+                matches[name] = ok = q.Targets.Count == 0 ? QuestHunts(q, 0, name) : QuestNames.CountsFor(q, wanted, name);
             return ok;
         }
         bool land = false;
@@ -267,12 +280,12 @@ public sealed partial class ClientSession
         {
             QuestKind.Bring when CarryingQuest(q) => Math.Min(q.Count, p.Delivered + Owned(q.Item)),
             QuestKind.Talk or QuestKind.Deliver => ready ? q.Count : 0,
-            QuestKind.Kill or QuestKind.Visit or QuestKind.Board or QuestKind.Dig => p.Count,
+            QuestKind.Kill or QuestKind.Visit or QuestKind.Board or QuestKind.Battle or QuestKind.Dig or QuestKind.Sell => p.Count,
             _ => StandingProgress(q, p)
         };
         if (q.Kind is QuestKind.Bring or QuestKind.Earn or QuestKind.Deposit) ready &= amount >= q.Count;
         var contacts = new List<NpcDefinition>();
-        foreach (int id in new[] { q.ReturnTo, q.Giver }.Distinct())
+        foreach (int id in new[] { q.ReturnTo, q.Kind == QuestKind.Sell ? q.Target : 0, q.Giver }.Distinct())
             if (Context.Data.Npcs.TryGetValue(id, out var n)) contacts.Add(n);
         // in pieces, each said in the player's language (QuestObjective)
         List<ObjectivePart> objective = QuestObjectiveParts(q);

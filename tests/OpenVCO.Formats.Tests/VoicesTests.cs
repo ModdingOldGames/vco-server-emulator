@@ -205,6 +205,61 @@ public class VoicesTests
         Assert.Null(d.Next(4, VoiceBody.Man, VoiceMoment.Passing, false, "", 9, VoiceDirector.PassingPause));
     }
 
+    /// <summary>The owner heard no voices when talking (0.2.0): in a talk there are always words, in every language and body, also the second time.</summary>
+    [Fact]
+    public void An_npc_greets_with_words_at_every_talk()
+    {
+        List<VoiceClip> clips = VoiceBook.Parse(File.ReadAllText(Path.Combine(Root(), "data", "voices", VoiceBook.FileName)));
+        foreach (string tongue in clips.Select(c => c.Tongue).Where(t => t.Length > 0).Distinct())
+            foreach (VoiceBody body in new[] { VoiceBody.Woman, VoiceBody.Man, VoiceBody.OldWoman, VoiceBody.OldMan })
+            {
+                VoiceDirector d = Director(clips);
+                for (int talk = 0; talk < 60; talk++)
+                {
+                    int person = 1 + talk / 2 % 5; // twice in a row with each of five
+                    double now = talk * 20;
+                    float hour = talk % 24;
+                    VoiceClip? c = d.Talk(person, body, false, tongue, hour, now);
+                    Assert.True(c != null, $"{tongue} {body}: silent at talk {talk}");
+                    Assert.Equal(tongue, c!.Tongue);
+                    bool woman = body is VoiceBody.Woman or VoiceBody.OldWoman;
+                    Assert.True(c.Fits(body) || c.Fits(woman ? VoiceBody.Woman : VoiceBody.Man)); // the old may borrow a younger voice
+                    Assert.Contains(c.Kind, new[] { "hello", "morning", "afternoon", "evening", "welcome" });
+                    d.Began(person, c, now, 1.5, talk: true);
+                    VoiceClip? bye = d.Talk(person, body, true, tongue, hour, now + 5);
+                    if (bye != null) { Assert.Equal(tongue, bye.Tongue); d.Began(person, bye, now + 5, 1.5, talk: true); }
+                }
+            }
+    }
+
+    [Fact]
+    public void A_talk_waits_for_no_passer_by_but_not_for_the_same_npc_twice_at_once()
+    {
+        VoiceDirector d = Director(Plenty(words: true));
+        VoiceClip street = d.Next(9, VoiceBody.Woman, VoiceMoment.Passing, false, "en", 9, 0)!;
+        d.Began(9, street, 0, 3);
+        VoiceClip? hello = d.Talk(2, VoiceBody.Man, false, "en", 9, 1);
+        Assert.NotNull(hello);
+        d.Began(2, hello!, 1, 1.5, talk: true);
+        Assert.Null(d.Talk(3, VoiceBody.Man, false, "en", 9, 2)); // one voice at a time
+        Assert.Null(d.Talk(2, VoiceBody.Man, false, "en", 9, VoiceDirector.TalkPause));
+        Assert.Equal("bye", d.Talk(2, VoiceBody.Man, true, "en", 9, 1 + VoiceDirector.TalkFarewellPause)!.Kind);
+        VoiceClip bye = d.Talk(2, VoiceBody.Man, true, "en", 9, 1 + VoiceDirector.TalkFarewellPause)!;
+        d.Began(2, bye, 5, 1.5, talk: true);
+        Assert.NotNull(d.Talk(2, VoiceBody.Man, false, "en", 9, 5 + VoiceDirector.TalkFarewellPause)); // back after his goodbye
+        Assert.Null(d.Talk(4, VoiceBody.None, false, "en", 9, 100));
+    }
+
+    [Theory]
+    [InlineData(3201004, VoiceBody.Woman)]
+    [InlineData(3205008, VoiceBody.Woman)] // Elizabeth
+    [InlineData(3201035, VoiceBody.Man)] // Shakespeare
+    [InlineData(3201110, VoiceBody.Man)] // the alchemist in his hood
+    [InlineData(3207105, VoiceBody.Man)]
+    [InlineData(3201021, VoiceBody.OldMan)] // the missionary
+    [InlineData(3201057, VoiceBody.None)] // a boy
+    public void Who_is_silent_in_the_street_greets_in_a_talk(int model, VoiceBody body) => Assert.Equal(body, VoicePeople.InTalk(model));
+
     [Fact]
     public void A_beggar_only_sighs_or_coughs_and_seldom()
     {
@@ -271,42 +326,58 @@ public class VoicesTests
         Assert.Contains(Enumerable.Range(1, 200), i => Director(clips, i).Next(i, body, VoiceMoment.Greeting, true, tongue, 9, 0)!.Voice == voice);
     }
 
-    /// <summary>Four phrases were left out for good: who would say one says another of his own, not nothing and not in another's voice.</summary>
-    [Theory]
-    [InlineData("en", VoiceBody.Woman, "en w2")]
-    [InlineData("sv", VoiceBody.Man, "sv m1")]
-    public void Who_has_no_goodbye_parts_with_another_phrase_of_his_own(string tongue, VoiceBody body, string voice)
+    /// <summary>Elizabeth answered a goodbye with "good afternoon": a greeting is never a goodbye, and who has none parts in silence.</summary>
+    [Fact]
+    public void Nobody_parts_with_anything_but_a_goodbye()
     {
         List<VoiceClip> clips = Shipped();
-        Assert.DoesNotContain(clips, c => c.Voice == voice && c.Kind == "bye");
-        int met = 0;
-        for (int person = 1; person < 200; person++)
-            foreach (float hour in new[] { 9f, 14f, 20f })
+        foreach (string tongue in clips.Select(c => c.Tongue).Where(t => t.Length > 0).Distinct())
+            foreach (VoiceBody body in new[] { VoiceBody.Man, VoiceBody.Woman, VoiceBody.OldMan, VoiceBody.OldWoman })
+                for (int person = 1; person < 60; person++)
+                {
+                    float hour = person * 7 % 24;
+                    VoiceClip? talk = Director(clips, person).Talk(person, body, true, tongue, hour, 0, place: person % 7 - 1);
+                    Assert.True(talk is null or { Kind: "bye" }, $"{talk?.File} as a goodbye");
+                    VoiceClip? street = Director(clips, person).Next(person, body, VoiceMoment.Farewell, true, tongue, hour, 0);
+                    Assert.True(street is null or { Kind: "bye" }, $"{street?.File} as a goodbye");
+                    // only the English women have no speaker with a greeting for every hour and a goodbye
+                    Assert.Equal(tongue == "en" && body is (VoiceBody.Woman or VoiceBody.OldWoman), talk == null);
+                }
+    }
+
+    /// <summary>Everybody keeps speaker and pitch at every hour, and people who stand together do not share them.</summary>
+    [Fact]
+    public void Neighbours_have_different_voices_and_everybody_keeps_his()
+    {
+        List<VoiceClip> clips = Shipped();
+        foreach (string tongue in clips.Select(c => c.Tongue).Where(t => t.Length > 0).Distinct())
+            foreach (VoiceBody body in new[] { VoiceBody.Man, VoiceBody.Woman })
             {
-                VoiceDirector d = Director(clips, person);
-                VoiceClip hello = d.Next(person, body, VoiceMoment.Greeting, true, tongue, hour, 0)!;
-                if (hello.Voice != voice) continue;
-                met++;
-                d.Began(person, hello, 0, 1.5);
-                VoiceClip? next = d.Next(person, body, VoiceMoment.Farewell, true, tongue, hour, VoiceDirector.FarewellPause);
-                Assert.NotNull(next);
-                Assert.Equal(voice, next.Voice);
-                Assert.NotEqual(hello.File, next.File);
-                Assert.DoesNotContain(next.Kind, new[] { "yes", "welcome" });
+                var heard = new HashSet<(string, float)>();
+                for (int place = 0; place < 3; place++)
+                {
+                    (string Voice, float Pitch) own = Director(clips).TalkVoice(1000 + place, body, tongue, place);
+                    Assert.True(heard.Add(own), $"{tongue} {body}: places share {own}");
+                    Assert.InRange(own.Pitch, 0.96f, 1.04f);
+                    for (int hour = 0; hour < 24; hour++)
+                        Assert.Equal(own.Voice, Director(clips, hour).Talk(1000 + place, body, false, tongue, hour, 0, seller: hour % 2 == 0, place: place)!.Voice);
+                }
             }
-        Assert.True(met > 0, voice + " is never heard");
+        // two speakers: the first two neighbours differ by speaker, not only by pitch
+        Assert.NotEqual(Director(clips).TalkVoice(1, VoiceBody.Man, "zh", 0).Voice, Director(clips).TalkVoice(2, VoiceBody.Man, "zh", 1).Voice);
     }
 
     [Fact]
-    public void Nobody_parts_with_a_plain_hello()
+    public void Places_differ_within_thirty_metres_and_do_not_depend_on_the_order()
     {
-        List<VoiceClip> clips = Shipped();
-        string[] hellos = [.. clips.Where(c => c.Kind == "hello" && !c.Generated).Select(c => c.File)];
-        Assert.NotEmpty(hellos);
-        foreach (VoiceBody body in new[] { VoiceBody.Man, VoiceBody.Woman, VoiceBody.OldMan })
-            for (int person = 1; person < 200; person++)
-                foreach (float hour in new[] { 9f, 14f, 20f })
-                    if (Director(clips, person).Next(person, body, VoiceMoment.Farewell, true, "en", hour, 0) is { } c) Assert.DoesNotContain(c.File, hellos);
+        (int, string, float, float)[] people = [(5, "a", 0, 0), (3, "a", 10, 0), (9, "a", 20, 0), (7, "b", 1, 0), (8, "a", 200, 0)];
+        Dictionary<int, int> places = VoiceNeighbours.Places(people);
+        Assert.Equal(places, VoiceNeighbours.Places(people.Reverse()));
+        Assert.Equal(3, new[] { places[5], places[3], places[9] }.Distinct().Count());
+        Assert.Equal(0, places[7]); // another language or sex
+        Assert.Equal(0, places[8]); // far away
+        // a crowd: more people than places, and still a number for each
+        Assert.All(VoiceNeighbours.Places(Enumerable.Range(1, 20).Select(i => (i, "a", (float)i, 0f))).Values, p => Assert.InRange(p, 0, VoiceNeighbours.Count - 1));
     }
 
     [Fact]

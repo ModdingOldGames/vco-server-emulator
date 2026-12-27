@@ -47,6 +47,9 @@ public sealed class PopulationWorld
     public List<RecipeDefinition> Recipes { get; } = [];
     public List<Weapon> Weapons { get; } = [];
     public List<Armour> Armours { get; } = [];
+
+    /// <summary>The profession outfits the merchants sell, by profession (WorkRoute); empty while the setting is off.</summary>
+    public List<(int Route, Armour Piece)> Outfits { get; } = [];
     /// <summary>Articles some NPC shop sells at its base price (Bring quests for them can be bought; others must be found or
     /// made). Gatherables are left out even where a merchant sells them: the merchant charges the BBO live price, 20-50 x the
     /// base (GoodsDefinition.ShopPrice), so the abstract bots buy them from the gatherers at the auction house.</summary>
@@ -141,6 +144,13 @@ public sealed class PopulationWorld
             foreach (List<string> shelf in npc.Shop!.Values)
                 foreach (string item in shelf)
                     sold.Add(item);
+        if (data.Outfits is { } outfits)
+        {
+            sold.ExceptWith(outfits.Items); // a bot buys the outfit of its own profession only (ActivitySimulator.Outfits.cs)
+            foreach (string item in outfits.Items)
+                world.Outfits.Add((outfits.RouteOf(item), new Armour(item, data.ShopPriceOf(item), RecordProgress.GearClass(item), ItemCatalog.Text(item, "NeedSkill"),
+                    Math.Max(1, ItemCatalog.Number(item, "NeedSkillLevel")), ItemCatalog.Number(item, "AddDF"))));
+        }
         world.Gatherables.UnionWith(Economy.MarketPricing.Gatherables(settings));
         sold.ExceptWith(world.Gatherables);
         world.ShopItems.UnionWith(sold);

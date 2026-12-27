@@ -9,7 +9,7 @@ FILES = ('Buffs_suspend.ini', 'Suspend.ini', 'suspend_goods.ini')
 # lists of every article there is; an article named in any other data file is one players can get
 CATALOGUES = ('itemprops.json', 'items.json', 'item-pictures.json', 'no-cash-shop.json', 'item-looks.json', 'item-models.json',
               'catalog-items.json', 'catalog-tooltips.json', 'strings.json', 'buffs.json', 'summary.json', 'research070.json',
-              'server-articles.json')
+              'server-articles.json', 'article-skills.json')
 
 
 def key(raw):

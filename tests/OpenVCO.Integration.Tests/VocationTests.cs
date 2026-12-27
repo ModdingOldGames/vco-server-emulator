@@ -189,6 +189,9 @@ public sealed class VocationTests
         int six = lines.FindIndex(l => l == "Your Vocation level has been improved to 6.");
         Assert.True(land >= 0 && land < six, "the land point line comes before level 6");
         Assert.Contains("[maximum HP]+10", lines);
+        // two levels, one quiet line where the point is spent (UI-12)
+        Assert.True(await client.PumpUntilAsync(() => Heard(client).Any(l => l.EndsWith(": Ctrl+S", StringComparison.Ordinal)), Wait), "nothing said about the point");
+        Assert.Single(Heard(client), l => l.EndsWith(": Ctrl+S", StringComparison.Ordinal));
         Assert.Contains("Upper limit of SP +5", lines);
         Assert.Equal(hp + 20, OnServer(client, s => s.MaxHp));
         Assert.Equal(6, OnServer(client, s => s.ProfessionLevel));

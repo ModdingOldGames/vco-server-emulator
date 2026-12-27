@@ -80,7 +80,7 @@ public sealed partial class ClientSession
         (950301, 2) => "Authenticate Anubis from the Pyramid and report to Ramesses.",
         (950301, 3) => "Authenticate Recovery Leaf and bring ten leaves to the Madagascar master.",
         (950601, 1) => "Speak to the Cyprus master.",
-        (950601, 2) => "Return to Ohitte in Alexandria.",
+        (950601, 2) => "Return to Ohitte in the Alexandria suburb.",
         (950601, 3) => "Investigate the poison with the Sicily master.",
         (950601, 4) => "Authenticate Poisonous Frog and report to the Sicily master.",
         (950601, 5) => $"Return to the Sicily master in {Math.Max(0, p.At - GameClock.UnixSeconds)} seconds.",

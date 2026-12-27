@@ -117,6 +117,10 @@ namespace OpenVCO.Bots
         /// "near" (already close) or why not. Null when the host can't teleport (the bot then follows on foot).</summary>
         public Func<string>? SummonToLeader { get; set; }
 
+        /// <summary>Host hint: the piece of its profession's outfit the bot would buy now (OutfitBehaviour). Null when the merchants
+        /// sell none.</summary>
+        public Func<Behaviours.OutfitWish?>? NextOutfit { get; set; }
+
         /// <summary>Optional local-model voice for chat replies (docs/bots.md "Local model option"; null = template lines only).</summary>
         public Behaviours.IChatComposer? ChatComposer { get; set; }
 

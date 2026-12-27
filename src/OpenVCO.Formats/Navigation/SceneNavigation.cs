@@ -29,13 +29,13 @@ namespace OpenVCO.Formats.Navigation
         /// level, whose walk patch <see cref="ForMovement"/> leaves unconstrained for players) the walk patch grid itself; null
         /// without a walk patch.
         /// </summary>
-        public static NavGrid? ForLand(string? clientPath, int sceneId)
+        public static NavGrid? ForLand(string? clientPath, int sceneId, bool camps = true)
         {
             try
             {
-                NavGrid? grid = ForMovement(clientPath, sceneId, atSea: false);
+                NavGrid? grid = ForMovement(clientPath, sceneId, atSea: false, camps);
                 if (grid != null) return grid;
-                NavGrid? raw = NavGridCache.Get(clientPath, sceneId);
+                NavGrid? raw = NavGridCache.Get(clientPath, sceneId, camps);
                 return raw != null && raw.Source.StartsWith("walk_patch", System.StringComparison.Ordinal) && raw.OpenCells > 0 ? raw : null;
             }
             catch (System.Exception exception) when (exception is System.IO.IOException || exception is System.FormatException

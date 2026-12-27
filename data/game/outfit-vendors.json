@@ -1,0 +1,238 @@
+{
+  "Note": "The optional shelves of profession outfits (World.OutfitVendors, off by default; docs/outfit-vendors.md). Reborn's own choice, owner 2026-12-26: no 0.70 source. Prices by the skill level an outfit asks for.",
+  "ClothesPrices": {
+    "25": 154200,
+    "35": 393000,
+    "45": 900000,
+    "55": 2700000,
+    "65": 4567500,
+    "75": 6750000,
+    "95": 12150000
+  },
+  "HatPrices": {
+    "55": 903000,
+    "95": 6075000
+  },
+  "Lines": [
+    {
+      "Profession": "Royal Military Officer",
+      "Route": 1,
+      "Items": [
+        "ZZB001689",
+        "ZZB001690",
+        "ZZB001691",
+        "ZZB001706",
+        "ZZB001707",
+        "ZZB001708",
+        "ZZB001710",
+        "ZZB001734",
+        "ZZB001752",
+        "ZZB001773",
+        "ZZB001774",
+        "ZZB001775",
+        "ZZB001790",
+        "ZZB001791",
+        "ZZB001792",
+        "ZZB001794",
+        "ZZB001818",
+        "ZZB001836"
+      ],
+      "Vendors": [
+        {
+          "Npc": 20047,
+          "Place": "London Items Store",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20102,
+          "Place": "Seville Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20088,
+          "Place": "Lisbon Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 55
+        }
+      ]
+    },
+    {
+      "Profession": "Imperial Guardian",
+      "Route": 2,
+      "Items": [
+        "ZZB001185",
+        "ZZB001186",
+        "ZZB001187",
+        "ZZB001202",
+        "ZZB001203",
+        "ZZB001204",
+        "ZZB001206",
+        "ZZB001230",
+        "ZZB001248",
+        "ZZB001269",
+        "ZZB001270",
+        "ZZB001271",
+        "ZZB001286",
+        "ZZB001287",
+        "ZZB001288",
+        "ZZB001290",
+        "ZZB001314",
+        "ZZB001332"
+      ],
+      "Vendors": [
+        {
+          "Npc": 20131,
+          "Place": "Genoa Blacksmith",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20148,
+          "Place": "Venice Blacksmith",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20176,
+          "Place": "Beirut Blacksmith",
+          "MinLevel": 25,
+          "MaxLevel": 55
+        }
+      ]
+    },
+    {
+      "Profession": "Caribbean Pirate",
+      "Route": 3,
+      "Items": [
+        "ZZB001017",
+        "ZZB001018",
+        "ZZB001019",
+        "ZZB001034",
+        "ZZB001035",
+        "ZZB001036",
+        "ZZB001038",
+        "ZZB001062",
+        "ZZB001080",
+        "ZZB001101",
+        "ZZB001102",
+        "ZZB001103",
+        "ZZB001118",
+        "ZZB001119",
+        "ZZB001120",
+        "ZZB001122",
+        "ZZB001146",
+        "ZZB001164"
+      ],
+      "Vendors": [
+        {
+          "Npc": 20559,
+          "Place": "Tortue Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20226,
+          "Place": "Algiers Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20251,
+          "Place": "Madeira Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 55
+        }
+      ]
+    },
+    {
+      "Profession": "Treasure Hunter",
+      "Route": 4,
+      "Items": [
+        "ZZB001521",
+        "ZZB001522",
+        "ZZB001523",
+        "ZZB001538",
+        "ZZB001539",
+        "ZZB001540",
+        "ZZB001542",
+        "ZZB001566",
+        "ZZB001584",
+        "ZZB001605",
+        "ZZB001606",
+        "ZZB001607",
+        "ZZB001622",
+        "ZZB001623",
+        "ZZB001624",
+        "ZZB001626",
+        "ZZB001650",
+        "ZZB001668"
+      ],
+      "Vendors": [
+        {
+          "Npc": 20198,
+          "Place": "Alexandria Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20267,
+          "Place": "Las Palmas Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 106,
+          "Place": "Athens Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 55
+        }
+      ]
+    },
+    {
+      "Profession": "Armed Businessman",
+      "Route": 5,
+      "Items": [
+        "ZZB001353",
+        "ZZB001354",
+        "ZZB001355",
+        "ZZB001370",
+        "ZZB001371",
+        "ZZB001372",
+        "ZZB001374",
+        "ZZB001398",
+        "ZZB001416",
+        "ZZB001437",
+        "ZZB001438",
+        "ZZB001439",
+        "ZZB001454",
+        "ZZB001455",
+        "ZZB001456",
+        "ZZB001458",
+        "ZZB001482",
+        "ZZB001500"
+      ],
+      "Vendors": [
+        {
+          "Npc": 20060,
+          "Place": "Amsterdam Items Store",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20149,
+          "Place": "Venice Tailor",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        },
+        {
+          "Npc": 20462,
+          "Place": "Quanzhou Items Store",
+          "MinLevel": 25,
+          "MaxLevel": 95
+        }
+      ]
+    }
+  ]
+}

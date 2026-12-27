@@ -299,6 +299,7 @@ public sealed partial class ClientSession
         TakeFromBag(index, 1, "(pet gear on)");
         if (pet.Equipment.Remove(gear.Slot, out ItemStack? old)) ReceiveIntoBag(old.Name, old.Photo, 1, "(pet gear off)", old);
         pet.Equipment[gear.Slot] = piece;
+        pet.Hp = Math.Min(pet.Hp, PetStats(pet).MaxHp);
         Save();
         UpdatePet(PetProperties(pet));
         SendPetInfo(pet);
@@ -318,6 +319,7 @@ public sealed partial class ClientSession
         }
         pet.Equipment.Remove(cell);
         ReceiveIntoBag(piece.Name, piece.Photo, 1, "(pet gear off)", piece);
+        pet.Hp = Math.Min(pet.Hp, PetStats(pet).MaxHp); // a nameplate's HP goes with it
         Save();
         UpdatePet(PetProperties(pet));
         SendPetInfo(pet);

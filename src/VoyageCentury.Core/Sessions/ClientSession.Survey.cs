@@ -156,11 +156,14 @@ public sealed partial class ClientSession
         return true;
     }
 
+    internal static bool IsDiscoveryChart(string key)
+        => key.StartsWith("IDName000043", StringComparison.Ordinal) && int.TryParse(key.AsSpan(10), out int n) && n is >= 4379 and <= 4387;
+
     // Glint charts are permanent navigation aids. No dig maps or proofs are created.
     private bool ReadDiscoveryChart(string key)
     {
-        if (!key.StartsWith("IDName000043", StringComparison.Ordinal) || !int.TryParse(key.AsSpan(10), out int n)
-            || n is < 4379 or > 4387) return false;
+        if (!IsDiscoveryChart(key)) return false;
+        int n = int.Parse(key.AsSpan(10));
         string place = n switch
         {
             4379 => "Athens", 4380 => "Venice", 4381 => "Barcelona", 4382 => "London", 4383 => "Accra",

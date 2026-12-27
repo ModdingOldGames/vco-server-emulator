@@ -88,7 +88,8 @@ public sealed partial class ClientSession
     public void WearWeapon()
     {
         if (!WearRoll() || !Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return;
-        foreach ((int slot, ItemStack item) in worn.Where(pair => GearClass(pair.Value.Name) == 1).ToList())
+        // two weapons: only the one that struck
+        foreach ((int slot, ItemStack item) in worn.Where(pair => GearClass(pair.Value.Name) == 1 && pair.Key == ViewId.OffHandSlot == _offHandBlow).ToList())
             WearDown(slot, item, 1);
     }
 
@@ -100,6 +101,13 @@ public sealed partial class ClientSession
             WearDown(slot, item, 1);
     }
 
+    /// <summary>Clothes and hats: what the Sewing care stunts (US_SEWING2, US_SEWING3) look after. 0.70 says "armor"; hats wear
+    /// as clothes do and nothing looked after them until 2026-12-26 [server].</summary>
+    public static bool SewnGear(string name) => ItemCatalog.Number(name, "Kind") is >= 3 and <= SewnGearLastKind;
+
+    /// <summary>ItemCatalog kinds 3 (clothes) to this one (4, hats).</summary>
+    public const int SewnGearLastKind = 4;
+
     private bool WearRoll()
     {
         double chance = Yard.Rules.WearChance;
@@ -108,7 +116,7 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// Takes <paramref name="points"/> of DFG from one worn copy (the sewing and foundry care stunts, US_SEWING2 / US_FOUNDRY2,
-    /// spare clothes and weapons 5 % a level; Fishing Net Maintenance, US_HALIEUTICS3, spares a fishing net 5 % a level:
+    /// spare clothes and hats, and weapons, 5 % a level; Fishing Net Maintenance, US_HALIEUTICS3, spares a fishing net 5 % a level:
     /// Suspend.ini "The waste will decrease by 5% for each upgrade of the skill" [client text], IGG GM post 2007-12 "-5%
     /// durability loss per level" [high]), refreshes its DFG and warns at the alert line and at 0. False when it had none left.
     /// </summary>
@@ -120,7 +128,7 @@ public sealed partial class ClientSession
         if (NeverWears(item.Name)) return true;
         if (max <= 0 || before <= floor || points <= 0) return false;
         int kind = ItemCatalog.Number(item.Name, "Kind");
-        int care = kind == 3 ? UniqueSkillLevel("US_SEWING2") : kind is >= 5 and <= 8 ? UniqueSkillLevel("US_FOUNDRY2")
+        int care = SewnGear(item.Name) ? UniqueSkillLevel("US_SEWING2") : kind is >= 5 and <= 8 ? UniqueSkillLevel("US_FOUNDRY2")
             : FishingNet(item.Name) ? UniqueSkillLevel("US_HALIEUTICS3") : 0;
         if (care > 0 && Random.Shared.Next(100) < 5 * care) return true;
         item.Wear = Math.Min(max - floor, item.Wear + points);

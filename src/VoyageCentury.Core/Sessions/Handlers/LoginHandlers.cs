@@ -35,6 +35,7 @@ public sealed class LoginHandler : IMessageHandler
         // the OpenVCO client names its language in the login tail (docs/i18n.md); the original clients send it empty
         session.Language = ClientPackets.LoginLanguage(reader.Data);
         ProvisionBot(session, reader.Data, characters);
+        if (session.IsBot && characters.Count(character => BotLooks.Settle(character, session.Context.Data, session.Context.Settings.CharacterModels)) > 0) session.Context.Accounts.Save();
         // rig and base body follow the head's sex (CharacterSex); characters made with older creation tables are corrected
         if (characters.Count(character => CharacterSex.Repair(character, session.Context.Data.Creation)) > 0) session.Context.Accounts.Save();
         Log.Info(session.Tag, $"Login ({session.ClientVersion}), account key {session.Account}, {characters.Count} character(s)");
@@ -204,14 +205,7 @@ public sealed class EnterWorldHandler : IMessageHandler
         if (account.StartsWith(BotPrefix, StringComparison.Ordinal))
         {
             session.IsBot = true;
-            int face = creation.Faces[Math.Min(1, creation.Faces.Count - 1)].Id;
-            session.BeginWorld(new CharacterRecord
-            {
-                Name = account,
-                Role = CharacterSex.RoleFor(CharacterSex.IsFemale(face, 0)),
-                Face = face,
-                Body = creation.Bodies[Math.Min(1, creation.Bodies.Count - 1)].Id,
-            }, persistent: false);
+            session.BeginWorld(BotLooks.Hosted(account, session.Context.Data, session.Context.Settings.CharacterModels), persistent: false);
             return;
         }
 

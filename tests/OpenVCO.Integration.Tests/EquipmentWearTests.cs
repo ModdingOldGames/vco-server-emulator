@@ -326,7 +326,7 @@ public sealed class EquipmentWearTests
         client.Say("/skill sword 5");
         client.Say("/skill alchemy 3");
         client.Say("/skill sewing 3");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_SEWING is now level"), Wait), "no /skill answer");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "Sewing is now level"), Wait), "no /skill answer");
         List<(int, string)> Worn() => OnServer(client, s => s.Bags[ViewId.Equipped].OrderBy(p => p.Key).Select(p => (p.Key, p.Value.Name)).ToList());
         void Wear(string item) => OnServer(client, s =>
         {
@@ -417,7 +417,7 @@ public sealed class EquipmentWearTests
         });
         client.Say("/skill mining 80");
         client.Say("/skill sword 5");
-        Assert.True(await client.PumpUntilAsync(() => Heard(client, "SKILL_MINING is now level"), Wait), "no /skill answer");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "Mining is now level"), Wait), "no /skill answer");
         // A mining node with ores above level 3 (Athens's suburb yields levels 1-3 only since the world research).
         ResourceNode node = Gameplay.Nodes.Where(n => n.Skill == "SKILL_MINING" && n.Yields.Any(y => y.Level > 3)).OrderBy(n => n.Scene == 1024999 ? 0 : 1).First();
         HashSet<string> high = node.Yields.Where(y => y.Level > 3).Select(y => y.Item).ToHashSet();

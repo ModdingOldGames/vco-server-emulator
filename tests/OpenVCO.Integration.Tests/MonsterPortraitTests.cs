@@ -4,14 +4,13 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// NPC-01: every monster's target frame shows a portrait. The portrait is TEXTURES/interface/icon/&lt;Photo&gt;.tga; ten 0.70
-/// monster models have no icon, so MonsterPortraits lends them one (Sealed Firewolf Leader and Black Widow were empty).
+/// NPC-01: every monster's target frame shows a portrait. The portrait is TEXTURES/interface/icon/&lt;Photo&gt;.tga; where 0.70 has
+/// none, MonsterPortraits lends the same creature's, or the client draws the model itself (its CreaturePortraits), which needs a
+/// model file and a number of the people (32xxxxx) or creatures (33xxxxx).
 /// </summary>
 [Collection("server")]
 public sealed class MonsterPortraitTests
 {
-    /// <summary>No picture fits yet (docs/backlog.md).</summary>
-    private static readonly HashSet<int> Open = [3324246];
     private readonly ServerFixture _fixture;
 
     public MonsterPortraitTests(ServerFixture fixture) => _fixture = fixture;
@@ -19,12 +18,23 @@ public sealed class MonsterPortraitTests
     private static bool HasIcon(int id) =>
         Directory.EnumerateFiles(Path.Combine(TestEnvironment.ClientPath!, "resource", "TEXTURES", "interface", "icon"), id + ".*").Any();
 
+    /// <summary>The client's rule (CreaturePortraits.Creature), and the model's definition is there.</summary>
+    private static bool Drawable(int model)
+    {
+        int series = model;
+        while (series >= 10000000) series /= 10;
+        return series / 100000 is 32 or 33 && File.Exists(Path.Combine(TestEnvironment.ClientPath!, "resource", "ini", "objects", model + ".ini"));
+    }
+
     [Client070InstallFact]
     public void Every_monster_has_a_portrait()
     {
         Assert.NotNull(_fixture.Server);
         var monsters = _fixture.Server!.Context.Data.Monsters.Values;
-        var empty = monsters.Where(m => !Open.Contains(m.Model) && !HasIcon(MonsterPortraits.Of(m.Model)))
+        var drawn = monsters.Select(m => m.Model).Distinct().Where(model => !HasIcon(MonsterPortraits.Of(model))).ToList();
+        Assert.All(drawn, model => Assert.Equal(model, MonsterPortraits.Of(model))); // the client draws the model of the creature itself
+        Assert.Contains(3324246, drawn); // Mayan Grave Robber
+        var empty = monsters.Where(m => drawn.Contains(m.Model) && !Drawable(m.Model))
             .GroupBy(m => m.Model).Select(g => $"{g.Key} {g.First().Name} (x{g.Count()})").ToList();
         Assert.True(monsters.Count > 1000);
         Assert.True(empty.Count == 0, "no portrait: " + string.Join(", ", empty));
@@ -42,7 +52,7 @@ public sealed class MonsterPortraitTests
         foreach (string name in new[] { "Sealed Firewolf Leader", "Black Widow" })
         {
             var m = monsters.First(x => x.Name == name);
-            Assert.True(HasIcon(MonsterPortraits.Of(m.Model)), name);
+            Assert.True(HasIcon(MonsterPortraits.Of(m.Model)) || Drawable(m.Model), name);
         }
     }
 }

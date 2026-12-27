@@ -142,6 +142,7 @@ public sealed partial class Generator
         if (Is070)
         {
             ApplyBboNpcs070();
+            MergeDoubledPersons070();
             ApplyBboMonsterHp070();
             ApplyBboGuardsAndPlants070();
             AddQuestTargetSpawns070();
@@ -155,10 +156,14 @@ public sealed partial class Generator
         {
             ApplyBboLiveShops070();
             ApplyBboSurveyShops070();
+            TakeUselessDrawingsOffShelves();
+            SellQuestDrawings();
         }
         FillLabourTwinArticles();
         ApplyBotEconomyGatherables();
         if (Is070) ApplyRebornClothes();
+        if (Is070) ApplyCompanyArticles();
+        if (Is070) ApplyPairWeapons();
         if (Is070) SellShipbuilderHammers();
         ApplyWearableAppearance070();
         ApplyItemModelAudit070();
@@ -166,6 +171,7 @@ public sealed partial class Generator
         ApplyBboAtlas070();
         ApplyPictureFixes070();
         ApplyDiscoveryPictures070();
+        if (Is070) ApplyNpcLooks070();
         // personal names and titles, after every NPC pass (docs/npc-names.md)
         NameNpcs070();
         // the owner's pacing trims, after every pass that writes quests and item stats (docs/design/quest-gaps.md)
@@ -175,9 +181,17 @@ public sealed partial class Generator
         PlaceExitsAtWorldPins070();
         // last: nothing placed above depends on the metre or two a marker steps out of its wall
         StandMarkersOnTheGround();
+        if (Is070) AddJejudoWolves070();
+        if (Is070) AddQuestMonsters070();
+        if (Is070) FillEmptyGround070();
         if (Is070) ApplyRepeatableTaskPay070();
         if (Is070) GradeMonsterDrops(); // every loot table is final
         if (Is070) AddPartnerReward(752, "ZZB001846", "ZZB001352"); // Carol Robe (Ordinary): the reward text names the woman's only
+        if (Is070) AddPartnerReward(848, "ZZB001398", "ZZB001482"); // Sapphire Headdress: the other lines of this choice have both cuts, this one the man's only
+        if (Is070) ApplyOutfitProfessions070();
+        if (Is070) ApplyDecidedPrices();
+        if (Is070) ApplyCreatureLooks070(); // the look alone: everything above went by the old numbers
+        MarkTwoHandedWeapons(); // every weapon's model is final
         WriteAll();
     }
 

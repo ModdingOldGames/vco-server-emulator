@@ -201,8 +201,10 @@ Fishing is done from your ship in the offshore waters around the ports.
   and up *(est.)*.
 - Fit the net in port: right-click it in your bag (or drop it on the ship window's net cell). A net carried in the
   bag also works.
-- Sail into offshore waters, stop and use **Search**. The net goes over the side and the casts repeat on their own
-  while the ship lies still; moving, leaving the waters or running out of SP or room hauls it in.
+- Sail into offshore waters, stop and use **Fish** in the Command window (Ctrl+A) under At Sea, or drag it onto your
+  sea bar; the Harvest script (the script menu on the minimap frame) fishes too. The net goes over the side and the
+  casts repeat on their own while the ship lies still; moving, leaving the waters or running out of SP or room hauls
+  it in.
 - Each cast wears the net by 1 point. **Fishing Practice** adds 20 ship load per level, so you can carry more fish.
 - Now and then a successful catch also brings up a [[item:CJ002333|Pearl]] (about 2%) or a [[item:CJ002334|Black Pearl]]
   (about 0.5%) *(est.)*. Together with Rare Gold they buy jewels at the jewel exchange (see [[guide:instances|Instances]]).
@@ -273,7 +275,8 @@ The Profession Mentor's task [[quest:746|Collect Special Plants]] is an exceptio
    and needs Botany Study at the seed's level and a hoe that reaches it.
 2. Sowing always takes (BBO never failed one in 113 sowings) and gives the full work EXP of the seed's level.
 3. The plant is ripe after **20 minutes** of real time. For 5 minutes after that only you can harvest it *(est.)*; 30
-   minutes later (35 minutes after ripening) it withers *(est.)*.
+   minutes later (35 minutes after ripening) it withers *(est.)*. The 35 minutes run only while you are in the game:
+   plants that ripen while you are away wait for you, and nobody else can harvest them.
 4. Click a ripe plant to harvest: 1-2 crops and 1 seed for the next sowing, taken from the Pick Up window. Harvesting
    costs no SP and gives no EXP.
 

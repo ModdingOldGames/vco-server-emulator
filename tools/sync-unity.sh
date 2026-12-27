@@ -23,6 +23,11 @@ if [ -f "$ROOT/data/game/generated/server-articles.json" ]; then
   cp "$ROOT/data/game/generated/server-articles.json" "$UNITY/Assets/StreamingAssets/OpenVCO/"
 fi
 
+# What the skills of articles do, for their tooltips (OpenVCO.Formats.I18n.ArticleSkill): keys and numbers only.
+if [ -f "$ROOT/data/game/generated/article-skills.json" ]; then
+  cp "$ROOT/data/game/generated/article-skills.json" "$UNITY/Assets/StreamingAssets/OpenVCO/"
+fi
+
 # The list of the townsfolk's voices (docs/voices.md); the clips themselves lie in the client only.
 mkdir -p "$UNITY/Assets/StreamingAssets/OpenVCO/voices"
 cp "$ROOT/data/voices/voices.csv" "$UNITY/Assets/StreamingAssets/OpenVCO/voices/"
@@ -34,7 +39,7 @@ I18N="$UNITY/Assets/StreamingAssets/OpenVCO/i18n"
 for lang in de fr es tr zh; do
   mkdir -p "$I18N/$lang"
   rm -f "$I18N/$lang"/*.json
-  for f in client-ui names system strings-by-english hover-by-english goods; do
+  for f in client-ui company-quests names system strings-by-english hover-by-english goods; do
     [ -f "$ROOT/data/i18n/$lang/$f.json" ] && cp "$ROOT/data/i18n/$lang/$f.json" "$I18N/$lang/" || true
   done
   for f in strings names; do

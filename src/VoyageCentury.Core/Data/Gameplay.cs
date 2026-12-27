@@ -26,6 +26,9 @@ public sealed class OutfitDrop
 
     /// <summary>The pieces a finder of this sex can get.</summary>
     public List<string> For(bool female) => Items.Where(item => ItemSex.Fits(ItemCatalog.NeedSex(item), female)).ToList();
+
+    /// <summary>As above, for a bot: of its own profession only.</summary>
+    public List<string> For(bool female, int route) => For(female).Where(item => ProfessionOutfits.Fits(item, route)).ToList();
 }
 
 public sealed class NodeYield

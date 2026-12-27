@@ -121,6 +121,7 @@ public sealed class PetCatalog
                 ["Weight"] = (double)item.Weight,
                 ["Level"] = (long)Math.Max(1, item.PetLevel),
             };
+            if (item.Kind == PetItemKind.Equipment) props[item.Key]["PetGear"] = item.GearText;
         }
         return props;
     }
@@ -265,7 +266,8 @@ public sealed class PetSpecies
     public string Bait { get; set; } = "";
     public bool EatsMeat { get; set; }
     public int Model { get; set; }
-    /// <summary>Pet bar / window portrait: the creature picture TEXTURES/interface/icon/&lt;model&gt; where the client has one.</summary>
+    /// <summary>Pet bar / window portrait: the creature picture TEXTURES/interface/icon/&lt;model&gt; where the client has one,
+    /// else the one of the model whose mesh it draws (MonsterPortraits). Never the whistle's icon: that is PetItem.Photo.</summary>
     public int Photo { get; set; }
     public int Scene { get; set; }
     public float X { get; set; }
@@ -317,6 +319,12 @@ public sealed class PetItem
     public int PetLevel { get; set; }
     public Dictionary<string, int> Stats { get; set; } = [];
     public bool Sold { get; set; }
+
+    /// <summary>What a piece of pet gear does, for its tooltip (property PetGear): cell, pet level, then HP, attack, defence, hit, dodge.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string GearText => string.Join(":", new[] { Slot, PetLevel }.Concat(GearStats.Select(stat => Stats.GetValueOrDefault(stat))));
+
+    private static readonly string[] GearStats = ["MaxHp", "Attack", "Defence", "Hit", "Dodge"];
 }
 
 public sealed class PetSkillDefinition

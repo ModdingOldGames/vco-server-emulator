@@ -51,7 +51,7 @@ public static class OwnedFullPrice
 
     /// <summary>Everything a character keeps: worn, bag tabs, ship pages and hold (all in Bags), warehouse, parcels not fetched
     /// yet, the ship's fittings and the pets. A booth shows stacks of the bag and has none of its own.</summary>
-    private static IEnumerable<ItemStack?> StacksOf(CharacterRecord c)
+    internal static IEnumerable<ItemStack?> StacksOf(CharacterRecord c)
         => (c.Items?.Values ?? Enumerable.Empty<ItemStack>())
             .Concat((c.Bags ?? []).Values.Where(bag => bag != null).SelectMany(bag => bag.Values))
             .Concat(c.Warehouse?.Values ?? Enumerable.Empty<ItemStack>())
@@ -92,5 +92,9 @@ public sealed partial class AccountRecord : IJsonOnDeserializing
     /// <summary>Step of <see cref="OwnedFullPrice"/> the shared storage is at.</summary>
     public int FullPriceVersion { get; set; } = OwnedFullPrice.Current;
 
-    void IJsonOnDeserializing.OnDeserializing() => FullPriceVersion = 0;
+    void IJsonOnDeserializing.OnDeserializing()
+    {
+        FullPriceVersion = 0;
+        DrawingRefundVersion = 0;
+    }
 }

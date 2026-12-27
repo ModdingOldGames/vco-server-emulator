@@ -42,7 +42,7 @@ public static partial class GuideTables
                 string first = info.Levels.Count > 0 ? info.Levels[0] : "";
                 string last = info.Levels.Count > 0 ? info.Levels[^1] : "";
                 rows.Add([context.Name(info.Key), EconSkill(context, skill), info.MaxLevel,
-                    info.CooldownSeconds > 0 ? $"active, {info.SpCost} SP, {info.CooldownSeconds} s" : "passive",
+                    info.CooldownSeconds > 0 ? $"active, {info.SpCost} SP, {ClientSession.UniqueSkills.First(d => d.Key == info.Key).CooldownText(info.MaxLevel)}" : "passive",
                     first, info.MaxLevel > 1 ? last : ""]);
             }
         return Table(["Stunt", "Skill", "Max level", "Use", "Level 1", "Top level"], rows);

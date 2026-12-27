@@ -361,15 +361,19 @@ namespace OpenVCO.Formats.Scenes
             IReadOnlyList<RoomFile> camps = On(raw.SceneId);
             if (camps.Count == 0) return raw;
             if (Grids.TryGetValue(raw.SceneId, out var had) && had.Raw == raw && had.Camps == camps) return had.Closed;
-            NavGrid closed = raw.WithSmallThings(camps.Select(c => (c.MapX, c.MapZ, c.Radius + 1)), (x, z) =>
+            NavGrid closed = Close(raw, camps);
+            Grids[raw.SceneId] = (raw, camps, closed);
+            return closed;
+        }
+
+        /// <summary>The grid without the ground these camps stand on.</summary>
+        public static NavGrid Close(NavGrid raw, IReadOnlyList<RoomFile> camps)
+            => raw.WithSmallThings(camps.Select(c => (c.MapX, c.MapZ, c.Radius + 1)), (x, z) =>
             {
                 foreach (RoomFile c in camps)
                     foreach (RoomBlock b in c.Blocks) if (b.Distance(x, z) < RoomFile.Shoulder) return true;
                 return false;
             });
-            Grids[raw.SceneId] = (raw, camps, closed);
-            return closed;
-        }
     }
 
     /// <summary>The rooms this process knows, by number. Both the server and the client fill it when they start.</summary>

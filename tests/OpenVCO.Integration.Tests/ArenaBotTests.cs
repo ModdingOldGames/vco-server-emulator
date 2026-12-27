@@ -251,6 +251,29 @@ public sealed class ArenaBotTests
         await AssertVanishedAsync(run, [bot], client);
     }
 
+    [Client070InstallFact]
+    public async Task A_skill_strikes_the_arena_bot_and_not_the_monster_beside_him()
+    {
+        using var clock = new ArenaClock(prep: 2, rounds: 1, match: 600);
+        await using Run run = await StartAsync();
+        (GameClient client, _) = await JoinAsync(run, "pvpskill1", "Retiarius");
+        using GameClient owner = client;
+        client.Say("/cmd Arena land");
+        ArenaDirectory.ArenaMatch match = await MatchAsync(run, "Retiarius", client, TimeSpan.FromSeconds(120));
+        Assert.True(await WaitAsync(() => run.Locked(() => GameClock.TickCount64 >= match.FightFrom), TimeSpan.FromSeconds(20), client));
+        ClientSession me = run.Session("Retiarius");
+        (ClientSession bot, MonsterDefinition beast) = run.Locked(() =>
+        {
+            ClientSession rival = match.OtherSide(me)![0];
+            (float x, float z) = rival.Mover!.Now();
+            me.MoveTo(x + 1, z);
+            LandSkillTests.Arm(me, "US_SWORD1");
+            return (rival, LandSkillTests.MonsterBeside(run.Context, me, 899_100_002));
+        });
+        await WaitAsync(() => false, TimeSpan.FromSeconds(2), client);
+        await LandSkillTests.StrikesFollowTheTargetAsync(client, me, bot, beast, run.Context.World);
+    }
+
     /// <summary>ARENA-01: a player strong in body for his total level gets a rival like him; the battle track plays from "Fight!"
     /// to the end, not in the preparation.</summary>
     [Client070InstallFact]

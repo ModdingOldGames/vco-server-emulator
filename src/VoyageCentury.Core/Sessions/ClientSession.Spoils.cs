@@ -88,6 +88,15 @@ public sealed partial class ClientSession
         SendSpoils();
     }
 
+    /// <summary>One more article on the corpse of a kill, shown at once (a sure trophy that found no room in the bag).</summary>
+    private void AddSpoil(MonsterDefinition monster, string item)
+    {
+        int slot = Enumerable.Range(1, SpoilsSlots).FirstOrDefault(s => !_spoils.ContainsKey(s));
+        if (slot == 0 || IsBot) return;
+        _spoils[slot] = new Spoil { Item = item, Amount = 1, Monster = monster.Id, Copy = Copy };
+        SendSpoils();
+    }
+
     private float CorpseDistance(MonsterDefinition monster, int copy)
     {
         if (Mover == null) return 0f;
@@ -185,7 +194,7 @@ public sealed partial class ClientSession
         if (!_spoils.Values.Any(s => !s.Held)) return;
         Send(ViewPackets.Create(SpoilsView, SpoilsSlots), "(spoils view)");
         foreach ((int slot, Spoil spoil) in _spoils.Where(pair => !pair.Value.Held))
-            Send(ViewPackets.AddItem(SpoilsView, slot, ItemProperties(new ItemStack { Name = spoil.Item, Photo = Context.Data.PhotoOf(spoil.Item), Amount = spoil.Amount }, slot)), "(spoil)");
+            Send(ViewPackets.AddItem(SpoilsView, slot, ItemProperties(new ItemStack { Name = spoil.Item, Photo = Context.Data.PhotoOf(spoil.Item), Amount = spoil.Amount, Found = FoundGoods.Is(spoil.Item) }, slot)), "(spoil)");
     }
 
     /// <summary>"Select 25 &lt;how&gt; &lt;slot&gt;": take that spoil into the bag (the "[Gain]" notice); the last one taken closes the

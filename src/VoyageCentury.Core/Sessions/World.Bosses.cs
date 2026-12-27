@@ -124,7 +124,7 @@ public sealed partial class World
     {
         int woken = 0;
         long now = GameClock.TickCount64;
-        foreach (MonsterDefinition add in _context.Data.Monsters.Values.Where(m => m.SummonedBy == rule.Key && m.Scene == boss.Scene).OrderBy(m => m.Id).ToList())
+        foreach (MonsterDefinition add in _context.Data.Monsters.InScene(boss.Scene).Where(m => m.SummonedBy == rule.Key).OrderBy(m => m.Id).ToList())
         {
             if (woken >= Math.Max(1, rule.SummonCount)) break;
             MonsterState state = Monster(add, copy);

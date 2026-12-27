@@ -120,6 +120,10 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>He wears a telescope that would do, but this ship cannot use it: what the ship lacks.</summary>
+    private string? WornTelescopeRefusal(int level)
+        => Character.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Where(item => TelescopeLevel(item.Name) >= level).Select(item => TelescopeRefusal(item.Name)).FirstOrDefault(words => words != null);
+
     /// <summary>The nine telescope levels of the 0.70 namelist (IDName00004798-4806: Telescope, Pilot, Guerrilla, Look Over,
     /// High Wind, Nightingale, Dawn, Dark Pupil, Starry Night = telescope 1-9, sfvc forum guide 2008 rows 11-19). Only the first
     /// has "Telescope" in its name, so the level comes from the key; other items named "... Telescope" count by their Level.
@@ -205,7 +209,7 @@ public sealed partial class ClientSession
             if (needed > 10)
                 SystemMessage("Your sailors cannot identify anything in these waters.");
             else if (EquippedTelescopeLevel < needed - 1)
-                SystemMessage($"Something glitters here, but it stays hidden: you need a telescope of level {needed - 1} or better.");
+                SystemMessage(WornTelescopeRefusal(needed - 1) ?? $"Something glitters here, but it stays hidden: you need a telescope of level {needed - 1} or better.");
             else
                 SystemMessage($"You need a level {DiscoveryBook.RequiredShipTier(needed)} ship with Maneuverability {DiscoveryBook.RequiredManoeuvrability(needed)} to discover what is here.");
             return;

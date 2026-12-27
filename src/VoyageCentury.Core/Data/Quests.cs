@@ -44,6 +44,42 @@ public enum QuestKind
     /// guardians first when it is guarded) and bring the find, &lt;see cref="QuestDefinition.Item"/&gt; when one is named, back
     /// (owner 2026-12-23).</summary>
     Dig = 13,
+    /// <summary>Sell <see cref="QuestDefinition.Count"/> x <see cref="QuestDefinition.Item"/>, bought goods, to the Trader
+    /// <see cref="QuestDefinition.Target"/> for more than they cost; done with the last sale (companies, 2026-12-26).</summary>
+    Sell = 14,
+    /// <summary>Win the sea battle <see cref="QuestDefinition.TargetName"/> beside allied ships (docs/design/organisations.md section 5).
+    /// Not built yet: QuestCompletability holds such a quest back.</summary>
+    Battle = 15,
+}
+
+/// <summary>Something the player can say to a <see cref="TalkNode"/>. To: the page it leads to, or "accept" (takes the quest),
+/// "done" (hands it in), "leave" (ends the talk).</summary>
+public sealed class TalkReply
+{
+    /// <summary>Offered only when this holds (<see cref="TalkVariant.When"/>); "" = always.</summary>
+    public string When { get; set; } = "";
+    public string Text { get; set; } = "";
+    public string To { get; set; } = "";
+    /// <summary>A word the character keeps (CharacterRecord.StoryChoices), for later quests to come back to; "" = nothing.</summary>
+    public string Remember { get; set; } = "";
+}
+
+/// <summary>What the NPC says instead when something is remembered. When: a word of CharacterRecord.StoryChoices ("letter-opened"), or
+/// a finished quest ("q9611604"); "!" in front turns it round.</summary>
+public sealed class TalkVariant
+{
+    public string When { get; set; } = "";
+    public string Says { get; set; } = "";
+}
+
+/// <summary>One page of a quest's conversation: what the NPC says and what can be answered. The first page is "start".</summary>
+public sealed class TalkNode
+{
+    public string Id { get; set; } = "";
+    public string Says { get; set; } = "";
+    /// <summary>Other words for the same page: the first that fits is said, none fitting <see cref="Says"/>.</summary>
+    public List<TalkVariant> Instead { get; set; } = [];
+    public List<TalkReply> Answers { get; set; } = [];
 }
 
 /// <summary>A quest article that drops while its Bring step is open (0.70 journal articles nobody sells or crafts).</summary>
@@ -52,6 +88,8 @@ public sealed class QuestDrop
     public string Item { get; set; } = "";
     /// <summary>Scenes whose monsters drop it; empty: any land monster.</summary>
     public List<int> Scenes { get; set; } = [];
+    /// <summary>Only this monster drops it (60701: Anubis); empty: every one of the scenes.</summary>
+    public string Monster { get; set; } = "";
     public int ChancePercent { get; set; }
 }
 
@@ -114,6 +152,8 @@ public sealed class QuestDefinition
     public List<int> PrerequisiteAny { get; set; } = [];
     /// <summary>Skill levels needed to accept, e.g. the merchant tasks' Purchasing (US_TRADE) level.</summary>
     public Dictionary<string, int> MinSkills { get; set; } = [];
+    /// <summary>At least one of these skills at its level: "Sewing, Forging or Ship Building above 89" of the 2008 guide (85802).</summary>
+    public Dictionary<string, int> MinAnySkill { get; set; } = [];
     /// <summary>Any one weapon skill (<see cref="QuestRewards.WeaponSkills"/>) at this level: the Ares tasks of the 17173 table
     /// (ares-gates-17173.csv). 0 = none asked.</summary>
     public int MinWeapon { get; set; }
@@ -180,8 +220,36 @@ public sealed class QuestDefinition
     /// <summary>Who takes the report of a Kill quest when it is not the giver ("sink five, then ask King in Dakar"); 0 = the giver.</summary>
     public int ReturnNpc { get; set; }
 
+    // ---- quests of the companies (data/game/company-quests.json, docs/design/organisations.md) ----
+    /// <summary>Key of the company the quest belongs to (companies.json); "" = none.</summary>
+    public string Company { get; set; } = "";
+    /// <summary>The rank in that company the quest is offered from; 0 = also to those who have not joined.</summary>
+    public int MinCompanyRank { get; set; }
+    /// <summary>Standing with the company it earns.</summary>
+    public int Standing { get; set; }
+    /// <summary>The rank it gives (1 = joining). Offered only when the standing reaches that rank with this quest's own.</summary>
+    public int CompanyRank { get; set; }
+    /// <summary>A choice: these quests are closed once this one is taken, and this one once one of them is.</summary>
+    public List<int> Excludes { get; set; } = [];
+    /// <summary>The offer as a conversation; empty = the usual offer page.</summary>
+    public List<TalkNode> OfferTalk { get; set; } = [];
+    /// <summary>The conversation that hands the quest in; empty = handed in by the click on the NPC.</summary>
+    public List<TalkNode> DoneTalk { get; set; } = [];
+    /// <summary>What the giver says while the quest is open, while a skill is still too low, and what the one who takes it says
+    /// when the silver (Fee) is not there.</summary>
+    public string Waiting { get; set; } = "";
+    public string TooSoon { get; set; } = "";
+    public string TooPoor { get; set; } = "";
+    /// <summary>A step that ends by itself where it is done (the last ship sunk, the find dug up) and starts <see cref="Next"/>.</summary>
+    public bool OnTheSpot { get; set; }
+    /// <summary>What has to be built before the quest can be played; it is held back until this is empty (QuestCompletability).</summary>
+    public string WaitsFor { get; set; } = "";
+
     public int ReturnTo => Kind switch
     {
+        QuestKind.Sell => 0,
+        _ when OnTheSpot => 0,
+        QuestKind.Battle => ReturnNpc != 0 ? ReturnNpc : Giver,
         QuestKind.Kill when ReturnNpc != 0 => ReturnNpc,
         QuestKind.Kill or QuestKind.Visit or QuestKind.Earn or QuestKind.Skill or QuestKind.Rank or QuestKind.Level or QuestKind.Learn or QuestKind.Deposit => Giver,
         _ => Target != 0 ? Target : Giver,
@@ -201,11 +269,18 @@ public sealed class QuestBook
 
     private readonly Dictionary<int, QuestDefinition> _byId;
 
+    /// <summary>A book of these quests alone, beside the server's own (for checks of a quest that is not in the data).</summary>
+    public static QuestBook Of(IEnumerable<QuestDefinition> quests) => new(quests.ToList(), []);
+
     private QuestBook(List<QuestDefinition> quests, Dictionary<int, FormerDemand> former)
     {
         Quests = quests;
         _byId = quests.ToDictionary(quest => quest.Id);
         ByGiver = quests.Where(quest => quest.Giver != 0).ToLookup(quest => quest.Giver);
+        // a choice closes both ways, whichever of the two names the other
+        foreach (QuestDefinition quest in quests)
+            foreach (int other in quest.Excludes)
+                if (_byId.TryGetValue(other, out QuestDefinition? closed) && !closed.Excludes.Contains(quest.Id)) closed.Excludes.Add(quest.Id);
         Predecessors = ChainPredecessors(quests, _byId);
         foreach ((int id, FormerDemand demand) in former)
             if (_byId.TryGetValue(id, out QuestDefinition? quest)) _former[id] = (demand.Until, demand.Of(quest));
@@ -253,10 +328,13 @@ public sealed class QuestBook
                || !done(quest.Id) && quest.Prerequisites.Concat(Predecessors[quest.Id]).Any(id => done(id) && Find(id)?.Next == quest.Id);
     }
 
-    /// <summary>The skills a quest asks for: each of MinSkills, and the best weapon skill for MinWeapon (Key "").</summary>
+    /// <summary>The skills a quest asks for: each of MinSkills, of MinAnySkill the one nearest to its level, and the best weapon
+    /// skill for MinWeapon (Key "").</summary>
     public static IEnumerable<(string Key, int Have, int Want)> SkillGates(QuestDefinition quest, Func<string, int> level)
     {
         foreach ((string key, int want) in quest.MinSkills) yield return (key, level(key), want);
+        if (quest.MinAnySkill.Count > 0)
+            yield return quest.MinAnySkill.Select(any => (any.Key, Have: level(any.Key), Want: any.Value)).MaxBy(gate => gate.Have - gate.Want);
         if (quest.MinWeapon > 0) yield return ("", QuestRewards.WeaponSkills.Max(level), quest.MinWeapon);
     }
 
@@ -408,7 +486,21 @@ public sealed class QuestBook
                     Log.Warn("Quests", $"Could not read {generated}: {exception.Message}");
                 }
             }
-            Log.Info("Quests", $"{hand} hand-made + {quests.Count - hand} generated quest(s)");
+            int generatedOnes = quests.Count - hand;
+            string companies = Path.Combine(Path.GetDirectoryName(path)!, "company-quests.json");
+            if (File.Exists(companies))
+            {
+                try
+                {
+                    foreach (QuestDefinition quest in JsonSerializer.Deserialize<List<QuestDefinition>>(File.ReadAllText(companies), EmulatorSettings.Json) ?? [])
+                        if (quest.Id > 0 && ids.Add(quest.Id)) quests.Add(quest);
+                }
+                catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)
+                {
+                    Log.Warn("Quests", $"Could not read {companies}: {exception.Message}");
+                }
+            }
+            Log.Info("Quests", $"{hand} hand-made + {generatedOnes} generated + {quests.Count - hand - generatedOnes} company quest(s)");
             return Loaded[path] = new QuestBook(quests, FormerDemands(settings));
         }
     }

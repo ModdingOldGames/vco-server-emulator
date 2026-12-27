@@ -47,7 +47,7 @@ public sealed partial class ClientSession
         }
         cabin.Remove(index);
         Send(ViewPackets.RemoveItem(ViewId.Cargo, index), "(out of the cabin)");
-        if (!ReceiveUncapped(stack.Name, stack.Photo != 0 ? stack.Photo : Context.Data.PhotoOf(stack.Name), stack.Amount, "(out of the cabin)"))
+        if (!ReceiveUncapped(stack.Name, stack.Photo != 0 ? stack.Photo : Context.Data.PhotoOf(stack.Name), stack.Amount, "(out of the cabin)", TradeGoods(stack.Name) ? stack : null))
         {
             cabin[index] = stack;
             Send(ViewPackets.AddItem(ViewId.Cargo, index, ItemProperties(stack, index)), "(back to the cabin)");

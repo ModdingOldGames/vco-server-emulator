@@ -10,13 +10,14 @@ public readonly record struct WornLook(int Body, int TexColor, int Hat, int CapC
         var look = new WornLook(StarterClothes.BodyWithoutGarment(character), 0, 0, 0, 0, 0);
         if (character.Bags == null || !character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return look;
         bool female = CharacterSex.IsFemale(character);
-        foreach (ItemStack item in worn.OrderBy(pair => pair.Key).Select(pair => pair.Value))
+        foreach ((int slot, ItemStack item) in worn.OrderBy(pair => pair.Key))
         {
             int model = ItemCatalog.Number(item.Name, female ? "WearModelF" : "WearModel");
             if (model == 0) continue;
             int color = ItemCatalog.Number(item.Name, "WearColor");
             look = ItemCatalog.Text(item.Name, "WearProp") switch
             {
+                "RightHand" when slot == ViewId.OffHandSlot => look with { LeftHand = model },
                 "BodyType" => look with { Body = model, TexColor = color },
                 "Hat" => look with { Hat = model, CapColor = color },
                 "LeftHand" => look with { LeftHand = model },

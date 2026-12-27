@@ -11,6 +11,9 @@ public sealed partial class ClientSession
     private const int MaxArrivalChecks = 40;
     private const float ArrivalSlack = 1.5f;
 
+    /// <summary>The way a door of our own models looks, in tenths of a degree from north, clockwise.</summary>
+    internal static int OwnDoorFacing(SceneLink door) => door.Model is >= 4990000 and < 4995000 ? ((int)MathF.Round(door.Orient * 10f) % 3600 + 3600) % 3600 : 0;
+
     private static readonly string[] DoorProperties = ["Name", "X", "Y", "Z", "Orient"];
     private static bool _doorPropertiesReported;
 
@@ -28,6 +31,7 @@ public sealed partial class ClientSession
         if (InSeaCopyBattle) return;
         // the boarding deck (1016014, data of a Barcelona suburb way) has no exits: the fight ends it (BoardingDirectory)
         if (OnBoardingDeck) return;
+        if (ArenaShut) return;
         SendDock();
         List<SceneLink> doors = Links.InScene(Scene).Where(link => !(OnOcean && !link.Sail && link.Radius > 0f && link.TargetScene > 0)
             && (link.HasObject || ShowsGate(link))).ToList();
@@ -56,24 +60,20 @@ public sealed partial class ClientSession
             Send(ScenePackets.CreateObject(door.Id, ObjectKind.Door, DoorModel(door)), $"(door {door.Name})");
             Send(ScenePackets.ObjectProperties(door.Id, properties), $"(door {door.Name} properties)");
             // Placed as well: a client that builds the door before it reads X/Y/Z (0.70) would leave it at the origin.
-            Send(ScenePackets.PlaceObject(door.Id, door.X, door.Y, door.Z), $"(place door {door.Name})");
+            // The client turns an object by its placement only; our own doors (wall props) look away from their wall, 0.70's marks are round.
+            Send(ScenePackets.PlaceObject(door.Id, door.X, door.Y, door.Z, orient: OwnDoorFacing(door)), $"(place door {door.Name})");
             Send(ScenePackets.ShowObject(door.Id), $"(show door {door.Name})");
         }
     }
 
     /// <summary>
-    /// The object a door is drawn with: its own model, else the 0.70 instance gate 7000001 (effect\fuben: the light cone
-    /// with the turning ribbons) for the unmarked ways into, between and out of the floors of a land instance (Mallorca,
-    /// Crete Maze, Madagascar Cave, Taj Mahal, Imperial Mausoleum, Hurricane Island, Maya), else the ordinary gate
-    /// 4000190 (rc10 owner request: every dungeon portal looks like the BBO / 0.70 instance portal) [owner]. Objects
-    /// placed by the 0.70 data keep their model (the six Hurricane Island doors on the swamp beach stay 4000190).
+    /// The object a door is drawn with: its own model, else the ordinary gate 4000190, also for caves, mazes, their floors
+    /// and exits. Only the entrance to an instance copy is the 0.70 instance gate 7000001 (effect\fuben: the light cone with
+    /// the turning ribbons); its link names it (SceneLinks.AlignInstancePortals). 0.70 has the two objects for this and BBO
+    /// uses them so (owner 2026-12-26; replaces his rc10 wish that every dungeon door looks like the instance portal, with
+    /// which the open cave and the instance beside it could not be told apart).
     /// </summary>
-    private int DoorModel(SceneLink door)
-    {
-        if (door.HasObject) return door.Model;
-        InstanceData instances = InstanceDirectory.Of(Context).Data;
-        return instances.Of(door.Scene) != null || instances.Of(door.TargetScene) != null ? SceneLinks.InstancePortalModel : Links.GateModel;
-    }
+    private int DoorModel(SceneLink door) => door.HasObject ? door.Model : Links.GateModel;
 
     /// <summary>
     /// A walk-in exit on land (city gate, port gate, suburb road) is marked with the 0.70 gate object (4000190 "å¤§é—¨": the
@@ -153,12 +153,22 @@ public sealed partial class ClientSession
         if (StallOpen) return;
         if (SceneLocked()) return;
         if (OnBoardingDeck) return;
+        if (ArenaShut)
+        {
+            RefuseAt(link, "This way is closed.", SystemMessageKind.Information);
+            return;
+        }
         if (link.TargetScene <= 0 || !Context.Data.Scenes.Exists(link.TargetScene))
         {
             RefuseAt(link, link.Message.Length > 0 ? link.Message : "This way is closed.", SystemMessageKind.Information);
             return;
         }
         if (DoorStaysShut(link)) return;
+        if (link.When.Count > 0 && !RememberedAny(link.When))
+        {
+            RefuseAt(link, link.Message.Length > 0 ? link.Message : "This way is closed.", SystemMessageKind.Information);
+            return;
+        }
         if (link.RequiredItem.Length > 0 && OwnedAnywhere(link.RequiredItem) <= 0)
         {
             RefuseAt(link, link.Message.Length > 0 ? link.Message : $"You need the {Context.Data.NameOf(link.RequiredItem)} to pass.");

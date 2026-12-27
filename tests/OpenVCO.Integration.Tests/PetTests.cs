@@ -142,6 +142,49 @@ public sealed class PetTests
         Assert.Equal("Pet", ItemCatalog.Text(CanineFood, "GoodsType"));
     }
 
+    /// <summary>A pet is shown by its own portrait, never by the whistle; the whistle as an article keeps its icon.</summary>
+    [Client070InstallFact]
+    public void Every_species_has_a_portrait_and_every_whistle_its_own_icon()
+    {
+        string icons = Path.Combine(TestEnvironment.ClientPath!, "resource", "TEXTURES", "interface", "icon");
+        HashSet<int> articles = Pets.Items.Select(i => i.Photo).ToHashSet();
+        Assert.Equal(20, Pets.ByKey.Count);
+        foreach (PetSpecies species in Pets.ByKey.Values)
+        {
+            Assert.True(species.Photo == MonsterPortraits.Of(species.Model), $"{species.Name}: photo {species.Photo}, model {species.Model}");
+            Assert.True(Directory.EnumerateFiles(icons, species.Photo + ".*").Any(), $"{species.Name}: no icon {species.Photo}");
+            Assert.DoesNotContain(species.Photo, articles);
+            PetItem whistle = Pets.ItemsByKey[species.Whistle];
+            Assert.InRange(whistle.Photo, 190000, 199999);
+            Assert.Equal(whistle.Photo, Context.Data.PhotoOf(species.Whistle));
+        }
+    }
+
+    /// <summary>A Jackal tamed and put on the bar when its photo was the whistle's icon shows its portrait without any action.</summary>
+    [ClientInstallFact]
+    public async Task An_old_shortcut_shows_the_portrait_of_today()
+    {
+        using var client = await JoinAsync("petoldbar");
+        (string pet, string stranger, int whistle) = OnServer(client, s =>
+        {
+            PetRecord jackal = s.GivePet("IDName_Pet0040")!;
+            s.Character.Shortcuts.Clear();
+            s.Character.Shortcuts[4] = new ShortcutEntry { Kind = ClientSession.PetShortcutKind, Name = jackal.Id + ":190841" };
+            s.Character.Shortcuts[5] = new ShortcutEntry { Kind = ClientSession.PetShortcutKind, Name = "gone:190841" };
+            s.SendShortcuts();
+            var inBag = s.PetWhistles().Single();
+            Assert.Equal(Context.Data.PhotoOf(inBag.Whistle.Name), inBag.Whistle.Photo);
+            s.ManagePets("add", inBag.Slot.ToString(), [inBag.Whistle.Name]);
+            s.SendShortcuts();
+            return (jackal.Id + ":3300058", "gone:190841", inBag.Whistle.Photo);
+        });
+        Assert.NotEqual(3300058, whistle);
+        List<string> Names() => client.World.Table("Shortcut")?.Rows.Select(r => Convert.ToString(r[2])!).ToList() ?? [];
+        Assert.True(await client.PumpUntilAsync(() => Names().Contains(pet), Wait), string.Join(",", Names()));
+        Assert.Contains(stranger, Names());
+        Assert.True(await GetAsync(client, m => m.Text.StartsWith("scPetRoster ") && m.Text.Contains(",0,3300058,")));
+    }
+
     // ---------------------------------------------------------------- taming
 
     [ClientInstallFact]
@@ -297,6 +340,46 @@ public sealed class PetTests
         Assert.True(await HearAsync(client, "still recovering"));
     }
 
+    /// <summary>Soldier96, 2026-12-26: "pet equipment gives no stats". It did, and nothing said so: each kind of piece reaches
+    /// the pet's values and the window at once, the window is told the gear's part, and the article itself says what it gives.</summary>
+    [ClientInstallFact]
+    public async Task Pet_gear_counts_at_once_and_says_what_it_gives()
+    {
+        using GameClient client = await JoinAsync("petgear");
+        await GoAsync(client, AthensSuburb);
+        string[] info = OnServer(client, s =>
+        {
+            PetRecord fox = s.GivePet(RedFox)!;
+            fox.Level = 100;
+            s.SummonPet(fox);
+            fox.Gorge = Pets.Rules.FullFrom;
+            var bare = s.PetStats(fox);
+            var expected = new Dictionary<string, int>();
+            foreach (int slot in new[] { 0, 1, 2, 4 })
+            {
+                PetItem piece = Pets.Items.First(i => i.Kind == PetItemKind.Equipment && i.Slot == slot && i.Sold);
+                foreach ((string stat, int add) in piece.Stats) expected[stat] = expected.GetValueOrDefault(stat) + add;
+                s.GiveItem(piece.Key, 1);
+                (int index, ItemStack stack) = s.Items.First(p => p.Value.Name == piece.Key);
+                Assert.Equal(piece.GearText, ClientSession.ItemProperties(stack, index)["PetGear"]);
+                Assert.True(s.EquipPet(index));
+            }
+            var worn = s.PetStats(fox);
+            Assert.Equal(expected["MaxHp"], worn.MaxHp - bare.MaxHp);
+            Assert.Equal(expected["Hit"], worn.Hit - bare.Hit);
+            Assert.Equal(expected["Dodge"], worn.Dodge - bare.Dodge);
+            Assert.True(worn.Attack > bare.Attack && worn.Defence > bare.Defence);
+            Assert.Equal(bare, s.PetStats(fox, gear: false));
+            // the nameplate's HP goes with it
+            fox.Hp = worn.MaxHp;
+            Assert.True(s.UnequipPet(2));
+            Assert.Equal(bare.MaxHp, fox.Hp);
+            return new[] { "0", (worn.Attack - bare.Attack).ToString(), (worn.Defence - bare.Defence).ToString(), expected["Hit"].ToString(), expected["Dodge"].ToString() };
+        });
+        Assert.True(await GetAsync(client, m => m.Text.StartsWith("scPetInfo ") && m.Text.Split('\b') is { Length: 43 } f
+            && f[37..42].SequenceEqual(info) && f[42].Split('|').Length == 3 && f[42].Contains("0=0:")), "the window is not told the gear's part");
+    }
+
     [ClientInstallFact]
     public async Task Skill_books_gear_and_the_pet_bar_slots()
     {
@@ -337,6 +420,140 @@ public sealed class PetTests
     // ---------------------------------------------------------------- the pet in the world
 
     [ClientInstallFact]
+    public async Task A_pet_goes_round_a_wall_to_its_owner()
+    {
+        using GameClient owner = await JoinAsync("petwalker");
+        await GoAsync(owner, AthensSuburb);
+        // two open places with something in between and a way round it of at most 30 m
+        (float X, float Z, float ToX, float ToZ) spot = OnServer(owner, s =>
+        {
+            var grid = s.MovementGrid!;
+            (float px, float pz) = s.Mover!.Now();
+            (int cx, int cz) = grid.Cell(px, pz);
+            for (int r = 0; r < 120; r++)
+                for (int k = 0; k < 8 * r; k++)
+                {
+                    double angle = 2 * Math.PI * k / (8 * r);
+                    (float x, float z) = grid.Center(cx + (int)(r * Math.Cos(angle)), cz + (int)(r * Math.Sin(angle)));
+                    if (!grid.IsWalkable(x, z) || !grid.IsWalkable(x + 1.5f, z)) continue;
+                    foreach ((float dx, float dz) in new[] { (12f, 0f), (-12f, 0f), (0f, 12f), (0f, -12f) })
+                    {
+                        (float tx, float tz) = (x + dx, z + dz);
+                        if (!grid.IsWalkable(tx, tz) || grid.LineOfSight(x, z, tx, tz) || grid.LineOfSight(x + 1.5f, z, tx, tz)) continue;
+                        if (grid.FindPath(x, z, tx, tz, maxExpanded: 1024) is not { Count: > 1 } path) continue;
+                        float way = 0f;
+                        (float ax, float az) = (x, z);
+                        foreach ((float bx, float bz) in path) { way += MathF.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)); (ax, az) = (bx, bz); }
+                        if (way < 30f) return (x, z, tx, tz);
+                    }
+                }
+            return default;
+        });
+        Assert.NotEqual(default, spot);
+        OnServer(owner, s => { s.TeleportTo(spot.X, spot.Z); s.SummonPet(s.GivePet(RedFox)!); return 0; });
+        OnServer(owner, s => { s.TeleportTo(spot.ToX, spot.ToZ); return 0; });
+        (float X, float Z) last = OnServer(owner, s => s.PetPosition);
+        int legs = 0;
+        Assert.True(await owner.PumpUntilAsync(() => OnServer(owner, s =>
+        {
+            (float X, float Z) now = s.PetPosition;
+            if (now != last)
+            {
+                Assert.True(s.MovementGrid!.LineOfSight(last.X, last.Z, now.X, now.Z), $"the pet went through a wall from {last} to {now}");
+                last = now;
+                legs++;
+            }
+            return (now.X - spot.ToX) * (now.X - spot.ToX) + (now.Z - spot.ToZ) * (now.Z - spot.ToZ) < 9f;
+        }), TimeSpan.FromSeconds(25)), $"the pet did not come round to its owner ({legs} legs, stands at {last})");
+        Assert.True(legs > 1);
+    }
+
+    /// <summary>Along the rocks beside London's gate the way has a corner every few steps: the pet took a second for each and fell behind.</summary>
+    [ClientInstallFact]
+    public async Task A_pet_does_not_dawdle_beside_a_rock()
+    {
+        using GameClient owner = await JoinAsync("petrock");
+        await GoAsync(owner, 1007999);
+        OnServer(owner, s => { s.TeleportTo(96.5f, 89f); s.SummonPet(s.GivePet(RedFox)!); return 0; });
+        OnServer(owner, s => { s.TeleportTo(112.1f, 88.2f); return 0; });
+        (float X, float Z) last = OnServer(owner, s => s.PetPosition);
+        int legs = 0;
+        Assert.True(await owner.PumpUntilAsync(() => OnServer(owner, s =>
+        {
+            (float X, float Z) now = s.PetPosition;
+            if (now != last) { last = now; legs++; }
+            return (now.X - 112.1f) * (now.X - 112.1f) + (now.Z - 88.2f) * (now.Z - 88.2f) < 9f;
+        }), TimeSpan.FromSeconds(20)), $"the pet stands at {last} after {legs} legs");
+        Assert.True(legs <= 5, $"{legs} seconds for 16 m");
+    }
+
+    /// <summary>Without a chosen target the order takes the nearest enemy, never a soldier: that ended in prison for the owner.</summary>
+    [ClientInstallFact]
+    public async Task An_attack_order_without_a_target_spares_the_guards()
+    {
+        using GameClient owner = await JoinAsync("petguard");
+        MonsterDefinition guard = _fixture.Server!.Context.Data.Monsters.Values.First(m => m.Guard && m.Scene == 1007001);
+        await GoAsync(owner, guard.Scene);
+        OnServer(owner, s =>
+        {
+            s.TeleportTo(guard.X + 1f, guard.Z);
+            PetRecord pet = s.GivePet(RedFox)!;
+            s.SummonPet(pet);
+            s.OrderPetAttack(pet);
+            Assert.Null(s.PetTarget);
+            return 0;
+        });
+        // to an honest name a guard is no enemy at all (ClientSession.SkillTarget, Soldier96 2026-12-26)
+        Assert.True(await HearAsync(owner, "There is no enemy within reach"), "the order was not refused");
+    }
+
+    [ClientInstallFact]
+    public async Task A_healthy_pet_keeps_up_with_an_owner_at_eight_metres_a_second()
+    {
+        using GameClient owner = await JoinAsync("petrunner");
+        await GoAsync(owner, AthensSuburb);
+        // a straight open run of 72 m
+        (float X, float Z, float ToX, float ToZ) run = OnServer(owner, s =>
+        {
+            var grid = s.MovementGrid!;
+            for (int cz = 0; cz < grid.Height; cz += 4)
+                for (int cx = 0; cx < grid.Width; cx += 4)
+                {
+                    (float x, float z) = grid.Center(cx, cz);
+                    if (!grid.IsWalkable(x, z)) continue;
+                    foreach ((float dx, float dz) in new[] { (72f, 0f), (0f, 72f) })
+                        if (grid.IsWalkable(x + dx, z + dz) && grid.LineOfSight(x, z, x + dx, z + dz)) return (x, z, x + dx, z + dz);
+                }
+            return default;
+        });
+        Assert.NotEqual(default, run);
+        var world = _fixture.Server!.Settings.World;
+        float usual = world.RunSpeed;
+        world.RunSpeed = 8f;
+        try
+        {
+            OnServer(owner, s => { s.TeleportTo(run.X, run.Z); s.SummonPet(s.GivePet(RedFox)!); s.MoveTo(run.ToX, run.ToZ); return 0; });
+            Assert.True(OnServer(owner, s => s.Mover!.Speed) > 7.9f, "the owner does not run at 8 m/s");
+            float farthest = 0f;
+            bool there = await owner.PumpUntilAsync(() => OnServer(owner, s =>
+            {
+                (float x, float z) = s.Mover!.Now();
+                float gap = MathF.Sqrt((x - s.PetPosition.X) * (x - s.PetPosition.X) + (z - s.PetPosition.Z) * (z - s.PetPosition.Z));
+                farthest = Math.Max(farthest, gap);
+                return s.Mover.SecondsLeft <= 0f;
+            }), TimeSpan.FromSeconds(20));
+            _output.WriteLine($"farthest {farthest:F1} m");
+            Assert.True(there, "the owner did not arrive");
+            Assert.True(farthest < 15f, $"the pet fell {farthest:F1} m behind");
+            Assert.True(await owner.PumpUntilAsync(() => OnServer(owner, s => MathF.Abs(run.ToX - s.PetPosition.X) + MathF.Abs(run.ToZ - s.PetPosition.Z) < 4f), TimeSpan.FromSeconds(5)), "the pet did not come to its owner");
+        }
+        finally
+        {
+            world.RunSpeed = usual;
+        }
+    }
+
+    [ClientInstallFact]
     public async Task The_pet_fights_beside_its_owner_and_others_see_it()
     {
         using GameClient owner = await JoinAsync("petfighter");
@@ -361,6 +578,8 @@ public sealed class PetTests
         OnServer(other, s => { s.TeleportTo(x + 5, z + 2); return 0; });
         int petId = OnServer(owner, s => s.PetObjectId);
         Assert.True(await other.PumpUntilAsync(() => other.World.Find(petId) != null, Wait), "the other player does not see the pet");
+        // with its portrait: a pet whose model has no icon of its own (Jackal, tigers) had an empty target frame for others
+        Assert.True(await other.PumpUntilAsync(() => other.World.Find(petId)!.Int("Photo") == Pets.ByKey[RedFox].Photo, Wait), "no portrait for the other player");
         Assert.True(OnServer(owner, s => s.SendPetAt(prey)));
         Assert.True(await owner.PumpUntilAsync(() => OnServer(owner, s => World.Monster(prey, 0) is { } st && (st.Dead || st.Hp < prey.Hp)), TimeSpan.FromSeconds(20)), "the pet did not hurt the monster");
         // battle EXP: (monster EXP + 1000) / 250 - level a second, 0-5 [IGG 2008]

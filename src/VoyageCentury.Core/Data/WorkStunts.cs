@@ -20,8 +20,6 @@ public sealed class WorkStunt
     public int SpCost { get; set; }
     public int CooldownSeconds { get; set; }
     public int DurationSeconds { get; set; }
-    /// <summary>Other work stunts (key, level) and skills (key, level) the tree asks for first.</summary>
-    public List<(string Key, int Level)> Requires { get; } = [];
     /// <summary>Buff of the same title (Buffs.ini) the active stunt casts, if the client has one.</summary>
     public string Buff { get; set; } = "";
     /// <summary>A passive stunt (tree text "Skill type: Positive/Passive skills"): its effect holds while it is learned.</summary>
@@ -48,6 +46,14 @@ public static class WorkStuntCatalog
         : key.StartsWith("WORK_USKILL_", StringComparison.OrdinalIgnoreCase) && key.Length > 0 && char.IsDigit(key[^1])
             && Stunts.TryGetValue(key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9'), out stunt) ? stunt : null;
 
+    /// <summary>The five professions' trees (WorkStuntTree).</summary>
+    public static IReadOnlyDictionary<(int Profession, string Key), WorkStuntNode> Nodes { get; private set; } = new Dictionary<(int, string), WorkStuntNode>();
+
+    /// <summary>A special skill's place in a profession's tree, null when it is not in it. The production page is the same for all.</summary>
+    public static WorkStuntNode? Node(int profession, string key)
+        => Nodes.TryGetValue((profession, key.ToUpperInvariant()), out WorkStuntNode? node) ? node
+            : Find(key) is { Make: true } make && profession > 0 ? new(profession, make.Key, make.MaxLevel, 0, []) : null;
+
     private sealed class TipFile
     {
         public List<Tip> Other { get; set; } = [];
@@ -64,6 +70,7 @@ public static class WorkStuntCatalog
     public static void Load(EmulatorSettings settings, BuffCatalog buffs)
     {
         var stunts = new Dictionary<string, WorkStunt>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<(int Profession, string Key), WorkStuntNode> nodes = [];
         string path = Path.Combine(GeneratedContent.Folder(settings), "catalog-tooltips.json");
         if (File.Exists(path))
         {
@@ -90,16 +97,9 @@ public static class WorkStuntCatalog
                     string key = tree.Key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
                     if (!stunts.ContainsKey(key)) stunts[key] = Parse(new Tip { Key = key, Title = tree.Title }, tree);
                 }
-                var byTitle = stunts.Values.GroupBy(s => TitleKey(s.Title)).ToDictionary(g => g.Key, g => g.First().Key);
-                foreach ((string alias, string key) in RequirementAliases)
-                    if (stunts.ContainsKey(key)) byTitle.TryAdd(alias, key);
+                nodes = WorkStuntTree.Build(file?.Other.Select(t => (t.Key, t.Title, (IReadOnlyList<string>)t.Lines)) ?? []);
                 foreach (WorkStunt stunt in stunts.Values)
                 {
-                    List<(string Key, int Level)> wanted = stunt.Requires.ToList();
-                    stunt.Requires.Clear();
-                    foreach ((string name, int level) in wanted)
-                        if (name.StartsWith("SKILL_", StringComparison.Ordinal)) stunt.Requires.Add((name, level));
-                        else if (byTitle.TryGetValue(TitleKey(name), out string? key) && key != stunt.Key) stunt.Requires.Add((key, level));
                     stunt.Buff = StuntBuffs.TryGetValue(stunt.Key, out string? fixedBuff) && buffs.ByKey.ContainsKey(fixedBuff) ? fixedBuff
                         : buffs.ByKey.Values.FirstOrDefault(b => !b.Debuff && TitleKey(b.Title.TrimEnd('.')) == TitleKey(stunt.Title))?.Key ?? "";
                     if (PeriodDurations.TryGetValue(stunt.Key, out int seconds)) stunt.DurationSeconds = seconds;
@@ -108,7 +108,7 @@ public static class WorkStuntCatalog
             }
             catch (Exception exception) when (exception is IOException or JsonException) { }
         }
-        lock (Gate) Stunts = stunts;
+        lock (Gate) (Stunts, Nodes) = (stunts, nodes);
     }
 
     /// <summary>
@@ -142,19 +142,6 @@ public static class WorkStuntCatalog
     /// </summary>
     private static readonly Dictionary<string, double[]> LevelValueFixes = new(StringComparer.OrdinalIgnoreCase) { ["WORK_USKILL_WGSJ"] = [10, 20, 30, 40, 50] };
 
-    /// <summary>
-    /// Requirement names in the 0.70 trees that are not a stunt's title: "Sailor Enhancement" = Strengthen Sailor (SSQH, Strengthen
-    /// All needs it at 5), "Strengthen Defense" = Strengthens Defense (QHJB, Aim), "Armor Piercing Ball Knowledge" = Armour
-    /// Piercing Ball Knowledge (SXSJ, Reserving Cannon Hit). Self-references ("Ship's Hull Enhancement" in its own tree) drop.
-    /// </summary>
-    private static readonly (string Alias, string Key)[] RequirementAliases =
-    [
-        ("sailor enhancement", "WORK_USKILL_SSQH"),
-        ("ship's hull enhancement", "WORK_USKILL_CTQH"),
-        ("strengthen defense", "WORK_USKILL_QHJB"),
-        ("armor piercing ball knowledge", "WORK_USKILL_SXSJ"),
-    ];
-
     private static int Seconds(Match m) => m.Success ? int.Parse(m.Groups[1].Value) * (m.Groups[2].Value.StartsWith("min", StringComparison.OrdinalIgnoreCase) ? 60 : 1) : 0;
 
     private static WorkStunt Parse(Tip tip, Tip? tree)
@@ -186,16 +173,6 @@ public static class WorkStuntCatalog
             "PS" or "QHJB" or "QHQS" or "QHSL" or "QHZJ" or "QLTZ" or "QMQH" or "QS" or "QX" or "SGZS" or
             "SJJQ" or "SLYS" or "SMC" or "SS" or "SSQH" or "SXSJ" or "SXZJ" or "TB" or "TJ" or "WGSJ" or
             "XLDS" or "XLH" or "XLPJ" or "XS" or "YJCL" or "YLS" or "ZHG" or "ZJZS" or "ZTXL" or "ZY";
-        if (Regex.Match(treeText, @"Requirement\s*:(.*?)(?:/|$)", RegexOptions.IgnoreCase) is { Success: true } requirement)
-        {
-            string need = requirement.Groups[1].Value;
-            foreach (Match m in Regex.Matches(need, @"(\d+)\s*(?:points\s*)?Sea\s*(?:fight|battle)\s*skill|Sea\s*(?:fight|battle)\s*skill\s*(\d+)", RegexOptions.IgnoreCase))
-                stunt.Requires.Add(("SKILL_SEABATTLE", int.Parse(m.Groups[1].Success && m.Groups[1].Value.Length > 0 ? m.Groups[1].Value : m.Groups[2].Value)));
-            foreach (Match m in Regex.Matches(need, @"Level\s*(\d+)\s+([A-Za-z' ]+?)(?=,|\?|\band\b|\d|\.|$)", RegexOptions.IgnoreCase))
-                stunt.Requires.Add((m.Groups[2].Value.Trim(), int.Parse(m.Groups[1].Value)));
-            foreach (Match m in Regex.Matches(need, @"([A-Za-z' ]+?)\s+level\s*(\d+)", RegexOptions.IgnoreCase))
-                if (!m.Groups[1].Value.Trim().Equals("null", StringComparison.OrdinalIgnoreCase)) stunt.Requires.Add((m.Groups[1].Value.Trim(), int.Parse(m.Groups[2].Value)));
-        }
         return stunt;
     }
 }

@@ -102,10 +102,13 @@ ready skill on their own. Book prices [estimate].
 
 The five client categories in the dlgPet cells: collar (PetEquip0, `PetArm0xxx`), leash (1, `PetArm23xx/26xx`),
 nameplate (2, `PetArm4xxx`), blood certificate (3, bloodlines: left out), foot ring (4, `PetArm6xxx`) [client names and
-cells]. Stats, level needs and prices [estimate]; the normal grades are sold by the Pet Merchants, the better grades are
-not sold (drops, later). Right-click a piece with the pet out to put it on; "The pet selected by the whistle is not fit
+cells]. Stats, level needs and prices [estimate]; the normal grades are sold by the Pet Merchants up to pet level 40, the
+better grades and the higher pieces are neither sold nor dropped (backlog). The article carries what it gives (property
+`PetGear`: cell, pet level, HP, attack, defence, hit, dodge) for its tooltip, and `scPetInfo` tells the pet window the
+gear's part of each value, shown in green below the total (Soldier96, 2026-12-26: "pet equipment gives no stats"). Right-click a piece with the pet out to put it on; "The pet selected by the whistle is not fit
 for the pet equipment." when the level is too low [client numtostring]. Pet Equipment Bag (`petpackage001`): +1 pet bag
-slot up to 10 [client], the pet must be recalled first.
+slot up to 10 [client], the pet must be recalled first. The load in the pet window counts trade goods at their bag weight
+(at most 0.5 each); no limit goes by it.
 
 ## Whistles and roster
 
@@ -115,6 +118,7 @@ roster, retaining the pet ID, rolled growth, name, skills, recovery settings, eq
 to the hotbar to call or recall that pet by ID. Recall a pet and return the whistle to the backpack to trade it.
 The bag must be empty before a whistle can be discarded or sold to a shop. The legacy `UseItem` path can
 still summon a bag pet directly for 0.70 clients and bots.
+An arrest recalls the pet, and none can be called in prison (docs/pvp.md, "Guards and prison").
 
 The later BBO layout and interactions come from the supplied `UI/main/dlg/dlgPet.xml` and
 `ini/window/numtostring.ini` section PetHelp. Ten places are shared across Land and Sea. Pet Merchants sell
@@ -129,6 +133,15 @@ Pet Merchants sell the whistles for 50,000 silver each [server estimate]. Sea pe
 gain experience with the same minute-based care as land pets. They eat meat or canine food [estimate].
 They cannot fight, be attacked or use land equipment or land skill manuals.
 
+## On the way behind its owner
+
+The server moves a pet once a second (`ClientSession.PetCombat.StepPetTowards`): 6 m/s beyond 5 m, 3 m/s within, times its share by health (100, 60 or 30 %).
+Behind an owner who runs faster than usual it runs 1.15 times his `LandRunSpeed`. It goes for the place its owner reaches within the next second. A wall or a fence
+in between is gone round on the players' walk grid, leg by leg. A 0.70 client draws the legs as they come. The Unity client
+(`World/PetGlide`) spreads each leg over 1.25 s, so the pet walks on evenly instead of running and standing by turns, picks walk
+or run by the pace it is drawn at, and stays about 1 to 2 m behind its real place. When the pet goes for an enemy it is drawn at the server's own
+speed from the first moment. Blows, reach and targets always count from the server's position.
+
 ## Window and bar (Unity client)
 
 * **dlgPet** shows a rotating preview, attributes, growth, condition, survival time, EXP, equipment, skills,
@@ -136,6 +149,15 @@ They cannot fight, be attacked or use land equipment or land skill manuals.
   it off. Click a skill to use it or right-click to add it to the pet bar. The cross forgets a skill after
   confirmation. Open Pet bag for the 6×6 grid. Drop items there and right-click to take them out.
 * **Pet bar** (dlgPetShortCut): HP, photo, the three order buttons and the four auto slots.
+* **Portraits**: a pet is shown by its species' `Photo` (pet bar, roster, shortcut bar, target window, Codex), the whistle
+  as an article by its own `Photo` in `Items`. 0.70's bar shows whatever number the server sends in the pet's Photo
+  property; the original server's numbers are not known, so these are ours: the icon of the pet's model. A pet has the model of the wild creature of its name since the night of 2026-12-26 (the Gray Wolf
+  灰狼 is the Coyote's kind, the Hard-shelled Tarantula has BBO's 3205162, 3 sightings), so no pet borrows a picture any more. Other players get
+  the Photo too: without it a Jackal or a tiger of somebody else had an empty target frame (Soldier96). Until 2026-12-26 these four showed the whistle. Shortcuts saved as
+  `<pet id>:<portrait>` are sent with today's portrait (`ShortcutName`).
+* **Fit of the pet bar**: 0.70's own dlgPetShortCut.xml puts the 54 × 54 photo at x 22, but the opening of the frame
+  (PetShotcut.tga) is x 20 to 73, so the picture lay 2 px over the gold rim on the right. The Unity client corrects this,
+  draws the 50 × 50 portrait at its own size in the middle and uses 0.70's 50 × 4 health strip inside the rim.
 * **Taming cursor**: `scUseTarget` turns the cursor into the item's icon (the Command Window click-switch) until a
   creature is clicked. The 0.70 client has no capture dialog, so the 60 s bar is drawn in code.
 

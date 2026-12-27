@@ -177,6 +177,16 @@ public sealed class ItemPictureTests
         });
     }
 
+    /// <summary>The crafted rigging has a numbered 0.70 picture per level: canvas, ropes, anchors.</summary>
+    [ClientInstallTheory]
+    [InlineData(3858, 190202)]
+    [InlineData(3878, 190212)]
+    [InlineData(3898, 190222)]
+    public void Crafted_sails_hawsers_and_anchors_show_the_number_of_their_level(int first, int photo)
+    {
+        for (int level = 0; level < 10; level++) Assert.Equal(photo + level, Data.PhotoOf($"IDName{first + 2 * level:D8}"));
+    }
+
     /// <summary>One picture per article: the bag's number (itemprops.json) never differs from the catalogue's (items.json).</summary>
     [ClientInstallFact]
     public void The_bag_and_the_shop_show_the_same_picture()
@@ -193,6 +203,14 @@ public sealed class ItemPictureTests
             ("IDName00000438", 210023, 210150), // Axe, once a hoe
             ("IDName00003898", 190150, 190222), // Level 1 Anchor, once pig iron
             ("NEW_004", 190150, 191117), // Rage Liquid Medicine
+        ]);
+
+    [ClientInstallFact]
+    public Task Rigging_stored_with_the_old_pictures_shows_its_level_in_every_window()
+        => ShowsInEveryWindow("oldrigging",
+        [
+            ("IDName00003876", 190215, 190211), // Level 10 Sail, once the rope numbered 4
+            ("IDName00003896", 190212, 190221), // Level 10 Hawser, once the rope numbered 1
         ]);
 
     private static bool HasPicture(string client, int photo)

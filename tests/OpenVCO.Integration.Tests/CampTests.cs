@@ -105,8 +105,9 @@ public sealed class CampTests(ITestOutputHelper output)
         string resource = Path.Combine(TestEnvironment.ClientPath!, "resource");
         NavGrid raw = NavGridCache.Get(resource, camp.Map, camps: false)!;
         Camps.Add(camp);
-        NavGrid grid = Camps.Close(raw);
-        Assert.Same(grid, Camps.Close(raw));
+        Assert.Same(Camps.Close(raw), Camps.Close(raw));
+        // this camp alone: a camp of the stories may stand on the same spot
+        NavGrid grid = Camps.Close(raw, [camp]);
         Assert.Equal((raw.Width, raw.Height, raw.CellSize), (grid.Width, grid.Height, grid.CellSize));
 
         var (outside, inside) = ThroughTheTent(camp);
@@ -193,7 +194,7 @@ public sealed class CampTests(ITestOutputHelper output)
         for (int i = 0; i < 100 && On(server, () => context.World.FindPlayer("campnew") != null); i++) await Task.Delay(100);
         using Player again = await JoinAsync(server, "campnew");
         await Until(again, () => again.Client.World.SceneId == camp.Map && again.State(own + "/loads") == "1" && again.State(own + "/chest") == "empty" && again.Client.World.Find(porter.Id) != null, "forgotten");
-        again.Client.Say("/roomstate loads 0");
+        again.Client.Say($"/roomstate {own}/loads 0");
         await Until(again, () => again.State(own + "/loads") == "0" && again.Client.World.Find(porter.Id) == null, "he does not go");
         // a client whose files are damaged: nothing unseen stands in his way
         again.Client.Say("/room nocamps");

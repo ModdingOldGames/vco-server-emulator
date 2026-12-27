@@ -150,11 +150,12 @@ public sealed class MarketLedger
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "market.json");
         try
         {
-            if (File.Exists(_path)) _store = JsonSerializer.Deserialize<MarketStore>(File.ReadAllText(_path), EmulatorSettings.Json) ?? new MarketStore();
+            if (Persistence.AtomicFile.Read(_path) is { } saved) _store = JsonSerializer.Deserialize<MarketStore>(saved, EmulatorSettings.Json) ?? new MarketStore();
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
             Log.Error("Market", $"Load failed: {exception.Message}");
+            Persistence.AtomicFile.Keep(_path);
         }
         if (!Equals(_store.Items.Comparer, StringComparer.Ordinal)) _store.Items = new(_store.Items, StringComparer.Ordinal);
         // trade goods have no player market (older ledgers recorded port trades of them)
@@ -614,19 +615,23 @@ public sealed class MarketLedger
         _lastSave = Clock();
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            string temporary = _path + ".tmp";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
-            File.Move(temporary, _path, overwrite: true);
+            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
+            _dirty = true; // the next systems save tries again
             Log.Error("Market", $"Save failed: {exception.Message}");
         }
     }
 
     /// <summary>Saves when something changed (systems saves call this; cheap when nothing did).</summary>
     public void SaveIfDirty() => Save(force: false);
+
+    /// <summary>SaveIfDirty for callers that come many times a second: at most every ten seconds.</summary>
+    public void SaveIfDue()
+    {
+        if (Math.Abs(Clock() - _lastSave) >= 10) SaveIfDirty();
+    }
 
     /// <summary>The protocol text of a quote (docs/protocol.md "Market prices").</summary>
     public string Script(MarketQuote q)

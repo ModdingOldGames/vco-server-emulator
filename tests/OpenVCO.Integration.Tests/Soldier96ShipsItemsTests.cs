@@ -154,7 +154,7 @@ public sealed class Soldier96ShipsItemsTests
         Assert.True(await captain.PumpUntilAsync(() => OnServer(_ => Session(captain).Character.ShipArmour?.Name) == armour, Wait), "the armour was not fitted from the Equip page");
 
         // ART-03: mines from the item tab load into the mine cell (view 10 cell 9), whose icon is then the mine's
-        int mine = ShelfIndex(captain, ClientSession.YardPartsView, name => SeaWeapons.Mine(name) != null);
+        int mine = ShelfIndex(captain, ClientSession.YardPartsView, name => SeaWeapons.Mine(name) is { Level: 1 });
         OnServer(_ => Session(captain).ShipyardBuy(ClientSession.YardPartsView, mine, 3));
         Assert.Equal(3, OnServer(_ => Session(captain).Character.ShipMine?.Amount ?? 0));
         Assert.True(await captain.PumpUntilAsync(() => captain.World.View(SeaPackets.ShipEquipmentView)?.Items.ContainsKey(ClientSession.MineSlot) == true, Wait),
@@ -163,6 +163,101 @@ public sealed class Soldier96ShipsItemsTests
         // rc10: masts and helms are Ship Building products no rebuild consumes; the item tab no longer sells them
         Assert.DoesNotContain(captain.World.View(ClientSession.YardPartsView)!.Items.Values,
             item => ItemCatalog.Text(item["Name"].ToString()!, "GoodsType") == "Ship Part");
+    }
+
+    /// <summary>Mines are merchant-ship equipment (WikiHouse 2007 "Level N Merchant ship"): the yard sells none to a battle ship and
+    /// fits none from its page, with the reason and at no cost; a merchant ship of the mine's level gets them.</summary>
+    [ClientInstallFact]
+    public async Task A_battle_ship_can_neither_buy_nor_fit_mines_a_merchant_ship_can()
+    {
+        using GameClient captain = await JoinAsync("itmineship");
+        var said = new List<string>();
+        captain.SystemMessageReceived += message => { lock (said) said.Add(message.Text); };
+        int Refusals() { lock (said) return said.Count(text => text.StartsWith("Mines are merchant-ship equipment", StringComparison.Ordinal)); }
+        await AtAthensYardAsync(captain);
+        int shelf = ShelfIndex(captain, ClientSession.YardPartsView, name => SeaWeapons.Mine(name) is { Level: 1 });
+        string mine = captain.World.View(ClientSession.YardPartsView)!.Items[shelf]["Name"].ToString()!;
+        OnServer(_ =>
+        {
+            ClientSession s = Session(captain);
+            s.ActiveShip.Model = 2011032; // a battle ship of level 1
+            long money = s.Money;
+            s.AskShipyard(ClientSession.YardPartsView, shelf); // no question how many
+            s.ShipyardBuy(ClientSession.YardPartsView, shelf, 99);
+            Assert.Equal(money, s.Money);
+            Assert.Null(s.Character.ShipMine);
+            // mines from the bag are not fitted either, and stay there
+            Assert.True(s.GiveItem(mine, 3));
+            int slot = s.Items.First(pair => pair.Value.Name == mine).Key;
+            Assert.True(s.FitShipArm(ViewId.BagItems, slot));
+            Assert.Null(s.Character.ShipMine);
+            Assert.Equal(3, s.Items[slot].Amount);
+            return 0;
+        });
+        Assert.True(await captain.PumpUntilAsync(() => Refusals() >= 3, Wait), "refused without the reason");
+        OnServer(_ =>
+        {
+            ClientSession s = Session(captain);
+            s.ActiveShip.Model = 2011017; // a merchant ship of level 1
+            s.ShipyardBuy(ClientSession.YardPartsView, shelf, 2);
+            Assert.Equal(2, s.Character.ShipMine?.Amount);
+            Assert.True(s.FitShipArm(ViewId.BagItems, s.Items.First(pair => pair.Value.Name == mine).Key));
+            Assert.Equal(5, s.Character.ShipMine?.Amount);
+            return 0;
+        });
+    }
+
+    /// <summary>Soldier96 2026-12-26 SHOP-03: 99 mines went into the mine cell for nothing, but none came off (990 in a hold of
+    /// 350) and a sale from the cell did nothing.</summary>
+    [ClientInstallFact]
+    public async Task Mounted_mines_can_always_be_sold_and_come_off_as_far_as_the_hold_carries_them()
+    {
+        using GameClient captain = await JoinAsync("itminesale");
+        var said = new List<string>();
+        captain.SystemMessageReceived += message => { lock (said) said.Add(message.Text); };
+        bool Said(string part) { lock (said) return said.Any(text => text.Contains(part, StringComparison.Ordinal)); }
+        await AtAthensYardAsync(captain);
+        int shelf = ShelfIndex(captain, ClientSession.YardPartsView, name => SeaWeapons.Mine(name) is { Level: 1 });
+        (int load, int fits, long paid, string mine) = OnServer(_ =>
+        {
+            ClientSession s = Session(captain);
+            s.SetMoney(10_000_000);
+            int before = s.ShipLoad;
+            s.ShipyardBuy(ClientSession.YardPartsView, shelf, 99);
+            Assert.Equal(99, s.Character.ShipMine!.Amount);
+            Assert.Equal(before, s.ShipLoad); // mounted mines weigh nothing, like cannons
+            string name = s.Character.ShipMine.Name;
+            Assert.Equal(10, ItemCatalog.Weight(name));
+            return (before, (int)((s.ShipLoadMax - before) / ItemCatalog.Weight(name)), 10_000_000 - s.Money, name);
+        });
+        Assert.InRange(fits, 1, 98);
+
+        // off: as many as the hold carries, the others stay, and the player is told
+        captain.Command($"Select {SeaPackets.ShipEquipmentView} 2 {ClientSession.MineSlot}");
+        Assert.True(await captain.PumpUntilAsync(() => Said($"{99 - fits} stay in the mine cell"), Wait), "nothing said about the rest");
+        Assert.Equal(99 - fits, OnServer(_ => Session(captain).Character.ShipMine!.Amount));
+        Assert.Equal(fits, OnServer(_ => Session(captain).Bags[ViewId.ShipEquip].Values.Where(item => item.Name == mine).Sum(item => item.Amount)));
+        Assert.True(OnServer(_ => Session(captain).ShipLoad <= Session(captain).ShipLoadMax), "past the Loading Capacity");
+
+        // with a full hold none comes off, and nothing is lost
+        captain.Command($"Select {SeaPackets.ShipEquipmentView} 2 {ClientSession.MineSlot}");
+        Assert.True(await captain.PumpUntilAsync(() => Said("no room left for even one"), Wait), "the refusal was silent");
+        Assert.Equal(99 - fits, OnServer(_ => Session(captain).Character.ShipMine!.Amount));
+
+        // sold from the cell, for less than they cost
+        (long earned, bool empty) = OnServer(_ =>
+        {
+            ClientSession s = Session(captain);
+            long money = s.Money;
+            Assert.True(s.SellToShop(ClientSession.YardPartsView, SeaPackets.ShipEquipmentView, ClientSession.MineSlot, 100)); // too many
+            Assert.Equal(money, s.Money);
+            Assert.True(s.SellToShop(ClientSession.YardPartsView, SeaPackets.ShipEquipmentView, ClientSession.MineSlot, 99 - fits));
+            return (s.Money - money, s.Character.ShipMine == null);
+        });
+        Assert.True(empty, "mines left in the cell");
+        Assert.InRange(earned, 1, paid * (99 - fits) / 99 - 1);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.View(SeaPackets.ShipEquipmentView)?.Items.ContainsKey(ClientSession.MineSlot) != true, Wait), "the cell still shows mines");
+        Assert.True(load >= 0);
     }
 
     [ClientInstallFact]

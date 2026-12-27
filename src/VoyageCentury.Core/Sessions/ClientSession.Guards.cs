@@ -64,13 +64,13 @@ public sealed partial class ClientSession
         if (!InTalkReach(state.X, state.Z))
         {
             // the click still selects him (the Command window), only the talk waits until the captain stands by him
-            SendPlainSelection(guard.Id, $"(select {guard.Name})");
+            SendGuardSelection(guard);
             SystemMessage($"The {guard.Name} is too far away to talk to. Walk up to him first.");
             return true;
         }
         StopAutoAttack();
         CloseMenu();
-        SendPlainSelection(guard.Id, $"(select {guard.Name})");
+        SendGuardSelection(guard);
         if (Mover != null) { (float x, float z) = Mover.Now(); Context.World.HoldPatrolForTalk(guard, Copy, x, z); }
         Send(NpcMenuPacket(guard.Id,
         [
@@ -79,6 +79,10 @@ public sealed partial class ClientSession
         ]), "(guard line)");
         return true;
     }
+
+    /// <summary>A guard clicked to talk is selected with Force Attack enabled: without it the Command window's icon stayed grey
+    /// and the Ctrl cursor did not change, so only a skill seemed to work on him (Soldier96 2026-12-26).</summary>
+    private void SendGuardSelection(MonsterDefinition guard) => SendSelection(guard.Id, HostileFunctions(true), $"(select {guard.Name})");
 
     /// <summary>
     /// How far a captain may stand from an NPC or a guard he talks to (m): the client's talk distance (OpenVCO.Bots
@@ -136,48 +140,59 @@ public sealed partial class ClientSession
             : $"The {guard.Name} of {GuardNation(guard)} recognises an enemy of the country: \"Halt!\"", SystemMessageKind.System);
     }
 
-    /// <summary>The guard's blow would have knocked the player out: he is overpowered and arrested instead.</summary>
+    /// <summary>
+    /// The guard's blow knocks the captain out: he falls where he stands like in any defeat and is under arrest from that moment
+    /// (the term is set and saved, so neither a revival, a logout nor a scene change gets round it). He lies there until he
+    /// presses "To the prison", at the latest ArrestWaitSeconds (Soldier96 2026-12-26: moved off at once he saw nothing of it).
+    /// No reputation is lost, as before [OpenVCO; 0.70 shows no arrest].
+    /// </summary>
     private void ArrestedByGuard(MonsterDefinition guard, MonsterState state)
     {
         state.Target = null;
-        if (_guardArrest) return;
-        _guardArrest = true;
-        SetHp(Math.Max(1, MaxHp / 4));
-        StopAutoAttack();
-        StopAutoGather();
-        // the shot is seen and the captain led off a moment later (as the guards at a port gate, CheckNationGuards)
-        Sea.Later(1.5, () =>
-        {
-            _guardArrest = false;
-            if (!InWorld || Imprisoned || Scene != guard.Scene) return;
-            LeadAway(guard);
-        });
-    }
-
-    private bool _guardArrest;
-
-    private void LeadAway(MonsterDefinition guard)
-    {
+        if (_guardArrest || Imprisoned) return;
         string nation = GuardNation(guard);
+        string why;
         if (Character.Notoriety <= 0 && nation.Length > 0 && NationAmity(nation) < 0)
         {
             // served, the prisoner is a friend of the nation again (as CheckNationGuards)
             Character.NationAmity[nation] = 0;
             SendCountryAmity();
-            Arrest($"The guards of {nation} overpower an enemy of their country");
-            return;
+            why = $"The guards of {nation} overpower an enemy of their country";
         }
-        Arrest("The guards overpower you");
+        else why = Character.Notoriety >= Pvp.RedNotoriety ? "The guards overpower you for murder" : "The guards overpower you for the attack that turned your name pink";
+        FallDown();
+        _guardArrest = true;
+        Arrest(why, lying: true);
     }
 
-    /// <summary>A blow at a guard: the attacker's name turns pink (no experience, silver or spoils come from a guard).</summary>
-    private void OffendGuards(MonsterDefinition guard)
+    /// <summary>Seconds an arrested captain may lie before the guards take him to the prison by themselves.</summary>
+    public const int ArrestWaitSeconds = 60;
+
+    /// <summary>Under arrest and lying there: the guards keep the hostile cursor, and nothing but the prison comes next.</summary>
+    private bool _guardArrest;
+
+    private int _arrestSerial;
+
+    /// <summary>The window with the reason, the term and its one button (client script "Arrested"), and the time limit.</summary>
+    private void LieArrested(string sentence)
+    {
+        Send(UiPackets.Custom("Arrested " + UiPackets.Line(sentence)), "(arrest window)");
+        SystemMessage($"Press To the prison when you are ready; after {ArrestWaitSeconds} seconds the guards take you there.");
+        int serial = ++_arrestSerial;
+        Sea.Later(IsBot ? 4 : ArrestWaitSeconds, () =>
+        {
+            if (InWorld && Fallen && Imprisoned && serial == _arrestSerial) GoToPrison();
+        });
+    }
+
+    /// <summary>A blow at a guard, also one that misses: the attacker's name turns pink (no experience, silver or spoils come from a guard).</summary>
+    internal void OffendGuards(MonsterDefinition guard)
     {
         if (Character.Notoriety >= Pvp.PinkNotoriety) return;
         Character.Notoriety = Pvp.PinkNotoriety;
         Character.NotorietyClock = 0;
         SetProperty("Notoriety", Character.Notoriety, visibleToOthers: true);
-        SystemMessage($"You attacked a {guard.Name}: your name turns pink, and the guards will arrest you.", SystemMessageKind.System);
+        SystemMessage($"You attacked a {guard.Name}: your name turns pink, and the guards will arrest you.", SystemMessageKind.Prompt);
         Save();
     }
 }

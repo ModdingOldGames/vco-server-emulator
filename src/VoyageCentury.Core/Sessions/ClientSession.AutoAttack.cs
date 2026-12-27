@@ -76,6 +76,7 @@ public sealed partial class ClientSession
         // a click on the corpse whose spoils wait walks over to it; a new fight shows any spoils kept back at once
         if (Context.World.Monster(monster, Copy).Dead) { if (WalkToCorpse(monster)) return; }
         else ReleaseHeldSpoils();
+        SwiftStrideFightBegins();
         bool changed = _autoAttack != monster;
         _autoAttackPlayer = null;
         _autoAttack = monster;
@@ -99,6 +100,7 @@ public sealed partial class ClientSession
     {
         if (AtSea || Hp <= 0 || Mover == null || target == this) return;
         ReleaseHeldSpoils();
+        SwiftStrideFightBegins();
         bool changed = _autoAttackPlayer != target;
         _autoAttack = null;
         _autoAttackPlayer = target;
@@ -166,6 +168,12 @@ public sealed partial class ClientSession
                 StopAutoAttack();
                 return;
             }
+            // a loaded pistol in the off hand fires on the way in; the walk goes on with the next tick
+            if (TryOffHandShot(monster, state, distance))
+            {
+                _approachX = _approachZ = float.NaN;
+                return;
+            }
             // Walk up to the target (stop a little inside reach); re-aim only when the target moved.
             if (!float.IsNaN(_approachX) && Math.Abs(_approachX - state.X) < 0.5f && Math.Abs(_approachZ - state.Z) < 0.5f) return;
             _approachX = state.X;
@@ -207,6 +215,11 @@ public sealed partial class ClientSession
             {
                 PromptOnce("The target is too far away.");
                 StopAutoAttack();
+                return;
+            }
+            if (TryOffHandShot(target, distance))
+            {
+                _approachX = _approachZ = float.NaN;
                 return;
             }
             if (!float.IsNaN(_approachX) && Math.Abs(_approachX - tx) < 0.5f && Math.Abs(_approachZ - tz) < 0.5f) return;

@@ -8,6 +8,10 @@ public sealed partial class CharacterRecord
     /// <summary>Nation or faction name -> amity (absent = 0).</summary>
     public Dictionary<string, int> NationAmity { get; set; } = [];
 
+    /// <summary>The nation the character joined at a ruler; "" = the home nation (rules.json Nobility.HomeNation), as in every
+    /// save from before nations could be changed.</summary>
+    public string Nation { get; set; } = "";
+
     /// <summary>Data.Nations.Version this record has been brought to (0: starting amity not given yet).</summary>
     public int AmityVersion { get; set; }
 }

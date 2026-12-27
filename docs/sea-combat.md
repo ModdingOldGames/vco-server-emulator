@@ -188,7 +188,7 @@ and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experienc
   `PirateAnswer 1` / `PirateAnswer 0`; N = `BribeSilverPerLevel` (25) x level x ships; no answer in `AnswerSeconds` (20)
   = fight; paying with too little silver = fight. The demand also ends when the captain answers from the chat line
   (`/bribe [pay|refuse]`), when shots are exchanged before an answer (attacked, or he opens fire: battle joined), when he
-  gets `EscapeDistance` away from where the pirates were sighted ("You slip away before the pirates close in", no fight)
+  gets `SlipDistance` (320) away from where the pirates were sighted ("You slip away before the pirates close in", no fight)
   or changes scene ("The pirates lose sight of you"). On every path but the box's own buttons the server resolves the box:
   `SeaEvent BribeClosed <reason>` and an `MBox` with the outcome, which replaces the Yes/No question in the client's one
   message box (0.70 UILogic_Main registers MBox, QBox and ShowQBox on one dlgMessageBox and resets it for each; live
@@ -196,9 +196,13 @@ and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experienc
   button); after a scene change the MBox waits for 0x0f SceneLoaded or 2 s (`SeaWorld.CloseBribeBox`, BribeBoxTests).
 * **Battle**: on the high seas the captain is moved to the offshore scene of the nearest port mark ("The battle moves
   to the waters off X", X = the port the offshore scene belongs to, `ClientSession.SeaPlaceName`; it used to print the
-  link caption, "waters off To Crete") and the pirates appear `SpawnDistance` (75) away, already hunting him; in an
-  offshore scene they appear around him. Encounter ships (ids 960000-989999, `Transient`) chase only their quarry, give
-  up past `EscapeDistance` (320: "You have outrun the X", or "The X escapes" when it was the one running), vanish when he
+  link caption, "waters off To Crete") and the pirates appear `SpawnDistance` (220) away, already hunting him; in an
+  offshore scene the same. The first ship comes ahead of him or abeam (within 100 degrees of his course), never behind his
+  back; the others of a group are fanned out behind it, 30 further and about 25 aside each. 220 lies outside every ordinary
+  gun (Cannon 150, Howitzer 195), so both sides sail a few seconds before the first shot (it was 75, which started a
+  fight in the middle of the fire; Soldier96 2026-12-26). Two captains meeting in an open-sea battle start 220 apart.
+  Encounter ships (ids 960000-989999, `Transient`) chase only their quarry, give
+  up past `EscapeDistance` (465, the start distance plus the old way to flee of 245: "You have outrun the X", or "The X escapes" when it was the one running), vanish when he
   leaves or sinks or after `DespawnSeconds` (300) untouched ("loses interest and sails off"), and never respawn.
 * **Wanted** captains meet navy Patrol Warships (rank 2 + notoriety, no bribe).
 * Kinds: Raiding only (`EncounterKinds`); the bribe is cut by `NegotiationPercentPerLevel` (5 %) per level
@@ -713,7 +717,9 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   (fastens to the nearest hostile ship within twice its radius, 10 s), Cross Wave (timed, radius x 1.25 [server]). Damage
   41..1286, radius 92..168 read as 23..42 scene units [server: 1/4], price 420/720/990/1260/1500/1830/2130/2430/2880/3300
   (WikiHouse; the BBO-Wiki live yards quote the same), weight 10, Sea Battle level
-  = mine level. Sold on the shipyard item tab (view 17), the yard's two top tiers. Fitted in port into the ship window's
+  = mine level. Sold on the shipyard item tab (view 17), the yard's two top tiers. A mine
+  of level N needs a merchant ship of level N (WikiHouse 2007 "Level N Merchant ship"; the starter ship lays level 1
+  [server]): `MineRefusal` holds for laying and, since 2026-12-26, for buying and fitting too, with the reason. Fitted in port into the ship window's
   mine cell (view 10 cell 9, the 0.70 S/Torpedo cell) or used from the bag, in offshore waters only. **Aimed placement**
   (BBO 203 RE, docs/research/bbo-sea-combat-rea.md; 0.70 has the `SetupTorpedo` word): the sea bar's **Lay mine** action
   (BBO-derived, `ClientSession.LayMineFunction`, F10 by default, sea bar only, offered once when mines are loaded), a right-click on the mine cell, a
@@ -743,6 +749,40 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   offshore refusals for 10 min. The player's autopilot lays none.
 * **SeaEvent** kinds for clients (docs/protocol.md): `MineLaid`, `MineBlast`, `MineGone`, `Accident`, `Splash`,
   `Thrower`; Unity draws mines, blasts, fires, smoke, leaks and splash rings from them (World/Sea/SeaBattleFx.cs).
+
+## 6e. Quest battles (`SeaWorld.QuestBattles.cs`, `data/game/sea-battles.json`, tests `SeaQuestBattleTests`)
+
+The Battle steps of the company quests and the named ships of their Board steps. A captain with such a step open who sails within `Radius` (30 world-map units) of the spot is asked by a question box. If he says yes, he and the party members sailing with him (within 120 units) go into a private open-sea copy (section 4c). Other captains are never drawn in.
+
+- **Waves.** The ships of a battle come in waves. A wave comes when the fighting ships of the wave before it are gone, or on its own trigger: `AfterSeconds`, or `OnFirstHit` (the first shot that lands on an enemy). `Protect` makes the boats that do not fight untouchable, and they sail off. `AllyOut` takes an ally out of the fight (hit hard, not sunk). When a wave is beaten, the next one is announced at once and arrives after a breath of `BreathSeconds` (8 s). Its fighting ships appear 240 ahead of the captain, beyond the reach of the ranks' guns (range 150), and sail in, so no wave opens fire the moment it appears. A ship with `KeepAfloat` (the seven named ships to board) is never taken below 10 % hull and crew by cannon, ram, mine or fire: there she lies still, sails shot away, the captain is told she can be boarded now, and only the boarding finishes her. The grappling hook needs no target: with none chosen it takes the nearest ship alongside that may be boarded, a ship of an open Board step first. A ship's `Captain` gives her deck captain his own name (Belle Marguerite: Armand Dufresne, Merry Widow: Old Crane, Halcyon: Crowe).
+- **Win.** The battle is won when every ship marked `MustFall` is gone, or, when none is marked, every fighting enemy. A ship taken on deck counts as gone. `ClientSession.OnBattleWon` counts the win for the captain and his party, as a boarding is counted.
+- **Allies.** Black Pennant ships stay by the captain and fight enemies near him by themselves (`FightShip` / `ShipVolley`: the same broadside stand-off and cannon formulas, at `AllyDamagePercent` 50). They can be sunk and are never needed for the win. He cannot fire on them, board them or hit them with auto fire (`SiegeDirectory.MayAttack`, `BoardingDirectory.Refusal`). A ship an ally sinks is the captain's sinking, with his loot. An ally's own sinking pays nothing.
+- **Loss.** If the captain is sunk, logs out or sails away, the battle ends without a win. The step stays, and the spot asks again after `ReturnSeconds`: 60 for a battle, 180 for a named ship that was sunk instead of taken. There is no time limit and nothing is lost beyond a lost sea fight.
+- **Ship stats.** Ships are `SeaContent.Pirate` of their rank and kind, so loot and experience are as for the same ships elsewhere. Any overrides are in `docs/values/sea.csv`.
+
+**Winnable alone.** The fleet simulation in `SeaQuestBattleTests` puts the captain alone, with no allies, against every wave. Every enemy of a wave fires at him at once, and he fires at one target at a time. He sails the best warship his Navigate allows, with guns of its grade. Results from 400 seeded fights each (2026-12-26):
+
+| Battle | Ship | Won alone | Time | Hull left |
+|---|---|---|---|---|
+| Salt fleet off Corsica (SB 40, Nav 20) | tier 2 | 399/400 | 84 s | 20 % |
+| Blockade of Gibraltar (SB 50, Nav 25) | tier 3 | 400/400 | 91 s | 35 % |
+| Line in the North Sea (SB 72, Nav 36) | tier 4 | 400/400 | 30 s | 16 % |
+| Fleet without friends off Sicily (SB 82, Nav 41) | tier 5 | 400/400 | 43 s | 34 % |
+| Quint's fleet (SB 100, Nav 50) | tier 5 | 389/400 | 86 s | 12 % |
+
+**Headless fights.** These were real fights on the test server:
+
+- **Salt fleet.** The captain had a tier-2 warship, auto fire on and the clock at 8x. He won in 105 s with 2,703 of 3,090 hull left; his allies fired 21 broadsides.
+- **Named ships.** Each was taken on deck by a captain with bare hands at an ordinary fighting level:
+
+| Ship | Captain's fighting level | Taken in |
+|---|---|---|
+| Halcyon (deck level 8, crew 12) | 20 | 78 s |
+| Belle Marguerite (L28, 45) | 40 | 82 s |
+| Kornblume (L20, 30) | 35 | 63 s |
+| Merry Widow (L25, 7) | 50 | 29 s |
+
+Grappling needs Sea Battle 2 and a hook, so the EIC and Astrolabe captains need that much Sea Battle.
 
 ## 7. Playerbots
 

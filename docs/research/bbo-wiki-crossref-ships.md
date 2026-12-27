@@ -174,9 +174,9 @@ Quality Armor Piercing / Canister / Chain Canister Ball: BBO tooltip hull / sail
 - Telescope (IDName00004798): BBO blacksmiths: 300 silver, durability 30, ship level 2, Maneuverability 11, ship auxiliary
   slot. Price 1,000 [estimate] -> **300**, durability **30**, NeedShipLevel **2** [bbo-live]. The other eight telescopes
   had 4,000..81,000 (1,000 x n^2) [estimate]; 0.70 has no price for them, so they take the BBO blacksmith prices
-  (shop_survey.csv, 29-34 cities each): Pilot **1,000**, Guerrilla **2,900**, Look Over **6,900**, Nightingale **21,800**,
-  Dawn **34,500**, Dark Pupil **51,400**, Starry Night **73,100** [bbo-live]; High Wind (level 5) is in no survey row:
-  **13,000** [estimate, between Look Over and Nightingale] (rc8 integration pass).
+  (shop_survey.csv, 33 smiths each): Pilot **1,000**, Guerrilla **2,900**, Look Over **6,900**, Nightingale **21,800**,
+  Dawn **34,500**, Dark Pupil **51,400**, Starry Night **73,100** [bbo-live]; High Wind (level 5)
+  **12,700** [bbo-live] (the survey writes it "High wind"; it stood at 13,000 [estimate] until 2026-12-25).
 - Golden Compasses (IDName00004404): 0.70 suspend text "+50 % odds to succeed in exploring" (no numbers to set).
 
 ### 2.6 Ship armour and figureheads (another agent's ShipFittingTables)

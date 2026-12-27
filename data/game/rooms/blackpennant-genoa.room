@@ -1,6 +1,8 @@
 # made by ItemModelCheck room; do not edit
 room 1 1990003 blackpennant-genoa hall
 state pennants player 0|1|2|3|4|5
+state names player 0|1
+state cushion player 0|1
 place entrance 0 0 2.2 0 0
 place exit 0 0 0.7 180 1
 place keeper -2.5 0 7.4 180 0
@@ -22,8 +24,8 @@ block bench_west_2 2.68 13.18 1.7 0.155 270 -0.008 0.475 -
 block mess_keg_1 6.45 9.35 0.425 0.336 270 0 0.724 -
 block mess_keg_2 6.45 10.2 0.425 0.336 270 0 0.724 -
 block gun_plinth -4.4 2.85 0.958 1.608 62 0 0.414 -
-block weapon_rack_1 6.708 2.65 1.25 0.218 270 0 2.59 -
-block weapon_rack_2 6.708 12.2 1.25 0.218 270 0 2.59 -
+block weapon_rack_1 6.708 2.65 1.25 0.218 270 0 2.616 -
+block weapon_rack_2 6.708 12.2 1.25 0.218 270 0 2.616 -
 block settle -4.305 9.015 0.905 0.276 162 0 1.285 -
 block counter_barrel_1 -3.45 6.35 0.28 0.295 0 0 0.81 -
 block counter_barrel_2 -2.5 6.35 0.28 0.295 30 0 0.81 -

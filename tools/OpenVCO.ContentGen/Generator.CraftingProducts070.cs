@@ -81,6 +81,13 @@ public sealed partial class Generator
             if (result == RecipeBuild.Built) { built++; continue; }
             _craftStillOut[key] = row != null ? $"{row.Category}: {why}" : why;
         }
+        // An article of the Labour quests was made before its own row came to be read: as a bare task article (the High-Level Female
+        // Warrior Armor could not be worn) or as a copy of the plain piece (the High-Level Male Warrior Lord Armor was weaker than its twin).
+        // The other copies of LabourProductBases still wait for a decision: their rows would change prices and values of nine articles.
+        int labour = 0;
+        foreach (CraftProductRow row in rows.Values.Where(r => r.Decision == "enable" && r.BaseKey.Length > 0 && (_labourGeneric.Contains(r.Key) || r.Key == "IDName00000741")))
+            if (MakeCraftProduct(row)) labour++;
+        if (labour > 0) _notes.Add($"labour articles: {labour} take their own row of crafting_products_070.csv");
         _notes.Add($"recipes, second pass: {built} more built ({created} product(s) from crafting_products_070.csv, {twins} made as their known twin), {_craftStillOut.Count} still out");
         foreach (var group in _craftStillOut.GroupBy(p => p.Value.Split(':')[0]).OrderByDescending(g => g.Count()))
             _notes.Add($"recipes still out ({group.Key}): {group.Count()} (e.g. {string.Join("; ", group.Take(3).Select(p => $"{p.Key} '{_client.Name(p.Key)}' {p.Value}"))})");

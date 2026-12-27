@@ -132,6 +132,12 @@ namespace OpenVCO.Bots.Navigation
             TravelStatus = NavStatus.Idle;
         }
 
+        /// <summary>The way of a captain with a pink or red name: round the guarded towns and suburb gates, but out of a city he stands in
+        /// through its own dock.</summary>
+        public static List<RouteStep>? MarkedRoute(WorldAtlas atlas, int from, int to, bool pirate)
+            => atlas.Route(from, to, true, s => atlas.GuardedGate(s) || WorldAtlas.GuardedTown(s, pirate)
+                && !(WorldAtlas.GuardedTown(from, pirate) && WorldAtlas.PortOf(s) == WorldAtlas.PortOf(from)));
+
         private void Plan(bool useGrid)
         {
             PathsPlanned++;
@@ -485,9 +491,7 @@ namespace OpenVCO.Bots.Navigation
                     FailTravel($"marked name: the guards of {_see.Atlas.NameOf(_travelScene)} would arrest");
                     return;
                 }
-                List<RouteStep>? route = notoriety > 0
-                    ? _see.Atlas.Route(scene, _travelScene, true, s => WorldAtlas.GuardedTown(s, pirate))
-                    : _see.Atlas.Route(scene, _travelScene);
+                List<RouteStep>? route = notoriety > 0 ? MarkedRoute(_see.Atlas, scene, _travelScene, pirate) : _see.Atlas.Route(scene, _travelScene);
                 if (route == null || route.Count < 2 || route[0].Link == null)
                 {
                     FailTravel($"no route from {scene} to {_travelScene}");
@@ -586,11 +590,25 @@ namespace OpenVCO.Bots.Navigation
                     // A door that neither opens nor answers (a server older than the client's data) is given up after a
                     // few tries.
                     // The answer can come at the step into the door already: the server does not repeat it to the click.
-                    if (_see.LastSystemTextAt >= _doorAskedAt && _see.RecentSystemText.Count > 0
-                        && IsDoorRefusal(_see.RecentSystemText[_see.RecentSystemText.Count - 1]))
+                    if (_see.LastSystemTextAt >= _doorAskedAt && _see.RecentSystemText.Count > 0)
                     {
-                        FailTravel($"{link.Name}: {_see.RecentSystemText[_see.RecentSystemText.Count - 1]}");
-                        return;
+                        string answer = _see.RecentSystemText[_see.RecentSystemText.Count - 1];
+                        // the 30-second lock after an attack (ClientSession.SceneLocked): stand still on the sill without a
+                        // walk order (each one stops the player's auto-attack, MoveHandler) and ask the door again once the
+                        // seconds the server named are over; a blow in between only makes the next answer name more seconds.
+                        // The server's own line is the one notice: it is not asked again before the lock can be over.
+                        if (FightLockSeconds(answer) is double locked)
+                        {
+                            _lockedUntil = now + locked + 0.5;
+                            _linkStage = 5;
+                            _log($"{link.Name}: waiting {locked:F0} s for the fight lock");
+                            break;
+                        }
+                        if (IsDoorRefusal(answer))
+                        {
+                            FailTravel($"{link.Name}: {answer}");
+                            return;
+                        }
                     }
                     if (now - _issuedAt > 3)
                     {
@@ -602,8 +620,40 @@ namespace OpenVCO.Bots.Navigation
                         _linkStage = 0;
                     }
                     break;
+                case 5:
+                    // held at the door by the fight lock: no order of any kind until it can be over, then the door again
+                    // (a click on it, as from inside; the server took the player no further than the sill)
+                    if (now < _lockedUntil) break;
+                    _linkStartedAt = Math.Max(_linkStartedAt, now - 200);
+                    if (link.Id > 0)
+                    {
+                        _client.Interact(link.Id);
+                        _issuedAt = _doorAskedAt = now;
+                        _linkStage = 4;
+                    }
+                    else _linkStage = 0;
+                    break;
             }
         }
+
+        /// <summary>When the bot, held at a door by the fight lock, asks the door again (<see cref="NavStatus"/> unaffected).</summary>
+        private double _lockedUntil;
+
+        /// <summary>True while a door held shut by the fight lock is waited out on its sill, without walk orders.</summary>
+        public bool WaitingForFightLock => _travelling && _linkStage == 5;
+
+        /// <summary>The seconds still to go in the server's fight-lock line ("You are allowed to leave if you can keep 30 seconds
+        /// without being attacked (10 to go)."), or null for any other line.</summary>
+        public static double? FightLockSeconds(string text)
+        {
+            if (!text.StartsWith(FightLockLine, StringComparison.Ordinal)) return null;
+            int open = text.LastIndexOf('(');
+            int end = open < 0 ? -1 : text.IndexOf(" to go", open, StringComparison.Ordinal);
+            if (end > open && int.TryParse(text.Substring(open + 1, end - open - 1), out int left)) return Math.Max(1, left);
+            return 30;
+        }
+
+        private const string FightLockLine = "You are allowed to leave if you can keep ";
 
         private const int DoorTries = 4;
         private int _doorTries;
@@ -611,13 +661,16 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>When this try of the door began (the walk into it, or the click from inside).</summary>
         private double _doorAskedAt;
 
-        /// <summary>The server's answers to a door or exit it does not let the player through (ClientSession.UseLink).</summary>
+        /// <summary>The server's answers to a door or exit it does not let the player through (ClientSession.UseLink, SceneLocked).</summary>
         public static bool IsDoorRefusal(string text)
             => text.IndexOf("is closed", StringComparison.OrdinalIgnoreCase) >= 0
                || text.IndexOf("way is closed", StringComparison.OrdinalIgnoreCase) >= 0
                || text.StartsWith("You need the ", StringComparison.Ordinal)
                || text.StartsWith("Passing costs ", StringComparison.Ordinal)
                || text.StartsWith("Colonies are reached", StringComparison.Ordinal);
+        // The 30-second lock after an attack is not a refusal: it is waited out at the door (FightLockSeconds, stage 5).
+        // Walking out and back into the door every few seconds had stopped the player's auto-attack each time while the
+        // monster struck on (Athens Suburb, 2026-12-26).
 
         private void SailOff(AtlasLink link, double now)
         {

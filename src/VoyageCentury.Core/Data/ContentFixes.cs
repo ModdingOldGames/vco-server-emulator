@@ -14,6 +14,9 @@ namespace VoyageCentury.Core.Data;
 /// </summary>
 public static class ContentFixes
 {
+    /// <summary>The Beirut Smugglers of the companies' stories, our own [design]; docs/values/world.csv.</summary>
+    private const int SmugglerLevel = 12, SmugglerHp = 110, SmugglerExp = 700, SmugglerAttack = 11, SmugglerDefence = 2, SmugglerHit = 100, SmugglerDodge = 12, SmugglerGold = 90, SmugglerGoldMax = 105;
+
     // In 0.70 Crete's only Docker comes from a task record, with no service mark.
     // Keep his quest ID and tasks. A dock with a sail link must have a way to use it.
     public static void IslandServices(SceneLinkData links, IEnumerable<NpcDefinition> npcs)
@@ -138,8 +141,15 @@ public static class ContentFixes
         added += Fill(settings, scenes, monsters, 1602201, 990_100, 8, i => new MonsterDefinition
         {
             // HP and kill EXP of the research Cave Lizard: 655 / 6,024 (2005 17173 table, research gaps3_land_monster_hp [high]).
-            Model = 3322401, Name = "Cave Lizard", Level = 41, Hp = 655, KillExp = 6024, PoisonLevel = 0, RespawnSeconds = 45, Attack = 45, Defence = 12, Hit = 122, Dodge = 41,
+            Model = 3205156, Name = "Cave Lizard", Level = 41, Hp = 655, KillExp = 6024, PoisonLevel = 0, RespawnSeconds = 45, Attack = 45, Defence = 12, Hit = 122, Dodge = 41,
             Aggressive = true, Gold = 460, GoldMax = 536, Loot = "research:Cave Lizard",
+        });
+        // The companies' stories (docs/design/company-quests-facts.md), our own: six smugglers of "The Beirut Boat" and one to
+        // spare. They start no fight, and their values lie between the Tomb Raiders (26) and the bears (32) [design].
+        added += Fill(settings, scenes, monsters, 1030008, 990_300, 7, i => new MonsterDefinition
+        {
+            Model = i % 2 == 0 ? 3205069 : 3205066, Name = "Beirut Smuggler", Level = SmugglerLevel, Hp = SmugglerHp, KillExp = SmugglerExp, RespawnSeconds = 45, Attack = SmugglerAttack, Defence = SmugglerDefence,
+            Hit = SmugglerHit, Dodge = SmugglerDodge, Aggressive = false, Gold = SmugglerGold, GoldMax = SmugglerGoldMax,
         });
         foreach (MonsterDefinition monster in monsters.Values.Where(m => !known.Contains(m.Id)))
             fixes?.Add(new PlacementFix(monster.Id, monster.Name, monster.Scene, Placed, monster.X, monster.Z, monster.X, monster.Z));
@@ -160,6 +170,7 @@ public static class ContentFixes
         Dictionary<int, float> heights = GeneratedContent.CreatureHeights(settings);
         var taken = monsters.Values.Where(m => m.Scene == scene && m.SummonedBy.Length == 0).Select(m => (m.X, m.Z)).ToList();
         int added = 0;
+        var firsts = new Dictionary<string, (float X, float Z)>();   // the first of each name: the others stand where they can walk to it (SpawnAudit's pack rule)
         for (int i = 0; i < count; i++)
         {
             float angle = i * 2.399963f, radius = 6f + 3f * MathF.Sqrt(i);
@@ -168,7 +179,7 @@ public static class ContentFixes
             float clearance = MonsterGround.Clearance(heights, monster.Model);
             if (ground != null)
             {
-                if (ground.Nearest(x, z, clearance, (px, pz) => taken.All(t => (t.X - px) * (t.X - px) + (t.Z - pz) * (t.Z - pz) >= (clearance + 0.5f) * (clearance + 0.5f)), 40f) is not { } spot) continue;
+                if (ground.Nearest(x, z, clearance, (px, pz) => taken.All(t => (t.X - px) * (t.X - px) + (t.Z - pz) * (t.Z - pz) >= (clearance + 0.5f) * (clearance + 0.5f)) && WithPack(monster.Name, px, pz), 40f) is not { } spot) continue;
                 (x, y, z) = (spot.X, spot.Y, spot.Z);
             }
             else if (grid != null && !grid.IsWalkable(x, z))
@@ -177,6 +188,7 @@ public static class ContentFixes
                 (x, z) = open;
             }
             taken.Add((x, z));
+            firsts.TryAdd(monster.Name, (x, z));
             monster.Id = firstId + i;
             monster.Scene = scene;
             monster.X = x;
@@ -187,6 +199,14 @@ public static class ContentFixes
         }
         Log.Info("Content", $"scene {scene}: {added} monsters placed (empty instance)");
         return added;
+
+        // not behind a rock from the first of its name: a wolf of 1602303 stood 12 m from its pack and 39 m round
+        bool WithPack(string name, float px, float pz)
+        {
+            if (!firsts.TryGetValue(name, out var first)) return true;
+            float straight = MathF.Sqrt((first.X - px) * (first.X - px) + (first.Z - pz) * (first.Z - pz));
+            return ground!.WalkDistance(first.X, first.Z, px, pz, SpawnAudit.PackReach) is { } walk && walk <= straight * 1.5f + 4f;
+        }
     }
 
     /// <summary>

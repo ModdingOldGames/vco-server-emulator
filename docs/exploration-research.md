@@ -92,7 +92,7 @@ The [September 2005 52PK title guide](https://hhsj.52pk.com/shtml/20050902/40417
 | Anubis | Madagascar 20546, Alexandria inquiry, whiskey for Ramesses, authenticate Anubis and Recovery Leaf, hand in ten leaves. The generated Ramesses names are in Istanbul and Bordeaux, so check the Alexandria identity and placement. |
 | Sea god | Icarus, inquiries including Tomeu in the Chinese table, Santa Maria, the third floor of Double Axes Labyrinth and Santa Maria inland. Check the Minotaur and sea-monster objectives. |
 
-No exact Ohitte, Icarus or Santa Maria Adventurer Alliance Master was found in the generated NPC list. Icarus has client string IDName00005313. Named NPCs and existing island masters do not supply the missing quest scripts by themselves.
+(2026-12-25: Ohitte is "Osite" on the 0.70 map, IDName00005441 in the Alexandria suburb.) No exact Ohitte, Icarus or Santa Maria Adventurer Alliance Master was found in the generated NPC list. Icarus has client string IDName00005313. Named NPCs and existing island masters do not supply the missing quest scripts by themselves.
 
 ## Additional exploration gaps
 

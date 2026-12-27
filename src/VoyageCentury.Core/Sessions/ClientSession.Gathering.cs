@@ -408,7 +408,7 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// ActionSet of the player: a gathering tool in the weapon hand (3 pick or hoe, 1 felling axe), which picks the gathering
+    /// ActionSet of the player: a tool in the weapon hand (3 pick, hoe or hammer, 1 felling axe), which picks the gathering
     /// cursor over district objects, else the weapon stance (0 bare hands, 1 axe, 2 falchion, 4 sword, 5 pistol, 6 long gun)
     /// [RE]. A tool that is only carried in the bag gives none: it has to be worn (it swaps out the weapon).
     /// </summary>
@@ -416,6 +416,9 @@ public sealed partial class ClientSession
     {
         // a fishing net in hand gives no stance of its own (it works from the ship; 0.70 has no hand-held net) [server]
         if (HeldTool() is { } tool && !FishingNet(tool.Name)) return ItemCatalog.Text(tool.Name, "GatherSkill") == "SKILL_LUMBER" ? 1 : 3;
+        // the hammer is held in both hands like the pickaxe [BBO live: LeftHand 4001190 always with ActionSet 3]; with 0 the
+        // bare-handed pose let it hang from one hand (Soldier96 2026-12-26, ANIM-02)
+        if (Character.Bags != null && Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn) && worn.Values.Any(item => HandCraftTool(item.Name))) return HammerStance;
         return FightingSkill() switch
         {
             "SKILL_AXE" => 1,
@@ -501,7 +504,7 @@ public sealed partial class ClientSession
     /// <summary>A worn gun that is a long gun (<see cref="LongGun"/>).</summary>
     public bool WornLongGun()
         => Character.Bags != null && Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            && worn.Values.Any(item => LongGun(item.Name));
+            && StatGear(worn).Any(item => LongGun(item.Name));
 
     public void RefreshActionSet()
     {

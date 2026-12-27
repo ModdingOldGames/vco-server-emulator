@@ -18,7 +18,7 @@ public class SeaScriptTextTests
     internal static Translator Client(string language)
     {
         var translator = new Translator(language);
-        foreach (string name in new[] { "client-ui", "names", "strings-by-english", "system" })
+        foreach (string name in new[] { "client-ui", "names", "strings-by-english", "system", "company-quests" })
         {
             string path = Path.Combine(TestEnvironment.RepositoryRoot, "data", "i18n", language, name + ".json");
             if (File.Exists(path)) translator.AddTable(FlatJson.Parse(File.ReadAllText(path)));

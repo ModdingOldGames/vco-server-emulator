@@ -56,6 +56,25 @@ public static partial class GuideTables
             }));
     }
 
+    /// <summary>Every mast and helm a shipwright fits (Data/ShipParts.cs), with what they are made of; both take the same.</summary>
+    [GuideTable("sea-ship-parts")]
+    private static string SeaShipParts(Context context, string args)
+    {
+        context.LoadItems();
+        var recipes = RecipeBook.For(context.Settings).All;
+        return Table(["Ship level", "Mast", "Helm", "Ship-building", "Materials for each"],
+            Enumerable.Range(1, ShipParts.HighestLevel).Select(level =>
+            {
+                string mast = ShipParts.KeyFor(context.Data, ShipParts.Mast, level)!, helm = ShipParts.KeyFor(context.Data, ShipParts.Helm, level)!;
+                RecipeDefinition recipe = recipes.First(r => r.Name == mast);
+                return (IReadOnlyList<object?>)new object?[]
+                {
+                    level == ShipParts.HighestLevel ? $"{level}-{context.Ships.Rebuilds.Max(step => step.Tier)}" : level, EconItem(context, mast), EconItem(context, helm), recipe.SkillLevel,
+                    string.Join(", ", recipe.Ingredients.Select(i => $"{i.Amount} {context.Name(i.Name)}")),
+                };
+            }));
+    }
+
     /// <summary>Voyage and Maneuverability EXP per sailing tick on the high seas, by ship level and class.</summary>
     [GuideTable("sea-voyage-exp")]
     private static string SeaVoyageExp(Context context, string args)

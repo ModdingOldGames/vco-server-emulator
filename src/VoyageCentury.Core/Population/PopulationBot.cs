@@ -88,6 +88,13 @@ public sealed class PopulationBot
     /// its seed and the profession of its persona.</summary>
     public string Weapon { get; set; } = "";
     public int Profession { get; set; }
+    /// <summary>It means to hold a pistol beside its sword or falchion (<see cref="BotProfession.PairPercent"/>).</summary>
+    public bool Pair { get; set; }
+    /// <summary>It carries a gun until its next errand, to train Shooting for that.</summary>
+    public bool Training { get; set; }
+    /// <summary>Drawn with the plans of 2026-12-26 (<see cref="BotProfession.Draw"/>): its deviations are its own from birth. An
+    /// older bot changes over at its next lesson, purchase and rebuild.</summary>
+    public bool Planned { get; set; }
     public string HomePort { get; set; } = "";
 
     public int Kills { get; set; }

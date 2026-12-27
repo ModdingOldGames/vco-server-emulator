@@ -55,7 +55,7 @@ public sealed partial class Generator
             }
             SceneInfo scene = _scenes[sceneId];
             entries.Add((scene.SpawnX, scene.SpawnZ));
-            try { ground = SpawnGround.Build(_client.Resources.ResourceRoot, sceneId, entries); }
+            try { ground = SpawnGround.Build(_client.Resources.ResourceRoot, sceneId, entries, camps: false); }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException) { ground = null; }
         }
         _spawnGrounds[sceneId] = ground;

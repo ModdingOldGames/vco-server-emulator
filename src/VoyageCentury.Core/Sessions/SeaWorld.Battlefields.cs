@@ -99,7 +99,8 @@ public sealed partial class SeaWorld
             if (session.OnOcean && session.Copy == 0)
             {
                 if (_leaveButton.Remove(session)) session.Send(UiPackets.CanLeaveGroup(LeaveGroupState.Hidden), "(leave button hidden)");
-                if (session.IsBot) CheckEntrances(session);
+                // an escort is not bound anywhere by herself: she crossed the mark beside her captain and was taken in alone
+                if (session.IsBot) { if (session.EscortCaptain == null) CheckEntrances(session); }
                 else
                 {
                     session.CheckBattlefieldCourse();

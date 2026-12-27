@@ -196,7 +196,7 @@ public sealed class I18nTableTests(ITestOutputHelper output)
     private static readonly HashSet<string> Catalogues =
     [
         "itemprops.json", "items.json", "item-pictures.json", "no-cash-shop.json", "item-looks.json", "item-models.json", "catalog-items.json",
-        "catalog-tooltips.json", "strings.json", "buffs.json", "summary.json", "research070.json", "server-articles.json",
+        "catalog-tooltips.json", "strings.json", "buffs.json", "summary.json", "research070.json", "server-articles.json", "article-skills.json",
     ];
 
     internal static HashSet<string> ObtainableArticles()

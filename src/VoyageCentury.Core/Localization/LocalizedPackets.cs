@@ -72,6 +72,7 @@ public static class LocalizedPackets
         switch (command)
         {
             case "MBox":
+            case "Arrested":
             case "Request" when script.IndexOf(' ', 8) < 0:
                 return Rest(script, command.Length + 1, text, token: command == "Request");
             case "Request" when script.EndsWith(" No", StringComparison.Ordinal): // UiPackets.Request, noFirst
@@ -176,7 +177,7 @@ public static class LocalizedPackets
 
     private static readonly HashSet<string> Handled = new(StringComparer.Ordinal)
     {
-        "MBox", "Request", "QBox", "ShowQBox", "IBox", "NIBox", "ShowRequest", "ShowRequestEx", "TopText", "UpdatePlayerInfo", "3DA", "c",
+        "MBox", "Arrested", "Request", "QBox", "ShowQBox", "IBox", "NIBox", "ShowRequest", "ShowRequestEx", "TopText", "UpdatePlayerInfo", "3DA", "c",
     };
 
     /// <summary>For the search for untranslated text (<see cref="MissingText"/>): "command | words" of a script this class does

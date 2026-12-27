@@ -206,6 +206,8 @@ public sealed class MonsterHpFitTests
         HashSet<int> floors = InstanceFloors();
         List<JsonElement> spawns = Spawns(folder);
         var bands = new HashSet<int> { 30, 45, 60, 90, 300, 600, 1200 };
+        using JsonDocument density = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "monster-density.json")));
+        Dictionary<int, float> longer = density.RootElement.GetProperty("Scenes").EnumerateArray().ToDictionary(p => Int(p, "Scene"), p => p.GetProperty("Respawn").GetSingle());
         int lair = 0;
         foreach (JsonElement s in spawns)
         {
@@ -239,10 +241,13 @@ public sealed class MonsterHpFitTests
                 _ => (0, null, null),
             };
             (int low, int? high, int? body) = Expected();
+            // the fuller suburbs and dungeons (owner 2026-12-26, data/game/monster-density.json) return so many times as slowly
+            float slower = folder == "generated" && Text(s, "Source").Contains("; respawn x", StringComparison.Ordinal) ? longer[Int(s, "Scene")] : 1f;
+            (low, high) = ((int)MathF.Round(low * slower), high is int most ? (int)MathF.Round(most * slower) : null);
             if (low > 0) Assert.True((low, high, body) == (respawn!.Value, max, corpse), $"{folder} {name}: {respawn}-{max} s, corpse {corpse}");
             else if (Optional(s, "RespawnLimit") is int limit)
                 Assert.True(folder == "generated" && limit == 3 && respawn == 3600 && Int(s, "Scene") is 1032021 or 1032022, $"{folder} {name}: limit {limit}");
-            else Assert.True(bands.Contains(respawn!.Value) && max == null, $"{folder} {name}: {respawn} s is no band timer");
+            else Assert.True(bands.Any(b => (int)MathF.Round(b * slower) == respawn!.Value) && max == null, $"{folder} {name}: {respawn} s is no band timer");
         }
         Assert.Equal(folder == "generated" ? 5 : 0, lair);
         // Live counts of the stopwatch videos: 10 crabs and 8 sea turtles a generated dock beach, 2 of each level-10 suburb mini-boss.

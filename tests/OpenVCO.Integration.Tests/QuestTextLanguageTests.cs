@@ -19,6 +19,9 @@ public sealed class QuestTextLanguageTests(ServerFixture fixture, ITestOutputHel
     private static object Log(ClientSession me, QuestDefinition quest)
         => typeof(ClientSession).GetMethod("JournalTask", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(me, [quest, new QuestProgress { Id = quest.Id, Date = "2026-12-24" }])!;
 
+    private static string Closing(ClientSession me, QuestDefinition quest)
+        => (string)typeof(ClientSession).GetMethod("ClosingWords", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(me, [quest])!;
+
     private static string Field(object task, string name) => (string)task.GetType().GetProperty(name)!.GetValue(task)!;
 
     /// <summary>What a task asks for as a bare list ("Bring me 40 Mutton, 40 Beef.") has one sentence with a hole in the tables.</summary>
@@ -70,7 +73,7 @@ public sealed class QuestTextLanguageTests(ServerFixture fixture, ITestOutputHel
         {
             ClientSession me = context.World.FindPlayer("Itquestlang")!;
             List<QuestDefinition> quests = QuestBook.For(context.Settings).Quests.ToList();
-            var english = quests.ToDictionary(q => q.Id, q => (Offer: me.QuestOffer(q), Task: Log(me, q)));
+            var english = quests.ToDictionary(q => q.Id, q => (Offer: me.QuestOffer(q), Task: Log(me, q), Closing: Closing(me, q)));
             Assert.Contains("Andreas the Skill Tutor", Field(english[741].Task, "Description"));
             Assert.Equal("Learn a skill from a Skill Tutor, then return to Verne the Profession Mentor.", Field(english[741].Task, "Objective"));
             foreach (string language in new[] { "de", "fr", "es", "tr", "zh" })
@@ -97,6 +100,7 @@ public sealed class QuestTextLanguageTests(ServerFixture fixture, ITestOutputHel
                             failures.Add($"{language} {quest.Id} no link: {said} in {Field(task, "Objective")}");
                     }
                     Check("offer", english[quest.Id].Offer, me.QuestOffer(quest));
+                    Check("closing words", english[quest.Id].Closing, Closing(me, quest));
                     Check("description", Field(english[quest.Id].Task, "Description"), Field(task, "Description"));
                     Check("objective", Field(english[quest.Id].Task, "Objective"), Field(task, "Objective"));
                     // the skill of the experience too ("4,000,000 Eloquence EXP" stood in every language)
@@ -104,7 +108,7 @@ public sealed class QuestTextLanguageTests(ServerFixture fixture, ITestOutputHel
                     if (System.Text.RegularExpressions.Regex.IsMatch(reward, @"\d [A-Z][A-Za-z\- ]* EXP\b|\b(Eloquence|Sea Battle|total skill|ship Maneuverability|Mining|Sewing)\b")) failures.Add($"{language} {quest.Id} reward half: {reward}");
                     if (me.Tr(reward) != reward) failures.Add($"{language} {quest.Id} reward changes when it is sent: {reward} -> {me.Tr(reward)}");
                 }
-                output.WriteLine($"{language}: {failures.Count - before} of {quests.Count} quests x 4 texts; " + string.Join(" | ", quests.Where(q => q.Skill.Length > 0).GroupBy(q => q.Skill).Select(g => me.QuestReward(g.First(), own: true))));
+                output.WriteLine($"{language}: {failures.Count - before} of {quests.Count} quests x 5 texts; " + string.Join(" | ", quests.Where(q => q.Skill.Length > 0).GroupBy(q => q.Skill).Select(g => me.QuestReward(g.First(), own: true))));
                 output.WriteLine($"   {Field(Log(me, quests.First(q => q.Id == 741)), "Objective")} | {Field(Log(me, quests.First(q => q.Id == 741)), "Description")} | {me.Tr("Verne, Profession Mentor")} | {me.Tr("Andreas, Skill Tutor")}");
             }
             me.Language = "en";

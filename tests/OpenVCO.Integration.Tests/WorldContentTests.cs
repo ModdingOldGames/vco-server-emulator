@@ -70,8 +70,9 @@ public sealed class WorldContentTests
         // Scenes the server puts players into (prologue instances, the Algiers test copy, the prison) have a way out and no
         // way in: nobody walks into them (docs/content-sources.md, "Scenes entered by the server").
         // 0.70 adds player colonies (1701xxx-1704xxx), the arenas, the ceremony church and two unnamed instances.
-        static bool ServerEntered(int scene) => scene >= 1900000 || scene == 1999001 || scene == 1024005
-            || scene / 1000 is >= 1701 and <= 1704 || scene is 1602400 or 1602401 or 1099006 or 1602201 or 1602303
+        // Our own rooms and the three 0.70 places the companies' stories lead to (1602201, 1602303, 1900123) are walked into and out of.
+        static bool ServerEntered(int scene) => scene >= 1900000 && scene != 1900123 && !OpenVCO.Formats.Scenes.RoomFile.IsRoom(scene) || scene == 1999001 || scene == 1024005
+            || scene / 1000 is >= 1701 and <= 1704 || scene is 1602400 or 1602401 or 1099006
             // the prologue's Birthplace Sea and the practice high seas: the server puts players there (ContentGen fallback
             // "way out of a scene the server enters by script")
             || scene is 1000002 or 1000004

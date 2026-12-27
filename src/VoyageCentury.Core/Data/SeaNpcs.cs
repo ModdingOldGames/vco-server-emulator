@@ -105,6 +105,20 @@ public sealed class SeaNpcDefinition
     [System.Text.Json.Serialization.JsonIgnore]
     public Sessions.BountyTarget? Bounty { get; set; }
 
+    /// <summary>A ship of a quest battle (SeaWorld.QuestBattles): the battle's name, her side, whether she fights, and whether
+    /// she may no longer be fired on (a fishing boat once the last page has come, an ally that dropped out).</summary>
+    public string Battle { get; set; } = "";
+    public SeaBattleSide BattleSide { get; set; }
+    public bool Fights { get; set; } = true;
+    public bool Protected { get; set; }
+    /// <summary>Her captain's own name on the boarding deck (BoardingDirectory.CaptainName; empty: by her rank).</summary>
+    public string Captain { get; set; } = "";
+    /// <summary>The figure of that captain on the deck (0: BoardingRules.NpcCaptainModel and its table by rank).</summary>
+    public int CaptainModel { get; set; }
+    /// <summary>A ship a quest wants boarded (sea-battles.json KeepAfloat): fire, rams and mines of anyone leave her at this share
+    /// of hull and crew (0: none); there she lies still, sails shot away, until she is boarded [server, coordinator 2026-12-26].</summary>
+    public int KeepAfloatPercent { get; set; }
+
     public SeaNpcDefinition Clone() => (SeaNpcDefinition)MemberwiseClone();
 
     public bool Sails => Ai.Length > 0 && !string.Equals(Ai, "Station", StringComparison.OrdinalIgnoreCase);
@@ -180,7 +194,9 @@ public sealed class ShipRules
     public int SailorPrice { get; set; } = 150;
     public int SailorsMax { get; set; } = 30;
     public int RepairPricePerPoint { get; set; } = 2;
-    public int RenamePrice { get; set; } = 50;
+    /// <summary>Silver a new name for the ship costs, at the Shipyard Boss as in the ship window: nothing [our decision
+    /// 2026-12-26]. Was 50 [estimate; no price in the 0.70 data], which only the shipyard mentioned.</summary>
+    public int RenamePrice { get; set; } = 0;
     public int PortScene { get; set; } = 1001001;
     public int SinkSeconds { get; set; } = 30;
     public int AggroSeconds { get; set; } = 30;

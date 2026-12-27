@@ -207,15 +207,15 @@ skill, all of one skill, or all you have. The points come back and so does all t
 | Special skill | Skill | Use | Top level | Skill level needed (first / top) | Level 1 | Top level |
 |---|---|---|---|---|---|---|
 | Stab | Sword-playing | 100 SP, every 30 s | 10 | 1 / 55 | one ordinary blow; the target's hit rate -2% for 20 s | one ordinary blow; the target's hit rate -20% for 20 s |
-| Launch Stab | Sword-playing | 100 SP, every 30 s | 10 | 1 / 55 | attack +2% for 20 s; attacks 50% slower meanwhile | attack +20% for 20 s; attacks 50% slower meanwhile |
+| Launch Stab | Sword-playing | 100 SP, every 30 s | 10 | 1 / 55 | attack +22% for 20 s; attacks 20% slower meanwhile (with Enhanced Launch Stab: attack +18%, not slower) | attack +40% for 20 s; attacks 20% slower meanwhile (with Enhanced Launch Stab: attack +27%, not slower) |
 | Sword Dance | Sword-playing | 200 SP, every 120 s | 1 | 40 | 5 blows at once, each an ordinary attack |  |
 | Critical Stab | Sword-playing | passive | 10 | 1 / 55 | 3% chance that a sword blow is a Critical Stab (200% damage) | 30% chance that a sword blow is a Critical Stab (200% damage) |
 | Power Slash | Falchion-playing | 100 SP, every 30 s | 10 | 1 / 55 | one ordinary blow; the target's defence -2% for 20 s | one ordinary blow; the target's defence -20% for 20 s |
-| Fury Slash | Falchion-playing | 100 SP, every 30 s | 10 | 1 / 55 | hit rating +2, own defence -2% for 20 s | hit rating +20, own defence -20% for 20 s |
+| Fury Slash | Falchion-playing | 100 SP, every 30 s | 10 | 1 / 55 | attacks 15% faster, hit rating +2, own defence -2% for 20 s | attacks 15% faster, hit rating +20, own defence -20% for 20 s |
 | Soul of Sabre | Falchion-playing | 200 SP, every 120 s | 1 | 40 | for 20 s every blow taken is struck back at 50% damage (no experience) |  |
 | Lightning Slash | Falchion-playing | passive | 10 | 1 / 55 | 3% chance of a second falchion blow at 50% damage | 30% chance of a second falchion blow at 50% damage |
 | Thunder Hack | Axe-playing | 100 SP, every 30 s | 10 | 1 / 55 | one ordinary blow; the target's dodge -2% for 20 s | one ordinary blow; the target's dodge -20% for 20 s |
-| Defensive Stance | Axe-playing | 100 SP, every 30 s | 10 | 1 / 55 | for 20 s the axe's defence penalty is gone; moving or attacking ends it | for 20 s the axe's defence penalty is gone and defence +18; moving or attacking ends it |
+| Defensive Stance | Axe-playing | 100 SP, every 30 s | 10 | 1 / 55 | for 20 s the axe's defence penalty is gone; moving ends it | for 20 s the axe's defence penalty is gone and defence +18; moving ends it |
 | Rage of God | Axe-playing | 200 SP, every 120 s | 1 | 40 | one blow at 300% damage that ignores defence |  |
 | Block | Axe-playing | passive | 10 | 1 / 55 | 3% chance to block a blow with an axe: it does 50% damage | 30% chance to block a blow with an axe: it does 50% damage |
 | Wounding Shot | Shooting | 100 SP, every 30 s | 10 | 1 / 55 | one ordinary shot; the target cannot move for 3 s | one ordinary shot; the target cannot move for 4.8 s |
@@ -231,14 +231,14 @@ skill, all of one skill, or all you have. The points come back and so does all t
 | Harvesting | Planting | 10 SP, every 10 s | 10 | 1 / 55 | harvests up to 2 ripe plants within 15 m at once | harvests up to 11 ripe plants within 15 m at once |
 | Planting Practice | Planting | passive | 10 | 1 / 55 | load +5 | load +50 |
 | Botany Study | Planting | passive | 10 | 1 / 55 | crops up to level 1 can be planted | crops up to level 10 can be planted |
-| Rapid Repairing | Sewing | 200 SP, every 300 s | 10 | 1 / 55 | restores every worn piece of clothing at once | restores every worn piece of clothing at once |
+| Rapid Repair: Clothes | Sewing | 200 SP, every 300 to 120 s | 10 | 1 / 55 | clothes and hats like new, again after 300 s | clothes and hats like new, again after 120 s |
 | Split | Sewing | 100 SP, every 10 s | 10 | 60 / 60 | takes a worn outfit or hat apart into half its materials | takes a worn outfit or hat apart into half its materials |
 | Tailor Spirit | Sewing | passive | 10 | 1 / 55 | max SP +5 | max SP +50 |
-| Armor Maintenance | Sewing | passive | 10 | 1 / 55 | 5% of the wear on clothes is spared | 50% of the wear on clothes is spared |
-| Rapid Repair | Foundry | 200 SP, every 300 s | 10 | 1 / 55 | restores every worn weapon and armour piece at once | restores every worn weapon and armour piece at once |
+| Armor Maintenance | Sewing | passive | 10 | 1 / 55 | 5% of the wear on clothes and hats is spared | 50% of the wear on clothes and hats is spared |
+| Rapid Repair: Weapons | Foundry | 200 SP, every 300 to 120 s | 10 | 1 / 55 | all weapons like new, again after 300 s | all weapons like new, again after 120 s |
 | Hammer Attack | Foundry | 100 SP, every 180 s | 10 | 60 / 60 | 25% chance to stun the target for 3 s | 70% chance to stun the target for 3 s |
 | Blacksmith Spirit | Foundry | passive | 10 | 1 / 55 | max SP +5 | max SP +50 |
-| Weapon Maintenance | Foundry | passive | 10 | 1 / 55 | 5% of the wear on weapons and armour is spared | 50% of the wear on weapons and armour is spared |
+| Weapon Maintenance | Foundry | passive | 10 | 1 / 55 | 5% of the wear on weapons is spared | 50% of the wear on weapons is spared |
 | Battle Repairing | Ship-building | 100 SP, every 300 s | 10 | 1 / 55 | the hull mends 0.5% every 2 s for 20 s, under way | the hull mends 5% every 2 s for 20 s, under way |
 | Urgent Repair | Ship-building | 100 SP, every 900 s | 10 | 60 / 60 | in a boarding fight the hull mends 5% a second for 10 s | in a boarding fight the hull mends 9.5% a second for 10 s |
 | Shipbuilder Spirit | Ship-building | passive | 10 | 1 / 55 | max SP +5 | max SP +50 |

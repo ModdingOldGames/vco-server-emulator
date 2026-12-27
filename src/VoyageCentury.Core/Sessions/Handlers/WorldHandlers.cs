@@ -138,7 +138,7 @@ public sealed class ServiceChatHandler : IMessageHandler
 
     public void Handle(ClientSession session, PacketReader reader)
     {
-        string text = reader.ReadCString();
+        string text = WireText.Decode(reader.ReadCString());
         Log.Info(session.Tag, $"{session.Name} to GM: {text}");
         session.Send(ChatPackets.ServiceChat("ECHO", text), "(service chat echo)");
         session.Send(ChatPackets.ServiceChat("GM", "Your message has been written to the server log."), "(service chat reply)");
@@ -165,7 +165,8 @@ public sealed class TextCommandHandler : IMessageHandler
     {
         if (!session.InWorld) return;
         session.ExchangeTargetId = Id == ClientMsg.HashedCommand ? (int)reader.Seek(0x16).ReadUInt32() : 0;
-        string text = reader.Seek(_textOffset).ReadCString();
+        // letters beyond Latin-1 come as UTF-8: from here on one character is one letter, for every length limit and name
+        string text = WireText.Decode(reader.Seek(_textOffset).ReadCString());
         if (text.Length == 0) return;
         // 0.70 sends a plain chat line (0x0b) with every space replaced by 0x03 (UILogic_Main), so it is never read as
         // command words; commands keep real spaces between their words (0x03 may still join the words of a free-text
@@ -184,6 +185,7 @@ public sealed class TextCommandHandler : IMessageHandler
         if (session.AwaitingReturn && !chatOnly && words[0] is not ("GoHome" or "AskLogout" or "CancelLogout" or "Codex")
             && (text.StartsWith('#') || text.StartsWith('/') || _alwaysCommand || _commands.Knows(words[0]))
             && words[0] is not ("c4" or "c5" or "TeamChat" or "GuildChat")
+            && !words[0].Equals("/help", StringComparison.OrdinalIgnoreCase)
             && !(text.StartsWith('/') && CommandRouter.IsGmSlashCommand(words[0]) && CommandRouter.IsAdmin(session))) return;
 
         if (text.StartsWith('/'))

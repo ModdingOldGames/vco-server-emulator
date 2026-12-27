@@ -52,6 +52,101 @@ public sealed class QuestCompletabilityTests
     }
 
     /// <summary>
+    /// What a company's task needs besides its skills stands in its journal: ship, telescope and Maneuverability for a find,
+    /// the grappling hook for a boarding, a place that sells the goods, and more than one trip when a small hold (300; a level 1
+    /// merchant carries 335) does not take them. A task of the main story asks for no find above grade 1.
+    /// </summary>
+    [ClientInstallFact]
+    public void A_company_task_says_what_it_needs()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        QuestBook book = QuestBook.For(context.Settings);
+        DiscoveryBook finds = DiscoveryBook.For(context.Settings);
+        var problems = new List<string>();
+        var tasks = book.Quests.Where(q => q.Company.Length > 0).ToList();
+        foreach (QuestDefinition q in tasks)
+        {
+            void Says(string words) { if (!q.Journal.Contains(words, StringComparison.OrdinalIgnoreCase)) problems.Add($"{q.Id} {q.Kind}: the journal does not say \"{words}\""); }
+            if (q.Kind == QuestKind.Discovery)
+            {
+                int grade = finds.ById[q.DiscoveryId].Grade;
+                bool side = q.Id / 100 % 100 >= 15;
+                if (grade > (side ? 2 : 1)) problems.Add($"{q.Id}: a find of grade {grade}");
+                if (grade < 2) continue;
+                Says($"level {DiscoveryBook.RequiredShipTier(grade)}");
+                Says("telescope");
+                Says($"Maneuverability {DiscoveryBook.RequiredManoeuvrability(grade)}");
+            }
+            // the first boarding of a company; the captains of the Black Pennant know it from then on
+            if (q.Kind == QuestKind.Board && (q.Company != "blackpennant" || q.Id == tasks.Where(t => t.Kind == QuestKind.Board && t.Company == q.Company).Min(t => t.Id)))
+                Says("grappling hook");
+            if (q.Kind is QuestKind.Sell or QuestKind.Bring && ItemCatalog.Text(q.Item, "GoodsType") == "Trade Goods")
+            {
+                var places = context.Data.Npcs.Values.Where(n => n.Hidden.Length == 0 && n.Shop?.Values.Any(page => page.Contains(q.Item)) == true)
+                    .Select(n => context.Data.NameOf(context.Data.SceneNameKeyOf(n.Scene)).Split(' ')[0]).Distinct().ToList();
+                if (!places.Any(place => q.Journal.Contains(place, StringComparison.Ordinal))) problems.Add($"{q.Id}: the journal names no place that sells the goods ({string.Join(", ", places)})");
+                if (ItemCatalog.Weight(q.Item) * q.Count > 300) Says("trips");
+            }
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>
+    /// The check knew only the loot of land monsters: "Mystic Drawing" and "Return" at Beijing, which ask for drawings that sea
+    /// bosses drop, counted as impossible. A quest whose article a ship that sails can drop is offered, one whose article has no
+    /// source stays hidden. The two themselves are held back in quest-hidden.csv until the owner has decided.
+    /// </summary>
+    [ClientInstallFact]
+    public void A_quest_for_a_boss_drop_is_offered_and_one_without_a_source_is_not()
+    {
+        ServerContext context = _fixture.Server!.Context;
+        QuestBook book = QuestBook.For(context.Settings);
+        RecipeBook recipes = RecipeBook.For(context.Settings);
+        const int Shift = 9_000_000;
+        QuestDefinition Copy(int id)
+        {
+            var copy = System.Text.Json.JsonSerializer.Deserialize<QuestDefinition>(System.Text.Json.JsonSerializer.Serialize(book.Find(id)!))!;
+            copy.Id = id + Shift;
+            return copy;
+        }
+        // copies under other numbers: the list of hidden quests does not know them
+        string[] reasons = ["cannot obtain", "held"];
+        var hidden = File.ReadLines(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "quest-hidden.csv")).Skip(1)
+            .Where(l => reasons.Any(r => l.Contains("," + r, StringComparison.Ordinal) || l.Contains(",\"" + r, StringComparison.Ordinal)))
+            .Select(l => int.Parse(l.Split(',')[0])).ToList();
+        // offered since the owner's yes of 2026-12-26, with the silver of the 2008 guide; once per character
+        foreach ((int id, int silver) in new[] { (85802, 5_000_000), (85803, 25_000_000) })
+        {
+            Assert.DoesNotContain(id, hidden);
+            Assert.False(book.IsHidden(id));
+            Assert.Equal((silver, false, 0), (book.Find(id)!.Gold, book.Find(id)!.Repeatable, book.Find(id)!.CooldownHours));
+        }
+        QuestDefinition nowhere = Copy(85802);
+        nowhere.Id = Shift + 1;
+        nowhere.Requires = [new QuestItem { Name = "IDName_NoSource", Amount = 1 }];
+        nowhere.Count = 1;
+        QuestBook trial = QuestBook.Of(book.Quests.Concat(hidden.Select(Copy)).Append(nowhere));
+        QuestCompletability check = QuestCompletability.Check(context.Settings, context.Data, trial);
+        trial.Hide(check.Problems);
+        foreach (int id in hidden) Say($"{id} {book.Find(id)!.Name}: {(trial.IsHidden(id + Shift) ? trial.Hidden[id + Shift] : "can be done")}");
+        Assert.True(trial.IsHidden(nowhere.Id));
+        Assert.Contains("cannot obtain", trial.Hidden[nowhere.Id]);
+        // no other hidden quest can be done
+        Assert.Empty(hidden.Where(id => !trial.IsHidden(id + Shift)));
+        foreach ((string drawing, int rank) in new[] { ("IDName00004047", 9), ("IDName00004049", 10) })
+        {
+            Say($"{context.Data.NameOf(drawing)}: {check.SourceOf[drawing]}");
+            Assert.StartsWith("sunk ship ", check.SourceOf[drawing]);
+            // a sinking gives it (RecipeBook.RollSeaDrawing), about once in 112
+            string boss = check.SourceOf[drawing]["sunk ship ".Length..];
+            var random = new Random(1);
+            int found = Enumerable.Range(0, 100_000).Count(_ => recipes.RollSeaDrawing(boss, rank, false, random) == drawing);
+            Say($"  {boss}: {found} in 100,000 sinkings");
+            Assert.InRange(found, 700, 1_100);
+        }
+    }
+
+    /// <summary>
     /// The Mentor's "choose one" ship tasks 804, 814 and 842 (0.70 NewTask 7/13/29) were off the board because the board audit
     /// looked for their ship classes among the literal names of seacombat.json, while pirate names are composed at run time
     /// ("{prefix} {rank} {kind} Ship"): each is offered by Verne again, and a ship of its class is afloat where its text sends
@@ -167,7 +262,7 @@ public sealed class QuestCompletabilityTests
         }
         Assert.True(wrong.Count == 0, "Labour quests paying the wrong skill: " + string.Join("; ", wrong));
         // every task pays something; silver within 1/20 .. 12x the median of its gate band (1-20, 21-40, 41-60, 61-80, 81+)
-        int Gate(QuestDefinition q) => Math.Max(q.MinLevel, q.MinSkills.Count > 0 ? q.MinSkills.Values.Max() : 0);
+        int Gate(QuestDefinition q) => Math.Max(q.MinLevel, q.MinSkills.Values.Concat(q.MinAnySkill.Values).DefaultIfEmpty(0).Max());
         int Band(QuestDefinition q) => Math.Clamp((Math.Max(1, Gate(q)) - 1) / 20, 0, 4);
         Assert.DoesNotContain(labour, q => q.Gold <= 0 && q.Experience <= 0 && q.Reputation <= 0 && q.RewardItems.Count == 0 && q.RewardTitle.Length == 0);
         var median = labour.Where(q => q.Gold > 0).GroupBy(Band).ToDictionary(g => g.Key, g => g.Select(q => q.Gold).OrderBy(x => x).ElementAt(g.Count() / 2));

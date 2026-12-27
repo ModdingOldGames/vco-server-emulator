@@ -34,6 +34,8 @@ public static class StuntEffects
     /// <summary>A number as the tooltips write it (invariant culture: "4.8", not the server machine's "4,8").</summary>
     private static string Num(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
+    private static int Wait(string key, int level) => ClientSession.UniqueSkills.First(d => d.Key == key).CooldownAt(level);
+
     /// <summary>The effect of one level in a short line ("" when the stunt has no level-dependent effect we know of).</summary>
     public static string Effect(string key, int level, Inputs rules)
     {
@@ -49,15 +51,15 @@ public static class StuntEffects
             // ---- sword, falchion, axe, gun
             "US_SWORD1" => $"one ordinary blow; the target's hit rate -{debuff}% for {stunt} s",
             "US_SWORD2" => $"{passive}% chance that a sword blow is a Critical Stab ({combat.CriticalDamagePercent}% damage)",
-            "US_SWORD3" => $"attack +{buff}% for {stunt} s; attacks {ClientSession.LaunchStabSlowPercent}% slower meanwhile",
+            "US_SWORD3" => $"attack +{combat.LaunchStabGain(level, false)}% for {stunt} s; attacks {combat.LaunchStabSlowPercent}% slower meanwhile (with Enhanced Launch Stab: attack +{combat.LaunchStabGain(level, true)}%, not slower)",
             "US_SWORD4" => $"{combat.SwordDanceHits} blows at once, each an ordinary attack",
             "US_FALCHION1" => $"one ordinary blow; the target's defence -{debuff}% for {stunt} s",
             "US_FALCHION2" => $"{passive}% chance of a second falchion blow at {combat.SecondHitPercent}% damage",
-            "US_FALCHION3" => $"hit rating +{buff}, own defence -{debuff}% for {stunt} s",
+            "US_FALCHION3" => $"attacks {combat.FurySlashSpeedPercent}% faster, hit rating +{buff}, own defence -{debuff}% for {stunt} s",
             "US_FALCHION4" => $"for {stunt} s every blow taken is struck back at {combat.CounterDamagePercent}% damage (no experience)",
             "US_AXE1" => $"one ordinary blow; the target's dodge -{debuff}% for {stunt} s",
             "US_AXE2" => $"{passive}% chance to block a blow with an axe: it does {combat.BlockDamagePercent}% damage",
-            "US_AXE3" => $"for {stunt} s the axe's defence penalty is gone{(level > 1 ? $" and defence +{combat.DefensiveStanceDefencePerLevel * (level - 1)}" : "")}; moving or attacking ends it",
+            "US_AXE3" => $"for {stunt} s the axe's defence penalty is gone{(level > 1 ? $" and defence +{combat.DefensiveStanceDefencePerLevel * (level - 1)}" : "")}; moving ends it",
             "US_AXE4" => $"one blow at {combat.RageOfGodPercent}% damage that ignores defence",
             "US_SHOT1" => $"one ordinary shot; the target cannot move for {Num(ClientSession.WoundingHoldFor(level, 0))} s",
             "US_SHOT2" => $"{passive}% chance of a second shot at {combat.SecondHitPercent}% damage",
@@ -81,10 +83,10 @@ public static class StuntEffects
             "US_SHIPBUILDING2" => $"ship building success +{rules.SuccessPercentPerLevel * level}%",
             "US_ALCHEMY3" => $"lasting potions on yourself work {10 * level}% more",
             "US_ALCHEMY4" => $"uses one alchemy poison: {ClientSession.PoisonTicks} blows of (5 + Alchemy level / 2) x {level} every {ClientSession.PoisonTickMilliseconds / 1000} s to every enemy within {Num(ClientSession.PoisonRadius)} m of the target",
-            "US_SEWING2" => $"{5 * level}% of the wear on clothes is spared",
-            "US_FOUNDRY2" => $"{5 * level}% of the wear on weapons and armour is spared",
-            "US_SEWING3" => "restores every worn piece of clothing at once",
-            "US_FOUNDRY3" => "restores every worn weapon and armour piece at once",
+            "US_SEWING2" => $"{5 * level}% of the wear on clothes and hats is spared",
+            "US_FOUNDRY2" => $"{5 * level}% of the wear on weapons is spared",
+            "US_SEWING3" => $"clothes and hats like new, again after {Wait(key, level)} s",
+            "US_FOUNDRY3" => $"all weapons like new, again after {Wait(key, level)} s",
             "US_SEWING4" => "takes a worn outfit or hat apart into half its materials",
             "US_FOUNDRY4" => $"{20 + 5 * level}% chance to stun the target for 3 s",
             "US_SHIPBUILDING3" => $"the hull mends {Num(level * ClientSession.CombatRepairPermillePerLevel / 10.0)}% every 2 s for 20 s, under way",

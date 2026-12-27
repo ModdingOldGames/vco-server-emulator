@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using OpenVCO.Formats.I18n;
 using OpenVCO.Formats.Ini;
 
 namespace OpenVCO.ContentGen;
@@ -144,6 +145,9 @@ public sealed partial class Generator
     {
         ["BF0513"] = b => { b.Effects["AT"] = 30; b.Text = b.Text.Replace("150", "30"); },
         ["BF0842"] = b => { b.Effects["ShipHitPercent"] = 30; b.Text = b.Text.Replace("40%", "30%"); },
+        // Bombardment Evading (the 20 navy hats): "Bombardment Hitting Rate reduced by 15%" is the enemy's (0.70's own Chinese
+        // title: dodging the bombardment), its counterpart Fusillade raises the wearer's own (Soldier96 2026-12-26)
+        ["BF0021"] = b => { b.Effects.Remove("ShipHitPercent"); b.Effects["ShipDodgePercent"] = 15; },
         ["BF0831"] = b => b.Effects["MoveSpeedHundredths"] = 25,
         ["BF0832"] = b => b.Effects["MoveSpeedHundredths"] = 50,
         ["BF0515"] = b => b.Flags.Add("Party"),
@@ -274,6 +278,10 @@ public sealed partial class Generator
             ItemProps = itemProps,
             ItemSkills = itemSkills,
         });
+        var skillLines = new SortedDictionary<string, string>(itemSkills, StringComparer.Ordinal);
+        foreach (BuffOut skill in buffs.Where(b => itemSkills.ContainsValue(b.Key)))
+            skillLines[skill.Key] = ArticleSkill.Line(skill.Effects, skill.Seconds, skill.Cooldown, skill.SpCost);
+        Json.Write(Path.Combine(Path.GetDirectoryName(path)!, ArticleSkill.File), skillLines);
         Console.WriteLine($"{"Buffs",-28} {buffs.Count} ({buffs.Count(b => b.Debuff)} debuffs, {buffs.Count(b => b.Items.Count > 0)} from articles, "
             + $"{buffs.Count(b => b.Effects.Count + b.Ticks.Count + b.Instant.Count + b.Flags.Count > 0 || b.Practice != null)} with parsed effects)");
     }

@@ -38,6 +38,20 @@ public static class CombatRules
         return Math.Max(1, (int)Math.Round(raw * spread * percent / 100.0));
     }
 
+    /// <summary>
+    /// A blow under Launch Stab: the raised attack's damage, but never more than the plain attack's damage times the gain the
+    /// raised attack has against a defence of <see cref="CombatRuleSet.LaunchStabDefencePercent"/> of the plain attack.
+    /// </summary>
+    public static int RaisedDamage(CombatRuleSet rules, int raised, int plain, int defence, int percent = 100)
+    {
+        if (raised <= plain) return Damage(rules, raised, defence, percent);
+        double whole = Raw(rules, raised, defence);
+        int counted = Math.Min(Math.Max(0, defence), plain * Math.Max(0, rules.LaunchStabDefencePercent) / 100);
+        double most = Raw(rules, plain, defence) * Raw(rules, raised, counted) / Math.Max(0.01, Raw(rules, plain, counted));
+        double spread = 1.0 + (Random.Shared.NextDouble() * 2.0 - 1.0) * Math.Max(0, rules.DamageSpreadPercent) / 100.0;
+        return Math.Max(1, (int)Math.Round(Math.Min(whole, most) * spread * percent / 100.0));
+    }
+
     /// <summary>Damage before spread and percent, by <see cref="CombatRuleSet.DamageFormula"/> x <see cref="CombatRuleSet.DamagePercent"/>.</summary>
     public static double Raw(CombatRuleSet rules, int attack, int defence)
         => Formula(rules, attack, defence) * Math.Max(0, rules.DamagePercent) / 100.0;
@@ -140,10 +154,10 @@ public static class CombatRules
         return MathF.Max(rules.MinimumSpeed, baseSpeed * MathF.Max(0.1f, drive) * sailFraction * cloth * crew * cargo * stanceFactor);
     }
 
-    public static int TurnRate(ShipRules rules, int turning, int hull, int hullMax)
+    public static int TurnRate(ShipRules rules, int turning, int hull, int hullMax, int bonusPercent = 0)
     {
         float damage = hullMax <= 0 ? 1f : Math.Clamp((float)hull / hullMax, 0f, 1f);
         float factor = rules.WreckedTurnFactor + (1f - rules.WreckedTurnFactor) * damage;
-        return Math.Clamp((int)(turning * rules.TurnRatePerPoint * factor), 30, 1800);
+        return Math.Clamp((int)(turning * rules.TurnRatePerPoint * factor * (100 + bonusPercent) / 100f), 30, 1800);
     }
 }

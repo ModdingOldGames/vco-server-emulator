@@ -6,23 +6,25 @@ public sealed partial class Generator
     private void AllianceContact(int id, string name, int sceneId, float offset)
     {
         var scene = _scenes[sceneId];
-        var pos = scene.Ground(scene.SpawnX + offset, scene.SpawnZ + 3, scene.SpawnY);
+        bool pinned = PersonPin(sceneId, name, out var pin, out string label);
+        var pos = pinned ? scene.Ground(pin.X, pin.Z, 0f) : scene.Ground(scene.SpawnX + offset, scene.SpawnZ + 3, scene.SpawnY);
         _npcs.Add(new NpcOut
         {
             Id = id, Name = name, Scene = sceneId, X = R2(pos.X), Y = R2(pos.Y), Z = R2(pos.Z),
             Model = Npc070Models[id % Npc070Models.Length], Role = "Quest",
             Greeting = "What news from the Adventurer Alliance?",
             Options = [new OptionOut { Action = "Quests", Text = "Adventurer Alliance tasks" }, new OptionOut { Action = "Bye", Text = "Goodbye" }],
-            Source = "0.70 task.ini and 17173 Alliance stories, model and position estimated. Tomeu in Seville [estimate]."
+            Source = pinned ? $"0.70 task.ini and 17173 Alliance stories name '{name}'; position: the 0.70 world pin map2/{sceneId}.ini {label} [high]; model [low]"
+                : "0.70 task.ini and 17173 Alliance stories, model and position estimated. Tomeu in Seville [estimate]."
         });
     }
 
     private void ApplyAllianceDirectory()
     {
-        AllianceContact(29500, "Ohitte", 1032001, -4);
+        AllianceContact(29500, "Ohitte", 1032999, -4);
         AllianceContact(29501, "Ramesses", 1032001, 4);
         AllianceContact(29502, "Icarus", 1011001, 4);
-        AllianceContact(29503, "Tomeu", 1012001, 4);
+        AllianceContact(29503, "Tomeu", 1012002, 4);
         AllianceContact(29504, "Adventurer Alliance Master", 1509012, 4);
         // Later optional exchange already in the 0.70 data. The four pieces come from dig sites 93–96.
         if (_quests.FirstOrDefault(q => q.Id == 127 && q.Target == 28116) is { } costume)

@@ -270,6 +270,92 @@ public sealed class PlayerTextLanguageTests(ServerFixture fixture, ITestOutputHe
         Assert.True(problems.Count == 0, problems.Count + " of " + tips.Count + "\n" + string.Join("\n", problems.Take(60)));
     }
 
+    /// <summary>Messages the server builds out of pieces (a list, a place, a second sentence), as they are sent: the whole line
+    /// is said in the language, with no English piece left in it.</summary>
+    [ClientInstallFact]
+    public void Messages_put_together_from_pieces_leave_no_english_behind()
+    {
+        string root = TestEnvironment.RepositoryRoot;
+        string[] lines =
+        [
+            "The Crete Peg Leg Raiding Ship",
+            "Welcome to the shipyard. The Ana's ship: hull 220/220, sail 300/300, 10/30 sailors (0 wounded), 4 cannons.",
+            "You have nothing Rex would eat (The food in canine' favor or meat).",
+            "Rex has died (its health gave out). Its loyalty falls by 5; it can be called again in 5 minutes.",
+            "Invention Drawing needs High-level Development level 3.",
+            "3/6 ships taken: The Order of the Dragon (2/7): The Chest in the Hold.",
+            "The race is on! Sail to Istanbul, then Alexander, then Tripoli, then Venice and come back to me. A teleport voids the run.",
+            "2 x Falconet taken off the larboard side and put in your ship's Equip page.",
+            "Your ship cannot carry 2 x Falconet: load 299/300. Unload some cargo first.",
+            "land arena cup 1 is under way: final Ana - Ben",
+            "team sea arena cup 1 is under way: semi-final Ana - Ben, Cem - Dan",
+            "Pig Iron (2000 silver, you have 1)",
+            "Level 1 Timber (2000 silver, you have 2)",
+            "You send 1 sailor to explore. Keep the ship still.",
+            "You send 3 sailors to explore. Keep the ship still.",
+            "Discovery! Statue of Laocoon (grade 5, relic). Statue of Laocoon added to your bag. Take it to an identifier such as Pascal in Athens City. Choose Findings Authentication for silver and reputation.",
+            "Discovery! Statue of Laocoon (grade 5, conch). Statue of Laocoon added to your bag's Article tab. Take it to an identifier such as Pascal in Athens City. Choose Findings Authentication for silver and reputation.",
+            "You found Statue of Laocoon. Free a slot in your bag's Article tab and try again to record it.",
+            "The tavern is closed.",
+            "No open stall sells Pig Iron.",
+            "No open stall buys Pig Iron.",
+            "The guild Red declares a siege of Athens. The battle starts in 120 minutes in the waters off Athens and lasts 30 minutes.",
+            "The guild Red declares a siege of Athens, held by Blue. The battle starts on 2027-01-03 at 20:00 in the waters off Athens and lasts 30 minutes.",
+        ];
+        var problems = new List<string>();
+        foreach (string language in Others)
+        {
+            Translator t = Localizer.ForRoot(root, Path.Combine(TestEnvironment.ClientPath!, "resource"), GameStrings.Value).Of(language);
+            foreach (string line in lines)
+            {
+                bool found = t.TryTranslate(line, out string said);
+                output.WriteLine($"{language}: {said}");
+                if (!found || Regex.IsMatch(said, @"\b(the|your|you|and|then|side|with|starts|minutes left|semi-final|quarter-final|sailors?|relic|conch|bag|tavern|sells|buys|at|or meat)\b") || said.Contains("舷舷"))
+                    problems.Add($"{language}: {line} -> {said}");
+            }
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    /// <summary>What the client's windows put together in their code: the figures of the market window and the shortcut in the
+    /// hints of the HUD. The hints are drawn line by line.</summary>
+    [Fact]
+    public void Figures_and_shortcut_hints_of_the_client_leave_no_english_behind()
+    {
+        const string y = "<color=#dfb943>", g = "<color=#0af804>", e = "</color>";
+        string[] lines =
+        [
+            "Traded (24 h): 0 sales", "Traded (24 h): 1 sale",
+            "Quality premium (learned from 12 sales):  +5",
+            "5 days ago (a day):  average <color=#ffd26e>90</color> (80 - 100), 12 sales, 40 pcs;  sell offers <color=#e25a46>95</color>, buy offers <color=#5ec25a>-</color>",
+            "this hour:  no sales;  sell offers <color=#e25a46>-</color>, buy offers <color=#5ec25a>-</color>",
+            "3 h ago (an hour):  no sales;  sell offers <color=#e25a46>-</color>, buy offers <color=#5ec25a>-</color>",
+            $"{y}Codex{e} {y}(Shortcut Key {e}{g}Ctrl+G{e}{y}){e}", $"{y}Voyage Log{e} {y}(Shortcut Key {e}{g}Ctrl+F{e}{y}){e}", $"{y}Next page{e} {y}(Shortcut Key {e}{g}PageDown{e}{y}){e}",
+            $"{y}Codex{e} {y}(Shortcut Key {e}{g}Ctrl+G{e}{y}){e}\nTasks, exploration rewards and the archive",
+            $"{y}Auto navigate{e}, Shortcut Key {g}Ctrl+N{e}\nOn the high seas: choose a port, the ship sails there and docks.\nIt pauses at once on pirates, a hit or your own orders.",
+            $"{y}Trade routes{e}, Shortcut Key {g}Ctrl+R{e}\nPorts, goods to buy and sell, carrying quests; the captain sails them.",
+            $"{y}Find NPC{e}, Shortcut Key {g}Ctrl+J{e}\nOn land: choose anyone in this city, its port, suburbs and houses;\nyou walk there and the dialogue opens. Pauses when you are attacked or move yourself.",
+            $"{y}Autopilot settings{e}, Shortcut Key {g}Ctrl+P{e}\nTargets, potions, retreat, strategy.",
+            $"{y}Find NPC{e}, Shortcut Key {g}Ctrl+J{e}\nChoose anyone in this city, its port, suburbs and houses:\nyou walk there and the dialogue opens.\nIt stops at once when you are attacked or move yourself.",
+            $"{y}Farm{e}\nFights the monsters around where you stand, by the Autopilot settings\n(level window, potions, rest, retreat, loot).",
+            $"{y}Auto battle{e}\nAt sea: hunts and fights the ships the Autopilot settings allow\n(targets, strategy, retreat: Settings...).",
+            $"{y}Auto play{e}\nFarm, auto navigate, auto battle, trade routes and harvesting run by themselves.\nSettings: Shortcut Key {g}Ctrl+P{e}, routes {g}Ctrl+R{e}, auto navigate {g}Ctrl+N{e}, Find NPC {g}Ctrl+J{e}.",
+        ];
+        var problems = new List<string>();
+        foreach (string language in Others)
+        {
+            Translator t = SeaScriptTextTests.Client(language);
+            foreach (string line in lines)
+            {
+                // as UiTooltip does it: the whole text first, then what is still English line by line
+                string said = string.Join("\n", t.Translate(line).Split('\n').Select(l => t.Translate(l)));
+                output.WriteLine($"{language}: {said.Replace("\n", " | ")}");
+                if (Regex.IsMatch(Regex.Replace(said, "<[^>]*>", ""), @"\b(Shortcut|Traded|sales?|ago|hour|day|average|offers|the|you|your|and|Auto play|Farm|Auto battle|Find NPC|Settings|Tasks|Targets)\b")) problems.Add($"{language}: {line} -> {said}");
+            }
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
     /// <summary>A player who types an article's name as his client shows it finds it: market prices, stalls and auctions
     /// looked in the English names only.</summary>
     [ClientInstallFact]
@@ -328,9 +414,13 @@ public sealed class PlayerTextLanguageTests(ServerFixture fixture, ITestOutputHe
         File.WriteAllText(file, JsonSerializer.Serialize(value, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, WriteIndented = true }));
     }
 
+    /// <summary>The launcher is in English only, so the guide names its option as it stands there, in every language.</summary>
+    private const string LauncherOption = "Profession outfits in shops";
+
     /// <summary>Four English words in a row that the translation still has: the test for long texts, where single words can be alike.</summary>
     private static string Phrase(string english, string got)
     {
+        got = got.Replace(LauncherOption, " | ");
         static string[] Words(string s) => Regex.Matches(Regex.Replace(Shown(s), "`[^`]*`|\"[^\"]*\"|“[^”]*”|\\S+\\.png|\\*\\([^)]*\\)\\*", " | "), @"[\p{L}']+|[|/*,]").Select(m => m.Value).ToArray();
         string source = " " + string.Join(" ", Words(english)) + " ";
         string[] words = Words(got);

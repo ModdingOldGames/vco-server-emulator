@@ -1,0 +1,221 @@
+{
+  "About": "Company ships (docs/design/organisations.md section 8; messages: docs/design/company-ships-protocol.md). All of it is ours: 0.70 has no companies. A ship has the values of the normal ship of her class (Kind) and size (Tier) in ships.json; Hulls are only her look, models of our own (last digit = grade), and Stock the 0.70 hull each one stands in for until its model exists and for clients that do not draw ours (item-models.json has the same pairs). Materials: pieces of timber AND of metal of each level, twice what the normal rebuilds to that size take. Prices are the owner's starting point of 2026-12-23, to be adjusted after tests.",
+  "OpenGrades": 5,
+  "Grades": [
+    {
+      "Grade": 1,
+      "Rank": 2,
+      "MainSkill": 20,
+      "Voyage": 11,
+      "Tier": 2,
+      "Attribute": 10,
+      "Silver": 40000,
+      "Materials": {
+        "1": 24,
+        "2": 20
+      }
+    },
+    {
+      "Grade": 2,
+      "Rank": 4,
+      "MainSkill": 40,
+      "Voyage": 31,
+      "Tier": 4,
+      "Attribute": 30,
+      "Silver": 1900000,
+      "Materials": {
+        "1": 50,
+        "2": 130,
+        "3": 130,
+        "4": 80
+      }
+    },
+    {
+      "Grade": 3,
+      "Rank": 6,
+      "MainSkill": 60,
+      "Voyage": 51,
+      "Tier": 6,
+      "Attribute": 50,
+      "Silver": 8200000,
+      "Materials": {
+        "3": 120,
+        "4": 280,
+        "5": 280,
+        "6": 160
+      }
+    },
+    {
+      "Grade": 4,
+      "Rank": 8,
+      "MainSkill": 82,
+      "Voyage": 71,
+      "Tier": 8,
+      "Attribute": 70,
+      "Silver": 17000000,
+      "Materials": {
+        "5": 220,
+        "6": 520,
+        "7": 520,
+        "8": 300
+      }
+    },
+    {
+      "Grade": 5,
+      "Rank": 10,
+      "MainSkill": 100,
+      "Voyage": 81,
+      "Tier": 9,
+      "Attribute": 80,
+      "Silver": 18000000,
+      "Materials": {
+        "7": 340,
+        "8": 340,
+        "9": 340
+      }
+    }
+  ],
+  "Lines": [
+    {
+      "Company": "eic",
+      "Number": 1,
+      "Kind": 1,
+      "Sail": 2990001,
+      "ShipName": "London Star",
+      "Hulls": [
+        2019021,
+        2019022,
+        2019023,
+        2019024,
+        2019025
+      ],
+      "Stock": [
+        2011018,
+        2011026,
+        2011014,
+        2011030,
+        2011027
+      ],
+      "Shipwright": {
+        "Id": 898022,
+        "Name": "Isaac Tarrant",
+        "Title": "Shipwright",
+        "Model": 3201020,
+        "Room": 1990001,
+        "Place": "shipwright",
+        "When": [
+          "!a9611301&!a9611302&!a9611303&!a9611304"
+        ],
+        "Lines": [
+          {
+            "Text": "Good day. These are the company's ships. They are built for its members, and for nobody else."
+          },
+          {
+            "MinRank": 1,
+            "Text": "Good day. The first ship is for rank 2. Return as a Writer, and bring the timber. I count it myself."
+          },
+          {
+            "MinRank": 2,
+            "Text": "Good day. Your name is on my list. Shall we go through the ships, one after another?"
+          },
+          {
+            "MinRank": 10,
+            "Text": "Governor. The largest ship on my list is open to you. The timber still has to be counted."
+          }
+        ]
+      }
+    },
+    {
+      "Company": "astrolabe",
+      "Number": 2,
+      "Kind": 2,
+      "Sail": 2990002,
+      "ShipName": "Lisbon Lamp",
+      "Hulls": [
+        2019031,
+        2019032,
+        2019033,
+        2019034,
+        2019035
+      ],
+      "Stock": [
+        2011006,
+        2011020,
+        2011015,
+        2011003,
+        2011023
+      ],
+      "Shipwright": {
+        "Id": 898113,
+        "Name": "Filipa Quaresma",
+        "Title": "Shipwright",
+        "Model": 3201008,
+        "Room": 1990002,
+        "Place": "shipwright",
+        "Lines": [
+          {
+            "Text": "Oh, a visitor! Do you want to see the ships? They only sail for the Society, but they like being looked at."
+          },
+          {
+            "MinRank": 1,
+            "Text": "You're new, aren't you? The first ship waits for a Chainman, that's rank 2. She has already asked who you are."
+          },
+          {
+            "MinRank": 2,
+            "Text": "There you are! One of them has been restless all morning. I think she wants to meet you."
+          },
+          {
+            "MinRank": 10,
+            "Text": "President! Come, come. The big one is awake, and she has been waiting for somebody like you."
+          }
+        ]
+      }
+    },
+    {
+      "Company": "blackpennant",
+      "Number": 3,
+      "Kind": 0,
+      "Sail": 2990003,
+      "ShipName": "Genoa Pennant",
+      "Hulls": [
+        2019041,
+        2019042,
+        2019043,
+        2019044,
+        2019045
+      ],
+      "Stock": [
+        2011034,
+        2011029,
+        2011005,
+        2011010,
+        2011009
+      ],
+      "Shipwright": {
+        "Id": 898213,
+        "Name": "Agnese Boero",
+        "Title": "Shipwright",
+        "Model": 3201027,
+        "Room": 1990003,
+        "Place": "shipwright",
+        "Lines": [
+          {
+            "Text": "Ships for the Pennant. Not for others. Look if you like. Mind the tar."
+          },
+          {
+            "MinRank": 1,
+            "Text": "New? Good. Eat something. First ship is for rank 2. Not a day before."
+          },
+          {
+            "MinRank": 2,
+            "Text": "You again. Good. Sit down. We talk about your ship."
+          },
+          {
+            "MinRank": 10,
+            "Text": "Captain-General. The big one is yours, if you bring the wood. Sit. You look tired."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -83,9 +83,11 @@ public sealed partial class ClientSession
     /// [medium-high]): one more kind to sell and one more to buy a level [estimate: the step is not published], at most the
     /// booth's slots. The client's booth window (dlgBooth) counts against StallSellMax / StallBuyMax itself, so both go to it.
     /// </summary>
-    public int StallSellLimit => Math.Min(StallSlots, StallBaseLimit + UniqueSkillLevel("US_STALL"));
+    public int StallSellLimit => Math.Min(StallSlots, StallBaseLimit + UniqueSkillLevel("US_STALL") + WornSum("AddStallSellMax"));
 
-    public int StallBuyLimit => Math.Min(StallSlots, StallBaseLimit + UniqueSkillLevel("US_STALL"));
+    /// <summary>As above. The Eloquence outfits add 1 to 10 of each while worn (Almanac 1.09, 2008: "Booth Slots +N"; the 0.70 tooltip has a
+    /// line for each side), one body slot, so they never add up.</summary>
+    public int StallBuyLimit => Math.Min(StallSlots, StallBaseLimit + UniqueSkillLevel("US_STALL") + WornSum("AddStallBuyMax"));
 
     private void RefreshStallLimits()
     {

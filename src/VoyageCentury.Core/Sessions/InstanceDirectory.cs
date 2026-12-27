@@ -78,7 +78,8 @@ public sealed class InstanceDirectory
     public void LeftTeam(ClientSession session)
     {
         if (!session.InWorld || Copy(session.Copy) is not { Managed: false } copy) return;
-        session.SystemMessage($"You are no longer in a team: you leave the {copy.Definition.Name}.", SystemMessageKind.System);
+        string name = copy.Definition.Name;
+        session.SystemMessage(HasArticle(name) ? $"You are no longer in a team: you leave {name}." : $"You are no longer in a team: you leave the {name}.", SystemMessageKind.System);
         PutOut(session, copy.Definition);
     }
 
@@ -95,7 +96,8 @@ public sealed class InstanceDirectory
     {
         if (LandCopyOf(session) is not { } copy) return false;
         Log.Info("Instance", $"{session.Name} leaves copy {copy.Id} of {copy.Definition.Name} (Leave button)");
-        session.SystemMessage($"You leave the {copy.Definition.Name}.", SystemMessageKind.System);
+        string name = copy.Definition.Name;
+        session.SystemMessage(HasArticle(name) ? $"You leave {name}." : $"You leave the {name}.", SystemMessageKind.System);
         PutOut(session, copy.Definition);
         return true;
     }
@@ -196,7 +198,7 @@ public sealed class InstanceDirectory
             int before = definition.Floors[floor - 1];
             // The Giant Ship has two bosses. Killing only the higher-HP one cannot open the vault.
             if (target == Vault && definition.Key == "hurricane")
-                foreach (var guard in _context.Data.Monsters.Values.Where(m => m.Scene == before &&
+                foreach (var guard in _context.Data.Monsters.InScene(before).Where(m =>
                     m.Boss is "hurricane-5f" or "hurricane-5f-catalina"))
                     if (!_context.World.Monster(guard, party.Id).Dead)
                         return Refuse(session, $"The way on is barred: defeat {guard.Name} first.");
@@ -232,11 +234,16 @@ public sealed class InstanceDirectory
         return true;
     }
 
+    /// <summary>Rooms of our own bring their article along ("The Two Sisters"): no second one before it.</summary>
+    public static bool HasArticle(string name) => name.StartsWith("The ", StringComparison.Ordinal);
+
+    public static string EnterText(string name) => HasArticle(name) ? $"You enter {name}." : $"You enter the {name}.";
+
     private void Welcome(ClientSession session, InstanceCopy copy)
     {
         if (copy.Definition.LifetimeMinutes <= 0)
         {
-            session.SystemMessage($"You enter the {copy.Definition.Name}.", SystemMessageKind.Prompt);
+            session.SystemMessage(EnterText(copy.Definition.Name), SystemMessageKind.Prompt);
             return;
         }
         long left = copy.Definition.LifetimeMinutes * 60000L - (Now - copy.OpenedAt);
@@ -247,7 +254,7 @@ public sealed class InstanceDirectory
     public MonsterDefinition? BossOf(int scene) => BossOf(_context.Data, scene);
 
     public static MonsterDefinition? BossOf(GameData data, int scene)
-        => scene == Vault ? null : data.Monsters.Values.Where(m => m.Scene == scene && m.Bounty == null && m.Boss != World.ExecutionerMarker
+        => scene == Vault ? null : data.Monsters.InScene(scene).Where(m => m.Bounty == null && m.Boss != World.ExecutionerMarker
                 && (m.SummonedBy.Length == 0 || m.SummonedBy == World.RescueSummonKey))
             .OrderByDescending(m => m.Boss.Length > 0).ThenByDescending(m => m.Hp).ThenBy(m => m.Id).FirstOrDefault();
 
@@ -342,7 +349,8 @@ public sealed class InstanceDirectory
         if (own.Count == 0) return "Your party has no open instance.";
         foreach (InstanceCopy copy in own)
         {
-            if (Inside(copy) > 0) return $"Someone is still inside the {copy.Definition.Name}: it cannot be reset now.";
+            string name = copy.Definition.Name;
+            if (Inside(copy) > 0) return HasArticle(name) ? $"Someone is still inside {name}: it cannot be reset now." : $"Someone is still inside the {name}: it cannot be reset now.";
             Close(copy, "");
         }
         return "Your party's instances are reset.";

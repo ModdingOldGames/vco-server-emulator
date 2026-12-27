@@ -213,9 +213,10 @@ public sealed class SkillResetTests
     public void No_profession_special_skill_asks_for_one_of_another_pool()
     {
         // taking one pool back can never leave a skill of another without its foundation
-        foreach (WorkStunt stunt in WorkStuntCatalog.Stunts.Values)
-            foreach ((string need, int _) in stunt.Requires)
-                if (WorkStuntCatalog.Find(need) is { } other) Assert.True(other.Pool == stunt.Pool, $"{stunt.Key} needs {need}");
+        Assert.NotEmpty(WorkStuntCatalog.Nodes);
+        foreach (WorkStuntNode node in WorkStuntCatalog.Nodes.Values)
+            foreach ((string need, int _) in node.Requires)
+                Assert.True(WorkStuntCatalog.Find(need)!.Pool == WorkStuntCatalog.Find(node.Key)!.Pool, $"{node.Key} needs {need}");
     }
 
     [ClientInstallFact]

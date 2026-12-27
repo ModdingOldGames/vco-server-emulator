@@ -94,9 +94,12 @@ public sealed partial class ClientSession
     private float SearchOffset(DiscoveryExpedition party) =>
         SeaDistance(party.X, party.Z, party.Finding.X, party.Finding.Z) - ShoreGap(party.Finding.X, party.Finding.Z);
 
+    /// <summary>The wounded sailors a treatment kit heals, 0 for other articles.</summary>
+    internal static int CrewKitCapacity(string name) => name switch { "IDName00004697" => 5, "IDName00004699" => 15, ExpeditionRules.HighKit => 40, _ => 0 };
+
     private bool UseCrewKit(int slot, string name)
     {
-        int capacity = name switch { "IDName00004697" => 5, "IDName00004699" => 15, ExpeditionRules.HighKit => 40, _ => 0 };
+        int capacity = CrewKitCapacity(name);
         if (capacity == 0) return false;
         int treated = Math.Min(capacity, Character.SailorsWounded);
         if (!AtSea || SeaSunk || treated == 0)

@@ -53,6 +53,7 @@ public sealed class GroundDirectory
     private readonly Dictionary<int, GroundItem> _lying = [];
     private readonly List<GroundItem> _taken = [];
     private int _next, _sinceSave;
+    private bool _failed;
 
     private GroundDirectory(ServerContext context)
     {
@@ -61,11 +62,12 @@ public sealed class GroundDirectory
         List<GroundItem> saved = [];
         try
         {
-            if (File.Exists(_path)) saved = JsonSerializer.Deserialize<List<GroundItem>>(File.ReadAllText(_path), EmulatorSettings.Json) ?? [];
+            if (AtomicFile.Read(_path) is { } text) saved = JsonSerializer.Deserialize<List<GroundItem>>(text, EmulatorSettings.Json) ?? [];
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
             Log.Error("Ground", $"Load failed: {exception.Message}");
+            Persistence.AtomicFile.Keep(_path);
             return;
         }
         List<GroundItem> kept = Settle(saved, context.Accounts.FindCharacter);
@@ -191,7 +193,7 @@ public sealed class GroundDirectory
         bool changed = SettleTaken();
         if (_lying.Count == 0)
         {
-            if (changed) Save();
+            if (changed || _failed) Save();
             return;
         }
         GroundItemRules rules = Rules;
@@ -213,7 +215,13 @@ public sealed class GroundDirectory
             Log.Info("Ground", $"{item.Dropper}'s {item.Stack.Amount} x {item.Stack.Name} is gone from {item.Scene}");
         }
         // now and then for the age alone: a crash gives an article a minute more at the most
-        if (changed || ++_sinceSave >= 60) Save();
+        if (changed || _failed || ++_sinceSave >= 60) Save();
+    }
+
+    /// <summary>The server stops: the ground goes to the disk once more.</summary>
+    public void Flush()
+    {
+        if (_lying.Count + _taken.Count > 0 || _failed) Save();
     }
 
     /// <summary>GM and tests: everything lying about gets older by so many seconds.</summary>
@@ -246,15 +254,14 @@ public sealed class GroundDirectory
         _sinceSave = 0;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            string temporary = _path + ".tmp";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(_lying.Values.Concat(_taken).ToList(), EmulatorSettings.Json));
-            File.Move(temporary, _path, overwrite: true);
+            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_lying.Values.Concat(_taken).ToList(), EmulatorSettings.Json));
+            _failed = false;
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Log.Error("Ground", $"Save failed: {exception.Message}");
+            _failed = true;
             return false;
         }
     }

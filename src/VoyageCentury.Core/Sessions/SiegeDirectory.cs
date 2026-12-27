@@ -159,7 +159,7 @@ public sealed class SiegeDirectory
     private static string StartText(long start)
     {
         long minutes = (start - Now + 59) / 60;
-        return minutes <= 120 ? $"in {minutes} minutes" : "on " + DateTimeOffset.FromUnixTimeSeconds(start).ToLocalTime().ToString("dddd d MMM 'at' HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        return minutes <= 120 ? $"in {minutes} minutes" : "on " + DateTimeOffset.FromUnixTimeSeconds(start).ToLocalTime().ToString("yyyy-MM-dd 'at' HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>GM: starts a declared siege now.</summary>
@@ -369,6 +369,12 @@ public sealed class SiegeDirectory
     public bool MayAttack(ClientSession session, SeaNpcState ship, out string reason)
     {
         reason = "";
+        // a quest battle's ally, or a boat that may no longer be fired on (SeaWorld.QuestBattles)
+        if (ship.Definition.BattleSide == SeaBattleSide.Ally || ship.Definition.Protected)
+        {
+            reason = $"The {ship.Definition.Name} is not your enemy.";
+            return false;
+        }
         PortSiege? siege = _sieges.FirstOrDefault(entry => entry.Active && entry.Ships.Contains(ship.Definition.Id));
         if (siege == null) return true;
         Guild? guild = GuildDirectory.Of(_context, session.Name);

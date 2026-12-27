@@ -204,9 +204,9 @@ public sealed class HotbarLandSeaTests
             s.GrantSkill("SKILL_NAVIGATE", 30);
             return 0;
         });
-        // a land stunt: the land bar's first free cell (F3, after the two defaults), not the sea bar
+        // a land stunt: the land bar's first free cell (F4, after the three defaults), not the sea bar
         OnServer("hblearn", s => { s.GmStunt("US_SWORD1", 1); return 0; });
-        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(2) == "US_SWORD1", Wait), Show(client));
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).GetValueOrDefault(3) == "US_SWORD1", Wait), Show(client));
         // a sea stunt learned ashore goes to the sea bar only; a passive goes nowhere
         OnServer("hblearn", s => { s.GmStunt("US_ATTACK", 1); s.GmStunt("US_SWORD2", 1); return 0; });
         OnServer("hblearn", s =>
@@ -218,7 +218,7 @@ public sealed class HotbarLandSeaTests
         });
 
         // removed by the player: a level-up does not put it back
-        client.Command("RemoveShortcut 2"); // rows: 0 attack, 1 rest, 2 US_SWORD1
+        client.Command("RemoveShortcut 3"); // rows: 0 attack, 1 rest, 2 Swift Stride, 3 US_SWORD1
         Assert.True(await client.PumpUntilAsync(() => !Bar(client).ContainsValue("US_SWORD1"), Wait), Show(client));
         OnServer("hblearn", s => { s.GmStunt("US_SWORD1", 2); return 0; });
         await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(0.5));

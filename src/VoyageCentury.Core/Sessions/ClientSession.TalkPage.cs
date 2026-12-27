@@ -186,6 +186,7 @@ public sealed partial class ClientSession
         if (quest.RewardTitle.Length > 0) said.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) said.Add($"{quest.Reputation} reputation");
         if (quest.BagSlots > 0) said.Add($"{quest.BagSlots} more slots in every bag tab");
+        said.AddRange(CompanyRewards(quest));
         return said.ConvertAll(line => DialogueText(line));
     }
 
@@ -198,14 +199,22 @@ public sealed partial class ClientSession
         string reason = "";
         QuestItem? suits = options.Count > 1 ? QuestRewards.Choose(options, who, out reason) : null;
         string why = reason switch { "profession" => "suits your profession", "skill" => "suits your weapon skill", _ => "" };
-        return QuestRewards.Fixed(quest).Select(item => Article(item, false, ""))
-            .Concat(options.Select(item => Article(item, options.Count > 1, item == suits ? why : ""))).ToList();
+        return QuestRewards.Fixed(quest).Select(item => Article(item, false, Belongs(item, "")))
+            .Concat(options.Select(item => Article(item, options.Count > 1, Belongs(item, item == suits ? why : "")))).ToList();
     }
+
+    /// <summary>An outfit piece the captain cannot wear says whose it is.</summary>
+    private string Belongs(QuestItem item, string why)
+        => ProfessionOutfits.Fits(item.Name, Character.WorkRoute) ? why : ProfessionOutfits.NameOf(ProfessionOutfits.RouteOf(item.Name));
+
+    private static bool AsksProfession(IEnumerable<TalkArticle> articles, int route) => articles.Any(article => !ProfessionOutfits.Fits(article.Item, route));
+
+    private const string OutfitNote = "Each outfit belongs to one profession and can only be worn with it.";
 
     private static TalkArticle Article(QuestItem item, bool choice, string suits)
     {
         int amount = Math.Max(1, item.Amount);
-        PropertyBag bag = ItemProperties(new ItemStack { Name = item.Name, Amount = amount }, 0);
+        PropertyBag bag = ItemProperties(new ItemStack { Name = item.Name, Amount = amount, Found = FoundGoods.Is(item.Name) }, 0);
         return new(item.Name, amount, choice, suits, bag.Where(pair => pair.Value is not string { Length: 0 }).Select(pair => pair.Value is string text
             ? new TalkProperty(pair.Key, text, 0)
             : new TalkProperty(pair.Key, null, Convert.ToDouble(pair.Value, System.Globalization.CultureInfo.InvariantCulture))).ToArray());
@@ -224,6 +233,13 @@ public sealed partial class ClientSession
             int have = key.StartsWith("US_", StringComparison.Ordinal) ? Math.Max(1, UniqueSkillLevel(key)) : SkillLevel(key);
             needs.Add(new($"{QuestSkillName(key)} {level}", have, level, have >= level));
         }
+        if (quest.MinAnySkill.Count > 0)
+        {
+            var best = quest.MinAnySkill.MaxBy(any => SkillLevel(any.Key) - any.Value);
+            int have = SkillLevel(best.Key);
+            string names = string.Join(Language == "zh" ? "、" : ", ", quest.MinAnySkill.Keys.Select(key => Tr(QuestSkillName(key))));
+            needs.Add(new(Tr("One of these skills at level {0}: {1}").Replace("{0}", best.Value.ToString()).Replace("{1}", names), have, best.Value, have >= best.Value));
+        }
         if (quest.MoveRequired > 0)
             needs.Add(new($"{QuestSkillName("SHIP_MOVE")} {quest.MoveRequired}", ActiveShip.LevelMove, quest.MoveRequired, ActiveShip.LevelMove >= quest.MoveRequired));
         if (quest.MinWeapon > 0)
@@ -238,9 +254,12 @@ public sealed partial class ClientSession
     {
         var notes = new List<string>();
         if (quest.Tip.Length > 0) notes.Add(Tr(quest.Tip));
+        foreach (int other in quest.Excludes)
+            if (QuestBook.Find(other) is { } closed) notes.Add(Tr("A choice: taking this closes \"{0}\" for good.").Replace("{0}", Tr(QuestTitle(closed))));
         if (quest.WaitDays > 0) notes.Add($"You can report back after {QuestWaitSeconds(quest) / 60} minutes.");
         if (quest.CooldownHours > 0) notes.Add($"Can be repeated every {quest.CooldownHours} hours.");
         else if (quest.Repeatable) notes.Add("Can be repeated.");
+        if (AsksProfession(TalkArticles(quest), Character.WorkRoute)) notes.Add(OutfitNote);
         if (quest.ItemsOnce && quest.RewardItems.Count > 0 && !ItemsAlreadyGiven(quest)) notes.Add("The articles are given the first time only.");
         return notes;
     }
@@ -271,7 +290,7 @@ public sealed partial class ClientSession
         rows.RemoveAll(row => row.Option >= FirstAcceptOption);
         int pages = Math.Max(1, (rows.Count + TalkTasksPerPage - 1) / TalkTasksPerPage);
         page = Math.Clamp(page, 0, pages - 1);
-        string speech = work ? "I could use a capable hand." : rows.Count > 0 ? "I have work for you once you are more experienced." : "I have no work for you right now.";
+        string speech = work ? "I could use a capable hand." : rows.Count > 0 ? LockedAt(npc).Select(quest => quest.TooSoon).FirstOrDefault(words => words.Length > 0) ?? "I have work for you once you are more experienced." : "I have no work for you right now.";
         var talk = new TalkPage { Npc = npc, Kind = "tasks", Speech = speech };
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, speech) };
         foreach ((int option, string title, TalkAnswer answer) in rows.Skip(page * TalkTasksPerPage).Take(TalkTasksPerPage))
@@ -312,7 +331,7 @@ public sealed partial class ClientSession
     {
         QuestProgress? progress = Character.Quests.FirstOrDefault(p => p.Id == quest.Id);
         if (progress == null) { TalkMenu(npc); return; }
-        string speech = accepted ? "" : QuestJournal(quest).Trim();
+        string speech = accepted ? "" : quest.Waiting.Length > 0 && quest.Giver == npc ? quest.Waiting : QuestJournal(quest).Trim();
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, accepted ? $"Task accepted: {QuestTitle(quest)}." : speech.Length > 0 ? speech : QuestTitle(quest)) };
         var talk = new TalkPage
         {
@@ -364,7 +383,7 @@ public sealed partial class ClientSession
         foreach (QuestProgress progress in Character.Quests)
         {
             if (QuestBook.TaskOf(progress) is not { } quest || quest.ReturnTo != npc || _rewardLater.Contains(quest.Id)
-                || !ChoosesReward(quest) || !QuestSatisfied(quest, progress)) continue;
+                || quest.DoneTalk.Count > 0 || !ChoosesReward(quest) || !QuestSatisfied(quest, progress)) continue;
             ShowRewardPage(npc, quest, "");
             return true;
         }
@@ -383,6 +402,7 @@ public sealed partial class ClientSession
         {
             Npc = npc, Kind = "reward", Back = TalkNextOption, Heading = QuestTitle(quest), Speech = words, Warning = warning,
             Quest = new { quest.Id }, Rewards = TalkRewards(quest), Articles = articles,
+            Notes = AsksProfession(articles, Character.WorkRoute) ? [OutfitNote] : [],
         }, [(DialogueEntry.Text, 0, words), (DialogueEntry.Option, TalkNextOption, "Later")], "(reward choice)");
         _rewardPage = (_talkSerial, npc, quest.Id, articles.Where(article => article.Choice).Select(article => article.Item).ToArray());
     }

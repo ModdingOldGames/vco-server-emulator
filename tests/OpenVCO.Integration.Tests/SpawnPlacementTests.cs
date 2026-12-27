@@ -38,9 +38,12 @@ public sealed class SpawnPlacementTests
         {
             string kind = scenes.TryGetValue(scene.Key, out var summary) ? summary.Kind : "?";
             // no creature in a town; the town guards stand there on purpose (CityGuards town posts, docs/research/town-guards.md)
-            int creatures = scene.Count(m => !(m.TownGuard && PvpRules.Default.Guarded(m.Scene, pirate: false)));
+            // the Bay Raiders of Bella Fortuna's last quest have landed on Tortue's beach, below the town's guards; nothing else may
+            int creatures = scene.Count(m => !(m.TownGuard && PvpRules.Default.Guarded(m.Scene, pirate: false)) && !(m.Scene == 1521001 && m.Name == "Bay Raider"));
             if (kind is "city" or "interior" && creatures > 0) problems.Add($"{scene.Key} is a {kind}: {creatures} monsters");
             NavGrid? grid = ContentFixes.LandGrid(settings, scene.Key);
+            // our own rooms are no towns: their people and enemies stand where the story has them (a prisoner beside his warders), RoomTests
+            if (OpenVCO.Formats.Scenes.RoomFile.IsRoom(scene.Key)) { monsters += scene.Count(); continue; }
             List<ContentFixes.TownSpot> town = ContentFixes.TownSpots(scene.Key, data.Npcs.Values, links, scenes);
             if (grid != null) checkedScenes++;
             foreach (MonsterDefinition m in scene)

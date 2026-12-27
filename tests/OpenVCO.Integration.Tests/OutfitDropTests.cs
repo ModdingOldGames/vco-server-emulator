@@ -29,7 +29,10 @@ public sealed class OutfitDropTests(ServerFixture fixture)
                 Assert.True(ItemCatalog.Number(piece, "AddDF") > 0, piece + " has no stats");
             }
             Assert.Equal(5, drop.For(female: false).Count);
-            Assert.Equal(drop.Monster == "Phantom Lord" ? 4 : 5, drop.For(female: true).Count);   // no female Sapphire Headdress
+            Assert.Equal(5, drop.For(female: true).Count);
+            // a bot finds its own profession's piece only, and without a profession none
+            foreach (int route in new[] { 1, 2, 3, 4, 5 }) Assert.Equal(route, ProfessionOutfits.RouteOf(Assert.Single(drop.For(true, route))));
+            Assert.Empty(drop.For(false, 0));
         }
     }
 

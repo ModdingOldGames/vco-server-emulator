@@ -210,6 +210,26 @@ public sealed class RamGrappleMotionTests
     }
 
     [ClientInstallFact]
+    public async Task A_held_ship_starts_no_patrol_leg()
+    {
+        (GameClient captain, ClientSession _, SeaNpcDefinition pirate) = await RammerAsync("itramheld");
+        using GameClient __ = captain;
+        (float X, float Z) at = OnServer(context =>
+        {
+            SeaNpcState ship = SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!;
+            (float x, float z) = ship.Position;
+            ship.HeldUntil = GameClock.TickCount64 + 5_000;
+            ship.Chords.Clear();
+            ship.Mover.MoveTo(x, z);
+            ship.NextDecisionAt = 0; // the next leg is due now
+            return ship.Position;
+        });
+        await Pump(captain, 2500);
+        Assert.InRange(Distance(at, State(pirate).Position), 0f, 0.1f);
+        OnServer(context => { SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!.HeldUntil = 0; return 0; });
+    }
+
+    [ClientInstallFact]
     public async Task Ram_comes_round_first_when_the_target_lies_astern()
     {
         (GameClient captain, ClientSession session, SeaNpcDefinition pirate) = await RammerAsync("itramastern");

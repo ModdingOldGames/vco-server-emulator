@@ -12,6 +12,22 @@ public sealed partial class ClientSession
     private const int MaxRoster = 36;
     private IEnumerable<PetRecord> OwnedPets() => Character.PetRoster.Concat(Items.Values)
         .Where(w => w.Pet != null).Select(w => w.Pet!);
+    /// <summary>A pet's head on the shortcut bar: "&lt;pet id&gt;:&lt;portrait&gt;" (the client's PetPanel.Head).</summary>
+    public const int PetShortcutKind = 102;
+
+    /// <summary>
+    /// The name a shortcut is sent with. A pet's carries the portrait of the day it was put on the bar, which was the
+    /// whistle's icon for the Jackal and the tigers before 2026-12-26: the species' portrait of today goes out instead.
+    /// </summary>
+    private string ShortcutName(ShortcutEntry entry)
+    {
+        if (entry.Kind != PetShortcutKind) return entry.Name;
+        string id = entry.Name.Split(':')[0];
+        PetRecord? pet = ActivePet?.Id == id ? ActivePet
+            : Character.PetRoster.Concat(Items.Values).Select(item => item.Pet).FirstOrDefault(p => p?.Id == id);
+        return pet != null && SpeciesOf(pet) is { } species ? id + ":" + species.Photo : entry.Name;
+    }
+
     private static bool Revealed(PetRecord p) => p.Revealed || p.Out || p.MinutesOut > 0;
     private bool PetFighting => _petTarget != null || _petPlayerTarget != null;
 

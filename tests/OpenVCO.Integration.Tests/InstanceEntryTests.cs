@@ -170,6 +170,9 @@ public sealed class InstanceEntryTests
         other.World.RoomsFolder = Path.Combine("tests", "no-such-rooms");
         Assert.NotSame(SceneLinks.Load(Context.Settings), SceneLinks.Load(other));
         Assert.Same(SceneLinks.Load(Context.Settings), SceneLinks.Load(Context.Settings));
+        // and its dungeons (RoomTests before GuideTests: the grey test dungeon stood in the guide's table of instances)
+        Assert.NotSame(InstanceData.Load(Context.Settings, Context.Data.Scenes), InstanceData.Load(other, Context.Data.Scenes));
+        Assert.Same(InstanceData.Load(Context.Settings, Context.Data.Scenes), InstanceData.Load(Context.Settings, Context.Data.Scenes));
         var instances = InstanceDirectory.Of(Context);
         SceneLinkData links = SceneLinks.Load(Context.Settings);
         int checkedPortals = 0;
@@ -178,7 +181,8 @@ public sealed class InstanceEntryTests
             InstanceDefinition definition = instances.Data.Find(portal.Instance)!;
             Assert.Equal(definition.Floors[0], portal.TargetScene);
             // INST-04: the 0.70 instance gate (effect\fuben), not the ordinary exit pillar
-            Assert.Equal(SceneLinks.InstancePortalModel, portal.Model);
+            // (the Pay House and the Star Well have a door of our own to be seen and clicked instead)
+            if (portal.Model is not (4990028 or 4990029)) Assert.Equal(SceneLinks.InstancePortalModel, portal.Model);
             SceneLink? open = links.Links.FirstOrDefault(l => l.Instance.Length == 0 && l.Scene == portal.Scene && l.TargetScene == portal.TargetScene);
             if (open != null)
                 Assert.True(MathF.Abs(open.TargetX - portal.TargetX) < 1f && MathF.Abs(open.TargetZ - portal.TargetZ) < 1f,
@@ -252,10 +256,10 @@ public sealed class InstanceEntryTests
         }
     }
 
-    /// <summary>rc10 owner request: the ways into, between and out of an instance's floors are drawn with the 0.70 instance
-    /// gate 7000001 (effect\fuben, the light cone with the turning ribbons) like its portal; a city gate keeps 4000190.</summary>
+    /// <summary>Owner 2026-12-26, as in 0.70 and BBO: the doors of a maze's floors and the open entrance are ordinary gates 4000190;
+    /// only the portal to a copy of its own is the instance gate 7000001 (effect\fuben).</summary>
     [Client070InstallFact]
-    public async Task Doors_of_instance_floors_use_the_instance_gate()
+    public async Task Only_the_portal_to_a_copy_is_drawn_as_the_instance_gate()
     {
         using GameClient a = await JoinAsync("itfubendoors");
         var instances = InstanceDirectory.Of(Context);
@@ -272,10 +276,12 @@ public sealed class InstanceEntryTests
         Assert.True(floorDoors.Count >= 2, "the 1st floor of the Crete Maze has no exits");
         Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == crete.Floors[0]
             && floorDoors.All(id => a.World.Entities.TryGetValue(id, out var door) && door.Kind == ObjectKind.Door), Wait), "the floor's doors did not arrive");
-        Assert.All(floorDoors, id => Assert.Equal(SceneLinks.InstancePortalModel, a.World.Entities[id].Model));
+        Assert.All(floorDoors, id => Assert.Equal(links.GateModel, a.World.Entities[id].Model));
         lock (Context.World.Sync) player.Travel(crete.Entry);
-        int gate = links.InScene(crete.Entry).First(l => !l.HasObject && l.TargetScene > 0 && !l.Sail && instances.Data.Of(l.TargetScene) == null).Id;
-        Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == crete.Entry && a.World.Entities.ContainsKey(gate), Wait), "the suburb's gates did not arrive");
-        Assert.Equal(links.GateModel, a.World.Entities[gate].Model);
+        int open = links.InScene(crete.Entry).First(l => !l.HasObject && l.TargetScene > 0 && !l.Sail && l.Instance.Length == 0 && instances.Data.Of(l.TargetScene) != null).Id;
+        int portal = links.InScene(crete.Entry).First(l => l.Instance == "crete").Id;
+        Assert.True(await a.PumpUntilAsync(() => a.World.SceneId == crete.Entry && a.World.Entities.ContainsKey(open) && a.World.Entities.ContainsKey(portal), Wait), "the doors of the maze did not arrive");
+        Assert.Equal(links.GateModel, a.World.Entities[open].Model);
+        Assert.Equal(SceneLinks.InstancePortalModel, a.World.Entities[portal].Model);
     }
 }

@@ -46,6 +46,12 @@ public sealed partial class SeaWorld
     {
         SeaNpcDefinition definition = ship.Definition;
         SeaAiRules rules = Combat.Ai;
+        // a quest battle's ship sails by her battle's rules (SeaWorld.QuestBattles)
+        if (definition.Battle.Length > 0)
+        {
+            QuestShipTick(ship, sailors, now);
+            return;
+        }
         if (definition.Transient && EncounterShipDone(ship, now)) return;
         (float x, float z) = ship.Position;
 
@@ -285,7 +291,8 @@ public sealed partial class SeaWorld
                 SendRatios(ship);
             }
         }
-        if (now >= ship.HeldUntil && GivesWay(ship, now)) return;
+        // a held ship (rammed, immobilised) starts no leg of her patrol either
+        if (now < ship.HeldUntil || GivesWay(ship, now)) return;
         if (now < ship.NextDecisionAt) return;
         if (FollowRoute(ship, x, z, now)) return;
         if (ship.Moving) return;

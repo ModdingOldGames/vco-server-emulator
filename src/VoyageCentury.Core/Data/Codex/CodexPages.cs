@@ -55,7 +55,7 @@ public sealed partial class CodexBook
     private static readonly (string Prop, string Label)[] ItemStats =
     [
         ("AddAT", "Attack"), ("AddDF", "Defence"), ("AddHitRatio", "Hit"), ("AddDodgeRatio", "Dodge"), ("AddMaxHP", "Max HP"), ("AddMaxSP", "Max SP"),
-        ("AddMaxLoad", "Load"), ("ReduceSailorDamage", "Sailor protection"), ("GrappleRange", "Grapple range"),
+        ("AddMaxLoad", "Load"), ("AddStallSellMax", "Booth: articles to sell"), ("AddStallBuyMax", "Booth: articles to buy"), ("ReduceSailorDamage", "Sailor protection"), ("GrappleRange", "Grapple range"),
         ("AddShipMaxHP", "Ship hull"), ("AddSailHP", "Sails"), ("AddMaxSailor", "Crew"), ("AddMaxCannon", "Cannons"), ("AddShipLoad", "Ship load"),
         ("AddHull", "Hull"), ("AddSail", "Sail"), ("AddSailors", "Sailors"), ("AddCannons", "Cannons"),
         ("BurntResist", "Fire resistance"), ("FogEffectResist", "Smoke resistance"), ("Stormproof", "Storm resistance"),
@@ -82,6 +82,8 @@ public sealed partial class CodexBook
         if (ItemCatalog.Number(key, "NeedShipLevel") is > 0 and var shipLevel) Kv(b, "Ship level", shipLevel.ToString(CultureInfo.InvariantCulture));
         if (Sessions.ClientSession.Auxiliary(key)) Kv(b, "Worn on", "Either badge slot");
         else if (WornOn.TryGetValue(ItemCatalog.Text(key, "WearProp"), out string? slot)) Kv(b, "Worn on", slot);
+        if (ItemCatalog.Number(key, "Kind") is >= 5 and <= 8 and var kind && ItemCatalog.Number(key, "AddAT") > 0)
+            Kv(b, "Hands", Sessions.ClientSession.TwoHanded(key) ? "Both hands" : kind == 8 ? "One hand, also beside a sword or falchion" : "One hand, a pistol fits beside it");
         int? sex = ItemCatalog.NeedSex(key);
         if (sex != null) Kv(b, "For", sex == ItemSex.Male ? "Men" : "Women");
         foreach ((string prop, string label) in ItemStats)
@@ -111,6 +113,10 @@ public sealed partial class CodexBook
 
         if (goods == "Trade Goods")
             Note(b, "Bought from a Trader, trade goods stay in the ship's cabin until you sell them: they can't be stored, mailed or auctioned, and you can't return home with them aboard. Gathered, looted or quest goods lie in your bag and can be stored.");
+        if (FoundGoods.IsGear(key))
+            Note(b, $"Looted or given for a task, a piece brings {N(FoundGoods.PriceOf(key))} silver at any shop. Its tooltip says so, at a booth and in the auction house too. Pieces that players make bring what they always did.");
+        else if (FoundGoods.Is(key))
+            Note(b, $"Looted or given for a task, a piece brings {N(FoundGoods.PriceOf(key))} silver at any Trader, half the list price. Its tooltip says so, at a booth and in the auction house too. Bought from a Trader, it brings the full market price.");
 
         int sources = 0;
         if (_soldBy.TryGetValue(key, out var sellers))
@@ -491,6 +497,7 @@ public sealed partial class CodexBook
         foreach (int pre in q.Prerequisites) if (QuestLink(pre) is { Length: > 0 } l) needs.Add("finish " + l);
         if (q.PrerequisiteAny.Count > 0) needs.Add("finish one of " + string.Join(", ", q.PrerequisiteAny.Select(QuestLink).Where(l => l.Length > 0)));
         foreach ((string skill, int level) in q.MinSkills) needs.Add(SkillLink(skill) + " " + level);
+        if (q.MinAnySkill.Count > 0) needs.Add("one of these skills at level " + q.MinAnySkill.Values.Min() + ": " + string.Join(", ", q.MinAnySkill.Keys.Select(SkillLink)));
         if (q.MinWeapon > 0) needs.Add("one weapon skill " + q.MinWeapon);
         if (q.Fee > 0) needs.Add("a fee of " + N(q.Fee) + " silver");
         if (q.ExactSilver > 0) needs.Add("exactly " + N(q.ExactSilver) + " silver in the purse");

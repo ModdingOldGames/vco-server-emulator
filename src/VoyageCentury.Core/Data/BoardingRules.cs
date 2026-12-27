@@ -193,10 +193,14 @@ public sealed class BoardingRules
     public List<int> PlayerSailorModels { get; set; } = [3201053, 3201080, 3201081, 3201082, 3201084, 3201079];
 
     /// <summary>The deck sailors' weapons, as BBO hands them out on both sides: falchion 4000048 (ActionSet 2), sword 4000039
-    /// (4), gun 4000160 (5) and axe 4001230 (1, BBO holds it in the left hand; drawn in the right here, as MonsterArms). The
-    /// captains carry the pistol 4000161 (BBO: left hand, ActionSet 6; here the right, 5).</summary>
+    /// (4), pistol 4000160 (5) and axe 4001230 (1, BBO holds it in the left hand; drawn in the right here, as MonsterArms). The
+    /// captains carry the same pistol, the 0.70 Short Gun 4000160 with ActionSet 5 [owner 2026-12-26]. BBO gives them a long gun,
+    /// the Long-barrel Gun 4000161 with ActionSet 6 in the left hand (11 of 11 sightings); ours held that one as a pistol.</summary>
     public List<DeckWeapon> SailorWeapons { get; set; } = [new(4000048, 2), new(4000039, 4), new(4000160, 5), new(4001230, 1)];
-    public DeckWeapon CaptainWeapon { get; set; } = new(4000161, 5);
+    public DeckWeapon CaptainWeapon { get; set; } = new(CaptainPistol, 5);
+
+    /// <summary>The 0.70 Short Gun, 0.45 m.</summary>
+    public const int CaptainPistol = 4000160;
 }
 
 /// <summary>A weapon a deck actor holds: the object drawn on s_weapon and the ActionSet of its clips.</summary>

@@ -27,11 +27,11 @@ public sealed partial class Generator
             if (scene.Surface is not { } surface) continue;
             var arrivals = _links.Where(l => l.TargetScene == group.Key).Select(l => (l.TargetX, l.TargetZ)).Append((scene.SpawnX, scene.SpawnZ)).ToList();
             SpawnGround? ground;
-            try { ground = SpawnGround.Build(_client.Resources.ResourceRoot, group.Key, arrivals); }
+            try { ground = SpawnGround.Build(_client.Resources.ResourceRoot, group.Key, arrivals, camps: false); }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException) { continue; }
             if (ground == null) continue;
             // a floor at sea level (islands, a few rooms) does not bound the players' moves: only the walk patch itself counts
-            bool bounded = SceneNavigation.ForMovement(_client.Resources.ResourceRoot, group.Key, atSea: false) != null;
+            bool bounded = SceneNavigation.ForMovement(_client.Resources.ResourceRoot, group.Key, atSea: false, camps: false) != null;
             foreach (LinkOut link in group.OrderBy(l => l.Id))
             {
                 float? floor = surface.HeightAt(link.X, link.Z);

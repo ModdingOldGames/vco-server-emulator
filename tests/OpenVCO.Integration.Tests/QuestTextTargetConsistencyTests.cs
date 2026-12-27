@@ -42,6 +42,8 @@ public sealed class QuestTextTargetConsistencyTests
         [1079] = ["Anubis"],                // NewTask 100-1079 asks for the three mummies only
         [65601] = ["Shogun"],               // the Shogun's house
         [65602] = ["Shogun"],
+        [1064] = ["Grave Robber"],          // the offer's word for the Tomb Raiders; also the name of the six in Tripoli's cave (story-monsters.json)
+        [9620901] = ["Jailer"],             // "the jailer's table": the man himself, whom the target calls Goree Warden
         [90150] = ["Pirate King"],          // Harold VII is the pirates' king
         [5340250] = ["Gorilla"],            // King Kong leads the gorillas
     };

@@ -42,7 +42,7 @@ Not taken over (listed in `NotTaken`): 575 names with no 0.70 server article (BB
 and hat plans, Crystal Vessel, Melting Activator, Timber Agglutinant, Black/Green/White/Yellow Dye, Paint, Fresh
 Meat/Fruit/Vegetable, Weaving Tool, Rebirth Book, No-weight Potion (item mall), Water Gun Bullets, gem drawings); all
 "(Old)" armour sets (BBO renamed its older sets; the one 0.70 namesake, Female Silver Helmet ZZB001314, is a different item:
-0.70 price 301,000 vs BBO 12,442); the nine telescopes (earlier decision in `Generator.BboLive070`); Level 10 clothing
+0.70 price 301,000 vs BBO 12,442); the nine telescopes (added since, owner 2026-12-25); Level 10 clothing
 pattern (only the top tier of BBO's ladder is a 0.70 article); Pet Merchant stock (no 0.70 shop NPC of that role);
 shipyard tabs (ship arms: BBO sells Forging/Light/Medium/Heavy/Thunder (buckshot, dartling) cannons, our 0.70 yards sell
 Cannon, Rams, Hooks: left to `Generator.ShipArms`, see section 5).

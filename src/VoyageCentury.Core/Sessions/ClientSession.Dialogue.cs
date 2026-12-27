@@ -22,7 +22,9 @@ public sealed partial class ClientSession
     {
         bool open = TalkingTo != 0 || ShopOpen || WarehouseOpen || ShipyardOpen;
         TalkingTo = 0;
+        _story = null;
         _sailChoiceNpc = 0;
+        CloseCompanyShips();
         if (!open || !InWorld) return;
         Send(ChatPackets.CloseMenu(), "(close menu)");
         CloseShop();
@@ -67,7 +69,7 @@ public sealed partial class ClientSession
         _rewardLater.Clear();
         _rewardPage = null;
         // tasks just handed in and rewards to choose come before his own page
-        if (!NextTalkPage(npc.Id)) FirstPage(npc);
+        if (!NextTalkPage(npc.Id) && !OpenStory(npc.Id)) FirstPage(npc);
     }
 
     /// <summary>The NPC's own page: his greeting and everything he can do.</summary>
@@ -76,7 +78,7 @@ public sealed partial class ClientSession
         if (npc.Shop?.ContainsKey(ViewId.Shipyard) == true && OpenShipyardMenu(npc.Id)) return;
         TalkingTo = npc.Id;
         // someone who has to be left time says how long still (QuestDefinition.WaitDays)
-        string greeting = TooEarly(npc.Id) is { Length: > 0 } early ? "I need more time. " + early : npc.Greeting;
+        string greeting = TooEarly(npc.Id) is { Length: > 0 } early ? "I need more time. " + early : CompanyGreeting(npc.Id) ?? npc.Greeting;
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, greeting) };
         if (IsLairEntrance(npc)) entries.Add((DialogueEntry.Option, PirateLairOption, "Enter the Pirate Lair (Bare-handed Fighting 98)"));
         foreach (NpcOption extra in npc.Extra) entries.Add((DialogueEntry.Option, extra.Option, extra.Text));
@@ -98,6 +100,8 @@ public sealed partial class ClientSession
         }
         // a task giver whose menu lacks the option still offers his tasks (the quest marks name him: ClientSession.QuestMarks)
         if (NeedsQuestsOption(npc)) entries.Add((DialogueEntry.Option, QuestsOption, "Do you have work for me?"));
+        if (OathKeeper(npc.Id) != null) entries.Add((DialogueEntry.Option, OathOption, "About my oath"));
+        OfferOutfitExchange(npc, entries);
         if (npc.Options.Count == 0) entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         foreach (DialogueOption option in npc.Options)
         {
@@ -105,13 +109,14 @@ public sealed partial class ClientSession
             if (option.Action == DialogueAction.Bye && npc.Options.Any(o => o.Action is DialogueAction.Bank or DialogueAction.Warehouse))
                 entries.Add((DialogueEntry.Option, (int)DialogueAction.SharedStorage, SharedStorageLabel));
             entries.Add((DialogueEntry.Option, (int)option.Action, option.Action == DialogueAction.Sail ? "Set sail" : option.Text));
+            if (option.Action == DialogueAction.Nobility) OfferCitizenship(npc.Id, entries);
         }
         SendFirstPage(npc, entries, greeting);
     }
 
     public void ChooseOption(int target, DialogueAction action)
     {
-        if (HandleTalkOption(target, (int)action)) return;
+        if (HandleTalkOption(target, (int)action) || HandleStoryOption(target, (int)action)) return;
         if ((int)action == AuthenticateDiscoveriesOption)
         {
             if (Context.Data.Npcs.TryGetValue(target, out NpcDefinition? identifier) && IsIdentifier(identifier)) Authenticate(target);
@@ -123,7 +128,10 @@ public sealed partial class ClientSession
         if (HandleProgressOption(target, (int)action)) return;
         if (ChooseShipyardOption(target, (int)action)) return;
         if (HandleFleetOption(target, (int)action)) return;
+        if (HandleCompanyShipOption(target, (int)action)) return;
         if (HandleGuildOption(target, (int)action)) return;
+        if (HandleNationality(target, (int)action)) return;
+        if (HandleOutfitExchange(target, (int)action)) return;
         Context.Data.Npcs.TryGetValue(target, out NpcDefinition? npc);
         switch (action)
         {
@@ -226,10 +234,12 @@ public sealed partial class ClientSession
     /// <summary>The court a ruler NPC holds (rules.json Nobility.Courts), null for any other NPC.</summary>
     public NobleCourt? CourtOf(int npc) => Context.Data.Courts.TryGetValue(npc, out NobleCourt? court) ? court : null;
 
-    /// <summary>The noble title this captain holds now: the one granted at his rank (any ladder), else the European name.</summary>
-    public string NobleTitle(string ladder = "European")
+    /// <summary>The noble title this captain holds now: the one granted at his rank (any ladder), else the name in the ladder
+    /// given, or in his own nation's.</summary>
+    public string NobleTitle(string? ladder = null)
     {
         NobilityRules rules = Rule.Nobility;
+        ladder ??= rules.Ladder(Nation);
         int rank = Character.Rank;
         if (rank <= 0) return rules.RankName(0, ladder);
         var titles = rules.TitlesOfRank(rank).ToHashSet(StringComparer.Ordinal);

@@ -2,6 +2,7 @@ using OpenVCO.Client;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
+using VoyageCentury.Core.Protocol;
 using VoyageCentury.Core.Protocol.Packets;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -121,6 +122,44 @@ public sealed class ShipFittingTests
         // taken off onto the ship's Equip page, never the bag (Soldier96 2026-12-18 SHIP-09)
         Assert.Contains(OnServer(_ => s.Bags[ViewId.ShipEquip].Values.Select(i => i.Name).ToList()), name => name == FireSwordfish);
         Assert.Equal((hull, sail, sailors, ports), OnServer(_ => (s.FleetHullMax, s.FleetSailMax, s.FleetSailorsMax, s.FleetCannonsPerSide)));
+    }
+
+    /// <summary>Soldier96 2026-12-26: the own ship at anchor in port, built from the fleet view, lacked the figurehead and
+    /// the armour the same ship showed at sea. Whatever makes up a ship's look must be the same in both.</summary>
+    [Client070InstallFact]
+    public async Task The_fleet_view_shows_the_ship_as_she_looks_at_sea()
+    {
+        using GameClient captain = await JoinAsync("itdocklook");
+        captain.Say($"/give {FireSwordfish} 1");
+        captain.Say($"/give {ShipArmour} 1");
+        await Pump(captain, 800);
+        ClientSession s = Session("Itdocklook");
+        int Shown(string name) => captain.World.Views.TryGetValue(ViewId.Ship, out var v) && v.Items.TryGetValue(1, out var ship)
+            && ship.TryGetValue(name, out object? value) ? Convert.ToInt32(value) : -1;
+        int figurehead = ShipFittingTables.FigureheadModel(ShipFittingTables.Figurehead(FireSwordfish)!);
+        int armour = ShipFittingTables.ArmourModel(ShipFittingTables.Armour(ShipArmour)!);
+        Assert.True(figurehead > 0 && armour > 0);
+
+        OnServer(_ => s.FitShipArm(ViewId.BagItems, BagSlot(s, FireSwordfish)));
+        OnServer(_ => s.FitShipArm(ViewId.BagItems, BagSlot(s, ShipArmour)));
+        Assert.True(await captain.PumpUntilAsync(() => Shown("S/ArmStatuary") == figurehead && Shown("S/ArmArmor") == armour, Wait),
+            $"fleet view: figurehead {Shown("S/ArmStatuary")}, armour {Shown("S/ArmArmor")}");
+
+        string[] look = ["ShipModel", "S/Level", "S/Color", "S/MastFront", "S/MastMiddle", "S/MastBack", "S/SailTex", "RatioSailHP", "S/ArmStatuary", "S/ArmArmor"];
+        (PropertyBag port, PropertyBag sea) = OnServer(_ =>
+        {
+            var ship = new PropertyBag();
+            s.ApplyFleetShip(ship);
+            s.ApplySeaShip(ship);
+            return (s.FleetShipDetails(), ship);
+        });
+        foreach (string name in look)
+            Assert.True(port.ContainsKey(name) && sea.ContainsKey(name) && Convert.ToInt32(port[name]) == Convert.ToInt32(sea[name]), $"{name} differs between port and sea");
+
+        // taken off again: the view must say so, a missing value would leave the old one standing
+        OnServer(_ => s.FitShipArm(SeaPackets.ShipEquipmentView, ClientSession.FigureheadSlot));
+        OnServer(_ => s.FitShipArm(SeaPackets.ShipEquipmentView, ClientSession.ArmourSlot));
+        Assert.True(await captain.PumpUntilAsync(() => Shown("S/ArmStatuary") == 0 && Shown("S/ArmArmor") == 0, Wait), "the old fittings stay on the ship in port");
     }
 
     [Client070InstallFact]

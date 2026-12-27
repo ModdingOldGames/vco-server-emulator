@@ -39,6 +39,10 @@ public sealed class PvpRules
     /// [BBO 203 help EBookInfo.ini line 78: release after "online hours"; the 0.70 client says nothing; adopted, the slow way].</summary>
     public int PrisonMinutesPerMurder { get; set; } = 120;
 
+    /// <summary>The longest prison term in online minutes; 0 = no cap [Reborn, 2026-12-26: meant to be played alone; 2007 knows no
+    /// cap]. A term longer than this from before is brought down to it (ClientSession.TickPrison).</summary>
+    public int PrisonMinutesMax { get; set; } = 480;
+
     /// <summary>Resipiscence (Command window fun31): standing still this long turns a Pink name Blue; moving or being attacked
     /// stops it [client: 0.70 Suspend.ini [Resipiscence1] "Click to turn the pink name player back into blue name state in 3
     /// minutes. Resipiscence will be stopped if the player moves or be attacked during the process", state ResipiscenceT].</summary>
@@ -198,7 +202,12 @@ public sealed class PvpRules
     public bool Guarded(int scene, bool pirate)
         => scene % 1000 is 1 or 2 or 11 or 12 && !SafeGroups.Contains(scene / 1000) && !(pirate && PirateHavenGroups.Contains(scene / 1000));
 
-    public static int PrisonMinutes(PvpRules rules, int murders) => rules.PrisonMinutesPerMurder * Math.Max(1, murders) * Math.Max(1, murders);
+    public static int PrisonMinutes(PvpRules rules, int murders)
+    {
+        long counted = Math.Max(1, murders);
+        double minutes = (double)rules.PrisonMinutesPerMurder * counted * counted;
+        return (int)Math.Min(minutes, rules.PrisonMinutesMax > 0 ? rules.PrisonMinutesMax : int.MaxValue / 60);
+    }
 
     /// <summary>Murders behind a notoriety (Red = 2 after the first kill, +1 per further kill; Pink = 1 is an attack only).</summary>
     public static int Murders(PvpRules rules, int notoriety) => Math.Max(1, notoriety - rules.RedNotoriety + 1);

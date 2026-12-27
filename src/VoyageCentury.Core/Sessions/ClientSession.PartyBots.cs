@@ -7,6 +7,7 @@ public sealed partial class ClientSession
 {
     private long _reducedThreatUntil, _partyTrainingAt;
     private int _partyFocus;
+    private string _trainedAs = "";
     internal bool PartyHold { get; set; }
     internal float ThreatDistance => GameClock.TickCount64 < _reducedThreatUntil ? 1.15f : 1f;
 
@@ -48,7 +49,9 @@ public sealed partial class ClientSession
             if (role != "Medic") return;
             foreach (var m in nearbyMembers.Where(m => m != this).OrderBy(m => (double)m.ShipHull / m.ShipHullMax))
             {
-                if (m.ShipHull < m.ShipHullMax * .75 && ShipHull > ShipHullMax * .6 && BotSupport("QX", m)) return;
+                if (m.ShipHull < m.ShipHullMax * .75 && ShipHull > ShipHullMax * .6 &&
+                    // the hull he gives is his own: never down to less than the patient has (BOTS-04)
+                    (double)ShipHull / ShipHullMax > (double)m.ShipHull / m.ShipHullMax + .1 && BotSupport("QX", m)) return;
                 if (m.Character.Sailors < m.FleetSailorsMax / 2 && Character.Sailors > FleetSailorsMax / 2 &&
                     m.Character.Sailors + m.Character.SailorsWounded < m.FleetSailorsMax && BotSupport("ZY", m)) return;
                 if (!m.HasBuff("BF2014") && BotSupport("CTQH", m)) return;
@@ -61,6 +64,8 @@ public sealed partial class ClientSession
         {
             foreach (var enemy in MonstersAround(4))
             {
+                // the law is no enemy: a bot that drew the guards' aim off its captain was led off to prison in his stead
+                if (enemy.Guard) continue;
                 var state = Context.World.Monster(enemy, Copy);
                 if (state.Target is { } victim && victim != this && victim.Team == team && !enemy.TargetLowestHp && !state.TargetsPet)
                     state.Target = this;
@@ -94,11 +99,20 @@ public sealed partial class ClientSession
             if (OnOcean) return 0; // the human chooses encounters and zone transitions
             if (Sea.FindFor(this, team.Leader.SeaAutoFireTarget) is { Dead: false, Gone: false } focus)
                 return focus.Definition.Id;
-            return Sea.SeenBy(this).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team)?.Definition.Id ?? 0;
+            // a ship that is after one of us, but only near the captain: a bot stayed behind with it while he sailed on (SEA-11)
+            return Sea.SeenBy(this).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team && Near(team.Leader, s))?.Definition.Id ?? 0;
         }
         // a bounty target the captain is only walking up to is not a bot's business yet (BountyTarget.Sees)
         int target = team.Leader.AutoAttackTarget;
-        return Context.Data.Monsters.TryGetValue(target, out var monster) && !MaySee(monster) ? 0 : target;
+        // nor is a city guard: a captain who attacks the law does it alone
+        return Context.Data.Monsters.TryGetValue(target, out var monster) && (monster.Guard || !MaySee(monster)) ? 0 : target;
+    }
+
+    private static bool Near(ClientSession captain, SeaNpcState ship)
+    {
+        if (captain.Mover == null) return false;
+        (float x, float z) = captain.Mover.Now();
+        return SeaDistance(x, z, ship.X, ship.Z) <= ShipAidRange;
     }
 
     private bool BotSupport(string suffix, ClientSession patient)
@@ -110,6 +124,32 @@ public sealed partial class ClientSession
         UseWorkStunt(entry, patient);
         return _skillReady.GetValueOrDefault(key) > GameClock.UtcNow;
     }
+
+    /// <summary>An escort catching up sails at most this much faster than her captain, and drops back as much slower.</summary>
+    private const float EscortCatchUp = 0.25f;
+
+    /// <summary>
+    /// The cruise of a bot's ship that follows a player: his ship's (his sails, crew and hull), so a slow ship keeps up and a
+    /// fast one does not run ahead; a little more while she is behind her place, a little less while she is ahead of it (Soldier96
+    /// SEA-11: a team sails at its leader's speed [his memory of 0.70]). Her own speed at once when anyone is fighting.
+    /// </summary>
+    private float EscortSpeed(float own)
+    {
+        if (!IsBot || !AtSea || PartyHold || Mover == null || _partyFocus != 0 || SeaFighting || Team is not { OceanMode: 0 } team ||
+            team.Leader is not { IsBot: false, SeaSunk: false, Mover: { SpeedNow: > 0f } course } leader || leader.SeaFighting ||
+            !InPartyRange(leader, 120)) return own;
+        (float x, float z) = Mover.Now();
+        (float lx, float lz) = course.Now();
+        int heading = course.HeadingNow();
+        var (sx, sz) = OpenVCO.Bots.Behaviours.PartyFormation.Slot(lx, lz, heading, Math.Max(1, team.Members.IndexOf(this)), true, ocean: OnOcean);
+        double angle = heading * Math.PI / 1800.0;
+        float behind = (sx - x) * (float)Math.Sin(angle) + (sz - z) * (float)Math.Cos(angle);
+        float cruise = leader.OnOcean ? leader.ShipSpeed / WorldSettings.WorldMapCoordinateSpeed(1f) : leader.ShipSpeed;
+        return cruise * Math.Clamp(1f + EscortCatchUp * behind / OpenVCO.Bots.Behaviours.PartyFormation.Astern(OnOcean), 1f - EscortCatchUp, 1f + EscortCatchUp);
+    }
+
+    /// <summary>Shot at in the last seconds, or firing.</summary>
+    private bool SeaFighting => InCombat || _seaAutoFire != 0 || _seaAutoFirePlayer != null || AttackedAt != 0 && GameClock.TickCount64 - AttackedAt < 10000;
 
     internal void UpdatePartyRole() => _partyTrainingAt = 0;
 
@@ -126,18 +166,28 @@ public sealed partial class ClientSession
         }
         if (Character.WorkRoute == 0) return;
         // Use the ordinary training path, respecting points, route and prerequisites.
-        (string Key, int Rank)[] plan = role == "Guard" ? [("SP", 1), ("SH", 1)] :
-        [
-            ("JIJIU", 5), ("RQ", 5), ("HL", 1), ("KSZL", 5), ("QTZL", 5), ("FH", 1), ("SP", 1),
-            ("CTQH", 1), ("FQH", 1), ("SSQH", 1), ("EWZJ", 5), ("XLDS", 5), ("QX", 1),
-            ("YLS", 5), ("JJDS", 5), ("ZY", 1)
-        ];
-        foreach (var (suffix, rank) in plan)
+        (string Key, int Rank)[] plan = role == "Guard"
+            ? [("XZ", 3), ("SP", 1), ("SH", 1)]
+            :
+            [
+                ("JIJIU", 5), ("KSZL", 5), ("RQ", 5), ("QTZL", 5), ("HL", 1), ("FH", 1), ("XZ", 3), ("SP", 1),
+                ("EWZJ", 5), ("XLDS", 5), ("QX", 1), ("YLS", 5), ("JJDS", 5), ("ZY", 1), ("FQH", 5), ("CTQH", 1),
+            ];
+        var wanted = plan.Where(p => WorkStuntCatalog.Node(Character.WorkRoute, "WORK_USKILL_" + p.Key) != null)
+            .Select(p => (Key: "WORK_USKILL_" + p.Key, Level: p.Rank)).ToList();
+        // a bot that spent its points on its own profession's plan (BotPlan) takes them back once for the part its captain gave it,
+        // as a player does at the Skill Tutor for nothing: only on the pages the part is short of
+        if (_trainedAs != role)
         {
-            string key = "WORK_USKILL_" + suffix;
-            if (WorkStuntCatalog.Find(key) is not { } skill) continue;
-            int levels = Math.Min(WorkPoints(skill.Pool), Math.Min(rank, skill.MaxLevel) - WorkStuntLevel(key));
-            if (levels > 0) RaiseWorkStunts([(key, levels)]);
+            _trainedAs = role;
+            foreach (var pool in wanted.GroupBy(p => WorkStuntCatalog.Find(p.Key)!.Pool))
+            {
+                if (pool.Sum(p => Math.Max(0, p.Level - WorkStuntLevel(p.Key))) <= WorkPoints(pool.Key)) continue;
+                var other = Character.UniqueSkills.Where(e => WorkStuntCatalog.Find(e.Key) is { } s && s.Pool == pool.Key && wanted.All(p => p.Key != s.Key)).ToList();
+                if (other.Count > 0) TakeBack(other, 0);
+            }
         }
+        Dictionary<string, int> raises = WorkStuntTree.Plan(Character.WorkRoute, WorkStuntLevels(), wanted, WorkPoints);
+        if (raises.Count > 0) RaiseWorkStunts(raises.Select(r => (r.Key, r.Value)).ToList());
     }
 }

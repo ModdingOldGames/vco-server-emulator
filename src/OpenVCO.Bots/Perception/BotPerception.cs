@@ -598,11 +598,13 @@ namespace OpenVCO.Bots.Perception
                     if (space > 0 && int.TryParse(rest.Substring(0, space), out int gold)) GoldLooted += gold;
                 }
             }
-            else if (text.StartsWith("You sank the ", StringComparison.Ordinal))
+            else if (text.StartsWith("You sank ", StringComparison.Ordinal) || text.StartsWith("You take ", StringComparison.Ordinal))
             {
-                // a sunk NPC ship counts toward a quest's sea targets (the server's OnSeaNpcSunk) like a land kill
-                string sunk = text.Substring(13);
-                int end = sunk.IndexOf(" and salvaged ", StringComparison.Ordinal);
+                // a sunk or boarded-and-taken NPC ship counts toward a quest's sea targets (the server's OnSeaNpcSunk) like a land
+                // kill; "the" stands before most names, not before one with an owner ("Quint's Hired Ship")
+                string sunk = text.Substring(9);
+                if (sunk.StartsWith("the ", StringComparison.Ordinal)) sunk = sunk.Substring(4);
+                int end = sunk.IndexOf(text.StartsWith("You take ", StringComparison.Ordinal) ? " and salvage " : " and salvaged ", StringComparison.Ordinal);
                 sunk = (end > 0 ? sunk.Substring(0, end) : sunk).TrimEnd('.');
                 KillsByName[sunk] = (KillsByName.TryGetValue(sunk, out int seen) ? seen : 0) + 1;
             }

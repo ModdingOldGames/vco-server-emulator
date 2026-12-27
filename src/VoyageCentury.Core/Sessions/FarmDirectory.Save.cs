@@ -19,6 +19,8 @@ public sealed class SavedCrop
     public float Y { get; set; }
     public float Z { get; set; }
     public long GrownSeconds { get; set; }
+    /// <summary>Seconds of running server it has waited, ripe, for its absent owner.</summary>
+    public long WaitedSeconds { get; set; }
 }
 
 public sealed class CropStore
@@ -33,27 +35,34 @@ public sealed class CropStore
 /// <summary>
 /// The crops outlive the server (crops.json beside the guilds file; players' report 2026-12-24, FARM-01: they were gone after a
 /// restart). The original's servers always ran: "You can harvest your crops in real time twenty minutes later" (17173 guide 14),
-/// whether the planter was in the game or not. So the time the server was off counts too: a crop goes on to ripen, loses its
-/// protection and withers as if it had run. What withered while the owner was away he is told when he comes back. Playerbots'
-/// crops are not saved (hundreds of bots would fill the file; they sow again).
+/// whether the planter was in the game or not. So a crop ripens by real time, also while the server is off. The rest is ours
+/// (owner's decision 2026-12-26): once ripe it waits for its owner. Protection and withering run only while he is in the game
+/// (<see cref="WaitForOwners"/>), so he comes back to ripe plants with the full time to harvest them, and nobody else takes them
+/// meanwhile. After WorldSettings.AbandonedCropDays of running server without him it goes. Playerbots' crops are not saved (hundreds of bots would fill the file; they sow again) and never wait.
+/// The file is written together with the characters (AccountRepository.Join): a crash costs neither a seed nor gives a harvest twice.
 /// </summary>
 public sealed partial class FarmDirectory
 {
-    /// <summary>Changes are written at most this often (and when the server stops), so a crash costs a few seconds at most.</summary>
+    /// <summary>Changes nobody else saves (a plant withered) are written after this time at the latest.</summary>
     public const int SaveSeconds = 5;
+    /// <summary>The clock of ripe plants whose owner is in the game is written this often: a crash gives them a minute more at most.</summary>
+    public const int ClockSaveSeconds = 60;
+    /// <summary>How long ripe plants have waited for absent owners is written this often.</summary>
+    public const int WaitSaveSeconds = 3600;
 
     private readonly string _path;
     private readonly Dictionary<string, Dictionary<string, int>> _withered = new(StringComparer.OrdinalIgnoreCase);
-    private bool _dirty;
+    private readonly Persistence.AccountRepository.Companion _file;
     private long _savedAt;
+    private long _lastTick;
 
     private void Load()
     {
         CropStore store;
         try
         {
-            if (!File.Exists(_path)) return;
-            store = JsonSerializer.Deserialize<CropStore>(File.ReadAllText(_path), EmulatorSettings.Json) ?? new CropStore();
+            if (Persistence.AtomicFile.Read(_path) is not { } saved) return;
+            store = JsonSerializer.Deserialize<CropStore>(saved, EmulatorSettings.Json) ?? new CropStore();
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
@@ -77,7 +86,8 @@ public sealed partial class FarmDirectory
             }
             ResourceNode? field = fields.FirstOrDefault(node => node.Id == saved.Field)
                 ?? fields.Where(node => node.Scene == saved.Scene).MinBy(node => (node.X - saved.X) * (node.X - saved.X) + (node.Z - saved.Z) * (node.Z - saved.Z));
-            long grown = saved.GrownSeconds + away;
+            // it ripens while the server is off, and then waits for its owner
+            long grown = Math.Max(saved.GrownSeconds, Math.Min(GrowSeconds, saved.GrownSeconds + away));
             if (field == null || grown >= GrowSeconds + ProtectSeconds + WitherSeconds || _crops.Count >= CropIdCount)
             {
                 NoteWithered(saved.Owner, kind.Crop);
@@ -87,20 +97,54 @@ public sealed partial class FarmDirectory
             var crop = new PlantedCrop
             {
                 Id = FirstCropId + _next++, Kind = kind, Field = field, Scene = saved.Scene, X = saved.X, Y = saved.Y, Z = saved.Z,
-                Owner = saved.Owner, Saved = true, SownAt = now - grown * 1000L,
+                Owner = saved.Owner, Saved = true, SownAt = now - grown * 1000L, Waited = saved.WaitedSeconds * 1000L,
             };
             crop.Shown = Stage(crop, now);
             _crops[crop.Id] = crop;
         }
-        _dirty = withered > 0;
-        if (store.Crops.Count > 0) Log.Info("Farm", $"{_crops.Count} crop(s) grew on for {away} s, {withered} withered");
+        if (withered > 0) _file.Touch();
+        if (store.Crops.Count > 0) Log.Info("Farm", $"{_crops.Count} crop(s) grew on for {away} s, {withered} lost");
     }
 
     private void NoteWithered(string owner, string crop)
     {
         if (!_withered.TryGetValue(owner, out Dictionary<string, int>? crops)) _withered[owner] = crops = [];
         crops[crop] = crops.GetValueOrDefault(crop) + 1;
-        _dirty = true;
+        _file.Touch();
+    }
+
+    /// <summary>Owners in the world with withered plants they were not told of yet, and since when (under _gate).</summary>
+    private readonly Dictionary<string, long> _witheredSince = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A field sown plant by plant withers plant by plant: the owner hears of it once, when none of his plants follows
+    /// within this time, at the latest after WitheredMostSeconds (Soldier96 2026-12-26: one line per plant).</summary>
+    private const int WitheredLullSeconds = 20, WitheredMostSeconds = 120;
+
+    /// <summary>One line per kind of crop, with the number, to the owners who are here.</summary>
+    private void TellWitheredHere(List<PlantedCrop> before, long now)
+    {
+        var told = new List<(ClientSession Owner, Dictionary<string, int> Crops)>();
+        lock (_gate)
+            foreach ((string name, long since) in _witheredSince.ToList())
+            {
+                bool more = now - since < WitheredMostSeconds * 1000L && before.Any(crop => crop.Owner.Equals(name, StringComparison.OrdinalIgnoreCase)
+                    && _crops.ContainsKey(crop.Id) && crop.SownAt + (GrowSeconds + ProtectSeconds + WitherSeconds) * 1000L <= now + WitheredLullSeconds * 1000L);
+                ClientSession? owner = _context.World.FindPlayer(name);
+                if (owner != null && more) continue;
+                _witheredSince.Remove(name);
+                // gone meanwhile: the note stays for his return
+                if (owner != null && _withered.Remove(name, out Dictionary<string, int>? crops)) told.Add((owner, crops));
+            }
+        foreach ((ClientSession owner, Dictionary<string, int> crops) in told)
+        {
+            Touch();
+            foreach ((string crop, int count) in crops)
+            {
+                string kind = _context.Data.Strings.GetValueOrDefault(crop, crop);
+                owner.SystemMessage(count == 1 ? $"Your {kind} withered: nobody harvested it."
+                    : $"{count} of your plants withered, nobody harvested them in time: {kind}.", SystemMessageKind.Prompt);
+            }
+        }
     }
 
     /// <summary>What withered while this player was away, once.</summary>
@@ -110,20 +154,30 @@ public sealed partial class FarmDirectory
         lock (_gate)
         {
             if (!_withered.Remove(session.Name, out crops)) return;
-            _dirty = true;
+            _file.Touch();
         }
         foreach ((string crop, int count) in crops)
             session.SystemMessage($"While you were away {count} of your plants withered, nobody harvested them in time: {_context.Data.Strings.GetValueOrDefault(crop, crop)}.", SystemMessageKind.Prompt);
     }
 
-    /// <summary>Writes the players' crops when something changed since the last time.</summary>
+    /// <summary>Writes the players' crops now (the server stops, tests), with the characters.</summary>
     public void Flush()
     {
-        string json;
+        Touch();
+        _context.Accounts.Flush();
+    }
+
+    /// <summary>The crops go to the disk with the next write of the characters.</summary>
+    public void Touch()
+    {
+        lock (_gate)
+            if (_file.Due || _crops.Values.Any(crop => crop.Saved)) _file.Touch();
+    }
+
+    private string Text()
+    {
         lock (_gate)
         {
-            if (!_dirty) return;
-            _dirty = false;
             _savedAt = Now;
             var store = new CropStore { SavedAt = GameClock.UnixSeconds, Withered = _withered };
             foreach (PlantedCrop crop in _crops.Values)
@@ -131,20 +185,9 @@ public sealed partial class FarmDirectory
                     store.Crops.Add(new SavedCrop
                     {
                         Seed = crop.Kind.Seed, Owner = crop.Owner, Field = crop.Field.Id, Scene = crop.Scene, X = crop.X, Y = crop.Y, Z = crop.Z,
-                        GrownSeconds = Math.Max(0, (_savedAt - crop.SownAt) / 1000),
+                        GrownSeconds = Math.Max(0, (_savedAt - crop.SownAt) / 1000), WaitedSeconds = crop.Waited / 1000,
                     });
-            json = JsonSerializer.Serialize(store, EmulatorSettings.Json);
-        }
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path + ".tmp", json);
-            File.Move(_path + ".tmp", _path, overwrite: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Farm", $"Save failed: {exception.Message}");
-            lock (_gate) _dirty = true;
+            return JsonSerializer.Serialize(store, EmulatorSettings.Json);
         }
     }
 }

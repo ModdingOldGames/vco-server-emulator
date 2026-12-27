@@ -7,6 +7,8 @@ data/population.json
 data/market.json
 data/systems070.json
 data/backup-*/
+data/*.save
+data/*.new
 .vs/
 publish/
 artifacts/
@@ -24,3 +26,5 @@ EDITOR.QUEUE
 TestResults/
 gunframes/
 config/emulator.local.json
+# test and probe output
+/TestResults/

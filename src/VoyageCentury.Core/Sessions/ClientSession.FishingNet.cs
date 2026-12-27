@@ -65,6 +65,38 @@ public sealed partial class ClientSession
         TryGatherAt(ground);
     }
 
+    /// <summary>
+    /// The Command window's "Fish" (At Sea): one fishing attempt here, as the Harvest script's Gather step at a sea node, the
+    /// net then casting again by itself while the ship lies still (TickFishingNet). Each refusal says what to do. Before, the
+    /// Command window had no way to fish at sea, only the script (Soldier96 2026-12-26).
+    /// </summary>
+    public void FishHere()
+    {
+        if (!AtSea)
+        {
+            SystemMessage("You fish from your ship: put to sea and sail into the offshore waters around a port.");
+            return;
+        }
+        if (NodeInReach() is not { Skill: "SKILL_HALIEUTICS" } ground)
+        {
+            SystemMessage("There are no fishing grounds here: fish in the offshore waters around a port (the \"... Offshore\" waters).");
+            return;
+        }
+        if (CannotGather(ground) is { } why)
+        {
+            SystemMessage(why);
+            return;
+        }
+        if (Mover != null && Distance(Mover.Now(), RouteEnd) > 0.5f)
+        {
+            SystemMessage("Stop your ship first: the net is cast while she lies still.");
+            return;
+        }
+        TryGatherAt(ground);
+    }
+
+    private static float Distance((float X, float Z) a, (float X, float Z) b) => MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
+
     private void SendFishingNet()
     {
         PropertyBag update = SeaPackets.Known(new PropertyBag { ["S/FishNet"] = _fishingNetOut ? FishingNetShown : 0 });

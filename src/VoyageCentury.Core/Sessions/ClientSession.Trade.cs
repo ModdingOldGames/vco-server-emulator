@@ -1,3 +1,4 @@
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol;
@@ -361,19 +362,20 @@ public sealed partial class ClientSession
         foreach (TradeOffer offer in _tradeOffer.Values)
         {
             if (offer.Amount <= 0 || !TryTradeStack(offer.BagView, offer.BagSlot, out var item) || item.Name != offer.Name || item.Amount < offer.Amount
+                || item.Found != (offer.Copy?.Found == true)
                 || ((Unstackable(offer.Name) || offer.Copy?.Pet != null) && !SameCopy(item, offer.Copy))
                 || (item.Pet != null && item.Pet == ActivePet))
                 return $"The trade failed: {Name} no longer has the offered articles.";
         }
 
         var tabs = new[] { ViewId.BagEquip, ViewId.BagItems, ViewId.BagArticle, ViewId.ShipArticle }.ToDictionary(view => view,
-            view => receiver.OwnSlots(view)!.ToDictionary(pair => pair.Key, pair => (pair.Value.Name, pair.Value.Amount)));
+            view => receiver.OwnSlots(view)!.ToDictionary(pair => pair.Key, pair => (pair.Value.Name, pair.Value.Amount, pair.Value.Found)));
         foreach (TradeOffer offer in receiver._tradeOffer.Values)
         {
             var bag = tabs[offer.BagView];
-            if (!bag.TryGetValue(offer.BagSlot, out (string Name, int Amount) held)) continue;
+            if (!bag.TryGetValue(offer.BagSlot, out (string Name, int Amount, bool Found) held)) continue;
             if (held.Amount <= offer.Amount) bag.Remove(offer.BagSlot);
-            else bag[offer.BagSlot] = (held.Name, held.Amount - offer.Amount);
+            else bag[offer.BagSlot] = (held.Name, held.Amount - offer.Amount, held.Found);
         }
         // gear only goes onto the Equipment page (ReceiveGear), and what the receiver gives from it makes room there
         int gearRoom = receiver.Capacity(ViewId.BagEquip) - tabs[ViewId.BagEquip].Count;
@@ -386,10 +388,10 @@ public sealed partial class ClientSession
                 if (gearRoom < 0) return $"The trade failed: the bag of {receiver.Name} is full.";
                 continue;
             }
-            if (!Economy.ItemQuality.Distinct(offer.Copy) && bag.Values.Any(held => held.Name == offer.Name)) continue;
+            if (!Economy.ItemQuality.Distinct(offer.Copy) && bag.Values.Any(held => held.Name == offer.Name && held.Found == (offer.Copy?.Found == true))) continue;
             int free = Enumerable.Range(1, receiver.Capacity(StackView(offer.Name))).FirstOrDefault(slot => !bag.ContainsKey(slot));
             if (free == 0) return $"The trade failed: the bag of {receiver.Name} is full.";
-            bag[free] = (offer.Name, offer.Amount);
+            bag[free] = (offer.Name, offer.Amount, offer.Copy?.Found == true);
         }
         return null;
     }
@@ -415,11 +417,12 @@ public sealed partial class ClientSession
         }
         // what comes from nobody's hands (spoils, rewards) was not made by a crafter: shops pay the usual share for it
         bool fullPrice = quality == null || quality.FullPrice;
+        bool found = quality?.Found ?? FoundGoods.Is(name);
         if (!Economy.ItemQuality.Distinct(quality)) quality = null;
-        if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality, fullPrice);
+        if (Unstackable(name)) return ReceiveGear(name, photo, amount, note, quality, fullPrice, found);
         int view = StackView(name);
         var slots = OwnSlots(view)!;
-        int slot = quality != null ? 0 : slots.FirstOrDefault(pair => pair.Value.Name == name && !Economy.ItemQuality.Distinct(pair.Value)).Key;
+        int slot = quality != null ? 0 : slots.FirstOrDefault(pair => Economy.ItemQuality.TakesMore(pair.Value, name, found)).Key;
         if (slot != 0)
         {
             slots[slot].Amount += amount;
@@ -429,7 +432,7 @@ public sealed partial class ClientSession
         }
         slot = FreeSlotIn(view);
         if (slot == 0) return false;
-        slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = amount }, quality);
+        slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = amount, Found = found }, quality);
         Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);
         if (name == ProvisionItem) RefreshSupplies();
         return true;
@@ -443,6 +446,7 @@ public sealed partial class ClientSession
         stack.Wear = quality.Wear;
         stack.MaxLoss = quality.MaxLoss;
         stack.Pet = quality.Pet?.Clone();
+        stack.Found = quality.Found;
         return stack;
     }
 
@@ -460,7 +464,8 @@ public sealed partial class ClientSession
         if (HoldRefusal(name, amount) != null) return false;
         if (Economy.ItemQuality.Distinct(copy)) return FreeSlotIn(copy!.Pet != null ? ViewId.BagItems : StackView(name)) != 0;
         var slots = OwnSlots(StackView(name))!;
-        return slots.Values.Any(item => item.Name == name && !Economy.ItemQuality.Distinct(item)) || FreeSlotIn(StackView(name)) != 0;
+        bool found = copy?.Found ?? FoundGoods.Is(name);
+        return slots.Values.Any(item => Economy.ItemQuality.TakesMore(item, name, found)) || FreeSlotIn(StackView(name)) != 0;
     }
 
     private bool WithinTradeRange(ClientSession other) => Within(other, TradeRange);

@@ -11,8 +11,7 @@ namespace OpenVCO.ContentGen;
 /// only ADDS: an article it shows at an NPC is put on that NPC's shelf when it is a 0.70 server article and the NPC lacks it;
 /// nothing the 0.70 / period sources put on a shelf is removed (articles the survey did not see are listed in
 /// research070.json BboSurvey "NotSeen" for review). Not taken over: names without a 0.70 server article (BBO-era items),
-/// BBO "(Old)" armour sets (BBO renamed its older sets; their 0.70 namesakes are other items), the nine telescopes (the
-/// earlier decision in Generator.BboLive070: 0.70 handbook routes and the Tortue item-store list take precedence), Pet
+/// BBO "(Old)" armour sets (BBO renamed its older sets; their 0.70 namesakes are other items), Pet
 /// Merchant stock (no 0.70 shop NPC of that role) and the shipyard tabs (ship arms follow Generator.ShipArms). The survey's
 /// unit price of each article is kept (_bboSurveyPrice) for the gatherables' NPC price (Generator.BotEconomy070).
 /// Source of every addition: ShopSources.BboSurvey; counts in summary.json "BBO survey shops".
@@ -45,18 +44,75 @@ public sealed partial class Generator
     /// <summary>0.70 articles the survey shows that stay off the shelves (see the class summary).</summary>
     private static readonly HashSet<string> BboSurveyNotTaken = new(StringComparer.Ordinal)
     {
-        "IDName00004798", "IDName00004799", "IDName00004800", "IDName00004801", "IDName00004802",
-        "IDName00004803", "IDName00004804", "IDName00004805", "IDName00004806",
         // Level 10 clothing pattern: BBO sells the whole Level 1-10 ladder (and Level 1-10 hat plans); 0.70 has a server
         // article only for level 10, so a lone top tier would sit on the shelf (sewing uses the moulds in 0.70 makingitem.ini)
         "IDName_CJ002140",
     };
+
+    /// <summary>Drawings and recipes that teach nothing in our game: their recipes are known with the skill alone, for no shop
+    /// sells the article they belong to (RecipeBook.PlaceDrawings). BBO sells them; ours stay off every shelf (owner
+    /// 2026-12-26) and the players' copies were bought back (Persistence.DrawingRefund). Names, pictures and prices stay.</summary>
+    private static readonly HashSet<string> DrawingsThatTeachNothing = new(StringComparer.Ordinal)
+    {
+        "IDName00003658", "IDName00003664", // High-level Antidote and Incitantia Recipe
+        "IDName00003758", "IDName00003761", // Battle and Warrior Uniform Drawing
+    };
+
+    /// <summary>The survey leaves them out itself; this is for the shelves other sources filled.</summary>
+    private void TakeUselessDrawingsOffShelves()
+    {
+        int taken = 0;
+        // copied stock may share its lists: a new list for the shop that loses something
+        foreach (NpcOut npc in _npcs.Where(n => n.Shop != null))
+            foreach (int view in npc.Shop!.Keys.ToList())
+            {
+                List<string> left = npc.Shop[view].Where(key => !DrawingsThatTeachNothing.Contains(key)).ToList();
+                taken += npc.Shop[view].Count - left.Count;
+                if (left.Count < npc.Shop[view].Count) npc.Shop[view] = left;
+            }
+        _notes.Add($"drawings that teach nothing: {DrawingsThatTeachNothing.Count} kept off the shelves, {taken} taken from stock of other sources");
+    }
+
+    /// <summary>
+    /// Three drawings only a quest gave or wanted (85303, 95303, 85802), sold as well so that nobody is locked out (owner
+    /// 2026-12-26). Temple Knight Armor and Helmet: Muscat Port as in BBO (shop_survey.csv), whose Item Seller the 0.70 map does not
+    /// have, so its Weapon Store. Naval Captain Hat: the Item Shop of Reykjavik (city shop lists of 2008, sfvc/npcs_found.csv).
+    /// </summary>
+    private static readonly (int Npc, string Drawing)[] QuestDrawingShops =
+    {
+        (20383, "IDName00003779"), (20383, "IDName00003812"), (20033, "IDName00003816"),
+    };
+
+    private void SellQuestDrawings()
+    {
+        foreach ((int id, string drawing) in QuestDrawingShops)
+        {
+            NpcOut npc = _npcs.First(n => n.Id == id);
+            npc.Shop ??= new();
+            // copied stock may share its lists: a new one for this shop
+            List<string> page = npc.Shop.GetValueOrDefault(17) ?? new();
+            if (!page.Contains(drawing)) npc.Shop[17] = page.Append(drawing).ToList();
+        }
+        _notes.Add($"quest drawings: {QuestDrawingShops.Length} on sale as well");
+    }
+
+    /// <summary>The nine telescopes, level 1 to 9: BBO's blacksmiths and weaponsmiths sell all of them (owner 2026-12-25).</summary>
+    private static readonly string[] Telescopes070 = Enumerable.Range(4798, 9).Select(n => $"IDName{n:D8}").ToArray();
+
+    /// <summary>Weapon stores the survey did not reach, but whose telescopes the BBO server's recorded price lists show
+    /// (docs/research/bbo-measured/npc_prices.csv and live-2026-12-24/npc_prices.csv): London and Dakar.</summary>
+    private static readonly int[] BboMeasuredTelescopeScenes = { 1007001, 1038002 };
+
+    /// <summary>Articles of the hand-made Athens shops that a shop with a copy of the Athens stock does not get: BBO shows them at
+    /// the shops of its cities, nothing shows them at Reykjavik, in the colonies or at another copy (owner 2026-12-25).</summary>
+    private static readonly HashSet<string> AthensOnly = new(Telescopes070.Append("IDName00003705"), StringComparer.Ordinal);
 
     /// <summary>OCR-tolerant comparison key (same rule as tools/analysis/bbo_wiki_survey.py).</summary>
     private static string BboSurveyKey(string title)
     {
         string s = title.ToLowerInvariant().Replace("lron", "iron", StringComparison.Ordinal);
         if (s == "yessel") s = "vessel"; // OCR: the survey reads the Vessel's V as Y
+        if (s == "lookover") s = "look over"; // OCR: the telescope in four cities
         s = Regex.Replace(s, @"([a-z])(\d)", "$1 $2");
         return Regex.Replace(s, @"[^a-z0-9]+", " ").Trim();
     }
@@ -115,6 +171,7 @@ public sealed partial class Generator
                 }
                 if (!BboSurveyTabs.TryGetValue(row.GetValueOrDefault("tab", ""), out int view)) continue;
                 if (BboSurveyNotTaken.Contains(key)) { notTaken.Add($"{title} (kept off: BboSurveyNotTaken)"); continue; }
+                if (DrawingsThatTeachNothing.Contains(key)) { notTaken.Add($"{title} (kept off: teaches nothing)"); continue; }
                 if (!seen.TryGetValue(view, out List<string>? list)) seen[view] = list = new List<string>();
                 if (!list.Contains(key)) list.Add(key);
                 stock.Add(key);
@@ -152,6 +209,15 @@ public sealed partial class Generator
                 NotSeen = notSeen,
                 NotTaken = notTaken.ToList(),
             });
+        }
+        foreach (int scene in BboMeasuredTelescopeScenes)
+        {
+            NpcOut? store = _npcs.SingleOrDefault(n => n.Scene == scene && n.Shop != null && n.Role == "Weapon Store");
+            if (store == null) { _bboSurveyNotes.Add($"scene {scene}: no weapon store for the measured telescopes"); continue; }
+            List<string> shelf = store.Shop!.TryGetValue(15, out List<string>? old) ? new List<string>(old) : new List<string>();
+            shelf.AddRange(Telescopes070.Where(key => IsServerArticle(key) && !shelf.Contains(key)));
+            store.Shop[15] = shelf;
+            (store.ShopSources ??= new Dictionary<string, string>())["Telescopes"] = "the nine telescopes: BBO server price lists, docs/research/bbo-measured/npc_prices.csv [bbo-live, high] (owner 2026-12-25)";
         }
         foreach ((string key, Dictionary<int, int> votes) in prices)
             _bboSurveyPrice[key] = votes.OrderByDescending(v => v.Value).ThenBy(v => v.Key).First().Key;

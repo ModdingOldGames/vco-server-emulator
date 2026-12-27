@@ -208,15 +208,18 @@ places.json) is only for the client (its docs/item-models.md, "Rooms"). The serv
 walk triangles, solid parts, blocking boxes, places, states, triggers, enemies (`OpenVCO.Formats/Scenes/RoomFile.cs`; the
 format is our own, so nothing of the GPL client is needed here). `World.RoomsFolder` in emulator.json adds a second folder for
 rooms being tested. In the game data: `eic-london` (1990001, the East India House in London), `astrolabe-lisbon` (1990002, the Astrolabe
-Society's house in Lisbon) and `blackpennant-genoa` (1990003, the House of the Black Pennant in Genoa), without a door and without
-people until the companies' quests come, so no player gets in yet (`/go <number>` for a GM). Their exits lead to where one comes
-out of the tavern in each city, until a door has its place. The grey test rooms are in
+Society's house in Lisbon), `blackpennant-genoa` (1990003, the House of the Black Pennant in Genoa) and `hulk` (1990011, the
+powder hulk Two Sisters off Genoa). Their doors lead in from their cities. The grey test rooms are in
 tests/OpenVCO.Integration.Tests/TestRooms.
 
 - **rooms.json** beside them hangs the rooms in the world: `Room`, `Name` (English), `Door` (a scene link: `Scene`, `X`, `Y`,
   `Z`, `Model`; without it the room is reached from a story only), `Outside` (where one comes out, else the door), `Exits` (by
   place name, `exit_back`), `MinLevel`, `TeamMax` (5), `EmptyMinutes` (10), `Monsters` (enemy id -> the name of a monster that
   stands elsewhere in the world), `Finds` (trigger id -> `Silver`, `Items`, `Text`; each player once).
+- **What follows a story** (rooms.json): `Follows` ties a `story` state to a captain's quests: `"names": ["q9620102"]` shows value 1 once
+  that quest is done, and a list shows the furthest condition that holds. It is looked at on entering and at each hand-in, so nothing
+  is saved for it. `Kinds` are a room's own monsters, looked up before the world's. A find with `When` is given only while all its
+  conditions hold, and again to a captain who no longer has the article.
 - **Walking.** NavGrid makes 0.5 m cells from the walk triangles, one grid for each set of standing blocks: opening a gate
   changes the grid and everybody under way is routed again. Ways must be 1.3 m wide or more.
 - **Kinds.** A `hall` is one shared place. A `dungeon` and a `scene` are private copies for a party or a single player, without
@@ -236,8 +239,8 @@ tests/OpenVCO.Integration.Tests/TestRooms.
 
 Tents, a fire, a banner, people and things to click at a spot of an existing map. A camp is a `.room` file like a room, kind `camp`,
 number 1997001-1997999 (tests from 1997900), with a line `map <scene> <x> <z> <radius>` and everything in that map's coordinates;
-`ItemModelCheck room <folder> --out <name>.room` makes it. rooms.json holds its `Room`, `Name`, `Finds` and `People`. None is in
-the game yet; three grey ones are in tests/OpenVCO.Integration.Tests/TestRooms (`CampTests`).
+`ItemModelCheck room <folder> --out <name>.room` makes it. rooms.json holds its `Room`, `Name`, `Finds` and `People`. In the
+game are 1997001 (outside Istanbul), 1997002 (Alexandria) and 1997003 (Corsica), for the companies' stories; three grey ones are in tests/OpenVCO.Integration.Tests/TestRooms (`CampTests`).
 
 - **Ground.** What of a camp stands in the way never comes or goes, so `NavGridCache.Get` cuts it out of the map's walk grid once
   (`Camps.Close`, `NavGrid.WithSmallThings`). Players, bots and monsters all go by that grid. The grid keeps its cells (1 m, 2.3 m in

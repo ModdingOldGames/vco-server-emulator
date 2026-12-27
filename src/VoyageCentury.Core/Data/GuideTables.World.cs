@@ -111,12 +111,15 @@ public static partial class GuideTables
         {
             int level = ClientSession.TelescopeLevel(key, context.Data.NameOf);
             var where = new List<string>();
+            var smiths = new HashSet<int>();
             foreach (var npc in context.Data.Npcs.Values.Where(n => n.Hidden.Length == 0 && n.Event.Length == 0 && n.Shop != null && n.Shop.Values.Any(v => v.Contains(key))))
             {
+                if (npc.Name is "Blacksmith" or "Weapon Store") { smiths.Add(npc.Scene / 1000); continue; }
                 string place = $"{npc.Called}, {context.Scene(npc.Scene)}";
                 if (!where.Contains(place)) where.Add(place);
             }
             if (where.Count > 3) where = [.. where.Take(3), "..."];
+            if (smiths.Count > 0) where.Insert(0, $"blacksmiths and weapon stores in {smiths.Count} cities");
             var quests = context.Quests.Quests.Where(q => !context.Quests.IsHidden(q.Id) && q.RewardItems.Any(i => i.Name == key)).ToList();
             if (quests.Count > 0) where.Add("reward of " + string.Join(", ", quests.Take(3).Select(q => Link("quest", q.Id, q.Name))) + (quests.Count > 3 ? " ..." : ""));
             if (drifters.Any(d => d.TelescopeChancePercent > 0 && Math.Clamp(d.TelescopeMaxLevel, 0, 9) >= level && key != ExpeditionRules.Compass))

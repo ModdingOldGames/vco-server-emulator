@@ -82,6 +82,7 @@ public sealed partial class ClientSession
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), "(boss area damage)");
         ToOthers(ChatPackets.Effect(ObjectId, "wound", x, GroundAt(x, z, Height), z), "(boss area wound)");
         if (taken > 0) MarkInCombat();
+        if (taken > 0) WorkGoesOn();
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
@@ -104,7 +105,8 @@ public sealed partial class ClientSession
         FallInPlace(monster.Name, byPlayer: false);
     }
 
-    private void FallInPlace(string opponent, bool byPlayer)
+    /// <summary>Lies down where he stands, out of any action (AwaitingReturn), until StandUp.</summary>
+    private void FallDown()
     {
         StopAutoAttack();
         StopAutoGather();
@@ -115,6 +117,11 @@ public sealed partial class ClientSession
         Fallen = true;
         SetHp(0);
         SetProperty("Dead", 1, visibleToOthers: true);
+    }
+
+    private void FallInPlace(string opponent, bool byPlayer)
+    {
+        FallDown();
         bool help = !byPlayer && Team?.Members.Any(m => m != this && InPartyRange(m, 25) && m.Hp > 0 && m.WorkStuntLevel("WORK_USKILL_FH") > 0) == true;
         _reviveDeadline = help ? GameClock.TickCount64 + 20000 : 0;
         string defeat = byPlayer ? $"You were killed by {opponent}." : $"You were knocked out by {opponent}.";
@@ -140,6 +147,7 @@ public sealed partial class ClientSession
     private void StandUp(int hp)
     {
         Fallen = false;
+        _guardArrest = false;
         _reviveDeadline = 0;
         SetHp(hp);
         SetProperty("Dead", 0, visibleToOthers: true);
@@ -148,6 +156,12 @@ public sealed partial class ClientSession
     public bool TeleportBackAfterDefeat()
     {
         if (!InWorld || !Fallen) return false;
+        // overpowered by the guards: the only way from here is the prison
+        if (Imprisoned)
+        {
+            GoToPrison();
+            return true;
+        }
         var (port, at) = PortLanding();
         StandUp(MaxHp); // Port HP is unverified. Retain the existing full recovery.
         ForceLand = false;

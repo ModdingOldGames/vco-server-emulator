@@ -323,4 +323,6 @@ public sealed class QuestDropOut
     public string Item { get; set; } = "";
     public List<int>? Scenes { get; set; }
     public int ChancePercent { get; set; }
+    /// <summary>Only this monster drops it; null: every one of the scenes.</summary>
+    public string? Monster { get; set; }
 }

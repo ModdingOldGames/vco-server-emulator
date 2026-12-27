@@ -20,6 +20,9 @@ public sealed class RoomFind
     public List<LootDrop> Items { get; set; } = [];
     /// <summary>Said to the finder; empty = the usual lines.</summary>
     public string Text { get; set; } = "";
+    /// <summary>Only while all of these hold (ClientSession.Remembered): "q9630302" = that quest is done, "!q9630303" = not yet.
+    /// A story's article is then found again by a captain who has lost it.</summary>
+    public List<string> When { get; set; } = [];
 }
 
 /// <summary>Somebody who stands at a place of a room or camp: an ordinary NPC, for every client.</summary>
@@ -33,6 +36,23 @@ public sealed class RoomPerson
     public string Greeting { get; set; } = "Good day.";
     /// <summary>He is there only while these states hold for the player who looks: "trench=2|3".</summary>
     public string When { get; set; } = "";
+}
+
+/// <summary>How a private copy of a room looks to the captain who comes into it first.</summary>
+public sealed class RoomLook
+{
+    /// <summary>One of these holds for him (ClientSession.RememberedAny); empty = always. The first look that fits counts.</summary>
+    public List<string> When { get; set; } = [];
+    public Dictionary<string, string> States { get; set; } = [];
+}
+
+/// <summary>Something that moves by itself once other states of the room stand right: three rings that agree open a door.</summary>
+public sealed class RoomFollow
+{
+    /// <summary>"ring_a=3&amp;ring_b=2".</summary>
+    public string When { get; set; } = "";
+    public Dictionary<string, string> Set { get; set; } = [];
+    public string Text { get; set; } = "";
 }
 
 /// <summary>How a room of ours hangs in the world: data/game/rooms/rooms.json, beside the .room files the client's check tool makes.</summary>
@@ -56,6 +76,15 @@ public sealed class RoomEntry
     public Dictionary<string, string> Monsters { get; set; } = [];
     public Dictionary<string, RoomFind> Finds { get; set; } = [];
     public List<RoomPerson> People { get; set; } = [];
+    /// <summary>Monsters that stand nowhere else in the world, for its enemies.</summary>
+    public List<MonsterDefinition> Kinds { get; set; } = [];
+    /// <summary>States of a player that go with what he has done: by the state's name, what each value after the first asks for
+    /// (ClientSession.Remembered); the furthest that holds counts. A state the room has not got yet is no fault.</summary>
+    public Dictionary<string, List<string>> Follows { get; set; } = [];
+
+    /// <summary>What its own states begin with in a private copy, by how far the captain's story has come.</summary>
+    public List<RoomLook> Looks { get; set; } = [];
+    public List<RoomFollow> Moves { get; set; } = [];
 
     public RoomSpot? Way => Outside ?? (Door == null ? null : new RoomSpot { Scene = Door.Scene, X = Door.X, Y = Door.Y, Z = Door.Z });
 }
@@ -109,8 +138,20 @@ public sealed class RoomCatalog
             }
             foreach (RoomEntry entry in entries.Where(e => File(e.Room) == null)) Log.Warn("Rooms", $"room {entry.Room} ({entry.Name}) has no .room file: it stays away");
             catalog = new RoomCatalog { Entries = entries.Where(e => File(e.Room) != null).DistinctBy(e => e.Room).OrderBy(e => e.Room).ToList() };
+            foreach (RoomEntry entry in catalog.Entries)
+                foreach (string problem in Unfollowed(entry, File(entry.Room)!)) Log.Warn("Rooms", problem);
             return Loaded[shipped + "|" + own] = catalog;
         }
+    }
+
+    /// <summary>What an entry's Follows asks for that the room file does not have. Such a state is passed over: the hall simply does not
+    /// show it (rooms.json may be ahead of a delivery, or behind one).</summary>
+    public static IEnumerable<string> Unfollowed(RoomEntry entry, RoomFile room)
+    {
+        foreach ((string name, List<string> steps) in entry.Follows)
+            if (room.State(name) is not { } state) yield return $"room {entry.Room} ({entry.Name}): no state \"{name}\" to follow";
+            else if (!state.Personal) yield return $"room {entry.Room} ({entry.Name}): state \"{name}\" is not each player's own, so it follows nothing";
+            else if (state.Values.Length <= steps.Count) yield return $"room {entry.Room} ({entry.Name}): state \"{name}\" has {state.Values.Length} values for {steps.Count} steps";
     }
 
     /// <summary>Adds the doors and exits to the world's links, once per list.</summary>
@@ -129,6 +170,8 @@ public sealed class RoomCatalog
                 door.TargetScene = entry.Room;
                 (door.TargetX, door.TargetY, door.TargetZ) = (entrance.X, entrance.Y, entrance.Z);
                 door.Instance = Private(entry.Room) ? Key(room) : "";
+                // a way into a dungeon of one's own that has no door of ours shows the instance gate, as every other one (INST-04)
+                if (door.Instance.Length > 0 && door.Model == 0) door.Model = SceneLinks.InstancePortalModel;
                 data.Links.Add(door);
             }
             foreach (RoomPlace exit in room.Places.Where(p => p.IsExit))
@@ -171,7 +214,7 @@ public sealed class RoomCatalog
             {
                 int own = id++;
                 string name = entry.Monsters.GetValueOrDefault(enemy.Id) ?? enemy.Monster;
-                MonsterDefinition? kind = monsters.Values.Where(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && !m.Guard && m.Bounty == null && !RoomFile.IsRoom(m.Scene)).MinBy(m => m.Id);
+                MonsterDefinition? kind = entry.Kinds.Find(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? monsters.Values.Where(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && !m.Guard && m.Bounty == null && !RoomFile.IsRoom(m.Scene)).MinBy(m => m.Id);
                 if (kind == null) { Log.Warn("Rooms", $"{entry.Name}: enemy {enemy.Id}: there is no monster \"{name}\""); continue; }
                 monsters[own] = kind.At(own, entry.Room, enemy);
             }

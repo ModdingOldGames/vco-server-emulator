@@ -389,6 +389,63 @@ public sealed class Research070Tests
         }
     }
 
+    /// <summary>Ships started 12 (sides) and 2 (own ships) apart, so the hulls lay in each other.</summary>
+    [Client070InstallFact]
+    public void E_no_hull_touches_another_at_the_start_of_a_sea_match()
+    {
+        ShipHulls hulls = SeaWorld.Of(Context).Hulls;
+        using var sizes = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", ShipHulls.File)));
+        List<ShipHull> all = sizes.RootElement.GetProperty("Hulls").EnumerateObject().Select(ship => hulls.Of(int.Parse(ship.Name))).OfType<ShipHull>().ToList();
+        Assert.True(all.Count > 20, $"only {all.Count} hulls");
+        var spawn = Context.Data.Scenes.SpawnPoint(ArenaDirectory.SeaArena);
+        const int count = 5, east = 900, west = 2700;
+        var places = new[] { -1, 1 }.SelectMany(side => Enumerable.Range(0, count).Select(i => (Side: side, At: ArenaDirectory.SeaStart(spawn.X, spawn.Z, side, i, count)))).ToList();
+        Assert.Equal(spawn.X, places.Average(p => p.At.X), 0.1f);
+        Assert.Equal(spawn.Z, places.Average(p => p.At.Z), 0.1f);
+        foreach (var (a, b) in places.SelectMany((a, i) => places.Skip(i + 1).Select(b => (a, b))))
+            foreach (ShipHull one in all)
+                foreach (ShipHull two in all)
+                    Assert.True(ShipHulls.Clearance(one, a.At.X, a.At.Z, a.Side < 0 ? east : west, two, b.At.X, b.At.Z, b.Side < 0 ? east : west) > 0f,
+                        $"{one} at {a} touches {two} at {b}");
+    }
+
+    /// <summary>The visitors' way out lies 10 units from the start: sailing over it asked for the dock and led out of the match.</summary>
+    [Client070InstallFact]
+    public async Task E_the_way_out_of_the_sea_arena_is_shut_during_a_match()
+    {
+        using GameClient a = await JoinAsync("r70shuta");
+        using GameClient b = await JoinAsync("r70shutb");
+        ArenaDirectory arenas = ArenaDirectory.Of(Context);
+        lock (World.Sync)
+        {
+            arenas.Join(Session(a), true);
+            arenas.Join(Session(b), true);
+        }
+        Assert.True(await b.PumpUntilAsync(() => b.World.SceneId == ArenaDirectory.SeaArena && OnServer(b, s => s.AtSea && arenas.MatchOf(s) != null), Wait), "no match at sea");
+        SceneLink way = SceneLinks.Load(Context.Settings).InScene(ArenaDirectory.SeaArena).Single(link => !link.Sail);
+        lock (World.Sync)
+        {
+            ClientSession one = Session(a), two = Session(b);
+            (float ax, float az) = one.Mover!.Now();
+            (float bx, float bz) = two.Mover!.Now();
+            Assert.Equal(ArenaDirectory.SeaStartApart, Math.Abs(ax - bx), 1f);
+            Assert.Equal(az, bz, 1f);
+            Assert.Equal(1800, Math.Abs(one.Mover.HeadingNow() - two.Mover.HeadingNow()));
+            one.TeleportTo(way.X, way.Z);
+            Assert.Null(one.ShortWay(toPort: true));
+            Assert.False(one.TakeShortWay(toPort: true));
+        }
+        await a.PumpUntilAsync(() => false, TimeSpan.FromSeconds(3)); // the once-a-second look at the exits
+        Assert.DoesNotContain(_scripts[a], message => message.ToString()!.Contains("ShowShortWay"));
+        Assert.Null(a.World.Find(way.Id));
+        lock (World.Sync)
+        {
+            Assert.NotNull(arenas.MatchOf(Session(a)));
+            Assert.Equal(ArenaDirectory.SeaArena, Session(a).Scene);
+            arenas.Leave(Session(a));
+        }
+    }
+
     // ---------------------------------------------------------------- F) fleets, sailor bar, buffs
 
     [ClientInstallFact]

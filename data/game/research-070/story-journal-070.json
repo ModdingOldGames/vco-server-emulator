@@ -678,9 +678,9 @@
    {
     "Key": 5070100,
     "Kind": "Talk",
-    "Npc": "Caroline",
+    "Npc": "Jarolim",
     "Scene": 1024001,
-    "Offer": "My son Montreuil sailed out and never came home. Please find him. Caroline in Athens may have seen him.",
+    "Offer": "My son Montreuil sailed out and never came home. Please find him. Jarolim in Athens may have seen him.",
     "Done": "Montreuil? He sailed the same day as Adis, I am sure of it."
    },
    {
@@ -723,7 +723,7 @@
   "Ending": 5079000,
   "Notes": [
    "The old mother is Ursula (Athens City pin, named in the ending); Montreuil is dead and gets no step.",
-   "Caroline has no pin; generated NPC Caroline in Athens City 1024001 used (named in ending 5079000).",
+   "Jarolim (the English task.ini writes Caroline here) has his only pin in the Athens Suburb; generated NPC in Athens City 1024001 used (named in ending 5079000).",
    "Crete Iron Hand Armed Ship is a sea ship class (seacombat.json), not in monsters.json."
   ]
  },
@@ -1007,7 +1007,7 @@
     "Kind": "Talk",
     "Npc": "Maroondah",
     "Scene": 1032002,
-    "Offer": "Maroondah at the Alexandria Port has lost cargo of late. Ask her.",
+    "Offer": "Maroondah at the Alexandria Port has lost cargo of late. Ask him.",
     "Done": "Pirates strike round Alexandria again and again, and the archon's fleet never stirs."
    },
    {
@@ -1402,15 +1402,15 @@
    {
     "Key": 5160100,
     "Kind": "Talk",
-    "Npc": "Caroline",
+    "Npc": "Jarolim",
     "Scene": 1024001,
-    "Offer": "Caroline has not been himself of late. You will find him at the Grand Theatre in Athens City.",
+    "Offer": "Jarolim has not been himself of late. You will find him at the Grand Theatre in Athens City.",
     "Done": "You come about me? Then do me a kindness, friend, and ask nothing yet."
    },
    {
     "Key": 5160150,
     "Kind": "Bring",
-    "Npc": "Caroline",
+    "Npc": "Jarolim",
     "Scene": 1024001,
     "Item": "IDName00000347",
     "Count": 1,
@@ -1424,7 +1424,7 @@
     "Npc": "Adis",
     "Scene": 1024002,
     "Offer": "He meant to put out his own eyes! His friend Adis works at the Athens Port; he may know why.",
-    "Done": "Caroline, with a blade to his eyes? Heaven help him."
+    "Done": "Jarolim, with a blade to his eyes? Heaven help him."
    },
    {
     "Key": 5160250,
@@ -1432,7 +1432,7 @@
     "Npc": "Albert",
     "Scene": 1024001,
     "Offer": "He must have read the script of Oedipus and lost himself in it. Albert in Athens City knows that play well.",
-    "Done": "Oedipus blinded himself when he learned the truth. Caroline thinks he is Oedipus, I fear.",
+    "Done": "Oedipus blinded himself when he learned the truth. Jarolim thinks he is Oedipus, I fear.",
     "Note": "Albert has no pin; generated NPC 29129 in Athens City."
    },
    {
@@ -1440,7 +1440,7 @@
     "Kind": "Talk",
     "Npc": "Adis",
     "Scene": 1024002,
-    "Offer": "I know the tale, but not the cure. Go back to Adis at the port; he knows Caroline better than I.",
+    "Offer": "I know the tale, but not the cure. Go back to Adis at the port; he knows Jarolim better than I.",
     "Done": "Then it is a sickness of the mind. He needs a doctor."
    },
    {
@@ -1448,23 +1448,23 @@
     "Kind": "Talk",
     "Npc": "Arrigo",
     "Scene": 1033001,
-    "Offer": "There is a doctor in Tripoli named Arrigo, the best I know of. Sail there and tell him about Caroline.",
+    "Offer": "There is a doctor in Tripoli named Arrigo, the best I know of. Sail there and tell him about Jarolim.",
     "Done": "A fevered fancy, from a play? I have just the thing for it."
    },
    {
     "Key": 5160400,
     "Kind": "Deliver",
-    "Npc": "Caroline",
+    "Npc": "Jarolim",
     "Scene": 1024001,
     "Item": "IDName00004493",
     "Count": 1,
-    "Offer": "Take this Wild Medical Herb back to Caroline in Athens. It calms a fevered mind.",
+    "Offer": "Take this Wild Medical Herb back to Jarolim in Athens. It calms a fevered mind.",
     "Done": "This herb... my head clears a little. Thank you."
    }
   ],
   "Ending": 5169000,
   "Notes": [
-   "Caroline (also 'Carolino' in 5160400) has no pin; generated NPC 29127 in Athens City. The ending text calls him Jarolim (pin Athens Suburb), so Caroline and Jarolim are probably the same man.",
+   "'Caroline' and 'Carolino' in the English step texts are Jarolim: the title, the ending and every line of the Chinese file (加洛林) name one man. NPC 29127 in Athens City; his only pin is in the Athens Suburb.",
    "Albert has no pin (generated NPC in Athens City)."
   ]
  },
@@ -1478,11 +1478,11 @@
    {
     "Key": 5170100,
     "Kind": "Talk",
-    "Npc": "Malouda",
-    "Scene": 1032001,
-    "Offer": "The Archon's press gangs are after me. Find me a ship out of Alexandria. Malouda in the city hears of every captain.",
+    "Npc": "Maroondah",
+    "Scene": 1032002,
+    "Offer": "The Archon's press gangs are after me. Find me a ship out of Alexandria. Maroondah at the port hears of every captain.",
     "Done": "A ship out? Ramesses is bound for Bordeaux soon to buy wine. Ask him.",
-    "Note": "No line names Malouda's place; Alexander City used (our generated Malouda in Bordeaux City is a guess from the broken step)."
+    "Note": "The journal's 'Malouda' is Maroondah: the 0.70 map and name list know no Malouda, and both player routes of 2007/2008 (IGG guide, VCO Almanac 1.09) name Maroondah, Port of Alexander, here."
    },
    {
     "Key": 5170200,
@@ -1505,7 +1505,7 @@
   ],
   "Ending": 5179000,
   "Notes": [
-   "Najibu and Malouda have no pins and no generated NPC for Najibu; Najibu placed in Alexander Suburb (ending: met in the Alexandria Suburbs).",
+   "Najibu's pin is spelled 'Najipu' (IDName00005430, Alexander Suburb); 'Malouda' is Maroondah (IDName00005432, Alexander Port).",
    "Dump pin 'Alexandria' -> Athens Suburb is the NPC Alexandria, not the city; ignored."
   ]
  },

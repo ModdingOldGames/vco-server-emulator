@@ -162,6 +162,8 @@ namespace OpenVCO.Bots.Behaviours
         private bool Doable(BotContext c, AtlasQuest q, bool accepted)
         {
             if (q.Gated || !Kinds.Contains(q.Kind) || (_avoid.TryGetValue(q.Id, out double until) && c.Time < until)) return false;
+            // a bot that takes no profession yet (the population says so with a 0) leaves the choice of one alone
+            if (q.Kind == "Talk" && q.Skill == "PROFESSION" && c.Self.Int("WorkType", -1) == 0 && c.Memory.TryGetValue(ProfessionKey, out object? due) && due is 0) return false;
             if (!accepted && q.Giver == 0) return false;
             AtlasNpc? giver = Npc(c, accepted ? q.ReturnTo : q.Giver);
             // a step can take the bot to sea and other ports (a sea hunt, goods from another market): the way back may sail
@@ -287,20 +289,22 @@ namespace OpenVCO.Bots.Behaviours
 
         /// <summary>
         /// The kills (and sinkings) since the step began, counted against its targets as the server counts them (CountKill):
-        /// each kill to the first target of that name with room left.
+        /// each kill to the target that names it best (TargetNames.Best), if that one has room left.
         /// </summary>
-        private Dictionary<string, int> Counted(BotContext c, AtlasQuest q)
+        private Dictionary<string, int> Counted(BotContext c, AtlasQuest q) => Counted(Targets(q), c.See.KillsByName, _killsAt);
+
+        public static Dictionary<string, int> Counted(List<(string Name, int Amount)> targets, IEnumerable<KeyValuePair<string, int>> kills, IReadOnlyDictionary<string, int> killsBefore)
         {
-            List<(string Name, int Amount)> targets = Targets(q);
             var counted = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach ((string name, int _) in targets) counted[name] = 0;
-            foreach (KeyValuePair<string, int> pair in c.See.KillsByName)
+            foreach (KeyValuePair<string, int> pair in kills)
             {
-                int fresh = pair.Value - (_killsAt.TryGetValue(pair.Key, out int before) ? before : 0);
+                int fresh = pair.Value - (killsBefore.TryGetValue(pair.Key, out int before) ? before : 0);
+                List<string> meant = TargetNames.Best(targets.Select(t => t.Name), pair.Key);
                 foreach ((string name, int amount) in targets)
                 {
                     if (fresh <= 0) break;
-                    if (!TargetNames.Matches(name, pair.Key)) continue;
+                    if (!meant.Contains(name)) continue;
                     int take = Math.Min(fresh, amount - counted[name]);
                     if (take <= 0) continue;
                     counted[name] += take;

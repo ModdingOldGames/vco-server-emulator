@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using OpenVCO.Formats.Audio;
 using OpenVCO.Formats.Misc;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
@@ -51,6 +52,24 @@ public static class TownVoices
     /// <summary>The NPCs of a scene who speak such a language.</summary>
     public static List<Speaker> Speakers(ServerContext context, int scene)
         => Known.GetValue(context, Load).GetValueOrDefault(scene) ?? [];
+
+    private static readonly ConditionalWeakTable<ServerContext, Dictionary<int, Dictionary<int, int>>> Placed = new();
+
+    /// <summary>
+    /// The place of every NPC of a scene who can be heard in a talk (VoiceNeighbours): neighbours of one language and sex have different
+    /// ones. Who has no words of his own speaks the town's language, else English, as in the client.
+    /// </summary>
+    public static Dictionary<int, int> Places(ServerContext context, int scene)
+        => Placed.GetValue(context, c =>
+        {
+            var tongues = Known.GetValue(c, Load).Values.SelectMany(s => s).ToDictionary(s => s.Npc, s => s.Tongue);
+            return c.Data.Npcs.Values.GroupBy(n => n.Scene).ToDictionary(g => g.Key, g =>
+            {
+                string town = TongueOf(c, g.Key) is { Length: > 0 } own ? own : "en";
+                return VoiceNeighbours.Places(g.Select(n => (Npc: n, Body: VoicePeople.InTalk(n.Model))).Where(n => n.Body != VoiceBody.None)
+                    .Select(n => (n.Npc.Id, tongues.GetValueOrDefault(n.Npc.Id, town) + (n.Body is VoiceBody.Woman or VoiceBody.OldWoman ? " woman" : " man"), n.Npc.X, n.Npc.Z)));
+            });
+        }).GetValueOrDefault(scene) ?? [];
 
     private static Dictionary<int, List<Speaker>> Load(ServerContext context)
     {

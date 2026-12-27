@@ -42,7 +42,7 @@ Its world chart (ini/window/map2/<scene>.ini) pins a portal for each one, with t
 spot. The old open entrance (the "Cavern" doors on Mallorca Inland, "Double-axed Labyrinth Entrance", "Enter Imperial
 Mausoleum", "Madagascar Cave", "Taj Mahal") stays on the chart as well [high]. The server therefore keeps both:
 
-* **The portal** (generator `Generator.InstancePortals070.cs`) is a door object (model 4000190) at the pin. Its link carries
+* **The portal** (generator `Generator.InstancePortals070.cs`) is a door object (model 7000001, the instance gate; every other door, cave and maze floors included, is the ordinary gate 4000190: owner 2026-12-26) at the pin. Its link carries
   `Instance` = the instance key, and only through it does `Admit` open the party's copy, with the entry rules:
   profession level and "team state" per the e-book [high], party <= 5 [server, as Hurricane], 120-minute lifetime and
   10-minute empty reset [server estimate, as the Mayan instance].
@@ -426,7 +426,13 @@ queue [server]. Separate port practice instances are unverified. Server rules [s
 scene, 5 minutes; opponents attack each other without the PK switch, notoriety or safe-scene rules; the blow that would
 kill (land) or sink (sea) wins instead; the winner gets 10 arena points and 10,000 silver, the loser 1 point; both are
 healed/repaired and come out at the spot they went in from (`ClientSession.ArenaReturn.cs`; kept with the character, so also after
-"Return home", a logout or a crash inside; unknown = beside the Arena Manager in Seville). During the preparation a strike is answered with the
+"Return home", a logout or a crash inside; unknown = beside the Arena Manager in Seville). During a match the way out that is
+generated for visitors ("To Athens Port") is shut in both arenas: at sea it lay 10 units from the start, asked every ship that
+crossed it and took a playerbot that stopped there out of the match. At sea the sides start 140 units apart, bow to bow, the
+ships of a side abreast with 35 between them (`SeaStart`); before, 12 and 2 as on land, so hulls lay in each other.
+0.70 built a round bay for 1602400, about 1,400 by 1,700 units, with fortress walls all round and temple ruins in the east,
+but gives it `FOGTYPE=city`; the ships in its middle are 600 and more from the shore, so only water was seen. The client takes the
+fog of the offshore scenes there (`SeaArenaFog`, WeatherProfile.cs) [server/OpenVCO, 2026-12-26]. During the preparation a strike is answered with the
 seconds left; 30, 10 and 5 to 1 seconds are called, then "Fight!" [server]. From then to the end of the round
 the scene's battle track plays (1012_1 on land, 0.70 scenes/1602401.ini SOUNDATTACK), else its calm one (1002_1); when to switch is our
 choice (the audit never saw the original do it). "Arena heroes" lists the ranking. Team matches, named team leaders, the arena windows and **arena cups** (single-elimination

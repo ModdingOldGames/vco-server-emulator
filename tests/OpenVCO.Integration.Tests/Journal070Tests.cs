@@ -107,9 +107,9 @@ public sealed class Journal070Tests
     }
 
     [Client070InstallFact]
-    public async Task Caroline_sends_the_player_to_Adis_at_the_port_for_Voyage_experience()
+    public async Task Jarolim_sends_the_player_to_Adis_at_the_port_for_Voyage_experience()
     {
-        var (client, session) = await JoinAsync("itcaroline");
+        var (client, session) = await JoinAsync("itjarolim");
         using var joined = client;
         var quest = Book.Find(5160200)!;
         NpcDialogueMessage? page = null;
@@ -195,7 +195,7 @@ public sealed class Journal070Tests
         QuestDefinition falcons = Book.Find(842)!;
         int[] lizards;
         lock (World.Sync)
-            lizards = boots.Targets.Select(t => Context.Data.Monsters.Values.FirstOrDefault(m => QuestNames.Matches(t.Name, m.Name))?.Id ?? 0).ToArray();
+            lizards = boots.Targets.Select(t => Context.Data.Monsters.Values.FirstOrDefault(m => QuestNames.CountsFor(boots, t.Name, m.Name))?.Id ?? 0).ToArray();
         Assert.DoesNotContain(0, lizards);
         lock (World.Sync)
         {

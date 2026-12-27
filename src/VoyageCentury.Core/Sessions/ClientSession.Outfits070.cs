@@ -1,3 +1,4 @@
+using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol;
@@ -68,7 +69,9 @@ public sealed partial class ClientSession
     {
         if (suit is < 0 or >= Feeds070Tables.SuitCount) return "There is no such outfit.";
         int worn = 0, missing = 0;
-        foreach (string item in SuitRow(suit).Where(cell => cell.Length > 0))
+        // the blade before the pistol, which then goes to the off hand; without a blade in the outfit the pistol is the weapon
+        List<string> pieces = SuitRow(suit).Where(cell => cell.Length > 0).OrderBy(cell => ItemCatalog.Number(cell, "Kind") == 8 ? 1 : 0).ToList();
+        foreach (string item in pieces)
         {
             if (Bags[ViewId.Equipped].Values.Any(stack => stack.Name == item)) continue;
             (int view, int slot) = new[] { ViewId.BagEquip, ViewId.BagItems, ViewId.BagArticle }
@@ -79,7 +82,7 @@ public sealed partial class ClientSession
                 missing++;
                 continue;
             }
-            if (MoveGear(view, slot) && Bags[ViewId.Equipped].Values.Any(stack => stack.Name == item)) worn++;
+            if (MoveGear(view, slot, mainHand: !pieces.Any(piece => MayPair(piece, item))) && Bags[ViewId.Equipped].Values.Any(stack => stack.Name == item)) worn++;
         }
         Log.Info(Tag, $"{Name} wears outfit {suit}: {worn} piece(s), {missing} missing");
         return missing > 0 ? $"Outfit {suit + 1}: {worn} piece(s) put on, {missing} not in your bags." : $"Outfit {suit + 1}: {worn} piece(s) put on.";

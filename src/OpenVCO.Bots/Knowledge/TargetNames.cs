@@ -51,6 +51,32 @@ namespace OpenVCO.Bots.Knowledge
         }
 
         /// <summary>
+        /// The targets of one quest a kill may count for: those that name it best. A target naming this very creature goes before one
+        /// whose name is only held in it, a longer held name before a shorter one, so with "Viking" and "Viking Lord" on the list a
+        /// Viking Lord is never a "Viking", whatever is still open. More than one only when they name it equally well; none when no
+        /// target means it.
+        /// </summary>
+        public static List<string> Best(IEnumerable<string> targets, string name)
+        {
+            var best = new List<string>();
+            int most = 0;
+            foreach (string target in targets)
+            {
+                if (!Matches(target, name)) continue;
+                int fit = SameCreature(target, name) ? int.MaxValue : target.Trim().Length;
+                if (fit < most) continue;
+                if (fit > most) best.Clear();
+                most = fit;
+                best.Add(target);
+            }
+            return best;
+        }
+
+        /// <summary>A kill of that name counts for this one of the quest's targets (<see cref="Best"/>).</summary>
+        public static bool CountsFor(IEnumerable<string> targets, string target, string name)
+            => Matches(target, name) && Best(targets, name).Contains(target);
+
+        /// <summary>
         /// The same creature by name (equal words, joined words, word order, or an alias), without the containment rule of
         /// &lt;see cref="Matches"/&gt; that lets a ship class count longer ship names: "captain" is no "Mausoleum Guard Captain".
         /// </summary>

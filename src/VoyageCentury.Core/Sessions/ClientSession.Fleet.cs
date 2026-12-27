@@ -17,6 +17,11 @@ public static class FleetOption
     public const int Supplies = 245;
     /// <summary>The Docker's "Dock" option (0.70 gnnpc001.ini -40001 = NpcTxt00000028 "Dock").</summary>
     public const int DockerDock = 246;
+    /// <summary>The Shipyard Boss's "Sell a ship" (ClientSession.ShipSale.cs) [ours].</summary>
+    public const int Sell = 247;
+    /// <summary>A mast and a helm for the flagship (ClientSession.ShipParts.cs) [ours].</summary>
+    public const int FitMast = 248;
+    public const int FitHelm = 249;
     public const int FirstSupply = 250;
     public const int LastSupply = 261;
     public const int FirstDye = 262;
@@ -76,7 +81,7 @@ public sealed partial class ClientSession
         }
     }
 
-    public ShipDefinition ActiveShipType => ShipTypeOf(ActiveShip.Model);
+    public ShipDefinition ActiveShipType => ShipTypeOf(ActiveShip);
 
     public int ActiveShipModel => ActiveShipType.Model;
 
@@ -85,8 +90,8 @@ public sealed partial class ClientSession
     public int FleetHullMax => ActiveShipType.Hull + Yard.Rules.WeaponHull * (ActiveShip.LevelFight - 1) + Yard.Rules.StructureHull * (ActiveShip.LevelLoad - 1)
         + (FittedFigurehead?.Hull ?? 0);
 
-    public int FleetSailMax => ActiveShipType.Sail + Yard.Rules.ManeuverSail * (ActiveShip.LevelMove - 1) + Yard.Rules.WeaponSail * (ActiveShip.LevelFight - 1)
-        + (FittedFigurehead?.Sail ?? 0);
+    public int FleetSailMax => ShipParts.SailMax(Yard.Rules, ActiveShip, ActiveShipType.Sail + Yard.Rules.ManeuverSail * (ActiveShip.LevelMove - 1)
+        + Yard.Rules.WeaponSail * (ActiveShip.LevelFight - 1) + (FittedFigurehead?.Sail ?? 0));
 
     /// <summary>
     /// Why the hold cannot move onto <paramref name="ship"/> (null: it can): the articles, provisions and cargo aboard move
@@ -94,7 +99,7 @@ public sealed partial class ClientSession
     /// </summary>
     private string? HoldTooHeavyFor(OwnedShip ship)
     {
-        int most = ShipTypeOf(ship.Model).Load + Yard.Rules.StructureLoad * (ship.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0)
+        int most = ShipTypeOf(ship).Load + Yard.Rules.StructureLoad * (ship.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0)
             + 20 * UniqueSkillLevel("US_HALIEUTICS2");
         int load = ShipLoad;
         return load <= most ? null : $"{OwnedName(ship)} can carry {most}, your hold is {load}. Sell or unload some of it first.";
@@ -172,7 +177,7 @@ public sealed partial class ClientSession
             if (Character.ActiveShip < 0 || Character.ActiveShip >= Character.Fleet.Count) Character.ActiveShip = 0;
             return;
         }
-        Character.Fleet = [new OwnedShip { Model = WorldSettings.ShipModel, Port = Yard.Rules.Port }];
+        Character.Fleet = [new OwnedShip { Model = WorldSettings.ShipModel, Port = Yard.Rules.Port, GiftTier = ShipTypeOf(WorldSettings.ShipModel).Tier }];
         Character.ActiveShip = 0;
     }
 
@@ -186,6 +191,7 @@ public sealed partial class ClientSession
             ["ShipModel"] = type.Model,
             ["S/Level"] = type.Tier,
             ["S/Color"] = owned.Color,
+            ["S/Company"] = CompanyShips.Look(owned),
             ["S/MastFront"] = type.MastFront,
             ["S/MastMiddle"] = type.MastMiddle,
             ["S/MastBack"] = type.MastBack,
@@ -202,7 +208,7 @@ public sealed partial class ClientSession
         int sailMax = FleetSailMax;
         int cap = ShipAttributeCap;
         int Next(int level) => level >= cap ? 0 : Rule.Skills.ExperienceToNext(level);
-        return SeaPackets.Known(new PropertyBag
+        PropertyBag details = SeaPackets.Known(new PropertyBag
         {
             ["Name"] = ShipName,
             ["S/Name"] = ShipName,
@@ -217,6 +223,7 @@ public sealed partial class ClientSession
             ["Level"] = type.Tier,
             ["S/Level"] = type.Tier,
             ["S/Color"] = owned.Color,
+            ["S/Company"] = CompanyShips.Look(owned),
             ["S/SailTex"] = Character.SailCloth,
             ["S/Flag"] = 0,
             ["S/MastFront"] = type.MastFront,
@@ -242,6 +249,7 @@ public sealed partial class ClientSession
             ["S/Load"] = ShipLoad,
             ["S/LoadMax"] = ShipLoadMax,
             ["S/RotSpeed"] = type.Turning,
+            ["ShipParts"] = ShipPartsText(owned),
             ["LevelMove"] = owned.LevelMove,
             ["LevelFight"] = owned.LevelFight,
             ["LevelLoad"] = owned.LevelLoad,
@@ -252,6 +260,8 @@ public sealed partial class ClientSession
             ["ExpMaxFight"] = Next(owned.LevelFight),
             ["ExpMaxLoad"] = Next(owned.LevelLoad),
         });
+        ApplyShipFittingLooks(details);
+        return details;
     }
 
     public void SendFleetShip()
@@ -277,9 +287,21 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, FleetOption.Rebuild, "Rebuild my ship"),
             (DialogueEntry.Option, FleetOption.Dye, "Paint the hull or dye the sails"),
             (DialogueEntry.Option, FleetOption.Supplies, "Buy shipbuilding materials"),
-            (DialogueEntry.Option, ShipyardOption.Menu, "Back"),
         };
-        Send(NpcMenuPacket(npcId, entries), "(fleet menu)");
+        var answers = new List<TalkAnswer>();
+        OfferParts(entries, answers);
+        entries.Add((DialogueEntry.Option, ShipyardOption.Menu, "Back"));
+        SendTalk(new TalkPage
+        {
+            Npc = npcId, Kind = "services", Back = ShipyardOption.Menu, Speech = "What shall we do with her?", FactsTitle = "Your ship",
+            Facts =
+            [
+                new("Name", ShipName), new("Level", $"{type.Tier}"), new("Hull", $"{ShipHull} / {FleetHullMax}"), new("Sail", $"{ShipSail} / {FleetSailMax}"),
+                new("Mast", owned.Mast > 0 ? $"Level {owned.Mast}, {PartGain(Yard.Rules, ShipParts.Mast)}" : "none fitted"),
+                new("Helm", owned.Helm > 0 ? $"Level {owned.Helm}, {PartGain(Yard.Rules, ShipParts.Helm)}" : "none fitted"),
+            ],
+            Answers = answers,
+        }, entries, "(fleet menu)");
         return true;
     }
 
@@ -310,11 +332,19 @@ public sealed partial class ClientSession
                     (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
                 ]), "(docker dock)");
                 break;
+            case FleetOption.Sell:
+                OpenShipSale(target);
+                break;
             case FleetOption.Rebuild:
                 OpenRebuild(target);
                 break;
             case FleetOption.Dye:
                 OpenDye(target);
+                break;
+            case FleetOption.FitMast:
+            case FleetOption.FitHelm:
+                FitShipPart(target, option == FleetOption.FitMast ? ShipParts.Mast : ShipParts.Helm);
+                OpenFleetMenu(target);
                 break;
             case FleetOption.Supplies:
                 ShowSupplies(target);
@@ -341,6 +371,7 @@ public sealed partial class ClientSession
     {
         CloseDock();
         CloseRebuild();
+        CloseShipSale();
         _dyeScene = 0;
     }
 
@@ -421,8 +452,8 @@ public sealed partial class ClientSession
             return;
         }
         name = name.Replace('\u0003', ' ').Trim();
-        if (name.Length == 0) name = type.Label.Length > ShipNameLimit ? type.Label[..ShipNameLimit] : type.Label;
-        if (name.Length > ShipNameLimit || name.Any(letter => letter < ' ' || letter > 0xff))
+        if (name.Length == 0) name = UsualShipName(type);
+        if (name.Length > ShipNameLimit || !name.All(letter => Commands.TypedText.InName(letter, spaces: true)))
         {
             SystemMessage($"A ship name must be 1 to {ShipNameLimit} letters long.");
             return;
@@ -430,14 +461,8 @@ public sealed partial class ClientSession
         if (!PayShipyard(type.Price)) return;
         SiegeDirectory.Of(Context).CollectTax(this, type.Price);
 
-        fleet.Add(new OwnedShip
-        {
-            Model = type.Model,
-            Name = name,
-            Port = HerePort,
-            SailCloth = Yard.Rules.SailClothOf(type),
-            CannonName = Character.CannonName,
-        });
+        // a yard set up to sell bigger hulls: only what a rebuild adds later counts when she is sold
+        DockNewShip(type, name, type.Tier > 0 ? type.Tier : -1);
         PurchaseSound();
         Log.Info(Tag, $"{Name} buys a {type.Label} called {name} for {type.Price}");
         if (flagship && !AtSea && HoldTooHeavyFor(fleet[^1]) is { } heavy)
@@ -457,6 +482,73 @@ public sealed partial class ClientSession
         if (_dockOpen) OpenDock();
     }
 
+    private static string UsualShipName(ShipDefinition type) => type.Label.Length > ShipNameLimit ? type.Label[..ShipNameLimit] : type.Label;
+
+    /// <summary>A new ship at the end of the fleet, in this port's dock; the caller has checked that there is room.</summary>
+    private void DockNewShip(ShipDefinition type, string name, int giftTier)
+        => Character.Fleet!.Add(new OwnedShip
+        {
+            Model = type.Model,
+            Name = name,
+            Port = HerePort,
+            SailCloth = Yard.Rules.SailClothOf(type),
+            CannonName = Character.CannonName,
+            GiftTier = giftTier,
+        });
+
+    /// <summary>
+    /// GM /giveship: a ship as the shipyard sells one, without price, materials or skill, into the dock of this port. The
+    /// flagship with her crew, cannons and hold stays as she is; the player takes the new one out of the dock himself.
+    /// <paramref name="wanted"/>: a name or part of it, in English or his language, or a model number; "list" names them all.
+    /// </summary>
+    public void GiveShip(string wanted)
+    {
+        EnsureFleet();
+        List<ShipDefinition> ships = Yard.Ships.OrderBy(ship => ship.Tier).ThenBy(ship => ship.Model).ToList();
+        if (wanted.Equals("list", StringComparison.OrdinalIgnoreCase))
+        {
+            ListShips(ships);
+            return;
+        }
+        List<ShipDefinition> found = ships.Where(ship => ship.Model.ToString(System.Globalization.CultureInfo.InvariantCulture) == wanted || ship.Name == wanted).ToList();
+        if (found.Count == 0) found = ships.Where(ship => ArticleIs(ship.Name, wanted)).ToList();
+        if (found.Count == 0) found = ships.Where(ship => ArticleMatches(ship.Name, wanted)).ToList();
+        if (found.Count == 0)
+        {
+            SystemMessage($"No ship is called '{wanted}'. Type /giveship list to see them all.");
+            return;
+        }
+        if (found.Count > 1)
+        {
+            SystemMessage($"Several ships fit '{wanted}'. Type more of the name, or the number:");
+            ListShips(found);
+            return;
+        }
+        if (AtSea)
+        {
+            SystemMessage("You can only be given a ship ashore. Go to a port first.");
+            return;
+        }
+        if (Character.Fleet!.Count >= Yard.Rules.FleetMax)
+        {
+            SystemMessage($"The dock has no room: you already own {Character.Fleet.Count} ships.");
+            return;
+        }
+        string name = UsualShipName(found[0]);
+        DockNewShip(found[0], name, found[0].Tier);
+        Save();
+        Log.Info(Tag, $"{Name} is given a {found[0].Label} ({found[0].Model}) by /giveship");
+        SystemMessage($"The {ArticleShown(found[0].Name)} is yours. She is waiting in the dock of {PortShown(HerePort)}: ask the Docker there for her.");
+        if (_dockOpen) OpenDock();
+    }
+
+    /// <summary>One line a level: "Level 3: 2011028 Light Frigate Ship, ...".</summary>
+    private void ListShips(IEnumerable<ShipDefinition> ships)
+    {
+        foreach (IGrouping<int, ShipDefinition> level in ships.GroupBy(ship => ship.Tier))
+            SystemMessage($"{Tr("Level")} {level.Key}: {string.Join(", ", level.Select(ship => $"{ship.Model} {ArticleShown(ship.Name)}"))}");
+    }
+
     public void OpenDock()
     {
         EnsureFleet();
@@ -468,16 +560,13 @@ public sealed partial class ClientSession
         }
         List<OwnedShip> fleet = Character.Fleet!;
         _dockOpen = true;
-        _dock.Add(Character.ActiveShip);
-        for (int i = 0; i < fleet.Count && _dock.Count < DockSlots; i++)
-        {
-            if (i != Character.ActiveShip) _dock.Add(i);
-        }
+        _dock.AddRange(FleetOrder());
+        SendFleetList(FleetListDock);
         Send(ViewPackets.Create(SeaPackets.DockView, DockSlots), "(dock view)");
         for (int i = 0; i < _dock.Count; i++)
         {
             OwnedShip owned = fleet[_dock[i]];
-            ShipDefinition type = ShipTypeOf(owned.Model);
+            ShipDefinition type = ShipTypeOf(owned);
             bool active = _dock[i] == Character.ActiveShip;
             Send(ViewPackets.AddItem(SeaPackets.DockView, i + 1, SeaPackets.Known(new PropertyBag
             {
@@ -487,17 +576,26 @@ public sealed partial class ClientSession
                 ["Amount"] = 1,
                 ["Pierage"] = 0,
                 ["ShipType"] = type.Name,
-                ["PortCity"] = active || owned.Port.Length == 0 ? HerePort : owned.Port,
+                ["PortCity"] = PortShown(active || owned.Port.Length == 0 ? HerePort : owned.Port),
                 ["Level"] = type.Tier,
             })), "(docked ship)");
         }
     }
 
+    /// <summary>This scene, or the city outside the door of a room of ours.</summary>
+    private int PortScene => RoomCatalog.Load(Context.Settings).Of(Scene)?.Way?.Scene ?? Scene;
+
     /// <summary>The port whose dock this scene's docker and shipyard keep (shipyard place, else market place, else the home port).</summary>
     private string HerePort
-        => Gameplay.ShipyardOf(Scene)?.Place is { Length: > 0 } yard ? yard
-            : Gameplay.PortOf(Scene)?.Place is { Length: > 0 } market ? market
+        => Gameplay.ShipyardOf(PortScene)?.Place is { Length: > 0 } yard ? yard
+            : Gameplay.PortOf(PortScene)?.Place is { Length: > 0 } market ? market
             : Yard.Rules.Port;
+
+    /// <summary>
+    /// A port's name for the captain. The port tables and saves keep "Alexander", the stem of 0.70's scene names (Alexander City,
+    /// Alexander Port); the place itself is Alexandria on 0.70's maps (IDName00000309).
+    /// </summary>
+    internal static string PortShown(string port) => port.Equals("Alexander", StringComparison.OrdinalIgnoreCase) ? "Alexandria" : port;
 
     /// <summary>A docked ship is taken out where she was left; ships of old saves without a port are anywhere.</summary>
     private bool DockedHere(OwnedShip owned)
@@ -534,7 +632,7 @@ public sealed partial class ClientSession
         if (!DockedHere(docked))
         {
             // formatstring.ini [shipplace] "${0} is located at ${1:position}" (0.70)
-            SystemMessage($"{OwnedName(docked)} is located at {docked.Port}. She can be taken out of the dock there.");
+            SystemMessage($"{OwnedName(docked)} is located at {PortShown(docked.Port)}. She can be taken out of the dock there.");
             return;
         }
         if (HoldTooHeavyFor(docked) is { } heavy)
@@ -553,6 +651,11 @@ public sealed partial class ClientSession
     {
         EnsureFleet();
         CloseRebuild();
+        if (ActiveShip.Company.Length > 0)
+        {
+            FleetSay(npcId, CompanyShipNoRebuild);
+            return;
+        }
         ShipDefinition type = ActiveShipType;
         int next = type.Tier + 1;
         RebuildStep? step = Yard.FindRebuild(next);
@@ -685,6 +788,11 @@ public sealed partial class ClientSession
             RebuildResult(false, "The ship can only be rebuilt in port.");
             return;
         }
+        if (owned.Company.Length > 0)
+        {
+            RebuildResult(true, CompanyShipNoRebuild);
+            return;
+        }
         if (step == null || target.Tier != ActiveShipType.Tier + 1 || !YardRebuilds(step))
         {
             RebuildResult(true, "This ship cannot be rebuilt any further here.");
@@ -737,6 +845,7 @@ public sealed partial class ClientSession
         foreach ((string item, int count) in extras) TakeItems(item, count, "(rebuild material)");
         SetMoney(Money - step.Silver);
         owned.Model = target.Model;
+        ShipParts.Clear(owned);
         Character.SailCloth = rules.SailClothOf(target);
         owned.SailCloth = rules.SailClothOf(target);
         Properties["S/SailTex"] = rules.SailClothOf(target);
@@ -750,6 +859,7 @@ public sealed partial class ClientSession
         Log.Info(Tag, $"{Name} rebuilds {ShipName} into a {target.Label} for {step.Silver}");
         RebuildResult(true, $"The {ShipName} was rebuilt into a {target.Label}.");
         SystemMessage($"The {ShipName} is now a {target.Label}: hull {FleetHullMax}, sail {FleetSailMax}, {target.Cannons} gun ports, load {FleetLoadMax}.");
+        OfferPartsAfterRebuild(TalkingTo);
     }
 
     /// <summary>The ship attribute a rebuild into a ship of <paramref name="kind"/> asks for (ShipRebuildRules.Attribute).</summary>
@@ -855,6 +965,11 @@ public sealed partial class ClientSession
         if (!sail && !ActiveShipType.Dyeable)
         {
             SystemMessage("Current ship colour cannot be changed.");
+            return;
+        }
+        if (sail && owned.Company.Length > 0)
+        {
+            SystemMessage("A company ship always carries the company's sails. You can paint her hull.");
             return;
         }
         if (sail ? Character.SailCloth == dye.Value : owned.Color == dye.Value)
@@ -1029,6 +1144,9 @@ public sealed partial class ClientSession
             count -= taken;
         }
     }
+
+    private ShipDefinition ShipTypeOf(OwnedShip owned)
+        => CompanyShips.Line(owned.Company) is { } line ? CompanyShips.TypeOf(Yard, line, owned.Grade) : ShipTypeOf(owned.Model);
 
     private ShipDefinition ShipTypeOf(int model)
     {

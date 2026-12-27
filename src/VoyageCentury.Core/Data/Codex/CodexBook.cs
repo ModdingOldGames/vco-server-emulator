@@ -154,6 +154,9 @@ public sealed partial class CodexBook
         // a monster link may name any spawn of the creature; a guide link may use any case
         if (kind == "monster" && int.TryParse(id, out int spawn) && _monsterGroupOf.TryGetValue(spawn, out string? group))
             return map.GetValueOrDefault(group);
+        // an id that went to another person when two entries became one
+        if (kind == "npc" && int.TryParse(id, out int former) && _data.FindNpc(former) is { } npc)
+            return map.GetValueOrDefault(npc.Id.ToString(CultureInfo.InvariantCulture));
         if (kind is "guide" or "skill" or "pet") return map.Values.FirstOrDefault(e => e.Hit.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
         return null;
     }

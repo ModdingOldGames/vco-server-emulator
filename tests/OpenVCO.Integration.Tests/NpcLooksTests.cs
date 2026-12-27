@@ -37,13 +37,18 @@ public sealed class NpcLooksTests
     public void Armed_monsters_carry_a_weapon_object_of_the_client()
     {
         var monsters = _fixture.Server!.Context.Data.Monsters.Values;
-        Assert.Equal((MonsterArms.Pistol, 5), MonsterArms.Of("Pirate Sharp Shooter"));
+        Assert.Equal(new MonsterArms.Arms(MonsterArms.Pistol, 5), MonsterArms.Of("Pirate Sharp Shooter"));
         Assert.Null(MonsterArms.Of("Black Widow"));
         foreach (var m in monsters.Where(m => MonsterArms.Of(m.Name) != null).DistinctBy(m => m.Name))
         {
             var arms = MonsterArms.Of(m.Name)!.Value;
-            Assert.True(File.Exists(Ini(arms.RightHand)), $"{m.Name}: weapon {arms.RightHand} has no ini");
-            Assert.True(File.ReadAllText(Ini(m.Model)).Contains("[RightWeapon]"), $"{m.Name}: model {m.Model} has no weapon slot");
+            Assert.True(arms.RightHand != 0 || arms.LeftHand != 0, m.Name);
+            foreach ((int weapon, string slot) in new[] { (arms.RightHand, "[RightWeapon]"), (arms.LeftHand, "[LeftWeapon]") })
+            {
+                if (weapon == 0) continue;
+                Assert.True(File.Exists(Ini(weapon)), $"{m.Name}: weapon {weapon} has no ini");
+                Assert.True(File.ReadAllText(Ini(m.Model)).Contains(slot), $"{m.Name}: model {m.Model} has no {slot}");
+            }
         }
     }
 

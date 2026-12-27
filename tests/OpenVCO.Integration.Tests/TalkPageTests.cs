@@ -3,6 +3,7 @@ using System.Text.Json;
 using OpenVCO.Client;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
+using VoyageCentury.Core.Data.Codex;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -199,6 +200,131 @@ public sealed class TalkPageTests(ServerFixture fixture, ITestOutputHelper outpu
 
         (page, _) = await Next(p, () => p.Client.ChooseOption(npc.Id, (DialogueAction)ClientSession.TalkNextOption));
         Assert.Equal("talk", Kind(page));
+    }
+
+    /// <summary>The Profession Mentor exchanges outfits of other professions once, what is in the bag only, and nobody gains silver.</summary>
+    [Client070InstallFact]
+    public async Task The_mentor_exchanges_outfits_of_other_professions_once()
+    {
+        using Player p = await JoinAsync("ittalkoutfits");
+        NpcDefinition verne = fixture.Server!.Context.Data.Npcs[28047];
+        await Beside(p, verne);
+        const string worn = "ZZB001185", cheap = "ZZB001187", dear = "ZZB001691"; // a guardian's armours, an officer's garment
+        Dictionary<int, ItemStack> bag = null!, body = null!;
+        int before = 0;
+        lock (World.Sync)
+        {
+            p.Session.Character.WorkRoute = 0;
+            bag = p.Session.Bags[ViewId.BagEquip];
+            body = p.Session.Bags[ViewId.Equipped];
+            bag.Clear();
+            bag[1] = new ItemStack { Name = cheap, FullPrice = true };
+            bag[2] = new ItemStack { Name = dear, FullPrice = true };
+            bag[3] = new ItemStack { Name = "ZZB001846" };
+            foreach (int slot in body.Where(s => ItemCatalog.Number(s.Value.Name, "Kind") == 3).Select(s => s.Key).ToList()) body.Remove(slot);
+            body[2] = new ItemStack { Name = worn };
+            before = p.Session.SalePrice(bag[1]);
+        }
+        static bool Offered(JsonElement _, NpcDialogueMessage message) => message.Entries.Any(e => e.Number == ClientSession.OutfitExchangeOption);
+        var (page, message) = await Next(p, () => Click(p, verne));
+        while (Kind(page) != "talk") (page, message) = await Next(p, () => p.Client.ChooseOption(verne.Id, (DialogueAction)ClientSession.TalkNextOption));
+        Assert.False(Offered(page, message));   // without a profession there is nothing to exchange for
+
+        lock (World.Sync) p.Session.Character.WorkRoute = 3;
+        (page, message) = await Next(p, () => p.Client.ChooseOption(verne.Id, (DialogueAction)ClientSession.TalkMenuOption));
+        Assert.True(Offered(page, message));
+        (page, message) = await Next(p, () => p.Client.ChooseOption(verne.Id, (DialogueAction)ClientSession.OutfitExchangeOption));
+        Assert.Equal(3, page.GetProperty("Notes").GetArrayLength());   // two pieces, and that the worn one is not taken
+        (page, message) = await Next(p, () => p.Client.ChooseOption(verne.Id, (DialogueAction)ClientSession.OutfitExchangeConfirm));
+        Assert.False(Offered(page, message));
+        lock (World.Sync)
+        {
+            Assert.Equal((ProfessionOutfits.Counterpart(cheap, 3, false), ProfessionOutfits.Counterpart(dear, 3, false), "ZZB001846"), (bag[1].Name, bag[2].Name, bag[3].Name));
+            Assert.Equal(worn, body[2].Name);
+            Assert.Equal(before, p.Session.SalePrice(bag[1]));   // his own piece costs three times as much, but brings no more
+            bag[4] = new ItemStack { Name = cheap };
+        }
+        p.Client.ChooseOption(verne.Id, (DialogueAction)ClientSession.OutfitExchangeConfirm);
+        await p.Client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(500));
+        lock (World.Sync) Assert.Equal(cheap, bag[4].Name);
+    }
+
+    /// <summary>A captain without a profession sees whose each outfit is; one with a profession is not asked at all.</summary>
+    [Client070InstallFact]
+    public async Task An_outfit_to_choose_names_its_profession()
+    {
+        using Player p = await JoinAsync("ittalkwhose");
+        QuestDefinition quest = Book.Find(810)!;
+        NpcDefinition npc = fixture.Server!.Context.Data.Npcs[quest.ReturnTo];
+        await Beside(p, npc);
+        lock (World.Sync)
+        {
+            p.Session.Character.WorkRoute = 0;
+            p.Session.Character.Quests.Add(new QuestProgress { Id = quest.Id, Count = quest.Count, Date = "2026-12-26" });
+        }
+        var (page, _) = await Next(p, () => Click(p, npc));
+        Assert.Equal("reward", Kind(page));
+        Assert.Equal(["Armed Businessman", "Caribbean Pirate", "Imperial Guardian", "Royal Military Officer", "Treasure Hunter"],
+            page.GetProperty("Articles").EnumerateArray().Select(a => a.GetProperty("Suits").GetString()!).Order());
+        Assert.Contains("one profession", Assert.Single(page.GetProperty("Notes").EnumerateArray()).GetString());
+
+        lock (World.Sync) p.Session.Character.WorkRoute = 3;
+        (page, _) = await Next(p, () => Click(p, npc));
+        Assert.Equal("done", Kind(page));
+        lock (World.Sync) Assert.Contains(p.Session.Bags[ViewId.BagEquip].Values, s => ProfessionOutfits.RouteOf(s.Name) == 3);
+    }
+
+    /// <summary>85802 "Mystic Drawing" takes any one of three crafts at 89 (2008 guide; owner's yes 2026-12-26), and its offer
+    /// names all three in every language.</summary>
+    [ClientInstallFact]
+    public async Task Mystic_Drawing_takes_any_of_three_crafts_and_names_them_in_every_language()
+    {
+        using Player p = await JoinAsync("ittalkcrafts");
+        QuestDefinition quest = Book.Find(85802)!;
+        string[] crafts = ["SKILL_FOUNDRY", "SKILL_SEWING", "SKILL_SHIPBUILDING"];
+        Assert.Equal(crafts, quest.MinAnySkill.Keys.Order());
+        Assert.All(quest.MinAnySkill.Values, level => Assert.Equal(89, level));
+        Assert.Empty(quest.MinSkills);
+        ServerContext context = fixture.Server!.Context;
+        lock (World.Sync)
+        {
+            foreach (string craft in crafts)
+            {
+                foreach (string other in crafts) Research070Helpers.SetSkill(context, p.Session, other, 88);
+                Assert.False(p.Session.QuestAvailable(quest), "88 is not enough");
+                Research070Helpers.SetSkill(context, p.Session, craft, 89);
+                Assert.True(p.Session.QuestAvailable(quest), craft);
+            }
+            foreach (string other in crafts) Research070Helpers.SetSkill(context, p.Session, other, other == "SKILL_SEWING" ? 89 : 1);
+        }
+        NpcDefinition npc = context.Data.Npcs[quest.Giver];
+        await Beside(p, npc);
+        CodexBook codex = CodexBook.Wait(context, TimeSpan.FromSeconds(60));
+        CodexBlock line = codex.Page("quest", "85802")!.Blocks.Single(b => b.Text.StartsWith("one of these skills", StringComparison.Ordinal));
+        var localizer = VoyageCentury.Core.Localization.Localizer.For(context.Settings, context.Data.Strings);
+        var shown = new HashSet<string>();
+        foreach (string language in new[] { "en", "de", "tr", "es", "fr", "zh" })
+        {
+            p.Client.SetLanguage(language);
+            Assert.True(await p.Client.PumpUntilAsync(() => p.Session.Language == language, Wait), language);
+            string[] names;
+            lock (World.Sync) names = crafts.Select(key => p.Session.Tr(context.Data.NameOf(key))).ToArray();
+            await Next(p, () => Click(p, npc));
+            var (page, _) = await Next(p, () => p.Client.ChooseOption(npc.Id, (DialogueAction)(ClientSession.FirstQuestOption + Book.IndexOf(quest))));
+            Assert.Equal("offer", Kind(page));
+            JsonElement need = page.GetProperty("Needs").EnumerateArray().Single(n => n.GetProperty("Want").GetInt64() == 89);
+            Assert.Equal((89L, true), (need.GetProperty("Have").GetInt64(), need.GetProperty("Met").GetBoolean()));
+            string text = need.GetProperty("Text").GetString()!, tip = page.GetProperty("Notes").EnumerateArray().Select(n => n.GetString()!).Single(n => n.Contains("89"));
+            string entry = VoyageCentury.Core.Localization.CodexText.Line(line.Text, localizer.Of(language));
+            output.WriteLine($"{language}: {text} | {tip} | {entry}");
+            foreach (string name in names)
+            {
+                Assert.Contains(name, text);
+                Assert.Contains(name, tip);
+                Assert.Contains(name, entry);
+            }
+            Assert.True(shown.Add(text) && shown.Add(tip) && shown.Add(entry), language + ": not translated");
+        }
     }
 
     [ClientInstallFact]

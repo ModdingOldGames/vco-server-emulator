@@ -2888,6 +2888,253 @@
   "Thank you!": {
    "t": "¡Gracias!",
    "src": "new"
+  },
+  "East India Company": {
+   "t": "Compañía de las Indias Orientales",
+   "src": "new",
+   "note": "company one joins; the Company = la Compañía"
+  },
+  "Apprentice Clerk": {
+   "t": "Aprendiz de escribiente",
+   "src": "new",
+   "note": "rank, East India Company"
+  },
+  "Writer": {
+   "t": "Escribiente",
+   "src": "new",
+   "note": "rank, East India Company; company rank (junior clerk), not an author"
+  },
+  "Supercargo": {
+   "t": "Sobrecargo",
+   "src": "new",
+   "note": "rank, East India Company"
+  },
+  "Factor": {
+   "t": "Factor",
+   "src": "new",
+   "note": "rank, East India Company; company rank"
+  },
+  "Senior Factor": {
+   "t": "Factor principal",
+   "src": "new",
+   "note": "rank, East India Company"
+  },
+  "Agent": {
+   "t": "Agente",
+   "src": "new",
+   "note": "rank, East India Company; company rank"
+  },
+  "Chief of Factory": {
+   "t": "Jefe de factoría",
+   "src": "new",
+   "note": "rank, East India Company"
+  },
+  "Committee Member": {
+   "t": "Miembro del Comité",
+   "src": "new",
+   "note": "rank, East India Company"
+  },
+  "Deputy Governor": {
+   "t": "Vicegobernador",
+   "src": "new",
+   "note": "rank, East India Company"
+  },
+  "Governor of the Company": {
+   "t": "Gobernador de la Compañía",
+   "src": "new",
+   "note": "rank 10, the player; Honor Whitlock has a title of her own"
+  },
+  "Astrolabe Society": {
+   "t": "Sociedad del Astrolabio",
+   "src": "new",
+   "note": "company one joins; the Society = la Sociedad"
+  },
+  "Lamp Carrier": {
+   "t": "Portador de lámpara",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Chainman": {
+   "t": "Cadenero",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Sounder": {
+   "t": "Sondeador",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Surveyor": {
+   "t": "Agrimensor",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Pathfinder": {
+   "t": "Abrecaminos",
+   "src": "new",
+   "note": "rank, Astrolabe Society; gender-neutral"
+  },
+  "Chartmaker": {
+   "t": "Cartógrafo",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Antiquary": {
+   "t": "Anticuario",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Expedition Leader": {
+   "t": "Jefe de expedición",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Fellow of the Astrolabe": {
+   "t": "Miembro del Astrolabio",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "President of the Society": {
+   "t": "Presidente de la Sociedad",
+   "src": "new",
+   "note": "rank, Astrolabe Society"
+  },
+  "Black Pennant Company": {
+   "t": "Compañía del Pendón Negro",
+   "src": "new",
+   "note": "company one joins; pennant = pendón throughout"
+  },
+  "Powder Hand": {
+   "t": "Mozo de pólvora",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Boarder": {
+   "t": "Abordador",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Gun Captain": {
+   "t": "Cabo de cañón",
+   "src": "new",
+   "note": "rank, Black Pennant Company; traditional naval term"
+  },
+  "Ensign": {
+   "t": "Alférez",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Lieutenant": {
+   "t": "Teniente",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Shipmaster": {
+   "t": "Maestre de navío",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Flag Captain": {
+   "t": "Capitán de bandera",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Commodore": {
+   "t": "Comodoro",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Marshal of the Fleet": {
+   "t": "Mariscal de la flota",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Captain-General": {
+   "t": "Capitán general",
+   "src": "new",
+   "note": "rank, Black Pennant Company"
+  },
+  "Dutch Company": {
+   "t": "Compañía Neerlandesa",
+   "src": "new",
+   "note": "short for Compañía Neerlandesa de las Indias Orientales"
+  },
+  "pennant": {
+   "t": "pendón",
+   "src": "new",
+   "note": "Black Pennant Company"
+  },
+  "factory": {
+   "t": "factoría",
+   "src": "new",
+   "note": "trading post of the Company"
+  },
+  "Committee": {
+   "t": "Comité",
+   "src": "new",
+   "note": "East India Company"
+  },
+  "chart": {
+   "t": "carta",
+   "src": "new",
+   "note": "sea chart; map = mapa"
+  },
+  "brass plate": {
+   "t": "placa de latón",
+   "src": "new",
+   "note": "of the great astrolabe"
+  },
+  "Star Well": {
+   "t": "Pozo de las Estrellas",
+   "src": "new"
+  },
+  "Cave of Flames": {
+   "t": "Cueva de las Llamas",
+   "src": "new"
+  },
+  "Walled Shore": {
+   "t": "Costa Amurallada",
+   "src": "new"
+  },
+  "Tortue": {
+   "t": "Tortuga",
+   "src": "new"
+  },
+  "raider": {
+   "t": "saqueador",
+   "src": "new"
+  },
+  "flagship": {
+   "t": "buque insignia",
+   "src": "new"
+  },
+  "my dear friend": {
+   "t": "tesoro",
+   "src": "new",
+   "note": "Penhale to the player; keeps the gender open"
+  },
+  "Governor at East India House": {
+   "t": "Gobernadora en la Casa de las Indias Orientales",
+   "src": "new",
+   "note": "Honor Whitlock"
+  },
+  "Standing": {
+   "t": "Prestigio",
+   "src": "new",
+   "note": "with a company; not reputation, not amity"
+  },
+  "Weigh-House": {
+   "t": "Casa de pesaje",
+   "src": "new"
+  },
+  "Pay House": {
+   "t": "Casa de pagas",
+   "src": "new"
+  },
+  "Two Sisters": {
+   "t": "las Dos Hermanas",
+   "src": "new",
+   "note": "two hulks in the bay of Genoa"
   }
  }
 }

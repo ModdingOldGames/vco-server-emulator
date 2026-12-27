@@ -399,4 +399,85 @@ public sealed class AutopilotTests
         Assert.Contains(pilot.Route.Journal, line => line.StartsWith("bought ", StringComparison.Ordinal) && line.Contains("provisions"));
         Assert.True(pilot.Context.See.CountOf(TradeRouteBehaviour.ProvisionItem) > provisionsBefore, "no provisions bought");
     }
+
+    /// <summary>
+    /// The game's own auto battle on the world map: a peaceful merchant is never prey, however wide the hunt radius; a pirate
+    /// and a bounty target beside it are; and once a battle that moved off the world map is over and the captain is back on it,
+    /// the auto battle stops instead of turning on the traffic (a7c220 / coordinator 2026-12-27).
+    /// </summary>
+    [ClientInstallFact]
+    public async Task Sea_auto_battle_hunts_pirates_and_bounty_targets_but_never_peaceful_traffic_and_stops_when_its_battle_is_over()
+    {
+        using GameClient client = await JoinAsync("itapnotraffic");
+        await GoAsync(client, 1024003, ship: true);
+        await GoAsync(client, 1000001, ship: true);
+        SeaWorld sea = SeaWorld.Of(_fixture.Server!.Context);
+        ClientSession session = Session("itapnotraffic");
+        SeaNpcState merchant;
+        lock (World.Sync)
+        {
+            // open water away from the world map's pirate flagships and bosses, a peaceful trading ship beside him
+            session.TeleportTo(0f, 300f);
+            (float x, float z) = session.Mover!.Now();
+            SeaNpcDefinition trader = SeaContent.Pirate(sea.Combat, 979_300, 1000001, sea.Combat.OpenSeaPrefix, 1, "Raiding", x + 30f, z, "Test Trader");
+            trader.Traffic = "Merchant";
+            trader.TrafficHostile = false;
+            trader.Transient = true;
+            trader.RespawnSeconds = 0;
+            merchant = sea.Spawn(trader);
+            Assert.True(SeaWorld.IsTraffic(trader) && !SeaWorld.TrafficHostileTo(trader, session));
+            Assert.False(session.HostileToMe(trader));
+        }
+        await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1));
+        using PlayerAutopilot pilot = Autopilot(client);
+        pilot.Profile.Sea.Bribe = BribePolicy.Fight;
+        pilot.Profile.Sea.Strategy = SeaStrategy.Broadside;
+        pilot.Profile.Sea.HuntRadius = 150;
+        pilot.Profile.Sea.LevelsAbove = 200;
+        pilot.Profile.Sea.AvoidStronger = false; // the world map's famous captains sail by: running from them is not the point here
+        var targets = new HashSet<int>();
+        Assert.True(pilot.StartSeaBattle(), pilot.LastEnd);
+        await DriveAsync(client, pilot, () => { targets.Add(pilot.SeaBattle.Target); return pilot.Mode == AutopilotMode.Off; }, TimeSpan.FromSeconds(20));
+        Say($"world map: scene {client.World.SceneId}, targets {string.Join(",", targets)}, status '{pilot.Status}', merchant {merchant.Definition.Id}");
+        Assert.DoesNotContain(merchant.Definition.Id, targets);
+
+        // a pirate beside the merchant is prey: a wild pirate, then one of his bounty targets
+        foreach (bool bounty in new[] { false, true })
+        {
+            if (pilot.Mode == AutopilotMode.Off) Assert.True(pilot.StartSeaBattle(), pilot.LastEnd);
+            SeaNpcState pirate;
+            lock (World.Sync)
+            {
+                (float x, float z) = session.Mover!.Now();
+                SeaNpcDefinition definition = SeaContent.Pirate(sea.Combat, bounty ? 0 : 979_301, 1000001, sea.Combat.OpenSeaPrefix, 1, "Raiding", x - 40f, z);
+                definition.Transient = true;
+                definition.RespawnSeconds = 0;
+                pirate = bounty ? sea.SpawnBounty(definition, session) : sea.Spawn(definition);
+                Assert.True(session.HostileToMe(definition));
+            }
+            bool hunted = await DriveAsync(client, pilot, () => { targets.Add(pilot.SeaBattle.Target); return pilot.SeaBattle.Target == pirate.Definition.Id || client.World.SceneId != 1000001; }, TimeSpan.FromSeconds(40));
+            Say($"{(bounty ? "bounty target" : "pirate")}: target {pilot.SeaBattle.Target} (pirate {pirate.Definition.Id}), scene {client.World.SceneId}, status '{pilot.Status}'");
+            Assert.True(hunted, $"the {(bounty ? "bounty target" : "pirate")} was not hunted: {pilot.Status} / {pilot.LastEnd}");
+            if (client.World.SceneId != 1000001)
+            {
+                lock (World.Sync) sea.LeaveOpenSeaBattle(session, clear: true);
+                await DriveAsync(client, pilot, () => client.World.SceneId == 1000001, TimeSpan.FromSeconds(20));
+            }
+            lock (World.Sync) if (!pirate.Gone) sea.Despawn(pirate.Definition.Id);
+            pilot.Stop();
+            await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1));
+        }
+
+        // a fight moves off the world map; when it is over and he is back on the map, the auto battle ends
+        Assert.True(pilot.StartSeaBattle(), pilot.LastEnd);
+        client.Say("/skill SKILL_SEABATTLE 1");
+        client.Say("/encounter");
+        Assert.True(await DriveAsync(client, pilot, () => client.World.SceneId != 1000001, TimeSpan.FromSeconds(40)), $"no encounter: {pilot.Status}");
+        lock (World.Sync) sea.LeaveOpenSeaBattle(session, clear: true);
+        Assert.True(await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(40)), $"still on: {pilot.Status}");
+        Say($"back: scene {client.World.SceneId}, end '{pilot.LastEnd}'");
+        Assert.Equal(1000001, client.World.SceneId);
+        Assert.Contains("battle is over", pilot.LastEnd);
+        Assert.DoesNotContain(merchant.Definition.Id, targets);
+    }
 }

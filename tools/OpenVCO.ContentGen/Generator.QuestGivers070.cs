@@ -15,9 +15,37 @@ public sealed partial class Generator
 {
     private static readonly Regex SpawnGuess = new(@"near (?:the|its) [\w' ]*spawn \[(?:position )?low\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    /// <summary>
+    /// Quest NPCs the sources only place in a city, put into its first scene by our own passes, whose one 0.70 pin lies in
+    /// another scene of that city: the instructors of Seville and London stand at the docks, Mellace at the dock of Crete.
+    /// They keep their ids; quests name them by id only.
+    /// </summary>
+    private static readonly Dictionary<(int Scene, string Name), int> PinQuarters = new()
+    {
+        [(1012001, "Ross Schwimmer")] = 1012002,
+        [(1012001, "Seville Combat Instructor")] = 1012002,
+        [(1012001, "Seville Trade Instructor")] = 1012002,
+        [(1012001, "Seville Logistics Instructor")] = 1012002,
+        [(1012001, "Seville Production Instructor")] = 1012002,
+        [(1007001, "Joseph Book")] = 1007002,
+        [(1007001, "London Combat Instructor")] = 1007002,
+        [(1007001, "London Trade Instructor")] = 1007002,
+        [(1007001, "London Logistics Instructor")] = 1007002,
+        [(1007001, "London Production Instructor")] = 1007002,
+        [(1011001, "Russell")] = 1011002,
+        [(1505001, "Mellace")] = 1505002,
+    };
+
     private void PlaceQuestNpcsAtWorldPins070()
     {
-        int moved = 0;
+        int moved = 0, quarters = 0;
+        foreach (NpcOut npc in _npcs)
+            if (PinQuarters.TryGetValue((npc.Scene, npc.Name), out int quarter) && SpawnGuess.IsMatch(npc.Source ?? "") && ReadWorldChart(quarter).ContainsKey(npc.Name))
+            {
+                npc.Source += $"; scene {quarter}: his only pin is there (was {npc.Scene})";
+                npc.Scene = quarter;
+                quarters++;
+            }
         foreach (IGrouping<int, NpcOut> scene in _npcs.Where(n => SpawnGuess.IsMatch(n.Source ?? "")).GroupBy(n => n.Scene).ToList())
         {
             if (!_scenes.TryGetValue(scene.Key, out SceneInfo? info) || info.Kind is "ocean" or "offshore") continue;
@@ -25,7 +53,7 @@ public sealed partial class Generator
             if (chart.Count == 0) continue;
             foreach (NpcOut npc in scene)
             {
-                if (!chart.TryGetValue(npc.Name, out Vector3 pin)) continue;
+                if (!PersonPin(npc.Scene, npc.Name, out Vector3 pin, out string label)) continue;
                 if (_npcs.Count(n => n.Scene == npc.Scene && Norm(n.Name) == Norm(npc.Name)) != 1) continue;
                 if (MathF.Abs(pin.X - npc.X) < 3f && MathF.Abs(pin.Z - npc.Z) < 3f) continue;
                 Vector3 at = info.Ground(pin.X, pin.Z, npc.Y);
@@ -33,10 +61,10 @@ public sealed partial class Generator
                 npc.X = R2(at.X);
                 npc.Y = R2(at.Y);
                 npc.Z = R2(at.Z);
-                npc.Source = SpawnGuess.Replace(npc.Source!, $"moved from a spawn guess ({from}) to the 0.70 world pin map2/{npc.Scene}.ini '{npc.Name}' [high]", 1);
+                npc.Source = SpawnGuess.Replace(npc.Source!, $"moved from a spawn guess ({from}) to the 0.70 world pin map2/{npc.Scene}.ini {label} [high]", 1);
                 moved++;
             }
         }
-        _notes.Add($"0.70 quest NPCs moved from a spawn guess to their map2 world pin: {moved}");
+        _notes.Add($"0.70 quest NPCs moved from a spawn guess to their map2 world pin: {moved}, {quarters} of them in another scene of their city");
     }
 }

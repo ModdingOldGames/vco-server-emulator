@@ -56,6 +56,9 @@ public sealed partial class ClientSession
     /// <summary>The hammer: a craft tool held in the weapon hand. The vessel and the sewing kit go to the badge slot.</summary>
     public static bool HandCraftTool(string name) => CraftTool(name) && ItemCatalog.Text(name, "WearProp") == "LeftHand";
 
+    /// <summary>ActionSet with a hammer in hand: the two-handed tool stance of pickaxe and hoe [BBO live, 86 of 86 sightings].</summary>
+    public const int HammerStance = 3;
+
     /// <summary>Highest product level the craft tool reaches (CraftLevelMax; 0 = any): Inferior 3, plain 7, High-level 10.</summary>
     public static int CraftToolCap(string tool) => ItemCatalog.Number(tool, "CraftLevelMax");
 
@@ -144,7 +147,7 @@ public sealed partial class ClientSession
         if (!CraftPossible(recipe, substitute)) return;
         _craftJob = recipe;
         _craftSubstitute = substitute;
-        int milliseconds = Recipes.Rules.CraftMilliseconds(recipe, SkillLevel(recipe.Category));
+        int milliseconds = CraftTime(recipe);
         Send(ChatPackets.Script(0, $"MakingItemTimer {milliseconds}"), "(crafting timer)");
         Log.Info(Tag, $"{Name} starts making {recipe.Name}{(substitute ? " (higher materials allowed)" : "")}");
         _ = Task.Run(async () =>
@@ -170,7 +173,9 @@ public sealed partial class ClientSession
         }
         RecipeRules rules = Recipes.Rules;
         bool success = CraftSucceeds(recipe);
-        int loss = success ? 100 : Recipes.FailureLossPercent(recipe);
+        int loss = success ? 100 : CraftLoss(recipe);
+        long experience = CraftExperience(recipe, success);
+        TellWorkshop($"scCraftExp {experience}");
         foreach ((string item, int amount) in plan) TakeItems(item, amount * loss / 100, "(crafting material)");
         if (rules.SpCost > 0) SetSp(Sp - rules.SpCost);
         if (Recipes.NeedsTool(recipe) && WornCraftTool(recipe.Category) is { Tool: { } tool, Slot: var toolSlot })
@@ -179,7 +184,7 @@ public sealed partial class ClientSession
         {
             Send(ChatPackets.Script(0, $"MakingItemFailed {ProductLabel(recipe.Name)}"), "(crafting failed)");
             SystemMessage(loss >= 100 ? "The work failed and the materials are lost." : loss == 0 ? "The work failed, but the materials are still good." : "The work failed and part of the materials is spoiled.");
-            GainSkillExperience(recipe.Category, Rule.Skills.WorkExperienceAt(Math.Max(1, recipe.SkillLevel)) / 4);
+            GainSkillExperience(recipe.Category, experience);
             if (_recipeShown) SendRecipeNeeds(recipe);
             Save();
             Log.Info(Tag, $"{Name} fails to make {recipe.Name}");
@@ -192,7 +197,7 @@ public sealed partial class ClientSession
         AnnounceGain(recipe.Name, product.Amount);
         if (product.Bonus != null)
             SystemMessage($"Fine work: {string.Join(", ", product.Bonus.Select(pair => $"{(pair.Key == "AddAT" ? "attack" : "defence")} +{pair.Value}"))}.", SystemMessageKind.Gain);
-        GainSkillExperience(recipe.Category, Rule.Skills.WorkExperienceAt(Math.Max(1, recipe.SkillLevel)));
+        GainSkillExperience(recipe.Category, experience);
         if (_recipeShown) SendRecipeNeeds(recipe);
         Save();
         Log.Info(Tag, $"{Name} makes {recipe.Amount} x {recipe.Name}");
@@ -236,38 +241,44 @@ public sealed partial class ClientSession
 
     private bool CraftPossible(RecipeDefinition recipe, bool substitute = false)
     {
+        (string code, string words, SystemMessageKind? kind) = CraftRefusal(recipe, substitute);
+        if (code.Length == 0) return true;
+        if (kind is { } shown) SystemMessage(words, shown);
+        else SystemMessage(words);
+        TellWorkshop($"scCraftEnd {code}");
+        return false;
+    }
+
+    /// <summary>Why this cannot be made now: a code for the Workshop window and the words for the player; empty when it can.</summary>
+    private (string Code, string Words, SystemMessageKind? Kind) CraftRefusal(RecipeDefinition recipe, bool substitute)
+    {
         RecipeRules rules = Recipes.Rules;
         if (recipe.Category.Length > 0 && SkillLevel(recipe.Category) < recipe.SkillLevel)
         {
-            SystemMessage($"Composition requires Skill Level {recipe.SkillLevel}. Have not learned the required Skill.");
-            return false;
+            return ("skill", $"Composition requires Skill Level {recipe.SkillLevel}. Have not learned the required Skill.", null);
         }
         if (!KnowsRecipe(recipe))
         {
-            SystemMessage($"You have not learned the {ItemLabel(recipe.Drawing)} yet. The Codex (Ctrl+G) shows where to find it.", SystemMessageKind.Prompt);
-            return false;
+            return ("drawing", $"You have not learned the {ItemLabel(recipe.Drawing)} yet. The Codex (Ctrl+G) shows where to find it.", SystemMessageKind.Prompt);
         }
         if (Recipes.NeedsTool(recipe))
         {
             (_, ItemStack? tool) = WornCraftTool(recipe.Category);
             if (tool == null)
             {
-                SystemMessage(Rule.Skills.GrantedTools.TryGetValue(recipe.Category, out string? own) && !HandCraftTool(own)
+                return ("tool", Rule.Skills.GrantedTools.TryGetValue(recipe.Category, out string? own) && !HandCraftTool(own)
                     ? $"You need your craft tool ({ToolNameFor(recipe.Category)} or better) in the badge slot to compose this."
                     : $"You need your craft tool ({ToolNameFor(recipe.Category)} or better) in your hand to compose this.", SystemMessageKind.Prompt);
-                return false;
             }
             int level = Recipes.ProductLevel(recipe);
             if (CraftToolCap(tool.Name) is > 0 and int cap && cap < level)
             {
-                SystemMessage($"Your {ItemLabel(tool.Name)} is not good enough for a level {level} article: use a better tool.", SystemMessageKind.Prompt);
-                return false;
+                return ("weak", $"Your {ItemLabel(tool.Name)} is not good enough for a level {level} article: use a better tool.", SystemMessageKind.Prompt);
             }
         }
         if (rules.SpCost > 0 && Sp < rules.SpCost)
         {
-            SystemMessage("You do not have enough SP to compose.", SystemMessageKind.Prompt);
-            return false;
+            return ("sp", "You do not have enough SP to compose.", SystemMessageKind.Prompt);
         }
         var plan = MaterialPlan(recipe, substitute);
         if (plan == null)
@@ -275,8 +286,7 @@ public sealed partial class ClientSession
             RecipeIngredient missing = recipe.Ingredients.First(ingredient => CraftCarried(ingredient.Name) < ingredient.Amount);
             int lack = missing.Amount - CraftCarried(missing.Name);
             // ru-forum 2007-07: "There is not enough resourses to compose [level 2 timber]: need level 2[log] 3, but there is a lack of 3."
-            SystemMessage($"There are not enough resources to compose [{ItemLabel(recipe.Name)}]: need [{ItemLabel(missing.Name)}] {missing.Amount}, but there is a lack of {lack}.");
-            return false;
+            return ("material", $"There are not enough resources to compose [{ItemLabel(recipe.Name)}]: need [{ItemLabel(missing.Name)}] {missing.Amount}, but there is a lack of {lack}.", null);
         }
         // The product goes to its own page (gear: the Equipment page, never the Item page); only slots freed on that page
         // by the materials used up can make room for it. Checked before anything is consumed (and again when the work ends).
@@ -285,8 +295,7 @@ public sealed partial class ClientSession
             && OwnSlots(target)!.Values.Any(stack => stack.Name == part.Item));
         bool room = Unstackable(recipe.Name) ? GearRoom() + freed >= Math.Max(1, recipe.Amount)
             : HasRoomFor(recipe.Name) || freed > 0;
-        if (!room) SystemMessage(PackageFull, SystemMessageKind.Prompt);
-        return room;
+        return room ? ("", "", null) : ("bag", PackageFull, SystemMessageKind.Prompt);
     }
 
     /// <summary>The lowest craft tool of a skill (for the "need a tool" prompt).</summary>

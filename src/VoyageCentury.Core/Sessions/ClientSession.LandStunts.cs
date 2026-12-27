@@ -34,9 +34,6 @@ public sealed partial class ClientSession
     /// <summary>A paralysed target does not strike for this long [server].</summary>
     public const int ParalysisSeconds = 2;
 
-    /// <summary>Launch Stab slows the attack rate by this share while it runs (research sec3 "-Attack Speed") [server].</summary>
-    public const int LaunchStabSlowPercent = 50;
-
     private long _comboUntil;
     private int _comboBonus;
 
@@ -88,16 +85,16 @@ public sealed partial class ClientSession
     {
         if (AtSea) return "That special skill can only be used on land.";
         if (!HoldingMeleeWeapon) return "Tornado Slash needs a close combat weapon.";
-        return MonstersAround(TornadoRadius).Count == 0 ? "There is no enemy within reach." : null;
+        return MonstersAround(TornadoRadius).Count == 0 ? NoSkillTarget() : null;
     }
 
     private List<MonsterDefinition> MonstersAround(float radius)
     {
         if (Mover == null) return [];
         (float x, float z) = Mover.Now();
-        return Context.Data.Monsters.Values
-            .Where(monster => monster.Scene == Scene && MaySee(monster) && !Context.World.Monster(monster, Copy).Dead && Distance(monster, x, z) <= radius
-                && !Boarding.Friendly(this, monster))
+        return Context.Data.Monsters.InScene(Scene)
+            .Where(monster => MaySee(monster) && !Context.World.Monster(monster, Copy).Dead && Distance(monster, x, z) <= radius
+                && !Boarding.Friendly(this, monster) && SkillMayStrike(monster))
             .ToList();
     }
 
@@ -123,7 +120,7 @@ public sealed partial class ClientSession
         {
             MonsterState state = Context.World.Monster(monster, Copy);
             Context.World.Provoke(monster, this);
-            Wound(monster, state, CombatRules.Damage(combat, Properties.Int("AT"), MonsterDefence(monster, state), percent), 0xff8000);
+            Wound(monster, state, CombatRules.Damage(combat, StrikeAttack, MonsterDefence(monster, state), PairPercent(percent)), 0xff8000);
             struck++;
         }
         LastTornadoTargets = struck;
@@ -165,7 +162,11 @@ public sealed partial class ClientSession
 
     /// <summary>The swing interval with Launch Stab's slower attacks (Enhanced Launch Stab keeps the speed).</summary>
     public long LaunchStabDelay(long milliseconds)
-        => StateActive("IsUSSword3") && WorkStuntLevel("WORK_USKILL_XLCS") <= 0 ? milliseconds * (100 + LaunchStabSlowPercent) / 100 : milliseconds;
+        => StateActive("IsUSSword3") && WorkStuntLevel("WORK_USKILL_XLCS") <= 0 ? milliseconds * (100 + Rule.Combat.LaunchStabSlowPercent) / 100 : milliseconds;
+
+    /// <summary>The swing interval under the weapon's stance: Launch Stab slows it, Fury Slash quickens it (0.70 texts).</summary>
+    public long StanceDelay(long milliseconds)
+        => LaunchStabDelay(StateActive("IsUSFalchion3") ? milliseconds * 100 / (100 + Math.Max(0, Rule.Combat.FurySlashSpeedPercent)) : milliseconds);
 
     /// <summary>Kiss of the Holy Gun stops the gun's Rapid Fire second hit unless Enhanced Kiss of the Holy Gun is learned.</summary>
     private bool HolyGunStopsRapidFire => StateActive("IsUSShot4") && WorkStuntLevel("WORK_USKILL_SQZW") <= 0;

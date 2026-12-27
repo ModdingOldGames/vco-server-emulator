@@ -100,7 +100,7 @@ public static class GeneratedContent
         int added = 0;
         foreach (MonsterDefinition monster in Read<MonsterFile>(settings, "monsters.json")?.Spawns ?? [])
         {
-            if (monsters.ContainsKey(monster.Id) || handModels.Contains((monster.Scene, monster.Model))) continue;
+            if (monsters.ContainsKey(monster.Id) || !monster.Further && handModels.Contains((monster.Scene, monster.Model))) continue;
             monsters[monster.Id] = monster;
             added++;
         }

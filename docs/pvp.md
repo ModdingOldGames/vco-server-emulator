@@ -43,13 +43,17 @@ Sources:
   switched off and he is taken to the prison (`PrisonScene` 1024005 *Athens Prison*, the only prison scene in the client;
   the namelist names country prisons that have no scene) **[2007]** "notorious … attacked by NPC and put into prison".
 * Term = `PrisonMinutesPerMurder` × murders² minutes, murders = notoriety − 1 (Red 2 = one murder; a Pink name gets the
-  base 120) **[2007]** "at least two hours … squared", research 6.1 "2h × murders²".
+  base 120) **[2007]** "at least two hours … squared", research 6.1 "2h × murders²"; at most `PrisonMinutesMax` = 480
+  minutes (8 hours online, reached at two murders; 0 = no cap) **[Reborn, 2026-12-26: meant to be played alone]**. A longer
+  term from before the cap is brought down to it on the prisoner's next tick. Bots serve by the same rule.
 * The term is served in **online time** (`CharacterRecord.PrisonSecondsLeft`, counted down by `TickPrison` from the game
   time between ticks, at most a minute at once): logged out, nothing is served **[BBO 203 help EBookInfo.ini line 78
   "online hours"; adopted 2026-12-19, see docs/research/bbo-combat-instances-rea.md]**. A legacy absolute deadline
   (`PrisonUntil`) is converted into what was left of it on the first tick.
-* No jailbreak: the BBO help's escape with mouse teeth has no 0.70 counterpart (no mouse creature, Mouse Tooth only as a
-  name and a prop model 4001550); not implemented.
+* No jailbreak: the first Chinese version had rats in the prison whose teeth pried open a drain grate, a way out through the
+  sewers **[period 2005: Sina "Prison system", 2005-04-26, and Snail's own FAQ]**; the BBO help repeats it. 0.70 has only the
+  names left (Underground Rat, Big mouse, Mouse Tooth; a prop model 4001550 placed in no scene): no creature, no numbers. Not
+  implemented.
   The amity factor the FAQ mentions is not modelled in the term.
 * **Nation amity** (`CharacterRecord.NationAmity`, docs/sea-combat.md 4d): attacking a nation's ships at sea lowers amity
   with that nation; with negative amity and no notoriety, entering a guarded scene of that nation's port gets the captain
@@ -58,6 +62,14 @@ Sources:
 * While imprisoned links, sailing and GoHome are refused ("The iron door is locked"); when the term ends the guard lets
   the prisoner out into Athens City. `/release` is the GM pardon. Nobody walks into the prison: no scene link leads
   there (only the guards do), its Iron Door only leads out.
+* A party bot does not follow its captain into prison (Soldier96 2026-12-26: it was placed beside him at the scene change):
+  it waits outside, stays in the team, says so once, and is brought to him when he is let out. A bot found in the prison
+  without a term is let out. Summon answers that nobody gets in **[server]**.
+* A pet does not go to prison either: hunger ran on beside a prisoner, and a freshly tamed pet left out ran away for good after
+  about 5.5 hours. The arrest calls it back to its whistle and says so, a login in prison does the same for a pet still out, and
+  no pet can be called there. After the release the whistle calls it as usual **[server, 2026-12-26]**.
+* On arrival in prison (also at a login) the minutes left are said again, as the arrest's own line goes by behind the
+  loading picture.
 * The Arrest Warrant (DJ003196: red name and notoriety > 9, one hour) and the Merchant Alliance's most Wanted (DJ007406)
   are port-holder order items the server does not have: not implemented.
 * Pirates are not arrested in their haven (`PirateHavenGroups`: Tortue) **[2007]** "pirates have their own cities".
@@ -75,11 +87,21 @@ at the Gates and patrolling".)
   with the city's nation, within `GuardSight` (16 m) and in line of sight. "Halt, in the name of the law!"
 * They fight with the musket: the Musket (4000191) in the right hand, long-gun action set 6 (the NPC rigs' wait6 stance and
   attack6 shots), shooting from `GuardShotReach` (10 m, the players' gun reach less a little) instead of walking up.
-* A guard's shot that would knock the captain out arrests him instead: he is left at a quarter of his HP, and 1.5 s later
-  led off to prison (`Arrest`, the prison term above; for an enemy of the nation the amity goes back to 0 as on entry).
+* A guard's shot that would knock the captain out arrests him (`ArrestedByGuard`; the prison term above; for an enemy of the
+  nation the amity goes back to 0 as on entry). Since 2026-12-26 he falls as in any defeat and lies there; a window gives the
+  reason and the term, and its button "To the prison" (or the one beside the minimap, `GoHome Dead`) takes him there, after
+  `ArrestWaitSeconds` (60) the guards do **[OpenVCO]**. The term is set and saved at the fall, so a teammate's revival, a
+  logout or another scene is no way round; the time he lies there is not served; no reputation is lost. The 2007 FAQ only
+  says "attacked by NPC and put into prison", the 0.70 client has no text or window for it, and neither BBO character was
+  ever arrested. The guards at a gate without town guards still take him at once, with the same words.
   Honest captains are never attacked.
-* Attacking a guard turns the attacker's name pink (as attacking a city fleet at sea does, Suspend.ini Other_000010503),
+* Attacking a guard turns the attacker's name pink, also with a blow that misses: against a player the attack counts from the
+  click, not from the first hit (`OnAttackInitiated`) (as attacking a city fleet at sea does, Suspend.ini Other_000010503),
   and a guard pays no experience, silver or spoils. Playerbots never pick a guard as prey (Fighting.IsCityGuard).
+  Only the force attack does it: a special skill picks its enemy itself (the nearest, or all around) and passes over the
+  guards unless they are after the captain already or he is force-attacking that one. Before 2026-12-26 a skill used beside
+  a guard struck him (Soldier96: arrested at once). A party bot in the Guard role no longer draws the guards' aim off its
+  captain, which got the bot itself arrested.
 * Evidence: 2007 FAQ "notorious … attacked by NPC and put into prison" **[2007]**; the 0.70 namelist ranks Guard, Soldier,
   Imperial Guard, Intern/Picked Guarder and "Special Fire Gun for Guards" **[high: names]**. No 0.70 scene places a
   guard, so the gate posts, level 80, sight and respawn are **[estimate]** (`PvpRules.Guard*`, `CityGuards` switch); HP

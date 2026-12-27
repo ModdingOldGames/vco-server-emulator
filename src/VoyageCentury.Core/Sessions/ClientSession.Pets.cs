@@ -101,6 +101,11 @@ public sealed partial class ClientSession
             SystemMessage(AtSea ? "Land pets stay ashore." : "Call this pet at sea.");
             return false;
         }
+        if (Imprisoned || Scene == Pvp.PrisonScene)
+        {
+            SystemMessage("No pet can be called out in prison.", SystemMessageKind.Prompt);
+            return false;
+        }
         if (pet.DeadUntil > GameClock.UtcNow.Ticks)
         {
             int minutes = (int)Math.Ceiling(TimeSpan.FromTicks(pet.DeadUntil - GameClock.UtcNow.Ticks).TotalMinutes);
@@ -141,6 +146,17 @@ public sealed partial class ClientSession
         _petTarget = null;
         _petPlayerTarget = null;
         Save();
+    }
+
+    /// <summary>
+    /// A captain under arrest goes to prison without his pet: hunger runs on beside a prisoner, and a term of 8 hours and more
+    /// could cost him the pet for good (the coordinator's order of 2026-12-26). The ordinary recall; the whistle stays where it is.
+    /// </summary>
+    private void RecallPetForPrison()
+    {
+        if (ActivePet is not { } pet) return;
+        DismissPet();
+        SystemMessage($"{pet.Name} goes back to its whistle, as pets stay out of prison. Call it again when you are free.");
     }
 
     private void HidePetObject(string note)
@@ -208,7 +224,7 @@ public sealed partial class ClientSession
         viewer.Send(ScenePackets.ShowObject(PetObjectId), "(show pet)");
     }
 
-    private static readonly HashSet<string> PublicPetProperties = ["Name", "Model", "ActionSet", "CollideRadius", "HP", "MaxHP", "RatioHP", "Level", "PetLevel"];
+    private static readonly HashSet<string> PublicPetProperties = ["Name", "Model", "Photo", "ActionSet", "CollideRadius", "HP", "MaxHP", "RatioHP", "Level", "PetLevel"];
 
     public void OpenPetWindow()
     {
@@ -238,7 +254,7 @@ public sealed partial class ClientSession
             SystemMessage("Pet's name cannot be empty!");
             return;
         }
-        pet.Name = name.Length > LongestPetName ? name[..LongestPetName] : name;
+        pet.Name = Commands.TypedText.Cut(name, LongestPetName);
         Save();
         if (pet == ActivePet) UpdatePet(new PropertyBag { ["Name"] = pet.Name }, everyone: true);
         ShowOnWhistle(pet);
@@ -532,9 +548,10 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// Battle attributes: base + (level - 1) x growth [IGG 2008] (bases by species tier [estimate]), the gear on top, then
-    /// satiation: full 120% attack / 90% defence, hungry 80% / 80% [IGG 2008].
+    /// satiation: full 120% attack / 90% defence, hungry 80% / 80% [IGG 2008]. <paramref name="gear"/> false leaves the
+    /// gear out (the pet window shows its part apart).
     /// </summary>
-    public PetStatLine PetStats(PetRecord pet)
+    public PetStatLine PetStats(PetRecord pet, bool gear = true)
     {
         PetSpecies species = SpeciesOf(pet) ?? new PetSpecies();
         int levels = Math.Max(0, pet.Level - 1);
@@ -544,9 +561,9 @@ public sealed partial class ClientSession
         int df = Grown(species.BaseDefence, pet.DefenceGrowth);
         int hit = Grown(species.BaseHit, pet.HitGrowth);
         int dodge = Grown(species.BaseDodge, pet.DodgeGrowth);
-        foreach (ItemStack gear in pet.Equipment.Values)
+        foreach (ItemStack piece in pet.Equipment.Values)
         {
-            if (PetBook.Item(gear.Name) is not { } item) continue;
+            if (!gear || PetBook.Item(piece.Name) is not { } item) continue;
             hp += item.Stats.GetValueOrDefault("MaxHp");
             at += item.Stats.GetValueOrDefault("Attack");
             df += item.Stats.GetValueOrDefault("Defence");
@@ -623,7 +640,8 @@ public sealed partial class ClientSession
         return values;
     }
 
-    private static int PetLoad(PetRecord pet) => (int)Math.Ceiling(pet.Bag.Values.Sum(item => ItemCatalog.Weight(item.Name) * item.Amount));
+    /// <summary>The load the pet window shows: its bag, everything at the weight it has in the owner's bag. No limit goes by it.</summary>
+    public static int PetLoad(PetRecord pet) => (int)Math.Ceiling(pet.Bag.Values.Sum(CarriedWeight));
 
     /// <summary>
     /// "scPetInfo" (server word for the dlgPet window; the 0.70 window reads most of this from the pet object and from
@@ -631,11 +649,13 @@ public sealed partial class ClientSession
     /// health, loyalty, load, minutes out, attack, defence, hit, dodge, the five growths (HP, attack/defence/hit/dodge in
     /// tenths), state (out / dead minutes), bag slots, auto feed, auto health, auto HP, then the learned skills as key:name
     /// pairs joined by "|" and the gear as cell:item:photo joined by "|", then the pet bag as slot:item:photo:amount, then the
-    /// active states as family:seconds and the cooldowns as family:seconds.
+    /// active states as family:seconds and the cooldowns as family:seconds, photo, id, model, tier, sea, revealed, then what
+    /// the gear adds to HP, attack, defence, hit and dodge (contained in the totals above) and each piece's PetGear text as
+    /// cell=text joined by "|".
     /// </summary>
     public void SendPetInfo(PetRecord pet)
     {
-        PetStatLine s = PetStats(pet);
+        PetStatLine s = PetStats(pet), bare = PetStats(pet, gear: false);
         PetSpecies? species = SpeciesOf(pet);
         long now = GameClock.UtcNow.Ticks;
         int deadMinutes = pet.DeadUntil > now ? (int)Math.Ceiling(TimeSpan.FromTicks(pet.DeadUntil - now).TotalMinutes) : 0;
@@ -654,6 +674,9 @@ public sealed partial class ClientSession
             pet.AutoFeedBelow.ToString(), pet.AutoHealthBelow.ToString(), pet.AutoHpBelow.ToString(), skills, gear, bag, states, cooling,
             (species?.Photo ?? 190841).ToString(), pet.Id, (species?.Model ?? 0).ToString(), (species?.Tier ?? 0).ToString(),
             species?.Sea == true ? "1" : "0", Revealed(pet) ? "1" : "0",
+            (s.MaxHp - bare.MaxHp).ToString(), (s.Attack - bare.Attack).ToString(), (s.Defence - bare.Defence).ToString(),
+            (s.Hit - bare.Hit).ToString(), (s.Dodge - bare.Dodge).ToString(),
+            string.Join("|", pet.Equipment.Select(pair => pair.Key + "=" + (PetBook.Item(pair.Value.Name)?.GearText ?? ""))),
         ];
         Send(ChatPackets.Script(PetObjectId, "scPetInfo " + string.Join("\b", fields.Select(f => f.Replace('\b', ' ')))), "(pet window data)");
     }

@@ -54,6 +54,8 @@ public sealed class AuctionLot
     public int MaxLoss { get; set; }
     /// <summary>ItemStack.FullPrice of the piece put up: it stays a full-price piece for the buyer, or back with the seller.</summary>
     public bool FullPrice { get; set; }
+    /// <summary>ItemStack.Found of the goods put up (FoundGoods): they stay found goods for the buyer, or back with the seller.</summary>
+    public bool Found { get; set; }
     /// <summary>The pet in a whistle put up for auction: it goes to the buyer, or back to the seller.</summary>
     public PetRecord? Pet { get; set; }
     /// <summary>What the treasure maps of the lot show (ItemStack.Maps).</summary>
@@ -63,7 +65,7 @@ public sealed class AuctionLot
 
     /// <summary>&lt;paramref name="amount"/&gt; pieces of the lot as bag articles, bonus and wear included.</summary>
     public ItemStack Copy(int amount)
-        => new() { Name = Item, Photo = Photo, Amount = amount, Bonus = Bonus == null ? null : new(Bonus), Wear = Wear, MaxLoss = MaxLoss, FullPrice = FullPrice, Pet = Pet?.Clone(), Maps = Maps?.Take(amount).ToList() };
+        => new() { Name = Item, Photo = Photo, Amount = amount, Bonus = Bonus == null ? null : new(Bonus), Wear = Wear, MaxLoss = MaxLoss, FullPrice = FullPrice, Found = Found, Pet = Pet?.Clone(), Maps = Maps?.Take(amount).ToList() };
 }
 
 /// <summary>A finished arena match (0.70 dlgBattleQuery / dlgHeroQuery / dlgConfrontQuery feeds).</summary>
@@ -97,7 +99,14 @@ public sealed class Systems070Store : System.Text.Json.Serialization.IJsonOnDese
     /// <summary>Step of OwnedFullPrice the lots are at; a file without the field is from before.</summary>
     public int FullPriceVersion { get; set; } = OwnedFullPrice.Current;
 
-    void System.Text.Json.Serialization.IJsonOnDeserializing.OnDeserializing() => FullPriceVersion = 0;
+    /// <summary>Step of DrawingRefund the lots are at.</summary>
+    public int DrawingRefundVersion { get; set; } = DrawingRefund.Current;
+
+    void System.Text.Json.Serialization.IJsonOnDeserializing.OnDeserializing()
+    {
+        FullPriceVersion = 0;
+        DrawingRefundVersion = 0;
+    }
 
     public List<ArenaResult> Arena { get; set; } = [];
     public int NextMatch { get; set; } = 1;
@@ -126,6 +135,7 @@ public sealed class Systems070Directory
     private readonly ServerContext _context;
     private readonly string _path;
     private readonly Systems070Store _store = new();
+    private readonly Persistence.AccountRepository.Companion _file;
 
     private Systems070Directory(ServerContext context)
     {
@@ -134,28 +144,26 @@ public sealed class Systems070Directory
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "systems070.json");
         try
         {
-            if (File.Exists(_path)) _store = JsonSerializer.Deserialize<Systems070Store>(File.ReadAllText(_path), EmulatorSettings.Json) ?? new Systems070Store();
+            if (Persistence.AtomicFile.Read(_path) is { } saved) _store = JsonSerializer.Deserialize<Systems070Store>(saved, SavedText.Json) ?? new Systems070Store();
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
             Log.Error("Systems070", $"Load failed: {exception.Message}");
+            Persistence.AtomicFile.Keep(_path);
         }
+        _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_store, EmulatorSettings.Json));
         if (OwnedFullPrice.Apply(_store, seller => context.Accounts.AccountOf(seller) is { } account && context.Settings.IsBotAccount(account))) Save();
+        if (DrawingRefund.Apply(_store, context.Accounts, context.Settings.IsBotAccount, context.Data.Rules.Economy.SilverCap)) Save();
     }
 
     public static Systems070Directory Of(ServerContext context) => Directories.GetValue(context, key => new Systems070Directory(key));
 
+    /// <summary>Written soon and always together with the characters (AccountRepository.Join): after a crash an article is
+    /// either in the bag or in the auction house, never in both or in neither.</summary>
     public void Save()
     {
-        try
-        {
-            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Systems070", $"Save failed: {exception.Message}");
-        }
-        Economy.MarketLedger.Of(_context).SaveIfDirty(); // the market history is saved with the systems (docs/market-prices.md)
+        _file.Save();
+        Economy.MarketLedger.Of(_context).SaveIfDue(); // the market history is saved with the systems (docs/market-prices.md)
     }
 
     // ---------------------------------------------------------------- captain fleets
@@ -287,19 +295,12 @@ public sealed class Systems070Directory
     /// Puts a lot up for &lt;paramref name="hours"/&gt;. &lt;paramref name="listedAt"/&gt; (unix seconds, 0 = now) dates a lot listed in
     /// a simulated past (a population bot's head start or catch-up), so it expires on that timeline and not 24 h from now.
     /// </summary>
-    /// <summary>Changes made with save: false (the population's simulation, many a minute); BotPopulation flushes them with its
-    /// own periodic save (<see cref="Flush"/>).</summary>
-    private bool _dirty;
-
+    /// <summary>Changes made with save: false (the population's simulation, many a minute) go to the disk with the next write of
+    /// the characters, at the latest with BotPopulation's periodic save.</summary>
     public void Flush()
     {
-        if (!_dirty)
-        {
-            Economy.MarketLedger.Of(_context).SaveIfDirty();
-            return;
-        }
-        _dirty = false;
-        Save();
+        _context.Accounts.Save();
+        Economy.MarketLedger.Of(_context).SaveIfDirty();
     }
 
     public AuctionLot List(string seller, string item, int photo, int amount, long price, int hours = 24, string password = "", long listedAt = 0, bool save = true,
@@ -310,16 +311,16 @@ public sealed class Systems070Directory
         {
             Id = _store.NextLot++, Seller = seller, Item = item, Photo = photo, Amount = amount, Price = price, ListedAt = now,
             ExpiresAt = now + hours * 3600L, Password = password,
-            Bonus = copy?.Bonus is { Count: > 0 } bonus ? new(bonus) : null, Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0, FullPrice = copy?.FullPrice == true,
+            Bonus = copy?.Bonus is { Count: > 0 } bonus ? new(bonus) : null, Wear = copy?.Wear ?? 0, MaxLoss = copy?.MaxLoss ?? 0, FullPrice = copy?.FullPrice == true, Found = copy?.Found == true,
             Pet = copy?.Pet?.Clone(), Maps = copy?.Maps,
         };
         _store.Lots.Add(lot);
-        if (save) Save(); else _dirty = true;
+        if (save) Save(); else Touch();
         return lot;
     }
 
     /// <summary>Marks lots changed in place (the market re-prices bots' lots) for the next <see cref="Flush"/>.</summary>
-    public void Touch() => _dirty = true;
+    public void Touch() => _file.Touch();
 
     /// <summary>A buyer takes &lt;amount&gt; pieces; an emptied lot is removed. The sale goes into the market ledger
     /// (&lt;paramref name="at"/&gt;: unix seconds of a simulated sale, 0 = the ledger clock).</summary>
@@ -330,7 +331,7 @@ public sealed class Systems070Directory
         lot.Maps?.RemoveRange(0, Math.Min(amount, lot.Maps.Count));
         lot.Amount -= amount;
         if (lot.Amount <= 0) _store.Lots.Remove(lot);
-        if (save) Save(); else _dirty = true;
+        if (save) Save(); else Touch();
     }
 
     /// <summary>

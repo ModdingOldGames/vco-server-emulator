@@ -128,6 +128,10 @@ public sealed partial class ClientSession
             bag["ShowPrice"] = cost.Value;
         }
         ItemCatalog.Extend(bag, item.Name);
+        if (item.Pet == null && !ItemUse.Works(item.Name)) bag["NoUse"] = 1;
+        if (FitCells(item.Name) is { Length: > 0 } cells) bag["FitCells"] = cells;
+        // what a Trader pays for goods that also drop; a shelf and goods bought from a Trader show their own prices
+        if (cost == null && item.Cost <= 0) FoundGoods.Show(bag, item);
         // Throwers go into the ship's hook cell and count as hooks for the rules; the tooltip's type line names what they are
         // (Cod, 2026-12-24). The Mechanical Hook is a hook by name.
         if (ItemCatalog.Text(item.Name, "Thrower") is "Fire" or "Smoke" or "Tracer") bag["GoodsType"] = "Thrower";
@@ -189,9 +193,12 @@ public sealed partial class ClientSession
     public int SaleBonusPercent(string name) => TradeGoods(name) && EloquentFor(name) ? Rule.Economy.TradeBonusPercent : 0;
 
     /// <summary>What a merchant pays for this very piece: clothes and arms bought, found or given bring the usual share of the price
-    /// (ItemStack.FullPrice), home-made ones at most their shop materials and a wage (ShopMadePrices).</summary>
+    /// (ItemStack.FullPrice), home-made ones at most their shop materials and a wage (ShopMadePrices), found high-level ones a tenth (FoundGoods).</summary>
     public int SalePrice(ItemStack item)
-        => item.FullPrice && !TradeGoods(item.Name) && !StarterClothes.Is(item.Name) ? Math.Max(1, Context.Data.SellBackOf(item.Name, fullPrice: true)) : SalePrice(item.Name);
+        => item.SellsFor > 0 ? Math.Min(item.SellsFor, UsualSalePrice(item)) : UsualSalePrice(item);
+
+    private int UsualSalePrice(ItemStack item)
+        => item.Found && FoundGoods.Is(item.Name) ? FoundGoods.PriceOf(item.Name) : item.FullPrice && !TradeGoods(item.Name) && !StarterClothes.Is(item.Name) ? Math.Max(1, Context.Data.SellBackOf(item.Name, fullPrice: true)) : SalePrice(item.Name);
 
     public int SalePrice(string name)
     {
@@ -288,7 +295,7 @@ public sealed partial class ClientSession
         // works them out itself from Eloquence and the goods' Level; a separate command so GoodsInfo stays as it was)
         IEnumerable<string> discounts = shelf.OrderBy(pair => pair.Key).Select(pair => DiscountPercent(pair.Value.Name).ToString());
         IEnumerable<string> bonuses = Enumerable.Range(1, ViewId.CargoSlots)
-            .Select(slot => (Cargo.TryGetValue(slot, out ItemStack? stack) ? SaleBonusPercent(stack.Name) : 0).ToString());
+            .Select(slot => (Cargo.TryGetValue(slot, out ItemStack? stack) && !stack.Found ? SaleBonusPercent(stack.Name) : 0).ToString());
         Send(UiPackets.Custom($"GoodsDiscount {string.Join(' ', discounts)} / {string.Join(' ', bonuses)}"), "(goods discount)");
     }
 
@@ -322,6 +329,8 @@ public sealed partial class ClientSession
         {
             foreach (int slot in OwnSlots(view)!.Keys.Order().ToList()) PriceOwnItem(view, slot);
         }
+        if (ShopOpen && Character.ShipMine is { } mines)
+            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, MineSlot, new PropertyBag { ["ShowPrice"] = Sellable(mines.Name) ? SalePrice(mines) : 0 }), "(sale price)");
     }
 
     private void PriceOwnItem(int view, int slot)
@@ -339,7 +348,7 @@ public sealed partial class ClientSession
     {
         foreach ((int slot, ItemStack item) in Items.Where(pair => TradeGoods(pair.Value.Name)).OrderBy(pair => pair.Key).ToList())
         {
-            int target = CabinSlotFor(item.Name, item.Cost > 0);
+            int target = CabinSlotFor(item.Name, item.Cost > 0, item.Found);
             if (target == 0) continue;
             float unit = ItemCatalog.Weight(item.Name);
             int fits = unit <= 0 ? item.Amount : (int)Math.Clamp((ShipLoadMax - ShipLoad) / unit, 0, item.Amount);
@@ -348,7 +357,7 @@ public sealed partial class ClientSession
             {
                 item.Amount -= fits;
                 if (_inventorySent) Send(ViewPackets.UpdateItem(ViewId.BagItems, slot, new PropertyBag { ["Amount"] = item.Amount }), "(goods to the cabin)");
-                AddToCabin(target, new ItemStack { Name = item.Name, Photo = item.Photo, Amount = fits, Cost = item.Cost });
+                AddToCabin(target, new ItemStack { Name = item.Name, Photo = item.Photo, Amount = fits, Cost = item.Cost, Found = item.Found });
                 continue;
             }
             Items.Remove(slot);
@@ -411,7 +420,7 @@ public sealed partial class ClientSession
         foreach (int view in CarriedViews)
         {
             foreach (int slot in OwnSlots(view)!.Where(pair => pair.Value.Name == name)
-                .OrderBy(pair => Economy.ItemQuality.Distinct(pair.Value)).ThenBy(pair => pair.Key).Select(pair => pair.Key).ToList())
+                .OrderBy(pair => Economy.ItemQuality.Distinct(pair.Value)).ThenByDescending(pair => pair.Value.Found).ThenBy(pair => pair.Key).Select(pair => pair.Key).ToList())
             {
                 // plain copies go first, a crafted or worn one or a whistle with its pet last
                 if (count <= 0) return;
@@ -448,7 +457,7 @@ public sealed partial class ClientSession
 
     /// <summary>Puts <paramref name="amount"/> copies of a gear article on the Equipment page, one per slot. All or nothing:
     /// false (and nothing placed) when the copies do not all fit.</summary>
-    private bool ReceiveGear(string name, int photo, int amount, string note, ItemStack? quality = null, bool fullPrice = false)
+    private bool ReceiveGear(string name, int photo, int amount, string note, ItemStack? quality = null, bool fullPrice = false, bool found = false)
     {
         if (amount < 1 || GearRoom() < amount) return false;
         for (int i = 0; i < amount; i++)
@@ -456,7 +465,7 @@ public sealed partial class ClientSession
             const int view = ViewId.BagEquip;
             Dictionary<int, ItemStack> slots = Bags[view];
             int slot = FreeSlotIn(view);
-            slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = 1, FullPrice = fullPrice || quality?.FullPrice == true }, quality);
+            slots[slot] = WithQuality(new ItemStack { Name = name, Photo = photo, Amount = 1, FullPrice = fullPrice || quality?.FullPrice == true, Found = found || quality?.Found == true }, quality);
             Send(ViewPackets.AddItem(view, slot, ItemProperties(slots[slot], slot)), note);
             PriceOwnItem(view, slot);
         }
@@ -478,7 +487,7 @@ public sealed partial class ClientSession
                 stack.Amount = 1;
                 for (int i = 0; i < extra; i++)
                 {
-                    var copy = new ItemStack { Name = stack.Name, Photo = stack.Photo, Amount = 1, Cost = stack.Cost, FullPrice = stack.FullPrice };
+                    var copy = new ItemStack { Name = stack.Name, Photo = stack.Photo, Amount = 1, Cost = stack.Cost, FullPrice = stack.FullPrice, Found = stack.Found };
                     Dictionary<int, ItemStack> target = FreeSlotIn(ViewId.BagEquip) != 0 ? Bags[ViewId.BagEquip] : Items;
                     int free = FreeSlot(target, BagCapacity);
                     if (free != 0)
@@ -496,7 +505,9 @@ public sealed partial class ClientSession
 
     /// <summary>Right-click on gear: wears it (from the equipment tab, or from the article/item tabs where loot, mail, trades
     /// and quest rewards put it) or takes it off (from the equipped view back to the equipment tab).</summary>
-    public bool MoveGear(int view, int index)
+    /// <remarks>A pistol goes to the off hand beside a one-handed sword or falchion (ClientSession.DualWield.cs), unless
+    /// <paramref name="mainHand"/> asks for the weapon hand.</remarks>
+    public bool MoveGear(int view, int index, bool mainHand = false)
     {
         if (view is not (ViewId.BagEquip or ViewId.Equipped or ViewId.BagItems or ViewId.BagArticle)) return false;
         Dictionary<int, ItemStack> source = GearSlots(view);
@@ -526,9 +537,11 @@ public sealed partial class ClientSession
                     RefreshDurability(target, SecondBadgeSlot);
                 }
             }
+            else if (gear == 1 && !mainHand && GoesToOffHand(item.Name)) free = ViewId.OffHandSlot;
             else
             {
-                free = gear != 0 ? Bags[target].FirstOrDefault(pair => GearClass(pair.Value.Name) == gear).Key : 0;
+                if (gear == 1 && !ClearOffHandFor(item.Name)) return true;
+                free = gear != 0 ? Bags[target].FirstOrDefault(pair => pair.Key != ViewId.OffHandSlot && GearClass(pair.Value.Name) == gear).Key : 0;
                 if (free == 0) free = gear != 0 && !Bags[target].ContainsKey(gear) ? gear : FreeGearSlot(Bags[target]);
             }
         }
@@ -547,6 +560,7 @@ public sealed partial class ClientSession
             SystemMessage(target == ViewId.Equipped ? "There is no free equipment slot for this article." : "Your bag is full.", SystemMessageKind.Prompt);
             return true;
         }
+        ItemStack? offBefore = OffHandWeapon;
         source.Remove(index);
         Send(ViewPackets.RemoveItem(view, index), "(move gear)");
         if (GearSlots(target).Remove(free, out ItemStack? replaced))
@@ -559,6 +573,9 @@ public sealed partial class ClientSession
         GearSlots(target)[free] = item;
         Send(ViewPackets.AddItem(target, free, ItemProperties(item, free)), "(move gear)");
         RefreshDurability(target, free);
+        if (view == ViewId.Equipped) OffHandTakesOver();
+        // putting it on or off starts the reload afresh: no free shot by swapping
+        if (OffHandWeapon != offBefore) RestartOffHandReload();
         RefreshAppearance();
         RefreshStats();
         RefreshActionSet();
@@ -606,6 +623,12 @@ public sealed partial class ClientSession
             SystemMessage(sex == ItemSex.Female ? "This article is for female characters only." : "This article is for male characters only.", SystemMessageKind.Prompt);
             return false;
         }
+        // a profession outfit is for its profession only (0.70 tooltip line "Profession Requirement") [server text]
+        if (!ProfessionOutfits.Fits(name, Character.WorkRoute))
+        {
+            SystemMessage($"Only captains of this profession can wear this: {ProfessionOutfits.NameOf(ProfessionOutfits.RouteOf(name))}.", SystemMessageKind.Prompt);
+            return false;
+        }
         string skill = ItemCatalog.Find(name) is { } properties && properties.TryGetValue("NeedSkill", out object? needed) ? needed as string ?? "" : "";
         int level = ItemCatalog.Number(name, "NeedSkillLevel");
         if (skill.Length > 0 && SkillLevel(skill) < Math.Max(1, level))
@@ -647,7 +670,7 @@ public sealed partial class ClientSession
     {
         for (int slot = 4; slot <= ViewId.EquippedSlots; slot++)
         {
-            if (!worn.ContainsKey(slot) && !AccessoryCell(slot)) return slot;
+            if (!worn.ContainsKey(slot) && !AccessoryCell(slot) && slot != ViewId.OffHandSlot) return slot;
         }
         return 0;
     }
@@ -740,7 +763,12 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Low-level, Secondary and High-Level Antidote: cure the poison debuffs (ZhongDu, blood poisoning).</summary>
-    private static readonly HashSet<string> Antidotes = ["IDName00003655", "IDName00004325", "IDName00003659"];
+    internal static readonly HashSet<string> Antidotes = ["IDName00003655", "IDName00004325", AlchemistsAntidote, "IDName00003659"];
+
+    /// <summary>What Alchemy 44 makes: the English 0.70 name says "Secondary Antidote recipe", yet it is the finished medicine: its own
+    /// text in makingitem.ini says that it drives out poison, the recipe is IDName00003656, and two merchant tasks ask for bottles
+    /// of it. It cures as its twin IDName00004325 (decided 2026-12-26).</summary>
+    internal const string AlchemistsAntidote = "IDName00003657";
 
     public bool UseItem(int index)
     {
@@ -836,12 +864,14 @@ public sealed partial class ClientSession
 
     private int MostBuyable(ShopEntry entry)
     {
-        if (TradeGoods(entry.Name) && !MayTrade(entry.Name))
+        bool ordered = false;
+        if (TradeGoods(entry.Name) && !MayTrade(entry.Name) && !(ordered = CompanyOrder(entry.Name) > 0))
         {
             SystemMessage("Purchasing Skill Level insufficient, cannot Purchase the Goods!", SystemMessageKind.Prompt);
             return 0;
         }
         int room = RoomFor(entry.Name);
+        if (ordered) room = Math.Min(room, CompanyOrder(entry.Name));
         long most = Math.Min(room, entry.Cost > 0 ? Money / entry.Cost : room);
         if (most <= 0) SystemMessage(entry.Name == ProvisionItem && room > 0 ? "You do not have enough silver." : PurchaseRefusal(entry, 1), SystemMessageKind.Prompt);
         return (int)Math.Max(0, most);
@@ -849,11 +879,13 @@ public sealed partial class ClientSession
 
     /// <summary>Why so many cannot be bought: the ship's load with its numbers when the silver is there, else the client's own words.</summary>
     private string PurchaseRefusal(ShopEntry entry, int count)
-        => Money >= (long)entry.Cost * count && HoldRefusal(entry.Name, count, always: TradeGoods(entry.Name)) is { } full ? full : CannotAfford;
+        => TradeGoods(entry.Name) && !MayTrade(entry.Name) && CompanyOrder(entry.Name) is > 0 and int order && order < count && RoomFor(entry.Name) >= order
+            ? $"Your company's task needs only {order} more of these."
+            : Money >= (long)entry.Cost * count && HoldRefusal(entry.Name, count, always: TradeGoods(entry.Name)) is { } full ? full : CannotAfford;
 
     /// <summary>What a trader's buy offer for these goods would allow, without the refusal messages (0: refused, as
     /// MostBuyable; ignores the purse).</summary>
-    public int TradeGoodsOffer(string goods) => TradeGoods(goods) && !MayTrade(goods) ? 0 : RoomFor(goods);
+    public int TradeGoodsOffer(string goods) => TradeGoods(goods) && !MayTrade(goods) ? Math.Min(CompanyOrder(goods), RoomFor(goods)) : RoomFor(goods);
 
     private int RoomFor(string name)
     {
@@ -866,11 +898,32 @@ public sealed partial class ClientSession
         }
         if (TradeGoods(name))
         {
-            if (!Cargo.Values.Any(stack => stack.Name == name) && FreeSlot(Cargo, ViewId.CargoSlots) == 0) return 0;
+            if (CabinSlotFor(name, bought: true, found: false) == 0) return 0;
             return TradeRules.UnitsByWeight(name, ShipLoadMax - ShipLoad, MostAtOnce);
         }
         if (Unstackable(name)) return GearRoom();
         return HasRoomFor(name) ? MostAtOnce : 0;
+    }
+
+    /// <summary>Whether the shelf (shop, shipyard or another player's stall) still has the named article in that place; if not, the
+    /// player is told and nothing is bought. The client names what the question on the screen named (Trader, 2026-12-26).</summary>
+    public bool StandsOnShelf(int view, int index, string name)
+    {
+        string? there = view == ViewId.Booth ? BoothOwner()?._stall.GetValueOrDefault(index)?.Name
+            : _yard.TryGetValue(view, out List<string>? yard) ? yard.ElementAtOrDefault(index - 1)
+            : _shop.GetValueOrDefault(view)?.GetValueOrDefault(index)?.Name;
+        return Unmoved(there, name);
+    }
+
+    /// <summary>The same for an own article that is to be sold. The ship's fitted cells and the magazine have no such places.</summary>
+    public bool StandsInBag(int view, int index, string name)
+        => OwnSlots(view) is not { } slots || Unmoved(slots.GetValueOrDefault(index)?.Name, name);
+
+    private bool Unmoved(string? there, string name)
+    {
+        if (there == name) return true;
+        SystemMessage(ArticleMoved, SystemMessageKind.Prompt);
+        return false;
     }
 
     public bool BuyFromShop(int view, int index, int count)
@@ -921,7 +974,7 @@ public sealed partial class ClientSession
     private void AddBought(int view, int capacity, ShopEntry entry, int count, int cost)
     {
         Dictionary<int, ItemStack> slots = OwnSlots(view)!;
-        int slot = view == ViewId.Cargo ? CabinSlotFor(entry.Name, bought: cost > 0)
+        int slot = view == ViewId.Cargo ? CabinSlotFor(entry.Name, bought: cost > 0, found: false)
             : slots.FirstOrDefault(pair => pair.Value.Name == entry.Name && !Economy.ItemQuality.Distinct(pair.Value)).Key;
         if (slot == 0 || !slots.ContainsKey(slot))
         {
@@ -971,6 +1024,7 @@ public sealed partial class ClientSession
             SystemMessage("Take the article off before you sell it.", SystemMessageKind.Prompt);
             return true;
         }
+        if (view == SeaPackets.ShipEquipmentView) return SellFromShipCell(index, quantity);
         if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return true;
         if (PetProtected(item)) return true;
         if (!Sellable(item.Name))
@@ -1001,6 +1055,7 @@ public sealed partial class ClientSession
         TakeFrom(view, index, quantity, "(sold item)");
         CreditSale(price, quantity);
         MarketTraded(item.Name, quantity, sold: true);
+        CountSale(item, unit, quantity);
         if (profit > 0) GainSkillExperience("SKILL_SPEECHCRAFT", profit * Rule.Skills.EloquenceExperiencePerProfit);
         if (TradeGoods(item.Name)) RepriceMarket();
         RefreshLoad();
@@ -1105,7 +1160,7 @@ public sealed partial class ClientSession
         _seaShortcutsShown = AtSea;
         List<object[]> rows = ShownShortcuts
             .OrderBy(pair => pair.Key)
-            .Select(pair => new object[] { pair.Key, pair.Value.Kind, pair.Value.Name })
+            .Select(pair => new object[] { pair.Key, pair.Value.Kind, ShortcutName(pair.Value) })
             .ToList();
         if (rows.Count > 0) Send(TablePackets.Rows(GameTables.Shortcut, rows), "(shortcuts)");
         // each bar keeps its own page: the land page ashore, the sea page at sea
@@ -1157,6 +1212,8 @@ public sealed partial class ClientSession
         RehomeWornNets();
         RehomeWornTools();
         RehomeWornAccessories();
+        RehomeOffHand();
+        _offHandLoadedAt = GameClock.TickCount64 + Rule.Combat.OffHandReloadSeconds * 1000L;
         SettleStarterClothes(newCharacter);
     }
 
