@@ -59,17 +59,7 @@ public sealed class GroundDirectory
     {
         _context = context;
         _path = Path.Combine(Path.GetDirectoryName(context.Settings.Resolve(context.Settings.GuildsFile)) ?? ".", "ground-items.json");
-        List<GroundItem> saved = [];
-        try
-        {
-            if (AtomicFile.Read(_path) is { } text) saved = JsonSerializer.Deserialize<List<GroundItem>>(text, EmulatorSettings.Json) ?? [];
-        }
-        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error("Ground", $"Load failed: {exception.Message}");
-            Persistence.AtomicFile.Keep(_path);
-            return;
-        }
+        if (SaveFiles.Load<List<GroundItem>>(_path, EmulatorSettings.Json, "Ground") is not { } saved) return;
         List<GroundItem> kept = Settle(saved, context.Accounts.FindCharacter);
         foreach (GroundItem item in kept) Lay(item);
         var numbers = kept.Select(item => item.Number).ToHashSet();

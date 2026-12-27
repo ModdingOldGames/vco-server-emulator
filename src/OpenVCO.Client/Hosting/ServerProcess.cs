@@ -33,6 +33,25 @@ namespace OpenVCO.Client.Hosting
         public bool StopWithParent { get; set; }
 
         public TimeSpan StartTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+        /// <summary>Told the name of a save file that another program has locked, each time the starting server says that it waits
+        /// for it, and null when the start goes on (on a thread-pool thread).</summary>
+        public Action<string?>? WaitsForFile { get; set; }
+    }
+
+    /// <summary>The server did not start because of one of its save files. Nothing was changed.</summary>
+    public sealed class SaveFileStartException : InvalidOperationException
+    {
+        public SaveFileStartException(string file, bool damaged, string message) : base(message)
+        {
+            File = file;
+            Damaged = damaged;
+        }
+
+        /// <summary>Full path of the file.</summary>
+        public string File { get; }
+        /// <summary>False: another program holds it. True: the file with the characters is broken.</summary>
+        public bool Damaged { get; }
     }
 
     /// <summary>
@@ -42,6 +61,9 @@ namespace OpenVCO.Client.Hosting
     public sealed class ServerProcess : IDisposable
     {
         private static readonly Regex ReadyLine = new Regex(@"Ready list=(\d+) game=(\d+)", RegexOptions.Compiled);
+
+        private static readonly Regex WaitLine = new Regex(@"Waiting for a save file that another program has locked: (.+)$", RegexOptions.Compiled);
+        private static readonly Regex StoppedLine = new Regex(@"^Save file (locked|damaged): (.+)$", RegexOptions.Compiled);
 
         private readonly Process _process;
 
@@ -103,6 +125,12 @@ namespace OpenVCO.Client.Hosting
                 if (server != null) server.Output?.Invoke(e.Data);
                 else lock (early) early.Add(e.Data);
                 if (e.Data.Contains("Watching the game, process ")) watches = true;
+                if (server == null && options.WaitsForFile != null)
+                {
+                    Match wait = WaitLine.Match(e.Data);
+                    if (wait.Success) options.WaitsForFile(Path.GetFileName(wait.Groups[1].Value.Trim()));
+                    else if (e.Data.Contains(" is free again; the start goes on.")) options.WaitsForFile(null);
+                }
                 Match match = ReadyLine.Match(e.Data);
                 if (match.Success) ready.TrySetResult((int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value)));
             }
@@ -132,8 +160,17 @@ namespace OpenVCO.Client.Hosting
                     catch (InvalidOperationException)
                     {
                     }
+                    Match? stopped = null;
+                    // its last lines may still be on their way when it is gone
+                    for (int i = 0; i < 30 && stopped == null && SafeExitCode(process) is (4 or 5); i++)
+                    {
+                        lock (early) stopped = early.ConvertAll(line => StoppedLine.Match(line)).Find(match => match.Success);
+                        if (stopped == null) await Task.Delay(100).ConfigureAwait(false);
+                    }
                     string log;
                     lock (early) log = string.Join(Environment.NewLine, early);
+                    if (stopped != null)
+                        throw new SaveFileStartException(stopped.Groups[2].Value.Trim(), stopped.Groups[1].Value == "damaged", "server failed to start:" + Environment.NewLine + log);
                     throw new InvalidOperationException("server failed to start:" + Environment.NewLine + log);
                 }
             }

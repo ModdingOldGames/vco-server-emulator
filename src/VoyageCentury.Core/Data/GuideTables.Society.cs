@@ -181,7 +181,7 @@ public static partial class GuideTables
         {
             new object?[] { "Skill level needed by the founder (any one skill)", guild.FounderSkillLevel },
             new object?[] { "Founding fee (silver, becomes the first guild fund)", guild.CreationFee },
-            new object?[] { "Supporters in the founder's team (in no guild)", guild.RequireSupporters ? guild.Supporters : 0 },
+            new object?[] { "Supporters in the founder's team", guild.RequireSupporters ? guild.Supporters : 0 },
             new object?[] { "Members per guild level", guild.MemberLimit },
             new object?[] { "Open applications at once", GuildDirectory.ApplicantLimit },
             new object?[] { "Departments", GuildDirectory.DepartmentLimit },

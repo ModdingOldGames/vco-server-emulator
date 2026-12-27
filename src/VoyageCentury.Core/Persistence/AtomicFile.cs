@@ -24,7 +24,12 @@ public static class AtomicFile
     /// <summary>Milliseconds between the quick tries to replace a file; after them it is tried once a second.</summary>
     private static readonly int[] QuickTries = [15, 40];
     private const int LaterTryMilliseconds = 1000;
-    private const int ReadPatienceMilliseconds = 5000;
+    /// <summary>From then on a player is told what the start waits for.</summary>
+    private const int TellAfterMilliseconds = 3000, TellAgainMilliseconds = 10_000;
+
+    /// <summary>So long a file held by another program is waited for, all files of a start together. The game gives its server
+    /// three minutes to start.</summary>
+    public static TimeSpan ReadPatience { get; set; } = TimeSpan.FromSeconds(60);
 
     // One writer at a time, for all files.
     private static readonly object Gate = new();
@@ -32,8 +37,10 @@ public static class AtomicFile
     private static readonly Dictionary<string, Waiting> Waits = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>The lists on the disk -> the new versions they name.</summary>
     private static readonly Dictionary<string, List<string>> Lists = new(StringComparer.OrdinalIgnoreCase);
-    /// <summary>Files that could not be read or understood: they are kept under another name before anything is written there.</summary>
+    /// <summary>Files with a broken content: they are kept under another name before anything is written there.</summary>
     private static readonly HashSet<string> Unread = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Files read by <see cref="Prepare"/> and not asked for yet.</summary>
+    private static readonly Dictionary<string, string> Prepared = new(StringComparer.OrdinalIgnoreCase);
     private static long _number;
     private static bool _placing;
 
@@ -72,6 +79,7 @@ public static class AtomicFile
                 foreach ((string file, string text) in files)
                 {
                     string target = Path.GetFullPath(file);
+                    Prepared.Remove(target);
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                     string fresh = $"{target}.{number}.new";
                     written.Add((target, fresh));
@@ -97,36 +105,60 @@ public static class AtomicFile
         }
     }
 
-    /// <summary>The text of a save file in its newest version; null when there is none. A file held by another program is tried
-    /// for some seconds, for a save that counts as empty would soon be written over.</summary>
-    public static string? Read(string path)
+    /// <summary>Reads the files of a world before any of them is needed, so that none is found held in the middle of the game.</summary>
+    public static void Prepare(IEnumerable<string> files, CancellationToken cancellationToken = default)
     {
-        path = Path.GetFullPath(path);
-        for (int waited = 0; ; waited += 100)
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        foreach (string file in files.Select(Path.GetFullPath))
         {
+            string? text = Read(file, waited, fresh: true, cancellationToken);
+            lock (Gate)
+                if (text != null) Prepared[file] = text;
+        }
+    }
+
+    /// <summary>The text of a save file in its newest version; null when there is none. A file held by another program is waited
+    /// for (<see cref="ReadPatience"/>); then <see cref="SaveFileException"/>, for a save that counts as empty would soon be
+    /// written over.</summary>
+    public static string? Read(string path) => Read(Path.GetFullPath(path), System.Diagnostics.Stopwatch.StartNew(), fresh: false, default);
+
+    private static string? Read(string path, System.Diagnostics.Stopwatch waited, bool fresh, CancellationToken cancellationToken)
+    {
+        long tell = TellAfterMilliseconds;
+        for (bool told = false; ; )
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             try
             {
                 lock (Gate)
                 {
+                    if (Prepared.Remove(path, out string? prepared) && !fresh) return prepared;
                     Recover(Path.GetDirectoryName(path)!);
                     string file = Waits.TryGetValue(path, out Waiting? waiting) ? waiting.New : path;
-                    return File.Exists(file) ? File.ReadAllText(file) : null;
+                    string? text = File.Exists(file) ? File.ReadAllText(file) : null;
+                    if (told) Log.Info("Save", $"{Path.GetFileName(path)} is free again; the start goes on.");
+                    return text;
                 }
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                if (waited >= ReadPatienceMilliseconds)
+                if (waited.Elapsed >= ReadPatience)
+                    throw new SaveFileException(path, damaged: false,
+                        $"The server did not start, because another program keeps this save file locked: {path} ({exception.Message}) " +
+                        "Nothing was changed or lost. Close the program that uses the file (a backup, a virus scanner, a cloud folder, an editor) or restart the computer, then start the game again.", exception);
+                if (waited.ElapsedMilliseconds >= tell)
                 {
-                    Keep(path);
-                    throw;
+                    told = true;
+                    tell = waited.ElapsedMilliseconds + TellAgainMilliseconds;
+                    Log.Warn("Save", $"Waiting for a save file that another program has locked: {path}");
                 }
                 Thread.Sleep(100);
             }
         }
     }
 
-    /// <summary>The file could not be read or understood, and the server goes on without it: the next save does not write over
-    /// it but keeps it as "name.unreadable-date".</summary>
+    /// <summary>The content is broken, and the server goes on without it: the next save does not write over the file but keeps
+    /// it as "name.unreadable-date".</summary>
     public static void Keep(string path)
     {
         lock (Gate) Unread.Add(Path.GetFullPath(path));

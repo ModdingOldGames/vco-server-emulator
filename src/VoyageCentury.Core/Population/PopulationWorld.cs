@@ -122,13 +122,13 @@ public sealed class PopulationWorld
         foreach (MarketPort market in world.Gameplay.Ports)
         {
             NpcDefinition? trader = data.Npcs.Values
-                .Where(npc => npc.Shop != null && npc.Shop.ContainsKey(ViewId.TradeGoods) && market.Groups.Contains(npc.Scene / 1000) && npc.Event.Length == 0)
+                .Where(npc => npc.Shop != null && npc.Shop.ContainsKey(ViewId.TradeGoods) && world.Gameplay.PortOf(npc.Scene) == market && npc.Event.Length == 0)
                 .OrderBy(npc => npc.Scene % 1000).FirstOrDefault();
             if (trader == null || market.Produces.Count == 0) continue;
             world.Ports.Add(new TradePort { Market = market, Scene = trader.Scene, X = trader.X, Z = trader.Z });
         }
         foreach (NpcDefinition npc in data.Npcs.Values.Where(npc => npc.Event.Length == 0 && !data.Scenes.IsSea(npc.Scene)).OrderBy(npc => npc.Name == "Skill Tutor" ? 0 : 1))
-            world.CitySpots.TryAdd(npc.Scene / 1000, (npc.Scene, npc.X, npc.Z));
+            world.CitySpots.TryAdd(world.Gameplay.PlaceKey(npc.Scene), (npc.Scene, npc.X, npc.Z));
         foreach (QuestDefinition quest in QuestBook.For(settings).Quests)
         {
             // event quests too: the simulation offers them only inside their window (ActivitySimulator.EventQuestOpen)
@@ -173,11 +173,11 @@ public sealed class PopulationWorld
 
     /// <summary>The market port of a scene's group, else the nearest one by the scene group's number (a crude neighbour).</summary>
     public TradePort? PortNear(int scene)
-        => Ports.FirstOrDefault(port => port.Market.Groups.Contains(scene / 1000))
+        => Ports.FirstOrDefault(port => port.Market == Gameplay.PortOf(scene))
            ?? Ports.OrderBy(port => Math.Abs(port.Scene / 1000 - scene / 1000)).FirstOrDefault();
 
     public (int Scene, float X, float Z) CitySpot(int scene)
-        => CitySpots.TryGetValue(scene / 1000, out (int Scene, float X, float Z) spot) ? spot
+        => CitySpots.TryGetValue(Gameplay.PlaceKey(scene), out (int Scene, float X, float Z) spot) ? spot
             : CitySpots.Values.OrderBy(s => Math.Abs(s.Scene / 1000 - scene / 1000)).FirstOrDefault();
 
     /// <summary>World-map distance between two ports (the market model's units; cross-map = MarketRules.CrossMapDistance).</summary>

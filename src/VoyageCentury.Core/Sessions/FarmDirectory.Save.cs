@@ -58,20 +58,7 @@ public sealed partial class FarmDirectory
 
     private void Load()
     {
-        CropStore store;
-        try
-        {
-            if (Persistence.AtomicFile.Read(_path) is not { } saved) return;
-            store = JsonSerializer.Deserialize<CropStore>(saved, EmulatorSettings.Json) ?? new CropStore();
-        }
-        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error("Farm", $"Load failed: {exception.Message}");
-            // the next save must not write over a file that could not be read
-            try { File.Copy(_path, _path + ".unreadable", overwrite: true); }
-            catch (Exception copy) when (copy is IOException or UnauthorizedAccessException) { Log.Error("Farm", copy.Message); }
-            return;
-        }
+        if (Persistence.SaveFiles.Load<CropStore>(_path, EmulatorSettings.Json, "Farm") is not { } store) return;
         foreach ((string owner, Dictionary<string, int> crops) in store.Withered) _withered[owner] = new(crops);
         // a system clock set back must not make the crops younger
         long away = Math.Max(0, GameClock.UnixSeconds - store.SavedAt), now = Now;

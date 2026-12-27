@@ -566,7 +566,7 @@ public sealed class GameData
 
     /// <summary>CityName of a scene: its own rules.json entry, else the city of its port group, else "" (open ocean).</summary>
     public string CityKeyOf(int scene)
-        => Rules.CityNames.TryGetValue(scene, out string? key) ? key : CityKeys.TryGetValue(scene / 1000, out key) ? key : "";
+        => Rules.CityNames.TryGetValue(scene, out string? key) ? key : CityKeys.TryGetValue(scene, out key) || CityKeys.TryGetValue(scene / 1000, out key) ? key : "";
 
     /// <summary>The profession outfits the merchants sell; null while the setting is off (the default).</summary>
     public OutfitVendors? Outfits { get; init; }

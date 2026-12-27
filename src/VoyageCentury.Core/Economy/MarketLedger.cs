@@ -148,15 +148,7 @@ public sealed class MarketLedger
         _context = context;
         string guilds = context.Settings.Resolve(context.Settings.GuildsFile);
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "market.json");
-        try
-        {
-            if (Persistence.AtomicFile.Read(_path) is { } saved) _store = JsonSerializer.Deserialize<MarketStore>(saved, EmulatorSettings.Json) ?? new MarketStore();
-        }
-        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error("Market", $"Load failed: {exception.Message}");
-            Persistence.AtomicFile.Keep(_path);
-        }
+        _store = Persistence.SaveFiles.Load<MarketStore>(_path, EmulatorSettings.Json, "Market") ?? new MarketStore();
         if (!Equals(_store.Items.Comparer, StringComparer.Ordinal)) _store.Items = new(_store.Items, StringComparer.Ordinal);
         // trade goods have no player market (older ledgers recorded port trades of them)
         foreach (string goods in _store.Items.Keys.Where(TradeGood).ToList()) _store.Items.Remove(goods);

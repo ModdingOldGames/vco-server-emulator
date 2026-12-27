@@ -490,7 +490,8 @@ public sealed partial class ClientSession
         {
             Model = type.Model,
             Name = name,
-            Port = HerePort,
+            Port = DockHere,
+            Berth = BerthHere,
             SailCloth = Yard.Rules.SailClothOf(type),
             CannonName = Character.CannonName,
             GiftTier = giftTier,
@@ -576,7 +577,7 @@ public sealed partial class ClientSession
                 ["Amount"] = 1,
                 ["Pierage"] = 0,
                 ["ShipType"] = type.Name,
-                ["PortCity"] = PortShown(active || owned.Port.Length == 0 ? HerePort : owned.Port),
+                ["PortCity"] = PortShown(active ? HerePort : DockOf(owned)),
                 ["Level"] = type.Tier,
             })), "(docked ship)");
         }
@@ -597,9 +598,22 @@ public sealed partial class ClientSession
     /// </summary>
     internal static string PortShown(string port) => port.Equals("Alexander", StringComparison.OrdinalIgnoreCase) ? "Alexandria" : port;
 
-    /// <summary>A docked ship is taken out where she was left; ships of old saves without a port are anywhere.</summary>
+    /// <summary>The name the six New World ports share in a save (OwnedShip.Berth).</summary>
+    private const string NewWorldDock = "Cruz";
+
+    /// <summary>What a ship left here is saved with: OwnedShip.Port and OwnedShip.Berth.</summary>
+    private string DockHere => Gameplay.SharesGroup(PortScene) ? NewWorldDock : HerePort;
+    private string BerthHere => Gameplay.SharesGroup(PortScene) ? HerePort : "";
+
+    /// <summary>A docked ship is taken out where she was left; ships of old saves without a port are anywhere, those of old saves
+    /// in "Cruz" in any port of the New World.</summary>
     private bool DockedHere(OwnedShip owned)
-        => owned.Port.Length == 0 || owned.Port.Equals(HerePort, StringComparison.OrdinalIgnoreCase);
+        => owned.Port.Length == 0 || (owned.Port.Equals(DockHere, StringComparison.OrdinalIgnoreCase)
+            && (BerthHere.Length == 0 || owned.Berth.Length == 0 || owned.Berth.Equals(BerthHere, StringComparison.OrdinalIgnoreCase)));
+
+    /// <summary>The port a docked ship lies in: this one where she can be taken out here.</summary>
+    private string DockOf(OwnedShip owned)
+        => DockedHere(owned) ? HerePort : owned.Berth.Length > 0 && owned.Port == NewWorldDock ? owned.Berth : owned.Port;
 
     public void CloseDock()
     {
@@ -632,7 +646,7 @@ public sealed partial class ClientSession
         if (!DockedHere(docked))
         {
             // formatstring.ini [shipplace] "${0} is located at ${1:position}" (0.70)
-            SystemMessage($"{OwnedName(docked)} is located at {PortShown(docked.Port)}. She can be taken out of the dock there.");
+            SystemMessage($"{OwnedName(docked)} is located at {PortShown(DockOf(docked))}. She can be taken out of the dock there.");
             return;
         }
         if (HoldTooHeavyFor(docked) is { } heavy)
@@ -1024,7 +1038,7 @@ public sealed partial class ClientSession
         EnsureShipState();
         OwnedShip old = fleet[Character.ActiveShip];
         // the old flagship stays in this port's dock (NpcMenuStr NpcTxt00000009: "You can leave your other ships here")
-        old.Port = HerePort;
+        (old.Port, old.Berth) = (DockHere, BerthHere);
         old.Name = Character.ShipName;
         old.Hull = Character.ShipHull;
         old.Sail = Character.ShipSail;

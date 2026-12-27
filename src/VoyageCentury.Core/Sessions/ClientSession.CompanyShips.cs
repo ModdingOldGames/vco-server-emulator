@@ -183,7 +183,7 @@ public sealed partial class ClientSession
         bool sailing = place >= 0 && place == Character.ActiveShip;
         int owned = ship?.Grade ?? 0;
         SendCompanyShip("Window", new CompanyShipWindow(++_companyShipSerial, _companyShipNpc, line.Number, line.Company, Tr(company.Name), Tr(PortShown(HerePort)),
-            CompanyRankOf(line.Company), owned, ship == null ? "" : sailing ? ShipName : OwnedName(ship), ship == null ? "" : Tr(PortShown(sailing || ship.Port.Length == 0 ? HerePort : ship.Port)),
+            CompanyRankOf(line.Company), owned, ship == null ? "" : sailing ? ShipName : OwnedName(ship), ship == null ? "" : Tr(PortShown(sailing ? HerePort : DockOf(ship))),
             sailing, ship != null && LosesFittings(ship), owned < CompanyShips.Grades.Count ? owned + 1 : 0, Character.Fleet!.Count, Yard.Rules.FleetMax, Tr(company.JoinHint), ShipyardMaster(),
             ship != null ? ValuesOf(ship) : ValuesOf(ActiveShip) with { Grade = 0 }, CompanyShips.Grades.Select(grade => OfferOf(line, grade, ship)).ToList()));
     }
@@ -259,7 +259,7 @@ public sealed partial class ClientSession
         SetMoney(Money);
         ShowCompanyShip(sailing);
         PurchaseSound();
-        string name = sailing ? ShipName : OwnedName(ship), port = PortShown(bought ? ship.Port : HerePort);
+        string name = sailing ? ShipName : OwnedName(ship), port = PortShown(bought ? DockOf(ship) : HerePort);
         SystemMessage(bought ? $"The {name} is yours. She is waiting in the dock of {port}." : $"The {name} is now a company ship of grade {Roman(grade.Grade)}.");
         Log.Info(Tag, $"{Name} {(bought ? "buys" : "upgrades to")} grade {grade.Grade} of {line.Company}: {name} ({ship.Model}) for {grade.Silver} and {plan.Sum(taking => taking.Amount)} pieces; {ship.SilverPaid} paid for her so far");
         SendCompanyShip("Done", new CompanyShipDone(grade.Grade, bought, name, Tr(port)));
@@ -328,7 +328,7 @@ public sealed partial class ClientSession
         int place = CompanyShipPlace(line.Company);
         OwnedShip? old = place < 0 ? null : Character.Fleet![place];
         CompanyShipValues after = ValuesAfter(line, grade, old);
-        OwnedShip ship = old ?? new OwnedShip { Name = line.ShipName, Port = HerePort, CannonName = Character.CannonName, Company = line.Company };
+        OwnedShip ship = old ?? new OwnedShip { Name = line.ShipName, Port = DockHere, Berth = BerthHere, CannonName = Character.CannonName, Company = line.Company };
         sailing = place >= 0 && place == Character.ActiveShip;
 
         foreach (Taking taking in plan)

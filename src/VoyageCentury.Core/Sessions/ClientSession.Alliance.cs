@@ -34,8 +34,8 @@ public sealed partial class ClientSession
 
     private void RecordCityVisit(int scene)
     {
-        if (AtSea || scene % 1000 is not (1 or 2)) return;
-        string? city = GameplayData.For(Context.Settings).Ports.FirstOrDefault(p => p.Groups.Contains(scene / 1000))?.Place;
+        if (AtSea || (scene % 1000 is not (1 or 2) && !Gameplay.SharesGroup(scene))) return;
+        string? city = Gameplay.PortOf(scene)?.Place;
         city = city switch { "Alexander" => "Alexandria", "Zhigu" => "Zhigu(Tianjin)", "Tortue" => "Tortue City", _ => city };
         if (city == null || !Discoveries.Cities.TryGetValue(city, out var port) || Character.Discoveries.Contains(port.Id)) return;
         _ = AuthenticatedDiscoveries;

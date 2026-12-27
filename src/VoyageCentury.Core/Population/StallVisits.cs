@@ -95,12 +95,11 @@ public sealed class StallVisits
         {
             IReadOnlyList<(int Slot, string Item, int Price, int Remaining)> offers = stall.StallOffers;
             if (offers.Count == 0) continue;
-            int port = stall.Scene / 1000;
             var buyers = new List<(PopulationBot Bot, CharacterRecord Record)>();
             foreach (PopulationBot bot in bots)
             {
                 if (bot.Tier != BotTier.Abstract || !bot.Online || bot.Activity is null or { Kind: ActivitySimulator.Offline } || bot.Activity.AtSea) continue;
-                if (bot.Activity.Scene / 1000 != port || recordOf(bot) is not { } record) continue;
+                if (!_world.Gameplay.SamePort(bot.Activity.Scene, stall.Scene) || recordOf(bot) is not { } record) continue;
                 buyers.Add((bot, record));
             }
             if (buyers.Count == 0) continue;

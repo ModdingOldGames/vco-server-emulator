@@ -103,7 +103,7 @@ public sealed partial class ClientSession
     public string SeaPlaceName(int offshoreScene)
     {
         int group = offshoreScene / 1000;
-        MarketPort? port = GameplayData.For(Context.Settings).Ports.FirstOrDefault(p => p.Groups.Contains(group));
+        MarketPort? port = Gameplay.PortOf(offshoreScene);
         if (port != null && port.Place.Length > 0) return port.Place;
         foreach (int scene in new[] { group * 1000 + 2, group * 1000 + 1, offshoreScene })
         {

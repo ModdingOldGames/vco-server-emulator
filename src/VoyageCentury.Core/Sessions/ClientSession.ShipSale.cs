@@ -60,7 +60,7 @@ public sealed partial class ClientSession
                 active ? Character.CannonsLeft + Character.CannonsRight : owned.CannonsLeft + owned.CannonsRight,
                 owned.LevelMove, owned.LevelFight, owned.LevelLoad,
                 ShipSale.Price(Yard, owned, type.Tier), mode == FleetListSell ? SaleRefusal(order[i]).Code : "",
-                PortShown(active || owned.Port.Length == 0 ? HerePort : owned.Port), type.Name, owned.Color, active ? Character.SailCloth : owned.SailCloth,
+                PortShown(active ? HerePort : DockOf(owned)), type.Name, owned.Color, active ? Character.SailCloth : owned.SailCloth,
                 (active ? ShipName : OwnedName(owned)).Replace('\b', ' '),
             ];
             parts.Add(string.Join(',', cells));
@@ -95,7 +95,7 @@ public sealed partial class ClientSession
         if (AtSea || Gameplay.ShipyardOf(Scene) == null) return ("yard", "Ships are sold at a shipyard, in port.");
         if (Character.Fleet.Count <= 1) return ("last", "You can't sell your last ship.");
         if (place == Character.ActiveShip) return ("active", "You can't sell your flagship. Take another ship out of the dock first.");
-        if (!DockedHere(owned)) return ("port", $"{OwnedName(owned)} is located at {PortShown(owned.Port)}. She can only be sold there.");
+        if (!DockedHere(owned)) return ("port", $"{OwnedName(owned)} is located at {PortShown(DockOf(owned))}. She can only be sold there.");
         foreach ((string gun, int count) in GunsAboard(owned))
             if (CannonStowRefusal(gun, count) is { } full) return ("guns", $"Her cannons have to come off first. {full}");
         if ((long)Money + ShipSale.Price(Yard, owned, ShipTypeOf(owned).Tier) > Rule.Economy.SilverCap)

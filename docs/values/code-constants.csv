@@ -229,7 +229,7 @@ gathering,src/VoyageCentury.Core/Data/Gameplay.cs,SpCost,4,unknown,unknown,4,bbo
 gathering,src/VoyageCentury.Core/Data/Gameplay.cs,ToolWear,1,unknown,unknown,unknown,estimate,Gameplay.cs comment [estimate],tool lifetime set by DFGMax,-
 guild,src/VoyageCentury.Core/Data/GameRules.cs,FounderSkillLevel,11,unknown,11,unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],any skill Lv 11 to found,-
 guild,src/VoyageCentury.Core/Data/GameRules.cs,CreationFee,100000,unknown,100000,unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],guild fee,-
-guild,src/VoyageCentury.Core/Data/GameRules.cs,Supporters,4,unknown,4 (5-person party),unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],founder + 4 in the party,-
+guild,src/VoyageCentury.Core/Data/GameRules.cs,Supporters,4,unknown,4 (5-person party),unknown,period-source,data/game/rules.json Sources Guild: Sina 215950 [high],"founder + 4 in the party, who belong to no guild; ours: a bot also signs when its guild has only bots in it, and bots without a guild join the new one",2026-12-27
 guild,src/VoyageCentury.Core/Data/GameRules.cs,SilverPerContribution,500,unknown,500,unknown,period-source,Zephyrus guild forum 2008-02-16 [medium],one contribution point per 500 silver,-
 guild,src/VoyageCentury.Core/Data/GameRules.cs,TaskBase,16,unknown,unknown,unknown,period-source,Zephyrus forum tables (mark03 2008-02-29) [medium: worked out],task size 16 - n,-
 guild,src/VoyageCentury.Core/Data/GameRules.cs,TaskContributionPerLevel,50,unknown,50,unknown,period-source,Zephyrus forum 2008-02-29 [medium],50 n contribution per task level,-

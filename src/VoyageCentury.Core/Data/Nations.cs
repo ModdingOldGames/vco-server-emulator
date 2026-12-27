@@ -18,7 +18,7 @@ public static class Nations
     public static string OfScene(GameplayData gameplay, SeaTrafficRules traffic, NobilityRules rules, int scene)
     {
         int group = scene / 1000;
-        MarketPort? port = gameplay.Ports.FirstOrDefault(p => p.Groups.Contains(group));
+        MarketPort? port = gameplay.PortOf(scene);
         if (port != null && traffic.Nations.TryGetValue(port.Place, out string? nation)) return nation;
         return rules.GroupNations.TryGetValue(group, out string? other) ? other : "";
     }

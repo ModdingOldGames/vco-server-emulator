@@ -315,7 +315,7 @@ A population bot is an account with a saved character like any player's. That is
 * auction lots carry the bot's name as seller, a real buyer pays into the bot's bank (`Systems070Directory.PaySeller`),
   unsold lots come back to the bot by parcel; the bot banks and collects them on its next errand;
 * guilds: bots found guilds (paying the fee) and join bot guilds, apply to open player guilds (a leader accepts them as any
-  applicant), and donate to the guild fund (`GuildDirectory.Found`, `AddFund`);
+  applicant), and donate to the guild fund (`GuildDirectory.Found`, `AddFund`); in a captain's team they sign for a new guild (`GuildDirectory.MaySign`): those without a guild join it, those of a bots' guild are witnesses;
 * mail: letters to a bot land in its record; on its next errand the bot reads them and writes back.
 
 ### Abstract simulation (`ActivitySimulator`)

@@ -132,7 +132,7 @@ public sealed partial class CodexBook
             foreach (MarketPort port in producers.OrderBy(p => p.Place, StringComparer.Ordinal))
             {
                 int group = port.Groups.FirstOrDefault();
-                string place = group > 0 ? LinkTo("scene", (group * 1000 + 2).ToString(CultureInfo.InvariantCulture), port.Place) : port.Place;
+                string place = group > 0 ? LinkTo("scene", (port.Scenes.Count > 0 ? port.Scenes[0] : group * 1000 + 2).ToString(CultureInfo.InvariantCulture), port.Place) : port.Place;
                 Li(b, port.Produces.TryGetValue(key, out int price) && price > 0 ? $"{place} ({N(price)} silver)" : place);
                 sources++;
             }
@@ -411,12 +411,12 @@ public sealed partial class CodexBook
                 Kv(b, "Floor bosses also drop", string.Join(", ", inst.FloorBossLoot.Select(d => ItemLink(d.Item) + " (" + d.ChancePercent.ToString(CultureInfo.InvariantCulture) + "%)")) + ", in a team copy");
             if (inst.Entry > 0) { Kv(b, "Entrance", SceneLink(inst.Entry)); if (_scenes.TryGetValue(inst.Entry, out SceneInfo? e)) Go(b, new CodexGo { Name = e.Name, Scene = e.Id, X = e.SpawnX, Z = e.SpawnZ }, "Go to the entrance"); }
         }
-        if (_gameplay.ShipyardOf(scene) is { } yard && scene % 1000 == 2)
+        if (_gameplay.ShipyardOf(scene) is { } yard && (yard.Scenes.Count > 0 ? yard.Scenes.Contains(scene) : scene % 1000 == 2))
         {
             H(b, "Shipyard");
             Kv(b, "Ships up to tier", yard.MaxTier.ToString(CultureInfo.InvariantCulture));
         }
-        if (_gameplay.PortOf(scene) is { } port && port.Produces.Count > 0 && scene % 1000 == 2)
+        if (_gameplay.PortOf(scene) is { } port && port.Produces.Count > 0 && (port.Scenes.Count > 0 ? port.Scenes.Contains(scene) : scene % 1000 == 2))
         {
             H(b, "Market: local goods");
             Lines(b, port.Produces.Where(p => ItemShown(p.Key)).OrderBy(p => Name(p.Key), StringComparer.Ordinal).Select(p => ItemLink(p.Key) + (p.Value > 0 ? " (" + N(p.Value) + ")" : "")));
@@ -535,7 +535,7 @@ public sealed partial class CodexBook
         foreach (ShipyardPort yard in yards.OrderBy(y => y.Place, StringComparer.Ordinal))
         {
             int group = yard.Groups.FirstOrDefault();
-            Li(b, group > 0 ? LinkTo("scene", (group * 1000 + 2).ToString(CultureInfo.InvariantCulture), yard.Place) : yard.Place);
+            Li(b, group > 0 ? LinkTo("scene", (yard.Scenes.Count > 0 ? yard.Scenes[0] : group * 1000 + 2).ToString(CultureInfo.InvariantCulture), yard.Place) : yard.Place);
         }
         var steps = _ships.Rebuilds.Where(r => r.Tier > s.Tier).OrderBy(r => r.Tier).Take(4).ToList();
         if (steps.Count > 0)

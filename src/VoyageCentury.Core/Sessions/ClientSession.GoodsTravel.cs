@@ -41,7 +41,7 @@ public sealed partial class ClientSession
     /// Within the same city nothing is carried anywhere.</summary>
     private bool GoodsForbidJourney(int scene)
     {
-        if (!BoughtGoodsAboard || scene / 1000 == Scene / 1000) return false;
+        if (!BoughtGoodsAboard || Gameplay.SamePort(scene, Scene)) return false;
         SystemMessage("You can't travel this way with trade goods aboard. Sell them or sail.", SystemMessageKind.Prompt);
         return true;
     }

@@ -13,6 +13,14 @@ Planned work that is decided but not yet scheduled into a build.
 7. **"Vegetables is all the rage" (seen 2026-12-27).** The fashion news puts "is" behind every ware; plural wares need "are".
 8. **Quint's Guard Captain drops "Advanced Hide" (seen 2026-12-27).** He is a man; his spoils should fit.
 
+## Founding a guild with bots (branch guild-founding)
+
+- **Bots sign for a new guild (Soldier96 2026-12-27, done).** The four supporters had to belong to no guild, but most bots of total
+  level 25 or more (nine in ten from level 50) serve a guild of bots, so a captain with four bots was turned away with a sentence that didn't say why. A bot whose
+  guild has only bots in it now signs as a witness and stays there; bots without a guild join the new one at once. The refusal says how
+  many supporters are missing and names who is bound to another guild. *For the release notes:* "You can found a guild with four bots in
+  your team again: bots of a bots' guild sign as witnesses, bots without a guild join yours at once. Thanks to Soldier96."
+
 ## Bundle-5: ships in port
 
 - **The own ship at anchor wears her fittings (Soldier96 2026-12-26, done).** The fleet view (ClientSession.Fleet.cs FleetShipDetails), from
@@ -282,6 +290,14 @@ With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes abou
   - "The masts and helms of Ship-building have a use: a shipwright fits a mast (+3 % sail health) and a helm (+3 % rate of turn) of your ship's level, free of charge, in port. They last until her next rebuild and are never needed for one."
   - Our own rule: no 0.70 source says what the finished parts were for. Price: twice the materials, before that a piece cost less than its timber and metal.
   - "The Level 9 Mast and Helm need Ship-building 81, between level 8 (71) and level 10 (91). The original list says 11, a typo."
+- **The six ports of the New World are six ports (2026-12-27, done on `fix-newworld-ports`, for 0.3.1).** They share scene group 1603, and
+  every lookup by group found Cruz. Ports are now looked up by scene first (`GameplayData.PortOf`, `ShipyardOf`, `SamePort`; `Scenes` in
+  economy.json and shipyards.json). A ship left there is still saved with the port "Cruz", so that an older program finds her, and with
+  her real port in `Berth`. Still by group: the bots that play as clients (OpenVCO.Bots, WorldAtlas.PortOf). *For the release notes:*
+  "The six ports of the New World are six ports again. The game took them all for Cruz: no shipyard could rebuild a ship to level 11 or
+  12, and all six had one dock and one market. Ships already docked there can be fetched in any of the six."
+  Known fault for the same release text: "Known fault: the trade route window and its autopilot still treat the six ports of the New World
+  as one, so a route can lead to the wrong one of them. Auto Navigate (Ctrl+N) finds the right port."
 - **Profession outfits in shops, as an option (done on `outfit-vendors-1226`, owner's decision 2026-12-26).** Off by default; docs/outfit-vendors.md.
   *For the release notes, thanks to Soldier96:* "New option in the launcher: 'Profession outfits in shops'. It is off unless you choose
   it. Switched on, merchants in fourteen cities sell the outfits of the five professions for silver, at a high price, and other

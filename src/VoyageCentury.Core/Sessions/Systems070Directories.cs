@@ -142,15 +142,7 @@ public sealed class Systems070Directory
         _context = context;
         string guilds = context.Settings.Resolve(context.Settings.GuildsFile);
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "systems070.json");
-        try
-        {
-            if (Persistence.AtomicFile.Read(_path) is { } saved) _store = JsonSerializer.Deserialize<Systems070Store>(saved, SavedText.Json) ?? new Systems070Store();
-        }
-        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error("Systems070", $"Load failed: {exception.Message}");
-            Persistence.AtomicFile.Keep(_path);
-        }
+        _store = Persistence.SaveFiles.Load<Systems070Store>(_path, SavedText.Json, "Systems070") ?? new Systems070Store();
         _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_store, EmulatorSettings.Json));
         if (OwnedFullPrice.Apply(_store, seller => context.Accounts.AccountOf(seller) is { } account && context.Settings.IsBotAccount(account))) Save();
         if (DrawingRefund.Apply(_store, context.Accounts, context.Settings.IsBotAccount, context.Data.Rules.Economy.SilverCap)) Save();

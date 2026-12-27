@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenVCO.ContentGen;
 
@@ -6,6 +7,8 @@ public sealed class PortOut
 {
     public string Place { get; set; } = "";
     public List<int> Groups { get; set; } = new();
+    /// <summary>Its own scenes, for a port whose scene group holds other ports too (New World).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<int>? Scenes { get; set; }
     public int Map { get; set; }
     public float X { get; set; }
     public float Z { get; set; }
@@ -18,6 +21,8 @@ public sealed class YardOut
 {
     public string Place { get; set; } = "";
     public List<int> Groups { get; set; } = new();
+    /// <summary>As PortOut.Scenes.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<int>? Scenes { get; set; }
     public int MaxTier { get; set; }
     /// <summary>Hull models this shipyard sells (Generator.Ships.cs).</summary>
     public List<int> Ships { get; set; } = new();
@@ -79,6 +84,7 @@ public sealed partial class Generator
             {
                 Place = place,
                 Groups = _scenes.Values.Where(s => s.Place == place && s.Group != 1000).Select(s => s.Group).Distinct().OrderBy(g => g).ToList(),
+                Scenes = OwnScenes(place),
                 Tier = Curated.Tier(place),
             };
             if (positions.TryGetValue(place, out var at)) (port.Map, port.X, port.Z) = at;
@@ -96,6 +102,11 @@ public sealed partial class Generator
         _ports.Sort((a, b) => string.CompareOrdinal(a.Place, b.Place));
     }
 
+    /// <summary>The six New World ports are scenes of one group (1603), so their group does not tell them apart: without this the
+    /// server took all of them for Cruz, with its prices, its dock and its shipyard, and no port rebuilt to level 11 or 12.</summary>
+    private List<int>? OwnScenes(string place)
+        => NewWorldPlaces.Contains(place) ? _scenes.Values.Where(s => s.Place == place && s.Group == 1603).Select(s => s.Id).OrderBy(id => id).ToList() : null;
+
     private void BuildShipyards()
     {
         BuildShipCatalogue();
@@ -109,6 +120,7 @@ public sealed partial class Generator
             {
                 Place = place,
                 Groups = _scenes.Values.Where(s => s.Place == place && s.Group != 1000).Select(s => s.Group).Distinct().OrderBy(g => g).ToList(),
+                Scenes = OwnScenes(place),
                 MaxTier = Math.Clamp(2 + tier, 2, 8),
                 Ships = ShipsSoldAt(place),
                 Source = $"shipyard boss NPC {yard.First().Id}; max ship tier 2 + region band {tier} [low: no 2007 source lists ships per port]; "

@@ -236,6 +236,37 @@ public sealed class PetTests
         Assert.Null(OnServer(client, s => s.ActivePet));
     }
 
+    /// <summary>A click attacks the fox and he walks up to it; the food used on that way holds him where he stands.</summary>
+    [ClientInstallFact]
+    public async Task A_capture_begun_while_walking_up_to_attack_is_not_broken_by_the_attack()
+    {
+        using GameClient client = await JoinAsync("petwalker");
+        await GoAsync(client, AthensSuburb);
+        (MonsterDefinition fox, float x, float z) = Fox();
+        int catchSeconds = Pets.Rules.CatchSeconds;
+        try
+        {
+            Pets.Rules.CatchSeconds = 3;
+            (float X, float Z) from = OnServer(client, s =>
+            {
+                s.CaptureRoll = () => 0;
+                s.GiveItem(CanineFood, 1);
+                s.TeleportTo(x + 8, z);
+                s.StartAutoAttack(fox);
+                Assert.True(s.Mover!.SecondsLeft > 0f, "he did not set out");
+                int slot = s.Items.First(i => i.Value.Name == CanineFood).Key;
+                Assert.True(s.StartCapture(fox, Pets.ByTamable[fox.Id], slot, Pets.Item(CanineFood)!), "no capture");
+                return s.Mover.Now();
+            });
+            Assert.True(await HearAsync(client, "You tamed a Red Fox"), "not tamed");
+            Assert.Equal(from, OnServer(client, s => s.Mover!.Now()));
+        }
+        finally
+        {
+            Pets.Rules.CatchSeconds = catchSeconds;
+        }
+    }
+
     [ClientInstallFact]
     public async Task Moving_breaks_a_capture_and_a_failed_roll_uses_up_the_food()
     {

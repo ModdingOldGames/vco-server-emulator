@@ -101,7 +101,7 @@ public sealed partial class ClientSession
     // in client catalogue order [estimate]. Never require a telescope on a beach.
     private DiscoveryDefinition? LocalShell()
     {
-        var port = GameplayData.For(Context.Settings).Ports.FirstOrDefault(p => p.Groups.Contains(Scene / 1000));
+        var port = Gameplay.PortOf(Scene);
         if (port == null) return null;
         int section = port.Place switch
         {

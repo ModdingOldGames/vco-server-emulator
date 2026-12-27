@@ -147,6 +147,13 @@ catch (InvalidOperationException exception) when (exception.Message.StartsWith("
     Console.Error.WriteLine(exception.Message);
     return 2;
 }
+catch (VoyageCentury.Core.Persistence.SaveFileException exception)
+{
+    // the game reads this line (OpenVCO.Client ServerProcess) and says it in the player's language
+    Log.Error("Save", exception.Message);
+    Console.Error.WriteLine($"{(exception.Damaged ? "Save file damaged" : "Save file locked")}: {exception.File}");
+    return exception.Damaged ? 5 : 4;
+}
 
 PlayerBotHost? playerBots = PlayerBotHost.Start(server, stopping.Token);
 

@@ -53,7 +53,7 @@ and choose **Found a guild**. You need:
 |---|---|
 | Skill level needed by the founder (any one skill) | 11 |
 | Founding fee (silver, becomes the first guild fund) | 100,000 |
-| Supporters in the founder's team (in no guild) | 4 |
+| Supporters in the founder's team | 4 |
 | Members per guild level | 20 |
 | Open applications at once | 30 |
 | Departments | 5 |
@@ -61,9 +61,10 @@ and choose **Found a guild**. You need:
 <!-- /gen -->
 
 1. Raise any one skill to the founder's level.
-2. Form a team with the required supporters (none of them in a guild) and come to the Guild Manager as its leader.
+2. Form a team with the required supporters and come to the Guild Manager as its leader. A supporter belongs to no guild. A bot also counts when its guild has only bots in it: it signs as a witness and stays there.
 3. Pay the fee. It goes into the new guild's fund *(guide)*.
 4. Choose the name (no spaces), a flag and the tenet in the founding window.
+5. Bots in your team who have no guild join the new one at once. They may leave or be dismissed like any member.
 
 To join an existing guild, choose **Join a guild** at any Guild Manager and apply to one from the list. The guild's
 officers accept or turn you away; an application to a new guild withdraws your older ones.

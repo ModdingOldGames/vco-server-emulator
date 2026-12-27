@@ -558,7 +558,7 @@ public sealed partial class SeaWorld
         {
             int group = session.Scene / 1000;
             if (Combat.Regions.FirstOrDefault(r => r.Groups.Contains(group)) is { } island) return island;
-            MarketPort? port = ports.FirstOrDefault(p => p.Groups.Contains(group));
+            MarketPort? port = GameplayData.For(_context.Settings).PortOf(session.Scene);
             if (port == null) return null;
             SeaRegion? own = Combat.Regions.FirstOrDefault(r => r.Ports.Contains(port.Place, StringComparer.OrdinalIgnoreCase));
             if (own != null) return own;

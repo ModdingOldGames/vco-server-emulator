@@ -606,6 +606,10 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         ClearRoute();
         Mover.MoveTo(x, z);
+        // The clip ended the walk up to the target: an attack that still runs sets out again with its next tick. A special
+        // skill used on the way left the player standing until the target moved or was clicked again. A capture begun on the
+        // way is no pause of the attack: he must not move.
+        if (AutoAttackTarget != 0 && !Capturing) _approachX = _approachZ = float.NaN;
         if (_offHandBlow) AnnounceOffHandBlow(attack);
         if ((faceAt ?? (attack ? CombatTargetAt() : null)) is { } target) Mover.Face(target.X, target.Z);
         int facing = Mover.HeadingNow();

@@ -21,7 +21,7 @@ public sealed class ServerProcessTests
 #endif
 
     /// <summary>The server built with these tests (a build-only project reference), not whichever build happens to lie around.</summary>
-    private static readonly string ServerDll = Path.Combine(TestEnvironment.RepositoryRoot, "src", "VoyageCentury.Server", "bin", Configuration, "net9.0", "VoyageCentury.Server.dll");
+    internal static readonly string ServerDll = Path.Combine(TestEnvironment.RepositoryRoot, "src", "VoyageCentury.Server", "bin", Configuration, "net9.0", "VoyageCentury.Server.dll");
 
     [Fact]
     public void Log_file_defaults_keep_packet_dumps_out_and_cap_the_size_in_new_and_shipped_settings()

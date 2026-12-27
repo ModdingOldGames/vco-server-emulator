@@ -1367,13 +1367,17 @@ public sealed class BotPopulation : IAsyncDisposable
     /// A real player added &lt;paramref name="name"/&gt; to their friend list: an ephemeral crowd bot becomes a persistent
     /// population character (saved with the others, logs in and out and progresses from here on). True when it was one.
     /// </summary>
-    public bool Befriend(string name)
+    public bool Befriend(string name) => Bot(name) is { Ephemeral: true } && Keep(name, "befriended: stays in the world");
+
+    /// <summary>Notes what ties a bot to a player; a crowd bot becomes a persistent character by it. True when it was one.</summary>
+    public bool Keep(string name, string why)
     {
-        if (Bot(name) is not { Ephemeral: true } bot) return false;
+        if (Bot(name) is not { } bot) return false;
+        bot.Note(why, Now);
+        if (!bot.Ephemeral) return false;
         bot.Ephemeral = false;
         bot.CrowdFor = "";
-        bot.Note("befriended: stays in the world", Now);
-        Log.Info(Tag, $"ephemeral {bot.Name} befriended: now persistent");
+        Log.Info(Tag, $"ephemeral {bot.Name} ({why}): now persistent");
         SaveStore();
         return true;
     }
@@ -1489,19 +1493,7 @@ public sealed class BotPopulation : IAsyncDisposable
 
     // ------------------------------------------------------------------ persistence and reports
 
-    private static PopulationStore Load(string path)
-    {
-        try
-        {
-            if (AtomicFile.Read(path) is { } saved) return JsonSerializer.Deserialize<PopulationStore>(saved, EmulatorSettings.Json) ?? new PopulationStore();
-        }
-        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error(Tag, $"Load failed: {exception.Message}");
-            AtomicFile.Keep(path);
-        }
-        return new PopulationStore();
-    }
+    private static PopulationStore Load(string path) => SaveFiles.Load<PopulationStore>(path, EmulatorSettings.Json, Tag) ?? new PopulationStore();
 
     private void SaveStore()
     {

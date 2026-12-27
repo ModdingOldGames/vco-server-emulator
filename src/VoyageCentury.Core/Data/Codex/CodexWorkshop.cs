@@ -23,7 +23,7 @@ public sealed partial class CodexBook
     {
         if (scene == from) return 0;
         string place = PlaceOf(scene);
-        if (scene / 1000 == from / 1000 || place == PlaceOf(from)) return 1;
+        if (_gameplay.SamePort(scene, from) || place == PlaceOf(from)) return 1;
         MarketPort? Port(int s, string name) => _gameplay.PortOf(s) ?? _gameplay.Ports.Find(p => p.Place == name);
         if (Port(scene, place) is not { } there) return 1_000_000;
         (int map, float hx, float hz) = Port(from, PlaceOf(from)) is { } here ? (here.Map, here.X, here.Z) : (from, x, z);

@@ -242,7 +242,7 @@ public sealed class FarmSaveTests
             Assert.Empty(FarmDirectory.Of(server.Context).OwnedBy(Owner));
             Sow(server, 0, 0);
         }
-        Assert.Equal("{ broken", File.ReadAllText(path + ".unreadable"));
+        Assert.Equal("{ broken", File.ReadAllText(Assert.Single(Directory.GetFiles(work, "crops.json.unreadable-*"))));
         Assert.Contains(Owner, File.ReadAllText(path));
     }
 

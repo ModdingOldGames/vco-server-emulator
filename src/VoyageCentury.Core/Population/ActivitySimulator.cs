@@ -2172,13 +2172,13 @@ public sealed partial class ActivitySimulator
         TradePort? from = _world.PortNear(record.Scene);
         if (from == null) return null;
         TradePort? to = _world.Gameplay.Shipyards.Where(yard => ShipRebuildRules.YardRebuilds(rules, step, yard.Place))
-            .SelectMany(yard => _world.Ports.Where(port => yard.Groups.Contains(port.Scene / 1000)))
+            .SelectMany(yard => _world.Ports.Where(port => _world.Gameplay.ShipyardOf(port.Scene) == yard))
             .OrderBy(port => _world.Distance(from, port)).ThenBy(port => port.Scene).FirstOrDefault();
         if (to == null) return null;
         if (to == from)
         {
             // the yard is in this port's town: walk over (unless the bot already stands in that town)
-            if (record.Scene / 1000 == to.Scene / 1000) return null;
+            if (_world.Gameplay.SamePort(record.Scene, to.Scene)) return null;
             return Place(Errand, (to.Scene, to.X + random.Next(-3, 4), 0, to.Z + random.Next(-3, 4)), at, at + random.Next(120, 300));
         }
         PopulationActivity voyage = Sail(record, from, to, at);
@@ -2385,7 +2385,7 @@ public sealed partial class ActivitySimulator
         if (record.Guild.Length > 0)
         {
             Guild? own = GuildDirectory.Find(_context, record.Guild);
-            if (own == null) { record.Guild = ""; return; }
+            if (own?.Member(record.Name) == null) { record.Guild = ""; return; } // disbanded, or dismissed while it was away
             // guilds bots founded before GUILD-01 kept the generic tenet and no symbol: give them both once
             if (own.Members.FirstOrDefault(m => m.Duty == GuildDuty.Leader)?.Name == record.Name && own.Tenet.EndsWith(". All sailors welcome.", StringComparison.Ordinal))
             {

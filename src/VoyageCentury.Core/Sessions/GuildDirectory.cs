@@ -110,10 +110,16 @@ public static class GuildDirectory
     public const int LastFlag = 31;
     public const int FounderContribution = 100;
 
-    private static List<Guild>? _guilds;
-    private static string _path = "";
-    // the characters the guild file is written with: those of the server that asked last
-    private static Persistence.AccountRepository? _accounts;
+    /// <summary>The guilds of one world, with the characters they are saved with. (One list for the whole process gave the second
+    /// server of a test run the guilds of the first.)</summary>
+    private sealed class World
+    {
+        public List<Guild> Guilds = [];
+        public Persistence.AccountRepository.Companion? File;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Persistence.AccountRepository, World> Worlds = new();
+    // the file of the world that asked last
     private static Persistence.AccountRepository.Companion? _file;
 
     public static void Configure(ServerContext context)
@@ -132,13 +138,27 @@ public static class GuildDirectory
         if (session.Money < rules.CreationFee)
             return $"Founding a guild costs {rules.CreationFee} silver coins. You carry only {session.Money}.";
         if (!rules.RequireSupporters || rules.Supporters <= 0) return "";
-        List<ClientSession> supporters = session.Team == null
-            ? []
-            : session.Team.Members.Where(member => member != session && Of(session.Context, member.Name) == null).ToList();
-        if (session.Team == null || session.Team.Leader != session || supporters.Count < rules.Supporters)
-            return $"Form a team with {rules.Supporters} supporters who belong to no guild, and come to me as its leader.";
-        return "";
+        if (session.Team == null || session.Team.Leader != session)
+            return $"Founding a guild needs {rules.Supporters} supporters. Bring them in your team as its leader.";
+        List<ClientSession> others = session.Team.Members.Where(member => member != session).ToList();
+        List<ClientSession> bound = others.Where(member => !MaySign(member)).ToList();
+        int count = others.Count - bound.Count;
+        if (count >= rules.Supporters) return "";
+        string names = string.Join(", ", bound.Select(member => member.Name));
+        return bound.Count == 0
+            ? $"You need {rules.Supporters} supporters in your team, you have {count}."
+            : $"You need {rules.Supporters} supporters in your team, you have {count}. Bound to another guild: {names}.";
     }
+
+    /// <summary>
+    /// Whether a team member counts as a supporter of a new guild: a captain without a guild (the original rule), and also a bot
+    /// whose guild has only bots in it (ours: most grown bots serve such a guild). It signs as a witness and stays there.
+    /// </summary>
+    private static bool MaySign(ClientSession member)
+        => Of(member.Context, member.Name) is not { } guild || (member.IsBot && guild.Members.All(other => IsBot(member.Context, other.Name)));
+
+    private static bool IsBot(ServerContext context, string name)
+        => Population.BotPopulation.Find(context)?.Bot(name) != null || context.World.FindPlayer(name)?.IsBot == true;
 
     public static bool Same(string left, string right) => left.Equals(right, StringComparison.OrdinalIgnoreCase);
 
@@ -272,15 +292,41 @@ public static class GuildDirectory
             Fund = CreationFee,
             Members = [leader],
         };
+        List<ClientSession> signers = Signers(session);
+        List<ClientSession> joining = signers.Where(bot => Of(context, bot.Name) == null).ToList();
+        foreach (ClientSession bot in joining)
+        {
+            foreach (Guild applied in WithdrawApplications(guilds, bot.Name)) PublishApplicants(context, applied);
+            var member = new GuildMember { Name = bot.Name };
+            Snapshot(member, bot);
+            guild.Members.Add(member);
+        }
         guilds.Add(guild);
         Save();
         session.ApplyGuild(guild, leader);
         session.Save();
+        foreach (ClientSession bot in joining)
+        {
+            Population.BotPopulation.Find(context)?.Keep(bot.Name, $"joined the guild {guild.Name}");
+            bot.ApplyGuild(guild, guild.Member(bot.Name));
+            bot.Save();
+            SendAll(bot, guild);
+        }
         SendAll(session, guild);
         PublishRelations(context, guild);
         session.SystemMessage($"You founded the guild {guild.Name} for {CreationFee} silver coins.");
+        for (int i = 0; i < signers.Count; i++)
+            TeamDirectory.Chat(signers[i], OpenVCO.Bots.Behaviours.GuildSupport.Line(joining.Contains(signers[i]), i));
         RefreshLater(session);
         Log.Info(session.Tag, $"{session.Name} founds the guild {guild.Name}");
+    }
+
+    /// <summary>The bots of the founder's team who sign: those without a guild join the new one at once, the others are witnesses.</summary>
+    private static List<ClientSession> Signers(ClientSession founder)
+    {
+        Data.GuildRules rules = founder.Context.Data.Rules.Guild;
+        if (!rules.RequireSupporters || rules.Supporters <= 0 || founder.Team is not { } team) return [];
+        return team.Members.Where(member => member != founder && member.IsBot && MaySign(member)).ToList();
     }
 
     /// <summary>
@@ -895,27 +941,15 @@ public static class GuildDirectory
 
     private static List<Guild> Guilds(ServerContext context)
     {
-        if (_guilds == null)
+        World world = Worlds.GetValue(context.Accounts, accounts =>
         {
-            _path = context.Settings.Resolve(context.Settings.GuildsFile);
-            _guilds = [];
-            try
-            {
-                if (Persistence.AtomicFile.Read(_path) is { } saved)
-                    _guilds = JsonSerializer.Deserialize<GuildStore>(saved, SavedText.Json)?.Guilds ?? [];
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
-            {
-                Log.Error("Guilds", $"Load failed: {exception.Message}");
-                Persistence.AtomicFile.Keep(_path);
-            }
-        }
-        if (_accounts != context.Accounts)
-        {
-            _accounts = context.Accounts;
-            _file = _accounts.Join(_path, () => JsonSerializer.Serialize(new GuildStore { Guilds = _guilds }, EmulatorSettings.Json));
-        }
-        return _guilds;
+            string path = context.Settings.Resolve(context.Settings.GuildsFile);
+            var loaded = new World { Guilds = Persistence.SaveFiles.Load<GuildStore>(path, SavedText.Json, "Guilds")?.Guilds ?? [] };
+            loaded.File = accounts.Join(path, () => JsonSerializer.Serialize(new GuildStore { Guilds = loaded.Guilds }, EmulatorSettings.Json));
+            return loaded;
+        });
+        _file = world.File;
+        return world.Guilds;
     }
 
     /// <summary>Written soon, many changes in one write, and together with the characters: a gift to the guild has left the

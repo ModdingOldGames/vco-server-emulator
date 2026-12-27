@@ -251,14 +251,15 @@ public static class TownLife
         return lines;
     }
 
-    /// <summary>Recent trades in this port's scene group (stalls, buy stalls).</summary>
+    /// <summary>Recent trades in this port (stalls, buy stalls).</summary>
     public static List<string> Market(ServerContext context, int scene, Random random)
     {
         var lines = new List<string>();
         MarketLedger ledger = MarketLedger.Of(context);
         long since = GameClock.UnixSeconds - 3 * 86400;
         List<MarketTrade> trades;
-        lock (context.World.Sync) trades = ledger.Trades.Where(t => t.At >= since && t.Scene / 1000 == scene / 1000 && t.Unit > 0).ToList();
+        GameplayData gameplay = GameplayData.For(context.Settings);
+        lock (context.World.Sync) trades = ledger.Trades.Where(t => t.At >= since && gameplay.SamePort(t.Scene, scene) && t.Unit > 0).ToList();
         foreach (MarketTrade t in trades.OrderBy(_ => random.Next()).Take(2))
         {
             string item = context.Data.NameOf(t.Item);

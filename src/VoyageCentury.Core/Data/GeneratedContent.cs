@@ -280,7 +280,9 @@ public static class GeneratedContent
         {
             foreach (GeneratedMark mark in scene.Marks)
             {
-                if (mark.Kind == "port" && mark.Target > 0 && mark.Key.Length > 0) keys.TryAdd(mark.Target / 1000, mark.Key);
+                if (mark.Kind != "port" || mark.Target <= 0 || mark.Key.Length == 0) continue;
+                keys.TryAdd(mark.Target / 1000, mark.Key);
+                keys.TryAdd(mark.Target, mark.Key); // the ports of one group (New World) by their own scene
             }
         }
         return keys;

@@ -144,6 +144,9 @@ public sealed class EmbeddedServer : IAsyncDisposable
             : "No log file");
         Log.Info(Tag, settings.Admin.Describe());
 
+        // every save file before anything else: one that is held stops the start instead of counting as empty
+        SaveFiles.Prepare(settings, cancellationToken);
+
         if (!Directory.Exists(settings.ResourcePath))
             Log.Warn(Tag, $"Client files not found at {settings.ResourcePath}: scene travel and emotes are limited. Set ClientPath in config\\emulator.json.");
 

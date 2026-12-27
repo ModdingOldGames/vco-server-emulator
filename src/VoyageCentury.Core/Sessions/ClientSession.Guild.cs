@@ -98,8 +98,10 @@ public sealed partial class ClientSession
         {
             Data.GuildRules rules = Rule.Guild;
             entries.Add((DialogueEntry.Text, 0, $"Founding a guild needs a skill of Level {rules.FounderSkillLevel}, {rules.CreationFee} silver coins"
-                + (rules.RequireSupporters ? $" and a team of {rules.Supporters} supporters who belong to no guild" : "")
+                + (rules.RequireSupporters ? $" and a team of {rules.Supporters} supporters led by you" : "")
                 + ". You can also apply to an existing guild."));
+            if (rules.RequireSupporters)
+                entries.Add((DialogueEntry.Text, 0, "A supporter belongs to no guild. A bot whose guild has only bots in it may sign as well. Bots without a guild join yours at once."));
             entries.Add((DialogueEntry.Option, GuildCreateOption, $"Found a guild ({rules.CreationFee} silver)"));
             entries.Add((DialogueEntry.Option, GuildJoinOption, "Join a guild"));
         }

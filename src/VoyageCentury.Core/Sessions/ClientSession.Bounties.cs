@@ -217,7 +217,7 @@ public sealed partial class ClientSession
         if (b.Kind == "craft") return default;
         if (b.Kind == "sea") return (b.Scene, b.X, b.Z);
         List<MarketPort> ports = GameplayData.For(Context.Settings).Ports;
-        return (ports.FirstOrDefault(p => p.Groups.Contains(b.Scene / 1000)) ?? ports.FirstOrDefault(p => p.Groups.Contains(b.City))) is { } port
+        return (Gameplay.PortOf(b.Scene) ?? ports.FirstOrDefault(p => p.Groups.Contains(b.City))) is { } port
             ? (port.Map, port.X, port.Z) : default;
     }
 

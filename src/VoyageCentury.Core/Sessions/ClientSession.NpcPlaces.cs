@@ -21,7 +21,7 @@ public sealed partial class ClientSession
         int group = Scene / 1000;
         if (Scene <= 0 || group == 1000) return [];
         return Context.Data.Npcs.Values
-            .Where(npc => npc.Scene / 1000 == group && !(npc.Doorkeeper && OpensRooms) && RoomStates.Finds(this, npc) && !Context.Data.Scenes.IsSea(npc.Scene) && Events.Visible(npc) && !IsHiddenVaultChest(npc))
+            .Where(npc => Gameplay.SamePort(npc.Scene, Scene) && !(npc.Doorkeeper && OpensRooms) && RoomStates.Finds(this, npc) && !Context.Data.Scenes.IsSea(npc.Scene) && Events.Visible(npc) && !IsHiddenVaultChest(npc))
             .OrderBy(npc => npc.Scene).ThenBy(npc => npc.Id)
             .ToList();
     }

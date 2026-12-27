@@ -20,13 +20,25 @@ public sealed class JsonAccountBackend : IAccountBackend
     {
         if (AtomicFile.Read(_path) is { } saved)
         {
-            return JsonSerializer.Deserialize<Dictionary<string, AccountRecord>>(saved, SavedText.Json) ?? [];
+            string why = "it holds nothing";
+            try
+            {
+                if (JsonSerializer.Deserialize<Dictionary<string, AccountRecord>>(saved, SavedText.Json) is { } accounts) return accounts;
+            }
+            catch (JsonException exception)
+            {
+                why = exception.Message;
+            }
+            // never on with an empty world: the next save would be the only one left
+            throw new SaveFileException(_path, damaged: true,
+                $"The server did not start, because the file with the characters is damaged: {_path} ({why}) " +
+                "It was left as it is. Copy the whole folder somewhere safe, then put back accounts.json from a backup (the folder Backups of the installation, or your own).");
         }
-        if (_legacyPath != null && File.Exists(_legacyPath))
+        if (_legacyPath != null && AtomicFile.Read(_legacyPath) is { } legacy)
         {
             try
             {
-                Dictionary<string, AccountRecord> imported = ImportLegacy(_legacyPath);
+                Dictionary<string, AccountRecord> imported = ImportLegacy(legacy);
                 Log.Info("Accounts", $"Imported {imported.Values.Sum(a => a.Characters.Count)} character(s) from {_legacyPath}");
                 Save(imported);
                 return imported;
@@ -52,10 +64,10 @@ public sealed class JsonAccountBackend : IAccountBackend
         Log.Info("Accounts", $"Backed up the account file to {copy}");
     }
 
-    private static Dictionary<string, AccountRecord> ImportLegacy(string path)
+    private static Dictionary<string, AccountRecord> ImportLegacy(string text)
     {
         var accounts = new Dictionary<string, AccountRecord>();
-        JsonNode? root = JsonNode.Parse(File.ReadAllText(path));
+        JsonNode? root = JsonNode.Parse(text);
         if (root is JsonArray list)
         {
             accounts[AccountRepository.Unclaimed] = new AccountRecord { Characters = list.Select(ImportCharacter).ToList(), FullPriceVersion = 0 };

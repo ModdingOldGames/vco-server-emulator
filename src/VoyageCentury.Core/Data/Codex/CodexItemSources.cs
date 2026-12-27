@@ -94,7 +94,7 @@ public sealed partial class CodexBook
     }
 
     private string YardLink(ShipyardPort yard)
-        => yard.Groups.FirstOrDefault() is > 0 and var group ? LinkTo("scene", (group * 1000 + 2).ToString(CultureInfo.InvariantCulture), yard.Place) : yard.Place;
+        => yard.Groups.FirstOrDefault() is > 0 and var group ? LinkTo("scene", (yard.Scenes.Count > 0 ? yard.Scenes[0] : group * 1000 + 2).ToString(CultureInfo.InvariantCulture), yard.Place) : yard.Place;
 
     private void IndexTreasures()
     {

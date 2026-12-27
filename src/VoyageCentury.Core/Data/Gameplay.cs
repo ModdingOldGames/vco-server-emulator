@@ -200,6 +200,8 @@ public sealed class MarketPort
 {
     public string Place { get; set; } = "";
     public List<int> Groups { get; set; } = [];
+    /// <summary>The port's own scenes where its scene group holds other ports too (the six New World ports share 1603); else empty.</summary>
+    public List<int> Scenes { get; set; } = [];
     /// <summary>World map scene (1000001 west, 1000003 east) and the port's position on it.</summary>
     public int Map { get; set; }
     public float X { get; set; }
@@ -214,6 +216,8 @@ public sealed class ShipyardPort
 {
     public string Place { get; set; } = "";
     public List<int> Groups { get; set; } = [];
+    /// <summary>The port's own scenes where its scene group holds other ports too (the six New World ports share 1603); else empty.</summary>
+    public List<int> Scenes { get; set; } = [];
     /// <summary>Highest ship tier this port's shipyard sells and rebuilds.</summary>
     public int MaxTier { get; set; } = 1;
     /// <summary>Hull models this shipyard sells (generated per-port catalogue; empty = every sold ship up to MaxTier).</summary>
@@ -232,6 +236,8 @@ public sealed class GameplayData
 
     private Dictionary<int, MarketPort> _portByGroup = [];
     private Dictionary<int, ShipyardPort> _yardByGroup = [];
+    private Dictionary<int, MarketPort> _portByScene = [];
+    private Dictionary<int, ShipyardPort> _yardByScene = [];
     private Dictionary<string, List<MarketPort>> _producers = [];
 
     public Dictionary<string, List<LootDrop>> LootTables { get; set; } = [];
@@ -326,6 +332,8 @@ public sealed class GameplayData
         foreach (ShipyardPort yard in Shipyards)
             foreach (int group in yard.Groups)
                 _yardByGroup.TryAdd(group, yard);
+        _portByScene = Ports.SelectMany(port => port.Scenes.Select(scene => (scene, port))).ToDictionary(pair => pair.scene, pair => pair.port);
+        _yardByScene = Shipyards.SelectMany(yard => yard.Scenes.Select(scene => (scene, yard))).ToDictionary(pair => pair.scene, pair => pair.yard);
         _producers = Ports.SelectMany(port => port.Produces.Keys.Select(item => (item, port)))
             .GroupBy(pair => pair.item).ToDictionary(group => group.Key, group => group.Select(pair => pair.port).ToList());
     }
@@ -334,9 +342,18 @@ public sealed class GameplayData
     public OutfitDrop? OutfitsOf(MonsterDefinition monster)
         => Outfits.Find(o => o.Scene == monster.Scene && o.Monster.Equals(monster.Name, StringComparison.OrdinalIgnoreCase));
 
-    public MarketPort? PortOf(int scene) => _portByGroup.GetValueOrDefault(scene / 1000);
+    public MarketPort? PortOf(int scene) => _portByScene.GetValueOrDefault(scene) ?? _portByGroup.GetValueOrDefault(scene / 1000);
 
-    public ShipyardPort? ShipyardOf(int scene) => _yardByGroup.GetValueOrDefault(scene / 1000);
+    /// <summary>Two scenes of one port: the same scene group and, among the six New World ports of one group, the same port.</summary>
+    public bool SamePort(int a, int b) => PlaceKey(a) == PlaceKey(b);
+
+    /// <summary>What tells ports apart: the scene group, for a port that shares its group the scene itself.</summary>
+    public int PlaceKey(int scene) => _portByScene.ContainsKey(scene) || _yardByScene.ContainsKey(scene) ? scene : scene / 1000;
+
+    /// <summary>Whether this scene is a port that shares its scene group with others (the New World).</summary>
+    public bool SharesGroup(int scene) => _yardByScene.ContainsKey(scene) || _portByScene.ContainsKey(scene);
+
+    public ShipyardPort? ShipyardOf(int scene) => _yardByScene.GetValueOrDefault(scene) ?? _yardByGroup.GetValueOrDefault(scene / 1000);
 
     public IReadOnlyList<MarketPort> ProducersOf(string item) => _producers.TryGetValue(item, out List<MarketPort>? list) ? list : [];
 

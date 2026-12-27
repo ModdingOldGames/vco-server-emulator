@@ -107,13 +107,21 @@ place, one writer at a time.
   are old, so an article is either in a bag or in the auction house. The write waits until the running change is finished
   (`Synchronize`, the world lock), and many changes make one write.
 - **A write that fails altogether** (disk full) stays due and is tried again every second; the last one, at the stop, ten times.
-- **A file that cannot be read at the start** is tried for 5 seconds. If the server goes on without it, the next save keeps
-  the old file as `name.unreadable-date` and does not write over it. (0.2.0 tried once, and the next save wrote over the old file.)
-  By hand, for the auction house (`SaveRetryTests.An_auction_house_nobody_could_read_at_the_start_comes_back_by_hand`): close the
-  game and the server. In `Server\data` of the installation (server only: `data`) copy the whole folder somewhere first. Rename
-  `systems070.json` to `systems070.json.aside`, rename `systems070.json.unreadable-date` to `systems070.json`, start again.
-  What was put up for auction in between is only in the `.aside` file. Without an `.unreadable` file nothing was
-  written over: a new start is enough.
+- **Held by another program at the start.** Before anything is loaded, all save files are read (`SaveFiles.Prepare`). A held one is
+  waited for, 60 seconds for all of them together (`AtomicFile.ReadPatience`); after 3 seconds the log and the start window of the
+  game name it. If it stays held, the server does not start (exit code 4) and says which file it is and what to do: close the
+  program that uses it (a backup, a virus scanner, a cloud folder, an editor) or restart the computer, and start again. The file is
+  not replaced, renamed or taken for empty, and nothing else is written.
+- **Damaged content** (not JSON, for example after a power cut). Without the characters (`accounts.json`) the server does not start
+  (exit code 5): put the file back from a backup; an update leaves one in `Backups` of the installation. Without any other file
+  it goes on, and the next save keeps the damaged one as `name.unreadable-date`.
+- **Something is missing since 0.3.0?** 0.3.0 waited 5 seconds and then went on without a file that was only held: auctions, guilds,
+  colonies, crops, ground goods, bots or market prices looked empty, and the next save kept the old file as `name.unreadable-date`.
+  When such a copy is whole, the server says so in its log at every start; it changes nothing by itself. By hand, for the auction
+  house (`SaveRetryTests.An_auction_house_that_0_3_0_took_for_empty_comes_back_by_hand`): close the game and the server. In
+  `Server\data` of the installation (server only: `data`) copy the whole folder somewhere first. Rename `systems070.json` to
+  `systems070.json.aside`, rename `systems070.json.unreadable-date` to `systems070.json`, start again. What was put up for auction
+  in between is only in the `.aside` file. Nothing missing: move the copy elsewhere.
 - **Not covered:** `market.json` and `population.json` are written on their own and more rarely; a crash can cost the last
   minutes of them. A power cut can cost what Windows had not put on the disk yet.
 - To delete a world by hand, delete the `.new` and `.save` files with it.

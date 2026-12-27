@@ -17,7 +17,7 @@ public sealed partial class SeaWorld
     public string WatersAt(int scene, float x, float z)
     {
         if (Looks.Waters.Any(w => w.Map == scene)) return Looks.WatersAt(scene, x, z);
-        MarketPort? port = GameplayData.For(_context.Settings).Ports.FirstOrDefault(p => p.Groups.Contains(scene / 1000));
+        MarketPort? port = GameplayData.For(_context.Settings).PortOf(scene);
         return port == null ? "" : Looks.WatersAt(port.Map, port.X, port.Z);
     }
 }

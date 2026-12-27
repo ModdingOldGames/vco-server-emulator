@@ -19,6 +19,10 @@ public sealed class OwnedShip
     public string CannonName { get; set; } = "";
     public string CannonNameRight { get; set; } = "";
     public string Port { get; set; } = "";
+    /// <summary>Which of the six New World ports she lies in. Until 2026-12-27 the server took them all for Cruz, so Port says
+    /// "Cruz" for every one of them, still: a program of before then finds her in any of the six and never loses her. Empty with
+    /// Port "Cruz": a ship left there before, which any of the six hands out.</summary>
+    public string Berth { get; set; } = "";
     /// <summary>The level she had when she was given for nothing (a captain's first ship, a gift); -1: bought, or from a save of
     /// before 2026-12-26. Those levels bring nothing when she is sold (Data/ShipSale.cs).</summary>
     public int GiftTier { get; set; } = -1;

@@ -121,13 +121,13 @@ public sealed class SaveRetryTests(ITestOutputHelper output)
 
     /// <summary>A guild file nobody could read counted as "no guilds", and the next save made that final.</summary>
     [Fact]
-    public void A_file_that_could_not_be_read_is_kept_and_not_written_over()
+    public void A_file_with_a_broken_content_is_kept_and_not_written_over()
     {
         string folder = Folder("unread"), file = Path.Combine(folder, "guilds.json");
         File.WriteAllText(file, "all the guilds");
+        AtomicFile.Keep(file);
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            Assert.ThrowsAny<IOException>(() => AtomicFile.Read(file));
             AtomicFile.WriteAllText(file, "none");
             Assert.Equal("none", AtomicFile.Read(file));
         }
@@ -293,46 +293,31 @@ public sealed class SaveRetryTests(ITestOutputHelper output)
         Assert.Empty(Directory.GetFiles(work, "*.new").Concat(Directory.GetFiles(work, "*.save")));
     }
 
-    /// <summary>Another program has the auction file for itself for longer than the server waits: the server opens with an empty
-    /// auction house, the old file is kept, and it comes back by hand as docs/hosting-and-bots.md "Save files" says.</summary>
+    /// <summary>What 0.3.0 left behind when another program had the auction file for itself at the start: a new, nearly empty file
+    /// and the old one as ".unreadable-date". The way back of docs/hosting-and-bots.md "Save files".</summary>
     [ClientInstallFact]
-    public async Task An_auction_house_nobody_could_read_at_the_start_comes_back_by_hand()
+    public async Task An_auction_house_that_0_3_0_took_for_empty_comes_back_by_hand()
     {
-        string work = Folder("auctionlocked"), systems = Path.Combine(work, "systems070.json");
+        string work = Folder("auctionlocked"), systems = Path.Combine(work, "systems070.json"), kept = systems + ".unreadable-20261227-120000";
         await File.WriteAllTextAsync(Path.Combine(work, "accounts.json"), JsonSerializer.Serialize(new Dictionary<string, object>
         {
             ["itsave"] = new { Characters = new[] { new { Name = Seller, Items = new Dictionary<int, object> { [1] = new { Name = Article, Amount = 10 } } } } },
         }));
-        await using (EmbeddedServer server = await Start(work))
+        async Task Consign(int amount)
+        {
+            await using EmbeddedServer server = await Start(work);
             lock (server.Context.World.Sync)
             {
-                Systems070Directory.Of(server.Context).List(Seller, Article, 0, 3, 200, 24);
-                server.Context.Accounts.FindCharacter(Seller)!.Items!.Values.Single(i => i.Name == Article).Amount -= 3;
+                Systems070Directory.Of(server.Context).List(Seller, Article, 0, amount, 200, 24);
+                server.Context.Accounts.FindCharacter(Seller)!.Items!.Values.Single(i => i.Name == Article).Amount -= amount;
                 server.Context.Accounts.Save();
             }
-        Assert.Equal((7, 3), await FoundIn(work));
-        using (new FileStream(systems, FileMode.Open, FileAccess.Read, FileShare.None))
-        {
-            // nothing written meanwhile: the file is still in its place, the next start reads it
-            Assert.Equal((7, 0), await FoundIn(work));
         }
-        Assert.Equal((7, 3), await FoundIn(work));
-        EmbeddedServer blind;
-        using (new FileStream(systems, FileMode.Open, FileAccess.Read, FileShare.None))
-        {
-            blind = await Start(work);
-            lock (blind.Context.World.Sync) Assert.Empty(Systems070Directory.Of(blind.Context).Lots);
-        }
-        await using (blind)
-            lock (blind.Context.World.Sync)
-            {
-                Systems070Directory.Of(blind.Context).List(Seller, Article, 0, 1, 200, 24);
-                blind.Context.Accounts.FindCharacter(Seller)!.Items!.Values.Single(i => i.Name == Article).Amount -= 1;
-                blind.Context.Accounts.Save();
-            }
+        await Consign(3);
+        File.Move(systems, kept);
+        await Consign(1);
         Assert.Equal((6, 1), await FoundIn(work));
-        string kept = Assert.Single(Directory.GetFiles(work, "systems070.json.unreadable-*"));
-        // by hand, with the game closed: the new file aside, the old one back under its name
+        Assert.True(File.Exists(kept));
         File.Move(systems, systems + ".aside");
         File.Move(kept, systems);
         Assert.Equal((6, 3), await FoundIn(work));

@@ -74,15 +74,7 @@ public sealed class ColonyDirectory
         _context = context;
         string guilds = context.Settings.Resolve(context.Settings.GuildsFile);
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "colonies.json");
-        try
-        {
-            if (Persistence.AtomicFile.Read(_path) is { } saved) _store = JsonSerializer.Deserialize<ColonyStore>(saved, SavedText.Json) ?? new ColonyStore();
-        }
-        catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
-        {
-            Log.Error("Colonies", $"Load failed: {exception.Message}");
-            Persistence.AtomicFile.Keep(_path);
-        }
+        _store = Persistence.SaveFiles.Load<ColonyStore>(_path, SavedText.Json, "Colonies") ?? new ColonyStore();
         _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_store, EmulatorSettings.Json));
     }
 

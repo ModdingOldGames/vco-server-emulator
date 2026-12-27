@@ -307,14 +307,14 @@ public sealed partial class ClientSession
         List<string> said = objective.Select(part => English ? part.English : part.Own).ToList();
         // Additional roles named in the prose (e.g. the Skill Tutor in 741).
         // Prefer a literal target, then a role in the quest's own port, never a random namesake.
-        int port = (destination?.Scene ?? contacts.FirstOrDefault()?.Scene ?? Scene) / 1000;
+        int port = destination?.Scene ?? contacts.FirstOrDefault()?.Scene ?? Scene;
         if (description.Length > 0)
             foreach (var matches in Context.Data.Npcs.Values.Where(n => n.Name.Length >= 4 &&
                 description.Contains(n.Name, StringComparison.Ordinal) &&
                 Regex.IsMatch(description, @"(?<!\w)" + Regex.Escape(n.Name) + @"(?!\w)")).GroupBy(n => n.Name, StringComparer.OrdinalIgnoreCase))
             {
                 if (contacts.Any(n => n.Name == matches.Key)) continue;
-                var match = matches.FirstOrDefault(n => n.Scene / 1000 == port) ?? (matches.Count() == 1 ? matches.First() : null);
+                var match = matches.FirstOrDefault(n => Gameplay.SamePort(n.Scene, port)) ?? (matches.Count() == 1 ? matches.First() : null);
                 if (match != null) contacts.Add(match);
             }
         // who the prose names, for the tracker's own line about him
