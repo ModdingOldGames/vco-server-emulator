@@ -34,6 +34,7 @@ public sealed partial class ClientSession
             SystemMessage("Ship equipment can only be fitted in port.");
             return true;
         }
+        if (Character.ShipNet != null && NoRoomForTaken(Character.ShipNet.Name, view, item)) return true;
         ItemStack fitted = item.Clone();
         fitted.Amount = 1;
         TakeFrom(view, index, 1, "(net fitted to the ship)");
@@ -90,9 +91,9 @@ public sealed partial class ClientSession
         }
         if (slot == 0)
         {
-            // nowhere to put it: it stays on the ship rather than vanish
-            Character.ShipNet ??= net;
-            ShowShipNet();
+            // never reached: the callers have asked for room
+            Log.Error(Tag, $"{Name}: no room for {net.Name} taken off the ship, kept in the warehouse");
+            WarehouseStore(net, anySlot: true);
             return;
         }
         bag[slot] = net;

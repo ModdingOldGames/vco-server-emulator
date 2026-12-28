@@ -96,5 +96,6 @@ public sealed partial class AccountRecord : IJsonOnDeserializing
     {
         FullPriceVersion = 0;
         DrawingRefundVersion = 0;
+        SaveVersion = 0;
     }
 }

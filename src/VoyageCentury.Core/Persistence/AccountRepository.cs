@@ -15,6 +15,7 @@ public sealed class AccountRepository
     {
         _backend = backend;
         _accounts = backend.Load();
+        if (_accounts.Values.Any(account => account.SaveVersion > AccountRecord.CurrentSave)) throw new NewerSaveException();
         Dictionary<string, AccountRecord> migrated = MigrateLegacyKeys(_accounts, out List<string> report);
         foreach (string line in report) Log.Info("Accounts", line);
         bool changed = migrated.Count != _accounts.Count

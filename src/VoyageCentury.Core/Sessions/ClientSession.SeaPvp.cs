@@ -245,23 +245,10 @@ public sealed partial class ClientSession
     private bool CarriesCopy(string name)
         => Items.Values.Concat(Bags.Values.SelectMany(bag => bag.Values)).Any(stack => stack.Name == name);
 
-    /// <summary>An unfitted ram or hook back to the bag, keeping its wear on the copy (callers make sure none is carried yet
-    /// when it is worn, so the copy stands alone).</summary>
+    /// <summary>An unfitted ram, hook or thrower with its wear onto the ship's Equip page (Soldier96 2026-12-18 SHIP-09), else where
+    /// the bag has room, on either page.</summary>
     private void ReturnArmToBag(string name, int wear)
-    {
-        // onto the ship's Equip page with its wear (Soldier96 2026-12-18 SHIP-09), the bag only when that page is full
-        var aboard = new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = 1, Wear = Math.Max(0, wear) };
-        if (PlaceStack(ViewId.ShipEquip, aboard, "(unfitted onto the ship's Equip page)"))
-        {
-            RefreshDurability(ViewId.ShipEquip, ShipEquipSlotOf(aboard));
-            RefreshLoad();
-            return;
-        }
-        ReceiveIntoBag(name, Context.Data.PhotoOf(name), 1, "(unfitted from the ship)");
-        if (wear <= 0) return;
-        ItemStack? copy = Items.Values.Concat(Bags.Values.SelectMany(bag => bag.Values)).FirstOrDefault(stack => stack.Name == name && stack.Amount == 1);
-        if (copy != null) copy.Wear = wear;
-    }
+        => ReturnFittingToBag(new ItemStack { Name = name, Photo = Context.Data.PhotoOf(name), Amount = 1, Wear = Math.Max(0, wear) });
 
     /// <summary>Restores the fitted ram and hook to full durability (paid with the shipyard's hull repair).</summary>
     private void RepairShipArms()
@@ -287,9 +274,10 @@ public sealed partial class ClientSession
             SystemMessage(refusal);
             return;
         }
-        if (!PayShipyard(Context.Data.PriceOf(name))) return;
         int cell = ArmSlotOf(name);
         string previous = ArmName(cell);
+        if (previous.Length > 0 && NoRoomForTaken(previous)) return;
+        if (!PayShipyard(Context.Data.PriceOf(name))) return;
         // The new one is at full durability; the old one goes to the bag with its wear (repaired first if a copy is carried).
         if (previous.Length > 0 && ArmWear(cell) > 0 && CarriesCopy(previous)) SetArmWear(cell, 0);
         if (previous.Length > 0) ReturnArmToBag(previous, ArmWear(cell));

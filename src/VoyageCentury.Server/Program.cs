@@ -140,6 +140,11 @@ catch (OperationCanceledException) when (stopping.IsCancellationRequested)
 {
     return 0; // asked to stop before it had loaded: nothing has changed yet
 }
+catch (VoyageCentury.Core.Persistence.NewerSaveException exception)
+{
+    Log.Error("Server", exception.Message);
+    return 2;
+}
 catch (InvalidOperationException exception) when (exception.Message.StartsWith("No scene files", StringComparison.Ordinal))
 {
     // wrong client path (EmbeddedServerOptions.RequireClientScenes): already logged as an error; stop instead of serving a

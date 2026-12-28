@@ -187,6 +187,7 @@ public sealed partial class ClientSession
             SystemMessage(refusal);
             return true;
         }
+        if (previous != null && NoRoomForTaken(previous.Name, view, item)) return true;
         ItemStack fitted = item.Clone();
         fitted.Amount = 1;
         TakeFrom(view, index, 1, figurehead ? "(figurehead fitted)" : "(ship armour fitted)");
@@ -196,7 +197,7 @@ public sealed partial class ClientSession
             Character.ShipArmour = fitted;
             KeepArmoursLastPoint();
         }
-        if (previous != null) ReturnFittingToBag(previous, figurehead);
+        if (previous != null) ReturnFittingToBag(previous);
         ShowShipFitting(figurehead ? FigureheadSlot : ArmourSlot);
         ShipFittingChanged();
         SystemMessage($"The {Context.Data.NameOf(fitted.Name)} is fitted to your ship.");
@@ -254,7 +255,7 @@ public sealed partial class ClientSession
 
     /// <summary>The fitting swapped out goes onto the ship's Equip page with its wear (SHIP-09), else into the bag
     /// (unrepairable copies never join a stack).</summary>
-    private void ReturnFittingToBag(ItemStack stack, bool figurehead)
+    private void ReturnFittingToBag(ItemStack stack)
     {
         if (PlaceStack(ViewId.ShipEquip, stack, "(ship fitting onto the Equip page)"))
         {
@@ -271,10 +272,21 @@ public sealed partial class ClientSession
             RefreshDurability(view, slot);
             return;
         }
-        // nowhere to put it: it stays on the ship rather than vanish
-        if (figurehead) Character.ShipFigurehead ??= stack;
-        else Character.ShipArmour ??= stack;
-        ShowShipFitting(figurehead ? FigureheadSlot : ArmourSlot);
+        // never reached: the callers have asked NoRoomForTaken
+        Log.Error(Tag, $"{Name}: no room for {stack.Name} taken off the ship, kept in the warehouse");
+        WarehouseStore(stack, anySlot: true);
+    }
+
+    /// <summary>
+    /// True, with the reason said, when the piece a new one pushes off the ship has no place: the Equip page, the bag, or the
+    /// slot the new one leaves. Asked before anything moves: with all of them full the old piece was lost.
+    /// </summary>
+    private bool NoRoomForTaken(string previous, int view = 0, ItemStack? item = null)
+    {
+        if (FreeSlot(OwnSlots(ViewId.ShipEquip)!, ViewId.ShipEquipSlots) != 0 || FreeSlot(Bags[ViewId.BagEquip], BagCapacity) != 0 || FreeSlot(Items, BagCapacity) != 0) return false;
+        if (item is { Amount: 1 } && view is (ViewId.ShipEquip or ViewId.BagEquip or ViewId.BagItems)) return false;
+        SystemMessage($"There is no room for the {Context.Data.NameOf(previous)} your ship carries now: make room on her Equip page or in your bag first.", SystemMessageKind.Prompt);
+        return true;
     }
 
     /// <summary>Ship maxima changed: hull, sail, crew and ports are clamped, the Ship Property window and the ship's
